@@ -85,7 +85,7 @@ const viewer = await IfcViewer.create("#viewer", { model: url })
 | `height` / `width` | number \| string              | `'100%'`    | iframe size (number → px). |
 | `model`    | string                                | —           | Auto-load this public IFC URL once ready. |
 | `background` | preset \| `#rrggbb` \| `#top,#bottom` \| `{ top, bottom? }` | — | Scene background from the first frame (v1.11). Not saved as the visitor's preference. |
-| `map`      | `true` \| `('terrain'\|'buildings'\|'showcase'\|'xray'\|'cut')[]` | — | Put the model on the map once it loads (v1.11). `'xray'` / `'cut'` open the underground view (v1.19). Your page declares tile consent — see [Presentation](#presentation-look-sun-map-v111). |
+| `map`      | `true` \| `('terrain'\|'buildings'\|'showcase'\|'under'\|'xray'\|'cut')[]` | — | Put the model on the map once it loads (v1.11). `'xray'` / `'cut'` open the underground view (v1.19). Your page declares tile consent — see [Presentation](#presentation-look-sun-map-v111). |
 | `solar` / `moon` | `'MM-DDTHH:MM'` / boolean         | —           | Open the sun study at this site-local time once loaded (v1.11). |
 | `scans`    | string[]                              | —           | Point cloud URLs to load alongside the model (v1.11). |
 | `layers`   | string                                | —           | Data-layer setup to open: URL of a JSON exported from the Data layers panel — live sources, styles, groups, alerts; never keys. Mirrors `?layers=` (v1.16). Also `<ifc-viewer layers="…">`. |
@@ -175,7 +175,7 @@ model yet, feature not in this build, a model with no location…).
 | `getCamera()` / `lookAt(position, target, animate?)` | The camera as data (`{ position, target, direction, up, fovDeg }`, scene metres, Y up) — build "saved views" in your own UI. |
 | `setWalkMode(on, { speed? })` / `getWalkState()` | First-person walk (WASD, drag to look, Esc). Emits `walk-changed`. |
 | `setSolar({ date?, time?, moon?, sky?, quality?, location?, active? })` / `getSolar()` | Real shadows at a **site-local** date/time (`date: 'MM-DD'` or `'YYYY-MM-DD'`, `time: 'HH:MM'`). The site comes from the IFC georeference, then the map placement; pass `location: { lat, lon }` for a model without one — the SDK never falls back to a default city. `active: false` stops the study. |
-| `setSiteContext({ enabled?, terrain?, buildings?, layers?, detail?, terrainStyle?, exaggeration?, vehicles?, subsurface?, subsurfaceMarkers? })` / `getSiteContext()` | Map mode with terrain and OpenStreetMap surroundings. `subsurface: "xray" | "cut"` shows underground models (tunnels, metro stations) and OSM tunnels/metro at estimated depth; `subsurfaceMarkers` marks them on the ground. Resolves once they are up (the first OSM query for a place can take tens of seconds). `getSiteContext().attributions` must be shown wherever the map is. |
+| `setSiteContext({ enabled?, terrain?, buildings?, layers?, detail?, terrainStyle?, exaggeration?, vehicles?, subsurface?, subsurfaceMarkers? })` / `getSiteContext()` | Map mode with terrain and OpenStreetMap surroundings. `subsurface: "under" | "xray" | "cut"` shows underground models (tunnels, metro stations) and OSM tunnels/metro at estimated depth; `subsurfaceMarkers` marks them on the ground. Resolves once they are up (the first OSM query for a place can take tens of seconds). `getSiteContext().attributions` must be shown wherever the map is. |
 
 **Consent.** Map tiles, elevation and OpenStreetMap data come from third
 parties, so the visitor's browser talks to them. `setSiteContext()` and the
@@ -578,7 +578,7 @@ viewer.on("element-selected", (e) => {
   parameters and `<ifc-viewer>` attributes.
 
 - **1.19.0** — deep links as options: `rule`, `flood`, `analysis`, `site`,
-  `explore`, `drawings`, and `map: ['xray' | 'cut']` for the underground view,
+  `explore`, `drawings`, and `map: ['under' | 'xray' | 'cut']` for the underground view,
   each also an `<ifc-viewer>` attribute. No new commands or events: the
   viewer already answered these as URL parameters.
 - **1.18.0** — catalogue objects in a host app. `getElement()` returns the

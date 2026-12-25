@@ -250,7 +250,7 @@ export function createTrainMeshes(): TrainMeshes {
   // The body has no colour per train, so that slot says how much of a station's light falls on it, over 1.
   paint.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <color_pars_vertex>', '#include <color_pars_vertex>\nvarying float vLit;')
-      .replace('#include <color_vertex>', 'vColor = color;\nvLit = instanceColor.r - 1.0;')
+      .replace('#include <color_vertex>', 'vColor.rgb = color;\nvLit = instanceColor.r - 1.0;')
     s.fragmentShader = s.fragmentShader.replace('#include <color_pars_fragment>', '#include <color_pars_fragment>\nvarying float vLit;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vLit;')
   }

@@ -82,6 +82,13 @@ export function useMapObjects(ctl: GeoController, viewerApiRef: RefObject<Viewer
     const press = async (x: number, y: number, reachPx: number, before: { vector: unknown; target: unknown }): Promise<void> => {
       const who = await viewerApiRef.current?.lastPress()
       if (cancelled || !geo || who === 'taken' || useGeoStore.getState().editing) return
+      const below = geo.underground()
+      if (below?.active()) {
+        const r = canvas.getBoundingClientRect()
+        drop()
+        below.select(who === 'model' ? null : below.pickAt(x - r.left, y - r.top, reachPx))
+        return
+      }
       if (who === 'model') { drop(); return }
       const s = await geo.objects().pick(x, y, reachPx)
       if (cancelled) return
@@ -118,6 +125,7 @@ export function useMapObjects(ctl: GeoController, viewerApiRef: RefObject<Viewer
       if (e.key.toLowerCase() !== INSPECT_KEY || !geo || viewerApiRef.current?.getMeasure().isActive()) return
       e.preventDefault()
       const r = canvas.getBoundingClientRect(), objects = geo.objects()
+      if (geo.underground()?.active()) { void press(r.left + r.width / 2, r.top + r.height / 2, 60, now()); return }
       const { selection } = useMapObjectStore.getState()
       void (selection ? objects.step(e.shiftKey ? -1 : 1)
         : objects.pick(r.left + r.width / 2, r.top + r.height / 2).then((s) => s ?? objects.step(1))).then((s) => { if (s && !cancelled) publish(s, true) })

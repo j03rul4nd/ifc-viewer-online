@@ -196,6 +196,7 @@ import {
   cutAround, inCut, levelPlane, type CutPlan,
 } from './subsurface'
 import { createInteriorLight } from './interior-light'
+import type { UnderView } from './underworld/under-view'
 import { createSectionGround, crossings, heightAt, sheetOf, type CutFrame, type SheetSection } from './section-ground'
 import { nearestScreenPoint } from './point-pick'
 import { buildBasementFloors } from './basement-floors'
@@ -567,6 +568,11 @@ export interface GeoSystemAPI {
    */
   setSubsurfaceMode(mode: SubsurfaceMode, at?: { y: number; nextY?: number | null } | null): void
   getSubsurfaceMode(): SubsurfaceMode
+  /** The view below the street (`under`), once somebody has gone down: its stations, floors, lines and trains. */
+  underground(): UnderView | null
+  setUnderViewCallback(cb: ((view: UnderView) => void) | null): void
+  /** Something is mapped under the street here: a railway, its platforms. */
+  hasUnderground(): boolean
   /** How much of the active model is under the ground, or null with no model/map. */
   assessSubsurface(): BurialAssessment | null
   /**
@@ -987,6 +993,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let subsurfacePlanes: THREE.Plane[] | null = null
   let subsurfaceSaved = new Map<THREE.Material, MaterialState>()
   let subsurfaceFrames = 0
+  /** The view below the street: none of its code is loaded until somebody goes down (underworld/). */
+  let underView: UnderView | null = null
+  let underAsked = false, underOf: unknown[] = []
+  let underCb: ((view: UnderView) => void) | null = null
+  /** The city is put out: nothing of it needs updating or answers a press. */
+  let cityOut = false
   /** Stations under the street have light of their own where the scene asks for it (interior-light). */
   const interiorLight = createInteriorLight()
   let interiorFrames = 0
@@ -1115,6 +1127,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   /** Moving trains: null, and none of its code loaded, until somebody asks. */
   let trains: TrainLayer | null = null
   let trainsWanted = false, trainsUnder = false, trainsBaseY = 0
+  let trainsDepths: ReturnType<UnderView['depths']> = null
   let sceneRails: ReadonlyArray<SceneRails> = []
   /** The city whose rails they run on. */
   let trainsOn: ScenePrelude | null = null
@@ -1987,7 +2000,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         // still need the city, so a frame that draws a shadow map has it.
         const unseen = both.frame(performance.now())
         if (geoRoot) geoRoot.visible = true
-        if (!unseen) engine.update()
+        if (!unseen && !cityOut) engine.update()
         takeOffWhenThereIsAMap()
         // Sharpening and the far city are extras: if either throws, the map
         // itself must keep ticking — an exception here would stop the loop.
@@ -1996,11 +2009,15 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         }
         retuneDepthRange()
         retuneAtmosphere()
-        updateShore()
-        if (geoRoot) placeOpenness(geoRoot)
+        if (!cityOut) {
+          updateShore()
+          if (geoRoot) placeOpenness(geoRoot)
+        }
         orderModels()
-        cityLevels.update(ctx.getActiveCamera(), ctx.renderer.domElement.height)
-        if (!both.shadowsWait(performance.now())) updateSunCascade(performance.now())
+        if (!cityOut) {
+          cityLevels.update(ctx.getActiveCamera(), ctx.renderer.domElement.height)
+          if (!both.shadowsWait(performance.now())) updateSunCascade(performance.now())
+        }
         if (unseen && geoRoot && !ctx.keyLight?.shadow.needsUpdate && !sunCascade?.far.shadow.needsUpdate && !ctx.isCapturing?.()) geoRoot.visible = false
         if ((subsurfaceMode !== 'surface' || markersEnabled) && ++subsurfaceFrames >= SUBSURFACE_SWEEP_FRAMES) {
           subsurfaceFrames = 0
@@ -2015,6 +2032,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         }
         if (trains) runTrains()
         const now = performance.now()
+        if (underView?.active()) {
+          cityOut = !underView.update(now)
+          if (geoRoot && cityOut) geoRoot.visible = false
+          if (cityOut) staging?.setShown(false)
+          if (nightSky) nightSky.object.visible = !cityOut
+        } else cityOut = false
         if (animatedLayers.length > 0) {
           const seconds = now / 1000
           for (const obj of animatedLayers) setSurfaceTime(obj, seconds)
@@ -2068,6 +2091,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       sectionGround.clear()
       clearMarkers()
       subsurfaceMode = 'surface'
+      trains?.group.removeFromParent()
+      underView?.dispose()
+      underView = null; underOf = []; cityOut = false
       // Let go of the toggle in flight. Its fetch is already doomed — the token
       // moved — and leaving it in the queue would make the NEXT enable wait out
       // a full Overpass round trip for an answer nobody wants. The orphan comes
@@ -2236,15 +2262,24 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     setSubsurfaceMode(mode, at) {
-      const cut = mode === 'cut' && at ? levelPlane(at.y, at.nextY ?? null) : null
+      const cut = (mode === 'cut' || mode === 'under') && at ? levelPlane(at.y, at.nextY ?? null) : null
       if (mode === subsurfaceMode && (at === undefined || cut?.constant === levelCut?.constant)) return
-      if (at !== undefined || mode !== 'cut') levelCut = cut
+      if (at !== undefined || mode !== subsurfaceMode) levelCut = cut
       subsurfaceMode = mode
       if (engine) applySubsurface()
     },
 
     getSubsurfaceMode() {
       return subsurfaceMode
+    },
+
+    underground: () => underView,
+
+    hasUnderground: () => !!osmFeatures?.some((f) => f.kind === 'rail' && (f.vertical?.structure === 'tunnel' || (f.style.railKind === 'platform' && (f.vertical?.layer ?? 0) < 0))),
+
+    setUnderViewCallback(cb) {
+      underCb = cb
+      if (cb && underView) cb(underView)
     },
 
     setSubsurfaceMarkers(on) {
@@ -4531,7 +4566,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * it keeps the full rate. Anything else shows within QUIET_REDRAW_MS.
    */
   function redrawEveryMs(): number {
-    if (trains?.moving()) return 0
+    if (trains?.moving() || underView?.busy()) return 0
     if (!engine || engine.isChanging() || cityLod?.changing() || terrain?.detailChanging() || skiLayer.planting || lookAnim || sunCascade?.pending) return 0
     if (!animatedLayers.some((o) => o.visible)) return QUIET_REDRAW_MS
     return eyeHeightM < NEAR_MOTION_M ? 0 : AMBIENT_REDRAW_MS
@@ -4775,6 +4810,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
   function retuneAtmosphere(): void {
     const fog = ctx.scene.fog
+    if (cityOut) return
     // Sun Study takes the fog away for its own sky; nothing to tune then.
     if (!(fog instanceof THREE.Fog)) return
     const distance = ctx.controls.getPosition(scratchCam)
@@ -5168,16 +5204,20 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function runTrains(): void {
     if (!trains || !geoRoot) return
     const under = subsurfaceMode !== 'surface'
-    if (lastPrelude?.verticalSolved && (lastPrelude !== trainsOn || under !== trainsUnder || (sceneRails.length > 0 && trainsBaseY !== geoRoot.position.y))) {
-      trainsOn = lastPrelude; trainsUnder = under; trainsBaseY = geoRoot.position.y
+    // Below, they run in the tunnels that are drawn, and so wait for them.
+    const depths = subsurfaceMode === 'under' ? underView?.depths() ?? null : null
+    const waits = subsurfaceMode === 'under' && !depths && trainsOn === lastPrelude
+    if (lastPrelude?.verticalSolved && !waits && (lastPrelude !== trainsOn || under !== trainsUnder || depths !== trainsDepths || (sceneRails.length > 0 && trainsBaseY !== geoRoot.position.y))) {
+      trainsOn = lastPrelude; trainsUnder = under; trainsDepths = depths; trainsBaseY = geoRoot.position.y
       const { mToN } = groundFrameFor(lastPrelude.opts), root = geoRoot
       root.updateMatrixWorld()
-      trains.setScene(trainFeatures(lastPrelude.features), lastPrelude.opts, under, sceneRails.map((r) => ({ ways: r.ways, carM: r.carM, z: root.worldToLocal(new THREE.Vector3(root.position.x, r.y, root.position.z)).z / mToN })))
+      trains.setScene(trainFeatures(lastPrelude.features), lastPrelude.opts, under, sceneRails.map((r) => ({ ways: r.ways, carM: r.carM, z: root.worldToLocal(new THREE.Vector3(root.position.x, r.y, root.position.z)).z / mToN })), depths ?? undefined)
       showParkedTrains(false)
     }
-    if (trains.group.parent !== geoRoot) geoRoot.add(trains.group)
-    trains.group.visible = trainsOn !== null && layerVisibility.rail
-    trains.setNight(mapLook ? currentLight()?.windowGlow ?? 0 : 0)
+    const root = cityOut && underView ? underView.root : geoRoot
+    if (trains.group.parent !== root) root.add(trains.group)
+    trains.group.visible = trainsOn !== null && (layerVisibility.rail || cityOut)
+    trains.setNight(cityOut ? 1 : mapLook ? currentLight()?.windowGlow ?? 0 : 0)
     trains.update(Date.now())
   }
 
@@ -5233,6 +5273,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (markersEnabled && osmFeatures !== markersFor) buildMarkers()
     if (subsurfaceMode === 'surface') return
     sweepLevelCut()
+    if (subsurfaceMode === 'under') { sweepUnder(); return }
     if (osmFeatures && osmFeatures !== undergroundFor) buildUnderground()
     geoRoot.traverse((obj) => {
       if (obj === pitMesh) return
@@ -5244,6 +5285,54 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         if (applySubsurfaceMode(m, subsurfaceMode, subsurfacePlanes)) subsurfaceSaved.set(m, st)
       }
     })
+  }
+
+  /** The view below the street, made the first time somebody goes down. */
+  async function goUnder(): Promise<void> {
+    if (underView) { underView.enter(); sweepUnder(); return }
+    if (underAsked) return
+    underAsked = true
+    const { createUnderView } = await import('./underworld/under-view').finally(() => { underAsked = false })
+    if (disposed || !engine || subsurfaceMode !== 'under') return
+    underView = createUnderView({
+      scene: ctx.scene, renderer: ctx.renderer, camera: () => ctx.getActiveCamera(), controls: ctx.controls, keyLight: ctx.keyLight,
+      cityRoot: () => geoRoot, model: buriedModel, trains: () => trains,
+      relight: () => { applyLook(); applyBackdrop() },
+      fill: scaleFillLights,
+    })
+    underCb?.(underView)
+    underView.enter()
+    sweepUnder()
+  }
+
+  /** Built again when the city, the ground or the model it stands round is another one. */
+  function sweepUnder(): void {
+    if (!underView || !geoRoot || !placement) return
+    const ready = lastPrelude?.verticalSolved && osmFeatures ? lastPrelude : null
+    if (!ready && buildingsEnabled) return
+    const of = [ready, osmFeatures, terrain, terrainExaggeration, modelGrounds, sceneRails]
+    if (of.length === underOf.length && of.every((x, i) => x === underOf[i])) return
+    underOf = of
+    const opts: LayerMeshOptions = ready?.opts ?? lastLayerOpts ?? { anchorLat: placement.lat, anchorLon: placement.lon }
+    const { mToN } = groundFrameFor(opts), root = geoRoot, tmp = new THREE.Vector3(), b = ctx.getActiveModelBounds()
+    const taken = b && modelGrounds.length > 0 ? takenBelow(cutPlan(b, ctx.getModelFootprints?.() ?? null)) : null
+    root.updateWorldMatrix(true, false)
+    const own = (f: OsmFeature): boolean => !f.vertical?.carPark
+    void underView.build({
+      features: (osmFeatures ?? []).filter(own), railFeatures: ready ? trainFeatures(ready.features).filter(own) : [], opts,
+      given: sceneRails.map((r) => ({ ways: r.ways, carM: r.carM, z: root.worldToLocal(new THREE.Vector3(root.position.x, r.y, root.position.z)).z / mToN })),
+      ...(taken ? { skip: (nx: number, ny: number): boolean => { const w = root.localToWorld(tmp.set(nx, ny, 0)); return taken(w.x, w.z) } } : {}),
+    }).catch((err: unknown) => { console.warn('[geo] view under the street:', err) })
+  }
+
+  /** A shown model that lies under the street, as the place to go down to. */
+  function buriedModel(): { name?: string; box: THREE.Box3; groundY: number } | null {
+    for (const f of ctx.getModelFragments?.() ?? []) {
+      if (!f.object.visible || f.object.parent?.visible === false) continue
+      const box = boxOf(f.model), g = api.groundHeightAt((box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2)
+      if (g !== null && !box.isEmpty() && (g - box.min.y) / Math.max(box.max.y - box.min.y, 1e-3) > 0.6 && g - box.min.y > 3) return { box, groundY: g }
+    }
+    return null
   }
 
   /**
@@ -5307,6 +5396,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     clearMarkers()
     if (!markersEnabled || !geoRoot) return
     markersFor = osmFeatures
+    // Below, the view has its own street and its own tunnels.
+    if (subsurfaceMode === 'under') return
     const b = ctx.getActiveModelBounds()
     const footprints = ctx.getModelFootprints?.() ?? (ctx.getActiveModelFootprint?.() ? [ctx.getActiveModelFootprint!()!] : null)
     const burial = b ? assessBurial(b, (x, z) => api.groundHeightAt(x, z)) : null
@@ -5457,7 +5548,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   }
   /** Only the model: the city stays whole round the pit. */
   function sweepLevelCut(): void {
-    if (!levelCut || subsurfaceMode !== 'cut') return
+    if (!levelCut || (subsurfaceMode !== 'cut' && subsurfaceMode !== 'under')) return
     for (const f of ctx.getModelFragments?.() ?? []) f.object.traverse((o) => {
       const mat = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined
       for (const m of Array.isArray(mat) ? mat : mat ? [mat] : []) {
@@ -5475,7 +5566,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     ctx.controls.maxPolarAngle = maxPolarFor(subsurfaceMode)
     buildMarkers()
     if (modelGroundMesh) modelGroundMesh.visible = subsurfaceMode === 'surface'
+    if (subsurfaceMode !== 'under') underView?.leave()
     if (subsurfaceMode === 'surface') return
+    if (subsurfaceMode === 'under') { void goUnder(); return }
     if (subsurfaceMode === 'cut') {
       const b = ctx.getActiveModelBounds()
       if (b) {
@@ -5569,7 +5662,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   }
 
   function pickFeatureAt(clientX: number, clientY: number, withTrees = false): OsmFeature | null {
-    if (!osmFeatures) return null
+    if (!osmFeatures || cityOut) return null
     const rect = ctx.renderer.domElement.getBoundingClientRect()
     if (rect.width === 0 || rect.height === 0) return null
     const ndc = new THREE.Vector2(

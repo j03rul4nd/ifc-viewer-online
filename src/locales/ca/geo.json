@@ -435,7 +435,7 @@
     "none": "Ara no hi ha cap tren de la font en aquestes vies.",
     "chipRecorded": "Trens de Toei, enregistrament del {{time}} (Tòquio)",
     "guessed": "Trens amb andana suposada: {{n}}. La font només diu l'estació.",
-    "below": "{{n}} en túnel aquí. «Raigs X» a la vista sota terra els mostra.",
+    "below": "{{n}} en túnel aquí. «Baixa sota el carrer» els mostra.",
     "wait": "Buscant vies i estacions…",
     "hint": "Els trens recorren les vies d'OpenStreetMap. Toei, a Tòquio, publica per quina estació passa cada tren: la posició intermèdia és estimada. A la resta de llocs els trens són simulats, i la pantalla ho diu."
   },
@@ -569,7 +569,11 @@
     "markersNote": "Contorn del model soterrat, i línies de metro i túnels dibuixats sobre el terra.",
     "level": "Mirar des de dalt",
     "levelAll": "Tot el model",
-    "levelHint": "El model es talla per sobre d’aquesta planta. La ciutat del voltant queda sencera."
+    "levelHint": "El model es talla per sobre d’aquesta planta. La ciutat del voltant queda sencera.",
+    "under": "Sota terra",
+    "underHint": "La ciutat s'apaga i veus què hi passa per sota: túnels, andanes, escales i sortides. Prem un tren o una estació.",
+    "keepMap": "Deixa el mapa a sobre (raigs X)",
+    "keepMapNote": "El mapa transparent d'abans: útil per a un túnel llarg sota una muntanya."
   },
   "dem": {
     "title": "Model d’elevació",
@@ -1133,5 +1137,38 @@
       "torii": "Torii",
       "stoneLantern": "Fanal de pedra"
     }
+  },
+  "under": {
+    "down": "Baixa sota el carrer",
+    "up": "Torna al carrer",
+    "street": "Carrer",
+    "platforms": "Andanes",
+    "depths": "Profunditat sota el carrer",
+    "station": "Estació",
+    "model": "El teu model",
+    "unnamed": "Estació {{n}}, sense nom al mapa",
+    "estimated": "Profunditats estimades: OpenStreetMap no les té.",
+    "fromModel": "Profunditats mesurades al model.",
+    "lines": "Línies",
+    "runTrains": "Posa trens (simulats)",
+    "wait": "Mirant sota el carrer…",
+    "empty": "Aquí no hi ha res cartografiat sota terra.",
+    "train": "Tren",
+    "trainGone": "Aquest tren ha sortit del mapa.",
+    "at": "Aturat a",
+    "next": "Propera parada",
+    "offMap": "fora d'aquest mapa",
+    "number": "Tren",
+    "rails": "Vies",
+    "below": "≈ {{m}} m sota el carrer",
+    "simulated": "Simulat.",
+    "recorded": "Gravació.",
+    "live": "En directe.",
+    "reported": "La font diu que està aturat aquí.",
+    "between": "El seu lloc entre dues estacions és estimat.",
+    "guess": "La font diu l'estació; l'andana és una suposició.",
+    "follow": "Segueix aquest tren",
+    "stop": "Deixa de seguir",
+    "go": "Vés-hi"
   }
 }

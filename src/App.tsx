@@ -4541,7 +4541,7 @@ export default function App() {
               detail:       pick(cmd.detail, ['simple', 'detailed', 'showcase'] as const),
               terrainStyle: pick(cmd.terrainStyle, ['imagery', 'shaded', 'hypsometric', 'slope', 'ecosystem'] as const),
               exaggeration: typeof cmd.exaggeration === 'number' ? Math.min(3, Math.max(1, cmd.exaggeration)) : undefined,
-              subsurface:   pick(cmd.subsurface, ['surface', 'xray', 'cut'] as const),
+              subsurface:   pick(cmd.subsurface, ['surface', 'under', 'xray', 'cut'] as const),
               subsurfaceMarkers: typeof cmd.subsurfaceMarkers === 'boolean' ? cmd.subsurfaceMarkers : undefined,
             }, { unavailable: 'Map mode did not come up in time', subscriberTimeoutMs: 60_000, timeoutMs: 180_000 })
             return siteStateOut()

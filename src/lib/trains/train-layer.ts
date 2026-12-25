@@ -7,8 +7,8 @@
 import * as THREE from 'three'
 import type { OsmFeature } from '../geo/osm-features'
 import type { LayerMeshOptions } from '../geo/osm-scene'
-import { BOGIE_M, CAR_M, carPoses } from './rail-tracks'
-import { buildTrainScene, placeInMap, type GivenRails, type TrainScene } from './train-scene'
+import { BOGIE_M, CAR_M, carPoses, type P3 } from './rail-tracks'
+import { buildTrainScene, placeInMap, type GivenRails, type SolvedDepths, type TrainScene } from './train-scene'
 import { createTrainMeshes, type DrawnTrain } from './train-mesh'
 import { feedServices, mappedServices, ServiceFinder, type FeedStation, type Service, type TrainRecord } from './train-service'
 import { TrainMotion } from './train-motion'
@@ -18,7 +18,7 @@ const GONE_MS = 100_000
 /** The colour of a line that has none on the map. */
 const PLAIN = '#7d8894'
 
-interface Moving { motion: TrainMotion; service: Service; seen: number; colour: THREE.Color; number: string; guess: boolean; /** The station it was last said to stand at. */ stood: string | null }
+interface Moving { motion: TrainMotion; service: Service; seen: number; colour: THREE.Color; number: string; guess: boolean; /** The station it was last said to stand at. */ stood: string | null; /** As last drawn. */ now?: { cars: P3[]; u: number; v: number; reported: boolean } }
 
 export interface TrainStatus {
   /** Trains with a car on the map. */
@@ -33,10 +33,25 @@ export interface TrainStatus {
   answerAt: number
 }
 
+/** One train as it is on the map now, for whoever points at it. */
+export interface TrainPlace {
+  id: string; number: string; line: string; colour: string | null
+  /** Middles of its cars, front first, in the layer's own metres (z up). */
+  cars: P3[]
+  /** Metres a second. */
+  speed: number
+  /** Standing here, or on its way there. Empty where the line leaves the map. */
+  stop: string
+  standing: boolean
+  /** Standing where its source put it; any other place is worked out. */
+  reported: boolean
+  guess: boolean
+}
+
 export interface TrainLayer {
   readonly group: THREE.Group
   /** The city that was built, and rails whose height a scene gives. Trains already running stay on their rails. */
-  setScene(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions, underground: boolean, given?: ReadonlyArray<GivenRails>): void
+  setScene(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions, underground: boolean, given?: ReadonlyArray<GivenRails>, depths?: SolvedDepths): void
   /** Stations of a real feed. Without them the lines are the map's own. */
   setStations(list: ReadonlyArray<Omit<FeedStation, 'x' | 'y'> & { lat: number; lon: number }> | null): void
   /** Services now on the map, for the simulator. */
@@ -47,6 +62,8 @@ export interface TrainLayer {
   /** Something is on the move: the map must be drawn every frame. */
   moving(): boolean
   status(): TrainStatus
+  /** Every train that is drawn. */
+  places(): TrainPlace[]
   /** Pictures at a fixed time step: the layer's own clock, ms. Null is the wall clock. */
   setClock(ms: number | null): void
   clock(): number | null
@@ -81,8 +98,8 @@ export function createTrainLayer(): TrainLayer {
 
   const api: TrainLayer = {
     group: meshes.group,
-    setScene(features, opts, underground, given) {
-      scene = buildTrainScene(features, opts, underground, given); under = underground
+    setScene(features, opts, underground, given, depths) {
+      scene = buildTrainScene(features, opts, underground, given, depths); under = underground
       placeInMap(meshes.group, scene)
       serve()
     },
@@ -119,6 +136,7 @@ export function createTrainLayer(): TrainLayer {
         const head = dir * at.u + (dir * cars * carM) / 2
         const poses = carPoses(track, head, dir, cars, carM, (BOGIE_M * carM) / CAR_M)
         const seen = poses.flatMap((p, i) => (p.on && (under || !p.under) ? [{ ...p, first: i === 0, last: i === cars - 1 }] : []))
+        t.now = seen.length > 0 ? { cars: seen.map((p) => ({ x: p.x, y: p.y, z: p.z })), u: at.u, v: at.v, reported: at.reported } : undefined
         if (seen.length === 0) { if (poses.some((p) => p.on)) below++; continue }
         if (at.reported) reported++
         if (t.guess && at.v === 0) guessed++
@@ -132,6 +150,12 @@ export function createTrainLayer(): TrainLayer {
     },
     moving: () => busy,
     status: () => state,
+    places: () => [...trains].flatMap(([id, t]): TrainPlace[] => {
+      if (!t.now) return []
+      const { service, now } = t, standing = now.v === 0
+      const stop = standing ? service.stops.reduce((a, b) => (Math.abs(b.u - now.u) < Math.abs(a.u - now.u) ? b : a)) : service.stops.find((s) => s.u > now.u + 1)
+      return [{ id, number: t.number, line: service.line, colour: service.colour ?? null, cars: now.cars, speed: now.v, stop: stop?.name ?? '', standing, reported: now.reported, guess: t.guess }]
+    }),
     setNight: (k) => meshes.setNight(k),
     setClock(ms) { held = ms },
     clock: () => held,

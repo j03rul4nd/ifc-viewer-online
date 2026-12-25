@@ -64,7 +64,7 @@ export interface SdkSiteCommand {
   /** Decorative cars and trains. */
   vehicles?: boolean
   /** Underground view: `surface`, `xray` (see-through ground) or `cut` (pit over the model). */
-  subsurface?: 'surface' | 'xray' | 'cut'
+  subsurface?: 'surface' | 'under' | 'xray' | 'cut'
   /** Basemap id (lib/geo/providers); only sources free of terms to accept. */
   basemap?: string
   /** Mark buried models and OSM metro/tunnels on the ground ("from above"). */

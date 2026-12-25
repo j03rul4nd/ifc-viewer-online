@@ -69,7 +69,7 @@ URL, or a `#scene=` link from *Share → Digital-twin scene*). This doc is the r
 
 Every deep link above has an `IfcViewer` option of the same name since SDK
 1.19.0 — `rule`, `flood`, `analysis`, `site` (`{ lat, lon }`), `explore`,
-`drawings` (`true` or `'plan'`) and `map: ['xray' | 'cut']` — and an
+`drawings` (`true` or `'plan'`) and `map: ['under' | 'xray' | 'cut']` — and an
 `<ifc-viewer>` attribute. The [Embed builder](/embed/) and the in-app *Embed*
 dialog offer the common ones under **Open with**.
 
@@ -175,8 +175,8 @@ that is the first URL, which always lands first.
 `base:<id>` (the background map, e.g. `base:nat-es-pnoa`; ids in
 `src/lib/geo/national-providers.ts`, prefixed `nat-`),
 `showcase` (presentation-grade context — also downloads the authored props),
-`xray` or `cut` (underground view, for tunnels, metro stations and buried
-utilities: `xray` makes the ground see-through, `cut` opens a pit over the
+`under`, `xray` or `cut` (underground view, for tunnels, metro stations and buried
+utilities: `under` goes below the street, `xray` makes the ground see-through, `cut` opens a pit over the
 model; both let the camera orbit below the surface). An
 unrecognised layer turns the map on and is otherwise ignored, so a typo costs
 you that layer rather than the whole feature.

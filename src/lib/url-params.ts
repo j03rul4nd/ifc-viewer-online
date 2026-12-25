@@ -268,8 +268,8 @@ export interface MapDeepLink {
   buildings?: boolean
   /** `showcase` also downloads the authored props — heavier, and the nicer shot. */
   detail?: 'showcase'
-  /** `xray` / `cut` tokens: open in the underground view (subsurface.ts). */
-  subsurface?: 'xray' | 'cut'
+  /** `under` / `xray` / `cut` tokens: open in the underground view (subsurface.ts). */
+  subsurface?: 'under' | 'xray' | 'cut'
   /** `base:<id>`: the basemap to open on (lib/geo/providers ids). */
   basemap?: string
 }
@@ -563,7 +563,7 @@ function parseMapParam(v: string | null): MapDeepLink | undefined {
     if (token === 'buildings') link.buildings = true
     if (token === 'showcase')  link.detail = 'showcase'
     if (/^base:[a-z0-9-]{2,40}$/.test(token)) link.basemap = token.slice(5)
-    if (token === 'xray' || token === 'cut') link.subsurface = token
+    if (token === 'under' || token === 'xray' || token === 'cut') link.subsurface = token
   }
   return link
 }

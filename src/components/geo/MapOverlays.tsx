@@ -13,9 +13,11 @@ import { useGeoCtl } from './useGeoController'
 import { MapAttribution } from './MapAttribution'
 import { useMapObjectStore } from '../../stores/mapObjectStore'
 import { useTwinDeviceStore } from '../../stores/twinDeviceStore'
+import { GoUnder } from './GoUnder'
 import { trainModeOf } from '../../lib/trains/train-feed'
 
 const MovingTrains = lazy(() => import('./MovingTrains'))
+const UndergroundView = lazy(() => import('./UndergroundView'))
 
 export function MapOverlays() {
   const mapMode = useGeoStore((s) => s.mapMode)
@@ -26,10 +28,14 @@ export function MapOverlays() {
 
   const trains = useTwinDeviceStore((s) => trainModeOf(s.sources) !== 'off')
 
+  const under = useGeoStore((s) => s.subsurfaceMode === 'under')
+
   if (mapMode !== 'on') return null
   return (
     <>
       {trains && <Suspense fallback={null}><MovingTrains /></Suspense>}
+      <GoUnder />
+      {under && <Suspense fallback={null}><UndergroundView /></Suspense>}
       <MapStatusBar />
       <MapAttribution attributions={attributions} />
 

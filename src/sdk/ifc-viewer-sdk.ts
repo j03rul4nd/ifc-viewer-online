@@ -142,7 +142,7 @@ export interface IfcViewerOptions {
    * Since v1.11.0. `'xray'` / `'cut'` open the underground view (tunnels,
    * metro stations) since v1.19.0.
    */
-  map?: boolean | Array<'terrain' | 'buildings' | 'showcase' | 'xray' | 'cut'>
+  map?: boolean | Array<'terrain' | 'buildings' | 'showcase' | 'under' | 'xray' | 'cut'>
   /**
    * Open the sun study at this SITE-LOCAL time once the model loads:
    * `'06-21T18:00'` (every year) or `'2026-12-21T09:30'`. Only honoured when
@@ -902,10 +902,11 @@ export interface SiteContextOptions {
   exaggeration?: number
   /**
    * Underground view, for tunnels, metro stations and buried utilities:
+   * `under` goes below the street, where only what lies under it is drawn,
    * `xray` makes the ground see-through, `cut` opens a pit over the model.
    * Either lets the camera orbit below the surface. Default `surface`.
    */
-  subsurface?: 'surface' | 'xray' | 'cut'
+  subsurface?: 'surface' | 'under' | 'xray' | 'cut'
   /**
    * Mark what is under the ground ON the ground, in every mode: a buried
    * model's outline and OpenStreetMap metro lines and tunnels. Default true.
@@ -924,7 +925,7 @@ export interface SiteContextState {
   detail: 'simple' | 'detailed' | 'showcase'
   terrainStyle: string
   exaggeration: number
-  subsurface: 'surface' | 'xray' | 'cut'
+  subsurface: 'surface' | 'under' | 'xray' | 'cut'
   subsurfaceMarkers: boolean
   /**
    * What the underground view draws from OpenStreetMap, at ESTIMATED depth

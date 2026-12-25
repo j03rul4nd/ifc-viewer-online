@@ -435,7 +435,7 @@
     "none": "Zurzeit fährt kein Zug der Quelle auf diesen Gleisen.",
     "chipRecorded": "Toei-Züge, Aufzeichnung vom {{time}} (Tokio)",
     "guessed": "Züge mit vermutetem Bahnsteig: {{n}}. Die Quelle nennt nur den Bahnhof.",
-    "below": "{{n}} hier im Tunnel. „Röntgen“ in der Untergrundansicht zeigt sie.",
+    "below": "{{n}} hier im Tunnel. „Unter die Straße gehen“ zeigt sie.",
     "wait": "Gleise und Stationen werden gesucht…",
     "hint": "Die Züge fahren auf den Gleisen aus OpenStreetMap. Toei in Tokio veröffentlicht, an welcher Station jeder Zug ist: die Position dazwischen ist geschätzt. Überall sonst sind die Züge simuliert, und das steht auf dem Bildschirm."
   },
@@ -569,7 +569,11 @@
     "markersNote": "Umriss eines unterirdischen Modells sowie U-Bahn-Linien und Tunnel auf dem Boden.",
     "level": "Von oben ansehen",
     "levelAll": "Ganzes Modell",
-    "levelHint": "Das Modell wird über diesem Geschoss geschnitten. Die Stadt ringsum bleibt ganz."
+    "levelHint": "Das Modell wird über diesem Geschoss geschnitten. Die Stadt ringsum bleibt ganz.",
+    "under": "Unter der Erde",
+    "underHint": "Die Stadt wird dunkel, und du siehst, was darunter liegt: Tunnel, Bahnsteige, Treppen und Ausgänge. Klick auf einen Zug oder eine Station.",
+    "keepMap": "Karte darüber behalten (Röntgen)",
+    "keepMapNote": "Die durchsichtige Karte von vorher: nützlich für einen langen Tunnel unter einem Hügel."
   },
   "dem": {
     "title": "Höhenmodell",
@@ -1133,5 +1137,38 @@
       "torii": "Torii",
       "stoneLantern": "Steinlaterne"
     }
+  },
+  "under": {
+    "down": "Unter die Straße gehen",
+    "up": "Zurück zur Straße",
+    "street": "Straße",
+    "platforms": "Bahnsteige",
+    "depths": "Tiefe unter der Straße",
+    "station": "Station",
+    "model": "Dein Modell",
+    "unnamed": "Station {{n}}, ohne Namen in der Karte",
+    "estimated": "Tiefen sind geschätzt: OpenStreetMap kennt sie nicht.",
+    "fromModel": "Tiefen im Modell gemessen.",
+    "lines": "Linien",
+    "runTrains": "Züge fahren lassen (simuliert)",
+    "wait": "Blick unter die Straße…",
+    "empty": "Hier ist nichts unter der Erde kartiert.",
+    "train": "Zug",
+    "trainGone": "Dieser Zug hat die Karte verlassen.",
+    "at": "Steht in",
+    "next": "Nächster Halt",
+    "offMap": "außerhalb dieser Karte",
+    "number": "Zug",
+    "rails": "Gleise",
+    "below": "≈ {{m}} m unter der Straße",
+    "simulated": "Simuliert.",
+    "recorded": "Aufzeichnung.",
+    "live": "Live.",
+    "reported": "Laut Quelle steht er hier.",
+    "between": "Sein Ort zwischen zwei Stationen ist geschätzt.",
+    "guess": "Die Quelle nennt die Station; der Bahnsteig ist eine Annahme.",
+    "follow": "Diesem Zug folgen",
+    "stop": "Nicht mehr folgen",
+    "go": "Dorthin"
   }
 }

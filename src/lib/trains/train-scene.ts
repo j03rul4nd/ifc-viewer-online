@@ -38,6 +38,9 @@ export interface GivenRails {
   carM?: number
 }
 
+/** Depths solved once by somebody else, with the height each one stands for: a train then runs in the very tunnel that is drawn. */
+export interface SolvedDepths { parts: ReturnType<typeof solveStationLevels>['parts']; zAt(p: { x: number; y: number }, depthM: number, station: number): number }
+
 /** From a given height to the map's typical depth, along the same line. */
 const EASE_M = 300
 /** Platform over the rails, and how near a given track it lies. */
@@ -48,7 +51,7 @@ const STEP_M = 6
 /** Rail over the floor of a drawn tube. */
 const TUBE_RAIL_M = 0.35
 
-export function buildTrainScene(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions, underground = false, given: ReadonlyArray<GivenRails> = []): TrainScene {
+export function buildTrainScene(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions, underground = false, given: ReadonlyArray<GivenRails> = [], depths?: SolvedDepths): TrainScene {
   const frame = groundFrameFor(opts), mToN = frame.mToN
   const origin = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0)
   const toLocal = (lat: number, lon: number): { x: number; y: number } => {
@@ -59,7 +62,7 @@ export function buildTrainScene(features: ReadonlyArray<OsmFeature>, opts: Layer
   // Underground the depth is the station model's, typical metres and not a survey.
   const deep = new Map<string, { line: Array<{ x: number; y: number }>; depthM: number[] }>()
   const parts = stationPartsOf(features)
-  if (underground) for (const p of solveStationLevels(parts).parts) {
+  if (underground) for (const p of depths?.parts ?? solveStationLevels(parts).parts) {
     if (p.part.kind === 'track' || p.part.kind === 'platform') deep.set(p.part.id, { line: p.line.map((q) => toLocal(q.lat, q.lon)), depthM: p.depthM })
   }
   const depthAt = (id: string, x: number, y: number): number | null => {
@@ -81,7 +84,7 @@ export function buildTrainScene(features: ReadonlyArray<OsmFeature>, opts: Layer
     const z = (x: number, y: number): number => {
       const X = nx(x), Y = ny(y)
       const d = tunnel ? depthAt(f.id, x, y) : null
-      if (d !== null) return (frame.groundZ(X, Y) / mToN) - d + TUBE_RAIL_M
+      if (d !== null) return (depths ? depths.zAt({ x, y }, d, -1) : frame.groundZ(X, Y) / mToN - d) + TUBE_RAIL_M
       if (!sampler) return frame.groundZ(X, Y) / mToN + up
       const at = sampler.sample(X, Y), off = at.elevationM - at.groundM
       return frame.zAtElevationM(at.groundM) / mToN + (off < 0 && off > -CUT_WORTH_M ? 0 : off) + up

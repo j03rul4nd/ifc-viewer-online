@@ -829,7 +829,7 @@ export const useGeoStore = create<GeoStore>()(
         set({ terrainExaggeration: clamped }, false, 'setTerrainExaggeration')
       },
 
-      setSubsurfaceMode: (mode) => set({ subsurfaceMode: mode, ...(mode === 'cut' ? {} : { subsurfaceLevel: null }) }, false, 'setSubsurfaceMode'),
+      setSubsurfaceMode: (mode) => set({ subsurfaceMode: mode, ...(mode === 'cut' || mode === 'under' ? {} : { subsurfaceLevel: null }) }, false, 'setSubsurfaceMode'),
       setSubsurfaceLevel: (l) => set({ subsurfaceLevel: l }, false, 'setSubsurfaceLevel'),
       setModelKind: (modelId, kind) => set((s) => {
         const { [modelId]: _was, ...rest } = s.modelKinds

@@ -52,7 +52,7 @@ export function SubsurfaceControl() {
       {buried && s.mode === 'surface' && (
         <Notice
           tone="info"
-          action={{ label: t('subsurface.show'), onClick: () => ctl.setSubsurfaceMode('cut') }}
+          action={{ label: t('subsurface.show'), onClick: () => ctl.setSubsurfaceMode('under') }}
         >
           {t('subsurface.buriedNotice', { depth: Math.round(s.burial!.depthM) })}
         </Notice>
@@ -60,15 +60,24 @@ export function SubsurfaceControl() {
       <Caption>{t('subsurface.title')}</Caption>
       <Segmented<SubsurfaceMode>
         label={t('subsurface.title')}
-        value={s.mode}
+        value={s.mode === 'xray' ? 'under' : s.mode}
         onChange={ctl.setSubsurfaceMode}
         options={[
           { id: 'surface', label: t('subsurface.surface') },
-          { id: 'xray', label: t('subsurface.xray') },
+          { id: 'under', label: t('subsurface.under') },
           { id: 'cut', label: t('subsurface.cut') },
         ]}
       />
-      {s.mode !== 'surface' && <Hint>{t(s.mode === 'cut' ? 'subsurface.cutHint' : 'subsurface.xrayHint')}</Hint>}
+      {s.mode !== 'surface' && <Hint>{t(s.mode === 'cut' ? 'subsurface.cutHint' : s.mode === 'under' ? 'subsurface.underHint' : 'subsurface.xrayHint')}</Hint>}
+      {(s.mode === 'under' || s.mode === 'xray') && (
+        <SwitchRow
+          label={t('subsurface.keepMap')}
+          checked={s.mode === 'xray'}
+          onChange={(on) => ctl.setSubsurfaceMode(on ? 'xray' : 'under')}
+          note={t('subsurface.keepMapNote')}
+          compact
+        />
+      )}
       {cut && levels.length > 1 && (
         <>
           <Caption>{t('subsurface.level')}</Caption>

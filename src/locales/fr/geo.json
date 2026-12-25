@@ -435,7 +435,7 @@
     "none": "Aucun train de la source n'est sur ces voies en ce moment.",
     "chipRecorded": "Trains Toei, enregistrement du {{time}} (Tokyo)",
     "guessed": "Trains dont le quai est supposé : {{n}}. La source ne donne que la station.",
-    "below": "{{n}} en tunnel ici. « Rayons X » dans la vue souterraine les montre.",
+    "below": "{{n}} en tunnel ici. « Descendre sous la rue » les montre.",
     "wait": "Recherche des voies et des stations…",
     "hint": "Les trains suivent les voies d'OpenStreetMap. Toei, à Tokyo, publie la station où se trouve chaque train : la position entre deux stations est estimée. Partout ailleurs les trains sont simulés, et l'écran l'indique."
   },
@@ -569,7 +569,11 @@
     "markersNote": "Contour d'un modèle enterré, et lignes de métro et tunnels tracés au sol.",
     "level": "Voir d’en haut",
     "levelAll": "Tout le modèle",
-    "levelHint": "Le modèle est coupé au-dessus de cet étage. La ville autour reste entière."
+    "levelHint": "Le modèle est coupé au-dessus de cet étage. La ville autour reste entière.",
+    "under": "Sous terre",
+    "underHint": "La ville s'éteint et vous voyez ce qui passe dessous : tunnels, quais, escaliers et sorties. Cliquez sur un train ou une station.",
+    "keepMap": "Garder la carte au-dessus (rayons X)",
+    "keepMapNote": "La carte transparente d'avant : utile pour un long tunnel sous une colline."
   },
   "dem": {
     "title": "Modèle d’élévation",
@@ -1133,5 +1137,38 @@
       "torii": "Torii",
       "stoneLantern": "Lanterne de pierre"
     }
+  },
+  "under": {
+    "down": "Descendre sous la rue",
+    "up": "Remonter dans la rue",
+    "street": "Rue",
+    "platforms": "Quais",
+    "depths": "Profondeur sous la rue",
+    "station": "Station",
+    "model": "Votre modèle",
+    "unnamed": "Station {{n}}, sans nom sur la carte",
+    "estimated": "Profondeurs estimées : OpenStreetMap ne les indique pas.",
+    "fromModel": "Profondeurs mesurées dans le modèle.",
+    "lines": "Lignes",
+    "runTrains": "Faire circuler des trains (simulés)",
+    "wait": "On regarde sous la rue…",
+    "empty": "Rien n'est cartographié sous terre ici.",
+    "train": "Train",
+    "trainGone": "Ce train a quitté la carte.",
+    "at": "À l'arrêt à",
+    "next": "Prochain arrêt",
+    "offMap": "hors de cette carte",
+    "number": "Train",
+    "rails": "Voies",
+    "below": "≈ {{m}} m sous la rue",
+    "simulated": "Simulé.",
+    "recorded": "Enregistrement.",
+    "live": "En direct.",
+    "reported": "La source indique qu'il est à l'arrêt ici.",
+    "between": "Sa position entre deux stations est estimée.",
+    "guess": "La source donne la station ; le quai est une supposition.",
+    "follow": "Suivre ce train",
+    "stop": "Ne plus suivre",
+    "go": "Y aller"
   }
 }
