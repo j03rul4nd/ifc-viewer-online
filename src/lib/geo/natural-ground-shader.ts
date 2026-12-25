@@ -313,7 +313,7 @@ if ( uNatureOn > 0.5 ) {
 			vec2 north = vec2( uMtnEast.y, -uMtnEast.x );
 			float mpp = max( 1e-3, length( abs( natGx ) + abs( natGy ) ) * 0.71 );
 			vec4 stand = firs( vNatureM, natGx, natGy, vec3( dot( eye.xz, uMtnEast ), dot( eye.xz, north ), eye.y ), vec3( dot( nn.xz, uMtnEast ), dot( nn.xz, north ), nn.y ),
-				vec3( dot( uNatureSun.xz, uMtnEast ), dot( uNatureSun.xz, north ), uNatureSun.y ), mpp, isWood, 0.0, mix( 0.35, 1.0, mtnSun( vNatW ) ) );
+				vec3( dot( uNatureSun.xz, uMtnEast ), dot( uNatureSun.xz, north ), uNatureSun.y ), mpp, isWood, 0.0, mix( 0.35, 1.0, mtnSun( vNatW ) ), 0.0 );
 			c = mix( c, stand.rgb, stand.a );
 		}
 		// Aerial perspective: far ridges recede into a blue, lighter, less

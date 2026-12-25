@@ -9,6 +9,7 @@
 import * as THREE from 'three'
 import { firMaterial } from './forest-shader'
 import type { PlanPoint as Pt } from './ski-context-field'
+import { createBirches, type Birch } from './birch-trees'
 import { createVegetationLayer, type BuiltVegetation, type PlantedTree, type VegetationPlan } from '../ski/ski-vegetation'
 
 /** Between trunks, metres. */
@@ -21,6 +22,7 @@ const HANDOVER = 0.80
 /** Trees with boughs, and how far off they stop paying. */
 const CLOSE_TREES = 420
 const CLOSE_M = 95
+const CLOSE_BIRCHES = 260
 
 /** A square raster of yes and no round the middle, metres. */
 export interface Mask { half: number; n: number; cell: number; on: Uint8Array }
@@ -77,6 +79,8 @@ export interface Woods {
   /** Where trees stand as models: middle and reach, metres on the plan; reach 0 = nowhere. */
   readonly round: { x: number; z: number; reach: number }
   update(x: number, z: number, distanceM: number, budgetMs?: number): boolean
+  /** Birches stand bare in winter. */
+  setWinter(on: boolean): void
   /** A new round of trees is being laid out: keep calling. */
   readonly planting: boolean
 }
@@ -89,6 +93,10 @@ export interface WoodsInput {
   groundAt: (x: number, z: number) => number | null
   elevation: { scale: number; offset: number }
   cap: number
+  /** Metres above the sea to which trees grow here (woods-by-region). */
+  treeLineM: number
+  /** Share of pale broadleaves at a place and height above the sea, 0..1; none = conifers only. */
+  birchAt?: (x: number, z: number, elevationM: number) => number
 }
 
 export function createWoods(o: WoodsInput): Woods | null {
@@ -123,10 +131,12 @@ export function createWoods(o: WoodsInput): Woods | null {
     m.name = `${m.name}-close`
   }
   built.group.add(close.group)
+  const pale = o.birchAt ? createBirches(CLOSE_BIRCHES, o.cap) : null
+  if (pale) built.group.add(pale.group)
   const rest = built.dispose
   built.dispose = () => {
     built.group.traverse((m) => { if ((m as THREE.Mesh).isMesh) { (m as THREE.Mesh).geometry.dispose(); ((m as THREE.Mesh).material as THREE.Material).dispose() } })
-    close.dispose(); rest()
+    pale?.dispose(); close.dispose(); rest()
   }
   const round = { x: 0, z: 0, reach: 0 }
   let last: { x: number; z: number; near: number } | null = null
@@ -135,6 +145,7 @@ export function createWoods(o: WoodsInput): Woods | null {
   return {
     built, round,
     get planting() { return job !== null },
+    setWinter(on) { pale?.setWinter(on) },
     update(x, z, distanceM, budgetMs = Infinity) {
       const near = distanceM > MODELLED_FROM_M ? 0 : Math.min(620, Math.max(280, distanceM * 0.9))
       if (!last || Math.hypot(x - last.x, z - last.z) >= Math.max(50, last.near * 0.25) || Math.abs(near - last.near) > last.near * 0.35) {
@@ -151,11 +162,11 @@ export function createWoods(o: WoodsInput): Woods | null {
   function* plant(x: number, z: number, near: number): Generator<void, void> {
     let reach = near
     while (reach > 120 && covered(x, z, reach) > o.cap * GAP_M * GAP_M * 1.12) reach *= 0.92
-    const trees: PlantedTree[] = []
+    const trees: PlantedTree[] = [], birches: Birch[] = []
     // A lattice fixed to the ground, each tree shaken off its node: moving the view never moves a tree.
-    if (reach > 0) for (let j = Math.ceil((z - reach) / GAP_M); j <= (z + reach) / GAP_M && trees.length < o.cap; j++) {
+    if (reach > 0) for (let j = Math.ceil((z - reach) / GAP_M); j <= (z + reach) / GAP_M && trees.length + birches.length < o.cap; j++) {
       if (j % 3 === 0) yield
-      for (let i = Math.ceil((x - reach) / GAP_M); i <= (x + reach) / GAP_M && trees.length < o.cap; i++) {
+      for (let i = Math.ceil((x - reach) / GAP_M); i <= (x + reach) / GAP_M && trees.length + birches.length < o.cap; i++) {
         const u = hash(i, j), v = hash(j + 57, i - 131), w = hash(i + 911, j + 77)
         const tx = (i + (u - 0.5) * 0.95) * GAP_M, tz = (j + (v - 0.5) * 0.95) * GAP_M
         const away = Math.hypot(tx - x, tz - z) / reach
@@ -167,9 +178,16 @@ export function createWoods(o: WoodsInput): Woods | null {
         const g = o.groundAt(tx, tz)
         if (g === null) continue
         // Height in the wood is unmapped: an estimate that falls towards the tree line.
-        const high = Math.min(1, Math.max(0, (g * o.elevation.scale + o.elevation.offset - 1700) / 600))
+        const above = g * o.elevation.scale + o.elevation.offset, high = Math.min(1, Math.max(0, (above - o.treeLineM + 600) / 600))
         // One tree in five is young.
         const age = v < 0.2 ? 0.45 + v : 0.8 + 0.42 * v
+        // Birches stand in groves, as the painted wood has them.
+        if (o.birchAt && grove(tx, tz) * 0.8 + hash(i + 37, j - 401) * 0.2 < mixAt(o.birchAt(tx, tz, above))) {
+          // Wider apart than firs, their crowns side by side.
+          if (hash(i - 77, j + 313) < 0.30) continue
+          birches.push({ x: tx, y: g, z: tz, heightM: (12.5 - 7 * high) * age, u })
+          continue
+        }
         trees.push({ lon: tx, lat: tz, species: high > 0.25 || u < 0.75 ? 'uncinata' : 'sylvestris', heightM: (16 - 7 * high) * age, u })
       }
     }
@@ -180,10 +198,29 @@ export function createWoods(o: WoodsInput): Woods | null {
     close.update({ trees: near2, scrub: [], rocks: [] } as unknown as VegetationPlan, { project: (px, pz) => ({ x: px, z: pz }), groundAt: o.groundAt })
     yield
     built.update({ trees: trees.filter((t) => !inNear.has(t)), scrub: [], rocks: [] } as unknown as VegetationPlan, { project: (px, pz) => ({ x: px, z: pz }), groundAt: o.groundAt })
-    built.stats.trees = trees.length
+    if (pale) {
+      yield
+      const off = (t: Birch): number => (t.x - x) ** 2 + (t.z - z) ** 2
+      birches.sort((a, b) => off(a) - off(b))
+      const n = Math.min(CLOSE_BIRCHES, birches.findIndex((t) => off(t) > CLOSE_M * CLOSE_M) < 0 ? birches.length : birches.findIndex((t) => off(t) > CLOSE_M * CLOSE_M))
+      pale.update(birches.slice(0, n), birches.slice(n))
+    }
+    built.stats.trees = trees.length + birches.length
     // The painted wood gives way only now that the models stand.
     Object.assign(round, { x, z, reach })
   }
+}
+
+/** Where a grove noise of 0.2 to 0.8 is cut so that a share of the ground lies under it. */
+const mixAt = (share: number): number => (share <= 0.01 ? -1 : 0.2 + 0.6 * share)
+
+/** Smooth 0..1 over some forty metres: groves, not a checkerboard. */
+function grove(x: number, z: number): number {
+  const at = (s: number, o: number): number => {
+    const u = x / s + o, v = z / s - o, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, f = a * a * (3 - 2 * a), g = b * b * (3 - 2 * b)
+    return (hash(i, j) * (1 - f) + hash(i + 1, j) * f) * (1 - g) + (hash(i, j + 1) * (1 - f) + hash(i + 1, j + 1) * f) * g
+  }
+  return at(47, 11.7) * 0.5 + at(11, 2.1) * 0.5
 }
 
 /** Whorls of drooping boughs round a dark core: base at y = 0, one tall, one wide. */

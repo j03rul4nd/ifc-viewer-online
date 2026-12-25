@@ -23,7 +23,7 @@ import { buildRiverStones, riverStones } from './river-stones'
 import { FOREST, lightForest } from './forest-shader'
 import { isMemoryConstrained } from '../loading/device-profile'
 import { propCapScale } from './scene-budget'
-import { insideOrNearRing, isSkiArea, isSkiResort, skiReplacedBy, type ContextPiste, type SkiContext } from './ski-context'
+import { insideOrNearRing, isSkiArea, isSkiResort, isTrailPlace, skiReplacedBy, type ContextPiste, type SkiContext } from './ski-context'
 import { FIELD_HALF_M, layPistes, planProjection, type PlanPoint as Pt } from './ski-context-field'
 import type { LonLat } from '../ski/ski-data'
 import { FIELD_REACH_M, insidePisteM, pistePoles, type FieldBox, type FieldPiste, type PisteField } from '../ski/piste-field'
@@ -36,6 +36,11 @@ import { buildPisteFurniture } from '../ski/piste-furniture'
 import { buildSkiHutsSteps, type HutSpot } from '../ski/ski-huts'
 import { buildSkiSigns } from '../ski/ski-signs'
 import { liftSpec } from '../ski/lift-types'
+import { MAST_EVERY_M, buildMasts, lampPools } from '../ski/night-runs'
+import { deepSnow, paleShare, treeLineM, winterSnowLineM } from './woods-by-region'
+import { trailDistanceM, type TrailField } from './trail-field'
+import { buildTrailObjects, type TrailObjects } from './trail-objects'
+import { mountainsShown } from './mountain-relief'
 import { terraceWall } from './ski-places'
 
 /** Half the side of the relief picture: past it the mountains keep the light of its edge. */
@@ -59,6 +64,8 @@ export interface SkiMapLayer {
   readonly present: boolean
   /** Is it a place to ski, and not a city with a cableway? Only then is there snow. */
   readonly resort: boolean
+  /** Is there winter to switch on: a resort, or a mountain with paths? */
+  readonly mountain: boolean
   /** Winter ground is on: snow lies, and what grows under it is not drawn. */
   readonly winter: boolean
   /** Winter, and the district itself up in the snow. */
@@ -112,7 +119,9 @@ export function createSkiMapLayer(): SkiMapLayer {
   let packed: Uint16Array | undefined
   let laid: FieldPiste[] = []
   let source: ContextPiste[] = []
-  let colors: Array<string | null> = [null]
+  let colors: Array<string | null> = [null], snows: number[] = [0]
+  let trails: TrailField | null = null
+  let site = { lat: 0, lon: 0 }
   let liftLines: Pt[][] = []
   let woods: Pt[][] = []
   /** The district's own woods, and what stands or runs in it: no tree there. */
@@ -128,10 +137,13 @@ export function createSkiMapLayer(): SkiMapLayer {
   let prepareMs = 0
 
   const line = (l: readonly LonLat[]): Pt[] => l.map(([lon, lat]) => project(lon, lat))
-  const winter = (): boolean => isSkiResort(data) && (winterAsked ?? true)
+  // Where people ski it is winter until somebody says otherwise; on a mountain with only paths, summer.
+  const winter = (): boolean => (isSkiResort(data) ? winterAsked ?? true : isTrailPlace(data) ? winterAsked ?? false : false)
+  const painted = (): boolean => isSkiResort(data) || isTrailPlace(data)
   const applyWinter = (): void => {
     SKI_GROUND.uSkiSnow.value = winter() ? 1 : 0
     FOREST.uFirSnow.value = winter() && !below ? 1 : 0
+    FOREST.uFirPowder.value = data ? deepSnow(site.lat, site.lon) : 0
     SNOW_CAP.uSnowCap.value = winter() && !below ? 0.94 : 0
     shown?.setWinter(winter())
   }
@@ -139,14 +151,17 @@ export function createSkiMapLayer(): SkiMapLayer {
   const layer: SkiMapLayer = {
     get present() { return data !== null },
     get resort() { return isSkiResort(data) },
+    get mountain() { return painted() },
     get winter() { return winter() },
     get white() { return winter() && !below },
 
     *prepareSteps(ski, at) {
+      // Paths alone make a mountain only where the relief says there is one.
+      if (ski && !isSkiResort(ski) && ski.lifts.length === 0 && !mountainsShown()) ski = null
       const k = `${at.lat},${at.lon}`
       if (ski === asked && k === key) return
       asked = ski; key = k
-      data = null; field = null; laid = []; source = []; liftLines = []; woods = []; ownWoods = []; built = null; decks = []; rivers = []; crossings = null; below = false
+      data = null; field = null; laid = []; source = []; liftLines = []; woods = []; ownWoods = []; built = null; decks = []; rivers = []; crossings = null; below = false; trails = null; site = at
       if (!isSkiArea(ski)) { applyWinter(); return }
       const t0 = performance.now()
       // The worker sends it done; only a reply from elsewhere is laid out here.
@@ -154,9 +169,9 @@ export function createSkiMapLayer(): SkiMapLayer {
       const n = latLonToNormalized(done.centre.lat, done.centre.lon)
       anchor = { nx: n.nx, ny: n.ny, mToN: metresToNormalized(done.centre.lat) }
       project = planProjection(done.centre)
-      laid = done.shapes; source = done.source; colors = done.colors; field = done.field
+      laid = done.shapes; source = done.source; colors = done.colors; snows = done.snows; field = done.field; trails = done.trails
       liftLines = ski.lifts.filter((l) => l.kind !== 'magic_carpet').map((l) => line(l.line))
-      woods = isSkiResort(ski) ? ski.woods.map(line) : []
+      woods = isSkiResort(ski) || isTrailPlace(ski) ? ski.woods.map(line) : []
       yield
       packed = yield* packFieldSteps(field)
       data = ski
@@ -167,7 +182,7 @@ export function createSkiMapLayer(): SkiMapLayer {
     clears(nx, ny) {
       if (!data || !field) return false
       const x = (nx - anchor.nx) / anchor.mToN, z = -(ny - anchor.ny) / anchor.mToN
-      return cleared(field, liftLines, x, z)
+      return cleared(field, liftLines, x, z) || onTrail(trails, x, z)
     },
 
     *buildSteps(opts, plans, hasRelief) {
@@ -189,8 +204,9 @@ export function createSkiMapLayer(): SkiMapLayer {
       const k = opts.exaggeration && opts.exaggeration > 0 ? opts.exaggeration : 1
       const elevation = { scale: 1 / k, offset: opts.anchorElevationM ?? 0 }
 
+      const birch = birchAt(ski, site, woods)
       const reliefBox: FieldBox = { minX: -RELIEF_HALF_M, minZ: -RELIEF_HALF_M, maxX: RELIEF_HALF_M, maxZ: RELIEF_HALF_M }
-      const relief = yield* skiReliefSteps({ box: reliefBox, cellM: isMemoryConstrained() ? 50 : 30, groundAt, woods: [...woods, ...ownWoods] })
+      const relief = yield* skiReliefSteps({ box: reliefBox, cellM: isMemoryConstrained() ? 50 : 30, groundAt, woods: [...woods, ...ownWoods], birchAt: birch ? (x, z, y) => birch(x, z, y * elevation.scale + elevation.offset) : undefined })
 
       // The model takes the place of the station it stands on (ski-context `skiReplacedBy`).
       const rings: LonLat[][] = plans.map((p) => p.map((v) => {
@@ -237,6 +253,12 @@ export function createSkiMapLayer(): SkiMapLayer {
       if (signs) group.add(signs.mesh)
       yield
       const poles = pistePoles(f, laid, 45, Math.round(1500 * scale), { x: 0, z: 0 })
+      // One side of a lit run, the same all the way down.
+      const lit = source.map((p) => !!p.lit), masts = lit.some(Boolean) ? pistePoles(f, laid, MAST_EVERY_M, 3000, { x: 0, z: 0 }).filter((p) => p.side > 0 && lit[p.piste]).slice(0, Math.round(500 * scale)) : []
+      const night = buildMasts(masts, groundAt)
+      if (night) group.add(night.group)
+      const signposts: TrailObjects | null = trails && ski.paths ? buildTrailObjects(ski.paths, line, groundAt, scale) : null
+      if (signposts) group.add(signposts.group)
       for (const d of platforms) group.add(buildPlatform(d, bareAt))
       const stones = buildRiverStones(riverStones(rivers, (x, z) => maskAt(crossings, x, z) || platforms.some((d) => insidePlatform(d, x, z)), DISTRICT_HALF_M, Math.round(1400 * scale)), bareAt)
       if (stones) group.add(stones)
@@ -248,37 +270,39 @@ export function createSkiMapLayer(): SkiMapLayer {
       })
       if (furniture.group) group.add(furniture.group)
       yield
-      const veg = winter() || woods.length > 0 ? createWoods({
+      const veg = painted() && (winter() || woods.length > 0) ? createWoods({
         rings: [...woods, ...ownWoods], halfM: FIELD_HALF_M, groundAt, elevation, cap: Math.round(FAR_TREES * scale),
-        blocked: (x, z) => maskAt(built, x, z) || cleared(f, liftLines, x, z),
+        treeLineM: treeLineM(site.lat, site.lon), birchAt: birch ?? undefined,
+        blocked: (x, z) => maskAt(built, x, z) || onTrail(trails, x, z) || (cleared(f, liftLines, x, z) && !gladeAt(f, snows, x, z)),
       }) : null
-      if (veg) { group.add(veg.built.group); veg.update(0, 0, 700) }
+      if (veg) { group.add(veg.built.group); veg.setWinter(winter()); veg.update(0, 0, 700) }
 
       const ends = ski.lifts.flatMap((l) => [l.line[0], l.line[l.line.length - 1]]).map(([lon, lat]) => {
         const p = project(lon, lat)
         return (groundAt(p.x, p.z) ?? 0) / k + elevation.offset
       })
       // On the flat map there is no altitude to go by: the whole resort is under snow.
-      const snowLineM = hasRelief ? illustrativeSnowLineM(ends) : -1e4
+      const snowLineM = !hasRelief ? -1e4 : ends.length === 0 ? winterSnowLineM(site.lat, site.lon)
+        : deepSnow(site.lat, site.lon) > 0 ? Math.min(illustrativeSnowLineM(ends), winterSnowLineM(site.lat, site.lon)) : illustrativeSnowLineM(ends)
       // What rides the ropes is moved by its vertex shader, which the shadow pass does not know of.
       group.traverse((o) => { o.receiveShadow = /ski-hut/.test(o.name); if (/stations|pylon|hut-houses/.test(o.name)) o.castShadow = true })
       next = {
         group, elevation, veg,
-        ground: { field: f, packed, relief: relief.data, rw: relief.w, rh: relief.h, reliefBox, colors, snowLineM },
+        ground: { field: f, packed, relief: relief.data, rw: relief.w, rh: relief.h, reliefBox, colors, snows, snowLineM, trails, pools: masts.length > 0 ? lampPools(f, masts) : null },
         stats: {
           pistes: laid.length, lifts: ski.lifts.length, vehicles: lifts.stats.vehicles, pylons: lifts.stats.pylons,
           stations: lifts.stats.stations, poles: poles.length, trees: veg?.built.stats.trees ?? 0,
           huts: huts.houses, terraces: huts.terraces,
-          triangles: lifts.stats.triangles + furniture.triangles + huts.triangles + (signs?.triangles ?? 0), drawCalls: 0, docked: lifts.stats.docked, snowLineM,
+          triangles: lifts.stats.triangles + furniture.triangles + huts.triangles + (signs?.triangles ?? 0) + (night?.triangles ?? 0) + (signposts?.triangles ?? 0), drawCalls: 0, docked: lifts.stats.docked, snowLineM,
           prepareMs, buildMs: performance.now() - t0,
         },
-        setWinter: huts.setWinter,
+        setWinter(on) { huts.setWinter(on); veg?.setWinter(on) },
         dispose() {
           group.removeFromParent()
           for (const o of [stones, ...group.children.filter((c) => c.name === 'ski-platform')]) o?.traverse((m) => {
             if ((m as THREE.Mesh).isMesh) { (m as THREE.Mesh).geometry.dispose(); ((m as THREE.Mesh).material as THREE.Material).dispose() }
           })
-          huts.dispose(); signs?.dispose()
+          huts.dispose(); signs?.dispose(); night?.dispose(); signposts?.dispose()
           lifts.dispose(); furniture.dispose(); veg?.built.dispose()
           cables?.geometry.dispose(); (cables?.material as THREE.Material | undefined)?.dispose()
           group.clear()
@@ -296,14 +320,19 @@ export function createSkiMapLayer(): SkiMapLayer {
       // Metres with y up into the map's plane with z up.
       g.quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)
       root.add(g)
-      showSkiGround(isSkiResort(data) ? shown.ground : null)
+      showSkiGround(painted() ? shown.ground : null)
       applyWinter()
       layer.place()
     },
 
     setWinter(on) { winterAsked = on; applyWinter() },
     setOverlay(share) { SKI_GROUND.uSkiOverlay.value = Math.min(1, Math.max(0, share)) },
-    setLight(toSun, keyColor, tint = '#ffffff') { lightSkiGround(toSun, keyColor); lightForest(toSun, tint) }, // theme-allow-color: 3D scene material
+    setLight(toSun, keyColor, tint = '#ffffff') { 
+      lightSkiGround(toSun, keyColor); lightForest(toSun, tint)
+      // The lit runs go on as the look goes dark.
+      const c = new THREE.Color(tint), up = Math.min(1, Math.max(0, (Math.max(c.r, c.g, c.b) - 0.22) / 0.38))
+      SKI_GROUND.uSkiLamp.value = 1 - up * up * (3 - 2 * up)
+    }, // theme-allow-color: 3D scene material
     setWaterColor(hex, wood = null) {
       if (hex) SKI_GROUND.uSkiWater.value.set(hex); else SKI_GROUND.uSkiWater.value.setRGB(-1, -1, -1)
       if (wood) SKI_GROUND.uSkiWood.value.set(wood); else SKI_GROUND.uSkiWood.value.setRGB(-1, -1, -1)
@@ -341,7 +370,7 @@ export function createSkiMapLayer(): SkiMapLayer {
     },
 
     village(features, groundM) {
-      if (!isSkiResort(data)) {
+      if (!painted() || !data) {
         const p = features.find((f) => f.kind === 'building')?.ring?.[0], up = p && groundM?.(p.lat, p.lon)
         return p && up != null && isAlpineVillage(p.lat, p.lon, up) ? alpineFeatures(features, false) : features
       }
@@ -406,6 +435,33 @@ export function createSkiMapLayer(): SkiMapLayer {
   }
   setSkiColors([])
   return layer
+}
+
+/** In the strip a path keeps clear of trunks. */
+function onTrail(f: TrailField | null, x: number, z: number): boolean {
+  if (!f) return false
+  const { d, look } = trailDistanceM(f, x, z)
+  return look !== null && d < look.halfM + 0.9
+}
+
+/** Between the trees of a gladed run, where two in five of them stand. */
+function gladeAt(f: PisteField, snows: readonly number[], x: number, z: number): boolean {
+  const i = Math.floor((x - f.x0) / f.cell), j = Math.floor((z - f.z0) / f.cell)
+  if (i < 0 || j < 0 || i >= f.w || j >= f.h || snows[f.cls[j * f.w + i]] !== 3) return false
+  const h = Math.sin(Math.floor(x / 5.4) * 12.9898 + Math.floor(z / 5.4) * 78.233) * 43758.5453
+  return h - Math.floor(h) < 0.42
+}
+
+/** How many of the trees are birches at a place: the region's share, unless the wood's own tag says. Null = none here. */
+function birchAt(ski: SkiContext, site: { lat: number; lon: number }, rings: readonly Pt[][]): ((x: number, z: number, elevationM: number) => number) | null {
+  if (paleShare(site.lat, site.lon, treeLineM(site.lat, site.lon)) <= 0 && paleShare(site.lat, site.lon, 0) <= 0) return null
+  const tagged = mask(FIELD_HALF_M, 20)
+  ski.woodLeaf?.forEach((leaf, i) => { if (leaf && rings[i]) markRing(tagged, rings[i], leaf === 'broad' ? 2 : 3) })
+  return (x, z, m) => {
+    const i = Math.floor((x + tagged.half) / tagged.cell), j = Math.floor((z + tagged.half) / tagged.cell)
+    const said = i >= 0 && j >= 0 && i < tagged.n && j < tagged.n ? tagged.on[j * tagged.n + i] : 0
+    return said === 2 ? 0.95 : said === 3 ? 0.04 : paleShare(site.lat, site.lon, m)
+  }
 }
 
 /** On a piste with its edge, or in the strip felled under a lift. */

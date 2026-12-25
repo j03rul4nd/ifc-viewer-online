@@ -11,7 +11,7 @@ import type { FieldBox } from './piste-field'
 
 export interface SkiRelief {
   w: number; h: number
-  /** Normal x, normal z (0..255 = −1..1), wood 0..255, spare. */
+  /** Normal x, normal z (0..255 = −1..1), wood 0..255, share of birches 0..255. */
   data: Uint8Array
   /** Ground height per texel, metres, same grid. */
   heights: Float32Array
@@ -27,6 +27,8 @@ export interface ReliefInput {
   woods?: ReadonlyArray<ReadonlyArray<{ x: number; z: number }>>
   /** Or a ready answer per point, 0..1. */
   woodAt?: (x: number, z: number) => number
+  /** Share of pale broadleaves by place and height, 0..1 (woods-by-region). */
+  birchAt?: (x: number, z: number, y: number) => number
 }
 
 export function* skiReliefSteps(o: ReliefInput): Steps<SkiRelief> {
@@ -75,7 +77,7 @@ export function* skiReliefSteps(o: ReliefInput): Steps<SkiRelief> {
       data[k] = Math.round((nx / len) * 127.5 + 127.5)
       data[k + 1] = Math.round((nz / len) * 127.5 + 127.5)
       data[k + 2] = o.woodAt ? Math.round(255 * o.woodAt(box.minX + (i + 0.5) * cx, box.minZ + (j + 0.5) * cz)) : wood[j * w + i]
-      data[k + 3] = 255
+      data[k + 3] = o.birchAt ? Math.round(255 * o.birchAt(box.minX + (i + 0.5) * cx, box.minZ + (j + 0.5) * cz, heights[j * w + i])) : 0
     }
     if (j % 24 === 23) yield
   }
