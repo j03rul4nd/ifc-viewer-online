@@ -1173,6 +1173,52 @@ describe('geo-system · scene build pipeline', () => {
     } finally { fakeCells.cells = 0; geo.dispose() }
   })
 
+  it('draws the district with the programs that were compiled ahead', async () => {
+    fakeCells.cells = 4
+    ;(globalThis as { Worker: unknown }).Worker = class {
+      onmessage: ((e: MessageEvent<unknown>) => void) | null = null
+      postMessage(msg: { id: string }): void {
+        const features = [{
+          id: 'w2', kind: 'road', widthM: 6, height: { heightM: 0, minHeightM: 0, estimated: false },
+          ring: [{ lat: 41.3868, lon: 2.1730 }, { lat: 41.3868, lon: 2.1740 }],
+          style: { roofShape: 'flat', roofHeightM: 0, roadClass: 'vehicular' },
+        }]
+        queueMicrotask(() => this.onmessage?.({ data: { type: 'buildings', id: msg.id, features, counts: { building: 0, water: 0, green: 0, tree: 0, bridge: 0 }, truncated: false } } as MessageEvent<unknown>))
+      }
+      terminate(): void { /* no-op */ }
+    }
+    const f = makeFixture()
+    const program = (m: THREE.Material): string => `${m.version}|${m.customProgramCacheKey()}`
+    const compiled = new Map<THREE.Material, string>()
+    Object.assign(f.ctx.renderer, {
+      properties: { get: () => ({}) },
+      compile: (root: THREE.Object3D) => {
+        const all = new Set<THREE.Material>()
+        root.traverse((o) => { for (const m of [(o as THREE.Mesh).material ?? []].flat()) all.add(m) })
+        for (const m of all) compiled.set(m, program(m))
+        return all
+      },
+    })
+    const geo = createGeoSystem(f.ctx)
+    await geo.enable(PLACEMENT, PROVIDER)
+    // Streets as the simple look draws them: their glow is one of the patches.
+    geo.setContextDetail('simple')
+    try {
+      expect((await geo.setBuildings(true)).status).toBe('ready')
+      const changed: string[] = []
+      let drawn = 0
+      f.scene.traverse((o) => {
+        for (const m of [(o as THREE.Mesh).material ?? []].flat()) {
+          if (!compiled.has(m)) continue
+          drawn++
+          if (compiled.get(m) !== program(m)) changed.push(o.name)
+        }
+      })
+      expect(drawn).toBeGreaterThan(0)
+      expect(changed).toEqual([])
+    } finally { fakeCells.cells = 0; geo.dispose() }
+  })
+
   it('switches a layer off on the spot, without rebuilding the others', async () => {
     const { f, geo } = await withNeighbourhood()
     const mesh = buildingsIn(f.scene)
