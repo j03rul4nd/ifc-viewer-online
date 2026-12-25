@@ -238,7 +238,7 @@ describe('what is left to decide', () => {
       const scenes = new Map(thingsOf(now).map((x) => [keyOf(x.print), x.id])), shown = open.flatMap((i) => i.prints.map((p) => scenes.get(keyOf(p)) ?? '?'))
       expect(new Set(items.map((i) => i.id)).size).toBe(items.length)
       // muchBetter has a test of its own.
-      expect(shown.filter((x) => x !== 'muchBetter').sort()).toEqual(['group', 'group', 'group', 'slides', 'worse'])
+      expect(shown.filter((x) => x !== 'muchBetter').sort()).toEqual(['group', 'group', 'group', 'shapeless', 'slides', 'worse'])
       expect(open.filter((i) => i.group === 'changed').flatMap((i) => i.prints.map((p) => scenes.get(keyOf(p)))).filter((s) => s !== 'group' && s !== 'muchBetter').sort()).toEqual(['slides', 'worse'])
       // The pipe that lost its shape is asked about, or said, but never as solved.
       expect(items.filter((i) => i.group === 'close').flatMap((i) => i.prints)).toEqual([])
