@@ -3,7 +3,7 @@
 // they never change RULE_COUNT or the certificate version; a profile turns them
 // on. Kept apart from validator.worker.ts so they can be read and tested alone.
 
-import { COMMON_BOOLEAN_PROPS, COMMON_PSET } from '../lib/ifc-value'
+import { COMMON_BOOLEAN_PROPS, COMMON_PSET, parseBooleanText } from '../lib/ifc-value'
 import {
   IFCPROPERTYSET,
   IFCPROPERTYSINGLEVALUE,
@@ -19,16 +19,7 @@ type AnyLine = any
 /** Cap per rule, so a file with one bad pset copied per instance does not flood the panel. */
 export const OPTIONAL_RULE_MAX_ISSUES = 500
 
-const TRUE_WORDS = new Set(['yes', 'true', '1', 'si', 'sí', 'ja', 'oui'])
-const FALSE_WORDS = new Set(['no', 'false', '0', 'nein', 'non'])
-
-/** Parse yes/no text in the languages tools export ("Sí", "NEIN", "1"); undefined if not boolean-like. */
-export function parseBooleanText(text: string): boolean | undefined {
-  const v = text.trim().toLowerCase()
-  if (TRUE_WORDS.has(v)) return true
-  if (FALSE_WORDS.has(v)) return false
-  return undefined
-}
+export { parseBooleanText }
 
 function refId(v: AnyLine): number | null {
   return v && typeof v === 'object' && typeof v.value === 'number' ? v.value : null

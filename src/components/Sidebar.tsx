@@ -18,6 +18,7 @@ import { buildNameIndex, elementName, type NameIndex } from '../lib/spatial-tree
 import { useEditorHistory } from '../hooks/useEditorHistory'
 import { parseIfcValue, typedValue, usesDecimalComma, valueKind, valueTypeFor, type ValueProblem } from '../lib/ifc-value'
 import { useEditorStore, pendingEditsFor } from '../stores/editorStore'
+import { propertyEdit } from '../lib/edit-diff'
 import { useTakeoffStore, selectTakeoffGroups, selectTakeoffStatus } from '../stores/takeoffStore'
 import { useSceneStore } from '../stores/sceneStore'
 import {
@@ -319,9 +320,9 @@ export function PsetRow({
   forceOpen?: boolean
   /** Start expanded (the visitor can still fold it). */
   defaultOpen?: boolean
-  /** propExpressId (as string) → pending new value */
+  /** Pending new values, read with `propertyEdit` */
   dirtyProps?: Map<string, string>
-  /** propExpressId (as string) → IFC type the pending edit is written with */
+  /** IFC types the pending edits are written with, read the same way */
   dirtyTypes?: Map<string, string>
 }) {
   const { t, i18n } = useTranslation('sidebar')
@@ -333,7 +334,7 @@ export function PsetRow({
   const [problem, setProblem] = useState<ValueProblem | null>(null)
 
   const typeOf = (prop: IFCProperty): string =>
-    valueTypeFor(dirtyTypes.get(String(prop.expressId)) ?? prop.type, pset.name, prop.name)
+    valueTypeFor(propertyEdit(dirtyTypes, pset.name, prop.expressId) ?? prop.type, pset.name, prop.name)
 
   /** What the file holds, spelled the way an edit of this type is stored. */
   const storedText = (prop: IFCProperty): string => {
@@ -341,7 +342,7 @@ export function PsetRow({
     return String(prop.value)
   }
 
-  const currentText = (prop: IFCProperty): string => dirtyProps.get(String(prop.expressId)) ?? storedText(prop)
+  const currentText = (prop: IFCProperty): string => propertyEdit(dirtyProps, pset.name, prop.expressId) ?? storedText(prop)
 
   const startEdit = (prop: IFCProperty): void => {
     setEditingPropId(prop.expressId)
@@ -392,7 +393,7 @@ export function PsetRow({
             <div className="border-t border-[var(--border)]">
               {pset.properties.map((prop, i) => {
                 const isEditingThis = editingPropId === prop.expressId
-                const pendingVal = dirtyProps.get(String(prop.expressId))
+                const pendingVal = propertyEdit(dirtyProps, pset.name, prop.expressId)
                 const isDirtyProp = pendingVal !== undefined
                 const type = typeOf(prop)
                 const kind = valueKind(type)
@@ -986,7 +987,6 @@ function PropertiesPanel({
     // element's own edit wins, and only that one counts as an edit to it.
     const values = new Map(edits.properties), types = new Map(edits.propertyTypes)
     for (const [id, { value, type }] of edits.shared) {
-      if (values.has(id)) continue
       values.set(id, value)
       if (type) types.set(id, type)
     }

@@ -66,4 +66,14 @@ describe('buildPendingIndex', () => {
     expect(idx.hasFix({ modelId: 'A', ruleId: 'RULE_EMPTY_PSET', expressId: 8, psetId: 90 })).toBe(true)
     expect(buildPendingIndex(history, -1).hasFix(orphan)).toBe(false)
   })
+
+  it('a fix the element does not take is not pending there', () => {
+    const own = (newValue: string): EditDiff => ({ type: 'SET_PROPERTY', expressId: 8, psetName: 'P', propName: 'a', propExpressId: 80, oldValue: 'Yes', newValue, valueType: 'IFCLABEL' })
+    const fix: EditDiff = { ...own('true'), valueType: 'IfcBoolean', scope: 'all' } as EditDiff
+    const has = (text: string): boolean =>
+      buildPendingIndex([{ id: 'x', timestamp: 0, description: '', modelId: 'A', diffs: [own(text), fix] }], 0)
+        .hasFix({ modelId: 'A', ruleId: 'RULE_PSET_BOOLEAN_AS_TEXT', expressId: 8, propertyId: 80 })
+    expect(has('No')).toBe(true)
+    expect(has('maybe')).toBe(false)
+  })
 })

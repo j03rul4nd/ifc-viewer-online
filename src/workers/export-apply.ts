@@ -42,10 +42,10 @@ import {
 import { tailFor, typeSpecFor, type ProxyTarget } from '../lib/autofix/proxy'
 import { degreesToCompoundAngle } from '../lib/geo/geo-math'
 import {
-  ENUM, REF, STRING_TAG, encodeRawArgs, encodeStepText, enumOf, idsOfType, nextId, ownerHistoryFor, rawArgs, readLine,
+  ENUM, REF, STRING_TAG, currentArgs, encodeRawArgs, encodeStepText, enumOf, idsOfType, nextId, ownerHistoryFor, rawArgs, readLine,
   real, ref, refsIn, schemaOf, str, writeLine, writeRaw, type WrittenLines,
 } from './export-lines'
-import { applyPropertyEdits, isPropertyShared, noteRel, relArgs, type FindLossy } from './export-property'
+import { applyPropertyEdits, sharedProperties, type FindLossy } from './export-property'
 import type { EditDiff } from '../types'
 
 export { encodeStepText, type WrittenLines }
@@ -80,16 +80,15 @@ export function applyDiff(api: IfcAPI, modelId: number, diff: EditDiff, written?
     // goes with it, one that also defines others (IFC4 set) keeps the rest.
     // Read RAW: web-ifc's typed GetLine drops an IFC4 set of psets here.
     for (const relId of diff.relIds) {
-      const args = relArgs(api, modelId, relId, written)
-      const def: AnyLine = args?.[5]
+      const args = currentArgs(api, modelId, relId, written)
+      const def: AnyLine = args[5]
       if (Array.isArray(def)) {
         const rest = def.filter((r: AnyLine) => r?.value !== diff.expressId)
         if (rest.length === def.length) continue
         if (rest.length > 0) {
-          const next = [...args!]
+          const next = [...args]
           next[5] = rest
           writeRaw(api, modelId, relId, IFCRELDEFINESBYPROPERTIES, encodeRawArgs(next), written)
-          noteRel(written, relId, next)
           continue
         }
       } else if (def?.value !== diff.expressId) {
@@ -276,7 +275,7 @@ function applyReclassify(api: IfcAPI, modelId: number, diff: Diff<'RECLASSIFY'>,
     }
     const typeClass = classOf(api, modelId, diff.typeId, written)
     if (type && typeClass === IFCBUILDINGELEMENTPROXYTYPE) {
-      const a = type.arguments as AnyLine[]
+      const a = currentArgs(api, modelId, diff.typeId, written)
       const elementType = a[8]?.value
       const predefined = a[9]?.value === 'USERDEFINED' && typeof elementType === 'string' && elementType.trim() ? 'USERDEFINED' : 'NOTDEFINED'
       const typeTail = spec.tail(predefined).map((v) => (v.k === 'enum' ? enumOf(v.v) : null))
@@ -291,7 +290,7 @@ function applyReclassify(api: IfcAPI, modelId: number, diff: Diff<'RECLASSIFY'>,
     noteClass(written, typeWrite.id, TYPE_CODE[diff.toClass])
   }
   const tailRaw = tail.map((v) => (v.k === 'enum' ? enumOf(v.v) : null))
-  writeRaw(api, modelId, diff.expressId, CLASS_CODE[diff.toClass], [...encodeRawArgs(raw.arguments.slice(0, 8)), ...tailRaw], written)
+  writeRaw(api, modelId, diff.expressId, CLASS_CODE[diff.toClass], [...encodeRawArgs(currentArgs(api, modelId, diff.expressId, written).slice(0, 8)), ...tailRaw], written)
   noteClass(written, diff.expressId, CLASS_CODE[diff.toClass])
 }
 
@@ -310,7 +309,7 @@ function applyPlacementLocation(api: IfcAPI, modelId: number, diff: Diff<'SET_PL
 function applyStoreyElevation(api: IfcAPI, modelId: number, diff: Diff<'SET_STOREY_ELEVATION'>, written?: WrittenLines): void {
   const raw = api.GetRawLineData(modelId, diff.expressId)
   if (!raw || raw.type !== IFCBUILDINGSTOREY) throw new Error(`#${diff.expressId} is not an IfcBuildingStorey`)
-  const args = encodeRawArgs([...raw.arguments])
+  const args = encodeRawArgs(currentArgs(api, modelId, diff.expressId, written))
   while (args.length < 10) args.push(null)
   args[9] = real(diff.newValue)
   writeRaw(api, modelId, diff.expressId, IFCBUILDINGSTOREY, args, written)
@@ -322,8 +321,8 @@ function mapValues(diff: Diff<'SET_MAP_CONVERSION'>): Array<number | null> {
   return [diff.eastings, diff.northings, diff.orthogonalHeight, diff.xAxisAbscissa, diff.xAxisOrdinate, diff.scale]
 }
 
-function applyMapConversion(api: IfcAPI, modelId: number, diff: Diff<'SET_MAP_CONVERSION'>, written?: WrittenLines): void {
-  if (schemaOf(api, modelId) === 'IFC2X3') { applyMapConversionPsets(api, modelId, diff, written); return }
+function applyMapConversion(api: IfcAPI, modelId: number, diff: Diff<'SET_MAP_CONVERSION'>, written?: WrittenLines, typed?: ReadonlySet<string>): void {
+  if (schemaOf(api, modelId) === 'IFC2X3') { applyMapConversionPsets(api, modelId, diff, written, typed); return }
   const ctx = api.GetRawLineData(modelId, diff.contextId)
   if (!ctx || ctx.type !== IFCGEOMETRICREPRESENTATIONCONTEXT) throw new Error(`#${diff.contextId} is not a geometric representation context`)
   const existing = idsOfType(api, modelId, IFCMAPCONVERSION)
@@ -353,7 +352,7 @@ function applyMapConversion(api: IfcAPI, modelId: number, diff: Diff<'SET_MAP_CO
 }
 
 /** IFC2x3 has no IfcMapConversion: the bSI ePset_MapConversion / ePset_ProjectedCRS on the IfcSite. */
-function applyMapConversionPsets(api: IfcAPI, modelId: number, diff: Diff<'SET_MAP_CONVERSION'>, written?: WrittenLines): void {
+function applyMapConversionPsets(api: IfcAPI, modelId: number, diff: Diff<'SET_MAP_CONVERSION'>, written?: WrittenLines, typed?: ReadonlySet<string>): void {
   const site = api.GetRawLineData(modelId, diff.siteId)
   if (!site || site.type !== IFCSITE) throw new Error(`#${diff.siteId} is not an IfcSite`)
   const length = (v: number): AnyLine => ({ ...real(v), name: 'IFCLENGTHMEASURE' })
@@ -367,8 +366,8 @@ function applyMapConversionPsets(api: IfcAPI, modelId: number, diff: Diff<'SET_M
   const existing = findSitePsets(api, modelId, diff.siteId)
   if (existing.size > 0) {
     if (diff.mode === 'create') throw new Error(`#${diff.siteId} already carries ePset_MapConversion`)
-    setPsetProps(api, modelId, existing.get('ePset_MapConversion'), mapProps, written)
-    setPsetProps(api, modelId, existing.get('ePset_ProjectedCRS'), crsProps, written)
+    setPsetProps(api, modelId, existing.get('ePset_MapConversion'), mapProps.filter(([n]) => !typed?.has(`ePset_MapConversion.${n}`)), written)
+    setPsetProps(api, modelId, existing.get('ePset_ProjectedCRS'), crsProps.filter(([n]) => !typed?.has(`ePset_ProjectedCRS.${n}`)), written)
     return
   }
   if (diff.mode === 'update') throw new Error(`#${diff.siteId} has no ePset_MapConversion to update`)
@@ -408,11 +407,12 @@ function setPsetProps(api: IfcAPI, modelId: number, psetId: number | undefined, 
     const p = api.GetRawLineData(modelId, h.value)
     if (p?.type === IFCPROPERTYSINGLEVALUE) byName.set(p.arguments?.[0]?.value, h.value)
   }
+  const isShared = byName.size > 0 ? sharedProperties(api, modelId) : () => false
   let changed = false
   for (const [name, value] of props) {
     const old = byName.get(name)
     // A property another set lists too stays as it is; this set gets its own.
-    const id = old !== undefined && !isPropertyShared(api, modelId, old) ? old : nextId(api, modelId)
+    const id = old !== undefined && !isShared(old) ? old : nextId(api, modelId)
     api.WriteLine(modelId, propertyLine(id, name, value))
     written?.delete(id)
     if (id === old) continue
@@ -740,12 +740,13 @@ function tidyLine(bytes: Uint8Array): Uint8Array {
  * The original file with only the touched lines taken from `saved`. SaveModel
  * writes every line again — in another order, without comments, with its own
  * header — so what nobody edited would differ from what was delivered. Here
- * those bytes are copied. Null when the original has no data section to splice.
+ * those bytes are copied. `maxId` is the highest id in the original. Null when the original has no data section to splice.
  */
-export function spliceEdits(original: Uint8Array, saved: Uint8Array, touched: ReadonlySet<number>): Uint8Array | null {
+export function spliceEdits(original: Uint8Array, saved: Uint8Array, touched: ReadonlySet<number>, maxId = Infinity): Uint8Array | null {
   const end = lastEndsec(original)
   if (end < 0) return null
-  const before = instanceSpans(original, touched)
+  // Looking for a line that is not there would read the file to its end.
+  const before = instanceSpans(original, new Set([...touched].filter((id) => id <= maxId)))
   const after = instanceSpans(saved, touched)
 
   const eol = original.includes(0x0d) ? [0x0d, 0x0a] : [0x0a]
@@ -824,8 +825,10 @@ export function applyDiffs(
     skipped = properties.length
     for (const diff of properties) onSkip?.(diff, err)
   }
-  for (const diff of diffs) {
-    if (diff.type === 'SET_PROPERTY') continue
+  // Reclassifying goes last: web-ifc still reads the old class afterwards, and
+  // any later edit of the element would write that class back.
+  const rest = diffs.filter((d) => d.type !== 'SET_PROPERTY')
+  for (const diff of [...rest.filter((d) => d.type !== 'RECLASSIFY'), ...rest.filter((d) => d.type === 'RECLASSIFY')]) {
     try {
       const target = targetLineOf(diff)
       const extra = diff.type === 'RECLASSIFY' ? diff.typeId : undefined
@@ -835,7 +838,11 @@ export function applyDiffs(
       if (target !== undefined && lossy?.has(target)) {
         throw new Error(`#${target} holds text the IFC reader cannot read back; rewriting it would blank that text`)
       }
-      applyDiff(api, modelId, diff, written)
+      if (diff.type === 'SET_MAP_CONVERSION') {
+        // Its IFC2x3 values are properties too: one typed after it is the last word.
+        const later = diffs.slice(diffs.indexOf(diff)).filter((d) => d.type === 'SET_PROPERTY' && d.expressId === diff.siteId)
+        applyMapConversion(api, modelId, diff, written, new Set(later.map((d) => (d.type === 'SET_PROPERTY' ? `${d.psetName}.${d.propName}` : ''))))
+      } else applyDiff(api, modelId, diff, written)
     } catch (err) {
       skipped++
       onSkip?.(diff, err)
@@ -932,13 +939,14 @@ export function writeEdits(
 ): { saved: Uint8Array; skippedDiffs: number } {
   // Lines whose text the reader drops ('a\b'): a rewrite would blank it, so
   // their diffs are skipped and counted rather than written.
-  const lossy = findLossyLines(api, modelId, bytes, lineIdsOf(diffs))
+  const lossy = findLossyLines(api, modelId, bytes, lineIdsOf(diffs.filter((d) => d.type !== 'SET_PROPERTY')))
+  const maxId = api.GetMaxExpressID(modelId)
   const { touched, stop } = trackWrites(api)
   try {
     const skippedDiffs = applyDiffs(api, modelId, diffs, onSkip, lossy, (ids) => findLossyLines(api, modelId, bytes, ids))
     if (audit) appendAuditPset(api, modelId, audit)
     if (touched.size === 0) return { saved: bytes, skippedDiffs }
     const rewritten = api.SaveModel(modelId)
-    return { saved: spliceEdits(bytes, rewritten, touched) ?? rewritten, skippedDiffs }
+    return { saved: spliceEdits(bytes, rewritten, touched, maxId) ?? rewritten, skippedDiffs }
   } finally { stop() }
 }

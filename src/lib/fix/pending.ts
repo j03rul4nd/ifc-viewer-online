@@ -5,7 +5,8 @@
 // it — which is how a rename of #348 in one model used to mark #348 "edited"
 // in every other loaded model.
 
-import type { EditorCommand, ValidationIssue } from '../../types'
+import { retypedText } from '../ifc-value'
+import type { EditDiff, EditorCommand, ValidationIssue } from '../../types'
 
 export interface PendingIndex {
   /** The element has a pending rename (any field) or one-click fix. */
@@ -37,7 +38,14 @@ class Index implements PendingIndex {
   private readonly edited = new Map<string, Set<number>>()
   private readonly named  = new Map<string, Set<number>>()
   private readonly fixes  = new Map<string, Set<string>>()
+  /** Fixes an element does not take, because its own edit cannot be read as the new type. */
+  private readonly kept   = new Map<string, Set<string>>()
   size = 0
+
+  keep(modelId: string | undefined, fix: string, expressId: number): void {
+    const key = modelId ?? ANY_MODEL
+    this.kept.set(key, (this.kept.get(key) ?? new Set<string>()).add(`${fix}|${expressId}`))
+  }
 
   add(modelId: string | undefined, expressId: number, isName: boolean): void {
     const key = modelId ?? ANY_MODEL
@@ -59,7 +67,7 @@ class Index implements PendingIndex {
 
   hasFix(issue: Pick<ValidationIssue, 'modelId' | 'ruleId' | 'expressId' | 'propertyId' | 'psetId'>): boolean {
     const fix = fixKey(issue)
-    return fix !== null && this.lookup(this.fixes, issue.modelId, fix)
+    return fix !== null && this.lookup(this.fixes, issue.modelId, fix) && !this.lookup(this.kept, issue.modelId, `${fix}|${issue.expressId}`)
   }
 
   private lookup<T>(map: Map<string, Set<T>>, modelId: string | undefined, expressId: T): boolean {
@@ -85,6 +93,8 @@ class Index implements PendingIndex {
 /** Index the commands that are applied (up to `historyIndex`). Counts renames and one-click fixes. */
 export function buildPendingIndex(history: readonly EditorCommand[], historyIndex: number): PendingIndex {
   const index = new Index()
+  const fixedType = new Map<string, string>()
+  const own = new Map<string, { modelId: string | undefined; line: string; diff: Extract<EditDiff, { type: 'SET_PROPERTY' }> }>()
   for (let i = 0; i <= historyIndex && i < history.length; i++) {
     const cmd = history[i]
     for (const d of cmd.diffs) {
@@ -95,12 +105,20 @@ export function buildPendingIndex(history: readonly EditorCommand[], historyInde
       } else if (d.type === 'SET_PROPERTY') {
         index.add(cmd.modelId, d.expressId, false)
         // An edit on one element leaves the property as it was for the others.
-        if (d.scope === 'all') index.addFix(cmd.modelId, `SET_PROPERTY:${d.propExpressId}`)
+        const line = `${cmd.modelId ?? ANY_MODEL}|${d.propExpressId}`
+        if (d.scope === 'all') {
+          index.addFix(cmd.modelId, `SET_PROPERTY:${d.propExpressId}`)
+          if (d.valueType) fixedType.set(line, d.valueType)
+        } else own.set(`${line}|${d.expressId}|${d.psetName}`, { modelId: cmd.modelId, line, diff: d })
       } else if (d.type === 'DELETE') {
         index.add(cmd.modelId, d.expressId, false)
         index.addFix(cmd.modelId, `DELETE:${d.expressId}`)
       }
     }
+  }
+  for (const { modelId, line, diff } of own.values()) {
+    const type = fixedType.get(line)
+    if (type && retypedText(diff.newValue, type) === null) index.keep(modelId, `SET_PROPERTY:${diff.propExpressId}`, diff.expressId)
   }
   return index
 }

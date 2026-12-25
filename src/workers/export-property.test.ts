@@ -213,6 +213,55 @@ describe.each(SCHEMAS)('%s: one element edited', (schema) => {
     }
   })
 
+  it('a value typed as text takes the type of the fix; one that is no boolean stays and the fix is not counted', () => {
+    const fix = edit(10, 20, 'true', { valueType: 'IfcBoolean', scope: 'all' })
+    const typed = (text: string): EditDiff => edit(10, 20, text, { valueType: 'IFCLABEL' })
+    const alone = file(schema, [prop(20, 'LoadBearing', "IFCLABEL('Yes')"), pset(30, 'Pset_WallCommon', [20]), rel(40, [10], '#30')])
+    const shared = alone.replace("',$,(#10),#30", "',$,(#10,#11),#30")
+    for (const flip of [false, true]) {
+      const order = (d: EditDiff): EditDiff[] => (flip ? [fix, d] : [d, fix])
+      for (const word of ['false', 'No']) {
+        const r = run(alone, order(typed(word)))
+        expect(r.skipped).toBe(0)
+        expect(line(r.text, 20)).toContain('IFCBOOLEAN(.F.)')
+        expect(values(run(shared, order(typed(word))))).toEqual(['F', 'T', undefined])
+      }
+      const r = run(alone, order(typed('maybe')))
+      expect(r.skipped).toBe(1)
+      expect(line(r.text, 20)).toContain("IFCLABEL('maybe')")
+      const both = run(shared, order(typed('maybe')))
+      expect(both.skipped).toBe(0)
+      expect(values(both)).toEqual(['maybe', 'T', undefined])
+    }
+  })
+
+  it('property in two sets of one element: only the set edited changes', () => {
+    const src = file(schema, [prop(20, 'Reference', "IFCLABEL('a')"), pset(30, 'Pset_SlabCommon', [20]), pset(31, 'Pset_QuantityTakeOff', [20]), rel(40, [10], '#30'), rel(41, [10], '#31')])
+    const one = run(src, [edit(10, 20, 'b', { psetName: 'Pset_SlabCommon' })])
+    expect(one.after[10]).toEqual({ 'Pset_SlabCommon.Reference': 'b', 'Pset_QuantityTakeOff.Reference': 'a' })
+    expect(one.rewritten).toEqual([30])
+    const each = run(src, [edit(10, 20, 'b', { psetName: 'Pset_SlabCommon' }), edit(10, 20, 'c', { psetName: 'Pset_QuantityTakeOff' })])
+    expect(each.after[10]).toEqual({ 'Pset_SlabCommon.Reference': 'b', 'Pset_QuantityTakeOff.Reference': 'c' })
+  })
+
+  it('a rename and a fix that rewrites the same line keep both, in either order', () => {
+    const src = file(schema, [`#13= IFCBUILDINGELEMENTPROXY('${guid(13)}',#1,'P','it''s',$,$,$,'t''g',$);`,
+      `#14= IFCBUILDINGSTOREY('${guid(14)}',#1,'S','it''s',$,$,$,'L',.ELEMENT.,3.);`])
+    const rename = (expressId: number): EditDiff => ({ type: 'RENAME', expressId, field: 'Name', oldValue: '', newValue: "O'Brien\\x" })
+    const cases: Array<[number, EditDiff, RegExp]> = [
+      [13, { type: 'RECLASSIFY', expressId: 13, toClass: 'IFCWALL' } as EditDiff, /=IFCWALL\(/],
+      [14, { type: 'SET_STOREY_ELEVATION', expressId: 14, oldValue: 3, newValue: 4 } as EditDiff, /,4\.\);$/],
+    ]
+    for (const [id, fix, fixed] of cases) {
+      for (const diffs of [[rename(id), fix], [fix, rename(id)]]) {
+        const { text, skipped } = run(src, diffs)
+        expect(skipped).toBe(0)
+        expect(line(text, id)).toMatch(fixed)
+        expect(line(text, id)).toContain("'O''Brien\\\\x','it''s'")
+      }
+    }
+  })
+
   it('leaves text the reader cannot read alone, and counts the edit', () => {
     const src = file(schema, [prop(20, 'LoadBearing'), pset(30, 'Pset_WallCommon', [20]).replace("it''s", 'a\\b'), rel(40, [10, 11], '#30')])
     const r = run(src, [edit(10, 20, 'false')])
@@ -228,6 +277,23 @@ describe.each(SCHEMAS)('%s: one element edited', (schema) => {
     expect(line(r.text, 30)).toContain(guid(99))
     expect(values(r)).toEqual(['F', 'T', undefined])
   })
+})
+
+it('IFC2x3 map conversion fix: a value typed after it is the last word, and a shared property is not dragged along', () => {
+  const real = 'IFCLENGTHMEASURE(1.)'
+  const src = file('IFC2X3', [`#13= IFCSITE('${guid(13)}',#1,'S',$,$,$,$,$,.ELEMENT.,$,$,$,$,$);`,
+    prop(20, 'Eastings', real), prop(21, 'Northings', real), pset(30, 'ePset_MapConversion', [20, 21]), rel(40, [13], '#30'),
+    pset(31, 'Other', [21]), rel(41, [10], '#31')])
+  const fix = { type: 'SET_MAP_CONVERSION', mode: 'update', contextId: 5, siteId: 13, crsName: 'EPSG:25831', eastings: 7, northings: 8,
+    orthogonalHeight: null, xAxisAbscissa: null, xAxisOrdinate: null, scale: null } as unknown as EditDiff
+  const typed = edit(13, 20, '9', { psetName: 'ePset_MapConversion', propName: 'Eastings', valueType: 'IFCLENGTHMEASURE' })
+  const after = (diffs: EditDiff[]): Record<string, string> => {
+    const r = run(src, diffs)
+    expect(r.after[10]).toEqual({ 'Other.Northings': '1.' })
+    return Object.fromEntries(Object.entries(r.after[13]).map(([k, v]) => [k, String(Number(v))]))
+  }
+  expect(after([fix, typed])).toEqual({ 'ePset_MapConversion.Eastings': '9', 'ePset_MapConversion.Northings': '8' })
+  expect(after([typed, fix])).toEqual({ 'ePset_MapConversion.Eastings': '7', 'ePset_MapConversion.Northings': '8' })
 })
 
 describe('IFC4 relation with several sets', () => {

@@ -98,7 +98,7 @@ it('undo and redo bring back the type of a property edit with its value', () => 
     ({ type: 'SET_PROPERTY', expressId: 1, psetName: 'P', propName: 'p', propExpressId: 9, oldValue: '', newValue, valueType })
   s().addCommand(command('fix', [set('true', 'IfcBoolean')], { modelId: 'A' }))
   s().addCommand(command('edit', [set('2.5', 'IFCREAL')], { modelId: 'A' }))
-  const now = () => { const e = pendingEditsFor(1, 'A'); return [e.properties.get('9'), e.propertyTypes.get('9')] }
+  const now = () => { const e = pendingEditsFor(1, 'A'); return [e.properties.get('P|9'), e.propertyTypes.get('P|9')] }
   expect(now()).toEqual(['2.5', 'IFCREAL'])
   s().undo()
   expect(now()).toEqual(['true', 'IfcBoolean'])
@@ -120,7 +120,7 @@ describe('a fix of a shared property', () => {
     s.addCommand({ id: 'b', timestamp: 0, description: '', modelId: 'A', diffs: [diff(1, 'false')] })
     expect(pendingEditsFor(2, 'A').properties.size).toBe(0)
     expect(pendingEditsFor(2, 'A').shared.get('9')).toEqual({ value: 'true' })
-    expect(pendingEditsFor(1, 'A').properties.get('9')).toBe('false')
+    expect(pendingEditsFor(1, 'A').properties.get('P|9')).toBe('false')
     useEditorStore.getState().discardForElement(1, 'A')
     expect(pendingEditsFor(1, 'A').properties.size).toBe(0)
     expect(pendingEditsFor(1, 'A').shared.get('9')).toEqual({ value: 'true' })

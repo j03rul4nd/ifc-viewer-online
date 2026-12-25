@@ -119,3 +119,27 @@ export function typedValue(text: string, type: string): string | number | boolea
   const p = parseIfcValue(text, type)
   return p.ok ? p.value : text
 }
+
+const TRUE_WORDS = new Set(['yes', 'true', '1', 'si', 'sí', 'ja', 'oui'])
+const FALSE_WORDS = new Set(['no', 'false', '0', 'nein', 'non'])
+
+/** Parse yes/no text in the languages tools export ("Sí", "NEIN", "1"); undefined if not boolean-like. */
+export function parseBooleanText(text: string): boolean | undefined {
+  const v = text.trim().toLowerCase()
+  if (TRUE_WORDS.has(v)) return true
+  if (FALSE_WORDS.has(v)) return false
+  return undefined
+}
+
+/**
+ * An edit's text as a value of the type a fix gives its property: "No" typed in
+ * a label becomes "false" once the property is an IfcBoolean. Null when it
+ * cannot be read as one, and the edit then stays as it was typed.
+ */
+export function retypedText(text: string, type: string): string | null {
+  const parsed = parseIfcValue(text, type)
+  if (parsed.ok) return parsed.text
+  if (valueKind(type) !== 'boolean') return null
+  const word = parseBooleanText(text)
+  return word === undefined ? null : String(word)
+}

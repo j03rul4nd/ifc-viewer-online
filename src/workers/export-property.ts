@@ -23,7 +23,7 @@ import {
   IFCPROPERTYSET, IFCPROPERTYSINGLEVALUE, IFCRELDEFINESBYPROPERTIES, IFCRELDEFINESBYTYPE,
   IFCRELOVERRIDESPROPERTIES, type IfcAPI,
 } from 'web-ifc'
-import { valueTypeFor } from '../lib/ifc-value'
+import { retypedText, valueTypeFor } from '../lib/ifc-value'
 import {
   copyLine, encodeRawArgs, idsOfType, nextId, nominalValue, ownerHistoryFor, rawArgs, readLine, ref, refsIn,
   schemaOf, STRING_TAG, writeLine, writeRaw, type WrittenLines,
@@ -142,10 +142,10 @@ function above(ix: PropertyIndex, prop: number): { sets: Set<number>; complex: S
   return { sets, complex }
 }
 
-/** True when `prop` is in a second set, complex property or material: writing it changes that one too. */
-export function isPropertyShared(api: IfcAPI, modelId: number, prop: number): boolean {
+/** Tells whether a property is in a second set, complex property or material: writing it changes that one too. */
+export function sharedProperties(api: IfcAPI, modelId: number): (prop: number) => boolean {
   const ix = buildIndex(api, modelId)
-  return (ix.parents.get(prop)?.length ?? 0) > 1 || ix.elsewhere.has(prop)
+  return (prop) => (ix.parents.get(prop)?.length ?? 0) > 1 || ix.elsewhere.has(prop)
 }
 
 // ── GlobalIds ────────────────────────────────────────────────────────────────
@@ -182,10 +182,12 @@ interface Edit {
   element: number
   prop: number
   value: AnyLine
+  /** As it was typed. */
+  text: string
   /** The value as text: two edits with the same key write the same thing. */
   key: string
   diffs: PropertyDiff[]
-  /** Sets of the element that hold the property. */
+  /** The element's set (or sets, of one name) in which it was edited. */
   own: number[]
   /** Else the set of its type that does. */
   typeSet?: number
@@ -251,20 +253,37 @@ export function applyPropertyEdits(
   }
   const lossy = options.findLossy?.(candidates) ?? new Set<number>()
 
+  const usersOf = usersFor(ix)
+  const all = collectEdits(api, modelId, ix, diffs, written, lossy, options.deleted ?? new Set(), skip)
+
   // A fix of the property itself (text to boolean) is for everyone who reads
-  // it. It goes first, so a value typed for one element stays on that element.
+  // it. A value typed for one element stays on that element, in either order,
+  // but takes the type the fix gives.
   for (const d of diffs) {
     if (d.scope !== 'all') continue
     try {
+      const own = all.filter((e) => e.prop === d.propExpressId)
+      const type = d.valueType
+      const kept = own.filter((e) => type !== undefined && retypedText(e.text, type) === null)
+      const users = usersOf(d.propExpressId)
+      if (kept.length > 0 && users && coveredBy(users, kept)) {
+        throw new Error(`"${kept[0].text}", typed for ${d.propName}, cannot be read as ${type}`)
+      }
       if (lossy.has(d.propExpressId)) throw lossyError(d.propExpressId)
       const line = readProperty(api, modelId, d.propExpressId, written)
       line.NominalValue = valueOf(api, modelId, d, line.NominalValue)
       writeLine(api, modelId, line, written)
+      for (const e of own) {
+        const text = type === undefined ? null : retypedText(e.text, type)
+        if (text === null) continue
+        e.text = text
+        e.value = nominalValue(api, modelId, text, type!.toUpperCase())
+        e.key = valueKey(e.value)
+      }
     } catch (err) { skip(d, err) }
   }
-
-  const edits = collectEdits(api, modelId, ix, diffs, written, lossy, options.deleted ?? new Set(), skip)
-  const usersOf = usersFor(ix)
+  // Edited and put back: nothing to write.
+  const edits = all.filter((e) => e.key !== valueKey(readProperty(api, modelId, e.prop, written).NominalValue))
   const inPlace = settle(ix, edits, usersOf, lossy, skip)
   new Writer(api, modelId, ix, written, inPlace, options.deleted ?? new Set()).write(edits)
   return skipped
@@ -279,36 +298,42 @@ function collectEdits(
   for (const d of diffs) {
     if (d.scope === 'all') continue
     try {
-      const id = `${d.expressId}|${d.propExpressId}`
+      const id = `${d.expressId}|${d.propExpressId}|${d.psetName}`
       const line = readProperty(api, modelId, d.propExpressId, written)
       if (lossy.has(d.propExpressId)) throw lossyError(d.propExpressId)
       const before = edits.get(id)
       const value = valueOf(api, modelId, d, before ? before.value : line.NominalValue)
       if (before) {
         before.value = value
+        before.text = d.newValue
         before.key = valueKey(value)
         before.diffs.push(d)
         continue
       }
       edits.set(id, {
-        element: d.expressId, prop: d.propExpressId, value, key: valueKey(value), diffs: [d],
+        element: d.expressId, prop: d.propExpressId, value, text: d.newValue, key: valueKey(value), diffs: [d],
         ...source(api, modelId, ix, d, written, deleted),
       })
     } catch (err) { skip(d, err) }
   }
-  // Edited and put back: nothing to write.
-  return [...edits.values()].filter((e) => e.key !== valueKey(readProperty(api, modelId, e.prop, written).NominalValue))
+  return [...edits.values()]
 }
 
 function source(
   api: IfcAPI, modelId: number, ix: PropertyIndex, d: PropertyDiff, written: WrittenLines, deleted: ReadonlySet<number>,
 ): Pick<Edit, 'own' | 'typeSet'> {
-  const { sets } = above(ix, d.propExpressId)
+  // One property line can sit in two sets of the same element: only the set
+  // the edit names changes.
+  let sets = above(ix, d.propExpressId).sets
   const mine = ix.setsOfElement.get(d.expressId)
+  const types = ix.typesOfElement.get(d.expressId) ?? []
+  const reads = (s: number): boolean => !!mine?.has(s) || !!ix.typesOfSet.get(s)?.some((t) => types.includes(t))
+  const named = new Set([...sets].filter((s) => reads(s) && nameOf(api, modelId, s, written) === d.psetName))
+  if (named.size > 0) sets = named
   const own = [...sets].filter((s) => mine?.has(s))
   if (own.length > 0) return { own }
 
-  const typeSet = [...sets].find((s) => ix.typesOfSet.get(s)?.some((t) => ix.typesOfElement.get(d.expressId)?.includes(t)))
+  const typeSet = [...sets].find((s) => ix.typesOfSet.get(s)?.some((t) => types.includes(t)))
   if (typeSet !== undefined) {
     const target = ownSetNamed(api, modelId, ix, d.expressId, nameOf(api, modelId, typeSet, written), written, deleted)
     if (target !== undefined) {
@@ -351,15 +376,23 @@ function topOf(ix: PropertyIndex, set: number, prop: number): number {
   return ix.children.get(set)!.find((p) => p === prop || complex.has(p)) ?? prop
 }
 
-/** Element ids reading a property through a set of their own; null when a type or a material reads it too. */
-function usersFor(ix: PropertyIndex): (prop: number) => Set<number> | null {
-  const cache = new Map<number, Set<number> | null>()
+const reading = (element: number, set: number): string => `${element}|${set}`
+
+/** True when `edits` change the property everywhere it is read. */
+function coveredBy(users: ReadonlySet<string>, edits: readonly Edit[]): boolean {
+  const edited = new Set(edits.flatMap((e) => e.own.map((s) => reading(e.element, s))))
+  return users.size > 0 && [...users].every((u) => edited.has(u))
+}
+
+/** Every element and set of its own through which a property is read; null when a type or a material reads it too. */
+function usersFor(ix: PropertyIndex): (prop: number) => Set<string> | null {
+  const cache = new Map<number, Set<string> | null>()
   return (prop) => {
     let users = cache.get(prop)
     if (users !== undefined) return users
     const { sets } = above(ix, prop)
     users = ix.elsewhere.has(prop) || [...sets].some((s) => ix.typesOfSet.has(s)) ? null
-      : new Set([...sets].flatMap((s) => (ix.relsOfSet.get(s) ?? []).flatMap((r) => r.elements)))
+      : new Set([...sets].flatMap((s) => (ix.relsOfSet.get(s) ?? []).flatMap((r) => r.elements.map((el) => reading(el, s)))))
     cache.set(prop, users)
     return users
   }
@@ -372,7 +405,7 @@ function usersFor(ix: PropertyIndex): (prop: number) => Set<number> | null {
  * hence the loop.
  */
 function settle(
-  ix: PropertyIndex, edits: Edit[], usersOf: (prop: number) => Set<number> | null,
+  ix: PropertyIndex, edits: Edit[], usersOf: (prop: number) => Set<string> | null,
   lossy: ReadonlySet<number>, skip: (d: PropertyDiff, err: unknown) => void,
 ): Map<number, string> {
   for (;;) {
@@ -382,9 +415,8 @@ function settle(
     for (const [prop, list] of byProp) {
       if (list.some((e) => e.typeSet !== undefined)) continue
       const users = usersOf(prop)
-      const editors = new Set(list.map((e) => e.element))
       const free = list.every((e) => e.own.length === 0) // in no set at all, or only its own type's
-      if (free || (users && [...users].every((u) => editors.has(u)))) inPlace.set(prop, list[free ? list.length - 1 : 0].key)
+      if (free || (users && coveredBy(users, list))) inPlace.set(prop, list[free ? list.length - 1 : 0].key)
     }
     const damaged = lossy.size === 0 ? [] : edits.filter((e) => inPlace.get(e.prop) !== e.key && blocker(ix, e, lossy) !== undefined)
     if (damaged.length === 0) return inPlace
@@ -543,7 +575,6 @@ class Writer {
       if ([...groups.keys()].every((k) => k === before)) continue
 
       const args = rawArgs(this.api, this.modelId, rel.id)
-      const typed = readLine(this.api, this.modelId, rel.id, this.written)
       const add = (elements: number[], set: number): void => {
         const copy = [...args]
         copy[0] = { type: STRING_TAG, value: this.guid('rel', rel.id, elements[0], set) }
@@ -559,11 +590,6 @@ class Writer {
       if (rel.typed) kept[5] = ref(stay.sets[0])
       else kept[5] = Array.isArray(args[5]) ? stay.sets.map(ref) : ref(stay.sets[0])
       writeRaw(this.api, this.modelId, rel.id, rel.type, encodeRawArgs(kept), this.written)
-      noteRel(this.written, rel.id, kept)
-      // For a later edit that reads this line typed (a new GlobalId): its text would come back empty.
-      if (!Array.isArray(kept[5])) {
-        this.written.set(rel.id, { ...typed, RelatedObjects: kept[4], RelatingPropertyDefinition: kept[5] })
-      }
       if (rel.typed) for (const set of stay.sets.slice(1)) add(stay.elements, set)
       for (const group of groups.values()) {
         if (group !== stay) for (const set of group.sets) add(group.elements, set)
@@ -602,28 +628,4 @@ class Writer {
     }
     return newGuid([kind, ...ids.map(part)].join('|'), this.ix.guids)
   }
-}
-
-// ── Relations written in this export ─────────────────────────────────────────
-
-const writtenRels = new WeakMap<WrittenLines, Map<number, AnyLine[]>>()
-
-/** Remember a relation's arguments: read back, a text with a quote in it comes out empty. */
-export function noteRel(written: WrittenLines | undefined, id: number, args: AnyLine[]): void {
-  if (!written) return
-  const rels = writtenRels.get(written) ?? new Map<number, AnyLine[]>()
-  writtenRels.set(written, rels.set(id, args))
-}
-
-/** A relation's raw arguments, as this export left them. */
-export function relArgs(api: IfcAPI, modelId: number, id: number, written: WrittenLines | undefined): AnyLine[] | undefined {
-  const mine = written && writtenRels.get(written)?.get(id)
-  const args: AnyLine[] | undefined = mine ?? api.GetRawLineData(modelId, id)?.arguments
-  const typed = written?.get(id)
-  if (!args || !typed) return args
-  const next = [...args]
-  next[0] = typed.GlobalId ?? null
-  next[2] = typed.Name ?? null
-  next[3] = typed.Description ?? null
-  return next
 }

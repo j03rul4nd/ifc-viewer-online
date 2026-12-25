@@ -85,7 +85,16 @@ export function copyLine(v: AnyLine): AnyLine {
 export function readLine(api: IfcAPI, modelId: number, expressId: number, written?: WrittenLines): AnyLine {
   const mine = written?.get(expressId)
   // A copy, so a diff that throws half way leaves the stored line as written.
-  return mine ? copyLine(mine) : api.GetLine(modelId, expressId, false)
+  if (mine) return copyLine(mine)
+  const line: AnyLine = api.GetLine(modelId, expressId, false)
+  const texts = written && rawTexts.get(written)?.get(expressId)
+  if (line && texts) {
+    TEXT_KEYS.forEach((keys, i) => {
+      const key = keys.find((k) => k in line)
+      if (key && typeof texts[i] === 'string') line[key] = { type: STRING_TAG, value: texts[i] }
+    })
+  }
+  return line
 }
 
 export function writeLine(api: IfcAPI, modelId: number, line: AnyLine, written?: WrittenLines): void {
@@ -114,6 +123,34 @@ export function rawArgs(api: IfcAPI, modelId: number, id: number): AnyLine[] {
   return raw.arguments
 }
 
+/** The attributes of an IfcRoot that hold text, by argument position. */
+const TEXT_KEYS: string[][] = [
+  ['GlobalId'], [], ['Name'], ['Description'], ['ObjectType', 'ApplicableOccurrence'], [], [], ['Tag', 'LongName'], ['ElementType'],
+]
+
+/** Text of the lines written raw, by argument: a value with a quote in it reads back as ''. */
+const rawTexts = new WeakMap<WrittenLines, Map<number, Array<string | undefined>>>()
+
+/** Undo `encodeStepText`. */
+function decodeStepText(s: string): string {
+  if (s === '\\X\\74rue') return 'true'
+  if (s === '\\X\\66alse') return 'false'
+  return s.replace(/\\\\|\\X4\\([0-9A-F]{8})\\X0\\/g, (_, code?: string) => (code ? String.fromCodePoint(parseInt(code, 16)) : '\\'))
+}
+
+/** An IfcRoot's raw arguments with the text this export wrote, not what web-ifc reads back of it. */
+export function currentArgs(api: IfcAPI, modelId: number, id: number, written: WrittenLines | undefined): AnyLine[] {
+  const args = [...rawArgs(api, modelId, id)]
+  const typed = written?.get(id)
+  const texts = written && rawTexts.get(written)?.get(id)
+  TEXT_KEYS.forEach((keys, i) => {
+    const key = typed && keys.find((k) => k in typed)
+    if (key) args[i] = typed[key] ?? null
+    else if (!typed && typeof texts?.[i] === 'string') args[i] = { type: STRING_TAG, value: texts[i] }
+  })
+  return args
+}
+
 /** Text in raw arguments goes through encodeStepText (see point 1 at the top). */
 export function encodeRawArgs(args: AnyLine): AnyLine {
   if (Array.isArray(args)) return args.map(encodeRawArgs)
@@ -125,7 +162,10 @@ export function encodeRawArgs(args: AnyLine): AnyLine {
 
 export function writeRaw(api: IfcAPI, modelId: number, id: number, type: number, args: AnyLine[], written?: WrittenLines): void {
   api.WriteRawLineData(modelId, { ID: id, type, arguments: args } as AnyLine)
-  written?.delete(id) // the typed copy (if any) is stale now
+  if (!written) return
+  written.delete(id) // the typed copy (if any) is stale now
+  const lines = rawTexts.get(written) ?? new Map<number, Array<string | undefined>>()
+  rawTexts.set(written, lines.set(id, args.map((a) => (a?.type === STRING_TAG && typeof a.value === 'string' ? decodeStepText(a.value) : undefined))))
 }
 
 /** A fresh express ID: GetMaxExpressID follows every line written so far. */

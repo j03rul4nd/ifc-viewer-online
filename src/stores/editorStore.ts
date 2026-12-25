@@ -3,7 +3,8 @@ import { devtools } from 'zustand/middleware'
 import { appBus }   from '../lib/event-bus'
 import { refuseWithoutIfc } from '../lib/ifc-availability'
 import type { EditDiff, EditorCommand } from '../types'
-import { diffTargetId } from '../lib/edit-diff'
+import { diffTargetId, propertyEditKey } from '../lib/edit-diff'
+import { retypedText } from '../lib/ifc-value'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -204,9 +205,9 @@ export const selectSelection  = (s: EditorStore) => s.selection
 export interface PendingEdits {
   /** RENAME field → new value. */
   renames: Map<string, string>
-  /** SET_PROPERTY propExpressId (as string) → new value. */
+  /** SET_PROPERTY `propertyEditKey` → new value. */
   properties: Map<string, string>
-  /** SET_PROPERTY propExpressId (as string) → IFC type the edit is written with, when it names one. */
+  /** SET_PROPERTY `propertyEditKey` → IFC type the edit is written with, when it names one. */
   propertyTypes: Map<string, string>
   /**
    * SET_PROPERTY with `scope: 'all'`, by propExpressId: a fix of the property
@@ -246,10 +247,19 @@ export function pendingEditsFor(expressId: number, modelId?: string): PendingEdi
       if (diff.type === 'SET_PROPERTY' && diff.scope === 'all') {
         shared.set(String(diff.propExpressId), { value: diff.newValue, ...(diff.valueType ? { type: diff.valueType } : {}) })
       } else if (diff.type === 'SET_PROPERTY' && diff.expressId === expressId) {
-        properties.set(String(diff.propExpressId), diff.newValue)
-        if (diff.valueType) propertyTypes.set(String(diff.propExpressId), diff.valueType)
+        const key = propertyEditKey(diff.psetName, diff.propExpressId)
+        properties.set(key, diff.newValue)
+        if (diff.valueType) propertyTypes.set(key, diff.valueType)
       }
     }
+  }
+  // An own value keeps its say but takes the type a fix gives the property, as in the export.
+  for (const [key, text] of properties) {
+    const type = shared.get(key.slice(key.lastIndexOf('|') + 1))?.type
+    const retyped = type ? retypedText(text, type) : null
+    if (retyped === null) continue
+    properties.set(key, retyped)
+    propertyTypes.set(key, type!)
   }
   return { renames, properties, propertyTypes, shared }
 }

@@ -13,6 +13,7 @@ import { typedValue, valueTypeFor } from './ifc-value'
 import { createLogger }  from './logger'
 import { toast }         from '../stores/toastStore'
 import { fullValueText } from './ifc-item-data'
+import { propertyEdit } from './edit-diff'
 
 const log = createLogger('DiffStore')
 
@@ -546,8 +547,8 @@ export function exportElementToJson(
     name: ps.name,
     properties: ps.properties.map(p => ({
       name:  p.name,
-      value: pendingPropEdits.has(String(p.expressId))
-        ? typedValue(pendingPropEdits.get(String(p.expressId))!, valueTypeFor(p.type, ps.name, p.name))
+      value: propertyEdit(pendingPropEdits, ps.name, p.expressId) !== undefined
+        ? typedValue(propertyEdit(pendingPropEdits, ps.name, p.expressId)!, valueTypeFor(p.type, ps.name, p.name))
         : p.value,
       type: p.type,
       ...(p.values ? { values: p.values } : {}),
@@ -605,7 +606,7 @@ export function exportElementToCsv(
 
   for (const ps of data.propertySets) {
     for (const p of ps.properties) {
-      const v = pendingPropEdits.has(String(p.expressId)) ? pendingPropEdits.get(String(p.expressId)) : fullValueText(p)
+      const v = propertyEdit(pendingPropEdits, ps.name, p.expressId) ?? fullValueText(p)
       rows.push([escCsv('Property Sets'), escCsv(ps.name), escCsv(p.name), escCsv(v), escCsv(p.type ?? ''), escCsv(p.unit ?? '')].join(','))
     }
   }
