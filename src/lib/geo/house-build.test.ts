@@ -3,7 +3,7 @@ import { buildBuildingsGeometry, type BuildingLike } from './building-mesh'
 import { Soup, type P2 } from './building-soup'
 import { DUTCH_GABLES, dutchGable, gableOutline } from './dutch-gable'
 import { housePlan, type HousePlanInput } from './house-build'
-import { houseCountry, houseRoof, roofCovering, type HouseInput } from './house-families'
+import { houseCountry, houseRoof, roofCovering, type HouseInput, lowHouses } from './house-families'
 import { BALCONY_STRIDE, BOX_STRIDE } from './house-relief'
 import { streetBefore, streetFinder } from './house-streets'
 import { parseRoofShape, resolveFeatureStyle } from './osm-features'
@@ -116,5 +116,17 @@ describe('the near district', () => {
     const a = buildBuildingsGeometry(row, { ...opts, relief: true })!, b = buildBuildingsGeometry(row, { ...opts, relief: true })!
     expect(a.relief!.bold).toEqual(b.relief!.bold)
     expect(a.geometry.attributes.position.array).toEqual(b.geometry.attributes.position.array)
+  })
+})
+
+describe('lowHouses', () => {
+  const d = 0.00004, at = (lat: number, lon: number) => [{ lat, lon }, { lat, lon: lon + d }, { lat: lat + d * 2, lon: lon + d }, { lat: lat + d * 2, lon }]
+  const small = (style: object, lat = 35.64, lon = 139.67) => ({ id: 'w1', ring: at(lat, lon), height: { heightM: 14, basis: 'guess', source: 'prior' }, style })
+  it('brings a small Japanese plot nobody counted down to two or three floors', () => {
+    expect(lowHouses([small({})])[0].height.heightM).toBeLessThan(11)
+  })
+  it('leaves a narrow building of shops, and houses elsewhere, as they are', () => {
+    expect(lowHouses([small({ store: { kind: 'slim' } })])[0].height.heightM).toBe(14)
+    expect(lowHouses([small({}, 41.39, 2.17)])[0].height.heightM).toBe(14)
   })
 })

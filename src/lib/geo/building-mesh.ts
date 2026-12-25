@@ -542,7 +542,7 @@ function* buildingsGeometrySteps(
     const mall = b.style?.mall === true && b.height.heightM <= MALL_MAX_M
     const block = b.style?.store?.kind === 'block' && !!party && !neutral
     const alpine = !!b.style?.alpine && !neutral && !b.pavilion
-    const own = b.pavilion || neutral || b.interior || b.isBuildingPart || mall || block || alpine || b.style?.stationHall || b.style?.decks
+    const own = b.pavilion || neutral || b.interior || b.isBuildingPart || mall || !!b.style?.store || alpine || b.style?.stationHall || b.style?.decks
     const house = houseRoof({
       id: seed, use: b.style?.use, region, country, areaM2: Math.abs(ringAreaXY(ringM)), heightM: b.height.heightM, attached,
       holes: holes2d.length > 0, flatFabric: !!opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon),

@@ -169,16 +169,17 @@ export function houseRoof(h: HouseInput): HouseRoof {
   return plain(house ? 'gabled' : 'flat', NORTH)
 }
 
-interface Guessed { id: string; ring: ReadonlyArray<{ lat: number; lon: number }>; height: { heightM: number; basis?: string; source?: string }; style: { use?: BuildingUse }; isBuildingPart?: boolean; interior?: boolean }
+interface Guessed { id: string; ring: ReadonlyArray<{ lat: number; lon: number }>; height: { heightM: number; basis?: string; source?: string }; style: { use?: BuildingUse; store?: unknown }; isBuildingPart?: boolean; interior?: boolean }
 /**
  * The height of a Japanese house nobody counted. A district's own median (height-prior)
  * comes from what mappers did measure, its blocks and shops: a lane of small plots came out
  * four storeys high. Up to 150 m² it is two floors, now and then three. Still a guess.
+ * A narrow building among shops, which carries their signs (mall-kinds), keeps the district's height.
  */
 export function lowHouses<T extends Guessed>(all: T[]): T[] {
   return all.map((b) => {
     const use = b.style.use
-    if (b.height.basis !== 'guess' || b.isBuildingPart || b.interior || b.height.heightM < 7 || !(use === undefined || use === 'generic' || use === 'house')) return b
+    if (b.height.basis !== 'guess' || b.style.store || b.isBuildingPart || b.interior || b.height.heightM < 7 || !(use === undefined || use === 'generic' || use === 'house')) return b
     const o = b.ring[0]
     if (!o || houseCountry(o.lat, o.lon) !== 'jp') return b
     const k = Math.cos((o.lat * Math.PI) / 180)
