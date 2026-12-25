@@ -311,7 +311,13 @@ export function busGeometry(doors: 1 | -1): THREE.BufferGeometry {
 }
 
 export function busSolidMaterial(): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0, roughness: 0.5, side: THREE.DoubleSide })
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0, roughness: 0.5, side: THREE.DoubleSide })
+  // The tubes under the roofs and the bus's board, the only things painted this bright, are lamps.
+  m.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+totalEmissiveRadiance += vColor.rgb * step( 0.935, vColor.r ) * 0.85;`)
+  }
+  return m
 }
 
 export function busGlassMaterial(milky: boolean): THREE.MeshStandardMaterial {
