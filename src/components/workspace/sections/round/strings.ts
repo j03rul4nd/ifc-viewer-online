@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { LANGS, type Jt } from '../projects/strings'
 
 const SHEET = `
+Turned {{n}}°|Girado {{n}}°|Girat {{n}}°|Tourné de {{n}}°|Um {{n}}° gedreht|Ruotato di {{n}}°|Rodado {{n}}°|{{n}}° 回転|旋转 {{n}}°|หมุน {{n}}°
 Drop your IFC files or choose them|Suelta tus IFC o elígelos|Deixa anar els teus IFC o tria’ls|Déposez vos IFC ou choisissez-les|IFC-Dateien hier ablegen oder auswählen|Trascina i tuoi IFC o sceglili|Largue os seus IFC ou escolha-os|IFC ファイルをドロップするか選択|拖放您的 IFC 文件或选择文件|วางไฟล์ IFC หรือเลือกไฟล์
 Several at once if you like: one for each discipline. They are checked here and do not leave this browser.|Varios a la vez si quieres: uno por disciplina. Se revisan aquí y no salen de este navegador.|Diversos alhora si vols: un per disciplina. Es revisen aquí i no surten d’aquest navegador.|Plusieurs à la fois si vous voulez : un par discipline. Ils sont vérifiés ici et ne quittent pas ce navigateur.|Gern mehrere auf einmal: eine je Fachdisziplin. Sie werden hier geprüft und verlassen diesen Browser nicht.|Anche più insieme: uno per disciplina. Si controllano qui e non escono da questo browser.|Vários de uma vez, se quiser: um por disciplina. São verificados aqui e não saem deste navegador.|分野ごとに複数まとめて入れられます。ここで確認し、このブラウザーの外には出ません。|可以一次放多个：每个专业一个。文件在此检查，不会离开此浏览器。|วางหลายไฟล์พร้อมกันได้ สาขาละหนึ่งไฟล์ ตรวจที่นี่และไม่ออกจากเบราว์เซอร์นี้
 Drop the version|Suelta la versión|Deixa anar la versió|Déposez la version|Version hier ablegen|Rilascia la versione|Solte a versão|版をドロップ|松开以放入版本|วางเวอร์ชันที่นี่

@@ -73,7 +73,7 @@ export interface RevisionOptions extends DiffOptions {
   volumeTolerance?: number
   angleTolerance?: number
   matchRadius?: number
-  /** Also call "reshaped" what has the same box and volume and another centre: a hole moved inside a slab. Off by default. */
+  /** Also call "reshaped" what has the same box and volume and another centre: a hole moved inside a slab; and measure a move on the piece, not on the point its drawing starts from. Off by default. */
   inside?: boolean
   /** The two files are in other length units (snapshot.unit): the same length, area or volume written in the other one is not a change. Off by default. */
   units?: boolean
