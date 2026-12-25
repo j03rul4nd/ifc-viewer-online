@@ -16,6 +16,7 @@
 
 import { drivesOnLeft } from './driving-side'
 import { hashId } from './feature-variation'
+import { courts, type CourtStyles } from './japanese-court'
 import { pagodaHeightM, sacredBox, type SacredForm, type SacredStyle } from './japanese-halls'
 import { toriiHeightM } from './japanese-kit'
 import type { LatLonPoint, OsmFeature } from './osm-features'
@@ -60,11 +61,11 @@ interface Item { f: OsmFeature; t: Tags; ring: P[]; c: P; m2: number; w: number;
 
 /**
  * Mark the buildings (`style.sacred`) and return what has no building of its
- * own. Nothing happens outside Japan or where no faith is mapped.
+ * own: what is mapped, and what is only typical of such a place. Nothing happens outside Japan or where no faith is mapped.
  */
-export function markSacred(features: ReadonlyArray<OsmFeature>, elements: ReadonlyArray<unknown>): OsmFeature[] {
+export function markSacred(features: ReadonlyArray<OsmFeature>, elements: ReadonlyArray<unknown>, styles?: CourtStyles): { mapped: OsmFeature[]; typical: OsmFeature[] } {
   const first = features.find((f) => f.ring?.length || f.point), at0 = first?.ring?.[0] ?? first?.point
-  if (!at0 || !inJapan(at0.lat, at0.lon)) return []
+  if (!at0 || !inJapan(at0.lat, at0.lon)) return { mapped: [], typical: [] }
   const kx = 111_320 * Math.cos((at0.lat * Math.PI) / 180), ky = 111_132
   const m = (p: LatLonPoint): P => ({ x: (p.lon - at0.lon) * kx, y: (p.lat - at0.lat) * ky })
   const back = (p: P): LatLonPoint => ({ lat: at0.lat + p.y / ky, lon: at0.lon + p.x / kx })
@@ -80,20 +81,26 @@ export function markSacred(features: ReadonlyArray<OsmFeature>, elements: Readon
     const pts = (el.type === 'node' ? (Number.isFinite(el.lat) ? [{ lat: el.lat!, lon: el.lon! }] : []) : (el.geometry ?? el.members?.find((q) => q.role === 'outer')?.geometry ?? []).filter((p): p is LatLonPoint => !!p && Number.isFinite(p.lat))).map(m)
     if (!pts.length) continue
     const at = mid(pts), faith = t['religion'] === 'shinto' ? 'shinto' : 'buddhist'
-    if (isTorii(t)) gates.push({ id, t, at, ...(pts.length > 1 ? { a: pts[0], b: pts.reduce((p, q) => (dist(q, pts[0]) > dist(p, pts[0]) ? q : p)) } : {}) })
+    if (isTorii(t) && pts.length > 4 && dist(pts[0], pts[pts.length - 1]) < 0.05) {
+      // Drawn as an outline, from above: the lintel's, which reaches past the posts.
+      const box = sacredBox(pts.slice(0, -1), { x: 0, y: -1 }), l = (Math.max(box.w, box.d) * 0.66) / 2, u = box.w >= box.d ? { x: -box.front.y, y: box.front.x } : box.front
+      gates.push({ id, t, at: box.c, a: { x: box.c.x - u.x * l, y: box.c.y - u.y * l }, b: { x: box.c.x + u.x * l, y: box.c.y + u.y * l } })
+    } else if (isTorii(t)) gates.push({ id, t, at, ...(pts.length > 1 ? { a: pts[0], b: pts.reduce((p, q) => (dist(q, pts[0]) > dist(p, pts[0]) ? q : p)) } : {}) })
     else if (isStoneLamp(t)) lamps.push({ id, at })
     else if (isWayside(t) && !t['building']) wayside.push({ id, t, at, ...(pts.length > 3 ? { ring: pts.slice(0, -1) } : {}) })
     else if (t['man_made'] === 'water_tap' || t['amenity'] === 'drinking_water') taps.push(at)
     else if (isGrounds(t)) { if (pts.length > 3) grounds.push({ id, ring: pts, faith }); else shrines.push({ at, faith }) }
   }
   grounds.sort((p, q) => areaOf(p.ring) - areaOf(q.ring))
+  // The same gateway as a point and as a line.
+  for (let i = gates.length - 1; i >= 0; i--) if (!gates[i].a && gates.some((g) => g.a && dist(g.at, gates[i].at) < 5)) gates.splice(i, 1)
 
   // Its buildings.
   const items: Item[] = []
   for (const f of features) {
     if (f.kind !== 'building' || !f.ring || f.isBuildingPart || f.style.raisedStation) continue
     const t = tags.get(f.id.replace(/~\d+$/, '').replace(/^(r\d+)-\d+$/, '$1')) ?? {}, b = t['building'] ?? '', religion = t['religion']
-    if (religion && !FAITH.test(religion)) continue
+    if ((religion && !FAITH.test(religion)) || isTorii(t)) continue
     const ring = f.ring.map(m), c = mid(ring), here = grounds.find((g) => inRing(c, g.ring)), levels = num(t['building:levels']) ?? 1
     const named = SACRED.test(b) || (!!religion && LOOSE.test(b)) || isWayside(t)
     if (!named && !(LOOSE.test(b) && here)) continue
@@ -106,7 +113,7 @@ export function markSacred(features: ReadonlyArray<OsmFeature>, elements: Readon
     if (m2 > 7000) continue
     items.push({ f, t, ring, c, m2, w: box.w, d: box.d, fill: box.fill, grounds: here, faith: religion === 'shinto' || religion === 'buddhist' ? (here?.faith ?? religion) as 'shinto' | 'buddhist' : here?.faith ?? shrines.filter((s) => dist(s.at, c) < 60).sort((p, q) => dist(p.at, c) - dist(q.at, c))[0]?.faith ?? (b === 'shrine' ? 'shinto' : 'buddhist') })
   }
-  if (!items.length && !gates.length && !wayside.length) return []
+  if (!items.length && !gates.length && !wayside.length) return { mapped: [], typical: [] }
 
   // Ways people come by, near anything of ours.
   const near = [...items.map((i) => i.c), ...gates.map((g) => g.at), ...wayside.map((w) => w.at)]
@@ -161,7 +168,11 @@ export function markSacred(features: ReadonlyArray<OsmFeature>, elements: Readon
     // Nobody measured it: its size says more than the houses round it (a hall's own rule is in japanese-halls).
     if (known === null) f.height = { ...f.height, heightM: typicalHeightM(s, it.w, it.d), minHeightM: 0, basis: 'levels', estimated: true, source: 'rule' }
   }
-  return standing({ gates, lamps, wayside, shrines, items, paths, back, lookOf, grounds })
+  const put = standing({ gates, lamps, wayside, shrines, items, paths, back, lookOf, grounds })
+  // A gateway mapped as a building is that building, in its true form.
+  const homes = new Map(features.filter((f) => f.kind === 'building').map((f) => [f.id, f]))
+  const mapped = put.filter((f) => { const own = homes.get(f.id); if (own) Object.assign(own, { ring: f.ring, holes: undefined, height: f.height, style: f.style, label: f.label }); return !own && !f.id.endsWith('#est') })
+  return { mapped, typical: [...put.filter((f) => f.id.endsWith('#est')), ...(styles ? courts({ grounds, features, paths, toM: m, back }, styles) : [])] }
 }
 
 /** Height over the ground of the ridge, near what japanese-halls builds. */
