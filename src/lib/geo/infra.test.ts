@@ -1,0 +1,183 @@
+import { describe, expect, it } from 'vitest'
+import { infraOf, megawatts, voltageKV } from './infra-tags'
+import { buildFeaturesQuery, parseOsmFeatures } from './osm-features'
+import { planPowerLines } from './power-lines'
+import { turbineSize, prevailingWindDeg } from './wind-turbine'
+import { infraLayerSteps } from './infra-layer'
+import { runToEnd } from './steps'
+import { damSurfaceM, planDam, underDams } from './dam-plan'
+import { monumentGeometry, monumentShape } from './monument-shapes'
+import { tankRoof } from './industrial-tanks'
+import type * as THREE from 'three'
+
+const LAT = 41.4, LON = 2.2
+const KY = 111_320, KX = 111_320 * Math.cos((LAT * Math.PI) / 180)
+const at = (x: number, y: number): { lat: number; lon: number } => ({ lat: LAT + y / KY, lon: LON + x / KX })
+const local = (p: { lat: number; lon: number }): { x: number; y: number } => ({ x: (p.lon - LON) * KX, y: (p.lat - LAT) * KY })
+
+/** A line of towers every 300 m. */
+function line(tags: Record<string, string>, tower: Record<string, string> = {}, xs = [0, 300, 600, 900]): unknown {
+  return { elements: [
+    { type: 'way', id: 1, tags: { power: 'line', ...tags }, geometry: xs.map((x) => at(x, 0)) },
+    ...xs.map((x, i) => ({ type: 'node', id: 10 + i, ...at(x, 0), tags: { power: 'tower', ...tower } })),
+  ] }
+}
+
+describe('what the tags say', () => {
+  it('reads voltages and powers', () => {
+    expect(voltageKV('220000;110000')).toBe(220)
+    expect(voltageKV('hv')).toBeUndefined()
+    expect(megawatts('2.3 MW')).toBeCloseTo(2.3)
+    expect(megawatts('850 kW')).toBeCloseTo(0.85)
+    expect(megawatts('yes')).toBeUndefined()
+  })
+  it('leaves out what is buried, on a roof, or a building', () => {
+    expect(infraOf({ power: 'line', location: 'underground' }, 'way')).toBeNull()
+    expect(infraOf({ power: 'cable' }, 'way')).toBeNull()
+    expect(infraOf({ power: 'substation', building: 'yes' }, 'way')).toBeNull()
+    expect(infraOf({ power: 'generator', 'generator:source': 'solar', location: 'roof' }, 'way')).toBeNull()
+    expect(infraOf({ man_made: 'pipeline', location: 'underground' }, 'way')).toBeNull()
+    expect(infraOf({ man_made: 'mast', 'tower:type': 'lighting' }, 'node')).toBeNull()
+  })
+  it('is asked for in the one query', () => {
+    const q = buildFeaturesQuery({ south: 41, west: 2, north: 41.01, east: 2.01 })
+    expect(q).toContain('node["power"~"^(tower|pole|portal|transformer)$"]')
+    expect(q).toContain('"generator:source"="wind"')
+  })
+  it('keeps the wall of a substation as a wall', () => {
+    const ring = [at(0, 0), at(60, 0), at(60, 40), at(0, 40), at(0, 0)]
+    const f = parseOsmFeatures({ elements: [{ type: 'way', id: 5, tags: { power: 'substation', barrier: 'wall', voltage: '220000' }, geometry: ring }] })
+    expect(f.map((x) => x.kind).sort()).toEqual(['barrier', 'furniture'])
+    expect(new Set(f.map((x) => x.id)).size).toBe(2)
+  })
+})
+
+describe('an overhead line', () => {
+  const plan = (json: unknown, groundZ = (_x: number, _y: number): number => 0, roofM?: (x: number, y: number) => number) =>
+    planPowerLines(parseOsmFeatures(json), local, { groundZ, roofM }, { lat: LAT, lon: LON })
+
+  it('stands a support at every point and says its height is a guess', () => {
+    const p = plan(line({ voltage: '220000', cables: '6' }))
+    expect(p.supports).toHaveLength(4)
+    expect(p.supports.every((s) => s.estimated)).toBe(true)
+    expect(p.supports[1].heightM).toBeGreaterThan(35)
+    expect(p.spans).toBe(3)
+  })
+  it('believes a tagged height', () => {
+    const p = plan(line({ voltage: '220000' }, { height: '52' }))
+    expect(p.supports[0]).toMatchObject({ heightM: 52, estimated: false })
+  })
+  it('hangs the wires between the arms and never on the ground', () => {
+    const p = plan(line({ voltage: '220000', cables: '6' }))
+    for (const w of p.wires) for (const q of w.line) expect(q[2]).toBeGreaterThan(7)
+    const mid = p.wires[0].line[Math.floor(p.wires[0].line.length / 2)][2]
+    expect(mid).toBeLessThan(Math.min(p.wires[0].line[0][2], p.wires[0].line[p.wires[0].line.length - 1][2]))
+  })
+  it('does not cross the wires of the two sides', () => {
+    const p = plan(line({ voltage: '220000', cables: '6' }))
+    for (const w of p.wires) { const s = w.line.map((q) => Math.sign(Math.round(q[1] * 10))); expect(new Set(s.filter((v) => v !== 0)).size).toBeLessThanOrEqual(1) }
+  })
+  it('clears a hill and a roof on the way', () => {
+    const hill = (x: number): number => 22 * Math.exp(-(((x - 450) / 60) ** 2))
+    const p = plan(line({ voltage: '220000', cables: '6' }), hill, (x) => (Math.abs(x - 150) < 20 ? 15 : 0))
+    for (const w of p.wires) for (const q of w.line) if (q[0] > 5 && q[0] < 895) {
+      expect(q[2] - hill(q[0])).toBeGreaterThan(6)
+      if (Math.abs(q[0] - 150) < 20) expect(q[2]).toBeGreaterThan(18)
+    }
+  })
+  it('holds a corner with strings in line with the wires, joined under the arm', () => {
+    const json = line({ voltage: '132000', cables: '3' }) as { elements: Array<{ geometry?: unknown[] }> }
+    json.elements[0].geometry = [at(0, 0), at(300, 0), at(500, 200)]
+    const p = plan(json)
+    expect(p.supports[1].strain).toBe(true)
+    // Three wires, two spans, one loop each at the corner and the earth wires.
+    expect(p.wires).toHaveLength(3 * 2 + 3 + 2)
+  })
+  it('draws two circuits on the same towers once', () => {
+    const json = line({ voltage: '132000', cables: '3' }) as { elements: Array<Record<string, unknown>> }
+    json.elements.push({ ...json.elements[0], id: 2 })
+    const p = plan(json)
+    expect(p.spans).toBe(3)
+    expect(p.supports[0].shape.holds).toHaveLength(6)
+  })
+})
+
+describe('a wind turbine', () => {
+  it('takes its size from its power when nobody tagged one', () => {
+    expect(turbineSize({ mw: 2.3 }).rotorM).toBeCloseTo(92.5, 0)
+    expect(turbineSize({ mw: 2.3 }).estimated).toBe(true)
+    expect(turbineSize({ hubM: 65, rotorM: 93 })).toEqual({ hubM: 65, rotorM: 93, estimated: false })
+    // `height` as the tip: the hub is half a rotor below.
+    expect(turbineSize({ heightM: 125, rotorM: 90 }).hubM).toBeCloseTo(80)
+  })
+  it('faces the westerlies in the middle latitudes', () => { expect(prevailingWindDeg(55)).toBe(240) })
+})
+
+it('builds everything there is in one pass', () => {
+  const json = line({ voltage: '220000', cables: '6' }) as { elements: unknown[] }
+  json.elements.push({ type: 'node', id: 50, ...at(0, 200), tags: { power: 'generator', 'generator:source': 'wind' } })
+  const out = runToEnd(infraLayerSteps(parseOsmFeatures(json), { anchorLat: LAT, anchorLon: LON })) as THREE.Object3D[]
+  expect(out.map((o) => o.name)).toEqual(['osm-power-lines', 'osm-wind-turbines'])
+  let bad = 0
+  for (const o of out) o.traverse((m) => { const p = (m as THREE.Mesh).geometry?.getAttribute('position'); if (p) for (const v of p.array as Float32Array) if (!Number.isFinite(v)) bad++ })
+  expect(bad).toBe(0)
+})
+
+describe('a dam', () => {
+  /** A valley running south: a lake at 100 m north of y = 0, the river at 60 m south of it. */
+  const ground = (x: number, y: number): number => (Math.abs(x) > 90 ? 120 : y > 0 ? 100 : Math.max(60, 100 + y * 1.1))
+  const wet = (x: number, y: number): boolean => Math.abs(x) <= 90 && y > 4
+  const crest = Array.from({ length: 19 }, (_, i) => ({ x: -90 + i * 10, y: 0 }))
+
+  it('falls away from the lake whichever way its line was drawn', () => {
+    for (const line of [crest, [...crest].reverse()]) {
+      const p = planDam('w1', { dam: 'gravity' }, line, false, { groundM: ground, wet })!
+      expect(p.stations[20].ny).toBeCloseTo(-1)
+      expect(p.crestM).toBeGreaterThan(101)
+      const mid = p.stations[Math.floor(p.stations.length / 2)]
+      expect(p.crestM - mid.footM).toBeGreaterThan(25)
+      expect(damSurfaceM(p, mid, 0)).toBe(p.crestM)
+      expect(damSurfaceM(p, mid, mid.reachM)).toBeCloseTo(mid.footM)
+    }
+  })
+  it('reads the lake side of an outline, and an arch from its bow', () => {
+    // A ring: bowed north against the lake, 50 m thick.
+    const top = Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (0.15 + (0.7 * i) / 12); return { x: 100 * Math.cos(a), y: 100 * Math.sin(a) - 70 } })
+    const low = Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (0.85 - (0.7 * i) / 12); return { x: 55 * Math.cos(a), y: 55 * Math.sin(a) - 70 } })
+    const p = planDam('w2', {}, [...top, ...low, top[0]], true, { groundM: (x, y) => (Math.hypot(x, y + 70) > 98 ? 160 : 60), wet: (x, y) => Math.hypot(x, y + 70) > 101 && y > -30 })!
+    expect(p.type).toBe('arch')
+    expect(p.heldM).toBe(160)
+    const mid = p.stations[Math.floor(p.stations.length / 2)]
+    expect(mid.ny).toBeLessThan(-0.95)
+    expect(mid.reachM).toBeGreaterThan(35)
+    expect(mid.footM).toBeCloseTo(60, 0)
+  })
+  it('keeps the ground inside its body, and the road on its crest', () => {
+    const p = planDam('w1', { dam: 'gravity' }, crest, false, { groundM: ground, wet })!, under = underDams([p], 2)!, mid = p.stations[Math.floor(p.stations.length / 2)]
+    const at = (d: number): number => under(mid.x + mid.nx * d, mid.y + mid.ny * d, 101)
+    expect(at(p.widthM / 2)).toBeCloseTo(p.crestM, 0)
+    for (let d = p.widthM + 1; d < mid.reachM - 1; d += 2) expect(at(d)).toBeLessThan(damSurfaceM(p, mid, d))
+    expect(under(500, 500, 12)).toBe(12)
+  })
+  it('is not drawn where neither the relief nor the water says which way it falls', () => {
+    expect(planDam('w3', {}, crest, false, { groundM: () => 10, wet: () => false })).toBeNull()
+  })
+})
+
+describe('a storage tank', () => {
+  it('floats the roof of a wide one and closes that of a small one', () => {
+    expect(tankRoof(false, 40, 20)).toBe('floating')
+    expect(tankRoof(false, 5, 9)).toBe('cone')
+    expect(monumentShape({ man_made: 'storage_tank', building: 'yes', content: 'LNG' })).toBe('gas-tank')
+  })
+  it('has its deck under the rim and stays within its foundation', () => {
+    const ring = Array.from({ length: 24 }, (_, i) => [40 * Math.cos((i / 24) * 2 * Math.PI), 40 * Math.sin((i / 24) * 2 * Math.PI)] as const)
+    const s = monumentGeometry('tank', ring, 20)
+    let far = 0, high = 0
+    for (let i = 0; i < s.positions.length; i += 3) { far = Math.max(far, Math.hypot(s.positions[i], s.positions[i + 1])); high = Math.max(high, s.positions[i + 2]) }
+    expect(far).toBeLessThan(46)
+    expect(high).toBeLessThan(22)
+    expect(s.positions.length / 9).toBeLessThan(2400)
+    expect(s.positions.every(Number.isFinite)).toBe(true)
+  })
+})

@@ -75,6 +75,8 @@ import { resolveStreetAccess, type StreetAccess } from './metro-entrance'
 import { readStationParts, type StationPart } from './station-levels'
 import { parkingAccessFeatures, straightenMouths, resolveParkingAccess } from './parking-access'
 import { handrailSides, stairRampM } from './stair-flight'
+import type { Infra } from './infra-tags'
+import { infraFeature, infraQueryParts } from './infra-features'
 
 export type FeatureKind =
   | 'building' | 'water' | 'green' | 'sand' | 'rock' | 'tree' | 'bridge' | 'road' | 'rail'
@@ -199,6 +201,8 @@ export interface OsmFeature {
 export interface FeatureStyle {
   /** Mapped street furniture — see FurnitureKind. */
   furniture?: FurnitureKind
+  /** A power line, a turbine, a dam, a mast…: see infra-tags. Of the `furniture` kind. */
+  infra?: Infra
   /**
    * The compass bearing an object FACES, degrees clockwise from north, from
    * OSM `direction` (numeric or a cardinal like `NE`). For a bench it is the
@@ -2078,8 +2082,11 @@ export function parseOsmFeatures(
       }
     }
 
+    const built = infraFeature(el)
+    if (built) { out.push(built.feature); if (built.alone) continue }
     const kind = classifyFeature(el.tags)
     if (!kind) {
+      if (built) continue
       // A plain shoreline way IS used — it is the edge the sea was built from —
       // and calling that a loss would put nine correct elements in the same
       // column as the ones nothing claims. The distinction is the whole value
@@ -2894,6 +2901,8 @@ export function buildFeaturesQuery(
     // dykes and flood walls that hold it back. A handful of ways per site; the
     // map draws none of them, so this costs nothing it shows.
     [hydrologyQueryParts(b), Math.round(maxElements * 0.02)],
+    // Power lines and their supports, substations, turbines, masts, pipes (infra-tags).
+    [infraQueryParts(b), Math.round(maxElements * 0.1)],
   ]
 
   // Pistes and lifts of a ski area, from a whole valley side (ski-context). In a

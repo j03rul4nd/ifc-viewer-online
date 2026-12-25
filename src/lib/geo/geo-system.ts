@@ -49,6 +49,7 @@ import {
   tunedLight, type LightPreset, type LookTuning, type MapLook,
 } from './map-look'
 import { buildVehicleLayer } from './props-scene'
+import { buildInfraLayerSliced, infraGround } from './infra-layer'
 import { buildBarrierLayerSliced, buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
 import { buildEntranceLayerSliced } from './metro-entrance-mesh'
 import { buildYardLayerSliced } from './station-yard'
@@ -3805,7 +3806,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         // stand at openings of the ground: only the model keeps them off.
         const parks = await buildParkingEntrancesSliced(features, { ...streetOpts, excludeAt: s.exclusion }, { alive })
         if (parks === undefined) return undefined
-        return { objects: [built, access, yard, parks].flatMap((b) => (b ? [b.object] : [])) }
+        const infra = await buildInfraLayerSliced(features, { ...opts, excludeAt: s.exclusion }, { alive })
+        if (infra === undefined) return undefined
+        return { objects: [...[built, access, yard, parks].flatMap((b) => (b ? [b.object] : [])), ...infra] }
       }
       case 'barrier': {
         const built = await buildBarrierLayerSliced(features, streetOpts, { alive })
@@ -5775,10 +5778,13 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       shore ? (nx, ny) => shore(nx, ny, filled(nx, ny)) : filled,
       features, mToN, t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M, sunkRoads,
     )
-    const next = !shore && !streets && !sunkRoads?.fill ? null : (nx: number, ny: number, h: number): number => {
+    // Under a dam the elevation's own smear of it (dam-plan).
+    const works = infraGround(features, measured, anchorLat, placement?.lon ?? 0, t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M)
+    const next = !shore && !streets && !sunkRoads?.fill && !works ? null : (nx: number, ny: number, h: number): number => {
       const whole = sunkRoads?.fill ? h + raisedM(sunkRoads, nx, ny) : h
       const graded = streets ? streets(nx, ny, whole) : whole
-      return shore ? shore(nx, ny, graded) : graded
+      const shored = shore ? shore(nx, ny, graded) : graded
+      return works ? works(nx, ny, shored) : shored
     }
     // Nothing to say, and nothing said before: spare the patch a re-bake.
     if (!next && correctedPatch !== t && !banks) return sunkRoads
