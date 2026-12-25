@@ -33,6 +33,8 @@ type RGB = readonly [number, number, number]
 
 /** Above this, a building is a tower or a slab, not a street building. */
 export const STREET_BUILDING_MAX_M = 36
+/** A residential slab keeps its windows and balconies all the way up. */
+export const RESIDENTIAL_MAX_M = 90
 
 interface RegionStyle {
   /** Render plaster / brick tones of the street buildings, light to dark. */
@@ -80,6 +82,55 @@ const REGION_STYLE: Record<BuildingRegion, RegionStyle> = {
   },
 }
 
+/** Above this nothing reads as punched windows; ribbons of glass do. */
+export const TOWER_MIN_M = 48
+
+const TOWER: FacadeTypology = {
+  // Pale concrete, stone and coated metal. Never the dark-and-white stripes the
+  // banded wall drew: the glass takes the sky, the spandrels stay quiet.
+  palette: [[0.72, 0.72, 0.70], [0.66, 0.68, 0.70], [0.76, 0.74, 0.69], [0.60, 0.63, 0.66], [0.70, 0.66, 0.60]],
+  roofTones: [[0.50, 0.50, 0.50], [0.42, 0.43, 0.45]],
+  shutterTone: [0.5, 0.52, 0.54],
+  groundFloorM: 5, storeyM: 3.7, bayM: 3, windowWidthM: 2.6, balconyProbability: 0, curtain: true,
+}
+
+/**
+ * The facade of a tower: an office of any height worth the name, or anything
+ * taller than a street ever is. Null for the rest. Asked before the local
+ * fabric, because a 30-storey tower in an old quarter is still a tower.
+ */
+export function towerFacadeTypology(use: BuildingUse | undefined, heightM: number): FacadeTypology | null {
+  if (use === 'industrial' || use === 'shed' || use === 'temple' || use === 'shrine' || use === 'apartments') return null
+  if (heightM >= TOWER_MIN_M || (use === 'tower' && heightM > 18)) return TOWER
+  return null
+}
+
+/** Higher than this a shopping centre is the podium of something else. */
+export const MALL_MAX_M = 32
+
+/**
+ * A shopping centre: panels, few and wide openings, floors as tall as a hall.
+ * What it lacks is windows, so nothing of the local fabric applies to it.
+ */
+export const MALL_TYPOLOGY: FacadeTypology = {
+  palette: [[0.74, 0.72, 0.68], [0.66, 0.66, 0.64], [0.70, 0.64, 0.56], [0.60, 0.61, 0.62], [0.78, 0.76, 0.72]],
+  roofTones: [[0.60, 0.60, 0.58], [0.52, 0.52, 0.51]],
+  shutterTone: [0.45, 0.46, 0.47],
+  groundFloorM: 5.6, storeyM: 5.2, bayM: 8.4, windowWidthM: 3.2, balconyProbability: 0,
+}
+
+/** A station taller than this is an office block with a station in its foot. */
+export const STATION_MAX_M = 40
+
+/** A station hall: the region's walls, with bays of glass as high as a concourse and no balconies. */
+export function stationTypology(region: BuildingRegion): FacadeTypology {
+  const key = `${region}|station`, hit = cache.get(key), r = REGION_STYLE[region]
+  if (hit) return hit
+  const t: FacadeTypology = { palette: r.palette, roofTones: r.roofTones, shutterTone: r.shutter, groundFloorM: 6.4, storeyM: 5.8, bayM: 5.4, windowWidthM: 3.7, balconyProbability: 0 }
+  cache.set(key, t)
+  return t
+}
+
 const cache = new Map<string, FacadeTypology>()
 
 /**
@@ -91,7 +142,7 @@ export function genericFacadeTypology(
 ): FacadeTypology | null {
   const u = use ?? 'generic'
   if (u === 'tower' || u === 'industrial' || u === 'shed' || u === 'temple' || u === 'shrine') return null
-  if (!(heightM > 0) || heightM > STREET_BUILDING_MAX_M) return null
+  if (!(heightM > 0) || heightM > (u === 'apartments' || u === 'generic' ? RESIDENTIAL_MAX_M : STREET_BUILDING_MAX_M)) return null
   const kind = u === 'house' ? 'house' : u === 'civic' || u === 'retail' ? 'civic' : 'street'
   const key = `${region}|${kind}`
   const hit = cache.get(key)

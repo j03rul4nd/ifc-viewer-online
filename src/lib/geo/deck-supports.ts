@@ -83,6 +83,8 @@ export interface Pier {
   topM: number
   /** Shaft width, metres. */
   widthM: number
+  /** Distance along the way, metres. */
+  stationM: number
 }
 
 /**
@@ -129,6 +131,7 @@ export function placePiers(
           baseM: groundM,
           topM: elevationM - deckDepthM,
           widthM,
+          stationM: nextAt,
         })
       }
       nextAt += spacing

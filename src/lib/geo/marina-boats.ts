@@ -20,6 +20,11 @@ import { createGroundFrame } from './ground-frame'
 import { propCapScale } from './scene-budget'
 import { variate } from './feature-variation'
 import type { OsmFeature, LatLonPoint } from './osm-features'
+import { boatShape, type HullKind } from './port-shapes'
+import { BERTH_START_M, berthSpacingM, deckRing, meanWidthM, overWater } from './port-waterfront'
+import { ringTester } from './pond-carve'
+
+const HULLS: Record<BoatKind, HullKind> = { 'boat-motor': 'motor', 'boat-sail': 'sail', 'boat-small': 'small' }
 
 type V = { x: number; y: number }
 
@@ -53,8 +58,12 @@ export function berthCount(name: string | undefined): number | undefined {
 export function planMooredBoats(
   features: ReadonlyArray<OsmFeature>,
   toLocal: (p: LatLonPoint) => V,
-  isWater: (p: V) => boolean,
+  wet: (p: V) => boolean,
 ): MooredBoat[] {
+  // A promenade on piles has water under it, and no boats.
+  const decks = features.filter((f) => f.kind === 'pier' && f.ring && f.ring.length >= 3 && f.widthM === undefined && f.style.pierKind !== 'marina' && f.style.pierKind !== 'yard')
+    .map((f) => { const r = f.ring!.map(toLocal), xs = r.map((p) => p.x), ys = r.map((p) => p.y); return { on: ringTester(r), x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) } })
+  const isWater = (p: V): boolean => wet(p) && !decks.some((d) => p.x >= d.x0 && p.x <= d.x1 && p.y >= d.y0 && p.y <= d.y1 && d.on(p.x, p.y))
   const piers = features.filter((f) => f.kind === 'pier' && f.ring && f.ring.length >= 2
     && f.widthM !== undefined && f.widthM <= MAX_PONTOON_WIDTH_M
     && (f.style.pierKind === undefined || f.style.pierKind === 'deck'))
@@ -63,6 +72,11 @@ export function planMooredBoats(
     const pts = f.ring!.map(toLocal)
     return pts.slice(1).map((b, i) => ({ a: pts[i], b, half: f.widthM! / 2 + 0.4, id: f.id }))
   })
+  // Pontoons mapped as areas moor along their long edges, and are in the way as whole outlines.
+  const slabs = features.filter((f) => f.kind === 'pier' && f.ring && f.ring.length >= 3 && f.widthM === undefined && (f.style.pierKind === undefined || f.style.pierKind === 'deck'))
+    .map((f) => ({ f, r: deckRing(f.ring!.map(toLocal)) }))
+    .filter(({ f, r }) => f.style.roadClass === undefined && (f.style.floating || meanWidthM(r) <= MAX_PONTOON_WIDTH_M))
+  for (const { f, r } of slabs) r.forEach((a, i) => corridors.push({ a, b: r[(i + 1) % r.length], half: 0.4, id: f.id }))
   const placed: Array<{ a: V; b: V; half: number }> = []
   const out: MooredBoat[] = []
 
@@ -70,6 +84,33 @@ export function planMooredBoats(
     const dx = b.x - a.x, dy = b.y - a.y
     const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)))
     return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy)
+  }
+
+  for (const { f, r } of slabs) {
+    // "4-5" on a pontoon is its two sides, not two berths.
+    for (let i = 0; i < r.length; i++) {
+      const a = r[i], b = r[(i + 1) % r.length], len = Math.hypot(b.x - a.x, b.y - a.y)
+      if (len < MIN_PONTOON_LENGTH_M) continue
+      const d = { x: (b.x - a.x) / len, y: (b.y - a.y) / len }, n = { x: d.y, y: -d.x }
+      const spacing = berthSpacingM(f.id, i)
+      for (let s = spacing / 2 + BERTH_START_M; s < len - spacing / 2; s += spacing) moor(f.id, `${f.id}:${i}:${Math.round(s * 10)}`, { x: a.x + d.x * s, y: a.y + d.y * s }, n, 0, spacing)
+    }
+  }
+
+  /** A boat stern-to at `root`, bow along `n`, if there is room for it. */
+  function moor(id: string, seed: string, root: V, n: V, half: number, spacing: number): void {
+    if (out.length >= MAX_BOATS || variate(seed, 1) > OCCUPANCY) return
+    const kind: BoatKind = spacing < 3.6 ? 'boat-small' : variate(seed, 2) < 0.5 ? 'boat-motor' : 'boat-sail'
+    const L = Math.min(BOAT_LENGTH_M[kind], spacing * 2.8) * (0.86 + 0.14 * variate(seed, 5))
+    const stern = { x: root.x + n.x * (half + 0.7), y: root.y + n.y * (half + 0.7) }
+    const bow = { x: stern.x + n.x * L, y: stern.y + n.y * L }, mid = { x: (stern.x + bow.x) / 2, y: (stern.y + bow.y) / 2 }
+    const probes = [{ x: stern.x + n.x, y: stern.y + n.y }, mid, bow]
+    if (!probes.every(isWater)) return
+    if (corridors.some((c) => c.id !== id && probes.some((p) => segDist(p, c.a, c.b) < c.half + 1))) return
+    const beam = kind === 'boat-small' ? 1.1 : 1.8
+    if (placed.some((o) => probes.some((p) => segDist(p, o.a, o.b) < o.half + beam))) return
+    placed.push({ a: stern, b: bow, half: beam })
+    out.push({ kind, x: mid.x, y: mid.y, yaw: Math.atan2(n.y, n.x), lengthM: L })
   }
 
   for (const f of [...piers].sort((a, b) => a.id.localeCompare(b.id))) {
@@ -127,6 +168,8 @@ export interface MarinaBoatOptions {
   /** Mean sea level in the elevation's own datum — see LayerMeshOptions. */
   seaLevelM?: number
   assets?: ReadonlyMap<string, THREE.BufferGeometry> | null
+  /** The level of the mapped water, metres (water-bed): a marina on a lake is not at sea level. */
+  waterLevelM?: ((nx: number, ny: number) => number | null) | null
   /** The scene's water mask, normalized coordinates (see buildWaterMask). */
   waterAt: ((nx: number, ny: number) => boolean) | null
 }
@@ -135,9 +178,8 @@ export interface MarinaBoatOptions {
 export function buildMarinaBoatLayer(
   features: ReadonlyArray<OsmFeature>, opts: MarinaBoatOptions,
 ): { object: THREE.Group; count: number } | null {
-  if (!opts.waterAt || !opts.assets) return null
+  if (!opts.waterAt) return null
   const kinds: BoatKind[] = ['boat-motor', 'boat-sail', 'boat-small']
-  if (!kinds.some((k) => opts.assets!.has(k))) return null
   const frame = createGroundFrame({
     anchorLat: opts.anchorLat, anchorElevationM: opts.anchorElevationM,
     sampleGroundM: opts.sampleGroundM, exaggeration: opts.exaggeration, seaLevelM: opts.seaLevelM,
@@ -159,21 +201,22 @@ export function buildMarinaBoatLayer(
   group.scale.setScalar(mToN)
   group.renderOrder = 5
   // The sea datum, in metres, in the group's own units.
-  const waterZ = frame.zAtElevationM(frame.seaLevelM) / mToN
+  const waterZ = (b: V): number => frame.zAtElevationM(opts.waterLevelM?.(origin.nx + b.x * mToN, origin.ny + b.y * mToN) ?? frame.seaLevelM) / mToN
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), zAxis = new THREE.Vector3(0, 0, 1)
   let count = 0
   for (const kind of kinds) {
-    const geo = opts.assets.get(kind)
     const mine = plans.filter((p) => p.kind === kind)
-    if (!geo || mine.length === 0) continue
-    const mesh = new THREE.InstancedMesh(geo.clone(),
-      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.05 }), mine.length)
+    if (mine.length === 0) continue
+    // The authored hull in Showcase; in Detailed a plain one of the same size (port-shapes).
+    const geo = opts.assets?.get(kind)?.clone() ?? boatShape(HULLS[kind])
+    const mesh = new THREE.InstancedMesh(geo,
+      overWater(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.05 })), mine.length)
     mesh.name = `osm-marina-${kind}`
     mine.forEach((b, i) => {
       const k = b.lengthM / BOAT_LENGTH_M[kind]
       // A little roll and a lot of individuality in heading: moored boats swing.
       q.setFromAxisAngle(zAxis, b.yaw + (variate(`${kind}${i}`, 3) - 0.5) * 0.06)
-      mesh.setMatrixAt(i, m.compose(new THREE.Vector3(b.x, b.y, waterZ), q, new THREE.Vector3(k, k, k)))
+      mesh.setMatrixAt(i, m.compose(new THREE.Vector3(b.x, b.y, waterZ(b)), q, new THREE.Vector3(k, k, k)))
     })
     mesh.instanceMatrix.needsUpdate = true
     mesh.computeBoundingSphere()
@@ -268,7 +311,7 @@ export function buildLakeBoatLayer(
   group.position.set(origin.nx, origin.ny, 0)
   group.scale.setScalar(mToN)
   const mesh = new THREE.InstancedMesh(geo.clone(),
-    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 }), boats.length)
+    overWater(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 })), boats.length)
   mesh.name = 'osm-lake-boat-row'
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), zAxis = new THREE.Vector3(0, 0, 1), one = new THREE.Vector3(1, 1, 1)
   boats.forEach((b, i) => {

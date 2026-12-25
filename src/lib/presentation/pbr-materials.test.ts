@@ -38,6 +38,16 @@ describe('createPbrSwap', () => {
     expect((b.material as THREE.Material[])[0]).toBe(steelB)
   })
 
+  it('keeps a model cut at a storey cut, and whole again after', () => {
+    const swap = createPbrSwap(), steel = new THREE.MeshLambertMaterial({ color: PBR_PRESETS.steel.color })
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(), steel), plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 2)
+    steel.clippingPlanes = [plane]
+    swap.swapIn([mesh])
+    expect(mesh.material).not.toBe(steel)
+    expect((mesh.material as THREE.Material).clippingPlanes).toEqual([plane])
+    swap.swapOut(); steel.clippingPlanes = null; swap.swapIn([mesh])
+    expect((mesh.material as THREE.Material).clippingPlanes).toBeNull()
+  })
   it('swaps only during a render when installed, and uninstalls cleanly', () => {
     const swap = createPbrSwap()
     const scene = new THREE.Scene()

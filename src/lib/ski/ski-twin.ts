@@ -14,7 +14,8 @@ import { placePresetById } from '../geo/scene-presets'
 import { nudgeOnDrape, SkiScenery, type SceneryStats } from './ski-ground'
 import { isLowMemoryDevice, propCapScale } from '../geo/scene-budget'
 import { GRANDVALIRA_FILES, lineLengthM, type LonLat, type SkiArea, type SkiDifficulty, type SkiLift, type SkiRun } from './ski-data'
-import { buildSkiLayer, drapeLine, type BuiltSkiLayer, type SkiProjection } from './ski-layer'
+import { buildSkiLayer, drapeLine, SKI_COLORS, type BuiltSkiLayer, type SkiProjection } from './ski-layer'
+import { SkiPistes } from './ski-pistes'
 import { flythroughPath } from './ski-tour'
 import { rateExposure, SkiWindLayer, WIND_RATING_COLORS, type WindRating } from './ski-wind'
 import type { WindGrid } from './ski-wind-grid'
@@ -151,6 +152,8 @@ export class SkiTwin {
   private status: SkiStatusMaps | null = null
   private ndsi: { mesh: THREE.Mesh; dispose(): void } | null = null
   private scenery: SkiScenery | null = null
+  /** The runs, painted on the drape; null without a drape to paint on. */
+  private pistes: SkiPistes | null = null
   private flight: { raf: number; stop(): void } | null = null
   private wind: SkiWindLayer | null = null
   /** Wind-exposure colours replace the status colours while set (ski-wind.ts). */
@@ -181,11 +184,21 @@ export class SkiTwin {
     }
     const st = this.status
     const ex = this.exposureColors
+    const runColor = ex ? (r: SkiRun) => { const v = ex.get(`run:${r.id}`); return v ? WIND_RATING_COLORS[v] : STATUS_COLORS.scheduled } : st ? (r: SkiRun) => { const s = st.runs.get(r.id); return s ? STATUS_COLORS[s] : null } : null
+    const paint = (r: SkiRun): string => runColor?.(r) ?? SKI_COLORS[r.difficulty]
+    if (this.scenery?.groundLiftM && !this.pistes?.recolor(paint)) {
+      const pistes = new SkiPistes(this.area, isLowMemoryDevice())
+      // Without the paint the ribbons stay: a run is never missing.
+      const ok = await pistes.build(geo, paint).catch((e) => { console.warn('[ski] pistes:', e); return false })
+      if (this.disposed) { pistes.dispose(); return false }
+      if (ok) this.pistes = pistes
+    }
     const next = buildSkiLayer(this.area, projectionOf(geo), {
+      paintedRuns: !!this.pistes?.ready,
       // The overview names the main lifts and the high summits only.
       labelLiftKinds: ['gondola', 'chair_lift', 'cable_car', 'mixed_lift', 'funicular'],
       peakLabelMinEleM: 2750,
-      runColor: ex ? (r) => { const v = ex.get(`run:${r.id}`); return v ? WIND_RATING_COLORS[v] : STATUS_COLORS.scheduled } : st ? (r) => { const s = st.runs.get(r.id); return s ? STATUS_COLORS[s] : null } : null,
+      runColor,
       liftColor: ex ? (l) => { const v = ex.get(`lift:${l.id}`); return v ? WIND_RATING_COLORS[v] : STATUS_COLORS.scheduled } : st ? (l) => { const s = st.lifts.get(l.id); return s ? STATUS_COLORS[s] : null } : null,
     })
     this.layer?.dispose()
@@ -396,6 +409,7 @@ export class SkiTwin {
     this.ndsi?.dispose(); this.ndsi = null
     this.snow?.layer.dispose(); this.snow = null
     this.radar?.dispose(); this.radar = null
+    this.pistes?.dispose(); this.pistes = null
     this.scenery?.dispose(); this.scenery = null
     const g = globalThis as Record<string, unknown>
     if ((g.__ifcSkiTwin as { twin?: unknown } | undefined)?.twin === this) delete g.__ifcSkiTwin

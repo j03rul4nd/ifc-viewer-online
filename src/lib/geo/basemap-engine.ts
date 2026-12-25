@@ -42,7 +42,7 @@ import {
 import { createVectorOverlay, VECTOR_TILE_PX } from './basemap/vector-overlay'
 import { createScreenLabelLayer, setLabelHorizonFactor, setLabelKeepBonus, type ScreenLabelLayer } from './basemap/screen-labels'
 import { createCovers, type Cover } from './basemap/screen-covers'
-import { getMapStyle } from './basemap/map-styles'
+import { getSceneMapStyle } from './basemap/map-styles'
 import { sampleCoarseN } from './coarse-dem'
 import { TILE_NATURE, setNatureStyle } from './natural-ground-shader'
 import { createTileLiftQueue } from './basemap/tile-lift-queue'
@@ -163,7 +163,7 @@ export interface BasemapEngine {
  * tiles stream. Vector styles say it exactly; rasters are approximated.
  */
 export function groundColorFor(p: MapProvider): string {
-  if (p.vector) return getMapStyle(p.vector.styleId).palette.background
+  if (p.vector) return getSceneMapStyle(p.vector.styleId).palette.background
   switch (p.kind) {
     case 'satellite': return '#3d4238'
     case 'topo': return '#eef0e4'

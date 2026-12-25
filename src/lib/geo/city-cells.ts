@@ -24,10 +24,11 @@
 // Each cell is one mesh, built in a worker, at one of two levels:
 //
 //   mid — every building, its real outline and courtyards, drawn the way the
-//         district is drawn at Simple. No trees, no street furniture: streets
-//         are the basemap under it.
+//         district is drawn at Simple, and its streets (city-streets). No
+//         trees along them, no street furniture.
 //   far — volumes only: outlines simplified to ~3 m, sheds and kiosks dropped,
-//         courtyards filled. About a fifth of the triangles.
+//         courtyards filled, and only the major roads. About a fifth of the
+//         triangles.
 //
 // Near the camera cells are mid, further out far, and past the far radius they
 // are unloaded. The full-detail district (Overpass) stays what it was, and the

@@ -8,12 +8,14 @@
 // `resetForScene()` bump the epoch, instantly invalidating in-flight work.
 
 import type { BurialAssessment, SubsurfaceMode } from '../lib/geo/subsurface'
-import type { UndergroundSystem } from '../lib/geo/underground-layer'
+import type { UndergroundCounts } from '../lib/geo/underground-layer'
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import { createLogger } from '../lib/logger'
 import { clampTerrainLook, DEFAULT_TERRAIN_LOOK } from '../lib/geo/terrain-look'
 import type { FeatureKind } from '../lib/geo/osm-features'
+import type { FacilityKind } from '../lib/geo/context-suppression'
+import type { HiddenByModel } from '../lib/geo/model-context'
 import type { FeatureLayerVisibility } from '../lib/geo/geo-system'
 import type { FrameVerdict, SceneReport } from '../lib/geo/scene-budget'
 import { migrateFidelityProfile, type FidelityPlan, type FidelityProfileId } from '../lib/geo/scene-presets'
@@ -21,6 +23,7 @@ import type { LegendEntry } from '../lib/geo/provenance-overlay'
 import type { BuildingDetail, ContextTone } from '../lib/geo/building-mesh'
 import { clampLookTuning, DEFAULT_LOOK_TUNING, type LookTuning } from '../lib/geo/map-look'
 import type { GeoPlacement, GeorefExtraction, MapMode, TerrainStatus, TerrainStyle, TerrainLook } from '../lib/geo/geo-types'
+import { startingDetail } from '../lib/geo/starting-detail'
 import { consumeMapCrashFlag, safeMapOverrides } from '../lib/geo/map-crash-guard'
 
 const log = createLogger('GeoStore')
@@ -68,6 +71,8 @@ const LS_TERRAIN_LOOK  = 'ifc-geo-terrain-look:v1'
 const LS_BUILDINGS     = 'ifc-geo-buildings:v1'
 const LS_LAYERS        = 'ifc-geo-osm-layers:v1'
 const LS_DETAIL        = 'ifc-geo-detail:v1'
+/** The level this device fell back to when it could not hold the one it opened with. */
+const LS_DETAIL_AUTO   = 'ifc-geo-detail-auto:v1'
 const LS_TONE          = 'ifc-geo-context-tone:v1'
 const LS_LOOK          = 'ifc-geo-map-look:v1'
 const LS_LOOK_TUNE     = 'ifc-geo-look-tuning:v1'
@@ -101,8 +106,12 @@ const HIDDEN_LIMIT = 200
  */
 function readContextDetail(): BuildingDetail {
   const raw = lsGet(LS_DETAIL)
-  return raw === 'detailed' || raw === 'showcase' ? raw : 'simple'
+  if (raw === 'simple' || raw === 'detailed' || raw === 'showcase') return raw
+  return lsGet(LS_DETAIL_AUTO) === 'simple' ? 'simple' : startingDetail()
 }
+
+/** True while the level is the app's choice, not the user's. */
+export function detailIsAutomatic(): boolean { return lsGet(LS_DETAIL) === null }
 
 /**
  * How loud the surroundings are. Persisted separately from the detail level
@@ -283,6 +292,16 @@ interface GeoStore {
    * wants the cut, the next building wants the plain map.
    */
   subsurfaceMode: SubsurfaceMode
+  /** The storey the cut view looks down on; null shows the whole model. Not persisted. */
+  subsurfaceLevel: { name: string; y: number; nextY: number | null } | null
+  /** What each model is, where the user said so (model-kind reads the rest). */
+  modelKinds: Record<string, FacilityKind>
+  /** How each model lies in the ground, as last measured on the map (model-ground). */
+  modelDepths: Record<string, { topM: number; bottomM: number; mouths: ReadonlyArray<unknown> }>
+  /** What the models took off the map, with the reason of each. */
+  hiddenByModels: HiddenByModel[]
+  /** Ids of those the user asked back. */
+  keptFeatures: string[]
   /** How much of the active model is under the ground, once measured on the map. */
   burial: BurialAssessment | null
   /**
@@ -292,7 +311,7 @@ interface GeoStore {
    */
   subsurfaceMarkers: boolean
   /** What the underground OSM layer is drawing, at estimated depth. */
-  undergroundCounts: Record<UndergroundSystem, number> | null
+  undergroundCounts: UndergroundCounts | null
   /** Bumped each time the map plane moves against the models (geo-system setAlignmentCallback). */
   mapAlignment: number
   /** Advanced terrain look (sun, softness, occlusion, detail, contours). */
@@ -461,10 +480,22 @@ interface GeoStore {
   /** Put every one of them back. */
   showAllFeatures: () => void
   setTerrainExaggeration: (k: number) => void
+  /** Snow on a ski area's ground: null = as the place asks. Not kept: the next place asks again. */
+  winterGround: boolean | null
+  setWinterGround: (on: boolean | null) => void
+  /** Pistes filled with the colour of their grade. */
+  pisteOverlay: boolean
+  setPisteOverlay: (on: boolean) => void
   setSubsurfaceMode: (mode: SubsurfaceMode) => void
+  setSubsurfaceLevel: (l: { name: string; y: number; nextY: number | null } | null) => void
+  setModelKind: (modelId: string, kind: FacilityKind | null) => void
+  setModelDepths: (d: Record<string, { topM: number; bottomM: number; mouths: ReadonlyArray<unknown> }>) => void
+  setHiddenByModels: (list: HiddenByModel[]) => void
+  /** Draw one of them all the same, or let it go again. */
+  keepFeature: (id: string, keep: boolean) => void
   setBurial: (b: BurialAssessment | null) => void
   setSubsurfaceMarkers: (on: boolean) => void
-  setUndergroundCounts: (c: Record<UndergroundSystem, number> | null) => void
+  setUndergroundCounts: (c: UndergroundCounts | null) => void
   mapAligned: () => void
   setGeoref: (modelId: string, g: GeorefExtraction) => void
   removeGeoref: (modelId: string) => void
@@ -528,6 +559,11 @@ export const useGeoStore = create<GeoStore>()(
       terrainStyle:   readTerrainStyle(),
       terrainExaggeration: readTerrainExaggeration(),
       subsurfaceMode: 'surface' as SubsurfaceMode,
+      subsurfaceLevel: null,
+      modelKinds: {},
+      modelDepths: {},
+      hiddenByModels: [],
+      keptFeatures: [],
       burial: null,
       subsurfaceMarkers: lsGet(LS_SUBSURFACE_MARKERS) !== '0',
       undergroundCounts: null,
@@ -560,6 +596,8 @@ export const useGeoStore = create<GeoStore>()(
       fidelityPlan:   null,
       panelMode:      lsGet(LS_PANEL_MODE) === 'advanced' ? 'advanced' : 'basic',
       sceneReport:    null,
+      winterGround:   null,
+      pisteOverlay:   false,
       perf:           null,
       adaptiveQuality: lsGet(LS_ADAPTIVE) !== '0',
       autoDetail: lsGet(LS_AUTO_DETAIL) !== '0',
@@ -614,6 +652,8 @@ export const useGeoStore = create<GeoStore>()(
             terrainStatus:  'idle' as TerrainStatus,
             // geo-system.disable() puts the map back on the surface.
             subsurfaceMode: 'surface' as SubsurfaceMode,
+            subsurfaceLevel: null,
+            hiddenByModels: [],
             burial:         null,
             undergroundCounts: null,
             // Bumping the epoch invalidates an in-flight buildings query, and
@@ -705,6 +745,9 @@ export const useGeoStore = create<GeoStore>()(
           'setBuildingsResult',
         ),
 
+      setWinterGround: (on) => set({ winterGround: on }, false, 'setWinterGround'),
+      setPisteOverlay: (on) => set({ pisteOverlay: on }, false, 'setPisteOverlay'),
+
       setVehicles: (v) => {
         lsSet(LS_VEHICLES, v ? '1' : '0')
         set({ vehicles: v }, false, 'setVehicles')
@@ -742,6 +785,7 @@ export const useGeoStore = create<GeoStore>()(
 
       setContextDetail: (d, persist = true) => {
         if (persist) lsSet(LS_DETAIL, d)
+        else if (d === 'simple' && detailIsAutomatic()) lsSet(LS_DETAIL_AUTO, d)
         set({ contextDetail: d }, false, 'setContextDetail')
       },
 
@@ -781,7 +825,17 @@ export const useGeoStore = create<GeoStore>()(
         set({ terrainExaggeration: clamped }, false, 'setTerrainExaggeration')
       },
 
-      setSubsurfaceMode: (mode) => set({ subsurfaceMode: mode }, false, 'setSubsurfaceMode'),
+      setSubsurfaceMode: (mode) => set({ subsurfaceMode: mode, ...(mode === 'cut' ? {} : { subsurfaceLevel: null }) }, false, 'setSubsurfaceMode'),
+      setSubsurfaceLevel: (l) => set({ subsurfaceLevel: l }, false, 'setSubsurfaceLevel'),
+      setModelKind: (modelId, kind) => set((s) => {
+        const { [modelId]: _was, ...rest } = s.modelKinds
+        return { modelKinds: kind ? { ...rest, [modelId]: kind } : rest }
+      }, false, 'setModelKind'),
+      setModelDepths: (d) => set({ modelDepths: d }, false, 'setModelDepths'),
+      setHiddenByModels: (list) => set({ hiddenByModels: list }, false, 'setHiddenByModels'),
+      keepFeature: (id, keep) => set((s) => ({
+        keptFeatures: keep ? [...new Set([...s.keptFeatures, id])] : s.keptFeatures.filter((k) => k !== id),
+      }), false, 'keepFeature'),
       setBurial: (b) => set({ burial: b }, false, 'setBurial'),
       setSubsurfaceMarkers: (on) => {
         lsSet(LS_SUBSURFACE_MARKERS, on ? '1' : '0')
@@ -873,7 +927,8 @@ export const useGeoStore = create<GeoStore>()(
         set({ fidelityPlan: p }, false, 'setFidelityPlan'),
 
       setSceneReport: (r) =>
-        set({ sceneReport: r }, false, 'setSceneReport'),
+        // The full city may arrive after the thin one was announced (city-source).
+        set((s) => ({ sceneReport: r, buildingsFallback: s.buildingsFallback && r?.thinCity !== false }), false, 'setSceneReport'),
 
       setPerf: (v) =>
         set(

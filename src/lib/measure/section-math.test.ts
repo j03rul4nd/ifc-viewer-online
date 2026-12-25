@@ -94,6 +94,27 @@ describe('storey levels', () => {
     ], -2.5, 10)
     expect(levels.map((l) => +l.y.toFixed(2))).toEqual([-0.2, 3, 6.2])
   })
+  it('knows a metro entrance, whose stair hangs from the street storey to the hall', () => {
+    const levels = calibrateLevels([
+      { name: 'Hall -1', elevation: -5.1, contentMinY: -5.6 }, { name: 'Street', elevation: 0, contentMinY: -5.5 },
+    ], -5.6, 1)
+    expect(levels.map((l) => +l.y.toFixed(2))).toEqual([-5.1, 0])
+    // A car park: a ramp down from every storey but the lowest.
+    const park = calibrateLevels([
+      { name: 'P-2', elevation: -6.4, contentMinY: -6.9 }, { name: 'P-1', elevation: -3.4, contentMinY: -6.7 }, { name: 'Street', elevation: 0, contentMinY: -3.7 },
+    ], -6.9, 2.9)
+    expect(park.map((l) => +l.y.toFixed(2))).toEqual([-6.4, -3.4, 0])
+  })
+  it('keeps to the file where the roof slab of a station hangs well under its street', () => {
+    const station = [
+      { name: 'Platform -3', elevation: -15, contentMinY: -17.1 }, { name: 'Mezzanine -2', elevation: -10, contentMinY: -15.3 },
+      { name: 'Hall -1', elevation: -5.5, contentMinY: -16.1 }, { name: 'Street', elevation: 0, contentMinY: -5.8 },
+    ]
+    expect(calibrateLevels(station, -17.1, 1).map((l) => +l.y.toFixed(2))).toEqual([-15, -10, -5.5, 0])
+    // Moved as it was loaded: the file's zero says nothing, its contents do.
+    const moved = station.map((s) => ({ ...s, contentMinY: s.contentMinY + 40 }))
+    expect(calibrateLevels(moved, 22.9, 41).map((l) => +l.y.toFixed(2))).toEqual([22.9, 27.9, 32.4, 37.9])
+  })
   it('falls back to the contents when a storey has no elevation', () => {
     expect(calibrateLevels([{ name: 'X', elevation: null, contentMinY: 4.1 }], 0, 8)).toEqual([{ name: 'X', y: 4.1 }])
   })

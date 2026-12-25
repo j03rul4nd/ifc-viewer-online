@@ -55,6 +55,8 @@ export interface GroundFrameOptions {
   anchorElevationM?: number
   /** Terrain sampler, or null/undefined on the flat basemap. */
   sampleGroundM?: GroundSampler | null
+  /** The elevation as it came, before the ground was corrected: what a water level is read from. Default: the same. */
+  sampleSurveyM?: GroundSampler | null
   /**
    * Vertical exaggeration the terrain patch is displaying, ×k. MUST match
    * whatever the patch is doing to its own geometry, or this module reproduces
@@ -101,6 +103,8 @@ export interface GroundFrame {
 
   /** Ground elevation in METRES (measured, never exaggerated). */
   groundM(nx: number, ny: number): number
+  /** The elevation as it came, metres — see `sampleSurveyM`. */
+  surveyM(nx: number, ny: number): number
   /** Scene z of the GROUND SURFACE — the one answer everything must use. */
   groundZ(nx: number, ny: number): number
   /** Scene z of a point `heightM` above the ground at that position. */
@@ -153,6 +157,12 @@ export function createGroundFrame(opts: GroundFrameOptions): GroundFrame {
     return Number.isFinite(h) ? h : anchorElevationM
   }
 
+  const survey = opts.sampleSurveyM ?? null
+  const surveyM = !survey ? groundM : (nx: number, ny: number): number => {
+    const h = survey(nx, ny)
+    return Number.isFinite(h) ? h : anchorElevationM
+  }
+
   const groundZ = (nx: number, ny: number): number =>
     (groundM(nx, ny) - anchorElevationM) * mToN * exaggeration
 
@@ -176,6 +186,7 @@ export function createGroundFrame(opts: GroundFrameOptions): GroundFrame {
     stepN,
 
     groundM,
+    surveyM,
     groundZ,
     subdivisionsFor,
 

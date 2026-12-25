@@ -164,8 +164,8 @@ describe('resolveStructureElevationM · the vertical resolution hierarchy', () =
 
   it('takes the WORST case among what it crosses', () => {
     expect(clearanceFromCrossings([
-      { overId: 'a', underId: 'b', stationM: 0, underFunctional: 'pedestrian' },
-      { overId: 'a', underId: 'c', stationM: 9, underFunctional: 'railway' },
+      { overId: 'a', underId: 'b', stationM: 0, underStationM: 0, underFunctional: 'pedestrian' },
+      { overId: 'a', underId: 'c', stationM: 9, underStationM: 0, underFunctional: 'railway' },
     ])).toBe(CROSSING_CLEARANCE_M.railway)
     expect(clearanceFromCrossings([])).toBeUndefined()
   })

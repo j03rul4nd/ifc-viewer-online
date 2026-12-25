@@ -1,0 +1,119 @@
+# Ski areas on the map
+
+Any project that lies in a ski area gets its pistes, lifts and winter ground from
+OpenStreetMap, anywhere in the world. The Grandvalira twin (`?scene=grandvalira`) paints
+its runs and draws its lifts with the same code.
+
+## What is mapped, what is estimated
+
+| Drawn | From OpenStreetMap | Estimated (and said so) |
+| --- | --- | --- |
+| Pistes | line or outline, type, grade, number, `width` when tagged | width by grade when nobody mapped it, the soft wander of the edge |
+| Lifts | the line, pylons, stations, kind, seats, capacity, bubble, number, name | pylon heights, cable sag, height of the wheel, shape of the stations and towers, colour |
+| Huts and restaurants | the place, its name, its outline when mapped, whether it serves outside | a house where only a point is mapped, every terrace and what stands on it |
+| Marker poles, nets | colour and number of the run | where each one stands |
+| Snow | nothing | a rule of altitude, slope and aspect: **illustrative, not the current snow** |
+| Roofs of the village | shape when tagged | a pitched roof on small buildings with no shape mapped |
+| Station buildings | outline, height when tagged | without a height, as high as the rope that goes in |
+| Rivers and lakes in winter | their outline | ice on standing water, snowy banks on running water |
+
+The panel says the same (Map, Surroundings, "Ski area"), with a switch for the winter
+ground and one that fills the pistes with the colour of their grade.
+
+## How it works
+
+1. **Query** (`ski-context.ts`, `skiQueryParts`). A few statements at the end of the one
+   Overpass query, over 6 km instead of 1.4. The first looks for `piste:type` and
+   `aerialway`; pylons, station buildings, woods, peaks and places to eat (with the houses
+   round them) are only looked for round what it found, so over a city they cost nothing.
+   Their cap is a quarter of the district's.
+2. **Worker** (`ski-context-field.ts`). The pistes are merged into one **distance field**:
+   per texel, how far inside the groomed ground it is and how far from the middle of its
+   run. Lines and areas that touch become one surface by themselves, because the field
+   keeps the larger value: a junction has no edge in it. This is why there is no polygon
+   union here, unlike the streets.
+3. **Ground** (`ski-ground-shader.ts`). The ground's own material paints snow, rock, woods
+   seen from above and the pistes. Nothing lies on the relief, so nothing floats, sinks or
+   flickers at any distance. The code is compiled into the materials only while a ski
+   area is loaded: a city's shaders are byte for byte what they were.
+   It is switched by a `define`, not by the program key: hooks added later keep a copy of
+   the key, and the relief then stayed green when it was ready before the ski area.
+   From a whole valley away a run is filled with its colour, as on a piste map.
+4. **Objects** (`ski-context-layer.ts`): lifts (`ski-lifts3d.ts`), poles, nets and wands
+   (`piste-furniture.ts`) and the woods past the district, all instanced.
+
+Grades are coloured as in the country: red for intermediate in Europe and Japan, blue in
+North America, Australia and New Zealand. A link with no grade has no colour at all.
+
+## Lifts
+
+`solveCable` raises pylons until the cable, sag included, clears the ground on every span,
+and never lets a pylon pull the cable down. Cabins and chairs run in the vertex shader from
+one small texture per resort: no work per frame on the processor. They move only while
+frames are being drawn for something else and stand still under *reduce motion*.
+
+The rope leaves a station level: `withExits` adds a point at the mouth of the hall (the wall of
+a mapped building, or the nose of ours) as high as the wheel, with no tower under it. The tower
+next to a station is lower than the rest. Without both, cabins went out through the roof.
+
+`lift-types.ts` decides what a line **is** and gives its measures: gondola, pulsed groups,
+tri-cable, cable car, goods lift, detachable and fixed-grip chairs, mixed chairs and cabins,
+T-bar, J-bar, platter, rope tow and carpet. Tags win; without them the rules are:
+
+- a "gondola" with more than 16 seats a cabin is a tri-cable; one with so little capacity
+  that its cabins would be more than 260 m apart runs in groups;
+- a chair with a bubble or six or more seats lets go of the rope in its stations; up to
+  three seats it does not; four depends on its length and on the speed its mapped ride time gives;
+- places over people per hour give the distance between vehicles.
+
+| Module | Draws |
+| --- | --- |
+| `lift-parts.ts` | cabins, chairs, tow bars, towers with their sheaves, near and far shapes |
+| `lift-stations.ts` | the hooded terminal, the bare wheel, the hall of a cable car, drag ends; gates at the bottom, a ramp at the top; the bay in a mapped building's wall, where the wheel turns |
+| `lift-lod.ts` | sorts near and far by the camera, a few times a second |
+| `ski-lift-motion.ts` | the ride; detachable lifts slow down in their stations, a cable car's two cabins go to and fro |
+| `ski-signs.ts` | one sheet with the mapped numbers and names, on boards |
+
+Not drawn as lifts: funiculars and rack railways (they are railways in OpenStreetMap, drawn
+by the rail layer inside the district only), zip lines, and anything planned, given up or
+inside the mountain. There is no garage for the cabins: nothing in the map says where one is.
+
+## Huts and restaurants
+
+`ski-places.ts` keeps the places within 60 m of a run or a lift that are **not** in a street
+(more than seven other houses within 70 m): those are doors in buildings the village already
+has. With an outline, the mapped building stays and gets a terrace on the wall that faces the
+snow; with only a point, `ski-huts.ts` draws a house and says it is invented. On ground that
+falls more than 3 m under it the terrace is left out. Tables, parasols, deckchairs and ski
+racks are instanced and drawn within 260 m.
+
+## Roads in winter
+
+Farm tracks and paths are under the snow. A service road or a footway stops at the edge of a
+run and goes on at the other side (`offPiste`); public streets and bridges stay whole.
+A riverside promenade the city would guess (`promenade-*`) is never drawn in a ski area.
+
+Snow is lit above plain white because every film curve holds white back to grey. How far depends
+on the curve in use (`snowLift`): AgX needs about twice what ACES does.
+
+## A model of a station
+
+`skiReplacedBy(ski, plans)` says which mapped things a model takes the place of: station
+nodes and buildings it covers, and the ends of lifts that finish inside it or within 25 m
+of its walls. Those ends lose their generic station and the line comes in through the near
+wall on its own axis (`dockPoint`). A lift that only passes over keeps both stations.
+Switching off "hide what the model replaces" gives everything back, and so does hiding the
+model: a model that is not on screen stands nowhere.
+
+Without an Overpass reply the district comes from the vector tiles, which have no pistes or
+lifts: there is then no ski area to dock to.
+
+The height of the wheel inside the model is an estimate (the family's usual height over
+the ground there). `scripts/geo/make-ski-station-ifc.mjs` writes a small invented station
+to try it with.
+
+## Pictures
+
+`scripts/geo/city-shots.mjs` with the sites `soldeu*`, `baqueira*`, `courchevel*`,
+`zermatt*` and `nevada*`;
+`scripts/geo/ski-twin-shots.mjs` for the twin.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { genericFacadeTypology, STREET_BUILDING_MAX_M } from './facade-typologies'
+import { genericFacadeTypology, RESIDENTIAL_MAX_M, STREET_BUILDING_MAX_M, TOWER_MIN_M, towerFacadeTypology } from './facade-typologies'
 import { buildBuildingsGeometry } from './building-mesh'
 import { resolveFeatureStyle } from './osm-features'
 
@@ -16,7 +16,15 @@ describe('generic facade typologies', () => {
     for (const u of ['tower', 'industrial', 'shed', 'temple', 'shrine'] as const) {
       expect(genericFacadeTypology(u, 12, 'generic')).toBeNull()
     }
-    expect(genericFacadeTypology('apartments', STREET_BUILDING_MAX_M + 1, 'generic')).toBeNull()
+    expect(genericFacadeTypology('civic', STREET_BUILDING_MAX_M + 1, 'generic')).toBeNull()
+    expect(genericFacadeTypology('apartments', RESIDENTIAL_MAX_M + 1, 'generic')).toBeNull()
+  })
+  it('glazes a tower in ribbons, whatever quarter it stands in, and never a block of flats', () => {
+    expect(towerFacadeTypology('tower', 25)?.curtain).toBe(true)
+    expect(towerFacadeTypology(undefined, TOWER_MIN_M + 1)?.curtain).toBe(true)
+    expect(towerFacadeTypology('apartments', 80)).toBeNull()
+    expect(genericFacadeTypology('apartments', 80, 'east-asia')?.curtain).toBeUndefined()
+    expect(towerFacadeTypology(undefined, 20)).toBeNull()
   })
   it('switches the procedural facade on in the mesh only when asked', () => {
     const lat0 = 52.37; const lon0 = 4.89; const dLat = 1 / 111_320; const dLon = 1 / (111_320 * Math.cos((lat0 * Math.PI) / 180))

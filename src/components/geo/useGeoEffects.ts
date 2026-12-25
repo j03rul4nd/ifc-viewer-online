@@ -8,7 +8,7 @@
 
 import { resolveProvider } from '../../lib/geo/providers'
 import React, { useEffect, useRef } from 'react'
-import { useGeoStore } from '../../stores/geoStore'
+import { detailIsAutomatic, useGeoStore } from '../../stores/geoStore'
 import { useSceneStore } from '../../stores/sceneStore'
 import { useSceneAnchorStore } from '../../stores/sceneAnchorStore'
 import { appBus, MAP_CONSENT_DECLINED } from '../../lib/event-bus'
@@ -18,12 +18,19 @@ import { modelRegistry } from '../../lib/model-registry'
 import { ensureGeorefExtracted } from '../../lib/geo/geo-extract-runner'
 import { resolvePlacement } from '../../lib/geo/placement'
 import { lowerDetail } from '../../lib/geo/scene-budget'
+import { createAutoLevelJudge } from '../../lib/geo/starting-detail'
 import { FEATURE_KINDS, type FeatureKind } from '../../lib/geo/osm-features'
 import { TOUCH_SLOP_PX } from '../../lib/measure/touch-gesture'
 import type { ViewerAPI } from '../../lib/viewer'
 import type { GeoSystemAPI } from '../../lib/geo/geo-system'
 import { resolveFeatureProvenance, type ProvenanceSource } from '../../lib/geo/provenance'
-import type { GeoController } from './useGeoController'
+import { modelKindsNow, type GeoController } from './useGeoController'
+import { useValidationStore } from '../../stores/validationStore'
+
+/** While the city is fetched and built, slow frames say how busy the page is, not how heavy the view. */
+export function cityArriving(s: Pick<ReturnType<typeof useGeoStore.getState>, 'buildingsStatus' | 'terrainStatus' | 'sceneReport'>): boolean {
+  return s.buildingsStatus === 'loading' || s.terrainStatus === 'loading' || s.sceneReport?.phase === 'building'
+}
 
 export function useGeoEffects(
   ctl: GeoController,
@@ -203,7 +210,19 @@ export function useGeoEffects(
         // instead of keeping the counts of the scene it replaced (T-359).
         if (r.phase === 'ready' && st.provenanceOverlay) st.setProvenanceOverlay(true, geo.getProvenanceLegend())
       })
-      geo.setPerformanceCallback((v) => useGeoStore.getState().setPerf(v))
+      // A level nobody asked for (starting-detail) goes sooner than one picked by hand.
+      let tooSlow = createAutoLevelJudge()
+      let level = useGeoStore.getState().contextDetail
+      geo.setPerformanceCallback((v) => {
+        const s = useGeoStore.getState()
+        s.setPerf(v)
+        if (cityArriving(s) || s.contextDetail !== level) { level = s.contextDetail; tooSlow = createAutoLevelJudge(); return }
+        if (!tooSlow(v.fps) || !detailIsAutomatic() || !s.adaptiveQuality || !s.buildingsEnabled) return
+        const next = s.autoDowngradeBlocked.includes(level) ? null : lowerDetail(level)
+        if (!next) return
+        s.setAutoDowngrade({ from: s.autoDowngrade?.from ?? level, to: next })
+        ctlRef.current.setContextDetail(next, { auto: true })
+      })
     })
     return () => {
       cancelled = true
@@ -220,7 +239,7 @@ export function useGeoEffects(
   useEffect(() => {
     if (!slow || !adaptiveQuality || mapMode !== 'on') return
     const s = useGeoStore.getState()
-    if (!s.buildingsEnabled) return
+    if (!s.buildingsEnabled || cityArriving(s)) return
     if (s.autoDowngradeBlocked.includes(s.contextDetail)) return
     const next = lowerDetail(s.contextDetail)
     if (!next) return
@@ -256,6 +275,33 @@ export function useGeoEffects(
     const ids = [...new Set([...hiddenFeatures.map((h) => h.id), ...sceneHidden])]
     withGeo((geo) => geo.setHiddenFeatures(ids))
   }, [mapMode, hiddenFeatures, sceneHidden, withGeo])
+
+  // What each model is, what the user asked back, and which files are on screen:
+  // all three decide what of the map stands. Pushed only when one of them changed.
+  const spatialTrees = useValidationStore((s) => s.spatialTrees)
+  const modelKinds = useGeoStore((s) => s.modelKinds)
+  const modelDepths = useGeoStore((s) => s.modelDepths)
+  const keptFeatures = useGeoStore((s) => s.keptFeatures)
+  const modelsShown = useSceneStore((s) => s.models.map((m) => `${m.id}:${m.visible}`).join('|'))
+  const pushedKinds = useRef('')
+  useEffect(() => {
+    if (mapMode !== 'on') { pushedKinds.current = ''; return }
+    const kinds = modelKindsNow(), key = JSON.stringify([kinds, keptFeatures])
+    if (key === pushedKinds.current) return
+    pushedKinds.current = key
+    withGeo((geo) => geo.setContextSuppression({ kinds, keep: keptFeatures }))
+  }, [mapMode, spatialTrees, modelKinds, modelDepths, keptFeatures, modelsShown, withGeo])
+  // A storey is a height in the world: once the model has moved it is another one.
+  const placement = useGeoStore((s) => s.placement)
+  useEffect(() => {
+    if (useGeoStore.getState().subsurfaceLevel) ctlRef.current.setSubsurfaceLevel(null)
+  }, [placement])
+  const shownBefore = useRef(modelsShown)
+  useEffect(() => {
+    if (shownBefore.current === modelsShown) return
+    shownBefore.current = modelsShown
+    if (mapMode === 'on') withGeo((geo) => geo.refreshSatellites())
+  }, [mapMode, modelsShown, withGeo])
 
   // Detail by distance: the store is the truth, the scene follows.
   const autoDetail = useGeoStore((s) => s.autoDetail)

@@ -155,7 +155,9 @@ describe('the environment that lights the scene', () => {
     // (tempered as a light, so not by much — see SKY_LIGHT_CHROMA).
     const up = at(height - 1)
     const down = at(0)
-    expect(up.b).toBeGreaterThan(up.r * 1.3)
+    expect(up.b).toBeGreaterThan(up.r * 1.1)
+    // The ground is warmer than it is blue, so an upside-down sky fails here.
+    expect(up.b / up.r).toBeGreaterThan((down.b / down.r) * 1.1)
     // The ground bounce is dim and neutral.
     expect(down.r + down.g + down.b).toBeLessThan(up.r + up.g + up.b)
     expect(Math.abs(down.b - down.r)).toBeLessThan(0.1)

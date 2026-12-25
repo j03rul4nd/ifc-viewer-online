@@ -112,6 +112,15 @@ function rayHit(o: P, dir: P, polys: ReadonlyArray<Poly>): number {
   return best
 }
 
+/** Distance from `o` along the unit `dir` to the first footprint, up to `max`; Infinity past it. */
+export function reachTo(index: FootprintIndex, o: P, dir: P, max: number): number {
+  const x = o.x + dir.x * max, y = o.y + dir.y * max
+  const near = index.query(Math.min(o.x, x), Math.min(o.y, y), Math.max(o.x, x), Math.max(o.y, y))
+  if (near.length === 0) return Infinity
+  const hit = rayHit(o, dir, near)
+  return hit <= max ? hit : Infinity
+}
+
 /** The footprints whose box comes within `reach` of the given box. */
 function within(polys: ReadonlyArray<Poly>, minX: number, minY: number, maxX: number, maxY: number, reach: number): Poly[] {
   return polys.filter((p) => p.maxX >= minX - reach && p.minX <= maxX + reach && p.maxY >= minY - reach && p.minY <= maxY + reach)
@@ -136,6 +145,16 @@ export interface ClearanceOptions {
 export function clearRibbon(
   ribbon: RoadRibbon, index: FootprintIndex, o: ClearanceOptions,
 ): RoadRibbon {
+  const cleared = clearCentreline(ribbon, index, o)
+  if (cleared === ribbon) return ribbon
+  const { left, right, joins } = mitredBorders(cleared.centre, cleared.halfWidths)
+  return { ...cleared, left, right, joins }
+}
+
+/** The same for anything that is a centreline with half-widths. */
+export function clearCentreline<R extends { centre: THREE.Vector2[]; halfWidths: number[] }>(
+  ribbon: R, index: FootprintIndex, o: ClearanceOptions,
+): R {
   if (index.size === 0 || ribbon.centre.length < 2) return ribbon
   const maxHalf = Math.max(...ribbon.halfWidths)
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
@@ -230,8 +249,7 @@ export function clearRibbon(
     newHalves.push((p + q) / 2)
   }
   if (!touched) return ribbon
-  const { left, right, joins } = mitredBorders(newCentre, newHalves)
-  return { ...ribbon, centre: newCentre, halfWidths: newHalves, left, right, joins }
+  return { ...ribbon, centre: newCentre, halfWidths: newHalves }
 }
 
 /**

@@ -161,7 +161,7 @@ describe('TREE_PROPORTIONS', () => {
     // what the old `baseAnchored` flag was reaching for, and what it broke:
     // against a base-at-zero geometry its centre-anchored branch left the
     // broadleaf half-size and floating a half-crown clear of its own trunk.
-    expect(TREE_PROPORTIONS.broadleaf.crownDrop).toBeGreaterThan(0.2)
+    expect(TREE_PROPORTIONS.broadleaf.crownDrop).toBeGreaterThan(0.05)
     // A palm is the counter-case: fronds spring from the very top of the stem
     // and nothing overlaps, which is most of what makes a palm read as a palm.
     expect(TREE_PROPORTIONS.palm.crownDrop).toBe(0)

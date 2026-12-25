@@ -3,7 +3,7 @@ import type { OsmFeature } from './osm-features'
 import { createGroundFrame } from './ground-frame'
 import { latLonToNormalized as latLonToNormalizedForTest } from './geo-math'
 import {
-  buildUndergroundLayer, buildUndergroundTraces, depthProfile, fullDepthM, LAYER_STEP_M, portalEnds, selectUnderground,
+  buildUndergroundLayer, buildUndergroundTraces, depthProfile, fullDepthM, LAYER_STEP_M, PORTAL_DEPTH_M, portalEnds, selectUnderground,
   TYPICAL_DEPTH_M, type UndergroundWay,
 } from './underground-layer'
 
@@ -51,11 +51,12 @@ describe('depth', () => {
     const w: UndergroundWay = { id: 'r', system: 'road', points: BCN.map(([lat, lon]) => ({ lat, lon })), widthM: 7, layer: -1 }
     const portals = portalEnds([w])
     const d = depthProfile(w, [0, 100, 500, 900, 1000], portals)
-    expect(d[0]).toBe(0)
-    expect(d[4]).toBe(0)
+    // At its mouth it is as deep as the street digs down to it, not at the street.
+    expect(d[0]).toBe(PORTAL_DEPTH_M.road)
+    expect(d[4]).toBe(PORTAL_DEPTH_M.road)
     expect(d[2]).toBe(TYPICAL_DEPTH_M.road)
-    // 6 % grade: 100 m in is 6 m down.
-    expect(d[1]).toBeCloseTo(6)
+    // 6 % grade: 50 m in is 3 m farther down.
+    expect(depthProfile(w, [0, 50, 500, 1000], portals)[1]).toBeCloseTo(PORTAL_DEPTH_M.road + 3)
   })
 
   it('does not ramp a metro line at the edge of the box', () => {
