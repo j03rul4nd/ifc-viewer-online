@@ -9,12 +9,12 @@ import { allIssues, issuesBlocked } from '../issues/store'
 import { officialOf } from '../projects/lines'
 import { latestIn, previous, streamOf, type Delivery, type Project } from '../projects/model'
 import { loadProjects } from '../projects/store'
-import { parted, trailOf, type Trail } from '../round-clash/follow'
+import { parted, trailOf, upToDate, type Trail } from '../round-clash/follow'
 import { loadClashRun, loadSeen } from '../round-clash/store'
 import { isSiteOn } from '../../evidence/flag'
 import type { Signs } from '../../evidence/seats'
-import { reseat, sameSigns } from '../round-clash/place'
-import { isOfNow, sidesOf } from '../round-clash/run'
+import { movedSince, reseat } from '../round-clash/place'
+import { crossed, isOfNow, sidesOf } from '../round-clash/run'
 import type { ClashRun, ClashSide } from '../round-clash/types'
 import { compareRuns } from '../round-clash/versions'
 import { getMemory, getRound } from '../round/store'
@@ -39,6 +39,12 @@ async function wayOf(id: string): Promise<Round | null> {
   return r ?? (m && ({ ...m, id, items: [], model: { failure: null, changes: [], guidRegenerated: false } } as unknown as Round))
 }
 
+/** The round of a version without what a search said of its issues before a model was put in another place. */
+export async function roundNow(p: Project, id: string, read: Round | null = null): Promise<Round | null> {
+  const r = read ?? await getRound(id)
+  return r && isSiteOn() && (r.still?.length || r.proposals.some((x) => x.clash && !x.done)) && (await runOf(p, id))?.elsewhere ? upToDate(r, p, true) : r
+}
+
 type Steps = Array<Pick<Round, 'id' | 'renamed' | 'gone' | 'model'>>
 /** The rounds after `from` up to `to`. */
 async function steps(p: Project, from: string, to: string): Promise<Steps> {
@@ -60,9 +66,12 @@ const signsOf = async (p: Project, sides: readonly Delivery[]): Promise<Signs> =
 export async function runOf(p: Project, deliveryId: string): Promise<ClashRun | null> {
   const own = await loadClashRun(deliveryId), sides = sidesOf(p, deliveryId), want = sides.map((d) => d.id), signs = await signsOf(p, sides)
   if (own && isOfNow(own, want, signs)) return reseat(own, signs)
-  for (const id of want) { const r = id === deliveryId ? null : await loadClashRun(id); if (r && isOfNow(r, want, signs)) return reseat(r, signs) }
+  let same = own && crossed(own, want) ? own : null
+  for (const id of want) { const r = id === deliveryId ? null : await loadClashRun(id); if (r && isOfNow(r, want, signs)) return reseat(r, signs); if (r && crossed(r, want)) same ??= r }
+  // These versions, and one of them is not where it was: of before, and nobody has looked at them as they are.
+  if (same) return { ...same, elsewhere: true }
   const d = own ? undefined : p.deliveries.find((x) => x.id === deliveryId)
-  if (!d || latestIn(p, streamOf(d))?.id === d.id) return own && !sameSigns(own, signs) ? { ...own, elsewhere: true } : own
+  if (!d || latestIn(p, streamOf(d))?.id === d.id) return own && movedSince(own, want, signs) ? { ...own, elsewhere: true } : own
   // Another version has come since: the last search it was part of, that nobody can repeat for it now.
   let last: ClashRun | null = null
   for (const x of p.deliveries) { const r = x.id === d.id ? null : await loadClashRun(x.id); if (r?.sides.some((s) => s.deliveryId === d.id) && (!last || r.at > last.at)) last = r }
@@ -159,9 +168,10 @@ export type Opened =
 export async function openReview(projectId: string, deliveryId: string, today = localDay()): Promise<Opened> {
   const project = loadProjects().find((x) => x.id === projectId), delivery = project?.deliveries.find((x) => x.id === deliveryId)
   if (!project || !delivery) return { ok: false, why: 'gone' }
-  const [round, clashes, issues, log] = [await getRound(deliveryId), await runOf(project, deliveryId), await allIssues(), await logOf(projectId)]
+  const [round, found, issues, log] = [await getRound(deliveryId), await runOf(project, deliveryId), await allIssues(), await logOf(projectId)]
   if (!log.ok || issuesBlocked()) return { ok: false, why: 'blocked' }
   if (!round) return { ok: false, why: 'no-round' }
-  const trend = clashes && await trendOf(project, clashes), ctx = await contextFor(project, delivery, round, clashes, issues, today), own = clashes && scopeRun(clashes, trend, deliveryId)
-  return { ok: true, input: { project, delivery, round, clashes: own?.run ?? null, trend: own?.trend ?? null, ...(own?.others ? { others: own.others } : {}), issues, decisions: log.lines, today, ctx }, unread: log.unread }
+  // Measured with a model in another place, it is of before: nobody is asked about it as if it were there.
+  const clashes = found?.elsewhere ? null : found, trend = clashes && await trendOf(project, clashes), ctx = await contextFor(project, delivery, round, clashes, issues, today), own = clashes && scopeRun(clashes, trend, deliveryId)
+  return { ok: true, input: { project, delivery, round, clashes: own?.run ?? null, trend: own?.trend ?? null, ...(own?.others ? { others: own.others } : {}), ...(found?.elsewhere ? { elsewhere: true as const } : {}), issues, decisions: log.lines, today, ctx }, unread: log.unread }
 }

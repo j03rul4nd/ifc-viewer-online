@@ -78,9 +78,11 @@ export function sidesOf(project: Project, deliveryId: string): Delivery[] {
  * `signs`: where the models are moved to today (lib/evidence/seats). What was
  * measured with one of them in another place is of another moment.
  */
-export const isOfNow = (r: ClashRun, want: readonly string[], signs: ReadonlyMap<string, string>): boolean => {
+export const isOfNow = (r: ClashRun, want: readonly string[], signs: ReadonlyMap<string, string>): boolean => crossed(r, want) && sameSigns(r, signs)
+/** The very same versions, wherever they were then. */
+export function crossed(r: ClashRun, want: readonly string[]): boolean {
   const has = [...r.sides, ...r.notChecked.map((x) => x.side)]
-  return has.length === want.length && has.every((s) => want.includes(s.deliveryId)) && sameSigns(r, signs)
+  return has.length === want.length && has.every((s) => want.includes(s.deliveryId))
 }
 
 /**

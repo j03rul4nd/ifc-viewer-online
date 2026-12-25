@@ -6,7 +6,7 @@
 import { elementBoxes, runClashTests, type EngineTest } from '../../clash/engine'
 import { bvhDistance, buildBvh } from '../../clash/geometry'
 import { TOLERANCE } from '../round-clash/basics'
-import { together } from '../round-clash/cross'
+import { spotOf, together } from '../round-clash/cross'
 import { depthOf, solidOf, type Solid } from '../round-clash/depth'
 import { byDesign, type Tested } from '../round-clash/design'
 import type { ReadFile } from '../round-clash/read'
@@ -21,7 +21,7 @@ export type Measured = Pick<Affected, 'items' | 'counts' | 'changed' | 'whole' |
 /** The new version: its index, its file, and the file it had before. All of them already where they go. */
 export interface Arrived { d: number; stream: string; now: ReadFile; old: ReadFile }
 
-type Rel = { is: 'cross' | 'same' | 'design'; depth: number; at: number[] } | { is: 'touch'; at: number[] }
+type Rel = { is: 'cross' | 'same' | 'design'; depth: number; at: number[]; /** They cross, and it is a joint because of their twins. */ joint?: boolean } | { is: 'touch'; at: number[] }
 
 const mm = (v: number): number => Math.round(v * 1000) / 1000 + 0
 /** Farther than this nobody needs the figure to the centimetre. */
@@ -57,11 +57,17 @@ export function measure({ d: own, stream, now, old }: Arrived, others: readonly 
       if (why === 'twice') twins.set(c.a, [...(twins.get(c.a) ?? []), c.b])
       return [{ ...c, depth, why }]
     })
-    // As in the clashes: what the twin of an element is joined to in its own model is that joint again.
+    // As in the clashes, and for both: what the twin of an element is joined to in its own model is
+    // that joint again. The twin of the other one is looked for in all of this version, changed or not.
     const near = (a: ArrayLike<number>, b: ArrayLike<number>): boolean => [0, 1, 2].every((k) => a[k] <= b[k + 3] + 0.05 && b[k] <= a[k + 3] + 0.05)
+    const [first, last] = mine[0] < OLD ? [NOW, OLD] : [OLD, REST], twinHere = (a: number, b: number): boolean => {
+      const l: number[] = []
+      for (let t = first; t < last; t++) if (t !== a && near(all[t].box, all[a].box) && byDesign(all[t], all[b]) === 'twice') l.push(t)
+      return !!l.length && runClashTests({ positions, offsets, modelIndex: side, tests: [{ id: 'in', kind: 'hard', tolerance: TOLERANCE, a: l, b: [b] }] }).length > 0
+    }
     for (const c of deep) {
-      const joint = (twins.get(c.a) ?? []).some((t) => t !== c.b && side[t] === side[c.b] && near(all[t].box, all[c.b].box))
-      set(c.a, c.b, { is: c.why === 'twice' ? 'same' : c.why || joint ? 'design' : 'cross', depth: c.depth, at: c.point })
+      const joint = !c.why && ((twins.get(c.a) ?? []).some((t) => t !== c.b && side[t] === side[c.b] && near(all[t].box, all[c.b].box)) || twinHere(c.a, c.b))
+      set(c.a, c.b, { is: c.why === 'twice' ? 'same' : c.why || joint ? 'design' : 'cross', depth: c.depth, at: c.point, ...(joint ? { joint } : {}) })
     }
     return out
   }
@@ -90,10 +96,11 @@ export function measure({ d: own, stream, now, old }: Arrived, others: readonly 
       const f = a?.get(x), t = b?.get(x), n = counts.get(all[x].d)!
       const tell = (had: Had, has: Has, at: ArrayLike<number>, o: Partial<AffectedItem> = {}): AffectedItem => ({ x: shown(x), e: shown(eNow < 0 ? eOld : eNow), had, has, ...(moved === undefined ? {} : { moved }), ...(eOld < 0 ? { fresh: true as const } : {}), ...o, at: place(at) })
       if (t?.is === 'cross') {
-        if (f?.is === 'cross') { n.same++; continue }
+        // A joint because of a twin that has gone from there: these two are as they were.
+        if (f?.is === 'cross' || (f && 'joint' in f)) { n.same++; continue }
         const had: Had = f?.is === 'same' ? 'same' : eOld >= 0 && goesThrough(tris(x), tris(eOld)) ? 'hole' : f ? 'touch' : 'none'
-        items.push(tell(had, had === 'same' ? 'unlike' : 'cross', middle(zone(x, eNow)), had === 'same' ? { gap: apart(eOld, eNow) } : had === 'hole' ? {} : { depth: mm(t.depth) }))
-      } else if (f?.is === 'cross') n.solved++
+        items.push(tell(had, had === 'same' ? 'unlike' : 'cross', spotOf(all[x].box, all[eNow].box, t.at).at, had === 'same' ? { gap: apart(eOld, eNow) } : had === 'hole' ? {} : { depth: mm(t.depth) }))
+      } else if (f?.is === 'cross') { if (t && 'joint' in t) n.same++; else n.solved++ }
       else if (f?.is === 'same') { if (t?.is === 'same') n.same++; else items.push(tell('same', eNow < 0 ? 'gone' : 'unlike', middle(zone(x, eOld)), eNow < 0 ? {} : { gap: apart(eOld, eNow) })) }
       else if (t) { if (f) n.same++ }
       else {

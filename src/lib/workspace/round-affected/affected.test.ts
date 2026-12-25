@@ -1,6 +1,7 @@
 // A wall of four boxes around a hole, and what goes through it, rests on it or crosses it.
 import { describe, expect, it } from 'vitest'
 import type { ReadElement, ReadFile } from '../round-clash/read'
+import { cross } from '../round-clash/cross'
 import { measure } from './affected'
 import { fitsOlder, type Affected, type Lost } from './types'
 
@@ -82,6 +83,24 @@ describe('what held it', () => {
   })
   it('a finish that loses contact is a number', () => { expect(look([{ ...wall(), c: 'IFCCOVERING' }], [{ ...away(0.5), c: 'IFCCOVERING' }], [beam('b', 3)])).toMatchObject({ items: [], counts: [{ finish: 1 }] }) })
   it('the wall slides under the beam: it still holds it', () => { expect(look([wall()], [wall(0.2)], [beam('b', 3)])).toMatchObject({ items: [], counts: [{ same: 1 }] }) })
+})
+
+describe('a joint of its own model, drawn again by another', () => {
+  // The structure's wall holds its beam; the architect's is the same wall. The beam is drawn again 10 cm longer.
+  const joist = (z0: number, g = 'joist'): Thing => ({ g, c: 'IFCBEAM', bits: [[[4, 1, z0], [0.3, 0.4, 1.9 - z0]]] }), twin = wall(0, { g: 'twin' }), arch = wall(0, { g: 'arch' })
+  it('the beam touched the wall both models have and now goes into it: nobody is in its way, as the clashes say', () => {
+    const old = [twin, joist(0.2)], now = [twin, joist(0.1)]
+    expect(look(old, now, [arch]).items).toEqual([]); expect(cross([{ d: 0, stream: 'S', file: file(now) }, { d: 1, stream: 'A', file: file([arch]) }]).clashes).toEqual([])
+  })
+  it('it was always in the wall and only the twin goes from there, or comes: that is not a new crossing, nor a solved one', () => {
+    const far = wall(0, { g: 'twin', bits: wall().bits.map(([[x, y, z], size]): Bit => [[x, y, z + 0.4], size]) })
+    expect(said(look([twin, joist(0.1)], [far, { ...joist(0.1), bits: [[[4.05, 1, 0.1], [0.3, 0.4, 1.8]]] }], [arch]))).toEqual(['arch same>unlike twin'])
+    expect(look([joist(0.1)], [twin, joist(0.05)], [arch])).toMatchObject({ items: [], counts: [{ solved: 0, same: 1 }] })
+  })
+  it('without that twin it is in the way, in both, and in the same place', () => {
+    const m = look([joist(0.2)], [joist(0.1)], [arch]), { clashes } = cross([{ d: 0, stream: 'S', file: file([joist(0.1)]) }, { d: 1, stream: 'A', file: file([arch]) }])
+    expect(said(m)).toEqual(['arch touch>cross joist']); expect(clashes.map((c) => [c.depth, c.at])).toEqual([[m.items[0].depth, m.items[0].at]])
+  })
 })
 
 describe('the rest', () => {

@@ -171,7 +171,7 @@ function Ready({ round, project, d }: { round: Round; project: Project; d: Deliv
 
 function Answer({ round: read, kept, project, d }: { round: Round; /** As it is saved. */ kept: Round; project: Project; d: Delivery }) {
   // What a search for clashes said, only while it is of the versions of today.
-  const round = useMemo(() => upToDate(read, project), [read, project])
+  const { run: searched, placed } = useClashRun(project, d.id), round = useMemo(() => upToDate(read, project, placed), [read, project, placed])
   // Until it is known, nothing else is the main button of the screen.
   const [toDecide, setToDecide] = useState(1)
   const r = useR(), { s } = useS(), wide = useWide(), first = isFirst(round), prev = project.deliveries.find((x) => x.id === round.fromId)
@@ -180,9 +180,9 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
   const [look, setLook] = useState<Look | null>(null), [side, setSide] = useState<'before' | 'after'>('after')
   const [mounted, setMounted] = useState(false), [full, setFull] = useState(false), [ready, setReady] = useState(false)
   const handle = useRef<RoundViewerHandle>(null), opener = useRef<HTMLElement | null>(null)
-  const [slot, setSlot] = useState<HTMLDivElement | null>(null), searched = useClashRun(project, d.id).run, clashRun = useMemo(() => (searched ? scopeRun(searched, null, d.id).run : searched), [searched, d.id])
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null), /** Measured with a model in another place, its numbers are not of now: the tab says so, and nothing else repeats them. */ clashRun = useMemo(() => (placed ? null : searched ? scopeRun(searched, null, d.id).run : searched), [searched, placed, d.id])
   /** What this version did to the other disciplines: with another version before and somebody to do it to. */
-  const others = isSiteOn() && !first && officialStreams(project).length > 1, did = others ? affectedBy(searched, d.id) : null, hit = did ? new Set(did.items.map((i) => `${i.x.d}|${i.x.g || i.x.n}`)).size : 0
+  const others = isSiteOn() && !first && officialStreams(project).length > 1, did = others && !placed ? affectedBy(searched, d.id) : null, hit = did ? new Set(did.items.map((i) => `${i.x.d}|${i.x.g || i.x.n}`)).size : 0
   const after = useKept(d), before = useKept(prev), can3d = !!after || !!before
   const tried = useRef(new Set<string>()), shooting = useRef(false), [turn, setTurn] = useState(0)
   // Nothing new and nothing fixed in the data: what there is to look at is its clashes or, without them, what changed; not the same list as ever.

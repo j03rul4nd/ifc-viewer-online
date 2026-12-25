@@ -23,6 +23,8 @@ type Seated = Pick<ClashRun, 'sides' | 'seats'>
 export const signIn = (r: Seated, deliveryId: string): string => { const d = r.sides.findIndex((s) => s.deliveryId === deliveryId); return signOf(r.seats?.[d]?.p) }
 /** Every model of the search is still where it was then. */
 export const sameSigns = (r: Seated, now: ReadonlyMap<string, string>): boolean => r.sides.every((s, d) => signOf(r.seats?.[d]?.p) === (now.get(s.deliveryId) ?? ''))
+/** One of today's versions (`want`) is not where it was then: what the search measured is of before. */
+export const movedSince = (r: Seated, want: readonly string[], now: ReadonlyMap<string, string>): boolean => r.sides.some((s) => want.includes(s.deliveryId) && signIn(r, s.deliveryId) !== (now.get(s.deliveryId) ?? ''))
 /** The same answer is the same object: two parts of a screen that ask apart know that it is one search. */
 const again = new WeakMap<ClashRun, Map<string, ClashRun>>()
 /** The same search with what is known today of its models: somebody may have said since that one is in its place, or taken it back. Where they were when they were crossed does not change. */

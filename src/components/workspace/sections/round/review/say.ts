@@ -13,6 +13,7 @@ import { looseSides } from '../../../../../lib/workspace/round-clash/place'
 import { ruleText } from '../../../../../lib/workspace/round-send/minutes'
 import { sendT } from '../../../../../lib/workspace/round-send/strings'
 import { listText } from '../clash/strings'
+import { someOf } from '../clash/view'
 import { form } from '../strings'
 import { causeText, classText, clashT, sideText } from '../viewer/clash-strings'
 import { CLASS_WORDS, LANG_AT, fillIn, reviewT } from './strings'
@@ -94,14 +95,12 @@ function lostIt(i: ReviewItem, input: ReviewInput): boolean {
 }
 
 const joinEnds = (a: string, b: string): string => [a, b].sort().join('~')
-/** How many the main element crosses. */
-const distinctOf = (cause: ClashCause, run: ClashRun, some: readonly number[]): number => new Set(some.map((k) => { const { a, b } = run.clashes[k]; return a.g === cause.main?.g ? b.g || b.n : a.g || a.n })).size
 /** The cause without the names of its elements: they are under the picture, with their colour. */
 function causeSentence(w: Words, i: ReviewItem, run: ClashRun): string {
   const whole = run.causes[i.cause!], bare = (e: ClashElement): ClashElement => ({ ...e, n: '', g: '' }), mine = new Set((i.prints ?? []).flatMap((p) => (p.k === 'clash' ? [joinEnds(p.a.g, p.b.g)] : [])))
   // Three of 53, and the other 50 are settled: the sentence is about the three. Asked for with the cause alone, it is about all of it.
-  const some = i.size < whole.clashes.length ? whole.clashes.filter((k) => mine.has(joinEnds(run.clashes[k].a.g, run.clashes[k].b.g))) : [], at = new Set(some.map((k) => run.clashes[k].a.s || run.clashes[k].b.s || ''))
-  const cause: ClashCause = some.length ? { ...whole, clashes: some, show: some.includes(whole.show) ? whole.show : some[0], storeys: i.storeys, params: { ...whole.params, n: some.length, b: distinctOf(whole, run, some), ...(whole.kind === 'repeated' ? { storeys: at.size } : {}) }, ...(some.length === 1 && whole.kind !== 'duplicates' ? { kind: 'single' as const } : some.length > 1 && whole.kind === 'repeated' && at.size < 2 ? { kind: 'same-pair' as const } : {}) } : whole
+  const some = i.size < whole.clashes.length ? whole.clashes.filter((k) => mine.has(joinEnds(run.clashes[k].a.g, run.clashes[k].b.g))) : []
+  const cause: ClashCause = some.length ? { ...someOf(run, whole, some), storeys: i.storeys } : whole
   const c = run.clashes[cause.show]
   const said: ClashCause = { ...cause, ...(cause.main ? { main: bare(cause.main) } : {}) }, clashes = Object.assign([], { [cause.show]: { ...c, a: bare(c.a), b: bare(c.b) } }) as unknown as ClashRun['clashes']
   const title = causeText(said, { ...run, clashes }, clashT(w.lang)).title.replace(/\s+/g, ' ').replace(/\s+([,:])/g, '$1').trim()
@@ -144,7 +143,8 @@ function diffText(w: Words, d: PrintDiff, { by, added, several }: Pick<NonNullab
       if (stay === d.from && !several) return w.n('{{who}} accepted {{from}} in {{label}}. Now there is {{n}} more./{{who}} accepted {{from}} in {{label}}. Now there are {{n}} more.', Math.max(1, n), { ...v, from: num(d.from, w.lang) })
       // How many went is not said to be how many were fixed: some were deleted, or nobody can tell.
       return [several ? w.n('{{n}} was accepted, up to {{label}}./{{n}} were accepted, up to {{label}}.', d.from, { label: by.label }) : w.n('{{who}} accepted {{n}} in {{label}}./{{who}} accepted {{n}} in {{label}}.', d.from, v),
-        stay ? w.n('{{n}} of them is still there./{{n}} of them are still there.', stay) : w.t('None of them is there now.'),
+        stay ? w.n('{{n}} of them is still there./{{n}} of them are still there.', stay) : d.lost ? '' : w.t('None of them is there now.'),
+        d.lost ? w.n('It is not known if {{n}} of them is still there./It is not known if {{n}} of them are still there.', d.lost) : '',
         n > 0 ? allNew ? w.n('And there is {{n}} new./And there are {{n}} new.', n) : w.n('And there is {{n}} that was not among them./And there are {{n}} that were not among them.', n) : ''].filter(Boolean).join(' ')
     }
     case 'value': return d.from.length + d.to.length > 120 ? w.t('{{who}} accepted it in {{label}}, and it says something else now.', v) : w.t('{{who}} accepted it in {{label}} with “{{from}}”. Now it is “{{to}}”.', { ...v, from: valueText(w, d.from), to: valueText(w, d.to) })
@@ -266,8 +266,8 @@ export function gapsOf(c: Checked, run: ClashRun | null, project: Project, unrea
   if (c.problems.state === 'not-compared') put(w.t('The model was not compared with the version before, so what is new and what is not is not known.'), 'round')
   if (c.problems.unseen) put(w.n('{{n}} problem was counted and not kept: it cannot be shown./{{n}} problems were counted and not kept: they cannot be shown.', c.problems.unseen))
   if (c.problems.unknown) put(w.n('It is not known if {{n}} problem of the version before is still there./It is not known if {{n}} problems of the version before are still there.', c.problems.unknown))
-  if (c.clashes.state === 'not-searched' && !c.scale && project.deliveries.length > 0) put(w.t('Nobody has looked for clashes with this version.'), 'search')
-  if (c.clashes.state === 'out-of-date') put(run?.elsewhere ? w.t('One of the models has been put in another place since the clashes were looked for.') : w.t('Another discipline has a newer version than the one that was crossed.'), 'search')
+  if (c.clashes.state === 'not-searched' && !c.scale && project.deliveries.length > 0) put(c.clashes.elsewhere ? w.t('One of the models has been put in another place since the clashes were looked for.') : w.t('Nobody has looked for clashes with this version.'), 'search')
+  if (c.clashes.state === 'out-of-date') put(w.t('Another discipline has a newer version than the one that was crossed.'), 'search')
   if (run) {
     run.notChecked.forEach((x, k) => put(w.t(x.why === 'no-file' ? 'The file of {{name}} is not in this browser, and it was not crossed.' : x.why === 'too-big' ? '{{name}} does not fit in this computer, and it was not crossed.' : '{{name}} could not be read, and it was not crossed.', { name: name(run.sides.length + k) })))
     for (const s of run.steel ?? []) put(w.n('The reinforcement of {{name}} was not measured ({{n}}). The concrete around it was.', s.n, { name: name(s.d) }))

@@ -2,6 +2,8 @@
 // and what happened to the others because of it. In the shape of the clashes, so
 // the 3D, the pictures and the issues are the same ones.
 
+import { someOf } from './view'
+import { pairOf } from '../../../../../lib/workspace/round-clash/pairs'
 import type { Affected, AffectedItem } from '../../../../../lib/workspace/round-affected/types'
 import type { ClashCause, ClashElement, ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import type { Element, Issue } from '../../../../../lib/workspace/issues/model'
@@ -37,11 +39,31 @@ export function byWho(l: readonly Group[]): Array<{ x: number; groups: Group[]; 
 /** Only what crosses is followed by the next search: that a beam does not cross the wall it lost solves nothing. */
 export const isClash = (g: Pick<Group, 'what'>): boolean => g.what === 'blocked' || g.what === 'crossed'
 
+/** Only some of them: the words count its items. */
+export function someOfGroup(run: ClashRun, g: Group, some: readonly number[]): Group {
+  const items = g.items.filter((_, k) => some.includes(g.clashes[k]))
+  return items.length && items.length < g.items.length ? { ...g, ...someOf(run, g, some), kind: g.kind, items } : g
+}
+
 /** The open issue that was made from a group without crossings: the same elements, all of them. */
 export function plainIssue(elements: readonly Element[], projectId: string, issues: readonly Issue[]): Issue | undefined {
   const want = new Set(elements.map((e) => e.g))
   return want.size ? issues.find((i) => i.projectId === projectId && !i.clash && i.status !== 'closed' && !!i.elements && i.elements.length === want.size && i.elements.every((e) => want.has(e.g))) : undefined
 }
 
-/** What this version did, when it was looked at: null while nobody has. */
-export const affectedBy = (run: ClashRun | null | undefined, deliveryId: string): Affected | null => run?.affected?.find((a) => run.sides[a.d]?.deliveryId === deliveryId) ?? null
+const agreed = new WeakMap<ClashRun, Map<string, Affected | null>>()
+/**
+ * What this version did, when it was looked at: null while nobody has. The clashes of the same
+ * search have the last word on what crosses: a wall whose twin is joined to that beam does not,
+ * and a search kept from before could say here that it did.
+ */
+export function affectedBy(run: ClashRun | null | undefined, deliveryId: string): Affected | null {
+  if (!run) return null
+  const kept = agreed.get(run) ?? new Map<string, Affected | null>(); agreed.set(run, kept)
+  if (kept.has(deliveryId)) return kept.get(deliveryId)!
+  const a = run.affected?.find((x) => run.sides[x.d]?.deliveryId === deliveryId) ?? null
+  const pairs = a && !run.cut && new Set(run.clashes.map((c) => pairOf(run, c))), items = a && pairs ? a.items.filter((i) => i.has !== 'cross' || !i.x.g || !i.e.g || pairs.has(pairOf(run, { a: i.x, b: i.e, kind: 'hard', at: i.at }))) : []
+  const said = a && pairs && items.length < a.items.length ? { ...a, items, total: a.total - (a.items.length - items.length) } : a
+  kept.set(deliveryId, said)
+  return said
+}

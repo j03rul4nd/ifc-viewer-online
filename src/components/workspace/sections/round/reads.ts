@@ -51,7 +51,7 @@ export function readVersion(project: Project, d: Delivery, kept: ReviewInput | n
   if (kept === 'unread') return { ...base, state: 'unread' }
   if (kept === 'lost') return { ...base, state: 'lost' }
   if (!kept) return { ...base, state: previous(project, d.id) ? 'none' : 'first' }
-  const round = upToDate(kept.round, project)
+  const round = upToDate(kept.round, project, kept.elsewhere)
   if (isStale(project, round)) return { ...base, state: 'stale' }
   if (isOtherModel(round)) return { ...base, state: 'other' }
   return {

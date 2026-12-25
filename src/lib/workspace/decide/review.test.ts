@@ -56,6 +56,26 @@ describe('the rules', () => {
     const two = [line(printsOf(many(8)), { group: { kind: 'rule', rule: NAME }, deliveryId: 'S1', label: 'v1' }), line(printsOf(many(4, 8)), { group: { kind: 'rule', rule: NAME } })]
     expect(reviewOf(look({ round: round(now), decisions: two }))[0].was).toEqual({ by: two[1], diff: { what: 'more', from: 12, to: 8, stay: 6 }, back: 0, added: 2, several: true })
   })
+  it('accepted in one tab and given to Ana in the other: the last word is told, and the first is not told as if it held', () => {
+    const v2 = many(12, 0, 'same'), group = { kind: 'rule', rule: NAME } as const, yes = line(printsOf(v2), { group, by: 'Clara' }), ana = line(printsOf(v2), { group, what: 'assign', issue: 'i9', why: undefined })
+    const now = round([...v2, ...many(1, 12)]), ana9 = { ...newIssue({ title: 'x', projectId: 'p', assignee: 'Ana' }, 9, 'Clara')!, guid: 'i9' }, was = (decisions: Decision[]) => reviewOf(look({ round: now, decisions, issues: [ana9] })).map((x) => [x.group, x.size, x.was?.diff])
+    expect(was([yes, ana])).toEqual([['new', 1, undefined]])
+    // Only nine were given: the three that are still accepted are the ones that are told.
+    expect(was([yes, { ...ana, prints: ana.prints.slice(3) }])).toEqual([['changed', 1, { what: 'more', from: 3, to: 4, stay: 3 }]])
+    // The other way round, and with the assignment taken back, the acceptance holds.
+    expect(was([{ ...ana, at: '2026-12-01T00:00:00.000Z' }, yes])[0][2]).toEqual({ what: 'more', from: 12, to: 13, stay: 12 })
+    expect(was([yes, ana, line([], { what: 'undo', of: ana.id, why: undefined })])[0][2]).toEqual({ what: 'more', from: 12, to: 13, stay: 12 })
+    // Accepted again, with other identifiers, they are not twice as many.
+    const again = line(printsOf(many(12, 100)), { group, by: 'Clara' }), renamed = Object.fromEntries(many(12).map((_, k) => [`g${k}`, `g${100 + k}`]))
+    expect(reviewOf(look({ round: round([...many(12, 100, 'same'), ...many(1, 12)], { renamed }), decisions: [{ ...yes, deliveryId: 'S1', label: 'v1' }, again] }))[0].was).toMatchObject({ by: again, diff: { from: 12, to: 13, stay: 12 } })
+  })
+  it('"none of them is there now" is only said when it is known', () => {
+    const v2 = many(12), log = [line(printsOf(v2), { group: { kind: 'rule', rule: NAME } })], was = (items: RoundItem[], o: Partial<Round> = {}) => reviewOf(look({ round: round([...items, ...many(1, 50)], o), decisions: log }))[0].was?.diff
+    expect(was(many(12, 0, 'fixed'))).toEqual({ what: 'more', from: 12, to: 1, stay: 0 })
+    expect(was(many(12, 0, 'unknown', { old: true, why: 'not-run' }))).toMatchObject({ stay: 0, lost: 12 })
+    expect(was(many(7, 0, 'fixed'), { lost: Object.fromEntries(many(5, 7).map((x) => [x.el!.g, 'not-recognised'])) } as Partial<Round>)).toMatchObject({ stay: 0, lost: 5 })
+    expect(was([{ ...item('', 'unknown', { el: null, m: '', why: 'list-cut' }), count: { before: 0, after: 300 } }])).toMatchObject({ stay: 0, lost: 12 })
+  })
   it('an empty field is as many as its elements: 10 accepted are not "one"', () => {
     const F = 'RULE_EMPTY_PROPERTY_VALUE', field = (ids: string[], p = 'Zona'): RoundItem => ({ id: `${F}|${p}`, state: 'same', rule: F, severity: 'warning', el: null, m: `Property "${p}" in Pset "X" has an empty or null value (${ids.length} elements).`, count: { before: ids.length, after: ids.length }, ids }) as unknown as RoundItem
     const ten = Array.from({ length: 10 }, (_, k) => `s${k}`), log = [line(printsOf([field(ten)]), { group: { kind: 'rule', rule: F } })]
@@ -160,6 +180,12 @@ describe('the clashes', () => {
   it('a cause of the same family, when all the accepted ones are solved, is still more of the same', () => {
     const now = run([clash(60)]), [x] = reviewOf(look({ clashes: now, trend: trend([{ state: 'new' }]), decisions: accepted }))
     expect(x.was).toMatchObject({ back: 0, added: 1, diff: { from: 50, to: 1, stay: 0 } })
+  })
+  it('accepted ones that were given to somebody later, or that this search could not see, are not told as gone', () => {
+    const now = run([clash(60)]), was = (o: Partial<ReviewInput>) => reviewOf(look({ clashes: now, trend: trend([{ state: 'new' }]), decisions: accepted, ...o }))[0].was?.diff
+    expect(was({ decisions: [...accepted, { ...line(accepted[0].prints), what: 'assign', issue: 'i1', group: accepted[0].group }] })).toBeUndefined()
+    expect(was({ trend: { ...trend([{ state: 'new' }]), untold: Array.from({ length: 8 }, (_, i) => `A|w${i}~S|b${i}`) } })).toMatchObject({ from: 50, stay: 0, lost: 8 })
+    expect(was({ clashes: { ...now, cut: true } })).toMatchObject({ lost: 50 })
   })
   it('the first search is all new, and one from before that nobody decided about has its place by its depth', () => {
     const two = run([clash(1), clash(2)], [[0], [1]]), t = trend([{ state: 'same', was: 0 }, { state: 'new' }])

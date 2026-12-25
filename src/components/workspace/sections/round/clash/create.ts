@@ -7,7 +7,7 @@ import type { Lost } from '../../../../../lib/workspace/round-affected/types'
 import type { ClashCause, ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import { plainIssue, type Group } from './affected'
 import { pairOf } from '../../../../../lib/workspace/round-clash/pairs'
-import { canCreate, elementsOf, issuesOf, originOf } from './view'
+import { elementsOf, issuesOf, originOf } from './view'
 
 export interface ToCreate { cause: ClashCause; title: string; description: string; /** Nothing crosses: a search has nothing to say of it. */ plain?: true }
 
@@ -25,11 +25,11 @@ export async function createClashIssues(run: ClashRun, list: readonly ToCreate[]
   const now = { ...run, sides: run.sides.slice(0, real) }
   const at = new Date().toISOString()
   const ok = await changeIssues((l, next) => {
-    const have = issuesOf(run, l)
+    const have = issuesOf({ ...run, causes: list.map((x) => x.cause) }, l)
     made = []; had = []; of = []
     for (const { cause, title, description, plain } of list) {
-      const there = plain ? plainIssue(elementsOf(run, cause), run.projectId, l) : have.get(cause.id)
-      if (plain ? there : !canCreate(there)) { had.push(there!); of.push(null); continue }
+      const held = have.get(cause.id)!, there = plain ? plainIssue(elementsOf(run, cause), run.projectId, l) : held.rest.length < held.of ? held.by[0].issue : undefined
+      if (there) { had.push(there); of.push(null); continue }
       const i = newIssue({ title, description, assignee, projectId: run.projectId, elements: elementsOf(run, cause), ...(plain ? { lost: lostOf(run, cause) } : { clash: originOf(now, cause), type: 'Clash' }) }, next(), by, at)
       if (i) made.push(i); of.push(i?.guid ?? null)
     }
