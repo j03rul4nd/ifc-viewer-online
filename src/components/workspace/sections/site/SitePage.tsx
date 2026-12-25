@@ -405,7 +405,7 @@ export default function SitePage({ project }: { project: Project }) {
   const aside = !!open || !!trip || !!reported
   const stacked = q.get('stack') === '1' && !onHand && floors.length > 1
   /** What is laid on every level, for the drawing of all of them. */
-  /** All the levels: today, or the day of the visit in its report. */ onDay = stacked ? todayIs() : reported?.day ?? null, everywhere = useMemo(() => (onDay ? floors.flatMap((f) => chainsOf(allLaid.filter((o) => o.storey === f.key)).map((all) => validOn(all, onDay).o)) : NO_OVERS), [onDay, floors, allLaid]), { sheets: allSheets } = useSheets(everywhere)
+  const /** All the levels: today, or the day of the visit in its report. */ onDay = stacked ? todayIs() : reported?.day ?? null, everywhere = useMemo(() => (onDay ? floors.flatMap((f) => chainsOf(allLaid.filter((o) => o.storey === f.key)).map((all) => validOn(all, onDay).o)) : NO_OVERS), [onDay, floors, allLaid]), { sheets: allSheets } = useSheets(everywhere)
   const sheetsOf = useCallback((f: Floor): Sheet[] => allSheets.filter((s) => everywhere.some((o) => o.id === s.id && o.storey === f.key)), [allSheets, everywhere])
   const head = photo ? 'photo' : trip ? 'photo-walk' : reported ? 'photo-report' : onHand ? 'placing' : 'list'
   const where = `${head}|${wall ?? ''}|${spot ?? ''}|${room ?? ''}|${join ?? ''}`; const place = where.replace('placing', 'list')
