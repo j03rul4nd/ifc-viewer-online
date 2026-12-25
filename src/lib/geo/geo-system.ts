@@ -106,7 +106,7 @@ import { ModelAndMap } from './map-with-model-host'
 import { terrainZoomFor } from './terrain-sampling'
 import { FULL_HALF_M, isOutOfMemory, mapShareOff, type ModelLoad } from './map-with-model'
 import { modelFirst } from './map-with-model-pace'
-import { areaBoxes, districtArea, overpassPolygon, shrinkArea, squareArea, toPlan, trimToArea } from './map-with-model-area'
+import { areaBoxes, districtArea, needsStrip, overpassPolygon, shrinkArea, squareArea, toPlan, trimToArea } from './map-with-model-area'
 import { modelRegistry } from '../model-registry'
 import { useLoadingStore } from '../../stores/loadingStore'
 import { depthRangeFor, depthRangeChanged, type DepthRange } from './depth-range'
@@ -2470,7 +2470,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       return marine ? [...list, 'Ocean currents: E.U. Copernicus Marine Service Information · Open-Meteo (CC BY 4.0)'] : list
     },
 
-    getShareStats: () => both.stats(),
+    getShareStats: () => ({ ...both.stats(), area: { strip: !!area.outline, boxes: area.boxes.length, km2: area.areaM2 / 1e6, reachM: area.reachM }, plan: modelPlan().map((r) => r.length) }),
 
     getGpuBytesEstimate() {
       return engine?.getGpuBytesEstimate() ?? 0
@@ -2839,7 +2839,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // The relief is the tile the anchor is in and the eight round it: one tile at least to each side.
     const size = ctx.getActiveModelBounds()?.size
     const reach = 40_075_016 * Math.cos((at.lat * Math.PI) / 180) / 2 ** terrainZoomFor(at.lat, size ? Math.hypot(size.x, size.z) : null) - 50
-    return districtArea(modelPlanPolygons().map((ring) => ring.map((v) => toPlan(normalizedToLatLon(v.x, v.y), at))), both.share.triangles, reach)
+    return districtArea(modelPlan(), both.share.triangles, reach)
+  }
+  /** The models' plans in metres from the anchor. */
+  function modelPlan(): ReturnType<typeof toPlan>[][] {
+    const at = placement
+    return at ? modelPlanPolygons().map((ring) => ring.map((v) => toPlan(normalizedToLatLon(v.x, v.y), at))) : []
   }
   /** The strip as the worker asks for it, in the one query. */
   function stripRequest(): BuildingsRequest['strip'] {
@@ -4662,8 +4667,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     teardownBuildings()
     const token = ++buildingsToken
     area = planArea()
-    // A long model's box says how long it is but not where it bends: its real plan is worth a wait.
-    if (area.outline) {
+    // A long model's box says that it leaves the square but not where it runs: its real plan is worth a wait.
+    if (!mapShareOff('strip') && needsStrip(modelPlan())) {
       await Promise.race([footprintPass, new Promise((resolve) => setTimeout(resolve, 5_000))])
       if (token !== buildingsToken || !geoRoot || !placement || !buildingsEnabled) return { status: 'off' }
       area = planArea()

@@ -190,7 +190,11 @@ try {
   const input = page.locator('input[type=file][accept*=".ifc"]').first()
   await input.setInputFiles(String(args.ifc))
   log(`file given (${out.sizeMB} MB)`)
-  await page.waitForFunction(() => globalThis.__heavy.marks.loaded || globalThis.__heavy.failed, null, { timeout: 900_000, polling: 250 })
+  // A file that waits for an answer, or never ends, must be seen: the phases so far and what is on screen.
+  await page.waitForFunction(() => globalThis.__heavy.marks.loaded || globalThis.__heavy.failed, null, { timeout: Number(args.load ?? 900) * 1000, polling: 250 }).catch(async (e) => {
+    log('not loaded:', JSON.stringify(await page.evaluate(() => ({ phases: globalThis.__heavy.phases, dialogs: [...document.querySelectorAll('[role=dialog],[role=alertdialog]')].map((d) => d.innerText.slice(0, 300)) }))))
+    throw e
+  })
   const quiet = (ms, cap) => page.evaluate(({ ms, cap }) => new Promise((done) => {
     const H = globalThis.__heavy, t0 = performance.now(); let last = '', since = t0
     const id = setInterval(() => {
@@ -259,18 +263,22 @@ try {
   if (args.lose) {
     out.lost = await page.evaluate(async () => {
       const gl = globalThis.__ifcDev.renderer.getContext(), e = gl.getExtension('WEBGL_lose_context'), t0 = performance.now()
+      const created = globalThis.__heavy.tiles.create
       e.loseContext(); await new Promise((r) => setTimeout(r, 800)); e.restoreContext()
-      await new Promise((r) => setTimeout(r, 2000))
       const H = globalThis.__heavy
-      let tiles = -1, since = performance.now()
-      for (;;) {
-        await new Promise((r) => setTimeout(r, 300))
-        const s = globalThis.__geoStore?.getState(), busy = s?.mapMode === 'on' && (s.buildingsStatus === 'loading' || s.sceneReport?.phase === 'building')
-        if (H.tiles.create !== tiles || busy) { tiles = H.tiles.create; since = performance.now() }
-        if (performance.now() - since > 2500 || performance.now() - t0 > 120_000) break
+      // Each has its own moment: the model's tiles are up and quiet, and the city was built AGAIN.
+      let tiles = -1, since = performance.now(), modelMs = null, cityMs = null, built = false
+      const map = globalThis.__geoStore?.getState().mapMode === 'on'
+      while (performance.now() - t0 < 180_000 && (modelMs === null || (map && cityMs === null))) {
+        await new Promise((r) => setTimeout(r, 100))
+        if (H.tiles.create !== tiles) { tiles = H.tiles.create; since = performance.now() }
+        if (tiles > created && modelMs === null && performance.now() - since > 1500) modelMs = Math.round(since - t0)
+        const phase = globalThis.__geoStore?.getState().sceneReport?.phase
+        if (phase === 'building') built = true
+        if (built && phase === 'ready' && cityMs === null) cityMs = Math.round(performance.now() - t0)
       }
       const s = globalThis.__geoStore?.getState()
-      return { ms: Math.round(performance.now() - t0), lost: gl.isContextLost(), models: globalThis.__ifcViewer.getLoadedModelIds().length, map: s?.mapMode, triangles: s?.sceneReport?.triangles, budget: s?.sceneReport?.budget, tiles: H.tiles.create }
+      return { modelMs, cityMs, share: globalThis.__geoSystem?.getShareStats?.()?.level, lost: gl.isContextLost(), models: globalThis.__ifcViewer.getLoadedModelIds().length, map: s?.mapMode, triangles: s?.sceneReport?.triangles, budget: s?.sceneReport?.budget, tiles: H.tiles.create }
     })
     log('after a lost context', JSON.stringify(out.lost), JSON.stringify(out.memLost = await memory(page)))
     if (args.shots) await picture(`${args.shots}-lost.jpg`)
