@@ -77,12 +77,12 @@ function sidesBefore(s: Point, deg: number): Point | null {
 export function straight(was: ModelSnapshot, is: ModelSnapshot, same: ReadonlyMap<string, string> = new Map()): { is: ModelSnapshot; turn: Turn | null } {
   const old = new Map<string, SnapElement | null>()
   for (const e of was.elements) if (e.globalId) { const g = same.get(e.globalId) ?? e.globalId; old.set(g, old.has(g) ? null : e) }
-  const turn = turnOf(is.elements.flatMap((e) => { const a = middle((e.globalId && old.get(e.globalId))?.geo), b = middle(e.geo); return a && b ? [[a, b] as const] : [] }))
+  const turn = turnOf(is.elements.flatMap((e) => { const a = middle((e.globalId ? old.get(e.globalId) : null)?.geo), b = middle(e.geo); return a && b ? [[a, b] as const] : [] }))
   if (!turn) return { is, turn }
   const deg = turn.p.turnDeg, t = (-deg * Math.PI) / 180, cos = Math.cos(t), sin = Math.sin(t), point = (v: Point): [number, number, number] => { const [x, y, z] = before(turn, [v[0], -v[2], v[1]]); return [x, z, -y] }
   const way = ([x, y, z]: Point): [number, number, number] => [x * cos + z * sin, y, -x * sin + z * cos]
   const elements = is.elements.map((e): SnapElement => {
-    const g = e.geo, a = (e.globalId && old.get(e.globalId))?.geo, now = middle(g); if (!g) return e
+    const g = e.geo, a = (e.globalId ? old.get(e.globalId) : null)?.geo, now = middle(g); if (!g) return e
     const c = point(g.c), x = g.x && { x: way(g.x) }, at = now && before(turn, now)
     if (a && at && alike(a, g) && boxed(a, g, deg)) {
       const from = middle(a)!, by = [at[0] - from[0], at[2] - from[2], from[1] - at[1]]
