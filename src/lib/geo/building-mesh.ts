@@ -32,8 +32,7 @@ import { estimatedMonumentHeightM, inscribed, monumentGeometry, MONUMENT_TONES, 
 import { runToEnd, type Steps } from './steps'
 import { deckPlan, parkingDecks, roofBays } from './parking-decks'
 import { mallForm } from './mall-form'
-import { greySoup, type P2, type RGB, type Soup } from './building-soup'
-import { chineseBuilding } from './chinese-forms'
+import type { P2, Soup } from './building-soup'
 import { alpineRoof, alpineTypology } from './alpine-houses'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import type { BuildingHeight } from './buildings'
@@ -408,17 +407,6 @@ function* buildingsGeometrySteps(
         normals.push(x, y, z)
         colors.push(clamp1(s.col[i] * k), clamp1(s.col[i + 1] * k), clamp1(s.col[i + 2] * k))
       }
-    }
-    if (b.style?.chinese && detailed) {
-      const hex = (v: string | undefined): RGB | undefined => { const c = v ? hexToRgb(v) : null; return c ? settleTagged(c) : undefined }
-      const soup = chineseBuilding(ring2d.map(local), b.style.chinese, {
-        skirtM, near: awayM < 450, statedM: b.height.basis === 'height' ? b.height.heightM : undefined, roof: hex(b.style.roofColor), walls: hex(b.style.wallColor),
-      })
-      if (neutral) greySoup(soup, facadeColor(b.id ?? '', { use: 'temple', region, tone: contextTone }))
-      pushSoup(soup)
-      if (b.id) ranges.push({ id: b.id, start: rangeStart, end: positions.length / 3 })
-      count++; estimatedCount++
-      return
     }
     if (b.style?.decks && detailed) {
       const plan = deckPlan(b.height.heightM, b.style.decks.levels)
