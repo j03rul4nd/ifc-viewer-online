@@ -606,6 +606,8 @@ export function alpineFeatures(features: OsmFeature[], winter: boolean, knows?: 
   return (knows?.snowCountry ? own : withAlpineRoofs(own)).flatMap((f) => {
     // A paved walk nobody mapped, guessed along a river: right in a city, wrong down a ski slope.
     if (f.kind === 'road' && f.id.startsWith('promenade-')) return []
+    // Nobody clears a tennis court either, where a metre and a half of snow lies.
+    if (winter && knows?.snowCountry && (f.style.court || f.style.sport)) return []
     if (winter && f.kind === 'road' && !f.style.bridge) {
       // Nobody clears a farm track or a mountain path: under snow there is nothing of it to see.
       if (UNCLEARED.has(f.style.highway ?? '')) return []

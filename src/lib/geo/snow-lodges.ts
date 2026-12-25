@@ -13,20 +13,20 @@ import { hashId } from './feature-variation'
 type RGB = readonly [number, number, number]
 
 const METAL: RGB[] = [[0.17, 0.18, 0.20], [0.26, 0.17, 0.13], [0.33, 0.13, 0.11], [0.15, 0.20, 0.28], [0.30, 0.31, 0.33]]
-const BASE = { roofTones: METAL, shutterTone: [0.10, 0.10, 0.11] as RGB, groundFloorM: 3.6, storeyM: 3.1 }
+const BASE = { roofTones: METAL, shutterTone: [0.10, 0.10, 0.11] as RGB, groundFloorM: 3.2, storeyM: 3.1 }
 
 const BLOCKS: FacadeTypology[] = [
   // Fair-faced concrete.
   { ...BASE, palette: [[0.47, 0.465, 0.45], [0.40, 0.40, 0.395], [0.54, 0.53, 0.51]], bayM: 4.4, windowWidthM: 3.0, balconyProbability: 0.75, rhythms: [2] },
   // Boards stained nearly black, or cedar.
-  { ...BASE, palette: [[0.105, 0.088, 0.078], [0.155, 0.112, 0.085], [0.30, 0.185, 0.11]], bayM: 4.0, windowWidthM: 2.7, balconyProbability: 0.6, rhythms: [2, 2, 3] },
+  { ...BASE, palette: [[0.125, 0.092, 0.069], [0.155, 0.112, 0.085], [0.235, 0.165, 0.115]], alpine: true, bayM: 4.0, windowWidthM: 2.7, balconyProbability: 0.6, rhythms: [2, 2, 3] },
   // Glass between slabs.
   { ...BASE, palette: [[0.20, 0.19, 0.185], [0.44, 0.43, 0.41]], bayM: 4.8, windowWidthM: 3.8, balconyProbability: 0, curtain: true, rhythms: [3, 0] },
 ]
 const LODGES: FacadeTypology[] = [
-  { ...BASE, palette: [[0.20, 0.135, 0.095], [0.13, 0.105, 0.09], [0.33, 0.215, 0.135]], bayM: 3.4, windowWidthM: 1.7, balconyProbability: 0.35, rhythms: [1, 3] },
+  { ...BASE, palette: [[0.20, 0.135, 0.095], [0.13, 0.097, 0.072], [0.33, 0.215, 0.135]], alpine: true, bayM: 3.4, windowWidthM: 1.7, balconyProbability: 0.35, rhythms: [1, 3] },
   // Siding in the plain colours of the north.
-  { ...BASE, palette: [[0.72, 0.69, 0.62], [0.58, 0.62, 0.64], [0.63, 0.54, 0.42], [0.45, 0.26, 0.21]], bayM: 3.4, windowWidthM: 1.6, balconyProbability: 0.15, rhythms: [1] },
+  { ...BASE, palette: [[0.72, 0.69, 0.62], [0.58, 0.62, 0.64], [0.63, 0.54, 0.42], [0.36, 0.40, 0.43]], bayM: 3.4, windowWidthM: 1.6, balconyProbability: 0.15, rhythms: [1] },
 ]
 
 export function snowLodgeTypology(id: string): FacadeTypology {

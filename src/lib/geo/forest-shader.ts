@@ -88,7 +88,7 @@ vec4 firs( vec2 m, vec2 gx, vec2 gy, vec3 V, vec3 n, vec3 L, float mpp, float wo
 		mixed = clamp( 0.5 + ( at0 - grove ) * 3.2, 0.05, 0.95 );
 		birch = smoothstep( 0.15, 0.85, mixed );
 		// Bare crowns: a warm grey haze the snow shows through. In leaf: a lighter, yellower green.
-		vec3 haze = mix( vec3( 0.130, 0.110, 0.102 ), vec3( 0.315, 0.282, 0.268 ), clamp( 0.18 + 0.5 * face + 0.35 * ( clump - 0.5 ), 0.0, 1.0 ) );
+		vec3 haze = mix( vec3( 0.112, 0.097, 0.092 ), vec3( 0.325, 0.292, 0.272 ), clamp( 0.18 + 0.5 * face + 0.35 * ( clump - 0.5 ), 0.0, 1.0 ) );
 		vec3 leaf = mix( vec3( 0.028, 0.048, 0.014 ), vec3( 0.150, 0.215, 0.060 ), 0.10 + 0.50 * face * ( 0.5 + 0.9 * clump ) );
 		far = mix( far, mix( leaf, haze, bare ), birch );
 		farCover *= mix( 1.0, mix( 1.0, 0.60 + 0.20 * clump, bare ), birch );
@@ -132,8 +132,8 @@ vec4 firs( vec2 m, vec2 gx, vec2 gy, vec3 V, vec3 n, vec3 L, float mpp, float wo
 			vec3 leaf = mix( vec3( 0.022, 0.040, 0.012 ), vec3( 0.155, 0.225, 0.062 ) * ( 0.78 + 0.5 * own ), ( lam * 0.95 + 0.07 ) * mix( 0.35, 1.0, up ) );
 			// Twigs, denser and darker towards the heart of the crown; hoar frost on some.
 			vec3 twig = mix( vec3( 0.090, 0.075, 0.069 ), vec3( 0.245, 0.215, 0.202 ), lam * 0.8 + 0.25 * own );
-			twig = mix( twig, white * ( 0.45 + 0.5 * lam ), 0.30 * uFirPowder * own );
-			close = vec4( mix( leaf, twig, bare ), mix( 1.0, 0.46 + 0.36 * smoothstep( 0.95, 0.2, length( side ) ), bare ) );
+			twig = mix( twig, white * ( 0.45 + 0.5 * lam ), 0.16 * uFirPowder * own );
+			close = vec4( mix( leaf, twig, bare ), mix( 1.0, 0.62 + 0.30 * smoothstep( 1.0, 0.3, length( side ) ), bare ) );
 		}
 	}
 	return mix( vec4( far, farCover ), close, near );
@@ -178,7 +178,7 @@ export function firMaterial(trunk: boolean, boughs = false): THREE.MeshBasicMate
 	vec3 c = mix( FIR_DARK, lit, ( lam * 0.95 + 0.12 ) * mix( 0.4, 1.0, up ) );
 	float lies = uFirSnow * smoothstep( 0.16, 0.62, n.y + 0.22 * up + grain * 0.9 ) * mix( 0.5, 1.0, up ) * mix( 0.45, 0.95, vFirOwn.x )${boughs ? ' * 0.62' : ''}; // Boughs lie flatter than a cone: the same share of white as the tree behind.
 	lies = mix( lies, uFirSnow * smoothstep( 0.02, 0.42, n.y + 0.25 * up + grain * 0.7 ) * mix( 0.72, 1.0, up ) * mix( 0.82, 1.0, vFirOwn.x ), uFirPowder );
-	${boughs ? '// The snow lies in cushions on the boughs: needles show at the rim and underneath.\n\tif ( uFirPowder > 0.0 ) lies = mix( lies, gl_FrontFacing ? uFirSnow * smoothstep( 0.34, 0.60, n.y + grain * 0.55 ) : 0.0, uFirPowder );\n\tif ( ! gl_FrontFacing ) c *= mix( 1.0, 0.55, uFirPowder );' : ''}
+	${boughs ? '// The snow lies in cushions on the boughs: needles show at the rim and underneath.\n\tif ( uFirPowder > 0.0 ) lies = mix( lies, gl_FrontFacing ? uFirSnow * smoothstep( 0.38, 0.62, n.y + grain * 0.32 ) : 0.0, uFirPowder );\n\tif ( ! gl_FrontFacing ) c *= mix( 1.0, 0.55, uFirPowder );' : ''}
 	c = mix( c, FIR_WHITE * ( mix( 0.42, 0.58, uFirPowder ) + mix( 0.95, 0.80, uFirPowder ) * lam ), lies );`}
 	outgoingLight = c * uFirTint;
 }

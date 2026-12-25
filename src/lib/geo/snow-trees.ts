@@ -11,8 +11,10 @@ const RUN = [[0.10, 0.34, 0.5], [0.46, 1, 1], [0.80, 0.80, 0.85], [1.03, 0.16, 0
 /** Base at y = 0, one tall, one wide, 12 triangles a bough. Front faces look up. */
 export function treeCushions(whorls = 7, boughs = 7): THREE.BufferGeometry {
   const pos: number[] = [], nor: number[] = []
+  // As much narrower than tall as a fir is: what looks up here must look up once it is stretched.
+  const TALL = 4.5
   type V = { p: number[]; n: number[] }
-  const tri = (a: V, b: V, c: V): void => { for (const v of [a, b, c]) { const l = Math.hypot(v.n[0], v.n[1], v.n[2]) || 1; pos.push(v.p[0], v.p[1], v.p[2]); nor.push(v.n[0] / l, v.n[1] / l, v.n[2] / l) } }
+  const tri = (a: V, b: V, c: V): void => { for (const v of [a, b, c]) { const y = v.n[1] * TALL, l = Math.hypot(v.n[0], y, v.n[2]) || 1; pos.push(v.p[0], v.p[1], v.p[2]); nor.push(v.n[0] / l, y / l, v.n[2] / l) } }
   for (let w = 0; w < whorls; w++) {
     const t = w / whorls, y = 0.07 + t * 0.84, r = Math.pow(1 - t, 0.8) * (0.94 + 0.08 * ((w * 7) % 3 - 1)), droop = 0.13 * (1 - t) + 0.035
     for (let b = 0; b < boughs; b++) {

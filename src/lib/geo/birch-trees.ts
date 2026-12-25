@@ -48,7 +48,7 @@ function bough(g: CanvasRenderingContext2D, rnd: () => number, x: number, y: num
     const nx = px + Math.cos(a) * len / steps, ny = py + Math.sin(a) * len / steps, w = wide * (1 - (i / steps) * 0.55)
     // Pale where it is thick, dark where it is a twig.
     const t = Math.min(1, w / 7)
-    g.strokeStyle = `rgb(${Math.round(112 + 112 * t)},${Math.round(101 + 115 * t)},${Math.round(97 + 105 * t)})` // theme-allow-color: 3D scene material
+    g.strokeStyle = `rgb(${Math.round(110 + 112 * t)},${Math.round(104 + 112 * t)},${Math.round(101 + 103 * t)})` // theme-allow-color: 3D scene material
     g.lineWidth = Math.max(0.9, w)
     g.beginPath(); g.moveTo(px, py); g.lineTo(nx, ny); g.stroke()
     // Snow along the top of what lies flat enough to hold it.
@@ -138,7 +138,7 @@ function birchSheet(kind: 'bare' | 'leaf'): THREE.Texture {
   const out = new Uint8Array(d.length)
   for (let i = 0; i < d.length; i += 4) {
     const a = d[i + 3]
-    if (a > 8) { out[i] = d[i]; out[i + 1] = d[i + 1]; out[i + 2] = d[i + 2] } else { [out[i], out[i + 1], out[i + 2]] = kind === 'leaf' ? [72, 96, 40] : [134, 122, 117] }
+    if (a > 8) { out[i] = d[i]; out[i + 1] = d[i + 1]; out[i + 2] = d[i + 2] } else { [out[i], out[i + 1], out[i + 2]] = kind === 'leaf' ? [72, 96, 40] : [130, 125, 122] }
     out[i + 3] = a
   }
   const t = new THREE.DataTexture(out, SHEET, SHEET, THREE.RGBAFormat, THREE.UnsignedByteType)
@@ -250,11 +250,13 @@ function cardMaterial(): THREE.MeshBasicMaterial {
 	// Coverage falls with every mip of something this thin: given back, a wood does not thin out with distance.
 	vec2 px = fwidth( vBirUv ) * ${SHEET.toFixed(1)};
 	float mip = max( 0.0, log2( max( px.x, px.y ) ) );
-	float a = clamp( t.a * ( 1.0 + mip * 0.55 ), 0.0, 1.0 );
+	float a = clamp( t.a * ( 1.0 + mip * mix( 0.50, 0.24, uFirSnow ) ), 0.0, 1.0 );
 	if ( a < 0.16 ) discard;
 	float sunny = mix( 0.45, 1.0, mtnSun( vBirW ) );
 	float lam = clamp( 0.35 + 0.65 * uFirSun.y + 0.12, 0.0, 1.0 ) * sunny;
-	vec3 c = t.rgb * mix( vec3( 0.42, 0.50, 0.66 ), vec3( 1.02, 0.99, 0.95 ), lam );
+	// Further off the snow on the twigs and the light through them are finer than a texel.
+	vec3 far = mix( t.rgb, mix( vec3( 0.21, 0.195, 0.19 ), vec3( 0.33, 0.31, 0.30 ), vBirO.x ), 0.65 * uFirSnow * smoothstep( 0.8, 2.6, mip ) );
+	vec3 c = far * mix( vec3( 0.42, 0.50, 0.66 ), vec3( 1.02, 0.99, 0.95 ), lam );
 	diffuseColor.a = clamp( ( a - 0.16 ) / max( fwidth( a ), 0.02 ) + 0.35, 0.0, 1.0 );`)
 }
 
