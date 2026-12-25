@@ -11,7 +11,7 @@ import type { CdeFile, CdeNode, CdeState } from '../cde/model'
 import { saveText } from '../keep/keep'
 import { canOpen, tellRestored } from '../keep/state'
 import { cleanItem } from '../work/store'
-import type { WorkItem } from '../work/model'
+import type { WorkEvent, WorkItem } from '../work/model'
 import { viewThumbKey } from '../scenes/views'
 import { clashRow, clashRows, restoreClashRow } from '../round-clash/store'
 import { getRound, getRoundBefore, getShots, putShot, readRound, restoreRound, roundRows } from '../round/store'
@@ -37,11 +37,35 @@ const rows = (v: unknown): Row[] => (Array.isArray(v) ? v.filter((x): x is Row =
 
 export const addMissing = (here: readonly Row[], there: readonly Row[]): Row[] => { const have = new Set(here.map((x) => x.id)); return [...here, ...there.filter((x) => !have.has(x.id))] }
 
+/**
+ * The same task in two copies. Its state, its day and its people are of whoever changed them last, by its history; what was
+ * written or ticked in either stays. The rest has no history, and is of the copy touched last.
+ */
+function joinWork(mine: WorkItem, theirs: WorkItem): WorkItem {
+  const [last, other] = theirs.updated > mine.updated ? [theirs, mine] : [mine, theirs]
+  // Without who: each copy calls its own person in its own way.
+  const key = (e: WorkEvent): string => [e.at, e.what, e.to ?? '', e.body ?? ''].join('|'), had = new Set(last.events.map(key)), fresh = other.events.filter((e) => !had.has(key(e)))
+  const newest = (l: readonly WorkEvent[], what: ReadonlyArray<WorkEvent['what']>, to?: string): WorkEvent | undefined => l.filter((e) => what.includes(e.what) && (to === undefined || e.to === to)).pop()
+  const later = (what: ReadonlyArray<WorkEvent['what']>, to?: string): WorkEvent | undefined => { const e = newest(fresh, what, to); return e && e.at > (newest(last.events, what, to)?.at ?? '') ? e : undefined }
+  const out: WorkItem = { ...last, n: mine.n, events: fresh.length ? [...last.events, ...fresh].sort((a, b) => a.at.localeCompare(b.at)) : last.events }
+  if (later(['state', 'changes', 'approved', 'published'])) out.state = other.state
+  if (later(['due'])) { if (other.due) out.due = other.due; else delete out.due }
+  for (const to of new Set(fresh.flatMap((e) => (e.what === 'assigned' || e.what === 'unassigned') && e.to ? [e.to] : []))) {
+    const e = later(['assigned', 'unassigned'], to)
+    if (e) out.assignees = e.what === 'assigned' ? [...new Set([...out.assignees, to])] : out.assignees.filter((x) => x !== to)
+  }
+  const votes = new Map(last.reviewers.map((r) => [r.who, r]))
+  for (const r of other.reviewers) if (!votes.has(r.who) ? fresh.some((e) => e.what === 'requested' && e.to === r.who) : (r.at ?? '') > (votes.get(r.who)!.at ?? '')) votes.set(r.who, r)
+  const ticked = new Set(other.checklist.filter((c) => c.done).map((c) => c.text)), links = new Set(last.links.map((l) => `${l.type}|${l.id}`))
+  return { ...out, reviewers: [...votes.values()], checklist: last.checklist.map((c) => (!c.done && ticked.has(c.text) ? { ...c, done: true } : c)), links: [...last.links, ...other.links.filter((l) => !links.has(`${l.type}|${l.id}`))] }
+}
+
 /** Tasks go by number, and two computers both have a #1: one made elsewhere takes the next free number. */
 export function mergeWork(here: readonly WorkItem[], there: readonly WorkItem[]): WorkItem[] {
-  const key = (i: WorkItem): string => `${i.created}|${i.title}`, have = new Set(here.map(key)), used = new Set(here.map((i) => i.n)), out = [...here]
+  const key = (i: WorkItem): string => `${i.created}|${i.title}`, have = new Map(here.map((i, k) => [key(i), k])), used = new Set(here.map((i) => i.n)), out = [...here]
   for (const i of there) {
-    if (have.has(key(i))) continue
+    const k = have.get(key(i))
+    if (k !== undefined) { out[k] = joinWork(out[k], i); continue }
     const n = used.has(i.n) ? Math.max(0, ...used, ...there.map((x) => x.n)) + 1 : i.n
     used.add(n); out.push({ ...i, n })
   }
