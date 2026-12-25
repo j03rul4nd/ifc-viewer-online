@@ -220,16 +220,18 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 	float stones = smoothstep( 0.80, 0.95, rel.a );
 	// Above the last trees: dwarf pine in cushions, turf, and the mountain's own gravel.
 	float high = q.z - uSkiTrees + ( broad - 0.5 ) * 170.0 + ( mid - 0.5 ) * 110.0;
-	float alp = smoothstep( -50.0, 50.0, high );
+	float alp = smoothstep( -120.0, 60.0, high + ( skiNoise( m / 6.5 + 3.0 ) - 0.5 ) * 70.0 );
 	if ( max( alp, stones ) > 0.0 && snow < 0.99 ) {
 		float lam = mix( 0.42, 1.16, clamp( dot( n, uSkiSun ) * sunny + 0.12, 0.0, 1.0 ) ) * ( 1.0 + 0.30 * form.b );
-		float bush = skiNoise( m / 6.5 + 3.0 ), fine = 1.0 - smoothstep( 0.7, 2.6, mpp );
-		vec3 turf = mix( vec3( 0.105, 0.130, 0.045 ), vec3( 0.200, 0.195, 0.085 ), 0.65 * mid + 0.35 * skiNoise( m / 5.0 ) );
-		vec3 pine = mix( vec3( 0.022, 0.042, 0.018 ), vec3( 0.062, 0.095, 0.036 ), mix( 0.45, bush, fine ) );
-		float cushions = smoothstep( 0.46, 0.54, 0.45 * bush + 0.35 * mid + 0.20 * broad + 0.10 - high / 1500.0 );
-		vec3 gravel = mix( vec3( 0.150, 0.118, 0.100 ), vec3( 0.300, 0.250, 0.212 ), 0.5 * mid + 0.3 * skiNoise( m / 4.3 ) + 0.2 * mix( 0.5, skiNoise( m / 0.8 ), 1.0 - smoothstep( 0.2, 0.9, mpp ) ) );
-		float worn = max( smoothstep( 0.35, 0.6, stones + ( bush - 0.5 ) * 0.5 ), smoothstep( 0.62, 0.74, 0.5 * broad + 0.5 * skiNoise( m / 11.0 + 9.0 ) + 0.5 * max( 0.0, 0.80 - n.y ) ) * 0.8 );
-		bare = mix( bare, mix( mix( turf, pine, cushions ), gravel, worn ) * lam * mix( 1.0, 0.8, uSkiSnow ), max( alp, stones ) );
+		// Four scales, each gone before it is finer than a pixel: patches with ragged rims, no camouflage.
+		float bush = skiNoise( m / 6.5 + 3.0 ), tuft = mix( 0.5, skiNoise( m / 1.9 + 5.0 ), 1.0 - smoothstep( 0.7, 2.4, mpp ) );
+		float blade = mix( 0.5, 0.6 * skiNoise( m / 0.42 ) + 0.4 * skiNoise( m / 0.11 ), 1.0 - smoothstep( 0.05, 0.35, mpp ) );
+		vec3 turf = mix( vec3( 0.088, 0.104, 0.040 ), vec3( 0.178, 0.168, 0.076 ), 0.45 * mid + 0.25 * bush + 0.30 * tuft ) * ( 0.62 + 0.76 * blade );
+		vec3 pine = mix( vec3( 0.030, 0.050, 0.022 ), vec3( 0.082, 0.112, 0.042 ), 0.35 * bush + 0.65 * tuft ) * ( 0.45 + 1.10 * blade );
+		float cushions = smoothstep( 0.36, 0.60, 0.34 * broad + 0.28 * mid + 0.22 * bush + 0.16 * tuft + 0.04 - high / 1700.0 );
+		vec3 gravel = mix( vec3( 0.135, 0.110, 0.092 ), vec3( 0.275, 0.232, 0.195 ), 0.35 * mid + 0.25 * bush + 0.40 * tuft ) * ( 0.55 + 0.90 * smoothstep( 0.25, 0.75, blade ) );
+		float worn = max( smoothstep( 0.30, 0.65, stones + ( tuft - 0.5 ) * 0.5 ), smoothstep( 0.58, 0.80, 0.44 * broad + 0.30 * mid + 0.18 * bush + 0.10 * tuft + 0.7 * max( 0.0, 0.82 - n.y ) ) * 0.75 );
+		bare = mix( bare, mix( mix( turf, pine, cushions * 0.9 ), gravel, worn ) * lam * mix( 1.0, 0.8, uSkiSnow ), max( alp, stones ) );
 	}
 
 	vec3 c = mix( bare, cover, snow );
@@ -257,6 +259,13 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 		c = trailGround( c, trod, m, mpp, clamp( dot( n, uSkiSun ) * 0.9 * sunny + 0.32, 0.0, 1.1 ), vec2( dot( uSkiSun.xz, uSkiEast ), dot( uSkiSun.xz, vec2( -uSkiEast.y, uSkiEast.x ) ) ), snow );
 		// The strip a forest road is felled in.
 		wood *= smoothstep( way, way + 2.2, abs( trod.off ) + ( mid - 0.5 ) * 1.4 );
+	}
+	// Under birches the floor is dwarf bamboo to the knee, not a lawn.
+	if ( wood > 0.02 && rel.a > 0.02 && snow < 0.99 && mpp < 0.5 ) {
+		float leafy = 0.55 * skiNoise( m / 0.33 + 2.0 ) + 0.45 * skiNoise( m / vec2( 0.07, 0.16 ) ), knee = skiNoise( m / 1.4 + 8.0 );
+		vec3 sasa = mix( vec3( 0.030, 0.050, 0.014 ), vec3( 0.130, 0.170, 0.056 ), clamp( leafy * 1.3 + 0.35 * knee - 0.25, 0.0, 1.0 ) ) * mix( 0.6, 1.1, clamp( dot( n, uSkiSun ) * sunny + 0.2, 0.0, 1.0 ) );
+		float clear = trod.look >= 0 ? smoothstep( 0.0, 0.7, abs( trod.off ) - uTrailLook[ trod.look ].x + ( leafy - 0.5 ) * 0.5 ) : 1.0;
+		c = mix( c, sasa, smoothstep( 0.1, 0.5, wood ) * clear * ( 1.0 - snow ) * ( 1.0 - smoothstep( 0.18, 0.5, mpp ) ) );
 	}
 	if ( wood > 0.02 ) {
 		float away = firPainted( world );
