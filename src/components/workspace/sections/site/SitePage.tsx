@@ -49,6 +49,7 @@ import { begun, placeAt, routesOf, sameWay, shotsOf, type Walked } from '../../.
 import { isWhole } from '../../../../lib/evidence/sphere'
 import { film, isFilming, stopFilming, useFilming } from '../../../../lib/evidence/filming'
 import { isVideo } from '../../../../lib/evidence/video'
+import { toldBefore } from '../../../../lib/evidence/same-walk'
 import { stopsOf } from '../../../../lib/evidence/stops'
 import { movesOf, readSets, setAt } from '../../../../lib/evidence/sets'
 import { AT_STOP_M, connectorsOf, foundIn, newConnector } from '../../../../lib/evidence/connectors'
@@ -534,7 +535,7 @@ export default function SitePage({ project }: { project: Project }) {
       {failed && <p role="alert" className="mb-4 text-[14px] text-[var(--danger)]">{failed}</p>}
       {!all.ok && <p role="alert" className="mb-4 text-[14px]">{t('This browser does not let us read what is kept here. Nothing was lost: close the other tabs of this page and try again.')}</p>}
 
-      {trip ? <WalkPage key={trip.id} r={trip} home={project} moved={site.versions.some((v) => !!site.models.move(streamOf(v)))} like={sameWay(trip, routes, new Set(floors.flatMap((f) => f.ids)), joined)} known={known} floors={floors} floor={floor} joined={joined} north={frame?.northDeg ?? null} models={tripModels} at={q.get('at')} toward={q.get('to')} unentered={floor && trip ? notEntered(places, trip.legs, floor.ids) : null} onRoom={(id) => ask({ walk: null, with: null, at: null, to: null, room: id })} onAt={(id) => ask({ at: id, to: null }, true)} onFloor={(key) => ask({ floor: key }, true)}
+      {trip ? <WalkPage key={trip.id} r={trip} home={project} moved={site.versions.some((v) => !!site.models.move(streamOf(v)))} told={toldBefore(trip, routes)} like={sameWay(trip, routes, new Set(floors.flatMap((f) => f.ids)), joined)} known={known} floors={floors} floor={floor} joined={joined} north={frame?.northDeg ?? null} models={tripModels} at={q.get('at')} toward={q.get('to')} unentered={floor && trip ? notEntered(places, trip.legs, floor.ids) : null} onRoom={(id) => ask({ walk: null, with: null, at: null, to: null, room: id })} onAt={(id) => ask({ at: id, to: null }, true)} onFloor={(key) => ask({ floor: key }, true)}
         again={{ others: tripOthers, with: q.get('with'), onWith: (id) => ask({ with: id }, true), onOpen: (id, at) => ask({ walk: id, at, with: trip.id }), rooms: tripRooms, between: tripBetween, onTell: (id, set, text) => void tellAll([{ id, kind: 'route', set }], text) }}
         onTell={async (set, text) => (text ? tellAll([{ id: trip.id, kind: 'route', set }], text) : !!(await tellRows(project.id, loadPerson(), 'person', [{ id: trip.id, kind: 'route', set }]).then((x) => { setFailed(x ? '' : t('It could not be saved, and nothing changed. Try again.')); return x })))}
         onOff={() => { if (filming?.walk === trip.id) stopFilming(project.id); void tellAll([{ id: trip.id, kind: 'route', set: { off: true } }], t('It is not a walk any more, and its pictures are still here')).then((ok) => { if (ok) ask({ walk: null, with: null }) }) }}
