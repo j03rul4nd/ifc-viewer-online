@@ -71,7 +71,7 @@ export const copy: LangCopy = {
             ['Mida del fitxer', 'Un fitxer de més d’1,5 GB es rebutja. Apareix un avís a partir de 200 MB i una advertència de memòria a partir d’1 GB. En mòbils, tauletes i ordinadors amb 4 GB de memòria o menys, l’advertència comença als 80 MB.'],
             ['Formats', 'IFC2x3, IFC4, IFC4x1 i IFC4x3, com a .ifc o dins d’un .ifczip o un .zip.'],
             ['Regles', '45 en total, 26 activades per defecte. La severitat i els llindars es poden canviar regla per regla.'],
-            ['IDS', 'IDS 1.0 amb les seves sis facetes. Les restriccions totalDigits, fractionDigits i whiteSpace no es llegeixen. Es llisten fins a 200 elements que fallen per especificació.'],
+            ['IDS', 'IDS 1.0 amb les seves sis facetes. Les restriccions totalDigits, fractionDigits i whiteSpace no es llegeixen. El tauler llista els primers 200 elements que fallen per especificació; les exportacions, fins a 200.000 per comprovació.'],
             ['Correccions automàtiques', 'GlobalId no vàlids i duplicats, i noms buits o duplicats. La resta l’edites a mà o la corregeixes al programa de modelatge.'],
             ['Velocitat', 'El model d’exemple de la imatge (2,3 MB, 7.181 entitats) es va validar en uns 20 segons a l’ordinador amb què es van fer aquestes captures. El temps creix amb el nombre d’entitats.'],
             ['Connexió', 'La pàgina s’ha de carregar des d’internet. No funciona sense connexió.'],
@@ -170,7 +170,7 @@ export const copy: LangCopy = {
           rows: [
             ['Mida del fitxer', 'Un fitxer de més d’1,5 GB es rebutja. Apareix un avís a partir de 200 MB i una advertència de memòria a partir d’1 GB; en mòbils, tauletes i ordinadors amb 4 GB de memòria o menys comença als 80 MB.'],
             ['Formats', 'IFC2x3, IFC4, IFC4x1 i IFC4x3, com a .ifc o dins d’un .ifczip o un .zip.'],
-            ['IDS', 'IDS 1.0. Les restriccions totalDigits, fractionDigits i whiteSpace no es llegeixen. Es llisten fins a 200 elements que fallen per especificació.'],
+            ['IDS', 'IDS 1.0. Les restriccions totalDigits, fractionDigits i whiteSpace no es llegeixen. El tauler llista els primers 200 elements que fallen per especificació; les exportacions, fins a 200.000 per comprovació.'],
             ['Compartir', 'Un enllaç per compartir porta la puntuació i les 50 primeres incidències dins de l’URL, fins a 8.000 caràcters. El model no hi és.'],
             ['Connexió', 'La pàgina s’ha de carregar des d’internet. No funciona sense connexió.'],
           ],

@@ -74,6 +74,7 @@ export function validateBytes(bytes: Uint8Array, opts: ValidateBytesOptions): Pr
     const issues: ValidationIssue[] = []
     const cov = new Map<string, RuleCoverageEntry>()
     let clashCapped: { checkedCount: number; totalCount: number } | undefined
+    const cutRules: NonNullable<NonNullable<ValidationResult['metadata']>['cutRules']> = {}
     let unreadable = 0
     let lastRuleId: string | null = null
     let settled = false
@@ -121,7 +122,7 @@ export function validateBytes(bytes: Uint8Array, opts: ValidateBytesOptions): Pr
         issues,
         stats: { total: issues.length, errors, warnings, info, byRule },
         durationMs: Date.now() - started,
-        metadata: { coverage, ...(clashCapped ? { clashCapped } : {}) },
+        metadata: { coverage, ...(clashCapped ? { clashCapped } : {}), ...(Object.keys(cutRules).length > 0 ? { cutRules } : {}) },
       }
       const parsed = parseValidationResultMsg(merged)
       if (!parsed.ok) { fail(parsed.error); return }
@@ -152,6 +153,7 @@ export function validateBytes(bytes: Uint8Array, opts: ValidateBytesOptions): Pr
           break
         case 'done':
           if (msg.result.metadata?.clashCapped) clashCapped = msg.result.metadata.clashCapped
+          Object.assign(cutRules, msg.result?.metadata?.cutRules)
           unreadable += msg.result.unreadableEntities ?? 0
           finalize()
           break

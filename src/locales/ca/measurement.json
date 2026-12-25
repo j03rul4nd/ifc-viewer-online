@@ -342,6 +342,7 @@
     "source": "Quantitat usada",
     "none": "(cap)",
     "mixed": "unitats barrejades",
+    "noUnit": "unitat no declarada",
     "coverageOf": "{{covered}} de {{count}} elements la tenen",
     "partial": "A alguns elements els falta aquesta quantitat",
     "missing_one": "{{count}} de {{total}} elements no porta quantitats IFC: no entra a les sumes.",
