@@ -19,11 +19,14 @@ import { PLANS, CREDIT_PACKS } from '../../lib/pricing/catalog'
 import { PRICES } from '../../lib/pricing/plans'
 import { founderOffer } from '../../lib/billing/buy'
 import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
+import { founderOfferOpen } from '../../lib/pricing/founder-offer'
 import { getFounderStatus, type FounderStatus } from '../../lib/cloud/account-client'
-import { ALREADY_ON_PLAN, BILLING_OFF, COMPANY_REQUIRED, NOT_SOLD_ONLINE, OWNER_ONLY, SIGN_IN_REQUIRED } from '../../lib/pricing/checkout-provider'
+import { ALREADY_ON_PLAN, BILLING_OFF, COMPANY_REQUIRED, NOT_OPENED, NOT_SOLD_ONLINE, OTHER_TAB, OWNER_ONLY, SIGN_IN_REQUIRED } from '../../lib/pricing/checkout-provider'
 
 /** Known failure codes from the live provider, in the page language; anything else is the provider's own text. */
-function failureText(reason: string, tx: Tx): string {
+function failureText(reason: string, tx: Tx, tBuy: (key: 'buy.otherTab' | 'buy.notOpened') => string): string {
+  if (reason === OTHER_TAB) return tBuy('buy.otherTab')
+  if (reason === NOT_OPENED) return tBuy('buy.notOpened')
   if (reason === NOT_SOLD_ONLINE) return tx('This plan is not sold online yet. Contact us and we will set it up for you.')
   if (reason === BILLING_OFF) return tx('Payments are not open yet. Nothing was charged.')
   if (reason === SIGN_IN_REQUIRED) return tx('Sign in to pay for a plan.')
@@ -48,7 +51,7 @@ function itemText(item: CheckoutItem, tx: Tx): { label: string; detail: string }
 
 export type { CheckoutItem }
 
-type Step = { at: 'review' } | { at: 'paying' } | { at: 'done'; outcome: CheckoutOutcome }
+type Step = { at: 'review' } | { at: 'paying' } | { at: 'done'; outcome: Exclude<CheckoutOutcome, { status: 'offer_ended' }> }
 
 export default function CheckoutDialog({ item: initial, onClose, provider = previewProvider('paid'), defaultCountry = 'ES', onPaid, onStart }: {
   item: CheckoutItem
@@ -66,7 +69,6 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
   const [buyer, setBuyer] = useState<Buyer>({ country: defaultCountry, business: forCompany })
   const [terms, setTerms] = useState(false)
   const [step, setStep] = useState<Step>({ at: 'review' })
-  const q = useMemo(() => quote(item, buyer), [item, buyer])
   const text = itemText(item, tx)
   // The payment page takes the founder offer off by itself: say the amount it will show.
   const { t: tBuy, ready: buyReady } = useTranslation('billing')
@@ -78,7 +80,10 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
     return () => { gone = true }
   }, [])
   const offer = item.kind === 'plan' ? founderOffer({ plan: item.plan === 'team' ? 'project' : 'pro', interval: item.period === 'yearly' ? 'year' : 'month' }, founder) : null
-  const firstYear = offer ? fmtEur(q.totalEur * (1 - offer.discountPct / 100)) : null
+  const discountPct = offer?.discountPct ?? 0
+  const q = useMemo(() => quote(item, buyer, discountPct), [item, buyer, discountPct])
+  // Announced everywhere until its day, but the server says no (its places are taken): say so beside the full price.
+  const offerGone = !offer && founder !== null && item.kind === 'plan' && item.period === 'yearly' && founderOfferOpen()
   // Country names in the page language, sorted the way that language sorts.
   const countries = useMemo(() => {
     let names: Intl.DisplayNames | null = null
@@ -94,6 +99,8 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
   const pay = async () => {
     setStep({ at: 'paying' })
     const outcome = await provider.start(item, buyer, q).catch((e: unknown): CheckoutOutcome => ({ status: 'failed', reason: String(e) }))
+    // Nothing opened. The dialog now says the full price; paying it takes another click.
+    if (outcome.status === 'offer_ended') { setFounder({ open: false, remaining: 0, closesOn: '' }); setStep({ at: 'review' }); return }
     setStep({ at: 'done', outcome })
     if (outcome.status === 'paid') onPaid?.(item)
   }
@@ -129,7 +136,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
     return (
       <Dialog title={o.status === 'canceled' ? tx("Payment not completed") : tx("Payment failed")} onClose={onClose}
         footer={<><Quiet onClick={onClose}>{tx("Close")}</Quiet><Primary onClick={() => setStep({ at: 'review' })}>{tx("Try again")}</Primary></>}>
-        <p className="text-[13.5px]">{o.status === 'canceled' ? tx("You left the payment page before paying. Nothing was charged.") : failureText(o.reason, tx)}</p>
+        <p className="text-[13.5px]">{o.status === 'canceled' ? tx("You left the payment page before paying. Nothing was charged.") : o.status === 'failed' && failureText(o.reason, tx, tBuy)}</p>
         <p className="mt-2 text-[12.5px] text-[var(--text-dim)]">
           {o.status === 'failed' ? tx("Nothing was charged. Try another card, or ask your bank to allow the payment.") : tx("Your account is unchanged.")} {tx("The free tools keep working meanwhile.")}
         </p>
@@ -143,7 +150,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
     <Dialog title={tx("Confirm purchase")} onClose={onClose} size="lg"
       footer={<>
         <Quiet onClick={onClose}>{tx("Cancel")}</Quiet>
-        <Primary onClick={pay} disabled={!canPay}>{firstYear ? tx('Pay {{amount}}', { amount: firstYear }) : q.recurring === 'yearly' ? tx('Pay {{amount}} / year', { amount: fmtEur(q.totalEur) }) : q.recurring ? tx('Pay {{amount}} / month', { amount: fmtEur(q.totalEur) }) : tx('Pay {{amount}}', { amount: fmtEur(q.totalEur) })}</Primary>
+        <Primary onClick={pay} disabled={!canPay}>{offer ? tx('Pay {{amount}}', { amount: fmtEur(q.totalEur) }) : q.recurring === 'yearly' ? tx('Pay {{amount}} / year', { amount: fmtEur(q.totalEur) }) : q.recurring ? tx('Pay {{amount}} / month', { amount: fmtEur(q.totalEur) }) : tx('Pay {{amount}}', { amount: fmtEur(q.totalEur) })}</Primary>
       </>}>
       <div className="grid gap-5 sm:grid-cols-[1fr_240px]">
         <div className="min-w-0 order-2 sm:order-1">
@@ -215,12 +222,14 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
           <p className="text-[13.5px] font-medium">{text.label}</p>
           <p className="text-[12px] text-[var(--text-dim)]">{text.detail}</p>
         </div>
-        <p className="mt-3 text-[24px] font-semibold tabular-nums tracking-[-0.015em]">{firstYear ?? fmtEur(q.totalEur)}</p>
-        {offer && <p className="mt-1 text-[12px] text-[var(--text-dim)]" data-founder-offer>{tBuy('buy.founder.badge')} (−{offer.discountPct} %): {tx('{{amount}} / yr', { amount: fmtEur(q.totalEur) })} → {firstYear}</p>}
+        <p className="mt-3 text-[24px] font-semibold tabular-nums tracking-[-0.015em]">{fmtEur(q.totalEur)}</p>
+        {offer && <p className="mt-1 text-[12px] text-[var(--text-dim)]" data-founder-offer>{tBuy('buy.founder.firstYear', { amount: fmtEur(q.totalEur), list: fmtEur(q.listEur) })}</p>}
+        {offerGone && buyReady && <p className="mt-1 text-[12px]" role="status" data-founder-gone>{tBuy('buy.founder.notApplied', { amount: fmtEur(q.totalEur) })}</p>}
         <dl className="mt-3 pt-3 border-t border-[var(--border-strong)] grid grid-cols-[1fr_auto] gap-y-1 text-[12px] text-[var(--text-dim)] tabular-nums">
-          <dt>{tx("Subtotal")}</dt><dd className="text-right">{fmtEur(q.netEur)}</dd>
+          <dt>{tx("Subtotal")}</dt><dd className="text-right" data-line="subtotal">{fmtEur(q.subtotalEur)}</dd>
+          {offer && <><dt>{tBuy('buy.founder.badge')} (−{q.discountPct} %)</dt><dd className="text-right" data-line="discount">−{fmtEur(q.discountEur)}</dd></>}
           <dt>{q.reverseCharge ? tx("VAT — reverse charge") : inEu ? tx('VAT {{rate}}% ({{country}})', { rate: q.vatRate, country: buyer.country }) : tx("VAT — not applicable outside the EU")}</dt>
-          <dd className="text-right">{fmtEur(q.vatEur)}</dd>
+          <dd className="text-right" data-line="vat">{fmtEur(q.vatEur)}</dd>
         </dl>
       </div>
       <p className="mt-2 text-[12px] text-[var(--text-faint)]">

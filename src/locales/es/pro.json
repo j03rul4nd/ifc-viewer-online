@@ -27,9 +27,9 @@
     "waitlistFailed": "No hemos podido apuntarte a la lista de Pro. Inténtalo más tarde."
   },
   "reserve": {
-    "title": "Reserva Pro a precio de lanzamiento",
-    "body": "Pro cuesta {{price}} al mes. Los pagos aún no están abiertos: resérvalo ahora y te escribiremos cuando abra. Sin tarjeta ni compromiso.",
-    "cta": "Reservar Pro",
+    "title": "Pro abre pronto",
+    "body": "Pro cuesta {{price}} al mes. Los pagos aún no están abiertos. Apúntate a la lista y te escribiremos cuando abran. Sin tarjeta ni compromiso.",
+    "cta": "Avisadme cuando abra",
     "sending": "Guardando…",
     "done": "Estás en la lista: te escribiré cuando abra Pro.",
     "failed": "No se ha podido guardar ahora. Inténtalo de nuevo en un momento."

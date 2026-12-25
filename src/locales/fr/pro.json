@@ -27,9 +27,9 @@
     "waitlistFailed": "Impossible de vous inscrire sur la liste Pro. Réessayez plus tard."
   },
   "reserve": {
-    "title": "Réservez Pro au prix de lancement",
-    "body": "Pro coûte {{price}} par mois. Les paiements ne sont pas encore ouverts : réservez maintenant et nous vous écrirons à l'ouverture. Sans carte, sans engagement.",
-    "cta": "Réserver Pro",
+    "title": "Pro ouvre bientôt",
+    "body": "Pro coûte {{price}} par mois. Les paiements ne sont pas encore ouverts. Inscrivez-vous sur la liste et nous vous écrirons à l’ouverture. Sans carte, sans engagement.",
+    "cta": "Me prévenir à l’ouverture",
     "sending": "Enregistrement…",
     "done": "Vous êtes sur la liste — je vous écrirai à l'ouverture de Pro.",
     "failed": "Impossible d'enregistrer pour le moment. Réessayez dans un instant."

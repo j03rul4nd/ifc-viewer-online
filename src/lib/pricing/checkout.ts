@@ -49,9 +49,16 @@ export interface CheckoutQuote {
   detail: string
   /** What the catalogue shows, VAT included at the seller's rate. */
   listEur: number
+  /** Net of the list price, before any discount. */
+  subtotalEur: number
+  /** The founder discount, net, and its percentage; 0 without it. */
+  discountEur: number
+  discountPct: number
+  /** Net of what is paid: subtotal − discount. */
   netEur: number
   vatRate: number
   vatEur: number
+  /** What Stripe charges: subtotal − discount + VAT, to the cent. */
   totalEur: number
   reverseCharge: boolean
   recurring: BillingPeriod | null
@@ -88,21 +95,24 @@ export function itemPrice(item: CheckoutItem): { label: string; detail: string; 
 }
 
 /**
- * The exact amount the buyer pays. List prices include Spanish VAT; the net is
- * the same everywhere and the buyer's own rate goes on top (OSS), except a
- * business in another EU country with a VAT ID — reverse charge, net only —
- * and buyers outside the EU, who pay net.
+ * The exact amount the buyer pays. Every Stripe price is VAT inclusive, with no
+ * Stripe Tax (ifc-cloud-api docs/GO_LIVE.md): everybody pays the list price, less
+ * the founder discount on the first year, as /billing/buy says. The country
+ * changes only how much of it is VAT, never the total. The discount is the
+ * difference between the two nets, so the lines always add up to the cent.
  */
-export function quote(item: CheckoutItem, buyer: Buyer): CheckoutQuote {
+export function quote(item: CheckoutItem, buyer: Buyer, discountPct = 0): CheckoutQuote {
   const base = itemPrice(item)
-  const net = round2(base.listEur / (1 + EU_VAT_RATES[SELLER_COUNTRY] / 100))
   const inEu = buyer.country in EU_VAT_RATES
   const reverseCharge = inEu && buyer.business && buyer.country !== SELLER_COUNTRY && looksLikeVatId(buyer.vatId, buyer.country)
   const vatRate = inEu && !reverseCharge ? EU_VAT_RATES[buyer.country] : 0
-  // The buyer's own country keeps the list price to the cent.
-  const total = buyer.country === SELLER_COUNTRY && !reverseCharge ? base.listEur : round2(net * (1 + vatRate / 100))
+  const total = round2(base.listEur * (1 - discountPct / 100))
+  const netOf = (gross: number) => round2(gross / (1 + vatRate / 100))
+  const subtotal = netOf(base.listEur)
+  const net = netOf(total)
   return {
     label: base.label, detail: base.detail, listEur: base.listEur,
+    subtotalEur: subtotal, discountEur: round2(subtotal - net), discountPct,
     netEur: net, vatRate, vatEur: round2(total - net), totalEur: total,
     reverseCharge, recurring: base.recurring, savingEur: base.savingEur,
   }
@@ -122,6 +132,8 @@ export type CheckoutOutcome =
   | { status: 'paid'; reference: string }
   | { status: 'canceled' }
   | { status: 'failed'; reason: string }
+  /** The quote had the founder discount and the server did not apply it: nothing opened, the full price has to be said first. */
+  | { status: 'offer_ended' }
 
 export interface CheckoutProvider {
   /** Hands the buyer to the payment page and resolves when they come back. */

@@ -27,9 +27,9 @@
     "waitlistFailed": "We could not save you on the Pro list. Please try again later."
   },
   "reserve": {
-    "title": "Reserve Pro at launch price",
-    "body": "Pro is {{price}} a month. Payments are not open yet — reserve it now and we will write to you when it opens. No card, no commitment.",
-    "cta": "Reserve Pro",
+    "title": "Pro opens soon",
+    "body": "Pro is {{price}} a month. Payments are not open yet. Leave your email on the list and we will write to you when they open. No card, no commitment.",
+    "cta": "Tell me when it opens",
     "sending": "Saving…",
     "done": "You're on the list — I'll write to you when Pro opens.",
     "failed": "Couldn't save it right now. Try again in a moment."

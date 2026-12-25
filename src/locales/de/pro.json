@@ -27,9 +27,9 @@
     "waitlistFailed": "Wir konnten Sie nicht auf die Pro-Liste setzen. Bitte versuchen Sie es später erneut."
   },
   "reserve": {
-    "title": "Pro zum Einführungspreis reservieren",
-    "body": "Pro kostet {{price}} im Monat. Zahlungen sind noch nicht geöffnet — reservieren Sie jetzt, wir schreiben Ihnen zum Start. Keine Karte, keine Verpflichtung.",
-    "cta": "Pro reservieren",
+    "title": "Pro startet bald",
+    "body": "Pro kostet {{price}} im Monat. Zahlungen sind noch nicht möglich. Tragen Sie sich in die Liste ein, und wir schreiben Ihnen zum Start. Keine Karte, keine Verpflichtung.",
+    "cta": "Zum Start benachrichtigen",
     "sending": "Wird gespeichert…",
     "done": "Sie stehen auf der Liste — ich schreibe Ihnen, sobald Pro startet.",
     "failed": "Gerade konnte nichts gespeichert werden. Bitte gleich noch einmal versuchen."

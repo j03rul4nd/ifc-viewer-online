@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
-import { BILLING_OFF, COMPANY_REQUIRED, NOT_SOLD_ONLINE, SIGN_IN_REQUIRED, liveCheckoutProvider, workspaceCheckoutProvider, type LiveCheckoutDeps } from './checkout-provider'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { resetCheckoutLock } from '../billing/billing-actions'
+import { BILLING_OFF, COMPANY_REQUIRED, NOT_OPENED, NOT_SOLD_ONLINE, SIGN_IN_REQUIRED, liveCheckoutProvider, workspaceCheckoutProvider, type LiveCheckoutDeps } from './checkout-provider'
 import { quote, type CheckoutItem } from './checkout'
 
 const buyer = { country: 'ES', business: false }
@@ -17,6 +18,8 @@ function deps(over: Partial<LiveCheckoutDeps> = {}): LiveCheckoutDeps & { redire
     ...over,
   } as never
 }
+
+beforeEach(() => resetCheckoutLock())
 
 describe('workspaceCheckoutProvider — billing switch', () => {
   it('billing OFF (flag unset): preview stub, never calls the API', async () => {
@@ -40,6 +43,23 @@ describe('workspaceCheckoutProvider — billing switch', () => {
 })
 
 describe('liveCheckoutProvider', () => {
+  const answers = (founderApplied?: boolean) => deps({ createCheckout: vi.fn(async () => ({ ok: true as const, value: { url: 'https://checkout.stripe.com/x', founderApplied } })) })
+  it.each([false, undefined])('discount announced and not applied (%s): nothing opens', async (applied) => {
+    const d = answers(applied)
+    expect(await liveCheckoutProvider(d).start(pro, buyer, quote(pro, buyer, 30))).toEqual({ status: 'offer_ended' })
+    expect(d.redirect).not.toHaveBeenCalled()
+  })
+  it.each([[30, true], [0, false], [0, true]])('announced %s %%, applied %s: opens at once', async (pct, applied) => {
+    const d = answers(applied)
+    void liveCheckoutProvider(d).start(pro, buyer, quote(pro, buyer, pct))
+    await vi.waitFor(() => expect(d.redirect).toHaveBeenCalledTimes(1))
+    expect(d.createCheckout).toHaveBeenCalledTimes(1)
+  })
+  it('an address that is not of Stripe is never opened', async () => {
+    const d = deps({ createCheckout: vi.fn(async () => ({ ok: true as const, value: { url: 'https://example.com/pay' } })) })
+    expect(await liveCheckoutProvider(d).start(pro, buyer, quote(pro, buyer))).toEqual({ status: 'failed', reason: NOT_OPENED })
+    expect(d.redirect).not.toHaveBeenCalled()
+  })
   it('Project goes out with the company, at one price for all its projects', async () => {
     const d = deps()
     void liveCheckoutProvider(d).start(team, firm, quote(team, firm))

@@ -1,7 +1,7 @@
 // ─── Founder-price email block inside a blog post ─────────────────────────────
-// Same offer as the pricing page: Pro opens in January 2027, an
-// email keeps −30 % on the first year. One field, honeypot `website`, posts to
-// the subscribe Worker with source `blog_founder:<slug>`. Rendered inside the
+// Same offer as the pricing page: Pro opens in January 2027, and whoever leaves
+// an email hears it from us. No price or place is kept. One field, honeypot
+// `website`, posts to the subscribe Worker with source `blog_founder:<slug>`. Rendered inside the
 // mid/end topic CTA card so two CTAs never stack back to back.
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'

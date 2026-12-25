@@ -27,9 +27,9 @@
     "waitlistFailed": "No t’hem pogut apuntar a la llista de Pro. Torna-ho a provar més tard."
   },
   "reserve": {
-    "title": "Reserva Pro a preu de llançament",
-    "body": "Pro costa {{price}} al mes. Els pagaments encara no estan oberts: reserva'l ara i t'escriurem quan obri. Sense targeta ni compromís.",
-    "cta": "Reservar Pro",
+    "title": "Pro obre aviat",
+    "body": "Pro costa {{price}} al mes. Els pagaments encara no estan oberts. Apunta’t a la llista i t’escriurem quan obrin. Sense targeta ni compromís.",
+    "cta": "Aviseu-me quan obri",
     "sending": "Desant…",
     "done": "Ets a la llista: t'escriuré quan obri Pro.",
     "failed": "No s'ha pogut desar ara. Torna-ho a provar d'aquí a un moment."

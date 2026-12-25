@@ -46,7 +46,7 @@ export interface PricingCopy {
   rows: Record<RowId, { label: string; note?: string; pro?: string; project?: string }>
   included: string
   notIncluded: string
-  cta: { free: string; waitlist: string; talk: string; reserve: string }
+  cta: { free: string; waitlist: string; talk: string }
   reception: {
     h2: string; sub: string; org: string; orgBody: string; body: string
     steps: { b: string; t: string }[]
@@ -177,7 +177,6 @@ const en: PricingCopy = {
     "free": "Open the viewer",
     "waitlist": "Join the waitlist",
     "talk": "Ask for a guided pilot",
-    "reserve": "Reserve launch price"
   },
   "reception": {
     "h2": "For larger teams",
@@ -385,7 +384,6 @@ const es: PricingCopy = {
     "free": "Abrir el visor",
     "waitlist": "Apuntarme a la lista",
     "talk": "Pedir un piloto guiado",
-    "reserve": "Reservar precio de lanzamiento"
   },
   "reception": {
     "h2": "Para equipos más grandes",
@@ -593,7 +591,6 @@ const de: PricingCopy = {
     "free": "Viewer öffnen",
     "waitlist": "Auf die Warteliste",
     "talk": "Begleitetes Pilotprojekt anfragen",
-    "reserve": "Startpreis sichern"
   },
   "reception": {
     "h2": "Für größere Teams",
@@ -801,7 +798,6 @@ const fr: PricingCopy = {
     "free": "Ouvrir la visionneuse",
     "waitlist": "Rejoindre la liste",
     "talk": "Demander un pilote accompagné",
-    "reserve": "Réserver le prix de lancement"
   },
   "reception": {
     "h2": "Pour les équipes plus grandes",
@@ -1009,7 +1005,6 @@ const pt: PricingCopy = {
     "free": "Abrir o visualizador",
     "waitlist": "Entrar na lista",
     "talk": "Pedir um piloto guiado",
-    "reserve": "Reservar preço de lançamento"
   },
   "reception": {
     "h2": "Para equipes maiores",
@@ -1217,7 +1212,6 @@ const it: PricingCopy = {
     "free": "Apri il visualizzatore",
     "waitlist": "Iscriviti alla lista",
     "talk": "Chiedi un pilota guidato",
-    "reserve": "Prenota il prezzo di lancio"
   },
   "reception": {
     "h2": "Per team più grandi",
@@ -1425,7 +1419,6 @@ const ca: PricingCopy = {
     "free": "Obrir el visor",
     "waitlist": "Apuntar-me a la llista",
     "talk": "Demanar un pilot guiat",
-    "reserve": "Reservar preu de llançament"
   },
   "reception": {
     "h2": "Per a equips més grans",
@@ -1633,7 +1626,6 @@ const zh: PricingCopy = {
     "free": "打开查看器",
     "waitlist": "加入候补名单",
     "talk": "申请陪同试点",
-    "reserve": "锁定首发价格"
   },
   "reception": {
     "h2": "面向更大的团队",
@@ -1841,7 +1833,6 @@ const ja: PricingCopy = {
     "free": "ビューアを開く",
     "waitlist": "ウェイティングリストに登録",
     "talk": "ガイド付きパイロットを依頼",
-    "reserve": "発売記念価格を予約"
   },
   "reception": {
     "h2": "より大きなチーム向け",
@@ -2049,7 +2040,6 @@ const th: PricingCopy = {
     "free": "เปิดตัวดู",
     "waitlist": "เข้ารายชื่อรอ",
     "talk": "ขอโครงการนำร่อง",
-    "reserve": "จองราคาเปิดตัว"
   },
   "reception": {
     "h2": "สำหรับทีมที่ใหญ่ขึ้น",

@@ -98,7 +98,9 @@ describe('buying', () => {
     expect(host.querySelector('[data-buy-price]')!.textContent).toMatch(/288/)
     expect(host.querySelector('input[type="checkbox"]')).toBeNull()
   })
-  it('the button says that ordering is paying, in every language', () => {
+  it('the button says that ordering is paying, in every language', async () => {
+    // Only the languages an earlier test had shown were loaded: ask for all of them here.
+    await i18n.loadLanguages([...PRICING_LANGS])
     const says = { en: 'Buy and pay', es: 'Comprar y pagar', de: 'Zahlungspflichtig bestellen', fr: 'Acheter et payer', pt: 'Comprar e pagar', it: 'Acquista e paga', ca: 'Comprar i pagar', zh: '购买并付款', ja: '購入して支払う', th: 'ซื้อและชำระเงิน' }
     for (const l of PRICING_LANGS) expect((i18n.getFixedT(l, 'billing') as unknown as (k: string) => string)('buy.pay')).toBe(says[l])
   })
