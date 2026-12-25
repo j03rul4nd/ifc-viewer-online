@@ -433,6 +433,8 @@
     "chipLive": "Trens de Toei, en directe",
     "estimated": "La font només dona estacions. La posició entre dues estacions és estimada.",
     "none": "Ara no hi ha cap tren de la font en aquestes vies.",
+    "chipRecorded": "Trens de Toei, enregistrament del {{time}} (Tòquio)",
+    "guessed": "Trens amb andana suposada: {{n}}. La font només diu l'estació.",
     "below": "{{n}} en túnel aquí. «Raigs X» a la vista sota terra els mostra.",
     "wait": "Buscant vies i estacions…",
     "hint": "Els trens recorren les vies d'OpenStreetMap. Toei, a Tòquio, publica per quina estació passa cada tren: la posició intermèdia és estimada. A la resta de llocs els trens són simulats, i la pantalla ho diu."

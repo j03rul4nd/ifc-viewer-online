@@ -18,7 +18,7 @@ const GONE_MS = 100_000
 /** The colour of a line that has none on the map. */
 const PLAIN = '#7d8894'
 
-interface Moving { motion: TrainMotion; service: Service; seen: number; colour: THREE.Color; number: string }
+interface Moving { motion: TrainMotion; service: Service; seen: number; colour: THREE.Color; number: string; guess: boolean }
 
 export interface TrainStatus {
   /** Trains with a car on the map. */
@@ -27,6 +27,10 @@ export interface TrainStatus {
   reported: number
   /** Trains on the map in a tunnel, which only the see-through view shows. */
   below: number
+  /** Trains on the map standing at a platform nobody named. */
+  guessed: number
+  /** When the feed made the answer on show, ms; 0 before the first. */
+  answerAt: number
 }
 
 export interface TrainLayer {
@@ -46,6 +50,8 @@ export interface TrainLayer {
   /** Pictures at a fixed time step: the layer's own clock, ms. Null is the wall clock. */
   setClock(ms: number | null): void
   clock(): number | null
+  /** How dark it is, 0 to 1, in the map's own light. */
+  setNight(k: number): void
   dispose(): void
 }
 
@@ -55,7 +61,7 @@ export function createTrainLayer(): TrainLayer {
   let stations: Parameters<TrainLayer['setStations']>[0] = null, under = false
   let told: ((s: ReadonlyArray<Service>) => void) | null = null
   let last: { records: ReadonlyArray<TrainRecord>; now: number } | null = null
-  let state: TrainStatus = { drawn: 0, reported: 0, below: 0 }, busy = false, held: number | null = null
+  let state: TrainStatus = { drawn: 0, reported: 0, below: 0, guessed: 0, answerAt: 0 }, busy = false, held: number | null = null
 
   const serve = (): void => {
     if (!scene) return
@@ -91,18 +97,19 @@ export function createTrainLayer(): TrainLayer {
         if (!at) continue
         let t = trains.get(r.id)
         if (!t || t.service !== at.service) {
-          t = { motion: new TrainMotion(), service: at.service, seen: now, colour: new THREE.Color(at.service.colour ?? PLAIN), number: r.number }
+          t = { motion: new TrainMotion(), service: at.service, seen: now, colour: new THREE.Color(at.service.colour ?? PLAIN), number: r.number, guess: false }
           trains.set(r.id, t)
         }
         t.seen = now
+        t.guess = 'guess' in at && at.guess === true
         t.motion.report('at' in at ? { at: at.at } : { from: at.from, to: at.to }, now)
       }
     },
     update(wall) {
       const now = held ?? wall, drawn: DrawnTrain[] = []
-      let reported = 0, below = 0, runs = false
+      let reported = 0, below = 0, guessed = 0, runs = false
       for (const [id, t] of trains) {
-        if (now - t.seen > GONE_MS) { trains.delete(id); continue }
+        if (Math.abs(now - t.seen) > GONE_MS) { trains.delete(id); continue }
         const { track, dir, cars } = t.service, at = t.motion.at(now)
         // Its middle stops at the middle of the platform.
         const head = dir * at.u + (dir * cars * CAR_M) / 2
@@ -110,16 +117,18 @@ export function createTrainLayer(): TrainLayer {
         const seen = poses.flatMap((p, i) => (p.on && (under || !p.under) ? [{ ...p, first: i === 0, last: i === cars - 1 }] : []))
         if (seen.length === 0) { if (poses.some((p) => p.on)) below++; continue }
         if (at.reported) reported++
+        if (t.guess && at.v === 0) guessed++
         runs ||= at.v > 0
         drawn.push({ colour: t.colour, cars: seen })
       }
       // All of them standing: the map may rest, and wakes with the first to leave.
       busy = runs || drawn.length !== state.drawn
-      state = { drawn: drawn.length, reported, below }
+      state = { drawn: drawn.length, reported, below, guessed, answerAt: last ? last.records.reduce((m, r) => Math.max(m, r.at), 0) : 0 }
       meshes.draw(drawn)
     },
     moving: () => busy,
     status: () => state,
+    setNight: (k) => meshes.setNight(k),
     setClock(ms) { held = ms },
     clock: () => held,
     dispose() { trains.clear(); told = null; meshes.dispose() },

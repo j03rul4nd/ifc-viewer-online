@@ -5146,6 +5146,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }
     if (trains.group.parent !== geoRoot) geoRoot.add(trains.group)
     trains.group.visible = trainsOn !== null && layerVisibility.rail
+    trains.setNight(mapLook ? currentLight()?.windowGlow ?? 0 : 0)
     trains.update(Date.now())
   }
 

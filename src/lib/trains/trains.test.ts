@@ -203,6 +203,10 @@ describe('simulated and real answers', () => {
     const asleep = new ServiceFinder(list), one = asleep.find(rec('B', null, 'Inner'))!, other = asleep.find(rec('B', null, 'Outer'))!
     expect('at' in one && one.at).toBeTruthy()
     expect(one.service.track.id).not.toBe(other.service.track.id)
+    // And it is said to be a guess, until the train is seen running.
+    expect('guess' in one && one.guess).toBe(true)
+    asleep.find(rec('A', 'B', 'Inner'))
+    expect('guess' in asleep.find(rec('B', null, 'Inner'))!).toBe(false)
     // A station that is not on this map: nothing.
     expect(f.find(rec('Z', null, 'Inner'))).toBeNull()
     const north = f.find(rec('A', 'B', 'Inner'))!, south = f.find(rec('C', 'B', 'Outer'))!

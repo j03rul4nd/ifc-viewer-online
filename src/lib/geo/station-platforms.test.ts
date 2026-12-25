@@ -3,7 +3,7 @@ import { parseOsmFeatures } from './osm-features'
 import { solveSceneVertical, type LayerMeshOptions } from './osm-scene'
 import { platformRiseM, roomUnderDecks } from './elevated-station-levels'
 import { metresToNormalized } from './geo-math'
-import { shelteredForms } from './station-platforms'
+import { clearOfTracks, PLATFORM_CLEAR_M, shelteredForms } from './station-platforms'
 
 const LAT = 35.66, LON = 139.7, KX = 111_320 * Math.cos((LAT * Math.PI) / 180)
 const local = (p: { lat: number; lon: number }): { x: number; y: number } => ({ x: (p.lon - LON) * KX, y: (p.lat - LAT) * 111_132 })
@@ -57,5 +57,36 @@ describe('platforms and their trains', () => {
     const [p] = half[0].levels[0].platforms
     expect(half[0].sections[p.from].s + half[0].sections[p.to].s).toBeGreaterThan(0)
     expect(p.to - p.from).toBeLessThan(half[0].sections.length * 0.65)
+  })
+})
+
+describe('platforms and what runs beside them', () => {
+  const near = (ring: Array<{ x: number; y: number }>, x: number): number => Math.min(...ring.map((p) => Math.abs(p.x - x)))
+
+  it('moves the drawn edge back where a train would run into it, and only there', () => {
+    const ring = [{ x: 0.8, y: 0 }, { x: 8, y: 0 }, { x: 8, y: 100 }, { x: 2, y: 100 }], track = [{ x: 0, y: -50 }, { x: 0, y: 150 }]
+    const out = clearOfTracks(ring, [track])!
+    expect(near(out, 0)).toBeGreaterThanOrEqual(PLATFORM_CLEAR_M - 1e-6)
+    // The far side and the corner that was clear stay where they were.
+    expect(out).toContainEqual({ x: 8, y: 0 }); expect(out).toContainEqual({ x: 8, y: 100 })
+    expect(Math.max(...out.map((p) => p.x))).toBe(8)
+    expect(clearOfTracks([{ x: 2, y: 0 }, { x: 8, y: 0 }, { x: 8, y: 100 }, { x: 2, y: 100 }], [track])).toBeNull()
+  })
+
+  it('moves an edge drawn over the track to its own side', () => {
+    const out = clearOfTracks([{ x: -0.6, y: 0 }, { x: 8, y: 0 }, { x: 8, y: 100 }, { x: -0.6, y: 100 }], [[{ x: 0, y: -50 }, { x: 0, y: 150 }]])!
+    expect(Math.min(...out.map((p) => p.x))).toBeGreaterThanOrEqual(PLATFORM_CLEAR_M - 1e-6)
+  })
+
+  it('keeps the mapped ring, and puts what tracks run across somewhere else', () => {
+    const { platform } = scene(quay({}, 1, 9), line(0, -50, 250, {}))
+    expect(local(platform.ring![0]).x).toBeCloseTo(1, 1)
+    expect(Math.min(...platform.style.clearRing!.map((p) => local(p).x))).toBeCloseTo(PLATFORM_CLEAR_M, 1)
+    const across = (rail: Record<string, string>): ReturnType<typeof scene>['platform'] =>
+      scene(way([[-40, 100], [40, 100], [40, 105], [-40, 105], [-40, 100]], { railway: 'platform' }), line(0, -50, 250, rail), line(8, -50, 250, rail)).platform
+    expect(across({}).vertical!.structure).toBe('tunnel')
+    // Under a viaduct it is a stop in the street, and not up there.
+    expect(across({ bridge: 'viaduct', layer: '1' }).vertical!.structure).toBe('ground')
+    expect(across({ bridge: 'viaduct', layer: '1' }).style.platformTracks).toEqual([])
   })
 })

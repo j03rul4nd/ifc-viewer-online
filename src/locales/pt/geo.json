@@ -433,6 +433,8 @@
     "chipLive": "Trens da Toei, ao vivo",
     "estimated": "A fonte só informa estações. A posição entre duas estações é estimada.",
     "none": "Agora não há nenhum trem da fonte nestes trilhos.",
+    "chipRecorded": "Trens da Toei, gravação de {{time}} (Tóquio)",
+    "guessed": "Trens com plataforma presumida: {{n}}. A fonte só informa a estação.",
     "below": "{{n}} em túnel aqui. “Raio X” na vista subterrânea mostra esses trens.",
     "wait": "Procurando trilhos e estações…",
     "hint": "Os trens percorrem os trilhos do OpenStreetMap. A Toei, em Tóquio, publica em que estação está cada trem: a posição entre estações é estimada. Nos outros lugares os trens são simulados, e a tela informa isso."

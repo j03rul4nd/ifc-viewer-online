@@ -433,6 +433,8 @@
     "chipLive": "Trains Toei, en direct",
     "estimated": "La source ne donne que des stations. La position entre deux stations est estimée.",
     "none": "Aucun train de la source n'est sur ces voies en ce moment.",
+    "chipRecorded": "Trains Toei, enregistrement du {{time}} (Tokyo)",
+    "guessed": "Trains dont le quai est supposé : {{n}}. La source ne donne que la station.",
     "below": "{{n}} en tunnel ici. « Rayons X » dans la vue souterraine les montre.",
     "wait": "Recherche des voies et des stations…",
     "hint": "Les trains suivent les voies d'OpenStreetMap. Toei, à Tokyo, publie la station où se trouve chaque train : la position entre deux stations est estimée. Partout ailleurs les trains sont simulés, et l'écran l'indique."

@@ -11,12 +11,19 @@
  *   { "name": "a", "t": 0, "s": 0, "cam": [[e,n,u], [e,n,u]], "look": [[e,n,u], [e,n,u]] } ] }
  * `t` seconds after `at`; `s` seconds of film (0: one picture); `cam` and `look`
  * metres east and north of the box's middle and up from its ground, from and to.
+ * Or "path": a JSON file with one [cam, look] a frame, east, north and up from the
+ * rails of the service "over" ("line|direction"), for a camera that rides along.
+ * Or "chase": n, and `cam` and `look` are metres from the middle of the n-th train.
+ * "switch": true asks nothing of the trains: it goes from simulated to real and
+ * back and says what the CANVAS showed in every frame meanwhile (a page picture
+ * can come out white from the capture tool alone).
  * A film's frames go to <out>/<tag>-<name>/0001.jpg. Frames that
  * are there are kept, so a film can be made in several goes. With --stay 90 the city stays
  * open that many seconds for more shots, read from <plan>.next as they appear.
  *
  * --live: answers of the real feed, as saved in <dir>/train-*.json, instead of the
- * simulator's, but for shots with "simulated": true. They are shown as the app shows them, by its own clock.
+ * simulator's, but for shots with "simulated": true. `at` is then the time of the
+ * recording to look at, and the note on the map says it is one.
  *
  * The answers are the simulator's (lib/trains/train-sim), read every 30 s of
  * film like a feed, and the note that says so stays in the picture.
@@ -73,19 +80,18 @@ try {
   const NAMES = { 'Oedo.Tochomae': '都庁前', 'Oedo.ShinjukuNishiguchi': '新宿西口', 'Oedo.Shinjuku': '新宿', 'Oedo.NishiShinjukuGochome': '西新宿五丁目', 'Oedo.HigashiShinjuku': '東新宿', 'Oedo.Yoyogi': '代々木', 'Shinjuku.Shinjuku': '新宿', 'Shinjuku.ShinjukuSanchome': '新宿三丁目' }
   const places = JSON.parse(readFileSync(saved, 'utf8')).elements.filter((e) => e.type === 'node' && e.tags?.railway === 'station')
   const stations = Object.entries(NAMES).flatMap(([id, name]) => {
-    const line = id.startsWith('Oedo') ? /大江戸/ : /新宿線/, e = places.find((p) => p.tags.name === name && line.test(p.tags.line ?? p.tags.operator ?? '')) ?? places.find((p) => p.tags.name === name)
+    const own = places.filter((p) => p.tags.name === name), e = own.find((p) => /東京都交通局|都営/.test(p.tags.operator ?? '')) ?? own[0]
     return e ? [{ 'owl:sameAs': `odpt.Station:Toei.${id}`, 'odpt:railway': `odpt.Railway:Toei.${id.split('.')[0]}`, 'dc:title': name, 'geo:lat': e.lat, 'geo:long': e.lon }] : []
   })
-  let given = 0
   await ctx.route(/api-public\.odpt\.org/, (route) => {
     const body = /odpt:Station/.test(decodeURIComponent(route.request().url())) ? JSON.stringify(stations)
-      : answers.length ? readFileSync(join(String(args.live), answers[Math.min(given++, answers.length - 1)]), 'utf8') : '[]'
+      : answers.length ? readFileSync(join(String(args.live), answers[answers.length - 1]), 'utf8') : '[]'
     return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body })
   })
   await ctx.addInitScript((d) => { try { localStorage.setItem('ifc-geo-detail:v1', d); localStorage.setItem('ifc-geo-adaptive-quality:v1', '0') } catch {} }, String(args.detail ?? 'detailed'))
   const page = await ctx.newPage()
   page.on('pageerror', (e) => console.log('pageerror:', e.message.slice(0, 300)))
-  if (args.verbose) page.on('console', (m) => { if (m.type() === 'error') console.log('console:', m.text().slice(0, 300)) })
+  if (args.verbose) page.on('console', (m) => { if (m.type() === 'error' || m.text().startsWith('trains ')) console.log('console:', m.text().slice(0, 300)) })
   await page.addInitScript(() => addEventListener('DOMContentLoaded', () => {
     const st = document.createElement('style')
     st.textContent = 'body.shots *:not(canvas):not(:has(canvas)){visibility:hidden!important} body.shots :is([data-trains],[data-testid="geo-attribution"]), body.shots :is([data-trains],[data-testid="geo-attribution"]) *{visibility:visible!important}'
@@ -121,14 +127,20 @@ try {
   await run(args.live && !plan.shots[0].simulated ? 'live' : 'simulated')
   await stable(page)
   // Film time from here on.
-  await page.evaluate(async ({ at, ground }) => {
+  const stampOf = (f) => Date.parse(f.replace(/^train-(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z\.json$/, '$1-$2-$3T$4:$5:$6Z'))
+  const film0 = Date.parse(plan.at), told = answers.map((f) => ({ t: stampOf(f), f })).filter((a) => a.t > film0 - 1_500_000 && a.t < film0 + 900_000)
+    .map((a) => ({ t: a.t, body: JSON.parse(readFileSync(join(String(args.live), a.f), 'utf8')) }))
+  await page.evaluate(async ({ at, ground, told }) => {
     const [{ simulateTrainAnswer }, { trainRecords, trainSource }, { parseReadings }] = await Promise.all(
       ['/src/lib/trains/train-sim.ts', '/src/lib/trains/train-feed.ts', '/src/lib/twin/devices.ts'].map((m) => import(m)))
     const src = trainSource('simulated', 'x'), geo = globalThis.__geoSystem
     const mid = geo.sceneOfLatLon(ground.lat, ground.lon)
     let asked = -1, layer = null
+    const { nearestOnTrack, trackAt } = await import('/src/lib/trains/rail-tracks.ts')
+    globalThis.__near = (t, x, y) => trackAt(t, nearestOnTrack(t, x, y).s).z
     const at30 = (t) => { layer.report(trainRecords(parseReadings(simulateTrainAnswer(layer.services(), t), src, t)), t) }
-    globalThis.__film = async (t, cam, look, live) => {
+    const real = { ...trainSource('live', 'x') }
+    globalThis.__film = async (t, cam, look, live, over, chase) => {
       if (layer !== globalThis.__geoTrains) { layer = globalThis.__geoTrains; asked = -1 }
       const now = at + t * 1000, slot = Math.floor(now / 30_000)
       if (!live) {
@@ -136,27 +148,72 @@ try {
         // Eight answers of run-up, or a train is first seen half way.
         if (asked < 0 || slot < asked || slot > asked + 1) { layer.setStations(null); for (let k = slot - 8; k < slot; k++) at30(k * 30_000) }
         if (slot !== asked) { at30(slot * 30_000); asked = slot }
+      } else {
+        layer.setClock(now)
+        const upTo = told.filter((a) => a.t <= now).length
+        if (asked < 0 || upTo < asked) { layer.report([], now); asked = 0 }
+        for (; asked < upTo; asked++) layer.report(trainRecords(parseReadings(told[asked].body, real, told[asked].t)), told[asked].t)
       }
       const p = ([e, n, u]) => ({ x: mid.x + e, y: mid.y + u, z: mid.z - n })
-      globalThis.__ifcViewer.setCameraLookAt(p(cam), p(look), false)
+      if (chase !== undefined) {
+        const frames = (n) => new Promise((r) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : r()); f() })
+        await frames(3)
+        // Where the fronts are, and which way they look: the lamps' own instances.
+        const front = layer.group.getObjectByName('moving-trains-beam'), M = front.matrixWorld.clone(), at = []
+        for (let i = 0; i < front.count; i++) { front.getMatrixAt(i, M); M.premultiply(front.matrixWorld); const e = M.elements, l = Math.hypot(e[0], e[1], e[2]); at.push([e[12] - (e[0] / l) * 75, e[13], e[14] - (e[2] / l) * 75]) }
+        console.log('trains', JSON.stringify(at.map((v) => [v[0] - mid.x, mid.z - v[2], v[1] - mid.y].map(Math.round))))
+        const o = at[Math.min(chase, at.length - 1)], off = ([e, n, u]) => ({ x: o[0] + e, y: o[1] + u, z: o[2] - n })
+        globalThis.__ifcViewer.setCameraLookAt(off(cam), off(look), false)
+      } else if (over) {
+        const s = layer.services().find((x) => `${x.line}|${x.direction.replace(/^.*:/, '')}` === over), g = layer.group
+        const onRails = ([x, y, h]) => { const q = globalThis.__near(s.track, x, y), w = g.localToWorld(g.position.clone().set(x, y, q + h)); return { x: w.x, y: w.y, z: w.z } }
+        g.updateWorldMatrix(true, false)
+        globalThis.__ifcViewer.setCameraLookAt(onRails(cam), onRails(look), false)
+      } else globalThis.__ifcViewer.setCameraLookAt(p(cam), p(look), false)
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))
       return layer.status()
     }
-  }, { at: Date.parse(plan.at), ground: box })
+  }, { at: film0, ground: box, told })
   if (args.report) console.log(JSON.stringify(await page.evaluate(() => globalThis.__geoTrains.services().map((s) => [s.line, s.direction, s.colour, Math.round(s.track.length), s.cars, s.stops.map((x) => Math.round(x.u))]))))
   const mix = (a, b, k) => a.map((v, i) => v + ((b ?? a)[i] - v) * k), ease = (k) => k * k * (3 - 2 * k)
+  // Every frame the canvas draws while the source changes: its mean and how much is in it.
+  const watch = async (s) => {
+    const seen = page.evaluate((ms) => new Promise((done) => {
+      const c = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0]
+      const k = document.createElement('canvas'); k.width = 48; k.height = 27
+      const x = k.getContext('2d', { willReadFrequently: true }), out = [], t0 = performance.now(), calls = globalThis.__ifcViewer
+      const tick = () => {
+        x.clearRect(0, 0, 48, 27); x.drawImage(c, 0, 0, 48, 27)
+        const d = x.getImageData(0, 0, 48, 27).data; let m = 0, a = 0, v = 0
+        for (let i = 0; i < d.length; i += 4) { m += (d[i] + d[i + 1] + d[i + 2]) / 3; a += d[i + 3] }
+        m /= 1296; a /= 1296
+        for (let i = 0; i < d.length; i += 4) v += Math.abs((d[i] + d[i + 1] + d[i + 2]) / 3 - m)
+        out.push([Math.round(performance.now() - t0), Math.round(m), Math.round(a), Math.round(v / 1296)])
+        if (performance.now() - t0 < ms) requestAnimationFrame(tick); else done(out)
+      }
+      requestAnimationFrame(tick)
+    }), s.ms ?? 16_000)
+    await sleep(1000); await run('live'); await sleep(1500); await run('simulated')
+    const all = await seen, drawn = all.filter((f) => f[2] > 0), light = drawn.filter((f) => f[1] > 235 && f[3] < 6)
+    console.log('switch frames', all.length, 'read', drawn.length, 'white', light.length, 'mean', Math.min(...drawn.map((f) => f[1])), Math.max(...drawn.map((f) => f[1])), 'least detail', Math.min(...drawn.map((f) => f[3])), JSON.stringify(light.slice(0, 5)))
+  }
   const film = async (s) => {
+    if (s.switch) return watch(s)
+    const path = s.path ? JSON.parse(readFileSync(String(s.path), 'utf8')) : null
     await run(args.live && !s.simulated ? 'live' : 'simulated')
-    const n = s.s ? Math.round(s.s * FPS) : 1, dir = join(OUT, `${TAG}-${s.name}`)
-    if (s.s) mkdirSync(dir, { recursive: true })
-    const put = (i) => { const k = n > 1 ? ease(i / (n - 1)) : 0; return page.evaluate(([t, c, l, live]) => globalThis.__film(t, c, l, live), [s.t + i / FPS, mix(s.cam[0], s.cam[1], k), mix(s.look[0], s.look[1], k), mode === 'live']) }
+    const n = path && s.s !== 0 ? path.length : s.s ? Math.round(s.s * FPS) : 1, dir = join(OUT, `${TAG}-${s.name}`)
+    const many = n > 1
+    if (many) mkdirSync(dir, { recursive: true })
+    const put = (i) => { const f = path?.[s.s === 0 ? s.frame ?? 0 : i]; if (f) return page.evaluate(([t, c, l, live, over]) => globalThis.__film(t, c, l, live, over), [s.t + (s.s === 0 ? s.frame ?? 0 : i) / FPS, f[0], f[1], mode === 'live', s.over]); const k = n > 1 ? ease(i / (n - 1)) : 0; return page.evaluate(([t, c, l, live, chase]) => globalThis.__film(t, c, l, live, undefined, chase ?? undefined), [s.t + i / FPS, mix(s.cam[0], s.cam[1], k), mix(s.look[0], s.look[1], k), mode === 'live', s.chase ?? null]) }
     // The map sharpens for the view: both ends of the move are seen before it starts.
     await put(n - 1); await sleep(800); await stable(page, 12_000); await put(0); await sleep(800); await stable(page, 12_000)
     const t0 = Date.now()
-    for (let i = s.first ?? 0; i < n; i++) {
-      if (s.s && !s.again && existsSync(join(dir, `${String(i + 1).padStart(4, '0')}.jpg`))) continue
+    for (let i = s.first ?? 0; i < n; i += s.step ?? 1) {
+      if (many && !s.again && existsSync(join(dir, `${String(i + 1).padStart(4, '0')}.jpg`))) continue
       const st = await put(i)
-      await page.screenshot({ path: s.s ? join(dir, `${String(i + 1).padStart(4, '0')}.jpg`) : `${dir}.jpg`, type: 'jpeg', quality: 92 })
+      const file = many ? join(dir, `${String(i + 1).padStart(4, '0')}.jpg`) : `${dir}.jpg`
+      // The capture tool now and then hands over a white page: not a picture of this map.
+      for (let k = 0; k < 6; k++) { if ((await page.screenshot({ path: file, type: 'jpeg', quality: 93 })).length > (W * H) / 25) break; await sleep(150); await put(i) }
       if (i === 0 || i === n - 1) console.log(s.name, i, JSON.stringify(st), Date.now() - t0, 'ms')
     }
   }

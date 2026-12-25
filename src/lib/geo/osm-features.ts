@@ -363,6 +363,8 @@ export interface FeatureStyle {
   sheltered?: boolean
   /** The tracks a platform serves: it is as high as they are. */
   platformTracks?: string[]
+  /** The platform as drawn, its edge kept clear of the trains; the mapped one is `ring`. */
+  clearRing?: LatLonPoint[]
   /** The storey over the street a track runs on, as mapped. */
   storey?: number
   /**

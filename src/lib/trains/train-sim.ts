@@ -9,10 +9,8 @@
 import { planRun } from './train-motion'
 import type { Service } from './train-service'
 
-
-
-/** One train this often on each track, ms. Made up; not a timetable. */
-export const SIM_HEADWAY_MS = 150_000
+/** One train this often on each track, ms: a busy hour. Made up; not a timetable. */
+export const SIM_HEADWAY_MS = 120_000
 const DWELL_MS = 28_000
 
 const hash = (s: string): number => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296 }

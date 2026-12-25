@@ -16,11 +16,15 @@ import {
 import type { TrainLayer, TrainStatus } from '../../lib/trains/train-layer'
 import { useGeoCtl } from './useGeoController'
 
+/** An answer older than this is not live, whatever its source: a rewind, a saved answer, a feed that stopped. */
+const OLD_MS = 120_000
+const tokyoTime = (ms: number): string => new Date(ms + 9 * 3_600_000).toISOString().slice(0, 16).replace('T', ' ')
+
 export default function MovingTrains() {
   const { t } = useTranslation('geo')
   const { getGeo } = useGeoCtl()
   const mode = useTwinDeviceStore((s) => trainModeOf(s.sources))
-  const [status, setStatus] = useState<(TrainStatus & { ready: boolean }) | null>(null)
+  const [status, setStatus] = useState<(TrainStatus & { ready: boolean; old: boolean }) | null>(null)
 
   useEffect(() => {
     if (mode === 'off') return
@@ -58,7 +62,10 @@ export default function MovingTrains() {
       }
       off = useTwinDeviceStore.subscribe(tell)
       tell()
-      timer = window.setInterval(() => setStatus({ ...made.status(), ready: made.services().length > 0 }), 1000)
+      timer = window.setInterval(() => {
+        const s = made.status()
+        setStatus({ ...s, ready: made.services().length > 0, old: s.answerAt > 0 && Date.now() - s.answerAt > OLD_MS })
+      }, 1000)
     })()
     return () => {
       over = true
@@ -73,14 +80,15 @@ export default function MovingTrains() {
   const sim = mode === 'simulated'
   return (
     <div
-      data-trains={mode}
+      data-trains={!sim && status?.old ? 'recorded' : mode}
       role="status"
       className="absolute z-20 left-1/2 -translate-x-1/2 top-3 max-w-[min(440px,calc(100%-24px))] pointer-events-none px-3 py-1.5 rounded-[9px] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border-strong)] shadow-lg text-center"
     >
-      <div className="text-[12.5px] font-semibold text-[var(--text)] leading-snug">{t(sim ? 'trains.chipSimulated' : 'trains.chipLive')}</div>
+      <div className="text-[12.5px] font-semibold text-[var(--text)] leading-snug">{sim ? t('trains.chipSimulated') : status?.old ? t('trains.chipRecorded', { time: tokyoTime(status.answerAt) }) : t('trains.chipLive')}</div>
       <div className="text-[10.5px] text-[var(--text-dim)] leading-snug">
         {!status?.ready ? t('trains.wait') : status.drawn === 0 && status.below > 0 ? t('trains.below', { n: status.below }) : sim ? t('trains.simulatedNote') : status.drawn === 0 ? t('trains.none') : t('trains.estimated')}
       </div>
+      {!sim && !!status?.guessed && <div className="text-[10.5px] text-[var(--text-dim)] leading-snug">{t('trains.guessed', { n: status.guessed })}</div>}
       {!sim && <div className="text-[9.5px] text-[var(--text-faint)] leading-snug">{TOEI_CREDIT}</div>}
     </div>
   )

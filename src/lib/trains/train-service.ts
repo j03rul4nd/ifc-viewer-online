@@ -176,9 +176,10 @@ export class ServiceFinder {
   private readonly of = new Map<string, Service>()
   private readonly byWay = new Map<string, Service>()
   private readonly waiting: string[] = []
+  private readonly guessed = new Set<string>()
   constructor(private readonly services: ReadonlyArray<Service>) {}
 
-  find(r: TrainRecord): { service: Service; at: number } | { service: Service; from: number; to: number } | null {
+  find(r: TrainRecord): { service: Service; at: number; /** Nobody said which platform. */ guess?: boolean } | { service: Service; from: number; to: number } | null {
     const way = `${r.railway}|${r.direction}`
     const stop = (s: Service, id: string): number | undefined => s.stops.find((x) => x.station === id)?.u
     if (r.to) {
@@ -189,15 +190,17 @@ export class ServiceFinder {
       const last = this.of.get(r.id)
       const best = fits.sort((x, y) => Number(y.service.proper) - Number(x.service.proper) || Number(y.service === last) - Number(x.service === last) || (x.to - x.from) - (y.to - y.from))[0]
       if (!best) return null
-      this.of.set(r.id, best.service); this.byWay.set(way, best.service)
+      this.of.set(r.id, best.service); this.guessed.delete(r.id); this.byWay.set(way, best.service)
       return best
     }
     // Standing: which platform is not said. The one its own way uses.
-    const service = [this.of.get(r.id), this.byWay.get(way), this.services.find((s) => s.railway === r.railway && s.direction !== '' && s.direction === r.direction)]
-      .find((s) => s && stop(s, r.from) !== undefined) ?? this.anyPlatform(way, (s) => s.railway === r.railway && stop(s, r.from) !== undefined)
+    const known = [this.of.get(r.id), this.byWay.get(way), this.services.find((s) => s.railway === r.railway && s.direction !== '' && s.direction === r.direction)]
+      .find((s) => s && stop(s, r.from) !== undefined)
+    const service = known ?? this.anyPlatform(way, (s) => s.railway === r.railway && stop(s, r.from) !== undefined)
     if (!service) return null
+    if (!known) this.guessed.add(r.id)
     this.of.set(r.id, service)
-    return { service, at: stop(service, r.from)! }
+    return { service, at: stop(service, r.from)!, ...(this.guessed.has(r.id) ? { guess: true } : {}) }
   }
 
   /**

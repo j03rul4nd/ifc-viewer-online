@@ -80,7 +80,7 @@ export function buildTrainScene(features: ReadonlyArray<OsmFeature>, opts: Layer
   const ways: RailWay[] = [], platforms: P3[][] = []
   for (const f of features) {
     if (f.kind !== 'rail' || !f.ring || f.ring.length < 2) continue
-    if (f.style.railKind === 'platform') { platforms.push(lifted(f, f.ring, 0, true)); continue }
+    if (f.style.railKind === 'platform') { platforms.push(lifted(f, f.style.clearRing ?? f.ring, 0, true)); continue }
     if (f.widthM === undefined) continue
     ways.push({
       id: f.id, pts: lifted(f, f.ring, f.style.railSystem === 'tram' ? STREET_RAIL_LIFT_M : RAIL_TOP_M, false),
