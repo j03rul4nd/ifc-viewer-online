@@ -8,6 +8,32 @@ import { LANGS, type Jt } from '../projects/strings'
 import { many as manyOf } from '../round/strings'
 
 const SHEET = `
+Along the axis|A lo largo del eje|Al llarg de l'eix|Le long de l'axe|Entlang der Achse|Lungo l'asse|Ao longo do eixo|軸に沿って|沿轴线|ตามแนวแกน
+This visit|Esta visita|Aquesta visita|Cette visite|Dieser Besuch|Questa visita|Esta visita|今回の訪問|本次巡访|การเยี่ยมครั้งนี้
+The time before|La vez anterior|La vegada anterior|La fois précédente|Beim letzten Mal|La volta precedente|A vez anterior|前回|上一次|ครั้งก่อน
+It is not known where|No se sabe dónde|No se sap on|On ne sait pas où|Der Ort ist nicht bekannt|Non si sa dove|Não se sabe onde|場所は不明です|地点未知|ไม่ทราบว่าที่ไหน
+Nobody has said what it shows|Nadie ha dicho qué enseña|Ningú ha dit què mostra|Personne n'a dit ce qu'elle montre|Niemand hat gesagt, was es zeigt|Nessuno ha detto cosa mostra|Ninguém disse o que mostra|何の写真かまだ指定されていません|还没人说明拍的是什么|ยังไม่มีใครบอกว่าเป็นภาพของอะไร
+It was not looked at this time|Esta vez no se miró|Aquesta vegada no es va mirar|Pas regardé cette fois-ci|Diesmal nicht angesehen|Questa volta non è stato guardato|Desta vez não foi visto|今回は確認していません|这次没有查看|ครั้งนี้ไม่ได้ดู
+Without a note|Sin nota|Sense nota|Sans note|Ohne Notiz|Senza nota|Sem nota|メモなし|没有备注|ไม่มีบันทึก
+From (m)|Desde (m)|Des de (m)|De (m)|Von (m)|Da (m)|De (m)|始点 (m)|起点 (m)|จาก (ม.)
+To (m)|Hasta (m)|Fins a (m)|À (m)|Bis (m)|A (m)|Até (m)|終点 (m)|终点 (m)|ถึง (ม.)
+Side (m, right is more than 0)|Lado (m, la derecha es más de 0)|Costat (m, la dreta és més de 0)|Côté (m, la droite est au-dessus de 0)|Seite (m, rechts ist größer als 0)|Lato (m, la destra è sopra 0)|Lado (m, a direita é acima de 0)|横方向 (m、右が正)|横向 (m，右侧为正)|ด้านข้าง (ม. ขวาเป็นค่าบวก)
+Part|Parte|Part|Partie|Teil|Parte|Parte|部位|部位|ส่วน
+Note|Nota|Nota|Note|Notiz|Nota|Nota|メモ|备注|บันทึก
+Photos|Fotos|Fotos|Photos|Fotos|Foto|Fotos|写真|照片|ภาพถ่าย
+Note of then|Nota de entonces|Nota de llavors|Note d'alors|Damalige Notiz|Nota di allora|Nota de então|前回のメモ|当时的备注|บันทึกครั้งก่อน
+It shows|Enseña|Mostra|Elle montre|Es zeigt|Mostra|Mostra|写っているもの|拍的是|เป็นภาพของ
+What it shows|Qué enseña|Què mostra|Ce qu'elle montre|Was es zeigt|Cosa mostra|O que mostra|何の写真か|拍的是什么|เป็นภาพของอะไร
+Nobody has said it|Nadie lo ha dicho|Ningú no ho ha dit|Personne ne l'a dit|Niemand hat es gesagt|Nessuno l'ha detto|Ninguém o disse|まだ指定されていません|还没人说明|ยังไม่มีใครบอก
+Said by a person|Lo dijo una persona|Ho va dir una persona|Dit par une personne|Von einer Person gesagt|Detto da una persona|Dito por uma pessoa|人が指定しました|由人说明|มีคนบอกไว้
+It is not in the models of today|No está en los modelos de hoy|No és als models d'avui|Absent des modèles d'aujourd'hui|In den heutigen Modellen nicht vorhanden|Non è nei modelli di oggi|Não está nos modelos de hoje|今のモデルにはありません|不在现在的模型里|ไม่มีในโมเดลปัจจุบัน
+It shows this|Enseña esto|Mostra això|Elle montre ceci|Zeigt dies|Mostra questo|Mostra isto|これが写っています|拍的就是它|เป็นภาพของสิ่งนี้
+This photo shows it|Esta foto lo enseña|Aquesta foto ho mostra|Cette photo le montre|Dieses Foto zeigt es|Questa foto lo mostra|Esta foto mostra-o|この写真に写っている|这张照片拍的是它|ภาพนี้เป็นภาพของสิ่งนี้
+It does not show it|No lo enseña|No ho mostra|Elle ne le montre pas|Es zeigt es nicht|Non lo mostra|Não o mostra|写っていない|拍的不是它|ไม่ใช่ภาพของสิ่งนี้
+It is said what the photo shows|Queda dicho qué enseña la foto|Queda dit què mostra la foto|Ce que montre la photo est indiqué|Angegeben, was das Foto zeigt|È indicato cosa mostra la foto|Fica dito o que a foto mostra|何の写真かを記録しました|已说明照片拍的是什么|บอกแล้วว่าเป็นภาพของอะไร
+It is not said any more what the photo shows|Ya no se dice qué enseña la foto|Ja no es diu què mostra la foto|Ce que montre la photo n'est plus indiqué|Nicht mehr angegeben, was das Foto zeigt|Non è più indicato cosa mostra la foto|Já não se diz o que a foto mostra|何の写真かの指定を取り消しました|已取消照片说明|ยกเลิกการบอกว่าเป็นภาพของอะไรแล้ว
+Table for Excel|Tabla para Excel|Taula per a Excel|Tableau pour Excel|Tabelle für Excel|Tabella per Excel|Tabela para Excel|Excel用の表|Excel 表格|ตารางสำหรับ Excel
+Saved: the table, without the photos|Guardada: la tabla, sin las fotos|Desada: la taula, sense les fotos|Enregistré : le tableau, sans les photos|Gespeichert: die Tabelle, ohne die Fotos|Salvata: la tabella, senza le foto|Guardada: a tabela, sem as fotos|保存しました：表のみ（写真なし）|已保存：表格，不含照片|บันทึกแล้ว: ตาราง ไม่รวมภาพ
 Axis|Eje|Eix|Axe|Achse|Asse|Eixo|軸|轴线|แกน
 Go to a point of the axis|Ir a un punto del eje|Anar a un punt de l'eix|Aller à un point de l'axe|Zu einem Punkt der Achse|Vai a un punto dell'asse|Ir para um ponto do eixo|軸上の地点へ移動|前往轴线上的位置|ไปยังจุดบนแกน
 {{pk}}, on the axis|{{pk}}, en el eje|{{pk}}, a l'eix|{{pk}}, sur l'axe|{{pk}}, auf der Achse|{{pk}}, sull'asse|{{pk}}, no eixo|{{pk}}、軸上|{{pk}}，在轴线上|{{pk}} บนแกน
