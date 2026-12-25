@@ -13,6 +13,8 @@ export type Had = 'hole' | 'touch' | 'same' | 'none'
 /** What it has now. `unlike`: they were the same element and are not in the same place any more. */
 export type Has = 'cross' | 'apart' | 'unlike' | 'gone'
 
+export type Way = 'up' | 'down' | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
+
 export interface AffectedItem {
   /** The element of another discipline. `d`: index in `ClashRun.sides`. */
   x: ClashElement
@@ -26,6 +28,8 @@ export interface AffectedItem {
   gap?: number
   /** Metres `e` moved, when it kept its size. Absent: it changed in another way, or it is new. */
   moved?: number
+  /** Which way, when nearly all of it is one: up, down, or eighths of a turn from the north of the project, clockwise. In the axes of its file. */
+  way?: Way
   /** `e` did not exist before. */
   fresh?: true
   /** Names of what `x` still touches in the new version. Only when it lost a contact. */

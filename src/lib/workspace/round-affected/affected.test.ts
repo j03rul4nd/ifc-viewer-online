@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ReadElement, ReadFile } from '../round-clash/read'
 import { cross } from '../round-clash/cross'
-import { measure } from './affected'
+import { measure, wayOf } from './affected'
 import { fitsOlder, type Affected, type Lost } from './types'
 
 type V3 = [number, number, number]
@@ -28,9 +28,12 @@ const look = (old: Thing[], now: Thing[], others: Thing[], far?: V3) => measure(
 const said = (m: { items: Affected['items'] }) => m.items.map((i) => `${i.x.g} ${i.had}>${i.has} ${i.e.g}`)
 
 describe('a wall that moves 20 cm', () => {
+  it('which way: the north is at -z, and half up and half aside is no way', () => {
+    expect([[1, 0, 0], [0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, -1], [0, 1, 0], [0.02, -1, 0], [1, 1, 0]].map(wayOf)).toEqual([2, 0, 4, 6, 1, 'up', 'down', null])
+  })
   it('its pipe does not go through its hole any more, and it says how much the wall moved', () => {
     const m = look([wall()], [wall(0.2)], [pipe('a', 2.12, 2.12), pipe('far', 20, 2)])
-    expect(said(m)).toEqual(['a hole>cross wall']); expect(m.items[0]).toMatchObject({ moved: 0.2 }); expect(m.items[0].depth).toBeUndefined(); expect(m.changed).toBe(1)
+    expect(said(m)).toEqual(['a hole>cross wall']); expect(m.items[0]).toMatchObject({ moved: 0.2, way: 2 }); expect(m.items[0].depth).toBeUndefined(); expect(m.changed).toBe(1)
     expect(m.items[0].at[0]).toBeCloseTo(2.12, 1); expect(m.items[0].at[2]).toBeCloseTo(2.12, 1)
   })
   it('the same far from zero, in the coordinates of a map', () => {

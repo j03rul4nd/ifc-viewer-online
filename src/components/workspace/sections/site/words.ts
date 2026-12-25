@@ -59,7 +59,7 @@ export function sourceText(f: Fact<unknown>, t: T, lang: string): string {
 }
 
 /** Which way a photo looks, for who has the plan before them. `deg`: clockwise from the top of it. */
-export function towardsText(t: string, deg: number): string {
+export function towardsText(t: T, deg: number): string {
   switch (((Math.round(deg / 45) % 8) + 8) % 8) {
     case 0: return t('Towards the top of the plan')
     case 1: return t('Towards the top right of the plan')
