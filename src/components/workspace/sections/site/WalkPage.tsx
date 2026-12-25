@@ -51,7 +51,7 @@ export default function WalkPage({ r, like, known, home, moved, floors, floor, j
   /** The same place on another day. `with`: null when it is not looked at. */ again: { others: readonly Walked[]; with: string | null; onWith: (id: string | null) => void; onOpen: (id: string, at: string) => void; rooms: Floors; between: (other: Walked) => Between; onTell: (id: string, set: Partial<Route>, text: string) => void }
   /** The plan of the level, with the way on it. */ plan: (o: { track: Track; pick: Pick | null; onJoin?: (id: string) => void }) => React.ReactNode
 }) {
-  const { t, many } = useS(), lang = wsLocale(), [mode, setMode] = useState<'see' | 'way' | 'here' | 'turn' | 'show'>(r.legs.length ? 'see' : 'way'), [own, setOwn] = useState<Leg[] | null>(null), legs = own ?? r.legs, [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set()), [exit, setExit] = useState<string | null>(null), [note, setNote] = useState(''), [beside, setBeside] = useState(false)
+  const { t, many } = useS(), lang = wsLocale(), [mode, setMode] = useState<'see' | 'way' | 'here' | 'turn' | 'show'>(r.legs.length ? 'see' : 'way'), [own, setOwn] = useState<Leg[] | null>(null), legs = own ?? r.legs, [skipped, setSkipped] = useState<ReadonlySet<string>>(() => new Set(r.left)), [exit, setExit] = useState<string | null>(null), [note, setNote] = useState(''), [beside, setBeside] = useState(false)
   const n = r.shots.length, i = Math.max(0, r.shots.findIndex((s) => s.proof === at)), shot = r.shots[i], when = known.get(shot.proof)?.when?.value ?? ''
   const where = useMemo(() => placeAt({ ...r, legs }, joined), [r, legs, joined]), places = useMemo(() => r.shots.map((s) => where?.(s.t) ?? null), [r.shots, where])
   const heads = useMemo(() => r.shots.map((s) => known.get(s.proof)?.p.read.pano?.heading ?? null), [r.shots, known]), centres = useMemo(() => centresOf(r, heads, places.map((p) => p?.going ?? null), north), [r, heads, places, north])
@@ -69,7 +69,7 @@ export default function WalkPage({ r, like, known, home, moved, floors, floor, j
   useEffect(() => { if ((mode === 'see' || mode === 'show') && level && level.key !== floor?.key) onFloor(level.key) }, [shot.proof, level?.key, mode]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // One press after another: each one waits for the one before, and none is lost.
-  const chain = useRef(Promise.resolve<unknown>(null)), draw = (to: Leg[]): void => { setOwn(to); setNote(''); chain.current = chain.current.then(() => onTell({ legs: to, pins: pinsOn(to, r.pins) })) }
+  const chain = useRef(Promise.resolve<unknown>(null)), draw = (to: Leg[]): void => { setOwn(to); setNote(''); setSkipped(new Set()); chain.current = chain.current.then(() => onTell({ legs: to, pins: pinsOn(to, r.pins), ...(r.left?.length ? { left: [] } : {}) })) }
   const done = (): void => { void chain.current.then(() => setOwn(null)); setMode('see'); go(0) }
   // On the other level the same stair is about where it was: the second press of a double click would come back.
   const taken = useRef(0)
@@ -103,7 +103,7 @@ export default function WalkPage({ r, like, known, home, moved, floors, floor, j
     const { pins, off } = agreed(legs, r.pins, { t: between && r.shots[i + 1] ? (shot.t + r.shots[i + 1].t) / 2 : shot.t, leg: foot.leg, s: foot.end })
     void onTell({ pins }, `${t('Said')}${off ? `. ${many('{{n}} that went against it is not used any more/{{n}} that went against it are not used any more', off)}` : ''}`)
   }
-  const skip = (k: string): void => setSkipped((s) => new Set(s).add(k))
+  const skip = (...k: string[]): void => { const all = new Set([...skipped, ...k]); setSkipped(all); void onTell({ left: [...all] }) }
   // The stair is where one goes when it begins, and what is left behind when it ends: that is looked at, and not the way of the picture before.
   const footWay = foot ? (places[i]?.going ?? null) === null ? centre.deg : places[i]!.going! + (foot.end ? 180 : 0) : null, footKey = foot ? `${foot.leg}|${foot.end}|${shot.proof}` : ''
   useEffect(() => { if (footWay !== null) setLook((g) => ({ ...g, deg: (footWay + 360) % 360, up: 0 })) }, [footKey]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -160,7 +160,7 @@ export default function WalkPage({ r, like, known, home, moved, floors, floor, j
           <div className="mt-3 flex flex-wrap gap-2"><Primary className={tap} onClick={() => turnTo(false)}>{t('Turn only this picture')}</Primary><Quiet className={tap} onClick={() => turnTo(true)}>{t('Turn all the walk with it')}</Quiet><Quiet className={tap} onClick={() => setFacing(null)}>{t('Leave it')}</Quiet></div></div>
       ) : foot ? (
         <div data-testid="site-foot-ask" className="mb-4 max-w-[78ch]"><p className="text-[16px] font-medium">{foot.end ? t('At which picture does {{name}} end, in {{level}}?', { name: footName, level: whereText(footLevel) }) : t('At which picture does {{name}} begin, in {{level}}?', { name: footName, level: whereText(footLevel) })}</p><p className="mt-1 text-[14px] text-[var(--text-dim)]">{t('Move along the walk until you see it. With this, the others fall in their place.')}</p>
-          <div className="mt-3 flex flex-wrap gap-2"><Primary className={tap} onClick={() => footAt(false)}>{t('At this one')}</Primary>{i < n - 1 && <Quiet className={tap} onClick={() => footAt(true)}>{t('Between this one and the next')}</Quiet>}<Quiet className={tap} onClick={() => skip(`${foot.leg}|${foot.end}`)}>{t('I do not know')}</Quiet>{missingFeet(r).filter((f) => !skipped.has(`${f.leg}|${f.end}`)).length > 1 && <Quiet className={tap} onClick={() => setSkipped(new Set([...skipped, ...missingFeet(r).map((f) => `${f.leg}|${f.end}`)]))}>{t('Do not ask about the stairs of this walk')}</Quiet>}</div></div>
+          <div className="mt-3 flex flex-wrap gap-2"><Primary className={tap} onClick={() => footAt(false)}>{t('At this one')}</Primary>{i < n - 1 && <Quiet className={tap} onClick={() => footAt(true)}>{t('Between this one and the next')}</Quiet>}<Quiet className={tap} onClick={() => skip(`${foot.leg}|${foot.end}`)}>{t('I do not know')}</Quiet>{missingFeet(r).filter((f) => !skipped.has(`${f.leg}|${f.end}`)).length > 1 && <Quiet className={tap} onClick={() => skip(...missingFeet(r).map((f) => `${f.leg}|${f.end}`))}>{t('Do not ask about the stairs of this walk')}</Quiet>}</div></div>
       ) : doubt ? (
         <div data-testid="site-doubt-ask" className="mb-4 max-w-[78ch]"><p className="text-[15px]">{t('The picture of {{hour}} may be up to {{m}} from where it is drawn. If you know where it was, say it, and the ones beside it follow.', { hour: momentText(known.get(doubt.proof)?.when?.value ?? '', lang), m: metres(doubt.margin, lang) })}</p>
           <div className="mt-2.5 flex flex-wrap gap-2"><Quiet className={tap} onClick={() => sayPlace(r.shots.findIndex((s) => s.proof === doubt.proof))}>{t('Say where it was')}</Quiet><Quiet className={tap} onClick={() => skip(doubt.proof)}>{t('Leave it so')}</Quiet></div></div>
