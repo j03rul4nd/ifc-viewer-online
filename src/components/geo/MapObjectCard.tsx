@@ -44,7 +44,10 @@ export function factsAsText(s: ObjectSelection, say: { type: string; fact: (f: O
 export function MapObjectCard({ viewerApiRef, canEdit }: { viewerApiRef: Viewer; canEdit: boolean }) {
   const { t } = useTranslation('geo')
   const selection = useMapObjectStore((s) => s.selection)
-  const hidden = useMapObjectStore((s) => s.hidden)
+  const last = useMapObjectStore((s) => s.hidden)
+  // Shown again from the panel's own list: there is nothing left to offer back.
+  const still = useGeoStore((s) => !!last && s.hiddenFeatures.some((h) => h.id === last.id))
+  const hidden = still ? last : null
   const hosted = useMapObjectStore((s) => s.hosted)
   if (hosted || (!selection && !hidden)) return null
   return (
