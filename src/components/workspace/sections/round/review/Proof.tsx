@@ -91,7 +91,8 @@ export default function Proof({ i, input, w }: { i: ReviewItem; input: ReviewInp
   }
   // A sentence of the checker is not a value: it goes in the detail.
   const none = <span className="font-normal text-[var(--text-dim)]">{w.t('nothing')}</span>, raw = !p.field && i.was?.diff.what !== 'value', d = i.was?.diff
-  if (d?.what === 'more') return <Pair before={fmtInt(d.from)} now={fmtInt(d.to)} tags={[w.t('When it was accepted'), w.t('Now')]} />
+  // "12, and now 1" is not true when nobody can say what became of some of them: the sentence tells it.
+  if (d?.what === 'more') return d.lost ? null : <Pair before={fmtInt(d.from)} now={fmtInt(d.to)} tags={[w.t('When it was accepted'), w.t('Now')]} />
   // Of the file and of no element: what the checker found is all there is to see, in the language of the person.
   if (raw && !i.els.length) {
     const said = [...new Set(i.prints.flatMap((x) => (x.k === 'problem' && x.m ? [issueMessage(x.m, t)] : [])))]

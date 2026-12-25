@@ -147,6 +147,8 @@ describe('where it is shown', () => {
   it('a newer version of either discipline leaves it out of date, and what was decided stays', () => {
     const r = round('A2', { proposals: [p('rule'), p('waits', { clash: waits }), p('said', { clash: w }), p('done', { clash: w, done })] }), left = (...d: Delivery[]): string[] => upToDate(r, proj(...d)).proposals.map((x) => x.guid)
     expect(upToDate(r, P)).toBe(r)
+    // The same versions, and one of them is not where it was when they were crossed.
+    expect(upToDate({ ...r, still: [{ guid: 's', left: 1, of: 2, with: w.with }] }, P, true)).toMatchObject({ proposals: [{ guid: 'rule' }, { guid: 'done' }], still: [] })
     expect(left(A1, S1, A2, dl('S', 2, 7))).toEqual(['rule', 'done']); expect(left(A1, S1, A2, dl('A', 3, 7))).toEqual(['rule', 'done']); expect(left(A1, S1, A2, dl('M', 1, 7))).toHaveLength(4)
   })
   it('a round made again keeps what the search said, and does not ask for it again', () => {

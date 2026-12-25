@@ -5,7 +5,7 @@
 
 import { shapeSummary } from '../../../../lib/compare/shape-summary'
 import { shortName } from './review/say'
-import { groupsOf, lookAtChange, lookAtItem, type Look } from './view'
+import { groupsOf, isBuilt, lookAtChange, lookAtItem, partsOf, type Look } from './view'
 import type { Round, RoundChange, RoundElement, RoundItem, RoundState } from '../../../../lib/workspace/round/types'
 
 /** What a file needs and nobody builds: a hole comes with its door, a port with its pipe. In a list it goes after what is built. */
@@ -47,6 +47,7 @@ export function firstProblem(round: Pick<Round, 'items' | 'model'>, state: Round
   return null
 }
 export function firstChange(round: Pick<Round, 'model'>, kinds: readonly string[]): Look | null {
-  for (const k of kinds) for (const b of bundles(round.model.changes.filter((c) => c.kind === k), alikeChange, helperChange)) { const l = lookAtAll(b, canSeeChange); if (l) return l }
+  const all = round.model.changes, lists = partsOf(round) ? [all.filter(isBuilt), all.filter((c) => !isBuilt(c))] : [all]
+  for (const list of lists) for (const k of kinds) for (const b of bundles(list.filter((c) => c.kind === k), alikeChange, helperChange)) { const l = lookAtAll(b, canSeeChange); if (l) return l }
   return null
 }

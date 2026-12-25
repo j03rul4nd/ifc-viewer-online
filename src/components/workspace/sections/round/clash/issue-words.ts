@@ -1,11 +1,15 @@
 // How an issue made from clashes stands after a search, in words.
 
+import type { Issue } from '../../../../../lib/workspace/issues/model'
 import type { ClashWhy, IssueProposal } from '../../../../../lib/workspace/round/types'
 import type { Jt } from '../../projects/strings'
 import { fmtInt } from '../../../ui'
 import { form } from '../strings'
 import type { Created } from './create'
 import { listText } from './strings'
+
+/** An issue beside a row of crossings: only its number when it has them all. */
+export const heldText = (c: Jt, i: Pick<Issue, 'n'>, n: number, of: number): string => (n < of ? c('Issue #{{n}} has {{k}} of these {{of}}', { n: i.n, k: fmtInt(n), of: fmtInt(of) }) : c('Issue #{{n}}', { n: i.n }))
 
 /** In one line, without the reasons. */
 export function clashStand(c: Jt, p: IssueProposal): string {

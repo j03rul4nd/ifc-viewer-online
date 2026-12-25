@@ -4,6 +4,7 @@
 // with. `&only=` has the disciplines that were chosen, when all are too much;
 // `&set=` is a set that somebody saved: its versions, each where it was then.
 
+import type { FederationView } from '../federation'
 import type { FederationManifestV1, ManifestView } from '../federation-manifest'
 import { signOf } from '../evidence/positions'
 import { placesOf, valueOf, type Row } from '../evidence/rows'
@@ -37,6 +38,14 @@ export function togetherOf(project: Pick<Project, 'id' | 'name'>, versions: read
   }
 }
 
+/** The very same view, for whoever looks at it: the figures of a camera to the millimetre. */
+const seenAs = (v: FederationView): string => { const r = (l: Record<string, unknown>): unknown => Object.entries(l).sort(([a], [b]) => (a < b ? -1 : 1)), n = (l: readonly number[]): number[] => l.map((x) => Math.round(x * 1000) / 1000 + 0); return JSON.stringify([v.name, r(v.visible), r(Object.fromEntries(Object.entries(v.opacity).filter(([, o]) => o !== 1))), v.colorByDiscipline, v.camera && [n(v.camera.position), n(v.camera.target), v.camera.projection], v.sections?.map((s) => [n(s.point), n(s.normal)])]) }
+/** A project saved from the viewer took its views along, and they are still in the viewer too: the same one does not come in twice. The one to open with always does. */
+export function withoutTwins(m: FederationManifestV1, there: readonly FederationView[], views: readonly FederationView[]): FederationManifestV1 {
+  const have = new Set(there.map(seenAs)), twin = new Set(views.filter((v) => v.id !== m.presentation.activeViewId && have.has(seenAs(v))).map((v) => v.id))
+  return twin.size ? { ...m, presentation: { ...m.presentation, views: m.presentation.views.filter((v) => !twin.has(v.id)) } } : m
+}
+
 /** 'said': something was not here, and it is told already. */
 export async function openTogether(projectId: string, only: readonly string[] | null, setId?: string): Promise<'ok' | 'none' | 'said'> {
   const project = loadProjects().find((p) => p.id === projectId); if (!project) return 'none'
@@ -52,12 +61,12 @@ export async function openTogether(projectId: string, only: readonly string[] | 
   if (!files.length) return 'said'
   // The one that measured goes first: the viewer draws the others around it.
   const m = togetherOf(set ? { id: project.id, name: `${project.name} · ${set.name}` } : project, versions, look, moves)
-  const [{ restoreAndReport }, { useFederationStore }] = await Promise.all([import('../federation-restore'), import('../../stores/federationStore')])
+  const [{ restoreAndReport }, { useFederationStore }, { viewsFromManifest }] = await Promise.all([import('../federation-restore'), import('../../stores/federationStore'), import('../federation-session')])
   // The list of views is of the viewer, and the ones of this project come in each time: the ones of the last time go out.
   useFederationStore.setState((s) => ({ views: s.views.filter((v) => !v.id.startsWith(own(projectId))) }))
   // They come to see the models, that were checked already. Only for now: how they like the viewer stays as it was.
   void import('../../stores/uiStore').then(({ useUIStore }) => useUIStore.setState({ validationPanelOpen: false }))
-  await restoreAndReport(m, files, 'library')
+  await restoreAndReport(withoutTwins(m, useFederationStore.getState().views, viewsFromManifest(m)), files, 'library')
   return lost.length ? 'said' : 'ok'
 }
 type Gone = typeof import('../../components/workspace/sections/site/gone')

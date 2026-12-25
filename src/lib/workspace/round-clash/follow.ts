@@ -145,10 +145,10 @@ export function withClashes(r: Round, mine: readonly IssueProposal[], searched: 
   return { ...rest, searched, ...(still.length ? { still: [...still] } : {}), proposals: [...next, ...r.proposals.filter((p) => !have.has(p.guid) && (!p.clash || p.done))] }
 }
 
-/** Without what a later version of either discipline has left out of date: another search has to say it. The same round when there is nothing of that. */
-export function upToDate(r: Round, p: Project): Round {
+/** Without what a later version of either discipline has left out of date, or all that a search said when a model is not where it was then (`moved`): another search has to say it. The same round when there is nothing of that. */
+export function upToDate(r: Round, p: Project, moved = false): Round {
   const own = latestIn(p, r.stream)?.id === r.id
-  const ok = (x: IssueProposal): boolean => !x.clash || !!x.done || ((own || !x.clash.why?.['not-searched']) && Object.entries(x.clash.with).every(([s, id]) => (latestIn(p, s)?.id ?? '') === id))
-  const now = (x: ClashStill): boolean => Object.entries(x.with).every(([s, id]) => (latestIn(p, s)?.id ?? '') === id)
+  const ok = (x: IssueProposal): boolean => !x.clash || !!x.done || (!moved && (own || !x.clash.why?.['not-searched']) && Object.entries(x.clash.with).every(([s, id]) => (latestIn(p, s)?.id ?? '') === id))
+  const now = (x: ClashStill): boolean => !moved && Object.entries(x.with).every(([s, id]) => (latestIn(p, s)?.id ?? '') === id)
   return r.proposals.every(ok) && (r.still ?? []).every(now) ? r : { ...r, proposals: r.proposals.filter(ok), ...(r.still ? { still: r.still.filter(now) } : {}) }
 }

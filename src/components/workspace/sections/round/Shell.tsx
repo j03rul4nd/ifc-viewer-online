@@ -103,8 +103,8 @@ function useTall(on: boolean): [(e: HTMLElement | null) => void, number] {
     if (!e || typeof ResizeObserver === 'undefined') return
     seen.current = new ResizeObserver(() => setTall(e.offsetHeight)); seen.current.observe(e)
   }, [])
-  // For the keyboard: what it reaches stays over the bar (the shell adds it to the margins of the focus).
-  useEffect(() => { document.documentElement.style.setProperty('--dock', `${on ? tall : 0}px`); return () => { document.documentElement.style.removeProperty('--dock') } }, [on, tall])
+  // For the keyboard: what it reaches stays over the bar (the shell adds it to the margins of the focus). And for what sticks to the end of the screen, that stands over it.
+  useEffect(() => { document.documentElement.style.setProperty('--dock', `${on ? tall + 12 : 0}px`); return () => { document.documentElement.style.removeProperty('--dock') } }, [on, tall])
   return [ref, tall]
 }
 
