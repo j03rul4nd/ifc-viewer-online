@@ -68,8 +68,8 @@ export function drawTank(s: TankSoup, x: number, y: number, r: number, H: number
     const deck = H * (0.42 + 0.48 * own(2)), rim = Math.min(2.6, r * 0.12)
     const inner = ring(r - 0.12), depth = H - deck
     for (let i = 0; i < n; i++) {
-      const p = inner[i], q = inner[(i + 1) % n], m = [x - (p[0] + q[0]) / 2, y - (p[1] + q[1]) / 2], l = Math.hypot(m[0], m[1]) || 1, w = [m[0] / l, m[1] / l, 0]
-      s.tri([p[0], p[1], H], [q[0], q[1], H], [q[0], q[1], deck], w, w, w, 0.62); s.tri([p[0], p[1], H], [q[0], q[1], deck], [p[0], p[1], deck], w, w, w, 0.62)
+      const p = inner[i], q = inner[(i + 1) % n], v = (k: P): number[] => [(x - k[0]) / r, (y - k[1]) / r, 0], vp = v(p), vq = v(q)
+      s.tri([p[0], p[1], H], [q[0], q[1], H], [q[0], q[1], deck], vp, vq, vq, 0.62); s.tri([p[0], p[1], H], [q[0], q[1], deck], [p[0], p[1], deck], vp, vq, vp, 0.62)
     }
     band(0, TAU, n, r - 0.12, r, () => H, 0, 1.02)
     band(0, TAU, n, r - 0.5, r - 0.12, () => deck + 0.32, 0, 0.32)

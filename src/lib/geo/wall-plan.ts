@@ -24,7 +24,7 @@ export interface WallSpec {
   heightM: number
   /** Coping: how far it hangs over each face, and how deep it is. */
   coping?: { overM: number; deepM: number; tone: C }
-  /** Real posts, metres apart, as wide as this and this much higher than the wall. */
+  /** Real posts, metres apart, as wide as this and this much higher than the wall. Railings and mesh have theirs in the shader. */
   posts?: { everyM: number; wideM: number; overM: number; tone: C }
   merlons?: boolean
   glass?: boolean
@@ -50,13 +50,13 @@ export function wallSpec(style: Pick<FeatureStyle, 'barrier' | 'barrierHeightM' 
   if (kind === 'city_wall') return { pattern: 'stone', tone: [0.45, 0.37, 0.26], thickM: 1.6, heightM: h(own), merlons: h(own) >= 4, coping: { overM: 0.02, deepM: 0.12, tone: [0.45, 0.38, 0.28] }, estimated }
   if (kind === 'fence') {
     const tall = h(own)
-    if (/chain|mesh|barbed|electric|\bwire\b/.test(said)) return { pattern: 'chain', tone: GALVA, thickM: 0.05, heightM: h(2), posts: { everyM: 3, wideM: 0.06, overM: 0.03, tone: GALVA }, estimated }
+    if (/chain|mesh|barbed|electric|\bwire\b/.test(said)) return { pattern: 'chain', tone: GALVA, thickM: 0.05, heightM: h(2), estimated }
     if (/split_rail|pole|post|ranch|paling_open/.test(said)) return { pattern: 'rails', tone: TIMBER, thickM: 0.1, heightM: style.barrierHeightM ?? Math.min(tall, 1.15), posts: { everyM: 2.4, wideM: 0.12, overM: 0.08, tone: TIMBER }, estimated }
     if (/glass/.test(said)) return { pattern: 'plain', tone: [0.55, 0.66, 0.66], thickM: 0.03, heightM: style.barrierHeightM ?? Math.min(tall, 1.3), glass: true, posts: { everyM: 1.5, wideM: 0.05, overM: 0.02, tone: GALVA }, estimated }
     if (/corrugated|sheet|panel_metal/.test(said)) return { pattern: 'sheet', tone: [0.42, 0.45, 0.46], thickM: 0.06, heightM: h(2), estimated }
     if (/wood|panel|paling|picket|bamboo|wattle/.test(said) && !/railing/.test(said)) return { pattern: 'boards', tone: TIMBER, thickM: 0.06, heightM: tall, posts: { everyM: 2.4, wideM: 0.1, overM: 0.05, tone: TIMBER }, estimated }
     if (/concrete/.test(said)) return { pattern: 'precast', tone: CONCRETE, thickM: 0.14, heightM: tall, coping: { ...cope, overM: 0.02 }, estimated }
-    return { pattern: 'railing', tone: IRON, thickM: 0.04, heightM: tall, posts: { everyM: 2.5, wideM: 0.055, overM: 0.06, tone: IRON }, estimated }
+    return { pattern: 'railing', tone: IRON, thickM: 0.04, heightM: tall, estimated }
   }
   // Walls. What it is made of: its tags, else the usual one.
   if (/noise|acoustic|sound/.test(said)) {

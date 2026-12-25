@@ -150,8 +150,11 @@ export function* wallLayerSteps(features: ReadonlyArray<OsmFeature>, opts: Stree
   }
   if (count === 0) return null
   const geo = new THREE.BufferGeometry()
+  yield
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3))
+  yield
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setAttribute('aWall', new THREE.Float32BufferAttribute(wall, 4)); geo.setAttribute('aLevel', new THREE.Float32BufferAttribute(level, 1))
+  yield
   geo.computeBoundingSphere()
   const mesh = new THREE.Mesh(geo, createWallMaterial()), group = L.group('osm-barriers')
   mesh.name = 'osm-barriers'

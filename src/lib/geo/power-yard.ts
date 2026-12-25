@@ -135,7 +135,7 @@ export function planYard(id: string, ring: ReadonlyArray<P>, kv: number | undefi
   return out
 }
 
-const STEEL: C = [0.44, 0.46, 0.47], PORCELAIN: C = [0.27, 0.15, 0.10], GREY: C = [0.42, 0.44, 0.44], CAP: C = [0.50, 0.52, 0.53], PAD: C = [0.50, 0.49, 0.46], TANK: C = [0.36, 0.41, 0.40], FIN: C = [0.30, 0.35, 0.34]
+const STEEL: C = [0.44, 0.46, 0.47], PORCELAIN: C = [0.15, 0.095, 0.075], GREY: C = [0.42, 0.44, 0.44], CAP: C = [0.50, 0.52, 0.53], PAD: C = [0.50, 0.49, 0.46], TANK: C = [0.36, 0.41, 0.40], FIN: C = [0.30, 0.35, 0.34]
 
 /** A ribbed column of porcelain. */
 function column(b: ShapeBuilder, x: number, y: number, r: number, z0: number, z1: number, ribs = 5, sides = 7): void {
