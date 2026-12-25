@@ -64,7 +64,7 @@ describe('the lanes', () => {
     const f = parseOsmFeatures({ elements: [row(1, 0), row(2, 13.5), row(3, 27)] })
     expect(f.map((x) => x.style.lane?.tone)).toEqual([f[0].style.lane!.tone, f[0].style.lane!.tone, f[0].style.lane!.tone])
     expect(f[0].style.roofShape).toBe('gabled')
-    expect(f[0].style.lane!.front.y).toBeLessThan(-0.9)
+    expect(f[0].style.lane!.front!.y).toBeLessThan(-0.9)
     expect(f[0].height.estimated).toBe(true)
   })
   it('is not blocks of flats with the sun between them, nor two houses, nor what has a height', () => {
