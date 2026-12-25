@@ -45,9 +45,15 @@ function separated(axis: V3, A: ArrayLike<number>, ai: number, B: ArrayLike<numb
   return maxA <= minB + eps || maxB <= minA + eps
 }
 
+/** Thinner than this (metres) a triangle is a line: three points in a row, that some files are full of. */
+const NO_SURFACE = 1e-5
+const flat = (n: V3, e: V3[]): boolean => dot(n, n) <= NO_SURFACE * NO_SURFACE * Math.max(dot(e[0], e[0]), dot(e[1], e[1]), dot(e[2], e[2]))
+
 /**
  * Do triangle A (at A[ai..ai+8]) and triangle B (at B[bi..]) interpenetrate?
  * Overlaps thinner than `eps` (touching faces, shared edges) are not clashes.
+ * A triangle without a surface crosses nothing: no axis can tell it from another
+ * one like it, metres away, and its edges are also of the faces next to it.
  */
 export function triTriIntersect(A: ArrayLike<number>, ai: number, B: ArrayLike<number>, bi: number, eps = TOUCH_EPS): boolean {
   for (let k = 0; k < 3; k++) {
@@ -56,6 +62,7 @@ export function triTriIntersect(A: ArrayLike<number>, ai: number, B: ArrayLike<n
   }
   cross(na, ea[0], ea[1])
   cross(nb, eb[0], eb[1])
+  if (flat(na, ea) || flat(nb, eb)) return false
   if (separated(na, A, ai, B, bi, eps)) return false
   if (separated(nb, A, ai, B, bi, eps)) return false
   for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
