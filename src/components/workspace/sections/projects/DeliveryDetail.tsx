@@ -1,7 +1,8 @@
 // One delivery: does it meet what the project asks, what failed and where,
 // and the file itself (kept in Files) to open in 3D or download.
 
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
+import { page } from '../../page'
 import { useTranslation } from 'react-i18next'
 import { issueMessage } from '../../../../lib/issue-message'
 import { Danger, Dialog, Field, Primary, Quiet, inputClass, fmtInt, scoreColor } from '../../ui'
@@ -24,10 +25,10 @@ import { useJ } from './strings'
 import { useRoundOn } from '../round/on'
 import { dropRounds } from '../../../../lib/workspace/round/store'
 import { isSiteOn } from '../../../../lib/evidence/flag'
-import { dropSiteModels } from '../../../../lib/evidence/store'
+import { dropSiteModels, useProofCount } from '../../../../lib/evidence/store'
 import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
 
-const InSets = lazy(() => import('../site/InSets'))
+const InSets = page(() => import('../site/InSets'))
 
 export function VerdictLine({ project, d }: { project: Project; d: Delivery }) {
   const j = useJ()
@@ -66,6 +67,7 @@ export default function DeliveryDetail({ project, d, onClose, onView, onCompare 
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
   const saveNote = (): void => { if (note.trim() !== (d.note ?? '')) setFailed(!changeProjects((l) => setDeliveryNote(l, project.id, d.id, note))) }
+  const photos = useProofCount(project.id)
   const remove = (): void => {
     if (!sure) { setSure(true); return }
     if (!changeProjects((l) => removeDelivery(l, project.id, d.id))) { setFailed(true); return }
@@ -118,6 +120,7 @@ export default function DeliveryDetail({ project, d, onClose, onView, onCompare 
       <p className="mt-4 text-[12px] text-[var(--text-dim)]">{j('File fingerprint (SHA-256)')}<span className="block font-mono text-[12px] text-[var(--text-faint)] break-all select-all">{d.sha256}</span></p>
       {/* Away from the buttons of every day. */}
       <div className="mt-5 pt-4 border-t border-[var(--border)] flex flex-wrap items-center gap-x-3 gap-y-2">
+        {sure && photos > 0 && <span role="status" className="text-[13px] text-[var(--text-dim)]">{j('The photos and plans of the site stay in the project.')}</span>}
         <Danger onClick={remove}>{sure ? j('Press again to delete') : j('Delete this delivery')}</Danger>
         {sure && round && isSiteOn() && <Suspense fallback={null}><InSets project={project} d={d} /></Suspense>}
         {sure && <p role="status" className="flex-1 basis-[220px] text-[12.5px] text-[var(--text-dim)]">{j('This delivery and its score are removed. The IFC file stays in Files.')}</p>}

@@ -2,7 +2,8 @@
 // version (anywhere), the question about it, and the bar that says how it goes
 // while the person does something else. Loaded only when the round is on.
 
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { bringAhead, page } from '../../page'
 import { X } from 'lucide-react'
 import { Quiet } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
@@ -25,7 +26,7 @@ import AnswerHost from './send/AnswerHost'
 import { many, useR } from './strings'
 
 /** No dragover for this long: the files left the window, or were dropped. */
-const SetDialog = lazy(() => import('../site/SetDialog'))
+const SetDialog = page(() => import('../site/SetDialog'))
 const GONE_MS = 700
 
 /** The project whose page, or whose photos, are on screen: what is dropped there is for it, also on the margin of the page. */
@@ -149,6 +150,8 @@ export default function RoundShell() {
   const note = (id: number): void => { stayed.current.set(id, location.pathname) }
 
   useEffect(() => { for (const l of lines) if (l.state === 'working' && !stayed.current.has(l.id)) note(l.id) }, [lines])
+  // The pages of the round and of the site, while there is network.
+  useEffect(() => bringAhead(), [])
   useEffect(() => { void resumeSearch(); void watchCuts(session, (x) => { session.lost(x.lost); if (x.saved.length) searchArrived(x.saved) }) }, [])
   useEffect(() => onLineDone((l, idle) => {
     const from = stayed.current.get(l.id)

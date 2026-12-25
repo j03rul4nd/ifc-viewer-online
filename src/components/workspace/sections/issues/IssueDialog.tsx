@@ -1,7 +1,8 @@
 // One issue: what it is, who has it, the views and elements it is about, what
 // the newest delivery says, and the conversation.
 
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
+import { page } from '../../page'
 import { Banner, Danger, Dialog, Dot, Field, Primary, Quiet, SectionLabel, inputClass } from '../../ui'
 import { useTeamTx } from '../team/i18n'
 import { FixSuggestion } from '../team/TeamIssues'
@@ -15,8 +16,8 @@ import { AssigneeField, CheckLine, PersonField, PrioritySelect, dayText, momentT
 
 const SHOWN = 30
 // Only with the round on.
-const StoryOfIssue = lazy(() => import('../round/history/StoryLink').then((m) => ({ default: m.StoryOfIssue })))
-const Talk = lazy(() => import('../round/send/Talk')), Notes = lazy(() => import('../round/send/Talk').then((m) => ({ default: m.Notes })))
+const StoryOfIssue = page(() => import('../round/history/StoryLink').then((m) => ({ default: m.StoryOfIssue })))
+const Talk = page(() => import('../round/send/Talk')), Notes = page(() => import('../round/send/Talk').then((m) => ({ default: m.Notes })))
 
 export default function IssueDialog({ issue: i, issues, projects, check, can3d, onView, onClose }: {
   issue: Issue; issues: readonly Issue[]; projects: readonly Project[]; check?: Check; can3d: boolean; onView: (viewpoint?: string) => void; onClose: () => void

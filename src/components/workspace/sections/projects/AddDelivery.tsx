@@ -2,7 +2,8 @@
 // the delivery before it and saved. One file at a time (two engines at once is
 // how a phone tab dies); leaving the page stops the check and adds nothing.
 
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
+import { page } from '../../page'
 import { Upload } from 'lucide-react'
 import { Quiet } from '../../ui'
 import { wsLocale } from '../../i18n'
@@ -14,7 +15,7 @@ import { useJ } from './strings'
 import { useRoundOn } from '../round/on'
 import { session } from '../round/session'
 
-const DropText = lazy(() => import('../round/DropText'))
+const DropText = page(() => import('../round/DropText'))
 
 export type AddState = { phase: Phase; pct: number; name: string } | null
 

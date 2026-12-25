@@ -21,9 +21,22 @@ if (typeof addEventListener === 'function') addEventListener('storage', (e) => {
 
 export function took(deliveryId: string, who: string, how: How, at = new Date().toISOString(), before = ''): void {
   const all = read(), next: All = { ...all, [deliveryId]: { ...all[deliveryId], [personKey(who)]: { at, how, ...(before ? { before } : {}) } } }
+  keep(next)
+}
+function keep(next: All): void {
   mem = Object.fromEntries(Object.entries(next).sort(([, a], [, b]) => newest(b).localeCompare(newest(a))).slice(0, MAX))
   try { localStorage.setItem(KEY, JSON.stringify(mem)) } catch { /* remembered until the page closes */ }
   tell()
+}
+/** For a copy of the work (../projects/backup): what was taken to whom, of these versions. */
+export const copiedOf = (deliveryIds: readonly string[]): All => { const all = read(); return Object.fromEntries(deliveryIds.flatMap((id) => (all[id] ? [[id, all[id]]] : []))) }
+const isTaken = (v: unknown): v is Taken => { const t = v as Taken; return !!t && typeof t === 'object' && typeof t.at === 'string' && t.at.length < 40 && ['message', 'mail', 'bcf'].includes(t.how) }
+export const readCopied = (v: unknown, known: ReadonlySet<string>): All => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).flatMap(([id, l]) => { const ok = known.has(id) && l && typeof l === 'object' ? Object.entries(l as object).filter((e): e is [string, Taken] => isTaken(e[1])) : []; return ok.length ? [[id, Object.fromEntries(ok)]] : [] }))
+/** Of the same person and version, the last time holds. */
+export function joinCopied(there: All): void {
+  const all = read(), next: All = { ...all }
+  for (const [id, l] of Object.entries(there)) next[id] = Object.fromEntries([...Object.entries(l), ...Object.entries(all[id] ?? {})].sort(([, a], [, b]) => String(a?.at).localeCompare(String(b?.at))))
+  keep(next)
 }
 const NONE: Record<string, Taken> = {}
 export const takenIn = (deliveryId: string): Record<string, Taken> => (mem ??= read())[deliveryId] ?? NONE

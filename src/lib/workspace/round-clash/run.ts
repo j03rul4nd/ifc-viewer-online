@@ -10,7 +10,7 @@ import { isSiteOn } from '../../evidence/flag'
 import { localCdeStore } from '../cde/store'
 import { lostIn } from '../issues/model'
 import { allIssues } from '../issues/store'
-import { officialOf, officialStreams } from '../projects/lines'
+import { officialOf, officialStreams, partName, tradeOf } from '../projects/lines'
 import { latestIn, previous, streamOf, type Delivery, type Project } from '../projects/model'
 import { keptFile } from '../projects/store'
 import { MAX_AFFECTED, type Affected } from '../round-affected/types'
@@ -19,6 +19,7 @@ import type { Seen } from './follow'
 import { joined } from './pairs'
 import { sameSigns } from './place'
 import type { ReadFile } from './read'
+import { chainDiscipline, strangerName } from '../round/intake'
 import { keepClashRun } from './store'
 import { CLASH_RUN_VERSION, type ClashRun, type ClashSeat, type ClashSide } from './types'
 
@@ -103,11 +104,17 @@ export async function seatsFor(project: Project, l: readonly Delivery[], signal:
   } catch (e) { if (signal?.aborted) throw e; return new Map() }
 }
 
+/** A version as one side of a search, called as the project calls it: a part that stands beside the first model is of its discipline, unless nobody knows what it is. */
+export function sideOf(p: Project, d: Delivery): ClashSide {
+  const s = streamOf(d), stranger = strangerName(p, s), t = tradeOf(s) || stranger ? 'X' : chainDiscipline(p), name = stranger || partName(p, s)
+  return { deliveryId: d.id, stream: s, label: d.label, fileName: d.fileName, ...(t !== 'X' ? { t } : {}), ...(name ? { name } : {}) }
+}
+
 /** The files of these versions, one after another, each in its worker. The ones that could not be read are named. `look`: with whom each one is seated; all of them if nothing is said. */
 export async function readAll(project: Project, versions: readonly Delivery[], say: Tell, signal: AbortSignal | undefined, look: readonly Delivery[] = versions): Promise<{ found: FoundFile[]; notChecked: ClashRun['notChecked']; seats: Awaited<ReturnType<typeof seatsFor>> }> {
   const notChecked: ClashRun['notChecked'] = [], found: FoundFile[] = []
   for (const d of versions) {
-    const side: ClashSide = { deliveryId: d.id, stream: streamOf(d), label: d.label, fileName: d.fileName }
+    const side = sideOf(project, d)
     const kept = await keptFile(d.fileId), blob = kept ? await localCdeStore.getBlob(kept.id) : null
     if (!blob) notChecked.push({ side, why: 'no-file' })
     else if (blob.size > MAX_FILE) notChecked.push({ side, why: 'too-big' })

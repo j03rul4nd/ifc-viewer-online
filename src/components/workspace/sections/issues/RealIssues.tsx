@@ -1,7 +1,8 @@
 // The user's own issues: the list, with what is late first and what the newest
 // delivery has already fixed on top. Kept in this browser (lib/workspace/issues).
 
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { page } from '../../page'
 import { Banner, DataList, Empty, Head, NAV_EVENT, Panel, Primary, Quiet, Tabs, inputClass } from '../../ui'
 import { useTeamTx } from '../team/i18n'
 import { useJ } from '../projects/strings'
@@ -25,8 +26,8 @@ import { wsLocale } from '../../i18n'
 import { CheckLine, DueText, StatusChip, goToIssue, numberFromUrl, priorityText, saveBlob, statusText, useChecks } from './shared'
 
 // Only with the round on.
-const ClashIssueView = lazy(() => import('../round/ClashIssueView'))
-const SaidLine = lazy(() => import('../round/send/Talk').then((m) => ({ default: m.SaidLine })))
+const ClashIssueView = page(() => import('../round/ClashIssueView'))
+const SaidLine = page(() => import('../round/send/Talk').then((m) => ({ default: m.SaidLine })))
 
 /** Where its elements are. With the round on, an issue of the structure is not looked for in the façade that came after. */
 const place = (i: Issue, projects: readonly Project[], round: boolean): string => (round && i.origin && i.projectId ? `${i.projectId}/${originStream(i.origin, projects.find((p) => p.id === i.projectId))}` : i.projectId ?? '')

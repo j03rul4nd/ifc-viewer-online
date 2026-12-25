@@ -1,6 +1,7 @@
 import { beforeEach, expect, it } from 'vitest'
 import { backupDue, lastBackup, markBackup } from './last-backup'
-import { makeBackup, restoreBackup } from './backup'
+import { loadCompanyBrand, saveCompanyBrand } from '../../brand/company-brand'
+import { makeBackup, onlyProject, restoreBackup } from './backup'
 import { createProject } from './model'
 import { changeProjects } from './store'
 
@@ -31,4 +32,11 @@ it('restoring on an empty browser counts as a copy of that day; over other work 
   localStorage.clear(); changeProjects((l) => createProject(l, { ...form, name: 'Other' })[0])
   await restoreBackup(text)
   expect(lastBackup()).toBeNull()
+})
+it('the name and the logo of the company go in the copy of everything, and never over the ones of here, nor in the copy of one project', async () => {
+  const form = { name: 'Library', client: '', discipline: '', check: { kind: 'health' } } as unknown as Parameters<typeof createProject>[1]
+  changeProjects((l) => createProject(l, form)[0]); saveCompanyBrand({ name: 'Studio Ivorra', accent: '#112233' })
+  const b = await makeBackup(), text = JSON.stringify(b); expect(b.brand?.name).toBe('Studio Ivorra'); expect('brand' in onlyProject(b, b.projects[0].id)).toBe(false)
+  saveCompanyBrand({ name: 'Another' }); await restoreBackup(text); expect(loadCompanyBrand()?.name).toBe('Another')
+  saveCompanyBrand(null); await restoreBackup(text); expect(loadCompanyBrand()).toMatchObject({ name: 'Studio Ivorra', accent: '#112233' })
 })

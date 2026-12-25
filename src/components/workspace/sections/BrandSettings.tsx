@@ -52,7 +52,8 @@ export default function BrandSettings({ go, plan }: {
   const save = async () => {
     if (live) {
       const r = form.logo ? await paidApi.setBranding(form.logo) : await paidApi.clearBranding()
-      if (!r.ok) { setErr(tx('Could not save: {{error}}. Nothing changed.', { error: why(r.error.code) })); return }
+      // A server that does not keep brands yet is no reason to lose it: the reports take it from this browser.
+      if (!r.ok && r.error.code !== 'service_disabled' && r.error.code !== 'cloud_disabled') { setErr(tx('Could not save: {{error}}. Nothing changed.', { error: why(r.error.code) })); return }
     }
     const clean = saveCompanyBrand(form)
     setStudioBrand({ logo: clean?.logo ?? null, ...(clean?.name ? { studio: clean.name } : {}) })

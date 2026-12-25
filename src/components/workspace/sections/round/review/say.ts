@@ -295,7 +295,7 @@ export function gapsOf(c: Checked, run: ClashRun | null, project: Project, unrea
     for (const [a, b] of run.apart ?? []) put(w.t('{{a}} and {{b}} do not meet anywhere: that says nothing about their clashes.', { a: name(a), b: name(b) }))
     const loose = looseSides(run), list = (l: readonly number[]): string => listText(lang, l.map(name))
     if (loose.out.length) put([w.t('Out of their place, so their clashes are not worth anything: {{list}}.', { list: list(loose.out) }), c.clashes.out ? w.n('{{n}} group is not asked about until they are together./{{n}} groups are not asked about until they are together.', c.clashes.out) : ''].filter(Boolean).join(' '), 'seats')
-    if (loose.unsure.length) put(w.t('Not known if they fit with the others, so their clashes say nothing yet: {{list}}.', { list: list(loose.unsure) }), 'seats', true)
+    if (loose.unsure.length) put(w.t('Not known if they fit with the others, so their clashes still have to be confirmed: {{list}}.', { list: list(loose.unsure) }), 'seats', true)
     if (run.cut) put(w.t('There were too many clashes to keep them all.'))
   }
   if (c.waiting) put(w.n('{{n}} issue about clashes waits for a search./{{n}} issues about clashes wait for a search.', c.waiting), 'search')

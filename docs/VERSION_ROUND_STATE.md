@@ -11,23 +11,28 @@ What it changes (decided by me, with the reason): **closing and polishing goes b
 
 The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
 
-## WHERE IT IS (25 Dec, 04:45)
-**main `1175d37ea` (the 3D city) is inside all six branches**, without conflicts. It brings one library, `clipper-lib` 6.4.2: it is copied into `node_modules` of `-ronda`, `-obra` and `-mapa` (`-lugares` links to the last one). Nothing was installed in the shared folder.
+## WHERE IT IS (25 Dec, 08:05)
+main `1175d37ea` (the 3D city) is inside all the branches.
 
 | Branch (draft PR) | Worktree | State |
 |---|---|---|
 | `feat/version-round` (#999) | `-ronda`, 3470 (Joel's) | Batch 2, closed |
 | `feat/site-evidence` (#1021), `-2` (#1029) | none | OBRA-1 and OBRA-2, closed without passing |
-| `feat/site-evidence-3` (#1030) | `-ronda-obra` | Steps 1 to 4. The faults of the second exam are fixed; nobody new has looked since |
-| `feat/site-evidence-4` (#1034) | `-ronda-lugares`, 3492 (mine) | Step 5, the station. The faults of the second exam are fixed; nobody new has looked since |
-| `feat/site-evidence-5` (#1036) | `-ronda-mapa` | On top of all: pass a project whole, Team, account pages |
+| `feat/site-evidence-3` (#1030) | `-ronda-obra`, 3493 (mine) | Steps 1 to 4. Third exam: 2,3,3,3,3,3,3. All it found is fixed except the small ones below. **A fourth exam is due** |
+| `feat/site-evidence-4` (#1034) | `-ronda-lugares`, 3492 (mine) | Step 5, the station. Third exam: 2,3,2,3,3,2,3. Fixed; the picture of a walk and its plan fit on one phone screen. **A new exam is due** |
+| `feat/site-evidence-5` (#1036) | `-ronda-mapa` | Pass a project whole, Team, account pages |
+| **`feat/workspace-door`** (#1039) | `-ronda-puerta`, 3498 (mine) | **The top, and this file is newest here** |
 | `fix/pricing-says-what-works` (#1035), `fix/support-really-sends` (#1037) | `-precios`, none | Wait for Joel |
 
-- **No agents alive.** Worktrees `-ronda-fallos-a` and `-b` are gone (joined).
-- New tonight on `-4`: the day the model comes, the page asks to lay the old drawings on it, and what was put on them can go along (`carry.ts`, `CarryAsk.tsx`). Walked in the browser with the station: two photos landed 30 to 60 cm from the pillars they were pressed on, with sheets pressed from afar; undo and again, the same numbers.
-- **Running:** types and all the tests of `-5` with main inside (`types-mapa.txt`, `full-1..12.txt` in the scratchpad).
-- **Next, in order:** read them; push the six branches; build `-5`; new fixed copy on **3478**; three new examiners (`rev-final/salma3-brief.md`, `walk3-brief.md`, `ivan-brief.md`: "would I pay?"); fix, worst first.
-- `ifc-source.test.ts > releases convert` fails only with the computer loaded.
+- **"Would I pay?" (Ivan, 149 euros): No; marks 2,3,3,3,4,3,2.** The exam is in `ronda-avances/examenes/pagaria-149-ivan.md`. Done without a server: points 2 to 9 and the small ones. Point 1, five people on the same project at the same time, needs a server and Joel's yes; the plan page says so.
+- New on the door branch since that exam: the client's page counts open issues; the quality page says it only judges data; a copy takes the messages with it; pages arrive ahead for a day without network (`workspace/page.tsx`); **minutes of the whole project** with pictures (`round-send/project-minutes.ts`, `?tab=minutes`); **the ones of the same matter are decided together** (`decide/matter.ts`); a day for the one-click "give it to"; the plan page says what works today and what happens if one stops paying; the tools with made-up data are out of the menu of who has projects.
+- Noted and not done: direction in the engineer's list; a hole redrawn in place counts +1/-1; "Save as a project" only in Scene; leaving "Affected" closed means searching again.
+- **Proven without network** (25 Dec, 07:58, built copy, real browser): the pages, the photos and the plan stay; with the network cut before the plan was read it says so, and makes it by itself when it is back.
+- **Joel's link, 3478, is `$S/paso9`.** 3479 is mine, for checks.
+- **Alive (08:00): two examiners on 3478**, `ivan2` (3484, "would I pay?") and `walk4` (3486, several models); reports in `$S/rev-final/<role>.md`. Then `salma4` (3485, brief written) on the build of 08:00 (`$S/paso10`). Do not launch them again.
+- **Next, in order:** what they find, worst first; save the exams in `ronda-avances/examenes/`; marks on the progress page. When nothing important is left: step 6 of CONTRATO-5-6-7.
+- Tests that fall only by their five seconds with the computer loaded are of `main`: repeat them alone with `--testTimeout=60000`.
+- Drafts for selling, for Joel, out of the repository: `ronda-avances/venta/`.
 
 ## THE ORDER NOW (Joel, 24 Dec, about 17:25). It rules over every older one
 1. **Close OBRA-2.** Finish the versions of a plan. Long works, starting without a model and stacked floors are **no longer there** (they went to OBRA-5). One new person walks the photos and the map once; what is false or loses data is fixed.

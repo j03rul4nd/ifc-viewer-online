@@ -65,6 +65,7 @@ import WelcomeView from './components/WelcomeView'
 import type { Placing } from './lib/evidence/fit'
 import { togetherIn } from './lib/workspace/together-url'
 import { isPricingPreview } from './lib/pricing/pricing-preview'
+import { isWorkspaceOpen } from './lib/pricing/door'
 import DashboardView from './components/dashboard/DashboardView'
 import AdminView from './components/dashboard/AdminView'
 import { isAccountEnabled, isConnectOpen, openFeatureRequest, useCloudAccountStore } from './stores/cloudAccountStore'
@@ -128,6 +129,8 @@ const LazySketchStudio = React.lazy(() => import('./components/sketch/SketchStud
 const LazyWorkspacePreview = React.lazy(() =>
   // Its translations travel with the route: start both downloads together. Drawn once what a browser that died had taken is back.
   Promise.all([import('./components/workspace/WorkspacePreview').then((m) => m.recover().then(() => m)), i18n.loadNamespaces('workspace')]).then(([m]) => m))
+// Who may come in: the team with its preview, or a company with its plan (lib/pricing/door).
+const LazyWorkspaceDoor = React.lazy(() => Promise.all([import('./components/workspace/Door'), i18n.loadNamespaces('workspace')]).then(([m]) => m))
 // Hidden plan landings (/plans/*) — same pricing-preview gate as the workspace.
 // The supplier's upload page (/deliver#t=…): dark until the paid backend is live.
 const LazySupplierUploadPage = React.lazy(() =>
@@ -861,7 +864,7 @@ export default function App() {
       if (rel === '/msp-global' || rel === '/msp-global/') return 'msp'
       if (rel === '/twin-builder' || rel === '/twin-builder/') return 'twin'
       if (rel === '/sketch' || rel === '/sketch/') return 'sketch'
-      if ((rel === '/workspace' || rel.startsWith('/workspace/')) && isPricingPreview()) return 'workspace'
+      if ((rel === '/workspace' || rel.startsWith('/workspace/')) && isWorkspaceOpen()) return 'workspace'
       if (rel === '/unsubscribe' || rel === '/unsubscribe/') return 'unsubscribe'
       if (isAccountEnabled() && (isBillingReturnPath(rel) || isBillingBuyPath(rel))) return 'billingReturn'
       if ((rel === '/deliver' || rel === '/deliver/') && import.meta.env.VITE_FEATURE_SUPPLIER_UPLOAD === 'true') return 'deliver'
@@ -976,7 +979,7 @@ export default function App() {
         setRoute('verify')
       } else if (rel === '/welcome' || rel.startsWith('/welcome/')) {
         setRoute('welcome')
-      } else if ((rel === '/workspace' || rel.startsWith('/workspace/')) && isPricingPreview()) {
+      } else if ((rel === '/workspace' || rel.startsWith('/workspace/')) && isWorkspaceOpen()) {
         setRoute('workspace')
       } else if ((rel === '/plans' || rel.startsWith('/plans/')) && isPricingPreview()) {
         setRoute('plans')
@@ -3394,6 +3397,7 @@ export default function App() {
     else if (path.startsWith('/sign-in')) setRoute('signin')
     else if (path.startsWith('/sign-up')) setRoute('signup')
     else if (path.startsWith('/account')) setRoute('account')
+    else if (path.startsWith('/workspace') && isWorkspaceOpen()) setRoute('workspace')
     else setRoute('landing')
   }, [])
 
@@ -5886,7 +5890,7 @@ export default function App() {
             data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <React.Suspense fallback={null}>
-              <LazyWorkspacePreview onNavigateHome={handleNavigateToLanding} />
+              <LazyWorkspaceDoor onNavigateHome={handleNavigateToLanding}><LazyWorkspacePreview onNavigateHome={handleNavigateToLanding} /></LazyWorkspaceDoor>
             </React.Suspense>
           </motion.div>
         )}

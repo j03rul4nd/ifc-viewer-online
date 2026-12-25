@@ -120,13 +120,15 @@ export function useClashT(): ClashT {
 const DISCIPLINE: Record<string, string> = { A: 'Architecture', S: 'Structure', M: 'Air conditioning', E: 'Electrical', P: 'Plumbing', F: 'Fire protection', C: 'Civil works', L: 'Landscape' }
 /** One of the models of the run: its discipline, or its file when that is not known or two have the same. */
 export function sideText(run: Pick<ClashRun, 'sides'>, d: number, tr: ClashT): string {
-  const code = (x: number): string => tradeOf(run.sides[x]?.stream ?? '') || detectDiscipline(run.sides[x]?.fileName ?? ''), mine = DISCIPLINE[code(d)]
+  const code = (x: number): string => tradeOf(run.sides[x]?.stream ?? '') || run.sides[x]?.t || detectDiscipline(run.sides[x]?.fileName ?? ''), mine = DISCIPLINE[code(d)]
   const same = run.sides.flatMap((_, x) => (code(x) === code(d) ? [x] : []))
   if (mine && same.length === 1) return tr(mine)
   // Two versions of the same one, to see what is not there any more.
   if (mine && same.every((x) => run.sides[x].stream === run.sides[d].stream)) return `${tr(mine)} ${run.sides[d].label}`
   // Two of architecture: what tells one file from the other, as everywhere else (../words).
-  const own = codesOf(same.map((x) => run.sides[x].fileName)), name = own[same.indexOf(d)]
+  const said = same.map((x) => run.sides[x].name ?? ''), known = said.every(Boolean) && new Set(said).size === said.length
+  const own = known ? said : codesOf(same.map((x) => run.sides[x].fileName)), name = own[same.indexOf(d)]
+  if (known) return [mine && tr(mine), name].filter(Boolean).join(' · ')
   return name && own.every((x) => /^\S{1,12}$/.test(x)) && new Set(own).size === own.length ? [mine && tr(mine), name].filter(Boolean).join(' · ') : run.sides[d]?.fileName ?? ''
 }
 /** The name people know it by. Of Revit's "Family:Type:1234", the type; the family when the type says nothing. Without a name, its GlobalId. */

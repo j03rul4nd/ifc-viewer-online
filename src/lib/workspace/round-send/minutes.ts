@@ -120,6 +120,8 @@ export type Block =
   | { is: 'list'; items: string[] }
   /** The first column is text and the rest are numbers. */
   | { is: 'table'; head: string[]; rows: string[][] }
+  /** One thing each, with its picture when there is one. */
+  | { is: 'cards'; items: Array<{ title: string; sub: string; picture?: string }> }
 
 const CLASS: Record<string, string> = {
   IFCWALL: 'Walls', IFCSLAB: 'Slabs', IFCDOOR: 'Doors', IFCWINDOW: 'Windows', IFCBEAM: 'Beams', IFCCOLUMN: 'Columns', IFCSTAIR: 'Stairs', IFCSTAIRFLIGHT: 'Stair flights', IFCRAMP: 'Ramps', IFCRAMPFLIGHT: 'Ramps', IFCRAILING: 'Railings', IFCROOF: 'Roofs',
@@ -152,7 +154,9 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, words?: Clas
   const list = (items: string[], max: number): void => { if (items.length) out.push({ is: 'list', items: items.length > max + 1 ? [...items.slice(0, max), tr('and {{n}} more', { n: num(items.length - max) })] : items }) }
   /** The word the review has for it: one element has one name in the whole of the minutes. */
   const up = (x: string): string => x.charAt(0).toLocaleUpperCase(lang) + x.slice(1), wordOf = (x: string): string => up(words?.cls(x) || plainClass(tr, x))
-  const first = d.before === null, c = d.counts
+  // A repeated name is seldom a fault: as in the page of the version, it is said apart and does not swell the table.
+  const names = d.cut ? undefined : d.rules.find((x) => x.rule === 'RULE_DUPLICATE_NAME' && !x.accepted), rules = d.rules.filter((x) => x !== names)
+  const first = d.before === null, c = names ? { ...d.counts, new: d.counts.new - names.new, same: d.counts.same - names.same, fixed: d.counts.fixed - names.fixed } : d.counts
 
   out.push({ is: 'title', text: tr('Minutes of {{version}}', { version: versionText(tr, d.ref) }), sub: [d.project, d.client, day(d.date, lang)].filter(Boolean).join(' · ') })
   if (d.undecided) line(n2('The review is not finished: 1 decision is left.', 'The review is not finished: {{n}} decisions are left.', d.undecided))
@@ -165,16 +169,17 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, words?: Clas
 
   head(first ? tr('Problems') : tr('Problems compared with {{before}}', { before: d.before }))
   if (first) line(d.alone ? failureText(tr, 'other-model') : tr('This is the first version: there is nothing to compare it with.'))
-  if (d.rules.length || c.new + c.same + c.fixed + d.settled > 0) {
+  if (rules.length || c.new + c.same + c.fixed + d.settled > 0) {
     const cols = first ? (['new'] as const) : (['new', 'same', 'fixed'] as const), names = { new: first ? tr('Found') : tr('New'), same: tr('Still there'), fixed: tr('Fixed') }, cells = (x: Omit<RuleRow, 'rule'>): string[] => [...cols.map((k) => num(x[k])), ...(d.settled ? [num(x.accepted)] : [])]
-    const some = d.rules.length > MAX_RULES + 1 ? d.rules.slice(0, MAX_RULES) : d.rules, rest = d.rules.slice(some.length), sum = (k: keyof Omit<RuleRow, 'rule'>): number => rest.reduce((n, x) => n + x[k], 0)
+    const some = rules.length > MAX_RULES + 1 ? rules.slice(0, MAX_RULES) : rules, rest = rules.slice(some.length), sum = (k: keyof Omit<RuleRow, 'rule'>): number => rest.reduce((n, x) => n + x[k], 0)
     out.push({ is: 'table', head: [tr('Problem'), ...cols.map((k) => names[k]), ...(d.settled ? [tr('Of them, accepted')] : [])], rows: [
       ...some.map((x) => [ruleText(tr, x.rule, lang), ...cells(x)]), ...(rest.length ? [[tr('Other problems'), ...cells({ new: sum('new'), same: sum('same'), fixed: sum('fixed'), accepted: sum('accepted') })]] : []),
-      ...(d.rules.length !== 1 || d.cut ? [[tr('Total'), ...cells({ new: c.new, same: c.same, fixed: c.fixed, accepted: d.settled })]] : []),
+      ...(rules.length !== 1 || d.cut ? [[tr('Total'), ...cells({ new: c.new, same: c.same, fixed: c.fixed, accepted: d.settled })]] : []),
     ] })
     if (d.cut) note(tr('There are more than this list can hold. The total counts them all.'))
-    if (d.rules.some((x) => x.rule === EMPTY)) note(d.emptyIn > 1 ? tr('Each piece of data left empty is counted once. The one that is missing the most is missing in {{n}} elements.', { n: num(d.emptyIn) }) : tr('Each piece of data left empty is counted once, even when many elements lack it.'))
+    if (rules.some((x) => x.rule === EMPTY)) note(d.emptyIn > 1 ? tr('Each piece of data left empty is counted once. The one that is missing the most is missing in {{n}} elements.', { n: num(d.emptyIn) }) : tr('Each piece of data left empty is counted once, even when many elements lack it.'))
   } else if (first || !c.unknown) line(first || c.gone ? tr('No problems were found in this version.') : tr('No problems were found in this version or in the one before.'))
+  if (names && names.new + names.same) note(n2('And 1 repeated name, that is seldom a fault.', 'And {{n}} repeated names, that are seldom a fault.', names.new + names.same))
   if (c.gone) note(n2('1 more is gone because its element was removed.', '{{n}} more are gone because their elements were removed.', c.gone))
   if (c.unknown) note(n2('1 more could not be compared. The end of these minutes says why.', '{{n}} more could not be compared. The end of these minutes says why.', c.unknown))
 
@@ -256,7 +261,7 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, words?: Clas
       const apart = (run.apart ?? []).filter(([a, b]) => a === at || b === at), missed = apart.map(([a, b]) => tr('{{a}} and {{b}} do not meet in space: nothing could be checked between them. One of the two may be out of place.', { a: called(sides[a]), b: called(sides[b]) }))
       const loose = looseSides(run, at), names = (l: readonly number[]): string => and(l.map((x) => called(sides[x])), lang)
       if (loose.out.length) missed.push(tr('Out of their place, so their clashes are not worth anything: {{list}}.', { list: names(loose.out) }))
-      if (loose.unsure.length) missed.push(tr('Not known if they fit with the others, so their clashes say nothing yet: {{list}}.', { list: names(loose.unsure) }))
+      if (loose.unsure.length) missed.push(tr('Not known if they fit with the others, so their clashes still have to be confirmed: {{list}}.', { list: names(loose.unsure) }))
       if (run.elsewhere) missed.push(tr('One of the models has been put in another place since the clashes were looked for.'))
       // When it meets none of the others, or nobody knows if it is with them, "no clashes" would be a lie.
       if (!run.total && apart.length + loosePairs(run).filter((x) => x.includes(at)).length === sides.length - 1) missed.forEach(line)
@@ -269,7 +274,7 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, words?: Clas
       if (others) note(n2('1 more does not touch this model: it is in the minutes of the others.', '{{n}} more do not touch this model: they are in the minutes of the others.', others))
     }
     if (missing.length) note(tr('Not checked: {{list}}.', { list: and(missing.map(called), lang) }))
-    for (const x of run.steel ?? []) if (sides[x.d]) note(n2('The reinforcement of {{name}} was not checked: 1 bar.', 'The reinforcement of {{name}} was not checked: {{n}} bars.', x.n, { name: called(sides[x.d]) }))
+    for (const x of run.steel ?? []) if (sides[x.d]) note(n2('The reinforcement of {{name}} was not checked: 1 piece.', 'The reinforcement of {{name}} was not checked: {{n}} bars and meshes.', x.n, { name: called(sides[x.d]) }))
     if (run.noShape) note(n2('In all the models, 1 element has no shape, so it is not known whether it clashes.', 'In all the models, {{n}} elements have no shape, so it is not known whether they clash.', run.noShape))
     if (run.tolerance > 0 && sides.length > 1) note(tr('Clashes of less than {{n}} mm are not counted.', { n: num(run.tolerance * 1000, 1) }))
   }
@@ -323,14 +328,16 @@ function money(d: MinutesData, tr: Tr, lang: string, out: Block[], num: (n: numb
 }
 
 /** As plain text, to paste in a mail. */
-export function minutesText(d: MinutesData, tr: Tr, lang: string, words?: ClashWords): string {
-  return minutesBlocks(d, tr, lang, words).map((b) => {
+export const minutesText = (d: MinutesData, tr: Tr, lang: string, words?: ClashWords): string => textOf(minutesBlocks(d, tr, lang, words), lang)
+export function textOf(blocks: readonly Block[], lang: string): string {
+  return blocks.map((b) => {
     switch (b.is) {
       case 'title': return `${b.text}\n${b.sub}`
       case 'head': return `\n${b.text.toLocaleUpperCase(lang)}`
       case 'small-head': return `\n${b.text}`
       case 'list': return b.items.map((x) => `- ${x}`).join('\n')
       case 'table': return b.rows.map((r) => `- ${r[0]}: ${r.length === 2 ? r[1] : r.slice(1).map((x, i) => `${b.head[i + 1]} ${x}`).join(' · ')}`).join('\n')
+      case 'cards': return b.items.map((x) => `- ${x.title}${x.sub && ` (${x.sub})`}`).join('\n')
       case 'strong': return `\n${b.text}`
       default: return b.text
     }

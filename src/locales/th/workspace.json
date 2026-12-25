@@ -295,6 +295,7 @@
   "Close-out report for the client": "รายงานปิดงานสำหรับลูกค้า",
   "Closed": "ปิดแล้ว",
   "Cloud job workers and file storage": "เวิร์กเกอร์งานคลาวด์และพื้นที่จัดเก็บไฟล์",
+  "Check a folder": "ตรวจโฟลเดอร์",
   "Cloud jobs": "งานคลาวด์",
   "Cloud jobs are paused until your plan renews or you top up. Browser tools keep working.": "งานคลาวด์หยุดชั่วคราวจนกว่าแพ็กเกจจะต่ออายุหรือคุณเติมเครดิต เครื่องมือในเบราว์เซอร์ยังใช้งานได้",
   "Cloud jobs handle what a browser can't: fixing a model and giving you a clean IFC, validating files over 200 MB, clash detection and deep geometry tests.": "งานคลาวด์ทำสิ่งที่เบราว์เซอร์ทำไม่ได้: แก้โมเดลและส่ง IFC ที่สะอาดกลับมา ตรวจไฟล์เกิน 200 MB ตรวจการชน และทดสอบรูปทรงเชิงลึก",
@@ -2109,8 +2110,6 @@
   "{{count}} open": "ค้างอยู่ {{count}} รายการ",
   "{{count}} open tasks": "งานค้างอยู่ {{count}} รายการ",
   "{{count}} open tasks_one": "งานค้างอยู่ {{count}} รายการ",
-  "{{count}} projects": "{{count}} โปรเจกต์",
-  "{{count}} projects_one": "{{count}} โปรเจกต์",
   "{{count}} scans": "สแกน {{count}} รายการ",
   "{{count}} scans_one": "สแกน {{count}} รายการ",
   "{{count}} tasks without an owner": "งานที่ไม่มีผู้รับผิดชอบ {{count}} รายการ",
@@ -2478,5 +2477,12 @@
   "Start setup": "เริ่มการตั้งค่า",
   "Versions checked": "เวอร์ชันที่ตรวจแล้ว",
   "Welcome back — {{n}} days since your last check": "ยินดีต้อนรับกลับ — {{n}} วันนับจากการตรวจครั้งล่าสุด",
-  "Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.": "โปรเจกต์ คะแนน และเครดิตของคุณยังอยู่ที่เดิม เพิ่มเวอร์ชันล่าสุดแล้วระบบจะเปรียบเทียบกับเวอร์ชันก่อนหน้า"
+  "Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.": "โปรเจกต์ คะแนน และเครดิตของคุณยังอยู่ที่เดิม เพิ่มเวอร์ชันล่าสุดแล้วระบบจะเปรียบเทียบกับเวอร์ชันก่อนหน้า",
+  "This part has not arrived: there may be no network. What you saved is still in this browser.": "ส่วนนี้ยังโหลดไม่ได้ อาจไม่มีเครือข่าย สิ่งที่คุณบันทึกไว้ยังอยู่ในเบราว์เซอร์นี้",
+  "Reload the page": "โหลดหน้าใหม่",
+  "One page with everything for your client. The link cannot be sent yet: only this browser opens it.": "หน้าเดียวที่มีทุกอย่างสำหรับลูกค้าของคุณ ยังส่งลิงก์ไม่ได้ เปิดได้เฉพาะในเบราว์เซอร์นี้",
+  "Saved on this device as you edit. The link cannot be sent yet: only this browser opens it.": "บันทึกในอุปกรณ์นี้ขณะที่คุณแก้ไข ยังส่งลิงก์ไม่ได้ เปิดได้เฉพาะในเบราว์เซอร์นี้",
+  "The date your client reads: {{date}}": "วันที่ที่ลูกค้าของคุณเห็น: {{date}}",
+  "Without a date": "ไม่มีวันที่",
+  "Put today’s date": "ใส่วันที่วันนี้"
 }

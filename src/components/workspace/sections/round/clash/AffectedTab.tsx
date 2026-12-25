@@ -2,7 +2,8 @@
 // it had because of what changed here. The list on one side, each one in 3D on
 // the other, and the same issues as the clashes.
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { page } from '../../../page'
 import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Banner, Primary, Quiet, Skeleton, fmtInt } from '../../../ui'
@@ -31,8 +32,8 @@ import { asSide, elementsOf, issuesOf, staleOf, type Held } from './view'
 import { heldText } from './issue-words'
 import { useC } from './strings'
 
-const ClashSeats = lazy(() => import('../../site/ClashSeats'))
-const ClashViewer = lazy(() => import('../viewer/ClashViewer'))
+const ClashSeats = page(() => import('../../site/ClashSeats'))
+const ClashViewer = page(() => import('../viewer/ClashViewer'), true)
 const NONE: Issue[] = [], PAGE = 12
 const big = '!h-[44px] sm:!h-[34px]', ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
 
@@ -80,7 +81,7 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
     if (!wide || auto) setOpen3d(true)
     setFull(true)
   }
-  const now = sidesOf(project, d.id).map(asSide), stale = staleOf(run, now, signs)
+  const now = sidesOf(project, d.id).map(asSide(project)), stale = staleOf(run, now, signs)
   /** What nobody has yet: a row can be half in an issue. Measured with a model in another place, it is not given to anybody. */
   const left = (g: Group): Group[] => { const { rest } = about.get(g.id)!; return rest.length && !placed ? [someOfGroup(told.run, g, rest)] : [] }
   const link = (i: Issue, n: number, of: number) => <button key={i.guid} type="button" onClick={() => goToIssue(i.n)} className={`inline-flex items-center min-h-[44px] sm:min-h-[28px] rounded-[5px] text-[13px] text-[var(--accent-text)] hover:underline ${ring}`}>{heldText(c, i, n, of)}{!isOpen(i) && ` · ${statusText(tt, i.status)}`}{i.assignee && ` · ${i.assignee}`}</button>

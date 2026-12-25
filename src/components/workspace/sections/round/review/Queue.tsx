@@ -55,7 +55,8 @@ function Decisions({ rows, w, busy, onUndo }: { rows: readonly Row[]; w: Words; 
   )
 }
 
-export default function Queue({ bar, saved, items, at, input, held, w, busy, failed, tab, onTab, names, suggest, reasons, onGo, onUndo, onDo }: {
+export default function Queue({ start, bar, saved, items, at, input, held, w, busy, failed, tab, onTab, names, suggest, reasons, onGo, onUndo, onDo }: {
+  /** Opened to decide these together: they are chosen already, and only they are seen. */ start?: ReadonlySet<string>
   bar: RefObject<ActionsHandle>; /** What was just done, and the way back: in sight, however long the list is. */ saved: ReactNode
   items: readonly ReviewItem[]; at: number; input: ReviewInput; held: readonly Held[]; w: Words; busy: boolean; failed: string; tab: Tab; onTab: (t: Tab) => void
   names: readonly string[]; suggest: (i: ReviewItem) => Asking['suggest']; reasons: (l: readonly ReviewItem[]) => string[]
@@ -63,7 +64,7 @@ export default function Queue({ bar, saved, items, at, input, held, w, busy, fai
 }) {
   const r = useR(), { i18n } = useTranslation(), lang = i18n?.language || 'en', box = useRef<HTMLDivElement>(null)
   const name = (stream: string): string => chainText(r, input.project, { stream })
-  const [kind, setKind] = useState(''), [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
+  const [kind, setKind] = useState(start ? '=' : ''), [picked, setPicked] = useState<ReadonlySet<string>>(start ?? new Set<string>())
   const decided = useMemo(() => {
     const version = (d: Decision): string => [streamOf(d) === streamOf(input.delivery) ? '' : chainText(r, input.project, d), d.label].filter(Boolean).join(' ')
     return decidedIn({ input, items, held, version }, lang)
@@ -71,8 +72,8 @@ export default function Queue({ bar, saved, items, at, input, held, w, busy, fai
   const of = (t: Tab): ReviewItem[] => items.filter((x) => (t === 'later' ? isLater(x) : !x.done)), list = tab === 'decided' ? [] : of(tab)
   // The ones that wait since another version: not asked here, and it is said that they are there.
   const older = decided.before.filter((x) => x.later), here = decided.here.filter((x) => !x.later), before = decided.before.filter((x) => !x.later)
-  const kinds = useMemo(() => { const n = new Map<string, number>(); for (const x of list) { const k = kindOf(x, input); n.set(k, (n.get(k) ?? 0) + 1) } return [...n] }, [list, input]), on = kinds.some(([k]) => k === kind) ? kind : ''
-  const seen = on ? list.filter((x) => kindOf(x, input) === on) : list, can = (x: ReviewItem): boolean => x.actions.includes('assign'), choose = seen.filter(can), chosen = choose.filter((x) => picked.has(x.id))
+  const kinds = useMemo(() => { const n = new Map<string, number>(); for (const x of list) { const k = kindOf(x, input); n.set(k, (n.get(k) ?? 0) + 1) } return [...n] }, [list, input]), alike = tab === 'open' && start ? list.filter((x) => start.has(x.id)) : [], on = kind === '=' ? (alike.length ? '=' : '') : kinds.some(([k]) => k === kind) ? kind : ''
+  const seen = on === '=' ? alike : on ? list.filter((x) => kindOf(x, input) === on) : list, can = (x: ReviewItem): boolean => x.actions.includes('assign'), choose = seen.filter(can), chosen = choose.filter((x) => picked.has(x.id))
   const kindText = (k: string): string => (k === 'data' ? w.t('Data') : k === 'issue' ? w.t('Issues') : k === `~${streamOf(input.delivery)}` ? w.t('Inside {{name}}', { name: name(k.slice(1)) }) : w.t('With {{name}}', { name: name(k.slice(1)) }))
   // What had the focus is not there any more: the sentence, when it was opened with its key, or the button that was just pressed.
   useEffect(() => { if (document.activeElement === document.body) box.current?.querySelector<HTMLElement>('[aria-current=true]')?.focus({ preventScroll: true }) }, [tab, items])
@@ -90,10 +91,11 @@ export default function Queue({ bar, saved, items, at, input, held, w, busy, fai
       </div>
       {tab !== 'decided' && (
         <>
-          {kinds.length > 1 && (
+          {(kinds.length > 1 || alike.length > 0) && (
             <div role="group" aria-label={w.t('Which ones')} className="mb-3 flex flex-wrap gap-1.5">
               <button type="button" aria-pressed={!on} onClick={() => setKind('')} className={chipLook(!on)}>{w.t('All')} · {fmtInt(list.length)}</button>
-              {kinds.map(([k, n]) => <button key={k} type="button" aria-pressed={on === k} onClick={() => setKind(on === k ? '' : k)} className={chipLook(on === k)}>{kindText(k)} · {fmtInt(n)}</button>)}
+              {alike.length > 0 && <button type="button" aria-pressed={on === '='} onClick={() => setKind(on === '=' ? '' : '=')} className={chipLook(on === '=')}>{w.t('Of the same matter')} · {fmtInt(alike.length)}</button>}
+              {kinds.length > 1 && kinds.map(([k, n]) => <button key={k} type="button" aria-pressed={on === k} onClick={() => setKind(on === k ? '' : k)} className={chipLook(on === k)}>{kindText(k)} · {fmtInt(n)}</button>)}
             </div>
           )}
           {choose.length > 1 ? (

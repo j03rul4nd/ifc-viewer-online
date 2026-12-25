@@ -2,7 +2,7 @@
 // for? One line for each, the one that asks for more on top; then its versions.
 // What is not an answer to that is under "More".
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, ChevronDown } from 'lucide-react'
 import { Banner, Danger, Dialog, Head, Primary, Quiet, Skeleton, fmtInt } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
@@ -28,6 +28,7 @@ import { isLate, isOpen as openTask } from '../../../../lib/workspace/work/model
 import { useWork } from '../../work/useWork'
 import { FullViewer } from '../FilePreview'
 import { openWorkspace } from '../MyChecklist'
+import { page } from '../../page'
 import RealActivity from '../RealActivity'
 import AddDelivery from '../projects/AddDelivery'
 import DeliveryDetail, { VerdictLine } from '../projects/DeliveryDetail'
@@ -48,13 +49,15 @@ import NewVersion from './NewVersion'
 import { useReads, type ClashRead, type VersionRead } from './reads'
 import RulesLink from './send/RulesLink'
 import RoundMarks, { type Marks } from './RoundMarks'
+import { isCloudEnabled } from '../../../../lib/cloud/api-client'
 import { useFolder } from './SectionLinks'
 import Timeline from './history/Timeline'
 import { clashes } from './clash/session'
 import { session, useLines } from './session'
 import { form, many, useR } from './strings'
 import { tallyOf } from './review/list'
-import { asksOf, ORDER, whyOf, togetherOf } from './today'
+import { lastTaken } from '../../../../lib/workspace/round-send/copied'
+import { asksOf, ORDER, settledLate, togetherOf, whyOf } from './today'
 import { roundPath } from './view'
 import { isSiteOn } from '../../../../lib/evidence/flag'
 import { fitsPath } from '../site/path'
@@ -70,7 +73,9 @@ import { groupText } from './clash/affected-words'
 import { useC } from './clash/strings'
 import { useClashT } from './viewer/clash-strings'
 
-const SUB = ['tasks', 'activity', 'settings'] as const
+/** `minutes`: one paper for the client, of all its models. */
+const SUB = ['tasks', 'activity', 'settings', 'minutes'] as const
+const ProjectMinutes = page(() => import('./send/ProjectMinutes'))
 type Sub = (typeof SUB)[number]
 const subFromUrl = (): Sub | null => SUB.find((t) => t === new URLSearchParams(location.search).get('tab')) ?? null
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]'
@@ -146,7 +151,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
   const top = useRef<HTMLDivElement>(null), more = useRef<HTMLButtonElement | null>(null), folder = useFolder(project)
   const reads = useReads(useMemo(() => [project], [project])), clashes = reads.clashes.get(project.id), reading = reads.left > 0
   useCameBack(!reading)
-  const issues = (useIssues() ?? []).filter((i) => i.projectId === project.id && isOpen(i)), late = issues.filter((i) => isOverdue(i, work.today)).length
+  const issues = (useIssues() ?? []).filter((i) => i.projectId === project.id && isOpen(i)), late = issues.filter((i) => isOverdue(i, work.today)).length, settled = settledLate({ issues, projects: [project], versions: reads.versions, copied: (p, who) => lastTaken(p.deliveries.map((d) => d.id), who), day: work.today }).size
   const tasks = tasksOf(work.items, project.id).filter(openTask), lateTasks = tasks.filter((i) => isLate(i, work.today)).length
   const newer = newerRules(project.check, useRuleSets()), takes = !project.archived && !project.example && can('version.upload')
   const versions = [...reads.versions].filter((v) => v.project.id === project.id).sort((a, b) => rank(a) - rank(b) || Number(!!b.fresh) - Number(!!a.fresh) || b.d.at.localeCompare(a.d.at)), asks = !project.archived && versions.some((v) => whyOf(v) && whyOf(v) !== 'compare')
@@ -171,7 +176,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
   const go = (id: SectionId, to: string = id) => (canSee(id, can) ? { id, to } : null)
   const places = [
     [go('issues', `issues?project=${encodeURIComponent(project.id)}`), tx('Issues'), issues.length], [go('files', folder ? `files/${encodeURIComponent(folder)}` : 'files'), tx('Files'), 0],
-    [go('scenes'), tx('Scenes'), 0], [go('pages'), tx('Client pages'), 0], [go('certificates'), tx('Certificates'), 0], [go('reception'), tx('Reception'), 0],
+    [go('scenes'), tx('Scenes'), 0], ...(isCloudEnabled() ? [[go('pages'), tx('Client pages'), 0], [go('certificates'), tx('Certificates'), 0], [go('reception'), tx('Reception'), 0]] as const : []),
   ] as const
   const count = (n: number) => (n > 0 ? <span className="ml-2 tabular-nums text-[var(--text-dim)]">{fmtInt(n)}</span> : null)
 
@@ -193,9 +198,10 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
   if (sub) return (
     <div ref={top} data-testid="project-sub">
       <button type="button" onClick={() => open(null)} className={back}><span className="truncate">← {project.name}</span></button>
-      <Head title={sub === 'tasks' ? tx('Tasks') : sub === 'activity' ? tx('Activity') : tx('Settings')} />
+      <Head title={sub === 'tasks' ? tx('Tasks') : sub === 'activity' ? tx('Activity') : sub === 'minutes' ? r('Minutes for the client') : tx('Settings')} />
       {sub === 'tasks' && <ProjectTasks work={work} projectId={project.id} closed={project.archived} />}
       {sub === 'activity' && <RealActivity project={project.id} />}
+      {sub === 'minutes' && <Suspense fallback={<Skeleton rows={6} />}><ProjectMinutes project={project} /></Suspense>}
       {sub === 'settings' && <Settings project={project} onDelete={() => setGone(true)} />}
       {dialogs}
     </div>
@@ -215,6 +221,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
             {takes && <><RulesLink project={project} /><FolderItem project={project} /></>}
             <MenuItem onClick={() => { close(); open('tasks') }}>{tx('Tasks')}{count(tasks.length)}</MenuItem>
             <MenuItem onClick={() => { close(); open('activity') }}>{tx('Activity')}</MenuItem>
+            {project.deliveries.length > 0 && <MenuItem onClick={() => { close(); open('minutes') }}>{r('Minutes for the client')}</MenuItem>}
             {!project.example && <MenuItem onClick={() => { close(); setGiving(true) }}>{r('Give this project to somebody')}</MenuItem>}
             {project.deliveries.length > 0 && <MenuItem onClick={() => { close(); exportHistory(project, tx, j) }}>{j('Export history (CSV)')}</MenuItem>}
             <MenuItem onClick={() => { close(); open('settings') }}>{tx('Settings')}</MenuItem>
@@ -231,7 +238,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
       )}
       {(issues.length > 0 || lateTasks > 0) && <p className="-mt-3 mb-4 flex flex-wrap gap-x-5 text-[13.5px]">
         {issues.length > 0 && <button type="button" onClick={() => openWorkspace(`issues?project=${encodeURIComponent(project.id)}`)} className={`min-h-[44px] sm:min-h-[28px] ${link}`}>{many(r('{{n}} open issue/{{n}} open issues'), issues.length, lang)}</button>}
-        {late > 0 && <button type="button" onClick={() => openWorkspace(`issues?tab=overdue&project=${encodeURIComponent(project.id)}`)} className={`min-h-[44px] sm:min-h-[28px] ${link} !text-[var(--danger)]`}>{many(r('{{n}} overdue issue/{{n}} overdue issues'), late, lang)}</button>}
+        {late > 0 && <button type="button" onClick={() => openWorkspace(`issues?tab=overdue&project=${encodeURIComponent(project.id)}`)} className={`min-h-[44px] sm:min-h-[28px] ${link} !text-[var(--danger)]`}>{many(r('{{n}} overdue issue/{{n}} overdue issues'), late, lang)}{settled > 0 && ` (${many(r('{{n}} of them looks fixed or has an answer/{{n}} of them look fixed or have an answer'), settled, lang)})`}</button>}
         {lateTasks > 0 && <button type="button" onClick={() => open('tasks')} className={`min-h-[44px] sm:min-h-[28px] ${link} !text-[var(--danger)]`}>{j('Overdue tasks: {{n}}', { n: lateTasks })}</button>}
       </p>}
 
@@ -243,10 +250,11 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
           {both.twice > 0 && <p data-testid="decisions-together" className="mb-2 text-[13.5px] text-[var(--text-dim)]">{many(r('{{n}} decision in all/{{n}} decisions in all'), both.left, lang)}</p>}
           {versions.length > 0 && <ul className="border-t border-[var(--border)]" data-testid="disciplines">{versions.map((v, i) => <Discipline key={v.d.id} v={v} above={versions.slice(0, i)} first={i === 0 && !project.archived} />)}</ul>}
           {reading && <div className="mt-3"><Skeleton rows={versions.length ? 1 : 2} /></div>}
+          {/* Before what is between models: who has only photos and plans to put does not look for them under four blocks. */}
+          {siteOn && <SiteLine project={project} at="end" />}
           {!reading && clashes && <Clashes p={project} c={clashes} />}
           {siteOn && <TogetherLine project={project} />}
           {siteOn && <SetsLine project={project} />}
-          {siteOn && <SiteLine project={project} at="end" />}
         </section>
         <Timeline project={project} marks={marks} onLook={setLook} />
       </>}
