@@ -215,7 +215,10 @@
     "customWmsLayer": "Ebene dieses Dienstes",
     "customWmsFailed": "Dieser WMS ließ sich nicht lesen: Er blockiert eventuell Browser (CORS) oder bietet keine Ebene in Web-Mercator.",
     "customReading": "Dienst wird gelesen…",
-    "customRemove": "{{name}} entfernen"
+    "customRemove": "{{name}} entfernen",
+    "reach": "Gebäude rund um den Standort",
+    "reachAll": "Alle",
+    "reachHint": "Kartierte Gebäude, die weiter als {{m}} m vom Standort entfernt sind, werden nicht gezeichnet. Straßen, Bäume und alles andere bleiben."
   },
   "placement": {
     "title": "Platzierung",

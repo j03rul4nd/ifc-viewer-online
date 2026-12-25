@@ -215,7 +215,10 @@
     "customWmsLayer": "Layer of this service",
     "customWmsFailed": "That WMS could not be read: it may block browsers (CORS), or have no layer in web mercator.",
     "customReading": "Reading the service…",
-    "customRemove": "Remove {{name}}"
+    "customRemove": "Remove {{name}}",
+    "reach": "Buildings around the site",
+    "reachAll": "All",
+    "reachHint": "Mapped buildings farther than {{m}} m from the site are not drawn. Streets, trees and the rest stay."
   },
   "placement": {
     "title": "Placement",

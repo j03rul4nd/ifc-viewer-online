@@ -215,7 +215,10 @@
     "customWmsLayer": "Couche de ce service",
     "customWmsFailed": "Ce WMS n'a pas pu être lu : il bloque peut-être les navigateurs (CORS) ou n'a aucune couche en Web Mercator.",
     "customReading": "Lecture du service…",
-    "customRemove": "Retirer {{name}}"
+    "customRemove": "Retirer {{name}}",
+    "reach": "Bâtiments autour du site",
+    "reachAll": "Tous",
+    "reachHint": "Les bâtiments de la carte à plus de {{m}} m du site ne sont pas dessinés. Les rues, les arbres et le reste restent."
   },
   "placement": {
     "title": "Position",

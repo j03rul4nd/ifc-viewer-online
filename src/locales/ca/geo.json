@@ -215,7 +215,10 @@
     "customWmsLayer": "Capa d'aquest servei",
     "customWmsFailed": "No s'ha pogut llegir aquest WMS: potser bloqueja els navegadors (CORS) o no té capes en web mercator.",
     "customReading": "Llegint el servei…",
-    "customRemove": "Treu {{name}}"
+    "customRemove": "Treu {{name}}",
+    "reach": "Edificis al voltant de l’emplaçament",
+    "reachAll": "Tots",
+    "reachHint": "No es dibuixen els edificis del mapa a més de {{m}} m de l’emplaçament. Els carrers, els arbres i la resta hi són."
   },
   "placement": {
     "title": "Ubicació",

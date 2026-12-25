@@ -215,7 +215,10 @@
     "customWmsLayer": "このサービスのレイヤー",
     "customWmsFailed": "このWMSを読み取れませんでした。ブラウザーからのアクセスを遮断している（CORS）か、Webメルカトルのレイヤーがない可能性があります。",
     "customReading": "サービスを読み込み中…",
-    "customRemove": "{{name}}を削除"
+    "customRemove": "{{name}}を削除",
+    "reach": "敷地周辺の建物",
+    "reachAll": "すべて",
+    "reachHint": "敷地から{{m}} mより遠い地図の建物は表示しません。道路や樹木などはそのまま残ります。"
   },
   "placement": {
     "title": "配置",

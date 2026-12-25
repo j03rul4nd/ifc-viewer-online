@@ -38,6 +38,7 @@ export function useGeoEffects(
   const hiddenFeatures = useGeoStore((s) => s.hiddenFeatures)
   const sceneHidden = useGeoStore((s) => s.sceneHidden)
   const hideMode = useGeoStore((s) => s.hideMode)
+  const buildingReachM = useGeoStore((s) => s.buildingReachM)
   const slow = useGeoStore((s) => s.perf?.slow ?? false)
   const adaptiveQuality = useGeoStore((s) => s.adaptiveQuality)
   const { getGeo, withGeo, setContextDetail } = ctl
@@ -272,6 +273,9 @@ export function useGeoEffects(
     const ids = [...new Set([...hiddenFeatures.map((h) => h.id), ...sceneHidden])]
     withGeo((geo) => geo.setHiddenFeatures(ids))
   }, [mapMode, hiddenFeatures, sceneHidden, withGeo])
+  useEffect(() => {
+    if (mapMode === 'on') withGeo((geo) => geo.setBuildingReach(buildingReachM))
+  }, [mapMode, buildingReachM, withGeo])
 
   // What each model is, what the user asked back, and which files are on screen:
   // all three decide what of the map stands. Pushed only when one of them changed.

@@ -215,7 +215,10 @@
     "customWmsLayer": "Capa de este servicio",
     "customWmsFailed": "No se ha podido leer ese WMS: puede que bloquee los navegadores (CORS) o que no tenga capas en web mercator.",
     "customReading": "Leyendo el servicio…",
-    "customRemove": "Quitar {{name}}"
+    "customRemove": "Quitar {{name}}",
+    "reach": "Edificios alrededor del emplazamiento",
+    "reachAll": "Todos",
+    "reachHint": "No se dibujan los edificios del mapa a más de {{m}} m del emplazamiento. Las calles, los árboles y lo demás siguen."
   },
   "placement": {
     "title": "Ubicación",

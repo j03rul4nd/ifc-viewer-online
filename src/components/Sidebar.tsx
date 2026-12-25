@@ -9,6 +9,8 @@ import { announceOpen, announceClosed } from '../lib/ui/panel-registry'
 import * as Icons from './Icons'
 import { useValidationStore } from '../stores/validationStore'
 import { useUIStore } from '../stores/uiStore'
+import { useMapObjectStore } from '../stores/mapObjectStore'
+import { isEmbedded } from '../lib/url-params'
 
 type SidebarTab = 'props' | 'cats' | 'qty' | 'site'
 // Site (snags / units / progress): its own chunk, loaded when the tab opens.
@@ -40,6 +42,8 @@ import { fullValueText, type IFCProperty, type IFCValue } from '../lib/ifc-item-
 
 /** Returns [Site, Building, Storey, …] path to `targetId` */
 // Scan / splat / capture controls, loaded when one is first selected.
+/** The measures of a thing of the map. Lazy: it comes with the map's own code. */
+const MapObjectBody = React.lazy(() => import('./geo/MapObjectCard').then((m) => ({ default: m.MapObjectBody })))
 const LayerInspector = React.lazy(() => import('./layer-inspector/LayerInspector'))
 
 function findSpatialPath(
@@ -883,6 +887,31 @@ export function MapFeatureBody({ target, onClear }: { target: MapFeatureTarget; 
   )
 }
 
+/**
+ * A thing of the map in this panel: with this open the card over the view stands
+ * down (one place says it), and closed, or on a phone, the card speaks instead.
+ */
+function MapFeatureInspector({ target, onClear, viewerApiRef, visible }: {
+  target: MapFeatureTarget; onClear: () => void; viewerApiRef?: React.RefObject<ViewerAPI | null>; visible: boolean
+}) {
+  const object = useMapObjectStore((s) => s.selection)
+  // Inside somebody else's page the host answers the press; the panel says what it always did.
+  const hosts = visible && !!viewerApiRef && !isEmbedded()
+  React.useLayoutEffect(() => {
+    if (!hosts) return
+    useMapObjectStore.getState().setHosted(true)
+    return () => useMapObjectStore.getState().setHosted(false)
+  }, [hosts])
+  const plain = <MapFeatureBody target={target} onClear={onClear} />
+  if (!hosts || object?.info.id !== target.id) return plain
+  return (
+    <Suspense fallback={plain}>
+      <MapObjectBody key={target.id} selection={object} viewerApiRef={viewerApiRef!} canEdit onClose={onClear} />
+      {target.provenance && <MapFeatureSource provenance={target.provenance} />}
+    </Suspense>
+  )
+}
+
 // ─── Properties Panel ──────────────────────────────────────────────────────────
 
 interface PropertiesPanelProps {
@@ -895,10 +924,12 @@ interface PropertiesPanelProps {
   onIsolate?: () => void
   /** Something is isolated by element: the button undoes it when several are selected. */
   selectionIsolated?: boolean
+  /** On screen, not folded away. */
+  panelVisible?: boolean
 }
 
 function PropertiesPanel({
-  selected, categories, isolated, viewerApiRef, onFrame, onRevealInTree, onIsolate, selectionIsolated = false,
+  selected, categories, isolated, viewerApiRef, onFrame, onRevealInTree, onIsolate, selectionIsolated = false, panelVisible = true,
 }: PropertiesPanelProps) {
   const { t } = useTranslation('sidebar')
   // Read raw record (stable reference) to avoid infinite-loop selector issue
@@ -1050,7 +1081,7 @@ function PropertiesPanel({
     return <PointBody target={inspectorTarget} onClear={clearInspectorTarget} />
   }
   if (inspectorTarget?.kind === 'map-feature') {
-    return <MapFeatureBody target={inspectorTarget} onClear={clearInspectorTarget} />
+    return <MapFeatureInspector target={inspectorTarget} onClear={clearInspectorTarget} viewerApiRef={viewerApiRef} visible={panelVisible} />
   }
   if (inspectorTarget?.kind === 'layer') {
     return (
@@ -2540,6 +2571,7 @@ export default function Sidebar({
                 onRevealInTree={handleRevealInTree}
                 onIsolate={handleIsolate}
                 selectionIsolated={selectionIsolated}
+                panelVisible={docked || (window.matchMedia?.('(min-width: 768px)').matches ? !desktopCollapsed : mobileOpen)}
               />
             </motion.div>
           )}

@@ -86,7 +86,10 @@ try {
       const x = c.x + c.w * fx, y = c.y + c.h * fy
       if (!s.nopress) { if (PHONE) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y) }
       await sleep(1600)
+      // What the app's own start puts over the view is not what is judged here.
+      if (!PHONE) for (const n of [/^close$/i, /^cerrar$/i]) await page.getByRole('button', { name: n }).filter({ hasText: '×' }).first().click({ timeout: 300 }).catch(() => {})
       if (s.act) { await page.evaluate(s.act); await sleep(s.wait ?? 1500) }
+      if (args.probe) console.log(name, 'probe', JSON.stringify(await page.evaluate(readFileSync(String(args.probe), 'utf8'))))
       if (args.time) console.log(name, JSON.stringify(await page.evaluate(() => globalThis.__geoSystem.objects?.()?.timings?.() ?? null)))
       console.log(name, JSON.stringify(await page.evaluate(() => document.querySelector('[data-testid="map-object-card"]')?.innerText.replace(/\n+/g, ' | ').slice(0, 900) ?? 'no card')))
       for (const theme of args.theme === 'both' ? ['light', 'dark'] : [args.theme === 'dark' ? 'dark' : 'light']) {

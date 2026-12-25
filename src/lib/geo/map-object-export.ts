@@ -41,7 +41,7 @@ function geometryOf(f: OsmFeature): Geometry | null {
 }
 
 /** Metres from a point to the nearest corner of a feature, or to it when inside its box. */
-function awayM(f: OsmFeature, c: ExportCentre): number {
+export function awayM(f: OsmFeature, c: ExportCentre): number {
   const k = Math.cos((c.lat * Math.PI) / 180) * M_PER_DEG
   const pts = f.point ? [f.point] : f.waterCourse?.line ?? f.ring ?? []
   let best = Infinity, x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, px = 0, py = 0

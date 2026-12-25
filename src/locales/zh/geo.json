@@ -215,7 +215,10 @@
     "customWmsLayer": "此服务的图层",
     "customWmsFailed": "无法读取该 WMS：它可能阻止浏览器访问 (CORS)，或没有 Web 墨卡托图层。",
     "customReading": "正在读取服务…",
-    "customRemove": "移除 {{name}}"
+    "customRemove": "移除 {{name}}",
+    "reach": "场地周围的建筑",
+    "reachAll": "全部",
+    "reachHint": "不绘制距场地超过 {{m}} 米的地图建筑。道路、树木等保持不变。"
   },
   "placement": {
     "title": "定位",

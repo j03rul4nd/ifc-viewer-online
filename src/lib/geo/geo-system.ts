@@ -76,6 +76,7 @@ import {
 } from './osm-scene'
 import { streetSurfacesElsewhere } from './street-surface-runner'
 import { describeProfile, summariseProfiles } from './vertical-network'
+import { awayM } from './map-object-export'
 import { createMapObjects, type MapObjects, type ModelVolume, type ObjectScene } from './map-object-system'
 import { sourceIdOf } from './feature-audit'
 import {
@@ -743,6 +744,8 @@ export interface GeoSystemAPI {
    * Replaces the whole set; the caller owns it (the store persists it).
    */
   setHiddenFeatures(ids: ReadonlyArray<string>): void
+  /** Mapped buildings only up to this far from the site, metres; null = all of them, and the far city. */
+  setBuildingReach(metres: number | null): void
   /**
    * Resolves once every requested scene rebuild has landed, or been dropped by
    * a teardown. Flushes a pending slider debounce first, so a caller that must
@@ -1302,6 +1305,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * to the feature list, so putting one back is deleting a string.
    */
   let hiddenFeatureIds: ReadonlySet<string> = new Set()
+  /** Buildings farther from the site than this are not drawn, metres; null draws all. */
+  let buildingReachM: number | null = null
+  const withinReach = (f: OsmFeature): boolean => buildingReachM === null || f.kind !== 'building' || !placement || awayM(f, placement) <= buildingReachM
 
   /**
    * EVERY loaded model's plan in normalized coordinates, one polygon per model.
@@ -2548,6 +2554,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (osmFeatures) void requestRebuild()
     },
 
+    setBuildingReach(metres) {
+      if (metres === buildingReachM) return
+      buildingReachM = metres
+      if (osmFeatures) void requestRebuild()
+    },
+
     releaseSceneHold() {
       releaseScene()
     },
@@ -3466,9 +3478,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // predicate that projects a ring, and it must apply whether or not the
     // automatic rule is on — the user turning suppression off to compare the
     // two descriptions is not asking for the block they struck out to return.
-    const kept = hiddenFeatureIds.size > 0
+    const kept = hiddenFeatureIds.size > 0 || buildingReachM !== null
       // A row of trees or an area of several outlines goes whole, by the id of its element.
-      ? osmFeatures!.filter((f) => !hiddenFeatureIds.has(f.id) && !hiddenFeatureIds.has(sourceIdOf(f.id)))
+      ? osmFeatures!.filter((f) => !hiddenFeatureIds.has(f.id) && !hiddenFeatureIds.has(sourceIdOf(f.id)) && withinReach(f))
       : osmFeatures!
     // Measured against the relief of THIS build: the one before stood on another, or on none.
     if (suppressContext && modelParts.length > 0) {
@@ -4489,7 +4501,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let ownedFrom: { prelude: ScenePrelude | null; boxes: string } = { prelude: null, boxes: '' }
   function updateCity(focusNx: number, focusNy: number, distanceM: number): void {
     if (!cityLod || !geoRoot || !placement) return
-    const on = autoDetail && buildingsEnabled && layerVisibility.building
+    const on = autoDetail && buildingsEnabled && layerVisibility.building && buildingReachM === null
     cityLod.group.visible = on
     cityLod.setTone(contextTone)
     cityLod.setTrees(!mountainsShown())
@@ -4965,7 +4977,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     for (const f of update.upsert) {
       if (here && !here.has(f.id)) continue
       const drawn = !suppress || keptFeatureIds.has(f.id) || suppress(f)
-      if (drawn && (present.has(f.id) || !hiddenFeatureIds.has(f.id))) admitted.push(f)
+      if (drawn && (present.has(f.id) || (!hiddenFeatureIds.has(f.id) && withinReach(f)))) admitted.push(f)
       else if (!drawn && present.has(f.id)) removed.push(f.id)
     }
     prelude.features = applyBuildingPatch(prelude.features, { upsert: admitted, removed })

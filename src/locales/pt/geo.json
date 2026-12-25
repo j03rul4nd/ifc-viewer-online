@@ -215,7 +215,10 @@
     "customWmsLayer": "Camada deste serviço",
     "customWmsFailed": "Não foi possível ler esse WMS: ele pode bloquear navegadores (CORS) ou não ter camadas em web mercator.",
     "customReading": "Lendo o serviço…",
-    "customRemove": "Remover {{name}}"
+    "customRemove": "Remover {{name}}",
+    "reach": "Edifícios à volta do local",
+    "reachAll": "Todos",
+    "reachHint": "Os edifícios do mapa a mais de {{m}} m do local não são desenhados. As ruas, as árvores e o resto ficam."
   },
   "placement": {
     "title": "Posição",

@@ -1,6 +1,6 @@
 {
-  "espanya-road": {"box": "espanya", "lat": 41.3745, "lon": 2.1482, "heading": 230, "dist": 110, "up": 0.5},
-  "espanya-bldg": {"box": "espanya", "lat": 41.3759, "lon": 2.1487, "heading": 330, "dist": 130, "up": 0.5},
-  "trinitat-deck": {"box": "trinitat", "lat": 41.449885, "lon": 2.1978, "heading": 20, "dist": 120, "up": 0.4},
-  "tarter-bldg": {"box": "tarter", "lat": 42.5787, "lon": 1.6528, "heading": 115, "dist": 110, "up": 0.45}
+  "espanya-road": {"box": "espanya", "lat": 41.374235, "lon": 2.1479477, "heading": 230, "dist": 110, "up": 0.5},
+  "espanya-bldg": {"box": "espanya", "lat": 41.376049, "lon": 2.147747, "heading": 320, "dist": 120, "up": 0.5},
+  "trinitat-deck": {"box": "trinitat", "lat": 41.450096, "lon": 2.197134, "heading": 20, "dist": 120, "up": 0.4},
+  "tarter-bldg": {"box": "tarter", "lat": 42.579165, "lon": 1.652796, "heading": 20, "dist": 90, "up": 0.45}
 }

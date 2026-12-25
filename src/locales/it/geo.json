@@ -215,7 +215,10 @@
     "customWmsLayer": "Livello di questo servizio",
     "customWmsFailed": "Impossibile leggere questo WMS: forse blocca i browser (CORS) o non ha livelli in web mercator.",
     "customReading": "Lettura del servizio…",
-    "customRemove": "Rimuovi {{name}}"
+    "customRemove": "Rimuovi {{name}}",
+    "reach": "Edifici intorno al sito",
+    "reachAll": "Tutti",
+    "reachHint": "Gli edifici della mappa oltre {{m}} m dal sito non vengono disegnati. Strade, alberi e il resto rimangono."
   },
   "placement": {
     "title": "Posizione",
