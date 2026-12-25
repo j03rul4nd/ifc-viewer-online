@@ -55,8 +55,8 @@ function PairPicture({ p }: { p: Proof }) {
   return <div className="h-[46dvh] lg:h-[58dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center overflow-hidden">{url && <img src={url} alt={p.name} className="w-full h-full object-contain" />}</div>
 }
 
-export default function PhotoPage({ k, note = '', onNote, plans = [], room, floors, versions, move, turn, place, prev, next, onGo, onPlace, onFloor, onWhen, clock, pair, onRepeat, after, onBack, onDrop }: {
-  k: Known; /** What somebody wrote of it. */ note?: string; onNote: (text: string) => Promise<boolean>; /** The sheets that counted on its day, on its floor. */ plans?: readonly Valid[]; /** The smallest room or zone it is in. */ room: { p: Place; sure: boolean } | null; floors: readonly Floor[]; versions: readonly Delivery[]; move: (stream: string) => Placing | null; turn: number
+export default function PhotoPage({ k, note = '', onNote, plans = [], room, floors, versions, nameOf, move, turn, place, prev, next, onGo, onPlace, onFloor, onWhen, clock, pair, onRepeat, after, onBack, onDrop }: {
+  k: Known; /** What somebody wrote of it. */ note?: string; onNote: (text: string) => Promise<boolean>; /** The sheets that counted on its day, on its floor. */ plans?: readonly Valid[]; /** The smallest room or zone it is in. */ room: { p: Place; sure: boolean } | null; floors: readonly Floor[]; versions: readonly Delivery[]; nameOf: (d: Delivery) => string; move: (stream: string) => Placing | null; turn: number
   place: string; prev: string | null; next: string | null; onGo: (id: string) => void
   onPlace: () => void; onFloor: (key: string, /** The ones after it in the visit too. */ rest: boolean) => void; after: number; /** Somebody or a walk put it: back to what the phone says, or to nothing. */ onBack?: () => void; /** Out of this browser, original included. */ onDrop: () => void; onWhen: (at: string, /** The others of that device too, by the same time. */ all: boolean) => void
   /** The device, and how many more photos are on its clock. */

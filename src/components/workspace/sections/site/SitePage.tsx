@@ -58,6 +58,8 @@ import Room from './Room'
 import TakingBar from './TakingBar'
 import WalkPage from './WalkPage'
 import Stack from './Stack'
+import { useR } from '../round/strings'
+import { sideName } from './set-words'
 import ReportPage from './ReportPage'
 import { isNight, offOf, visitRow, writtenOf, type ShownPhoto } from '../../../../lib/evidence/report'
 import Thumb, { usePicture } from './Thumb'
@@ -110,7 +112,7 @@ function sheetPlan(floor: Floor, sheets: readonly Sheet[]): Plan | null {
 }
 
 export default function SitePage({ project }: { project: Project }) {
-  const { t, many } = useS(), lang = wsLocale(), saved = useEvidence(project.id), savedMap = useMap(project.id), said = usePlaces(project.id), [q, ask] = useAsk()
+  const { t, many } = useS(), r = useR(), lang = wsLocale(), saved = useEvidence(project.id), savedMap = useMap(project.id), said = usePlaces(project.id), [q, ask] = useAsk()
   const used = useMemo(() => (saved === 'loading' || savedMap === 'loading' ? null : usedTexts([...saved.proofs, ...saved.papers], savedMap)), [saved, savedMap]), site = useSite(project, said === 'loading' ? null : said.rows, used), { resolve } = site.levels
   // On this page a floor is its level; on the disk, its name with the level beside it (level-refs.ts).
   const all = useMemo(() => (saved === 'loading' || !used || said === 'loading' ? 'loading' as const : { ...saved, proofs: saved.proofs.map((p) => proofIn(p, resolve)) }), [saved, used, said, resolve]), map = useMemo(() => (savedMap === 'loading' ? 'loading' as const : savedMap && mapIn(savedMap, resolve)), [savedMap, resolve]), textOf = (level: string): string | null => site.floors.find((f) => f.ids.includes(level))?.text ?? null
@@ -449,7 +451,7 @@ export default function SitePage({ project }: { project: Project }) {
         plan={(o) => (plan && plan.lines.length ? <PlanView plan={plan} marks={NO_MARKS} chosen={null} wall={null} lit={NO_LIT} onPhoto={see} onSpot={() => undefined} onWall={() => undefined} placing={false} onPlace={() => undefined} frame={frame} base={map === 'loading' ? null : map?.base ?? null} own={own} sheets={sheets} places={places} joins={joins.filter((j) => !j.pale)} onJoin={o.onJoin ?? ((id) => ask({ walk: null, join: id }))} track={o.track} pick={o.pick} className="h-[46dvh] lg:h-[62dvh]" />
           : <div className="h-[40dvh] rounded-[10px] border border-dashed border-[var(--border)] grid place-items-center px-8 text-center"><div><p className="text-[15px]">{floor ? t('Nothing is drawn on {{floor}} yet', { floor: floor.name || floor.key }) : t('Without a level there is no plan to draw the way on')}</p><div className="mt-4">{floor ? <Quiet onClick={() => paperInput.current?.click()}>{t('Lay a plan')}</Quiet> : <Quiet onClick={() => setNaming(true)}>{t('Levels')}</Quiet>}</div></div></div>)} />
         : reported && !open ? <ReportPage key={reported.id} project={project.name} visit={reported} photos={shownIn(reported)} floors={floors} joined={joined} walks={routes.filter((r) => r.shots.some((s) => reported.ids.includes(s.proof)))} by={loadPerson()} written={written} onWrite={(text, after) => tellVisit(reported.ids[0], { text, after })} off={offReport} onOff={(id, off) => void tellVisit(id, { off })} onSee={(id) => ask({ photo: id, at: id })} />
-        : open ? <PhotoPage k={open} note={noteOf(open.p)} onNote={(value) => told(new Map([[open.p.id, [{ what: 'note', value }]]]), t('Note saved'))} plans={open.floor && open.when ? chainsOf(allLaid.filter((o) => o.storey === open.floor!.value.key)).filter((c) => c.length > 1 || c[0].since).map((c) => validOn(c, open.when!.value.slice(0, 10))) : []} room={roomsOf(open)[0] ?? null} floors={floors} versions={site.versions} move={site.models.move} turn={open.p.kept.work ? 1 : 0} place={open.floor?.value.name ?? ''} prev={sorted[i - 1] ?? null} next={sorted[i + 1] ?? null} onGo={(id) => ask({ photo: id, at: id }, true)} onPlace={() => begin(open.p.id)}
+        : open ? <PhotoPage k={open} note={noteOf(open.p)} onNote={(value) => told(new Map([[open.p.id, [{ what: 'note', value }]]]), t('Note saved'))} plans={open.floor && open.when ? chainsOf(allLaid.filter((o) => o.storey === open.floor!.value.key)).filter((c) => c.length > 1 || c[0].since).map((c) => validOn(c, open.when!.value.slice(0, 10))) : []} room={roomsOf(open)[0] ?? null} floors={floors} versions={site.versions} nameOf={(d) => `${sideName(r, project, streamOf(d))} (${d.label})`} move={site.models.move} turn={open.p.kept.work ? 1 : 0} place={open.floor?.value.name ?? ''} prev={sorted[i - 1] ?? null} next={sorted[i + 1] ?? null} onGo={(id) => ask({ photo: id, at: id }, true)} onPlace={() => begin(open.p.id)}
         pair={pairOf(open.p)} onRepeat={hasCamera() ? () => setCamera(open.p.id) : undefined}
         onDrop={() => void dropProofs(project.id, [open.p.id]).then((ok) => { if (ok) ask({ photo: null, at: null }); else setFailed(t('It could not be saved, and nothing changed. Try again.')) })}
         after={after.length} onFloor={(key, rest) => void toFloor([open.p.id, ...(rest ? after : [])], key, rest)}

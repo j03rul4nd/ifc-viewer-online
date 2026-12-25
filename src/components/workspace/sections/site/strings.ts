@@ -8,6 +8,7 @@ import { LANGS, type Jt } from '../projects/strings'
 import { many as manyOf } from '../round/strings'
 
 const SHEET = `
+{{n}} of the {{all}} models are here|Aquí hay {{n}} de los {{all}} modelos|Aquí hi ha {{n}} dels {{all}} models|{{n}} des {{all}} maquettes sont ici|{{n}} von {{all}} Modellen sind hier|Qui ci sono {{n}} dei {{all}} modelli|Estão aqui {{n}} dos {{all}} modelos|{{all}}個のモデルのうち{{n}}個がここにあります|{{all}} 个模型中有 {{n}} 个在这里|มีโมเดลอยู่ที่นี่ {{n}} จาก {{all}}
 {{n}} plan/{{n}} plans|{{n}} plano/{{n}} planos|{{n}} plànol/{{n}} plànols|{{n}} plan/{{n}} plans|{{n}} Plan/{{n}} Pläne|{{n}} pianta/{{n}} piante|{{n}} planta/{{n}} plantas|図面{{n}}枚|{{n}} 张图纸|แบบ {{n}} แผ่น
 {{n}} walk/{{n}} walks|{{n}} recorrido/{{n}} recorridos|{{n}} recorregut/{{n}} recorreguts|{{n}} parcours/{{n}} parcours|{{n}} Rundgang/{{n}} Rundgänge|{{n}} percorso/{{n}} percorsi|{{n}} percurso/{{n}} percursos|巡回{{n}}件|{{n}} 次巡览|เส้นทางเดิน {{n}} รายการ
 Levels, plans and photos of the site|Niveles, planos y fotos de la obra|Nivells, plànols i fotos de l’obra|Niveaux, plans et photos du chantier|Ebenen, Pläne und Fotos der Baustelle|Livelli, piante e foto del cantiere|Níveis, plantas e fotos da obra|現場の階、図面、写真|现场的楼层、图纸和照片|ชั้น แบบ และภาพของหน้างาน

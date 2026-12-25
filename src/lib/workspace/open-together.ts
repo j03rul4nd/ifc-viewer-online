@@ -64,5 +64,6 @@ type Gone = typeof import('../../components/workspace/sections/site/gone')
 /** What is not here, in the words of the site: they only come in when there is something to say. */
 async function say(text: (g: Gone, lang: string) => string): Promise<void> {
   const [g, { toast }, { default: i18n }] = await Promise.all([import('../../components/workspace/sections/site/gone'), import('../../stores/toastStore'), import('../../i18n/config')])
-  toast(text(g, i18n.language || 'en'), 'warning', { duration: 10_000 })
+  // It stays until it is closed: under it the viewer says that all is loaded, and that is only all that is here.
+  toast(text(g, i18n.language || 'en'), 'warning', { duration: 0 })
 }
