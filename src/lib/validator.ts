@@ -23,6 +23,9 @@ import { lacksIfc, refuseWithoutIfc } from './ifc-availability'
 import { toast } from '../stores/toastStore'
 import { createLogger }       from './logger'
 import { validatesAlone, VALIDATE_ALONE_BYTES } from './loading/device-profile'
+import { asksForBytes } from './perf/from-disk'
+import { sendIfc } from './perf/send-ifc'
+import { checkEnded, checkStarted } from './perf/check-jobs'
 import { appBus }             from './event-bus'
 import { parseSpatialNodeArray } from './type-guards'
 import { parseValidationResultMsg, parseValidatorMsg } from './worker-schemas'
@@ -229,12 +232,14 @@ let reapTimer: ReturnType<typeof setTimeout> | null = null
 
 function jobStarted(sizeBytes: number): void {
   jobsInFlight++
+  checkStarted()
   if (validatesAlone(sizeBytes)) releaseWhenIdle = true
   if (reapTimer !== null) { clearTimeout(reapTimer); reapTimer = null }
 }
 
 function jobEnded(): void {
   jobsInFlight = Math.max(0, jobsInFlight - 1)
+  checkEnded()
   if (jobsInFlight > 0 || !releaseWhenIdle) return
   if (reapTimer !== null) clearTimeout(reapTimer)
   // A tick later: a tree queued behind validation starts off the same
@@ -252,6 +257,7 @@ function jobEnded(): void {
 export function disposeValidatorWorker(): void {
   // Whatever was in flight died with its worker.
   jobsInFlight = 0
+  checkEnded(true)
   releaseWhenIdle = false
   for (let i = 0; i < _pool.length; i++) {
     _pool[i]?.terminate()
@@ -488,11 +494,8 @@ export async function buildSpatialTree(modelId?: string): Promise<void> {
     return
   }
 
-  // A copy: the transfer detaches what it sends, and the registry keeps its
-  // buffer for validation, IDS and export. The loading engine calls this only
-  // once its index phase holds a convert slot, so the copy and the parse are
-  // inside that admission.
-  const bufferCopy = ifcBuffer!.slice(0)
+  // The loading engine calls this only once its index phase holds a convert
+  // slot, so the copy (sendIfc) and the parse are inside that admission.
   const id = `tree-${++treeRequestSeq}`
   log.debug(`Building spatial tree for "${resolvedId ?? 'active'}", id:`, id)
 
@@ -505,7 +508,7 @@ export async function buildSpatialTree(modelId?: string): Promise<void> {
       if (!ended) { ended = true; jobEnded() }
     }
 
-    const handler = makeTreeHandler(
+    const handleTree = makeTreeHandler(
       id, worker,
       (msg) => {
         if (resolvedId && modelRegistry.get(resolvedId) !== entryAtStart) {
@@ -533,6 +536,12 @@ export async function buildSpatialTree(modelId?: string): Promise<void> {
       (msg) => log.debug('buildSpatialTree: ignoring message type:', msg.type),
     )
 
+    let sendCopy = (): void => {}
+    const handler = (e: MessageEvent<ValidatorOutMessage>): void => {
+      const raw: unknown = e.data
+      if (asksForBytes(raw)) { if (raw.id === id) sendCopy() } else handleTree(e)
+    }
+
     const errorHandler = (): void => {
       log.warn('buildSpatialTree: worker script error')
       cleanup()
@@ -541,7 +550,7 @@ export async function buildSpatialTree(modelId?: string): Promise<void> {
 
     worker.addEventListener('message', handler)
     worker.addEventListener('error',   errorHandler)
-    worker.postMessage({ type: 'build-tree', id, buffer: bufferCopy }, [bufferCopy])
+    sendCopy = sendIfc(worker, { type: 'build-tree', id }, ifcBuffer!, resolvedId ?? useSceneStore.getState().activeModelId)
   })
 }
 
@@ -616,8 +625,6 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
   const id = `validate-${Date.now()}`
   appBus.emit('validation:started', { runId: id })
 
-  const bufferCopy = ifcBuffer!.slice(0)
-
   // ── Rule splitting — distribute enabled rules across 2 pool workers ─────────
   const enabledRuleKeys = Object.entries(activeRules)
     .filter(([, v]) => v === true)
@@ -689,6 +696,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
     // message, is a failed script/WASM load, not a rule crash: retry once on a
     // fresh worker instead of surfacing "crashed: undefined" to the user.
     let w0Alive = false
+    let sendCopy0 = (): void => {}
     // Set when the second worker died and its missing rules were handed to
     // worker 0. From then on nothing may fail the run: the primary results are
     // already complete, so the worst case is the partial coverage we report.
@@ -879,6 +887,11 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
       if (!raw || raw.id !== id) return
       w0Alive = true
       resetWatchdog()
+      if (asksForBytes(raw)) {
+        log.info('The file on the disk is not the one that was opened, or cannot be read — sending its bytes')
+        sendCopy0()
+        return
+      }
 
       const parsed = parseValidatorMsg(raw)
       if (!parsed.ok) { log.warn('Dropping unrecognised w0 message:', formatDevError(parsed.error)); return }
@@ -1020,14 +1033,9 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
     worker1?.addEventListener('message', handler1)
     worker1?.addEventListener('error',   errorHandler1)
 
-    // Buffer: worker 0 gets the transfer; worker 1 gets a slice (safe copy)
-    const buf1 = useTwoWorkers ? bufferCopy.slice(0) : null
-
-    ;(worker0.postMessage as (msg: unknown, transfer: Transferable[]) => void)(
-      { type: 'validate', id, buffer: bufferCopy, rules: rules0, skipTree: false },
-      [bufferCopy],
-    )
-    if (worker1 && rules1 && buf1) {
+    sendCopy0 = sendIfc(worker0, { type: 'validate', id, rules: rules0, skipTree: false }, ifcBuffer!, resolvedId)
+    if (worker1 && rules1) {
+      const buf1 = ifcBuffer!.slice(0)
       ;(worker1.postMessage as (msg: unknown, transfer: Transferable[]) => void)(
         { type: 'validate', id, buffer: buf1, rules: rules1, skipTree: true },
         [buf1],

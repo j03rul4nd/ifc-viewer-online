@@ -5,7 +5,8 @@
 //
 // Message protocol
 // ─────────────────
-// IN   { type: 'extract', id: string, buffer: ArrayBuffer }
+// IN   { type: 'extract', id: string, buffer: ArrayBuffer (or disk: IfcOnDisk, answered
+//        with { type: 'need-bytes', id } when it cannot be read) }
 // OUT  { type: 'done',    id: string, extraction: GeorefExtraction }
 //      { type: 'error',   id: string, message: string }
 
@@ -19,7 +20,8 @@ import {
   IFCSIUNIT,
 } from 'web-ifc'
 import { num, str, ref, numArray } from '../lib/geo/ifc-value'
-import { hasFarCoordinates } from '../lib/ifc-far-coordinates'
+import { hasFarCoordinatesInChunks } from '../lib/ifc-chunks'
+import { openIfc, type IfcJob, type NeedBytes } from '../lib/perf/from-disk'
 import { siteMayBeCentre } from '../lib/geo/site-convention'
 import { runGeorefLadder, type GeorefSource, type MapConversionSource } from '../lib/geo/georef-ladder'
 import type { GeorefExtraction } from '../lib/geo/geo-types'
@@ -37,17 +39,15 @@ const log = createLogger('GeoExtractWorker')
 
 // ── Message types ───────────────────────────────────────────────────────────────
 
-export interface GeoExtractInMessage {
+export interface GeoExtractInMessage extends IfcJob {
   type: 'extract'
-  id: string
-  buffer: ArrayBuffer
 }
 
 export type GeoExtractOutMessage =
   | { type: 'done'; id: string; extraction: GeorefExtraction }
   | { type: 'error'; id: string; message: string }
 
-function post(msg: GeoExtractOutMessage): void {
+function post(msg: GeoExtractOutMessage | NeedBytes): void {
   self.postMessage(msg)
 }
 
@@ -215,7 +215,11 @@ function readTrueNorth(api: IfcAPI, modelId: number): GeorefSource['trueNorth'] 
 
 // ── Handler ─────────────────────────────────────────────────────────────────────
 
-async function handleExtract(id: string, buffer: ArrayBuffer): Promise<void> {
+/** Far more than any header; the site convention is written in it. */
+const HEADER_BYTES = 1024 * 1024
+
+async function handleExtract(msg: GeoExtractInMessage): Promise<void> {
+  const { id } = msg
   let api: IfcAPI | null = null
   let modelId = -1
   try {
@@ -227,15 +231,22 @@ async function handleExtract(id: string, buffer: ArrayBuffer): Promise<void> {
         : import.meta.env.BASE_URL,
     )
     await api.Init()
-    modelId = api.OpenModel(new Uint8Array(buffer))
+    let farCoordinates = false
+    let centre = false
+    const opened = openIfc(api, msg, post, (file) => {
+      farCoordinates = hasFarCoordinatesInChunks(file)
+      centre = siteMayBeCentre(file.read(0, HEADER_BYTES))
+    })
+    if (!opened) return
+    modelId = opened.modelId
 
     const source: GeorefSource = {
       mapConversion: readMapConversion(api, modelId),
       epsetConversion: readEpsetConversion(api, modelId),
       site: readSite(api, modelId),
       trueNorth: readTrueNorth(api, modelId),
-      farCoordinates: hasFarCoordinates(new Uint8Array(buffer)),
-      siteMayBeCentre: siteMayBeCentre(new Uint8Array(buffer)),
+      farCoordinates,
+      siteMayBeCentre: centre,
     }
     post({ type: 'done', id, extraction: runGeorefLadder(source) })
   } catch (e) {
@@ -249,7 +260,7 @@ async function handleExtract(id: string, buffer: ArrayBuffer): Promise<void> {
 
 self.onmessage = (e: MessageEvent<GeoExtractInMessage>) => {
   const msg = e.data
-  if (msg?.type === 'extract' && typeof msg.id === 'string' && msg.buffer instanceof ArrayBuffer) {
-    void handleExtract(msg.id, msg.buffer)
+  if (msg?.type === 'extract' && typeof msg.id === 'string' && (msg.buffer instanceof ArrayBuffer || msg.disk)) {
+    void handleExtract(msg)
   }
 }
