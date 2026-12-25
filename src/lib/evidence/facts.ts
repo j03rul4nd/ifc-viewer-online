@@ -3,7 +3,7 @@
 // Null is an answer: nobody knows.
 
 import { DRONE_COMPASS, FLAT_M, groundBetween, SLOPPY_COMPASS, UNTURNED_COMPASS, type Frame } from './frame'
-import type { Fact, PlanPoint, Proof, Said, Storey } from './types'
+import type { Fact, Link, PlanPoint, Proof, Said, Storey } from './types'
 
 type Of<W extends Said['what']> = Extract<Said, { what: W }>
 /** The last one said that nobody took back. */
@@ -15,6 +15,8 @@ export function saidOf<W extends Said['what']>(p: Pick<Proof, 'said'>, what: W):
 /** What it is about, without what was taken back. */
 /** The element that somebody said a photo shows: the last word counts, and an empty one takes it off. Never deduced. */
 export const thingOf = (p: Pick<Proof, 'said'>): string | null => { const l = linksOf(p).filter((s) => s.value.to === 'element' && s.from === 'person'); return l.length ? l[l.length - 1].value.id || null : null }
+/** The same, with what it was called and where it was when it was said. */
+export const thingSaid = (p: Pick<Proof, 'said'>): Link | null => { const l = linksOf(p).filter((s) => s.value.to === 'element' && s.from === 'person'); return l.length && l[l.length - 1].value.id ? l[l.length - 1].value : null }
 export const linksOf = (p: Pick<Proof, 'said'>): Array<Of<'link'>> => p.said.filter((s): s is Of<'link'> => s.what === 'link' && !s.undone)
 
 const real = (y: number, m: number, d: number): boolean => { const t = new Date(Date.UTC(y, m - 1, d)); return y >= 1990 && y < 2100 && t.getUTCMonth() === m - 1 && t.getUTCDate() === d }

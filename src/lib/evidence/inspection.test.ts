@@ -17,6 +17,21 @@ describe('the table of an inspection', () => {
     const l = [p('a', 'v1', 'P3', 90), p('b', 'v2', 'P1', 30), p('c', 'v2', 'P2', 60), p('d', 'v3', 'P1', 30), p('e', 'v3', 'P3', 90)]
     expect(said(inspectionOf(l, 'v3', ['v1', 'v2', 'v3'], span))).toEqual(['P1@30:d<v2:b', 'P2@60:<v2:c', 'P3@90:e<v1:a'])
   })
+  it('what was written of a thing stays until it is solved, however many visits go by without looking at it', () => {
+    const l = [p('a', 'v1', 'P1', 30, 'crack'), p('b', 'v1', 'P3', 90), p('c', 'v2', 'P2', 60), p('d', 'v3', 'P2', 60)], v = ['v1', 'v2', 'v3', 'v4']
+    // P3 had nothing written, and other things were looked at after it.
+    expect(said(inspectionOf(l, 'v3', v, span))).toEqual(['P1@30:<v1:a', 'P2@60:d<v2:c']); expect(said(inspectionOf(l, 'v4', v, span))).toEqual(['P1@30:<v1:a', 'P2@60:<v3:d'])
+  })
+  it('a photo without a word does not close it, and the last word is the one beside it', () => {
+    const l = [p('a', 'v1', 'P1', 30, 'crack'), p('b', 'v2', 'P1', 30), p('c', 'v3', 'P1', 30)]
+    expect(said(inspectionOf(l, 'v3', ['v1', 'v2', 'v3'], span))).toEqual(['P1@30:c<v1:a'])
+  })
+  it('solved: it is still in the report where it was said, and not in the next one; written again, it is open again', () => {
+    const v = ['v1', 'v2', 'v3', 'v4', 'v5'], l = [{ ...p('a', 'v1', 'P1', 30, 'crack'), settled: 2 }, p('b', 'v2', 'P2', 60), p('c', 'v3', 'P2', 60), p('d', 'v4', 'P2', 60, 'rust')], at = (x: typeof l, k: string) => inspectionOf(x, k, v, span)
+    expect(at(l, 'v2').map((r) => [r.of, r.settled])).toEqual([['P1', undefined], ['P2', undefined]]); expect(at(l, 'v3').map((r) => [r.of, r.settled])).toEqual([['P1', ['a']], ['P2', undefined]]); expect(at(l, 'v4').map((r) => r.of)).toEqual(['P2'])
+    expect(said(at([...l, p('e', 'v4', 'P1', 30, 'crack again')], 'v5'))).toEqual(['P1@30:<v4:e', 'P2@60:<v4:d'])
+    expect(said(at([...l, p('e', 'v4', 'P1', 30)], 'v4'))).toEqual(['P1@30:e<v1:a', 'P2@60:d<v3:c'])
+  })
   it('a photo of which nobody said what it shows goes by its place, and is of nothing', () => {
     const l = [p('a', 'v1', null, 40), p('b', 'v2', null, 44), p('c', 'v2', null, 41), p('d', 'v2', null, 47), p('e', 'v2', null, null)]
     expect(said(inspectionOf(l, 'v2', ['v1', 'v2'], span))).toEqual(['-@41:c,b<', '-@47:d<', '-@?:e<'])

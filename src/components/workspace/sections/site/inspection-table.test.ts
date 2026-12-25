@@ -26,6 +26,10 @@ describe('the table that an inspector takes', () => {
     const page: ReportPage = { table, title: 'T', sub: '', written: [], out: { title: 'Out', none: '-', items: [] }, walks: { title: '', items: [] }, photos: { title: 'By place', groups: [{ level: 'L', places: [] }] }, foot: '' }, html = reportHtml(page, { studio: '', logo: null }, 'en')
     expect([html.includes('&lt;b&gt;wider'), html.includes('<b>wider'), html.includes('By place'), reportText(page).includes('P2. No photo of it this time')]).toEqual([true, false, false, true])
   })
+  it('what moved in the model says where it was, and what is not there any more keeps its name and its place', () => {
+    const l = [{ id: 'a', note: 'crack', of: 's|P1', at: null, was: { name: '=P1', along: [10_030, 10_032, -5] as [number, number, number] } }, { id: 'c', note: 'rust', of: 's|OLD', at: null, was: { name: 'P9', along: [10_060, 10_060, 2] as [number, number, number] } }], out = inspected(l, visits, visits[1], axes, thing, t, 'en')
+    expect(out.map((r) => [r.what, r.now.length, !!r.was, r.where.includes('10+060')])).toEqual([['=P1', 0, true, false], ['P9 (it is not in the models of today)', 1, false, true]])
+  })
   it('for Excel: numbers that sort, and nothing that a sheet would calculate', async () => {
     const { Workbook } = await import('exceljs'), wb = new Workbook(); await wb.xlsx.load((await tableXlsx(rows, new Set(['d']), (id) => `${id}.jpg`, t, 'en')).buffer as ArrayBuffer)
     const ws = wb.worksheets[0]; expect(ws.rowCount).toBe(3); expect([1, 2, 3, 4, 6, 7].map((c) => ws.getRow(2).getCell(c).value)).toEqual([10_040, 10_042, -5, "'=P1", '<b>wider</b>', 'c.jpg'])

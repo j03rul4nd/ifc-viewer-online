@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { besides, changedBetween, isNear, matchOf, perWalk } from './again'
+import { besides, changedBetween, isNear, matchOf, perWalk, sameRound } from './again'
 import type { At, Walked } from './route'
 
 const at = (x: number, y: number, o: Partial<At> = {}): At => ({ leg: 0, level: 'h', via: null, at: { x, y }, part: 0, margin: 4.5, going: null, ...o })
@@ -42,4 +42,9 @@ describe('the same place on another day', () => {
     expect(changedBetween(m({ a: 'a1', s: 's1', x: 'x1' }), m({ a: 'a1', s: 's2', p: 'p1' }))).toEqual([{ stream: 's', from: 's1', to: 's2' }, { stream: 'x', from: 'x1', to: null }, { stream: 'p', from: null, to: 'p1' }])
     expect(changedBetween(m({ a: 'a1' }), m({ a: 'a1' }))).toEqual([]); expect(changedBetween(m({}), m({ a: 'a1' }))).toBeNull()
   })
+})
+
+it('the panoramas and the video of one night are one round, and it is not compared with itself', () => {
+  const n = (a: string, b: string): [string, string] => [`2026-12-23T${a}`, `2026-12-23T${b}`]
+  expect(sameRound(n('01:31:00', '01:52:00'), n('01:30:40', '01:51:00'))).toBe(true); expect(sameRound(n('01:31:00', '01:52:00'), n('01:50:00', '02:20:00'))).toBe(false); expect(sameRound(null, n('01:31:00', '01:52:00'))).toBe(false)
 })

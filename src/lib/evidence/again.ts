@@ -33,6 +33,12 @@ export function matchOf(p: At | null, others: ReadonlyArray<At | null>, w: Floor
 }
 export const isNear = (m: Match | null): m is Match => !!m && m.d <= NEAR_M
 
+/** The photos of a round and its video are the same round: half of the shorter one was in the hours of the other. */
+export function sameRound(a: readonly [string, string] | null, b: readonly [string, string] | null): boolean {
+  if (!a || !b) return false
+  const x = a.map((s) => Date.parse(s)), y = b.map((s) => Date.parse(s)), both = Math.min(x[1], y[1]) - Math.max(x[0], y[0]), one = Math.min(x[1] - x[0], y[1] - y[0])
+  return one > 0 && both > one / 2
+}
 /** The walks that can be put beside this one: with their way drawn. First the one before it, then the nearest in time. */
 export function besides(r: Pick<Walked, 'id' | 'day'>, all: readonly Walked[]): Walked[] {
   const t = Date.parse(r.day), away = (x: Walked): number => { const d = t - Date.parse(x.day); return Number.isNaN(d) ? Infinity : d >= 0 ? d : 1e15 - d }
