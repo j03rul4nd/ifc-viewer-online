@@ -21,7 +21,7 @@ import { isWhole, type Gaze } from '../../../../lib/evidence/sphere'
 import Share from './Share'
 import { useS } from './strings'
 import { usePicture } from './Thumb'
-import { metres, shortText, sourceText, spanText } from './words'
+import { metres, shortText, sourceText, spanText, towardsText } from './words'
 
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]'
 const icon = `w-11 h-11 sm:w-9 sm:h-9 grid place-items-center rounded-[8px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-40 ${ring}`
@@ -111,7 +111,7 @@ export default function PhotoPage({ k, note = '', onNote, plans = [], room, floo
         <Row name={t('Where')} value={where && floor ? (!room ? t('On the plan') : room.sure ? room.p.name : t('{{room}}, or just beside it', { room: room.p.name })) : where ? t('The spot is known, but not the floor') : far ? far : p.read.place ? nowhere : t('Not known')} source={where ? sourceText(where, t, lang) : undefined}>{floor && link(where ? t('Correct') : t('Put it'), onPlace)}</Row>
         {onBack && <div className="-mt-2 pb-2">{link(p.read.place ? t('Leave it where the phone says') : t('Take it off the plan'), onBack)}</div>}
         {plans.length > 0 && <Row name={t('Plan of that day')} value={plans.map((x) => (x.doubt ? t('Perhaps {{name}}', { name: x.o.name }) : x.o.name)).join(', ')} source={plans.map((x) => (x.doubt ? doubtText(x, t) : `${sinceText(x.o, t, (d) => shortText(d, lang))}.`)).join(' ')}>{null}</Row>}
-        <Row name={t('Looking')} value={look ? t('{{n}}° from the top of the plan', { n: Math.round(look.value) }) : t('Not known')} source={look ? [sourceText(look, t, lang), ...(look.how === 'device-compass' && p.read.look?.north === 'magnetic' ? [t('It is from magnetic north, and is not corrected')] : []), ...(field.known ? [] : [t('How wide it sees is a guess')])].join('. ') : undefined}>{null}</Row>
+        <Row name={t('Looking')} value={look ? towardsText(t, look.value) : t('Not known')} source={look ? [sourceText(look, t, lang), ...(look.how === 'device-compass' && p.read.look?.north === 'magnetic' ? [t('It is from magnetic north, and is not corrected')] : []), ...(field.known ? [] : [t('How wide it sees is a guess')])].join('. ') : undefined}>{null}</Row>
       </dl>
       <div className="mt-3 flex flex-wrap items-center gap-3 text-[13.5px]">{sure ? <><span>{t('It goes from this browser with its original, and it cannot be undone.')}</span><Quiet className="!h-[44px] sm:!h-[34px] !text-[var(--danger)]" onClick={onDrop}>{t('Delete the photo')}</Quiet><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => setSure(false)}>{t('Leave it')}</Quiet></> : link(t('Delete the photo'), () => setSure(true))}</div>
     </article>
