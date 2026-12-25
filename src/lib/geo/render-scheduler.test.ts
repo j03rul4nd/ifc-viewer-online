@@ -5,7 +5,7 @@
 
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import {
-  yieldToMain, deviceBudget, __resetDeviceBudget, precompile, mapLimited, slice, runSliced,
+  yieldToMain, deviceBudget, __resetDeviceBudget, precompile, mapLimited, slice, nextSlice, runSliced,
 } from './render-scheduler'
 import { runToEnd, type Steps } from './steps'
 import * as THREE from 'three'
@@ -158,5 +158,19 @@ describe('runSliced', () => {
     expect(calls).toBe(3)
     // `finally` ran: nothing the generator held is left half-open.
     expect(log).toEqual(['closed'])
+  })
+})
+
+describe('nextSlice', () => {
+  it('keeps short slices where the page answers at once', () => {
+    expect(nextSlice(12, 0)).toBe(12)
+    expect(nextSlice(12, 16)).toBe(12)
+  })
+  it('grows with what the page takes for itself, and stays under a long task', () => {
+    expect(nextSlice(12, 60)).toBe(30)
+    expect(nextSlice(12, 900)).toBe(40)
+  })
+  it('never shortens a budget the caller asked for', () => {
+    expect(nextSlice(80, 900)).toBe(80)
   })
 })

@@ -44,6 +44,12 @@ describe('a wall that moves 20 cm', () => {
     const m = look([wall()], [wall(0.2)], [pipe('always', 4, 1), pipe('solved', 2.32, 2.12), pipe('new', 6.1, 1)])
     expect(said(m)).toEqual(['new none>cross wall']); expect(m.counts).toEqual([{ stream: 'P', solved: 1, same: 1, finish: 0 }])
   })
+  it('only one side of it changed: how much it measured and how much it does now; with two, nothing is said', () => {
+    const thick = (w: number, h = 3): Thing => other('wall', [0, 0, 0], [6, h, w]), near = [pipe('new', 3, 1, { bits: [[[2.9, 0.9, 0.3], [0.2, 0.2, 1]]] })]
+    expect(look([thick(0.2)], [thick(0.5)], near).items[0]).toMatchObject({ has: 'cross', side: { was: 0.2, is: 0.5 } })
+    expect(look([thick(0.5, 0.5)], [thick(0.5, 3)], near).items[0]).toMatchObject({ side: { was: 0.5, is: 3, up: true } })
+    const both = look([thick(0.2)], [thick(0.5, 4)], near).items[0]; expect([both.has, both.side]).toEqual(['cross', undefined])
+  })
   it('only the hole moves: the wall is as big and in the same place, and it is seen', () => {
     const m = look([wall()], [{ ...wall(0.2), bits: wall(0.2).bits.map(([a, s], i): Bit => (i === 0 ? [[0, 0, 0], [2.2, 3, 0.2]] : i === 1 ? [a, [3.56, 3, 0.2]] : [a, s])) }], [pipe('a', 2.12, 2.12)])
     expect(said(m)).toEqual(['a hole>cross wall'])

@@ -87,6 +87,8 @@ export interface CityLod {
    * they are on screen at all.
    */
   setStreets(opts: { detail: StreetDetail; lit: boolean; visible: boolean }): void
+  /** Do the cells seed trees in parks and woods? Not where the ground paints them (forest-shader). */
+  setTrees(on: boolean): void
   /** The district's ways that run past its boxes. A new array means they changed. */
   setOwnedStreets(ways: OwnedStreet[]): void
   /** The look's light on plain streets (map-look streetTint). */
@@ -222,6 +224,7 @@ export function createCityLod(): CityLod {
   let ownedVersion = 0
   let streetDetail: StreetDetail = 'none'
   let streetsLit = false
+  let trees = true
   /** Per unit key, which boxes touch it; emptied when they change. */
   const cuts = new Map<string, string>()
   let tone: ContextTone = 'natural'
@@ -288,6 +291,7 @@ export function createCityLod(): CityLod {
       const touches = (b: ExcludeBox): boolean => b.minNx < x1 && b.maxNx > x0 && b.minNy < y1 && b.maxNy > y0
       cut = JSON.stringify(exclude.filter(touches))
       if (streetDetail !== 'none' && ownedBoxes.some(touches)) cut += `|${ownedVersion}`
+      if (!trees) cut += '|bare'
       cuts.set(u.key, cut)
     }
     return cut
@@ -426,7 +430,7 @@ export function createCityLod(): CityLod {
     tellGround()
     const msg: CellRequest = {
       type: 'build-cell', id, template, x: u.x, y: u.y, tile: u.tile, lod: u.lod,
-      anchorLat: anchor.lat, anchorLon: anchor.lon, contextTone: tone, exclude: exclude.length > 0 ? exclude : null,
+      anchorLat: anchor.lat, anchorLon: anchor.lon, contextTone: tone, exclude: exclude.length > 0 ? exclude : null, noTrees: !trees,
       streets: u.lod === 'far' && streetDetail === 'full' ? 'majors' : streetDetail,
       owned: owned.length > 0 && cutOf(u).includes('|') ? owned : null,
     }
@@ -483,6 +487,13 @@ export function createCityLod(): CityLod {
       if (detail === streetDetail) return
       streetDetail = detail
       reset()
+    },
+
+    setTrees(on) {
+      if (on === trees) return
+      trees = on
+      cuts.clear()
+      lastPlan = -Infinity
     },
 
     setOwnedStreets(ways) {

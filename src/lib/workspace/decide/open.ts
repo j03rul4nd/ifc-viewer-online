@@ -102,13 +102,18 @@ export async function runBefore(p: Project, run: Pick<ClashRun, 'id' | 'sides'>,
   return best?.run ?? null
 }
 
-/** The clashes of a run against the ones of the version before. */
-export async function trendOf(p: Project, run: ClashRun): Promise<ClashTrend> {
+/**
+ * The clashes of a run against the ones of the version before: the one before
+ * `of`, whose page it is. A search asked for by Structure says what came with the
+ * new structure; read from Architecture, what came with its own last version is
+ * still new, and "it was there before" would be of another version than the one said.
+ */
+export async function trendOf(p: Project, run: ClashRun, of: string = run.id): Promise<ClashTrend> {
   const kept = new Map<string, ClashRun | null>(), load: typeof loadClashRun = async (id) => { if (!kept.has(id)) kept.set(id, await loadClashRun(id)); return kept.get(id)! }
-  const before = await runBefore(p, run, load)
+  const own = of !== run.id && run.sides.some((s) => s.deliveryId === of) ? await runBefore(p, { id: of, sides: run.sides }, load) : null, before = own ?? await runBefore(p, run, load), whose = own ? of : run.id
   if (!before) return compareRuns(null, run, { seen: null, trails: new Map() })
   const t = compareRuns(before, run, { seen: await loadSeen(run.id), seenBefore: await loadSeen(before.id), trails: await trailsFrom(p, before, run) })
-  return t.counts.new ? comeBack(p, run, before, t, load) : t
+  return t.counts.new ? comeBack(p, run, before, t, load, whose) : t
 }
 async function trailsFrom(p: Project, before: ClashRun, run: ClashRun): Promise<Map<string, Trail>> {
   const trails = new Map<string, Trail>(), was = new Map(before.sides.map((s) => [officialOf(s.stream), s.deliveryId]))
@@ -119,9 +124,9 @@ async function trailsFrom(p: Project, before: ClashRun, run: ClashRun): Promise<
   return trails
 }
 /** What is new against the version before may have been there in one before that: it is back, and not new. */
-async function comeBack(p: Project, run: ClashRun, before: ClashRun, t: ClashTrend, load: typeof loadClashRun): Promise<ClashTrend> {
+async function comeBack(p: Project, run: ClashRun, before: ClashRun, t: ClashTrend, load: typeof loadClashRun, whose: string): Promise<ClashTrend> {
   const key = (r: ClashRun, c: ClashRun['clashes'][number], now = (_: string, g: string): string => g): string => [c.a, c.b].map((e) => { const s = officialOf(r.sides[e.d]?.stream ?? ''); return `${s}|${e.g && now(s, e.g)}` }).sort().join('~')
-  const own = officialOf(streamOf(p.deliveries.find((d) => d.id === run.id) ?? { stream: '' })), labelOf = (r: ClashRun): string => r.sides.find((s) => officialOf(s.stream) === own)?.label ?? ''
+  const own = officialOf(streamOf(p.deliveries.find((d) => d.id === whose) ?? { stream: '' })), labelOf = (r: ClashRun): string => r.sides.find((s) => officialOf(s.stream) === own)?.label ?? ''
   const left = new Map(t.now.flatMap((x, i) => (x.state === 'new' && run.clashes[i].a.g && run.clashes[i].b.g ? [[key(run, run.clashes[i]), i] as const] : []))), now = [...t.now], seen = new Set<string>(), looked = new Set(before.sides.map((s) => s.deliveryId))
   const counts = { ...t.counts }
   let whole = !before.cut && !before.notChecked.length
@@ -172,6 +177,6 @@ export async function openReview(projectId: string, deliveryId: string, today = 
   if (!log.ok || issuesBlocked()) return { ok: false, why: 'blocked' }
   if (!round) return { ok: false, why: 'no-round' }
   // Measured with a model in another place, it is of before: nobody is asked about it as if it were there.
-  const clashes = found?.elsewhere ? null : found, trend = clashes && await trendOf(project, clashes), ctx = await contextFor(project, delivery, round, clashes, issues, today), own = clashes && scopeRun(clashes, trend, deliveryId)
+  const clashes = found?.elsewhere ? null : found, trend = clashes && await trendOf(project, clashes, deliveryId), ctx = await contextFor(project, delivery, round, clashes, issues, today), own = clashes && scopeRun(clashes, trend, deliveryId)
   return { ok: true, input: { project, delivery, round, clashes: own?.run ?? null, trend: own?.trend ?? null, ...(own?.others ? { others: own.others } : {}), ...(found?.elsewhere ? { elsewhere: true as const } : {}), issues, decisions: log.lines, today, ctx }, unread: log.unread }
 }

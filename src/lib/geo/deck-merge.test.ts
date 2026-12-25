@@ -53,6 +53,20 @@ describe('decks that meet', () => {
     expect(area(m)).toBeLessThan(area(merge([main])) + area(merge([slip])) - 300)
   })
 
+  it('survive a road of no length among them', () => {
+    // From a mountain town: one of these left the whole of it without streets.
+    const dot = (id: string): RaisedRun => ({ id, points: [0, 1].map(() => ({ x: 40, y: 0, elevationM: 6, groundM: 0, halfWidthM: 5, bank: false })) })
+    expect(() => merge([dot('dot')])).not.toThrow()
+    expect(merge([main, dot('dot')]).sheets).toHaveLength(1)
+  })
+
+  it('do not climb on from a last piece of a few centimetres', () => {
+    const stub: DeckPoint = { ...main.points[0], x: -0.02, elevationM: 6.4 }
+    const m = merge([{ id: 'main', points: [stub, ...main.points] }])
+    const top = Math.max(...m.sheets.flatMap((s) => s.polygons.flatMap((p) => p.outer.map((q) => s.levelAt(q.x, q.y).elevationM))), m.sheets[0].levelAt(-0.9, 0).elevationM)
+    expect(top).toBeLessThan(6.5)
+  })
+
   it('have no barrier across a lane, and one along both outer sides', () => {
     const edges = merge([main, slip]).sheets[0].edges.filter((e) => e.barrier)
     for (const e of edges) for (const r of [main, slip]) expect(depthIn(r, { x: (e.a.x + e.b.x) / 2, y: (e.a.y + e.b.y) / 2 }, 6)).toBeLessThan(0.3)
@@ -143,7 +157,7 @@ describe.each([['trinitat', interchange, 41.449885, 2.1978], ['pregerson', stack
       const c = { x: (p[0].x + p[1].x + p[2].x) / 3, y: (p[0].y + p[1].y + p[2].y) / 3 }
       near = Math.min(near, sheet.current.levelAt(c.x, c.y).elevationM - (z[0] + z[1] + z[2]) / 3)
     } } as unknown as StructureSink
-    for (const s of m.sheets) { sheet.current = s; runToEnd(appendSheet(sink, s, { z: (l) => l.elevationM, depthM: 1 })) }
+    for (const s of m.sheets) { sheet.current = s; runToEnd(appendSheet(sink, s, { z: (l) => l.elevationM, depthM: 1, edge: 'jersey' })) }
     expect(count).toBeGreaterThan(50)
     expect(near).toBeGreaterThan(0.5)
   })

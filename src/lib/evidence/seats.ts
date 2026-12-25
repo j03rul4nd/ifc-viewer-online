@@ -78,7 +78,7 @@ export const inPlace = (s: Seat): boolean => settled(s) || s.fit?.say === 'fits'
 export type SeatIn = ClashSeat & { withId?: string }
 export function seatIn(s: Seat, p: Position | undefined): SeatIn {
   const { fit: f } = s, m = f?.move, by = f?.far ?? (m ? Math.hypot(m.dx, m.dy, m.dz) : undefined), floors = offFloors(f)
-  return { ok: inPlace(s), ...(s.spare ? { spare: true as const } : {}), say: f?.say ?? 'unknown', ...(p ? { p: { dx: p.dx, dy: p.dy, dz: p.dz, turnDeg: p.turnDeg, pivot: p.pivot } } : {}), ...(f?.likely ? { likely: true } : {}), ...(s.with ? { withId: s.with.id } : {}), ...(f?.turn ? { turn: f.turn } : {}), ...(by ? { by } : {}), ...(floors ? { floors } : {}) }
+  return { ok: inPlace(s), ...(s.spare ? { spare: true as const } : {}), say: f?.say ?? 'unknown', ...(p ? { p: { dx: p.dx, dy: p.dy, dz: p.dz, turnDeg: p.turnDeg, pivot: p.pivot } } : {}), ...(f?.likely ? { likely: true } : {}), ...(s.with ? { withId: s.with.id } : {}), ...(f?.turn ? { turn: f.turn } : {}), ...(by ? { by } : {}), ...(f?.say === 'apart' && m ? { step: Math.hypot(m.dx, m.dy, m.dz) } : {}), ...(floors ? { floors } : {}) }
 }
 
 /** With `read`, what was never read of a file is read now. Without it, only what is kept here. */
