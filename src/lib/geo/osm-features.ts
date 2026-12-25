@@ -2842,7 +2842,11 @@ export function buildFeaturesQuery(
       + area('["natural"~"^(bare_rock|rock|scree|stone|glacier)$"]')
       + area('["landuse"~"^(sand|quarry)$"]')
       + area('["golf"="bunker"]')
-      + area('["amenity"="parking"]'),
+      + area('["amenity"="parking"]')
+      // The plot of a Chinese temple, and the market beside it: what says that the
+      // buildings inside, mapped as plain ones, are its halls (chinese-kinds).
+      + area('["religion"~"buddhist|taoist|confucian|chinese_folk"][!"building"]')
+      + area('["landuse"~"^(retail|commercial)$"]["tourism"="attraction"]'),
       // Trimmed from 0.30 to pay for the barriers below, and to 0.23 for the
       // flood's hydrology group: the densest park box measured (Ciutadella)
       // holds ~240 ground-cover polygons in 0.7 km², far inside this share of a

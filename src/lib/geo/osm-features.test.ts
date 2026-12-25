@@ -308,6 +308,9 @@ describe('buildFeaturesQuery', () => {
     expect(q).toContain('leisure')
     expect(q).toContain('["man_made"="bridge"]')
     expect(q).toContain('node["natural"="tree"]')
+    // The land of a temple, without which its halls are plain boxes.
+    expect(q).toContain('way["religion"~"buddhist|taoist|confucian|chinese_folk"][!"building"](')
+    expect(q).toContain('relation["landuse"~"^(retail|commercial)$"]["tourism"="attraction"](')
     // Still ONE request — several `out` statements, one round trip.
     expect(q.match(/\[out:json\]/g)).toHaveLength(1)
   })
