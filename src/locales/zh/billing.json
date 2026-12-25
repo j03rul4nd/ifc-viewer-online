@@ -125,8 +125,8 @@
     "reportKept": "每份报告在您的账户中保存 {{n}} 个月。",
     "founder": {
       "badge": "创始客户优惠",
+      "notApplied": "此次付款不适用创始客户优惠。价格为每年 {{amount}}。",
       "firstYear": "首年 {{amount}}，之后每年 {{list}}。含增值税。",
-      "line": "首年 −{{pct}} % · 剩余 {{left}}/{{total}} 个名额 · 截至 {{date}}",
       "monthlyHint": "按年付费即可享受创始客户优惠：首年 −{{pct}} %。"
     },
     "company": "公司名称",

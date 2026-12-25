@@ -125,8 +125,8 @@
     "reportKept": "Ogni report resta nel tuo account per {{n}} mesi.",
     "founder": {
       "badge": "Offerta fondatori",
+      "notApplied": "L'offerta fondatori non si applica a questo pagamento. Il prezzo è {{amount}} all'anno.",
       "firstYear": "{{amount}} il primo anno, poi {{list}} all'anno. IVA inclusa.",
-      "line": "−{{pct}} % il primo anno · restano {{left}} posti su {{total}} · fino al {{date}}",
       "monthlyHint": "Paga annualmente per avere l'offerta fondatori: −{{pct}} % il primo anno."
     },
     "company": "Nome dell'azienda",

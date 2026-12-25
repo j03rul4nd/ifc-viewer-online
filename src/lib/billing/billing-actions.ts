@@ -45,13 +45,14 @@ export type BillingCallOutcome = 'redirected' | 'disabled' | 'error'
  *   contact_support   — it cannot be completed here: write to us
  *   guest_limit       — no more payments without an account today from here: sign in to pay
  *   other_tab         — another tab of this browser is opening a payment
+ *   offer_ended       — the founder price was announced and the server did not apply it: say the full price first
  *   busy              — a checkout is already being opened (double click)
  *   abandoned         — the caller stopped waiting (`signal`); a late answer goes nowhere
  */
 export type CheckoutOutcome =
   | { kind: 'redirected'; founderApplied: boolean }
   | { kind: 'disabled' | 'error' }
-  | { kind: 'conflict' | 'company_required' | 'orgs_unavailable' | 'forbidden' | 'claim_available' | 'guest_limit' | 'busy' | 'abandoned' | 'payment_processing' | 'contact_support' | 'other_tab' }
+  | { kind: 'conflict' | 'company_required' | 'orgs_unavailable' | 'forbidden' | 'claim_available' | 'guest_limit' | 'busy' | 'abandoned' | 'payment_processing' | 'contact_support' | 'other_tab' | 'offer_ended' }
   | { kind: 'payment_pending'; payUrl: string | null }
   | { kind: 'rate_limited'; retryAfterSeconds: number | null }
 
@@ -81,13 +82,13 @@ if (typeof window !== 'undefined') {
 export const startCheckout = (
   token: string,
   order: CheckoutOrder,
-  deps: { create?: typeof createCheckout; nav?: BillingNav; signal?: AbortSignal; gone?: () => boolean } = {},
+  deps: { create?: typeof createCheckout; nav?: BillingNav; signal?: AbortSignal; gone?: () => boolean; expectFounder?: boolean } = {},
 ): Promise<CheckoutOutcome> => openCheckout(order.plan, () => (deps.create ?? createCheckout)(token, order), deps)
 
 /** No account: pay for Pro first, claim it on /billing/return. */
 export const startGuestCheckout = (
   interval: 'month' | 'year',
-  deps: { create?: typeof createGuestCheckout; nav?: BillingNav; signal?: AbortSignal; gone?: () => boolean } = {},
+  deps: { create?: typeof createGuestCheckout; nav?: BillingNav; signal?: AbortSignal; gone?: () => boolean; expectFounder?: boolean } = {},
 ): Promise<CheckoutOutcome> => openCheckout('pro', () => (deps.create ?? createGuestCheckout)(interval), deps).then((out) =>
   (out.kind === 'rate_limited' && (out.retryAfterSeconds ?? 0) > DAY_LIMIT_FROM_S ? { kind: 'guest_limit' } : out))
 
@@ -97,7 +98,7 @@ const DAY_LIMIT_FROM_S = 600
 async function openCheckout(
   plan: CheckoutOrder['plan'],
   call: () => ReturnType<typeof createCheckout>,
-  deps: { nav?: BillingNav; signal?: AbortSignal; gone?: () => boolean },
+  deps: { nav?: BillingNav; signal?: AbortSignal; gone?: () => boolean; expectFounder?: boolean },
 ): Promise<CheckoutOutcome> {
   const { signal } = deps
   if (signal?.aborted) return { kind: 'abandoned' }
@@ -130,6 +131,8 @@ async function openCheckout(
         nav.toReturn('error', { from: 'checkout', kind: plan })
         return { kind: 'error' }
       }
+      // Its places can run out between the page and the payment: never a higher price than the one announced without a word.
+      if (deps.expectFounder && r.value.founderApplied !== true) return { kind: 'offer_ended' }
       redirected = true
       nav.redirect(url)
       return { kind: 'redirected', founderApplied: r.value.founderApplied === true }

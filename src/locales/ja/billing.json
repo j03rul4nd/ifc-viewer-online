@@ -125,8 +125,8 @@
     "reportKept": "各レポートはアカウントに {{n}} か月保存されます。",
     "founder": {
       "badge": "創業者特典",
+      "notApplied": "このお支払いには創業者特典は適用されません。価格は年 {{amount}} です。",
       "firstYear": "初年度 {{amount}}、以降は年 {{list}}。税込。",
-      "line": "初年度 −{{pct}} % · 残り {{left}}/{{total}} 枠 · {{date}} まで",
       "monthlyHint": "年払いで創業者特典：初年度 −{{pct}} %。"
     },
     "company": "会社名",

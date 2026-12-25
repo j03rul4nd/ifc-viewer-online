@@ -125,8 +125,8 @@
     "reportKept": "Each report is kept in your account for {{n}} months.",
     "founder": {
       "badge": "Founder offer",
+      "notApplied": "The founder offer does not apply to this payment. The price is {{amount}} a year.",
       "firstYear": "{{amount}} the first year, then {{list}} a year. VAT included.",
-      "line": "−{{pct}} % the first year · {{left}} of {{total}} places left · until {{date}}",
       "monthlyHint": "Pay yearly to get the founder offer: −{{pct}} % the first year."
     },
     "company": "Company name",

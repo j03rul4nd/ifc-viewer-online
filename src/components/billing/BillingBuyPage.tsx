@@ -20,7 +20,7 @@ import {
   claimPurchase, getEntitlement, getFounderStatus, getGuestSession, type CheckoutOrder, type FounderStatus,
 } from '../../lib/cloud/account-client'
 import { startCheckout, startGuestCheckout, inPlaceNav, openPortal, finishPayment, type CheckoutOutcome } from '../../lib/billing/billing-actions'
-import { billingBuyUrl, founderOffer, formatClosesOn, orderPrice, parseBuyParams, rememberOrder, wantsAutoStart } from '../../lib/billing/buy'
+import { billingBuyUrl, founderOffer, orderPrice, parseBuyParams, rememberOrder, wantsAutoStart } from '../../lib/billing/buy'
 import { rememberBillingLang } from '../../lib/billing/billing-lang'
 import { GUEST_CLAIM_URL } from '../../lib/billing/billing-return'
 import { isBillingBuyPath } from '../../lib/billing/billing-paths'
@@ -29,6 +29,8 @@ import { claimGuestPurchase, takeGuestSession } from '../../lib/billing/guest-cl
 import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
 import { conversionLimitValues, proConversionLive } from '../../lib/plans/conversion-limits'
 import { PRICES, formatEur, formatNumber, planName } from '../../lib/pricing/plans'
+import { founderOfferOpen } from '../../lib/pricing/founder-offer'
+import { founderTerms } from '../../lib/pricing/founder-terms'
 import { pricingPath } from '../../lib/pricing/pricing-paths'
 import {
   isBotTraffic, trackCheckoutBlocked, trackCheckoutCompleted, trackCheckoutPageViewed, trackCheckoutSigninRequired,
@@ -49,7 +51,7 @@ interface Props {
 }
 
 type Notice =
-  | { kind: 'conflict' | 'company_required' | 'orgs_unavailable' | 'forbidden' | 'not_opened' | 'guest_limit' | 'payment_processing' | 'contact_support' | 'other_tab' } | { kind: 'payment_pending'; payUrl: string | null }
+  | { kind: 'conflict' | 'company_required' | 'orgs_unavailable' | 'forbidden' | 'not_opened' | 'guest_limit' | 'payment_processing' | 'contact_support' | 'other_tab' | 'offer_ended' } | { kind: 'payment_pending'; payUrl: string | null }
   | { kind: 'rate_limited'; until: number | null }
 
 const intervalOf = (o: CheckoutOrder): CheckoutInterval => (o.plan === 'report' ? 'once' : o.interval ?? 'month')
@@ -190,6 +192,9 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
 
   const price = orderPrice(order)
   const offer = useMemo(() => founderOffer(order, founder), [order, founder])
+  const mayHaveOffer = (order.plan === 'pro' || order.plan === 'project') && order.interval === 'year'
+  // Announced everywhere until its day, but the server says no (its places are taken): say so beside the full price.
+  const offerGone = mayHaveOffer && founder != null && !offer && founderOfferOpen()
   // Monthly Pro/Project while the offer is open: say yearly takes it.
   const yearlyOffer = useMemo(() => (
     (order.plan === 'pro' || order.plan === 'project') && order.interval === 'month'
@@ -234,7 +239,9 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
     rememberBillingLang(lang) // what the checkout call sends
     trackCheckoutStarted({ plan: order.plan, interval: intervalOf(order), guest })
     const gone = () => !isBillingBuyPath(window.location.pathname)
-    const deps = auto ? { signal, gone, nav: inPlaceNav } : { signal, gone }
+    // A page that opens payment by itself was reached from one that announces the offer.
+    const expectFounder = Boolean(offer) || (Boolean(auto) && mayHaveOffer && founderOfferOpen())
+    const deps = auto ? { signal, gone, expectFounder, nav: inPlaceNav } : { signal, gone, expectFounder }
     const name = company.trim().slice(0, 120)
     const sent: CheckoutOrder = order.plan === 'project' && name ? { ...order, company: name } : order
     const out: CheckoutOutcome = token
@@ -243,7 +250,7 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
     if (out.kind === 'abandoned') return // the card is already on screen
     // Before the mounted check: an error has already opened /billing/return.
     if (out.kind === 'redirected' && guest) noteGuestPurchase('started')
-    if (out.kind !== 'redirected' && out.kind !== 'busy' && out.kind !== 'other_tab') {
+    if (out.kind !== 'redirected' && out.kind !== 'busy' && out.kind !== 'other_tab' && out.kind !== 'offer_ended') {
       trackCheckoutBlocked({ plan: order.plan, reason: out.kind === 'disabled' ? 'error' : out.kind === 'guest_limit' ? 'rate_limited' : out.kind })
     }
     if (!mounted.current) return
@@ -255,7 +262,9 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
       setAuto('off')
       if (out.kind === 'error' || out.kind === 'disabled') setNotice({ kind: 'not_opened' })
     }
-    if (out.kind === 'conflict' || out.kind === 'company_required' || out.kind === 'orgs_unavailable' || out.kind === 'forbidden' || out.kind === 'guest_limit'
+    // The card now says the full price; paying it takes another click.
+    if (out.kind === 'offer_ended') { setFounder({ open: false, remaining: 0, closesOn: '' }); setNotice({ kind: 'offer_ended' }) }
+    else if (out.kind === 'conflict' || out.kind === 'company_required' || out.kind === 'orgs_unavailable' || out.kind === 'forbidden' || out.kind === 'guest_limit'
       || out.kind === 'payment_processing' || out.kind === 'contact_support' || out.kind === 'other_tab') setNotice({ kind: out.kind })
     else if (out.kind === 'payment_pending') setNotice(out)
     else if (out.kind === 'rate_limited') {
@@ -340,7 +349,6 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
     : t(`price.${price.every}`, { amount: eur(price.amountEur) })
 
   // While payment opens by itself: what Stripe will charge, or nothing until it is known whether the founder offer applies.
-  const mayHaveOffer = (order.plan === 'pro' || order.plan === 'project') && order.interval === 'year'
   const charge = offer ? t('buy.founder.firstYear', { amount: eur(offer.firstYearEur), list: eur(offer.listEur) })
     : mayHaveOffer && !founder ? null : unit
 
@@ -385,11 +393,14 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
                 </p>
                 <p className="mt-1 text-[13px] text-[var(--text)]">{t('buy.founder.firstYear', { amount: eur(offer.firstYearEur), list: eur(offer.listEur) })}</p>
                 <p className="mt-2 text-[12.5px] text-[var(--text-dim)]" data-founder-line>
-                  {t('buy.founder.line', { pct: offer.discountPct, left: formatNumber(offer.remaining, lang), total: formatNumber(offer.total, lang), date: formatClosesOn(offer.closesOn, lang) })}
+                  {founderTerms(lang, offer.closesOn).limit}
                 </p>
               </>
             ) : (
               <p className="text-[22px] font-semibold tabular-nums tracking-[-0.02em]">{unit}</p>
+            )}
+            {offerGone && notice?.kind !== 'offer_ended' && (
+              <p className="mt-1 text-[12.5px] text-[var(--text-dim)]" data-founder-gone>{t('buy.founder.notApplied', { amount: eur(price.amountEur) })}</p>
             )}
             {!offer && perMonthYearly != null && (
               <p className="mt-1 text-[12.5px] text-[var(--text-dim)]" data-per-month>{t('buy.perMonth', { amount: eur(perMonthYearly) })}</p>
@@ -459,6 +470,7 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
                 <p className="font-medium">{t('buy.support.title')}</p>
                 <p className="mt-1 text-[var(--text-dim)]">{t('buy.support.body')} {contact}</p>
               </>)}
+              {notice.kind === 'offer_ended' && <p>{t('buy.founder.notApplied', { amount: eur(price.amountEur) })}</p>}
               {notice.kind === 'guest_limit' && <p>{t('buy.guestLimit')}</p>}
               {notice.kind === 'other_tab' && <p>{t('buy.otherTab')}</p>}
               {notice.kind === 'not_opened' && <p>{t('buy.notOpened')}</p>}

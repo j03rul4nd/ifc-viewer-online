@@ -7,6 +7,22 @@ const STRIPE = 'https://checkout.stripe.com/c/pay/cs_test_1'
 const nav = () => ({ redirect: vi.fn(), toReturn: vi.fn() })
 beforeEach(() => resetCheckoutLock())
 
+describe('the founder price was announced', () => {
+  it('leaves for Stripe only when the server applied it', async () => {
+    for (const founderApplied of [false, undefined]) {
+      const n = nav(), create = vi.fn().mockResolvedValue({ ok: true, value: { url: STRIPE, founderApplied } })
+      expect(await startGuestCheckout('year', { create, nav: n, expectFounder: true })).toEqual({ kind: 'offer_ended' })
+      expect(n.redirect).not.toHaveBeenCalled()
+      // The next click may start at once.
+      expect(await startGuestCheckout('year', { create, nav: n })).toMatchObject({ kind: 'redirected' })
+      expect(n.redirect).toHaveBeenCalledTimes(1)
+      resetCheckoutLock()
+    }
+    const n = nav(), create = vi.fn().mockResolvedValue({ ok: true, value: { url: STRIPE, founderApplied: true } })
+    expect(await startCheckout('tok', { plan: 'project', interval: 'year' }, { create, nav: n, expectFounder: true })).toMatchObject({ kind: 'redirected' })
+  })
+})
+
 describe('startGuestCheckout', () => {
   it('sends the period and leaves for Stripe', async () => {
     const n = nav(), create = vi.fn().mockResolvedValue({ ok: true, value: { url: STRIPE, founderApplied: true } })

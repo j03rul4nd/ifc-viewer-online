@@ -125,8 +125,8 @@
     "reportKept": "Cada informe se guarda en tu cuenta durante {{n}} meses.",
     "founder": {
       "badge": "Oferta de fundador",
+      "notApplied": "La oferta de fundador no se aplica a este pago. El precio es {{amount}} al año.",
       "firstYear": "{{amount}} el primer año; después, {{list}} al año. IVA incluido.",
-      "line": "−{{pct}} % el primer año · quedan {{left}} de {{total}} plazas · hasta el {{date}}",
       "monthlyHint": "Paga anual para tener la oferta de fundador: −{{pct}} % el primer año."
     },
     "company": "Nombre de la empresa",

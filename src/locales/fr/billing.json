@@ -125,8 +125,8 @@
     "reportKept": "Chaque rapport est conservé {{n}} mois dans votre compte.",
     "founder": {
       "badge": "Offre fondateur",
+      "notApplied": "L'offre fondateur ne s'applique pas à ce paiement. Le prix est de {{amount}} par an.",
       "firstYear": "{{amount}} la première année, puis {{list}} par an. TVA incluse.",
-      "line": "−{{pct}} % la première année · {{left}} places sur {{total}} · jusqu'au {{date}}",
       "monthlyHint": "Payez à l'année pour l'offre fondateur : −{{pct}} % la première année."
     },
     "company": "Nom de l'entreprise",

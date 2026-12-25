@@ -189,7 +189,7 @@ describe('billing on, without go', () => {
     expect(startGuestCheckout).not.toHaveBeenCalled()
     expect(host.querySelector('a[href^="/sign-in"]')).not.toBeNull()
     await pay()
-    expect(startGuestCheckout.mock.calls).toEqual([['month', { signal: expect.any(AbortSignal) as AbortSignal, gone: expect.any(Function) as () => boolean }]])
+    expect(startGuestCheckout.mock.calls).toEqual([['month', { signal: expect.any(AbortSignal) as AbortSignal, gone: expect.any(Function) as () => boolean, expectFounder: false }]])
     expect(a.trackCheckoutStarted.mock.calls).toEqual([[{ plan: 'pro', interval: 'month', guest: true }]])
     expect(onNavigate).not.toHaveBeenCalled()
   })
@@ -441,6 +441,44 @@ describe('the amount while payment opens', () => {
   })
   it('monthly has no offer: said at once', async () => {
     expect(await opening('?plan=pro&interval=month&go=1', null)).toContain('€29')
+  })
+})
+
+describe('the founder places run out', () => {
+  const OPEN = { open: true, remaining: 1, closesOn: '2099-01-31' }
+  const FULL = { open: false, remaining: 0, closesOn: '2027-01-31' }
+  beforeEach(() => { vi.stubEnv('VITE_BILLING_ENABLED', 'true'); vi.useFakeTimers({ now: Date.parse('2027-01-20T12:00:00Z'), toFake: ['Date'] }); session('anonymous') })
+
+  it('payment that opens by itself stops on the card with the full price', async () => {
+    getFounderStatus.mockResolvedValueOnce(FULL).mockResolvedValueOnce(FULL)
+    startGuestCheckout.mockResolvedValueOnce({ kind: 'offer_ended' })
+    await show(GO)
+    expect(startGuestCheckout.mock.calls[0][1]).toMatchObject({ expectFounder: true })
+    expect(state()).toBe('buy-pro')
+    expect(host.querySelector('[data-buy-notice="offer_ended"]')!.textContent).toContain('€288')
+    expect(host.querySelector('[data-first-year]')).toBeNull()
+  })
+
+  it('announced on the card and gone at the click: the full price, and only a second click pays it', async () => {
+    getFounderStatus.mockResolvedValueOnce(OPEN).mockResolvedValueOnce(OPEN)
+    startGuestCheckout.mockResolvedValueOnce({ kind: 'offer_ended' }).mockResolvedValueOnce({ kind: 'redirected', founderApplied: false })
+    await show('?plan=pro&interval=year')
+    expect(host.querySelector('[data-first-year]')!.textContent).toBe('€201.60')
+    expect(host.querySelector('[data-founder-line]')!.textContent).toContain('first 50 purchases or until 31 January 2099')
+    await pay()
+    expect(host.querySelector('[data-first-year]')).toBeNull()
+    expect(host.querySelector('[data-buy-price]')!.textContent).toContain('€288')
+    await pay()
+    expect(startGuestCheckout.mock.calls[1][1]).toMatchObject({ expectFounder: false })
+  })
+
+  it('full before arriving: said beside the price, and the click pays it', async () => {
+    getFounderStatus.mockResolvedValueOnce(FULL).mockResolvedValueOnce(FULL)
+    startGuestCheckout.mockResolvedValueOnce({ kind: 'redirected', founderApplied: false })
+    await show('?plan=pro&interval=year')
+    expect(host.querySelector('[data-founder-gone]')!.textContent).toContain('€288')
+    await pay()
+    expect(startGuestCheckout.mock.calls[0][1]).toMatchObject({ expectFounder: false })
   })
 })
 

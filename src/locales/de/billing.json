@@ -125,8 +125,8 @@
     "reportKept": "Jeder Bericht bleibt {{n}} Monate in Ihrem Konto.",
     "founder": {
       "badge": "Gründerangebot",
+      "notApplied": "Das Gründerangebot gilt für diese Zahlung nicht. Der Preis beträgt {{amount}} im Jahr.",
       "firstYear": "{{amount}} im ersten Jahr, danach {{list}} im Jahr. Inkl. MwSt.",
-      "line": "−{{pct}} % im ersten Jahr · noch {{left}} von {{total}} Plätzen · bis {{date}}",
       "monthlyHint": "Jährlich zahlen und das Gründerangebot erhalten: −{{pct}} % im ersten Jahr."
     },
     "company": "Firmenname",
