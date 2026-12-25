@@ -209,6 +209,37 @@ A mountain site is won or lost on its light, not on its triangles.
   windows, and no source is claimed for them. From 450 to 800 m only the stair head
   is left: a coping costs a quad per edge.
 
+## Houses (2026-12)
+
+A house is more than a prism with a printed front. Near the site (450 m for roofs, 330 m for
+what stands out of the walls), at Detailed and Showcase:
+
+- **Roofs over any outline** (`roof-form`): a straight skeleton. Every wall sweeps the slope that
+  stands on it; a wall that stays still while the others move is a gable. One method gives hips,
+  half hips, the crossed gables of an L or a T, and with the height bent on its way up mansards,
+  gambrels and barrels. It covers the whole outline once or returns null, and then the old hipped
+  distance field stands in: never a hole or a spike. `roof-build` adds eaves, boards, ridge caps,
+  party walls through the roof, dormers, skylights and chimneys. Past 450 m only slopes and gables.
+- **Whose height is it.** `height` is to the ridge, so the roof is taken out of it.
+  `building:levels` counts storeys, so a tagged roof stands on top of them.
+- **Families** (`house-families`): London terrace, Dutch canal house (`dutch-gable`: spout, step,
+  neck, bell), Japanese house, North American house and hillside row, northern and Mediterranean
+  house, Haussmann block. Chosen by use, size, neighbours and country, seeded by the id. A tagged
+  shape, height, angle, direction, colour or material always wins.
+- **What stands out of a wall** (`house-relief`): balconies, glazed galleries, bay windows, sills,
+  cornices, doors with steps, porches, garages, air conditioners. Every one is a copy of ONE box or
+  ONE balcony (`house-relief-layer`), shared out in 110 m squares that disappear when their parts
+  are smaller than a pixel. The windows stay in the shader, on the same grid (`openingOf`): change
+  one and the other must follow. Where a balcony is a body the wall says so (kind 6 and 7), and
+  where the door is one the window width goes negative, so neither is drawn twice.
+- **Flat roofs that are lived on** (`roof-terrace`): a top floor set back in Mediterranean blocks
+  whose storeys were counted, pergolas, planters, flues, aerials.
+- **Which wall is the front** (`house-streets`): the one with a street before it, service roads and
+  tunnels aside.
+- `lowHouses`: a small Japanese plot nobody measured is two floors, not the district's median.
+
+All of it is an ESTIMATE unless tagged. On a low device the walls keep their drawn balconies.
+
 ## Monuments
 
 `monumentShape(tags)` reads `man_made`, `historic` and `building`, never a name.
