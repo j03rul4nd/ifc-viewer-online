@@ -148,6 +148,11 @@
     "pay": "Buy and pay",
     "renews": {"month": "It renews every month for {{amount}} until you cancel.", "year": "It renews every year for {{amount}} until you cancel.", "auto": "It renews by itself each period until you cancel."},
     "withdraw": "If you buy as a consumer, you have 14 days to withdraw, without giving a reason.",
+    "limits": {
+      "soon": " (coming)",
+      "pro": "IFC files up to {{max}} MB converted on our servers{{soon}}: {{month}} a month. You can send files up to {{day}} times a day, cancelled ones included, and upload {{uploads}} at a time. Results are kept for {{days}} days and can take up to {{gb}} GB in total. If you reach the daily or monthly limit, you can send again when the next day or month starts. If the space is full, you can delete old results at any time in My deliverables.",
+      "project": "IFC files up to {{max}} MB converted on our servers{{soon}}: {{month}} a month for the whole company. Between all of you, you can send files up to {{day}} times a day, cancelled ones included, and upload {{uploads}} at a time. Results are kept for {{days}} days and can take up to {{gb}} GB in total. If you reach the daily or monthly limit, you can send again when the next day or month starts. If the space is full, each person can delete their own old results at any time in My deliverables."
+    },
     "haveAccount": "I already have an account",
     "guestHint": "No account needed to pay: you create it afterwards, in a minute.",
     "notOpened": "The payment page did not open. Nothing has been charged: try again with the button below.",

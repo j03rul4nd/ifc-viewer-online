@@ -26,6 +26,7 @@ import { isBillingBuyPath } from '../../lib/billing/billing-paths'
 import { forgetGuestPurchase, guestPurchaseIsOpen, noteGuestPurchase, readGuestPurchase } from '../../lib/billing/guest-purchase'
 import { claimGuestPurchase, takeGuestSession } from '../../lib/billing/guest-claim'
 import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
+import { conversionLimitValues, proConversionLive } from '../../lib/plans/conversion-limits'
 import { PRICES, formatEur, formatNumber, planName } from '../../lib/pricing/plans'
 import { pricingPath } from '../../lib/pricing/pricing-paths'
 import {
@@ -342,6 +343,9 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
       {/* No amount while it opens and the founder offer is not known, as above. */}
       {price.every !== 'once' && <p>{auto !== 'off' && !charge ? t('buy.renews.auto') : t(`buy.renews.${price.every}`, { amount: eur(price.amountEur) })}</p>}
       <p>{order.plan === 'report' ? t('buy.secureOnce') : t('buy.secure')}</p>
+      {(order.plan === 'pro' || order.plan === 'project') && (
+        <p data-buy-limits>{t(`buy.limits.${order.plan}`, { ...conversionLimitValues(order.plan), soon: proConversionLive() ? '' : t('buy.limits.soon') })}</p>
+      )}
       <p>{t('buy.withdraw')}{isBillingEnabled() && <> <WithdrawalLink /></>}</p>
     </div>
   )

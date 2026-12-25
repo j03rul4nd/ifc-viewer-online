@@ -4,7 +4,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { FREE_CONVERT_MAX_MB as FREE, PRO_CONVERT_MAX_MB as PRO, PRO_CONVERT_PER_MONTH as MONTH, PROJECT_CONVERT_PER_MONTH as PROJECT, fillConversion, proConversionLive } from '../conversion-limits'
+import { CONVERT_KEPT_DAYS, CONVERT_PER_DAY, CONVERT_UPLOADS_AT_ONCE, PRO_RESULTS_GB, PROJECT_RESULTS_GB, conversionLimitValues, FREE_CONVERT_MAX_MB as FREE, PRO_CONVERT_MAX_MB as PRO, PRO_CONVERT_PER_MONTH as MONTH, PROJECT_CONVERT_PER_MONTH as PROJECT, fillConversion, proConversionLive } from '../conversion-limits'
 import { PRICING_LANGS, pricingPath } from '../../pricing/pricing-paths'
 import { founderPath } from '../../founder/founder-list'
 
@@ -27,6 +27,30 @@ describe('the servers have the same limits', () => {
     expect(read('cf-jobs/wrangler.toml')).toMatch(new RegExp(`PRO_MONTHLY_JOBS\\s*=\\s*"${MONTH}"`))
     expect(read('cf-jobs/wrangler.toml')).toMatch(new RegExp(`PROJECT_MONTHLY_JOBS\\s*=\\s*"${PROJECT}"`))
     expect(read('hp-server/joel-ifc-worker/compose.yaml')).toContain(`MAX_IFC_BYTES=${PRO * 1024 * 1024}`)
+  })
+  it.each([
+    ['PAYER_DAILY_JOB_CAP', CONVERT_PER_DAY], ['PAYER_OPEN_UPLOADS', CONVERT_UPLOADS_AT_ONCE], ['PRO_SHARE_DAYS', CONVERT_KEPT_DAYS],
+    ['PAYER_STORAGE_BYTES', PRO_RESULTS_GB * 1024 ** 3], ['COMPANY_STORAGE_BYTES', PROJECT_RESULTS_GB * 1024 ** 3],
+  ])('%s in cf-jobs/wrangler.toml', (name, value) => {
+    expect(read('cf-jobs/wrangler.toml').match(new RegExp(`^${name}\\s*=\\s*"(\\d+)"`, 'm'))?.[1]).toBe(String(value))
+  })
+})
+
+// The sentence with every limit: billing.json, shown on the plan pages and the buy page.
+describe('every limit is said before paying', () => {
+  it.each(PRICING_LANGS.flatMap((l) => (['pro', 'project'] as const).map((p) => [l, p] as const)))('%s %s', async (l, plan) => {
+    const { conversionLimits } = await import('../../../../scripts/seo/buy-online')
+    const { limits } = (JSON.parse(read(`src/locales/${l}/billing.json`)) as { buy: { limits: Record<string, string> } }).buy
+    const values = conversionLimitValues(plan)
+    // Numbers only through the constants, each of them once ("1 日" in Japanese is a word).
+    expect(limits[plan].replace(/1 (?:日|か月)/g, '')).not.toMatch(/\d/)
+    expect([...limits[plan].matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort()).toEqual([...Object.keys(values), 'soon'].sort())
+    const { list } = JSON.parse(read(`src/locales/${l}/honey-jobs.json`)) as { list: { title: string } }
+    expect(limits[plan], 'the name of the page where results are deleted').toContain(list.title)
+    const off = conversionLimits(l, plan, false)
+    expect(off).toMatch(SOON)
+    expect(conversionLimits(l, plan, true)).not.toMatch(SOON)
+    expect(page(`${pricingPath(l)}${plan}/`), 'regenerate: npx tsx scripts/seo/generate-plan-pages.ts').toContain(`data-convert-limits>${off}</p>`)
   })
 })
 

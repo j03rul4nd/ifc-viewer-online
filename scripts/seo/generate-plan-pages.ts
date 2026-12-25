@@ -22,7 +22,7 @@ import { COPY } from './pricing/pricing-i18n'
 import { isoCss, isoFigure, PLAN_EXPLAINERS } from './pricing/iso-explainers'
 import { DETAIL_COPY, DETAIL_PLANS, type DetailPlan } from './pricing/plan-detail-copy'
 import { BUY_COPY, PAGE_CSS, buyHref, callLink, esc, eur, CLOCK, LOGO, SUN, MOON } from './generate-pricing-pages'
-import { BUY_ONLINE, outDir, sharedCopy, buyTerms, withdrawalLink } from './buy-online'
+import { BUY_ONLINE, conversionLimits, outDir, sharedCopy, buyTerms, withdrawalLink } from './buy-online'
 import { trackerJs } from './static-analytics'
 import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { withSiteHeader } from './landing-chrome'
@@ -55,6 +55,9 @@ export const FEATURE_MEDIA: Record<DetailPlan, Media[]> = {
   pro: [{ still: `${P}wukang-clash.jpg` }, { clip: `${P}clip-clash` }, { still: `${R}delivery-report.jpg` }, { still: `${P}wukang-3d-light.jpg` }],
   project: [{ still: `${R}delivery-result-light.jpg` }, { still: `${R}ids-editor.jpg` }, { still: `${R}delivery-result-dark.jpg` }, { still: `${P}wukang-health.jpg` }],
 }
+
+/** Pro's section about opening heavy files on our servers. */
+const HEAVY_FILES = 3
 
 /** Launch clips (public/media/launch, ×10 languages) matched to each plan's features. Played only on request. */
 export const PLAN_CLIPS: Record<DetailPlan, string[]> = {
@@ -179,6 +182,8 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
   const hero = HERO[plan]
   // Pro's report section shows the delivery report picture: use the report page's caption for it.
   const altOf = (i: number) => (plan === 'pro' && i === 2 ? d.plans.report.features[2].alt : t.features[i].alt)
+  // Pro explains the conversion in its heavy files section; Project has none, so it goes under its table.
+  const limits = plan === 'report' ? '' : `<p class="proof-note" data-convert-limits>${esc(conversionLimits(lang, plan))}</p>`
   const features = t.features.map((x, i) => `
       <section class="feat${i % 2 ? ' flip' : ''}" aria-labelledby="f-${i}">
         <div class="feat-text">
@@ -188,7 +193,8 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
           <dl class="pair">
             <div><dt>${esc(d.problemLabel)}</dt><dd>${f(x.problem)}</dd></div>
             <div class="gain"><dt>${esc(d.savedLabel)}</dt><dd>${f(x.saved)}</dd></div>
-          </dl>
+          </dl>${plan === 'pro' && i === HEAVY_FILES ? `
+          ${limits}` : ''}
         </div>
         <figure class="frame">${media(FEATURE_MEDIA[plan][i], lang, fill(altOf(i), v), d.clipNote)}<figcaption>${f(altOf(i))}</figcaption></figure>
       </section>${PLAN_EXPLAINERS[plan][i] ? `
@@ -250,7 +256,8 @@ ${launchClips(lang, plan)}
       <div class="tbl"><table class="d-cmp">
         <thead><tr><th scope="col">${esc(d.colTask)}</th><th scope="col">${esc(d.colHand)}</th><th scope="col">${esc(d.colGeneric)}</th><th scope="col" class="us">${esc(c.names[plan])}</th></tr></thead>
         <tbody>${t.compare.map((r) => `<tr><th scope="row">${f(r.row)}</th><td>${f(r.hand)}</td><td>${f(r.generic)}</td><td class="us">${f(r.plan)}</td></tr>`).join('')}</tbody>
-      </table></div>
+      </table></div>${plan === 'project' ? `
+      ${limits}` : ''}
     </section>
 
     <section class="sec wrap" aria-labelledby="faq-h">

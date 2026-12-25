@@ -148,6 +148,11 @@
     "pay": "Comprar i pagar",
     "renews": {"month": "Es renova cada mes per {{amount}} fins que cancel·lis.", "year": "Es renova cada any per {{amount}} fins que cancel·lis.", "auto": "Es renova sol en cada període fins que cancel·lis."},
     "withdraw": "Si compres com a consumidor, tens 14 dies per desistir, sense donar motius.",
+    "limits": {
+      "soon": " (aviat)",
+      "pro": "Fitxers IFC de fins a {{max}} MB convertits als nostres servidors{{soon}}: {{month}} al mes. Pots enviar fitxers fins a {{day}} vegades al dia, comptant els enviaments cancel·lats, i pujar-ne {{uploads}} alhora. Els resultats es guarden {{days}} dies i poden ocupar fins a {{gb}} GB en total. Si arribes al límit del dia o del mes, podràs tornar a enviar quan comenci el següent. Si s’omple l’espai, pots eliminar resultats antics quan vulguis a Els meus lliurables.",
+      "project": "Fitxers IFC de fins a {{max}} MB convertits als nostres servidors{{soon}}: {{month}} al mes per a tota l’empresa. Entre tots podeu enviar fitxers fins a {{day}} vegades al dia, comptant els enviaments cancel·lats, i pujar-ne {{uploads}} alhora. Els resultats es guarden {{days}} dies i poden ocupar fins a {{gb}} GB en total. Si arribeu al límit del dia o del mes, podreu tornar a enviar quan comenci el següent. Si s’omple l’espai, cada persona pot eliminar els seus resultats antics quan vulgui a Els meus lliurables."
+    },
     "haveAccount": "Ja tinc compte",
     "guestHint": "No cal cap compte per pagar: el crees després, en un minut.",
     "notOpened": "La pàgina de pagament no s'ha obert. No s'ha cobrat res: torna-ho a provar amb el botó de sota.",

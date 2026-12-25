@@ -13,6 +13,7 @@
 import path from 'path'
 import { readFileSync } from 'fs'
 import type { PricingLang } from '../../src/lib/pricing/pricing-paths'
+import { conversionLimitValues } from '../../src/lib/plans/conversion-limits'
 import { withdrawalLabel, withdrawalPath } from '../../src/lib/withdrawal/withdrawal-paths'
 
 export function buyOnline(env: Record<string, string | undefined> = process.env): boolean {
@@ -37,6 +38,13 @@ export function sharedCopy(lang: PricingLang): { talk: string; yearly: string; s
   const pro = locale<{ plan: { yearly: string }; dash: { plan: { call: string } } }>(lang, 'pro')
   const { buy } = locale<{ buy: { secure: string; secureOnce: string; guestHint: string; renews: { auto: string }; withdraw: string } }>(lang, 'billing')
   return { talk: pro.dash.plan.call, yearly: pro.plan.yearly, secure: buy.secure, secureOnce: buy.secureOnce, noAccount: buy.guestHint, renews: buy.renews.auto, withdraw: buy.withdraw }
+}
+
+/** Every limit of server conversion in a plan, in the words of the buy page. Marked as coming until Pro is on sale. */
+export function conversionLimits(lang: PricingLang, plan: 'pro' | 'project', live = BUY_ONLINE): string {
+  const { limits } = locale<{ buy: { limits: Record<'soon' | 'pro' | 'project', string> } }>(lang, 'billing').buy
+  const v: Record<string, string | number> = { ...conversionLimitValues(plan), soon: live ? '' : limits.soon }
+  return limits[plan].replace(/\{\{(\w+)\}\}/g, (_, k: string) => String(v[k]))
 }
 
 /** The way to withdraw from a purchase, for the footers of the pages that sell. Off: only the legal pages carry it. */

@@ -148,6 +148,11 @@
     "pay": "Acheter et payer",
     "renews": {"month": "Renouvellement chaque mois pour {{amount}}, jusqu'à résiliation.", "year": "Renouvellement chaque année pour {{amount}}, jusqu'à résiliation.", "auto": "Renouvellement automatique à chaque période, jusqu'à résiliation."},
     "withdraw": "Si vous achetez en tant que consommateur, vous avez 14 jours pour vous rétracter, sans donner de motif.",
+    "limits": {
+      "soon": " (bientôt)",
+      "pro": "Fichiers IFC jusqu’à {{max}} Mo convertis sur nos serveurs{{soon}} : {{month}} par mois. Vous pouvez envoyer des fichiers jusqu’à {{day}} fois par jour, envois annulés compris, et en téléverser {{uploads}} à la fois. Les résultats sont conservés {{days}} jours et peuvent occuper jusqu’à {{gb}} Go au total. Si vous atteignez la limite du jour ou du mois, vous pourrez envoyer de nouveau dès le jour ou le mois suivant. Si l’espace est plein, vous pouvez supprimer d’anciens résultats à tout moment dans Mes livrables.",
+      "project": "Fichiers IFC jusqu’à {{max}} Mo convertis sur nos serveurs{{soon}} : {{month}} par mois pour toute l’entreprise. À vous tous, vous pouvez envoyer des fichiers jusqu’à {{day}} fois par jour, envois annulés compris, et en téléverser {{uploads}} à la fois. Les résultats sont conservés {{days}} jours et peuvent occuper jusqu’à {{gb}} Go au total. Si vous atteignez la limite du jour ou du mois, vous pourrez envoyer de nouveau dès le jour ou le mois suivant. Si l’espace est plein, chacun peut supprimer ses anciens résultats à tout moment dans Mes livrables."
+    },
     "haveAccount": "J'ai déjà un compte",
     "guestHint": "Pas besoin de compte pour payer : vous le créez ensuite, en une minute.",
     "notOpened": "La page de paiement ne s'est pas ouverte. Rien n'a été débité : réessayez avec le bouton ci-dessous.",

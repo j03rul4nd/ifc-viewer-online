@@ -148,6 +148,11 @@
     "pay": "Zahlungspflichtig bestellen",
     "renews": {"month": "Verlängert sich jeden Monat für {{amount}}, bis Sie kündigen.", "year": "Verlängert sich jedes Jahr für {{amount}}, bis Sie kündigen.", "auto": "Verlängert sich automatisch um jeden Zeitraum, bis Sie kündigen."},
     "withdraw": "Wenn Sie als Verbraucher kaufen, können Sie 14 Tage lang ohne Begründung widerrufen.",
+    "limits": {
+      "soon": " (demnächst)",
+      "pro": "IFC-Dateien bis {{max}} MB, auf unseren Servern umgewandelt{{soon}}: {{month}} pro Monat. Sie können bis zu {{day}}-mal am Tag Dateien senden, abgebrochene Sendungen mitgezählt, und {{uploads}} gleichzeitig hochladen. Ergebnisse bleiben {{days}} Tage gespeichert und dürfen zusammen bis zu {{gb}} GB belegen. Ist das Tages- oder Monatslimit erreicht, können Sie am nächsten Tag oder im nächsten Monat wieder senden. Ist der Speicher voll, können Sie alte Ergebnisse jederzeit unter „Meine Lieferungen“ löschen.",
+      "project": "IFC-Dateien bis {{max}} MB, auf unseren Servern umgewandelt{{soon}}: {{month}} pro Monat für das ganze Unternehmen. Alle zusammen können bis zu {{day}}-mal am Tag Dateien senden, abgebrochene Sendungen mitgezählt, und {{uploads}} gleichzeitig hochladen. Ergebnisse bleiben {{days}} Tage gespeichert und dürfen zusammen bis zu {{gb}} GB belegen. Ist das Tages- oder Monatslimit erreicht, können Sie am nächsten Tag oder im nächsten Monat wieder senden. Ist der Speicher voll, kann jede Person ihre eigenen alten Ergebnisse jederzeit unter „Meine Lieferungen“ löschen."
+    },
     "haveAccount": "Ich habe schon ein Konto",
     "guestHint": "Zum Bezahlen brauchen Sie kein Konto: Sie erstellen es danach, in einer Minute.",
     "notOpened": "Die Zahlungsseite wurde nicht geöffnet. Es wurde nichts abgebucht: Versuchen Sie es mit der Schaltfläche unten erneut.",

@@ -1,6 +1,6 @@
 // ─── Server conversion (IFC → .frag): the limits, once ───────────────────────
 // The app, the static page generators and the tests read these. The server has
-// its own copy (cf-jobs/worker.js, PRO_MONTHLY_JOBS in cf-jobs/wrangler.toml);
+// its own copy (cf-jobs/worker.js and the [vars] of cf-jobs/wrangler.toml);
 // conversion-limits.test.ts fails when they differ or when a page states
 // another number.
 //
@@ -15,6 +15,24 @@ export const PRO_CONVERT_MAX_MB = 600
 export const PRO_CONVERT_PER_MONTH = 20
 /** Conversions a month a Project company shares. */
 export const PROJECT_CONVERT_PER_MONTH = 150
+/** Jobs a day, every kind and cancelled ones included: per person, or for the whole Project company. */
+export const CONVERT_PER_DAY = 10
+/** Uploads under way at a time, counted the same way. */
+export const CONVERT_UPLOADS_AT_ONCE = 2
+/** Days a paid plan's result is kept. */
+export const CONVERT_KEPT_DAYS = 90
+/** Space for the results kept: a person with Pro, and a whole Project company. */
+export const PRO_RESULTS_GB = 1
+export const PROJECT_RESULTS_GB = 2
+
+/** The numbers of `buy.limits.pro` and `buy.limits.project` (billing.json), read by the buy page and the plan pages. */
+export function conversionLimitValues(plan: 'pro' | 'project') {
+  const pro = plan === 'pro'
+  return {
+    max: PRO_CONVERT_MAX_MB, month: pro ? PRO_CONVERT_PER_MONTH : PROJECT_CONVERT_PER_MONTH, day: CONVERT_PER_DAY,
+    uploads: CONVERT_UPLOADS_AT_ONCE, days: CONVERT_KEPT_DAYS, gb: pro ? PRO_RESULTS_GB : PROJECT_RESULTS_GB,
+  }
+}
 
 // Undefined under tsx (the page generators), whatever the types say.
 const viteEnv = (): Record<string, unknown> => import.meta.env ?? {}

@@ -2,7 +2,8 @@
 // What /billing/buy reports at each step of a purchase.
 import React, { act, StrictMode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import i18n from 'i18next'
 import '../../i18n'
 
 const a = vi.hoisted(() => ({
@@ -49,6 +50,29 @@ beforeEach(() => {
   root = createRoot(host)
 })
 afterEach(() => { act(() => root.unmount()); host.remove(); session('disabled'); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.useRealTimers() })
+
+describe('the limits of server conversion, before paying', () => {
+  beforeAll(() => i18n.loadNamespaces('billing'))
+  const limits = () => host.querySelector('[data-buy-limits]')?.textContent ?? null
+  it('Pro, marked as coming while billing is off', async () => {
+    session('anonymous')
+    await show('?plan=pro')
+    expect(limits()).toContain('IFC files up to 600 MB converted on our servers (coming): 20 a month.')
+    expect(limits()).toMatch(/10 times a day.* 2 at a time.* 90 days.* 1 GB/)
+  })
+  it('Project, for the whole company, without the mark once on sale', async () => {
+    vi.stubEnv('VITE_BILLING_ENABLED', 'true')
+    session('anonymous')
+    await show('?plan=project')
+    expect(limits()).toContain('converted on our servers: 150 a month for the whole company.')
+    expect(limits()).toMatch(/10 times a day.* 2 at a time.* 90 days.* 2 GB/)
+  })
+  it('not on a plan without conversion', async () => {
+    session('anonymous')
+    await show('?plan=report')
+    expect(limits()).toBeNull()
+  })
+})
 
 describe('buy page events', () => {
   it('counts the view once, when the session is known', async () => {

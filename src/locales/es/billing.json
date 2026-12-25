@@ -148,6 +148,11 @@
     "pay": "Comprar y pagar",
     "renews": {"month": "Se renueva cada mes por {{amount}} hasta que canceles.", "year": "Se renueva cada año por {{amount}} hasta que canceles.", "auto": "Se renueva sola en cada periodo hasta que canceles."},
     "withdraw": "Si compras como consumidor, tienes 14 días para desistir, sin dar motivos.",
+    "limits": {
+      "soon": " (próximamente)",
+      "pro": "Archivos IFC de hasta {{max}} MB convertidos en nuestros servidores{{soon}}: {{month}} al mes. Puedes enviar archivos hasta {{day}} veces al día, contando los envíos cancelados, y subir {{uploads}} a la vez. Los resultados se guardan {{days}} días y pueden ocupar hasta {{gb}} GB en total. Si llegas al límite del día o del mes, podrás enviar de nuevo cuando empiece el siguiente. Si se llena el espacio, puedes eliminar resultados antiguos cuando quieras en Mis entregables.",
+      "project": "Archivos IFC de hasta {{max}} MB convertidos en nuestros servidores{{soon}}: {{month}} al mes para toda la empresa. Entre todos podéis enviar archivos hasta {{day}} veces al día, contando los envíos cancelados, y subir {{uploads}} a la vez. Los resultados se guardan {{days}} días y pueden ocupar hasta {{gb}} GB en total. Si llegáis al límite del día o del mes, podréis enviar de nuevo cuando empiece el siguiente. Si se llena el espacio, cada persona puede eliminar sus resultados antiguos cuando quiera en Mis entregables."
+    },
     "haveAccount": "Ya tengo cuenta",
     "guestHint": "No necesitas cuenta para pagar: la creas después, en un minuto.",
     "notOpened": "La página de pago no se ha abierto. No se ha cobrado nada: vuelve a probar con el botón de abajo.",
