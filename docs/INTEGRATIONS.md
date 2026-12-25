@@ -25,8 +25,8 @@ below. Concretely:
 
 - The SDK/iframe streams bytes the **host app already holds**, over `postMessage`, to an
   origin the integrator picked. We never fetch a file to a server.
-- Certificate issuance sends **only a JSON payload + a locally-computed `sha256`** — the
-  model never leaves the browser.
+- Certificate issuance sends **only a JSON payload + a locally-computed `sha256`** — issuing
+  a certificate does not upload the model.
 - The verify-batch API **accepts no model bytes at all** — it is a lookup surface.
 - The **only** exception is the F6 CDE monitor, where a paid, authenticated user
   **opts in** to server-side processing under **D-27** (privacy-invariant amendment:
@@ -288,7 +288,7 @@ sequenceDiagram
     participant WK as public/.well-known/ifcvieweronline-keys.json
     participant Verifier as Verifier browser (P2)
 
-    Note over Browser: sha256(IFC bytes) via WebCrypto<br/>bytes NEVER leave the browser
+    Note over Browser: sha256(IFC bytes) via WebCrypto<br/>certifying does not upload the bytes
     Browser->>Browser: buildCertifyPayload() + canonicalJson()
     Browser->>Worker: POST /certify  {payload}  (JSON only)
     Worker->>Worker: re-canonicalise (mirror) → verify vectors
@@ -358,7 +358,7 @@ is the documented preference). The key is verified by `sha256` against `key_hash
 
 | Mode | Body | Notes |
 |---|---|---|
-| **Pull** (preferred) | `{ file_url }` | A signed URL from the CDE. We download → validate → **delete** (72 h max, D-27). The file is never uploaded "by hand". |
+| **Pull** (preferred) | `{ file_url }` | A signed URL from the CDE. We download → validate → **delete** (72 h max, D-27). Nobody has to upload the file by hand. |
 | **Push** | `multipart/form-data` (file) | For CDEs without signed URLs; per-plan size cap. |
 
 Returns `202 { job_id }`. Processing uses the F6 cloud queue/container (`cloud_jobs`,

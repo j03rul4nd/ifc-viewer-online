@@ -216,6 +216,7 @@
     "resolved": "Resolvidas",
     "introduced": "Falhas novas",
     "persistent": "Continuam falhando",
+    "partial": "Nem todos os elementos com falha são conhecidos em: {{specs}}. Resolvidas e novas contam apenas os casos certos; os totais abaixo estão completos.",
     "spec": "Especificação",
     "failedBefore": "Falham antes",
     "failedAfter": "Falham depois",

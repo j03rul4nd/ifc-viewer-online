@@ -71,7 +71,7 @@ export const copy: LangCopy = {
             ['Dateigröße', 'Dateien über 1,5 GB werden abgelehnt. Ab 200 MB erscheint ein Hinweis, ab 1 GB eine Speicherwarnung. Auf Smartphones, Tablets und Rechnern mit 4 GB Arbeitsspeicher oder weniger beginnt die Warnung bei 80 MB.'],
             ['Formate', 'IFC2x3, IFC4, IFC4x1 und IFC4x3, als .ifc oder in .ifczip und .zip.'],
             ['Regeln', '45 insgesamt, 26 standardmäßig aktiv. Schweregrad und Schwellenwerte lassen sich pro Regel ändern.'],
-            ['IDS', 'IDS 1.0 mit ihren sechs Facetten. Die Einschränkungen totalDigits, fractionDigits und whiteSpace werden nicht gelesen. Pro Spezifikation werden bis zu 200 fehlerhafte Elemente aufgelistet.'],
+            ['IDS', 'IDS 1.0 mit ihren sechs Facetten. Die Einschränkungen totalDigits, fractionDigits und whiteSpace werden nicht gelesen. Die Ansicht listet pro Spezifikation die ersten 200 fehlerhaften Elemente auf, die Exporte bis zu 200.000 pro Prüfung.'],
             ['Automatische Korrekturen', 'Ungültige und doppelte GlobalIds sowie leere oder doppelte Namen. Alles andere bearbeiten Sie von Hand oder beheben es in der Autorensoftware.'],
             ['Geschwindigkeit', 'Das Beispiel im Bild (2,3 MB, 7.181 Entitäten) wurde auf dem Rechner, mit dem diese Aufnahmen entstanden, in etwa 20 Sekunden validiert. Die Dauer wächst mit der Anzahl der Entitäten.'],
             ['Verbindung', 'Die Seite muss aus dem Internet geladen werden. Offline funktioniert sie nicht.'],
@@ -170,7 +170,7 @@ export const copy: LangCopy = {
           rows: [
             ['Dateigröße', 'Dateien über 1,5 GB werden abgelehnt. Ab 200 MB erscheint ein Hinweis, ab 1 GB eine Speicherwarnung; auf Smartphones, Tablets und Rechnern mit 4 GB Arbeitsspeicher oder weniger beginnt sie bei 80 MB.'],
             ['Formate', 'IFC2x3, IFC4, IFC4x1 und IFC4x3, als .ifc oder in .ifczip und .zip.'],
-            ['IDS', 'IDS 1.0. Die Einschränkungen totalDigits, fractionDigits und whiteSpace werden nicht gelesen. Pro Spezifikation werden bis zu 200 fehlerhafte Elemente aufgelistet.'],
+            ['IDS', 'IDS 1.0. Die Einschränkungen totalDigits, fractionDigits und whiteSpace werden nicht gelesen. Die Ansicht listet pro Spezifikation die ersten 200 fehlerhaften Elemente auf, die Exporte bis zu 200.000 pro Prüfung.'],
             ['Teilen', 'Ein Freigabelink trägt den Score und die ersten 50 Probleme in der URL, bis zu 8.000 Zeichen. Das Modell ist nicht darin enthalten.'],
             ['Verbindung', 'Die Seite muss aus dem Internet geladen werden. Offline funktioniert sie nicht.'],
           ],

@@ -33,6 +33,8 @@ export interface IFCAttribute {
 
 export type IFCValue = string | number | boolean | null
 
+export type PropertyShape = 'enumeration' | 'list' | 'range' | 'table' | 'reference'
+
 /** One property of a property set. */
 export interface IFCProperty {
   /** express ID of the IfcProperty entity */
@@ -47,6 +49,12 @@ export interface IFCProperty {
    * project's unit for this measure. Absent when neither says.
    */
   unit?: string
+  /** Not an IfcPropertySingleValue (enumerated, list, bounded…): shown, never edited. */
+  readOnly?: true
+  /** What it is when it is not a single value; the panel says so in place of the pencil. */
+  shape?: PropertyShape
+  /** An IfcPropertyBoundedValue's limits, whichever the file gives. */
+  range?: { lower?: IFCValue; upper?: IFCValue; setPoint?: IFCValue }
   /** Every value an enumerated / list / bounded property holds (2 or more). */
   values?: IFCValue[]
   /**
@@ -448,6 +456,33 @@ function propertyValues(prop: Raw): { values: IFCValue[]; type?: string } {
   return { values, type }
 }
 
+const SHAPES: Record<string, PropertyShape> = {
+  IFCPROPERTYENUMERATEDVALUE: 'enumeration', IFCPROPERTYLISTVALUE: 'list', IFCPROPERTYBOUNDEDVALUE: 'range',
+  IFCPROPERTYTABLEVALUE: 'table', IFCPROPERTYREFERENCEVALUE: 'reference',
+}
+
+function rangeOf(prop: Raw): IFCProperty['range'] {
+  const range: NonNullable<IFCProperty['range']> = {}
+  for (const [key, attr] of [['lower', prop.LowerBoundValue], ['upper', prop.UpperBoundValue], ['setPoint', prop.SetPointValue]] as const) {
+    if (isObj(attr) && 'value' in attr && attrValue(attr) !== null) range[key] = attrValue(attr)
+  }
+  return Object.keys(range).length > 0 ? range : undefined
+}
+
+/** Everything a property holds, in one line: "a, b, c", "5 to 30" as "5 – 30", "≥ 5", "≤ 30". */
+export function fullValueText(
+  prop: Pick<IFCProperty, 'value' | 'values' | 'range'>, one: (v: IFCValue) => string = (v) => (v === null ? '' : String(v)),
+): string {
+  if (prop.range) {
+    const { lower, upper, setPoint } = prop.range
+    const span = lower !== undefined && upper !== undefined ? `${one(lower)} – ${one(upper)}`
+      : lower !== undefined ? `≥ ${one(lower)}` : upper !== undefined ? `≤ ${one(upper)}` : ''
+    if (setPoint === undefined) return span
+    return span ? `${one(setPoint)} (${span})` : one(setPoint)
+  }
+  return prop.values ? prop.values.map(one).join(', ') : one(prop.value)
+}
+
 function readProperties(holder: Raw, units: ProjectUnits, prefix = ''): IFCProperty[] {
   const out: IFCProperty[] = []
   for (const prop of list(holder.HasProperties)) {
@@ -460,6 +495,9 @@ function readProperties(holder: Raw, units: ProjectUnits, prefix = ''): IFCPrope
     }
     const { values, type } = propertyValues(prop)
     const unit = propertyUnit(prop, type, units)
+    const cls = category(prop)
+    const shape = cls ? SHAPES[cls] : undefined
+    const range = shape === 'range' ? rangeOf(prop) : undefined
     out.push({
       expressId: localId(prop),
       name: prefix + name,
@@ -467,6 +505,9 @@ function readProperties(holder: Raw, units: ProjectUnits, prefix = ''): IFCPrope
       ...(type ? { type } : {}),
       ...(unit ? { unit } : {}),
       ...(values.length > 1 ? { values } : {}),
+      ...(cls && cls !== 'IFCPROPERTYSINGLEVALUE' ? { readOnly: true as const } : {}),
+      ...(shape ? { shape } : {}),
+      ...(range ? { range } : {}),
     })
   }
   return out

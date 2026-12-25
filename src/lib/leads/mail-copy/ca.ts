@@ -28,7 +28,7 @@ const ca: LangPack = {
       ],
       image: { file: 'delivery-control-report-verified.jpg', alt: 'Informe d’entrega comprovat contra un paquet de requisits', caption: 'El que et retorna la subcontracta. Captura real, no una maqueta.' },
       close: [
-        'El model no surt mai del seu ordinador. Ningú no puja res, així que no cal parlar amb informàtica.',
+        'La revisió es fa al seu ordinador i no puja el model, així que no cal parlar amb informàtica.',
         'El que encara no existeix és la part allotjada: un enllaç de recepció per a totes les entregues, historial per projecte i avís quan arriba una versió nova. És en accés anticipat i no es ven. T’escric un cop quan obri.',
       ],
       ps: 'P.D. Quines entregues et continuen arribant malament, i de qui? Estic decidint què construir després amb les respostes.',
@@ -92,7 +92,7 @@ const ca: LangPack = {
       ],
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score amb una incidència marcada al model', caption: 'Prems una incidència i s’il·lumina al model. Captura real.' },
       close: [
-        'La puntuació surt de 45 regles que corren al teu navegador. El fitxer no es puja mai.',
+        'La puntuació surt de 45 regles que corren al teu navegador. La revisió no puja el fitxer.',
         'L’informe de pagament afegeix un document signat per al client, la comprovació contra els teus propis requisits i historial per entrega. És en accés anticipat i no es ven. T’escric un cop quan obri.',
       ],
       ps: 'P.D. Per a qui revises models: un client, un BEP, el teu propi control de qualitat? Canvia quines regles importen.',
@@ -132,7 +132,7 @@ const ca: LangPack = {
       ],
       image: { file: 'clash-detection-coordination-report.jpg', alt: 'Informe de coordinació exportat des del visor', caption: 'Un informe de coordinació, exportat amb un clic.' },
       close: [
-        'Tot corre al teu navegador. Els teus fitxers no es pugen mai.',
+        'Tot corre al teu navegador. Els teus fitxers no es pugen tret que tu ho triïs.',
         'Pro és en accés anticipat i no es ven. T’escric un cop quan obri, amb les condicions de fundador.',
       ],
       ps: 'P.D. Què faria que paguessis per això demà? Amb una frase n’hi ha prou.',
@@ -143,7 +143,7 @@ const ca: LangPack = {
       open: [
         'Gràcies per entrar i reservar Pro. Ets dels primers, i ho dic literalment.',
         'Deixa’m ser clar amb el que fa avui el compte, perquè gairebé cap correu d’aquest tipus no ho és.',
-        'Guarda el que tu decideixes guardar: perfils de regles i certificats. I ara cada projecte té el seu historial de Health Score al teu compte, que et segueix a qualsevol dispositiu. Els teus fitxers no es pugen mai; només les puntuacions.',
+        'Guarda el que tu decideixes guardar: perfils de regles i certificats. I ara cada projecte té el seu historial de Health Score al teu compte, que et segueix a qualsevol dispositiu. L’historial guarda només les puntuacions; els teus fitxers no es pugen tret que tu ho triïs.',
       ],
       photo: { file: 'joel-kibune.jpg', caption: 'Kibune, Kyoto, gener del 2025. Hi ha pujades que val més fer a poc a poc.' },
       stepsTitle: 'Per on començaria jo:',
@@ -154,7 +154,7 @@ const ca: LangPack = {
       ],
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'Un IFC obert al visor amb el seu Health Score', caption: 'La primera puntuació no és bona ni dolenta. És la línia des d’on millores.' },
       close: [
-        'Tot l’anterior corre al teu navegador. Els teus fitxers no es pugen mai.',
+        'Tot l’anterior corre al teu navegador. Els teus fitxers no es pugen tret que tu ho triïs.',
         'Pro queda reservat per a tu; els pagaments no estan oberts. T’escric un cop quan ho estiguin, amb les condicions de fundador. Res més fins aleshores.',
       ],
       ps: 'P.D. Per a què revises models? Respon-me amb una línia i et dic què configuraria jo primer.',
@@ -168,13 +168,13 @@ const ca: LangPack = {
       ],
       stepsTitle: 'Dos minuts:',
       steps: [
-        { lead: 'Obre el teu IFC.', text: 'La mida que aguanti el teu portàtil.', link: { label: 'Obrir el visor', path: '/' } },
+        { lead: 'Obre el teu IFC.', text: 'Fitxers de fins a 1,5 GB.', link: { label: 'Obrir el visor', path: '/' } },
         { lead: 'Llegeix la llista, no el número.', text: 'Quines regles fallen i en quants elements.' },
         { lead: 'Emporta-te’l.', text: 'Exporta l’informe o les incidències en BCF.' },
       ],
       image: { file: 'ifc-validation-errors-list-fix-guide.jpg', alt: 'Llista d’incidències d’un IFC amb com corregir cadascuna', caption: 'Cada incidència ve amb com corregir-la a la teva eina.' },
       close: [
-        'Tot corre al teu navegador. Els teus fitxers no es pugen mai.',
+        'Tot corre al teu navegador. Els teus fitxers no es pugen tret que tu ho triïs.',
         'T’escric un cop quan el que vas demanar estigui a punt.',
       ],
       ps: 'P.D. Què volies fer amb el teu model? La resposta sincera m’ajuda més del que creus.',
@@ -186,7 +186,7 @@ const ca: LangPack = {
         'Gràcies per entrar. Soc en Joel, qui construeix això.',
         'Deixa’m ser clar amb el que fa avui el compte.',
         'Guarda l’historial de Health Score de cada projecte, i aquest historial et segueix a qualsevol dispositiu. També perfils de regles i certificats.',
-        'Els teus fitxers no es pugen mai; només les puntuacions. Els models s’obren igualment al teu navegador.',
+        'L’historial guarda només les puntuacions; els teus fitxers no es pugen tret que tu ho triïs. Els models s’obren igualment al teu navegador.',
       ],
       stepsTitle: 'Per on començaria jo:',
       steps: [
@@ -218,7 +218,7 @@ const ca: LangPack = {
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score amb una incidència marcada al model', caption: 'Prems una incidència i s’il·lumina al model. Captura real.' },
       close: [
         'Torna’l a passar després de les correccions i compara les dues puntuacions. Aquesta diferència és el que pots ensenyar a un client.',
-        'El fitxer no ha sortit del teu ordinador, i a la segona passada tampoc no en sortirà.',
+        'La revisió no puja el fitxer, i la segona passada tampoc no ho farà.',
       ],
       ps: 'P.D. Quina regla va fallar en més elements? Digues-m’ho i t’explico com la corregiria jo a la teva eina.',
     },
@@ -259,7 +259,7 @@ const ca: LangPack = {
       image: { file: 'ifc-validation-errors-how-to-fix-per-tool.jpg', alt: 'Incidència de validació IFC amb la correcció per a cada eina', caption: 'La correcció, escrita per a l’eina d’on surt el model.' },
       close: [
         'Després exporta un altre cop i passa la revisió, per veure què s’ha mogut.',
-        'Tot corre al teu navegador. El fitxer no es puja mai.',
+        'Tot corre al teu navegador. La revisió no puja el fitxer.',
       ],
       ps: 'P.D. Quina regla tenia més elements? Respon-me amb el nom i la teva eina, i la miro.',
     },

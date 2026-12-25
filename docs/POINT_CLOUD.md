@@ -2,8 +2,7 @@
 
 Load a laser scan or a photogrammetry/reconstruction output next to an IFC
 model, aligned through the same georeferencing the 3D Map mode uses. Everything
-is parsed in the browser — a point cloud never leaves the machine, exactly like
-an IFC.
+is parsed in the browser — opening a point cloud does not upload it.
 
 Feature-flagged: set `VITE_FEATURE_POINTCLOUD=true` to build it in. With the flag
 off there is no toolbar entry, no chunk and no worker.

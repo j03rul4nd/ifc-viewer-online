@@ -26,7 +26,7 @@ import {
   ITEM_DATA_CONFIG, PROJECT_UNITS_CONFIG, ELEMENT_SUMMARY_CONFIG, parseItemData, parseProjectUnits, summarizeItem,
   type IFCItemData, type IFCPropertySet,
 } from '../src/lib/ifc-item-data'
-import { EXTRA_IMPORTER_CLASSES, addImporterClasses } from '../src/lib/ifc-importer-classes'
+import { EXTRA_DRAWN_CLASSES, EXTRA_IMPORTER_CLASSES, UNDRAWN_CLASSES, addImporterClasses } from '../src/lib/ifc-importer-classes'
 
 const WASM = path.join(process.cwd(), 'node_modules', 'web-ifc') + path.sep
 const FIXTURES = path.join(process.cwd(), 'test', 'fixtures', 'bescof')
@@ -65,9 +65,30 @@ function prop(sets: IFCPropertySet[], pset: string, name: string) {
 
 describe('importer class additions', () => {
   it('carry web-ifc\'s own type codes', () => {
-    for (const [name, code] of Object.entries(EXTRA_IMPORTER_CLASSES)) {
+    for (const [name, code] of Object.entries({ ...EXTRA_IMPORTER_CLASSES, ...EXTRA_DRAWN_CLASSES })) {
       expect((WEBIFC as unknown as Record<string, number>)[name], name).toBe(code)
     }
+  })
+
+  // A new web-ifc with a new product fails here until
+  // somebody decides whether it is drawn.
+  it.each([['IFC2x3', 1, 85], ['IFC4', 2, 165], ['IFC 4.3', 3, 205]])('every %s product is drawn or has a reason not to be', (_, schema, atLeast) => {
+    const importer = new IfcImporter()
+    addImporterClasses(importer)
+    const nameOf = new Map(Object.entries(WEBIFC).filter(([k, v]) => k.startsWith('IFC') && typeof v === 'number').map(([k, v]) => [v as number, k]))
+    const products = (WEBIFC.InheritanceDef as Record<number, Record<number, number[]>>)[schema][WEBIFC.IFCPRODUCT]
+    expect(products.length).toBeGreaterThan(atLeast)
+    const drawn = products.filter((c) => importer.classes.elements.has(c)).map((c) => nameOf.get(c)!)
+    const undrawn = products.filter((c) => !importer.classes.elements.has(c)).map((c) => nameOf.get(c) ?? String(c))
+    expect(undrawn.filter((name) => !UNDRAWN_CLASSES[name])).toEqual([])
+    expect(drawn.filter((name) => UNDRAWN_CLASSES[name])).toEqual([])
+  })
+
+  it('the list of undrawn classes names none that no schema has', () => {
+    const inherits = WEBIFC.InheritanceDef as Record<number, Record<number, number[]>>
+    const known = new Set([1, 2, 3].flatMap((s) => inherits[s][WEBIFC.IFCPRODUCT]))
+    const code = (name: string): number => (WEBIFC as unknown as Record<string, number>)[name]
+    expect(Object.keys(UNDRAWN_CLASSES).filter((name) => !known.has(code(name)))).toEqual([])
   })
 })
 

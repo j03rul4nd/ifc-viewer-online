@@ -16,6 +16,8 @@
 //
 // See docs/MODEL_LOADING.md for the architecture these contracts implement.
 
+import type { UndrawnElements } from '../../types'
+
 // ── Sources ───────────────────────────────────────────────────────────────────
 
 export type SourceKind = 'ifc' | 'pointcloud' | 'mesh' | 'gis' | 'tiles' | 'other'
@@ -267,6 +269,8 @@ export interface JobMetrics {
   retainedBytes?: number
   workerId?: number
   fromCache?: boolean
+  /** Elements with a shape in the file that are not in the 3D; absent when none. */
+  undrawn?: UndrawnElements
   /** Wall time per finished phase. */
   phaseDurations: Partial<Record<PhaseId, number>>
 }
@@ -571,6 +575,8 @@ export interface JobMetaPatch {
   fromCache?: boolean
   objects?: number
   categories?: number
+  /** null clears what a previous attempt reported. */
+  undrawn?: UndrawnElements | null
   fragmentsBytes?: number
   retainedBytes?: number
   entitiesProcessed?: number

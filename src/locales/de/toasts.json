@@ -52,6 +52,10 @@
     "undone": "Rückgängig gemacht: {{description}}",
     "redone": "Wiederhergestellt: {{description}}"
   },
+  "isolate": {
+    "noShape": "Nichts zu isolieren: Weder das Element noch sein Inhalt haben in dieser Datei eine 3D-Form.",
+    "modelHidden": "Das zugehörige Modell ist ausgeblendet. Blenden Sie es zuerst ein und isolieren Sie dann."
+  },
   "tree": {
     "notInTree": "Dieses Element steht nicht im Strukturbaum — und nichts darüber auch nicht.",
     "revealedHost": "Nicht einzeln im Strukturbaum. Stattdessen sein Ganzes gezeigt: „{{name}}“."

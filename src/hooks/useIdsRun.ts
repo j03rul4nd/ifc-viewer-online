@@ -49,6 +49,7 @@ export function useIdsRun(): {
     const t0 = performance.now()
     try {
       const { result } = await runIds(s.doc, buffer, {
+        fullList: true,
         onProgress: (pct, phase) => useIdsStore.getState().setProgress(pct, phase),
       })
       useIdsStore.getState().setResultForModel(modelId, result, {
@@ -109,6 +110,7 @@ export function useIdsRun(): {
       const t0 = performance.now()
       try {
         const { result } = await runIds(doc, buffer, {
+          fullList: true,
           onProgress: (pct, phase) => useIdsStore.getState().setProgress(pct, phase),
         })
         useIdsStore.getState().setResultForModel(m.id, result, {

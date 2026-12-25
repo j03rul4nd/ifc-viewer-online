@@ -23,6 +23,10 @@ import { LoadingCenter } from './LoadingCenter'
 import { FirstLoadCard } from './FirstLoadCard'
 import { SceneLoadingSection } from './SceneLoadingSection'
 import { useIfcUploadFlow } from '../../hooks/useIfcUploadFlow'
+import { appBus } from '../../lib/event-bus'
+import { useValidationStore } from '../../stores/validationStore'
+import i18n from '../../i18n/config'
+import { undrawnLine } from './undrawn-line'
 
 declare global {
   // eslint-disable-next-line no-var
@@ -128,6 +132,55 @@ afterEach(() => {
   host.remove()
   registerLoadingController(null)
   document.body.innerHTML = ''
+})
+
+describe('elements left out of the 3D', () => {
+  const loaded = (undrawn?: { unsupported: number[]; misplaced: number[] }): LoadJobView => job({
+    status: 'loaded', resultId: 'm1', capabilities: settledCaps(), metrics: { ...FINISHED, ...(undrawn ? { undrawn } : {}) },
+  })
+  const show = (j: LoadJobView, notices = true): void => {
+    act(() => { useLoadingStore.getState().setSnapshot(snapshot([j])); useLoadingStore.getState().openCenter() })
+    render(createElement(LoadingCenter, { anchor: 'toolbar', notices }))
+  }
+
+  it('stays out of embeds and client mode, where the Loading Center can still be open', () => {
+    show(loaded({ unsupported: [5], misplaced: [] }), false)
+    expect(document.body.textContent).toContain('Model loading')
+    expect(document.body.textContent).not.toContain('visible shape')
+  })
+
+  it('says nothing when everything was drawn', () => {
+    show(loaded())
+    expect(document.body.textContent).not.toContain('visible shape')
+    expect(undrawnLine({ unsupported: [], misplaced: [] }, i18n.getFixedT('en', 'loading'))).toBeNull()
+  })
+
+  it('one line with both reasons, a list on demand, and a pick shows the element in the tree', () => {
+    useValidationStore.getState().setSpatialTreeForModel('m1', [{
+      expressId: 1, globalId: 'a', ifcClass: 'IfcSite', name: 'Site', children: [],
+      containedElements: [{ expressId: 7, globalId: 'b', ifcClass: 'IfcSignal', name: 'Signal A' }],
+    }])
+    show(loaded({ unsupported: [5, 6], misplaced: [7] }))
+    const line = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('visible shape'))
+    expect(line?.textContent).toBe('3 elements have no visible shape: 2 not supported by the viewer, 1 with a position it cannot read')
+    expect(document.body.textContent).not.toContain('Signal A')
+    act(() => line?.click())
+    const seen: unknown[] = []
+    const off = appBus.on('element:reveal', (e) => { seen.push(e) })
+    act(() => [...document.querySelectorAll('button')].find((b) => b.textContent === 'IfcSignal · Signal A')?.click())
+    off()
+    expect(seen).toEqual([{ modelId: 'm1', expressId: 7 }])
+    // Not in the tree: still listed, by its number.
+    expect(document.body.textContent).toContain('#5')
+  })
+
+  it('reads as a sentence in every language', () => {
+    for (const lng of ['en', 'es', 'de', 'fr', 'it', 'pt', 'ca', 'ja', 'zh', 'th']) {
+      const line = undrawnLine({ unsupported: [1], misplaced: [2, 3] }, i18n.getFixedT(lng, 'loading'))
+      expect(line, lng).toMatch(/3.*1.*2/s)
+      expect(line, lng).not.toMatch(/undrawn\.|\{\{/)
+    }
+  })
 })
 
 describe('LoadingIndicator', () => {

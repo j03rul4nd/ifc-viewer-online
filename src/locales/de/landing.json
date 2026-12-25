@@ -79,7 +79,7 @@
     },
     {
       "title": "Georeferenzierter 3D-Kartenmodus",
-      "body": "Platzieren Sie Ihr IFC auf einer echten Karte mit Straßen-, Satelliten- und 3D-Gelände-Basiskarten. Liest IfcMapConversion / IfcSite automatisch aus oder positionieren Sie das Modell von Hand — alles in derselben 3D-Szene, ohne API-Schlüssel, ohne dass Daten den Browser verlassen.",
+      "body": "Platzieren Sie Ihr IFC auf einer echten Karte mit Straßen-, Satelliten- und 3D-Gelände-Basiskarten. Liest IfcMapConversion / IfcSite automatisch aus oder positionieren Sie das Modell von Hand — alles in derselben 3D-Szene, ohne API-Schlüssel, und die Karte lädt Ihr Modell nicht hoch.",
       "tip": "Echte Basiskarten · 3D-Gelände · IfcMapConversion"
     },
     {

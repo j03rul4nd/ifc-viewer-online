@@ -19,7 +19,7 @@ import {
   IFCRELDEFINESBYPROPERTIES, IFCRELDEFINESBYTYPE,
   IFCRELASSOCIATESCLASSIFICATION, IFCRELASSOCIATESMATERIAL,
   IFCRELAGGREGATES, IFCRELNESTS, IFCRELCONTAINEDINSPATIALSTRUCTURE,
-  IFCRELVOIDSELEMENT, IFCRELFILLSELEMENT, IFCRELASSIGNSTOGROUP,
+  IFCRELVOIDSELEMENT, IFCRELFILLSELEMENT, IFCRELASSIGNSTOGROUP, IFCBUILDINGSTOREY,
 } from 'web-ifc'
 import type { IfcAPI } from 'web-ifc'
 import type { IdsDocument, IdsElement, IdsFacet } from './ids-types'
@@ -563,6 +563,67 @@ async function buildPartOfMap(
     }
   }
   return map
+}
+
+/**
+ * Storey name of each given element, for the reports. Climbs containment, whole-part
+ * and opening relations, so a panel of a curtain wall finds the wall's storey.
+ * Labels only: it never adds to the unreadable count nor touches what is checked.
+ */
+export async function resolveStoreyNames(
+  api: IfcAPI, modelId: number, ids: Iterable<number>, hooks: Pick<GatherHooks, 'yieldNow' | 'throwIfCancelled'> = {},
+): Promise<Map<number, string>> {
+  const out = new Map<number, string>()
+  const wanted = [...new Set(ids)].filter((id) => id >= 0)
+  if (wanted.length === 0) return out
+  const parents = new Map<number, number>()
+  // Containment first: it says the storey directly and wins over the others.
+  const passes = [
+    [IFCRELCONTAINEDINSPATIALSTRUCTURE, 'RelatingStructure', 'RelatedElements'],
+    [IFCRELAGGREGATES, 'RelatingObject', 'RelatedObjects'],
+    [IFCRELNESTS, 'RelatingObject', 'RelatedObjects'],
+    [IFCRELFILLSELEMENT, 'RelatingOpeningElement', 'RelatedBuildingElement'],
+    [IFCRELVOIDSELEMENT, 'RelatingBuildingElement', 'RelatedOpeningElement'],
+  ] as const
+  for (const [type, parentKey, childKey] of passes) {
+    const relIds = api.GetLineIDsWithType(modelId, type)
+    for (let i = 0, total = relIds.size(); i < total; i++) {
+      if (i > 0 && i % PSET_REL_CHUNK === 0) { await hooks.yieldNow?.(); hooks.throwIfCancelled?.() }
+      try {
+        const rel = api.GetLine(modelId, relIds.get(i), false) as Record<string, unknown>
+        const parent = (rel[parentKey] as { value?: unknown } | null | undefined)?.value
+        if (typeof parent !== 'number') continue
+        const raw = rel[childKey]
+        for (const c of Array.isArray(raw) ? raw : [raw]) {
+          const child = (c as { value?: unknown } | null)?.value
+          if (typeof child === 'number' && !parents.has(child)) parents.set(child, parent)
+        }
+      } catch { /* unreadable relation: that element goes without a storey */ }
+    }
+  }
+  const storeys = new Map<number, string | null>()
+  const storeyName = (id: number): string | null => {
+    const known = storeys.get(id)
+    if (known !== undefined) return known
+    let name: string | null = null
+    try {
+      if (api.GetLineType(modelId, id) === IFCBUILDINGSTOREY) {
+        const line = api.GetLine(modelId, id, false) as Record<string, unknown>
+        name = String(val(line.Name) || val(line.LongName) || '') || null
+      }
+    } catch { /* no name to show */ }
+    storeys.set(id, name)
+    return name
+  }
+  for (const id of wanted) {
+    let at = parents.get(id)
+    for (let hops = 0; at !== undefined && hops < 32; hops++) {
+      const name = storeyName(at)
+      if (name) { out.set(id, name); break }
+      at = parents.get(at)
+    }
+  }
+  return out
 }
 
 /** Merge type psets under occurrence psets — occurrence wins per PROPERTY, not per pset. */

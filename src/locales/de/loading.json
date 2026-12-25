@@ -385,5 +385,21 @@
     "running": "{{fileName}} wird ohne 3D geprüft…",
     "done": "{{fileName}} ohne 3D geprüft: Health Score und Probleme stehen im Panel.",
     "failed": "{{fileName}} konnte auch nicht geprüft werden: {{reason}}"
+  },
+  "undrawn": {
+    "line": "{{total}}: {{parts}}",
+    "separator": ", ",
+    "total_one": "{{count}} Element hat keine sichtbare Form",
+    "total_other": "{{count}} Elemente haben keine sichtbare Form",
+    "unsupported_one": "{{count}} vom Viewer nicht unterstützt",
+    "unsupported_other": "{{count}} vom Viewer nicht unterstützt",
+    "misplaced_one": "{{count}} mit einer Position, die er nicht lesen kann",
+    "misplaced_other": "{{count}} mit einer Position, die er nicht lesen kann",
+    "unsupportedTitle": "Form vom Viewer nicht unterstützt",
+    "misplacedTitle": "Position, die der Viewer nicht lesen kann, daher nicht angezeigt",
+    "reveal": "Im Modellbaum auswählen",
+    "show": "Anzeigen, welche",
+    "more_one": "und {{count}} weitere",
+    "more_other": "und {{count}} weitere"
   }
 }

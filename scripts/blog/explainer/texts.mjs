@@ -4,6 +4,7 @@
 // IFC class names, property names, part types, profiles and element names stay as they are in the file.
 const BRIDGE = () => ['deck', 'superstructure', 'approach', 'pier'].map((p) => `IfcBridgePart: ${p}`)
 const steel = (unit) => (f, k) => ['IPE400', 'IPE160', 'HEA300', 'UPE160'].map((p) => `${p} · ${f.profiles[p].n} ${unit} · ${k.t(f.profiles[p].kg)} t`)
+const drawn = (only) => (f) => [`${f.railings} × IfcRailing`, `${f.slabs} × IfcSlab`, `${f.beams} × IfcBeam`, `${f.alignments} × IfcAlignment: ${only}`]
 const areas = (f, k) => [`NetSideArea ${k.m2(f.net)} m²`, `GrossSideArea ${k.m2(f.gross)} m²`]
 const names = () => ['Wand-003', 'Wand-003', 'Wand-003']
 
@@ -139,5 +140,17 @@ export const TEXT = {
     zh: { claim: "它们在二层。**文件却写着一层。**", pills: () => ['IfcBuildingStorey: Level 01'] },
     ja: { claim: "2階にあるのに、**ファイルでは1階。**", pills: () => ['IfcBuildingStorey: Level 01'] },
     th: { claim: "อยู่บนชั้น 2 **แต่ไฟล์บอกว่าชั้น 1**", pills: () => ['IfcBuildingStorey: Level 01'] },
+  },
+  'ifc-4-3-drawn-and-listed': {
+    en: { claim: 'Beams, deck and railings are drawn. **The alignment is only listed.**', pills: drawn('only listed') },
+    es: { claim: 'Vigas, tablero y barandillas se dibujan. **La alineación solo aparece en la lista.**', pills: drawn('solo en la lista') },
+    de: { claim: 'Träger, Fahrbahnplatte und Geländer sind gezeichnet. **Die Achse steht nur in der Liste.**', pills: drawn('nur gelistet') },
+    fr: { claim: 'Poutres, tablier et garde-corps sont dessinés. **L’alignement n’est que listé.**', pills: drawn('seulement listé') },
+    pt: { claim: 'Vigas, tabuleiro e guarda-corpos são desenhados. **O alinhamento só aparece na lista.**', pills: drawn('só na lista') },
+    it: { claim: 'Travi, impalcato e parapetti sono disegnati. **Il tracciato è solo in elenco.**', pills: drawn('solo in elenco') },
+    ca: { claim: 'Bigues, tauler i baranes es dibuixen. **L’alineació només surt a la llista.**', pills: drawn('només a la llista') },
+    zh: { claim: '梁、桥面板和|护栏都会显示。|**路线只出现**|**在列表中。**', pills: drawn('仅在列表中') },
+    ja: { claim: '桁、床版、高欄は描画される。|**線形は一覧に出るだけ。**', pills: drawn('一覧のみ') },
+    th: { claim: 'คาน พื้นสะพาน|ราวกันตกแสดงเป็นภาพ|**แนวเส้นทาง**|**มีเพียงในรายการ**', pills: drawn('มีเฉพาะในรายการ') },
   },
 }

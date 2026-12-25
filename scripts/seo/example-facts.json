@@ -1,0 +1,44 @@
+{
+  "steel": {
+    "files": 1,
+    "schema": "IFC4",
+    "bytes": 241071,
+    "storeys": 1,
+    "elements": 158
+  },
+  "temple": {
+    "files": 1,
+    "schema": "IFC4",
+    "bytes": 162588,
+    "storeys": 3,
+    "elements": 84
+  },
+  "park": {
+    "files": 1,
+    "schema": "IFC4",
+    "bytes": 241606,
+    "storeys": 4,
+    "elements": 129
+  },
+  "tower": {
+    "files": 1,
+    "schema": "IFC4",
+    "bytes": 3433606,
+    "storeys": 18,
+    "elements": 1834
+  },
+  "vienna": {
+    "files": 1,
+    "schema": "IFC4",
+    "bytes": 13512479,
+    "storeys": 7,
+    "elements": 2800
+  },
+  "hotel": {
+    "files": 3,
+    "schema": "IFC4",
+    "bytes": 6907597,
+    "storeys": 30,
+    "elements": 2041
+  }
+}

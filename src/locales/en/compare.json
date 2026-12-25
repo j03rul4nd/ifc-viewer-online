@@ -216,6 +216,7 @@
     "resolved": "Resolved",
     "introduced": "New failures",
     "persistent": "Still failing",
+    "partial": "Not all failing elements are known for: {{specs}}. Resolved and new count only the certain ones; the failing counts below are complete.",
     "spec": "Specification",
     "failedBefore": "Failing before",
     "failedAfter": "Failing after",

@@ -459,7 +459,7 @@ Optional, build-flag-gated feature (`VITE_FEATURE_GIS` via `gis-flag.ts`; when o
 - `elevation.ts` / `terrain-sampling.ts` / `geo-terrain.ts` — AWS terrarium elevation → a single seamless terrain mesh (see `docs/TERRAIN_3D_IMPROVEMENT_PLAN.md`).
 - `providers.ts` — free, no-API-key tile providers (OSM default; topo; satellite behind an explicit terms sheet; custom XYZ/WMTS).
 
-State lives in `geoStore` (epoch pattern to discard stale async). Privacy: tile requests reveal only the approximate site location; the model never leaves the browser. User-facing guide: `docs/GIS_MAP_MODE.md`.
+State lives in `geoStore` (epoch pattern to discard stale async). Privacy: tile requests reveal only the approximate site location; the map does not upload the model. User-facing guide: `docs/GIS_MAP_MODE.md`.
 
 ### `runValidation` + `buildSpatialTree` (`src/lib/validator.ts`)
 
@@ -529,7 +529,7 @@ The loading UI reads `loadingStore`, not these events.
 
 ### What is intentionally NOT in the codebase
 
-- **No server-side processing of the model.** The IFC file never leaves the browser — no upload, no server parse/validate. *The app does make a few external fetches that never touch the model:* PostHog analytics (`src/lib/analytics.ts`) and email capture (`src/lib/subscribe.ts` → the stateless `cf-worker/` email proxy). Stateless edge compute that never receives the model is permitted; see `CONTEXT.md` invariant 1 and `DECISIONS.md` D-21.
+- **No server-side processing of the model unless the user asks for it.** Opening, checking and editing an IFC do not upload it. A file reaches a server only when the user chooses to convert, send, share or store it. *The app does make a few external fetches that never touch the model:* PostHog analytics (`src/lib/analytics.ts`) and email capture (`src/lib/subscribe.ts` → the stateless `cf-worker/` email proxy). Stateless edge compute that never receives the model is permitted; see `CONTEXT.md` invariant 1 and `DECISIONS.md` D-21.
 - **No authentication.** No login, no user accounts.
 - **No WebGPU renderer.** ❌ Deferred indefinitely (was old Sprint 10). No documented perf pain; would require a custom renderer satisfying OBC's `BaseRenderer`. See `ROADMAP.md` Roadmap v2.
 - **No `web-ifc` direct imports in `src/` outside workers.**

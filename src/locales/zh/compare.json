@@ -214,6 +214,7 @@
     "resolved": "已解决",
     "introduced": "新增不合规",
     "persistent": "仍不合规",
+    "partial": "以下规范的不合规构件并非全部已知：{{specs}}。已解决和新增仅统计可以确定的部分；下方的数量是完整的。",
     "spec": "规范",
     "failedBefore": "变更前不合规",
     "failedAfter": "变更后不合规",

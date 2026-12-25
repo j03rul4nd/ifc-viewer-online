@@ -82,4 +82,35 @@ describe('tile ranges', () => {
     expect(r.stats().tiles).toBe(0)
     expect(t.geometry.groups).toHaveLength(2)
   })
+
+  it('draws a selection of many elements as the engine would without it (?tiles=0)', () => {
+    const base = new THREE.MeshLambertMaterial(), lit = new THREE.MeshLambertMaterial(), other = new THREE.MeshLambertMaterial()
+    // What the engine leaves after each change: [materials, groups], ten elements of one triangle.
+    const el = (i: number, m: number): [number, number, number] => [i * 3, 3, m]
+    const all: [number, number, number] = [0, Infinity, 0]
+    const steps: [THREE.Material[], [number, number, number][]][] = [
+      [[base], [all]],
+      [[base, lit], [el(1, 1), el(4, 1), el(7, 1), el(0, 0), [6, 6, 0], [15, 6, 0], [24, 6, 0]]],   // three selected
+      [[base, lit, other], [el(1, 1), el(4, 2), el(7, 1), el(0, 0), [6, 6, 0], [15, 6, 0], [24, 6, 0]]], // one recoloured, same ranges
+      [[base, lit], [[0, Infinity, 1]]],                                                              // everything
+      [[base], [all]],                                                                                // cleared
+    ]
+    const triangles = (t: THREE.Mesh): Map<THREE.Material, string[]> => {
+      const out = new Map<THREE.Material, string[]>()
+      for (const [m, idx] of Object.entries(drawn(t))) {
+        const mat = (t.material as THREE.Material[])[Number(m)]
+        const list = out.get(mat) ?? []
+        for (let i = 0; i < idx.length; i += 3) list.push(idx.slice(i, i + 3).join())
+        out.set(mat, list.sort())
+      }
+      return out
+    }
+    const on = tile(), off = tile(), r = createTileRanges({ maxKeptBytes: 1e6 })
+    for (const [materials, groups] of steps) {
+      for (const t of [on, off]) { t.material = materials; show(t, ...groups) }
+      r.sync(on)
+      expect(triangles(on)).toEqual(triangles(off))
+      expect(on.geometry.groups.length).toBeLessThanOrEqual(materials.length)
+    }
+  })
 })

@@ -32,8 +32,8 @@ byte-identical to a build without the feature. This is the kill switch.
    ("Adjust" on the location card).
 1. **Map** button in the toolbar (globe icon, needs a loaded model).
 2. First use shows a **privacy consent** dialog: tile requests reveal the
-   approximate site location to the tile provider; the model never leaves the
-   browser. Persisted in `localStorage` (`ifc-geo-consent:v1`).
+   approximate site location to the tile provider; opening the map does not
+   upload the model. Persisted in `localStorage` (`ifc-geo-consent:v1`).
 3. On *Show on map*, georeferencing is extracted from the IFC in a web worker
    (ladder: `IfcMapConversion`+`IfcProjectedCRS` → `ePSet_MapConversion` →
    `IfcSite` lat/lon → none, with sanity gates for Null Island, bad scale,
@@ -95,7 +95,7 @@ byte-identical to a build without the feature. This is the kill switch.
    must never be able to mistake our set dressing for survey.
 10. **Placement minimap** (Leaflet): drag the pin or click to place a
    non-georeferenced model, review where an IFC's own georeferencing landed,
-   and "use my location" (opt-in per click; coordinates never leave the
+   and "use my location" (opt-in per click; coordinates stay in the
    browser and never reach analytics). With several models loaded it also
    shows sibling pins and warns when the files disagree by more than 10 km.
 11. **Save location to the IFC**: writes `IfcSite.RefLatitude/RefLongitude/

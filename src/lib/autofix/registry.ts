@@ -65,6 +65,8 @@ const booleanTextFixer: Fixer = {
       oldValue: issue.rawValue ?? '',
       newValue: issue.parsedBoolean ? 'true' : 'false',
       valueType: 'IfcBoolean',
+      // One issue per property line, whoever shares it: the fix is for all of them.
+      scope: 'all',
     }]
   },
 }

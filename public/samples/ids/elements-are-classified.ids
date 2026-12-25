@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ids xmlns="http://standards.buildingsmart.org/IDS" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://standards.buildingsmart.org/IDS http://standards.buildingsmart.org/IDS/1.0/ids.xsd">
+  <info>
+    <title>Elements carry a code from one classification system</title>
+    <copyright>IFC Viewer Online, free to reuse and adapt</copyright>
+    <version>1.0</version>
+    <description>Walls and furniture must have a code from the system named below. "Reference Element Classification" is the in-house system of our sample models. Replace it with the exact name your files use, for example Uniclass 2015.</description>
+    <date>2026-12-24</date>
+    <purpose>Classification check before delivery</purpose>
+  </info>
+  <specifications>
+    <specification name="Walls are classified" ifcVersion="IFC2X3 IFC4 IFC4X3_ADD2">
+      <applicability minOccurs="0" maxOccurs="unbounded">
+        <entity><name><simpleValue>IFCWALL</simpleValue></name></entity>
+      </applicability>
+      <requirements>
+        <classification cardinality="required"><system><simpleValue>Reference Element Classification</simpleValue></system></classification>
+      </requirements>
+    </specification>
+    <specification name="Furniture is classified" ifcVersion="IFC4 IFC4X3_ADD2">
+      <applicability minOccurs="0" maxOccurs="unbounded">
+        <entity><name><simpleValue>IFCFURNITURE</simpleValue></name></entity>
+      </applicability>
+      <requirements>
+        <classification cardinality="required"><system><simpleValue>Reference Element Classification</simpleValue></system></classification>
+      </requirements>
+    </specification>
+  </specifications>
+</ids>

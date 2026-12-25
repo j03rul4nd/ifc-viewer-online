@@ -80,7 +80,7 @@
 import type { CommandId } from './command-search/commands'
 import posthog from 'posthog-js'
 import { BOT_UA_RE } from './bot-ua'
-import { dropShareIds, sanitizeAnalyticsUrl, URL_PROPERTIES } from './analytics-url'
+import { cleanRequestData, dropShareIds, sanitizeAnalyticsUrl, URL_PROPERTIES } from './analytics-url'
 import { noteFeedbackSignal, type UsageSignal } from './feedback-gate'
 import type { PaidMoment } from './honey/offer-gate'
 
@@ -152,6 +152,20 @@ export function isLocalTraffic(
   }
 }
 
+/**
+ * `before_send` sees events only. The SDK also asks for feature flags, with the first
+ * address and referrer of the visit, and no option covers that: every request that is not
+ * an event passes through this method of the SDK, so it is cleaned here, before it is
+ * packed. analytics-share-requests.test.ts fails if a new version of the SDK sends another way.
+ */
+function cleanSdkRequests(): void {
+  type Options = { url: string; data?: unknown }
+  const sdk = posthog as unknown as { _send_request?: (options: Options) => void }
+  const send = sdk._send_request
+  if (typeof send !== 'function') return
+  sdk._send_request = (o) => send.call(sdk, { ...o, url: dropShareIds(o.url), data: cleanRequestData(o.data) })
+}
+
 export function initAnalytics(): void {
   const key  = import.meta.env.VITE_POSTHOG_KEY  as string | undefined
   const host = import.meta.env.VITE_POSTHOG_HOST as string | undefined
@@ -161,6 +175,7 @@ export function initAnalytics(): void {
   if (!key || _initialized || _optedOut || isLocalTraffic()) return
   if (isBotTraffic() || !isProductionHost()) return
 
+  cleanSdkRequests()
   posthog.init(key, {
     api_host:        host ?? 'https://eu.i.posthog.com',
     // Only create person profiles for identified users (keeps costs near zero)
@@ -169,6 +184,8 @@ export function initAnalytics(): void {
     capture_pageview: true,
     // No autocapture — we emit explicit, typed events only
     autocapture: false,
+    // Never recorded, whatever the project settings say (privacy policy).
+    disable_session_recording: true,
     persistence: 'memory',
     // URLs reach the provider without their content: no linked file, no
     // packed scene or report, only which parameters a visit used

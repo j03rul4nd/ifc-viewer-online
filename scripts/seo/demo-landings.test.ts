@@ -3,6 +3,9 @@ import { existsSync, readFileSync } from 'fs'
 import path from 'path'
 import { PAGES, IMAGES, LANGS, PAGE_PATHS } from './build-demo-landings'
 import { SHARED, filesOf, jpgPath } from './landing-pictures.mjs'
+import { EXAMPLES, TU_WIEN } from './example-models.mjs'
+import { EXAMPLE_COPY } from './example-copy'
+import facts from './example-facts.json'
 
 const pub = (p: string) => path.resolve(__dirname, '../../public', p.replace(/^\//, ''))
 
@@ -35,6 +38,29 @@ describe('demo landings', () => {
       expect(html.match(/<link rel="alternate" hreflang=/g)).toHaveLength(11)
       // Reciprocal: every sibling points back at this page.
       for (const other of PAGE_PATHS.filter((o) => o.base === base)) expect(html).toContain(`href="https://www.ifcvieweronline.eu${other.path}"`)
+    }
+  })
+
+  it('the numbers of each example are those of its files', () => {
+    for (const x of EXAMPLES) {
+      const f = (facts as Record<string, { files: number; schema: string; bytes: number; storeys: number }>)[x.id]
+      const texts = x.files.map((file: string) => readFileSync(pub(file), 'utf-8'))
+      expect(f.files, x.id).toBe(texts.length)
+      // A checkout may use other line endings, so the size is compared without them.
+      const chars = texts.reduce((n: number, t: string) => n + Buffer.byteLength(t.replace(/\r/g, '')), 0)
+      expect(Math.abs(f.bytes - chars) / chars, x.id).toBeLessThan(0.03)
+      for (const t of texts) expect(t, x.id).toContain(`FILE_SCHEMA(('${f.schema}`)
+      expect(Math.max(...texts.map((t: string) => t.match(/=\s*IFCBUILDINGSTOREY\(/gi)!.length)), x.id).toBe(f.storeys)
+    }
+  })
+
+  it('every example opens in the viewer, in ten languages, and the borrowed model is credited', () => {
+    for (const { path: p, lang } of PAGE_PATHS.filter((o) => o.base === 'ifc-viewer-examples')) {
+      const html = readFileSync(pub(`${p}index.html`), 'utf-8')
+      expect(EXAMPLE_COPY[lang], lang).toBeTruthy()
+      for (const x of EXAMPLES) expect(html, `${lang} ${x.id}`).toContain(`/?model=${x.files.map((f: string) => `/${f}`).join(',')}"`)
+      expect(html, lang).toContain(TU_WIEN.url)
+      expect(html, lang).toContain(TU_WIEN.licenceUrl)
     }
   })
 })

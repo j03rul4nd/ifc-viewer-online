@@ -679,6 +679,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
     let w1Progress = 0
     let w0Error: WorkerError | null = null
     let clashCapped: { checkedCount: number; totalCount: number } | undefined
+    const cutRules: NonNullable<NonNullable<ValidationResult['metadata']>['cutRules']> = {}
     let unreadableTotal = 0
     let contextSummary: ContextSummaryV1 | undefined
 
@@ -818,7 +819,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
         issues:    allIssues,
         stats:     { total: allIssues.length, errors, warnings, info, byRule },
         durationMs,
-        metadata:  { coverage, ...(clashCapped ? { clashCapped } : {}) },
+        metadata:  { coverage, ...(clashCapped ? { clashCapped } : {}), ...(Object.keys(cutRules).length > 0 ? { cutRules } : {}) },
         ...(contextSummary ? { contextSummary } : {}),
       }
 
@@ -916,6 +917,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
         })
         .with({ type: 'done' }, (msg) => {
           if (msg.result?.metadata?.clashCapped) clashCapped = msg.result.metadata.clashCapped
+          Object.assign(cutRules, msg.result?.metadata?.cutRules)
           // Each worker only knows what IT could not read; the user cares about
           // the model, so the counts add.
           unreadableTotal += msg.result?.unreadableEntities ?? 0
@@ -963,6 +965,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
         })
         .with({ type: 'done' }, (msg) => {
           if (msg.result?.metadata?.clashCapped) clashCapped = msg.result.metadata.clashCapped
+          Object.assign(cutRules, msg.result?.metadata?.cutRules)
           unreadableTotal += msg.result?.unreadableEntities ?? 0
           w1Done = true; tryFinalize()
         })

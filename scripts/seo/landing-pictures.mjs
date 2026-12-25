@@ -5,7 +5,8 @@
 // from the JSON-LD, the sitemap or the disk.
 //
 // Every picture is a capture of the product running in a browser
-// (scripts/seo/landing-captures/capture.cjs), shipped the way the home ships
+// (scripts/seo/landing-captures/capture.cjs), or a render of an IFC marked as
+// one (scripts/seo/example-renders.mjs), shipped the way the home ships
 // its own (scripts/seo/home-images.ts):
 //
 //   <file>.jpg          the one search engines index; carries the IPTC rights
@@ -23,7 +24,15 @@ export const TERMS = `${SITE}/terms/`
 /** A window of the app: the tool landings' captures, one set per language. */
 export const TOOL_SIZE = { width: 1600, height: 1000 }
 
+/** Figures drawn from our sample IFCs (scripts/blog/explainer/figures-files.mjs). */
+const FIGURE = { width: 1600, height: 900, render: true }
+/** Size, and origin, of the n-th picture of a tool landing. */
+const TOOL_FIGURES = { editor: [FIGURE], classification: [FIGURE, FIGURE] }
+export const toolShot = (topic, n) => TOOL_FIGURES[topic]?.[n] ?? TOOL_SIZE
+
 const WIDE = { width: 1600, height: 900 }
+/** A render of an IFC (example-renders.mjs), not a capture of the app. */
+const RENDER = { ...WIDE, render: true }
 /** A phone screen at 2×. */
 const PHONE = { width: 780, height: 1688 }
 
@@ -31,6 +40,7 @@ const PHONE = { width: 780, height: 1688 }
  * The pictures the demo landings and the twin builder share across languages:
  * file stem → pixel size, and `map: true` where OpenStreetMap data is on screen
  * (the credit line and the copyright notice then name its contributors).
+ * `model` credits somebody else's IFC; `render: true` is a render, not a capture.
  */
 export const SHARED = {
   'agv-warehouse-digital-twin': WIDE,
@@ -41,13 +51,16 @@ export const SHARED = {
   'china-import-order-timeline': WIDE,
   'office-it-digital-twin-ifc': WIDE,
   'office-it-digital-twin-phone': PHONE,
-  'ifc-viewer-hotel-model': WIDE,
   'ifc-viewer-hotel-in-city': { ...WIDE, map: true },
   'ifc-solar-facade-analysis': WIDE,
-  'ifc-viewer-duplex-house': WIDE,
-  'ifc-viewer-japanese-temple': WIDE,
   'city-digital-twin-barcelona': { ...WIDE, map: true },
   'city-digital-twin-helsinki-transit': { ...WIDE, map: true },
+  'ifc-example-hotel-tower': RENDER,
+  'ifc-example-steel-hall': RENDER,
+  'ifc-example-apartment-building': { ...RENDER, model: 'IFC: Fischer et al., TU Wien (CC BY 4.0)' },
+  'ifc-example-residential-tower': RENDER,
+  'ifc-example-japanese-temple': RENDER,
+  'ifc-example-park-pavilion': RENDER,
   'digital-twin-builder-agv-warehouse': WIDE,
   'digital-twin-builder-import-tracker': { ...WIDE, map: true },
 }
@@ -81,11 +94,11 @@ export function preloadHtml({ file, width, sizes }) {
   return `<link rel="preload" as="image" type="image/webp" imagesrcset="${srcset(file, width)}" imagesizes="${sizes}" fetchpriority="high" />`
 }
 
-export const creditOf = (map) => (map ? MAP_CREDIT : OWN)
-export const copyrightOf = (map) => `© 2026 ${creditOf(map)}`
+export const creditOf = (map, model) => [map ? MAP_CREDIT : OWN, model].filter(Boolean).join(' · ')
+export const copyrightOf = (map, model) => `© 2026 ${creditOf(map, model)}`
 
 /** schema.org ImageObject, saying what the file's own IPTC says. */
-export function imageObject({ file, width, height, alt, caption, lang, map = false, primary = false }) {
+export function imageObject({ file, width, height, alt, caption, lang, map = false, model, primary = false }) {
   const url = jpgUrl(file)
   return {
     '@type': 'ImageObject',
@@ -99,18 +112,18 @@ export function imageObject({ file, width, height, alt, caption, lang, map = fal
     inLanguage: lang,
     ...(primary ? { representativeOfPage: true } : {}),
     creator: { '@type': 'Organization', name: OWN, url: `${SITE}/` },
-    creditText: creditOf(map),
-    copyrightNotice: copyrightOf(map),
+    creditText: creditOf(map, model),
+    copyrightNotice: copyrightOf(map, model),
     license: TERMS,
     acquireLicensePage: TERMS,
   }
 }
 
 /** The rights written inside the .jpg (image-metadata.ts `withRights`). */
-export function rightsOf({ alt, map = false }) {
+export function rightsOf({ alt, map = false, model, render = false }) {
   return {
-    creator: OWN, credit: creditOf(map), copyright: copyrightOf(map),
-    webStatement: TERMS, licensorUrl: TERMS, description: alt, sourceType: 'screenCapture',
+    creator: OWN, credit: creditOf(map, model), copyright: copyrightOf(map, model),
+    webStatement: TERMS, licensorUrl: TERMS, description: alt, sourceType: render ? 'digitalCreation' : 'screenCapture',
   }
 }
 

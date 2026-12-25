@@ -13,3 +13,11 @@ export function diffTargetId(d: EditDiff): number {
     default:                       return d.expressId
   }
 }
+
+/** Key of a property edited on one element: the same property line can sit in two of its sets. */
+export const propertyEditKey = (psetName: string, propExpressId: number): string => `${psetName}|${propExpressId}`
+
+/** What `edits` holds for a property: the element's own edit, else the fix of the property itself (keyed by its id alone). */
+export function propertyEdit(edits: ReadonlyMap<string, string>, psetName: string, propExpressId: number): string | undefined {
+  return edits.get(propertyEditKey(psetName, propExpressId)) ?? edits.get(String(propExpressId))
+}

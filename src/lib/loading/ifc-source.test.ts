@@ -392,6 +392,7 @@ interface HarnessOpts {
   indexTimeoutMs?: number
   sha256?: (data: Uint8Array) => Promise<ArrayBuffer>
   prebuilt?: (fingerprint: string, signal: AbortSignal) => Promise<ArrayBuffer | null>
+  prebuiltUndrawn?: Parameters<typeof createIfcSourceAdapter>[0]['prebuiltUndrawn']
   willConvert?: (info: { fileName: string; sizeBytes: number }) => void
   refuse?: Parameters<typeof createIfcSourceAdapter>[0]['refuse']
 }
@@ -456,6 +457,7 @@ function harness(opts: HarnessOpts = {}) {
     indexTimeoutMs: opts.indexTimeoutMs,
     sha256: opts.sha256,
     prebuilt: opts.prebuilt,
+    prebuiltUndrawn: opts.prebuiltUndrawn,
     willConvert: opts.willConvert,
     refuse: opts.refuse,
   })
@@ -636,6 +638,19 @@ describe('IFC source — cache', () => {
     expect(asked).toEqual([await fingerprintBlob(file)])
     expect(h.viewer.calls[0].byteLength).toBe(5)
     expect(h.cache.saved).toHaveLength(1)
+  })
+
+  it('elements left out of the 3D are reported the same from a prebuilt file and from the cache', async () => {
+    const undrawn = { unsupported: [4], misplaced: [9] }
+    const h = harness({ prebuilt: async () => new Uint8Array([7, 7, 7]).buffer, prebuiltUndrawn: async () => undrawn })
+    const file = ifcFile('Tower.ifc')
+    const first = h.submit({ type: 'file', file })
+    await settle(first)
+    expect(h.job(first.id).metrics.undrawn).toEqual(undrawn)
+    expect([...h.cache.entries.values()][0].meta.undrawn).toEqual(undrawn)
+    const again = h.submit({ type: 'file', file })
+    expect(await settle(again)).toMatchObject({ status: 'loaded', fromCache: true })
+    expect(h.job(again.id).metrics.undrawn).toEqual(undrawn)
   })
 
   it('no prebuilt fragments: converts as before', async () => {

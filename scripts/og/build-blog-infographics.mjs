@@ -40,6 +40,9 @@ const FONTS = `
 @font-face{font-family:GeistMono;font-weight:400;unicode-range:U+0-2FFF;src:url(${font('geist-mono-400.woff2')}) format('woff2')}
 @font-face{font-family:GeistMono;font-weight:500;unicode-range:U+0-2FFF;src:url(${font('geist-mono-500.woff2')}) format('woff2')}`
 
+/** The logo (docs/LOGO.md). */
+const LOGO = `data:image/webp;base64,${readFileSync('public/brand/mark-72.webp').toString('base64')}`
+
 // One palette for every figure, so a series reads as a series.
 const C = {
   bg: '#f7f8fb', card: '#ffffff', ink: '#100f0c', sub: '#605e57', faint: '#a09e98', line: '#dbe1ea',
@@ -61,7 +64,7 @@ h1{font-size:46px;font-weight:700;letter-spacing:-.02em;margin-top:10px;line-hei
   font-size:16px;color:${C.faint}}
 .foot b{color:${C.brand};font-weight:600}
 .mark{display:inline-flex;align-items:center;gap:10px}
-.mark i{width:22px;height:22px;border-radius:6px;background:${C.brand};display:inline-block}
+.mark img{width:26px;height:26px;display:block}
 .card{background:${C.card};border:1.5px solid ${C.line};border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.05)}
 .mono{font-family:GeistMono,monospace}
 .pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:15px;font-weight:600}
@@ -76,7 +79,7 @@ function page({ kicker, title, lede, body, css = '', source = 'Diagram' }) {
   ${lede ? `<p class="lede">${lede}</p>` : ''}
   <div class="body">${body}</div>
 </div>
-<div class="foot"><span class="mark"><i></i><b>IFC Viewer Online</b>&nbsp;· ifcvieweronline.eu/blog</span><span>${source}</span></div>
+<div class="foot"><span class="mark"><img src="${LOGO}" alt=""><b>IFC Viewer Online</b>&nbsp;· ifcvieweronline.eu/blog</span><span>${source}</span></div>
 </body></html>`
 }
 

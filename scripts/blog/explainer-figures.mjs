@@ -13,6 +13,9 @@
 //   public/blog/images/<slug>[-lang].jpg|.webp    1600x900
 //   public/blog/images/<slug>[-lang]-800.webp      800x450
 //
+// A figure with `landing` goes to public/images/landings/ instead, under the file
+// name its page gives it, as .jpg, -800.webp and -1600.webp.
+//
 // Figures live in explainer/figures.mjs. Renders and downloaded sample files go
 // to a temp folder (EXPLAINER_CACHE), never into the repo.
 import { spawnSync } from 'node:child_process'
@@ -23,13 +26,14 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { openIfc, readElements, readOne, writeGlb } from './explainer/ifc-geometry.mjs'
 import { FIGURES, INK, RED, formats } from './explainer/figures.mjs'
+import { landingFile } from './explainer/figures-files.mjs'
 
 const require = createRequire(join(process.cwd(), 'package.json'))
 const { chromium } = require('playwright-core'), { build } = require('esbuild')
 const CHROME = process.env.CHROME_EXE ?? (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome')
 const BLENDER = process.env.BLENDER_EXE ?? 'C:/tools/blender-4.5.12-windows-x64/blender.exe'
 const CACHE = resolve(process.env.EXPLAINER_CACHE ?? join(tmpdir(), 'ifc-explainer'))
-const OUT = resolve('public/blog/images')
+const OUT = resolve('public/blog/images'), LANDINGS = resolve('public/images/landings')
 const W = 1600, H = 900, MAX_BYTES = 200 * 1024
 const args = process.argv.slice(2)
 const flag = (n) => args.includes(`--${n}`)
@@ -106,6 +110,7 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
 /** Fonts that own the script, before the general fallback; Geist has only Latin. */
 const SCRIPT_FONT = { ja: "'Yu Gothic','Yu Gothic UI','Noto Sans JP',", zh: "'Microsoft YaHei UI','Microsoft YaHei','Noto Sans SC',", th: "'Leelawadee UI','Noto Sans Thai'," }
+const mono = `@font-face{font-family:Mono;src:url(data:font/woff2;base64,${readFileSync('public/fonts/geist-mono-500.woff2').toString('base64')})}`
 const url = (file) => `data:image/png;base64,${readFileSync(file).toString('base64')}`
 
 /** The page: paper, render, leaders, labels, claim, mark. */
@@ -129,11 +134,15 @@ function html(fig, lang, meta, dir) {
     }).join('')
     return `<div class="panel${fig.panels ? ' card' : ''}" style="${box}"><img src="${url(join(dir, `render${i}.png`))}">${xray && !p.solid ? `<img style="opacity:${xray}" src="${url(join(dir, `xray${i}.png`))}">` : ''}</div>${pills}`
   }).join('')
+  // Cards quoting the file: what the line says in plain words, then the line itself.
+  const says = say(text.code) ?? []
+  if (says.length !== (fig.code ?? []).length) throw new Error(`${fig.slug}/${lang}: ${says.length} code cards`)
+  const cards = (fig.code ?? []).map((c, i) => `<div class="code" style="left:${c.at[0]}px;top:${c.at[1]}px;width:${c.width}px;border-color:${c.tone}"><p>${words(says[i])}</p>${c.lines.map((l) => `<pre${/^[-+]/.test(l) ? ` class="${l[0] === '-' ? 'old' : 'new'}"` : ''}>${esc(l.replace(/^[-+]/, ''))}</pre>`).join('')}</div>`).join('')
   // `|` starts a new line, and so does a closing accent sentence; each line balances on its own.
   const claim = say(text.claim).replace(/([.。]) ?(\*\*[^*]+[.。?？]\*\*)$/, '$1|$2').split('|')
     .map((l) => `<span>${words(l.trim()).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</span>`).join(''), c = fig.claim
   const note = [say(text.note), fig.credit].filter(Boolean).join(' · ')
-  return `<!doctype html><html lang="${lang}"><meta charset="utf-8"><style>${[400, 500, 600].map(font).join('')}
+  return `<!doctype html><html lang="${lang}"><meta charset="utf-8"><style>${[400, 500, 600].map(font).join('')}${mono}
 *{margin:0;box-sizing:border-box}
 body{width:${W}px;height:${H}px;overflow:hidden;position:relative;font-family:Geist,${SCRIPT_FONT[lang] ?? ''}'Segoe UI','Noto Sans',sans-serif;color:${INK};background:radial-gradient(ellipse 60% 55% at 34% 88%,#F1E3D2 0,#F5EBDD 100%)}
 .panel{position:absolute;overflow:hidden}.card{border-radius:26px;background:#EFE3D2}
@@ -141,11 +150,14 @@ body{width:${W}px;height:${H}px;overflow:hidden;position:relative;font-family:Ge
 .pill{position:absolute;height:54px;padding:0 21px;border-radius:27px;background:#fff;font-weight:${lang === 'ja' ? 700 : 600};font-size:31px;letter-spacing:-.01em;line-height:54px;white-space:nowrap;box-shadow:0 6px 18px rgba(70,50,25,.13),0 1px 3px rgba(70,50,25,.08)}
 .pill i{display:inline-block;width:19px;height:19px;border-radius:50%;margin-right:12px;vertical-align:-1px}
 .claim{position:absolute;left:${c.at[0]}px;top:${c.at[1]}px;width:${c.width}px;${c.top ? '' : 'transform:translateY(-50%);'}font-weight:${lang === 'ja' ? 700 : 600};line-height:${lang === 'th' ? 1.32 : 1.12};letter-spacing:${['ja', 'zh', 'th'].includes(lang) ? 0 : '-.022em'};word-break:${lang === 'ja' ? 'auto-phrase' : 'normal'};line-break:strict}
+.code{position:absolute;padding:13px 22px 14px;border-left:9px solid;border-radius:8px 16px 16px 8px;background:#fff;box-shadow:0 6px 18px rgba(70,50,25,.1)}
+.code p{font-size:29px;font-weight:600;line-height:${lang === 'th' ? 1.45 : 1.3};white-space:nowrap}.code pre{font:29px/1.4 Mono,monospace;letter-spacing:-.02em;color:#5B5347}
+.code .old{color:#9A9184;text-decoration:line-through}.code .new{color:${accent}}
 .claim span{display:block;text-wrap:balance}
 .claim sup,.pill sup{font-size:.62em;line-height:0;vertical-align:.52em}
 .claim b{font-weight:inherit;color:${accent}}
 .mark,.credit{position:absolute;bottom:18px;font-size:19px;color:#8B8478}.mark{right:31px}.credit{left:31px}
-</style>${body}<svg id="l" viewBox="0 0 ${W} ${H}"></svg><svg viewBox="0 0 ${W} ${H}">${(meta.panels[0].dims ?? []).map(([a, b]) => { const [x0, y0, x1, y1] = [a[0] * W, a[1] * H, b[0] * W, b[1] * H]; return ['stroke="#fff" stroke-width="9"', `stroke="${INK}" stroke-width="4"`].map((st) => `<path ${st} stroke-linecap="round" d="M${x0} ${y0}L${x1} ${y1}M${x0 - 13} ${y0}h26M${x1 - 13} ${y1}h26"/>`).join('') }).join('')}</svg><div class="claim" data-h="${c.height}" data-size="${c.size ?? 66}">${claim}</div>${note ? `<div class="credit">${esc(note)}</div>` : ''}<div class="mark">ifcvieweronline.eu</div></html>`
+</style>${body}${cards}<svg id="l" viewBox="0 0 ${W} ${H}"></svg><svg viewBox="0 0 ${W} ${H}">${(meta.panels[0].dims ?? []).map(([a, b]) => { const [x0, y0, x1, y1] = [a[0] * W, a[1] * H, b[0] * W, b[1] * H]; return ['stroke="#fff" stroke-width="9"', `stroke="${INK}" stroke-width="4"`].map((st) => `<path ${st} stroke-linecap="round" d="M${x0} ${y0}L${x1} ${y1}M${x0 - 13} ${y0}h26M${x1 - 13} ${y1}h26"/>`).join('') }).join('')}</svg><div class="claim" data-h="${c.height}" data-size="${c.size ?? 66}">${claim}</div>${note ? `<div class="credit">${esc(note)}</div>` : ''}<div class="mark">ifcvieweronline.eu</div></html>`
 }
 
 /** Fits the claim, draws the leaders from the measured labels and returns what is wrong with the layout. */
@@ -158,7 +170,9 @@ const layout = ({ W, H }) => {
   if (size < 44) bad.push(`claim only fits at ${size}px`)
   const range = document.createRange(); range.selectNodeContents(claim)
   const extra = [['mark', '.mark'], ['credit', '.credit']].filter(([, q]) => document.querySelector(q)).map(([n, q]) => [n, box(document.querySelector(q))])
-  const solid = [['claim', box(range)], ...extra, ...pills.map((p) => [p.textContent, box(p)])]
+  const cards = [...document.querySelectorAll('.code')]
+  for (const c of cards) if (c.scrollWidth > c.clientWidth) bad.push(`"${c.querySelector('p').textContent}" overflows its card`)
+  const solid = [['claim', box(range)], ...extra, ...cards.map((c) => [c.querySelector('p').textContent, box(c)]), ...pills.map((p) => [p.textContent, box(p)])]
   document.querySelector('#l').innerHTML = ''
   let svg = ''
   for (const p of pills) {
@@ -180,7 +194,7 @@ async function fontsUsed(page) {
   const cdp = await page.context().newCDPSession(page), seen = new Set()
   await cdp.send('DOM.enable'); await cdp.send('CSS.enable')
   const { root } = await cdp.send('DOM.getDocument', { depth: -1 })
-  const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '.pill,.claim,.claim b,.credit' })
+  const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '.pill,.claim,.claim b,.credit,.code p,.code pre' })
   for (const nodeId of nodeIds) for (const f of (await cdp.send('CSS.getPlatformFontsForNode', { nodeId })).fonts) seen.add(f.familyName)
   return [...seen]
 }
@@ -214,11 +228,12 @@ try {
       const { bad, size } = await page.evaluate(layout, { W, H }), used = await fontsUsed(page)
       const files = await encode(browser, await page.screenshot({ type: 'png' }))
       await page.close()
-      const name = `${fig.slug}${lang === 'en' ? '' : `-${lang}`}`
-      for (const [ext, data] of Object.entries(files)) {
+      const name = fig.landing ? landingFile(fig.landing, lang) : `${fig.slug}${lang === 'en' ? '' : `-${lang}`}`
+      for (const [kind, data] of Object.entries(files)) {
+        const ext = fig.landing && kind === '.webp' ? `-${W}.webp` : kind
         const buf = Buffer.from(data, 'base64')
         if (buf.length > MAX_BYTES) bad.push(`${ext} is ${(buf.length / 1024) | 0} KB`)
-        writeFileSync(join(OUT, name + ext), buf)
+        writeFileSync(join(fig.landing ? LANDINGS : OUT, name + ext), buf)
       }
       if (bad.length) process.exitCode = 1
       log(`${bad.length ? 'REJECT' : 'ok'} ${name} ${size}px ${used.join('+')}${bad.map((b) => `\n    ${b}`).join('')}`)

@@ -52,6 +52,10 @@
     "undone": "Undone: {{description}}",
     "redone": "Redone: {{description}}"
   },
+  "isolate": {
+    "noShape": "Nothing to isolate: it has no 3D shape in this file, and neither does anything in it.",
+    "modelHidden": "The model it belongs to is hidden. Show that model first, then isolate."
+  },
   "tree": {
     "notInTree": "This element is not in the spatial tree — nothing above it is either.",
     "revealedHost": "Not in the spatial tree on its own. Showed what it belongs to: “{{name}}”."

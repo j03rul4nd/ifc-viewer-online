@@ -11,7 +11,8 @@
 //
 // Images are captures of the app in the page's language
 // (scripts/seo/landing-captures/capture.cjs writes them into
-// public/images/landings/), published under descriptive file names with alt
+// public/images/landings/) or, where landing-pictures.mjs says so, figures drawn
+// from our sample files (scripts/blog/explainer-figures.mjs), published under descriptive file names with alt
 // text, width/height, WebP renditions, ImageObject data, IPTC rights inside the
 // .jpg and image entries in sitemap.xml — so they can rank in Google Images.
 // landing-pictures.mjs holds the markup and the metadata, shared with the demo
@@ -25,8 +26,10 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as A from './tool-landings/content-a.mjs'
 import * as B from './tool-landings/content-b.mjs'
-import { TOOL_SIZE, filesOf, imageObject, jpgUrl, pictureHtml, preloadHtml, rightsOf, sitemapImage } from './landing-pictures.mjs'
+import { LINKS, WORKED } from './tool-landings/worked-examples.mjs'
+import { filesOf, toolShot, imageObject, jpgUrl, pictureHtml, preloadHtml, rightsOf, sitemapImage } from './landing-pictures.mjs'
 import { withRights } from './image-metadata.ts'
+import { COPY as CORE } from './generate-core-landings.ts'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const PUBLIC = join(ROOT, 'public')
@@ -35,8 +38,9 @@ const LANGS = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th']
 const CONCEPTS = ['editor', 'classification', 'health']
 const OG_LOCALE = { en: 'en_US', es: 'es_ES', de: 'de_DE', fr: 'fr_FR', pt: 'pt_PT', it: 'it_IT', ca: 'ca_ES', zh: 'zh_CN', ja: 'ja_JP', th: 'th_TH' }
 const SAMPLE = 'https://raw.githubusercontent.com/youshengCode/IfcSampleFiles/main/Ifc4_SampleHouse.ifc'
-const { width: IMG_W, height: IMG_H } = TOOL_SIZE
-const LASTMOD = '2026-11-10'
+/** What the live viewer on the page opens; the sample house where a topic names none. */
+const DEMO = { editor: `${SITE}/samples/ifc/hello-world.ifc`, classification: `${SITE}/samples/ifc/steel-hall.ifc` }
+const LASTMOD = { editor: '2026-12-24', classification: '2026-12-24', health: '2026-11-10' }
 /** The container is 1040 px wide with 20 px gutters. */
 const SIZES = '(max-width: 1040px) 100vw, 1000px'
 const FIX_LABEL = { en: 'Fix IFC errors', es: 'Corregir errores IFC', de: 'IFC-Fehler beheben', fr: 'Corriger les erreurs IFC', pt: 'Corrigir erros IFC', it: 'Correggere errori IFC', ca: 'Corregir errors IFC', zh: '修复 IFC 错误', ja: 'IFC エラーの修正', th: 'แก้ข้อผิดพลาด IFC' }
@@ -47,8 +51,71 @@ const page = (c, l) => (A.PAGES[c][l] ?? B.PAGES[c][l])
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const url = (c, l) => `${SITE}/${page(c, l).slug}/`
 const imgUrl = (shot) => jpgUrl(shot.file)
-const picture = (shot, eager = false) => pictureHtml({ file: shot.file, width: IMG_W, height: IMG_H, alt: shot.alt, sizes: SIZES, eager })
+/** The shots of a page with the size and origin of each picture. */
+const shotsOf = (c, l) => page(c, l).shots.map((s, i) => ({ ...s, ...toolShot(c, i) }))
+const picture = (shot, eager = false) => pictureHtml({ file: shot.file, width: shot.width, height: shot.height, alt: shot.alt, sizes: SIZES, eager })
 const json = (v) => JSON.stringify(v, null, 2).replace(/</g, '\\u003c')
+
+/** Text with `[words](key)` links to worked-examples.mjs LINKS. */
+const linked = (text, home) => esc(text).replace(/\[([^\]]+)\]\((\w+)\)/g, (_, words, key) => {
+  if (!LINKS[key]) throw new Error(`unknown link ${key}`)
+  return `<a href="${esc(LINKS[key](home))}">${words}</a>`
+})
+
+const WORKED_CSS = `
+    .steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 24px 0 56px; }
+    .steps li { counter-increment: step; background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 18px 20px; font-size: 15px; color: rgba(255,255,255,0.7); }
+    .steps b { display: block; color: #ecebe7; margin-bottom: 6px; }
+    .steps b::before { content: counter(step) ". "; color: #55CAC3; }
+    .facts { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .facts th, .facts td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .facts thead th { font-size: 14px; color: rgba(255,255,255,0.62); font-weight: 500; }
+    .facts tbody th { font-weight: 600; width: 34%; }
+    .facts td { color: rgba(255,255,255,0.7); }
+    .facts td:nth-child(2) { color: #ecebe7; width: 18%; }
+    .try p { font-size: 16px; line-height: 1.65; color: rgba(255,255,255,0.7); max-width: 720px; margin-bottom: 14px; }
+    .try a { color: #55CAC3; text-decoration: underline; }
+    .try figure { margin-top: 32px; }
+    @media (max-width: 640px) {
+      .facts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .facts tr { display: block; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+      .facts tbody th, .facts td, .facts td:nth-child(2) { display: block; width: auto; padding: 2px 0; border: 0; }
+    }`
+
+/**
+ * These two pages open with a drawing, whose texts and labels reach both edges: it is
+ * shown whole. The screenshots of the other landings run off the window (landing-chrome.ts);
+ * `body` makes these rules win over those.
+ */
+const DRAWN_HERO_CSS = `
+    @media (min-width: 1000px) {
+      body section.hero .split .shot { width: min(calc(50vw - 24px), 860px); }
+      body section.hero .split .shot img { height: auto; object-fit: contain; border-radius: 12px; border-right: 1px solid var(--lc-line); }
+    }`
+
+/** Steps (where a topic has them) and the table that answers the search. */
+function workedHtml(w) {
+  const [title, sub, head, rows] = w.table
+  const steps = w.steps ? `        <h2>${esc(w.steps[0])}</h2>
+        <ol class="steps">
+${w.steps[1].map(([h, b]) => `          <li><b>${esc(h)}</b>${esc(b)}</li>`).join('\n')}
+        </ol>
+` : ''
+  return `    <section class="section">
+      <div class="container">
+${steps}        <h2>${esc(title)}</h2>
+        <p class="sub">${esc(sub)}</p>
+        <table class="facts">
+          <thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
+          <tbody>
+${rows.map(([a, b, d]) => `            <tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td><td>${esc(d)}</td></tr>`).join('\n')}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+`
+}
 
 function hreflang(c) {
   return [...LANGS.map((l) => `  <link rel="alternate" hreflang="${l}" href="${url(c, l)}" />`),
@@ -62,7 +129,8 @@ function render(c, l) {
   const root = '../'.repeat(depth)
   const app = l === 'en' ? root : `${root}${l}/`
   const canonical = url(c, l)
-  const hero = p.shots[0]
+  const shots = shotsOf(c, l), hero = shots[0]
+  const w = WORKED[c]?.[l]
   const others = CONCEPTS.filter((x) => x !== c)
   const ld = {
     '@context': 'https://schema.org',
@@ -73,7 +141,7 @@ function render(c, l) {
         applicationCategory: 'AEC / BIM software', operatingSystem: 'Any (browser-based — Windows, macOS, Linux)',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
         featureList: p.features.map(([h]) => h), screenshot: p.shots.map((s) => imgUrl(s)) },
-      ...p.shots.map((s, i) => imageObject({ file: s.file, width: IMG_W, height: IMG_H, alt: s.alt, caption: s.cap, lang: l, primary: i === 0 })),
+      ...shots.map((s, i) => imageObject({ file: s.file, width: s.width, height: s.height, alt: s.alt, caption: s.cap, lang: l, primary: i === 0 })),
       { '@type': 'FAQPage', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: ui.home, item: `${SITE}/${l === 'en' ? '' : l + '/'}` },
@@ -99,15 +167,15 @@ function render(c, l) {
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:locale" content="${OG_LOCALE[l]}" />
   <meta property="og:image" content="${imgUrl(hero)}" />
-  <meta property="og:image:width" content="${IMG_W}" />
-  <meta property="og:image:height" content="${IMG_H}" />
+  <meta property="og:image:width" content="${hero.width}" />
+  <meta property="og:image:height" content="${hero.height}" />
   <meta property="og:image:alt" content="${esc(hero.alt)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${esc(p.title)}" />
   <meta name="twitter:description" content="${esc(p.desc)}" />
   <meta name="twitter:image" content="${imgUrl(hero)}" />
 ${hreflang(c)}
-  ${preloadHtml({ file: hero.file, width: IMG_W, sizes: SIZES })}
+  ${preloadHtml({ file: hero.file, width: hero.width, sizes: SIZES })}
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -156,7 +224,7 @@ ${json(ld)}
     .links { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-bottom: 10px; }
     .links a { font-size: 12px; color: rgba(255,255,255,0.45); }
     .links a:hover { color: #fff; }
-    .copy { font-size: 11px; color: rgba(255,255,255,0.3); }
+    .copy { font-size: 11px; color: rgba(255,255,255,0.3); }${w ? WORKED_CSS + DRAWN_HERO_CSS : ''}
   </style>
 </head>
 <body>
@@ -181,7 +249,7 @@ ${json(ld)}
       </div>
     </section>
 
-    <section class="section">
+${w ? workedHtml(w) : ''}    <section class="section">
       <div class="container">
         <p class="label">${esc(ui.featLabel)}</p>
         <h2>${esc(p.featTitle)}</h2>
@@ -193,14 +261,15 @@ ${p.features.map(([h, b]) => `          <div class="card"><h3>${esc(h)}</h3><p>$
     </section>
 
     <section class="section">
-      <div class="container">
-        <p class="label">${esc(ui.shotsLabel)}</p>
+      <div class="container${w ? ' try' : ''}">
+        ${w ? `<h2>${esc(w.tryIt[0])}</h2>
+${w.tryIt[1].map((t) => `        <p>${linked(t, app)}</p>`).join('\n')}` : `<p class="label">${esc(ui.shotsLabel)}</p>`}
         <figure>
-          ${picture(p.shots[1])}
+          ${picture(shots[1])}
           <figcaption>${esc(p.shots[1].cap)}</figcaption>
         </figure>
-        <div data-live-embed data-app="${app}" data-model="${SAMPLE}" data-validate data-panel data-lang="${l}"
-             data-title="${esc(p.h1)}" data-cta="${esc(p.cta)}" style="--le-h:560px;margin-top:32px"></div>
+        <div data-live-embed data-app="${app}" data-model="${DEMO[c] ?? SAMPLE}" data-validate data-panel data-lang="${l}"
+             data-title="${esc(p.h1)}" data-cta="${esc(p.cta)}" data-sub="${esc(CORE[l].ui.embedSub)}" style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
 
@@ -252,7 +321,7 @@ function sitemapBlock() {
     const p = page(c, l)
     return `  <url>
     <loc>${url(c, l)}</loc>
-    <lastmod>${LASTMOD}</lastmod>
+    <lastmod>${LASTMOD[c]}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
 ${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${url(c, x)}" />`).join('\n')}
@@ -268,11 +337,11 @@ function main() {
   for (const c of CONCEPTS) for (const l of LANGS) {
     const p = page(c, l)
     if (!p) throw new Error(`no copy for ${c}/${l}`)
-    for (const s of p.shots) {
-      const [jpg, ...webp] = filesOf(s.file, IMG_W).map((rel) => join(PUBLIC, rel))
+    for (const s of shotsOf(c, l)) {
+      const [jpg, ...webp] = filesOf(s.file, s.width).map((rel) => join(PUBLIC, rel))
       for (const file of [jpg, ...webp]) if (!existsSync(file)) missing.push(file.slice(PUBLIC.length + 1))
       // Credit, copyright and licence inside the file, as the ImageObject says.
-      if (existsSync(jpg)) { writeFileSync(jpg, withRights(readFileSync(jpg), rightsOf({ alt: s.alt }))); images++ }
+      if (existsSync(jpg)) { writeFileSync(jpg, withRights(readFileSync(jpg), rightsOf({ alt: s.alt, render: s.render }))); images++ }
     }
     const out = join(PUBLIC, p.slug, 'index.html')
     mkdirSync(dirname(out), { recursive: true })

@@ -4,6 +4,9 @@
 // element (net before gross — see lib/measure/takeoff); coverage shown so a
 // partial sum never passes for a complete one. Copy as a table or CSV.
 //
+// A storey or a building in the selection stands for the elements inside it, each
+// counted once (lib/measure/takeoff-scope).
+//
 // Runs on demand, not on every selection change: reading psets for 2 000
 // elements is a few hundred milliseconds the orbit should not pay for.
 
@@ -12,8 +15,10 @@ import { useTranslation } from 'react-i18next'
 import type { ViewerAPI } from '../../lib/viewer'
 import type { MeasureSettings } from '../../lib/measure/measure-types'
 import {
-  computeTakeoff, TAKEOFF_DEFAULT_UNIT, type TakeoffElement, type TakeoffGroupBy, type TakeoffKind, type TakeoffResult,
+  computeTakeoff, type TakeoffElement, type TakeoffGroupBy, type TakeoffKind, type TakeoffResult,
 } from '../../lib/measure/takeoff'
+import { readTakeoff, takeoffScope } from '../../lib/measure/takeoff-scope'
+import { useValidationStore } from '../../stores/validationStore'
 import { decimalSeparator, exportNumber, formatNumber, toDelimited } from '../../lib/measure/measure-math'
 import { shareOrDownload } from '../../lib/share-file'
 import { trackFeatureUsed } from '../../lib/analytics'
@@ -21,9 +26,6 @@ import { fileNameOfModelId } from '../../lib/loading/model-id'
 
 type Kind = Exclude<TakeoffKind, 'count'>
 const KINDS: readonly Kind[] = ['length', 'area', 'volume', 'weight']
-/** Above this the read is still fine, but say how many before doing it. */
-const MAX_ELEMENTS = 5000
-const BATCH = 250
 
 export interface SelectionRef { modelId?: string | null; expressId: number }
 
@@ -39,9 +41,16 @@ export function TakeoffSection({ selection, viewerApiRef, settings, onFlash, tou
   const [loading, setLoading] = useState<number | null>(null)
   const [groupBy, setGroupBy] = useState<TakeoffGroupBy>('class')
 
+  const spatialTrees = useValidationStore((s) => s.spatialTrees)
+  const decompMaps = useValidationStore((s) => s.decompMaps)
+  const scope = useMemo(
+    () => takeoffScope(selection, Object.entries(spatialTrees).map(([modelId, tree]) => ({ modelId, tree })), decompMaps),
+    [selection, spatialTrees, decompMaps],
+  )
+
   // A new selection makes the old takeoff wrong: drop it rather than show it.
   const runId = useRef(0)
-  useEffect(() => { runId.current++; setElements(null); setLoading(null) }, [selection])
+  useEffect(() => { runId.current++; setElements(null); setLoading(null) }, [scope])
   useEffect(() => () => { runId.current++ }, [])
 
   const run = useCallback(async () => {
@@ -50,29 +59,18 @@ export function TakeoffSection({ selection, viewerApiRef, settings, onFlash, tou
     const id = ++runId.current
     setLoading(0)
     try {
-      const byModel = new Map<string, number[]>()
-      for (const s of selection.slice(0, MAX_ELEMENTS)) {
-        if (!s.modelId) continue
-        const list = byModel.get(s.modelId) ?? []
-        list.push(s.expressId)
-        byModel.set(s.modelId, list)
-      }
       const out: TakeoffElement[] = []
       let read = 0
-      const total = Math.min(selection.length, MAX_ELEMENTS)
-      for (const [modelId, ids] of byModel) {
-        // In slices: the model keeps turning while five thousand elements are read.
-        for (let i = 0; i < ids.length; i += BATCH) {
-          const rows = await api.getElementsDetail(ids.slice(i, i + BATCH), modelId)
-          if (runId.current !== id) return // another selection: this answer is to an old question
-          for (const r of rows) {
-            if (!r.data) continue
-            out.push({ ifcClass: r.data.ifcClass, typeName: r.data.typeName, storey: r.data.storey, model: fileNameOfModelId(modelId), quantitySets: r.data.quantitySets })
-          }
-          read += Math.min(BATCH, ids.length - i)
-          setLoading(read / total)
-          await new Promise((done) => setTimeout(done, 0))
-        }
+      for (const [modelId, ids] of scope.byModel) {
+        // In slices: the model keeps turning while a storey of thousands is read.
+        const rows = await readTakeoff(ids, (slice) => api.getElementsDetail(slice, modelId), {
+          model: fileNameOfModelId(modelId),
+          partsOf: decompMaps[modelId],
+          cancelled: () => runId.current !== id, // another selection: this answer is to an old question
+          onRead: (n) => { read += n; setLoading(read / scope.count) },
+        })
+        if (!rows) return
+        for (const r of rows) out.push(r)
       }
       if (runId.current !== id) return
       setElements(out)
@@ -83,12 +81,12 @@ export function TakeoffSection({ selection, viewerApiRef, settings, onFlash, tou
     } finally {
       if (runId.current === id) setLoading(null)
     }
-  }, [selection, viewerApiRef, onFlash, t])
+  }, [scope, decompMaps, viewerApiRef, onFlash, t])
 
   const result: TakeoffResult | null = useMemo(() => (elements ? computeTakeoff(elements, groupBy) : null), [elements, groupBy])
   const shownKinds = useMemo(() => (result ? KINDS.filter((k) => result.rows.some((r) => r.measures[k])) : []), [result])
 
-  const unitOf = (k: Kind, unit: string | null) => unit ?? TAKEOFF_DEFAULT_UNIT[k]
+  const unitOf = useCallback((unit: string | null) => unit ?? t('takeoff.noUnit'), [t])
   const fmt = (v: number) => formatNumber(v, v !== 0 && Math.abs(v) < 10 ? 3 : 2, settings.locale)
 
   const buildRows = useCallback((): string[][] => {
@@ -101,12 +99,12 @@ export function TakeoffSection({ selection, viewerApiRef, settings, onFlash, tou
       for (const k of shownKinds) {
         const m = r.measures[k]
         if (!m) { row.push('', '', `0/${r.count}`, ''); continue }
-        row.push(m.mixedUnits ? '' : exportNumber(m.total, 3, settings.locale), m.mixedUnits ? t('takeoff.mixed') : unitOf(k, m.unit), `${m.covered}/${r.count}`, m.sources.join(' · '))
+        row.push(m.mixedUnits ? '' : exportNumber(m.total, 3, settings.locale), m.mixedUnits ? t('takeoff.mixed') : unitOf(m.unit), `${m.covered}/${r.count}`, m.sources.join(' · '))
       }
       rows.push(row)
     }
     return rows
-  }, [result, groupBy, shownKinds, settings.locale, t])
+  }, [result, groupBy, shownKinds, settings.locale, t, unitOf])
 
   const copy = useCallback(async () => {
     const rows = buildRows()
@@ -128,9 +126,9 @@ export function TakeoffSection({ selection, viewerApiRef, settings, onFlash, tou
       <div className="flex items-center gap-2">
         <div className="text-[11px] font-semibold text-[var(--text)] flex-1">{t('takeoff.title')}</div>
         {!result && (
-          <button type="button" onClick={() => void run()} disabled={loading !== null}
+          <button type="button" onClick={() => void run()} disabled={loading !== null || scope.count === 0}
             className="px-2 py-1 rounded-[6px] text-[10.5px] font-medium text-[var(--accent-text)] hover:bg-[var(--surface-2)] disabled:opacity-50">
-            {loading !== null ? `${t('takeoff.loading')} ${Math.round(loading * 100)} %` : t('takeoff.run', { count: Math.min(selection.length, MAX_ELEMENTS) })}
+            {loading !== null ? `${t('takeoff.loading')} ${Math.round(loading * 100)} %` : t('takeoff.run', { count: scope.count })}
           </button>
         )}
       </div>
@@ -166,7 +164,7 @@ export function TakeoffSection({ selection, viewerApiRef, settings, onFlash, tou
                       return (
                         <td key={k} className="px-1.5 py-1 text-right text-[var(--text)] whitespace-nowrap"
                           title={`${m.sources.join(' · ')} — ${t('takeoff.coverageOf', { covered: m.covered, count: r.count })}`}>
-                          {m.mixedUnits ? t('takeoff.mixed') : `${fmt(m.total)} ${unitOf(k, m.unit)}`}
+                          {m.mixedUnits ? t('takeoff.mixed') : `${fmt(m.total)} ${unitOf(m.unit)}`}
                           {partial && <span className="ml-0.5 text-[var(--warn)]" aria-label={t('takeoff.partial')}>*</span>}
                         </td>
                       )

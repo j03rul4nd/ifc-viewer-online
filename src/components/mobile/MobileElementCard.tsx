@@ -41,7 +41,8 @@ interface MobileElementCardProps {
 }
 
 const TAP = { WebkitTapHighlightColor: 'transparent' } as const
-const QTY_UNIT: Record<string, string> = { Length: 'm', Area: 'm²', Volume: 'm³', Weight: 'kg', Count: '', Time: 's', Unknown: '' }
+/** Quantities that mean nothing without a unit. */
+const MEASURES = new Set(['Length', 'Area', 'Volume', 'Weight'])
 
 function prettyType(raw: string): string {
   const noPrefix = raw.startsWith('IFC') || raw.startsWith('Ifc') ? raw.slice(3) : raw
@@ -82,7 +83,7 @@ export function MobileElementCard({
   open, selected, viewerApiRef, onClose,
   onFrame, onIsolate, onHide, onIsolateCategory, onReveal, onAllProperties,
 }: MobileElementCardProps) {
-  const { t, i18n } = useTranslation('viewer')
+  const { t, i18n } = useTranslation(['viewer', 'sidebar'])
   const locale = i18n.language || 'en'
   const [data, setData] = useState<IFCItemData | null>(null)
   const [status, setStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle')
@@ -119,13 +120,13 @@ export function MobileElementCard({
       for (const q of set.quantities) {
         if (q.value === null || !['Length', 'Area', 'Volume', 'Weight', 'Count'].includes(q.quantityType)) continue
         if (rows.some((r) => r.name === q.name)) continue
-        const unit = q.unit ?? QTY_UNIT[q.quantityType] ?? ''
+        const unit = q.unit ?? (MEASURES.has(q.quantityType) ? t('sidebar:takeoff.noUnit') : '')
         rows.push({ name: q.name, value: `${q.value.toLocaleString(locale, { maximumFractionDigits: 2 })}${unit ? ` ${unit}` : ''}` })
         if (rows.length >= 6) return rows
       }
     }
     return rows
-  }, [data, locale])
+  }, [data, locale, t])
 
   const common = useMemo(() => {
     if (!data) return []

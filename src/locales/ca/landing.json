@@ -79,7 +79,7 @@
     },
     {
       "title": "Mode mapa 3D georeferenciat",
-      "body": "Col·loca el teu IFC sobre un mapa real amb mapes base de carrers, satèl·lit i terreny 3D. Llegeix la georeferenciació IfcMapConversion / IfcSite automàticament, o posiciona el model a mà — tot dins la mateixa escena 3D, sense clau d'API i sense que les dades surtin del navegador.",
+      "body": "Col·loca el teu IFC sobre un mapa real amb mapes base de carrers, satèl·lit i terreny 3D. Llegeix la georeferenciació IfcMapConversion / IfcSite automàticament, o posiciona el model a mà — tot dins la mateixa escena 3D, sense clau d'API, i el mapa no puja el teu model.",
       "tip": "Mapes base reals · terreny 3D · IfcMapConversion"
     },
     {

@@ -8,6 +8,8 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { RETIRED_POSTS, BLOG_POSTS } from '../../src/lib/blog-posts'
 import { EVERY_BLOG_POST } from '../../src/lib/blog-i18n'
+// @ts-expect-error plain JS module
+import { buildRedirects } from '../../cf-pages/routes.mjs'
 import { landingOfBlogPath, leaveRetiredPost, RETIRED_TO_LANDING } from '../../src/lib/retired-landings'
 
 const root = resolve(__dirname, '../..')
@@ -86,13 +88,12 @@ describe('blog posts that became a landing', () => {
 
 describe('Cloudflare Pages _redirects order', () => {
   it('writes every static rule before the first dynamic one', () => {
-    // Pages treats the rules after the first splat as dynamic and ignores the
-    // dynamic ones past the 100th: only the first 100 lines used to work.
-    const src = readFileSync(resolve(root, 'cf-pages/prepare.mjs'), 'utf8')
-    const staticLoop = src.indexOf('for (const r of vercel.redirects')
-    const modelLoop = src.indexOf("readdirSync(join(root, 'public/models'))")
-    expect(staticLoop).toBeGreaterThan(0)
-    expect(modelLoop).toBeGreaterThan(staticLoop)
+    const models = [{ name: 'a-model', dir: true }, { name: 'one.ifc', dir: false }]
+    const lines: string[] = buildRedirects({ vercel, files: new Set(['/index.html']), models })
+    const first = lines.findIndex((l) => /[*]|\/:[a-z]/i.test(l.split(' ')[0]))
+    const lastRetired = lines.findLastIndex((l) => l.endsWith(' 301'))
+    expect(lastRetired).toBeGreaterThan(0)
+    expect(first).toBeGreaterThan(lastRetired)
   })
 })
 

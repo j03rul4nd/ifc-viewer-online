@@ -41,50 +41,509 @@ var EXTRA_IMPORTER_CLASSES = {
   IFCMARINEFACILITY: 525669439,
   IFCMARINEPART: 976884017
 };
-var CONVERTER_REVISION = 3;
+var EXTRA_DRAWN_CLASSES = {
+  IFCBEARING: 4196446775,
+  IFCBOREHOLE: 3314249567,
+  IFCCAISSONFOUNDATION: 3999819293,
+  IFCCONVEYORSEGMENT: 3460952963,
+  IFCDEEPFOUNDATION: 3426335179,
+  IFCDISTRIBUTIONBOARD: 3693000487,
+  IFCEARTHWORKSELEMENT: 1077100507,
+  IFCELECTRICFLOWTREATMENTDEVICE: 24726584,
+  IFCGEOMODEL: 2680139844,
+  IFCGEOSLICE: 1971632696,
+  IFCGEOTECHNICALSTRATUM: 1594536857,
+  IFCIMPACTPROTECTIONDEVICE: 2568555532,
+  IFCKERB: 2696325953,
+  IFCLIQUIDTERMINAL: 1638804497,
+  IFCMOBILETELECOMMUNICATIONSAPPLIANCE: 2078563270,
+  IFCMOORINGDEVICE: 234836483,
+  IFCNAVIGATIONELEMENT: 2182337498,
+  IFCREFERENT: 4021432810,
+  IFCREINFORCEDSOIL: 3798194928,
+  IFCSIGNAL: 991950508,
+  IFCTENDONCONDUIT: 3663046924,
+  IFCVEHICLE: 840318589,
+  IFCVIBRATIONDAMPER: 1530820697,
+  // IFC2x3 and IFC4: "some object", with a shape like any other. Exporters that
+  // write one block per file (port and street furniture) use nothing else.
+  IFCPROXY: 3219374653,
+  // IFC2x3 only.
+  IFCELECTRICALELEMENT: 857184966,
+  IFCELECTRICDISTRIBUTIONPOINT: 3700593921,
+  IFCEQUIPMENTELEMENT: 1962604670
+};
+var CONVERTER_REVISION = 4;
 function addImporterClasses(importer) {
+  for (const code of Object.values(EXTRA_DRAWN_CLASSES)) importer.classes.elements.add(code);
   for (const code of Object.values(EXTRA_IMPORTER_CLASSES)) importer.classes.abstract.add(code);
 }
 
-// src/lib/ifc-guards.ts
-function readAsciiHeader(buffer, maxBytes = 64) {
-  const view = new Uint8Array(buffer, 0, Math.min(maxBytes, buffer.byteLength));
-  let str = "";
-  for (let i = 0; i < view.length; i++) {
-    const code = view[i];
-    if (code === 0) break;
-    str += String.fromCharCode(code);
+// src/workers/undrawn-elements.ts
+import { IfcAPI, IFCPROXY, IFCREFERENT } from "web-ifc";
+
+// src/workers/linear-placement-check.ts
+import {
+  IFCAXIS2PLACEMENTLINEAR,
+  IFCCOMPOSITECURVE,
+  IFCCONVERSIONBASEDUNIT,
+  IFCGRADIENTCURVE,
+  IFCLINE,
+  IFCLINEARPLACEMENT,
+  IFCLOCALPLACEMENT,
+  IFCNONNEGATIVELENGTHMEASURE,
+  IFCPARAMETERVALUE,
+  IFCPOINTBYDISTANCEEXPRESSION,
+  IFCOFFSETCURVEBYDISTANCES,
+  IFCSEGMENTEDREFERENCECURVE,
+  IFCSIUNIT,
+  IFCUNITASSIGNMENT
+} from "web-ifc";
+var ref = (a) => a && !Array.isArray(a) && a.type === 5 && typeof a.value === "number" ? a.value : null;
+var refs = (a) => Array.isArray(a) ? a.map(ref).filter((n) => n !== null) : [];
+var typecode = (a) => a && !Array.isArray(a) ? a.typecode : void 0;
+var num = (a) => {
+  if (a === null || a === void 0) return 0;
+  if (Array.isArray(a) || a.value === void 0 || a.value === null || a.value === "") return NaN;
+  return Number(a.value);
+};
+var text = (a) => a && !Array.isArray(a) && typeof a.value === "string" ? a.value : "";
+var PREFIX = { "": 1, KILO: 1e3, DECI: 0.1, CENTI: 0.01, MILLI: 1e-3 };
+var TOLERANCE = 0.1;
+var MAX_SLOPE = 0.2;
+function misreadPlacementCheck(api, modelId) {
+  if (api.GetLineIDsWithType(modelId, IFCLINEARPLACEMENT).size() === 0) return null;
+  const args = (id) => api.GetRawLineData(modelId, id)?.arguments ?? [];
+  const typeOf = (id) => api.GetLineType(modelId, id);
+  const lengthUnit = (id) => {
+    const a = args(id), type = typeOf(id);
+    if (type === IFCSIUNIT) return text(a[0]) === "LENGTHUNIT" ? PREFIX[text(a[1])] ?? null : null;
+    const factor = type === IFCCONVERSIONBASEDUNIT && text(a[1]) === "LENGTHUNIT" ? ref(a[3]) : null;
+    if (factor === null) return null;
+    const [value, unit] = args(factor), base = ref(unit);
+    return base === null ? null : num(value) * (lengthUnit(base) ?? NaN);
+  };
+  let scale = 0;
+  const metresPerUnit = () => {
+    if (scale > 0) return scale;
+    const sets = api.GetLineIDsWithType(modelId, IFCUNITASSIGNMENT);
+    const found = sets.size() === 0 ? void 0 : refs(args(sets.get(0))[0]).map(lengthUnit).find((n) => n !== null && n > 0);
+    return scale = found ?? 1;
+  };
+  const segmentIsLost = (a) => [a[2], a[3]].some((m) => typecode(m) === IFCNONNEGATIVELENGTHMEASURE && num(m) !== 0);
+  const segmentLists = /* @__PURE__ */ new Map();
+  const planIsLost = (id, d) => {
+    if (typeOf(id) !== IFCCOMPOSITECURVE) return false;
+    let list = segmentLists.get(id);
+    if (!list) {
+      let end = 0;
+      list = refs(args(id)[0]).map((s) => {
+        const a = args(s);
+        return { end: end += Math.abs(num(a[3])), lost: segmentIsLost(a) };
+      });
+      segmentLists.set(id, list);
+    }
+    for (const s of list) {
+      if (s.lost) return true;
+      if (!(s.end < d)) return false;
+    }
+    return false;
+  };
+  const profiles = /* @__PURE__ */ new Map();
+  const profileOf = (id) => {
+    let out = profiles.get(id);
+    if (out !== void 0) return out;
+    out = [];
+    for (const s of refs(args(id)[0])) {
+      const a = args(s), parent = ref(a[4]);
+      const { location, direction } = placement2d(ref(a[1]));
+      const slope = direction ? direction[1] / direction[0] : 0;
+      if (parent === null || !location || !Number.isFinite(location[0] + location[1] + slope)) {
+        out = null;
+        break;
+      }
+      out.push({ x: location[0], z: location[1], slope, line: typeOf(parent) === IFCLINE, lost: segmentIsLost(a) });
+    }
+    if (out && (out.length === 0 || Math.abs(out[0].x) > 1e-6)) out = null;
+    profiles.set(id, out);
+    return out;
+  };
+  function placement2d(id) {
+    const a = id === null ? [] : args(id);
+    const pair = (r) => {
+      if (r === null) return null;
+      const list = args(r)[0];
+      return Array.isArray(list) ? list.map(num) : null;
+    };
+    return { location: pair(ref(a[0])), direction: pair(ref(a[1])) };
   }
-  return str;
+  const heightAt = (profile, d) => {
+    let i = profile.length - 1;
+    while (i > 0 && profile[i].x > d) i--;
+    const s = profile[i], next = profile[i + 1], dx = d - s.x;
+    if (dx < 0) return null;
+    if (s.line || dx < 1e-6) return s.z + s.slope * dx;
+    if (!next || Math.max(Math.abs(s.slope), Math.abs(next.slope)) > MAX_SLOPE) return null;
+    const length = next.x - s.x, bend = (next.slope - s.slope) / (2 * length);
+    if (Math.abs(s.z + s.slope * length + bend * length * length - next.z) > Math.max(1e-3, Math.abs(length) * 1e-3)) return null;
+    return s.z + s.slope * dx + bend * dx * dx;
+  };
+  const parentIsLost = (parent, own) => {
+    const up = api.GetWorldTransformMatrix(modelId, parent);
+    const moved = [0, 1, 2].map((i) => up[i] * own[12] + up[i + 4] * own[13] + up[i + 8] * own[14] + up[i + 12]);
+    const from = (p, x, y, z) => Math.hypot(p[0] - x, p[1] - y, p[2] - z);
+    const off = from(moved, own[12], own[13], own[14]);
+    const turned = [0, 5, 10].some((i) => Math.abs(up[i] - 1) > 0.01);
+    if (!turned && !(off * metresPerUnit() > TOLERANCE)) return false;
+    const origin = [up[12], up[13], up[14]];
+    return !(from(origin, own[12], own[13], own[14]) < 0.1 * from(origin, moved[0], moved[1], moved[2]));
+  };
+  const linearIsMisread = (id) => {
+    const a = args(id), axis = ref(a[1]);
+    const point = axis !== null && typeOf(axis) === IFCAXIS2PLACEMENTLINEAR ? ref(args(axis)[0]) : null;
+    if (point === null || typeOf(point) !== IFCPOINTBYDISTANCEEXPRESSION) return false;
+    const p = args(point), curve = ref(p[4]);
+    if (curve === null) return false;
+    const type = typeOf(curve);
+    if (type === IFCSEGMENTEDREFERENCECURVE) return true;
+    const own = [...api.GetWorldTransformMatrix(modelId, id)];
+    if (type === IFCOFFSETCURVEBYDISTANCES && own[12] === 0 && own[13] === 0 && own[14] === 0) return true;
+    const parent = ref(a[0]);
+    if (parent !== null && parentIsLost(parent, own)) return true;
+    const d = typecode(p[0]) === IFCPARAMETERVALUE ? NaN : num(p[0]);
+    if (!Number.isFinite(d)) return false;
+    if (type !== IFCGRADIENTCURVE) return planIsLost(curve, d);
+    const base = ref(args(curve)[2]);
+    if (base !== null && planIsLost(base, d)) return true;
+    const profile = profileOf(curve);
+    if (!profile) return false;
+    if (profile.some((s) => s.lost && s.x <= d)) return true;
+    const height = heightAt(profile, d);
+    return height !== null && Math.abs(own[14] - height - num(p[2])) * metresPerUnit() > TOLERANCE;
+  };
+  const known = /* @__PURE__ */ new Map();
+  const isMisread = (id) => {
+    const chain = [];
+    let misread = false;
+    for (let at = id; at !== null; at = ref(args(at)[0])) {
+      const seen = known.get(at);
+      if (seen !== void 0) {
+        misread = seen;
+        break;
+      }
+      if (chain.includes(at)) break;
+      chain.push(at);
+      const type = typeOf(at);
+      if (type === IFCLINEARPLACEMENT) {
+        try {
+          misread = linearIsMisread(at);
+        } catch {
+        }
+        break;
+      } else if (type !== IFCLOCALPLACEMENT) break;
+    }
+    known.set(id, misread);
+    return misread;
+  };
+  return isMisread;
 }
-function hasIfcSignature(buffer) {
-  const header = readAsciiHeader(buffer, 128).trimStart();
-  return header.startsWith("ISO-10303-21") || header.startsWith("STEP;");
+
+// src/workers/validator-no-geometry.ts
+import {
+  IFCEARTHWORKSCUT,
+  IFCEDGEFEATURE,
+  IFCCHAMFEREDGEFEATURE,
+  IFCROUNDEDEDGEFEATURE,
+  IFCELEMENT,
+  IFCELEMENTASSEMBLY,
+  IFCFASTENER,
+  IFCMECHANICALFASTENER,
+  IFCFEATUREELEMENT,
+  IFCFEATUREELEMENTADDITION,
+  IFCFEATUREELEMENTSUBTRACTION,
+  IFCOPENINGELEMENT,
+  IFCOPENINGSTANDARDCASE,
+  IFCPROJECTIONELEMENT,
+  IFCRELNESTS,
+  IFCSURFACEFEATURE,
+  IFCVIRTUALELEMENT,
+  IFCVOIDINGFEATURE,
+  IFCMAPPEDITEM,
+  IFCGEOMETRICSET,
+  IFCGEOMETRICCURVESET,
+  IFCSHAPEREPRESENTATION,
+  InheritanceDef
+} from "web-ifc";
+
+// src/lib/ifc-type-names.ts
+import * as WebIFC from "web-ifc";
+var cache = null;
+function build() {
+  const map = /* @__PURE__ */ new Map();
+  const lib = WebIFC;
+  for (const schema of ["IFC2X3", "IFC4", "IFC4X3"]) {
+    const ns = lib[schema];
+    if (!ns || typeof ns !== "object") continue;
+    for (const name of Object.keys(ns)) {
+      if (!name.startsWith("Ifc")) continue;
+      const code = lib[name.toUpperCase()];
+      if (typeof code === "number" && !map.has(code)) map.set(code, name);
+    }
+  }
+  return map;
 }
-function validateIfcBuffer(buffer, fileName = "the file") {
-  if (!buffer) {
-    return { ok: false, reason: `No buffer available for "${fileName}". Load an IFC model first.` };
+function ifcClassNameFromCode(code) {
+  cache ??= build();
+  return cache.get(code);
+}
+
+// src/types/index.ts
+var DEFAULT_RULES = {
+  RULE_EMPTY_NAME: true,
+  RULE_EMPTY_LONGNAME: true,
+  RULE_DUPLICATE_NAME: true,
+  RULE_NAMING_CONVENTION: false,
+  RULE_DUPLICATE_GUID: true,
+  RULE_INVALID_GUID_FORMAT: true,
+  RULE_ORPHAN_ELEMENT: true,
+  RULE_WRONG_CONTAINER: true,
+  RULE_BROKEN_AGGREGATE: true,
+  RULE_SPATIAL_HIERARCHY: true,
+  RULE_CIRCULAR_REFERENCE: true,
+  RULE_ELEMENT_IN_BUILDING: true,
+  RULE_MISSING_TYPE: true,
+  RULE_MISSING_PROPERTY_SET: false,
+  RULE_EMPTY_PROPERTY_VALUE: true,
+  RULE_MISSING_MATERIAL: true,
+  RULE_INVALID_IFC_VERSION: true,
+  RULE_ELEMENT_CLASH: false,
+  // Sprint V3
+  RULE_MISSING_PROJECT: true,
+  RULE_MISSING_BUILDING: false,
+  RULE_MISSING_STOREY: false,
+  RULE_EMPTY_STOREY: false,
+  RULE_FILE_DESCRIPTION_MISSING: false,
+  RULE_FILE_AUTHOR_MISSING: false,
+  RULE_PROJECT_LONGNAME_MISSING: false,
+  RULE_STOREY_ELEVATION_MISSING: false,
+  RULE_ISO19650_PROJECT_INFO: false,
+  RULE_ISO19650_AUTHOR_INFO: false,
+  // Sprint V4
+  RULE_LOD_PSET_MISSING: false,
+  RULE_LOD_QUANTITY_MISSING: false,
+  RULE_LOD_MATERIAL_LAYER_MISSING: false,
+  RULE_MISSING_CLASSIFICATION: false,
+  RULE_MEP_SYSTEM_MISSING: false,
+  RULE_CLASH_MEP_STRUCTURAL: false,
+  RULE_ISO19650_FILENAME: false,
+  // Sprint V5
+  RULE_PROXY_OVERUSE: true,
+  RULE_COORDINATE_OFFSET: true,
+  RULE_FILE_SIZE_ANOMALY: true,
+  // Sprint V6
+  RULE_OPENING_WITHOUT_HOST: true,
+  RULE_STOREY_ELEVATION_DUPLICATE: true,
+  RULE_UNIT_CONSISTENCY: true,
+  RULE_SPACE_AREA_MISSING: true,
+  RULE_CONNECTED_MEP: true,
+  RULE_STOREY_ELEVATION_ORDER: true,
+  RULE_NO_GEOMETRY: true,
+  lodLevel: 300,
+  namingConventionPatterns: {},
+  requiredPsets: {},
+  classificationSystems: []
+};
+var RULE_COUNT = Object.entries(DEFAULT_RULES).filter(([key, value]) => key.startsWith("RULE_") && typeof value === "boolean").length;
+var _BASIC_RULES = {
+  RULE_INVALID_IFC_VERSION: true,
+  RULE_DUPLICATE_GUID: true,
+  RULE_INVALID_GUID_FORMAT: true,
+  RULE_BROKEN_AGGREGATE: true,
+  RULE_CIRCULAR_REFERENCE: true,
+  RULE_ORPHAN_ELEMENT: true,
+  RULE_WRONG_CONTAINER: true,
+  RULE_SPATIAL_HIERARCHY: true,
+  RULE_ELEMENT_IN_BUILDING: true,
+  RULE_MISSING_PROJECT: true,
+  RULE_MISSING_BUILDING: true,
+  RULE_MISSING_STOREY: true,
+  RULE_NO_GEOMETRY: true
+};
+var _QUALITY_RULES = {
+  ..._BASIC_RULES,
+  RULE_EMPTY_NAME: true,
+  RULE_EMPTY_LONGNAME: true,
+  RULE_DUPLICATE_NAME: true,
+  RULE_MISSING_TYPE: true,
+  RULE_EMPTY_PROPERTY_VALUE: true,
+  RULE_MISSING_MATERIAL: true,
+  RULE_PROJECT_LONGNAME_MISSING: true,
+  RULE_STOREY_ELEVATION_MISSING: true,
+  RULE_FILE_DESCRIPTION_MISSING: true
+};
+var VALIDATION_PROFILES = [
+  {
+    id: "basic",
+    name: "Basic delivery",
+    description: "Checks that the model is a valid, well-structured IFC before sending it.",
+    icon: "📦",
+    rules: _BASIC_RULES,
+    coverageTypes: ["schema", "spatial"]
+  },
+  {
+    id: "quality",
+    name: "Quality review",
+    description: "Thorough review of naming, properties and structure before publishing to the CDE.",
+    icon: "🔍",
+    rules: _QUALITY_RULES,
+    coverageTypes: ["schema", "spatial", "quality"]
+  },
+  {
+    id: "coordination",
+    name: "BIM coordination",
+    description: "Essential data quality + clash detection for coordination sessions.",
+    icon: "⚡",
+    rules: {
+      ..._BASIC_RULES,
+      RULE_EMPTY_NAME: true,
+      RULE_DUPLICATE_NAME: true,
+      RULE_MISSING_TYPE: true,
+      RULE_EMPTY_PROPERTY_VALUE: true,
+      RULE_ELEMENT_CLASH: true,
+      RULE_MISSING_CLASSIFICATION: true,
+      RULE_CLASH_MEP_STRUCTURAL: true
+    },
+    coverageTypes: ["schema", "spatial", "quality", "clash", "classification"]
+  },
+  {
+    id: "iso19650",
+    name: "ISO 19650 compliance",
+    description: "Verifies the information requirements of a formal delivery per ISO 19650-2.",
+    icon: "📋",
+    rules: {
+      ..._QUALITY_RULES,
+      RULE_NAMING_CONVENTION: true,
+      RULE_ISO19650_PROJECT_INFO: true,
+      RULE_ISO19650_AUTHOR_INFO: true,
+      RULE_FILE_AUTHOR_MISSING: true,
+      RULE_MISSING_CLASSIFICATION: true
+    },
+    coverageTypes: ["schema", "spatial", "quality", "iso19650", "classification"]
+  },
+  {
+    id: "lod300",
+    name: "LOD 300 Design",
+    description: "Checks that all elements have the level of information required for LOD 300.",
+    icon: "🏗️",
+    rules: {
+      ..._QUALITY_RULES,
+      RULE_MISSING_PROPERTY_SET: true,
+      RULE_LOD_PSET_MISSING: true,
+      RULE_LOD_QUANTITY_MISSING: true,
+      RULE_LOD_MATERIAL_LAYER_MISSING: true,
+      lodLevel: 300,
+      requiredPsets: {
+        IfcWall: ["Pset_WallCommon"],
+        IfcSlab: ["Pset_SlabCommon"],
+        IfcBeam: ["Pset_BeamCommon"],
+        IfcColumn: ["Pset_ColumnCommon"],
+        IfcDoor: ["Pset_DoorCommon"],
+        IfcWindow: ["Pset_WindowCommon"],
+        IfcSpace: ["Pset_SpaceCommon"]
+      }
+    },
+    coverageTypes: ["schema", "spatial", "quality", "lod"]
   }
-  if (buffer.byteLength === 0) {
-    return {
-      ok: false,
-      reason: `"${fileName}" is empty (0 bytes). Please provide a valid IFC file.`
-    };
+];
+var OPTIONAL_RULE_METADATA = {
+  RULE_PSET_BOOLEAN_AS_TEXT: {
+    id: "RULE_PSET_BOOLEAN_AS_TEXT",
+    label: "Boolean stored as text",
+    description: 'A Pset_*Common yes/no property holds text ("yes", "true", "1") instead of IfcBoolean',
+    category: "quality",
+    standard: "IFC schema (Pset)",
+    defaultSeverity: "info",
+    autoFixable: true
+  },
+  RULE_EMPTY_PSET: {
+    id: "RULE_EMPTY_PSET",
+    label: "Empty property set",
+    description: "IfcPropertySet with no properties",
+    category: "quality",
+    standard: "IFC schema",
+    defaultSeverity: "info",
+    autoFixable: true
   }
-  if (buffer.byteLength < 64) {
-    return {
-      ok: false,
-      reason: `"${fileName}" is too small (${buffer.byteLength} bytes) to be a valid IFC file. The file may be truncated or corrupted.`
-    };
+};
+var OPTIONAL_RULE_IDS = Object.keys(OPTIONAL_RULE_METADATA);
+
+// src/workers/validator-no-geometry.ts
+var NOT_EXPECTED = /* @__PURE__ */ new Set([
+  IFCELEMENTASSEMBLY,
+  IFCVIRTUALELEMENT,
+  IFCFEATUREELEMENT,
+  IFCFEATUREELEMENTADDITION,
+  IFCFEATUREELEMENTSUBTRACTION,
+  IFCOPENINGELEMENT,
+  IFCOPENINGSTANDARDCASE,
+  IFCVOIDINGFEATURE,
+  IFCPROJECTIONELEMENT,
+  IFCSURFACEFEATURE,
+  IFCEARTHWORKSCUT,
+  IFCEDGEFEATURE,
+  IFCCHAMFEREDGEFEATURE,
+  IFCROUNDEDEDGEFEATURE
+]);
+var FASTENERS = /* @__PURE__ */ new Set([IFCFASTENER, IFCMECHANICALFASTENER]);
+var BODY_IDS = /* @__PURE__ */ new Set(["body", "facetation", "tessellation", "surface", "body-fallback"]);
+var HELPER_IDS = /* @__PURE__ */ new Set(["axis", "footprint", "annotation", "cog", "clearance", "reference", "profile", "plan"]);
+var FLAT_ITEM = /^Ifc(.*(Curve|Curve2D|Curve3D|Polyline|Line|Circle|Ellipse|Clothoid|Spiral|Conic|Point|Direction|Vector|CurveSegment|TextLiteral|TextLiteralWithExtent|AnnotationFillArea|DefinedSymbol|PlanarExtent|PlanarBox)|Placement|Axis[12]Placement.*)$/;
+var ref2 = (a) => a && !Array.isArray(a) && a.type === 5 && typeof a.value === "number" ? a.value : null;
+var refs2 = (a) => Array.isArray(a) ? a.map(ref2).filter((n) => n !== null) : [];
+var text2 = (a) => a && !Array.isArray(a) && typeof a.value === "string" ? a.value.trim().toLowerCase() : "";
+var elementTypes = null;
+function allElementTypes() {
+  if (!elementTypes) {
+    elementTypes = /* @__PURE__ */ new Set([IFCELEMENT]);
+    for (const schema of Object.values(InheritanceDef)) for (const t of schema[IFCELEMENT] ?? []) elementTypes.add(t);
   }
-  if (!hasIfcSignature(buffer)) {
-    const sizekb = (buffer.byteLength / 1024).toFixed(1);
-    return {
-      ok: false,
-      reason: `"${fileName}" does not appear to be a valid IFC file. It does not start with an ISO-10303-21 (STEP) header (${sizekb} KB). Make sure you are opening an .ifc file, not a .pdf, .zip, or other format.`
-    };
-  }
-  return { ok: true };
+  return elementTypes;
+}
+function shapeReader(api, modelId) {
+  const args = (id) => api.GetRawLineData(modelId, id)?.arguments ?? [];
+  const itemIs3d = (id, depth) => {
+    const type = api.GetLineType(modelId, id);
+    if (type === IFCMAPPEDITEM) {
+      const map = ref2(args(id)[0]);
+      const rep = map === null ? null : ref2(args(map)[1]);
+      return rep !== null && depth < 8 && representationIs3d(rep, depth + 1);
+    }
+    if (type === IFCGEOMETRICCURVESET) return false;
+    if (type === IFCGEOMETRICSET) return refs2(args(id)[0]).some((i) => itemIs3d(i, depth));
+    return !FLAT_ITEM.test(ifcClassNameFromCode(type) ?? "");
+  };
+  const known = /* @__PURE__ */ new Map();
+  const representationIs3d = (id, depth = 0) => {
+    let is3d = known.get(id);
+    if (is3d === void 0) known.set(id, is3d = readRepresentation(id, depth));
+    return is3d;
+  };
+  const readRepresentation = (id, depth) => {
+    if (api.GetLineType(modelId, id) !== IFCSHAPEREPRESENTATION) return false;
+    const a = args(id);
+    const name = text2(a[1]);
+    if (HELPER_IDS.has(name)) return false;
+    const items = refs2(a[3]);
+    if (BODY_IDS.has(name)) return items.length > 0;
+    return items.some((i) => itemIs3d(i, depth));
+  };
+  return (id) => {
+    const shape = ref2(args(id)[6]);
+    return shape !== null && refs2(args(shape)[2]).some((r) => representationIs3d(r));
+  };
+}
+function drawableElementTypes({ fasteners = false } = {}) {
+  return [...allElementTypes()].filter((t) => !NOT_EXPECTED.has(t) && (fasteners || !FASTENERS.has(t)));
 }
 
 // src/lib/ifc-far-coordinates.ts
@@ -193,6 +652,136 @@ function findLengthUnitScale(bytes) {
     }
   }
   return null;
+}
+
+// src/workers/undrawn-elements.ts
+var OBJECT_PLACEMENT = 5;
+var TOO_FAR = FAR_COORDINATE_THRESHOLD;
+var counted = null;
+var isCounted = (type) => (counted ??= /* @__PURE__ */ new Set([...drawableElementTypes({ fasteners: true }), IFCPROXY, IFCREFERENT])).has(type);
+function watchUndrawn() {
+  const proto = IfcAPI.prototype;
+  const original = { StreamMeshes: proto.StreamMeshes, GetGeometry: proto.GetGeometry, Dispose: proto.Dispose };
+  const unsupported = [];
+  const misplaced = [];
+  const emptyGeometry = /* @__PURE__ */ new Set();
+  let started = false;
+  let done = false;
+  let isMisread = null;
+  let hasShape = null;
+  proto.GetGeometry = function(modelId, geometryId) {
+    const g = original.GetGeometry.call(this, modelId, geometryId);
+    if (!done && g.GetIndexDataSize() === 0) emptyGeometry.add(geometryId);
+    return g;
+  };
+  proto.StreamMeshes = function(modelId, ids, onMesh) {
+    const all = ids;
+    if (done || all.length === 0) return original.StreamMeshes.call(this, modelId, ids, onMesh);
+    if (!started) {
+      started = true;
+      isMisread = misreadPlacementCheck(this, modelId);
+      hasShape = shapeReader(this, modelId);
+    }
+    const shaped = (id) => {
+      try {
+        return hasShape?.(id) ?? false;
+      } catch {
+        return false;
+      }
+    };
+    let kept = all;
+    if (isMisread) {
+      kept = [];
+      for (const id of all) {
+        const placement = this.GetRawLineData(modelId, id)?.arguments?.[OBJECT_PLACEMENT];
+        if (placement?.type === 5 && typeof placement.value === "number" && isMisread(placement.value)) {
+          if (shaped(id)) misplaced.push(id);
+        } else kept.push(id);
+      }
+      if (kept.length === 0) return;
+    }
+    const drawn = /* @__PURE__ */ new Set();
+    original.StreamMeshes.call(this, modelId, kept, (mesh, index, total) => {
+      onMesh(mesh, index, total);
+      const n = mesh.geometries.size();
+      if (n === 0) return;
+      const at = mesh.geometries.get(0).flatTransformation;
+      if (at[12] > TOO_FAR || at[13] > TOO_FAR || at[14] > TOO_FAR) {
+        misplaced.push(mesh.expressID);
+        drawn.add(mesh.expressID);
+        return;
+      }
+      for (let i = 0; i < n; i++) {
+        if (!emptyGeometry.has(mesh.geometries.get(i).geometryExpressID)) {
+          drawn.add(mesh.expressID);
+          break;
+        }
+      }
+    });
+    if (drawn.size === kept.length) return;
+    try {
+      if (!isCounted(this.GetLineType(modelId, kept[0]))) return;
+      for (const id of kept) if (!drawn.has(id) && shaped(id)) unsupported.push(id);
+    } catch {
+    }
+  };
+  const finish = () => {
+    done = true;
+    isMisread = hasShape = null;
+    emptyGeometry.clear();
+  };
+  proto.Dispose = function() {
+    finish();
+    original.Dispose.call(this);
+  };
+  return {
+    result: () => unsupported.length + misplaced.length > 0 ? { unsupported, misplaced } : null,
+    stop: () => {
+      finish();
+      Object.assign(proto, original);
+    }
+  };
+}
+
+// src/lib/ifc-guards.ts
+function readAsciiHeader(buffer, maxBytes = 64) {
+  const view = new Uint8Array(buffer, 0, Math.min(maxBytes, buffer.byteLength));
+  let str = "";
+  for (let i = 0; i < view.length; i++) {
+    const code = view[i];
+    if (code === 0) break;
+    str += String.fromCharCode(code);
+  }
+  return str;
+}
+function hasIfcSignature(buffer) {
+  const header = readAsciiHeader(buffer, 128).trimStart();
+  return header.startsWith("ISO-10303-21") || header.startsWith("STEP;");
+}
+function validateIfcBuffer(buffer, fileName = "the file") {
+  if (!buffer) {
+    return { ok: false, reason: `No buffer available for "${fileName}". Load an IFC model first.` };
+  }
+  if (buffer.byteLength === 0) {
+    return {
+      ok: false,
+      reason: `"${fileName}" is empty (0 bytes). Please provide a valid IFC file.`
+    };
+  }
+  if (buffer.byteLength < 64) {
+    return {
+      ok: false,
+      reason: `"${fileName}" is too small (${buffer.byteLength} bytes) to be a valid IFC file. The file may be truncated or corrupted.`
+    };
+  }
+  if (!hasIfcSignature(buffer)) {
+    const sizekb = (buffer.byteLength / 1024).toFixed(1);
+    return {
+      ok: false,
+      reason: `"${fileName}" does not appear to be a valid IFC file. It does not start with an ISO-10303-21 (STEP) header (${sizekb} KB). Make sure you are opening an .ifc file, not a .pdf, .zip, or other format.`
+    };
+  }
+  return { ok: true };
 }
 
 // scripts/runner-engine/deflate.mjs
@@ -583,8 +1172,8 @@ function smoothFaceIds(u, shell, settings, category) {
 // src/lib/perf/one-opening.ts
 var MODEL = 0;
 var installed2 = /* @__PURE__ */ new WeakMap();
-function shareOpening(IfcAPI2, source) {
-  const proto = IfcAPI2?.prototype;
+function shareOpening(IfcAPI3, source) {
+  const proto = IfcAPI3?.prototype;
   if (!proto?.Dispose || !proto.OpenModel || !proto.OpenModelFromCallback) return () => {
   };
   let sources = installed2.get(proto);
@@ -815,14 +1404,14 @@ async function handleParse(msg) {
     const far = input instanceof Uint8Array ? hasFarCoordinates(input) : hasFarCoordinatesInChunks(reader?.scan ?? input);
     post({ type: "stage", id, stage: "converting" });
     const first = await convert(id, input, far, false);
-    let fragmentsBinary = first.binary;
+    let { binary: fragmentsBinary, undrawn } = first;
     if (!far && first.skipped > 0) {
       post({ type: "stage", id, stage: "converting" });
-      fragmentsBinary = (await convert(id, input, true, true)).binary;
+      ({ binary: fragmentsBinary, undrawn } = await convert(id, input, true, true));
     }
     reader?.release();
     const transferBuffer = transferableBuffer(await deflateFragments(fragmentsBinary));
-    post({ type: "result", id, fragmentsBuffer: transferBuffer }, [transferBuffer]);
+    post({ type: "result", id, fragmentsBuffer: transferBuffer, ...undrawn ? { undrawn } : {} }, [transferBuffer]);
   } catch (err) {
     if (reader?.error) {
       post({ type: "error", id, code: "read-failed", message: unreadable(fileName, reader.error) });
@@ -872,6 +1461,7 @@ async function convert(id, input, toOrigin, retry) {
   const endSharing = shareOpening(WEBIFC.IfcAPI, input instanceof Uint8Array ? input : readCallback);
   console.warn = watch(warn);
   console.log = watch(info);
+  const undrawn = watchUndrawn();
   try {
     const source = input instanceof Uint8Array ? { bytes: input } : { readFromCallback: true, readCallback };
     const binary = await importer.process({
@@ -897,8 +1487,9 @@ async function convert(id, input, toOrigin, retry) {
       }
     });
     for (const m of gate.flush()) post(m);
-    return { binary, skipped };
+    return { binary, skipped, undrawn: undrawn.result() };
   } finally {
+    undrawn.stop();
     endSharing();
     console.warn = warn;
     console.log = info;

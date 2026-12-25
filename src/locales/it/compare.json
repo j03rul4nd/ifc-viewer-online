@@ -216,6 +216,7 @@
     "resolved": "Risolte",
     "introduced": "Nuove non conformità",
     "persistent": "Ancora non conformi",
+    "partial": "Non tutti gli elementi non conformi sono noti per: {{specs}}. Risolte e nuove contano solo i casi certi; i conteggi qui sotto sono completi.",
     "spec": "Specifica",
     "failedBefore": "Non conformi prima",
     "failedAfter": "Non conformi dopo",

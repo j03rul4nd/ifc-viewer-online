@@ -36,6 +36,10 @@ export function rowTable(rows: SteelRow[]): Array<Array<string | number>> {
   return out
 }
 
+/** Last line of an export whose file declares no unit for some length or weight. */
+export const NO_UNITS_NOTE = 'NOTE: the file does not declare the unit of some lengths or weights; read as m and kg'
+const notes = (rows: SteelRow[]): string[][] => (rows.some((r) => r.unitsAssumed) ? [[NO_UNITS_NOTE]] : [])
+
 export function partTable(parts: CollectedPart[], modelName: (id: string) => string = (id) => id): Array<Array<string | number>> {
   return parts.map((p) => [
     modelName(p.modelId), p.localId, p.name ?? '', p.mark ?? '', prof(p.profile),
@@ -50,6 +54,7 @@ export function steelCsv(rows: SteelRow[]): string {
     // Numbers come out of toFixed: always a dot, whatever the locale.
     lines.push(r.map((v, i) => (i === 3 && typeof v === 'number' ? fixed(v, 3) : i === 4 && typeof v === 'number' ? fixed(v, 1) : csvCell(v))).join(','))
   }
+  for (const n of notes(rows)) lines.push(csvCell(n[0]))
   return '﻿' + lines.join('\r\n') + '\r\n'
 }
 
@@ -66,6 +71,7 @@ export async function steelXlsx(rows: SteelRow[], parts: CollectedPart[], modelN
     ws.columns.forEach((c) => { c.width = 14 })
   }
   sheet('Takeoff', ROW_HEADERS, rowTable(rows), true)
+  for (const n of notes(rows)) wb.getWorksheet('Takeoff')?.addRow(n)
   sheet('Parts', PART_HEADERS, partTable(parts, modelName), false)
   const buffer = await wb.xlsx.writeBuffer()
   return new Uint8Array(buffer as ArrayBuffer)

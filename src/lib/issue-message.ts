@@ -1,8 +1,8 @@
 import type { TFunction } from 'i18next'
 
-// The validator writes its messages in English: they go into exports, BCF files
-// and stored reports, which must read the same everywhere. On screen the reader
-// gets them in their own language: each known message has a pattern here and its
+// The validator writes its messages in English: they go into exports and stored
+// reports, which must read the same everywhere. On screen, and in the BCF of the
+// delivery control, the reader gets them in their own language: each known message has a pattern here and its
 // translation under `message.*` in validation.json. Anything else stays as written.
 const PATTERNS: [key: string, re: RegExp][] = [
   ['noName', /^Element has no Name$/],

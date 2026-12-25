@@ -104,6 +104,7 @@ import {
   IFCMARINEFACILITY,
   IFCMARINEPART,
   IFCALIGNMENT,
+  IFCREFERENT,
   IFCCAISSONFOUNDATION,
   IFCMOORINGDEVICE,
   IFCNAVIGATIONELEMENT,
@@ -326,6 +327,8 @@ interface SpatialIndex {
   containerElements: Map<number, number[]>
   /** child expressId → host expressId (from IfcRelNests: ports, nested fittings) */
   nestParent: Map<number, number>
+  /** host expressId → its nested IfcReferent (stations along an alignment) */
+  nestedReferents: Map<number, number[]>
   /** element expressId → structures it is referenced in (IfcRelReferencedInSpatialStructure) */
   referenced: Map<number, number[]>
   /** occurrence expressId → its IfcTypeObject (IfcRelDefinesByType) */
@@ -349,6 +352,7 @@ function buildSpatialIndex(api: IfcAPI, modelId: number): SpatialIndex {
     contained:        new Map(),
     containerElements: new Map(),
     nestParent:       new Map(),
+    nestedReferents:  new Map(),
     referenced:       new Map(),
     typeOf:           new Map(),
     typePsetNames:    new Map(),
@@ -409,7 +413,13 @@ function buildSpatialIndex(api: IfcAPI, modelId: number): SpatialIndex {
       if (hostId === null) continue
       for (const r of rel.RelatedObjects ?? []) {
         const child = getRefId(r)
-        if (child !== null && !idx.nestParent.has(child)) idx.nestParent.set(child, hostId)
+        if (child === null || idx.nestParent.has(child)) continue
+        idx.nestParent.set(child, hostId)
+        // One that is also contained or aggregated is in the tree already.
+        if (idx.contained.has(child) || idx.aggParent.has(child) || api.GetLineType(modelId, child) !== IFCREFERENT) continue
+        const siblings = idx.nestedReferents.get(hostId)
+        if (siblings) siblings.push(child)
+        else idx.nestedReferents.set(hostId, [child])
       }
     } catch { skipCorrupt() /* corrupt IfcRelNests — skip */ }
   }
@@ -572,7 +582,13 @@ function buildNode(
   }
 
   // Physical elements directly contained in this spatial structure node
-  const rawContained = idx.containerElements.get(expressId) ?? []
+  // and the stations nested under it or under one of those (an IfcAlignment is
+  // either a node here, aggregated to the project, or a contained element).
+  const referentsOf = (id: number): number[] => idx.nestedReferents.get(id) ?? []
+  const rawContained = [
+    ...referentsOf(expressId),
+    ...(idx.containerElements.get(expressId) ?? []).flatMap((id) => [id, ...referentsOf(id)]),
+  ]
   const toElement = (elemId: number): SpatialElement => {
     try {
       const elem = getLine<IfcBaseEntity>(api, modelId, elemId)
@@ -1721,10 +1737,18 @@ function aabbsClash(a: AABB, b: AABB, pen: number): boolean {
          a.minZ + pen < b.maxZ && a.maxZ - pen > b.minZ
 }
 
+type CutRules = NonNullable<NonNullable<ValidationResult['metadata']>['cutRules']>
+
+/** Record that a clash rule's list is not whole, so a comparison does not read a missing clash as fixed. */
+function noteCut(cutRules: CutRules, ruleId: string, found: number, sampled: boolean): void {
+  if (sampled || found > CLASH_ISSUE_LIMIT) cutRules[ruleId] = { found, ...(sampled ? { sampled } : {}) }
+}
+
 async function ruleElementClash(
   api: IfcAPI,
   modelId: number,
   idx: SpatialIndex,
+  cutRules: CutRules,
 ): Promise<ValidationIssue[]> {
   const issues: ValidationIssue[] = []
 
@@ -1771,16 +1795,20 @@ async function ruleElementClash(
 
   // O(n²) AABB intersection test — bounded by CLASH_ELEMENT_LIMIT
   const reported = new Set<string>()
-  for (let i = 0; i < boxes.length && issues.length < CLASH_ISSUE_LIMIT; i++) {
-    for (let j = i + 1; j < boxes.length && issues.length < CLASH_ISSUE_LIMIT; j++) {
+  let found = 0
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
       const a = boxes[i]
       const b = boxes[j]
       if (!aabbsClash(a, b, CLASH_PENETRATION)) continue
+      // Past the cap the clashes are counted, not listed.
+      if (issues.length >= CLASH_ISSUE_LIMIT) { found++; continue }
 
       // Deduplicate: report each pair only once
       const pairKey = `${Math.min(a.expressId, b.expressId)}-${Math.max(a.expressId, b.expressId)}`
       if (reported.has(pairKey)) continue
       reported.add(pairKey)
+      found++
 
       const classA = TYPE_NAME[a.typeId] ?? ifcClassNameFromCode(a.typeId) ?? 'IfcElement'
       const classB = TYPE_NAME[b.typeId] ?? ifcClassNameFromCode(b.typeId) ?? 'IfcElement'
@@ -1799,6 +1827,7 @@ async function ruleElementClash(
     }
   }
 
+  noteCut(cutRules, 'RULE_ELEMENT_CLASH', found, perType.reduce((n, ids) => n + ids.length, 0) > CLASH_ELEMENT_LIMIT)
   return issues
 }
 
@@ -2410,6 +2439,7 @@ async function ruleClashMepStructural(
   api: IfcAPI,
   modelId: number,
   idx: SpatialIndex,
+  cutRules: CutRules,
   onProgress?: (innerPct: number) => void,
 ): Promise<{ issues: ValidationIssue[]; cap?: { checkedCount: number; totalCount: number } }> {
   const issues: ValidationIssue[] = []
@@ -2466,15 +2496,17 @@ async function ruleClashMepStructural(
 
   const reported = new Set<string>()
   let lastProgressStep = -1
+  let found = 0
   for (let mi = 0; mi < mepBoxes.length; mi++) {
     const mep = mepBoxes[mi]
-    if (issues.length >= CLASH_ISSUE_LIMIT) break
     for (const str of struBoxes) {
-      if (issues.length >= CLASH_ISSUE_LIMIT) break
       if (!aabbsClash(mep, str, CLASH_PENETRATION)) continue
+      // Past the cap the clashes are counted, not listed.
+      if (issues.length >= CLASH_ISSUE_LIMIT) { found++; continue }
       const pairKey = `${Math.min(mep.expressId, str.expressId)}-${Math.max(mep.expressId, str.expressId)}`
       if (reported.has(pairKey)) continue
       reported.add(pairKey)
+      found++
       const mepClass  = TYPE_NAME[mep.typeId]  ?? ifcClassNameFromCode(mep.typeId) ?? 'IfcFlowElement'
       const struClass = TYPE_NAME[str.typeId] ?? ifcClassNameFromCode(str.typeId) ?? 'IfcElement'
       issues.push({
@@ -2492,6 +2524,7 @@ async function ruleClashMepStructural(
       onProgress?.((mi + 1) / mepBoxes.length)
     }
   }
+  noteCut(cutRules, 'RULE_CLASH_MEP_STRUCTURAL', found, wasCapped)
   return { issues, cap }
 }
 
@@ -3172,6 +3205,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
     // ── Define enabled rules ─────────────────────────────────────────
     const totalRules = enabledRules.length
     let completedRules = 0
+    const cutRules: CutRules = {}
     let clashCap: { checkedCount: number; totalCount: number } | undefined
 
     const runRule = async (
@@ -3258,7 +3292,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       await runRule('RULE_INVALID_IFC_VERSION', () => ruleInvalidIfcVersion(head))
 
     if (rules.RULE_ELEMENT_CLASH)
-      await runRule('RULE_ELEMENT_CLASH', () => ruleElementClash(api!, modelId, idx))
+      await runRule('RULE_ELEMENT_CLASH', () => ruleElementClash(api!, modelId, idx, cutRules))
 
     // ── Sprint V3 rules ──────────────────────────────────────────────
     if (rules.RULE_MISSING_PROJECT)
@@ -3313,7 +3347,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
     if (rules.RULE_CLASH_MEP_STRUCTURAL) {
       const rulesBeforeClash = completedRules
       try {
-        const clashResult = await ruleClashMepStructural(api!, modelId, idx, (innerPct) => {
+        const clashResult = await ruleClashMepStructural(api!, modelId, idx, cutRules, (innerPct) => {
           // Emit granular progress during the O(M×N) loop so the UI bar moves smoothly
           const p = Math.round(((rulesBeforeClash + innerPct) / totalRules) * 100)
           post({ type: 'partial', id, ruleId: 'RULE_CLASH_MEP_STRUCTURAL', issues: [], progress: p })
@@ -3378,7 +3412,8 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       // one it is what stops the score being presented as though the whole model
       // had been seen.
       unreadableEntities,
-      ...(clashCap ? { metadata: { clashCapped: clashCap } } : {}),
+      ...(clashCap || Object.keys(cutRules).length > 0
+        ? { metadata: { ...(clashCap ? { clashCapped: clashCap } : {}), cutRules } } : {}),
       // E-CONTEXT C-1: small capped model summary, primary worker only.
       ...(!skipTree ? { contextSummary: collectContextSummary({ api: api!, modelId, buffer: head, fileBytes, schema: fileSchema }) } : {}),
     }
@@ -3458,6 +3493,7 @@ function getNum(val: MaybeNum): number | null {
 }
 
 import type { TakeoffResult, TakeoffGroup, TakeoffQuantity } from '../types'
+import { quantityInSi, readDeclaredUnits } from './ifc-units'
 
 async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
   const { id, buffer } = msg
@@ -3494,8 +3530,10 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
     }
 
     // ── Read IfcElementQuantity via IfcRelDefinesByProperties ────────
-    // Map: elementExpressId → accumulated quantities per name+unit
-    const elemQtys = new Map<number, Map<string, { value: number; unit: string }>>()
+    // Map: elementExpressId → accumulated quantities per name+unit, in SI
+    type Qty = Omit<TakeoffQuantity, 'name'>
+    const declared = readDeclaredUnits(api, modelId)
+    const elemQtys = new Map<number, Map<string, Qty>>()
 
     const relIds = api.GetLineIDsWithType(modelId, IFCRELDEFINESBYPROPERTIES)
     for (let i = 0; i < relIds.size(); i++) {
@@ -3510,7 +3548,7 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
       if (def.type !== IFCELEMENTQUANTITY) continue
 
       // Collect quantity key → { value, unit }
-      const qtyMap = new Map<string, { value: number; unit: string }>()
+      const qtyMap = new Map<string, Qty>()
       for (const qRef of def.Quantities ?? []) {
         const qId = getRefId(qRef as MaybeRef)
         if (qId === null) continue
@@ -3518,20 +3556,19 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
           const q = api.GetLine(modelId, qId, false) as {
             type: number
             Name?: MaybeString
-            AreaValue?:   MaybeNum
-            VolumeValue?: MaybeNum
-            LengthValue?: MaybeNum
             CountValue?:  MaybeNum
           }
           const name = getStr(q.Name)
           if (!name) continue
-          let value: number | null = null
-          let unit = ''
-          if      (q.type === IFCQUANTITYAREA   && q.AreaValue)   { value = getNum(q.AreaValue);   unit = 'm²' }
-          else if (q.type === IFCQUANTITYVOLUME  && q.VolumeValue) { value = getNum(q.VolumeValue); unit = 'm³' }
-          else if (q.type === IFCQUANTITYLENGTH  && q.LengthValue) { value = getNum(q.LengthValue); unit = 'm'  }
-          else if (q.type === IFCQUANTITYCOUNT   && q.CountValue)  { value = getNum(q.CountValue);  unit = ''   }
-          if (value !== null) qtyMap.set(`${name}|${unit}`, { value, unit })
+          let qty: Qty | null = null
+          if (q.type === IFCQUANTITYCOUNT) {
+            const n = getNum(q.CountValue)
+            if (n !== null) qty = { value: n, unit: '' }
+          } else if (q.type === IFCQUANTITYAREA || q.type === IFCQUANTITYVOLUME || q.type === IFCQUANTITYLENGTH) {
+            const si = quantityInSi(api, modelId, q, declared)
+            if (si) qty = { value: si.value, unit: si.unit ?? '', ...(si.issue ? { unitIssue: si.issue } : {}) }
+          }
+          if (qty) qtyMap.set(`${name}|${qty.unit}|${qty.unitIssue ?? ''}`, qty)
         } catch { continue }
       }
 
@@ -3543,14 +3580,14 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
         const existing = elemQtys.get(elemId)!
         for (const [key, qty] of qtyMap) {
           const prev = existing.get(key)
-          existing.set(key, { value: (prev?.value ?? 0) + qty.value, unit: qty.unit })
+          existing.set(key, { ...qty, value: (prev?.value ?? 0) + qty.value })
         }
       }
     }
 
     // ── Aggregate quantities by IFC class ────────────────────────────
     // Map: className → Map<key, { value, unit }>
-    const classQtys = new Map<string, Map<string, { value: number; unit: string }>>()
+    const classQtys = new Map<string, Map<string, Qty>>()
 
     for (const [elemId, qtys] of elemQtys) {
       let elemLine: { type: number }
@@ -3561,7 +3598,7 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
       const dest = classQtys.get(className)!
       for (const [key, qty] of qtys) {
         const prev = dest.get(key)
-        dest.set(key, { value: (prev?.value ?? 0) + qty.value, unit: qty.unit })
+        dest.set(key, { ...qty, value: (prev?.value ?? 0) + qty.value })
       }
     }
 
@@ -3571,13 +3608,14 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
       const quantities: TakeoffQuantity[] = []
       const qMap = classQtys.get(className)
       if (qMap) {
-        for (const [key, { value, unit }] of qMap) {
+        for (const [key, { value, ...rest }] of qMap) {
           const name = key.split('|')[0]
-          quantities.push({ name, value: Math.round(value * 100) / 100, unit })
+          quantities.push({ name, value: Math.round(value * 100) / 100, ...rest })
         }
         // Sort: area first, then volume, then length, then others
         const ORDER = ['m²', 'm³', 'm', '']
-        quantities.sort((a, b) => ORDER.indexOf(a.unit) - ORDER.indexOf(b.unit))
+        const rank = (u: string): number => (ORDER.indexOf(u) + ORDER.length + 1) % (ORDER.length + 1)
+        quantities.sort((a, b) => rank(a.unit) - rank(b.unit))
       }
       groups.push({
         ifcClass: className,

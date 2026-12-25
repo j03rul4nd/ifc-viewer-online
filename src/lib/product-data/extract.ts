@@ -9,6 +9,7 @@
 // timber door weighed as steel would be a wrong number on a shop page.
 
 import type { IFCItemData, IFCValue, ProjectUnits } from '../ifc-item-data'
+import { siFactor, type MeasureKind } from '../quantity-units'
 import { extractSteelPart, parseNumeric, revitTypeName, type SteelPart } from '../steel/takeoff'
 import type { RoomSchedule } from './rooms'
 import type { ClassificationSummary } from './classification'
@@ -87,28 +88,15 @@ const KEY_SETS = /^(Pset_.*Common|Pset_Manufacturer.*|Manufacturer.*|Identity Da
 const STEEL_CLASS = /^IFC(BEAM|COLUMN|MEMBER|PLATE)(STANDARDCASE)?$|^IFCMECHANICALFASTENER$/i
 const STEEL_MATERIAL = /steel|stahl|acier|acero|acciaio|a[cç]o\b|^S\s?\d{3}|\bS\d{3}\b/i
 
-const AREA_TO_M2: Record<string, number> = {
-  'm²': 1, m2: 1, 'mm²': 1e-6, mm2: 1e-6, 'cm²': 1e-4, cm2: 1e-4, 'ft²': 0.09290304, ft2: 0.09290304, 'in²': 6.4516e-4,
-  'km²': 1e6, km2: 1e6, ac: 4046.8564224,
-}
-const VOLUME_TO_M3: Record<string, number> = {
-  'm³': 1, m3: 1, 'mm³': 1e-9, mm3: 1e-9, 'cm³': 1e-6, cm3: 1e-6, 'dm³': 1e-3, dm3: 1e-3, l: 1e-3,
-  'ft³': 0.028316846592, 'in³': 1.6387064e-5, gal: 0.003785411784,
-}
-
-// Every length label ifc-item-data can produce (SI prefixes + conversion units),
-// so civil models in km / yd / mi are measured instead of counted as missing.
-const LENGTH_TO_M: Record<string, number> = { m: 1, mm: 0.001, cm: 0.01, dm: 0.1, km: 1000, in: 0.0254, ft: 0.3048, yd: 0.9144, mi: 1609.344 }
-
 const norm = (s: string): string => s.toLowerCase().replace(/[\s_-]+/g, '')
 
-function toSI(table: Record<string, number>, value: IFCValue | undefined, unit: string | undefined, projectUnit: string | undefined): number | null {
+function toSI(kind: MeasureKind, value: IFCValue | undefined, unit: string | undefined, projectUnit: string | undefined): number | null {
   const p = parseNumeric(value)
   if (!p) return null
   const u = p.unit ?? unit ?? projectUnit
   if (!u) return p.n
-  const f = table[u.trim()] ?? table[u.trim().toLowerCase()]
-  return f === undefined ? null : p.n * f
+  const f = siFactor(kind, u)
+  return f === null ? null : p.n * f
 }
 
 interface Prop { set: string; name: string; value: IFCValue; unit?: string }
@@ -125,17 +113,17 @@ function allProps(item: IFCItemData): Prop[] {
 /** A quantity of one kind: base quantities first, then any pset with that name. */
 function measure(
   item: IFCItemData, props: Prop[], kind: 'Area' | 'Volume', names: string[],
-  table: Record<string, number>, projectUnit: string | undefined,
+  projectUnit: string | undefined,
 ): number | null {
   const qsets = (item.quantitySets ?? []).filter((s) => /^(Qto_.*|BaseQuantities)$/i.test(s.name))
   for (const n of names) for (const s of qsets) {
     const q = s.quantities.find((x) => norm(x.name) === norm(n) && x.value !== null && (x.quantityType === kind || x.quantityType === 'Unknown'))
-    const v = q ? toSI(table, q.value, q.unit, projectUnit) : null
+    const v = q ? toSI(kind === 'Area' ? 'area' : 'volume', q.value, q.unit, projectUnit) : null
     if (v !== null && v > 0) return v
   }
   for (const n of names) {
     const p = props.find((x) => norm(x.name) === norm(n) && x.value !== null && x.value !== '')
-    const v = p ? toSI(table, p.value, p.unit, projectUnit) : null
+    const v = p ? toSI(kind === 'Area' ? 'area' : 'volume', p.value, p.unit, projectUnit) : null
     if (v !== null && v > 0) return v
   }
   return null
@@ -156,12 +144,12 @@ export function ifcDimensions(item: IFCItemData, units: ProjectUnits = {}): Prod
   const one = (names: string[]): number | null => {
     for (const n of names) for (const s of qsets) {
       const q = s.quantities.find((x) => norm(x.name) === norm(n) && x.value !== null && (x.quantityType === 'Length' || x.quantityType === 'Unknown'))
-      const v = q ? toSI(LENGTH_TO_M, q.value, q.unit, units.LENGTHUNIT) : null
+      const v = q ? toSI('length', q.value, q.unit, units.LENGTHUNIT) : null
       if (v !== null && v > 0) return v
     }
     for (const n of names) {
       const p = props.find((x) => norm(x.name) === norm(n) && x.value !== null && x.value !== '')
-      const v = p ? toSI(LENGTH_TO_M, p.value, p.unit, units.LENGTHUNIT) : null
+      const v = p ? toSI('length', p.value, p.unit, units.LENGTHUNIT) : null
       if (v !== null && v > 0) return v
     }
     return null
@@ -202,8 +190,8 @@ export function elementQuantities(item: IFCItemData, units: ProjectUnits = {}): 
   const weight = steel.weightSource === 'volume' && !isSteel ? null : steel.weight
   return {
     length: steel.length,
-    area: measure(item, props, 'Area', AREA_NAMES, AREA_TO_M2, units.AREAUNIT),
-    volume: measure(item, props, 'Volume', VOLUME_NAMES, VOLUME_TO_M3, units.VOLUMEUNIT),
+    area: measure(item, props, 'Area', AREA_NAMES, units.AREAUNIT),
+    volume: measure(item, props, 'Volume', VOLUME_NAMES, units.VOLUMEUNIT),
     weight,
     material: steel.material,
     steel,

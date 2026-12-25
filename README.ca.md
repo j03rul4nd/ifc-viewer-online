@@ -5,7 +5,7 @@
 **Obre un fitxer IFC i obtén un Health Score —de 0 a 100— en 30 segons.**
 
 Visor + validador IFC gratuït que s'executa enterament al teu navegador.
-Sense compte. Sense configurar cap ruleset. Sense límit de mida. Els teus models no surten mai del teu equip.
+Sense compte. Sense configurar cap ruleset. Fitxers IFC de fins a 1,5 GB. Els teus fitxers no es pugen tret que tu ho triïs.
 
 [**→ Prova-ho en directe**](https://www.ifcvieweronline.eu/)
 
@@ -77,7 +77,7 @@ La majoria d'eines de validació IFC tenen almenys un d'aquests punts de fricci�
 | IFC Verify | Sense visor 3D — els problemes només apareixen com a text |
 | BIMvision / Solibri Anywhere | Només escriptori, només Windows (Solibri Anywhere descontinuat l'abril de 2026) |
 
-**IFC Viewer Online no té cap d'aquestes limitacions.** S'executa enterament al navegador via WebAssembly, sense pujada, sense compte i sense límit de mida. Els teus models no surten mai del teu equip.
+**IFC Viewer Online no té cap d'aquestes limitacions.** S'executa enterament al navegador via WebAssembly, sense pujada, sense compte i amb fitxers IFC de fins a 1,5 GB. Els teus fitxers no es pugen tret que tu ho triïs.
 
 ---
 
@@ -92,7 +92,7 @@ La majoria d'eines de validació IFC tenen almenys un d'aquests punts de fricci�
 | **Comprovació de federació** | Al panell Escena: per fitxer, disciplina, esquema, unitats, aplicació d'origen i georeferència; què no quadra amb el model de referència, com arreglar-ho a l'origen i una alineació temporal amb un clic. |
 | **Detecció de col·lisions (Pro)** | Proves de col·lisió entre disciplines en un worker, amb regles d'exclusió, plantilles de matriu i informe amb imatges. |
 | **Models pesants** | Si un model és massa pesant per al dispositiu, un avís discret diu què s'ha mesurat i què ajuda ja. La càrrega en streaming de fitxers grans és en accés anticipat. |
-| **Mode Mapa 3D (GIS)** | Col·loca un model georeferenciat sobre un mapa base real (OpenStreetMap / topogràfic / satèl·lit) i terreny 3D opcional, dins de la mateixa escena 3D. La georeferenciació s'extreu automàticament de l'IFC; el model mai surt del navegador. Activable per flag de build (`VITE_FEATURE_GIS`). |
+| **Mode Mapa 3D (GIS)** | Col·loca un model georeferenciat sobre un mapa base real (OpenStreetMap / topogràfic / satèl·lit) i terreny 3D opcional, dins de la mateixa escena 3D. La georeferenciació s'extreu automàticament de l'IFC; el mapa no puja el model. Activable per flag de build (`VITE_FEATURE_GIS`). |
 | **Visor 3D** | Renderitzat WebGL amb Three.js + `@thatopen/components`. Càrrega multi-model amb transformacions independents, SSAO, edge rendering, bloom, plantes 2D i talls de secció en directe. |
 | **Editor no destructiu** | Edita valors de propietat, corregeix GUIDs, reanomena elements. Cada canvi és un diff amb undo/redo complet. Exporta un IFC corregit — els diffs s'apliquen en un worker, sense servidor. |
 | **Importació/exportació BCF 2.1** | Navega als viewpoints BCF importats. Exporta els problemes de validació com un zip BCF 2.1 per a Navisworks, BIMcollab i qualsevol CDE compatible amb BCF. |
@@ -152,11 +152,11 @@ flowchart LR
 
 ## Com funciona (arquitectura)
 
-Tot el pipeline viu al navegador. El fitxer IFC s'analitza en un Web Worker via WebAssembly, es renderitza amb Three.js i es valida en un segon worker — **res del teu model s'envia a cap servidor.**
+Tot el pipeline viu al navegador. El fitxer IFC s'analitza en un Web Worker via WebAssembly, es renderitza amb Three.js i es valida en un segon worker — **obrir, revisar i exportar un model no el puja.**
 
 ```mermaid
 flowchart TD
-    subgraph BROWSER["El teu navegador — el model no creua mai aquesta frontera"]
+    subgraph BROWSER["El teu navegador — obrir i revisar passen dins d'aquesta frontera"]
         UI["UI React 18<br/>Tailwind · Radix · Zustand"]
         VIEWER["Visor (Three.js)<br/>multi-model, postprocés"]
         CACHE[("Memòria cau OPFS<br/>recàrregues ~10x més ràpides")]
@@ -354,7 +354,7 @@ Les contribucions són benvingudes — especialment noves regles de validació, 
 El producte és tècnicament madur (visor multi-model, validador de 45 regles, editor no destructiu, BCF, 10 idiomes). El pla cap endavant està **liderat per la distribució**, no per les features:
 
 - **Taula de remediació** — contingut determinista "com arreglar això a Revit / ArchiCAD / Tekla" per regla, escrit en i18n (sense IA, sense servidor).
-- **Informes rastrejables** — moure l'enllaç compartit d'un hash d'URL a una ruta edge stateless perquè els informes es despleguin a xarxes/cercadors (el model continua sense sortir del navegador).
+- **Informes rastrejables** — moure l'enllaç compartit d'un hash d'URL a una ruta edge stateless perquè els informes es despleguin a xarxes/cercadors (compartir un informe no puja el model).
 - **buildingSMART IDS** — cobertura completa d'IDS 1.0, validada contra els casos de prova oficials de bSI. Carrega qualsevol `.ids`, obtén aprovat/fallit per especificació, exporta a JSON/CSV/HTML/BCF.
 - **Mode Mapa 3D / GIS** — model georeferenciat sobre un mapa base real + terreny 3D, dins de l'escena existent (activable per flag).
 - **Backlog de paritat amb Solibri** — plantilles de regles, takeoff d'informació, agrupació de clashes/presentacions. Vegeu [`ROADMAP.md`](ROADMAP.md).

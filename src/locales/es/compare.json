@@ -216,6 +216,7 @@
     "resolved": "Resueltos",
     "introduced": "Fallos nuevos",
     "persistent": "Siguen fallando",
+    "partial": "No se conocen todos los elementos que fallan en: {{specs}}. Resueltos y nuevos solo cuentan los seguros; los recuentos de fallos de abajo son completos.",
     "spec": "Especificación",
     "failedBefore": "Fallan antes",
     "failedAfter": "Fallan después",

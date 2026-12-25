@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS jobs (
   ref TEXT,
   locale TEXT,
   tier TEXT DEFAULT 'free',   -- plan at creation: free|trial|founder|pro (claim priority, retention)
-  charge TEXT,                -- what it consumed: taste|trial|monthly|NULL (refunded on failure)
+  charge TEXT,                -- what it consumed: taste|trial|monthly|NULL (refunded on failure); ':kept' added when a failed job counts
   summary TEXT,               -- optional JSON {elements,issues,changes} for the ready email (T-410b)
   pressure INTEGER NOT NULL DEFAULT 0, -- times the home server was too busy for it (T-502, migration 0001)
   org_id TEXT                 -- company whose plan applied: the job counts for it. NULL = for the person (T-503, migration 0001)

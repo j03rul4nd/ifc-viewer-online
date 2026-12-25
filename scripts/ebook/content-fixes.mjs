@@ -259,7 +259,7 @@ export const CHAPTERS = [
         ],
       },
       { t: 'h3', text: 'The tools used to confirm problems' },
-      { t: 'p', text: "The confirmation steps use the browser viewer at **ifcvieweronline.eu**, because it opens any IFC without installing anything, the file never leaves your machine, and it shows the four things this book keeps asking you to check: the spatial tree, the properties of a selected element, the category legend and the validation results with a Health Score. Any IFC viewer that shows raw property sets will do the same job — the point is to look at the *file*, not at the model that produced it." },
+      { t: 'p', text: "The confirmation steps use the browser viewer at **ifcvieweronline.eu**, because it opens any IFC without installing anything, opening a file does not upload it, and it shows the four things this book keeps asking you to check: the spatial tree, the properties of a selected element, the category legend and the validation results with a Health Score. Any IFC viewer that shows raw property sets will do the same job — the point is to look at the *file*, not at the model that produced it." },
       { t: 'figure', src: SHOT('validation'), caption: "Figure 0.1 — The viewer with an architectural sample model open and validated. Left: spatial tree. Right: the properties panel. Bottom: validation results ranked by how much fixing each one would raise the score." },
       {
         t: 'callout', kind: 'note', title: 'On versions',

@@ -26,7 +26,7 @@ const only = args.filter((a) => !a.startsWith('--'))
 const slugs = Object.keys(FIGURES).filter((s) => !only.length || only.includes(s))
 if (!slugs.length) throw new Error(`no such figure: ${only}`)
 
-const face = (w) => `@font-face{font-family:Geist;font-weight:${w};src:url(data:font/woff2;base64,${readFileSync(`public/fonts/geist-${w}.woff2`).toString('base64')})}`
+const face = (w) => `@font-face{font-family:Geist;font-weight:${w};unicode-range:U+0-24F,U+2000-206F,U+20AC,U+2190-22FF;src:url(data:font/woff2;base64,${readFileSync(`public/fonts/geist-${w}.woff2`).toString('base64')})}`
 const FONTS = [400, 500, 600].map(face).join('')
 const html = (slug, lang) => {
   const t = TEXT[slug][lang]

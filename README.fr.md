@@ -5,7 +5,7 @@
 **Ouvrez un fichier IFC et obtenez un Health Score — de 0 à 100 — en 30 secondes.**
 
 Visionneuse + validateur IFC gratuit qui s'exécute entièrement dans votre navigateur.
-Sans compte. Sans configurer de ruleset. Sans limite de taille. Vos modèles ne quittent jamais votre machine.
+Sans compte. Sans configurer de ruleset. Fichiers IFC jusqu'à 1,5 Go. Vos fichiers ne sont pas envoyés, sauf si vous le choisissez.
 
 [**→ Essayer en ligne**](https://www.ifcvieweronline.eu/)
 
@@ -77,7 +77,7 @@ La plupart des outils de validation IFC présentent au moins l'un de ces points 
 | IFC Verify | Pas de vue 3D — les problèmes n'apparaissent qu'en texte |
 | BIMvision / Solibri Anywhere | Bureau uniquement, Windows uniquement (Solibri Anywhere arrêté en avril 2026) |
 
-**IFC Viewer Online n'a aucune de ces limitations.** Il s'exécute entièrement dans le navigateur via WebAssembly, sans téléversement, sans compte et sans plafond de taille. Vos modèles ne quittent jamais votre machine.
+**IFC Viewer Online n'a aucune de ces limitations.** Il s'exécute entièrement dans le navigateur via WebAssembly, sans téléversement, sans compte et avec des fichiers IFC jusqu'à 1,5 Go. Vos fichiers ne sont pas envoyés, sauf si vous le choisissez.
 
 ---
 
@@ -92,7 +92,7 @@ La plupart des outils de validation IFC présentent au moins l'un de ces points 
 | **Contrôle de fédération** | Dans le panneau Scène : par fichier, discipline, schéma, unités, logiciel d'origine et géoréférencement ; ce qui ne s'aligne pas sur la référence, comment le corriger à la source, et un alignement temporaire en un clic. |
 | **Détection de conflits (Pro)** | Tests de conflits entre disciplines dans un worker, avec règles d'exclusion, modèles de matrice et rapport illustré. |
 | **Maquettes lourdes** | Quand une maquette est trop lourde pour l'appareil, un avis discret indique ce qui a été mesuré et ce qui aide tout de suite. Le chargement en streaming des gros fichiers est en accès anticipé. |
-| **Mode Carte 3D (SIG)** | Placez un modèle géoréférencé sur un fond de carte réel (OpenStreetMap / topo / satellite) et un terrain 3D optionnel, dans la même scène 3D. Le géoréférencement est extrait automatiquement de l'IFC ; le modèle ne quitte jamais le navigateur. Activable par drapeau de build (`VITE_FEATURE_GIS`). |
+| **Mode Carte 3D (SIG)** | Placez un modèle géoréférencé sur un fond de carte réel (OpenStreetMap / topo / satellite) et un terrain 3D optionnel, dans la même scène 3D. Le géoréférencement est extrait automatiquement de l'IFC ; la carte n'envoie pas le modèle. Activable par drapeau de build (`VITE_FEATURE_GIS`). |
 | **Visionneuse 3D** | Rendu WebGL via Three.js + `@thatopen/components`. Chargement multi-modèles avec transformations indépendantes, SSAO, edge rendering, bloom, plans 2D et coupes en temps réel. |
 | **Éditeur non destructif** | Modifiez des valeurs de propriété, corrigez des GUID, renommez des éléments. Chaque changement est un diff avec undo/redo complet. Exportez un IFC corrigé — diffs appliqués dans un worker, sans serveur. |
 | **Import/export BCF 2.1** | Naviguez vers les viewpoints BCF importés. Exportez les problèmes de validation en zip BCF 2.1 pour Navisworks, BIMcollab et tout CDE compatible BCF. |
@@ -152,11 +152,11 @@ flowchart LR
 
 ## Comment ça marche (architecture)
 
-Tout le pipeline vit dans le navigateur. Le fichier IFC est analysé dans un Web Worker via WebAssembly, rendu avec Three.js et validé dans un second worker — **rien de votre modèle n'est envoyé à un serveur.**
+Tout le pipeline vit dans le navigateur. Le fichier IFC est analysé dans un Web Worker via WebAssembly, rendu avec Three.js et validé dans un second worker — **ouvrir, vérifier et exporter un modèle ne l'envoie pas.**
 
 ```mermaid
 flowchart TD
-    subgraph BROWSER["Votre navigateur — le modèle ne franchit jamais cette frontière"]
+    subgraph BROWSER["Votre navigateur — l'ouverture et la vérification restent dans cette frontière"]
         UI["UI React 18<br/>Tailwind · Radix · Zustand"]
         VIEWER["Visionneuse (Three.js)<br/>multi-modèles, post-traitement"]
         CACHE[("Cache OPFS<br/>rechargements ~10x plus rapides")]
@@ -354,7 +354,7 @@ Les contributions sont les bienvenues — en particulier nouvelles règles de va
 Le produit est techniquement mature (visionneuse multi-modèles, validateur de 45 règles, éditeur non destructif, BCF, 10 langues). Le plan à venir est **piloté par la distribution**, pas par les fonctionnalités :
 
 - **Table de remédiation** — contenu déterministe « comment corriger ceci dans Revit / ArchiCAD / Tekla » par règle, écrit en i18n (sans IA, sans serveur).
-- **Rapports indexables** — déplacer le lien de partage d'un hash d'URL vers une route edge stateless pour que les rapports s'affichent sur les réseaux/moteurs (le modèle ne quitte toujours pas le navigateur).
+- **Rapports indexables** — déplacer le lien de partage d'un hash d'URL vers une route edge stateless pour que les rapports s'affichent sur les réseaux/moteurs (partager un rapport n'envoie pas le modèle).
 - **buildingSMART IDS** — couverture complète d'IDS 1.0, validée avec les cas de test officiels de bSI. Chargez n'importe quel `.ids`, obtenez réussite/échec par spécification, exportez en JSON/CSV/HTML/BCF.
 - **Mode Carte 3D / SIG** — modèle géoréférencé sur un fond de carte réel + terrain 3D, dans la scène existante (activable par drapeau).
 - **Backlog de parité Solibri** — modèles de règles, takeoff d'information, regroupement de clashes/présentations. Voir [`ROADMAP.md`](ROADMAP.md).

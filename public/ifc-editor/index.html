@@ -16,8 +16,8 @@
   <meta property="og:locale" content="en_US" />
   <meta property="og:image" content="https://www.ifcvieweronline.eu/images/landings/ifc-editor-online-edit-element-properties.jpg" />
   <meta property="og:image:width" content="1600" />
-  <meta property="og:image:height" content="1000" />
-  <meta property="og:image:alt" content="Online IFC editor showing a selected wall with its IFC attributes and property sets ready to edit" />
+  <meta property="og:image:height" content="900" />
+  <meta property="og:image:alt" content="Room with three walls drawn from its IFC beside the lines of the file: after changing a name and a property, only lines #73 and #161 are different" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Free IFC Editor Online — Edit IFC Files in Your Browser" />
   <meta name="twitter:description" content="Free online IFC editor: rename elements, edit property values, fix GUIDs and export a clean IFC. No install, no upload, undo for every change." />
@@ -71,7 +71,7 @@
         "Rename elements",
         "Edit property values",
         "Fix GUIDs",
-        "Move between storeys",
+        "Place elements without a storey",
         "Undo everything",
         "Export IFC or GLB"
       ],
@@ -86,9 +86,9 @@
       "contentUrl": "https://www.ifcvieweronline.eu/images/landings/ifc-editor-online-edit-element-properties.jpg",
       "url": "https://www.ifcvieweronline.eu/images/landings/ifc-editor-online-edit-element-properties.jpg",
       "width": 1600,
-      "height": 1000,
-      "name": "Online IFC editor showing a selected wall with its IFC attributes and property sets ready to edit",
-      "caption": "Select an element to edit its Name, LongName and property values.",
+      "height": 900,
+      "name": "Room with three walls drawn from its IFC beside the lines of the file: after changing a name and a property, only lines #73 and #161 are different",
+      "caption": "Our sample hello-world.ifc after two edits: of its 161 numbered lines, only #73 (the wall name) and #161 (a property) change.",
       "inLanguage": "en",
       "representativeOfPage": true,
       "creator": {
@@ -137,7 +137,7 @@
           "name": "What can I change in an IFC file?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Element names (Name, LongName), the values of existing properties, GlobalIds, and the spatial container an element belongs to. You can also rename many elements at once. It is not a modelling tool: geometry is not edited."
+            "text": "Name, LongName and Description, the values of existing properties, GlobalIds, and the storey of an element that has none. You can also rename many elements at once. You cannot edit geometry, add new properties or move an element from one storey to another."
           }
         },
         {
@@ -145,7 +145,7 @@
           "name": "Will the edited IFC open in Revit, ArchiCAD or Solibri?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. The export writes a standard IFC in the same schema as the file you opened (IFC2x3, IFC4, IFC4x3) with your changes applied, so any tool that read the original reads the edited one."
+            "text": "The export is an IFC in the same schema as the file you opened (IFC2x3, IFC4 or IFC4x3). We edited our sample hello-world.ifc and reopened it with web-ifc, the library this viewer uses: the elements are the same and only the edited lines differ. We have not tested it in Revit, ArchiCAD or Solibri, so open the result in your program before you deliver it, and keep the original."
           }
         },
         {
@@ -228,6 +228,28 @@
     .links a { font-size: 13px; color: var(--lc-text-3); }
     .links a:hover { color: var(--lc-text); }
     .copy { font-size: 13px; color: var(--lc-text-3); }
+    .steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 24px 0 56px; }
+    .steps li { counter-increment: step; background: color-mix(in srgb,var(--lc-ink) 2.5%,transparent); border: 1px solid color-mix(in srgb,var(--lc-ink) 7%,transparent); border-radius: 10px; padding: 18px 20px; font-size: 15px; color: var(--lc-text); }
+    .steps b { display: block; color: var(--lc-text); margin-bottom: 6px; }
+    .steps b::before { content: counter(step) ". "; color: var(--lc-accent-text); }
+    .facts { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .facts th, .facts td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
+    .facts thead th { font-size: 14px; color: var(--lc-text-2); font-weight: 500; }
+    .facts tbody th { font-weight: 600; width: 34%; }
+    .facts td { color: var(--lc-text); }
+    .facts td:nth-child(2) { color: var(--lc-text); width: 18%; }
+    .try p { font-size: 16px; line-height: 1.65; color: var(--lc-text); max-width: 720px; margin-bottom: 14px; }
+    .try a { color: var(--lc-accent-text); text-decoration: underline; }
+    .try figure { margin-top: 32px; }
+    @media (max-width: 640px) {
+      .facts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .facts tr { display: block; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
+      .facts tbody th, .facts td, .facts td:nth-child(2) { display: block; width: auto; padding: 2px 0; border: 0; }
+    }
+    @media (min-width: 1000px) {
+      body section.hero .split .shot { width: min(calc(50vw - 24px), 860px); }
+      body section.hero .split .shot img { height: auto; object-fit: contain; border-radius: 12px; border-right: 1px solid var(--lc-line); }
+    }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
@@ -494,14 +516,34 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">Free · No install · Nothing uploaded</p>
         <h1>Free IFC Editor<br><span class="accent">online, in your browser</span></h1>
-        <p class="lead">Open an IFC file, select any element and change what is wrong: its name, its LongName, a property value, the storey it sits on. Every edit can be undone, and the result exports as a standard IFC your BIM tool reopens. Your file is not uploaded unless you choose to.</p>
+        <p class="lead">Open an IFC, select an element and correct its name, its description or the value of a property. Then download a new .ifc. Every change can be undone. The editor corrects data: it does not edit geometry or move elements between storeys. Your file is not uploaded unless you choose to.</p>
         <a href="../" class="cta">Edit an IFC file — free →</a>
         <p class="note">No account · Nothing uploaded · Runs in your browser · Free</p>
         </div>
         <figure class="shot">
-          <picture><source type="image/webp" srcset="/images/landings/ifc-editor-online-edit-element-properties-800.webp 800w, /images/landings/ifc-editor-online-edit-element-properties-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/ifc-editor-online-edit-element-properties.jpg" width="1600" height="1000" alt="Online IFC editor showing a selected wall with its IFC attributes and property sets ready to edit" fetchpriority="high" decoding="async" /></picture>
-          <figcaption>Select an element to edit its Name, LongName and property values.</figcaption>
+          <picture><source type="image/webp" srcset="/images/landings/ifc-editor-online-edit-element-properties-800.webp 800w, /images/landings/ifc-editor-online-edit-element-properties-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/ifc-editor-online-edit-element-properties.jpg" width="1600" height="900" alt="Room with three walls drawn from its IFC beside the lines of the file: after changing a name and a property, only lines #73 and #161 are different" fetchpriority="high" decoding="async" /></picture>
+          <figcaption>Our sample hello-world.ifc after two edits: of its 161 numbered lines, only #73 (the wall name) and #161 (a property) change.</figcaption>
         </figure></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2>What you can and cannot change</h2>
+        <p class="sub">The editor corrects data. It is not a modelling program.</p>
+        <table class="facts">
+          <thead><tr><th scope="col">In the IFC</th><th scope="col">Here</th><th scope="col">Good to know</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Name, LongName and Description</th><td>Yes</td><td>One by one. Duplicate or empty names can be changed together</td></tr>
+            <tr><th scope="row">The value of a property that exists</th><td>Yes</td><td>It keeps its type: a number stays a number, and true/false stays true/false</td></tr>
+            <tr><th scope="row">GlobalId</th><td>Yes</td><td>A new valid one is generated. Use it for duplicate or invalid ones only</td></tr>
+            <tr><th scope="row">An element that belongs to no storey</th><td>Yes</td><td>The check suggests a storey and you confirm it</td></tr>
+            <tr><th scope="row">The class of an IfcBuildingElementProxy</th><td>Yes</td><td>From the check: you confirm wall, beam, door… for each group</td></tr>
+            <tr><th scope="row">Moving an element from one storey to another</th><td>No</td><td>Correct it in the program that made the model</td></tr>
+            <tr><th scope="row">Adding a new property</th><td>No</td><td>Only values already in the file can be changed</td></tr>
+            <tr><th scope="row">Geometry</th><td>No</td><td>Shapes are not edited</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -512,9 +554,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="sub">For the fixes you would otherwise send back to the author: fast, reversible and saved as a real IFC.</p>
         <div class="grid">
           <div class="card"><h3>Rename elements</h3><p>Change Name and LongName on any element, or rename every duplicate or empty name at once with a pattern ({class}, {storey}, {n}).</p></div>
-          <div class="card"><h3>Edit property values</h3><p>Change the value of any property already in the element’s property sets (Pset_WallCommon, custom Psets…).</p></div>
-          <div class="card"><h3>Fix GUIDs</h3><p>Regenerate duplicate or malformed GlobalIds in one click — the most common export error from authoring tools.</p></div>
-          <div class="card"><h3>Move between storeys</h3><p>Re-parent an element to another spatial container when it was exported on the wrong level.</p></div>
+          <div class="card"><h3>Edit property values</h3><p>Change a value already in the element’s property sets (Pset_WallCommon, custom Psets…). Only that element changes, even if others share the property. Lists and ranges are view only.</p></div>
+          <div class="card"><h3>Fix GUIDs</h3><p>Regenerate duplicate or malformed GlobalIds in one click.</p></div>
+          <div class="card"><h3>Place elements without a storey</h3><p>The check lists the elements that belong to no storey and suggests one for each. You confirm it.</p></div>
           <div class="card"><h3>Undo everything</h3><p>Every change is a command with undo and redo; nothing touches the original file until you export.</p></div>
           <div class="card"><h3>Export IFC or GLB</h3><p>Download the edited model as IFC (same schema as the original) or as GLB for web and AR viewers.</p></div>
         </div>
@@ -522,14 +564,16 @@ footer.sf.sf{--m:.24px;font-size:15px}
     </section>
 
     <section class="section">
-      <div class="container">
-        <p class="label">Screenshots</p>
+      <div class="container try">
+        <h2>Check what an edit does</h2>
+        <p><a href="../?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fhello-world.ifc&amp;name=hello-world.ifc">Open hello-world.ifc</a>, a room with three walls. Select “Hello World Wall 01” and change its name to “North wall”. In Pset_WallCommon, change Reference to “WAL-240-Masonry”. Export the IFC.</p>
+        <p>Compare the result with the <a href="/samples/ifc/hello-world.ifc">original file</a> in a text editor. Of its 161 numbered lines, only #73 (the wall) and #161 (the property) are different. The first lines of the file also change, because they record the program and the date of the export.</p>
         <figure>
           <picture><source type="image/webp" srcset="/images/landings/ifc-editor-online-door-attributes-800.webp 800w, /images/landings/ifc-editor-online-door-attributes-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/ifc-editor-online-door-attributes.jpg" width="1600" height="1000" alt="IFC file editor in the browser with a door selected and its location in the spatial tree" loading="lazy" decoding="async" /></picture>
           <figcaption>Every element shows where it sits in the project, site, building and storey tree.</figcaption>
         </figure>
-        <div data-live-embed data-app="../" data-model="https://raw.githubusercontent.com/youshengCode/IfcSampleFiles/main/Ifc4_SampleHouse.ifc" data-validate data-panel data-lang="en"
-             data-title="Free IFC Editor" data-cta="Edit an IFC file — free" style="--le-h:560px;margin-top:32px"></div>
+        <div data-live-embed data-app="../" data-model="https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc" data-validate data-panel data-lang="en"
+             data-title="Free IFC Editor" data-cta="Edit an IFC file — free" data-sub="Loads the validator in this page. Nothing is uploaded." style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
 
@@ -539,8 +583,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>Questions</h2><br/>
         <div class="faq">
           <div><h3>Is there a free IFC editor online?</h3><p>Yes. IFC Viewer Online is free for all uses, including commercial work. Open the page, drop an .ifc file and edit it in the browser — no installation, no account and no upload, because the file is read locally with WebAssembly.</p></div>
-          <div><h3>What can I change in an IFC file?</h3><p>Element names (Name, LongName), the values of existing properties, GlobalIds, and the spatial container an element belongs to. You can also rename many elements at once. It is not a modelling tool: geometry is not edited.</p></div>
-          <div><h3>Will the edited IFC open in Revit, ArchiCAD or Solibri?</h3><p>Yes. The export writes a standard IFC in the same schema as the file you opened (IFC2x3, IFC4, IFC4x3) with your changes applied, so any tool that read the original reads the edited one.</p></div>
+          <div><h3>What can I change in an IFC file?</h3><p>Name, LongName and Description, the values of existing properties, GlobalIds, and the storey of an element that has none. You can also rename many elements at once. You cannot edit geometry, add new properties or move an element from one storey to another.</p></div>
+          <div><h3>Will the edited IFC open in Revit, ArchiCAD or Solibri?</h3><p>The export is an IFC in the same schema as the file you opened (IFC2x3, IFC4 or IFC4x3). We edited our sample hello-world.ifc and reopened it with web-ifc, the library this viewer uses: the elements are the same and only the edited lines differ. We have not tested it in Revit, ArchiCAD or Solibri, so open the result in your program before you deliver it, and keep the original.</p></div>
           <div><h3>Is my model uploaded anywhere?</h3><p>No. Parsing, editing and export all happen in your browser. You can check it in DevTools: no request carries the file. It works under NDA and offline once loaded.</p></div>
           <div><h3>Can I check the model after editing?</h3><p>Yes — the same app validates the file against 45 quality rules and gives a Health Score 0–100, so you can see the score go up after your fixes.</p></div>
         </div>

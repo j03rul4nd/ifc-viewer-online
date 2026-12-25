@@ -18,6 +18,9 @@ import { fileURLToPath } from 'url'
 import { withRights } from './image-metadata'
 import { LANDING_CLIP, launchClipFigure } from './launch-clip'
 import { LANG_PACKS, type LangPack } from './demo-landings-i18n'
+import { EXAMPLE_COPY, type ExampleId } from './example-copy'
+import EXAMPLE_FACTS from './example-facts.json'
+import { EXAMPLES, TU_WIEN } from './example-models.mjs'
 import { SHARED, filesOf, imageObject, jpgUrl, pictureHtml, preloadHtml, rightsOf, sitemapImage } from './landing-pictures.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -33,6 +36,25 @@ const SAMPLE_FILES: Record<string, readonly [href: string, label: string]> = {
 }
 
 interface Shot { alt: string; cap: string }
+
+// ── The cards of /ifc-viewer-examples/ ─────────────────────────────────────
+interface Example { id: ExampleId; picture: string; files: string[]; tuWien?: boolean }
+const EXAMPLE_OF = new Map((EXAMPLES as unknown as Example[]).map((x) => [x.picture, x]))
+const examplePictures = (EXAMPLES as unknown as Example[]).map((x) => x.picture)
+/** Alt text and caption of the six renders, from the words of their cards. */
+const exampleShots = (lang: string): Record<string, Shot> => Object.fromEntries((EXAMPLES as unknown as Example[]).map((x) => {
+  const [name, look, alt] = EXAMPLE_COPY[lang].items[x.id]
+  return [x.picture, { alt, cap: `${name}. ${look}` }]
+}))
+/** Opens every file of the example at once; English address, `fromPack` adds the language. */
+export const exampleHref = (x: { files: string[] }) => `/?model=${x.files.map((f) => `/${f}`).join(',')}`
+/** "IFC4 · 0.24 MB · 1 level · 158 elements", every number read from the file. */
+export function exampleFacts(id: ExampleId, lang: string): string {
+  const f = EXAMPLE_FACTS[id], t = EXAMPLE_COPY[lang], cjk = lang === 'zh'
+  const n = (v: number, d = 0) => new Intl.NumberFormat(lang === 'th' ? 'th-TH-u-nu-latn' : lang, { maximumFractionDigits: d }).format(v)
+  const mb = f.bytes / 1e6, unit = lang === 'fr' ? 'Mo' : 'MB'
+  return [f.files > 1 ? t.files : '', f.schema, `${n(mb, mb < 1 ? 2 : 1)} ${unit}`, `${n(f.storeys)}${cjk ? '' : ' '}${t.levels[f.storeys === 1 ? 0 : 1]}`, `${n(f.elements)}${cjk ? '' : ' '}${t.elements}`].filter(Boolean).join(' · ')
+}
 
 /** Every picture: file stem in public/images/landings/, alt text, caption. Sizes are in landing-pictures.mjs. */
 export const IMAGES: Record<string, Shot> = {
@@ -64,10 +86,6 @@ export const IMAGES: Record<string, Shot> = {
     alt: 'Office IT digital twin on an IFC building model: Wi-Fi access points, racks, UPS and cameras with live status',
     cap: 'Office IT on the building: access points, racks, UPS, camera, badge reader.',
   },
-  'ifc-viewer-hotel-model': {
-    alt: 'IFC viewer online showing the architecture, structure and MEP models of a curved hotel tower in 3D, with the model tree beside it',
-    cap: 'A hotel tower: architecture, structure and MEP IFC models together.',
-  },
   'office-it-digital-twin-phone': {
     alt: 'Office IT digital twin on a phone: the building with device status and what each problem costs',
     cap: 'The office twin on a phone: what is down, and what it costs.',
@@ -80,14 +98,6 @@ export const IMAGES: Record<string, Shot> = {
     alt: 'Solar analysis on an IFC model: a year of sun and heat on every facade from real weather data',
     cap: 'A year of sun and heat on every facade, from real weather records.',
   },
-  'ifc-viewer-duplex-house': {
-    alt: 'Free online IFC viewer showing the Duplex house IFC2x3 sample model in 3D',
-    cap: 'The Duplex house sample (IFC2x3) in the online IFC viewer.',
-  },
-  'ifc-viewer-japanese-temple': {
-    alt: 'IFC viewer showing a Japanese temple IFC model in 3D in the browser',
-    cap: 'A Japanese temple IFC model, rendered in the browser.',
-  },
   'city-digital-twin-barcelona': {
     alt: 'City digital twin of Barcelona: Plaça de Catalunya with live bikes, chargers and traffic',
     cap: 'Barcelona, Plaça de Catalunya: bikes, chargers and traffic, live.',
@@ -96,6 +106,7 @@ export const IMAGES: Record<string, Shot> = {
     alt: 'Helsinki digital twin: central station bus bays updated live as buses arrive',
     cap: 'Helsinki central station: bus bays, live as buses arrive.',
   },
+  ...exampleShots('en'),
 }
 
 const DEMO = (id: string) => `/msp-global/?open=${id}`
@@ -176,13 +187,13 @@ export const PAGES: Page[] = [
   {
     slug: 'ifc-viewer-examples',
     title: 'IFC Viewer Examples: 3D Building Models Online, Free',
-    description: 'Screenshots of real IFC models in a free online IFC viewer: houses, offices, a hotel in its city, solar analysis and digital twins. Open each one live.',
-    keywords: 'IFC viewer, IFC viewer online, IFC viewer examples, IFC model 3D, IFC sample files, BIM viewer online, view IFC in browser, free IFC viewer screenshots',
+    description: 'Six IFC models to open in your browser: a hotel tower, a steel hall, an apartment building and more. Schema, size and element count of each one. Free.',
+    keywords: 'IFC viewer, IFC viewer online, IFC viewer examples, IFC model 3D, IFC sample files, BIM viewer online, view IFC in browser, free IFC viewer',
     badge: 'Free · In the browser · No upload',
-    h1: ['IFC viewer examples', 'real models, live'],
-    lead: 'Real IFC models opened in IFC Viewer Online. Every picture on this page is a screenshot of the product, and every model opens live in your browser.',
-    cta: { href: '/', label: 'Open the free IFC viewer' },
-    images: ['ifc-viewer-hotel-model', 'ifc-solar-facade-analysis', 'ifc-viewer-hotel-in-city', 'ifc-viewer-duplex-house', 'ifc-viewer-japanese-temple', 'office-it-digital-twin-ifc'],
+    h1: ['IFC viewer examples', 'six models to open in 3D'],
+    lead: 'Every model on this page opens in your browser with one click. Each card says what is in the file and what to look at once it is open.',
+    cta: { href: exampleHref(EXAMPLES[0]), label: 'Open the hotel tower' },
+    images: examplePictures,
     points: [
       ['IFC2x3, IFC4, IFC4x3', 'Open any IFC file in the browser. Nothing is uploaded.'],
       ['Check and fix', 'A Health Score 0–100, validation rules and IDS checks on the same screen.'],
@@ -190,8 +201,8 @@ export const PAGES: Page[] = [
       ['Share a link', 'Embed a model in a page or send a link that opens on a phone.'],
     ],
     faq: [
-      ['Are these real screenshots?', 'Yes. Each image is a capture of IFC Viewer Online with the model named in the caption.'],
-      ['Where do the sample models come from?', 'Public sample IFC files (such as the Duplex house) and models built for these demos.'],
+      ['What do the pictures show?', 'The geometry of the IFC file on the card, coloured by type of element. They are renders, not screenshots, so the colours in the viewer can differ. The size and the counts were read from the files.'],
+      ['Where do the models come from?', 'We built five of them as reference models; they are not real projects. The apartment building is a research model from TU Wien, published under CC BY 4.0.'],
       ['Is the IFC viewer free?', 'Yes. Opening, viewing and checking IFC files is free and runs in your browser.'],
     ],
   },
@@ -222,8 +233,8 @@ export const PAGES: Page[] = [
 const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const jsonEsc = (s: string) => s.replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
 /** Size and map credit of a shared picture. */
-const dims = (stem: string): { width: number; height: number; map?: boolean } => {
-  const d = (SHARED as Record<string, { width: number; height: number; map?: boolean }>)[stem]
+const dims = (stem: string): { width: number; height: number; map?: boolean; model?: string; render?: boolean } => {
+  const d = (SHARED as Record<string, { width: number; height: number; map?: boolean; model?: string; render?: boolean }>)[stem]
   if (!d) throw new Error(`no size for picture ${stem} in landing-pictures.mjs`)
   return d
 }
@@ -236,11 +247,31 @@ const sizesOf = (stem: string) => (isPhone(stem) ? SIZES_PHONE : SIZES)
 const SIZES_THUMB = '(max-width: 520px) 100vw, 280px'
 const pic = (stem: string, alt: string, sizes: string, eager = false) => pictureHtml({ file: stem, width: dims(stem).width, height: dims(stem).height, alt, sizes, eager })
 
+/** What the card of an example says under its picture. */
+const EXAMPLE_CSS = `
+    @media (min-width: 521px) { .hero .cta { margin-right: 10px; } .hero .cta2 { margin: 10px 0 0; } }
+    .ex h3 { font-size: 18px; font-weight: 650; margin-bottom: 4px; color: #ecebe7; }
+    .ex .facts { font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+    .ex .by { font-size: 13px; margin-top: 6px; }
+    .ex .by a { text-decoration: underline; text-underline-offset: 3px; }
+    .ex .acts { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 4px; }
+    .ex .acts a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: #55CAC3; }`
+
+function exampleBody(L: Lang, x: Example) {
+  const t = EXAMPLE_COPY[L.lang], [name, look] = t.items[x.id]
+  const own = x.files.length === 1 && x.files[0].startsWith('samples/')
+  return `<h3>${esc(name)}</h3>
+            <p class="facts">${esc(exampleFacts(x.id, L.lang))}</p>
+            <p>${esc(look)}</p>${x.tuWien ? `
+            <p class="by">${esc(t.credit)}: <a href="${TU_WIEN.url}" rel="noopener">${esc(TU_WIEN.name)}</a>, <a href="${TU_WIEN.licenceUrl}" rel="noopener">CC BY 4.0</a></p>` : ''}
+            <p class="acts"><a href="${L.prefix}${exampleHref(x)}" rel="nofollow" aria-label="${esc(`${t.open}: ${name}`)}">${esc(t.open)} →</a>${own ? `<a href="/${x.files[0]}" download aria-label="${esc(`${t.download}: ${name}`)}">${esc(t.download)}</a>` : ''}</p>`
+}
+
 function figure(L: Lang, stem: string, i: number) {
-  const im = L.images[stem]
+  const im = L.images[stem], x = EXAMPLE_OF.get(stem)
   return `<figure class="shot${isPhone(stem) ? ' phone' : ''}">
           ${pic(stem, im.alt, sizesOf(stem), i === 0)}
-          <figcaption>${esc(im.cap)}</figcaption>
+          <figcaption${x ? ' class="ex"' : ''}>${x ? exampleBody(L, x) : esc(im.cap)}</figcaption>
         </figure>`
 }
 
@@ -273,11 +304,12 @@ function fromPack(pack: LangPack): Lang {
   for (const base of PAGES) {
     const t = pack.pages[base.slug]
     if (!t) throw new Error(`${pack.lang}: no copy for ${base.slug}`)
-    const href = base.cta.href === '/' ? `/${pack.lang}/` : base.cta.href
+    const href = base.cta.href.startsWith('/?') ? `/${pack.lang}${base.cta.href}` : base.cta.href
     pages[base.slug] = { ...t, images: base.images, cta: { href, label: t.cta } }
   }
-  for (const stem of Object.keys(IMAGES)) if (!pack.images[stem]) throw new Error(`${pack.lang}: no alt/caption for ${stem}`)
-  return { lang: pack.lang, locale: pack.locale, prefix: `/${pack.lang}`, ui: pack.ui, pages, images: pack.images }
+  const images = { ...pack.images, ...exampleShots(pack.lang) }
+  for (const stem of Object.keys(IMAGES)) if (!images[stem]) throw new Error(`${pack.lang}: no alt/caption for ${stem}`)
+  return { lang: pack.lang, locale: pack.locale, prefix: `/${pack.lang}`, ui: pack.ui, pages, images }
 }
 
 export const LANGS: Lang[] = [EN, ...LANG_PACKS.map(fromPack)]
@@ -351,6 +383,7 @@ function render(L: Lang, base: string) {
   const others = PAGES.filter((o) => o.slug !== base)
   const home = L.prefix ? `${L.prefix}/` : '/'
   const u = L.ui
+  const second = base === 'ifc-viewer-examples' ? SAMPLE_FILES[L.lang] ?? [home, EXAMPLE_COPY[L.lang].own] : null
   // One phone picture left over: it stands beside the benefits instead of alone in a row.
   const solo = p.images.length === 2 && isPhone(p.images[1])
   const ld = [
@@ -367,7 +400,7 @@ function render(L: Lang, base: string) {
     },
     ...p.images.map((stem, i) => ({
       '@context': 'https://schema.org',
-      ...imageObject({ file: stem, width: dims(stem).width, height: dims(stem).height, alt: L.images[stem].alt, caption: L.images[stem].cap, lang: L.lang, map: !!dims(stem).map, primary: i === 0 }),
+      ...imageObject({ file: stem, width: dims(stem).width, height: dims(stem).height, alt: L.images[stem].alt, caption: L.images[stem].cap, lang: L.lang, map: !!dims(stem).map, model: dims(stem).model, primary: i === 0 }),
     })),
     {
       '@context': 'https://schema.org',
@@ -408,7 +441,7 @@ ${hreflangs(base, '  ', 'link')}
 ${ld.map((o) => `  <script type="application/ld+json">${jsonEsc(JSON.stringify(o))}</script>`).join('\n')}
 
   <style>
-${STYLE}
+${STYLE}${second ? EXAMPLE_CSS : ''}
   </style>
 </head>
 <body>
@@ -424,8 +457,8 @@ ${STYLE}
         <p class="badge">${esc(p.badge)}</p>
         <h1>${esc(p.h1[0])} <br><span class="accent">${esc(p.h1[1])}</span></h1>
         <p class="lead">${esc(p.lead)}</p>
-        <a href="${p.cta.href}" class="cta">${esc(p.cta.label)} →</a>
-        ${base === 'ifc-viewer-examples' && SAMPLE_FILES[L.lang] ? `<a href="${SAMPLE_FILES[L.lang][0]}" class="cta2">${esc(SAMPLE_FILES[L.lang][1])} →</a>` : ''}
+        <a href="${p.cta.href}" class="cta">${esc(p.cta.label)} →</a>${second ? `
+        <a href="${second[0]}" class="cta2">${esc(second[1])} →</a>` : ''}
         ${BUILD_KIND[base] ? `<a href="/twin-builder/?kind=${BUILD_KIND[base]}" class="cta2">${esc(u.build)} →</a>` : ''}
         ${figure(L, p.images[0], 0)}
       </div>
@@ -486,10 +519,10 @@ ${solo ? '' : `    <section class="container shots" aria-label="${esc(u.screensh
 }
 
 /** <url> blocks with hreflang and <image:image> entries, for public/sitemap.xml. */
-export function sitemapBlock(lastmod: string) {
+export function sitemapBlock(lastmod: string | ((loc: string) => string)) {
   return LANGS.flatMap((L) => PAGES.map((b) => `  <url>
     <loc>${SITE}${pathOf(L, b.slug)}</loc>
-    <lastmod>${lastmod}</lastmod>
+    <lastmod>${typeof lastmod === 'string' ? lastmod : lastmod(`${SITE}${pathOf(L, b.slug)}`)}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${L === EN ? '0.8' : '0.7'}</priority>
 ${hreflangs(b.slug, '    ', 'xhtml:link')}
@@ -505,7 +538,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const [jpg, ...webp] = filesOf(s, dims(s).width).map((rel: string) => path.join(ROOT, 'public', rel))
     for (const f of [jpg, ...webp]) if (!existsSync(f)) throw new Error(`missing ${f}`)
     // Credit, copyright and licence inside the file, as the ImageObject says.
-    writeFileSync(jpg, withRights(readFileSync(jpg), rightsOf({ alt: IMAGES[s].alt, map: !!dims(s).map })))
+    writeFileSync(jpg, withRights(readFileSync(jpg), rightsOf({ alt: IMAGES[s].alt, ...dims(s) })))
   }
   for (const L of LANGS) {
     for (const b of PAGES) {
@@ -520,7 +553,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   // A CRLF checkout would hide the markers' line ends from the patterns below.
   let xml = readFileSync(sm, 'utf-8').split('\r\n').join('\n')
   if (!xml.includes('xmlns:image=')) xml = xml.replace('xmlns:xhtml="http://www.w3.org/1999/xhtml"', 'xmlns:xhtml="http://www.w3.org/1999/xhtml"\n        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"')
-  const block = `  <!-- demo-landings:start (scripts/seo/build-demo-landings.ts) -->\n${sitemapBlock(new Date().toISOString().slice(0, 10))}\n  <!-- demo-landings:end -->\n`
+  // Only the examples pages changed on this date; the others keep the one they had.
+  const EXAMPLES_DATE = '2026-12-24', today = new Date().toISOString().slice(0, 10), examples = new Set(LANGS.map((L) => `${SITE}${pathOf(L, 'ifc-viewer-examples')}`))
+  const dated = (loc: string) => (examples.has(loc) ? EXAMPLES_DATE : xml.split(`<loc>${loc}</loc>`)[1]?.match(/<lastmod>([^<]+)/)?.[1] ?? today)
+  const block = `  <!-- demo-landings:start (scripts/seo/build-demo-landings.ts) -->\n${sitemapBlock(dated)}\n  <!-- demo-landings:end -->\n`
   const re = /  <!-- demo-landings:start[\s\S]*?<!-- demo-landings:end -->\n/
   xml = re.test(xml) ? xml.replace(re, block) : xml.replace('</urlset>', `${block}\n</urlset>`)
   writeFileSync(sm, xml)
