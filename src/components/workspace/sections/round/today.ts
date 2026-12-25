@@ -150,12 +150,12 @@ export function waiting(o: TodayInput): Wait[] {
   const untold = (i: Issue, at: string): boolean => { const p = home.get(i.projectId ?? ''); return !!p && !!at && !!o.copied && o.copied(p, i.assignee) < at }, passed = new Set(mine.filter((i) => untold(i, passedAt(i)))), written = mine.filter((i) => passed.has(i) || untold(i, replyAt(i)))
   for (const l of perProject(written, (i) => personKey(i.assignee))) out.push({ id: `reply:${l[0].projectId}:${personKey(l[0].assignee)}`, why: 'reply', project: home.get(l[0].projectId!), about: 'replies', issues: l, who: l[0].assignee, passed: l.filter((i) => passed.has(i)).length })
 
-  // Given to somebody who has not got it. Of who never got a list from here, only what was given since the version of now came: before that, other ways were used.
+  // Given to somebody who has not got it. Of who never got a list from here, only what was given since the version of now came (before that, other ways were used) and what came out of a photo of the site: that has no other way.
   const unsent = mine.filter((i) => {
     const p = home.get(i.projectId ?? ''), at = givenAt(i) || i.created
     if (!p || !o.copied || !isOpen(i) || !i.assignee.trim() || personKey(i.assignee) === personKey(o.me ?? '') || !loose(i) || written.includes(i) || isOverdue(i, o.day) || i.due === o.day || saidBy(i, i.assignee)) return false
     const had = o.copied(p, i.assignee)
-    return had ? at > had : (!!i.origin || !!i.clash || !!i.lost?.length) && at >= (p.deliveries.reduce((m, d) => (d.at > m ? d.at : m), '') || '9')
+    return had ? at > had : !!i.site || at >= (p.deliveries.reduce((m, d) => (d.at > m ? d.at : m), '') || '9')
   })
   for (const l of perProject(unsent, (i) => personKey(i.assignee))) out.push({ id: `unsent:${l[0].projectId}:${personKey(l[0].assignee)}`, why: 'unsent', project: home.get(l[0].projectId!), about: 'unsent', issues: l, who: l[0].assignee })
 

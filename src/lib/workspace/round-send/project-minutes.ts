@@ -69,6 +69,7 @@ export function projectBlocks(d: ProjectMinutes, tr: Tr, lang: string, o: { /** 
 
   head(tr('Models'))
   out.push({ is: 'table', head: [tr('Model'), tr('Version of now'), tr('It arrived on'), tr('Open issues')], rows: d.models.map((m) => [modelText(tr, m.ref) || m.ref.v, m.ref.v, day(m.at, lang), d.noIssues ? '—' : num(m.open)]) })
+  if (!d.noIssues && d.models.reduce((n, m) => n + m.open, 0) > d.open.length) note(tr('An issue between two models is counted in both.'))
 
   if (d.clashes !== undefined) {
     head(tr('Clashes between the models')); const c = d.clashes
@@ -79,7 +80,7 @@ export function projectBlocks(d: ProjectMinutes, tr: Tr, lang: string, o: { /** 
       if (!c.blind && c.accepted) line(n2('1 of them is accepted.', '{{n}} of them are accepted.', c.accepted))
       const say = c.blind ? line : note
       if (c.out.length) say(tr('Out of their place, so their clashes are not worth anything: {{list}}.', { list: names(c.out.map((k) => c.sides[k])) }))
-      if (c.unsure.length) say(tr('Not known if they fit with the others, so their clashes say nothing yet: {{list}}.', { list: names(c.unsure.map((k) => c.sides[k])) }))
+      if (c.unsure.length) say(tr('Not known if they fit with the others, so their clashes still have to be confirmed: {{list}}.', { list: names(c.unsure.map((k) => c.sides[k])) }))
       if (c.blind && !c.out.length && !c.unsure.length) line(tr('The models do not meet in space: nothing could be checked between them.'))
       if (c.elsewhere) note(tr('One of the models has been put in another place since the clashes were looked for.'))
       if (c.missing.length) note(tr('Not checked: {{list}}.', { list: names(c.missing) }))

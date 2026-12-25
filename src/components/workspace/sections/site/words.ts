@@ -23,6 +23,8 @@ export const hourText = (at: string, lang: string): string => as(lang, { hour: '
 export const momentText = (at: string, lang: string): string => (at && hasHour(at) ? as(lang, { hour: '2-digit', minute: '2-digit', second: '2-digit' })(at) : '')
 export const hoursOf = (v: Visit, lang: string): string => (!v.from || !v.to ? '' : v.from === v.to ? hourText(v.from, lang) : `${hourText(v.from, lang)} – ${hourText(v.to, lang)}`)
 
+/** What is on a canvas now, as a photo. */
+export const canvasOf = (c: HTMLCanvasElement | null): Promise<Blob | null> => new Promise((r) => { if (c && c.width > 1) c.toBlob(r, 'image/jpeg', 0.92); else r(null) })
 export const metres = (n: number, lang: string): string => new Intl.NumberFormat(lang, n < 1000 ? { style: 'unit', unit: 'meter', maximumFractionDigits: n < 10 ? 1 : 0 } : { style: 'unit', unit: 'kilometer', maximumFractionDigits: n < 10_000 ? 1 : 0 }).format(n < 1000 ? n : n / 1000)
 
 /** A visit by its day; one of the night by its two days, whatever its first photo is. */
