@@ -18,6 +18,9 @@ const STEP_M = 2.5
 /** How far from the mapped shore the two outlines may disagree, metres. */
 export const BANK_REACH_M = 45
 
+/** A paved promenade stands at least this over the river, metres: nobody lays stone the water covers. */
+const PAVED_M = 1.4
+
 export interface BankInput {
   /** Row-major, `verts` a side. */
   heights: ArrayLike<number>
@@ -27,15 +30,28 @@ export interface BankInput {
   levelAt: (idx: number) => number | null
   /** Land that is low by nature, or water of its own: left alone. */
   lowAt: (idx: number) => boolean
+  /** Mapped as a paved area. On low ground the river's step is too small to tell, and this is what is known. */
+  pavedAt?: (idx: number) => boolean
 }
 
 /** The heights with their banks mended, or null when there is nothing to mend. */
-export function mendBanks({ heights, verts, spacingM, levelAt, lowAt }: BankInput): Float32Array | null {
+export function mendBanks(input: BankInput): Float32Array | null {
+  const { mended, land, level } = mendSteps(input), { pavedAt, lowAt } = input
+  if (!pavedAt) return mended
+  let out = mended
+  for (const k of land) {
+    const least = level[k] + PAVED_M
+    if ((out ?? input.heights)[k] < least && !lowAt(k) && pavedAt(k)) (out ??= Float32Array.from(input.heights))[k] = least
+  }
+  return out
+}
+
+function mendSteps({ heights, verts, spacingM, levelAt, lowAt }: BankInput): { mended: Float32Array | null; land: number[]; level: Float32Array } {
   const n = verts * verts, reach = Math.max(1, Math.round(BANK_REACH_M / spacingM))
   const level = new Float32Array(n).fill(NaN), wet = new Uint8Array(n)
   let front: number[] = []
   for (let k = 0; k < n; k++) { const l = levelAt(k); if (l !== null) { level[k] = l; wet[k] = 1; front.push(k) } }
-  if (!front.length) return null
+  if (!front.length) return { mended: null, land: [], level }
   const around = (k: number, visit: (q: number) => void): void => {
     const i = k % verts, j = (k - i) / verts
     for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
@@ -68,7 +84,7 @@ export function mendBanks({ heights, verts, spacingM, levelAt, lowAt }: BankInpu
     around(k, (q) => { if (!Number.isNaN(level[q]) && drowned(q)) beside = true; else if (!wet[q]) top = Math.max(top, heights[q]) })
     if (beside && top > heights[k] + 1 && top - level[k] >= STEP_M) { open[k] = 1; any = true }
   }
-  if (!any) return null
+  if (!any) return { mended: null, land, level }
   const out = Float32Array.from(heights), filled: number[] = []
   let left = land.filter((k) => open[k])
   for (let r = 0; r < reach + 1 && left.length; r++) {
@@ -86,7 +102,7 @@ export function mendBanks({ heights, verts, spacingM, levelAt, lowAt }: BankInpu
     }
     left = rest
   }
-  if (!filled.length) return null
+  if (!filled.length) return { mended: null, land, level }
   // Along the quay the heights still jump with the vertex they came from.
   for (let pass = 0; pass < 2; pass++) {
     const smooth = filled.map((k) => {
@@ -96,5 +112,5 @@ export function mendBanks({ heights, verts, spacingM, levelAt, lowAt }: BankInpu
     })
     filled.forEach((k, i) => { out[k] = smooth[i] })
   }
-  return out
+  return { mended: out, land, level }
 }

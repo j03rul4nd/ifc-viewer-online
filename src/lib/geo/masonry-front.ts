@@ -20,6 +20,7 @@ export interface MasonryForm {
   front?: P2
   /** A corner turret or the clock tower of a bigger one, mapped on its own. */
   turret?: boolean
+  clock?: boolean
   /** From the thirties, or taller than an order of columns can carry: piers and steps. */
   deco?: boolean
 }
@@ -138,7 +139,7 @@ export function masonryFront(m: MasonryShape, f: MasonryForm): Soup {
         pediment(s, P(l / 2, -1.3), u, hu * 0.5, 1.5, m.topM + 2.95, 1.5, stone, pale)
       } else if (order === 2) for (const x of [Math.min(3.4, l / 5), l - Math.min(3.4, l / 5)]) cupola(s, P(x, -3), 2.1, m.topM - 0.6, stone, pale, m.seed % 2 ? COPPER : LEAD)
     }
-    if (f.turret && l > 4) clock(s, P(l / 2, 0.06), u, nn, Math.min(1.5, l * 0.24), m.topM - Math.min(3.4, l * 0.5))
+    if (f.clock && l > 4) clock(s, P(l / 2, 0.06), u, nn, Math.min(1.5, l * 0.24), m.topM - Math.min(3.4, l * 0.5))
   }
   if (f.turret) turretTop(s, m.ring, m.topM, stone, pale)
   // The parapet over the cornice, between short posts: seen against the sky.

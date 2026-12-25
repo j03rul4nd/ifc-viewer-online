@@ -36,6 +36,13 @@ describe('mendBanks', () => {
     expect(run(field((i) => (i < 14 ? 100.2 : 106)), () => 10, (i) => i < 15)).toBeNull()
   })
 
+  it('holds a paved promenade over a river that is nearly level with it', () => {
+    const flat = field((i) => (i < 13 ? 100.1 : 101.6)), out = mendBanks({ heights: flat, verts: V, spacingM: 10, levelAt: (k) => (k % V < 10 ? 100 : null), lowAt: () => false, pavedAt: (k) => k % V < 12 })!
+    expect(out[20 * V + 10]).toBeCloseTo(101.5, 1)
+    expect(out[20 * V + 12]).toBeCloseTo(100.1, 1)
+    expect(out[20 * V + 5]).toBeCloseTo(100.1, 1)
+  })
+
   it('has nothing to do without water', () => {
     expect(mendBanks({ heights: quay, verts: V, spacingM: 10, levelAt: () => null, lowAt: () => false })).toBeNull()
   })

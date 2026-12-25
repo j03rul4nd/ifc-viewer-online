@@ -179,7 +179,7 @@ export interface TerrainPatch {
    * Take the elevation's own river off the land beside the mapped one (bank-mend).
    * Shows with the next ground correction; true when it differs from the last one.
    */
-  mendBanks(water: { key: string; levelAt: (nx: number, ny: number) => number | null; lowAt: (nx: number, ny: number) => boolean } | null): boolean
+  mendBanks(water: { key: string; levelAt: (nx: number, ny: number) => number | null; lowAt: (nx: number, ny: number) => boolean; pavedAt?: (nx: number, ny: number) => boolean } | null): boolean
   /**
    * The same ground as data, for a worker to read (ground-samples). `version`
    * changes when the heights do; the arrays are the live ones, to be copied.
@@ -1167,7 +1167,7 @@ function assemblePatch(
       const had = mended !== null
       const x0 = centre.nx - patchSize / 2, y0 = centre.ny + patchSize / 2, step = patchSize / grid
       const at = <T>(f: (nx: number, ny: number) => T) => (idx: number): T => f(x0 + (idx % verts) * step, y0 - Math.floor(idx / verts) * step)
-      mended = water && mendBanks({ heights, verts, spacingM, levelAt: at(water.levelAt), lowAt: at(water.lowAt) })
+      mended = water && mendBanks({ heights, verts, spacingM, levelAt: at(water.levelAt), lowAt: at(water.lowAt), pavedAt: water.pavedAt && at(water.pavedAt) })
       return had || mended !== null
     },
 

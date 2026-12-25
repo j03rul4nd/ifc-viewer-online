@@ -5799,20 +5799,20 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (!water) return t.mendBanks(null)
     const { ox, oy, mToN } = water.shore
     // Beaches, and the water that has a slope of its own.
-    const low = features.filter((f) => f.ring && f.ring.length >= 3 && (f.kind === 'sand' || (f.kind === 'water' && (f.waterCourse || f.waterJoin)))).map((f) => {
+    const areas = (is: (f: OsmFeature) => boolean) => features.filter((f) => f.ring && f.ring.length >= 3 && is(f)).map((f) => {
       const ring = f.ring!.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: (n.nx - ox) / mToN, y: (n.ny - oy) / mToN } })
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
       for (const p of ring) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
       return { x0, x1, y0, y1, on: ringTester(ring) }
     })
-    return t.mendBanks({
-      key: `${water.key}#${low.length}`,
-      levelAt: water,
-      lowAt: (nx, ny) => {
-        const x = (nx - ox) / mToN, y = (ny - oy) / mToN
-        return low.some((l) => x >= l.x0 && x <= l.x1 && y >= l.y0 && y <= l.y1 && l.on(x, y))
-      },
-    })
+    const within = (list: ReturnType<typeof areas>) => (nx: number, ny: number): boolean => {
+      const x = (nx - ox) / mToN, y = (ny - oy) / mToN
+      return list.some((l) => x >= l.x0 && x <= l.x1 && y >= l.y0 && y <= l.y1 && l.on(x, y))
+    }
+    const low = areas((f) => f.kind === 'sand' || (f.kind === 'water' && !!(f.waterCourse || f.waterJoin)))
+    // A promenade of stone, whatever the elevation makes of the bank under it.
+    const paved = areas((f) => f.kind === 'road' && f.widthM === undefined && (f.vertical?.layer ?? 0) === 0)
+    return t.mendBanks({ key: `${water.key}#${low.length}#${paved.length}`, levelAt: water, lowAt: within(low), pavedAt: within(paved) })
   }
 
   /**

@@ -56,7 +56,7 @@ describe('the old streets', () => {
     expect(b.lo[1]).toBeLessThan(-12.8)
     expect(b.hi[0]).toBeLessThan(18.2)
     expect(b.tris).toBeLessThan(6000)
-    for (const seed of [0, 1, 2]) for (const f of [{}, { deco: true }, { turret: true }]) sound(masonryFront({ ...base, seed, blocked: () => false }, f))
+    for (const seed of [0, 1, 2]) for (const f of [{}, { deco: true }, { turret: true, clock: true }]) sound(masonryFront({ ...base, seed, blocked: () => false }, f))
   })
   it('puts gates on the front of a lane row and walls through its roof', () => {
     const box = boxOf(rect(20, 5)), s = laneHouses({ rect: box, eaveM: 6.9, riseM: 3, wall: tone, roof: tone, seed: 4, blocked: () => false }, { front: { x: 0, y: -1 }, tone: 0 }), b = span(s)

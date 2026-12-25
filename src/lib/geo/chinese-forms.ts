@@ -416,6 +416,7 @@ function pagoda(s: Soup, ring: ReadonlyArray<P2>, f: ChineseForm, site: FormSite
       pointRoof(s, { ring: k(eave), c, eaveM: wallTop, riseM: h * 0.2, sweepM: R * 0.15 * taper, to: 1 - (w * 0.98) / eave, plain: !site.near }, t)
       // The balcony of the next floor stands on these eaves.
       const next = 1 - (0.36 * (i + 1)) / n, deck = k(next * 0.79), zb = z + h
+      around(s, k(w * 0.97), wallTop, zb, scale(COLUMN, 0.8))
       around(s, deck, zb - 0.32, zb, COLUMN); lid(s, deck, zb, SOFFIT)
       for (let j = 0; j < deck.length; j++) {
         const a = deck[j], b = deck[(j + 1) % deck.length], l = Math.hypot(b.x - a.x, b.y - a.y), u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }, m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }

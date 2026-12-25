@@ -66,13 +66,20 @@ function offices(items: ReadonlyArray<Item>): void {
     i.f.style = { ...i.f.style, masonry: { front: outlook(i, items), ...(levels > 9 || (y !== undefined && y >= 1929 && y < 1950) ? { deco: true } : {}) } }
   }
   // Its corner turrets, mapped as small buildings of their own a floor or two higher.
+  const over = new Map<Item, Array<{ i: Item; levels: number }>>()
   for (const i of items) {
     const levels = Number.parseFloat(i.t['building:levels'] ?? '')
     if (!plain(i) || i.f.style.masonry || i.m2 > 130 || i.m2 < 16 || !(levels >= 4) || i.box.a > i.box.b * 1.8) continue
     const host = main.find((h) => Math.hypot(h.c.x - i.c.x, h.c.y - i.c.y) < h.reach + i.reach && i.ring.some((p) => edge(p, h.ring) < 0.6) && Number.parseFloat(h.t['building:levels']) < levels)
     if (!host) continue
     raise(i, levels)
-    i.f.style = { ...i.f.style, masonry: { turret: true }, wallColor: i.f.style.wallColor ?? undefined }
+    i.f.style = { ...i.f.style, masonry: { turret: true } }
+    ;(over.get(host) ?? over.set(host, []).get(host)!).push({ i, levels })
+  }
+  // One of them is higher than the others: the clock is on that one.
+  for (const list of over.values()) {
+    const top = Math.max(...list.map((t) => t.levels)), first = list.filter((t) => t.levels === top)
+    if (first.length === 1) first[0].i.f.style.masonry = { turret: true, clock: true }
   }
 }
 

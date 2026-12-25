@@ -154,7 +154,7 @@ export function markChinese(features: OsmFeature[], elements: ReadonlyArray<unkn
       const axis = { x: -m.box.u.y, y: m.box.u.x }, looks = Math.abs(axis.x * front.x + axis.y * front.y) > 0.7
       const face = Math.abs(off) < 8 || looks ? front : { x: -Math.sign(off) * across.x, y: -Math.sign(off) * across.y }
       const kind: ChineseForm['kind'] = m === gate ? 'gate' : areaOf(m.ring) < 30 ? 'pavilion' : long < 1.3 && side >= 6 && side <= 13.5 && Math.abs(off) >= 7 && m !== main ? 'tower' : long > 3 && side < 13 ? 'gallery' : 'hall'
-      dress(m, { kind, tile: 'dark', wall, front: face, main: kind === 'hall' && (m === main ? m.box.b > 4.5 : m.box.fill > 0.8 && areaOf(m.ring) > areaOf(main.ring) * 0.85 && m.box.b > 7) })
+      dress(m, { kind, tile: 'dark', wall, front: face, main: kind === 'hall' && (m === main ? m.box.b > 4.5 : m.box.fill > 0.8 && long < 2.2 && areaOf(m.ring) > areaOf(main.ring) * 0.85 && m.box.b > 7) })
     }
     return { c: (gate ?? main).box.c, front }
   }
