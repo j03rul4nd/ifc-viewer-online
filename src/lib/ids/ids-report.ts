@@ -153,7 +153,7 @@ export function toIdsCsv(result: IdsResult, options: IdsReportOptions = {}): str
   if (unreadable > 0) push(x.csvModel, '', '', '', '', '', '', x.csvUnreadable(unreadable), '')
   for (const s of result.specs) {
     const status = x.csvStatus[s.status]
-    const skipped = s.skippedReason ? x.csvOtherSchema : ''
+    const skipped = s.skippedReason === 'unread' ? x.notRead : s.skippedReason ? x.csvOtherSchema : ''
     if (s.failures.length === 0) {
       push(s.name, status, skipped, '', '', '', '', '', '')
       continue
@@ -283,7 +283,7 @@ export function toIdsHtml(result: IdsResult, meta: IdsReportMeta & IdsReportOpti
 
   const section = (s: IdsSpecResult, i: number): string => {
     const frac = s.status === 'na'
-      ? (s.skippedReason === 'ifcVersion' ? x.otherSchema : x.noApplicable)
+      ? (s.skippedReason === 'unread' ? x.notRead : s.skippedReason ? x.otherSchema : x.noApplicable)
       : s.status === 'pass' ? x.checkedElements(n(s.applicableCount))
         : s.applicableCount > 0 ? x.failsOf(n(s.failedCount), n(s.applicableCount)) : ''
     const listed = listedCount(s)

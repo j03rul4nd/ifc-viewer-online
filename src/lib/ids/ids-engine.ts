@@ -60,7 +60,7 @@ function applies(el: IdsElement, applicability: IdsFacet[]): boolean {
 export function checkSpec(spec: IdsSpecification, elements: IdsElement[], options: IdsCheckOptions = {}): IdsSpecResult {
   // All six IDS 1.0 facets are evaluated since P3-4. The set stays in the result
   // shape for forward compatibility (a future IDS version may add facet kinds).
-  const unsupported = new Set<string>()
+  const unsupported = new Set<string>([...(spec.unread?.applicability ?? []), ...(spec.unread?.requirements ?? [])])
 
   // ifcVersion gate (P2-4, OPT-IN — see IdsCheckOptions.filterByIfcVersion):
   // the spec targets other schemas → honest skip, never a silent pass/fail.
@@ -79,6 +79,21 @@ export function checkSpec(spec: IdsSpecification, elements: IdsElement[], option
       unsupported: [...unsupported],
     }
   }
+
+  const notRead = (): IdsSpecResult => ({
+    name: spec.name,
+    description: spec.description,
+    ...(spec.identifier ? { identifier: spec.identifier } : {}),
+    status: 'na',
+    skippedReason: 'unread',
+    applicableCount: 0,
+    passedCount: 0,
+    failedCount: 0,
+    failures: [],
+    unsupported: [...unsupported],
+  })
+  // Which elements it is about is not known: anything said of them would be a guess.
+  if (spec.unread?.applicability.length) return notRead()
 
   const cardinality = spec.cardinality ?? 'required'
   const rest = new MoreFailures(options.moreLimit ?? 0)
@@ -150,6 +165,8 @@ export function checkSpec(spec: IdsSpecification, elements: IdsElement[], option
   }
 
   const failedCount = applicable.length - passed
+  // What could be read is met, and there is more that could not: not a pass.
+  if (spec.unread?.requirements.length && failedCount === 0 && applicable.length > 0) return notRead()
   const more = rest.done()
   const status: IdsSpecResult['status'] = applicable.length === 0 ? 'na' : failedCount === 0 ? 'pass' : 'fail'
   return {

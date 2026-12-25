@@ -421,7 +421,7 @@ const IdsSpecResultSchema = z.object({
   identifier:      z.string().optional(),
   status:          z.enum(['pass', 'fail', 'na']),
   // MUST be declared or the worker's result parse strips the skip honesty flag.
-  skippedReason:   z.literal('ifcVersion').optional(),
+  skippedReason:   z.enum(['ifcVersion', 'unread']).optional(),
   applicableCount: z.number().int().nonnegative(),
   passedCount:     z.number().int().nonnegative(),
   failedCount:     z.number().int().nonnegative(),

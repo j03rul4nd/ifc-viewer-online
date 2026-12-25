@@ -55,6 +55,11 @@ export interface IdsSpecification {
   cardinality?: IdsCardinality
   applicability: IdsFacet[]
   requirements: IdsRequirement[]
+  /**
+   * Parts of the file we could not read, by element name. A specification with
+   * any is never reported as passed: nobody looked at what they ask for.
+   */
+  unread?: { applicability: string[]; requirements: string[] }
 }
 
 export interface IdsDocument {
@@ -163,8 +168,11 @@ export interface IdsSpecResult {
   /** Passthrough of the spec's IDS identifier (EIR uses `eir:<severity>`). */
   identifier?: string
   status: 'pass' | 'fail' | 'na'
-  /** Why a spec was skipped (status na): the model schema is outside the spec's ifcVersions (P2-4). */
-  skippedReason?: 'ifcVersion'
+  /**
+   * Why a spec was skipped (status na): the model schema is outside the spec's
+   * ifcVersions (P2-4), or it asks for something in a way we cannot read.
+   */
+  skippedReason?: 'ifcVersion' | 'unread'
   applicableCount: number
   passedCount: number
   failedCount: number
