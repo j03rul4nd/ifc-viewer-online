@@ -295,6 +295,7 @@ import { useUIStore } from './stores/uiStore'
 import { canonicalIfcType } from './lib/url-params'
 import { useModelStore } from './stores/modelStore'
 import { useEditorStore } from './stores/editorStore'
+import { selectionAfterView } from './lib/tree-selection'
 import { useSceneStore } from './stores/sceneStore'
 import { recordValidationRun, useProjectMemoryStore } from './stores/projectMemoryStore'
 import { schemaFromHeader } from './lib/history/snapshot'
@@ -3163,6 +3164,14 @@ export default function App() {
     (expressId: number, modelId?: string) => elementFocus.selectElement(expressId, modelId),
     [elementFocus],
   )
+  // The scene's selection is the app's: the tree highlights it and the takeoff measures it.
+  const handleViewerSelect = useCallback((info: SelectedInfo | null): void => {
+    setSelected(info)
+    const { selection, setSelection } = useEditorStore.getState()
+    const next = selectionAfterView(selection, info)
+    if (next !== selection) setSelection(next)
+  }, [])
+  const handleClearTreeSelection = useCallback((): void => { viewerApiRef.current?.clearSelection() }, [])
   const handleFocusElements      = elementFocus.focusElements
   const handleFrameElement       = elementFocus.frameElement
   // E-PROJECT P7: a cross-model finding's elements, isolated and framed in their own model.
@@ -3235,6 +3244,8 @@ export default function App() {
       publishAggregateResult()
       // Clear selection if the removed model owned the currently selected element
       setSelected((prev) => (prev?.modelId === id ? null : prev))
+      const { selection, setSelection } = useEditorStore.getState()
+      if (selection.some((r) => r.modelId === id)) setSelection(selection.filter((r) => r.modelId !== id))
       pendingAutoValidateRef.current.delete(id)
       notifyModelRemoved(id)
     } catch (err: unknown) {
@@ -5934,6 +5945,7 @@ export default function App() {
                         ref={modelTreeRef}
                         onSelectElement={handleSelectTreeElement}
                         onFocusElements={handleFocusElements}
+                        onClearSelection={handleClearTreeSelection}
                         onFilterBySubtree={() => {
                           useValidationStore.getState().setFilters({ ruleIds: [], search: '' })
                         }}
@@ -5971,7 +5983,7 @@ export default function App() {
                   <Viewer
                     ref={viewerRef}
                     viewerApiRef={viewerApiRef}
-                    onSelect={setSelected}
+                    onSelect={handleViewerSelect}
                     onContextMenu={setCtxMenu}
                     hiddenCategories={hidden}
                     isolatedCategory={isolated}
@@ -6264,6 +6276,7 @@ export default function App() {
                             if (source === 'row') setTreeVisible(false)
                           }}
                           onFocusElements={handleFocusElements}
+                          onClearSelection={handleClearTreeSelection}
                           onFilterBySubtree={() => { useValidationStore.getState().setFilters({ ruleIds: [], search: '' }) }}
                           onRemoveModel={(id) => { void handleRemoveModel(id) }}
                           onOpenScene={(id) => { handleSetActiveModel(id); setTreeVisible(false); setScenePanelOpen(true) }}
@@ -6558,6 +6571,7 @@ export default function App() {
               ref={modelTreeRef}
               onSelectElement={handleSelectTreeElement}
               onFocusElements={handleFocusElements}
+              onClearSelection={handleClearTreeSelection}
               onFilterBySubtree={() => { useValidationStore.getState().setFilters({ ruleIds: [], search: '' }) }}
               onRemoveModel={(id) => { void handleRemoveModel(id) }}
               onOpenScene={(id) => { handleSetActiveModel(id); setScenePanelOpen(true) }}

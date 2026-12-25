@@ -24,6 +24,7 @@ import { generateIfcGuid } from '../lib/diffStore'
 import type { SpatialNode } from '../types'
 import { orderTreesByGroups, withGroupRows, type GroupHeaderRow } from '../lib/tree-groups'
 import { useModelGroups } from '../hooks/useModelGroups'
+import { isSelectableRow, pickRow, type PickModifiers, type SelectableRow } from '../lib/tree-selection'
 
 // ── Imperative handle ─────────────────────────────────────────────────────────
 
@@ -344,12 +345,15 @@ const ROW_HEIGHT = 30
 
 interface ModelTreeProps {
   /**
-   * `source` says who picked the element: the user tapping a row, or
+   * `source` says who picked the element: the user tapping a row, adding or
+   * moving through rows with Ctrl, Shift or the arrow keys ('extend'), or
    * `revealElement` bringing one into view. The phone sheet closes on the
    * first — the pick should be visible in the model — and must stay open on
-   * the second, or the reveal shuts the tree it just opened.
+   * the others, or the reveal shuts the tree it just opened.
    */
-  onSelectElement?: (expressId: number, modelId: string | undefined, source: 'row' | 'reveal') => void
+  onSelectElement?: (expressId: number, modelId: string | undefined, source: 'row' | 'extend' | 'reveal') => void
+  /** The last selected row was taken out of the selection. */
+  onClearSelection?: () => void
   onFilterBySubtree?: (expressIds: number[]) => void
   onFocusElements?: (ids: number[], modelId?: string) => void
   /**
@@ -370,7 +374,7 @@ interface ModelTreeProps {
 
 const ModelTree = forwardRef<ModelTreeHandle, ModelTreeProps>(
   function ModelTree({
-    onSelectElement, onFilterBySubtree, onFocusElements, onRemoveModel, onOpenScene, onFrameItems,
+    onSelectElement, onClearSelection, onFilterBySubtree, onFocusElements, onRemoveModel, onOpenScene, onFrameItems,
   }, ref) {
     // Narrow selectors, not the whole store. Subscribing to all of
     // useValidationStore re-rendered the entire tree on every partial issue
@@ -547,10 +551,72 @@ const ModelTree = forwardRef<ModelTreeHandle, ModelTreeProps>(
       addCommand(buildRenameCommand(expressId, field, oldValue, trimmed, modelId))
     }, [addCommand])
 
-    const handleSelectNode = useCallback((expressId: number, modelId?: string) => {
-      setSelection([{ expressId, modelId }])
-      onSelectElement?.(expressId, modelId, 'row')
-    }, [setSelection, onSelectElement])
+    /** Where a Shift range starts, and the row the arrow keys move from. */
+    const anchorRef = useRef<string | null>(null)
+    const [cursor, setCursor] = useState<string | null>(null)
+
+    const pick = useCallback((row: SelectableRow, mods: PickModifiers, source: 'row' | 'extend') => {
+      const current = useEditorStore.getState().selection.flatMap((r) => {
+        const modelId = r.modelId ?? locateElement(allTrees, r.expressId)?.modelId
+        return modelId ? [{ expressId: r.expressId, modelId }] : []
+      })
+      // A selection made in the scene or by a reveal has no anchor here: start from it.
+      const last = current[current.length - 1]
+      const held = anchorRef.current !== null && current.some((r) => scopedElementKey(r.modelId, r.expressId) === anchorRef.current)
+      const anchor = held || !last ? anchorRef.current : scopedElementKey(last.modelId, last.expressId)
+      const next = pickRow(flatNodes, current, anchor, row, mods)
+      anchorRef.current = next.anchor
+      setCursor(row.key)
+      setSelection(next.selection)
+      if (next.lead) onSelectElement?.(next.lead.expressId, next.lead.modelId, source)
+      else onClearSelection?.()
+    }, [allTrees, flatNodes, setSelection, onSelectElement, onClearSelection])
+
+    const handleRowClick = useCallback((row: SelectableRow, e?: React.MouseEvent) => {
+      const mods = { toggle: !!e && (e.ctrlKey || e.metaKey), range: !!e && e.shiftKey }
+      pick(row, mods, mods.toggle || mods.range ? 'extend' : 'row')
+    }, [pick])
+
+    const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
+      // Only the list itself: not the buttons and rename boxes inside its rows.
+      if (e.target !== e.currentTarget || e.altKey) return
+      const indexOf = (key: string | null): number => key === null ? -1
+        : flatNodes.findIndex((r) => isSelectableRow(r) && r.key === key)
+      let at = indexOf(cursor)
+      if (at === -1) at = flatNodes.findIndex((r) => isSelectableRow(r) && selectedKeys.has(r.key))
+      const step = (from: number, dir: 1 | -1): SelectableRow | null => {
+        for (let i = from; i >= 0 && i < flatNodes.length; i += dir) {
+          const r = flatNodes[i]
+          if (isSelectableRow(r)) return r
+        }
+        return null
+      }
+      const ctrl = e.ctrlKey || e.metaKey
+      const row = at === -1 ? null : flatNodes[at] as SelectableRow
+      let target: SelectableRow | null = null
+      switch (e.key) {
+        case 'ArrowDown': target = step(at + 1, 1); break
+        case 'ArrowUp':   target = at === -1 ? null : step(at - 1, -1); break
+        case 'Home':      target = step(0, 1); break
+        case 'End':       target = step(flatNodes.length - 1, -1); break
+        case 'ArrowRight':
+        case 'ArrowLeft':
+          if (row?.kind === 'spatial' && !isFiltering && row.hasChildren && row.isExpanded === (e.key === 'ArrowLeft')) toggleExpand(row.key)
+          break
+        case ' ':
+          if (row) pick(row, { toggle: ctrl, range: e.shiftKey }, 'extend')
+          break
+        default: return
+      }
+      // The viewer's own shortcuts listen on the window; these keys were for the list.
+      e.preventDefault()
+      e.stopPropagation()
+      if (!target) return
+      // Ctrl + arrow only moves, so Ctrl + Space can add rows that are apart.
+      if (ctrl) setCursor(target.key)
+      else pick(target, { toggle: false, range: e.shiftKey }, 'extend')
+      virtualizer.scrollToIndex(flatNodes.indexOf(target))
+    }, [cursor, flatNodes, selectedKeys, isFiltering, toggleExpand, pick, virtualizer])
 
     /**
      * The name after any pending rename. Scoped to the model, because a rename
@@ -763,7 +829,13 @@ const ModelTree = forwardRef<ModelTreeHandle, ModelTreeProps>(
         {/* Virtual list */}
         <div
           ref={parentRef}
-          className="flex-1 overflow-y-auto overflow-x-hidden"
+          role="tree"
+          tabIndex={0}
+          aria-label={t('spatialTree')}
+          aria-multiselectable="true"
+          aria-activedescendant={cursor !== null ? rowDomId(cursor) : undefined}
+          onKeyDown={handleKeyDown}
+          className="group/tree flex-1 overflow-y-auto overflow-x-hidden outline-none focus-visible:shadow-[inset_0_0_0_1px_var(--accent)]"
           style={{ display: isFiltering && flatNodes.length === 0 ? 'none' : undefined }}
         >
           <div style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
@@ -816,10 +888,11 @@ const ModelTree = forwardRef<ModelTreeHandle, ModelTreeProps>(
                       flat={flat}
                       issues={issueIndex.get(flat.modelId) ?? emptyIssueIndex()}
                       isSelected={selectedKeys.has(flat.key)}
+                      isCursor={cursor === flat.key}
                       editingKey={editingKey}
                       editingField={editingField}
                       onToggle={toggleExpand}
-                      onSelect={handleSelectNode}
+                      onSelect={handleRowClick}
                       onFocusElements={onFocusElements}
                       onStartEdit={startEdit}
                       onCommitEdit={commitEdit}
@@ -835,7 +908,8 @@ const ModelTree = forwardRef<ModelTreeHandle, ModelTreeProps>(
                       flat={flat}
                       issues={issueIndex.get(flat.modelId) ?? emptyIssueIndex()}
                       isSelected={selectedKeys.has(flat.key)}
-                      onSelect={handleSelectNode}
+                      isCursor={cursor === flat.key}
+                      onSelect={handleRowClick}
                       onFocusElements={onFocusElements}
                       onCommitRename={(expressId, oldName, newName) =>
                         addCommand(buildRenameCommand(expressId, 'Name', oldName, newName, flat.modelId))
@@ -1097,10 +1171,15 @@ function ModelHeaderRow({
   )
 }
 
+/** Marks the row the arrow keys are on, only while the list has the keyboard. */
+const CURSOR_CLS = 'group-focus-visible/tree:outline group-focus-visible/tree:outline-1 group-focus-visible/tree:-outline-offset-1 group-focus-visible/tree:outline-[var(--accent)]'
+
+const rowDomId = (key: string): string => `tree-row-${key.replace(/[^\w-]/g, '_')}`
+
 // ── Spatial row ───────────────────────────────────────────────────────────────
 
 function SpatialRow({
-  flat, issues, isSelected, editingKey, editingField,
+  flat, issues, isSelected, isCursor, editingKey, editingField,
   onToggle, onSelect, onFocusElements, onStartEdit, onCommitEdit, onCancelEdit, onBadgeClick, getNodeCurrentName,
 }: {
   flat: FlatNode & { kind: 'spatial' }
@@ -1110,7 +1189,9 @@ function SpatialRow({
   editingKey: string | null
   editingField: 'Name' | 'LongName' | 'Description' | 'GlobalId'
   onToggle: (key: string) => void
-  onSelect: (id: number, modelId?: string) => void
+  isCursor: boolean
+  /** The event carries Ctrl/Shift; without one it is a plain pick. */
+  onSelect: (row: SelectableRow, e?: React.MouseEvent) => void
   onFocusElements?: (ids: number[], modelId?: string) => void
   onStartEdit: (id: number, field: 'Name' | 'LongName' | 'Description' | 'GlobalId', modelId?: string) => void
   onCommitEdit: (id: number, field: 'Name' | 'LongName' | 'Description', old: string, newVal: string, modelId?: string) => void
@@ -1155,7 +1236,7 @@ function SpatialRow({
       expressId={node.expressId}
       globalId={node.globalId}
       displayName={displayName}
-      onSelect={() => onSelect(node.expressId, modelId)}
+      onSelect={() => onSelect(flat)}
       onFocus={() => {
         const ids = collectElementIds(node, decompMap)
         if (ids.length > 0) onFocusElements?.(ids, modelId)
@@ -1167,7 +1248,12 @@ function SpatialRow({
       }
     >
     <div
-      className={`flex items-center gap-1.5 px-2 h-[30px] cursor-pointer select-none group transition-colors
+      id={rowDomId(flat.key)}
+      role="treeitem"
+      aria-selected={isSelected}
+      aria-level={depth + 1}
+      aria-expanded={hasChildren ? isExpanded : undefined}
+      className={`flex items-center gap-1.5 px-2 h-[30px] cursor-pointer select-none group transition-colors ${isCursor ? CURSOR_CLS : ''}
         ${isSelected
           ? 'text-[var(--text)]'
           : 'hover:bg-[var(--surface-2)] text-[var(--text-dim)]'}`}
@@ -1176,7 +1262,7 @@ function SpatialRow({
         opacity: allHidden ? 0.45 : 1,
         backgroundColor: isSelected ? 'color-mix(in srgb, var(--accent) 12%, transparent)' : undefined,
       }}
-      onClick={() => onSelect(node.expressId, modelId)}
+      onClick={(e) => onSelect(flat, e)}
       onDoubleClick={(e) => {
         e.stopPropagation()
         const ids = collectElementIds(node, decompMap)
@@ -1294,13 +1380,15 @@ function SpatialRow({
 // ── Element row ───────────────────────────────────────────────────────────────
 
 function ElementRow({
-  flat, issues, isSelected, onSelect, onFocusElements, onCommitRename,
+  flat, issues, isSelected, isCursor, onSelect, onFocusElements, onCommitRename,
 }: {
   flat: FlatNode & { kind: 'element' }
   /** This model's issue index — never another model's. */
   issues: ModelIssueIndex
   isSelected: boolean
-  onSelect: (id: number, modelId?: string) => void
+  isCursor: boolean
+  /** The event carries Ctrl/Shift; without one it is a plain pick. */
+  onSelect: (row: SelectableRow, e?: React.MouseEvent) => void
   onFocusElements?: (ids: number[], modelId?: string) => void
   onCommitRename: (expressId: number, oldName: string, newName: string) => void
 }) {
@@ -1340,7 +1428,7 @@ function ElementRow({
       expressId={element.expressId}
       globalId={element.globalId}
       displayName={element.name}
-      onSelect={() => onSelect(element.expressId, modelId)}
+      onSelect={() => onSelect(flat)}
       onFocus={() => onFocusElements?.([element.expressId], modelId)}
       onRename={() => { setEditVal(element.name); setEditing(true) }}
       onFixGuid={hasGuidIssue && element.globalId
@@ -1349,7 +1437,11 @@ function ElementRow({
       }
     >
     <div
-      className={`flex items-center gap-1.5 px-2 h-[30px] cursor-pointer select-none group transition-colors
+      id={rowDomId(flat.key)}
+      role="treeitem"
+      aria-selected={isSelected}
+      aria-level={depth + 1}
+      className={`flex items-center gap-1.5 px-2 h-[30px] cursor-pointer select-none group transition-colors ${isCursor ? CURSOR_CLS : ''}
         ${isSelected
           ? 'text-[var(--text)]'
           : 'hover:bg-[var(--surface-2)] text-[var(--text-dim)]'}`}
@@ -1358,7 +1450,7 @@ function ElementRow({
         opacity: isHidden ? 0.4 : 1,
         backgroundColor: isSelected ? 'color-mix(in srgb, var(--accent) 12%, transparent)' : undefined,
       }}
-      onClick={() => !editing && onSelect(element.expressId, modelId)}
+      onClick={(e) => !editing && onSelect(flat, e)}
       onDoubleClick={(e) => { e.stopPropagation(); if (!editing) onFocusElements?.([element.expressId], modelId) }}
     >
       <span className="w-4 shrink-0" />

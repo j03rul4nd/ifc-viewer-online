@@ -81,6 +81,8 @@ export interface SelectedInfo {
   storey: string
   /** Which loaded model this element belongs to. Set by viewer.ts on selection. */
   modelId?: string
+  /** A click in the 3D view, not the echo of a selection made elsewhere. */
+  picked?: boolean
 }
 
 export interface ViewerHandle {

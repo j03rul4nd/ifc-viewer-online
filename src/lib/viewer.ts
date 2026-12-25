@@ -3103,10 +3103,12 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
   /** Core element selection (highlight + selection box + callback), shared by the
    *  public selectElement API and overlay-issue navigation. */
+  let selectRunSeq = 0
   function runSelectElement(expressId: number, modelId?: string): void {
     const targetModel = (modelId && modelObjects.get(modelId)) ?? currentModel
     const targetId    = (modelId && modelObjects.has(modelId)) ? modelId : currentModelId
     if (!targetModel) return
+    const seq = ++selectRunSeq
     void (async () => {
       if (selectedLocalId !== null && selectedModelId !== null) {
         const oldModel = modelObjects.get(selectedModelId)
@@ -3130,6 +3132,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       // An IFC element is now the most recent answer to "what is this?", so the
       // inspector must stop showing a scanned point or an OSM building.
       clearInspectorTarget()
+      // Overtaken by a later pick: reporting this one would undo that one in the tree.
+      if (seq !== selectRunSeq) return
       selectCallback?.({ id: String(expressId), name, type: rawType, storey: '', modelId: targetId ?? undefined })
     })()
   }
@@ -3395,7 +3399,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const rawType = typeMap.get(hit.localId) ?? 'IFCELEMENT'
       const canon   = canonicalType(rawType)
       const name    = `${IFC_DISPLAY_NAMES[canon] ?? prettyType(canon)} #${hit.localId}`
-      const info: SelectedInfo = { id: String(hit.localId), name, type: rawType, storey: '', modelId: hit.modelId }
+      const info: SelectedInfo = { id: String(hit.localId), name, type: rawType, storey: '', modelId: hit.modelId, picked: true }
       selectCallback?.(info)
       return info
     } else {
