@@ -83,12 +83,13 @@ const home = (l) => (l === 'en' ? '/' : `/${l}/`)
 
 /**
  * The query parameters the app reads on any address when it starts.
+ * `go` and `guest` belong to /billing: a payment link with the path mistyped still opens the app.
  * pages-routes.test.ts reads them out of src/ and fails when one is missing here.
  */
 export const APP_PARAMS = [
   'accent', 'analysis', 'analytics', 'asbuilt', 'autoframe', 'bg', 'billing', 'bimo3d', 'by', 'camera', 'compare',
-  'controls', 'demo', 'drawings', 'embed', 'explore', 'file', 'fill', 'find', 'finish', 'flood', 'frag', 'governor',
-  'grid', 'hide', 'home', 'internal', 'invite', 'isolate', 'lang', 'layers', 'lite', 'look', 'map', 'tiles', 'model', 'moon',
+  'controls', 'demo', 'drawings', 'embed', 'explore', 'file', 'fill', 'find', 'finish', 'flood', 'frag', 'go', 'governor',
+  'grid', 'guest', 'hide', 'home', 'internal', 'invite', 'isolate', 'lang', 'layers', 'lite', 'look', 'map', 'tiles', 'model', 'moon',
   'name', 'origin', 'panel', 'panels', 'preview', 'rail', 'ref', 'rule', 'scan', 'scene', 'select', 'shared',
   'sidebar', 'site', 'solar', 'split', 'src', 'stats', 'steel', 'theme', 'toolbar', 'tools', 'tour', 'tree',
   'turntable', 'twin', 'ui', 'url', 'validate', 'view', 'wheel',

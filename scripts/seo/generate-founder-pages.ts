@@ -21,6 +21,7 @@ import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { CSS as CORE_CSS } from './generate-core-landings'
 import { founderOfferOpen } from '../../src/lib/pricing/founder-offer'
 import { founderRedirect } from './founder-offer'
+import { replaceSitemapBlock } from './sitemap-block'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import {
   FOUNDER_BUY, FOUNDER_COPY, FOUNDER_LANGS, HONEYPOT, PAGE_SOURCE, SUBSCRIBE_ENDPOINT, fillFounder, founderPath, type FounderLang,
@@ -294,15 +295,11 @@ ${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${page
   </url>`).join('\n')
 }
 
+/** In its place: the block stays where it is, also when it empties after the closing day. */
 export function updateSitemap(xml: string): string {
-  const x = xml.replace(/\r\n/g, '\n')
-  const a = x.indexOf(SITEMAP_START), b = x.indexOf(SITEMAP_END)
-  const out = a >= 0 && b > a ? x.slice(0, a).replace(/[ \t]*$/, '') + x.slice(b + SITEMAP_END.length).replace(/^\n/, '') : x
   const urls = sitemapBlock()
   const block = `${SITEMAP_START}\n${urls && `${urls}\n`}${SITEMAP_END}\n`
-  // Before the core landings' block, which that generator always moves to the end.
-  const core = out.indexOf('  <!-- core-landings:start')
-  return core >= 0 ? out.slice(0, core) + block + out.slice(core) : out.replace('</urlset>', `${block}</urlset>`)
+  return replaceSitemapBlock(xml.replace(/\r\n/g, '\n'), 'founder-pages', block, { after: 'solution-landings' })
 }
 
 export function main(): void {

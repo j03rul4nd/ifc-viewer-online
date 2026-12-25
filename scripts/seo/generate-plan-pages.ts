@@ -33,6 +33,8 @@ import { FILM_CSS, FILM_SCRIPT, filmFigure } from './pricing/plan-films'
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..')
 const SITE = 'https://www.ifcvieweronline.eu'
+/** Day the content last changed, for the sitemap: change it with the content. A fixed day, so writing the same pages again changes nothing. */
+const LASTMOD = '2026-12-25'
 const LANG_NAME: Record<PricingLang, string> = {
   en: 'English', es: 'Español', de: 'Deutsch', fr: 'Français', pt: 'Português', it: 'Italiano', ca: 'Català', zh: '中文', ja: '日本語', th: 'ไทย',
 }
@@ -362,11 +364,11 @@ track('$pageview');track('pricing_viewed',{plan:'${plan}'});
 document.querySelectorAll('[data-cta]').forEach(function(a){a.addEventListener('click',function(){track('pricing_cta_clicked',{cta:a.dataset.cta,plan:'${plan}'})})});
 })();`
 
-export function planSitemapBlock(lastmod: string): string {
+export function planSitemapBlock(): string {
   return DETAIL_PLANS.flatMap((plan) => PRICING_LANGS.map((l) => [
     '  <url>',
     `    <loc>${SITE}${planPath(l, plan)}</loc>`,
-    `    <lastmod>${lastmod}</lastmod>`,
+    `    <lastmod>${LASTMOD}</lastmod>`,
     '    <changefreq>monthly</changefreq>',
     '    <priority>0.7</priority>',
     ...PRICING_LANGS.map((a) => `    <xhtml:link rel="alternate" hreflang="${a}" href="${SITE}${planPath(a, plan)}" />`),
@@ -374,6 +376,9 @@ export function planSitemapBlock(lastmod: string): string {
     '  </url>',
   ].join('\n'))).join('\n')
 }
+
+export const updateSitemap = (xml: string): string =>
+  replaceSitemapBlock(xml, 'plan-detail', `  <!-- plan-detail:start (scripts/seo/generate-plan-pages.ts) -->\n${planSitemapBlock()}\n  <!-- plan-detail:end -->\n`, { after: 'pricing' })
 
 export function main(): void {
   const out = outDir()
@@ -384,10 +389,7 @@ export function main(): void {
   }
   if (out) { console.log(`plan detail: ${PRICING_LANGS.length * DETAIL_PLANS.length} pages written to ${out}`); return }
   const sm = path.join(ROOT, 'public/sitemap.xml')
-  let xml = readFileSync(sm, 'utf-8')
-  const block = `  <!-- plan-detail:start (scripts/seo/generate-plan-pages.ts) -->\n${planSitemapBlock(new Date().toISOString().slice(0, 10))}\n  <!-- plan-detail:end -->\n`
-  xml = replaceSitemapBlock(xml, 'plan-detail', block, { after: 'pricing' })
-  writeFileSync(sm, xml)
+  writeFileSync(sm, updateSitemap(readFileSync(sm, 'utf-8')))
   console.log(`plan detail: ${PRICING_LANGS.length * DETAIL_PLANS.length} pages written`)
 }
 

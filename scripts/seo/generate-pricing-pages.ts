@@ -48,6 +48,8 @@ import { replaceSitemapBlock } from './sitemap-block'
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..')
 const SITE = 'https://www.ifcvieweronline.eu'
+/** Day the content last changed, for the sitemap: change it with the content. A fixed day, so writing the same pages again changes nothing. */
+const LASTMOD = '2026-12-25'
 
 // The validator landing in each language (its own hreflang set, public/<lang>/…).
 const VALIDATOR: Record<PricingLang, string> = {
@@ -1067,11 +1069,11 @@ if(tw){var twIn=tw.querySelector('input[type="email"]'),twBtn=tw.querySelector('
 
 // ── Write ─────────────────────────────────────────────────────────────────────
 
-export function sitemapBlock(lastmod: string): string {
+export function sitemapBlock(): string {
   return PRICING_LANGS.map((l) => [
     '  <url>',
     `    <loc>${SITE}${pricingPath(l)}</loc>`,
-    `    <lastmod>${lastmod}</lastmod>`,
+    `    <lastmod>${LASTMOD}</lastmod>`,
     '    <changefreq>monthly</changefreq>',
     '    <priority>0.8</priority>',
     ...PRICING_LANGS.map((a) => `    <xhtml:link rel="alternate" hreflang="${a}" href="${SITE}${pricingPath(a)}" />`),
@@ -1079,6 +1081,9 @@ export function sitemapBlock(lastmod: string): string {
     '  </url>',
   ].join('\n')).join('\n')
 }
+
+export const updateSitemap = (xml: string): string =>
+  replaceSitemapBlock(xml, 'pricing', `  <!-- pricing:start (scripts/seo/generate-pricing-pages.ts) -->\n${sitemapBlock()}\n  <!-- pricing:end -->\n`)
 
 export function main(): void {
   const out = outDir()
@@ -1089,10 +1094,7 @@ export function main(): void {
   }
   if (out) { console.log(`pricing: ${PRICING_LANGS.length} pages written to ${out}`); return }
   const sm = path.join(ROOT, 'public/sitemap.xml')
-  let xml = readFileSync(sm, 'utf-8')
-  const block = `  <!-- pricing:start (scripts/seo/generate-pricing-pages.ts) -->\n${sitemapBlock(new Date().toISOString().slice(0, 10))}\n  <!-- pricing:end -->\n`
-  xml = replaceSitemapBlock(xml, 'pricing', block)
-  writeFileSync(sm, xml)
+  writeFileSync(sm, updateSitemap(readFileSync(sm, 'utf-8')))
   console.log(`pricing: ${PRICING_LANGS.length} pages written`)
 }
 

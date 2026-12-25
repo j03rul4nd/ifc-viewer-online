@@ -2,7 +2,10 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { afterAll, describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it, vi } from 'vitest'
+import { updateSitemap as founderSitemap } from './generate-founder-pages'
+import { updateSitemap as planSitemap } from './generate-plan-pages'
+import { updateSitemap as pricingSitemap } from './generate-pricing-pages'
 import { requireSalePages, SALE_PAGES } from './sale-pages'
 
 const ROOT = resolve(__dirname, '../..')
@@ -37,6 +40,11 @@ describe('the pages in the tree and the build', () => {
   })
   it('the committed pages are the ones for billing off', () => {
     expect(() => requireSalePages({}, join(ROOT, 'public'))).not.toThrow()
+  })
+  it('writing the pages again, on any day, leaves the sitemap as it is', () => {
+    const xml = readFileSync(join(ROOT, 'public/sitemap.xml'), 'utf8').replace(/\r\n/g, '\n')
+    vi.useFakeTimers({ now: new Date('2027-01-02T12:00:00Z'), toFake: ['Date'] })
+    try { expect(founderSitemap(planSitemap(pricingSitemap(xml))) === xml).toBe(true) } finally { vi.useRealTimers() }
   })
   // Loading the whole config here takes half a minute, so its text is read.
   it('the build asks before it starts, with its own env', () => {

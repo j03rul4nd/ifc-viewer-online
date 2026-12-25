@@ -63,7 +63,7 @@ describe('plan detail pages', () => {
   })
 
   it('sitemap lists every page with alternates', () => {
-    const xml = planSitemapBlock('2026-12-06')
+    const xml = planSitemapBlock()
     expect(xml.match(/<loc>/g)?.length).toBe(PRICING_LANGS.length * DETAIL_PLANS.length)
   })
 })
