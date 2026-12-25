@@ -9,6 +9,7 @@ import resourcesToBackend from 'i18next-resources-to-backend'
 
 import { SUPPORTED_LOCALES, DEFAULT_LOCALE } from './registry'
 import { isPinnedDefaultPath } from './pinnedDefault'
+import { billingLanguage } from '../lib/billing/billing-lang'
 
 // '/' and '/delivery/' are served in English; they ignore stored and browser
 // languages (see pinnedDefault.ts) and do not overwrite the stored choice.
@@ -17,6 +18,10 @@ import { isPinnedDefaultPath } from './pinnedDefault'
 const PINNED_DEFAULT = typeof window !== 'undefined'
   && isPinnedDefaultPath(window.location.pathname)
   && !window.location.hash.includes('report=')
+
+// Buying, and coming back from it, stay in the language of the page the buyer came
+// from. Like the pinned pages, that does not overwrite the stored choice.
+const PURCHASE = typeof window === 'undefined' ? null : billingLanguage(window.location)
 
 /** `resources`: the English texts in the bundle. `load`: fetches any other. */
 export function initI18n(resources: ResourceLanguage, load: (language: string, namespace: string) => Promise<unknown>): void {
@@ -29,6 +34,7 @@ export function initI18n(resources: ResourceLanguage, load: (language: string, n
     .init({
       // EN is pre-bundled — no async fetch needed for the default locale.
       resources: { [DEFAULT_LOCALE]: resources },
+      ...(PURCHASE ? { lng: PURCHASE } : {}),
 
       // REQUIRED when mixing pre-bundled resources with a lazy-load backend.
       // Without this flag, i18next's loadResources() short-circuits to a no-op
@@ -58,7 +64,7 @@ export function initI18n(resources: ResourceLanguage, load: (language: string, n
         lookupQuerystring:  'lang',
         lookupFromPathIndex: 0,
         lookupLocalStorage: 'ifc-locale',
-        caches:             PINNED_DEFAULT ? [] : ['localStorage'],
+        caches:             PINNED_DEFAULT || PURCHASE ? [] : ['localStorage'],
       },
       fallbackLng:   DEFAULT_LOCALE,
       supportedLngs: SUPPORTED_LOCALES,

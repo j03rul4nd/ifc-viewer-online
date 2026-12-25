@@ -195,7 +195,7 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
       ? founderOffer({ ...order, interval: 'year' }, founder) : null
   ), [order, founder])
 
-  const signInHref = `/sign-in?redirect_url=${encodeURIComponent(billingBuyUrl(order))}`
+  const signInHref = `/sign-in?redirect_url=${encodeURIComponent(billingBuyUrl(order, { lang }))}`
   const signedIn = status === 'signed-in' && !!getToken
   const guest = (status === 'anonymous' || (status === 'loading' && tired)) && order.plan === 'pro' && isBillingEnabled()
 

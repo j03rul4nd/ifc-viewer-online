@@ -118,7 +118,7 @@ describe('founder offer', () => {
 
 describe('go=1', () => {
   it('is for Pro only, and the short links are the same address', () => {
-    for (const interval of ['month', 'year'] as const) expect(billingBuyUrl({ plan: 'pro', interval }, { go: true })).toBe(proGoUrl(interval))
+    for (const interval of ['month', 'year'] as const) expect(billingBuyUrl({ plan: 'pro', interval }, { go: true, lang: 'ja' })).toBe(proGoUrl(interval, 'ja-JP'))
     expect(billingBuyUrl({ plan: 'project', interval: 'year' }, { go: true })).not.toContain('go=')
     expect(wantsAutoStart('?plan=pro&interval=year&go=1')).toBe(true)
     expect(wantsAutoStart('?plan=pro&interval=year')).toBe(false)

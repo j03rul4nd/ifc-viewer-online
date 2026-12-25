@@ -68,7 +68,7 @@ function FounderList({ lang }: { lang: string }) {
         </div>
         <div className="lg:col-span-6 flex flex-col justify-center">
           {buy ? (
-            <a href={proGoUrl('year')} rel="nofollow" data-testid="home-founder-buy"
+            <a href={proGoUrl('year', l)} rel="nofollow" data-testid="home-founder-buy"
               className="self-start inline-flex items-center h-11 px-5 rounded-[10px] bg-[var(--accent)] text-[var(--accent-contrast)] text-[14px] font-semibold no-underline hover:brightness-90">
               {buy.cta}
             </a>

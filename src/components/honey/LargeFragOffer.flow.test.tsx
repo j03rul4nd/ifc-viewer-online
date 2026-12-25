@@ -81,7 +81,7 @@ describe('what each person is offered', () => {
     await show(300)
     expect(host.textContent).toContain('large.buy €29 20 600 150')
     const a = host.querySelector<HTMLAnchorElement>('[data-testid="large-buy"]')!
-    expect([a.getAttribute('href'), a.target]).toEqual(['/billing/buy?plan=pro&interval=month&go=1&from=large_file', '_blank'])
+    expect([a.getAttribute('href'), a.target]).toEqual(['/billing/buy?plan=pro&interval=month&go=1&lang=en&from=large_file', '_blank'])
   })
 
   it('it shows whatever was closed before, is the notice of the session, and says who saw it and clicked', async () => {

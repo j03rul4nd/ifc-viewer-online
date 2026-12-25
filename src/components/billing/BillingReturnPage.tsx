@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
+import { rememberBillingLang } from '../../lib/billing/billing-lang'
 import { claimPurchase, getCredits, getEntitlement, getGuestSession, getSubscription, type SubscriptionSummary } from '../../lib/cloud/account-client'
 import {
   PORTAL_SNAPSHOT_KEY, describePortalReturn, isApiPlan, parseReturnParams,
@@ -84,6 +85,9 @@ export default function BillingPage(props: Props) {
   // Moves between the two pages stay inside this chunk (pushState + popstate,
   // which both pages follow); anything else goes through the app's router.
   const { onNavigate } = props
+  // For the way back from Stripe, a reload and signing in halfway.
+  const { i18n } = useTranslation('billing')
+  useEffect(() => { rememberBillingLang(i18n.language || 'en') }, [i18n.language])
   const navigate = useCallback((to: string) => {
     if (to.startsWith('/billing/')) {
       history.pushState(null, '', to)

@@ -155,7 +155,7 @@ export default function LargeFragOffer({ file, source }: { file: File; source: L
         <p role={noneLeft ? 'status' : undefined}>{t(band === '<=150' ? 'large.buyMore' : 'large.buy', values)}</p>
         <div className="flex flex-wrap items-center gap-2">
           {/* A new tab: this one keeps the notice and the chosen file. */}
-          <a href={proGoUrl('month', 'large_file')} target="_blank" rel="noopener nofollow" data-testid="large-buy" className={main}
+          <a href={proGoUrl('month', i18n.language || 'en', 'large_file')} target="_blank" rel="noopener nofollow" data-testid="large-buy" className={main}
             onClick={() => { setBuying(true); setResult(null); notice('clicked') }}>{t('large.buyCta')}</a>
           {buying && signedIn && (
             <button type="button" disabled={access.checking} className={quiet}

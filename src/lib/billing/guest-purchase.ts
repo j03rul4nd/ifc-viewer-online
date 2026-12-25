@@ -1,6 +1,8 @@
 // ─── billing/guest-purchase.ts ────────────────────────────────────────────────
 // What this device remembers of Pro bought without an account, so nobody pays
-// twice: that payment was opened or done, and when. No email, no token, no id.
+// twice: that payment was opened or done, when, and in which language. No email, no token, no id.
+
+import { readBillingLang } from './billing-lang'
 
 export const GUEST_PURCHASE_KEY = 'ifc.billing.guest'
 export const GUEST_PURCHASE_TTL_MS = 30 * 24 * 60 * 60 * 1000
@@ -31,7 +33,8 @@ export function guestPurchaseIsOpen(now = Date.now()): boolean {
 /** `started` never replaces `paid`. */
 export function noteGuestPurchase(state: GuestPurchase, now = Date.now()): void {
   if (state === 'started' && readGuestPurchase(now) === 'paid') return
-  try { localStorage.setItem(GUEST_PURCHASE_KEY, JSON.stringify({ state, at: now })) } catch { /* private mode */ }
+  const lang = readBillingLang()
+  try { localStorage.setItem(GUEST_PURCHASE_KEY, JSON.stringify({ state, at: now, ...(lang ? { lang } : {}) })) } catch { /* private mode */ }
 }
 
 /** Claimed, or (only what was `started`) canceled. */

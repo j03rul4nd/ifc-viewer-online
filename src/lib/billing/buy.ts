@@ -31,12 +31,14 @@ export function parseBuyParams(search: string): CheckoutOrder {
 /**
  * The URL of the buy page for an order (company names never go in a URL).
  * `go`: payment opens by itself (Pro only; the other plans need an account).
+ * `lang`: the language of the page with the link; inside the app the screen keeps its own.
  */
-export function billingBuyUrl(order: CheckoutOrder, opts: { go?: boolean } = {}): string {
+export function billingBuyUrl(order: CheckoutOrder, opts: { go?: boolean; lang?: string } = {}): string {
   const p = new URLSearchParams({ plan: order.plan })
   if (order.plan === 'pro' || order.plan === 'project') p.set('interval', order.interval)
   if (order.plan === 'report') p.set('pack', order.pack)
   if (opts.go && order.plan === 'pro') p.set('go', '1')
+  if (opts.lang) p.set('lang', opts.lang.slice(0, 2))
   return `${BILLING_BUY_PATH}?${p.toString()}`
 }
 

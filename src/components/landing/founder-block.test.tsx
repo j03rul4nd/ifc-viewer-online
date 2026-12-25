@@ -16,7 +16,7 @@ describe('home founder block', () => {
     expect(off).not.toContain('/billing/buy')
     vi.stubEnv('VITE_BILLING_ENABLED', 'true')
     const on = renderToStaticMarkup(<FounderListSection lang={l} />)
-    expect(on).toContain('href="/billing/buy?plan=pro&amp;interval=year&amp;go=1"')
+    expect(on).toContain(`href="/billing/buy?plan=pro&amp;interval=year&amp;go=1&amp;lang=${l}"`)
     expect(on).not.toContain('type="email"')
     expect(on).not.toMatch(/\{\w{1,2}\}/)
   })

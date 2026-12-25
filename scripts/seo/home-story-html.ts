@@ -122,7 +122,7 @@ export function founderHtml(lang: string): string {
   const buy = BUY_ONLINE ? FOUNDER_BUY[l] : null
   return `${FOUNDER_HIDE}<section id="founder-list" data-founder><h2>${esc(fillFounder((buy ?? f).title, l, BUY_ONLINE))}</h2><p>${esc(fillFounder((buy ?? f).body, l, BUY_ONLINE))}</p>` +
     `<ul>${f.points.map((p) => `<li>${esc(fillFounder(p, l, BUY_ONLINE))}</li>`).join('')}</ul>` +
-    `<p>${buy ? `<a href="${esc(proGoUrl('year'))}" rel="nofollow">${esc(buy.cta)}</a> · ` : ''}<a href="${SITE}${founderPath(l)}">${esc(buy ? buy.label : f.more)}</a></p></section>`
+    `<p>${buy ? `<a href="${esc(proGoUrl('year', l))}" rel="nofollow">${esc(buy.cta)}</a> · ` : ''}<a href="${SITE}${founderPath(l)}">${esc(buy ? buy.label : f.more)}</a></p></section>`
 }
 
 /** The last section: one line and where to start. */

@@ -74,7 +74,7 @@ function Cta({ plan, label }: { plan: PlanKey; label?: string }) {
   if (isBillingEnabled()) {
     // Pro is bought here; Project and the API start with a call.
     return (
-      <a href={plan === 'pro' ? proGoUrl('month') : '/call'} rel="nofollow" data-plan-cta={plan} onClick={() => trackPricingIntent({ kind: 'plan', item: plan, surface: 'plans_page' })}
+      <a href={plan === 'pro' ? proGoUrl('month', 'en') : '/call'} rel="nofollow" data-plan-cta={plan} onClick={() => trackPricingIntent({ kind: 'plan', item: plan, surface: 'plans_page' })}
         className="inline-flex items-center h-[38px] px-4 rounded-[8px] text-[13.5px] font-medium no-underline bg-[var(--accent)] text-[var(--accent-contrast)] hover:brightness-110">
         {label ?? (plan === 'pro' ? 'Get Pro' : `Book a call about ${planDef(plan).name}`)}
       </a>
