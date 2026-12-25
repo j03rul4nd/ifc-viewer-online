@@ -1559,8 +1559,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (!placement) return null
     const polys = takenPolygons()
     if (polys.length === 0) return null
-    const grown = polys.map((poly) => expandPolygon(poly, 1.5 * metresToNormalized(placement!.lat)))
-    return (nx, ny) => grown.some((g) => pointInPolygon({ x: nx, y: ny }, g))
+    const grown = polys.map((poly) => ringTester(expandPolygon(poly, 1.5 * metresToNormalized(placement!.lat))))
+    return (nx, ny) => grown.some((inside) => inside(nx, ny))
   }
   function modelExclusion(forTrees = false): ((nx: number, ny: number) => boolean) | null {
     // Trees never grow through the model, whether or not the context around
@@ -1576,17 +1576,16 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // The garden is a house's: a stair in a pavement keeps the trees of its street.
     const low = modelGrounds.length > 0 && modelGrounds.every((g) => g.ground.topM < 4.5)
     if (!forTrees || low) {
-      const grown = polys.map((poly) => expandPolygon(poly, (low ? 1 : DEFAULT_MARGIN_M * 2) * mToN))
-      return (nx, ny) => grown.some((g) => pointInPolygon({ x: nx, y: ny }, g))
+      const grown = polys.map((poly) => ringTester(expandPolygon(poly, (low ? 1 : DEFAULT_MARGIN_M * 2) * mToN)))
+      return (nx, ny) => grown.some((inside) => inside(nx, ny))
     }
     // T-365: a hard 15 m ring still left the house sunk in a wood. Trees now
     // keep 22 m clear and then thin out gradually to 58 m, so the house stands
     // in an open garden that blends into the wood instead of a cut-out hole.
-    const rings = TREE_GARDEN_RINGS_M.map(([m, keep]) => ({ keep, polys: polys.map((poly) => expandPolygon(poly, m * mToN)) }))
+    const rings = TREE_GARDEN_RINGS_M.map(([m, keep]) => ({ keep, polys: polys.map((poly) => ringTester(expandPolygon(poly, m * mToN))) }))
     return (nx, ny) => {
-      const p = { x: nx, y: ny }
       for (const r of rings) {
-        if (!r.polys.some((g) => pointInPolygon(p, g))) continue
+        if (!r.polys.some((inside) => inside(nx, ny))) continue
         if (r.keep <= 0) return true
         // Stable per position: a tree that survives keeps surviving.
         return variate(`${Math.round(nx / mToN)},${Math.round(ny / mToN)}`, 41) > r.keep
