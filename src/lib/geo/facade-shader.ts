@@ -24,8 +24,9 @@
 // reflect the sky instead of reading as grey paint.
 
 import * as THREE from 'three'
+import { OPEN_PARS, OPEN_UNIFORMS } from './city-openness'
 import type { SurfaceSun } from './surface-shaders'
-import type { BuildingFinish, LightPreset } from './map-look'
+import { groundLight, skyFill, sunLight, type BuildingFinish, type LightPreset } from './map-look'
 
 // ── The look (map-look.ts) ────────────────────────────────────────────────────
 // Module-level uniforms, shared by every facade material: there is one city on
@@ -39,13 +40,11 @@ const LOOK_UNIFORMS = {
   uGlowColor: { value: new THREE.Color('#ffd9a0') },
   /** What the light preset does to an UNLIT surface (simple detail). */
   uLightTint: { value: new THREE.Color(1, 1, 1) },
-  /** The same for an unlit FACADE: that light with most of its colour out. */
-  uFacadeTint: { value: new THREE.Color(1, 1, 1) },
   /** World Y of the map's ground — where the street-level wash starts. */
   uGroundY: { value: 0 },
   /** Towards the sun, world axes: what shades the UNLIT facades (simple, far cells). */
   uSunDir: { value: new THREE.Vector3(-0.38, 0.74, 0.55) },
-  /** That light's colour on a face that meets it, and on one that does not. */
+  /** The sun on a face that meets it, and the sky on one that does not: the light the lit city is in. */
   uKeyShade: { value: new THREE.Color(1, 1, 1) },
   uSkyShade: { value: new THREE.Color(1, 1, 1) },
 }
@@ -77,13 +76,14 @@ const NIGHT_WASH_GLSL = /* glsl */ `
   float lookNightWash() {
     if (uWindowGlow <= 0.0 || abs(vLookN.y) >= 0.5) return 0.0;
     float hy = vLookPos.y - uGroundY;
-    float wash = (1.0 - smoothstep(0.0, 6.0, hy)) * step(-0.5, hy) * 0.32;
+    float k = clamp(1.0 - hy / 8.5, 0.0, 1.0);
+    float wash = k * k * step(-0.5, hy) * 0.17;
     if (vTopH > 0.0) {
       float landmark = smoothstep(40.0, 80.0, vTopH);
       float rel = clamp(hy / vTopH, 0.0, 1.0);
-      wash += landmark * (0.10 + 0.28 * smoothstep(0.72, 0.98, rel));
+      wash += landmark * 0.10 * smoothstep(0.86, 0.99, rel);
     } else {
-      wash += smoothstep(35.0, 90.0, hy) * 0.22;
+      wash += smoothstep(35.0, 90.0, hy) * 0.03;
     }
     return wash;
   }
@@ -109,30 +109,21 @@ const NIGHT_WASH_FRAG_DECL = /* glsl */ `
 `
 
 /** Point every facade at a finish and a light preset. Instant: uniforms only. */
-export function setFacadeLook(finish: BuildingFinish, light: LightPreset): void {
+export function setFacadeLook(finish: BuildingFinish, light: LightPreset, sunAltitudeDeg = light.sunAltitude): void {
   LOOK_UNIFORMS.uFinishTint.value.set(finish.tint)
   LOOK_UNIFORMS.uFinishMix.value = finish.tintMix
   LOOK_UNIFORMS.uFinishRelief.value = finish.relief
   LOOK_UNIFORMS.uWindowGlow.value = light.windowGlow
   LOOK_UNIFORMS.uGlowColor.value.set(light.glowColor)
-  LOOK_UNIFORMS.uLightTint.value.set(light.groundTint)
-  // Lit walls under a moon are grey, not blue: the ground's tint is meant for a
-  // painted map, and whole it turned the far city into a sea behind the near one.
-  const t = LOOK_UNIFORMS.uLightTint.value
-  const grey = 0.2126 * t.r + 0.7152 * t.g + 0.0722 * t.b
-  LOOK_UNIFORMS.uFacadeTint.value.copy(t).lerp(new THREE.Color(grey, grey, grey), 0.6)
-  // Only the HUE of the key and of the sky, a quarter of it: enough for a warm
-  // side and a cool side, never a second tint. The key also carries how strong
-  // this light is, so a moon does not model the city like a noon sun.
-  LOOK_UNIFORMS.uKeyShade.value.copy(hueOnly(light.keyColor, 0.25)).multiplyScalar(Math.min(1, light.keyIntensity / 3))
-  LOOK_UNIFORMS.uSkyShade.value.copy(hueOnly(light.sky.horizon, 0.22))
-}
-
-/** A colour's hue at luminance 1, mixed towards white by `amount`. */
-function hueOnly(hex: string, amount: number): THREE.Color {
-  const c = new THREE.Color(hex)
-  const lum = Math.max(1e-3, 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b)
-  return c.multiplyScalar(1 / lum).lerp(new THREE.Color(1, 1, 1), 1 - amount)
+  // By day a plain surface gets the light it stands in; after dark the preset's own
+  // tint, which was mixed by eye with the lamps that are not in any sum.
+  const day = Math.min(1, Math.max(0, (1 - light.windowGlow) * 1.45))
+  LOOK_UNIFORMS.uLightTint.value.set(light.groundTint).lerp(new THREE.Color(...groundLight(light, sunAltitudeDeg)), day)
+  // After dark the lit city also gets what its lamps throw back, which is in no sum: set
+  // by eye so the near district does not end in a dark ring.
+  const after = 1 + 0.8 * light.windowGlow * light.windowGlow
+  LOOK_UNIFORMS.uKeyShade.value.setRGB(...sunLight(light, sunAltitudeDeg)).multiplyScalar(after)
+  LOOK_UNIFORMS.uSkyShade.value.setRGB(...skyFill(light)).multiplyScalar(after)
 }
 
 /**
@@ -145,7 +136,7 @@ function hueOnly(hex: string, amount: number): THREE.Color {
 export function createUnlitFacadeMaterial(): THREE.MeshBasicMaterial {
   const material = new THREE.MeshBasicMaterial({ vertexColors: true })
   material.name = 'facade-unlit'
-  material.customProgramCacheKey = () => 'facade-unlit-look-3'
+  material.customProgramCacheKey = () => 'facade-unlit-look-9'
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, LOOK_UNIFORMS)
     const token = '#include <color_fragment>'
@@ -157,6 +148,7 @@ export function createUnlitFacadeMaterial(): THREE.MeshBasicMaterial {
         #include <common>
         ${NIGHT_WASH_VERTEX_DECL}
         uniform vec3 uSunDir;
+        uniform float uGroundY;
         uniform vec3 uKeyShade;
         uniform vec3 uSkyShade;
         varying vec3 vSunShade;
@@ -171,21 +163,31 @@ export function createUnlitFacadeMaterial(): THREE.MeshBasicMaterial {
           float baked = abs(normal.z) < 0.5
             ? 0.42 + 0.48 * max(0.0, dot(normal.xy, vec2(-0.707, 0.707))) : 0.86;
           float key = max(0.0, dot(vLookN, uSunDir));
-          // A roof sees the whole sky; a wall half of it.
-          float skyFill = 0.46 + 0.30 * max(0.0, vLookN.y);
-          vSunShade = (uSkyShade * skyFill + uKeyShade * key * 0.5) / baked;
+          // A roof sees the whole sky; a wall half of it, and less the lower it
+          // stands between its neighbours.
+          float deep = 1.0 - clamp((vLookPos.y - uGroundY) / 22.0, 0.0, 1.0);
+          float seen = mix(0.92 - 0.42 * deep * deep, 1.0, max(0.0, vLookN.y));
+          // Nothing here casts a shadow, and with every wall in full sun the far city was a
+          // pale rim round the near one. In a street of ordinary width the sun comes down
+          // the wall only so far: below that the houses opposite have it.
+          float line = max(0.0, 17.0 - 16.0 * uSunDir.y / max(0.05, length(uSunDir.xz)));
+          float reached = line > 0.0 ? 0.2 + 0.8 * smoothstep(line - 9.0, line + 7.0, vLookPos.y - uGroundY) : 1.0;
+          key *= mix(reached, 0.94, max(0.0, vLookN.y));
+          vSunShade = (uSkyShade * seen + uKeyShade * key) / baked;
         }
       `)
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', /* glsl */ `
         #include <common>
         varying vec3 vSunShade;
+        uniform vec3 uLightTint;
+        // The snow that lies on roofs (ski-ground-shader) knows it by this name.
+        #define uFacadeTint uLightTint
         uniform vec3 uFinishTint;
         uniform float uFinishMix;
         uniform float uFinishRelief;
         uniform float uWindowGlow;
         uniform vec3 uGlowColor;
-        uniform vec3 uFacadeTint;
         ${NIGHT_WASH_FRAG_DECL}
         ${NIGHT_WASH_GLSL}
         float lookHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -193,27 +195,29 @@ export function createUnlitFacadeMaterial(): THREE.MeshBasicMaterial {
       .replace(token, /* glsl */ `
         #include <color_fragment>
         {
-          diffuseColor.rgb *= vSunShade;
           float lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-          float relief = mix(1.0, clamp(lum / 0.42, 0.3, 1.5), uFinishRelief);
-          vec3 c = mix(diffuseColor.rgb, uFinishTint * relief, uFinishMix) * uFacadeTint;
+          float relief = mix(1.0, clamp(sqrt(lum / 0.36), 0.45, 1.3), uFinishRelief);
+          vec3 c = mix(diffuseColor.rgb, uFinishTint * relief * 0.62, uFinishMix) * vSunShade;
 
           // Lit windows at night. Simple detail has no fabric to tell where
           // the openings are, so a window grid is laid on every WALL (never a
           // roof) in world metres: storeys of 3.1 m, bays of 3.2 m, about half
-          // the panes lit at random. Free by day: uWindowGlow is 0.
+          // the panes lit at random. By day the same panes are dark glass: without
+          // them the far city was grey boxes behind a line where the near one ends.
           float win = 0.0;
-          if (uWindowGlow > 0.0 && abs(vLookN.y) < 0.5) {
+          if (abs(vLookN.y) < 0.5) {
             vec2 along = normalize(vec2(-vLookN.z, vLookN.x));
             vec2 g = vec2(dot(vLookPos.xz, along) / 3.2, vLookPos.y / 3.1);
             vec2 cell = floor(g);
             vec2 f = fract(g);
-            float pane = step(0.28, f.x) * step(f.x, 0.72) * step(0.3, f.y) * step(f.y, 0.78);
+            float pane = step(0.33, f.x) * step(f.x, 0.67) * step(0.2, f.y) * step(f.y, 0.76);
             float lit = step(0.5, lookHash(cell + floor(vLookPos.xz * 0.05)));
             // When a cell is smaller than a couple of pixels the pattern
             // would shimmer: fade to its average density instead.
             float fine = clamp(max(fwidth(g.x), fwidth(g.y)) * 1.5 - 0.6, 0.0, 1.0);
             win = mix(pane * lit, 0.05, fine);
+            float glass = mix(pane, 0.19, fine) * step(0.5, vLookPos.y - uGroundY);
+            c = mix(c, c * vec3(0.30, 0.33, 0.37), glass * 0.85);
           }
           // No luminance glow here: simple-detail buildings are flat colours,
           // so a dark-painted block would read as one huge lit window.
@@ -251,16 +255,15 @@ const GLASS_ROUGHNESS = 0.22
  * wall. Glazing is baked at roughly half the wall's brightness, so the midpoint
  * between them is the natural split.
  */
-const GLASS_BELOW = 0.34
+const GLASS_BELOW = 0.13
 /**
  * Luminance band that counts as a WINDOW for night glow. Much darker than
  * GLASS_BELOW: that one only steers roughness, where a wall read as slightly
  * glossy costs nothing; for glow the same mistake lit whole Barcelona facades
- * orange (their render sits ~0.25 linear, under GLASS_BELOW). Glazing bands
- * are baked at about half the wall — 0.05–0.12 — so the window is below 0.13.
+ * orange. The bands are baked at about half the wall, and brick is dark itself.
  */
-const GLOW_LUMA_LOW = 0.05
-const GLOW_LUMA_HIGH = 0.13
+const GLOW_LUMA_LOW = 0.02
+const GLOW_LUMA_HIGH = 0.055
 
 /**
  * Lit facades. One material for the whole neighbourhood — the buildings are a
@@ -273,13 +276,17 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
     roughness: WALL_ROUGHNESS,
   })
   material.name = 'facade-lit'
-  material.customProgramCacheKey = () => 'facade-lit-look-5'
+  material.customProgramCacheKey = () => 'facade-lit-look-11'
+  // 1 when the wall's metres come as small integers (geometry-pack LAYOUT), 0 as floats.
+  const units = { value: 0 }
+  material.userData.facadeUnits = units
 
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uGlassRoughness = { value: GLASS_ROUGHNESS }
     shader.uniforms.uWallRoughness = { value: WALL_ROUGHNESS }
     shader.uniforms.uGlassBelow = { value: GLASS_BELOW }
-    Object.assign(shader.uniforms, LOOK_UNIFORMS)
+    Object.assign(shader.uniforms, LOOK_UNIFORMS, OPEN_UNIFORMS)
+    shader.uniforms.uFacadeUnits = units
 
     const emissiveToken = '#include <emissivemap_fragment>'
     if (!shader.fragmentShader.includes(emissiveToken)) {
@@ -310,6 +317,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
         attribute vec4 aFacA;
         attribute vec4 aFacB;
         attribute vec4 aFacC;
+        uniform float uFacadeUnits;
         varying vec4 vFacA;
         varying vec4 vFacB;
         varying vec4 vFacC;
@@ -317,7 +325,9 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
       `)
       .replace('#include <begin_vertex>', /* glsl */ `
         #include <begin_vertex>
-        vFacA = aFacA; vFacB = aFacB; vFacC = aFacC;
+        vFacA = aFacA * mix(1.0, 0.01, uFacadeUnits);
+        vFacB = aFacB * mix(1.0, 1.0 / 1024.0, uFacadeUnits);
+        vFacC = aFacC * mix(vec4(1.0), vec4(1.0, 1.0, 1.0, 32.0), uFacadeUnits);
         ${NIGHT_WASH_VERTEX_MAIN}
       `)
 
@@ -338,6 +348,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
         varying vec4 vFacA;
         varying vec4 vFacB;
         varying vec4 vFacC;
+        ${OPEN_PARS}
         float facHash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
         // Share of a pixel of width w that [-hw, hw] covers around x. The width
         // is handed in: taking fwidth of a REPEATED coordinate spikes at every
@@ -354,6 +365,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
         float facRough = -1.0;
         float facGlow = 0.0;   // 1 where a pane is lit from inside (night)
         float facGlass = 0.0;  // 1 where the sky shows in a pane
+        vec3 facLamp = vec3(1.0); // what the light behind a pane does to the look's own
         if (vFacB.y > 0.0) {
           float u = vFacA.x, h = vFacA.y, L = vFacA.z, top = vFacA.w;
           float G = vFacB.x, S = vFacB.y, bw = vFacB.z, ww = vFacB.w;
@@ -366,7 +378,8 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
           // BOTH ARE READ BACK AS INTEGERS: an interpolated constant is only
           // constant to the last few bits, and the hash below multiplies those
           // bits by 43758 — that was the speckle on every pane.
-          float kind = floor(vFacC.w);                  // 0 windows, 1 balconies, 2 curtain wall
+          float code = floor(vFacC.w), style = floor(code / 8.0);
+          float kind = code - 8.0 * style;              // 0 windows, 1 balconies, 2 curtain wall; 3 more for a mountain house
           float seed = floor(fract(vFacC.w) * 256.0);
           // A mountain house (alpine-houses): 3 more, a stone foot and boards over it.
           bool alpine = kind > 2.5;
@@ -394,7 +407,26 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
           // Forty years of sun and rain: slow, wide and faint, never a texture.
           col *= 1.0 + 0.028 * sin(u * 0.41 + seed + 1.7 * sin(h * 0.27 + seed)) * sin(h * 0.33 + seed * 0.7) + 0.015 * sin(u * 1.3 + h * 0.21 + seed * 2.0);
           // The ground floor is stone or a darker render, on a plinth.
-          if (h < G) col *= 0.93;
+          float based = kind < 2.0 ? step(0.45, facHash(vec3(seed, 1.0, 6.0))) : 0.0;
+          if (h < G) col *= mix(0.95, 0.80, based);
+          // What it is built of, at arm's length and gone within a street: courses of
+          // brick on a red wall, blocks on a stone base. Each is its own mean from afar.
+          float close = max(wu, wh);
+          if (close < 0.16 && wall.r > wall.b * 2.1) {
+            float fine = 1.0 - smoothstep(0.012, 0.04, close), rows = 1.0 - smoothstep(0.05, 0.16, close);
+            float course = floor(h / 0.075);
+            vec2 q = vec2(u / 0.25 + 0.5 * mod(course, 2.0), h / 0.075);
+            vec2 c = abs(fract(q) - 0.5);
+            col *= 1.0 + 0.30 * fine * (facHash(vec3(floor(q.x), course, seed)) - 0.5);
+            col = mix(col, vec3(0.42, 0.39, 0.35) * 0.9, 0.55 * fine * max(facCover((c.x - 0.5) * 0.25, 0.006, wu), facCover((c.y - 0.5) * 0.075, 0.006, wh)));
+            col *= 1.0 + 0.10 * rows * (facHash(vec3(floor(h / 0.6), floor(u / 1.4), seed)) - 0.5);
+          } else if (h < G && based > 0.5 && close < 0.30) {
+            float seen = 1.0 - smoothstep(0.06, 0.30, close), course = floor(h / 0.46);
+            vec2 q = vec2(u / 0.95 + 0.5 * mod(course, 2.0), h / 0.46);
+            vec2 c = abs(fract(q) - 0.5);
+            col *= 1.0 + 0.09 * seen * (facHash(vec3(floor(q.x), course, seed + 4.0)) - 0.5);
+            col *= 1.0 - 0.26 * seen * max(facCover((c.x - 0.5) * 0.95, 0.014, wu), facCover((c.y - 0.5) * 0.46, 0.014, wh));
+          }
           col *= 1.0 - 0.14 * facCover(h, 0.62, wh) + 0.07 * facCover(h - 0.62, 0.05, wh);
           // String course: the slab edge of every storey, faint.
           if (h > G - 0.2 && h < top - 1.4) {
@@ -410,6 +442,9 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
           if (bw > 0.0 && h > 0.0 && h < top - 1.1) {
             float bayId = floor(u / bw);
             float cu = (fract(u / bw) - 0.5) * bw;       // metres from the bay's axis
+            // Some fronts carry their bays on pilasters.
+            if (kind < 2.0 && h > G && style < 2.0 && facHash(vec3(seed, 8.0, 2.0)) > 0.68)
+              col *= 1.0 + 0.09 * facCover(abs(cu) - bw * 0.5, 0.17, wu) - 0.14 * facCover(abs(cu) - bw * 0.5 + 0.21, 0.05, wu);
             float ends = step(0.45, u) * step(u, L - 0.45);
             // 0 while a window has pixels to spend, 1 once a bay is about two
             // pixels: from there the wall carries the windows' average tone.
@@ -440,6 +475,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
             vec3 fill = glassC, fillAvg = mix(glassC, wall, 0.25);
             float fillRough = uGlassRoughness;
             float r = facHash(vec3(bayId, (h < G ? -1.0 : floor((h - G) / S)) + 7.0, seed));
+            float lit = 1.0;                            // how bright the room behind is, by place
             float shadeAll = 1.0;                       // shadow of what stands out of the wall
 
             if (shopfront) {
@@ -465,9 +501,25 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
                 bars = max(facCover(cp, 0.02, wu), facCover(yp + halfH - 2.52, 0.05, wh)) * near;
                 fillRough = mix(0.6, uGlassRoughness, fan);
               } else {
-                // Behind the glass the light falls off from the ceiling down.
-                float depthIn = clamp((yp + halfH) / (2.0 * halfH), 0.0, 1.0);
-                glass = mix(glassC * mix(0.75, 1.5, depthIn) * (0.8 + 0.6 * r), vec3(0.36, 0.37, 0.37) * (0.84 + 0.16 * facStripes(h * 7.0, wh * 7.0, 0.5)), shut);
+                // THE ROOM BEHIND, met by the line of sight: floor, ceiling, side walls
+                // and a back wall with goods on it. From afar, its average.
+                float roomH = foot + 2.0 * halfH, room = 3.6;
+                vec2 at = vec2(cp, h - slide.y * d);
+                float tx = abs(slide.x) > 0.01 ? (halfW + 0.3 - at.x * -sign(slide.x)) / abs(slide.x) : 9.0;
+                float ty = slide.y > 0.01 ? at.y / slide.y : slide.y < -0.01 ? (roomH - at.y) / -slide.y : 9.0;
+                float hit = min(room, min(max(tx, 0.0), max(ty, 0.0)));
+                vec2 in2 = at - slide * hit;
+                float back = step(room - 0.01, hit), lid = (1.0 - back) * step(ty, tx) * step(slide.y, 0.0);
+                float shelf = facHash(vec3(floor(in2.x * 2.6), floor(in2.y * 2.2), seed + bayId));
+                float shelves = back * step(0.35, in2.y) * step(in2.y, 2.3);
+                vec3 paint = mix(vec3(0.30, 0.27, 0.23), vec3(0.24, 0.27, 0.29), r);
+                vec3 goods = mix(vec3(0.34, 0.20, 0.12), vec3(0.16, 0.24, 0.28), shelf) * (0.5 + shelf);
+                vec3 inside = mix(paint * mix(0.55, 1.0, back), goods, shelves * 0.75) * mix(0.55, 1.1, clamp(in2.y / roomH, 0.0, 1.0)) + lid * 0.22;
+                inside = mix(vec3(0.20, 0.185, 0.165), inside, near);
+                // Squared: after dark the goods must stand out of the light, or the shop is a lamp.
+                lit = mix(1.0, dot(inside * inside, vec3(4.2)), near);
+                // By day the room is a stop or two darker than the street.
+                glass = mix(inside * 0.38, vec3(0.36, 0.37, 0.37) * (0.84 + 0.16 * facStripes(h * 7.0, wh * 7.0, 0.5)), shut);
                 // Glazing bars: a transom at door height and the door's edge.
                 bars = max(max(facCover(h - slide.y * d - 2.35, 0.035, wh), facCover(abs(cp) - halfW * 0.38, 0.03, wu)),
                   1.0 - facCover(cp, halfW - 0.05, wu) * facCover(yp, halfH - 0.05, wh)) * (1.0 - shut);
@@ -476,42 +528,77 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
               glass = mix(glass, iron, bars * 0.85);
               glass *= 1.0 - 0.42 * sunny * (1.0 - facCover(cp + sunSlide.x * d, halfW, 0.05) * facCover(yp + sunSlide.y * d, halfH, 0.05));
               fill = mix(wall * (yp > halfH ? 0.42 : 0.72), glass, pane);
+              // AN AWNING over one shop in three, let down over the glass: cloth lit on
+              // its slope, a scalloped front edge, and its shade on what is under it.
+              float hang = min(G - 0.50, 3.65), drop = 1.0;
+              float shady = door || shut > 0.5 ? 0.0 : step(facHash(vec3(bayId, seed, 11.0)), 0.34) * (1.0 - far);
+              float awn = shady * facCover(cu, halfW + 0.20, wu) * facCover(h - hang + drop * 0.5, drop * 0.5, wh);
+              if (shady > 0.0) {
+                float t = clamp((hang - h) / drop, 0.0, 1.0);
+                float dye = facHash(vec3(floor(bayId / 2.0), 5.0, seed));
+                vec3 cloth = dye < 0.24 ? vec3(0.055, 0.115, 0.080) : dye < 0.46 ? vec3(0.240, 0.048, 0.040) : dye < 0.64 ? vec3(0.045, 0.080, 0.165) : dye < 0.82 ? vec3(0.44, 0.30, 0.115) : vec3(0.46, 0.43, 0.37);
+                cloth = mix(cloth, vec3(0.55, 0.52, 0.46), step(0.55, facHash(vec3(seed, bayId, 21.0))) * facStripes(cu * 2.6, wu * 2.6, 0.5));
+                cloth *= mix(1.18, 0.94, t) * (1.0 - 0.30 * smoothstep(0.80 - wh, 0.80 + wh, t));
+                float under = shady * (1.0 - smoothstep(0.0, 1.5, hang - drop - h)) * step(h, hang) * facCover(cu, halfW + 0.35, 0.3);
+                fill = mix(fill * (1.0 - 0.45 * under), cloth, awn);
+                col = mix(col * (1.0 - 0.35 * under), cloth, awn);
+                fillRough = mix(fillRough, 0.9, awn);
+              }
               // Fascia: a flat board over the opening, with its own shadow line.
               float board = facCover(h - (min(G - 0.9, 4.2) + 0.38), 0.24, wh) * facCover(cu, bw * 0.5 - 0.22, wu) * ends * (door ? 0.0 : 1.0);
-              col = mix(col, mix(wall * 0.62, vFacC.rgb * 0.9, step(0.5, facHash(vec3(bayId, seed, 2.0)))), board * (1.0 - far));
+              col = mix(col, mix(wall * 0.62, vFacC.rgb * 0.9, step(0.5, facHash(vec3(bayId, seed, 2.0)))), board * (1.0 - far) * (1.0 - awn));
               // A lit shop is brighter under its ceiling and never one flat slab.
-              facGlow = open * pane * (door ? 0.25 : 1.0) * (1.0 - shut) * (1.0 - 0.85 * bars) * (0.30 + 0.35 * r) * mix(0.55, 1.1, clamp(h / G, 0.0, 1.0));
-              facGlass = open * pane * (1.0 - shut) * (door ? 0.2 : 1.0) * (1.0 - bars);
+              facGlow = open * pane * (door ? 0.25 : 1.0) * (1.0 - shut) * (1.0 - 0.85 * bars) * (0.34 + 0.40 * r) * lit * (1.0 - awn);
+              facGlow += board * (1.0 - far) * (1.0 - awn) * 0.30 * step(0.66, r);
+              facLamp = mix(vec3(1.02, 1.05, 1.25), vec3(0.72, 1.18, 3.80), step(0.62, facHash(vec3(bayId, 13.0, seed))));
+              facGlass = open * pane * (1.0 - shut) * (door ? 0.2 : 1.0) * (1.0 - bars) * (1.0 - awn);
             } else if (kind >= 2.0) {
-              // Curtain wall and ribbon glazing: a glass band per storey between
-              // spandrels, cut by mullions. No shutters and no single windows.
+              // CURTAIN WALLS, four ways: ribbons of glass between spandrels, glass from
+              // floor to floor, upright piers, and a grid of deep square openings.
               float k = h < G ? 0.0 : floor((h - G) / S) + 1.0;
               float H = h < G ? G : S;
               float y = (h < G ? h : (h - G) - (k - 1.0) * S);
-              float halfH = (H - 1.65) * 0.5;
-              float yc = y - (0.85 + halfH);
-              open = facCover(yc, halfH, wh) * ends;
-              avg = 2.0 * halfH / H;
-              // The band sits back behind the slab edge: it takes its shadow.
-              float yp = yc - slide.y * 0.16;
-              float pane = facCover(yp, halfH, wh);
-              float mull = 1.0 - facCover(cu, bw * 0.5 - 0.05, wu);
+              bool ribbon = style < 0.5, sheer = style > 0.5 && style < 1.5, piers = style > 1.5 && style < 2.5;
+              float sill = ribbon ? 0.85 : sheer ? 0.30 : piers ? 0.20 : 0.70;
+              float lintel = ribbon ? 0.80 : sheer ? 0.12 : piers ? 0.20 : 0.55;
+              float halfH = (H - sill - lintel) * 0.5;
+              float yc = y - (sill + halfH);
+              float halfW = ribbon || sheer ? bw : piers ? bw * 0.5 - 0.34 : bw * 0.5 - 0.42;
+              float d = ribbon ? 0.16 : sheer ? 0.05 : 0.38;
+              open = facCover(yc, halfH, wh) * facCover(cu, halfW, wu) * ends;
+              avg = 2.0 * halfH / H * min(1.0, 2.0 * halfW / bw);
+              // The glass sits back behind the slab edge and the pier: it takes their shadow.
+              float cp = cu - slide.x * d, yp = yc - slide.y * d;
+              float pane = facCover(yp, halfH, wh) * facCover(cp, halfW, wu);
+              // Mullions: the bay's own, and on a sheer front one more between.
+              float mull = ribbon || sheer ? 1.0 - facCover(cu, bw * 0.5 - (sheer ? 0.035 : 0.05), wu) : facCover(cp, 0.035, wu);
+              if (sheer) mull = max(mull, 0.8 * facCover(cu, 0.03, wu));
+              // A tower's glass has a tint of its own: neutral, blue, green or bronze.
+              float dye = facHash(vec3(seed, 17.0, 3.0));
+              vec3 tinted = glassC * (dye < 0.35 ? vec3(0.95, 1.0, 1.02) : dye < 0.65 ? vec3(0.62, 0.95, 1.30) : dye < 0.82 ? vec3(0.70, 1.10, 1.02) : vec3(1.35, 1.02, 0.72)) * (sheer ? 1.1 : 1.0);
               // Blinds: pane by pane the band is never one ink.
-              fill = mix(mix(glassC * (0.95 + 0.3 * r), wall, r > 0.6 ? 0.30 : 0.08), wall * 0.8, mull * 0.8);
-              fill *= 1.0 - 0.40 * sunny * smoothstep(-0.03, 0.03, yp + sunSlide.y * 0.16 - halfH);
-              fill = mix(wall * (yp > 0.0 ? 0.45 : 0.85), fill, pane);
-              fillAvg = mix(glassC * 1.35, wall, 0.30);
-              facGlow = open * (1.0 - mull) * step(0.5, r);
-              facGlass = open * pane * (1.0 - mull);
+              float drawn = r > 0.62 ? (sheer ? 0.16 : 0.30) * step(halfH * (1.0 - 2.6 * (r - 0.62)), yp) : 0.04;
+              fill = mix(mix(tinted * (0.9 + 0.35 * r), vec3(0.42, 0.41, 0.38), drawn), mix(wall * 0.8, iron, sheer ? 0.55 : 0.0), mull * 0.85);
+              float reached = (ribbon || sheer ? 1.0 : facCover(cp + sunSlide.x * d, halfW, 0.06)) * smoothstep(0.03, -0.03, yp + sunSlide.y * d - halfH);
+              fill *= 1.0 - 0.42 * sunny * (1.0 - reached);
+              fill = mix(wall * (yp > halfH ? 0.45 : yp < -halfH ? 0.92 : 0.62), fill, pane);
+              if (piers) col *= 1.0 + 0.10 * facCover(abs(cu) - bw * 0.5, 0.22, wu);
+              fillAvg = mix(tinted * 1.35, wall, sheer ? 0.12 : 0.28);
+              // Offices go dark a floor or a corner at a time.
+              float busy = facHash(vec3(k, floor(bayId / 5.0), seed + 41.0));
+              facGlow = open * pane * (1.0 - mull) * step(0.46, busy) * (0.35 + 0.65 * step(0.22, r)) * (0.55 + 0.45 * smoothstep(-halfH, halfH, yp));
+              facLamp = mix(vec3(0.60, 1.12, 4.10), vec3(0.92, 1.22, 2.60), step(0.50, facHash(vec3(k, seed, 23.0))));
+              facGlass = open * pane * (1.0 - mull) * (sheer ? 1.15 : 1.0);
             } else {
               float k = h < G ? -1.0 : floor((h - G) / S);
               float H = h < G ? G : S;
               float y = h < G ? h : (h - G) - k * S;      // metres into the storey
               bool french = kind >= 1.0 && h >= G;
-              float halfW = min(ww, bw * 0.66) * 0.5;
+              bool shuttered = style < 0.5, sash = style > 0.5 && style < 1.5, band = style > 1.5 && style < 2.5, plain = style > 2.5;
+              float halfW = band ? max(0.6, bw * 0.5 - 0.20) : min(plain ? ww * 1.12 : ww, bw * 0.66) * 0.5;
               // French doors behind a balcony; elsewhere a window on its sill.
-              float sill = french ? 0.12 : 0.88;
-              float halfH = (french ? min(H - 0.62, 2.35) : min(H - 1.45, 1.5)) * 0.5;
+              float sill = french ? 0.12 : band ? 0.95 : plain ? 0.45 : 0.88;
+              float halfH = (french ? min(H - 0.62, 2.35) : band ? min(H - 1.6, 1.35) : plain ? min(H - 0.95, 2.05) : min(H - 1.45, 1.6)) * 0.5;
               float wy = y - (sill + halfH);
               open = facCover(cu, halfW, wu) * facCover(wy, halfH, wh) * ends;
               avg = 4.0 * halfW * halfH / (bw * H);
@@ -520,7 +607,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
               float pane = facCover(cp, halfW, wu) * facCover(yp, halfH, wh);
               // A pale surround, the stone or painted trim nearly every facade has.
               float trim = facCover(cu, halfW + 0.13, wu) * facCover(wy, halfH + 0.13, wh) * ends - open;
-              col *= 1.0 + 0.10 * max(0.0, trim) * (1.0 - far);
+              col *= 1.0 + (shuttered ? 0.10 : sash ? 0.17 : 0.0) * max(0.0, trim) * (1.0 - far);
               if (!french) {
                 // The sill: a ledge that catches the light and drips a shadow.
                 float across = facCover(cu, halfW + 0.16, wu) * ends * (1.0 - far);
@@ -529,16 +616,21 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
               // A quarter closed, a quarter half open, some with a pale curtain.
               // The shutter leans to the wall's own tone: it is painted with it.
               vec3 shutter = mix(vFacC.rgb, wall, 0.45) * (0.82 + 0.18 * facStripes(h * 9.0, wh * 9.0, 0.55));
-              float leaf = r < 0.26 ? 1.0 : r < 0.5 ? step(halfW * 0.52, abs(cp)) : 0.0;
+              float leaf = !shuttered ? 0.0 : r < 0.26 ? 1.0 : r < 0.5 ? step(halfW * 0.52, abs(cp)) : 0.0;
+              // Without shutters, a roller blind let down some of the way.
               vec3 glass = r > 0.74 ? mix(glassC, wall, 0.30) : glassC * (0.85 + 0.5 * r);
-              // The frame round the panes and the meeting rail between the two.
-              float bars = max(facCover(cp, 0.035, wu), 1.0 - facCover(cp, halfW - 0.055, wu) * facCover(yp, halfH - 0.055, wh)) * (1.0 - leaf);
-              fill = mix(mix(glass, mix(wall, vec3(0.62), 0.4), bars * mix(0.55, 0.9, near)), shutter, leaf);
+              if (!shuttered && r < 0.42) glass = mix(glass, vec3(0.50, 0.48, 0.43), 0.75 * smoothstep(-wh, wh, yp - halfH + 4.0 * halfH * r));
+              // The frame round the panes and what divides them.
+              float split = band ? facCover(abs(cp) - halfW * 0.36, 0.03, wu) : sash ? max(facCover(cp, 0.03, wu), facCover(yp - halfH * 0.25, 0.04, wh)) : plain ? facCover(cp - halfW * 0.3, 0.03, wu) : facCover(cp, 0.035, wu);
+              float bars = max(split, 1.0 - facCover(cp, halfW - 0.055, wu) * facCover(yp, halfH - 0.055, wh)) * (1.0 - leaf);
+              vec3 frameC = sash ? vec3(0.64, 0.63, 0.60) : plain ? iron * 1.6 : band ? vec3(0.42, 0.43, 0.43) : mix(wall, vec3(0.50), 0.4);
+              fill = mix(mix(glass, frameC, bars * mix(0.55, 0.9, near)), shutter, leaf);
               fillAvg = mix(glassC, wall, 0.36);
               fillRough = mix(uGlassRoughness, 0.7, max(leaf, bars));
               // Some homes are lit, most are not: a fully lit block reads as
               // an office tower, a random half as a neighbourhood at night.
-              facGlow = open * pane * (1.0 - leaf) * (1.0 - bars * near) * step(0.55, facHash(vec3(k, bayId, seed + 31.0)));
+              facGlow = open * pane * (1.0 - leaf) * (1.0 - bars * near) * step(0.58, facHash(vec3(k, bayId, seed + 31.0))) * (0.55 + 0.75 * r);
+              facLamp = r < 0.12 ? vec3(0.55, 0.92, 2.60) : r < 0.55 ? vec3(1.10, 0.92, 0.70) : r < 0.85 ? vec3(1.0) : vec3(0.92, 1.18, 2.30);
               facGlass = open * pane * (1.0 - leaf) * (1.0 - bars);
               // The lintel's shadow on the pane: what sets a window INTO a wall.
               // Real light once the reveal is resolved, a soft band before that.
@@ -584,9 +676,13 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
             // The sky in the glass. Every pane hangs a little off true, so no two
             // in a row show the same piece of it.
             float up = -eye.y + 2.0 * facing * Nw.y + (facHash(vec3(r, bayId, seed + 9.0)) - 0.5) * 0.22;
-            float sheen = 0.16 + 0.84 * pow(1.0 - facing, 4.0);
+            float sheen = 0.14 + 0.62 * pow(1.0 - facing, 5.0);
             facGlass *= (1.0 - far) * sheen;
-            vec3 sky = mix(vec3(0.17, 0.17, 0.165), mix(vec3(0.62, 0.68, 0.74), vec3(0.34, 0.46, 0.62), smoothstep(0.1, 0.8, up)), smoothstep(-0.10, 0.12, up));
+            // What stands over the way, and the sky above it: the higher the pane, the
+            // lower that skyline. Nobody knows its true shape, so it steps by the bay.
+            float skyline = 0.62 - h * 0.022 + 0.16 * (facHash(vec3(floor((u + slide.x * 2.0) / 7.0), seed, 3.0)) - 0.5);
+            vec3 over2 = mix(vec3(0.075, 0.07, 0.065), vec3(0.19, 0.175, 0.155), smoothstep(-0.2, skyline, up));
+            vec3 sky = mix(over2, mix(vec3(0.56, 0.64, 0.74), vec3(0.28, 0.42, 0.62), smoothstep(0.1, 0.8, up)), smoothstep(skyline - 0.03, skyline + 0.03, up));
             col = mix(col, fill, open * (1.0 - far));
             rough = mix(rough, fillRough, open * (1.0 - far));
             col = mix(col, sky, facGlass) * shadeAll;
@@ -624,19 +720,42 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
             t *= 1.0 - 0.15 * big * facCover((abs(fract(roll) - 0.5) - 0.5) * 1.1, 0.03, w.x);
           }
           diffuseColor.rgb *= t;
+          facRough = 0.93;
         } else if (vLookN.y > 0.5 && vLookN.y < 0.985) {
           // Pitched roofs: the courses, 30 cm of slope each.
-          float course = vLookPos.y / max(0.05, sqrt(1.0 - vLookN.y * vLookN.y)) * 3.3;
-          diffuseColor.rgb *= 0.95 + 0.09 * facStripes(course, fwidth(course), 0.55);
+          float steep = max(0.05, sqrt(1.0 - vLookN.y * vLookN.y));
+          float course = vLookPos.y / steep * 3.3, wc = fwidth(course);
+          float along = dot(vLookPos.xz, vec2(-vLookN.z, vLookN.x) / steep);
+          float wa = fwidth(along);
+          vec3 tile = diffuseColor.rgb;
+          if (tile.r > tile.b * 1.7) {
+            // Clay: rows of half-round tiles, each fired its own shade.
+            float rib = 0.5 + 0.5 * cos(along * 6.2832 / 0.24);
+            float few = 1.0 - smoothstep(0.05, 0.13, wa);
+            tile *= mix(1.0, 0.72 + 0.46 * rib, few);
+            tile *= 1.0 + 0.26 * (facHash(vec3(floor(along / 0.24), floor(course), 7.0)) - 0.5) * few * (1.0 - smoothstep(0.3, 0.8, wc));
+            tile *= 1.0 + 0.10 * (facHash(vec3(floor(along / 2.1), floor(course / 5.0), 9.0)) - 0.5) * (1.0 - smoothstep(0.5, 1.6, wa));
+            tile *= 0.93 + 0.13 * facStripes(course, wc, 0.55);
+          } else {
+            // Slate, zinc or sheet: joints up the slope.
+            float seam = abs(fract(along / 0.55) - 0.5) * 0.55;
+            tile *= 1.0 - 0.22 * (1.0 - smoothstep(0.08, 0.25, wa)) * facCover(seam - 0.275, 0.02, wa);
+            tile *= 0.97 + 0.06 * facStripes(course, wc, 0.55);
+          }
+          diffuseColor.rgb = tile;
+          facRough = 0.82;
         }
         // THE FINISH. Repaint in one material colour but keep the facade's own
         // light/dark relief (windows, floors, cornice) at uFinishRelief — a
         // white-card model still shows its openings, which is what makes it a
         // building rather than a block.
         {
+          // Against the wall's own tone, not a fixed one: brick and plaster are the
+          // same card in a white model, and only their openings are darker.
           float lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-          float relief = mix(1.0, clamp(lum / 0.42, 0.3, 1.5), uFinishRelief);
-          diffuseColor.rgb = mix(diffuseColor.rgb, uFinishTint * relief, uFinishMix);
+          float own = max(0.02, dot(vColor.rgb, vec3(0.2126, 0.7152, 0.0722)));
+          float relief = mix(1.0, clamp(mix(sqrt(lum / 0.36), lum / own, step(0.001, vFacB.x + vFacB.y)), 0.3, 1.3), uFinishRelief);
+          diffuseColor.rgb = mix(diffuseColor.rgb, uFinishTint * relief * 0.62, uFinishMix);
         }
       `)
       .replace(token, /* glsl */ `
@@ -645,7 +764,20 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
         // along every spandrel, and the bands are a soft cosine to begin with.
         float facadeLuma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
         float glassiness = 1.0 - smoothstep(uGlassBelow * 0.6, uGlassBelow * 1.6, facadeLuma);
-        float roughnessFactor = facRough >= 0.0 ? facRough : mix(uWallRoughness, uGlassRoughness, glassiness);
+        float roughnessFactor = facRough >= 0.0 ? facRough : mix(uWallRoughness, uGlassRoughness, glassiness * step(abs(vLookN.y), 0.3));
+      `)
+      .replace('#include <aomap_fragment>', /* glsl */ `
+        #include <aomap_fragment>
+        {
+          // Sky light only. A wall looks at the street in front of it, and sees more
+          // of the sky the higher up; a roof has its own openness.
+          float level = max(vLookN.y, 0.0);
+          vec2 sky = cityOpen(vLookPos + vec3(vLookN.x, 0.0, vLookN.z) * 2.8);
+          float up = clamp((vFacB.y > 0.0 ? vFacA.y : vLookPos.y - uGroundY) / max(vTopH, 9.0), 0.0, 1.0);
+          float seen = mix(mix(sky.x, 1.0, up * up * (3.0 - 2.0 * up)), sky.y, smoothstep(0.3, 0.7, level));
+          reflectedLight.indirectDiffuse *= seen;
+          reflectedLight.indirectSpecular *= mix(1.0, seen, 0.7);
+        }
       `)
       .replace(emissiveToken, /* glsl */ `
         #include <emissivemap_fragment>
@@ -653,7 +785,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
         // on the sun, so at night the city is drawn by its own windows. The
         // storey-banded facades (no fabric) glow along their glazing bands.
         float bandGlow = 1.0 - smoothstep(${GLOW_LUMA_LOW.toFixed(3)}, ${GLOW_LUMA_HIGH.toFixed(3)}, facadeLuma);
-        totalEmissiveRadiance += uGlowColor * uWindowGlow * ((facRough >= 0.0 ? facGlow : bandGlow * 0.3) + lookNightWash());
+        totalEmissiveRadiance += uGlowColor * uWindowGlow * ((facRough >= 0.0 ? facGlow * facLamp : vec3(bandGlow * 0.3)) + lookNightWash());
       `)
   }
 
