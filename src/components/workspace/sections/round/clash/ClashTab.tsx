@@ -24,7 +24,7 @@ import type { ClashViewerHandle } from '../viewer/ClashViewer'
 import CreateIssues from './CreateIssues'
 import { createdText, heldText } from './issue-words'
 import { clashes, useClashRun, type Job } from './session'
-import { asSide, issuesOf, leftOut, someOf, staleOf, verdictOf, type Held, type Stale } from './view'
+import { asSide, inTurn, issuesOf, leftOut, someOf, staleOf, verdictOf, type Held, type Stale } from './view'
 import { listText, useC } from './strings'
 
 const ClashSeats = page(() => import('../../site/ClashSeats'))
@@ -119,6 +119,7 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
   const [shown, setShown] = useState(PAGE), viewer = useRef<ClashViewerHandle>(null), opener = useRef<HTMLElement | null>(null), box = useRef<HTMLUListElement>(null), panel = useRef<HTMLDivElement>(null), next = useRef<string | null>(null)
   const texts = useMemo(() => new Map((run?.causes ?? []).map((x) => [x.id, causeText(x, run!, tr)])), [run, tr])
 
+  const rows = useMemo(() => (run ? inTurn(run) : []), [run])
   const cause = run?.causes.find((x) => x.id === chosen)
   /** The deepest first: it is the one that explains the rest. */
   const order = useMemo(() => (cause ? [cause.show, ...cause.clashes.filter((i) => i !== cause.show)] : []), [cause])
@@ -130,9 +131,9 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
   useEffect(() => { setPicked(new Set()); setShown(PAGE); setChosen(null); setAt(0) }, [run])
   useEffect(() => {
     if (!wide || chosen || !run?.causes.length || !files) return
-    const t = setTimeout(() => { setChosen((x) => x ?? run.causes[0].id); if (auto) setOpen3d(true) }, 300)
+    const t = setTimeout(() => { setChosen((x) => x ?? rows[0].id); if (auto) setOpen3d(true) }, 300)
     return () => clearTimeout(t)
-  }, [wide, chosen, run, files, auto])
+  }, [wide, chosen, run, rows, files, auto])
   useEffect(() => { if (!next.current) return; const el = box.current?.querySelector<HTMLElement>(`[data-cause="${CSS.escape(next.current)}"]`); if (el) { next.current = null; el.focus(); el.click() } })
 
   const start = (): void => { setSaid(''); clashes.start(project, d.id) }
@@ -155,7 +156,7 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
     if (i < 0) return
     e.preventDefault()
     const to = all[i + (e.key === 'ArrowDown' ? 1 : -1)]
-    if (to) { to.focus(); to.scrollIntoView({ block: 'nearest' }); if (wide) to.click() } else if (e.key === 'ArrowDown' && run!.causes[shown]) { next.current = run!.causes[shown].id; setShown((n) => n + PAGE) }
+    if (to) { to.focus(); to.scrollIntoView({ block: 'nearest' }); if (wide) to.click() } else if (e.key === 'ArrowDown' && rows[shown]) { next.current = rows[shown].id; setShown((n) => n + PAGE) }
   }
 
   // ── Before there is anything ────────────────────────────────────────────────
@@ -229,7 +230,7 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
       <p role="status" className="mb-2 text-[13px] text-[var(--text-dim)] empty:hidden">{said}</p>
       {run.causes.length > 0 && (
         <ul ref={box} aria-label={c('What to decide')} onKeyDown={upDown} className="border-t border-[var(--border)]">
-          {run.causes.slice(0, shown).map((x) => {
+          {rows.slice(0, shown).map((x) => {
             const t = texts.get(x.id)!, h = about.get(x.id)!, sel = chosen === x.id
             return (
               <li key={x.id} className={`flex items-start border-b border-[var(--border)] ${sel ? 'bg-[var(--surface-2)] shadow-[inset_2px_0_0_var(--accent)]' : ''}`}>

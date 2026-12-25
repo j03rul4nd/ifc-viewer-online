@@ -16,6 +16,9 @@ import { isOtherModel, isStale } from '../../../../lib/workspace/round/stale'
 import type { RoundCounts } from '../../../../lib/workspace/round/types'
 import { useAgainEnded } from './again'
 import { leftToDecide, type Deepest, type Left } from './asks'
+import type { Affected } from '../../../../lib/workspace/round-affected/types'
+import { isSiteOn } from '../../../../lib/evidence/flag'
+import { lostOnly } from './clash/affected'
 import { useClashesFound } from './clash/session'
 import { isOut, loosePairs } from '../../../../lib/workspace/round-clash/place'
 import { useLines } from './session'
@@ -40,6 +43,8 @@ export interface VersionRead {
   deepest?: Deepest
   /** Clashes of this version that were not in the one before. Absent: they were not compared, or of some nobody can tell. */
   fresh?: number
+  /** What it took from the others without crossing them: nobody is asked about it, so it is said (./clash/affected). */
+  lost?: { run: ClashRun; a: Affected }
   /** What was looked at to say so. Null when its figures mean nothing. */
   checked: Checked | null
   /** Issues a round speaks about: nobody else has to say them again. */
@@ -56,7 +61,9 @@ export function readVersion(project: Project, d: Delivery, kept: ReviewInput | n
   const round = upToDate(kept.round, project, kept.elsewhere)
   if (isStale(project, round)) return { ...base, state: 'stale' }
   if (isOtherModel(round)) return { ...base, state: 'other' }
+  const lost = isSiteOn() ? lostOnly(kept.clashes, d.id, project.id, kept.issues) : null
   return {
+    ...(lost ? { lost: { run: kept.clashes!, a: lost } } : {}),
     ...base, state: isFirst(round) ? 'first' : 'ready', counts: round.counts, ...leftToDecide(kept), ...(kept.trend?.fromId && kept.trend.now.every((x) => x.state !== 'unknown') ? { fresh: kept.trend.now.filter((x) => x.state === 'new').length } : {}),
     said: round.proposals.map((p) => p.guid), fixed: round.proposals.filter((p) => p.suggest === 'resolve' && !p.done).map((p) => p.guid),
   }

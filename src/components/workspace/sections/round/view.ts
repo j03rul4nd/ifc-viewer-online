@@ -133,6 +133,7 @@ export function preselect(p: IntakeProposal, here?: string): number | null {
   if (p.kind !== 'ask') return p.kind === 'sure' ? 0 : null
   // What it is was asked because something says so.
   if (p.candidates[0]?.as) return 0
+  if (p.candidates[0]?.reasons.includes('copied')) return null
   const said = p.candidates.findIndex(points)
   if (said === 0 && (p.candidates[1]?.score ?? -1) < p.candidates[0].score) return 0
   // Dropped on a project it has nothing to do with: nobody is led to a yes.

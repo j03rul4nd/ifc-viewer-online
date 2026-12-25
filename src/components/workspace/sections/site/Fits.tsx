@@ -17,7 +17,7 @@ import type { Models, Seat } from './useModels'
 import { distance } from './words'
 
 /** Something is asked of where it goes. */
-const asks = (s: Seat): boolean => s.standing === 'ask' || !!(s.fit && s.with && !settled(s) && (off(s) !== 0 || !['fits', 'unknown'].includes(s.fit.say)))
+const asks = (s: Seat): boolean => s.standing === 'ask' || !!s.spare || !!(s.fit && s.with && !settled(s) && (off(s) !== 0 || !['fits', 'unknown'].includes(s.fit.say)))
 const off = (s: Seat): number => offFloors(s.fit)
 /** The disciplines whose height is being asked: whether their floors are the same is asked after, if it is still needed. */
 export const heightAsked = (m: Models): ReadonlySet<string> => new Set(m.whole ? m.seats.flatMap((s) => (asks(s) && (s.standing === 'ask' || s.fit?.say === 'height' || s.fit?.move?.dz || off(s)) ? [streamOf(s.d)] : [])) : [])
@@ -53,7 +53,7 @@ export default function Fits({ project, models, lang, open = false, onSay, onUnd
   const inPlace = (s: Seat): void => put(s.d, { dx: 0, dy: 0, dz: 0, turnDeg: 0, pivot: [0, 0] }, 'seen', t('{{b}} stays as in its file', { b: name(s.d) }))
   const num = (v: number, n = 3): string => new Intl.NumberFormat(lang, { maximumFractionDigits: n, useGrouping: false }).format(v)
   const ask = (s: Seat): void => {
-    const f = s.fit!, m = f.move, lines = [t('Hello. We have put {{file}} together with {{other}}.', { file: s.d.fileName, other: s.with?.fileName ?? '' }), says(s), ...(s.strayed ? [since(s, (d) => (d.fileName === s.d.fileName ? d.label : d.fileName))] : []), ...(m ? [t('To fit: x {{x}} m, y {{y}} m, z {{z}} m{{turn}}.', { x: num(m.dx), y: num(m.dy), z: num(m.dz), turn: m.turnDeg ? `, ${num(m.turnDeg)}° (x ${num(m.pivot[0])}, y ${num(m.pivot[1])})` : '' })] : []), f.say === 'units' ? t('Could you export it again with its unit of length put right?') : (either(s) ? t('The files do not say which of the two is out of place. Could you check the origin and the north of yours?') : t('Could you export it again with the same origin and the same north?'))]
+    const f = s.fit!, m = f.move, lines = [t('Hello. We have put {{file}} together with {{other}}.', { file: s.d.fileName, other: s.with?.fileName ?? '' }), says(s), ...(s.strayed ? [since(s, (d) => (d.fileName === s.d.fileName ? d.label : d.fileName))] : []), ...(m ? [centreOf(m) ? t('To fit: turn it {{deg}} around the point x {{x}} m, y {{y}} m{{up}}.', { deg: `${num(m.turnDeg)}°`, x: num(centreOf(m)!.x), y: num(centreOf(m)!.y), up: Math.abs(m.dz) > 0.0005 ? `, z ${num(m.dz)} m` : '' }) : t('To fit: x {{x}} m, y {{y}} m, z {{z}} m{{turn}}.', { x: num(m.dx), y: num(m.dy), z: num(m.dz), turn: m.turnDeg ? `, ${num(m.turnDeg)}° (x ${num(m.pivot[0])}, y ${num(m.pivot[1])})` : '' })] : []), f.say === 'units' ? t('Could you export it again with its unit of length put right?') : (either(s) ? t('The files do not say which of the two is out of place. Could you check the origin and the north of yours?') : t('Could you export it again with the same origin and the same north?'))]
     navigator.clipboard.writeText(lines.join('\n')).then(() => onCopied(true), () => onCopied(false))
   }
   /** Nobody can tell which of the two it is: neither has moved since a version before, and no third one stands with the other. */
@@ -66,8 +66,12 @@ export default function Fits({ project, models, lang, open = false, onSay, onUnd
       return (
         <section key={s.d.id} data-testid="site-fit" data-say={s.standing === 'ask' ? 'ask' : s.fit!.say} aria-label={name(s.d)} className="mb-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[14px] leading-snug">
           {s.standing === 'ask' && p ? <>
-            <p>{still(p) ? (s.blind ? t('{{who}} said that {{b}} was in its place in {{old}}. That version cannot be read here, so it is not known if the same is true of {{label}}.', { who: p.by || t('Somebody'), b: name(s.d), old: labelOf(project, p.from), label: s.d.label }) : t('{{who}} said that {{b}} was in its place in {{old}}. {{label}} is written in another way.', { who: p.by || t('Somebody'), b: name(s.d), old: labelOf(project, p.from), label: s.d.label })) : t('{{b}} has a new version, and it is not known if the correction of {{old}} is still good: {{how}}.', { b: name(s.d), old: labelOf(project, p.from), how: how(p) })}</p>
+            <p>{still(p) ? (s.blind ? t('{{who}} said that {{b}} was in its place in {{old}}. That version cannot be read here, so it is not known if the same is true of {{label}}.', { who: p.by || t('Somebody'), b: name(s.d), old: labelOf(project, p.from) ?? t('a version that is not here any more'), label: s.d.label }) : t('{{who}} said that {{b}} was in its place in {{old}}. {{label}} is written in another way.', { who: p.by || t('Somebody'), b: name(s.d), old: labelOf(project, p.from) ?? t('a version that is not here any more'), label: s.d.label })) : t('{{b}} has a new version, and it is not known if the correction of {{old}} is still good: {{how}}.', { b: name(s.d), old: labelOf(project, p.from) ?? t('a version that is not here any more'), how: how(p) })}</p>
             <div className="mt-2.5 flex flex-wrap gap-2">{!still(p) && <Primary className={tall} onClick={() => put(s.d, p, p.why, t('{{b}} keeps its correction', { b: name(s.d) }))}>{t('Use the same')}</Primary>}<Quiet className={tall} onClick={() => inPlace(s)}>{t('Leave it as in its file')}</Quiet></div>
+          </> : s.spare && p ? <>
+            <p className="font-medium" data-testid="site-spare">{t('The correction of {{b}} is not needed any more.', { b: name(s.d) })}</p>
+            <p className="mt-1 text-[13px] text-[var(--text-dim)]">{t('As its file says, it fits with the others. It was put {{how}} to meet a version that has changed since.', { how: how(p) })}</p>
+            <div className="mt-2.5 flex flex-wrap gap-2"><Primary className={tall} onClick={() => onUndo(s.d)}>{t('Take the correction away')}</Primary><Quiet className={tall} onClick={() => put(s.d, p, 'seen', t('{{b}} keeps its correction', { b: name(s.d) }))}>{t('It is right like this')}</Quiet></div>
           </> : <>
             <p className="font-medium">{says(s)}</p>
             {s.strayed && <p data-testid="site-strayed" className="mt-1 text-[13px]">{since(s)}</p>}
@@ -95,10 +99,16 @@ export default function Fits({ project, models, lang, open = false, onSay, onUnd
   </div>
 }
 
+/** Turning and moving is turning around one point: that is what is written in the program of its author. Null when it hardly turns. */
+export function centreOf(p: Placing): { x: number; y: number } | null {
+  if (Math.abs(p.turnDeg) < 0.5) return null
+  const a = (p.turnDeg * Math.PI) / 180, half = 1 / Math.tan(a / 2), x = p.pivot[0] + (p.dx - p.dy * half) / 2, y = p.pivot[1] + (p.dy + p.dx * half) / 2, near = (v: number): number => (Math.abs(v) < 0.005 ? 0 : v)
+  return { x: near(x), y: near(y) }
+}
 /** The way that it went, from what would take it back. */
 const backOf = (p: Placing): Placing => ({ dx: -p.dx, dy: -p.dy, dz: -p.dz, turnDeg: -p.turnDeg, pivot: [p.pivot[0] + p.dx, p.pivot[1] + p.dy] })
 const capital = (s: string): string => s.charAt(0).toLocaleUpperCase() + s.slice(1)
-const labelOf = (p: Project, id: Position['from']): string => p.deliveries.find((d) => d.id === id)?.label ?? '—'
+const labelOf = (p: Project, id: Position['from']): string | undefined => p.deliveries.find((d) => d.id === id)?.label
 function middle(m: Models, d: Delivery): [number, number] { const x = m.raw.get(d.id), b = typeof x === 'object' ? x.fit?.box : null; return b ? [Math.round((b[0] + b[3]) / 2), Math.round((b[1] + b[4]) / 2)] : [0, 0] }
 
 /** East, north and up in metres, and the turn: for who knows the figures. */

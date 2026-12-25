@@ -75,6 +75,14 @@ export function depthText(i: Issue, p: Project, known: Known | undefined, tr: Tr
   return last && !i.description.includes(last.label) ? tr('Measured in {{label}}.', { label: last.label }) : ''
 }
 
+/** Whoever has to mend it cannot see that its models may not be in their place, and would move a wall that is right. */
+export function looseText(guid: string, known: Known | undefined, tr: Tr): string {
+  const how = known?.loose?.get(guid)
+  return !how ? '' : how === 'out' ? tr('One of the models is out of its place: this clash may not be real.') : tr('It is not known yet if the two models fit together: this clash may not be real.')
+}
+/** What is known today of a clash, after what was written of it. */
+export const clashText = (i: Issue, p: Project, known: Known | undefined, tr: Tr, lang: string): string => [depthText(i, p, known, tr, lang), looseText(i.guid, known, tr)].filter(Boolean).join(' ')
+
 /** The issue as another program gets it: the count is in the text, with its version, so it is still true later. */
 export function asTold(i: Issue, left: Left | null, tr: Tr, lang: string, sample: Sample | null = null, /** Of depthText(). */ depth = ''): Issue {
   const said = leftText(toldOf(i, left), tr, lang)

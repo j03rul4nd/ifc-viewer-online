@@ -2,7 +2,7 @@
 // and what happened to the others because of it. In the shape of the clashes, so
 // the 3D, the pictures and the issues are the same ones.
 
-import { someOf } from './view'
+import { elementsOf, someOf } from './view'
 import { pairOf } from '../../../../../lib/workspace/round-clash/pairs'
 import type { Affected, AffectedItem, Way } from '../../../../../lib/workspace/round-affected/types'
 import type { ClashCause, ClashElement, ClashRun } from '../../../../../lib/workspace/round-clash/types'
@@ -66,4 +66,14 @@ export function affectedBy(run: ClashRun | null | undefined, deliveryId: string)
   const said = a && pairs && items.length < a.items.length ? { ...a, items, total: a.total - (a.items.length - items.length) } : a
   kept.set(deliveryId, said)
   return said
+}
+
+/**
+ * What lost something without crossing anything: beams whose wall is gone. It is not a clash, so
+ * nobody would ask about it: it is said beside what is asked, until there is an issue about it.
+ */
+export function lostOnly(run: ClashRun | null | undefined, deliveryId: string, projectId: string, issues: readonly Issue[]): Affected | null {
+  const a = affectedBy(run, deliveryId); if (!run || !a || a.failed) return null
+  const told = toldOf(run, a), items = told.groups.filter((g) => !isClash(g) && !plainIssue(elementsOf(told.run, g), projectId, issues)).flatMap((g) => g.items)
+  return items.length ? { ...a, items, total: items.length } : null
 }
