@@ -22,10 +22,10 @@ function useBrought(project: Project): { e: Evidence; says: string[]; levels: bo
 }
 
 /** On the page of a version, that is where one lands after dropping a model: where the photos and the levels are. */
-export function SiteLink({ project }: { project: Project }) {
+export function SiteLink({ project, first = false }: { project: Project; /** The first model of the project: who comes for the photos is told where they go. */ first?: boolean }) {
   const { t } = useS(), b = useBrought(project)
   useAhead(project, !!b && (b.says.length > 0 || b.levels))
-  return b && (b.says.length > 0 || b.levels) ? <button type="button" data-testid="site-link" onClick={() => openWorkspace(sitePath(project.id))} className="mt-1 min-h-[44px] sm:min-h-[28px] text-left text-[13.5px] text-[var(--accent-text)] hover:underline rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]">{[t('Levels, plans and photos of the site'), ...b.says].join(' · ')}</button> : null
+  return b && (first || b.says.length > 0 || b.levels) ? <button type="button" data-testid="site-link" onClick={() => openWorkspace(sitePath(project.id))} className="mt-1 min-h-[44px] sm:min-h-[28px] text-left text-[13.5px] text-[var(--accent-text)] hover:underline rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]">{[t('Levels, plans and photos of the site'), ...b.says].join(' · ')}</button> : null
 }
 
 /** `at`: over the numbers when there is something in it, and after them when it is only an offer. */

@@ -89,7 +89,7 @@ function Frame({ project, d, title, children, compared = true }: { project?: Pro
         <div className="flex-1 min-w-0">
           <h1 ref={h} tabIndex={-1} className="text-[22px] font-semibold tracking-[-0.015em] outline-none [overflow-wrap:anywhere]">{project && d ? [chainText(r, project, d), d.label].filter(Boolean).join(' · ') : title}</h1>
           {project && d && <p className="mt-1 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{[project.name, !prev ? r('First version') : compared && r('compared with {{before}}', { before: prev.label }), dayText(d.at)].filter(Boolean).join(' · ')}</p>}
-          {project && d && isSiteOn() && <SiteLink project={project} />}
+          {project && d && isSiteOn() && <SiteLink project={project} first={project.deliveries.length === 1} />}
         </div>
       </div>
       {children}
