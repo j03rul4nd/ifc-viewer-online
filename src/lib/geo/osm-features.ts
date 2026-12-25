@@ -75,6 +75,7 @@ import { resolveStreetAccess, type StreetAccess } from './metro-entrance'
 import { readStationParts, type StationPart } from './station-levels'
 import { parkingAccessFeatures, straightenMouths, resolveParkingAccess } from './parking-access'
 import { handrailSides, stairRampM } from './stair-flight'
+import { readBusStops, type BusIslandInfo, type BusStopInfo } from './bus-stops'
 
 export type FeatureKind =
   | 'building' | 'water' | 'green' | 'sand' | 'rock' | 'tree' | 'bridge' | 'road' | 'rail'
@@ -105,6 +106,8 @@ export type FurnitureKind =
   | 'street_access'
   // The door of a car park in a facade: see parking-access.
   | 'garage_door'
+  // A bus stop, and the long platform of a bus terminal: see bus-stops.
+  | 'bus_stop' | 'bus_island'
 
 /** What an artwork node is, as far as its silhouette goes. */
 export type ArtworkKind = 'statue' | 'bust' | 'sculpture'
@@ -214,6 +217,10 @@ export interface FeatureStyle {
   garageDoor?: { outDeg: number; widthM: number; heightM: number; open: boolean
     /** Not a car park but a way through the building, this long, metres: see building-passages. */
     passageM?: number }
+  /** For furniture 'bus_stop': all its elements say, as one stop. */
+  busStop?: BusStopInfo
+  /** For furniture 'bus_island'. */
+  busIsland?: BusIslandInfo
   /** A house of a mountain village, dressed as one (alpine-houses). An estimate. */
   alpine?: boolean | 'church' | 'hall'
   /** `lamp_mount`: `pole`, `wall`, `suspended`… a wall lamp has no column. */
@@ -707,6 +714,8 @@ const ROAD_VALUES = new Set([
   'secondary', 'secondary_link', 'tertiary', 'tertiary_link', 'unclassified',
   'residential', 'living_street', 'service', 'pedestrian', 'footway', 'path',
   'cycleway', 'track', 'steps',
+  // A road only buses use: a terminal is made of them.
+  'busway',
 ])
 
 /** Rail we draw. Abandoned, disused and proposed alignments are deliberately out. */
@@ -724,7 +733,7 @@ const ROAD_DEFAULT_WIDTH: Record<string, number> = {
   primary: 10, primary_link: 6, secondary: 9, secondary_link: 6,
   tertiary: 8, tertiary_link: 5.5, unclassified: 6.5, residential: 6.5,
   living_street: 5.5, service: 4, pedestrian: 5, footway: 2,
-  path: 1.6, cycleway: 2.2, track: 3, steps: 2,
+  path: 1.6, cycleway: 2.2, track: 3, steps: 2, busway: 7,
 }
 
 /**
@@ -2003,6 +2012,9 @@ export function parseOsmFeatures(
     })
   }
 
+  // One bus stop is up to four elements, and this is the one that is drawn.
+  const buses = readBusStops(elements)
+
   // PROVENANCE. Every feature pushed while an element is being processed
   // belongs to that element; they are stamped at the start of the next
   // iteration (so every `continue` path is covered) and once after the loop.
@@ -2076,6 +2088,13 @@ export function parseOsmFeatures(
         coastline.push(pts.map((q) => ({ lat: q.lat, lon: q.lon })))
         consumedAsShore = true
       }
+    }
+
+    const bus = buses.byElement.get(elementKey)
+    if (bus !== undefined) {
+      if (bus) out.push(bus)
+      else drop(el, 'accept', 'part-of-a-bus-stop')
+      continue
     }
 
     const kind = classifyFeature(el.tags)
@@ -2889,6 +2908,12 @@ export function buildFeaturesQuery(
     // Where a car park under the ground, or in a building, lets the cars in: 31
     // nodes in the densest box measured.
     [`node["amenity"="parking_entrance"](${b});`, Math.round(maxElements * 0.02)],
+    // Bus stops, whichever way they were mapped, and the platforms of terminals:
+    // 137 elements in the densest box measured, between a hub and its avenues.
+    [`node["highway"="bus_stop"](${b});way["highway"="bus_stop"](${b});`
+      + `node["public_transport"~"^(platform|stop_position)$"]["bus"="yes"](${b});way["public_transport"="platform"][!"railway"](${b});`
+      + `way["amenity"="shelter"]["shelter_type"="public_transport"](${b});`,
+      Math.round(maxElements * 0.04)],
     // For the flood simulation (osm-hydro): watercourses that are gone — a
     // river culverted or filled in still shapes where water goes — and the
     // dykes and flood walls that hold it back. A handful of ways per site; the

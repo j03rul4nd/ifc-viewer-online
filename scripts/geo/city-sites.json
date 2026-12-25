@@ -219,6 +219,20 @@
     "amb-estacion": {"box": "siam", "lat": 13.74565, "lon": 100.53416, "heading": 70, "dist": {"mid": 85}, "views": ["mid"], "what": "Light and materials: raised station"},
     "amb-nudo": {"box": "trinitat", "lat": 41.449885, "lon": 2.1978, "heading": 20, "dist": {"bird": 300}, "views": ["bird"], "what": "Light and materials: motorway junction"},
     "amb-torres": {"box": "shinjuku", "lat": 35.6903, "lon": 139.6945, "heading": 290, "dist": {"bird": 420}, "views": ["bird"], "what": "Light and materials: business towers"},
-    "amb-paris": {"box": "paris", "lat": 48.864, "lon": 2.301, "heading": 110, "dist": {"bird": 900}, "views": ["bird"], "what": "Light and materials: Paris from the air"}
+    "amb-paris": {"box": "paris", "lat": 48.864, "lon": 2.301, "heading": 110, "dist": {"bird": 900}, "views": ["bird"], "what": "Light and materials: Paris from the air"},
+    "bus-pauclaris": {"box": "catalunya", "lat": 41.392778, "lon": 2.166933, "heading": 175, "dist": {"bird": 60, "mid": 22, "street": 11}, "what": "Barcelona: stop with a shelter beside a bus lane"},
+    "bus-universitat": {"box": "catalunya", "lat": 41.386264, "lon": 2.165324, "heading": 283, "dist": {"bird": 60, "mid": 22, "street": 11}, "what": "Barcelona: stop with a shelter, two bus lanes, a square"},
+    "bus-placa": {"box": "catalunya", "lat": 41.387596, "lon": 2.16885, "heading": 282, "dist": {"bird": 60, "mid": 22, "street": 11}, "what": "Barcelona: two stops in a row beside two bus lanes"},
+    "bus-gracia": {"box": "catalunya", "lat": 41.391888, "lon": 2.165411, "heading": 357, "dist": {"bird": 60, "mid": 22, "street": 11}, "what": "Barcelona: stop on the strip between an avenue and its side road"},
+    "bus-granvia": {"box": "catalunya", "lat": 41.391853, "lon": 2.171671, "heading": 84, "dist": {"bird": 60, "mid": 22, "street": 11}, "what": "Barcelona: stop on a central strip, with a cycle track"},
+    "bus-laietana": {"box": "catalunya", "lat": 41.384872, "lon": 2.177431, "heading": 20, "dist": {"bird": 60, "mid": 22, "street": 11}, "what": "Barcelona: stop without a shelter"},
+    "bus-karasuma": {"box": "kyotosta", "lat": 34.989822, "lon": 135.759711, "heading": 347, "dist": {"bird": 60, "mid": 22, "street": 11}, "what": "Kyoto: Japanese shelter, left-hand traffic, wide pavement"},
+    "bus-hachijo": {"box": "kyotosta", "lat": 34.98447, "lon": 135.752526, "heading": 49, "dist": {"bird": 60, "mid": 22, "street": 11}, "what": "Kyoto: Japanese pole without a shelter"},
+    "bus-terminal": {"box": "kyotosta", "lat": 34.98675, "lon": 135.7585, "heading": 330, "dist": {"bird": 140, "mid": 60, "street": 26}, "what": "Kyoto Station: bus terminal, island platforms under long roofs, numbered bays"},
+    "bus-terminal-b": {"box": "kyotosta", "lat": 34.98669, "lon": 135.75852, "heading": 300, "dist": {"bird": 60, "mid": 22, "street": 11}, "what": "Kyoto Station: one island platform, close"},
+    "bus-miyashita": {"box": "shibuya", "lat": 35.661237, "lon": 139.702386, "heading": 138, "dist": {"bird": 60, "mid": 22, "street": 11}, "what": "Tokyo: stop with a shelter on an avenue"},
+    "bus-higashi": {"box": "shibuya", "lat": 35.658505, "lon": 139.707583, "heading": 47, "dist": {"bird": 60, "mid": 22, "street": 11}, "what": "Tokyo: stop with nothing said of it"},
+    "bus-nishiguchi": {"box": "shinjuku", "lat": 35.690592, "lon": 139.698783, "heading": 134, "dist": {"bird": 60, "mid": 22, "street": 11}, "what": "Tokyo, Shinjuku west: numbered bays in a row"},
+    "bus-gochome": {"box": "shinjuku", "lat": 35.692803, "lon": 139.704925, "heading": 68, "dist": {"bird": 60, "mid": 22, "street": 11}, "what": "Tokyo: stop with a shelter, four lanes one way"}
   }
 }
