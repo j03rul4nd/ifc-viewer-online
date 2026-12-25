@@ -70,6 +70,9 @@ describe('parseIfcHeader', () => {
   it('reports a missing signature and an undeclared schema', () => {
     expect(parseIfcHeader('<?xml version="1.0"?>')).toEqual({ magic: false, version: null })
   })
+  it('accepts blanks before the signature: the engine reads such files', () => {
+    expect(parseIfcHeader('          \n' + HEADER('IFC2X3'))).toEqual({ magic: true, version: 'IFC2X3' })
+  })
 })
 
 describe('validateIfcFile', () => {

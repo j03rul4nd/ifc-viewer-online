@@ -23,7 +23,7 @@ export const MIN_WALL_M = 0.8
 const PROBE_M = 2.5
 /** An edge within this of the sea is the water's edge, not the town's, m. */
 const SEA_MARGIN_M = 18
-const WALL_TONE: [number, number, number] = [0.72, 0.68, 0.6]
+const WALL_TONE: [number, number, number] = [0.502, 0.445, 0.342]
 
 interface Edge { ax: number; ay: number; bx: number; by: number }
 

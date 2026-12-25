@@ -355,6 +355,7 @@
     "failed": "No se pudo construir: {{layers}}. El resto de la escena está bien.",
     "retry": "Reintentar",
     "skipped": "Omitido para mantener la fluidez: {{layers}} — demasiada geometría para este equipo.",
+    "reduced": "Recortado para mantener la fluidez: {{layers}} — más allá no se dibuja.",
     "loadAnyway": "Cargar igualmente",
     "slow": "La vista va lenta ({{fps}} fps).",
     "lowerQuality": "Bajar calidad",
@@ -362,6 +363,9 @@
     "restore": "Restaurar",
     "contextLost": "La tarjeta gráfica se quedó sin memoria y se recuperó. La escena se reconstruyó con un límite de geometría menor.",
     "districtBusy": "OpenStreetMap está ocupado: esta zona sigue con menos detalle. Se reintenta en un minuto.",
+    "shareModel": "Este modelo es grande: la ciudad detallada a su alrededor ocupa menos y la lejana es más sencilla.",
+    "shareMemory": "Queda poca memoria: la ciudad alrededor del modelo es más pequeña y sencilla.",
+    "safeMap": "La última vez el dispositivo cerró el mapa, así que sus capas pesadas empiezan apagadas.",
     "scenery": "Escenografía"
   },
   "perf": {
@@ -870,6 +874,7 @@
     "kind": "Qué es este modelo",
     "kindAuto": "Automático",
     "kindByUser": "Lo has elegido tú.",
+    "kindUnknown": "El archivo no lo dice. Elígelo para que se quite del mapa lo que toca.",
     "kindByName": "Leído en el archivo: «{{word}}».",
     "kindByDepth": "Casi todo está bajo la calle.",
     "kindByClass": "Según el tipo del archivo.",
