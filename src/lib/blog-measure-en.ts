@@ -30,8 +30,8 @@ export const MEASURE_POSTS_EN: BlogPost[] = [
     ...base,
     slug: 'ifc-quantity-takeoff-online',
     title: 'Quantity Takeoff from an IFC Model, in the Browser: Net, Gross and the Elements That Have No Quantities',
-    seoTitle: 'IFC Quantity Takeoff Online: Net vs Gross, CSV Export',
-    seoDescription: 'Take off quantities from an IFC in the browser: select elements, group by class, type or storey, net before gross, see which elements lack Qto, export to CSV.',
+    seoTitle: 'Free IFC Quantity Takeoff Online, CSV for Excel',
+    seoDescription: 'Take off quantities from an IFC in the browser, free: select elements, group by class, type or storey, net before gross, and export a CSV that opens in Excel.',
     excerpt: 'An IFC usually carries its own quantities — NetSideArea, GrossVolume, Length — but adding them up naively counts every wall twice and hides the elements that have none. How to take off a selection so the total is one you can price, and how to tell when it is not.',
     readTimeMin: 9,
     keywords: ['IFC quantity takeoff', 'quantity takeoff online', 'BIM quantity takeoff free', 'IFC Qto', 'IfcElementQuantity', 'BIM 5D takeoff', 'IFC to CSV quantities', 'net vs gross area IFC'],
@@ -44,8 +44,12 @@ export const MEASURE_POSTS_EN: BlogPost[] = [
     references: [
       { id: 'ifc-qto', title: 'IfcElementQuantity and the base quantity sets (Qto_)', source: 'buildingSMART International · IFC 4.3 documentation', url: 'https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcElementQuantity.htm', note: 'Where the quantities in an IFC live and what the standard sets are called.' },
       { id: 'nrm', title: 'NRM 2: Detailed measurement for building works', source: 'RICS', url: 'https://www.rics.org/profession-standards/rics-standards-and-guidance/sector-standards/construction-standards/nrm', note: 'An example of the measurement rules a priced bill follows, and a model quantity does not.' },
+      { id: 'revit-qto', title: 'IFC Export Setup Options', source: 'Autodesk · Revit 2026 Help', url: 'https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm', note: 'Where Revit has the option to export base quantities.' },
+      { id: 'archicad-qto', title: 'Data Conversion for IFC Export', source: 'Graphisoft · Archicad 30 Help', url: 'https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html', note: 'What "IFC Base Quantities" exports, by type of element.' },
     ],
+    dateModified: '2026-12-24',
     content: [
+      { type: 'p', text: 'Open the IFC in the browser, select the elements you want to count and press "Take off" in the Measure panel. You get their count, length, area, volume and weight, as far as the file carries them, in a table you can copy into Excel or download as CSV. It is free.' },
       { type: 'p', text: 'Somebody asks "how many square metres of partition are on level 2?" and the model is right there. Most IFC exports already carry the answer: every wall, slab and beam can hold an IfcElementQuantity with its lengths, areas, volumes and weights, written by the authoring tool at export. The problem is not getting a number. It is getting a number that is neither double-counted nor silently incomplete.' },
       { type: 'takeaways', items: [
         'Select what you want to count — by click, by box, by type or by storey — and run the takeoff from the Measure panel.',
@@ -55,11 +59,42 @@ export const MEASURE_POSTS_EN: BlogPost[] = [
         'The quantities are the model\'s. If they are wrong, the takeoff is faithfully wrong — validate the model first.',
       ] },
       { ...DEMO, title: 'Try it: take off a real model', description: 'Opens a sample IFC with the Measure panel. Select a few elements (or a whole storey from the tree) and press "Take off" in the panel.', hint: 'Switch the grouping between class, type and storey; the CSV follows the grouping.' },
-
       productFilm('film-wukang', 'en'),
+      { type: 'h2', text: 'Check it yourself: 16 walls, 462.32 m²' },
+      {
+        type: 'p',
+        text: [
+          'Before you trust a tool with your own model, try it on one whose answer you can work out by hand. Download the ',
+          { text: 'sample pavilion, architecture model', href: 'https://www.ifcvieweronline.eu/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc' },
+          ', open it in the viewer, select its 16 walls and run the takeoff. The net side area has to be 462.32 m².',
+        ],
+      },
+      {
+        type: 'table',
+        headers: ['Walls', 'Count', 'Length (m)', 'Net side area (m²)'],
+        rows: [
+          ['Core, long sides: 7.6 × 3.9 m', '6', '45.6', '177.84'],
+          ['Core, short sides: 7.2 × 3.9 m', '6', '43.2', '168.48'],
+          ['Parapet, long sides: 36.4 × 1.0 m', '2', '72.8', '72.80'],
+          ['Parapet, short sides: 21.6 × 1.0 m', '2', '43.2', '43.20'],
+          ['Total', '16', '204.8', '462.32'],
+        ],
+        caption: 'These walls have no openings, so the area is length times height and you can add it up yourself. The values come from the file; the script is scripts/blog/takeoff-example.ts.',
+      },
+      { type: 'p', text: 'The same row should show 204.8 m of length and 92.46 m³ of volume, with all 16 walls covered. If you get less, some wall is missing from your selection.' },
       { type: 'h2', text: 'Where the quantities in an IFC come from' },
       { type: 'p', text: ['Quantities are not computed by the viewer from the triangles. They are written into the file by the authoring tool, as property-set-like objects called IfcElementQuantity, usually named after the standard base quantity sets: Qto_WallBaseQuantities, Qto_SlabBaseQuantities, Qto_BeamBaseQuantities and so on ', { cite: 'ifc-qto' }, '. Revit, Archicad, Tekla and Allplan all export them, but usually only when an export option such as "Export base quantities" is ticked.'] },
       { type: 'p', text: 'That has two consequences. The numbers follow the authoring tool\'s own rules — openings deducted or not, layers joined or not — which is usually what you want. And a model exported without that option has no quantities at all, however good its geometry looks.' },
+      {
+        type: 'p',
+        text: [
+          'In Revit the option is "Export base quantities", in the property sets of the IFC export setup ',
+          { cite: 'revit-qto' },
+          '. In Archicad it is "IFC Base Quantities", among the data conversion settings of the IFC translator ',
+          { cite: 'archicad-qto' },
+          '.',
+        ],
+      },
       { type: 'table', headers: ['Element', 'Typical quantities', 'Which one the takeoff uses'], rows: [
         ['Wall', 'Length, Height, Width, NetSideArea, GrossSideArea, NetVolume, GrossVolume', 'Length; NetSideArea; NetVolume'],
         ['Slab', 'Width, Perimeter, NetArea, GrossArea, NetVolume, GrossVolume', 'Perimeter; NetArea; NetVolume'],
@@ -67,7 +102,6 @@ export const MEASURE_POSTS_EN: BlogPost[] = [
         ['Duct / pipe segment', 'Length, OuterSurfaceArea, GrossWeight', 'Length; OuterSurfaceArea; GrossWeight'],
         ['Door / window', 'Width, Height, Area', 'Area (and the count)'],
       ] },
-
       { type: 'h2', text: 'The double-counting trap' },
       { type: 'p', text: 'A wall with NetSideArea 10 m² and GrossSideArea 12 m² is one wall with 10 m² of finish, not 22 m². Yet "sum every quantity of type Area" — what a quick script or a generic property export does — gives 22. On a floor of partitions the total is roughly doubled, and the error is invisible because each individual number is right.' },
       {
@@ -83,7 +117,6 @@ export const MEASURE_POSTS_EN: BlogPost[] = [
       },
       { type: 'p', text: 'The rule the takeoff follows is simple and stated in the table: each element contributes one value per kind (count, length, area, volume, weight), taken from a priority list that puts net before gross. Hover a total to see which quantity names it came from; when an estimator prices gross, the CSV says so per row.' },
       { type: 'callout', variant: 'tip', text: 'Units are not mixed either. If one element reports its volume in m³ and another in a different unit, the cell says "mixed units" instead of adding them — that model needs fixing before its numbers go anywhere.' },
-
       { type: 'h2', text: 'Coverage: the number next to the number' },
       { type: 'p', text: 'The most expensive takeoff error is not a wrong value. It is a missing one. Twelve walls exported from a linked model without base quantities simply do not appear in a sum, and nothing about the total looks suspicious.' },
       { type: 'p', text: 'So every total carries its coverage. A small asterisk marks a column where not every element in the group had the quantity, the tooltip says "28 of 40 elements have it", and a line under the table counts the elements that carry no quantities at all. The CSV exports coverage as its own column, so the person who receives the file sees it too.' },
@@ -92,11 +125,9 @@ export const MEASURE_POSTS_EN: BlogPost[] = [
         'Coverage below the count — some elements have the quantity, some do not. Usually a mixed export (two tools, two settings).',
         'No quantities at all — re-export with base quantities on, or measure those elements by hand with the area and distance tools.',
       ] },
-
       { type: 'h2', text: 'Grouping: class, type or storey' },
       { type: 'p', text: 'The same selection reads differently depending on the question. By IFC class answers "how much wall, slab and beam?"; by type answers "how many metres of W-200 versus W-100?", which is what a bill of quantities is priced on; by storey answers "what is on level 2?", which is how a site sequences work. Switch the grouping and the table and the CSV follow.' },
       { type: 'p', text: ['Selecting the right elements is half the job. Pick by type or storey from the model tree, or by class from a search. When the classes themselves are wrong — walls exported as IfcBuildingElementProxy — the grouping exposes it immediately; ', { text: 'common IFC model errors', to: 'common-ifc-model-errors' }, ' explains why that happens and how to fix it in the export.'] },
-
       { type: 'h2', text: 'From the table to the estimate' },
       { type: 'ol', items: [
         'Validate first. A model with wrong units or proxies everywhere gives a precise-looking, wrong table.',

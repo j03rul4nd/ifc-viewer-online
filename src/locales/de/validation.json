@@ -768,7 +768,7 @@
     "ctaTitle": "Prüfen Sie Ihr eigenes IFC-Modell",
     "ctaText": "Kostenlos · Kein Upload · Kein Konto · {{rules}} Prüfregeln · In jedem Browser",
     "ctaButton": "IFC-Viewer öffnen",
-    "privacyNote": "Die IFC-Datei hat den Browser des Absenders nie verlassen. Geteilt wurde nur dieser Bericht.",
+    "privacyNote": "Beim Teilen dieses Berichts wurde die IFC-Datei nicht hochgeladen. Geteilt wurde nur dieser Bericht.",
     "privacyPolicy": "Datenschutz"
   },
   "screen": {

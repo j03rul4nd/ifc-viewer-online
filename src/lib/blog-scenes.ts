@@ -92,7 +92,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'revit-ifc-export-breaks': [['breaks', [-1, 2]], ['ifc-model-far-from-plot', [2, 1]], ['ifc-export-missing-walls', [3, 1]]],
   'clean-ifc-export-revit': [['breaks', [3, 0]], ['ifc-storey-building-element-proxy', [3, 1]]],
   'common-ifc-validation-errors': [['storeys', [2, 1]], ['ifc-structural-error-storey', [3, 1]]],
-  'common-ifc-model-errors': [['ifc-duplicate-globalid-two-desks', [1, 1]], ['ifc-spatial-structure-four-storeys', [2, 1]], ['ifc-desks-in-wrong-storey', [3, 1]], ['ifc-wall-property-set-fire-rating-missing', [4, 1]]],
+  'common-ifc-model-errors': [['ifc-desks-in-wrong-storey', [5, 1]]],
   'ifc-quality-guide': [['ifc-revisions-changed-globalids', [2, 1]], ['storeys', [3, 1]], ['ifc-model-far-from-plot', [4, 1]], ['ifc-wall-property-set-fire-rating-missing', [5, 1]], ['ifc-structural-error-storey', [8, 1]]],
   'ifc-vs-rvt-vs-nwd': [['classes', [0, 1]]],
   'read-ifc-property-sets-python': [['ifc-classes-sorted-office-building', [0, 0]], ['wallpset', [2, 1]]],
@@ -100,7 +100,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'ifc-guids-changing-every-export': [['ifc-revisions-stable-globalids', [0, 1]], ['revisions', [1, 2]]],
   'revit-archicad-ifc-roundtrip': [['revisions', [1, 0]]],
   'volume-from-ifc-model-concrete-excavation': [['airvol', [-1, 1]], ['ifc-slabs-missing-net-volume', [0, 1]], ['ifc-room-floor-area-times-height', [1, 1]]],
-  'ifc-quantity-takeoff-online': [['takeoff', [2, 1]]],
+  'ifc-quantity-takeoff-online': [['takeoff', [3, 1]]],
   'ifc-sun-shadow-study-online': [['solar', [-1, 1]]],
   'measure-ifc-model-online': [['clear', [1, 1]]],
   'iso-19650-file-naming-convention': [['naming', [0, 1]]],
@@ -117,7 +117,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'ifc-health-score-guide': [['ifc-health-score-small-warnings', [0, 1]], ['severity', [3, 1]]],
   'reduce-ifc-file-size': [['lighten', [1, 1]], ['ifc-export-structure-only-lighter', [3, 1]]],
   'ifc-properties-missing-after-export': [['wallpset', [-1, 2]], ['ifc-wall-property-set-fire-rating-missing', [4, 1]]],
-  'large-ifc-file-browser-crash': [['ifc-export-structure-only-lighter', [2, 0]]],
+  'large-ifc-file-browser-crash': [['ifc-export-structure-only-lighter', [2, 1]]],
   'how-to-check-ifc-model-before-delivery': [['ifc-desks-in-wrong-storey', [3, 1]], ['ifc-structural-error-storey', [4, 1]]],
   // Product clips, where an article describes the job and shows nothing of it.
   'browser-vs-cloud-ifc-validation': [['ad-health', [2, 1]]],
@@ -158,7 +158,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'wordpress-bim-viewer-plugins-compared': [['ifc-vs-glb-window-data', [0, 1]]],
   'flood-simulation-ifc-model-online': [['storm', [0, 1]]],
   'flood-hazard-depth-velocity-explained': [['storm', [3, 1]]],
-  'ifc2x3-vs-ifc4': [['coords', [0, 2]]],
+  'ifc2x3-vs-ifc4': [['coords', [1, 1]]],
   // Written directly in Spanish and German, with their own structure.
   'como-exportar-ifc-desde-revit': [['breaks', [4, 0]], ['ifc-storey-building-element-proxy', [4, 1]]],
   'health-score-ifc-que-es': [['severity', [2, 1]]],
@@ -285,7 +285,7 @@ const FUNNEL_SECONDS: Readonly<Partial<Record<SceneId, number>>> = {
 export const FUNNEL_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'how-to-check-ifc-model-before-delivery': [['ad-health', [1, 1]]],
   'ifc-model-checker': [['ad-health', [1, 1]], ['ad-ids', [2, 1]]],
-  'common-ifc-model-errors': [['guid', [1, 2]]],
+  'common-ifc-model-errors': [['guid', [4, 1]]],
   'best-ifc-model-checkers-2026': [['ad-health', [0, 1]]],
   'batch-validate-ifc-files': [['ad-files', [1, 1]]],
   'bim-rule-library-versions-approval': [['ad-ids', [1, 1]]],
@@ -298,6 +298,6 @@ export const FUNNEL_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'bcf-2-1-vs-3-0-viewpoints': [['ad-bcf', [0, 1]]],
   'best-free-ifc-viewer': [['ad-mep', [0, 7]]],
   'large-ifc-file-browser-crash': [['ad-bridge', [3, 1]]],
-  'ifc-file-format-explained': [['classes', [1, 1]]],
+  'ifc-file-format-explained': [['classes', [2, 1]]],
   'ifc-spatial-structure-explained': [['storeys', [2, 1]]],
 }

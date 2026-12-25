@@ -7764,14 +7764,14 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   },
   {
     date: "2026-10-16",
-    dateModified: "2026-10-16",
+    dateModified: "2026-12-24",
     author: "IFC Viewer Team",
     category: "Eines i comparatives",
     categorySlug: "tools",
     slug: "ifc-quantity-takeoff-online",
     title: "Amidaments d'un model IFC al navegador: net, brut i els elements que no tenen quantitats",
-    seoTitle: "Amidaments IFC en línia: net vs brut i exportació CSV",
-    seoDescription: "Fes amidaments d'un IFC al navegador: selecciona elements, agrupa per classe, tipus o planta, net abans que brut, detecta els que no tenen Qto i exporta a CSV.",
+    seoTitle: "Amidaments d’un IFC en línia i gratis, CSV per a Excel",
+    seoDescription: "Fes amidaments d’un IFC al navegador, gratis: selecciona elements, agrupa per classe, tipus o planta, el net abans que el brut, i exporta un CSV per a Excel.",
     excerpt: "Un IFC sol portar les seves pròpies quantitats (NetSideArea, GrossVolume, Length), però si les sumes sense cap criteri compta cada mur dues vegades i amaga els elements que no en tenen. Com fer l'amidament d'una selecció perquè el total sigui un que es pugui pressupostar, i com saber quan no ho és.",
     readTimeMin: 9,
     keywords: [
@@ -7823,8 +7823,11 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         url: "https://www.rics.org/profession-standards/rics-standards-and-guidance/sector-standards/construction-standards/nrm",
         note: "Un exemple dels criteris d'amidament que segueix un pressupost valorat i que una quantitat del model no segueix.",
       },
+      { id: "revit-qto", title: "IFC Export Setup Options", source: "Autodesk · Revit 2026 Help", url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm", note: "On és a Revit l’opció d’exportar quantitats base." },
+      { id: "archicad-qto", title: "Data Conversion for IFC Export", source: "Graphisoft · Archicad 30 Help", url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html", note: "Què exporta «IFC Base Quantities» per a cada tipus d’element." },
     ],
     content: [
+      { type: "p", text: "Obre l’IFC al navegador, selecciona els elements que vols comptar i engega l’amidament des del tauler Mesurar. N’obtens el nombre, la longitud, l’àrea, el volum i el pes, sempre que el fitxer els porti, en una taula que pots copiar a Excel o baixar en CSV. És gratis." },
       {
         type: "p",
         text: "Algú pregunta «quants metres quadrats d'envans hi ha a la planta 2?» i el model és allà mateix. La majoria d'exportacions IFC ja porten la resposta: cada mur, llosa i biga pot tenir un IfcElementQuantity amb les seves longituds, àrees, volums i pesos, escrit per l'eina d'autoria en exportar. El problema no és obtenir un número, sinó obtenir-ne un que ni estigui comptat dues vegades ni sigui incomplet sense avisar.",
@@ -7851,6 +7854,28 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         hint: "Canvia l'agrupació entre classe, tipus i planta; el CSV segueix l'agrupació.",
       },
       productFilm('film-wukang', 'ca'),
+      { type: "h2", text: "Comprova-ho tu: 16 murs, 462,32 m²" },
+      {
+        type: "p",
+        text: [
+          "Abans de refiar-te d’una eina amb el teu model, prova-la amb un del qual puguis calcular la resposta a mà. Baixa el ",
+          { text: "pavelló d’exemple, model d’arquitectura", href: "https://www.ifcvieweronline.eu/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc" },
+          ", obre’l al visor, selecciona els seus 16 murs i engega l’amidament. L’àrea lateral neta ha de ser 462,32 m².",
+        ],
+      },
+      {
+        type: "table",
+        headers: ["Murs", "Nombre", "Longitud (m)", "Àrea lateral neta (m²)"],
+        rows: [
+          ["Nucli, costats llargs: 7,6 × 3,9 m", "6", "45,6", "177,84"],
+          ["Nucli, costats curts: 7,2 × 3,9 m", "6", "43,2", "168,48"],
+          ["Ampit, costats llargs: 36,4 × 1,0 m", "2", "72,8", "72,80"],
+          ["Ampit, costats curts: 21,6 × 1,0 m", "2", "43,2", "43,20"],
+          ["Total", "16", "204,8", "462,32"],
+        ],
+        caption: "Aquests murs no tenen obertures, així que l’àrea és longitud per alçada i la pots sumar tu. Els valors surten del fitxer; l’script és scripts/blog/takeoff-example.ts.",
+      },
+      { type: "p", text: "La mateixa fila ha de donar 204,8 m de longitud i 92,46 m³ de volum, amb els 16 murs coberts. Si et surt menys, falta algun mur a la selecció." },
       { type: "h2", text: "D'on surten les quantitats d'un IFC" },
       {
         type: "p",
@@ -7863,6 +7888,16 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: "Això té dues conseqüències. Els números segueixen les regles pròpies de l'eina d'autoria (obertures deduïdes o no, capes unides o no), que normalment és el que vols. I un model exportat sense aquesta opció no té cap quantitat, per bona que sembli la seva geometria.",
+      },
+      {
+        type: "p",
+        text: [
+          "A Revit l’opció és «Export base quantities», als conjunts de propietats de la configuració d’exportació IFC ",
+          { cite: "revit-qto" },
+          ". A Archicad és «IFC Base Quantities», als ajustos de conversió de dades del traductor IFC ",
+          { cite: "archicad-qto" },
+          ".",
+        ],
       },
       {
         type: "table",
@@ -12339,7 +12374,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     seoTitle: "La nomenclatura de fitxers ISO 19650 explicada",
     seoDescription: "La nomenclatura ISO 19650 camp a camp: projecte, originador, volum, nivell, tipus, rol i número, amb codis de rol, exemples i errors habituals.",
     date: "2026-10-03",
-    dateModified: "2026-12-23",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "Lliurament i ISO 19650",
     categorySlug: "delivery",
@@ -12363,42 +12398,44 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     faqs: [
       {
         q: "Què és la nomenclatura de fitxers ISO 19650?",
-        a: "Un nom estructurat per a cada contenidor d'informació, format per camps separats per guions: projecte, originador, volum o sistema, nivell o ubicació, tipus, rol i número; per exemple, TWR-ARQ-Z1-03-M3-A-0001. Els camps i els codis permesos es fixen per a cada projecte al seu protocol d'informació; l'Annex Nacional del Regne Unit ofereix el conjunt més utilitzat.",
-      },
+        a: "Un nom estructurat per a cada fitxer, amb set camps separats per guions: projecte, originador, volum o sistema, nivell o ubicació, tipus, rol i número. Per exemple, TWR-ARQ-Z1-03-M3-A-0001 amb l’annex britànic del 2018, o TWR-ARQ-Z1-03-M-A-0001 amb la revisió del 2021. La ISO 19650 demana una convenció acordada; els set camps venen de l’annex nacional del Regne Unit." },
       {
         q: "Els codis d'estat i de revisió van al nom del fitxer ISO 19650?",
         a: "No. La idoneïtat (S0–S4, A1…) i la revisió (P01, C01…) són metadades que gestiona el CDE al costat del fitxer. Posar-les al nom crea un nom nou a cada emissió i trenca tots els enllaços a l'anterior.",
       },
       {
         q: "Quins són els codis de rol de la ISO 19650?",
-        a: "Lletres úniques per a la disciplina que ha produït el contenidor. A l'Annex Nacional del Regne Unit: A arquitecte, B inspector d'edificació, C enginyer civil, E enginyer elèctric, F gestor d'instal·lacions, K client, L paisatgista, M enginyer mecànic, P enginyer de lampisteria i sanejament, S enginyer d'estructures, W contractista, X subcontractista, entre d'altres.",
+        a: "Depèn de l’edició de l’annex britànic. El 2018: A arquitecte, B inspector d’edificis, C enginyer civil, E enginyer elèctric, F gestor d’instal·lacions, K client, L paisatgista, M enginyer mecànic, P enginyer sanitari, S enginyer d’estructures, W contractista i X subcontractista, entre d’altres. La revisió del 2021 anomena el camp Disciplina, elimina els codis de client i contractista i fa servir X quan no hi ha una disciplina concreta." },
+    ],
+    references: [
+      {
+        id: "uk-guidance-2",
+        title: "ISO 19650 Guidance Part 2, Edition 6 (February 2021)",
+        source: "UK BIM Framework",
+        url: "https://www.ukbimframework.org/wp-content/uploads/2021/02/Guidance-Part-2_Parties-teams-and-processes-for-the-delivery-phase-of-assets_Edition-6.pdf",
+        note: "L’apartat 3.1 explica els camps del nom i què va canviar a l’annex del 2021.",
       },
     ],
     content: [
-      {
-        type: "p",
-        text: "Tot projecte té una carpeta de fitxers que es diuen coses com «Model_final_v3_JB_NOU.ifc». I tot projecte acaba descobrint per què això surt car: ningú no sap a quina disciplina pertany, quina zona o planta cobreix, si és la versió vigent o si el fitxer que algú va enviar ahir és el mateix que hi ha al CDE.",
-      },
-      {
-        type: "p",
-        text: "La ISO 19650 hi respon amb una nomenclatura que converteix el nom del fitxer en dades. Quan en saps llegir un, els saps llegir tots, i també qualsevol eina del projecte.",
-      },
-      { type: "p", text: ["Per revisar noms sense llegir-los a ull, arrossega el model al ", { text: "validador IFC gratuït", href: "https://www.ifcvieweronline.eu/ca/validador-ifc-en-linia/" }, ": comprova el nom del fitxer amb el patró ISO 19650, juntament amb les dades de projecte i autor, al navegador."] },
+      { type: "p", text: "Un nom de fitxer que segueix la convenció ISO 19650 té set camps separats per guions: projecte, originador, volum o sistema, nivell o ubicació, tipus, rol i número. Aquest és el mateix model amb les dues edicions de l’annex britànic. Copia la que faci servir el teu projecte i canvia els codis." },
+      { type: "code", lang: "text", text: "TWR-ARQ-Z1-03-M3-A-0001.ifc\nTWR-ARQ-Z1-03-M-A-0001.ifc" },
+      { type: "p", text: "La primera línia segueix l’annex del 2018 i la segona, la revisió del 2021. Si no saps quina et toca, mira els codis de tipus a l’estàndard d’informació del projecte: M3 i DR són del 2018; M i D, del 2021." },
       {
         type: "image",
-        src: "blog/images/iso-19650-file-name-anatomy.png",
+        src: "blog/images/iso-19650-file-name-2018-2021.jpg",
         localized: true,
-        alt: "Anatomia d'un nom de fitxer ISO 19650 TWR-ARQ-Z1-03-M3-A-0001: projecte, originador, volum o sistema, nivell o ubicació, tipus, rol i número, amb codis de rol habituals",
-        caption: "Un nom de fitxer ISO 19650 té set camps. El de rol és el que indica a les eines a quina disciplina pertany un model.",
+        alt: "El nom de fitxer TWR-ARQ-Z1-03-M3-A-0001 a l’annex del 2018 i TWR-ARQ-Z1-03-M-A-0001 a la revisió del 2021, amb el nom de cadascun dels set camps",
+        caption: "En aquest nom només canvia el codi de tipus. A més, quatre camps es diuen d’una altra manera a la revisió del 2021.",
         width: 1600,
         height: 900,
         srcSet: [
-          { src: "blog/images/iso-19650-file-name-anatomy-800.png", width: 800 },
-          { src: "blog/images/iso-19650-file-name-anatomy.png", width: 1600 },
+          { src: "blog/images/iso-19650-file-name-2018-2021-800.webp", width: 800 },
+          { src: "blog/images/iso-19650-file-name-2018-2021.webp", width: 1600 },
         ],
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "p", text: ["Per revisar noms sense llegir-los a ull, arrossega el model al ", { text: "validador IFC gratuït", href: "https://www.ifcvieweronline.eu/ca/validador-ifc-en-linia/" }, ": comprova el nom del fitxer amb el patró ISO 19650, juntament amb les dades de projecte i autor, al navegador."] },
       {
         type: "tool-demo",
         demo: "federated-disciplines",
@@ -12413,8 +12450,8 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "takeaways",
         items: [
           "Un nom de fitxer són set camps separats per guions: projecte, originador, volum/sistema, nivell/ubicació, tipus, rol i número.",
-          "Els codis permesos s'acorden per projecte al protocol d'informació: la norma defineix l'estructura i el projecte, el vocabulari.",
-          "L'estat i la revisió són metadades del CDE, mai part del nom del fitxer.",
+          "La ISO 19650 demana una convenció acordada. Els set camps venen de l’annex britànic i cada projecte acorda els seus codis.",
+          "L’estat i la revisió són metadades del CDE, mai part del nom del fitxer.",
         ],
       },
       { type: "h2", text: "Els set camps, un per un" },
@@ -12426,7 +12463,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ["Originador", "ARQ", "Quina organització l'ha produït?"],
           ["Volum / sistema", "Z1", "Quina zona, edifici o sistema cobreix?"],
           ["Nivell / ubicació", "03", "Quina planta o ubicació? (ZZ per a diverses, XX per a cap)"],
-          ["Tipus", "M3", "Quin tipus de contenidor? M3 = model 3D, DR = plànol, SP = especificació…"],
+          ["Tipus", "M3 / M", "Quin tipus de contenidor? M3 = model 3D, DR = plànol, SP = especificació…"],
           ["Rol", "A", "Quina disciplina? A = arquitecte, S = estructures, M = mecànica…"],
           ["Número", "0001", "Quin de diversos amb els mateixos camps?"],
         ],
@@ -12446,12 +12483,32 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "table",
         headers: ["Annex del 2018", "Revisió del 2021", "Què canvia al nom"],
         rows: [
-          ["Volum / sistema", "Functional breakdown", "El nom del camp; els codis s’acorden a cada projecte"],
-          ["Nivell / ubicació", "Spatial breakdown", "El nom del camp; els codis s’acorden a cada projecte"],
-          ["Tipus (M3, DR, SP…)", "Form", "Un caràcter en comptes de dos, per exemple D per a un plànol"],
-          ["Rol", "Discipline", "Continua sent una lletra, però algunes van canviar de significat"],
+          ["Volum / sistema", "Divisió funcional (Functional breakdown)", "El nom del camp; els codis s’acorden a cada projecte"],
+          ["Nivell / ubicació", "Divisió espacial (Spatial breakdown)", "El nom del camp; els codis s’acorden a cada projecte"],
+          ["Tipus (M3, DR, SP…)", "Forma (Form)", "Un caràcter en comptes de dos, per exemple D per a un plànol"],
+          ["Rol", "Disciplina (Discipline)", "Continua sent una lletra, però algunes van canviar de significat"],
         ],
         caption: "Projecte, originador i número mantenen el nom. Les llistes completes de codis són a l’annex, que publica BSI.",
+      },
+      {
+        type: "p",
+        text: [
+          "L’annex del 2018 també recomanava una longitud per a cada camp: projecte de 2 a 6 caràcters, originador de 3 a 6, volum 1 o 2, nivell 2, tipus 2, rol 1 o 2 i número de 4 a 6. La revisió del 2021 les va eliminar totes ",
+          { cite: "uk-guidance-2" },
+          ". Aquests són alguns dels seus codis:",
+        ],
+      },
+      {
+        type: "table",
+        headers: ["Camp", "Codis a la revisió del 2021"],
+        rows: [
+          ["Forma", "M model · D plànol · L llista · T text · I imatge"],
+          [
+            "Disciplina",
+            "A arquitectura · B inspecció d’edificis · C enginyeria civil · E enginyeria elèctrica · G geotècnia · O altres · X sense disciplina concreta o no aplicable",
+          ],
+        ],
+        caption: "És un resum amb les nostres paraules, no la llista completa. El 2018, X volia dir subcontractista. Cada projecte pot afegir codis al seu estàndard d’informació.",
       },
       {
         type: "callout",
@@ -12465,7 +12522,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "table",
-        headers: ["Metadada", "Codis (Annex Nacional del Regne Unit)", "On viu"],
+        headers: ["Metadada", "Codis (annex del 2018)", "On viu"],
         rows: [
           [
             "Idoneïtat",
@@ -12474,6 +12531,14 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ],
           ["Revisió", "P01, P02… preliminar · C01, C02… contractual", "Metadades del CDE"],
           ["Classificació", "Uniclass, OmniClass, CCI…", "Metadades i dins del model"],
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "La revisió del 2021 també va canviar els codis d’estat. S4 és ara la revisió prèvia a l’autorització del model per la part contractada principal, i el nou S5 és la revisió del costat del client, la part contractant. Desapareixen S6, S7, CR i els codis B, i cada projecte defineix els seus codis A ",
+          { cite: "uk-guidance-2" },
+          ".",
         ],
       },
       { type: "h2", text: "Per què la nomenclatura importa a les eines, no només a les persones" },
@@ -13423,10 +13488,11 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   {
     slug: "ifc-file-format-explained",
     title: "Què hi ha dins d'un fitxer IFC? El format explicat amb diagrames",
-    excerpt: "Un fitxer .ifc és text pla que pots obrir en un editor de codi, i quan saps llegir-lo desapareixen la meitat dels misteris d'IFC. La capçalera, les instàncies numerades, el GlobalId, les relacions que porten les propietats: aquí teniu el format, dibuixat.",
+    excerpt: "Un fitxer IFC és un fitxer de text que descriu un edifici, línia numerada rere línia numerada. Segueix un mur d’un fitxer real que pots descarregar: el nom, la forma, la planta i les propietats.",
     seoTitle: "Què hi ha dins d'un fitxer IFC? El format explicat",
     seoDescription: "Com s'estructura un fitxer IFC: capçalera STEP i esquema, instàncies numerades, GlobalId, herència d'entitats i com s'associen els property sets.",
     date: "2026-10-02",
+    dateModified: "2026-12-24",
     readTimeMin: 11,
     category: "Eines i comparatives",
     categorySlug: "tools",
@@ -13451,43 +13517,84 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     faqs: [
       {
         q: "Quin format té un fitxer .ifc?",
-        a: "Normalment és un fitxer físic STEP (ISO 10303-21): text pla amb una capçalera que indica l'esquema (IFC2X3, IFC4 o IFC4X3) i una secció de dades en què cada línia és una instància numerada, com #245= IFCWALL(...). Les mateixes dades també es poden desar com a ifcXML o comprimir com a ifcZIP.",
+        a: "Normalment és un fitxer físic STEP (ISO 10303-21): text pla amb una capçalera que indica l’esquema (IFC2X3, IFC4 o IFC4X3) i una secció de dades en què cada línia és una instància numerada, com #73=IFCWALL(...). Les mateixes dades també es poden desar com a ifcXML o comprimides com a ifcZIP.",
       },
       {
         q: "Quina diferència hi ha entre un express ID i un GlobalId?",
-        a: "L'express ID és el número de línia (#245): és local al fitxer i es renumera a cada exportació. El GlobalId és un GUID comprimit de 22 caràcters desat com a primer atribut de tota entitat arrel; està pensat per no canviar durant la vida de l'element i és en el que es basen les comparacions, el BCF i els sistemes de FM.",
+        a: "L’express ID és el número de línia (#73): només val dins d’un fitxer i pot canviar a cada exportació. El GlobalId és un GUID comprimit de 22 caràcters, el primer atribut de tota entitat derivada d’IfcRoot; està pensat per mantenir-se durant tota la vida de l’element, i és en què es basen les comparacions, el BCF i els sistemes de FM.",
       },
       {
         q: "On es desen les propietats en un fitxer IFC?",
         a: "No en el mateix element. Les propietats viuen en property sets (IfcPropertySet), que s'associen als elements mitjançant IfcRelDefinesByProperties, o als tipus d'element; i cada ocurrència d'un tipus hereta els property sets del tipus.",
       },
     ],
+    references: [
+      {
+        id: "formats",
+        title: "IFC formats",
+        source: "buildingSMART International",
+        url: "https://technical.buildingsmart.org/standards/ifc/ifc-formats/",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "La majoria de gent només veu un fitxer IFC a través d'un visor. És una llàstima, perquè un fitxer .ifc és text pla, i deu minuts llegint-ne un expliquen coses que d'una altra manera continuen sent un misteri: per què importen els GUID, per què una propietat pot «faltar» encara que la vegis, per què els fitxers pesen tant, per què un paràmetre equivocat en una exportació ho trenca tot aigües avall.",
+        text: "Un fitxer IFC és un fitxer de text que descriu un edifici. Cada mur, porta o espai és una línia numerada amb la seva classe, el seu nom i enllaços a altres línies. El format és un estàndard obert, ISO 16739; per això programes de fabricants diferents poden llegir el mateix model.",
       },
-      { type: "p", text: "Aquesta guia obre el fitxer i dibuixa el que hi ha a dins." },
-      { type: "p", text: ["Per llegir el mateix sense un editor de text, obre el fitxer a ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/ca/" }, ": fes clic a qualsevol element per veure’n la classe, el GlobalId i els conjunts de propietats."] },
+      {
+        type: "p",
+        text: [
+          "La manera més ràpida d’entendre’l és seguir un mur en un fitxer real. ",
+          {
+            text: "Descarrega hello-world.ifc",
+            href: "https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc",
+          },
+          ", el nostre exemple amb tres murs i un terra: ocupa menys de 10 KB i qualsevol editor de text l’obre. També pots ",
+          {
+            text: "veure’l en 3D",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fhello-world.ifc&name=hello-world.ifc",
+          },
+          ".",
+        ],
+      },
       {
         type: "image",
-        src: "blog/images/ifc-step-file-anatomy.png",
         localized: true,
-        alt: "Fitxer IFC STEP anotat: capçalera ISO-10303-21 amb FILE_SCHEMA IFC4, instàncies numerades com #245 IFCWALL amb el seu GlobalId, una relació de property set i Pset_WallCommon FireRating",
-        caption: "Un fitxer IFC en format STEP (ISO 10303-21): una capçalera que indica l'esquema i després una instància numerada per línia.",
+        src: "blog/images/ifc-file-one-wall-line-by-line.jpg",
+        alt: "Cinc línies d’un fitxer IFC al costat del mur que descriuen, en vermell: el mur, la forma, la planta, l’enllaç al conjunt de propietats i una propietat",
+        caption: "Les línies surten de hello-world.ifc. Busca #73 al fitxer per trobar-les; el símbol … marca el que s’ha omès.",
         width: 1600,
         height: 900,
         srcSet: [
-          { src: "blog/images/ifc-step-file-anatomy-800.png", width: 800 },
-          { src: "blog/images/ifc-step-file-anatomy.png", width: 1600 },
+          { src: "blog/images/ifc-file-one-wall-line-by-line-800.webp", width: 800 },
+          { src: "blog/images/ifc-file-one-wall-line-by-line.webp", width: 1600 },
         ],
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "h2", text: "Els tres tipus de fitxer: .ifc, .ifczip i .ifcxml" },
+      {
+        type: "table",
+        headers: ["Fitxer", "Què és", "Mida respecte al .ifc", "S’obre al nostre visor"],
+        rows: [
+          [".ifc", "Text STEP (ISO 10303-21). L’habitual", "100 %", "Sí"],
+          [".ifczip", "El mateix fitxer, comprimit", "17 %", "Sí"],
+          [".ifcxml", "Les mateixes dades escrites en XML", "113 %", "No. Exporta’l com a .ifc"],
+        ],
+        caption: "Les mides són els valors aproximats que dona buildingSMART. El teu fitxer serà diferent.",
+        layout: "cards",
+      },
+      {
+        type: "p",
+        text: [
+          { cite: "formats", text: "buildingSMART recomana el fitxer de text STEP" },
+          " quan busques la màxima compatibilitat.",
+        ],
+      },
       {
         type: "takeaways",
         items: [
-          "Un fitxer IFC és una llista d'instàncies numerades. Els números són locals al fitxer i canvien a cada exportació.",
+          "Un fitxer IFC és una llista d’instàncies numerades. Els números només valen dins del fitxer i poden canviar a cada exportació.",
           "El GlobalId —la cadena de 22 caràcters dins de cada instància— és la identitat pensada per durar.",
           "Gairebé tot el que és interessant, propietats i contenció espacial incloses, s'associa mitjançant entitats de relació en lloc de desar-se a l'element.",
         ],
@@ -13502,7 +13609,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         items: [
           "FILE_DESCRIPTION indica la model view definition —Coordination View, Reference View, Design Transfer View—, que defineix el subconjunt d'IFC que l'exportador pretenia fer servir.",
           "FILE_NAME registra el nom del fitxer, la data, l'autor i l'aplicació d'autoria.",
-          "FILE_SCHEMA indica l'esquema: IFC2X3, IFC4 o IFC4X3. Cada línia posterior es llegeix segons aquest esquema; la mateixa entitat pot tenir atributs diferents en versions diferents.",
+          "FILE_SCHEMA indica l’esquema: IFC2X3, IFC4 o IFC4X3. A hello-world.ifc és IFC4. Totes les línies següents es llegeixen segons aquest esquema; la mateixa entitat pot tenir atributs diferents en versions diferents.",
         ],
       },
       {
@@ -13521,25 +13628,38 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "#245= IFCWALL('1kTvXnbbzCWw8lcMd1dR4o',#2,'Basic Wall:Ext 300',$,$,#210,#240,$,.STANDARD.);",
+        text: "#73=IFCWALL('3t7Pg_ywPTCu6Azc4o5RIj',$,'Hello World Wall 01',\n  'North wall - spans the full width of the room',$,#82,#86,$,$);",
       },
       {
         type: "table",
         headers: ["Element", "Significat"],
         rows: [
-          ["#245", "Número d'instància (express ID): local a aquest fitxer"],
-          ["'1kTvXnbbz…'", "GlobalId: un GUID comprimit de 22 caràcters"],
-          ["#2", "Referència a una altra instància (aquí, l'historial del propietari)"],
-          ["$", "Atribut sense valor"],
-          [".STANDARD.", "Un valor d'enumeració (el tipus predefinit)"],
-          ["#210, #240", "Emplaçament i representació geomètrica, definits en altres línies"],
+          ["#73", "Número d'instància (express ID): local a aquest fitxer"],
+          ["'3t7Pg_ywP…'", "GlobalId: un GUID comprimit de 22 caràcters"],
+          ["$", "Atribut sense valor (el primer és l’historial de propietari)"],
+          ["'Hello World Wall 01'", "Nom, seguit de la descripció"],
+          ["#82", "Ubicació: on és el mur, definida en una altra línia"],
+          ["#86", "Forma, també definida en una altra línia"],
         ],
+      },
+      {
+        type: "p",
+        text: "Ara busca les línies que esmenten #73. Són les que donen al mur la planta i les propietats:",
+      },
+      {
+        type: "code",
+        lang: "text",
+        text: "#74=IFCRELCONTAINEDINSPATIALSTRUCTURE('1mN3lGAH5Vx8aQmzNDlkUH',$,$,$,(#73,#97,#119,#141),#39);\n#158=IFCRELDEFINESBYPROPERTIES('3jN5oqm5jOHP_$PzecHs4i',$,$,$,(#73),#157);\n#157=IFCPROPERTYSET('3JDIIKn6zVn9XiVpFGMBOq',$,'Pset_WallCommon',$,(#159,#160,#161));\n#159=IFCPROPERTYSINGLEVALUE('IsExternal',$,IFCBOOLEAN(.T.),$);",
+      },
+      {
+        type: "p",
+        text: "La línia #74 posa quatre elements a #39, la planta baixa. La línia #158 uneix el mur amb el conjunt de propietats #157, i aquest conjunt inclou #159, que diu que el mur és exterior (.T. vol dir cert).",
       },
       {
         type: "callout",
         variant: "warning",
         title: "No et fiïs mai dels números # entre fitxers",
-        text: "El mateix mur serà #245 en una exportació i #9810 a la següent. Tot el que hagi d'identificar un element entre versions —una comparació, una incidència BCF, un inventari d'actius de FM— ha de fer servir el GlobalId.",
+        text: "El mateix mur pot ser #73 en una exportació i tenir un altre número en la següent. Tot allò que hagi d’identificar un element entre versions (una comparació, una incidència BCF, un registre d’actius de FM) ha de fer servir el GlobalId.",
       },
       {
         type: "p",
@@ -13609,7 +13729,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         items: [
           "La geometria domina. Una façana triangulada o una peça d'instal·lacions detallada poden ocupar milers de línies; les extrusions i la geometria mapada (instanciada) són molt més petites.",
           "Les dades repetides es repeteixen. Els exportadors que no comparteixen property sets o representacions escriuen les mateixes línies una vegada per element.",
-          "En STEP pla no hi ha res comprimit. ifcZIP sol reduir un fitxer diverses vegades, i és un format de lliurament raonable quan les eines del destinatari l'accepten.",
+          "En l’STEP pla no hi ha res comprimit. En zip, l’IFC d’arquitectura del nostre exemple Hotel Vela passa de 5,2 MB a 1,0 MB. Fes servir .ifczip si el programa del destinatari l’accepta.",
         ],
       },
       {
@@ -13628,7 +13748,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         items: [
           {
             title: "Obre'l en un editor de text",
-            body: "Qualsevol editor que aguanti fitxers grans. Mira primer la capçalera: l'esquema i la vista de model et diuen què esperar.",
+            body: "El Bloc de notes o TextEdit són suficients per a hello-world.ifc. Per a un fitxer de molts megabytes, fes servir un editor com Notepad++ o Visual Studio Code. Mira primer la capçalera: l’esquema i la vista del model et diuen què pots esperar.",
           },
           {
             title: "Busca l'entitat que t'interessa",
@@ -16261,27 +16381,128 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   },
   {
     slug: "ifc2x3-vs-ifc4",
-    title: "IFC2x3 vs IFC4: hauries d'actualitzar el teu esquema d'exportació?",
-    excerpt: "La majoria de projectes BIM encara lliuren en IFC2x3 tot i que l'IFC4 és l'estàndard ISO des del 2018. Aquí tens què canvia amb l'IFC4, quan actualitzar-lo i com gestionar la transició sense trencar les eines existents.",
-    seoDescription: "La majoria de projectes encara lliuren en IFC2x3 tot i que l'IFC4 és l'estàndard ISO des del 2018. Què canvia i quan actualitzar sense trencar les teves eines.",
+    title: "IFC2x3 vs IFC4: cal actualitzar l'esquema d'exportació?",
+    excerpt: "Si el contracte indica una versió, exporta aquesta. Si no, tria segons el que el fitxer hagi de portar. Una taula per a cada cas, què va canviar a IFC4 i un objecte desat de les dues maneres.",
+    seoDescription: "IFC2x3 o IFC4? Una taula per decidir, què va canviar entre elles i el mateix objecte desat de les dues maneres: 183 KB en IFC2x3 i 89 KB en IFC4.",
     date: "2026-03-28",
+    dateModified: "2026-12-24",
     readTimeMin: 6,
     category: "Eines i comparatives",
     categorySlug: "tools",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "versions",
+        title: "IFC schema specifications",
+        source: "buildingSMART International",
+        url: "https://technical.buildingsmart.org/standards/ifc/ifc-schema-specifications/",
+      },
+      {
+        id: "mapconversion",
+        title: "IfcMapConversion",
+        source: "buildingSMART, IFC4 ADD2 TC1",
+        url: "https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/ifcrepresentationresource/lexical/ifcmapconversion.htm",
+      },
+      {
+        id: "faceset",
+        title: "IfcPolygonalFaceSet",
+        source: "buildingSMART, IFC4 ADD2 TC1",
+        url: "https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/ifcgeometricmodelresource/lexical/ifcpolygonalfaceset.htm",
+      },
+      {
+        id: "facility",
+        title: "IfcFacility",
+        source: "buildingSMART, IFC 4.3",
+        url: "https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcFacility.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "L'IFC4 el va publicar buildingSMART el 2013 i va esdevenir la norma ISO 16739-1 el 2018. Tanmateix, el 2025, la majoria de fitxers IFC intercanviats entre eines BIM encara fan servir l'esquema IFC2x3 del 2006. Per què aquesta adopció tan lenta, i quan importa realment l'elecció de versió?",
+        text: "Exporta la versió que indiqui el teu contracte. Si no n’indica cap, pregunta quines versions pot importar el programa del destinatari. Tria IFC4 quan el fitxer hagi de portar coordenades de mapa o malles grans de triangles, i queda’t en IFC2x3 quan el destinatari no pugui llegir res de més nou.",
+      },
+      {
+        type: "table",
+        headers: ["El teu cas", "Exporta", "Per què"],
+        rows: [
+          [
+            "El contracte o el BEP indica una versió",
+            "Aquesta versió",
+            "És un requisit de lliurament, com el nom del fitxer",
+          ],
+          [
+            "El programa del destinatari només importa IFC2x3",
+            "IFC2x3",
+            "Un fitxer més nou no serveix si no es pot obrir",
+          ],
+          [
+            "El projecte intercanvia IFC2x3 i funciona",
+            "IFC2x3",
+            "Canviar de versió obliga a tornar a provar cada importació",
+          ],
+          [
+            "El model ha de portar les seves coordenades de mapa",
+            "IFC4",
+            "IfcMapConversion no existeix en IFC2x3",
+          ],
+          [
+            "Terreny, mobiliari o formes esculpides fetes de triangles",
+            "IFC4",
+            "Escriu cada cara en menys línies. Mira l’exemple de més avall",
+          ],
+          [
+            "Un pont, una carretera o un ferrocarril",
+            "IFC 4.3",
+            "IfcFacility i les seves parts pertanyen a aquesta versió",
+          ],
+        ],
+        layout: "cards",
+      },
+      {
+        type: "p",
+        text: "Per veure quina versió fa servir un fitxer, obre’l en un editor de text i llegeix la línia FILE_SCHEMA, a prop del principi. Diu IFC2X3, IFC4 o IFC4X3.",
+      },
+      { type: "h2", text: "Dates i números ISO" },
+      {
+        type: "table",
+        headers: ["Versió", "Publicació", "Número ISO"],
+        rows: [
+          ["IFC2x3", "Desembre de 2005. Correcció TC1 el juliol de 2007", "ISO/PAS 16739:2005"],
+          ["IFC4", "Febrer de 2013", "ISO 16739:2013"],
+          ["IFC4 ADD2 TC1", "Octubre de 2017", "ISO 16739-1:2018"],
+          ["IFC 4.3 ADD2", "Abril de 2024", "ISO 16739-1:2024"],
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Aquestes dates surten de la ",
+          { cite: "versions", text: "llista de versions que publica buildingSMART" },
+          ". IFC2x3 TC1, IFC4 ADD2 TC1 i IFC 4.3 ADD2 són les tres que marca com a oficials.",
+        ],
       },
       { type: "h2", text: "Què canvia amb l'IFC4" },
       {
         type: "ul",
         items: [
-          "Geometria: l'IFC4 introdueix la geometria tessel·lada (IfcPolygonalFaceSet). Malles complexes que requereixen 50 MB de notació B-rep en IFC2x3 es poden expressar en 8 MB —aproximadament 6 vegades més petit per a arquitectura detallada.",
-          "Materials: l'IfcMaterialLayerSetUsage millorat fa més explícites les definicions de capes de mur i de forjat en totes les eines.",
-          "Quantitats: les quantitats explícites d'àrea i volum via IfcElementQuantity són de primer ordre a l'IFC4, no una solució improvisada.",
-          "Infraestructura: l'IfcFacility i les extensions d'entorn construït preparen l'IFC per a carreteres, ponts i túnels.",
+          "Malles de triangles: els punts es desen una vegada i cada cara és una llista curta de números de punt. IfcTriangulatedFaceSet ho fa en IFC4, i IfcPolygonalFaceSet des d’IFC4 ADD2.",
+          "Coordenades de mapa: IfcMapConversion diu on és el model en un sistema nacional i com està girat.",
+          "Les quantitats no són noves: IfcElementQuantity també és a IFC2x3. Si falten àrees i volums, mira la configuració d’exportació, no la versió.",
+          "Els ponts, les carreteres i els ferrocarrils no formen part d’IFC4. IfcFacility pertany a IFC 4.3.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "La documentació de buildingSMART descriu ",
+          { cite: "faceset", text: "IfcPolygonalFaceSet" },
+          ", ",
+          { cite: "mapconversion", text: "IfcMapConversion" },
+          " i ",
+          { cite: "facility", text: "IfcFacility" },
+          ". Per a ponts i carreteres, llegeix ",
+          { text: "IFC 4.3 explicat", to: "ifc-4-3-infrastructure-explained" },
+          ".",
         ],
       },
       {
@@ -16290,20 +16511,79 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         section: "Entitats de georeferenciació de l'IFC4",
         why: "Un canvi de l'IFC4 que importa a la pràctica: la georeferenciació real amb IfcMapConversion.",
       },
-      { type: "h2", text: "Queda't amb l'IFC2x3 si..." },
+      { type: "h2", text: "El mateix objecte en les dues versions" },
       {
         type: "p",
-        text: "El teu flux de treball inclou algun d'aquests: Tekla Structures (comprova el nivell de suport d'IFC4 de la teva versió), instal·lacions antigues de Navisworks (les anteriors al 2020 tenen un suport incomplet de la geometria IFC4), o contractes que especifiquen explícitament IFC2x3.",
+        text: [
+          "Hem escrit una jardinera dues vegades amb un script: els mateixos punts, els mateixos 1.516 triangles i la mateixa mida. Descarrega-les totes dues i compara-les: ",
+          {
+            text: "planter-ifc2x3.ifc",
+            href: "https://www.ifcvieweronline.eu/samples/ifc/planter-ifc2x3.ifc",
+          },
+          " i ",
+          { text: "planter-ifc4.ifc", href: "https://www.ifcvieweronline.eu/samples/ifc/planter-ifc4.ifc" },
+          ".",
+        ],
+      },
+      {
+        type: "image",
+        localized: true,
+        src: "blog/images/ifc2x3-ifc4-same-shape-file-size.jpg",
+        alt: "Jardinera de fang al costat de línies dels seus dos fitxers IFC: IFC2x3 necessita tres línies per cara i 183 KB, IFC4 necessita una línia i 89 KB",
+        caption: "La mateixa jardinera en dos fitxers. Una cara ocupa tres línies en IFC2x3 i una línia en IFC4.",
+        width: 1600,
+        height: 900,
+        srcSet: [
+          { src: "blog/images/ifc2x3-ifc4-same-shape-file-size-800.webp", width: 800 },
+          { src: "blog/images/ifc2x3-ifc4-same-shape-file-size.webp", width: 1600 },
+        ],
+        sizes: "(max-width: 860px) 100vw, 820px",
+        credit: "IFC Viewer Online",
+      },
+      {
+        type: "table",
+        headers: ["La jardinera", "IFC2x3", "IFC4"],
+        rows: [
+          ["Mida del fitxer", "183.180 bytes", "88.543 bytes"],
+          ["Línies", "5,114", "1,465"],
+          ["Comprimit en zip", "37.443 bytes", "18.304 bytes"],
+          ["Triangles", "1,516", "1,516"],
+        ],
+      },
+      {
+        type: "p",
+        text: "Aquí el fitxer IFC4 és un 52 % més petit. No esperis el mateix en un edifici sencer: aquest objecte només està fet de triangles. Un mur o una biga es desa sovint com un contorn i una longitud, i les dues versions ho escriuen igual. Un cilindre senzill desat així ocupa 1,9 KB en IFC2x3 i 1,7 KB en IFC4.",
       },
       { type: "h2", text: "Actualitza a IFC4 si..." },
       {
         type: "p",
-        text: "Fas servir: Solibri (suport complet d'IFC4 des del 2019), ArchiCAD 23+ (sortida IFC4 d'excel·lent qualitat), o qualsevol lliurament ISO 19650 en què l'EIR especifiqui IFC4. Actualitza també si la mida gran dels fitxers frena la coordinació —la geometria tessel·lada sol reduir la mida del fitxer IFC a la meitat.",
+        text: "Actualitza si necessites un dels canvis anteriors i tots els destinataris poden llegir el fitxer. Prova-ho abans de prometre-ho:",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Exporta una part petita en les dues versions",
+            body: "Agafa una planta amb murs, portes, una escala i algun equip.",
+          },
+          {
+            title: "Compara els dos fitxers en un visor",
+            body: "Mira el nombre d’elements, els conjunts de propietats i la posició del model.",
+          },
+          {
+            title: "Envia el fitxer IFC4 a cada destinatari",
+            body: "Demana’ls que l’importin al programa que faran servir, no només que el mirin.",
+          },
+          {
+            title: "Escriu la versió al BEP",
+            body: "Indica l’esquema i la definició de vista del model (MVD), perquè tothom exporti el mateix.",
+          },
+        ],
       },
       {
         type: "callout",
         variant: "tip",
-        text: "Comprova quin esquema IFC admet el teu CDE abans de comprometre-t'hi. Alguns CDE converteixen silenciosament els fitxers IFC4 a IFC2x3 en pujar-los —cosa que anul·la el sentit de l'actualització. Demana a l'administrador del teu CDE la llista d'esquemes admesos.",
+        text: "Inclou l’entorn comú de dades a la prova. Puja el fitxer, descarrega’l de nou i compara la línia FILE_SCHEMA i la mida.",
       },
       {
         type: "tool",
@@ -16311,7 +16591,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         why: "Obre la teva exportació IFC2x3 o IFC4 per veure què arriba realment a qui la rep.",
       },
     ],
-    seoTitle: "IFC2x3 vs IFC4: cal actualitzar l'esquema d'exportació?",
     lang: "ca",
     translationKey: "ifc2x3-vs-ifc4",
   },
@@ -17345,78 +17624,151 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   },
   {
     slug: "large-ifc-file-browser-crash",
-    title: "Per què els fitxers IFC grans fan petar el navegador (i com veure un model d'1 GB)",
-    excerpt: "Un IFC federat de 600 MB, 1,7 GB de RAM, 3 fotogrames per segon, i la pestanya mor. Els fitxers IFC grans trenquen la majoria de visors web per motius tècnics concrets. Això és el que realment passa — i com obrir un model d'aquesta mida sense servidor ni una estació de treball d'alta gamma.",
+    title: "Per què els IFC grans pengen el navegador (i què fer)",
+    excerpt: "Un IFC gran tanca la pestanya quan el navegador es queda sense memòria en convertir-lo. Quatre passos per provar ara, per què passa i què hem mesurat amb els nostres fitxers.",
     seoTitle: "Per què els IFC grans fan petar el navegador",
-    seoDescription: "Un IFC federat de 600 MB, 1,7 GB de RAM, 3 FPS, i la pestanya mor. Per què els IFC grans trenquen els visors web, i com obrir-ne un igualment.",
+    seoDescription: "Un IFC gran tanca la pestanya quan el navegador es queda sense memòria. Quatre passos per provar ara, per què passa i la memòria i els temps mesurats.",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "Corregir exportacions",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "soft",
+        title: "Bug 277848: límit de memòria d’una pàgina a l’iPhone",
+        source: "WebKit Bugzilla",
+        url: "https://bugs.webkit.org/show_bug.cgi?id=277848",
+      },
+      {
+        id: "opfs",
+        title: "Origin private file system",
+        source: "MDN Web Docs",
+        url: "https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "Tothom qui treballa amb models federats topa amb el mateix mur: l'IFC combinat d'arquitectura + estructura + MEP fa entre 600 MB i més d'1 GB, i en el moment que intentes obrir-lo en un navegador el ventilador s'engega, la memòria puja per sobre d'1,7 GB, la velocitat de fotogrames cau a un sol dígit, i finalment la pestanya es penja. No és que estiguis fent res malament. Els fitxers IFC grans trenquen la majoria de visors web per motius molt concrets.",
+        text: "Quan un IFC gran tanca la pestanya, la causa habitual és la memòria: el navegador se n’ha quedat sense mentre convertia el fitxer en 3D. El fitxer pot estar bé. Prova aquests quatre passos, en aquest ordre.",
       },
       {
-        type: "stat-row",
-        stats: [
-          { value: 1, suffix: " GB+", label: "model federat típic" },
-          { value: 1.7, suffix: " GB", label: "de RAM fins i tot optimitzat" },
-          { value: 3, suffix: " FPS", label: "models sense optimitzar" },
-          { value: 12, suffix: "×", label: "més lent: codi obert vs comercial" },
+        type: "steps",
+        items: [
+          {
+            title: "Fes servir un ordinador i tanca la resta",
+            body: "Tanca altres pestanyes i els programes pesants. Un telèfon dona a una pàgina molta menys memòria que un ordinador.",
+          },
+          {
+            title: "Obre una disciplina cada vegada",
+            body: "Si arquitectura, estructura i instal·lacions són fitxers separats, obre primer el que necessitis. Afegeix els altres quan s’hagi acabat de carregar.",
+          },
+          {
+            title: "Demana una exportació més petita",
+            body: [
+              "Només les plantes o les disciplines que necessites, sense mobiliari ni peces petites. ",
+              { text: "Com reduir la mida d’un IFC", to: "reduce-ifc-file-size" },
+              " explica què es pot treure sense risc.",
+            ],
+          },
+          {
+            title: "Deixa acabar la primera obertura",
+            body: "La primera vegada és la lenta. Si el teu visor desa el model convertit, com fa el nostre, l’obertura següent s’estalvia aquesta feina.",
+          },
         ],
+      },
+      {
+        type: "p",
+        text: "El nostre visor accepta fitxers de fins a 1,5 GB al navegador. A partir de 200 MB mostra un avís, i a partir d’1 GB, un advertiment de memòria. Aquesta és la mida que accepta, no una promesa: no hem publicat cap prova amb un fitxer tan gran.",
       },
       { type: "h2", text: "Per què els fitxers IFC grans fan petar el navegador" },
       {
         type: "feature-grid",
         items: [
           {
-            icon: "🧵",
-            title: "Anàlisi en un sol fil",
-            body: "Convertir el text IFC en geometria 3D exigeix molta CPU i tradicionalment s'executa en un sol fil. Cal analitzar tot el fitxer abans que es renderitzi res, de manera que la interfície es congela mentre treballa.",
-          },
-          {
-            icon: "🧠",
-            title: "Sostre de memòria",
-            body: "Fins i tot un model optimitzat pot consumir ~1,7 GB de RAM. En un portàtil de 8 GB, el navegador arriba al seu límit de memòria per pestanya i el renderitzador es tanca — és la pàgina d'«s'ha penjat la pestanya».",
+            icon: "📄",
+            title: "El text es llegeix sencer",
+            body: "En un IFC, qualsevol línia pot apuntar a qualsevol altra. El visor no pot mostrar un model acabat amb la primera meitat del fitxer.",
           },
           {
             icon: "🔺",
-            title: "Cost de la tessel·lació",
-            body: "La geometria IFC sovint es defineix com a sòlids paramètrics (extrusions, escombrats). Tessel·lar-los en malles de triangles per a WebGL multiplica les dades i la feina — milions de triangles per empènyer a cada fotograma.",
+            title: "Les formes passen a triangles",
+            body: "El fitxer descriu formes i la pantalla dibuixa triangles. L’IFC d’arquitectura del nostre Hotel Vela són 5,2 MB de text que es converteixen en 85.312 triangles.",
           },
           {
-            icon: "📥",
-            title: "Carregar-ho tot primer",
-            body: "La majoria de visors descarreguen i converteixen tot el fitxer per endavant, encara que només en mires una fracció alhora. No es renderitza res fins que tot s'ha processat.",
+            icon: "🧠",
+            title: "La memòria té un pic",
+            body: "Durant la conversió, el text, les formes i el resultat són alhora a la memòria. Després l’ús baixa.",
+          },
+          {
+            icon: "🧱",
+            title: "Una pàgina té un límit",
+            body: "El navegador dona a cada pàgina una part de la memòria. Si la pàgina la supera, el navegador la tanca i veus el missatge d’error o una recàrrega.",
           },
         ],
       },
-      { type: "h2", text: "Per què els visors de codi obert semblen més lents que els comercials" },
       {
         type: "p",
-        text: "Una prova de referència de la comunitat, molt compartida, ho va deixar clar: un model elèctric de 288 MB va trigar uns 830 segons a carregar-se en una eina de codi obert, contra uns 67 segons en un visor comercial — més de 12 vegades més lent. La diferència no és cap màgia. Els visors comercials sovint eviten la tessel·lació completa representant les formes paramètriques de manera més directa, i preprocessen els models en un servidor cap a un format optimitzat per a streaming abans que mai els obris.",
+        text: "Els megabytes sols no diuen com de pesant és un model. En aquests tres fitxers d’exemple, la torre residencial té més elements que l’hotel i prop d’una quarta part dels seus triangles.",
       },
       {
-        type: "pull-quote",
-        text: "830 segons en un visor de codi obert contra 67 en un de comercial. Quin és el truc, aquí?",
-        cite: "IfcOpenShell GitHub — visualització de models federats grans",
+        type: "table",
+        headers: ["Fitxer d’exemple", "Mida", "Elements", "Triangles"],
+        rows: [
+          ["Torre residencial", "3,4 MB", "1,834", "22,294"],
+          ["Hotel Vela, arquitectura", "5,2 MB", "1,107", "85,312"],
+          ["Edifici d’habitatges a Viena", "13,3 MB", "2,800", "288,831"],
+        ],
+      },
+      { type: "h2", text: "Què hem mesurat al nostre visor" },
+      {
+        type: "p",
+        text: [
+          "Memòria de la pàgina mentre obre un fitxer que no havia obert abans. Per comparar, un iPhone comença a limitar una pàgina a ",
+          { cite: "soft", text: "uns 1,5 GB" },
+          ".",
+        ],
+      },
+      {
+        type: "table",
+        headers: ["Fitxer", "Ús màxim en convertir", "Ús màxim en comprovar", "Després"],
+        rows: [["5 MB", "0,9–1,2 GB", "1,04 GB", "uns 0,8 GB"], ["66 MB", "1,31 GB", "1,26–1,35 GB", "0,8 GB"]],
+        caption: "Desembre de 2026. Motor de Safari (WebKit) en un ordinador Linux amb un perfil d’iPhone, no un iPhone real. La mateixa aplicació fa servir més de 400 MB abans d’obrir cap fitxer.",
+        layout: "cards",
+      },
+      {
+        type: "bars",
+        title: "Temps d’obertura: la primera vegada i un altre cop",
+        unit: " s",
+        items: [
+          { label: "Un model, primera vegada", value: 3.39 },
+          { label: "Un model, un altre cop", value: 0.7, highlight: true },
+          { label: "Tres models, primera vegada", value: 4.21 },
+          { label: "Tres models, un altre cop", value: 1.39, highlight: true },
+        ],
+        caption: "Fitxers d’exemple petits, 24 de setembre de 2026, en un ordinador amb 12 nuclis i 16 GB. Tornar a obrir va trigar entre una cinquena part i un terç del temps.",
       },
       {
         type: "p",
-        text: "El «truc» és el preprocessament i el streaming — i aquí també hi ha la trampa. Els pipelines de codi obert més ràpids (convertir IFC al format XKT de xeokit, o a glTF) requereixen coneixements tècnics i un servidor per fer la conversió. Això és vàlid per a un equip de producte, però no és una cosa que un coordinador pugui fer amb un fitxer que un client li acaba d'enviar per correu.",
+        text: [
+          "El mètode i més resultats són a ",
+          {
+            text: "com de ràpid pot ser un visor IFC al navegador",
+            to: "fast-ifc-viewer-browser-performance",
+          },
+          ".",
+        ],
       },
       { type: "h2", text: "Les estratègies que realment ajuden" },
       {
         type: "ul",
         items: [
-          "Converteix un cop, carrega moltes vegades: analitza l'IFC cap a un format de geometria ràpid (Fragments, XKT, o glTF/GLB) una vegada, i després carrega'l a cada obertura posterior. Analitzar l'IFC en temps real és massa lent per a un ús repetit.",
-          "Tiling (fragmentació en mosaics): divideix el model en blocs espacials de manera que només es carregui i es dibuixi el que hi ha a prop de la càmera.",
-          "Culling (retallat de visibilitat): omet la geometria que queda fora de pantalla o oculta, en lloc d'enviar-la a la GPU a cada fotograma.",
-          "Compressió de geometria: elimina duplicats d'elements repetits (cada perno o balustre idèntic referencia una única malla) i quantitza les coordenades per reduir el pes de les dades.",
-          "Redueix el fitxer abans d'obrir-lo: exporta només les disciplines que necessites, i comprimeix-lo (ifcZIP) per al transport.",
+          "Convertir una vegada, obrir moltes. Un visor que desa el model convertit només fa la feina pesada en la primera obertura.",
+          "Dibuixar només el que es veu. El que és fora de la vista, o amagat darrere d’altres parts, no cal dibuixar-ho a cada fotograma.",
+          "Desar una vegada els objectes repetits. Cent cadires idèntiques poden compartir una sola forma, si l’exportació les escriu així.",
+          "Exportar menys. Una reunió de coordinació d’estructura no necessita el mobiliari.",
+          "Comprimir només per enviar. Un .ifczip s’envia més de pressa, però el visor l’ha de descomprimir, així que no estalvia memòria.",
         ],
       },
       {
@@ -17428,24 +17780,28 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Com obrir un model gran sense servidor ni pujada" },
       {
         type: "p",
-        text: "Aquest visor analitza l'IFC al costat del client amb WebAssembly i emmagatzema en caché la geometria convertida a l'Origin Private File System del navegador, de manera que l'anàlisi costosa es fa una sola vegada i les càrregues posteriors són aproximadament 10 vegades més ràpides. No hi ha cap pas de pujada ni cap servidor a configurar — obtens l'avantatge de «convertir un cop» d'un pipeline comercial sense enviar el teu model enlloc. Federar diversos models de disciplina en una sola vista funciona de la mateixa manera: carrega'ls un darrere l'altre.",
+        text: [
+          "Aquest visor converteix l’IFC al teu propi ordinador, dins del navegador, i desa el resultat a l’",
+          { cite: "opfs", text: "emmagatzematge privat del navegador" },
+          ". El fitxer no es puja si tu no ho decideixes. Prova primer amb un fitxer que coneixem i després amb el teu. Si l’exemple s’obre i el teu no, la causa probable és el pes del teu fitxer.",
+        ],
       },
       {
         type: "ifc-demo",
-        modelId: "ifc4-revit-arc",
-        title: "Obre un model a mida real",
-        description: "Un model d'arquitectura IFC4 complet exportat de Revit, a mida de producció. Obre'l per veure com es carrega i es guarda en caché un fitxer gran al navegador — i després prova el teu propi model federat pesant.",
+        modelId: "hotel-vela-arc",
+        title: "Obre l’hotel de la taula",
+        description: "El fitxer de 5,2 MB amb 1.107 elements. Tanca’l i torna’l a obrir per veure la diferència que fa la còpia desada.",
         schema: "IFC4",
-        size: "14 MB",
+        size: "5.2 MB",
       },
       {
         type: "callout",
         variant: "tip",
-        text: "Si un model encara pateix, retalla'l abans de carregar-lo: exporta per disciplina en lloc d'un únic fitxer monolític, elimina el detall que no necessites per a la tasca que tens entre mans, i prefereix l'IFC4 — la seva geometria tessel·lada sol ser molt més petita que la notació B-rep equivalent d'IFC2x3. Consulta «IFC2x3 vs IFC4» en aquest blog.",
-      },
-      {
-        type: "p",
-        text: "La conclusió: no necessites una estació de treball de 64 GB ni una plataforma de pagament per inspeccionar un model d'1 GB. Necessites un pipeline que analitzi una sola vegada, emmagatzemi en caché el resultat, i només dibuixi allò que estàs mirant — i això ho pots tenir en una pestanya del navegador.",
+        text: [
+          "Si el model està fet de malles de triangles, la versió de l’exportació també importa. ",
+          { text: "IFC2x3 o IFC4", to: "ifc2x3-vs-ifc4" },
+          " compara el mateix objecte en totes dues.",
+        ],
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
@@ -18224,66 +18580,162 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   {
     slug: "reduce-ifc-file-size",
     title: "Com reduir la mida d'un fitxer IFC (sense trencar el model)",
-    excerpt: "Un IFC de 900 MB no es pot enviar per correu, triga una eternitat a obrir-se i fa fallar el visor del coordinador. Normalment el pots reduir un 70–90 %, però només alguns mètodes són segurs. Aquí tens com reduir un IFC sense destruir les dades que caldran més endavant.",
-    seoDescription: "Un IFC de 900 MB no es pot enviar per correu i fa fallar el visor del coordinador. Sol reduir-se un 70–90 %, però només alguns mètodes són segurs.",
+    excerpt: "Primer, comprimeix-lo: els nostres quatre fitxers de prova van ocupar entre un 80 i un 85 % menys i no es va perdre res. A partir d’aquí, cada mètode treu alguna cosa del model. Què retallar, què hi perds i què pesa més al teu fitxer.",
+    seoDescription: "Comprimeix l’IFC en .ifczip: quatre fitxers de prova van ocupar entre un 80 i un 85 % menys, sense perdre res. Després, què més retallar i què hi perds.",
     date: "2026-06-03",
-    readTimeMin: 7,
+    readTimeMin: 6,
     category: "Corregir exportacions",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
-    content: [
+    references: [
       {
-        type: "p",
-        text: "Els fitxers IFC massa grans són una fricció diària: massa grans per enviar per correu, lents d'obrir i propensos a fer fallar els visors del navegador. La bona notícia és que els fitxers IFC estan plens de redundància, de manera que es poden aconseguir reduccions grans. El problema és que alguns mètodes no perden dades i són segurs, mentre que d'altres descarten dades que qui rep el fitxer necessita — per això importa l'ordre en què els proves.",
+        id: "bs-formats",
+        title: "IFC Formats",
+        source: "buildingSMART International",
+        url: "https://technical.buildingsmart.org/standards/ifc/ifc-formats/",
+        note: "La llista de formats oficials de fitxer IFC, amb .ifcZIP inclòs.",
+      },
+      {
+        id: "ms-zip",
+        title: "Zip and unzip files",
+        source: "Microsoft Support",
+        url: "https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/zip-and-unzip-files",
+        note: "Com crear un ZIP a Windows.",
+      },
+      {
+        id: "apple-zip",
+        title: "Zip and unzip files and folders on Mac",
+        source: "Apple Support",
+        url: "https://support.apple.com/guide/mac-help/zip-and-unzip-files-and-folders-on-mac-mchlp2528/mac",
+        note: "Com crear un ZIP en un Mac.",
+      },
+      {
+        id: "revit-ifc",
+        title: "IFC Export Setup Options",
+        source: "Autodesk · Revit 2026 Help",
+        url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm",
+        note: "Tipus de fitxer, nivell de detall, propietats i elements 2D en exportar.",
+      },
+      {
+        id: "tessellated",
+        title: "IfcTessellatedFaceSet",
+        source: "buildingSMART International · IFC 4.3 documentation",
+        url: "https://standards.buildingsmart.org/IFC/DEV/IFC4_3/HTML/lexical/IfcTessellatedFaceSet.html",
+        note: "La malla compacta que va afegir IFC4.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Un .ifczip perd dades?",
+        a: "No. És un ZIP: l’IFC que en surt és el mateix que hi va entrar. Vam descomprimir els nostres quatre fitxers de prova i els vam comparar byte a byte.",
+      },
+      {
+        q: "Un IFC comprimit s’obre més ràpid?",
+        a: "No. Es baixa abans, però el visor l’ha de descomprimir i llegir el mateix model. Si un fitxer pesa massa per obrir-se, comprimir-lo no ajuda.",
+      },
+      {
+        q: "Quant es pot reduir un IFC sense perdre dades?",
+        a: "Els nostres quatre fitxers, de 0,24 a 13,51 MB, van ocupar entre un 80 i un 85 % menys amb un ZIP normal. El teu pot variar, però provar-ho costa un minut.",
+      },
+    ],
+    dateModified: "2026-12-24",
+    content: [
+      { type: "p", text: "Primer, comprimeix-lo en .ifczip. Els quatre fitxers de sota van quedar entre un 80 i un 85 % més petits i, un cop descomprimits, eren idèntics byte a byte. Un fitxer comprimit s’envia i es desa més ràpid, però no pesa menys en obrir-lo: el visor l’ha de descomprimir i llegir el model sencer." },
+      { type: "p", text: "Si el que pesa massa és el model mateix, cal treure’n alguna cosa. Aquesta guia separa les dues coses: primer el que no perd res, i després el que canvia el fitxer i a què renuncies en cada cas." },
+      {
+        type: "table",
+        headers: ["Fitxer", "IFC", "En .ifczip", "Reducció"],
+        rows: [
+          ["Torre d’hotel, arquitectura", "5,23 MB", "1,04 MB", "80,2 %"],
+          ["Edifici d’habitatges", "13,51 MB", "2,76 MB", "79,6 %"],
+          ["Casa FZK", "2,53 MB", "0,50 MB", "80,3 %"],
+          ["Nau d’acer", "0,24 MB", "0,04 MB", "85,1 %"],
+        ],
+        caption: "Mesurat el 24 de desembre de 2026 amb la compressió ZIP normal. Pots obrir tres d’aquests models des de la nostra pàgina d’exemples; l’script és scripts/blog/measure-ifc-size.mjs, al nostre repositori públic.",
       },
       { type: "p", text: ["Abans de retallar res, passa el fitxer pel ", { text: "validador IFC gratuït", href: "https://www.ifcvieweronline.eu/ca/validador-ifc-en-linia/" }, ": avisa si el fitxer pesa massa per al seu nombre d’elements, i la comprovació no puja el fitxer."] },
-      {
-        type: "stat-row",
-        stats: [
-          { value: 90, suffix: "%", label: "reducció assolible" },
-          { value: 6, suffix: "×", label: "geometria IFC4 vs IFC2x3" },
-          { value: 0, suffix: " de pèrdua", label: "amb ifcZIP" },
-          { value: 500, suffix: " MB", label: "límit típic dels visors" },
-        ],
-      },
       { type: "h2", text: "Comença de manera segura: mètodes sense pèrdua" },
-      { type: "h3", text: "1. ifcZIP (cap pèrdua de dades)" },
-      {
-        type: "p",
-        text: "Un ifcZIP és senzillament un ZIP estàndard que conté un fitxer IFC. No canvia res del model — es conserva cada entitat, propietat i GUID — i les eines compatibles amb IFC l'obren directament. Com que l'IFC és text verbós, les taxes de compressió solen ser espectaculars. Aquest hauria de ser sempre el teu primer pas per a la transferència.",
-      },
-      { type: "h3", text: "2. Exporta a IFC4 en lloc d'IFC2x3" },
       {
         type: "p",
         text: [
-          "IFC4 expressa la geometria complexa com a malles tessel·lades (IfcPolygonalFaceSet) en lloc de la notació B-rep, més pesant, d'IFC2x3. Per a arquitectura detallada, el mateix model pot ser diverses vegades més petit en IFC4 — una reducció gratuïta si les eines que el reben admeten IFC4. Vegeu ",
-          { text: "IFC2x3 vs IFC4", to: "ifc2x3-vs-ifc4" },
-          " en aquest blog.",
+          "Un .ifczip és un ZIP corrent amb un IFC a dins i una altra extensió. És un dels formats de fitxer que buildingSMART recull per a IFC ",
+          { cite: "bs-formats" },
+          ". Un IFC és text que repeteix les mateixes paraules milers de vegades; per això es comprimeix tant. Els GUID, les propietats i la geometria queden exactament igual. Aquests són els passos segons Microsoft ",
+          { cite: "ms-zip" },
+          " i Apple ",
+          { cite: "apple-zip" },
+          ":",
+        ],
+      },
+      {
+        type: "ol",
+        items: [
+          "A Windows: fes clic dret al .ifc i tria Mostra més opcions > Envia a > Carpeta comprimida.",
+          "Al Mac: fes Control-clic al .ifc al Finder i tria Comprimir.",
+          "Canvia el final del nom de .zip a .ifczip. Si no veus l’extensió, activa abans les extensions de nom de fitxer.",
+          "Des de Revit t’estalvies aquests passos: a la configuració d’exportació IFC, tria el tipus de fitxer IFC comprimit (Zipped IFC).",
         ],
       },
       {
         type: "callout",
         variant: "tip",
-        text: "ifcZIP + IFC4 junts no perden dades i sovint et fan avançar la major part del camí. Prova-ho abans de tocar res que elimini dades.",
+        text: "El nostre visor obre directament fitxers .ifczip i .zip. Si el programa de qui el rep no els obre, només cal descomprimir-lo per tenir el teu IFC original.",
       },
-      { type: "h2", text: "Després, retalla: redueix el que exportes" },
+      { type: "h2", text: "Després, retalla: mira abans què és el que pesa" },
+      { type: "p", text: "No hi ha una única causa que faci gran un IFC. Vam comptar els bytes d’aquests quatre fitxers segons el que descriu cada línia. En tres, gairebé tot és geometria, de manera que treure propietats amb prou feines es notaria. A la nau d’acer passa el contrari: les formes són perfils senzills i les propietats ocupen més de la meitat." },
+      {
+        type: "image",
+        src: "blog/images/ifc-file-size-by-content.jpg",
+        alt: "Gràfic de barres de quatre fitxers IFC repartits en geometria, propietats i tota la resta: la geometria és el 82, el 81 i el 67 % en tres d’ells i el 27 % a la nau d’acer",
+        caption: "Repartiment dels bytes de cada fitxer. A geometria hi entren formes, punts i posicions; a propietats, els conjunts de propietats i els amidaments.",
+        width: 1600,
+        height: 900,
+        localized: true,
+        srcSet: [{ src: "blog/images/ifc-file-size-by-content-800.webp", width: 800 }, { src: "blog/images/ifc-file-size-by-content.webp", width: 1600 }],
+        sizes: "(max-width: 860px) 100vw, 820px",
+        credit: "IFC Viewer Online · IFC: Fischer et al., TU Wien (CC BY 4.0); KIT",
+      },
+      {
+        type: "table",
+        headers: ["Què pesa", "Què pots fer", "Què hi perds"],
+        rows: [
+          [
+            "Formes corbes o molt detallades",
+            "Exportar amb un nivell de detall més baix",
+            "Les corbes queden més bastes i les peces petites poden perdre la forma",
+          ],
+          [
+            "Conjunts de propietats que ningú no ha demanat",
+            "Exportar només els que demanen els requisits",
+            "Les altres propietats, per a tothom que rebi el fitxer",
+          ],
+          ["Notes i regions emplenades en 2D", "Deixar els elements 2D fora de l’exportació", "Les anotacions"],
+          [
+            "Elements que el receptor no necessita",
+            "Exportar una sola disciplina, o només el que mostra una vista preparada",
+            "Aquests elements; acorda-ho abans d’enviar el fitxer",
+          ],
+        ],
+        caption: "Tot això canvia el model. Desa el fitxer complet i envia el reduït com a còpia.",
+      },
       {
         type: "p",
-        text: "Les reduccions segures més grans vénen de no exportar allò que qui ho rep no necessita. Això perd dades intencionadament — estàs delimitant el model deliberadament — així que fes-ho seguint el pla d'execució BIM (BEP) o els requisits de model de la disciplina, no de manera arbitrària.",
-      },
-      {
-        type: "ul",
-        items: [
-          "Exporta per disciplina, no un únic fitxer federat monolític. El coordinador de MEP rarament necessita el teu mobiliari.",
-          "Elimina el detall per sota del LOD exigit — accessoris, elements de fixació i fusteria fina que vas modelar per als teus propis plànols.",
-          "Limita els conjunts de propietats al que s'especifica; els Pset personalitzats gegantins a cada element sumen molt.",
-          "Exclou l'anotació 2D, els models genèrics i la geometria de referència només importada.",
+        text: [
+          "A Revit són opcions de la mateixa configuració d’exportació IFC: nivell de detall, conjunts de propietats, elements 2D de les vistes de planta i només els elements visibles a la vista ",
+          { cite: "revit-ifc" },
+          ". Altres programes els donen altres noms.",
         ],
       },
-      { type: "h2", text: "Optimització de la geometria" },
+      { type: "h2", text: "Ocupa menys un fitxer IFC4?" },
       {
         type: "p",
-        text: "Si el fitxer encara pesa massa, la geometria mateixa es pot optimitzar: desduplica els elements repetits perquè milers de cargols o balustres idèntics referenciïn una única malla, i simplifica les superfícies corbes sobretessel·lades. Algunes eines ho fan automàticament; la clau és que això canvia la representació de la geometria, no les dades del model, així que valida-ho després.",
+        text: [
+          "De vegades. IFC4 va afegir una manera compacta d’escriure malles: una llista de punts i cares que els citen pel número ",
+          { cite: "tessellated" },
+          ". IFC2x3 ha d’escriure aquesta forma cara per cara. Un model ple d’objectes mallats hi pot sortir guanyant; un de murs i lloses senzills, molt menys. No hem mesurat un mateix model exportat de les dues maneres, així que no donem cap xifra. És una exportació nova, no una compressió, i qui el rep ha d’acceptar IFC4: ho expliquem a ",
+          { text: "IFC2x3 enfront d’IFC4", to: "ifc2x3-vs-ifc4" },
+          ".",
+        ],
       },
       {
         type: "callout",
@@ -19427,7 +19879,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "related",
         to: "common-ifc-model-errors",
-        section: "Visió general: els 10 errors IFC més habituals",
+        section: "Els deu errors d’un cop d’ull",
         why: "Els errors que sol citar un rebuig, i com els corregeix qui envia el model.",
       },
       { type: "h2", text: "Quan acceptar un model que ha fallat" },
@@ -24245,7 +24697,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "related",
         to: "common-ifc-model-errors",
-        section: "Visió general: els 10 errors IFC més habituals",
+        section: "Els deu errors d’un cop d’ull",
         why: "Què sol trobar la comprovació de qualitat, i la solució per a cadascuna.",
       },
       { type: "h2", text: "Pas 4: validació L3 amb IDS" },
@@ -24401,13 +24853,13 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   {
     slug: "common-ifc-model-errors",
     title: "10 errors habituals en un model IFC i com detectar-los",
-    excerpt: "Els deu errors que apareixen més sovint en fitxers IFC lliurats en projectes reals: què els causa, com els detecta un verificador de models i com corregir-los a l'origen.",
-    seoDescription: "Els deu errors que més apareixen en fitxers IFC de projectes reals: la causa, com els detecta un verificador i com corregir-los a l'origen.",
+    excerpt: "Deu errors que pots trobar en un IFC, a partir del que veus en pantalla. Com comprovar cadascun, si el nostre validador el detecta per defecte i un fitxer d’exemple per comparar-lo amb el teu.",
+    seoDescription: "Deu errors d’un model IFC, del que veus a la causa: com comprovar cadascun, quins detecta per defecte el nostre validador i fitxers d’exemple.",
     date: "2026-06-30",
     author: "IFC Viewer Online",
     category: "Validació",
     categorySlug: "validation",
-    readTimeMin: 20,
+    readTimeMin: 8,
     keywords: [
       "errors en models IFC",
       "errors de validació IFC",
@@ -24428,323 +24880,340 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     ],
     faqs: [
       {
-        q: "Quins són els errors més habituals en un model IFC?",
-        a: "Els errors més freqüents en IFC són: GUID duplicats (per copiar i enganxar sense regenerar el GUID), elements no assignats a cap planta, conjunts de propietats obligatoris absents, noms d'element buits o genèrics, geometria no vàlida (volum zero o operacions booleanes trencades), codis de classificació incorrectes o absents, relacions entre elements trencades, incompliments de la convenció de noms, metadades d'EIR d'ISO 19650 absents, i inconsistències de LOD/LOI entre tipus d'element.",
+        q: "Quins errors pot tenir un model IFC?",
+        a: "Els d’aquesta pàgina són: fitxer malmès, elements sense forma, elements fora de les plantes, GUID duplicats, elements a la planta equivocada, coordenades lluny de l’origen, propietats o classificació absents, quantitats absents, elements exportats sense la seva classe i noms repetits.",
       },
       {
-        q: "Com trobo GUID duplicats en un fitxer IFC?",
-        a: "Carrega el fitxer IFC en un verificador de models com IFC Viewer Online. La comprovació de qualitat L2 identifica tots els GUID duplicats i llista els elements afectats per nom i tipus. No es poden detectar de manera fiable els GUID duplicats només mirant el model: són invisibles en 3D, i només una comprovació a nivell de dades els detecta.",
+        q: "Com comprovo si un IFC té errors?",
+        a: "Obre’l al visor i engega la validació. Els GUID duplicats, els elements sense planta, els elements sense forma i les coordenades llunyanes es comproven per defecte. Els conjunts de propietats, la classificació i les quantitats s’han d’activar.",
       },
       {
-        q: "Per què als models IFC els falten conjunts de propietats?",
-        a: "L'absència de conjunts de propietats sol tenir tres causes: l'exportador del programari d'autoria no assigna per defecte aquest tipus d'element al Pset estàndard; l'assignació de Pset es va configurar malament als paràmetres d'exportació; o el tipus d'element no és estàndard i no té cap Pset IFC equivalent. Es corregeix revisant la taula d'assignació de Pset de l'exportació i afegint les entrades que falten.",
+        q: "Un IFC amb puntuació 100 pot tenir errors?",
+        a: "Sí. La comprovació no detecta un element que consta a la planta equivocada ni un mur que ningú no va modelar. Les regles desactivades tampoc no compten.",
       },
       {
-        q: "Què causa una jerarquia espacial trencada en IFC?",
-        a: "La jerarquia espacial es trenca quan els elements es col·loquen al model però no s'assignen a cap contenidor espacial (planta, edifici o emplaçament) en l'exportació IFC. Causes habituals: elements col·locats en nivells que no són plantes a Revit; ús de plans de treball en lloc de nivells; còpia i enganxament d'un nivell a un altre sense actualitzar l'assignació de nivell. El verificador detecta els elements sense cap relació IfcRelContainedInSpatialStructure.",
+        q: "Corregeixo l’IFC o el model original?",
+        a: "El model original, sempre que puguis. Si només corregeixes l’IFC, l’error torna amb la següent exportació.",
       },
     ],
-    content: [
+    references: [
       {
-        type: "callout",
-        variant: "info",
-        text: "Resum: els 10 errors d'aquesta llista expliquen la majoria de les fallades de qualitat L2 en projectes reals. Cap d'ells es veu en un visor 3D, però tots es detecten en segons amb un verificador de models. Aquesta guia explica la causa, el mètode de detecció, la solució i la prevenció de cadascun.",
+        id: "revit-general",
+        title: "IFC Export Setup Options: General Tab",
+        source: "Autodesk · Revit 2027 Help",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-D2B8FD04-13B5-4A99-88CB-42F02ED3D363.htm",
       },
+      {
+        id: "revit-advanced",
+        title: "IFC Export Setup Options: Advanced Tab",
+        source: "Autodesk · Revit 2027 Help",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E0AB249A-E046-43A4-A7C0-AE8CE62D22E1.htm",
+      },
+      {
+        id: "revit-geo",
+        title: "IFC Export Setup Options: Geographic Reference Tab",
+        source: "Autodesk · Revit 2027 Help",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E1581AE4-012E-4A0D-B26C-6E5573F49963.htm",
+      },
+      {
+        id: "revit-options",
+        title: "IFC Export Setup Options",
+        source: "Autodesk · Revit 2026 Help",
+        url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm",
+      },
+      {
+        id: "ac-manager",
+        title: "Navigating in the IFC Project Manager",
+        source: "Graphisoft · Archicad 29 Help",
+        url: "https://help.graphisoft.com/AC/29/INT/_AC29_Help/121_IFC/121_IFC-12.htm",
+      },
+      {
+        id: "ac-guid",
+        title: "IFC Global Unique Identifier Attribute (GlobalId)",
+        source: "Graphisoft · Archicad 22 Help",
+        url: "https://help.graphisoft.com/AC/22/INT/_AC22_Help/115_IFC/115_IFC-41.htm",
+      },
+      {
+        id: "ac-types",
+        title: "Type Mapping for IFC Export",
+        source: "Graphisoft · Archicad 30 Help",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-35.html",
+      },
+      {
+        id: "ac-properties",
+        title: "Property Mapping for IFC Export",
+        source: "Graphisoft · Archicad 30 Help",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-38.html",
+      },
+      {
+        id: "ac-data",
+        title: "Data Conversion for IFC Export",
+        source: "Graphisoft · Archicad 30 Help",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html",
+      },
+      {
+        id: "ac-rules",
+        title: "Examples of Property Mapping Rules",
+        source: "Graphisoft · Archicad 30 Help",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-41.html",
+      },
+    ],
+    dateModified: "2026-12-24",
+    content: [
+      { type: "p", text: "Alguna cosa no quadra a l’IFC, o te l’han tornat. Busca a la taula el que veus; després, cada error té la seva comprovació, l’arranjament i, quan en tenim, un fitxer d’exemple que s’obre amb un clic." },
       {
         type: "p",
-        text: "Un coordinador BIM que ha revisat prou fitxers IFC entrants desenvolupa un ull entrenat: els mateixos deu errors apareixen projecte rere projecte, programari d'autoria rere programari d'autoria. No són aleatoris: tenen causes coherents, i la majoria es poden prevenir amb els paràmetres d'exportació correctes i un pas de comprovació abans de pujar-los al CDE.",
+        text: [
+          "Aquesta pàgina et porta del símptoma a la causa. ",
+          { text: "Els errors de validació més habituals", to: "common-ifc-validation-errors" },
+          " explica els missatges d’un informe de validació, i les ",
+          { text: "guies de correcció", href: "https://www.ifcvieweronline.eu/ca/fix/" },
+          " tenen una pàgina per regla.",
+        ],
       },
-      { type: "h2", text: "Visió general: els 10 errors IFC més habituals" },
+      { type: "h2", text: "Els deu errors d’un cop d’ull" },
       {
         type: "table",
-        headers: ["Error", "Gravetat", "Mètode de detecció", "Impacte posterior"],
+        headers: ["Què veus", "Error", "La nostra comprovació"],
         rows: [
-          [
-            "1. GUID duplicats",
-            "Error",
-            "Comprovació de regles L2 — només a nivell de dades",
-            "Seguiment de versions al CDE, detecció de col·lisions, coordinació BCF",
-          ],
-          [
-            "2. Jerarquia espacial trencada",
-            "Error",
-            "Comprovació de regles L2 — arbre espacial",
-            "Elements invisibles a les eines de coordinació; filtres de planta incorrectes",
-          ],
-          [
-            "3. Elements no assignats a cap planta",
-            "Error",
-            "Comprovació de regles L2 — contenció",
-            "Els amidaments per planta fallen; els filtres de coordinació es trenquen",
-          ],
-          [
-            "4. Conjunts de propietats absents",
-            "Avís/Error",
-            "Comprovació de regles L2 — presència de Pset",
-            "Amidaments inexactes; lliurament a FM incomplet; incompliment de l'EIR",
-          ],
-          [
-            "5. Codis de classificació incorrectes o absents",
-            "Avís",
-            "Comprovació de regles L2 — classificació",
-            "Compres trencades; registre d'actius de FM incomplet",
-          ],
-          [
-            "6. Geometria no vàlida",
-            "Error",
-            "Comprovació de regles L2 — validesa de la geometria",
-            "Falsos positius en detecció de col·lisions; la simulació 4D/5D falla",
-          ],
-          [
-            "7. Relacions entre elements trencades",
-            "Avís",
-            "Comprovació de regles L2 — integritat de les relacions",
-            "Corrupció de l'arbre espacial; pèrdua de dades tipus-instància",
-          ],
-          [
-            "8. Incompliments de la convenció de noms",
-            "Avís",
-            "Comprovació de regles L2 — regles de nomenclatura",
-            "Fallen els filtres a les eines de coordinació; treball manual de repàs",
-          ],
-          [
-            "9. Metadades d'ISO 19650 / EIR absents",
-            "Avís/Error",
-            "Validació L3 amb IDS",
-            "Incompliment de l'EIR; fallada de l'especificació IDS",
-          ],
-          [
-            "10. Inconsistències de LOD/LOI",
-            "Avís",
-            "Comprovació de regles L2 + L3",
-            "Amidaments no fiables; falla la porta de fase",
-          ],
+          ["El fitxer no s’obre", "1. Fitxer malmès o incomplet", "No el detecta"],
+          ["L’arbre és ple i la vista, buida", "2. Elements sense forma 3D", "El detecta, activada per defecte"],
+          ["En filtrar per planta desapareixen elements", "3. Elements fora de les plantes", "El detecta, activada per defecte"],
+          ["Un comentari s’obre en un altre element", "4. Dos elements amb el mateix GUID", "El detecta, activada per defecte"],
+          ["El 3D està bé i els amidaments per planta, no", "5. Elements a la planta equivocada", "No el detecta"],
+          ["El model és molt lluny o no encaixa amb els altres", "6. Coordenades lluny de l’origen", "El detecta, activada per defecte"],
+          ["El client demana una propietat i no hi és", "7. Falten propietats o classificació", "El detecta si actives la regla"],
+          ["Els totals surten curts o a zero", "8. Falten quantitats", "El detecta si actives la regla"],
+          ["En filtrar per tipus no surten murs o equips", "9. Elements exportats sense la seva classe", "El detecta, activada per defecte"],
+          ["Una llista repeteix el mateix nom una vegada i una altra", "10. Noms repetits i elements sense tipus", "El detecta, activada per defecte"],
         ],
-        caption: "Els 10 errors IFC més habituals, la seva gravetat i l'impacte posterior.",
+        caption: "En el nostre ordre: del que impedeix un lliurament al que fa les dades més difícils d’usar. No és una classificació per freqüència.",
       },
       { type: "tool", id: "fix-guides" },
-      { type: "h2", text: "1. GUID duplicats" },
+      { type: "h2", text: "1. Fitxer malmès o incomplet" },
+      { type: "p", text: "Compara’n la mida amb l’original i obre’l en un editor de text: un IFC complet acaba amb la línia END-ISO-10303-21;. Si hi falta, la baixada o l’exportació es va quedar a mitges. Copia el fitxer una altra vegada o torna’l a exportar." },
       {
         type: "p",
-        text: "Cada element d'un fitxer IFC ha de portar un identificador globalment únic (GUID): un valor codificat en base64 de 22 caràcters que se suposa únic en tots els fitxers IFC creats mai. Els GUID duplicats apareixen quan es copien i enganxen elements al programari d'autoria sense activar la regeneració del GUID. El resultat: dos o més elements del mateix fitxer comparteixen un identificador.",
+        text: [
+          "La nostra comprovació no pot començar amb un fitxer que no s’obre. ",
+          {
+            text: "Obre el fitxer tallat",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Ffault-cut-short.ifc&name=fault-cut-short.ifc",
+          },
+          ": és un dels nostres exemples sense l’últim 40 %.",
+        ],
       },
-      {
-        type: "comparison",
-        left: {
-          label: "Detecció i causes",
-          color: "neutral",
-          items: [
-            "Invisible al visor 3D — cal una comprovació L2 a nivell de dades",
-            "IFC Viewer Online informa de cada duplicat per nom i tipus d'element",
-            "Causa: copiar i enganxar a Revit o ArchiCAD sense reiniciar el GUID",
-            "Causa: importació d'un model vinculat sense resoldre conflictes de GUID",
-            "Causa: error del programari d'autoria en versions concretes de l'exportador",
-          ],
-        },
-        right: {
-          label: "Solució i prevenció",
-          color: "accent",
-          items: [
-            "A Revit: esborra el valor IfcGUID repetit dels elements copiats i torna a exportar",
-            "A ArchiCAD: usa l'eina de gestió de GUID abans d'exportar",
-            "Prevenció: no copiïs i enganxis mai entre projectes; usa vincles",
-            "Prevenció: comprova si hi ha duplicats després de cada fusió important de model",
-            "Prevenció: executa la comprovació de Health Score abans de cada pujada al CDE",
-          ],
-        },
-      },
-      {
-        type: "callout",
-        variant: "tip",
-        text: "Consell d'expert: els GUID duplicats trenquen la coordinació BCF perquè els comentaris BCF referencien els elements pel seu GUID. Si dos elements comparteixen GUID, en obrir un punt de vista BCF al model de coordinació aniràs a parar a l'element equivocat, o a tots dos alhora. Detecta els duplicats abans que el model entri en coordinació.",
-      },
-      {
-        type: "related",
-        to: "duplicate-guids-ifc",
-        section: "Com corregir els GUID duplicats",
-        why: "La solució completa per als GUID duplicats, per a cada programari d'autoria.",
-      },
-      { type: "h2", text: "2. Jerarquia espacial trencada" },
+      { type: "h2", text: "2. Elements sense forma 3D" },
+      { type: "p", text: "Els elements són al fitxer amb el nom i les propietats, però l’exportació no en va escriure la geometria. Fes clic en un a l’arbre: n’apareixen les propietats i res no s’il·lumina a la vista." },
       {
         type: "p",
-        text: "La jerarquia espacial d'IFC és l'espinada del model: IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey → IfcSpace/elements. Quan aquesta cadena es trenca (un edifici sense emplaçament, o una planta sense edifici), les eines de coordinació rebutgen el fitxer o produeixen resultats incorrectes en silenci.",
+        text: [
+          "La regla ",
+          { text: "element sense forma 3D", href: "https://www.ifcvieweronline.eu/ca/fix/no-geometry/" },
+          " està activada per defecte. ",
+          {
+            text: "Obre l’exemple sense geometria",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Ffault-no-geometry.ifc&name=fault-no-geometry.ifc",
+          },
+          ": la comprovació dona un error i una puntuació de 40.",
+        ],
       },
-      {
-        type: "comparison",
-        left: {
-          label: "Detecció i causes",
-          color: "neutral",
-          items: [
-            "Comprovació de regles L2: falten relacions IfcRelAggregates entre nivells de jerarquia",
-            "Els elements apareixen al filtre de planta equivocat, o no hi apareixen",
-            "Causa: edició manual del fitxer IFC amb una jerarquia mal editada",
-            "Causa: exportació parcial del model des del programari d'autoria (només una disciplina)",
-            "Causa: fusió de models de diferents eines sense reconciliar la jerarquia",
-          ],
-        },
-        right: {
-          label: "Solució i prevenció",
-          color: "accent",
-          items: [
-            "Solució al programari d'autoria: assegura que l'emplaçament, l'edifici i les plantes estan modelats, no només implícits",
-            "A Revit: comprova que la jerarquia del projecte a les opcions d'exportació IFC és completa",
-            "Prevenció: valida la jerarquia després de cada fusió de model federat",
-            "Prevenció: no editis mai manualment la jerarquia IFC fora del programari d'autoria",
-          ],
-        },
-      },
-      { type: "h2", text: "3. Elements no assignats a cap planta" },
       {
         type: "p",
-        text: "Un element existeix al model però no té cap relació IfcRelContainedInSpatialStructure amb un IfcBuildingStorey. L'element és tècnicament al fitxer, però efectivament no està situat dins la jerarquia de l'edifici. Les eines de coordinació filtren per planta; un element no assignat és invisible per a aquests filtres.",
+        text: [
+          "Una vista buida té altres causes, com una categoria amagada o un element molt llunyà. ",
+          { text: "L’IFC s’obre buit", to: "ifc-file-opens-empty" },
+          " les separa pas a pas.",
+        ],
       },
-      {
-        type: "comparison",
-        left: {
-          label: "Detecció i causes",
-          color: "neutral",
-          items: [
-            "Comprovació de regles L2: elements sense cap relació de contenció espacial",
-            "Causa: elements col·locats en plans de referència, no en nivells, a Revit",
-            "Causa: elements amb assignació «Sense nivell» a Revit",
-            "Causa: elements d'ArchiCAD amb una planta base no definida",
-            "Causa: famílies de model genèric col·locades sense un nivell amfitrió",
-          ],
-        },
-        right: {
-          label: "Solució i prevenció",
-          color: "accent",
-          items: [
-            "A Revit: selecciona cada element afectat i assigna un paràmetre de nivell",
-            "Filtra per «Sense nivell» als esquemes de Revit per trobar tots els elements afectats",
-            "A ArchiCAD: usa la informació de l'element per comprovar i fixar la planta base",
-            "Prevenció: inclou l'assignació de planta com a punt de revisió de l'estàndard de modelatge",
-            "Prevenció: executa la comprovació L2 després de cada nova integració d'un model de disciplina",
-          ],
-        },
-      },
-      { type: "h2", text: "4. Conjunts de propietats obligatoris absents" },
+      { type: "h2", text: "3. Elements fora de les plantes" },
+      { type: "p", text: "Hi són, però el fitxer no diu a quina planta. Falten als amidaments per planta i als filtres." },
       {
         type: "p",
-        text: "Els conjunts de propietats (Pset) estàndard d'IFC, com Pset_WallCommon, Pset_BeamCommon i Pset_SpaceCommon, porten les dades de què depenen els processos posteriors: amidaments, lliurament a FM, anàlisi energètica. Quan un Pset és absent o les seves propietats estan buides, aquests processos produeixen resultats incorrectes o incomplets.",
+        text: [
+          "La regla ",
+          { text: "element orfe", href: "https://www.ifcvieweronline.eu/ca/fix/orphan-element/" },
+          " està activada per defecte i els enumera. També avisa dels murs i les portes que pengen directament de l’emplaçament.",
+        ],
       },
-      {
-        type: "comparison",
-        left: {
-          label: "Detecció i causes",
-          color: "neutral",
-          items: [
-            "Comprovació de regles L2: falten els Pset obligatoris per a certs tipus d'element",
-            "Causa: l'assignació de Pset de l'exportador no està configurada per a aquest tipus d'element",
-            "Causa: tipus d'element personalitzats sense cap Pset IFC equivalent",
-            "Causa: perfil d'exportació configurat com a «només geometria» per reduir la mida del fitxer",
-            "Causa: tipus d'entitat IFC incorrecte assignat — s'ha adjuntat el Pset equivocat",
-          ],
-        },
-        right: {
-          label: "Solució i prevenció",
-          color: "accent",
-          items: [
-            "Revisa la taula d'assignació de Pset de l'exportador al teu programari d'autoria",
-            "Afegeix assignacions explícites per als tipus d'element personalitzats als Pset adequats",
-            "No usis mai l'exportació «només geometria» per a models de coordinació o de lliurament",
-            "Prevenció: usa l'IDS per definir formalment els Pset obligatoris per a cada fase del projecte",
-            "Prevenció: valida la integritat dels Pset a la comprovació L3 amb IDS abans del lliurament",
-          ],
-        },
-      },
-      { type: "h2", text: "5. Codis de classificació incorrectes o absents" },
       {
         type: "p",
-        text: "Els codis de classificació (Uniclass 2015, OmniClass, NBS o equivalents nacionals) són obligatoris per a les compres, els registres d'actius de FM i, cada cop més, per al compliment de l'EIR. Uns codis de classificació absents o incorrectes fan que els equips de mesuraments no puguin generar pressupostos correctes i que els equips de FM no puguin omplir el CAFM sense treball manual de repàs.",
+        text: [
+          "A Archicad, busca’ls al gestor de projectes IFC (IFC Project Manager): un element que es va moure a l’emplaçament o a l’edifici torna a la seva planta d’origen quan l’arrossegues fora de l’arbre ",
+          { cite: "ac-manager" },
+          ". A Revit, revisa el nivell: només s’exporten els que tenen activat Building Story ",
+          { cite: "revit-general" },
+          ".",
+        ],
       },
-      {
-        type: "comparison",
-        left: {
-          label: "Detecció i causes",
-          color: "neutral",
-          items: [
-            "Comprovació de regles L2: propietat de classificació absent o no vinculada al sistema estàndard",
-            "Comprovació L3 amb IDS: no es compleixen requisits concrets de codi de classificació",
-            "Causa: classificació no configurada a l'exportació del programari d'autoria",
-            "Causa: el sistema de classificació del model no coincideix amb el que exigeix l'EIR",
-            "Causa: famílies personalitzades sense paràmetres de codi de classificació",
-          ],
-        },
-        right: {
-          label: "Solució i prevenció",
-          color: "accent",
-          items: [
-            "Configura el sistema de classificació als paràmetres del projecte al programari d'autoria",
-            "Assigna tots els tipus d'element a la taula de classificació exigida",
-            "Usa l'IDS per definir formalment quin sistema de classificació i quins codis calen",
-            "Prevenció: inclou la classificació als estàndards de contingut BIM des del primer dia",
-            "Prevenció: valida contra l'IDS a cada porta de fase, no només al lliurament final",
-          ],
-        },
-      },
-      { type: "h2", text: "6. Geometria no vàlida o trencada" },
+      { type: "h2", text: "4. Dos elements amb el mateix GUID" },
+      { type: "p", text: "El GlobalId identifica cada element. Si dos el comparteixen, un comentari BCF o una comparació entre versions no els pot distingir. En 3D no es veu." },
       {
         type: "p",
-        text: "Els errors de geometria en IFC es divideixen en tres tipus principals: elements de volum zero (un perfil extrudit amb àrea zero), geometria sòlida no tancada (un sòlid amb forats a la superfície) i operacions booleanes fallides (una sostracció de buit que produeix un resultat no manifold). Són invisibles en visualitzar el model, perquè els renderitzadors els suavitzen; només es fan evidents quan la detecció de col·lisions o les eines de simulació intenten processar la geometria matemàticament.",
+        text: [
+          "La regla ",
+          { text: "GUID duplicat", href: "https://www.ifcvieweronline.eu/ca/tools/fix-duplicate-guids/" },
+          " està activada per defecte i anomena els elements repetits.",
+        ],
       },
-      {
-        type: "comparison",
-        left: {
-          label: "Detecció i causes",
-          color: "neutral",
-          items: [
-            "Comprovació de regles L2: validesa de la geometria, comprovació de volum, comprovació manifold",
-            "Causa: plafons de mur cortina mal formats a Revit",
-            "Causa: operacions booleanes complexes a ArchiCAD que fallen en exportar",
-            "Causa: geometria importada (des de DXF o STEP) que mai va tenir una geometria sòlida vàlida",
-            "Causa: geometria dibuixada manualment amb perfils d'àrea zero per accident",
-          ],
-        },
-        right: {
-          label: "Solució i prevenció",
-          color: "accent",
-          items: [
-            "Usa l'informe d'errors del verificador per identificar els elements concrets per nom/tipus",
-            "Torna a modelar els elements identificats amb tècniques de modelatge sòlid correctes",
-            "Per als murs cortina: revisa la definició del plafó, no només el mur en conjunt",
-            "Prevenció: evita importar geometria DXF/DWG directament als models BIM",
-            "Prevenció: revisa la geometria en un visor IFC després de cada operació booleana complexa",
-          ],
-        },
-      },
-      { type: "h2", text: "7. Relacions entre elements trencades" },
       {
         type: "p",
-        text: "IFC codifica les relacions entre elements amb entitats de relació: IfcRelDefinesByType (tipus-instància), IfcRelAssociatesMaterial (assignació de material), IfcRelConnectsElements (connexions estructurals), entre d'altres. Quan aquestes relacions estan mal formades (referencien entitats inexistents, o apunten a un tipus d'objecte equivocat), el model de dades queda inconsistent, i les eines posteriors donen error o ignoren en silenci els elements afectats.",
+        text: [
+          "A Revit, l’opció «Store the IFC GUID in an element parameter after export» et deixa veure el valor de cada element ",
+          { cite: "revit-advanced" },
+          ". Archicad pot conservar els seus identificadors o generar-ne de nous en exportar; la seva ajuda recomana conservar-los per a BCF ",
+          { cite: "ac-guid" },
+          ". Les causes i la reparació són a ",
+          { text: "GUID duplicats en IFC", to: "duplicate-guids-ifc" },
+          ".",
+        ],
       },
-      {
-        type: "comparison",
-        left: {
-          label: "Detecció i causes",
-          color: "neutral",
-          items: [
-            "Comprovació de regles L2: referències de relació penjades, tipus d'entitat incorrectes",
-            "Causa: edició manual d'IFC que trenca la integritat referencial",
-            "Causa: errors de l'exportador en versions antigues del programari d'autoria",
-            "Causa: fusió de model federat amb conflictes de relacions",
-          ],
-        },
-        right: {
-          label: "Solució i prevenció",
-          color: "accent",
-          items: [
-            "Torna a exportar des del programari d'autoria: no editis mai els fitxers IFC manualment",
-            "Actualitza l'exportador del programari d'autoria a la versió actual",
-            "Prevenció: tracta l'IFC només com a format de lliurament: fes totes les edicions al programari d'autoria",
-            "Prevenció: valida després de cada actualització de l'exportador",
-          ],
-        },
-      },
-      { type: "h2", text: "8. Incompliments de la convenció de noms" },
+      { type: "h2", text: "5. Elements a la planta equivocada" },
+      { type: "p", text: "Amaga les plantes d’una en una. El que es queda flotant pertany a una altra planta al fitxer." },
       {
         type: "p",
-        text: "Els projectes BIM defineixen convencions de noms per a tipus d'element, capes, vistes i noms d'objecte. Quan els elements IFC porten noms genèrics («Wall», «Floor 1», «Beam») o noms inconsistents entre disciplines, les eines de coordinació no poden aplicar filtres de disciplina correctament, i els equips de mesuraments no poden fer amidaments automàtics sense configurar regles manualment.",
+        text: [
+          "La nostra comprovació no el detecta: la planta existeix, així que la dada és vàlida. ",
+          {
+            text: "Obre l’exemple",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Ffault-wrong-storey.ifc&name=fault-wrong-storey.ifc",
+          },
+          ": quatre murs, una porta i una escala de Level 02 consten a Level 01, i la puntuació continua sent 100.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Cada programa tria la planta a la seva manera. Els passos per a Revit, Archicad i Tekla són a ",
+          { text: "elements IFC a la planta equivocada", to: "ifc-elements-wrong-storey" },
+          ".",
+        ],
+      },
+      { type: "h2", text: "6. Coordenades lluny de l’origen" },
+      { type: "p", text: "Carrega dues disciplines juntes. Si una cau a quilòmetres, es van exportar amb orígens diferents. Unes coordenades molt grans també poden fer que el 3D tremoli o perdi precisió." },
+      {
+        type: "p",
+        text: [
+          "La regla ",
+          { text: "gran desplaçament de coordenades", href: "https://www.ifcvieweronline.eu/ca/fix/coordinate-offset/" },
+          " està activada per defecte i avisa a partir de 10 km. Si el fitxer està georeferenciat només deixa una nota, perquè llavors la distància és normal. ",
+          {
+            text: "Obre l’exemple",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Ffault-far-from-origin.ifc&name=fault-far-from-origin.ifc",
+          },
+          ": el seu edifici és 432 km a l’est i 4.584 km al nord de l’origen.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "A Revit, l’origen de l’exportació és Coordinate Base, a la pestanya Geographic Reference ",
+          { cite: "revit-geo" },
+          ". Acordeu-ne un per a totes les disciplines i torneu a exportar.",
+        ],
+      },
+      { type: "h2", text: "7. Falten propietats o classificació" },
+      { type: "p", text: "Fes clic en uns quants elements del tipus que esmenta el client i busca la propietat o el codi pel nom exacte." },
+      {
+        type: "p",
+        text: [
+          "Les regles ",
+          { text: "conjunt de propietats absent", href: "https://www.ifcvieweronline.eu/ca/fix/missing-property-set/" },
+          " i ",
+          { text: "sense classificació", href: "https://www.ifcvieweronline.eu/ca/fix/missing-classification/" },
+          " estan desactivades per defecte, perquè cada projecte demana dades diferents. Activa-les o carrega el fitxer IDS del projecte. ",
+          {
+            text: "Obre la nau d’acer",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fsteel-hall.ifc&name=steel-hall.ifc",
+          },
+          " i activa la regla de classificació: cap de les 158 peces no té codi.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "A Revit, Parameter Mapping decideix quins conjunts de propietats s’exporten ",
+          { cite: "revit-general" },
+          ". A Archicad, mira Property Mapping ",
+          { cite: "ac-properties" },
+          " i la casella Classifications de Data Conversion ",
+          { cite: "ac-data" },
+          ".",
+        ],
+      },
+      { type: "h2", text: "8. Falten quantitats" },
+      { type: "p", text: "Les longituds, àrees i pesos són dades que ha d’escriure l’exportació. Sense elles, la taula d’amidaments surt buida o parcial encara que el 3D sigui perfecte." },
+      {
+        type: "p",
+        text: [
+          "La regla ",
+          { text: "quantitats absents", href: "https://www.ifcvieweronline.eu/ca/fix/lod-quantity-missing/" },
+          " està desactivada per defecte i busca elements sense cap quantitat. No se n’adona si només en falta una: ",
+          {
+            text: "en aquesta nau d’acer",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Ffault-steel-no-weight.ifc&name=fault-steel-no-weight.ifc",
+          },
+          " hi ha les longituds, però no els pesos.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Activa «Export base quantities» a Revit ",
+          { cite: "revit-options" },
+          " o «IFC Base Quantities» a Archicad ",
+          { cite: "ac-data" },
+          " i torna a exportar. Per a Tekla, mira ",
+          { text: "falta el pes en un IFC de Tekla", to: "tekla-ifc-weight-missing" },
+          ".",
+        ],
+      },
+      { type: "h2", text: "9. Elements exportats sense la seva classe" },
+      { type: "p", text: "Fes clic a l’element. Si la classe és IfcBuildingElementProxy, l’exportació no va saber què era, així que no surt entre els murs, les portes ni les bombes." },
+      {
+        type: "p",
+        text: [
+          "La regla ",
+          { text: "massa proxies", href: "https://www.ifcvieweronline.eu/ca/fix/proxy-overuse/" },
+          " està activada per defecte. Avisa quan n’hi ha cinc o més i són almenys el 5 % dels elements, així que un o dos passen sense avís.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "A Revit, assigna la classe IFC a Category Mapping ",
+          { cite: "revit-general" },
+          ". A Archicad, fes servir Type Mapping, per eina o per classificació ",
+          { cite: "ac-types" },
+          ".",
+        ],
+      },
+      { type: "h2", text: "10. Noms repetits i elements sense tipus" },
+      { type: "p", text: "El fitxer és vàlid, però ningú no sap a quin mur es refereix cada línia de la llista." },
+      {
+        type: "p",
+        text: [
+          "Les regles ",
+          { text: "nom duplicat", href: "https://www.ifcvieweronline.eu/ca/fix/duplicate-name/" },
+          " i ",
+          { text: "sense tipus", href: "https://www.ifcvieweronline.eu/ca/fix/missing-type/" },
+          " estan activades per defecte. ",
+          {
+            text: "Obre la nau d’acer",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fsteel-hall.ifc&name=steel-hall.ifc",
+          },
+          ": totes dues avisen de les seves 158 peces.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "A Archicad, una regla de mapatge pot formar el nom amb l’ID i el material ",
+          { cite: "ac-rules" },
+          ". A Revit, «Use visible Revit name as the IFC Entity name» exporta el nom que veus ",
+          { cite: "revit-advanced" },
+          ".",
+        ],
       },
       {
         type: 'image',
@@ -24757,95 +25226,8 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         sizes: '(max-width: 860px) 100vw, 820px',
         credit: "IFC: S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien, doi:10.48436/wzp90-dmf60 (CC BY 4.0)",
       },
-      {
-        type: "comparison",
-        left: {
-          label: "Detecció i causes",
-          color: "neutral",
-          items: [
-            "Comprovació de regles L2: es marquen els noms genèrics o buits",
-            "Causa: famílies del programari d'autoria amb els noms per defecte sense actualitzar",
-            "Causa: el document de convenció de noms es va compartir massa tard al projecte",
-            "Causa: contingut importat d'altres projectes amb convencions diferents",
-          ],
-        },
-        right: {
-          label: "Solució i prevenció",
-          color: "accent",
-          items: [
-            "Usa l'informe del verificador per identificar els elements amb noms que incompleixen la convenció",
-            "Corregeix els noms al programari d'autoria: els noms no s'haurien de canviar al fitxer IFC",
-            "Prevenció: publica el document de convenció de noms a l'inici del projecte",
-            "Prevenció: usa l'IDS per imposar formalment els patrons de nomenclatura on sigui crític",
-          ],
-        },
-      },
-      { type: "h2", text: "9. Metadades d'ISO 19650 / EIR absents" },
-      {
-        type: "p",
-        text: "Un fitxer IDS formalitza les metadades que exigeix l'EIR: número de projecte, fase, codi de disciplina, organització responsable, nivell de LOD/LOI i propietats personalitzades. Quan hi ha un IDS en vigor, qualsevol element que no porti les propietats exigides falla la comprovació L3 amb IDS, i el model no compleix per al lliurament.",
-      },
-      {
-        type: "comparison",
-        left: {
-          label: "Detecció i causes",
-          color: "neutral",
-          items: [
-            "Validació L3 amb IDS: propietats obligatòries absents o amb un tipus de valor incorrecte",
-            "Causa: l'IDS no es va compartir prou aviat amb els equips d'autoria",
-            "Causa: els Pset personalitzats per a les metadades de l'EIR no estan configurats al programari d'autoria",
-            "Causa: elements afegits després de la comprovació IDS sense tornar-los a comprovar",
-          ],
-        },
-        right: {
-          label: "Solució i prevenció",
-          color: "accent",
-          items: [
-            "Comparteix el fitxer IDS amb tots els equips d'autoria a l'inici del projecte",
-            "Configura els Pset personalitzats per portar les metadades de l'EIR a les plantilles del programari d'autoria",
-            "Executa la comprovació L3 amb IDS a cada porta de fase, no només al lliurament final",
-            "Prevenció: usa l'IDS com la versió llegible per màquina dels requisits d'informació de l'EIR",
-          ],
-        },
-      },
-      { type: "h2", text: "10. Inconsistències de LOD/LOI" },
-      {
-        type: "p",
-        text: "Els requisits de nivell de desenvolupament (LOD) i nivell d'informació (LOI) varien segons la fase del projecte i el tipus d'element. A la fase de construcció, els elements estructurals haurien de tenir LOD 400 (geometria preparada per a fabricació i propietats de material completes), mentre que els acabats arquitectònics encara poden ser LOD 300. Les inconsistències (un mur amb geometria LOD 200 i dades de propietats LOD 400, o al revés) provoquen amidaments inexactes i fallades a les portes de fase.",
-      },
-      {
-        type: "comparison",
-        left: {
-          label: "Detecció i causes",
-          color: "neutral",
-          items: [
-            "Comprovació L2 d'integritat dels Pset + propietats LOI amb IDS a L3",
-            "Causa: la matriu de LOD/LOI no es va comunicar amb claredat als equips d'autoria",
-            "Causa: elements amb LOD diferents barrejats en una mateixa exportació",
-            "Causa: la matriu de LOD no es va actualitzar quan va canviar l'abast a mig projecte",
-          ],
-        },
-        right: {
-          label: "Solució i prevenció",
-          color: "accent",
-          items: [
-            "Usa l'IDS per definir formalment quines propietats calen a cada fase",
-            "Comprova el compliment del LOI amb la comprovació L3 amb IDS a cada porta de fase",
-            "Prevenció: publica una matriu de LOD/LOI per tipus d'element a l'inici del projecte",
-            "Prevenció: usa l'evolució del Health Score entre fases per detectar retrocessos",
-          ],
-        },
-      },
-      {
-        type: "callout",
-        variant: "tip",
-        text: "Consell d'expert: fes seguiment del Health Score entre revisions del model, no només al lliurament. Una puntuació que baixa de 85 a 62 entre revisions et diu exactament quan, i aproximadament on, s'han introduït problemes nous, cosa que accelera molt l'anàlisi de la causa arrel.",
-      },
-      {
-        type: "pull-quote",
-        text: "Cap dels deu errors IFC més habituals es veu en un visor 3D. Tots deu es detecten en menys d'un minut amb un verificador de models L2. La comprovació de cinc minuts abans de pujar al CDE és el control de qualitat amb més retorn que té a l'abast un coordinador BIM.",
-        cite: "Principi de gestió de la qualitat IFC",
-      },
+      { type: "h2", text: "El que la comprovació no et pot dir" },
+      { type: "p", text: "Una puntuació de 100 vol dir que les regles activades no han trobat res. La comprovació no mesura volums, no mira si els sòlids estan tancats i no sap si falta un mur. Per a això, mira el model i compara’l amb els plànols o amb la versió anterior." },
       {
         type: "p",
         text: [

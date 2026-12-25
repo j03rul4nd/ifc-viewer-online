@@ -7812,14 +7812,14 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
   },
   {
     date: "2026-10-16",
-    dateModified: "2026-10-16",
+    dateModified: "2026-12-24",
     author: "IFC Viewer Team",
     category: "Werkzeuge & Vergleiche",
     categorySlug: "tools",
     slug: "ifc-quantity-takeoff-online",
     title: "Mengenermittlung aus einem IFC-Modell im Browser: Netto, Brutto und die Bauteile ohne Mengen",
-    seoTitle: "IFC-Mengenermittlung online: Netto vs. Brutto, CSV-Export",
-    seoDescription: "Mengen aus einer IFC im Browser ermitteln: Bauteile wählen, nach Klasse, Typ oder Geschoss gruppieren, Netto vor Brutto, fehlende Qto erkennen, CSV-Export.",
+    seoTitle: "Mengenermittlung aus IFC: kostenlos, mit CSV für Excel",
+    seoDescription: "Mengen aus einer IFC im Browser ermitteln, kostenlos: Bauteile wählen, nach Klasse, Typ oder Geschoss gruppieren, Netto vor Brutto, als CSV für Excel.",
     excerpt: "Eine IFC-Datei enthält meist eigene Mengen – NetSideArea, GrossVolume, Length –, doch naives Aufsummieren zählt jede Wand doppelt und verschweigt die Bauteile ohne Mengen. So ermitteln Sie die Mengen einer Auswahl, sodass die Summe bepreisbar ist, und erkennen, wann sie es nicht ist.",
     readTimeMin: 9,
     keywords: [
@@ -7871,8 +7871,11 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         url: "https://www.rics.org/profession-standards/rics-standards-and-guidance/sector-standards/construction-standards/nrm",
         note: "Ein Beispiel für die Messregeln, nach denen ein bepreistes Leistungsverzeichnis entsteht und die eine Modellmenge nicht erfüllt.",
       },
+      { id: "revit-qto", title: "IFC Export Setup Options", source: "Autodesk · Revit 2026 Help", url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm", note: "Wo Revit die Option zum Export der Basismengen hat." },
+      { id: "archicad-qto", title: "Data Conversion for IFC Export", source: "Graphisoft · Archicad 30 Help", url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html", note: "Was „IFC Base Quantities“ je Bauteilart exportiert." },
     ],
     content: [
+      { type: "p", text: "Öffnen Sie die IFC im Browser, wählen Sie die Bauteile aus und starten Sie die Mengenermittlung im Messen-Bereich. Sie erhalten Anzahl, Länge, Fläche, Volumen und Gewicht, soweit die Datei sie enthält, als Tabelle zum Kopieren nach Excel oder als CSV. Das ist kostenlos." },
       {
         type: "p",
         text: "Jemand fragt: „Wie viele Quadratmeter Trennwand gibt es in Ebene 2?“ – und das Modell liegt direkt vor Ihnen. Die meisten IFC-Exporte enthalten die Antwort bereits: Jede Wand, Decke und jeder Träger kann ein IfcElementQuantity mit Längen, Flächen, Volumen und Gewichten tragen, geschrieben von der Autorensoftware beim Export. Das Problem ist nicht, eine Zahl zu bekommen, sondern eine, die weder doppelt gezählt noch stillschweigend unvollständig ist.",
@@ -7899,6 +7902,28 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         hint: "Wechseln Sie die Gruppierung zwischen Klasse, Typ und Geschoss; die CSV folgt der Gruppierung.",
       },
       productFilm('film-wukang', 'de'),
+      { type: "h2", text: "Selbst nachprüfen: 16 Wände, 462,32 m²" },
+      {
+        type: "p",
+        text: [
+          "Bevor Sie einem Werkzeug Ihr eigenes Modell anvertrauen, testen Sie es an einem, dessen Ergebnis Sie von Hand nachrechnen können. Laden Sie den ",
+          { text: "Beispielpavillon, Architekturmodell", href: "https://www.ifcvieweronline.eu/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc" },
+          " herunter, öffnen Sie ihn im Viewer, wählen Sie seine 16 Wände aus und starten Sie die Mengenermittlung. Die Netto-Seitenfläche muss 462,32 m² betragen.",
+        ],
+      },
+      {
+        type: "table",
+        headers: ["Wände", "Anzahl", "Länge (m)", "Netto-Seitenfläche (m²)"],
+        rows: [
+          ["Kern, lange Seiten: 7,6 × 3,9 m", "6", "45,6", "177,84"],
+          ["Kern, kurze Seiten: 7,2 × 3,9 m", "6", "43,2", "168,48"],
+          ["Attika, lange Seiten: 36,4 × 1,0 m", "2", "72,8", "72,80"],
+          ["Attika, kurze Seiten: 21,6 × 1,0 m", "2", "43,2", "43,20"],
+          ["Summe", "16", "204,8", "462,32"],
+        ],
+        caption: "Diese Wände haben keine Öffnungen. Die Fläche ist also Länge mal Höhe, und Sie können sie selbst addieren. Die Werte stehen in der Datei; das Skript ist scripts/blog/takeoff-example.ts.",
+      },
+      { type: "p", text: "Dieselbe Zeile sollte 204,8 m Länge und 92,46 m³ Volumen zeigen, mit allen 16 Wänden erfasst. Kommt weniger heraus, fehlt eine Wand in Ihrer Auswahl." },
       { type: "h2", text: "Woher die Mengen in einer IFC stammen" },
       {
         type: "p",
@@ -7911,6 +7936,16 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "p",
         text: "Das hat zwei Folgen. Die Zahlen folgen den eigenen Regeln der Autorensoftware – Öffnungen abgezogen oder nicht, Schichten verbunden oder nicht –, was meist gewünscht ist. Und ein Modell, das ohne diese Option exportiert wurde, hat gar keine Mengen, so gut die Geometrie auch aussieht.",
+      },
+      {
+        type: "p",
+        text: [
+          "In Revit heißt die Option „Basismengen exportieren“ (Export base quantities) und steht bei den Eigenschaftssätzen der IFC-Exporteinrichtung ",
+          { cite: "revit-qto" },
+          ". In Archicad heißt sie „IFC Base Quantities“ und gehört zu den Datenkonvertierungs-Einstellungen des IFC-Übersetzers ",
+          { cite: "archicad-qto" },
+          ".",
+        ],
       },
       {
         type: "table",
@@ -12413,7 +12448,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
     seoTitle: "ISO-19650-Dateibenennung erklärt",
     seoDescription: "Die ISO-19650-Benennung Feld für Feld: Projekt, Ersteller, Bereich, Ebene, Typ, Rolle und Nummer, mit Rollencodes, Beispielen und typischen Fehlern.",
     date: "2026-10-03",
-    dateModified: "2026-12-23",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "Übergabe & ISO 19650",
     categorySlug: "delivery",
@@ -12437,42 +12472,44 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
     faqs: [
       {
         q: "Was ist die ISO-19650-Dateibenennung?",
-        a: "Ein strukturierter Name für jeden Informationscontainer, aus Feldern, die durch Bindestriche getrennt sind: Projekt, Ersteller, Bereich oder System, Ebene oder Ort, Typ, Rolle und Nummer — zum Beispiel TWR-ARQ-Z1-03-M3-A-0001. Felder und zulässige Codes werden pro Projekt im Informationsprotokoll festgelegt; der britische Nationale Anhang liefert das meistgenutzte Set.",
-      },
+        a: "Ein strukturierter Name für jede Datei mit sieben Feldern, getrennt durch Bindestriche: Projekt, Ersteller, Volumen oder System, Ebene oder Ort, Typ, Rolle und Nummer. Zum Beispiel TWR-ARQ-Z1-03-M3-A-0001 nach dem britischen Anhang von 2018 oder TWR-ARQ-Z1-03-M-A-0001 nach der Überarbeitung von 2021. ISO 19650 verlangt eine vereinbarte Konvention; die sieben Felder stammen aus dem britischen Nationalen Anhang." },
       {
         q: "Gehören Status und Revision in den ISO-19650-Dateinamen?",
         a: "Nein. Eignung (S0–S4, A1…) und Revision (P01, C01…) sind Metadaten, die die CDE neben der Datei verwaltet. Stehen sie im Namen, entsteht bei jeder Ausgabe ein neuer Name, und alle Verweise auf die vorherige brechen.",
       },
       {
         q: "Welche Rollencodes gibt es in der ISO 19650?",
-        a: "Einzelne Buchstaben für die Disziplin, die den Container erstellt hat. Im britischen Nationalen Anhang: A Architekt, B Bauaufsicht, C Bauingenieur, E Elektroplaner, F Facility Manager, K Auftraggeber, L Landschaftsarchitekt, M TGA-Planer, P Sanitärplaner, S Tragwerksplaner, W Bauunternehmer, X Nachunternehmer, unter anderen.",
+        a: "Das hängt von der Fassung des britischen Anhangs ab. 2018: A Architekt, B Gebäudegutachter, C Bauingenieur, E Elektroingenieur, F Facility Manager, K Bauherr, L Landschaftsarchitekt, M Ingenieur für Mechanik (HLK), P Ingenieur für Sanitärtechnik, S Tragwerksplaner, W Bauunternehmer und X Nachunternehmer, unter anderem. Die Überarbeitung von 2021 nennt das Feld Disziplin, streicht die Codes für Bauherr und Bauunternehmer und verwendet X, wenn es keine bestimmte Disziplin gibt." },
+    ],
+    references: [
+      {
+        id: "uk-guidance-2",
+        title: "ISO 19650 Guidance Part 2, Edition 6 (February 2021)",
+        source: "UK BIM Framework",
+        url: "https://www.ukbimframework.org/wp-content/uploads/2021/02/Guidance-Part-2_Parties-teams-and-processes-for-the-delivery-phase-of-assets_Edition-6.pdf",
+        note: "Abschnitt 3.1 erklärt die Namensfelder und was sich im Anhang von 2021 geändert hat.",
       },
     ],
     content: [
-      {
-        type: "p",
-        text: "Jedes Projekt hat einen Ordner mit Dateien, die ungefähr «Modell_final_v3_JB_NEU.ifc» heißen. Und jedes Projekt merkt irgendwann, warum das teuer ist: Niemand weiß, zu welcher Disziplin es gehört, welchen Bereich oder welches Geschoss es abdeckt, ob es die aktuelle Fassung ist oder ob die Datei, die gestern jemand geschickt hat, die aus der CDE ist.",
-      },
-      {
-        type: "p",
-        text: "Die ISO 19650 antwortet mit einer Konvention, die den Dateinamen zu Daten macht. Wer einen lesen kann, kann alle lesen — und jedes Werkzeug im Projekt auch.",
-      },
-      { type: "p", text: ["Um Namen nicht von Hand zu prüfen, ziehen Sie das Modell in den ", { text: "kostenlosen IFC-Validator", href: "https://www.ifcvieweronline.eu/de/ifc-validator-online/" }, ": Er prüft den Dateinamen gegen das ISO-19650-Muster, dazu Projekt- und Autorangaben, im Browser."] },
+      { type: "p", text: "Ein Dateiname nach ISO 19650 hat sieben Felder, getrennt durch Bindestriche: Projekt, Ersteller, Volumen oder System, Ebene oder Ort, Typ, Rolle und Nummer. Hier steht dasselbe Modell in den beiden Fassungen des britischen Anhangs. Kopieren Sie die Fassung Ihres Projekts und passen Sie die Codes an." },
+      { type: "code", lang: "text", text: "TWR-ARQ-Z1-03-M3-A-0001.ifc\nTWR-ARQ-Z1-03-M-A-0001.ifc" },
+      { type: "p", text: "Die erste Zeile folgt dem Anhang von 2018, die zweite der Überarbeitung von 2021. Wissen Sie nicht, welche gilt, sehen Sie sich die Typcodes im Informationsstandard des Projekts an: M3 und DR gehören zu 2018, M und D zu 2021." },
       {
         type: "image",
-        src: "blog/images/iso-19650-file-name-anatomy.png",
+        src: "blog/images/iso-19650-file-name-2018-2021.jpg",
         localized: true,
-        alt: "Aufbau des ISO-19650-Dateinamens TWR-ARQ-Z1-03-M3-A-0001: Projekt, Ersteller, Bereich oder System, Ebene oder Ort, Typ, Rolle und Nummer, mit den häufigsten Rollencodes",
-        caption: "Ein ISO-19650-Dateiname hat sieben Felder. Das Rollenfeld sagt Werkzeugen, zu welcher Disziplin ein Modell gehört.",
+        alt: "Der Dateiname TWR-ARQ-Z1-03-M3-A-0001 nach dem Anhang von 2018 und TWR-ARQ-Z1-03-M-A-0001 nach der Überarbeitung von 2021, mit dem Namen jedes der sieben Felder",
+        caption: "In diesem Namen ändert sich nur der Typcode. Außerdem heißen vier Felder in der Überarbeitung von 2021 anders.",
         width: 1600,
         height: 900,
         srcSet: [
-          { src: "blog/images/iso-19650-file-name-anatomy-800.png", width: 800 },
-          { src: "blog/images/iso-19650-file-name-anatomy.png", width: 1600 },
+          { src: "blog/images/iso-19650-file-name-2018-2021-800.webp", width: 800 },
+          { src: "blog/images/iso-19650-file-name-2018-2021.webp", width: 1600 },
         ],
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "p", text: ["Um Namen nicht von Hand zu prüfen, ziehen Sie das Modell in den ", { text: "kostenlosen IFC-Validator", href: "https://www.ifcvieweronline.eu/de/ifc-validator-online/" }, ": Er prüft den Dateinamen gegen das ISO-19650-Muster, dazu Projekt- und Autorangaben, im Browser."] },
       {
         type: "tool-demo",
         demo: "federated-disciplines",
@@ -12486,8 +12523,8 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "takeaways",
         items: [
-          "Ein Dateiname besteht aus sieben durch Bindestriche getrennten Feldern: Projekt, Ersteller, Bereich/System, Ebene/Ort, Typ, Rolle und Nummer.",
-          "Die zulässigen Codes werden pro Projekt im Informationsprotokoll vereinbart: Die Norm legt die Struktur fest, das Projekt das Vokabular.",
+          "Ein Dateiname besteht aus sieben durch Bindestriche getrennten Feldern: Projekt, Ersteller, Volumen/System, Ebene/Ort, Typ, Rolle und Nummer.",
+          "ISO 19650 verlangt eine vereinbarte Konvention. Die sieben Felder stammen aus dem britischen Anhang, die Codes vereinbart jedes Projekt selbst.",
           "Status und Revision sind CDE-Metadaten, nie Teil des Dateinamens.",
         ],
       },
@@ -12500,7 +12537,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           ["Ersteller", "ARQ", "Welche Organisation hat es erstellt?"],
           ["Bereich / System", "Z1", "Welcher Bereich, welches Gebäude oder System?"],
           ["Ebene / Ort", "03", "Welches Geschoss oder welcher Ort? (ZZ für mehrere, XX für keinen)"],
-          ["Typ", "M3", "Welche Art Container? M3 = 3D-Modell, DR = Zeichnung, SP = Spezifikation…"],
+          ["Typ", "M3 / M", "Welche Art Container? M3 = 3D-Modell, DR = Zeichnung, SP = Spezifikation…"],
           ["Rolle", "A", "Welche Disziplin? A = Architekt, S = Tragwerk, M = TGA…"],
           ["Nummer", "0001", "Welcher von mehreren mit denselben Feldern?"],
         ],
@@ -12520,12 +12557,32 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "table",
         headers: ["Anhang 2018", "Überarbeitung 2021", "Was sich im Namen ändert"],
         rows: [
-          ["Volumen / System", "Functional breakdown", "Der Name des Feldes; die Codes legt jedes Projekt fest"],
-          ["Ebene / Ort", "Spatial breakdown", "Der Name des Feldes; die Codes legt jedes Projekt fest"],
+          ["Volumen / System", "Funktionale Gliederung (Functional breakdown)", "Der Name des Feldes; die Codes legt jedes Projekt fest"],
+          ["Ebene / Ort", "Räumliche Gliederung (Spatial breakdown)", "Der Name des Feldes; die Codes legt jedes Projekt fest"],
           ["Typ (M3, DR, SP…)", "Form", "Ein Zeichen statt zwei, zum Beispiel D für eine Zeichnung"],
-          ["Rolle", "Discipline", "Weiterhin ein Buchstabe, aber einige haben eine andere Bedeutung"],
+          ["Rolle", "Disziplin (Discipline)", "Weiterhin ein Buchstabe, aber einige haben eine andere Bedeutung"],
         ],
         caption: "Projekt, Ersteller und Nummer behalten ihren Namen. Die vollständigen Codelisten stehen im Anhang, den die BSI herausgibt.",
+      },
+      {
+        type: "p",
+        text: [
+          "Der Anhang von 2018 empfahl zudem eine Länge für jedes Feld: Projekt 2 bis 6 Zeichen, Ersteller 3 bis 6, Volumen 1 oder 2, Ebene 2, Typ 2, Rolle 1 oder 2 und Nummer 4 bis 6. Die Überarbeitung von 2021 hat sie alle gestrichen ",
+          { cite: "uk-guidance-2" },
+          ". Das sind einige ihrer Codes:",
+        ],
+      },
+      {
+        type: "table",
+        headers: ["Feld", "Codes in der Überarbeitung von 2021"],
+        rows: [
+          ["Form", "M Modell · D Zeichnung · L Liste · T Text · I Bild"],
+          [
+            "Disziplin",
+            "A Architektur · B Bauaufnahme und Gebäudeprüfung · C Bauingenieurwesen · E Elektrotechnik · G Geotechnik · O Sonstige · X keine bestimmte Disziplin oder nicht zutreffend",
+          ],
+        ],
+        caption: "Eine Zusammenfassung in eigenen Worten, nicht die vollständige Liste. 2018 stand X für Nachunternehmer. Ein Projekt kann in seinem Informationsstandard Codes ergänzen.",
       },
       {
         type: "callout",
@@ -12539,7 +12596,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         type: "table",
-        headers: ["Metadatum", "Codes (britischer Nationaler Anhang)", "Wo es lebt"],
+        headers: ["Metadatum", "Codes (Anhang 2018)", "Wo es lebt"],
         rows: [
           [
             "Eignung",
@@ -12548,6 +12605,14 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           ],
           ["Revision", "P01, P02… vorläufig · C01, C02… vertraglich", "CDE-Metadaten"],
           ["Klassifikation", "Uniclass, OmniClass, CCI…", "Metadaten und im Modell"],
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Auch die Statuscodes haben sich 2021 geändert. S4 ist jetzt die Prüfung, bevor der federführende Auftragnehmer das Modell freigibt, und der neue S5 ist die Prüfung durch den Auftraggeber. S6, S7, CR und die B-Codes entfallen, und die A-Codes legt jedes Projekt selbst fest ",
+          { cite: "uk-guidance-2" },
+          ".",
         ],
       },
       { type: "h2", text: "Warum Benennung für Werkzeuge zählt, nicht nur für Menschen" },
@@ -13493,10 +13558,11 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
   {
     slug: "ifc-file-format-explained",
     title: "Was steckt in einer IFC-Datei? Das Format mit Diagrammen erklärt",
-    excerpt: "Eine .ifc-Datei ist Klartext, den man im Code-Editor öffnen kann – und wer sie lesen kann, dem lösen sich die Hälfte der IFC-Rätsel. Der Header, die nummerierten Instanzen, die GlobalId, die Beziehungen, die Eigenschaften tragen: Hier ist das Format, gezeichnet.",
+    excerpt: "Eine IFC-Datei ist eine Textdatei, die ein Gebäude beschreibt, eine nummerierte Zeile nach der anderen. Folgen Sie einer Wand in einer echten Datei zum Herunterladen: Name, Form, Geschoss und Eigenschaften.",
     seoTitle: "Was steckt in einer IFC-Datei? Das Format erklärt",
     seoDescription: "Wie eine IFC-Datei aufgebaut ist: STEP-Header und Schema, nummerierte Instanzen, GlobalId, Vererbung der Entitäten und wie Property Sets angehängt werden.",
     date: "2026-10-02",
+    dateModified: "2026-12-24",
     readTimeMin: 11,
     category: "Werkzeuge & Vergleiche",
     categorySlug: "tools",
@@ -13520,43 +13586,84 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
     faqs: [
       {
         q: "Welches Format hat eine .ifc-Datei?",
-        a: "Meist eine STEP-Datei (ISO 10303-21): Klartext mit einem Header, der das Schema nennt (IFC2X3, IFC4 oder IFC4X3), und einem Datenteil, in dem jede Zeile eine nummerierte Instanz ist, etwa #245= IFCWALL(...). Dieselben Daten lassen sich auch als ifcXML speichern oder als ifcZIP komprimieren.",
+        a: "Meist eine STEP-Datei (ISO 10303-21): reiner Text mit einem Kopf, der das Schema nennt (IFC2X3, IFC4 oder IFC4X3), und einem Datenteil, in dem jede Zeile eine nummerierte Instanz ist, etwa #73=IFCWALL(...). Dieselben Daten lassen sich auch als ifcXML oder komprimiert als ifcZIP speichern.",
       },
       {
         q: "Was ist der Unterschied zwischen Express-ID und GlobalId?",
-        a: "Die Express-ID ist die Zeilennummer (#245): Sie gilt nur in einer Datei und wird bei jedem Export neu vergeben. Die GlobalId ist eine komprimierte 22-stellige GUID, gespeichert als erstes Attribut jeder Root-Entität; sie soll über die ganze Lebensdauer des Elements gleich bleiben und ist das, worauf sich Vergleiche, BCF und FM-Systeme stützen.",
+        a: "Die Express-ID ist die Zeilennummer (#73): Sie gilt nur in einer Datei und kann sich bei jedem Export ändern. Die GlobalId ist eine komprimierte GUID mit 22 Zeichen, das erste Attribut jeder von IfcRoot abgeleiteten Entität; sie soll über die gesamte Lebensdauer des Elements gleich bleiben, und darauf stützen sich Vergleiche, BCF und FM-Systeme.",
       },
       {
         q: "Wo werden Eigenschaften in einer IFC-Datei gespeichert?",
         a: "Nicht am Element selbst. Eigenschaften leben in Property Sets (IfcPropertySet), die über IfcRelDefinesByProperties an Elemente oder an Elementtypen gehängt werden – und jede Instanz eines Typs erbt dessen Property Sets.",
       },
     ],
+    references: [
+      {
+        id: "formats",
+        title: "IFC formats",
+        source: "buildingSMART International",
+        url: "https://technical.buildingsmart.org/standards/ifc/ifc-formats/",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "Die meisten sehen eine IFC-Datei nur durch einen Viewer. Schade, denn eine .ifc-Datei ist Klartext, und zehn Minuten Lesen erklären Dinge, die sonst rätselhaft bleiben: warum GUIDs zählen, warum eine Eigenschaft „fehlen“ kann, obwohl man sie sieht, warum Dateien so groß werden, warum eine falsche Exporteinstellung alles Nachgelagerte zerbricht.",
+        text: "Eine IFC-Datei ist eine Textdatei, die ein Gebäude beschreibt. Jede Wand, jede Tür und jeder Raum ist eine nummerierte Zeile mit Klasse, Namen und Verweisen auf andere Zeilen. Das Format ist ein offener Standard, ISO 16739. Deshalb können Programme verschiedener Hersteller dasselbe Modell lesen.",
       },
-      { type: "p", text: "Diese Anleitung öffnet die Datei und zeichnet, was darin steckt." },
-      { type: "p", text: ["Um dasselbe ohne Texteditor zu lesen, öffnen Sie die Datei in ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/de/" }, ": Ein Klick auf ein Element zeigt Klasse, GlobalId und Property Sets."] },
+      {
+        type: "p",
+        text: [
+          "Am schnellsten verstehen Sie es, wenn Sie einer Wand in einer echten Datei folgen. ",
+          {
+            text: "Laden Sie hello-world.ifc herunter",
+            href: "https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc",
+          },
+          ", unser Beispiel mit drei Wänden und einem Boden: Es ist kleiner als 10 KB, jeder Texteditor öffnet es. Sie können es auch ",
+          {
+            text: "in 3D ansehen",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fhello-world.ifc&name=hello-world.ifc",
+          },
+          ".",
+        ],
+      },
       {
         type: "image",
-        src: "blog/images/ifc-step-file-anatomy.png",
         localized: true,
-        alt: "Kommentierte IFC-STEP-Datei: ISO-10303-21-Header mit FILE_SCHEMA IFC4, nummerierte Instanzen wie #245 IFCWALL mit GlobalId, eine Property-Set-Beziehung und Pset_WallCommon FireRating",
-        caption: "Eine IFC-Datei im STEP-Format (ISO 10303-21): ein Header, der das Schema nennt, dann eine nummerierte Instanz pro Zeile.",
+        src: "blog/images/ifc-file-one-wall-line-by-line.jpg",
+        alt: "Fünf Zeilen einer IFC-Datei neben der Wand, die sie beschreiben, in Rot: die Wand, ihre Form, ihr Geschoss, die Verbindung zum Eigenschaftssatz und eine Eigenschaft",
+        caption: "Die Zeilen stammen aus hello-world.ifc. Suchen Sie in der Datei nach #73, um sie zu finden; das Zeichen … steht für Ausgelassenes.",
         width: 1600,
         height: 900,
         srcSet: [
-          { src: "blog/images/ifc-step-file-anatomy-800.png", width: 800 },
-          { src: "blog/images/ifc-step-file-anatomy.png", width: 1600 },
+          { src: "blog/images/ifc-file-one-wall-line-by-line-800.webp", width: 800 },
+          { src: "blog/images/ifc-file-one-wall-line-by-line.webp", width: 1600 },
         ],
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "h2", text: "Die drei Dateitypen: .ifc, .ifczip und .ifcxml" },
+      {
+        type: "table",
+        headers: ["Datei", "Was es ist", "Größe im Vergleich zu .ifc", "Öffnet unser Viewer"],
+        rows: [
+          [".ifc", "STEP-Text (ISO 10303-21). Der übliche Typ", "100 %", "Ja"],
+          [".ifczip", "Dieselbe Datei, komprimiert", "17 %", "Ja"],
+          [".ifcxml", "Dieselben Daten, als XML geschrieben", "113 %", "Nein. Als .ifc exportieren"],
+        ],
+        caption: "Die Größen sind die ungefähren Werte, die buildingSMART angibt. Ihre Datei weicht davon ab.",
+        layout: "cards",
+      },
+      {
+        type: "p",
+        text: [
+          { cite: "formats", text: "buildingSMART empfiehlt die STEP-Textdatei" },
+          ", wenn Sie die größte Kompatibilität brauchen.",
+        ],
+      },
       {
         type: "takeaways",
         items: [
-          "Eine IFC-Datei ist eine Liste nummerierter Instanzen. Die Nummern gelten nur in der Datei und ändern sich bei jedem Export.",
+          "Eine IFC-Datei ist eine Liste nummerierter Instanzen. Die Nummern gelten nur in dieser Datei und können sich bei jedem Export ändern.",
           "Die GlobalId – die 22-stellige Zeichenkette in jeder Instanz – ist die Identität, die bestehen bleiben soll.",
           "Fast alles Interessante, auch Eigenschaften und räumliche Zuordnung, hängt über Beziehungsentitäten am Element, statt am Element gespeichert zu sein.",
         ],
@@ -13571,7 +13678,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         items: [
           "FILE_DESCRIPTION nennt die Model View Definition – Coordination View, Reference View, Design Transfer View –, also die Teilmenge von IFC, die der Exporter verwenden wollte.",
           "FILE_NAME hält Dateinamen, Zeitstempel, Autor und Autorenanwendung fest.",
-          "FILE_SCHEMA nennt das Schema: IFC2X3, IFC4 oder IFC4X3. Jede Zeile darunter wird nach diesem Schema gelesen; dieselbe Entität kann in verschiedenen Versionen verschiedene Attribute haben.",
+          "FILE_SCHEMA nennt das Schema: IFC2X3, IFC4 oder IFC4X3. In hello-world.ifc ist es IFC4. Jede Zeile darunter wird nach diesem Schema gelesen; dieselbe Entität kann in verschiedenen Versionen andere Attribute haben.",
         ],
       },
       {
@@ -13590,25 +13697,38 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "#245= IFCWALL('1kTvXnbbzCWw8lcMd1dR4o',#2,'Basic Wall:Ext 300',$,$,#210,#240,$,.STANDARD.);",
+        text: "#73=IFCWALL('3t7Pg_ywPTCu6Azc4o5RIj',$,'Hello World Wall 01',\n  'North wall - spans the full width of the room',$,#82,#86,$,$);",
       },
       {
         type: "table",
         headers: ["Element", "Bedeutung"],
         rows: [
-          ["#245", "Instanznummer (Express-ID) – gilt nur in dieser Datei"],
-          ["'1kTvXnbbz…'", "GlobalId – eine komprimierte 22-stellige GUID"],
-          ["#2", "Verweis auf eine andere Instanz (hier die Owner History)"],
-          ["$", "Attribut nicht gesetzt"],
-          [".STANDARD.", "Ein Aufzählungswert (der vordefinierte Typ)"],
-          ["#210, #240", "Platzierung und geometrische Darstellung, in anderen Zeilen definiert"],
+          ["#73", "Instanznummer (Express-ID) – gilt nur in dieser Datei"],
+          ["'3t7Pg_ywP…'", "GlobalId – eine komprimierte 22-stellige GUID"],
+          ["$", "Attribut nicht gesetzt (das erste ist die Besitzhistorie)"],
+          ["'Hello World Wall 01'", "Name, danach die Beschreibung"],
+          ["#82", "Platzierung: wo die Wand steht, in einer anderen Zeile definiert"],
+          ["#86", "Form, ebenfalls in einer anderen Zeile definiert"],
         ],
+      },
+      {
+        type: "p",
+        text: "Suchen Sie jetzt die Zeilen, die #73 nennen. Sie geben der Wand ihr Geschoss und ihre Eigenschaften:",
+      },
+      {
+        type: "code",
+        lang: "text",
+        text: "#74=IFCRELCONTAINEDINSPATIALSTRUCTURE('1mN3lGAH5Vx8aQmzNDlkUH',$,$,$,(#73,#97,#119,#141),#39);\n#158=IFCRELDEFINESBYPROPERTIES('3jN5oqm5jOHP_$PzecHs4i',$,$,$,(#73),#157);\n#157=IFCPROPERTYSET('3JDIIKn6zVn9XiVpFGMBOq',$,'Pset_WallCommon',$,(#159,#160,#161));\n#159=IFCPROPERTYSINGLEVALUE('IsExternal',$,IFCBOOLEAN(.T.),$);",
+      },
+      {
+        type: "p",
+        text: "Zeile #74 ordnet vier Elemente #39 zu, dem Erdgeschoss. Zeile #158 verbindet die Wand mit dem Eigenschaftssatz #157, und dieser enthält #159: Die Wand ist eine Außenwand (.T. bedeutet wahr).",
       },
       {
         type: "callout",
         variant: "warning",
         title: "Verlassen Sie sich nie dateiübergreifend auf #-Nummern",
-        text: "Dieselbe Wand ist in einem Export #245 und im nächsten #9810. Alles, was ein Element über Versionen hinweg identifizieren muss – ein Vergleich, ein BCF-Issue, ein FM-Anlagenverzeichnis –, muss die GlobalId verwenden.",
+        text: "Dieselbe Wand kann in einem Export #73 sein und im nächsten eine andere Nummer haben. Alles, was ein Element über Versionen hinweg erkennen muss – ein Vergleich, ein BCF-Issue, ein FM-Anlagenregister –, muss die GlobalId verwenden.",
       },
       {
         type: "p",
@@ -13678,7 +13798,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         items: [
           "Geometrie dominiert. Eine triangulierte Fassade oder ein detailliertes TGA-Bauteil kann tausende Zeilen füllen; Extrusionen und gemappte (instanziierte) Geometrie sind weit kleiner.",
           "Wiederholte Daten werden wiederholt. Exporter, die Property Sets oder Darstellungen nicht teilen, schreiben dieselben Zeilen einmal pro Element.",
-          "Im reinen STEP ist nichts komprimiert. ifcZIP verkleinert eine Datei typischerweise um ein Mehrfaches und ist ein sinnvolles Lieferformat, wenn die Werkzeuge des Empfängers es akzeptieren.",
+          "In reinem STEP ist nichts komprimiert. Gezippt schrumpft das Architektur-IFC unseres Beispiels Hotel Vela von 5,2 MB auf 1,0 MB. Verwenden Sie .ifczip, wenn das Programm des Empfängers es annimmt.",
         ],
       },
       {
@@ -13697,7 +13817,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         items: [
           {
             title: "In einem Texteditor öffnen",
-            body: "Jeder Editor, der große Dateien verkraftet. Zuerst den Header ansehen: Schema und Model View sagen, was zu erwarten ist.",
+            body: "Für hello-world.ifc genügt der Windows-Editor oder TextEdit. Für eine Datei mit vielen Megabyte nehmen Sie einen Editor wie Notepad++ oder Visual Studio Code. Sehen Sie zuerst in den Kopf: Schema und Modellansicht sagen Ihnen, was Sie erwartet.",
           },
           {
             title: "Nach der gewünschten Entität suchen",
@@ -16108,27 +16228,128 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
   },
   {
     slug: "ifc2x3-vs-ifc4",
-    title: "IFC2x3 vs. IFC4: Sollten Sie Ihr Exportschema aktualisieren?",
-    excerpt: "Die meisten BIM-Projekte liefern weiterhin IFC2x3, obwohl IFC4 seit 2018 der ISO-Standard ist. Was sich mit IFC4 ändert, wann sich ein Umstieg lohnt und wie Sie den Übergang meistern, ohne bestehende Tools zu brechen.",
-    seoDescription: "Die meisten Projekte liefern noch IFC2x3, obwohl IFC4 seit 2018 ISO-Standard ist. Was sich ändert und wann ein Umstieg lohnt.",
+    title: "IFC2x3 vs. IFC4: Exportschema aktualisieren?",
+    excerpt: "Nennt der Vertrag eine Version, exportieren Sie diese. Sonst entscheidet, was die Datei enthalten muss. Eine Tabelle für jeden Fall, was sich mit IFC4 geändert hat, und ein Objekt in beiden Versionen.",
+    seoDescription: "IFC2x3 oder IFC4? Eine Tabelle zur Entscheidung, die Unterschiede und dasselbe Objekt in beiden Versionen: 183 KB in IFC2x3 und 89 KB in IFC4.",
     date: "2026-03-28",
+    dateModified: "2026-12-24",
     readTimeMin: 6,
     category: "Werkzeuge & Vergleiche",
     categorySlug: "tools",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "versions",
+        title: "IFC schema specifications",
+        source: "buildingSMART International",
+        url: "https://technical.buildingsmart.org/standards/ifc/ifc-schema-specifications/",
+      },
+      {
+        id: "mapconversion",
+        title: "IfcMapConversion",
+        source: "buildingSMART, IFC4 ADD2 TC1",
+        url: "https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/ifcrepresentationresource/lexical/ifcmapconversion.htm",
+      },
+      {
+        id: "faceset",
+        title: "IfcPolygonalFaceSet",
+        source: "buildingSMART, IFC4 ADD2 TC1",
+        url: "https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/ifcgeometricmodelresource/lexical/ifcpolygonalfaceset.htm",
+      },
+      {
+        id: "facility",
+        title: "IfcFacility",
+        source: "buildingSMART, IFC 4.3",
+        url: "https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcFacility.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "IFC4 wurde 2013 von buildingSMART veröffentlicht und 2018 zu ISO 16739-1. Dennoch verwendet 2025 die Mehrheit der zwischen BIM-Tools ausgetauschten IFC-Dateien weiterhin das IFC2x3-Schema von 2006. Warum diese langsame Verbreitung, und wann spielt die Versionswahl tatsächlich eine Rolle?",
+        text: "Exportieren Sie die Version, die Ihr Vertrag nennt. Nennt er keine, fragen Sie, welche Versionen das Programm des Empfängers importieren kann. Wählen Sie IFC4, wenn die Datei Kartenkoordinaten oder große Dreiecksnetze enthalten muss, und bleiben Sie bei IFC2x3, wenn der Empfänger nichts Neueres lesen kann.",
+      },
+      {
+        type: "table",
+        headers: ["Ihr Fall", "Export", "Warum"],
+        rows: [
+          [
+            "Der Vertrag oder der BAP nennt eine Version",
+            "Diese Version",
+            "Sie ist eine Lieferanforderung, wie der Dateiname",
+          ],
+          [
+            "Das Programm des Empfängers importiert nur IFC2x3",
+            "IFC2x3",
+            "Eine neuere Datei nützt nichts, wenn sie sich nicht öffnen lässt",
+          ],
+          [
+            "Das Projekt tauscht IFC2x3 aus und es funktioniert",
+            "IFC2x3",
+            "Ein Versionswechsel heißt, jeden Import neu zu testen",
+          ],
+          [
+            "Das Modell muss seine Kartenkoordinaten enthalten",
+            "IFC4",
+            "IfcMapConversion gibt es in IFC2x3 nicht",
+          ],
+          [
+            "Gelände, Möbel oder freie Formen aus Dreiecken",
+            "IFC4",
+            "Es schreibt jede Fläche in weniger Zeilen. Siehe das Beispiel unten",
+          ],
+          [
+            "Eine Brücke, eine Straße oder eine Bahnstrecke",
+            "IFC 4.3",
+            "IfcFacility und seine Teile gehören zu dieser Version",
+          ],
+        ],
+        layout: "cards",
+      },
+      {
+        type: "p",
+        text: "Welche Version eine Datei verwendet, steht weit oben in der Zeile FILE_SCHEMA, die Sie im Texteditor lesen können: IFC2X3, IFC4 oder IFC4X3.",
+      },
+      { type: "h2", text: "Daten und ISO-Nummern" },
+      {
+        type: "table",
+        headers: ["Version", "Veröffentlicht", "ISO-Nummer"],
+        rows: [
+          ["IFC2x3", "Dezember 2005. Korrektur TC1 im Juli 2007", "ISO/PAS 16739:2005"],
+          ["IFC4", "Februar 2013", "ISO 16739:2013"],
+          ["IFC4 ADD2 TC1", "Oktober 2017", "ISO 16739-1:2018"],
+          ["IFC 4.3 ADD2", "April 2024", "ISO 16739-1:2024"],
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Diese Daten stammen aus der ",
+          { cite: "versions", text: "Versionsliste von buildingSMART" },
+          ". IFC2x3 TC1, IFC4 ADD2 TC1 und IFC 4.3 ADD2 sind dort als offiziell gekennzeichnet.",
+        ],
       },
       { type: "h2", text: "Was sich in IFC4 geändert hat" },
       {
         type: "ul",
         items: [
-          "Geometrie: IFC4 führt tessellierte Geometrie ein (IfcPolygonalFaceSet). Komplexe Meshes, die in IFC2x3 50 MB an B-Rep-Notation benötigen, lassen sich in 8 MB darstellen – rund 6-mal kleiner bei detaillierter Architektur.",
-          "Materialien: Ein verbessertes IfcMaterialLayerSetUsage macht Schichtdefinitionen für Wände und Decken über Tools hinweg expliziter.",
-          "Mengen: Explizite Flächen- und Volumenmengen über IfcElementQuantity sind in IFC4 vollwertig unterstützt, nicht mehr nur ein Workaround.",
-          "Infrastruktur: IfcFacility und Erweiterungen für die gebaute Umwelt bereiten IFC für Straßen, Brücken und Tunnel vor.",
+          "Dreiecksnetze: Die Punkte werden einmal gespeichert, und jede Fläche ist eine kurze Liste von Punktnummern. IfcTriangulatedFaceSet macht das in IFC4, IfcPolygonalFaceSet seit IFC4 ADD2.",
+          "Kartenkoordinaten: IfcMapConversion sagt, wo das Modell in einem Landeskoordinatensystem steht und wie es gedreht ist.",
+          "Mengen sind nicht neu: IfcElementQuantity gibt es auch in IFC2x3. Fehlen Flächen und Volumen, sehen Sie in die Exporteinstellungen, nicht auf die Version.",
+          "Brücken, Straßen und Bahnstrecken sind nicht Teil von IFC4. IfcFacility gehört zu IFC 4.3.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Die Dokumentation von buildingSMART beschreibt ",
+          { cite: "faceset", text: "IfcPolygonalFaceSet" },
+          ", ",
+          { cite: "mapconversion", text: "IfcMapConversion" },
+          " und ",
+          { cite: "facility", text: "IfcFacility" },
+          ". Zu Brücken und Straßen siehe ",
+          { text: "IFC 4.3 erklärt", to: "ifc-4-3-infrastructure-explained" },
+          ".",
         ],
       },
       {
@@ -16137,20 +16358,79 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         section: "Georeferenzierungs-Entitäten in IFC4",
         why: "Eine IFC4-Änderung, die in der Praxis zählt: echte Georeferenzierung mit IfcMapConversion.",
       },
-      { type: "h2", text: "Bleiben Sie bei IFC2x3, wenn …" },
+      { type: "h2", text: "Dasselbe Objekt in beiden Versionen" },
       {
         type: "p",
-        text: "Ihr Workflow eines der folgenden umfasst: Tekla Structures (prüfen Sie den IFC4-Unterstützungsgrad Ihrer Version), ältere Navisworks-Installationen (Versionen vor 2020 unterstützen IFC4-Geometrie nur unvollständig) oder Verträge, die IFC2x3 ausdrücklich vorschreiben.",
+        text: [
+          "Wir haben einen Pflanzkübel per Skript zweimal geschrieben: dieselben Punkte, dieselben 1.516 Dreiecke und dieselbe Größe. Laden Sie beide herunter und vergleichen Sie sie: ",
+          {
+            text: "planter-ifc2x3.ifc",
+            href: "https://www.ifcvieweronline.eu/samples/ifc/planter-ifc2x3.ifc",
+          },
+          " und ",
+          { text: "planter-ifc4.ifc", href: "https://www.ifcvieweronline.eu/samples/ifc/planter-ifc4.ifc" },
+          ".",
+        ],
+      },
+      {
+        type: "image",
+        localized: true,
+        src: "blog/images/ifc2x3-ifc4-same-shape-file-size.jpg",
+        alt: "Pflanzkübel aus Ton neben Zeilen seiner zwei IFC-Dateien: IFC2x3 braucht drei Zeilen je Fläche und 183 KB, IFC4 braucht eine Zeile und 89 KB",
+        caption: "Derselbe Pflanzkübel in zwei Dateien. Eine Fläche braucht drei Zeilen in IFC2x3 und eine Zeile in IFC4.",
+        width: 1600,
+        height: 900,
+        srcSet: [
+          { src: "blog/images/ifc2x3-ifc4-same-shape-file-size-800.webp", width: 800 },
+          { src: "blog/images/ifc2x3-ifc4-same-shape-file-size.webp", width: 1600 },
+        ],
+        sizes: "(max-width: 860px) 100vw, 820px",
+        credit: "IFC Viewer Online",
+      },
+      {
+        type: "table",
+        headers: ["Der Pflanzkübel", "IFC2x3", "IFC4"],
+        rows: [
+          ["Dateigröße", "183.180 Byte", "88.543 Byte"],
+          ["Zeilen", "5,114", "1,465"],
+          ["Gezippt", "37.443 Byte", "18.304 Byte"],
+          ["Dreiecke", "1,516", "1,516"],
+        ],
+      },
+      {
+        type: "p",
+        text: "Hier ist die IFC4-Datei 52 % kleiner. Erwarten Sie das nicht für ein ganzes Gebäude: Dieses Objekt besteht nur aus Dreiecken. Eine Wand oder ein Träger wird oft als Umriss und Länge gespeichert, und das schreiben beide Versionen gleich. Ein einfacher Zylinder in dieser Form braucht 1,9 KB in IFC2x3 und 1,7 KB in IFC4.",
       },
       { type: "h2", text: "Steigen Sie auf IFC4 um, wenn …" },
       {
         type: "p",
-        text: "Sie verwenden: Solibri (vollständige IFC4-Unterstützung seit 2019), ArchiCAD 23+ (hervorragende IFC4-Ausgabequalität) oder eine ISO-19650-Lieferung, bei der die AIA IFC4 vorschreibt. Steigen Sie auch um, wenn große Dateigrößen die Koordination verlangsamen – tessellierte Geometrie halbiert die IFC-Dateigröße typischerweise.",
+        text: "Wechseln Sie, wenn Sie eine der Änderungen oben brauchen und alle Empfänger die Datei lesen können. Testen Sie es, bevor Sie es zusagen:",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Einen kleinen Teil in beiden Versionen exportieren",
+            body: "Nehmen Sie ein Geschoss mit Wänden, Türen, einer Treppe und etwas Ausstattung.",
+          },
+          {
+            title: "Beide Dateien in einem Viewer vergleichen",
+            body: "Achten Sie auf die Zahl der Elemente, die Eigenschaftssätze und die Lage des Modells.",
+          },
+          {
+            title: "Die IFC4-Datei an jeden Empfänger schicken",
+            body: "Bitten Sie darum, sie in dem Programm zu importieren, das verwendet wird, und sie nicht nur anzusehen.",
+          },
+          {
+            title: "Die Version in den BAP schreiben",
+            body: "Nennen Sie das Schema und die Model View Definition, damit alle dasselbe exportieren.",
+          },
+        ],
       },
       {
         type: "callout",
         variant: "tip",
-        text: "Prüfen Sie das von Ihrer CDE unterstützte IFC-Schema, bevor Sie sich festlegen. Manche CDEs konvertieren IFC4-Dateien beim Upload stillschweigend zu IFC2x3 – das untergräbt den Sinn des Umstiegs. Fragen Sie Ihren CDE-Administrator nach der Liste der unterstützten Schemas.",
+        text: "Nehmen Sie die gemeinsame Datenumgebung in den Test auf. Laden Sie die Datei hoch, laden Sie sie wieder herunter und vergleichen Sie die Zeile FILE_SCHEMA und die Größe.",
       },
       {
         type: "tool",
@@ -16158,7 +16438,6 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         why: "Öffnen Sie Ihren IFC2x3- oder IFC4-Export, um zu sehen, was tatsächlich beim Empfänger ankommt.",
       },
     ],
-    seoTitle: "IFC2x3 vs. IFC4: Exportschema aktualisieren?",
     lang: "de",
     translationKey: "ifc2x3-vs-ifc4",
   },
@@ -17184,78 +17463,151 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
   },
   {
     slug: "large-ifc-file-browser-crash",
-    title: "Warum große IFC-Dateien Ihren Browser zum Absturz bringen (und wie Sie ein 1-GB-Modell öffnen)",
-    excerpt: "Eine föderierte IFC-Datei mit 600 MB, 1,7 GB RAM, 3 Bilder pro Sekunde – dann stirbt der Tab. Große IFC-Dateien bringen die meisten Web-Viewer aus konkreten technischen Gründen zum Absturz. Hier erfahren Sie, was tatsächlich passiert – und wie Sie ein Modell dieser Größe ohne Server oder High-End-Workstation öffnen.",
+    title: "Warum große IFC-Dateien den Browser abstürzen lassen (und was hilft)",
+    excerpt: "Eine große IFC-Datei schließt den Tab, wenn dem Browser beim Umwandeln der Speicher ausgeht. Vier Schritte für jetzt, die Ursache und was wir mit eigenen Dateien gemessen haben.",
     seoTitle: "Warum große IFC-Dateien den Browser abstürzen lassen",
-    seoDescription: "Eine föderierte IFC mit 600 MB, 1,7 GB RAM, 3 Bilder pro Sekunde – dann stirbt der Tab. Warum IFC-Dateien Web-Viewer sprengen, und wie Sie sie trotzdem öffnen.",
+    seoDescription: "Eine große IFC-Datei schließt den Tab, wenn dem Browser der Speicher ausgeht. Vier Schritte für jetzt, die Ursache und unsere gemessenen Werte.",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "Exportfehler beheben",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "soft",
+        title: "Bug 277848: Speichergrenze einer Seite auf dem iPhone",
+        source: "WebKit Bugzilla",
+        url: "https://bugs.webkit.org/show_bug.cgi?id=277848",
+      },
+      {
+        id: "opfs",
+        title: "Origin private file system",
+        source: "MDN Web Docs",
+        url: "https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "Jeder, der mit föderierten Modellen arbeitet, stößt an dieselbe Wand: Die kombinierte IFC aus Architektur, Tragwerk und MEP ist 600 MB bis über 1 GB groß, und in dem Moment, in dem Sie versuchen, sie im Browser zu öffnen, dreht der Lüfter hoch, der Arbeitsspeicher klettert über 1,7 GB, die Bildrate fällt auf einstellige Werte, und irgendwann stürzt der Tab ab. Sie machen dabei nichts falsch. Große IFC-Dateien bringen die meisten Web-Viewer aus ganz konkreten technischen Gründen zum Absturz.",
+        text: "Wenn eine große IFC-Datei den Tab schließt, ist meist der Speicher die Ursache: Er ging dem Browser aus, während er die Datei in 3D umwandelte. Die Datei selbst kann in Ordnung sein. Probieren Sie diese vier Schritte in dieser Reihenfolge.",
       },
       {
-        type: "stat-row",
-        stats: [
-          { value: 1, suffix: " GB+", label: "typisches föderiertes Modell" },
-          { value: 1.7, suffix: " GB", label: "RAM selbst bei Optimierung" },
-          { value: 3, suffix: " FPS", label: "unoptimierte Modelle" },
-          { value: 12, suffix: "×", label: "langsamer: Open-Source vs. kommerziell" },
+        type: "steps",
+        items: [
+          {
+            title: "Am Computer öffnen und den Rest schließen",
+            body: "Schließen Sie andere Tabs und große Programme. Ein Telefon gibt einer Seite viel weniger Speicher als ein Computer.",
+          },
+          {
+            title: "Ein Gewerk nach dem anderen öffnen",
+            body: "Liegen Architektur, Tragwerk und Haustechnik in getrennten Dateien, öffnen Sie zuerst die, die Sie brauchen. Fügen Sie die anderen hinzu, wenn sie geladen ist.",
+          },
+          {
+            title: "Einen kleineren Export anfordern",
+            body: [
+              "Nur die Geschosse oder Gewerke, die Sie brauchen, ohne Möbel und Kleinteile. ",
+              { text: "So verkleinern Sie eine IFC-Datei", to: "reduce-ifc-file-size" },
+              " erklärt, was sich gefahrlos weglassen lässt.",
+            ],
+          },
+          {
+            title: "Das erste Öffnen zu Ende laufen lassen",
+            body: "Das erste Mal ist das langsame. Speichert Ihr Viewer das umgewandelte Modell, wie unserer es tut, entfällt diese Arbeit beim nächsten Öffnen.",
+          },
         ],
+      },
+      {
+        type: "p",
+        text: "Unser Viewer nimmt im Browser Dateien bis 1,5 GB an. Ab 200 MB zeigt er einen Hinweis, ab 1 GB eine Speicherwarnung. Das ist die Größe, die er annimmt, kein Versprechen: Wir haben keinen Test mit einer so großen Datei veröffentlicht.",
       },
       { type: "h2", text: "Warum große IFC-Dateien den Browser zum Absturz bringen" },
       {
         type: "feature-grid",
         items: [
           {
-            icon: "🧵",
-            title: "Single-Thread-Parsing",
-            body: "Die Umwandlung von IFC-Text in 3D-Geometrie ist rechenintensiv und läuft traditionell auf einem einzigen Thread. Die gesamte Datei muss geparst werden, bevor überhaupt etwas gerendert wird, weshalb die Oberfläche währenddessen einfriert.",
-          },
-          {
-            icon: "🧠",
-            title: "Speichergrenze",
-            body: "Selbst ein optimiertes Modell kann rund 1,7 GB RAM verbrauchen. Auf einem Laptop mit 8 GB stößt der Browser an sein Speicherlimit pro Tab, und der Renderer wird beendet – das ist die Seite „Tab abgestürzt“.",
+            icon: "📄",
+            title: "Der Text wird ganz gelesen",
+            body: "In einem IFC kann jede Zeile auf jede andere verweisen. Mit der ersten Hälfte der Datei kann der Viewer kein fertiges Modell zeigen.",
           },
           {
             icon: "🔺",
-            title: "Kosten der Tessellierung",
-            body: "IFC-Geometrie ist oft als parametrische Volumenkörper definiert (Extrusionen, Sweeps). Ihre Umwandlung in Dreiecksnetze für WebGL vervielfacht sowohl die Datenmenge als auch den Rechenaufwand – Millionen von Dreiecken, die bei jedem Bild neu übertragen werden müssen.",
+            title: "Aus Formen werden Dreiecke",
+            body: "Die Datei beschreibt Formen, der Bildschirm zeichnet Dreiecke. Das Architektur-IFC unseres Hotel Vela hat 5,2 MB Text und wird zu 85.312 Dreiecken.",
           },
           {
-            icon: "📥",
-            title: "Alles-zuerst-Laden",
-            body: "Die meisten Viewer laden und konvertieren die gesamte Datei im Voraus, obwohl Sie zu jedem Zeitpunkt immer nur einen Bruchteil davon betrachten. Es wird nichts gerendert, bevor nicht alles verarbeitet ist.",
+            icon: "🧠",
+            title: "Der Speicher hat eine Spitze",
+            body: "Beim Umwandeln liegen Text, Formen und Ergebnis gleichzeitig im Speicher. Danach sinkt der Verbrauch.",
+          },
+          {
+            icon: "🧱",
+            title: "Eine Seite hat eine Grenze",
+            body: "Der Browser gibt jeder Seite einen Teil des Speichers. Überschreitet die Seite ihn, schließt der Browser sie, und Sie sehen die Absturzmeldung oder ein Neuladen.",
           },
         ],
       },
-      { type: "h2", text: "Warum sich Open-Source-Viewer langsamer anfühlen als kommerzielle" },
       {
         type: "p",
-        text: "Ein vielfach geteilter Community-Benchmark brachte es deutlich auf den Punkt: Ein 288-MB-Elektromodell brauchte in einem Open-Source-Tool rund 830 Sekunden zum Laden, in einem kommerziellen Viewer dagegen nur etwa 67 Sekunden – über 12-mal langsamer. Der Unterschied ist keine Magie. Kommerzielle Viewer vermeiden die vollständige Tessellierung oft, indem sie parametrische Formen direkter darstellen, und sie verarbeiten Modelle serverseitig vorab in ein streaming-optimiertes Format, bevor Sie sie überhaupt öffnen.",
+        text: "Die Megabyte allein sagen nicht, wie schwer ein Modell ist. In diesen drei Beispieldateien hat der Wohnturm mehr Elemente als das Hotel und etwa ein Viertel seiner Dreiecke.",
       },
       {
-        type: "pull-quote",
-        text: "830 Sekunden in einem Open-Source-Viewer gegenüber 67 in einem kommerziellen. Was ist hier das Geheimrezept?",
-        cite: "IfcOpenShell GitHub — viewing large federated models",
+        type: "table",
+        headers: ["Beispieldatei", "Größe", "Elemente", "Dreiecke"],
+        rows: [
+          ["Wohnturm", "3,4 MB", "1,834", "22,294"],
+          ["Hotel Vela, Architektur", "5,2 MB", "1,107", "85,312"],
+          ["Wohnhaus in Wien", "13,3 MB", "2,800", "288,831"],
+        ],
+      },
+      { type: "h2", text: "Was wir in unserem Viewer gemessen haben" },
+      {
+        type: "p",
+        text: [
+          "Speicher der Seite beim Öffnen einer Datei, die sie noch nicht kannte. Zum Vergleich: Ein iPhone beginnt eine Seite bei ",
+          { cite: "soft", text: "etwa 1,5 GB" },
+          " zu begrenzen.",
+        ],
+      },
+      {
+        type: "table",
+        headers: ["Datei", "Höchstwert beim Umwandeln", "Höchstwert beim Prüfen", "Danach"],
+        rows: [["5 MB", "0,9–1,2 GB", "1,04 GB", "etwa 0,8 GB"], ["66 MB", "1,31 GB", "1,26–1,35 GB", "0,8 GB"]],
+        caption: "Dezember 2026. Safari-Engine (WebKit) auf einem Linux-Rechner mit iPhone-Profil, kein echtes iPhone. Die App selbst belegt mehr als 400 MB, bevor sie eine Datei öffnet.",
+        layout: "cards",
+      },
+      {
+        type: "bars",
+        title: "Zeit zum Öffnen: beim ersten Mal und danach",
+        unit: " s",
+        items: [
+          { label: "Ein Modell, erstes Mal", value: 3.39 },
+          { label: "Ein Modell, erneut", value: 0.7, highlight: true },
+          { label: "Drei Modelle, erstes Mal", value: 4.21 },
+          { label: "Drei Modelle, erneut", value: 1.39, highlight: true },
+        ],
+        caption: "Kleine Beispieldateien, 24. September 2026, auf einem Rechner mit 12 Kernen und 16 GB. Das erneute Öffnen dauerte ein Fünftel bis ein Drittel der Zeit.",
       },
       {
         type: "p",
-        text: "Das „Geheimrezept“ ist Vorverarbeitung und Streaming – und genau das ist auch der Haken. Die schnellsten Open-Source-Pipelines (Konvertierung von IFC in XKT von xeokit oder in glTF) erfordern technisches Know-how und einen Server für die Konvertierung. Für ein Produktteam ist das kein Problem, aber ein Koordinator kann das nicht eben mit einer Datei machen, die ihm ein Kunde gerade per E-Mail geschickt hat.",
+        text: [
+          "Die Methode und weitere Ergebnisse stehen in ",
+          {
+            text: "wie schnell ein IFC-Viewer im Browser sein kann",
+            to: "fast-ifc-viewer-browser-performance",
+          },
+          ".",
+        ],
       },
       { type: "h2", text: "Die Strategien, die tatsächlich helfen" },
       {
         type: "ul",
         items: [
-          "Einmal konvertieren, mehrfach laden: Die IFC einmalig in ein schnelles Geometrieformat (Fragments, XKT oder glTF/GLB) umwandeln und dieses bei jedem weiteren Öffnen laden. IFC-Parsing zur Laufzeit ist für wiederholte Nutzung zu langsam.",
-          "Tiling: Das Modell in räumliche Abschnitte aufteilen, sodass nur das geladen und gezeichnet wird, was sich in der Nähe der Kamera befindet.",
-          "Culling: Geometrie, die außerhalb des Bildschirms liegt oder verdeckt ist, überspringen, statt sie bei jedem Bild an die GPU zu senden.",
-          "Geometriekomprimierung: Wiederholte Elemente deduplizieren (jede identische Schraube oder jeder Baluster verweist auf ein einziges Mesh) und Koordinaten quantisieren, um die Datenmenge zu verkleinern.",
-          "Die Datei vor dem Öffnen verkleinern: Nur die benötigten Gewerke exportieren und für die Übertragung als ifcZIP komprimieren.",
+          "Einmal umwandeln, oft öffnen. Ein Viewer, der das umgewandelte Modell speichert, macht die schwere Arbeit nur beim ersten Öffnen.",
+          "Nur zeichnen, was sichtbar ist. Teile außerhalb des Bildes oder hinter anderen müssen nicht in jedem Bild gezeichnet werden.",
+          "Wiederholte Objekte einmal speichern. Hundert gleiche Stühle können sich eine Form teilen, wenn der Export sie so schreibt.",
+          "Weniger exportieren. Eine Koordinationssitzung zum Tragwerk braucht die Möbel nicht.",
+          "Nur zum Versenden zippen. Eine .ifczip ist schneller verschickt, aber der Viewer muss sie entpacken. Speicher spart sie nicht.",
         ],
       },
       {
@@ -17267,24 +17619,28 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       { type: "h2", text: "So öffnen Sie ein großes Modell ohne Server oder Upload" },
       {
         type: "p",
-        text: "Dieser Viewer parst IFC clientseitig mit WebAssembly und speichert die konvertierte Geometrie im Origin Private File System des Browsers zwischen, sodass der aufwendige Parsing-Vorgang nur einmal stattfindet und wiederholtes Laden etwa 10-mal schneller ist. Es gibt keinen Upload-Schritt und keinen Server einzurichten – Sie erhalten den Einmal-konvertieren-Vorteil einer kommerziellen Pipeline, ohne Ihr Modell irgendwohin zu senden. Das Föderieren mehrerer Gewerkemodelle in einer Ansicht funktioniert genauso: einfach nacheinander laden.",
+        text: [
+          "Dieser Viewer wandelt das IFC auf Ihrem eigenen Rechner im Browser um und behält das Ergebnis im ",
+          { cite: "opfs", text: "privaten Speicher des Browsers" },
+          ". Die Datei wird nur hochgeladen, wenn Sie es wollen. Probieren Sie es zuerst mit einer Datei, die wir kennen, und dann mit Ihrer. Öffnet sich das Beispiel und Ihre Datei nicht, liegt es wahrscheinlich am Gewicht Ihrer Datei.",
+        ],
       },
       {
         type: "ifc-demo",
-        modelId: "ifc4-revit-arc",
-        title: "Ein Modell in echter Größe öffnen",
-        description: "Ein vollständiges, aus Revit exportiertes IFC4-Architekturmodell in Produktionsgröße. Öffnen Sie es, um zu sehen, wie eine größere Datei im Browser geladen und zwischengespeichert wird – und probieren Sie anschließend Ihr eigenes, schweres föderiertes Modell aus.",
+        modelId: "hotel-vela-arc",
+        title: "Das Hotel aus der Tabelle öffnen",
+        description: "Die Datei mit 5,2 MB und 1.107 Elementen. Schließen und öffnen Sie sie noch einmal, um den Unterschied durch die gespeicherte Kopie zu sehen.",
         schema: "IFC4",
-        size: "14 MB",
+        size: "5.2 MB",
       },
       {
         type: "callout",
         variant: "tip",
-        text: "Wenn ein Modell trotzdem Probleme macht, verkleinern Sie es vor dem Laden: exportieren Sie pro Gewerk statt einer einzigen monolithischen Datei, entfernen Sie Details, die für die aktuelle Aufgabe nicht gebraucht werden, und bevorzugen Sie IFC4 – seine tessellierte Geometrie ist typischerweise deutlich kleiner als die entsprechende B-Rep-Notation in IFC2x3. Siehe „IFC2x3 vs. IFC4“ in diesem Blog.",
-      },
-      {
-        type: "p",
-        text: "Das Fazit: Sie brauchen keine Workstation mit 64 GB RAM und keine kostenpflichtige Plattform, um ein 1-GB-Modell zu untersuchen. Sie brauchen eine Pipeline, die einmal parst, das Ergebnis zwischenspeichert und nur zeichnet, was Sie gerade betrachten – und genau das bekommen Sie in einem Browser-Tab.",
+        text: [
+          "Besteht das Modell aus Dreiecksnetzen, zählt auch die Version des Exports. ",
+          { text: "IFC2x3 oder IFC4", to: "ifc2x3-vs-ifc4" },
+          " vergleicht dasselbe Objekt in beiden.",
+        ],
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
@@ -18071,66 +18427,162 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
   {
     slug: "reduce-ifc-file-size",
     title: "IFC-Dateigröße reduzieren (ohne das Modell zu zerstören)",
-    excerpt: "Ein 900-MB-IFC lässt sich nicht per E-Mail verschicken, braucht ewig zum Öffnen und bringt den Viewer des Koordinators zum Absturz. Meist lässt es sich um 70–90 % verkleinern – aber nur manche Methoden sind sicher. So verkleinern Sie ein IFC, ohne die Daten zu zerstören, die nachgelagert gebraucht werden.",
-    seoDescription: "Ein 900-MB-IFC lässt sich nicht verschicken und crasht den Viewer. Meist 70–90 % einsparbar – aber nur bestimmte Methoden sind sicher für die Daten.",
+    excerpt: "Zuerst zippen: Unsere vier Testdateien wurden 80 bis 85 % kleiner, und nichts ging verloren. Danach nimmt jede Methode etwas aus dem Modell heraus. Was Sie kürzen können, was es kostet und was in Ihrer Datei den Platz belegt.",
+    seoDescription: "IFC zuerst als .ifczip packen: Vier Testdateien wurden 80 bis 85 % kleiner, ohne Verlust. Danach: was Sie noch kürzen können und was es kostet.",
     date: "2026-06-03",
-    readTimeMin: 7,
+    readTimeMin: 6,
     category: "Exportfehler beheben",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
-    content: [
+    references: [
       {
-        type: "p",
-        text: "Überdimensionierte IFC-Dateien sind eine tägliche Reibung: zu groß zum Verschicken, langsam zu öffnen und anfällig dafür, Browser-Viewer zum Absturz zu bringen. Die gute Nachricht: IFC-Dateien stecken voller Redundanz, sodass sich große Reduktionen erreichen lassen. Der Haken: Manche Methoden sind verlustfrei und sicher, andere werfen Daten weg, die der Empfänger braucht – deshalb kommt es auf die Reihenfolge an, in der Sie sie anwenden.",
+        id: "bs-formats",
+        title: "IFC Formats",
+        source: "buildingSMART International",
+        url: "https://technical.buildingsmart.org/standards/ifc/ifc-formats/",
+        note: "Die Liste der offiziellen IFC-Dateiformate, mit .ifcZIP.",
+      },
+      {
+        id: "ms-zip",
+        title: "Zip and unzip files",
+        source: "Microsoft Support",
+        url: "https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/zip-and-unzip-files",
+        note: "So erstellen Sie ein ZIP in Windows.",
+      },
+      {
+        id: "apple-zip",
+        title: "Zip and unzip files and folders on Mac",
+        source: "Apple Support",
+        url: "https://support.apple.com/guide/mac-help/zip-and-unzip-files-and-folders-on-mac-mchlp2528/mac",
+        note: "So erstellen Sie ein ZIP auf dem Mac.",
+      },
+      {
+        id: "revit-ifc",
+        title: "IFC Export Setup Options",
+        source: "Autodesk · Revit 2026 Help",
+        url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm",
+        note: "Dateityp, Detaillierungsgrad, Eigenschaftssätze und 2D-Elemente beim Export.",
+      },
+      {
+        id: "tessellated",
+        title: "IfcTessellatedFaceSet",
+        source: "buildingSMART International · IFC 4.3 documentation",
+        url: "https://standards.buildingsmart.org/IFC/DEV/IFC4_3/HTML/lexical/IfcTessellatedFaceSet.html",
+        note: "Das kompakte Netz, das mit IFC4 kam.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Gehen bei einer .ifczip Daten verloren?",
+        a: "Nein. Es ist ein ZIP: Die IFC, die herauskommt, ist die, die hineinging. Wir haben unsere vier Testdateien entpackt und Byte für Byte verglichen.",
+      },
+      {
+        q: "Öffnet sich eine gepackte IFC schneller?",
+        a: "Nein. Sie lädt schneller herunter, aber der Viewer muss sie entpacken und dasselbe Modell lesen. Ist eine Datei zu schwer zum Öffnen, hilft Zippen nicht.",
+      },
+      {
+        q: "Wie viel kleiner wird eine IFC ohne Datenverlust?",
+        a: "Unsere vier Dateien von 0,24 bis 13,51 MB wurden mit einem normalen ZIP 80 bis 85 % kleiner. Bei Ihrer kann es anders sein, aber der Versuch dauert eine Minute.",
+      },
+    ],
+    dateModified: "2026-12-24",
+    content: [
+      { type: "p", text: "Packen Sie die Datei zuerst als .ifczip. Die vier Dateien unten wurden 80 bis 85 % kleiner und waren nach dem Entpacken Byte für Byte identisch. Eine gepackte Datei lässt sich schneller senden und speichern. Leichter zu öffnen ist sie nicht: Der Viewer muss sie entpacken und das ganze Modell lesen." },
+      { type: "p", text: "Ist das Modell selbst zu schwer, muss etwas heraus. Diese Anleitung trennt beides: zuerst, was nichts verliert, dann, was die Datei verändert und worauf Sie jeweils verzichten." },
+      {
+        type: "table",
+        headers: ["Datei", "IFC", "Als .ifczip", "Kleiner um"],
+        rows: [
+          ["Hotelturm, Architektur", "5,23 MB", "1,04 MB", "80,2 %"],
+          ["Wohnhaus", "13,51 MB", "2,76 MB", "79,6 %"],
+          ["FZK-Haus", "2,53 MB", "0,50 MB", "80,3 %"],
+          ["Stahlhalle", "0,24 MB", "0,04 MB", "85,1 %"],
+        ],
+        caption: "Gemessen am 24. Dezember 2026 mit normaler ZIP-Kompression. Drei dieser Modelle können Sie auf unserer Beispielseite öffnen; das Skript ist scripts/blog/measure-ifc-size.mjs in unserem öffentlichen Repository.",
       },
       { type: "p", text: ["Bevor Sie etwas kürzen, prüfen Sie die Datei mit dem ", { text: "kostenlosen IFC-Validator", href: "https://www.ifcvieweronline.eu/de/ifc-validator-online/" }, ": Er meldet, wenn eine Datei für ihre Elementanzahl ungewöhnlich schwer ist, und die Prüfung lädt die Datei nicht hoch."] },
-      {
-        type: "stat-row",
-        stats: [
-          { value: 90, suffix: "%", label: "erreichbare Reduktion" },
-          { value: 6, suffix: "×", label: "IFC4 vs. IFC2x3-Geometrie" },
-          { value: 0, suffix: " Verlust", label: "durch ifcZIP" },
-          { value: 500, suffix: " MB", label: "typische Viewer-Obergrenze" },
-        ],
-      },
       { type: "h2", text: "Sicher beginnen: verlustfreie Methoden" },
-      { type: "h3", text: "1. ifcZIP (kein Datenverlust)" },
-      {
-        type: "p",
-        text: "Ein ifcZIP ist einfach ein Standard-ZIP, das eine IFC-Datei enthält. Es verändert nichts am Modell – jede Entität, jede Eigenschaft und jede GUID bleibt erhalten –, und IFC-fähige Tools öffnen es direkt. Weil IFC ein textlastiges Format ist, sind die Kompressionsraten oft dramatisch. Das sollte für die Übertragung immer Ihr erster Schritt sein.",
-      },
-      { type: "h3", text: "2. Nach IFC4 statt IFC2x3 exportieren" },
       {
         type: "p",
         text: [
-          "IFC4 stellt komplexe Geometrie als tessellierte Netze (IfcPolygonalFaceSet) dar statt in der schwereren B-Rep-Notation von IFC2x3. Bei detaillierter Architektur kann dasselbe Modell in IFC4 mehrfach kleiner ausfallen – eine kostenlose Reduktion, sofern Ihre empfangenden Tools IFC4 unterstützen. Siehe ",
-          { text: "IFC2x3 vs. IFC4", to: "ifc2x3-vs-ifc4" },
-          " in diesem Blog.",
+          "Eine .ifczip ist ein gewöhnliches ZIP mit einer IFC darin und einer anderen Endung. Sie gehört zu den Dateiformaten, die buildingSMART für IFC aufführt ",
+          { cite: "bs-formats" },
+          ". Eine IFC ist Text, der dieselben Wörter tausendfach wiederholt; deshalb schrumpft sie so stark. GUIDs, Eigenschaften und Geometrie bleiben genau, wie sie waren. So geht es laut Microsoft ",
+          { cite: "ms-zip" },
+          " und Apple ",
+          { cite: "apple-zip" },
+          ":",
+        ],
+      },
+      {
+        type: "ol",
+        items: [
+          "Windows: Klicken Sie mit der rechten Maustaste auf die .ifc und wählen Sie Weitere Optionen anzeigen > Senden an > ZIP-komprimierter Ordner.",
+          "Mac: Klicken Sie im Finder bei gedrückter ctrl-Taste auf die .ifc und wählen Sie Komprimieren.",
+          "Ändern Sie das Ende des Namens von .zip in .ifczip. Wenn Sie die Endung nicht sehen, blenden Sie zuerst die Dateinamenerweiterungen ein.",
+          "Aus Revit geht es direkt: Stellen Sie in der IFC-Exporteinrichtung den Dateityp auf gezippte IFC (Zipped IFC).",
         ],
       },
       {
         type: "callout",
         variant: "tip",
-        text: "ifcZIP und IFC4 zusammen sind verlustfrei und bringen Sie oft schon den größten Teil des Weges. Probieren Sie diese, bevor Sie irgendetwas anfassen, das Daten entfernt.",
+        text: "Unser Viewer öffnet .ifczip und normale .zip direkt. Kann das Programm des Empfängers das nicht, genügt Entpacken, und er hat Ihre ursprüngliche IFC.",
       },
-      { type: "h2", text: "Dann kürzen: reduzieren, was Sie exportieren" },
+      { type: "h2", text: "Dann kürzen: erst nachsehen, was schwer ist" },
+      { type: "p", text: "Es gibt nicht den einen Grund, warum eine IFC groß wird. Wir haben die Bytes dieser vier Dateien danach gezählt, was jede Zeile beschreibt. In drei Dateien ist das meiste Geometrie; Eigenschaften wegzulassen würde dort kaum auffallen. In der Stahlhalle ist es umgekehrt: Die Formen sind einfache Profile, und die Eigenschaften belegen mehr als die Hälfte." },
+      {
+        type: "image",
+        src: "blog/images/ifc-file-size-by-content.jpg",
+        alt: "Balkendiagramm von vier IFC-Dateien, aufgeteilt in Geometrie, Eigenschaften und alles Übrige: Geometrie macht in drei Dateien 82, 81 und 67 % aus, in der Stahlhalle 27 %",
+        caption: "Anteil der Bytes in jeder Datei. Zur Geometrie zählen Formen, Punkte und Lagen; zu den Eigenschaften die Eigenschaftssätze und Mengen.",
+        width: 1600,
+        height: 900,
+        localized: true,
+        srcSet: [{ src: "blog/images/ifc-file-size-by-content-800.webp", width: 800 }, { src: "blog/images/ifc-file-size-by-content.webp", width: 1600 }],
+        sizes: "(max-width: 860px) 100vw, 820px",
+        credit: "IFC Viewer Online · IFC: Fischer et al., TU Wien (CC BY 4.0); KIT",
+      },
+      {
+        type: "table",
+        headers: ["Was schwer ist", "Was Sie tun können", "Was Sie verlieren"],
+        rows: [
+          [
+            "Gekrümmte oder sehr detaillierte Formen",
+            "Mit niedrigerem Detaillierungsgrad exportieren",
+            "Kurven werden gröber, kleine Teile können ihre Form verlieren",
+          ],
+          [
+            "Eigenschaftssätze, die niemand verlangt hat",
+            "Nur die Sätze aus den Anforderungen exportieren",
+            "Alle übrigen Eigenschaften, für jeden Empfänger der Datei",
+          ],
+          ["2D-Notizen und gefüllte Bereiche", "2D-Elemente beim Export weglassen", "Die Beschriftungen"],
+          [
+            "Elemente, die der Empfänger nicht braucht",
+            "Nur ein Gewerk exportieren oder nur, was eine vorbereitete Ansicht zeigt",
+            "Diese Elemente; vereinbaren Sie das vor dem Versand",
+          ],
+        ],
+        caption: "All das verändert das Modell. Behalten Sie die vollständige Datei und senden Sie die verkleinerte als Kopie.",
+      },
       {
         type: "p",
-        text: "Die größten sicheren Reduktionen entstehen dadurch, dass Sie nicht exportieren, was der Empfänger nicht braucht. Das ist absichtlich verlustbehaftet – Sie grenzen den Modellumfang bewusst ein –, also tun Sie es gemäß dem BAP oder den Modellanforderungen der Fachdisziplin, nicht willkürlich.",
-      },
-      {
-        type: "ul",
-        items: [
-          "Exportieren Sie je Fachdisziplin, nicht als eine monolithische Koordinationsdatei. Der MEP-Koordinator braucht Ihre Möbel selten.",
-          "Lassen Sie Detail unterhalb des geforderten LOD weg – Ausstattung, Befestigungen und feine Schreinerarbeiten, die Sie nur für Ihre eigenen Zeichnungen modelliert haben.",
-          "Beschränken Sie die Eigenschaftssätze auf das Festgelegte; riesige benutzerdefinierte Psets an jedem Element summieren sich.",
-          "Schließen Sie 2D-Beschriftungen, generische Modelle und reine Referenzgeometrie aus dem Import aus.",
+        text: [
+          "In Revit sind das Optionen derselben IFC-Exporteinrichtung: Detaillierungsgrad, Eigenschaftssätze, 2D-Elemente der Grundrisse und nur die in der Ansicht sichtbaren Elemente ",
+          { cite: "revit-ifc" },
+          ". Andere Programme nennen sie anders.",
         ],
       },
-      { type: "h2", text: "Geometrieoptimierung" },
+      { type: "h2", text: "Wird die Datei mit IFC4 kleiner?" },
       {
         type: "p",
-        text: "Ist die Datei noch immer schwer, lässt sich die Geometrie selbst optimieren: wiederholte Elemente deduplizieren, sodass Tausende identischer Schrauben oder Geländerstäbe auf ein einziges Netz verweisen, und übertessellierte gekrümmte Flächen vereinfachen. Manche Tools tun das automatisch; entscheidend ist, dass sich dadurch nur die Geometriedarstellung ändert, nicht die Daten des Modells – validieren Sie danach trotzdem.",
+        text: [
+          "Manchmal. IFC4 hat eine kompakte Schreibweise für Netze eingeführt: eine Liste von Punkten und Flächen, die per Nummer darauf verweisen ",
+          { cite: "tessellated" },
+          ". IFC2x3 muss eine solche Form Fläche für Fläche ausschreiben. Ein Modell voller vernetzter Objekte kann davon profitieren, eines aus einfachen Wänden und Decken viel weniger. Wir haben kein Modell in beiden Fassungen gemessen und nennen deshalb keine Zahl. Es ist ein neuer Export, keine Kompression, und der Empfänger muss IFC4 annehmen: siehe ",
+          { text: "IFC2x3 vs. IFC4", to: "ifc2x3-vs-ifc4" },
+          ".",
+        ],
       },
       {
         type: "callout",
@@ -19281,7 +19733,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "related",
         to: "common-ifc-model-errors",
-        section: "Überblick: Die 10 häufigsten IFC-Fehler",
+        section: "Die zehn Fehler auf einen Blick",
         why: "Die Fehler, die eine Ablehnung meist nennt, und wie der Absender jeden davon behebt.",
       },
       { type: "h2", text: "Wann Sie ein Modell trotz Fehlschlag annehmen" },
@@ -24111,7 +24563,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "related",
         to: "common-ifc-model-errors",
-        section: "Überblick: Die 10 häufigsten IFC-Fehler",
+        section: "Die zehn Fehler auf einen Blick",
         why: "Was die Qualitätsprüfung typischerweise findet, und die Behebung für jeden Fall.",
       },
       { type: "h2", text: "Schritt 4: L3-IDS-Validierung" },
@@ -24273,13 +24725,13 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
   {
     slug: "common-ifc-model-errors",
     title: "10 häufige IFC-Modellfehler und wie Sie sie erkennen",
-    excerpt: "Die zehn Fehler, die in IFC-Dateien aus echten Projekten am häufigsten vorkommen – ihre Ursachen, wie ein Model Checker sie erkennt und wie Sie sie direkt an der Quelle beheben.",
-    seoDescription: "Die zehn häufigsten Fehler in gelieferten IFC-Dateien: Ursachen, wie ein Checker sie erkennt und wie Sie sie direkt an der Quelle beheben.",
+    excerpt: "Zehn Fehler, die in einer IFC vorkommen können, ausgehend von dem, was Sie auf dem Bildschirm sehen. Wie Sie jeden prüfen, ob unser Validator ihn standardmäßig findet, und eine Beispieldatei zum Vergleich.",
+    seoDescription: "Zehn IFC-Modellfehler, vom Symptom zur Ursache: wie Sie jeden prüfen, welche unser Validator standardmäßig findet, und Beispieldateien dazu.",
     date: "2026-06-30",
     author: "IFC Viewer Online",
     category: "Validierung",
     categorySlug: "validation",
-    readTimeMin: 20,
+    readTimeMin: 8,
     keywords: [
       "IFC-Modellfehler",
       "IFC-Validierungsfehler",
@@ -24300,323 +24752,344 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
     ],
     faqs: [
       {
-        q: "Was sind die häufigsten IFC-Modellfehler?",
-        a: "Die häufigsten IFC-Fehler sind: doppelte GUIDs (durch Kopieren/Einfügen ohne GUID-Neuvergabe), Elemente ohne Zuordnung zu einem Geschoss, fehlende erforderliche Eigenschaftssätze, leere oder generische Elementnamen, ungültige Geometrie (Nullvolumen oder fehlgeschlagene Boolesche Operationen), falsche oder fehlende Klassifizierungscodes, defekte Elementbeziehungen, Verstöße gegen Namenskonventionen, fehlende ISO-19650-/AIA-Metadaten sowie LOD/LOI-Inkonsistenzen zwischen Elementtypen.",
+        q: "Welche Fehler kann ein IFC-Modell haben?",
+        a: "Auf dieser Seite: beschädigte Datei, Elemente ohne Form, Elemente außerhalb der Geschosse, doppelte GUIDs, Elemente im falschen Geschoss, Koordinaten weit vom Ursprung, fehlende Eigenschaften oder Klassifikation, fehlende Mengen, Elemente ohne ihre Klasse und gleiche Namen.",
       },
       {
-        q: "Wie finde ich doppelte GUIDs in einer IFC-Datei?",
-        a: "Laden Sie die IFC-Datei in einen Model Checker wie IFC Viewer Online. Die L2-Qualitätsprüfung identifiziert alle doppelten GUIDs und listet die betroffenen Elemente nach Name und Typ auf. Doppelte GUIDs lassen sich durch reines Betrachten des Modells nicht zuverlässig erkennen – sie sind im 3D-Modell unsichtbar; nur eine Prüfung auf Datenebene deckt sie auf.",
+        q: "Wie prüfe ich eine IFC auf Fehler?",
+        a: "Öffnen Sie sie im Viewer und starten Sie die Validierung. Doppelte GUIDs, Elemente ohne Geschoss, Elemente ohne Form und weit entfernte Koordinaten werden standardmäßig geprüft. Eigenschaftssätze, Klassifikation und Mengen müssen Sie einschalten.",
       },
       {
-        q: "Warum fehlen in IFC-Modellen Eigenschaftssätze?",
-        a: "Fehlende Eigenschaftssätze haben meist eine von drei Ursachen: Der Exporter der Autorensoftware ordnet diesem Elementtyp standardmäßig kein Pset zu; die Pset-Zuordnung wurde in den Exporteinstellungen falsch konfiguriert; oder der Elementtyp ist nicht standardisiert und hat kein IFC-Pset-Äquivalent. Beheben Sie das, indem Sie die Pset-Zuordnungstabelle des Exports prüfen und fehlende Einträge ergänzen.",
+        q: "Kann eine IFC mit 100 Punkten Fehler haben?",
+        a: "Ja. Die Prüfung findet kein Element, das unter dem falschen Geschoss steht, und keine Wand, die niemand modelliert hat. Auch ausgeschaltete Regeln zählen nicht.",
       },
       {
-        q: "Wodurch entsteht eine gestörte Raumhierarchie in IFC?",
-        a: "Eine gestörte Raumhierarchie entsteht, wenn Elemente zwar im Modell platziert, im IFC-Export aber keinem räumlichen Container – Geschoss, Gebäude oder Grundstück – zugeordnet sind. Häufige Ursachen: Elemente, die in Revit auf Nicht-Geschossebenen platziert wurden; verwendete Arbeitsebenen statt Geschosse; Kopieren zwischen Geschossen ohne Aktualisierung der Geschosszuordnung. Der Checker erkennt Elemente ohne IfcRelContainedInSpatialStructure-Beziehung.",
+        q: "Korrigiere ich die IFC oder das Originalmodell?",
+        a: "Das Originalmodell, wann immer es geht. Wenn Sie nur die IFC korrigieren, kommt der Fehler mit dem nächsten Export zurück.",
       },
     ],
-    content: [
+    references: [
       {
-        type: "callout",
-        variant: "info",
-        text: "TL;DR – Die hier aufgeführten 10 Fehler sind für den Großteil der L2-Qualitätsausfälle in echten Projekten verantwortlich. Jeder ist in einem 3D-Viewer unsichtbar, lässt sich mit einem Model Checker (Modellprüfung) aber in Sekunden erkennen. Dieser Leitfaden behandelt für jeden Fehler Ursache, Erkennungsmethode, Behebung und Prävention.",
+        id: "revit-general",
+        title: "IFC Export Setup Options: General Tab",
+        source: "Autodesk · Revit 2027 Help",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-D2B8FD04-13B5-4A99-88CB-42F02ED3D363.htm",
       },
+      {
+        id: "revit-advanced",
+        title: "IFC Export Setup Options: Advanced Tab",
+        source: "Autodesk · Revit 2027 Help",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E0AB249A-E046-43A4-A7C0-AE8CE62D22E1.htm",
+      },
+      {
+        id: "revit-geo",
+        title: "IFC Export Setup Options: Geographic Reference Tab",
+        source: "Autodesk · Revit 2027 Help",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E1581AE4-012E-4A0D-B26C-6E5573F49963.htm",
+      },
+      {
+        id: "revit-options",
+        title: "IFC Export Setup Options",
+        source: "Autodesk · Revit 2026 Help",
+        url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm",
+      },
+      {
+        id: "ac-manager",
+        title: "Navigating in the IFC Project Manager",
+        source: "Graphisoft · Archicad 29 Help",
+        url: "https://help.graphisoft.com/AC/29/INT/_AC29_Help/121_IFC/121_IFC-12.htm",
+      },
+      {
+        id: "ac-guid",
+        title: "IFC Global Unique Identifier Attribute (GlobalId)",
+        source: "Graphisoft · Archicad 22 Help",
+        url: "https://help.graphisoft.com/AC/22/INT/_AC22_Help/115_IFC/115_IFC-41.htm",
+      },
+      {
+        id: "ac-types",
+        title: "Type Mapping for IFC Export",
+        source: "Graphisoft · Archicad 30 Help",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-35.html",
+      },
+      {
+        id: "ac-properties",
+        title: "Property Mapping for IFC Export",
+        source: "Graphisoft · Archicad 30 Help",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-38.html",
+      },
+      {
+        id: "ac-data",
+        title: "Data Conversion for IFC Export",
+        source: "Graphisoft · Archicad 30 Help",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html",
+      },
+      {
+        id: "ac-rules",
+        title: "Examples of Property Mapping Rules",
+        source: "Graphisoft · Archicad 30 Help",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-41.html",
+      },
+    ],
+    dateModified: "2026-12-24",
+    content: [
+      { type: "p", text: "Etwas in der IFC stimmt nicht, oder jemand hat sie zurückgeschickt. Suchen Sie in der Tabelle, was Sie sehen. Zu jedem Fehler folgen die Prüfung, die Behebung und, soweit vorhanden, eine Beispieldatei, die sich mit einem Klick öffnet." },
       {
         type: "p",
-        text: "Ein BIM-Koordinator, der genügend eingehende IFC-Dateien geprüft hat, entwickelt ein Gespür für Muster: Dieselben zehn Fehler tauchen Projekt für Projekt auf, unabhängig von der eingesetzten Autorensoftware (Modellierungswerkzeug). Sie sind nicht zufällig – sie haben durchgängige Ursachen, und die meisten lassen sich mit den richtigen Exporteinstellungen und einem Prüfschritt vor dem Hochladen in die gemeinsame Datenumgebung (CDE) vermeiden.",
+        text: [
+          "Diese Seite führt vom Symptom zur Ursache. ",
+          { text: "Häufige Fehler bei der IFC-Validierung", to: "ifc-validierung-haeufige-fehler" },
+          " erklärt die Meldungen eines Prüfberichts, und die ",
+          { text: "Anleitungen zur Behebung", href: "https://www.ifcvieweronline.eu/de/fix/" },
+          " haben eine Seite pro Regel.",
+        ],
       },
-      { type: "h2", text: "Überblick: Die 10 häufigsten IFC-Fehler" },
+      { type: "h2", text: "Die zehn Fehler auf einen Blick" },
       {
         type: "table",
-        headers: ["Fehler", "Schweregrad", "Erkennungsmethode", "Auswirkung nachgelagert"],
+        headers: ["Was Sie sehen", "Fehler", "Unsere Prüfung"],
         rows: [
+          ["Die Datei lässt sich nicht öffnen", "1. Beschädigte oder unvollständige Datei", "Findet ihn nicht"],
+          ["Der Modellbaum ist voll, die Ansicht leer", "2. Elemente ohne 3D-Form", "Findet ihn, standardmäßig aktiv"],
+          ["Beim Filtern nach Geschoss verschwinden Elemente", "3. Elemente außerhalb der Geschosse", "Findet ihn, standardmäßig aktiv"],
+          ["Ein Kommentar öffnet das falsche Element", "4. Zwei Elemente mit derselben GUID", "Findet ihn, standardmäßig aktiv"],
+          ["3D stimmt, die Mengen je Geschoss nicht", "5. Elemente im falschen Geschoss", "Findet ihn nicht"],
+          ["Das Modell liegt weit weg oder passt nicht zu den anderen", "6. Koordinaten weit vom Ursprung", "Findet ihn, standardmäßig aktiv"],
           [
-            "1. Doppelte GUIDs",
-            "Fehler",
-            "L2-Regelprüfung – nur Datenebene",
-            "CDE-Versionsverfolgung, Kollisionsprüfung, BCF-Koordination",
+            "Der Auftraggeber verlangt eine Eigenschaft, und sie fehlt",
+            "7. Fehlende Eigenschaften oder Klassifikation",
+            "Findet ihn, wenn Sie die Regel einschalten",
           ],
-          [
-            "2. Gestörte Raumhierarchie",
-            "Fehler",
-            "L2-Regelprüfung – Raumstruktur",
-            "Elemente in Koordinationstools unsichtbar; falsche Geschossfilter",
-          ],
-          [
-            "3. Elemente ohne Geschosszuordnung",
-            "Fehler",
-            "L2-Regelprüfung – Containment",
-            "Mengenermittlung nach Geschoss schlägt fehl; Koordinationsfilter versagen",
-          ],
-          [
-            "4. Fehlende Eigenschaftssätze",
-            "Warnung/Fehler",
-            "L2-Regelprüfung – Pset-Vorhandensein",
-            "Mengenermittlung ungenau; FM-Übergabe unvollständig; AIA-Nichtkonformität",
-          ],
-          [
-            "5. Falsche/fehlende Klassifizierungscodes",
-            "Warnung",
-            "L2-Regelprüfung – Klassifizierung",
-            "Beschaffung gestört; FM-Anlagenregister unvollständig",
-          ],
-          [
-            "6. Ungültige Geometrie",
-            "Fehler",
-            "L2-Regelprüfung – Geometriegültigkeit",
-            "Falsch-positive Kollisionsprüfung; 4D-/5D-Simulation schlägt fehl",
-          ],
-          [
-            "7. Defekte Elementbeziehungen",
-            "Warnung",
-            "L2-Regelprüfung – Beziehungsintegrität",
-            "Beschädigung der Raumhierarchie; Verlust von Typ-Instanz-Daten",
-          ],
-          [
-            "8. Verstöße gegen Namenskonventionen",
-            "Warnung",
-            "L2-Regelprüfung – Benennungsregeln",
-            "Filter in Koordinationstools versagen; manuelle Nacharbeit",
-          ],
-          [
-            "9. Fehlende ISO-19650-/AIA-Metadaten",
-            "Warnung/Fehler",
-            "L3-IDS-Validierung",
-            "AIA-Nichtkonformität; Verstoß gegen IDS-Spezifikation",
-          ],
-          [
-            "10. LOD-/LOI-Inkonsistenzen",
-            "Warnung",
-            "L2- + L3-Regelprüfung",
-            "Mengenermittlung unzuverlässig; Stage-Gate-Prüfung schlägt fehl",
-          ],
+          ["Die Summen sind zu klein oder null", "8. Fehlende Mengen", "Findet ihn, wenn Sie die Regel einschalten"],
+          ["Beim Filtern nach Typ fehlen Wände oder Geräte", "9. Elemente ohne ihre Klasse exportiert", "Findet ihn, standardmäßig aktiv"],
+          ["Eine Liste zeigt immer wieder denselben Namen", "10. Gleiche Namen und Elemente ohne Typ", "Findet ihn, standardmäßig aktiv"],
         ],
-        caption: "Die 10 häufigsten IFC-Fehler, ihr Schweregrad und ihre Auswirkung nachgelagert.",
+        caption: "In unserer Reihenfolge: von dem, was eine Lieferung verhindert, bis zu dem, was die Daten schwerer nutzbar macht. Es ist keine Rangliste nach Häufigkeit.",
       },
       { type: "tool", id: "fix-guides" },
-      { type: "h2", text: "1. Doppelte GUIDs" },
+      { type: "h2", text: "1. Beschädigte oder unvollständige Datei" },
+      { type: "p", text: "Vergleichen Sie die Größe mit dem Original und öffnen Sie die Datei in einem Texteditor: Eine vollständige IFC endet mit der Zeile END-ISO-10303-21;. Fehlt sie, wurde der Download oder der Export abgebrochen. Kopieren oder exportieren Sie die Datei erneut." },
       {
         type: "p",
-        text: "Jedes Element einer IFC-Datei muss einen global eindeutigen Identifikator (GUID) tragen – einen 22 Zeichen langen, Base64-codierten Wert, der über alle jemals erstellten IFC-Dateien hinweg eindeutig sein soll. Doppelte GUIDs entstehen, wenn Elemente in der Autorensoftware kopiert und eingefügt werden, ohne dass die GUID-Neuvergabe ausgelöst wird. Das Ergebnis: Zwei oder mehr Elemente in derselben Datei teilen sich einen Identifikator.",
+        text: [
+          "Unsere Prüfung kann bei einer Datei, die sich nicht öffnen lässt, nicht beginnen. ",
+          {
+            text: "Öffnen Sie die abgeschnittene Datei",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Ffault-cut-short.ifc&name=fault-cut-short.ifc",
+          },
+          ": Es ist eines unserer Beispiele, dem die letzten 40 % fehlen.",
+        ],
       },
-      {
-        type: "comparison",
-        left: {
-          label: "Erkennung und Ursachen",
-          color: "neutral",
-          items: [
-            "Im 3D-Viewer unsichtbar – erfordert eine Prüfung auf L2-Datenebene",
-            "IFC Viewer Online meldet jedes Duplikat nach Elementname und -typ",
-            "Ursache: Kopieren/Einfügen in Revit oder ArchiCAD ohne GUID-Reset",
-            "Ursache: Import verknüpfter Modelle ohne Auflösung von GUID-Konflikten",
-            "Ursache: Fehler der Autorensoftware in bestimmten Exporter-Versionen",
-          ],
-        },
-        right: {
-          label: "Behebung und Prävention",
-          color: "accent",
-          items: [
-            "In Revit: den wiederholten IfcGUID-Wert der kopierten Elemente löschen und erneut exportieren",
-            "In ArchiCAD: das GUID-Verwaltungstool vor dem Export nutzen",
-            "Prävention: nie projektübergreifend per Kopieren/Einfügen arbeiten – Verknüpfungen verwenden",
-            "Prävention: nach jeder größeren Modellzusammenführung auf Duplikate prüfen",
-            "Prävention: vor jedem CDE-Upload eine Health-Score-Prüfung durchführen",
-          ],
-        },
-      },
-      {
-        type: "callout",
-        variant: "tip",
-        text: "Expertentipp: Doppelte GUIDs stören die BCF-Koordination, weil BCF-Themen Elemente über die GUID referenzieren. Teilen sich zwei Elemente eine GUID, führt ein Klick auf einen BCF-Viewpoint im Koordinationsmodell zum falschen Element – oder zu beiden. Erkennen Sie Duplikate, bevor das Modell in die Koordination geht.",
-      },
-      {
-        type: "related",
-        to: "duplicate-guids-ifc",
-        section: "Wie Sie doppelte GUIDs beheben",
-        why: "Die vollständige Behebung doppelter GUIDs, je Autorensoftware.",
-      },
-      { type: "h2", text: "2. Gestörte Raumhierarchie" },
+      { type: "h2", text: "2. Elemente ohne 3D-Form" },
+      { type: "p", text: "Die Elemente stehen mit Namen und Eigenschaften in der Datei, aber der Export hat keine Geometrie geschrieben. Klicken Sie eines im Baum an: Die Eigenschaften erscheinen, in der Ansicht leuchtet nichts auf." },
       {
         type: "p",
-        text: "Die räumliche IFC-Hierarchie ist das Rückgrat des Modells: IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey → IfcSpace/Elemente. Ist diese Kette unterbrochen – etwa ein Gebäude ohne Grundstück oder ein Geschoss ohne Gebäude –, weisen Koordinationstools die Datei entweder zurück oder erzeugen stillschweigend falsche Ergebnisse.",
+        text: [
+          "Die Regel ",
+          { text: "Element ohne 3D-Form", href: "https://www.ifcvieweronline.eu/de/fix/no-geometry/" },
+          " ist standardmäßig aktiv. ",
+          {
+            text: "Öffnen Sie das Beispiel ohne Geometrie",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Ffault-no-geometry.ifc&name=fault-no-geometry.ifc",
+          },
+          ": Die Prüfung meldet einen Fehler und die Punktzahl 40.",
+        ],
       },
-      {
-        type: "comparison",
-        left: {
-          label: "Erkennung und Ursachen",
-          color: "neutral",
-          items: [
-            "L2-Regelprüfung: fehlende IfcRelAggregates zwischen Hierarchieebenen",
-            "Elemente erscheinen im falschen Geschossfilter oder gar nicht",
-            "Ursache: manuell bearbeitete IFC-Datei mit fehlerhafter Hierarchieänderung",
-            "Ursache: Export von Teilmodellen (nur eine Fachdisziplin) durch die Autorensoftware",
-            "Ursache: Zusammenführung von Modellen aus verschiedenen Tools ohne Hierarchieabgleich",
-          ],
-        },
-        right: {
-          label: "Behebung und Prävention",
-          color: "accent",
-          items: [
-            "Behebung in der Autorensoftware: Grundstück, Gebäude und Geschosse tatsächlich modellieren, nicht nur implizieren",
-            "In Revit: prüfen, dass die Projekthierarchie in den IFC-Exportoptionen vollständig ist",
-            "Prävention: die Hierarchie nach jeder Zusammenführung des Koordinationsmodells validieren",
-            "Prävention: die IFC-Hierarchie nie außerhalb der Autorensoftware manuell bearbeiten",
-          ],
-        },
-      },
-      { type: "h2", text: "3. Elemente ohne Geschosszuordnung" },
       {
         type: "p",
-        text: "Ein Element existiert im Modell, hat aber keine IfcRelContainedInSpatialStructure-Beziehung zu einem IfcBuildingStorey. Das Element ist zwar technisch in der Datei vorhanden, in der Gebäudehierarchie aber effektiv nicht verortet. Koordinationstools filtern nach Geschoss; ein nicht zugeordnetes Element bleibt für diese Filter unsichtbar.",
+        text: [
+          "Eine leere Ansicht hat auch andere Ursachen, etwa eine ausgeblendete Kategorie oder ein weit entferntes Element. ",
+          { text: "IFC-Datei öffnet sich leer", to: "ifc-file-opens-empty" },
+          " trennt sie Schritt für Schritt.",
+        ],
       },
-      {
-        type: "comparison",
-        left: {
-          label: "Erkennung und Ursachen",
-          color: "neutral",
-          items: [
-            "L2-Regelprüfung: Elemente ohne räumliche Containment-Beziehung",
-            "Ursache: Elemente in Revit auf Bezugsebenen statt auf Geschossen platziert",
-            "Ursache: Elemente mit der Zuweisung „Kein Geschoss“ in Revit",
-            "Ursache: ArchiCAD-Elemente mit undefiniertem Bezugsgeschoss",
-            "Ursache: generische Modellfamilien ohne zugewiesene Host-Ebene platziert",
-          ],
-        },
-        right: {
-          label: "Behebung und Prävention",
-          color: "accent",
-          items: [
-            "In Revit: jedes betroffene Element auswählen und einen Geschoss-Parameter zuweisen",
-            "In Revit-Auswertungen nach „Kein Geschoss“ filtern, um alle betroffenen Elemente zu finden",
-            "In ArchiCAD: über Elementinformationen das Bezugsgeschoss prüfen und festlegen",
-            "Prävention: die Geschosszuordnung als Prüfpunkt in den Modellierungsstandard aufnehmen",
-            "Prävention: nach jeder Integration eines neuen Fachmodells eine L2-Prüfung durchführen",
-          ],
-        },
-      },
-      { type: "h2", text: "4. Fehlende erforderliche Eigenschaftssätze" },
+      { type: "h2", text: "3. Elemente außerhalb der Geschosse" },
+      { type: "p", text: "Sie sind vorhanden, aber die Datei sagt nicht, in welchem Geschoss. In den Mengen je Geschoss und in Geschossfiltern fehlen sie." },
       {
         type: "p",
-        text: "Standardmäßige IFC-Eigenschaftssätze (Psets) wie Pset_WallCommon, Pset_BeamCommon und Pset_SpaceCommon enthalten die Daten, auf die nachgelagerte Tools – Mengenermittlung, FM-Übergabe, Energieanalyse – angewiesen sind. Fehlt ein Pset oder sind seine Eigenschaften leer, liefern diese nachgelagerten Prozesse falsche oder unvollständige Ergebnisse.",
+        text: [
+          "Die Regel ",
+          { text: "verwaistes Element", href: "https://www.ifcvieweronline.eu/de/fix/orphan-element/" },
+          " ist standardmäßig aktiv und listet sie auf. Auch Wände und Türen, die direkt am Grundstück hängen, werden gemeldet.",
+        ],
       },
-      {
-        type: "comparison",
-        left: {
-          label: "Erkennung und Ursachen",
-          color: "neutral",
-          items: [
-            "L2-Regelprüfung: erforderliche Psets für Elementtypen fehlen",
-            "Ursache: Pset-Zuordnung des Exporters für diesen Elementtyp nicht konfiguriert",
-            "Ursache: benutzerdefinierte Elementtypen ohne IFC-Pset-Äquivalent",
-            "Ursache: Exportprofil zur Dateigrößenreduzierung auf „nur Geometrie“ gesetzt",
-            "Ursache: falscher zugeordneter IFC-Entitätstyp – falsches Pset angehängt",
-          ],
-        },
-        right: {
-          label: "Behebung und Prävention",
-          color: "accent",
-          items: [
-            "Die Pset-Zuordnungstabelle des Exporters in Ihrer Autorensoftware prüfen",
-            "Explizite Zuordnungen für benutzerdefinierte Elementtypen zu passenden Psets ergänzen",
-            "Für Koordinations- oder Liefermodelle nie den Export „nur Geometrie“ verwenden",
-            "Prävention: mit IDS erforderliche Psets je Projektphase formal definieren",
-            "Prävention: die Pset-Vollständigkeit vor der Lieferung mit der L3-IDS-Prüfung validieren",
-          ],
-        },
-      },
-      { type: "h2", text: "5. Falsche oder fehlende Klassifizierungscodes" },
       {
         type: "p",
-        text: "Klassifizierungscodes (Uniclass 2015, OmniClass, NBS oder nationale Äquivalente) sind für Beschaffung, FM-Anlagenregister und zunehmend auch für die AIA-Konformität erforderlich. Fehlende oder falsche Klassifizierungscodes bedeuten, dass QS-Teams keine korrekten Leistungsverzeichnisse erstellen können und FM-Teams das CAFM nicht ohne manuelle Nacharbeit befüllen können.",
+        text: [
+          "In Archicad finden Sie sie im IFC-Projektmanager: Ein Element, das zum Grundstück oder Gebäude verschoben wurde, kehrt zu seinem Ursprungsgeschoss zurück, wenn Sie es aus dem Baum herausziehen ",
+          { cite: "ac-manager" },
+          ". In Revit prüfen Sie die Ebene: Exportiert werden nur Ebenen mit aktiviertem „Building Story“ ",
+          { cite: "revit-general" },
+          ".",
+        ],
       },
-      {
-        type: "comparison",
-        left: {
-          label: "Erkennung und Ursachen",
-          color: "neutral",
-          items: [
-            "L2-Regelprüfung: Klassifizierungseigenschaft fehlt oder ist nicht mit dem Standardsystem verknüpft",
-            "L3-IDS-Prüfung: spezifische Anforderungen an Klassifizierungscodes nicht erfüllt",
-            "Ursache: Klassifizierung im Export der Autorensoftware nicht konfiguriert",
-            "Ursache: Klassifizierungssystem im Modell entspricht nicht der AIA-Anforderung",
-            "Ursache: benutzerdefinierte Familien ohne Parameter für Klassifizierungscodes",
-          ],
-        },
-        right: {
-          label: "Behebung und Prävention",
-          color: "accent",
-          items: [
-            "Klassifizierungssystem in den Projekteinstellungen der Autorensoftware konfigurieren",
-            "Alle Elementtypen der erforderlichen Klassifizierungstabelle zuordnen",
-            "Mit IDS formal festlegen, welches Klassifizierungssystem und welche Codes erforderlich sind",
-            "Prävention: Klassifizierung von Anfang an in die BIM-Inhaltsstandards aufnehmen",
-            "Prävention: bei jedem Stage Gate gegen IDS validieren, nicht erst bei der Übergabe",
-          ],
-        },
-      },
-      { type: "h2", text: "6. Ungültige oder defekte Geometrie" },
+      { type: "h2", text: "4. Zwei Elemente mit derselben GUID" },
+      { type: "p", text: "Die GlobalId kennzeichnet jedes Element. Teilen sich zwei dieselbe, kann ein BCF-Kommentar oder ein Versionsvergleich sie nicht unterscheiden. In 3D ist das nicht zu sehen." },
       {
         type: "p",
-        text: "Geometriefehler in IFC lassen sich in drei Haupttypen einteilen: Elemente mit Nullvolumen (ein extrudiertes Profil mit einer Fläche von null), nicht geschlossene Volumengeometrie (ein Volumenkörper mit Löchern in der Oberfläche) und fehlgeschlagene Boolesche Operationen (eine Aussparungssubtraktion, die ein nicht-mannigfaltiges Ergebnis erzeugt). Diese Fehler sind beim Betrachten des Modells unsichtbar, weil Renderer sie glätten; sichtbar werden sie erst, wenn Kollisionsprüfung oder Simulationstools versuchen, die Geometrie mathematisch zu verarbeiten.",
+        text: [
+          "Die Regel ",
+          { text: "doppelte GUID", href: "https://www.ifcvieweronline.eu/de/tools/fix-duplicate-guids/" },
+          " ist standardmäßig aktiv und nennt die betroffenen Elemente.",
+        ],
       },
-      {
-        type: "comparison",
-        left: {
-          label: "Erkennung und Ursachen",
-          color: "neutral",
-          items: [
-            "L2-Regelprüfung: Geometriegültigkeit, Volumenprüfung, Mannigfaltigkeitsprüfung",
-            "Ursache: fehlerhaft ausgebildete Vorhangfassadenpaneele in Revit",
-            "Ursache: komplexe Boolesche Operationen in ArchiCAD, die beim Export fehlschlagen",
-            "Ursache: importierte Geometrie (aus DXF oder STEP), die nie über eine gültige Volumengeometrie verfügte",
-            "Ursache: manuell gezeichnete Geometrie mit versehentlichen Nullflächen-Profilen",
-          ],
-        },
-        right: {
-          label: "Behebung und Prävention",
-          color: "accent",
-          items: [
-            "Mit dem Fehlerbericht des Checkers die betroffenen Elemente nach Name/Typ identifizieren",
-            "Identifizierte Elemente mit korrekten Volumenmodellierungstechniken neu modellieren",
-            "Bei Vorhangfassaden: die Paneeldefinition prüfen, nicht nur die Gesamtwand",
-            "Prävention: DXF-/DWG-Geometrie nicht direkt in BIM-Modelle importieren",
-            "Prävention: Geometrie nach jeder komplexen Booleschen Operation in einem IFC-Viewer prüfen",
-          ],
-        },
-      },
-      { type: "h2", text: "7. Defekte Elementbeziehungen" },
       {
         type: "p",
-        text: "IFC codiert Beziehungen zwischen Elementen über Beziehungsentitäten: IfcRelDefinesByType (Typ-Instanz), IfcRelAssociatesMaterial (Materialzuweisung), IfcRelConnectsElements (konstruktive Verbindungen) und weitere. Sind diese Beziehungen fehlerhaft – verweisen sie auf nicht existierende Entitäten oder auf den falschen Objekttyp –, wird das Datenmodell inkonsistent, und nachgelagerte Tools melden entweder einen Fehler oder ignorieren die betroffenen Elemente stillschweigend.",
+        text: [
+          "In Revit macht die Option „Store the IFC GUID in an element parameter after export“ den Wert jedes Elements sichtbar ",
+          { cite: "revit-advanced" },
+          ". Archicad kann beim Export eigene IDs behalten oder neue erzeugen; für BCF empfiehlt die Hilfe, sie zu behalten ",
+          { cite: "ac-guid" },
+          ". Ursachen und Reparatur stehen in ",
+          { text: "doppelte GUIDs in IFC", to: "duplicate-guids-ifc" },
+          ".",
+        ],
       },
-      {
-        type: "comparison",
-        left: {
-          label: "Erkennung und Ursachen",
-          color: "neutral",
-          items: [
-            "L2-Regelprüfung: verwaiste Beziehungsreferenzen, falsche Entitätstypen",
-            "Ursache: manuelle IFC-Bearbeitung, die die referenzielle Integrität zerstört",
-            "Ursache: Exporterfehler in älteren Versionen der Autorensoftware",
-            "Ursache: Zusammenführung von Koordinationsmodellen mit Beziehungskonflikten",
-          ],
-        },
-        right: {
-          label: "Behebung und Prävention",
-          color: "accent",
-          items: [
-            "Erneut aus der Autorensoftware exportieren – IFC-Dateien nicht manuell bearbeiten",
-            "Den Exporter der Autorensoftware auf die aktuelle Version aktualisieren",
-            "Prävention: IFC nur als Lieferformat behandeln – alle Änderungen erfolgen in der Autorensoftware",
-            "Prävention: nach jedem Exporter-Update validieren",
-          ],
-        },
-      },
-      { type: "h2", text: "8. Verstöße gegen Namenskonventionen" },
+      { type: "h2", text: "5. Elemente im falschen Geschoss" },
+      { type: "p", text: "Blenden Sie die Geschosse nacheinander aus. Was schweben bleibt, gehört in der Datei zu einem anderen Geschoss." },
       {
         type: "p",
-        text: "BIM-Projekte legen Namenskonventionen für Elementtypen, Layer, Ansichten und Objektnamen fest. Tragen IFC-Elemente generische Namen („Wand“, „Geschoss 1“, „Träger“) oder über die Disziplinen hinweg uneinheitliche Namen, können Koordinationstools Disziplinfilter nicht korrekt anwenden, und QS-Teams können keine automatisierte Mengenermittlung ohne manuelle Regelkonfiguration durchführen.",
+        text: [
+          "Diesen Fehler findet unsere Prüfung nicht: Das Geschoss existiert, die Angabe ist also gültig. ",
+          {
+            text: "Öffnen Sie das Beispiel",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Ffault-wrong-storey.ifc&name=fault-wrong-storey.ifc",
+          },
+          ": Vier Wände, eine Tür und eine Treppe aus Level 02 stehen unter Level 01, und die Punktzahl ist trotzdem 100.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Jedes Programm wählt das Geschoss auf seine Weise. Die Schritte für Revit, Archicad und Tekla stehen in ",
+          { text: "IFC-Elemente im falschen Geschoss", to: "ifc-elements-wrong-storey" },
+          ".",
+        ],
+      },
+      { type: "h2", text: "6. Koordinaten weit vom Ursprung" },
+      { type: "p", text: "Laden Sie zwei Gewerke zusammen. Landet eines Kilometer entfernt, wurden sie mit verschiedenen Ursprüngen exportiert. Sehr große Koordinaten können die 3D-Ansicht auch zittern lassen oder ungenau machen." },
+      {
+        type: "p",
+        text: [
+          "Die Regel ",
+          { text: "großer Koordinatenversatz", href: "https://www.ifcvieweronline.eu/de/fix/coordinate-offset/" },
+          " ist standardmäßig aktiv und warnt ab 10 km. Ist die Datei georeferenziert, gibt sie nur einen Hinweis, denn dann ist der Abstand zu erwarten. ",
+          {
+            text: "Öffnen Sie das Beispiel",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Ffault-far-from-origin.ifc&name=fault-far-from-origin.ifc",
+          },
+          ": Das Gebäude steht 432 km östlich und 4.584 km nördlich des Ursprungs.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "In Revit legt „Coordinate Base“ auf der Registerkarte „Geographic Reference“ den Ursprung des Exports fest ",
+          { cite: "revit-geo" },
+          ". Einigen Sie sich für alle Gewerke auf einen und exportieren Sie neu.",
+        ],
+      },
+      { type: "h2", text: "7. Fehlende Eigenschaften oder Klassifikation" },
+      { type: "p", text: "Klicken Sie einige Elemente der genannten Art an und suchen Sie die Eigenschaft oder den Code unter dem genauen Namen." },
+      {
+        type: "p",
+        text: [
+          "Die Regeln ",
+          { text: "fehlender Eigenschaftssatz", href: "https://www.ifcvieweronline.eu/de/fix/missing-property-set/" },
+          " und ",
+          { text: "fehlende Klassifikation", href: "https://www.ifcvieweronline.eu/de/fix/missing-classification/" },
+          " sind standardmäßig aus, weil jedes Projekt andere Daten verlangt. Schalten Sie sie ein oder laden Sie die IDS-Datei des Projekts. ",
+          {
+            text: "Öffnen Sie die Stahlhalle",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fsteel-hall.ifc&name=steel-hall.ifc",
+          },
+          " und schalten Sie die Klassifikationsregel ein: Keines der 158 Teile hat einen Code.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "In Revit bestimmt „Parameter Mapping“, welche Eigenschaftssätze exportiert werden ",
+          { cite: "revit-general" },
+          ". In Archicad prüfen Sie „Property Mapping“ ",
+          { cite: "ac-properties" },
+          " und das Feld „Classifications“ unter „Data Conversion“ ",
+          { cite: "ac-data" },
+          ".",
+        ],
+      },
+      { type: "h2", text: "8. Fehlende Mengen" },
+      { type: "p", text: "Längen, Flächen und Gewichte sind Daten, die der Export schreiben muss. Ohne sie bleibt eine Mengentabelle leer oder unvollständig, auch wenn das 3D perfekt ist." },
+      {
+        type: "p",
+        text: [
+          "Die Regel ",
+          { text: "fehlende Mengen", href: "https://www.ifcvieweronline.eu/de/fix/lod-quantity-missing/" },
+          " ist standardmäßig aus und sucht Elemente ganz ohne Mengen. Fehlt nur eine, bemerkt sie es nicht: ",
+          {
+            text: "In dieser Stahlhalle",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Ffault-steel-no-weight.ifc&name=fault-steel-no-weight.ifc",
+          },
+          " sind die Längen da, die Gewichte nicht.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Schalten Sie in Revit „Export base quantities“ ",
+          { cite: "revit-options" },
+          " oder in Archicad „IFC Base Quantities“ ",
+          { cite: "ac-data" },
+          " ein und exportieren Sie erneut. Für Tekla siehe ",
+          { text: "Gewicht fehlt in der Tekla-IFC", to: "tekla-ifc-weight-missing" },
+          ".",
+        ],
+      },
+      { type: "h2", text: "9. Elemente ohne ihre Klasse exportiert" },
+      { type: "p", text: "Klicken Sie das Element an. Lautet die Klasse IfcBuildingElementProxy, wusste der Export nicht, was es ist. Es erscheint dann weder bei den Wänden noch bei den Türen oder Pumpen." },
+      {
+        type: "p",
+        text: [
+          "Die Regel ",
+          { text: "zu viele Proxys", href: "https://www.ifcvieweronline.eu/de/fix/proxy-overuse/" },
+          " ist standardmäßig aktiv. Sie warnt ab fünf Stück, wenn diese mindestens 5 % der Elemente ausmachen; ein oder zwei bleiben also unbemerkt.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "In Revit weisen Sie die IFC-Klasse unter „Category Mapping“ zu ",
+          { cite: "revit-general" },
+          ". In Archicad nutzen Sie „Type Mapping“, nach Werkzeug oder nach Klassifikation ",
+          { cite: "ac-types" },
+          ".",
+        ],
+      },
+      { type: "h2", text: "10. Gleiche Namen und Elemente ohne Typ" },
+      { type: "p", text: "Die Datei ist gültig, aber niemand erkennt, welche Wand eine Zeile der Liste meint." },
+      {
+        type: "p",
+        text: [
+          "Die Regeln ",
+          { text: "doppelter Name", href: "https://www.ifcvieweronline.eu/de/fix/duplicate-name/" },
+          " und ",
+          { text: "fehlender Typ", href: "https://www.ifcvieweronline.eu/de/fix/missing-type/" },
+          " sind standardmäßig aktiv. ",
+          {
+            text: "Öffnen Sie die Stahlhalle",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fsteel-hall.ifc&name=steel-hall.ifc",
+          },
+          ": Beide warnen bei ihren 158 Teilen.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "In Archicad kann eine Zuordnungsregel den Namen aus ID und Material bilden ",
+          { cite: "ac-rules" },
+          ". In Revit exportiert „Use visible Revit name as the IFC Entity name“ den sichtbaren Namen ",
+          { cite: "revit-advanced" },
+          ".",
+        ],
       },
       {
         type: 'image',
@@ -24629,95 +25102,8 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         sizes: '(max-width: 860px) 100vw, 820px',
         credit: "IFC: S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien, doi:10.48436/wzp90-dmf60 (CC BY 4.0)",
       },
-      {
-        type: "comparison",
-        left: {
-          label: "Erkennung und Ursachen",
-          color: "neutral",
-          items: [
-            "L2-Regelprüfung: generische oder leere Namen werden markiert",
-            "Ursache: Familien der Autorensoftware mit nicht aktualisierten Standardnamen",
-            "Ursache: Namenskonventionsdokument zu spät im Projekt bereitgestellt",
-            "Ursache: importierte Inhalte aus anderen Projekten mit abweichenden Konventionen",
-          ],
-        },
-        right: {
-          label: "Behebung und Prävention",
-          color: "accent",
-          items: [
-            "Mit dem Bericht des Checkers Elemente mit nicht konformen Namen identifizieren",
-            "Namen in der Autorensoftware korrigieren – Namen sollten nicht in der IFC-Datei geändert werden",
-            "Prävention: das Namenskonventionsdokument zu Projektbeginn ausgeben",
-            "Prävention: mit IDS Namensmuster dort formal durchsetzen, wo es kritisch ist",
-          ],
-        },
-      },
-      { type: "h2", text: "9. Fehlende ISO-19650-/AIA-Metadaten" },
-      {
-        type: "p",
-        text: "Eine IDS-Datei formalisiert die von den Auftraggeber-Informationsanforderungen (AIA) geforderten Metadaten: Projektnummer, Phase, Fachdisziplincode, verantwortliche Organisation, LOD-/LOI-Stufe und benutzerdefinierte Eigenschaften. Ist eine IDS in Kraft, schlägt für jedes Element, das die erforderlichen Eigenschaften nicht trägt, die L3-IDS-Prüfung fehl, und das Modell gilt als nicht konform für die Lieferung.",
-      },
-      {
-        type: "comparison",
-        left: {
-          label: "Erkennung und Ursachen",
-          color: "neutral",
-          items: [
-            "L3-IDS-Validierung: erforderliche Eigenschaften fehlen oder haben den falschen Werttyp",
-            "Ursache: IDS wurde den Autorenteams nicht früh genug bereitgestellt",
-            "Ursache: benutzerdefinierte Psets für AIA-Metadaten in der Autorensoftware nicht konfiguriert",
-            "Ursache: nach der IDS-Prüfung hinzugefügte Elemente wurden nicht gegen die IDS geprüft",
-          ],
-        },
-        right: {
-          label: "Behebung und Prävention",
-          color: "accent",
-          items: [
-            "Die IDS-Datei allen Autorenteams beim Projektstart bereitstellen",
-            "Benutzerdefinierte Psets für AIA-Metadaten in den Vorlagen der Autorensoftware konfigurieren",
-            "Die L3-IDS-Prüfung bei jedem Stage Gate durchführen, nicht erst bei der finalen Übergabe",
-            "Prävention: IDS als maschinenlesbare Fassung der AIA-Datenanforderungen nutzen",
-          ],
-        },
-      },
-      { type: "h2", text: "10. LOD-/LOI-Inkonsistenzen" },
-      {
-        type: "p",
-        text: "Level of Development (LOD) und Level of Information (LOI) unterscheiden sich je nach Projektphase und Elementtyp. In der Bauphase sollten tragende Elemente LOD 400 aufweisen (fertigungsreife Geometrie und vollständige Materialeigenschaften), während architektonische Oberflächen noch LOD 300 haben können. Inkonsistenzen – etwa eine Wand mit LOD-200-Geometrie und LOD-400-Eigenschaftsdaten oder umgekehrt – führen zu ungenauen Mengenermittlungen und zum Scheitern von Stage-Gate-Prüfungen.",
-      },
-      {
-        type: "comparison",
-        left: {
-          label: "Erkennung und Ursachen",
-          color: "neutral",
-          items: [
-            "L2-Pset-Vollständigkeitsprüfung + L3-IDS-LOI-Eigenschaften",
-            "Ursache: LOD-/LOI-Matrix den Autorenteams nicht klar kommuniziert",
-            "Ursache: Elemente unterschiedlicher LODs in einem einzigen Export vermischt",
-            "Ursache: LOD-Matrix bei Umfangsänderungen im Projektverlauf nicht aktualisiert",
-          ],
-        },
-        right: {
-          label: "Behebung und Prävention",
-          color: "accent",
-          items: [
-            "Mit IDS formal festlegen, welche Eigenschaften in welcher Phase erforderlich sind",
-            "LOI-Konformität bei jedem Stage Gate mit der L3-IDS-Prüfung kontrollieren",
-            "Prävention: zu Projektbeginn eine LOD-/LOI-Matrix je Elementtyp herausgeben",
-            "Prävention: den Health-Score-Verlauf über die Phasen hinweg nutzen, um Rückschritte zu erkennen",
-          ],
-        },
-      },
-      {
-        type: "callout",
-        variant: "tip",
-        text: "Expertentipp: Verfolgen Sie den Health Score über Modellrevisionen hinweg, nicht nur bei der Lieferung. Fällt der Score zwischen zwei Revisionen von 85 auf 62, wissen Sie genau, wann und ungefähr wo neue Probleme entstanden sind – das beschleunigt die Ursachenanalyse erheblich.",
-      },
-      {
-        type: "pull-quote",
-        text: "Keiner der zehn häufigsten IFC-Fehler ist in einem 3D-Viewer sichtbar. Alle zehn lassen sich mit einem L2-Model-Checker in unter einer Minute erkennen. Die fünfminütige Prüfung vor dem CDE-Upload ist die wirkungsvollste Qualitätskontrolle, die einem BIM-Koordinator zur Verfügung steht.",
-        cite: "Grundsatz des IFC-Qualitätsmanagements",
-      },
+      { type: "h2", text: "Was die Prüfung nicht sagen kann" },
+      { type: "p", text: "Eine Punktzahl von 100 heißt, dass die eingeschalteten Regeln nichts gefunden haben. Die Prüfung misst keine Volumen, testet nicht, ob Körper geschlossen sind, und weiß nicht, ob eine Wand fehlt. Sehen Sie sich dafür das Modell an und vergleichen Sie es mit den Plänen oder der vorigen Version." },
       {
         type: "p",
         text: [

@@ -8,6 +8,7 @@
 // The words live in texts.mjs, by figure and language; the wordless render is shared.
 // Claims shrink to fit the box in `claim`; anything that still collides is rejected.
 
+import { FILE_FIGURES } from './figures-files.mjs'
 import { TEXT } from './texts.mjs'
 
 export const INK = '#1F1E1B', RED = '#D92B2B'
@@ -363,4 +364,4 @@ export const FIGURES = [
     ],
     claim: { at: [1010, 530], width: 545, height: 300 },
   },
-].map((f) => ({ ...f, text: TEXT[f.slug] }))
+].map((f) => ({ ...f, text: TEXT[f.slug] })).concat(FILE_FIGURES)
