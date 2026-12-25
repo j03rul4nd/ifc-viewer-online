@@ -471,7 +471,7 @@ Object.assign(T.en, {
   how1T: 'Your app', how1B: 'A ~26 KB ES module that creates an iframe and a typed JS API. None of the heavy 3D / parsing weight touches your bundle.',
   how2T: 'postMessage bridge', how2B: 'IFC bytes are transferred to the iframe as an ArrayBuffer (zero-copy). Commands and queries are correlated request/response messages.',
   how3T: 'The viewer', how3B: 'three.js + web-ifc compiled to WebAssembly parse and render the model inside the iframe — on the visitor’s machine.',
-  howWhyPrivT: 'Why it’s private', howWhyPrivB: 'Models never reach a server. No upload pipeline to secure, no data-residency question, no file-size queue.',
+  howWhyPrivT: 'Why it’s private', howWhyPrivB: 'Opening a model does not send it to a server. No upload pipeline to secure, no data-residency question, no file-size queue.',
   howWhyScaleT: 'Why it scales', howWhyScaleB: 'Compute runs on each visitor’s device. Serving a 200 MB model costs the same as a 2 MB one — it’s a static file.',
   howDiagAlt: 'Your app hands IFC bytes to the SDK, which streams them over postMessage to a separate iframe where three.js and web-ifc (WebAssembly) parse and render the model in the visitor’s browser. Nothing is uploaded.',
   dgApp: 'Your app', dgSdk: 'SDK · ~26 KB', dgIframe: 'Separate iframe', dgEngine: 'three.js · web-ifc · WASM',
@@ -540,7 +540,7 @@ Object.assign(T.en, {
   faqDevQ: 'It 404s on my local dev server',
   faqDevA: 'A SPA dev server may intercept /sdk/ with its HTML fallback. Test against a real build / static host, or import the /sdk/ifc-viewer.es.js module directly.',
   // footer
-  footTagline: 'Embed the IFC viewer anywhere. Parsed in the browser, never uploaded.',
+  footTagline: 'Embed the IFC viewer anywhere. Parsed in the browser; opening a file does not upload it.',
   footContact: 'Contact', footStable: 'Stable API', footMadeBy: 'IFC Viewer Online',
 })
 

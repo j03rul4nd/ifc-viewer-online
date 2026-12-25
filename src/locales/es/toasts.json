@@ -52,6 +52,10 @@
     "undone": "Deshecho: {{description}}",
     "redone": "Rehecho: {{description}}"
   },
+  "isolate": {
+    "noShape": "No hay nada que aislar: ni el elemento ni lo que contiene tienen forma 3D en este archivo.",
+    "modelHidden": "El modelo al que pertenece está oculto. Muestra primero ese modelo y después aísla."
+  },
   "tree": {
     "notInTree": "Este elemento no está en el árbol espacial, ni nada por encima de él.",
     "revealedHost": "No está en el árbol por sí solo. Se ha mostrado a qué pertenece: «{{name}}»."

@@ -1,0 +1,112 @@
+{
+  "classification": {
+    "steelHall": {
+      "listed": 158,
+      "byClass": {
+        "IfcBeam": 18,
+        "IfcColumn": 18,
+        "IfcMember": 104,
+        "IfcPlate": 18
+      }
+    },
+    "pavilion": 0,
+    "hotelRule": 0,
+    "hotelIds": [
+      {
+        "name": "Walls are classified",
+        "passed": 274,
+        "failed": 0
+      },
+      {
+        "name": "Furniture is classified",
+        "passed": 0,
+        "failed": 54
+      }
+    ],
+    "helloWallsListed": {
+      "noCode": [
+        "Hello World Wall 01",
+        "Hello World Wall 02",
+        "Hello World Wall 03"
+      ],
+      "onTheWall": [
+        "Hello World Wall 02",
+        "Hello World Wall 03"
+      ],
+      "onTheType": [],
+      "inAProperty": [
+        "Hello World Wall 01",
+        "Hello World Wall 02",
+        "Hello World Wall 03"
+      ]
+    }
+  },
+  "editor": {
+    "lines": 161,
+    "skipped": 0,
+    "added": 0,
+    "changed": [
+      {
+        "id": 73,
+        "before": "IFCWALL('3t7Pg_ywPTCu6Azc4o5RIj',$,'Hello World Wall 01','North wall - spans the full width of the room',$,#82,#86,$,$)",
+        "after": "IFCWALL('3t7Pg_ywPTCu6Azc4o5RIj',$,'North wall','North wall - spans the full width of the room',$,#82,#86,$,$)"
+      },
+      {
+        "id": 161,
+        "before": "IFCPROPERTYSINGLEVALUE('Reference',$,IFCIDENTIFIER('WAL-200-Masonry'),$)",
+        "after": "IFCPROPERTYSINGLEVALUE('Reference',$,IFCIDENTIFIER('WAL-240-Masonry'),$)"
+      }
+    ],
+    "elements": 4,
+    "typed": "IFCPROPERTYSINGLEVALUE('IsExternal',$,IFCLABEL('F'),$)"
+  },
+  "schemas": {
+    "ifc2x3": {
+      "bytes": 183180,
+      "zip": 37443,
+      "lines": 5114,
+      "triangles": 1516,
+      "size": [
+        1.04,
+        0.8,
+        1.04
+      ],
+      "cylinderBytes": 1927
+    },
+    "ifc4": {
+      "bytes": 88543,
+      "zip": 18304,
+      "lines": 1465,
+      "triangles": 1516,
+      "size": [
+        1.04,
+        0.8,
+        1.04
+      ],
+      "cylinderBytes": 1656
+    }
+  },
+  "weight": {
+    "hotel": {
+      "bytes": 5229416,
+      "zip": 1035863,
+      "lines": 70175,
+      "elements": 1107,
+      "triangles": 85312
+    },
+    "tower": {
+      "bytes": 3433606,
+      "zip": 688412,
+      "lines": 55414,
+      "elements": 1834,
+      "triangles": 22294
+    },
+    "vienna": {
+      "bytes": 13344270,
+      "zip": 2756723,
+      "lines": 168199,
+      "elements": 2800,
+      "triangles": 288831
+    }
+  }
+}

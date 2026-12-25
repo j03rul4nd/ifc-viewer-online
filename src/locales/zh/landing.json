@@ -79,7 +79,7 @@
     },
     {
       "title": "地理参照 3D 地图模式",
-      "body": "将你的 IFC 放置在真实世界地图上，提供街道、卫星和 3D 地形底图。自动读取 IfcMapConversion / IfcSite 地理参照，或手动定位模型 — 全部在同一 3D 场景中渲染，无需 API 密钥，数据不离开浏览器。",
+      "body": "将你的 IFC 放置在真实世界地图上，提供街道、卫星和 3D 地形底图。自动读取 IfcMapConversion / IfcSite 地理参照，或手动定位模型 — 全部在同一 3D 场景中渲染，无需 API 密钥，地图也不会上传你的模型。",
       "tip": "真实底图 · 3D 地形 · IfcMapConversion"
     },
     {
