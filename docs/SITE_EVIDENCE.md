@@ -892,3 +892,30 @@ of ten crossings chosen at random. No figure is shown before those ten agree.
 1. Pressing a wall: what goes through it, `made` / `none` / `unseen`, from the shape that is there.
 2. Openings read from the file: `tight` and the ones nobody uses.
 3. Provisions. 4. Pressing a room. 5. The same column in two models.
+
+## Step 8: roads, bridges and what has no floors (contract, 25 Dec 2026)
+
+**The question:** "Where on the road is this, and what was there the last time?" An inspector writes "3+240, right side" and goes there; presses the plan and it is said.
+
+**What is there today:** a bridge of 1,470 pieces and no storeys has no plan, no photos and no walk (`site-model.ts` reads storeys). Its file has all that is needed: an axis with its heights, 24 stations, and 13 supports with a name.
+
+**The axis** (`evidence/axis.ts`, pure). A line in metres of the project, never stretched. How far along is measured on the plan, as roads are.
+- **What the ground says is declared, not calculated:** where it starts, its jumps, where it begins again and where it goes backwards are entries of `stations`. A number inside a jump does not exist, and it is said. A number that is twice there asks which stretch.
+- Left and right are said looking where `facing` says. Without `facing`, no side is said.
+- Two stretches about as near (a road over itself, two carriageways): both come out, and the person chooses.
+- Past an end the metres go on, and it is said.
+- "3240" alone is not read as a station: nobody knows if it is metres or a number of something.
+
+**It is kept** as a row of kind `axis` in the database of places: `{ name, path, facing, stations, from? }`. `from` is the file and the GlobalId it came out of; a new version proposes its axis, and does not change the one that somebody declared. The metres of the project do not change: a model that is moved moves its axis only if it is still the one of the file.
+
+**Where it comes from,** in this order: the IFC (`GetAllAlignments`, with the start and the jumps of its `IfcReferent`), a line of a GeoJSON or DXF, or drawn on the plan.
+
+**Pieces that are not floors:** supports, spans and decks are levels with `use: 'piece'`, made at once from the parts of the IFC. Their plan is a cut at a height of the piece, not of a floor.
+
+**What an inspector takes:** a table by piece and by distance, with its photos, in PDF and Excel, over the report and the table that there already are.
+
+**Checked:** on the bridge of `bridge-bim`, the middle of each pier, measured in the shapes, against the stations of the file: P01 to P11 fall on 10+380 to 10+680 with less than 1 cm, and less than 2 cm to the side. The abutments are 0.45 m off, because they are not centred on their station.
+
+**Not said:** that we follow any national rule of numbering or inspection. The Spanish guide has not been read.
+
+**Order, each one can be shown alone:** 1. the axis of a file, seen on the plan, with its stations. 2. "3+240" goes there, and pressing says it. 3. photos with GPS thrown on the axis. 4. two inspections and the table. 5. the strip for the phone. A drone and a GPX come in as photos and points with a time; cut first if it gets long.
