@@ -41,7 +41,7 @@ const hash = async (b: Blob): Promise<string> => [...new Uint8Array(await crypto
 
 /** After the projects. `lost`: photos of the copy that are not whole here. `bare`: the copy itself had no picture of them. */
 export async function proofsIn(entries: Entries, projectIds: readonly string[], open: (b: Blob) => Promise<unknown>): Promise<{ photos: number; lost: number; bare: number; /** They were here without their picture. */ mended: number }> {
-  let photos = 0, lost = 0, bare = 0, got = 0
+  let photos = 0, lost = 0, bare = 0, mended = 0
   const here = new Set(projectIds)
   for (const [name, get] of entries) {
     const m = /^site\/([^/]+)\.gz$/.exec(name)
@@ -67,8 +67,8 @@ export async function proofsIn(entries: Entries, projectIds: readonly string[], 
       const a = !Object.keys(small).length || await keepFile(pid, id, small), b = !original || await keepFile(pid, id, { original })
       if (!had.work && !had.original && !SIZES.some((s) => entries.has(nameOf(id, s)))) bare++
       else if (!a || !b || (!had.work && !had.original && !Object.keys(files).length)) lost++
-      else if (!had.work && !had.original) got++
+      else if (!had.work && !had.original && put.here.has(id)) mended++
     }
   }
-  return { photos, lost, bare, mended: Math.max(0, got - photos) }
+  return { photos, lost, bare, mended }
 }
