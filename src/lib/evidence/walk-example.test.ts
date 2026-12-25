@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { beforeAll, expect, test } from 'vitest'
 import { clearDbs, installBrowser, storage } from '../workspace/round/test-kit'
 
-type Mods = typeof import('./store') & typeof import('./route') & typeof import('./rows') & typeof import('./walk-example') & Pick<typeof import('../workspace/projects/store'), 'loadProjects'>
+type Mods = Pick<typeof import('./store'), 'dropProofs' | 'evidenceOf' | 'fileOf'> & Pick<typeof import('./route'), 'routesOf'> & Pick<typeof import('./rows'), 'placesOf'> & typeof import('./walk-example') & Pick<typeof import('../workspace/projects/store'), 'loadProjects'>
 let m: Mods
 beforeAll(async () => {
   await installBrowser({ validator: async () => undefined, ids: async () => undefined })
