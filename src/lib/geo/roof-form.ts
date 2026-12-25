@@ -297,6 +297,19 @@ function gableWalls(ring: P2[], hips: Sweep, party: boolean[], ridge: P2 | undef
   return opposed ? out : ends
 }
 
+/** The way the ridge of a house that is all but a rectangle runs: a chamfer or a step does not turn its roof. */
+function boxAxis(ring: P2[], party: boolean[]): P2 | undefined {
+  const walls = ring.map((p, i) => { const d = sub(ring[(i + 1) % ring.length], p), l = Math.hypot(d.x, d.y); return { x: d.x / l, y: d.y / l, l, shared: party[i] } })
+  const u = walls.reduce((p, q) => (q.l > p.l ? q : p)), v = { x: -u.y, y: u.x }
+  const a = ring.map((p) => dot(p, u)), c = ring.map((p) => dot(p, v))
+  const long = Math.max(...a) - Math.min(...a), wide = Math.max(...c) - Math.min(...c)
+  if (ringAreaM2(ring) < 0.86 * long * wide) return undefined
+  // From one shared wall to the other, else the longer way.
+  const shared = (d: P2): number => walls.reduce((s, w) => s + (w.shared && Math.abs(dot(w, d)) < 0.35 ? w.l : 0), 0)
+  const pu = shared(u), pv = shared(v)
+  return Math.abs(pu - pv) > 2 ? (pu > pv ? u : v) : long >= wide ? { x: u.x, y: u.y } : v
+}
+
 /**
  * The roof of `shape` over the ring, or null when it cannot be made whole.
  */
@@ -313,8 +326,10 @@ export function roofForm({ ring: given, shape, party, ridge, downhill }: RoofFor
   if (wantsGables) {
     const own = ring.map((p, i) => party?.(p, ring[(i + 1) % n]) ?? false)
     // Two walls in one line at two paces have no corner between them.
-    for (const loose of ridge && n > 4 ? [true, false] : [false]) {
-    const g = gableWalls(ring, hips, own, ridge, loose)
+    const axis = n > 4 ? ridge ?? boxAxis(ring, own) : undefined
+    // The simple way first, then what the outline itself says.
+    for (const loose of axis ? [true, false] : [false]) {
+    const g = gableWalls(ring, hips, own, loose ? axis : ridge, loose)
     const line = (i: number): boolean => { const a = sub(ring[(i + 1) % n], ring[i]), b = sub(ring[(i + 2) % n], ring[(i + 1) % n]); return Math.abs(cross(a, b)) < 0.12 * Math.hypot(a.x, a.y) * Math.hypot(b.x, b.y) && dot(a, b) > 0 }
     for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) if (line(i) && g[i] !== g[(i + 1) % n]) g[i] = g[(i + 1) % n] = false
     if (g.some(Boolean) && !g.every(Boolean)) {
