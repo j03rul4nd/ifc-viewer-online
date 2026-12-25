@@ -8,6 +8,8 @@ import { LANGS, type Jt } from '../projects/strings'
 import { many as manyOf } from '../round/strings'
 
 const SHEET = `
+Create it|Crearlo|Crear-lo|Le créer|Anlegen|Crealo|Criá-lo|作成する|创建|สร้าง
+Name of the project|Nombre del proyecto|Nom del projecte|Nom du projet|Name des Projekts|Nome del progetto|Nome do projeto|プロジェクト名|项目名称|ชื่อโครงการ
 At the same hour as another one: it may be the same round.|A la misma hora que otro: puede ser el mismo recorrido.|A la mateixa hora que un altre: pot ser el mateix recorregut.|À la même heure qu’un autre : c’est peut-être le même parcours.|Zur selben Zeit wie ein anderer: Es kann derselbe Rundgang sein.|Alla stessa ora di un altro: può essere lo stesso percorso.|À mesma hora que outro: pode ser o mesmo percurso.|別の巡回と同じ時刻です。同じ巡回かもしれません。|与另一次同一时间：可能是同一次巡查。|เวลาเดียวกับอีกรอบหนึ่ง: อาจเป็นรอบเดียวกัน
 from a video|de un vídeo|d’un vídeo|d’une vidéo|aus einem Video|da un video|de um vídeo|動画から|来自视频|จากวิดีโอ
 In a new project|En un proyecto nuevo|En un projecte nou|Dans un nouveau projet|In einem neuen Projekt|In un nuovo progetto|Num projeto novo|新しいプロジェクトに入れる|放入新项目|ในโครงการใหม่
