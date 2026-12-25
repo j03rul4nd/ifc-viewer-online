@@ -54,6 +54,8 @@ import { buildEntranceLayerSliced } from './metro-entrance-mesh'
 import { buildYardLayerSliced } from './station-yard'
 import { buildRaisedStationsSliced } from './elevated-station'
 import { buildParkingEntrancesSliced } from './parking-entrance-mesh'
+import { buildBusStopsSliced } from './bus-stop-mesh'
+import { buildStandingBuses } from './bus-standing'
 import { buildMarinaBoatLayer, buildLakeBoatLayer } from './marina-boats'
 import { buildWaterfront } from './port-waterfront'
 import { buildLakeBanks } from './lake-banks'
@@ -3805,7 +3807,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         // stand at openings of the ground: only the model keeps them off.
         const parks = await buildParkingEntrancesSliced(features, { ...streetOpts, excludeAt: s.exclusion }, { alive })
         if (parks === undefined) return undefined
-        return { objects: [built, access, yard, parks].flatMap((b) => (b ? [b.object] : [])) }
+        // Bus stops and the platforms of bus terminals (bus-stops).
+        const buses = await buildBusStopsSliced(features, streetOpts, { alive })
+        if (buses === undefined) return undefined
+        return { objects: [built, access, yard, parks, buses].flatMap((b) => (b ? [b.object] : [])) }
       }
       case 'barrier': {
         const built = await buildBarrierLayerSliced(features, streetOpts, { alive })
@@ -3819,7 +3824,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       case 'scenery': {
         if (!sceneryAffordable()) return { objects: [], unaffordable: true }
         const objects: THREE.Object3D[] = []
-        const vehicles = buildVehicleLayer(features, opts)
+        const buses = buildStandingBuses(features, opts)
+        if (buses.object) objects.push(buses.object)
+        const vehicles = buildVehicleLayer(features, { ...opts, buses })
         if (vehicles) objects.push(vehicles.object)
         // Boats in the marinas' berths: invented, like the parked cars, so they
         // ride the same switch.

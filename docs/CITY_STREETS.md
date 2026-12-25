@@ -108,6 +108,28 @@ be capped at the median part, and a store of seven floors became one of one.
 **Ways through buildings** (`building-passages`): `tunnel=building_passage` opens
 both facades it meets.
 
+## Bus stops, terminals and what is painted for them (2026-12)
+
+One stop is mapped up to four times: pole, platform, shelter, and the place on the road where the bus halts.
+`bus-stops.ts` reads them as one, from the raw answer, and keeps what each adds. The rest builds from that:
+
+- `bus-stop-plan.ts` finds the road, the side the doors open to (either driving side), the kerb and the room behind it, and
+  slides the model along the kerb until it is clear of trees, posts, walls, metro mouths and crossings. A cycle track between
+  stop and road makes the strip outside it an island when a stop fits there. Where a shelter does not fit there is only a pole.
+- `bus-stop-models.ts` has the models: glass shelter, pole with a flag, Japanese shelter and pole, bay board, bench, bin.
+  Which form a country uses, and what it paints, is in `bus-stop-style.ts`. No operator's sign or colour; the words are the
+  mapped name and number.
+- `bus-paint.ts` paints the place: yellow box and BUS, or a zigzag at the kerb where the lane is already the buses' (Spain);
+  a white box and バス停 (Japan); the British cage; the German zigzag. Two stops in a row share the kerb (`kerbShares`).
+- `bus-island-mesh.ts` builds the platforms of a terminal: kerb, yellow line, columns, roof, numbered bays. Between the
+  platforms all is asphalt (`terminalAprons`), because the survey draws only the middle of those roads.
+- A stop brings its own pavement (`stopPavement`), joined to the street's. A trunk road with a stop on it gets no crash rails.
+- `bus-standing.ts` puts a bus at one stop in three. It is scenery: off by default, and it comes off the cars' budget.
+
+Estimated, and in `estimated` of each plan or `approximate` on the layer: the exact place along the kerb, a shelter nobody
+mentioned (never drawn), the height of a terminal's roof, and ALL the paint of the stops, which nobody maps. `bus_bay` is not
+read: none of the saved boxes has one.
+
 ## Off the main thread
 
 Joining the polygons is about half the road layer's work. `street-surface-runner.ts`
