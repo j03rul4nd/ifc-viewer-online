@@ -1,5 +1,21 @@
 # La Ronda: working state
 
+## NEWEST ORDER (Joel, 25 Dec, about 20:00). It goes before the rest of the queue
+Joel's words: "haz todas estas cosas subir por un enlace, invitar a 5 personas, historial en línea, 150 archivos pesados al mes, páginas de cliente…) quiero cumplir con estas cosas hazlas tambien anotalas en la lista de cosas para hacer".
+
+**Build what the price page promises for the 149 euros.** It is a yes to build them. It is not a yes to publish, migrate the real database, deploy the server, take payments, send mail or spend: each of those still waits for Joel.
+
+| # | Promise | State |
+|---|---|---|
+| P1 | One link per project where subcontractors upload, and each file is checked before it arrives | To measure |
+| P2 | Five people of the company, invited with a role, on the same projects | To measure |
+| P3 | The history of each delivery kept online, with the fingerprint of the file | To measure |
+| P4 | 150 heavy files a month (the server says 100 today, and `cf-jobs` does not know the plan) | To measure |
+| P5 | A page for each client, with the company's logo and colours, that the client can open | To measure |
+| P6 | The rest that is promised and is not there: requirements checked on every file that arrives, storage online, the reason and the fix going back with a rejection, a password on the client's link | To measure |
+
+The list of promises, one by one: `ronda-avances/examenes/promesas-precios.md`. The server is `/home/joel/joel/ifc-cloud-api` (all its paid flags are off). Everything is tried on this computer, with a local database.
+
 ## TONIGHT (Joel, 24 Dec, about 22:20, before going to sleep). It rules over what is below
 Joel's words, in short: go on alone all night, as last night; keep improving the workspace until its features are mature and polished; close the ones that can be closed; the goal is that companies pay the 149 euros (per company, all its projects).
 
