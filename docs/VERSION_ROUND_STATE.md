@@ -39,6 +39,9 @@ main `e3cb50a1f` (PR #1040, the 3D city) is inside all the branches. **Look for 
 - The speed test of `decide/review` (under 200 ms) falls with the computer loaded, and passes alone. Repeat it alone before believing it.
 - **Joel's link, 3478, is `$S/paso12`** (11:15, commit d0e540586, with everything of this morning). 3479 serves the same, for the examiners.
 - **Alive (11:20): three examiners**, sixth exams: `walk6` (several models, 3486), `salma6` (station and 360, 3485), `tomas` (a builder: would I pay, 3484). Their reports go to `$S/rev-final/<name>.md`. Do not launch them again.
+- **Main d20d62262 (PR #1043) is merged up to `feat/workspace-door`** (11:50, not pushed). Missing: the top branch, once the tests that run in its worktree end; then types and the whole set.
+- **Test browsers go on the graphics card**: `bash $S/gb.sh <port> <profile>` (Vulkan, RTX). The examiners of 11:20 still use the processor.
+- **Ready to launch when an examiner ends:** the house with known holes for step 7, brief in `$S/huecos/brief.md`. No code of step 7 before it.
 - **Next, in order:** read the three sixth exams, fix the worst first, bring it up. When nothing important is left: step 7 of CONTRATO-5-6-7 (its contract is at the end of `SITE_EVIDENCE.md`).
 - Tests that fall only by their five seconds with the computer loaded are of `main`: repeat them alone with `--testTimeout=60000`.
 - Drafts for selling, for Joel, out of the repository: `ronda-avances/venta/`.
