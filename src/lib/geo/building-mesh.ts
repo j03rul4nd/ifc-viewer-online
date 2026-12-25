@@ -915,7 +915,7 @@ function* buildingsGeometrySteps(
           reliefOf(relief, {
             a, b: c, u0: run.u0, lengthM: lenM, bayM: bay, windowM: typ.windowWidthM, groundM: groundFloorM, storeyM: fittedStorey,
             topM: topAbove, wallTopM: topAbove - spareM, style: rhythm, balconies: iron, flatRoof: roofShape === 'flat',
-            wall: wallTint ?? [0.6, 0.6, 0.6], seed, family, front: faces2,
+            wall: wallTint ?? [0.6, 0.6, 0.6], seed, family, front: faces2, coolers: region === 'mediterranean' || region === 'east-asia',
             footM: faces2 && bodied ? Math.max(0, Math.min(1.6, (frame.groundZ(centroid.x + (mid.x + nx * 1.2) * m2n, centroid.y + (mid.y + ny * 1.2) * m2n) - groundZ) / m2n)) : 0,
           })
         }

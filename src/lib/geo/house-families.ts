@@ -83,7 +83,7 @@ export function roofCovering(material: string | undefined, region: BuildingRegio
   const pick = (t: ReadonlyArray<RGB>): RGB => t[hashId(`${id}#cov`) % t.length]
   switch (material.split(';')[0].trim()) {
     case 'roof_tiles': case 'tile': case 'tiles': case 'clay': case 'ceramic':
-      return pick(region === 'east-asia' ? KAWARA : region === 'mediterranean' ? CLAY : NORTH.slice(0, 2).concat(NORTH[3]))
+      return pick(region === 'east-asia' ? KAWARA : region === 'mediterranean' ? CLAY : [NORTH[0], NORTH[1], NORTH[3]])
     case 'slate': return pick(WELSH)
     case 'zinc': case 'metal': case 'metal_sheet': case 'tin': case 'steel': return pick(ZINC)
     case 'copper': return [0.42, 0.58, 0.51]

@@ -53,6 +53,14 @@ describe('a pitched roof over any outline', () => {
     expect(roofForm({ ring: R([0, 0], [10, 10], [10, 0], [0, 10]), shape: 'hipped' })).toBeNull()
     expect(roofForm({ ring: R([0, 0], [1, 0], [1, 1]), shape: 'hipped' })).toBeNull()
   })
+  it('keeps a corner that stands beside its own twin', () => {
+    // As surveyed: the ring closes 8 cm from where it began.
+    const ring: P2[] = [{ x: -0.07, y: 0.04 }, { x: -2.2, y: -3.58 }, { x: 5.26, y: -7.96 }, { x: 7.38, y: -4.32 }, { x: 0, y: 0 }]
+    expect(plainRing(ring)).toHaveLength(4)
+    const f = roofForm({ ring, shape: 'gabled' })!
+    expect(f.faces.reduce((s, q) => s + ringAreaM2(q.p.map(([x, y]) => ({ x, y }))), 0)).toBeCloseTo(ringAreaM2(ring), 0)
+  })
+
   it('stays inside its outline and its eaves, with every trim on', () => {
     for (const ring of Object.values(OUTLINES)) for (const shape of SHAPES) {
       const f = roofForm({ ring, shape })!

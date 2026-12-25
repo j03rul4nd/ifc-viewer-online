@@ -68,7 +68,9 @@ export function ringAreaM2(r: ReadonlyArray<P2>): number {
 
 /** Corners that are none: a point in the middle of a wall, a step of a few centimetres. */
 export function plainRing(ring: ReadonlyArray<P2>, tolM = 0.12): P2[] {
-  let r = ring.slice()
+  // Repeated corners go first: beside a twin that goes too, a true corner looks like none.
+  let r = ring.filter((p, i) => { const q = ring[(i + 1) % ring.length]; return Math.hypot(p.x - q.x, p.y - q.y) >= tolM * 1.5 })
+  if (r.length < 3) return ring.slice()
   for (let pass = 0; pass < 4; pass++) {
     const out: P2[] = []
     for (let i = 0; i < r.length; i++) {
@@ -300,8 +302,8 @@ function gableWalls(ring: P2[], hips: Sweep, party: boolean[], ridge: P2 | undef
  */
 export function roofForm({ ring: given, shape, party, ridge, downhill }: RoofFormInput): RoofForm | null {
   const ring = plainRing(given)
-  const n = ring.length, area = ringAreaM2(ring)
-  if (n < 3 || n > 60 || !(area > 4)) return null
+  const n = ring.length, area = ringAreaM2(ring), all = ringAreaM2(given)
+  if (n < 3 || n > 60 || !(area > 4) || Math.abs(area - all) > Math.max(0.6, all * 0.03)) return null
   if (shape === 'skillion') return leanTo(ring, downhill ?? { x: 0, y: -1 })
   const even = ring.map(() => 1)
   const hips = sweep(ring, even)

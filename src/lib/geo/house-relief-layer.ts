@@ -97,6 +97,15 @@ const LOOK_SKY = /* glsl */ `
     reflectedLight.indirectSpecular *= seen;
   }
 `
+/** A pane shows the street in front of it, and above the roofs the sky, more at a slant. */
+const KIT_GLASS = /* glsl */ `
+  if (kitDark > 0.0) {
+    vec3 kitSee = normalize(vKitPos - cameraPosition), kitBack = reflect(kitSee, normalize(vKitN));
+    float slant = 1.0 - abs(dot(kitSee, normalize(vKitN)));
+    float sky = smoothstep(0.02, 0.30, kitBack.y);
+    diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.11, 0.11, 0.105), vec3(0.34, 0.39, 0.44), sky) * (0.75 + 0.6 * slant * slant), kitDark);
+  }
+`
 const KIT_VERTEX = /* glsl */ `
   vec4 kitWorld = vec4(transformed, 1.0);
   vec3 kitN = objectNormal;
@@ -111,7 +120,7 @@ const KIT_VERTEX = /* glsl */ `
 function boxMaterial(): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ metalness: 0, roughness: 0.88 })
   m.name = 'house-kit'
-  m.customProgramCacheKey = () => 'house-kit-3'
+  m.customProgramCacheKey = () => 'house-kit-4'
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, FACADE_LOOK, OPEN_UNIFORMS)
     shader.vertexShader = shader.vertexShader
@@ -119,7 +128,7 @@ function boxMaterial(): THREE.MeshStandardMaterial {
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${KIT_VERTEX}`)
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${LOOK_PARS}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\nfloat kitDark = 1.0 - smoothstep(0.045, 0.06, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)));\n${LOOK_MAIN}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\nfloat kitDark = 1.0 - smoothstep(0.045, 0.06, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)));\n${KIT_GLASS}\n${LOOK_MAIN}`)
       // The panes of a gallery are the darkest boxes, and they are glass.
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.16, kitDark);')
       // After dark somebody is in behind them.

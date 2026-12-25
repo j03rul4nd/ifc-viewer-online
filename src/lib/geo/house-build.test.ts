@@ -3,7 +3,7 @@ import { buildBuildingsGeometry, type BuildingLike } from './building-mesh'
 import { Soup, type P2 } from './building-soup'
 import { DUTCH_GABLES, dutchGable, gableOutline } from './dutch-gable'
 import { housePlan, type HousePlanInput } from './house-build'
-import { houseCountry, houseRoof, type HouseInput } from './house-families'
+import { houseCountry, houseRoof, roofCovering, type HouseInput } from './house-families'
 import { BALCONY_STRIDE, BOX_STRIDE } from './house-relief'
 import { streetBefore, streetFinder } from './house-streets'
 import { parseRoofShape, resolveFeatureStyle } from './osm-features'
@@ -15,6 +15,15 @@ const guess = (over: Partial<HouseInput>): HouseInput => ({ id: 'w1', use: 'hous
 const plan = (over: Partial<HousePlanInput>): ReturnType<typeof housePlan> => housePlan({
   id: 'w1', ring: R([0, 0], [6, 0], [6, 11], [0, 11]), shape: 'gabled', house: houseRoof(guess({})), heightM: 9, footM: 0, onTop: false,
   wall: [0.5, 0.5, 0.5], roof: [0.3, 0.3, 0.3], trims: true, extras: true, ...over,
+})
+
+it('gives every covering a whole colour', () => {
+  for (const m of ['roof_tiles', 'slate', 'zinc', 'copper', 'asphalt_shingle', 'eternit', 'thatch', 'wood', 'concrete', 'stone', 'grass']) {
+    for (const region of ['northern-europe', 'mediterranean', 'east-asia'] as const) for (const id of ['a', 'b', 'c', 'd', 'e', 'f']) {
+      const c = roofCovering(m, region, id)!
+      expect(c.length === 3 && c.every(Number.isFinite)).toBe(true)
+    }
+  }
 })
 
 describe('how high a house stands', () => {

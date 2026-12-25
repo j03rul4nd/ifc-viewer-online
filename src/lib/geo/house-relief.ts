@@ -77,6 +77,8 @@ export interface ReliefWall {
   flatRoof: boolean
   wall: RGB
   seed: string
+  /** Air conditioners under some windows: not in the north. */
+  coolers?: boolean
   family: ReliefFamily
   /** The wall that looks at the street. */
   front: boolean
@@ -260,7 +262,7 @@ export function reliefOf(kit: ReliefKit, w: ReliefWall): void {
       for (const s of [-1, 1]) if (c + s * (1.5 * o.halfW + 0.06) - o.halfW * 0.5 > 0 && c + s * (1.5 * o.halfW + 0.06) + o.halfW * 0.5 < len) kit.box('fine', at(c + s * (1.5 * o.halfW + 0.06), 0.035), u, o.halfW * 0.96, 0.05, z + o.sill, 2 * o.halfH, mul(t, 1.6))
     }
     // The outdoor half of an air conditioner hangs under some windows.
-    if ((jp || mansion || (w.family === 'street' && !w.front)) && variate(w.seed, 700 + Math.round(c * 7 + z * 13)) < 0.16) kit.box('bold', at(c, 0.24), u, 0.8, 0.3, z + o.sill - 0.75, 0.56, [0.60, 0.60, 0.58])
+    if ((jp || mansion || (w.family === 'street' && w.coolers && !w.front)) && variate(w.seed, 700 + Math.round(c * 7 + z * 13)) < 0.16) kit.box('bold', at(c, 0.24), u, 0.8, 0.3, z + o.sill - 0.75, 0.56, [0.60, 0.60, 0.58])
   }
 }
 
