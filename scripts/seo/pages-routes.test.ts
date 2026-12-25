@@ -275,7 +275,7 @@ describe('the 404 page', () => {
       'redirect_url', // /sign-in, /sign-up
       'service', // a word of the command search
       'door', // /workspace: what is behind its switch
-      'join', 'report', 'stack', 'walk', // /workspace: the site, floor by floor
+      'join', 'report', 'stack', 'walk', 'with', // /workspace: the site, floor by floor
       'at', 'fits', 'floor', 'photo', 'room', 'spot', 'wall', // /workspace: the site
       'round', 'these', 'to', // /workspace: a round, and what a message or a comparison points to
     ]

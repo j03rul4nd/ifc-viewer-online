@@ -47,7 +47,7 @@ import { JoinForm, JoinHead, joiningOf, typeText, type Joining } from './Joins'
 import { perWalk, besides, changedBetween, type Floors } from '../../../../lib/evidence/again'
 import { begun, placeAt, routesOf, sameWay, shotsOf, type Walked } from '../../../../lib/evidence/route'
 import { isWhole } from '../../../../lib/evidence/sphere'
-import { film, stopFilming, useFilming } from '../../../../lib/evidence/filming'
+import { film, isFilming, stopFilming, useFilming } from '../../../../lib/evidence/filming'
 import { isVideo } from '../../../../lib/evidence/video'
 import { stopsOf } from '../../../../lib/evidence/stops'
 import { movesOf, readSets, setAt } from '../../../../lib/evidence/sets'
@@ -490,7 +490,7 @@ export default function SitePage({ project }: { project: Project }) {
   const newPaperInput = <input ref={paperInput} type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.svg,.dxf,.dwg" className="sr-only" tabIndex={-1} aria-hidden data-testid="site-paper" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (floors.length) void newPaper(f); else if (f) setPapers((l) => [...l, f]) }} />
   // A plan that is still being read is not a level with nothing on it.
   const arriving = floor && (coming || map === 'loading') && ofModel && !ofModel.lines.length ? <div data-testid="site-arriving" role="status" className="h-[40dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center px-8 text-center text-[14px] text-[var(--text-dim)]">{coming ? t('Reading {{name}}…', { name: coming }) : ''}</div> : null
-  const bare = busy ? 0 : proofs.filter(isBare).length, off = proofs.filter((p) => known.get(p.id)!.when?.how === 'camera-clock' && clockWrong(p))
+  const bare = busy || isFilming(project.id) ? 0 : proofs.filter(isBare).length, off = proofs.filter((p) => known.get(p.id)!.when?.how === 'camera-clock' && clockWrong(p))
   const placed = proofs.filter((p) => onPlan(known.get(p.id)!)).length, dateless = tray.length, trouble = taking?.done ? [
     ...(taking.had ? [many('{{n}} was already here/{{n}} were already here', taking.had)] : []), ...(taking.healed ? [many('{{n}} has its picture again/{{n}} have their picture again', taking.healed)] : []), ...(taking.unsaved ? [many('This browser could not keep {{n}}: free some room and drop it again/This browser could not keep {{n}}: free some room and drop them again', taking.unsaved)] : []), ...(taking.not.length ? [many('{{n}} file is not a photo/{{n}} files are not photos', taking.not.length)] : []),
     ...(taking.blind.length ? [many('{{n}} cannot be drawn by this browser, and its original is kept/{{n}} cannot be drawn by this browser, and their originals are kept', taking.blind.length)] : []),

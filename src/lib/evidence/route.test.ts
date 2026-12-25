@@ -100,6 +100,10 @@ describe('which way it looks', () => {
     const more = { ...all, ...turnWalk(all, c, 270, { head: null, going: 90 }) }; expect(centresOf(more, [null, null, null], ways, null).map((x) => [x.deg, x.by])).toEqual([[270, 'corrected'], [100, 'said'], [270, 'said']])
     const one = { ...w, ...turnWalk(w, a, 10, null) }; expect(centresOf(one, [null, null, null], ways, null).map((x) => x.by)).toEqual(['said', 'going', 'going'])
   })
+  it('put to look as one that nobody knows is not known, until somebody says it of itself', () => {
+    const s = shots(0, 1), a = r({ shots: s, ...turnWalk({}, 'p0', 40, null, false) }), by = (x: Route): string[] => centresOf(x, [null, null], [90, 180], null).map((c) => c.by)
+    expect([a.alike, by(a)]).toEqual([['p0'], ['alike', 'going']]); const b = { ...a, ...turnWalk(a, 'p0', 50, null) }; expect([b.alike, by(b)]).toEqual([[], ['said', 'going']]); expect(turnWalk({}, 'p0', 5, null)).toEqual({ looks: { p0: 5 } })
+  })
   it('one is put right and all turn with it', () => { const s = shots(0, 1), n = northFor(100, null, 90); expect(centresOf(r({ shots: s, north: n }), [null, null], [90, 180], null).map((x) => x.deg)).toEqual([100, 190]) })
 })
 
