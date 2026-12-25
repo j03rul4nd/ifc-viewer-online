@@ -29,6 +29,8 @@ export interface Route {
   /** What is added to the direction of the camera to have the one of the plan. */
   north: number | null
   looks?: Record<string, number>
+  /** What somebody did not know, or left as it is: it is not asked again. A picture, or a foot of a stair (`leg|end`). Another way begins anew. */
+  left?: string[]
   off?: true
 }
 export interface Walked extends Route { id: string }
