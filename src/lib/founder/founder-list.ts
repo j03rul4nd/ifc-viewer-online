@@ -9,6 +9,7 @@
 // Worker /subscribe as the pricing page, with the `website` honeypot.
 
 import { PRICES, formatEur } from '../pricing/plans'
+import { founderClosingDay, founderTerms } from '../pricing/founder-terms'
 import { PRICING_LANGS, type PricingLang } from '../pricing/pricing-paths'
 import { fillConversion, proConversionLive } from '../plans/conversion-limits'
 
@@ -55,11 +56,13 @@ export function founderValues(lang: string): Record<string, string> {
     ps: String(PRICES.project.seats),
     d: String(f.discountPct),
     n: String(f.customers),
+    date: founderClosingDay(l),
+    limit: founderTerms(l).limit,
   }
 }
 
 /**
- * Fill {m} {y} {t} {fy} {pm} {py} {pt} {ps} {d} {n}, and the conversion limits.
+ * Fill {m} {y} {t} {fy} {pm} {py} {pt} {ps} {d} {n} {date} {limit}, and the conversion limits.
  * `live`: Pro is on sale (the page generators pass their own switch).
  */
 export function fillFounder(s: string, lang: string, live = proConversionLive()): string {
@@ -107,7 +110,7 @@ export interface FounderCopy {
 const en: FounderCopy = {
   label: 'Founder list',
   title: 'Pro opens in January 2027. Keep the founder price now.',
-  body: 'Leave your email and we keep −{d} % on your first year of Pro for you. Pro is {m} a month, or {y} a month billed yearly. The free viewer stays free.',
+  body: 'Leave your email and we keep −{d} % on your first year of Pro for you. {limit} Pro is {m} a month, or {y} a month billed yearly. The free viewer stays free.',
   points: [
     'Find the clashes between models, decide which ones matter and export them to BCF, CSV or an HTML report',
     'Certificates with your logo, as a link your client can verify',
@@ -147,7 +150,7 @@ const en: FounderCopy = {
     offerH: 'The founder offer',
     offer: [
       '−{d} % on your first year of yearly Pro or Project. On Pro that is {fy} for the first year instead of {t}.',
-      'For the first {n} customers. The offer closes on 31 January 2027; after the first year the normal price applies.',
+      'For the first {n} customers. The offer closes on {date}; after the first year the normal price applies.',
       'Joining the list costs nothing and commits you to nothing. When billing opens you decide.',
     ],
     imgAlt: 'IFC Viewer Online with a model open and the Health Score panel listing what to fix',
@@ -168,7 +171,7 @@ const en: FounderCopy = {
 const es: FounderCopy = {
   label: 'Lista de fundadores',
   title: 'Pro abre en enero de 2027. Guarda ya el precio de fundador.',
-  body: 'Deja tu email y te guardamos −{d} % el primer año de Pro. Pro cuesta {m} al mes, o {y} al mes con pago anual. El visor gratuito sigue gratis.',
+  body: 'Deja tu email y te guardamos −{d} % el primer año de Pro. {limit} Pro cuesta {m} al mes, o {y} al mes con pago anual. El visor gratuito sigue gratis.',
   points: [
     'Encuentra las colisiones entre modelos, decide cuáles importan y expórtalas a BCF, CSV o un informe HTML',
     'Certificados con tu logo, como enlace que tu cliente puede verificar',
@@ -208,7 +211,7 @@ const es: FounderCopy = {
     offerH: 'La oferta de fundador',
     offer: [
       '−{d} % el primer año de Pro o Proyecto con pago anual. En Pro son {fy} el primer año en lugar de {t}.',
-      'Para los primeros {n} clientes. La oferta cierra el 31 de enero de 2027; tras el primer año se aplica el precio normal.',
+      'Para los primeros {n} clientes. La oferta cierra el {date}; tras el primer año se aplica el precio normal.',
       'Apuntarse no cuesta nada ni te compromete a nada. Cuando abra el cobro, decides tú.',
     ],
     imgAlt: 'IFC Viewer Online con un modelo abierto y el panel del Health Score con lo que hay que corregir',
@@ -229,7 +232,7 @@ const es: FounderCopy = {
 const de: FounderCopy = {
   label: 'Gründerliste',
   title: 'Pro startet im Januar 2027. Sichern Sie sich jetzt den Gründerpreis.',
-  body: 'Hinterlassen Sie Ihre E-Mail und wir sichern Ihnen −{d} % im ersten Jahr Pro. Pro kostet {m} im Monat oder {y} im Monat bei jährlicher Zahlung. Der kostenlose Viewer bleibt kostenlos.',
+  body: 'Hinterlassen Sie Ihre E-Mail und wir sichern Ihnen −{d} % im ersten Jahr Pro. {limit} Pro kostet {m} im Monat oder {y} im Monat bei jährlicher Zahlung. Der kostenlose Viewer bleibt kostenlos.',
   points: [
     'Kollisionen zwischen Modellen finden, entscheiden, welche zählen, und als BCF, CSV oder HTML-Bericht exportieren',
     'Zertifikate mit Ihrem Logo, als Link, den Ihr Auftraggeber prüfen kann',
@@ -269,7 +272,7 @@ const de: FounderCopy = {
     offerH: 'Das Gründerangebot',
     offer: [
       '−{d} % im ersten Jahr auf Pro oder Projekt mit jährlicher Zahlung. Bei Pro sind das {fy} im ersten Jahr statt {t}.',
-      'Für die ersten {n} Kunden. Das Angebot endet am 31. Januar 2027; nach dem ersten Jahr gilt der normale Preis.',
+      'Für die ersten {n} Kunden. Das Angebot endet am {date}; nach dem ersten Jahr gilt der normale Preis.',
       'Die Eintragung kostet nichts und verpflichtet zu nichts. Wenn die Abrechnung startet, entscheiden Sie.',
     ],
     imgAlt: 'IFC Viewer Online mit geöffnetem Modell und dem Health-Score-Panel, das zeigt, was zu beheben ist',
@@ -290,7 +293,7 @@ const de: FounderCopy = {
 const fr: FounderCopy = {
   label: 'Liste des fondateurs',
   title: 'Pro ouvre en janvier 2027. Gardez dès maintenant le prix fondateur.',
-  body: 'Laissez votre email et nous vous gardons −{d} % la première année de Pro. Pro coûte {m} par mois, ou {y} par mois en facturation annuelle. La visionneuse gratuite reste gratuite.',
+  body: 'Laissez votre email et nous vous gardons −{d} % la première année de Pro. {limit} Pro coûte {m} par mois, ou {y} par mois en facturation annuelle. La visionneuse gratuite reste gratuite.',
   points: [
     'Trouvez les conflits entre maquettes, décidez lesquels comptent et exportez-les en BCF, CSV ou dans un rapport HTML',
     'Des certificats à votre logo, en lien que votre client peut vérifier',
@@ -330,7 +333,7 @@ const fr: FounderCopy = {
     offerH: 'L’offre fondateur',
     offer: [
       '−{d} % la première année de Pro ou Projet en facturation annuelle. Sur Pro, cela fait {fy} la première année au lieu de {t}.',
-      'Pour les {n} premiers clients. L’offre se termine le 31 janvier 2027 ; après la première année, le prix normal s’applique.',
+      'Pour les {n} premiers clients. L’offre se termine le {date} ; après la première année, le prix normal s’applique.',
       'S’inscrire ne coûte rien et n’engage à rien. À l’ouverture de la facturation, vous décidez.',
     ],
     imgAlt: 'IFC Viewer Online avec une maquette ouverte et le panneau Health Score listant ce qu’il faut corriger',
@@ -351,7 +354,7 @@ const fr: FounderCopy = {
 const pt: FounderCopy = {
   label: 'Lista de fundadores',
   title: 'O Pro abre em janeiro de 2027. Guarde já o preço de fundador.',
-  body: 'Deixe o seu email e guardamos −{d} % no primeiro ano de Pro. O Pro custa {m} por mês, ou {y} por mês com pagamento anual. O visualizador gratuito continua gratuito.',
+  body: 'Deixe o seu email e guardamos −{d} % no primeiro ano de Pro. {limit} O Pro custa {m} por mês, ou {y} por mês com pagamento anual. O visualizador gratuito continua gratuito.',
   points: [
     'Encontre as colisões entre modelos, decida quais importam e exporte para BCF, CSV ou um relatório HTML',
     'Certificados com o seu logótipo, como link que o cliente pode verificar',
@@ -391,7 +394,7 @@ const pt: FounderCopy = {
     offerH: 'A oferta de fundador',
     offer: [
       '−{d} % no primeiro ano de Pro ou Projeto com pagamento anual. No Pro são {fy} no primeiro ano em vez de {t}.',
-      'Para os primeiros {n} clientes. A oferta fecha a 31 de janeiro de 2027; depois do primeiro ano aplica-se o preço normal.',
+      'Para os primeiros {n} clientes. A oferta fecha a {date}; depois do primeiro ano aplica-se o preço normal.',
       'Entrar na lista não custa nada nem o compromete. Quando a cobrança abrir, decide você.',
     ],
     imgAlt: 'IFC Viewer Online com um modelo aberto e o painel do Health Score com o que corrigir',
@@ -412,7 +415,7 @@ const pt: FounderCopy = {
 const it: FounderCopy = {
   label: 'Lista dei fondatori',
   title: 'Pro apre a gennaio 2027. Tieni subito il prezzo fondatore.',
-  body: 'Lascia la tua email e ti teniamo il −{d} % sul primo anno di Pro. Pro costa {m} al mese, o {y} al mese con pagamento annuale. Il visualizzatore gratuito resta gratuito.',
+  body: 'Lascia la tua email e ti teniamo il −{d} % sul primo anno di Pro. {limit} Pro costa {m} al mese, o {y} al mese con pagamento annuale. Il visualizzatore gratuito resta gratuito.',
   points: [
     'Trova le interferenze tra modelli, decidi quali contano ed esportale in BCF, CSV o in un report HTML',
     'Certificati con il tuo logo, come link che il cliente può verificare',
@@ -452,7 +455,7 @@ const it: FounderCopy = {
     offerH: 'L’offerta fondatore',
     offer: [
       '−{d} % sul primo anno di Pro o Progetto con pagamento annuale. Su Pro sono {fy} il primo anno invece di {t}.',
-      'Per i primi {n} clienti. L’offerta chiude il 31 gennaio 2027; dopo il primo anno vale il prezzo normale.',
+      'Per i primi {n} clienti. L’offerta chiude il {date}; dopo il primo anno vale il prezzo normale.',
       'Iscriversi non costa nulla e non impegna a nulla. Quando aprono i pagamenti, decidi tu.',
     ],
     imgAlt: 'IFC Viewer Online con un modello aperto e il pannello Health Score con cosa correggere',
@@ -473,7 +476,7 @@ const it: FounderCopy = {
 const ca: FounderCopy = {
   label: 'Llista de fundadors',
   title: 'Pro obre el gener de 2027. Guarda ja el preu de fundador.',
-  body: 'Deixa el teu correu i et guardem −{d} % el primer any de Pro. Pro costa {m} al mes, o {y} al mes amb pagament anual. El visor gratuït continua sent gratuït.',
+  body: 'Deixa el teu correu i et guardem −{d} % el primer any de Pro. {limit} Pro costa {m} al mes, o {y} al mes amb pagament anual. El visor gratuït continua sent gratuït.',
   points: [
     'Troba les col·lisions entre models, decideix quines importen i exporta-les a BCF, CSV o un informe HTML',
     'Certificats amb el teu logo, com a enllaç que el client pot verificar',
@@ -513,7 +516,7 @@ const ca: FounderCopy = {
     offerH: 'L’oferta de fundador',
     offer: [
       '−{d} % el primer any de Pro o Projecte amb pagament anual. A Pro són {fy} el primer any en lloc de {t}.',
-      'Per als primers {n} clients. L’oferta tanca el 31 de gener de 2027; després del primer any s’aplica el preu normal.',
+      'Per als primers {n} clients. L’oferta tanca el {date}; després del primer any s’aplica el preu normal.',
       'Apuntar-s’hi no costa res ni et compromet a res. Quan obri el cobrament, decideixes tu.',
     ],
     imgAlt: 'IFC Viewer Online amb un model obert i el plafó del Health Score amb el que cal corregir',
@@ -534,7 +537,7 @@ const ca: FounderCopy = {
 const zh: FounderCopy = {
   label: '创始用户名单',
   title: 'Pro 将于 2027 年 1 月推出。现在就保留创始价。',
-  body: '留下邮箱，我们为您保留 Pro 首年 −{d} % 的优惠。Pro 每月 {m}，按年付费为每月 {y}。免费查看器继续免费。',
+  body: '留下邮箱，我们为您保留 Pro 首年 −{d} % 的优惠。{limit}Pro 每月 {m}，按年付费为每月 {y}。免费查看器继续免费。',
   points: [
     '找出模型之间的碰撞，判断哪些重要，并导出为 BCF、CSV 或 HTML 报告',
     '带您标志的证书，以客户可验证的链接提供',
@@ -574,7 +577,7 @@ const zh: FounderCopy = {
     offerH: '创始优惠',
     offer: [
       '按年付费的 Pro 或项目版首年 −{d} %。Pro 首年为 {fy}，而不是 {t}。',
-      '仅限前 {n} 位客户。优惠于 2027 年 1 月 31 日截止；首年之后按正常价格计费。',
+      '仅限前 {n} 位客户。优惠于 {date}截止；首年之后按正常价格计费。',
       '加入名单不收费，也没有任何义务。开始收费时由您决定。',
     ],
     imgAlt: 'IFC Viewer Online 打开了一个模型，Health Score 面板列出需要修复的问题',
@@ -595,7 +598,7 @@ const zh: FounderCopy = {
 const ja: FounderCopy = {
   label: '創設者リスト',
   title: 'Pro は 2027 年 1 月に開始。創設者価格を今のうちに確保。',
-  body: 'メールアドレスを残すと、Pro 初年度の −{d} % を確保します。Pro は月額 {m}、年払いなら月額 {y} です。無料ビューアは無料のままです。',
+  body: 'メールアドレスを残すと、Pro 初年度の −{d} % を確保します。{limit}Pro は月額 {m}、年払いなら月額 {y} です。無料ビューアは無料のままです。',
   points: [
     'モデル間の干渉を見つけ、重要なものを判断し、BCF・CSV・HTML レポートに書き出し',
     '自社ロゴ入りの証明書を、クライアントが検証できるリンクで',
@@ -635,7 +638,7 @@ const ja: FounderCopy = {
     offerH: '創設者特典',
     offer: [
       '年払いの Pro またはプロジェクトの初年度が −{d} %。Pro なら初年度は {t} ではなく {fy} です。',
-      '先着 {n} 社まで。特典は 2027 年 1 月 31 日に終了し、2 年目以降は通常価格です。',
+      '先着 {n} 社まで。特典は {date}に終了し、2 年目以降は通常価格です。',
       '登録は無料で、何の義務もありません。課金開始時にご判断ください。',
     ],
     imgAlt: 'モデルを開いた IFC Viewer Online と、修正点を一覧表示する Health Score パネル',
@@ -656,7 +659,7 @@ const ja: FounderCopy = {
 const th: FounderCopy = {
   label: 'รายชื่อผู้ก่อตั้ง',
   title: 'Pro เปิดเดือนมกราคม 2027 เก็บราคาผู้ก่อตั้งไว้ตั้งแต่ตอนนี้',
-  body: 'ฝากอีเมลไว้ แล้วเราจะเก็บส่วนลด −{d} % ปีแรกของ Pro ไว้ให้คุณ Pro ราคา {m} ต่อเดือน หรือ {y} ต่อเดือนเมื่อจ่ายรายปี ตัวดูฟรียังคงฟรี',
+  body: 'ฝากอีเมลไว้ แล้วเราจะเก็บส่วนลด −{d} % ปีแรกของ Pro ไว้ให้คุณ {limit} Pro ราคา {m} ต่อเดือน หรือ {y} ต่อเดือนเมื่อจ่ายรายปี ตัวดูฟรียังคงฟรี',
   points: [
     'หาจุดชนระหว่างโมเดล ตัดสินว่าจุดไหนสำคัญ แล้วส่งออกเป็น BCF, CSV หรือรายงาน HTML',
     'ใบรับรองพร้อมโลโก้ของคุณ เป็นลิงก์ที่ลูกค้าตรวจสอบได้',
@@ -696,7 +699,7 @@ const th: FounderCopy = {
     offerH: 'ข้อเสนอผู้ก่อตั้ง',
     offer: [
       'ลด −{d} % ปีแรกสำหรับ Pro หรือ Project แบบรายปี สำหรับ Pro คือ {fy} ในปีแรกแทน {t}',
-      'สำหรับลูกค้า {n} รายแรก ข้อเสนอปิดวันที่ 31 มกราคม 2027 หลังปีแรกใช้ราคาปกติ',
+      'สำหรับลูกค้า {n} รายแรก ข้อเสนอปิดวันที่ {date} หลังปีแรกใช้ราคาปกติ',
       'การลงชื่อไม่มีค่าใช้จ่ายและไม่มีข้อผูกมัด เมื่อเปิดเก็บเงิน คุณเป็นผู้ตัดสินใจ',
     ],
     imgAlt: 'IFC Viewer Online เปิดโมเดลพร้อมแผง Health Score ที่แสดงสิ่งที่ต้องแก้ไข',
@@ -723,14 +726,14 @@ export const FOUNDER_COPY: Record<FounderLang, FounderCopy> = { en, es, de, fr, 
 export interface FounderBuyCopy { label: string; title: string; body: string; cta: string }
 
 export const FOUNDER_BUY: Record<FounderLang, FounderBuyCopy> = {
-  en: { label: 'Founder offer', title: '−{d} % on your first year of Pro', body: 'Paid yearly: {fy} the first year, then {t} a year. For the first {n} customers, until 31 January 2027. The free viewer stays free.', cta: 'Get Pro, paid yearly' },
-  es: { label: 'Oferta de fundador', title: '−{d} % en tu primer año de Pro', body: 'Con pago anual: {fy} el primer año y después {t} al año. Para los primeros {n} clientes, hasta el 31 de enero de 2027. El visor gratuito sigue gratis.', cta: 'Comprar Pro con pago anual' },
-  de: { label: 'Gründerangebot', title: '−{d} % im ersten Jahr Pro', body: 'Bei jährlicher Zahlung: {fy} im ersten Jahr, danach {t} pro Jahr. Für die ersten {n} Kunden, bis 31. Januar 2027. Der kostenlose Viewer bleibt kostenlos.', cta: 'Pro kaufen, jährliche Zahlung' },
-  fr: { label: 'Offre fondateur', title: '−{d} % sur votre première année de Pro', body: 'En paiement annuel : {fy} la première année, puis {t} par an. Pour les {n} premiers clients, jusqu’au 31 janvier 2027. La visionneuse gratuite le reste.', cta: 'Acheter Pro, paiement annuel' },
-  pt: { label: 'Oferta de fundador', title: '−{d} % no seu primeiro ano de Pro', body: 'Pagamento anual: {fy} no primeiro ano, depois {t} por ano. Para os primeiros {n} clientes, até 31 de janeiro de 2027. O visualizador grátis não muda.', cta: 'Comprar Pro, pagamento anual' },
-  it: { label: 'Offerta fondatore', title: '−{d} % sul tuo primo anno di Pro', body: 'Pagamento annuale: {fy} il primo anno, poi {t} l’anno. Per i primi {n} clienti, fino al 31 gennaio 2027. Il visualizzatore gratuito non cambia.', cta: 'Acquista Pro, pagamento annuale' },
-  ca: { label: 'Oferta de fundador', title: '−{d} % en el teu primer any de Pro', body: 'Pagament anual: {fy} el primer any, després {t} l’any. Per als primers {n} clients, fins al 31 de gener de 2027. El visor gratuït no canvia.', cta: 'Comprar Pro amb pagament anual' },
-  zh: { label: '创始优惠', title: 'Pro 首年 −{d} %', body: '按年付费：首年 {fy}，之后每年 {t}。限前 {n} 位客户，截至 2027 年 1 月 31 日。免费查看器继续免费。', cta: '购买 Pro（按年付费）' },
-  ja: { label: '創設者オファー', title: 'Pro 初年度が −{d} %', body: '年払い：初年度 {fy}、以降は年 {t}。先着 {n} 名、2027 年 1 月 31 日まで。無料ビューアは無料のままです。', cta: 'Pro を年払いで購入' },
-  th: { label: 'ข้อเสนอผู้ก่อตั้ง', title: 'ลด −{d} % ในปีแรกของ Pro', body: 'จ่ายรายปี: {fy} ในปีแรก จากนั้น {t} ต่อปี สำหรับลูกค้า {n} รายแรก ถึงวันที่ 31 มกราคม 2027 ตัวดูฟรียังคงฟรี', cta: 'ซื้อ Pro แบบจ่ายรายปี' },
+  en: { label: 'Founder offer', title: '−{d} % on your first year of Pro', body: 'Paid yearly: {fy} the first year, then {t} a year. For the first {n} customers, until {date}. The free viewer stays free.', cta: 'Get Pro, paid yearly' },
+  es: { label: 'Oferta de fundador', title: '−{d} % en tu primer año de Pro', body: 'Con pago anual: {fy} el primer año y después {t} al año. Para los primeros {n} clientes, hasta el {date}. El visor gratuito sigue gratis.', cta: 'Comprar Pro con pago anual' },
+  de: { label: 'Gründerangebot', title: '−{d} % im ersten Jahr Pro', body: 'Bei jährlicher Zahlung: {fy} im ersten Jahr, danach {t} pro Jahr. Für die ersten {n} Kunden, bis {date}. Der kostenlose Viewer bleibt kostenlos.', cta: 'Pro kaufen, jährliche Zahlung' },
+  fr: { label: 'Offre fondateur', title: '−{d} % sur votre première année de Pro', body: 'En paiement annuel : {fy} la première année, puis {t} par an. Pour les {n} premiers clients, jusqu’au {date}. La visionneuse gratuite le reste.', cta: 'Acheter Pro, paiement annuel' },
+  pt: { label: 'Oferta de fundador', title: '−{d} % no seu primeiro ano de Pro', body: 'Pagamento anual: {fy} no primeiro ano, depois {t} por ano. Para os primeiros {n} clientes, até {date}. O visualizador grátis não muda.', cta: 'Comprar Pro, pagamento anual' },
+  it: { label: 'Offerta fondatore', title: '−{d} % sul tuo primo anno di Pro', body: 'Pagamento annuale: {fy} il primo anno, poi {t} l’anno. Per i primi {n} clienti, fino al {date}. Il visualizzatore gratuito non cambia.', cta: 'Acquista Pro, pagamento annuale' },
+  ca: { label: 'Oferta de fundador', title: '−{d} % en el teu primer any de Pro', body: 'Pagament anual: {fy} el primer any, després {t} l’any. Per als primers {n} clients, fins al {date}. El visor gratuït no canvia.', cta: 'Comprar Pro amb pagament anual' },
+  zh: { label: '创始优惠', title: 'Pro 首年 −{d} %', body: '按年付费：首年 {fy}，之后每年 {t}。限前 {n} 位客户，截至 {date}。免费查看器继续免费。', cta: '购买 Pro（按年付费）' },
+  ja: { label: '創設者オファー', title: 'Pro 初年度が −{d} %', body: '年払い：初年度 {fy}、以降は年 {t}。先着 {n} 名、{date}まで。無料ビューアは無料のままです。', cta: 'Pro を年払いで購入' },
+  th: { label: 'ข้อเสนอผู้ก่อตั้ง', title: 'ลด −{d} % ในปีแรกของ Pro', body: 'จ่ายรายปี: {fy} ในปีแรก จากนั้น {t} ต่อปี สำหรับลูกค้า {n} รายแรก ถึงวันที่ {date} ตัวดูฟรียังคงฟรี', cta: 'ซื้อ Pro แบบจ่ายรายปี' },
 }

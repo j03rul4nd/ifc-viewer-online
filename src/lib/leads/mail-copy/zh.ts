@@ -112,8 +112,8 @@ const zh: LangPack = {
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: '汇总表：四个 IFC 文件及其 Health Score、IDS 和文件名结果，以及接收或退回按钮', caption: '四份提交对照同一份要求包：一份满足，两份未通过 IDS，一份文件名不合格。' },
       close: [
-        '这个方案增加托管项目：共享链接、版本历史和 5 个席位，每月 {{price.project.monthly}}（按年付每月 {{price.project.perMonthYearly}}）。前 10 位客户 12 个月享 30 % 折扣。',
-        '它在抢先体验中，还不出售。开放时我会带着这些条件写一封信。',
+        '这个方案增加托管项目：共享链接、版本历史和 5 个席位，每月 {{price.project.monthly}}（按年付每月 {{price.project.perMonthYearly}}）。[[founder:{{founder}}]]',
+        '它在抢先体验中，还不出售。开放时我会[[founder:带着这些条件]]写一封信。',
       ],
       ps: '附言：一个普通项目里，有多少家分包给你发模型？这个数字决定它值不值得。',
     },
@@ -133,7 +133,7 @@ const zh: LangPack = {
       image: { file: 'clash-detection-coordination-report.jpg', alt: '从查看器导出的协调报告', caption: '一份协调报告，一键导出。' },
       close: [
         '全部在你的浏览器里运行。除非你选择上传，否则文件不会上传。',
-        'Pro 在抢先体验中，还不出售。开放时我会带着创始用户条件写一封信。',
+        'Pro 在抢先体验中，还不出售。开放时我会[[founder:带着创始用户条件]]写一封信。',
       ],
       ps: '附言：什么会让你明天就为它付费？一句话就够。',
     },
@@ -155,7 +155,7 @@ const zh: LangPack = {
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: '在查看器中打开的 IFC 及其 Health Score', caption: '第一个分数没有好坏之分。它是你开始改进的那条线。' },
       close: [
         '以上全部在你的浏览器里运行。除非你选择上传，否则文件不会上传。',
-        'Pro 已为你预留；付款还没开放。开放时我会带着创始用户条件写一封信。在那之前不会再打扰。',
+        'Pro 已为你预留；付款还没开放。开放时我会[[founder:带着创始用户条件]]写一封信。在那之前不会再打扰。',
       ],
       ps: '附言：你检查模型是为了什么？回一行字，我告诉你我会先设置什么。',
     },
@@ -305,7 +305,7 @@ const zh: LangPack = {
     },
     payments_open: {
       subject: '付费方案开放了',
-      pre: '价格、创始用户条件，你不需要做任何事。',
+      pre: '价格[[founder:、创始用户条件]]，你不需要做任何事。',
       open: [
         '之前你让我在付费方案开放时写信告诉你。现在开放了。',
         '这就是我答应的那一封信。后面不会有一连串邮件。',
@@ -313,8 +313,8 @@ const zh: LangPack = {
       stepsTitle: '具体内容：',
       steps: [
         { lead: 'Pro，每月 {{price.pro.monthly}}。', text: '适合一个人。或者每年 {{price.pro.yearly}}，相当于每月 {{price.pro.perMonthYearly}}。' },
-        { lead: '项目，每月 {{price.project.monthly}}。', text: '整个公司一个价格，含所有项目和 5 个席位，分包免费。按年付每月 {{price.project.perMonthYearly}}。' },
-        { lead: '创始用户条件。', text: '项目或组织方案的前 10 位客户，12 个月享 30 % 折扣。', link: { label: '查看方案', path: '@pricing' } },
+        { lead: '项目，每月 {{price.project.monthly}}。', text: '整个公司一个价格，含所有项目和 5 个席位，分包免费。按年付每月 {{price.project.perMonthYearly}}。', link: { label: '查看方案', path: '@pricing' } },
+        { founder: true, lead: '创始用户条件。', text: '{{founder}}' },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: '汇总表：四个 IFC 文件及其 Health Score、IDS 和文件名结果，以及接收或退回按钮', caption: '四份提交对照同一份要求包：一份满足，两份未通过 IDS，一份文件名不合格。' },
       close: [

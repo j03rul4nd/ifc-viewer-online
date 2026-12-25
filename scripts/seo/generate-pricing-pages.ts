@@ -44,6 +44,7 @@ import { FEATURE_ORDER, FEATURE_PLAN, WORKSPACE_COPY } from './pricing/workspace
 import { withSiteHeader } from './landing-chrome'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
 import { COPY as SOLUTION_COPY } from './solution-landings/copy'
+import { founderClosingDay } from '../../src/lib/pricing/founder-terms'
 import { replaceSitemapBlock } from './sitemap-block'
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..')
@@ -204,7 +205,7 @@ function plans(lang: PricingLang): string {
       <p class="vat-note" data-vat>${esc(p.vat)}</p>
       <div class="cards">${CARD_PLANS.map((pl) => card(lang, pl)).join('')}
       </div>
-${!founderOfferOpen() ? '' : `      <p class="founder" data-founder>${esc(fill(c.price.founder, { n: PRICES.founder.discountPct, t: PRICES.founder.customers, m: PRICES.founder.months }))} <a href="${founderPath(lang)}" data-cta="founder_page">${esc(BUY_ONLINE ? FOUNDER_BUY[lang].label : FOUNDER_COPY[lang].more)}</a>${BUY_ONLINE ? ` · <a href="${esc(proGoUrl('year', lang))}" data-cta="founder_buy" rel="nofollow">${esc(FOUNDER_BUY[lang].cta)}</a>` : ''}</p>
+${!founderOfferOpen() ? '' : `      <p class="founder" data-founder>${esc(fill(c.price.founder, { n: PRICES.founder.discountPct, t: PRICES.founder.customers, m: PRICES.founder.months, date: founderClosingDay(lang) }))} <a href="${founderPath(lang)}" data-cta="founder_page">${esc(BUY_ONLINE ? FOUNDER_BUY[lang].label : FOUNDER_COPY[lang].more)}</a>${BUY_ONLINE ? ` · <a href="${esc(proGoUrl('year', lang))}" data-cta="founder_buy" rel="nofollow">${esc(FOUNDER_BUY[lang].cta)}</a>` : ''}</p>
 `}      <p class="soft-ask">${esc(BUY_ONLINE ? ON_SALE_COPY[lang].softAsk : FUNNEL_COPY[lang].softAsk)}</p>
     </section>`
 }
@@ -310,7 +311,7 @@ function films(lang: PricingLang): string {
 
 function storyVars(lang: PricingLang): Record<string, string> {
   const n = new Intl.NumberFormat(lang, { useGrouping: 'always' } as Intl.NumberFormatOptions)
-  return { n: n.format(RULE_COUNT), s: eur(lang, SOLIBRI_FROM_YEARLY), r: eur(lang, PRICES.report.single), p: eur(lang, PRICES.pro.monthly), d: String(PRICES.founder.discountPct), f: String(PRICES.founder.customers) }
+  return { n: n.format(RULE_COUNT), s: eur(lang, SOLIBRI_FROM_YEARLY), r: eur(lang, PRICES.report.single), p: eur(lang, PRICES.pro.monthly), d: String(PRICES.founder.discountPct), f: String(PRICES.founder.customers), date: founderClosingDay(lang) }
 }
 
 /** Real captures for the 3 scenes (public/screens/proof/, scripts/seo/proof-captures/capture.cjs). */

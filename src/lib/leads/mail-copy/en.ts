@@ -112,8 +112,8 @@ const en: LangPack = {
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Summary table with four IFC files, their Health Score, IDS and file-name results and accept or reject buttons', caption: 'Four submissions against one package: one meets it, two fail the IDS, one fails the file name.' },
       close: [
-        'The plan adds the hosted project: a shared link, version history and 5 seats, at {{price.project.monthly}} a month ({{price.project.perMonthYearly}} a month on the annual plan). The first 10 customers get 30 % off for 12 months.',
-        'It is in early access and not on sale. I will write once when it opens, with those terms.',
+        'The plan adds the hosted project: a shared link, version history and 5 seats, at {{price.project.monthly}} a month ({{price.project.perMonthYearly}} a month on the annual plan).[[founder: {{founder}}]]',
+        'It is in early access and not on sale. I will write once when it opens[[founder:, with those terms]].',
       ],
       ps: 'P.S. How many subcontractors send you models on a typical project? That number decides if this is worth it for you.',
     },
@@ -133,7 +133,7 @@ const en: LangPack = {
       image: { file: 'clash-detection-coordination-report.jpg', alt: 'Coordination report exported from the viewer', caption: 'A coordination report, exported in one click.' },
       close: [
         'All of it runs in your browser. Your files are not uploaded unless you choose to.',
-        'Pro is in early access and not on sale. I will write once when it opens, with the founder terms.',
+        'Pro is in early access and not on sale. I will write once when it opens[[founder:, with the founder terms]].',
       ],
       ps: 'P.S. What would make you pay for this tomorrow? One sentence is enough.',
     },
@@ -155,7 +155,7 @@ const en: LangPack = {
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'An IFC open in the viewer with its Health Score', caption: 'Your first score is not good or bad. It is the line you improve from.' },
       close: [
         'Everything above runs in your browser. Your files are not uploaded unless you choose to.',
-        'Pro is reserved for you; payments are not open. I will write once when they are, with the founder terms. Nothing else until then.',
+        'Pro is reserved for you; payments are not open. I will write once when they are[[founder:, with the founder terms]]. Nothing else until then.',
       ],
       ps: 'P.S. What do you check models for? Reply with one line and I will tell you what I would set up first.',
     },
@@ -305,7 +305,7 @@ const en: LangPack = {
     },
     payments_open: {
       subject: 'Paid plans are open',
-      pre: 'The prices, the founder terms, and nothing you have to do.',
+      pre: 'The prices,[[founder: the founder terms,]] and nothing you have to do.',
       open: [
         'Some time ago you asked me to write when paid plans opened. They are open now.',
         'This is the one email I promised. No sequence follows it.',
@@ -313,8 +313,8 @@ const en: LangPack = {
       stepsTitle: 'What is on the table:',
       steps: [
         { lead: 'Pro, {{price.pro.monthly}} a month.', text: 'For one person. Or {{price.pro.yearly}} a year, which is {{price.pro.perMonthYearly}} a month.' },
-        { lead: 'Project, {{price.project.monthly}} a month.', text: 'For your whole company: all projects and 5 seats included, subcontractors free. {{price.project.perMonthYearly}} a month on the annual plan.' },
-        { lead: 'Founder terms.', text: 'The first 10 customers on Project or Organization get 30 % off for 12 months.', link: { label: 'See the plans', path: '@pricing' } },
+        { lead: 'Project, {{price.project.monthly}} a month.', text: 'For your whole company: all projects and 5 seats included, subcontractors free. {{price.project.perMonthYearly}} a month on the annual plan.', link: { label: 'See the plans', path: '@pricing' } },
+        { founder: true, lead: 'Founder terms.', text: '{{founder}}' },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Summary table with four IFC files, their Health Score, IDS and file-name results and accept or reject buttons', caption: 'Four submissions against one package: one meets it, two fail the IDS, one fails the file name.' },
       close: [

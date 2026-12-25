@@ -68,7 +68,7 @@
     "secondaryMap": "See what the map does",
     "founder": {
       "title": "Founder price",
-      "offer": "Pro opens in January 2027. Leave your email and we keep −30 % on your first year for you.",
+      "offer": "Pro opens in January 2027. Leave your email and we keep −{{pct}} % on your first year for you.",
       "placeholder": "you@company.com",
       "emailLabel": "Email",
       "submit": "Keep my price",

@@ -124,7 +124,7 @@ const en: PricingCopy = {
     "yearly": "{y} / month billed yearly ({t} a year)",
     "seats": "{n} people included; invitations and roles · coming",
     "soon": "Early access: not on sale yet",
-    "founder": "Founding customers: {n}% off the first year on yearly Pro or Project. {t} places, and the offer closes on 31 January 2027. After the first year, the normal price applies."
+    "founder": "Founding customers: {n}% off the first year on yearly Pro or Project. {t} places, and the offer closes on {date}. After the first year, the normal price applies."
   },
   "groups": {
     "files": "Files and storage",
@@ -332,7 +332,7 @@ const es: PricingCopy = {
     "yearly": "{y} / mes con pago anual ({t} al año)",
     "seats": "{n} personas incluidas; invitaciones y roles · próximamente",
     "soon": "Acceso anticipado: aún no está a la venta",
-    "founder": "Clientes fundadores: un {n} % de descuento el primer año en Pro o Proyecto con pago anual. {t} plazas, y la oferta se cierra el 31 de enero de 2027. Después del primer año se aplica el precio normal."
+    "founder": "Clientes fundadores: un {n} % de descuento el primer año en Pro o Proyecto con pago anual. {t} plazas, y la oferta se cierra el {date}. Después del primer año se aplica el precio normal."
   },
   "groups": {
     "files": "Archivos y almacenamiento",
@@ -540,7 +540,7 @@ const de: PricingCopy = {
     "yearly": "{y} / Monat bei jährlicher Zahlung ({t} pro Jahr)",
     "seats": "{n} Personen inklusive; Einladungen und Rollen · demnächst",
     "soon": "Early Access: noch nicht im Verkauf",
-    "founder": "Gründerkunden: {n} % Rabatt im ersten Jahr auf Pro oder Projekt bei jährlicher Zahlung. {t} Plätze; das Angebot endet am 31. Januar 2027. Nach dem ersten Jahr gilt der normale Preis."
+    "founder": "Gründerkunden: {n} % Rabatt im ersten Jahr auf Pro oder Projekt bei jährlicher Zahlung. {t} Plätze; das Angebot endet am {date}. Nach dem ersten Jahr gilt der normale Preis."
   },
   "groups": {
     "files": "Dateien und Speicher",
@@ -748,7 +748,7 @@ const fr: PricingCopy = {
     "yearly": "{y} / mois en paiement annuel ({t} par an)",
     "seats": "{n} personnes incluses ; invitations et rôles · bientôt",
     "soon": "Accès anticipé : pas encore en vente",
-    "founder": "Clients fondateurs : {n} % de remise la première année sur Pro ou Projet en paiement annuel. {t} places, et l’offre se termine le 31 janvier 2027. Après la première année, le prix normal s’applique."
+    "founder": "Clients fondateurs : {n} % de remise la première année sur Pro ou Projet en paiement annuel. {t} places, et l’offre se termine le {date}. Après la première année, le prix normal s’applique."
   },
   "groups": {
     "files": "Fichiers et stockage",
@@ -956,7 +956,7 @@ const pt: PricingCopy = {
     "yearly": "{y} / mês no plano anual ({t} por ano)",
     "seats": "{n} pessoas incluídas; convites e funções · em breve",
     "soon": "Acesso antecipado: ainda não está à venda",
-    "founder": "Clientes fundadores: {n}% de desconto no primeiro ano no Pro ou Projeto com pagamento anual. {t} vagas, e a oferta termina em 31 de janeiro de 2027. Depois do primeiro ano aplica-se o preço normal."
+    "founder": "Clientes fundadores: {n}% de desconto no primeiro ano no Pro ou Projeto com pagamento anual. {t} vagas, e a oferta termina em {date}. Depois do primeiro ano aplica-se o preço normal."
   },
   "groups": {
     "files": "Arquivos e armazenamento",
@@ -1164,7 +1164,7 @@ const it: PricingCopy = {
     "yearly": "{y} / mese con pagamento annuale ({t} l’anno)",
     "seats": "{n} persone incluse; inviti e ruoli · in arrivo",
     "soon": "Accesso anticipato: non ancora in vendita",
-    "founder": "Clienti fondatori: {n}% di sconto il primo anno su Pro o Progetto con pagamento annuale. {t} posti, e l’offerta chiude il 31 gennaio 2027. Dopo il primo anno si applica il prezzo normale."
+    "founder": "Clienti fondatori: {n}% di sconto il primo anno su Pro o Progetto con pagamento annuale. {t} posti, e l’offerta chiude il {date}. Dopo il primo anno si applica il prezzo normale."
   },
   "groups": {
     "files": "File e archiviazione",
@@ -1372,7 +1372,7 @@ const ca: PricingCopy = {
     "yearly": "{y} / mes amb pagament anual ({t} l’any)",
     "seats": "{n} persones incloses; invitacions i rols · aviat",
     "soon": "Accés anticipat: encara no està a la venda",
-    "founder": "Clients fundadors: un {n} % de descompte el primer any a Pro o Projecte amb pagament anual. {t} places, i l’oferta es tanca el 31 de gener de 2027. Després del primer any s’aplica el preu normal."
+    "founder": "Clients fundadors: un {n} % de descompte el primer any a Pro o Projecte amb pagament anual. {t} places, i l’oferta es tanca el {date}. Després del primer any s’aplica el preu normal."
   },
   "groups": {
     "files": "Fitxers i emmagatzematge",
@@ -1580,7 +1580,7 @@ const zh: PricingCopy = {
     "yearly": "按年付费 {y} / 月（每年 {t}）",
     "seats": "含 {n} 人；邀请和角色 · 即将推出",
     "soon": "抢先体验：尚未开售",
-    "founder": "创始客户：选择年付的 Pro 或项目方案，第一年享 {n}% 折扣。名额 {t} 个，优惠于 2027 年 1 月 31 日截止。第一年之后恢复正常价格。"
+    "founder": "创始客户：选择年付的 Pro 或项目方案，第一年享 {n}% 折扣。名额 {t} 个，优惠于 {date}截止。第一年之后恢复正常价格。"
   },
   "groups": {
     "files": "文件与存储",
@@ -1788,7 +1788,7 @@ const ja: PricingCopy = {
     "yearly": "年払いで {y} / 月（年 {t}）",
     "seats": "{n} 人分を含む；招待とロール · 近日公開",
     "soon": "アーリーアクセス：まだ販売していません",
-    "founder": "創業者顧客：Pro またはプロジェクトを年払いで契約すると初年度 {n}% オフ。枠は {t} 社、2027 年 1 月 31 日で締め切ります。2 年目以降は通常価格です。"
+    "founder": "創業者顧客：Pro またはプロジェクトを年払いで契約すると初年度 {n}% オフ。枠は {t} 社、{date}で締め切ります。2 年目以降は通常価格です。"
   },
   "groups": {
     "files": "ファイルと保存",
@@ -1996,7 +1996,7 @@ const th: PricingCopy = {
     "yearly": "{y} / เดือน เมื่อชำระรายปี ({t} ต่อปี)",
     "seats": "รวม {n} คน; การเชิญและบทบาท · เร็ว ๆ นี้",
     "soon": "ทดลองใช้ก่อนเปิดตัว: ยังไม่เปิดขาย",
-    "founder": "ลูกค้าผู้ก่อตั้ง: ส่วนลด {n}% ในปีแรกสำหรับ Pro หรือโครงการแบบชำระรายปี มี {t} ที่ และข้อเสนอปิดวันที่ 31 มกราคม 2027 หลังปีแรกใช้ราคาปกติ"
+    "founder": "ลูกค้าผู้ก่อตั้ง: ส่วนลด {n}% ในปีแรกสำหรับ Pro หรือโครงการแบบชำระรายปี มี {t} ที่ และข้อเสนอปิดวันที่ {date} หลังปีแรกใช้ราคาปกติ"
   },
   "groups": {
     "files": "ไฟล์และพื้นที่เก็บ",

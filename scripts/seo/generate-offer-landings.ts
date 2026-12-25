@@ -26,6 +26,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { applyChrome } from './landing-chrome'
+import { withFounderHide } from './founder-offer'
+import { replaceSitemapBlock } from './sitemap-block'
+import { founderOfferOpen } from '../../src/lib/pricing/founder-offer'
+import { founderTerms } from '../../src/lib/pricing/founder-terms'
 import { explainerCss, explainerFigure } from '../iso/figure'
 
 /** Isometric explainers (scripts/iso) shown on an offer page. */
@@ -447,6 +451,16 @@ document.querySelectorAll('form.lead').forEach(function(form){
 /** Share of checking time the delivery check removes (labelled assumption in the copy). */
 export const ROI_SAVED_SHARE = 0.75
 
+/** The price rows; `'founder'` is the founder offer in its place, with the shared words, and nothing once it has closed. */
+function rowsOf(p: OfferCopy, l: Lang): [string, string, string, boolean?][] {
+  return p.price.rows.flatMap((r): [string, string, string, boolean?][] => {
+    if (r !== 'founder') return [r]
+    if (!founderOfferOpen()) return []
+    const f = founderTerms(l)
+    return [[f.label, f.what, f.limit, true]]
+  })
+}
+
 export function renderRaw(o: Offer, l: Lang): string {
   const p = page(o, l), ui = COPY[l].ui
   const canonical = pageUrl(o, l)
@@ -520,7 +534,7 @@ ${json(ld)}
         ${o === 'report' ? `<div class="proof">
         ${picture(hero, p.hero.alt, p.hero.cap)}
         <dl class="price-line">
-${p.price.rows.slice(0, 2).map((r) => `          <div><dt>${esc(r[0])}</dt><dd class="num">${esc(r[1])}</dd></div>`).join('\n')}
+${rowsOf(p, l).slice(0, 2).map((r) => `          <div><dt>${esc(r[0])}</dt><dd class="num">${esc(r[1])}</dd></div>`).join('\n')}
         </dl>
         </div>` : picture(hero, p.hero.alt, p.hero.cap)}
       </div>
@@ -536,7 +550,7 @@ ${stepsSection(o, l)}
 ${o === 'delivery' ? `\n${roiSection(o, l)}\n` : ''}
 ${sec(p.price.label, p.price.h2, `<div class="table-wrap"><table class="facts">
           <tbody>
-${p.price.rows.map((r) => `            <tr><th scope="row">${esc(r[0])}</th><td><strong>${esc(r[1])}</strong></td><td>${rich(r[2], l, o)}</td></tr>`).join('\n')}
+${rowsOf(p, l).map((r) => `            <tr${r[3] ? ' data-founder' : ''}><th scope="row">${esc(r[0])}</th><td><strong>${esc(r[1])}</strong></td><td>${rich(r[2], l, o)}</td></tr>`).join('\n')}
           </tbody>
         </table></div>
         <p class="after">${rich(p.price.after, l, o)}</p>`)}
@@ -585,7 +599,7 @@ function linkLabel(key: 'contractors' | 'engineering' | 'validator', l: Lang): s
 }
 
 export function render(o: Offer, l: Lang): string {
-  return applyChrome(renderRaw(o, l))
+  return applyChrome(withFounderHide(renderRaw(o, l)))
 }
 
 // ── sitemap.xml / llms.txt ────────────────────────────────────────────────────
@@ -605,12 +619,7 @@ ${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${page
 }
 
 export function updateSitemap(xml: string): string {
-  const x = xml.replace(/\r\n/g, '\n')
-  const a = x.indexOf(SITEMAP_START), b = x.indexOf(SITEMAP_END)
-  const out = a >= 0 && b > a ? x.slice(0, a).replace(/[ \t]*$/, '') + x.slice(b + SITEMAP_END.length).replace(/^\n/, '') : x
-  const block = `${SITEMAP_START}\n${sitemapBlock()}\n${SITEMAP_END}\n`
-  const core = out.indexOf('  <!-- core-landings:start')
-  return core >= 0 ? out.slice(0, core) + block + out.slice(core) : out.replace('</urlset>', `${block}</urlset>`)
+  return replaceSitemapBlock(xml.replace(/\r\n/g, '\n'), 'offer-landings', `${SITEMAP_START}\n${sitemapBlock()}\n${SITEMAP_END}\n`, { after: 'organic-pages' })
 }
 
 const LLMS_START = '<!-- offer-landings:start -->', LLMS_END = '<!-- offer-landings:end -->'

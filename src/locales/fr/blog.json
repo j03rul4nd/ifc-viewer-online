@@ -68,7 +68,7 @@
     "secondaryMap": "Voir ce que fait la carte",
     "founder": {
       "title": "Prix fondateur",
-      "offer": "Pro ouvre en janvier 2027. Laissez votre email et nous vous gardons −30 % la première année.",
+      "offer": "Pro ouvre en janvier 2027. Laissez votre email et nous vous gardons −{{pct}} % la première année.",
       "placeholder": "vous@entreprise.com",
       "emailLabel": "Email",
       "submit": "Garder mon prix",

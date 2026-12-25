@@ -68,7 +68,7 @@
     "secondaryMap": "Was die Karte kann",
     "founder": {
       "title": "Gründerpreis",
-      "offer": "Pro startet im Januar 2027. Hinterlassen Sie Ihre E-Mail und wir sichern Ihnen −30 % im ersten Jahr.",
+      "offer": "Pro startet im Januar 2027. Hinterlassen Sie Ihre E-Mail und wir sichern Ihnen −{{pct}} % im ersten Jahr.",
       "placeholder": "sie@firma.com",
       "emailLabel": "E-Mail",
       "submit": "Preis sichern",

@@ -28,6 +28,7 @@ import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { withSiteHeader } from './landing-chrome'
 import { founderOfferOpen } from '../../src/lib/pricing/founder-offer'
 import { offerText, withFounderHide, withoutOffer } from './founder-offer'
+import { founderClosingDay } from '../../src/lib/pricing/founder-terms'
 import { replaceSitemapBlock } from './sitemap-block'
 import { FILM_CSS, FILM_SCRIPT, filmFigure } from './pricing/plan-films'
 
@@ -135,7 +136,7 @@ function vars(lang: PricingLang, plan: DetailPlan): Record<string, string | numb
     p: eur(lang, plan === 'report' ? PRICES.report.single : d.monthly),
     y: eur(lang, d.perMonthYearly), t: eur(lang, d.yearly),
     q: eur(lang, PRICES.report.pack5), k: PRICES.report.keptMonths, s: PRICES.project.seats,
-    f: PRICES.founder.customers, d: PRICES.founder.discountPct, m: PRICES.founder.months,
+    f: PRICES.founder.customers, d: PRICES.founder.discountPct, m: PRICES.founder.months, date: founderClosingDay(lang),
   }
 }
 const fill = (s: string, v: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? `{${k}}`))

@@ -55,9 +55,9 @@ describe('lifecycle mails', () => {
   })
 
   it('payments_open states the catalogue prices', () => {
-    const t = renderLeadMail('payments_open', 'en', O).text
+    const t = renderLeadMail('payments_open', 'en', { ...O, now: new Date('2027-01-10T09:00:00Z') }).text
     const P = PRICES, e = (n: number) => formatEur(n, 'en')
-    for (const s of [e(P.pro.monthly), e(P.pro.yearly), e(P.project.monthly), e(P.project.perMonthYearly), '30 %', '12 months', 'first 10']) expect(t).toContain(s)
+    for (const s of [e(P.pro.monthly), e(P.pro.yearly), e(P.project.monthly), e(P.project.perMonthYearly), '30 %', 'first year', 'first 50 purchases']) expect(t).toContain(s)
   })
 
   it('account letters say sync is on and files are uploaded only by choice', () => {

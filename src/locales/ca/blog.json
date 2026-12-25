@@ -68,7 +68,7 @@
     "secondaryMap": "Veure què fa el mapa",
     "founder": {
       "title": "Preu de fundador",
-      "offer": "Pro obre el gener de 2027. Deixa el teu correu i et guardem −30 % el primer any.",
+      "offer": "Pro obre el gener de 2027. Deixa el teu correu i et guardem −{{pct}} % el primer any.",
       "placeholder": "tu@empresa.com",
       "emailLabel": "Correu",
       "submit": "Guardar el meu preu",

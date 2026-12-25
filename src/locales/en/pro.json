@@ -133,7 +133,6 @@
     "proofBrowser": "Runs in your browser",
     "proofLocal": "Files stay on your device unless you send them",
     "proofIds": "IDS 1.0 checks",
-    "founder": "Founder price from January 2027: {{pct}} % off the first year on yearly plans.",
     "founderLink": "See plans and prices",
     "hint": "Your account lives behind the Account button in the viewer toolbar.",
     "dashboardLink": "Open your dashboard"

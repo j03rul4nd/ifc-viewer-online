@@ -205,7 +205,7 @@ const en: DetailCopy = {
         { q: 'Does the price go up with each project?', a: 'No. {p} a month covers your whole company, with all its projects. The {s} seats are shared between them, and so is the storage (coming). Checks in the browser have no limit.' },
         { q: 'Do subcontractors need an account?', a: 'No. They open your requirements link and check the file in their browser. They never pay and do not count as seats.' },
         { q: 'Can I use my own IDS?', a: 'Yes. Import any IDS 1.0 file or write the requirements in the editor; the free viewer already checks IDS in your browser.' },
-        { q: 'Is there a launch offer?', a: 'Founding customers get {d}% off the first year on yearly billing, for Pro and Project. {f} places; the offer closes on 31 January 2027.' },
+        { q: 'Is there a launch offer?', a: 'Founding customers get {d}% off the first year on yearly billing, for Pro and Project. {f} places; the offer closes on {date}.' },
         { q: 'When can I start?', a: 'Project starts as a guided pilot, with a call. Leave your email and we set it up with you.' },
       ],
     },

@@ -4579,8 +4579,6 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
   </url>
   <!-- terrain-landing:end -->
-  <!-- offer-landings:start (scripts/seo/generate-offer-landings.ts) -->
-  <!-- offer-landings:end -->
   <!-- organic-pages:start (scripts/seo/generate-organic-pages.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/ifc-sample-files/</loc>

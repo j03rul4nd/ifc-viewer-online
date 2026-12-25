@@ -68,7 +68,7 @@
     "secondaryMap": "Vedi cosa fa la mappa",
     "founder": {
       "title": "Prezzo fondatore",
-      "offer": "Pro apre a gennaio 2027. Lascia la tua email e ti teniamo il −30 % per il primo anno.",
+      "offer": "Pro apre a gennaio 2027. Lascia la tua email e ti teniamo il −{{pct}} % per il primo anno.",
       "placeholder": "tu@azienda.com",
       "emailLabel": "Email",
       "submit": "Tieni il mio prezzo",

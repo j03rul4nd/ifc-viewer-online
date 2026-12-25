@@ -18,7 +18,7 @@ describe('blog founder block', () => {
     const f = blog(lang).cta.founder
     for (const k of KEYS) expect(typeof f[k] === 'string' && f[k].length > 0, `${lang}.${k}`).toBe(true)
     expect(f.offer).toMatch(/2027/)
-    expect(f.offer).toMatch(/30\s?%/)
+    expect(f.offer).toContain('{{pct}} %')
     expect(f.price).toContain('{{price}}')
     expect(f.price).not.toMatch(/\d/)
   })

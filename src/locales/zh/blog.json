@@ -68,7 +68,7 @@
     "secondaryMap": "看看地图能做什么",
     "founder": {
       "title": "创始价",
-      "offer": "Pro 将于 2027 年 1 月推出。留下邮箱，我们为您保留首年 −30 % 的优惠。",
+      "offer": "Pro 将于 2027 年 1 月推出。留下邮箱，我们为您保留首年 −{{pct}} % 的优惠。",
       "placeholder": "you@company.com",
       "emailLabel": "邮箱",
       "submit": "保留我的价格",

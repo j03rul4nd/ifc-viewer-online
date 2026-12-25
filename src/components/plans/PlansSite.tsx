@@ -8,7 +8,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { Check, Clock, ArrowRight } from 'lucide-react'
-import { PLAN_DEFS, ADDONS, FOUNDER_OFFER, RECEPTION_UNLIMITED_EUR, planDef } from '../../lib/plans/plans'
+import { PLAN_DEFS, ADDONS, RECEPTION_UNLIMITED_EUR, planDef } from '../../lib/plans/plans'
 import { PAID_FEATURE_DEFS, INTEGRATIONS, featuresForPlan } from '../../lib/plans/features'
 import { PRO_CONVERT_MAX_MB, PRO_CONVERT_PER_MONTH, proConversionLive } from '../../lib/plans/conversion-limits'
 import { quoteApiChecks } from '../../lib/plans/api-cost'
@@ -17,6 +17,7 @@ import type { FeatureStatus, PaidFeatureDef, PlanDef, PlanKey } from '../../lib/
 import { trackPricingIntent } from '../../lib/analytics'
 import { PRICES } from '../../lib/pricing/plans'
 import { founderOfferOpen } from '../../lib/pricing/founder-offer'
+import { founderTerms } from '../../lib/pricing/founder-terms'
 import NotifyMeForm from '../pricing/NotifyMeForm'
 import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
 import { proGoUrl } from '../../lib/billing/billing-paths'
@@ -146,7 +147,7 @@ function Overview() {
         })}
       </div>
       <p className="text-[12.5px] text-[var(--text-dim)] mt-5">
-        {founderOfferOpen() && <>Founding customers: {Math.round(FOUNDER_OFFER.discount * 100)}% off the first year on yearly Pro or Project, for the first {FOUNDER_OFFER.seats} customers, until 31 January 2027. </>}Building on top of us? <a href={hrefOf('api')} className="underline">API from {EUR(planDef('developer').monthlyEur ?? 0)} a month</a>.
+        {founderOfferOpen() && <>{founderTerms('en').label}: {founderTerms('en').full}{' '}</>}Building on top of us? <a href={hrefOf('api')} className="underline">API from {EUR(planDef('developer').monthlyEur ?? 0)} a month</a>.
       </p>
 
       <h2 className="text-[18px] font-semibold mt-14 mb-3">The workspace, in early access</h2>

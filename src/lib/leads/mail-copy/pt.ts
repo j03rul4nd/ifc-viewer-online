@@ -112,8 +112,8 @@ const pt: LangPack = {
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Tabela-resumo com quatro arquivos IFC, o seu Health Score, os resultados do IDS e do nome de arquivo e botões de aceitar ou rejeitar', caption: 'Quatro envios contra um pacote: um cumpre, dois falham no IDS e um falha no nome do arquivo.' },
       close: [
-        'O plano acrescenta o projeto alojado: link partilhado, histórico de versões e 5 lugares, por {{price.project.monthly}} por mês ({{price.project.perMonthYearly}} por mês no anual). Os 10 primeiros clientes têm 30 % de desconto durante 12 meses.',
-        'Está em acesso antecipado e não está à venda. Escrevo uma vez quando abrir, com essas condições.',
+        'O plano acrescenta o projeto alojado: link partilhado, histórico de versões e 5 lugares, por {{price.project.monthly}} por mês ({{price.project.perMonthYearly}} por mês no anual).[[founder: {{founder}}]]',
+        'Está em acesso antecipado e não está à venda. Escrevo uma vez quando abrir[[founder:, com essas condições]].',
       ],
       ps: 'P.S. Quantos subempreiteiros lhe enviam modelos num projeto normal? Esse número decide se compensa.',
     },
@@ -133,7 +133,7 @@ const pt: LangPack = {
       image: { file: 'clash-detection-coordination-report.jpg', alt: 'Relatório de coordenação exportado do visualizador', caption: 'Um relatório de coordenação, exportado num clique.' },
       close: [
         'Tudo corre no seu navegador. Os seus ficheiros não são carregados, a não ser que o escolha.',
-        'O Pro está em acesso antecipado e não está à venda. Escrevo uma vez quando abrir, com as condições de fundador.',
+        'O Pro está em acesso antecipado e não está à venda. Escrevo uma vez quando abrir[[founder:, com as condições de fundador]].',
       ],
       ps: 'P.S. O que o faria pagar por isto amanhã? Uma frase chega.',
     },
@@ -155,7 +155,7 @@ const pt: LangPack = {
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'Um IFC aberto no visualizador com o seu Health Score', caption: 'A primeira pontuação não é boa nem má. É a linha a partir da qual melhora.' },
       close: [
         'Tudo isto corre no seu navegador. Os seus ficheiros não são carregados, a não ser que o escolha.',
-        'O Pro fica reservado para si; os pagamentos não estão abertos. Escrevo uma vez quando estiverem, com as condições de fundador. Mais nada até lá.',
+        'O Pro fica reservado para si; os pagamentos não estão abertos. Escrevo uma vez quando estiverem[[founder:, com as condições de fundador]]. Mais nada até lá.',
       ],
       ps: 'P.S. Para que verifica modelos? Responda com uma linha e digo-lhe o que configuraria primeiro.',
     },
@@ -305,7 +305,7 @@ const pt: LangPack = {
     },
     payments_open: {
       subject: 'Os planos pagos já abriram',
-      pre: 'Os preços, as condições de fundador e nada que tenha de fazer.',
+      pre: 'Os preços[[founder:, as condições de fundador]] e nada que tenha de fazer.',
       open: [
         'Há algum tempo pediu-me que lhe escrevesse quando os planos pagos abrissem. Já abriram.',
         'Este é o único email que prometi. Não vem nenhuma sequência atrás.',
@@ -313,8 +313,8 @@ const pt: LangPack = {
       stepsTitle: 'O que há:',
       steps: [
         { lead: 'Pro, {{price.pro.monthly}} por mês.', text: 'Para uma pessoa. Ou {{price.pro.yearly}} por ano, que são {{price.pro.perMonthYearly}} por mês.' },
-        { lead: 'Projeto, {{price.project.monthly}} por mês.', text: 'Para toda a empresa: todos os projetos e 5 lugares incluídos, subempreiteiros grátis. {{price.project.perMonthYearly}} por mês no anual.' },
-        { lead: 'Condições de fundador.', text: 'Os 10 primeiros clientes de Projeto ou Organização têm 30 % de desconto durante 12 meses.', link: { label: 'Ver os planos', path: '@pricing' } },
+        { lead: 'Projeto, {{price.project.monthly}} por mês.', text: 'Para toda a empresa: todos os projetos e 5 lugares incluídos, subempreiteiros grátis. {{price.project.perMonthYearly}} por mês no anual.', link: { label: 'Ver os planos', path: '@pricing' } },
+        { founder: true, lead: 'Condições de fundador.', text: '{{founder}}' },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Tabela-resumo com quatro arquivos IFC, o seu Health Score, os resultados do IDS e do nome de arquivo e botões de aceitar ou rejeitar', caption: 'Quatro envios contra um pacote: um cumpre, dois falham no IDS e um falha no nome do arquivo.' },
       close: [
