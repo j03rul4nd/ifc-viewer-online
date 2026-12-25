@@ -55,6 +55,9 @@ it('what came with a version is still new in it when another discipline sends on
   // Read from Architecture, against its v1; from Structure, against its own: that wall was there already.
   const [a, s] = [await open.trendOf(ALL, last, 'A2'), await open.trendOf(ALL, last, 'S2')]
   expect([a.now.map((x) => x.state), a.against?.label]).toEqual([['same', 'new'], 'v1']); expect(s.now.map((x) => x.state)).toEqual(['same', 'same'])
+  // The pipes have only their first version: nothing was "there before" it, nor is new since.
+  const three = P(...ALL.deliveries, dl('M', 1)), whole = { ...last, sides: [...last.sides, side('M1')] }
+  expect((await open.trendOf(three, whole, 'M1')).now.map((x) => x.why)).toEqual(['first-run', 'first-run'])
 })
 
 describe('a placement that is taken off', () => {
