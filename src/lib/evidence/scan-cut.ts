@@ -87,16 +87,21 @@ export const cellOf = (w: number, h: number, most = 3000): number => Math.max(0.
 /** Second reading: of each point of the plan, in which slabs of the cut there is something. */
 export class CutGrid implements PointConsumer {
   readonly w: number; readonly h: number; readonly cell: number; readonly slabs: Uint16Array; hit = 0
+  /** Where its floor was seen, a cell of 25 cm each: the scan went by there. */
+  private readonly seen = new Set<number>()
   constructor(readonly k: number, readonly up: UpAxis, readonly floor: number, readonly box: { x0: number; y0: number; x1: number; y1: number }, most?: number) {
     this.cell = cellOf(box.x1 - box.x0, box.y1 - box.y0, most); this.w = Math.max(1, Math.ceil((box.x1 - box.x0) / this.cell)); this.h = Math.max(1, Math.ceil((box.y1 - box.y0) / this.cell)); this.slabs = new Uint16Array(this.w * this.h)
   }
   push(x: number, y: number, z: number): void {
     const [a, b, c] = upright(x, y, z, this.up, this.k), s = Math.floor((c - this.floor - CUT.from) / CUT.slab + 1e-9)
+    if (Math.abs(c - this.floor) <= 0.1) { this.seen.add(Math.floor((a - this.box.x0) / GROUND_M) * 1e5 + Math.floor((this.box.y1 - b) / GROUND_M)); return }
     if (!(s >= 0 && s < SLABS)) return
     const i = Math.floor((a - this.box.x0) / this.cell), j = Math.floor((this.box.y1 - b) / this.cell); if (i < 0 || j < 0 || i >= this.w || j >= this.h) return
     this.hit++; this.slabs[j * this.w + i] |= 1 << s
   }
+  ground(): Float32Array { return Float32Array.from([...this.seen].flatMap((k) => [this.box.x0 + (Math.floor(k / 1e5) + 0.5) * GROUND_M, this.box.y1 - ((k % 1e5) + 0.5) * GROUND_M])) }
 }
+export const GROUND_M = 0.25
 export const SLABS = Math.round((CUT.to - CUT.from) / CUT.slab)
 /** Two by two, until each point of a wall has some company: a scan with few points is drawn thicker, not fainter. */
 export function thicker(g: Pick<CutGrid, 'w' | 'h' | 'cell' | 'slabs'>): Pick<CutGrid, 'w' | 'h' | 'cell' | 'slabs'> {
@@ -108,10 +113,11 @@ export function thicker(g: Pick<CutGrid, 'w' | 'h' | 'cell' | 'slabs'>): Pick<Cu
   }
   return at
 }
-/** x, y in metres of what stands: there is something in most of the slabs. */
+/** x, y in metres of what stands: there is something in most of the slabs. Of the walls that were seen worse, fewer slabs are enough: what is asked is what half of all that stands can give, or a corner where somebody stopped would be the only one that counts. */
 export function standing(g: Pick<CutGrid, 'w' | 'h' | 'cell' | 'slabs'>, box: { x0: number; y1: number }): Float32Array {
-  for (const least of [6, 5, 4, 3]) { const out: number[] = []; for (let j = 0; j < g.h; j++) for (let i = 0; i < g.w; i++) if (bits(g.slabs[j * g.w + i]) >= least) out.push(box.x0 + (i + 0.5) * g.cell, box.y1 - (j + 0.5) * g.cell); if (out.length > 600 || least === 3) return Float32Array.from(out) }
-  return new Float32Array(0)
+  const of = (least: number): { at: number[]; long: number } => { const at: number[] = [], squares = new Set<number>(), r = Math.max(1, Math.round(0.1 / g.cell)); for (let j = 0; j < g.h; j++) for (let i = 0; i < g.w; i++) if (bits(g.slabs[j * g.w + i]) >= least) { at.push(box.x0 + (i + 0.5) * g.cell, box.y1 - (j + 0.5) * g.cell); squares.add(Math.floor(j / r) * g.w + Math.floor(i / r)) } return { at, long: squares.size } }
+  const all = of(3); for (const least of [6, 5, 4]) { const x = of(least); if (x.at.length > 600 && x.long >= all.long / 2) return Float32Array.from(x.at) }
+  return Float32Array.from(all.at)
 }
 const bits = (n: number): number => { let c = 0; for (; n; n &= n - 1) c++; return c }
 

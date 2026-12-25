@@ -29,6 +29,11 @@ export function along(lines: ArrayLike<number>, o: XY, step = 0.1): Float64Array
 }
 const thin = (p: ArrayLike<number>, most: number): number[] => { const n = p.length / 2, k = Math.max(1, n / most), out: number[] = []; for (let i = 0; i < n; i += k) { const j = Math.floor(i) * 2; out.push(p[j], p[j + 1]) } return out }
 
+/** One for every 5 cm: where somebody stood longer there are many more points, and a wall is not worth more for that. */
+function evenly(p: ArrayLike<number>): number[] {
+  const at = new Map<string, [number, number, number]>(); for (let i = 0; i < p.length; i += 2) { const k = `${Math.floor(p[i] / 0.05)}|${Math.floor(p[i + 1] / 0.05)}`, c = at.get(k); if (c) { c[0] += p[i]; c[1] += p[i + 1]; c[2]++ } else at.set(k, [p[i], p[i + 1], 1]) }
+  return [...at.values()].flatMap(([x, y, n]) => [x / n, y / n])
+}
 /** Which parts of the plan have a line near, in small squares. */
 class Near {
   readonly w: number; readonly h: number; private readonly on: Uint8Array
@@ -49,8 +54,8 @@ const turned = (p: ArrayLike<number>, a: number): Float64Array => { const c = Ma
  * `walls`: x, y of what stands in the scan, in metres. Null: too little of it, or
  * no place that is clearly the one. A floor with equal bays has several, and says so with null.
  */
-export function fitScan(walls: ArrayLike<number>, floor: { lines: ArrayLike<number>; origin: XY }): ScanFit | null {
-  if (walls.length < FEW * 2 || floor.lines.length < 16) return null
+export function fitScan(all: ArrayLike<number>, floor: { lines: ArrayLike<number>; origin: XY }): ScanFit | null {
+  const walls = evenly(all); if (walls.length < FEW * 2 || floor.lines.length < 16) return null
   const plan = along(floor.lines, floor.origin), [a, b, c, d] = box(plan), few = thin(walls, 700), many = thin(walls, 6000), size = box(few), reach = Math.hypot(size[2] - size[0], size[3] - size[1])
   // Two hundred metres in squares of 20 cm, with room for a scan that only touches the edge.
   if (c - a > 600 || d - b > 600) return null

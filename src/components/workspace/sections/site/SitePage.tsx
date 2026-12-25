@@ -184,7 +184,7 @@ export default function SitePage({ project }: { project: Project }) {
   /** Of each sheet, the version of today, or the one of the visit that is looked at. */
   const chains = useMemo((): Chain[] => chainsOf(allLaid.filter((o) => o.storey === floor?.key)).map((all) => { const { o, doubt, who } = validOn(all, seenDay ?? todayIs()); return { all, now: o, doubt, who } }), [allLaid, floor?.key, seenDay])
   const [facing, setFacing] = useState<{ a: Over; b: Over } | null>(null), [cut, setCut] = useState(0.5), faced = useMemo(() => (facing && [facing.a, facing.b].every((o) => allLaid.some((x) => x.id === o.id) && o.storey === floor?.key) ? [facing.a, facing.b].map((o) => ({ ...o, on: true })) : NO_OVERS), [facing, allLaid, floor?.key]), two = useSheets(faced)
-  const here = useMemo(() => (faced.length ? NO_OVERS : chains.map((c) => c.now)), [chains, faced]), { sheets, gone, coming } = useSheets(here), built = useBuilt(here, floor ? planOf(floor) : null)
+  const here = useMemo(() => (faced.length ? NO_OVERS : chains.map((c) => c.now)), [chains, faced]), { sheets, gone, coming } = useSheets(here), built = useBuilt(here, floor ? planOf(floor) : null, (o) => { const all = chains.find((c) => c.now.id === o.id)?.all ?? [], i = all.findIndex((x) => x.id === o.id); return i > 0 ? all[i - 1] : null })
   // A level with nothing of a model on it is as big as its sheets.
   const ofModel = useMemo(() => (floor ? planOf(floor) : null), [floor, planOf]), plan = useMemo(() => (ofModel && !ofModel.lines.length && floor ? sheetPlan(floor, sheets) ?? ofModel : ofModel), [ofModel, floor, sheets]), paperOnly = !!plan && plan !== ofModel
   const wall = q.get('wall'), photo = q.get('photo'), spot = q.get('spot'), room = q.get('room'), join = q.get('join'), open = photo ? known.get(photo) : undefined
@@ -317,7 +317,8 @@ export default function SitePage({ project }: { project: Project }) {
     if (old && on) {
       const now = old.page === 1 ? got.paper : await paperOf(got.id, f.name, old.page), was = await paperOf(old.proof, old.name, old.page), same = typeof now === 'object' && typeof was === 'object' && !old.tilt ? inherit(old.pairs, was.lines, now.lines, planOf(on)) : null
       if (same) { await follow(old, { id: crypto.randomUUID(), proof: got.id, name: f.name, page: old.page, pairs: same.pairs, storey: old.storey, d: site.versions[0]?.id ?? '', opacity: old.opacity, on: old.on, doc: docOf(old), ...dated(f.name), at: new Date().toISOString(), by: loadPerson() }, same.share); return }
-      if (old.storey === floor?.key) { const there = typeof now === 'object'; setLaying({ id: null, proof: got.id, name: f.name, page: there ? old.page : 1, pairs: there ? old.pairs : [], tilt: there ? old.tilt : undefined, doc: docOf(old) }); return }
+      if (old.storey === floor?.key) { // Each scan has its own zero: where the one before went says nothing, and it finds its place by its walls.
+        const there = typeof now === 'object' && !now.scan; setLaying({ id: null, proof: got.id, name: f.name, page: typeof now === 'object' ? old.page : 1, pairs: there ? old.pairs : [], tilt: there ? old.tilt : undefined, doc: docOf(old) }); return }
     }
     const like = namedIn(f.name, floors); if (like && like.key !== floor?.key) ask({ floor: like.key }, true)
     const used = new Set(allLaid.flatMap((o) => (o.proof === got.id ? [o.page] : []))), pages = typeof got.paper === 'object' ? got.paper.pages : 1

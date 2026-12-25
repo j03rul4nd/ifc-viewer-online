@@ -13,7 +13,7 @@ const STANDS = /WALL|COLUMN|CURTAIN|PIER/i
 export interface Face { /** Metres from the line of the plan to what is built, and which way. */ off: number; dx: number; dy: number; /** How much of the face was seen, 0 to 1. */ seen: number; metres: number; at: { x: number; y: number } }
 export interface Against { g: string; faces: Face[]; /** The face of which most was seen. The farthest one is often the back of the wall, that nobody could scan. */ main: Face }
 
-class Points {
+export class Points {
   private readonly at = new Map<number, number[]>()
   constructor(readonly p: ArrayLike<number>, readonly step = 0.1) { for (let i = 0; i < p.length; i += 2) { const k = this.key(p[i], p[i + 1]); const l = this.at.get(k); if (l) l.push(i); else this.at.set(k, [i]) } }
   private key(x: number, y: number): number { return Math.floor(x / this.step) * 1e7 + Math.floor(y / this.step) }

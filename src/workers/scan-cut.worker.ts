@@ -8,7 +8,7 @@ import { CutGrid, inkOf, standing, Survey, thicker, type ScanFacts } from '../li
 import { fitScan, type ScanFit } from '../lib/evidence/scan-fit'
 
 export type ScanIn = { type: 'cut'; file: Blob; name: string; page: number } | { type: 'fit'; walls: Float32Array; lines: Float32Array; origin: readonly [number, number] }
-export type ScanOut = { type: 'progress'; f: number } | { type: 'cut'; w: number; h: number; ink: Uint8ClampedArray; tall: number; facts: ScanFacts; walls: Float32Array } | { type: 'fit'; fit: ScanFit | null } | { type: 'error'; why: 'no-floor' | 'broken' | 'not-one'; message: string }
+export type ScanOut = { type: 'progress'; f: number } | { type: 'cut'; w: number; h: number; ink: Uint8ClampedArray; tall: number; facts: ScanFacts; walls: Float32Array; ground: Float32Array } | { type: 'fit'; fit: ScanFit | null } | { type: 'error'; why: 'no-floor' | 'broken' | 'not-one'; message: string }
 const post = (m: ScanOut, move: Transferable[] = []): void => (self as unknown as Worker).postMessage(m, move)
 /** More than these are not needed to draw a wall, and take minutes. */
 const MOST = 30_000_000
@@ -27,7 +27,7 @@ async function cut(blob: Blob, name: string, page: number): Promise<void> {
   if (floor === undefined) { post({ type: 'error', why: 'no-floor', message: '' }); return }
   const box = survey.box(up), b = await open(), grid = new CutGrid(k, up, floor, box); await pass(b.r, grid, 0.5)
   const g = thicker(grid), ink = inkOf(g), walls = standing(g, box), all = a.h.declaredCount
-  post({ type: 'cut', w: g.w, h: g.h, ink, tall: (g.h * g.cell) / (g.w * g.cell), walls, facts: { wide: g.w * g.cell, x0: box.x0, y1: box.y1, floors, up, sureUp: f.upAxisSource === 'declared', unit: f.unitSource === 'declared' ? 'said' : small ? 'mm' : 'm', points: read, some: !!a.r.thinned || (all !== null && read < all * 0.98) } }, [ink.buffer, walls.buffer])
+  post({ type: 'cut', w: g.w, h: g.h, ink, tall: (g.h * g.cell) / (g.w * g.cell), walls, ground: grid.ground(), facts: { wide: g.w * g.cell, x0: box.x0, y1: box.y1, floors, up, sureUp: f.upAxisSource === 'declared', unit: f.unitSource === 'declared' ? 'said' : small ? 'mm' : 'm', points: read, some: !!a.r.thinned || (all !== null && read < all * 0.98) } }, [ink.buffer, walls.buffer])
 }
 
 self.onmessage = (e: MessageEvent<ScanIn>): void => {
