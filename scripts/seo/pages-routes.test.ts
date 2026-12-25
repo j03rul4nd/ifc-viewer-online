@@ -277,6 +277,7 @@ describe('the 404 page', () => {
       'door', // /workspace: what is behind its switch
       'join', 'report', 'stack', 'walk', // /workspace: the site, floor by floor
       'at', 'fits', 'floor', 'photo', 'room', 'spot', 'wall', // /workspace: the site
+      'round', 'these', 'to', // /workspace: a round, and what a message or a comparison points to
     ]
     const names = new Set<string>()
     // git finds the files: reading all of src/ took half a minute on a cold disk.
