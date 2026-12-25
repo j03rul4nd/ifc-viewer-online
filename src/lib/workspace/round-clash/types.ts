@@ -115,7 +115,7 @@ export interface ClashRun {
   /** Together they cover every crossing in `clashes`, once each. */
   causes: ClashCause[]
   /** What was not measured. Shown whenever there is any: 0 clashes means nothing without it. */
-  notChecked: Array<{ side: ClashSide; why: 'no-file' | 'too-big' | 'unreadable' }>
+  notChecked: Array<{ side: ClashSide; why: 'no-file' | 'too-big' | 'unreadable' | /** Not of its real size: everything in it would cross everything. */ 'units' }>
   /** Elements that should have been measured and have no shape. */
   noShape: number
   /** The same ones by class. Absent in the runs made before it was kept. */

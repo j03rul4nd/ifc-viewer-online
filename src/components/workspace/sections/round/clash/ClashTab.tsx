@@ -71,7 +71,7 @@ export function Progress({ job, onStop }: { job: Job; onStop: () => void }) {
 function Limits({ run }: { run: ClashRun }) {
   const c = useC(), tr = useClashT(), sides = [...run.sides, ...run.notChecked.map((x) => x.side)], name = named(sides, tr), n = leftOut(run), all = verdictOf(run) === 'apart'
   const loud = [
-    ...run.notChecked.map(({ side, why }) => c(why === 'no-file' ? 'The file of {{name}} is not in this browser.' : why === 'too-big' ? '{{name}} is too big for this computer.' : '{{name}} could not be read.', { name: name(side) })),
+    ...run.notChecked.map(({ side, why }) => c(why === 'no-file' ? 'The file of {{name}} is not in this browser.' : why === 'too-big' ? '{{name}} is too big for this computer.' : why === 'units' ? '{{name}} is not of its real size, so it was not measured: its unit of length is wrong.' : '{{name}} could not be read.', { name: name(side) })),
     ...(run.steel ?? []).map(({ d, n }) => c('The reinforcement of {{name}} was not measured ({{n}}): with it, the model does not fit in this computer. The concrete around it was.', { name: name(run.sides[d]), n: fmtInt(n) })),
     ...(all ? [] : run.apart ?? []).map(([a, b]) => c('{{list}} do not meet anywhere. That there are no clashes between them says nothing.', { list: listText(tr.lang, [name(run.sides[a]), name(run.sides[b])]) })),
   ]

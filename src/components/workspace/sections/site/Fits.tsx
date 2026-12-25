@@ -66,8 +66,8 @@ export default function Fits({ project, models, lang, open = false, onSay, onUnd
     {cards.map((s) => {
       const p = s.position, m = s.fit?.move
       return (
-        <section key={s.d.id} data-testid="site-fit" data-say={s.standing === 'ask' && !told(s) ? 'ask' : s.fit!.say} aria-label={name(s.d)} className="mb-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[14px] leading-snug">
-          {s.standing === 'ask' && p && !told(s) ? <>
+        <section key={s.d.id} data-testid="site-fit" data-say={s.standing === 'ask' && !told(s) && s.fit!.say !== 'units' ? 'ask' : s.fit!.say} aria-label={name(s.d)} className="mb-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[14px] leading-snug">
+          {s.standing === 'ask' && p && !told(s) && s.fit!.say !== 'units' ? <>
             <p>{still(p) ? (s.blind ? t('{{who}} said that {{b}} was in its place in {{old}}. That version cannot be read here, so it is not known if the same is true of {{label}}.', { who: p.by || t('Somebody'), b: name(s.d), old: labelOf(project, p.from) ?? t('a version that is not here any more'), label: s.d.label }) : t('{{who}} said that {{b}} was in its place in {{old}}. {{label}} is written in another way.', { who: p.by || t('Somebody'), b: name(s.d), old: labelOf(project, p.from) ?? t('a version that is not here any more'), label: s.d.label })) : t('{{b}} has a new version, and it is not known if the correction of {{old}} is still good: {{how}}.', { b: name(s.d), old: labelOf(project, p.from) ?? t('a version that is not here any more'), how: how(p) })}</p>
             <div className="mt-2.5 flex flex-wrap gap-2">{!still(p) && <Primary className={tall} onClick={() => put(s.d, p, p.why, t('{{b}} keeps its correction', { b: name(s.d) }))}>{t('Use the same')}</Primary>}<Quiet className={tall} onClick={() => inPlace(s)}>{t('Leave it as in its file')}</Quiet></div>
           </> : s.spare && p ? <>
