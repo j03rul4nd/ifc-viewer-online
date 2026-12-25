@@ -55,6 +55,12 @@ describe('one of them moved whole since the version before', () => {
     // One that is good stays, and one that is good for nobody is not left over.
     expect(at(seat({ A: [put(ARC, { dx: 3 })], S: [STR] }, [{ ...N, dx: 3, stream: 'S', from: 'S1', why: 'columns' }]), 'S1').spare).toBeUndefined(); expect(at(seat({ A: [ARC], S: [put(STR, { dx: 9 })] }, [{ ...N, dx: 3, stream: 'S', from: 'S1', why: 'columns' }]), 'S1').spare).toBeUndefined()
   })
+  it('moved by hand in the viewer: nobody has said that it goes there, until somebody does', () => {
+    const moved = (why: string): Seated => seat({ A: [ARC], M: [MEP] }, [{ ...N, dx: 2, stream: 'M', from: 'M1', why }]), at_ = (why: string) => at(moved(why), 'M1')
+    expect([at_('viewer').fit!.say, inPlace(at_('viewer')), inPlace(at_('seen')), inPlace(at_('by-hand'))]).toEqual(['unknown', false, true, true])
+    // Where the files say that it fits, nobody has to say it.
+    expect(inPlace(at(seat({ A: [ARC], S: [put(STR, { dx: -2 })] }, [{ ...N, dx: 2, stream: 'S', from: 'S1', why: 'viewer' }]), 'S1'))).toBe(true)
+  })
   it('once it is put back it fits, and what it was is not said any more', () => {
     const s = seat({ A: [ARC, put(ARC, { dz: 120.5 })], S: [STR] }, [{ ...N, stream: 'A', from: 'A2', why: 'x', dz: -120.5 }]); expect(s.say).toEqual({ A2: 'fits', S1: 'measure' }); expect(at(s, 'A2').strayed).toBeUndefined()
   })

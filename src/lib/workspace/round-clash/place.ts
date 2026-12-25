@@ -35,6 +35,11 @@ export function reseat(r: ClashRun, now: Signs): ClashRun {
   const kept = again.get(r) ?? new Map<string, ClashRun>(), key = JSON.stringify(seats), out = kept.get(key) ?? { ...r, seats }
   again.set(r, kept.set(key, out)); return out
 }
+/** How the models of a search sit today, when they are not where they were then: that one is out of its place now is worth more than what was found when it was not. */
+export function seatsToday(r: Seated, now: Signs): ClashSeat[] | undefined {
+  const l = r.sides.map((s) => now.seats?.get(s.deliveryId)); if (!l.every((n) => !!n)) return undefined
+  return l.map((n) => { const { withId, ...x } = n!, w = r.sides.findIndex((y) => y.deliveryId === withId); return { ...x, ...(w >= 0 ? { with: w } : {}) } })
+}
 /** It is known that it is not in its place, and not only that nobody knows. */
 export const isOut = (s: ClashSeat | undefined): boolean => !!s && !s.ok && (!!s.floors || !['unknown', 'fits'].includes(s.say))
 /** Of the ones that are not known to be with the others: which are out of place, and of which nothing is known. `at`: only when it matters to this side. */

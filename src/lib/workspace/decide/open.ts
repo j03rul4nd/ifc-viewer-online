@@ -13,7 +13,7 @@ import { parted, trailOf, upToDate, type Trail } from '../round-clash/follow'
 import { loadClashRun, loadSeen } from '../round-clash/store'
 import { isSiteOn } from '../../evidence/flag'
 import type { Signs } from '../../evidence/seats'
-import { movedSince, reseat } from '../round-clash/place'
+import { movedSince, reseat, seatsToday } from '../round-clash/place'
 import { crossed, isOfNow, sidesOf } from '../round-clash/run'
 import type { ClashRun, ClashSide } from '../round-clash/types'
 import { compareRuns } from '../round-clash/versions'
@@ -70,9 +70,10 @@ export async function runOf(p: Project, deliveryId: string): Promise<ClashRun | 
   let same = own && crossed(own, want) ? own : null
   for (const id of want) { const r = id === deliveryId ? null : await loadClashRun(id); if (r && isOfNow(r, want, signs)) return reseat(r, signs); if (r && crossed(r, want)) same ??= r }
   // These versions, and one of them is not where it was: of before, and nobody has looked at them as they are.
-  if (same) return { ...same, elsewhere: true }
+  const away = (r: ClashRun): ClashRun => { const today = seatsToday(r, signs); return { ...r, elsewhere: true, ...(today ? { today } : {}) } }
+  if (same) return away(same)
   const d = own ? undefined : p.deliveries.find((x) => x.id === deliveryId)
-  if (!d || latestIn(p, streamOf(d))?.id === d.id) return own && movedSince(own, want, signs) ? { ...own, elsewhere: true } : own
+  if (!d || latestIn(p, streamOf(d))?.id === d.id) return own && movedSince(own, want, signs) ? away(own) : own
   // Another version has come since: the last search it was part of, that nobody can repeat for it now.
   let last: ClashRun | null = null
   for (const x of p.deliveries) { const r = x.id === d.id ? null : await loadClashRun(x.id); if (r?.sides.some((s) => s.deliveryId === d.id) && (!last || r.at > last.at)) last = r }

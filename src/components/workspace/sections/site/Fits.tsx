@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { andThen, offFloors, turnedBack, type FitProof, type Placing } from '../../../../lib/evidence/fit'
 import { positionId, type Position } from '../../../../lib/evidence/positions'
-import { settled } from '../../../../lib/evidence/seats'
+import { onlyMoved, settled } from '../../../../lib/evidence/seats'
 import type { Telling } from '../../../../lib/evidence/rows'
 import { streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { fmtInt, inputClass, Primary, Quiet } from '../../ui'
@@ -61,7 +61,7 @@ export default function Fits({ project, models, lang, open = false, onSay, onUnd
   /** Nobody can tell which of the two it is: neither has moved since a version before, and no third one stands with the other. */
   const either = (s: Seat): boolean => !!s.with && !s.strayed && !s.left && ['apart', 'turned', 'moved', 'height'].includes(s.fit!.say) && !seats.some((x) => x !== s && x.fit?.say === 'fits' && (x.with === s.with || x.d === s.with))
   const cards = seats.filter(asks), rest = seats.filter((s) => !cards.includes(s) && s.fit)
-  const sits = (s: Seat): boolean => !s.with || s.fit!.say === 'fits' || (s.standing === 'used' && !!s.position), agree = rest.filter(sits).length, doubt = rest.filter((s) => !sits(s)), tall = '!h-[44px] sm:!h-[34px]'
+  const sits = (s: Seat): boolean => !s.with || s.fit!.say === 'fits' || settled(s), agree = rest.filter(sits).length, doubt = rest.filter((s) => !sits(s)), tall = '!h-[44px] sm:!h-[34px]'
   return <div ref={box} tabIndex={-1} role="group" aria-label={t('See how they fit')} data-testid="site-fits-box" className="outline-none scroll-mt-[64px]">
     {cards.map((s) => {
       const p = s.position, m = s.fit?.move
@@ -91,6 +91,7 @@ export default function Fits({ project, models, lang, open = false, onSay, onUnd
         return (
           <li key={s.d.id} className="leading-snug">
             {used ? (still(p) ? t('{{b}}: {{who}} looked at it and said it is in its place.', { b: name(s.d), who: p.by || t('somebody') }) + (against(s) ? ` ${t('In the files it still looks otherwise: {{what}}', { what: says(s) })}` : '') : t('{{b}} is not where its file says: {{how}}.', { b: name(s.d), how: how(p) })) : !s.with ? t('{{b}}: the others are compared with this one.', { b: name(s.d) }) : says(s)}{s.standing === 'mended' ? ` ${t('Its new version came already in its place, so the correction is not used.')}` : ''}
+            {used && onlyMoved(s) && s.fit!.say !== 'fits' && <Quiet className="ml-2 !h-[44px] sm:!h-[28px]" onClick={() => put(s.d, p, 'seen', t('{{b}} keeps its correction', { b: name(s.d) }))}>{t('I looked: it is in its place')}</Quiet>}
             {used ? <Quiet className="ml-2 !h-[44px] sm:!h-[28px]" onClick={() => onUndo(s.d)}>{t('Take this away')}</Quiet> : s.with && s.fit!.say === 'unknown' && hand !== s.d.id && <span className="ml-2 inline-flex flex-wrap gap-2"><Quiet className="!h-[44px] sm:!h-[28px]" onClick={() => inPlace(s)}>{t('I looked: it is in its place')}</Quiet><Quiet className="!h-[44px] sm:!h-[28px]" onClick={() => setHand(s.d.id)}>{t('Place it with figures')}</Quiet></span>}
             {!used && hand === s.d.id && <Hand first={{ dx: 0, dy: 0, dz: 0, turnDeg: 0, pivot: middle(models, s.d) }} onLeave={() => setHand(null)} onPut={(v) => { setHand(null); put(s.d, v, 'by-hand', t('{{b}} is in its new place', { b: name(s.d) })) }} />}
           </li>

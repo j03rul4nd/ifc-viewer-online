@@ -108,7 +108,9 @@ export function seatsOf(versions: readonly Delivery[], raw: ReadonlyMap<string, 
 }
 
 /** What was said by a person that knows the figures, or that looked, is not discussed; what was accepted from a proposal may be told better. */
-export const settled = (s: Seat): boolean => s.standing === 'used' && !s.spare && !s.left && (!s.fit?.move || s.position?.why === 'seen' || s.position?.why === 'by-hand')
+/** Moved by hand in the viewer, and nobody has said that it goes there: it may have been to look behind it. */
+export const onlyMoved = (s: Pick<Seat, 'position' | 'standing'>): boolean => s.standing === 'used' && s.position?.why === 'viewer' && !!signOf(s.position)
+export const settled = (s: Seat): boolean => s.standing === 'used' && !s.spare && !s.left && !onlyMoved(s) && (!s.fit?.move || s.position?.why === 'seen' || s.position?.why === 'by-hand')
 /** Only then what is measured between it and the others is worth something. */
 export const inPlace = (s: Seat): boolean => settled(s) || s.fit?.say === 'fits'
 

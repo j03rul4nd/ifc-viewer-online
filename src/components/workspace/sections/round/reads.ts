@@ -99,8 +99,8 @@ export function readClashes(project: Project, runs: ReadonlyArray<ClashRun | nul
   const ran = runs.filter((r): r is ClashRun => !!r).map((run) => ({ run, with: new Map([...run.sides, ...run.notChecked.map((x) => x.side)].map((s) => [s.stream, s.deliveryId])) })).filter((x) => x.with.size > 1)
     .map((x) => ({ ...x, now: !x.run.elsewhere && now.every((d) => x.with.get(streamOf(d)) === d.id) })).sort((a, b) => Number(b.now) - Number(a.now) || b.run.at.localeCompare(a.run.at))[0]
   if (!ran) return { state: 'never', ...none }
-  const { run } = ran, loose = loosePairs(run).length > 0, away = !!run.seats?.some(isOut), some = run.notChecked.length > 0 || !!run.apart?.length || !!run.cut || run.noShape > 0 || loose
-  return { ...(loose ? { loose } : {}), ...(away ? { seats: { sides: run.sides, seats: run.seats! }, ...(!run.total || run.clashes.some((c) => c.a.d !== c.b.d && (isOut(run.seats![c.a.d]) || isOut(run.seats![c.b.d]))) ? { out: true } : {}) } : {}), ...(run.elsewhere ? { elsewhere: true } : {}), state: !ran.now ? 'old' : some ? 'partial' : 'done', total: run.total, causes: run.causes.length, at: run.at, deliveryId: ran.now ? richest(run) : run.id }
+  const { run } = ran, loose = loosePairs(run).length > 0, seats = run.elsewhere ? run.today : run.seats, away = !!seats?.some(isOut), some = run.notChecked.length > 0 || !!run.apart?.length || !!run.cut || run.noShape > 0 || loose
+  return { ...(loose ? { loose } : {}), ...(away ? { seats: { sides: run.sides, seats: seats! }, ...(!run.total || run.clashes.some((c) => c.a.d !== c.b.d && (isOut(seats![c.a.d]) || isOut(seats![c.b.d]))) ? { out: true } : {}) } : {}), ...(run.elsewhere ? { elsewhere: true } : {}), state: !ran.now ? 'old' : some ? 'partial' : 'done', total: run.total, causes: run.causes.length, at: run.at, deliveryId: ran.now ? richest(run) : run.id }
 }
 
 /** Each page has the clashes of its own version: the one that asked for the search may have none of them. */
