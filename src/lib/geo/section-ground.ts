@@ -24,17 +24,20 @@ export interface CutFrame { origin: THREE.Vector3; along: THREE.Vector3; normal:
 export interface SheetSection { edges: Float32Array; fills: Float32Array }
 
 /** Earth under the deepest part of the model, metres: past the foot of the view, also from the air. */
-export const DEPTH_M = 1200
+export const DEPTH_M = 5000
 /** How far along the plane: past the fog. */
 const REACH_M = 6000
 const CELL_M = 0.1
 const MAX_CELLS = 1400
 /** A floor and a ceiling this close have a room between them, even if its ends are open. */
 const ROOM_M = 14
-/** Toward the side that stays, or the plane would clip its own face. */
+/**
+ * Toward the side that stays, or the plane would clip its own face. No more than that:
+ * whatever crosses the plane stands out of the face by as much, and drew a hairline.
+ */
 /** Pieces lie a little over each other: side by side they let hairlines of the sky through. */
 const LAP_M = 0.012
-const EARTH_IN = 0.03, CAP_IN = 0.012, EDGE_IN = 0.008
+const EARTH_IN = 0.012, CAP_IN = 0.006, EDGE_IN = 0.004
 
 export function cutFrame(cut: Cut, near: { x: number; z: number }): CutFrame | null {
   const n = cut.normal.clone().normalize()
@@ -378,7 +381,7 @@ export function createSectionGround(deps: SectionGroundDeps): SectionGround {
   const dim = (): void => group?.traverse((o) => {
     const m = (o as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined
     // The earth goes dark with the city; the cut of the model stays readable against it.
-    if (m) m.color.copy(m.userData.day as THREE.Color).multiplyScalar(1 - (m.name === 'section-earth' ? 0.76 : 0.3) * glow)
+    if (m) m.color.copy(m.userData.day as THREE.Color).multiplyScalar(1 - (m.name === 'section-earth' ? 0.62 : 0.3) * glow)
   })
   async function build(cuts: readonly Cut[], cap: string | null, mine: number): Promise<void> {
     const next = new THREE.Group()

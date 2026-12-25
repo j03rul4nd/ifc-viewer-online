@@ -789,17 +789,17 @@ def text(s, h, mat, y, flip=False):
     out = []
     for n, ch in enumerate(s):
         rows = [int(FONT[ch][i:i + 2], 16) for i in range(0, 14, 2)]
-        for r, bits in enumerate(rows):
-            c = 0
-            while c < 5:
-                if bits >> (4 - c) & 1:
-                    e = c
-                    while e < 5 and bits >> (4 - e) & 1: e += 1
-                    a, b = x0 + (n * 6 + c) * p, x0 + (n * 6 + e) * p
-                    if flip: a, b = -b, -a
-                    out.append(box(mat, a, min(y, y + (0.016 if y > 0 else -0.016)), h / 2 - (r + 1) * p, b, max(y, y + (0.016 if y > 0 else -0.016)), h / 2 - r * p))
-                    c = e
-                else: c += 1
+        left = {(r, c) for r in range(7) for c in range(5) if rows[r] >> (4 - c) & 1}
+        while left:                                 # the fewest boxes: runs first along, then down
+            r, c = min(left)
+            e, d = c, r
+            while (r, e) in left: e += 1
+            while all((d, k) in left for k in range(c, e)): d += 1
+            left -= {(j, k) for j in range(r, d) for k in range(c, e)}
+            a, b = x0 + (n * 6 + c) * p, x0 + (n * 6 + e) * p
+            if flip: a, b = -b, -a
+            z = y + (0.016 if y > 0 else -0.016)
+            out.append(box(mat, a, min(y, z), h / 2 - d * p, b, max(y, z), h / 2 - r * p))
     return out
 
 
