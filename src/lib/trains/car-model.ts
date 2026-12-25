@@ -13,7 +13,7 @@
 // a cab car looks along +x.
 
 import * as THREE from 'three'
-import { norm, Solid, type Stuff, type Tone, type V3 } from './solid'
+import { geometryOf, norm, Solid, type SolidArrays, type Stuff, type Tone, type V3 } from './solid'
 import type { CarSpec } from './car-types'
 
 export type Grade = 0 | 1 | 2
@@ -103,7 +103,15 @@ function frontOf(spec: CarSpec, end: number): Front {
 
 export interface CarParts { solid: THREE.BufferGeometry; glass: THREE.BufferGeometry }
 
+/** As plain arrays: the finest grade is made off the main thread (workers/train-car.worker). */
+export interface CarArrays { solid: SolidArrays; glass: SolidArrays }
+
 export function buildCar(spec: CarSpec, cab: boolean, grade: Grade): CarParts {
+  return carParts(carArrays(spec, cab, grade))
+}
+export const carParts = (a: CarArrays): CarParts => ({ solid: geometryOf(a.solid), glass: geometryOf(a.glass) })
+
+export function carArrays(spec: CarSpec, cab: boolean, grade: Grade): CarArrays {
   const end = (spec.pitch - spec.gap) / 2, front = cab && spec.front !== 'nose' ? frontOf(spec, end) : null, nose = cab && spec.front === 'nose'
   const s = shapeOf(spec, grade, front && grade > 0 ? front.rows : []), o = new Solid(), g = new Solid()
   const saloon = cab ? end - spec.cab : end
@@ -116,7 +124,7 @@ export function buildCar(spec: CarSpec, cab: boolean, grade: Grade): CarParts {
   else { o.paint(UNDER); o.box(-end + 0.6, end - (nose ? 6 : 0.6), -s.spec.half * 0.78, s.spec.half * 0.78, 0.34, s.sill + 0.02) }
   roofOf(o, s, grade, cab, saloon)
   if (grade === 2) saloonOf(o, s, saloon, cab)
-  return { solid: o.done(), glass: g.done() }
+  return { solid: o.arrays(), glass: g.arrays() }
 }
 
 /** A pane that shows the painted inside, or, near, only glass. */
@@ -696,7 +704,7 @@ function benches(o: Solid, s: Shape, a: number, b: number, doors: readonly numbe
       for (let k = 0; k < n; k++) {
         const x = p + l * k, special = last && k >= n - 3 && i === 0
         o.paint(shade(special ? [0.42, 0.16, 0.12] : spec.seat, 0.9 + 0.2 * (k % 2)), IN)
-        o.box(x + 0.006, x + l - 0.006, y - deep, y - 0.03, floor + 0.33, floor + 0.43, 0, '-z'); o.box(x + 0.006, x + l - 0.006, y - 0.09, y - 0.01, floor + 0.46, Math.min(floor + 0.92, winLo + 0.08), 0, '+y')
+        o.box(x + 0.006, x + l - 0.006, y - deep, y - 0.03, floor + 0.33, floor + 0.43, 0, '-z'); o.box(x + 0.006, x + l - 0.006, y - 0.09, y - 0.01, floor + 0.46, Math.min(floor + 0.92, winLo + 0.08))
         who++
         o.moving(0, 0, who, () => person(o, x + l / 2, y - 0.24, floor, true, who))
       }
@@ -748,7 +756,7 @@ function person(o: Solid, x: number, y: number, floor: number, seated: boolean, 
     o.paint(coat, IN)
     // Trunk: wide at the shoulders, flat front to back.
     o.at(new THREE.Matrix4().makeScale(0.62, 1, 1), () => { o.bar([0, 0, hip - 0.04], [tilt, 0, neck - 0.1], 0.17, 8, 0.225); o.bar([tilt, 0, neck - 0.1], [tilt, 0, neck], 0.225, 8, 0.07) })
-    for (const d of [-1, 1]) { const el: V3 = [seated ? 0.12 : 0.02, d * 0.25, hip + 0.2]; o.paint(coat, IN); o.bar([tilt, d * 0.21, neck - 0.09], el, 0.052, 5, 0.045, true); const hand: V3 = seated || k(7) < 0.5 ? [0.27, d * 0.09, hip + (seated ? 0.14 : 0.3)] : [0.05, d * 0.26, hip - 0.05]; o.bar(el, hand, 0.045, 5, 0.036, true); o.paint(skin, IN); o.bar(hand, [hand[0] + 0.05, hand[1], hand[2]], 0.035, 5, 0.02, true) }
+    for (const d of [-1, 1]) { const el: V3 = [seated ? 0.12 : 0.02, d * (seated ? 0.205 : 0.25), hip + 0.2]; o.paint(coat, IN); o.bar([tilt, d * 0.21, neck - 0.09], el, 0.052, 5, 0.045, true); const hand: V3 = seated || k(7) < 0.5 ? [0.27, d * 0.09, hip + (seated ? 0.14 : 0.3)] : [0.05, d * 0.26, hip - 0.05]; o.bar(el, hand, 0.045, 5, 0.036, true); o.paint(skin, IN); o.bar(hand, [hand[0] + 0.05, hand[1], hand[2]], 0.035, 5, 0.02, true) }
     o.bar([tilt, 0, neck - 0.02], [tilt + 0.02, 0, neck + 0.08], 0.05, 6)
     head(o, tilt + 0.03, neck + 0.18, skin, hair)
   })
@@ -756,7 +764,7 @@ function person(o: Solid, x: number, y: number, floor: number, seated: boolean, 
 
 /** A head of one tone, and hair as a cap over it that comes down behind. */
 function head(o: Solid, x: number, z: number, skin: Tone, hair: Tone): void {
-  const rings: Array<[number, number]> = [[-0.12, 0.03], [-0.085, 0.066], [-0.02, 0.084], [0.05, 0.088], [0.092, 0.062], [0.116, 0]], n = 9
+  const rings: Array<[number, number]> = [[-0.12, 0.03], [-0.085, 0.066], [-0.02, 0.084], [0.05, 0.088], [0.092, 0.062], [0.116, 0]], n = 8
   const shell = (from: number, grow: number, lift: number, tone: Tone, on: (t: number, k: number) => boolean): void => {
     o.paint(tone, IN)
     for (let k = from; k < rings.length; k++) for (let i = 0; i < n; i++) {

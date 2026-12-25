@@ -8,6 +8,7 @@ import * as THREE from 'three'
 import type { OsmFeature } from '../geo/osm-features'
 import type { LayerMeshOptions } from '../geo/osm-scene'
 import { carPoses, platformsBeside, type Beside } from './rail-tracks'
+import { createCarMaker } from './car-maker'
 import { CAR_SPECS, carKindOf } from './car-types'
 import { buildTrainScene, placeInMap, type GivenRails, type TrainScene } from './train-scene'
 import { createTrainMeshes, type DrawnTrain } from './train-mesh'
@@ -57,7 +58,7 @@ export interface TrainLayer {
 }
 
 export function createTrainLayer(opts: { weak?: boolean } = {}): TrainLayer {
-  const at3 = new THREE.Vector3(), meshes = createTrainMeshes({ reach: opts.weak ? 0.4 : 1 }), trains = new Map<string, Moving>()
+  const at3 = new THREE.Vector3(), meshes = createTrainMeshes({ reach: opts.weak ? 0.4 : 1, maker: createCarMaker() }), trains = new Map<string, Moving>()
   let scene: TrainScene | null = null, services: Service[] = [], finder = new ServiceFinder([])
   let stations: Parameters<TrainLayer['setStations']>[0] = null, under = false
   let told: ((s: ReadonlyArray<Service>) => void) | null = null
@@ -132,7 +133,7 @@ export function createTrainLayer(opts: { weak?: boolean } = {}): TrainLayer {
         drawn.push({ colour: t.colour, kind, size: carM / spec.pitch, lit: track.given, gauge: track.gauge, wire: track.wire === true, street: track.system === 'tram', cars: seen })
       }
       // All of them standing: the map may rest, and wakes with the first to leave.
-      busy = runs || drawn.length !== state.drawn
+      busy = runs || meshes.waiting() || drawn.length !== state.drawn
       state = { drawn: drawn.length, reported, below, guessed, answerAt: last ? last.records.reduce((m, r) => Math.max(m, r.at), 0) : 0 }
       meshes.draw(drawn, eye ? meshes.group.worldToLocal(at3.copy(eye)) : null)
     },

@@ -154,16 +154,25 @@ export class Solid {
     }
   }
 
-  done(): THREE.BufferGeometry {
-    const g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3))
-    g.setAttribute('normal', new THREE.BufferAttribute(Int8Array.from(this.nor, (v) => Math.round(Math.max(-1, Math.min(1, v)) * 127)), 3, true))
-    g.setAttribute('color', new THREE.BufferAttribute(Uint16Array.from(this.col, (v) => Math.round(Math.max(0, Math.min(1, v)) * 65535)), 3, true))
-    g.setAttribute('aStuff', new THREE.BufferAttribute(Uint8Array.from(this.stuff, (v) => Math.round(v * 255)), 4, true))
-    g.setAttribute('aMove', new THREE.Float32BufferAttribute(this.move, 3))
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2))
-    return g
+  arrays(): SolidArrays {
+    return {
+      position: Float32Array.from(this.pos),
+      normal: Int8Array.from(this.nor, (v) => Math.round(Math.max(-1, Math.min(1, v)) * 127)),
+      color: Uint16Array.from(this.col, (v) => Math.round(Math.max(0, Math.min(1, v)) * 65535)),
+      aStuff: Uint8Array.from(this.stuff, (v) => Math.round(v * 255)),
+      aMove: Float32Array.from(this.move), uv: Float32Array.from(this.uv),
+    }
   }
+  done(): THREE.BufferGeometry { return geometryOf(this.arrays()) }
+}
+
+/** What a finished solid is made of: plain arrays, so that a worker can hand them over. */
+export interface SolidArrays { position: Float32Array; normal: Int8Array; color: Uint16Array; aStuff: Uint8Array; aMove: Float32Array; uv: Float32Array }
+
+export function geometryOf(a: SolidArrays): THREE.BufferGeometry {
+  const g = new THREE.BufferGeometry(), put = (name: string, v: SolidArrays[keyof SolidArrays], n: number, whole: boolean): void => { g.setAttribute(name, new THREE.BufferAttribute(v, n, whole)) }
+  put('position', a.position, 3, false); put('normal', a.normal, 3, true); put('color', a.color, 3, true); put('aStuff', a.aStuff, 4, true); put('aMove', a.aMove, 3, false); put('uv', a.uv, 2, false)
+  return g
 }
 
 export const norm = (v: V3): V3 => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l] }

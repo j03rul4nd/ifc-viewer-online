@@ -13,6 +13,7 @@
 
 import * as THREE from 'three'
 import { buildCar, lampPlaces, lampX, WIRE_M, type Grade } from './car-model'
+import type { CarMaker } from './car-maker'
 import { CAR_SPECS, type CarKind, type CarSpec } from './car-types'
 import { createTrainMaterials } from './train-material'
 import { insideTexture } from './window-picture'
@@ -106,6 +107,8 @@ export interface TrainMeshes {
   group: THREE.Group
   /** `eye` is where one looks from, in the trains' own metres. Without it every car is drawn at the middle grade. */
   draw(trains: ReadonlyArray<DrawnTrain>, eye?: { x: number; y: number; z: number } | null): void
+  /** A finer car is being made and will want a picture. */
+  waiting(): boolean
   /** 0 by day, 1 at night: the map's own measure of how much glass is lit. */
   setNight(k: number): void
   dispose(): void
@@ -113,7 +116,7 @@ export interface TrainMeshes {
 
 interface Batch { mesh: THREE.InstancedMesh; car: THREE.InstancedBufferAttribute | null; seed: THREE.InstancedBufferAttribute | null; n: number }
 
-export function createTrainMeshes(opts: { /** A weaker machine sees the saloon from less far. */ reach?: number } = {}): TrainMeshes {
+export function createTrainMeshes(opts: { /** A weaker machine sees the saloon from less far. */ reach?: number; /** Makes the finest grade elsewhere; without it, on the spot. */ maker?: CarMaker | null } = {}): TrainMeshes {
   const group = new THREE.Group(), reach = opts.reach ?? 1
   group.name = 'moving-trains'
   const picture = insideTexture(), materials = createTrainMaterials(picture)
@@ -153,6 +156,15 @@ export function createTrainMeshes(opts: { /** A weaker machine sees the saloon f
     return made
   }
 
+  const asked = new Set<string>()
+  /** The grade there is to draw: the finest takes a moment to be made. */
+  const ready = (kind: CarKind, cab: boolean, grade: Grade): Grade => {
+    const key = `${kind}-${cab}-2`
+    if (grade < 2 || !opts.maker || parts.has(key)) return grade
+    if (!asked.has(key)) { asked.add(key); opts.maker.make(kind, cab, (p) => { parts.set(key, p) }) }
+    return 1
+  }
+
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'ZYX'), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), band = new THREE.Color()
   return {
     group,
@@ -163,7 +175,7 @@ export function createTrainMeshes(opts: { /** A weaker machine sees the saloon f
         band.copy(t.colour)
         t.cars.forEach((c, i) => {
           const cab = c.first || c.last, back = c.last && !c.first, far = eye ? Math.hypot(c.x - eye.x, c.y - eye.y, c.z - eye.z) : 200
-          const grade: Grade = far < NEAR_M * reach ? 2 : far < MIDDLE_M * reach ? 1 : 0, name = `${kind}-${cab ? 'cab' : 'mid'}-${grade}`
+          const grade = ready(kind, cab, far < NEAR_M * reach ? 2 : far < MIDDLE_M * reach ? 1 : 0), name = `${kind}-${cab ? 'cab' : 'mid'}-${grade}`
           q.setFromEuler(e.set(0, back ? c.pitch : -c.pitch, c.yaw + (back ? Math.PI : 0)))
           m4.compose(p.set(c.x, c.y, c.z), q, one.setScalar(t.size ?? 1))
           // Down on the roof where there is no wire to touch.
@@ -189,6 +201,7 @@ export function createTrainMeshes(opts: { /** A weaker machine sees the saloon f
         for (const a of [b.mesh.instanceMatrix, b.mesh.instanceColor, b.car, b.seed]) if (a) a.needsUpdate = true
       }
     },
+    waiting: () => [...asked].some((k) => !parts.has(k)),
     setNight(k) {
       if (k === night) return
       night = k
@@ -197,6 +210,7 @@ export function createTrainMeshes(opts: { /** A weaker machine sees the saloon f
       for (const b of batches.values()) if ([pool, beam, halo, apron].includes(b.mesh.material as THREE.MeshBasicMaterial)) b.mesh.visible = k > 0.05
     },
     dispose() {
+      opts.maker?.dispose()
       group.removeFromParent()
       for (const b of batches.values()) { b.mesh.geometry.dispose(); b.mesh.dispose() }
       for (const m of [pool, beam, halo, apron]) m.dispose()
