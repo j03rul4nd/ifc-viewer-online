@@ -3,7 +3,7 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import '../i18n/config'
+import i18n from '../i18n/config'
 import { PsetRow } from './Sidebar'
 import type { IFCProperty } from '../lib/ifc-item-data'
 
@@ -55,6 +55,19 @@ describe('PsetRow editing', () => {
     expect(host.querySelector('input')?.getAttribute('aria-invalid')).toBe('true')
     type('2,5')
     expect(onEdit).toHaveBeenCalledWith('Pset_WallCommon', 'P', 9, '5', '2.5', 'IFCREAL')
+  })
+
+  it('asks which number "1,234" is in English, and reads it in Spanish', async () => {
+    await edit({ value: 5, type: 'IFCREAL' })
+    type('1,234')
+    expect(onEdit).not.toHaveBeenCalled()
+    expect(host.querySelector('[role="alert"]')?.textContent).toMatch(/1234 .*1\.234/)
+    const language = vi.spyOn(i18n, 'language', 'get').mockReturnValue('es')
+    try {
+      await edit({ value: 6, type: 'IFCREAL' })
+      type('1,234')
+      expect(onEdit).toHaveBeenCalledWith('Pset_WallCommon', 'P', 9, '6', '1.234', 'IFCREAL')
+    } finally { language.mockRestore() }
   })
 
   it('does not record an edit that changes nothing', async () => {

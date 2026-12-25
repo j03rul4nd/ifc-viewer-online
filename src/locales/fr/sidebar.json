@@ -6,7 +6,8 @@
   },
   "valueProblem": {
     "number": "Saisissez un nombre, par exemple 2,5",
-    "integer": "Saisissez un nombre entier",
+    "integer": "Saisissez un nombre entier sans séparateur, par exemple 1234",
+    "ambiguous": "Écrivez {{plain}} ou {{decimal}} : la virgule peut se lire de deux façons",
     "boolean": "Choisissez vrai ou faux",
     "positive": "Doit être supérieur à 0",
     "notNegative": "Ne peut pas être négatif",

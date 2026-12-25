@@ -6,7 +6,8 @@
   },
   "valueProblem": {
     "number": "Escriu un número, per exemple 2,5",
-    "integer": "Escriu un número enter",
+    "integer": "Escriu un número enter sense separadors, per exemple 1234",
+    "ambiguous": "Escriu {{plain}} o {{decimal}}: la coma es pot llegir de dues maneres",
     "boolean": "Tria cert o fals",
     "positive": "Ha de ser més gran que 0",
     "notNegative": "No pot ser negatiu",

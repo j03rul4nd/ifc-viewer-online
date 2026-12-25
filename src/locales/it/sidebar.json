@@ -6,7 +6,8 @@
   },
   "valueProblem": {
     "number": "Scrivi un numero, per esempio 2,5",
-    "integer": "Scrivi un numero intero",
+    "integer": "Scrivi un numero intero senza separatori, per esempio 1234",
+    "ambiguous": "Scrivi {{plain}} o {{decimal}}: la virgola si può leggere in due modi",
     "boolean": "Scegli vero o falso",
     "positive": "Deve essere maggiore di 0",
     "notNegative": "Non può essere negativo",

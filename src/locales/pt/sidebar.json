@@ -6,7 +6,8 @@
   },
   "valueProblem": {
     "number": "Escreva um número, por exemplo 2,5",
-    "integer": "Escreva um número inteiro",
+    "integer": "Escreva um número inteiro sem separadores, por exemplo 1234",
+    "ambiguous": "Escreva {{plain}} ou {{decimal}}: a vírgula pode ser lida de duas formas",
     "boolean": "Escolha verdadeiro ou falso",
     "positive": "Tem de ser maior que 0",
     "notNegative": "Não pode ser negativo",

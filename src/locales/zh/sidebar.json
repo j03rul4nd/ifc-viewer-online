@@ -6,7 +6,8 @@
   },
   "valueProblem": {
     "number": "请输入数字，例如 2.5",
-    "integer": "请输入整数",
+    "integer": "请输入整数，不要加分隔符，例如 1234",
+    "ambiguous": "请写成 {{plain}} 或 {{decimal}}：逗号有两种读法",
     "boolean": "请选择“是”或“否”",
     "positive": "必须大于 0",
     "notNegative": "不能为负数",

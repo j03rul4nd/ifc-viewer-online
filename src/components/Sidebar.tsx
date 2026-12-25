@@ -16,7 +16,7 @@ const SiteHub = React.lazy(() => import('./site/SiteHub'))
 import { makeHiddenKey, expandWithDecomp } from '../lib/visibility'
 import { buildNameIndex, elementName, type NameIndex } from '../lib/spatial-tree'
 import { useEditorHistory } from '../hooks/useEditorHistory'
-import { parseIfcValue, typedValue, valueKind, valueTypeFor, type ValueProblem } from '../lib/ifc-value'
+import { parseIfcValue, typedValue, usesDecimalComma, valueKind, valueTypeFor, type ValueProblem } from '../lib/ifc-value'
 import { useEditorStore, pendingEditsFor } from '../stores/editorStore'
 import { useTakeoffStore, selectTakeoffGroups, selectTakeoffStatus } from '../stores/takeoffStore'
 import { useSceneStore } from '../stores/sceneStore'
@@ -321,7 +321,7 @@ export function PsetRow({
   /** propExpressId (as string) → IFC type the pending edit is written with */
   dirtyTypes?: Map<string, string>
 }) {
-  const { t } = useTranslation('sidebar')
+  const { t, i18n } = useTranslation('sidebar')
   const [userOpen, setUserOpen] = useState(defaultOpen)
   const open = forceOpen || userOpen
   const setOpen = setUserOpen
@@ -356,7 +356,7 @@ export function PsetRow({
     const current = currentText(prop)
     if (text.trim() === current) { cancelEdit(); return }
     const type = typeOf(prop)
-    const parsed = parseIfcValue(text.trim(), type)
+    const parsed = parseIfcValue(text.trim(), type, usesDecimalComma(i18n.language))
     if (!parsed.ok) { setProblem(parsed.problem); return }
     if (parsed.text !== current) onEditProperty(pset.name, prop.name, prop.expressId, current, parsed.text, type)
     cancelEdit()
@@ -497,7 +497,7 @@ export function PsetRow({
                     </div>
                     {isEditingThis && problem && (
                       <p id={problemId} role="alert" className="w-full pl-[42%] pt-0.5 text-[10.5px] leading-snug text-[var(--danger)]">
-                        {t(`valueProblem.${problem}`)}
+                        {t(`valueProblem.${problem}`, { plain: editValue.trim().replace(',', ''), decimal: editValue.trim().replace(',', '.') })}
                       </p>
                     )}
                   </div>

@@ -6,7 +6,8 @@
   },
   "valueProblem": {
     "number": "Type a number, for example 2.5",
-    "integer": "Type a whole number",
+    "integer": "Type a whole number without separators, for example 1234",
+    "ambiguous": "Write {{plain}} or {{decimal}}: the comma can be read two ways",
     "boolean": "Choose true or false",
     "positive": "Must be greater than 0",
     "notNegative": "Cannot be negative",
