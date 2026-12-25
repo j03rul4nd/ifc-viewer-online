@@ -78,9 +78,11 @@ export function sidesOf(project: Project, deliveryId: string): Delivery[] {
  * `signs`: where the models are moved to today (lib/evidence/seats). What was
  * measured with one of them in another place is of another moment.
  */
-export const isOfNow = (r: ClashRun, want: readonly string[], signs: ReadonlyMap<string, string>): boolean => {
+export const isOfNow = (r: ClashRun, want: readonly string[], signs: ReadonlyMap<string, string>): boolean => crossed(r, want) && sameSigns(r, signs)
+/** The very same versions, wherever they were then. */
+export function crossed(r: ClashRun, want: readonly string[]): boolean {
   const has = [...r.sides, ...r.notChecked.map((x) => x.side)]
-  return has.length === want.length && has.every((s) => want.includes(s.deliveryId)) && sameSigns(r, signs)
+  return has.length === want.length && has.every((s) => want.includes(s.deliveryId))
 }
 
 /**
@@ -93,7 +95,7 @@ export async function seatsFor(project: Project, l: readonly Delivery[], signal:
   try {
     const [{ seatIn, seatsNow }, { siteModelOf }] = await Promise.all([import('../../evidence/seats'), import('../../evidence/site-model')]); let n = 0
     const { seats, moves } = await seatsNow(project, l, async (d) => {
-      const m = await siteModelOf(d.id, async () => { const k = await keptFile(d.fileId); return k ? localCdeStore.getBlob(k.id) : null }, { ...(signal ? { signal } : {}), tell: (f) => say((n + f) / l.length, d.fileName) })
+      const m = await siteModelOf(d.id, async () => { const k = await keptFile(d.fileId); return k ? localCdeStore.getBlob(k.id) : null }, { ...(signal ? { signal } : {}), tell: (f) => say(Math.min(1, (n + f) / l.length), d.fileName) })
       n++; return m
     })
     return new Map(seats.map((s) => [s.d.id, seatIn(s, moves.get(streamOf(s.d)))] as const))

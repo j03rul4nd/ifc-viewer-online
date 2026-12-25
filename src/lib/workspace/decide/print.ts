@@ -132,6 +132,8 @@ export interface Ctx {
 }
 
 interface Line { d: Decision; prints: Print[] }
+/** What the elements a line was about are called here. Decided in this very version: its own ids are the ones of now. The other end of a clash may have changed since. */
+const nameIn = (d: Decision, k: Print['k'], ctx: Ctx) => (g: string, s: string): string | null => (d.deliveryId === ctx.deliveryId && (k === 'problem' || s === officialOf(ctx.stream)) ? g : ctx.rename(g, s || d.stream))
 interface Index { slots: Map<string, Line[]>; doubts: Map<string, UnknownWhy> }
 
 /** Where a print is looked for: the same elements and rule. What it says is compared after. */
@@ -157,8 +159,7 @@ function build(log: readonly Decision[], ctx: Ctx): Index {
     for (const p of d.prints) {
       if (p.k === 'problem' && d.stream !== ctx.stream && d.stream !== officialOf(ctx.stream)) continue
       // Decided in this very version: its own ids are the ones of now. The other end of a clash may have changed since.
-      const own = (s: string): boolean => here && (p.k === 'problem' || s === officialOf(ctx.stream))
-      const slot = slotOf(p, (g, s) => (own(s) ? g : ctx.rename(g, s)), d.stream)
+      const own = (s: string): boolean => here && (p.k === 'problem' || s === officialOf(ctx.stream)), slot = slotOf(p, nameIn(d, p.k, ctx), d.stream)
       if (d.what === 'accept') for (const [g, s] of idsIn(p)) { if (own(s)) continue; const w = ctx.why ? ctx.why(g, s || d.stream) : slot === null ? 'not-recognised' : null; if (w) doubts.set(looks(p), w) }
       if (d.what === 'accept' && p.k === 'clash' && !here && (!p.a.g || !p.b.g)) doubts.set(looks(p), 'not-recognised')
       if (slot === null) continue
@@ -270,13 +271,14 @@ const angle = (d: number): number => ((((d + 180) % 360) + 360) % 360) - 180
  * was said of. Several decisions may cover it between them.
  */
 function standEach(p: ProblemPrint, lines: readonly Line[], ctx: Ctx): (Standing & { with?: Print }) | null {
-  const idsOf = ({ d, prints }: Line): string[] => { const here = d.deliveryId === ctx.deliveryId; return prints.flatMap((x) => (x.k === 'problem' && x.ids) || []).flatMap((g) => (here ? g : ctx.rename(g, d.stream)) ?? []) }
-  const known = lines.map((l) => ({ ...l, ids: new Set(idsOf(l)) })), mine = known.find((l) => p.ids!.some((g) => l.ids.has(g)))
+  const taken = new Set<string>(), idsOf = ({ d, prints }: Line): string[] => { const name = nameIn(d, 'problem', ctx); return prints.flatMap((x) => (x.k === 'problem' && x.ids) || []).map((g) => name(g, d.stream) ?? `?${g}`) }
+  // The newest first: an element that was decided about again is of the later line, and of no other.
+  const known = lines.map((l) => { const ids = new Set(idsOf(l).filter((g) => !taken.has(g))); ids.forEach((g) => taken.add(g)); return { ...l, ids } }), mine = known.find((l) => p.ids!.some((g) => l.ids.has(g)))
   if (!mine) return lines.some((l) => l.prints.some((x) => x.k === 'problem' && !x.ids)) ? null : { state: 'open' }
   const { d } = mine, all = known.filter((l) => l.d.what === d.what), had = p.ids!.filter((g) => all.some((l) => l.ids.has(g))).length
   // Ten were accepted, seven were filled in and one is new: 10 → 4, and not "one more than 3".
-  const said = new Set(all.flatMap((l) => l.prints.flatMap((x) => (x.k === 'problem' && x.ids) || []).map((g) => (l.d.deliveryId === ctx.deliveryId ? g : ctx.rename(g, l.d.stream)) ?? `?${g}`))).size
-  const diff: PrintDiff | undefined = had < p.ids!.length ? { what: 'more', from: said, to: p.ids!.length, stay: had } : undefined, was = mine.prints[0]
+  const said = new Set(all.flatMap((l) => [...l.ids])), lost = [...said].filter((g) => g[0] === '?' && ctx.why?.(g.slice(1), d.stream)).length
+  const diff: PrintDiff | undefined = had < p.ids!.length ? { what: 'more', from: said.size, to: p.ids!.length, stay: had, ...(lost ? { lost } : {}) } : undefined, was = mine.prints[0]
   if (d.what === 'accept') return diff ? { state: 'changed', by: d, diff, with: was } : { state: 'accepted', by: d, with: was }
   if (d.what === 'assign') return d.issue && ctx.open && !ctx.open(d.issue) ? { state: 'open' } : { state: 'assigned', by: d }
   const due = !!diff || (d.day ? ctx.today >= d.day : ctx.after(d.deliveryId))
@@ -334,6 +336,45 @@ export function standings(prints: readonly Print[], log: readonly Decision[], ct
     return { state: 'accepted', by: s.by, turned: Math.round(turn * 10) / 10 + 0 }
   })
 }
+
+/** A line that accepted something, with what it still says. `lost`: of that, what nobody can say whether it is here. */
+export interface Accepting { d: Decision; prints: Print[]; lost: Print[] }
+/**
+ * What is accepted today, line by line, the newest first. What was decided again
+ * later (two tabs at once, or another day) is told by the later line and by no
+ * other: "Clara accepted 12" is false of 12 that were then given to Ana.
+ */
+export function acceptedOf(log: readonly Decision[], ctx: Ctx): Accepting[] {
+  const said = new Map<string, Print[]>(), out: Accepting[] = []
+  for (const d of liveOf(log)) {
+    if (isOption(d.stream) && d.stream !== ctx.stream) continue
+    const prints: Print[] = [], lost: Print[] = [], mine: Array<[string, Print]> = []
+    for (const x of d.prints) {
+      if (x.k === 'problem' && d.stream !== ctx.stream && d.stream !== officialOf(ctx.stream)) continue
+      const name = nameIn(d, x.k, ctx), at = (g: string, s: string): string => name(g, s) ?? `?${g}`, unsure = (g: string, s: string): boolean => name(g, s) === null && (ctx.why ? !!ctx.why(g, s || d.stream) : true)
+      const p: Print = x.k === 'problem' && x.ids ? { ...x, ids: x.ids.map((g) => at(g, d.stream)) } : x, slot = slotOf(x, at, d.stream)!, after = said.get(slot) ?? []
+      mine.push([slot, p])
+      if (d.what !== 'accept') continue
+      if (p.k === 'problem' && x.k === 'problem' && p.ids) {
+        if (after.some((y) => y.k === 'problem' && !y.ids)) continue
+        const taken = new Set(after.flatMap((y) => (y.k === 'problem' && y.ids) || [])), left = p.ids.flatMap((g, k) => (taken.has(g) ? [] : [k]))
+        if (!left.length) continue
+        const far = left.filter((k) => unsure(x.ids![k], d.stream))
+        prints.push({ ...p, ids: left.map((k) => p.ids![k]) }); if (far.length) lost.push({ ...p, ids: far.map((k) => p.ids![k]) })
+        continue
+      }
+      // Several can be wrong in one element: only when they can be told apart is one still said by this line.
+      if (after.some((y) => y.k === 'clash' || p.k === 'clash' || y.m === p.m) || (p.k === 'problem' && after.length === 1 && !ONE_EACH.has(p.rule) && d.prints.filter((y) => y.k === 'problem' && y.key === p.key).length === 1)) continue
+      prints.push(p)
+      if (idsIn(p).some(([g, s]) => unsure(g, s)) || (p.k === 'clash' && d.deliveryId !== ctx.deliveryId && (!p.a.g || !p.b.g))) lost.push(p)
+    }
+    for (const [slot, p] of mine) said.set(slot, [...(said.get(slot) ?? []), p])
+    if (prints.length) out.push({ d, prints, lost })
+  }
+  return out
+}
+/** The two ends of a clash, as `ClashTrend.untold` writes them. */
+export const pairNow = (p: ClashPrint, d: Decision, ctx: Ctx): string => slotOf(p, (g, s) => nameIn(d, 'clash', ctx)(g, s) ?? `?${g}`, d.stream)!.replace(/^\w+:/, '')
 
 /** Every line about one thing, the newest first, with the ones taken back: its story. Two that were written at once are both here. */
 export function storyOf(p: Print, log: readonly Decision[], ctx: Ctx): Array<{ d: Decision; undone?: Decision }> {

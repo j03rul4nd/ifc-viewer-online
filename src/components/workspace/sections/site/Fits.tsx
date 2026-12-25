@@ -1,7 +1,7 @@
 // How the models of a project sit together. What does not fit is a card with
 // what is proposed; the rest is one line that opens. Nothing is moved by itself.
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { andThen, offFloors, type FitProof, type Placing } from '../../../../lib/evidence/fit'
 import { positionId, type Position } from '../../../../lib/evidence/positions'
 import { settled } from '../../../../lib/evidence/seats'
@@ -23,9 +23,12 @@ const off = (s: Seat): number => offFloors(s.fit)
 export const heightAsked = (m: Models): ReadonlySet<string> => new Set(m.whole ? m.seats.flatMap((s) => (asks(s) && (s.standing === 'ask' || s.fit?.say === 'height' || s.fit?.move?.dz || off(s)) ? [streamOf(s.d)] : [])) : [])
 const still = (p: Placing): boolean => !p.dx && !p.dy && !p.dz && !p.turnDeg
 
-export default function Fits({ project, models, lang, onSay, onUndo, onCopied }: { project: Project; models: Models; lang: string; onSay: (what: Telling<'position'>[], text: string) => void; onUndo: (d: Delivery) => void; onCopied: (ok: boolean) => void }) {
-  const { t, many } = useS(), r = useR(), [hand, setHand] = useState<string | null>(null)
-  const { seats } = models; if (seats.length < 2 || !models.whole || seats.filter((s) => s.fit).length < 2) return null
+export default function Fits({ project, models, lang, open = false, onSay, onUndo, onCopied }: { project: Project; models: Models; lang: string; /** Somebody came to see this. */ open?: boolean; onSay: (what: Telling<'position'>[], text: string) => void; onUndo: (d: Delivery) => void; onCopied: (ok: boolean) => void }) {
+  const { t, many } = useS(), r = useR(), [hand, setHand] = useState<string | null>(null), box = useRef<HTMLDivElement>(null)
+  const { seats } = models, nothing = seats.length < 2 || !models.whole || models.doubt || seats.filter((s) => s.fit).length < 2
+  // The models take a while to be read: it is there, and in view, when there is an answer.
+  useEffect(() => { if (!open || nothing || document.activeElement?.closest('input, textarea, select')) return; box.current?.focus({ preventScroll: true }); box.current?.scrollIntoView?.({ block: 'start' }) }, [open, nothing])
+  if (nothing) return null
   const name = (d: Delivery): string => chainText(r, project, d) || d.fileName, dist = (m: number): string => distance(m, lang), deg = (v: number): string => degrees(v, lang)
   const list = (l: readonly string[]): string => listText(lang, l), proof: Record<FitProof, string> = { columns: t('the posts'), pieces: t('walls and slabs that both have'), lines: t('the lines of the walls'), grid: t('the axes'), said: t('the place that both files write'), floors: t('the heights of the floors'), turn: t('the way the walls run') }, proofs = (s: Seat): string => list(s.fit!.proofs.map((p) => proof[p]))
   const how = (p: Placing): string => howText(t, lang, p)
@@ -42,16 +45,18 @@ export default function Fits({ project, models, lang, onSay, onUndo, onCopied }:
       default: return off(s) ? (off(s) > 0 ? t('In plan {{b}} agrees with {{a}}, but its floors are {{by}} higher.', { a, b, by: dist(off(s)) }) : t('In plan {{b}} agrees with {{a}}, but its floors are {{by}} lower.', { a, b, by: dist(-off(s)) })) : f.likely ? t('{{b}}: {{what}} agree, but that alone is not enough to be sure.', { b, what: proofs(s) }) : t('It is not known if {{b}} fits with {{a}}: too little of what is drawn agrees.', { a, b })
     }
   }
+  /** Which of two is out of place is told by the one that moved. */
+  const since = (s: Seat, name = (d: Delivery): string => d.label): string => (s.strayed ? t('Since {{old}}, all of it has moved: {{how}}.', { old: name(s.strayed.since), how: how(backOf(s.strayed.back)) }) : '')
   const put = (d: Delivery, p: Placing, why: string, text: string): void => onSay([{ id: positionId(streamOf(d)), kind: 'position', set: { stream: streamOf(d), from: d.id, why, dx: p.dx, dy: p.dy, dz: p.dz, turnDeg: p.turnDeg, pivot: p.pivot } }], text)
   const inPlace = (s: Seat): void => put(s.d, { dx: 0, dy: 0, dz: 0, turnDeg: 0, pivot: [0, 0] }, 'seen', t('{{b}} stays as in its file', { b: name(s.d) }))
   const num = (v: number, n = 3): string => new Intl.NumberFormat(lang, { maximumFractionDigits: n, useGrouping: false }).format(v)
   const ask = (s: Seat): void => {
-    const f = s.fit!, m = f.move, lines = [t('Hello. We have put {{file}} together with {{other}}.', { file: s.d.fileName, other: s.with?.fileName ?? '' }), says(s), ...(m ? [t('To fit: x {{x}} m, y {{y}} m, z {{z}} m{{turn}}.', { x: num(m.dx), y: num(m.dy), z: num(m.dz), turn: m.turnDeg ? `, ${num(m.turnDeg)}° (x ${num(m.pivot[0])}, y ${num(m.pivot[1])})` : '' })] : []), f.say === 'units' ? t('Could you export it again with its unit of length put right?') : t('Could you export it again with the same origin and the same north?')]
+    const f = s.fit!, m = f.move, lines = [t('Hello. We have put {{file}} together with {{other}}.', { file: s.d.fileName, other: s.with?.fileName ?? '' }), says(s), ...(s.strayed ? [since(s, (d) => (d.fileName === s.d.fileName ? d.label : d.fileName))] : []), ...(m ? [t('To fit: x {{x}} m, y {{y}} m, z {{z}} m{{turn}}.', { x: num(m.dx), y: num(m.dy), z: num(m.dz), turn: m.turnDeg ? `, ${num(m.turnDeg)}° (x ${num(m.pivot[0])}, y ${num(m.pivot[1])})` : '' })] : []), f.say === 'units' ? t('Could you export it again with its unit of length put right?') : t('Could you export it again with the same origin and the same north?')]
     navigator.clipboard.writeText(lines.join('\n')).then(() => onCopied(true), () => onCopied(false))
   }
   const cards = seats.filter(asks), rest = seats.filter((s) => !cards.includes(s) && s.fit)
   const agree = rest.filter((s) => !s.with || s.fit!.say === 'fits' || (s.standing === 'used' && s.position)).length, tall = '!h-[44px] sm:!h-[34px]'
-  return <>
+  return <div ref={box} tabIndex={-1} role="group" aria-label={t('See how they fit')} data-testid="site-fits-box" className="outline-none scroll-mt-[64px]">
     {cards.map((s) => {
       const p = s.position, m = s.fit?.move
       return (
@@ -61,6 +66,7 @@ export default function Fits({ project, models, lang, onSay, onUndo, onCopied }:
             <div className="mt-2.5 flex flex-wrap gap-2">{!still(p) && <Primary className={tall} onClick={() => put(s.d, p, p.why, t('{{b}} keeps its correction', { b: name(s.d) }))}>{t('Use the same')}</Primary>}<Quiet className={tall} onClick={() => inPlace(s)}>{t('Leave it as in its file')}</Quiet></div>
           </> : <>
             <p className="font-medium">{says(s)}</p>
+            {s.strayed && <p data-testid="site-strayed" className="mt-1 text-[13px]">{since(s)}</p>}
             <p className="mt-1 text-[13px] text-[var(--text-dim)]">{off(s) ? t('It may be the thickness of the finished floor, or that it was exported at another height. The files do not say which.') : s.fit!.say === 'units' ? t('Moving it does not mend it: its author has to export it with the right unit.') : m ? t('{{how}}, it fits: {{what}} agree.', { how: capital(how(m)), what: proofs(s) }) + (s.fit!.slack ? ` ${t('It may be off by {{m}}: look at it once it is there.', { m: dist(s.fit!.slack) })}` : '') : s.fit!.say === 'turned' ? t('It may also be another building. Nothing drawn in both says where it goes.') : t('Nothing drawn in both says where it goes.')}</p>
             {hand === s.d.id ? <Hand first={m ?? { dx: 0, dy: 0, dz: -off(s) || 0, turnDeg: s.fit!.turn ? -s.fit!.turn : 0, pivot: middle(models, s.d) }} onLeave={() => setHand(null)} onPut={(v) => { setHand(null); put(s.d, v, 'by-hand', t('{{b}} is in its new place', { b: name(s.d) })) }} />
               : <div className="mt-2.5 flex flex-wrap gap-2">{m && <Primary className={tall} onClick={() => put(s.d, s.standing === 'used' && p ? andThen(p, m) : m, s.fit!.proofs.join('+'), t('{{b}} is in its new place', { b: name(s.d) }))}>{t('Put it there')}</Primary>}{off(s) !== 0 && <Quiet className={tall} onClick={() => put(s.d, { dx: 0, dy: 0, dz: -off(s), turnDeg: 0, pivot: [0, 0] }, 'floors', t('{{b}} is in its new place', { b: name(s.d) }))}>{off(s) > 0 ? t('Lower it {{by}}', { by: dist(off(s)) }) : t('Raise it {{by}}', { by: dist(-off(s)) })}</Quiet>}<Quiet className={tall} onClick={() => ask(s)}>{t('Copy a message for its author')}</Quiet>{s.fit!.say !== 'units' && <><Quiet className={tall} onClick={() => setHand(s.d.id)}>{t('Place it with figures')}</Quiet><Quiet className={tall} onClick={() => inPlace(s)}>{t('It is right like this')}</Quiet></>}</div>}
@@ -68,7 +74,7 @@ export default function Fits({ project, models, lang, onSay, onUndo, onCopied }:
         </section>
       )
     })}
-    <details data-testid="site-fits" className="mb-3 text-[13.5px]">
+    <details data-testid="site-fits" open={open || undefined} className="mb-3 text-[13.5px]">
       <summary className="cursor-pointer min-h-[44px] sm:min-h-[28px] inline-flex items-center rounded-[4px] text-[var(--text-dim)] hover:text-[var(--text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]">{agree === seats.length ? t('The {{n}} models are in their place', { n: fmtInt(agree) }) : t('{{n}} of {{m}} models are in their place', { n: fmtInt(agree), m: fmtInt(seats.length) })}</summary>
       <ul className="mt-1 mb-2 space-y-2">{rest.map((s) => {
         const p = s.position, used = s.standing === 'used' && p
@@ -82,9 +88,11 @@ export default function Fits({ project, models, lang, onSay, onUndo, onCopied }:
       })}</ul>
       {seats.some((s) => s.lost.length > 0) && <p data-testid="site-lost" className="mb-2 leading-snug">{seats.flatMap((s) => (s.lost.length ? [many('In {{b}}, {{n}} element is {{far}} away from the rest: {{list}}./In {{b}}, {{n}} elements are {{far}} away from the rest: {{list}}.', s.lost.length, { b: name(s.d), far: dist(s.lost[0].far), list: list(s.lost.slice(0, 3).map((x) => x.n || x.c)) })] : [])).join(' ')}</p>}
     </details>
-  </>
+  </div>
 }
 
+/** The way that it went, from what would take it back. */
+const backOf = (p: Placing): Placing => ({ dx: -p.dx, dy: -p.dy, dz: -p.dz, turnDeg: -p.turnDeg, pivot: [p.pivot[0] + p.dx, p.pivot[1] + p.dy] })
 const capital = (s: string): string => s.charAt(0).toLocaleUpperCase() + s.slice(1)
 const labelOf = (p: Project, id: Position['from']): string => p.deliveries.find((d) => d.id === id)?.label ?? '—'
 function middle(m: Models, d: Delivery): [number, number] { const x = m.raw.get(d.id), b = typeof x === 'object' ? x.fit?.box : null; return b ? [Math.round((b[0] + b[3]) / 2), Math.round((b[1] + b[4]) / 2)] : [0, 0] }

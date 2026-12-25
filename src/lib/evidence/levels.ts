@@ -85,6 +85,9 @@ export type Asked =
   /** A name is gone from a file and there is a new one at its height. */
   | { ask: 'renamed'; a: string; b: string; streams: [string, string]; names: [string, string]; dz: number }
 
+/** A person made it, and did not take it off again. The ones that a file has are not of anybody. */
+export const hasMade = (rows: readonly Row[]): boolean => rows.some((r) => r.kind === 'level' && (r as Row<'level'>).said.some((x) => x.from === 'person' && !x.undone && 'use' in x.set) && !valueOf(r as Row<'level'>)?.off)
+
 export interface Levels {
   floors: LevelFloor[]
   asked: Asked[]

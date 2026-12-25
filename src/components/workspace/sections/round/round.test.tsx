@@ -3,15 +3,18 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { ThemeProvider } from '../../../../theme'
 import type { Project } from '../../../../lib/workspace/projects/model'
-import type { IntakeCandidate, IntakeProposal, IssueProposal, Round, RoundItem, RoundState } from '../../../../lib/workspace/round/types'
+import type { ChangeKind } from '../../../../lib/compare/revision-types'
+import type { IntakeCandidate, IntakeProposal, IssueProposal, Round, RoundChange, RoundItem, RoundState } from '../../../../lib/workspace/round/types'
 import type { Opened } from '../../../../lib/workspace/round/prepare'
 import WorkspacePreview from '../../WorkspacePreview'
+import { firstChange } from './alike'
 import { pictureGuid } from './decisions'
 import { commentText, standText } from './IssuesBlock'
 import type { Guess, PlanFile } from '../../../../lib/workspace/round/plan'
 import { createSession, type Engine, type Goal } from './session'
+import { Changes } from './Lists'
 import { roundT } from './strings'
-import { atWork, changesIn, complete, firstState, groupsOf, isFirst, labelsText, lookAtChange, lookAtItem, newest, noticeOf, preselect, roundFromPath, roundPath, screenFor, sortProposals } from './view'
+import { atWork, changesCount, changesIn, complete, firstState, groupsOf, isFirst, labelsText, landOn, lookAtChange, lookAtItem, newest, noticeOf, partsOf, preselect, roundFromPath, roundPath, screenFor, sortProposals } from './view'
 
 const item = (state: RoundState, o: Partial<RoundItem> = {}): RoundItem => ({ id: `${state}${Math.random()}`, state, rule: 'R1', severity: 'warning', el: { g: 'a', n: '', c: 'IfcWall' }, m: '', ...o })
 const round = (items: RoundItem[], o: Partial<Round> = {}): Round => {
@@ -54,6 +57,22 @@ describe('what the round screen shows', () => {
     expect(complete({ ...r, model: { ...r.model, failure: 'too-big' } })).toBe(false)
     expect(complete({ ...r, model: { ...r.model, notCompared: { ...r.model.notCompared, noGeometry: 1 } } })).toBe(false)
     expect(changesIn({ ...r, model: { ...r.model, byKind: { moved: 2, unchanged: 90 } } })).toBe(2)
+  })
+  it('what is built goes before what changed only in its data, which is said with its number', () => {
+    const ch = (kind: ChangeKind, k: number, kinds: ChangeKind[] = [kind]) => ({ kind, kinds, el: { g: `${kind}${k}`, n: `${kind} ${k}`, c: 'IfcWall' }, match: { method: 'guid', confidence: 1 }, summary: { key: kind, params: {} } }) as unknown as RoundChange
+    const r = round([]), of = (l: RoundChange[], byKind: Round['model']['byKind']): Round => ({ ...r, model: { ...r.model, changes: l, byKind } })
+    // One with another type that moved too is something else on site.
+    const v = of([ch('type_changed', 1), ch('type_changed', 2, ['type_changed', 'moved']), ch('added', 1), ...Array.from({ length: 60 }, (_, k) => ch('properties_changed', k))], { type_changed: 2, added: 1, properties_changed: 60 })
+    expect(partsOf(v)).toEqual({ built: 2, data: 61 }); expect(changesCount(v)).toBe(2)
+    const html = renderToStaticMarkup(createElement(ThemeProvider, null, createElement(Changes, { round: v, chosen: null, onLook: () => undefined }))), [top, below] = html.split('data-testid="only-data"')
+    expect(top).toContain('added 1'); expect(top).toContain('type_changed 2'); expect(top).not.toContain('type_changed 1'); expect(below).toMatch(/61<\/summary>/); expect(below).toContain('type_changed 1')
+    expect(firstChange(v, ['type_changed'])?.now).toEqual(['type_changed2'])
+    // Only data, or not all of them listed: they are not told apart, and the number is of all.
+    expect([partsOf(of([ch('properties_changed', 1)], { properties_changed: 1 })), partsOf(of([ch('added', 1)], { added: 1, properties_changed: 9 })), changesCount(of([ch('added', 1)], { added: 1, properties_changed: 9 }))]).toEqual([null, null, 10])
+  })
+  it('a version whose data brought nothing new opens on what is new, and the clashes of always go last', () => {
+    const x = { affected: false, clashes: true, fresh: false, changes: true }
+    expect([landOn({ ...x, affected: true }), landOn({ ...x, fresh: true }), landOn(x), landOn({ ...x, changes: false }), landOn({ ...x, clashes: false, changes: false })]).toEqual(['affected', 'clashes', 'model', 'clashes', 'problems'])
   })
   it('looks at a deleted element where it was, and at a renamed one with each of its ids', () => {
     expect(lookAtItem(item('gone', { el: { g: 'x', n: '', c: '' } }))).toMatchObject({ now: [], before: ['x'], side: 'before' })

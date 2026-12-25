@@ -1,12 +1,17 @@
 // One search is of all the models it crossed: whoever opens the review of another of them reads it too.
-import { beforeAll, beforeEach, expect, it } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { clearDbs, installBrowser, storage } from '../round/test-kit'
 import type { Delivery, Project } from '../projects/model'
 import type { ClashRun } from '../round-clash/types'
 
+/** Where the models are moved to today, by version. */
+const site = vi.hoisted(() => ({ on: false, signs: new Map<string, string>() }))
+vi.mock('../../evidence/flag', () => ({ isSiteOn: () => site.on }))
+vi.mock('../../evidence/seats', async (real) => ({ ...await real<object>(), signsNow: async () => site.signs }))
+
 let open: typeof import('./open'), store: typeof import('../round-clash/store')
 beforeAll(async () => { await installBrowser({ validator: async () => ({}), ids: async () => ({}) }); open = await import('./open'); store = await import('../round-clash/store') }, 60_000)
-beforeEach(() => { clearDbs(); storage.clear() })
+beforeEach(() => { clearDbs(); storage.clear(); site.on = false; site.signs = new Map() })
 
 const dl = (stream: string, v: number): Delivery => ({ id: `${stream}${v}`, stream, label: `v${v}`, at: `2026-12-0${v}T08:00:00.000Z`, fileName: `${stream}${v}.ifc`, checkKey: 'k', byRule: {}, total: 0 }) as unknown as Delivery
 const P = (...d: Delivery[]): Project => ({ id: 'p', name: 'P', deliveries: d }) as unknown as Project
@@ -37,4 +42,34 @@ it('the one before may have been asked for from the other, and it never has a ve
   expect((await open.runBefore(ALL, run('A2', ['A2', 'S2'])))?.id).toBe('S1')
   await store.keepClashRun(run('S2', ['A1', 'S2'])); await store.dropClashRuns(['S1'])
   expect(await open.runBefore(ALL, run('A2', ['A2', 'S1']))).toBeNull()
+})
+
+describe('a placement that is taken off', () => {
+  const AT = { dx: 9.6, dy: -13.5, dz: 0, turnDeg: 12, pivot: [-69, -39] as [number, number] }, two = P(dl('A', 1), dl('S', 1))
+  const crossing = (over: Partial<ClashRun> = {}): ClashRun => ({ ...run('A1', ['A1', 'S1']), clashes: [{ a: { d: 0, g: 'w', n: '', c: 'IFCWALL' }, b: { d: 1, g: 'b', n: '', c: 'IFCWALL' }, kind: 'hard', depth: 0.19, at: [0, 0, 0] }], total: 1, causes: [{ id: 'c', kind: 'single', clashes: [0], classes: ['IFCWALL', 'IFCWALL'], storeys: [], params: {}, show: 0 }], seats: [{ ok: true, say: 'fits' }, { ok: true, say: 'fits', p: AT }], ...over })
+  const saved = { guid: 'i', n: 3, title: 't', assignee: '', suggest: 'resolve', left: 0, of: 1, gone: 0, unknown: 0, now: [], before: [], clash: { with: { A: 'A1', S: 'S1' } } }
+  const start = async (): Promise<string> => {
+    const { signOf } = await import('../../evidence/positions'), { putRound } = await import('../round/store')
+    site.on = true; storage.setItem('ifc:workspace-projects:v1', JSON.stringify({ version: 1, projects: [{ ...two, client: '', discipline: '', created: '', updated: '', deliveries: two.deliveries.map((d) => ({ ...d, size: 1, sha256: d.id, score: 90, errors: 0, warnings: 0, newIssues: 0, fixedIssues: 0 })) }] }))
+    await store.keepClashRun(crossing())
+    for (const [id, stream] of [['A1', 'A'], ['S1', 'S']]) await putRound({ v: 1, id, projectId: 'p', fromId: null, stream, at: '', items: [], counts: { new: 0, same: 0, fixed: 0, gone: 0, unknown: 0 }, model: { failure: 'first', changes: [], guidRegenerated: false }, proposals: id === 'A1' ? [saved] : [], renamed: {}, gone: [], cut: false } as never)
+    return signOf(AT)
+  }
+  const asked = async (id: string) => { const o = await open.openReview('p', id); if (!o.ok) throw new Error(o.why); const { lookOver } = await import('./review'), { items, checked } = lookOver(o.input); return { asks: items.map((x) => x.id), clashes: checked.clashes, sure: checked.sure } }
+  it('with it on, what crosses is asked about; once it is off, it is of before in the two, and nobody is asked', async () => {
+    site.signs = new Map([['S1', await start()]])
+    expect((await open.runOf(two, 'A1'))?.elsewhere).toBeUndefined(); expect((await asked('A1')).asks).toEqual(['cause:c']); expect((await open.roundNow(two, 'A1'))?.proposals).toHaveLength(1)
+    site.signs = new Map()
+    for (const id of ['A1', 'S1']) {
+      // Structure never asked for a search, and that is not that nobody has looked.
+      expect(await open.runOf(two, id)).toMatchObject({ id: 'A1', elsewhere: true })
+      expect(await asked(id)).toMatchObject({ asks: [], clashes: { state: 'not-searched', elsewhere: true, now: 0 }, sure: false })
+    }
+    // What that search said of an issue neither.
+    expect((await open.roundNow(two, 'A1'))?.proposals).toEqual([])
+  })
+  it('the other one has a new version: that is another thing, and it is asked about as before', async () => {
+    await start(); const more = P(dl('A', 1), dl('S', 1), dl('S', 2))
+    expect((await open.runOf(more, 'A1'))?.elsewhere).toBeUndefined()
+  })
 })

@@ -55,8 +55,8 @@ function PairPicture({ p }: { p: Proof }) {
   return <div className="h-[46dvh] lg:h-[58dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center overflow-hidden">{url && <img src={url} alt={p.name} className="w-full h-full object-contain" />}</div>
 }
 
-export default function PhotoPage({ k, note = '', onNote, plans = [], room, floors, versions, move, turn, place, prev, next, onGo, onPlace, onFloor, onWhen, clock, pair, onRepeat, after, onBack, onDrop }: {
-  k: Known; /** What somebody wrote of it. */ note?: string; onNote: (text: string) => Promise<boolean>; /** The sheets that counted on its day, on its floor. */ plans?: readonly Valid[]; /** The smallest room or zone it is in. */ room: { p: Place; sure: boolean } | null; floors: readonly Floor[]; versions: readonly Delivery[]; move: (stream: string) => Placing | null; turn: number
+export default function PhotoPage({ k, note = '', onNote, plans = [], room, floors, versions, nameOf, move, turn, place, prev, next, onGo, onPlace, onFloor, onWhen, clock, pair, onRepeat, after, onBack, onDrop }: {
+  k: Known; /** What somebody wrote of it. */ note?: string; onNote: (text: string) => Promise<boolean>; /** The sheets that counted on its day, on its floor. */ plans?: readonly Valid[]; /** The smallest room or zone it is in. */ room: { p: Place; sure: boolean } | null; floors: readonly Floor[]; versions: readonly Delivery[]; nameOf: (d: Delivery) => string; move: (stream: string) => Placing | null; turn: number
   place: string; prev: string | null; next: string | null; onGo: (id: string) => void
   onPlace: () => void; onFloor: (key: string, /** The ones after it in the visit too. */ rest: boolean) => void; after: number; /** Somebody or a walk put it: back to what the phone says, or to nothing. */ onBack?: () => void; /** Out of this browser, original included. */ onDrop: () => void; onWhen: (at: string, /** The others of that device too, by the same time. */ all: boolean) => void
   /** The device, and how many more photos are on its clock. */
@@ -74,6 +74,10 @@ export default function PhotoPage({ k, note = '', onNote, plans = [], room, floo
   const pairAt = pair && whenOf(pair)?.value, both = !!pair && (other || !camera)
   const link = (label: string, run: () => void) => <button type="button" onClick={run} className={`min-h-[44px] sm:min-h-[28px] px-1 text-[13.5px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{label}</button>
   const far = k.away === null ? '' : t('The phone says it was taken {{m}} from this building.', { m: metres(k.away, lang) })
+  /** No model, and no other photo of the same frame: there is nothing to put beside it. */
+  const alone = !versions.length && !both
+  /** Why it is not on the plan. The file may have a place, and then it is not said that it has none. */
+  const nowhere = !p.read.place ? t('This photo does not say where it was taken.') : floor?.value.under ? t('Below ground a phone gives the last place it had in the street, so it is not used') : versions.length ? t('It has a place in the world, and this model has none on the map') : t('The photo says where it was taken, but nobody has said where this project is on the map')
   return (
     <article data-testid="site-photo" data-photo={p.id}>
       <div className="flex items-center gap-1 mb-3">
@@ -81,20 +85,20 @@ export default function PhotoPage({ k, note = '', onNote, plans = [], room, floo
         <button type="button" className={icon} disabled={!next} onClick={() => next && onGo(next)} aria-label={t('Photo after')}><ChevronRight size={18} aria-hidden /></button>
         <h2 className="ml-1 min-w-0 text-[17px] font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">{when ? shortText(when.value, lang) : t('No date')}{place && <span className="font-normal text-[var(--text-dim)]"> · {place}</span>}</h2>
       </div>
-      {share && url ? <Share p={p} url={url} shape={shape} onClose={() => setShare(false)} /> : <div className="grid gap-3 lg:grid-cols-2">
+      {share && url ? <Share p={p} url={url} shape={shape} onClose={() => setShare(false)} /> : <div className={`grid gap-3 ${alone ? '' : 'lg:grid-cols-2'}`}>
         <figure className="min-w-0">
           <div className="h-[46dvh] lg:h-[58dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center overflow-hidden">
             {url && isWhole(p) ? <Around id={p.id} alt={p.name} centre={0} look={gaze} onLook={setGaze} className="w-full h-full" /> : url ? <img src={url} alt={p.name} onLoad={(e) => setShape(e.currentTarget.naturalWidth / Math.max(1, e.currentTarget.naturalHeight))} className="w-full h-full object-contain" /> : url === false ? <p className="px-8 text-center text-[13.5px] text-[var(--text-dim)] max-w-[46ch]">{p.kept.original && !heic ? t('This file is cut or damaged, and its picture cannot be seen.') : p.kept.original ? t('This browser cannot draw this kind of photo ({{kind}}). The original is kept; Safari can open it.', { kind: p.name.split('.').pop()?.toUpperCase() ?? '' }) : t('Its data is here, but not the picture. Drop the photo again to add it.')}</p> : null}
           </div>
           <figcaption className="mt-1.5 flex items-baseline justify-between gap-3 text-[13px] text-[var(--text-dim)]"><span className="min-w-0 [overflow-wrap:anywhere]">{p.name}</span>{!url && p.kept.original && link(t('Save the original, with its data'), () => void fileOf(p.id, 'original').then((b) => { if (!b) return; const a = document.createElement('a'), u = URL.createObjectURL(b); a.href = u; a.download = p.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60_000) }))}{url && <span className="shrink-0 flex gap-3">{onRepeat && link(t('Repeat it'), onRepeat)}{link(t('Share'), () => setShare(true))}</span>}</figcaption>
         </figure>
-        <figure className="min-w-0">
-          {both ? <PairPicture p={pair} /> : camera ? <div className="h-[46dvh] lg:h-[58dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center overflow-hidden" style={{ containerType: 'size' }}><Beside at={p.id} camera={camera} versions={versions} move={move} shape={shape} /></div>
+        {!alone && <figure className="min-w-0">
+          {both ? <PairPicture p={pair} /> : camera ? <div className="h-[46dvh] lg:h-[58dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center overflow-hidden" style={{ containerType: 'size' }}><Beside at={p.id} camera={camera} versions={versions} nameOf={nameOf} move={move} shape={shape} /></div>
             : <div className="h-[46dvh] lg:h-[58dvh] rounded-[10px] border border-dashed border-[var(--border)] grid place-items-center px-8 text-center"><div>
-              <p className="text-[14.5px] max-w-[42ch]">{far ? far : !floor ? t('To see the model from the same place, it has to be known on which floor it was taken.') : !where ? t('This photo does not say where it was taken.') : blind ? t('Nobody has said the height of this level, so the model cannot be looked at from here.') : t('It is known where it was taken, but not which way it looked.')}</p>
+              <p className="text-[14.5px] max-w-[42ch]">{far ? far : !floor ? t('To see the model from the same place, it has to be known on which floor it was taken.') : !where ? nowhere : blind ? t('Nobody has said the height of this level, so the model cannot be looked at from here.') : t('It is known where it was taken, but not which way it looked.')}</p>
               <div className="mt-4 flex flex-wrap justify-center gap-2 empty:hidden">{blind && where ? null : floor ? <Primary className="!h-[44px] sm:!h-[38px]" onClick={onPlace}>{t('Put it on the plan')}</Primary> : floors.map((f) => <Quiet key={f.key} className="!h-[44px] sm:!h-[36px]" onClick={() => onFloor(f.key, false)}>{f.name || f.key}</Quiet>)}</div></div></div>}
           <figcaption className="mt-1.5 flex items-baseline justify-between gap-3 text-[13px] text-[var(--text-dim)]"><span className="min-w-0">{both ? t('The same frame, {{when}}', { when: pairAt ? shortText(pairAt, lang) : t('No date') }) : camera && (hand ? t('The model from where somebody put the photo, at eye height.') : where?.how === 'walk' ? t('The model from its place on the walk, at eye height. It may be somewhere else.') : where?.from === 'person' ? t('The model from where somebody put the photo, towards where the phone says.') : t('The model from where the phone says, at eye height. It may be somewhere else.'))}</span>{pair && camera && <span className="shrink-0">{link(both ? t('See the model') : t('See the other photo'), () => setOther(!both))}</span>}</figcaption>
-        </figure>
+        </figure>}
       </div>}
       <NoteLine key={p.id} note={note} onNote={onNote} />
       <dl className="mt-5 max-w-[720px] border-b border-[var(--border)]">
@@ -104,7 +108,7 @@ export default function PhotoPage({ k, note = '', onNote, plans = [], room, floo
           {floors.length > 1 && <select aria-label={t('Floor')} value={floor?.value.key ?? ''} onChange={(e) => e.target.value && onFloor(e.target.value, rest)} className={`${inputClass} !w-auto max-w-[180px]`}><option value="" disabled>{t('Which one?')}</option>{floors.map((f) => <option key={f.key} value={f.key}>{f.name || f.key}</option>)}</select>}
         </Row>
         {floors.length > 1 && after > 0 && <label className="-mt-2 pb-3 flex items-start gap-2 min-h-[44px] sm:min-h-0 text-[14px] cursor-pointer"><input type="checkbox" checked={rest} onChange={(e) => setRest(e.target.checked)} className="mt-1 accent-[var(--accent)]" /><span>{many('When changing it, take the {{n}} after it in this visit too/When changing it, take the {{n}} after it in this visit too', after)}</span></label>}
-        <Row name={t('Where')} value={where && floor ? (!room ? t('On the plan') : room.sure ? room.p.name : t('{{room}}, or just beside it', { room: room.p.name })) : where ? t('The spot is known, but not the floor') : far ? far : p.read.place ? t('It has a place in the world, and this model has none on the map') : t('Not known')} source={where ? sourceText(where, t, lang) : undefined}>{floor && link(where ? t('Correct') : t('Put it'), onPlace)}</Row>
+        <Row name={t('Where')} value={where && floor ? (!room ? t('On the plan') : room.sure ? room.p.name : t('{{room}}, or just beside it', { room: room.p.name })) : where ? t('The spot is known, but not the floor') : far ? far : p.read.place ? nowhere : t('Not known')} source={where ? sourceText(where, t, lang) : undefined}>{floor && link(where ? t('Correct') : t('Put it'), onPlace)}</Row>
         {onBack && <div className="-mt-2 pb-2">{link(p.read.place ? t('Leave it where the phone says') : t('Take it off the plan'), onBack)}</div>}
         {plans.length > 0 && <Row name={t('Plan of that day')} value={plans.map((x) => (x.doubt ? t('Perhaps {{name}}', { name: x.o.name }) : x.o.name)).join(', ')} source={plans.map((x) => (x.doubt ? doubtText(x, t) : `${sinceText(x.o, t, (d) => shortText(d, lang))}.`)).join(' ')}>{null}</Row>}
         <Row name={t('Looking')} value={look ? t('{{n}}° from the top of the plan', { n: Math.round(look.value) }) : t('Not known')} source={look ? [sourceText(look, t, lang), ...(look.how === 'device-compass' && p.read.look?.north === 'magnetic' ? [t('It is from magnetic north, and is not corrected')] : []), ...(field.known ? [] : [t('How wide it sees is a guess')])].join('. ') : undefined}>{null}</Row>

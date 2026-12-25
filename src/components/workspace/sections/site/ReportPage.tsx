@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { loadCompanyBrand } from '../../../../lib/brand/company-brand'
 import type { Joined } from '../../../../lib/evidence/connectors'
 import type { LevelFloor } from '../../../../lib/evidence/levels'
-import { byPlace, isNight, outNow, type ShownPhoto, type Written } from '../../../../lib/evidence/report'
+import { byPlace, isNight, nightOf, outNow, type ShownPhoto, type Written } from '../../../../lib/evidence/report'
 import type { Walked } from '../../../../lib/evidence/route'
 import { localDayOf } from '../../../../lib/site/local-date'
 import { fileOf } from '../../../../lib/evidence/store'
@@ -17,21 +17,30 @@ import { typeText } from './Joins'
 import { reportHtml, reportText, smallCopy, type ReportPage as Page } from './report-html'
 import { useS } from './strings'
 import Thumb from './Thumb'
-import { dayText, hourText, shortText } from './words'
+import { dropUnsaved, leaveUnsaved, takeUnsaved } from '../../../../lib/evidence/unsaved'
+import { dayText, hourText, shortText, visitText } from './words'
 
+/** Nobody loses more than this if the computer goes off. */
+const LONGEST_MS = 5000
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]', tap = '!h-[44px] sm:!h-[36px]'
 
 export default function ReportPage({ project, visit, photos, floors, joined, walks, by, written, onWrite, off, onOff, onSee }: {
   project: string; visit: Visit; photos: readonly ShownPhoto[]; floors: readonly LevelFloor[]; joined: readonly Joined[]; walks: readonly Walked[]; by: string
   written: Written; /** Kept while it is written; `after`: the texts it was written over. It gives its id, or null when it was not kept. */ onWrite: (text: string, after: string[]) => Promise<string | null>; /** Not in the report. */ off: ReadonlySet<string>; onOff: (id: string, off: boolean) => void; onSee: (id: string) => void
 }) {
-  const { t, many } = useS(), lang = wsLocale(), [text, setText] = useState(written.text), [both, setBoth] = useState(false), [making, setMaking] = useState(false), [said, setSaid] = useState(''), kept = useRef(text), area = useRef<HTMLTextAreaElement>(null)
+  const { t, many } = useS(), lang = wsLocale(), [unsaved] = useState(() => takeUnsaved(visit.id, written)), [text, setText] = useState(unsaved?.text ?? written.text), [both, setBoth] = useState(false), [making, setMaking] = useState(false), [said, setSaid] = useState(''), kept = useRef(written.text), area = useRef<HTMLTextAreaElement>(null)
   /** What was in sight when it is written, the last one written from here, and how many are on their way. */
-  const seen = useRef(written.heads), mine = useRef(''), going = useRef(0), line = useRef<Promise<void>>(Promise.resolve())
+  const seen = useRef(unsaved?.after ?? written.heads), mine = useRef(''), going = useRef(0), line = useRef<Promise<void>>(Promise.resolve())
   // One after another: each one is written over the one before.
   const keep = (x: string): Promise<void> => (line.current = line.current.then(() => keepNow(x)))
-  const keepNow = async (x: string): Promise<void> => { const had = kept.current; kept.current = x; going.current++; const id = await onWrite(x, seen.current); going.current--; if (id) { mine.current = id; seen.current = [id] } else if (kept.current === x) kept.current = had }
-  useEffect(() => { if (text === kept.current) return; const h = setTimeout(() => void keep(text), 700); return () => clearTimeout(h) }, [text]) // eslint-disable-line react-hooks/exhaustive-deps
+  const keepNow = async (x: string): Promise<void> => { const had = kept.current; kept.current = x; going.current++; const id = await onWrite(x, seen.current); going.current--; if (id) { mine.current = id; seen.current = [id]; if (last.current.text === x) dropUnsaved(visit.id) } else if (kept.current === x) kept.current = had }
+  // At each rest, and also every few seconds for who writes without one.
+  const since = useRef(0)
+  useEffect(() => {
+    if (text === kept.current) { since.current = 0; return }
+    since.current ||= Date.now()
+    const h = setTimeout(() => { since.current = 0; void keep(text) }, Math.max(0, Math.min(700, since.current + LONGEST_MS - Date.now()))); return () => clearTimeout(h)
+  }, [text]) // eslint-disable-line react-hooks/exhaustive-deps
   // Another tab, or another copy, wrote too: what is not being written now takes both, and the cursor stays.
   useEffect(() => {
     if (going.current || text !== kept.current || (mine.current && !written.has.has(mine.current))) return
@@ -40,10 +49,16 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
     if (at !== null && written.text.slice(0, at) === text.slice(0, at)) requestAnimationFrame(() => el!.setSelectionRange(at, at))
   }, [written, text])
   // Leaving in the middle of a word keeps it too.
-  const last = useRef({ text, keep }); last.current = { text, keep }; useEffect(() => () => { const { text: x, keep: k } = last.current; if (x !== kept.current) void k(x) }, [])
+  const last = useRef({ text, keep }); last.current = { text, keep }
+  // Reloading and closing do not wait: what is not kept yet is left at hand for the next time.
+  useEffect(() => {
+    const go = (e: Event): void => { const x = last.current.text; if ((x !== kept.current || going.current) && !leaveUnsaved(visit.id, { text: x, after: seen.current }) && e.type === 'beforeunload') e.preventDefault() }
+    addEventListener('beforeunload', go); addEventListener('pagehide', go); return () => { removeEventListener('beforeunload', go); removeEventListener('pagehide', go) }
+  }, [visit.id])
+  useEffect(() => () => { const { text: x, keep: k } = last.current; if (x !== kept.current) void k(x) }, [])
   const nameOf = (key: string | null): string => { const f = key ? floors.find((x) => x.key === key) : undefined; return f ? f.name || f.key : t('It is not known on which level') }
   const groups = useMemo(() => byPlace(photos, floors.map((f) => f.key)), [photos, floors]), shown = photos.length - photos.filter((p) => off.has(p.id)).length, out = outNow(joined), night = isNight(visit.from, visit.to)
-  const title = night ? t('Report of the night') : t('Report of the visit'), across = visit.from && visit.to && visit.from.slice(0, 10) !== visit.to.slice(0, 10), when = visit.from && visit.to ? `${dayText(visit.day, lang)}, ${hourText(visit.from, lang)} – ${across ? `${dayText(visit.to.slice(0, 10), lang)}, ` : ''}${hourText(visit.to, lang)}` : dayText(visit.day, lang)
+  const title = night ? t('Report of the night') : t('Report of the visit'), across = !night && visit.from && visit.to && visit.from.slice(0, 10) !== visit.to.slice(0, 10), when = visit.from && visit.to ? `${visitText(visit, t, lang)}, ${hourText(visit.from, lang)} – ${across ? `${dayText(visit.to.slice(0, 10), lang)}, ` : ''}${hourText(visit.to, lang)}` : dayText(visit.day, lang)
   const outItems = out.map((c) => ({ what: `${c.code} (${typeText(c.type, t).toLocaleLowerCase(lang)}, ${[...c.at].reverse().map((s) => s.floor.name || s.floor.key).join(' – ')})`, why: c.out!.why, since: [t('since {{day}}', { day: shortText(c.out!.since, lang) }), localDayOf(c.out!.since) > (visit.to ?? visit.day).slice(0, 10) && t('said after this visit')].filter(Boolean).join(' · ') }))
   const walkItems = walks.map((w) => { const of = new Set(w.legs.flatMap((l) => (l.level ? [nameOf(floors.find((f) => f.ids.includes(l.level!))?.key ?? null)] : []))); return `${many('{{n}} panorama/{{n}} panoramas', w.shots.length)}${of.size ? `: ${[...of].join(', ')}` : ''}` })
   /** On a level with places that have a name, the rest are not of the one before. */
@@ -68,7 +83,7 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
       if (how === 'text') { await navigator.clipboard.writeText(reportText(d)); setSaid(t('Copied, without the photos')); return }
       const own = loadCompanyBrand(), html = reportHtml(d, { studio: own?.name ?? '', logo: own?.logo ?? null }, lang)
       if (how === 'print') { printHtml(html); return }
-      const url = URL.createObjectURL(new Blob([html], { type: 'text/html' })), a = document.createElement('a'); a.href = url; a.download = `${title} ${visit.day}.html`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 60_000); setSaid(t('Saved: one file with its photos inside, that opens on any phone'))
+      const url = URL.createObjectURL(new Blob([html], { type: 'text/html' })), a = document.createElement('a'); a.href = url; a.download = `${title} ${(nightOf(visit.from, visit.to) ?? [visit.day]).join('_')}.html`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 60_000); setSaid(t('Saved: one file with its photos inside, that opens on any phone'))
     } catch { setSaid(t('It could not be made. Try again.')) } finally { setMaking(false) }
   }
   return (

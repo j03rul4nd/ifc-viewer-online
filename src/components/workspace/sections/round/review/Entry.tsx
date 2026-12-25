@@ -28,6 +28,7 @@ export default function Entry({ project, deliveryId, old, onLeft }: { project: P
         <p className="text-[13px] text-[var(--text-dim)]">{said}{tally.later > 0 && ` · ${w.n('{{n}} for later/{{n}} for later', tally.later)}`}{looking && ` · ${w.t('Looking for clashes…')}${far > 0 ? ` ${far} %` : ''}`}</p>
         {left > 0 && !old && <Quiet className="!h-[44px] sm:!h-[36px] sm:ml-auto" onClick={() => openWorkspace(sendPath(project.id, deliveryId))}>{w.t('Prepare to send')}</Quiet>}
       </div>
+      {review.input.elsewhere && !looking && <p className="mt-2 text-[13px] text-[var(--text-dim)]">{w.t('One of the models has been put in another place since the clashes were looked for.')}</p>}
       <Since input={review.input} lang={lang} />
     </div>
   )

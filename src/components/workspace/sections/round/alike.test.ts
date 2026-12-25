@@ -14,7 +14,7 @@ describe('rows that read the same are one', () => {
   it('what is built goes before the holes, grids and ports, however many they are', () => {
     const hole = (g: string, c = 'IFCOPENINGELEMENT') => ch(g, 'Hole', { el: { ...el(g, 'Hole'), c } }), rows = [hole('a'), hole('b'), hole('p', 'IfcDistributionPort'), ch('grille', 'BPL')]
     expect(bundles(rows, alikeChange, helperChange).map((b) => b[0].el.g)).toEqual(['grille', 'a', 'p'])
-    expect(firstChange({ model: { changes: rows } } as unknown as Parameters<typeof firstChange>[0], ['added'])?.now).toEqual(['grille'])
+    expect(firstChange({ model: { changes: rows, byKind: { added: 4 } } } as unknown as Parameters<typeof firstChange>[0], ['added'])?.now).toEqual(['grille'])
   })
   it('what happened to each one keeps them apart', () => {
     const p = (g: string, after: string) => ch(g, 'W:P:1', { kind: 'properties_changed', summary: { key: 'property_changed', params: { key: 'Fire', before: 'A', after } } })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cornerNear, layPairs, paperScale, tune, type Pair } from './place'
+import { layPairs, paperScale, pressAt, tune, type Pair } from './place'
 
 /** The truth, written apart: an A1 sheet (841 mm) at 1:`n`, turned `deg` against the clock, its corner at (X, Y). */
 const sheet = (n: number, deg: number, X: number, Y: number) => { const m = (0.841 * n), a = (deg * Math.PI) / 180; return (u: number, v: number, dx = 0, dy = 0): Pair => ({ from: { x: u, y: v }, to: { x: X + m * (u * Math.cos(a) - v * Math.sin(a)) + dx, y: Y + m * (u * Math.sin(a) + v * Math.cos(a)) + dy } }) }
@@ -30,7 +30,36 @@ describe('a point pressed badly', () => {
 })
 
 it('two points on the same spot put nothing', () => { const p: Pair = { from: { x: 0.5, y: -0.5 }, to: { x: 1, y: 1 } }; expect(layPairs([p, p])).toBeNull(); expect(layPairs([p, { from: { x: 0.9, y: -0.5 }, to: { x: 1, y: 1 } }])).toBeNull(); expect(layPairs([p])).toBeNull() })
-it('goes to the corner that is near, and to none when it is far', () => { const L = [0, 0, 5, 0, 5, 0, 5, 3]; expect(cornerNear(L, [100, 200], { x: 105.1, y: 202.9 }, 0.3)).toEqual({ x: 105, y: 203 }); expect(cornerNear(L, [100, 200], { x: 102, y: 201 }, 0.3)).toBeNull() })
+describe('a press', () => {
+  const box = (x: number, y: number, w: number, h: number): number[] => [x, y, x + w, y, x + w, y, x + w, y + h, x + w, y + h, x, y + h, x, y + h, x, y]
+  it('goes to the corner that is near, and to none when it is far', () => {
+    const L = [0, 0, 5, 0, 5, 0, 5, 3]
+    expect(pressAt(L, [100, 200], { x: 105.1, y: 202.9 }, 0.3)).toEqual({ at: { x: 105, y: 203 }, doubt: 0 })
+    expect(pressAt(L, [100, 200], { x: 102, y: 201 }, 0.3)).toEqual({ at: { x: 102, y: 201 }, doubt: 0.075 })
+  })
+  it('on a pillar of a few dots of the screen, goes to its middle; seen from near, to its corner', () => {
+    const L = [...box(10, 10, 0.6, 0.6), 0, 10.3, 40, 10.3] // and the line of its axis
+    const far = pressAt(L, [0, 0], { x: 10.45, y: 10.2 }, 1.5); expect(far.at.x).toBeCloseTo(10.3); expect(far.at.y).toBeCloseTo(10.3)
+    expect(pressAt(L, [0, 0], { x: 10.55, y: 10.05 }, 0.12).at).toEqual({ x: 10.6, y: 10 })
+  })
+  it('between the two faces of a long wall that cannot be told apart, stays where it was pressed and says what it can be off', () => {
+    expect(pressAt(box(0, 0, 20, 0.2), [0, 0], { x: 0.1, y: 0.1 }, 1.5)).toEqual({ at: { x: 0.1, y: 0.1 }, doubt: 0.375 })
+  })
+  it('three pillars pressed from far on a turned sheet do not put it half a metre away', () => {
+    const xs = [0, 7.2, 14.4, 21.6, 28.8, 36, 43.2, 49.5], ys = [0, 5, 10], W = 90, dot = 0.14
+    // The sheet: a quarter turned, in widths of itself.
+    const onSheet = (x: number, y: number) => ({ x: (y + 30) / W, y: -(x + 12) / W })
+    const floor = xs.flatMap((x) => ys.flatMap((y) => box(x, y, 0.6, 0.6))), sheet = xs.flatMap((x) => ys.flatMap((y) => { const b = box(x, y, 0.6, 0.6); return b.flatMap((_, i) => { if (i % 2) return []; const q = onSheet(b[i], b[i + 1]); return [q.x, q.y] }) }))
+    let seed = 7; const shake = (): number => { seed = (seed * 16807) % 2147483647; return ((seed / 2147483647) * 2 - 1) * 1.5 * dot }
+    let worst = 0
+    for (let n = 0; n < 200; n++) {
+      const pairs = [[0, 0], [49.5, 10], [49.5, 0]].map(([x, y]): Pair => { const a = onSheet(x + 0.3 + shake(), y + 0.3 + shake()); return { from: pressAt(sheet, [0, 0], a, (11 * dot) / W).at, to: pressAt(floor, [0, 0], { x: x + 0.3 + shake(), y: y + 0.3 + shake() }, 11 * dot).at } })
+      const p = layPairs(pairs)!.placement, q = onSheet(25, 5), c = Math.cos(p.rotation), s = Math.sin(p.rotation), at = { x: p.x + p.scale * (c * q.x - s * q.y), y: p.y + p.scale * (s * q.x + c * q.y) }
+      worst = Math.max(worst, Math.hypot(at.x - 25, at.y - 5))
+    }
+    expect(worst).toBeLessThan(0.01)
+  })
+})
 
 describe('with the lines of both', () => {
   /** A floor made here: rooms of walls 10 to 30 cm thick, never the same twice. */

@@ -66,10 +66,10 @@ export function compareRuns(before: ClashRun | null, now: ClashRun, ctx: RunCtx)
   before.clashes.forEach((c, i) => { const key = keyThen(c), hit = found.get(key)?.shift(); if (hit === undefined) missing.push({ i, key }); else was.set(hit, i) })
 
   // ── What is not there any more ──
-  const sameKind = (r: ClashRun, c: RoundClash): string => two(`${place(r, c.a.d)}|${c.a.c}`, `${place(r, c.b.d)}|${c.b.c}`), lost = new Set<string>()
+  const sameKind = (r: ClashRun, c: RoundClash): string => two(`${place(r, c.a.d)}|${c.a.c}`, `${place(r, c.b.d)}|${c.b.c}`), lost = new Set<string>(), untold: string[] = []
   const left = missing.map(({ i, key }): ClashTrend['before'][number] => {
     const c = before.clashes[i], ends = [c.a, c.b].map((e) => { const s = place(before, e.d); return { s, g: e.g, id: e.g && idNow(s, e.g) } })
-    const no = (why: ClashUnknownWhy): ClashTrend['before'][number] => { if (why === 'not-recognised') lost.add(sameKind(before, c)); return { i, state: 'unknown', why } }
+    const no = (why: ClashUnknownWhy): ClashTrend['before'][number] => { if (why === 'not-recognised') lost.add(sameKind(before, c)); untold.push(key); return { i, state: 'unknown', why } }
     if (ends.some((e) => !e.g)) return no('not-recognised')
     // Deleted is certain even when the other model could not be opened.
     if (ends.some((e) => changed(e.s) && ctx.trails.get(e.s)?.gone(e.g) && !file(e.s)?.times.has(e.id))) return { i, state: 'gone' }
@@ -105,5 +105,5 @@ export function compareRuns(before: ClashRun | null, now: ClashRun, ctx: RunCtx)
     return placedSince(ends[0].s, ends[1].s) ? no('model-moved') : { state: 'new' }
   })
   for (const x of [...list, ...left]) counts[x.state]++
-  return { fromId: before.id, counts, now: list, before: left }
+  return { fromId: before.id, counts, now: list, before: left, ...(untold.length ? { untold } : {}) }
 }

@@ -57,8 +57,11 @@ import { tallyOf } from './review/list'
 import { asksOf, ORDER, whyOf } from './today'
 import { roundPath } from './view'
 import { isSiteOn } from '../../../../lib/evidence/flag'
+import { fitsPath } from '../site/path'
+import { outText } from '../site/seat-words'
 import SiteLine from '../site/SiteLine'
 import GiveCopy from './GiveCopy'
+import { useS } from '../site/strings'
 import TogetherLine from '../site/TogetherLine'
 import SetsLine from '../site/SetsLine'
 import { chainText, linesText } from './words'
@@ -102,7 +105,7 @@ function Discipline({ v, first, above }: { v: VersionRead; /** The lines before 
 
 /** Another count, of another thing: it never goes next to the problems of the data. */
 function Clashes({ p, c }: { p: Project; c: ClashRead }) {
-  const r = useR(), lang = wsLocale()
+  const r = useR(), { t } = useS(), lang = wsLocale()
   if (c.state === 'alone') return null
   const found = c.total === 0 ? r('None found') : many(r('{{n}} clash/{{n}} clashes'), c.total, lang), on = c.at ? shortDay(c.at) : ''
   const says = c.state === 'unread' ? r('This browser does not let us read what is kept here') : c.state === 'never' ? r('Nobody has looked for them with these versions, so it is not known if there are any.')
@@ -111,11 +114,12 @@ function Clashes({ p, c }: { p: Project; c: ClashRead }) {
       : c.loose && c.state === 'partial' ? r('{{found}} on {{date}}, but it is not known if the models are in their place.', { found, date: on })
       : c.state === 'old' ? r('{{found}} on {{date}}, with versions that are not the last ones any more.', { found, date: on })
       : c.state === 'partial' ? r('{{found}} on {{date}}, but not everything could be measured.', { found, date: on }) : r('{{found}} on {{date}}, with these versions.', { found, date: on })
+  const wrong = siteOn && c.seats && c.state === 'partial' ? outText(c.seats, (s) => chainText(r, p, s) || s.fileName, t, lang) : []
   const act = c.state === 'never' ? r('Look for clashes') : c.state === 'old' ? r('Look again') : r('See the clashes')
   return (
     <div data-testid="project-clashes" data-state={c.state} className="grid gap-x-8 gap-y-3 py-5 sm:grid-cols-[minmax(0,1fr)_auto] items-start">
-      <div className="min-w-0"><h3 className="text-[15px] font-medium">{r('Clashes between disciplines')}</h3><p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{says}</p></div>
-      {c.state !== 'unread' && <Quiet className="!h-[44px] sm:!h-[36px] justify-self-start" onClick={() => { if (c.state === 'never' || c.state === 'old') clashes.start(p, c.deliveryId); openWorkspace(`${roundPath(p.id, c.deliveryId)}?view=clashes`) }}>{act}</Quiet>}
+      <div className="min-w-0"><h3 className="text-[15px] font-medium">{r('Clashes between disciplines')}</h3>{wrong.length > 0 && <p data-testid="clashes-out" className="mt-1 text-[14px] font-medium [overflow-wrap:anywhere]">{wrong.map((x) => <span key={x} className="block">{x}</span>)}</p>}<p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{says}</p></div>
+      {c.state !== 'unread' && <div className="flex flex-wrap gap-2 sm:justify-end">{wrong.length > 0 && <Quiet className="!h-[44px] sm:!h-[36px]" onClick={() => openWorkspace(fitsPath(p.id))}>{t('See how they fit')}</Quiet>}<Quiet className="!h-[44px] sm:!h-[36px]" onClick={() => { if (c.state === 'never' || c.state === 'old') clashes.start(p, c.deliveryId); openWorkspace(`${roundPath(p.id, c.deliveryId)}?view=clashes`) }}>{act}</Quiet></div>}
     </div>
   )
 }
@@ -218,6 +222,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
 
       {takes && <FolderLine project={project} />}
       {project.deliveries.length === 0 ? takes && <><AddDelivery project={project} onAdded={() => undefined} />{siteOn && <div className="mt-8"><SiteLine project={project} /></div>}</> : <>
+        {siteOn && <SiteLine project={project} at="top" />}
         <RoundMarks project={project} onMarks={setMarks} />
         <section aria-label={r('Disciplines')}>
           {versions.length > 0 && <ul className="border-t border-[var(--border)]" data-testid="disciplines">{versions.map((v, i) => <Discipline key={v.d.id} v={v} above={versions.slice(0, i)} first={i === 0 && !project.archived} />)}</ul>}
@@ -225,7 +230,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
           {!reading && clashes && <Clashes p={project} c={clashes} />}
           {siteOn && <TogetherLine project={project} />}
           {siteOn && <SetsLine project={project} />}
-          {siteOn && <SiteLine project={project} />}
+          {siteOn && <SiteLine project={project} at="end" />}
         </section>
         <Timeline project={project} marks={marks} onLook={setLook} />
       </>}

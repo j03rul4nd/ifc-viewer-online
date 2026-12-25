@@ -3,6 +3,7 @@
 
 import { hasHour } from '../../../../lib/evidence/facts'
 import type { Fact } from '../../../../lib/evidence/types'
+import { nightOf } from '../../../../lib/evidence/report'
 import type { Visit } from '../../../../lib/evidence/visits'
 
 type T = (text: string, vars?: Record<string, unknown>) => string
@@ -24,6 +25,15 @@ export const hoursOf = (v: Visit, lang: string): string => (!v.from || !v.to ? '
 
 export const metres = (n: number, lang: string): string => new Intl.NumberFormat(lang, n < 1000 ? { style: 'unit', unit: 'meter', maximumFractionDigits: n < 10 ? 1 : 0 } : { style: 'unit', unit: 'kilometer', maximumFractionDigits: n < 10_000 ? 1 : 0 }).format(n < 1000 ? n : n / 1000)
 
+/** A visit by its day; one of the night by its two days, whatever its first photo is. */
+export function visitText(v: Pick<Visit, 'day' | 'from' | 'to'>, t: T, lang: string): string {
+  const n = nightOf(v.from, v.to); if (!n) return dayText(v.day, lang)
+  const [a, b] = n.map(when), year = n[1].slice(0, 4) === String(new Date().getFullYear()) ? {} : { year: 'numeric' as const }, name = as(lang, { weekday: 'long' })
+  /** Not in the types of this project, nor in browsers from before 2021. */
+  const f = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', ...year, timeZone: 'UTC' }) as Intl.DateTimeFormat & { formatRange?: (a: Date, b: Date) => string }
+  return t('Night from {{a}} to {{b}}, {{days}}', { a: name(n[0]), b: name(n[1]), days: f.formatRange?.(a, b) ?? `${f.format(a)} – ${f.format(b)}` })
+}
+
 /** A step between two models: under a metre, in centimetres. */
 export const distance = (n: number, lang: string): string => (Math.abs(n) < 0.995 ? new Intl.NumberFormat(lang, { style: 'unit', unit: 'centimeter', maximumFractionDigits: 1 }).format(Math.abs(n) * 100) : metres(Math.abs(n), lang))
 
@@ -39,7 +49,7 @@ export function sourceText(f: Fact<unknown>, t: T, lang: string): string {
     case 'device-place': return f.margin === null ? t('As the phone says. Nobody knows how exact it is') : f.atLeast ? t('As the phone says, {{m}} off or more: the model does not say how well it is placed on the map', { m: metres(f.margin, lang) }) : t('As the phone says, give or take {{m}}', { m: metres(f.margin, lang) })
     case 'device-compass': return t('By the compass of the phone: take it as a hint')
     case 'drone-camera': return t('As the drone says')
-    case 'only-storey': return t('The only floor of the model')
+    case 'only-storey': return (f.value as { made?: true }).made ? t('The only level of the project') : t('The only floor of the model')
     case 'whole-visit': return t('Said for the whole visit')
     case 'walk': return f.margin === null ? t('By its hour, along the walk that was drawn') : t('By its hour, along the walk that was drawn. It may be off by {{m}}', { m: metres(f.margin ?? 0, lang) })
     case 'at-connector': return t('Somebody said that it was here, within {{m}}', { m: metres(f.margin ?? 0, lang) })
