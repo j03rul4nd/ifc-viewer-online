@@ -104,7 +104,7 @@
     "metaTitle": "{{plan}} · IFC Viewer Online",
     "title": "Acheter {{plan}}",
     "intro": {
-      "pro": "Pour qui envoie des maquettes : chaque révision vérifiée et chaque rapport à votre nom.",
+      "pro": "Pour qui envoie des modèles : trouvez les conflits entre modèles, décidez lesquels comptent et exportez-les en BCF, CSV ou dans un rapport à votre logo.",
       "project": "Pour l'entreprise qui reçoit des maquettes sur un projet : les fournisseurs vérifient vos exigences avant d'envoyer.",
       "report": "Un rapport certifié pour une maquette que vous livrez, payé une fois. Sans abonnement.",
       "api": "Vérifiez des fichiers IFC depuis votre propre logiciel avec l'API."

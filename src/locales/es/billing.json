@@ -104,7 +104,7 @@
     "metaTitle": "{{plan}} · IFC Viewer Online",
     "title": "Comprar {{plan}}",
     "intro": {
-      "pro": "Para quien envía modelos: cada revisión comprobada y cada informe con tu nombre.",
+      "pro": "Para quien envía modelos: encuentra las colisiones entre modelos, decide cuáles importan y expórtalas a BCF, CSV o un informe con tu logo.",
       "project": "Para la empresa que recibe modelos en una obra: los proveedores comprueban contra tus requisitos antes de enviar.",
       "report": "Un informe certificado para un modelo que entregas, en un solo pago. Sin suscripción.",
       "api": "Comprueba archivos IFC desde tu propio software con la API."

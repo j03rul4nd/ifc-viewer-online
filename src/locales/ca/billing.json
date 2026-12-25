@@ -104,7 +104,7 @@
     "metaTitle": "{{plan}} · IFC Viewer Online",
     "title": "Comprar {{plan}}",
     "intro": {
-      "pro": "Per a qui envia models: cada revisió comprovada i cada informe amb el teu nom.",
+      "pro": "Per a qui envia models: troba les col·lisions entre models, decideix quines importen i exporta-les a BCF, CSV o un informe amb el teu logo.",
       "project": "Per a l'empresa que rep models en una obra: els proveïdors comproven contra els teus requisits abans d'enviar.",
       "report": "Un informe certificat per a un model que lliures, en un sol pagament. Sense subscripció.",
       "api": "Comprova fitxers IFC des del teu propi programari amb l'API."
