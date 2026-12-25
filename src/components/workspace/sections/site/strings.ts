@@ -8,6 +8,7 @@ import { LANGS, type Jt } from '../projects/strings'
 import { many as manyOf } from '../round/strings'
 
 const SHEET = `
+How the models fit|Cómo encajan los modelos|Com encaixen els models|Comment les maquettes s’ajustent|Wie die Modelle zusammenpassen|Come combaciano i modelli|Como encaixam os modelos|モデルの位置合わせ|模型的对位情况|โมเดลวางเข้ากันอย่างไร
 it worked again on {{day}}|volvió a funcionar el {{day}}|va tornar a funcionar el {{day}}|remis en service le {{day}}|wieder in Betrieb seit {{day}}|di nuovo in funzione dal {{day}}|voltou a funcionar em {{day}}|{{day}}に復旧|{{day}} 恢复使用|กลับมาใช้ได้เมื่อ {{day}}
 Times it was out of service|Veces que ha estado fuera de servicio|Vegades que ha estat fora de servei|Périodes hors service|Zeiten außer Betrieb|Periodi fuori servizio|Períodos fora de serviço|使用停止の履歴|停用记录|ช่วงที่งดให้บริการ
 Since which day does it work?|¿Desde qué día funciona?|Des de quin dia funciona?|Depuis quel jour fonctionne-t-il ?|Seit welchem Tag funktioniert es?|Da che giorno funziona?|Desde que dia funciona?|いつから使えますか？|从哪一天起恢复使用？|ใช้ได้ตั้งแต่วันไหน
