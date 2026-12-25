@@ -27,7 +27,7 @@ const shared = (a: Mark, b: Mark): number => Math.min(a.z + a.h / 2, b.z + b.h /
 
 /** Null: they do not both draw the columns, and nothing is said. */
 export function twinsOf(A: readonly Mark[], B: readonly Mark[]): Twins | null {
-  const a = A.filter((m) => m.k === 'column') as Post[], b = B.filter((m) => m.k === 'column') as Post[]; if (Math.min(a.length, b.length) < LEAST) return null
+  const columns = (l: readonly Mark[]): Post[] => l.filter((m) => m.k === 'column' && !!m.g), a = columns(A), b = columns(B); if (Math.min(a.length, b.length) < LEAST) return null
   const cell = new Map<string, number[]>(), key = (x: number, y: number): string => `${Math.floor(x)}|${Math.floor(y)}`
   b.forEach((p, i) => { const k = key(p.x, p.y), l = cell.get(k); if (l) l.push(i); else cell.set(k, [i]) })
   const near: Array<{ i: number; j: number; d: number }> = []

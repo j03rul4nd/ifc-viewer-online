@@ -28,6 +28,10 @@ it('one cuts them by storeys and the other does not', () => {
 it('what the other does not reach is not missing there', () => {
   expect(said([...grid, post(0, 0, { z: 10, g: 'attic' }), post(40, 0)], grid)).toEqual([6, [], [], []])
 })
+it('the mullions of a façade are as tall as a column, and are not columns', () => {
+  const mullions = [1, 2, 3, 4, 5, 6].map((x) => post(x, 0, { g: undefined }))
+  expect(said([...grid, ...mullions], grid)).toEqual([6, [], [], []]); expect(twinsOf(mullions, mullions)).toBeNull()
+})
 it('they do not draw the same thing: nothing is said', () => {
   expect(twinsOf(grid, grid.map((p) => ({ ...p, x: p.x + 2.4 })))).toBeNull(); expect(twinsOf(grid.slice(0, 3), grid)).toBeNull()
 })
