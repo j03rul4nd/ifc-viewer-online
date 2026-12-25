@@ -930,3 +930,29 @@ of ten crossings chosen at random. No figure is shown before those ten agree.
 **Not said:** that we follow any national rule of numbering or inspection. The Spanish guide has not been read.
 
 **Order, each one can be shown alone:** 1. the axis of a file, seen on the plan, with its stations (done). 2. "3+240" goes there, and pressing says it (done). 3. photos with GPS thrown on the axis (done: a photo that is on the plan has its number in the table and in its row). 4. two inspections and the table (done). 5. the strip for the phone. A drone and a GPX come in as photos and points with a time; cut first if it gets long.
+
+## Step 9: the scan of a phone (contract, 25 Dec 2026)
+
+**The question:** "What is built, and where?" Somebody walks a room with a phone that has LiDAR, or gets a file from who scans, and wants to see it on the plan of its level, with its date.
+
+**The idea: a cut of a scan is a sheet.** Looked at from above, what there is between the knee and the head draws the walls. It is a plan that comes with its metres. So a scan is laid, kept, dated, compared with the one before, seen through and taken off with what sheets have already (`Over`, `Lay`, `straight`, the versions of a plan). No new kind of row, no new page, no second reader: the ones of `lib/pointcloud` are used as they are.
+
+`Paper` gains only `scan?: { ... }`: what was done to draw it, to be said beside it.
+
+**How it is drawn** (`evidence/scan-cut.ts`, pure; read in a worker).
+- **What is up.** LAS, LAZ and E57 say it. PLY, PCD and text do not: of the two that are possible, the one along which more points lie on a few flat heights (the floor and the ceiling). It is said that it was supposed.
+- **Its floors** are flat heights with a lot of points and with walls over them. Each one is a page of the sheet, from the lowest. A table is not a floor: less than 2.2 m over another there is none.
+- **The cut** goes from 0.9 to 1.7 m over the floor, in slabs of 10 cm. How dark a point of the plan is says in how many slabs there is something: a wall is in all of them, a chair in one. Nothing is erased: what is faint is there.
+- Far points alone (a window, a mirror) do not make the sheet bigger: it ends where 999 of each 1,000 are.
+
+**Its metres.** Those of the file. With two points pressed, how much its length differs from the plan is said, as with a DXF. A scan is never stretched to fit without saying it. A long scan bends: pressing a point where it begins and one where it ends shows it, and those metres are said point by point.
+
+**What it is not.** It is not said that a phone measures to the millimetre, nor that the file is of one brand of phone. It is said "a scan" and what the file says of itself. Depth of a portrait photo, and depth calculated by a computer from one picture, are not measures: they are not read.
+
+**It does not leave the computer.** A scan of a home shows how people live: the file for a client takes the picture of the cut only when somebody ticks it, as with the other sheets.
+
+**Limits:** 300 MB each file. A bigger one is told to be cut, and the free viewer opens it.
+
+**Known truth before code:** the CRAS laboratory (`public/models/cras`), a real building with its IFC and its scan in the same metres: laid with two points, the walls have to fall where the model has them. And rooms made by a program, with the axis changed, two floors, a table, points far away and a scale of 1,000.
+
+**Order:** 1. the cut, seen and laid. 2. two dates one over the other. 3. how far what is built is from the wall of the model, wall by wall, with how sure it is. Only if 1 is right.

@@ -11,6 +11,8 @@ import type { Reading } from './meta'
 import { addProofs, dropProofs, fileOf, keepFile } from './store'
 import type { Proof } from './types'
 import { svgLines } from './svg-lines'
+import { isScanFile, readScan } from './scan'
+import type { ScanFacts } from './scan-cut'
 
 export interface Paper {
   /** Picture of the page; null for a DXF, which is only lines. */
@@ -28,9 +30,11 @@ export interface Paper {
   mm: number | null
   /** Width of what is drawn, for a file in real metres. */
   metres: number | null
+  /** It is a cut of a scan: what is known of it, and x, y in metres of what stands. */
+  scan?: ScanFacts & { walls: Float32Array }
 }
-export type NoPaper = 'dwg' | 'password' | 'broken' | 'not-one' | 'no-room' | 'gone' | /** What reads it is not here yet, and there is no network to bring it; or there is now, and the page has to be loaded again. */ Late
-export const isPaperFile = (f: Pick<File, 'name' | 'type'>): boolean => /\.(pdf|png|jpe?g|webp|svg|dxf|dwg)$/i.test(f.name) || /^(application\/pdf|image\/(png|jpeg|webp|svg\+xml))$/.test(f.type)
+export type NoPaper = 'dwg' | 'password' | 'broken' | 'not-one' | 'no-room' | 'gone' | /** A scan with nothing flat that has walls over it. */ 'no-floor' | 'big-scan' | /** What reads it is not here yet, and there is no network to bring it; or there is now, and the page has to be loaded again. */ Late
+export const isPaperFile = (f: Pick<File, 'name' | 'type'>): boolean => isScanFile(f) || /\.(pdf|png|jpe?g|webp|svg|dxf|dwg)$/i.test(f.name) || /^(application\/pdf|image\/(png|jpeg|webp|svg\+xml))$/.test(f.type)
 
 const SIDE = 4096, MM_PER_POINT = 25.4 / 72
 /** More lines than these make the page heavy: then there is only the picture. */
@@ -62,6 +66,7 @@ async function picture(b: Blob, svg: boolean): Promise<{ url: string; tall: numb
 }
 
 async function read(b: Blob, name: string, page: number): Promise<Paper | NoPaper> {
+  if (isScanFile({ name })) { const s = await readScan(b, name, page); return typeof s === 'string' ? s : { url: s.url, ink: true, tall: s.tall, pages: s.facts.floors.length, lines: new Float32Array(0), mm: null, metres: s.facts.wide, scan: { ...s.facts, walls: s.walls } } }
   const head = new TextDecoder('latin1').decode(await b.slice(0, 1024).arrayBuffer()), svg = /<svg[\s>]/i.test(head) || (/^\s*(<\?xml|<!--|<!DOCTYPE svg)/i.test(head) && /\.svg$/i.test(name))
   // The first byte of a PNG is not read as it is written: `latin1` is Windows-1252 for a browser, and there 0x89 is ‰.
   try {

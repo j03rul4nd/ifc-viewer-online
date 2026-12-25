@@ -129,6 +129,8 @@ export interface Over {
   tilt?: true
   /** Nobody knows a length of it: it is only looked at. It has no pairs, and nothing is put on it, so nothing has to be moved the day somebody says one. */
   loose?: true
+  /** A scan that was put where its walls fall on the plan: how much of it does, 0 to 1. Nobody pressed its points. */
+  fit?: number
   /** Its points when there was no model. What was put on it then is still in those metres, until somebody says whether it goes along (carry.ts). */
   was?: Array<{ from: PlanPoint; to: PlanPoint }>
   /** Of which sheet it is a version: the id of the first one. Without it, it is the only one. */
