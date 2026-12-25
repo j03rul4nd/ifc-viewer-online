@@ -152,6 +152,6 @@ vec4 trailLine( Trod t, float mpp, float under ) {
 	float on = l.w > 1.5 ? 1.0 : smoothstep( 0.24, 0.32, dash );
 	float ink = ( 1.0 - smoothstep( wide - mpp * 0.6, wide + mpp * 0.6, d ) ) * on;
 	float rim = ( 1.0 - smoothstep( wide * 1.7 - mpp * 0.6, wide * 1.7 + mpp * 0.6, d ) ) * 0.5 * ( 1.0 - under );
-	return vec4( mix( vec3( 0.93 ), l.rgb, ink ), max( ink, rim ) * show * ( l.w > 1.5 ? 1.0 : 1.0 - 0.6 * under ) );
+	return vec4( mix( vec3( 0.93 ), l.rgb, ink ), max( ink, rim ) * show * ( l.w > 1.5 ? 1.0 : 1.0 - 0.75 * under ) );
 }
 `

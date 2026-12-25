@@ -19,12 +19,12 @@ const BLOCKS: FacadeTypology[] = [
   // Fair-faced concrete.
   { ...BASE, palette: [[0.47, 0.465, 0.45], [0.40, 0.40, 0.395], [0.54, 0.53, 0.51]], bayM: 4.4, windowWidthM: 3.0, balconyProbability: 0.75, rhythms: [2] },
   // Boards stained nearly black, or cedar.
-  { ...BASE, palette: [[0.125, 0.092, 0.069], [0.155, 0.112, 0.085], [0.235, 0.165, 0.115]], alpine: true, bayM: 4.0, windowWidthM: 2.7, balconyProbability: 0.6, rhythms: [2, 2, 3] },
+  { ...BASE, palette: [[0.125, 0.092, 0.069], [0.150, 0.114, 0.088], [0.200, 0.152, 0.116]], alpine: true, bayM: 4.0, windowWidthM: 2.7, balconyProbability: 0.6, rhythms: [2, 2, 3] },
   // Glass between slabs.
   { ...BASE, palette: [[0.20, 0.19, 0.185], [0.44, 0.43, 0.41]], bayM: 4.8, windowWidthM: 3.8, balconyProbability: 0, curtain: true, rhythms: [3, 0] },
 ]
 const LODGES: FacadeTypology[] = [
-  { ...BASE, palette: [[0.20, 0.135, 0.095], [0.13, 0.097, 0.072], [0.33, 0.215, 0.135]], alpine: true, bayM: 3.4, windowWidthM: 1.7, balconyProbability: 0.35, rhythms: [1, 3] },
+  { ...BASE, palette: [[0.180, 0.133, 0.102], [0.13, 0.097, 0.072], [0.270, 0.198, 0.146]], alpine: true, bayM: 3.4, windowWidthM: 1.7, balconyProbability: 0.35, rhythms: [1, 3] },
   // Siding in the plain colours of the north.
   { ...BASE, palette: [[0.72, 0.69, 0.62], [0.58, 0.62, 0.64], [0.63, 0.54, 0.42], [0.36, 0.40, 0.43]], bayM: 3.4, windowWidthM: 1.6, balconyProbability: 0.15, rhythms: [1] },
 ]

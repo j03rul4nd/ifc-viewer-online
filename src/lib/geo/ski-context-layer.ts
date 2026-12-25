@@ -163,7 +163,7 @@ export function createSkiMapLayer(): SkiMapLayer {
 
     *prepareSteps(ski, at) {
       // Paths alone make a mountain only where the relief says there is one.
-      if (ski && !isSkiResort(ski) && ski.lifts.length === 0 && !mountainsShown()) ski = null
+      if (ski && ski.lifts.length === 0 && ski.pistes.length === 0 && !mountainsShown()) ski = null
       const k = `${at.lat},${at.lon}`
       if (ski === asked && k === key) return
       asked = ski; key = k

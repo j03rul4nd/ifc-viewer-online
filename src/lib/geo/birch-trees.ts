@@ -257,7 +257,9 @@ function cardMaterial(): THREE.MeshBasicMaterial {
 	// Further off the snow on the twigs and the light through them are finer than a texel.
 	vec3 far = mix( t.rgb, mix( vec3( 0.21, 0.195, 0.19 ), vec3( 0.33, 0.31, 0.30 ), vBirO.x ), 0.65 * uFirSnow * smoothstep( 0.8, 2.6, mip ) );
 	vec3 c = far * mix( vec3( 0.42, 0.50, 0.66 ), vec3( 1.02, 0.99, 0.95 ), lam );
-	diffuseColor.a = clamp( ( a - 0.16 ) / max( fwidth( a ), 0.02 ) + 0.35, 0.0, 1.0 );`)
+	diffuseColor.a = clamp( ( a - 0.16 ) / max( fwidth( a ), 0.02 ) + 0.35, 0.0, 1.0 );
+	// A bare crown past a few hundred metres is a haze one sees through, and no paper cut-out.
+	diffuseColor.a = mix( diffuseColor.a, clamp( t.a * 1.5, 0.0, 0.9 ), uFirSnow * smoothstep( 0.7, 1.9, mip ) );`)
 }
 
 function stemMaterial(): THREE.MeshBasicMaterial {
