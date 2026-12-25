@@ -355,6 +355,7 @@
     "failed": "No se pudo construir: {{layers}}. El resto de la escena está bien.",
     "retry": "Reintentar",
     "skipped": "Omitido para mantener la fluidez: {{layers}} — demasiada geometría para este equipo.",
+    "reduced": "Recortado para mantener la fluidez: {{layers}} — más allá no se dibuja.",
     "loadAnyway": "Cargar igualmente",
     "slow": "La vista va lenta ({{fps}} fps).",
     "lowerQuality": "Bajar calidad",

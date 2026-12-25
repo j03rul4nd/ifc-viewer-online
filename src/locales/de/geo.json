@@ -355,6 +355,7 @@
     "failed": "Konnte nicht aufgebaut werden: {{layers}}. Der Rest der Szene ist in Ordnung.",
     "retry": "Wiederholen",
     "skipped": "Für eine flüssige Ansicht ausgelassen: {{layers}} – zu viel Geometrie für dieses Gerät.",
+    "reduced": "Für eine flüssige Ansicht verkürzt: {{layers}} – weiter außen wird es nicht gezeichnet.",
     "loadAnyway": "Trotzdem laden",
     "slow": "Die Ansicht läuft langsam ({{fps}} fps).",
     "lowerQuality": "Qualität senken",

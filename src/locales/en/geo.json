@@ -355,6 +355,7 @@
     "failed": "Could not build: {{layers}}. The rest of the scene is fine.",
     "retry": "Retry",
     "skipped": "Left out to keep the view smooth: {{layers}} — too much geometry for this device.",
+    "reduced": "Cut short to keep the view smooth: {{layers}} — not drawn beyond that.",
     "loadAnyway": "Load anyway",
     "slow": "The view is running slowly ({{fps}} fps).",
     "lowerQuality": "Lower quality",

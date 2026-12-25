@@ -157,7 +157,8 @@ export function casterSignature(root: THREE.Object3D): number {
     const e = mesh.matrixWorld.elements
     addFloat(e[0]); addFloat(e[8]); addFloat(e[12]); addFloat(e[13]); addFloat(e[14])
     const g = mesh.geometry
-    add(g.id); add(g.drawRange.start); add(g.drawRange.count === Infinity ? -1 : g.drawRange.count); add(g.groups.length)
+    // A square of trees that takes a lighter shape casts the same shade (city-levels).
+    add(mesh.userData.citySquare ? 0 : g.id); add(g.drawRange.start); add(g.drawRange.count === Infinity ? -1 : g.drawRange.count); add(g.groups.length)
     add((g.index as THREE.BufferAttribute | null)?.version ?? 0)
     add((g.attributes.position as THREE.BufferAttribute | undefined)?.version ?? 0)
     if (mesh.isInstancedMesh) { add(mesh.count); add(mesh.instanceMatrix.version) }

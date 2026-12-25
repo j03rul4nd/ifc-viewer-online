@@ -145,6 +145,10 @@ byte-identical to a build without the feature. This is the kill switch.
 | Placement minimap (Leaflet, lazy) | `src/components/PlacementMiniMap.tsx` |
 | Product state (epoch-guarded) | `src/stores/geoStore.ts` |
 | Triangle budget per device tier, budget gate, frame watch, scene report (pure) | `src/lib/geo/scene-budget.ts` |
+| What a layer sends to the card: cells, welded corners, small integers (pure; also in a worker) | `src/lib/geo/geometry-pack.ts`, `geometry-pack-runner.ts`, `src/workers/geometry-pack.worker.ts`, mounted by `city-batches.ts` |
+| Squares of trees, lamps and signals: culled, and drawn plainer when the difference is under a pixel | `src/lib/geo/city-levels.ts` |
+| A layer over the budget cut short around the site instead of left out | `src/lib/geo/city-lod-budget.ts` |
+| Which building of the district is pressed, in one mesh or in cells | `src/lib/geo/district-pick.ts` |
 | Scene presets + "which preset is this" (pure) | `src/lib/geo/scene-presets.ts` |
 | UI entry (lazy; composes only) | `src/components/GeoPanel.tsx` |
 | Every panel action — the ONE route both faces and the SDK bridge take | `src/components/geo/useGeoController.ts` |
@@ -189,8 +193,11 @@ builds instead of letting every setter start one:
   instead of aborting the scene.
 - **Budgeted** — each layer is admitted, in cascade order, under a triangle
   budget per device tier (`TRIANGLE_BUDGET`, tier from render-scheduler's
-  `deviceBudget`); what does not fit is reported `skipped`, never silently
-  dropped, and *Load anyway* lifts the budget for the session. A lost WebGL
+  `deviceBudget`). What does not fit is first made smaller: its far trees take
+  their plainer shape, then the squares furthest from the site go, never closer
+  than 250 m (`city-lod-budget.ts`). The panel says how far it reaches
+  (`reducedToM`). If not even that fits it is reported `skipped`, never silently
+  dropped. Either way *Load anyway* lifts the budget for the session. A lost WebGL
   context halves the budget and rebuilds on restore. Invented scenery on a
   device without `heavyScenery` is reported as left out, not hidden.
 - **Incremental** — a layer switched off is removed on the spot; one switched
@@ -1138,6 +1145,10 @@ Everything drawn on the map has to be projected the way the map projects:
 normalized spherical Web Mercator, scaled by `W·cos φ0` at the anchor and turned
 by the anchor's rotation (`composeGeoRootTransform`). Tiles, terrain, OSM buildings,
 roads and trees live inside `geoRoot`, so they get this for free.
+A buffer must never hold those units as they are: float32 steps by about a metre there.
+A layer counts its corners from a point of its own and its mesh stands at that point
+(`fromFirstCorner` in `osm-scene.ts`; until 25 December 2026 water, greenery, sand and
+piers did not, and stood up to a metre off).
 `sceneOfLatLon` (satellites) and `lonLatToScene` (data layers) compute the same
 thing by hand, and a test keeps them equal to the millimetre
 (`map-alignment.test.ts`). Three things did not follow the rule before this:

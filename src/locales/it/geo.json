@@ -355,6 +355,7 @@
     "failed": "Impossibile costruire: {{layers}}. Il resto della scena è a posto.",
     "retry": "Riprova",
     "skipped": "Escluso per mantenere fluida la vista: {{layers}} — troppa geometria per questo dispositivo.",
+    "reduced": "Ridotto per mantenere fluida la vista: {{layers}} — oltre non viene disegnato.",
     "loadAnyway": "Carica comunque",
     "slow": "La vista è lenta ({{fps}} fps).",
     "lowerQuality": "Riduci qualità",

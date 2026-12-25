@@ -52,6 +52,35 @@ describe('buildSurfaceLayer', () => {
     expect(buildSurfaceLayer([area('green', 'g1')], 'water', OPTS)).toBeNull()
   })
 
+  // In the map's own units float32 steps by over a metre: shores stood that far off.
+  it('puts every corner of a surface, a deck and a pier where it is mapped, to the centimetre', () => {
+    const metre = 1 / (WEB_MERCATOR_WORLD_M * cosLatScale(LAT))
+    const at = [LAT, LAT + 0.0043], ring = at.flatMap((lat) => ringAround(lat, LON + 0.0031, 37.3))
+    const exact = ring.map((p) => latLonToNormalized(p.lat, p.lon))
+    const two = (kind: string): OsmFeature[] => at.map((lat, i) => ({
+      ...area('water', `${kind}${i}`), kind: kind as OsmFeature['kind'], ring: ringAround(lat, LON + 0.0031, 37.3),
+    }))
+    const built = {
+      water: buildSurfaceLayer(two('water'), 'water', OPTS), green: buildSurfaceLayer(two('green'), 'green', OPTS),
+      richWater: buildSurfaceLayer(two('water'), 'water', { ...OPTS, quality: 'detailed' }),
+      bridge: buildBridgeLayer(two('bridge'), OPTS), pier: buildPierLayer(two('pier'), OPTS),
+    }
+    for (const [name, layer] of Object.entries(built)) {
+      const mesh = layer!.object as THREE.Mesh, p = mesh.geometry.getAttribute('position')
+      mesh.updateMatrixWorld(true)
+      let worst = 0
+      for (const e of exact) {
+        let best = Infinity
+        for (let i = 0; i < p.count; i++) {
+          const v = new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld)
+          best = Math.min(best, Math.hypot(v.x - e.nx, v.y - e.ny) / metre)
+        }
+        worst = Math.max(worst, best)
+      }
+      expect(worst, name).toBeLessThan(0.01)
+    }
+  })
+
   it('holds water LEVEL across sloping ground', () => {
     // Ground rises steeply across the polygon; the surface must not.
     const built = buildSurfaceLayer([area('water', 'w1')], 'water', {
@@ -1602,7 +1631,7 @@ describe('the surface budget spends itself where the view is', () => {
   /** Vertices on the near half of the belt against the far half. */
   const split = (mesh: THREE.Mesh, n: number): { near: number; far: number } => {
     const p = mesh.geometry.getAttribute('position')
-    const midY = latLonToNormalized(LAT + ((n / 2) * 320) / 111_132, LON).ny
+    const midY = latLonToNormalized(LAT + ((n / 2) * 320) / 111_132, LON).ny - mesh.position.y
     let near = 0
     let far = 0
     for (let i = 0; i < p.count; i++) {

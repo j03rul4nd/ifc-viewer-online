@@ -196,9 +196,9 @@ function lobedCrown(
  * Broadleaf: a wide crown of ten masses, heavier on one side and flat below —
  * a plane or a lime grows out over the street, it is not a lollipop.
  */
-function broadleafCanopy(): THREE.BufferGeometry {
+function broadleafCanopy(detail = 2): THREE.BufferGeometry {
   // Shallow masses: at this triangle count a deep one is a dent, not a bough.
-  return lobedCrown(2, [1, 1, 0.92], [
+  return lobedCrown(detail, [1, 1, 0.92], [
     [0, 0, 0.06, 0.78], [0.36, 0.12, 0.12, 0.62], [-0.30, 0.30, 0.18, 0.60], [-0.20, -0.38, 0.10, 0.60],
     [0.22, -0.38, -0.12, 0.56], [0.40, -0.12, -0.20, 0.54], [0.14, 0.44, -0.14, 0.54], [-0.44, -0.04, -0.16, 0.54],
     [-0.12, 0.10, 0.48, 0.52], [0.20, -0.12, 0.44, 0.48],
@@ -241,8 +241,8 @@ function needleleafCanopy(): THREE.BufferGeometry {
  * These line avenues and boundaries, and rendering them as round crowns loses
  * the vertical rhythm that makes such a street recognisable.
  */
-function columnarCanopy(): THREE.BufferGeometry {
-  return lobedCrown(1, [0.62, 0.62, 1.7], [
+function columnarCanopy(detail = 1): THREE.BufferGeometry {
+  return lobedCrown(detail, [0.62, 0.62, 1.7], [
     [0, 0, -0.18, 0.62], [0.10, 0.06, 0.18, 0.50], [-0.08, -0.05, 0.50, 0.36], [0, 0.02, 0.78, 0.22], [-0.10, 0.08, -0.40, 0.46],
   ], 0.4)
 }
@@ -286,6 +286,30 @@ const CANOPY_BUILDERS: Record<TreeShape, () => THREE.BufferGeometry> = {
  */
 export function canopyGeometry(shape: TreeShape): THREE.BufferGeometry {
   return normalize(CANOPY_BUILDERS[shape]())
+}
+
+/** A crown with fewer triangles, and how far its outline is from the full one, in crown radii. */
+export interface LightCanopy { geometry: THREE.BufferGeometry; error: number }
+
+const light = new Map<TreeShape, LightCanopy[]>()
+
+/**
+ * The same crowns for further away, lightest last. Built once and shared by
+ * every scene. `error` is measured between the outlines (tree-geometry.test).
+ */
+export function lightCanopies(shape: TreeShape): ReadonlyArray<LightCanopy> {
+  let made = light.get(shape)
+  if (!made) {
+    made = shape === 'broadleaf' ? [
+      { geometry: normalize(broadleafCanopy(1)), error: 0.07 },
+      { geometry: normalize(broadleafCanopy(0)), error: 0.22 },
+    ] : shape === 'columnar' ? [{ geometry: normalize(columnarCanopy(0)), error: 0.19 }]
+      : shape === 'needleleaf' ? [{ geometry: normalize(merge([
+        cone(1.0, 0.52, 5, 0), cone(0.66, 0.48, 5, 0.28), cone(0.38, 0.40, 4, 0.62),
+      ], 0.45)), error: 0.16 }] : []
+    light.set(shape, made)
+  }
+  return made
 }
 
 /** Trunk: tapered, base at z = 0, height 1, radius 1 at the base. */

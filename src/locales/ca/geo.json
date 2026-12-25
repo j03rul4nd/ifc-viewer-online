@@ -355,6 +355,7 @@
     "failed": "No s’ha pogut construir: {{layers}}. La resta de l’escena està bé.",
     "retry": "Torna-ho a provar",
     "skipped": "Omès per mantenir la fluïdesa: {{layers}}. Massa geometria per a aquest dispositiu.",
+    "reduced": "Escurçat per mantenir la fluïdesa: {{layers}}. Més enllà no es dibuixa.",
     "loadAnyway": "Carrega-ho igualment",
     "slow": "La vista va lenta ({{fps}} fps).",
     "lowerQuality": "Baixa la qualitat",
