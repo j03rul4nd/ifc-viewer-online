@@ -21,7 +21,7 @@ import Ground, { type GroundState } from './Ground'
 import GroundPick from './GroundPick'
 import type { LandOn } from './Lands'
 import { cone, CONE, gather, GLASS, JOIN, landNames, RAD, STRUCTURE } from './draw'
-import { elementUnder } from './under'
+import { allUnder, elementUnder } from './under'
 import { useS } from './strings'
 
 export interface Mark { id: string; at: PlanPoint; deg: number | null; field: number; byHand: boolean; /** Metres it may be off; null, nobody knows. */ margin: number | null; label: string }
@@ -49,7 +49,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   plan: Plan; marks: readonly Mark[]; chosen: string | null
   /** GlobalId of the wall whose photos are asked for. */ wall: string | null
   /** What the chosen photo has in sight. */ lit: ReadonlySet<string>
-  onPhoto: (id: string) => void; /** Several photos of the same spot: one of them. */ onSpot: (id: string) => void; onWall: (g: string | null) => void
+  onPhoto: (id: string) => void; /** Several photos of the same spot: one of them. */ onSpot: (id: string) => void; onWall: (g: string | null, /** On a work seen from above: all that is under the finger, the most likely first. */ under?: string[]) => void
   /** A photo is being put: pressing says where, and dragging which way. */ placing: boolean
   onPlace: (p: Placing) => void
   /** The way somebody went is being drawn: the finger does not move the plan. */
@@ -109,7 +109,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   }, [marks, v, size, chosen])
 
   /** A wall under the finger, or the room it is in. */
-  const ask = (px: number, py: number): void => { onPress?.(back(px, py)); const g = nearest(px, py), r = g ? null : placeUnder(places, back(px, py)); if (r && onRoom) onRoom(r.id); else onWall(g) }
+  const ask = (px: number, py: number): void => { onPress?.(back(px, py)); const g = nearest(px, py), r = g ? null : placeUnder(places, back(px, py)); if (r && onRoom) onRoom(r.id); else onWall(g, plan.each && g ? allUnder(plan, back(px, py).x, back(px, py).y, 14 / v!.k) : undefined) }
   const nearest = (px: number, py: number): string | null => { const p = back(px, py); return elementUnder(plan, p.x, p.y, 14 / v!.k) }
 
   const at = (e: React.PointerEvent): { x: number; y: number } => { const r = box.current!.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top } }
@@ -148,6 +148,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
     if (!s.moved) { const p = at(e); if (pick) { const q = back(p.x, p.y); const r = pick.loose ? { at: q, doubt: 0 } : pressAt(plan.lines, plan.origin, q, 11 / v!.k); pick.onPick(r.at, r.doubt) } else ask(p.x, p.y) }
   }
   // Without a mouse: the arrows move it, with Shift they turn it, and Enter leaves it there.
+  const held = useRef(0)
   const keys = (e: React.KeyboardEvent): void => {
     if (e.target !== e.currentTarget || !v) return
     if (e.key === '+' || e.key === '-') { zoom(e.key === '+' ? 1.3 : 1 / 1.3); return }
@@ -162,7 +163,9 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
     if (walking) { setPen((q) => { const a = q ?? way[way.length - 1] ?? { x: v.cx, y: v.cy }, step = e.shiftKey ? 0.1 : 0.5; return { x: a.x + dx * step, y: a.y + dy * step } }); return }
     // A mark that goes over the walls, and Enter asks for the one under it. It takes the plan along.
     if (!placing && !pick) { if (!bounds) return; const step = e.shiftKey ? 4 : 16, q = eye ?? { x: v.cx, y: v.cy }, b = bounds!, n = { x: Math.max(b.x0, Math.min(b.x1, q.x + (dx * step) / v.k)), y: Math.max(b.y0, Math.min(b.y1, q.y + (dy * step) / v.k)) }, sx = X(n.x), sy = Y(n.y); setEye(n); if (sx < 30 || sx > size.w - 30 || sy < 30 || sy > size.h - 30) setView({ ...v, cx: v.cx + (dx * step) / v.k, cy: v.cy + (dy * step) / v.k }); return }
-    const step = pick ? (e.shiftKey ? 2 : 14) / v.k : 0.25
+    // Held down it goes faster: twenty metres of a platform were eighty presses.
+    held.current = e.repeat ? held.current + 1 : 0
+    const step = pick ? (e.shiftKey ? 2 : 14) / v.k : held.current > 12 ? 2 : held.current > 4 ? 1 : 0.25
     setDraft((d) => { const q = d ?? { at: { x: v.cx, y: v.cy }, deg: null }; return e.shiftKey && !pick ? { ...q, deg: ((q.deg ?? 0) + (dx || -dy) * 10 + 360) % 360 } : { ...q, at: { x: q.at.x + dx * step, y: q.at.y + dy * step } } })
   }
 

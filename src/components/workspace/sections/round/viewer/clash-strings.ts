@@ -53,11 +53,15 @@ FURNITURE|piece of furniture/pieces of furniture|el mueble/muebles|el moble/mobl
 DISCRETEACCESSORY|fixing/fixings|el anclaje/anclajes|l’ancoratge/ancoratges|la fixation/fixations|das Befestigungsteil/Befestigungsteile|l’elemento di fissaggio/elementi di fissaggio|a peça de fixação/peças de fixação|取付金物|连接件|อุปกรณ์ยึด
 FIRESUPPRESSIONTERMINAL|sprinkler/sprinklers|el rociador/rociadores|el ruixador/ruixadors|le sprinkleur/sprinkleurs|der Sprinkler/Sprinkler|lo sprinkler/sprinkler|o chuveiro automático/chuveiros automáticos|スプリンクラー|喷淋头|หัวกระจายน้ำดับเพลิง
 REINFORCINGBAR|rebar/rebars|la barra de armado/barras de armado|la barra d’armat/barres d’armat|l’armature/armatures|der Bewehrungsstab/Bewehrungsstäbe|l’armatura/armature|a armadura/armaduras|鉄筋|钢筋|เหล็กเสริม
+BEARING|bearing/bearings|el apoyo/apoyos|el suport/suports|l’appareil d’appui/appareils d’appui|das Lager/Lager|l’appoggio/appoggi|o aparelho de apoio/aparelhos de apoio|支承|支座|แบริ่งรองรับ
+COURSE|pavement layer/pavement layers|la capa de firme/capas de firme|la capa de ferm/capes de ferm|la couche de chaussée/couches de chaussée|die Belagsschicht/Belagsschichten|lo strato di pavimentazione/strati di pavimentazione|a camada de pavimento/camadas de pavimento|舗装層|路面层|ชั้นผิวทาง
+KERB|kerb/kerbs|el bordillo/bordillos|la vorada/vorades|la bordure/bordures|der Bordstein/Bordsteine|il cordolo/cordoli|o lancil/lancis|縁石|路缘石|ขอบทาง
+DECKSLAB|slab/slabs|la losa/losas|la llosa/lloses|la dalle/dalles|die Platte/Platten|la soletta/solette|a laje/lajes|床版|板|แผ่นพื้น
 OTHER|element/elements|el elemento/elementos|l’element/elements|l’élément/éléments|das Bauteil/Bauteile|l’elemento/elementi|o elemento/elementos|要素|构件|องค์ประกอบ
 `
 /** Classes that people call the same. What is in no list is "an element" in a sentence, and its IFC class in a label. */
 const SAME: Record<string, string> = {
-  REINFORCINGMESH: 'REINFORCINGBAR', TENDON: 'REINFORCINGBAR', FASTENER: 'MECHANICALFASTENER', STAIRFLIGHT: 'STAIR', RAMPFLIGHT: 'RAMP', FLOWTERMINAL: 'EQUIPMENT', UNITARYEQUIPMENT: 'EQUIPMENT', AIRTERMINALBOX: 'EQUIPMENT', TANK: 'EQUIPMENT', PUMP: 'EQUIPMENT', FAN: 'EQUIPMENT',
+  REINFORCINGMESH: 'REINFORCINGBAR', PAVEMENT: 'COURSE', TENDON: 'REINFORCINGBAR', FASTENER: 'MECHANICALFASTENER', STAIRFLIGHT: 'STAIR', RAMPFLIGHT: 'RAMP', FLOWTERMINAL: 'EQUIPMENT', UNITARYEQUIPMENT: 'EQUIPMENT', AIRTERMINALBOX: 'EQUIPMENT', TANK: 'EQUIPMENT', PUMP: 'EQUIPMENT', FAN: 'EQUIPMENT',
   BOILER: 'EQUIPMENT', CHILLER: 'EQUIPMENT', ELECTRICAPPLIANCE: 'EQUIPMENT', ENERGYCONVERSIONDEVICE: 'EQUIPMENT', DISTRIBUTIONCONTROLELEMENT: 'EQUIPMENT', ELECTRICDISTRIBUTIONBOARD: 'EQUIPMENT',
   SENSOR: 'EQUIPMENT', ALARM: 'EQUIPMENT', BUILDINGELEMENTPROXY: 'OTHER', BUILTELEMENT: 'OTHER', LAMP: 'LIGHTFIXTURE', SITE: 'GEOGRAPHICELEMENT', FURNISHINGELEMENT: 'FURNITURE', SYSTEMFURNITUREELEMENT: 'FURNITURE',
 }

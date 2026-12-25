@@ -21,6 +21,7 @@ import { isWhole, type Gaze } from '../../../../lib/evidence/sphere'
 import Share from './Share'
 import SiteIssue, { IssuesOf } from './SiteIssue'
 import type { Project } from '../../../../lib/workspace/projects/model'
+import Find, { type Found } from './Find'
 import { useS } from './strings'
 import { usePicture } from './Thumb'
 import { canvasOf, metres, shortText, sourceText, spanText, towardsText } from './words'
@@ -40,14 +41,20 @@ function Row({ name, value, source, children }: { name: string; value: string; s
   )
 }
 
+/** What is half written, by photo. */
+const DRAFT = 'ifc:site-note-draft:', draftOf = (id: string): { text: string; over: string } | null => { try { const d = JSON.parse(localStorage.getItem(DRAFT + id) ?? 'null') as { text?: unknown; over?: unknown } | null; return d && typeof d.text === 'string' ? { text: d.text, over: typeof d.over === 'string' ? d.over : '' } : null } catch { return null } }
+const keepDraft = (id: string, d: { text: string; over: string } | null): void => { try { if (d) localStorage.setItem(DRAFT + id, JSON.stringify(d)); else localStorage.removeItem(DRAFT + id) } catch { /* there is no room: it is still on the screen */ } }
 /** What was done there, or what is seen: it goes in the report. */
-function NoteLine({ note, onNote }: { note: string; onNote: (text: string) => Promise<boolean> }) {
-  const { t } = useS(), [text, setText] = useState<string | null>(null)
-  if (text === null) return <p className="mt-4 text-[15px] [overflow-wrap:anywhere]">{note} <button type="button" onClick={() => setText(note)} className={`min-h-[44px] sm:min-h-[28px] text-[13.5px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{note ? t('Change the note') : t('Write a note')}</button></p>
+function NoteLine({ id, note, onNote }: { id: string; note: string; onNote: (text: string) => Promise<boolean> }) {
+  const { t } = useS(), [text, setText] = useState<string | null>(() => draftOf(id)?.text ?? null)
+  // A reload in the middle of a sentence does not lose it. And what another tab wrote meanwhile is not written over without knowing it.
+  const [over, setOver] = useState(() => draftOf(id)?.over ?? note), write = (x: string | null): void => { setText(x); keepDraft(id, x === null || x === note ? null : { text: x, over: text === null ? note : over }); if (text === null) setOver(note) }
+  if (text === null) return <p className="mt-4 text-[15px] [overflow-wrap:anywhere]">{note} <button type="button" onClick={() => write(note)} className={`min-h-[44px] sm:min-h-[28px] text-[13.5px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{note ? t('Change the note') : t('Write a note')}</button></p>
   return (
-    <form className="mt-4 max-w-[720px]" onSubmit={(e) => { e.preventDefault(); void onNote(text.trim()).then((ok) => { if (ok) setText(null) }) }}>
-      <label className="block text-[14px]">{t('What was done here, or what is seen?')}<input autoFocus value={text} maxLength={400} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setText(null) }} className={`${inputClass} mt-1 w-full`} /></label>
-      <div className="mt-2 flex gap-2"><Primary type="submit" className="!h-[44px] sm:!h-[34px]">{t('Keep it')}</Primary><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => setText(null)}>{t('Leave it')}</Quiet></div>
+    <form className="mt-4 max-w-[720px]" onSubmit={(e) => { e.preventDefault(); void onNote(text.trim()).then((ok) => { if (ok) write(null) }) }}>
+      <label className="block text-[14px]">{t('What was done here, or what is seen?')}<input autoFocus value={text} maxLength={400} onChange={(e) => write(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') write(null) }} className={`${inputClass} mt-1 w-full`} /></label>
+      {over !== note && <p role="alert" data-testid="site-note-other" className="mt-2 text-[14px] [overflow-wrap:anywhere]">{note ? t('Meanwhile somebody has written: “{{text}}”. If you keep yours, it takes its place.', { text: note }) : t('Meanwhile somebody has taken the note away. If you keep yours, it comes back.')}{note && <> <button type="button" onClick={() => { write([note, text.trim()].filter(Boolean).join('. ').slice(0, 400)); setOver(note) }} className={`min-h-[44px] sm:min-h-[28px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{t('Join both')}</button></>}</p>}
+      <div className="mt-2 flex gap-2"><Primary type="submit" className="!h-[44px] sm:!h-[34px]">{t('Keep it')}</Primary><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => write(null)}>{t('Leave it')}</Quiet></div>
     </form>
   )
 }
@@ -58,7 +65,7 @@ function PairPicture({ p }: { p: Proof }) {
 }
 
 export default function PhotoPage({ k, shows = null, along = '', project, moved, spot, note = '', onNote, plans = [], room, floors, versions, nameOf, move, turn, place, prev, next, onGo, onPlace, onFloor, onWhen, clock, pair, onRepeat, after, onBack, onDrop }: {
-  k: Known; /** Its number and its side along an axis, where there is one. */ along?: string; /** Where the pieces are told apart, as on a bridge: which one it shows, and those near it. */ shows?: { said: string | null; name: string | null; near: ReadonlyArray<{ id: string; name: string }>; onSay: (id: string | null) => void } | null; project: Project; /** The model is not where its file says: this camera is not one of the file. */ moved: boolean; /** Its floor and its room, in words. */ spot: string; /** What somebody wrote of it. */ note?: string; onNote: (text: string) => Promise<boolean>; /** The sheets that counted on its day, on its floor. */ plans?: readonly Valid[]; /** The smallest room or zone it is in. */ room: { p: Place; sure: boolean } | null; floors: readonly Floor[]; versions: readonly Delivery[]; nameOf: (d: Delivery) => string; move: (stream: string) => Placing | null; turn: number
+  k: Known; /** Its number and its side along an axis, where there is one. */ along?: string; /** Where the pieces are told apart, as on a bridge: which one it shows, and those near it. */ shows?: { said: string | null; name: string | null; near: ReadonlyArray<{ id: string; name: string }>; all: readonly Found[]; onSay: (id: string | null) => void } | null; project: Project; /** The model is not where its file says: this camera is not one of the file. */ moved: boolean; /** Its floor and its room, in words. */ spot: string; /** What somebody wrote of it. */ note?: string; onNote: (text: string) => Promise<boolean>; /** The sheets that counted on its day, on its floor. */ plans?: readonly Valid[]; /** The smallest room or zone it is in. */ room: { p: Place; sure: boolean } | null; floors: readonly Floor[]; versions: readonly Delivery[]; nameOf: (d: Delivery) => string; move: (stream: string) => Placing | null; turn: number
   place: string; prev: string | null; next: string | null; onGo: (id: string) => void
   onPlace: () => void; onFloor: (key: string, /** The ones after it in the visit too. */ rest: boolean) => void; after: number; /** Somebody or a walk put it: back to what the phone says, or to nothing. */ onBack?: () => void; /** Out of this browser, original included. */ onDrop: () => void; onWhen: (at: string, /** The others of that device too, by the same time. */ all: boolean) => void
   /** The device, and how many more photos are on its clock. */
@@ -103,7 +110,7 @@ export default function PhotoPage({ k, shows = null, along = '', project, moved,
         </figure>}
       </div>}
       <IssuesOf proofs={[p.id]} projectId={project.id} />
-      <NoteLine key={p.id} note={note} onNote={onNote} />
+      <NoteLine key={p.id} id={p.id} note={note} onNote={onNote} />
       <dl className="mt-5 max-w-[720px] border-b border-[var(--border)]">
         <Row name={t('When')} value={when ? shortText(when.value, lang) : t('Not known')} source={when ? [sourceText(when, t, lang), ...(wrong ? [wrong.by === null ? t('It does not match its satellites: check the hour') : wrong.by > 0 ? t('Its satellites say that clock was {{m}} ahead', { m: spanText(wrong.by, lang) }) : t('Its satellites say that clock was {{m}} behind', { m: spanText(-wrong.by, lang) })] : [])].join('. ') : undefined}>{link(t('Correct'), () => setFix(!fix))}</Row>
         {fix && <form className="pb-3 flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (at) { if (at !== when?.value.slice(0, 16)) onWhen(`${at}:00`, whole); setFix(false) } }}><input type="datetime-local" required value={at} max="2099-12-31T23:59" onChange={(e) => setAt(e.target.value)} aria-label={t('When it was taken')} className={`${inputClass} !w-auto`} />{clock.n > 0 && <label className="basis-full flex items-start gap-2 min-h-[44px] sm:min-h-0 py-1 text-[14px] cursor-pointer"><input type="checkbox" checked={whole} onChange={(e) => setWhole(e.target.checked)} className="mt-1 accent-[var(--accent)]" /><span className="min-w-0 [overflow-wrap:anywhere]">{many('Its clock was wrong: move {{n}} more photo of {{device}} by the same time/Its clock was wrong: move {{n}} more photos of {{device}} by the same time', clock.n, { device: clock.device })}</span></label>}<Primary type="submit">{t('Save')}</Primary></form>}
@@ -114,6 +121,7 @@ export default function PhotoPage({ k, shows = null, along = '', project, moved,
         <Row name={t('Where')} value={where && floor ? (!room ? along || t('On the plan') : room.sure ? room.p.name : t('{{room}}, or just beside it', { room: room.p.name })) : where ? t('The spot is known, but not the floor') : far ? far : p.read.place ? nowhere : t('Not known')} source={where ? sourceText(where, t, lang) : undefined}>{floor && link(where ? t('Correct') : t('Put it'), onPlace)}</Row>
         {shows && <Row name={t('It shows')} value={shows.said ? shows.name ?? t('It is not in the models of today') : t('Nobody has said it')} source={shows.said ? t('Said by a person') : undefined}>
           {(shows.near.length > 0 || shows.said) && <select aria-label={t('What it shows')} value={shows.said ?? ''} onChange={(e) => shows.onSay(e.target.value || null)} className={`${inputClass} !w-auto max-w-[220px]`}><option value="">{t('Nobody has said it')}</option>{shows.said && !shows.near.some((x) => x.id === shows.said) && <option value={shows.said}>{shows.name ?? t('It is not in the models of today')}</option>}{shows.near.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}
+          {shows.all.length > 0 && !(shows.said && shows.near.length) && <Find all={shows.all} onPick={(x) => shows.onSay(x.id)} />}
         </Row>}
         {onBack && <div className="-mt-2 pb-2">{link(p.read.place ? t('Leave it where the phone says') : t('Take it off the plan'), onBack)}</div>}
         {plans.length > 0 && <Row name={t('Plan of that day')} value={plans.map((x) => (x.doubt ? t('Perhaps {{name}}', { name: x.o.name }) : x.o.name)).join(', ')} source={plans.map((x) => (x.doubt ? doubtText(x, t) : `${sinceText(x.o, t, (d) => shortText(d, lang))}.`)).join(' ')}>{null}</Row>}

@@ -30,7 +30,7 @@ export interface PlanPoint { x: number; y: number }
 
 interface SaidBy { id: string; at: string; by: string; undone?: string }
 /** What a proof is about. `at` says where inside it: a page and a point of a PDF, a second of a video, a row of a sheet. */
-export interface Link { to: 'version' | 'element' | 'issue' | 'zone' | 'day' | 'proof' | 'connector'; id: string; at?: { page?: number; x?: number; y?: number; second?: number; row?: string } }
+export interface Link { to: 'version' | 'element' | 'issue' | 'zone' | 'day' | 'proof' | 'connector'; id: string; at?: { page?: number; x?: number; y?: number; second?: number; row?: string }; /** What it was called when it was said: its model may be gone. */ name?: string; /** And where it was along an axis, as its numbers say: from, to, and to its right. */ along?: [number, number, number] }
 /** Added on top of what the file says. The last one that nobody undid is the one that counts. */
 export type Said = SaidBy & (
   | { what: 'when'; value: string; how: 'by-hand' | 'clock-corrected' }
@@ -44,6 +44,8 @@ export type Said = SaidBy & (
   | { what: 'walk'; value: { path: PlanPoint[]; storey: string; level?: string }; d: string }
   /** What was done or what is seen, in the words of whoever writes it. Empty: taken off. */
   | { what: 'note'; value: string }
+  /** What was written of it is mended, or needs no more watching. `value`: the first proof of the visit in whose report it was said. Empty: it is watched again. */
+  | { what: 'settled'; value: string }
   /** Links are many: each one counts until it is undone. `deduced`: proposed, and nobody has said yes. */
   | { what: 'link'; value: Link; from: 'person' | 'deduced' }
 )

@@ -54,6 +54,11 @@ export function signedBy(rows: readonly Row[], ids: ReadonlySet<string>): string
   const all = visitsIn(rows, ids).flatMap((r) => r.said.filter((s) => !s.undone)).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)), given = all.filter((s) => s.set.sign?.trim())
   return given.length ? given[given.length - 1].set.sign!.trim() : [...new Set(all.flatMap((s) => (s.set.text?.trim() && s.by.trim() ? [s.by.trim()] : [])))].join(', ')
 }
+/** Who wrote in it after it was signed, and is not who signs: that name says nothing of those words. */
+export function wroteAfter(rows: readonly Row[], ids: ReadonlySet<string>): string[] {
+  const all = visitsIn(rows, ids).flatMap((r) => r.said.filter((s) => !s.undone)).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)), k = all.reduce((a, s, i) => (s.set.sign?.trim() ? i : a), -1), who = k < 0 ? '' : all[k].set.sign!.trim()
+  return k < 0 ? [] : [...new Set(all.slice(k + 1).flatMap((s) => (s.set.text !== undefined && s.by.trim() && s.by.trim() !== who ? [s.by.trim()] : [])))]
+}
 /** What they have in common goes once, up to the end of a sentence; the rest, one after another. */
 export function bothTexts(texts: readonly string[]): string {
   const l = [...new Set(texts.map((x) => x.trimEnd()).filter((x) => x.trim()))]; if (l.length < 2) return l.length && texts.length === 1 ? texts[0] : l[0] ?? ''
