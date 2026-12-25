@@ -6,7 +6,7 @@
 // After dark it is lit from inside, by the map's own night: people against the
 // lamps, white light ahead of the front and a glow on the bed beside it.
 //
-// A handful of instanced meshes draw every train there is. Metres: x along the car, y
+// Ten instanced meshes at most (seven by day) draw every train there is. Metres: x along the car, y
 // left, z up from the top of the rails.
 
 import * as THREE from 'three'
@@ -145,28 +145,33 @@ function insideTexture(): THREE.DataTexture {
     const standing = rnd() < 0.35
     people.push({ x, top: standing ? 2.5 + rnd() * 0.18 : 2.16 + rnd() * 0.12, r: 0.105 + rnd() * 0.02, hair: 0.07 + rnd() * 0.1, wear: wear[Math.floor(rnd() * wear.length)] })
   }
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const x = (i / w - 0.5) * CAR_LENGTH_M, z = GLASS_Z0 + ((j + 0.5) / h) * (GLASS_Z1 - GLASS_Z0)
+  const seen = (x: number, z: number, door: number, near: typeof people): Tone => {
     // Wall, brighter towards the lamps.
     let c: Tone | null = null, k = 0.56 + 0.34 * ((z - GLASS_Z0) / (GLASS_Z1 - GLASS_Z0))
     if (z > 2.76) k = 1
-    const door = Math.min(...DOORS.map((q) => Math.abs(q - x)))
     if (z > 2.1 && z < 2.66 && (door < 0.55 ? door > 0.07 : (((x + 40) % 1.6) > 0.14))) k = 0.11
     // The rail and its straps.
     if (z > 2.7 && z < 2.725) k = 0.42
     if (z > 2.58 && z < 2.7 && ((x + 40) % 0.42) < 0.05) k = 0.62
-    for (const p of people) {
+    for (const p of near) {
       const dx = Math.abs(x - p.x)
-      if (dx > 0.3) continue
       const head = Math.hypot(dx, (z - (p.top - 0.12)) * 0.85) < p.r
       const body = z < p.top - 0.24 && dx < 0.23 - Math.max(0, z - (p.top - 0.36)) * 0.9
       if (body) c = p.wear.map((q) => q * (0.75 + 0.5 * (z - GLASS_Z0))) as Tone
       if (head) c = [p.hair * 1.15, p.hair, p.hair * 0.9]
     }
-    const o = (j * w + i) * 4
-    const [r, g, b] = c ?? [k, k * 0.965, k * 0.87]
-    d[o] = 255 * r; d[o + 1] = 255 * g; d[o + 2] = 255 * b; d[o + 3] = 255
+    return c ?? [k, k * 0.965, k * 0.87]
   }
+  // Four looks a point: from the next track an edge in steps is easy to see.
+  const sum = new Float32Array(w * h * 3)
+  for (let i = 0; i < w * 2; i++) {
+    const x = ((i + 0.5) / (w * 2) - 0.5) * CAR_LENGTH_M, door = Math.min(...DOORS.map((q) => Math.abs(q - x))), near = people.filter((p) => Math.abs(p.x - x) <= 0.3)
+    for (let j = 0; j < h * 2; j++) {
+      const c = seen(x, GLASS_Z0 + ((j + 0.5) / (h * 2)) * (GLASS_Z1 - GLASS_Z0), door, near), o = ((j >> 1) * w + (i >> 1)) * 3
+      for (let m = 0; m < 3; m++) sum[o + m] += c[m] / 4
+    }
+  }
+  for (let i = 0; i < w * h; i++) { for (let m = 0; m < 3; m++) d[i * 4 + m] = Math.min(255, 255 * sum[i * 3 + m]); d[i * 4 + 3] = 255 }
   const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat)
   t.colorSpace = THREE.SRGBColorSpace
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8
