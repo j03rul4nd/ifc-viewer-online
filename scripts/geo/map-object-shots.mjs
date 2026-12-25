@@ -59,7 +59,7 @@ try {
   const page = await ctx.newPage()
   page.on('pageerror', (e) => console.log('pageerror:', e.message.slice(0, 300)))
   if (args.verbose) page.on('console', (m) => { if (m.type() === 'error') console.log('console:', m.text().slice(0, 300)) })
-  await page.goto(`${BASE}/?model=/models/barcelona-catalunya/fonts-bessones.ifc&map=terrain,buildings&validate=0&lang=${args.lang ?? 'en'}&theme=${args.theme === 'dark' ? 'dark' : 'light'}${args.mode === 'client' ? '&ui=client' : ''}`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
+  await page.goto(`${BASE}/?model=/models/barcelona-catalunya/fonts-bessones.ifc&map=terrain,buildings&validate=0&lang=${args.lang ?? 'en'}&theme=${args.theme === 'dark' ? 'dark' : 'light'}${args.mode === 'client' ? '&ui=client' : ''}`, { waitUntil: 'domcontentloaded', timeout: 240_000 })
   await page.getByRole('button', { name: /^(enable map|activar mapa|activar el mapa)$/i }).first().click({ timeout: 120_000 })
   await page.waitForFunction(() => !!globalThis.__geoRelocate && !!globalThis.__geoSystem && !!globalThis.__geoStore.getState().placement, null, { timeout: 90_000 })
   let box = null

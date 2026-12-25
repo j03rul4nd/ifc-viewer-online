@@ -51,7 +51,7 @@ export function MapObjectCard({ viewerApiRef, canEdit }: { viewerApiRef: Viewer;
     <section
       aria-label={t('object.card')}
       data-testid="map-object-card"
-      className="absolute z-[23] left-2 bottom-10 w-[312px] max-h-[min(560px,calc(100%-5rem))] max-md:left-2 max-md:right-2 max-md:w-auto max-md:bottom-[calc(var(--mobile-nav-clearance)+8px)] max-md:max-h-[44%] flex flex-col overflow-hidden rounded-[12px] border border-[var(--border-strong)] bg-[color-mix(in_srgb,var(--bg-surface)_96%,transparent)] backdrop-blur-[10px] shadow-2xl text-[var(--text)] pointer-events-auto"
+      className="absolute z-[23] left-2 bottom-10 w-[312px] max-h-[min(560px,calc(100%-5rem))] max-md:left-2 max-md:right-2 max-md:w-auto max-md:bottom-[calc(var(--mobile-nav-clearance)+8px)] max-md:max-h-[38%] flex flex-col overflow-hidden rounded-[12px] border border-[var(--border-strong)] bg-[color-mix(in_srgb,var(--bg-surface)_96%,transparent)] backdrop-blur-[10px] shadow-2xl text-[var(--text)] pointer-events-auto"
     >
       {selection
         ? <MapObjectBody key={selection.info.id} selection={selection} viewerApiRef={viewerApiRef} canEdit={canEdit} onClose={() => { void close(viewerApiRef) }} />
@@ -151,7 +151,7 @@ export function MapObjectBody({ selection, viewerApiRef, canEdit, onClose }: {
       </header>
 
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-1.5">
-        <dl>
+        <dl className={FACTS}>
           {info.facts.map((f) => <FactRow key={f.key} label={factOf(f)} value={formatFact(f, lang)} basis={basisOf(f)} rough={isEstimate(f.basis)} />)}
         </dl>
 
@@ -167,7 +167,7 @@ export function MapObjectBody({ selection, viewerApiRef, canEdit, onClose }: {
                 </label>
               )}
             </div>
-            <dl>
+            <dl className={FACTS}>
               {gapLines.map((g) => <FactRow key={g.key} label={g.label} value={g.value} basis={g.said ?? t(`object.basis.${g.basis === 'dataset' ? 'shape' : g.basis}`)} rough={isEstimate(g.basis)} />)}
             </dl>
           </div>
@@ -215,14 +215,16 @@ export function MapObjectBody({ selection, viewerApiRef, canEdit, onClose }: {
   )
 }
 
+/** Two to a row on a phone: the sheet stays under the middle of the view, where the thing was pressed. */
+const FACTS = 'max-md:grid max-md:grid-cols-2 max-md:gap-x-4'
 const CAPTION = 'text-[9.5px] max-md:text-[11px] font-mono text-[var(--text-faint)] tracking-[0.1em] uppercase'
 const osmWords = (url: string): string => url.split('/').slice(-2).join(' ')
 
 function FactRow({ label, value, basis, rough }: { label: string; value: string; basis: string; rough: boolean }) {
   return (
-    <div className="grid grid-cols-[1fr_auto] gap-x-3 py-[3px] max-md:py-1 text-[12px] max-md:text-[14px] leading-snug">
+    <div className="grid grid-cols-[1fr_auto] max-md:block gap-x-3 py-[3px] max-md:py-1 text-[12px] max-md:text-[13px] leading-snug">
       <dt className="text-[var(--text-dim)] min-w-0 break-words">{label}</dt>
-      <dd className="text-right tabular-nums">
+      <dd className="text-right max-md:text-left tabular-nums">
         <span className={rough ? 'text-[var(--text-dim)]' : 'font-medium'}>{value}</span>
         {basis && <span className="block text-[10px] max-md:text-[11.5px] text-[var(--text-faint)] leading-tight">{basis}</span>}
       </dd>
