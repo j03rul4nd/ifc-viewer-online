@@ -14,6 +14,18 @@ Joel's words: "haz todas estas cosas subir por un enlace, invitar a 5 personas, 
 | P5 | A page for each client, with the company's logo and colours, that the client can open | To measure |
 | P6 | The rest that is promised and is not there: requirements checked on every file that arrives, storage online, the reason and the fix going back with a rejection, a password on the client's link | To measure |
 
+**What was found (25 Dec, 20:12, read from the code; the full report is `ronda-avances/examenes/promesas-que-falta.md`)** and the order: P1 (the chain works on this computer; missing: the project's IDS is never checked, the reason of a rejection does not go back, one link per project and not per supplier, the company cannot download the file, a sentence that promises a mail nobody sends) -> P3 for what arrives by the link -> P5 (publish a snapshot of the page and open it) -> P2 invitations, then shared projects (table of rows with a revision, `join3` field by field, never the IFC) -> P4 (`cf-jobs` asks the API for the company's plan and counts 150 a month; `PRO_IFC_MAX_MB` stays at 150; `DAILY_JOB_CAP` 30 is for everybody together and must go up; the chat "Menu y login" gave all of this to us).
+**Roles stay in our own database, not in Clerk**: its own roles cost 100 dollars a month; with admin and member only it is free up to 100 companies of 20 people.
+
+### Joel's other answers of 25 Dec, 20:05 to 20:20
+- **Money questions, decided by me on Joel's order ("the answer that fits our customer best")**: 149 euros **with VAT included**; **50** founder places (already so in main, PR #1055); subcontractors **without a limit**, free; **30 days** to get the money back; after cancelling, **90 days** to see and download, then deleted with a notice before. All texts must say this (PR #1035 and the server's limit of 15).
+- **January**: Joel calls companies and gives trials of 2 or 3 months, for feedback. Who gives none cannot go on. To build: a trial of 90 days, three questions every two weeks inside the program, a notice and 7 days, then read only; nothing is deleted. A testimonial is asked at the end, honest and marked as "tried it for free".
+- **The product must be learned very fast**: first useful result of a new person in under two minutes, without reading. Every exam measures it from now on.
+- **Servers**: up to 50 euros a month, but the best rate and not all of it. Chosen: OVHcloud VPS-1, 5.43 a month with VAT, month to month. Joel hires it. Measured: 81 MB in 38 s and 0.7 GB of memory with two cores of this computer.
+- **HEIC photos of iPhone: yes** (libheif, LGPL, loaded only when needed). With a good interface, and photos must also be attached from the phone's gallery and from other apps (Android and iPhone share sheet).
+- **Merge to main the fixes 997, 998, 1007 to 1011, 1014 and 1018: yes**, "with care". Only those nine. Publishing to production is asked apart.
+- **Schependomlaan may be shown in public: yes** (told that one of its two licences says only academic). Always with its authors' names.
+
 The list of promises, one by one: `ronda-avances/examenes/promesas-precios.md`. The server is `/home/joel/joel/ifc-cloud-api` (all its paid flags are off). Everything is tried on this computer, with a local database.
 
 ## TONIGHT (Joel, 24 Dec, about 22:20, before going to sleep). It rules over what is below
