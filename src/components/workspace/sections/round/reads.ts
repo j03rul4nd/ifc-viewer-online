@@ -20,7 +20,7 @@ import type { Affected } from '../../../../lib/workspace/round-affected/types'
 import { isSiteOn } from '../../../../lib/evidence/flag'
 import { lostOnly } from './clash/affected'
 import { useClashesFound } from './clash/session'
-import { isOut, loosePairs } from '../../../../lib/workspace/round-clash/place'
+import { isOut, loosePairs, outWith } from '../../../../lib/workspace/round-clash/place'
 import { useLines } from './session'
 import { isFirst, newest } from './view'
 
@@ -64,7 +64,7 @@ export function readVersion(project: Project, d: Delivery, kept: ReviewInput | n
   const lost = isSiteOn() ? lostOnly(kept.clashes, d.id, project.id, kept.issues) : null
   return {
     ...(lost ? { lost: { run: kept.clashes!, a: lost } } : {}),
-    ...base, state: isFirst(round) ? 'first' : 'ready', counts: round.counts, ...leftToDecide(kept), ...(kept.trend?.fromId && kept.trend.now.every((x) => x.state !== 'unknown') ? { fresh: kept.trend.now.filter((x) => x.state === 'new').length } : {}),
+    ...base, state: isFirst(round) ? 'first' : 'ready', counts: round.counts, ...leftToDecide(kept), ...(kept.trend?.fromId && !outWith(kept.clashes, kept.delivery.id) && kept.trend.now.every((x) => x.state !== 'unknown') ? { fresh: kept.trend.now.filter((x) => x.state === 'new').length } : {}),
     said: round.proposals.map((p) => p.guid), fixed: round.proposals.filter((p) => p.suggest === 'resolve' && !p.done).map((p) => p.guid),
   }
 }
