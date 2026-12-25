@@ -8,7 +8,7 @@ import { X } from 'lucide-react'
 import { Quiet, Skeleton } from '../../../ui'
 import { shortDay } from '../../../dates'
 import { wsLocale } from '../../../i18n'
-import { useRevisionText } from '../../../../compare/useRevisionText'
+import { useRoundText } from '../useRoundText'
 import { useDecisionsChanged } from '../../../../../lib/workspace/decide/log'
 import { useIssues } from '../../../../../lib/workspace/issues/store'
 import type { Issue } from '../../../../../lib/workspace/issues/model'
@@ -53,7 +53,7 @@ function useBeside(opener: HTMLElement | null): CSSProperties | null {
 const sameHead = (a: Told | undefined, b: Told): boolean => !!a && !a.since && !b.since && a.step.label === b.step.label && !a.step.deliveryId === !b.step.deliveryId && shortDay(a.step.at) === shortDay(b.step.at)
 
 export default function StoryPanel({ project: p, stream, at, g, unseen, onClose }: { project: Project; stream: string; at: string; g: string; unseen?: true; onClose: () => void }) {
-  const h = useH(), r = useR(), lang = wsLocale(), said: Said = { h, r, lang }, text = useRevisionText(), title = useId(), box = useRef<HTMLDivElement>(null), close = useRef(onClose), [opener] = useState(() => document.activeElement as HTMLElement | null)
+  const h = useH(), r = useR(), lang = wsLocale(), said: Said = { h, r, lang }, text = useRoundText(), title = useId(), box = useRef<HTMLDivElement>(null), close = useRef(onClose), [opener] = useState(() => document.activeElement as HTMLElement | null)
   const { now: making, ended } = useMaking(), decided = useDecisionsChanged(), issues = useIssues(), [got, set] = useState<{ of: string; story: Story | null | 'failed' }>(), of = `${stream}|${at}|${g}`
   const beside = useBeside(opener)
   close.current = onClose
