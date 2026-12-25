@@ -10,6 +10,7 @@ import { officialStreams } from '../projects/lines'
 import { latestIn, type Project } from '../projects/model'
 import { getFindings } from '../projects/store'
 import { roundNow, runOf } from '../decide/open'
+import { isOut, loosePairs } from '../round-clash/place'
 import { endsOf, idsIn, joined, pairOf, streamsOf } from '../round-clash/pairs'
 import { getRound, getSnapshot } from '../round/store'
 import type { Round } from '../round/types'
@@ -39,16 +40,20 @@ export async function gather(p: Project, issues: readonly Issue[], round: Round 
     const from = [...new Set(mine.flatMap((i) => (i.origin?.rule === 'RULE_EMPTY_NAME' && originStream(i.origin, p) === stream ? [i.origin.deliveryId] : [])))].filter((id) => id !== d.id), rounds = (await Promise.all(from.map((id) => getRound(id).catch(() => null)))).concat(r).filter((x): x is Round => !!x)
     models.set(stream, { delivery: d, app: start ? programOf(readStepStart(start)) : null, els: snapshot ? elementsOf(snapshot, ids) : new Map(), round: r, findings: await getFindings(d.id).catch(() => null), names: namesLost(rounds, r?.renamed) })
   }
-  return { models, asks: asksOf(p), depths: await depthsOf(p, mine, models) }
+  return { models, asks: asksOf(p), ...(await clashesNow(p, mine, models)) }
 }
 
 /** The title and the text of an issue keep the measure of the day it was made: this is the one of now. Nothing when the search of now is not here, or it no longer finds them. */
-async function depthsOf(p: Project, issues: readonly Issue[], models: ReadonlyMap<string, KnownModel>): Promise<Map<string, { m: number; label: string }>> {
-  const out = new Map<string, { m: number; label: string }>(), runs = new Map<string, Promise<Map<string, number>>>()
+export async function clashesNow(p: Project, issues: readonly Issue[], models: ReadonlyMap<string, KnownModel> = new Map()): Promise<Required<Pick<Known, 'depths' | 'loose'>>> {
+  interface Now { m: number; loose?: 'unsure' | 'out' }
+  const depths = new Map<string, { m: number; label: string }>(), loose = new Map<string, 'unsure' | 'out'>(), runs = new Map<string, Promise<Map<string, Now>>>()
   // Only the search that crossed the versions of today says how deep they are today.
-  const deep = async (id: string): Promise<Map<string, number>> => {
-    const run = await runOf(p, id).catch(() => null), by = new Map<string, number>()
-    if (run && !run.elsewhere && run.sides.every((s) => latestIn(p, s.stream)?.id === s.deliveryId)) for (const c of run.clashes) if (c.depth !== undefined) { const k = pairOf(run, c); by.set(k, Math.max(by.get(k) ?? 0, c.depth)) }
+  const deep = async (id: string): Promise<Map<string, Now>> => {
+    const run = await runOf(p, id).catch(() => null), by = new Map<string, Now>(), apart = new Set(run ? loosePairs(run).map((x) => x.join()) : [])
+    if (run && !run.elsewhere && run.sides.every((s) => latestIn(p, s.stream)?.id === s.deliveryId)) for (const c of run.clashes) {
+      const k = pairOf(run, c), [a, b] = [Math.min(c.a.d, c.b.d), Math.max(c.a.d, c.b.d)]
+      by.set(k, { m: Math.max(by.get(k)?.m ?? 0, c.depth ?? 0), ...(apart.has(`${a},${b}`) ? { loose: isOut(run.seats?.[a]) || isOut(run.seats?.[b]) ? 'out' as const : 'unsure' as const } : {}) })
+    }
     return by
   }
   for (const i of issues) {
@@ -57,8 +62,9 @@ async function depthsOf(p: Project, issues: readonly Issue[], models: ReadonlyMa
     if (!last) continue
     if (!runs.has(last.id)) runs.set(last.id, deep(last.id))
     const by = await runs.get(last.id)!, id = (e: { stream: string; g: string }): string => `${e.stream}|${models.get(e.stream)?.round?.renamed?.[e.g] ?? e.g}`
-    const m = i.clash.pairs.reduce((x, pair) => { const two = endsOf(pair); return Math.max(x, by.get(pair) ?? (two && by.get(joined(id(two[0]), id(two[1])))) ?? 0) }, 0)
-    if (m) out.set(i.guid, { m, label: last.label })
+    const found = i.clash.pairs.flatMap((pair) => { const two = endsOf(pair); return by.get(pair) ?? (two && by.get(joined(id(two[0]), id(two[1])))) ?? [] }), m = Math.max(0, ...found.map((x) => x.m))
+    if (m) depths.set(i.guid, { m, label: last.label })
+    const how = found.find((x) => x.loose === 'out') ?? found.find((x) => x.loose); if (how) loose.set(i.guid, how.loose!)
   }
-  return out
+  return { depths, loose }
 }

@@ -3,7 +3,9 @@
 import { describe, expect, it } from 'vitest'
 import type { Issue } from '../issues/model'
 import type { Project } from '../projects/model'
-import { depthText } from './left'
+import { clashText, depthText } from './left'
+import { messageParts, messageText } from './message'
+import type { Parcel } from './types'
 import type { Known } from './known'
 import { sendT } from './strings'
 
@@ -25,5 +27,19 @@ describe('the depth of a clash in a list', () => {
     expect(say(issue({ description: 'Se meten uno en otro 16 cm (v1).' }))).toBe('')
     expect(say(issue({ description: 'Mover el conducto 2 plantas.' }))).toBe('')
     expect(say(issue({ clash: undefined }), known(0.05))).toBe('')
+  })
+})
+
+describe('a clash of two models that nobody knows to be together', () => {
+  const tr = (t: string, v?: Record<string, string | number>): string => sendT('es', t, v), k = (how?: 'unsure' | 'out'): Known => ({ ...known(), loose: new Map(how ? [['g', how]] : []) })
+  const mail = (issues: Issue[], x?: Known): string => messageText(messageParts({ who: 'Marta', issues, fresh: 0, back: 0 } as unknown as Parcel, { project, delivery: project.deliveries[2], known: x, today: '2026-12-25' }), tr, 'es')
+  it('goes with it wherever it goes', () => {
+    expect(clashText(issue(), project, k('unsure'), tr, 'es')).toContain('Todavía no se sabe si los dos modelos encajan: este choque puede no ser real.')
+    expect(clashText(issue(), project, k('out'), tr, 'es')).toContain('fuera de su sitio'); expect(clashText(issue(), project, k(), tr, 'es')).toBe('Medido en la v1.')
+  })
+  it('in the message once, with its numbers when there are more', () => {
+    const base = { assignee: 'Marta', comments: [], history: [], priority: 'major', due: null, status: 'open' } as unknown as Partial<Issue>
+    expect(mail([issue(base)], k('unsure'))).toContain('Todavía no se sabe si los dos modelos encajan'); expect(mail([issue(base)], k())).not.toContain('encajan')
+    expect(mail([issue(base), issue({ ...base, guid: 'h', n: 8 })], k('out'))).toContain('#7: uno de los modelos está fuera de su sitio, así que pueden no ser reales.')
   })
 })
