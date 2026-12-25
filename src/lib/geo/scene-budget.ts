@@ -261,11 +261,15 @@ export interface SceneReport {
   contextLosses: number
   skipped: LayerKey[]
   failed: LayerKey[]
+  /** The ski area drawn here, if there is one, and whether the ground is under its (illustrative) snow. */
+  ski?: { pistes: number; lifts: number; winter: boolean }
   /**
    * A district block that follows the camera could not be fetched (OpenStreetMap
    * busy): that zone stays at the city cells' level for a minute.
    */
   districtBusy?: boolean
+  /** Drawn from the basemap's tiles, the full answer not here (yet): it may still arrive. */
+  thinCity?: boolean
   /**
    * How the Catastro source ended for this scene (T-361): `ok`, `pending`, or
    * the reason it is missing (`timeout`, `error`, `empty`, `no-cache`). Absent
