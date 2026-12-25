@@ -77,7 +77,7 @@ import { sideName } from './set-words'
 import Stack from './Stack'
 import { levelPicture, linesLaid } from './level-picture'
 import ReportPage from './ReportPage'
-import { isNight, offOf, visitRow, writtenOf, type ShownPhoto } from '../../../../lib/evidence/report'
+import { isNight, offOf, signedBy, visitRow, writtenOf, type ShownPhoto } from '../../../../lib/evidence/report'
 import Thumb, { usePicture } from './Thumb'
 import { useSite } from './useSite'
 import { hoursOf, metres, momentText, shortText, visitText } from './words'
@@ -440,8 +440,8 @@ export default function SitePage({ project }: { project: Project }) {
     return l && l.d <= AT_STOP_M ? t('Next to {{name}}', { name: l.c.code }) : null
   }
   const shownIn = (v: Visit): ShownPhoto[] => v.ids.filter((id) => !routed.has(id)).map((id) => { const k = known.get(id)!, at = linksOf(k.p).find((l) => l.value.to === 'connector'), c = at && joined.find((x) => x.id === at.value.id), r = roomsOf(k)[0]; return { id, at: k.when && hasHour(k.when.value) ? k.when.value : null, note: noteOf(k.p), level: k.floor?.value.key ?? null, place: c ? c.code : r ? (r.sure ? r.p.name : t('{{room}}, or just beside it', { room: r.p.name })) : besideOf(k), placed: !!k.where, ...(k.floor?.how === 'only-storey' ? { guess: true as const } : {}), ...(k.where?.how === 'by-hand' || k.where?.how === 'at-connector' ? { hand: true as const } : {}) } })
-  const tellVisit = async (photo: string, set: { text?: string; after?: string[]; off?: boolean }): Promise<string | null> => { const id = await tellRows(project.id, loadPerson(), 'person', [{ id: visitRow(photo), kind: 'visit', set: { photo, ...set } }]); setFailed(id ? '' : t('It could not be saved, and nothing changed. Try again.')); return id }
-  const inReport = reported?.ids.join(), written = useMemo(() => writtenOf(said0, new Set(inReport?.split(',') ?? [])), [said0, inReport]), offReport = useMemo(() => offOf(said0, new Set(inReport?.split(',') ?? [])), [said0, inReport])
+  const tellVisit = async (photo: string, set: { text?: string; after?: string[]; off?: boolean; sign?: string }): Promise<string | null> => { const id = await tellRows(project.id, loadPerson(), 'person', [{ id: visitRow(photo), kind: 'visit', set: { photo, ...set } }]); setFailed(id ? '' : t('It could not be saved, and nothing changed. Try again.')); return id }
+  const inReport = reported?.ids.join(), written = useMemo(() => writtenOf(said0, new Set(inReport?.split(',') ?? [])), [said0, inReport]), signature = useMemo(() => signedBy(said0, new Set(inReport?.split(',') ?? [])), [said0, inReport]), offReport = useMemo(() => offOf(said0, new Set(inReport?.split(',') ?? [])), [said0, inReport])
 
   const onHand = !!placing || !!walking || !!zoning || !!joining
   // What was just said belongs to the place where it was said.
@@ -550,7 +550,7 @@ export default function SitePage({ project }: { project: Project }) {
         plan={(o) => (plan && plan.lines.length ? <PlanView plan={plan} marks={NO_MARKS} chosen={null} wall={null} lit={NO_LIT} onPhoto={see} onSpot={() => undefined} onWall={() => undefined} placing={false} onPlace={() => undefined} frame={frame} base={map === 'loading' ? null : map?.base ?? null} own={own} sheets={sheets} places={places} joins={joins.filter((j) => !j.pale)} onJoin={o.onJoin ?? ((id) => ask({ walk: null, join: id }))} track={o.track} pick={o.pick} className={`${o.pick ? 'h-[46dvh]' : 'h-[32dvh]'} lg:h-[62dvh]`} />
           : arriving ? arriving
           : <div className="h-[40dvh] rounded-[10px] border border-dashed border-[var(--border)] grid place-items-center px-8 text-center"><div><p className="text-[15px]">{site.reading ? t('Making the plan of {{name}}: {{n}} %', { name: site.reading.d.fileName, n: Math.round(site.reading.f * 100) }) : !site.whole ? '' : floor ? t('Nothing is drawn on {{floor}} yet', { floor: floor.name || floor.key }) : t('Without a level there is no plan to draw the way on')}</p><div hidden={!site.whole || !!site.reading} className="mt-4">{floor ? <Quiet onClick={() => paperInput.current?.click()}>{t('Lay a plan')}</Quiet> : <Quiet onClick={() => setNaming(true)}>{t('Levels')}</Quiet>}</div></div></div>)} />
-        : reported && !open ? <ReportPage key={reported.id} project={project.name} visit={reported} photos={shownIn(reported)} floors={floors} joined={joined} walks={routes.filter((r) => r.shots.some((s) => reported.ids.includes(s.proof)))} by={loadPerson()} written={written} onWrite={(text, after) => tellVisit(reported.ids[0], { text, after })} off={offReport} onOff={(id, off) => void tellVisit(id, { off })} onSee={(id) => ask({ photo: id, at: id })}
+        : reported && !open ? <ReportPage key={reported.id} project={project.name} visit={reported} photos={shownIn(reported)} floors={floors} joined={joined} walks={routes.filter((r) => r.shots.some((s) => reported.ids.includes(s.proof)))} signed={signature} me={loadPerson()} onSign={async (sign) => !!(await tellVisit(reported.ids[0], { sign }))} written={written} onWrite={(text, after) => tellVisit(reported.ids[0], { text, after })} off={offReport} onOff={(id, off) => void tellVisit(id, { off })} onSee={(id) => ask({ photo: id, at: id })}
           planOf={async (level, l) => {
             const f = floors.find((x) => x.key === level); if (!f) return ''
             const own = planOf(f), at = l.flatMap(({ id, n }) => { const k = known.get(id); return k?.where ? [{ n, x: k.where.value.x, y: k.where.value.y, deg: k.look?.value ?? null }] : [] })

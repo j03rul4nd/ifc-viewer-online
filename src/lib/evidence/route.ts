@@ -207,6 +207,10 @@ export function centresOf(r: Pick<Route, 'shots' | 'north' | 'looks' | 'alike'>,
   const guess = north ?? northBy(heads, going) ?? 0
   return r.shots.map((s, i) => { const said = r.looks?.[s.proof], h = heads[i]; return said !== undefined ? { deg: turn(said), by: r.alike?.includes(s.proof) ? 'alike' as const : 'said' as const } : { deg: turn((h ?? ways[i] ?? 0) + (r.north ?? (h === null ? 0 : guess))), by: r.north !== null ? 'corrected' as const : h === null ? 'going' as const : 'camera' as const } })
 }
+/** Degrees that a direction may be wrong by, when it is said by pressing something that is `far` metres from a place that may be `margin` off. */
+export const aimError = (margin: number, far: number): number => (margin <= 0 ? 0 : margin >= far ? 180 : (Math.asin(margin / far) * 180) / Math.PI)
+/** More than this, and its place has to be said before where it looks. */
+export const AIM_MAX = 15
 /** Somebody says that the middle of a picture looks there. Only of that one do they know it: with `all`, the rest turns as much, and what was said of any other one before stays. */
 /** `sure` false: it was put to look as another picture, and of that one it is only supposed. */
 export function turnWalk(r: Pick<Route, 'looks' | 'alike'>, proof: string, deg: number, all: { head: number | null; going: number | null } | null, sure = true): Partial<Route> {

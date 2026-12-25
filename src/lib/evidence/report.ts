@@ -46,6 +46,14 @@ export function writtenOf(rows: readonly Row[], ids: ReadonlySet<string>): Writt
   const heads = lines.flatMap((l) => l.filter((s, i) => !over.has(s.id) && !l.slice(i + 1).some((x) => !x.set.after))).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
   return { text: bothTexts(heads.map((s) => s.set.text!)), heads: heads.map((s) => s.id), has: new Set(lines.flat().map((s) => s.id)) }
 }
+/**
+ * Who signs it: the name somebody gave, and if not the ones who wrote it, in the order they came.
+ * Never who is at the computer today: a colleague who opens the report has not written it. Empty: nobody yet.
+ */
+export function signedBy(rows: readonly Row[], ids: ReadonlySet<string>): string {
+  const all = visitsIn(rows, ids).flatMap((r) => r.said.filter((s) => !s.undone)).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)), given = all.filter((s) => s.set.sign?.trim())
+  return given.length ? given[given.length - 1].set.sign!.trim() : [...new Set(all.flatMap((s) => (s.set.text?.trim() && s.by.trim() ? [s.by.trim()] : [])))].join(', ')
+}
 /** What they have in common goes once, up to the end of a sentence; the rest, one after another. */
 export function bothTexts(texts: readonly string[]): string {
   const l = [...new Set(texts.map((x) => x.trimEnd()).filter((x) => x.trim()))]; if (l.length < 2) return l.length && texts.length === 1 ? texts[0] : l[0] ?? ''
