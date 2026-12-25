@@ -1,7 +1,7 @@
 // The station under the street in Tokyo: what its notes claim, asserted on the
 // file itself. Built by build-tochomae-station.py.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { IfcAPI, IFCBUILDINGSTOREY, IFCDOOR, IFCMAPCONVERSION, IFCRAIL, IFCRAILWAY, IFCSLAB, IFCSPACE, IFCTRACKELEMENT, IFCTRANSPORTELEMENT } from 'web-ifc'
+import { IfcAPI, IFCBUILDINGSTOREY, IFCDOOR, IFCLIGHTFIXTURE, IFCMAPCONVERSION, IFCRAIL, IFCRAILWAY, IFCSLAB, IFCSPACE, IFCTRACKELEMENT, IFCTRANSPORTELEMENT, IFCVEHICLE } from 'web-ifc'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { parseSceneDoc, sceneToQuery } from '../../src/lib/scene-doc/scene-doc'
@@ -54,6 +54,19 @@ describe('tochomae-station.ifc', () => {
     const platforms = ids(IFCSLAB).filter((i) => /^Platform, /.test(api.GetLine(model, i).Name.value))
     expect(platforms).toHaveLength(2)
     for (const i of platforms) expect(heights(i)[1]).toBeCloseTo(-14.84, 3)
+  })
+
+  it('has lamps to light it, glass one can see through, and a train standing on its rails', () => {
+    expect(ids(IFCLIGHTFIXTURE).length).toBeGreaterThan(200)
+    let clear = 0
+    const cars = ids(IFCVEHICLE)
+    expect(cars).toHaveLength(6)
+    for (const c of cars) {
+      expect(heights(c)[0]).toBeCloseTo(-15.8, 2)
+      const mesh = api.GetFlatMesh(model, c)
+      for (let g = 0; g < mesh.geometries.size(); g++) if (mesh.geometries.get(g).color.w < 0.5) clear++
+    }
+    expect(clear).toBeGreaterThanOrEqual(6)
   })
 })
 
