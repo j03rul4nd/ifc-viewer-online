@@ -39,7 +39,7 @@ import type { RoundViewerHandle } from './viewer/RoundViewer'
 import { firstChange, firstProblem } from './alike'
 import { changesCount, changesIn, firstState, isFirst, kindCounts, landOn, noticeOf, roundPath, type Look } from './view'
 import { chainText, dayText, scaleText, stepText, whyText } from './words'
-import { useR } from './strings'
+import { many, useR } from './strings'
 import Amounts from './cost/Amounts'
 import { reviewFromPath } from './review/place'
 import SendBar, { isSendPath } from './send/SendBar'
@@ -262,7 +262,7 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
           {struck && !landing && view !== 'affected' && <AffectedLine run={searched!} a={did!} onSee={() => pickView('affected')} />}
           <IssuesBlock round={round} label={d.label} newer={newerThan(project, d)} />
           <div className={`[&>select]:h-[44px] ${others ? '[&_[role=tab]]:px-2' : ''}`}><Tabs label={r('What to look at')} value={view} onChange={pickView} tabs={[{ id: 'problems' as const, label: r('Problems') }, ...(first ? [] : [{ id: 'model' as const, label: r('Changes'), count: changesCount(round) || undefined }, ...(others ? [{ id: 'affected' as const, label: r('Affected'), count: hit || undefined }] : []), ...(round.quantities ? [{ id: 'amounts' as const, label: s('Quantities') }] : [])]), { id: 'clashes' as const, label: r('Clashes'), count: clashRun?.causes.length || undefined }]} /></div>
-          {view === 'problems' && first && <h2 className="mb-3 text-[16px] font-semibold">{r('Problems found: {{n}}', { n: fmtInt(STATES.reduce((n, s) => n + round.counts[s], 0)) })}</h2>}
+          {view === 'problems' && first && <Found round={round} />}
           {view === 'problems' && !first && <div className="mb-4"><Numbers round={round} value={state} onChange={pickState} /></div>}
           {landing ? <Skeleton rows={4} /> : view === 'problems' ? <Problems key={state} round={round} state={state} chosen={look?.key ?? null} onLook={choose} /> : view === 'model' ? <Changes round={round} chosen={look?.key ?? null} onLook={choose} /> : view === 'amounts' ? <Amounts round={round} project={project} /> : view === 'affected' ? <Suspense fallback={<Skeleton rows={3} />}><AffectedTab key={d.id} project={project} d={d} slot={slot} wide={wide} /></Suspense> : <Suspense fallback={<Skeleton rows={3} />}><ClashTab key={d.id} project={project} d={d} slot={slot} wide={wide} /></Suspense>}
           {kept.model.failure === 'other-model' && <OtherFoot round={kept} project={project} d={d} onRemove={() => remove(project, d)} />}
@@ -334,4 +334,10 @@ function RoundOf({ project, deliveryId }: { project: Project | undefined; delive
       {round === 'loading' ? <Skeleton rows={4} /> : round ? <Ready key={`${project.id}|${round.fromId}`} round={round} project={project} d={d} /> : <Missing project={project} d={d} />}
     </Frame>
   )
+}
+
+/** One wall of a curtain wall is called as the next one: it is counted apart, or nine things that matter are four hundred. */
+function Found({ round }: { round: Round }) {
+  const r = useR(), all = STATES.reduce((n, s) => n + round.counts[s], 0), names = round.items.length === all ? round.items.filter((x) => x.rule === 'RULE_DUPLICATE_NAME').length : 0
+  return <h2 data-testid="round-found" className="mb-3 text-[16px] font-semibold">{r('Problems found: {{n}}', { n: fmtInt(all - names) })}{names > 0 && <span className="block mt-0.5 text-[14px] font-normal text-[var(--text-dim)]">{many(r('And {{n}} repeated name, that is seldom a fault/And {{n}} repeated names, that are seldom a fault'), names, wsLocale())}</span>}</h2>
 }

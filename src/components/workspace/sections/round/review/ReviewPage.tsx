@@ -48,6 +48,7 @@ import { beforeLabel, hasBefore, sceneOf, signsOf } from './scene-of'
 import { useReview, type Review } from './useReview'
 
 const ReviewViewer = page(() => import('../viewer/ReviewViewer'), true)
+const Pictures = page(() => import('../viewer/Pictures'))
 /** Bigger than this, the 3D waits to be asked for. */
 const SELF_3D = 80 * 1024 * 1024, SELF_3D_PHONE = 30 * 1024 * 1024
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
@@ -174,6 +175,9 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
     setMark({ of: review, done: new Map([...(mark?.of === review ? mark.done : []), ...l.map((i, k) => [i.id, { what: a, at: at_, by, ...(lines[k] ? { decision: lines[k].log } : {}) }] as const)]) })
     return done
   }
+  // Given from the list nobody has them on the screen: their pictures are made behind it, one lot after another.
+  const [drawing, setDrawing] = useState<Array<{ id: string; of: string[] }>>([]), [drawAt, setDrawAt] = useState<{ n: number; of: number } | null>(null)
+  const lot = drawing[0], toDraw = lot && live.filter((i: Issue) => lot.of.includes(i.guid))
   const doIt = async (a: ReviewAction, x: Answer): Promise<void> => {
     if (!item || busy) return
     const scene = sceneOf(item, input, before), picture = a === 'assign' && scene ? viewer.current?.picture() : undefined, done = await save(a, [item], x)
@@ -274,7 +278,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
       {/* On a phone the picture goes right after the sentence it proves; the data does when it is the data that proves it. */}
       <div className={show3d ? `flex flex-col lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10 ${LOW.grid}` : ''}>
         <div className={show3d ? `contents lg:block lg:min-w-0 ${LOW.words}` : 'min-w-0'}>
-          {list ? <><Queue start={together} bar={actions} saved={last && <Saved twice={said2} last={last} w={w} busy={busy} onUndo={undoLast} />} items={items} at={at} input={input} held={review.held} w={w} busy={busy} failed={failed} tab={tab} onTab={setTab} names={names} suggest={suggest} reasons={reasons} onGo={(k) => go(k)} onDo={(a, l, x) => save(a, l, x).then(Boolean)}
+          {list ? <>{drawing[0] && drawAt && <p role="status" data-testid="drawing-pictures" className="mb-3 text-[13.5px] text-[var(--text-dim)]">{w.t('Making the pictures of what you gave: {{n}} of {{of}}. You can go on.', { n: drawAt.n, of: drawAt.of })}</p>}<Queue start={together} bar={actions} saved={last && <Saved twice={said2} last={last} w={w} busy={busy} onUndo={undoLast} />} items={items} at={at} input={input} held={review.held} w={w} busy={busy} failed={failed} tab={tab} onTab={setTab} names={names} suggest={suggest} reasons={reasons} onGo={(k) => go(k)} onDo={(a, l, x) => save(a, l, x).then((y) => { if (y && a === 'assign' && 'lines' in y.back) { const of = y.back.lines.flatMap((g) => (g.issue ? [g.issue.guid] : [])); setDrawing((b) => [...b, { id: of[0] ?? '', of }]) } return !!y })}
             onUndo={(x) => void (x.item ? act.backOf(x.item, input) : act.backOfLine(x.line!)).then((b) => undo(b, new Map(x.item ? [[x.item.id, undefined]] : []), ''))} />{gaps.length > 0 && <section className="mt-8"><h2 className="mb-1 text-[15px] font-semibold">{w.t('What was not checked')}</h2><Gaps gaps={gaps} w={w} onDo={fix} searching={searching} /></section>}</>
             : !item ? <End label={d.label} tally={tally} any={tally.decided > 0 || review.held.length > 0} checked={checked} gaps={gaps} w={w} searching={searching} next={following} onNext={() => following && openWorkspace(reviewPath(project.id, following.id))} onGap={fix} onBack={() => go(Math.max(0, nextLeft(items, -1)))} onLater={() => (tally.later === 1 ? go(items.findIndex(isLater)) : see('later'))} onList={() => see('decided')} onSend={() => openWorkspace(sendPath(project.id, d.id))} />
               : (
@@ -324,6 +328,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
         </div>
         {item && !list && <div aria-hidden className="order-4 h-[calc(var(--bar,190px)+30px)] md:hidden" />}
       </div>
+      {lot && toDraw && toDraw.length >= lot.of.length && <Suspense fallback={null}><Pictures key={lot.id} project={project} run={input.clashes} issues={toDraw} onAt={(n, of) => setDrawAt({ n, of })} onEnd={() => { setDrawAt(null); setDrawing((b) => b.slice(1)) }} /></Suspense>}
       {help && <KeyHelp w={w} actions={(ask?.slots ?? PLACES.decide).map((a) => actionText(a, w))} onClose={() => setHelp(false)} />}
     </div>
   )

@@ -15,14 +15,14 @@ import type { Block } from './minutes'
 import { modelText, refOf, versionText, type ModelRef } from './name'
 import { and, day, many, type Tr } from './strings'
 
-/** What was read of the version of now of a model. `undecided` null: its review could not be read. */
-export interface NowRead { found: readonly StoredIssue[] | null; round: Round | null; undecided: number | null }
+/** What was read of the version of now of a model. */
+export interface NowRead { found: readonly StoredIssue[] | null; round: Round | null; /** What is left, by its id: one clash is of two models and it is one decision. Null: its review could not be read. */ undecided: readonly string[] | null; /** Clashes somebody has accepted, by their pair. */ accepted?: readonly string[] }
 export interface OpenLine extends Told { guid: string; due: string | null; late: boolean; models: ModelRef[]; who: string; picture?: string }
 export interface ProjectMinutes {
   project: string; client: string; date: string
   models: Array<{ ref: ModelRef; at: string; open: number }>
   /** Null: nobody has looked with these versions. Undefined: one model, nothing to cross. */
-  clashes: { total: number; cut: boolean; sides: ModelRef[]; out: number[]; unsure: number[]; missing: ModelRef[]; /** It was looked for with a model in another place. */ elsewhere: boolean; /** Of no pair it is known that they are together: no number is worth anything. */ blind: boolean } | null | undefined
+  clashes: { total: number; cut: boolean; sides: ModelRef[]; out: number[]; unsure: number[]; missing: ModelRef[]; /** It was looked for with a model in another place. */ elsewhere: boolean; accepted: number; /** Of no pair it is known that they are together: no number is worth anything. */ blind: boolean } | null | undefined
   /** Closed since that day: the one of the versions before the last ones. Without it, since the start. */
   closed: Told[]; since: string | null
   open: OpenLine[]
@@ -46,11 +46,11 @@ export function projectMinutes(o: { project: Project; issues: readonly Issue[] |
   return {
     project: p.name, client: p.client, date: today, since,
     models: last.map((d) => ({ ref: refOf(p, d), at: d.at, open: open.filter((i) => of.get(i.guid)!.some((x) => x.id === d.id)).length })),
-    clashes: last.length < 2 ? undefined : run && { total: run.total, cut: !!run.cut, sides: run.sides.map((s) => refOf(p, p.deliveries.find((x) => x.id === s.deliveryId) ?? s)), out: loose!.out, unsure: loose!.unsure, missing: run.notChecked.map((x) => refOf(p, p.deliveries.find((y) => y.id === x.side.deliveryId) ?? x.side)), elsewhere: !!run.elsewhere, blind: pairs > 0 && loosePairs(run).length + (run.apart?.length ?? 0) >= pairs },
+    clashes: last.length < 2 ? undefined : run && { total: run.total, cut: !!run.cut, sides: run.sides.map((s) => refOf(p, p.deliveries.find((x) => x.id === s.deliveryId) ?? s)), out: loose!.out, unsure: loose!.unsure, missing: run.notChecked.map((x) => refOf(p, p.deliveries.find((y) => y.id === x.side.deliveryId) ?? x.side)), elsewhere: !!run.elsewhere, accepted: new Set([...o.now.values()].flatMap((x) => x.accepted ?? [])).size, blind: pairs > 0 && loosePairs(run).length + (run.apart?.length ?? 0) >= pairs },
     closed: closed.map((i) => ({ title: i.title })),
     open: open.map((i): OpenLine => { const v = i.viewpoints.find((x) => o.pictures?.[x.guid]); return { ...left(i), guid: i.guid, due: i.due, late: isOverdue(i, today), models: (of.get(i.guid) ?? []).map((d: Delivery) => refOf(p, d)), who: i.assignee, ...(v ? { picture: o.pictures![v.guid] } : {}) } })
       .sort((a, b) => (a.due ?? '9999').localeCompare(b.due ?? '9999')),
-    undecided: [...o.now.values()].reduce((n, x) => n + (x.undecided ?? 0), 0), unread: last.some((d) => (o.now.get(d.id)?.undecided ?? null) === null), noIssues: !o.issues,
+    undecided: new Set([...o.now.values()].flatMap((x) => x.undecided ?? [])).size, unread: last.some((d) => (o.now.get(d.id)?.undecided ?? null) === null), noIssues: !o.issues,
   }
 }
 
@@ -70,6 +70,7 @@ export function projectBlocks(d: ProjectMinutes, tr: Tr, lang: string, o: { /** 
     else {
       // When nobody knows of any pair that it is together, a number of clashes is not a fact.
       if (!c.blind) line(c.cut ? tr('At least {{n}} clashes were found: there are too many to keep them all.', { n: num(c.total) }) : c.total ? n2('1 clash was found.', '{{n}} clashes were found.', c.total) : tr('No clashes were found.'))
+      if (!c.blind && c.accepted) line(n2('1 of them is accepted.', '{{n}} of them are accepted.', c.accepted))
       const say = c.blind ? line : note
       if (c.out.length) say(tr('Out of their place, so their clashes are not worth anything: {{list}}.', { list: names(c.out.map((k) => c.sides[k])) }))
       if (c.unsure.length) say(tr('Not known if they fit with the others, so their clashes say nothing yet: {{list}}.', { list: names(c.unsure.map((k) => c.sides[k])) }))

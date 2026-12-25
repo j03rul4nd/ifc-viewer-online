@@ -33,7 +33,7 @@ export const ORDER: readonly Why[] = ['late', 'today', 'question', 'again', 'rep
 
 interface Base { id: string; why: Why; project?: Project }
 export type Wait = Base & (
-  | { about: 'issues'; issues: Issue[] }
+  | { about: 'issues'; issues: Issue[]; /** Overdue too, and said in another line: they look fixed, or there is an answer. */ also?: number }
   | { about: 'answers'; issues: Issue[]; who: string; what: Said['what'] }
   | { about: 'again'; issues: Issue[]; who: string; /** The version that still has it. */ label: string }
   /** Given to this person, and their message was not copied since. */
@@ -120,7 +120,7 @@ export function waiting(o: TodayInput): Wait[] {
     for (const i of list) { const k = `${i.projectId ?? ''}|${key(i)}`, a = by.get(k); if (a) a.push(i); else by.set(k, [i]) }
     return [...by.values()]
   }
-  const dated = (why: 'late' | 'today', list: Issue[]): void => { for (const l of perProject(list)) out.push({ id: `${why}:${l[0].projectId ?? ''}`, why, project: home.get(l[0].projectId ?? ''), about: 'issues', issues: l.sort((a, b) => (a.due ?? '').localeCompare(b.due ?? '') || a.n - b.n) }) }
+  const dated = (why: 'late' | 'today', list: Issue[]): void => { for (const l of perProject(list)) out.push({ id: `${why}:${l[0].projectId ?? ''}`, why, project: home.get(l[0].projectId ?? ''), about: 'issues', issues: l.sort((a, b) => (a.due ?? '').localeCompare(b.due ?? '') || a.n - b.n), ...(why === 'late' ? alsoLate(l[0].projectId) : {}) }) }
 
   // Said to be done, and the version that came after still has it. Each issue is in one line only.
   const still = new Map(o.versions.flatMap((v) => (v.checked?.still ?? []).map((x) => [x.guid, { d: v.d, who: x.said.by || x.assignee }] as const))), told = (i: Issue, who: string): string => { const p = home.get(i.projectId ?? ''); return p && o.copied && who ? o.copied(p, who) : '' }
@@ -130,6 +130,7 @@ export function waiting(o: TodayInput): Wait[] {
   const looked = new Set(o.versions.flatMap((v) => (v.project ? v.said : [])))
   const answers = new Map(mine.flatMap((i) => { const s = still.has(i.guid) || (i.clash && looked.has(i.guid)) ? null : pendingAnswer(i, home.get(i.projectId ?? '')); return s ? [[i.guid, s] as const] : [] }))
   const loose = (i: Issue): boolean => !fixed.has(i.guid) && !again.has(i.guid) && !answers.has(i.guid)
+  const alsoLate = (project: string | undefined): { also?: number } => { const n = mine.filter((i) => i.projectId === project && isOverdue(i, o.day) && !loose(i)).length; return n ? { also: n } : {} }
   dated('late', mine.filter((i) => isOverdue(i, o.day) && loose(i)))
   dated('today', mine.filter((i) => isOpen(i) && i.due === o.day && loose(i)))
   for (const l of perProject(mine.filter((i) => answers.has(i.guid)), (i) => { const s = answers.get(i.guid)!; return `${s.what}|${personKey(s.by)}` })) {

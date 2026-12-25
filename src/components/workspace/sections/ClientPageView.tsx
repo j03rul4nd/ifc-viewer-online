@@ -266,7 +266,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
         <aside className={narrow ? 'px-5 pt-6 pb-6' : 'px-12 py-12 border-r border-[var(--cp-border)]'} style={{ ...pattern, backgroundColor: 'var(--cp-card)' }}>
           <Mark page={page} owner={owner} />
           <dl className={`text-[length:var(--cp-fs-1)] ${narrow ? 'mt-5 grid grid-cols-2 gap-4' : 'mt-14 space-y-5'}`}>
-            {([[tx('Project'), project?.name ?? tx('{{count}} projects', { count: projects.length })], [tx('Version'), newest?.label], [tx('Delivered'), newest && fmtDate(newest.date, 'long')]] as const).map(([k, v]) => v && <div key={k} className="min-w-0"><dt style={{ color: 'var(--cp-dim)' }} className="text-[length:var(--cp-fs-small)]">{k}</dt><dd className="mt-0.5 font-medium [overflow-wrap:anywhere]">{v}</dd></div>)}
+            {([project ? [tx('Project'), project.name] : [tx('Models'), tx('{{count}} models', { count: projects.length })], [tx('Version'), newest?.label], [tx('Delivered'), newest && fmtDate(newest.date, 'long')]] as const).map(([k, v]) => v && <div key={k} className="min-w-0"><dt style={{ color: 'var(--cp-dim)' }} className="text-[length:var(--cp-fs-small)]">{k}</dt><dd className="mt-0.5 font-medium [overflow-wrap:anywhere]">{v}</dd></div>)}
           </dl>
           {page.blocks.includes('contact') && !narrow && <div className="mt-14">{block('contact')}</div>}
         </aside>
@@ -342,7 +342,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
             </div>
             <dl className={`border-t border-[var(--cp-text)] text-[length:var(--cp-fs-small)] ${narrow ? 'grid grid-cols-2' : 'ml-auto grid w-[620px] grid-cols-[1.6fr_1fr_1fr] border-l'}`}>
               <div className={`${cell} ${narrow ? 'col-span-2 border-b' : 'row-span-2 border-r'} flex items-center`}><dt className="sr-only">{tx('Author')}</dt><dd><Mark page={page} owner={owner} size={32} /></dd></div>
-              {([[tx('Project'), project?.name ?? tx('{{count}} projects', { count: projects.length })], [tx('Version'), newest?.label ?? '—'], [tx('Date'), fmtDate(newest?.date ?? page.updatedAt)], [tx('Contact'), page.contactName || page.contactEmail || '—']] as const).map(([k, v], i) => <div key={k} className={`${cell} ${i % 2 === 0 ? 'border-r' : ''} ${i < 2 ? 'border-b' : ''}`}><dt className="text-[length:var(--cp-fs-small)]" style={{ color: 'var(--cp-dim)' }}>{k}</dt><dd className="font-medium [overflow-wrap:anywhere]">{v}</dd></div>)}
+              {([project ? [tx('Project'), project.name] : [tx('Models'), tx('{{count}} models', { count: projects.length })], [tx('Version'), newest?.label ?? '—'], [tx('Date'), fmtDate(newest?.date ?? page.updatedAt)], [tx('Contact'), page.contactName || page.contactEmail || '—']] as const).map(([k, v], i) => <div key={k} className={`${cell} ${i % 2 === 0 ? 'border-r' : ''} ${i < 2 ? 'border-b' : ''}`}><dt className="text-[length:var(--cp-fs-small)]" style={{ color: 'var(--cp-dim)' }}>{k}</dt><dd className="font-medium [overflow-wrap:anywhere]">{v}</dd></div>)}
             </dl>
           </div>
           <p className="pt-2 text-right text-[length:var(--cp-fs-small)]" style={{ color: 'var(--cp-dim)' }}>{tx('Quality checks by IFC Viewer Online')}</p>
