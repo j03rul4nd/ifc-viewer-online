@@ -6,8 +6,13 @@
 
 import { unlike, type Route, type Walked } from './route'
 
-/** Measured with the two walks of the station, that are drawn pictures: the same place is 2.7 to 13 greys away, and 15 or more when it is another one. */
-export const LOOKS_SAME = 13
+/**
+ * It is the whole walk that says whether it is the same one, and not a picture: one alone is
+ * mistaken (5 of 24), and in order none of them. Measured with the two walks of the station, that
+ * are drawn pictures: laid side by side they are 10.6 greys apart, and any two of them 24.
+ */
+export const LOOKS_SAME = 0.65
+const middle = (l: readonly number[]): number => [...l].sort((a, b) => a - b)[l.length >> 1] ?? 0
 /** Of the longest one no more than these are looked at: a video gives hundreds. */
 const MOST = 40
 
@@ -37,7 +42,8 @@ export function footLike(old: Pick<Route, 'shots' | 'pins'>, olds: readonly Smal
   const from = old.shots.reduce((b, s, k) => (s.t <= pin.t + 0.01 ? k : b), 0), between = pin.t - old.shots[from].t > 0.5 && from + 1 < old.shots.length && old.shots[from + 1].t - pin.t > 0.5
   const some = (l: readonly Small[], keep: number[]): number[] => { const step = Math.ceil(l.length / MOST); return l.flatMap((x, k) => (x && (k % step === 0 || keep.includes(k)) ? [k] : [])) }
   const a = some(olds, [from, from + 1]), b = news.flatMap((x, k) => (x ? [k] : [])), i = a.indexOf(from); if (i < 0 || !b.length) return null
-  const went = sideBySide(a.map((p) => b.map((q) => unlike(olds[p]!, news[q]!)))), hit = went[i]; if (!(hit.unlike <= LOOKS_SAME)) return null
+  const cost = a.map((p) => b.map((q) => unlike(olds[p]!, news[q]!))), went = sideBySide(cost), hit = went[i]
+  if (!(went.reduce((s, x) => s + x.unlike, 0) / went.length <= LOOKS_SAME * middle(cost.flat())) || !(hit.unlike < middle(cost[i]))) return null
   const at = b[hit.at], t = r.shots[at].t, place = (p: { leg: number; s: number }): number => p.leg + Math.min(p.s, 0.999), me = foot.leg + (foot.end ? 0.999 : 0)
   return r.pins.some((p) => (place(p) < me && p.t > t) || (place(p) > me && p.t < t)) ? null : { at, from, between: between && at + 1 < r.shots.length }
 }

@@ -33,5 +33,5 @@ describe('what another night already knows', () => {
     const many = Array.from({ length: 240 }, (_, k) => k), t = performance.now()
     footLike(walk('o', '', many, old.pins), many.map((k) => seen(k % 6)), walk('n', '', many, []), many.map((k) => seen(k % 6, 3)), { leg: 1, end: 0 }); expect(performance.now() - t).toBeLessThan(6000)
   })
-  it('knows what it was measured with', () => expect(LOOKS_SAME).toBe(13))
+  it('knows what it was measured with', () => expect(LOOKS_SAME).toBe(0.65))
 })
