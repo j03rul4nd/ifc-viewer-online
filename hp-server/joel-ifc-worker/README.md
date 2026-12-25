@@ -5,6 +5,17 @@ it to .frag in a child process and uploads the result. One job at a time, no ope
 
 Tests: `npm ci` in `runner/`, then `npx vitest run --root hp-server/joel-ifc-worker/runner`
 
+## The same model as the site
+
+The conversion is the browser's own worker, `src/workers/ifc-parser.worker.ts`, bundled into
+`runner/engine.mjs`. Only two things differ, in `scripts/runner-engine/`: the IFC is read from
+disk instead of from a `File`, and the result is compressed with the importer's own library.
+
+After any change to that worker or to what it imports (the classes it keeps, the far
+coordinates, the speed-ups): `node scripts/build-runner-engine.mjs`, and deploy the runner.
+`scripts/runner-engine.test.ts` fails while `engine.mjs` is behind or the library versions
+differ, and compares the model of both sides on four real files.
+
 ## Limits (compose.yaml)
 
 | Setting | Value | Why |
