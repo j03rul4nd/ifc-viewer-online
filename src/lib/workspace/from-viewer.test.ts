@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { buildManifest, parseManifest, serializeManifest } from '../federation-manifest'
-import { planRestore } from '../federation-session'
+import type { FederationView } from '../federation'
+import { planRestore, viewsFromManifest } from '../federation-session'
 import { reconcile } from '../federation-reconcile'
 import type { Placing } from '../evidence/fit'
 import type { Row } from '../evidence/rows'
 import { broughtOf, isSetName, markSet, sayingOf, whoIsHere, type Brought, type Landed } from './from-viewer'
-import { lookOf, togetherOf } from './open-together'
+import { lookOf, togetherOf, withoutTwins } from './open-together'
 import type { Delivery } from './projects/model'
 
 const P = (dx: number, turnDeg = 0): Placing => ({ dx, dy: 0, dz: 0, turnDeg, pivot: [0, 0] }), file = (n: string): File => new File(['x'], n)
@@ -45,6 +46,16 @@ describe('all of them together, opened again', () => {
   })
   it('without a look, everything is seen; and a file of the viewer never says where a project puts it', () => {
     expect(togetherOf({ id: 'p', name: 'P' }, [del('A')], null, new Map(), 'now').models[0]).toMatchObject({ visible: true, opacity: 1 }); expect(planRestore(manifest, reconcile(manifest, [{ name: 'A.ifc', size: 1 }, { name: 'S.ifc', size: 1 }])).loads.some((x) => 'placing' in x.apply)).toBe(false)
+  })
+})
+describe('a view that the viewer has and the project too', () => {
+  const at = { position: [1, 2, 3], target: [0, 0, 0], projection: 'perspective' as const }, cam = (x: number): typeof at => ({ ...at, position: [x, 2, 3] })
+  const m = { ...manifest, presentation: { ...manifest.presentation, activeViewId: 'pj:p:as-it-was', views: [{ id: 'pj:p:as-it-was', name: 'As it was', visible: { m1: true, m2: false }, opacity: {} }, { id: 'pj:p:v1', name: 'Corner', visible: { m1: true, m2: true }, opacity: { m1: 1 }, camera: cam(1) as never }] } }
+  const there = (o: object = {}): FederationView[] => [{ id: 'v1', name: 'Corner', visible: { 'S.ifc': true, 'A.ifc': true }, opacity: {}, colorByDiscipline: true, createdAt: 1, camera: cam(1.0001) as never, ...o }], ids = (l: FederationView[]): string[] => withoutTwins(m, l, viewsFromManifest(m)).presentation.views.map((v) => v.id)
+  it('is there once, and one with the same name that looks somewhere else is another one', () => {
+    expect(ids(there())).toEqual(['pj:p:as-it-was']); expect(ids(there({ camera: cam(9) }))).toHaveLength(2); expect(ids(there({ visible: { 'A.ifc': true } }))).toHaveLength(2); expect(ids([])).toHaveLength(2)
+    // The one to open with always comes.
+    expect(ids(viewsFromManifest(m).slice(0, 1))).toHaveLength(2)
   })
 })
 describe('the file of a set, dropped with its models', () => {
