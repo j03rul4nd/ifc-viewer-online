@@ -232,7 +232,7 @@ function compose(p: Frame, c: Frame): Frame {
 }
 
 /** World frame of an IfcLocalPlacement, following PlacementRelTo (cycle- and depth-guarded). */
-function worldFrame(api: IfcAPI, modelId: number, lpId: number | null, depth = 0): Frame {
+export function worldFrame(api: IfcAPI, modelId: number, lpId: number | null, depth = 0): Frame {
   const lp = line(api, modelId, lpId)
   if (!lp || lp['type'] !== IFCLOCALPLACEMENT || depth > 32) return IDENTITY
   const axis = line(api, modelId, ref(lp['RelativePlacement']))
