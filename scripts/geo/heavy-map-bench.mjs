@@ -103,6 +103,23 @@ function turn({ ms, c, r, up, from = 0 }) {
   })
 }
 
+/** The longest stretches without an idle sample, and the functions they were spent in (own and with callees). */
+function longestBlocks(p, most = 5) {
+  const by = new Map(p.nodes.map((n) => [n.id, n])), up = new Map()
+  for (const n of p.nodes) for (const c of n.children ?? []) up.set(c, n.id)
+  const name = (n) => `${n.callFrame.functionName || 'anonymous'}@${n.callFrame.url.split('/').pop().split('?')[0]}:${n.callFrame.lineNumber + 1}`
+  const runs = []; let run = null
+  p.samples.forEach((id, i) => {
+    const f = by.get(id).callFrame.functionName, d = (p.timeDeltas[i] ?? 0) / 1000
+    if (f === '(idle)' || f === '(program)') { if (run) runs.push(run); run = null; return }
+    run ??= { ms: 0, all: new Map() }; run.ms += d
+    const seen = new Set()
+    for (let n = id; n !== undefined; n = up.get(n)) { const k = name(by.get(n)); if (!seen.has(k)) { seen.add(k); run.all.set(k, (run.all.get(k) ?? 0) + d) } }
+  })
+  if (run) runs.push(run)
+  return runs.sort((a, b) => b.ms - a.ms).slice(0, most).map((r) => ({ ms: Math.round(r.ms), top: [...r.all].filter(([k]) => !k.startsWith('(root)')).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => `${k} ${Math.round(v)}`) }))
+}
+
 async function memory(page) {
   const m = await page.evaluate(async () => {
     const H = globalThis.__heavy, MB = (n) => Math.round(n / 1e6)
@@ -232,6 +249,9 @@ try {
   if (mapOn && args.both) await look(out.alone = {}, 'alone-')
   if (mapOn) {
     open = true
+    // --cpu: who holds the main thread in the longest blocks while the map comes up.
+    const cdp = args.cpu ? await ctx.newCDPSession(page) : null
+    if (cdp) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start') }
     const t = await page.evaluate(async ({ lat, lon }) => {
       const H = globalThis.__heavy
       H.tasks.length = 0; H.mapAt = performance.now()
@@ -254,6 +274,7 @@ try {
     await quiet(1500, 30_000)
     out.mapLoad = { ...t, ...(await page.evaluate(() => { const H = globalThis.__heavy, r = globalThis.__geoStore.getState().sceneReport; return { doneMs: Math.round(performance.now() - H.mapAt), longest: Math.max(0, ...H.tasks.map((t) => t[1])), blocked: H.tasks.reduce((a, t) => a + Math.max(0, t[1] - 50), 0), over100: H.tasks.filter((t) => t[1] > 100).length, triangles: r?.triangles, budget: r?.budget, skipped: r?.skipped, share: r?.share ?? null } })) }
     log('map', JSON.stringify(out.mapLoad))
+    if (cdp) for (const b of out.blocks = longestBlocks((await cdp.send('Profiler.stop')).profile)) log(`block of ${b.ms} ms:`, b.top.join(' | '))
     out.memMap = await memory(page)
     log('memory, model and map', JSON.stringify(out.memMap))
   }
