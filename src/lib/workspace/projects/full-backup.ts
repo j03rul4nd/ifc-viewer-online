@@ -10,6 +10,7 @@ import { localCdeStore, type CdeStore } from '../cde/store'
 import type { CdeFile, CdeNode, CdeState } from '../cde/model'
 import { saveText } from '../keep/keep'
 import { canOpen, tellRestored } from '../keep/state'
+import { comes } from '../keep/coming'
 import { cleanItem } from '../work/store'
 import type { WorkEvent, WorkItem } from '../work/model'
 import { viewThumbKey } from '../scenes/views'
@@ -200,16 +201,24 @@ export async function zipEntries(z: Blob): Promise<Map<string, () => Promise<Blo
   return out
 }
 
-export type FullResult = (RestoreResult & { ok: true; /** Photos of the site that were not here. */ photos?: number; /** Photos that are not whole: there was no room, or the copy came without them. */ photosLost?: number; /** The copy itself had no picture of them. */ photosBare?: number; /** This browser had no name, and signs with the one of the copy from now on. */ signs?: string; /** With their contents. */ files: number; /** Names of the files the copy lists without their contents, and that are not here either. Absent = none. */ hollow?: string[]; /** Rounds, clashes or pictures that could not be read or did not fit. They can be made again: nothing that was decided is in them. Absent = none. */ missing?: number }) | (RestoreResult & { ok: false })
+export type FullResult = (RestoreResult & { ok: true; /** Photos of the site that were not here. */ photos?: number; /** They were here without their picture, and have it again. */ photosMended?: number; /** Photos that are not whole: there was no room, or the copy came without them. */ photosLost?: number; /** The copy itself had no picture of them. */ photosBare?: number; /** This browser had no name, and signs with the one of the copy from now on. */ signs?: string; /** With their contents. */ files: number; /** Names of the files the copy lists without their contents, and that are not here either. Absent = none. */ hollow?: string[]; /** Rounds, clashes or pictures that could not be read or did not fit. They can be made again: nothing that was decided is in them. Absent = none. */ missing?: number }) | (RestoreResult & { ok: false })
 
 export async function restoreFullBackup(z: Blob, store: CdeStore = localCdeStore): Promise<FullResult> {
+  const c = { on: null as ReturnType<typeof comes> | null }
+  try { return await bringBack(z, store, c) } finally { c.on?.end() }
+}
+async function bringBack(z: Blob, store: CdeStore, c: { on: ReturnType<typeof comes> | null }): Promise<FullResult> {
   const bad = { ok: false, why: 'not-a-backup' } as const, full = { ok: false, why: 'no-room' } as const
-  const entries = await zipEntries(z).catch(() => null)
+  const whole = await zipEntries(z).catch(() => null), gone = new Set<string>()
+  /** What has been read of it, or did not have to be. */
+  const past = (which: (name: string) => boolean): void => { for (const n of whole?.keys() ?? []) if (which(n)) gone.add(n); c.on?.at(gone.size / (whole?.size || 1)) }
+  const entries = whole && new Map([...whole].map(([name, get]) => [name, () => { past((n) => n === name); return get() }] as const))
   const text = async (n: string): Promise<string> => (await entries?.get(n)?.())?.text() ?? ''
   let rest: { kind?: string; person?: unknown; tree?: unknown; work?: unknown; lists?: Record<string, unknown>; one?: unknown }
   const projects = await text(ENTRY.projects)
   try { rest = JSON.parse(await text(ENTRY.rest)) } catch { return bad }
   if (rest?.kind !== KIND || !readBackup(projects)) return bad
+  c.on = comes((z as { name?: string }).name ?? '')
 
   const here = await store.load(), me = loadPerson(), other = typeof rest.person === 'string' ? rest.person.trim().slice(0, 120) : ''
   // An empty browser is the same person on another computer; one with work in it and another name is a colleague.
@@ -245,17 +254,19 @@ export async function restoreFullBackup(z: Blob, store: CdeStore = localCdeStore
     if (theirs.length) write(WORK, mergeWork(work(json(WORK)), theirs))
     if (added.length || Object.keys(state.nodes).length) { was.set(CDE, localStorage.getItem(CDE)); await store.save(state, here ?? undefined) }
   } catch { back(); return undo() }
+  past((n) => /^(files|views)\//.test(n))
   const saved = await store.load()
   if (added.some((f) => !saved?.nodes[f.id])) { back(); return undo() }
   const r = await restoreBackup(projects)
   if (r.ok && moved) savePerson(other)
   if (!r.ok) return r
   const open = async (b: Blob): Promise<unknown> => unzipped(new Uint8Array(await b.arrayBuffer()))
-  const missing = await restoreRounds(entries!) + await siteIn(entries!, open), site = await proofsIn(entries!, loadProjects().map((p) => p.id), open)
+  const missing = await restoreRounds(entries!) + await siteIn(entries!, open); past((n) => /^(rounds|clashes|shots)\//.test(n))
+  const site = await proofsIn(entries!, loadProjects().map((p) => p.id), open)
   tellRestored()
   const theirs = new Set(Object.values((rest.tree as CdeState | null)?.nodes ?? {}).map((n) => n?.id)), empty: string[] = []
   for (const n of Object.values(saved?.nodes ?? {})) if (n.kind === 'file' && theirs.has(n.id) && !(await store.getBlob(n.id))) empty.push(n.name)
-  return { ...r, files: put.filter((id) => !id.startsWith('view:')).length, ...(empty.length ? { hollow: empty } : {}), ...(missing ? { missing } : {}), ...(site.photos ? { photos: site.photos } : {}), ...(site.lost ? { photosLost: site.lost } : {}), ...(site.bare ? { photosBare: site.bare } : {}), ...(moved ? { signs: other } : {}) }
+  return { ...r, files: put.filter((id) => !id.startsWith('view:')).length, ...(empty.length ? { hollow: empty } : {}), ...(missing ? { missing } : {}), ...(site.photos ? { photos: site.photos } : {}), ...(site.mended ? { photosMended: site.mended } : {}), ...(site.lost ? { photosLost: site.lost } : {}), ...(site.bare ? { photosBare: site.bare } : {}), ...(moved ? { signs: other } : {}) }
 }
 
 /** After the projects: each one goes with its delivery, and only when there is none here. How many could not be. */

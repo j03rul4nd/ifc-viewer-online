@@ -249,10 +249,11 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
         <section aria-label={r('Disciplines')}>
           {versions.length > 0 && <ul className="border-t border-[var(--border)]" data-testid="disciplines">{versions.map((v, i) => <Discipline key={v.d.id} v={v} above={versions.slice(0, i)} first={i === 0 && !project.archived} />)}</ul>}
           {reading && <div className="mt-3"><Skeleton rows={versions.length ? 1 : 2} /></div>}
+          {/* Before what is between models: who has only photos and plans to put does not look for them under four blocks. */}
+          {siteOn && <SiteLine project={project} at="end" />}
           {!reading && clashes && <Clashes p={project} c={clashes} />}
           {siteOn && <TogetherLine project={project} />}
           {siteOn && <SetsLine project={project} />}
-          {siteOn && <SiteLine project={project} at="end" />}
         </section>
         <Timeline project={project} marks={marks} onLook={setLook} />
       </>}
