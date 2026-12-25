@@ -11,6 +11,9 @@ import { loadClashRun } from '../../../../lib/workspace/round-clash/store'
 import type { ClashRun } from '../../../../lib/workspace/round-clash/types'
 import { openWorkspace } from '../MyChecklist'
 import { acceptedIn } from './review/accepted'
+import { officialOf } from '../../../../lib/workspace/projects/lines'
+import { streamOf } from '../../../../lib/workspace/projects/model'
+import { chainText } from './words'
 import { fmtInt } from '../../ui'
 import { many, useR } from './strings'
 import { elementText } from './viewer/clash-strings'
@@ -40,6 +43,11 @@ export default function Since({ input, lang }: { input: ReviewInput; lang: strin
   const label = input.project.deliveries.find((x) => x.id === input.round.fromId)?.label ?? '', n = (said: string, k: number): string => many(said, k, lang)
   const back = async (id: string): Promise<void> => { setBusy(id); setFailed(false); const ok = await undoDecision(id, loadPerson()).catch(() => null); setBusy(''); setFailed(!ok) }
 
+  // The others may have come first: what they solved is in their version, and not in this line.
+  const already = useMemo(() => {
+    const all = input.project.deliveries, own = officialOf(streamOf(input.delivery)), mine = all.find((x) => x.id === before?.sides.find((s) => officialOf(s.stream) === own)?.deliveryId)
+    return !before || !mine ? [] : before.sides.flatMap((s) => { const it = all.find((x) => x.id === s.deliveryId); return it && officialOf(s.stream) !== own && it.at > mine.at && all.some((x) => officialOf(streamOf(x)) === officialOf(s.stream) && x.at < it.at) ? [[chainText(r, input.project, { stream: s.stream }), it.label].filter(Boolean).join(' ')] : [] })
+  }, [before, input, r])
   const of = (is: OldIssue['is']): OldIssue[] => issues.filter((x) => x.is === is), claimed = issues.filter((x) => x.claimed && x.is === 'still')
   const moved = clashes && [clashes.new === 0 && clashes.unknown + clashes.lost === 0 && r('none is new'), clashes.new > 0 && n(r('{{n}} is new/{{n}} are new'), clashes.new), clashes.went.length > 0 && n(r('{{n}} is no longer there/{{n}} are no longer there'), clashes.went.length), clashes.same > 0 && n(r('{{n}} goes on/{{n}} go on'), clashes.same), clashes.unknown + clashes.lost > 0 && n(r('{{n}} could not be told/{{n}} could not be told'), clashes.unknown + clashes.lost)].filter(Boolean).join(' · ')
   const held = [accepted.length > 0 && n(r('{{n}} accepted decision still holds/{{n}} accepted decisions still hold'), accepted.length), of('still').length > 0 && n(r('{{n}} issue is still there/{{n}} issues are still there'), of('still').length), of('fixed').length > 0 && n(r('{{n}} issue looks fixed/{{n}} issues look fixed'), of('fixed').length), of('gone').length > 0 && n(r('{{n}} issue lost its elements/{{n}} issues lost their elements'), of('gone').length), of('unknown').length > 0 && n(r('{{n}} issue could not be told/{{n}} issues could not be told'), of('unknown').length)].filter(Boolean).join(' · ')
@@ -49,7 +57,7 @@ export default function Since({ input, lang }: { input: ReviewInput; lang: strin
   if (!moved && !held) return null
   return (
     <div data-testid="round-since" className="mt-2">
-      {moved && label && <Fold testId="since-clashes" says={<><span className="text-[var(--text)]">{r('Clashes since {{label}}', { label })}:</span> {moved}</>}>
+      {moved && label && <Fold testId="since-clashes" says={<><span className="text-[var(--text)]">{r('Clashes since {{label}}', { label })}:</span> {moved}{already.length > 0 && <span className="block" data-testid="since-already">{r('Counted with {{list}} already in its place: what the others solved is not in this line.', { list: already.join(', ') })}</span>}</>}>
         {clashes!.went.length > 0 ? <Rows list={clashes!.went} row={(x) => <li key={`${x.clash.a.g}|${x.clash.b.g}|${x.clash.a.n}`} className={li}><span className={body}>{elementText(x.clash.a)} × {elementText(x.clash.b)}<span className={small}>{[x.is === 'gone' ? r('One of the two is not in this version') : r('They no longer cross'), x.clash.a.s || x.clash.b.s].filter(Boolean).join(' · ')}</span></span></li>} />
           : <p className="text-[13px] text-[var(--text-dim)]">{r('None of the ones of {{label}} is gone.', { label })}</p>}
       </Fold>}

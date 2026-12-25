@@ -69,7 +69,7 @@ export const PHONE_TABS: readonly SectionId[] = ['overview', 'projects', 'files'
  *  in the search and where it is needed (sections/round/SectionLinks). */
 export const ROUND_NAV: readonly SectionId[] = ['overview', 'projects', 'team']
 /** They still show made-up data next to the person's own: with the round on they go last, and it is said. */
-export const SAMPLE_ONLY: ReadonlySet<SectionId> = new Set<SectionId>(['reception', 'automations', 'mail', 'middleware', 'api', 'ai'])
+export const SAMPLE_ONLY: ReadonlySet<SectionId> = new Set<SectionId>(['reception', 'automations', 'mail', 'middleware', 'api', 'ai', 'integrations'])
 
 /** Sidebar headings, in order. 'home' has no heading. */
 export type AreaId = 'home' | 'quality' | 'models' | 'team' | 'connect'
@@ -147,7 +147,7 @@ export function menuOf(visible: readonly SectionDef[], round: boolean): { main: 
   }
 }
 /** The first screen is a list of what to do today. */
-export const forRound = (s: SectionDef): SectionDef => (s.id === 'overview' ? { ...s, label: 'Today', short: 'Today' } : s.id === 'issues' || s.id === 'value' ? { ...s, soon: false } : s)
+export const forRound = (s: SectionDef): SectionDef => (s.id === 'overview' ? { ...s, label: 'Today', short: 'Today' } : s.id === 'issues' || s.id === 'value' || s.id === 'rules' ? { ...s, soon: false } : s)
 
 /** With the person's own work: a page that cannot do its job yet says what it does, or is not in the menu (its address still opens). The ones with made-up data neither, until the server answers them (`live`). */
 export const forOwn = (s: SectionDef, certificates: boolean, live = false): SectionDef[] => (!live && SAMPLE_ONLY.has(s.id) ? [] : s.id === 'jobs' ? [{ ...s, label: 'Check a folder', short: undefined, icon: FolderSearch }] : s.id === 'certificates' && !certificates ? [] : [s])

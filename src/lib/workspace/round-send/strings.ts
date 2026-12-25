@@ -6,6 +6,8 @@
 export const LANGS = ['es', 'ca', 'fr', 'de', 'it', 'pt', 'ja', 'zh', 'th'] as const
 
 const SHEET = `
+1 of them is accepted.|1 de ellos está aceptado.|1 d’ells està acceptat.|1 d’entre eux est accepté.|1 davon ist akzeptiert.|1 di queste è accettata.|1 deles está aceite.|うち 1 件は承認済みです。|其中 1 处已接受。|ยอมรับแล้ว 1 จุด
+{{n}} of them are accepted.|{{n}} de ellos están aceptados.|{{n}} d’ells estan acceptats.|{{n}} d’entre eux sont acceptés.|{{n}} davon sind akzeptiert.|{{n}} di queste sono accettate.|{{n}} deles estão aceites.|うち {{n}} 件は承認済みです。|其中 {{n}} 处已接受。|ยอมรับแล้ว {{n}} จุด
 Models|Modelos|Models|Maquettes|Modelle|Modelli|Modelos|モデル|模型|โมเดล
 Model|Modelo|Model|Maquette|Modell|Modello|Modelo|モデル|模型|โมเดล
 Version of now|Versión actual|Versió actual|Version actuelle|Aktuelle Version|Versione attuale|Versão atual|現在の版|当前版本|เวอร์ชันปัจจุบัน

@@ -11,7 +11,7 @@ const tr = (t: string, v?: Record<string, unknown>): string => sendT('es', t, v)
 const p = { id: 'p', name: 'Escuela', client: 'Ayuntamiento', discipline: 'A', deliveries: [d('a1', '', 'v1', '2026-12-01T10:00:00Z'), d('s1', 'S', 'v1', '2026-12-01T10:00:00Z'), d('a2', '', 'v2', '2026-12-15T10:00:00Z')] } as unknown as Project
 const PIC = 'data:image/jpeg;base64,AAAA'
 const issue = (guid: string, o: object = {}): Issue => ({ guid, projectId: 'p', title: `Asunto ${guid}`, status: 'open', assignee: 'Marta', due: null, created: '2026-12-02', events: [], comments: [], elements: [], viewpoints: [], origin: { deliveryId: 'a1', label: 'v1', rule: 'R' }, ...o }) as unknown as Issue
-const read: NowRead = { found: [], round: null, undecided: 0 }, now = new Map([['a2', read], ['s1', read]])
+const read: NowRead = { found: [], round: null, undecided: [] }, now = new Map([['a2', read], ['s1', read]])
 const run = (o: object = {}): ClashRun => ({ sides: [{ stream: '', deliveryId: 'a2', label: 'v2' }, { stream: 'S', deliveryId: 's1', label: 'v1' }], total: 3, clashes: [], causes: [], notChecked: [], ...o }) as unknown as ClashRun
 const said = (o: Partial<Parameters<typeof projectMinutes>[0]> = {}, people = false): string => textOf(projectBlocks(projectMinutes({ project: p, issues: [], now, run: run(), today: '2026-12-20', ...o }), tr, 'es', { people }), 'es')
 
@@ -32,7 +32,9 @@ describe('the minutes of a whole project', () => {
     expect(said({ run: null })).toContain('Nadie ha buscado choques'); expect(said()).toContain('3 choques')
     const blind = said({ run: run({ seats: [{ ok: true, say: 'fits' }, { ok: false, say: 'height' }] }) }); expect(blind).not.toContain('3 choques'); expect(blind).toContain('Fuera de su sitio')
     expect(said({ now: new Map([['a2', read]]) })).toContain('no se ha podido saber'); expect(said({ issues: null })).toContain('No se han podido leer')
-    expect(said({ now: new Map([['a2', { ...read, undecided: 4 }], ['s1', read]]) })).toContain('quedan 4 decisiones')
+    expect(said({ now: new Map([['a2', { ...read, undecided: ['c1', 'c2', 'a|1'] }], ['s1', { ...read, undecided: ['c1', 'c2', 's|1'] }]]) })).toContain('quedan 4 decisiones')
+    // One clash is of two models: accepted once, it is one.
+    expect(said({ now: new Map([['a2', { ...read, accepted: ['x~y'] }], ['s1', { ...read, accepted: ['x~y', 'x~z'] }]]) })).toContain('2 de ellos están aceptados')
   })
   it('each open thing goes with its picture, and only a picture', () => {
     const l = [issue('1', { viewpoints: [{ guid: 'v' }] }), issue('2', { viewpoints: [{ guid: 'w' }], title: '<b>' })], m = projectMinutes({ project: p, issues: l, now, run: run(), pictures: { v: PIC, w: 'javascript:alert(1)' }, today: '2026-12-20' })
