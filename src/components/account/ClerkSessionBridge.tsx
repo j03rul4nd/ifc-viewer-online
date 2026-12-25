@@ -13,6 +13,7 @@ import { useCloudAccountStore, type PlanCache } from '../../stores/cloudAccountS
 import { getEntitlement } from '../../lib/cloud/account-client'
 import { STORED_PLANS } from '../../lib/plans/entitlements'
 import { companyToOpen } from '../../lib/cloud/active-company'
+import { isDoorOn } from '../../lib/pricing/door'
 import { legacyBillingReturn } from '../../lib/billing/billing-return'
 import LegacyAccountNotice from './LegacyAccountNotice'
 
@@ -64,6 +65,7 @@ export default function ClerkSessionBridge() {
       search: boughtFor.current, active: orgId,
       personalPlan: planFromMetadata(user.publicMetadata)?.plan ?? 'free',
       companies: user.organizationMemberships.map((m) => m.organization.id),
+      toWorkspace: isDoorOn() && /\/workspace(\/|$)/.test(window.location.pathname),
     })
     if (next) void clerk.setActive({ organization: next }).catch(() => { /* stays on the personal account */ })
   }, [isLoaded, user, session, orgId, clerk])

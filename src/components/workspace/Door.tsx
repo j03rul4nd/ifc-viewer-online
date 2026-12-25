@@ -18,7 +18,7 @@ import { useR } from './sections/round/strings'
 import { Primary, Quiet, Skeleton } from './ui'
 
 /** After this the check is not coming: it is said, and it can be tried again. */
-const WAIT_MS = 12_000
+const WAIT_MS = 12_000, COMPANY_MS = 2_000
 
 export default function Door({ children, onNavigateHome }: { children: ReactNode; onNavigateHome: () => void }) {
   const [own] = useState(isOwnWorkspace)
@@ -33,9 +33,12 @@ function Asked({ children, onNavigateHome }: { children: ReactNode; onNavigateHo
     if (!signedIn) return
     let live = true
     const ask = async (): Promise<void> => {
-      const { getToken, setPlanCache } = useCloudAccountStore.getState(), token = await getToken?.(), a = token ? await getEntitlement(token) : null
+      const once = async () => { const token = await useCloudAccountStore.getState().getToken?.(); return token ? getEntitlement(token) : null }
+      let a = await once()
+      // The plan belongs to the company, and the session takes a moment to open it: a no is asked twice.
+      if (live && a?.ok && entryOf({ plan: a.value.plan, status: a.value.planStatus }, true, false) !== 'in') { await new Promise((r) => setTimeout(r, COMPANY_MS)); if (live) a = await once() }
       if (!live) return
-      if (a?.ok) { setPlanCache({ plan: a.value.plan, planStatus: a.value.planStatus }); setAsked(user ?? '') } else setLate(true)
+      if (a?.ok) { useCloudAccountStore.getState().setPlanCache({ plan: a.value.plan, planStatus: a.value.planStatus }); setAsked(user ?? '') } else setLate(true)
     }
     void ask().catch(() => { if (live) setLate(true) })
     return () => { live = false }

@@ -3339,6 +3339,7 @@ export default function App() {
     else if (path.startsWith('/sign-in')) setRoute('signin')
     else if (path.startsWith('/sign-up')) setRoute('signup')
     else if (path.startsWith('/account')) setRoute('account')
+    else if (path.startsWith('/workspace') && isWorkspaceOpen()) setRoute('workspace')
     else setRoute('landing')
   }, [])
 
