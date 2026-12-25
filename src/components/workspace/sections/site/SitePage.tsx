@@ -3,7 +3,7 @@
 // plan. Press a wall and the left is its photos, from the oldest to the newest.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Camera as CameraIcon, Check, ImagePlus } from 'lucide-react'
+import { ArrowLeft, Camera as CameraIcon, Check, ImagePlus, X } from 'lucide-react'
 import { awayOf, clockWrong, deviceOf, fieldOf, hasHour, later, linksOf, lookOf, placedByHand, repeats, sameClock, saidOf, seconds, storeyOf, whenOf, whereOf } from '../../../../lib/evidence/facts'
 import { sightOf, type Eye, type Sight } from '../../../../lib/evidence/sees'
 import type { LevelFloor as Floor } from '../../../../lib/evidence/levels'
@@ -47,6 +47,7 @@ import { isWhole } from '../../../../lib/evidence/sphere'
 import { stopsOf } from '../../../../lib/evidence/stops'
 import { movesOf, readSets, setAt } from '../../../../lib/evidence/sets'
 import { AT_STOP_M, connectorsOf, foundIn, newConnector } from '../../../../lib/evidence/connectors'
+import Unmeasured from './Unmeasured'
 import PlanView, { type JoinMark, type Mark, type Placing, type Seen, type Sheet } from './PlanView'
 import PrintPlan from './PrintPlan'
 import type { Printed } from './print'
@@ -57,9 +58,9 @@ import Camera, { hasCamera } from './Camera'
 import Room from './Room'
 import TakingBar from './TakingBar'
 import WalkPage from './WalkPage'
-import Stack from './Stack'
 import { useR } from '../round/strings'
 import { sideName } from './set-words'
+import Stack from './Stack'
 import ReportPage from './ReportPage'
 import { isNight, offOf, visitRow, writtenOf, type ShownPhoto } from '../../../../lib/evidence/report'
 import Thumb, { usePicture } from './Thumb'
@@ -74,6 +75,8 @@ const NO_MARKS: Mark[] = [], NO_LIT: ReadonlySet<string> = new Set(), NO_OVERS: 
 const dated = (name: string): { since?: string } => { const d = dayIn(name); return d ? { since: d } : {} }
 /** 2026-12-24, by the clock of here. */
 const todayIs = (): string => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+/** The name of a level, out of the one of its drawing. */
+const asLevel = (name: string): string => name.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_-]+/g, ' ').trim()
 const SIGHTS: Record<Sight, number> = { seen: 0, towards: 1, near: 2 }
 
 /** Why the place is missing depends on how the photo got here, and so does how to bring it. */
@@ -146,7 +149,7 @@ export default function SitePage({ project }: { project: Project }) {
   const asks = q.get('floor'), floor = floors.find((f) => f.key === asks) ?? (asks ? floors.find((f) => f.key === resolve({ text: asks })) : undefined) ?? [...floors].sort((a, b) => { const n = (f: Floor): number => proofs.filter((p) => known.get(p.id)?.floor?.value.key === f.key).length; return n(b) - n(a) || planOf(b).of.length - planOf(a).of.length })[0]
   const shownOnly = only && visits.some((v) => v.id === only) ? only : null
   // The sheets laid on this floor.
-  const allLaid = useMemo(() => (map === 'loading' ? [] : map?.over ?? []), [map]), seenDay = shownOnly ? visits.find((v) => v.id === shownOnly)?.day ?? null : null
+  const allSheetsHere = useMemo(() => (map === 'loading' ? [] : map?.over ?? []), [map]), allLaid = useMemo(() => allSheetsHere.filter((o) => !o.loose), [allSheetsHere]), /** Without a length: only to look at (Unmeasured.tsx). */ onlySeen = allSheetsHere.filter((o) => o.loose && o.storey === floor?.key), seenDay = shownOnly ? visits.find((v) => v.id === shownOnly)?.day ?? null : null
   /** Of each sheet, the version of today, or the one of the visit that is looked at. */
   const chains = useMemo((): Chain[] => chainsOf(allLaid.filter((o) => o.storey === floor?.key)).map((all) => { const { o, doubt, who } = validOn(all, seenDay ?? todayIs()); return { all, now: o, doubt, who } }), [allLaid, floor?.key, seenDay])
   const [facing, setFacing] = useState<{ a: Over; b: Over } | null>(null), [cut, setCut] = useState(0.5), faced = useMemo(() => (facing && [facing.a, facing.b].every((o) => allLaid.some((x) => x.id === o.id) && o.storey === floor?.key) ? [facing.a, facing.b].map((o) => ({ ...o, on: true })) : NO_OVERS), [facing, allLaid, floor?.key]), two = useSheets(faced)
@@ -253,6 +256,7 @@ export default function SitePage({ project }: { project: Project }) {
     setFailed(''); const got = isPaperFile(f) ? await takePaper(project.id, f, loadPerson()).catch(() => 'broken' as const) : 'not-one'
     if (typeof got === 'string') { setFailed(noPaperText(t, got)); return }
     const twin = allLaid.find((o) => o.proof === got.id); if (twin && !(typeof got.paper === 'object' && got.paper.pages > 1)) { setFailed(t('{{name}} is on the plan already.', { name: twin.name })); return }
+    const same0 = allSheetsHere.find((o) => o.loose && o.proof === got.id); if (same0) { sayLong(same0); return }
     const old = olderOf(allLaid, f.name, floor?.key ?? ''), on = old && floors.find((x) => x.key === old.storey)
     if (old && on) {
       const now = old.page === 1 ? got.paper : await paperOf(got.id, f.name, old.page), was = await paperOf(old.proof, old.name, old.page), same = typeof now === 'object' && typeof was === 'object' && !old.tilt ? inherit(old.pairs, was.lines, now.lines, planOf(on)) : null
@@ -261,6 +265,13 @@ export default function SitePage({ project }: { project: Project }) {
     }
     const like = namedIn(f.name, floors); if (like && like.key !== floor?.key) ask({ floor: like.key }, true)
     setLaying({ id: null, proof: got.id, name: f.name, page: 1, pairs: [] })
+  }
+  const sayLong = (o: Over): void => { if (o.storey !== floor?.key) ask({ floor: o.storey }, true); setLaying({ id: o.id, proof: o.proof, name: o.name, page: o.page, pairs: [] }) }
+  /** Nobody knows a length of it: it stays on its level, and nothing is measured on it. */
+  const keepLoose = async (): Promise<void> => {
+    if (!laying || !floor) return
+    const one: Over = { id: crypto.randomUUID(), proof: laying.proof, name: laying.name, page: laying.page, pairs: [], loose: true, opacity: 1, on: true, storey: floor.key, d: '', at: new Date().toISOString(), by: loadPerson() }
+    if (await remap((m) => ({ over: [...(m.over ?? []), one] }))) { setLaying(null); setLast({ text: t('{{name}} is on {{floor}}, without measures', { name: one.name, floor: floor.name || floor.key }), undo: () => remap((m) => ({ over: (m.over ?? []).filter((o) => o.id !== one.id) })) }) }
   }
   /** It says that it did it, why, and from when it counts: one that is older goes before. */
   const follow = async (old: Over, one: Over, share: number): Promise<void> => {
@@ -272,7 +283,7 @@ export default function SitePage({ project }: { project: Project }) {
   }
   const keepLaid = async ({ page, pairs, tilt, doc }: { page: number; pairs: Pair[]; tilt?: true; doc?: string }): Promise<boolean> => {
     if (!laying || !floor) return false
-    const had = allLaid.find((o) => o.id === laying.id), one: Over = { opacity: 0.6, on: true, ...(doc ? { doc, ...dated(laying.name) } : {}), ...had, id: had?.id ?? crypto.randomUUID(), proof: laying.proof, name: laying.name, page, pairs, tilt, storey: floor.key, d: site.versions[0]?.id ?? '', at: new Date().toISOString(), by: loadPerson() }
+    const had = allSheetsHere.find((o) => o.id === laying.id), { loose: _none, ...was } = had ?? { loose: undefined }, one: Over = { /** With nothing under it there is nothing to let through. */ opacity: planOf(floor).lines.length || chains.length ? 0.6 : 1, on: true, ...(doc ? { doc, ...dated(laying.name) } : {}), ...was, id: had?.id ?? crypto.randomUUID(), proof: laying.proof, name: laying.name, page, pairs, tilt, storey: floor.key, d: site.versions[0]?.id ?? '', at: new Date().toISOString(), by: loadPerson() }
     const ok = await remap((m) => ({ over: had ? (m.over ?? []).map((o) => (o.id === one.id ? one : o)) : [...(m.over ?? []), one] }))
     if (ok) { setLaying(null); setLast({ text: t('{{name}} is laid on {{floor}}', { name: one.name, floor: floor.name || floor.key }), undo: () => remap((m) => ({ over: (m.over ?? []).flatMap((o) => (o.id !== one.id ? [o] : had ? [had] : [])) })) }) }
     return ok
@@ -402,8 +413,8 @@ export default function SitePage({ project }: { project: Project }) {
     const save = async (pairs: WorldPair[] | null): Promise<boolean> => { const ok = await remap(() => ({ place: pairs && { pairs, d: site.versions[0]?.id ?? '', at: new Date().toISOString(), by: loadPerson() } })); if (ok) { setSettling(false); setLast({ text: pairs ? t('The project is on the map') : t('What was pressed on the map is taken off'), undo: () => remap(() => ({ place: put0 })) }) } return ok }
     return <PlaceIt plan={plan} had={put0?.pairs ?? []} own={own} start={start} byPhotos={!there && !!start} onKeep={save} onOff={put0 ? () => void save(null) : undefined} onLeave={() => setSettling(false)} />
   }
-  if (laying && floor && ofModel) return <><Lay onNewFloor={() => setNaming(true)} key={`${laying.id ?? laying.proof}|${floor.key}`} laying={laying} bases={drawnBy} mates={laidElse} floors={floors} floor={floor.key} onFloor={(key) => ask({ floor: key }, true)} others={chains.map((c) => { const o = c.all[c.all.length - 1]; return { doc: docOf(o), name: o.name, pairs: o.pairs } })} plan={ofModel.lines.length ? ofModel : paperOnly && laying.id === null && plan ? plan : ofModel} onKeep={keepLaid} onLeave={() => setLaying(null)} />{levelsDialog(namedIn(laying.name, floors) ? '' : laying.name.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_-]+/g, ' ').trim())}</>
-  const newPaperInput = <input ref={paperInput} type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.svg,.dxf,.dwg" className="sr-only" tabIndex={-1} aria-hidden data-testid="site-paper" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void newPaper(f) }} />
+  if (laying && floor && ofModel) return <>{!laying.id && !ofModel.lines.length && !chains.length && !onlySeen.length && <p data-testid="site-lay-loose" className="mb-4 max-w-[72ch] text-[14px] text-[var(--text-dim)]">{t('Nobody knows how long anything in {{name}} is? It can stay on its level to be looked at, and nothing is measured on it.', { name: laying.name })} <button type="button" onClick={() => void keepLoose()} className={`min-h-[44px] sm:min-h-[28px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{t('Keep it without measures')}</button></p>}<Lay onNewFloor={() => setNaming(true)} key={`${laying.id ?? laying.proof}|${floor.key}`} laying={laying} bases={drawnBy} mates={laidElse} floors={floors} floor={floor.key} onFloor={(key) => ask({ floor: key }, true)} others={chains.map((c) => { const o = c.all[c.all.length - 1]; return { doc: docOf(o), name: o.name, pairs: o.pairs } })} plan={ofModel.lines.length ? ofModel : paperOnly && laying.id === null && plan ? plan : ofModel} onKeep={keepLaid} onLeave={() => setLaying(null)} />{levelsDialog(namedIn(laying.name, floors) ? '' : asLevel(laying.name))}</>
+  const newPaperInput = <input ref={paperInput} type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.svg,.dxf,.dwg" className="sr-only" tabIndex={-1} aria-hidden data-testid="site-paper" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (floors.length) void newPaper(f); else if (f) setPapers((l) => [...l, f]) }} />
   const bare = busy ? 0 : proofs.filter(isBare).length, off = proofs.filter((p) => known.get(p.id)!.when?.how === 'camera-clock' && clockWrong(p))
   const placed = proofs.filter((p) => onPlan(known.get(p.id)!)).length, dateless = tray.length, trouble = taking?.done ? [
     ...(taking.had ? [many('{{n}} was already here/{{n}} were already here', taking.had)] : []), ...(taking.healed ? [many('{{n}} has its picture again/{{n}} have their picture again', taking.healed)] : []), ...(taking.unsaved ? [many('This browser could not keep {{n}}: free some room and drop it again/This browser could not keep {{n}}: free some room and drop them again', taking.unsaved)] : []), ...(taking.not.length ? [many('{{n}} file is not a photo/{{n}} files are not photos', taking.not.length)] : []),
@@ -468,7 +479,7 @@ export default function SitePage({ project }: { project: Project }) {
               {placing && known.has(placing) ? (
                 <div data-testid="site-placing" className="grid grid-cols-[112px_minmax(0,1fr)] lg:block gap-x-4">
                   <div className="row-span-3 h-[84px] lg:h-auto lg:aspect-[4/3] lg:max-h-[44dvh] rounded-[8px] lg:rounded-[10px] overflow-hidden"><Thumb id={placing} alt={known.get(placing)!.p.name} turn={1} className="!object-contain bg-[var(--surface-2)]" /></div>
-                  <p className="lg:mt-3 text-[16px] font-medium">{t('Where was it taken?')}</p><p className="mt-0.5 lg:mt-1 text-[14px] leading-snug lg:leading-relaxed text-[var(--text-dim)]">{t('Press the place on the plan and, without letting go, drag towards where it looked.')}{(() => { const on = known.get(placing)!.floor?.value; return on && floor && on.key !== floor.key && <span role="status" data-testid="site-other-level" className="block mt-1 text-[var(--text)]">{t('This one is said to be on {{a}}. Pressing here puts it on {{b}}.', { a: on.name || on.key, b: floor.name || floor.key })}</span> })()}</p>
+                  <p className="lg:mt-3 text-[16px] font-medium">{t('Where was it taken?')}</p><p className="mt-0.5 lg:mt-1 text-[14px] leading-snug lg:leading-relaxed text-[var(--text-dim)]">{plan && plan.lines.length > 0 && <>{t('Press the place on the plan and, without letting go, drag towards where it looked.')}<span className="hidden mt-1 [@media(hover:hover)]:block">{t('With the keyboard, on the plan: the arrows move it, Shift and the arrows turn it, and Enter leaves it.')}</span></>}{(() => { const on = known.get(placing)!.floor?.value; return on && floor && on.key !== floor.key && <span role="status" data-testid="site-other-level" className="block mt-1 text-[var(--text)]">{t('This one is said to be on {{a}}. Pressing here puts it on {{b}}.', { a: on.name || on.key, b: floor.name || floor.key })}</span> })()}</p>
                   {nearby.length > 0 && <div data-testid="site-near" className="col-span-2 mt-3"><p className="text-[14px]">{t('Or say what it is next to:')}</p><div className="mt-1.5 flex flex-wrap gap-2">{nearby.map(({ c, s }) => <Quiet key={c.id} className="!h-[44px] sm:!h-[34px]" onClick={() => void putAt(c, s)}>{c.code}</Quiet>)}</div></div>}
                   <div className="col-span-2 mt-3 flex flex-wrap gap-2">{(() => { const rest = waiting(visitOf.get(placing)), n = rest.indexOf(placing); return rest[n + 1] ? <Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => placeNext(rest[n + 1])}>{t('Skip this one')}</Quiet> : null })()}<Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => setPlacing(null)}>{t('Leave it')}</Quiet></div>
                 </div>
@@ -514,7 +525,7 @@ export default function SitePage({ project }: { project: Project }) {
                     <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-5 gap-1.5">{v.ids.filter((id) => !routed.has(id)).map((id) => tile(id, !!picked))}</div>
                     <div className="mt-3 empty:hidden flex flex-wrap gap-2">
                       {plan && plan.lines.length > 0 && loose(v) > 2 && (floors.length < 2 || !homeless.length) && <Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => { setOnly(null); setWalking(v.id) }}>{f.size > 1 && floor ? t('Draw the walk of {{floor}}', { floor: floor.name || floor.key }) : t('Draw the walk')}</Quiet>}
-                      {wait.length > 0 && !homeless.length && (() => { const B = v.ids.some((id) => onPlan(known.get(id)!)) ? Quiet : Primary; return <B className="!h-[44px] sm:!h-[34px]" onClick={() => begin(wait[0])}>{many('Put {{n}} on the plan/Put {{n}} on the plan', wait.length)}</B> })()}
+                      {wait.length > 0 && !homeless.length && drawn(known.get(wait[0])!.floor?.value) && (() => { const B = v.ids.some((id) => onPlan(known.get(id)!)) ? Quiet : Primary; return <B className="!h-[44px] sm:!h-[34px]" onClick={() => begin(wait[0])}>{many('Put {{n}} on the plan/Put {{n}} on the plan', wait.length)}</B> })()}
                       <Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => { leave(); ask({ report: v.id, wall: null, spot: null, room: null, join: null }) }}>{isNight(v.from, v.to) ? t('Report of the night') : t('Report of the visit')}</Quiet>
                     </div>
                   </section>) })}
@@ -533,10 +544,12 @@ export default function SitePage({ project }: { project: Project }) {
               </div>}
               {stacked ? <Stack floors={floors} planOf={planOf} sheetsOf={sheetsOf} joined={joined} walks={routes} floor={floor?.key ?? null} onFloor={(key) => ask({ floor: key, stack: null }, true)} onJoin={(id) => { const c = joined.find((x) => x.id === id); ask({ join: id, stack: null, wall: null, spot: null, room: null, at: null, ...(c && !c.at.some((s) => s.floor.key === floor?.key) ? { floor: c.at[0].floor.key } : {}) }) }} />
                 : plan && plan.lines.length > 0 ? <PlanView seen={seen} split={faced.length ? { left: two.sheets.find((x) => x.id === faced[0].id) ?? null, right: two.sheets.find((x) => x.id === faced[1].id) ?? null, at: cut } : null} plan={plan} marks={marks} chosen={chosen} wall={wall} lit={lit} onPhoto={see} places={places} room={room} onRoom={(id) => ask({ room: id, join: null, wall: null, spot: null, at: null })} joins={joins} join={join} onJoin={pressJoin} pick={joining && floor ? { points: joining.stops.filter((s) => floor.ids.includes(s.level)), label: t('Plan of {{floor}}. The arrows move the point, with Shift little by little, and Enter leaves it.', { floor: floor.name || floor.key }), onPick: (p) => setJoining({ ...joining, stops: [...joining.stops.filter((s) => !floor.ids.includes(s.level)), { level: floor.key, x: p.x, y: p.y }] }) } : zoning && { points: zoning.points, ring: true, label: t('Plan of {{floor}}. The arrows move the corner, with Shift little by little, and Enter leaves it.', { floor: floor?.name || '–' }), onPick: (p) => setZoning((z) => z && { ...z, points: [...z.points, p] }) }} onSpot={(id) => ask({ spot: id, wall: null, room: null, at: null })} onWall={(g) => ask({ wall: g, spot: null, room: null, at: null })} placing={!!placing} onPlace={(d) => void put(d)} walking={!!walking} onWalk={(w) => void walk(w)} frame={frame} base={map === 'loading' ? null : map?.base ?? null} sheets={sheets} lands={lands} full={chains.length + allLand.length > 0} over={<><SheetList chains={chains} gone={gone} onChange={(doc, what) => void remap((m) => ({ over: (m.over ?? []).map((o) => (docOf(o) === doc ? { ...o, ...what } : o)) }))} onSince={(o, since) => void remap((m) => ({ over: (m.over ?? []).map((x) => (x.id === o.id ? { ...x, since } : x)) }))} onCompare={(a, b) => { setCut(0.5); setFacing({ a, b }) }} onUp={liftLaid} onAgain={(o) => setLaying(o)} onDrop={dropLaid} onNew={() => paperInput.current?.click()} /><LandList projectId={project.id} list={allLand} lands={lands} bad={bad} at={heart} onKeep={keepLand} onChange={(id, what) => void remap((m) => ({ land: (m.land ?? []).map((l) => (l.id === id ? { ...l, ...what } : l)) }))} onDrop={dropLand} /></>} own={own} onOwn={(g) => remap((m) => ({ own: [...(m.own ?? []), g], base: { id: g.id, opacity: 1 } }))} onOwnGone={dropOwn} onBase={(base) => void remap((m) => { const g = own.find((x) => x.id === base?.id); return { base, ...(g && !m.own?.some((x) => x.id === g.id) ? { own: [...(m.own ?? []), g] } : {}) } })} className={`${onHand ? 'h-[48dvh]' : 'h-[36dvh]'} lg:h-[calc(100dvh-190px)] lg:min-h-[420px]`} />
+                : onlySeen.length ? <Unmeasured list={onlySeen} onLong={sayLong} onPage={(o, page) => void remap((m) => ({ over: (m.over ?? []).map((x) => (x.id === o.id ? { ...x, page } : x)) }))} onDrop={dropLaid} />
                 : site.whole && floor && !floor.gone ? <div data-testid="site-blank" className="h-[48dvh] rounded-[10px] border border-dashed border-[var(--border)] grid place-items-center px-8 text-center"><div className="max-w-[44ch]"><p className="text-[16px] font-medium">{t('Nothing is drawn on {{floor}} yet', { floor: floor.name || floor.key })}</p><p className="mt-1 text-[14px] text-[var(--text-dim)]">{t('Lay a plan on it: a PDF, a picture, an SVG or a DXF.')}</p><div className="mt-4 flex flex-wrap justify-center gap-2"><Primary className="!h-[44px] sm:!h-[36px]" onClick={() => paperInput.current?.click()}>{t('Lay a plan')}</Primary><Quiet className="!h-[44px] sm:!h-[36px]" onClick={() => setNaming(true)}>{t('Levels')}</Quiet></div></div></div>
-                : <div className="h-[48dvh] rounded-[10px] border border-dashed border-[var(--border)] grid place-items-center px-8 text-center text-[14px] text-[var(--text-dim)]">{site.reading ? t('Making the plan of {{name}}: {{n}} %', { name: site.reading.d.fileName, n: Math.round(site.reading.f * 100) }) : site.flat.length && !site.without.length ? t('This model has no floors, so there is no plan of them. Its photos are kept, sorted by visit.') : site.versions.length ? t('There is no plan: the file of this project is not in this browser, or it could not be read.') : t('Add a model to this project to see the photos on its plan.')}</div>}
+                : <div className="h-[48dvh] rounded-[10px] border border-dashed border-[var(--border)] grid place-items-center px-8 text-center text-[14px] text-[var(--text-dim)]"><div className="max-w-[48ch]">{site.reading ? t('Making the plan of {{name}}: {{n}} %', { name: site.reading.d.fileName, n: Math.round(site.reading.f * 100) }) : site.flat.length && !site.without.length ? t('This model has no floors, so there is no plan of them. Its photos are kept, sorted by visit.') : site.versions.length ? t('There is no plan: the file of this project is not in this browser, or it could not be read.') : t('It works with no model too: write the levels, lay a plan on each one and put the photos.')}{site.whole && !floors.length && <div data-testid="site-no-level" className="mt-4 flex flex-wrap justify-center gap-2"><Primary className="!h-[44px] sm:!h-[36px]" onClick={() => setNaming(true)}>{t('Add a level')}</Primary><Quiet className="!h-[44px] sm:!h-[36px]" onClick={() => paperInput.current?.click()}>{t('Lay a plan')}</Quiet></div>}</div></div>}
               {!stacked && seenDay && chains.some((c) => c.all.length > 1 && c.now.on) && <p data-testid="site-plan-day" className="mt-2 text-[13.5px]">{chains.filter((c) => c.all.length > 1 && c.now.on).map((c) => (c.doubt ? doubtText({ o: c.now, doubt: c.doubt, who: c.who }, t) : t('On the day of this visit, {{name}} counted.', { name: c.now.name }))).join(' ')}</p>}
               <p className={`mt-2 text-[13px] leading-relaxed text-[var(--text-dim)] ${stacked ? 'hidden' : ''}`}>{plan && plan.lines.length > 0 && [paperOnly ? '' : plan.cut === null ? t('Nothing stands on this floor: only its edges are drawn.') : onHand ? '' : places.length ? t('Press a wall or a room to see its photos.') : t('Press a wall to see its photos.'), ...(frame ? [] : [(site.versions.length ? t('This model has no place on the map, so photos are put by hand.') : t('Nobody has said where this is on the map, so the photos are put by hand.'))]), ...(site.reading ? [t('Making the plan of {{name}}: {{n}} %', { name: site.reading.d.fileName, n: Math.round(site.reading.f * 100) })] : []), ...(site.flat.length ? [t('Not on the plan, because they have no floors: {{list}}.', { list: site.flat.map((d) => d.fileName).join(', ') })] : []), ...(floor?.gone ? [site.lastOf(floor) ? t('This floor is not in the current version. Its plan is the one of {{version}}.', { version: site.lastOf(floor)!.label }) : t('This floor is not in the current version, and its last plan is not in this browser.')] : []), ...(site.without.length ? [t('Not on the plan, because their file could not be read: {{list}}.', { list: site.without.map((x) => x.d.fileName).join(', ') })] : [])].join(' ')}</p>
+              {!stacked && !onHand && plan && plan.lines.length > 0 && onlySeen.length > 0 && <p data-testid="site-loose" className="mt-2 text-[13.5px]">{t('Without measures, so it is not on the plan:')} {onlySeen.map((o, i) => <span key={o.id}>{i > 0 && ', '}<button type="button" onClick={() => sayLong(o)} className={`min-h-[44px] sm:min-h-[26px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{o.name}</button></span>)}</p>}
               {!stacked && plan && plan.lines.length > 0 && !onHand && <div className="mt-2 flex sm:flex-wrap items-center gap-2 overflow-x-auto sm:overflow-visible pb-1 sm:pb-0 [&>*]:shrink-0">
                 {places.length > 0 && <select aria-label={t('Rooms and zones')} data-testid="site-rooms" value={asked?.id ?? ''} onChange={(e) => ask({ room: e.target.value || null, wall: null, spot: null, at: null })} className={`${inputClass} !w-auto max-w-[240px]`}><option value="">{t('Rooms and zones')}</option>{[...places].sort((a, b) => a.name.localeCompare(b.name, lang, { numeric: true })).map((p) => <option key={p.id} value={p.id}>{p.code ? `${p.name} · ${p.code}` : p.name}</option>)}</select>}
                 <Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => drawZone(null)}>{t('Draw a zone')}</Quiet>
@@ -549,10 +562,10 @@ export default function SitePage({ project }: { project: Project }) {
             </section>
           </div>
         )}
-      {levelsDialog('')}
+      {levelsDialog(papers[0] && !floors.length ? asLevel(papers[0].name) : '')}
       {camera !== null && <CameraOver like={known.get(camera)?.p ?? null} onShot={shot} onClose={() => setCamera(null)} />}
       {reading && <p role="status" data-testid="site-reading" className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] md:bottom-3 z-[5] mt-4 mx-auto w-fit max-w-full rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)] px-4 py-2.5 text-[14px] [overflow-wrap:anywhere]">{t('Reading {{name}}…', { name: reading })}</p>}
-      {last && !naming && <div role="status" data-testid="site-said" className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] md:bottom-3 z-[5] mt-4 mx-auto w-fit max-w-full flex items-center gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)] pl-4 pr-2 py-1.5 text-[14px]"><span className="min-w-0 [overflow-wrap:anywhere]">{last.text}</span>{last.undo ? <Quiet className="!h-[44px] sm:!h-[32px]" onClick={() => { void last.undo!().then((ok) => (ok ? setLast(null) : setFailed(t('It could not be saved, and nothing changed. Try again.')))) }}>{t('Undo')}</Quiet> : <span className="w-2" />}</div>}
+      {last && !naming && <div role="status" data-testid="site-said" className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] md:bottom-3 z-[5] mt-4 mx-auto w-fit max-w-full flex items-center gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)] pl-4 pr-2 py-1.5 text-[14px]"><span className="min-w-0 [overflow-wrap:anywhere]">{last.text}</span>{last.undo ? <Quiet className="!h-[44px] sm:!h-[32px]" onClick={() => { void last.undo!().then((ok) => (ok ? setLast(null) : setFailed(t('It could not be saved, and nothing changed. Try again.')))) }}>{t('Undo')}</Quiet> : null}<button type="button" onClick={() => setLast(null)} aria-label={t('Close')} className={`w-11 h-11 sm:w-8 sm:h-8 shrink-0 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] ${ring}`}><X size={15} aria-hidden /></button></div>}
     </div>
   )
 
@@ -566,6 +579,8 @@ export default function SitePage({ project }: { project: Project }) {
     const first = linksOf(p).find((l) => l.value.to === 'proof')?.value.id
     return (first ? known.get(first)?.p : proofs.find((x) => linksOf(x).some((l) => l.value.to === 'proof' && l.value.id === p.id))) ?? null
   }
+  /** There is something to press on. */
+  function drawn(f: Floor | undefined): boolean { return !!f && (planOf(f).lines.length > 0 || allLaid.some((o) => o.storey === f.key)) }
   function marksOn(f: Floor): number { return proofs.filter((p) => { const k = known.get(p.id)!; return !!k.where && k.floor?.value.key === f.key }).length }
 }
 

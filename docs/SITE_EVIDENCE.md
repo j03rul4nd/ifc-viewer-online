@@ -53,7 +53,7 @@ Broken, cut or enormous metadata: what could be read, and never an exception tha
 
 ## Visits (`visits.ts`, pure)
 
-Same day of the camera clock, gap under 90 minutes, same place (over 300 m apart is another one). Without a date: none, they go to the tray. Deterministic, and dropping more photos later only joins or adds visits, never shuffles what has a name. A visit has no record of its own until somebody names it or gives it a storey.
+Same day of the camera clock, gap under 90 minutes, same place (over 300 m apart is another one). Without a date: none, they go to the tray. Deterministic, and dropping more photos later only joins or adds visits, never shuffles what has a name. A visit has no record of its own until somebody names it or gives it a storey. A visit of the night is called by its two days ("Night from Tuesday to Wednesday, 15–16 December", `nightOf`), so its name does not hang on whether one photo was before midnight; `Visit.day` is still the day of its first photo.
 
 ## The plan of a storey (`plan.ts` + worker)
 
@@ -184,6 +184,7 @@ interface Over { id: string; proof: string | null; url: string | null; kind: 'im
 interface Pair { from: PlanPoint; to: PlanPoint }          // of the sheet, and of the project
 interface Fit { a: number; b: number; c: number; d: number; x: number; y: number; how: 'two' | 'many' | 'four'; /** Metres each pair is off; null with two: nothing to check with. */ off: number[] | null }
 ```
+- `Over.loose`: nobody knows how long anything in it is. It has no pairs and no metres: it is looked at on its level (`Unmeasured.tsx`), and no photo, stair or zone goes on it, because those are kept in metres. Saying a length later lays it like any other.
 - A plan or an image that is laid is a **proof** (kind `document`): the file once, by its SHA-256, in the copy like the others.
 - `own` may hold the key of a provider in its address. It is saved apart, in the browser (`ifc-ws-map-keys`), and the record keeps the address with the key taken out. It goes in no copy, link, picture or log; whoever opens the copy is told that the ground needs its key again.
 - An SVG is only ever an `<img>` from a blob: no scripts, no links outside. It is tried with a bad one.
