@@ -397,6 +397,14 @@ test('a file too heavy to convert is tried once; a free conversion counts, a pai
   assert.equal((await (await call('GET', `/v1/jobs/${p.create.jobId}`, { user: 'user_admin' })).json()).counted, false)
 })
 
+test('a job that failed before this version was given back: it does not say that it counted', async () => {
+  const j = await deliver('user_before', 'large_frag', IFC)
+  for (const charge of ['taste', 'trial']) for (const kind of ['timeout', 'oom']) {
+    env.DB.raw.prepare("UPDATE jobs SET status='failed', charge=?, error_kind=? WHERE id=?").run(charge, kind, j.create.jobId)
+    assert.equal((await (await call('GET', `/v1/jobs/${j.create.jobId}`, { user: 'user_before' })).json()).counted, false)
+  }
+})
+
 test('analytics and page links never carry the id that opens the files', async () => {
   const d = await deliver('user_tag')
   const { shareId } = d.done

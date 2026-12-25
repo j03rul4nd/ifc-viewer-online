@@ -428,17 +428,20 @@ async function ownedJob(env, id, userId) {
 
 const changed = (r) => (r?.meta?.changes ?? 0) === 1
 
+// Failed jobs from before this mark were all given back, and still say taste or trial.
+const KEPT = ':kept'
+
 /**
  * Final failure, only from the status the caller read; false when the job has moved on.
  * One transaction gives the allowance back and closes the job, so it is given back once.
- * A free job that was too heavy keeps its charge: the conversion was done in full.
+ * A free job that was too heavy keeps its charge, marked KEPT: the conversion was done in full.
  */
 async function failJob(env, job, errorKind, { lapsed = false } = {}) {
   const keep = TOO_HEAVY.includes(errorKind) && !PAID.includes(job.tier)
   // `lapsed` (cron): and only while the runner has not renewed its lease.
   const at = `id=? AND status=?${lapsed ? ' AND lease_until<?' : ''}`
   const from = [job.id, job.status, ...(lapsed ? [deps.now()] : [])]
-  const close = env.DB.prepare(`UPDATE jobs SET status='failed', charge=${keep ? 'charge' : 'NULL'}, error_kind=?, updated_at=?, lease_until=NULL WHERE ${at}`).bind(errorKind, deps.now(), ...from)
+  const close = env.DB.prepare(`UPDATE jobs SET status='failed', charge=${keep ? `charge||'${KEPT}'` : 'NULL'}, error_kind=?, updated_at=?, lease_until=NULL WHERE ${at}`).bind(errorKind, deps.now(), ...from)
   const done = await env.DB.batch(keep ? [close] : [
     env.DB.prepare(`DELETE FROM taste WHERE job_id=(SELECT id FROM jobs WHERE ${at} AND charge='taste')`).bind(...from),
     env.DB.prepare(`UPDATE accounts SET trial_jobs=MAX(trial_jobs-1,0) WHERE user_id=(SELECT user_id FROM jobs WHERE ${at} AND charge='trial')`).bind(...from),
@@ -484,7 +487,7 @@ const publicJob = (j) => ({
   id: j.id, kind: j.kind, status: j.status, tier: j.tier, createdAt: j.created_at, expiresAt: j.expires_at,
   shareId: j.status === 'done' ? j.share_id : null, opens: j.opens, errorKind: j.error_kind,
   // Whether this job used up a free conversion or send (false once it is given back).
-  counted: j.charge === 'taste' || j.charge === 'trial',
+  counted: j.status === 'failed' ? String(j.charge).endsWith(KEPT) : j.charge === 'taste' || j.charge === 'trial',
   files: parseFiles(j).map((f) => ({ role: f.role, name: f.name, bytes: f.bytes })),
 })
 
