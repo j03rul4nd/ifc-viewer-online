@@ -10,9 +10,9 @@
 //
 //   public/images/landings/<picture>.jpg        1600x900
 //   public/images/landings/<picture>-<w>.webp   800 and 1600
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { openIfc, readElements, writeGlb } from '../blog/explainer/ifc-geometry.mjs'
@@ -46,7 +46,8 @@ for (const x of todo) {
   let bytes = 0, elements = 0, schema = '', storeys = new Set()
   for (const f of x.files) {
     const file = join('public', f), ifc = await openIfc(file)
-    bytes += statSync(file).size
+    // The size that is served: a checkout on Windows can add a byte per line.
+    bytes += Number(execFileSync('git', ['cat-file', '-s', `:public/${f}`]))
     schema = ifc.api.GetModelSchema(ifc.model)
     for (const s of ifc.all('IFCBUILDINGSTOREY')) storeys.add(String(ifc.val(ifc.line(s).Name)))
     const read = readElements(ifc)

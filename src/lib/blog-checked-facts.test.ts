@@ -1,8 +1,8 @@
 // Figures and claims of reviewed posts: they come from a script or a named
 // source, and the unsupported ones they replaced do not come back.
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { takeoffOf, wallsOf } from '../../scripts/blog/takeoff-example'
+import { EXAMPLE_IFC, takeoffOf, wallsOf } from '../../scripts/blog/takeoff-example'
 import size from '../../scripts/blog/measured/ifc-size.json'
 import { BLOG_POSTS, type BlogPost } from './blog-posts'
 import { TRANSLATED_POSTS } from './blog-i18n'
@@ -51,13 +51,19 @@ describe('ifc-quantity-takeoff-online', () => {
   it('gives the totals the takeoff of the app returns for the sample file', () => {
     const { count, measures } = takeoffOf().rows[0]
     const walls = wallsOf()
-    // By hand: these walls have no openings.
+    // The file writes length × height for every wall, so the area it declares as net still has the doors in it.
     expect(walls.reduce((s, w) => s + w.quantities.Length * w.quantities.Height, 0)).toBeCloseTo(measures.area!.total, 6)
     expect([count, measures.area!.covered, measures.area!.total.toFixed(2), measures.length!.total.toFixed(1), measures.volume!.total.toFixed(2)]).toEqual([16, 16, '462.32', '204.8', '92.46'])
+    const ifc = readFileSync(EXAMPLE_IFC, 'utf8')
+    const openings = [...ifc.matchAll(/=IFCRELVOIDSELEMENT\([^#]*#(\d+),/g)].map(([, wall]) => new RegExp(`^#${wall}=IFCWALL.*'Core Wall`, 'm').test(ifc))
+    expect(openings).toEqual([true, true, true])
+    const doors = [...ifc.matchAll(/=IFCDOOR\(.*\$,([\d.]+),([\d.]+),\$,\$,\$\);/g)].reduce((sum, [, h, w]) => sum + Number(h) * Number(w), 0)
     each('ifc-quantity-takeoff-online', (post, lang) => {
       const table = post.content.find((b) => b.type === 'table')
       const rows = table?.type === 'table' ? table.rows.map((r) => r.slice(1).map(number)) : []
       expect(rows[rows.length - 1], lang).toEqual([16, 204.8, 462.32])
+      const text = JSON.stringify(post.content).replace(/(\d),(\d)/g, '$1.$2')
+      for (const n of [doors, 462.32 - doors, 92.464 - doors * 0.2]) expect(text, lang).toContain(n.toFixed(2))
       for (const col of [0, 1, 2]) expect(rows.slice(0, -1).reduce((s, r) => s + r[col], 0), lang).toBeCloseTo(rows[rows.length - 1][col], 6)
     })
   })
@@ -65,7 +71,7 @@ describe('ifc-quantity-takeoff-online', () => {
 
 describe('common-ifc-model-errors', () => {
   const RULES: Record<string, keyof RulesConfig> = {
-    'no-geometry': 'RULE_NO_GEOMETRY', 'orphan-element': 'RULE_ORPHAN_ELEMENT', 'fix-duplicate-guids': 'RULE_DUPLICATE_GUID',
+    'no-geometry': 'RULE_NO_GEOMETRY', 'orphan-element': 'RULE_ORPHAN_ELEMENT', 'spatial-hierarchy': 'RULE_SPATIAL_HIERARCHY', 'broken-aggregate': 'RULE_BROKEN_AGGREGATE', 'circular-reference': 'RULE_CIRCULAR_REFERENCE', 'fix-duplicate-guids': 'RULE_DUPLICATE_GUID',
     'coordinate-offset': 'RULE_COORDINATE_OFFSET', 'missing-property-set': 'RULE_MISSING_PROPERTY_SET',
     'missing-classification': 'RULE_MISSING_CLASSIFICATION', 'lod-quantity-missing': 'RULE_LOD_QUANTITY_MISSING',
     'proxy-overuse': 'RULE_PROXY_OVERUSE', 'duplicate-name': 'RULE_DUPLICATE_NAME', 'missing-type': 'RULE_MISSING_TYPE',
@@ -100,11 +106,11 @@ describe('common-ifc-model-errors', () => {
     each('common-ifc-model-errors', (post, lang) => {
       const heads = post.content.flatMap((b, i) => (b.type === 'h2' ? [i] : []))
       const under = post.content.flatMap((b, i) => (b.type === 'image' || b.type === 'video' ? [[b.src.split('/').pop(), heads.filter((h) => h < i).length - 1]] : []))
-      expect(under, lang).toEqual([['ifc-duplicate-globalid.mp4', 4], ['ifc-desks-in-wrong-storey.jpg', 5], ['ifc-walls-same-name.jpg', 10]])
+      expect(under, lang).toEqual([['ifc-spatial-structure-four-storeys.jpg', 3], ['ifc-duplicate-globalid.mp4', 4], ['ifc-desks-in-wrong-storey.jpg', 5], ['ifc-walls-same-name.jpg', 10]])
     })
     each('ifc-quantity-takeoff-online', (post, lang) => {
       const film = post.content.findIndex((b) => b.type === 'video' && b.src.endsWith('/ifc-slab-volumes-net.mp4'))
-      expect(post.content.slice(0, film).filter((b) => b.type === 'h2'), lang).toHaveLength(4)
+      expect(post.content.slice(0, film).filter((b) => b.type === 'h2'), lang).toHaveLength(5)
     })
   })
 })

@@ -7828,16 +7828,16 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
   },
   {
     date: "2026-10-16",
-    dateModified: "2026-12-24",
+    dateModified: "2026-12-25",
     author: "IFC Viewer Team",
     category: "Outils & comparatifs",
     categorySlug: "tools",
     slug: "ifc-quantity-takeoff-online",
     title: "Métré d'une maquette IFC dans le navigateur : net, brut et éléments sans quantités",
-    seoTitle: "Métré IFC en ligne et gratuit, export CSV pour Excel",
-    seoDescription: "Faites le métré d’un IFC dans le navigateur, gratuitement : sélection, regroupement par classe, type ou étage, net avant brut, et export CSV pour Excel.",
-    excerpt: "Un IFC embarque généralement ses propres quantités (NetSideArea, GrossVolume, Length), mais les additionner sans précaution compte chaque mur deux fois et masque les éléments qui n'en ont aucune. Comment faire le métré d'une sélection pour obtenir un total chiffrable, et repérer quand il ne l'est pas.",
-    readTimeMin: 9,
+    seoTitle: "Métré IFC en ligne et gratuit : totaux par classe",
+    seoDescription: "Longueurs, surfaces et volumes d’un IFC dans le navigateur, gratuitement : totaux par classe et un exemple dont la surface nette comprend les portes.",
+    excerpt: "Un IFC contient souvent ses propres quantités. Comment les additionner dans le navigateur, avec un exemple à refaire à la main dont la surface nette comprend encore les portes.",
+    readTimeMin: 6,
     keywords: [
       "métré IFC",
       "métré en ligne",
@@ -7857,20 +7857,20 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
     ],
     faqs: [
       {
-        q: "Peut-on faire un métré à partir d'un IFC sans Revit, Navisworks ni logiciel d'estimation ?",
-        a: "Oui, pour les quantités que l'IFC contient déjà. Sélectionnez les éléments dans IFC Viewer Online, ouvrez Mesure et lancez le métré : il additionne les valeurs des IfcElementQuantity (les jeux Qto_) par classe, type ou niveau, puis exporte un CSV. Rien n'est envoyé : la maquette est lue dans votre navigateur.",
+        q: "Peut-on faire le métré d’un IFC sans Revit ni logiciel de chiffrage ?",
+        a: "Oui, pour les quantités que l’IFC contient déjà. Ouvrez le fichier dans IFC Viewer Online, allez dans l’onglet Quantités et calculez-les : vous obtenez les totaux par classe. Le fichier est lu dans votre navigateur et n’est pas envoyé, sauf si vous le choisissez.",
       },
       {
-        q: "Pourquoi les totaux de surfaces de mon IFC sont-ils deux fois trop grands ?",
-        a: "Parce qu'un mur porte en général NetSideArea et GrossSideArea, et souvent plusieurs autres surfaces. Additionner toutes les quantités de type surface compte le même mur plusieurs fois. Un métré correct retient une seule valeur par élément et par nature, le net avant le brut, et indique laquelle il a utilisée.",
+        q: "Puis-je exporter les quantités vers Excel ?",
+        a: "L’onglet Quantités n’a pas d’export. Pour les lignes sélectionnées dans l’arborescence, vous pouvez télécharger un CSV depuis le panneau de mesure, et le métré acier donne un CSV ou un fichier Excel.",
       },
       {
-        q: "Que se passe-t-il si certains éléments n'ont pas de quantités ?",
-        a: "Ils ne figurent pas dans la somme, et le total est partiel. Le métré affiche la couverture par colonne (par exemple, 28 murs sur 40 ont un volume) ainsi que le nombre d'éléments sans aucune quantité, pour qu'un total partiel ne passe jamais pour complet. La solution : réexporter l'IFC avec les quantités de base activées.",
+        q: "NetSideArea est-elle toujours la surface nette ?",
+        a: "Elle devrait l’être, mais cela dépend du logiciel qui a écrit le fichier. Dans notre exemple, elle comprend encore les ouvertures des portes. Multipliez la longueur par la hauteur d’un mur avec une porte : si vous trouvez le même nombre, l’ouverture n’a pas été déduite.",
       },
       {
-        q: "Un métré dans le navigateur remplace-t-il un économiste de la construction ?",
-        a: "Non. C'est un décompte rapide et vérifiable de ce que dit la maquette. Les règles de métré (NRM, CESMM, normes locales), les déductions, les coefficients de perte et le chiffrage restent un travail de professionnel ; le métré lui fournit un tableau de départ propre.",
+        q: "Et si certains éléments n’ont pas de quantités ?",
+        a: "Ils sont comptés, mais n’ajoutent rien aux totaux. La règle des quantités manquantes trouve les murs, dalles, poutres et poteaux dans ce cas. Exportez ensuite l’IFC à nouveau avec les quantités de base activées.",
       },
     ],
     references: [
@@ -7892,45 +7892,43 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { id: "archicad-qto", title: "Data Conversion for IFC Export", source: "Graphisoft · Archicad 30 Help", url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html", note: "Ce qu’exporte « IFC Base Quantities » selon le type d’élément." },
     ],
     content: [
-      { type: "p", text: "Ouvrez l’IFC dans le navigateur, sélectionnez les éléments à compter et lancez le métré dans le panneau Mesurer. Vous obtenez leur nombre, longueur, surface, volume et poids, si le fichier les contient, dans un tableau à copier dans Excel ou à télécharger en CSV. C’est gratuit." },
-      {
-        type: "p",
-        text: "Quelqu'un demande « combien de mètres carrés de cloisons au niveau 2 ? » et la maquette est là, sous les yeux. La plupart des exports IFC contiennent déjà la réponse : chaque mur, dalle et poutre peut porter un IfcElementQuantity avec ses longueurs, surfaces, volumes et poids, écrit par le logiciel de modélisation à l'export. Le problème n'est pas d'obtenir un chiffre, mais d'obtenir un chiffre qui ne soit ni compté en double ni silencieusement incomplet.",
-      },
+      { type: "p", text: "Ouvrez l’IFC dans le navigateur, allez dans l’onglet Quantités du panneau de droite et cliquez sur « Calculer les quantités ». Vous obtenez, pour chaque classe, le nombre d’éléments et le total de chaque quantité écrite dans le fichier : longueurs, surfaces et volumes. C’est gratuit." },
+      { type: "p", text: "L’onglet additionne toute la maquette. Il ne répartit pas les totaux par étage ni par type et n’a pas d’export. Plus bas, vous trouverez quoi utiliser dans ces cas." },
       {
         type: "takeaways",
         items: [
-          "Sélectionnez ce que vous voulez compter (au clic, par rectangle, par type ou par niveau) et lancez le métré depuis le panneau Mesure.",
-          "Une seule valeur par élément et par nature, le net avant le brut : NetSideArea l'emporte sur GrossSideArea, NetVolume sur GrossVolume. La colonne indique laquelle a été utilisée.",
-          "La couverture fait partie de la réponse. « 28/40 » à côté d'un volume signifie que douze éléments manquent dans le total.",
-          "Regroupez par classe IFC, par type ou par niveau, puis copiez le tableau dans un tableur ou téléchargez-le en CSV.",
-          "Les quantités sont celles de la maquette. Si elles sont fausses, le métré est fidèlement faux : validez d'abord la maquette.",
+          "L’onglet Quantités donne des totaux par classe : murs, dalles, portes, etc.",
+          "Les totaux sont les nombres du fichier. Rien n’est mesuré à partir des formes.",
+          "Vérifiez une quantité nette avant de l’utiliser : dans notre exemple, le fichier la dit nette et les portes n’ont pas été déduites.",
+          "Les éléments sans quantités sont comptés, mais n’ajoutent rien aux totaux.",
         ],
       },
-      {
-        type: "tool-demo",
-        demo: "measure",
-        poster: "blog/images/measure-snap-targets-vertex-edge-face.png",
-        posterAlt: "Mesure d'une maquette IFC avec accrochage aux sommets et aux arêtes dans IFC Viewer Online",
-        launchLabel: "Commencer à mesurer",
-        actionLabel: "Mesurer à nouveau",
-        title: "Essayez : faire le métré d'une vraie maquette",
-        description: "Ouvre un IFC d'exemple avec le panneau Mesure. Sélectionnez quelques éléments (ou tout un niveau depuis l'arborescence) et cliquez sur « Métré » dans le panneau.",
-        hint: "Basculez le regroupement entre classe, type et niveau ; le CSV suit le regroupement.",
-      },
       productFilm('film-wukang', 'fr'),
-      { type: "h2", text: "Vérifiez vous-même : 16 murs, 462,32 m²" },
+      { type: "h2", text: "Vérifiez vous-même : 16 murs, 462,3 m²" },
       {
         type: "p",
         text: [
-          "Avant de confier votre maquette à un outil, essayez-le sur une maquette dont vous pouvez calculer le résultat à la main. Téléchargez le ",
-          { text: "pavillon d’exemple, maquette architecture", href: "https://www.ifcvieweronline.eu/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc" },
-          ", ouvrez-le dans la visionneuse, sélectionnez ses 16 murs et lancez le métré. La surface latérale nette doit être de 462,32 m².",
+          "Essayez d’abord sur une maquette dont vous pouvez calculer le résultat à la main. ",
+          {
+            text: "Ouvrez le pavillon d’exemple",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2FBCN-IVO-ZZ-XX-M3-A-0001.ifc&name=BCN-IVO-ZZ-XX-M3-A-0001.ifc",
+          },
+          " ou ",
+          { text: "téléchargez le fichier", href: "https://www.ifcvieweronline.eu/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc" },
+          ".",
+        ],
+      },
+      {
+        type: "ol",
+        items: [
+          "Dans le panneau de droite, ouvrez l’onglet Quantités.",
+          "Cliquez sur « Calculer les quantités ».",
+          "Cherchez Walls (murs) : 16 éléments, NetSideArea 462,3 m², NetVolume 92,5 m³ et Length 204,8 m.",
         ],
       },
       {
         type: "table",
-        headers: ["Murs", "Nombre", "Longueur (m)", "Surface latérale nette (m²)"],
+        headers: ["Murs", "Nombre", "Longueur (m)", "Surface dans le fichier (m²)"],
         rows: [
           ["Noyau, grands côtés : 7,6 × 3,9 m", "6", "45,6", "177,84"],
           ["Noyau, petits côtés : 7,2 × 3,9 m", "6", "43,2", "168,48"],
@@ -7938,9 +7936,12 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ["Acrotère, petits côtés : 21,6 × 1,0 m", "2", "43,2", "43,20"],
           ["Total", "16", "204,8", "462,32"],
         ],
-        caption: "Ces murs n’ont pas d’ouverture : la surface est la longueur multipliée par la hauteur, et vous pouvez l’additionner vous-même. Les valeurs viennent du fichier ; le script est scripts/blog/takeoff-example.ts.",
+        caption: "Dans ce fichier, la surface de chaque mur est sa longueur multipliée par sa hauteur : vous pouvez donc l’additionner vous-même.",
       },
-      { type: "p", text: "La même ligne doit donner 204,8 m de longueur et 92,46 m³ de volume, avec les 16 murs couverts. Si vous obtenez moins, il manque un mur dans votre sélection." },
+      { type: "h2", text: "Le fichier dit net, mais les portes sont encore comptées" },
+      { type: "p", text: "Le fichier déclare 462,32 m² comme NetSideArea, la surface latérale nette. Or trois de ces 16 murs ont une porte, une par étage, dans une ouverture de 1,2 × 2,4 m. Nous avons mesuré la forme des murs avec les ouvertures découpées : 453,68 m². La différence est de 8,64 m², exactement les trois ouvertures." },
+      { type: "p", text: "Même chose pour le volume : le fichier déclare 92,46 m³ comme NetVolume et les formes mesurent 90,74 m³. La visionneuse montre ce que déclare le fichier et ne le compare pas à la forme. Nous avons fait cet exemple nous-mêmes, l’erreur est donc la nôtre, mais un fichier de n’importe quel logiciel peut l’avoir." },
+      { type: "p", text: "Pour savoir ce que fait votre maquette, prenez un mur avec une porte ou une fenêtre et multipliez sa longueur par sa hauteur. Si le résultat est égal à NetSideArea, les ouvertures n’ont pas été déduites." },
       { type: "h2", text: "D'où viennent les quantités d'un IFC" },
       {
         type: "p",
@@ -7964,33 +7965,13 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ".",
         ],
       },
-      {
-        type: "table",
-        headers: ["Élément", "Quantités typiques", "Celle que retient le métré"],
-        rows: [
-          [
-            "Mur",
-            "Length, Height, Width, NetSideArea, GrossSideArea, NetVolume, GrossVolume",
-            "Length ; NetSideArea ; NetVolume",
-          ],
-          [
-            "Dalle",
-            "Width, Perimeter, NetArea, GrossArea, NetVolume, GrossVolume",
-            "Perimeter ; NetArea ; NetVolume",
-          ],
-          [
-            "Poutre / poteau",
-            "Length, CrossSectionArea, OuterSurfaceArea, NetVolume, NetWeight",
-            "Length ; OuterSurfaceArea ; NetVolume ; NetWeight",
-          ],
-          [
-            "Tronçon de gaine / tuyau",
-            "Length, OuterSurfaceArea, GrossWeight",
-            "Length ; OuterSurfaceArea ; GrossWeight",
-          ],
-          ["Porte / fenêtre", "Width, Height, Area", "Area (et le nombre)"],
-        ],
-      },
+      { type: "table", headers: ["Élément", "Quantités typiques"], rows: [
+        ["Mur", "Length, Height, Width, NetSideArea, GrossSideArea, NetVolume, GrossVolume"],
+        ["Dalle", "Width, Perimeter, NetArea, GrossArea, NetVolume, GrossVolume"],
+        ["Poutre / poteau", "Length, CrossSectionArea, OuterSurfaceArea, NetVolume, NetWeight"],
+        ["Tronçon de gaine / tuyau", "Length, OuterSurfaceArea, GrossWeight"],
+        ["Porte / fenêtre", "Width, Height, Area"],
+      ] },
       { type: "h2", text: "Le piège du double comptage" },
       {
         type: "p",
@@ -8007,63 +7988,52 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         sizes: '(max-width: 860px) 100vw, 820px',
         credit: "IFC: S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien, doi:10.48436/wzp90-dmf60 (CC BY 4.0)",
       },
-      {
-        type: "p",
-        text: "La règle que suit le métré est simple et énoncée dans le tableau : chaque élément apporte une valeur par nature (nombre, longueur, surface, volume, poids), prise dans une liste de priorité qui place le net avant le brut. Survolez un total pour voir de quelles quantités il provient ; lorsqu'un économiste chiffre au brut, le CSV l'indique ligne par ligne.",
-      },
+      { type: "p", text: "L’onglet Quantités donne à chaque nom sa propre ligne : il n’additionne donc jamais le net et le brut. Choisissez celui qu’il vous faut et n’utilisez que cette ligne." },
       {
         type: "callout",
         variant: "tip",
-        text: "Les unités ne sont pas mélangées non plus. Si un élément donne son volume en m³ et un autre dans une autre unité, la cellule affiche « unités mixtes » au lieu de les additionner : cette maquette doit être corrigée avant que ses chiffres n'aillent où que ce soit.",
+        text: "L’onglet écrit m, m² et m³ à côté des nombres sans les convertir. Si la maquette est en pieds ou en millimètres, vérifiez les unités du fichier avant d’utiliser un total.",
       },
-      { type: "h2", text: "Couverture : le chiffre à côté du chiffre" },
+      { type: "h2", text: "Éléments sans quantités" },
+      { type: "p", text: "La pire erreur est celle qu’on ne voit pas. Si douze murs sur quarante n’ont pas de quantités, l’onglet indique toujours 40 murs, et la surface est celle des vingt-huit autres. Aucun avertissement ne s’affiche." },
       {
         type: "p",
-        text: "L'erreur de métré la plus coûteuse n'est pas une valeur fausse, c'est une valeur manquante. Douze murs exportés d'une maquette liée sans quantités de base n'apparaissent tout simplement pas dans une somme, et rien dans le total n'éveille le soupçon.",
+        text: [
+          "Pour les trouver, activez la règle ",
+          { text: "quantités manquantes", href: "https://www.ifcvieweronline.eu/fr/fix/lod-quantity-missing/" },
+          " dans la validation. Elle est désactivée par défaut et énumère les murs, dalles, poutres et poteaux sans aucune quantité. Pour corriger, exportez à nouveau l’IFC avec les quantités de base activées.",
+        ],
       },
-      {
-        type: "p",
-        text: "Chaque total porte donc sa couverture. Un petit astérisque signale une colonne où tous les éléments du groupe n'avaient pas la quantité, l'infobulle indique « 28 éléments sur 40 la possèdent », et une ligne sous le tableau compte les éléments qui n'ont aucune quantité. Le CSV exporte la couverture dans une colonne à part, de sorte que le destinataire du fichier la voit aussi.",
-      },
+      { type: "h2", text: "Par étage, par type ou par élément" },
+      { type: "p", text: "L’onglet Quantités ne répartit pas les totaux. Selon votre besoin, voici les possibilités :" },
       {
         type: "ul",
         items: [
-          "Couverture 40/40 : le total est la réponse complète de la maquette pour ce groupe.",
-          "Couverture inférieure au nombre d'éléments : certains éléments ont la quantité, d'autres non. Généralement un export mixte (deux logiciels, deux réglages).",
-          "Aucune quantité : réexportez avec les quantités de base activées, ou mesurez ces éléments à la main avec les outils de surface et de distance.",
+          "Plusieurs éléments ou un étage : sélectionnez-les dans l’arborescence, avec Ctrl ou Maj pour plusieurs lignes, ou choisissez l’étage. Ouvrez le panneau de mesure et cliquez sur « Métrer N éléments ». Vous pouvez regrouper le résultat par classe, type ou étage, le copier ou le télécharger en CSV.",
+          "Acier : ouvrez Outils et choisissez « Métré acier ». Vous obtenez le nombre, la longueur et le poids de chaque profilé, avec CSV et Excel.",
+          "Toute autre répartition : utilisez un script ou un logiciel de chiffrage.",
         ],
-      },
-      { type: "h2", text: "Regroupement : classe, type ou niveau" },
-      {
-        type: "p",
-        text: "La même sélection se lit différemment selon la question. Par classe IFC, elle répond à « combien de murs, de dalles et de poutres ? » ; par type, à « combien de mètres de W-200 par rapport à W-100 ? », base de chiffrage d'un bordereau de quantités ; par niveau, à « qu'y a-t-il au niveau 2 ? », ce qui sert à séquencer le chantier. Changez le regroupement : le tableau et le CSV suivent.",
       },
       {
         type: "p",
         text: [
-          "Bien choisir les éléments, c'est la moitié du travail. Sélectionnez par type ou par niveau depuis l'arborescence de la maquette, ou par classe depuis une recherche. Quand les classes elles-mêmes sont fausses (des murs exportés en IfcBuildingElementProxy), le regroupement le révèle aussitôt ; ",
-          { text: "les erreurs courantes des maquettes IFC", to: "common-ifc-model-errors" },
-          " expliquent pourquoi cela arrive et comment le corriger à l'export.",
+          "Le guide sur le ",
+          { text: "poids de l’acier dans un IFC", to: "steel-tonnage-from-ifc-model" },
+          " traite le deuxième cas, et ",
+          { text: "lire les jeux de propriétés avec Python", to: "read-ifc-property-sets-python" },
+          " est un point de départ pour le troisième. S’il manque des murs dans leur classe, voyez les ",
+          { text: "erreurs courantes des maquettes IFC", to: "common-ifc-model-errors" },
+          ".",
         ],
       },
       { type: "h2", text: "Du tableau à l'estimation" },
       {
         type: "ol",
         items: [
-          "Validez d'abord. Une maquette aux unités erronées ou pleine de proxies donne un tableau d'apparence précise, mais faux.",
-          "Sélectionnez le périmètre (un niveau, un type, un lot) et lancez le métré.",
-          "Vérifiez la couverture. Tout ce qui est en dessous du complet appelle une décision : réexporter, mesurer à la main, ou consigner l'exclusion.",
-          "Copiez (le collage donne des colonnes dans Excel ou Sheets) ou téléchargez le CSV. Dans les régions qui écrivent les décimales avec une virgule, le CSV utilise un point-virgule pour que les nombres s'ouvrent comme des nombres.",
-          "Appliquez vos règles de métré, vos pertes et vos prix dans l'outil d'estimation. La quantité de la maquette est le début du bordereau, pas le bordereau.",
-        ],
-      },
-      {
-        type: "callout",
-        variant: "info",
-        text: [
-          "Un métré issu de la maquette ne vaut que ce que vaut la maquette. Avant d'envoyer des totaux à qui que ce soit, ",
-          { text: "validez l'IFC", to: "how-to-validate-ifc-file" },
-          " : unités, classes et quantités manquantes sont les premières choses que ce contrôle détecte.",
+          "Validez le fichier et cherchez les éléments sans quantités.",
+          "Calculez les totaux et vérifiez un mur à la main, net contre brut.",
+          "Notez à côté de chaque total de quelle quantité il s’agit et de quelle version du fichier il vient.",
+          "Appliquez vos règles de métré, vos pertes et vos prix dans le logiciel de chiffrage. La maquette donne la quantité de départ, pas le devis.",
         ],
       },
     ],
@@ -8367,7 +8337,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Si l'objet est modélisé comme un élément avec des quantités de base (dalle, semelle, poutre), sélectionnez-le et relevez son NetVolume : il est exact et tient déjà compte des ouvertures. ",
+          "Si l'objet est modélisé comme un élément avec des quantités de base (dalle, semelle, poutre), sélectionnez-le et relevez son NetVolume : il devrait déjà déduire les ouvertures, mais vérifiez-le d’abord sur un élément : tous les logiciels ne le font pas. ",
           { text: "Le métré d'une maquette IFC", to: "ifc-quantity-takeoff-online" },
           " explique comment. Surface × hauteur sert pour tout le reste :",
         ],
@@ -12646,7 +12616,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "La révision de 2021 a aussi changé les codes de statut. S4 est désormais la revue qui précède l’autorisation de la maquette par la partie désignée principale, et le nouveau S5 est la revue côté client, par la partie désignante. S6, S7, CR et les codes B disparaissent, et chaque projet définit ses codes A ",
+          "La révision de 2021 a aussi changé les codes de statut. S4 est désormais la revue qui précède l’autorisation de la maquette par la partie désignée principale, et le nouveau S5 est la revue côté client, par la partie désignante. S6, S7 et CR disparaissent, les codes B sont déconseillés, et chaque projet définit ses codes A ",
           { cite: "uk-guidance-2" },
           ".",
         ],
@@ -17729,7 +17699,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         rows: [
           ["Tour résidentielle", "3,4 Mo", "1,834", "22,294"],
           ["Hotel Vela, architecture", "5,2 Mo", "1,107", "85,312"],
-          ["Immeuble d’habitation à Vienne", "13,3 Mo", "2,800", "288,831"],
+          ["Immeuble d’habitation à Vienne", "13,51 Mo", "2,800", "288,831"],
         ],
       },
       { type: "h2", text: "Ce que nous avons mesuré dans notre visionneuse" },
@@ -18742,7 +18712,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         text: [
           "Parfois. IFC4 a ajouté une écriture compacte des maillages : une liste de points, et des faces qui y renvoient par leur numéro ",
           { cite: "tessellated" },
-          ". IFC2x3 doit écrire une telle forme face par face. Une maquette pleine d’objets maillés peut y gagner ; une maquette de murs et de dalles simples, beaucoup moins. Nous n’avons pas mesuré une même maquette exportée des deux façons, donc nous ne donnons pas de chiffre. C’est un nouvel export, pas une compression, et le destinataire doit accepter IFC4 : voir ",
+          ". IFC2x3 doit écrire une telle forme face par face. Une maquette pleine d’objets maillés peut y gagner ; une maquette de murs et de dalles simples, beaucoup moins. Nous avons écrit une même jardinière de 1 516 triangles des deux façons : 183 Ko en IFC2x3 et 89 Ko en IFC4. Ce fichier n’est que du maillage, et nous n’avons pas mesuré un bâtiment entier. C’est un nouvel export, pas une compression, et le destinataire doit accepter IFC4 : voir ",
           { text: "IFC2x3 ou IFC4", to: "ifc2x3-vs-ifc4" },
           ".",
         ],
@@ -25012,7 +24982,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-41.html",
       },
     ],
-    dateModified: "2026-12-24",
+    dateModified: "2026-12-25",
     content: [
       { type: "p", text: "Quelque chose cloche dans l’IFC, ou on vous l’a renvoyé. Cherchez dans le tableau ce que vous voyez ; chaque erreur a ensuite sa vérification, sa correction et, quand nous en avons un, un fichier d’exemple qui s’ouvre en un clic." },
       {
@@ -25032,7 +25002,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         rows: [
           ["Le fichier ne s’ouvre pas", "1. Fichier endommagé ou incomplet", "Ne la trouve pas"],
           ["L’arborescence est pleine et la vue est vide", "2. Éléments sans forme 3D", "La trouve, actif par défaut"],
-          ["Des éléments disparaissent quand vous filtrez par étage", "3. Éléments hors des étages", "La trouve, actif par défaut"],
+          ["Des éléments disparaissent quand vous filtrez par étage", "3. Hiérarchie cassée ou éléments hors des étages", "La trouve, actif par défaut"],
           ["Un commentaire s’ouvre sur le mauvais élément", "4. Deux éléments avec le même GUID", "La trouve, actif par défaut"],
           ["La 3D est juste, pas les quantités par étage", "5. Éléments au mauvais étage", "Ne la trouve pas"],
           ["La maquette est très loin, ou ne s’aligne pas avec les autres", "6. Coordonnées loin de l’origine", "La trouve, actif par défaut"],
@@ -25080,8 +25050,21 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           " les distingue pas à pas.",
         ],
       },
-      { type: "h2", text: "3. Éléments hors des étages" },
-      { type: "p", text: "Ils existent, mais le fichier ne dit pas à quel étage ils se trouvent. Ils manquent dans les quantités par étage et dans les filtres." },
+      { type: "h2", text: "3. Hiérarchie cassée ou éléments hors des étages" },
+      { type: "p", text: "Un IFC est rangé comme un arbre : le projet contient le site, le site contient le bâtiment, le bâtiment ses étages et chaque étage ses éléments. Si un lien est faux, un étage entier peut se retrouver au mauvais endroit." },
+      {
+        type: "p",
+        text: [
+          "Trois règles vérifient les liens, toutes actives par défaut : ",
+          { text: "hiérarchie spatiale", href: "https://www.ifcvieweronline.eu/fr/fix/spatial-hierarchy/" },
+          ", pour un étage ou un bâtiment rattaché au mauvais endroit ; ",
+          { text: "agrégation cassée", href: "https://www.ifcvieweronline.eu/fr/fix/broken-aggregate/" },
+          ", pour un lien vers un élément absent du fichier ; et ",
+          { text: "référence circulaire", href: "https://www.ifcvieweronline.eu/fr/fix/circular-reference/" },
+          ", pour un élément qui finit par se contenir lui-même.",
+        ],
+      },
+      { type: "p", text: "L’autre cas est l’élément isolé. Il existe, mais le fichier ne dit pas à quel étage il se trouve : il manque donc dans les quantités par étage et dans les filtres." },
       {
         type: "p",
         text: [
