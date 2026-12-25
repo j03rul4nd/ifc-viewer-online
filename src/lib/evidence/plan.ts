@@ -15,13 +15,15 @@ export interface Plan {
   storey: Storey
   /** Metres over the storey where it was cut; null when there is nothing to cut and the lines are only the edges of what is on it. */
   cut: number | null
+  /** What has no storeys: of each thing, its outline from above. */
+  each?: true
   origin: [number, number]
   /** x1, y1, x2, y2 of each line, around the origin. */
   lines: Float32Array
   /** Of each line, which element. */
   of: Uint16Array | Uint32Array
   /** `d`: the version it comes from, when the plan is of several disciplines. */
-  elements: Array<{ g: string; n: string; c: string; d?: string }>
+  elements: Array<{ g: string; n: string; c: string; d?: string; /** The support, span or stretch it belongs to. */ part?: string }>
 }
 
 /** The storeys of a file, from the lowest. Two with one name are told apart by their height. */
@@ -69,6 +71,46 @@ export function planOf(file: ReadFile, storey: Storey, top: number | null = null
   return box ?? { v: 1, storey, cut: null, origin: O, lines: new Float32Array(0), of: new Uint16Array(0), elements: [] }
 }
 
+/**
+ * Its outline seen from above: the edges that only one of the triangles that look
+ * up has. A cut at one height leaves a splinter of a deck that slopes. Triangles
+ * have y up and z to the south.
+ */
+export function fromAbove(p: Float32Array, out: number[]): void {
+  const once = new Map<string, [number, number, number, number] | null>(), key = (i: number): string => `${Math.round(p[i] * 1000)},${Math.round(p[i + 1] * 1000)},${Math.round(p[i + 2] * 1000)}`
+  for (let i = 0; i + 8 < p.length; i += 9) {
+    const up = (p[i + 5] - p[i + 2]) * (p[i + 6] - p[i]) - (p[i + 3] - p[i]) * (p[i + 8] - p[i + 2]), size = Math.hypot((p[i + 4] - p[i + 1]) * (p[i + 8] - p[i + 2]) - (p[i + 5] - p[i + 2]) * (p[i + 7] - p[i + 1]), up, (p[i + 3] - p[i]) * (p[i + 7] - p[i + 1]) - (p[i + 4] - p[i + 1]) * (p[i + 6] - p[i]))
+    if (!(up > size * 0.05)) continue
+    const k = [key(i), key(i + 3), key(i + 6)]
+    for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { if (k[a] === k[b]) continue; const id = k[a] < k[b] ? `${k[a]}|${k[b]}` : `${k[b]}|${k[a]}`; once.set(id, once.has(id) ? null : [p[i + a * 3], 0 - p[i + a * 3 + 2], p[i + b * 3], 0 - p[i + b * 3 + 2]]) }
+  }
+  for (const e of once.values()) if (e) out.push(...e)
+}
+/** Where people are on what has no storeys: on it. Nearly all of it is below, and a lamp post is not. */
+const UPPER = 0.9
+/**
+ * A bridge, a road, a square: what has no storeys has one plan, of everything it
+ * has, and of each thing its outline from above. Cut at one height there would be
+ * the supports or the deck, and never both. Null: there is nothing to draw.
+ */
+export function wholeOf(file: ReadFile): { storey: CountedStorey; plan: Plan } | null {
+  const { elements, positions, offsets, origins } = file, use = elements.flatMap((e, i) => (offsets[i + 1] > offsets[i] && !SKIP_CATEGORIES.test(e.c) ? [i] : [])); if (!use.length) return null
+  const O: [number, number] = [Math.round(origins[use[0] * 3]), Math.round(-origins[use[0] * 3 + 2])], lines: number[] = [], of: number[] = [], kept: Plan['elements'] = [], tops: number[] = [], names = new Map<string, number>()
+  for (const i of use) {
+    let low = Infinity, high = -Infinity; for (let k = offsets[i] + 1; k < offsets[i + 1]; k += 3) { if (positions[k] < low) low = positions[k]; if (positions[k] > high) high = positions[k] }
+    tops.push(high + origins[i * 3 + 1]); const e = elements[i], seg: number[] = [], dx = origins[i * 3] - O[0], dy = -origins[i * 3 + 2] - O[1]; if (e.of) names.set(e.of, (names.get(e.of) ?? 0) + 1)
+    // What has nothing that looks up, a sheet standing, is cut by its middle.
+    const own = positions.subarray(offsets[i], offsets[i + 1]); fromAbove(own, seg); if (!seg.length) sliceTriangles(own, { kind: 'plan', y: (low + high) / 2 }, seg); if (!seg.length) continue
+    for (let k = 0; k < seg.length; k += 4) { lines.push(seg[k] + dx, seg[k + 1] + dy, seg[k + 2] + dx, seg[k + 3] + dy); of.push(kept.length) }
+    kept.push({ g: e.g, n: e.n, c: e.c, ...(e.part ? { part: e.part } : {}) })
+  }
+  if (!lines.length) return null
+  const name = [...names].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '', z = tops.sort((a, b) => a - b)[Math.floor((tops.length - 1) * UPPER)], storey: CountedStorey = { key: name || WHOLE, name, z, n: use.length }
+  return { storey, plan: { v: 1, storey, cut: 0, each: true, origin: O, lines: Float32Array.from(lines), of: kept.length > 65535 ? Uint32Array.from(of) : Uint16Array.from(of), elements: kept } }
+}
+/** Its key when nobody gave it a name. */
+export const WHOLE = 'whole'
+
 /** Two disciplines write the height of one floor with a few centimetres of difference: the bare slab, or the finished one. */
 const SAME_FLOOR_M = 0.4
 
@@ -106,7 +148,7 @@ export function joinPlans(storey: Storey, plans: ReadonlyArray<{ d: string; plan
     for (const e of plan.elements) elements.push({ ...e, d })
     at += plan.lines.length
   }
-  return { v: 1, storey, cut: first.cut, origin: first.origin, lines, of, elements }
+  return { v: 1, storey, cut: first.cut, ...(use.every((x) => x.plan.each) ? { each: true as const } : {}), origin: first.origin, lines, of, elements }
 }
 
 /** Corners of what is drawn, in metres of the project. */
@@ -122,4 +164,10 @@ export function boundsOf(p: Plan, /** Only these elements. */ only?: (e: Plan['e
 }
 const STANDS = /^IFC(WALL|COLUMN|CURTAINWALL|DOOR|WINDOW|STAIR)/
 /** What the building itself takes, without the land around it; all of it when nothing stands. */
-export const buildingOf = (p: Plan): ReturnType<typeof boundsOf> => boundsOf(p, (e) => STANDS.test(e.c)) ?? boundsOf(p)
+export const buildingOf = (p: Plan): ReturnType<typeof boundsOf> => (p.each ? null : boundsOf(p, (e) => STANDS.test(e.c))) ?? boundsOf(p)
+/** Metres from a point to what is drawn: x1, y1, x2, y2 of each line. */
+export function awayFrom(lines: ArrayLike<number>, { x, y }: { x: number; y: number }): number {
+  let best = Infinity
+  for (let i = 0; i + 3 < lines.length; i += 4) { const a = lines[i], b = lines[i + 1], u = lines[i + 2] - a, v = lines[i + 3] - b, l = u * u + v * v, s = l ? Math.max(0, Math.min(1, ((x - a) * u + (y - b) * v) / l)) : 0; best = Math.min(best, Math.hypot(x - a - u * s, y - b - v * s)) }
+  return best
+}

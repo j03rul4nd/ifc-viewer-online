@@ -892,3 +892,41 @@ of ten crossings chosen at random. No figure is shown before those ten agree.
 1. Pressing a wall: what goes through it, `made` / `none` / `unseen`, from the shape that is there.
 2. Openings read from the file: `tight` and the ones nobody uses.
 3. Provisions. 4. Pressing a room. 5. The same column in two models.
+
+## Step 8: roads, bridges and what has no floors (contract, 25 Dec 2026)
+
+**The question:** "Where on the road is this, and what was there the last time?" An inspector writes "3+240, right side" and goes there; presses the plan and it is said.
+
+**What is there today:** a bridge of 1,470 pieces and no storeys has no plan, no photos and no walk (`site-model.ts` reads storeys). Its file has all that is needed: an axis with its heights, 24 stations, and 13 supports with a name.
+
+**The axis** (`evidence/axis.ts`, pure). A line in metres of the project, never stretched. How far along is measured on the plan, as roads are.
+- **What the ground says is declared, not calculated:** where it starts, its jumps, where it begins again and where it goes backwards are entries of `stations`. A number inside a jump does not exist, and it is said. A number that is twice there asks which stretch.
+- Left and right are said looking where `facing` says. Without `facing`, no side is said.
+- Two stretches about as near (a road over itself, two carriageways): both come out, and the person chooses.
+- Past an end the metres go on, and it is said.
+- "3240" alone is not read as a station: nobody knows if it is metres or a number of something.
+
+**Read here and not with `GetAllAlignments`** (`axis-read.ts`). Tried on 25 Dec with web-ifc 0.0.77: an axis whose placement is turned a quarter comes out somewhere else and at 8,000 m of height. Each segment says where it starts, so the end of the one before is known twice; one that does not close within 5 cm is not given (`broken`), nor one with a curve not calculated here (`curve`: Viennese bend, cubic). The segments of the real bridge close to 1e-12 m.
+
+**Its plan** (`plan.ts` `wholeOf`): one level with the name of the work, with the outline of each thing seen from above. At one height there would be the supports or the deck and never both, and cut by its own middle a deck that slopes is a splinter (seen on 25 Dec with the real bridge). Its height is where nine of each ten things are below: the deck. Of a photo on it, what it sees is not said.
+
+**It is kept** as a row of kind `axis` in the database of places: `{ name, path, facing, stations, from? }`. `from` is the file and the GlobalId it came out of; a new version proposes its axis, and does not change the one that somebody declared. The metres of the project do not change: a model that is moved moves its axis only if it is still the one of the file.
+
+**Drawn by a person** (built, `evidence/axis-hand.ts`, `site/AxisForm.tsx`), because most files bring no axis: `{ name, facing, path, first, last, level }`. The points are pressed where they are, without going to the lines of the plan. `first` is what the ground says at point 1; without it, it is counted from zero and that is said. `last` is only to compare: it says which way the numbers go, and when it does not agree with the length of the line (more than 1 m and more than 1 %) both are said, in the form and always under the plan. The line is not stretched. It is offered where there are no floors: a model without them, or a plan on paper without a model. If a model that comes later moves what was drawn on the level, the axis goes with it (`carry.ts`).
+
+**Where it comes from,** in this order: the IFC (`GetAllAlignments`, with the start and the jumps of its `IfcReferent`), a line of a GeoJSON or DXF, or drawn on the plan.
+
+**Pieces that are not floors:** supports, spans and decks are levels with `use: 'piece'`, made at once from the parts of the IFC. Their plan is a cut at a height of the piece, not of a floor.
+
+**What an inspector takes** (built, `evidence/inspection.ts` and `site/Inspection.tsx`): a table by piece and by distance, with its photos, on paper, as a file for the phone and in Excel, over the report of a visit that there already was. It goes in it by itself when a model has an axis.
+- Which piece a photo shows is **said by a person** (`link` to an `element`, `stream|GlobalId`; the last word counts and an empty one takes it off). It is never deduced: on a bridge the nearest thing is often not the one that is seen. It is said by pressing the piece and then its photos, also those that are not on the plan, or on the page of the photo among the pieces that are near.
+- Each piece has beside it the last visit in which somebody said that a photo was of it.
+- A piece that had photos in the last visit and has none now keeps its row: "No photo of it this time". It is not said that nobody looked at it, because that is not known.
+- A photo of which nobody said what it shows goes by its place, and the ones without a place go last.
+- Which side is which is said once, over the table. In Excel the metres are numbers, more than 0 on the right.
+
+**Checked:** on the bridge of `bridge-bim`, the middle of each pier, measured in the shapes, against the stations of the file: P01 to P11 fall on 10+380 to 10+680 with less than 1 cm, and less than 2 cm to the side. The abutments are 0.45 m off, because they are not centred on their station.
+
+**Not said:** that we follow any national rule of numbering or inspection. The Spanish guide has not been read.
+
+**Order, each one can be shown alone:** 1. the axis of a file, seen on the plan, with its stations (done). 2. "3+240" goes there, and pressing says it (done). 3. photos with GPS thrown on the axis (done: a photo that is on the plan has its number in the table and in its row). 4. two inspections and the table (done). 5. the strip for the phone. A drone and a GPX come in as photos and points with a time; cut first if it gets long.
