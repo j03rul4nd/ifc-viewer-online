@@ -552,7 +552,7 @@ function SpecCard({
   const color = spec.status === 'pass' ? 'var(--ok)' : spec.status === 'fail' ? 'var(--danger)' : 'var(--text-faint)'
   const icon = spec.status === 'pass' ? '✓' : spec.status === 'fail' ? '✗' : '–'
   const fraction = spec.status === 'na'
-    ? (spec.skippedReason === 'ifcVersion' ? t('status.skipped') : t('status.na'))
+    ? (spec.skippedReason ? t('status.skipped') : t('status.na'))
     : t('status.fraction', { passed: spec.passedCount, applicable: spec.applicableCount })
   const expandable = spec.failures.length > 0 || !!spec.description
   const visFailures = matches(spec.name) ? spec.failures : spec.failures.filter((f) => matches(f.name) || matches(f.ifcClass))
