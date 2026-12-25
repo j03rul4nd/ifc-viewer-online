@@ -70,6 +70,7 @@ export function writeNames(c: CanvasRenderingContext2D, names: readonly Written[
     if (put.some((q) => (q.text === n.text && Math.hypot(q.x - x, q.y - y) < 260) || (Math.abs(q.x - x) < hx + q.r && Math.abs(q.y - y) < hy + 9))) continue
     put.push({ x, y, r: hx, text: n.text })
     c.setTransform(dpr * Math.cos(angle), dpr * Math.sin(angle), -dpr * Math.sin(angle), dpr * Math.cos(angle), x * dpr, y * dpr)
+    // theme-allow-color: a canvas cannot read the tokens; it is told which theme it is in
     c.strokeStyle = dark ? '#16181a' : '#fff'; c.lineWidth = 3.5; c.strokeText(n.text, 0, 0); c.fillStyle = dark ? '#c9cdd0' : '#4a4f52'; c.fillText(n.text, 0, 0)
   }
 }
