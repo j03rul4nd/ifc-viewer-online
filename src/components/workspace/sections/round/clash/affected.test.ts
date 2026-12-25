@@ -3,7 +3,7 @@ import type { Affected, AffectedItem } from '../../../../../lib/workspace/round-
 import type { ClashElement, ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import { newIssue, type Issue } from '../../../../../lib/workspace/issues/model'
 import { clashT } from '../viewer/clash-strings'
-import { affectedBy, byWho, isClash, plainIssue, someOfGroup, toldOf } from './affected'
+import { affectedBy, byWho, isClash, lostOnly, plainIssue, someOfGroup, toldOf } from './affected'
 import { groupText, itemText, metres } from './affected-words'
 import { clashTabT } from './strings'
 import { elementsOf, issuesOf, originOf } from './view'
@@ -61,4 +61,11 @@ describe('who is affected, on screen', () => {
     // Of a list that was cut nobody can tell.
     expect(affectedBy({ ...r, cut: true }, 'a2')).toBe(a)
   })
+})
+
+it('what lost something without crossing is apart, until there is an issue about it', () => {
+  const now = { ...run, affected: [a] } as ClashRun, id = run.sides[a.d].deliveryId, l = lostOnly(now, id, run.projectId, [])!, groups = toldOf(now, l).groups
+  expect(groups.length).toBeGreaterThan(0); expect(groups.some(isClash)).toBe(false); expect(l.items.length).toBe(toldOf(now, a).groups.filter((g) => !isClash(g)).flatMap((g) => g.items).length)
+  const t = toldOf(now, l), issues = t.groups.map((g) => ({ projectId: run.projectId, status: 'open', elements: elementsOf(t.run, g) }) as unknown as Issue)
+  expect(lostOnly(now, id, run.projectId, issues)).toBeNull(); expect(lostOnly(null, id, run.projectId, [])).toBeNull()
 })
