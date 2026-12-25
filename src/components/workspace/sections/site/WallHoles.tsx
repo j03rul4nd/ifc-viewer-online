@@ -11,6 +11,7 @@ import { endsOf } from '../../../../lib/workspace/round-clash/pairs'
 import { ofWall, type WallRow } from '../../../../lib/workspace/round-holes/of-wall'
 import { Quiet } from '../../ui'
 import { openWorkspace } from '../MyChecklist'
+import { useClashesFound, useLooking } from '../round/clash/session'
 import { listText } from '../round/clash/strings'
 import { sideText, useClashT } from '../round/viewer/clash-strings'
 import { IssuesOf } from './SiteIssue'
@@ -26,15 +27,15 @@ const plain = (n: string): string => n.replace(/:\d{4,}$/, '')
 
 export const isHost = (c: string): boolean => HOST.test(c)
 
-export default function WallHoles({ project, wall, of, lang }: { project: Project; wall: string; /** Version whose wall it is, when the plan knows it. */ of?: string; lang: string }) {
+export default function WallHoles({ project, wall, of, seats, lang }: { project: Project; /** Where its models are now, in one text. The search counts for that place and for no other. */ seats: string; wall: string; /** Version whose wall it is, when the plan knows it. */ of?: string; lang: string }) {
   const { t, many } = useS(), tr = useClashT(), [run, setRun] = useState<ClashRun | null | 'reading'>('reading'), [whole, setWhole] = useState<ReadonlySet<string>>(new Set())
-  const now = newest(project), ids = now.map((d) => d.id).join()
+  const now = newest(project), ids = now.map((d) => d.id).join(), found = useClashesFound(), looking = useLooking().has(project.id)
   useEffect(() => {
     let here = true; setRun('reading')
     if (!now.length) { setRun(null); return }
     void import('../../../../lib/workspace/decide/open').then((m) => m.runOf(project, now[0].id)).catch(() => null).then((r) => { if (here) setRun(r) })
     return () => { here = false }
-  }, [project.id, ids]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [project.id, ids, seats, found]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => setWhole(new Set()), [wall])
   if (now.length < 2) return null
 
@@ -42,8 +43,11 @@ export default function WallHoles({ project, wall, of, lang }: { project: Projec
     <IssuesOf projectId={project.id} about={(i) => isOpen(i) && (i.elements.some((e) => e.g === wall) || (i.clash?.pairs ?? []).some((p) => endsOf(p)?.some((e) => e.g === wall)))} /></section>
   const say = (text: string, go?: string) => <><p className="mt-1 text-[14px] leading-relaxed text-[var(--text-dim)] max-w-[56ch]">{text}</p>{go && <div className="mt-2"><Quiet className={tap} onClick={() => openWorkspace(`projects/${project.id}/round/${run && run !== 'reading' && now.some((d) => d.id === run.id) ? run.id : now[0].id}?view=clashes`)}>{go}</Quiet></div>}</>
   if (run === 'reading') return box(say(t('Looking at what goes through it…')), 'reading')
+  // What it finds is shown when it ends.
+  const stale = !run || run.elsewhere || run.sides.length !== now.length || run.sides.some((s) => !now.some((d) => d.id === s.deliveryId))
+  if (stale && looking) return box(say(t('Clashes are being looked for with the models where they are now. This will say it when it ends.')), 'looking')
   if (!run) return box(say(t('Nobody has looked for clashes with these versions yet, so it is not known what goes through it.'), t('Look for clashes')), 'never')
-  if (run.elsewhere || run.sides.length !== now.length || run.sides.some((s) => !now.some((d) => d.id === s.deliveryId))) return box(say(t('The search was made with other versions, or before a model was moved: look again to know what goes through it today.'), t('Look for clashes')), 'old')
+  if (stale) return box(say(t('The search was made with other versions, or before a model was moved: look again to know what goes through it today.'), t('Look for clashes')), 'old')
   const v = ofWall(run, wall, of)
   if (!v) return box(say(t('The holes were not looked at in the last search. Look for clashes again to know.'), t('Look for clashes')), 'unread')
 
