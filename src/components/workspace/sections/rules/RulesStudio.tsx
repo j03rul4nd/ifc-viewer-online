@@ -53,11 +53,14 @@ export default function RulesStudio(_: SectionProps) {
   const r = useR()
   const [tab, setTab] = useSubTab<Tab>('rules', TABS)
   const [rule, setRule] = useState<EirRule>(DEFAULT_RULE)
-  const live = usePaidDataSource() !== 'sample', why = useWhy()
+  // The server may not keep rules yet: then they live in this browser, as without an account. Kept only on the screen they would be lost.
+  const [off, setOff] = useState(false)
+  const live = usePaidDataSource() !== 'sample' && !off, why = useWhy()
   // Preview: the sample library. Workspace (local/cloud): the server's, empty until loaded.
   const [held, setHeld] = useState<RuleSet[]>(live ? [] : SAMPLE_LIBRARY)
+  const heldNow = useRef(held); heldNow.current = held
   const own = useRuleSets()
-  const mine = !live && own.length > 0
+  const mine = !live && (off || own.length > 0)
   const library = mine ? own : held
   const [openSet, setOpenSet] = useState<string | undefined>(undefined)
   const [person, setPersonState] = useState(loadPerson)
@@ -72,6 +75,10 @@ export default function RulesStudio(_: SectionProps) {
   useEffect(() => {
     if (!live) return
     void loadLibrary().then((res) => {
+      if (!res.ok && (res.error.code === 'service_disabled' || res.error.code === 'cloud_disabled')) {
+        const early = heldNow.current; if (early.length) changeRuleSets((l) => [...l, ...early.filter((s) => !l.some((x) => x.id === s.id))])
+        setOff(true); return
+      }
       if (!res.ok) { setSyncMsg(r('Could not load the library ({{error}}). Nothing was changed.', { error: why(res.error.code) })); return }
       before.current = res.sets
       setHeld(res.sets); setSync(res.sync)
