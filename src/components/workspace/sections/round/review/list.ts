@@ -4,14 +4,15 @@
 import type { ReviewItem } from '../../../../../lib/workspace/decide/types'
 
 /**
- * The list again, after something changed: the ones that were there keep their
- * place, and the ones that came go at the end. Only on opening it, and after
- * reloading, it is in its own order.
+ * The list again, after something changed. Up to the one on screen (`at`), and up to the last
+ * decided one, nothing changes its place; what is still ahead is in its own order, with what came:
+ * a clash that arrives late is not left behind forty names.
  */
-export function keepOrder(was: readonly string[] | null, now: readonly ReviewItem[]): { items: ReviewItem[]; came: number; went: number } {
+export function keepOrder(was: readonly string[] | null, now: readonly ReviewItem[], at?: string): { items: ReviewItem[]; came: number; went: number } {
   if (!was?.length) return { items: [...now], came: 0, went: 0 }
   const by = new Map(now.map((x) => [x.id, x])), old = new Set(was), stay = was.flatMap((id) => by.get(id) ?? []), came = now.filter((x) => !old.has(x.id))
-  return { items: [...stay, ...came], came: came.length, went: was.length - stay.length }
+  const shown = Math.max(0, startAt(stay, at)), head = stay.slice(0, stay.reduce((m, x, k) => (x.done ? Math.max(k, m) : m), Math.min(shown, stay.length - 1)) + 1), there = new Set(head)
+  return { items: came.length ? [...head, ...now.filter((x) => !there.has(x))] : stay, came: came.length, went: was.length - stay.length }
 }
 
 /** The next one without a decision, after this one and then from the start. -1: there is none left. */

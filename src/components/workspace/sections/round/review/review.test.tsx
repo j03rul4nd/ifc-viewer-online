@@ -142,10 +142,15 @@ describe('what a decision says', () => {
 
 describe('going through the list', () => {
   const a = item({ id: 'a' }), b = item({ id: 'b' }), c = item({ id: 'c' }), done = { what: 'accept' as const, at: '', by: '' }
-  it('does not jump: what comes later goes last, and what was decided keeps its place', () => {
-    const got = keepOrder(['a', 'b'], [c, b, { ...a, done }])
+  it('does not jump: what was decided keeps its place, and what comes goes ahead of nobody who is on screen', () => {
+    const got = keepOrder(['a', 'b'], [c, b, { ...a, done }], 'b')
     expect(got.items.map((x) => x.id)).toEqual(['a', 'b', 'c']); expect(got.came).toBe(1); expect(got.went).toBe(0)
     expect(keepOrder(['a', 'b'], [b]).went).toBe(1)
+    // What came is more urgent than what is still ahead: it goes right after the one on screen, and never before it.
+    const d = item({ id: 'd' }), ids = (l: ReviewItem[], at?: string): string => keepOrder(['a', 'b', 'c'], l, at).items.map((x) => x.id).join('')
+    expect(ids([d, a, b, c], 'a')).toBe('adbc'); expect(ids([d, a, b, c], 'b')).toBe('abdc'); expect(ids([d, a, b, c])).toBe('adbc'); expect(ids([d, a, { ...b, done }, c], 'a')).toBe('abdc')
+    // At the end of the list there is nobody on screen, and nothing that came takes a place that was seen.
+    expect(ids([d, a, b, c], 'c')).toBe('abcd')
   })
   it('the next one is the next without a decision, and then the ones that were skipped', () => {
     expect(nextLeft([a, { ...b, done }, c], 0)).toBe(2)
