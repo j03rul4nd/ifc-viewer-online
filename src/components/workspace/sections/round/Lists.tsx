@@ -137,6 +137,7 @@ export function Changes({ round, chosen, onLook }: { round: Listed; chosen: stri
   return (
     <>
       {m.originShift && <p className="mb-3 text-[13px] text-[var(--text-dim)]">{r('The whole model moved {{d}} m. That is not counted element by element.', { d: text.num(Math.hypot(...m.originShift), 2) })}</p>}
+      {!!m.turn && <p data-testid="whole-turn" className="mb-3 text-[13px] text-[var(--text-dim)]">{r('The whole model turned {{deg}}. That is not counted element by element.', { deg: `${text.num(Math.abs(m.turn), 1)}°` })}</p>}
       {m.place && <p className="mb-3 text-[13px] text-[var(--text)]">{r('The file says another place on the map than before. Check that it is right.')}</p>}
       {!groups.length && !m.place && <p className="py-8 text-[14px] text-[var(--text-dim)]">{complete(round) ? r('Nothing changed in the model.') : r('No changes in what could be compared.')}</p>}
       {first.length > 0 && rows(first)}

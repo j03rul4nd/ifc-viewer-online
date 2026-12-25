@@ -187,6 +187,7 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, words?: Clas
     if (m.failure) line(failureText(tr, m.failure, m.detail))
     else if (m.scale) line(`${m.scale < 1 ? tr('The model is {{n}} times smaller than the version before.', { n: num(Math.round(1 / m.scale)) }) : tr('The model is {{n}} times bigger than the version before.', { n: num(Math.round(m.scale)) })} ${tr('One of the two files seems to have the wrong units, so quantities and clashes are not given.')}`)
     else {
+      if (m.turn) line(tr('The whole model turned {{deg}}. It is not counted element by element.', { deg: `${num(Math.abs(m.turn), 1)}°` }))
       if (m.originShift) line(tr('The whole model moved {{d}} m. It is not counted element by element.', { d: num(Math.hypot(...m.originShift), 2) }))
       if (m.place) line(tr('The file says another place on the map than before. Check that it is right.'))
       if (kinds.length) list(kinds, 10); else line(whole ? tr('Nothing changed.') : tr('No changes in what could be compared.'))

@@ -3,6 +3,7 @@ import { Quiet, fmtInt } from '../../../ui'
 import type { Affected } from '../../../../../lib/workspace/round-affected/types'
 import type { ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import { form } from '../strings'
+import { degrees } from '../../site/how'
 import { sideText, useClashT } from '../viewer/clash-strings'
 import { toldOf } from './affected'
 import { groupText, metres } from './affected-words'
@@ -10,7 +11,7 @@ import { useC } from './strings'
 
 export default function AffectedLine({ run, a, onSee }: { run: ClashRun; a: Affected; onSee: () => void }) {
   const c = useC(), tr = useClashT(), { groups } = toldOf(run, a), more = groups.length - (a.whole ? 0 : 1)
-  const t = a.whole ? { title: c('All of {{side}} has moved {{d}}', { side: sideText(run, a.d, tr), d: metres(Math.hypot(...a.whole.by), tr.lang) }), why: run.seats?.length && run.seats.every((s) => s.ok) ? c('As they are now, the models are in their place.') : c('If the others have not moved too, nothing is where it was with them.') } : groups[0] && groupText(groups[0], c, tr)
+  const t = a.whole ? { title: a.whole.turn ? c('All of {{side}} has turned {{deg}}', { side: sideText(run, a.d, tr), deg: degrees(a.whole.turn, tr.lang) }) : c('All of {{side}} has moved {{d}}', { side: sideText(run, a.d, tr), d: metres(Math.hypot(...a.whole.by), tr.lang) }), why: run.seats?.length && run.seats.every((s) => s.ok) ? c('As they are now, the models are in their place.') : c('If the others have not moved too, nothing is where it was with them.') } : groups[0] && groupText(groups[0], c, tr)
   if (!t) return null
   return (
     <div data-testid="affected-line" className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3">

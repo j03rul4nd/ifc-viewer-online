@@ -186,14 +186,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ".",
         ],
       },
-      {
-        type: 'image',
-        src: 'blog/images/steel-tonnage-from-ifc-model-2.jpg',
-        alt: "Els 18 pilars HEA300 de la nau aïllats en 3D després de fer clic a la seva fila de la taula de cubicació",
-        caption: "Fes clic a una fila i només aquestes peces queden en 3D: aquí els 18 pilars HEA300. La manera més ràpida de comprovar que un perfil és el que diu el nom.",
-        width: 1122, height: 656,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "On entraria un pla de pagament" },
       {
         type: "p",

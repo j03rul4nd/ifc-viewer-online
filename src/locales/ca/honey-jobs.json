@@ -73,6 +73,8 @@
     "ready": "Llest.",
     "open": "Obre",
     "failed": "La conversió ha fallat. Torna-ho a provar més tard o escriu-nos.",
+    "tooHeavy": "Hem aturat aquesta conversió: el fitxer necessitava més temps o memòria del que permet el nostre servidor. Pot estar malmès o ser massa complex, així que tornar-lo a enviar no servirà.",
+    "counted": "Ha comptat com una de les teves conversions gratuïtes.",
     "overLimit": "«{{name}}» té {{size}} MB. La conversió al servidor admet fitxers de fins a {{max}} MB. Deixa'ns el correu i t'avisarem quan admetem fitxers més grans.",
     "opening": "Obrint el model convertit…",
     "openFailed": "No s'ha pogut obrir el model convertit. Potser l'enllaç ha caducat.",

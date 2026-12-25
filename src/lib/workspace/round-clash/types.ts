@@ -121,6 +121,8 @@ export interface ClashRun {
   apart?: Array<[number, number]>
   /** A model has been put in another place since, so this is of another moment. Said by whoever reads it (decide/open), never kept. */
   elsewhere?: true
+  /** Then, how each one sits today. Not kept: it is worked out when it is read. */
+  today?: ClashSeat[]
   /** Crossings less deep than this were left out, in metres. */
   tolerance: number
   ms: number

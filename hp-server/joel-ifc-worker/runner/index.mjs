@@ -12,7 +12,7 @@
 //   POST /v1/runner/<id>/heartbeat  → {ok}
 //   POST /v1/runner/<id>/done       → {ok, shareId}   (worker HEADs the object)
 //   POST /v1/runner/<id>/fail {errorKind}  host_pressure → requeued, no attempt;
-//                                          oom|timeout → retried once; else failed
+//                                          anything else → failed, not tried again
 
 import { spawn } from 'node:child_process'
 import { createWriteStream } from 'node:fs'

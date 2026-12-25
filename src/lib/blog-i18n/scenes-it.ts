@@ -66,5 +66,6 @@ registerSceneCopy('it', {
   app: {
     'ifc-clear-height-under-duct': ["Altezza libera: clic sul pavimento", "Un clic sul pavimento sotto un canale misura 2,65 m di altezza libera; un secondo clic accanto arriva alla soletta, a 3,90 m.", "Piano terra del nostro modello di riferimento Poblenou, in sezione. La misura si ferma al primo elemento sopra: il canale a 2,65 m, la soletta a 3,90 m."],
     'ifc-bcf-issue-back-to-view': ["Un problema BCF riporta la vista", "Aprendo la vista di un problema BCF, la camera passa dall'intero edificio al canale del piano terra, con la misura di 2,65 m.", "Il problema è un esempio creato per questo video e i 2,70 m richiesti non sono una norma; i 2,65 m sono misurati nel nostro modello Poblenou. Il visualizzatore gratuito legge e scrive BCF 2.1 e 3.0."],
+    'ifc-steel-profile-row-to-pieces': ["Dalla riga dell'acciaio ai pezzi", "Un clic su HEA300 nella tabella dell'acciaio lascia visibili i 18 pilastri, 9,5 t.", "Capannone in acciaio dimostrativo, 32,8 t in totale. Ogni riga della tabella mostra i suoi pezzi in 3D: così si controlla un profilo prima del preventivo."],
   },
 })

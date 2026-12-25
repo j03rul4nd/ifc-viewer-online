@@ -44,7 +44,7 @@ export function trailOf(rounds: ReadonlyArray<Pick<Round, 'id' | 'renamed' | 'go
   const earlier = steps.filter((s) => s.id !== today)
   const moved = (since?: string): Moved => {
     const l = rounds.slice(rounds.findIndex((r) => r.id === since) + 1)
-    return { by: [0, 1, 2].map((k) => l.reduce((s, r) => s + (r.model.originShift?.[k] ?? 0), 0)), whole: l.some((r) => !!r.model.elements && turned(r.model)) }
+    return { by: [0, 1, 2].map((k) => l.reduce((s, r) => s + (r.model.originShift?.[k] ?? 0), 0)), whole: l.some((r) => !!r.model.turn || (!!r.model.elements && turned(r.model))) }
   }
   return { moved, now: (g) => walk(g, steps).g, before: (g) => walk(g, earlier).g, gone: (g) => walk(g, steps).gone, guess: (g) => walk(g, steps).guess }
 }
