@@ -45,6 +45,8 @@ import { JoinForm, JoinHead, joiningOf, typeText, type Joining } from './Joins'
 import { besides, changedBetween, type Floors } from '../../../../lib/evidence/again'
 import { begun, placeAt, routesOf, sameWay, shotsOf, type Walked } from '../../../../lib/evidence/route'
 import { isWhole } from '../../../../lib/evidence/sphere'
+import { film, stopFilming, useFilming } from '../../../../lib/evidence/filming'
+import { isVideo } from '../../../../lib/evidence/video'
 import { stopsOf } from '../../../../lib/evidence/stops'
 import { movesOf, readSets, setAt } from '../../../../lib/evidence/sets'
 import { AT_STOP_M, connectorsOf, foundIn, newConnector } from '../../../../lib/evidence/connectors'
@@ -60,6 +62,7 @@ import { useS } from './strings'
 import Camera, { hasCamera } from './Camera'
 import Room from './Room'
 import TakingBar from './TakingBar'
+import VideoAsk, { FilmingBar } from './VideoAsk'
 import WalkPage from './WalkPage'
 import { useR } from '../round/strings'
 import { sideName } from './set-words'
@@ -219,9 +222,11 @@ export default function SitePage({ project }: { project: Project }) {
     if (home.current) { stay.current = true; setPlacing(null); ask({ photo: id, at: id }, true) } else placeNext(next)
   }
 
+  const [videos, setVideos] = useState<File[]>([]), filming = useFilming(project.id)
   const add = async (files: File[]): Promise<void> => {
     // A plan dropped here goes on the level that is seen.
     const plans = files.filter((f) => isPlanName(f.name)); if (plans.length) { files = files.filter((f) => !plans.includes(f)); setPapers((l) => [...l, ...plans]) }
+    const films = files.filter(isVideo); if (films.length) { files = files.filter((f) => !films.includes(f)); setVideos((l) => [...l, ...films]) }
     if (!files.length) return
     setLast(null); setFailed('')
     await startTaking(project.id, files, loadPerson())
@@ -253,7 +258,7 @@ export default function SitePage({ project }: { project: Project }) {
   }
   // Several at once: one after another, each one with its level.
   const [papers, setPapers] = useState<File[]>([])
-  useEffect(() => { const take = (): void => { const l = plansFor(project.id); if (l.length) setPapers((x) => [...x, ...l]) }; take(); return onPlans(take) }, [project.id])
+  useEffect(() => { const take = (): void => { const l = plansFor(project.id), v = l.filter(isVideo); if (v.length) setVideos((x) => [...x, ...v]); if (l.length > v.length) setPapers((x) => [...x, ...l.filter((f) => !isVideo(f))]) }; take(); return onPlans(take) }, [project.id])
   useEffect(() => { if (!papers.length || reading || laying || !site.whole) return; if (!floors.length) { setNaming(true); return } if (naming) return; const [f, ...rest] = papers; setPapers(rest); void newPaper(f) }, [papers, reading, laying, naming, floors.length, site.whole]) // eslint-disable-line react-hooks/exhaustive-deps
   const bringPaper = async (f: File): Promise<void> => {
     setFailed(''); const got = isPaperFile(f) ? await takePaper(project.id, f, loadPerson()).catch(() => 'broken' as const) : 'not-one'
@@ -388,6 +393,13 @@ export default function SitePage({ project }: { project: Project }) {
     ask({ walk: id, at: shots[0].proof, wall: null, spot: null, room: null, join: null, photo: null })
     const still = await stopsOf(shots); if (still) void tellRows(project.id, '', 'deduced', [{ id, kind: 'route', set: { still } }])
   }
+  const openWalk = (id: string, first?: string): void => ask({ walk: id, at: first ?? null, with: null, wall: null, spot: null, room: null, join: null, photo: null, report: null })
+  const nextVideo = (): void => setVideos((l) => l.slice(1))
+  const shoot = (f: File, v: Parameters<typeof film>[0]['video'], id: string, began: string, had: Walked | null): void => {
+    nextVideo(); setFailed(''); const day = (had?.video?.began ?? began).slice(0, 10)
+    if (had) openWalk(had.id)
+    void film({ projectId: project.id, by: loadPerson(), name: f.name, id, video: v, began, set: sets.find((s) => s.day === day)?.id ?? null, had, stops: stopsOf, onWalk: openWalk })
+  }
   /** What counted the day of a walk: the set that was fixed then, or what had come by that day. */
   const countedOn = useCallback((w: Walked): Delivery[] => { const set = sets.find((s) => s.id === w.set); return set ? set.sides.flatMap((s) => project.deliveries.filter((d) => d.id === s.delivery)) : setAt(project, w.day).flatMap((s) => s.d ?? []) }, [sets, project])
   const tripOthers = useMemo(() => (trip ? besides(trip, routes) : []), [trip, routes])
@@ -443,7 +455,7 @@ export default function SitePage({ project }: { project: Project }) {
       {picking && <span aria-hidden className={`absolute left-1 top-1 w-[18px] h-[18px] grid place-items-center rounded-full border-2 ${on ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-contrast)]' : 'border-white bg-black/30'}`}>{on && <Check size={12} strokeWidth={3} />}</span>}
       {!picking && !onPlan(k) && <span aria-hidden className="absolute right-1 bottom-1 w-3.5 h-3.5 rounded-full border-2 border-dashed border-[var(--accent)] bg-[var(--surface)]" />}
     </button>) }
-  const picker = <input ref={input} type="file" multiple accept="image/*,.heic,.heif,application/octet-stream" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ''; void add(f) }} />
+  const picker = <input ref={input} type="file" multiple accept="image/*,video/*,.heic,.heif,.mp4,.mov,.insv,application/octet-stream" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ''; void add(f) }} />
 
   const here0 = floor ? floors.indexOf(floor) : 0, drawnBy = floors.flatMap((f, i) => { const p = f.key === floor?.key ? null : planOf(f); return p?.lines.length ? [{ key: f.key, name: f.name || f.key, plan: p, far: Math.abs(i - here0) }] : [] }).sort((a, b) => a.far - b.far)
   if (all === 'loading') return <Skeleton rows={5} />
@@ -485,6 +497,8 @@ export default function SitePage({ project }: { project: Project }) {
         {(proofs.length > 0 || hasCamera()) && <div className="flex flex-wrap gap-2">{hasCamera() && <Quiet className="!h-[44px] sm:!h-[36px]" onClick={() => setCamera('')}><CameraIcon size={15} aria-hidden />{t('Take a photo')}</Quiet>}{proofs.length > 0 && <Quiet className="!h-[44px] sm:!h-[36px]" disabled={busy} onClick={() => input.current?.click()}><ImagePlus size={15} aria-hidden />{t('Add photos')}</Quiet>}</div>}
       </header>}
 
+      {!onHand && videos[0] && filming?.state !== 'going' && <VideoAsk key={`${videos[0].name}|${videos[0].size}|${videos.length}`} file={videos[0]} routes={routes} onTake={(v, id, began, had) => shoot(videos[0], v, id, began, had)} onLeave={nextVideo} />}
+      {!onHand && <FilmingBar projectId={project.id} here={trip?.id ?? null} onOpen={(id) => openWalk(id)} />}
       <div role="status" className="empty:hidden mb-4 text-[14px]">
         {busy && taking && <TakingBar projectId={project.id} first={taking} />}
         {trouble.length > 0 && !trip && !reported && <p data-testid="site-trouble" className="text-[var(--text-dim)]">{trouble.join('. ')}.</p>}
@@ -501,7 +515,11 @@ export default function SitePage({ project }: { project: Project }) {
       {trip ? <WalkPage key={trip.id} r={trip} like={sameWay(trip, routes, new Set(floors.flatMap((f) => f.ids)), joined)} known={known} floors={floors} floor={floor} joined={joined} north={frame?.northDeg ?? null} models={tripModels} at={q.get('at')} onAt={(id) => ask({ at: id }, true)} onFloor={(key) => ask({ floor: key }, true)}
         again={{ others: tripOthers, with: q.get('with'), onWith: (id) => ask({ with: id }, true), onOpen: (id, at) => ask({ walk: id, at, with: trip.id }), rooms: tripRooms, between: tripBetween, onTell: (id, set, text) => void tellAll([{ id, kind: 'route', set }], text) }}
         onTell={async (set, text) => (text ? tellAll([{ id: trip.id, kind: 'route', set }], text) : !!(await tellRows(project.id, loadPerson(), 'person', [{ id: trip.id, kind: 'route', set }]).then((x) => { setFailed(x ? '' : t('It could not be saved, and nothing changed. Try again.')); return x })))}
-        onOff={() => void tellAll([{ id: trip.id, kind: 'route', set: { off: true } }], t('It is not a walk any more, and its pictures are still here')).then((ok) => { if (ok) ask({ walk: null, with: null }) })}
+        onOff={() => { if (filming?.walk === trip.id) stopFilming(project.id); void tellAll([{ id: trip.id, kind: 'route', set: { off: true } }], t('It is not a walk any more, and its pictures are still here')).then((ok) => { if (ok) ask({ walk: null, with: null }) }) }}
+        onRemove={trip.video && !(filming?.state === 'going' && filming.walk === trip.id) ? () => void (async () => {
+          const ids = trip.shots.map((s) => s.proof), ok = !!(await tellRows(project.id, loadPerson(), 'person', [{ id: trip.id, kind: 'route', set: { off: true } }])) && await dropProofs(project.id, ids)
+          setFailed(ok ? '' : t('It could not be saved, and nothing changed. Try again.')); if (ok) ask({ walk: null, with: null, at: null })
+        })() : undefined}
         plan={(o) => (plan && plan.lines.length ? <PlanView plan={plan} marks={NO_MARKS} chosen={null} wall={null} lit={NO_LIT} onPhoto={see} onSpot={() => undefined} onWall={() => undefined} placing={false} onPlace={() => undefined} frame={frame} base={map === 'loading' ? null : map?.base ?? null} own={own} sheets={sheets} places={places} joins={joins.filter((j) => !j.pale)} onJoin={o.onJoin ?? ((id) => ask({ walk: null, join: id }))} track={o.track} pick={o.pick} className={`${o.pick ? 'h-[46dvh]' : 'h-[32dvh]'} lg:h-[62dvh]`} />
           : arriving ? arriving
           : <div className="h-[40dvh] rounded-[10px] border border-dashed border-[var(--border)] grid place-items-center px-8 text-center"><div><p className="text-[15px]">{floor ? t('Nothing is drawn on {{floor}} yet', { floor: floor.name || floor.key }) : t('Without a level there is no plan to draw the way on')}</p><div className="mt-4">{floor ? <Quiet onClick={() => paperInput.current?.click()}>{t('Lay a plan')}</Quiet> : <Quiet onClick={() => setNaming(true)}>{t('Levels')}</Quiet>}</div></div></div>)} />

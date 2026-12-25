@@ -29,6 +29,8 @@ export interface Route {
   /** What is added to the direction of the camera to have the one of the plan. */
   north: number | null
   looks?: Record<string, number>
+  /** The video that its pictures come from, that is not kept. `id`: to know it if it is dropped again. `began`: the hour that was said for its first picture. */
+  video?: { id: string; name: string; seconds: number; began: string }
   off?: true
 }
 export interface Walked extends Route { id: string }
