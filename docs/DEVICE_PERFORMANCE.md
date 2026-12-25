@@ -125,6 +125,15 @@ three cameras of `city-shots` (330 m up, 95 m, street). Before = one mesh a laye
 | Tokyo, Shinjuku | 240 → 61 MB | 1.65 → 1.01 M | 1.64 → 0.76 M | 1.64 → 0.70 M | 46 → 219 |
 | Soldeu | 32 → 15 MB | 1.34 → 0.80 M | 1.34 → 0.67 M | 1.34 → 0.60 M | 19 → 126 |
 
+The whole frame in the browser (RTX 5060, headless, 1280x720, one run a view, a busy
+machine), with the far city, the relief and the basemap, which these cells do not touch:
+
+| View from 95 m | Buffers | Triangles | Draws |
+| --- | --- | --- | --- |
+| Barcelona, dual carriageway | 139 → 64 MB | 2.18 → 1.40 M | 106 → 149 |
+| Bangkok, Siam | 128 → 64 MB | 1.96 → 1.45 M | 110 → 246 |
+| Tokyo, Shinjuku | 207 → 93 MB | 2.60 → 1.69 M | 112 → 291 |
+
 More draws is the price: a cell is a draw. A plain software drawing of both, same camera,
 differs in 0.1 to 0.5 % of the pixels by more than 8 of 255, on the outlines of far trees and
 single pixels at edges.

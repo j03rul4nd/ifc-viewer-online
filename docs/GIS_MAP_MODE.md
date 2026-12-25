@@ -1134,6 +1134,10 @@ Everything drawn on the map has to be projected the way the map projects:
 normalized spherical Web Mercator, scaled by `W·cos φ0` at the anchor and turned
 by the anchor's rotation (`composeGeoRootTransform`). Tiles, terrain, OSM buildings,
 roads and trees live inside `geoRoot`, so they get this for free.
+A buffer must never hold those units as they are: float32 steps by about a metre there.
+A layer counts its corners from a point of its own and its mesh stands at that point
+(`fromFirstCorner` in `osm-scene.ts`; until 25 December 2026 water, greenery, sand and
+piers did not, and stood up to a metre off).
 `sceneOfLatLon` (satellites) and `lonLatToScene` (data layers) compute the same
 thing by hand, and a test keeps them equal to the millimetre
 (`map-alignment.test.ts`). Three things did not follow the rule before this:
