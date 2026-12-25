@@ -64,6 +64,7 @@ import { buildWaterfront } from './port-waterfront'
 import { buildLakeBanks } from './lake-banks'
 import { buildContainerYards, buildCranes } from './port-cargo'
 import { yieldToMain, precompile, deviceBudget } from './render-scheduler'
+import { dressLayer, STREET_KINDS } from './layer-dress'
 import { uploadGeometry } from './gpu-upload'
 import { landmarksIn, landmarksByPosition, loadLandmark, buildLandmarkLayer, replacedFeatureIds, type Landmark } from './landmarks'
 import { buildTreeContact } from './tree-contact'
@@ -3256,7 +3257,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // site view is read by, and they are wanted on screen NOW.
       if (together || phase[0] !== 'building') {
         const holder = new THREE.Group()
-        for (const l of staged) for (const o of l.objects) holder.add(o)
+        for (const l of staged) for (const o of l.objects) {
+          // Dressed first: a patch attached at mounting would be another program,
+          // compiled on the spot in the frame that shows the whole district.
+          if (l.key !== 'scenery') dressLayer(l.key, o, skiLayer)
+          holder.add(o)
+        }
         if (holder.children.length > 0) await precompile(ctx.renderer, holder, ctx.getActiveCamera(), ctx.scene)
         // All of it on the GPU before the swap, or the swap is one long frame.
         if (together && alive()) await uploadGeometry(ctx.renderer, holder, alive)
@@ -4124,8 +4130,6 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * would otherwise stay at noon under a night sky. The original colour is kept
    * so a later look multiplies from it, not from the previous tint.
    */
-  /** Kinds that carry traffic — tinted as lit streets rather than as ground. */
-  const STREET_KINDS: ReadonlySet<string> = new Set(['road', 'bridge'])
   const streetTint = new THREE.Color(1, 1, 1)
 
   /** The mapped shore of the district, and the relief that ends at it now. */
@@ -4220,9 +4224,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function addLayer(kind: FeatureKind, object: THREE.Object3D): void {
     if (kind === 'tree' && placement) addTreeContact(object, placement.lat)
     tintUnlit(object, kind)
-    // Snow lies on what stands, not on the streets that are cleared.
-    if (!STREET_KINDS.has(kind) && kind !== 'rail' && kind !== 'water') skiLayer.snowOn(object)
-    else if (STREET_KINDS.has(kind)) skiLayer.treadSnow(object)
+    // Nothing new on a layer that was compiled ahead; the first time on one that was not.
+    dressLayer(kind, object, skiLayer)
     // THE ONE PLACE THE CONTEXT JOINS THE SHADOW PASS.
     //
     // Here rather than in each builder, for the reason every other cross-layer
