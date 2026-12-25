@@ -12,7 +12,10 @@ import type { UnknownWhy } from '../../../../../lib/workspace/round/types'
 import { looseSides } from '../../../../../lib/workspace/round-clash/place'
 import { ruleText } from '../../../../../lib/workspace/round-send/minutes'
 import { sendT } from '../../../../../lib/workspace/round-send/strings'
-import { listText } from '../clash/strings'
+import type { Jt } from '../../projects/strings'
+import { affectedBy, isClash, someOfGroup, toldOf } from '../clash/affected'
+import { groupText as affectedText } from '../clash/affected-words'
+import { clashTabT, listText } from '../clash/strings'
 import { someOf } from '../clash/view'
 import { form } from '../strings'
 import { causeText, classText, clashT, sideText } from '../viewer/clash-strings'
@@ -247,10 +250,28 @@ export function unknownText(why: UnknownWhy | ClashUnknownWhy, w: Words): { why:
   }
 }
 
+/**
+ * Of a clash that a new version brought: what became of the others and what changed for it to happen,
+ * measured by the search. Without it the one who gets the issue reads that a wall crosses their pipes,
+ * and not that it is the wall that moved. `why` alone, for who has the picture in front.
+ */
+export function behindIt(i: ReviewItem, input: ReviewInput, lang: string): { why: string; all: string } {
+  const run = input.clashes; if (i.about !== 'cause' || !run?.affected?.length || run.elsewhere) return { why: '', all: '' }
+  const mine = new Set((i.prints ?? []).flatMap((p) => (p.k === 'clash' ? [joinEnds(p.a.g, p.b.g)] : []))), c: Jt = (text, vars) => clashTabT(lang, text, vars)
+  const said = run.affected.flatMap((x) => {
+    const a = affectedBy(run, run.sides[x.d].deliveryId); if (!a || a.failed) return []
+    const told = toldOf(run, a)
+    return told.groups.filter(isClash).flatMap((g) => { const some = g.clashes.filter((_, k) => mine.has(joinEnds(g.items[k].x.g, g.items[k].e.g))); return some.length ? [affectedText(someOfGroup(told.run, g, some), c, clashT(lang))] : [] })
+  }).slice(0, 3), why = [...new Set(said.map((x) => x.why).filter(Boolean))]
+  // "It moved 20 cm" is said once, after all that it did.
+  return { why: why.join(' '), all: [...said.map((x) => `${x.title}.`), ...why].join(' ') }
+}
+
 /** What goes in the issue. "Nobody has decided about it yet" is for who reviews: who has to fix it reads what happened and how much. */
 export function forWhoGetsIt(i: ReviewItem, input: ReviewInput, lang: string): string {
   const w = wordsOf(lang), c = i.proof.kind === 'clash' ? input.clashes?.clashes[i.proof.clash] : undefined
-  return [i.was && whyNow(i, input, lang), c?.depth !== undefined && `${i.size > 1 ? w.t('The deepest of them overlaps') : w.t('They overlap')} ${lengthText(c.depth, lang)}.`].filter(Boolean).join(' ')
+  const news = i.was ? whyNow(i, input, lang) : i.about !== 'cause' || !i.fresh ? '' : i.fresh < i.size ? `${w.n('{{n}} is new in {{label}}/{{n}} are new in {{label}}', i.fresh, { label: input.delivery.label })}.` : cameText(w, i, input.delivery.label)
+  return [news, behindIt(i, input, lang).all, c?.depth !== undefined && `${i.size > 1 ? w.t('The deepest of them overlaps') : w.t('They overlap')} ${lengthText(c.depth, lang)}.`].filter(Boolean).join(' ')
 }
 
 /** It goes first: with other units, nothing measured in this version is true. */
