@@ -15,7 +15,8 @@
 //   desktop ≥ 1024 labelled sidebar
 // Sections, their plan and their nav entry come from ./registry.
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { page } from './page'
 import { MoreHorizontal, Lock, LifeBuoy } from 'lucide-react'
 import { initials as initialsOf, setOwnPeople } from './work/roster'
 import { useStoredCompanyBrand } from '../../hooks/useCompanyBrand'
@@ -27,10 +28,12 @@ import { SoonChip } from './Soon'
 import { ChevronRight } from 'lucide-react'
 import DemoGuide from './demo/DemoGuide'
 import { readDemo } from './demo/flow'
-import { AREAS, SAMPLE_ONLY, SECTIONS, canUse, forRound, menuOf, sectionFromPath, type PaidPlan, type SectionActions, type SectionId, type SectionDef } from './registry'
+import { AREAS, SAMPLE_ONLY, SECTIONS, canUse, forOwn, forRound, menuOf, sectionFromPath, type PaidPlan, type SectionActions, type SectionId, type SectionDef } from './registry'
 import { usePaidLive, usePaidQuery } from '../../hooks/usePaidQuery'
 import { paidApi, type ApiMe } from '../../lib/cloud/paid-client'
 import { Banner, Dialog, Head, Primary, Quiet, Skeleton, fmtInt, NAV_EVENT, notifyNav } from './ui'
+import { isCloudEnabled } from '../../lib/cloud/api-client'
+import { useIssued } from '../../lib/certify/issued'
 import { AccessContext, PERSONAS, SAMPLE_POLICIES, accessFor, canSee, type Action, type PersonaId } from './roles'
 import type { CheckoutItem, CheckoutOutcome } from '../../lib/pricing/checkout'
 import { workspaceCheckoutProvider } from '../../lib/pricing/checkout-provider'
@@ -63,7 +66,7 @@ import KeptNotices from './sections/projects/KeptNotices'
 export { recover } from '../../lib/workspace/keep/keep'
 
 /** La Ronda (docs/VERSION_ROUND.md): behind its switch, and not even loaded with it off. */
-const RoundShell = lazy(() => import('./sections/round/Shell'))
+const RoundShell = page(() => import('./sections/round/Shell'))
 /** In its place until it is loaded: what is dropped meanwhile waits for it. */
 function RoundComing() { useEffect(holdDrops, []); return null }
 
@@ -98,7 +101,7 @@ function NavLink({ s, active, locked, go, variant }: { s: SectionDef; active: bo
 }
 
 /** Paid screens that already count the projects of this browser. */
-const TeamPage = lazy(() => import('./sections/round/TeamPage')), ValuePage = lazy(() => import('./sections/round/ValuePage'))
+const TeamPage = page(() => import('./sections/round/TeamPage')), ValuePage = page(() => import('./sections/round/ValuePage'))
 const OWN_DATA: ReadonlySet<SectionId> = new Set(['quality', 'value', 'pages', 'issues'])
 const NO_SAMPLES: ReadonlySet<SectionId> = new Set()
 
@@ -178,8 +181,10 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     return () => removeEventListener('popstate', onPop)
   }, [])
 
+  // Nothing runs on a server yet: next to somebody's own projects, the window of the design would be a button that does nothing.
+  const bare = roundOn && !!data.own, issued = useIssued().length
   const actions: SectionActions = useMemo(() => ({
-    go, newJob: () => setJobOpen(true), topUp: () => setCheckout(TOP_UP), buy: setCheckout,
+    go, newJob: () => (bare ? go('jobs') : setJobOpen(true)), topUp: () => setCheckout(TOP_UP), buy: setCheckout,
     contact: (kind, ref) => setContact({ kind, ref }),
     // The project id rides in the URL; Projects reads it when it mounts.
     tour: (id) => {
@@ -197,7 +202,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
       setSection('projects')
       top.current?.scrollIntoView?.({ block: 'start' })
     },
-  }), [go])
+  }), [go, bare])
 
   // Live (API connected): the API enforces plan and role per call, so the shell
   // locks nothing and each screen shows the API's own answer.
@@ -209,7 +214,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   // The guided demo is also embedded in blog posts, which never talk about AI:
   // the optional AI-credits section stays out of its navigation.
   const inDemo = typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null
-  const visible = SECTIONS.filter((s) => canSee(s.id, access.can) && !(inDemo && s.id === 'ai') && !(real && SAMPLE_ONLY.has(s.id))).map((s) => (rounds ? forRound(s) : s))
+  const visible = SECTIONS.filter((s) => canSee(s.id, access.can) && !(inDemo && s.id === 'ai') && !(real && SAMPLE_ONLY.has(s.id))).map((s) => (rounds ? forRound(s) : s)).flatMap((s) => (rounds && data.own ? forOwn(s, issued > 0 || isCloudEnabled()) : [s]))
   const { main, tabs, others, account } = menuOf(visible, rounds)
   const more = [...main.filter((s) => !tabs.includes(s)), ...others, ...account]
   const initials = data.own ? initialsOf(data.account.name) : data.account.name.split(' ').map((w) => w[0]).slice(0, 2).join('')

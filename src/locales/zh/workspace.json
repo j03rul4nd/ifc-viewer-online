@@ -295,6 +295,7 @@
   "Close-out report for the client": "交给客户的收尾报告",
   "Closed": "已关闭",
   "Cloud job workers and file storage": "云任务工作节点和文件存储",
+  "Check a folder": "检查文件夹",
   "Cloud jobs": "云任务",
   "Cloud jobs are paused until your plan renews or you top up. Browser tools keep working.": "在套餐续期或你充值前，云任务暂停。浏览器工具仍可使用。",
   "Cloud jobs handle what a browser can't: fixing a model and giving you a clean IFC, validating files over 200 MB, clash detection and deep geometry tests.": "云任务完成浏览器做不到的事：修复模型并返还干净的 IFC、验证超过 200 MB 的文件、碰撞检查以及深度几何测试。",
@@ -2478,5 +2479,7 @@
   "Start setup": "开始设置",
   "Versions checked": "已检查版本",
   "Welcome back — {{n}} days since your last check": "欢迎回来 — 距上次检查已 {{n}} 天",
-  "Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.": "您的项目、分数和积分都保持原样。添加最新版本，它会与上一版本进行比较。"
+  "Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.": "您的项目、分数和积分都保持原样。添加最新版本，它会与上一版本进行比较。",
+  "This part has not arrived: there may be no network. What you saved is still in this browser.": "这一部分没有加载出来：可能没有网络。您保存的内容仍在此浏览器中。",
+  "Reload the page": "重新加载页面"
 }

@@ -1,7 +1,8 @@
 // The user's own projects: the list, and one project with its deliveries and
 // settings. Everything here is saved on this device (lib/workspace/projects).
 
-import { lazy, Suspense, useMemo, useRef, useState } from 'react'
+import { Suspense, useMemo, useRef, useState } from 'react'
+import { page } from '../../page'
 import {
   Panel, Head, Primary, Quiet, Danger, Empty, DataList, Sparkline, Tabs, Dialog, SettingGroup, SettingRow, Banner, Skeleton,
   scoreColor, fmtInt, inputClass,
@@ -45,11 +46,11 @@ import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
 import { useRoundOn } from '../round/on'
 import type { Marks } from '../round/RoundMarks'
 
-const ProjectPage = lazy(() => import('../round/ProjectPage'))
-const NewVersion = lazy(() => import('../round/NewVersion'))
-const RoundAction = lazy(() => import('../round/RoundAction'))
-const RoundMarks = lazy(() => import('../round/RoundMarks'))
-const OtherMark = lazy(() => import('../round/RoundMarks').then((m) => ({ default: m.OtherMark })))
+const ProjectPage = page(() => import('../round/ProjectPage'))
+const NewVersion = page(() => import('../round/NewVersion'))
+const RoundAction = page(() => import('../round/RoundAction'))
+const RoundMarks = page(() => import('../round/RoundMarks'))
+const OtherMark = page(() => import('../round/RoundMarks').then((m) => ({ default: m.OtherMark })))
 
 const day = (iso: string): string => new Date(iso).toLocaleDateString(wsLocale())
 
@@ -176,7 +177,7 @@ export function BackupBar({ restoreOnly = false, note: msg, onNote: setMsg }: No
   const restore = async (f: File | undefined): Promise<void> => {
     if (!f) return
     const full = (await isZip(f)) ? await restoreFullBackup(f) : null, r = full ?? await restoreBackup(await f.text()), hollow = full?.ok ? full.hollow : undefined
-    setMsg(r.ok ? [j('Restored. New projects: {{p}}. New deliveries: {{d}}.', { p: r.projects, d: r.deliveries }), full?.ok && j('New files: {{n}}.', { n: full.files }), full?.ok && full.photos && j('New photos of the site: {{n}}.', { n: full.photos }), full?.ok && full.photosLost && j('Photos of the site that are not whole here: {{n}}. Keep this copy: once there is room, restore it again.', { n: full.photosLost }), full?.ok && full.photosBare && j('Photos of the site that came without their picture: {{n}}. Drop them again on the site to add it.', { n: full.photosBare }), full?.ok && full.signs && j('Here you sign as {{name}}. If that is not you, change it in Settings.', { name: full.signs }), hollow && j('The copy came without the contents of {{list}}. Add those files again to open them here.', { list: namesText(hollow) }), round && r.tracked && j('New issues: {{n}}.', { n: r.tracked }), round && r.twice && j('About the same thing: {{list}}. Keep one of each.', { list: r.twice.slice(0, 5).map(([a, b]) => `#${a} = #${b}`).join(', ') + (r.twice.length > 5 ? ` +${r.twice.length - 5}` : '') }), r.filled && j('Versions that have their problems again: {{n}}.', { n: r.filled }), r.without && j('That copy was made without {{list}}: what there is here was not touched.', { list: lacksText(j, r.without) })].filter(Boolean).join(' ')
+    setMsg(r.ok ? [j('Restored. New projects: {{p}}. New deliveries: {{d}}.', { p: r.projects, d: r.deliveries }), full?.ok && j('New files: {{n}}.', { n: full.files }), full?.ok && full.photos && j('New photos of the site: {{n}}.', { n: full.photos }), full?.ok && full.photosLost && j('Photos of the site that are not whole here: {{n}}. Keep this copy: once there is room, restore it again.', { n: full.photosLost }), full?.ok && full.photosBare && j('Photos of the site that came without their picture: {{n}}. Drop them again on the site to add it.', { n: full.photosBare }), full?.ok && full.signs && j('Here you sign as {{name}}. If that is not you, change it in Settings.', { name: full.signs }), hollow && j('The copy came without the contents of {{list}}. Add those files again to open them here.', { list: namesText(hollow) }), round && r.tracked && j('New issues: {{n}}.', { n: r.tracked }), round && r.changed && j('Issues brought up to date: {{n}}.', { n: r.changed }), round && r.decided && j('New decisions: {{n}}.', { n: r.decided }), round && r.twice && j('About the same thing: {{list}}. Keep one of each.', { list: r.twice.slice(0, 5).map(([a, b]) => `#${a} = #${b}`).join(', ') + (r.twice.length > 5 ? ` +${r.twice.length - 5}` : '') }), r.filled && j('Versions that have their problems again: {{n}}.', { n: r.filled }), r.without && j('That copy was made without {{list}}: what there is here was not touched.', { list: lacksText(j, r.without) })].filter(Boolean).join(' ')
       : r.why === 'unread' ? j('This browser does not let us read what is kept here, so nothing was restored. Close the other tabs of this page and try again.') : r.why === 'no-room' ? j('Not saved: this browser has no storage left. Delete an old project or free some space.') : j('This file is not a projects backup. Nothing changed.'))
   }
   return (

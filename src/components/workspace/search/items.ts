@@ -82,7 +82,7 @@ export function buildItems(data: WorkspaceData, tx: Tx, opts: BuildOptions): Sea
     { id: 'newScene', label: tx('New scene'), hint: tx('Scenes'), keywords: ['3D', tx('Open in 3D')], needs: 'scenes' },
     { id: 'newPage', label: tx('New page'), hint: tx('Client pages'), keywords: [tx('Show the client')], needs: 'pages' },
     { id: 'delivery', label: tx('Open delivery control'), hint: tx('Delivery & QA'), keywords: [tx('Check a submission'), 'QA', 'IDS'], needs: 'delivery' },
-    { id: 'newJob', label: tx('Run a cloud job'), hint: tx('Cloud jobs'), keywords: [tx('Validate a large file'), tx('Auto-fix')], needs: 'jobs' },
+    ...(data.own ? [] : [{ id: 'newJob' as const, label: tx('Run a cloud job'), hint: tx('Cloud jobs'), keywords: [tx('Validate a large file'), tx('Auto-fix')], needs: 'jobs' as const }]),
     { id: 'topUp', label: tx('Buy credits'), hint: tx('Credits & billing'), keywords: [tx('Top up')], needs: 'billing' },
     { id: 'invite', label: tx('Invite someone'), hint: tx('Team'), keywords: [tx('Add a person')], needs: 'team' },
     { id: 'tour', label: tx('Tour this page'), hint: tx('Help'), keywords: [tx('Guided tour')] },

@@ -295,6 +295,7 @@
   "Close-out report for the client": "Informe de tancament per al client",
   "Closed": "Tancada",
   "Cloud job workers and file storage": "Workers de feines al núvol i emmagatzematge de fitxers",
+  "Check a folder": "Comprova una carpeta",
   "Cloud jobs": "Feines al núvol",
   "Cloud jobs are paused until your plan renews or you top up. Browser tools keep working.": "Les feines al núvol estan en pausa fins que es renovi el pla o recarreguis. Les eines del navegador continuen funcionant.",
   "Cloud jobs handle what a browser can't: fixing a model and giving you a clean IFC, validating files over 200 MB, clash detection and deep geometry tests.": "Les feines al núvol fan el que un navegador no pot: arreglar un model i retornar-te un IFC net, validar fitxers de més de 200 MB, detectar col·lisions i fer proves de geometria a fons.",
@@ -2478,5 +2479,7 @@
   "Start setup": "Començar la configuració",
   "Versions checked": "Versions comprovades",
   "Welcome back — {{n}} days since your last check": "Benvingut de nou — {{n}} dies des de la teva última comprovació",
-  "Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.": "Els teus projectes, puntuacions i crèdits són on els vas deixar. Afegeix l'última versió i es compara amb l'anterior."
+  "Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.": "Els teus projectes, puntuacions i crèdits són on els vas deixar. Afegeix l'última versió i es compara amb l'anterior.",
+  "This part has not arrived: there may be no network. What you saved is still in this browser.": "Aquesta part no ha arribat: potser no hi ha connexió. El que vas desar continua en aquest navegador.",
+  "Reload the page": "Torna a carregar la pàgina"
 }

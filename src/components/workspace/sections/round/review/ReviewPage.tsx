@@ -1,7 +1,8 @@
 // What do I do with this one? One decision after another, with its proof beside
 // it. /workspace/round/<project>/<delivery>/review
 
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { page } from '../../../page'
 import { ChevronLeft, ChevronRight, Keyboard, List } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Banner, Primary, Quiet, Skeleton, fmtInt } from '../../../ui'
@@ -45,7 +46,7 @@ import { useFiles } from './files'
 import { beforeLabel, hasBefore, sceneOf, signsOf } from './scene-of'
 import { useReview, type Review } from './useReview'
 
-const ReviewViewer = lazy(() => import('../viewer/ReviewViewer'))
+const ReviewViewer = page(() => import('../viewer/ReviewViewer'), true)
 /** Bigger than this, the 3D waits to be asked for. */
 const SELF_3D = 80 * 1024 * 1024, SELF_3D_PHONE = 30 * 1024 * 1024
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'

@@ -2,6 +2,7 @@ import type { JobStatus } from '../sample-data'
 import type { SectionProps } from '../registry'
 import { useState } from 'react'
 import { Head, Primary, Quiet, Empty, DataList, Dot, Tabs, fmtInt } from '../ui'
+import { useRoundOn } from './round/on'
 import BatchFolder from './pro/BatchFolder'
 import { useP } from './pro/pro-i18n'
 import { featureName } from './Overview'
@@ -23,8 +24,10 @@ function Status({ status, refunded }: { status: JobStatus; refunded?: boolean })
 
 export default function Jobs({ data, actions }: SectionProps) {
   const tx = useTx()
-  const p = useP()
+  const p = useP(), round = useRoundOn()
   const [tab, setTab] = useState<'cloud' | 'folder'>('cloud')
+  // Their own work, and no job runs on a server yet: only what does work, in this browser.
+  if (data.own && round) return <><Head title={tx('Check a folder')} sub={p('Runs in your browser: no credits, files never leave this computer.')} /><BatchFolder /></>
   return (
     <>
       <Head title={tx("Cloud jobs")} sub={tab === 'folder' ? p('Runs in your browser: no credits, files never leave this computer.') : tx("Run on our servers in the EU. Files are deleted when a job ends; corrected files stay downloadable for 7 days.")} action={tab === 'cloud' ? <Primary onClick={actions.newJob}>{tx("New job")}</Primary> : undefined} />

@@ -2,7 +2,8 @@
 // it had because of what changed here. The list on one side, each one in 3D on
 // the other, and the same issues as the clashes.
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { page } from '../../../page'
 import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Banner, Primary, Quiet, Skeleton, fmtInt } from '../../../ui'
@@ -30,8 +31,8 @@ import { asSide, elementsOf, issuesOf, staleOf, type Held } from './view'
 import { heldText } from './issue-words'
 import { useC } from './strings'
 
-const ClashSeats = lazy(() => import('../../site/ClashSeats'))
-const ClashViewer = lazy(() => import('../viewer/ClashViewer'))
+const ClashSeats = page(() => import('../../site/ClashSeats'))
+const ClashViewer = page(() => import('../viewer/ClashViewer'), true)
 const NONE: Issue[] = [], PAGE = 12
 const big = '!h-[44px] sm:!h-[34px]', ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
 

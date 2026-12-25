@@ -2,7 +2,8 @@
 // go with it, to a project of their own. What the file has of its own is shown
 // in the meantime, because there is nothing to compare.
 
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
+import { page } from '../../page'
 import { Banner, Primary, Quiet } from '../../ui'
 import { wsLocale } from '../../i18n'
 import type { Delivery, Project } from '../../../../lib/workspace/projects/model'
@@ -17,7 +18,7 @@ import { clashes } from './clash/session'
 import { labelsText, roundPath } from './view'
 import { useR } from './strings'
 
-const InSets = lazy(() => import('../site/InSets'))
+const InSets = page(() => import('../site/InSets'))
 const load = () => import('../../../../lib/workspace/round/separate')
 /** The page may be there already: it follows its version by itself. */
 const arrive = (projectId: string, deliveryId: string): void => { const to = roundPath(projectId, deliveryId); if (!location.pathname.endsWith(`/${to}`)) openWorkspace(to) }

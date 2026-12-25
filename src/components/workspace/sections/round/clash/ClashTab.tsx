@@ -1,7 +1,8 @@
 // Where the models of a project clash, gathered by what has to be decided: the
 // list on one side, each crossing in 3D on the other, and one issue per cause.
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { page } from '../../../page'
 import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Banner, Primary, Quiet, Skeleton, fmtInt } from '../../../ui'
@@ -26,8 +27,8 @@ import { clashes, useClashRun, type Job } from './session'
 import { asSide, issuesOf, leftOut, someOf, staleOf, verdictOf, type Held, type Stale } from './view'
 import { listText, useC } from './strings'
 
-const ClashSeats = lazy(() => import('../../site/ClashSeats'))
-const ClashViewer = lazy(() => import('../viewer/ClashViewer'))
+const ClashSeats = page(() => import('../../site/ClashSeats'))
+const ClashViewer = page(() => import('../viewer/ClashViewer'), true)
 /** Bigger than this, a 3D is not loaded without asking. */
 export const SELF_3D = 40 * 1024 * 1024
 const PAGE = 40

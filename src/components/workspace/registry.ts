@@ -6,7 +6,7 @@
 
 import type { ComponentType } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { LayoutGrid, FolderKanban, Cpu, BadgeCheck, CreditCard, Users, Settings as SettingsIcon, ShieldCheck, LifeBuoy, Clapperboard, Plug, ListTodo, ShieldHalf, Inbox, Blocks, Code2, Sparkles, Boxes, TrendingUp, Workflow, Send, ListChecks, ClipboardCheck, Route, FolderOpen, Globe, CircleCheck } from 'lucide-react'
+import { LayoutGrid, FolderKanban, Cpu, BadgeCheck, CreditCard, Users, Settings as SettingsIcon, ShieldCheck, LifeBuoy, Clapperboard, Plug, ListTodo, ShieldHalf, Inbox, Blocks, Code2, Sparkles, Boxes, TrendingUp, Workflow, Send, ListChecks, ClipboardCheck, Route, FolderOpen, FolderSearch, Globe, CircleCheck } from 'lucide-react'
 import type { WorkspaceData, TicketKind } from './sample-data'
 import type { CheckoutItem } from '../../lib/pricing/checkout'
 import { isRoundOn } from '../../lib/workspace/round/flag'
@@ -148,6 +148,9 @@ export function menuOf(visible: readonly SectionDef[], round: boolean): { main: 
 }
 /** The first screen is a list of what to do today. */
 export const forRound = (s: SectionDef): SectionDef => (s.id === 'overview' ? { ...s, label: 'Today', short: 'Today' } : s.id === 'issues' || s.id === 'value' ? { ...s, soon: false } : s)
+
+/** With the person's own work: a page that cannot do its job yet says what it does, or is not in the menu (its address still opens). */
+export const forOwn = (s: SectionDef, certificates: boolean): SectionDef[] => (s.id === 'jobs' ? [{ ...s, label: 'Check a folder', short: undefined, icon: FolderSearch }] : s.id === 'certificates' && !certificates ? [] : [s])
 
 export function canUse(plan: PaidPlan, s: SectionDef): boolean {
   return PLAN_RANK[plan] >= PLAN_RANK[s.requires]

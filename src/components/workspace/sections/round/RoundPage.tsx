@@ -2,7 +2,8 @@
 // and what was fixed, with the issues that can be settled and the 3D beside it.
 // /workspace/projects/<project>/round/<delivery>
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { page } from '../../page'
 import { ChevronLeft } from 'lucide-react'
 import { Banner, Primary, Quiet, Skeleton, Tabs, fmtInt } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
@@ -44,12 +45,12 @@ import { reviewFromPath } from './review/place'
 import SendBar, { isSendPath } from './send/SendBar'
 import { useS } from './send/strings'
 
-const RoundViewer = lazy(() => import('./viewer/RoundViewer'))
-const ClashTab = lazy(() => import('./clash/ClashTab'))
-const AffectedTab = lazy(() => import('./clash/AffectedTab'))
-const ReviewEntry = lazy(() => import('./review/Entry'))
-const ReviewPage = lazy(() => import('./review/ReviewPage'))
-const SendPage = lazy(() => import('./send/SendPage'))
+const RoundViewer = page(() => import('./viewer/RoundViewer'), true)
+const ClashTab = page(() => import('./clash/ClashTab'))
+const AffectedTab = page(() => import('./clash/AffectedTab'))
+const ReviewEntry = page(() => import('./review/Entry'))
+const ReviewPage = page(() => import('./review/ReviewPage'))
+const SendPage = page(() => import('./send/SendPage'))
 
 type View = 'problems' | 'model' | 'amounts' | 'clashes' | 'affected'
 /** These bring their own 3D. */

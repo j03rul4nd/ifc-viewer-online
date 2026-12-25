@@ -19,6 +19,7 @@ import { backupDue, useLastBackup } from '../../../../lib/workspace/projects/las
 import { useProjects } from '../../../../lib/workspace/projects/store'
 import type { Project } from '../../../../lib/workspace/projects/model'
 import { loadPerson } from '../../../../lib/workspace/projects/gate'
+import { people } from '../../../../lib/workspace/round-send/person'
 import { lastTaken, useCopies } from '../../../../lib/workspace/round-send/copied'
 import { and } from '../../../../lib/workspace/round-send/strings'
 import { ME, openWorkspace, today, useChecklists } from '../MyChecklist'
@@ -74,6 +75,9 @@ const reason = (r: Rt, j: Jt, f: Ft, w: Why): string => {
 
 const names = (l: readonly Issue[]): string => l.slice(0, 2).map((i) => `#${i.n} ${i.title}`).join(' · ') + (l.length > 2 ? '…' : '')
 
+/** Who has them: a line that says "overdue" and not whose they are sends somebody to look for it. */
+const whose = (l: readonly Issue[]): string => { const all = people(l.filter((i) => i.assignee.trim())).map((x) => x.who); return all.slice(0, 3).join(', ') + (all.length > 3 ? ` +${all.length - 3}` : '') }
+
 interface Line { title: string; /** When it is too long to be read at a glance. */ short?: string; why: string; action: string; run: () => void }
 function lineOf(w: Wait, o: { r: Rt; j: Jt; f: Ft; tx: ReturnType<typeof useTx>; lang: string; run: (s: Extract<Wait, { about: 'step' }>['step']) => void }): Line {
   const { r, j, f, tx, lang } = o, n = (said: string, k: number): string => many(said, k, lang), open = tx('Open')
@@ -83,7 +87,7 @@ function lineOf(w: Wait, o: { r: Rt; j: Jt; f: Ft; tx: ReturnType<typeof useTx>;
       const what = w.about === 'issues' ? (w.why === 'late' ? n(r('{{n}} overdue issue/{{n}} overdue issues'), w.issues.length) : n(r('{{n}} issue due today/{{n}} issues due today'), w.issues.length))
         : w.what === 'question' ? n(r('{{n}} question about an issue/{{n}} questions about issues'), w.issues.length) : w.what === 'not-mine' ? n(r('{{n}} issue that is not theirs/{{n}} issues that are not theirs'), w.issues.length) : n(r('{{n}} issue said to be done/{{n}} issues said to be done'), w.issues.length)
       const note = w.about === 'answers' && one ? pendingAnswer(w.issues[0], w.project)?.note : ''
-      return { title: [w.project?.name ?? r('Without a project'), w.about === 'answers' && w.who].filter(Boolean).join(' · '), why: [what, w.about === 'issues' && w.why === 'late' && w.issues[0].due && r('since {{date}}', { date: shortDay(w.issues[0].due) }), names(w.issues), note && `“${note}”`].filter(Boolean).join(' · '), action: open, run: () => (w.about === 'answers' && w.what !== 'done' ? answerIssue(w.issues[0].guid) : openWorkspace(to)) }
+      return { title: [w.project?.name ?? r('Without a project'), w.about === 'answers' && w.who].filter(Boolean).join(' · '), why: [what, w.about === 'issues' && w.why === 'late' && w.issues[0].due && r('since {{date}}', { date: shortDay(w.issues[0].due) }), w.about === 'issues' && whose(w.issues), names(w.issues), note && `“${note}”`].filter(Boolean).join(' · '), action: open, run: () => (w.about === 'answers' && w.what !== 'done' ? answerIssue(w.issues[0].guid) : openWorkspace(to)) }
     }
     // Their message in Send says it: copying it is telling them.
     case 'again': return { title: [w.project?.name, w.who].filter(Boolean).join(' · '), why: [many(r('{{n}} issue they said was done is still in {{label}}/{{n}} issues they said were done are still in {{label}}'), w.issues.length, lang, { label: w.label }), names(w.issues)].join(' · '), action: open, run: () => openWorkspace(messagePath(w.issues[0], w.project) ?? `issues/${w.issues[0].n}`) }

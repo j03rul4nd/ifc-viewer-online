@@ -24,4 +24,11 @@ describe('who has work', () => {
     expect(team([issue('A'), issue('A', { created: '2026-12-22T10:00:00.000Z' })], '2026-12-21T00:00:00.000Z').rows[0].parts[0].newer).toBe(true)
     expect(team([issue('A')]).rows[0].parts[0]).toMatchObject({ copied: '', newer: false })
   })
+  it('what was said to be done is not counted once a later version still has it', () => {
+    const d = (id: string, day: string) => ({ id, label: id, stream: 'A', trade: 'A', at: `2026-12-${day}T10:00:00.000Z` })
+    const p = (...l: unknown[]): Project[] => [{ id: 'p', name: 'p', deliveries: l }] as unknown as Project[]
+    const list = [issue('D', { said: [said('D', 'done')] as never, clash: { cause: 'c', pairs: [], versions: { A: 'd' } } as never })]
+    const count = (projects: Project[]): number => teamOf({ issues: list, projects, day: '2026-12-25', me: '', copied: () => '' }).rows[0].parts[0].said
+    expect([count(p(d('d', '20'))), count(p(d('d', '20'), d('e', '24')))]).toEqual([1, 0])
+  })
 })

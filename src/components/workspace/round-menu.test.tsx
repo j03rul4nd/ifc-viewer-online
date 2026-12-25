@@ -4,7 +4,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ThemeProvider } from '../../theme'
-import { SECTIONS, forRound, menuOf, sectionFromPath } from './registry'
+import { SECTIONS, forOwn, forRound, menuOf, sectionFromPath } from './registry'
 import { accessFor, canSee, PERSONAS, SAMPLE_POLICIES } from './roles'
 import { recentOf } from './search/QuickAccess'
 import { buildItems, searchItems } from './search/items'
@@ -58,4 +58,11 @@ describe('recents', () => {
     expect(ids(recentOf(list, true))).toEqual(['files', 'scenes', 'a', 'b'])
   })
   it('as always with the round off', () => { expect(ids(recentOf(list, false))).toEqual(['settings', 'a', 'b', 'c']) })
+})
+
+it('next to real work, no page of the menu leads nowhere', () => {
+  const own = SECTIONS.flatMap((s) => forOwn(s, false))
+  expect(own.find((s) => s.id === 'jobs')?.label).toBe('Check a folder')
+  expect(own.some((s) => s.id === 'certificates')).toBe(false)
+  expect(SECTIONS.flatMap((s) => forOwn(s, true)).some((s) => s.id === 'certificates')).toBe(true)
 })

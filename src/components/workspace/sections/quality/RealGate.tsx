@@ -10,10 +10,12 @@ import { newest } from '../../../../lib/workspace/projects/lines'
 import { chainName } from '../projects/chain-name'
 import { except, houseRules, judge, loadPerson, publish, publishedIn, removeException, saveHouseRules, savePerson, useGateLog, withdraw, type ActionResult, type GateEvent, type GateEventType } from '../../../../lib/workspace/projects/gate'
 import { csvCell } from '../../../../lib/meeting/minutes'
+import { isOpen, isOverdue, localDay } from '../../../../lib/workspace/issues/model'
+import { useIssues } from '../../../../lib/workspace/issues/store'
 import { useJ, type Jt } from '../projects/strings'
 
 const OUTCOME: Record<GateOutcome, { text: string; color: string }> = {
-  approved: { text: 'Ready to publish', color: 'var(--ok)' },
+  approved: { text: 'Its data meets the rules', color: 'var(--ok)' },
   approved_with_observations: { text: 'Ready, with exceptions', color: 'var(--warn)' },
   pending_review: { text: 'Needs a person to review it', color: 'var(--warn)' },
   rejected: { text: 'Stopped by the house rules', color: 'var(--danger)' },
@@ -46,6 +48,12 @@ const MARK: Record<GateCheckResult['outcome'], { text: string; color: string }> 
   missing: { text: 'Not checked', color: 'var(--warn)' },
 }
 
+/** What the gate does not judge. A green word must not be read as more than it is. */
+function Apart({ projects }: { projects: readonly Project[] }) {
+  const j = useJ(), of = new Set(projects.map((p) => p.id)), list = (useIssues() ?? []).filter((i) => isOpen(i) && !!i.projectId && of.has(i.projectId)), late = list.filter((i) => isOverdue(i, localDay())).length
+  return <>{j('Only the data of the IFC is judged here, not its clashes.')}{list.length > 0 && ` ${late ? j('Issues still open: {{n}}, {{m}} of them overdue.', { n: list.length, m: late }) : j('Issues still open: {{n}}.', { n: list.length })}`}</>
+}
+
 function Person({ value, onChange }: { value: string; onChange: (s: string) => void }) {
   const j = useJ()
   return <Field label={j('Your name')}><input id="gate-person" className={inputClass} value={value} onChange={(e) => onChange(e.target.value)} autoComplete="name" /></Field>
@@ -72,6 +80,7 @@ function Review({ project, d, result, live, onClose, onChange }: { project: Proj
       </>}>
       <p className="text-[13.5px] font-medium inline-flex items-center gap-2"><Dot color={OUTCOME[result.outcome].color} />{j(OUTCOME[result.outcome].text)}</p>
       <p className="text-[12.5px] text-[var(--text-dim)] break-all">{d.fileName}</p>
+      <p className="mt-1 text-[12.5px]"><Apart projects={[project]} /></p>
       {live && <p className="mt-2 text-[12.5px] text-[var(--text-dim)]">{j('Published by {{who}} on {{date}}.', { who: live.by, date: when(live.at) })}{live.note ? ` ${live.note}` : ''}</p>}
 
       <ul className="mt-4 divide-y divide-[var(--border)] border-y border-[var(--border)]">
@@ -170,7 +179,8 @@ export default function RealGate({ projects }: { projects: Project[] }) {
       <Head title={tx('Quality gate')} sub={j('The latest delivery of each project, judged with your house rules. What they stop cannot be published.')} />
       {counts.stopped + counts.review > 0
         ? <Banner tone="warn" title={j('Stopped: {{s}}. To review: {{r}}.', { s: counts.stopped, r: counts.review })} />
-        : rows.length > 0 && Object.keys(results).length > 0 && <Banner tone="ok" title={j('Nothing is stopped')} />}
+        : rows.length > 0 && Object.keys(results).length > 0 && <Banner tone="ok" title={j('Nothing is stopped by the house rules')} />}
+      {rows.length > 0 && <p className="mt-2 mb-4 text-[13px]" data-testid="gate-apart"><Apart projects={rows.map((r) => r.p)} /></p>}
       <DataList rows={rows} rowKey={(r) => r.d.id} primaryHeader={tx('Project')}
         primary={({ p, d }) => <><p className="font-medium">{p.name}</p><p className="text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{[newest(p).length > 1 && chainName(j, p, streamOf(d)), d.label, d.fileName].filter(Boolean).join(' · ')}</p></>}
         columns={[

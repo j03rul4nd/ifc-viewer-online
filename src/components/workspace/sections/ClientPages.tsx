@@ -11,6 +11,7 @@ import { ArrowDown, ArrowUp, ChevronDown, ExternalLink, Monitor, Plus, Smartphon
 import type { SectionProps } from '../registry'
 import { Banner, Danger, Empty, Field, Head, Primary, Quiet, Toggle, inputClass, notifyNav } from '../ui'
 import { useTx, type Tx } from '../i18n'
+import { showsSamples } from '../sample-data'
 import ClientPageView, { statusLabel } from './ClientPageView'
 import { useScenes } from '../studio/useScenes'
 import type { FileScene } from '../../../lib/workspace/cde/file-scenes'
@@ -350,7 +351,7 @@ export default function ClientPages({ data, actions }: SectionProps) {
   const [path, setPath] = useState(() => (typeof location !== 'undefined' ? location.pathname : ''))
   useEffect(() => { const on = () => setPath(location.pathname); addEventListener('popstate', on); return () => removeEventListener('popstate', on) }, [])
   const viewSlug = slugFromPreviewPath(path)
-  const { scenes } = useScenes(data.projects.length > 0)
+  const { scenes } = useScenes(showsSamples(data))
 
   const pages = usePages()
   const [selected, setSelected] = useState<string>(() => pages[0]?.id ?? '')

@@ -1,7 +1,8 @@
 // "Its story", beside the element that is being looked at. It opens in a panel
 // at the side, over nothing that moves: the camera stays where it is.
 
-import { lazy, Suspense, useState } from 'react'
+import { Suspense, useState } from 'react'
+import { page } from '../../../page'
 import { History } from 'lucide-react'
 import { originStream, type Issue } from '../../../../../lib/workspace/issues/model'
 import { officialStreams } from '../../../../../lib/workspace/projects/lines'
@@ -10,7 +11,7 @@ import { idsIn, streamsOf } from '../../../../../lib/workspace/round-clash/pairs
 import type { Look } from '../view'
 import { useH } from './strings'
 
-const StoryPanel = lazy(() => import('./StoryPanel'))
+const StoryPanel = page(() => import('./StoryPanel'))
 
 /** For one element, by the version it is pressed in. */
 export function StoryButton({ project, d, g, unseen, className = '' }: { project: Project; d: Delivery; g: string; /** Nobody says that it is in that version. */ unseen?: true; className?: string }) {

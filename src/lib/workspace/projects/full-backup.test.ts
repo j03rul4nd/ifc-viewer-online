@@ -38,6 +38,16 @@ describe('full backup', () => {
     expect({ ...localStorage }).toEqual(after)
     expect([loadProjects().length, JSON.parse(after['ifc:workspace-work:v1']).length, JSON.parse(after['ifc:workspace-file-scenes:v1'])[0].name]).toEqual([1, 1, 'Tower'])
   })
+  it('remembers when each message was copied: "no answer in 10 days" is true on the other computer too', async () => {
+    const { copiedOf, joinCopied, readCopied, took } = await import('../round-send/copied'), known = new Set(['d1'])
+    took('d1', 'Marta', 'message', '2026-12-10T10:00:00.000Z'); took('d9', 'Eva', 'mail', '2026-12-11T10:00:00.000Z')
+    const out = JSON.parse(JSON.stringify(copiedOf(['d1', 'd2'])))
+    expect(Object.keys(out)).toEqual(['d1'])
+    took('d1', 'Marta', 'mail', '2026-12-20T10:00:00.000Z')
+    joinCopied(readCopied({ ...out, d5: { x: { at: 'z', how: 'message' } }, d1: { ...out.d1, 'pedro ruiz': { at: '2026-12-09T10:00:00.000Z', how: 'bcf' }, bad: { at: 3 } } }, known))
+    expect(copiedOf(['d1', 'd5', 'd9'])).toEqual({ d1: { [Object.keys(out.d1)[0]]: { at: '2026-12-20T10:00:00.000Z', how: 'mail' }, 'pedro ruiz': { at: '2026-12-09T10:00:00.000Z', how: 'bcf' } }, d9: expect.anything() })
+    expect(readCopied('nope', known)).toEqual({})
+  })
   it('a file this browser no longer has is named when the copy is made and when it is opened, and is not counted', async () => {
     const { store, id } = await here(), [more, gone] = addFile((await store.load())!, null, { name: 'gone.ifc', size: 9, by: 'me' })
     await store.save(more)

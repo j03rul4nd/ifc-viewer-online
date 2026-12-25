@@ -295,6 +295,7 @@
   "Close-out report for the client": "クライアント向けの完了報告書",
   "Closed": "クローズ",
   "Cloud job workers and file storage": "クラウドジョブのワーカーとファイル保存",
+  "Check a folder": "フォルダーをチェック",
   "Cloud jobs": "クラウドジョブ",
   "Cloud jobs are paused until your plan renews or you top up. Browser tools keep working.": "プランの更新またはチャージまで、クラウドジョブは一時停止します。ブラウザーのツールは引き続き使えます。",
   "Cloud jobs handle what a browser can't: fixing a model and giving you a clean IFC, validating files over 200 MB, clash detection and deep geometry tests.": "クラウドジョブはブラウザーでできないことを行います：モデルを修正してクリーンな IFC を返す、200 MB を超えるファイルの検証、干渉チェック、詳細な形状テスト。",
@@ -2478,5 +2479,7 @@
   "Start setup": "セットアップを開始",
   "Versions checked": "チェックしたバージョン",
   "Welcome back — {{n}} days since your last check": "おかえりなさい — 前回のチェックから {{n}} 日",
-  "Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.": "プロジェクト、スコア、クレジットはそのままです。最新バージョンを追加すると、前回と比較されます。"
+  "Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.": "プロジェクト、スコア、クレジットはそのままです。最新バージョンを追加すると、前回と比較されます。",
+  "This part has not arrived: there may be no network. What you saved is still in this browser.": "この部分を読み込めませんでした。通信できない状態かもしれません。保存した内容はこのブラウザーに残っています。",
+  "Reload the page": "ページを再読み込み"
 }

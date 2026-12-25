@@ -295,6 +295,7 @@
   "Close-out report for the client": "Informe de cierre para el cliente",
   "Closed": "Cerrada",
   "Cloud job workers and file storage": "Workers de trabajos en la nube y almacenamiento de archivos",
+  "Check a folder": "Comprobar una carpeta",
   "Cloud jobs": "Trabajos en la nube",
   "Cloud jobs are paused until your plan renews or you top up. Browser tools keep working.": "Los trabajos en la nube están en pausa hasta que se renueve tu plan o recargues. Las herramientas del navegador siguen funcionando.",
   "Cloud jobs handle what a browser can't: fixing a model and giving you a clean IFC, validating files over 200 MB, clash detection and deep geometry tests.": "Los trabajos en la nube hacen lo que un navegador no puede: arreglar un modelo y devolverte un IFC limpio, validar archivos de más de 200 MB, detectar colisiones y hacer pruebas de geometría a fondo.",
@@ -2478,5 +2479,7 @@
   "Start setup": "Empezar la configuración",
   "Versions checked": "Versiones comprobadas",
   "Welcome back — {{n}} days since your last check": "Bienvenido de nuevo — {{n}} días desde tu última comprobación",
-  "Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.": "Tus proyectos, puntuaciones y créditos siguen donde los dejaste. Añade la última versión y se compara con la anterior."
+  "Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.": "Tus proyectos, puntuaciones y créditos siguen donde los dejaste. Añade la última versión y se compara con la anterior.",
+  "This part has not arrived: there may be no network. What you saved is still in this browser.": "Esta parte no ha llegado: puede que no haya conexión. Lo que guardaste sigue en este navegador.",
+  "Reload the page": "Recargar la página"
 }

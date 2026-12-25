@@ -1,7 +1,8 @@
 // One delivery: does it meet what the project asks, what failed and where,
 // and the file itself (kept in Files) to open in 3D or download.
 
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
+import { page } from '../../page'
 import { useTranslation } from 'react-i18next'
 import { issueMessage } from '../../../../lib/issue-message'
 import { Danger, Dialog, Field, Primary, Quiet, inputClass, fmtInt, scoreColor } from '../../ui'
@@ -27,7 +28,7 @@ import { isSiteOn } from '../../../../lib/evidence/flag'
 import { dropSiteModels } from '../../../../lib/evidence/store'
 import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
 
-const InSets = lazy(() => import('../site/InSets'))
+const InSets = page(() => import('../site/InSets'))
 
 export function VerdictLine({ project, d }: { project: Project; d: Delivery }) {
   const j = useJ()

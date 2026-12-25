@@ -2,16 +2,16 @@
 // Favourites (pinned first) and recents in the desktop sidebar. Everything lives in this browser (lib/workspace/quick-access).
 
 import { Star, Clock, FileText, FolderKanban } from 'lucide-react'
-import { MAIN_NAV, ROUND_NAV, SECTIONS, forRound } from '../registry'
+import { MAIN_NAV, ROUND_NAV, SECTIONS, forOwn, forRound } from '../registry'
 import { useTx, type Tx } from '../i18n'
 import type { QuickEntry, QuickRef } from '../../../lib/workspace/quick-access'
 import { useProjects } from '../../../lib/workspace/projects/store'
 import type { QuickState } from './useQuickAccess'
 import { entryTarget, runTarget, type Runner } from './run'
 
-/** The label a person reads for a stored entry (sections follow the language). */
-export function entryLabel(e: QuickEntry, tx: Tx, round = false): string {
-  if (e.kind === 'section') { const s = SECTIONS.find((x) => x.id === e.id); return s ? tx((round ? forRound(s) : s).label) : e.label }
+/** The label a person reads for a stored entry (sections follow the language, and what they are called next to one's own projects). */
+export function entryLabel(e: QuickEntry, tx: Tx, round = false, own = false): string {
+  if (e.kind === 'section') { const s = SECTIONS.find((x) => x.id === e.id); return s ? tx((round ? (own ? forOwn(forRound(s), true)[0] : forRound(s)) : s).label) : e.label }
   return e.label
 }
 
@@ -61,7 +61,7 @@ export function QuickAccessNav({ quick, runner, allowed, round }: { quick: Quick
     <li key={e.key} className="group flex items-center">
       <button type="button" onClick={() => runTarget(entryTarget(e), runner)}
         className="flex-1 min-w-0 h-[40px] sm:h-[32px] px-2.5 flex items-center gap-2.5 rounded-[7px] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]">
-        <EntryIcon e={e} size={14} /><span className="truncate">{entryLabel(e, tx, round)}</span>
+        <EntryIcon e={e} size={14} /><span className="truncate">{entryLabel(e, tx, round, real.some((p) => !p.example))}</span>
       </button>
     </li>
   )
