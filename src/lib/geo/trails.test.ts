@@ -86,5 +86,7 @@ describe('woods by region', () => {
   it('buries the Sea of Japan side in snow and leaves the rest as it was', () => {
     expect(deepSnow(42.86, 140.69)).toBe(1); expect(deepSnow(42.58, 1.65)).toBe(0)
     expect(winterSnowLineM(42.86, 140.69)).toBe(0)
+    // The dry side keeps its ordinary houses: a hill west of Tokyo is no snow country.
+    expect(deepSnow(35.63, 139.24)).toBeLessThan(0.3)
   })
 })

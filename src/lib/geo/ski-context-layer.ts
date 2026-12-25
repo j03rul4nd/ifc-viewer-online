@@ -82,7 +82,7 @@ export interface SkiMapLayer {
   setWinter(on: boolean | null): void
   setOverlay(share: number): void
   /** `tint`: what the look does to the map's paint; the trees take it too. */
-  setLight(toSun: THREE.Vector3, key: string, tint?: string): void
+  setLight(toSun: THREE.Vector3, key: string, tint?: string, glow?: number): void
   /** The painted map's water colour (sRGB), so lakes freeze. */
   setWaterColor(hex: string | null, wood?: string | null): void
   /** After the map's root moved. */
@@ -353,11 +353,14 @@ export function createSkiMapLayer(): SkiMapLayer {
 
     setWinter(on) { winterAsked = on; applyWinter() },
     setOverlay(share) { SKI_GROUND.uSkiOverlay.value = Math.min(1, Math.max(0, share)) },
-    setLight(toSun, keyColor, tint = '#ffffff') { // theme-allow-color: 3D scene material
-      lightSkiGround(toSun, keyColor); lightForest(toSun, tint)
-      // The lit runs go on as the look goes dark.
-      const c = new THREE.Color(tint), up = Math.min(1, Math.max(0, (Math.max(c.r, c.g, c.b) - 0.22) / 0.38))
-      SKI_GROUND.uSkiLamp.value = 1 - up * up * (3 - 2 * up)
+    setLight(toSun, keyColor, tint = '#ffffff', glow = 0) { // theme-allow-color: 3D scene material
+      // A dark map is darkened no further by its look, and the snow and the woods are no map:
+      // how dark it is, the lit windows know. The lamps of the runs go on with them.
+      const t = Math.min(1, Math.max(0, (glow - 0.4) / 0.5)), night = t * t * (3 - 2 * t)
+      SKI_GROUND.uSkiLamp.value = night
+      const wood = new THREE.Color(tint)
+      wood.r *= 1 - 0.80 * night; wood.g *= 1 - 0.76 * night; wood.b *= 1 - 0.66 * night
+      lightSkiGround(toSun, keyColor); lightForest(toSun, wood)
     },
     setWaterColor(hex, wood = null) {
       if (hex) SKI_GROUND.uSkiWater.value.set(hex); else SKI_GROUND.uSkiWater.value.setRGB(-1, -1, -1)

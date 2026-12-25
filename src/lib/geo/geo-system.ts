@@ -4291,7 +4291,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const alt = (sunNow().alt * Math.PI) / 180
     const toSun = new THREE.Vector3(Math.cos(alt) * Math.sin(az), Math.sin(alt), -Math.cos(alt) * Math.cos(az))
     setNatureLight(toSun, light.keyColor, light.sky.zenith)
-    skiLayer.setLight(toSun, light.keyColor, light.mapTint)
+    skiLayer.setLight(toSun, light.keyColor, light.mapTint, light.windowGlow)
     aimMountains(toSun)
     const paint = provider?.vector ? getSceneMapStyle(provider.vector.styleId).palette : null
     skiLayer.setWaterColor(paint?.water ?? null, paint?.wood ?? null)

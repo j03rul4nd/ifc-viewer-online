@@ -62,7 +62,7 @@ export function deepSnow(lat: number, lon: number): number {
   // The side of Japan the winter wind reaches first.
   if (lat > 35.5 && lat < 45.6 && lon > 135.8 && lon < 146) {
     const divide = lat > 41.4 ? 142.6 : 137.2 + (lat - 35.5) * 0.62
-    return Math.min(1, Math.max(0.35, (divide - lon) / 0.7 + 0.6))
+    return Math.min(1, Math.max(0.2, (divide - lon) / 0.7 + 0.6))
   }
   return 0
 }
