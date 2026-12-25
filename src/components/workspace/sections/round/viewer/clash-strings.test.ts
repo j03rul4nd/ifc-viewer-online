@@ -53,6 +53,8 @@ describe('words of the clashes', () => {
     expect(classText('es', 'IFCWALLSTANDARDCASE', 2)).toBe('muros'); expect(classText('es', 'IFCWALL', 'label')).toBe('muro'); expect(classText('fr', 'IFCLIGHTFIXTURE', 'label')).toBe('luminaire'); expect(classText('it', 'IFCSTAIR', 'label')).toBe('scala'); expect(classText('ca', 'IFCSTAIRFLIGHT', 'label')).toBe('escala'); expect(classText('en', 'IFCCURTAINWALL', 'label')).toBe('curtain wall'); expect(classText('es', 'IFCREACTORTHING', 'label')).toBe('IfcREACTORTHING'); expect(classText('ja', 'IfcBeam', 2)).toBe('梁')
     const tr = clashT('es')
     expect(sideText(run([side('', 'PRJ-ORG-ZZ-XX-M3-S-0001.ifc')]), 0, tr)).toBe('Estructura'); expect(sideText(run([side('', 'casa.ifc')]), 0, tr)).toBe('casa.ifc')
+    // Its file says it inside, and its name does not.
+    expect(sideText(run([{ ...side('', 'BW_FAC_RVT25_PHASE3.ifc'), t: 'A' }, side('S', 'x.ifc')]), 0, tr)).toBe('Arquitectura')
     expect(sideText(run([side('S', 'nave.ifc'), side('', 'PRJ-ORG-ZZ-XX-M3-S-0001.ifc')]), 0, tr)).toBe('nave.ifc')
     const two = [side('S', 'BW_STR_RVT25_PHASE4.ifc'), side('', 'BW_FAC_RVT25_PHASE4.ifc'), side('A~p2', 'BW_INT_RVT25_PHASE4.ifc')]
     expect([0, 1, 2].map((d) => sideText(run(two.map((x) => (x.stream ? x : { ...x, stream: 'A' }))), d, tr))).toEqual(['Estructura', 'Arquitectura · FAC', 'Arquitectura · INT'])

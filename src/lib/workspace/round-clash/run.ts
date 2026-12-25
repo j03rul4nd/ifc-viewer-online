@@ -18,6 +18,7 @@ import type { Seen } from './follow'
 import { joined } from './pairs'
 import { sameSigns } from './place'
 import type { ReadFile } from './read'
+import { chainDiscipline } from '../round/intake'
 import { keepClashRun } from './store'
 import { CLASH_RUN_VERSION, type ClashRun, type ClashSeat, type ClashSide } from './types'
 
@@ -106,7 +107,7 @@ export async function seatsFor(project: Project, l: readonly Delivery[], signal:
 export async function readAll(project: Project, versions: readonly Delivery[], say: Tell, signal: AbortSignal | undefined, look: readonly Delivery[] = versions): Promise<{ found: FoundFile[]; notChecked: ClashRun['notChecked']; seats: Awaited<ReturnType<typeof seatsFor>> }> {
   const notChecked: ClashRun['notChecked'] = [], found: FoundFile[] = []
   for (const d of versions) {
-    const side: ClashSide = { deliveryId: d.id, stream: streamOf(d), label: d.label, fileName: d.fileName }
+    const own = streamOf(d) ? 'X' : chainDiscipline(project), side: ClashSide = { deliveryId: d.id, stream: streamOf(d), label: d.label, fileName: d.fileName, ...(own !== 'X' ? { t: own } : {}) }
     const kept = await keptFile(d.fileId), blob = kept ? await localCdeStore.getBlob(kept.id) : null
     if (!blob) notChecked.push({ side, why: 'no-file' })
     else if (blob.size > MAX_FILE) notChecked.push({ side, why: 'too-big' })
