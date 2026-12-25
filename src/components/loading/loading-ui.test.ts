@@ -138,10 +138,16 @@ describe('elements left out of the 3D', () => {
   const loaded = (undrawn?: { unsupported: number[]; misplaced: number[] }): LoadJobView => job({
     status: 'loaded', resultId: 'm1', capabilities: settledCaps(), metrics: { ...FINISHED, ...(undrawn ? { undrawn } : {}) },
   })
-  const show = (j: LoadJobView): void => {
+  const show = (j: LoadJobView, notices = true): void => {
     act(() => { useLoadingStore.getState().setSnapshot(snapshot([j])); useLoadingStore.getState().openCenter() })
-    render(createElement(LoadingCenter, { anchor: 'toolbar' }))
+    render(createElement(LoadingCenter, { anchor: 'toolbar', notices }))
   }
+
+  it('stays out of embeds and client mode, where the Loading Center can still be open', () => {
+    show(loaded({ unsupported: [5], misplaced: [] }), false)
+    expect(document.body.textContent).toContain('Model loading')
+    expect(document.body.textContent).not.toContain('visible shape')
+  })
 
   it('says nothing when everything was drawn', () => {
     show(loaded())

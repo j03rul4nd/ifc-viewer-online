@@ -5,13 +5,16 @@
 // everything was drawn, and elements without a shape in the file are not counted
 // (the RULE_NO_GEOMETRY check reports those).
 
-import { useMemo, useState } from 'react'
+import { createContext, useContext, useMemo, useState } from 'react'
 import type { SpatialElement, SpatialNode, UndrawnElements } from '../../types'
 import { appBus } from '../../lib/event-bus'
 import { useLoadingT } from '../../i18n/hooks/namespaces'
 import { useValidationStore } from '../../stores/validationStore'
 import { ChevronIcon } from './glyphs'
 import { undrawnLine } from './undrawn-line'
+
+/** Whether this surface may carry the line: the full viewer, not an embed or client mode. */
+export const UndrawnNoticeAllowed = createContext(false)
 
 /** Rows shown per reason; a file with thousands must not build thousands of buttons. */
 const MAX_ROWS = 50
@@ -79,8 +82,9 @@ export function UndrawnNotice({ modelId, undrawn, startOpen = false }: { modelId
   // Follows the row until the user opens or closes the list by hand.
   const [byHand, setByHand] = useState<boolean | null>(null)
   const open = byHand ?? startOpen
+  const allowed = useContext(UndrawnNoticeAllowed)
   const line = undrawnLine(undrawn, t)
-  if (!line) return null
+  if (!line || !allowed) return null
   return (
     <div className="mt-1">
       <button
