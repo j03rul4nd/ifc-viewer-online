@@ -766,7 +766,8 @@ export function createSurfaceMaterial(
       // On what faces up only: the underside of a deck has no lamp over it.
       if (kind === 'asphalt') f = replaceChunk(f, 'emissivemap_fragment', /* glsl */ `
         #include <emissivemap_fragment>
-        totalEmissiveRadiance += ${STREET_GLOW_GLSL.replace('ALBEDO', 'surf.albedo')} * clamp(dot(normal, cross(vTanX, vTanY)), 0.0, 1.0) * lampPools(vCityW.xz);
+        // By day the lamps are off, and so is the sum of them.
+        if (uStreetGlow.r > 0.0) totalEmissiveRadiance += ${STREET_GLOW_GLSL.replace('ALBEDO', 'surf.albedo')} * clamp(dot(normal, cross(vTanX, vTanY)), 0.0, 1.0) * lampPools(vCityW.xz);
       `)
     }
 
