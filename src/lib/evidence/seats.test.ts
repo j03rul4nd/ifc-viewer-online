@@ -6,7 +6,7 @@ import type { Delivery, Project } from '../workspace/projects/model'
 import { strayOf, type FitFile, type Placing } from './fit'
 import type { Mark } from './fit-read'
 import { placedFacts, type Position } from './positions'
-import { inPlace, seatsOf, settled, suspects, type Seated } from './seats'
+import { inPlace, seatIn, seatsOf, settled, suspects, type Seated } from './seats'
 import type { SiteModel } from './store'
 
 const N: Placing = { dx: 0, dy: 0, dz: 0, turnDeg: 0, pivot: [0, 0] }, H = [0, 3.4, 6.6, 9.8], X = [0, 5.2, 10.9, 15.3, 21.7, 28.4], Y = [0, 6.1, 10.4, 17.8]
@@ -28,6 +28,16 @@ function seat(files: Record<string, FitFile[]>, said: Position[] = []): Seated &
   return { ...s, say: Object.fromEntries(s.seats.map((x) => [x.d.id, x.fit!.with < 0 ? 'measure' : x.fit!.say])) }
 }
 const at = (s: Seated, id: string): Seated['seats'][number] => s.seats.find((x) => x.d.id === id)!
+
+describe('one that is not of its real size', () => {
+  const tiny = (f: FitFile): FitFile => ({ ...f, marks: f.marks.map((m) => ({ ...m, x: m.x / 1000, y: m.y / 1000, z: m.z / 1000, l: m.l / 1000, w: m.w / 1000, h: m.h / 1000 })), box: f.box!.map((v) => v / 1000) as FitFile['box'], heights: f.heights.map((z) => z / 1000) })
+  it('is the one that is named, and not the ones it was compared with', () => {
+    const s = seat({ A: [ARC], S: [STR], P: [tiny(STR)] }); expect(s.seats.map((x) => [x.d.id, seatIn(x, undefined).odd])).toEqual([['A1', undefined], ['S1', undefined], ['P1', 'P1']])
+    // Also when it is the first, and when somebody had said that the version before was in its place.
+    expect([...new Set(seat({ A: [tiny(ARC)], S: [STR] }).seats.flatMap((x) => seatIn(x, undefined).odd ?? []))]).toEqual(['A1'])
+    const said = seat({ A: [ARC], S: [STR], P: [STR, tiny(STR)] }, [{ ...N, stream: 'P', from: 'P1', why: 'seen', by: 'Clara', at: '2026-12-01' } as unknown as Position]); expect([at(said, 'P2').fit!.say, seatIn(at(said, 'P2'), at(said, 'P2').position ?? undefined).odd]).toEqual(['units', 'P2'])
+  })
+})
 
 describe('one of them moved whole since the version before', () => {
   it('is the one out of place, also when it is the biggest, and it is known since when', () => {

@@ -54,7 +54,7 @@ import { clashes } from './clash/session'
 import { session, useLines } from './session'
 import { form, many, useR } from './strings'
 import { tallyOf } from './review/list'
-import { asksOf, ORDER, whyOf } from './today'
+import { asksOf, ORDER, whyOf, togetherOf } from './today'
 import { roundPath } from './view'
 import { isSiteOn } from '../../../../lib/evidence/flag'
 import { fitsPath } from '../site/path'
@@ -150,7 +150,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
   const tasks = tasksOf(work.items, project.id).filter(openTask), lateTasks = tasks.filter((i) => isLate(i, work.today)).length
   const newer = newerRules(project.check, useRuleSets()), takes = !project.archived && !project.example && can('version.upload')
   const versions = [...reads.versions].filter((v) => v.project.id === project.id).sort((a, b) => rank(a) - rank(b) || Number(!!b.fresh) - Number(!!a.fresh) || b.d.at.localeCompare(a.d.at)), asks = !project.archived && versions.some((v) => whyOf(v) && whyOf(v) !== 'compare')
-  const shown = project.deliveries.find((d) => d.id === look)
+  const shown = project.deliveries.find((d) => d.id === look), both = togetherOf(versions)
 
   // In the address, so Back from a task returns to where it was opened from.
   const open = useCallback((t: Sub | null): void => {
@@ -240,6 +240,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
         {siteOn && <SiteLine project={project} at="top" />}
         <RoundMarks project={project} onMarks={setMarks} />
         <section aria-label={r('Disciplines')}>
+          {both.twice > 0 && <p data-testid="decisions-together" className="mb-2 text-[13.5px] text-[var(--text-dim)]">{many(r('{{n}} decision in all/{{n}} decisions in all'), both.left, lang)}</p>}
           {versions.length > 0 && <ul className="border-t border-[var(--border)]" data-testid="disciplines">{versions.map((v, i) => <Discipline key={v.d.id} v={v} above={versions.slice(0, i)} first={i === 0 && !project.archived} />)}</ul>}
           {reading && <div className="mt-3"><Skeleton rows={versions.length ? 1 : 2} /></div>}
           {!reading && clashes && <Clashes p={project} c={clashes} />}

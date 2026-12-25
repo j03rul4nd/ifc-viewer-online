@@ -115,6 +115,10 @@ export async function readAll(project: Project, versions: readonly Delivery[], s
 
   const seats = await seatsFor(project, look.filter((d) => found.some((f) => f.side.deliveryId === d.id)), signal, (f, name) => say({ step: 'read', pct: Math.round(f * SEATS), name })), start = seats ? SEATS : 0
 
+  // A model a thousand times smaller is all in one point, and there everything crosses everything and is drawn twice.
+  const odd = new Set([...(seats?.values() ?? [])].flatMap((s) => s.odd ?? []))
+  for (const f of [...found]) if (odd.has(f.side.deliveryId)) { notChecked.push({ side: f.side, why: 'units' }); found.splice(found.indexOf(f), 1) }
+
   // The small ones first: one that is too big must not leave the others without room.
   const order = [...found].sort((p, q) => p.blob.size - q.blob.size), bytes = order.reduce((n, f) => n + f.blob.size, 0) || 1
   let done = 0, room = MAX_FLOATS
@@ -149,7 +153,7 @@ export async function runRoundClash(i: {
   const arrived = arrivedIn(i.project, i.deliveryId, sides)
   let placed: ReadFile[] | undefined
   let clashes: ClashRun['clashes'] = [], causes: ClashRun['causes'] = [], total = 0, byDesign: ClashRun['byDesign'], apart: ClashRun['apart']
-  const seated = seats && sides.map((s): ClashSeat => { const { withId, ...x } = seats.get(s.deliveryId) ?? { ok: false, say: 'unknown' as const, withId: undefined }, w = sides.findIndex((y) => y.deliveryId === withId); return { ...x, ...(w >= 0 ? { with: w } : {}) } }), places = sides.map((_, d) => seated?.[d].p)
+  const seated = seats && sides.map((s): ClashSeat => { const { withId, odd: _odd, ...x } = seats.get(s.deliveryId) ?? { ok: false, say: 'unknown' as const, withId: undefined, odd: undefined }, w = sides.findIndex((y) => y.deliveryId === withId); return { ...x, ...(w >= 0 ? { with: w } : {}) } }), places = sides.map((_, d) => seated?.[d].p)
   if (read.length) {
     say({ step: 'cross', pct: 0 })
     const files = read.map((f) => f.file)
