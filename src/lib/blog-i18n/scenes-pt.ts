@@ -66,5 +66,6 @@ registerSceneCopy('pt', {
   app: {
     'ifc-clear-height-under-duct': ["Altura livre: clique no piso", "Um clique no piso sob um duto mede 2,65 m de altura livre; outro clique ao lado chega à laje, a 3,90 m.", "Térreo do nosso modelo de referência Poblenou, em corte. A medida para no primeiro elemento acima: o duto a 2,65 m, a laje a 3,90 m."],
     'ifc-bcf-issue-back-to-view': ["Um apontamento BCF traz a vista de volta", "Ao abrir a vista de um apontamento BCF, a câmera vai do edifício inteiro até o duto do térreo, com a medida de 2,65 m.", "O apontamento é um exemplo criado para este vídeo e os 2,70 m pedidos não são uma norma; os 2,65 m foram medidos no nosso modelo Poblenou. O visualizador gratuito lê e grava BCF 2.1 e 3.0."],
+    'ifc-steel-profile-row-to-pieces': ["Da linha de aço às peças", "Ao clicar em HEA300 na tabela de aço ficam visíveis só os 18 pilares, 9,5 t.", "Pavilhão de aço de demonstração, 32,8 t no total. Cada linha da tabela mostra as suas peças em 3D, para conferir um perfil antes de orçar."],
   },
 })

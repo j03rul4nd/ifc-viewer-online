@@ -66,5 +66,6 @@ registerSceneCopy('ca', {
   app: {
     'ifc-clear-height-under-duct': ["Alçada lliure: fes clic al terra", "Un clic al terra sota un conducte mesura 2,65 m d’alçada lliure; un altre clic al costat arriba a la llosa, a 3,90 m.", "Planta baixa del nostre model de referència Poblenou, en secció. La mesura s'atura en el primer element de sobre: el conducte a 2,65 m, la llosa a 3,90 m."],
     'ifc-bcf-issue-back-to-view': ["Una incidència BCF recupera la vista", "En obrir la vista d'una incidència BCF, la càmera va de l'edifici sencer al conducte de la planta baixa, amb la mesura de 2,65 m.", "La incidència és un exemple creat per a aquest vídeo i els 2,70 m que demana no són una normativa; els 2,65 m estan mesurats al nostre model Poblenou. El visor gratuït llegeix i escriu BCF 2.1 i 3.0."],
+    'ifc-steel-profile-row-to-pieces': ["De la fila d'acer a les peces", "En fer clic a HEA300 a la taula d'acer queden a la vista els 18 pilars, 9,5 t.", "Nau d'acer de demostració, 32,8 t en total. Cada fila de la taula mostra les seves peces en 3D: així comproves un perfil abans de pressupostar."],
   },
 })
