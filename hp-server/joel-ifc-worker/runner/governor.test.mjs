@@ -64,7 +64,7 @@ let cfg
 beforeEach(() => {
   cfg = { ...config({ JOBS_URL: 'https://jobs.test', RUNNER_TOKEN: 't'.repeat(32) }), workDir: mkdtempSync(join(tmpdir(), 'runner-')) }
 })
-const okConvert = async (_in, out) => { writeFileSync(out, Buffer.alloc(123)); return { ok: true, ms: 5 } }
+const okConvert = async (_in, out) => { writeFileSync(out, Buffer.alloc(123)); return { ok: true, ms: 5, revision: 3 } }
 
 describe('runOnce', () => {
   it('claim 204 → idle', async () => {
@@ -81,6 +81,7 @@ describe('runOnce', () => {
     const put = f.calls[2]
     expect(put.headers['content-type']).toBe('application/octet-stream')
     expect(put.body.length).toBe(123)
+    expect(JSON.parse(f.calls[3].body)).toEqual({ revision: 3 })
     expect(readdirSync(cfg.workDir)).toEqual([])
   })
 

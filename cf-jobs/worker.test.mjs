@@ -710,3 +710,18 @@ test('the migration takes the previous schema to the current one', () => {
   assert.deepEqual(indexes(old), indexes(now_))
   assert.equal(old.prepare("SELECT pressure FROM jobs WHERE id='j'").get().pressure, 0)
 })
+
+test('a converted model says which converter revision made it; an older runner says nothing', async () => {
+  const revisionOf = async (user, body) => {
+    const id = (await deliver(user, 'large_frag', ifc())).create.jobId
+    assert.equal((await runner('claim')).body.jobId, id)
+    env.BUCKET.objects.set(`out/${id}/model.frag`, 'frag')
+    assert.equal((await runner(`${id}/done`, body)).status, 200)
+    const one = await (await call('GET', `/v1/jobs/${id}`, { user })).json()
+    const { jobs } = await (await call('GET', '/v1/jobs', { user })).json()
+    assert.deepEqual(jobs.find((j) => j.id === id).files, one.files)
+    return one.files[0].revision
+  }
+  assert.equal(await revisionOf('user_admin', { revision: 3 }), 3)
+  for (const body of [undefined, {}, { revision: '3' }, { revision: -1 }, null]) assert.equal(await revisionOf('user_admin', body), null)
+})

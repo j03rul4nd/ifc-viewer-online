@@ -39,6 +39,10 @@ Answers of `POST /v1/jobs` when a job is refused:
 plus `company: true` when the count is the company's, or null when the caller is not
 counted by month).
 
+A converted model carries in `files[].revision` the `CONVERTER_REVISION` it was made with
+(`src/lib/ifc-importer-classes.ts`), or null when the runner did not say, before revision 3.
+Below the site's current one, converting the IFC again gives a more complete model.
+
 ## Who has paid
 
 `entitlement.js` asks `ENTITLEMENT_URL` (ifc-cloud-api `GET /entitlement`) with the caller's

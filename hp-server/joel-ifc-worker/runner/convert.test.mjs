@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { convertFile, diskReader } from './convert.mjs'
+import { CONVERTER_REVISION } from './engine.mjs'
 
 const dir = mkdtempSync(join(tmpdir(), 'convert-'))
 afterAll(() => rmSync(dir, { recursive: true, force: true }))
@@ -30,7 +31,7 @@ describe('conversion', () => {
     const model = fileURLToPath(new URL('../../../public/Ifc2x3_Duplex_Architecture.ifc', import.meta.url))
     const out = join(dir, 'model.frag')
     const r = await convertFile(model, out)
-    expect(r).toMatchObject({ ok: true, schema: 'IFC2X3', inBytes: statSync(model).size, outBytes: readFileSync(out).length })
+    expect(r).toMatchObject({ ok: true, revision: CONVERTER_REVISION, schema: 'IFC2X3', inBytes: statSync(model).size, outBytes: readFileSync(out).length })
     expect(r.outBytes).toBeGreaterThan(100_000)
   }, 60_000)
 

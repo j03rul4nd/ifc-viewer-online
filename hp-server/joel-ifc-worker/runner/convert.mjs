@@ -6,7 +6,7 @@
 //
 // Run as a child process (index.mjs does it, so an OOM kills only the child):
 //   node --max-old-space-size=2000 convert.mjs <in.ifc> <out.frag>
-// Prints one JSON line {ok, inBytes, outBytes, ms, peakRssMb} on success.
+// Prints one JSON line {ok, revision, inBytes, outBytes, ms, peakRssMb} on success.
 
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs'
 import { open, writeFile } from 'node:fs/promises'
@@ -65,7 +65,7 @@ export async function convertFile(inPath, outPath) {
   const head = await checkIfcFile(inPath)
   if (!head.ok) return head
   // Loaded here: index.mjs imports this file only for the header check, with little memory.
-  const { convertIfc } = await import('./engine.mjs')
+  const { convertIfc, CONVERTER_REVISION } = await import('./engine.mjs')
   const fd = openSync(inPath, 'r')
   try {
     const file = diskReader(fd)
@@ -73,7 +73,7 @@ export async function convertFile(inPath, outPath) {
     const frag = await convertIfc(file, basename(inPath))
     await writeFile(outPath, frag)
     const peakRssMb = Math.round(process.resourceUsage().maxRSS / 1024)
-    return { ok: true, schema: head.schema, inBytes, outBytes: frag.length, ms: Date.now() - t0, peakRssMb }
+    return { ok: true, revision: CONVERTER_REVISION, schema: head.schema, inBytes, outBytes: frag.length, ms: Date.now() - t0, peakRssMb }
   } finally { closeSync(fd) }
 }
 

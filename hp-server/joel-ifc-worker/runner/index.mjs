@@ -12,7 +12,8 @@
 // Contract (cf-jobs/worker.js runnerRoute):
 //   POST /v1/runner/claim           → 204 | {jobId, inUrl, outUrl, maxOutBytes}
 //   POST /v1/runner/<id>/heartbeat  → {ok}
-//   POST /v1/runner/<id>/done       → {ok, shareId}   (worker HEADs the object)
+//   POST /v1/runner/<id>/done {revision} → {ok, shareId}   (worker HEADs the object;
+//                                          revision = CONVERTER_REVISION of src/lib)
 //   POST /v1/runner/<id>/fail {errorKind}  host_pressure → requeued with a pause, no
 //                                          attempt, a few times at most; oom|timeout → retried once; else failed
 
@@ -182,9 +183,9 @@ export async function runOnce(deps) {
       body: await readFile(outPath),
     })
     if (!put.ok) throw new JobError('upload_failed')
-    const fin = await api(`${id}/done`)
+    const fin = await api(`${id}/done`, { revision: r.revision })
     if (!fin.ok) { log(`done ${fin.status}`); return 'error' }
-    log(`job ${job.jobId} done ${size} B in ${r.ms ?? '?'} ms, peak ${r.peakRssMb ?? '?'} MB`)
+    log(`job ${job.jobId} done ${size} B in ${r.ms ?? '?'} ms, peak ${r.peakRssMb ?? '?'} MB, revision ${r.revision ?? '?'}`)
     return 'done'
   } catch (e) {
     const kind = e instanceof JobError ? e.kind : 'runner_error'

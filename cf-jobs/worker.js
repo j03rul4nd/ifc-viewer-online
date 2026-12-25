@@ -524,7 +524,7 @@ async function completeJob(request, env, claims, id) {
 const publicJob = (j) => ({
   id: j.id, kind: j.kind, status: j.status, tier: j.tier, createdAt: j.created_at, expiresAt: j.expires_at,
   shareId: j.status === 'done' ? j.share_id : null, opens: j.opens, errorKind: j.error_kind,
-  files: parseFiles(j).map((f) => ({ role: f.role, name: f.name, bytes: f.bytes })),
+  files: parseFiles(j).map((f) => ({ role: f.role, name: f.name, bytes: f.bytes, ...(f.role === 'frag' ? { revision: f.revision ?? null } : {}) })),
 })
 
 const fragKey = (id) => `out/${id}/model.frag`
@@ -581,9 +581,13 @@ async function runnerRoute(request, env, parts) {
       await deleteKeys(env, [...inFiles, { key: outKey }])
       return json(request, { error: 'bad_output' }, 400)
     }
+    let body = {}
+    try { body = await request.json() } catch { /* a runner from before revisions */ }
+    // CONVERTER_REVISION (src/lib/ifc-importer-classes.ts) the model was made with; null = not said, so an old one.
+    const revision = Number.isInteger(body?.revision) && body.revision > 0 ? body.revision : null
     const shareId = randomId(16)
     const expires = now + shareDays(env, job.tier) * DAY
-    const files = [{ role: 'frag', name: fragName(inFiles.find((f) => f.role === 'ifc_in')?.name), bytes: head.size, type: 'application/octet-stream', key: outKey }]
+    const files = [{ role: 'frag', revision, name: fragName(inFiles.find((f) => f.role === 'ifc_in')?.name), bytes: head.size, type: 'application/octet-stream', key: outKey }]
     await env.DB.prepare("UPDATE jobs SET status='done', share_id=?, expires_at=?, out_bytes=?, in_bytes=0, files=?, lease_until=NULL, updated_at=? WHERE id=?")
       .bind(shareId, expires, head.size, JSON.stringify(files), now, id).run()
     await deleteKeys(env, inFiles)
