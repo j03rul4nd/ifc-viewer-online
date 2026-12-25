@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { outagesOf, type Connector, type Joined } from './connectors'
-import { bothTexts, byPlace, isNight, nightOf, offOf, outOn, writtenOf, type ShownPhoto } from './report'
+import { bothTexts, byPlace, isNight, nightOf, offOf, outOn, signedBy, writtenOf, type ShownPhoto } from './report'
 import type { Row } from './rows'
 
 const p = (id: string, level: string | null, place: string | null = null): ShownPhoto => ({ id, at: null, note: '', level, place, placed: false })
@@ -66,4 +66,19 @@ describe('what was out of service', () => {
 })
 it('on the plan without a name, and not known where, are two different things', () => {
   expect(byPlace([p('a', 'hall'), { ...p('b', 'hall'), placed: true }, p('c', 'hall')], ['hall']).map((g) => [g.placed, g.photos.map((x) => x.id)])).toEqual([[false, ['a', 'c']], [true, ['b']]])
+})
+
+describe('who signs the report', () => {
+  const line = (id: string, by: string, set: object, o = {}): object => ({ id, at: id, by, from: 'person', set, ...o }), row = (photo: string, ...said: object[]): Row => ({ v: 1, id: `vi:${photo}`, projectId: 'p', kind: 'visit', said }) as Row
+  const of = (...said: object[]): string => signedBy([row('a', line('0', '', { photo: 'a' }), ...said)], new Set(['a']))
+  it('the ones who wrote it, and nobody else: not who takes a photo off, not who opens it', () => {
+    expect(of(line('1', 'Salma R.', { text: 'Sealed' }))).toBe('Salma R.'); expect(of()).toBe('')
+    expect(of(line('1', 'Salma R.', { text: 'Sealed' }), line('2', 'Omar T.', { off: true }))).toBe('Salma R.')
+    expect(of(line('1', 'Salma R.', { text: 'Sealed' }), line('2', 'Omar T.', { text: 'Sealed and dry', after: ['1'] }))).toBe('Salma R., Omar T.')
+    expect(signedBy([row('b', line('1', 'Salma R.', { photo: 'b', text: 'x' }))], new Set(['a']))).toBe('')
+  })
+  it('the name that somebody gave goes first, and it can be taken back', () => {
+    expect(of(line('1', 'Salma R.', { text: 'Sealed' }), line('2', 'Salma R.', { sign: ' Salma Ríos ' }), line('3', 'Omar T.', { text: 'Dry' }))).toBe('Salma Ríos')
+    expect(of(line('1', 'Salma R.', { text: 'Sealed' }), line('2', 'Omar T.', { sign: 'Omar T.' }, { undone: 'x' }))).toBe('Salma R.')
+  })
 })
