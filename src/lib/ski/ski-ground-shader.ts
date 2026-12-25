@@ -14,6 +14,8 @@
 
 import * as THREE from 'three'
 import type { Steps } from '../geo/steps'
+import { MOUNTAIN, MOUNTAIN_PARS } from '../geo/mountain-relief'
+import { FOREST, FOREST_PARS, readyForest } from '../geo/forest-shader'
 import { FAR_M, type PisteField } from './piste-field'
 
 export const MAX_SKI_COLORS = 24
@@ -51,6 +53,8 @@ export const SKI_GROUND = {
   uSkiEast: { value: new THREE.Vector2(1, 0) },
   /** The painted map's water, to freeze it. */
   uSkiWater: { value: new THREE.Color(-1, -1, -1) },
+  /** And its woods: past the lifts nobody asked for their outlines, and the map still knows them. */
+  uSkiWood: { value: new THREE.Color(-1, -1, -1) },
 }
 
 /** Counts up when the code has to go in or out of the materials. */
@@ -71,6 +75,8 @@ function snowLift(renderer: { toneMapping?: THREE.ToneMapping } | undefined): st
 }
 
 const PARS = /* glsl */ `
+${MOUNTAIN_PARS}
+${FOREST_PARS}
 uniform mat4 uSkiBox;
 uniform sampler2D uSkiDist;
 uniform sampler2D uSkiCls;
@@ -86,6 +92,7 @@ uniform vec3 uSkiSun;
 uniform vec3 uSkiKey;
 uniform vec2 uSkiEast;
 uniform vec3 uSkiWater;
+uniform vec3 uSkiWood;
 float skiHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 float skiNoise( vec2 p ) {
 	vec2 i = floor( p ), f = fract( p );
@@ -94,10 +101,14 @@ float skiNoise( vec2 p ) {
 }
 // Light on snow: never white all over, or the relief is gone. The shade is the sky's blue.
 // Against level ground and not against the sun itself: a winter sun is low all day, and
-// an eye (or a camera) opens up for that until the level snow is white.
-vec3 skiLit( vec3 n ) {
-	float d = dot( n, uSkiSun ) / max( 0.22, uSkiSun.y );
-	return mix( vec3( 0.36, 0.48, 0.72 ), vec3( 0.985, 0.985, 0.985 ) * mix( vec3( 1.0 ), uSkiKey, 0.14 ), smoothstep( -0.35, 1.22, d ) );
+// an eye (or a camera) opens up for that. Level snow stays short of white, so that a face
+// turned to the sun still has somewhere to go.
+vec3 skiLit( vec3 n, float sunny ) {
+	vec3 to = normalize( uSkiSun + vec3( 0.0, 0.24, 0.0 ) );
+	float d = dot( n, to ) / to.y;
+	d = mix( min( d * 0.62, 0.48 ), d, sunny );
+	vec3 c = mix( vec3( 0.30, 0.415, 0.66 ), vec3( 0.80, 0.835, 0.89 ), smoothstep( -0.10, 1.0, d ) );
+	return mix( c, vec3( 0.985, 0.978, 0.962 ) * mix( vec3( 1.0 ), uSkiKey, 0.08 ), smoothstep( 0.90, 2.1, d ) );
 }
 // A look dims and warms the map's paint. Snow keeps its white by day and is as dark as the rest at night.
 vec3 skiTint( vec3 tint ) {
@@ -109,7 +120,8 @@ vec3 skiTint( vec3 tint ) {
 vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBase ) {
 	vec3 q = ( uSkiBox * vec4( world, 1.0 ) ).xyz;
 	vec2 m = q.xy;
-	float mpp = max( 1e-3, length( fwidth( m ) ) * 0.71 );
+	vec2 gx = dFdx( m ), gy = dFdy( m );
+	float mpp = max( 1e-3, length( abs( gx ) + abs( gy ) ) * 0.71 );
 	vec2 fuv = ( m - uSkiFieldAt.xy ) * uSkiFieldAt.zw, ruv = ( m - uSkiReliefAt.xy ) * uSkiReliefAt.zw;
 	vec4 in4 = vec4( step( vec2( 0.002 ), fuv ), step( fuv, vec2( 0.998 ) ) );
 	float box = in4.x * in4.y * in4.z * in4.w;
@@ -117,6 +129,12 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 	vec3 n = vec3( rel.x * 2.0 - 1.0, 0.0, rel.y * 2.0 - 1.0 );
 	n.y = sqrt( max( 0.05, 1.0 - dot( n, n ) ) );
 	n = vec3( n.x * uSkiEast.x - n.z * uSkiEast.y, n.y, n.x * uSkiEast.y + n.z * uSkiEast.x );
+	n = mtnNormal( world, n );
+	#ifdef SKI_LEVEL
+	// A deck: the ground under it is a river's bed.
+	n = vec3( 0.0, 1.0, 0.0 );
+	#endif
+	float sunny = mtnSun( world );
 	float broad = skiNoise( m / 70.0 ), mid = skiNoise( m / 19.0 );
 	float speck = broad * 0.6 + mid * 0.4;
 
@@ -127,11 +145,18 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 
 	// Natural snow: higher on faces turned to the noon sun, in tongues, not at a contour.
 	vec2 noon = uSkiEast.yx * vec2( -1.0, 1.0 );
-	float line = uSkiLine + dot( n.xz, noon ) * 260.0 + ( speck - 0.5 ) * 190.0;
-	float snow = uSkiSnow * smoothstep( -70.0, 90.0, q.z - line );
+	// Gullies keep it, ribs and windy knolls lose it, and close by the edge is made of tufts.
+	vec4 form = ( mtnForm( world ) - 0.502 ) * 2.0 * mtnIn( mtnUv( world ) );
+	#ifdef SKI_LEVEL
+	form = vec4( 0.0 );
+	#endif
+	float tufts = mpp < 3.0 ? ( skiNoise( m / 2.3 ) - 0.5 ) * ( 1.0 - smoothstep( 0.8, 3.0, mpp ) ) : 0.0;
+	float line = uSkiLine + dot( n.xz, noon ) * 250.0 + ( broad - 0.5 ) * 90.0 + ( mid - 0.5 ) * 80.0 + tufts * 70.0 + form.b * 90.0;
+	float snow = uSkiSnow * smoothstep( -34.0, 34.0, q.z - line );
 	// Wind-carved surface: long low drifts, and a fine grain close by. Off the pistes only.
 	float drift = 1.0 - smoothstep( 1.5, 9.0, mpp );
 	float grain = 1.0 - smoothstep( 0.10, 0.9, mpp );
+	// Ribs catch the light and gullies lose it, at a scale the relief's own grid is too wide for.
 	vec3 bump = n;
 	if ( drift > 0.0 ) {
 		vec2 p = m / 11.0 + vec2( broad * 2.0 );
@@ -141,7 +166,8 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 		vec2 p = m / 1.3;
 		bump.xz += ( vec2( skiNoise( p + vec2( 0.4, 0.0 ) ), skiNoise( p + vec2( 0.0, 0.4 ) ) ) - skiNoise( p ) ) * 0.30 * grain;
 	}
-	vec3 white = skiLit( normalize( bump ) ) * ( 0.965 + 0.05 * speck );
+	float carved = min( 1.06, 1.0 + 0.26 * clamp( form.b, -1.0, 1.0 ) + 0.14 * clamp( form.a, -1.0, 1.0 ) );
+	vec3 white = skiLit( normalize( bump ), sunny ) * ( 0.93 + 0.10 * speck ) * carved;
 
 	// Below the snow the grass is asleep: the same ground, straw instead of green.
 	float lum = dot( ground, vec3( 0.2126, 0.7152, 0.0722 ) );
@@ -151,7 +177,7 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 	float steep = smoothstep( 0.80, 0.68, n.y + ( mid - 0.5 ) * 0.10 );
 	float strata = skiNoise( vec2( q.z / 6.0, ( m.x + m.y ) / 60.0 ) );
 	float ledge = smoothstep( 0.52, 0.72, strata * 0.6 + skiNoise( m / 7.0 ) * 0.4 );
-	vec3 rock = mix( vec3( 0.20, 0.19, 0.185 ), vec3( 0.38, 0.36, 0.335 ), strata * 0.7 + mid * 0.3 ) * mix( 0.62, 1.25, clamp( dot( n, uSkiSun ) * 0.7 + 0.3, 0.0, 1.0 ) );
+	vec3 rock = mix( vec3( 0.20, 0.19, 0.185 ), vec3( 0.38, 0.36, 0.335 ), strata * 0.7 + mid * 0.3 ) * mix( 0.62, 1.25, clamp( dot( n, uSkiSun ) * 0.7 * sunny + 0.3, 0.0, 1.0 ) );
 	vec3 cover = mix( white, rock, steep * ( 1.0 - ledge * 0.85 ) );
 
 	vec3 c = mix( bare, cover, snow );
@@ -160,21 +186,24 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 	#ifdef SKI_MAP_PAINT
 	// A lake is ice under snow: flat and a shade colder than the slopes.
 	float water = ( 1.0 - smoothstep( 0.03, 0.09, distance( sqrt( max( mapPaint, 0.0 ) ), sqrt( max( uSkiWater, 0.0 ) ) ) ) ) * step( 0.0, uSkiWater.r );
-	c = mix( c, skiLit( vec3( 0.0, 1.0, 0.0 ) ) * vec3( 0.86, 0.94, 1.0 ) * ( 0.95 + 0.08 * broad ), water * snow );
+	c = mix( c, skiLit( vec3( 0.0, 1.0, 0.0 ), sunny ) * vec3( 0.86, 0.94, 1.0 ) * ( 0.95 + 0.08 * broad ), water * snow );
 	#endif
 
-	// Woods from above, where the trees themselves are not drawn: crowns with snow on
-	// them and blue gaps between. It gives way to the bare floor close by.
-	float wood = rel.z * ( 1.0 - groomed ) * smoothstep( -1.0, -7.0, inside );
+	// Woods, where the trees themselves are not modelled (forest-shader): by the outlines
+	// asked for round the lifts, and past those by the map's own paint.
+	float wood = rel.z;
+	#ifdef SKI_MAP_PAINT
+	wood = max( wood, ( 1.0 - smoothstep( 0.035, 0.085, distance( sqrt( max( mapPaint, 0.0 ) ), sqrt( max( uSkiWood, 0.0 ) ) ) ) ) * step( 0.0, uSkiWood.r ) );
+	#endif
+	wood *= ( 1.0 - groomed ) * smoothstep( 0.5, -6.0, inside );
 	if ( wood > 0.02 ) {
-		float away = smoothstep( 260.0, 700.0, distance( world, cameraPosition ) );
-		float crown = skiNoise( m / 5.5 ) * 0.62 + skiNoise( m / 2.6 + 9.1 ) * 0.38;
-		crown = mix( crown, 0.5, smoothstep( 3.0, 12.0, mpp ) );
-		vec3 firs = mix( vec3( 0.030, 0.052, 0.046 ), vec3( 0.135, 0.175, 0.165 ), smoothstep( 0.35, 0.75, crown ) );
-		firs = mix( firs, white * 0.62, snow * smoothstep( 0.56, 0.80, crown ) * 0.55 );
-		firs *= mix( 0.62, 1.22, clamp( dot( n, uSkiSun ) * 0.7 + 0.3, 0.0, 1.0 ) );
-		vec3 under = c * mix( 1.0, 0.80, snow );
-		c = mix( c, mix( under, firs, away ), wood );
+		float away = firPainted( world );
+		vec3 eye = normalize( cameraPosition - world );
+		vec2 south = vec2( -uSkiEast.y, uSkiEast.x );
+		vec4 firsHere = firs( m, gx, gy, vec3( dot( eye.xz, uSkiEast ), dot( eye.xz, south ), eye.y ), vec3( dot( n.xz, uSkiEast ), dot( n.xz, south ), n.y ),
+			vec3( dot( uSkiSun.xz, uSkiEast ), dot( uSkiSun.xz, south ), uSkiSun.y ), mpp, wood, snow, mix( 0.35, 1.0, sunny ) );
+		c = mix( c, c * mix( vec3( 1.0 ), vec3( 0.40, 0.48, 0.62 ), snow ), wood * 0.85 * ( 1.0 - away ) );
+		c = mix( c, firsHere.rgb, firsHere.a * away );
 	}
 
 	float marked = 0.0;
@@ -185,7 +214,7 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 		float bank = smoothstep( -4.5, -1.6, inside ) * ( 1.0 - smoothstep( -1.4, 0.6, inside ) ) * ( 1.0 - smoothstep( 2.0, 6.0, mpp ) );
 		c = mix( c, white * 0.90, bank * on * 0.65 );
 		// Groomed: the relief's own light with nothing on it, a satin a touch brighter than the wild snow.
-		vec3 satin = skiLit( n ) * 1.035;
+		vec3 satin = skiLit( n, sunny ) * 1.035;
 		float lane = abs( fract( d.y / 5.4 ) - 0.5 ) * 2.0;
 		satin *= 1.0 - 0.075 * smoothstep( 0.86, 0.99, lane ) * ( 1.0 - smoothstep( 0.5, 2.2, mpp ) );
 		satin *= 1.0 + 0.018 * ( step( 0.5, fract( d.y / 10.8 ) ) - 0.5 ) * 2.0 * ( 1.0 - smoothstep( 2.0, 7.0, mpp ) );
@@ -201,7 +230,7 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 		// From a whole valley away the two edges are finer than a pixel: the run itself takes its colour, as on a piste map.
 		float map = max( uSkiOverlay * 0.55, 0.85 * smoothstep( 5.0, 13.0, mpp ) ) * smoothstep( 0.0, 1.0, inside );
 		marked = max( edge * seen, map * mark.w );
-		c = mix( c, mark.rgb * mix( 0.8, 1.05, skiLit( n ).g ), marked );
+		c = mix( c, mark.rgb * mix( 0.8, 1.05, skiLit( n, sunny ).g ), marked );
 	}
 	// The film curve holds a plain white back to a light grey: snow is brighter than white paint.
 	float lies = max( snow, groomed * uSkiSnow );
@@ -262,7 +291,8 @@ export function attachSkiGround(material: THREE.MeshBasicMaterial, wiring: SkiGr
   material.onBeforeCompile = (shader, renderer) => {
     prev.call(material, shader, renderer)
     if (!active) return
-    Object.assign(shader.uniforms, SKI_GROUND)
+    readyForest()
+    Object.assign(shader.uniforms, SKI_GROUND, MOUNTAIN, FOREST)
     if (!shader.fragmentShader.includes(wiring.before)) throw new Error('ski-ground-shader: nowhere to paint')
     shader.fragmentShader = shader.fragmentShader
       .replace(MAIN, (main) => `#define SKI_LIFT ${snowLift(renderer)}\n#ifdef USE_MAP\n#define SKI_MAP_PAINT\n#endif\n${PARS}\n${main}`)
@@ -432,6 +462,44 @@ ${token}`)
 #include <opaque_fragment>`)
   }
   material.customProgramCacheKey = () => `${prevKey()}+snow-cap${crown ? '-crown' : ''}`
+  material.needsUpdate = true
+}
+
+const TRODDEN = Symbol('trodden-snow')
+
+/**
+ * Pavements and squares in winter: snow trodden flat, over the streets' own material. The
+ * carriageway is cleared and keeps its asphalt; the two share a mesh and are told apart by
+ * the warm tone paving is given and tarmac is not.
+ */
+export function attachTroddenSnow(material: THREE.Material): void {
+  const tagged = material as THREE.Material & { [TRODDEN]?: true; isMeshStandardMaterial?: boolean; vertexColors: boolean }
+  if (tagged[TRODDEN] || !tagged.vertexColors) return
+  tagged[TRODDEN] = true
+  const prev = material.onBeforeCompile, prevKey = keyBefore(material)
+  material.onBeforeCompile = (shader, renderer) => {
+    prev.call(material, shader, renderer)
+    if (!shader.fragmentShader.includes('#include <alphatest_fragment>')) return
+    Object.assign(shader.uniforms, SNOW_CAP)
+    shader.vertexShader = shader.vertexShader.replace(MAIN, (main) => `varying vec3 vTrod;\n${main}`)
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvTrod = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;')
+    shader.fragmentShader = shader.fragmentShader
+      .replace(MAIN, (main) => `uniform float uSnowCap;\nvarying vec3 vTrod;\nfloat trodN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); vec4 h = fract( sin( vec4( dot( i, vec2( 12.99, 78.23 ) ), dot( i + vec2( 1, 0 ), vec2( 12.99, 78.23 ) ), dot( i + vec2( 0, 1 ), vec2( 12.99, 78.23 ) ), dot( i + 1.0, vec2( 12.99, 78.23 ) ) ) ) * 43758.55 ); return mix( mix( h.x, h.y, f.x ), mix( h.z, h.w, f.x ), f.y ); }\n${main}`)
+      .replace('#include <alphatest_fragment>', /* glsl */ `#ifdef USE_COLOR
+	{
+		vec3 trodUp = normalize( cross( dFdx( vTrod ), dFdy( vTrod ) ) );
+		float wide = max( length( dFdx( vTrod.xz ) ), length( dFdy( vTrod.xz ) ) );
+		float broad = trodN( vTrod.xz / 3.1 ), fine = mix( trodN( vTrod.xz / 0.45 ), 0.5, smoothstep( 0.15, 0.6, wide ) );
+		// Told by tone (sidewalks): slabs are a warm grey, tarmac a cold dark one, paint nearly white.
+		float paved = smoothstep( 0.008, 0.024, vColor.r - vColor.b ) * smoothstep( 0.14, 0.22, vColor.g ) * ( 1.0 - smoothstep( 0.52, 0.62, vColor.g ) ) * step( 0.6, abs( trodUp.y ) );
+		// Worn through to the stone here and there; a dusting along the tarmac.
+		float lies = uSnowCap * mix( 0.07 * smoothstep( 0.6, 0.95, broad * 0.6 + fine * 0.4 ), smoothstep( 0.10, 0.34, broad * 0.65 + fine * 0.35 ), paved );
+		diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.80, 0.83, 0.88 ) * ( 0.93 + 0.10 * fine ), lies );
+	}
+#endif
+#include <alphatest_fragment>`)
+  }
+  material.customProgramCacheKey = () => `${prevKey()}+trodden`
   material.needsUpdate = true
 }
 
