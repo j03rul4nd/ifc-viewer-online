@@ -11,6 +11,7 @@ import { drivesOnLeft } from '../geo/driving-side'
 import { sampleProfile } from '../geo/vertical-network'
 import { solveStationLevels, stationPartsOf } from '../geo/station-levels'
 import type { OsmFeature } from '../geo/osm-features'
+import { meetPlatforms } from '../geo/underworld/meet-platforms'
 import { joinTracks, type P3, type RailWay, type Track } from './rail-tracks'
 import type { NamedPlace } from './train-service'
 
@@ -126,8 +127,20 @@ export function buildTrainScene(features: ReadonlyArray<OsmFeature>, opts: Layer
       tunnel: tunnel && !g, runs: f.style.railRuns,
     })
   }
+  const tracks = joinTracks(ways, { leftHand: drivesOnLeft(opts.anchorLat, opts.anchorLon ?? 0) })
+  if (depths) {
+    // The edge of a platform is often mapped as a line alone; those serve a track too.
+    const drawn = new Set(features.filter((f) => f.kind === 'rail' && f.style.railKind === 'platform').map((f) => f.id.replace(/:\d+$/, '')))
+    for (const p of depths.parts) {
+      if (p.part.kind !== 'platform' || p.part.area || p.station < 0 || p.line.length < 2 || p.depthM[0] <= 1 || drawn.has(p.part.id)) continue
+      const line = p.line.map((q) => toLocal(q.lat, q.lon)), z = depths.zAt(line[0], p.depthM[0], p.station) + TUBE_RAIL_M, half = (p.part.widthM ?? 4) / 2
+      const side = (k: number): P3[] => line.map((q, i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { x: q.x - ((b.y - a.y) / l) * half * k, y: q.y + ((b.x - a.x) / l) * half * k, z } })
+      platforms.push([...side(1), ...side(-1).reverse()])
+    }
+    meetPlatforms(tracks, platforms)
+  }
   return {
-    tracks: joinTracks(ways, { leftHand: drivesOnLeft(opts.anchorLat, opts.anchorLon ?? 0) }), platforms, origin, mToN, toLocal,
+    tracks, platforms, origin, mToN, toLocal,
     places: parts.filter((p) => p.kind === 'station' && p.name).map((p) => ({ name: p.name!, ...toLocal(p.points[0].lat, p.points[0].lon) })),
   }
 }

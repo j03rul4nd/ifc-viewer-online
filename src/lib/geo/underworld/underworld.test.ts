@@ -3,6 +3,8 @@ import type { Track } from '../../trains/rail-tracks'
 import { runToEnd } from '../steps'
 import { solveStationLevels, type StationPart } from '../station-levels'
 import { CITY, KIND, lineTone, middleOf, underHeights, underPlanSteps, type UnderInput } from './under-plan'
+import { nameIn, readNames, readOperators } from './names'
+import { meetPlatforms } from './meet-platforms'
 import { between, roomFor, stationPose, trainPose, type Pose } from './under-pose'
 
 const LAT = 41.38, LON = 2.17, KX = 111_320 * Math.cos((LAT * Math.PI) / 180), KY = 111_132
@@ -116,5 +118,44 @@ describe('names', () => {
   it('never lie over each other, and the more important one stays', () => {
     const kept = roomFor([{ id: 'street', x: 100, y: 100, w: 80, h: 20, rank: 3 }, { id: 'station', x: 110, y: 104, w: 80, h: 20, rank: 0 }, { id: 'far', x: 300, y: 100, w: 80, h: 20, rank: 4 }])
     expect([...kept].sort()).toEqual(['far', 'station'])
+  })
+})
+
+describe('rails and the platform they serve', () => {
+  const rail = (id: string, y: number, z: number): Track => ({ ...track(id, y, z), pts: Array.from({ length: 101 }, (_, i) => ({ x: -500 + i * 10, y, z })), s: Array.from({ length: 101 }, (_, i) => i * 10), length: 1000, under: [[0, 1000]] })
+  const deck = [{ x: -60, y: -4, z: -17 }, { x: 60, y: -4, z: -17 }, { x: 60, y: 4, z: -17 }, { x: -60, y: 4, z: -17 }]
+  it('come to its height from a floor below, at a grade a train climbs', () => {
+    const t = rail('a', 6, -22.4)
+    meetPlatforms([t], [deck])
+    expect(t.pts[50].z).toBeCloseTo(-18.35, 2)
+    expect(t.pts[0].z).toBeCloseTo(-22.4, 5)
+    for (let i = 1; i < t.pts.length; i++) expect(Math.abs(t.pts[i].z - t.pts[i - 1].z) / 10).toBeLessThan(0.045)
+  })
+  it('stay where they are when another serves it, across it, or further off', () => {
+    const deep = rail('b', 6, -28), own = rail('o', -6, -18.4), far = rail('c', 14, -22.4), over: Track = { ...rail('d', 0, -22.4), pts: Array.from({ length: 101 }, (_, i) => ({ x: 0, y: -500 + i * 10, z: -22.4 })) }
+    meetPlatforms([deep, own, far, over], [deck])
+    expect(deep.pts[50].z).toBe(-28); expect(far.pts[50].z).toBe(-22.4); expect(over.pts[50].z).toBe(-22.4)
+  })
+  it('take a crossover with them', () => {
+    const t = rail('a', 6, -22.4), x: Track = { ...track('x', 6, -22.4), pts: [{ x: 70, y: 6, z: -22.4 }, { x: 90, y: 3, z: -22.4 }, { x: 110, y: 0, z: -22.4 }], s: [0, 20, 40], length: 40, under: [[0, 40]] }
+    meetPlatforms([t, x], [deck])
+    expect(x.pts[0].z).toBeCloseTo(t.pts[57].z, 5)
+    expect(x.pts[2].z).toBeCloseTo(-22.4, 5)
+  })
+})
+
+describe('names in the reader\'s language', () => {
+  const el = (type: string, tags: Record<string, string>) => ({ type, id: 1, tags })
+  const book = readNames([el('node', { railway: 'station', name: '都庁前', 'name:en': 'Tochomae', 'name:es': 'Tochōmae' }), el('way', { highway: 'primary', name: 'Gran Via', 'name:en': 'Main Street' }), el('way', { building: 'yes', name: '家', 'name:en': 'House' })])
+  it('are the mapped ones, with the local name kept', () => {
+    expect(nameIn(book, '都庁前', 'es-ES')).toEqual({ main: 'Tochōmae', local: '都庁前' })
+    expect(nameIn(book, '都庁前', 'de')).toEqual({ main: 'Tochomae', local: '都庁前' })
+    expect(nameIn(book, '都庁前', 'ja')).toEqual({ main: '都庁前' })
+    expect(nameIn(book, 'Gran Via', 'de')).toEqual({ main: 'Gran Via' })
+    expect(nameIn(book, '家', 'en')).toEqual({ main: '家' })
+  })
+  it('a platform answers to its own company\'s station', () => {
+    const plan = build({ places: [{ name: 'Near', operator: 'Other', x: 0, y: 0 }, { name: 'Own', operator: 'Metro', x: 90, y: 0 }], operators: readOperators([el('way', { railway: 'subway', name: 'L3', operator: 'Metro' })]) })
+    expect(plan.stations.map((s) => s.name)).toEqual(['Own'])
   })
 })

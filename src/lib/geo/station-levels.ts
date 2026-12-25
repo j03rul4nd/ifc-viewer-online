@@ -51,6 +51,8 @@ export interface StationPart {
   /** +1 climbs along its points, −1 goes down. */
   climbs?: 1 | -1
   name?: string
+  /** Of a station: who runs it. */
+  operator?: string
 }
 
 export interface SolvedPart {
@@ -193,7 +195,8 @@ export function readStationParts(elements: ReadonlyArray<unknown>): StationPart[
       ...(Number.isFinite(width) && width > 0.6 ? { widthM: Math.min(30, width) } : {}),
       ...(/^\d+$/.test(t['step_count'] ?? '') && Number(t['step_count']) > 1 ? { steps: Math.min(400, Number(t['step_count'])) } : {}),
       ...(/^up|^\d/.test(incline) ? { climbs: 1 as const } : /^down|^-\d/.test(incline) ? { climbs: -1 as const } : {}),
-      ...(t['name'] ?? t['ref'] ? { name: t['name'] ?? t['ref'] } : {}),
+      ...(t['name'] ?? (kind === 'station' ? undefined : t['ref']) ? { name: t['name'] ?? t['ref'] } : {}),
+      ...(kind === 'station' && t['operator'] ? { operator: t['operator'] } : {}),
     }
     if (el.type === 'node') {
       if (Number.isFinite(el.lat) && Number.isFinite(el.lon)) out.push({ id, ...base, points: [{ lat: el.lat!, lon: el.lon! }] })

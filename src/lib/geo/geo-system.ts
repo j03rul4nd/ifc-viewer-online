@@ -998,7 +998,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let underAsked = false, underOf: unknown[] = []
   let underCb: ((view: UnderView) => void) | null = null
   /** The city is put out: nothing of it needs updating or answers a press. */
-  let cityOut = false
+  let cityOut = false, namesOut = false
   /** Stations under the street have light of their own where the scene asks for it (interior-light). */
   const interiorLight = createInteriorLight()
   let interiorFrames = 0
@@ -2038,6 +2038,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           if (cityOut) staging?.setShown(false)
           if (nightSky) nightSky.object.visible = !cityOut
         } else cityOut = false
+        if (cityOut !== namesOut) {
+          namesOut = cityOut
+          // The names of the city hang from the scene, not from the map.
+          for (const o of ctx.scene.children) if (o.name === 'screen-labels' || o.name === 'label-spots') o.visible = !cityOut
+        }
         if (animatedLayers.length > 0) {
           const seconds = now / 1000
           for (const obj of animatedLayers) setSurfaceTime(obj, seconds)

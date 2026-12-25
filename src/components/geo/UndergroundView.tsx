@@ -17,6 +17,8 @@ import { useGeoCtl } from './useGeoController'
 import { IconClose } from './icons'
 
 const minus = (n: number): string => String(n).replace('-', '\u2212')
+/** Where one floor is written B1F, the others are too; elsewhere the number of the level. */
+const floorName = (l: { level: number; floor?: string }, all: ReadonlyArray<{ floor?: string }>): string => l.floor ?? (Number.isInteger(l.level) && l.level < 0 && all.some((x) => /^B\d+F$/.test(x.floor ?? '')) ? `B${-l.level}F` : minus(l.level))
 const typing = (t: EventTarget | null): boolean => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
 /** A mouse press must not keep the arrow keys from the scene; a key press keeps its focus. */
 const letGo = (e: React.MouseEvent<HTMLElement>): void => { if (e.detail > 0) e.currentTarget.blur() }
@@ -40,6 +42,8 @@ function useUnderView(): { view: UnderView | null; state: UnderState | null } {
 export default function UndergroundView() {
   const { view, state } = useUnderView()
   const on = useGeoStore((s) => s.subsurfaceMode === 'under' && s.mapMode === 'on')
+  const { i18n } = useTranslation('geo')
+  useEffect(() => { view?.setLanguage(i18n.language) }, [view, i18n.language])
   if (!on) return null
   return (
     <div data-under className="contents">
@@ -59,6 +63,7 @@ interface Floor { key: number | 'street'; name: string; depthM: number; platform
 
 function DepthRule({ view, state }: { view: UnderView | null; state: UnderState | null }) {
   const { t } = useTranslation('geo')
+  const named = (s: string): string => view?.name(s).main ?? s
   const ctl = useGeoCtl()
   const { level, placement } = useGeoStore(useShallow((s) => ({ level: s.subsurfaceLevel, placement: s.placement })))
   const trains = useTwinDeviceStore((s) => trainModeOf(s.sources))
@@ -76,7 +81,7 @@ function DepthRule({ view, state }: { view: UnderView | null; state: UnderState 
   const top = view?.streetY() ?? null
   const floors: Floor[] = [{ key: 'street', name: t('under.street'), depthM: 0, platform: false }]
   if (own && top !== null) storeys.map((s, i) => ({ ...s, nextY: storeys[i + 1]?.y ?? null })).reverse().forEach((s, i) => { if (top - s.y > 1) floors.push({ key: i, name: s.name, depthM: top - s.y, platform: false, model: s }) })
-  else station?.levels.forEach((l, i) => floors.push({ key: i, name: l.floor ?? minus(l.level), depthM: l.depthM, platform: l.platform }))
+  else station?.levels.forEach((l, i) => floors.push({ key: i, name: floorName(l, station.levels), depthM: l.depthM, platform: l.platform }))
   const chosen = own ? (level ? floors.find((f) => f.model?.y === level.y)?.key ?? null : state?.floor === 'street' ? 'street' : null) : state?.floor ?? null
 
   const choose = useCallback((f: Floor | null): void => {
@@ -112,7 +117,14 @@ function DepthRule({ view, state }: { view: UnderView | null; state: UnderState 
   }, [view, ctl])
 
   const start = (mode: 'live' | 'simulated'): void => useTwinDeviceStore.getState().upsertSource(trainSource(mode, t(mode === 'live' ? 'trains.sourceLive' : 'trains.sourceSimulated')))
-  const lines = (station ? station.lines : state?.lines.map((_, i) => i) ?? []).filter((i) => state?.lines[i])
+  // Those whose tunnels run along its platforms, and none where that is not known.
+  const lines = (station ? station.lines : state?.stations.length ? [] : state?.lines.map((_, i) => i) ?? []).filter((i) => state?.lines[i])
+  // Two stations of one name are told apart by a line of each.
+  const option = (s: UnderState['stations'][number], i: number): string => {
+    if (!s.name) return t('under.unnamed', { n: i + 1 })
+    const n = view?.name(s.name), twin = state?.stations.some((q) => q !== s && q.name === s.name), line = state?.lines[s.lines[0]]?.name
+    return `${n?.main ?? s.name}${n?.local ? ` ${n.local}` : ''}${twin && line ? ` (${named(line)})` : ''}`
+  }
 
   // Places on the rule go by depth, but never so close that two names touch.
   const deepest = Math.max(1, ...floors.map((f) => f.depthM)), gap = 27, tall = Math.min(250, Math.max(deepest * 7, (floors.length - 1) * gap))
@@ -130,7 +142,7 @@ function DepthRule({ view, state }: { view: UnderView | null; state: UnderState 
           className={`w-full truncate bg-transparent text-[14px] font-semibold leading-tight py-0.5 cursor-pointer [&>option]:text-black ${press}`}
         >
           {state.model && <option value="">{t('under.model')}</option>}
-          {state.stations.map((s, i) => <option key={s.id} value={s.id}>{s.name ?? t('under.unnamed', { n: i + 1 })}</option>)}
+          {state.stations.map((s, i) => <option key={s.id} value={s.id}>{option(s, i)}</option>)}
         </select>
       )}
       <div className="relative mt-2" style={{ height: (at[at.length - 1] ?? 0) + 26 }}>
@@ -159,7 +171,7 @@ function DepthRule({ view, state }: { view: UnderView | null; state: UnderState 
             <button key={i} type="button" aria-pressed={state.line === i} onClick={(e) => { view?.setLine(state.line === i ? null : i); letGo(e) }}
               className={`flex items-center gap-2 h-[22px] max-md:h-[30px] px-1 rounded-[6px] text-left text-[11.5px] ${press} ${state.line === i ? 'bg-[rgba(143,208,234,0.2)]' : 'hover:bg-[rgba(143,208,234,0.1)]'} ${state.line !== null && state.line !== i ? 'opacity-55' : ''}`}>
               <span aria-hidden className="shrink-0 w-4 h-[5px] rounded-full" style={{ background: state.lines[i].css }} />
-              <span className="truncate">{state.lines[i].name}</span>
+              <span className="truncate" title={state.lines[i].name}>{named(state.lines[i].name)}</span>
             </button>
           ))}
         </div>
@@ -195,10 +207,10 @@ function Card({ view, state, pick }: { view: UnderView; state: UnderState; pick:
       <section aria-label={t('under.train')} data-testid="under-train" className={`${panel} px-3 py-2.5`}>
         <div className="flex items-start gap-2">
           <span aria-hidden className="mt-[6px] shrink-0 w-4 h-[6px] rounded-full" style={{ background: tr.colour ?? '#7f93aa' }} />
-          <h3 className="min-w-0 text-[13.5px] font-semibold leading-snug break-words">{tr.line}</h3>{close}
+          <h3 className="min-w-0 text-[13.5px] font-semibold leading-snug break-words">{view.name(tr.line).main}</h3>{close}
         </div>
         <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[12px]">
-          <dt className="text-[#9fb0c2]">{t(tr.standing ? 'under.at' : 'under.next')}</dt><dd className="font-medium break-words">{tr.stop || t('under.offMap')}</dd>
+          <dt className="text-[#9fb0c2]">{t(tr.standing ? 'under.at' : 'under.next')}</dt><dd className="font-medium break-words">{tr.stop ? view.name(tr.stop).main : t('under.offMap')}</dd>
           <dt className="text-[#9fb0c2]">{t('under.number')}</dt><dd className="tabular-nums">{tr.number}</dd>
           {tr.depthM > 2 && <><dt className="text-[#9fb0c2]">{t('under.rails')}</dt><dd className="tabular-nums">{t('under.below', { m: Math.round(tr.depthM) })}</dd></>}
         </dl>
@@ -215,10 +227,10 @@ function Card({ view, state, pick }: { view: UnderView; state: UnderState; pick:
   const decks = s.levels.filter((l) => l.platform)
   return (
     <section aria-label={t('under.station')} data-testid="under-station" className={`${panel} px-3 py-2.5`}>
-      <div className="flex items-start gap-2"><h3 className="min-w-0 text-[14px] font-semibold leading-snug break-words">{s.name ?? t('under.station')}</h3>{close}</div>
+      <div className="flex items-start gap-2"><h3 className="min-w-0 text-[14px] font-semibold leading-snug break-words">{s.name ? view.name(s.name).main : t('under.station')}{s.name && view.name(s.name).local && <span className="ml-1.5 font-normal text-[#b9c7d6]">{view.name(s.name).local}</span>}</h3>{close}</div>
       <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[12px]">
         {decks.map((l) => (
-          <div key={l.level} className="contents"><dt className="text-[#9fb0c2]">{t('under.platforms')} {l.floor ?? minus(l.level)}</dt><dd className="tabular-nums">{t('under.below', { m: Math.round(l.depthM) })}</dd></div>
+          <div key={l.level} className="contents"><dt className="text-[#9fb0c2]">{t('under.platforms')} {floorName(l, s.levels)}</dt><dd className="tabular-nums">{t('under.below', { m: Math.round(l.depthM) })}</dd></div>
         ))}
         {decks.length > 0 && <><dt className="text-[#9fb0c2]">{t('under.rails')}</dt><dd className="tabular-nums">{t('under.below', { m: Math.round(Math.max(...decks.map((l) => l.depthM)) + 1) })}</dd></>}
       </dl>
@@ -255,7 +267,7 @@ function Names({ view, pick }: { view: UnderView; pick: UnderPick | null }) {
           if (l.kind === 'station' || l.kind === 'train') n.addEventListener('click', () => view.select({ kind: l.kind as 'station' | 'train', id: l.id.slice(1) }))
           shown.set(l.id, n); el.append(n)
         }
-        const text = l.kind === 'train' ? `${l.sub}${l.sub ? ' ' : ''}${l.text}` : l.sub ? `${l.text}  ${l.sub}` : l.text
+        const text = l.kind === 'train' ? `${l.sub}${l.sub ? ' ' : ''}${l.text}` : [l.text, l.local, l.sub].filter(Boolean).join('  ')
         if (n.textContent !== text) n.textContent = text
         if (l.colour) n.style.borderColor = l.colour
         n.style.opacity = String(Math.min(1, 0.35 + l.near * 1.1))

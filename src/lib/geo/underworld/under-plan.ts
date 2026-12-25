@@ -45,9 +45,11 @@ export const TUBE_R = 2.75, TUBE_UP = 1.75
 const TUBE_SIDES = 14, TUBE_OPEN = 0.62
 /** Room over a platform, and from the bed to the platform. */
 export const ROOM_M = 4.3, PLATFORM_OVER_RAIL_M = 1
-const PASSAGE_WALL_M = 2.4
+const PASSAGE_WALL_M = 1.3
 /** How high the city above stands on its sheet: the feet of the buildings, no more. */
-const CITY_FEET_M = 16
+const CITY_FEET_M = 6
+/** Loops round a station every ten metres down: depth told without a number. */
+const RING_M = 28
 /** A platform this far from a station's name still answers to it. */
 const NAME_REACH_M = 330
 const LEVEL_REACH_M = 170
@@ -114,7 +116,8 @@ export interface UnderInput {
   streets: ReadonlyArray<{ pts: V[]; widthM: number; name?: string }>
   buildings: ReadonlyArray<V[]>
   /** Stations as somebody mapped their names: a complex joined by its passages has several. */
-  places: ReadonlyArray<{ name: string } & V>
+  places: ReadonlyArray<{ name: string; operator?: string } & V>
+  operators?: Readonly<Record<string, string>>
   roadTunnels: ReadonlyArray<{ pts: P3[]; widthM: number }>
 }
 
@@ -322,6 +325,8 @@ export function* underPlanSteps(input: UnderInput): Steps<UnderPlan> {
       for (const o of [-0.72, 0.72]) flat(o - 0.05, o + 0.05, 0, TONE.rail, KIND.plain)
       // The line's own colour along the foot of its walls, or above it only grey rails would be seen.
       for (const o of [-1.68, 1.68]) flat(o - 0.09, o + 0.09, -0.26, r.colour, KIND.lamp)
+      // From afar the strips are thinner than a pixel, a line never is.
+      if (r.line >= 0) for (const o of [-1.68, 1.68]) edges.line(at(a, o, -0.2), at(b, o, -0.2), r.colour, z, r.line, 0.75)
       had = now
     }
   }
@@ -412,23 +417,23 @@ export function* underPlanSteps(input: UnderInput): Steps<UnderPlan> {
       if (s.part.area) wide.push(path(pts)); else wide.push(...widened(pts, (s.part.widthM ?? WIDTH.corridor) / 2))
     }
     for (const r of union(wide)) {
-      for (const f of triangles(r.outer, r.holes)) for (const p of f) glass.vert([p.x, p.y, z], [0, 0, 1], TONE.floor, 2, z, -1, 0, 0.24)
+      for (const f of triangles(r.outer, r.holes)) for (const p of f) glass.vert([p.x, p.y, z], [0, 0, 1], TONE.floor, 2, z, -1, 0, 0.2)
       for (const ring of [r.outer, ...r.holes]) {
-        ringEdges(ring, z, TONE.floorLine, 0.62, z)
-        ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length]; glass.quad([[p.x, p.y, z], [q.x, q.y, z], [q.x, q.y, z + PASSAGE_WALL_M], [p.x, p.y, z + PASSAGE_WALL_M]], TONE.floor, 0, z, -1, [0, 1, 1, 0], [0.16, 0.16, 0, 0]) })
+        ringEdges(ring, z, TONE.floorLine, 0.7, z)
+        ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length]; glass.quad([[p.x, p.y, z], [q.x, q.y, z], [q.x, q.y, z + PASSAGE_WALL_M], [p.x, p.y, z + PASSAGE_WALL_M]], TONE.floor, 0, z, -1, [0, 1, 1, 0], [0.42, 0.42, 0.06, 0.06]) })
       }
     }
   }
 
   // ── What climbs, and the light that falls in where it meets the street ──────
   const exits: UnderPlan['exits'] = []
-  const shaft = (x: number, y: number, ux: number, uy: number, half: number, long: number): void => {
+  const shaft = (x: number, y: number, ux: number, uy: number, half: number, long: number, deep: number): void => {
     const g = groundM(x, y), c = (u: number, v: number, h: number): T3 => [x + ux * u - uy * v, y + uy * u + ux * v, g + h]
     const ring: Array<[number, number]> = [[-0.4, -half], [long, -half], [long, half], [-0.4, half]]
     ring.forEach(([u, v], i) => {
-      const [p, q] = ring[(i + 1) % 4]
-      glass.quad([c(u, v, 0), c(p, q, 0), c(p, q, 11), c(u, v, 11)], TONE.exit, 3, g, -1, [0, 1, 1, 0], [0.34, 0.34, 0, 0])
-      glass.quad([c(u, v, -4), c(p, q, -4), c(p, q, 0), c(u, v, 0)], TONE.exit, 3, g, -1, [0, 1, 1, 0], [0.04, 0.04, 0.34, 0.34])
+      const [p, q] = ring[(i + 1) % 4], foot = -Math.max(4, Math.min(12, deep))
+      glass.quad([c(u, v, 0), c(p, q, 0), c(p, q, 7), c(u, v, 7)], TONE.exit, 3, g, -1, [0, 1, 1, 0], [0.5, 0.5, 0, 0])
+      glass.quad([c(u, v, foot), c(p, q, foot), c(p, q, 0), c(u, v, 0)], TONE.exit, 3, g, -1, [0, 1, 1, 0], [0.03, 0.03, 0.5, 0.5])
       edges.line(c(u, v, 0.05), c(p, q, 0.05), TONE.exitLine, g, -1, 0.95)
     })
   }
@@ -444,7 +449,7 @@ export function* underPlanSteps(input: UnderInput): Steps<UnderPlan> {
       const ring: V[] = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => ({ x: p.x + u, y: p.y + v }))
       ring.forEach((a, i) => { const b = ring[(i + 1) % 4]; glass.quad([[a.x, a.y, foot], [b.x, b.y, foot], [b.x, b.y, top], [a.x, a.y, top]], TONE.lift, 0, foot, -1, [0, 1, 1, 0], [0.22, 0.22, 0.1, 0.1]); edges.line([a.x, a.y, foot], [a.x, a.y, top], TONE.lift, foot, -1, 0.55) })
       for (let z = foot; z < top; z += 2.6) ringEdges(ring, z, TONE.lift, 0.35, foot)
-      if (s.depthM[0] < 1) shaft(p.x, p.y, 1, 0, 1.1, 1.1)
+      if (s.depthM[0] < 1) shaft(p.x, p.y, 1, 0, 1.1, 1.1, top - 2.6 - foot)
       continue
     }
     if (k !== 'stairs' && k !== 'escalator') continue
@@ -470,7 +475,7 @@ export function* underPlanSteps(input: UnderInput): Steps<UnderPlan> {
     for (const end of [0, pts.length - 1]) {
       if (s.depthM[end] > 1) continue
       const p = pts[end], q = pts[end === 0 ? 1 : pts.length - 2], l = Math.hypot(q.x - p.x, q.y - p.y) || 1
-      if (!skip(p.x, p.y)) shaft(p.x, p.y, (q.x - p.x) / l, (q.y - p.y) / l, half + 0.4, Math.min(4.5, Math.max(2, total * 0.5)))
+      if (!skip(p.x, p.y)) shaft(p.x, p.y, (q.x - p.x) / l, (q.y - p.y) / l, half + 0.4, Math.min(4.5, Math.max(2, total * 0.5)), Math.abs(pts[0].z - pts[pts.length - 1].z))
     }
   }
   yield
@@ -504,9 +509,12 @@ export function* underPlanSteps(input: UnderInput): Steps<UnderPlan> {
     const z = Math.min(...ring.map((p) => groundM(p.x, p.y)))
     ring.forEach((p, i) => {
       const q = ring[(i + 1) % ring.length]
-      edges.line([p.x, p.y, z], [q.x, q.y, z], TONE.building, z, CITY, 0.3)
-      glass.quad([[p.x, p.y, z], [q.x, q.y, z], [q.x, q.y, z + CITY_FEET_M], [p.x, p.y, z + CITY_FEET_M]], TONE.building, 4, z, -1, [0, 1, 1, 0], [0.075, 0.075, 0, 0])
+      edges.line([p.x, p.y, z], [q.x, q.y, z], TONE.building, z, CITY, 0.6)
+      edges.line([p.x, p.y, z + CITY_FEET_M], [q.x, q.y, z + CITY_FEET_M], TONE.building, z, CITY, 0.26)
+      glass.quad([[p.x, p.y, z], [q.x, q.y, z], [q.x, q.y, z + CITY_FEET_M], [p.x, p.y, z + CITY_FEET_M]], TONE.building, 4, z, -1, [0, 1, 1, 0], [0.2, 0.2, 0.05, 0.05])
     })
+    // The block itself, a pane on the sheet: what is over one's head has a size.
+    for (const f of triangles(ring, [])) for (const p of f) glass.vert([p.x, p.y, z], [0, 0, 1], TONE.building, 4, z, -1, 0, 0.13)
   }
 
   // ── What there is to go to ──────────────────────────────────────────────────
@@ -515,7 +523,10 @@ export function* underPlanSteps(input: UnderInput): Steps<UnderPlan> {
   for (const p of input.places) if (!places.some((q) => q.name === p.name && Math.hypot(q.x - p.x, q.y - p.y) < NAME_REACH_M)) places.push({ name: p.name, x: p.x, y: p.y })
   const groups = new Map<string, { name?: string; station: number; decks: Deck[] }>()
   for (const d of decks) {
-    const m = d.mid.pts[Math.floor(d.mid.pts.length / 2)] ?? d.ring[0], named = input.places.map((p) => ({ p, d: Math.hypot(p.x - m.x, p.y - m.y) })).sort((a, b) => a.d - b.d)[0]
+    const m = d.mid.pts[Math.floor(d.mid.pts.length / 2)] ?? d.ring[0], runBy = d.line >= 0 ? input.operators?.[lines[d.line].name] : undefined
+    // Its own company's station first: eleven are called the same, and the nearest may be a neighbour's.
+    const own = runBy ? input.places.filter((p) => p.operator && p.operator.split(';').some((o) => o === runBy) && Math.hypot(p.x - m.x, p.y - m.y) < NAME_REACH_M) : []
+    const named = (own.length > 0 ? own : input.places).map((p) => ({ p, d: Math.hypot(p.x - m.x, p.y - m.y) })).sort((a, b) => a.d - b.d)[0]
     const at = named && named.d < NAME_REACH_M ? places.findIndex((q) => q.name === named.p.name && Math.hypot(q.x - named.p.x, q.y - named.p.y) < NAME_REACH_M) : -1
     const key = at >= 0 ? `p${at}` : `s${d.station}`, g = groups.get(key)
     if (g) g.decks.push(d); else groups.set(key, { ...(at >= 0 ? { name: places[at].name } : model.stations[d.station].name ? { name: model.stations[d.station].name } : {}), station: d.station, decks: [d] })
@@ -536,6 +547,18 @@ export function* underPlanSteps(input: UnderInput): Steps<UnderPlan> {
       lines: [...new Set(runs.filter((r) => r.line >= 0 && r.pts.some((q) => q.deck && g.decks.includes(q.deck))).map((r) => r.line))],
     }
   })
+  // A rule from the street to the platform at the end of each, a tick every five metres: depth where it is.
+  for (const s of stations) if (s.name) {
+    const x = s.at.x + s.along.x * (s.halfLengthM + 3), y = s.at.y + s.along.y * (s.halfLengthM + 3)
+    if (skip(x, y)) continue
+    edges.line([x, y, s.at.z], [x, y, s.streetZ], TONE.lamp, s.at.z, CITY, 0.5)
+    for (let d = 0; d <= s.streetZ - s.at.z; d += 5) for (const [u, v] of [[1, 0], [0, 1]]) { const h = d % 10 === 0 ? 1.4 : 0.7; edges.line([x - u * h, y - v * h, s.streetZ - d], [x + u * h, y + v * h, s.streetZ - d], TONE.lamp, s.at.z, CITY, 0.6) }
+  }
+  for (const s of stations) if (s.name) for (let d = 10; d <= s.streetZ - s.at.z + 3; d += 10) {
+    const z = s.streetZ - d, u = s.along, l = s.halfLengthM, ring: T3[] = []
+    for (let k = 0; k < 40; k++) { const a = (k / 40) * Math.PI * 2, c = Math.cos(a) * RING_M, w = Math.sin(a) * RING_M, e = k < 10 || k >= 30 ? l : -l; ring.push([s.at.x + u.x * (c + e) - u.y * w, s.at.y + u.y * (c + e) + u.x * w, z]) }
+    ring.forEach((p, i) => edges.line(p, ring[(i + 1) % ring.length], TONE.floorLine, z, -1, 0.34))
+  }
   const lowest = runs.reduce((m, r) => r.pts.reduce((n, q) => Math.min(n, q.p.z), m), Math.min(0, ...decks.map((d) => d.z)))
   return {
     solid, glass, edges, stations, lines, exits, floorZ: lowest - 3,

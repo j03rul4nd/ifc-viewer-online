@@ -12,6 +12,7 @@
  *   { "name": "b", "t": 95, "js": "view.select(…)", "wait": 2 },        `view`, `geo`, `layer`, `at(e,n,u)`
  *   { "name": "c", "t": 95, "street": true },                            the map from above, nobody below
  *   { "name": "film", "t": 0, "s": 14, "cues": [[0.8, "geo.setSubsurfaceMode('under')"]] } ] }
+ * With --stay, `<plan>.next` holds more shots, or { "plan": "other.json" } to open the page again with that one.
  * `t` is seconds after `at`; `wait` seconds of that clock after `js`. A film's frames go to <out>/<tag>-<name>/.
  */
 import { existsSync, mkdirSync, readFileSync, unlinkSync } from 'node:fs'
@@ -22,26 +23,29 @@ import { chromium } from 'playwright-core'
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => { if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true]); return acc }, []))
 const BASE = String(args.url).replace(/\/$/, ''), OUT = String(args.out ?? '.'), TAG = String(args.tag ?? 'under'), FPS = Number(args.fps ?? 30)
 const W = Number(args.width ?? (args.phone ? 390 : 1280)), H = Number(args.height ?? (args.phone ? 844 : 720))
-const plan = JSON.parse(readFileSync(String(args.plan), 'utf8'))
+let plan = JSON.parse(readFileSync(String(args.plan), 'utf8'))
 const { boxes } = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'city-sites.json'), 'utf8'))
-const box = boxes[plan.box], saved = readFileSync(join(String(args.osm), `${plan.box}.json`), 'utf8')
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const browser = await chromium.launch({ headless: true, channel: 'chrome', args: ['--enable-gpu', '--ignore-gpu-blocklist', `--use-angle=${args.angle ?? 'vulkan'}`, '--enable-features=Vulkan', `--window-size=${W},${H}`] })
-try {
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, colorScheme: 'light', locale: String(args.lang ?? 'en'), hasTouch: !!args.phone, isMobile: !!args.phone, ...(args.still ? { reducedMotion: 'reduce' } : {}) })
+let ctx = null, page = null
+/** The page with a box's map on it, trains running, their clock in our hands. */
+async function open() {
+  await ctx?.close()
+  const box = boxes[plan.box], saved = readFileSync(join(String(args.osm), `${plan.box}.json`), 'utf8'), scene = plan.scene ?? args.scene
+  ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, colorScheme: 'light', locale: String(args.lang ?? 'en'), hasTouch: !!args.phone, isMobile: !!args.phone, ...(args.still ? { reducedMotion: 'reduce' } : {}) })
   await ctx.route(/overpass|api\.openstreetmap\.org\/api\/0\.6\/map/, (route) => {
     const m = decodeURIComponent(route.request().postData() ?? route.request().url()).match(/\((-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)\)/), headers = { 'access-control-allow-origin': '*' }
-    const slack = args.scene ? 20 : 1, here = m && Math.abs((+m[1] + +m[3]) / 2 - box.lat) < 0.0004 * slack && Math.abs((+m[2] + +m[4]) / 2 - box.lon) < 0.0006 * slack
+    const slack = scene ? 20 : 1, here = m && Math.abs((+m[1] + +m[3]) / 2 - box.lat) < 0.0004 * slack && Math.abs((+m[2] + +m[4]) / 2 - box.lon) < 0.0006 * slack
     return route.fulfill(here ? { status: 200, contentType: 'application/json', headers, body: saved } : { status: 429, headers, body: '' })
   })
   await ctx.route(/api-public\.odpt\.org/, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[]' }))
   await ctx.addInitScript(() => { try { localStorage.setItem('ifc-geo-detail:v1', 'detailed'); localStorage.setItem('ifc-geo-adaptive-quality:v1', '0') } catch { /* no storage */ } })
-  const page = await ctx.newPage()
+  page = await ctx.newPage()
   page.on('pageerror', (e) => console.log('pageerror:', e.message.slice(0, 400)))
   page.on('console', (m) => { if (/THREE\.|under the street|shader|\[geo\]/i.test(m.text()) || (args.verbose && m.type() === 'error')) console.log('console:', m.text().slice(0, 600)) })
-  await page.goto(args.scene ? `${BASE}/?scene=${args.scene}` : `${BASE}/?model=/models/barcelona-catalunya/fonts-bessones.ifc&map=terrain,buildings&validate=0${args.ui ? '' : '&ui=client'}`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
+  await page.goto(scene ? `${BASE}/?scene=${scene}` : `${BASE}/?model=/models/barcelona-catalunya/fonts-bessones.ifc&map=terrain,buildings&validate=0${args.ui ? '' : '&ui=client'}`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
   await page.getByRole('button', { name: /^(enable map|activar mapa|activar el mapa)$/i }).first().click({ timeout: 120_000 })
-  if (!args.scene) {
+  if (!scene) {
     await page.waitForFunction(() => !!globalThis.__geoRelocate && !!globalThis.__geoSystem && !!globalThis.__geoStore.getState().placement, null, { timeout: 90_000 })
     await page.evaluate(async ({ box, look }) => {
       for (const id of Object.keys(globalThis.__geoStore.getState().georefByModel)) globalThis.__ifcViewer.setModelVisible(id, false)
@@ -82,12 +86,15 @@ try {
     }
     globalThis.__do = async (js) => (0, eval)(`(async (geo, view, layer, at) => { ${js}\n })`)(geo, geo.underground(), globalThis.__geoTrains, globalThis.__at)
   }, { at0: Date.parse(plan.at), ground: box, held: true })
+}
+
+try {
+  await open()
 
   const mode = (m) => page.evaluate((m) => { globalThis.__geoStore.getState().setSubsurfaceMode(m); globalThis.__geoSystem.setSubsurfaceMode(m) }, m)
   const ready = async () => { await page.waitForFunction(() => globalThis.__geoSystem.underground()?.state().ready, null, { timeout: 90_000, polling: 200 }); await page.evaluate(async () => { for (let i = 0; i < 40; i++) await new Promise((r) => requestAnimationFrame(r)) }) }
   const shoot = async (file) => { for (let k = 0; k < 6; k++) { if ((await page.screenshot({ path: file, type: 'jpeg', quality: 92 })).length > 14_000) return; await sleep(200) } console.log('small picture', file) }
   const run = async (s) => {
-    if (s.reload) return
     if (s.s) {
       // From the street, whoever was below.
       await mode('surface'); await page.evaluate(async (t) => { await globalThis.__tick(t + 100); await globalThis.__tick(t) }, s.t)
@@ -127,6 +134,7 @@ try {
     if (!existsSync(more)) { await sleep(1000); continue }
     const next = JSON.parse(readFileSync(more, 'utf8')); unlinkSync(more)
     if (next.stop) break
+    if (next.plan) { plan = JSON.parse(readFileSync(next.plan, 'utf8')); next.shots ??= plan.shots; try { await open() } catch (e) { console.log('FAILED to open', e.message.slice(0, 300)) } }
     for (const s of next.shots) try { await run(s) } catch (e) { console.log('FAILED', s.name, e.message.slice(0, 400)) }
     console.log('next done'); left = Number(args.stay)
   }

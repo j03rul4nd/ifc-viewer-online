@@ -59,6 +59,7 @@ import type { ChineseForm } from './chinese-forms'
 import { markChineseFabric } from './chinese-fabric'
 import type { MasonryForm } from './masonry-front'
 import type { LaneForm } from './lane-houses'
+import { readNames, readOperators, type NameBook, type Operators } from './underworld/names'
 import { outlineRemainder, partitionBuildingPartsByOverlap } from './building-parts'
 import { outsetRing } from './plaza-paving'
 import { clearTracksUnderRoofs } from './station-roofs'
@@ -225,6 +226,9 @@ export interface FeatureStyle {
   /** Everything a station is made of under the street, in one feature that has
    *  no place of its own: the solver needs it whole — see station-levels. */
   stationParts?: StationPart[]
+  /** On the same feature: names in other languages, by the local one. */
+  names?: NameBook
+  operators?: Operators
   /** For furniture 'garage_door': which way it looks, its size, open to the public. */
   garageDoor?: { outDeg: number; widthM: number; heightM: number; open: boolean
     /** Not a car park but a way through the building, this long, metres: see building-passages. */
@@ -2507,7 +2511,7 @@ export function parseOsmFeatures(
   if (stationParts.some((p) => p.under && p.kind !== 'track')) {
     out.push({
       id: `stations-${stationParts[0].id}`, kind: 'furniture', height: { heightM: 0, minHeightM: 0, estimated: true },
-      style: { roofShape: 'flat', roofHeightM: 0, stationParts },
+      style: { roofShape: 'flat', roofHeightM: 0, stationParts, names: readNames(elements), operators: readOperators(elements) },
     })
   }
 

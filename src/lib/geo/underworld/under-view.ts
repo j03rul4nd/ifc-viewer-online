@@ -22,14 +22,15 @@ import type { Steps } from '../steps'
 import type { TrainLayer, TrainPlace } from '../../trains/train-layer'
 import { buildTrainScene, placeInMap, type GivenRails, type SolvedDepths, type TrainScene } from '../../trains/train-scene'
 import { underHeights, underPlanSteps, type UnderPlan, type UnderStation } from './under-plan'
-import { buildCurtain, buildDark, buildUnderMeshes, DARK, MAX_GLOWS, underUniforms, type UnderMeshes } from './under-mesh'
+import { buildCurtain, buildDark, buildUnderMeshes, DARK, MAX_GLOWS, MAX_LAMPS, underUniforms, type UnderMeshes } from './under-mesh'
+import { nameIn, type NameBook } from './names'
 import { between, ease, roomFor, stationPose, trainPose, type P, type Pose } from './under-pose'
 
 /** The city goes, then what is below comes into the light. */
 const DIM_MS = 850, LIFT_MS = 500
 const DOWN_MS = 3000, FLY_MS = 1500
 /** How far the picture reaches past what is looked at. */
-const REACH_M = 330
+const REACH_M = 430
 
 export interface UnderHost {
   scene: THREE.Scene
@@ -76,7 +77,7 @@ export interface UnderState {
   following: string | null
 }
 
-export interface UnderLabel { id: string; kind: 'station' | 'street' | 'exit' | 'train'; text: string; sub?: string; colour?: string; x: number; y: number; /** 0 far, 1 near. */ near: number }
+export interface UnderLabel { id: string; kind: 'station' | 'street' | 'exit' | 'train'; text: string; sub?: string; /** As written there, when `text` is a translation. */ local?: string; colour?: string; x: number; y: number; /** 0 far, 1 near. */ near: number }
 
 export interface UnderView {
   readonly root: THREE.Group
@@ -112,6 +113,9 @@ export interface UnderView {
   home(): void
   labels(width: number, height: number): UnderLabel[]
   setClock(ms: number | null): void
+  /** A name of the map in the reader's language, where it has one, and as it is written there. */
+  name(local: string): { main: string; local?: string }
+  setLanguage(l: string): void
   dispose(): void
 }
 
@@ -119,7 +123,7 @@ const css = (t: readonly number[]): string => `#${new THREE.Color(t[0], t[1], t[
 const still = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function* solving(i: UnderInputs, scene: { value: TrainScene | null; depths: SolvedDepths | null; ground: ((x: number, y: number) => number) | null }): Steps<UnderPlan> {
-  const model = yield* stationLevelSteps(stationPartsOf(i.railFeatures))
+  const mapped = stationPartsOf(i.railFeatures), model = yield* stationLevelSteps(mapped)
   yield
   const frame = groundFrameFor(i.opts), mToN = frame.mToN, origin = latLonToNormalized(i.opts.anchorLat, i.opts.anchorLon ?? 0)
   const toLocal = (p: { lat: number; lon: number }): { x: number; y: number } => { const n = latLonToNormalized(p.lat, p.lon); return { x: (n.nx - origin.nx) / mToN, y: (n.ny - origin.ny) / mToN } }
@@ -139,12 +143,12 @@ function* solving(i: UnderInputs, scene: { value: TrainScene | null; depths: Sol
   const buildings: Array<Array<{ x: number; y: number }>> = [], streets: Array<{ pts: Array<{ x: number; y: number }>; widthM: number; name?: string }> = []
   for (const f of i.features) {
     if (!f.ring || f.ring.length < 2) continue
-    if (f.kind === 'building' && !f.part && f.ring.length > 2) buildings.push(f.ring.map(toLocal))
+    if (f.kind === 'building' && !f.isBuildingPart && f.ring.length > 2) buildings.push(f.ring.map(toLocal))
     else if (f.kind === 'road' && f.functional !== 'pedestrian' && f.widthM && f.vertical?.structure !== 'tunnel' && f.vertical?.structure !== 'bridge') streets.push({ pts: f.ring.map(toLocal), widthM: f.widthM, name: f.name })
   }
   yield
   const skip = i.skip
-  return yield* underPlanSteps({ model, tracks: rails.tracks, toLocal, groundM, ...(skip ? { skip: (x: number, y: number) => skip(origin.nx + x * mToN, origin.ny + y * mToN) } : {}), streets, buildings, roadTunnels, places: rails.places })
+  return yield* underPlanSteps({ model, tracks: rails.tracks, toLocal, groundM, ...(skip ? { skip: (x: number, y: number) => skip(origin.nx + x * mToN, origin.ny + y * mToN) } : {}), streets, buildings, roadTunnels, places: mapped.flatMap((p) => (p.kind === 'station' && p.name && p.points[0] ? [{ name: p.name, ...(p.operator ? { operator: p.operator } : {}), ...toLocal(p.points[0]) }] : [])), operators: i.railFeatures.find((f) => f.style?.operators)?.style.operators })
 }
 
 export function createUnderView(host: UnderHost): UnderView {
@@ -158,9 +162,10 @@ export function createUnderView(host: UnderHost): UnderView {
   /** Below at 1, at the street at 0, and since when it goes there. */
   let way: { to: 0 | 1; at: number } | null = null, below = false, wanted = false
   let saved: { background: THREE.Scene['background']; environment: number; exposure: number; fog: { color: THREE.Color; near: number; far: number } | null; key: { intensity: number; color: THREE.Color; shadow: number } | null } | null = null
-  let above: Pose | null = null, flight: { a: Pose; b: Pose; at: number; ms: number; then?: () => void } | null = null
+  let above: Pose | null = null, flight: { a: Pose; b: Pose; at: number; ms: number; /** What it flies to, if that moves: where it was at the start. */ with?: { id: string; from: THREE.Vector3 } } | null = null
   let state: UnderState = { on: false, ready: false, empty: false, stations: [], lines: [], focus: null, model: null, floor: null, line: null, pick: null, following: null }
-  let trail: THREE.Vector3 | null = null, floorAt = 0
+  let trail: THREE.Vector3 | null = null, floorAt = 0, lookedAt = 0
+  let book: NameBook = {}, lang = 'en'
   const v = new THREE.Vector3(), w = new THREE.Vector3(), eye = new THREE.Vector3(), aim = new THREE.Vector3()
 
   const say = (next: Partial<UnderState>): void => { state = { ...state, ...next }; told?.() }
@@ -168,10 +173,12 @@ export function createUnderView(host: UnderHost): UnderView {
   const poseNow = (): Pose => ({ eye: { ...host.controls.getPosition(eye) }, aim: { ...host.controls.getTarget(aim) } })
   const look = (p: Pose): void => { void host.controls.setLookAt(p.eye.x, p.eye.y, p.eye.z, p.aim.x, p.aim.y, p.aim.z, false) }
   const now = (): number => held ?? performance.now()
-  const fly = (b: Pose, ms: number, then?: () => void): void => {
-    if (still() && held === null) { flight = null; look(b); then?.(); return }
-    flight = { a: poseNow(), b, at: now(), ms, ...(then ? { then } : {}) }
+  const fly = (b: Pose, ms: number, moving?: { id: string; from: THREE.Vector3 }): void => {
+    if (still() && held === null) { flight = null; look(b); return }
+    flight = { a: poseNow(), b, at: now(), ms, ...(moving ? { with: moving } : {}) }
   }
+  const middle = (t: TrainPlace): THREE.Vector3 => world(t.cars[Math.min(1, t.cars.length - 1)])
+  const moved = (p: Pose, d: THREE.Vector3): Pose => ({ eye: { x: p.eye.x + d.x, y: p.eye.y + d.y, z: p.eye.z + d.z }, aim: { x: p.aim.x + d.x, y: p.aim.y + d.y, z: p.aim.z + d.z } })
   const stop = (): void => { flight = null; if (state.following) say({ following: null }); trail = null }
   // A hand on the map takes over from any move of ours.
   const canvas = host.renderer.domElement
@@ -204,6 +211,15 @@ export function createUnderView(host: UnderHost): UnderView {
     let best: UnderStation | null = null, d = Infinity
     for (const s of plan?.stations ?? []) { const p = world(s.at, w), m = Math.hypot(p.x - t.x, p.z - t.z) + (s.name ? 0 : 80); if (m < d) { d = m; best = s } }
     return best
+  }
+
+  /** The rule goes with whoever moves on to another station, unless something there is chosen. */
+  function here(): void {
+    if (state.floor !== null || state.pick || state.line !== null || state.following || (state.model && state.focus === null)) return
+    const s = nearest(), had = stationOf(state.focus)
+    if (!s || s === had) return
+    const t = host.controls.getTarget(aim), off = (q: UnderStation): number => { const p = world(q.at, w); return Math.hypot(p.x - t.x, p.z - t.z) }
+    if (!had || off(s) < off(had) * 0.75) say({ focus: s.id })
   }
 
   function goDown(): void {
@@ -245,6 +261,8 @@ export function createUnderView(host: UnderHost): UnderView {
   }
 
   function haze(): void {
+    const streetY = api.streetY()
+    if (streetY !== null) { const e = host.controls.getPosition(eye), d = Math.max(1, e.distanceTo(host.controls.getTarget(aim))); uniforms.uAbove.value = Math.max(0, Math.min(1, ((e.y - streetY) / d - 0.08) / 0.3)) }
     const d = host.controls.getPosition(eye).distanceTo(host.controls.getTarget(aim)), fog = host.scene.fog
     uniforms.uNear.value = d * 0.75; uniforms.uFar.value = REACH_M + d * 0.35
     if (below && fog instanceof THREE.Fog) { fog.color.set(DARK.level); fog.near = d + 60; fog.far = d + REACH_M * 2.1 }
@@ -256,7 +274,14 @@ export function createUnderView(host: UnderHost): UnderView {
     const e = content.worldToLocal(host.controls.getTarget(v))
     for (const t of host.trains()?.places() ?? []) for (let i = 0; i < t.cars.length; i += 3) { const p = t.cars[Math.min(i + 1, t.cars.length - 1)]; all.push({ p, d: Math.hypot(p.x - e.x, p.y - e.y) }) }
     all.sort((a, b) => a.d - b.d)
-    uniforms.uGlow.value.forEach((g, i) => { const a = all[i]; if (i < MAX_GLOWS && a) g.set(a.p.x, a.p.y, a.p.z + 2, 0.85); else g.w = 0 })
+    uniforms.uGlow.value.forEach((g, i) => { const a = all[i]; if (i < MAX_GLOWS && a) g.set(a.p.x, a.p.y, a.p.z + 2, 1); else g.w = 0 })
+    const cars: Array<{ x: number; y: number; z: number; k: number }> = [], mine = state.line === null ? null : plan?.lines[state.line]?.name
+    for (const t of host.trains()?.places() ?? []) for (const c of t.cars) cars.push({ x: c.x, y: c.y, z: c.z + 1.8, k: mine === null || mine === t.line ? 1 : 0.2 })
+    meshes?.setLights(cars)
+    const at = [...(plan?.stations ?? [])].map((s) => ({ s, d: Math.hypot(s.at.x - e.x, s.at.y - e.y) })).sort((a, b) => a.d - b.d)
+    uniforms.uLamps.value.forEach((g, i) => { const a = i < MAX_LAMPS ? at[i] : undefined; if (a) g.set(a.s.at.x, a.s.at.y, a.s.at.z + 3, a.s.halfLengthM * 0.75 + 18); else g.set(0, 0, -1e6, 1) })
+    const f = stationOf(state.focus)
+    if (f) uniforms.uFocus.value.set(f.at.x, f.at.y, f.at.z, f.halfLengthM + 45); else uniforms.uFocus.value.w = 0
   }
 
   const project = (p: THREE.Vector3, width: number, height: number): { x: number; y: number; far: number } | null => {
@@ -297,6 +322,7 @@ export function createUnderView(host: UnderHost): UnderView {
       if (made === undefined || mine !== run || !wanted) return
       const first = !plan
       meshes?.dispose()
+      book = i.railFeatures.find((f) => f.style?.names)?.style.names ?? {}
       plan = made; rails = got.value; depths = got.depths; ground = got.ground
       meshes = buildUnderMeshes(plan, uniforms)
       content.add(meshes.group)
@@ -334,18 +360,21 @@ export function createUnderView(host: UnderHost): UnderView {
       }
       if (below) lights(true)
       if (flight) {
-        const k = flight.ms > 0 ? (clock - flight.at) / flight.ms : 1, f = flight
-        look(between(f.a, f.b, k))
-        if (k >= 1 && flight === f) { flight = null; f.then?.() }
+        const k = flight.ms > 0 ? (clock - flight.at) / flight.ms : 1, t = flight.with ? api.train(flight.with.id) : null, m = t ? middle(t) : null
+        // A train goes on while one flies to it: the end of the way goes with it.
+        look(between(flight.a, m && flight.with ? moved(flight.b, m.clone().sub(flight.with.from)) : flight.b, k))
+        trail = m
+        if (k >= 1) flight = null
       } else if (state.following) {
         const t = api.train(state.following)
         if (!t) say({ following: null })
         else {
-          const m = world(t.cars[Math.min(1, t.cars.length - 1)])
-          if (trail) { const d = m.clone().sub(trail), p = poseNow(); look({ eye: { x: p.eye.x + d.x, y: p.eye.y + d.y, z: p.eye.z + d.z }, aim: { x: p.aim.x + d.x, y: p.aim.y + d.y, z: p.aim.z + d.z } }) }
+          const m = middle(t)
+          if (trail) look(moved(poseNow(), m.clone().sub(trail)))
           trail = m
         }
       }
+      if (below && !flight && performance.now() - lookedAt > 300) { lookedAt = performance.now(); here() }
       haze(); glows()
       const goal = state.floor === null || state.floor === 'street' ? 0 : 1
       uniforms.uFloorOn.value += (goal - uniforms.uFloorOn.value) * (still() || held !== null ? 1 : 0.18)
@@ -383,13 +412,11 @@ export function createUnderView(host: UnderHost): UnderView {
     follow(id) {
       stop()
       if (!id) return
-      const b = beside(id)
-      if (!b) return
+      const b = beside(id), t = api.train(id)
+      if (!b || !t) return
       say({ following: id })
-      // It goes on while the camera comes: the way there ends beside where it is by then.
-      const t0 = api.train(id)!, start = world(t0.cars[Math.min(1, t0.cars.length - 1)])
-      fly(b, FLY_MS, () => { const t = api.train(id); if (!t) return; trail = start })
-      if (flight === null) trail = start
+      trail = middle(t)
+      fly(b, FLY_MS, { id, from: trail })
     },
     pickAt(x, y, reach) {
       const width = canvas.clientWidth, height = canvas.clientHeight, near = (pts: ReadonlyArray<P>): number => {
@@ -427,20 +454,25 @@ export function createUnderView(host: UnderHost): UnderView {
       const out: Array<UnderLabel & { rank: number; far: number }> = [], reach = uniforms.uNear.value + uniforms.uFar.value * 0.75
       const add = (id: string, kind: UnderLabel['kind'], text: string, p: P, rank: number, more: Partial<UnderLabel> = {}): void => {
         const q = project(world(p), width, height)
-        if (q && q.far < reach) out.push({ id, kind, text, x: q.x, y: q.y, rank: rank + q.far / 10_000, far: q.far, near: 1 - Math.min(1, q.far / reach), ...more })
+        const n = nameIn(book, text, lang)
+        if (q && q.far < reach) out.push({ id, kind, text: n.main, ...(n.local && kind === 'station' ? { local: n.local } : {}), x: q.x, y: q.y, rank: rank + q.far / 10_000, far: q.far, near: 1 - Math.min(1, q.far / reach), ...more })
       }
       for (const s of plan.stations) if (s.name) {
-        const low = s.levels.filter((l) => l.platform).at(-1)
+        const low = [...s.levels].reverse().find((l) => l.platform)
         add(`s${s.id}`, 'station', s.name, { ...s.at, z: s.at.z + 6.5 }, s.id === state.focus ? 0 : 1, low ? { sub: `\u2248 ${Math.round(low.depthM)} m` } : {})
       }
-      for (const t of host.trains()?.places() ?? []) if (t.stop && (state.line === null || plan.lines[state.line]?.name === t.line)) add(`t${t.id}`, 'train', t.stop, { ...t.cars[Math.floor(t.cars.length / 2)], z: t.cars[0].z + 5 }, 2, { ...(t.colour ? { colour: t.colour } : {}), sub: t.standing ? '' : '\u2192' })
+      for (const t of host.trains()?.places() ?? []) if (t.stop && !/^\d+$/.test(t.stop) && (state.line === null || plan.lines[state.line]?.name === t.line)) add(`t${t.id}`, 'train', t.stop, { ...t.cars[Math.floor(t.cars.length / 2)], z: t.cars[0].z + 5 }, 2, { ...(t.colour ? { colour: t.colour } : {}), sub: t.standing ? '' : '\u2192' })
+      const f = stationOf(state.focus)
+      if (f?.name) for (let d = 10; d <= f.streetZ - f.at.z + 3; d += 10) { const r = f.halfLengthM + 28; add(`d${d}`, 'street', `\u2212${d} m`, { x: f.at.x + f.along.x * r, y: f.at.y + f.along.y * r, z: f.streetZ - d }, 2.5) }
       plan.streets.forEach((s, i) => add(`r${i}`, 'street', s.name, s.at, 3 + i / 100))
-      plan.exits.forEach((s, i) => add(`e${i}`, 'exit', s.name, { ...s.at, z: s.at.z + 3 }, 4))
-      const sized = out.map((l) => ({ id: l.id, x: l.x, y: l.y, rank: l.rank, w: 26 + [...l.text].reduce((n, c) => n + (c.charCodeAt(0) > 0x2e80 ? 12.5 : 6.6), 0) + (l.sub ? 46 : 0), h: 26 }))
+      plan.exits.forEach((s, i) => { if (!plan!.stations.some((q) => q.name && nameIn(book, q.name, lang).main === nameIn(book, s.name, lang).main)) add(`e${i}`, 'exit', s.name, { ...s.at, z: s.at.z + 3 }, 4) })
+      const sized = out.map((l) => ({ id: l.id, x: l.x, y: l.y, rank: l.rank, w: 26 + [...l.text, ...(l.local ? ` ${l.local}` : '')].reduce((n, c) => n + (c.charCodeAt(0) > 0x2e80 ? 12.5 : 6.6), 0) + (l.sub ? 46 : 0), h: 26 }))
       const kept = roomFor(sized)
       let many = 0
       return out.filter((l) => kept.has(l.id)).sort((a, b) => a.rank - b.rank).filter((l) => l.kind === 'station' || l.kind === 'train' || ++many <= 9)
     },
+    name: (local) => nameIn(book, local, lang),
+    setLanguage(l) { if (l !== lang) { lang = l; say({}) } },
     setClock(ms) {
       // Moves under way keep their place when the clock changes hands.
       const other = (held === null) !== (ms === null), was = now()
