@@ -90,14 +90,60 @@ describe('elements web-ifc would misplace', () => {
   }, 60_000)
 })
 
+describe('placement parent and other curves', () => {
+  /** Placement #100 at 300 m of `curve`, relative to a parent at `origin` turned to `axis`. */
+  const under = (origin: string, curve = 66, axis = '1.,0.,0.') => ['#90=IFCCARTESIANPOINT((' + origin + '));', `#91=IFCDIRECTION((${axis}));`, '#92=IFCAXIS2PLACEMENT3D(#90,#34,#91);', '#93=IFCLOCALPLACEMENT($,#92);',
+    ...along(100, curve, 300).map((l) => l.replace('IFCLINEARPLACEMENT($', 'IFCLINEARPLACEMENT(#93')), sleeper(110, 100), sleeper(111, 20)]
+  const left = async (lines: string[]) => (await convert(file(lines, [110, 111]))).undrawn?.misplaced ?? []
+
+  it('a parent that moves or turns the element is ignored by web-ifc: left out', async () => {
+    expect(await left(under('0.,0.,0.'))).toEqual([])
+    expect(await left(under('50.,60.,0.'))).toEqual([110])
+    expect(await left(under('0.,0.,7.'))).toEqual([110])
+    expect(await left(under('0.,0.,0.', 66, '0.,1.,0.'))).toEqual([110])
+  }, 60_000)
+
+  it('a curve already in world coordinates under a site far away stays drawn', async () => {
+    const world = ['#94=IFCCARTESIANPOINT((43000.,45000.));', '#95=IFCAXIS2PLACEMENT2D(#94,#61);', '#96=IFCCURVESEGMENT(.CONTINUOUS.,#95,IFCLENGTHMEASURE(0.),IFCLENGTHMEASURE(500.),#64);', '#97=IFCCOMPOSITECURVE((#96),.F.);']
+    expect(await left([...world, ...under('43000.,45000.,0.', 97)])).toEqual([])
+  }, 60_000)
+
+  it('along a trimmed curve: right, so drawn; along an offset curve: at the origin, so left out', async () => {
+    const trimmed = '#98=IFCTRIMMEDCURVE(#64,(IFCPARAMETERVALUE(0.)),(IFCPARAMETERVALUE(500.)),.T.,.PARAMETER.);'
+    expect(await left([trimmed, ...under('0.,0.,0.', 98)])).toEqual([])
+    const offset = ['#98=IFCOFFSETCURVEBYDISTANCES(#66,(#99),$);', '#99=IFCPOINTBYDISTANCEEXPRESSION(IFCLENGTHMEASURE(0.),2.,$,$,#66);']
+    expect(await left([...offset, ...under('0.,0.,0.', 98)])).toEqual([110])
+  }, 60_000)
+})
+
 describe('elements with a shape that comes out empty', () => {
   it('are reported; one without a shape in the file is not', async () => {
     const dome = ['#40=IFCCARTESIANPOINTLIST2D(((0.,0.),(3.,0.),(0.,3.)),$);', '#41=IFCINDEXEDPOLYCURVE(#40,$,$);', '#42=IFCCARTESIANPOINT((0.,0.));', '#43=IFCCARTESIANPOINT((3.,0.));', '#44=IFCCARTESIANPOINT((0.,3.));',
       '#45=IFCPOLYLINE((#42,#43,#44,#42));', '#46=IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,#45);', '#47=IFCDIRECTION((0.,1.,0.));', '#48=IFCAXIS1PLACEMENT(#11,#47);',
       '#49=IFCREVOLVEDAREASOLID(#46,#12,#48,6.283185307179586);', "#50=IFCSHAPEREPRESENTATION(#10,'Body','SweptSolid',(#49));", '#51=IFCPRODUCTDEFINITIONSHAPE($,$,(#50));']
-    const { drawn, undrawn } = await convert(file([...dome, sleeper(110, 20, '#51'), sleeper(111, 20, '$'), sleeper(112, 20)], [110, 111, 112]))
+    const { drawn, undrawn } = await convert(file([...dome, sleeper(110, 20, '#51'), sleeper(111, 20, '$'), sleeper(112, 20),
+      `#113=IFCMECHANICALFASTENER('${guid(113)}',$,'S',$,$,#20,#51,$,$,$,$);`, `#114=IFCMECHANICALFASTENER('${guid(114)}',$,'S',$,$,#20,$,$,$,$,$);`], [110, 111, 112, 113, 114]))
     expect(drawn).toEqual([112])
-    expect(undrawn).toEqual({ unsupported: [110], misplaced: [] })
+    expect(undrawn?.unsupported.sort()).toEqual([110, 113])
+    expect(undrawn?.misplaced).toEqual([])
+    // IfcProxy: gone in IFC 4.3.
+    const old = file([...dome.filter((l) => !/^#4[01]=/.test(l)), `#110=IFCPROXY('${guid(110)}',$,'S',$,$,#20,#51,.PRODUCT.,$);`, `#111=IFCPROXY('${guid(111)}',$,'S',$,$,#20,#33,.PRODUCT.,$);`], [110, 111])
+    const ifc4 = await convert(new TextEncoder().encode(new TextDecoder().decode(old).replace('IFC4X3_ADD2', 'IFC4').replace(/#6[56]=.*\n/g, '')))
+    expect(ifc4.drawn).toEqual([111])
+    expect(ifc4.undrawn).toEqual({ unsupported: [110], misplaced: [] })
+  }, 60_000)
+
+  it('one the converter drops for being over 100 km away is reported', async () => {
+    const far = ['#90=IFCCARTESIANPOINT((90000.,90000.,0.));', '#91=IFCAXIS2PLACEMENT3D(#90,$,$);', '#92=IFCLOCALPLACEMENT($,#91);', '#93=IFCLOCALPLACEMENT(#92,#91);']
+    const { drawn, undrawn } = await convert(file([...far, sleeper(110, 93), sleeper(111, 20)], [110, 111]))
+    expect(drawn).toEqual([111])
+    expect(undrawn).toEqual({ unsupported: [], misplaced: [110] })
+  }, 60_000)
+
+  it('the three classes only IFC2x3 has are drawn', async () => {
+    const own = [`#110=IFCELECTRICALELEMENT('${guid(110)}',#94,'S',$,$,#20,#33,$);`, `#111=IFCEQUIPMENTELEMENT('${guid(111)}',#94,'S',$,$,#20,#33,$);`, `#112=IFCELECTRICDISTRIBUTIONPOINT('${guid(112)}',#94,'S',$,$,#20,#33,$,.DISTRIBUTIONBOARD.,$);`]
+    const text = new TextDecoder().decode(file(own, [110, 111, 112])).replace('IFC4X3_ADD2', 'IFC2X3').replace(/#6[56]=.*\n/g, '').replaceAll('#94', '$')
+    expect((await convert(new TextEncoder().encode(text))).drawn).toEqual([110, 111, 112])
   }, 60_000)
 
   it('nothing to report is null, and web-ifc is left as it was', async () => {

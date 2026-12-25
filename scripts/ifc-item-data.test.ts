@@ -70,19 +70,25 @@ describe('importer class additions', () => {
     }
   })
 
-  // Schema 3 is IFC 4.3. A new web-ifc with a new product fails here until
+  // A new web-ifc with a new product fails here until
   // somebody decides whether it is drawn.
-  it('every IFC 4.3 product is drawn or has a reason not to be', () => {
+  it.each([['IFC2x3', 1, 85], ['IFC4', 2, 165], ['IFC 4.3', 3, 205]])('every %s product is drawn or has a reason not to be', (_, schema, atLeast) => {
     const importer = new IfcImporter()
     addImporterClasses(importer)
     const nameOf = new Map(Object.entries(WEBIFC).filter(([k, v]) => k.startsWith('IFC') && typeof v === 'number').map(([k, v]) => [v as number, k]))
-    const products = (WEBIFC.InheritanceDef as Record<number, Record<number, number[]>>)[3][WEBIFC.IFCPRODUCT]
-    expect(products.length).toBeGreaterThan(150)
+    const products = (WEBIFC.InheritanceDef as Record<number, Record<number, number[]>>)[schema][WEBIFC.IFCPRODUCT]
+    expect(products.length).toBeGreaterThan(atLeast)
     const drawn = products.filter((c) => importer.classes.elements.has(c)).map((c) => nameOf.get(c)!)
     const undrawn = products.filter((c) => !importer.classes.elements.has(c)).map((c) => nameOf.get(c) ?? String(c))
     expect(undrawn.filter((name) => !UNDRAWN_CLASSES[name])).toEqual([])
-    // Nor may the list keep a class that is drawn, or that the schema lacks.
-    expect(Object.keys(UNDRAWN_CLASSES).filter((name) => drawn.includes(name) || !undrawn.includes(name))).toEqual([])
+    expect(drawn.filter((name) => UNDRAWN_CLASSES[name])).toEqual([])
+  })
+
+  it('the list of undrawn classes names none that no schema has', () => {
+    const inherits = WEBIFC.InheritanceDef as Record<number, Record<number, number[]>>
+    const known = new Set([1, 2, 3].flatMap((s) => inherits[s][WEBIFC.IFCPRODUCT]))
+    const code = (name: string): number => (WEBIFC as unknown as Record<string, number>)[name]
+    expect(Object.keys(UNDRAWN_CLASSES).filter((name) => !known.has(code(name)))).toEqual([])
   })
 })
 

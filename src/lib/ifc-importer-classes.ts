@@ -58,7 +58,7 @@ export const EXTRA_IMPORTER_CLASSES: Readonly<Record<string, number>> = {
 }
 
 /**
- * Products the importer's defaults do not draw: IFC 4.3's, and IfcProxy. They were
+ * Products the importer's defaults do not draw: IFC 4.3's, three of IFC2x3, and IfcProxy. They were
  * dropped whole: in the tree, but with no shape and no properties. Classes left
  * undrawn on purpose are in UNDRAWN_CLASSES; scripts/ifc-item-data.test.ts fails
  * when web-ifc's schema has a product that is in neither.
@@ -90,6 +90,10 @@ export const EXTRA_DRAWN_CLASSES: Readonly<Record<string, number>> = {
   // IFC2x3 and IFC4: "some object", with a shape like any other. Exporters that
   // write one block per file (port and street furniture) use nothing else.
   IFCPROXY:                              3219374653,
+  // IFC2x3 only.
+  IFCELECTRICALELEMENT:                  857184966,
+  IFCELECTRICDISTRIBUTIONPOINT:          3700593921,
+  IFCEQUIPMENTELEMENT:                   1962604670,
 }
 
 const ABSTRACT = 'abstract in the schema: no file can hold one'
@@ -98,7 +102,7 @@ const ROOM = 'a volume of space, not a thing: it would hide the elements inside 
 const ALIGNMENT = 'a line without a surface: needs a drawing of its own'
 const ANALYSIS = 'structural analysis model: idealised lines and loads, not elements'
 
-/** IFC 4.3 products that are not drawn, and why. */
+/** Products of IFC2x3, IFC4 and IFC 4.3 that are not drawn, and why. */
 export const UNDRAWN_CLASSES: Readonly<Record<string, string>> = {
   IFCELEMENT: ABSTRACT, IFCELEMENTCOMPONENT: ABSTRACT, IFCREINFORCINGELEMENT: ABSTRACT,
   IFCFEATUREELEMENT: ABSTRACT, IFCFEATUREELEMENTADDITION: ABSTRACT, IFCFEATUREELEMENTSUBTRACTION: ABSTRACT,
@@ -110,6 +114,8 @@ export const UNDRAWN_CLASSES: Readonly<Record<string, string>> = {
   IFCRAILWAY: CONTAINER, IFCRAILWAYPART: CONTAINER, IFCMARINEFACILITY: CONTAINER, IFCMARINEPART: CONTAINER,
   IFCSPATIALZONE: ROOM, IFCEXTERNALSPATIALELEMENT: ROOM,
   IFCOPENINGELEMENT: 'a hole: already cut out of its host',
+  IFCBUILDINGELEMENT: ABSTRACT, IFCBUILDINGELEMENTCOMPONENT: ABSTRACT, IFCEDGEFEATURE: ABSTRACT,
+  IFCCHAMFEREDGEFEATURE: 'a cut edge of its host', IFCROUNDEDEDGEFEATURE: 'a cut edge of its host',
   IFCDISTRIBUTIONPORT: 'a connection point of an element, not a thing',
   IFCALIGNMENT: ALIGNMENT, IFCALIGNMENTHORIZONTAL: ALIGNMENT, IFCALIGNMENTVERTICAL: ALIGNMENT, IFCALIGNMENTCANT: ALIGNMENT,
   IFCALIGNMENTSEGMENT: ALIGNMENT, IFCLINEARELEMENT: ALIGNMENT, IFCLINEARPOSITIONINGELEMENT: ALIGNMENT,
@@ -119,6 +125,7 @@ export const UNDRAWN_CLASSES: Readonly<Record<string, string>> = {
   IFCSTRUCTURALCURVEMEMBERVARYING: ANALYSIS, IFCSTRUCTURALCURVEREACTION: ANALYSIS, IFCSTRUCTURALLINEARACTION: ANALYSIS,
   IFCSTRUCTURALPLANARACTION: ANALYSIS, IFCSTRUCTURALPOINTACTION: ANALYSIS, IFCSTRUCTURALPOINTCONNECTION: ANALYSIS,
   IFCSTRUCTURALPOINTREACTION: ANALYSIS, IFCSTRUCTURALSURFACEACTION: ANALYSIS, IFCSTRUCTURALSURFACECONNECTION: ANALYSIS,
+  IFCSTRUCTURALLINEARACTIONVARYING: ANALYSIS, IFCSTRUCTURALPLANARACTIONVARYING: ANALYSIS,
   IFCSTRUCTURALSURFACEMEMBER: ANALYSIS, IFCSTRUCTURALSURFACEMEMBERVARYING: ANALYSIS, IFCSTRUCTURALSURFACEREACTION: ANALYSIS,
 }
 
