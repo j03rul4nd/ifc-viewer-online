@@ -160,11 +160,11 @@ export function stopPaint(plan: BusStopPlan, style: BusStopConvention, free: Fre
     stroke(-behind, 0.1, -behind, wide, 0.2); stroke(AHEAD_M, 0.1, AHEAD_M, wide, 0.2)
     stroke(-behind, wide, AHEAD_M, wide, 0.2, [1, 1])
     stroke(-behind, 0.15, AHEAD_M, 0.15, 0.2)
-    if (behind > 9) word('BUS', -behind / 2 + 1.6, { w: 0.62, h: 1.7, stroke: 0.15 }); if (behind > 9) word('STOP', -behind / 2 - 1.6, { w: 0.5, h: 1.7, stroke: 0.14 })
+    if (behind > 9) word('BUS', -behind / 2 + 1.6, { w: Math.min(0.62, (wide - 0.55) / 3.6), h: 1.7, stroke: 0.15 }); if (behind > 9) word('STOP', -behind / 2 - 1.6, { w: Math.min(0.5, (wide - 0.55) / 4.9), h: 1.7, stroke: 0.14 })
   } else if (kind === 'box') {
     stroke(-behind, 0.1, -behind, wide, 0.15); stroke(AHEAD_M, 0.1, AHEAD_M, wide, 0.15)
     stroke(-behind, wide, AHEAD_M, wide, 0.15, [1, 0.8])
-    word('BUS', -behind / 2 + 1, { w: 0.62, h: 2.4, stroke: 0.16 })
+    word('BUS', -behind / 2 + 1, { w: Math.min(0.62, (wide - 0.55) / 3.6), h: 2.4, stroke: 0.16 })
   }
   return out.map(faceUp)
 }
