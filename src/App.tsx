@@ -297,6 +297,7 @@ import { isShortTouch, useFoldWhenShort } from './hooks/useShortTouch'
 import { useValidationStore } from './stores/validationStore'
 import { useUIStore } from './stores/uiStore'
 import { canonicalIfcType } from './lib/url-params'
+import { boundsAsFiled, isShifted, isUntouched, placementBeside, poseOf } from './lib/coordination-datum'
 import { useModelStore } from './stores/modelStore'
 import { useEditorStore } from './stores/editorStore'
 import { selectionAfterView } from './lib/tree-selection'
@@ -398,6 +399,7 @@ import type { ModelTreeHandle, RevealOutcome } from './components/ModelTree'
 import { LIGHTS } from './lib/cover/lighting'
 import { installScrollOnNavigate } from './lib/nav/scrollOnNavigate'
 import SharedByBar from './components/SharedByBar'
+import { patientTimeout } from './lib/patient-timeout'
 export type { ModelTreeHandle, RevealOutcome }
 
 /**
@@ -424,6 +426,8 @@ async function dispatchPanelCommand<E extends 'sdk:solar' | 'sdk:site' | 'sdk:po
      * IFC happens first and three seconds expires before anyone is listening.
      */
     subscriberTimeoutMs?: number
+    /** Asked when the time is up: while it says yes, the time starts again. */
+    working?: () => boolean
   } = { unavailable: 'Panel unavailable' },
 ): Promise<string | undefined> {
   const deadline = Date.now() + (opts.subscriberTimeoutMs ?? 3_000)
@@ -432,14 +436,15 @@ async function dispatchPanelCommand<E extends 'sdk:solar' | 'sdk:site' | 'sdk:po
     await new Promise((r) => setTimeout(r, 50))
   }
   return new Promise<string | undefined>((resolve, reject) => {
-    const timer = setTimeout(
+    const cancel = patientTimeout(
       () => reject(new Error(`"${event}" did not complete in time`)),
       opts.timeoutMs ?? 15 * 60_000,   // a multi-GB scan parses for minutes
+      opts.working,
     )
     appBus.emit(event, {
       ...payload,
       done: (ok: boolean, errorOrId?: string) => {
-        clearTimeout(timer)
+        cancel()
         if (ok) resolve(errorOrId)
         else reject(new Error(errorOrId ?? 'Command failed'))
       },
@@ -3472,10 +3477,8 @@ export default function App() {
         // A turned satellite (geo-system placeSatellites) is un-turned too: its
         // pivot yaw is about the pivot origin, so leaving it in would rotate the
         // centre the file's coordinates are read from — metres of drift per map move.
-        const yawRad = (t.rotation.y * Math.PI) / 180
-        const rx = bounds.center.x - t.position.x, rz = bounds.center.z - t.position.z
-        const cy = Math.cos(-yawRad), sy = Math.sin(-yawRad)
-        const own = { ...bounds, center: { x: rx * cy + rz * sy, y: bounds.center.y - t.position.y, z: -rx * sy + rz * cy } }
+        const { yawRad } = poseOf(t)
+        const own = boundsAsFiled(bounds, poseOf(t))
         const resolved = placementFromExtraction(extraction, own)
         // A model with no usable georeferencing stays where the scene put it.
         // Inventing a location for it is the fabrication this pipeline refuses.
@@ -3566,6 +3569,43 @@ export default function App() {
       api.placeByMapConversion(m.id, conv)
     }
   }, [sceneModels.length, georefByModel, loadsActive, mapMode])
+
+  // ── Draw each local model at its own coordinates, with the map off too ─────
+  //
+  // Three towers that each say where they stand were drawn one inside the
+  // other until the map was switched on. The first stays as drawn and the
+  // others go beside it (coordination-datum, relativePlacement), through the
+  // same editable position the map uses: a move by hand, undo and a saved
+  // scene start from what is on screen. Only a model still at its initial
+  // position is touched: one placed by a person, a saved scene, a host or the
+  // map stays. With a model in map coordinates, the effect above does it.
+  const handPlacedKey = sceneModels.filter((m) => m.placedByHand).map((m) => m.id).join('|')
+  useEffect(() => {
+    const api = viewerApiRef.current
+    if (!api?.getModelTransform || (mapMode !== 'off' && mapMode !== 'error')) return
+    const models = useSceneStore.getState().models
+    if (models.length < 2 || models.some((m) => isShifted(api.getModelCoordination(m.id)))) return
+    const located = models.flatMap((m) => {
+      const g = georefByModel[m.id]
+      if (m.placedByHand || !g || g.largeWcsOffset || (g.status !== 'found' && g.status !== 'partial')
+        || g.eastings === null || g.northings === null || (g.eastings === 0 && g.northings === 0)) return []
+      const t = api.getModelTransform(m.id)
+      return [{ id: m.id, pose: poseOf(t), untouched: isUntouched(t),
+        place: { crs: g.epsgCode, eastings: g.eastings, northings: g.northings, heightM: g.heightM, rotationDeg: g.rotationDeg } }]
+    })
+    // Beside one that already has a place, so a model added later does not start another frame.
+    const first = located.find((m) => !m.untouched) ?? located[0]
+    let moved = false
+    for (const m of located) {
+      if (m === first || !m.untouched) continue
+      const pose = placementBeside(m.place, first.place, first.pose)
+      if (!pose) continue
+      api.setModelTransform({ position: pose.position, rotation: { x: 0, y: (pose.yawRad * 180) / Math.PI, z: 0 } }, m.id)
+      moved = true
+    }
+    // They were framed as one stack. A link with its own camera keeps it.
+    if (moved && !urlParams.camera) api.frameAllModels()
+  }, [sceneModels.length, georefByModel, loadsActive, mapMode, handPlacedKey])
 
   // ── Load model from raw IFC bytes handed in by a host app (SDK path) ───────
   // The bytes stay the registry's copy once committed (no File wrap, no extra
@@ -5304,6 +5344,9 @@ export default function App() {
               : 'Map mode is not available in this build',
             timeoutMs: 120_000,
             subscriberTimeoutMs: 60_000,
+            // An open map, one on its way, or a consent sheet still being read
+            // is not a map that failed: a slow computer needs minutes for a city.
+            working: () => { const g = useGeoStore.getState(); return g.mapMode === 'on' || g.mapMode === 'starting' || !g.consentGiven },
           })
           // Enabling the map flies to an aerial view; an exact camera from the
           // link or scene is what the sharer chose, so it lands after that.

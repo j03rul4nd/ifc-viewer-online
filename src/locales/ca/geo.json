@@ -928,14 +928,25 @@
       "bridge": "Pont",
       "road": "Carretera",
       "railway": "Ferrocarril",
-      "ski-station": "Estació d’esquí"
+      "ski-station": "Estació d’esquí",
+      "flat": "Un pis o local dins d’un edifici"
     },
     "why": {
       "same": "El model és això mateix.",
       "inside": "És on el model té el terra, un mur o una obertura.",
       "mouth": "El model també té aquesta baixada.",
       "infrastructure": "És la mateixa via, túnel o pont que el model."
-    }
+    },
+    "storey": "Planta",
+    "storeyStreet": "A peu de carrer",
+    "storeyN": "Planta {{n}} · uns {{m}} m",
+    "hostView": "Edifici",
+    "hostInside": "Dins",
+    "hostOpen": "Obert",
+    "hostWhole": "Sencer",
+    "hostFound": "L’edifici del mapa es conserva i s’obre a l’alçada del pis: terra a {{m}} m de la vorera.",
+    "storeyHint": "La planta baixa compta com a 0. Les alçades de les altres són una estimació.",
+    "hostMissing": "El pis no és dins de cap edifici del mapa. Mou-lo fins al seu."
   },
   "ski": {
     "title": "Estació d'esquí",

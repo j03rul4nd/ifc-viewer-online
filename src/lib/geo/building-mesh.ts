@@ -51,6 +51,7 @@ import { plainRing } from './roof-form'
 import { atticFloor, setBack, terraceKit } from './roof-terrace'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import type { BuildingHeight } from './buildings'
+import type { HostCut } from './host-building'
 import type { FeatureStyle } from './osm-features'
 
 /**
@@ -77,6 +78,8 @@ export interface BuildingLike {
    * terrace or a garden. See `perimeter-blocks`.
    */
   interior?: boolean
+  /** One piece of a building opened for the flat a model is of (host-building). */
+  host?: HostCut
   /**
    * A building standing inside a park — a pavilion, a greenhouse, the wings
    * of a monumental fountain. It is not part of the street fabric, so it gets
@@ -110,9 +113,14 @@ export interface FacadeTypology {
   rhythms?: ReadonlyArray<number>
   /** Ribbon glazing between spandrels instead of single windows — towers, offices. */
   curtain?: boolean
+  /** What its balconies, doors and blinds are like, where the quarter has its own way (house-relief). */
+  relief?: ReliefFamily
   /** Stone foot, boards above, timber rails (alpine-houses). */
   alpine?: boolean
 }
+
+/** The section through a storey whose inside nobody knows. */
+const CUT_TONE: [number, number, number] = [0.52, 0.49, 0.45]
 
 /** Parapet upstand on a flat roof, metres. */
 const PARAPET_M = 0.9
@@ -407,7 +415,9 @@ function* buildingsGeometrySteps(
     // Roofs are what a map is mostly made of, and people do look past the site.
     const nearRoof = awayM < NEAR_ROOF_M
     const { minM, maxM } = frame.groundRangeM(ring2d)
-    const groundM = minM
+    // A piece of an opened building stands on the ground of the whole of it.
+    const cut = b.host, sliced = cut !== undefined && cut.piece !== 'over'
+    const groundM = cut?.groundM ?? minM
     const skirtM = SKIRT_M + Math.max(0, maxM - minM)
     const baseM = groundM + b.height.minHeightM
     const topM = groundM + b.height.heightM
@@ -656,12 +666,13 @@ function* buildingsGeometrySteps(
       // the wall continues past it as a parapet. A flat roof flush with its
       // walls is the "sheared box" look — every real flat roof has an upstand,
       // and that one edge is what gives a skyline its bite.
-      const parapet = detailed && !b.style?.openCanopy
+      const parapet = detailed && !b.style?.openCanopy && !sliced
         ? Math.min(PARAPET_M, (topM - baseM) * 0.08) * metresToNormalized
         : 0
       const capZ = topZ - parapet
-      const deck = tinted(roofBase * (detailed ? 0.9 : 1), roofTint)
-      const kind = typ && !b.interior ? flatRoofKind(roofTint, typ.curtain === true, seed) : 0
+      // A storey cut through is plain: what is in the flats beside is nobody's to draw.
+      const deck = tinted(roofBase * (detailed ? 0.9 : 1), sliced ? CUT_TONE : roofTint)
+      const kind = typ && !b.interior && !sliced ? flatRoofKind(roofTint, typ.curtain === true, seed) : 0
       if (kind > 0) padFacade()
       const roofAxis = kind > 0 ? longestAxis(ring2d) : null
       for (const [a, bIdx, c] of faces) {
@@ -681,7 +692,7 @@ function* buildingsGeometrySteps(
       }
       // What stands over a street has an underside. Lit by the light off the ground,
       // which no lamp stands for: as if it looked up, and dark.
-      if (b.height.minHeightM >= 2.5 && !b.style?.openCanopy) {
+      if (b.height.minHeightM >= 2.5 && !b.style?.openCanopy && !cut) {
         const under = tinted(roofBase * 0.5, wallTint)
         for (const [a, bIdx, c] of faces) pushTriangle(positions, normals, colors, capPoints[a], capPoints[c], capPoints[bIdx], baseZ, baseZ, baseZ, 0, 0, 1, under)
         if (kind > 0) padFacade()
@@ -732,7 +743,7 @@ function* buildingsGeometrySteps(
           const ax = longestAxis(ring2d), mid = inscribed(attic.map((p) => [p.x, p.y] as const))
           if (mid.r > 1.9) { s.box(mid, ax, 1.6, 1.2, over, over + 2.3, w, lid); s.box(mid, ax, 1.75, 1.35, over + 2.3, over + 2.42, w, lid) }
           pushSoup(s)
-        } else if (opts.detail === 'detailed' && typ && !mall && !block && !b.style?.masonry && b.height.heightM > 7 && holes2d.length === 0) {
+        } else if (opts.detail === 'detailed' && typ && !mall && !block && !sliced && !b.style?.masonry && b.height.heightM > 7 && holes2d.length === 0) {
           pushRoofBoxes(positions, normals, colors, metricRing, metresToNormalized, capZ, seed,
             typ.curtain === true, tinted(roofBase * 0.95, wallTint)[0], deck[0], nearFacade)
         }
@@ -894,14 +905,19 @@ function* buildingsGeometrySteps(
     const shutter = typ ? toLinear(typ.shutterTone) : null
     const aboveGroundM = Math.max(0, (eaveZ - groundZ) / m2n)
     // The shader leaves the last metre to a parapet; under a pitched roof there is none.
-    const spareM = roofShape === 'flat' ? 0 : 0.65
-    const relief = kit && typ && !old && !typ.curtain && !mall && !b.interior && !b.pavilion && !b.style?.stationHall && minM0 < 0.5 && awayM < RELIEF_M
+    const spareM = sliced ? PARAPET_M : roofShape === 'flat' ? 0 : 0.65
+    const relief = kit && typ && !old && !typ.curtain && !mall && !b.interior && !b.pavilion && !b.style?.stationHall && (minM0 < 0.5 || cut?.piece === 'over') && cut?.piece !== 'beside' && awayM < RELIEF_M
       && (b.style?.alpine === undefined || b.style.alpine === true) && b.style?.use !== 'civic' && b.style?.use !== 'retail' ? kit : null
     const family: ReliefFamily = alpine ? 'alpine' : house.family !== 'plain' && !own ? house.family
-      : opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon) && b.height.heightM > 13 ? 'eixample' : country === 'jp' ? 'mansion-jp' : 'street'
-    const bodied = relief !== null && family !== 'street' && family !== 'mansion-jp' && family !== 'eixample' && family !== 'haussmann'
+      : typ?.relief ? typ.relief : opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon) && b.height.heightM > 13 ? 'eixample' : country === 'jp' ? 'mansion-jp' : 'street'
+    const bodied = relief !== null && family !== 'street' && family !== 'mansion-jp' && family !== 'eixample' && family !== 'old-town' && family !== 'haussmann'
     if (relief) relief.from((centroid.x - origin!.nx) / m2n, (centroid.y - origin!.ny) / m2n, groundZ / m2n)
-    const { groundFloorM, fittedStorey } = typ ? fitStoreys(aboveGroundM + spareM - PARAPET_M, typ.groundFloorM, typ.storeyM) : { groundFloorM: 0, fittedStorey: 0 }
+    const wallM = aboveGroundM + spareM - PARAPET_M
+    // Over the flat the storeys are counted from its ceiling, beside it the storey is the flat's own.
+    const { groundFloorM, fittedStorey } = !typ ? { groundFloorM: 0, fittedStorey: 0 }
+      : cut?.piece === 'beside' ? { groundFloorM: cut.footM, fittedStorey: cut.headM - cut.footM }
+        : cut?.piece === 'over' ? { groundFloorM: cut.headM, fittedStorey: Math.max(2, wallM - cut.headM) / Math.max(1, Math.round((wallM - cut.headM) / typ.storeyM)) }
+          : fitStoreys(wallM, typ.groundFloorM, typ.storeyM)
     for (const [ri, wallRing] of wallRings.entries()) {
      // One grid of windows along each face, however many segments drew it.
      const runs = typ ? facadeRuns(wallRing, metresToNormalized, (i) =>
@@ -958,7 +974,7 @@ function* buildingsGeometrySteps(
           reliefOf(relief, {
             a, b: c, u0: run.u0, lengthM: lenM, bayM: bay, windowM: typ.windowWidthM, groundM: groundFloorM, storeyM: fittedStorey,
             topM: topAbove, wallTopM: topAbove - spareM, style: rhythm, balconies: iron, flatRoof: roofShape === 'flat',
-            wall: wallTint ?? [0.6, 0.6, 0.6], seed, family, front: faces2, coolers: region === 'mediterranean' || region === 'east-asia',
+            wall: wallTint ?? [0.6, 0.6, 0.6], seed, family, front: faces2 && cut?.piece !== 'over', coolers: region === 'mediterranean' || region === 'east-asia',
             footM: faces2 && bodied ? Math.max(0, Math.min(1.6, (frame.groundZ(centroid.x + (mid.x + nx * 1.2) * m2n, centroid.y + (mid.y + ny * 1.2) * m2n) - groundZ) / m2n)) : 0,
           })
         }
@@ -1255,7 +1271,7 @@ function partyWallIndex(
       const reach = Math.ceil(len / 2 / CELL) + 1
       for (let gx = cx - reach; gx <= cx + reach; gx++) for (let gy = cy - reach; gy <= cy + reach; gy++) {
         for (const e of grid.get(cell(gx, gy)) ?? []) {
-          if (e.owner === building) continue
+          if (e.owner === building || (footprints[building].host && footprints[e.owner].id === footprints[building].id)) continue
           const el = Math.hypot(e.bx - e.ax, e.by - e.ay)
           if (el < 0.5) continue
           const vx = (e.bx - e.ax) / el, vy = (e.by - e.ay) / el

@@ -17,8 +17,9 @@ import {
 } from '../../lib/site/inspections'
 import { deleteInspectionDraft, deleteTemplate, loadInspections, loadTemplates, saveInspection, saveTemplate } from '../../lib/site/inspection-store'
 import { buildInspectionPdf, type InspectionReportLabels } from '../../lib/site/site-records-pdf'
-import { deletePhoto, loadPhoto, loadSnags, newPhotoId, savePhoto, saveSnag } from '../../lib/site/snag-store'
-import { compressPhoto } from '../../lib/site/photo'
+import { deletePhoto, loadPhoto, loadSnags, saveSnag } from '../../lib/site/snag-store'
+import { keepPhoto } from '../../lib/site/photo'
+import Thumb from './PhotoThumb'
 import { canvasTextRasterizer, pngDataUrlToJpeg } from '../../lib/site/pdf-text-raster'
 import { collectUnits, type Unit, type UnitsFragmentsLike } from '../../lib/site/units'
 import type { PdfImage } from '../../lib/site/pdf-doc'
@@ -36,22 +37,6 @@ const input = 'w-full rounded-[6px] border border-[var(--border)] bg-transparent
 const RESULT_STYLE: Record<InspectionResult, string> = { ok: 'bg-emerald-600 text-white', fail: 'bg-red-600 text-white', na: 'bg-slate-500 text-white' }
 
 type View = { kind: 'list' } | { kind: 'edit'; id: string } | { kind: 'templates' } | { kind: 'template'; id: string | null; from?: InspectionTemplate }
-
-function Thumb({ project, id, onRemove }: { project: string; id: string; onRemove?: () => void }) {
-  const [url, setUrl] = useState<string | null>(null)
-  useEffect(() => {
-    let alive = true
-    let u: string | null = null
-    void loadPhoto(project, id).then((p) => { if (p && alive) { u = URL.createObjectURL(p.blob); setUrl(u) } }).catch(() => {})
-    return () => { alive = false; if (u) URL.revokeObjectURL(u) }
-  }, [project, id])
-  return (
-    <span className="relative inline-block">
-      {url ? <img src={url} alt="" className="h-14 w-14 rounded object-cover" /> : <span className="inline-block h-14 w-14 rounded bg-[var(--surface-2)]" />}
-      {onRemove && <button type="button" aria-label="x" onClick={onRemove} className="absolute -right-1 -top-1 h-5 w-5 rounded-full bg-black/70 text-[10px] text-white">x</button>}
-    </span>
-  )
-}
 
 export default function InspectionPanel({ projectKey, viewerApiRef, selectedGlobalId }: Props) {
   const { t } = useTranslation('site')
@@ -275,10 +260,7 @@ function InspectionEditor({ ins, project, it, viewerApiRef, selectedGlobalId, bu
     let next = ins
     try {
       for (const f of Array.from(files)) {
-        const c = await compressPhoto(f)
-        const id = newPhotoId()
-        await savePhoto({ project, id, blob: c.blob, width: c.width, height: c.height, createdAt: new Date().toISOString() })
-        next = addItemPhoto(next, itemId, id)
+        next = addItemPhoto(next, itemId, await keepPhoto(project, f))
       }
     } catch { setMessage(it('photoFailed')) } finally { setBusy(false) }
     if (next !== ins) persist(next)

@@ -928,14 +928,25 @@
       "bridge": "Ponte",
       "road": "Strada",
       "railway": "Ferrovia",
-      "ski-station": "Stazione sciistica"
+      "ski-station": "Stazione sciistica",
+      "flat": "Un appartamento o un locale in un edificio"
     },
     "why": {
       "same": "Il modello è questa stessa cosa.",
       "inside": "È dove il modello ha il pavimento, un muro o un’apertura.",
       "mouth": "Anche il modello ha questa discesa.",
       "infrastructure": "È lo stesso binario, galleria o ponte del modello."
-    }
+    },
+    "storey": "Piano",
+    "storeyStreet": "A livello strada",
+    "storeyN": "Piano {{n}} · circa {{m}} m",
+    "hostView": "Edificio",
+    "hostInside": "Dentro",
+    "hostOpen": "Aperto",
+    "hostWhole": "Intero",
+    "hostFound": "L’edificio della mappa resta e si apre all’altezza dell’appartamento: pavimento a {{m}} m dal marciapiede.",
+    "storeyHint": "Il piano terra conta come 0. Le altre altezze sono stimate.",
+    "hostMissing": "L’appartamento non è dentro nessun edificio della mappa. Spostalo nel suo."
   },
   "ski": {
     "title": "Comprensorio sciistico",

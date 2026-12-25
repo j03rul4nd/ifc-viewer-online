@@ -253,12 +253,24 @@ export function readIssue(v: unknown): Issue | null {
   }
 }
 
-/** Joins a restored list: the same issue keeps the copy changed last; a number already taken gets a new one. */
+/** The same issue in two copies: the fields of the one changed last, and everything that was written, drawn or done in either. */
+function joinIssue(mine: Issue, theirs: Issue): Issue {
+  const [last, other] = theirs.updated > mine.updated ? [theirs, mine] : [mine, theirs]
+  const both = <T,>(a: readonly T[], b: readonly T[], key: (x: T) => string): T[] => { const have = new Set(a.map(key)), more = b.filter((x) => !have.has(key(x))); return more.length ? [...a, ...more] : [...a] }
+  const inTime = <T extends { at: string }>(l: T[]): T[] => l.sort((x, y) => x.at.localeCompare(y.at))
+  return {
+    ...last, n: mine.n,
+    comments: inTime(both(last.comments, other.comments, (c) => c.guid)), events: inTime(both(last.events, other.events, (e) => `${e.at}|${e.by}|${e.what}|${e.to ?? ''}`)),
+    viewpoints: both(last.viewpoints, other.viewpoints, (v) => v.guid), elements: both(last.elements, other.elements, (e) => e.g),
+  }
+}
+
+/** Joins a restored list: the same issue keeps what is written in both copies; a number already taken gets a new one. */
 export function mergeIssues(here: readonly Issue[], there: readonly Issue[], next: () => number): Issue[] {
   const out = [...here], used = new Set(here.map((i) => i.n))
   for (const i of there) {
     const k = out.findIndex((x) => x.guid === i.guid)
-    if (k >= 0) { if (i.updated > out[k].updated) out[k] = { ...i, n: out[k].n }; continue }
+    if (k >= 0) { out[k] = joinIssue(out[k], i); continue }
     if (out.length >= MAX_ISSUES) break
     const n = used.has(i.n) ? next() : i.n
     used.add(n); out.push({ ...i, n })

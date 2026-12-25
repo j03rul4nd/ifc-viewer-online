@@ -928,14 +928,25 @@
       "bridge": "Bridge",
       "road": "Road",
       "railway": "Railway",
-      "ski-station": "Ski station"
+      "ski-station": "Ski station",
+      "flat": "A flat or shop inside a building"
     },
     "why": {
       "same": "The model is this same thing.",
       "inside": "It stands where the model has its floor, a wall or an opening.",
       "mouth": "The model has this way down too.",
       "infrastructure": "It is the same track, tunnel or bridge as the model."
-    }
+    },
+    "storey": "Floor",
+    "storeyStreet": "At street level",
+    "storeyN": "Floor {{n}} · about {{m}} m",
+    "hostView": "Building",
+    "hostInside": "Inside",
+    "hostOpen": "Open",
+    "hostWhole": "Whole",
+    "hostFound": "The mapped building stays and is opened at the height of the flat: its floor is {{m}} m above the pavement.",
+    "storeyHint": "The ground floor counts as 0. The heights of the others are estimates.",
+    "hostMissing": "The flat is not inside any building on the map. Move it to its own."
   },
   "ski": {
     "title": "Ski area",

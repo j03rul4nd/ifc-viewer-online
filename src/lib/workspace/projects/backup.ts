@@ -3,7 +3,7 @@
 // its deliveries, what failed in them, the user's rule sets and the issues they track; not the IFC files, which can be huge and
 // are the user's own. Restoring merges: nothing already here is lost or doubled.
 
-import { MAX_PROJECTS, MAX_STORED_ISSUES, readProjects, type Project, type StoredIssue } from './model'
+import { MAX_PROJECTS, MAX_STORED_ISSUES, readProjects, type Delivery, type Project, type StoredIssue } from './model'
 import type { RuleSet } from '../../../components/workspace/sections/rules/rules-lib'
 import { MAX_ISSUES, mergeIssues, readIssue, type Issue } from '../issues/model'
 import { allIssues, changeIssues, getPictures } from '../issues/store'
@@ -39,6 +39,24 @@ export function readBackup(text: string): Required<Pick<Backup, 'projects' | 'is
   return { at: typeof v.at === 'string' ? v.at : '', projects, issues, rules: readRuleSets(v.rules), tracked: (Array.isArray(v.tracked) ? v.tracked : []).flatMap((i) => readIssue(i) ?? []).slice(0, MAX_ISSUES), pictures }
 }
 
+/**
+ * The versions of both copies, in one order. The one each copy has is kept: a clock that was wrong one day does not
+ * turn an old version into the last one. Dates only place what one copy knows and the other does not.
+ */
+function joinChains(mine: readonly Delivery[], theirs: readonly Delivery[], have: ReadonlySet<string>): Delivery[] {
+  const out = [...mine]
+  let after = -1
+  for (const d of theirs) {
+    if (have.has(d.id)) { after = Math.max(after, out.findIndex((x) => x.id === d.id)); continue }
+    let k = after + 1
+    // Between two that both copies have, by date among what only this one has there.
+    const shared = new Set(theirs.map((x) => x.id))
+    while (k < out.length && !shared.has(out[k].id) && out[k].at <= d.at) k++
+    out.splice(k, 0, d); after = k
+  }
+  return out
+}
+
 /** Joins two lists: the same project keeps every delivery of both and the settings changed last. */
 export function mergeProjects(here: readonly Project[], there: readonly Project[]): Project[] {
   const out = [...here]
@@ -46,7 +64,7 @@ export function mergeProjects(here: readonly Project[], there: readonly Project[
     const i = out.findIndex((x) => x.id === p.id)
     if (i < 0) { if (out.length < MAX_PROJECTS) out.push(p); continue }
     const mine = out[i], have = new Set(mine.deliveries.map((d) => d.id))
-    const deliveries = [...mine.deliveries, ...p.deliveries.filter((d) => !have.has(d.id))].sort((a, b) => a.at.localeCompare(b.at))
+    const deliveries = joinChains(mine.deliveries, p.deliveries, have)
     out[i] = { ...(p.updated > mine.updated ? p : mine), deliveries }
   }
   return out

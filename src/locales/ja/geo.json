@@ -928,14 +928,25 @@
       "bridge": "橋",
       "road": "道路",
       "railway": "鉄道",
-      "ski-station": "スキー場の駅"
+      "ski-station": "スキー場の駅",
+      "flat": "建物の中の一住戸または店舗"
     },
     "why": {
       "same": "モデルと同じものです。",
       "inside": "モデルの床、壁、開口部のある場所に立っています。",
       "mouth": "モデルにも同じ下り口があります。",
       "infrastructure": "モデルと同じ線路、トンネル、橋です。"
-    }
+    },
+    "storey": "階",
+    "storeyStreet": "道路の高さ",
+    "storeyN": "床の高さ 約{{m}} m（地上階から{{n}}つ上）",
+    "hostView": "建物",
+    "hostInside": "室内",
+    "hostOpen": "開く",
+    "hostWhole": "全体",
+    "hostFound": "地図の建物を残し、住戸の高さで開いています。床は歩道から{{m}} mです。",
+    "storeyHint": "地上階を0と数えます。ほかの階の高さは推定です。",
+    "hostMissing": "この住戸は地図のどの建物にも入っていません。正しい建物へ移動してください。"
   },
   "ski": {
     "title": "スキー場",

@@ -23,7 +23,7 @@ import { buildHeightPrior, type HeightSample } from './height-prior'
 import type { BuildingHeight } from './buildings'
 import { DATA_SOURCE_TAG } from './buildings'
 import {
-  createProvenanceTable, osmSource, overtureSource, viewerSource,
+  createProvenanceTable, osmSource, gsiSource, overtureSource, viewerSource,
   type FeatureProvenance, type OsmBranch, type ProvenanceClass, type ProvenanceTable,
 } from './provenance'
 import { HEIGHT_SOURCE_TAG, OVERTURE_RELEASE_TAG } from './overture-footprints'
@@ -86,6 +86,7 @@ import { parkingAccessFeatures, straightenMouths, resolveParkingAccess } from '.
 import { handrailSides, stairRampM } from './stair-flight'
 import { readBusStops, type BusIslandInfo, type BusStopInfo } from './bus-stops'
 import type { Infra } from './infra-tags'
+import type { HostCut } from './host-building'
 import { infraFeature, infraNodeParts, infraWayParts } from './infra-features'
 
 export type FeatureKind =
@@ -161,6 +162,8 @@ export interface OsmFeature {
    * `parseOsmFeatures` always fills it.
    */
   prov?: FeatureProvenance
+  /** A piece of a building opened for the flat a model is of (host-building). */
+  host?: HostCut
   /**
    * WHERE THIS SITS VERTICALLY, read from the tags.
    *
@@ -1953,6 +1956,8 @@ export function provenanceOfTags(
     ? table.indexOf(overtureSource(tags[OVERTURE_RELEASE_TAG], retrievedAt))
     : feed === 'catastro'
       ? table.indexOf(catastroSource(retrievedAt))
+      : feed === 'gsi'
+      ? table.indexOf(gsiSource(retrievedAt))
       : table.indexOf(osmSource(feed === 'openmaptiles' ? 'omt' : base, retrievedAt))
   const prov: FeatureProvenance = { s, cls: 'observed' }
   if (tags[HEIGHT_SOURCE_TAG] === 'overture' && feed !== 'overture') {

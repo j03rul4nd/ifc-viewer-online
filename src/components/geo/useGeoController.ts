@@ -28,6 +28,7 @@ import { createLogger } from '../../lib/logger'
 import { facilityKindFromTree, type FacilityKind } from '../../lib/geo/context-suppression'
 import { modelKind } from '../../lib/geo/model-kind'
 import { ensureGeorefExtracted } from '../../lib/geo/geo-extract-runner'
+import { filedBounds } from './filed-bounds'
 import { resolvePlacement, placementFromExtraction, savePlacement, clearPlacement, siteCoordinatesFor } from '../../lib/geo/placement'
 import { registerCustomProj4, resolveCrs } from '../../lib/geo/crs'
 import {
@@ -393,6 +394,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
         ),
         kinds: modelKindsNow(),
         keep: prefs.keptFeatures,
+        hostView: prefs.hostView,
       })
       // The geo system starts with an empty set, while these were struck out in
       // a previous session and the panel already lists them as hidden.
@@ -560,6 +562,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       geo.setSubsurfaceMarkers(useGeoStore.getState().subsurfaceMarkers)
       geo.setAlignmentCallback(() => useGeoStore.getState().mapAligned())
       geo.setUndergroundCallback((c) => useGeoStore.getState().setUndergroundCounts(c))
+      geo.onFlatHosts((list) => useGeoStore.getState().setFlatHosts(list))
       geo.onHiddenByModels((list) => useGeoStore.getState().setHiddenByModels(list))
       geo.onModelGrounds((list) => useGeoStore.getState().setModelDepths(Object.fromEntries(list.map((m) =>
         [m.id, { topM: m.ground.topM, bottomM: m.ground.bottomM, mouths: m.ground.mouths }]))))
@@ -609,7 +612,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     const viewer = viewerApiRef.current
     if (!viewer) return
     const cacheKey = modelRegistry.get(activeModelId)?.opfsCacheKey ?? null
-    const bounds = viewer.getModelBounds(activeModelId)
+    const bounds = filedBounds(viewer, activeModelId)
     const resolved = resolvePlacement(cacheKey, g, bounds)
     if (resolved.ok) {
       await enableWithPlacement(resolved.value, g)
@@ -670,7 +673,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     const g = useGeoStore.getState().georefByModel[activeModelId]
     if (!g) return false
     const patched: GeorefExtraction = { ...g, epsgCode: code || g.epsgCode }
-    const r = placementFromExtraction(patched, viewer.getModelBounds(activeModelId))
+    const r = placementFromExtraction(patched, filedBounds(viewer, activeModelId))
     if (!r.ok) return false
     setFlow(null)
     const cacheKey = modelRegistry.get(activeModelId)?.opfsCacheKey
@@ -860,7 +863,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     const g = activeModelId ? s.georefByModel[activeModelId] : null
     if (refuseWithoutIfc(activeModelId)) return
     if (!placement || !activeModelId || !g?.siteExpressId) return
-    const site = siteCoordinatesFor(placement, viewerApiRef.current?.getModelBounds(activeModelId) ?? null, g.rotationDeg)
+    const site = siteCoordinatesFor(placement, filedBounds(viewerApiRef.current, activeModelId), g.rotationDeg)
     useEditorStore.getState().addCommand({
       id: crypto.randomUUID(),
       timestamp: Date.now(),

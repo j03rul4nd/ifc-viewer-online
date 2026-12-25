@@ -6,6 +6,7 @@
 import { IfcAPI } from 'web-ifc'
 import { buildSnapshot, type SnapshotMeta } from '../lib/compare/snapshot'
 import type { ModelSnapshot } from '../lib/compare/types'
+import { defaultUnresolvedAxes } from '../lib/ifc-placement-axes'
 
 // Single-threaded WASM (nested pthreads fail inside a worker) — same as ids.worker.
 ;((): void => {
@@ -39,7 +40,9 @@ async function run(msg: SnapshotInMsg): Promise<void> {
     api.SetWasmPath(import.meta.env.DEV ? `${import.meta.env.BASE_URL}node_modules/web-ifc/` : import.meta.env.BASE_URL)
     await api.Init()
     progress(5)
-    modelId = api.OpenModel(new Uint8Array(msg.buffer))
+    const bytes = new Uint8Array(msg.buffer)
+    defaultUnresolvedAxes(bytes)
+    modelId = api.OpenModel(bytes)
     progress(15)
     const geoShare = msg.meta.geometry ? 0.3 : 0
     const snapshot = await buildSnapshot(api, modelId, msg.meta, {

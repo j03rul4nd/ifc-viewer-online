@@ -981,7 +981,8 @@ export interface ViewerAPI {
    * millimetre and offset models come out right; merged across federated
    * models. Empty when no model has IfcBuildingStorey entities.
    */
-  getStoreyLevels(): Promise<Array<{ name: string; y: number }>>
+  /** Of every model shown, or of one of them. */
+  getStoreyLevels(modelId?: string): Promise<Array<{ name: string; y: number }>>
   /** Remove all section planes and the box, and close any open storey view. */
   cleanupSectionAndPlans(): void
 
@@ -3863,8 +3864,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // Shared by the section tool and Cover Studio, which must not stack patches:
   // the presentation cut wins while it is up, and the section tool's fill comes
   // back when it is lifted.
+  const FLAT_CUT_FILL = '#3a3f47'
   let sectionPoche: string | null = null
   let presentationPoche: string | null = null
+  /** Models the map has cut to look into (geo/host-building). */
+  let mapPoche: string | null = null
   let appliedPoche: string | null = null
 
   function patchPocheMaterial(mat: unknown, color: string, section: boolean): void {
@@ -3912,7 +3916,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   }
 
   function syncPoche(): void {
-    const want = presentationPoche ?? sectionPoche
+    const want = presentationPoche ?? sectionPoche ?? mapPoche
     if (want === appliedPoche) return
     clearPoche()
     if (want) applyPoche(want, presentationPoche === null)
@@ -6287,12 +6291,12 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       return sectionSystem
     },
 
-    async getStoreyLevels() {
-      const key = [...modelObjects.keys()].filter((id) => !modelHidden.has(id)).join('|')
+    async getStoreyLevels(only) {
+      const key = [...modelObjects.keys()].filter((id) => !modelHidden.has(id) && (!only || id === only)).join('|')
       if (storeyLevelsCache?.key === key) return storeyLevelsCache.levels
       const all: Level[] = []
       for (const [modelId, model] of modelObjects) {
-        if (modelHidden.has(modelId)) continue
+        if (modelHidden.has(modelId) || (only && modelId !== only)) continue
         try {
           const ids = Object.values(await model.getItemsOfCategories([/BUILDINGSTOREY/])).flat()
           if (ids.length === 0) continue
@@ -6567,6 +6571,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           getModelFragments: () => [...modelObjects].map(([id, m]) => ({ id, model: m as unknown as import('./geo/footprint/scene-adapter').FragmentsGeometrySource, object: m.object })),
           getSectionCuts: () => { const s = sectionSystem.getSnapshot(); return { cuts: s.active > 0 ? sectionSystem.getActivePlanes() : [], cap: s.poche ? s.pocheColor : null } },
           wantsInteriorLight: () => fileColours,
+          fillCuts: (ids) => { mapPoche = ids ? FLAT_CUT_FILL : null; syncPoche() },
           // One budget for the model and the map (geo/map-with-model).
           getModelLoads: () => [...modelObjects].map(([id, m]) => ({ id, ...tileLoad(m.object) })),
           getEngineBytes: () => budget.gpuBytes,

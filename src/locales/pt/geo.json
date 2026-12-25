@@ -928,14 +928,25 @@
       "bridge": "Ponte",
       "road": "Estrada",
       "railway": "Ferrovia",
-      "ski-station": "Estação de esqui"
+      "ski-station": "Estação de esqui",
+      "flat": "Um apartamento ou loja dentro de um edifício"
     },
     "why": {
       "same": "O modelo é isto mesmo.",
       "inside": "Está onde o modelo tem o chão, uma parede ou uma abertura.",
       "mouth": "O modelo também tem esta descida.",
       "infrastructure": "É a mesma via, túnel ou ponte que o modelo."
-    }
+    },
+    "storey": "Piso",
+    "storeyStreet": "Ao nível da rua",
+    "storeyN": "Piso {{n}} · cerca de {{m}} m",
+    "hostView": "Edifício",
+    "hostInside": "Dentro",
+    "hostOpen": "Aberto",
+    "hostWhole": "Inteiro",
+    "hostFound": "O edifício do mapa mantém-se e abre-se à altura do apartamento: pavimento a {{m}} m do passeio.",
+    "storeyHint": "O rés do chão conta como 0. As outras alturas são estimadas.",
+    "hostMissing": "O apartamento não está dentro de nenhum edifício do mapa. Mova-o para o seu."
   },
   "ski": {
     "title": "Estância de esqui",

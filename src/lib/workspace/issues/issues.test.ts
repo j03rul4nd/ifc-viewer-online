@@ -106,6 +106,14 @@ describe('restoring', () => {
     let n = 1
     expect(mergeIssues([a], [b, newer], () => ++n).map((i) => [i.n, i.title])).toEqual([[1, 'New'], [2, 'Doors']])
   })
+  it('what was written on this computer and on the other one: both stay, each once', () => {
+    const i = make(), mine = addComment(i, 'From here', 'B', '2026-12-02T00:00:00Z'), theirs = patchIssue(addComment(i, 'From there', 'A', '2026-12-03T00:00:00Z'), { assignee: 'Nora' }, 'A', '2026-12-03T00:00:00Z')
+    for (const [a, b] of [[mine, theirs], [theirs, mine]]) {
+      const [x] = mergeIssues([a], [b], () => 9)
+      expect([x.assignee, x.comments.map((c) => c.text)]).toEqual(['Nora', ['From here', 'From there']])
+      expect(mergeIssues([x], [b], () => 9)[0]).toEqual(x)
+    }
+  })
 })
 
 describe('words of the screens', () => {

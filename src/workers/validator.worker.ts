@@ -13,6 +13,7 @@
 import { IfcAPI } from 'web-ifc'
 import type { ValidationIssue, ValidationResult, SpatialNode, SpatialElement, RulesConfig } from '../types'
 import { validateIfcBuffer, assertModelId } from '../lib/ifc-guards'
+import { defaultUnresolvedAxes } from '../lib/ifc-placement-axes'
 import { collectPortedElements } from '../lib/ifc-ports'
 import { ifcClassNameFromCode } from '../lib/ifc-type-names'
 import { createLogger } from '../lib/logger'
@@ -1463,12 +1464,15 @@ async function ruleEmptyPropertyValue(
   modelId: number,
   idx: SpatialIndex,
 ): Promise<ValidationIssue[]> {
-  // Build psetId → { first elemId, count of elements using this pset instance }.
+  // Build psetId → { first elemId, the elements that use this pset instance }.
   // "First" is the lowest express id, not the first one met: the issue is
   // named after that element (its GlobalId is the issue's identity for the run
   // diff and for waivers), and a re-saved file — an export with edits — lists
   // its entities in another order. Same element, same issue, either way.
-  const psetMeta = new Map<number, { first: number; count: number }>()
+  // An element is a small number here (its place in `at`), so that counting each
+  // one once costs an array and not a Set per property.
+  const psetMeta = new Map<number, { first: number; elems: number[] }>()
+  const at = new Map<number, number>()
   const relPropIds = api.GetLineIDsWithType(modelId, IFCRELDEFINESBYPROPERTIES)
   for (let i = 0; i < relPropIds.size(); i++) {
     const rel    = getLine<IfcRelDefByProps>(api, modelId, relPropIds.get(i))
@@ -1477,14 +1481,16 @@ async function ruleEmptyPropertyValue(
     for (const ref of rel.RelatedObjects ?? []) {
       const elemId = getRefId(ref)
       if (elemId === null) continue
+      let k = at.get(elemId)
+      if (k === undefined) { k = at.size; at.set(elemId, k) }
       const existing = psetMeta.get(psetId)
-      if (existing) { existing.count++; if (elemId < existing.first) existing.first = elemId }
-      else psetMeta.set(psetId, { first: elemId, count: 1 })
+      if (existing) { existing.elems.push(k); if (elemId < existing.first) existing.first = elemId }
+      else psetMeta.set(psetId, { first: elemId, elems: [k] })
     }
   }
 
   // Aggregate empty properties by (pset-name, property-name)
-  type AggEntry = { psetName: string; propName: string; count: number; firstElemId: number }
+  type AggEntry = { psetName: string; propName: string; from: number[][]; firstElemId: number }
   const byKey = new Map<string, AggEntry>()
 
   const psetIds = api.GetLineIDsWithType(modelId, IFCPROPERTYSET)
@@ -1533,9 +1539,9 @@ async function ruleEmptyPropertyValue(
         const key      = `${psetName}||${name}`
         const existing = byKey.get(key)
         if (existing) {
-          existing.count += meta.count
+          existing.from.push(meta.elems)
           if (meta.first < existing.firstElemId) existing.firstElemId = meta.first
-        } else byKey.set(key, { psetName, propName: name, count: meta.count, firstElemId: meta.first })
+        } else byKey.set(key, { psetName, propName: name, from: [meta.elems], firstElemId: meta.first })
       } catch (err: unknown) {
         log.debug(`RULE_EMPTY_PROPERTY_VALUE: failed to read property #${propId} in pset #${psetId}:`, err)
         continue
@@ -1548,7 +1554,17 @@ async function ruleEmptyPropertyValue(
 
   // Most widespread first, then by name: which pairs make the cut, and in what
   // order, must not depend on the order the file happens to list its psets in.
+  // An element can carry two psets of the same name, both with it empty (Revit's
+  // duct and pipe segments do): it is one element with an empty value, not two.
+  const counted = new Uint32Array(at.size)
+  let turn = 0
   const ordered = [...byKey.entries()]
+    .map(([key, { from, ...agg }]): [string, Omit<AggEntry, 'from'> & { count: number }] => {
+      turn++
+      let count = 0
+      for (const elems of from) for (const k of elems) if (counted[k] !== turn) { counted[k] = turn; count++ }
+      return [key, { ...agg, count }]
+    })
     .sort(([ka, a], [kb, b]) => b.count - a.count || (ka < kb ? -1 : ka > kb ? 1 : 0))
     .map(([, agg]) => agg)
 
@@ -3175,6 +3191,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
     }
 
     const data = new Uint8Array(buffer)
+    defaultUnresolvedAxes(data) // the geometry rules read positions
 
     try {
       modelId = api.OpenModel(data)
