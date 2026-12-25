@@ -126,7 +126,7 @@ export default function Queue({ bar, saved, items, at, input, held, w, busy, fai
       ))}
       {/* On a phone it rests on the menu, and is as high as what it asks for. */}
       {(chosen.length > 0 || !!saved || !!failed) && (
-        <div data-testid="review-batch" className="sticky bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-3 z-[6] mt-3 max-h-[60dvh] overflow-y-auto rounded-[10px] border border-[var(--border-control)] bg-[var(--bg)] px-3 py-2.5 md:px-4 shadow-[0_6px_24px_rgba(0,0,0,.14)]">
+        <div data-testid="review-batch" className="sticky bottom-[calc(60px+var(--dock,0px)+env(safe-area-inset-bottom))] md:bottom-[calc(12px+var(--dock,0px))] z-[6] mt-3 max-h-[60dvh] overflow-y-auto rounded-[10px] border border-[var(--border-control)] bg-[var(--bg)] px-3 py-2.5 md:px-4 shadow-[0_6px_24px_rgba(0,0,0,.14)]">
           {chosen.length > 0 && <>
             <p role="status" className="mb-2 text-[13.5px] tabular-nums">{[w.n('{{n}} decision chosen/{{n}} decisions chosen', chosen.length), sum('cause') > 0 && w.n('{{n}} clash/{{n}} clashes', sum('cause')), sum('problems') > 0 && w.n('{{n}} problem/{{n}} problems', sum('problems'))].filter(Boolean).join(' · ')}</p>
             <Actions ref={bar} ask={ask} w={w} busy={busy} failed={failed} onDo={(a, x) => void onDo(a, chosen, x).then((ok) => { if (ok) setPicked(new Set()) })} />
