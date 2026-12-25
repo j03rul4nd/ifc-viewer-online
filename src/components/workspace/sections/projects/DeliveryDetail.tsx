@@ -1,7 +1,7 @@
 // One delivery: does it meet what the project asks, what failed and where,
 // and the file itself (kept in Files) to open in 3D or download.
 
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { issueMessage } from '../../../../lib/issue-message'
 import { Danger, Dialog, Field, Primary, Quiet, inputClass, fmtInt, scoreColor } from '../../ui'
@@ -23,8 +23,11 @@ import { deliveryReportHtml } from './report'
 import { useJ } from './strings'
 import { useRoundOn } from '../round/on'
 import { dropRounds } from '../../../../lib/workspace/round/store'
+import { isSiteOn } from '../../../../lib/evidence/flag'
 import { dropSiteModels } from '../../../../lib/evidence/store'
 import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
+
+const InSets = lazy(() => import('../site/InSets'))
 
 export function VerdictLine({ project, d }: { project: Project; d: Delivery }) {
   const j = useJ()
@@ -116,6 +119,7 @@ export default function DeliveryDetail({ project, d, onClose, onView, onCompare 
       {/* Away from the buttons of every day. */}
       <div className="mt-5 pt-4 border-t border-[var(--border)] flex flex-wrap items-center gap-x-3 gap-y-2">
         <Danger onClick={remove}>{sure ? j('Press again to delete') : j('Delete this delivery')}</Danger>
+        {sure && round && isSiteOn() && <Suspense fallback={null}><InSets project={project} d={d} /></Suspense>}
         {sure && <p role="status" className="flex-1 basis-[220px] text-[12.5px] text-[var(--text-dim)]">{j('This delivery and its score are removed. The IFC file stays in Files.')}</p>}
       </div>
     </Dialog>

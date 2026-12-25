@@ -10,8 +10,10 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import type { GeorefExtraction } from '../geo/geo-types'
+import type { FitFacts } from './fit-read'
 import type { CountedStorey, Plan } from './plan'
 import type { Room } from './rooms'
+import { dropRows } from './rows'
 import type { Proof, Said, SiteMap } from './types'
 import type { VisitNote } from './visits'
 
@@ -194,7 +196,7 @@ export function useMap(projectId: string): SiteMap | null | 'loading' {
 // ── For the full copy ─────────────────────────────────────────────────────────
 
 /** As they are stored, with the ones this version cannot read. */
-export interface Rows { proofs: unknown[]; notes: unknown[]; /** The one of the project, or none. Copies from before the map have no list. */ maps?: unknown[] }
+export interface Rows { proofs: unknown[]; notes: unknown[]; /** The one of the project, or none. Copies from before the map have no list. */ maps?: unknown[]; /** Levels and the rest of rows.ts, from their own database. Copies from before them have no list. */ places?: unknown[] }
 /** Whether anything was ever kept here: asking must not make the storage. */
 const there = (): Promise<boolean> => new Promise((res) => {
   if (typeof indexedDB === 'undefined') { res(false); return }
@@ -273,7 +275,7 @@ export const isBare = (p: Pick<Proof, 'kept'>): boolean => !p.kept.work && !p.ke
 // ── What was taken from each version: it can be made again ────────────────────
 
 /** The storeys of a version, their plans, its rooms and its place on the map. `v` goes up when they are made another way. */
-export interface SiteModel { v: 1; storeys: CountedStorey[]; plans: Plan[]; rooms: Room[]; geo: GeorefExtraction | null }
+export interface SiteModel { v: 1; storeys: CountedStorey[]; plans: Plan[]; rooms: Room[]; geo: GeorefExtraction | null; /** Absent in the ones that were kept before it was read. */ fit?: FitFacts }
 export const siteModelKept = async (deliveryId: string): Promise<SiteModel | null> => { const v = (await run<SiteModel>([PLANS], 'readonly', (os, out) => { const r = os(PLANS).get(deliveryId); r.onsuccess = () => out(r.result) })).value; return v?.v === 1 && Array.isArray(v.storeys) && Array.isArray(v.plans) && Array.isArray(v.rooms) ? v : null }
 export const keepSiteModel = async (deliveryId: string, m: SiteModel): Promise<boolean> => (await run([PLANS], 'readwrite', (os) => { os(PLANS).put(m, deliveryId) })).ok
 export const dropSiteModels = async (deliveryIds: readonly string[]): Promise<void> => { if (deliveryIds.length && await there()) await run([PLANS], 'readwrite', (os) => { for (const id of deliveryIds) os(PLANS).delete(id) }) }
@@ -282,6 +284,7 @@ export const dropSiteModels = async (deliveryIds: readonly string[]): Promise<vo
 
 /** Of these photos (all, without a list). Their pictures go too, unless another project has them. */
 export async function dropProofs(projectId: string, ids?: readonly string[]): Promise<boolean> {
+  if (!ids && !(await dropRows(projectId))) return false
   if (!(await there())) return true
   const { ok } = await run([PROOFS, FILES, NOTES, MAPS], 'readwrite', (os) => {
     const s = os(PROOFS), all = s.getAllKeys()

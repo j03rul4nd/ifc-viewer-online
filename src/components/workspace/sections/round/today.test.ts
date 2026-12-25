@@ -9,6 +9,8 @@ import type { ClashRun } from '../../../../lib/workspace/round-clash/types'
 import type { IssueProposal, Round, RoundItem, RoundState } from '../../../../lib/workspace/round/types'
 import { asksText, cut, versionTitle } from './asks-text'
 import { readClashes, readVersion, type VersionRead } from './reads'
+import { outText } from '../site/seat-words'
+import { siteT } from '../site/strings'
 import { roundT } from './strings'
 import { asksOf, checkedOf, decidedOf, ORDER, pendingAnswer, waiting, whyOf, type Asks, type TodayInput } from './today'
 
@@ -181,6 +183,20 @@ describe('the clashes of a project', () => {
     expect(readClashes(two, [run(['a1', 's1'], { total: 9 })])).toMatchObject({ state: 'old', total: 9 })
     expect(readClashes(two, [run(['a1', 's2'], { noShape: 1 })]).state).toBe('partial')
     expect(readClashes(project(), []).state).toBe('alone')
+  })
+  it('so far apart that they do not meet, it is still said that one is out of its place, and never as if only something was missing', () => {
+    const seats = [{ ok: true, say: 'fits' as const }, { ok: false, say: 'height' as const, with: 0, by: 120.5 }], el = (d: number) => ({ d, g: `g${d}`, n: '', c: 'IfcWall' }), hit = (a: number, b: number) => ({ a: el(a), b: el(b), kind: 'hard' as const, at: [0, 0, 0] as [number, number, number] })
+    const far = readClashes(two, [run(['a1', 's2'], { seats, apart: [[0, 1]], total: 1, clashes: [hit(1, 1)] })])
+    // The one that was found is of the structure with itself: that one is worth what it says.
+    expect(far).toMatchObject({ state: 'partial', total: 1, seats: { seats } }); expect(far.out).toBeUndefined()
+    expect(outText(far.seats!, (s) => s.stream || 'Arquitectura', (t, v) => siteT('es', t, v), 'es')).toEqual(['El modelo S está a 121 m de donde encaja con Arquitectura.'])
+    expect(readClashes(two, [run(['a1', 's2'], { seats, apart: [[0, 1]] })]).out).toBe(true); expect(readClashes(two, [run(['a1', 's2'], { seats, total: 1, clashes: [hit(0, 1)] })]).out).toBe(true)
+    expect(readClashes(two, [run(['a1', 's2'], { seats: [seats[0], { ok: false, say: 'unknown' }] })])).toMatchObject({ loose: true }); expect(readClashes(two, [run(['a1', 's2'], { seats: [seats[0], { ok: false, say: 'unknown' }] })]).seats).toBeUndefined()
+  })
+  it('the way to the clashes goes to a version that has them, and not to the one that asked', () => {
+    const el = (d: number) => ({ d, g: `g${d}`, n: '', c: 'IfcWall' }), three = project('p', { deliveries: [delivery('a1', 'v1'), delivery('s2', 'v2', { stream: 'S' }), delivery('m1', 'v1', { stream: 'M' })] }), base = run(['a1', 's2'])
+    const r = { ...base, id: 's2', sides: [...base.sides, { deliveryId: 'm1', stream: 'M', label: '', fileName: '' }], total: 1, clashes: [{ a: el(0), b: el(2), kind: 'hard' as const, at: [0, 0, 0] as [number, number, number] }] }
+    expect(readClashes(three, [r]).deliveryId).toBe('a1'); expect(readClashes(three, [{ ...r, total: 0, clashes: [] }]).deliveryId).toBe('s2')
   })
   it('the search with the versions of today counts, not the last one made', () => {
     expect(readClashes(two, [run(['a1', 's1'], { at: '2026-12-09', total: 9 }), run(['a1', 's2'], { total: 3 })])).toMatchObject({ state: 'done', total: 3 })

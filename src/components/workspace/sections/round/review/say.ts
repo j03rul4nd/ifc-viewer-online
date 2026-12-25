@@ -9,9 +9,11 @@ import { isRequirement, type Project } from '../../../../../lib/workspace/projec
 import type { ClashCause, ClashElement, ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import { lengthText } from '../../../../../lib/workspace/round/length'
 import type { UnknownWhy } from '../../../../../lib/workspace/round/types'
+import { looseSides } from '../../../../../lib/workspace/round-clash/place'
 import { ruleText } from '../../../../../lib/workspace/round-send/minutes'
 import { sendT } from '../../../../../lib/workspace/round-send/strings'
 import { listText } from '../clash/strings'
+import { someOf } from '../clash/view'
 import { form } from '../strings'
 import { causeText, classText, clashT, sideText } from '../viewer/clash-strings'
 import { CLASS_WORDS, LANG_AT, fillIn, reviewT } from './strings'
@@ -93,14 +95,12 @@ function lostIt(i: ReviewItem, input: ReviewInput): boolean {
 }
 
 const joinEnds = (a: string, b: string): string => [a, b].sort().join('~')
-/** How many the main element crosses. */
-const distinctOf = (cause: ClashCause, run: ClashRun, some: readonly number[]): number => new Set(some.map((k) => { const { a, b } = run.clashes[k]; return a.g === cause.main?.g ? b.g || b.n : a.g || a.n })).size
 /** The cause without the names of its elements: they are under the picture, with their colour. */
 function causeSentence(w: Words, i: ReviewItem, run: ClashRun): string {
   const whole = run.causes[i.cause!], bare = (e: ClashElement): ClashElement => ({ ...e, n: '', g: '' }), mine = new Set((i.prints ?? []).flatMap((p) => (p.k === 'clash' ? [joinEnds(p.a.g, p.b.g)] : [])))
   // Three of 53, and the other 50 are settled: the sentence is about the three. Asked for with the cause alone, it is about all of it.
-  const some = i.size < whole.clashes.length ? whole.clashes.filter((k) => mine.has(joinEnds(run.clashes[k].a.g, run.clashes[k].b.g))) : [], at = new Set(some.map((k) => run.clashes[k].a.s || run.clashes[k].b.s || ''))
-  const cause: ClashCause = some.length ? { ...whole, clashes: some, show: some.includes(whole.show) ? whole.show : some[0], storeys: i.storeys, params: { ...whole.params, n: some.length, b: distinctOf(whole, run, some), ...(whole.kind === 'repeated' ? { storeys: at.size } : {}) }, ...(some.length === 1 && whole.kind !== 'duplicates' ? { kind: 'single' as const } : some.length > 1 && whole.kind === 'repeated' && at.size < 2 ? { kind: 'same-pair' as const } : {}) } : whole
+  const some = i.size < whole.clashes.length ? whole.clashes.filter((k) => mine.has(joinEnds(run.clashes[k].a.g, run.clashes[k].b.g))) : []
+  const cause: ClashCause = some.length ? { ...someOf(run, whole, some), storeys: i.storeys } : whole
   const c = run.clashes[cause.show]
   const said: ClashCause = { ...cause, ...(cause.main ? { main: bare(cause.main) } : {}) }, clashes = Object.assign([], { [cause.show]: { ...c, a: bare(c.a), b: bare(c.b) } }) as unknown as ClashRun['clashes']
   const title = causeText(said, { ...run, clashes }, clashT(w.lang)).title.replace(/\s+/g, ' ').replace(/\s+([,:])/g, '$1').trim()
@@ -143,7 +143,8 @@ function diffText(w: Words, d: PrintDiff, { by, added, several }: Pick<NonNullab
       if (stay === d.from && !several) return w.n('{{who}} accepted {{from}} in {{label}}. Now there is {{n}} more./{{who}} accepted {{from}} in {{label}}. Now there are {{n}} more.', Math.max(1, n), { ...v, from: num(d.from, w.lang) })
       // How many went is not said to be how many were fixed: some were deleted, or nobody can tell.
       return [several ? w.n('{{n}} was accepted, up to {{label}}./{{n}} were accepted, up to {{label}}.', d.from, { label: by.label }) : w.n('{{who}} accepted {{n}} in {{label}}./{{who}} accepted {{n}} in {{label}}.', d.from, v),
-        stay ? w.n('{{n}} of them is still there./{{n}} of them are still there.', stay) : w.t('None of them is there now.'),
+        stay ? w.n('{{n}} of them is still there./{{n}} of them are still there.', stay) : d.lost ? '' : w.t('None of them is there now.'),
+        d.lost ? w.n('It is not known if {{n}} of them is still there./It is not known if {{n}} of them are still there.', d.lost) : '',
         n > 0 ? allNew ? w.n('And there is {{n}} new./And there are {{n}} new.', n) : w.n('And there is {{n}} that was not among them./And there are {{n}} that were not among them.', n) : ''].filter(Boolean).join(' ')
     }
     case 'value': return d.from.length + d.to.length > 120 ? w.t('{{who}} accepted it in {{label}}, and it says something else now.', v) : w.t('{{who}} accepted it in {{label}} with “{{from}}”. Now it is “{{to}}”.', { ...v, from: valueText(w, d.from), to: valueText(w, d.to) })
@@ -177,7 +178,7 @@ export function whyNow(i: ReviewItem, input: ReviewInput, lang: string): string 
   if (i.about === 'issue') {
     const said = i.issue!.said, who = i.issue!.said?.by || i.issue!.assignee, crossed = !!input.issues.find((x) => x.guid === i.issue!.guid)?.clash
     const with_ = i.issue!.assignee ? ` ${w.t('It was given to {{who}}.', { who: i.issue!.assignee })}` : ''
-    if (i.group === 'close') return said?.what === 'done' ? w.t('{{who}} said it was done, and in {{label}} it no longer fails.', { who: who || w.t('Somebody'), label }) : (crossed ? w.t('In {{label}} they do not cross any more.', { label }) : w.t('It no longer fails in {{label}}.', { label })) + with_
+    if (i.group === 'close') return said?.what === 'done' ? w.t('{{who}} said it was done, and in {{label}} it no longer fails.', { who: who || w.t('Somebody'), label }) : (input.issues.find((x) => x.guid === i.issue!.guid)?.lost ? w.t('In {{label}} it has again what it had lost.', { label }) : crossed ? w.t('In {{label}} they do not cross any more.', { label }) : w.t('It no longer fails in {{label}}.', { label })) + with_
     if (i.group === 'back') return w.t('It was closed, and the problem is there again in {{label}}.', { label })
     return ''
   }
@@ -255,22 +256,25 @@ export function forWhoGetsIt(i: ReviewItem, input: ReviewInput, lang: string): s
 /** It goes first: with other units, nothing measured in this version is true. */
 export const scaleSentence = (times: number, w: Words): string => `${times < 1 ? w.t('The model is {{n}} times smaller than the version before.', { n: num(Math.round(1 / times), w.lang) }) : w.t('The model is {{n}} times bigger than the version before.', { n: num(Math.round(times), w.lang) })} ${w.t('One of the two files seems to have the wrong units, so clashes were not looked at.')}`
 
-export interface Gap { /** What to do about it, when there is something. */ do?: 'search' | 'round'; text: string }
+export interface Gap { /** What to do about it, when there is something. */ do?: 'search' | 'round' | 'seats'; /** Only of interest while a clash is being decided. */ clash?: true; text: string }
 /** Everything that was not looked at. Empty only when all of it was: what `Checked.sure` says. */
 export function gapsOf(c: Checked, run: ClashRun | null, project: Project, unread: number, lang: string): Gap[] {
-  const w = wordsOf(lang), tr = clashT(lang), out: Gap[] = [], put = (text: string, act?: Gap['do']): void => { out.push({ text, ...(act ? { do: act } : {}) }) }
+  const w = wordsOf(lang), tr = clashT(lang), out: Gap[] = [], put = (text: string, act?: Gap['do'], clash?: true): void => { out.push({ text, ...(act ? { do: act } : {}), ...(clash ? { clash } : {}) }) }
   const all = run && { sides: [...run.sides, ...run.notChecked.map((x) => x.side)] }, name = (d: number): string => (all ? `${sideText(all, d, tr)} ${all.sides[d].label}` : '')
   if (c.scale) put(scaleSentence(c.scale, w))
   if (c.problems.state === 'stale') put(w.t('This was compared with a version that is not the one before any more.'), 'round')
   if (c.problems.state === 'not-compared') put(w.t('The model was not compared with the version before, so what is new and what is not is not known.'), 'round')
   if (c.problems.unseen) put(w.n('{{n}} problem was counted and not kept: it cannot be shown./{{n}} problems were counted and not kept: they cannot be shown.', c.problems.unseen))
   if (c.problems.unknown) put(w.n('It is not known if {{n}} problem of the version before is still there./It is not known if {{n}} problems of the version before are still there.', c.problems.unknown))
-  if (c.clashes.state === 'not-searched' && !c.scale && project.deliveries.length > 0) put(w.t('Nobody has looked for clashes with this version.'), 'search')
+  if (c.clashes.state === 'not-searched' && !c.scale && project.deliveries.length > 0) put(c.clashes.elsewhere ? w.t('One of the models has been put in another place since the clashes were looked for.') : w.t('Nobody has looked for clashes with this version.'), 'search')
   if (c.clashes.state === 'out-of-date') put(w.t('Another discipline has a newer version than the one that was crossed.'), 'search')
   if (run) {
     run.notChecked.forEach((x, k) => put(w.t(x.why === 'no-file' ? 'The file of {{name}} is not in this browser, and it was not crossed.' : x.why === 'too-big' ? '{{name}} does not fit in this computer, and it was not crossed.' : '{{name}} could not be read, and it was not crossed.', { name: name(run.sides.length + k) })))
     for (const s of run.steel ?? []) put(w.n('The reinforcement of {{name}} was not measured ({{n}}). The concrete around it was.', s.n, { name: name(s.d) }))
     for (const [a, b] of run.apart ?? []) put(w.t('{{a}} and {{b}} do not meet anywhere: that says nothing about their clashes.', { a: name(a), b: name(b) }))
+    const loose = looseSides(run), list = (l: readonly number[]): string => listText(lang, l.map(name))
+    if (loose.out.length) put([w.t('Out of their place, so their clashes are not worth anything: {{list}}.', { list: list(loose.out) }), c.clashes.out ? w.n('{{n}} group is not asked about until they are together./{{n}} groups are not asked about until they are together.', c.clashes.out) : ''].filter(Boolean).join(' '), 'seats')
+    if (loose.unsure.length) put(w.t('Not known if they fit with the others, so their clashes say nothing yet: {{list}}.', { list: list(loose.unsure) }), 'seats', true)
     if (run.cut) put(w.t('There were too many clashes to keep them all.'))
   }
   if (c.waiting) put(w.n('{{n}} issue about clashes waits for a search./{{n}} issues about clashes wait for a search.', c.waiting), 'search')

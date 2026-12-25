@@ -10,7 +10,7 @@ import { fileStem } from '../../requirements/iso-naming'
 import { latestIn, checkKey, inStream, nextLabel, type Delivery, type Project, type ProjectCheck } from '../projects/model'
 import { isOption, lineParts, nameHint, newOption, newPart, officialOf, partName, tradeOf } from '../projects/lines'
 import { codesOf, deliveryNumber, related } from './model-name'
-import { chainFor, containerCode, disciplineOf, proposeIntake, suggestName } from './intake'
+import { chainFor, containerCode, disciplineOf, proposeIntake, suggestName, points } from './intake'
 import type { FileFacts, IntakeReason } from './types'
 
 // ── Which one is newer ────────────────────────────────────────────────────────
@@ -65,7 +65,7 @@ export interface PlanFile { key: number; facts: FileFacts; /** Every GlobalId in
 export type Choice = ReadonlyMap<number, string | null>
 export interface PlanProject { id: string; name: string; isNew: boolean }
 export interface PlanRow { key: number; to: string; stream: string; discipline: string; label: string; /** It is older than this version. */ older?: string; /** What tells its model from the others of its discipline: FAC, INT. */ part?: string }
-export interface Aside { key: number; why: 'twin' | 'repeated' | 'older'; /** Label of the version, or name of the other file. */ of: string; projectId?: string }
+export interface Aside { key: number; why: 'twin' | 'repeated' | 'older'; /** Label of the version, or name of the other file. */ of: string; projectId?: string; deliveryId?: string }
 export interface Guess { projects: PlanProject[]; choice: Map<number, string | null>; /** The chain found for each one, while it stays where it was put. */ streams: Map<number, [to: string, stream: string]>; aside: Aside[]; /** What was only guessed, and why. */ doubts: Map<number, IntakeReason[]>; /** Nothing to ask: every file has its place in what already exists. */ clear: boolean }
 
 export const isNewId = (id: string): boolean => id.startsWith('new:')
@@ -91,13 +91,13 @@ export function guessPlan(projects: readonly Project[], files: readonly PlanFile
     // Another project's code: its place may be another one, or a new one.
     if (home && p.kind === 'new' && p.foreign) p = proposeIntake(world, f.facts, ids)
     else if (home && p.kind !== 'twin') {
-      const stream = p.kind === 'sure' ? p.pick.stream : p.kind === 'ask' && (p.candidates[0].as || p.candidates[0].reasons.some((r) => r !== 'only-project')) ? p.candidates[0].stream : chainFor(home, disciplineOf(f.facts), f.facts.fileName).stream
-      if (p.kind === 'ask' && p.candidates[0].as) { doubts.set(f.key, p.candidates[0].reasons); clear = false }
+      const stream = p.kind === 'sure' ? p.pick.stream : p.kind === 'ask' && (p.candidates[0].as || points(p.candidates[0])) ? p.candidates[0].stream : chainFor(home, disciplineOf(f.facts), f.facts.fileName).stream
+      if (p.kind === 'ask' && (p.candidates[0].as || p.candidates[0].reasons.includes('nothing-shared'))) { doubts.set(f.key, p.candidates[0].reasons); clear = false }
       put(f, home.id, stream); continue
     }
-    if (p.kind === 'twin') { aside.push({ key: f.key, why: 'twin', of: p.label, projectId: p.projectId }); continue }
+    if (p.kind === 'twin') { aside.push({ key: f.key, why: 'twin', of: p.label, projectId: p.projectId, deliveryId: p.deliveryId }); continue }
     let to: string, stream = ''
-    const c = p.kind === 'sure' ? p.pick : p.kind === 'ask' && p.candidates[0].reasons.some((r) => r !== 'only-project') ? p.candidates[0] : null
+    const c = p.kind === 'sure' ? p.pick : p.kind === 'ask' && points(p.candidates[0]) ? p.candidates[0] : null
     if (c) {
       to = c.projectId; stream = c.stream
       if (p.kind === 'ask') { doubts.set(f.key, c.reasons); clear = false }
@@ -112,6 +112,29 @@ export function guessPlan(projects: readonly Project[], files: readonly PlanFile
   // As the newest one it would tell the changes backwards: it stays out until somebody says otherwise.
   for (const r of arrange(projects, made, files, choice, streams)) if (r.older) { choice.set(r.key, null); aside.push({ key: r.key, why: 'older', of: r.older, projectId: r.to }); clear = false }
   return { projects: made, choice, streams, aside, doubts, clear }
+}
+
+/**
+ * Models that somebody had open together and keeps as one project: they are
+ * never shared out. When all of them are of one project that exists, there;
+ * if not, a new one with all, also the ones that another project has.
+ */
+export function guessSet(projects: readonly Project[], files: readonly PlanFile[], known: ReadonlyMap<string, ReadonlySet<string>>): Guess {
+  const g = guessPlan(projects, files, known), of = (f: PlanFile): string | null | undefined => g.choice.get(f.key) ?? g.aside.find((a) => a.key === f.key && a.why !== 'repeated')?.projectId
+  const homes = new Set(files.filter((f) => !g.aside.some((a) => a.key === f.key && a.why === 'repeated')).map(of))
+  if (homes.size === 1 && !g.projects.length) return g
+  const id = 'new:1', name = freeName(projects, [...files].sort((a, b) => b.facts.size - a.facts.size)[0].facts), choice = new Map<number, string | null>(), aside: Aside[] = [], streams = new Map<number, [string, string]>(), seen = new Map<string, PlanFile>(), ids = new Map<string, ReadonlySet<string>>()
+  let home = blank(id, name)
+  for (const f of [...files].sort((a, b) => byName(a.facts.fileName, b.facts.fileName))) {
+    const same = seen.get(f.facts.sha256)
+    if (same) { aside.push({ key: f.key, why: 'repeated', of: same.facts.fileName }); continue }
+    seen.set(f.facts.sha256, f)
+    const p = proposeIntake([home], f.facts, ids), at = chainFor(home, disciplineOf(f.facts), f.facts.fileName).stream
+    // Two that were open side by side are two versions only when they share their elements: two buildings of one discipline are two parts.
+    const stream = p.kind === 'sure' ? p.pick.stream : latestIn(home, at) ? newPart(home, officialOf(at)) : at
+    choice.set(f.key, id); streams.set(f.key, [id, stream]); home = add([home], id, f, stream)[0]; ids.set(`plan:${f.key}`, f.ids)
+  }
+  return { projects: [{ id, name, isNew: true }], choice, streams, aside, doubts: new Map(), clear: false }
 }
 
 const add = (world: Project[], id: string, f: PlanFile, stream: string): Project[] => world.map((p) => (p.id === id ? { ...p, deliveries: [...p.deliveries, draft(f, stream, p.check)] } : p))

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { addDelivery, checkKey, createProject, type CheckedFile, type Project } from '../projects/model'
 import { allIds } from './facts'
-import { arrange, freeName, guessPlan, inOrder, olderThan, revisionOf, type Guess, type PlanFile, retarget } from './plan'
+import { arrange, freeName, guessPlan, guessSet, inOrder, olderThan, revisionOf, type Guess, type PlanFile, retarget } from './plan'
 import type { FileFacts } from './types'
 
 const CHECK = { kind: 'profile' as const, id: 'quality' }
@@ -148,4 +148,20 @@ describe('the first file makes the project, so it has to be of its own chain', (
     expect(rows([at('STR', 1), v2, at('FAC', 3)], ['FAC'])).toEqual(['STR: v1', 'STR: v2'])
     expect(rows([at('STR', 1), v2, at('LAN', 2), at('FAC', 3)], ['FAC'])).toEqual(['LAN: v1', 'STR:S v1', 'STR:S v2'])
   })
+})
+
+describe('models that were open together', () => {
+  const A = 'NAVE-IVO-ZZ-XX-M3-A-0001-P01.ifc', S = 'NAVE-IVO-ZZ-XX-M3-S-0001-P01.ifc'
+  it('are one project, also when one of them looks like another one that is kept', () => {
+    const p = make('Campus', [['campus fachada.ifc', { sha256: 'same' }]]), fs = [file(A, 'a', { sha256: 'same' }), file(S, 's', { size: 9, projectName: 'Nave' })], g = guessSet([p], fs, none)
+    expect([told([p], fs, g).length, g.projects.map((x) => x.name), g.aside, g.clear]).toEqual([1, ['Nave'], [], false]); expect(new Set(g.choice.values())).toEqual(new Set(['new:1']))
+  })
+  it('all of them already of one project: there, and nothing new is made', () => {
+    const p = make('Nave', [[A, { sha256: 'x' }]]), fs = [file(A, 'a', { sha256: 'x' }), file('NAVE-IVO-ZZ-XX-M3-A-0001-P02.ifc', 'a')], g = guessSet([p], fs, none)
+    expect(g.projects).toEqual([]); expect(g.aside[0]).toMatchObject({ why: 'twin', projectId: p.id, deliveryId: p.deliveries[0].id }); expect(g.choice.get(fs[1].key)).toBe(p.id)
+  })
+  it('two buildings of one discipline are two parts, never one the next version of the other', () => {
+    const fs = [file('Torre Norte.ifc', 'n'), file('Torre Sur.ifc', 'z')], g = guessSet([], fs, none), rows = arrange([], g.projects, fs, g.choice, g.streams); expect(rows.map((r) => r.label)).toEqual(['v1', 'v1']); expect(new Set(rows.map((r) => r.stream)).size).toBe(2)
+  })
+  it('two versions open to compare them are two versions', () => { const fs = [file('Torre.ifc', 'n'), file('Torre v2.ifc', 'n')], g = guessSet([], fs, none); expect(arrange([], g.projects, fs, g.choice, g.streams).map((r) => r.label)).toEqual(['v1', 'v2']) })
 })

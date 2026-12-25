@@ -32,12 +32,12 @@ export function broughtText(s: Said, b: Brought, before: string, label: string):
   if (b.is === 'first') return r('First version')
   if (b.is === 'gap') return b.why === 'no-round' || b.why === 'skipped' ? h('Not compared with {{before}}: what changed is not known', { before }) : gapText(s, b.why, label, before, b.own).replace(/[.。]$/, '')
   const n = (key: string, k: number): string => (k > 0 ? many(h(key), k, lang) : '')
-  const said = [n('{{n}} new problem/{{n}} new problems', b.new), n('{{n}} fixed/{{n}} fixed', b.fixed), n('{{n}} gone with its element/{{n}} gone with their elements', b.gone), n('{{n}} element changed/{{n}} elements changed', b.changed), n('{{n}} that nobody can tell/{{n}} that nobody can tell', b.unknown)].filter(Boolean)
+  const said = [b.moved ? h('All of it moved {{d}} m', { d: b.moved.toLocaleString(lang, { maximumFractionDigits: 2 }) }) : '', n('{{n}} new problem/{{n}} new problems', b.new), n('{{n}} fixed/{{n}} fixed', b.fixed), n('{{n}} gone with its element/{{n}} gone with their elements', b.gone), ...(b.built === null ? [n('{{n}} element changed/{{n}} elements changed', b.changed)] : [n('{{n}} element added, deleted, moved or with another shape/{{n}} elements added, deleted, moved or with another shape', b.built), n('{{n}} with other data/{{n}} with other data', b.changed - b.built)]), n('{{n}} that nobody can tell/{{n}} that nobody can tell', b.unknown)].filter(Boolean)
   return said.length ? said.join(' · ') : b.all ? h('Nothing changed') : h('No change was seen, but not everything could be compared')
 }
 
 const TOLD = { accept: '{{n}} accepted/{{n}} accepted', later: '{{n}} left for later/{{n}} left for later', assign: '{{n}} assigned/{{n}} assigned' } as const
-export const toldText = ({ h, lang }: Said, lines: readonly Decision[], back: number): string => [...toldBy(lines).map(([w, n]) => many(h(TOLD[w]), n, lang)), back > 0 && many(h('{{n}} taken back/{{n}} taken back'), back, lang)].filter(Boolean).join(' · ')
+export const toldText = ({ h, lang }: Said, lines: readonly Decision[], back: number, over?: ReadonlySet<string>): string => [...toldBy(lines, over).map(([w, n]) => many(h(TOLD[w]), n, lang)), back > 0 && many(h('{{n}} taken back/{{n}} taken back'), back, lang)].filter(Boolean).join(' · ')
 
 /** The people of some decisions, once each. */
 export const whoOf = (lines: ReadonlyArray<Pick<Decision, 'by'>>): string => [...new Set(lines.map((l) => l.by.trim()).filter((x) => /[\p{L}\p{N}]/u.test(x)))].join(', ')

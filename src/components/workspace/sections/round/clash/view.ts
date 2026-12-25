@@ -1,6 +1,7 @@
 // What the clashes screen shows, worked out apart from how it looks.
 
-import { joined, endsOf, pairsOf } from '../../../../../lib/workspace/round-clash/pairs'
+import { MAX_PAIRS, endsOf, joined, pairOf, pairsOf } from '../../../../../lib/workspace/round-clash/pairs'
+import { loosePairs, signIn } from '../../../../../lib/workspace/round-clash/place'
 import type { ClashCause, ClashRun, ClashSide } from '../../../../../lib/workspace/round-clash/types'
 import type { ClashOrigin, Element, Issue } from '../../../../../lib/workspace/issues/model'
 import { streamOf, type Delivery } from '../../../../../lib/workspace/projects/model'
@@ -13,21 +14,22 @@ export const asSide = (d: Delivery): ClashSide => ({ deliveryId: d.id, stream: s
 /**
  * 'nothing-read': no file could be measured. 'apart': no two models meet in space.
  * Then a zero is not an answer and is never said as one.
+ * 'loose': nobody knows if the models are together, and that is no answer either.
  */
-export type Verdict = 'found' | 'none' | 'nothing-read' | 'apart'
+export type Verdict = 'found' | 'none' | 'nothing-read' | 'apart' | 'loose'
 export function verdictOf(r: ClashRun): Verdict {
   if (!r.sides.length) return 'nothing-read'
   if (r.total > 0) return 'found'
   const n = r.sides.length, pairs = (n * (n - 1)) / 2
-  return pairs > 0 && (r.apart?.length ?? 0) >= pairs ? 'apart' : 'none'
+  return pairs > 0 && (r.apart?.length ?? 0) >= pairs ? 'apart' : loosePairs(r).length ? 'loose' : 'none'
 }
 export const leftOut = (r: ClashRun): number => Object.values(r.byDesign ?? {}).reduce<number>((n, x) => n + (x ?? 0), 0)
 
 // ── A run is of its moment ────────────────────────────────────────────────────
 
-export type Stale = { why: 'newer'; was: ClashSide; now: ClashSide } | { why: 'added'; now: ClashSide } | { why: 'gone'; was: ClashSide }
+export type Stale = { why: 'newer'; was: ClashSide; now: ClashSide } | { why: 'added'; now: ClashSide } | { why: 'gone'; was: ClashSide } | { why: 'placed'; now: ClashSide }
 /** What changed since: `now` is what would be compared today. */
-export function staleOf(r: ClashRun, now: readonly ClashSide[]): Stale[] {
+export function staleOf(r: ClashRun, now: readonly ClashSide[], signs: ReadonlyMap<string, string> = new Map()): Stale[] {
   const had = [...r.sides, ...r.notChecked.map((x) => x.side)], out: Stale[] = []
   for (const s of now) {
     if (had.some((x) => x.deliveryId === s.deliveryId)) continue
@@ -36,12 +38,14 @@ export function staleOf(r: ClashRun, now: readonly ClashSide[]): Stale[] {
   }
   // One that was not measured says nothing here, so nothing of it is out of date.
   for (const s of r.sides) if (!now.some((x) => x.stream === s.stream)) out.push({ why: 'gone', was: s })
+  for (const s of now) if (r.sides.some((x) => x.deliveryId === s.deliveryId) && signIn(r, s.deliveryId) !== (signs.get(s.deliveryId) ?? '')) out.push({ why: 'placed', now: s })
   return out
 }
 
 // ── The issue of a cause ──────────────────────────────────────────────────────
 
-export const originOf = (r: ClashRun, cause: ClashCause): ClashOrigin => ({ cause: cause.id, pairs: pairsOf(r, cause), versions: Object.fromEntries(r.sides.map((s) => [s.stream, s.deliveryId])) })
+export const originOf = (r: ClashRun, cause: ClashCause): ClashOrigin => ({ cause: cause.id, pairs: pairsOf(r, cause), versions: Object.fromEntries(r.sides.map((s) => [s.stream, s.deliveryId])), ...placedOf(r) })
+function placedOf(r: ClashRun): Pick<ClashOrigin, 'placed'> { const l = r.sides.flatMap((s) => { const at = signIn(r, s.deliveryId); return at ? [[s.stream, at] as const] : [] }); return l.length ? { placed: Object.fromEntries(l) } : {} }
 
 /** Every element of both sides, once each. */
 export function elementsOf(r: ClashRun, cause: ClashCause): Element[] {
@@ -50,24 +54,36 @@ export function elementsOf(r: ClashRun, cause: ClashCause): Element[] {
   return [...seen.values()]
 }
 
+/** Which issues have some of the crossings of a row, and the ones no open issue has. */
+export interface Held { /** One that is not closed goes before a closed one. `n`: how many of the row it has. */ by: Array<{ issue: Issue; n: number }>; of: number; /** Index in `ClashRun.clashes`. A closed one was settled and the clash is here: it can have another. */ rest: number[] }
+
 /**
- * The issue about each cause, by cause id. One that is not closed goes before a
- * closed one. The id changes when one of its clashes is solved: then the clashes
- * say it, when at least half of them are in the issue.
+ * The issues of each cause, by cause id, crossing by crossing. Never by the id of the cause: a wall
+ * that crosses other pipes in another version has the same one, and that issue is not about these.
  */
-export function issuesOf(r: ClashRun, issues: readonly Issue[]): ReadonlyMap<string, Issue> {
+export function issuesOf(r: ClashRun, issues: readonly Issue[]): ReadonlyMap<string, Held> {
   const mine = issues.filter((i) => i.projectId === r.projectId && i.clash).sort((a, b) => Number(a.status === 'closed') - Number(b.status === 'closed') || b.n - a.n)
-  const out = new Map<string, Issue>()
-  if (!mine.length) return out
+  const out = new Map<string, Held>()
   // With the ids of these versions, when they changed: without them the same clash would get a second issue.
   const now = r.renamed, known = (pair: string): string => { const e = now && endsOf(pair); return e && e.every((x) => x.g) ? joined(`${e[0].stream}|${now[e[0].g] ?? e[0].g}`, `${e[1].stream}|${now[e[1].g] ?? e[1].g}`) : pair }
   const sets = mine.map((i) => new Set(i.clash!.pairs.map(known)))
   for (const cause of r.causes) {
-    const pairs = pairsOf(r, cause)
-    const k = mine.findIndex((i, n) => i.clash!.cause === cause.id || pairs.filter((x) => sets[n].has(x)).length * 2 >= pairs.length)
-    if (k >= 0) out.set(cause.id, mine[k])
+    const pairs = cause.clashes.map((k) => pairOf(r, r.clashes[k]))
+    // Only so many are written in an issue: of a longer list, it is about the whole cause.
+    const has = mine.map((i, n) => { const all = i.clash!.pairs.length >= MAX_PAIRS && i.clash!.cause === cause.id; return pairs.map((x) => all || sets[n].has(x)) })
+    const first = pairs.map((_, k) => has.findIndex((l) => l[k])), by = mine.flatMap((issue, n) => (first.includes(n) ? [{ issue, n: has[n].filter(Boolean).length }] : []))
+    out.set(cause.id, { by, of: pairs.length, rest: cause.clashes.filter((_, k) => first[k] < 0 || mine[first[k]].status === 'closed') })
   }
   return out
 }
-/** A closed one was settled, and the clash is here: it can have another. */
-export const canCreate = (i: Issue | undefined): boolean => !i || i.status === 'closed'
+
+/** A cause with only some of its crossings: its words are about them. */
+export function someOf(r: ClashRun, cause: ClashCause, some: readonly number[]): ClashCause {
+  if (!some.length || some.length >= cause.clashes.length) return cause
+  const at = new Set(some.map((k) => r.clashes[k].a.s || r.clashes[k].b.s || '')), b = new Set(some.map((k) => { const { a, b } = r.clashes[k]; return a.g === cause.main?.g ? b.g || b.n : a.g || a.n })).size
+  return {
+    ...cause, clashes: [...some], show: some.includes(cause.show) ? cause.show : some[0], storeys: cause.storeys.filter((s) => at.has(s)),
+    params: { ...cause.params, n: some.length, b, ...(cause.kind === 'repeated' ? { storeys: at.size } : {}) },
+    ...(some.length === 1 && cause.kind !== 'duplicates' ? { kind: 'single' as const } : some.length > 1 && cause.kind === 'repeated' && at.size < 2 ? { kind: 'same-pair' as const } : {}),
+  }
+}

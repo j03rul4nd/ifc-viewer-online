@@ -2,11 +2,12 @@
 // go with it, to a project of their own. What the file has of its own is shown
 // in the meantime, because there is nothing to compare.
 
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { Banner, Primary, Quiet } from '../../ui'
 import { wsLocale } from '../../i18n'
 import type { Delivery, Project } from '../../../../lib/workspace/projects/model'
 import { getFindings, useProjects } from '../../../../lib/workspace/projects/store'
+import { isSiteOn } from '../../../../lib/evidence/flag'
 import { changeRound } from '../../../../lib/workspace/round/store'
 import { isOtherModel } from '../../../../lib/workspace/round/stale'
 import type { Round } from '../../../../lib/workspace/round/types'
@@ -16,6 +17,7 @@ import { clashes } from './clash/session'
 import { labelsText, roundPath } from './view'
 import { useR } from './strings'
 
+const InSets = lazy(() => import('../site/InSets'))
 const load = () => import('../../../../lib/workspace/round/separate')
 /** The page may be there already: it follows its version by itself. */
 const arrive = (projectId: string, deliveryId: string): void => { const to = roundPath(projectId, deliveryId); if (!location.pathname.endsWith(`/${to}`)) openWorkspace(to) }
@@ -75,6 +77,7 @@ export function OtherFoot({ round, project, d, onRemove }: { round: Round; proje
     <div className="mt-6 pt-2 border-t border-[var(--border)] flex flex-wrap items-center gap-x-5">
       {round.sameProject && <button type="button" className={quiet} disabled={busy} onClick={move}>{busy ? r('Moving…') : r('Move it to its own project')}</button>}
       <button type="button" className={`${quiet} ${sure ? '!text-[var(--danger)]' : ''}`} disabled={busy} onBlur={() => setSure(false)} onClick={() => { if (!sure) setSure(true); else setFailed(!onRemove()) }}>{sure ? r('Press again to remove it') : r('Remove this version')}</button>
+      {sure && isSiteOn() && <Suspense fallback={null}><InSets project={project} d={d} /></Suspense>}
       {(wrong || failed) && <p role="alert" className="text-[13px] text-[var(--danger)]">{wrong || r('It could not be saved. Nothing changed.')}</p>}
     </div>
   )

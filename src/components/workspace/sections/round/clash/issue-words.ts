@@ -1,8 +1,15 @@
 // How an issue made from clashes stands after a search, in words.
 
+import type { Issue } from '../../../../../lib/workspace/issues/model'
 import type { ClashWhy, IssueProposal } from '../../../../../lib/workspace/round/types'
 import type { Jt } from '../../projects/strings'
+import { fmtInt } from '../../../ui'
 import { form } from '../strings'
+import type { Created } from './create'
+import { listText } from './strings'
+
+/** An issue beside a row of crossings: only its number when it has them all. */
+export const heldText = (c: Jt, i: Pick<Issue, 'n'>, n: number, of: number): string => (n < of ? c('Issue #{{n}} has {{k}} of these {{of}}', { n: i.n, k: fmtInt(n), of: fmtInt(of) }) : c('Issue #{{n}}', { n: i.n }))
 
 /** In one line, without the reasons. */
 export function clashStand(c: Jt, p: IssueProposal): string {
@@ -32,6 +39,13 @@ function why(c: Jt, w: ClashWhy): string {
   }
 }
 /** Why nobody can tell about some of them: the two reasons with the most. */
+/** What came of creating them. One that somebody had just made of the same thing stays as it is, and it is said: the name typed here went nowhere. */
+export function createdText(c: Jt, lang: string, { made, had }: Created): string {
+  const mine = made.length === 1 ? c('Issue #{{n}} created.', { n: made[0].n }) : made.length ? c('{{n}} issues created.', { n: fmtInt(made.length) }) : ''
+  const theirs = had.length ? c('Not created, because somebody had just made it, here or in another tab: {{list}}. That one stays as it was.', { list: listText(lang, had.slice(0, 5).map((i) => (i.assignee ? `#${i.n} (${i.assignee})` : `#${i.n}`))) }) : ''
+  return [mine, theirs].filter(Boolean).join(' ')
+}
+
 export const clashWhy = (c: Jt, p: IssueProposal): string => (p.suggest === 'ask' ? Object.entries(p.clash?.why ?? {}) as Array<[ClashWhy, number]> : []).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([w]) => why(c, w)).join(' ')
 /** All of it, for the comment that stays in the issue. */
 export const clashSaid = (c: Jt, p: IssueProposal): string => [clashStand(c, p), clashWhy(c, p)].filter(Boolean).join('. ').replace(/\.$/, '')

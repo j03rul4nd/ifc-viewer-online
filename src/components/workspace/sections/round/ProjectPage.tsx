@@ -37,7 +37,8 @@ import { Settings, exportHistory } from '../projects/RealProjects'
 import { useJ } from '../projects/strings'
 import { useAgain } from './again'
 import { asksText } from './asks-text'
-import { reviewPath } from './asks'
+import { countedAbove, reviewPath } from './asks'
+import { listText } from './clash/strings'
 import { leaving, useCameBack } from './came-back'
 import { filesFrom, hasFiles } from './drop'
 import { leaveExample } from './example-run'
@@ -56,7 +57,12 @@ import { tallyOf } from './review/list'
 import { asksOf, ORDER, whyOf } from './today'
 import { roundPath } from './view'
 import { isSiteOn } from '../../../../lib/evidence/flag'
+import { fitsPath } from '../site/path'
+import { outText } from '../site/seat-words'
 import SiteLine from '../site/SiteLine'
+import { useS } from '../site/strings'
+import TogetherLine from '../site/TogetherLine'
+import SetsLine from '../site/SetsLine'
 import { chainText, linesText } from './words'
 
 const SUB = ['tasks', 'activity', 'settings'] as const
@@ -67,7 +73,7 @@ const link = `text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`
 const NO_MARKS: Marks = new Map()
 const siteOn = isSiteOn()
 
-function Discipline({ v, first }: { v: VersionRead; /** The one that asks for more: it has the main button. */ first: boolean }) {
+function Discipline({ v, first, above }: { v: VersionRead; /** The lines before it. */ above: readonly VersionRead[]; /** The one that asks for more: it has the main button. */ first: boolean }) {
   const tx = useTx(), j = useJ(), r = useR(), lang = wsLocale(), { project: p, d, state } = v
   const why = whyOf(v), again = useAgain(d.id) === 'working', making = useLines().some((l) => l.make === d.id && l.state !== 'done' && l.state !== 'failed')
   const mine = publishedIn(useGateLog(), p, streamOf(d)), tried = openOptions(p, streamOf(d))
@@ -75,6 +81,7 @@ function Discipline({ v, first }: { v: VersionRead; /** The one that asks for mo
     : state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building')
       : state === 'lost' ? r('What was kept of it is no longer in this browser') : state === 'none' ? r('It was never compared with the version before in this browser')
         : asksText(r, lang, asksOf(v), tallyOf(v.left, d.label)) || (state === 'first' ? r('First version: there is nothing to compare it with yet') : r('Nothing new to decide'))
+  const twice = countedAbove(v, above)
   const act = why === 'back' || why === 'review' ? tx('Review') : why === 'half' ? r('Go on') : why === 'compare' ? r('Compare it now') : state === 'lost' ? tx('Open') : r('See the version')
   const run = (): void => (why === 'compare' ? session.make(p.id, d.id, d.fileName, `${p.name} · ${d.label}`) : (leaving(d.id), openWorkspace(state === 'lost' || !why ? roundPath(p.id, d.id) : reviewPath(p.id, d.id))))
   const name = [chainText(r, p, d), d.label].filter(Boolean).join(' · ')
@@ -83,6 +90,7 @@ function Discipline({ v, first }: { v: VersionRead; /** The one that asks for mo
       <div className="min-w-0">
         <h3 className={`flex flex-wrap items-baseline gap-x-3 font-semibold tracking-[-0.01em] [overflow-wrap:anywhere] ${why ? 'text-[18px]' : 'text-[15px]'}`}>{name}<span className="text-[13px] font-normal text-[var(--text-dim)]">{shortDay(d.at)}</span></h3>
         <p className={`mt-1 text-[14px] [overflow-wrap:anywhere] ${why ? 'font-medium' : 'text-[var(--text-dim)]'}`}>{says}</p>
+        {twice.n > 0 && !again && !making && <p className="mt-0.5 text-[13px] text-[var(--text-dim)]" data-testid="counted-above">{many(r('{{n}} about clashes is the same as in {{list}}: it is decided only once./{{n}} about clashes are the same as in {{list}}: they are decided only once.'), twice.n, lang, { list: listText(lang, twice.of.map((x) => chainText(r, p, x.d))) })}</p>}
         {verdict(p, d) !== 'unset' && <div className="mt-1"><VerdictLine project={p} d={d} /></div>}
         {mine && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{mine.d.label} · {j('Published by {{who}} on {{date}}.', { who: mine.e.by, date: new Date(mine.e.at).toLocaleDateString(lang) })}</p>}
         {tried.length > 0 && <p className="mt-1 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{r('Being tried, and not counted here')}: {tried.map((s) => [...linesText(r, p, s).slice(-1), latestIn(p, s)?.label].filter(Boolean).join(' ')).join(', ')}</p>}
@@ -96,17 +104,21 @@ function Discipline({ v, first }: { v: VersionRead; /** The one that asks for mo
 
 /** Another count, of another thing: it never goes next to the problems of the data. */
 function Clashes({ p, c }: { p: Project; c: ClashRead }) {
-  const r = useR(), lang = wsLocale()
+  const r = useR(), { t } = useS(), lang = wsLocale()
   if (c.state === 'alone') return null
   const found = c.total === 0 ? r('None found') : many(r('{{n}} clash/{{n}} clashes'), c.total, lang), on = c.at ? shortDay(c.at) : ''
   const says = c.state === 'unread' ? r('This browser does not let us read what is kept here') : c.state === 'never' ? r('Nobody has looked for them with these versions, so it is not known if there are any.')
-    : c.state === 'old' ? r('{{found}} on {{date}}, with versions that are not the last ones any more.', { found, date: on })
+    : c.state === 'old' && c.elsewhere ? r('{{found}} on {{date}}, with one of the models in another place.', { found, date: on })
+      : c.out && c.state === 'partial' ? r('{{found}} on {{date}}, with models out of their place: they are not worth anything yet.', { found, date: on })
+      : c.loose && c.state === 'partial' ? r('{{found}} on {{date}}, but it is not known if the models are in their place.', { found, date: on })
+      : c.state === 'old' ? r('{{found}} on {{date}}, with versions that are not the last ones any more.', { found, date: on })
       : c.state === 'partial' ? r('{{found}} on {{date}}, but not everything could be measured.', { found, date: on }) : r('{{found}} on {{date}}, with these versions.', { found, date: on })
+  const wrong = siteOn && c.seats && c.state === 'partial' ? outText(c.seats, (s) => chainText(r, p, s) || s.fileName, t, lang) : []
   const act = c.state === 'never' ? r('Look for clashes') : c.state === 'old' ? r('Look again') : r('See the clashes')
   return (
     <div data-testid="project-clashes" data-state={c.state} className="grid gap-x-8 gap-y-3 py-5 sm:grid-cols-[minmax(0,1fr)_auto] items-start">
-      <div className="min-w-0"><h3 className="text-[15px] font-medium">{r('Clashes between disciplines')}</h3><p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{says}</p></div>
-      {c.state !== 'unread' && <Quiet className="!h-[44px] sm:!h-[36px] justify-self-start" onClick={() => { if (c.state === 'never' || c.state === 'old') clashes.start(p, c.deliveryId); openWorkspace(`${roundPath(p.id, c.deliveryId)}?view=clashes`) }}>{act}</Quiet>}
+      <div className="min-w-0"><h3 className="text-[15px] font-medium">{r('Clashes between disciplines')}</h3>{wrong.length > 0 && <p data-testid="clashes-out" className="mt-1 text-[14px] font-medium [overflow-wrap:anywhere]">{wrong.map((x) => <span key={x} className="block">{x}</span>)}</p>}<p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{says}</p></div>
+      {c.state !== 'unread' && <div className="flex flex-wrap gap-2 sm:justify-end">{wrong.length > 0 && <Quiet className="!h-[44px] sm:!h-[36px]" onClick={() => openWorkspace(fitsPath(p.id))}>{t('See how they fit')}</Quiet>}<Quiet className="!h-[44px] sm:!h-[36px]" onClick={() => { if (c.state === 'never' || c.state === 'old') clashes.start(p, c.deliveryId); openWorkspace(`${roundPath(p.id, c.deliveryId)}?view=clashes`) }}>{act}</Quiet></div>}
     </div>
   )
 }
@@ -210,9 +222,11 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
       {project.deliveries.length === 0 ? takes && <AddDelivery project={project} onAdded={() => undefined} /> : <>
         <RoundMarks project={project} onMarks={setMarks} />
         <section aria-label={r('Disciplines')}>
-          {versions.length > 0 && <ul className="border-t border-[var(--border)]" data-testid="disciplines">{versions.map((v, i) => <Discipline key={v.d.id} v={v} first={i === 0 && !project.archived} />)}</ul>}
+          {versions.length > 0 && <ul className="border-t border-[var(--border)]" data-testid="disciplines">{versions.map((v, i) => <Discipline key={v.d.id} v={v} above={versions.slice(0, i)} first={i === 0 && !project.archived} />)}</ul>}
           {reading && <div className="mt-3"><Skeleton rows={versions.length ? 1 : 2} /></div>}
           {!reading && clashes && <Clashes p={project} c={clashes} />}
+          {siteOn && <TogetherLine project={project} />}
+          {siteOn && <SetsLine project={project} />}
           {siteOn && <SiteLine project={project} />}
         </section>
         <Timeline project={project} marks={marks} onLook={setLook} />

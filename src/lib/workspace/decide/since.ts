@@ -4,6 +4,7 @@
 
 import { clashCheck, isOpen, originStream, wordsOf, type Issue } from '../issues/model'
 import { streamOf } from '../projects/model'
+import { upToDate } from '../round-clash/follow'
 import type { ClashRun } from '../round-clash/types'
 import type { ReviewInput } from './review'
 
@@ -18,7 +19,7 @@ export interface Since {
 
 /** `before`: the search `trend` was compared with, whole. */
 export function sinceOf(i: ReviewInput, before: ClashRun | null): Since {
-  const { project: p, delivery: d, round, trend: t } = i, stream = streamOf(d)
+  const { project: p, delivery: d, trend: t } = i, stream = streamOf(d), round = i.elsewhere ? upToDate(i.round, p, true) : i.round
   const own = before?.sides.findIndex((s) => s.stream === stream) ?? -1
   const old = t?.fromId && before ? t.before.flatMap((x) => { const c = before.clashes[x.i]; return c && (own < 0 || c.a.d === own || c.b.d === own) ? [{ clash: c, is: x.state }] : [] }) : null
   const now = (s: string): number => t!.now.filter((x) => x.state === s).length
@@ -29,7 +30,7 @@ export function sinceOf(i: ReviewInput, before: ClashRun | null): Since {
     // Made in this version, or with these very files: it has nothing to say about it.
     if (x.origin ? x.origin.deliveryId === d.id || originStream(x.origin, p) !== stream : x.clash?.versions ? x.clash.versions[stream] === d.id : x.created >= d.at) return []
     const claimed = x.said?.[x.said.length - 1]?.what === 'done'
-    if (x.clash && !x.origin) {
+    if ((x.clash || x.lost) && !x.origin) {
       const c = clashCheck(x, p, (id) => (id === d.id ? round : null))
       return [{ issue: x, claimed, ...(c && 'left' in c ? { is: c.state, left: c.left, of: c.of } : { is: c?.state === 'gone' ? 'gone' : 'unknown' }) }]
     }

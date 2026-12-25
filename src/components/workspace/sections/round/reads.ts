@@ -17,6 +17,7 @@ import type { RoundCounts } from '../../../../lib/workspace/round/types'
 import { useAgainEnded } from './again'
 import { leftToDecide, type Deepest, type Left } from './asks'
 import { useClashesFound } from './clash/session'
+import { isOut, loosePairs } from '../../../../lib/workspace/round-clash/place'
 import { useLines } from './session'
 import { isFirst, newest } from './view'
 
@@ -50,7 +51,7 @@ export function readVersion(project: Project, d: Delivery, kept: ReviewInput | n
   if (kept === 'unread') return { ...base, state: 'unread' }
   if (kept === 'lost') return { ...base, state: 'lost' }
   if (!kept) return { ...base, state: previous(project, d.id) ? 'none' : 'first' }
-  const round = upToDate(kept.round, project)
+  const round = upToDate(kept.round, project, kept.elsewhere)
   if (isStale(project, round)) return { ...base, state: 'stale' }
   if (isOtherModel(round)) return { ...base, state: 'other' }
   return {
@@ -70,7 +71,15 @@ export interface ClashRead {
   total: number
   causes: number
   at: string
-  /** Whose round has them; the newest version when nobody has looked. */
+  /** It is not known if the models were in their place. */
+  loose?: boolean
+  /** One of them is known not to have been in its place: which ones, and what is wrong with each. It is said before any number, also when they are so far apart that they do not meet. */
+  seats?: Pick<ClashRun, 'sides' | 'seats'>
+  /** And there are clashes with it, or none was found: neither is worth anything. */
+  out?: boolean
+  /** One of them has been put in another place since. */
+  elsewhere?: boolean
+  /** Whose page shows them: the version that has the most; the newest one when nobody has looked. */
   deliveryId: string
 }
 
@@ -79,10 +88,16 @@ export function readClashes(project: Project, runs: ReadonlyArray<ClashRun | nul
   const now = newest(project), last = [...now].sort((a, b) => b.at.localeCompare(a.at))[0], none = { total: 0, causes: 0, at: '', deliveryId: last?.id ?? '' }
   if (now.length < 2) return { state: 'alone', ...none }
   const ran = runs.filter((r): r is ClashRun => !!r).map((run) => ({ run, with: new Map([...run.sides, ...run.notChecked.map((x) => x.side)].map((s) => [s.stream, s.deliveryId])) })).filter((x) => x.with.size > 1)
-    .map((x) => ({ ...x, now: now.every((d) => x.with.get(streamOf(d)) === d.id) })).sort((a, b) => Number(b.now) - Number(a.now) || b.run.at.localeCompare(a.run.at))[0]
+    .map((x) => ({ ...x, now: !x.run.elsewhere && now.every((d) => x.with.get(streamOf(d)) === d.id) })).sort((a, b) => Number(b.now) - Number(a.now) || b.run.at.localeCompare(a.run.at))[0]
   if (!ran) return { state: 'never', ...none }
-  const { run } = ran, some = run.notChecked.length > 0 || !!run.apart?.length || !!run.cut || run.noShape > 0
-  return { state: !ran.now ? 'old' : some ? 'partial' : 'done', total: run.total, causes: run.causes.length, at: run.at, deliveryId: run.id }
+  const { run } = ran, loose = loosePairs(run).length > 0, away = !!run.seats?.some(isOut), some = run.notChecked.length > 0 || !!run.apart?.length || !!run.cut || run.noShape > 0 || loose
+  return { ...(loose ? { loose } : {}), ...(away ? { seats: { sides: run.sides, seats: run.seats! }, ...(!run.total || run.clashes.some((c) => c.a.d !== c.b.d && (isOut(run.seats![c.a.d]) || isOut(run.seats![c.b.d]))) ? { out: true } : {}) } : {}), ...(run.elsewhere ? { elsewhere: true } : {}), state: !ran.now ? 'old' : some ? 'partial' : 'done', total: run.total, causes: run.causes.length, at: run.at, deliveryId: ran.now ? richest(run) : run.id }
+}
+
+/** Each page has the clashes of its own version: the one that asked for the search may have none of them. */
+function richest(run: ClashRun): string {
+  const n = run.sides.map((s, d) => ({ id: s.deliveryId, n: run.clashes.reduce((k, c) => k + Number(c.a.d === d || c.b.d === d), 0) })).sort((a, b) => b.n - a.n || Number(b.id === run.id) - Number(a.id === run.id))
+  return n[0]?.id ?? run.id
 }
 
 export interface Reads { versions: VersionRead[]; clashes: ReadonlyMap<string, ClashRead>; /** Versions to read, of all the ones that count. */ left: number; total: number; /** When the last one was read. */ at?: Date; /** This browser was cleared: only the list of projects is left. */ cleared?: boolean }

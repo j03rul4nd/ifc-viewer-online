@@ -6,7 +6,7 @@
 
 import type { ModelTransform } from '../types'
 import {
-  buildManifest, baseName, type FederationManifestV1, type ManifestModelInput, type ManifestView, type RefId,
+  buildManifest, baseName, type FederationManifestV1, type FederationModelRef, type ManifestModelInput, type ManifestView, type RefId,
   type ManifestAlignment, type ManifestClash, type ModelSummary,
   MAX_MANIFEST_VIEWS, MAX_VIEW_ID, MAX_VIEW_NAME, MAX_VIEW_SECTIONS,
 } from './federation-manifest'
@@ -148,6 +148,7 @@ export interface RestoreApply {
   opacity: number
   transform?: ModelTransform
   placedByHand: boolean
+  placing?: FederationModelRef['placing']
   discipline?: string
 }
 
@@ -183,6 +184,7 @@ export function planRestore(manifest: FederationManifestV1, rec: ReconcileResult
       placedByHand: !!ref.placedByHand,
     }
     if (ref.transform) apply.transform = ref.transform
+    if (ref.placing) apply.placing = ref.placing
     if (ref.discipline) apply.discipline = ref.discipline
     plan.loads.push({ refId: r.refId, fileIndex: r.fileIndex, apply })
   }

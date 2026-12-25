@@ -15,6 +15,7 @@ import { singleKeys } from '../../../../../lib/workspace/single-keys'
 import { loadPerson } from '../../../../../lib/workspace/projects/gate'
 import { fmtBytes, type CdeFile } from '../../../../../lib/workspace/cde/model'
 import { openWorkspace, replaceWorkspace } from '../../MyChecklist'
+import { fitsPath } from '../../site/path'
 import { clashSaid } from '../clash/issue-words'
 import { clashes, useClashRun } from '../clash/session'
 import { useC } from '../clash/strings'
@@ -41,7 +42,7 @@ import Proof from './Proof'
 import Queue, { type Tab } from './Queue'
 import { gapsOf, groupText, becauseText, scaleSentence, sentenceOf, forWhoGetsIt, looksText, whyNow, wordsOf, type Gap, type Words } from './say'
 import { useFiles } from './files'
-import { beforeLabel, hasBefore, sceneOf } from './scene-of'
+import { beforeLabel, hasBefore, sceneOf, signsOf } from './scene-of'
 import { useReview, type Review } from './useReview'
 
 const ReviewViewer = lazy(() => import('../viewer/ReviewViewer'))
@@ -128,6 +129,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   const following = useNext(project, d.id, !item && !old && tally.left === 0)
   // What came and went is news until the person goes on; then it is only the list.
   const [told, setTold] = useState({ came: 0, went: 0 }), came = review.came - told.came, went = review.went - told.went
+  const signs = useMemo(() => signsOf(input), [input])
   const gaps = useMemo(() => gapsOf(checked, input.clashes, project, review.unread, w.lang), [checked, input.clashes, project, review.unread, w.lang])
 
   const arrive = useRef(false), title = (): void => { top.current?.querySelector<HTMLElement>('[data-review-title]')?.focus({ preventScroll: true }) }
@@ -190,7 +192,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   }
   const undoLast = (): void => { if (last) void undo(last.back, last.was, last.ids.length === 1 ? last.ids[0] : '') }
   const see = (t: Tab): void => { setTab(t); setList(true) }
-  const fix = (what: NonNullable<Gap['do']>): void => { if (what === 'search') clashes.start(project, d.id); else { session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`); openWorkspace(roundPath(project.id, d.id)) } }
+  const fix = (what: NonNullable<Gap['do']>): void => { if (what === 'search') clashes.start(project, d.id); else if (what === 'seats') openWorkspace(fitsPath(project.id)); else { session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`); openWorkspace(roundPath(project.id, d.id)) } }
   // Found but not read yet: for a moment it would say that nobody has looked.
   const going = job ? job.state !== 'failed' : !!found3 && review.run !== found3
   const searching = job?.state === 'failed' ? { text: w.t('The clashes could not be looked for. Close other tabs and try again.') }
@@ -262,6 +264,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
       )}
       {old && <Banner tone="info" title={w.t('{{label}} has arrived', { label: old.label })} action={<Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace(reviewPath(project.id, old.id))}>{w.t('Review {{label}}', { label: old.label })}</Quiet>}>{w.t('What you decided here is kept, and it counts there too.')}</Banner>}
       {(came > 0 || went > 0) && <p role="status" className="mb-4 text-[13px] text-[var(--text-dim)]">{[came > 0 && w.n('{{n}} more decision has come, at the end of the list./{{n}} more decisions have come, at the end of the list.', came), went > 0 && w.n('{{n}} is not needed any more./{{n}} are not needed any more.', went)].filter(Boolean).join(' ')}</p>}
+      {gaps.filter((g) => g.do === 'seats' && (item ? !g.clash || item.about === 'cause' : false)).map((g) => <div key={g.text} data-testid="review-seats" className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border border-[var(--border)] px-3 py-2 text-[14px] leading-relaxed"><p className="flex-1 min-w-[240px] [overflow-wrap:anywhere]">{g.text}</p><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => fix('seats')}>{w.t('See how they fit')}</Quiet></div>)}
       {checked.scale !== undefined && <p role="status" data-testid="review-scale" className="mb-4 rounded-[10px] border border-[var(--border)] px-3 py-2 text-[14px] leading-relaxed">{scaleSentence(checked.scale, w)}</p>}
       {checked.turned !== undefined && <p className="mb-4 text-[13px] text-[var(--text-dim)]">{w.t('The whole building has turned {{n}}° since some of this was accepted. Nothing changed inside it, so it is still accepted.', { n: Math.abs(checked.turned).toLocaleString(w.lang) })}</p>}
 
@@ -311,7 +314,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
                 {[true, false].map((b) => <button key={String(b)} type="button" aria-pressed={before === b} onClick={() => setBefore(b)} className={`min-h-[44px] md:min-h-[30px] px-4 rounded-[6px] text-[13px] ${before === b ? 'bg-[var(--surface-2)] shadow-[inset_0_0_0_1px_var(--border-control)] font-semibold' : 'text-[var(--text-dim)]'} ${ring}`}>{b ? beforeLabel(item, input) ?? w.t('Before') : d.label}</button>)}
               </div>
             )}
-            {mounted ? <Suspense fallback={<div className="flex-1 rounded-[10px] bg-[var(--surface-2)]" aria-busy="true" />}><ReviewViewer ref={viewer} className="flex-1" scene={scene} next={coming} files={files} name={name} /></Suspense>
+            {mounted ? <Suspense fallback={<div className="flex-1 rounded-[10px] bg-[var(--surface-2)]" aria-busy="true" />}><ReviewViewer ref={viewer} className="flex-1" scene={scene} next={coming} files={files} name={name} signs={signs} /></Suspense>
               : <div className="flex-1 grid place-items-center rounded-[10px] border border-[var(--border)] p-6 text-center text-[13.5px] leading-relaxed text-[var(--text-dim)]">{none ? w.t('The file of {{name}} is not in this browser, so it cannot be seen. You can decide all the same.', { name: scene ? name(scene.show[0]) : '' }) : known && <Quiet className="!h-[44px] md:!h-[34px]" onClick={() => { setAsk3d(true); setMounted(true) }}>{w.t('See it in the model')}{size > SELF_3D_PHONE && ` · ${fmtBytes(size, w.lang)}`}</Quiet>}</div>}
           </div>
         </div>

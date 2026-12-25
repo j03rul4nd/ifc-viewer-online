@@ -9,7 +9,7 @@ import { originStream, wordsOf, type Issue } from '../issues/model'
 import { officialStreams } from '../projects/lines'
 import { latestIn, type Project } from '../projects/model'
 import { getFindings } from '../projects/store'
-import { runOf } from '../decide/open'
+import { roundNow, runOf } from '../decide/open'
 import { endsOf, idsIn, joined, pairOf, streamsOf } from '../round-clash/pairs'
 import { getRound, getSnapshot } from '../round/store'
 import type { Round } from '../round/types'
@@ -32,7 +32,7 @@ export async function gather(p: Project, issues: readonly Issue[], round: Round 
   for (const [stream, ids] of want) {
     const d = latestIn(p, stream)
     if (!d) continue
-    const r = round?.id === d.id ? round : await getRound(d.id), blob = d.fileId ? await localCdeStore.getBlob(d.fileId).catch(() => null) : null, start = blob ? await blob.slice(0, START).arrayBuffer().catch(() => null) : null
+    const r = await roundNow(p, d.id, round?.id === d.id ? round : null), blob = d.fileId ? await localCdeStore.getBlob(d.fileId).catch(() => null) : null, start = blob ? await blob.slice(0, START).arrayBuffer().catch(() => null) : null
     for (const g of [...ids]) { const now = r?.renamed?.[g]; if (now) ids.add(now) }
     const snapshot = ids.size ? await getSnapshot(d.id) : null
     // The name was lost in the version the issue is from, that may not be this one.
@@ -48,7 +48,7 @@ async function depthsOf(p: Project, issues: readonly Issue[], models: ReadonlyMa
   // Only the search that crossed the versions of today says how deep they are today.
   const deep = async (id: string): Promise<Map<string, number>> => {
     const run = await runOf(p, id).catch(() => null), by = new Map<string, number>()
-    if (run?.sides.every((s) => latestIn(p, s.stream)?.id === s.deliveryId)) for (const c of run.clashes) if (c.depth !== undefined) { const k = pairOf(run, c); by.set(k, Math.max(by.get(k) ?? 0, c.depth)) }
+    if (run && !run.elsewhere && run.sides.every((s) => latestIn(p, s.stream)?.id === s.deliveryId)) for (const c of run.clashes) if (c.depth !== undefined) { const k = pairOf(run, c); by.set(k, Math.max(by.get(k) ?? 0, c.depth)) }
     return by
   }
   for (const i of issues) {

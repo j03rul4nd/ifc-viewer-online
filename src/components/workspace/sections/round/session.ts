@@ -30,6 +30,8 @@ export interface Line {
   at: number
   /** The project it was dropped on: nothing to ask. */
   into?: string
+  /** One set, and it stays one: all of them to the same project. */
+  one?: true
   /** Came with others: they are all read first, and placed in one go. */
   batch?: number
   goal?: Goal
@@ -53,7 +55,7 @@ export interface Engine {
   open(file: File, signal: AbortSignal): Promise<Opened>
   /** What it says of itself, without keeping the file in memory. */
   look(file: File, signal: AbortSignal): Promise<Omit<PlanFile, 'key'>>
-  plan(files: PlanFile[], into?: string): Promise<Omit<Plan, 'batch' | 'files'>>
+  plan(files: PlanFile[], into?: string, one?: boolean): Promise<Omit<Plan, 'batch' | 'files'>>
   /** What each file does when nobody had to be asked. */
   goals(p: Plan): Map<number, Goal>
   /** The chain of a discipline, as the project is now. */
@@ -174,7 +176,7 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
     }
     const left = files.filter((f) => find(f.key))
     if (!left.length) return
-    const p: Plan = { batch, files: left, ...(await e.plan(left, find(left[0].key)?.into)) }
+    const p: Plan = { batch, files: left, ...(await e.plan(left, find(left[0].key)?.into, find(left[0].key)?.one)) }
     let goals: ReadonlyMap<number, Goal> | null = null
     if (p.guess.clear) goals = e.goals(p)
     else {
@@ -185,7 +187,7 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
       // Everything else was said on that screen, the ones that could not be read too.
       for (const l of mine()) if (!goals?.has(l.id)) remove(l.id)
     }
-    for (const a of p.guess.aside) if (!goals?.has(a.key) && find(a.key)) fail(a.key, 'twin', { label: a.of })
+    for (const a of p.guess.aside) if (!goals?.has(a.key) && find(a.key)) fail(a.key, 'twin', { label: a.of, ...(a.projectId && a.deliveryId ? { result: { projectId: a.projectId, deliveryId: a.deliveryId, kept: true } } : {}) })
     if (!goals) return
     const go = [...goals].flatMap(([id, goal]) => { const l = find(id); return l ? [{ ...l, state: 'waiting' as const, goal, where: goal.where }] : [] }), ids = new Set(go.map((l) => l.id)), at = lines.findIndex((l) => ids.has(l.id)), rest = lines.filter((l) => !ids.has(l.id))
     set([...rest.slice(0, Math.max(0, at)), ...go, ...rest.slice(Math.max(0, at))])
@@ -195,7 +197,7 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
   function place(e: Engine, l: Line, opened: Opened): Promise<Answer | null> {
     const p = l.into ? e.within(opened, l.into) : opened.proposal
     if (p.kind !== 'twin') {
-      const doubt = p.kind === 'ask' && !!p.candidates[0].as, c = p.kind === 'sure' ? p.pick : l.into && p.kind === 'ask' && !doubt ? p.candidates[0] : null, older = c && e.older(c.projectId, c.stream, l.name)
+      const doubt = p.kind === 'ask' && (!!p.candidates[0].as || p.candidates[0].reasons.includes('nothing-shared')), c = p.kind === 'sure' ? p.pick : l.into && p.kind === 'ask' && !doubt ? p.candidates[0] : null, older = c && e.older(c.projectId, c.stream, l.name)
       if (c && !older) return Promise.resolve({ to: { projectId: c.projectId, stream: c.stream, discipline: p.discipline }, where: e.place(c.projectId, c.label, c.stream, p.discipline), auto: !l.into })
       if (older) change(l.id, { older })
       // Dropped on a project whose files carry another code, or saying it is another option: worth the one question.
@@ -228,14 +230,14 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
     agree(goals: ReadonlyMap<number, Goal> | null): void { planned?.(goals) },
     subscribe: (cb: () => void) => { subs.add(cb); return () => { subs.delete(cb) } },
     /** Names in order (P01 before P02), whatever order the browser gives them in. */
-    take(all: readonly File[], o: { into?: string } = {}): void {
+    take(all: readonly File[], o: { into?: string; one?: true } = {}): void {
       const files = o.into ? photosOut(all, o.into) : all
       if (!files.length) return
       const at = Date.now(), batch = files.filter((f) => isIfcName(f.name)).length > 1 ? ++batches : undefined
       const add = [...files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })).map((file): Line => {
         const id = ++seq, ok = isIfcName(file.name)
         if (ok) jobs.set(id, { file })
-        return { id, name: file.name, at, pct: 0, ...(o.into ? { into: o.into } : {}), ...(batch !== undefined ? { batch } : {}), ...(ok ? { state: 'waiting' as const } : { state: 'failed' as const, trouble: 'not-ifc' as const }) }
+        return { id, name: file.name, at, pct: 0, ...(o.into ? { into: o.into } : {}), ...(o.one ? { one: o.one } : {}), ...(batch !== undefined ? { batch } : {}), ...(ok ? { state: 'waiting' as const } : { state: 'failed' as const, trouble: 'not-ifc' as const }) }
       })
       const names = new Set(files.map((f) => f.name))
       set([...lines.filter((l) => l.trouble !== 'closed' || !names.has(l.name)), ...add]); pump()
@@ -254,7 +256,9 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
       set([...lines.filter((l) => l.result?.deliveryId !== deliveryId || l.state !== 'failed'), { id, name: file.name, where, make: deliveryId, at: Date.now(), pct: 0, state: 'waiting' }]); pump()
     },
     /** Files of which nothing was saved, because the browser closed: said until somebody closes the line. */
-    lost(files: ReadonlyArray<{ name: string; at: number }>): void {
+    lost(all: ReadonlyArray<{ name: string; at: number }>): void {
+      // Already here again: it was dropped while this was being found out.
+      const files = all.filter((f) => !lines.some((l) => l.name === f.name))
       if (files.length) set([...lines, ...files.map((f): Line => ({ id: ++seq, name: f.name, at: f.at, pct: 0, state: 'failed', trouble: 'closed' }))])
     },
     answer(id: number, a: Answer | null): void { const f = answers.get(id); answers.delete(id); f?.(a) },

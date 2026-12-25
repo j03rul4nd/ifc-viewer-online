@@ -110,7 +110,7 @@ One rule: **a thing that came from outside is a proof and never changes; what so
 | The timeline (OBRA-3 C) | none: it is read from versions, decisions, rounds, issues, proofs and works | One timeline: `sections/round/history/timeline.ts`. Each kind adds a reader there, not another screen |
 | BCF and IDS (OBRA-4 B, C) | the file is a proof; the issues are the ones of `issues/`, with what was last sent and last received, field by field | An IDS used in a delivery is fixed by its hash |
 
-New stores go in the same database with a higher number (`EVIDENCE_DB`), made in `onupgradeneeded` without touching what is there; each one goes in the full copy, in "delete everything" and in deleting a project **in the same commit that makes it**.
+New stores go in **another database** (since OBRA-7: with a higher number, the code of before cannot open it and hides every photo); each one goes in the full copy, in "delete everything" and in deleting a project **in the same commit that makes it**.
 
 Final exam of the site: the whole of Schependomlaan against `comparison_all weeks.xlsx` of its authors, every difference explained.
 
@@ -294,3 +294,299 @@ within 400 m of those points, or more than 80 km out of the coast of the
 outline that the page of tracking already had (Natural Earth, public domain, no small
 islands: the notice says so). What a person pressed on the map is never judged. Zero degrees was already read as "no place"
 by `geo/georef-ladder.ts`.
+
+# Places, models together and walks (OBRA-7, 5 and 6)
+
+The contract of `encargos/CONTRATO-5-6-7.md`, checked against the code of `986f75a42` on 24 Dec.
+Its five rules hold as they are written there:
+
+1. The metres of the project never change: they are the ones of the IFC. Moving a model moves the model, and no photo, zone, plan or walk.
+2. No saved record is written again. What is old is understood when it is read.
+3. Height and name only propose. Between files, two floors are one when somebody says so; two of one file, never by themselves. What is joined today stays joined.
+4. A new version proposes the correction of the one before. It counts when it is checked that it fits, or when somebody says yes.
+5. A result of clashes keeps the positions it was made with. If they change, it is no longer good.
+
+## Where it lives
+
+A new database, `ifc-workspace-places` (version 1), one store `rows`, key `<projectId>|<id>`,
+index by project. `ifc-workspace-evidence` stays at version 2: a browser that goes back to the
+code of before must still open its photos. This changes the older rule of this document ("a new
+store in the same database"). The same commit puts it in the full copy (`site/<project>.gz`,
+field `places`), in `DATABASES` of `local-data.ts` and in the deletion of a project.
+
+```ts
+interface Row<K, T> { v: 1; id: string; projectId: string; kind: K
+  said: Array<{ id: string; at: string; by: string; from: 'person' | 'deduced'; set: Partial<T>; undone?: string }> }
+```
+The value of a row is its `said` that nobody undid, one over the other, oldest first; what a
+person said wins over what was deduced, whatever its hour. Two copies of a row are joined by
+the ids of what was said, and what is undone in either stays undone: this holds for every kind,
+so **a new kind is never lost in a copy**, which is what happened with a new field of `SiteMap`.
+A row of an unknown kind or version is kept, copied and not read.
+
+Kinds: `level`, `connector`, `axis`, `position`, `set`, `route`, with the shapes of the brief.
+Each one enters with the step that uses it.
+
+## Three changes to the sketch, and why
+
+1. **A photo keeps saying its floor with `what: 'storey'`, and its level goes beside it**
+   (`{ what: 'storey', value: 'Level 1', level: 'lv…' }`), and the same in `walk`, `over` and
+   `zones`. The sketch had a new `what: 'level'` that wins. With that one, the code of today
+   shows a photo said tomorrow without a floor. Like this, the old code reads the name and the
+   new one reads the level, and nothing is said twice.
+2. **Two floors with the same name and less than 0.4 m apart are drawn together while it is
+   asked** if they are the same; with other names, or farther, they are apart until somebody
+   says so. Without this, dropping four files would give four lists of the same floors before
+   the first answer. What is written on them hangs from the level of the file with most in it,
+   so neither answer moves a photo.
+   With the same name and less than 2 cm apart there is nothing to decide, and it is not asked.
+3. **The plan of a version that is gone is looked for in the versions before it.** A floor that
+   the new version does not have is still a level, with its photos, the last plan that is kept
+   and the words "it is not in this version".
+
+## Levels
+
+```ts
+interface Level { use: 'level' | 'piece'; name: string; order: number | null
+  z: number | null                       // null: nobody knows it, drawn apart and said
+  in: string | null                      // the building or piece that has it
+  into: string | null                    // joined to another: followed when it is read
+  not?: string[]                         // levels that somebody said are not this one
+  keys: Array<{ stream: string | null; key: string; z: number | null }> }   // every name it had
+```
+- **The id is worked out** from the project and the old text (`levelId`), so two tabs, or two
+  computers, make the same one.
+- **Which level is an old text?** The one that has it with `stream: null` (written before levels),
+  or else the only one that has it. None: the level is there with that name, and says that it is
+  not in this version. Two: it is asked, and the photo is shown as "it may be on two floors".
+- **A new version of a file:** the same name in the same discipline is the same floor. A name that
+  is new where another one is gone, at the same height (5 cm), is proposed as its new name.
+- **The first time a project has levels**, what is joined on that day stays joined, if anything
+  was already said of its floors.
+- A level goes to the row the first time its height is known, because later the file may be gone.
+
+## Position and verdict (step 2, built)
+
+One row `position` for each discipline: `{ stream, from, dx, dy, dz, turnDeg, pivot, why }`, in
+metres of the project, said of one delivery. `seatsOf` (`evidence/seats.ts`) is the one function
+that reads it, for the plan, the photos, the rooms, the clashes, the review and the 3D. `signOf`
+writes a move as a short text that is the same whatever point it turns about; empty means that
+the model is where its file says, which is nearly always.
+
+- **Fits** needs two proofs that do not depend on each other, and one of them has to be of what is
+  drawn: posts, pieces that both files have, lines of the walls, axes, the place that both write,
+  heights of the floors. With one, it is "not known", and it says which one agrees.
+- **What is proposed may be a little off** (`slack`), and it is said: lines agree nearly as well some
+  centimetres away. If a better one is found later it is offered, and never applied alone.
+- **Who is out of place**: every two files are compared, and the one that contradicts the rest is
+  told. One that somebody moved is never the measure of the others.
+- **A new version**: comes mended → it is not moved twice. Same mistake → keeps the correction.
+  Anything else → it is asked. Nothing moves in silence.
+- **One question at a time**: where a model goes is asked first, and whether its floors are the
+  same only afterwards.
+
+**Clashes.** Each side is put in its place before crossing (`round-clash/place.ts`), and the run
+keeps where each one was. If somebody moves a model afterwards, or takes that back, the result says
+that it is of another place, and what came or went between the two is `model-moved`: neither new nor
+solved. A pair of models that nobody knows to be together is said under the number, also when the
+number is zero. Pieces that only touch may come out as clashes in a moved model: measured with the
+façade of the Buildwise campus turned 12° and put back, 100 of the 101 clashes of the original file
+come out the same, none more than 4 mm deeper or less deep, and there are 9 more, all of pieces that touch.
+
+**Limits.** An issue sent as BCF carries coordinates of the project, not of the file that was moved:
+whoever opens it over the original file sees the camera beside it. A model in the wrong unit is not
+mended by moving it: its author is asked. The free viewer keeps its own way of moving models.
+
+Broken on purpose, from the real façade against the real structure. What it had to say was written
+before looking, and it is what it says:
+
+| File | What it says |
+|---|---|
+| as it is · with other names of floors · both in seven figures | fits |
+| 1.2 km away · one in seven figures and the other around zero | so far away, and no move is offered |
+| 3 m aside | moved 3.00 m (2 mm of error) |
+| turned 12° | turned 12.00° |
+| 120.5 m higher | another height, 120.50 m |
+| 12 cm lower | its floors are asked: "12 cm lower" |
+| in millimetres, says metres · says feet | about 1,000 times bigger · about 305 times |
+| one wall 5 km away | fits, and one element is told 4,960 m away |
+
+And the small test: a house with 50 photos kept from before, and a structure 12 cm lower whose
+floors have other names. Before and after: 43 photos on the ground floor and 4 on the first.
+
+## From the viewer to a project, and back (step 3, built)
+
+Three ways in and out, only with the workspace, the round and the site on
+(`hasProjects()` in `lib/workspace/together-url.ts`). With any of them off there
+is no button, `/?together=` opens nothing, and the file of a set is written as
+always.
+
+- **Save as a project.** The files are taken from the memory of the viewer, not
+  asked again (`lib/workspace/from-viewer.ts`, `SaveAsProject.tsx`). A set stays
+  one set: `guessSet` never shares it out between projects. All of them go to a
+  project that exists only when all are of it; two buildings of one discipline
+  are two parts, never one the next version of the other.
+- **Open all together** (`/?together=<project>`, `open-together.ts`). The last
+  version of each discipline, from the files kept here, each where it goes.
+  The limit is on the sum, not on each file: 400 MB of IFC, or 150 MB when the
+  browser says that it has less than 8 GB. Over it, it is chosen which ones.
+  These two figures are a decision, not a measure: see "Not measured".
+- **The file of a set** (`.ifcfed.json`) dropped in the workspace. Alone, it says
+  which models are missing. It carries two things more now: `sha256` of each
+  model and `coordination`, what the loader had added to draw it.
+
+What is kept, and where: `position` rows (why `viewer`) and a new row `look`
+(`lk:<set>`): the views with their camera and cuts, colours, hidden ones and
+opacity, by discipline and not by file, so that it is still good for the next
+version. Older code ignores a kind that it does not know.
+
+**The metres.** The project is measured like the biggest of the models that
+nobody moved; if somebody moved them all, like the biggest one. What is kept of
+the others is where they were against that one (`placingIn`). If the project had
+the measuring one moved already, both moves count.
+
+**What is not kept is said**, on the page of the project: a model that was
+stretched or leaning; one that was moved according to an old file, that does not
+say from where; one that is another version of the file that was moved. None of
+them is guessed: they are where their file says.
+
+**The positions are written before the clashes are looked for**, or the first
+search would use the old ones.
+
+Two faults of step 2 that came out here, corrected: the turn is kept with nine
+decimals (a thousandth of a degree is 80 m at the coordinates of a map), and a
+model in local metres placed beside one of the map was drawn hundreds of
+kilometres away (`shiftFor`, `placeAll` in `lib/place-model.ts`). The kept data
+was right in both cases.
+
+Not measured: the limit in megabytes against a real computer with little memory.
+Tried in the app: three models, one of them in the coordinates of a map.
+
+## The set that counted, and who is affected (step 4, built)
+
+### The set
+
+`Row<'set'>` in the rows of the project (`st:<id>`), the one that `OBRA-3` and
+`OBRA-6` read; they do not make another.
+
+```ts
+interface FrozenSet { name: string; day: string   // YYYY-MM-DD, local
+  sides: Array<{ stream: string; delivery: Id | null          // null: this discipline had nothing that day
+    position: [x0: number, y0: number, dz: number, turnDeg: number] | null }> }  // null: where its file says
+```
+
+- Two things, not to be mixed. **What was together on a day** is worked out from
+  the dates of the versions (`setAt(project, day)`) and nobody has to save it.
+  **A set with a name** ("March delivery") is what somebody says that counted:
+  it is frozen, with its positions, and a new version does not change it.
+- Of each side: up to date, or how many versions behind the last one; and what
+  is missing: a discipline that the project has and the set does not.
+- A version that was deleted stays in the set and it is said. A set is never
+  repaired by itself.
+- `/?together=<project>&set=<id>` opens it. Without `set`, the last versions.
+
+As built (`evidence/sets.ts`, `SetsLine.tsx`, `SaveSet.tsx`):
+
+- One field more than above, `out?: true`: taking a set off the list is one more
+  thing said of it, and undoing that brings it back. Undoing the first thing said
+  would lose the set for good, because what is undone stays undone.
+- `position` is what `signOf` writes, as four numbers; `movesOf` reads it back.
+- The day is the one of the calendar of who looks. The set of a past day has its
+  versions of then and the corrections that are known today; one that is not known
+  to be good for that version is not used, and it is told before saving.
+- **Known limit:** `setAt` only sees the versions that the project still has. If
+  the last one of a day was deleted before saving, the one before it is shown.
+- A set that is not here opens nothing, never the last versions instead. A file
+  that is missing is told by its name, with a set and without one.
+
+### Who is affected
+
+A version of one discipline arrives. For each element of the **others**: what it
+had with what changed, before and now. Measured with the shapes and in the
+metres of the project (positions applied), never from names.
+
+| Before | Now | It is told as |
+|---|---|---|
+| went through it without touching (its hole) | crosses it | does not go through its hole any more |
+| nothing, or it touched | crosses it | crosses it now |
+| rested on it, hung from it or was against it | that one is more than 2 cm away, and nothing else of that discipline is where they touched | came apart, with how much, and how many it still touches |
+| any of the three | the element is gone and nothing took its place | what it was with is gone |
+| crossed it | does not | solved (a number, not a list) |
+| anything | the same | the same (a number) |
+
+- **Contact is 2 cm**, crossing is the tolerance of the clashes (1 cm), and
+  crossings by design are left out with the same rules (`design.ts`).
+- It is asked to **all** of the new version, not only to the element with the
+  same identifier: a wall that was deleted and drawn again in its place has not
+  left anybody without support.
+- A beam rests on two walls. If one goes away it is told, although it still rests
+  on the other: that is the case that matters most.
+- Moved as a whole: when most of the elements moved the same, it is one sentence
+  and not nine hundred.
+- **Not said:** that something falls, that it is unsafe, or whose fault it is.
+  "It rested on the beam and now there are 20 cm between them" is a measure.
+- What could not be measured is said (no file, too big, not in place), and then
+  "nobody is affected" is never written.
+- "Mechanical fits better with Architecture v2 than with v4" is a clue: it needs
+  at least three new crossings and four times as many as the solved ones, and it
+  is worded as a clue with both figures.
+- Holes that nobody uses any more need the shape of the hole, which is not read
+  yet: step 7.
+
+The result keeps the versions and the positions it was measured with, as the
+clashes do; if either changes it is of another moment.
+
+**What each one takes away:** a sheet for each discipline with what affects it,
+the most important first, and its issues. With what exists already: the issues
+made from clashes, the message for each one and the BCF.
+
+### Where it lives
+
+`round-affected/` (`pairs` who is who, `hole` whether it goes through, `affected`
+the measure, `types`), inside the search of clashes: the same files read once, and
+the version before on top. The result is `ClashRun.affected`, so it is kept,
+deleted, copied and out of date with its run. The clashes are kept before it
+starts: if it fails, nobody loses them. Versions that arrive less than an hour
+apart are looked at in the same search. On screen: the tab "Affected" and one
+sentence on the page of the version (`round/clash/Affected*.tsx`), with the 3D,
+the pictures and the issues of the clashes. What is gone is drawn from the version
+before.
+
+Changes to the contract, and why:
+- **No figure for a pipe that lost its hole.** The depth is measured against the
+  whole wall, as if the hole were not there: it said 12 cm where they were 8.
+- **Finishes that only lost contact are a number.** In a real change of version
+  five of the six notices were a floor finish 5 cm away from a wall.
+- **The same element in both models** (a column) that is not in the same place any
+  more is said apart: "is no longer in the same place as".
+- Only what crosses becomes an issue of a clash. That a beam does not cross the
+  wall it lost must not close anything by itself.
+
+### Known truth
+
+`round-affected/house/`: a made-up house in three files and a new version where
+one wall and its holes slide 20 cm. Its truth (`esperado.json`) was worked out by
+hand by somebody who did not see the code: 39 elements, 12 affected, 2 solved, 25
+with nothing to say. All 39 agree.
+
+With real files (campus of Buildwise, interior, phase 3 to 4, against façade,
+landscape and the structure of phase 2): 72 elements changed, one new crossing (a
+door that moved 53 cm, now 19 cm into a concrete wall) and two solved, the same
+as counting every crossing of both versions apart. 6.5 s in Node on a busy
+computer.
+
+Not done: holes that nobody uses (step 7); that the pipes went through their
+holes is itself a proof that two models fit, and it is not used yet; a building
+with real pipes and holes; the dark mode looked at; an exam by somebody new.
+
+## What the screen says that does not fit here
+
+A model in millimetres is not mended by moving it. Two buildings 300 km apart share no metres.
+A level without a height cannot be cut from an IFC: it only has a sheet.
+
+## Steps, each one to be shown on its own
+
+1. This contract, the old names, and the false message of the bridge. 2. Position and verdict.
+3. From the viewer to the project. 4. The set that counted, and who is affected. 5. The small
+station. 6. 360 video, then two dates. 7. Does it have its hole? 8. Axis, bridges, GPX, drone.
+9. LiDAR of the phone. 10. Studies.

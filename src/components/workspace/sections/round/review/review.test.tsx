@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { ReviewItem } from '../../../../../lib/workspace/decide/types'
-import type { ReviewInput } from '../../../../../lib/workspace/decide/review'
+import { lookOver, type ReviewInput } from '../../../../../lib/workspace/decide/review'
 import type { Decision, Print } from '../../../../../lib/workspace/decide/types'
 import { classText } from '../viewer/clash-strings'
 import { roundFromPath } from '../view'
@@ -15,7 +15,7 @@ import { reasonsOf, untouched } from './act'
 import { byText, decidedIn, doneText } from './decided'
 import { afterDoing, keepOrder, nextLeft, startAt, tallyOf } from './list'
 import { bringDrafts, draftOf, keepDraft, keepPlace, placeOf, reviewFromPath, reviewPath } from './place'
-import { goneText, groupText, LOOKS, looksText, noun, sentenceOf, shortName, unknownText, VERBS, whyNow, wordsOf } from './say'
+import { gapsOf, goneText, groupText, LOOKS, looksText, noun, sentenceOf, shortName, unknownText, VERBS, whyNow, wordsOf } from './say'
 import { lengthText } from '../../../../../lib/workspace/round/length'
 import { hasBefore, sceneOf } from './scene-of'
 import { versionOf } from './story-of'
@@ -36,6 +36,12 @@ it('outside, what was put off is counted apart, as inside', () => {
   const done = [{ done: { by: 'Ana', what: 'accept' } }, { done: { by: 'Ana', what: 'later' } }], open = [{}, {}]
   expect(asksText(es, 'es', asks, tallyOf([...done, ...open], 'v2'))).toBe('1 de 4 decisiones tomadas · 1 para más tarde · por decidir: 2 de choques')
   expect(asksText(es, 'es', { ...asks, causes: 0 }, tallyOf(done, 'v2'))).toBe('1 de 2 decisiones tomadas · 1 para más tarde')
+})
+
+it('looked for with a model in another place: it says so, and not that nobody has looked', () => {
+  const said = (o: Partial<ReviewInput>) => { const i = input(o); return gapsOf(lookOver({ ...i, project: { ...i.project, deliveries: [{ id: 'v1', label: 'v1', stream: 'A' }, { id: 'v2', label: 'v2', stream: 'A' }] } as never, delivery: { id: 'v2', label: 'v2', stream: 'A' } as never }).checked, null, i.project, 0, 'es').filter((g) => g.do === 'search').map((g) => g.text) }
+  expect(said({ elsewhere: true })).toEqual(['Uno de los modelos se ha colocado en otro sitio después de buscar los choques.'])
+  expect(said({})).toEqual(['Nadie ha buscado choques con esta versión.'])
 })
 
 it('taking back an assignment never takes with it what the other person answered', () => {
@@ -110,6 +116,8 @@ describe('what a decision says', () => {
     const say = (w: ReviewItem['was'], fresh = 2, lang = 'es') => whyNow(item({ group: 'changed', size: 2, fresh, was: w }), input(), lang)
     expect(say(was(12, 6, 2))).toBe('Hugo aceptó 12 en v1. Quedan 6 de esos. Y hay 2 nuevos.')
     expect(say(was(12, 0, 2), 0)).toBe('Hugo aceptó 12 en v1. Ahora no queda ninguno de esos. Y hay 2 que no estaban entre esos.')
+    const lost = was(12, 0, 2)!; (lost.diff as { lost?: number }).lost = 5
+    expect(say(lost)).toBe('Hugo aceptó 12 en v1. No se sabe si 5 de esos siguen ahí. Y hay 2 nuevos.')
     expect(say(was(50, 50, 3))).toBe('Hugo aceptó 50 en v1. Ahora hay 3 más.')
     expect(say(was(12, 6, 2, { several: true }))).toBe('Hasta v1 se aceptaron 12. Quedan 6 de esos. Y hay 2 nuevos.')
   })

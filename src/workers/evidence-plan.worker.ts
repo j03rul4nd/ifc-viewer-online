@@ -4,6 +4,8 @@
 
 import { IfcAPI } from 'web-ifc'
 import { metresPerUnit } from '../lib/ifc-length-unit'
+import { fitFactsOf, type FitFacts } from '../lib/evidence/fit-read'
+import { scanIfc } from '../lib/federation-scan'
 import { planOf, storeysOf, type CountedStorey, type Plan } from '../lib/evidence/plan'
 import { roomsOf, type Room } from '../lib/evidence/rooms'
 import { MAX_FLOATS } from '../lib/workspace/round-clash/basics'
@@ -17,7 +19,7 @@ import { readFile, TooBig } from '../lib/workspace/round-clash/read'
 
 export type EvidencePlanOut =
   | { type: 'progress'; f: number }
-  | { type: 'done'; storeys: CountedStorey[]; plans: Plan[]; rooms: Room[] }
+  | { type: 'done'; storeys: CountedStorey[]; plans: Plan[]; rooms: Room[]; fit: FitFacts }
   | { type: 'error'; why: 'too-big' | 'unreadable'; message: string }
 const post = (m: EvidencePlanOut, move: Transferable[] = []): void => { (self as unknown as Worker).postMessage(m, move) }
 
@@ -26,14 +28,14 @@ async function make(blob: Blob): Promise<void> {
   api.SetWasmPath(import.meta.env.DEV ? `${import.meta.env.BASE_URL}node_modules/web-ifc/` : import.meta.env.BASE_URL)
   await api.Init()
   let bytes: Uint8Array | null = new Uint8Array(await blob.arrayBuffer())
-  const unit = metresPerUnit(bytes), model = api.OpenModel(bytes)
+  const unit = metresPerUnit(bytes), { unitName, toMetres, mapConversion, site, trueNorthDeg, grid } = scanIfc(bytes), model = api.OpenModel(bytes)
   bytes = null
   if (model < 0) throw new Error('not an IFC')
   const file = readFile(api, model, unit, { maxFloats: MAX_FLOATS, onProgress: (f) => post({ type: 'progress', f }) }), storeys = storeysOf(file)
   const plans = storeys.map((s, k) => planOf(file, s, storeys[k + 1]?.z ?? null))
   // Without them the photos go on their plan all the same.
   let rooms: Room[] = []; try { rooms = roomsOf(api, model, unit, storeys) } catch { /* none */ }
-  post({ type: 'done', storeys, plans, rooms }, plans.flatMap((p) => [p.lines.buffer, p.of.buffer]))
+  post({ type: 'done', storeys, plans, rooms, fit: fitFactsOf(file, { unitName, toMetres, mapConversion, site, trueNorthDeg, grid }) }, plans.flatMap((p) => [p.lines.buffer, p.of.buffer]))
 }
 
 self.onmessage = (e: MessageEvent<{ blob: Blob }>): void => {

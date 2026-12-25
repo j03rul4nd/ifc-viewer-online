@@ -49,6 +49,16 @@ export function together(sides: readonly CrossSide[]): { origin: [number, number
 
 const round = (v: number): number => Math.round(v * 1000) / 1000 + 0
 
+/**
+ * Where two that cross are looked at. The engine gives the middle of two triangles that touch, and
+ * those of a slab are as big as the slab: metres away from the pipe. What the two boxes share says
+ * where; that point, only along the sides where they share much (a wall and a column, from floor to ceiling).
+ */
+export function spotOf(a: ArrayLike<number>, b: ArrayLike<number>, point: readonly number[]): { low: number[]; high: number[]; at: number[] } {
+  const low = [0, 1, 2].map((k) => Math.max(a[k], b[k])), high = [0, 1, 2].map((k) => Math.min(a[k + 3], b[k + 3]))
+  return { low, high, at: point.map((v, k) => (high[k] - low[k] <= 1 ? (low[k] + high[k]) / 2 : Math.min(high[k], Math.max(low[k], v)))) }
+}
+
 /** Most of the crossings between two models have to go before anybody says that one is out of place. */
 const MOST_GONE = 0.6, LEAST_GONE = 5
 
@@ -100,11 +110,7 @@ export function cross(sides: readonly CrossSide[], o: { onProgress?: (f: number)
     if (!copy && depth < TOLERANCE) continue
     const why = copy ? null : byDesign(a, b) ?? (joint(i, j) || joint(j, i) ? 'twice' : null)
     if (why) { left[why] = (left[why] ?? 0) + 1; normal.push([a.d, a.g, b.d, b.g]); continue }
-    // The engine gives the middle of two triangles that touch, and those of a slab are as big as
-    // the slab: metres away from the pipe. What the two boxes share says where; that point, only
-    // along the sides where they share much (a wall and a column, from floor to ceiling).
-    const low = [0, 1, 2].map((k) => Math.max(a.box[k], b.box[k])), high = [0, 1, 2].map((k) => Math.min(a.box[k + 3], b.box[k + 3]))
-    const [x, y, z] = c.point.map((v, k) => (high[k] - low[k] <= 1 ? (low[k] + high[k]) / 2 : Math.min(high[k], Math.max(low[k], v))))
+    const { low, high, at: [x, y, z] } = spotOf(a.box, b.box, c.point)
     const far = [0, 1, 2].map((k) => (b.box[k] + b.box[k + 3] - a.box[k] - a.box[k + 3]) / 2)
     clashes.push({ a: shown(a), b: shown(b), kind: copy ? 'duplicate' : 'hard', ...(copy ? {} : { depth: round(depth), mid: round((low[1] + high[1]) / 2 + origin[1]) }), at: [round(x + origin[0]), round(-(z + origin[2])), round(y + origin[1])], rel: [round(far[0]), round(-far[2]), round(far[1])], ...(copy ? {} : { size: [0, 1, 2].map((k) => round(high[k] - low[k])).sort((p, q) => q - p) as [number, number, number] }) })
   }

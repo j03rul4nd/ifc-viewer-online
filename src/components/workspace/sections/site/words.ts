@@ -22,6 +22,9 @@ export const hoursOf = (v: Visit, lang: string): string => (!v.from || !v.to ? '
 
 export const metres = (n: number, lang: string): string => new Intl.NumberFormat(lang, n < 1000 ? { style: 'unit', unit: 'meter', maximumFractionDigits: n < 10 ? 1 : 0 } : { style: 'unit', unit: 'kilometer', maximumFractionDigits: n < 10_000 ? 1 : 0 }).format(n < 1000 ? n : n / 1000)
 
+/** A step between two models: under a metre, in centimetres. */
+export const distance = (n: number, lang: string): string => (Math.abs(n) < 0.995 ? new Intl.NumberFormat(lang, { style: 'unit', unit: 'centimeter', maximumFractionDigits: 1 }).format(Math.abs(n) * 100) : metres(Math.abs(n), lang))
+
 /** "23 min", "2 h", "3 days". */
 export const spanText = (s: number, lang: string): string => { const [n, unit] = s < 5400 ? [s / 60, 'minute'] : s < 129_600 ? [s / 3600, 'hour'] : [s / 86_400, 'day']; return new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'long', maximumFractionDigits: 0 }).format(Math.round(n)) }
 

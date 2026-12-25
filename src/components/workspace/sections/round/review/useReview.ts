@@ -18,7 +18,7 @@ export interface Review { /** The search it was read with. */ run: ClashRun | nu
 export type ReviewState = { is: 'loading' } | { is: 'none'; why: 'gone' | 'no-round' | 'blocked' } | { is: 'ready'; review: Review }
 
 export function useReview(project: Project | undefined, deliveryId: string): ReviewState {
-  const log = useLog(project?.id), issues = useIssues(), round = useRound(deliveryId), { run } = useClashRun(project, deliveryId)
+  const log = useLog(project?.id), issues = useIssues(), round = useRound(deliveryId), { run, placed } = useClashRun(project, deliveryId)
   const key = `${project?.id ?? ''}|${deliveryId}`
   const [got, set] = useState<{ key: string; state: ReviewState }>({ key: '', state: { is: 'loading' } }), turn = useRef(0), order = useRef<{ key: string; ids: string[] } | null>(null)
   const known = log !== 'loading' && round !== 'loading' && issues !== null
@@ -36,8 +36,8 @@ export function useReview(project: Project | undefined, deliveryId: string): Rev
         return { key, state: { is: 'ready', review: { run, input, items, checked, held, unread: o.unread, came: (before?.came ?? 0) + came, went: (before?.went ?? 0) + went } } }
       })
     })
-    // `run`: a search that ends while this is open.
-  }, [project, deliveryId, key, known, log, issues, round, run])
+    // `run`: a search that ends while this is open. `placed`: a model that is put in its place, or taken out of it.
+  }, [project, deliveryId, key, known, log, issues, round, run, placed])
   useEffect(() => () => { turn.current++ }, [])
   return useMemo(() => (got.key === key ? got.state : { is: 'loading' }), [got, key])
 }

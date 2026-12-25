@@ -6,7 +6,7 @@ import { loadPlainRule } from './plain-rule'
 import { loadProjects } from '../../../../lib/workspace/projects/store'
 import { previous, type Delivery } from '../../../../lib/workspace/projects/model'
 import { chainFor, containerCode, proposeIntake } from '../../../../lib/workspace/round/intake'
-import { guessPlan, olderThan } from '../../../../lib/workspace/round/plan'
+import { guessPlan, guessSet, olderThan } from '../../../../lib/workspace/round/plan'
 import { completeVersion, DamagedIfcError, holeOf, knownIds, lookAt, makeRound, NoFileError, NoRoomError, NotIfcError, openFile, prepareRound } from '../../../../lib/workspace/round/prepare'
 import { separate } from '../../../../lib/workspace/round/separate'
 import { isOtherModel } from '../../../../lib/workspace/round/stale'
@@ -29,7 +29,7 @@ const find = (id: string) => loadProjects().find((p) => p.id === id)
 export const engine: Engine = {
   open: (file, signal) => openFile(file, signal),
   look: (file, signal) => lookAt(file, signal),
-  plan: async (files, into) => { const projects = loadProjects().filter((p) => !p.example); return { projects, guess: guessPlan(projects, files, await knownIds(projects), into) } },
+  plan: async (files, into, one) => { const projects = loadProjects().filter((p) => !p.example); return { projects, guess: one ? guessSet(projects, files, await knownIds(projects)) : guessPlan(projects, files, await knownIds(projects), into) } },
   goals: (p) => goalsOf(p, p.guess.choice, { row: (x, y) => rowText(said, x, y), discipline: (c) => disciplineText(said, c) }),
   chain: (projectId, discipline, fileName) => { const p = find(projectId); return p ? chainFor(p, discipline, fileName).stream : '' },
   older: (projectId, stream, fileName) => { const p = find(projectId); return (p && olderThan(p, stream, fileName)?.label) ?? null },

@@ -4,6 +4,7 @@ import type { ReviewInput } from '../../../../../lib/workspace/decide/review'
 import type { ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { streamOf } from '../../../../../lib/workspace/projects/model'
 import { endsOf } from '../../../../../lib/workspace/round-clash/pairs'
+import { signIn } from '../../../../../lib/workspace/round-clash/place'
 import { CLASH_COLORS } from '../viewer/colors'
 import { endsInOrder, restOf } from '../viewer/ends'
 import type { ReviewScene, ScenePart } from '../viewer/ReviewViewer'
@@ -48,6 +49,12 @@ function crossed(i: ReviewItem, input: ReviewInput): { parts: ScenePart[]; was: 
     was.push(then); now.push(today)
   }
   return { parts, was: [...new Set(was)], now: [...new Set(now)], label: input.project.deliveries.find((d) => d.id === of.versions![own])?.label ?? null }
+}
+/** Where each model was when it was crossed: the picture is of there. The version before goes with this one, when both are written around the same zero. */
+export function signsOf(input: ReviewInput): ReadonlyMap<string, string> {
+  const run = input.clashes, out = new Map((run?.sides ?? []).flatMap((s) => { const at = signIn(run!, s.deliveryId); return at ? [[s.deliveryId, at] as const] : [] })), own = out.get(input.delivery.id), was = input.round.fromId
+  if (own && was && !input.round.model.originShift) out.set(was, own)
+  return out
 }
 /** The version that "before" shows. */
 export const beforeLabel = (i: ReviewItem, input: ReviewInput): string | undefined => crossed(i, input)?.label ?? input.project.deliveries.find((x) => x.id === input.round.fromId)?.label

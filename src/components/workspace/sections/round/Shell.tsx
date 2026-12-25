@@ -2,7 +2,7 @@
 // version (anywhere), the question about it, and the bar that says how it goes
 // while the person does something else. Loaded only when the round is on.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { Quiet } from '../../ui'
 import { useTx } from '../../i18n'
@@ -19,11 +19,13 @@ import { atWork, roundPath } from './view'
 import { reviewFromPath } from './review/place'
 import { streamOf } from '../../../../lib/workspace/projects/model'
 import { loadProjects } from '../../../../lib/workspace/projects/store'
+import { useViewerSet, type ViewerSet } from './viewer-set'
 import { stepText, troubleText } from './words'
 import AnswerHost from './send/AnswerHost'
 import { useR } from './strings'
 
 /** No dragover for this long: the files left the window, or were dropped. */
+const SetDialog = lazy(() => import('../site/SetDialog'))
 const GONE_MS = 700
 
 /** The project whose page, or whose photos, are on screen: what is dropped there is for it, also on the margin of the page. */
@@ -34,7 +36,7 @@ const projectOpen = (pathname = location.pathname): string | undefined => { cons
  * says so with preventDefault and keeps them; the rest of the page is ours, so
  * the browser never opens a raw IFC in another tab.
  */
-function useDropAnywhere(): boolean {
+function useDropAnywhere(take: ViewerSet['drop']): boolean {
   const [over, setOver] = useState(false)
   useEffect(() => {
     let last: ReturnType<typeof setTimeout> | undefined
@@ -52,19 +54,19 @@ function useDropAnywhere(): boolean {
       if (!hasFiles(e.dataTransfer) || e.defaultPrevented) return
       e.preventDefault()
       const into = projectOpen()
-      void filesFrom(e.dataTransfer!, !!into && isSiteOn()).then((files) => session.take(files, { into }))
+      void filesFrom(e.dataTransfer!, !!into && isSiteOn()).then((files) => take(files, into))
     }
     // Leaving the window; between two elements of the page there is always another one.
     const leave = (e: DragEvent): void => { if (!e.relatedTarget) end() }
     // A zone may keep its drop to itself: the sign goes away in any case.
-    takeHeld((files, at) => session.take(files, { into: projectOpen(at) }))
+    takeHeld((files, at) => take(files, projectOpen(at)))
     addEventListener('drop', end, true)
     addEventListener('dragenter', drag); addEventListener('dragover', drag); addEventListener('drop', drop); addEventListener('dragleave', leave)
     return () => {
       clearTimeout(last); removeEventListener('drop', end, true)
       removeEventListener('dragenter', drag); removeEventListener('dragover', drag); removeEventListener('drop', drop); removeEventListener('dragleave', leave)
     }
-  }, [])
+  }, [take])
   return over
 }
 
@@ -101,8 +103,8 @@ function useTall(on: boolean): [(e: HTMLElement | null) => void, number] {
     if (!e || typeof ResizeObserver === 'undefined') return
     seen.current = new ResizeObserver(() => setTall(e.offsetHeight)); seen.current.observe(e)
   }, [])
-  // For the keyboard: what it reaches stays over the bar (the shell adds it to the margins of the focus).
-  useEffect(() => { document.documentElement.style.setProperty('--dock', `${on ? tall : 0}px`); return () => { document.documentElement.style.removeProperty('--dock') } }, [on, tall])
+  // For the keyboard: what it reaches stays over the bar (the shell adds it to the margins of the focus). And for what sticks to the end of the screen, that stands over it.
+  useEffect(() => { document.documentElement.style.setProperty('--dock', `${on ? tall + 12 : 0}px`); return () => { document.documentElement.style.removeProperty('--dock') } }, [on, tall])
   return [ref, tall]
 }
 
@@ -116,7 +118,8 @@ function saidInReview(x: NonNullable<Line['result']>): boolean {
 }
 
 export default function RoundShell() {
-  const r = useR(), over = useDropAnywhere(), lines = useLines()
+  const r = useR(), lines = useLines(), set = useViewerSet(lines), over = useDropAnywhere(set.drop), ended = useRef(set)
+  ended.current = set
   const asking = lines.find((l) => l.state === 'asking')
   const plan = asking?.batch !== undefined && !asking.opened ? session.plan() : null
   // What is being asked is in its dialog, with the files of the same drop that could not be read.
@@ -135,7 +138,10 @@ export default function RoundShell() {
     const from = stayed.current.get(l.id)
     stayed.current.delete(l.id)
     if (l.result && !l.make) arrived.current.push(l.result)
-    if (idle) searchArrived(arrived.current.splice(0))
+    if (l.result) ended.current.came(l.name, l.result)
+    // The clashes are looked for once it is written where each model goes.
+    const whole = idle ? ended.current.settle() : null, all = idle ? arrived.current.splice(0) : []
+    if (whole) void whole.then(() => searchArrived(all)); else if (idle) searchArrived(all)
     // The review of the version before says it by itself, and there it covers nothing.
     if (l.result && l.result.kept !== false && saidInReview(l.result)) session.close(l.id)
     // Never over something open, and not while another file still needs an answer.
@@ -144,7 +150,8 @@ export default function RoundShell() {
     for (const x of now.current) if (x.state === 'done' && x.result?.projectId === l.result.projectId && x.result.kept !== false) session.close(x.id)
     // What could not be kept stays said, over the round too.
     if (l.result.kept !== false) session.close(l.id)
-    openWorkspace(roundPath(l.result.projectId, l.result.deliveryId))
+    // A set of the viewer is seen as a set: the page of its project, with all of them together.
+    openWorkspace(whole ? `projects/${l.result.projectId}` : roundPath(l.result.projectId, l.result.deliveryId))
   }), [])
 
   useEffect(() => {
@@ -167,6 +174,7 @@ export default function RoundShell() {
           </div>
         </div>
       )}
+      {set.asked && !asking && <Suspense fallback={null}><SetDialog asked={set.asked} onFiles={set.more} onGo={set.go} onClose={set.close} /></Suspense>}
       {/* The name comes with the question: one at a time. */}
       {plan && <PlanDialog key={`plan${plan.batch}`} plan={plan} lines={lines.filter((l) => l.batch === plan.batch)} onAnswer={(g) => { for (const id of g?.keys() ?? []) note(id); session.agree(g) }} />}
       {asking && !plan && <IntakeDialog key={asking.id} line={asking} here={projectHere()} onAnswer={(a) => { if (a) note(asking.id); session.answer(asking.id, a) }} />}

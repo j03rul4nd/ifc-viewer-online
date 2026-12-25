@@ -4,6 +4,7 @@
 // the project reads it: no codes, no names of tools, nobody to blame, and what
 // is not known is written like the rest.
 
+import { loosePairs, looseSides } from '../round-clash/place'
 import type { ChangeKind } from '../../compare/revision-types'
 import { ifcClassLabel } from '../../scene-explore/ifc-class-label'
 import { asOf, isOverdue, localDay, type Issue } from '../issues/model'
@@ -252,8 +253,12 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, words?: Clas
       causes(run.causes)
     } else {
       const apart = (run.apart ?? []).filter(([a, b]) => a === at || b === at), missed = apart.map(([a, b]) => tr('{{a}} and {{b}} do not meet in space: nothing could be checked between them. One of the two may be out of place.', { a: called(sides[a]), b: called(sides[b]) }))
-      // When it meets none of the others, "no clashes" would be a lie.
-      if (!run.total && apart.length === sides.length - 1) missed.forEach(line)
+      const loose = looseSides(run, at), names = (l: readonly number[]): string => and(l.map((x) => called(sides[x])), lang)
+      if (loose.out.length) missed.push(tr('Out of their place, so their clashes are not worth anything: {{list}}.', { list: names(loose.out) }))
+      if (loose.unsure.length) missed.push(tr('Not known if they fit with the others, so their clashes say nothing yet: {{list}}.', { list: names(loose.unsure) }))
+      if (run.elsewhere) missed.push(tr('One of the models has been put in another place since the clashes were looked for.'))
+      // When it meets none of the others, or nobody knows if it is with them, "no clashes" would be a lie.
+      if (!run.total && apart.length + loosePairs(run).filter((x) => x.includes(at)).length === sides.length - 1) missed.forEach(line)
       else {
         line(`${run.cut ? tr('At least {{n}} clashes were found: there are too many to keep them all.', { n: num(run.clashes.length) }) : run.total ? n2('1 clash was found.', '{{n}} clashes were found.', run.total) : tr('No clashes were found.')}${settled} ${tr('{{name}} was compared with {{list}}.', { name: called(sides[at]), list: and(sides.filter((_, k) => k !== at).map(called), lang) })}`)
         missed.forEach(note); causes(run.causes.filter((x) => x.kind === 'moved-model')); byKind()

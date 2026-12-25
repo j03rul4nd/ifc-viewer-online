@@ -1,7 +1,8 @@
 // The two lists of a round: the problems, by rule, and what changed in the model.
 
-import { useId, useMemo } from 'react'
+import { useId, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ChevronRight } from 'lucide-react'
 import { issueMessage } from '../../../../lib/issue-message'
 import { fmtInt } from '../../ui'
 import { wsLocale } from '../../i18n'
@@ -13,8 +14,8 @@ import { repeatsRule } from './plain-rule'
 import { useS } from './send/strings'
 import type { RoundChange, RoundElement, RoundItem, RoundState } from '../../../../lib/workspace/round/types'
 import Rows, { type RowGroup } from './Rows'
-import { alsoOf, alikeChange, alikeItem, canSeeChange, changeById } from './alike'
-import { ASIDE, complete, groupsOf, isFirst, kindCounts, lookAtChange, lookAtItem, MAIN, type Listed, type Look } from './view'
+import { alsoOf, alikeChange, alikeItem, canSeeChange, changeById, helperChange } from './alike'
+import { ASIDE, complete, groupsOf, isBuilt, isFirst, kindCounts, lookAtChange, lookAtItem, MAIN, partsOf, type Listed, type Look } from './view'
 import { shortName } from './review/say'
 import { whyText } from './words'
 import { form, useR, type Rt } from './strings'
@@ -116,9 +117,14 @@ export function Problems({ round, state, chosen, onLook }: { round: Listed; stat
 }
 
 export function Changes({ round, chosen, onLook }: { round: Listed; chosen: string | null; onLook: (l: Look) => void }) {
-  const r = useR(), text = useRevisionText(), counts = kindCounts(round), m = round.model
+  const r = useR(), text = useRevisionText(), counts = kindCounts(round), m = round.model, parts = partsOf(round)
   const kindName = (k: string): string => (text.t as unknown as (key: string) => string)(`rc.kind.${k}`)
-  const groups = counts.map(({ kind, n }): RowGroup<RoundChange> => ({ id: kind, title: kindName(kind), n, rows: m.changes.filter((c) => c.kind === kind) }))
+  const groups = useMemo(() => counts.map(({ kind, n }): RowGroup<RoundChange> => ({ id: kind, title: kindName(kind), n, rows: m.changes.filter((c) => c.kind === kind) })), [round, text.t]) // eslint-disable-line react-hooks/exhaustive-deps
+  const only = (built: boolean): RowGroup<RoundChange>[] => groups.flatMap((g) => { const rows = g.rows.filter((c) => isBuilt(c) === built); return rows.length ? [{ ...g, n: rows.length, rows }] : [] })
+  // Hundreds that changed only in their data buried the few that are something else on site.
+  const [first, rest] = useMemo(() => (parts ? [only(true), only(false)] : [groups, []]), [groups]) // eslint-disable-line react-hooks/exhaustive-deps
+  const rows = (l: RowGroup<RoundChange>[]): ReactNode => <Rows groups={l} rowId={(c) => lookAtChange(c).key} chosen={chosen} look={canSeeChange} onLook={onLook} alike={alikeChange} last={helperChange}
+    row={(c, many) => <><Element el={c.el} text={text} was={nameBefore(c)} many={many} />{c.kind !== 'added' && c.kind !== 'removed' && !(nameBefore(c) && !c.el.n) && <span className="block text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{changeText(r, text, c)}</span>}</>} />
   const n = m.notCompared, lost = [
     n.noIdentity > 0 && r('Without an identifier, or with one that is repeated: {{n}}', { n: fmtInt(n.noIdentity) }),
     n.unreadable > 0 && r('Lines of the file that could not be read: {{n}}', { n: fmtInt(n.unreadable) }),
@@ -133,10 +139,8 @@ export function Changes({ round, chosen, onLook }: { round: Listed; chosen: stri
       {m.originShift && <p className="mb-3 text-[13px] text-[var(--text-dim)]">{r('The whole model moved {{d}} m. That is not counted element by element.', { d: text.num(Math.hypot(...m.originShift), 2) })}</p>}
       {m.place && <p className="mb-3 text-[13px] text-[var(--text)]">{r('The file says another place on the map than before. Check that it is right.')}</p>}
       {!groups.length && !m.place && <p className="py-8 text-[14px] text-[var(--text-dim)]">{complete(round) ? r('Nothing changed in the model.') : r('No changes in what could be compared.')}</p>}
-      {groups.length > 0 && (
-        <Rows groups={groups} rowId={(c) => lookAtChange(c).key} chosen={chosen} look={canSeeChange} onLook={onLook} alike={alikeChange}
-          row={(c, many) => <><Element el={c.el} text={text} was={nameBefore(c)} many={many} />{c.kind !== 'added' && c.kind !== 'removed' && !(nameBefore(c) && !c.el.n) && <span className="block text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{changeText(r, text, c)}</span>}</>} />
-      )}
+      {first.length > 0 && rows(first)}
+      {parts && <details data-testid="only-data" className="group/data mt-2"><summary className="list-none cursor-pointer flex items-start gap-2 min-h-[44px] py-2.5 rounded-[6px] text-[14px] text-[var(--text-dim)] hover:text-[var(--text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><ChevronRight aria-hidden size={15} className="mt-[3px] shrink-0 motion-safe:transition-transform group-open/data:rotate-90" />{r('Only their data changed: {{n}}', { n: fmtInt(parts.data) })}</summary>{rows(rest)}</details>}
       {m.changes.length < groups.reduce((s, g) => s + g.n, 0) && <p className="mt-3 text-[13px] text-[var(--text-dim)]">{r('Only the first {{n}} are listed. The numbers count them all.', { n: fmtInt(m.changes.length) })}</p>}
       {lost.length > 0 && <div className="mt-4 text-[13px] text-[var(--text-dim)]"><p className="font-medium text-[var(--text)]">{r('Not compared')}</p><ul className="mt-1 space-y-1">{lost.map((x) => <li key={x}>{x}</li>)}</ul></div>}
     </>
