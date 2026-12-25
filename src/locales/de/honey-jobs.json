@@ -73,6 +73,8 @@
     "ready": "Fertig.",
     "open": "Öffnen",
     "failed": "Die Konvertierung ist fehlgeschlagen. Versuchen Sie es später erneut oder kontaktieren Sie uns.",
+    "tooHeavy": "Wir haben diese Konvertierung gestoppt: Die Datei brauchte mehr Zeit oder Speicher, als unser Server zulässt. Sie ist möglicherweise beschädigt oder zu komplex; erneutes Senden hilft nicht.",
+    "counted": "Sie wurde als eine Ihrer kostenlosen Konvertierungen gezählt.",
     "overLimit": "„{{name}}“ hat {{size}} MB. Die Server-Konvertierung nimmt Dateien bis {{max}} MB an. Hinterlassen Sie Ihre E-Mail, und wir melden uns, sobald größere Dateien möglich sind.",
     "opening": "Konvertiertes Modell wird geöffnet…",
     "openFailed": "Das konvertierte Modell konnte nicht geöffnet werden. Der Link ist eventuell abgelaufen.",

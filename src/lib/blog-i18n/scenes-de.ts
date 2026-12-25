@@ -66,5 +66,6 @@ registerSceneCopy('de', {
   app: {
     'ifc-clear-height-under-duct': ["Lichte Höhe: Klick auf den Boden", "Ein Klick auf den Boden unter einem Kanal misst 2,65 m lichte Höhe; ein zweiter Klick daneben reicht bis zur Decke bei 3,90 m.", "Erdgeschoss unseres Referenzmodells Poblenou, aufgeschnitten. Die Messung endet am ersten Bauteil darüber: am Kanal bei 2,65 m, an der Decke bei 3,90 m."],
     'ifc-bcf-issue-back-to-view': ["Ein BCF-Thema holt die Ansicht zurück", "Beim Öffnen der Ansicht eines BCF-Themas fährt die Kamera vom ganzen Gebäude zum Kanal im Erdgeschoss, samt Maß von 2,65 m.", "Das Thema ist ein Beispiel für diesen Clip, die geforderten 2,70 m sind keine Vorschrift; die 2,65 m sind in unserem Modell Poblenou gemessen. Der kostenlose Viewer liest und schreibt BCF 2.1 und 3.0."],
+    'ifc-steel-profile-row-to-pieces': ["Von der Stahlzeile zu ihren Teilen", "Ein Klick auf HEA300 in der Stahltabelle zeigt nur noch die 18 Stützen, 9,5 t.", "Demo-Stahlhalle, insgesamt 32,8 t. Jede Tabellenzeile zeigt ihre Teile in 3D: So lässt sich ein Profil vor dem Angebot prüfen."],
   },
 })
