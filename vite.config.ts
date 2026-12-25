@@ -9,6 +9,7 @@ import { generateBlogPages } from './scripts/seo/generate-blog-pages'
 import { READER_LOCALES, READER_VENDOR } from './scripts/seo/reader-vendor'
 import { generateLegalPages } from './scripts/seo/generate-legal-pages'
 import { requireWithdrawalApi, stampWithdrawalApi } from './scripts/seo/generate-withdrawal-pages'
+import { requireSalePages } from './scripts/seo/sale-pages'
 import { generateEbookPage } from './scripts/seo/generate-ebook-page'
 import { generateMspPage } from './scripts/seo/generate-msp-page'
 import { generateTwinBuilderPage } from './scripts/seo/generate-twin-builder-page'
@@ -164,7 +165,7 @@ function generateLegalPageShells(): import('vite').Plugin {
   return {
     name: 'generate-legal-page-shells',
     apply: 'build',
-    configResolved(c) { requireWithdrawalApi(c.env); api = c.env.VITE_API_URL as string | undefined },
+    configResolved(c) { requireWithdrawalApi(c.env); requireSalePages(c.env, path.resolve(__dirname, 'public')); api = c.env.VITE_API_URL as string | undefined },
     closeBundle() {
       const distDir = path.resolve(__dirname, 'dist')
       if (!existsSync(distDir)) return

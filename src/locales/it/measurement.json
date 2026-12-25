@@ -429,9 +429,9 @@
   },
   "offer": {
     "logo": "Invia il prossimo con il logo della tua azienda.",
-    "cta": "Vedi Project",
+    "cta": "Vedi Progetto",
     "dismiss": "Chiudi",
-    "price": "Project, {{price}} al mese per la tua azienda.",
-    "soon": "Project apre a gennaio."
+    "price": "Progetto, {{price}} al mese per la tua azienda.",
+    "soon": "Il piano Progetto apre a gennaio."
   }
 }

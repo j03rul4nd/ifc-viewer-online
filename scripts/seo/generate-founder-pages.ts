@@ -16,7 +16,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { applyChrome } from './landing-chrome'
-import { BUY_ONLINE, buyTerms, outDir, withdrawalLink } from './buy-online'
+import { BUY_ONLINE, SALE_STAMP, buyTerms, outDir, withdrawalLink } from './buy-online'
 import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { CSS as CORE_CSS } from './generate-core-landings'
 import { founderOfferOpen } from '../../src/lib/pricing/founder-offer'
@@ -127,7 +127,7 @@ export function renderRaw(l: FounderLang): string {
   const desc = fillFounder(buy ? buy.body : p.desc, l, BUY_ONLINE)
   // On sale, the answers about the waitlist (when billing starts, the email) say nothing any more.
   const faq = buy ? p.faq.filter((_, i) => i !== 1 && i !== 4) : p.faq
-  const buyBtn = buy ? `<a class="btn" href="${esc(proGoUrl('year'))}" data-buy="pro" rel="nofollow">${esc(buy.cta)}</a>` : ''
+  const buyBtn = buy ? `<a class="btn" href="${esc(proGoUrl('year', l))}" data-buy="pro" rel="nofollow">${esc(buy.cta)}</a>` : ''
   const canonical = pageUrl(l)
   const app = appPath(l)
   const img = `${SITE}${localizedSrc(SHOT.jpg, true, l)}`
@@ -158,6 +158,7 @@ export function renderRaw(l: FounderLang): string {
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
+  ${SALE_STAMP}
   <link rel="canonical" href="${canonical}" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="${canonical}" />
@@ -264,6 +265,7 @@ export function renderClosed(l: FounderLang): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${text} — IFC Viewer Online</title>
   <meta name="robots" content="noindex, follow" />
+  ${SALE_STAMP}
   <link rel="canonical" href="${SITE}${to}" />
   <meta http-equiv="refresh" content="0; url=${to}" />
 </head>

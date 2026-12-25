@@ -23,8 +23,8 @@ import { PRICES, formatEur } from '../../src/lib/pricing/plans'
 vi.setSystemTime(new Date('2026-12-25T12:00:00Z'))
 
 const ROOT = resolve(__dirname, '../..')
-const MONTH = '/billing/buy?plan=pro&interval=month&go=1'
-const YEAR = '/billing/buy?plan=pro&interval=year&go=1'
+const MONTH = (l: string) => `/billing/buy?plan=pro&interval=month&go=1&lang=${l}`
+const YEAR = (l: string) => `/billing/buy?plan=pro&interval=year&go=1&lang=${l}`
 const hrefs = (html: string, sel = 'a') => [...new JSDOM(html).window.document.querySelectorAll<HTMLAnchorElement>(sel)].map((a) => a.getAttribute('href') ?? '')
 /**
  * Sentences from before the sale: "not open yet", "on sale from January", the
@@ -100,17 +100,17 @@ describe('on: written to a folder', () => {
     for (const f of files) expect(existsSync(join(dir, f, 'index.html')), f).toBe(true)
     for (const l of PRICING_LANGS) {
       const page = read(pricingPath(l))
-      expect(hrefs(page, '#plan-pro a.btn'), l).toEqual([MONTH])
+      expect(hrefs(page, '#plan-pro a.btn'), l).toEqual([MONTH(l)])
       expect(hrefs(page, '#plan-project a.btn'), l).toEqual(['/call'])
-      expect(hrefs(page, '#plan-report a.btn'), l).toEqual(['/billing/buy?plan=report&pack=single'])
+      expect(hrefs(page, '#plan-report a.btn'), l).toEqual([`/billing/buy?plan=report&pack=single&lang=${l}`])
       expect(page, l).not.toContain('plan=project')
       // The API is a guided pilot: asked for by email, never bought here.
       expect(page, l).not.toContain('/billing/buy?plan=api')
       expect(hrefs(page, '#plan-api a.link'), l).toEqual(['?plan=api#notify'])
-      expect(hrefs(page, '.founder a'), l).toContain(YEAR)
+      expect(hrefs(page, '.founder a'), l).toContain(YEAR(l))
       const pro = hrefs(read(`${pricingPath(l)}pro/`), '.d-ctas a')
-      expect(pro.filter((h) => h === MONTH), l).toHaveLength(2)
-      expect(pro.filter((h) => h === YEAR), l).toHaveLength(2)
+      expect(pro.filter((h) => h === MONTH(l)), l).toHaveLength(2)
+      expect(pro.filter((h) => h === YEAR(l)), l).toHaveLength(2)
       expect(hrefs(read(`${pricingPath(l)}project/`), '.d-ctas a.btn-main'), l).toEqual(['/call', '/call'])
       for (const p of DETAIL_PLANS) expect(read(`${pricingPath(l)}${p}/`), `${l} ${p}`).not.toContain('#notify"')
     }
@@ -128,7 +128,8 @@ describe('on: written to a folder', () => {
       for (const a of doc.querySelectorAll<HTMLAnchorElement>('a[href^="/billing/buy"]')) {
         seen++
         const href = a.getAttribute('href')!, order = parseBuyParams(href.split('?')[1]), where = `${f} ${href} "${a.textContent}"`
-        expect(href.replace(/&(go|from)=\w+/g, ''), where).toBe(billingBuyUrl(order))
+        expect(href.replace(/&(go|from|lang)=\w+/g, ''), where).toBe(billingBuyUrl(order))
+        expect(new URLSearchParams(href.split('?')[1]).get('lang'), where).toBe(lang)
         if (order.plan === 'report') expect(order.pack, where).toBe('single')
         expect(['pro', 'report'], where).toContain(order.plan)
         const price = orderPrice(order).amountEur
@@ -160,7 +161,7 @@ describe('on: written to a folder', () => {
     for (const l of PRICING_LANGS) {
       const html = read(founderPath(l))
       const doc = new JSDOM(html).window.document
-      expect(hrefs(html).filter((h) => h.startsWith('/billing/buy')), l).toEqual([YEAR, YEAR])
+      expect(hrefs(html).filter((h) => h.startsWith('/billing/buy')), l).toEqual([YEAR(l), YEAR(l)])
       expect(doc.querySelector('form'), l).toBeNull()
       expect(html, l).not.toMatch(/\{\w{1,2}\}/)
       expect(doc.title.length, l).toBeLessThanOrEqual(60)
@@ -193,19 +194,22 @@ describe('on: written to a folder', () => {
     }
   }, 60_000)
 
-  it('the monthly/yearly switch changes the Pro link and keeps go=1', () => {
-    const dom = new JSDOM(read('/pricing/'), {
-      url: 'https://www.ifcvieweronline.eu/pricing/', runScripts: 'dangerously',
+  it('the monthly/yearly switch changes the Pro link and keeps the rest; the ladder keeps its monthly price', () => {
+    const dom = new JSDOM(read('/ja/pricing/'), {
+      url: 'https://www.ifcvieweronline.eu/ja/pricing/', runScripts: 'dangerously',
       beforeParse(win) {
         ;(win as unknown as { fetch: unknown }).fetch = () => Promise.resolve({ ok: true })
         win.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof win.matchMedia
       },
     })
     const doc = dom.window.document
-    const y = doc.querySelector<HTMLInputElement>('#bill-y')!
-    y.checked = true
-    y.dispatchEvent(new dom.window.Event('change'))
-    expect(doc.querySelector('#plan-pro a.btn')!.getAttribute('href')).toBe(YEAR)
+    const pick = (id: string) => { const i = doc.querySelector<HTMLInputElement>(id)!; i.checked = true; i.dispatchEvent(new dom.window.Event('change')) }
+    const at = (sel: string) => [...doc.querySelectorAll(`${sel} a[data-buy="pro"]`)].map((a) => a.getAttribute('href'))
+    pick('#bill-y')
+    expect(at('#plan-pro')).toEqual([YEAR('ja')])
+    expect(at('.ladder')).toEqual([MONTH('ja')])
+    pick('#bill-m')
+    expect(at('#plan-pro')).toEqual([MONTH('ja')])
   })
 })
 

@@ -136,7 +136,7 @@ const en: DetailCopy = {
           alt: 'Real clip: stepping through clash issues on the Wukang Mansion model, each one framed in see-through' },
         { h: 'Verifiable certificates with your logo',
           problem: 'Sending a client a report that looks like someone else’s tool.',
-          body: 'The certificate your client opens from a link carries your logo, on screen and in print. On the reports you download, the logo is already free.',
+          body: 'The certificate your client opens from a link carries your logo, on screen and in print. On the delivery reports, certificates and version comparisons you download, the logo is already free. On measurement reports it comes with the Project plan.',
           saved: 'Your check becomes a deliverable the client can forward.',
           alt: 'Real capture: the HTML clash report exported from the Wukang Mansion model' },
         { h: 'Heavy files opened for you',

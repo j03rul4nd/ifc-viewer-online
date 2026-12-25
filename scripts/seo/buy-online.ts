@@ -3,8 +3,10 @@
 // app's buy page. The same variable turns the app on, so on the day billing
 // opens both change together:
 //
-//   VITE_BILLING_ENABLED=true npx tsx scripts/seo/generate-pricing-pages.ts
-//   … generate-plan-pages.ts, generate-founder-pages.ts
+//   npx tsx scripts/seo/sale-pages.ts on      (off: back)
+//
+// That runs generate-pricing-pages.ts, generate-plan-pages.ts and generate-founder-pages.ts
+// with it; the build stops when they were written for the other state.
 //
 // PRICING_BUY_ONLINE does it for the static pages alone. Read from the shell
 // only, never from a .env file: a local one cannot change the committed pages.
@@ -21,6 +23,9 @@ export function buyOnline(env: Record<string, string | undefined> = process.env)
 }
 
 export const BUY_ONLINE = buyOnline()
+
+/** Says in the page which state it was written for; the build reads it (sale-pages.ts). */
+export const SALE_STAMP = `<meta name="x-billing" content="${BUY_ONLINE ? 'on' : 'off'}" />`
 
 /** The `--out` folder of this run, or null to write public/. */
 export function outDir(argv: string[] = process.argv): string | null {

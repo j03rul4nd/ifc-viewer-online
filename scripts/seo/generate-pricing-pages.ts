@@ -19,7 +19,7 @@
 //   the landing's own switch (localStorage 'lp-theme') when it was used.
 
 import { trackerJs } from './static-analytics'
-import { BUY_ONLINE, buyTerms, outDir, sharedCopy, withdrawalLink } from './buy-online'
+import { BUY_ONLINE, SALE_STAMP, buyTerms, outDir, sharedCopy, withdrawalLink } from './buy-online'
 import { JANUARY_FAQ, ON_SALE_COPY, PAY_TODAY_FAQ, before } from './pricing/on-sale-copy'
 import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { billingBuyUrl, parseBuyParams } from '../../src/lib/billing/buy'
@@ -147,12 +147,12 @@ export const BUY_COPY: Record<PricingLang, string> = {
 
 /** Pro buy links follow the monthly/yearly switch, except the ladder's: it always shows the monthly price (emitted only with BUY_ONLINE). */
 const BUY_SCRIPT = `(function(){function iv(){var y=document.getElementById('bill-y');return y&&y.checked?'year':'month'}
-function sync(){document.querySelectorAll('a[data-buy="pro"]').forEach(function(a){if(!a.closest('.ladder'))a.href='/billing/buy?plan=pro&interval='+iv()+'&go=1'})}
+function sync(){document.querySelectorAll('a[data-buy="pro"]').forEach(function(a){if(!a.closest('.ladder'))a.href=a.getAttribute('href').replace(/interval=\\w+/,'interval='+iv())})}
 document.querySelectorAll('.bill input').forEach(function(i){i.addEventListener('change',sync)});sync()})();`
 
 /** The buy page for a plan, with its choice written out: one report, or Pro with the billing period (the script follows the switch) and opens payment. */
-export function buyHref(plan: string): string {
-  return esc(plan === 'pro' ? proGoUrl('month') : billingBuyUrl(parseBuyParams(`plan=${plan}`)))
+export function buyHref(plan: string, lang: PricingLang): string {
+  return esc(plan === 'pro' ? proGoUrl('month', lang) : billingBuyUrl(parseBuyParams(`plan=${plan}`), { lang }))
 }
 
 /** Project's button: a call. */
@@ -162,7 +162,7 @@ export const callLink = (lang: PricingLang, cls = 'btn btn-quiet'): string =>
 function notifyLink(lang: PricingLang, plan: NotifyPlan, label: string, cls = 'btn btn-main'): string {
   if (BUY_ONLINE && BUYABLE.has(plan)) {
     const name = (COPY[lang].names as Record<string, string>)[plan] ?? plan
-    return `<a class="${cls.replace('btn-quiet', 'btn-main')}" href="${buyHref(plan)}" data-buy="${plan}" data-cta="buy_${plan}" rel="nofollow">${esc(fill(BUY_COPY[lang], { name }))}</a>`
+    return `<a class="${cls.replace('btn-quiet', 'btn-main')}" href="${buyHref(plan, lang)}" data-buy="${plan}" data-cta="buy_${plan}" rel="nofollow">${esc(fill(BUY_COPY[lang], { name }))}</a>`
   }
   return `<a class="${cls}" href="?plan=${plan}#notify" data-notify="${plan}" hreflang="${lang}">${esc(label)}</a>`
 }
@@ -202,7 +202,7 @@ function plans(lang: PricingLang): string {
       <p class="vat-note" data-vat>${esc(p.vat)}</p>
       <div class="cards">${CARD_PLANS.map((pl) => card(lang, pl)).join('')}
       </div>
-${!founderOfferOpen() ? '' : `      <p class="founder" data-founder>${esc(fill(c.price.founder, { n: PRICES.founder.discountPct, t: PRICES.founder.customers, m: PRICES.founder.months }))} <a href="${founderPath(lang)}" data-cta="founder_page">${esc(BUY_ONLINE ? FOUNDER_BUY[lang].label : FOUNDER_COPY[lang].more)}</a>${BUY_ONLINE ? ` · <a href="${esc(proGoUrl('year'))}" data-cta="founder_buy" rel="nofollow">${esc(FOUNDER_BUY[lang].cta)}</a>` : ''}</p>
+${!founderOfferOpen() ? '' : `      <p class="founder" data-founder>${esc(fill(c.price.founder, { n: PRICES.founder.discountPct, t: PRICES.founder.customers, m: PRICES.founder.months }))} <a href="${founderPath(lang)}" data-cta="founder_page">${esc(BUY_ONLINE ? FOUNDER_BUY[lang].label : FOUNDER_COPY[lang].more)}</a>${BUY_ONLINE ? ` · <a href="${esc(proGoUrl('year', lang))}" data-cta="founder_buy" rel="nofollow">${esc(FOUNDER_BUY[lang].cta)}</a>` : ''}</p>
 `}      <p class="soft-ask">${esc(BUY_ONLINE ? ON_SALE_COPY[lang].softAsk : FUNNEL_COPY[lang].softAsk)}</p>
     </section>`
 }
@@ -483,6 +483,7 @@ export function renderPricingPage(lang: PricingLang): string {
   <title>${esc(c.meta.title)}</title>
   <meta name="description" content="${esc(description)}" />
   <meta name="robots" content="index, follow" />
+  ${SALE_STAMP}
   <meta name="color-scheme" content="dark light" />
   <link rel="canonical" href="${url}" />
 ${alternates}

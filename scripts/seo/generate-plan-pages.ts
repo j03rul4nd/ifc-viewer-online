@@ -22,7 +22,7 @@ import { COPY } from './pricing/pricing-i18n'
 import { isoCss, isoFigure, PLAN_EXPLAINERS } from './pricing/iso-explainers'
 import { DETAIL_COPY, DETAIL_PLANS, type DetailPlan } from './pricing/plan-detail-copy'
 import { BUY_COPY, PAGE_CSS, buyHref, callLink, esc, eur, CLOCK, LOGO, SUN, MOON } from './generate-pricing-pages'
-import { BUY_ONLINE, conversionLimits, outDir, sharedCopy, buyTerms, withdrawalLink } from './buy-online'
+import { BUY_ONLINE, SALE_STAMP, conversionLimits, outDir, sharedCopy, buyTerms, withdrawalLink } from './buy-online'
 import { trackerJs } from './static-analytics'
 import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { withSiteHeader } from './landing-chrome'
@@ -120,9 +120,9 @@ function cta(lang: PricingLang, plan: DetailPlan): { buttons: string; h: string;
     }
   }
   const buy = fill(BUY_COPY[lang], v)
-  const main = `<a class="btn btn-main" href="${buyHref(plan)}" data-cta="buy_${plan}" rel="nofollow">${esc(buy)}</a>`
+  const main = `<a class="btn btn-main" href="${buyHref(plan, lang)}" data-cta="buy_${plan}" rel="nofollow">${esc(buy)}</a>`
   const yearly = plan === 'pro'
-    ? `<a class="btn btn-quiet" href="${esc(proGoUrl('year'))}" data-cta="buy_pro_year" rel="nofollow">${esc(shared.yearly.replace('{{amount}}', eur(lang, PRICES.pro.yearly)))}</a>` : ''
+    ? `<a class="btn btn-quiet" href="${esc(proGoUrl('year', lang))}" data-cta="buy_pro_year" rel="nofollow">${esc(shared.yearly.replace('{{amount}}', eur(lang, PRICES.pro.yearly)))}</a>` : ''
   return { buttons: main + yearly, h: buy, sub: plan === 'pro' ? `${shared.noAccount} ${shared.secure}` : shared.secureOnce, onSale: true }
 }
 
@@ -209,6 +209,7 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}" />
   <meta name="robots" content="index, follow" />
+  ${SALE_STAMP}
   <meta name="color-scheme" content="dark light" />
   <link rel="canonical" href="${url}" />
 ${alternates}

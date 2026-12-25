@@ -429,9 +429,9 @@
   },
   "offer": {
     "logo": "Envia el pròxim amb el logo de la teva empresa.",
-    "cta": "Veure Project",
+    "cta": "Veure Projecte",
     "dismiss": "Tancar",
-    "price": "Project, {{price}} al mes per empresa.",
-    "soon": "Project obre al gener."
+    "price": "Projecte, {{price}} al mes per empresa.",
+    "soon": "El pla Projecte obre al gener."
   }
 }
