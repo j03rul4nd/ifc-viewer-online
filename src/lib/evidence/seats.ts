@@ -20,6 +20,8 @@ export interface Seat {
   with: Delivery | null
   position: Position | null
   standing: Standing
+  /** What was said is of a version that nobody can read any more: it is not known if this one is written the same way. */
+  blind?: true
   lost: NonNullable<SiteModel['fit']>['lost']
   /** All of it moved since the version before, and with that one nothing was wrong: it is the one to put back. `back`: what takes it there. */
   strayed?: { since: Delivery; back: Placing }
@@ -58,7 +60,7 @@ export function seatsOf(versions: readonly Delivery[], raw: ReadonlyMap<string, 
     const then = rest.map((j) => fitOf(put[j]!, there)); if (then.some((f) => f.say === 'fits') || !then.some(against)) strayed.set(i, { since, back })
   }
   if (strayed.size && strayed.size < has.length) { put = put.map((f, i) => (f && strayed.has(i) ? { ...f, strayed: true } : f)); all = look() } else strayed.clear()
-  const seats = versions.map((d, i): Seat => { const k = has.indexOf(i), fit = all && k >= 0 ? all.each[k] : null; return { d, fit, with: fit && fit.with >= 0 ? versions[has[fit.with]] : null, position: positions.get(streamOf(d)) ?? null, standing: standing[i], lost: files[i]?.lost ?? [], ...(strayed.has(i) ? { strayed: strayed.get(i)! } : {}) } })
+  const seats = versions.map((d, i): Seat => { const k = has.indexOf(i), fit = all && k >= 0 ? all.each[k] : null; return { d, fit, with: fit && fit.with >= 0 ? versions[has[fit.with]] : null, position: positions.get(streamOf(d)) ?? null, standing: standing[i], ...(standing[i] === 'ask' && !fileOf(kept.get(positions.get(streamOf(d))!.from)) ? { blind: true as const } : {}), lost: files[i]?.lost ?? [], ...(strayed.has(i) ? { strayed: strayed.get(i)! } : {}) } })
   return { seats, moves, got }
 }
 
@@ -79,7 +81,11 @@ export async function seatsNow(project: Project, versions: readonly Delivery[], 
   const { rows } = await placesOf(project.id), positions = positionsOf(rows as Row[]), raw = new Map<string, SiteModel | NoModel>()
   for (const d of versions) { const m = read ? await read(d) : await siteModelKept(d.id).catch(() => null); if (m) raw.set(d.id, m) }
   const kept = new Map<string, SiteModel | null>()
-  for (const id of saidOf(versions, positions)) kept.set(id, await siteModelKept(id).catch(() => null))
+  for (const id of saidOf(versions, positions)) {
+    let m = await siteModelKept(id).catch(() => null), d = m?.fit || !read ? undefined : project.deliveries.find((x) => x.id === id)
+    if (d) { const got = await read!(d).catch(() => null); if (got && typeof got === 'object') m = got }
+    kept.set(id, m)
+  }
   const seated = seatsOf(versions, raw, positions, kept), before = suspects(project, seated); if (!before.size) return seated
   for (const b of before.values()) { let m = kept.get(b.id) ?? await siteModelKept(b.id).catch(() => null); if (!m?.fit && read) { const got = await read(b); m = typeof got === 'object' ? got : null } kept.set(b.id, m) }
   return seatsOf(versions, raw, positions, kept, true, before)

@@ -30,9 +30,9 @@ const FAR = 20
 const MAX_STILL = 5
 
 export function measure({ d: own, stream, now, old }: Arrived, others: readonly OtherSide[], onProgress: (f: number) => void = () => {}, /** What open issues say that was lost: looked at one by one, whatever changed. */ waiting: readonly Lost[] = []): Measured {
-  const { pairs, whole, nowBox, oldBox } = pairUp(old, now), back = whole?.by ?? [0, 0, 0]
+  const { pairs, whole, slip: back, nowBox, oldBox } = pairUp(old, now)
   // The version before, taken to where this one is: what is left is what changed besides.
-  const before: ReadFile = whole ? { ...old, origins: old.origins.map((v, i) => v + back[i % 3]) } : old
+  const before: ReadFile = back.some(Boolean) ? { ...old, origins: old.origins.map((v, i) => v + back[i % 3]) } : old
   const files = [{ d: own, stream, file: now }, { d: own, stream, file: before }, ...others]
   const { origin, positions, offsets, from } = together(files), n = offsets.length - 1, boxes = elementBoxes(positions, offsets)
   const all: Tested[] = files.flatMap((s, k) => s.file.elements.map((x, i) => ({ ...x, d: s.d, stream: s.stream, box: boxes.subarray((from[k] + i) * 6, (from[k] + i) * 6 + 6) })))

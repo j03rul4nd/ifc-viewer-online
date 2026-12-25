@@ -430,6 +430,7 @@ function familyNow(family: string, ctx: Ctx): string {
 
 /** Two lines about the same thing written at the same time by two people or in two tabs: both stay, and the screen says that there were two. */
 export const atOnce = (d: Decision, log: readonly Decision[], within = 60_000): Decision[] => {
-  const slots = new Set(d.prints.map((p) => JSON.stringify(p.k === 'problem' ? p.key : [p.a.s, p.a.g, p.b.s, p.b.g])))
-  return liveOf(log).filter((x) => x.id !== d.id && x.at !== d.at && x.what !== 'undo' && Math.abs(Date.parse(x.at) - Date.parse(d.at)) <= within && (x.what !== d.what || x.by !== d.by || x.why !== d.why) && x.prints.some((p) => slots.has(JSON.stringify(p.k === 'problem' ? p.key : [p.a.s, p.a.g, p.b.s, p.b.g])))).sort(byTime)
+  // A problem of the file has the same key in every model: it is of the discipline it was said in.
+  const slot = (x: Decision, p: Print): string => JSON.stringify(p.k === 'problem' ? [x.stream, p.key] : [p.a.s, p.a.g, p.b.s, p.b.g]), slots = new Set(d.prints.map((p) => slot(d, p)))
+  return liveOf(log).filter((x) => x.id !== d.id && x.at !== d.at && x.what !== 'undo' && Math.abs(Date.parse(x.at) - Date.parse(d.at)) <= within && (x.what !== d.what || x.by !== d.by || x.why !== d.why) && x.prints.some((p) => slots.has(slot(x, p)))).sort(byTime)
 }

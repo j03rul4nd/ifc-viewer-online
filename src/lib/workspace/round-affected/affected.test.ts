@@ -127,3 +127,13 @@ describe('the rest', () => {
     expect(it(4, 1)).toEqual([{ stream: 'P', broke: 4, solved: 1 }]); expect(it(2, 0)).toEqual([]); expect(it(7, 2)).toEqual([]); expect(it(9, 0, { by: [1, 0, 0], n: 9 })).toEqual([])
   })
 })
+
+it('a model put in its place by hand is some millimetres off: nothing of it changed, and nobody is affected', () => {
+  const row = (d: V3): Thing[] => [...Array.from({ length: 12 }, (_, i): Thing => ({ g: `w${i}`, bits: [[[i * 7 + d[0], d[1], d[2]], [6, 3, 0.2]]] })), { ...wall(), bits: wall().bits.map(([p, s]): Bit => [[p[0] + d[0], p[1] + d[1], p[2] + 8 + d[2]], s]) }]
+  const pipes = [{ ...pipe('a', 2.12, 2.12), bits: [[[2.07, 2.07, 7], [0.1, 0.1, 2]]] as Bit[] }, beam('b', 3, -2, 0.0005)]
+  const m = look(row([0, 0, 0]), row([-0.002, 0, 0.001]), pipes)
+  expect([m.items, m.changed, m.whole]).toEqual([[], 0, undefined])
+  // One of them did move, besides.
+  const now = row([-0.002, 0, 0]); now[12] = { ...now[12], bits: now[12].bits.map(([p, s]): Bit => [[p[0] + 0.2, p[1], p[2]], s]) }
+  expect(said(look(row([0, 0, 0]), now, pipes))).toEqual(['a hole>cross wall'])
+})

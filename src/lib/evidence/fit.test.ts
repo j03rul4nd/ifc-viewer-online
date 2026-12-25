@@ -47,6 +47,12 @@ describe('a second file of the same building', () => {
     expect(fitOf(ARC, MEP)).toEqual({ say: 'unknown', move: null, proofs: ['floors', 'turn'], likely: true })
     expect(fitOf(ARC, put(MEP, { ...N, turnDeg: 12 }))).toMatchObject({ say: 'turned', move: null, turn: 12 }); expect(fitOf(ARC, put(MEP, { ...N, dx: 900 }))).toMatchObject({ say: 'apart', move: null })
   })
+  it('a building away, with only its lines in common: it is found too, and never one that has nothing in common', () => {
+    // Its posts are not drawn in the other: only walls say it.
+    const W = fileOf(walls(H)), now = put(W, { ...N, dx: 1000, dy: 663 }), f = fitOf(ARC, now)
+    expect(f.say).toBe('apart'); undoes(W, now, f.move)
+    const far = put(fileOf([mark('wall', 5, 0, 1.4, 10, 0.2, 2.8), mark('wall', 5, 7.3, 1.4, 10, 0.2, 2.8)]), { ...N, dx: 1200 }); expect(fitOf(ARC, far).move ?? null).toBeNull()
+  })
   it('one in the coordinates of the map and the other around its zero, that says where it is', () => {
     const arc = { ...fileOf(walls(H)), said: { ...SAID, mapConversion: { eastings: 431250, northings: 4582100, height: 0, xAxisAbscissa: Math.cos(0.3), xAxisOrdinate: Math.sin(0.3), scale: 1, crs: 'EPSG:25831' } } }, mep = put(MEP, { ...N, dx: 431250, dy: 4582100, turnDeg: (0.3 * 180) / Math.PI }), f = fitOf(arc, mep)
     expect([f.say, f.proofs]).toEqual(['apart', ['said']]); const [x, y] = placed(f.move!, ...placed({ ...N, dx: 431250, dy: 4582100, turnDeg: (0.3 * 180) / Math.PI }, 5, 7)); expect([x, y]).toEqual([expect.closeTo(5, 2), expect.closeTo(7, 2)])

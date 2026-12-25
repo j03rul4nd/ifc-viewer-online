@@ -48,6 +48,12 @@ describe('one of them moved whole since the version before', () => {
   it('once it is put back it fits, and what it was is not said any more', () => {
     const s = seat({ A: [ARC, put(ARC, { dz: 120.5 })], S: [STR] }, [{ ...N, stream: 'A', from: 'A2', why: 'x', dz: -120.5 }]); expect(s.say).toEqual({ A2: 'fits', S1: 'measure' }); expect(at(s, 'A2').strayed).toBeUndefined()
   })
+  it('said of a version that nobody can read any more: it is not said that the new one is written in another way', () => {
+    const project = { deliveries: [d('A', 1), d('S', 1), d('S', 2)] } as unknown as Project, raw = new Map([['A1', model(ARC)], ['S2', model(put(STR, { dx: 3 }))]]), said = new Map([['S', { ...N, stream: 'S', from: 'S1', why: 'by-hand', dx: 7 } as Position]])
+    const of = (kept: Map<string, SiteModel | null>): Seated['seats'][number] => at(seatsOf([d('A', 1), d('S', 2)], raw, said, kept, true, suspects(project, { seats: [] })), 'S2')
+    expect([of(new Map([['S1', null]])).standing, of(new Map([['S1', null]])).blind]).toEqual(['ask', true])
+    const known = of(new Map([['S1', model(put(STR, { dx: -7 }))]])); expect([known.standing, known.blind]).toEqual(['ask', undefined])
+  })
   it('a version that only changed is not one that moved', () => { expect(strayOf(ARC, { ...ARC, marks: ARC.marks.slice(9) })).toBeNull(); expect(strayOf(MEP, { ...MEP, box: [-0.2, -0.2, 0, 28.6, 25, 12.8] })).toBeNull() })
   it('pipes have no walls to compare: the sides of what is built say it', () => { expect(strayOf(MEP, put(MEP, { dx: 3, dz: 120.5 }))).toMatchObject({ dx: -3, dy: 0, dz: -120.5, turnDeg: 0 }) })
 })

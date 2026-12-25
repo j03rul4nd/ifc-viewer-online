@@ -49,11 +49,12 @@ export default function CreateIssues({ run, causes, texts, sides, issues, onScre
     setBusy('')
     if (made) onDone(made); else setFailed(true)
   }
-  const tall = '!h-[44px] sm:!h-[34px]'
+  const tall = '!h-[44px] sm:!h-[34px]', can = !busy && !!me.trim() && (!single || !!title.trim())
   return (
     <Dialog title={single ? c('Create issue') : c('Create {{n}} issues', { n: fmtInt(causes.length) })} onClose={close}
-      footer={<><Quiet className={tall} onClick={close}>{saved.current ? r('Close') : tt('Cancel')}</Quiet><Primary className={tall} disabled={!!busy || !me.trim() || (!!single && !title.trim())} onClick={() => void create()}>{busy || (single ? c('Create issue') : c('Create {{n}} issues', { n: fmtInt(causes.length) }))}</Primary></>}>
-      <div className="flex flex-col gap-4 [&_input]:h-[44px] sm:[&_input]:h-[34px]" data-testid="clash-issue">
+      footer={<><Quiet className={tall} onClick={close}>{saved.current ? r('Close') : tt('Cancel')}</Quiet><Primary className={tall} disabled={!can} onClick={() => void create()}>{busy || (single ? c('Create issue') : c('Create {{n}} issues', { n: fmtInt(causes.length) }))}</Primary></>}>
+      <div className="flex flex-col gap-4 [&_input]:h-[44px] sm:[&_input]:h-[34px]" data-testid="clash-issue"
+        onKeyDown={(e) => { if (e.key === 'Enter' && !e.defaultPrevented && !e.nativeEvent.isComposing && e.target instanceof HTMLInputElement && can) { e.preventDefault(); void create() } }}>
         {failed && <p role="alert" className="text-[13px] text-[var(--danger)]">{r('It could not be saved. Nothing changed.')}</p>}
         <AssigneeField value={assignee} people={people(issues, me)} onChange={setAssignee} tt={tt} />
         {asked && <PersonField me={me} setMe={setMe} />}
