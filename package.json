@@ -95,6 +95,7 @@
     "i18next-resources-to-backend": "^1.2.1",
     "laz-perf": "^0.0.7",
     "leaflet": "^1.9.4",
+    "libheif-js": "1.23.7",
     "lucide-react": "^0.469.0",
     "mediabunny": "1.59.0",
     "ogl": "^1.0.11",

@@ -1,0 +1,20 @@
+libheif, with libde265
+======================
+
+IFC Viewer Online uses these two files to show the photos of an iPhone in
+browsers that do not open them. They are downloaded only then.
+
+  libheif.js, libheif.wasm   version 1.23.7, exactly as in the npm package
+                             libheif-js 1.23.7 (folder libheif-wasm)
+
+libheif and libde265 are by Dirk Farin and struktur AG, and are distributed
+under the GNU Lesser General Public License, version 3. The whole text is in
+LICENSE.txt, beside this file.
+
+Source code
+  libheif       https://github.com/strukturag/libheif
+  libde265      https://github.com/strukturag/libde265
+  libheif-js    https://github.com/catdad-experiments/libheif-js
+
+They are apart from the code of IFC Viewer Online, which does not change them:
+you can put your own build of the library in the place of these two files.
