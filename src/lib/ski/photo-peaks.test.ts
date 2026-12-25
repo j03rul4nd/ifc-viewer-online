@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import { readExifGps, segmentSky, parsePeaksGeoJson, parseOverpassPeaks, labelPeaks, bearingDistance } from './photo-peaks'
 
@@ -31,9 +32,11 @@ describe('readExifGps', () => {
       expect(r.gps.headingDeg).toBe(135)
     }
   })
-  it('flags HEIC and non-JPEG', () => {
-    expect(readExifGps(new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112, 104, 101, 105, 99]))).toEqual({ ok: false, reason: 'heic' })
-    expect(readExifGps(new Uint8Array([1, 2, 3, 4]))).toEqual({ ok: false, reason: 'not-jpeg' })
+  it('reads the place of an iPhone photo, and says when it is not a photo', () => {
+    const heic = readExifGps(new Uint8Array(readFileSync('src/lib/photos/fixtures/turned.heic')))
+    expect(heic).toMatchObject({ ok: true, gps: { lat: expect.closeTo(41.4036, 4), lon: expect.closeTo(2.1744, 4) } })
+    expect(readExifGps(new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112, 104, 101, 105, 99]))).toEqual({ ok: false, reason: 'no-gps' })
+    expect(readExifGps(new Uint8Array([1, 2, 3, 4]))).toEqual({ ok: false, reason: 'not-photo' })
   })
 })
 

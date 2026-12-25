@@ -13,7 +13,7 @@
     "ifc": "IFC 模型"
   },
   "hints": {
-    "photo": "来自照片、文件或相机。支持 iPhone HEIC。",
+    "photo": "来自照片、文件或相机。iPhone 照片也可以。",
     "video": "MP4 或 iPhone MOV。在场景中的屏幕上播放。",
     "drone": "同时添加无人机的 .SRT 文件，我们会把航线放到地图上。",
     "pointcloud": "激光扫描：E57、LAS、LAZ、COPC、PLY。",
@@ -27,7 +27,6 @@
   },
   "problem": {
     "title": "部分文件需要其他格式",
-    "heic-unsupported": "{{file}}：此浏览器无法显示 iPhone HEIC 照片。在 iPhone 上 Safari 可以打开；其他设备请导出为 JPEG（照片 → 共享 → 选项 → 兼容性最佳）。",
     "hevc-maybe": "{{file}}：iPhone MOV 通常为 HEVC，只有 Safari 能播放。若画面发黑，请将相机 → 格式设为兼容性最佳，或导出为 MP4。"
   },
   "drone": {

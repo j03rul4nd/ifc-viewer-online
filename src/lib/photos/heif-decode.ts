@@ -47,6 +47,8 @@ export function looksHeif(b: Uint8Array): boolean {
   return false
 }
 
+/** The same for every photo: 38 MB each time was what filled a phone before anybody took it back. */
+let spare = new Float32Array(0)
 /** Adds up points into a smaller picture, each one with the part of it that falls in each place. */
 class Shrink {
   readonly w: number; readonly h: number
@@ -55,7 +57,9 @@ class Shrink {
   constructor(readonly fw: number, readonly fh: number, most: number) {
     this.k = Math.max(1, Math.max(fw, fh) / most)
     this.w = Math.max(1, Math.round(fw / this.k)); this.h = Math.max(1, Math.round(fh / this.k))
-    this.sum = new Float32Array(this.w * this.h * 3)
+    const n = this.w * this.h * 3
+    if (spare.length < n) spare = new Float32Array(n)
+    this.sum = spare.subarray(0, n); this.sum.fill(0)
   }
 
   /** A square of the photo, whose first point is at x0, y0 of the whole. What falls outside is left out. */

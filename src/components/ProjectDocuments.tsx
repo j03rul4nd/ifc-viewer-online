@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { drawable, isHeicName } from '../lib/photos/heic'
 import { useDocumentStore, documentKind, opensInBrowser } from '../stores/documentStore'
 
 const KIND_GLYPH: Record<ReturnType<typeof documentKind>, string> = {
@@ -20,10 +21,15 @@ export default function ProjectDocuments() {
   const [open, setOpen] = useState(true)
   if (docs.length === 0) return null
 
-  const show = (file: File, name: string): void => {
-    const url = URL.createObjectURL(file)
-    if (opensInBrowser(name)) window.open(url, '_blank', 'noopener')
+  const show = async (file: File, name: string): Promise<void> => {
+    // The photo of an iPhone, where the browser does not open it, is drawn first. Its tab is opened at once: later it would be stopped as a pop-up.
+    const tab = isHeicName(file) ? window.open('', '_blank') : null
+    if (tab) { tab.opener = null; tab.document.title = name; tab.document.body.textContent = '…' }
+    const seen = tab ? await drawable(file).catch(() => null) : file, url = URL.createObjectURL(seen ?? file)
+    if (tab && seen) tab.location.href = url
+    else if (opensInBrowser(name) && !tab && !isHeicName(file)) window.open(url, '_blank', 'noopener')
     else {
+      tab?.close()
       const a = document.createElement('a')
       a.href = url
       a.download = name
@@ -51,7 +57,7 @@ export default function ProjectDocuments() {
                 {KIND_GLYPH[documentKind(d.name)]}
               </span>
               <button
-                onClick={() => show(d.file, d.name)}
+                onClick={() => void show(d.file, d.name)}
                 title={`${d.path} · ${opensInBrowser(d.name) ? t('scene.documents.open') : t('scene.documents.download')}`}
                 className="flex-1 min-w-0 text-left text-[11px] max-md:text-[13px] max-md:py-1.5 text-[var(--text)] hover:text-[var(--accent-text)] truncate"
               >

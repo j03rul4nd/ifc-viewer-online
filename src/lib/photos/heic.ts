@@ -38,9 +38,11 @@ let busy = 0, count = 0, quiet: ReturnType<typeof setTimeout> | undefined
 /** How long a reader with nothing to do is kept: what it has taken of the memory only comes back when it ends. */
 const KEEP_MS = 15_000
 
-/** One on a phone or a small computer. The reader itself takes little, but each photo keeps a processor busy for seconds. */
+/** One, or two where there is memory and processors for it. Each photo keeps one busy for seconds, and the page needs its own. */
 export function lanesFor(n: { hardwareConcurrency?: number; deviceMemory?: number; userAgent?: string }): number {
-  return /Android|iPhone|iPad|Mobile/i.test(n.userAgent ?? '') || (n.hardwareConcurrency ?? 2) < 6 || (n.deviceMemory ?? 8) < 4 ? 1 : 2
+  const phone = /Android|iPhone|iPad|Mobile/i.test(n.userAgent ?? ''), cores = n.hardwareConcurrency ?? 2
+  // A phone that does not say its memory may have little.
+  return cores >= (phone ? 8 : 6) && (n.deviceMemory ?? (phone ? 0 : 8)) >= (phone ? 8 : 4) ? 2 : 1
 }
 
 function next(): void {

@@ -68,7 +68,7 @@ export type FollowUpKind = 'pointcloud' | 'mesh' | 'video' | 'layers'
 export const DOCUMENT_EXTENSIONS: ReadonlySet<string> = new Set([
   '.pdf', '.doc', '.docx', '.odt', '.rtf', '.md', '.txt', '.csv',
   '.xls', '.xlsx', '.ods', '.ppt', '.pptx', '.odp',
-  '.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.tif', '.tiff', '.heic',
+  '.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.tif', '.tiff', '.heic', '.heif',
   '.dwg', '.dxf', '.rvt', '.rfa', '.nwd', '.nwc', '.skp', '.3dm', '.pln',
   '.xml', '.json', '.yaml', '.yml', '.ini', '.cfg', '.html', '.htm', '.eml', '.msg',
 ])

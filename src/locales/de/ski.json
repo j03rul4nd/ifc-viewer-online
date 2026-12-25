@@ -11,10 +11,10 @@
   },
   "peaks": {
     "open": "Gipfel in einem Foto erkennen",
-    "heic": "HEIC-Fotos werden noch nicht unterstützt. Exportiere das Foto als JPEG (Teilen → Als JPEG sichern, oder Kamera → Formate → Maximale Kompatibilität) und versuche es erneut.",
-    "noGps": "Dieses Foto hat keine GPS-Position. Nimm es mit aktivierter Ortung als JPEG auf.",
+    "cannotOpen": "Dieses Foto konnte nicht geöffnet werden. Vielleicht ist es beschädigt: Kopieren Sie es noch einmal vom Telefon.",
+    "noGps": "Dieses Foto hat keine GPS-Position. Nehmen Sie es mit aktivierter Ortung auf.",
     "noSky": "Keine klare Horizontlinie in diesem Foto gefunden.",
-    "pick": "Bergfoto wählen (JPEG mit GPS)",
+    "pick": "Bergfoto wählen (mit GPS)",
     "working": "Horizont wird gelesen…",
     "labels": "Gipfelbeschriftungen",
     "fit": "Übereinstimmung",

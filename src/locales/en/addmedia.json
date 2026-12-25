@@ -13,7 +13,7 @@
     "ifc": "IFC model"
   },
   "hints": {
-    "photo": "From Photos, Files or the camera. iPhone HEIC works.",
+    "photo": "From Photos, Files or the camera. iPhone photos too.",
     "video": "MP4 or iPhone MOV. Plays on a screen in the scene.",
     "drone": "Add the .SRT file from the drone too and we place the flight on the map.",
     "pointcloud": "Laser scans: E57, LAS, LAZ, COPC, PLY.",
@@ -27,7 +27,6 @@
   },
   "problem": {
     "title": "Some files need a different format",
-    "heic-unsupported": "{{file}}: this browser cannot show iPhone HEIC photos. On iPhone, Safari opens them; elsewhere, export as JPEG (Photos → Share → Options → Most compatible).",
     "hevc-maybe": "{{file}}: iPhone MOV clips are often HEVC, which only Safari plays. If it stays black, set Camera → Formats → Most compatible, or export as MP4."
   },
   "drone": {

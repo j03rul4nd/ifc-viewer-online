@@ -1,12 +1,12 @@
 // ─── photo-peaks ──────────────────────────────────────────────────────────────
 // PURE helpers for labelling peaks on a phone photo, browser-only:
-//   • readExifGps   — GPS, heading and 35 mm focal of a JPEG (evidence/meta).
+//   • readExifGps   — GPS, heading and 35 mm focal of a photo (evidence/meta).
 //   • segmentSky    — sky/terrain boundary per column, no ML: top-down scan,
 //                     sky = bright & bluish, boundary = first strong gradient.
 //   • parsePeaks    — GeoJSON points (name + ele) or Overpass natural=peak.
 //   • labelPeaks    — project peaks with a solved pose, keep the visible ones.
 
-import { altitude, degrees, isHeic, num, rawPhoto, text } from '../evidence/meta'
+import { altitude, degrees, num, rawPhoto, text } from '../evidence/meta'
 import { anglesToPixel, horizonAngleAt, type CameraPose, type HorizonProfile } from './skyline-match'
 
 // ── EXIF ─────────────────────────────────────────────────────────────────────
@@ -21,12 +21,11 @@ export interface ExifGps {
   hfovDeg?: number
 }
 
-export type ExifResult = { ok: true; gps: ExifGps } | { ok: false; reason: 'heic' | 'not-jpeg' | 'no-gps' }
+export type ExifResult = { ok: true; gps: ExifGps } | { ok: false; reason: 'not-photo' | 'no-gps' }
 
 export function readExifGps(b: Uint8Array): ExifResult {
-  if (isHeic(b)) return { ok: false, reason: 'heic' }
   const { kind, exif } = rawPhoto(b)
-  if (kind !== 'jpeg') return { ok: false, reason: 'not-jpeg' }
+  if (!kind) return { ok: false, reason: 'not-photo' }
   const g = exif?.gps
   let lat = degrees(g, 2), lon = degrees(g, 4)
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return { ok: false, reason: 'no-gps' }

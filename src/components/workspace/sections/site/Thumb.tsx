@@ -8,7 +8,7 @@ export function usePicture(id: string, size: Size, turn = 0): string | null | fa
   useEffect(() => {
     let live = true, made = ''
     set(null)
-    const read = (): void => void fileOf(id, size).then((b) => { if (!live) return; const was = made; made = b ? URL.createObjectURL(b) : ''; set(made || false); if (was) URL.revokeObjectURL(was) })
+    const read = (): void => void fileOf(id, size).then((b) => { if (!live) return; const was = made; made = b ? URL.createObjectURL(b) : ''; set(made || false); if (was) setTimeout(() => URL.revokeObjectURL(was), 2000) })
     read()
     const off = onPicture(id, read)
     return () => { live = false; off(); if (made) URL.revokeObjectURL(made) }
