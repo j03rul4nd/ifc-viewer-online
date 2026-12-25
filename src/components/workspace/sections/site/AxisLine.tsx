@@ -34,7 +34,7 @@ export function spanSaid(a: Axis, xy: ArrayLike<number>, t: T, lang: string, sho
   return sideSaid(a, s.to - s.from < 1 ? says(a, (s.from + s.to) / 2, lang, 1) : t('from {{a}} to {{b}}', { a: says(a, s.from, lang, 1), b: says(a, s.to, lang, 1) }), s.off, t, lang, short)
 }
 
-export default function AxisLine({ axes, chosen, onChoose, declared, hand, off = '', onEdit, not, at, onGo, lang }: { axes: readonly AxisDrawn[]; chosen: AxisDrawn | null; onChoose: (id: string) => void; /** Its file says its numbers. */ declared: boolean; /** It was drawn by a person. */ hand: boolean; /** Its numbers and its line do not agree. */ off?: string; onEdit: () => void; not: ReadonlyArray<{ name: string; why: NoAxis }>; /** What was pressed. */ at: PlanPoint | null; onGo: (p: PlanPoint) => void; lang: string }) {
+export default function AxisLine({ axes, chosen, onChoose, declared, hand = false, off = '', onEdit, not, at, onGo, lang }: { axes: readonly AxisDrawn[]; chosen: AxisDrawn | null; onChoose: (id: string) => void; /** Its file says its numbers. */ declared: boolean; /** It was drawn by a person. */ hand?: boolean; /** Its numbers and its line do not agree. */ off?: string; onEdit?: () => void; not: ReadonlyArray<{ name: string; why: NoAxis }>; /** What was pressed. */ at: PlanPoint | null; onGo: (p: PlanPoint) => void; lang: string }) {
   const { t } = useS(), [text, setText] = useState(''), [answer, setAnswer] = useState<{ said: string; ms: number[] } | null>(null)
   const go = (m: number): void => { const [x, y] = pointAt(chosen!.axis, m); setAnswer(null); onGo({ x, y }) }
   const look = (): void => {
