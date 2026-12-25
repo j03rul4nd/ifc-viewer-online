@@ -15,16 +15,16 @@ const deck = (over: Partial<Deck> = {}, x = 0): Deck => {
 describe('the garden along an elevated road', () => {
   it('hangs outside both barriers, over the edge of the deck', () => {
     const s = sinkOf()
-    expect(appendElevatedGardens(s, [deck()], () => 0)).toBe(62)
+    expect(runToEnd(appendElevatedGardens(s, [deck()], () => 0))).toBe(62)
     const p = runToEnd(s.positions.toFloat32Steps()), xs = Array.from(p).filter((_, i) => i % 3 === 0), zs = Array.from(p).filter((_, i) => i % 3 === 2)
     expect(Math.min(...xs.map(Math.abs))).toBeGreaterThan(8)
     expect(Math.max(...xs)).toBeLessThan(8.8); expect(Math.min(...xs)).toBeGreaterThan(-8.8)
     expect(Math.max(...zs)).toBeLessThan(11.6)
   })
   it('not between two decks side by side, nor on a ramp by the kerb, a footbridge or a railway', () => {
-    expect(appendElevatedGardens(sinkOf(), [deck(), deck({ ids: ['w2'] }, 16.6)], () => 0)).toBe(62)
+    expect(runToEnd(appendElevatedGardens(sinkOf(), [deck(), deck({ ids: ['w2'] }, 16.6)], () => 0))).toBe(62)
     const low = deck(); low.points.forEach((p) => { p.e = 2 })
-    expect(appendElevatedGardens(sinkOf(), [low, deck({ functional: 'railway', highway: undefined }), deck({ highway: 'residential' })], () => 0)).toBe(0)
+    expect(runToEnd(appendElevatedGardens(sinkOf(), [low, deck({ functional: 'railway', highway: undefined }), deck({ highway: 'residential' })], () => 0))).toBe(0)
   })
 })
 

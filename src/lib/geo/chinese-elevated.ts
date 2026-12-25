@@ -1,6 +1,6 @@
 // ─── chinese-elevated ─────────────────────────────────────────────────────────
 // WHAT AN ELEVATED ROAD WEARS IN A CHINESE CITY: a trough of concrete hung outside each
-// barrier for its whole length, and a hedge of roses or evergreens in it. From the street
+// barrier for its whole length, and a clipped hedge in it. From the street
 // it is the one thing that tells a ring road there from a motorway anywhere else.
 //
 // The road, its width and its levels are the solver's. The plants are SCENERY, seeded by
@@ -8,13 +8,13 @@
 
 import type { P2 } from './earthworks'
 import type { RGB, StructureSink } from './road-structures'
+import type { Steps } from './steps'
 import type { Deck } from './bridge-decks'
 import { deckWay } from './bridge-viaduct'
 import { sweep, type TrackPoint } from './bridge-sweep'
 
 const TROUGH: RGB = [0.60, 0.595, 0.57]
 const HEDGES: readonly RGB[] = [[0.115, 0.20, 0.065], [0.14, 0.235, 0.075], [0.10, 0.175, 0.07]]
-const FLOWERS: RGB = [0.46, 0.12, 0.17]
 const STEP_M = 2.6
 /** Under this it is a ramp by the kerb, metres. */
 const HIGH_M = 3.4
@@ -45,12 +45,14 @@ function besideTest(decks: ReadonlyArray<Deck>): (p: P2, e: number, own: Deck) =
 }
 
 /** The troughs and hedges of every elevated road. Returns how many pieces it hung. */
-export function appendElevatedGardens(sink: StructureSink, decks: ReadonlyArray<Deck>, liftM: (id: string) => number): number {
+export function* appendElevatedGardens(sink: StructureSink, decks: ReadonlyArray<Deck>, liftM: (id: string) => number): Steps<number> {
   const roads = decks.filter(isUrban)
   if (!roads.length) return 0
   const beside = besideTest(decks.filter((d) => d.functional === 'road'))
   let hung = 0
+  yield
   for (const d of roads) {
+    yield
     const way = deckWay(sink, d, liftM(d.ids[0]))
     for (const r of d.runs) {
       if (r.solid || r.to - r.from < 12) continue
@@ -61,9 +63,9 @@ export function appendElevatedGardens(sink: StructureSink, decks: ReadonlyArray<
         for (let i = 0; i < n; i++) {
           if (!free[i] || !free[i + 1] || hung >= MAX_PIECES) continue
           hung++
-          const pair: TrackPoint[] = [at[i], at[i + 1]], h = (j: number): number => at[i + j].half * k, s = seeded(at[i].x, at[i].y), top = 1.12 + s * 0.34
+          const pair: TrackPoint[] = [at[i], at[i + 1]], h = (j: number): number => at[i + j].half * k, s = seeded(at[i].x, at[i].y), top = 1.12 + s * 0.2
           sweep(sink, pair, (j) => [[h(j) + 0.14 * k, 0.42], [h(j) + 0.14 * k, 0.86], [h(j) + 0.52 * k, 0.86], [h(j) + 0.52 * k, 0.42]], TROUGH, { bare: [0, 1] })
-          const tone = s > 0.82 ? FLOWERS : HEDGES[Math.floor(s * 97) % 3]
+          const tone = HEDGES[Math.floor(s * 97) % 3]
           sweep(sink, pair, (j) => [[h(j) + 0.02 * k, 0.8], [h(j) + 0.1 * k, top], [h(j) + 0.44 * k, top - 0.06], [h(j) + 0.68 * k, 0.72]], tone, { bare: [3] })
         }
       }

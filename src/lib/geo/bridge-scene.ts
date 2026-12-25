@@ -109,7 +109,7 @@ function outlineSlab(sink: StructureSink, rings: P2[][], decks: ReadonlyArray<De
 export function* appendSceneDecks(sink: StructureSink, plan: BridgeDecks, liftM: (id: string) => number, rail: boolean, gardens = false): Steps<void> {
   for (const d of plan.decks) if (d.drawn) { yield* appendViaduct(sink, d, liftM(d.ids[0])); yield }
   for (const o of plan.slabs) if (o.of.some((d) => d.drawn && d.functional !== 'railway') ? !rail : rail && o.of.some((d) => d.drawn)) { outlineSlab(sink, [[...o.ring], ...o.holes.map((h) => [...h])], o.of, liftM); yield }
-  if (gardens && !rail) { appendElevatedGardens(sink, plan.decks, liftM); yield }
+  if (gardens && !rail) yield* appendElevatedGardens(sink, plan.decks, liftM)
   const m = sink.frame.mToN
   if (!rail) for (const p of plan.piers) { appendMappedPier(sink, p.ring, sink.frame.roadZ(p.e, p.g, p.ring[0].x, p.ring[0].y) / m - p.underM); yield }
   for (const g of plan.spans) if (g.drawn === !rail) {
