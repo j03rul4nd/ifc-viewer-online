@@ -385,5 +385,21 @@
     "running": "Validazione di {{fileName}} senza 3D…",
     "done": "{{fileName}} validato senza 3D: Health Score e problemi sono nel pannello.",
     "failed": "Impossibile validare anche {{fileName}}: {{reason}}"
+  },
+  "undrawn": {
+    "line": "{{total}}: {{parts}}",
+    "separator": ", ",
+    "total_one": "{{count}} elemento non ha una forma visibile",
+    "total_other": "{{count}} elementi non hanno una forma visibile",
+    "unsupported_one": "{{count}} non supportato dal visualizzatore",
+    "unsupported_other": "{{count}} non supportati dal visualizzatore",
+    "misplaced_one": "{{count}} con una posizione che non sa leggere",
+    "misplaced_other": "{{count}} con una posizione che non sa leggere",
+    "unsupportedTitle": "Forma non supportata dal visualizzatore",
+    "misplacedTitle": "Posizione che il visualizzatore non sa leggere, quindi non vengono mostrati",
+    "reveal": "Selezionalo nell’albero del modello",
+    "show": "Mostra quali",
+    "more_one": "e altri {{count}}",
+    "more_other": "e altri {{count}}"
   }
 }

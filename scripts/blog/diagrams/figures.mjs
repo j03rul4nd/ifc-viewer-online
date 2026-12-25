@@ -1,4 +1,9 @@
 // The drawings of diagram-figures.mjs: each takes its words and returns { css, body }.
+import { readFileSync } from 'node:fs'
+
+/** Written by scripts/blog/measure-ifc-size.mjs, which counts the bytes of the four files. */
+export const IFC_SIZE = JSON.parse(readFileSync(new URL('../measured/ifc-size.json', import.meta.url), 'utf8'))
+
 const RED = '#D92B2B', TEAL = '#0B7F79', INK = '#1F1E1B', LINE = '#B9AB97'
 const line = (d, c = LINE, w = 4) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`
 const svg = (s) => `<svg viewBox="0 0 1600 900" width="1600" height="900">${s}</svg>`
@@ -56,6 +61,31 @@ export const FIGURES = {
       body: `<div class="l" style="left:64px"><i style="background:${INK}"></i>${t.file}</div><div class="l" style="left:620px"><i style="background:${TEAL}"></i>${t.calc}</div><div class="card b"></div>`
         + rows.map(([p, a, b], i) => `<div class="p" style="top:${y(i) + 24}px">${p}</div>${[[a, INK, 0], [b, TEAL, 50]].map(([kg, c, dy]) => `<div class="g" style="left:270px;top:${y(i) + dy}px;width:${(kg / max) * full}px;background:${c}"></div><div class="k" style="left:${284 + (kg / max) * full}px;top:${y(i) + dy + 2}px">${n(kg)} t</div>`).join('')}<div class="d" style="top:${y(i) + 24}px">${pct(a, b)}</div>`).join('')
         + `<div class="card t" data-fit><span>${t.total.replace('{a}', n(total[0])).replace('{b}', n(total[1])).replace('{p}', pct(...total))}</span></div>`,
+    }
+  },
+  // Where the bytes of four IFC files go: one bar each, the same three parts.
+  'ifc-file-size-by-content': (t, lang) => {
+    const f = (n, d) => new Intl.NumberFormat(lang, { minimumFractionDigits: d, maximumFractionDigits: d }).format(n)
+    const gap = ['es', 'de', 'fr', 'ca'].includes(lang) ? '\u00a0' : '', unit = lang === 'fr' ? 'Mo' : 'MB'
+    const rows = ['hotel', 'apartments', 'house', 'steel'].map((id) => { const { bytes, use } = IFC_SIZE[id]; return { mb: bytes / 1e6, part: [use.geometry, use.properties, use.relations + use.rest].map((n) => n / bytes) } })
+    const colours = [TEAL, '#E08A1E', '#CFC3B2'], ink = ['#fff', INK, INK], full = 1010, y = (i) => 236 + i * 148
+    return {
+      css: `.b{left:64px;top:206px;width:1472px;height:612px}.n{position:absolute;left:100px;width:330px;height:46px;font-weight:600;font-size:34px;line-height:46px;white-space:nowrap}.m{position:absolute;left:100px;font-size:29px;color:#5d574d;line-height:38px}.g{position:absolute;height:92px;font-weight:600;font-size:36px;line-height:92px;text-align:center}.l{position:absolute;left:64px;top:138px;height:48px;display:flex;gap:52px;font-size:32px;font-weight:600;line-height:48px;white-space:nowrap}.l i{display:inline-block;width:28px;height:28px;border-radius:6px;margin-right:14px;vertical-align:-3px}`,
+      body: `<div class="l">${t.parts.map((p, k) => `<span><i style="background:${colours[k]}"></i>${p}</span>`).join('')}</div><div class="card b"></div>`
+        + rows.map((r, i) => {
+          let x = 470
+          return `<div class="n" data-fit style="top:${y(i) + 2}px"><span>${t.names[i]}</span></div><div class="m" style="top:${y(i) + 50}px">${f(r.mb, 2)} ${unit}</div>`
+            + r.part.map((p, k) => { const w = p * full, h = `<div class="g" style="left:${x}px;top:${y(i)}px;width:${w}px;background:${colours[k]};color:${ink[k]};border-radius:${k === 0 ? '8px 0 0 8px' : k === 2 ? '0 8px 8px 0' : 0}">${p >= 0.08 ? `${f(p * 100, 0)}${gap}%` : ''}</div>`; x += w; return h }).join('')
+        }).join(''),
+    }
+  },
+  // One file name in the two editions of the UK annex, field by field.
+  'iso-19650-file-name-2018-2021': (t) => {
+    const codes = ['TWR', 'ARQ', 'Z1', '03', 'M3', 'A', '0001'], W = 200, x = (i) => 64 + i * 212
+    const row = (edition, names, code, top) => `<div class="e" style="top:${top}px">${edition}</div>` + codes.map((c, i) => `<div class="card f${i === 4 ? ' on' : ''}" style="left:${x(i)}px;top:${top + 62}px;width:${W}px"><b>${i === 4 ? code : c}</b><span data-fit>${names[i]}</span></div>${i < 6 ? `<div class="h" style="left:${x(i) + W}px;top:${top + 90}px">-</div>` : ''}`).join('')
+    return {
+      css: `.e{position:absolute;left:64px;height:48px;font-weight:600;font-size:36px;line-height:48px;white-space:nowrap}.f{height:232px;text-align:center;padding:26px 8px 0}.f b{display:block;font-weight:600;font-size:62px;line-height:74px;color:${TEAL}}.f span{display:flex;align-items:center;justify-content:center;height:88px;margin-top:22px;font-weight:600;font-size:29px;line-height:1.18}.f.on{box-shadow:inset 0 0 0 5px ${RED}}.f.on b{color:${RED}}.h{position:absolute;width:12px;text-align:center;font-weight:600;font-size:44px;line-height:74px}`,
+      body: row(t.editions[0], t.names18, 'M3', 142) + row(t.editions[1], t.names21, 'M', 492),
     }
   },
 }

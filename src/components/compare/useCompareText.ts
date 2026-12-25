@@ -18,6 +18,7 @@ export function useReportText(): ReportText {
     pairing: Object.fromEntries((['project', 'guid-overlap', 'file-name', 'unmatched'] as const).map((k) => [k, t(`pairing.${k}`)])),
     idsScore: t('ids.score'), idsResolved: t('ids.resolved'), idsIntroduced: t('ids.introduced'),
     spec: t('ids.spec'), failedBefore: t('ids.failedBefore'), failedAfter: t('ids.failedAfter'),
+    idsPartial: (specs) => t('ids.partial', { specs }),
     truncated: (shown, total) => t('report.truncated', { shown, total }),
     statusLabel: { added: t('status.added'), removed: t('status.removed'), modified: t('status.modified'), unchanged: t('status.unchanged') },
     category: Object.fromEntries(CHANGE_CATEGORIES.map((k) => [k, t(`category.${k}`)])),

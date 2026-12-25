@@ -80,7 +80,7 @@
     },
     {
       "title": "Modo mapa 3D georreferenciado",
-      "body": "Coloca tu IFC sobre un mapa real con mapas base de calles, satélite y terreno 3D. Lee la georreferenciación IfcMapConversion / IfcSite automáticamente, o posiciona el modelo a mano, todo dentro de la misma escena 3D, sin clave de API y sin que los datos salgan del navegador.",
+      "body": "Coloca tu IFC sobre un mapa real con mapas base de calles, satélite y terreno 3D. Lee la georreferenciación IfcMapConversion / IfcSite automáticamente, o posiciona el modelo a mano, todo dentro de la misma escena 3D, sin clave de API, y el mapa no sube tu modelo.",
       "tip": "Mapas base reales · terreno 3D · IfcMapConversion"
     },
     {
