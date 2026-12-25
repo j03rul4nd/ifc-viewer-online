@@ -10,6 +10,7 @@ import { loadProjects } from '../../../../lib/workspace/projects/store'
 import type { SetAsked } from '../site/SetDialog'
 import { isSiteOn } from '../../../../lib/evidence/flag'
 import { openWorkspace } from '../MyChecklist'
+import { searchPlaced } from './clash/alone'
 import { session, type Line } from './session'
 
 type At = { projectId: string; deliveryId: string }
@@ -59,7 +60,7 @@ export function useViewerSet(lines: readonly Line[]): ViewerSet {
     for (const l of session.get()) if (l.result) came(l.name, l.result)
     now.current = null
     const first = [...x.got.values()][0]
-    return first ? land(x.b, x.got, loadPerson(), x.had).then(() => first.projectId, () => first.projectId) : Promise.resolve(null)
+    return first ? land(x.b, x.got, loadPerson(), x.had).then(() => { for (const l of new Map([...x.got.values()].map((y) => [y.projectId, y])).values()) searchPlaced(l.projectId, l.deliveryId); return first.projectId }, () => first.projectId) : Promise.resolve(null)
   }, [came])
   useEffect(() => { start(); addEventListener('workspace:navigate', start); return () => removeEventListener('workspace:navigate', start) }, [start])
   // None of them made a version, or the last one could not be read: nobody says that it ended.

@@ -18,6 +18,7 @@ import { useAgainEnded } from './again'
 import { leftToDecide, type Deepest, type Left } from './asks'
 import type { Affected } from '../../../../lib/workspace/round-affected/types'
 import { isSiteOn } from '../../../../lib/evidence/flag'
+import { ANY_PLACE, usePlacesTurn } from '../../../../lib/evidence/rows'
 import { lostOnly } from './clash/affected'
 import { useClashesFound } from './clash/session'
 import { isOut, loosePairs, outWith } from '../../../../lib/workspace/round-clash/place'
@@ -114,6 +115,8 @@ export interface Reads { versions: VersionRead[]; clashes: ReadonlyMap<string, C
 /** Of the projects given, the newest first. `left` over 0: there is more to come, and it is said. */
 export function useReads(projects: readonly Project[]): Reads {
   const issues = useIssues(), decided = useDecisionsChanged(), ended = useLines().filter((l) => l.state === 'done').length + useAgainEnded() + useClashesFound(), back = useRestored()
+  // A model put in another place changes what its clashes are worth, and no version has arrived.
+  const placed = usePlacesTurn(isSiteOn() ? ANY_PLACE : '')
   const [reads, setReads] = useState<Reads>(() => ({ versions: [], clashes: new Map(), left: 1, total: 0 })), whole = useRef(false)
   useEffect(() => {
     if (!issues) return
@@ -140,6 +143,6 @@ export function useReads(projects: readonly Project[]): Reads {
       if (live) { whole.current = true; setReads({ versions, clashes, left: 0, total, at: new Date(), cleared }) }
     })()
     return () => { live = false }
-  }, [projects, issues, ended, decided, back])
+  }, [projects, issues, ended, decided, back, placed])
   return reads
 }
