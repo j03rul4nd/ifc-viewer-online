@@ -15,6 +15,7 @@ import { open, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { installFastShells, shareOpening } from './engine.mjs'
 
 const require = createRequire(import.meta.url)
 
@@ -185,7 +186,9 @@ function fileReader(fd) {
 }
 
 async function convertOnce(fd, toOrigin) {
-  const { IfcImporter } = await import('@thatopen/fragments')
+  const { IfcImporter, GeomsFbUtils } = await import('@thatopen/fragments')
+  const { IfcAPI } = await import('web-ifc')
+  installFastShells(GeomsFbUtils)
   const importer = new IfcImporter()
   for (const code of Object.values(EXTRA_IMPORTER_CLASSES)) importer.classes.abstract.add(code)
   importer.webIfcSettings = { ...importer.webIfcSettings, COORDINATE_TO_ORIGIN: toOrigin }
@@ -197,10 +200,12 @@ async function convertOnce(fd, toOrigin) {
     // stdout carries the result line; the importer's chatter goes to stderr.
     console.error(...args); void orig
   }
+  const readCallback = fileReader(fd)
+  const endSharing = shareOpening(IfcAPI, readCallback)
   console.warn = watch(warn); console.log = watch(log)
   try {
-    return { binary: await importer.process({ readFromCallback: true, readCallback: fileReader(fd) }), skipped }
-  } finally { console.warn = warn; console.log = log }
+    return { binary: await importer.process({ readFromCallback: true, readCallback }), skipped }
+  } finally { endSharing(); console.warn = warn; console.log = log }
 }
 
 /** IFC file → .frag bytes, exactly as the browser converts them, reading the IFC from disk. */
