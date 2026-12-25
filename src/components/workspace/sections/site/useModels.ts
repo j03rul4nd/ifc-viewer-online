@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { positionsOf, type Position } from '../../../../lib/evidence/positions'
 import type { Row } from '../../../../lib/evidence/rows'
-import { saidOf, seatsOf, type Seat } from '../../../../lib/evidence/seats'
+import { saidOf, seatsOf, suspects, type Seat } from '../../../../lib/evidence/seats'
 import { siteModelOf, type NoModel } from '../../../../lib/evidence/site-model'
 import { siteModelKept, type SiteModel } from '../../../../lib/evidence/store'
 import { localCdeStore } from '../../../../lib/workspace/cde/store'
@@ -24,6 +24,8 @@ export interface Models {
   move(stream: string): Position | null
   seats: Seat[]
   whole: boolean
+  /** Two do not agree, and it is being looked at which of them moved: until then nobody is told to be out of place. */
+  doubt: boolean
   reading: { id: string; f: number } | null
 }
 
@@ -52,8 +54,18 @@ export function useModels(project: Project, /** Null: they are still being read.
   // The version that a correction was said of, to know if the new one is written the same way.
   const [kept, setKept] = useState<ReadonlyMap<string, SiteModel | null>>(new Map())
   useEffect(() => { let here = true; void Promise.all(olds.split(',').filter(Boolean).map(async (id) => [id, await siteModelKept(id).catch(() => null)] as const)).then((l) => { if (here) setKept(new Map(l)) }); return () => { here = false } }, [olds])
+  const ready = whole && olds.split(',').filter(Boolean).every((id) => kept.has(id)), first = useMemo(() => seatsOf(versions, raw, positions, kept, ready), [versions, raw, positions, kept, ready])
+  const before = useMemo(() => suspects(project, first), [project, first]), asked = [...before.values()].map((d) => d.id).join(), [olders, setOlders] = useState<ReadonlyMap<string, SiteModel | null>>(new Map())
+  useEffect(() => {
+    const stop = new AbortController()
+    void (async () => { for (const id of asked.split(',').filter(Boolean)) { const m = await readModel(project.deliveries.find((x) => x.id === id), { signal: stop.signal }).catch(() => null); if (stop.signal.aborted) return; setOlders((s) => new Map(s).set(id, m && typeof m === 'object' ? m : null)) } })()
+    return () => stop.abort()
+    // As above: the file of a version never changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asked])
+  const doubt = asked.split(',').filter(Boolean).some((id) => !olders.has(id))
   return useMemo(() => {
-    const ready = olds.split(',').filter(Boolean).every((id) => kept.has(id)), { seats, moves, got } = seatsOf(versions, raw, positions, kept, whole && ready)
-    return { versions, raw, got, move: (s) => moves.get(s) ?? null, seats, whole, reading }
-  }, [versions, raw, positions, kept, olds, whole, reading])
+    const { seats, moves, got } = before.size && !doubt ? seatsOf(versions, raw, positions, new Map([...olders, ...kept]), ready, before) : first
+    return { versions, raw, got, move: (s) => moves.get(s) ?? null, seats, whole, doubt, reading }
+  }, [versions, raw, positions, kept, olders, before, doubt, first, ready, whole, reading])
 }

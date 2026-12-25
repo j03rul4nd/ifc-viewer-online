@@ -250,7 +250,7 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
       )}
       {run.causes.length > shown && <button type="button" onClick={() => setShown((n) => n + PAGE * 5)} className={`min-h-[44px] sm:min-h-[36px] pr-3 text-[13px] text-[var(--accent-text)] hover:underline rounded-[6px] ${ring}`}>{r('Show more ({{n}})', { n: fmtInt(run.causes.length - shown) })}</button>}
       {chosenOnes.length > 1 && (
-        <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] md:bottom-3 z-[5] mt-3 flex flex-wrap items-center gap-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 shadow-lg">
+        <div className="sticky bottom-[calc(72px+var(--dock,0px)+env(safe-area-inset-bottom))] md:bottom-[calc(12px+var(--dock,0px))] z-[5] mt-3 flex flex-wrap items-center gap-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 shadow-lg">
           <span className="flex-1 text-[13px] tabular-nums">{c('{{n}} chosen', { n: fmtInt(chosenOnes.length) })}</span>
           <Quiet className={big} onClick={() => setPicked(new Set())}>{c('Choose none')}</Quiet>
           <Primary className={`${big} w-full md:w-auto`} onClick={() => setMaking(chosenOnes)}>{c('Create {{n}} issues', { n: fmtInt(chosenOnes.length) })}</Primary>

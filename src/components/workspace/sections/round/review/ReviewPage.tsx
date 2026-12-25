@@ -15,7 +15,7 @@ import { singleKeys } from '../../../../../lib/workspace/single-keys'
 import { loadPerson } from '../../../../../lib/workspace/projects/gate'
 import { fmtBytes, type CdeFile } from '../../../../../lib/workspace/cde/model'
 import { openWorkspace, replaceWorkspace } from '../../MyChecklist'
-import { sitePath } from '../../site/path'
+import { fitsPath } from '../../site/path'
 import { clashSaid } from '../clash/issue-words'
 import { clashes, useClashRun } from '../clash/session'
 import { useC } from '../clash/strings'
@@ -192,7 +192,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   }
   const undoLast = (): void => { if (last) void undo(last.back, last.was, last.ids.length === 1 ? last.ids[0] : '') }
   const see = (t: Tab): void => { setTab(t); setList(true) }
-  const fix = (what: NonNullable<Gap['do']>): void => { if (what === 'search') clashes.start(project, d.id); else if (what === 'seats') openWorkspace(sitePath(project.id)); else { session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`); openWorkspace(roundPath(project.id, d.id)) } }
+  const fix = (what: NonNullable<Gap['do']>): void => { if (what === 'search') clashes.start(project, d.id); else if (what === 'seats') openWorkspace(fitsPath(project.id)); else { session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`); openWorkspace(roundPath(project.id, d.id)) } }
   // Found but not read yet: for a moment it would say that nobody has looked.
   const going = job ? job.state !== 'failed' : !!found3 && review.run !== found3
   const searching = job?.state === 'failed' ? { text: w.t('The clashes could not be looked for. Close other tabs and try again.') }

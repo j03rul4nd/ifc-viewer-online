@@ -30,7 +30,7 @@ export interface Fit {
   /** Nothing is against it: it has no walls or posts to be compared, and that proof is missing. */
   likely?: boolean
 }
-export interface FitFile extends FitFacts { heights: readonly number[]; /** Somebody moved it: it does not say where the others go. */ moved?: boolean }
+export interface FitFile extends FitFacts { heights: readonly number[]; /** Somebody moved it: it does not say where the others go. */ moved?: boolean; /** All of it moved since the version before, and the others did not (./seats): neither does it. */ strayed?: boolean }
 
 /** As the check of the viewer (`ALIGN_TOL_M`), with the millimetres that a drawing has more. */
 export const FIT_M = 0.02
@@ -234,6 +234,13 @@ export function fitOf(a: FitFile, b: FitFile): Fit {
   if (turns && !turn) proofs.push('turn')
   return { say: 'unknown', move: null, proofs, ...(proofs.length >= 2 && within && said !== false && !(drawn(a) && drawn(b)) ? { likely: true } : {}), ...(off && Math.abs(off) <= FLOOR_M ? { floors: -off } : {}) }
 }
+/** Two versions of one file, the second moved as a whole: what would take it back to where the first was. Null: it was not, or it cannot be told. */
+export function strayOf(was: FitFile, now: FitFile): Placing | null {
+  const f = fitOf(was, now); if (f.move?.turnDeg || f.say === 'fits' || f.say === 'units' || !was.box || !now.box) return f.move
+  // All the sides of what is built moved the same: of pipes, that have no walls to compare, it is all there is, and it says more than their floors.
+  const by = [0, 1, 2].map((k) => was.box![k] - now.box![k]), one = by.every((v, k) => Math.abs(was.box![k + 3] - now.box![k + 3] - v) <= FIT_M) && Math.hypot(...by) > FIT_M
+  return one ? tidy({ ...NONE, dx: by[0], dy: by[1], dz: by[2] }) : f.move
+}
 /** One after the other, told as one. */
 export function andThen(p: Placing, q: Placing): Placing { const [x, y] = placed(q, p.pivot[0] + p.dx, p.pivot[1] + p.dy); return tidy({ dx: x - p.pivot[0], dy: y - p.pivot[1], dz: p.dz + q.dz, turnDeg: p.turnDeg + q.turnDeg, pivot: p.pivot }) }
 /** The same move told around the middle of the file, so that its numbers are the ones that are seen. */
@@ -251,7 +258,7 @@ export const offFloors = (f: Fit | null | undefined): number => (f?.say === 'unk
 export interface FitOne extends Fit { /** Index of the file it was looked at with; −1: it is the one the others are compared with. */ with: number }
 /** Of several files, whatever the order they come in: the biggest group that fits together, and what happens to each of the others. */
 export function fitAll(files: readonly FitFile[]): { of: number; each: FitOne[] } {
-  const order = files.map((_, i) => i).sort((p, q) => Number(!!files[p].moved) - Number(!!files[q].moved) || Number(!!sizeOf(files[p])) - Number(!!sizeOf(files[q])) || files[q].marks.length - files[p].marks.length || files[q].elements - files[p].elements || JSON.stringify(files[p].box).localeCompare(JSON.stringify(files[q].box)))
+  const order = files.map((_, i) => i).sort((p, q) => Number(!!files[p].strayed) - Number(!!files[q].strayed) || Number(!!files[p].moved) - Number(!!files[q].moved) || Number(!!sizeOf(files[p])) - Number(!!sizeOf(files[q])) || files[q].marks.length - files[p].marks.length || files[q].elements - files[p].elements || JSON.stringify(files[p].box).localeCompare(JSON.stringify(files[q].box)))
   const each: FitOne[] = files.map(() => ({ say: 'unknown', move: null, proofs: [], with: -1 }))
   if (!files.length) return { of: -1, each }
   // Every two of them, the first of the order as the one that stays.
@@ -264,7 +271,7 @@ export function fitAll(files: readonly FitFile[]): { of: number; each: FitOne[] 
   }
   // Of two groups as big, the one that the others contradict less.
   const pair = (i: number, j: number): Fit => (at(i) < at(j) ? look(i, j) : look(j, i)), odds = (g: number[]): number => order.filter((j) => !g.includes(j) && g.some((i) => !['unknown', 'fits'].includes(pair(i, j).say))).length
-  const most = Math.max(...groups.map((g) => g.length)), main = groups.filter((g) => g.length === most).map((g) => ({ g, n: groups.length > 1 ? odds(g) + (g.every((i) => files[i].moved) ? files.length : 0) : 0 })).reduce((m, x) => (x.n < m.n ? x : m)).g, of = main[0], rank = (f: Fit): number => (f.say === 'units' ? 6 : f.move ? 5 + f.proofs.length / 10 : f.say === 'unknown' ? (f.likely ? 3 : 1) + f.proofs.length / 10 : 2)
+  const most = Math.max(...groups.map((g) => g.length)), main = groups.filter((g) => g.length === most).map((g) => ({ g, n: groups.length > 1 ? odds(g) + (g.every((i) => files[i].moved) ? files.length : 0) + (g.every((i) => files[i].strayed) ? 2 * files.length : 0) : 0 })).reduce((m, x) => (x.n < m.n ? x : m)).g, of = main[0], rank = (f: Fit): number => (f.say === 'units' ? 6 : f.move ? 5 + f.proofs.length / 10 : f.say === 'unknown' ? (f.likely ? 3 : 1) + f.proofs.length / 10 : 2)
   each[of] = { say: 'fits', move: null, proofs: [], with: -1 }
   // Not in the group: the word of the one that has most to say. A file that is out too may say it, and then never the other way round.
   // First the ones that nothing is against: of two that do not agree, the one out of place is the one that is alone.

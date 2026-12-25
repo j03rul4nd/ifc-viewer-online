@@ -8,6 +8,7 @@ import { Banner, Primary, Quiet, Skeleton, Tabs, fmtInt } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
 import { isSiteOn } from '../../../../lib/evidence/flag'
 import { officialStreams } from '../../../../lib/workspace/projects/lines'
+import { trendOf } from '../../../../lib/workspace/decide/open'
 import { scopeRun } from '../../../../lib/workspace/decide/scope'
 import { fmtBytes, type CdeFile } from '../../../../lib/workspace/cde/model'
 import { latestIn, inStream, removeDelivery, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
@@ -34,7 +35,7 @@ import Stage from './Stage'
 import StaleRound from './StaleRound'
 import type { RoundViewerHandle } from './viewer/RoundViewer'
 import { firstChange, firstProblem } from './alike'
-import { changesIn, firstState, isFirst, kindCounts, noticeOf, roundPath, type Look } from './view'
+import { changesCount, changesIn, firstState, isFirst, kindCounts, landOn, noticeOf, roundPath, type Look } from './view'
 import { chainText, dayText, scaleText, stepText, whyText } from './words'
 import { useR } from './strings'
 import Amounts from './cost/Amounts'
@@ -185,9 +186,17 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
   const others = isSiteOn() && !first && officialStreams(project).length > 1, did = others && !placed ? affectedBy(searched, d.id) : null, hit = did ? new Set(did.items.map((i) => `${i.x.d}|${i.x.g || i.x.n}`)).size : 0
   const after = useKept(d), before = useKept(prev), can3d = !!after || !!before
   const tried = useRef(new Set<string>()), shooting = useRef(false), [turn, setTurn] = useState(0)
-  // Nothing new and nothing fixed in the data: what there is to look at is its clashes or, without them, what changed; not the same list as ever.
-  const [landed, setLanded] = useState(() => first || !!param('view') || !!param('show') || round.counts.new + round.counts.fixed > 0), landing = !landed && searched === undefined
-  useEffect(() => { if (landed || searched === undefined) return; setLanded(true); if (clashRun?.causes.length) setView('clashes'); else if (changesIn(round) > 0) setView('model') }, [landed, searched, clashRun, round])
+  // Nothing new and nothing fixed in the data: what is new is somewhere else (./view, landOn), and not in the same list as ever.
+  const [landed, setLanded] = useState(() => first || !!param('view') || !!param('show') || round.counts.new + round.counts.fixed > 0), landing = !landed, struck = !!did && (did.items.length > 0 || !!did.whole)
+  useEffect(() => {
+    if (landed || searched === undefined) return
+    const x = { affected: struck, clashes: !!clashRun?.causes.length, changes: changesIn(round) > 0 }
+    let live = true
+    const go = (fresh: boolean): void => { if (live) { setLanded(true); setView(landOn({ ...x, fresh })) } }
+    // Whether some is new matters only when there is something else to open on.
+    if (searched && x.clashes && x.changes && !x.affected) void trendOf(project, searched).then((t) => go(!!scopeRun(searched, t, d.id).trend?.now.some((c) => c.state === 'new'))).catch(() => go(false)); else go(false)
+    return () => { live = false }
+  }, [landed, searched, clashRun, round, struck, project, d.id])
   /** The first thing of a list: what the 3D shows until somebody chooses. */
   const firstOf = (v: View, s: RoundState): Look | null => (v === 'model' ? firstChange(round, kindCounts(round).map((k) => k.kind)) : v === 'problems' ? firstProblem(round, first ? 'all' : s) : null)
   // The 3D never shows something of another list than the one in sight.
@@ -247,9 +256,9 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
       {!isOtherModel(kept) && (toDecide === 0 || !!newerThan(project, d)) && <SendBar round={kept} project={project} d={d} quiet={own3d(view)} />}
       <div className={view === 'amounts' ? '' : 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-6'}>
         <div className="min-w-0">
-          {!!did && (did.items.length > 0 || !!did.whole) && view !== 'affected' && <AffectedLine run={searched!} a={did} onSee={() => pickView('affected')} />}
+          {struck && !landing && view !== 'affected' && <AffectedLine run={searched!} a={did!} onSee={() => pickView('affected')} />}
           <IssuesBlock round={round} label={d.label} newer={newerThan(project, d)} />
-          <div className={`[&>select]:h-[44px] ${others ? '[&_[role=tab]]:px-2' : ''}`}><Tabs label={r('What to look at')} value={view} onChange={pickView} tabs={[{ id: 'problems' as const, label: r('Problems') }, ...(first ? [] : [{ id: 'model' as const, label: r('Changes'), count: changesIn(round) || undefined }, ...(round.quantities ? [{ id: 'amounts' as const, label: s('Quantities') }] : [])]), { id: 'clashes' as const, label: r('Clashes'), count: clashRun?.causes.length || undefined }, ...(others ? [{ id: 'affected' as const, label: r('Affected'), count: hit || undefined }] : [])]} /></div>
+          <div className={`[&>select]:h-[44px] ${others ? '[&_[role=tab]]:px-2' : ''}`}><Tabs label={r('What to look at')} value={view} onChange={pickView} tabs={[{ id: 'problems' as const, label: r('Problems') }, ...(first ? [] : [{ id: 'model' as const, label: r('Changes'), count: changesCount(round) || undefined }, ...(others ? [{ id: 'affected' as const, label: r('Affected'), count: hit || undefined }] : []), ...(round.quantities ? [{ id: 'amounts' as const, label: s('Quantities') }] : [])]), { id: 'clashes' as const, label: r('Clashes'), count: clashRun?.causes.length || undefined }]} /></div>
           {view === 'problems' && first && <h2 className="mb-3 text-[16px] font-semibold">{r('Problems found: {{n}}', { n: fmtInt(STATES.reduce((n, s) => n + round.counts[s], 0)) })}</h2>}
           {view === 'problems' && !first && <div className="mb-4"><Numbers round={round} value={state} onChange={pickState} /></div>}
           {landing ? <Skeleton rows={4} /> : view === 'problems' ? <Problems key={state} round={round} state={state} chosen={look?.key ?? null} onLook={choose} /> : view === 'model' ? <Changes round={round} chosen={look?.key ?? null} onLook={choose} /> : view === 'amounts' ? <Amounts round={round} project={project} /> : view === 'affected' ? <Suspense fallback={<Skeleton rows={3} />}><AffectedTab key={d.id} project={project} d={d} slot={slot} wide={wide} /></Suspense> : <Suspense fallback={<Skeleton rows={3} />}><ClashTab key={d.id} project={project} d={d} slot={slot} wide={wide} /></Suspense>}
