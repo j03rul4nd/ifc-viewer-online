@@ -919,6 +919,7 @@
     "storeyStreet": "街道高度",
     "storeyN": "地面层以上第{{n}}层 · 约{{m}} 米",
     "hostView": "建筑",
+    "hostInside": "室内",
     "hostOpen": "打开",
     "hostWhole": "完整",
     "hostFound": "地图上的建筑会保留，并在这套住宅的高度打开：地面距人行道{{m}} 米。",

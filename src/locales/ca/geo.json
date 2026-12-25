@@ -919,6 +919,7 @@
     "storeyStreet": "A peu de carrer",
     "storeyN": "Planta {{n}} · uns {{m}} m",
     "hostView": "Edifici",
+    "hostInside": "Dins",
     "hostOpen": "Obert",
     "hostWhole": "Sencer",
     "hostFound": "L’edifici del mapa es conserva i s’obre a l’alçada del pis: terra a {{m}} m de la vorera.",

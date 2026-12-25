@@ -919,6 +919,7 @@
     "storeyStreet": "Auf Straßenhöhe",
     "storeyN": "{{n}}. Stock · etwa {{m}} m",
     "hostView": "Gebäude",
+    "hostInside": "Innen",
     "hostOpen": "Offen",
     "hostWhole": "Ganz",
     "hostFound": "Das Gebäude der Karte bleibt stehen und wird auf Höhe der Wohnung geöffnet: Boden {{m}} m über dem Gehweg.",

@@ -3858,8 +3858,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // Shared by the section tool and Cover Studio, which must not stack patches:
   // the presentation cut wins while it is up, and the section tool's fill comes
   // back when it is lifted.
+  const FLAT_CUT_FILL = '#3a3f47'
   let sectionPoche: string | null = null
   let presentationPoche: string | null = null
+  /** Models the map has cut to look into (geo/host-building). */
+  let mapPoche: string | null = null
   let appliedPoche: string | null = null
 
   function patchPocheMaterial(mat: unknown, color: string, skipTransparent: boolean): void {
@@ -3905,7 +3908,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   }
 
   function syncPoche(): void {
-    const want = presentationPoche ?? sectionPoche
+    const want = presentationPoche ?? sectionPoche ?? mapPoche
     if (want === appliedPoche) return
     clearPoche()
     if (want) applyPoche(want, presentationPoche === null)
@@ -6558,6 +6561,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           // Real plan footprints are projected from these (footprint/scene-adapter).
           getModelObjects: () => [...modelObjects.values()].map((m) => m.object),
           getModelFragments: () => [...modelObjects].map(([id, m]) => ({ id, model: m as unknown as import('./geo/footprint/scene-adapter').FragmentsGeometrySource, object: m.object })),
+          fillCuts: (ids) => { mapPoche = ids ? FLAT_CUT_FILL : null; syncPoche() },
           // One budget for the model and the map (geo/map-with-model).
           getModelLoads: () => [...modelObjects].map(([id, m]) => ({ id, ...tileLoad(m.object) })),
           getEngineBytes: () => budget.gpuBytes,

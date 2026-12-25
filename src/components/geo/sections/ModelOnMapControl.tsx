@@ -119,9 +119,11 @@ export function ModelOnMapControl() {
             >
               {storeys.map((n) => <option key={n} value={n}>{n === 0 ? t('modelOnMap.storeyStreet') : t('modelOnMap.storeyN', { n, m: storeyFloorM(n, host).toFixed(1) })}</option>)}
             </select>
+          </div>
+          <div className="flex">
             <Segmented
               label={t('modelOnMap.hostView')} value={s.hostView} onChange={s.setHostView}
-              options={[{ id: 'open', label: t('modelOnMap.hostOpen') }, { id: 'whole', label: t('modelOnMap.hostWhole') }]}
+              options={[{ id: 'inside', label: t('modelOnMap.hostInside') }, { id: 'open', label: t('modelOnMap.hostOpen') }, { id: 'whole', label: t('modelOnMap.hostWhole') }]}
             />
           </div>
           <Hint>{t('modelOnMap.hostFound', { m: floorM.toFixed(1) })} {t('modelOnMap.storeyHint')}</Hint>

@@ -919,6 +919,7 @@
     "storeyStreet": "Au niveau de la rue",
     "storeyN": "Étage {{n}} · environ {{m}} m",
     "hostView": "Immeuble",
+    "hostInside": "Dedans",
     "hostOpen": "Ouvert",
     "hostWhole": "Entier",
     "hostFound": "L’immeuble de la carte est conservé et ouvert à la hauteur de l’appartement : sol à {{m}} m du trottoir.",

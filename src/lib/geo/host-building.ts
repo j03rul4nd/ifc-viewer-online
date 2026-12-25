@@ -14,13 +14,17 @@
 
 import { outlineRemainder } from './building-parts'
 import type { ModelParts } from './model-ground'
-import type { OsmFeature } from './osm-features'
-import type { LatLonPoint } from './buildings'
+import type { LatLonPoint, OsmFeature } from './osm-features'
 
 interface P { x: number; y: number }
 
-/** What of the building over the flat is drawn. */
-export type HostView = 'open' | 'whole'
+/**
+ * What of the building over the flat is drawn: nothing, all of it, or nothing and
+ * the flat itself cut too, to look into its rooms.
+ */
+export type HostView = 'open' | 'whole' | 'inside'
+/** A plan is cut here, over the floor: through doors and windows, over tables. */
+export const INSIDE_CUT_M = 1.5
 
 /** How one piece of an opened building is drawn (building-mesh). */
 export interface HostCut {
@@ -31,6 +35,9 @@ export interface HostCut {
   footM: number
   headM: number
 }
+
+/** What is asked of a building to open it. */
+export type Openable = Pick<OsmFeature, 'id' | 'height' | 'style'> & { name?: string; ring: LatLonPoint[]; holes?: LatLonPoint[][]; host?: HostCut }
 
 /** One flat as the map sees it. */
 export interface FlatOnMap {
@@ -97,22 +104,22 @@ export function floorOf(model: ModelParts): number | null {
  * `frameOf` gives a building's plan in the same metres as the flat, the ground it
  * stands on (elevation) and the flat's floor and top over that ground.
  */
-export function openHosts(
-  features: ReadonlyArray<OsmFeature>, flats: ReadonlyArray<FlatOnMap>, view: HostView,
-  frameOf: (f: OsmFeature, flat: FlatOnMap) => { ring: P[]; holes: P[][]; groundM: number; floorM: number; topM: number },
+export function openHosts<T extends Openable>(
+  features: ReadonlyArray<T>, flats: ReadonlyArray<FlatOnMap>, view: HostView,
+  frameOf: (f: T, flat: FlatOnMap) => { ring: P[]; holes: P[][]; groundM: number; floorM: number; topM: number },
   toLatLon: (p: P) => LatLonPoint,
-): { features: OsmFeature[]; hosts: FlatHost[] } {
-  if (flats.length === 0) return { features: features as OsmFeature[], hosts: [] }
-  let out = features as OsmFeature[]
+): { features: T[]; hosts: FlatHost[] } {
+  if (flats.length === 0) return { features: features as T[], hosts: [] }
+  let out = features as T[]
   const hosts: FlatHost[] = []
   for (const flat of flats) {
     const plan = flat.plan.filter((r) => r.length >= 3), size = plan.reduce((a, r) => a + areaOf(r), 0)
     if (size < 4) continue
     const box = [Infinity, Infinity, -Infinity, -Infinity]
     for (const r of plan) for (const p of r) { box[0] = Math.min(box[0], p.x); box[1] = Math.min(box[1], p.y); box[2] = Math.max(box[2], p.x); box[3] = Math.max(box[3], p.y) }
-    const held = new Map<OsmFeature, { share: number; f: ReturnType<typeof frameOf> }>()
+    const held = new Map<T, { share: number; f: ReturnType<typeof frameOf> }>()
     for (const f of out) {
-      if (f.kind !== 'building' || !f.ring || f.ring.length < 3) continue
+      if (f.ring.length < 3) continue
       const fr = frameOf(f, flat)
       if (!fr.ring.some((p) => p.x >= box[0] - 60) || fr.ring.every((p) => p.x < box[0]) || fr.ring.every((p) => p.x > box[2]) || fr.ring.every((p) => p.y < box[1]) || fr.ring.every((p) => p.y > box[3])) continue
       const whole = areaOf(fr.ring) - fr.holes.reduce((a, h) => a + areaOf(h), 0)
@@ -121,7 +128,7 @@ export function openHosts(
       if (share > TOUCH_SHARE) held.set(f, { share, f: fr })
     }
     if ([...held.values()].reduce((a, h) => a + h.share, 0) < HELD_SHARE) continue
-    const next: OsmFeature[] = []
+    const next: T[] = []
     let main: { share: number; host: FlatHost } | null = null
     for (const f of out) {
       const h = held.get(f)
@@ -132,14 +139,14 @@ export function openHosts(
       if (headM <= height.minHeightM || (f.host && footM >= height.heightM - 0.3)) { next.push(f); continue }
       // A ground floor has nothing under it; the one over an archway stands on the arch.
       const foot = footM < height.minHeightM + 0.8 ? height.minHeightM : footM
-      const cut = (piece: HostCut['piece'], from: number, to: number, more: Partial<OsmFeature> = {}): void => {
+      const cut = (piece: HostCut['piece'], from: number, to: number, more: Partial<Openable> = {}): void => {
         next.push({ ...f, ...more, height: { ...height, minHeightM: from, heightM: to }, host: { piece, groundM, footM, headM } })
       }
       const flat0 = { ...f.style, roofShape: 'flat' as const, roofTagged: true, roofHeightM: 0 }
       if (foot > height.minHeightM) cut('under', height.minHeightM, foot, { style: flat0 })
       const grown = plan.map((r) => grow(r, CLEAR_M))
       for (const rest of outlineRemainder(ring, holes, grown)) {
-        cut('beside', foot, headM, { style: flat0, ring: rest.ring.map(toLatLon), holes: rest.holes.map((r) => r.map(toLatLon)) })
+        cut('beside', foot, view === 'inside' ? Math.max(foot + 0.3, Math.min(headM, floorM + INSIDE_CUT_M)) : headM, { style: flat0, ring: rest.ring.map(toLatLon), holes: rest.holes.map((r) => r.map(toLatLon)) })
       }
       if (view === 'whole' && height.heightM > headM + 0.4) cut('over', headM, height.heightM)
       if (!main || h.share > main.share) {

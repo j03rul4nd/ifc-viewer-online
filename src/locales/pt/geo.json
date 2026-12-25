@@ -919,6 +919,7 @@
     "storeyStreet": "Ao nível da rua",
     "storeyN": "Piso {{n}} · cerca de {{m}} m",
     "hostView": "Edifício",
+    "hostInside": "Dentro",
     "hostOpen": "Aberto",
     "hostWhole": "Inteiro",
     "hostFound": "O edifício do mapa mantém-se e abre-se à altura do apartamento: pavimento a {{m}} m do passeio.",

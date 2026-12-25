@@ -919,6 +919,7 @@
     "storeyStreet": "道路の高さ",
     "storeyN": "床の高さ 約{{m}} m（地上階から{{n}}つ上）",
     "hostView": "建物",
+    "hostInside": "室内",
     "hostOpen": "開く",
     "hostWhole": "全体",
     "hostFound": "地図の建物を残し、住戸の高さで開いています。床は歩道から{{m}} mです。",
