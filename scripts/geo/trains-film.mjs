@@ -16,7 +16,7 @@
  * open that many seconds for more shots, read from <plan>.next as they appear.
  *
  * --live: answers of the real feed, as saved in <dir>/train-*.json, instead of the
- * simulator's: shown as the app shows them, by its own clock.
+ * simulator's, but for shots with "simulated": true. They are shown as the app shows them, by its own clock.
  *
  * The answers are the simulator's (lib/trains/train-sim), read every 30 s of
  * film like a feed, and the note that says so stays in the picture.
@@ -104,21 +104,32 @@ try {
   }, { box, look: args.look ? String(args.look) : null })
   await page.waitForFunction(() => { const s = globalThis.__geoStore.getState(); return s.buildingsStatus === 'ready' && s.terrainStatus === 'ready' }, null, { timeout: 200_000, polling: 500 })
   if (args.subsurface) await page.evaluate((m) => globalThis.__geoSystem.setSubsurfaceMode(m), String(args.subsurface))
-  await page.evaluate(async (mode) => {
-    const { useTwinDeviceStore } = await import('/src/stores/twinDeviceStore.ts'), { trainSource } = await import('/src/lib/trains/train-feed.ts')
-    useTwinDeviceStore.getState().upsertSource(trainSource(mode, mode === 'live' ? 'Toei trains (ODPT)' : 'Trains (simulated)'))
-  }, args.live ? 'live' : 'simulated')
-  await page.waitForFunction(() => globalThis.__geoTrains?.services().length > 0, null, { timeout: 60_000, polling: 300 })
+  let mode = ''
+  const run = async (next) => {
+    if (next === mode) return
+    mode = next
+    await page.evaluate(async (mode) => {
+      const twin = (await import('/src/stores/twinDeviceStore.ts')).useTwinDeviceStore.getState(), { trainSource } = await import('/src/lib/trains/train-feed.ts')
+      globalThis.__geoTrains = undefined
+      twin.removeSource('map-trains')
+      await new Promise((r) => setTimeout(r, 500))
+      twin.upsertSource(trainSource(mode, mode === 'live' ? 'Toei trains (ODPT)' : 'Trains (simulated)'))
+    }, mode)
+    await page.waitForFunction(() => globalThis.__geoTrains?.services().length > 0, null, { timeout: 60_000, polling: 300 })
+    if (mode === 'live') await sleep(4000)
+  }
+  await run(args.live && !plan.shots[0].simulated ? 'live' : 'simulated')
   await stable(page)
   // Film time from here on.
-  await page.evaluate(async ({ at, live, ground }) => {
+  await page.evaluate(async ({ at, ground }) => {
     const [{ simulateTrainAnswer }, { trainRecords, trainSource }, { parseReadings }] = await Promise.all(
       ['/src/lib/trains/train-sim.ts', '/src/lib/trains/train-feed.ts', '/src/lib/twin/devices.ts'].map((m) => import(m)))
-    const layer = globalThis.__geoTrains, src = trainSource('simulated', 'x'), geo = globalThis.__geoSystem
+    const src = trainSource('simulated', 'x'), geo = globalThis.__geoSystem
     const mid = geo.sceneOfLatLon(ground.lat, ground.lon)
-    let asked = -1
+    let asked = -1, layer = null
     const at30 = (t) => { layer.report(trainRecords(parseReadings(simulateTrainAnswer(layer.services(), t), src, t)), t) }
-    globalThis.__film = async (t, cam, look) => {
+    globalThis.__film = async (t, cam, look, live) => {
+      if (layer !== globalThis.__geoTrains) { layer = globalThis.__geoTrains; asked = -1 }
       const now = at + t * 1000, slot = Math.floor(now / 30_000)
       if (!live) {
         layer.setClock(now)
@@ -131,13 +142,14 @@ try {
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))
       return layer.status()
     }
-  }, { at: Date.parse(plan.at), live: !!args.live, ground: box })
+  }, { at: Date.parse(plan.at), ground: box })
   if (args.report) console.log(JSON.stringify(await page.evaluate(() => globalThis.__geoTrains.services().map((s) => [s.line, s.direction, s.colour, Math.round(s.track.length), s.cars, s.stops.map((x) => Math.round(x.u))]))))
   const mix = (a, b, k) => a.map((v, i) => v + ((b ?? a)[i] - v) * k), ease = (k) => k * k * (3 - 2 * k)
   const film = async (s) => {
+    await run(args.live && !s.simulated ? 'live' : 'simulated')
     const n = s.s ? Math.round(s.s * FPS) : 1, dir = join(OUT, `${TAG}-${s.name}`)
     if (s.s) mkdirSync(dir, { recursive: true })
-    const put = (i) => { const k = n > 1 ? ease(i / (n - 1)) : 0; return page.evaluate(([t, c, l]) => globalThis.__film(t, c, l), [s.t + i / FPS, mix(s.cam[0], s.cam[1], k), mix(s.look[0], s.look[1], k)]) }
+    const put = (i) => { const k = n > 1 ? ease(i / (n - 1)) : 0; return page.evaluate(([t, c, l, live]) => globalThis.__film(t, c, l, live), [s.t + i / FPS, mix(s.cam[0], s.cam[1], k), mix(s.look[0], s.look[1], k), mode === 'live']) }
     // The map sharpens for the view: both ends of the move are seen before it starts.
     await put(n - 1); await sleep(800); await stable(page, 12_000); await put(0); await sleep(800); await stable(page, 12_000)
     const t0 = Date.now()

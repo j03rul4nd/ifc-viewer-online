@@ -100,7 +100,7 @@ export function createTrainLayer(): TrainLayer {
     },
     update(wall) {
       const now = held ?? wall, drawn: DrawnTrain[] = []
-      let reported = 0, below = 0
+      let reported = 0, below = 0, runs = false
       for (const [id, t] of trains) {
         if (now - t.seen > GONE_MS) { trains.delete(id); continue }
         const { track, dir, cars } = t.service, at = t.motion.at(now)
@@ -110,9 +110,11 @@ export function createTrainLayer(): TrainLayer {
         const seen = poses.flatMap((p, i) => (p.on && (under || !p.under) ? [{ ...p, first: i === 0, last: i === cars - 1 }] : []))
         if (seen.length === 0) { if (poses.some((p) => p.on)) below++; continue }
         if (at.reported) reported++
+        runs ||= at.v > 0
         drawn.push({ colour: t.colour, cars: seen })
       }
-      busy = drawn.length > 0
+      // All of them standing: the map may rest, and wakes with the first to leave.
+      busy = runs || drawn.length !== state.drawn
       state = { drawn: drawn.length, reported, below }
       meshes.draw(drawn)
     },
