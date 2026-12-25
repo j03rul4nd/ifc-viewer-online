@@ -240,7 +240,10 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   const twice = useMemo(() => {
     const mine = last && 'lines' in last.back ? last.back.lines.flatMap((x) => input.decisions.find((y) => y.id === x.log) ?? []) : [], other = [...new Set(mine.flatMap((x) => atOnce(x, input.decisions)))], end = mine.reduce((m, x) => (x.at > m ? x.at : m), ''), later = other.filter((x) => x.at > end)
     return later.length ? { later: true, list: later } : { later: false, list: other }
-  }, [last, input.decisions]), said2 = !twice.list.length ? '' : twice.later ? w.t('It was decided again right after, here or in another tab, and that one is the one that counts: {{list}}', { list: sayAll(twice.list) }) : w.t('It was decided twice at the same time, here or in another tab. This one, the last, is the one that counts. The other: {{list}}', { list: sayAll(twice.list) })
+  }, [last, input.decisions])
+  // The same thing given to two people by the same person in two tabs is one issue, and it has one name: the last one written.
+  const has = last?.what === 'assign' && last.who && 'lines' in last.back ? last.back.lines.flatMap((x) => live.find((i: Issue) => i.guid === x.issue?.guid) ?? []).find((i) => i.assignee && i.assignee !== last.who) : undefined
+  const said2 = has ? w.t('Right after, in another tab, it was given to {{who}}, and that is what counts.', { who: has.assignee }) : !twice.list.length ? '' : twice.later ? w.t('It was decided again right after, here or in another tab, and that one is the one that counts: {{list}}', { list: sayAll(twice.list) }) : w.t('It was decided twice at the same time, here or in another tab. This one, the last, is the one that counts. The other: {{list}}', { list: sayAll(twice.list) })
 
   // ── What is proposed ──────────────────────────────────────────────────────
   const place = (stream: string): string => chainText(r, project, { stream }), names = useMemo(() => people(live.filter((x) => x.projectId === project.id && x.assignee), loadPerson()), [live, project.id])

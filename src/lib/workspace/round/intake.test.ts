@@ -65,6 +65,15 @@ describe('where it goes', () => {
     expect(why({ projectGid: null, projectName: 'School' })).toEqual(['only-project'])
     expect(why({ projectGid: 'g2' }, 'LAN.ifc', make('Casa del muro', [['a.ifc', {}]]))).toEqual(['only-project'])
   })
+  it('a house copied to make the next one: its elements do not say that it is the same', () => {
+    const p = make('Casa del muro', [['CASA-IVO-ZZ-XX-M3-A-0001-P01.ifc', { gid: 'g1' }]]), known = new Map([[last(p), new Set(ids('n'))]]), of = (name: string, gid: string | null, projectName = 'Casa gemela'): unknown => { const r = proposeIntake([p], file(name, { projectGid: gid, projectName }), known); return r.kind === 'ask' ? r.candidates[0].reasons : r.kind }
+    expect(of('OTRA-IVO-ZZ-XX-M3-A-0001-P01.ifc', 'g2')).toEqual(['same-elements', 'copied'])
+    // Its own code, its own IfcProject, or one that cannot be looked at: it is the next version, as always.
+    expect([of('CASA-IVO-ZZ-XX-M3-A-0001-P02.ifc', 'g2'), of('OTRA-IVO-ZZ-XX-M3-A-0001-P01.ifc', 'g1'), of('OTRA-IVO-ZZ-XX-M3-A-0001-P01.ifc', null), of('muro final.ifc', 'g2')]).toEqual(['sure', 'sure', 'sure', 'sure'])
+    // Once the new one exists, its other models go to it and nobody asks.
+    const q = make('OTRA', [['OTRA-IVO-ZZ-XX-M3-A-0001-P01.ifc', { gid: 'g2' }]]), both = new Map([...known, [last(q), new Set(ids('n'))]])
+    expect(picked(proposeIntake([p, q], file('OTRA-IVO-ZZ-XX-M3-A-0001-P02.ifc', { projectGid: 'g2' }), both))).toEqual(['sure', q.id, '', false, 'v2'])
+  })
   it('the first file does not say its discipline: another one can still come in', () => {
     const p = make('Oficinas', [['Oficinas.ifc', {}]]), r = proposeIntake([p], file('Oficinas-EST.ifc'))
     expect(picked(r)).toEqual(['ask', `${p.id}/S`, `${p.id}/`])
