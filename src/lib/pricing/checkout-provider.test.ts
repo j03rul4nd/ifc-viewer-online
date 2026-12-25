@@ -9,7 +9,7 @@ const team: CheckoutItem = { kind: 'plan', plan: 'team', period: 'monthly' }
 const firm = { country: 'ES', business: true, companyName: ' Estudio Norte ' }
 const pack: CheckoutItem = { kind: 'pack', pack: 'pack_5' }
 
-function deps(over: Partial<LiveCheckoutDeps> = {}): LiveCheckoutDeps & { redirect: ReturnType<typeof vi.fn>; createCheckout: ReturnType<typeof vi.fn> } {
+function deps(over: Partial<Record<keyof LiveCheckoutDeps, unknown>> = {}): LiveCheckoutDeps & { redirect: ReturnType<typeof vi.fn>; createCheckout: ReturnType<typeof vi.fn> } {
   return {
     getToken: async () => 'tok',
     createCheckout: vi.fn(async () => ({ ok: true as const, value: { url: 'https://checkout.stripe.com/x' } })),
