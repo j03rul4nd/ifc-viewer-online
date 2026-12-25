@@ -52,6 +52,10 @@
     "undone": "Desfeito: {{description}}",
     "redone": "Refeito: {{description}}"
   },
+  "isolate": {
+    "noShape": "Nada para isolar: nem o elemento nem o que ele contém têm forma 3D neste arquivo.",
+    "modelHidden": "O modelo a que pertence está oculto. Mostre primeiro esse modelo e depois isole."
+  },
   "tree": {
     "notInTree": "Este elemento não está na árvore espacial, nem nada acima dele.",
     "revealedHost": "Não está na árvore por si só. Mostrado aquilo de que faz parte: «{{name}}»."

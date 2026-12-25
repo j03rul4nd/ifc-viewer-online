@@ -28,7 +28,7 @@ const pt: LangPack = {
       ],
       image: { file: 'delivery-control-report-verified.jpg', alt: 'Relatório de entrega verificado contra um pacote de requisitos', caption: 'O que o subempreiteiro lhe devolve. Captura real, não uma maquete.' },
       close: [
-        'O modelo nunca sai do computador deles. Ninguém carrega nada, por isso não há conversa com a informática.',
+        'A verificação corre no computador deles e não carrega o modelo, por isso não há conversa com a informática.',
         'O que ainda não existe é a parte alojada: um link de receção para todas as entregas, histórico por projeto e aviso quando chega uma versão nova. Está em acesso antecipado e não está à venda. Escrevo uma vez quando abrir.',
       ],
       ps: 'P.S. Que entregas continuam a chegar mal, e de quem? Estou a decidir o que construir a seguir com as respostas.',
@@ -92,7 +92,7 @@ const pt: LangPack = {
       ],
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score com um problema destacado no modelo', caption: 'Clique num problema e ele acende-se no modelo. Captura real.' },
       close: [
-        'A pontuação vem de 45 regras que correm no seu navegador. O ficheiro nunca é carregado.',
+        'A pontuação vem de 45 regras que correm no seu navegador. A verificação não carrega o ficheiro.',
         'O relatório pago acrescenta um documento assinado para o cliente, a verificação contra os seus próprios requisitos e um histórico por entrega. Está em acesso antecipado e não está à venda. Escrevo uma vez quando abrir.',
       ],
       ps: 'P.S. Para quem verifica modelos: um cliente, um BEP, o seu próprio controlo de qualidade? Muda as regras que importam.',
@@ -132,7 +132,7 @@ const pt: LangPack = {
       ],
       image: { file: 'clash-detection-coordination-report.jpg', alt: 'Relatório de coordenação exportado do visualizador', caption: 'Um relatório de coordenação, exportado num clique.' },
       close: [
-        'Tudo corre no seu navegador. Os seus ficheiros nunca são carregados.',
+        'Tudo corre no seu navegador. Os seus ficheiros não são carregados, a não ser que o escolha.',
         'O Pro está em acesso antecipado e não está à venda. Escrevo uma vez quando abrir, com as condições de fundador.',
       ],
       ps: 'P.S. O que o faria pagar por isto amanhã? Uma frase chega.',
@@ -143,7 +143,7 @@ const pt: LangPack = {
       open: [
         'Obrigado por entrar e reservar o Pro. É dos primeiros, e digo-o literalmente.',
         'Deixe-me ser claro sobre o que a conta faz hoje, porque quase nenhum email destes o é.',
-        'Guarda o que escolher guardar: perfis de regras e certificados. E agora cada projeto tem o seu histórico de Health Score na sua conta, que o acompanha em qualquer dispositivo. Os seus ficheiros nunca são carregados; só as pontuações.',
+        'Guarda o que escolher guardar: perfis de regras e certificados. E agora cada projeto tem o seu histórico de Health Score na sua conta, que o acompanha em qualquer dispositivo. O histórico guarda só as pontuações; os seus ficheiros não são carregados, a não ser que o escolha.',
       ],
       photo: { file: 'joel-kibune.jpg', caption: 'Kibune, Quioto, janeiro de 2025. Há subidas que se fazem melhor devagar.' },
       stepsTitle: 'Por onde eu começaria:',
@@ -154,7 +154,7 @@ const pt: LangPack = {
       ],
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'Um IFC aberto no visualizador com o seu Health Score', caption: 'A primeira pontuação não é boa nem má. É a linha a partir da qual melhora.' },
       close: [
-        'Tudo isto corre no seu navegador. Os seus ficheiros nunca são carregados.',
+        'Tudo isto corre no seu navegador. Os seus ficheiros não são carregados, a não ser que o escolha.',
         'O Pro fica reservado para si; os pagamentos não estão abertos. Escrevo uma vez quando estiverem, com as condições de fundador. Mais nada até lá.',
       ],
       ps: 'P.S. Para que verifica modelos? Responda com uma linha e digo-lhe o que configuraria primeiro.',
@@ -168,13 +168,13 @@ const pt: LangPack = {
       ],
       stepsTitle: 'Dois minutos:',
       steps: [
-        { lead: 'Abra o seu IFC.', text: 'O tamanho que o seu portátil aguentar.', link: { label: 'Abrir o visualizador', path: '/' } },
+        { lead: 'Abra o seu IFC.', text: 'Ficheiros até 1,5 GB.', link: { label: 'Abrir o visualizador', path: '/' } },
         { lead: 'Leia a lista, não o número.', text: 'Que regras falham, e em quantos elementos.' },
         { lead: 'Leve consigo.', text: 'Exporte o relatório, ou os problemas em BCF.' },
       ],
       image: { file: 'ifc-validation-errors-list-fix-guide.jpg', alt: 'Lista de problemas de um IFC com a correção de cada um', caption: 'Cada problema vem com a forma de o corrigir no seu programa.' },
       close: [
-        'Tudo corre no seu navegador. Os seus ficheiros nunca são carregados.',
+        'Tudo corre no seu navegador. Os seus ficheiros não são carregados, a não ser que o escolha.',
         'Escrevo uma vez quando o que pediu estiver pronto.',
       ],
       ps: 'P.S. O que queria fazer com o seu modelo? A resposta sincera ajuda-me mais do que imagina.',
@@ -186,7 +186,7 @@ const pt: LangPack = {
         'Obrigado por entrar. Sou o Joel, quem constrói isto.',
         'Deixe-me ser claro sobre o que a conta faz hoje.',
         'Guarda o histórico de Health Score de cada projeto, e esse histórico acompanha-o em qualquer dispositivo. Também perfis de regras e certificados.',
-        'Os seus ficheiros nunca são carregados; só as pontuações. Os modelos continuam a abrir no seu navegador.',
+        'O histórico guarda só as pontuações; os seus ficheiros não são carregados, a não ser que o escolha. Os modelos continuam a abrir no seu navegador.',
       ],
       stepsTitle: 'Por onde eu começaria:',
       steps: [
@@ -218,7 +218,7 @@ const pt: LangPack = {
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score com um problema destacado no modelo', caption: 'Clique num problema e ele acende-se no modelo. Captura real.' },
       close: [
         'Corra de novo depois das correções e compare as duas pontuações. Essa diferença é o que pode mostrar a um cliente.',
-        'O ficheiro não saiu do seu computador, e na segunda vez também não sai.',
+        'A verificação não carrega o ficheiro, e na segunda vez também não.',
       ],
       ps: 'P.S. Que regra falhou em mais elementos? Diga-me e explico como a corrigiria no seu programa.',
     },
@@ -259,7 +259,7 @@ const pt: LangPack = {
       image: { file: 'ifc-validation-errors-how-to-fix-per-tool.jpg', alt: 'Problema de validação IFC com a correção para cada programa', caption: 'A correção, escrita para o programa de onde vem o modelo.' },
       close: [
         'Depois exporte outra vez e corra a verificação, para ver o que mudou.',
-        'Tudo corre no seu navegador. O ficheiro nunca é carregado.',
+        'Tudo corre no seu navegador. A verificação não carrega o ficheiro.',
       ],
       ps: 'P.S. Que regra tinha mais elementos? Responda com o nome e o seu programa, e eu vejo.',
     },
