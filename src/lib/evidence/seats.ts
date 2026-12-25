@@ -5,8 +5,8 @@
 
 import { officialStreams } from '../workspace/projects/lines'
 import { latestIn, previous, streamOf, type Delivery, type Project } from '../workspace/projects/model'
-import { fitAll, fitOf, offFloors, strayOf, type Fit, type FitFile, type FitOne, type Placing } from './fit'
-import { placedFacts, placedModel, positionsOf, signOf, standingOf, type Position, type Standing } from './positions'
+import { fitAll, fitOf, offFloors, strayOf, turnedBack, type Fit, type FitFile, type FitOne, type Placing } from './fit'
+import { placedFacts, placedModel, positionsOf, sameMove, signOf, standingOf, type Position, type Standing } from './positions'
 import { placesOf, type Row } from './rows'
 import type { NoModel } from './site-model'
 import type { ClashSeat } from '../workspace/round-clash/types'
@@ -25,6 +25,8 @@ export interface Seat {
   lost: NonNullable<SiteModel['fit']>['lost']
   /** All of it moved since the version before, and with that one nothing was wrong: it is the one to put back. `back`: what takes it there. */
   strayed?: { since: Delivery; back: Placing }
+  /** The others, more than the ones that stayed, moved together after somebody saw them all in their place: this one is where it was, and out of it. `go`: what takes it with them. */
+  left?: { by: Delivery[]; go: Placing }
   /** As its file says it fits, and where somebody put it, it does not: what is out of place is that correction, and not its author. */
   spare?: true
 }
@@ -37,7 +39,13 @@ export const saidOf = (versions: readonly Delivery[], positions: ReadonlyMap<str
 
 const against = (f: Fit | null | undefined): boolean => !!f && !['fits', 'unknown'].includes(f.say)
 /** The versions before the ones that do not agree: which of two is out of place is told by the one that moved. */
-export const suspects = (project: Project, { seats }: Pick<Seated, 'seats'>): ReadonlyMap<string, Delivery> => new Map([...seats.flatMap((s) => { const b = s.standing === 'ask' && s.position ? project.deliveries.find((d) => d.id === s.position!.from) : undefined; return b ? [[b.id, b] as const] : [] }), ...seats.flatMap((s) => (against(s.fit) && s.fit!.say !== 'units' ? [s.d, ...(s.with ? [s.with] : [])] : [])).flatMap((d) => { const b = previous(project, d.id); return b ? [[d.id, b] as const] : [] })])
+/** Somebody looked, and said it with these words: it is worth what it was worth that day. */
+const looked = (p: Position | null | undefined): p is Position & { at: string } => !!p?.at && (p.why === 'seen' || p.why === 'by-hand')
+/** The last time that somebody looked before this version came. */
+const wordBefore = (l: readonly Position[], d: Delivery): number | null => { const t = l.flatMap((p) => (looked(p) && Date.parse(p.at) < Date.parse(d.at) ? [Date.parse(p.at)] : [])); return t.length ? Math.max(...t) : null }
+/** The one that there was that day; null when it is this one, or there was none. */
+function versionAt(project: Project, d: Delivery, t: number): Delivery | null { let v: Delivery | undefined = d; for (let n = 0; v && Date.parse(v.at) > t && n < 500; n++) v = previous(project, v.id); return v && v.id !== d.id ? v : null }
+export const suspects = (project: Project, { seats }: Pick<Seated, 'seats'>): ReadonlyMap<string, Delivery> => new Map([...seats.flatMap((s) => { const w = s.position ? null : wordBefore(seats.flatMap((x) => (x !== s && x.position ? [x.position] : [])), s.d), v = w && versionAt(project, s.d, w); return v ? [[s.d.id, v] as const] : [] }), ...seats.flatMap((s) => { const b = s.standing === 'ask' && s.position ? project.deliveries.find((d) => d.id === s.position!.from) : undefined; return b ? [[b.id, b] as const] : [] }), ...seats.flatMap((s) => (against(s.fit) && s.fit!.say !== 'units' ? [s.d, ...(s.with ? [s.with] : [])] : [])).flatMap((d) => { const b = previous(project, d.id); return b ? [[d.id, b] as const] : [] })])
 
 /** `whole` false: some are still being read, and nothing that depends on the others is said yet. `before`: by version, the one before it, that has to be in `kept` (`suspects`); and by its own id, the one that something was said of. */
 export function seatsOf(versions: readonly Delivery[], raw: ReadonlyMap<string, SiteModel | NoModel>, positions: ReadonlyMap<string, Position>, kept: ReadonlyMap<string, SiteModel | null>, whole = true, before: ReadonlyMap<string, Delivery> = new Map()): Seated {
@@ -69,16 +77,38 @@ export function seatsOf(versions: readonly Delivery[], raw: ReadonlyMap<string, 
     const p = positions.get(streamOf(versions[i])), since = p && before.get(p.from), was = p && fileOf(kept.get(p.from)), back = standing[i] === 'ask' && since && was && files[i] && !signOf(p) ? strayOf(was, files[i]!) : null
     if (back) { strayed.set(i, { since: since!, back }); told.add(i) }
   }
+  // Where nothing drawn says it, there is the word of somebody who looked: it holds while nobody moves whole. Of the ones that do, the most rule.
+  const left = new Map<number, NonNullable<Seat['left']>>(), pos = (i: number): Position | undefined => positions.get(streamOf(versions[i])), oldWord = (i: number, d: Delivery): boolean => { const p = pos(i); return looked(p) && Date.parse(p.at) < Date.parse(d.at) }
+  if (before.size && has.some((i) => looked(pos(i)))) {
+    const went = new Map<number, { since: Delivery; back: Placing }>()
+    for (const i of has) {
+      const d = versions[i], p = pos(i), since = p ? (standing[i] === 'ask' && !signOf(p) && looked(p) ? before.get(p.from) : undefined) : before.get(d.id), was = since && fileOf(kept.get(since.id)), back = was && files[i] ? strayOf(was, files[i]!) : null
+      if (back && since) went.set(i, { since, back })
+    }
+    const movers = [...went.keys()], one = movers.length > 0 && movers.every((i) => sameMove(went.get(i)!.back, went.get(movers[0])!.back)), rest = has.filter((i) => !went.has(i))
+    if (one) {
+      const last = movers.reduce((a, i) => (Date.parse(versions[i].at) > Date.parse(versions[a].at) ? i : a)), free = movers.filter((i) => !pos(i)), meets = (i: number, l: readonly number[]): boolean => l.some((j) => fitOf(put[j]!, put[i]!).say === 'fits')
+      // Looked at again with the one that had moved already there: it is good, and with it the ones that went the same way.
+      const again = rest.some((i) => looked(pos(i)) && free.length > 0 && free.every((k) => Date.parse(pos(i)!.at!) >= Date.parse(versions[k].at)))
+      const stayed = rest.filter((i) => (looked(pos(i)) ? standing[i] === 'used' && oldWord(i, versions[last]) : !pos(i) && !meets(i, movers)))
+      const good = free.length ? again || movers.length > stayed.length : movers.length > stayed.length && !rest.some((i) => looked(pos(i)) && !oldWord(i, versions[last]))
+      if (good) {
+        for (const i of movers) { strayed.delete(i); told.delete(i); if (standing[i] === 'ask') standing[i] = 'used' }
+        if (!again) for (const i of stayed) if (!meets(i, movers)) left.set(i, { by: movers.map((k) => versions[k]), go: turnedBack(went.get(movers[0])!.back) })
+      } else for (const i of free) if (!strayed.has(i) && !meets(i, rest) && rest.some((j) => oldWord(j, versions[i]))) { strayed.set(i, went.get(i)!); told.add(i) }
+    }
+  }
+  if (left.size) { put = put.map((f, i) => (f && left.has(i) ? { ...f, strayed: true } : f)); all = look() }
   if (strayed.size && strayed.size < has.length) { put = put.map((f, i) => (f && strayed.has(i) ? { ...f, strayed: true } : f)); all = look() } else { strayed.clear(); told.clear() }
   // The other one came right: what was accepted to meet the wrong one is what is left over now.
   const spare = new Set(!whole ? [] : has.filter((i) => { const p = positions.get(streamOf(versions[i])), rest = has.filter((j) => j !== i); return standing[i] === 'used' && !!p && !!signOf(p) && !!files[i] && rest.some((j) => fitOf(put[j]!, files[i]!).say === 'fits') && !rest.some((j) => fitOf(put[j]!, put[i]!).say === 'fits') }))
   if (spare.size && spare.size < has.length) { put = put.map((f, i) => (f && spare.has(i) ? { ...f, strayed: true } : f)); all = look() } else spare.clear()
-  const seats = versions.map((d, i): Seat => { const k = has.indexOf(i), seen = all && k >= 0 ? all.each[k] : null, back = told.has(i) ? strayed.get(i)!.back : null, fit = seen && back ? { ...seen, say: back.turnDeg ? 'turned' as const : 'moved' as const, move: back, proofs: [], far: undefined, turn: back.turnDeg ? -back.turnDeg : undefined } : seen; return { d, fit, with: fit && fit.with >= 0 ? versions[has[fit.with]] : null, position: positions.get(streamOf(d)) ?? null, standing: standing[i], ...(standing[i] === 'ask' && !fileOf(kept.get(positions.get(streamOf(d))!.from)) ? { blind: true as const } : {}), lost: files[i]?.lost ?? [], ...(strayed.has(i) ? { strayed: strayed.get(i)! } : {}), ...(spare.has(i) ? { spare: true as const } : {}) } })
+  const seats = versions.map((d, i): Seat => { const k = has.indexOf(i), seen = all && k >= 0 ? all.each[k] : null, behind = left.get(i), back = behind?.go ?? (told.has(i) ? strayed.get(i)!.back : null), fit = seen && back ? { ...seen, ...(behind ? { with: has.indexOf(versions.indexOf(behind.by[0])) } : {}), say: back.turnDeg ? 'turned' as const : 'moved' as const, move: back, proofs: [], far: undefined, turn: back.turnDeg ? -back.turnDeg : undefined } : seen; return { d, fit, with: fit && fit.with >= 0 ? versions[has[fit.with]] : null, position: positions.get(streamOf(d)) ?? null, standing: standing[i], ...(standing[i] === 'ask' && !fileOf(kept.get(positions.get(streamOf(d))!.from)) ? { blind: true as const } : {}), lost: files[i]?.lost ?? [], ...(strayed.has(i) ? { strayed: strayed.get(i)! } : {}), ...(spare.has(i) ? { spare: true as const } : {}), ...(behind ? { left: behind } : {}) } })
   return { seats, moves, got }
 }
 
 /** What was said by a person that knows the figures, or that looked, is not discussed; what was accepted from a proposal may be told better. */
-export const settled = (s: Seat): boolean => s.standing === 'used' && !s.spare && (!s.fit?.move || s.position?.why === 'seen' || s.position?.why === 'by-hand')
+export const settled = (s: Seat): boolean => s.standing === 'used' && !s.spare && !s.left && (!s.fit?.move || s.position?.why === 'seen' || s.position?.why === 'by-hand')
 /** Only then what is measured between it and the others is worth something. */
 export const inPlace = (s: Seat): boolean => settled(s) || s.fit?.say === 'fits'
 

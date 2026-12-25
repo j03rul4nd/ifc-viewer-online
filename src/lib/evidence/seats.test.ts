@@ -6,7 +6,7 @@ import type { Delivery, Project } from '../workspace/projects/model'
 import { strayOf, type FitFile, type Placing } from './fit'
 import type { Mark } from './fit-read'
 import { placedFacts, type Position } from './positions'
-import { seatsOf, settled, suspects, type Seated } from './seats'
+import { inPlace, seatsOf, settled, suspects, type Seated } from './seats'
 import type { SiteModel } from './store'
 
 const N: Placing = { dx: 0, dy: 0, dz: 0, turnDeg: 0, pivot: [0, 0] }, H = [0, 3.4, 6.6, 9.8], X = [0, 5.2, 10.9, 15.3, 21.7, 28.4], Y = [0, 6.1, 10.4, 17.8]
@@ -70,6 +70,29 @@ describe('one of them moved whole since the version before', () => {
     const word: Position = { ...N, stream: 'M', from: 'M1', why: 'seen', at: '2026-12-01T10:00:00.000Z' }, s = seat({ A: [ARC], M: [MEP, MEP, put(MEP, { dx: 0.5 })] }, [word]), m = at(s, 'M3')
     expect(m.strayed).toMatchObject({ since: { label: 'v1' }, back: { dx: -0.5 } }); expect(m.fit).toMatchObject({ say: 'moved', move: { dx: -0.5 } }); expect(settled(m)).toBe(false)
     expect(at(seat({ A: [ARC], M: [MEP, MEP] }, [word]), 'M2').strayed).toBeUndefined()
+  })
+  describe('nothing drawn says it, and somebody had looked at all of them', () => {
+    const OTHER: FitFile = { ...fileOf([]), elements: 300, box: [1, 1, 0, 20, 12, 9] }, E = { dx: 5 }, word = (stream: string, at = '2026-12-01T10:00:00.000Z', o: Partial<Position> = {}): Position => ({ ...N, stream, from: `${stream}1`, why: 'seen', at, ...o })
+    const out = (s: Seated): string[] => s.seats.filter((x) => !inPlace(x) && x.fit?.move).map((x) => `${x.d.id} ${x.fit!.move!.dx.toFixed(1)} ${x.left ? 'left' : 'moved'} ${x.with?.id}`), both = [word('S'), word('P')]
+    it('one moves whole: it is that one, and not the ones that somebody saw', () => {
+      expect(out(seat({ A: [ARC], S: [OTHER], P: [MEP] }, both))).toEqual([])
+      expect(out(seat({ A: [ARC, put(ARC, E)], S: [OTHER], P: [MEP] }, both)).map((x) => x.slice(0, 13))).toEqual(['A2 -5.0 moved'])
+      // Also when a version that did not move came after it.
+      expect(out(seat({ A: [ARC, put(ARC, E), put(ARC, E)], S: [OTHER], P: [MEP] }, both)).map((x) => x.slice(0, 13))).toEqual(['A3 -5.0 moved'])
+      expect(out(seat({ A: [ARC], S: [OTHER, put(OTHER, E)], P: [MEP] }, both)).map((x) => x.slice(0, 13))).toEqual(['S2 -5.0 moved'])
+    })
+    it('then another one moves the same: the one that stayed is out, and nobody blames the ones that go together', () => {
+      const s = seat({ A: [ARC, put(ARC, E)], S: [OTHER, OTHER, put(OTHER, E)], P: [MEP] }, both)
+      expect(out(s)).toEqual(['P1 5.0 left A2']); expect(settled(at(s, 'S3'))).toBe(true); expect(at(s, 'P1').left!.by.map((x) => x.id)).toEqual(['A2', 'S3'])
+    })
+    it('once it is taken with them, or somebody looks again, all are in their place', () => {
+      const files = { A: [ARC, put(ARC, E)], S: [OTHER, OTHER, put(OTHER, E)], P: [MEP] }
+      for (const o of [E, {}]) expect(out(seat(files, [word('S'), word('P', '2026-12-05T10:00:00.000Z', o)]))).toEqual([])
+      expect(out(seat({ A: [ARC, put(ARC, E)], S: [OTHER], P: [MEP] }, [word('S'), word('P', '2026-12-05T10:00:00.000Z')]))).toEqual([])
+    })
+    it('two that move each its own way: nobody is told that they go together', () => {
+      const s = seat({ A: [ARC, put(ARC, E)], S: [OTHER, put(OTHER, { dx: -3 })], P: [MEP] }, both); expect(s.seats.some((x) => x.left)).toBe(false); expect(inPlace(at(s, 'S2'))).toBe(false)
+    })
   })
   it('said of a version that nobody can read any more: it is not said that the new one is written in another way', () => {
     const project = { deliveries: [d('A', 1), d('S', 1), d('S', 2)] } as unknown as Project, raw = new Map([['A1', model(ARC)], ['S2', model(put(STR, { dx: 3 }))]]), said = new Map([['S', { ...N, stream: 'S', from: 'S1', why: 'by-hand', dx: 7 } as Position]])

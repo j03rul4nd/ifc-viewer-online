@@ -2,7 +2,7 @@
 // what is proposed; the rest is one line that opens. Nothing is moved by itself.
 
 import { useEffect, useRef, useState } from 'react'
-import { andThen, offFloors, type FitProof, type Placing } from '../../../../lib/evidence/fit'
+import { andThen, offFloors, turnedBack, type FitProof, type Placing } from '../../../../lib/evidence/fit'
 import { positionId, type Position } from '../../../../lib/evidence/positions'
 import { settled } from '../../../../lib/evidence/seats'
 import type { Telling } from '../../../../lib/evidence/rows'
@@ -50,7 +50,7 @@ export default function Fits({ project, models, lang, open = false, onSay, onUnd
   /** Known only because it moved after somebody had looked: the files on their own do not say where it goes. */
   const told = (s: Seat): boolean => !!s.strayed && !s.fit!.proofs.length
   /** Which of two is out of place is told by the one that moved. */
-  const since = (s: Seat, name = (d: Delivery): string => d.label): string => (s.strayed ? t('Since {{old}}, all of it has moved: {{how}}.', { old: name(s.strayed.since), how: how(backOf(s.strayed.back)) }) : '')
+  const since = (s: Seat, name = (d: Delivery): string => d.label): string => (s.strayed ? t('Since {{old}}, all of it has moved: {{how}}.', { old: name(s.strayed.since), how: how(turnedBack(s.strayed.back)) }) : '')
   const put = (d: Delivery, p: Placing, why: string, text: string): void => onSay([{ id: positionId(streamOf(d)), kind: 'position', set: { stream: streamOf(d), from: d.id, why, dx: p.dx, dy: p.dy, dz: p.dz, turnDeg: p.turnDeg, pivot: p.pivot } }], text)
   const inPlace = (s: Seat): void => put(s.d, { dx: 0, dy: 0, dz: 0, turnDeg: 0, pivot: [0, 0] }, 'seen', t('{{b}} stays as in its file', { b: name(s.d) }))
   const num = (v: number, n = 3): string => new Intl.NumberFormat(lang, { maximumFractionDigits: n, useGrouping: false }).format(v)
@@ -59,7 +59,7 @@ export default function Fits({ project, models, lang, open = false, onSay, onUnd
     navigator.clipboard.writeText(lines.join('\n')).then(() => onCopied(true), () => onCopied(false))
   }
   /** Nobody can tell which of the two it is: neither has moved since a version before, and no third one stands with the other. */
-  const either = (s: Seat): boolean => !!s.with && !s.strayed && ['apart', 'turned', 'moved', 'height'].includes(s.fit!.say) && !seats.some((x) => x !== s && x.fit?.say === 'fits' && (x.with === s.with || x.d === s.with))
+  const either = (s: Seat): boolean => !!s.with && !s.strayed && !s.left && ['apart', 'turned', 'moved', 'height'].includes(s.fit!.say) && !seats.some((x) => x !== s && x.fit?.say === 'fits' && (x.with === s.with || x.d === s.with))
   const cards = seats.filter(asks), rest = seats.filter((s) => !cards.includes(s) && s.fit)
   const sits = (s: Seat): boolean => !s.with || s.fit!.say === 'fits' || (s.standing === 'used' && !!s.position), agree = rest.filter(sits).length, doubt = rest.filter((s) => !sits(s)), tall = '!h-[44px] sm:!h-[34px]'
   return <div ref={box} tabIndex={-1} role="group" aria-label={t('See how they fit')} data-testid="site-fits-box" className="outline-none scroll-mt-[64px]">
@@ -75,11 +75,11 @@ export default function Fits({ project, models, lang, open = false, onSay, onUnd
             <p className="mt-1 text-[13px] text-[var(--text-dim)]">{t('As its file says, it fits with the others. It was put somewhere else ({{how}}) to meet a version that has changed since.', { how: how(p) })}</p>
             <div className="mt-2.5 flex flex-wrap gap-2"><Primary className={tall} onClick={() => onUndo(s.d)}>{t('Take the correction away')}</Primary><Quiet className={tall} onClick={() => put(s.d, p, 'seen', t('{{b}} keeps its correction', { b: name(s.d) }))}>{t('It is right like this')}</Quiet></div>
           </> : <>
-            <p className="font-medium">{told(s) ? t('Since {{old}}, {{b}} is {{how}}.', { old: s.strayed!.since.label, b: name(s.d), how: how(backOf(s.strayed!.back)) }) : says(s)}</p>
+            <p className="font-medium">{s.left ? t('{{list}} moved together: {{how}}. {{b}} stayed where it was.', { list: list(s.left.by.map(name)), how: how(s.left.go), b: name(s.d) }) : told(s) ? t('Since {{old}}, {{b}} is {{how}}.', { old: s.strayed!.since.label, b: name(s.d), how: how(turnedBack(s.strayed!.back)) }) : says(s)}</p>
             {s.strayed && !told(s) && <p data-testid="site-strayed" className="mt-1 text-[13px]">{since(s)}</p>}
-            <p className="mt-1 text-[13px] text-[var(--text-dim)]">{off(s) ? t('It may be the thickness of the finished floor, or that it was exported at another height. The files do not say which.') : s.fit!.say === 'units' ? t('Moving it does not mend it: its author has to export it with the right unit.') : m && told(s) ? t('{{how}}, it is back where somebody saw that it was in its place.', { how: capital(how(m)) }) : m ? t('{{how}}, it fits: {{what}} agree.', { how: capital(how(m)), what: proofs(s) }) + (s.fit!.slack ? ` ${t('It may be off by {{m}}: look at it once it is there.', { m: dist(s.fit!.slack) })}` : '') : s.fit!.say === 'turned' ? t('It may also be another building. What is drawn in both was compared, and its place was not found.') : t('What is drawn in both was compared, and its place was not found.')}{either(s) && ` ${t('Which of the two is out of place, the files do not say.')}`}</p>
+            <p className="mt-1 text-[13px] text-[var(--text-dim)]">{off(s) ? t('It may be the thickness of the finished floor, or that it was exported at another height. The files do not say which.') : s.fit!.say === 'units' ? t('Moving it does not mend it: its author has to export it with the right unit.') : m && s.left ? t('{{how}}, it goes with them, as when somebody saw them all in their place.', { how: capital(how(m)) }) : m && told(s) ? t('{{how}}, it is back where somebody saw that it was in its place.', { how: capital(how(m)) }) : m ? t('{{how}}, it fits: {{what}} agree.', { how: capital(how(m)), what: proofs(s) }) + (s.fit!.slack ? ` ${t('It may be off by {{m}}: look at it once it is there.', { m: dist(s.fit!.slack) })}` : '') : s.fit!.say === 'turned' ? t('It may also be another building. What is drawn in both was compared, and its place was not found.') : t('What is drawn in both was compared, and its place was not found.')}{either(s) && ` ${t('Which of the two is out of place, the files do not say.')}`}</p>
             {hand === s.d.id ? <Hand first={m ?? { dx: 0, dy: 0, dz: -off(s) || 0, turnDeg: s.fit!.turn ? -s.fit!.turn : 0, pivot: middle(models, s.d) }} onLeave={() => setHand(null)} onPut={(v) => { setHand(null); put(s.d, v, 'by-hand', t('{{b}} is in its new place', { b: name(s.d) })) }} />
-              : <div className="mt-2.5 flex flex-wrap gap-2">{m && <Primary className={tall} onClick={() => put(s.d, s.standing === 'used' && p ? andThen(p, m) : m, told(s) ? 'seen' : s.fit!.proofs.join('+'), t('{{b}} is in its new place', { b: name(s.d) }))}>{t('Put it there')}</Primary>}{off(s) !== 0 && <Quiet className={tall} onClick={() => put(s.d, { dx: 0, dy: 0, dz: -off(s), turnDeg: 0, pivot: [0, 0] }, 'floors', t('{{b}} is in its new place', { b: name(s.d) }))}>{off(s) > 0 ? t('Lower it {{by}}', { by: dist(off(s)) }) : t('Raise it {{by}}', { by: dist(-off(s)) })}</Quiet>}<Quiet className={tall} onClick={() => ask(s)}>{t('Copy a message for its author')}</Quiet>{s.fit!.say !== 'units' && <><Quiet className={tall} onClick={() => setHand(s.d.id)}>{t('Place it with figures')}</Quiet><Quiet className={tall} onClick={() => inPlace(s)}>{t('It is right like this')}</Quiet></>}</div>}
+              : <div className="mt-2.5 flex flex-wrap gap-2">{m && <Primary className={tall} onClick={() => put(s.d, s.standing === 'used' && p ? andThen(p, m) : m, told(s) || s.left ? 'seen' : s.fit!.proofs.join('+'), t('{{b}} is in its new place', { b: name(s.d) }))}>{t('Put it there')}</Primary>}{off(s) !== 0 && <Quiet className={tall} onClick={() => put(s.d, { dx: 0, dy: 0, dz: -off(s), turnDeg: 0, pivot: [0, 0] }, 'floors', t('{{b}} is in its new place', { b: name(s.d) }))}>{off(s) > 0 ? t('Lower it {{by}}', { by: dist(off(s)) }) : t('Raise it {{by}}', { by: dist(-off(s)) })}</Quiet>}<Quiet className={tall} onClick={() => ask(s)}>{t('Copy a message for its author')}</Quiet>{s.fit!.say !== 'units' && <><Quiet className={tall} onClick={() => setHand(s.d.id)}>{t('Place it with figures')}</Quiet><Quiet className={tall} onClick={() => inPlace(s)}>{t('It is right like this')}</Quiet></>}</div>}
           </>}
         </section>
       )
@@ -107,8 +107,6 @@ export function centreOf(p: Placing): { x: number; y: number } | null {
   const a = (p.turnDeg * Math.PI) / 180, half = 1 / Math.tan(a / 2), x = p.pivot[0] + (p.dx - p.dy * half) / 2, y = p.pivot[1] + (p.dy + p.dx * half) / 2, near = (v: number): number => (Math.abs(v) < 0.005 ? 0 : v)
   return { x: near(x), y: near(y) }
 }
-/** The way that it went, from what would take it back. */
-const backOf = (p: Placing): Placing => ({ dx: -p.dx, dy: -p.dy, dz: -p.dz, turnDeg: -p.turnDeg, pivot: [p.pivot[0] + p.dx, p.pivot[1] + p.dy] })
 const capital = (s: string): string => s.charAt(0).toLocaleUpperCase() + s.slice(1)
 const labelOf = (p: Project, id: Position['from']): string | undefined => p.deliveries.find((d) => d.id === id)?.label
 function middle(m: Models, d: Delivery): [number, number] { const x = m.raw.get(d.id), b = typeof x === 'object' ? x.fit?.box : null; return b ? [Math.round((b[0] + b[3]) / 2), Math.round((b[1] + b[4]) / 2)] : [0, 0] }
