@@ -313,13 +313,13 @@ if ( uNatureOn > 0.5 ) {
 			vec2 north = vec2( uMtnEast.y, -uMtnEast.x );
 			float mpp = max( 1e-3, length( abs( natGx ) + abs( natGy ) ) * 0.71 );
 			vec4 stand = firs( vNatureM, natGx, natGy, vec3( dot( eye.xz, uMtnEast ), dot( eye.xz, north ), eye.y ), vec3( dot( nn.xz, uMtnEast ), dot( nn.xz, north ), nn.y ),
-				vec3( dot( uNatureSun.xz, uMtnEast ), dot( uNatureSun.xz, north ), uNatureSun.y ), mpp, isWood, 0.0, mix( 0.35, 1.0, mtnSun( vNatW ) ) );
+				vec3( dot( uNatureSun.xz, uMtnEast ), dot( uNatureSun.xz, north ), uNatureSun.y ), mpp, isWood, 0.0, mix( 0.35, 1.0, mtnSun( vNatW ) ), 0.0 );
 			c = mix( c, stand.rgb, stand.a );
 		}
 		// Aerial perspective: far ridges recede into a blue, lighter, less
 		// saturated haze, so the valley stacks in layers of depth.
 		float dist = distance( vNatW, cameraPosition );
-		float air = ( 1.0 - exp( -max( dist - 350.0, 0.0 ) / 4200.0 ) ) * 0.6;
+		float air = ( 1.0 - exp( -max( dist - 350.0, 0.0 ) / 4200.0 ) ) * 0.6 * ( 1.0 - 0.6 * uFirApart );
 		float gl = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
 		c = mix( c, mix( vec3( gl ), c, 0.4 ), air );
 		c = mix( c, vec3( 0.24, 0.36, 0.62 ), air * 0.8 );

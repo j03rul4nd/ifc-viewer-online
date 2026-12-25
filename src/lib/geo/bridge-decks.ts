@@ -16,7 +16,7 @@
 // PURE: metres in a local frame.
 
 import type { EarthWay, P2 } from './earthworks'
-import { deckKind, joinEvidence, type BridgeEvidence, type BridgeKind, type DeckKind } from './bridge-form'
+import { deckKind, joinEvidence, type BridgeEvidence, type BridgeKind, type DeckKind, THROUGH_ROOM_M } from './bridge-form'
 import { beamDepthM, deckStretches, placeSupports, SOLID_BELOW_M, type DeckSite, type Support } from './deck-supports'
 import type { Steps } from './steps'
 
@@ -83,6 +83,8 @@ export interface GreatSpan {
   lowerM?: number[]
   ids: string[]
   drawn: boolean
+  /** See BridgeForm. */
+  through?: boolean
 }
 
 /** A bridge drawn with the street, as something that may hang from a higher one. */
@@ -285,7 +287,7 @@ function* greatSpans(decks: Deck[], outlines: ReadonlyArray<DeckOutline>, tags: 
     // Arches of masonry come many together and fill up to the road (DeckKind
     // 'arches'). A long one for people alone is of iron, however old it is.
     if (/arch|humpback/.test(structure) && !said.metal && !/bowstring|tied/.test(structure) && (said.material ? said.stone : axis.functional === 'pedestrian' ? lengthM < 50 : said.stone || lengthM < 70)) continue
-    out.push({ kind, metal: said.metal || kind === 'truss' || (kind === 'bowstring' && axis.functional === 'pedestrian'), estimated: !said.material, slices, lengthM, ids: g.of.flatMap((d) => d.ids), drawn: g.of.some((d) => d.drawn && d.functional !== 'railway') || axis.drawn })
+    out.push({ kind, ...(kind === 'truss' && said.old && room < THROUGH_ROOM_M ? { through: true } : {}), metal: said.metal || kind === 'truss' || (kind === 'bowstring' && axis.functional === 'pedestrian'), estimated: !said.material, slices, lengthM, ids: g.of.flatMap((d) => d.ids), drawn: g.of.some((d) => d.drawn && d.functional !== 'railway') || axis.drawn })
     for (const d of g.of) {
       const s0 = nearest(d, deckAt(axis.points, from)), s1 = nearest(d, deckAt(axis.points, to))
       if (s0 && s1 && Math.abs(s1.s - s0.s) > lengthM * 0.4) d.hung.push([Math.min(s0.s, s1.s), Math.max(s0.s, s1.s)])
