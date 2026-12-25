@@ -44,6 +44,8 @@ export interface Infra {
   dam?: 'gravity' | 'arch' | 'embankment' | 'buttress'
   /** Masts: a guyed lattice, a lattice tower, or a tube. */
   mast?: 'lattice' | 'guyed' | 'tube'
+  /** Substations: the map has its own fence or wall on the same line. */
+  fenced?: boolean
   /** Red and white bands, when the map says so. */
   banded?: boolean
 }
@@ -113,7 +115,7 @@ export function infraOf(tags: Record<string, string> | undefined, type: string):
       return { kind: 'line', kv, cables: Number.isFinite(cables) && cables > 0 ? Math.min(12, cables) : undefined, minor: power === 'minor_line' || undefined }
     }
     if (power === 'portal') return { kind: 'portal', kv, heightM }
-    if (power === 'substation' && !node && !t['building'] && t['substation'] !== 'minor_distribution') return { kind: 'substation', kv }
+    if (power === 'substation' && !node && !t['building'] && t['substation'] !== 'minor_distribution') return { kind: 'substation', kv, fenced: !!t['barrier'] || undefined }
     if (power === 'transformer' && !t['building'] && !/^(distribution|pole)/.test(t['transformer'] ?? '')) return { kind: 'transformer', kv }
     const source = t['generator:source'] ?? t['plant:source'] ?? ''
     if (power === 'generator' && source === 'wind' && node) return {

@@ -49,8 +49,9 @@ import {
   tunedLight, type LightPreset, type LookTuning, type MapLook,
 } from './map-look'
 import { buildVehicleLayer } from './props-scene'
-import { buildInfraLayerSliced, infraGround } from './infra-layer'
-import { buildBarrierLayerSliced, buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
+import { buildInfraLayerSliced, infraGround, wallGround } from './infra-layer'
+import { buildWallLayerSliced } from './wall-mesh'
+import { buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
 import { buildEntranceLayerSliced } from './metro-entrance-mesh'
 import { buildYardLayerSliced } from './station-yard'
 import { buildRaisedStationsSliced } from './elevated-station'
@@ -3811,7 +3812,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         return { objects: [...[built, access, yard, parks].flatMap((b) => (b ? [b.object] : [])), ...infra] }
       }
       case 'barrier': {
-        const built = await buildBarrierLayerSliced(features, streetOpts, { alive })
+        const built = await buildWallLayerSliced(features, streetOpts, { alive })
         if (built === undefined) return undefined
         return { objects: built ? [built.object] : [] }
       }
@@ -5779,9 +5780,13 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       features, mToN, t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M, sunkRoads,
     )
     // Under a dam the elevation's own smear of it (dam-plan).
-    const works = infraGround(features, measured, anchorLat, placement?.lon ?? 0, t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M)
-    const next = !shore && !streets && !sunkRoads?.fill && !works ? null : (nx: number, ny: number, h: number): number => {
-      const whole = sunkRoads?.fill ? h + raisedM(sunkRoads, nx, ny) : h
+    const step = t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M
+    const held = wallGround(features, filled, anchorLat, placement?.lon ?? 0, step)
+    const works = infraGround(features, measured, anchorLat, placement?.lon ?? 0, step)
+    const next = !shore && !streets && !sunkRoads?.fill && !works && !held ? null : (nx: number, ny: number, h: number): number => {
+      const bare = sunkRoads?.fill ? h + raisedM(sunkRoads, nx, ny) : h
+      // The streets last: a wall never tilts the asphalt at its foot.
+      const whole = held ? held(nx, ny, bare) : bare
       const graded = streets ? streets(nx, ny, whole) : whole
       const shored = shore ? shore(nx, ny, graded) : graded
       return works ? works(nx, ny, shored) : shored

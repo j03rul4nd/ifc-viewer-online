@@ -31,7 +31,7 @@ export function tankRoof(gas: boolean, r: number, H: number): TankRoof {
 const TAU = Math.PI * 2
 
 export function drawTank(s: TankSoup, x: number, y: number, r: number, H: number, foot: number, gas = false): void {
-  const roof = tankRoof(gas, r, H), n = r > 25 ? 48 : r > 10 ? 36 : r > 4 ? 24 : 16
+  const roof = tankRoof(gas, r, H), n = r > 25 ? 44 : r > 10 ? 36 : r > 4 ? 24 : 16
   const ring = (k: number, sides = n): P[] => Array.from({ length: sides }, (_, i) => { const a = ((i + 0.5) / sides) * TAU; return [x + Math.cos(a) * k, y + Math.sin(a) * k] as const })
   const at = (a: number, k: number, z: number): number[] => [x + Math.cos(a) * k, y + Math.sin(a) * k, z]
   /** A thin strip round the axis from one angle to another, seen from both sides. */
@@ -49,7 +49,7 @@ export function drawTank(s: TankSoup, x: number, y: number, r: number, H: number
 
   // The ring it stands on, then the shell.
   s.loft(ring(r + 0.7), -foot, ring(r + 0.7), 0.25, 0.72, true); s.loft(ring(r + 0.7), 0.25, ring(r), 0.26, 0.78)
-  const courses = gas ? 3 : Math.max(2, Math.round(H / 2.4))
+  const courses = gas ? 3 : Math.min(6, Math.max(2, Math.round(H / 2.4)))
   for (let i = 0; i < courses; i++) s.loft(ring(r), i === 0 ? 0.2 : (H * i) / courses, ring(r), (H * (i + 1)) / courses, (i % 2 ? 0.955 : 1) * (i === 0 ? 0.93 : 1), true)
 
   if (roof === 'dome') {
@@ -98,7 +98,7 @@ export function drawTank(s: TankSoup, x: number, y: number, r: number, H: number
   const railAt = roof === 'floating' ? r + 0.93 : r - 0.08, railZ = roof === 'floating' ? H - 1.05 : H
   if (!gas) {
     band(0, TAU, n, railAt, railAt, () => railZ + 1.0, 0.07, 0.6)
-    const posts = Math.min(40, Math.max(8, Math.round((r * TAU) / 3.2)))
+    const posts = Math.min(32, Math.max(8, Math.round((r * TAU) / 3.2)))
     for (let i = 0; i < posts; i++) { const a = (i / posts) * TAU; band(a, a + 0.055 / r, 1, railAt, railAt, () => railZ, 1.0, 0.6) }
   }
   // The stair: up the shell at the slope of a stair, on the side the shape itself decides.

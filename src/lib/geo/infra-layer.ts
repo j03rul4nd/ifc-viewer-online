@@ -10,6 +10,8 @@ import { powerLineSteps } from './power-lines'
 import { windTurbineSteps } from './wind-turbine'
 import { damSteps, dams } from './dam-mesh'
 import { underDams } from './dam-plan'
+import { heldGround } from './wall-plan'
+import { heldWalls } from './wall-mesh'
 import { groundFrameFor } from './osm-scene'
 import { latLonToNormalized, metresToNormalized } from './geo-math'
 import type { Steps } from './steps'
@@ -22,6 +24,15 @@ export function infraGround(
   const o = latLonToNormalized(anchorLat, anchorLon), k = metresToNormalized(anchorLat)
   const under = underDams(dams(features, (p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: (n.nx - o.nx) / k, y: (n.ny - o.ny) / k } }, (x, y) => measuredM(o.nx + x * k, o.ny + y * k)), spacingM)
   return under && ((nx, ny, h) => under((nx - o.nx) / k, (ny - o.ny) / k, h))
+}
+
+/** The ground as retaining walls hold it, or null: see heldGround. Goes under the streets' own levels. */
+export function wallGround(
+  features: ReadonlyArray<OsmFeature>, groundM: (nx: number, ny: number) => number, anchorLat: number, anchorLon: number, spacingM: number,
+): ((nx: number, ny: number, h: number) => number) | null {
+  const o = latLonToNormalized(anchorLat, anchorLon), k = metresToNormalized(anchorLat)
+  const held = heldGround(heldWalls(features, groundM, anchorLat, anchorLon), spacingM)
+  return held && ((nx, ny, h) => held((nx - o.nx) / k, (ny - o.ny) / k, h))
 }
 
 export function* infraLayerSteps(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions): Steps<THREE.Object3D[]> {

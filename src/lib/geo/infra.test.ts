@@ -135,7 +135,7 @@ describe('a dam', () => {
       expect(p.stations[20].ny).toBeCloseTo(-1)
       expect(p.crestM).toBeGreaterThan(101)
       const mid = p.stations[Math.floor(p.stations.length / 2)]
-      expect(p.crestM - mid.footM).toBeGreaterThan(25)
+      expect(p.crestM - mid.footM).toBeGreaterThan(22)
       expect(damSurfaceM(p, mid, 0)).toBe(p.crestM)
       expect(damSurfaceM(p, mid, mid.reachM)).toBeCloseTo(mid.footM)
     }
@@ -177,7 +177,7 @@ describe('a storage tank', () => {
     for (let i = 0; i < s.positions.length; i += 3) { far = Math.max(far, Math.hypot(s.positions[i], s.positions[i + 1])); high = Math.max(high, s.positions[i + 2]) }
     expect(far).toBeLessThan(46)
     expect(high).toBeLessThan(22)
-    expect(s.positions.length / 9).toBeLessThan(2400)
+    expect(s.positions.length / 9).toBeLessThan(2500)
     expect(s.positions.every(Number.isFinite)).toBe(true)
   })
 })

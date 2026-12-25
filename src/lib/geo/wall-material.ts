@@ -4,7 +4,7 @@
 // pixel wide, so nothing of it swims from afar, and nothing is downloaded.
 //
 // `aWall`: metres along, metres up from the foot, which pattern, height of the strip.
-// Courses lie level on a wall that climbs: they are counted from the scene's own height.
+// `aLevel`: height in the scene. Courses lie level on a wall that climbs.
 
 import * as THREE from 'three'
 
@@ -19,8 +19,8 @@ export function createWallMaterial(): THREE.MeshStandardMaterial {
   m.customProgramCacheKey = () => 'osm-wall'
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 aWall;\nvarying vec4 vWall;\nvarying float vLevel;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWall = aWall; vLevel = position.z;')
+      .replace('#include <common>', '#include <common>\nattribute vec4 aWall;\nattribute float aLevel;\nvarying vec4 vWall;\nvarying float vLevel;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWall = aWall; vLevel = aLevel;')
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', /* glsl */`#include <common>
         varying vec4 vWall;

@@ -230,6 +230,8 @@ export interface FeatureStyle {
   barrier?: BarrierKind
   /** Tagged barrier height, metres. */
   barrierHeightM?: number
+  /** `wall` and `material` of a barrier, as mapped: see wall-plan. */
+  wallType?: string
   /** `fence_type` — railings read nothing like chain link. */
   fenceType?: string
   /**
@@ -1589,6 +1591,7 @@ export function resolveFeatureStyle(
       barrier: t['barrier'] as BarrierKind,
       barrierHeightM: h && h > 0 ? Math.min(12, h) : undefined,
       fenceType: t['fence_type'],
+      wallType: [t['wall'], t['material']].filter(Boolean).join(' ') || undefined,
     }
   }
   if (kind === 'signal') {
