@@ -70,7 +70,7 @@ export default function Fits({ project, models, lang, open = false, onSay, onUnd
             <div className="mt-2.5 flex flex-wrap gap-2">{!still(p) && <Primary className={tall} onClick={() => put(s.d, p, p.why, t('{{b}} keeps its correction', { b: name(s.d) }))}>{t('Use the same')}</Primary>}<Quiet className={tall} onClick={() => inPlace(s)}>{t('Leave it as in its file')}</Quiet></div>
           </> : s.spare && p ? <>
             <p className="font-medium" data-testid="site-spare">{t('The correction of {{b}} is not needed any more.', { b: name(s.d) })}</p>
-            <p className="mt-1 text-[13px] text-[var(--text-dim)]">{t('As its file says, it fits with the others. It was put {{how}} to meet a version that has changed since.', { how: how(p) })}</p>
+            <p className="mt-1 text-[13px] text-[var(--text-dim)]">{t('As its file says, it fits with the others. It was put somewhere else ({{how}}) to meet a version that has changed since.', { how: how(p) })}</p>
             <div className="mt-2.5 flex flex-wrap gap-2"><Primary className={tall} onClick={() => onUndo(s.d)}>{t('Take the correction away')}</Primary><Quiet className={tall} onClick={() => put(s.d, p, 'seen', t('{{b}} keeps its correction', { b: name(s.d) }))}>{t('It is right like this')}</Quiet></div>
           </> : <>
             <p className="font-medium">{says(s)}</p>
