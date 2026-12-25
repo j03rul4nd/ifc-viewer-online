@@ -6,7 +6,7 @@
 
 import { describe, it, expect } from 'vitest'
 import * as THREE from 'three'
-import { buildBuildingsGeometry, orientedFootprint } from './building-mesh'
+import { buildBuildingsGeometry, canopyPosts, fitStoreys, orientedFootprint } from './building-mesh'
 import type { BuildingFootprint } from './buildings'
 
 /** Square footprint of `sizeM` metres, anchored near Barcelona. */
@@ -862,5 +862,58 @@ describe('a late Catastro height re-cuts the mesh (T-361)', () => {
     expect(tris(cat.geometry)).toBe(tris(osm.geometry))
     // Positions are in scene units, not metres: compare the ratio of the roofs.
     expect(topZ(cat.geometry) / topZ(osm.geometry)).toBeCloseTo(21 / 9, 1)
+  })
+})
+
+describe('flat roofs up close', () => {
+  const lit = { ...OPTS, anchorLon: undefined as number | undefined, detail: 'detailed' as const, lit: true, genericFacades: true }
+  const read = (b: BuildingFootprint) => {
+    const g = buildBuildingsGeometry([b], lit)!.geometry
+    return { g, p: g.getAttribute('position'), n: g.getAttribute('normal'), a: g.getAttribute('aFacA'), f: g.getAttribute('aFacB') }
+  }
+  it('has a parapet with a top and an inner side, and every attribute in step', () => {
+    const { p, n, a, f } = read(squareFootprint('near', 20, 18))
+    expect(a.count).toBe(p.count)
+    expect(f.count).toBe(p.count)
+    let wallTop = -Infinity, copingZ = -Infinity
+    for (let i = 0; i < p.count; i++) if (f.getY(i) > 0) wallTop = Math.max(wallTop, p.getZ(i))
+    let coping = 0
+    for (let i = 0; i < p.count; i++) if (n.getZ(i) === 1 && Math.abs(p.getZ(i) - wallTop) < 1e-13) { coping++; copingZ = p.getZ(i) }
+    expect(coping).toBe(4 * 2 * 3)
+    expect(copingZ).toBeCloseTo(wallTop, 12)
+  })
+  it('lays the deck in its own metres and says with what', () => {
+    const { p, n, a, f } = read(squareFootprint('deck', 20, 18))
+    let kinds = 0
+    for (let i = 0; i < p.count; i++) if (f.getY(i) === 0 && f.getX(i) > 0) {
+      kinds++
+      expect(n.getZ(i)).toBe(1)
+      expect(Math.abs(a.getX(i))).toBeLessThan(30)
+    }
+    expect(kinds).toBe(6)
+  })
+})
+
+describe('fitStoreys', () => {
+  it('ends on a whole storey', () => {
+    const { groundFloorM, fittedStorey } = fitStoreys(18.3, 4, 3)
+    expect(((18.3 - groundFloorM) / fittedStorey) % 1).toBeCloseTo(0, 6)
+  })
+  it('makes a low house two floors, and a lower one a single floor', () => {
+    const two = fitStoreys(5.4, 4, 3)
+    expect(two.groundFloorM + two.fittedStorey).toBeCloseTo(5.4, 6)
+    expect(two.fittedStorey).toBeGreaterThan(2.2)
+    expect(fitStoreys(3, 4, 3).groundFloorM).toBe(3)
+  })
+})
+
+describe('posts of an open roof', () => {
+  it('stand at the corners, not at the vertices along an edge', () => {
+    const ring = [[0, 0], [5, 0.1], [10, 0], [10, 6], [0, 6]].map(([x, y]) => ({ x, y }))
+    expect([...canopyPosts(ring)]).toEqual([0, 2, 3, 4])
+  })
+  it('hold up a round roof too', () => {
+    const ring = Array.from({ length: 36 }, (_, i) => ({ x: Math.cos(i * Math.PI / 18), y: Math.sin(i * Math.PI / 18) }))
+    expect(canopyPosts(ring).size).toBe(6)
   })
 })

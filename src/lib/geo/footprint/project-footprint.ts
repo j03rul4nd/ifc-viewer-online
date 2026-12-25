@@ -120,7 +120,7 @@ export function simplifyRing(ring: Pt[], tol: number): Pt[] {
  * Trace the boundary of a filled cell grid into closed rings, filled side on
  * the left (outers CCW, holes CW). Vertices are cell corners in grid units.
  */
-function traceRings(grid: Uint8Array, w: number, h: number): Array<Array<[number, number]>> {
+export function traceRings(grid: Uint8Array, w: number, h: number): Array<Array<[number, number]>> {
   const filled = (i: number, j: number): boolean =>
     i >= 0 && j >= 0 && i < w && j < h && grid[j * w + i] === 1
   const W1 = w + 1

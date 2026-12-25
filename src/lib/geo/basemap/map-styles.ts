@@ -330,7 +330,7 @@ function roadCase(pal: Palette) {
   }
 }
 
-export function buildLayers(pal: Palette, k: StyleKnobs): StyleLayer[] {
+export function buildLayers(pal: Palette, k: StyleKnobs, underScene = false): StyleLayer[] {
   const rs = k.roadScale
   const ts = k.textScale
   const fill = roadFill(pal)
@@ -355,6 +355,8 @@ export function buildLayers(pal: Palette, k: StyleKnobs): StyleLayer[] {
   layers.push({ id: 'water', type: 'fill', source: 'water', color: pal.water, ...(k.imagery ? { beneath: true } : {}) })
   layers.push({
     id: 'waterway', type: 'line', source: 'waterway', minzoom: 8,
+    // A culvert is a pipe under the street the 3D scene has already drawn.
+    ...(underScene ? { filter: (p: Props) => brunnel(p) !== 'tunnel' } : {}),
     // A river is as wide as its water polygon: its centreline must not show as
     // a stripe down the middle of it.
     color: (p) => (p.class === 'river' || p.class === 'canal' ? pal.water : pal.waterLine),
@@ -378,14 +380,15 @@ export function buildLayers(pal: Palette, k: StyleKnobs): StyleLayer[] {
   }
 
   // ── Tunnels: under everything else that moves ─────────────────────────────
-  if (k.casings) {
+  // Not under the 3D scene: a tunnel crossed its squares as an orange ghost.
+  if (k.casings && !underScene) {
     layers.push({
       id: 'tunnel-case', type: 'line', source: 'transportation', minzoom: 12, color: casing,
       filter: (p, z) => brunnel(p) === 'tunnel' && isRoad(p, z) && notPath(p),
       width: (p, z) => roadWidth(p, z, rs) + 2 * casingExtra(z), dash: [3, 2], opacity: 0.6, sortKey: roadSort,
     })
   }
-  layers.push({
+  if (!underScene) layers.push({
     id: 'tunnel', type: 'line', source: 'transportation', minzoom: 12, color: fill,
     filter: (p, z) => brunnel(p) === 'tunnel' && isRoad(p, z),
     width: (p, z) => roadWidth(p, z, rs), opacity: 0.55, sortKey: roadSort, cap: 'butt',
@@ -422,7 +425,7 @@ export function buildLayers(pal: Palette, k: StyleKnobs): StyleLayer[] {
   layers.push({
     id: 'path', type: 'line', source: 'transportation', minzoom: 15, color: pal.path,
     filter: (p) => (roadClass(p) === 'path' || roadClass(p) === 'track') && brunnel(p) !== 'tunnel',
-    width: (p, z) => roadWidth(p, z, 1), dash: [2, 1.6], cap: 'butt',
+    width: (p, z) => roadWidth(p, z, 1), ...(underScene ? {} : { dash: [2, 1.6] }), cap: 'butt',
   })
   layers.push({
     id: 'rail', type: 'line', source: 'transportation', minzoom: 10, color: pal.rail,
@@ -669,7 +672,76 @@ const DEFS: Readonly<Record<MapStyleId, { palette: Palette; knobs: StyleKnobs; d
   },
 }
 
+/**
+ * The roads each style paints UNDER THE 3D SCENE.
+ *
+ * On its own the flat map ranks roads by colour, orange motorway to white lane.
+ * Under the scene the streets are already there in asphalt and paving, and that
+ * same colour showed wherever they left a gap and all over the city past the
+ * drawn district, as a second network in another code. So here a road is asphalt
+ * and its edge is pavement; rank is told by width alone.
+ *
+ * Measured, not picked: the relief shades the drape and the tone mapping bends
+ * it, so #b4b4b8 here is what comes out next to the 3D carriageway by day.
+ */
+const ASPHALT_DAY: Partial<Palette> = {
+  motorway: '#7e7e84', motorwayCase: '#aeaba5', primary: '#808086', primaryCase: '#aeaba5',
+  secondary: '#838388', secondaryCase: '#b0ada7', minor: '#86868b', minorCase: '#b2afa8',
+  path: '#b3aea4', rail: '#99958f',
+}
+const ASPHALT_NIGHT: Partial<Palette> = {
+  motorway: '#4a4237', motorwayCase: '#2b2822', primary: '#453e34', primaryCase: '#292621',
+  secondary: '#403a31', secondaryCase: '#26241f', minor: '#39342d', minorCase: '#23211d',
+  path: '#35322d', rail: '#33343a',
+}
+/**
+ * And the land under the scene is a step darker than on the flat map. There it
+ * is paper; here it is the ground buildings stand on, and as paper it was the
+ * lightest thing in the view, one tone with the roofs. The hues stay.
+ */
+const LAND_DAY: Partial<Palette> = {
+  background: '#c3c2be', residential: '#bdbab3', commercial: '#c2bab5', industrial: '#bab8bd', institutional: '#c0bbaf',
+  aeroway: '#b9b9be', building: '#b9b5ad', buildingOutline: '#a59f95',
+  wood: '#80a56c', grass: '#99ba80', park: '#8fb476', cemetery: '#9fb48e', pitch: '#86b272', sand: '#d2c5a4',
+}
+/** The pale style stays the paler and greyer of the two. */
+const LAND_LIGHT: Partial<Palette> = {
+  background: '#cfcfcc', residential: '#cac8c3', commercial: '#ccc8c5', industrial: '#c8c7ca', institutional: '#cbc8bf',
+  aeroway: '#c5c5c8', building: '#c4c1bb', buildingOutline: '#b3afa8',
+  wood: '#b6c4aa', grass: '#c2cdb6', park: '#bbc9af', cemetery: '#c0cab7', pitch: '#b5c6a9', sand: '#d8d0bb',
+}
+/**
+ * After dark it goes the other way. The flat night map is nearly black, and where a
+ * courtyard or a verge has nothing mapped on it that black showed between lit
+ * paving as a hole in the ground. Unlit ground, then: a step under the pavement.
+ */
+const LAND_NIGHT: Partial<Palette> = {
+  background: '#504d4a', residential: '#514e4b', commercial: '#534e4e', industrial: '#514f52', institutional: '#54504a',
+  aeroway: '#525257', building: '#4c4b4f', buildingOutline: '#5a595e',
+  wood: '#2c3f2d', grass: '#344a33', park: '#314731', cemetery: '#324231', pitch: '#304832', sand: '#5a5447',
+}
+const UNDER_SCENE_ROADS: Readonly<Partial<Record<MapStyleId, Partial<Palette>>>> = {
+  standard: { ...LAND_DAY, ...ASPHALT_DAY }, light: { ...LAND_LIGHT, ...ASPHALT_DAY }, minimal: ASPHALT_DAY, bim: ASPHALT_DAY, dark: { ...LAND_NIGHT, ...ASPHALT_NIGHT },
+}
+
 const cache = new Map<MapStyleId, MapStyle>()
+const sceneCache = new Map<MapStyleId, MapStyle>()
+
+/**
+ * The style as the 3D view paints it: the same land, water, names and widths as
+ * `getMapStyle`, with neutral roads and nothing that runs underground. The flat
+ * maps (the placement minimap) keep the full style.
+ */
+export function getSceneMapStyle(id: MapStyleId): MapStyle {
+  let s = sceneCache.get(id)
+  if (!s) {
+    const base = getMapStyle(id)
+    const palette = { ...base.palette, ...UNDER_SCENE_ROADS[id] }
+    s = { ...base, palette, layers: buildLayers(palette, base.knobs, true) }
+    sceneCache.set(id, s)
+  }
+  return s
+}
 
 export function isMapStyleId(v: unknown): v is MapStyleId {
   return typeof v === 'string' && (MAP_STYLE_IDS as readonly string[]).includes(v)

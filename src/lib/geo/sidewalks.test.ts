@@ -1,44 +1,38 @@
 import { describe, expect, it } from 'vitest'
-import { sidewalkWidthM } from './sidewalks'
+import { sidewalkSides } from './sidewalks'
 import { parseOsmFeatures } from './osm-features'
 
-describe('sidewalkWidthM', () => {
-  it('reads an explicit width anywhere, and a tagged "no" as none', () => {
-    expect(sidewalkWidthM({ highway: 'residential', 'sidewalk:both:width': '4.5' }, false)).toBe(4.5)
-    expect(sidewalkWidthM({ highway: 'primary', sidewalk: 'no' }, true)).toBeNull()
+describe('sidewalkSides', () => {
+  it('reads an explicit width, and a tagged "no" as none', () => {
+    expect(sidewalkSides({ highway: 'residential', 'sidewalk:both:width': '4.5' })).toEqual({ left: 4.5, right: 4.5, stated: true })
+    expect(sidewalkSides({ highway: 'primary', sidewalk: 'no' })).toEqual({ left: 0, right: 0, stated: true })
   })
 
-  it('uses the class default only in a city known to pave its streets', () => {
-    expect(sidewalkWidthM({ highway: 'secondary' }, true)).toBe(5)
-    expect(sidewalkWidthM({ highway: 'secondary' }, false)).toBeNull()
-    expect(sidewalkWidthM({ highway: 'secondary', sidewalk: 'both' }, false)).toBe(5)
+  it('keeps the two sides apart', () => {
+    expect(sidewalkSides({ highway: 'secondary', sidewalk: 'left' })).toEqual({ left: 5, right: 0, stated: true })
+    expect(sidewalkSides({ highway: 'secondary', 'sidewalk:right': 'no' })).toMatchObject({ left: 5, right: 0 })
+    expect(sidewalkSides({ highway: 'residential', 'sidewalk:right:width': '2' })).toMatchObject({ left: 3, right: 2 })
+  })
+
+  it('says when the width is only what such a street usually has', () => {
+    expect(sidewalkSides({ highway: 'secondary' })).toEqual({ left: 5, right: 5, stated: false })
   })
 
   it('gives footways, motorways and service roads none', () => {
     for (const highway of ['footway', 'motorway', 'service', 'pedestrian']) {
-      expect(sidewalkWidthM({ highway }, true)).toBeNull()
+      expect(sidewalkSides({ highway })).toBeNull()
     }
   })
 })
 
 describe('sidewalks in the parsed scene', () => {
-  const street = (tags: Record<string, string>) => ({ elements: [{
-    type: 'way', id: 1, tags,
-    geometry: [{ lat: 41.3950, lon: 2.1600 }, { lat: 41.3960, lon: 2.1610 }],
-  }] })
-
-  it('paves the pavement of an Eixample street as a floor under its carriageway', () => {
-    const f = parseOsmFeatures(street({ highway: 'secondary' }))
-    const pavement = f.find((x) => x.id === 'w1-sidewalk')
-    expect(pavement).toBeDefined()
-    expect(pavement!.widthM).toBeUndefined()
-    expect(pavement!.style.roadClass).toBe('pedestrian')
-    expect(f.find((x) => x.id === 'w1')!.widthM).toBeGreaterThan(0)
-  })
-
-  it('leaves a tunnel without a pavement on the surface', () => {
-    const f = parseOsmFeatures(street({ highway: 'secondary', tunnel: 'yes', layer: '-1' }))
-    expect(f.some((x) => x.id === 'w1-sidewalk')).toBe(false)
+  it('travels on the street, not as a floor of its own', () => {
+    const f = parseOsmFeatures({ elements: [{
+      type: 'way', id: 1, tags: { highway: 'secondary' },
+      geometry: [{ lat: 41.3950, lon: 2.1600 }, { lat: 41.3960, lon: 2.1610 }],
+    }] })
+    expect(f).toHaveLength(1)
+    expect(f[0].style.sidewalk).toEqual({ left: 5, right: 5, stated: false })
   })
 
   it('paves a square mapped only as place=square', () => {

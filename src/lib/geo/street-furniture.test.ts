@@ -66,6 +66,16 @@ describe('planFurniture — lamps', () => {
     expect(Math.sign(Math.sin(p.at.yaw))).toBe(-Math.sign(p.at.y)) // arm back toward the road
   })
 
+  it('takes a lamp between two carriageways side by side to the outer kerb, not into a lane', () => {
+    const other = way('w3b', { highway: 'residential' }, [at(-60, 10), at(60, 10)], 10)
+    const lamp = (id: string, y: number) => node(id, 'furniture', { highway: 'street_lamp' }, at(0, y))
+    const plans = planFurniture([street, other, lamp('n5b', 4.9)], toLocal)
+    expect(plans).toHaveLength(1)
+    expect(plans[0].at.y).toBeGreaterThan(15)
+    // Where a lamp stands at that kerb already, the moved one is left out.
+    expect(planFurniture([street, other, lamp('n5c', 15.6), lamp('n5d', 4.9)], toLocal)).toHaveLength(1)
+  })
+
   it('draws a park lantern on a path far from traffic, and nothing for a wall lamp', () => {
     const path = way('w4', { highway: 'footway' }, [at(-60, 40), at(60, 40)], 3)
     const plans = planFurniture([street, path,
@@ -139,6 +149,11 @@ describe('planFurniture — park pieces stay where surveyed and face the path', 
     expect(p.slot).toBe('statue')
     expect(p.at.y).toBeCloseTo(6, 1)
     expect(near(p.at.yaw, -Math.PI / 2)).toBe(true)
+  })
+  it('draws no sculpture in the middle of a lane, and keeps the one beside the road', () => {
+    const road = way('w25', { highway: 'primary' }, [at(-50, 0), at(50, 0)], 12)
+    const piece = (id: string, y: number): OsmFeature => node(id, 'furniture', { tourism: 'artwork', artwork_type: 'sculpture' }, at(0, y))
+    expect(planFurniture([road, piece('n26', 2), piece('n27', 7)], toLocal).map((p) => Math.round(p.at.y))).toEqual([7])
   })
   it('reads busts, sculptures and play equipment, and skips what it cannot draw', () => {
     const plans = planFurniture([footway,

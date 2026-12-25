@@ -538,9 +538,13 @@
     "buriedNotice": "About {{depth}} m of this model is under the ground, so the map hides it.",
     "xrayHint": "The ground turns see-through. Orbit below the surface to look up at the model.",
     "cutHint": "A pit is cut out of the map over the model. Orbit below the surface to look up at it.",
+    "stationLevels": "Station levels, estimated depth",
     "osmEstimated": "From OpenStreetMap: {{metro}} metro sections, {{tunnels}} tunnels and {{platforms}} platforms, at estimated depth — OSM does not map depth.",
     "markers": "Mark underground on the surface",
-    "markersNote": "Outline of a buried model, and metro lines and tunnels drawn on the ground."
+    "markersNote": "Outline of a buried model, and metro lines and tunnels drawn on the ground.",
+    "level": "Look down on",
+    "levelAll": "Whole model",
+    "levelHint": "The model is cut above this storey. The city around it stays whole."
   },
   "dem": {
     "title": "Elevation model",
@@ -860,5 +864,55 @@
       "whole-plan": "plan of the whole model (ground floor too small to use)",
       "bbox": "model's bounding box"
     }
+  },
+  "modelOnMap": {
+    "title": "Model on the map",
+    "kind": "What this model is",
+    "kindAuto": "Automatic",
+    "kindByUser": "Set by you.",
+    "kindByName": "Read from the file: “{{word}}”.",
+    "kindByDepth": "Almost all of it is under the street.",
+    "kindByClass": "Read from the type of the file.",
+    "raise": "Raise {{m}} m",
+    "lower": "Lower {{m}} m",
+    "under": "below",
+    "over": "above",
+    "heightStorey": "“{{storey}}” is {{m}} m {{side}} the pavement. The storey you walk in by should meet it.",
+    "heightFloating": "All of the model is up in the air.",
+    "heightBuried": "All of the model is under the ground, its way in too.",
+    "heightStated": "The file states its own height: check it before you move the model.",
+    "heightUndo": "Put the height back",
+    "hidden": "Taken off the map by the model: {{count}}",
+    "hiddenHint": "Each of these is where the model stands, or is the same thing. Bring back any of them.",
+    "hideAgain": "Hide",
+    "more": "And {{count}} more.",
+    "kinds": {
+      "unknown": "Not known",
+      "building": "Building",
+      "station": "Station",
+      "metro-entrance": "Metro entrance",
+      "car-park": "Car park",
+      "mall": "Shopping centre",
+      "underground": "Underground structure",
+      "tunnel": "Tunnel",
+      "bridge": "Bridge",
+      "road": "Road",
+      "railway": "Railway",
+      "ski-station": "Ski station"
+    },
+    "why": {
+      "same": "The model is this same thing.",
+      "inside": "It stands where the model has its floor, a wall or an opening.",
+      "mouth": "The model has this way down too.",
+      "infrastructure": "It is the same track, tunnel or bridge as the model."
+    }
+  },
+  "ski": {
+    "title": "Ski area",
+    "found": "Pistes: {{pistes}} · Lifts: {{lifts}}",
+    "winter": "Winter ground",
+    "illustrative": "Illustrative, not the current snow.",
+    "overlay": "Fill pistes with their grade colour",
+    "hint": "Pistes and lifts come from OpenStreetMap. Where a piste has no mapped width, a typical one for its grade is drawn. Pylon heights, cable sag, station shapes, marker poles and nets are estimates. The snow follows altitude, slope and aspect: it is not a snow report."
   }
 }

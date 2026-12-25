@@ -6,12 +6,12 @@ describe('planContactShadow', () => {
   it('pads the footprint by a margin that grows with the building', () => {
     const kiosk = planContactShadow(4, 4)!
     const block = planContactShadow(40, 20)!
-    expect(kiosk.margin).toBe(1.5)
-    expect(block.margin).toBeCloseTo(7.2, 6)
-    expect(block.width).toBeCloseTo(40 + 2 * 7.2, 6)
+    expect(kiosk.margin).toBe(1.2)
+    expect(block.margin).toBeCloseTo(2.4, 6)
+    expect(block.width).toBeCloseTo(40 + 2 * 2.4, 6)
   })
   it('caps the margin so a tower does not get a stain', () => {
-    expect(planContactShadow(300, 300)!.margin).toBe(10)
+    expect(planContactShadow(300, 300)!.margin).toBe(3)
   })
   it('has nothing to draw for an empty footprint', () => {
     expect(planContactShadow(0, 10)).toBeNull()
@@ -45,5 +45,17 @@ describe('createModelStaging', () => {
     s.update(bounds, 0, 0.3, 1, '#ffffff')
     s.dispose()
     expect(scene.getObjectByName('geo-model-staging')).toBeUndefined()
+  })
+})
+
+describe('a hidden model', () => {
+  it('takes its shade off the ground, and brings it back when it is shown', () => {
+    const scene = new THREE.Scene()
+    const staging = createModelStaging(scene)
+    staging.setShown(false)
+    expect(scene.getObjectByName('geo-model-staging')!.visible).toBe(false)
+    staging.setShown(true)
+    expect(scene.getObjectByName('geo-model-staging')!.visible).toBe(true)
+    staging.dispose()
   })
 })
