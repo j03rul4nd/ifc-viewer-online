@@ -19,6 +19,21 @@ const KEEP_VALUES = new Set([
 const SHARE_REF = /^rr-[\w-]{22}$/
 const keeps = (k: string, v: string): boolean => KEEP_VALUES.has(k) && !(k === 'ref' && SHARE_REF.test(v))
 
+/** The campaign tag of a link, without the share id that old links carried (`rr`, the group, stays). */
+export const cleanRef = (ref: string): string => (SHARE_REF.test(ref) ? 'rr' : ref)
+
+const SHARE_IN_TEXT: [RegExp, string][] = [
+  [/(?<![\w-])rr-[\w-]{22}(?![\w-])/g, 'rr'],
+  [/(\bfrag(?:=|%3D)|\/s\/)[\w-]{22}(?![\w-])/gi, '$1'],
+]
+/** Last check before an event leaves: no text in it, at any depth, names a share. */
+export function dropShareIds<T>(value: T): T {
+  if (typeof value === 'string') return SHARE_IN_TEXT.reduce<string>((s, [re, to]) => s.replace(re, to), value) as T
+  if (Array.isArray(value)) return value.map(dropShareIds) as T
+  if (value && Object.getPrototypeOf(value) === Object.prototype) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, dropShareIds(v)])) as T
+  return value
+}
+
 export function sanitizeAnalyticsUrl(raw: string): string {
   if (raw === '$direct') return raw // PostHog's word for no referrer
   let u: URL

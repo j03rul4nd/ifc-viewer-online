@@ -66,7 +66,7 @@
 
 import type { CommandId } from './command-search/commands'
 import posthog from 'posthog-js'
-import { sanitizeAnalyticsUrl, URL_PROPERTIES } from './analytics-url'
+import { dropShareIds, sanitizeAnalyticsUrl, URL_PROPERTIES } from './analytics-url'
 import { noteFeedbackSignal, type UsageSignal } from './feedback-gate'
 
 /** Which product actions tell the feedback prompt what this person is doing. */
@@ -166,6 +166,7 @@ export function initAnalytics(): void {
       for (const bag of [event.properties, event.$set, event.$set_once] as Array<Record<string, unknown> | undefined>) {
         if (!bag) continue
         for (const k of URL_PROPERTIES) if (typeof bag[k] === 'string') bag[k] = sanitizeAnalyticsUrl(bag[k] as string)
+        for (const k of Object.keys(bag)) bag[k] = dropShareIds(bag[k])
       }
       return event
     },
