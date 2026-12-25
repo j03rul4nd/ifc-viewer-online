@@ -39,7 +39,7 @@ export function treeLineM(lat: number, lon: number): number {
 
 /** Share of broadleaved trees with pale trunks (birch, and aspen in the Rockies): low down, and in the last wood under the tree line. */
 const PALE: ReadonlyArray<readonly [Box, low: number, high: number]> = [
-  [[35.5, 135, 46.5, 146.5], 0.42, 0.86],   // northern Japan: mixed woods, then a belt of dakekanba
+  [[35.5, 135, 46.5, 146.5], 0.66, 0.90],   // northern Japan: mixed woods, then a belt of dakekanba
   [[46.5, 135, 65, 170], 0.5, 0.95],
   [[58, 3, 71.5, 31], 0.25, 0.95],          // Scandinavia: mountain birch makes the tree line
   [[52, -170, 71, -101], 0.25, 0.1],

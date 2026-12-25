@@ -79,18 +79,19 @@ vec4 firs( vec2 m, vec2 gx, vec2 gy, vec3 V, vec3 n, vec3 L, float mpp, float wo
 	float clump = mix( firNoise( m / 34.0 + 3.1 ), firNoise( m / 13.0 ), 1.0 - smoothstep( 6.0, 16.0, mpp ) );
 	vec3 far = mix( dark * 1.2, lit, 0.04 + 0.36 * face * ( 0.5 + 0.9 * clump ) );
 	far = mix( far, white * ( 0.16 + 0.55 * face ), snow * ( 0.02 + 0.13 * clump ) );
-	far = mix( far, white * ( 0.30 + 0.62 * face ), snow * uFirPowder * ( 0.10 + 0.34 * clump ) );
+	far = mix( far, white * ( 0.30 + 0.62 * face ), snow * uFirPowder * ( 0.26 + 0.34 * clump ) );
 	float farCover = smoothstep( 0.12, 0.62, wood + ( firNoise( m / 9.0 ) - 0.5 ) * 0.55 ) * 0.96;
-	// Birches in stands among the firs, down to a few trees at a time.
-	float bare = smoothstep( 0.08, 0.4, snow ), birch = 0.0;
+	// Birches in stands among the firs; where two stands meet the trees mix one by one.
+	float bare = smoothstep( 0.08, 0.4, snow ), birch = 0.0, mixed = 0.0;
 	if ( pale > 0.01 ) {
 		float grove = firNoise( m / 47.0 + 11.7 ) * 0.5 + firNoise( m / 11.0 + 2.1 ) * 0.5, at0 = mix( 0.20, 0.80, pale );
-		birch = smoothstep( at0 + 0.05, at0 - 0.05, grove );
+		mixed = clamp( 0.5 + ( at0 - grove ) * 3.2, 0.05, 0.95 );
+		birch = smoothstep( 0.15, 0.85, mixed );
 		// Bare crowns: a warm grey haze the snow shows through. In leaf: a lighter, yellower green.
-		vec3 haze = mix( vec3( 0.150, 0.120, 0.108 ), vec3( 0.40, 0.345, 0.32 ), clamp( 0.18 + 0.5 * face + 0.35 * ( clump - 0.5 ), 0.0, 1.0 ) );
+		vec3 haze = mix( vec3( 0.130, 0.110, 0.102 ), vec3( 0.315, 0.282, 0.268 ), clamp( 0.18 + 0.5 * face + 0.35 * ( clump - 0.5 ), 0.0, 1.0 ) );
 		vec3 leaf = mix( vec3( 0.028, 0.048, 0.014 ), vec3( 0.150, 0.215, 0.060 ), 0.10 + 0.50 * face * ( 0.5 + 0.9 * clump ) );
 		far = mix( far, mix( leaf, haze, bare ), birch );
-		farCover *= mix( 1.0, mix( 1.0, 0.52 + 0.20 * clump, bare ), birch );
+		farCover *= mix( 1.0, mix( 1.0, 0.60 + 0.20 * clump, bare ), birch );
 	}
 	if ( near <= 0.0 ) return vec4( far, farCover );
 	vec2 lean = V.xy / max( 0.24, dot( V, n ) );
@@ -101,7 +102,7 @@ vec4 firs( vec2 m, vec2 gx, vec2 gy, vec3 V, vec3 n, vec3 L, float mpp, float wo
 	// Down the line of sight from the tree tops, then half way back twice or three times.
 	// Steps of about two pixels: from the air seven do, and this is the whole screen of a small card.
 	float count = clamp( floor( ${FOREST_TOP_M.toFixed(1)} / ( 1.6 * mpp ) ), 7.0, 11.0 );
-	float h = 1.0, step1 = 1.0 / count, hit = 0.0, shelf = step( 0.5, birch );
+	float h = 1.0, step1 = 1.0 / count, hit = 0.0, shelf = step( 0.5, mixed );
 	vec4 t = vec4( 0.0 );
 	for ( int k = 0; k < 11; k ++ ) {
 		if ( float( k ) >= count ) break;
@@ -110,7 +111,7 @@ vec4 firs( vec2 m, vec2 gx, vec2 gy, vec3 V, vec3 n, vec3 L, float mpp, float wo
 		if ( t.r > h && t.g < keep && t.r > 0.03 ) { hit = 1.0; break; }
 	}
 	vec3 floorTone = mix( dark * 1.5, vec3( 0.13, 0.19, 0.32 ) * ( 0.75 + 0.5 * face ), snow * 0.8 );
-	vec4 close = vec4( floorTone, 0.66 * smoothstep( 0.24, 0.62, wood ) * mix( 1.0, mix( 1.0, 0.24, bare ), shelf ) );
+	vec4 close = vec4( floorTone, 0.66 * smoothstep( 0.24, 0.62, wood ) * mix( 1.0, 1.0 - 0.72 * bare, birch ) );
 	if ( hit > 0.5 ) {
 		float lo = h, hi = h + step1;
 		for ( int k = 0; k < 3; k ++ ) {
@@ -125,14 +126,14 @@ vec4 firs( vec2 m, vec2 gx, vec2 gy, vec3 V, vec3 n, vec3 L, float mpp, float wo
 		float up = smoothstep( 0.10, 0.62, lo );
 		float own = fract( t.g * 17.3 );
 		vec3 c = mix( dark, lit * ( 0.75 + 0.6 * own ), ( lam * 0.95 + 0.07 ) * mix( 0.25, 1.0, up ) );
-		c = mix( c, white * ( 0.28 + 0.85 * lam ), snow * up * smoothstep( 0.95, 0.15, length( side ) ) * mix( mix( 0.16, 0.62, own ), mix( 0.62, 0.95, own ), uFirPowder ) );
+		c = mix( c, white * ( 0.28 + 0.85 * lam ), snow * up * smoothstep( mix( 0.95, 1.55, uFirPowder ), 0.15, length( side ) ) * mix( mix( 0.16, 0.62, own ), mix( 0.70, 0.95, own ), uFirPowder ) );
 		close = vec4( c, 1.0 );
-		if ( shelf > 0.5 ) {
+		if ( mixed > 0.0 && fract( t.g * 43.7 ) < mixed ) {
 			vec3 leaf = mix( vec3( 0.022, 0.040, 0.012 ), vec3( 0.155, 0.225, 0.062 ) * ( 0.78 + 0.5 * own ), ( lam * 0.95 + 0.07 ) * mix( 0.35, 1.0, up ) );
 			// Twigs, denser and darker towards the heart of the crown; hoar frost on some.
-			vec3 twig = mix( vec3( 0.105, 0.080, 0.070 ), vec3( 0.33, 0.275, 0.25 ), lam * 0.8 + 0.25 * own );
+			vec3 twig = mix( vec3( 0.090, 0.075, 0.069 ), vec3( 0.245, 0.215, 0.202 ), lam * 0.8 + 0.25 * own );
 			twig = mix( twig, white * ( 0.45 + 0.5 * lam ), 0.30 * uFirPowder * own );
-			close = vec4( mix( leaf, twig, bare ), mix( 1.0, 0.40 + 0.34 * smoothstep( 0.95, 0.2, length( side ) ), bare ) );
+			close = vec4( mix( leaf, twig, bare ), mix( 1.0, 0.46 + 0.36 * smoothstep( 0.95, 0.2, length( side ) ), bare ) );
 		}
 	}
 	return mix( vec4( far, farCover ), close, near );
@@ -177,7 +178,8 @@ export function firMaterial(trunk: boolean, boughs = false): THREE.MeshBasicMate
 	vec3 c = mix( FIR_DARK, lit, ( lam * 0.95 + 0.12 ) * mix( 0.4, 1.0, up ) );
 	float lies = uFirSnow * smoothstep( 0.16, 0.62, n.y + 0.22 * up + grain * 0.9 ) * mix( 0.5, 1.0, up ) * mix( 0.45, 0.95, vFirOwn.x )${boughs ? ' * 0.62' : ''}; // Boughs lie flatter than a cone: the same share of white as the tree behind.
 	lies = mix( lies, uFirSnow * smoothstep( 0.02, 0.42, n.y + 0.25 * up + grain * 0.7 ) * mix( 0.72, 1.0, up ) * mix( 0.82, 1.0, vFirOwn.x ), uFirPowder );
-	c = mix( c, FIR_WHITE * ( 0.42 + 0.95 * lam ), lies );`}
+	${boughs ? '// The snow lies in cushions on the boughs: needles show at the rim and underneath.\n\tif ( uFirPowder > 0.0 ) lies = mix( lies, gl_FrontFacing ? uFirSnow * smoothstep( 0.34, 0.60, n.y + grain * 0.55 ) : 0.0, uFirPowder );\n\tif ( ! gl_FrontFacing ) c *= mix( 1.0, 0.55, uFirPowder );' : ''}
+	c = mix( c, FIR_WHITE * ( mix( 0.42, 0.58, uFirPowder ) + mix( 0.95, 0.80, uFirPowder ) * lam ), lies );`}
 	outgoingLight = c * uFirTint;
 }
 #include <opaque_fragment>`)

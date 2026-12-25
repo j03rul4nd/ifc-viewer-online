@@ -40,7 +40,7 @@ export interface TrailField {
   looks: TrailLook[]
 }
 
-const HIKE = '#d8431f', TOUR = '#2f55c8' // theme-allow-color: signs in the 3D scene
+const HIKE = '#a8480c', TOUR = '#2f55c8' // theme-allow-color: signs in the 3D scene
 const WIDTHS = [0.45, 0.8, 1.4, 2.2]
 
 export function trailLook(t: Trail, routes: readonly TrailRoute[]): TrailLook {

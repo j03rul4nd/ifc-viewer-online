@@ -139,18 +139,19 @@ vec3 trailGround( vec3 c, Trod t, vec2 m, float mpp, float light, vec2 sun, floa
 	}
 	return c;
 }
-// The line of a named route over whatever is drawn there. w: its cover.
-vec4 trailLine( Trod t, float mpp ) {
+// The line of a named route over whatever is drawn there. w: its cover. under: how much snow
+// lies: a summer path is not what one follows then, and its line steps back.
+vec4 trailLine( Trod t, float mpp, float under ) {
 	if ( t.look < 0 ) return vec4( 0.0 );
 	vec4 l = uTrailLine[ t.look ];
 	if ( l.w < 0.5 ) return vec4( 0.0 );
-	float d = abs( t.off ), wide = clamp( 1.7 * mpp, 0.4, 7.0 );
+	float d = abs( t.off ), wide = clamp( 1.15 * mpp, 0.35, 5.0 );
 	float show = smoothstep( 0.22, 0.60, mpp ) * ( 1.0 - smoothstep( 9.0, 16.0, mpp ) );
-	float lap = exp2( clamp( ceil( log2( 11.0 * mpp ) ), 1.0, 5.0 ) ), dash = abs( fract( t.along / lap ) - 0.5 ) * 2.0;
+	float lap = exp2( clamp( ceil( log2( 15.0 * mpp ) ), 1.0, 5.0 ) ), dash = abs( fract( t.along / lap ) - 0.5 ) * 2.0;
 	// On foot a line of long dashes, on skis one that never breaks.
-	float on = l.w > 1.5 ? 1.0 : smoothstep( 0.20, 0.30, dash );
+	float on = l.w > 1.5 ? 1.0 : smoothstep( 0.24, 0.32, dash );
 	float ink = ( 1.0 - smoothstep( wide - mpp * 0.6, wide + mpp * 0.6, d ) ) * on;
-	float rim = ( 1.0 - smoothstep( wide * 1.75 - mpp * 0.6, wide * 1.75 + mpp * 0.6, d ) ) * 0.55;
-	return vec4( mix( vec3( 0.93 ), l.rgb, ink ), max( ink, rim ) * show );
+	float rim = ( 1.0 - smoothstep( wide * 1.7 - mpp * 0.6, wide * 1.7 + mpp * 0.6, d ) ) * 0.5 * ( 1.0 - under );
+	return vec4( mix( vec3( 0.93 ), l.rgb, ink ), max( ink, rim ) * show * ( l.w > 1.5 ? 1.0 : 1.0 - 0.45 * under ) );
 }
 `

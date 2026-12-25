@@ -45,7 +45,7 @@ function bough(g: CanvasRenderingContext2D, rnd: () => number, x: number, y: num
     const nx = px + Math.cos(a) * len / steps, ny = py + Math.sin(a) * len / steps, w = wide * (1 - (i / steps) * 0.55)
     // Pale where it is thick, dark where it is a twig.
     const t = Math.min(1, w / 7)
-    g.strokeStyle = `rgb(${Math.round(92 + 132 * t)},${Math.round(76 + 140 * t)},${Math.round(70 + 132 * t)})` // theme-allow-color: 3D scene material
+    g.strokeStyle = `rgb(${Math.round(112 + 112 * t)},${Math.round(101 + 115 * t)},${Math.round(97 + 105 * t)})` // theme-allow-color: 3D scene material
     g.lineWidth = Math.max(0.9, w)
     g.beginPath(); g.moveTo(px, py); g.lineTo(nx, ny); g.stroke()
     // Snow along the top of what lies flat enough to hold it.
@@ -117,7 +117,7 @@ function birchSheet(): THREE.Texture {
   const out = new Uint8Array(d.length)
   for (let i = 0; i < d.length; i += 4) {
     const a = d[i + 3]
-    if (a > 8) { out[i] = d[i]; out[i + 1] = d[i + 1]; out[i + 2] = d[i + 2] } else { out[i] = 128; out[i + 1] = 112; out[i + 2] = 105 }
+    if (a > 8) { out[i] = d[i]; out[i + 1] = d[i + 1]; out[i + 2] = d[i + 2] } else { out[i] = 134; out[i + 1] = 122; out[i + 2] = 117 }
     out[i + 3] = a
   }
   const t = new THREE.DataTexture(out, SHEET, SHEET, THREE.RGBAFormat, THREE.UnsignedByteType)

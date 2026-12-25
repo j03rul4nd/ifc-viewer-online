@@ -8,6 +8,7 @@
 
 import * as THREE from 'three'
 import { firMaterial } from './forest-shader'
+import { treeCushions } from './snow-trees'
 import type { PlanPoint as Pt } from './ski-context-field'
 import { createBirches, type Birch } from './birch-trees'
 import { createVegetationLayer, type BuiltVegetation, type PlantedTree, type VegetationPlan } from '../ski/ski-vegetation'
@@ -23,6 +24,8 @@ const HANDOVER = 0.80
 const CLOSE_TREES = 420
 const CLOSE_M = 95
 const CLOSE_BIRCHES = 260
+/** Laden boughs cost four times the plain ones. */
+const CLOSE_LADEN = 220
 
 /** A square raster of yes and no round the middle, metres. */
 export interface Mask { half: number; n: number; cell: number; on: Uint8Array }
@@ -95,6 +98,8 @@ export interface WoodsInput {
   cap: number
   /** Metres above the sea to which trees grow here (woods-by-region). */
   treeLineM: number
+  /** 0..1, how deep the snow lies here (woods-by-region `deepSnow`): boughs that carry it. */
+  powder?: number
   /** Share of pale broadleaves at a place and height above the sea, 0..1; none = conifers only. */
   birchAt?: (x: number, z: number, elevationM: number) => number
 }
@@ -124,10 +129,11 @@ export function createWoods(o: WoodsInput): Woods | null {
   // The painted wood's own light, or the two would never meet unseen.
   for (const m of built.group.children) if (/canopy|trunk/.test(m.name)) (m as THREE.InstancedMesh).material = firMaterial(/trunk/.test(m.name))
   // The few nearest have boughs; the rest are cones in tiers, which is all one sees of them.
-  const close = createVegetationLayer({ trees: CLOSE_TREES, scrub: 1, rocks: 1 })
+  const deep = (o.powder ?? 0) > 0.3, closeTrees = deep ? CLOSE_LADEN : CLOSE_TREES
+  const close = createVegetationLayer({ trees: closeTrees, scrub: 1, rocks: 1 })
   for (const m of close.group.children as THREE.InstancedMesh[]) {
     if (/trunk/.test(m.name)) m.material = firMaterial(true)
-    if (/canopy/.test(m.name)) { m.geometry.dispose(); m.geometry = firBoughs(); m.material = firMaterial(false, true) }
+    if (/canopy/.test(m.name)) { m.geometry.dispose(); m.geometry = deep ? treeCushions() : firBoughs(); m.material = firMaterial(false, true) }
     m.name = `${m.name}-close`
   }
   built.group.add(close.group)
@@ -182,19 +188,19 @@ export function createWoods(o: WoodsInput): Woods | null {
         // One tree in five is young.
         const age = v < 0.2 ? 0.45 + v : 0.8 + 0.42 * v
         // Birches stand in groves, as the painted wood has them.
-        if (o.birchAt && grove(tx, tz) * 0.8 + hash(i + 37, j - 401) * 0.2 < mixAt(o.birchAt(tx, tz, above))) {
+        if (o.birchAt && grove(tx, tz) * 0.62 + hash(i + 37, j - 401) * 0.38 < mixAt(o.birchAt(tx, tz, above))) {
           // Wider apart than firs, their crowns side by side.
           if (hash(i - 77, j + 313) < 0.30) continue
           birches.push({ x: tx, y: g, z: tz, heightM: (12.5 - 7 * high) * age, u })
           continue
         }
-        trees.push({ lon: tx, lat: tz, species: high > 0.25 || u < 0.75 ? 'uncinata' : 'sylvestris', heightM: (16 - 7 * high) * age, u })
+        trees.push({ lon: tx, lat: tz, species: o.birchAt || high > 0.25 || u < 0.75 ? 'uncinata' : 'sylvestris', heightM: (16 - 7 * high) * age, u })
       }
     }
     yield
     // Its `project` takes whatever pair the plan carries: here, metres already.
     const by = (t: PlantedTree): number => (t.lon - x) ** 2 + (t.lat - z) ** 2
-    const near2 = trees.filter((t) => by(t) < CLOSE_M * CLOSE_M).sort((a, b) => by(a) - by(b)).slice(0, CLOSE_TREES), inNear = new Set(near2)
+    const near2 = trees.filter((t) => by(t) < CLOSE_M * CLOSE_M).sort((a, b) => by(a) - by(b)).slice(0, closeTrees), inNear = new Set(near2)
     close.update({ trees: near2, scrub: [], rocks: [] } as unknown as VegetationPlan, { project: (px, pz) => ({ x: px, z: pz }), groundAt: o.groundAt })
     yield
     built.update({ trees: trees.filter((t) => !inNear.has(t)), scrub: [], rocks: [] } as unknown as VegetationPlan, { project: (px, pz) => ({ x: px, z: pz }), groundAt: o.groundAt })

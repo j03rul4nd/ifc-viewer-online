@@ -42,6 +42,8 @@ import { trailDistanceM, type TrailField } from './trail-field'
 import { buildTrailObjects, type TrailObjects } from './trail-objects'
 import { mountainsShown } from './mountain-relief'
 import { terraceWall } from './ski-places'
+import { snowLodge } from './snow-lodges'
+import { keptClear, snowBankSteps, type Street } from './snow-banks'
 
 /** Half the side of the relief picture: past it the mountains keep the light of its edge. */
 const RELIEF_HALF_M = 9000
@@ -129,6 +131,8 @@ export function createSkiMapLayer(): SkiMapLayer {
   /** Outlines of the great decks a run ends on (snow-platform). */
   let decks: Pt[][] = []
   /** Its rivers' outlines, and what goes over them. */
+  /** Ploughed streets, and what else must stay clear of the walls beside them. */
+  let streets: Street[] = [], paved: Pt[][] = [], houses: Pt[][] = []
   let rivers: Pt[][] = [], crossings: Mask | null = null
   /** The district lies below the snow (a town down the valley): the slopes above are white, its roofs are not. */
   let below = false
@@ -161,7 +165,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       const k = `${at.lat},${at.lon}`
       if (ski === asked && k === key) return
       asked = ski; key = k
-      data = null; field = null; laid = []; source = []; liftLines = []; woods = []; ownWoods = []; built = null; decks = []; rivers = []; crossings = null; below = false; trails = null; site = at
+      data = null; field = null; laid = []; source = []; liftLines = []; woods = []; ownWoods = []; built = null; streets = []; paved = []; houses = []; decks = []; rivers = []; crossings = null; below = false; trails = null; site = at
       if (!isSkiArea(ski)) { applyWinter(); return }
       const t0 = performance.now()
       // The worker sends it done; only a reply from elsewhere is laid out here.
@@ -270,9 +274,26 @@ export function createSkiMapLayer(): SkiMapLayer {
       })
       if (furniture.group) group.add(furniture.group)
       yield
+      const deep = deepSnow(site.lat, site.lon)
+      let banks: THREE.Mesh | null = null
+      if (deep > 0.3 && streets.length > 0 && winter() && !below) {
+        const clear = keptClear(streets, paved, houses, DISTRICT_HALF_M)
+        yield
+        const walls = yield* snowBankSteps(streets, clear, (x, z) => insidePisteM(f, x, z) > -1, groundAt, deep, Math.round(70_000 * scale))
+        if (walls.position.length > 0) {
+          const g = new THREE.BufferGeometry()
+          g.setAttribute('position', new THREE.BufferAttribute(walls.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(walls.normal, 3))
+          const white = new THREE.MeshLambertMaterial({ color: '#f4f7fb' }) // theme-allow-color: 3D scene material
+          attachSnowCap(white)
+          banks = new THREE.Mesh(g, white)
+          banks.name = 'snow-banks'; banks.userData.estimated = 'that a plough left a wall, and its height'
+          group.add(banks)
+        }
+        yield
+      }
       const veg = painted() && (winter() || woods.length > 0) ? createWoods({
         rings: [...woods, ...ownWoods], halfM: FIELD_HALF_M, groundAt, elevation, cap: Math.round(FAR_TREES * scale),
-        treeLineM: treeLineM(site.lat, site.lon), birchAt: birch ?? undefined,
+        treeLineM: treeLineM(site.lat, site.lon), birchAt: birch ?? undefined, powder: deepSnow(site.lat, site.lon),
         blocked: (x, z) => maskAt(built, x, z) || onTrail(trails, x, z) || (cleared(f, liftLines, x, z) && !gladeAt(f, snows, x, z)),
       }) : null
       if (veg) { group.add(veg.built.group); veg.setWinter(winter()); veg.update(0, 0, 700) }
@@ -293,16 +314,16 @@ export function createSkiMapLayer(): SkiMapLayer {
           pistes: laid.length, lifts: ski.lifts.length, vehicles: lifts.stats.vehicles, pylons: lifts.stats.pylons,
           stations: lifts.stats.stations, poles: poles.length, trees: veg?.built.stats.trees ?? 0,
           huts: huts.houses, terraces: huts.terraces,
-          triangles: lifts.stats.triangles + furniture.triangles + huts.triangles + (signs?.triangles ?? 0) + (night?.triangles ?? 0) + (signposts?.triangles ?? 0), drawCalls: 0, docked: lifts.stats.docked, snowLineM,
+          triangles: lifts.stats.triangles + furniture.triangles + huts.triangles + (signs?.triangles ?? 0) + (night?.triangles ?? 0) + (banks ? banks.geometry.attributes.position.count / 3 : 0) + (signposts?.triangles ?? 0), drawCalls: 0, docked: lifts.stats.docked, snowLineM,
           prepareMs, buildMs: performance.now() - t0,
         },
-        setWinter(on) { huts.setWinter(on); veg?.setWinter(on) },
+        setWinter(on) { huts.setWinter(on); veg?.setWinter(on); if (banks) banks.visible = on },
         dispose() {
           group.removeFromParent()
           for (const o of [stones, ...group.children.filter((c) => c.name === 'ski-platform')]) o?.traverse((m) => {
             if ((m as THREE.Mesh).isMesh) { (m as THREE.Mesh).geometry.dispose(); ((m as THREE.Mesh).material as THREE.Material).dispose() }
           })
-          huts.dispose(); signs?.dispose(); night?.dispose(); signposts?.dispose()
+          huts.dispose(); signs?.dispose(); banks?.geometry.dispose(); (banks?.material as THREE.Material | undefined)?.dispose(); night?.dispose(); signposts?.dispose()
           lifts.dispose(); furniture.dispose(); veg?.built.dispose()
           cables?.geometry.dispose(); (cables?.material as THREE.Material | undefined)?.dispose()
           group.clear()
@@ -384,6 +405,10 @@ export function createSkiMapLayer(): SkiMapLayer {
         if (trails && data.paths) { const own = new Set(data.paths.trails.map((t) => t.id)); features = features.filter((w) => w.kind !== 'road' && w.kind !== 'bridge' || !own.has(w.id)) }
         ownWoods = features.filter(isWood).map((w) => w.ring!.map(at))
         built = occupied(features, at)
+        const ploughed = features.filter((w) => w.kind === 'road' && !!w.ring && w.widthM !== undefined && !w.style.bridge && PLOUGHED.has(w.style.highway ?? ''))
+        streets = ploughed.map((w) => ({ line: w.ring!.map(at), halfM: w.widthM! / 2, major: MAIN_STREET.has(w.style.highway ?? '') }))
+        paved = features.filter((w) => w.kind !== 'building' && !!w.ring && !!w.style.parking).map((w) => w.ring!.map(at))
+        houses = features.filter((w) => w.kind === 'building' && !!w.ring).map((w) => w.ring!.map(at))
         rivers = features.filter((w) => w.kind === 'water' && !!w.ring && (w.waterCourse || w.style.waterKind === 'river')).map((w) => w.ring!.map(at))
         crossings = rivers.length > 0 ? occupied(features.filter((c) => c.kind === 'road' || c.kind === 'bridge' || c.kind === 'building'), at) : null
         const on = features.filter((d) => isDeck(d) && field !== null && carriesRun(field, d.ring!.map(at)))
@@ -400,7 +425,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       }
       const huts = new Set(data.places.map((p) => p.buildingId).filter((id): id is string => !!id))
       return alpineFeatures(features, layer.white, {
-        town: below,
+        town: below, snowCountry: deepSnow(site.lat, site.lon) > 0.3,
         halls, huts,
         piste: f ? (lat, lon) => { const p = project(lon, lat); return insidePisteM(f, p.x, p.z) } : undefined,
       })
@@ -547,6 +572,8 @@ function occupied(features: ReadonlyArray<OsmFeature>, at: (g: { lat: number; lo
   return m
 }
 
+const MAIN_STREET = new Set(['primary', 'secondary', 'tertiary', 'unclassified'])
+const PLOUGHED = new Set([...MAIN_STREET, 'residential', 'service', 'living_street'])
 const UNCLEARED = new Set(['track', 'path', 'bridleway'])
 /** Ways groomers go over in winter; a public street stays a street. */
 const GROOMED_OVER = new Set(['service', 'footway', 'cycleway', 'pedestrian'])
@@ -560,12 +587,14 @@ export interface ResortKnows {
   piste?: (lat: number, lon: number) => number
   /** The district is a town down the valley, below the snow. */
   town?: boolean
+  /** Deep-snow country: blocks and lodges as they build them there (snow-lodges). */
+  snowCountry?: boolean
 }
 
 /** The features as a mountain village has them; `winter` also takes away what lies under the snow. */
 export function alpineFeatures(features: OsmFeature[], winter: boolean, knows?: ResortKnows): OsmFeature[] {
   const own = features.map((f) => (knows ? resortBuilding(f, knows) : alpineHouse(f)))
-  return withAlpineRoofs(own).flatMap((f) => {
+  return (knows?.snowCountry ? own : withAlpineRoofs(own)).flatMap((f) => {
     // A paved walk nobody mapped, guessed along a river: right in a city, wrong down a ski slope.
     if (f.kind === 'road' && f.id.startsWith('promenade-')) return []
     if (winter && f.kind === 'road' && !f.style.bridge) {
@@ -596,6 +625,7 @@ function resortBuilding(f: OsmFeature, knows: ResortKnows): OsmFeature {
     // One roof over a hall of many corners is level: a ridge laid along its longest wall came out bent.
     return { ...f, height, style: { ...f.style, roofTagged: f.style.roofTagged || isAngled(f.ring), alpine: f.style.wallMaterial || f.style.wallColor ? undefined : 'hall', wallMaterial: f.style.wallMaterial ?? 'concrete', roofMaterial: f.style.roofMaterial ?? 'slate' } }
   }
+  if (knows.snowCountry) return f.ring ? snowLodge(f, planAreaM2(f), isPlain(f.ring)) : f
   // Down in a town the blocks are blocks: only what is as small as a house gets a house's look.
   if (knows.town && (f.height.heightM > 11 || planAreaM2(f) > 420)) return f
   if (knows.huts.has(f.id)) return { ...f, style: { ...f.style, wallMaterial: f.style.wallMaterial ?? 'wood' } }

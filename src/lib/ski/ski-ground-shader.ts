@@ -276,7 +276,9 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 		marked = max( edge * seen, map * mark.w );
 		c = mix( c, mark.rgb * mix( 0.8, 1.05, skiLit( n, sunny ).g ), marked );
 	}
-	vec4 route = trailLine( trod, mpp );
+	vec4 route = trailLine( trod, mpp, snow );
+	// Nor does a summer path cross a run that has been groomed.
+	if ( trod.look >= 0 && uTrailLine[ trod.look ].w < 1.5 ) route.a *= 1.0 - 0.85 * mown * uSkiSnow;
 	c = mix( c, route.rgb * mix( 0.8, 1.05, skiLit( n, sunny ).g ), route.a );
 	marked = max( marked, route.a );
 	// The film curve holds a plain white back to a light grey: snow is brighter than white paint.
