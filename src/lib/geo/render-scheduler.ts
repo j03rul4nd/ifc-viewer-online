@@ -26,6 +26,7 @@ import type * as THREE from 'three'
 import type { Steps } from './steps'
 import { canCompileAhead, compileAhead } from './compile-ahead'
 import { isMemoryConstrained } from '../loading/device-profile'
+import { paceRest } from './map-with-model-pace'
 
 type SchedulerLike = {
   yield?: () => Promise<void>
@@ -86,10 +87,11 @@ const SLOW_SLICE_MS = 40
  * The next slice, from how long the page kept the last hand-back. Where a
  * picture takes 100 ms, slices of 12 left the build one tenth of the time: a
  * district of a few seconds took more than a minute. Half of what the page
- * takes for itself keeps the build moving and is hardly felt there.
+ * takes for itself keeps the build moving and is hardly felt there. A budget of
+ * zero asks for a pause at every step, and keeps it.
  */
 export function nextSlice(budgetMs: number, heldMs: number): number {
-  return Math.max(budgetMs, Math.min(SLOW_SLICE_MS, heldMs / 2))
+  return budgetMs > 0 ? Math.max(budgetMs, Math.min(SLOW_SLICE_MS, heldMs / 2)) : 0
 }
 
 export interface SliceOptions {
@@ -124,6 +126,10 @@ export async function runSliced<T>(steps: Steps<T>, opts: SliceOptions = {}): Pr
     if (r.value) await r.value
     else if (!timer.due()) continue
     else {
+      // A model arriving beside the city has the thread first (map-with-model-pace).
+      // A rest taken on purpose says nothing about how slow the page is.
+      const rest = opts.yieldTo ? null : paceRest()
+      if (rest) await rest
       const since = performance.now()
       await yieldTo()
       // The slowest of late, fading: most hand-backs come back without a picture in between.

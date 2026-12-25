@@ -23,6 +23,8 @@ import { isMemoryConstrained } from './loading/device-profile'
 import { jitterLens, StillImage, StillSampler, stillSamplesFor } from './perf/still-image'
 import { fewerPixelsCanHelp, FrameGate, GestureScale, redrawInterval, ResolutionGovernor, ACTIVE_MS, QUIET_REDRAW_MS } from './perf/render-governor'
 import { applyEngineBudget, engineBudget } from './perf/engine-budget'
+import { tileLoad } from './perf/model-load'
+import { engineShare } from './geo/map-with-model'
 import { ContextLossPolicy } from './perf/context-loss'
 import { rebuildModel } from './perf/model-rebuild'
 import { createSelectionPaint, type HighlightModel, type SelectionGroups } from './selection-paint'
@@ -1351,6 +1353,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   let effectsHeld = false
   /** Set once the engine is up: its slow refresh must not outlive the viewer. */
   let stopEngineRefresh: (() => void) | null = null
+  /** When the engine last sent a tile to the scene. */
+  let tileAt = -Infinity
+  /** The models being built again after a lost context; settled when they stand. */
+  let recovering: Promise<void> = Promise.resolve()
   /** What the engine may keep; lowered when the GPU runs out (see "Losing the GPU"). */
   const budget = engineBudget()
   /** Fewer drawing orders per tile. `?tiles=0`: as the engine lists them, to compare or to rule this out. */
@@ -1609,7 +1615,6 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       }
       if (loss === lossCount && failed.length) await reloadFromFiles(failed)
     }
-    let recovering: Promise<void> = Promise.resolve()
     canvas.addEventListener('webglcontextlost', () => {
       log.warn('WebGL context lost')
       lossCount++
@@ -2533,7 +2538,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     })
     // What the engine may keep follows the device, not the size of its screen.
     fragmentsManager.core.models.list.onItemSet.add(({ value }) => {
-      if (!GOVERNOR_OFF && !applyEngineBudget(value, budget)) log.warn('engine budget not applied: fragments changed its view manager')
+      if (!GOVERNOR_OFF && !applyEngineBudget(value, budget, () => engineShare(Math.min(modelObjects.size, budget.maxWorkers)))) log.warn('engine budget not applied: fragments changed its view manager')
       value.tiles.onBeforeDelete.add(({ value: tile }) => { tileRanges?.remove(tile) })
     })
     // Everything the engine changes on screen (a tile arriving, a highlight, an
@@ -2547,7 +2552,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     const processTile = meshes.processTileRequest
     const scheduleRefresh = meshes._onUpdate
     if (typeof processTile === 'function' && !GOVERNOR_OFF) {
-      const DELETE = 2, FINISH = 3   // TileRequestClass, not exported
+      const CREATE = 1, DELETE = 2, FINISH = 3   // TileRequestClass, not exported
       let settled = false
       const tileOf = (r: { modelId?: string; tileId?: number }): THREE.Mesh | undefined =>
         r.modelId === undefined || r.tileId === undefined ? undefined
@@ -2566,6 +2571,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           const tile = tileOf(request)
           if (tile) tileRanges.sync(tile)
         }
+        // A tile that only changed state (every camera move) is not one arriving.
+        if (request.tileRequestClass === CREATE) tileAt = performance.now()
         if (!settled) wakeRenderer()
       }
       // That refresh sends the view to the workers and back for ever, even with
@@ -6546,6 +6553,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           // Real plan footprints are projected from these (footprint/scene-adapter).
           getModelObjects: () => [...modelObjects.values()].map((m) => m.object),
           getModelFragments: () => [...modelObjects].map(([id, m]) => ({ id, model: m as unknown as import('./geo/footprint/scene-adapter').FragmentsGeometrySource, object: m.object })),
+          // One budget for the model and the map (geo/map-with-model).
+          getModelLoads: () => [...modelObjects].map(([id, m]) => ({ id, ...tileLoad(m.object) })),
+          getEngineBytes: () => budget.gpuBytes,
+          getLastTileAt: () => tileAt,
+          whenModelsStand: () => recovering,
           // EVERY model, not just the active one. A federated delivery is one
           // building in three files, and the active one is whichever finished
           // loading last — routinely the MEP set, whose plan is a plant room.
@@ -6996,6 +7008,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     },
   }
   selfApi = viewerApi
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcDev = { scene: world.scene.three, renderer: wr, engine: () => fragmentsManager.core, budget }
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcGovernor = () => ({ tiles: tileRanges?.stats(), wakes, drawn, selfPaced, density: wr.getPixelRatio(), base: baseDensity, scale: resolution.scale, moving: cameraMoving, needsUpdate: world.renderer?.needsUpdate, children: world.scene.three.children.map((c) => c.name || c.type) })
   governorReady = !GOVERNOR_OFF
   return viewerApi

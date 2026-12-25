@@ -119,6 +119,18 @@ describe('casterSignature', () => {
     m.position.x = 0; s.updateMatrixWorld(true); expect(casterSignature(s)).toBe(base)
     m.geometry.setDrawRange(0, 6); expect(casterSignature(s)).not.toBe(base)
   })
+
+  it('is not moved by a square of trees that hides or takes a plainer shape, only by its layer', () => {
+    const { s } = scene()
+    const holder = new THREE.Object3D(); holder.userData.squares = true
+    const square: THREE.InstancedMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial(), 2)
+    square.castShadow = true; square.userData.citySquare = {}
+    holder.add(square); s.add(holder); s.updateMatrixWorld(true)
+    const base = casterSignature(s)
+    square.visible = false; expect(casterSignature(s)).toBe(base); square.visible = true
+    square.geometry = new THREE.SphereGeometry(); expect(casterSignature(s)).toBe(base)
+    holder.visible = false; expect(casterSignature(s)).not.toBe(base)
+  })
 })
 
 describe('patchLightChunk', () => {
