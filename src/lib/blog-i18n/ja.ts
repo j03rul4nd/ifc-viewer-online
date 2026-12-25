@@ -159,14 +159,6 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           "をご覧ください。",
         ],
       },
-      {
-        type: 'image',
-        src: 'blog/images/steel-tonnage-from-ifc-model-2.jpg',
-        alt: "鋼材集計表の行をクリックして、倉庫のHEA300柱18本だけを3Dで表示",
-        caption: "行をクリックすると、その部材だけが3Dに残ります。ここではHEA300柱18本。断面名どおりの部材かを確かめる最短の方法です。",
-        width: 1122, height: 656,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "有料プランが役立つ場面" },
       {
         type: "p",

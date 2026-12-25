@@ -183,14 +183,6 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           ".",
         ],
       },
-      {
-        type: 'image',
-        src: 'blog/images/steel-tonnage-from-ifc-model-2.jpg',
-        alt: "Die 18 HEA300-Stützen der Stahlhalle in 3D isoliert, nachdem ihre Zeile in der Stahltabelle angeklickt wurde",
-        caption: "Eine Zeile anklicken, und nur diese Teile bleiben in 3D: hier die 18 HEA300-Stützen. Der schnellste Weg zu prüfen, ob ein Profil ist, was sein Name sagt.",
-        width: 1122, height: 656,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Wo ein kostenpflichtiger Tarif ins Spiel käme" },
       {
         type: "p",

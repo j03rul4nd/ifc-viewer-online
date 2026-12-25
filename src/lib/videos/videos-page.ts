@@ -99,6 +99,7 @@ export function clipHref(id: string, lang: string): string {
   if (id === 'film-shanghai' || id === 'wow-city' || id === 'wow-terrain') return `${l === 'en' ? '' : `/${l}`}/blog/${l === 'es' ? 'ver-ifc-mapa-3d-online' : 'view-ifc-on-3d-map-online'}/`
   if (id === 'ifc-clear-height-under-duct') return `${l === 'en' ? '' : `/${l}`}/blog/check-clearances-ifc-model/`
   if (id === 'ifc-bcf-issue-back-to-view') return `${l === 'en' ? '' : `/${l}`}/blog/shared-bcf-issues-small-teams/`
+  if (id === 'ifc-steel-profile-row-to-pieces') return `${l === 'en' ? '' : `/${l}`}/blog/steel-tonnage-from-ifc-model/`
   if (id === 'film-wukang') return `${l === 'en' ? '' : `/${l}`}/blog/ifc-quantity-takeoff-online/`
   if (id === 'film-pro') return `${pricingPath(l as PricingLang)}pro/`
   if (id === 'film-report') return `${pricingPath(l as PricingLang)}report/`
@@ -200,6 +201,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'cde-supplier-reception': 'Suppliers check their model through a link; you receive what complies.',
       'ifc-clear-height-under-duct': 'Click the floor to read the free height under a duct, here 2.65 m.',
       'ifc-bcf-issue-back-to-view': 'Open a BCF issue and return to its view and its measurement.',
+      'ifc-steel-profile-row-to-pieces': 'Click a row of the steel table and only its pieces stay in 3D.',
       'cde-client-updates': 'The weekly update is drafted from real project data and you approve it.',
     },
     fallback: 'A short clip of the workspace on sample data.',
@@ -255,6 +257,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'cde-supplier-reception': 'Los proveedores comprueban su modelo por un enlace; tú recibes lo que cumple.',
       'ifc-clear-height-under-duct': 'Haz clic en el suelo y lee la altura libre bajo un conducto: aquí, 2,65 m.',
       'ifc-bcf-issue-back-to-view': 'Abre una incidencia BCF y vuelve a su vista y a su medida.',
+      'ifc-steel-profile-row-to-pieces': 'Haz clic en una fila de la tabla de acero y solo quedan sus piezas en 3D.',
       'cde-client-updates': 'La novedad semanal se redacta con datos reales del proyecto y tú la apruebas.',
     },
     fallback: 'Un vídeo corto del espacio de trabajo con datos de ejemplo.',
@@ -310,6 +313,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'cde-supplier-reception': 'Zulieferer prüfen ihr Modell über einen Link; Sie erhalten, was die Vorgaben erfüllt.',
       'ifc-clear-height-under-duct': 'Klick auf den Boden zeigt die lichte Höhe unter einem Kanal, hier 2,65 m.',
       'ifc-bcf-issue-back-to-view': 'BCF-Thema öffnen und zu seiner Ansicht und seinem Maß zurückkehren.',
+      'ifc-steel-profile-row-to-pieces': 'Zeile der Stahltabelle anklicken, und nur ihre Teile bleiben in 3D.',
       'cde-client-updates': 'Das wöchentliche Update entsteht aus echten Projektdaten und Sie geben es frei.',
     },
     fallback: 'Ein kurzer Clip aus dem Arbeitsbereich mit Beispieldaten.',
@@ -365,6 +369,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'cde-supplier-reception': 'Les fournisseurs contrôlent leur maquette par un lien ; vous recevez ce qui est conforme.',
       'ifc-clear-height-under-duct': 'Cliquez sur le sol pour lire la hauteur libre sous une gaine, ici 2,65 m.',
       'ifc-bcf-issue-back-to-view': 'Ouvrez un sujet BCF et retrouvez sa vue et sa mesure.',
+      'ifc-steel-profile-row-to-pieces': 'Cliquez sur une ligne du tableau d’acier : seules ses pièces restent en 3D.',
       'cde-client-updates': 'Le point hebdomadaire est rédigé à partir des données réelles et vous le validez.',
     },
     fallback: 'Une courte vidéo de l’espace de travail sur des données d’exemple.',
@@ -420,6 +425,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'cde-supplier-reception': 'Os fornecedores verificam o modelo por um link; você recebe o que cumpre.',
       'ifc-clear-height-under-duct': 'Clique no piso e leia a altura livre sob uma conduta: aqui, 2,65 m.',
       'ifc-bcf-issue-back-to-view': 'Abra uma incidência BCF e volte à sua vista e à sua medida.',
+      'ifc-steel-profile-row-to-pieces': 'Clique numa linha da tabela de aço e só as suas peças ficam em 3D.',
       'cde-client-updates': 'A atualização semanal é escrita com dados reais do projeto e você aprova-a.',
     },
     fallback: 'Um vídeo curto do espaço de trabalho com dados de exemplo.',
@@ -475,6 +481,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'cde-supplier-reception': 'I fornitori controllano il modello da un link; tu ricevi ciò che è conforme.',
       'ifc-clear-height-under-duct': 'Fai clic sul pavimento e leggi l’altezza libera sotto un condotto: qui 2,65 m.',
       'ifc-bcf-issue-back-to-view': 'Apri un’issue BCF e torna alla sua vista e alla sua misura.',
+      'ifc-steel-profile-row-to-pieces': 'Fai clic su una riga della tabella dell’acciaio: in 3D restano solo i suoi pezzi.',
       'cde-client-updates': 'L’aggiornamento settimanale nasce dai dati reali del progetto e tu lo approvi.',
     },
     fallback: 'Un breve video dello spazio di lavoro su dati di esempio.',
@@ -530,6 +537,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'cde-supplier-reception': 'Els proveïdors comproven el model amb un enllaç; tu reps el que compleix.',
       'ifc-clear-height-under-duct': 'Fes clic a terra i llegeix l’alçada lliure sota un conducte: aquí, 2,65 m.',
       'ifc-bcf-issue-back-to-view': 'Obre una incidència BCF i torna a la seva vista i a la seva mesura.',
+      'ifc-steel-profile-row-to-pieces': 'Fes clic a una fila de la taula d’acer i només queden les seves peces en 3D.',
       'cde-client-updates': 'La novetat setmanal es redacta amb dades reals del projecte i tu l’aproves.',
     },
     fallback: 'Un vídeo curt de l’espai de treball amb dades d’exemple.',
@@ -585,6 +593,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'cde-supplier-reception': '供应商通过链接自查模型，您只收到符合要求的文件。',
       'ifc-clear-height-under-duct': '点击地面，即可读出风管下方的净高，此处为 2.65 m。',
       'ifc-bcf-issue-back-to-view': '打开 BCF 问题，回到它的视图和尺寸。',
+      'ifc-steel-profile-row-to-pieces': '点击钢材表中的一行，3D 中只保留对应构件。',
       'cde-client-updates': '每周更新根据真实项目数据起草，由您批准。',
     },
     fallback: '用示例数据展示工作区的短视频。',
@@ -640,6 +649,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'cde-supplier-reception': '協力会社はリンクからモデルを確認。届くのは要件を満たすものだけ。',
       'ifc-clear-height-under-duct': '床をクリックすると、ダクト下の有効高さが分かります。ここでは 2.65 m です。',
       'ifc-bcf-issue-back-to-view': 'BCF の課題を開くと、そのときのビューと寸法に戻ります。',
+      'ifc-steel-profile-row-to-pieces': '鉄骨の表の行をクリックすると、その部材だけが 3D に残ります。',
       'cde-client-updates': '週次の報告は実際のプロジェクトデータから下書きされ、承認するのはあなたです。',
     },
     fallback: 'サンプルデータで見るワークスペースの短い動画です。',
@@ -695,6 +705,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'cde-supplier-reception': 'ซัพพลายเออร์ตรวจโมเดลผ่านลิงก์ คุณได้รับเฉพาะงานที่ผ่านข้อกำหนด',
       'ifc-clear-height-under-duct': 'คลิกที่พื้นเพื่ออ่านความสูงว่างใต้ท่อลม ในตัวอย่างนี้คือ 2.65 m',
       'ifc-bcf-issue-back-to-view': 'เปิดประเด็น BCF แล้วกลับไปยังมุมมองและค่าที่วัดไว้',
+      'ifc-steel-profile-row-to-pieces': 'คลิกแถวในตารางเหล็ก แล้วจะเหลือเฉพาะชิ้นงานของแถวนั้นใน 3D',
       'cde-client-updates': 'สรุปรายสัปดาห์ร่างจากข้อมูลจริงของโครงการ และคุณเป็นผู้อนุมัติ',
     },
     fallback: 'คลิปสั้นของพื้นที่ทำงานด้วยข้อมูลตัวอย่าง',

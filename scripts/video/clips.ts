@@ -223,47 +223,41 @@ const openGroundStorey = async (page: Page) => {
   await page.waitForTimeout(2500)
 }
 
+/** Clipped containers go back to their start. Playwright scrolls them to reach a control in a panel that is still sliding in, and that uncovers the closed selection column. */
+const unscroll = (page: Page) => page.evaluate(() => { for (const e of document.querySelectorAll('*')) if (e.scrollLeft && getComputedStyle(e).overflowX !== 'auto') e.scrollLeft = 0 })
+
 /** The empty selection column is closed, or the take stops: it must never be in the frame. */
 const noSelectionPanel = async (page: Page) => {
-  const open = () => page.evaluate(() => [...document.querySelectorAll('[data-properties-panel]')].some((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left < innerWidth - 40 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0' }))
-  for (let i = 0; i < 3 && await open(); i++) {
-    await page.evaluate(async () => { const m = '/src/stores/uiStore.ts'; (await import(m)).useUIStore.getState().setSidebarExpanded(false) })
-    await page.waitForTimeout(1200)
-    // A hot-updated page has its own copy of the store: Escape reaches the panel itself.
-    if (await open()) { await page.keyboard.press('Escape'); await page.waitForTimeout(900) }
-  }
-  if (await open()) throw new Error('the selection column is open')
+  await page.evaluate(async () => { const m = '/src/stores/uiStore.ts'; (await import(m)).useUIStore.getState().setSidebarExpanded(false) })
+  await page.waitForTimeout(900)
+  await unscroll(page)
+  await page.waitForTimeout(300)
+  if (await page.evaluate(() => [...document.querySelectorAll('[data-properties-panel]')].some((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left < innerWidth - 2 && getComputedStyle(e).visibility !== 'hidden' }))) throw new Error('the selection column is open')
 }
 
-/** Move the camera back and sideways until the whole hall projects into the free area left of the table; the take stops if it cannot. */
-const fitLeftOfTable = async (page: Page) => {
-  const seen = await page.evaluate(async () => {
-    const v = (globalThis as any).__ifcViewer, id = v.getLoadedModelIds()[0], ids: number[] = []
-    for (const c of ['IFCBEAM', 'IFCCOLUMN', 'IFCMEMBER', 'IFCPLATE']) for (const e of await v.findElements({ ifcClass: c })) ids.push(e.expressId)
-    const b = await v.getElementsBox(ids, id), P = (a: number[]) => ({ x: a[0], y: a[1], z: a[2] })
-    const corners = [b.min.x, b.max.x].flatMap((x) => [b.min.y, b.max.y].flatMap((y) => [b.min.z, b.max.z].map((z) => ({ x, y, z }))))
-    const c = v.getCanvas().getBoundingClientRect(), table = document.querySelector('[data-tour="steel-table"]')!
-    let card: Element = table; while (card.parentElement && card.parentElement.getBoundingClientRect().width < innerWidth * 0.6) card = card.parentElement
-    const free = { x0: c.left + 34, x1: card.getBoundingClientRect().left - 28, y0: 84, y1: innerHeight * 0.7 }
-    const dir = [0.62, -0.42, -0.66], n = Math.hypot(...dir), d = dir.map((q) => q / n), h = Math.hypot(d[0], d[2]), right = [-d[2] / h, 0, d[0] / h], up = [right[1] * d[2] - right[2] * d[1], right[2] * d[0] - right[0] * d[2], right[0] * d[1] - right[1] * d[0]]
-    let target = [(b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2], dist = 60, box = { x0: 0, x1: 0, y0: 0, y1: 0 }
-    for (let i = 0; i < 14; i++) {
-      v.setCameraLookAt(P(target.map((q, k) => q - d[k] * dist)), P(target), false)
-      await new Promise((f) => setTimeout(f, 350))
-      const p = v.projectToScreen(corners).map((q: { x: number; y: number }) => [q.x + c.left, q.y + c.top])
-      box = { x0: Math.min(...p.map((q: number[]) => q[0])), x1: Math.max(...p.map((q: number[]) => q[0])), y0: Math.min(...p.map((q: number[]) => q[1])), y1: Math.max(...p.map((q: number[]) => q[1])) }
-      const k = Math.max((box.x1 - box.x0) / (free.x1 - free.x0), (box.y1 - box.y0) / (free.y1 - free.y0)) * 1.02
-      // Metres per pixel at the hall, from its own size on screen.
-      const perPx = (2 * dist * Math.tan((v.getCameraViewpoint().fovDeg * Math.PI) / 360)) / c.height
-      const dx = ((box.x0 + box.x1) / 2 - (free.x0 + free.x1) / 2) * perPx, dy = ((box.y0 + box.y1) / 2 - (free.y0 + free.y1) / 2) * perPx
-      target = target.map((q, j) => q + right[j] * dx - up[j] * dy); dist *= 1 + (k - 1) * 0.8
+/** Whole hall, three quarters; then the two rows of nine columns, none in front of another. Both left of the table. */
+const HALL_VIEW: { from: Point3; look: Point3 } = { from: [-13.14, 15.20, 21.72], look: [21.07, -3.61, 0.34] }
+const COLUMNS_VIEW: { from: Point3; look: Point3 } = { from: [-23.40, 21.30, 13.51], look: [15.04, -2.99, 1.01] }
+
+/** All 18 columns are whole, left of the table and apart from each other on screen, or the take stops. */
+const countableColumns = async (page: Page) => {
+  const bad = await page.evaluate(async () => {
+    const v = (globalThis as any).__ifcViewer, c = v.getCanvas().getBoundingClientRect(), boxes: number[][] = []
+    let card: Element = document.querySelector('[data-tour="steel-table"]')!
+    while (card.parentElement && card.parentElement.getBoundingClientRect().width < innerWidth * 0.6) card = card.parentElement
+    const right = card.getBoundingClientRect().left, axes: number[][][] = []
+    for (const e of await v.findElements({ ifcClass: 'IFCCOLUMN' })) {
+      const b = await v.getElementsBox([e.expressId], e.modelId), x = (b.min.x + b.max.x) / 2, z = (b.min.z + b.max.z) / 2
+      const p = v.projectToScreen([{ x, y: b.min.y, z }, { x, y: b.max.y, z }]).map((q: { x: number; y: number }) => [q.x + c.left, q.y + c.top])
+      axes.push(p); boxes.push([Math.min(p[0][0], p[1][0]), Math.min(p[0][1], p[1][1]), Math.max(p[0][0], p[1][0]), Math.max(p[0][1], p[1][1])])
     }
-    v.setCameraLookAt(P(target.map((q, k) => q - d[k] * dist)), P(target), false)
-    return { box, free }
+    if (axes.length !== 18) return `${axes.length} columns`
+    if (boxes.some((b) => b[0] < c.left + 8 || b[2] > right - 8 || b[1] < c.top + 8 || b[3] > c.bottom - 8)) return 'a column is cut or behind the table'
+    const away = (p: number[], [a, b]: number[][]) => { const u = [b[0] - a[0], b[1] - a[1]], k = Math.max(0, Math.min(1, ((p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1]) / (u[0] ** 2 + u[1] ** 2))); return Math.hypot(p[0] - a[0] - k * u[0], p[1] - a[1] - k * u[1]) }
+    const near = Math.min(...axes.flatMap((a, i) => axes.slice(0, i).flatMap((b) => [away(a[0], b), away(a[1], b), away(b[0], a), away(b[1], a)])))
+    return near < 14 ? `two columns ${near.toFixed(0)} px apart` : ''
   })
-  const { box, free } = seen, off = 6
-  if (box.x0 < free.x0 - off || box.x1 > free.x1 + off || box.y0 < free.y0 - off || box.y1 > free.y1 + off) throw new Error(`the hall does not fit: ${JSON.stringify(seen)}`)
-  console.log('    hall on screen', JSON.stringify(seen))
+  if (bad) throw new Error(bad)
 }
 
 /** The steel takeoff, calculated, beside the whole hall. */
@@ -271,11 +265,12 @@ const steelTable = async (page: Page) => {
   // Darker than the paper: the thin members read at a glance.
   await page.evaluate(() => (globalThis as any).__ifcViewer.setPresentationLook({ base: 'clay', baseColor: '#3f5f86', baseOpacity: 1, focusTypes: [], focusColor: null, hideGrid: true }))
   await page.evaluate(async () => { const m = '/src/stores/steelStore.ts'; (await import(m)).useSteelStore.getState().setOpen(true) })
-  await page.locator('[data-tour="steel-bar"] button').first().click()
+  await page.locator('[data-tour="steel-bar"] button').first().waitFor()
+  await page.waitForTimeout(900)
+  await page.evaluate(() => (document.querySelector('[data-tour="steel-bar"] button') as HTMLElement).click())
   await page.waitForFunction(() => /32[.,\s\u202f\u00a0]?763[.,]8/.test(document.querySelector('[data-tour="steel-table"] tfoot')?.textContent ?? ''), null, { timeout: 60000 })
   await noSelectionPanel(page)
   await page.waitForTimeout(1200)
-  await fitLeftOfTable(page)
 }
 
 /** Structure in clay and the duct of the issue in the highlight red. */
@@ -343,15 +338,15 @@ export const ARTICLE_CLIPS: Clip[] = [
     url: '/?validate=0&view=iso&model=/models/steel-demo/steel-hall.ifc',
     ready: 'Home',
     before: [
-      { do: 'call', run: stage(1, [-9, 15.3, 23.5], [24.4, -3.6, -3.4]) },
+      { do: 'call', run: stage(1, HALL_VIEW.from, HALL_VIEW.look) },
       { do: 'call', run: steelTable },
     ],
     steps: [
-      // No zoom: the row and all its pieces stay in the frame together.
+      // One row, one answer: the camera then moves slowly until the 18 can be counted.
       { do: 'click', target: { css: '[data-tour="steel-table"] tbody tr', has: 'HEA300' }, hold: 200 },
-      { do: 'wait', ms: 50, say: 'columns', hold: 2600 },
-      { do: 'click', target: { css: '[data-tour="steel-table"] tbody tr', has: 'IPE400' }, hold: 200 },
-      { do: 'wait', ms: 50, say: 'rafters', hold: 2600 },
+      { do: 'wait', ms: 50, say: 'columns', hold: 1300 },
+      { do: 'fly', to: COLUMNS_VIEW.from, look: COLUMNS_VIEW.look, ms: 3200 },
+      { do: 'call', run: countableColumns, hold: 3600 },
     ],
   },
   {

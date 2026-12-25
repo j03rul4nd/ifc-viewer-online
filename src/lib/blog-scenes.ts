@@ -23,7 +23,7 @@ export type StillId =
 /** Clips of the product already recorded in every language (docs/LAUNCH_VIDEOS.md). */
 export type AdId = 'ad-health' | 'ad-clash' | 'ad-bcf' | 'ad-ids' | 'ad-mep' | 'ad-bridge' | 'ad-files' | 'ad-roles' | 'ad-tender' | 'ad-brand'
 /** Short clips of one action in the app, recorded for an article (scripts/video, --set articles). */
-export type AppClipId = 'ifc-clear-height-under-duct' | 'ifc-bcf-issue-back-to-view'
+export type AppClipId = 'ifc-clear-height-under-duct' | 'ifc-bcf-issue-back-to-view' | 'ifc-steel-profile-row-to-pieces'
 export type SceneId = ClipId | StillId | AdId | AppClipId | FilmId | CdeFilmId
 
 /** [title, what it shows] per clip; [alt, what to understand] per still; [title, what it shows, caption] per app clip. */
@@ -70,6 +70,7 @@ export const CLIPS: Readonly<Record<ClipId, { file: string; seconds: number; wid
 const APP_CLIPS: Readonly<Record<AppClipId, { seconds: number }>> = {
   'ifc-clear-height-under-duct': { seconds: 14 },
   'ifc-bcf-issue-back-to-view': { seconds: 12 },
+  'ifc-steel-profile-row-to-pieces': { seconds: 14 },
 }
 
 type At = readonly [h2: number, after: number]
@@ -85,8 +86,8 @@ const PRIMARY: Readonly<Record<string, ClipId>> = {
 }
 
 /** Same for the articles whose video is an app clip. */
-const APP_PRIMARY: Readonly<Record<string, AppClipId>> = { 'check-clearances-ifc-model': 'ifc-clear-height-under-duct' }
-const APP_PUBLISHED = '2026-12-24'
+const APP_PRIMARY: Readonly<Record<string, AppClipId>> = { 'check-clearances-ifc-model': 'ifc-clear-height-under-duct', 'steel-tonnage-from-ifc-model': 'ifc-steel-profile-row-to-pieces' }
+const APP_PUBLISHED: Readonly<Record<AppClipId, string>> = { 'ifc-clear-height-under-duct': '2026-12-24', 'ifc-bcf-issue-back-to-view': '2026-12-24', 'ifc-steel-profile-row-to-pieces': '2026-12-25' }
 
 export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'revit-ifc-export-breaks': [['breaks', [-1, 2]], ['ifc-model-far-from-plot', [2, 1]], ['ifc-export-missing-walls', [3, 1]]],
@@ -138,6 +139,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'view-ifc-online-free': [['ad-mep', [1, 1]], ['ad-health', [2, 1]]],
   'as-built-vs-bim-point-cloud-conformance': [['film-scan', [0, 1]]],
   'ifc-4-3-validation-false-positives': [['ad-bridge', [0, 1]]],
+  'steel-tonnage-from-ifc-model': [['ifc-steel-profile-row-to-pieces', [2, 3]]],
   'shared-bcf-issues-small-teams': [['ifc-bcf-issue-back-to-view', [6, 1]]],
   // Articles that had a single picture.
   'ifc-vs-glb-product-pages': [['wallpset', [1, 1]]],
@@ -228,8 +230,8 @@ export function withScenes(post: BlogPost): BlogPost {
   const app = APP_PRIMARY[post.slug]
   if (app && !PENDING.has(app)) {
     const modified = post.dateModified ?? post.date
-    const entry = { name: copy.app[app][0], description: copy.app[app][1], thumbnailUrl: `${dir}${app}.jpg`, contentUrl: `${dir}${app}.mp4`, uploadDate: APP_PUBLISHED, duration: `PT${APP_CLIPS[app].seconds}S` }
-    return { ...post, content, videos: [...(videos ?? []), entry], dateModified: modified > APP_PUBLISHED ? modified : APP_PUBLISHED }
+    const entry = { name: copy.app[app][0], description: copy.app[app][1], thumbnailUrl: `${dir}${app}.jpg`, contentUrl: `${dir}${app}.mp4`, uploadDate: APP_PUBLISHED[app], duration: `PT${APP_CLIPS[app].seconds}S` }
+    return { ...post, content, videos: [...(videos ?? []), entry], dateModified: modified > APP_PUBLISHED[app] ? modified : APP_PUBLISHED[app] }
   }
   // A CDE explainer is the article's video too, for search, when it carries one.
   const cdeFirst = CDE_PLAN[post.slug]?.[0]?.[0], cde = cdeFirst && isCdeFilm(cdeFirst) ? cdeFirst : undefined

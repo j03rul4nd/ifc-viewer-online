@@ -313,8 +313,7 @@
       "cta": "Open the free viewer",
       "tagline": "",
       "beats": {
-        "columns": "*18 columns*, 9.5 t",
-        "rafters": "IPE400: *18 beams*, 14.4 t"
+        "columns": "*18 columns*, 9.5 t"
       }
     },
     "ifc-bcf-issue-back-to-view": {

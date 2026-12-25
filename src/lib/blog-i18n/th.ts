@@ -177,14 +177,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
           { text: "ถอดปริมาณจาก IFC ออนไลน์", to: "ifc-quantity-takeoff-online" },
         ],
       },
-      {
-        type: 'image',
-        src: 'blog/images/steel-tonnage-from-ifc-model-2.jpg',
-        alt: "เสา HEA300 จำนวน 18 ต้นของโรงงานถูกแยกแสดงใน 3D หลังคลิกแถวในตารางถอดปริมาณเหล็ก",
-        caption: "คลิกแถวแล้วจะเหลือเฉพาะชิ้นเหล่านั้นใน 3D ที่นี่คือเสา HEA300 จำนวน 18 ต้น เป็นวิธีที่เร็วที่สุดในการตรวจว่าหน้าตัดตรงกับชื่อ",
-        width: 1122, height: 656,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "แพ็กเกจแบบชำระเงินจะเข้ามาตรงไหน" },
       {
         type: "p",

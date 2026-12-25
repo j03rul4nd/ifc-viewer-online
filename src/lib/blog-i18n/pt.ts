@@ -186,14 +186,6 @@ export const BLOG_POSTS_PT: BlogPost[] = [
           ".",
         ],
       },
-      {
-        type: 'image',
-        src: 'blog/images/steel-tonnage-from-ifc-model-2.jpg',
-        alt: "Os 18 pilares HEA300 do pavilhão isolados em 3D depois de clicar na sua linha da tabela de medição",
-        caption: "Clique numa linha e só essas peças ficam em 3D: aqui os 18 pilares HEA300. A forma mais rápida de confirmar que um perfil é o que o nome diz.",
-        width: 1122, height: 656,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Onde entraria um plano pago" },
       {
         type: "p",

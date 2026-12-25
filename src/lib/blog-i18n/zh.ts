@@ -152,14 +152,6 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "p",
         text: ["混凝土、墙和楼板的工程量，请参阅通用指南", { text: "在线从 IFC 统计工程量", to: "ifc-quantity-takeoff-online" }, "。"],
       },
-      {
-        type: 'image',
-        src: 'blog/images/steel-tonnage-from-ifc-model-2.jpg',
-        alt: "点击钢材算量表中对应行后，厂房的 18 根 HEA300 柱在 3D 中被单独显示",
-        caption: "点击一行，3D 中只保留这些构件：这里是 18 根 HEA300 柱。这是核对型材是否名副其实的最快方法。",
-        width: 1122, height: 656,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "付费套餐可能的用武之地" },
       {
         type: "p",

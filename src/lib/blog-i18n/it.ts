@@ -181,14 +181,6 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           ".",
         ],
       },
-      {
-        type: 'image',
-        src: 'blog/images/steel-tonnage-from-ifc-model-2.jpg',
-        alt: "I 18 pilastri HEA300 del capannone isolati in 3D dopo aver cliccato la loro riga nella tabella del computo",
-        caption: "Clicca una riga e in 3D restano solo quei pezzi: qui i 18 pilastri HEA300. Il modo più rapido per verificare che un profilo sia ciò che dice il nome.",
-        width: 1122, height: 656,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Dove entrerebbe un piano a pagamento" },
       {
         type: "p",
