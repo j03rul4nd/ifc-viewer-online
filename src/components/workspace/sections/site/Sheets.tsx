@@ -49,6 +49,7 @@ export const sinceText = (o: Over, t: SiteT, day: (d: string) => string): string
 /** How far off it was laid, when it is enough to put a photo in the wrong place. With two points nothing says it. */
 export function offText(o: Over, many: ReturnType<typeof useS>['many'], t: SiteT, lang: string): string {
   if (o.loose || o.pairs.length < 2) return ''
+  if (o.fit) return t('A scan. {{n}} % of what stands in it falls on the plan.', { n: Math.floor(o.fit * 100) })
   const off = o.tilt ? tiltOf(o.pairs)?.off : layPairs(o.pairs)?.off
   if (!off) return t('Nobody knows how far off it is: one more point says it.')
   const most = Math.max(...off); return most < 0.1 ? '' : many('It is {{m}} off at worst, with {{n}} point/It is {{m}} off at worst, with {{n}} points', o.pairs.length, { m: metres(most, lang) })
