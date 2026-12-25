@@ -263,7 +263,7 @@ try {
   if (args.lose) {
     out.lost = await page.evaluate(async () => {
       const gl = globalThis.__ifcDev.renderer.getContext(), e = gl.getExtension('WEBGL_lose_context'), t0 = performance.now()
-      const created = globalThis.__heavy.tiles.create
+      const created = globalThis.__heavy.tiles.create, far = () => { const c = globalThis.__geoSystem?.getCityStats?.(); return c && { cells: c.cells, farTiles: c.farTiles, triangles: c.triangles, buildings: c.buildings } }, farBefore = far()
       e.loseContext(); await new Promise((r) => setTimeout(r, 800)); e.restoreContext()
       const H = globalThis.__heavy
       // Each has its own moment: the model's tiles are up and quiet, and the city was built AGAIN.
@@ -278,7 +278,10 @@ try {
         if (built && phase === 'ready' && cityMs === null) cityMs = Math.round(performance.now() - t0)
       }
       const s = globalThis.__geoStore?.getState()
-      return { modelMs, cityMs, share: globalThis.__geoSystem?.getShareStats?.()?.level, lost: gl.isContextLost(), models: globalThis.__ifcViewer.getLoadedModelIds().length, map: s?.mapMode, triangles: s?.sceneReport?.triangles, budget: s?.sceneReport?.budget, tiles: H.tiles.create }
+      // The far city comes last, cell by cell.
+      let still = performance.now(), count = -1
+      while (performance.now() - still < 4000 && performance.now() - t0 < 240_000) { await new Promise((r) => setTimeout(r, 200)); const n = far()?.cells ?? 0; if (n !== count || globalThis.__geoSystem?.getCityStats?.()?.inFlight) { count = n; still = performance.now() } }
+      return { modelMs, cityMs, allMs: Math.round(still - t0), farBefore, farAfter: far(), share: globalThis.__geoSystem?.getShareStats?.()?.level, lost: gl.isContextLost(), models: globalThis.__ifcViewer.getLoadedModelIds().length, map: s?.mapMode, triangles: s?.sceneReport?.triangles, budget: s?.sceneReport?.budget, tiles: H.tiles.create }
     })
     log('after a lost context', JSON.stringify(out.lost), JSON.stringify(out.memLost = await memory(page)))
     if (args.shots) await picture(`${args.shots}-lost.jpg`)

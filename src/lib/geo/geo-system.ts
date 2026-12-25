@@ -981,6 +981,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let wantedDetail: BuildingDetail = 'simple'
   /** The ground the district was asked for: the square, or a strip along a long model. */
   let area = squareArea()
+  /** The last ground asked for, and the plan it was for. */
+  let heldArea: { key: string; area: typeof area } | null = null
   /** One budget, one queue and one look for the model and the map (map-with-model). */
   const both = new ModelAndMap({
     renderer: ctx.renderer,
@@ -2827,6 +2829,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (surfaceQuality() === 'detailed') void prebakeSurfaceTextures().then(() => { if (contextDetail === level) set() }); else set()
   }
 
+  /** Longest wait for the plan of a model that leaves the square. */
+  const PLAN_WAIT_MS = 25_000
   /** Overpass did not answer for a strip: the square stands in, and it is not asked again for a while. */
   const STRIP_REST_MS = 5 * 60_000
   let stripRestUntil = 0
@@ -4666,13 +4670,18 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
     teardownBuildings()
     const token = ++buildingsToken
-    area = planArea()
     // A long model's box says that it leaves the square but not where it runs: its real plan is worth a wait.
+    // The far city is on screen meanwhile, and there is one query to spend: it must not go to the square by a hurry.
     if (!mapShareOff('strip') && needsStrip(modelPlan())) {
-      await Promise.race([footprintPass, new Promise((resolve) => setTimeout(resolve, 5_000))])
+      await Promise.race([footprintPass, new Promise((resolve) => setTimeout(resolve, PLAN_WAIT_MS))])
       if (token !== buildingsToken || !geoRoot || !placement || !buildingsEnabled) return { status: 'off' }
-      area = planArea()
     }
+    // The same models in the same place keep the ground they were answered for, whatever the
+    // share is by now: off and on again must not ask Overpass twice.
+    const plan = modelPlan()
+    const planKey = `${placement.lat.toFixed(5)},${placement.lon.toFixed(5)}|${plan.map((r) => `${r.length}:${Math.round(r[0]?.x ?? 0)},${Math.round(r[0]?.y ?? 0)}`).join()}`
+    if (heldArea?.key !== planKey || heldArea.area.outline === null) heldArea = { key: planKey, area: planArea() }
+    area = heldArea.area
 
     // Already have this neighbourhood — rebuild from memory. Overpass is a
     // shared public service: re-asking it for bytes we are still holding is
@@ -4718,7 +4727,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // Disabled or re-triggered while the query ran — drop the result.
     if (token !== buildingsToken || !geoRoot || !buildingsEnabled) return { status: 'off' }
     if (reply.type === 'error') return { status: 'error', message: reply.message }
-    if (reply.stripMissed) { stripRestUntil = Date.now() + STRIP_REST_MS; area = squareArea() }
+    if (reply.stripMissed) { stripRestUntil = Date.now() + STRIP_REST_MS; heldArea = null; area = squareArea() }
 
     // Cache before the empty check: "this area has nothing mapped" is an
     // answer worth keeping too, or every toggle re-asks for the same nothing.
