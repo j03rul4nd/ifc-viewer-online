@@ -21,12 +21,15 @@ The limits are the same: no merge to main, publishing, migration, spending, paym
 | `feat/site-evidence-3` (#1030) | `-ronda-obra` | Steps 1 to 4. The faults of the second exam are fixed; nobody new has looked since |
 | `feat/site-evidence-4` (#1034) | `-ronda-lugares`, 3492 (mine) | Step 5, the station. The faults of the second exam are fixed; nobody new has looked since |
 | `feat/site-evidence-5` (#1036) | `-ronda-mapa` | On top of all: pass a project whole, Team, account pages |
+| **`feat/workspace-door`** (no PR yet) | `-ronda-puerta`, 3498 (mine) | **The top now, and this file is newest here.** Who pays gets in to `/workspace` (`lib/pricing/door.ts`, `VITE_FEATURE_WORKSPACE`, off; `?door=1&round=1&site=1` in one tab). Walked with a made-up account server, not with the real one |
 | `fix/pricing-says-what-works` (#1035), `fix/support-really-sends` (#1037) | `-precios`, none | Wait for Joel |
 
 - **No agents alive.** Worktrees `-ronda-fallos-a` and `-b` are gone (joined).
 - New tonight on `-4`: the day the model comes, the page asks to lay the old drawings on it, and what was put on them can go along (`carry.ts`, `CarryAsk.tsx`). Walked in the browser with the station: two photos landed 30 to 60 cm from the pillars they were pressed on, with sheets pressed from afar; undo and again, the same numbers.
 - **Running:** types and all the tests of `-5` with main inside (`types-mapa.txt`, `full-1..12.txt` in the scratchpad).
-- **Next, in order:** read them; push the six branches; build `-5`; new fixed copy on **3478**; three new examiners (`rev-final/salma3-brief.md`, `walk3-brief.md`, `ivan-brief.md`: "would I pay?"); fix, worst first.
+- Tests that fell only by their five seconds with the computer loaded (all are of `main`): repeat them alone with `--testTimeout=60000`.
+- Drafts for selling, for Joel, out of the repository: `ronda-avances/venta/` (launch, five measures, script for five studios).
+- **Next, in order:** read them; bring `-4` into `-5` and `-5` into the door; push the branches and open the door's draft PR; build the door branch; new fixed copy on **3478**; three new examiners (`rev-final/salma3-brief.md`, `walk3-brief.md`, `ivan-brief.md`: "would I pay?"); fix, worst first.
 - `ifc-source.test.ts > releases convert` fails only with the computer loaded.
 
 ## THE ORDER NOW (Joel, 24 Dec, about 17:25). It rules over every older one
