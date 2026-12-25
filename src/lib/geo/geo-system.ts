@@ -52,7 +52,9 @@ import {
   tunedLight, type LightPreset, type LookTuning, type MapLook,
 } from './map-look'
 import { buildVehicleLayer } from './props-scene'
-import { buildBarrierLayerSliced, buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
+import { buildInfraLayerSliced, infraGround, wallGround } from './infra-layer'
+import { buildWallLayerSliced } from './wall-mesh'
+import { buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
 import { buildEntranceLayerSliced } from './metro-entrance-mesh'
 import { buildYardLayerSliced } from './station-yard'
 import { buildRaisedStationsSliced } from './elevated-station'
@@ -3874,10 +3876,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         // Bus stops and the platforms of bus terminals (bus-stops).
         const buses = await buildBusStopsSliced(features, streetOpts, { alive })
         if (buses === undefined) return undefined
-        return { objects: [built, access, yard, parks, buses].flatMap((b) => (b ? [b.object] : [])) }
+        const infra = await buildInfraLayerSliced(features, { ...opts, excludeAt: s.exclusion }, { alive })
+        if (infra === undefined) return undefined
+        return { objects: [...[built, access, yard, parks, buses].flatMap((b) => (b ? [b.object] : [])), ...infra] }
       }
       case 'barrier': {
-        const built = await buildBarrierLayerSliced(features, streetOpts, { alive })
+        const built = await buildWallLayerSliced(features, streetOpts, { alive })
         if (built === undefined) return undefined
         return { objects: built ? [built.object] : [] }
       }
@@ -5846,10 +5850,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       shore ? (nx, ny) => shore(nx, ny, filled(nx, ny)) : filled,
       features, mToN, t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M, sunkRoads,
     )
-    const next = !shore && !streets && !sunkRoads?.fill ? null : (nx: number, ny: number, h: number): number => {
-      const whole = sunkRoads?.fill ? h + raisedM(sunkRoads, nx, ny) : h
+    // Under a dam the elevation's own smear of it (dam-plan).
+    const step = t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M
+    const held = wallGround(features, filled, anchorLat, placement?.lon ?? 0, step)
+    const works = infraGround(features, measured, anchorLat, placement?.lon ?? 0, step)
+    const next = !shore && !streets && !sunkRoads?.fill && !works && !held ? null : (nx: number, ny: number, h: number): number => {
+      const bare = sunkRoads?.fill ? h + raisedM(sunkRoads, nx, ny) : h
+      // The streets last: a wall never tilts the asphalt at its foot.
+      const whole = held ? held(nx, ny, bare) : bare
       const graded = streets ? streets(nx, ny, whole) : whole
-      return shore ? shore(nx, ny, graded) : graded
+      const shored = shore ? shore(nx, ny, graded) : graded
+      return works ? works(nx, ny, shored) : shored
     }
     // Nothing to say, and nothing said before: spare the patch a re-bake.
     if (!next && correctedPatch !== t && !banks) return sunkRoads
