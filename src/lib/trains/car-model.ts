@@ -470,7 +470,7 @@ function noseFront(o: Solid, s: Shape, grade: Grade, from: number): void {
   o.paint([0.02, 0.022, 0.026], { metal: 0.5 })
   for (const left of [true, false]) patch(2 * f, f, 0.012, (u, v) => { const i = (0.225 + 0.07 * u) * n, k = left ? v : 1 - v, z = s.winLo + 0.16 - 0.03 * u + k * 0.42; return [i, jAt(i, z, left)] })
   // The round tip, closed.
-  { const c: V3 = [s.end + 0.1, 0, low + 0.12]; o.paint(shade(spec.body, 0.92)); for (let j = 0; j < m; j++) { const a = P(n, j), b = P(n, j + 1); o.tri(b, c, a, N(n, j + 1), [1, 0, 0], N(n, j)) } }
+  { const c: V3 = [s.end + 0.1, 0, low + 0.12]; o.paint(spec.body, { metal: spec.metal }); for (let j = 0; j < m; j++) { const a = P(n, j), b = P(n, j + 1); o.tri(b, c, a, N(n, j + 1), [0.55, 0, 0.83], N(n, j)) } }
   // Closed below as well, where it runs over the rails.
   o.paint(shade(spec.body, 0.3)); for (let i = 0; i < n; i++) o.quad(P(i, 0), P(i, m), P(i + 1, m), P(i + 1, 0), [0, 0, -1])
   o.paint(shade(spec.body, 0.42))
