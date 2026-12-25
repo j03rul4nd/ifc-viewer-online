@@ -188,6 +188,7 @@ function* furniturePlanSteps(
     if (f.kind !== 'furniture' || !f.point || !f.style.furniture) continue
     if (f.style.furniture === 'street_access') continue // metro-entrance builds these
     if (f.style.furniture === 'garage_door') continue // parking-entrance-mesh builds these
+    if (f.style.furniture === 'bus_stop' || f.style.furniture === 'bus_island') continue // bus-stop-mesh builds these
     yield
     const p = toLocal(f.point)
     const seed = f.id
