@@ -4,6 +4,10 @@
   "sending": "Wird gesendet…",
   "uploadNote": "Beim Senden werden diese Dateien auf unseren Server hochgeladen. Wer den Link hat, kann sie bis zum Ablauf herunterladen.",
   "result": {
+    "dailyCap": "Das heutige Limit von {{limit}} ist erreicht; auch abgebrochene zählen. Ab {{date}} können Sie wieder senden.",
+    "dailyCapCompany": "Ihr Unternehmen hat das heutige Limit von {{limit}} erreicht; auch abgebrochene zählen. Ab {{date}} können Sie wieder senden.",
+    "storageFull": "Ihre gespeicherten Ergebnisse belegen {{used}} von {{limit}} MB. Löschen Sie unter „Meine Lieferungen“, was Sie nicht mehr brauchen, um Platz zu schaffen.",
+    "storageFullCompany": "Die gespeicherten Ergebnisse Ihres Unternehmens belegen {{used}} von {{limit}} MB. Jede Person kann ihre eigenen unter „Meine Lieferungen“ löschen, um Platz zu schaffen.",
     "sent": "Gesendet. Ihr Team erhält einen Link per E-Mail.",
     "signIn": "Melden Sie sich an, um es an Ihr Team zu senden.",
     "paused": "Das Senden ist gerade pausiert. Tragen Sie sich in die Warteliste ein, wir schreiben Ihnen.",
@@ -49,9 +53,9 @@
     "sent": "Gesendet am {{date}}",
     "expires": "Läuft ab am {{date}}",
     "opens": "{{count}} Mal geöffnet",
-    "revoke": "Widerrufen",
-    "revokeConfirm": "Diesen Link widerrufen? Niemand kann ihn mehr öffnen.",
-    "revoked": "Link widerrufen"
+    "revoke": "Löschen",
+    "revokeConfirm": "Löschen? Die Dateien werden entfernt und der Link funktioniert für niemanden mehr.",
+    "revoked": "Gelöscht"
   },
   "kind": {
     "compare": "Revisionsbericht",

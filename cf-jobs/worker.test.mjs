@@ -386,7 +386,7 @@ test('someone who has just paid is let in within a minute; a lapsed plan goes ba
 test('API down: last paid answer counts for 72 h; with none, free', async () => {
   paidApi()
   await quotaOf('user_p')
-  const outages = [() => { throw new Error('down') }, () => [503, { error: { code: 'service_disabled' } }], () => [200, 'nonsense'], () => [401, {}]]
+  const outages = [() => { throw new Error('down') }, () => [503, { error: { code: 'service_disabled' } }], () => [200, 'nonsense'], () => [429, {}]]
   for (const answer of outages) {
     api.answer = answer
     now += HOUR
@@ -515,7 +515,7 @@ test('a refunded conversion stays refunded; a delivered one counts, revoked or e
 
 test('the monthly limit holds with parallel requests; admins have none; 20 by default', async () => {
   paidApi()
-  env.DAILY_JOB_CAP = '100'
+  env.DAILY_JOB_CAP = env.PAYER_DAILY_JOB_CAP = '100'
   assert.equal((await quotaOf('user_p')).monthly.frag.limit, 20)
   const all = await Promise.all(Array.from({ length: 25 }, () => create('user_p', 'large_frag', ifc())))
   assert.equal(all.filter((r) => r.res.status === 201).length, 20)
@@ -585,6 +585,7 @@ test('Pro of their own in a Project company: the company pays while it is active
 })
 
 test('the company month holds with parallel requests from several people; the daily cap stays', async () => {
+  env.PAYER_DAILY_JOB_CAP = '1000'
   companyApi({ org_1: ['reception'] })
   env.PROJECT_MONTHLY_JOBS = '150'; env.DAILY_JOB_CAP = '1000'
   const all = await Promise.all(Array.from({ length: 160 }, (_, i) => frag(`user_${i % 8}@org_1`)))
@@ -847,4 +848,101 @@ test('analytics and page links never carry the id that opens the files', async (
   assert.ok(page.includes(`/?ref=rr-${tag}"`))
   assert.ok(!page.includes(`rr-${shareId}`))
   assert.equal((await call('GET', `/s/${tag}`)).status, 404)
+})
+
+// ---- what one payer may take -------------------------------------------------
+test('a payer creates 10 jobs a day at most, cancelled ones included; the rest go on', async () => {
+  paidApi()
+  for (let i = 0; i < 10; i++) {
+    const { body } = await create('user_p', 'large_frag', ifc())
+    await call('DELETE', `/v1/jobs/${body.jobId}`, { user: 'user_p' })
+  }
+  const over = await create('user_p', 'large_frag', ifc())
+  assert.equal(over.res.status, 429)
+  assert.deepEqual(over.body, { reason: 'daily_cap', limit: 10, resetsAt: Date.UTC(2026, 11, 8) })
+  assert.equal((await quotaOf('user_p')).monthly.frag.used, 0)
+  assert.equal((await create('user_other', 'large_frag', ifc())).res.status, 201)
+  for (let i = 0; i < 11; i++) assert.equal((await create('user_admin')).res.status, 201)
+  now = Date.UTC(2026, 11, 8)
+  assert.equal((await create('user_p', 'large_frag', ifc())).res.status, 201)
+})
+
+test('the day of a payer holds with parallel requests, and is the company\'s when it pays', async () => {
+  paidApi()
+  env.DAILY_JOB_CAP = '100'
+  const all = await Promise.all(Array.from({ length: 15 }, () => create('user_p')))
+  assert.equal(all.filter((r) => r.res.status === 201).length, 10)
+  assert.ok(all.filter((r) => r.res.status !== 201).every((r) => r.body.reason === 'daily_cap'))
+  const COMPANY = { ...PRO, plan: 'free', planStatus: 'none', org: { id: 'org_x', plan: 'reception', status: 'active' } }
+  paidApi(COMPANY)
+  deps.verify = async (token) => ({ sub: token, email: `${token}@example.com`, org_id: 'org_x' })
+  for (let i = 0; i < 10; i++) assert.equal((await create(`user_c${i % 3}`)).res.status, 201)
+  const over = await create('user_c9')
+  assert.equal(over.body.reason, 'daily_cap')
+  assert.equal(over.body.company, true)
+})
+
+test('results of a payer have a storage limit; deleting one makes room, and nothing is deleted alone', async () => {
+  paidApi()
+  env.PAYER_STORAGE_BYTES = '100'
+  env.PAYER_DAILY_JOB_CAP = '100'
+  const big = [{ role: 'pdf', name: 'r.pdf', bytes: 60, type: 'application/pdf' }]
+  const a = await deliver('user_p', 'honey_compare', big)
+  const over = await create('user_p', 'honey_compare', big)
+  assert.equal(over.res.status, 409)
+  assert.deepEqual(over.body, { reason: 'storage_full', usedBytes: 60, limitBytes: 100 })
+  // A conversion has no size yet: refused only when nothing is left.
+  assert.equal((await create('user_p', 'large_frag', ifc(200 * MiB))).res.status, 201)
+  const b = await deliver('user_p', 'honey_compare', [{ ...big[0], bytes: 40 }])
+  assert.equal((await create('user_p', 'large_frag', ifc())).body.reason, 'storage_full')
+  assert.equal((await quotaOf('user_p')).monthly.frag.used, 1)
+  await cleanup(env)
+  assert.equal(row(a.create.jobId).status, 'done')
+  assert.equal(row(b.create.jobId).status, 'done')
+  await call('DELETE', `/v1/jobs/${a.create.jobId}`, { user: 'user_p' })
+  assert.equal((await create('user_p', 'honey_compare', big)).res.status, 201)
+})
+
+test('the list has every live result, however old, so all of them can be deleted', async () => {
+  const add = env.DB.raw.prepare("INSERT INTO jobs (id,user_id,email,kind,status,created_at,files) VALUES (?,'user_p','e','large_frag',?,?,'[]')")
+  for (let i = 0; i < 70; i++) add.run(`live${i}`, 'done', now - i * 1000)
+  for (let i = 0; i < 70; i++) add.run(`gone${i}`, 'revoked', now + 1000 + i)
+  const { jobs } = await (await call('GET', '/v1/jobs', { user: 'user_p' })).json()
+  assert.equal(jobs.filter((j) => j.status === 'done').length, 70)
+  assert.equal(jobs.filter((j) => j.status === 'revoked').length, 50)
+  assert.ok(jobs.every((j, i) => i === 0 || jobs[i - 1].createdAt >= j.createdAt))
+})
+
+test('the owner is told once when storage passes 70 %, and again after it has gone down', async () => {
+  env.OWNER_EMAIL = 'owner@example.com'
+  env.STORAGE_CAP_BYTES = '1000'
+  const alerts = () => mails.filter((m) => m.to === 'owner@example.com').length
+  const store = (n) => env.DB.raw.prepare("INSERT OR REPLACE INTO jobs (id,user_id,email,kind,status,created_at,updated_at,out_bytes,files,expires_at,email_sent_at) VALUES ('s','u','e','honey_compare','done',?,?,?,'[]',?,1)").run(now, now, n, now + 80 * 24 * HOUR)
+  const run = async (n) => { store(n); now += HOUR; await cleanup(env); return alerts() }
+  assert.equal(await run(699), 0)
+  const send = deps.sendMail
+  deps.sendMail = async () => false // Resend down: tried again next hour
+  assert.equal(await run(700), 0)
+  deps.sendMail = send
+  assert.equal(await run(700), 1)
+  assert.equal(await run(900), 1)
+  assert.equal(await run(660), 1)
+  assert.equal(await run(800), 1)
+  assert.equal(await run(600), 1)
+  assert.equal(await run(750), 2)
+})
+
+test('a refusal of the API ends the paid plan at once; only an outage keeps the last answer', async () => {
+  for (const status of [401, 403, 404]) {
+    const user = `user_r${status}`
+    paidApi()
+    assert.equal((await quotaOf(user)).plan, 'pro')
+    api.answer = () => [status, {}]
+    now += 6 * 60_000
+    assert.equal((await quotaOf(user)).plan, 'free')
+    // And an outage after that does not bring it back.
+    api.answer = () => [503, {}]
+    now += 6 * 60_000
+    assert.equal((await quotaOf(user)).plan, 'free')
+  }
 })

@@ -20,6 +20,8 @@ export type JobFailReason =
   | 'capacity'        // budget guard (503 capacity)
   | 'upgrade'         // free taste used up (402)
   | 'monthly_cap'     // the month of a paid plan is used up (429)
+  | 'daily_cap'       // what one account or company may create in a day (429)
+  | 'storage_full'    // its live results take all its storage (409)
   | 'rate'            // 429
   | 'upload_failed'   // PUT to R2 failed
   | 'upload_mismatch' // complete saw a size mismatch
@@ -32,13 +34,13 @@ export type JobResult =
   | { ok: true; jobId: string; shareId: string | null; shareUrl: string | null; expiresAt: number | null; status: string }
   | ({ ok: false; reason: JobFailReason; action: JobAction } & FailDetail)
 
-/** `maxBytes`: the caller's own size limit (upgrade). `limit`, `resetsAt` (ms): the month (monthly_cap); `company`: it is the company's month. */
-export interface FailDetail { message?: string; maxBytes?: number; limit?: number; resetsAt?: number; company?: boolean }
+/** `maxBytes`: the caller's own size limit (upgrade). `limit`, `resetsAt` (ms): the month or the day (monthly_cap, daily_cap); `usedBytes`, `limitBytes`: storage_full; `company`: the limit is the company's. */
+export interface FailDetail { message?: string; maxBytes?: number; limit?: number; resetsAt?: number; company?: boolean; usedBytes?: number; limitBytes?: number }
 
 const ACTION: Record<JobFailReason, JobAction> = {
   disabled: 'none', sign_in: 'sign_in', paused: 'waitlist', capacity: 'waitlist', upgrade: 'waitlist',
   rate: 'retry', upload_failed: 'retry', upload_mismatch: 'retry', bad_request: 'none', network: 'retry',
-  monthly_cap: 'none', canceled: 'none',
+  monthly_cap: 'none', daily_cap: 'none', storage_full: 'none', canceled: 'none',
 }
 const fail = (reason: JobFailReason, detail: FailDetail = {}): JobResult => ({
   ok: false, reason, action: ACTION[reason], ...Object.fromEntries(Object.entries(detail).filter(([, v]) => v !== undefined)),
@@ -61,7 +63,8 @@ function mapError(status: number, body: Record<string, unknown>): JobResult {
   if (status === 503 && reason === 'paused') return fail('paused')
   if (status === 503 && reason === 'capacity') return fail('capacity', { message })
   if (status === 402 || reason === 'upgrade') return fail('upgrade', { maxBytes: nn(body.maxBytes) ?? undefined })
-  if (reason === 'monthly_cap') return fail('monthly_cap', { limit: nn(body.limit) ?? undefined, resetsAt: nn(body.resetsAt) ?? undefined, company: body.company === true || undefined })
+  if (reason === 'storage_full') return fail('storage_full', { usedBytes: nn(body.usedBytes) ?? undefined, limitBytes: nn(body.limitBytes) ?? undefined, company: body.company === true || undefined })
+  if (reason === 'monthly_cap' || reason === 'daily_cap') return fail(reason, { limit: nn(body.limit) ?? undefined, resetsAt: nn(body.resetsAt) ?? undefined, company: body.company === true || undefined })
   if (status === 429) return fail('rate')
   if (body.error === 'upload_mismatch') return fail('upload_mismatch')
   if (body.error === 'no_email') return fail('sign_in')
@@ -299,6 +302,8 @@ export function jobResultKey(r: JobResult): string {
     case 'capacity': return 'result.capacity'
     case 'upgrade': return 'result.upgrade'
     case 'monthly_cap': return r.company ? 'convertResult.monthlyCapCompany' : 'convertResult.monthlyCap'
+    case 'daily_cap': return r.company ? 'result.dailyCapCompany' : 'result.dailyCap'
+    case 'storage_full': return r.company ? 'result.storageFullCompany' : 'result.storageFull'
     case 'rate': return 'result.rate'
     case 'upload_failed': case 'upload_mismatch': return 'result.upload'
     case 'network': return 'result.network'
@@ -315,6 +320,8 @@ export function jobResultText(r: JobResult): string {
     case 'capacity': return r.message ?? 'We are at capacity right now. Join the waitlist.'
     case 'upgrade': return 'Your free send is used. Join the waitlist for more.'
     case 'monthly_cap': return 'You have used all your conversions this month.'
+    case 'daily_cap': return "Today's limit is used up. You can send again tomorrow."
+    case 'storage_full': return 'Your stored results take all your space. Delete some in My deliverables.'
     case 'rate': return 'Too many sends in a row. Try again in a minute.'
     case 'upload_failed': case 'upload_mismatch': return 'Upload failed. Try again.'
     case 'network': return 'Could not reach the server. Try again.'

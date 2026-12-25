@@ -4,6 +4,10 @@
   "sending": "Sending…",
   "uploadNote": "Sending uploads these files to our server. Anyone with the link can download them until it expires.",
   "result": {
+    "dailyCap": "Today's limit of {{limit}} is used up; cancelled ones count too. You can send again from {{date}}.",
+    "dailyCapCompany": "Your company has used today's limit of {{limit}}; cancelled ones count too. You can send again from {{date}}.",
+    "storageFull": "Your stored results take {{used}} of {{limit}} MB. Delete the ones you no longer need in My deliverables to make room.",
+    "storageFullCompany": "Your company's stored results take {{used}} of {{limit}} MB. Each person can delete their own in My deliverables to make room.",
     "sent": "Sent. Your team gets a link by email.",
     "signIn": "Sign in to send it to your team.",
     "paused": "Sending is paused for now. Join the waitlist and we will email you.",
@@ -49,9 +53,9 @@
     "sent": "Sent {{date}}",
     "expires": "Expires {{date}}",
     "opens": "Opened {{count}} times",
-    "revoke": "Revoke",
-    "revokeConfirm": "Revoke this link? Nobody will be able to open it again.",
-    "revoked": "Link revoked"
+    "revoke": "Delete",
+    "revokeConfirm": "Delete this? Its files are erased and the link stops working for everyone.",
+    "revoked": "Deleted"
   },
   "kind": {
     "compare": "Revision report",

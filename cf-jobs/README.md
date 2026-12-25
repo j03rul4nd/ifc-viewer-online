@@ -14,9 +14,13 @@ Tests: `node --test cf-jobs/*.test.mjs`
 | How many, a calendar month (UTC) | lifetime credit, then a short trial | Pro: `PRO_MONTHLY_JOBS` (20) per person. Project: `PROJECT_MONTHLY_JOBS` (150) for the whole company |
 | Share of `DAILY_JOB_CAP` | all but `PAID_DAILY_RESERVE` | all |
 | Share of `STORAGE_CAP_BYTES` | all but `PAID_STORAGE_RESERVE_BYTES` | all |
+| Jobs a day (UTC), every kind | `PAYER_DAILY_JOB_CAP` (10) per person | the same per person, or for the whole company |
+| Live results kept | only the share above | `PAYER_STORAGE_BYTES` (1 GiB) per person, `COMPANY_STORAGE_BYTES` (2 GiB) per company |
 
 Failed conversions, and those cancelled before they start, do not count for the month.
-Accounts in `ADMIN_USER_IDS` have no monthly limit. `DAILY_JOB_CAP` applies to everybody on top.
+A free conversion stopped for time or memory does count, and no such file is tried twice.
+Jobs cancelled before the upload count for the day. Accounts in `ADMIN_USER_IDS` have no
+limit of their own. `DAILY_JOB_CAP` applies to everybody on top.
 
 The company is the one active in the person's session. While it is a Project company, its
 allowance is the one used, also by people with Pro of their own; their own 20 stay
@@ -32,6 +36,8 @@ Answers of `POST /v1/jobs` when a job is refused:
 | 402 | `{reason:'upgrade', maxBytes}` | the file is over the caller's limit; `maxBytes` is that limit. Nothing was charged |
 | 402 | `{reason:'upgrade'}` | no credits left |
 | 429 | `{reason:'monthly_cap', limit, resetsAt}` | the month is used up; `resetsAt` in ms. With `company: true`, the company's month |
+| 429 | `{reason:'daily_cap', limit, resetsAt}` | the payer's day is used up; `company: true` as above |
+| 409 | `{reason:'storage_full', usedBytes, limitBytes}` | the payer's live results take all its storage; deleting one makes room |
 | 429 | `{reason:'rate'}` | too many requests in a minute |
 | 503 | `{reason:'capacity', message}` | daily or storage cap |
 
@@ -43,12 +49,17 @@ A converted model carries in `files[].revision` the `CONVERTER_REVISION` it was 
 (`src/lib/ifc-importer-classes.ts`), or null when the runner did not say, before revision 3.
 Below the site's current one, converting the IFC again gives a more complete model.
 
+A 554 MB IFC gives a result of 15.5 MB and a 181 MB one 14.6 MB, so 1 GiB holds about 65 large
+results. Nothing is deleted before its date: people delete their own in "My deliverables".
+`OWNER_EMAIL` gets one email when all stored files pass 70 % of `STORAGE_CAP_BYTES`, and
+another only after they have gone under 65 %.
+
 ## Who has paid
 
 `entitlement.js` asks `ENTITLEMENT_URL` (ifc-cloud-api `GET /entitlement`) with the caller's
 own session token. Paid: Pro or above, active or inside its grace period, or a company
 with a plan that includes Pro, `active` or `past_due` (the API's own rule). A paid answer is reused for 5 minutes, a free one
-for 1. If the API does not answer, the last paid answer counts for 72 hours; without one
+for 1. If the API cannot be reached or answers 429 or 5xx, the last paid answer counts for 72 hours; any other refusal means not paid. Without a last answer
 the caller is free. With `ENTITLEMENT_URL` empty nobody is asked, and only the accounts
 marked `pro` or `founder` by hand in D1 are paid.
 

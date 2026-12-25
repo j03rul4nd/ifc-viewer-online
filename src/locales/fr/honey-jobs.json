@@ -4,6 +4,10 @@
   "sending": "Envoi…",
   "uploadNote": "L'envoi charge ces fichiers sur notre serveur. Toute personne ayant le lien peut les télécharger jusqu'à son expiration.",
   "result": {
+    "dailyCap": "La limite du jour ({{limit}}) est atteinte ; les envois annulés comptent aussi. Vous pourrez recommencer à partir du {{date}}.",
+    "dailyCapCompany": "Votre entreprise a atteint la limite du jour ({{limit}}) ; les envois annulés comptent aussi. Vous pourrez recommencer à partir du {{date}}.",
+    "storageFull": "Vos résultats enregistrés occupent {{used}} Mo sur {{limit}}. Supprimez ceux dont vous n'avez plus besoin dans Mes livrables pour libérer de la place.",
+    "storageFullCompany": "Les résultats enregistrés de votre entreprise occupent {{used}} Mo sur {{limit}}. Chacun peut supprimer les siens dans Mes livrables pour libérer de la place.",
     "sent": "Envoyé. Votre équipe reçoit un lien par e-mail.",
     "signIn": "Connectez-vous pour l'envoyer à votre équipe.",
     "paused": "L'envoi est en pause. Inscrivez-vous sur la liste d'attente et nous vous écrirons.",
@@ -49,9 +53,9 @@
     "sent": "Envoyé le {{date}}",
     "expires": "Expire le {{date}}",
     "opens": "Ouvert {{count}} fois",
-    "revoke": "Révoquer",
-    "revokeConfirm": "Révoquer ce lien ? Personne ne pourra plus l'ouvrir.",
-    "revoked": "Lien révoqué"
+    "revoke": "Supprimer",
+    "revokeConfirm": "Supprimer ? Les fichiers sont effacés et le lien cesse de fonctionner pour tous.",
+    "revoked": "Supprimé"
   },
   "kind": {
     "compare": "Rapport de révision",

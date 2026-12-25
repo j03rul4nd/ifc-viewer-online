@@ -312,9 +312,13 @@ const maxIfcIn = (plan) => (PAID.includes(plan) ? ROLE_MAX_BYTES.ifc_in : FREE_I
 
 // Paid conversions this calendar month (UTC): the jobs that still hold charge='monthly'.
 // A refund clears it (failJob, revoke), so a later change of status cannot count the job again.
-// jobs.org_id is set when a company's allowance paid: it counts for the whole company and
-// not for the person who sent it.
-const monthlyUsedSql = (company) => `SELECT COUNT(*) AS n FROM jobs WHERE ${company ? 'org_id=?' : 'user_id=? AND org_id IS NULL'} AND created_at>=? AND charge='monthly'`
+// jobs.org_id is set when a company's plan applied: the job counts for the whole company
+// and not for the person who sent it.
+const ofPayer = (company) => (company ? 'org_id=?' : 'user_id=? AND org_id IS NULL')
+const monthlyUsedSql = (company) => `SELECT COUNT(*) AS n FROM jobs WHERE ${ofPayer(company)} AND created_at>=? AND charge='monthly'`
+// Jobs a payer created today, whatever became of them, and what its live results take.
+const payerDaySql = (company) => `SELECT COUNT(*) AS n FROM jobs WHERE ${ofPayer(company)} AND created_at>=?`
+const payerStoredSql = (company) => `SELECT COALESCE(SUM(out_bytes),0) AS n FROM jobs WHERE ${ofPayer(company)} AND status IN ('uploading','queued','running','done')`
 /** The month that applies: `payer` (company or person) and its limit. */
 function month(env, { company }, userId, now) {
   const d = new Date(now)
@@ -451,6 +455,26 @@ async function createJob(request, env, claims, token) {
   const today = await env.DB.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(NOT ${IS_PAID_SQL}),0) AS free FROM jobs WHERE created_at>=?`).bind(dayStart).first()
   if ((today?.n ?? 0) >= dailyCap || (!isPaid && (today?.free ?? 0) >= freeDailyCap)) return capacity(request, isPaid)
   const total = files.reduce((s, f) => s + f.bytes, 0)
+  const client = KINDS[kind].client
+
+  // One payer (a person, or a company as a whole) cannot take the day or the storage of the rest.
+  const company = isPaid ? caller.company : null
+  const payer = company ?? claims.sub
+  const noLimit = admins(env).includes(claims.sub) ? Number.MAX_SAFE_INTEGER : null
+  const dayLimit = noLimit ?? num(env.PAYER_DAILY_JOB_CAP, 10)
+  const keepLimit = noLimit ?? (!isPaid ? Number.MAX_SAFE_INTEGER : company ? num(env.COMPANY_STORAGE_BYTES, 2048 * MB) : num(env.PAYER_STORAGE_BYTES, 1024 * MB))
+  // A conversion's result has no size yet: it needs some room left.
+  const incoming = client ? total : 1
+  const refusedToPayer = async () => {
+    const created = (await env.DB.prepare(payerDaySql(company)).bind(payer, dayStart).first())?.n ?? 0
+    if (created >= dayLimit) return json(request, { reason: 'daily_cap', limit: dayLimit, resetsAt: dayStart + DAY, ...shared({ company }) }, 429)
+    const kept = (await env.DB.prepare(payerStoredSql(company)).bind(payer).first())?.n ?? 0
+    if (kept + incoming > keepLimit) return json(request, { reason: 'storage_full', usedBytes: kept, limitBytes: keepLimit, ...shared({ company }) }, 409)
+    return null
+  }
+  const refused = await refusedToPayer()
+  if (refused) return refused
+
   const storageCap = num(env.STORAGE_CAP_BYTES, 8 * 1024 * MB)
   const freeStorageCap = storageCap - num(env.PAID_STORAGE_RESERVE_BYTES, Math.floor(storageCap / 2))
   const stored = await env.DB.prepare(`SELECT (${STORED_SQL}) AS b, (${STORED_SQL} AND NOT ${IS_PAID_SQL}) AS free`).first()
@@ -461,7 +485,6 @@ async function createJob(request, env, claims, token) {
   if (paid.error === 'capacity') return capacity(request)
   if (paid.error) return json(request, { reason: 'upgrade' }, 402)
 
-  const client = KINDS[kind].client
   const storedFiles = files.map((f) => ({
     role: f.role, name: f.name, bytes: f.bytes, type: f.type,
     key: `${client ? 'out' : 'in'}/${id}/${f.role}`,
@@ -471,18 +494,18 @@ async function createJob(request, env, claims, token) {
   const summary = meta?.summary && typeof meta.summary === 'object'
     ? JSON.stringify(Object.fromEntries(['elements', 'issues', 'changes'].filter((k) => Number.isFinite(Number(meta.summary[k]))).map((k) => [k, Number(meta.summary[k])])))
     : null
-  // One statement checks and inserts, so parallel requests cannot pass the month or the storage cap together.
+  // One statement checks and inserts, so parallel requests cannot pass a limit together.
   const monthly = paid.charge === 'monthly'
-  const m = month(env, monthly ? caller : { company: null }, claims.sub, now)
+  const m = month(env, { company }, claims.sub, now)
   const ins = await env.DB.prepare(`INSERT INTO jobs (id,user_id,email,kind,status,created_at,updated_at,attempts,files,in_bytes,out_bytes,ref,locale,tier,charge,summary,org_id)
     SELECT ?,?,?,?,'uploading',?,?,0,?,?,?,?,?,?,?,?,?
-    WHERE (${monthlyUsedSql(m.company)}) < ? AND (${STORED_SQL}) + ? <= ?`)
-    .bind(id, claims.sub, claims.email, kind, now, now, JSON.stringify(storedFiles), client ? 0 : total, client ? total : 0, ref, locale, paid.tier, paid.charge, summary, m.company,
-      m.payer, m.start, monthly ? m.limit : Number.MAX_SAFE_INTEGER, total, storageCap).run()
+    WHERE (${monthlyUsedSql(company)}) < ? AND (${STORED_SQL}) + ? <= ? AND (${payerDaySql(company)}) < ? AND (${payerStoredSql(company)}) + ? <= ?`)
+    .bind(id, claims.sub, claims.email, kind, now, now, JSON.stringify(storedFiles), client ? 0 : total, client ? total : 0, ref, locale, paid.tier, paid.charge, summary, company,
+      payer, m.start, monthly ? m.limit : Number.MAX_SAFE_INTEGER, total, storageCap, payer, dayStart, dayLimit, payer, incoming, keepLimit).run()
   if ((ins.meta?.changes ?? 0) !== 1) {
     await refund(env, { id, user_id: claims.sub, charge: paid.charge })
     if (monthly && (await monthlyUsed(env, m)) >= m.limit) return json(request, { reason: 'monthly_cap', limit: m.limit, resetsAt: m.resetsAt, ...shared(m) }, 429)
-    return capacity(request, isPaid)
+    return (await refusedToPayer()) ?? capacity(request, isPaid)
   }
   const uploads = await Promise.all(storedFiles.map(async (f) => ({
     role: f.role, key: f.key,
@@ -787,6 +810,23 @@ async function sharePage(request, env, ctx, shareId, role) {
 }
 
 // ---- cron -------------------------------------------------------------------
+/** One email to the owner when storage passes 70 %; again only after it has gone under 65 %. */
+async function storageAlert(env) {
+  const used = (await env.DB.prepare(`SELECT (${STORED_SQL}) AS b`).first())?.b ?? 0
+  const cap = num(env.STORAGE_CAP_BYTES, 8 * 1024 * MB)
+  const sent = env.DB.prepare("DELETE FROM mail_log WHERE user_id='owner' AND kind='storage_70'")
+  if (used < cap * 0.65) { await sent.run(); return false }
+  if (used < cap * 0.7) return false
+  const claim = await env.DB.prepare("INSERT OR IGNORE INTO mail_log (user_id, kind, sent_at) VALUES ('owner','storage_70',?)").bind(deps.now()).run()
+  if (!changed(claim)) return false
+  const pct = Math.round((used / cap) * 100), mb = (b) => Math.round(b / MB)
+  console.error(`ifc-viewer-jobs: storage at ${pct} %`)
+  const ok = env.OWNER_EMAIL && (await deps.sendMail(env, env.OWNER_EMAIL, `Jobs storage at ${pct} %`,
+    `Stored files take ${mb(used)} of ${mb(cap)} MB. At 100 % every new job is refused, and free jobs stop earlier. Nothing is deleted before its date.`).catch(() => false))
+  if (!ok) await sent.run() // try again next hour
+  return !!ok
+}
+
 export async function cleanup(env) {
   const now = deps.now()
   const db = env.DB
@@ -812,6 +852,7 @@ export async function cleanup(env) {
     await db.prepare("UPDATE jobs SET status='expired', updated_at=? WHERE id=? AND status='done'").bind(now, j.id).run()
     await deleteKeys(env, parseFiles(j))
   }
+  await storageAlert(env)
   const base = shareBase(env)
   if (!env.JOBS_UNSUB_SECRET) {
     console.error('ifc-viewer-jobs: JOBS_UNSUB_SECRET is not set; all emails skipped this run')
@@ -853,9 +894,12 @@ export async function handle(request, env, ctx) {
   if (route[0] === 'jobs') {
     if (route.length === 1 && request.method === 'POST') return createJob(request, env, claims, bearer(request))
     if (route.length === 1 && request.method === 'GET') {
-      const rows = await env.DB.prepare('SELECT * FROM jobs WHERE user_id=? AND created_at>? ORDER BY created_at DESC LIMIT 50')
+      const rows = await env.DB.prepare("SELECT * FROM jobs WHERE user_id=? AND (created_at>? OR status='done') ORDER BY status='done' DESC, created_at DESC LIMIT 300")
         .bind(claims.sub, deps.now() - num(env.PRO_SHARE_DAYS, 90) * DAY).all()
-      return json(request, { jobs: (rows.results ?? []).map(publicJob) })
+      // Every live result, so all of them can be deleted, and the latest of the rest.
+      const list = rows.results ?? []
+      const rest = new Set(list.filter((j) => j.status !== 'done').slice(0, 50))
+      return json(request, { jobs: list.filter((j) => j.status === 'done' || rest.has(j)).sort((a, b) => b.created_at - a.created_at).map(publicJob) })
     }
     if (route.length === 3 && route[2] === 'complete' && request.method === 'POST') return completeJob(request, env, claims, route[1])
     if (route.length === 2) {

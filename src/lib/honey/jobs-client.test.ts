@@ -63,6 +63,8 @@ describe('sendJob', () => {
     ['quota', 402, { reason: 'upgrade' }, 'upgrade', 'waitlist'],
     ['rate', 429, { reason: 'rate' }, 'rate', 'retry'],
     ['bad', 400, { error: 'bad_size' }, 'bad_request', 'none'],
+    ['daily cap', 429, { reason: 'daily_cap', limit: 10, resetsAt: 5 }, 'daily_cap', 'none'],
+    ['storage full', 409, { reason: 'storage_full', usedBytes: 7, limitBytes: 7, company: true }, 'storage_full', 'none'],
     ['500', 500, 'oops', 'network', 'retry'],
   ]
   it.each(cases)('create error %s', async (_n, status, body, reason, action) => {

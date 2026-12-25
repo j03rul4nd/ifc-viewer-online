@@ -50,9 +50,9 @@ async function ask(url, token, now, fetchFn) {
       redirect: 'manual', // never carry the token to another address
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
-    const body = await res.json()
-    if (res.status === 200) return readEntitlement(body, now)
-    if (res.status === 403 && body?.error?.code === 'account_disabled') return FREE
+    if (res.status === 200) return readEntitlement(await res.json(), now)
+    // Too many requests or a fault of its own: no answer. Any other status is one: not paid.
+    if (res.status !== 429 && res.status < 500) return FREE
   } catch { /* down, slow or not JSON: no answer */ }
   return null
 }

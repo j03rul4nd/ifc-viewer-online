@@ -4,6 +4,10 @@
   "sending": "发送中…",
   "uploadNote": "发送时，这些文件会上传到我们的服务器。任何拥有链接的人都可以在到期前下载。",
   "result": {
+    "dailyCap": "今日的 {{limit}} 次上限已用完,已取消的也计算在内。{{date}} 起可再次发送。",
+    "dailyCapCompany": "贵公司今日的 {{limit}} 次上限已用完,已取消的也计算在内。{{date}} 起可再次发送。",
+    "storageFull": "你保存的结果已占用 {{used}} / {{limit}} MB。请在“我的交付物”中删除不再需要的内容以腾出空间。",
+    "storageFullCompany": "贵公司保存的结果已占用 {{used}} / {{limit}} MB。每个人都可以在“我的交付物”中删除自己的内容以腾出空间。",
     "sent": "已发送。你的团队会通过邮件收到链接。",
     "signIn": "登录后即可发送给你的团队。",
     "paused": "发送功能暂时暂停。加入候补名单，我们会邮件通知你。",
@@ -49,9 +53,9 @@
     "sent": "发送于 {{date}}",
     "expires": "{{date}} 过期",
     "opens": "已打开 {{count}} 次",
-    "revoke": "撤销",
-    "revokeConfirm": "撤销此链接？之后任何人都无法打开。",
-    "revoked": "链接已撤销"
+    "revoke": "删除",
+    "revokeConfirm": "删除吗？文件将被清除,链接对所有人失效。",
+    "revoked": "已删除"
   },
   "kind": {
     "compare": "修订报告",

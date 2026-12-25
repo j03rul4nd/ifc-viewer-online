@@ -1,9 +1,9 @@
 // Run: npx vitest run --root hp-server/joel-ifc-worker/runner
 import { describe, it, expect, beforeEach } from 'vitest'
-import { mkdirSync, mkdtempSync, existsSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { parseMemAvailableMb, canClaim, runOnce, loop, config, convertInChild, cleanWorkDir, freeDiskBytes } from './index.mjs'
+import { parseMemAvailableMb, canClaim, runOnce, loop, config, convertInChild, cleanWorkDir, freeDiskBytes, childLimits, parseProcMb } from './index.mjs'
 import { checkIfcHeader } from './convert.mjs'
 
 const MEMINFO = 'MemTotal:       16314772 kB\nMemFree:          512000 kB\nMemAvailable:    2097152 kB\n'
@@ -160,6 +160,62 @@ describe('child process', () => {
     const r = await convertInChild('a', 'b', { timeoutMs: 10_000, heapMb: 64, script, memMb, hostFloorMb: 350, watchMs: 50 })
     expect(r).toEqual({ ok: false, errorKind: 'host_pressure' })
     expect(seen.slice(0, 3)).toEqual([350, null, 349])
+  })
+})
+
+describe('a file that takes too much memory', () => {
+  // Stands for a damaged IFC: takes 8 MB more every 10 ms and says how much it holds.
+  const greedy = () => {
+    const dir = mkdtempSync(join(tmpdir(), 'greedy-'))
+    const script = join(dir, 'greedy.mjs'), used = join(dir, 'used')
+    writeFileSync(script, `import { writeFileSync } from 'node:fs'
+const held = []
+setInterval(() => { held.push(Buffer.alloc(8 << 20, 1)); writeFileSync(${JSON.stringify(used)}, String(Math.round(process.memoryUsage().rss / 1048576))) }, 10)\n`)
+    return { script, childMb: async () => { try { return Number(readFileSync(used, 'utf8')) || null } catch { return null } } }
+  }
+
+  it('is stopped at its limit, as oom', async () => {
+    const r = await convertInChild('a', 'b', { timeoutMs: 20_000, heapMb: 64, ...greedy(), limits: { usualMb: 100, maxMb: 200 }, watchMs: 20 })
+    expect(r).toEqual({ ok: false, errorKind: 'oom' })
+  }, 25_000)
+
+  it('is to blame when the host runs low because of it, and not when it is still small', async () => {
+    const low = { timeoutMs: 20_000, heapMb: 64, hostFloorMb: 350, watchMs: 20 }
+    const big = greedy()
+    // The host runs low once the child holds 150 MB.
+    const memMb = async () => ((await big.childMb()) > 150 ? 300 : 4000)
+    expect(await convertInChild('a', 'b', { ...low, ...big, memMb, limits: { usualMb: 100, maxMb: 9000 } })).toEqual({ ok: false, errorKind: 'oom' })
+    expect(await convertInChild('a', 'b', { ...low, ...greedy(), memMb: async () => 300, limits: { usualMb: 5000, maxMb: 9000 } })).toEqual({ ok: false, errorKind: 'host_pressure' })
+  }, 45_000)
+
+  it('the job fails once, and the runner takes the next one', async () => {
+    const f = fakeJobs()
+    let given
+    const convert = (_in, _out, o) => { given = o.limits; return convertInChild('a', 'b', { ...o, ...greedy(), limits: { usualMb: 100, maxMb: 200 }, watchMs: 20 }) }
+    expect(await runOnce({ cfg, fetch: f.fetch, memMb: async () => 4096, convert })).toBe('failed:oom')
+    expect(given).toEqual({ usualMb: 1100, maxMb: 1500 })
+    expect(f.calls.filter((c) => c.url.endsWith('/fail')).map((c) => JSON.parse(c.body))).toEqual([{ errorKind: 'oom' }])
+    expect(readdirSync(cfg.workDir)).toEqual([])
+    expect(await runOnce({ cfg, fetch: f.fetch, memMb: async () => 4096, convert: okConvert })).toBe('done')
+  }, 25_000)
+
+  it('limits follow the size, over what real files took and under the container', () => {
+    for (const [size, took] of [[181, 1444], [309, 1850], [366, 1866], [454, 1920], [554, 2240]]) {
+      const l = childLimits(size * 1048576, 3000)
+      expect(l.usualMb).toBeGreaterThan(took)
+      expect(l.maxMb).toBeGreaterThan(l.usualMb - 1)
+    }
+    expect(childLimits(600 * 1048576, 3000)).toEqual({ usualMb: 2900, maxMb: 3000 })
+    const compose = readFileSync(new URL('../compose.yaml', import.meta.url), 'utf8')
+    const max = Number(/CHILD_MAX_MB=(\d+)/.exec(compose)[1])
+    expect(max).toBe(config({}).childMaxMb)
+    expect(max + 512).toBeLessThan(Number(/memswap_limit: (\d+)g/.exec(compose)[1]) * 1024)
+  })
+
+  it('reads RAM plus swap of a process', () => {
+    expect(parseProcMb('Name:\tnode\nVmRSS:\t 2048000 kB\nVmSwap:\t 1024000 kB\n')).toBe(3000)
+    expect(parseProcMb('VmRSS:\t 2048 kB\n')).toBe(2)
+    expect(parseProcMb('')).toBeNull()
   })
 })
 

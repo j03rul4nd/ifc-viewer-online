@@ -50,6 +50,10 @@ export default function MyDeliverables({ now = Date.now }: { now?: () => number 
       void refresh()
     } else setLoad({ phase: 'error' })
   }
+  const size = (j: JobSummary): string => {
+    const mb = j.files.reduce((s, f) => s + f.bytes, 0) / 1_048_576
+    return `${mb.toLocaleString(i18n.language, { maximumFractionDigits: mb < 10 ? 1 : 0 })} MB`
+  }
   const statusLabel = (j: JobSummary): string | null => {
     if (j.status === 'revoked') return t('status.revoked')
     if (j.status === 'failed') return t('status.failed')
@@ -78,6 +82,7 @@ export default function MyDeliverables({ now = Date.now }: { now?: () => number 
                     <p className="font-medium">{t(KIND[j.kind] ?? 'kind.other')}{label && <span className="ml-2 text-[11px] font-normal" style={{ color: 'var(--text-faint)' }}>{label}</span>}</p>
                     <p className="text-[11.5px] tabular-nums" style={{ color: 'var(--text-faint)' }}>
                       {t('list.sent', { date: date(j.createdAt) })}
+                      {live && <> · {size(j)}</>}
                       {j.expiresAt && live && <> · {t('list.expires', { date: date(j.expiresAt) })}</>}
                       {j.opens != null && <> · {t('list.opens', { count: j.opens })}</>}
                     </p>
