@@ -64,6 +64,9 @@
     "andorralavella": {"lat": 42.5075, "lon": 1.5218}
   },
   "sites": {
+    "jingan-templo": {"box": "jingan", "lat": 31.225358, "lon": 121.440631, "heading": 310, "dist": {"bird": 230, "mid": 120, "street": 45}, "up": {"bird": 0.62, "mid": 0.42}, "what": "Shanghai: a temple compound between towers, halls round courts, gate and pagoda", "street": {"lat": 31.224782, "lon": 121.441062, "heading": 328}},
+    "jingan-pagoda": {"box": "jingan", "lat": 31.225736, "lon": 121.440232, "heading": 130, "dist": {"bird": 150, "mid": 80, "street": 45}, "up": {"bird": 0.55, "mid": 0.4}, "what": "Shanghai: the same temple from behind, its pagoda and rear halls"},
+    "jingan-elevado": {"box": "jingan", "lat": 31.2232, "lon": 121.4438, "heading": 60, "dist": {"bird": 260, "mid": 110, "street": 45}, "up": {"bird": 0.5, "mid": 0.25}, "what": "Shanghai: elevated ring road over a street, ramps, a footbridge"},
     "tarter-base": {"box": "tarter", "lat": 42.57845, "lon": 1.64625, "heading": 205, "dist": {"bird": 230, "mid": 85, "street": 45}, "up": {"bird": 0.55, "mid": 0.32}, "what": "El Tarter, ski base: gondola, car park, river and the slope behind", "street": {"lat": 42.5785, "lon": 1.6463, "heading": 215}},
     "tarter-silla": {"box": "tarter", "lat": 42.57755, "lon": 1.6491, "heading": 200, "dist": {"bird": 260, "mid": 90, "street": 40}, "up": {"bird": 0.5, "mid": 0.3}, "what": "El Tarter: foot of the chairlift, two runs arrive, wood on both sides"},
     "tarter-pueblo": {"box": "tarter", "lat": 42.5787, "lon": 1.6528, "heading": 115, "dist": {"bird": 330, "mid": 130, "street": 40}, "up": {"bird": 0.5, "mid": 0.25}, "what": "El Tarter: the village from the road, church and stepped houses", "street": {"lat": 42.579063, "lon": 1.654483, "heading": 101}},

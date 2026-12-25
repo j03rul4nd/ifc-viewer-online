@@ -51,6 +51,8 @@ import { SKI_REACH_M, skiQueryParts } from './ski-context'
 import { assembleMultipolygon, closableOuter } from './multipolygon'
 import { passageOpenings } from './building-passages'
 import { markBuildingKinds } from './building-kinds'
+import { markChinese } from './chinese-kinds'
+import type { ChineseForm } from './chinese-forms'
 import { outlineRemainder, partitionBuildingPartsByOverlap } from './building-parts'
 import { outsetRing } from './plaza-paving'
 import { clearTracksUnderRoofs } from './station-roofs'
@@ -282,6 +284,8 @@ export interface FeatureStyle {
   use?: BuildingUse
   /** A multi-storey car park, drawn as open decks: see parking-decks. */
   decks?: { levels?: number }
+  /** A hall, a gate, a pagoda… of a Chinese temple or garden: see chinese-kinds. An estimate. */
+  chinese?: ChineseForm
   /** A shopping centre or a department store, or a building of one: see mall-form. */
   mall?: boolean
   /** `building:levels:underground`, counted. Their depth is not. */
@@ -1449,6 +1453,9 @@ export function classifyFeature(tags: Record<string, string> | undefined): Featu
 
 // ── Style from tags ────────────────────────────────────────────────────────────
 
+/** The slabs of a temple court: granite, paler than a street. */
+const TEMPLE_FLOOR_TONE: [number, number, number] = [0.40, 0.39, 0.37]
+
 /** Named colours OSM uses often enough to be worth resolving. */
 const NAMED_COLORS: Record<string, string> = {
   white: '#f2f2f0', black: '#2a2a2a', grey: '#8a8a8a', gray: '#8a8a8a',
@@ -2465,6 +2472,12 @@ export function parseOsmFeatures(
 
   const standing = supersedeOutlinesWithParts(out)
   markBuildingKinds(standing, elements)
+  const temples = markChinese(standing, elements, {
+    wall: resolveFeatureStyle('building', { building: 'yes' }),
+    floor: { ...resolveFeatureStyle('road', { highway: 'pedestrian', area: 'yes', surface: 'paving_stones' }), tone: TEMPLE_FLOOR_TONE },
+  })
+  stampDerived(temples, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
+  standing.push(...temples)
   straightenMouths(standing)
   return standing
 }
