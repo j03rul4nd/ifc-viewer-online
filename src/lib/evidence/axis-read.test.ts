@@ -89,13 +89,13 @@ describe('the axis of a file', () => {
 describe('its curves', () => {
   it('a clothoid is the one of the books', () => {
     // Fresnel, with A² = R·L: x = L(1 − L²/40R² + L⁴/3456R⁴), y = L²/6R (1 − L²/56R² + L⁴/7040R⁴).
-    const L = 110, R = 700, e = bent({ x: 0, y: 0, dir: 0, from: 0, to: 1 / R, len: L, type: 'CLOTHOID' })!.at(-1)!, q = (L * L) / (R * R)
+    const L = 110, R = 700, e = bent({ x: 0, y: 0, dir: 0, from: 0, to: 1 / R, len: L, type: 'CLOTHOID' })!.slice(-1)[0], q = (L * L) / (R * R)
     expect(e[0]).toBeCloseTo(L * (1 - q / 40 + q ** 2 / 3456), 5); expect(e[1]).toBeCloseTo(((L * L) / (6 * R)) * (1 - q / 56 + q ** 2 / 7040), 5)
     // And from the curve to the straight, the same one seen from its other end.
-    const back = bent({ x: 0, y: 0, dir: 0, from: 1 / R, to: 0, len: L, type: 'CLOTHOID' })!.at(-1)!; expect(Math.hypot(...back)).toBeCloseTo(Math.hypot(...e), 6)
+    const back = bent({ x: 0, y: 0, dir: 0, from: 1 / R, to: 0, len: L, type: 'CLOTHOID' })!.slice(-1)[0]; expect(Math.hypot(...back)).toBeCloseTo(Math.hypot(...e), 6)
   })
   it('the others turn as much as they have to', () => {
-    for (const type of ['BLOSSCURVE', 'COSINECURVE', 'SINECURVE', 'HELMERTCURVE', 'CLOTHOID']) { const l = bent({ x: 0, y: 0, dir: 0, from: 0, to: 0.01, len: 100, type })!, [a, b] = [l.at(-2)!, l.at(-1)!]; expect([type, Math.atan2(b[1] - a[1], b[0] - a[0])]).toEqual([type, expect.closeTo(0.5, 2)]) }
+    for (const type of ['BLOSSCURVE', 'COSINECURVE', 'SINECURVE', 'HELMERTCURVE', 'CLOTHOID']) { const l = bent({ x: 0, y: 0, dir: 0, from: 0, to: 0.01, len: 100, type })!, [a, b] = l.slice(-2); expect([type, Math.atan2(b[1] - a[1], b[0] - a[0])]).toEqual([type, expect.closeTo(0.5, 2)]) }
   })
   it('heights: a parabola and an arc start and end with their slopes', () => {
     const p: Slope[] = [{ m: 0, len: 380, z: 128, from: 0.016, to: 0.016, type: 'CONSTANTGRADIENT' }, { m: 380, len: 280, z: 134.08, from: 0.016, to: -0.012, type: 'PARABOLICARC' }, { m: 660, len: 450, z: 134.64, from: -0.012, to: -0.012, type: 'CONSTANTGRADIENT' }]

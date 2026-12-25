@@ -19,7 +19,7 @@ export function metresOf(path: readonly Vertex[]): number[] {
   const out = [0]; for (let i = 1; i < path.length; i++) out.push(out[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]))
   return out
 }
-export const lengthOf = (a: Pick<Axis, 'path'>): number => metresOf(a.path).at(-1) ?? 0
+export const lengthOf = (a: Pick<Axis, 'path'>): number => metresOf(a.path).pop() ?? 0
 /** It has a length, and numbers in order. What is not is not used. */
 export const isAxis = (a: Partial<Axis> | null | undefined): a is Axis =>
   !!a && Array.isArray(a.path) && a.path.length > 1 && a.path.every((p) => Number.isFinite(p[0]) && Number.isFinite(p[1])) && lengthOf(a as Axis) > TINY
