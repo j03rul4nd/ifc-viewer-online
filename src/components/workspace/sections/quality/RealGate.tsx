@@ -15,7 +15,7 @@ import { useIssues } from '../../../../lib/workspace/issues/store'
 import { useJ, type Jt } from '../projects/strings'
 
 const OUTCOME: Record<GateOutcome, { text: string; color: string }> = {
-  approved: { text: 'Its data meets the rules', color: 'var(--ok)' },
+  approved: { text: 'It meets your house rules', color: 'var(--ok)' },
   approved_with_observations: { text: 'Ready, with exceptions', color: 'var(--warn)' },
   pending_review: { text: 'Needs a person to review it', color: 'var(--warn)' },
   rejected: { text: 'Stopped by the house rules', color: 'var(--danger)' },
@@ -53,7 +53,7 @@ const MARK: Record<GateCheckResult['outcome'], { text: string; color: string }> 
 /** What the gate does not judge. A green word must not be read as more than it is. */
 function Apart({ projects }: { projects: readonly Project[] }) {
   const j = useJ(), of = new Set(projects.map((p) => p.id)), list = (useIssues() ?? []).filter((i) => isOpen(i) && !!i.projectId && of.has(i.projectId)), late = list.filter((i) => isOverdue(i, localDay())).length
-  return <>{j('Only the data of the IFC is judged here, not its clashes.')}{list.length > 0 && ` ${late ? j('Issues still open: {{n}}, {{m}} of them overdue.', { n: list.length, m: late }) : j('Issues still open: {{n}}.', { n: list.length })}`}</>
+  return <>{j('Only these rules are judged here: not if materials, types or other data are missing, nor the clashes.')}{list.length > 0 && ` ${late ? j('Issues still open: {{n}}, {{m}} of them overdue.', { n: list.length, m: late }) : j('Issues still open: {{n}}.', { n: list.length })}`}</>
 }
 
 function Person({ value, onChange }: { value: string; onChange: (s: string) => void }) {

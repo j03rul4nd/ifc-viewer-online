@@ -40,7 +40,7 @@ function Answers({ list, of, still }: { list: readonly CameBack[]; of: number; /
   const row = ({ issue, said }: CameBack) => (
     <li key={issue.guid} className="py-1.5 text-[13px] [overflow-wrap:anywhere]">
       <span className="tabular-nums text-[var(--text-dim)]">#{issue.n}</span> {issue.title}
-      <span className="block text-[var(--text-dim)]">{still.has(issue.n) ? saidText(s, said, still.get(issue.n)) : whatText(s, said)}{said.note && <>: <span className="text-[var(--text)]">“{said.note}”</span></>}</span>
+      <span className="block text-[var(--text-dim)]">{still.has(issue.n) ? saidText(s, said, still.get(issue.n)) : whatText(s, said)}{said.note && <>{still.has(issue.n) ? ' ' : ': '}<span className="text-[var(--text)]">“{said.note}”</span></>}</span>
       {repliesTo(issue, said).map((c) => <span key={c.guid} className="block text-[var(--text-dim)]">{s('Your reply')}: <span className="text-[var(--text)]">“{c.text}”</span></span>)}
       {said.what !== 'done' && !isAnswered(issue, said) && <button type="button" onClick={() => answerIssue(issue.guid)} aria-label={`${said.what === 'not-mine' ? s('Reply or give it to somebody else') : s('Reply')}: #${issue.n}`} className={`min-h-[44px] sm:min-h-0 text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`}>{said.what === 'not-mine' ? s('Reply or give it to somebody else') : s('Reply')}</button>}
     </li>
