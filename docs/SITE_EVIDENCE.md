@@ -906,6 +906,10 @@ of ten crossings chosen at random. No figure is shown before those ten agree.
 - Past an end the metres go on, and it is said.
 - "3240" alone is not read as a station: nobody knows if it is metres or a number of something.
 
+**Read here and not with `GetAllAlignments`** (`axis-read.ts`). Tried on 25 Dec with web-ifc 0.0.77: an axis whose placement is turned a quarter comes out somewhere else and at 8,000 m of height. Each segment says where it starts, so the end of the one before is known twice; one that does not close within 5 cm is not given (`broken`), nor one with a curve not calculated here (`curve`: Viennese bend, cubic). The segments of the real bridge close to 1e-12 m.
+
+**Its plan** (`plan.ts` `wholeOf`): one level with the name of the work, each thing cut by its own middle, because at one height there would be the supports or the deck and never both. Its height is where nine of each ten things are below: the deck. Of a photo on it, what it sees is not said.
+
 **It is kept** as a row of kind `axis` in the database of places: `{ name, path, facing, stations, from? }`. `from` is the file and the GlobalId it came out of; a new version proposes its axis, and does not change the one that somebody declared. The metres of the project do not change: a model that is moved moves its axis only if it is still the one of the file.
 
 **Where it comes from,** in this order: the IFC (`GetAllAlignments`, with the start and the jumps of its `IfcReferent`), a line of a GeoJSON or DXF, or drawn on the plan.
