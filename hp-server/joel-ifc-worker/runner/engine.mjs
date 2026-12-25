@@ -1489,8 +1489,8 @@ async function convert(id, input, toOrigin, retry) {
     for (const m of gate.flush()) post(m);
     return { binary, skipped, undrawn: undrawn.result() };
   } finally {
-    undrawn.stop();
     endSharing();
+    undrawn.stop();
     console.warn = warn;
     console.log = info;
     if (skipped > 0) {

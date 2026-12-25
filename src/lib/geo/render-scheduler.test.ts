@@ -69,21 +69,51 @@ describe('deviceBudget', () => {
 })
 
 describe('precompile', () => {
-  it('uses compileAsync when the renderer has it', async () => {
-    const compileAsync = vi.fn(() => Promise.resolve())
-    const obj = new THREE.Object3D()
-    const cam = new THREE.PerspectiveCamera()
-    await precompile({ compileAsync } as unknown as THREE.WebGLRenderer, obj, cam, null)
-    expect(compileAsync).toHaveBeenCalledWith(obj, cam, null)
+  /** A renderer whose one material's program answers `isReady` as told. */
+  const fake = (isReady: () => boolean) => {
+    const material = new THREE.MeshBasicMaterial()
+    const programs = new Map<THREE.Material, { currentProgram?: { isReady(): boolean } }>([[material, { currentProgram: { isReady } }]])
+    // What three does on `dispose`: forget the material, and hand out a blank entry from then on.
+    material.addEventListener('dispose', () => programs.delete(material))
+    const compile = vi.fn(() => new Set([material]))
+    const renderer = { compile, properties: { get: (m: THREE.Material) => programs.get(m) ?? {} } }
+    return { material, compile, renderer: renderer as unknown as THREE.WebGLRenderer }
+  }
+  const object = new THREE.Object3D()
+  const camera = new THREE.PerspectiveCamera()
+
+  it('waits until the programs are ready', async () => {
+    let asked = 0
+    const { renderer, compile } = fake(() => ++asked === 3)
+    await precompile(renderer, object, camera, null)
+    expect(compile).toHaveBeenCalledWith(object, camera, null)
+    expect(asked).toBe(3)
   })
 
-  it('never waits past its timeout, and never throws', async () => {
-    const hung = { compileAsync: () => new Promise(() => {}) } as unknown as THREE.WebGLRenderer
-    const t0 = performance.now()
-    await precompile(hung, new THREE.Object3D(), new THREE.PerspectiveCamera(), null, 30)
-    expect(performance.now() - t0).toBeLessThan(1000)
-    const broken = { compileAsync: () => Promise.reject(new Error('no')) } as unknown as THREE.WebGLRenderer
-    await expect(precompile(broken, new THREE.Object3D(), new THREE.PerspectiveCamera(), null)).resolves.toBeUndefined()
+  it('ends when a material is disposed of while it compiles', async () => {
+    const { renderer, material } = fake(() => false)
+    let ended = false
+    const wait = precompile(renderer, object, camera, null, 60_000).then(() => { ended = true })
+    await new Promise((r) => setTimeout(r, 30))
+    expect(ended).toBe(false)
+    material.dispose()
+    await wait
+    expect(ended).toBe(true)
+  })
+
+  it('stops asking at its timeout, so what is disposed of later is never looked up', async () => {
+    const isReady = vi.fn(() => false)
+    const { renderer } = fake(isReady)
+    await precompile(renderer, object, camera, null, 30)
+    const asked = isReady.mock.calls.length
+    await new Promise((r) => setTimeout(r, 50))
+    expect(isReady).toHaveBeenCalledTimes(asked)
+  })
+
+  it('never throws', async () => {
+    const { renderer, compile } = fake(() => true)
+    compile.mockImplementation(() => { throw new Error('no') })
+    await expect(precompile(renderer, object, camera, null)).resolves.toBeUndefined()
   })
 
   it('is a no-op without the method or a camera', async () => {

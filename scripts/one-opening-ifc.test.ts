@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import * as WEBIFC from 'web-ifc'
 import { IfcImporter } from '@thatopen/fragments'
 import { shareOpening } from '../src/lib/perf/one-opening'
+import { watchUndrawn } from '../src/workers/undrawn-elements'
 
 const ROOT = join(__dirname, '..')
 const file = (path: string): Uint8Array => new Uint8Array(readFileSync(join(ROOT, path)))
@@ -51,6 +52,20 @@ describe('shareOpening', () => {
     for (const [first, second] of [[true, true], [true, false], [false, true]]) {
       const together = await Promise.all([convert(a, first), convert(b, second)])
       expect(together.map((c) => c.hash)).toEqual(alone.map((c) => c.hash))
+    }
+  }, 60_000)
+
+  it('works with the watch for elements left out of the 3D, twice in a row', async () => {
+    const bytes = file('public/samples/ifc/fault-far-from-origin.ifc')
+    const watched = async (share: boolean) => {
+      const undrawn = watchUndrawn()
+      try { return { ...(await convert(bytes, share)), undrawn: undrawn.result() } } finally { undrawn.stop() }
+    }
+    const before = await watched(false)
+    for (let i = 0; i < 2; i++) {
+      const shared = await watched(true)
+      expect({ ...shared, opened: 0 }).toEqual({ ...before, opened: 0 })
+      expect(shared.opened * 2).toBe(before.opened)
     }
   }, 60_000)
 
