@@ -4,6 +4,7 @@
 // closed when it ends. A file that cannot be measured is named in `notChecked`;
 // the others are measured all the same.
 
+import type { SeatIn } from '../../evidence/seats'
 import type { RoundClashIn, RoundClashOut } from '../../../workers/round-clash.worker'
 import { isSiteOn } from '../../evidence/flag'
 import { localCdeStore } from '../cde/store'
@@ -90,7 +91,7 @@ export function crossed(r: ClashRun, want: readonly string[]): boolean {
  * then nobody has looked, and nothing is said of it. The facts of a file are
  * read once and kept; the first time it is a whole file more.
  */
-export async function seatsFor(project: Project, l: readonly Delivery[], signal: AbortSignal | undefined, say: (f: number, name: string) => void): Promise<Map<string, ClashSeat & { withId?: string }> | null> {
+export async function seatsFor(project: Project, l: readonly Delivery[], signal: AbortSignal | undefined, say: (f: number, name: string) => void): Promise<Map<string, SeatIn> | null> {
   if (!isSiteOn() || l.length < 2) return null
   try {
     const [{ seatIn, seatsNow }, { siteModelOf }] = await Promise.all([import('../../evidence/seats'), import('../../evidence/site-model')]); let n = 0
