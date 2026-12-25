@@ -20,7 +20,7 @@ import { isSiteOn } from '../../evidence/flag'
 import { siteIn, siteOut } from '../../site/site-copy'
 import { loadPerson, savePerson } from './gate'
 import { loadProjects } from './store'
-import { makeBackup, readBackup, restoreBackup, type Lacking, type RestoreResult } from './backup'
+import { makeBackup, onlyProject, readBackup, restoreBackup, type Lacking, type RestoreResult } from './backup'
 
 const ENTRY = { projects: 'projects.json', rest: 'workspace.json' } as const
 const KIND = 'ifc-viewer-online/workspace'
@@ -97,15 +97,23 @@ function unzipped(b: Uint8Array): unknown {
 /** `rounds/<delivery>.gz`, `clashes/<row>.gz` and `shots/<key>`: their names can have anything but a slash. */
 const named = (dir: string, key: string, end = ''): string => `${dir}/${encodeURIComponent(key)}${end}`
 
-/** Null when it would not fit in a ZIP. Nothing else is compressed: the files are read and written a piece at a time. */
-export async function makeFullBackup(store: CdeStore = localCdeStore): Promise<{ blob: Blob; at: string; /** Rounds, clashes and pictures that did not fit. They can be made again. Absent = none. */ left?: number; /** Photos of the site that go without their original, only with the working copy. Absent = none. */ photosLeft?: number; /** Photos of the site that go without any picture, because this browser has none. */ photosBare?: number; /** What this browser did not let us read. Absent = nothing. */ missing?: Lacking[]; /** Files of the list whose contents this browser no longer has: their names are in the copy, they are not. Absent = none. */ hollow?: string[] } | null> {
-  const projects = await makeBackup(), tree = await store.load()
+/** The files of the versions of a project, with the folders they are in. */
+export function treeOf(tree: CdeState | null, files: ReadonlySet<string>): CdeState {
+  const nodes: CdeState['nodes'] = {}
+  for (const id of files) for (let n = tree?.nodes[id]; n && !has(nodes, n.id); n = n.parent ? tree?.nodes[n.parent] : undefined) nodes[n.id] = n
+  return { nodes }
+}
+
+/** `one`: a project alone, to give it to somebody. Null when it would not fit in a ZIP. Nothing else is compressed: the files are read and written a piece at a time. */
+export async function makeFullBackup(store: CdeStore = localCdeStore, one?: string): Promise<{ blob: Blob; at: string; /** Rounds, clashes and pictures that did not fit. They can be made again. Absent = none. */ left?: number; /** Photos of the site that go without their original, only with the working copy. Absent = none. */ photosLeft?: number; /** Photos of the site that go without any picture, because this browser has none. */ photosBare?: number; /** What this browser did not let us read. Absent = nothing. */ missing?: Lacking[]; /** Files of the list whose contents this browser no longer has: their names are in the copy, they are not. Absent = none. */ hollow?: string[] } | null> {
+  const whole = await makeBackup(), all = await store.load(), projects = one ? onlyProject(whole, one) : whole, tree = one ? treeOf(all, new Set(projects.projects.flatMap((p) => p.deliveries.flatMap((d) => d.fileId ?? [])))) : all
   const missing: Lacking[] = [...(projects.missing ?? []), ...((await canOpen('ifc-workspace-round-clash')) ? [] : ['clashes' as const]), ...((await canOpen('ifc-workspace-cde')) ? [] : ['files' as const])]
   const site = await proofsOut(projects.projects.map((p) => p.id))
-  const viewer = isSiteOn() ? await siteOut() : { rows: [], pictures: [] }
+  // The older site work of the viewer goes by the name of a file and not by project: it is not known whose it is.
+  const viewer = isSiteOn() && !one ? await siteOut() : { rows: [], pictures: [] }
   if (!site || !viewer) missing.push('photos')
   if (missing.length) projects.missing = missing
-  const lists = Object.fromEntries(LISTS.map((k) => [k, rows(json(k))]))
+  const lists = Object.fromEntries(LISTS.map((k) => [k, one ? [] : rows(json(k))])), work = json(WORK) ?? []
   const views = (lists['ifc:workspace-file-scenes:v1'] as Array<Row & { views?: Row[] }>).flatMap((x) => rows(x.views).map((v) => viewThumbKey(v.id)))
   const blobs: Array<[string, Blob]> = [], hollow: string[] = []
   for (const n of Object.values(tree?.nodes ?? {})) if (n.kind === 'file') { const b = await store.getBlob(n.id); if (b) blobs.push([`files/${n.id}/${safe(n.name)}`, b]); else hollow.push(n.name) }
@@ -136,7 +144,7 @@ export async function makeFullBackup(store: CdeStore = localCdeStore): Promise<{
     f.push(new Uint8Array(0), true)
   }
   await add(ENTRY.projects, new Blob([JSON.stringify(projects)]))
-  await add(ENTRY.rest, new Blob([JSON.stringify({ kind: KIND, v: 1, at: projects.at, person: loadPerson(), tree: tree ?? { nodes: {} }, work: json(WORK) ?? [], lists })]))
+  await add(ENTRY.rest, new Blob([JSON.stringify({ kind: KIND, v: 1, at: projects.at, person: loadPerson(), tree: tree ?? { nodes: {} }, work: one && Array.isArray(work) ? work.filter((w) => (w as WorkItem | null)?.projectId === one) : work, lists, ...(one ? { one } : {}) })]))
   for (const [name, b] of blobs) await add(name, b)
   zip.end(); flush()
   if (failed) throw failed
@@ -174,14 +182,15 @@ export async function restoreFullBackup(z: Blob, store: CdeStore = localCdeStore
   const bad = { ok: false, why: 'not-a-backup' } as const, full = { ok: false, why: 'no-room' } as const
   const entries = await zipEntries(z).catch(() => null)
   const text = async (n: string): Promise<string> => (await entries?.get(n)?.())?.text() ?? ''
-  let rest: { kind?: string; person?: unknown; tree?: unknown; work?: unknown; lists?: Record<string, unknown> }
+  let rest: { kind?: string; person?: unknown; tree?: unknown; work?: unknown; lists?: Record<string, unknown>; one?: unknown }
   const projects = await text(ENTRY.projects)
   try { rest = JSON.parse(await text(ENTRY.rest)) } catch { return bad }
   if (rest?.kind !== KIND || !readBackup(projects)) return bad
 
   const here = await store.load(), me = loadPerson(), other = typeof rest.person === 'string' ? rest.person.trim().slice(0, 120) : ''
   // An empty browser is the same person on another computer; one with work in it and another name is a colleague.
-  const moved = !!other && !me && !rows(json('ifc-ws-checklists')).length && !(json(WORK) as unknown[] | null)?.length && !Object.keys(here?.nodes ?? {}).length
+  // With one project alone somebody else is always who opens it.
+  const moved = !!other && !rest.one && !me && !rows(json('ifc-ws-checklists')).length && !(json(WORK) as unknown[] | null)?.length && !Object.keys(here?.nodes ?? {}).length
   if (other && !moved && other.toLowerCase() !== me.toLowerCase()) {
     const lists = rest.lists?.['ifc-ws-checklists']
     rest = { ...rest, tree: asSeenHere(rest.tree, other, me), work: asSeenHere(rest.work, other, me), lists: { ...rest.lists, 'ifc-ws-checklists': asSeenHere(lists, other, me, LIST_ME) } }

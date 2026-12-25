@@ -129,7 +129,7 @@ export function RealList({ projects, onOpen, onNew, ...note }: Note & { projects
   )
 }
 
-function save(name: string, data: string | Blob, type: string): void {
+export function save(name: string, data: string | Blob, type: string): void {
   const url = URL.createObjectURL(typeof data === 'string' ? new Blob([data], { type }) : data), a = document.createElement('a')
   a.href = url; a.download = name; a.click()
   setTimeout(() => URL.revokeObjectURL(url), 60_000)

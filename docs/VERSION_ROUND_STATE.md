@@ -4,20 +4,38 @@
 Joel's words, in short: go on alone all night, as last night; keep improving the workspace until its features are mature and polished; close the ones that can be closed; the goal is that companies pay the 149 euros (per company, all its projects).
 
 What it changes (decided by me, with the reason): **closing and polishing goes before starting**. A company pays for what works every week, not for ten things half done.
-1. Finish faults 6 to 12 of steps 2 to 4 on `feat/site-evidence-3`, then a new exam by somebody new.
+1. Faults of the exams of steps 2 to 4 on `feat/site-evidence-3`, then a new exam by somebody new.
 2. Close step 5 (small station, night report) on `feat/site-evidence-4`.
 3. **"Would I pay?" round**: somebody new, with a real job, goes from the first drop to the second week with the whole workspace, and says what stops them from paying. What stops them is fixed, most serious first. Repeat until nothing important is left.
 4. Only then steps 6 to 10, and the rest of the queue in its order.
 
 The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
 
-## WHERE IT IS (24 Dec, 23:10)
-Exam of steps 2 to 4, **before the fixes**: Verdad 2, No pierde nada 2, Se entiende 2, Pocos pasos 3, Rapido 3, Cuidado 3, Sobrio 2. It did not pass. Its 12 faults are fixed and committed on `feat/site-evidence-3`, tests of what they touch pass; nobody new has marked them.
-- `feat/site-evidence-4` holds `-3` whole. Today on it: report of the night seen (screen, file for the phone, message), several photos to a level at once, a walk that goes the same way as an earlier one, each page opens at its top, a project with no version has its way to photos and plans, a plan with no model walked from end to end.
-- **Running:** types and build of `-4` in the shared queue (`types-obra4.txt`, `build4.txt` in the scratchpad), and one reader that checks every promise of the pricing page (`ronda-avances/examenes/promesas-precios.md`).
-- **Next, in order:** copy the build to a fixed folder, port **3478**; two new examiners, one after another (memory is short): `rev-final/walk-brief.md` (steps 2 to 4) and `rev-final/salma-brief.md` (step 5); all the tests of `-4`, one part at a time; push `-2`, `-3`, `-4` and a draft PR of `-4` over `-3`; then the "would I pay?" round.
-- One test at a time, types and builds always under `/tmp/ifc-tsc.lock`: at 23:05 the computer had 700 MB left. `ifc-source.test.ts > releases convert` fails now and then only with the computer loaded.
-- The chat "Menu y login" merges #1032 (heavy IFC) tonight on Joel's order and sends the commit: bring main into the lowest branch then, and upwards.
+## WHERE IT IS (25 Dec, 00:50)
+**Stopped here because the usage limit was reached.** The two agents were stopped by me; they are not alive. Their work is in their branches, **not reviewed, types not checked, not merged**:
+- `fix/examen-pasos-2-4-a`: faults 2 and 6 have a commit. Fault 5 was being measured (one beam of the campus is truly inside the wall, 0.225 m3 shared; what the saved searches say of it was still to be seen). Fault 3 not started.
+- `fix/examen-pasos-2-4-b`: faults 4, 7 and 8 have a commit. Fault 9 is in the last commit, WIP, half done. Fault 10 not started.
+- Rules for whoever goes on: `rev-final/FIX-RULES.md` in the scratchpad; the exam, `ronda-avances/examenes/pasos-2-a-4-segundo.md`.
+- Whole tests of `-5`: parts 1 and 2 of 12 read; what failed there was the text test (fixed after), `generate-fix-pages` (only slow: passes alone) and the two known ones of the light configuration. Parts 3 to 12 and the build of `-5` were running: logs `all-N.txt` and `build-s5.txt` in the scratchpad.
+
+**main (`90c7882fb`) is merged into the whole stack** (heavy IFC, 3D map). Types of the top branch clean with it. Whole tests with main: not run yet.
+
+| Branch | PR | Worktree | State |
+|---|---|---|---|
+| `feat/version-round` | #999 | `-ronda`, 3470 (Joel's) | main merged, not pushed |
+| `feat/site-evidence`, `-2` | #1021, #1029 | none | main merged, not pushed |
+| `feat/site-evidence-3` | #1030 | `-ronda-obra`, 3493 | fixing the 10 faults of the second exam. 1 is done |
+| `fix/examen-pasos-2-4-a` | none | `-ronda-fallos-a`, 3495 | faults 2, 5, 6, 3 (clashes and decisions). Goes into `-3` |
+| `fix/examen-pasos-2-4-b` | none | `-ronda-fallos-b`, 3496 | faults 4, 7, 8, 9, 10 (placing and pages). Goes into `-3` |
+| `feat/site-evidence-4` | #1034 | `-ronda-lugares`, 3492 | station: the 10 faults of its exam fixed (`17976518d`). Needs a second exam |
+| `feat/site-evidence-5` | #1036 | `-ronda-mapa`, 3494 | give one project to somebody; Team with real people; made-up tools apart; the welcome after paying; no made-up card, invoices, credits or requests with real projects; value report counts what was done. Types clean |
+| `fix/pricing-says-what-works` | #1035 | `-precios`, from main | types clean, pushed, draft |
+| `fix/support-really-sends` | #1037 | none, from main | types clean, pushed, draft |
+
+- Exams, whole texts in `ronda-avances/examenes/`: `paso-5-estacion.md` (2,2,2,2,3,2,2, before the fixes) and `pasos-2-a-4-segundo.md` (2,3,2,3,3,3,3).
+- Fixed copies: 3477 = steps 1 to 4 before any fix; 3478 = the station before its fixes. The next one is made from `-5` when the two agents are in.
+- **Next**: merge the two agents' branches into `-3`, upwards, types, whole tests, push all, build `-5`, new fixed copy; second exam of step 5, third of steps 2 to 4, and "would I pay 149?" (brief `rev-final/ivan-brief.md` in the scratchpad), each by somebody new.
+- Pricing audit: `ronda-avances/examenes/promesas-precios.md`. Waits for Joel: publishing the texts, VAT, 10 or 50 founder places, suppliers, refunds, how long data is kept.
 
 ## THE ORDER NOW (Joel, 24 Dec, about 17:25). It rules over every older one
 1. **Close OBRA-2.** Finish the versions of a plan. Long works, starting without a model and stacked floors are **no longer there** (they went to OBRA-5). One new person walks the photos and the map once; what is false or loses data is fixed.

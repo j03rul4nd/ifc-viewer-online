@@ -281,6 +281,8 @@ export interface WorkspaceData {
   dataRequests: DataRequest[]
   /** The projects are the user's own: made-up tasks, jobs and news next to them would read as real. */
   own?: boolean
+  /** And there is no account behind: no plan, card, credits, invoices or requests exist, so none is shown. */
+  local?: boolean
 }
 
 /** Whether a screen may fill itself with example work. Not in an empty account, and not next to real projects. */
@@ -289,6 +291,9 @@ export const showsSamples = (d: Pick<WorkspaceData, 'projects' | 'own'>): boolea
 /** The same account with the user's projects, name and company (theirs, or none: clients see it) instead of the examples. */
 export const withOwnProjects = (d: WorkspaceData, projects: SampleProject[], name = d.account.name, org = ''): WorkspaceData =>
   ({ ...d, account: { ...d.account, name, org }, projects, own: true, jobs: [], certificates: [], activity: [] })
+
+/** Their own projects and no account on the server: what only an account can have is left out. */
+export const withoutAccount = (d: WorkspaceData): WorkspaceData => ({ ...d, local: true, ledger: [], invoices: [], sessions: [], tickets: [], dataRequests: [] })
 
 export function scenarioData(s: Scenario): WorkspaceData {
   const base: WorkspaceData = {
