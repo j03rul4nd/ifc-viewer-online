@@ -38,9 +38,9 @@ describe('workspace preview (design on sample data)', () => {
     expect(html).toContain('deleted when the job ends')
   })
 
-  it('checkout leaves the withdrawal waiver unticked', () => {
+  it('checkout ticks nothing for the buyer', () => {
     const html = renderToStaticMarkup(createElement(CheckoutDialog, { item: { kind: 'pack', pack: 'pack_5' }, onClose: () => {} }))
-    expect(html).toContain('right of withdrawal')
+    expect(html).toContain('I accept the Terms of Use')
     expect(html).not.toMatch(/checked=""/)
   })
 

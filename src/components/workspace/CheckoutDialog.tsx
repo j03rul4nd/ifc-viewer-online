@@ -1,10 +1,9 @@
 // Checkout: review → payment page → result. The buyer sees the exact total
 // (VAT for their country, or the B2B reverse charge) before leaving for the
 // provider, and every way back — paid, cancelled, declined — has its own
-// screen with the next step. The unticked consent box is the EU requirement
-// for digital content supplied immediately (TRLGDCU art. 103 m,
-// docs-planning/09 §2.4): without it the buyer keeps the 14-day withdrawal
-// right on everything. The provider is injected (lib/pricing/checkout), so the
+// screen with the next step. Consumers keep the full 14 days to withdraw,
+// whatever they have used: nothing here asks them to give that up, and what
+// they buy works at once. The provider is injected (lib/pricing/checkout), so the
 // preview stub and the real merchant of record share this screen.
 
 import { useEffect, useMemo, useState } from 'react'
@@ -14,6 +13,7 @@ import {
   type Buyer, type CheckoutItem, type CheckoutOutcome, type CheckoutProvider,
 } from '../../lib/pricing/checkout'
 import { Dialog, Primary, Quiet, inputClass } from './ui'
+import WithdrawalLink from '../billing/WithdrawalLink'
 import { useTx, wsLocale, type Tx } from './i18n'
 import { PLANS, CREDIT_PACKS } from '../../lib/pricing/catalog'
 import { PRICES } from '../../lib/pricing/plans'
@@ -64,13 +64,12 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
   // Project is a company's plan: its seats live in the company, so the name is needed.
   const forCompany = item.kind === 'plan' && item.plan === 'team'
   const [buyer, setBuyer] = useState<Buyer>({ country: defaultCountry, business: forCompany })
-  const [startNow, setStartNow] = useState(false)
   const [terms, setTerms] = useState(false)
   const [step, setStep] = useState<Step>({ at: 'review' })
   const q = useMemo(() => quote(item, buyer), [item, buyer])
   const text = itemText(item, tx)
   // The payment page takes the founder offer off by itself: say the amount it will show.
-  const { t: tBuy } = useTranslation('billing')
+  const { t: tBuy, ready: buyReady } = useTranslation('billing')
   const [founder, setFounder] = useState<FounderStatus | null>(null)
   useEffect(() => {
     if (!isBillingEnabled()) return
@@ -120,7 +119,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
         <Dialog title={tx("Payment complete")} onClose={onClose} footer={item.kind === 'plan' && onStart ? <Primary onClick={onStart}>{tx("Start setup")}</Primary> : <Primary onClick={onClose}>{tx("Go to workspace")}</Primary>}>
           <p className="text-[14px]"><span style={{ color: 'var(--ok)' }}>✓</span> {text.label} · {fmtEur(q.totalEur)}</p>
           <ul className="mt-3 space-y-1.5 text-[12.5px] text-[var(--text-dim)]">
-            <li>{item.kind === 'pack' ? tx("Credits are in your balance now.") : startNow ? tx("Your plan and its credits are active now.") : tx("Your plan starts now; cloud features unlock when the 14-day withdrawal period ends.")}</li>
+            <li>{item.kind === 'pack' ? tx("Credits are in your balance now.") : tx("Your plan and its credits are active now.")}</li>
             <li>{tx('The invoice is in Credits & billing and in your inbox. Reference {{ref}}.', { ref: o.reference })}</li>
             {q.recurring && <li>{q.recurring === 'yearly' ? tx('Renews every year until you cancel — one click, in Credits & billing.') : tx('Renews every month until you cancel — one click, in Credits & billing.')}</li>}
           </ul>
@@ -201,17 +200,14 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
         )}
       </fieldset>
 
-      <label className="mt-5 flex items-start gap-2.5 text-[12.5px]">
-        <input type="checkbox" checked={startNow} onChange={(e) => setStartNow(e.target.checked)} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" />
-        <span>{tx("I want to use my credits and cloud features straight away, and I understand that I lose the 14-day right of withdrawal for whatever I have already used. Unused credits remain refundable within 14 days.")}</span>
-      </label>
+      {/* The words of /billing/buy. They load with their own namespace: never show the bare key. */}
+      {buyReady && (
+        <p className="mt-5 text-[12.5px] text-[var(--text-dim)]" data-checkout-withdraw>{tBuy('buy.withdraw')}{isBillingEnabled() && <> <WithdrawalLink /></>}</p>
+      )}
       <label className="mt-3 flex items-start gap-2.5 text-[12.5px]">
         <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" />
         <span>{tx("I accept the Terms of Use and have read the Privacy Policy.")}</span>
       </label>
-      {!startNow && terms && (
-        <p className="mt-3 text-[12px] text-[var(--text-dim)]">{tx("Without the first box, cloud features unlock once the 14-day withdrawal period ends.")}</p>
-      )}
         </div>
         <div className="order-1 sm:order-2 sm:sticky sm:top-0 self-start">
       <div className="rounded-[10px] bg-[var(--surface-2)] p-4">
