@@ -77,6 +77,7 @@
     "andorralavella": {"lat": 42.5075, "lon": 1.5218}
   },
   "sites": {
+    "gotic-piso": {"box": "gotic", "lat": 41.379735, "lon": 2.178775, "heading": 35, "dist": {"bird": 70, "mid": 34, "street": 9}, "up": {"bird": 0.75, "mid": 0.55}, "street": {"lat": 41.37968, "lon": 2.17877, "heading": 122}, "aim": 9, "what": "Barcelona, a lane of the Gothic Quarter: a third-floor flat inside its building"},
     "gotic-calle": {"box": "gotic", "lat": 41.3816, "lon": 2.17325, "heading": 40, "dist": {"bird": 160, "mid": 70, "street": 18}, "up": {"bird": 0.6, "mid": 0.45}, "what": "Barcelona, Gothic Quarter: narrow streets, party walls, patios"},
     "gotic-catedral": {"box": "gotic", "lat": 41.38395, "lon": 2.17622, "heading": 200, "dist": {"bird": 230, "mid": 110, "street": 35}, "up": {"bird": 0.6, "mid": 0.45}, "what": "Barcelona: the cathedral, its cloister and the old houses round it"},
     "gotic-pla": {"box": "gotic", "lat": 41.3829, "lon": 2.1769, "heading": 320, "dist": {"bird": 170, "mid": 75, "street": 18}, "up": {"bird": 0.6, "mid": 0.45}, "what": "Barcelona: Placa Sant Jaume and the lanes that leave it"},

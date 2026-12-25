@@ -906,14 +906,24 @@
       "bridge": "Brücke",
       "road": "Straße",
       "railway": "Bahnstrecke",
-      "ski-station": "Skistation"
+      "ski-station": "Skistation",
+      "flat": "Wohnung oder Laden in einem Gebäude"
     },
     "why": {
       "same": "Das Modell ist genau dieses Objekt.",
       "inside": "Es steht, wo das Modell Boden, Wand oder Öffnung hat.",
       "mouth": "Das Modell hat diesen Abgang auch.",
       "infrastructure": "Es ist dasselbe Gleis, derselbe Tunnel oder dieselbe Brücke wie das Modell."
-    }
+    },
+    "storey": "Stockwerk",
+    "storeyStreet": "Auf Straßenhöhe",
+    "storeyN": "{{n}}. Stock · etwa {{m}} m",
+    "hostView": "Gebäude",
+    "hostOpen": "Offen",
+    "hostWhole": "Ganz",
+    "hostFound": "Das Gebäude der Karte bleibt stehen und wird auf Höhe der Wohnung geöffnet: Boden {{m}} m über dem Gehweg.",
+    "storeyHint": "Das Erdgeschoss zählt als 0. Die übrigen Höhen sind geschätzt.",
+    "hostMissing": "Die Wohnung liegt in keinem Gebäude der Karte. Verschiebe sie in ihres."
   },
   "ski": {
     "title": "Skigebiet",

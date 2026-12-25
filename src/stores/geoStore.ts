@@ -7,6 +7,7 @@
 // `epoch` at start and checks it before committing. `disable()` and
 // `resetForScene()` bump the epoch, instantly invalidating in-flight work.
 
+import type { FlatHost, HostView } from '../lib/geo/host-building'
 import type { BurialAssessment, SubsurfaceMode } from '../lib/geo/subsurface'
 import type { UndergroundCounts } from '../lib/geo/underground-layer'
 import { create } from 'zustand'
@@ -302,6 +303,10 @@ interface GeoStore {
   hiddenByModels: HiddenByModel[]
   /** Ids of those the user asked back. */
   keptFeatures: string[]
+  /** The mapped building each flat stands in, as opened for it (host-building). */
+  flatHosts: ReadonlyArray<FlatHost>
+  /** Whether the storeys over a flat are drawn. */
+  hostView: HostView
   /** How much of the active model is under the ground, once measured on the map. */
   burial: BurialAssessment | null
   /**
@@ -494,6 +499,8 @@ interface GeoStore {
   setModelKind: (modelId: string, kind: FacilityKind | null) => void
   setModelDepths: (d: Record<string, { topM: number; bottomM: number; mouths: ReadonlyArray<unknown> }>) => void
   setHiddenByModels: (list: HiddenByModel[]) => void
+  setFlatHosts: (list: ReadonlyArray<FlatHost>) => void
+  setHostView: (v: HostView) => void
   /** Draw one of them all the same, or let it go again. */
   keepFeature: (id: string, keep: boolean) => void
   setBurial: (b: BurialAssessment | null) => void
@@ -559,6 +566,8 @@ export const useGeoStore = create<GeoStore>()(
       modelDepths: {},
       hiddenByModels: [],
       keptFeatures: [],
+      flatHosts: [],
+      hostView: 'open',
       burial: null,
       subsurfaceMarkers: lsGet(LS_SUBSURFACE_MARKERS) !== '0',
       undergroundCounts: null,
@@ -650,6 +659,7 @@ export const useGeoStore = create<GeoStore>()(
             subsurfaceMode: 'surface' as SubsurfaceMode,
             subsurfaceLevel: null,
             hiddenByModels: [],
+            flatHosts: [],
             burial:         null,
             undergroundCounts: null,
             // Bumping the epoch invalidates an in-flight buildings query, and
@@ -831,6 +841,8 @@ export const useGeoStore = create<GeoStore>()(
       }, false, 'setModelKind'),
       setModelDepths: (d) => set({ modelDepths: d }, false, 'setModelDepths'),
       setHiddenByModels: (list) => set({ hiddenByModels: list }, false, 'setHiddenByModels'),
+      setFlatHosts: (list) => set({ flatHosts: list }, false, 'setFlatHosts'),
+      setHostView: (v) => set({ hostView: v }, false, 'setHostView'),
       keepFeature: (id, keep) => set((s) => ({
         keptFeatures: keep ? [...new Set([...s.keptFeatures, id])] : s.keptFeatures.filter((k) => k !== id),
       }), false, 'keepFeature'),

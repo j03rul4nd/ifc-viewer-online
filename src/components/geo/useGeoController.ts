@@ -394,6 +394,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
         ),
         kinds: modelKindsNow(),
         keep: prefs.keptFeatures,
+        hostView: prefs.hostView,
       })
       // The geo system starts with an empty set, while these were struck out in
       // a previous session and the panel already lists them as hidden.
@@ -561,6 +562,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       geo.setSubsurfaceMarkers(useGeoStore.getState().subsurfaceMarkers)
       geo.setAlignmentCallback(() => useGeoStore.getState().mapAligned())
       geo.setUndergroundCallback((c) => useGeoStore.getState().setUndergroundCounts(c))
+      geo.onFlatHosts((list) => useGeoStore.getState().setFlatHosts(list))
       geo.onHiddenByModels((list) => useGeoStore.getState().setHiddenByModels(list))
       geo.onModelGrounds((list) => useGeoStore.getState().setModelDepths(Object.fromEntries(list.map((m) =>
         [m.id, { topM: m.ground.topM, bottomM: m.ground.bottomM, mouths: m.ground.mouths }]))))

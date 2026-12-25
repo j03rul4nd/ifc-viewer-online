@@ -99,6 +99,7 @@ import { GROUND_LID } from './road-structures'
 import { insideRing, ModelParts, modelGroundSteps, type ModelGround } from './model-ground'
 import { drawnTopSteps, type PlanBox } from './drawn-top'
 import { buildModelGround, MODEL_ORDER, PAVING_M } from './model-ground-mesh'
+import { floorOf, openHosts, type FlatHost, type HostView } from './host-building'
 import { hiddenByModels, modelFootprintsFor, type HiddenByModel } from './model-context'
 import { drawnGroundM } from './ground-conform'
 import { pickAnchorModel, satelliteOffset, satelliteYaw, shouldPlaceSatellite, sameOriginOffset } from './multi-placement'
@@ -620,7 +621,11 @@ export interface GeoSystemAPI {
     overrides?: SuppressionPolicy
     /** Mapped features to draw although a model stands in for them. */
     keep?: ReadonlyArray<string>
+    /** For a file that is one flat of a building: whether the storeys over it are drawn. */
+    hostView?: HostView
   }): void
+  /** The building each flat was found in, whenever a build has opened it. */
+  onFlatHosts(cb: ((list: ReadonlyArray<FlatHost>) => void) | null): void
   /** Heights that say whether the active model stands where it should (model-fit). */
   measureFit(): { zeroY: number; pavementY: number; topM: number; bottomM: number; reachesStreet: boolean; liftM: number; stated: boolean } | null
   /** What the models took off the map and why, after every build. */
@@ -1512,7 +1517,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         // shifts the ground by centimetres, and one that asked for the next would never end.
         if (!osmFeatures || !suppressContext || refits >= 2 || buildRunning || fullBuildPending) return
         const now = hiddenByModels(standingAsked, modelSuppression(), keptFeatureIds).hidden
-        if (now.map((h) => h.id).join() === hiddenLast) return
+        if (now.map((h) => h.id).join() === hiddenLast && flatFloorsKey() === builtFloors) return
         refits++
         void requestRebuild()
       }).catch((err: unknown) => log.warn('model ground failed:', errorMessage(err)))
@@ -1701,6 +1706,55 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       polys.map((polygon, i) => ({ polygon, kind: facilityKind, marginN, riseM: rises?.[i] })), project, suppressionOverrides,
     )
   }
+
+  /** The building of every file that is one flat of it, opened where the flat is. */
+  function openForFlats(features: OsmFeature[], opts: LayerMeshOptions): OsmFeature[] {
+    if (flatHosts.length > 0) flatHostsCb?.(flatHosts = [])
+    builtFloors = flatFloorsKey()
+    const flats = modelGrounds.filter((g) => facilityKinds[g.id] === 'flat')
+    if (!suppressContext || !geoRoot || flats.length === 0) return features
+    const root = geoRoot, v = new THREE.Vector3(), frame = groundFrameFor(opts), mToN = frame.mToN
+    root.updateMatrixWorld(true)
+    // Metres round the first flat: numbers with room in them for the clipper.
+    const first = root.worldToLocal(v.set(flats[0].ground.box[0].x, 0, flats[0].ground.box[0].y)), ox = first.x, oy = first.y
+    const inPlan = (nx: number, ny: number) => ({ x: (nx - ox) / mToN, y: (ny - oy) / mToN })
+    const plans = flats.map(({ id, ground }) => ({
+      modelId: id, floorY: floorOf(modelParts.find((m) => m.id === id)!.parts) ?? ground.minY, topY: topOf(id),
+      plan: ground.above.map((r) => r.map((c) => { const l = root.worldToLocal(v.set(c.x, 0, c.y)); return inPlan(l.x, l.y) })),
+    }))
+    const grounds = new Map<OsmFeature, { ring: Array<{ x: number; y: number }>; holes: Array<Array<{ x: number; y: number }>>; groundM: number; baseY: number }>()
+    const near = features.filter((f) => f.kind === 'building' && f.ring && awayM(f, placement!) < 400)
+    const nearSet = new Set(near)
+    const opened = openHosts(near, plans, hostView, (f, flat) => {
+      let g = grounds.get(f)
+      if (!g) {
+        const toN = (r: ReadonlyArray<{ lat: number; lon: number }>) => r.map((q) => { const n = latLonToNormalized(q.lat, q.lon); return { x: n.nx, y: n.ny } })
+        const ring = toN(f.ring!), groundM = f.host?.groundM ?? frame.groundRangeM(ring).minM
+        grounds.set(f, g = {
+          ring: ring.map((q) => inPlan(q.x, q.y)), holes: (f.holes ?? []).map((h) => toN(h).map((q) => inPlan(q.x, q.y))), groundM,
+          baseY: root.localToWorld(v.set(ring[0].x, ring[0].y, frame.zAtElevationM(groundM))).y,
+        })
+      }
+      const at = plans.find((q) => q.modelId === flat.modelId)!
+      return { ...g, floorM: at.floorY - g.baseY, topM: at.topY - g.baseY }
+    }, (q) => { const n = normalizedToLatLon(q.x * mToN + ox, q.y * mToN + oy); return { lat: n.lat, lon: n.lon } })
+    flatHosts = opened.hosts
+    flatHostsCb?.(flatHosts)
+    return opened.hosts.length > 0 ? [...features.filter((f) => !nearSet.has(f)), ...opened.features] : features
+  }
+  function topOf(id: string): number {
+    let top = -Infinity
+    for (const p of modelParts.find((m) => m.id === id)?.parts.parts ?? []) for (let i = 1; i < p.tris.length; i += 3) if (p.tris[i] > top) top = p.tris[i]
+    return top
+  }
+  /** At what height the flats stand, to 5 cm: another one opens its building elsewhere. */
+  function flatFloorsKey(): string {
+    return modelGrounds.filter((g) => facilityKinds[g.id] === 'flat').map((g) => `${g.id}:${Math.round(g.ground.minY * 20)}`).join('|')
+  }
+  let builtFloors = ''
+  let flatHosts: FlatHost[] = []
+  let flatHostsCb: ((list: ReadonlyArray<FlatHost>) => void) | null = null
+  let hostView: HostView = 'open'
 
   let alignmentCallback: (() => void) | null = null
   let degradedCallback: ((degraded: boolean) => void) | null = null
@@ -2331,6 +2385,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       }
     },
     onHiddenByModels(cb) { hiddenByModelCb = cb },
+    onFlatHosts(cb) { flatHostsCb = cb },
     onModelGrounds(cb) { modelGroundsCb = cb; if (cb && modelGrounds.length) cb(modelGrounds) },
 
     setContextSuppression(next) {
@@ -2339,6 +2394,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (next.kinds !== undefined) facilityKinds = next.kinds
       if (next.overrides !== undefined) suppressionOverrides = next.overrides
       if (next.keep !== undefined) keptFeatureIds = new Set(next.keep)
+      if (next.hostView !== undefined) hostView = next.hostView
       if (next.enabled !== undefined) drawModelGround()
       // Suppression decides what is BUILT, so it cannot be a visibility flip.
       if (osmFeatures) void requestRebuild()
@@ -3551,8 +3607,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // (road-context): their valley in the elevation is not ground.
     const sunkRoads = terrain ? yield* groundCorrectionSteps(terrain, laid, p.lat)
       : yield* sceneRoadContextSteps(laid, metresToNormalized(p.lat), null, false)
-    const features = withRoofs(laid, sunkRoads)
-    keepRoadContext(features, sunkRoads)
+    const roofed = withRoofs(laid, sunkRoads)
+    keepRoadContext(roofed, sunkRoads)
 
     // Captured, not read through the closure: a partial build reuses this
     // prelude later, and must sample the ground it was solved against.
@@ -3595,6 +3651,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // the user had been, which is the kind of state bug nobody can report.
       assets: contextDetail === 'showcase' ? propAssets : null,
     }
+
+    const features = openForFlats(roofed, opts)
 
     if (contextDetail === 'showcase' && isShanghai(p.lat, p.lon)) {
       if (shanghaiAssets) opts.assets = new Map([...(opts.assets ?? []), ...shanghaiAssets])

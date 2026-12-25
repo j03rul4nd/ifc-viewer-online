@@ -85,6 +85,7 @@ import { parkingAccessFeatures, straightenMouths, resolveParkingAccess } from '.
 import { handrailSides, stairRampM } from './stair-flight'
 import { readBusStops, type BusIslandInfo, type BusStopInfo } from './bus-stops'
 import type { Infra } from './infra-tags'
+import type { HostCut } from './host-building'
 import { infraFeature, infraNodeParts, infraWayParts } from './infra-features'
 
 export type FeatureKind =
@@ -160,6 +161,8 @@ export interface OsmFeature {
    * `parseOsmFeatures` always fills it.
    */
   prov?: FeatureProvenance
+  /** A piece of a building opened for the flat a model is of (host-building). */
+  host?: HostCut
   /**
    * WHERE THIS SITS VERTICALLY, read from the tags.
    *

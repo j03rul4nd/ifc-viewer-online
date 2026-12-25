@@ -906,14 +906,24 @@
       "bridge": "桥梁",
       "road": "道路",
       "railway": "铁路",
-      "ski-station": "滑雪场站"
+      "ski-station": "滑雪场站",
+      "flat": "楼内的一套住宅或店铺"
     },
     "why": {
       "same": "模型就是这个对象。",
       "inside": "它位于模型的地面、墙体或开口处。",
       "mouth": "模型也有这个下行通道。",
       "infrastructure": "它与模型是同一条轨道、隧道或桥梁。"
-    }
+    },
+    "storey": "楼层",
+    "storeyStreet": "街道高度",
+    "storeyN": "地面层以上第{{n}}层 · 约{{m}} 米",
+    "hostView": "建筑",
+    "hostOpen": "打开",
+    "hostWhole": "完整",
+    "hostFound": "地图上的建筑会保留，并在这套住宅的高度打开：地面距人行道{{m}} 米。",
+    "storeyHint": "地面层算作0，其他楼层的高度为估算。",
+    "hostMissing": "这套住宅不在地图上的任何建筑内。请把它移到所属建筑。"
   },
   "ski": {
     "title": "滑雪场",

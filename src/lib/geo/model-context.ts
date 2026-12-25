@@ -22,6 +22,8 @@ export function modelFootprintsFor(
   g: ModelGround, kind: FacilityKind, modelId: string,
   toNormalized: (p: { x: number; y: number }) => THREE.Vector2, mToN: number,
 ): ModelFootprint[] {
+  // Up in its building: the street under it is not its street.
+  if (kind === 'flat') return []
   const out: ModelFootprint[] = [], base = { kind, modelId, riseM: Math.max(0, g.topM) }
   const rings = (list: ReadonlyArray<ReadonlyArray<{ x: number; y: number }>>, more: Partial<ModelFootprint> & { marginN: number }): void => {
     for (const r of list) if (r.length >= 3) out.push({ ...base, ...more, polygon: r.map(toNormalized) })

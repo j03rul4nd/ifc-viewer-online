@@ -284,15 +284,16 @@ export function useGeoEffects(
   const modelKinds = useGeoStore((s) => s.modelKinds)
   const modelDepths = useGeoStore((s) => s.modelDepths)
   const keptFeatures = useGeoStore((s) => s.keptFeatures)
+  const hostView = useGeoStore((s) => s.hostView)
   const modelsShown = useSceneStore((s) => s.models.map((m) => `${m.id}:${m.visible}`).join('|'))
   const pushedKinds = useRef('')
   useEffect(() => {
     if (mapMode !== 'on') { pushedKinds.current = ''; return }
-    const kinds = modelKindsNow(), key = JSON.stringify([kinds, keptFeatures])
+    const kinds = modelKindsNow(), key = JSON.stringify([kinds, keptFeatures, hostView])
     if (key === pushedKinds.current) return
     pushedKinds.current = key
-    withGeo((geo) => geo.setContextSuppression({ kinds, keep: keptFeatures }))
-  }, [mapMode, spatialTrees, modelKinds, modelDepths, keptFeatures, modelsShown, withGeo])
+    withGeo((geo) => geo.setContextSuppression({ kinds, keep: keptFeatures, hostView }))
+  }, [mapMode, spatialTrees, modelKinds, modelDepths, keptFeatures, hostView, modelsShown, withGeo])
   // A storey is a height in the world: once the model has moved it is another one.
   const placement = useGeoStore((s) => s.placement)
   useEffect(() => {

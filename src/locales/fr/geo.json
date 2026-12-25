@@ -906,14 +906,24 @@
       "bridge": "Pont",
       "road": "Route",
       "railway": "Voie ferrée",
-      "ski-station": "Station de ski"
+      "ski-station": "Station de ski",
+      "flat": "Un appartement ou un local dans un immeuble"
     },
     "why": {
       "same": "Le modèle est cette même chose.",
       "inside": "C’est là que le modèle a son sol, un mur ou une ouverture.",
       "mouth": "Le modèle a aussi cette descente.",
       "infrastructure": "C’est la même voie, le même tunnel ou le même pont que le modèle."
-    }
+    },
+    "storey": "Étage",
+    "storeyStreet": "Au niveau de la rue",
+    "storeyN": "Étage {{n}} · environ {{m}} m",
+    "hostView": "Immeuble",
+    "hostOpen": "Ouvert",
+    "hostWhole": "Entier",
+    "hostFound": "L’immeuble de la carte est conservé et ouvert à la hauteur de l’appartement : sol à {{m}} m du trottoir.",
+    "storeyHint": "Le rez-de-chaussée compte comme 0. Les autres hauteurs sont estimées.",
+    "hostMissing": "L’appartement n’est dans aucun immeuble de la carte. Déplacez-le dans le sien."
   },
   "ski": {
     "title": "Domaine skiable",
