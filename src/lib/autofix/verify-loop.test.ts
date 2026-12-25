@@ -241,3 +241,49 @@ describe('pending edits', () => {
     for (const call of exportSpy.mock.calls) expect(call[1].slice(0, 2)).toEqual(pending)
   }, 60000)
 })
+
+describe('capped rule lists', () => {
+  const RULE = 'RULE_PSET_BOOLEAN_AS_TEXT'
+  /** What the validator returns for `found` boolean properties from `from` on: 500 listed and one line for the rest. */
+  const checked = (from: number, found: number): ValidationResult => {
+    const base = { ruleId: RULE, severity: 'info' as const, ifcClass: 'IfcWall', elementName: 'x', path: [], autoFixable: true }
+    const issues: ValidationResult['issues'] = Array.from({ length: Math.min(found, 500) }, (_, k) => ({
+      ...base, id: `i${from + k}`, expressId: 1, globalId: 'g', message: 'm', propertyId: 1000 + from + k,
+    }))
+    if (found > 500) issues.push({ ...base, id: 'more', expressId: 0, globalId: null, message: `${found - 500} more found — showing first 500.` })
+    return { issues, stats: { total: issues.length, errors: 0, warnings: 0, info: issues.length, byRule: {} }, durationMs: 0 }
+  }
+  const batch = (n: number): FixerBatch => ({
+    ruleId: RULE,
+    diffs: Array.from({ length: n }, (_, k) => ({ type: 'SET_PROPERTY', expressId: 1, propExpressId: 1000 + k }) as unknown as EditDiff),
+  })
+  const run = (before: ValidationResult, after: ValidationResult, n: number) => applyAndRevalidate(
+    new ArrayBuffer(8), [batch(n)], { before, mode: 'full' },
+    { ...DEPS, exportFn: async () => ({ bytes: new Uint8Array(1), skippedDiffs: 0 }), validateFn: async () => after },
+  )
+
+  it('1300 found, 500 fixed, 800 left: the fixes stand, and the next 500 are not new', async () => {
+    const r = await run(checked(0, 1300), checked(500, 800), 500)
+    expect(r.rejected).toEqual([])
+    expect(r.resolved).toHaveLength(500)
+    expect(r.introduced).toEqual([])
+    expect(r.perFixer[0]).toMatchObject({ resolved: 500, status: 'accepted' })
+    expect(r.partial).toMatchObject({ prevFound: 1300, currFound: 800 })
+  })
+
+  it('does not call an edited issue fixed when the count did not fall', async () => {
+    const r = await run(checked(0, 1300), checked(500, 1300), 500)
+    expect(r.resolved).toEqual([])
+  })
+
+  it('rolls back when the exact count of a cut rule rises', async () => {
+    const r = await run(checked(0, 700), checked(0, 720), 5)
+    expect(r.rejected).toEqual([RULE])
+  })
+
+  it('700 found, 500 fixed, 200 left: the later list is whole', async () => {
+    const r = await run(checked(0, 700), checked(500, 200), 500)
+    expect(r.resolved).toHaveLength(500)
+    expect(r.introduced).toEqual([])
+  })
+})

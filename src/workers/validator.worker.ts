@@ -1736,10 +1736,18 @@ function aabbsClash(a: AABB, b: AABB, pen: number): boolean {
          a.minZ + pen < b.maxZ && a.maxZ - pen > b.minZ
 }
 
+type CutRules = NonNullable<NonNullable<ValidationResult['metadata']>['cutRules']>
+
+/** Record that a clash rule's list is not whole, so a comparison does not read a missing clash as fixed. */
+function noteCut(cutRules: CutRules, ruleId: string, found: number, sampled: boolean): void {
+  if (sampled || found > CLASH_ISSUE_LIMIT) cutRules[ruleId] = { found, ...(sampled ? { sampled } : {}) }
+}
+
 async function ruleElementClash(
   api: IfcAPI,
   modelId: number,
   idx: SpatialIndex,
+  cutRules: CutRules,
 ): Promise<ValidationIssue[]> {
   const issues: ValidationIssue[] = []
 
@@ -1786,16 +1794,20 @@ async function ruleElementClash(
 
   // O(n²) AABB intersection test — bounded by CLASH_ELEMENT_LIMIT
   const reported = new Set<string>()
-  for (let i = 0; i < boxes.length && issues.length < CLASH_ISSUE_LIMIT; i++) {
-    for (let j = i + 1; j < boxes.length && issues.length < CLASH_ISSUE_LIMIT; j++) {
+  let found = 0
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
       const a = boxes[i]
       const b = boxes[j]
       if (!aabbsClash(a, b, CLASH_PENETRATION)) continue
+      // Past the cap the clashes are counted, not listed.
+      if (issues.length >= CLASH_ISSUE_LIMIT) { found++; continue }
 
       // Deduplicate: report each pair only once
       const pairKey = `${Math.min(a.expressId, b.expressId)}-${Math.max(a.expressId, b.expressId)}`
       if (reported.has(pairKey)) continue
       reported.add(pairKey)
+      found++
 
       const classA = TYPE_NAME[a.typeId] ?? ifcClassNameFromCode(a.typeId) ?? 'IfcElement'
       const classB = TYPE_NAME[b.typeId] ?? ifcClassNameFromCode(b.typeId) ?? 'IfcElement'
@@ -1814,6 +1826,7 @@ async function ruleElementClash(
     }
   }
 
+  noteCut(cutRules, 'RULE_ELEMENT_CLASH', found, perType.reduce((n, ids) => n + ids.length, 0) > CLASH_ELEMENT_LIMIT)
   return issues
 }
 
@@ -2425,6 +2438,7 @@ async function ruleClashMepStructural(
   api: IfcAPI,
   modelId: number,
   idx: SpatialIndex,
+  cutRules: CutRules,
   onProgress?: (innerPct: number) => void,
 ): Promise<{ issues: ValidationIssue[]; cap?: { checkedCount: number; totalCount: number } }> {
   const issues: ValidationIssue[] = []
@@ -2481,15 +2495,17 @@ async function ruleClashMepStructural(
 
   const reported = new Set<string>()
   let lastProgressStep = -1
+  let found = 0
   for (let mi = 0; mi < mepBoxes.length; mi++) {
     const mep = mepBoxes[mi]
-    if (issues.length >= CLASH_ISSUE_LIMIT) break
     for (const str of struBoxes) {
-      if (issues.length >= CLASH_ISSUE_LIMIT) break
       if (!aabbsClash(mep, str, CLASH_PENETRATION)) continue
+      // Past the cap the clashes are counted, not listed.
+      if (issues.length >= CLASH_ISSUE_LIMIT) { found++; continue }
       const pairKey = `${Math.min(mep.expressId, str.expressId)}-${Math.max(mep.expressId, str.expressId)}`
       if (reported.has(pairKey)) continue
       reported.add(pairKey)
+      found++
       const mepClass  = TYPE_NAME[mep.typeId]  ?? ifcClassNameFromCode(mep.typeId) ?? 'IfcFlowElement'
       const struClass = TYPE_NAME[str.typeId] ?? ifcClassNameFromCode(str.typeId) ?? 'IfcElement'
       issues.push({
@@ -2507,6 +2523,7 @@ async function ruleClashMepStructural(
       onProgress?.((mi + 1) / mepBoxes.length)
     }
   }
+  noteCut(cutRules, 'RULE_CLASH_MEP_STRUCTURAL', found, wasCapped)
   return { issues, cap }
 }
 
@@ -3186,6 +3203,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
     // ── Define enabled rules ─────────────────────────────────────────
     const totalRules = enabledRules.length
     let completedRules = 0
+    const cutRules: CutRules = {}
     let clashCap: { checkedCount: number; totalCount: number } | undefined
 
     const runRule = async (
@@ -3272,7 +3290,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       await runRule('RULE_INVALID_IFC_VERSION', () => ruleInvalidIfcVersion(buffer))
 
     if (rules.RULE_ELEMENT_CLASH)
-      await runRule('RULE_ELEMENT_CLASH', () => ruleElementClash(api!, modelId, idx))
+      await runRule('RULE_ELEMENT_CLASH', () => ruleElementClash(api!, modelId, idx, cutRules))
 
     // ── Sprint V3 rules ──────────────────────────────────────────────
     if (rules.RULE_MISSING_PROJECT)
@@ -3327,7 +3345,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
     if (rules.RULE_CLASH_MEP_STRUCTURAL) {
       const rulesBeforeClash = completedRules
       try {
-        const clashResult = await ruleClashMepStructural(api!, modelId, idx, (innerPct) => {
+        const clashResult = await ruleClashMepStructural(api!, modelId, idx, cutRules, (innerPct) => {
           // Emit granular progress during the O(M×N) loop so the UI bar moves smoothly
           const p = Math.round(((rulesBeforeClash + innerPct) / totalRules) * 100)
           post({ type: 'partial', id, ruleId: 'RULE_CLASH_MEP_STRUCTURAL', issues: [], progress: p })
@@ -3392,7 +3410,8 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       // one it is what stops the score being presented as though the whole model
       // had been seen.
       unreadableEntities,
-      ...(clashCap ? { metadata: { clashCapped: clashCap } } : {}),
+      ...(clashCap || Object.keys(cutRules).length > 0
+        ? { metadata: { ...(clashCap ? { clashCapped: clashCap } : {}), cutRules } } : {}),
       // E-CONTEXT C-1: small capped model summary, primary worker only.
       ...(!skipTree ? { contextSummary: collectContextSummary({ api: api!, modelId, buffer, schema: fileSchema }) } : {}),
     }

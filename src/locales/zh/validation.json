@@ -526,6 +526,7 @@
     "scoreNote": "已忽略 {{count}} 个（不计分）"
   },
   "runDiff": {
+    "partial": "列表不完整（问题 {{prev}} → {{curr}}），以上数字为最小值",
     "summary": "自上次运行：已解决 {{resolved}} · 新增 {{added}}",
     "scoreDelta": "{{delta}} 分"
   },
