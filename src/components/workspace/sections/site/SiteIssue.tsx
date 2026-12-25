@@ -87,8 +87,8 @@ export default function SiteIssue({ project, seen, onClose }: { project: Project
 }
 
 /** The issues that came out of these photos. */
-export function IssuesOf({ proofs, projectId }: { proofs: readonly string[]; projectId: string }) {
-  const { t } = useS(), tt = useTeamTx(), l = (useIssues() ?? []).filter((i) => i.site && i.projectId === projectId && proofs.includes(i.site.proof))
+export function IssuesOf({ proofs = [], projectId, about }: { proofs?: readonly string[]; projectId: string; /** Any other way of being about what is on screen. */ about?: (i: Issue) => boolean }) {
+  const { t } = useS(), tt = useTeamTx(), l = (useIssues() ?? []).filter((i) => i.projectId === projectId && (about ? about(i) : !!i.site && proofs.includes(i.site.proof)))
   if (!l.length) return null
   return <ul data-testid="site-issues" className="mt-3 m-0 p-0 list-none max-w-[720px]">{l.map((i) => <li key={i.guid}><button type="button" onClick={() => goToIssue(i.n)} className="min-h-[44px] sm:min-h-[30px] text-left text-[14.5px] rounded-[5px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] [overflow-wrap:anywhere]"><span className="text-[var(--accent-text)]">{t('Issue #{{n}}', { n: i.n })}</span> · {i.title}<span className="text-[var(--text-dim)]"> · {[statusText(tt, i.status), i.assignee].filter(Boolean).join(' · ')}</span></button></li>)}</ul>
 }
