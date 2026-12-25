@@ -249,7 +249,9 @@ export function createSkiMapLayer(): SkiMapLayer {
         }
       }), groundAt)
       group.add(huts.group)
-      const signs = buildSkiSigns([...lifts.signs, ...huts.signs])
+      const signposts: TrailObjects | null = trails && ski.paths ? buildTrailObjects(ski.paths, line, groundAt, scale) : null
+      if (signposts) group.add(signposts.group)
+      const signs = buildSkiSigns([...lifts.signs, ...huts.signs, ...(signposts?.signs ?? [])])
       if (signs) group.add(signs.mesh)
       yield
       const poles = pistePoles(f, laid, 45, Math.round(1500 * scale), { x: 0, z: 0 })
@@ -257,8 +259,6 @@ export function createSkiMapLayer(): SkiMapLayer {
       const lit = source.map((p) => !!p.lit), masts = lit.some(Boolean) ? pistePoles(f, laid, MAST_EVERY_M, 3000, { x: 0, z: 0 }).filter((p) => p.side > 0 && lit[p.piste]).slice(0, Math.round(500 * scale)) : []
       const night = buildMasts(masts, groundAt)
       if (night) group.add(night.group)
-      const signposts: TrailObjects | null = trails && ski.paths ? buildTrailObjects(ski.paths, line, groundAt, scale) : null
-      if (signposts) group.add(signposts.group)
       for (const d of platforms) group.add(buildPlatform(d, bareAt))
       const stones = buildRiverStones(riverStones(rivers, (x, z) => maskAt(crossings, x, z) || platforms.some((d) => insidePlatform(d, x, z)), DISTRICT_HALF_M, Math.round(1400 * scale)), bareAt)
       if (stones) group.add(stones)
@@ -327,12 +327,12 @@ export function createSkiMapLayer(): SkiMapLayer {
 
     setWinter(on) { winterAsked = on; applyWinter() },
     setOverlay(share) { SKI_GROUND.uSkiOverlay.value = Math.min(1, Math.max(0, share)) },
-    setLight(toSun, keyColor, tint = '#ffffff') { 
+    setLight(toSun, keyColor, tint = '#ffffff') { // theme-allow-color: 3D scene material
       lightSkiGround(toSun, keyColor); lightForest(toSun, tint)
       // The lit runs go on as the look goes dark.
       const c = new THREE.Color(tint), up = Math.min(1, Math.max(0, (Math.max(c.r, c.g, c.b) - 0.22) / 0.38))
       SKI_GROUND.uSkiLamp.value = 1 - up * up * (3 - 2 * up)
-    }, // theme-allow-color: 3D scene material
+    },
     setWaterColor(hex, wood = null) {
       if (hex) SKI_GROUND.uSkiWater.value.set(hex); else SKI_GROUND.uSkiWater.value.setRGB(-1, -1, -1)
       if (wood) SKI_GROUND.uSkiWood.value.set(wood); else SKI_GROUND.uSkiWood.value.setRGB(-1, -1, -1)
@@ -380,6 +380,8 @@ export function createSkiMapLayer(): SkiMapLayer {
         const ends = here == null ? [] : data.lifts.flatMap((l) => [l.line[0], l.line[l.line.length - 1]]).map(([lon, lat]) => groundM!(lat, lon)).filter((m): m is number => m !== null && Number.isFinite(m))
         below = here != null && here < illustrativeSnowLineM(ends) - 40
         applyWinter()
+        // A path the ground paints is not a ribbon over it as well.
+        if (trails && data.paths) { const own = new Set(data.paths.trails.map((t) => t.id)); features = features.filter((w) => w.kind !== 'road' && w.kind !== 'bridge' || !own.has(w.id)) }
         ownWoods = features.filter(isWood).map((w) => w.ring!.map(at))
         built = occupied(features, at)
         rivers = features.filter((w) => w.kind === 'water' && !!w.ring && (w.waterCourse || w.style.waterKind === 'river')).map((w) => w.ring!.map(at))

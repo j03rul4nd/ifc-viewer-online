@@ -3303,7 +3303,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     districtShown = true
     if (full) {
       skiLayer.commit(geoRoot)
-      if (skiLayer.resort && cityLod) skiLayer.snowOn(cityLod.group)
+      if (skiLayer.mountain && cityLod) skiLayer.snowOn(cityLod.group)
       aimNatureLight()
     }
 
