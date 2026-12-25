@@ -18,7 +18,7 @@
 
 import * as THREE from 'three'
 import { createLogger } from '../logger'
-import type { SkyPalette } from './map-look'
+import { SKY_LIGHT_CHROMA, SKY_LIGHT_GAIN, type SkyPalette } from './map-look'
 import { equirectDirection, sunDirection } from './atmosphere'
 import { canCompileAhead, compileAhead } from './compile-ahead'
 
@@ -43,15 +43,6 @@ export interface SkyOptions {
  */
 const WIDTH = 256
 const HEIGHT = 128
-
-/**
- * How much of the sky's own colour, and of its brightness, reaches a surface
- * as fill light. Set by eye on Plaça de Catalunya: enough blue left that a
- * shadow reads as outdoors, not enough to tint a terracotta roof. Tarmac is dark,
- * and in the shade it shows nothing but this: at 0.35 it was navy blue.
- */
-const SKY_LIGHT_CHROMA = 0.1
-const SKY_LIGHT_GAIN = 0.95
 
 /** Zenith, horizon and ground tones for a clear day. */
 const ZENITH = new THREE.Color(0.16, 0.30, 0.62)

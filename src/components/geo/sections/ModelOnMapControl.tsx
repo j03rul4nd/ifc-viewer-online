@@ -70,12 +70,18 @@ export function ModelOnMapControl() {
 
   return (
     <>
-      <Caption>{t('modelOnMap.title')}</Caption>
+      {/* With several files open, which of them this speaks of. */}
+      <Caption trailing={models.length > 1
+        ? <span className="truncate max-w-[150px] text-[9.5px] max-md:text-[11px] text-[var(--text-dim)]" title={active.fileName}>{active.fileName}</span>
+        : undefined}
+      >
+        {t('modelOnMap.title')}
+      </Caption>
       <div className="flex items-center gap-1.5">
         <select
           value={kind}
           onChange={(e) => s.setModelKind(active.id, e.target.value as FacilityKind)}
-          className="flex-1 min-w-0 bg-[var(--surface-2)] border border-[var(--border-strong)] rounded-[6px] px-1.5 h-[24px] text-[10.5px] outline-none focus:border-[var(--accent)]"
+          className="flex-1 min-w-0 bg-[var(--surface-2)] border border-[var(--border-strong)] rounded-[6px] px-1.5 h-[24px] text-[10.5px] max-md:h-[40px] max-md:px-2.5 max-md:text-[16px] outline-none focus:border-[var(--accent)]"
           aria-label={t('modelOnMap.kind')}
         >
           {kind === 'unknown' && <option value="unknown">{t('modelOnMap.kinds.unknown')}</option>}
@@ -84,7 +90,7 @@ export function ModelOnMapControl() {
         {chosen && (
           <button
             onClick={() => s.setModelKind(active.id, null)}
-            className="shrink-0 px-1.5 py-0.5 rounded-[6px] text-[10px] text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--border)] transition-colors"
+            className="shrink-0 px-1.5 py-0.5 rounded-[6px] text-[10px] max-md:px-2.5 max-md:py-2 max-md:text-[12.5px] text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--border)] transition-colors"
           >
             {t('modelOnMap.kindAuto')}
           </button>
@@ -92,6 +98,7 @@ export function ModelOnMapControl() {
       </div>
       <Hint>
         {chosen ? t('modelOnMap.kindByUser')
+          : kind === 'unknown' ? t('modelOnMap.kindUnknown')
           : reason && 'what' in reason && reason.code !== 'class' ? t('modelOnMap.kindByName', { word: reason.what })
           : reason?.code === 'depth' ? t('modelOnMap.kindByDepth')
           : t('modelOnMap.kindByClass')}
@@ -114,7 +121,7 @@ export function ModelOnMapControl() {
       {before && !height && (
         <button
           onClick={() => { const p = before; setBefore(null); void ctl.restorePlacement(p) }}
-          className="self-start text-[10px] text-[var(--text-dim)] hover:text-[var(--text)] underline underline-offset-2"
+          className="self-start text-[10px] max-md:py-2 max-md:text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)] underline underline-offset-2"
         >
           {t('modelOnMap.heightUndo')}
         </button>
@@ -127,14 +134,14 @@ export function ModelOnMapControl() {
             {rows.slice(0, SHOWN_AT_ONCE).map(({ first: h, ids }) => (
               <div key={h.id} className="flex items-center gap-1.5 px-1.5 py-1 rounded-[7px] border border-[var(--border)] bg-[var(--surface-2)]">
                 <div className="min-w-0 flex-1 flex flex-col">
-                  <span className={`truncate text-[10.5px] ${h.kept ? 'text-[var(--text-faint)]' : 'text-[var(--text-dim)]'}`}>
+                  <span className={`truncate text-[10.5px] max-md:text-[13px] ${h.kept ? 'text-[var(--text-faint)]' : 'text-[var(--text-dim)]'}`}>
                     {h.name ?? h.label ?? t(`layers.osm.${h.kind}`)}{ids.length > 1 && ` × ${ids.length}`}
                   </span>
-                  <span className="text-[9px] leading-snug text-[var(--text-faint)]">{t(`modelOnMap.why.${h.why}`)}</span>
+                  <span className="text-[9px] max-md:text-[11px] leading-snug text-[var(--text-faint)]">{t(`modelOnMap.why.${h.why}`)}</span>
                 </div>
                 <button
                   onClick={() => { for (const id of ids) s.keepFeature(id, !h.kept) }}
-                  className="shrink-0 px-1.5 py-0.5 rounded-[6px] text-[10px] text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--border)] transition-colors"
+                  className="shrink-0 px-1.5 py-0.5 rounded-[6px] text-[10px] max-md:px-2.5 max-md:py-2 max-md:text-[12.5px] text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--border)] transition-colors"
                 >
                   {h.kept ? t('modelOnMap.hideAgain') : t('layers.hiddenRestore')}
                 </button>

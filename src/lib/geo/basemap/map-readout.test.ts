@@ -16,6 +16,7 @@ describe('scaleBar', () => {
   it('has nothing to say off the ground', () => {
     expect(scaleBar(0)).toBeNull()
     expect(scaleBar(NaN)).toBeNull()
+    expect(scaleBar(2e13)).toBeNull()
   })
 })
 

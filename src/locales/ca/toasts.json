@@ -66,6 +66,8 @@
   "viewer": {
     "gpuLost": "La vista 3D s'ha quedat sense memòria gràfica. Recarrega per recuperar-la.",
     "lightMode": "La pàgina es va tancar en obrir un model, així que ara funciona en mode lleuger. En un ordinador veuràs més detall.",
+    "mapHeld": "La pàgina es va tancar amb el mapa 3D obert, així que aquesta vegada comença sense.",
+    "mapShow": "Mostra el mapa",
     "reload": "Recarrega"
   },
   "requirements": {

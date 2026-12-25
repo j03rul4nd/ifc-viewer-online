@@ -19,7 +19,7 @@
 
 import * as THREE from 'three'
 import type { MapProvider } from './geo-types'
-import { getMapStyle } from './basemap/map-styles'
+import { getSceneMapStyle as getMapStyle } from './basemap/map-styles'
 
 /** What OpenStreetMap's own rasters (and most street maps) paint water with. */
 const RASTER_WATER = '#aad3df'

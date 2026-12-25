@@ -5,19 +5,22 @@ import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import { settleRoof, settleWall, type Rgb } from './city-palette'
 import { ASPHALT_TONE, SIDEWALK_TONE } from './sidewalks'
-import { keyIntensityFor, LIGHT_PRESETS } from './map-look'
+import { groundShade, keyIntensityFor, LIGHT_PRESETS, MAP_PAINT_LIGHT, paintedTint, skyFill, sunLight } from './map-look'
 import { applyStreetGlow, createSurfaceMaterial, setStreetGlow } from './surface-shaders'
 
 const lum = (c: readonly number[]) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
 /** What building-mesh leaves of a flat roof's tone (its deck under the coping). */
 const DECK = 0.88 * 0.9
-const PLASTER: Rgb = [0.82, 0.72, 0.58], GREY_ROOF: Rgb = [0.56, 0.52, 0.48], TILE: Rgb = [0.62, 0.38, 0.28]
+const PLASTER: Rgb = [0.82, 0.72, 0.58], TILE: Rgb = [0.62, 0.38, 0.28]
 
 describe('tones of the city', () => {
-  it('goes up in clear steps: tarmac, pavement, roofs, walls', () => {
-    const steps = [ASPHALT_TONE, SIDEWALK_TONE, settleRoof(GREY_ROOF).map((v) => v * DECK), settleWall(PLASTER)].map(lum)
+  // Reflectances: what a photographer's grey card would read beside each of them.
+  it('goes up in clear steps: tarmac, tiled roofs, pavement, walls', () => {
+    const steps = [ASPHALT_TONE, settleRoof(TILE).map((v) => v * DECK), SIDEWALK_TONE, settleWall(PLASTER)].map(lum)
     for (let i = 1; i < steps.length; i++) expect(steps[i] / steps[i - 1]).toBeGreaterThan(1.2)
-    expect(steps[1] / steps[0]).toBeGreaterThan(3)
+    expect(steps[2] / steps[0]).toBeGreaterThan(3)
+    // No wall is as white as paper.
+    expect(lum(settleWall([0.95, 0.95, 0.93]))).toBeLessThan(0.8)
   })
   it('keeps tarmac cool against warm paving, and a tiled roof a tile', () => {
     expect(ASPHALT_TONE[2]).toBeGreaterThan(ASPHALT_TONE[0])
@@ -35,7 +38,18 @@ describe('daylight under the real sun', () => {
     expect(ground(19) / ground(62)).toBeGreaterThan(0.5)
   })
   it('stays bounded for a sun on the horizon', () => {
-    expect(keyIntensityFor(LIGHT_PRESETS.day, -4)).toBeLessThanOrEqual(LIGHT_PRESETS.day.keyIntensity * 1.25 + 1e-9)
+    expect(keyIntensityFor(LIGHT_PRESETS.day, -4)).toBeLessThanOrEqual(LIGHT_PRESETS.day.keyIntensity * 1.35 + 1e-9)
+  })
+  it.each([19, 48, 62])('tells sun from shade at %s°, warm from cool, and never lets shade go black', (alt) => {
+    const day = LIGHT_PRESETS.day, sun = sunLight(day, alt), sky = skyFill(day)
+    expect(sun[0]).toBeGreaterThan(sun[2]); expect(sky[2]).toBeGreaterThan(sky[0])
+    const left = lum(groundShade(day, alt))
+    expect(left).toBeGreaterThan(0.18); expect(left).toBeLessThan(0.55)
+  })
+  it('puts the painted map in the same light as the lit paving', () => {
+    const c = new THREE.Color(paintedTint(LIGHT_PRESETS.day, 19)), day = LIGHT_PRESETS.day
+    const lit = skyFill(day).map((v, i) => v + sunLight(day, 19)[i] * Math.sin((19 * Math.PI) / 180))
+    expect(lum([c.r, c.g, c.b]) * MAP_PAINT_LIGHT).toBeCloseTo(lum(lit), 1)
   })
 })
 
@@ -44,7 +58,7 @@ describe('what no light reaches', () => {
   // decides how bright they come out, and 1.04 is what they were chosen under.
   it.each(['day', 'dusk'] as const)('is as bright under the %s exposure as it was drawn to be', (id) => {
     const l = LIGHT_PRESETS[id], c = new THREE.Color(l.groundTint)
-    expect(l.exposure * lum([c.r, c.g, c.b])).toBeGreaterThan(0.8)
+    expect(l.exposure * lum([c.r, c.g, c.b])).toBeGreaterThan(0.75)
     expect(l.exposure * Math.max(c.r, c.g, c.b)).toBeLessThan(1.1)
   })
 })

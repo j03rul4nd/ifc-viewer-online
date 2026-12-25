@@ -25,25 +25,32 @@ Sources: [style specification, layers](https://docs.mapbox.com/style-spec/refere
 
 ## The direction
 
-1. **Matte and quiet.** Walls sit in a narrow band of value with a fifth less
-   chroma than they had: at half, brick came out pink. Variety is small steps between neighbours, not different materials.
+0. **A palette says how a thing looks; a light needs how much it reflects.** The tables
+   of walls, roofs and roads are written as they are seen. They used to be handed to the
+   lights as they stood, as if they were reflectances: a brick read as (0.60, 0.38, 0.30)
+   is (0.32, 0.12, 0.07) of light. That alone turned brick pink, tarmac grey and the whole
+   city one pale beige. `city-palette.ts` (`toLinear`) is the one place that converts.
+1. **Matte and quiet.** Values are brought together in stops (`settle`), because an eye
+   counts ratios, and chroma drops by a quarter to a third. A surveyed colour keeps its
+   hue and value and only has its chroma capped.
 2. **A clear key and a readable shade side.** A shaded wall is darker and cooler,
    never black. The ground bounces: `sky.ground` in each preset is lit pavement.
-3. **Tones go up in steps.** Tarmac 0.07, paving 0.39, roof decks about 0.5,
-   walls about 0.65 (linear luminance), tarmac cool and paving warm. From above, roofs are the
-   light part. Each tone was reasonable alone before, and in a picture pavement,
+3. **Tones go up in steps.** Tarmac 0.07, tiled roofs about 0.2, paving 0.30, walls
+   about 0.45 (linear luminance), tarmac cool and paving warm. Each tone was reasonable alone before, and in a picture pavement,
    roofs and open ground were within five levels of 255. `city-tones.test.ts`
    holds the steps.
 4. **The sun is exposed for.** The look buttons use the site's real sun, which is
    19° high in a Barcelona Christmas and 62° in June. `keyIntensityFor` opens the
-   key for a low one, by a quarter at most: more burns the walls it meets head on. The hemisphere light is the look's
+   key for a low one, by a third at most: more burns the walls it meets head on. The hemisphere light is the look's
    (`LOOK_HEMISPHERE`), never the UI theme's.
-5. **What is unlit takes the exposure back.** Maps, photographs, water and simple
-   detail have no light to balance, so `groundTint`, `mapTint` and `streetTint` keep
-   exposure × tint near 1.04, the value they were chosen under.
+5. **One sum of light for everything.** `skyFill` + `sunLight` (map-look) is what the lit
+   materials work out for themselves. The painted map (`paintedTint`), simple detail and
+   the far city (`setFacadeLook`) are told the same sum, so they stand in the same day.
+   A photograph has its own light in it and takes `groundTint`, which only gives the
+   exposure back. After dark all of them go to the preset's own tints.
 6. **After dark the street has its own light.** `setStreetGlow` is one uniform for
-   every street, near and far, detailed or simple. It is even along the street: no
-   lamp is placed where none is mapped. It adds no pass and no draw call.
+   every street, near and far, detailed or simple. It gathers in pools some 20 m apart
+   (`lampPools`) with the same mean; they stand for no lamp, and none is placed. It adds no pass and no draw call.
 7. **The street layer is one-sided.** It is laid over the relief in order, without
    depth, so its underside showed through every rise as black cracks
    (`faceUpSteps`).
@@ -69,10 +76,34 @@ Sources: [style specification, layers](https://docs.mapbox.com/style-spec/refere
 
 11. **A shadow has an edge.** See "The sun's shadows" below.
 12. **Shade is grey before it is blue.** Tarmac in the shade shows nothing but the
-    sky's fill, and with a third of the sky's chroma it was navy. `SKY_LIGHT_CHROMA`
-    leaves a hint, and the viewer's own blue fill keeps a quarter of its colour by day. The sun carries the colour instead: `keyColorFor` warms it as it
+    sky's fill, and with a quarter of the sky's chroma it was navy. `SKY_LIGHT_CHROMA`
+    leaves a sixth, and the viewer's own blue fill keeps a quarter of its colour by day. The sun carries the colour instead: `keyColorFor` warms it as it
     sinks, so a lit wall differs from a shaded one in hue and not only in value.
 13. **The first 550 m are clear.** The haze starts behind what is being looked at.
+
+14. **Light dies between walls** (`city-openness.ts`). Once per district, from the outlines
+    and heights already loaded, a small picture says what share of the sky each place
+    sees, ground and roofs apart. Lit paving, the painted map and the facades take that
+    share off the sky's light and never off the sun's. One texture read, no pass.
+    It is worked out from estimated heights where the map has no others. `?openness=0`
+    turns it off. Simple detail does not use it.
+15. **Names are pale over the city** (`SCENE_NAMES`). Ink needs paper. Over walls, water and
+    shade, pale letters with a soft dark edge hold everywhere. A quarter fewer than on
+    the flat map.
+16. **Water is deeper under the scene** than on the flat map, and all of it is: the 3D
+    water, the painted relief and the tiles beyond ask `getSceneMapStyle`. Its waves fade
+    before the eye can join them into stripes, and a quay darkens the water at its foot.
+17. **The sky has weather.** Soft clouds are painted into the dome (`cloudField`), white by
+    day and lit by the sun when it is low. At night there are stars (`night-sky.ts`): one
+    draw of points, from a fixed seed, not a star chart. A drawing look has neither.
+18. **Large flat things keep a scale.** Paving is laid in panels of six metres with a drain
+    between them, each a shade of its own; tarmac has mended patches; both fade into the mean
+    from a roof. The upright side of a rail or slab reads its height, so grain never runs
+    down it in streaks.
+19. **`western-europe`** (45 to 50.2 north, 5 west to 7.6 east) is a region of its own for
+    buildings: pale limestone walls, zinc and slate roofs, few tiles. Its plants stay those of
+    `northern-europe`. Simple detail picks one of the region's roofs per building, as the far
+    city does.
 
 ## The sun's shadows
 
@@ -162,6 +193,16 @@ A mountain site is won or lost on its light, not on its triangles.
   reveal of each window, on to the railing and slab half a metre out, and follows
   the sun the same way for their shadows. It folds flat once a pixel is wider than
   about 10 cm. Nothing is added to the mesh.
+- **Window patterns.** Each region has a handful (`rhythms`): shutters, framed sashes, wide
+  bands, tall plain openings. One is drawn per building from its id. Towers have four of
+  their own: ribbons, sheer glass, upright piers, a deep grid, with glass of four tints.
+- **Up close** a red wall shows its bricks and a stone base its blocks; a clay roof shows
+  its tiles and any other its seams. Each is gone before it is finer than a pixel.
+- **A shop has a room behind the glass**, met by the line of sight: floor, ceiling, a back
+  wall with blurred goods. No name, no brand. One in three has an awning. All invented.
+- **Glass shows the far side of the street** below a guessed skyline and the sky above it.
+- **At night** homes are warm, some cooler; offices are white and go dark a floor or a corner
+  at a time. Only the crown of a tower is washed by its own lamps.
 - **A flat roof** within 450 m has a parapet with two sides and a coping, within
   300 m a dark corner at its foot, and tiles, gravel or membrane in metres of its own. A stair
   head and a flue stand on roofs with room for them. They are invented, like the

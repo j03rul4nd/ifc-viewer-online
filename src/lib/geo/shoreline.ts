@@ -200,7 +200,7 @@ export function attachShore(material: THREE.Material): void {
 
 // ── The wall ──────────────────────────────────────────────────────────────────
 
-const STONE = [0.64, 0.62, 0.57], EARTH = [0.46, 0.44, 0.34]
+const STONE = [0.392, 0.366, 0.307], EARTH = [0.196, 0.178, 0.104]
 /** A bank lower than this is a bank of earth; higher, in a town, a built edge. */
 const BUILT_FROM_M = 1
 const COPING_M = 0.45

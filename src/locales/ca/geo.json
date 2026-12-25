@@ -355,6 +355,7 @@
     "failed": "No s’ha pogut construir: {{layers}}. La resta de l’escena està bé.",
     "retry": "Torna-ho a provar",
     "skipped": "Omès per mantenir la fluïdesa: {{layers}}. Massa geometria per a aquest dispositiu.",
+    "reduced": "Escurçat per mantenir la fluïdesa: {{layers}}. Més enllà no es dibuixa.",
     "loadAnyway": "Carrega-ho igualment",
     "slow": "La vista va lenta ({{fps}} fps).",
     "lowerQuality": "Baixa la qualitat",
@@ -362,6 +363,9 @@
     "restore": "Restaura",
     "contextLost": "La targeta gràfica s’ha quedat sense memòria i s’ha recuperat. L’escena s’ha reconstruït amb un límit de geometria més baix.",
     "districtBusy": "OpenStreetMap està ocupat: aquesta zona es queda amb menys detall. Es tornarà a provar d’aquí a un minut.",
+    "shareModel": "Aquest model és gran: la ciutat detallada al seu voltant ocupa menys i la llunyana és més senzilla.",
+    "shareMemory": "Queda poca memòria: la ciutat al voltant del model és més petita i senzilla.",
+    "safeMap": "L’última vegada el dispositiu va tancar el mapa, així que les capes pesades comencen apagades.",
     "scenery": "Escenografia"
   },
   "perf": {
@@ -870,6 +874,7 @@
     "kind": "Què és aquest model",
     "kindAuto": "Automàtic",
     "kindByUser": "Ho has triat tu.",
+    "kindUnknown": "El fitxer no ho diu. Tria-ho perquè es tregui del mapa el que toca.",
     "kindByName": "Llegit al fitxer: «{{word}}».",
     "kindByDepth": "Gairebé tot és sota el carrer.",
     "kindByClass": "Segons el tipus del fitxer.",

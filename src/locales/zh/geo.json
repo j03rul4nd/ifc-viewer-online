@@ -355,6 +355,7 @@
     "failed": "无法构建：{{layers}}。场景其余部分正常。",
     "retry": "重试",
     "skipped": "为保持流畅已省略：{{layers}}。几何量超出此设备的承受能力。",
+    "reduced": "为保持流畅已缩小范围：{{layers}}。更远处不绘制。",
     "loadAnyway": "仍然加载",
     "slow": "视图运行缓慢（{{fps}} fps）。",
     "lowerQuality": "降低质量",
@@ -362,6 +363,9 @@
     "restore": "恢复",
     "contextLost": "显卡内存不足，现已恢复。场景已按较小的几何上限重建。",
     "districtBusy": "OpenStreetMap 繁忙：此区域暂时保持较低细节，一分钟后重试。",
+    "shareModel": "此模型较大，因此周围的精细城市范围缩小，远处城市也更简化。",
+    "shareMemory": "内存不足，因此模型周围的城市范围缩小且更简化。",
+    "safeMap": "上次设备关闭了地图，因此较重的图层初始为关闭状态。",
     "scenery": "布景"
   },
   "perf": {
@@ -870,6 +874,7 @@
     "kind": "这个模型是什么",
     "kindAuto": "自动",
     "kindByUser": "由您选定。",
+    "kindUnknown": "文件中没有说明。请选择类型，以便从地图上移除正确的内容。",
     "kindByName": "从文件中读到：“{{word}}”。",
     "kindByDepth": "几乎全部位于街道以下。",
     "kindByClass": "根据文件的类型判断。",

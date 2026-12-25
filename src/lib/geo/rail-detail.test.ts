@@ -25,4 +25,19 @@ describe('a tram track that enters a street', () => {
       expect((p[i + 3] - p[i]) * (p[i + 7] - p[i + 1]) - (p[i + 4] - p[i + 1]) * (p[i + 6] - p[i])).toBeGreaterThan(0)
     }
   })
+
+  it('makes no face nobody can see: undersides, and ends of a length against the next', () => {
+    const p: number[] = [], c: number[] = []
+    appendRailDetail(p as never, c as never, [v(0, 0), v(5, 0), v(10, 0), v(15, 0)], 1, () => 0)
+    let ends = 0
+    for (let i = 0; i < p.length; i += 9) {
+      const nz = (p[i + 3] - p[i]) * (p[i + 7] - p[i + 1]) - (p[i + 4] - p[i + 1]) * (p[i + 6] - p[i])
+      expect(nz).toBeGreaterThan(-1e-9)
+      // A face across the rails, at a joint of the line.
+      const x = p[i]
+      if (p[i + 3] === x && p[i + 6] === x && x % 5 === 0) { ends++; expect(x === 0 || x === 15).toBe(true) }
+    }
+    // Two rails of three boxes, both ends, two triangles.
+    expect(ends).toBe(2 * 3 * 2 * 2)
+  })
 })

@@ -85,6 +85,11 @@ export interface BuildingsRequest {
   lon: number
   /** Half the side of the square query area, metres. */
   halfSizeM: number
+  /**
+   * A model too long for the square: ask along it instead, in the same single
+   * query. `polygon` is Overpass' "lat lon lat lon…"; `share` its area in squares.
+   */
+  strip?: { polygon: string; reachM: number; share: number }
   /** Dev QA only: skip Overpass as if it had failed, to exercise the fallback. */
   forceFallback?: boolean
   /**
@@ -125,6 +130,8 @@ export type BuildingsResponse =
       /** Pistes, lifts, stations and woods of a ski area, or null where there is none. */
       ski?: SkiContext | null
       truncated: boolean
+      /** Asked for a strip, but the source that answered only knows the square. */
+      stripMissed?: boolean
       /** Footprints added from the shipped Overture extract. Drives attribution. */
       overture: number
       /** Catastro buildings used: added as their own footprint + fused into another. */
@@ -172,9 +179,12 @@ self.onmessage = (e: MessageEvent<BuildingsRequest>): void => {
 /** `given`: the full answer that arrived after the scene was drawn (city-source). */
 async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Promise<void> {
   try {
-    const bbox = bboxAround(req.lat, req.lon, req.halfSizeM)
+    const bbox = bboxAround(req.lat, req.lon, req.strip?.reachM ?? req.halfSizeM)
     const fid = fidelityWorkerPlan(req)
-    const cb = fid.catastroHalfM >= req.halfSizeM ? bbox : bboxAround(req.lat, req.lon, fid.catastroHalfM)
+    // Only Overpass can be asked along a strip; the others answer for the usual square.
+    const square = req.strip ? bboxAround(req.lat, req.lon, req.halfSizeM) : bbox
+    const maxElements = Math.round(MAX_ELEMENTS * Math.max(1, req.strip?.share ?? 1))
+    const cb = fid.catastroHalfM >= req.halfSizeM ? square : bboxAround(req.lat, req.lon, fid.catastroHalfM)
     const catBox: [number, number, number, number] = [cb.west, cb.south, cb.east, cb.north]
     const catastroWanted = fid.catastroHalfM > 0 && catastroCovers(catBox)
     const catastroPromise: Promise<CatastroFetchResult> = catastroWanted
@@ -187,9 +197,9 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
     const bcnPromise: Promise<BcnTreesResult> = fid.bcnTrees && bcnCovers(bbox)
       ? fetchBcnTrees(bbox, { allowDownload: !fid.offline && req.allowBcnDownload === true, deadline: Date.now() + BCN_TREES_BUDGET_MS })
       : Promise.resolve({ trees: [], fromCache: false })
-    const query = buildFeaturesQuery(bbox, QUERY_TIMEOUT_S, MAX_ELEMENTS)
+    const query = buildFeaturesQuery(bbox, QUERY_TIMEOUT_S, maxElements, req.strip?.polygon)
 
-    const cacheKey = osmCacheKey(req.lat, req.lon, req.halfSizeM)
+    const cacheKey = osmCacheKey(req.lat, req.lon, req.halfSizeM) + (req.strip ? `~${req.strip.polygon}` : '')
     const asked = osmQuerySignature(query)
     let json: unknown
     let fallback = false
@@ -205,7 +215,7 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
       // neighbourhood, never a request.
       json = (await readOsmCache(cacheKey, asked))?.json ?? { elements: [] }
     } else if (req.forceFallback) {
-      json = { elements: await fetchOmtFallback(bbox) }
+      json = { elements: await fetchOmtFallback(square) }
       branch = 'omt'
       fallback = true
     } else {
@@ -223,11 +233,11 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
           },
           // Kept as a copy to fall back on, not as the answer to the full question.
           api: async () => {
-            const reply = { elements: await fetchOsmApiElements(bbox, OSM_API_TIMEOUT_MS) }
-            if (!haveFull) void writeOsmCache(cacheKey, reply, `${asked}:api`)
+            const reply = { elements: await fetchOsmApiElements(square, OSM_API_TIMEOUT_MS) }
+            if (!haveFull) void writeOsmCache(osmCacheKey(req.lat, req.lon, req.halfSizeM), reply, `${asked}:api`)
             return reply
           },
-          tiles: async () => ({ elements: await fetchOmtFallback(bbox) }),
+          tiles: async () => ({ elements: await fetchOmtFallback(square) }),
           sleep: (ms) => new Promise((ok) => setTimeout(ok, ms)),
         }))
       }
@@ -326,7 +336,9 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
       fallback,
       sources: table.sources,
       // Hitting the element cap means the view is showing a partial picture.
-      truncated: !fallback && Array.isArray(elements) && elements.length >= MAX_ELEMENTS,
+      truncated: !fallback && Array.isArray(elements) && elements.length >= maxElements,
+      // Not missed while the full answer, strip and all, may still arrive.
+      stripMissed: (!!req.strip && lateCity === null && (branch === 'osm-api' || fallback)) || undefined,
       catastroPending: pending || undefined,
       catastroStatus,
       treesPending: treesPending || undefined,

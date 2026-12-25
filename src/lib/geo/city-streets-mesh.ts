@@ -27,7 +27,7 @@ const FAR_TOL_M = 1.2
 const MAX_EDGE_M = 120
 const UP: Tone = [0, 0, 1]
 /** Concrete of a deck's side, its underside and its piers. */
-const CONCRETE: Tone = [0.50, 0.49, 0.47]
+const CONCRETE: Tone = [0.233, 0.224, 0.205]
 
 export interface StreetMeshData {
   /** Metres around the cell's centre, z over the ground datum. */

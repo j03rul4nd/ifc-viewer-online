@@ -533,14 +533,6 @@ interface GeoStore {
 const SAFE_MAP = consumeMapCrashFlag()
 /** This session started in safe map mode (the previous map enable was killed). */
 export const SAFE_MAP_SESSION = SAFE_MAP
-if (SAFE_MAP) {
-  setTimeout(() => {
-    void import('./toastStore').then((m) => m.useToastStore.getState().addToast({
-      message: 'The 3D map was too heavy for this device last time — heavy layers are off for this session.',
-      severity: 'warning',
-    })).catch(() => { /* best effort */ })
-  }, 0)
-}
 
 export const useGeoStore = create<GeoStore>()(
   devtools(

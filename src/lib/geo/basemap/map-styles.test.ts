@@ -95,11 +95,14 @@ describe('the style under the 3D scene', () => {
     expect(water.filter!({ class: 'stream', brunnel: 'tunnel' }, 15)).toBe(false)
     expect(water.filter!({ class: 'river' }, 15)).toBe(true)
   })
+  it('has deeper water by day than the flat map, and the same after dark', () => {
+    expect(parseInt(getSceneMapStyle('standard').palette.water.slice(1, 3), 16)).toBeLessThan(parseInt(getMapStyle('standard').palette.water.slice(1, 3), 16))
+    expect(getSceneMapStyle('dark').palette.water).toBe(getMapStyle('dark').palette.water)
+  })
   it('keeps every name and every width', () => {
     for (const id of MAP_STYLE_IDS) {
       const names = (ls: readonly { id: string; type: string }[]) => ls.filter((l) => l.type === 'label').map((l) => l.id)
       expect(names(getSceneMapStyle(id).layers)).toEqual(names(getMapStyle(id).layers))
-      expect(getSceneMapStyle(id).palette.water).toBe(getMapStyle(id).palette.water)
     }
   })
 })

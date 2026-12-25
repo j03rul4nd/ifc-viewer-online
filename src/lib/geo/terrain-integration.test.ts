@@ -264,10 +264,10 @@ describe('ground cover', () => {
 
   it('drapes a large polygon over the slope under it', () => {
     const built = buildSurfaceLayer([park()], 'green', OPTS())!
-    const pos = built.object.geometry.getAttribute('position') as THREE.BufferAttribute
+    const pos = built.object.geometry.getAttribute('position') as THREE.BufferAttribute, at = built.object.position
     const frame = frameAt()
     for (let i = 0; i < pos.count; i++) {
-      const d = Math.abs(pos.getZ(i) - frame.groundZ(pos.getX(i), pos.getY(i)))
+      const d = Math.abs(pos.getZ(i) - frame.groundZ(pos.getX(i) + at.x, pos.getY(i) + at.y))
       // Within the layer's own lift off the ground.
       expect(d).toBeLessThan(0.5 * M_TO_N)
     }

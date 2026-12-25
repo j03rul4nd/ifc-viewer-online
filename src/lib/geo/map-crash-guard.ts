@@ -53,6 +53,30 @@ export function safeMapOverrides<L extends object>(featureLayers: L): SafeMapOve
   return { terrainEnabled: false, buildingsEnabled: false, vehicles: false, contextDetail: 'simple', featureLayers: off }
 }
 
+/**
+ * The page died under this tab a moment ago, with a map or while opening a
+ * model: nothing brings the map back by itself. It is offered instead, once the
+ * model stands (lib/geo/map-offer).
+ */
+export function mapHeldAfterCrash(safeSession: boolean, loadDied: boolean): boolean { return safeSession || loadDied }
+
+let keepArmed = false
+
+/**
+ * Beside a heavy model the map can be the last straw long after it has settled,
+ * so its note stays while both are open. Not in a hidden tab: closing those is
+ * what systems do.
+ */
+export function keepMapGuard(on: boolean): void {
+  if (on === keepArmed) return
+  keepArmed = on
+  if (typeof document === 'undefined') return
+  if (!on) { document.removeEventListener('visibilitychange', followVisibility); if (disarmTimer === null) disarmMapCrashGuard(); return }
+  document.addEventListener('visibilitychange', followVisibility)
+  followVisibility()
+}
+function followVisibility(): void { if (document.visibilityState === 'hidden') disarmMapCrashGuard(); else armMapCrashGuard() }
+
 let disarmTimer: ReturnType<typeof setTimeout> | null = null
 let pagehideBound = false
 
@@ -69,7 +93,7 @@ export function armForMapEnable(): { markStable: () => void } {
   return {
     markStable: () => {
       if (disarmTimer !== null) clearTimeout(disarmTimer)
-      disarmTimer = setTimeout(() => { disarmTimer = null; disarmMapCrashGuard() }, STABLE_MS)
+      disarmTimer = setTimeout(() => { disarmTimer = null; if (!keepArmed) disarmMapCrashGuard() }, STABLE_MS)
     },
   }
 }

@@ -66,6 +66,8 @@
   "viewer": {
     "gpuLost": "A vista 3D perdeu a memória gráfica. Recarregue para a recuperar.",
     "lightMode": "A página fechou-se ao abrir um modelo, por isso funciona agora em modo leve. Num computador verá mais detalhe.",
+    "mapHeld": "A página fechou-se com o mapa 3D aberto, por isso desta vez começa sem ele.",
+    "mapShow": "Mostrar o mapa",
     "reload": "Recarregar"
   },
   "requirements": {

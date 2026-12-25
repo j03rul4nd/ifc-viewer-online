@@ -174,9 +174,40 @@ export function basementHouse() {
   return m
 }
 
+/** Three kilometres of metro on a viaduct, bent at both ends, with four stops: nothing about it fits a square. */
+export function longViaduct() {
+  const m = new InventedIfc('invented-metro-viaduct'), SPAN = 30, N = 100
+  // Heading north-east in the middle, turning away at the ends.
+  const at = []
+  let x = 0, y = 0
+  for (let i = 0; i <= N; i++) { at.push([x, y]); const a = Math.PI / 4 + 0.35 * ((i - N / 2) / (N / 2)) ** 3; x += SPAN * Math.cos(a); y += SPAN * Math.sin(a) }
+  const mid = at[N / 2]
+  for (const p of at) { p[0] -= mid[0]; p[1] -= mid[1] }
+  const strip = (i, from, to) => {
+    const side = (k) => { const a = at[Math.max(0, k - 1)], b = at[Math.min(N, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l] }
+    const n0 = side(i), n1 = side(i + 1), p = (q, n, d) => [q[0] + n[0] * d, q[1] + n[1] * d]
+    return [p(at[i], n0, from), p(at[i + 1], n1, from), p(at[i + 1], n1, to), p(at[i], n0, to)]
+  }
+  m.storey('Calle', 0)
+  for (let i = 0; i <= N; i++) m.box('IFCCOLUMN', 'Pila', at[i][0] - 0.9, at[i][1] - 0.9, -2, at[i][0] + 0.9, at[i][1] + 0.9, 8, CONCRETE)
+  m.storey('Vía', 9.6)
+  for (let i = 0; i < N; i++) {
+    const stop = i % 25 >= 11 && i % 25 <= 13
+    m.slab('Tablero', strip(i, -4.6, 4.6), 9.6, 1.6, CONCRETE)
+    for (const d of [-2.9, -1.45, 1.45, 2.9]) m.slab('Carril', strip(i, d - 0.05, d + 0.05), 9.8, 0.2, STEEL, [], 'IFCBUILDINGELEMENTPROXY')
+    for (const s of [-1, 1]) {
+      m.slab('Pretil', strip(i, s * 4.4, s * 4.6)[s > 0 ? 'slice' : 'reverse'](), 10.7, 1.1, STEEL, [], 'IFCWALL')
+      if (!stop) continue
+      m.slab('Andén', strip(i, s * 4.6, s * 8.6)[s > 0 ? 'slice' : 'reverse'](), 10.7, 0.6, YELLOW)
+      m.slab('Marquesina', strip(i, s * 3.6, s * 8.6)[s > 0 ? 'slice' : 'reverse'](), 14.8, 0.3, RED, [], 'IFCROOF')
+    }
+  }
+  return m
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const out = process.argv[2]
   if (!out) { console.error('usage: make-test-ifc.mjs <out-dir>'); process.exit(1) }
   mkdirSync(out, { recursive: true })
-  for (const make of [metroEntrance, station, carPark, basementHouse]) { const m = make(); writeFileSync(join(out, `${m.name}.ifc`), m.text()); console.log(join(out, `${m.name}.ifc`)) }
+  for (const make of [metroEntrance, station, carPark, basementHouse, longViaduct]) { const m = make(); writeFileSync(join(out, `${m.name}.ifc`), m.text()); console.log(join(out, `${m.name}.ifc`)) }
 }

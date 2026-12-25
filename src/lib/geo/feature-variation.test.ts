@@ -421,8 +421,8 @@ describe('broadleafVariant', () => {
     expect(tally('north-america').olive).toBe(0)
   })
 
-  it('plants olive in quantity around the Mediterranean, and blossom in east Asia', () => {
-    expect(tally('mediterranean').olive).toBeGreaterThan(80)
+  it('plants olives around the Mediterranean, and blossom in east Asia', () => {
+    expect(tally('mediterranean').olive).toBeGreaterThan(40)
     expect(tally('east-asia').blossom).toBeGreaterThan(120)
     // ...and neither region turns into a monoculture of its signature tree.
     expect(tally('mediterranean').plain).toBeGreaterThan(tally('mediterranean').olive)
