@@ -1,5 +1,5 @@
 // What is said of each thing that changed and of whom it affects.
-import type { AffectedItem } from '../../../../../lib/workspace/round-affected/types'
+import type { AffectedItem, Way } from '../../../../../lib/workspace/round-affected/types'
 import type { ClashElement } from '../../../../../lib/workspace/round-clash/types'
 import type { Jt } from '../../projects/strings'
 import { classText, elementText, theOne, type ClashT } from '../viewer/clash-strings'
@@ -21,11 +21,27 @@ export function metres(v: number, lang: string): string {
   return v < 1 ? `${(v * 100).toLocaleString(lang, { maximumFractionDigits: v < 0.1 ? 1 : 0 })} cm` : `${v.toLocaleString(lang, { maximumFractionDigits: 2 })} m`
 }
 
+/** On the plan, that is how it is looked at: its top is the north of the project. */
+function wayText(c: Jt, w: Way): string {
+  switch (w) {
+    case 'up': return c('upwards')
+    case 'down': return c('downwards')
+    case 0: return c('towards the top of the plan')
+    case 1: return c('towards the top right of the plan')
+    case 2: return c('towards the right of the plan')
+    case 3: return c('towards the bottom right of the plan')
+    case 4: return c('towards the bottom of the plan')
+    case 5: return c('towards the bottom left of the plan')
+    case 6: return c('towards the left of the plan')
+    default: return c('towards the top left of the plan')
+  }
+}
+
 export function groupText(g: Group, c: Jt, tr: ClashT): { title: string; why: string } {
   const e = nameOf(g.e, tr.lang), kinds = new Set(g.items.map((i) => classText(tr.lang, i.x.c, 2))), n = g.items.length
   const said = n === 1 ? c(ONE[g.what], { one: theOne(tr.lang, g.items[0].x.c, elementText(g.items[0].x)), name: elementText(g.items[0].x), e }) : c(MANY[g.what], { n: n.toLocaleString(tr.lang), many: kinds.size === 1 ? [...kinds][0] : classText(tr.lang, 'IfcBuildingElementProxy', 2), e })
   const title = said.replace(/\s+/g, ' ').trim()
-  return { title: title.charAt(0).toUpperCase() + title.slice(1), why: g.what === 'gone' || g.what === 'freed' ? '' : g.fresh ? c('“{{e}}” is new.', { e }) : g.moved ? c('“{{e}}” has moved {{d}}.', { e, d: metres(g.moved, tr.lang) }) : c('“{{e}}” has changed.', { e }) }
+  return { title: title.charAt(0).toUpperCase() + title.slice(1), why: g.what === 'gone' || g.what === 'freed' ? '' : g.fresh ? c('“{{e}}” is new.', { e }) : g.moved ? (g.way === undefined ? c('“{{e}}” has moved {{d}}.', { e, d: metres(g.moved, tr.lang) }) : c('“{{e}}” has moved {{d}} {{way}}.', { e, d: metres(g.moved, tr.lang), way: wayText(c, g.way) })) : c('“{{e}}” has changed.', { e }) }
 }
 
 /** The measures of one of them: how much it goes in or how far it is, and what it still has. */

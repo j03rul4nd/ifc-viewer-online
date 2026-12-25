@@ -14,7 +14,7 @@ import type { ClashElement } from '../round-clash/types'
 import { goesThrough } from './hole'
 import { pairUp } from './pairs'
 import { endsOf } from '../round-clash/pairs'
-import { CONTACT, type Affected, type AffectedItem, type Had, type Has, type Lost } from './types'
+import { CONTACT, type Affected, type AffectedItem, type Had, type Has, type Lost, type Way } from './types'
 
 export interface OtherSide { /** Index in `Affected.sides`. */ d: number; stream: string; file: ReadFile }
 export type Measured = Pick<Affected, 'items' | 'counts' | 'changed' | 'whole' | 'again'>
@@ -23,6 +23,12 @@ export interface Arrived { d: number; stream: string; now: ReadFile; old: ReadFi
 
 type Rel = { is: 'cross' | 'same' | 'design'; depth: number; at: number[]; /** They cross, and it is a joint because of their twins. */ joint?: boolean } | { is: 'touch'; at: number[] }
 
+/** `by`: scene axes, y up and the north at -z. Null when it is as much one way as another. */
+export function wayOf(by: readonly number[]): Way | null {
+  const flat = Math.hypot(by[0], by[2]), far = Math.hypot(flat, by[1])
+  if (Math.abs(by[1]) >= 0.95 * far) return by[1] > 0 ? 'up' : 'down'
+  return flat < 0.95 * far ? null : (((Math.round(Math.atan2(by[0], -by[2]) / (Math.PI / 4)) % 8) + 8) % 8) as Way
+}
 const mm = (v: number): number => Math.round(v * 1000) / 1000 + 0
 /** Farther than this nobody needs the figure to the centimetre. */
 const FAR = 20
@@ -87,14 +93,14 @@ export function measure({ d: own, stream, now, old }: Arrived, others: readonly 
   for (const p of changed) {
     const eOld = p.old < 0 ? -1 : OLD + p.old, eNow = p.now < 0 ? -1 : NOW + p.now, a = was.get(eOld), b = is.get(eNow)
     const size = (q: readonly number[]): number[] => [0, 1, 2].map((k) => q[k + 3] - q[k])
-    let moved: number | undefined
+    let moved: number | undefined, way: Way | null = null
     if (p.old >= 0 && p.now >= 0) {
       const o = oldBox[p.old], w = nowBox[p.now], s = size(w)
-      if (size(o).every((v, k) => Math.abs(v - s[k]) <= 0.005)) { const by = Math.hypot(...[0, 1, 2].map((k) => (w[k] + w[k + 3] - o[k] - o[k + 3]) / 2 - back[k])); if (by >= 0.005) moved = mm(by) }
+      if (size(o).every((v, k) => Math.abs(v - s[k]) <= 0.005)) { const by = [0, 1, 2].map((k) => (w[k] + w[k + 3] - o[k] - o[k + 3]) / 2 - back[k]), far = Math.hypot(...by); if (far >= 0.005) { moved = mm(far); way = wayOf(by) } }
     }
     for (const x of new Set([...(a?.keys() ?? []), ...(b?.keys() ?? []), ...(eNow < 0 ? inside(eOld) : [])])) {
       const f = a?.get(x), t = b?.get(x), n = counts.get(all[x].d)!
-      const tell = (had: Had, has: Has, at: ArrayLike<number>, o: Partial<AffectedItem> = {}): AffectedItem => ({ x: shown(x), e: shown(eNow < 0 ? eOld : eNow), had, has, ...(moved === undefined ? {} : { moved }), ...(eOld < 0 ? { fresh: true as const } : {}), ...o, at: place(at) })
+      const tell = (had: Had, has: Has, at: ArrayLike<number>, o: Partial<AffectedItem> = {}): AffectedItem => ({ x: shown(x), e: shown(eNow < 0 ? eOld : eNow), had, has, ...(moved === undefined ? {} : { moved, ...(way === null ? {} : { way }) }), ...(eOld < 0 ? { fresh: true as const } : {}), ...o, at: place(at) })
       if (t?.is === 'cross') {
         // A joint because of a twin that has gone from there: these two are as they were.
         if (f?.is === 'cross' || (f && 'joint' in f)) { n.same++; continue }

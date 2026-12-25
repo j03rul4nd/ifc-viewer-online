@@ -4,14 +4,14 @@
 
 import { someOf } from './view'
 import { pairOf } from '../../../../../lib/workspace/round-clash/pairs'
-import type { Affected, AffectedItem } from '../../../../../lib/workspace/round-affected/types'
+import type { Affected, AffectedItem, Way } from '../../../../../lib/workspace/round-affected/types'
 import type { ClashCause, ClashElement, ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import type { Element, Issue } from '../../../../../lib/workspace/issues/model'
 
 export type What = 'blocked' | 'crossed' | 'unlike' | 'apart' | 'gone' | 'freed'
 export const whatOf = (i: Pick<AffectedItem, 'had' | 'has'>): What => (i.has === 'cross' ? (i.had === 'hole' ? 'blocked' : 'crossed') : i.has === 'gone' ? (i.had === 'hole' ? 'freed' : 'gone') : i.has)
 
-export interface Group extends ClashCause { what: What; /** Side of the ones affected. */ x: number; e: ClashElement; moved?: number; fresh?: true; items: AffectedItem[] }
+export interface Group extends ClashCause { what: What; /** Side of the ones affected. */ x: number; e: ClashElement; moved?: number; way?: Way; fresh?: true; items: AffectedItem[] }
 export interface Told { /** A run for the 3D and the pictures: its sides and, after them, the version before. */ run: ClashRun; groups: Group[] }
 
 const RANK: Record<What, number> = { blocked: 0, crossed: 1, unlike: 2, apart: 3, gone: 4, freed: 5 }
@@ -23,7 +23,7 @@ export function toldOf(run: ClashRun, a: Affected): Told {
   const clashes = a.items.map((i): ClashRun['clashes'][number] => ({ a: i.x, b: i.has === 'gone' ? { ...i.e, d: old } : i.e, kind: 'hard', at: i.at, ...(i.depth === undefined ? {} : { depth: i.depth }) }))
   const groups = [...by].map(([key, l]): Group => {
     const items = l.map((k) => a.items[k]), first = items[0]
-    return { id: `af|${key}`, kind: 'same-pair', clashes: l, classes: [first.x.c, first.e.c], storeys: [...new Set(items.flatMap((i) => i.x.s || []))], params: {}, show: l[0], what: whatOf(first), x: first.x.d, e: clashes[l[0]].b, items, ...(first.moved === undefined ? {} : { moved: first.moved }), ...(first.fresh ? { fresh: true as const } : {}) }
+    return { id: `af|${key}`, kind: 'same-pair', clashes: l, classes: [first.x.c, first.e.c], storeys: [...new Set(items.flatMap((i) => i.x.s || []))], params: {}, show: l[0], what: whatOf(first), x: first.x.d, e: clashes[l[0]].b, items, ...(first.moved === undefined ? {} : { moved: first.moved, ...(first.way === undefined || run.seats?.[first.e.d]?.p?.turnDeg ? {} : { way: first.way }) }), ...(first.fresh ? { fresh: true as const } : {}) }
   }).sort((p, q) => RANK[p.what] - RANK[q.what] || q.items.length - p.items.length || (p.id < q.id ? -1 : 1))
   const seats = run.seats && [...run.seats, { ok: true, say: 'unknown' as const, ...(a.p ? { p: a.p } : {}) }]
   return { groups, run: { ...run, id: `${run.id}#who${a.d}`, sides: [...run.sides, { ...a.from, stream: run.sides[a.d].stream }], ...(seats ? { seats } : {}), clashes, causes: groups, total: a.total, cut: a.total > a.items.length } }
