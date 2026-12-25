@@ -30,7 +30,7 @@ const again = new WeakMap<ClashRun, Map<string, ClashRun>>()
 /** The same search with what is known today of its models: somebody may have said since that one is in its place, or taken it back. Where they were when they were crossed does not change. */
 export function reseat(r: ClashRun, now: Signs): ClashRun {
   const today = now.seats; if (!today || !r.seats || !sameSigns(r, now)) return r
-  const seats = r.seats.map((s, d): ClashSeat => { const n = today.get(r.sides[d]?.deliveryId ?? ''); if (!n) return s; const { withId, p: _, ...x } = n, w = r.sides.findIndex((y) => y.deliveryId === withId); return { ...x, ...(s.p ? { p: s.p } : {}), ...(w >= 0 ? { with: w } : {}) } })
+  const seats = r.seats.map((s, d): ClashSeat => { const n = today.get(r.sides[d]?.deliveryId ?? ''); if (!n) return s; const { withId, odd: _o, p: _, ...x } = n, w = r.sides.findIndex((y) => y.deliveryId === withId); return { ...x, ...(s.p ? { p: s.p } : {}), ...(w >= 0 ? { with: w } : {}) } })
   if (seats.every((s, d) => s.ok === r.seats![d].ok && s.say === r.seats![d].say && s.floors === r.seats![d].floors)) return r
   const kept = again.get(r) ?? new Map<string, ClashRun>(), key = JSON.stringify(seats), out = kept.get(key) ?? { ...r, seats }
   again.set(r, kept.set(key, out)); return out
@@ -38,7 +38,7 @@ export function reseat(r: ClashRun, now: Signs): ClashRun {
 /** How the models of a search sit today, when they are not where they were then: that one is out of its place now is worth more than what was found when it was not. */
 export function seatsToday(r: Seated, now: Signs): ClashSeat[] | undefined {
   const l = r.sides.map((s) => now.seats?.get(s.deliveryId)); if (!l.every((n) => !!n)) return undefined
-  return l.map((n) => { const { withId, ...x } = n!, w = r.sides.findIndex((y) => y.deliveryId === withId); return { ...x, ...(w >= 0 ? { with: w } : {}) } })
+  return l.map((n) => { const { withId, odd: _o, ...x } = n!, w = r.sides.findIndex((y) => y.deliveryId === withId); return { ...x, ...(w >= 0 ? { with: w } : {}) } })
 }
 /** It is known that it is not in its place, and not only that nobody knows. */
 export const isOut = (s: ClashSeat | undefined): boolean => !!s && !s.ok && (!!s.floors || !['unknown', 'fits'].includes(s.say))

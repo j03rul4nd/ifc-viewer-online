@@ -71,7 +71,7 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
   /** It moved, and today they all fit, or somebody who looked said so: there is nothing to warn of. */
   const seated = !!run.seats?.length && run.seats.every((s) => s.ok)
   const wholeText = (): string => (a.whole?.turn ? c('All of {{side}} has turned {{deg}}', { side: whole.side, deg: degrees(a.whole.turn, tr.lang) }) : c('All of {{side}} has moved {{d}}', whole)), whole = { side: sideText(run, a.d, tr), d: m(Math.hypot(...(a.whole?.by ?? [0]))) }
-  const missing = run.notChecked.map(({ side, why }) => c(why === 'no-file' ? 'The file of {{name}} is not in this browser.' : why === 'too-big' ? '{{name}} is too big for this computer.' : '{{name}} could not be read.', { name: side.fileName }))
+  const missing = run.notChecked.map(({ side, why }) => c(why === 'no-file' ? 'The file of {{name}} is not in this browser.' : why === 'too-big' ? '{{name}} is too big for this computer.' : why === 'units' ? '{{name}} is not of its real size, so it was not measured: its unit of length is wrong.' : '{{name}} could not be read.', { name: side.fileName }))
   const choose = (id: string): void => {
     opener.current = document.activeElement as HTMLElement | null
     if (id !== chosen) { setChosen(id); setAt(0) }

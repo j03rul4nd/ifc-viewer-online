@@ -29,6 +29,7 @@ function why(c: Jt, w: ClashWhy): string {
     case 'no-file': return c('The file of one of the two models is not in this browser.')
     case 'too-big': return c('One of the two models is too big for this computer.')
     case 'unreadable': return c('One of the two models could not be read.')
+    case 'units': return c('One of the two models is not of its real size: its unit of length is wrong.')
     case 'apart': return c('The two models do not meet anywhere.')
     case 'model-moved': return c('One of the two models moved as a whole and the other did not go with it.')
     case 'cut': return c('There are too many clashes to check them all.')
