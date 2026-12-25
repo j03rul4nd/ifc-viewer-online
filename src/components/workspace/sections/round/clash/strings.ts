@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { LANGS, type Jt } from '../../projects/strings'
 
 const SHEET = `
+All of {{side}} has turned {{deg}}|{{side}} se ha girado entera {{deg}}|{{side}} s’ha girat sencera {{deg}}|{{side}} a tourné en bloc de {{deg}}|{{side}} wurde als Ganzes um {{deg}} gedreht|{{side}} è ruotato per intero di {{deg}}|{{side}} rodou por inteiro {{deg}}|{{side}} 全体が {{deg}} 回転しました|{{side}} 整体旋转了 {{deg}}|{{side}} หมุนทั้งหมด {{deg}}
 “{{e}}” has moved {{d}} {{way}}.|«{{e}}» se ha movido {{d}} {{way}}.|«{{e}}» s’ha mogut {{d}} {{way}}.|« {{e}} » s’est déplacé de {{d}} {{way}}.|„{{e}}“ wurde um {{d}} {{way}} verschoben.|«{{e}}» si è spostato di {{d}} {{way}}.|«{{e}}» moveu-se {{d}} {{way}}.|「{{e}}」が{{way}} {{d}} 移動しました。|“{{e}}”{{way}}移动了 {{d}}。|“{{e}}” ย้ายไป{{way}} {{d}}
 upwards|hacia arriba, en altura|cap amunt, en alçada|vers le haut, en hauteur|in der Höhe nach oben|verso l’alto, in altezza|para cima, em altura|高さ方向の上へ|在高度上向上|ขึ้นในแนวดิ่ง
 downwards|hacia abajo, en altura|cap avall, en alçada|vers le bas, en hauteur|in der Höhe nach unten|verso il basso, in altezza|para baixo, em altura|高さ方向の下へ|在高度上向下|ลงในแนวดิ่ง

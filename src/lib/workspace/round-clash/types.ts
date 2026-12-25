@@ -130,6 +130,8 @@ export interface ClashRun {
   elsewhere?: true
   /** What goes through walls and slabs, and whether it has its hole (round-holes). Absent: nobody has looked yet. */
   holes?: RoundHoles
+  /** Then, how each one sits today. Not kept: it is worked out when it is read. */
+  today?: ClashSeat[]
   /** Crossings less deep than this were left out, in metres. */
   tolerance: number
   ms: number

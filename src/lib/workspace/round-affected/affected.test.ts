@@ -1,6 +1,7 @@
 // A wall of four boxes around a hole, and what goes through it, rests on it or crosses it.
 import { describe, expect, it } from 'vitest'
 import type { ReadElement, ReadFile } from '../round-clash/read'
+import { placedFile } from '../round-clash/place'
 import { cross } from '../round-clash/cross'
 import { measure, wayOf } from './affected'
 import { fitsOlder, type Affected, type Lost } from './types'
@@ -42,7 +43,7 @@ describe('a wall that moves 20 cm', () => {
   })
   it('what crossed it crosses it, what was solved is a number, and what was not there crosses it now', () => {
     const m = look([wall()], [wall(0.2)], [pipe('always', 4, 1), pipe('solved', 2.32, 2.12), pipe('new', 6.1, 1)])
-    expect(said(m)).toEqual(['new none>cross wall']); expect(m.counts).toEqual([{ stream: 'P', solved: 1, same: 1, finish: 0 }])
+    expect(said(m)).toEqual(['new none>cross wall']); expect(m.counts).toEqual([{ stream: 'P', solved: 1, same: 1, finish: 0 }]); expect(m.went!.map((x) => [x.x.g || x.x.n, x.e.d, !!x.gone])).toEqual([['solved', 0, false]])
   })
   it('only one side of it changed: how much it measured and how much it does now; with two, nothing is said', () => {
     const thick = (w: number, h = 3): Thing => other('wall', [0, 0, 0], [6, h, w]), near = [pipe('new', 3, 1, { bits: [[[2.9, 0.9, 0.3], [0.2, 0.2, 1]]] })]
@@ -120,6 +121,11 @@ describe('the rest', () => {
   })
   it('a niche and a pipe beside the end of the wall are not a hole', () => {
     expect(said(look([wall()], [wall(0.2)], [pipe('beside', 6.12, 2)]))).toEqual(['beside none>cross wall'])
+  })
+  it('all of it turned: how much, the same sides as before, and only what changed besides', () => {
+    const many = (w: number): Thing[] => [...Array.from({ length: 9 }, (_, i) => other(`w${i}`, [i * 10, 0, 10 + (i % 3)], [4, 3, 0.2])), wall(w)], at = { dx: 0, dy: 0, dz: 0, turnDeg: 12, pivot: [3, 1] as [number, number] }
+    const turned = (w: number) => measure({ d: 0, stream: 'A', old: file(many(0)), now: placedFile(file(many(w)), at) }, [{ d: 1, stream: 'P', file: file([pipe('a', 60, 1)]) }])
+    expect(turned(0)).toMatchObject({ whole: { turn: 12, n: 10 }, changed: 0, items: [] }); expect(turned(0.2)).toMatchObject({ whole: { turn: 12, n: 9 }, changed: 1 })
   })
   it('all of it moved the same: one sentence, and only what changed besides', () => {
     const many = (dx: number, w: number): Thing[] => [...Array.from({ length: 9 }, (_, i) => other(`w${i}`, [dx + i * 10, 0, 10], [4, 3, 0.2])), wall(dx + w)]

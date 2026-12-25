@@ -53,7 +53,7 @@ function crossed(i: ReviewItem, input: ReviewInput): { parts: ScenePart[]; was: 
 /** Where each model was when it was crossed: the picture is of there. The version before goes with this one, when both are written around the same zero. */
 export function signsOf(input: ReviewInput): ReadonlyMap<string, string> {
   const run = input.clashes, out = new Map((run?.sides ?? []).flatMap((s) => { const at = signIn(run!, s.deliveryId); return at ? [[s.deliveryId, at] as const] : [] })), own = out.get(input.delivery.id), was = input.round.fromId
-  if (own && was && !input.round.model.originShift) out.set(was, own)
+  if (own && was && !input.round.model.originShift && !input.round.model.turn) out.set(was, own)
   return out
 }
 /** The version that "before" shows. */

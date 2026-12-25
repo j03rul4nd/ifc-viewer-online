@@ -60,6 +60,7 @@ import { validateIfcBuffer } from '../lib/ifc-guards'
 import { hasFarCoordinates } from '../lib/ifc-far-coordinates'
 import { deflateFragments } from '../lib/frag-deflate'
 import { installFastShells } from '../lib/perf/shell-data'
+import { shareOpening } from '../lib/perf/one-opening'
 import { hasFarCoordinatesInChunks, syncBlobReader, twoPassReader, STREAM_FROM_BYTES, type ChunkReader, type TwoPassReader } from '../lib/ifc-chunks'
 import type { LoadErrorCode } from '../lib/loading/types'
 
@@ -395,13 +396,15 @@ async function convert(
     if (typeof args[0] === 'string' && SKIPPED_FAR_RE.test(args[0])) { skipped++; return }
     original.apply(console, args)
   }
+  const readCallback = (offset: number, size: number): Uint8Array => (input as ChunkReader).read(offset, size)
+  const endSharing = shareOpening(WEBIFC.IfcAPI, input instanceof Uint8Array ? input : readCallback)
   console.warn = watch(warn)
   console.log = watch(info)
   const undrawn = watchUndrawn()
   try {
     const source = input instanceof Uint8Array
       ? { bytes: input }
-      : { readFromCallback: true, readCallback: (offset: number, size: number) => input.read(offset, size) }
+      : { readFromCallback: true, readCallback }
     const binary = await importer.process({
       ...source,
       raw: true,   // compressed once, at the end (frag-deflate.ts)
@@ -426,6 +429,7 @@ async function convert(
     for (const m of gate.flush()) post(m)
     return { binary, skipped, undrawn: undrawn.result() }
   } finally {
+    endSharing()
     undrawn.stop()
     console.warn = warn
     console.log = info

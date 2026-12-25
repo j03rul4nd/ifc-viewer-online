@@ -81,6 +81,12 @@ describe('a placement that is taken off', () => {
       expect(await open.runOf(two, id)).toMatchObject({ id: 'A1', elsewhere: true })
       expect(await asked(id)).toMatchObject({ asks: [], clashes: { state: 'not-searched', elsewhere: true, now: 0 }, sure: false })
     }
+    // How they sit today is known: that one is out is said, and not only that the search is of before.
+    const seats = new Map([['A1', { ok: true, say: 'fits' }], ['S1', { ok: false, say: 'moved', by: 3, withId: 'A1' }]]); site.signs = Object.assign(new Map(), { seats }) as never
+    const { readClashes } = await import('../../../components/workspace/sections/round/reads'), found = await open.runOf(two, 'A1')
+    expect(found).toMatchObject({ elsewhere: true, today: [{ ok: true, say: 'fits' }, { ok: false, say: 'moved', by: 3, with: 0 }] })
+    expect(readClashes(two, [found])).toMatchObject({ state: 'old', elsewhere: true, seats: { seats: [{ ok: true }, { say: 'moved' }] } })
+    site.signs = new Map(); expect(readClashes(two, [await open.runOf(two, 'A1')]).seats).toBeUndefined()
     // What that search said of an issue neither.
     expect((await open.roundNow(two, 'A1'))?.proposals).toEqual([])
   })

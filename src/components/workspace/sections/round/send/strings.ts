@@ -9,6 +9,7 @@ import { LANGS } from '../../projects/strings'
 import { sendT, type Tr } from '../../../../../lib/workspace/round-send/strings'
 
 const SHEET = `
+Write your name above to save it.|Escribe tu nombre arriba para guardarlo.|Escriu el teu nom a dalt per desar-ho.|Écrivez votre nom ci-dessus pour l’enregistrer.|Schreiben Sie oben Ihren Namen, um zu speichern.|Scrivi il tuo nome qui sopra per salvarlo.|Escreva o seu nome acima para guardar.|保存するには、上にお名前を入力してください。|请先在上方填写您的姓名再保存。|เขียนชื่อของคุณด้านบนเพื่อบันทึก
 Making the pictures: {{n}} of {{of}}|Haciendo las imágenes: {{n}} de {{of}}|Fent les imatges: {{n}} de {{of}}|Création des images : {{n}} sur {{of}}|Bilder werden erstellt: {{n}} von {{of}}|Creazione delle immagini: {{n}} di {{of}}|A criar as imagens: {{n}} de {{of}}|画像を作成中：{{of}} 件中 {{n}} 件|正在生成图片：第 {{n}} 个，共 {{of}} 个|กำลังสร้างภาพ: {{n}} จาก {{of}}
 1 open issue goes without a picture.|1 incidencia abierta va sin imagen.|1 incidència oberta va sense imatge.|1 problème ouvert est sans image.|1 offenes Issue ist ohne Bild.|1 problema aperto è senza immagine.|1 ocorrência aberta vai sem imagem.|未解決の 1 件には画像がありません。|1 个未解决问题没有图片。|1 ปัญหาที่เปิดอยู่ไม่มีภาพ
 {{n}} open issues go without a picture.|{{n}} incidencias abiertas van sin imagen.|{{n}} incidències obertes van sense imatge.|{{n}} problèmes ouverts sont sans image.|{{n}} offene Issues sind ohne Bild.|{{n}} problemi aperti sono senza immagine.|{{n}} ocorrências abertas vão sem imagem.|未解決の {{n}} 件には画像がありません。|{{n}} 个未解决问题没有图片。|{{n}} ปัญหาที่เปิดอยู่ไม่มีภาพ

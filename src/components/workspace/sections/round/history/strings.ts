@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { LANGS } from '../../projects/strings'
 
 const SHEET = `
+All of it turned {{deg}}|Se giró entera {{deg}}|Es va girar sencera {{deg}}|Tout a tourné de {{deg}}|Alles um {{deg}} gedreht|È ruotata per intero di {{deg}}|Rodou por inteiro {{deg}}|全体が {{deg}} 回転しました|整体旋转了 {{deg}}|หมุนทั้งหมด {{deg}}
 Compare two versions|Comparar dos versiones|Comparar dues versions|Comparer deux versions|Zwei Versionen vergleichen|Confronta due versioni|Comparar duas versões|2 つの版を比較|比较两个版本|เปรียบเทียบสองเวอร์ชัน
 Choose two versions|Elige dos versiones|Tria dues versions|Choisissez deux versions|Wählen Sie zwei Versionen|Scegli due versioni|Escolha duas versões|2 つの版を選んでください|选择两个版本|เลือกสองเวอร์ชัน
 Choose one more|Elige una más|Tria’n una més|Choisissez-en une autre|Wählen Sie noch eine|Scegline un’altra|Escolha mais uma|もう 1 つ選んでください|再选一个|เลือกอีกหนึ่ง
