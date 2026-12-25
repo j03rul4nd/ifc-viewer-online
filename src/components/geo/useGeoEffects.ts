@@ -1,6 +1,6 @@
 // ─── useGeoEffects ────────────────────────────────────────────────────────────
 // The map panel's long-lived subscriptions: the SDK bridge, the scene health
-// feed, adaptive quality, and click-to-inspect / click-to-hide on the canvas.
+// feed and adaptive quality. Pressing the surroundings is in useMapObjects.
 //
 // Mounted once by GeoPanel, whatever face of the panel is showing — and even
 // while the panel is closed, because the SDK drives map mode through here and
@@ -12,7 +12,6 @@ import { detailIsAutomatic, useGeoStore } from '../../stores/geoStore'
 import { useSceneStore } from '../../stores/sceneStore'
 import { useSceneAnchorStore } from '../../stores/sceneAnchorStore'
 import { appBus, MAP_CONSENT_DECLINED } from '../../lib/event-bus'
-import { publishInspectorTarget } from '../../lib/inspector'
 import { consentFromEventPage, emitEmbedEvent, isEmbeddedByOtherSite } from '../../lib/url-params'
 import { modelRegistry } from '../../lib/model-registry'
 import { ensureGeorefExtracted } from '../../lib/geo/geo-extract-runner'
@@ -20,10 +19,8 @@ import { resolvePlacement } from '../../lib/geo/placement'
 import { lowerDetail } from '../../lib/geo/scene-budget'
 import { createAutoLevelJudge } from '../../lib/geo/starting-detail'
 import { FEATURE_KINDS, type FeatureKind } from '../../lib/geo/osm-features'
-import { TOUCH_SLOP_PX } from '../../lib/measure/touch-gesture'
 import type { ViewerAPI } from '../../lib/viewer'
 import type { GeoSystemAPI } from '../../lib/geo/geo-system'
-import { resolveFeatureProvenance, type ProvenanceSource } from '../../lib/geo/provenance'
 import { modelKindsNow, type GeoController } from './useGeoController'
 import { useValidationStore } from '../../stores/validationStore'
 
@@ -328,87 +325,5 @@ export function useGeoEffects(
     return () => { canvas.style.cursor = previous }
   }, [hideMode, viewerApiRef])
 
-  // ── Click the surroundings: inspect, or hide ─────────────────────────────────
-  // The hover tooltip answers "what is that?" for as long as the mouse holds
-  // still; this answers it for as long as you want, in the same panel that
-  // describes an IFC element or a scanned point.
-  //
-  // Capture phase, like the scan's own inspect handler, so identifying a
-  // neighbour never doubles as deselecting your model. Anonymous buildings are
-  // included where the tooltip suppresses them: no name is not the same as
-  // nothing to say, and the height and storeys are what a massing study wants.
-  useEffect(() => {
-    if (mapMode !== 'on' || !buildingsEnabled) return
-    const canvas = viewerApiRef.current?.getCanvas()
-    if (!canvas) return
-
-    let cancelled = false
-    let geo: GeoSystemAPI | null = null
-    void getGeo()?.then((g) => { if (!cancelled) geo = g })
-
-    // A drag also ends in a click: orbiting must not inspect what it stops on.
-    // A finger gets the slack the viewer's own selection gives it (viewer.ts
-    // onPointerUp); held longer it was the menu. A mouse may take its time.
-    let press: { x: number; y: number; at: number; touch: boolean } | null = null
-    const onDown = (e: PointerEvent): void => { press = { x: e.clientX, y: e.clientY, at: e.timeStamp, touch: e.pointerType === 'touch' } }
-
-    const onClick = (e: MouseEvent): void => {
-      if (press && (Math.hypot(e.clientX - press.x, e.clientY - press.y) > (press.touch ? TOUCH_SLOP_PX : 5)
-        || (press.touch && e.timeStamp - press.at > 500))) return
-      // SYNCHRONOUS on purpose: picking inside a promise meant stopPropagation
-      // no longer stopped anything, so the same click also deselected the
-      // model standing behind the building.
-      const feature = geo?.pickContextFeature(e.clientX, e.clientY)
-      if (!feature) return
-      e.stopPropagation()
-
-      if (useGeoStore.getState().hideMode) {
-        useGeoStore.getState().hideFeature({
-          id: feature.id, kind: feature.kind, name: feature.name, label: feature.label,
-        })
-        return
-      }
-
-      // Provenance (D-353): id -> feature -> prov.s -> sources[s]. The source
-      // table lives with the geo system; read defensively so an older system
-      // without it still inspects, just without the Source block.
-      const sources = (geo as (GeoSystemAPI & {
-        getProvenanceSources?: () => readonly ProvenanceSource[]
-      }) | null)?.getProvenanceSources?.() ?? []
-      const provenance = resolveFeatureProvenance(feature, sources) ?? undefined
-
-      // Out to an embedding host too, so a CDE can react to "they clicked the
-      // school next door" the same way it reacts to an element selection.
-      emitEmbedEvent('map-feature-picked', {
-        id: feature.id,
-        name: feature.name,
-        label: feature.label,
-        featureKind: feature.kind,
-        heightM: feature.height?.heightM,
-        heightEstimated: feature.height?.estimated ?? true,
-        sourceId: provenance?.sourceId,
-        provenanceClass: provenance?.cls,
-      })
-      publishInspectorTarget({
-        kind: 'map-feature',
-        id: feature.id,
-        name: feature.name,
-        label: feature.label,
-        featureKind: feature.kind,
-        heightM: feature.height?.heightM,
-        // Estimated far more often than not — the inspector says which, because
-        // an OSM height presented as surveyed is the kind of number that ends
-        // up in someone's shadow study.
-        heightEstimated: feature.height?.estimated,
-        provenance,
-      })
-    }
-    canvas.addEventListener('pointerdown', onDown, true)
-    canvas.addEventListener('click', onClick, true)
-    return () => {
-      cancelled = true
-      canvas.removeEventListener('pointerdown', onDown, true)
-      canvas.removeEventListener('click', onClick, true)
-    }
-  }, [mapMode, buildingsEnabled, viewerApiRef, getGeo])
+  // Pressing the surroundings, to inspect or to hide, lives in useMapObjects.
 }

@@ -407,6 +407,8 @@ export interface ViewerAPI {
   setSelectionSet(groups: ReadonlyMap<string, readonly number[]> | null): void
   /** Drop the selection: its highlight, its box, and the `onSelect(null)` that tells the app. */
   clearSelection(): void
+  /** Who took the last press on the canvas: a tool, the model, or nobody. The model always wins over the map. */
+  lastPress(): Promise<'taken' | 'model' | 'empty'>
   /**
    * Apply category/element visibility.
    * `isolatedElement` (a localId) takes precedence over category/hidden-element rules
@@ -3554,7 +3556,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     if (focused && focused !== document.body && !canvas.contains(focused)) focused.blur?.()
   }
 
+  /** What the last press became, for whoever shares the canvas (the map): a tool's, the model's, or nobody's. */
+  let lastPress: Promise<'taken' | 'model' | 'empty'> = Promise.resolve('taken')
   const onPointerUp = (e: PointerEvent): void => {
+    lastPress = Promise.resolve('taken')
     // Always told, so a finger is never left "down" by one of the returns below.
     const touched = e.pointerType === 'touch' ? touchGesture.up(e) : null
     if (geoPointerSuppressed || floodPointerSuppressed) return   // the map placement editor / the flood probe owns the pointer
@@ -3578,7 +3583,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     aimAt(e)
 
     // ── Element selection ─────────────────────────────────────────────────────
-    void commitSelection()
+    lastPress = commitSelection().then((info) => (info ? 'model' : 'empty'), () => 'empty')
   }
 
   // Double-click: while measuring it finishes a path or an area.
@@ -3651,6 +3656,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // an area when there is enough to finish, and otherwise drops the
   // measurement being drawn. Never the browser's own menu over the canvas.
   const onContextMenu = (e: MouseEvent): void => {
+    lastPress = Promise.resolve('taken')
     if (measureSystem.isActive()) {
       e.preventDefault()
       // A finger held down is aiming. The long press also raises this event,
@@ -3670,7 +3676,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     aimAt(e)
     void (async () => {
       try {
-        const info = await commitSelection(true)
+        const run = commitSelection(true)
+        lastPress = run.then((got) => (got ? 'model' : 'empty'), () => 'empty')
+        const info = await run
         if (info) contextMenuCallback?.({ x: e.clientX, y: e.clientY, info })
         else      contextMenuCallback?.(null)
       } catch (err) {
@@ -3716,6 +3724,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     describeMapHit: (object, faceIndex) => (geoSystemInstance?.isActive() ? geoSystemInstance.describeMapHit(object, faceIndex) : null),
     mapFeatureTriangles: (id) => (geoSystemInstance?.isActive() ? geoSystemInstance.featureTriangles(id) : null),
     mapGroundAt: (x, y) => (geoSystemInstance?.isActive() ? geoSystemInstance.groundHitAt(x, y) : null),
+    mapSnapsNear: (p, reach) => (geoSystemInstance?.isActive() ? geoSystemInstance.objects().snapsNear(p, reach) : []),
   }
   const picker = createScenePicker(pickerDeps)
   // The wheel's picker asks many times a second, so of the map it takes the
@@ -4886,6 +4895,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       selectionSet = groups?.size ? groups : null
       paintSelection()
     },
+
+    lastPress: () => lastPress,
 
     clearSelection() {
       selectRunSeq++
@@ -6549,6 +6560,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           // Map mode decides what mapped context to stand down from these, and
           // one discipline's footprint is not the building's.
           // Only the ones on screen: a file switched off replaces nothing.
+          getModelVolumes: () => self.getLoadedModelIds().filter((id) => !modelHidden.has(id)).flatMap((id) => {
+            const ring = self.getModelFootprint(id), b = self.getModelBounds(id)
+            return ring && ring.length >= 3 && b ? [{ id, ring, low: b.center.y - b.size.y / 2, high: b.center.y + b.size.y / 2 }] : []
+          }),
           getModelFootprints: () => self.getLoadedModelIds().filter((id) => !modelHidden.has(id))
             .map((id) => self.getModelFootprint(id))
             .filter((f): f is Array<{ x: number; z: number }> => f !== null && f.length >= 3),

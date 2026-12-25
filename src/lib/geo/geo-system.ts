@@ -76,6 +76,8 @@ import {
 } from './osm-scene'
 import { streetSurfacesElsewhere } from './street-surface-runner'
 import { describeProfile, summariseProfiles } from './vertical-network'
+import { createMapObjects, type MapObjects, type ModelVolume, type ObjectScene } from './map-object-system'
+import { sourceIdOf } from './feature-audit'
 import {
   buildRoofPropLayer, groundFrameFor, seaDistanceFor,
 } from './osm-scene'
@@ -403,6 +405,8 @@ export interface GeoSystemContext {
   /** False while that model is switched off in the project panel. */
   isModelShown?(modelId: string): boolean
   /** World-space bounds of the active model (viewer.getModelBounds shape). */
+  /** Each model on screen: its plan, and its lowest and highest point (map-object-system). */
+  getModelVolumes?(): ModelVolume[]
   getActiveModelBounds(): {
     center: { x: number; y: number; z: number }
     size: { x: number; y: number; z: number }
@@ -723,6 +727,8 @@ export interface GeoSystemAPI {
    * building has no name.
    */
   pickContextFeature(clientX: number, clientY: number): OsmFeature | null
+  /** Any thing of the map, not only a building: press, outline, measures, distance to the model, export. */
+  objects(): MapObjects
   /**
    * Mapped features the user has struck out BY HAND, as OSM ids.
    *
@@ -1751,6 +1757,22 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   /** A sky is waiting for its shaders (`skyShadersReady`). */
   let skyWarmPending = false
 
+  /** Pressing things of the map (map-object-system); made when first asked for. */
+  let mapObjects: MapObjects | null = null
+  let objectSceneNow: { of: unknown[]; scene: ObjectScene } | null = null
+  function objectScene(): ObjectScene | null {
+    if (!lastPrelude || !lastLayerOpts || !placement || !geoRoot) return null
+    const of = [lastPrelude.features, seededTreePoints, lastLayerOpts, lastLayerOpts.vertical]
+    if (!objectSceneNow || of.some((x, i) => x !== objectSceneNow!.of[i])) {
+      const { features, sources } = sceneProvenance()
+      objectSceneNow = { of, scene: {
+        key: of, features, sources, frame: groundFrameFor(lastLayerOpts), profiles: lastLayerOpts.vertical ?? null,
+        at: { lat: placement.lat, lon: placement.lon },
+      } }
+    }
+    return objectSceneNow.scene
+  }
+
   const raycaster = new THREE.Raycaster()
   const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
 
@@ -2044,6 +2066,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       seededTreePoints = []
       provenanceLegendNow = null
       clearProvenanceOverlay()
+      mapObjects?.dispose()
+      mapObjects = null
+      objectSceneNow = null
       depthRange = null
 
       restoreSnapshot()
@@ -2496,6 +2521,20 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
     pickContextFeature(clientX, clientY) {
       return pickFeatureAt(clientX, clientY, true)
+    },
+
+    objects() {
+      mapObjects ??= createMapObjects({
+        scene: ctx.scene, canvas: ctx.renderer.domElement,
+        camera: () => ctx.getActiveCamera() as THREE.PerspectiveCamera | THREE.OrthographicCamera,
+        root: () => geoRoot,
+        read: objectScene,
+        buildingRoots: () => [buildingsMesh, geoRoot?.getObjectByName('osm-raised-station') ?? null].filter((o): o is THREE.Object3D => !!o?.visible),
+        shown: (f) => layerStats.get(f.kind)?.status === 'ok',
+        under: () => subsurfaceMode !== 'surface',
+        models: () => ctx.getModelVolumes?.() ?? [],
+      })
+      return mapObjects
     },
 
     setHiddenFeatures(ids) {
@@ -3332,6 +3371,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     scheduleModelGround()
     if (verticalOverlayOpts) applyVerticalOverlay()
     if (provenanceOverlayOn) applyProvenanceOverlay()
+    mapObjects?.refresh()
     fitShadowCamera()
     // A different scene deserves a fresh verdict: the old one described the
     // geometry just replaced. Resetting is also what lets adaptive quality take
@@ -3427,7 +3467,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // automatic rule is on — the user turning suppression off to compare the
     // two descriptions is not asking for the block they struck out to return.
     const kept = hiddenFeatureIds.size > 0
-      ? osmFeatures!.filter((f) => !hiddenFeatureIds.has(f.id))
+      // A row of trees or an area of several outlines goes whole, by the id of its element.
+      ? osmFeatures!.filter((f) => !hiddenFeatureIds.has(f.id) && !hiddenFeatureIds.has(sourceIdOf(f.id)))
       : osmFeatures!
     // Measured against the relief of THIS build: the one before stood on another, or on none.
     if (suppressContext && modelParts.length > 0) {

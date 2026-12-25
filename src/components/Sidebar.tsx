@@ -828,14 +828,14 @@ export function mapFeatureOrigin(target: Pick<MapFeatureTarget, 'provenance'>): 
 
 /** Header of a map feature: its name, else what it is; a tree says "tree", never "unnamed building". */
 export function mapFeatureTitle(
-  target: Pick<MapFeatureTarget, 'name' | 'label' | 'featureKind' | 'provenance'>,
+  target: Pick<MapFeatureTarget, 'name' | 'label' | 'featureKind' | 'provenance' | 'typeLabel'>,
 ): { text?: string; key?: 'inspector.map.tree' | 'inspector.map.treeProcedural' | 'inspector.map.unnamed' } {
   if (target.featureKind === 'tree') {
     if (mapFeatureOrigin(target) === 'seeded') return { key: 'inspector.map.treeProcedural' }
     const text = target.name ?? target.label
     return text ? { text } : { key: 'inspector.map.tree' }
   }
-  const text = target.name ?? target.label
+  const text = target.name ?? target.typeLabel ?? target.label
   return text ? { text } : { key: 'inspector.map.unnamed' }
 }
 
@@ -848,7 +848,7 @@ export function MapFeatureBody({ target, onClear }: { target: MapFeatureTarget; 
       badge={target.featureKind}
       // Most OSM buildings carry no name at all. Saying so beats inventing one.
       title={(() => { const h = mapFeatureTitle(target); return h.text ?? t(h.key!) })()}
-      subtitle={target.name && target.label ? target.label : undefined}
+      subtitle={target.name ? target.typeLabel ?? target.label : undefined}
       onClear={onClear}
     >
       <div className="pt-1">
