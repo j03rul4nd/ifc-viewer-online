@@ -88,7 +88,7 @@ const home = (l) => (l === 'en' ? '/' : `/${l}/`)
 export const APP_PARAMS = [
   'accent', 'analysis', 'analytics', 'asbuilt', 'autoframe', 'bg', 'billing', 'bimo3d', 'by', 'camera', 'compare',
   'controls', 'demo', 'drawings', 'embed', 'explore', 'file', 'fill', 'find', 'finish', 'flood', 'frag', 'governor',
-  'grid', 'hide', 'home', 'internal', 'invite', 'isolate', 'lang', 'layers', 'lite', 'look', 'map', 'model', 'moon',
+  'grid', 'hide', 'home', 'internal', 'invite', 'isolate', 'lang', 'layers', 'lite', 'look', 'map', 'tiles', 'model', 'moon',
   'name', 'origin', 'panel', 'panels', 'preview', 'rail', 'ref', 'rule', 'scan', 'scene', 'select', 'shared',
   'sidebar', 'site', 'solar', 'split', 'src', 'stats', 'steel', 'theme', 'toolbar', 'tools', 'tour', 'tree',
   'turntable', 'twin', 'ui', 'url', 'validate', 'view', 'wheel',
