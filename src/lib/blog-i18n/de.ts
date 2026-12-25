@@ -7812,16 +7812,16 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
   },
   {
     date: "2026-10-16",
-    dateModified: "2026-12-24",
+    dateModified: "2026-12-25",
     author: "IFC Viewer Team",
     category: "Werkzeuge & Vergleiche",
     categorySlug: "tools",
     slug: "ifc-quantity-takeoff-online",
     title: "Mengenermittlung aus einem IFC-Modell im Browser: Netto, Brutto und die Bauteile ohne Mengen",
-    seoTitle: "Mengenermittlung aus IFC: kostenlos, mit CSV für Excel",
-    seoDescription: "Mengen aus einer IFC im Browser ermitteln, kostenlos: Bauteile wählen, nach Klasse, Typ oder Geschoss gruppieren, Netto vor Brutto, als CSV für Excel.",
-    excerpt: "Eine IFC-Datei enthält meist eigene Mengen – NetSideArea, GrossVolume, Length –, doch naives Aufsummieren zählt jede Wand doppelt und verschweigt die Bauteile ohne Mengen. So ermitteln Sie die Mengen einer Auswahl, sodass die Summe bepreisbar ist, und erkennen, wann sie es nicht ist.",
-    readTimeMin: 9,
+    seoTitle: "IFC-Mengenermittlung online, kostenlos, je Klasse",
+    seoDescription: "Längen, Flächen und Volumen aus einer IFC im Browser, kostenlos: Summen je Klasse und ein Beispiel, dessen Nettofläche die Türen noch enthält.",
+    excerpt: "Eine IFC enthält meist eigene Mengen. So summieren Sie sie im Browser, mit einem Beispiel zum Nachrechnen, dessen Nettofläche die Türen noch enthält.",
+    readTimeMin: 6,
     keywords: [
       "IFC Mengenermittlung",
       "Mengenermittlung online",
@@ -7840,20 +7840,20 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
     ],
     faqs: [
       {
-        q: "Kann ich eine Mengenermittlung aus einer IFC ohne Revit, Navisworks oder eine Kalkulationssoftware durchführen?",
-        a: "Ja, für die Mengen, die die IFC bereits enthält. Wählen Sie die Bauteile in IFC Viewer Online aus, öffnen Sie Messen und starten Sie die Mengenermittlung: Sie summiert die IfcElementQuantity-Werte (die Qto_-Sets) je Klasse, Typ oder Geschoss und exportiert eine CSV-Datei. Es wird nichts hochgeladen; das Modell wird in Ihrem Browser gelesen.",
+        q: "Kann ich Mengen aus einer IFC ohne Revit oder Kalkulationsprogramm ermitteln?",
+        a: "Ja, für die Mengen, die schon in der IFC stehen. Öffnen Sie die Datei in IFC Viewer Online, gehen Sie auf den Reiter „Mengen“ und berechnen Sie sie: Sie erhalten die Summen je Klasse. Die Datei wird in Ihrem Browser gelesen und nicht hochgeladen, außer Sie entscheiden sich dafür.",
       },
       {
-        q: "Warum fallen meine Flächensummen aus der IFC doppelt so groß aus wie erwartet?",
-        a: "Weil eine Wand typischerweise NetSideArea und GrossSideArea trägt, oft noch weitere Flächen. Wer jede Area-Menge aufsummiert, zählt dieselbe Wand mehrfach. Eine korrekte Mengenermittlung nimmt pro Bauteil und Art einen Wert, Netto vor Brutto, und nennt den verwendeten.",
+        q: "Kann ich die Mengen nach Excel exportieren?",
+        a: "Der Reiter „Mengen“ hat keinen Export. Für die Zeilen, die Sie im Modellbaum auswählen, können Sie im Bereich zum Messen eine CSV herunterladen. Die Stahlmengen gibt es als CSV oder Excel-Datei.",
       },
       {
-        q: "Was ist, wenn einzelne Bauteile keine Mengen haben?",
-        a: "Dann fehlen sie in der Summe, und das Ergebnis ist unvollständig. Die Mengenermittlung zeigt die Abdeckung je Spalte (zum Beispiel haben 28 von 40 Wänden ein Volumen) und wie viele Bauteile gar keine Mengen tragen, sodass eine Teilsumme nie als vollständige durchgeht. Die Lösung: die IFC mit eingeschalteten Basismengen neu exportieren.",
+        q: "Ist NetSideArea immer die Nettofläche?",
+        a: "Sie sollte es sein, aber das hängt vom Programm ab, das die Datei geschrieben hat. In unserem Beispiel enthält sie noch die Türöffnungen. Multiplizieren Sie Länge und Höhe einer Wand mit Tür: Kommt dieselbe Zahl heraus, ist die Öffnung nicht abgezogen.",
       },
       {
-        q: "Ersetzt eine Mengenermittlung im Browser den Kostenplaner?",
-        a: "Nein. Sie ist eine schnelle, nachprüfbare Zählung dessen, was das Modell aussagt. Messregeln (NRM, CESMM, örtliche Normen), Abzüge, Verschnittzuschläge und Preisbildung bleiben Fachaufgabe; die Mengenermittlung liefert dafür eine saubere Ausgangstabelle.",
+        q: "Was ist, wenn einige Bauteile keine Mengen haben?",
+        a: "Sie werden gezählt, tragen aber nichts zu den Summen bei. Die Regel für fehlende Mengen findet solche Wände, Decken, Träger und Stützen. Exportieren Sie die IFC dann mit eingeschalteten Basismengen neu.",
       },
     ],
     references: [
@@ -7875,45 +7875,43 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       { id: "archicad-qto", title: "Data Conversion for IFC Export", source: "Graphisoft · Archicad 30 Help", url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html", note: "Was „IFC Base Quantities“ je Bauteilart exportiert." },
     ],
     content: [
-      { type: "p", text: "Öffnen Sie die IFC im Browser, wählen Sie die Bauteile aus und starten Sie die Mengenermittlung im Messen-Bereich. Sie erhalten Anzahl, Länge, Fläche, Volumen und Gewicht, soweit die Datei sie enthält, als Tabelle zum Kopieren nach Excel oder als CSV. Das ist kostenlos." },
-      {
-        type: "p",
-        text: "Jemand fragt: „Wie viele Quadratmeter Trennwand gibt es in Ebene 2?“ – und das Modell liegt direkt vor Ihnen. Die meisten IFC-Exporte enthalten die Antwort bereits: Jede Wand, Decke und jeder Träger kann ein IfcElementQuantity mit Längen, Flächen, Volumen und Gewichten tragen, geschrieben von der Autorensoftware beim Export. Das Problem ist nicht, eine Zahl zu bekommen, sondern eine, die weder doppelt gezählt noch stillschweigend unvollständig ist.",
-      },
+      { type: "p", text: "Öffnen Sie die IFC im Browser, gehen Sie im rechten Bereich auf den Reiter „Mengen“ und klicken Sie auf „Mengen berechnen“. Sie sehen je Klasse die Anzahl der Bauteile und die Summe jeder Menge, die in der Datei steht: Längen, Flächen und Volumen. Das ist kostenlos." },
+      { type: "p", text: "Der Reiter summiert das ganze Modell. Er teilt die Summen nicht nach Geschoss oder Typ auf und hat keinen Export. Weiter unten steht, was Sie dafür nutzen können." },
       {
         type: "takeaways",
         items: [
-          "Wählen Sie aus, was gezählt werden soll – per Klick, per Rahmen, nach Typ oder nach Geschoss – und starten Sie die Mengenermittlung im Messen-Panel.",
-          "Ein Wert pro Bauteil und Art, Netto vor Brutto: NetSideArea hat Vorrang vor GrossSideArea, NetVolume vor GrossVolume. Die Spalte zeigt, welcher Wert verwendet wurde.",
-          "Die Abdeckung gehört zur Antwort. „28/40“ neben einem Volumen bedeutet, dass zwölf Bauteile in der Summe fehlen.",
-          "Nach IFC-Klasse, Typ oder Geschoss gruppieren, dann die Tabelle in eine Tabellenkalkulation kopieren oder als CSV herunterladen.",
-          "Die Mengen stammen aus dem Modell. Sind sie falsch, ist auch die Mengenermittlung getreu falsch – prüfen Sie das Modell zuerst.",
+          "Der Reiter „Mengen“ zeigt Summen je Klasse: Wände, Decken, Türen und so weiter.",
+          "Die Summen sind die Zahlen aus der Datei. Aus den Formen wird nichts gemessen.",
+          "Prüfen Sie eine Nettomenge, bevor Sie sie verwenden: In unserem Beispiel nennt die Datei sie netto, und die Türen sind nicht abgezogen.",
+          "Bauteile ohne Mengen werden gezählt, tragen aber nichts zu den Summen bei.",
         ],
       },
-      {
-        type: "tool-demo",
-        demo: "measure",
-        poster: "blog/images/measure-snap-targets-vertex-edge-face.png",
-        posterAlt: "Messen an einem IFC-Modell mit Einrasten auf Eckpunkte und Kanten in IFC Viewer Online",
-        launchLabel: "Messen starten",
-        actionLabel: "Erneut messen",
-        title: "Ausprobieren: Mengen an einem echten Modell ermitteln",
-        description: "Öffnet eine Beispiel-IFC mit dem Messen-Panel. Wählen Sie ein paar Bauteile (oder ein ganzes Geschoss im Baum) aus und klicken Sie im Panel auf „Mengenermittlung“.",
-        hint: "Wechseln Sie die Gruppierung zwischen Klasse, Typ und Geschoss; die CSV folgt der Gruppierung.",
-      },
       productFilm('film-wukang', 'de'),
-      { type: "h2", text: "Selbst nachprüfen: 16 Wände, 462,32 m²" },
+      { type: "h2", text: "Selbst nachprüfen: 16 Wände, 462,3 m²" },
       {
         type: "p",
         text: [
-          "Bevor Sie einem Werkzeug Ihr eigenes Modell anvertrauen, testen Sie es an einem, dessen Ergebnis Sie von Hand nachrechnen können. Laden Sie den ",
-          { text: "Beispielpavillon, Architekturmodell", href: "https://www.ifcvieweronline.eu/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc" },
-          " herunter, öffnen Sie ihn im Viewer, wählen Sie seine 16 Wände aus und starten Sie die Mengenermittlung. Die Netto-Seitenfläche muss 462,32 m² betragen.",
+          "Probieren Sie es zuerst mit einem Modell, dessen Ergebnis Sie von Hand nachrechnen können. ",
+          {
+            text: "Öffnen Sie den Beispielpavillon",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2FBCN-IVO-ZZ-XX-M3-A-0001.ifc&name=BCN-IVO-ZZ-XX-M3-A-0001.ifc",
+          },
+          " oder ",
+          { text: "laden Sie die Datei herunter", href: "https://www.ifcvieweronline.eu/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc" },
+          ".",
+        ],
+      },
+      {
+        type: "ol",
+        items: [
+          "Öffnen Sie im rechten Bereich den Reiter „Mengen“.",
+          "Klicken Sie auf „Mengen berechnen“.",
+          "Suchen Sie Walls (Wände): 16 Bauteile, NetSideArea 462,3 m², NetVolume 92,5 m³ und Length 204,8 m.",
         ],
       },
       {
         type: "table",
-        headers: ["Wände", "Anzahl", "Länge (m)", "Netto-Seitenfläche (m²)"],
+        headers: ["Wände", "Anzahl", "Länge (m)", "Fläche in der Datei (m²)"],
         rows: [
           ["Kern, lange Seiten: 7,6 × 3,9 m", "6", "45,6", "177,84"],
           ["Kern, kurze Seiten: 7,2 × 3,9 m", "6", "43,2", "168,48"],
@@ -7921,9 +7919,12 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           ["Attika, kurze Seiten: 21,6 × 1,0 m", "2", "43,2", "43,20"],
           ["Summe", "16", "204,8", "462,32"],
         ],
-        caption: "Diese Wände haben keine Öffnungen. Die Fläche ist also Länge mal Höhe, und Sie können sie selbst addieren. Die Werte stehen in der Datei; das Skript ist scripts/blog/takeoff-example.ts.",
+        caption: "In dieser Datei ist die Fläche jeder Wand Länge mal Höhe. Sie können sie also selbst addieren.",
       },
-      { type: "p", text: "Dieselbe Zeile sollte 204,8 m Länge und 92,46 m³ Volumen zeigen, mit allen 16 Wänden erfasst. Kommt weniger heraus, fehlt eine Wand in Ihrer Auswahl." },
+      { type: "h2", text: "Die Datei sagt netto, aber die Türen sind noch enthalten" },
+      { type: "p", text: "Die Datei gibt 462,32 m² als NetSideArea an, also als Netto-Seitenfläche. Drei dieser 16 Wände haben aber eine Tür, eine je Geschoss, in einer Öffnung von 1,2 × 2,4 m. Wir haben die Form der Wände mit ausgeschnittenen Öffnungen gemessen: 453,68 m². Der Unterschied beträgt 8,64 m², genau die drei Öffnungen." },
+      { type: "p", text: "Beim Volumen ist es genauso: Die Datei gibt 92,46 m³ als NetVolume an, die Formen ergeben 90,74 m³. Der Viewer zeigt, was in der Datei steht, und vergleicht es nicht mit der Form. Dieses Beispiel haben wir selbst erstellt, der Fehler ist also unserer. Vorkommen kann er aber in Dateien aus jedem Programm." },
+      { type: "p", text: "Um zu sehen, wie es in Ihrem Modell ist, nehmen Sie eine Wand mit Tür oder Fenster und multiplizieren Länge und Höhe. Ergibt das genau NetSideArea, sind die Öffnungen nicht abgezogen." },
       { type: "h2", text: "Woher die Mengen in einer IFC stammen" },
       {
         type: "p",
@@ -7947,33 +7948,13 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           ".",
         ],
       },
-      {
-        type: "table",
-        headers: ["Bauteil", "Typische Mengen", "Welche die Mengenermittlung verwendet"],
-        rows: [
-          [
-            "Wand",
-            "Length, Height, Width, NetSideArea, GrossSideArea, NetVolume, GrossVolume",
-            "Length; NetSideArea; NetVolume",
-          ],
-          [
-            "Decke",
-            "Width, Perimeter, NetArea, GrossArea, NetVolume, GrossVolume",
-            "Perimeter; NetArea; NetVolume",
-          ],
-          [
-            "Träger / Stütze",
-            "Length, CrossSectionArea, OuterSurfaceArea, NetVolume, NetWeight",
-            "Length; OuterSurfaceArea; NetVolume; NetWeight",
-          ],
-          [
-            "Kanal- / Rohrsegment",
-            "Length, OuterSurfaceArea, GrossWeight",
-            "Length; OuterSurfaceArea; GrossWeight",
-          ],
-          ["Tür / Fenster", "Width, Height, Area", "Area (und die Anzahl)"],
-        ],
-      },
+      { type: "table", headers: ["Bauteil", "Typische Mengen"], rows: [
+        ["Wand", "Length, Height, Width, NetSideArea, GrossSideArea, NetVolume, GrossVolume"],
+        ["Decke", "Width, Perimeter, NetArea, GrossArea, NetVolume, GrossVolume"],
+        ["Träger / Stütze", "Length, CrossSectionArea, OuterSurfaceArea, NetVolume, NetWeight"],
+        ["Kanal- / Rohrsegment", "Length, OuterSurfaceArea, GrossWeight"],
+        ["Tür / Fenster", "Width, Height, Area"],
+      ] },
       { type: "h2", text: "Die Falle der Doppelzählung" },
       {
         type: "p",
@@ -7990,63 +7971,52 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         sizes: '(max-width: 860px) 100vw, 820px',
         credit: "IFC: S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien, doi:10.48436/wzp90-dmf60 (CC BY 4.0)",
       },
-      {
-        type: "p",
-        text: "Die Regel der Mengenermittlung ist einfach und steht in der Tabelle: Jedes Bauteil liefert pro Art (Anzahl, Länge, Fläche, Volumen, Gewicht) einen Wert, entnommen aus einer Prioritätenliste, die Netto vor Brutto setzt. Fahren Sie mit der Maus über eine Summe, um zu sehen, aus welchen Mengennamen sie stammt; wenn ein Kalkulator brutto bepreist, vermerkt die CSV das pro Zeile.",
-      },
+      { type: "p", text: "Der Reiter „Mengen“ zeigt jeden Namen in einer eigenen Zeile, addiert also nie netto und brutto. Entscheiden Sie, was Sie brauchen, und nehmen Sie nur diese Zeile." },
       {
         type: "callout",
         variant: "tip",
-        text: "Auch Einheiten werden nicht vermischt. Meldet ein Bauteil sein Volumen in m³ und ein anderes in einer anderen Einheit, steht in der Zelle „gemischte Einheiten“, statt sie zu addieren – dieses Modell muss korrigiert werden, bevor seine Zahlen irgendwohin weitergegeben werden.",
+        text: "Der Reiter schreibt m, m² und m³ neben die Zahlen, ohne sie umzurechnen. Ist das Modell in Fuß oder Millimetern, prüfen Sie die Einheiten der Datei, bevor Sie eine Summe verwenden.",
       },
-      { type: "h2", text: "Abdeckung: die Zahl neben der Zahl" },
+      { type: "h2", text: "Bauteile ohne Mengen" },
+      { type: "p", text: "Der schlimmste Fehler ist der, den man nicht sieht. Haben zwölf von vierzig Wänden keine Mengen, zeigt der Reiter trotzdem 40 Wände, und die Fläche ist die der anderen achtundzwanzig. Eine Warnung gibt es nicht." },
       {
         type: "p",
-        text: "Der teuerste Fehler einer Mengenermittlung ist nicht ein falscher Wert, sondern ein fehlender. Zwölf Wände aus einem verknüpften Modell, das ohne Basismengen exportiert wurde, tauchen in einer Summe schlicht nicht auf, und nichts an der Gesamtsumme wirkt verdächtig.",
+        text: [
+          "Um sie zu finden, schalten Sie in der Validierung die Regel ",
+          { text: "fehlende Mengen", href: "https://www.ifcvieweronline.eu/de/fix/lod-quantity-missing/" },
+          " ein. Sie ist standardmäßig aus und listet Wände, Decken, Träger und Stützen ganz ohne Mengen auf. Beheben lässt es sich, indem Sie die IFC mit eingeschalteten Basismengen neu exportieren.",
+        ],
       },
-      {
-        type: "p",
-        text: "Deshalb trägt jede Summe ihre Abdeckung. Ein kleines Sternchen markiert eine Spalte, in der nicht jedes Bauteil der Gruppe die Menge hatte, der Tooltip sagt „28 von 40 Bauteilen haben sie“, und eine Zeile unter der Tabelle zählt die Bauteile, die gar keine Mengen tragen. Die CSV exportiert die Abdeckung als eigene Spalte, sodass auch der Empfänger der Datei sie sieht.",
-      },
+      { type: "h2", text: "Nach Geschoss, Typ oder Bauteil" },
+      { type: "p", text: "Der Reiter „Mengen“ teilt die Summen nicht auf. Je nach Bedarf haben Sie diese Möglichkeiten:" },
       {
         type: "ul",
         items: [
-          "Abdeckung 40/40 – die Summe ist die vollständige Antwort des Modells für diese Gruppe.",
-          "Abdeckung unter der Anzahl – manche Bauteile haben die Menge, andere nicht. Meist ein gemischter Export (zwei Programme, zwei Einstellungen).",
-          "Überhaupt keine Mengen – mit eingeschalteten Basismengen neu exportieren oder diese Bauteile mit den Flächen- und Abstandswerkzeugen von Hand messen.",
+          "Mehrere Bauteile oder ein Geschoss: Wählen Sie sie im Modellbaum, mit Strg oder Umschalt für mehrere Zeilen, oder klicken Sie das Geschoss an. Öffnen Sie den Bereich zum Messen und klicken Sie auf „N Elemente ermitteln“. Das Ergebnis lässt sich nach Klasse, Typ oder Geschoss gruppieren, kopieren oder als CSV herunterladen.",
+          "Stahl: Öffnen Sie „Werkzeuge“ und wählen Sie „Stahlmengen“. Sie erhalten Anzahl, Länge und Gewicht je Profil, mit CSV und Excel.",
+          "Jede andere Aufteilung: Nutzen Sie ein Skript oder ein Kalkulationsprogramm.",
         ],
-      },
-      { type: "h2", text: "Gruppierung: Klasse, Typ oder Geschoss" },
-      {
-        type: "p",
-        text: "Dieselbe Auswahl liest sich je nach Frage anders. Nach IFC-Klasse beantwortet sie „wie viel Wand, Decke und Träger?“; nach Typ „wie viele Meter W-200 gegenüber W-100?“, worauf ein Leistungsverzeichnis bepreist wird; nach Geschoss „was liegt in Ebene 2?“, wonach die Baustelle ihre Arbeiten ablaufplant. Wechseln Sie die Gruppierung, und Tabelle und CSV folgen.",
       },
       {
         type: "p",
         text: [
-          "Die richtigen Bauteile zu wählen, ist die halbe Arbeit. Wählen Sie nach Typ oder Geschoss im Modellbaum oder nach Klasse über eine Suche. Wenn die Klassen selbst falsch sind – Wände, die als IfcBuildingElementProxy exportiert wurden –, deckt die Gruppierung das sofort auf; ",
-          { text: "häufige Fehler in IFC-Modellen", to: "common-ifc-model-errors" },
-          " erklärt, warum das passiert und wie man es im Export behebt.",
+          "Die Anleitung zum ",
+          { text: "Stahlgewicht aus einer IFC", to: "steel-tonnage-from-ifc-model" },
+          " behandelt den zweiten Fall, und ",
+          { text: "Eigenschaftssätze mit Python lesen", to: "read-ifc-property-sets-python" },
+          " ist ein Einstieg für den dritten. Fehlen Wände in ihrer Klasse, helfen die ",
+          { text: "häufigen Fehler in IFC-Modellen", to: "common-ifc-model-errors" },
+          ".",
         ],
       },
       { type: "h2", text: "Von der Tabelle zur Kalkulation" },
       {
         type: "ol",
         items: [
-          "Zuerst validieren. Ein Modell mit falschen Einheiten oder Proxys überall liefert eine präzise wirkende, aber falsche Tabelle.",
-          "Den Umfang wählen – ein Geschoss, einen Typ, ein Gewerk – und die Mengenermittlung starten.",
-          "Die Abdeckung prüfen. Alles unter voller Abdeckung braucht eine Entscheidung: neu exportieren, von Hand messen oder den Ausschluss vermerken.",
-          "Kopieren (in Excel oder Sheets wird es als Spalten eingefügt) oder die CSV herunterladen. In Regionen, in denen Dezimalzahlen mit Komma geschrieben werden, verwendet die CSV ein Semikolon, damit die Zahlen als Zahlen geöffnet werden.",
-          "Messregeln, Verschnitt und Preise im Kalkulationsprogramm anwenden. Die Modellmenge ist der Anfang des Leistungsverzeichnisses, nicht das Verzeichnis selbst.",
-        ],
-      },
-      {
-        type: "callout",
-        variant: "info",
-        text: [
-          "Eine Mengenermittlung aus dem Modell ist nur so gut wie das Modell. Bevor Sie Summen an irgendjemanden weitergeben, ",
-          { text: "validieren Sie die IFC", to: "how-to-validate-ifc-file" },
-          " – Einheiten, Klassen und fehlende Mengen sind das Erste, was diese Prüfung findet.",
+          "Validieren Sie die Datei und suchen Sie Bauteile ohne Mengen.",
+          "Berechnen Sie die Summen und prüfen Sie eine Wand von Hand, netto gegen brutto.",
+          "Notieren Sie zu jeder Summe, welche Menge es ist und aus welcher Dateiversion sie stammt.",
+          "Wenden Sie Aufmaßregeln, Verschnitt und Preise im Kalkulationsprogramm an. Das Modell liefert die Ausgangsmenge, nicht das Leistungsverzeichnis.",
         ],
       },
     ],
@@ -8350,7 +8320,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Ist das Ding als Bauteil mit Basismengen modelliert – eine Decke, ein Fundament, ein Träger –, wählen Sie es aus und ermitteln sein NetVolume; es ist exakt und berücksichtigt Öffnungen bereits. ",
+          "Ist das Ding als Bauteil mit Basismengen modelliert – eine Decke, ein Fundament, ein Träger –, wählen Sie es aus und ermitteln sein NetVolume; Öffnungen sollten darin schon abgezogen sein, aber prüfen Sie es zuerst an einem Bauteil: Nicht jedes Programm macht das. ",
           { text: "Mengenermittlung aus einem IFC-Modell", to: "ifc-quantity-takeoff-online" },
           " erklärt, wie. Fläche × Höhe ist für alles andere:",
         ],
@@ -12610,7 +12580,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Auch die Statuscodes haben sich 2021 geändert. S4 ist jetzt die Prüfung, bevor der federführende Auftragnehmer das Modell freigibt, und der neue S5 ist die Prüfung durch den Auftraggeber. S6, S7, CR und die B-Codes entfallen, und die A-Codes legt jedes Projekt selbst fest ",
+          "Auch die Statuscodes haben sich 2021 geändert. S4 ist jetzt die Prüfung, bevor der federführende Auftragnehmer das Modell freigibt, und der neue S5 ist die Prüfung durch den Auftraggeber. S6, S7 und CR entfallen, die B-Codes gelten als veraltet, und die A-Codes legt jedes Projekt selbst fest ",
           { cite: "uk-guidance-2" },
           ".",
         ],
@@ -17523,7 +17493,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         rows: [
           ["Wohnturm", "3,4 MB", "1,834", "22,294"],
           ["Hotel Vela, Architektur", "5,2 MB", "1,107", "85,312"],
-          ["Wohnhaus in Wien", "13,3 MB", "2,800", "288,831"],
+          ["Wohnhaus in Wien", "13,51 MB", "2,800", "288,831"],
         ],
       },
       { type: "h2", text: "Was wir in unserem Viewer gemessen haben" },
@@ -18545,7 +18515,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         text: [
           "Manchmal. IFC4 hat eine kompakte Schreibweise für Netze eingeführt: eine Liste von Punkten und Flächen, die per Nummer darauf verweisen ",
           { cite: "tessellated" },
-          ". IFC2x3 muss eine solche Form Fläche für Fläche ausschreiben. Ein Modell voller vernetzter Objekte kann davon profitieren, eines aus einfachen Wänden und Decken viel weniger. Wir haben kein Modell in beiden Fassungen gemessen und nennen deshalb keine Zahl. Es ist ein neuer Export, keine Kompression, und der Empfänger muss IFC4 annehmen: siehe ",
+          ". IFC2x3 muss eine solche Form Fläche für Fläche ausschreiben. Ein Modell voller vernetzter Objekte kann davon profitieren, eines aus einfachen Wänden und Decken viel weniger. Einen Pflanzkübel mit 1.516 Dreiecken haben wir in beiden Fassungen geschrieben: 183 KB in IFC2x3 und 89 KB in IFC4. Diese Datei besteht nur aus Netz; ein ganzes Gebäude haben wir nicht gemessen. Es ist ein neuer Export, keine Kompression, und der Empfänger muss IFC4 annehmen: siehe ",
           { text: "IFC2x3 vs. IFC4", to: "ifc2x3-vs-ifc4" },
           ".",
         ],
@@ -24796,7 +24766,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-41.html",
       },
     ],
-    dateModified: "2026-12-24",
+    dateModified: "2026-12-25",
     content: [
       { type: "p", text: "Etwas in der IFC stimmt nicht, oder jemand hat sie zurückgeschickt. Suchen Sie in der Tabelle, was Sie sehen. Zu jedem Fehler folgen die Prüfung, die Behebung und, soweit vorhanden, eine Beispieldatei, die sich mit einem Klick öffnet." },
       {
@@ -24816,7 +24786,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         rows: [
           ["Die Datei lässt sich nicht öffnen", "1. Beschädigte oder unvollständige Datei", "Findet ihn nicht"],
           ["Der Modellbaum ist voll, die Ansicht leer", "2. Elemente ohne 3D-Form", "Findet ihn, standardmäßig aktiv"],
-          ["Beim Filtern nach Geschoss verschwinden Elemente", "3. Elemente außerhalb der Geschosse", "Findet ihn, standardmäßig aktiv"],
+          ["Beim Filtern nach Geschoss verschwinden Elemente", "3. Defekte Hierarchie oder Elemente außerhalb der Geschosse", "Findet ihn, standardmäßig aktiv"],
           ["Ein Kommentar öffnet das falsche Element", "4. Zwei Elemente mit derselben GUID", "Findet ihn, standardmäßig aktiv"],
           ["3D stimmt, die Mengen je Geschoss nicht", "5. Elemente im falschen Geschoss", "Findet ihn nicht"],
           ["Das Modell liegt weit weg oder passt nicht zu den anderen", "6. Koordinaten weit vom Ursprung", "Findet ihn, standardmäßig aktiv"],
@@ -24868,8 +24838,21 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           " trennt sie Schritt für Schritt.",
         ],
       },
-      { type: "h2", text: "3. Elemente außerhalb der Geschosse" },
-      { type: "p", text: "Sie sind vorhanden, aber die Datei sagt nicht, in welchem Geschoss. In den Mengen je Geschoss und in Geschossfiltern fehlen sie." },
+      { type: "h2", text: "3. Defekte Hierarchie oder Elemente außerhalb der Geschosse" },
+      { type: "p", text: "Eine IFC ist wie ein Baum aufgebaut: Das Projekt enthält das Grundstück, dieses das Gebäude, das Gebäude seine Geschosse und jedes Geschoss seine Elemente. Ist eine Verknüpfung falsch, kann ein ganzes Geschoss am falschen Platz hängen." },
+      {
+        type: "p",
+        text: [
+          "Drei Regeln prüfen die Verknüpfungen, und alle drei sind standardmäßig aktiv: ",
+          { text: "räumliche Hierarchie", href: "https://www.ifcvieweronline.eu/de/fix/spatial-hierarchy/" },
+          " für ein Geschoss oder Gebäude, das an der falschen Stelle hängt; ",
+          { text: "defekte Aggregation", href: "https://www.ifcvieweronline.eu/de/fix/broken-aggregate/" },
+          " für eine Verknüpfung zu etwas, das nicht in der Datei steht; und ",
+          { text: "Zirkelbezug", href: "https://www.ifcvieweronline.eu/de/fix/circular-reference/" },
+          " für ein Element, das am Ende in sich selbst liegt.",
+        ],
+      },
+      { type: "p", text: "Der andere Fall ist das lose Element. Es ist vorhanden, aber die Datei sagt nicht, in welchem Geschoss. Deshalb fehlt es in den Mengen je Geschoss und in Geschossfiltern." },
       {
         type: "p",
         text: [

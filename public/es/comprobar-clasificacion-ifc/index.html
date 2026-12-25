@@ -129,7 +129,7 @@
           "name": "¿Cómo compruebo la clasificación de un modelo IFC?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Abre el IFC en IFC Viewer Online y elige el perfil «Cumplimiento ISO 19650» o «Coordinación BIM» en el panel de validación. Las reglas por defecto no avisan de los códigos que faltan. Obtienes una fila por cada elemento sin código y puedes verlo en 3D. Para exigir un sistema o un código por tipo de elemento, carga un archivo IDS."
+            "text": "Abre el IFC en IFC Viewer Online y elige el perfil «Cumplimiento ISO 19650» o «Coordinación BIM» en el panel de validación, y pulsa «Validar». Las reglas por defecto no avisan de los códigos que faltan. Obtienes una fila por cada elemento sin código y puedes verlo en 3D. Para exigir un sistema o un código por tipo de elemento, carga un archivo IDS."
           }
         },
         {
@@ -528,7 +528,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>Cómo comprobarla, paso a paso</h2>
         <ol class="steps">
           <li><b>Abre el archivo</b>Arrastra el .ifc a la página. La comprobación se hace en tu navegador.</li>
-          <li><b>Activa la comprobación</b>En el panel de validación, elige el perfil «Cumplimiento ISO 19650». Con las reglas por defecto no se avisa de los códigos que faltan.</li>
+          <li><b>Activa la comprobación</b>En el panel de validación, elige el perfil «Cumplimiento ISO 19650» y pulsa «Validar». Con las reglas por defecto no se avisa de los códigos que faltan.</li>
           <li><b>Lee la lista</b>Cada elemento sin código tiene su fila. Haz clic para verlo en 3D o exporta la lista en BCF o CSV.</li>
         </ol>
         <h2>Qué cuenta como clasificado</h2>
@@ -564,7 +564,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="section">
       <div class="container try">
         <h2>Compruébalo tú</h2>
-        <p><a href="../../es/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fsteel-hall.ifc&amp;name=steel-hall.ifc">Abre nuestra nave de acero</a> y elige el perfil ISO 19650. La lista debe mostrar 158 elementos sin código: 104 IfcMember, 18 IfcBeam, 18 IfcColumn y 18 IfcPlate. También puedes <a href="/samples/ifc/steel-hall.ifc">descargar el archivo</a> y probarlo en otro programa.</p>
+        <p><a href="../../es/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fsteel-hall.ifc&amp;name=steel-hall.ifc">Abre nuestra nave de acero</a>, elige el perfil ISO 19650 y pulsa «Validar». La lista debe mostrar 158 elementos sin código: 104 IfcMember, 18 IfcBeam, 18 IfcColumn y 18 IfcPlate. También puedes <a href="/samples/ifc/steel-hall.ifc">descargar el archivo</a> y probarlo en otro programa.</p>
         <p><a href="../../es/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fmodels%2Fhotel-vela%2FBCN-IVO-ZZ-XX-M3-A-0002.ifc&amp;name=BCN-IVO-ZZ-XX-M3-A-0002.ifc">Abre nuestro hotel</a> (5,2 MB) y carga <a href="/samples/ids/elements-are-classified.ids">este archivo IDS</a>. Los 274 muros pasan y los 54 muebles fallan. El archivo pide nuestro sistema interno: cambia ese nombre por el de tu proyecto, escrito igual que en tu IFC.</p>
         <figure>
           <picture><source type="image/webp" srcset="/images/landings/clasificacion-ifc-ids-mobiliario-sin-codigo-800.webp 800w, /images/landings/clasificacion-ifc-ids-mobiliario-sin-codigo-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/clasificacion-ifc-ids-mobiliario-sin-codigo.jpg" width="1600" height="900" alt="Torre de hotel dibujada desde su IFC, con los muros en verde azulado y los muebles en naranja: 274 muros tienen código de clasificación y 54 muebles no" loading="lazy" decoding="async" /></picture>
@@ -580,7 +580,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">Preguntas</p>
         <h2>Preguntas frecuentes</h2><br/>
         <div class="faq">
-          <div><h3>¿Cómo compruebo la clasificación de un modelo IFC?</h3><p>Abre el IFC en IFC Viewer Online y elige el perfil «Cumplimiento ISO 19650» o «Coordinación BIM» en el panel de validación. Las reglas por defecto no avisan de los códigos que faltan. Obtienes una fila por cada elemento sin código y puedes verlo en 3D. Para exigir un sistema o un código por tipo de elemento, carga un archivo IDS.</p></div>
+          <div><h3>¿Cómo compruebo la clasificación de un modelo IFC?</h3><p>Abre el IFC en IFC Viewer Online y elige el perfil «Cumplimiento ISO 19650» o «Coordinación BIM» en el panel de validación, y pulsa «Validar». Las reglas por defecto no avisan de los códigos que faltan. Obtienes una fila por cada elemento sin código y puedes verlo en 3D. Para exigir un sistema o un código por tipo de elemento, carga un archivo IDS.</p></div>
           <div><h3>¿Qué sistemas de clasificación admite?</h3><p>Cualquiera guardado en el archivo como IfcClassification / IfcClassificationReference: Uniclass 2015, OmniClass, CCS, NL-SfB, CoClass, MasterFormat o el tuyo. La comprobación integrada acepta un código de cualquiera de ellos. Para aceptar solo uno, carga un archivo IDS que lo nombre igual que tu IFC.</p></div>
           <div><h3>¿También valida conjuntos de propiedades?</h3><p>Sí. Los valores vacíos se avisan por defecto. Los conjuntos estándar que faltan se avisan con el perfil «LOD 300 Design». Un archivo IDS puede exigir propiedades, tipos de dato y valores concretos.</p></div>
           <div><h3>¿Se sube el modelo?</h3><p>No. La comprobación se ejecuta en tu navegador con WebAssembly; el IFC no sale de tu ordenador. Gratis para cualquier uso, sin cuenta.</p></div>

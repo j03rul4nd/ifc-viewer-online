@@ -7792,16 +7792,16 @@ export const BLOG_POSTS_PT: BlogPost[] = [
   },
   {
     date: "2026-10-16",
-    dateModified: "2026-12-24",
+    dateModified: "2026-12-25",
     author: "IFC Viewer Team",
     category: "Ferramentas e comparativos",
     categorySlug: "tools",
     slug: "ifc-quantity-takeoff-online",
     title: "Medição de quantidades em um modelo IFC, no navegador: líquido, bruto e os elementos sem quantidades",
-    seoTitle: "Quantitativos de IFC online e grátis, CSV para Excel",
-    seoDescription: "Levante quantitativos de um IFC no navegador, grátis: selecione elementos, agrupe por classe, tipo ou pavimento, líquido antes do bruto, e exporte em CSV.",
-    excerpt: "Um IFC normalmente traz as próprias quantidades — NetSideArea, GrossVolume, Length — mas somá-las sem critério conta cada parede duas vezes e esconde os elementos que não têm nenhuma. Como medir uma seleção para obter um total que você possa orçar e como perceber quando ele não é confiável.",
-    readTimeMin: 9,
+    seoTitle: "Quantitativos de IFC online e grátis, por classe",
+    seoDescription: "Comprimentos, áreas e volumes de um IFC no navegador, grátis: totais por classe e um exemplo cuja área líquida ainda inclui as portas.",
+    excerpt: "Um IFC costuma trazer as próprias quantidades. Como somá-las no navegador, com um exemplo que você pode refazer à mão e cuja área líquida ainda inclui as portas.",
+    readTimeMin: 6,
     keywords: [
       "levantamento de quantitativos IFC",
       "quantitativo BIM online",
@@ -7820,20 +7820,20 @@ export const BLOG_POSTS_PT: BlogPost[] = [
     ],
     faqs: [
       {
-        q: "Posso fazer um levantamento de quantidades de um IFC sem Revit, Navisworks ou um software de orçamento?",
-        a: "Sim, para as quantidades que o IFC já traz. Selecione os elementos no IFC Viewer Online, abra Medir e execute a medição de quantidades: ela soma os valores de IfcElementQuantity (os conjuntos Qto_) por classe, tipo ou pavimento e exporta um CSV. Nada é enviado; o modelo é lido no seu navegador.",
+        q: "Posso levantar quantitativos de um IFC sem Revit nem programa de orçamento?",
+        a: "Sim, para as quantidades que o IFC já traz. Abra o arquivo no IFC Viewer Online, vá à aba Quantidades e calcule: você obtém os totais por classe. O arquivo é lido no seu navegador e não é enviado, a menos que você escolha.",
       },
       {
-        q: "Por que os totais de área do meu IFC saem o dobro do esperado?",
-        a: "Porque uma parede normalmente traz NetSideArea e GrossSideArea, e muitas vezes várias outras áreas. Somar toda quantidade do tipo Area conta a mesma parede mais de uma vez. Um levantamento correto toma um valor por elemento e por tipo de grandeza, líquido antes de bruto, e informa qual usou.",
+        q: "Posso exportar as quantidades para o Excel?",
+        a: "A aba Quantidades não tem exportação. Das linhas que você selecionar na árvore do modelo, dá para baixar um CSV no painel de medição, e o quantitativo de aço gera um CSV ou um Excel.",
+      },
+      {
+        q: "NetSideArea é sempre a área líquida?",
+        a: "Deveria ser, mas depende do programa que gravou o arquivo. No nosso exemplo, ela ainda inclui os vãos das portas. Multiplique o comprimento pela altura de uma parede com porta: se der o mesmo número, o vão não foi descontado.",
       },
       {
         q: "E se alguns elementos não tiverem quantidades?",
-        a: "Então eles ficam fora da soma e o total é parcial. A medição mostra a cobertura por coluna (por exemplo, 28 de 40 paredes têm volume) e quantos elementos não trazem nenhuma quantidade, para que um total parcial nunca passe por completo. A solução é exportar o IFC com as quantidades base ativadas.",
-      },
-      {
-        q: "Um levantamento no navegador substitui um orçamentista?",
-        a: "Não. É uma contagem rápida e verificável do que o modelo diz. Critérios de medição (NRM, CESMM, normas locais), deduções, fatores de perda e preços continuam sendo trabalho de um profissional; o levantamento entrega a esse trabalho uma tabela de partida limpa.",
+        a: "Eles são contados, mas não somam nada aos totais. A regra de quantidades ausentes encontra paredes, lajes, vigas e pilares assim. Depois, exporte o IFC de novo com as quantidades base ativadas.",
       },
     ],
     references: [
@@ -7855,45 +7855,43 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       { id: "archicad-qto", title: "Data Conversion for IFC Export", source: "Graphisoft · Archicad 30 Help", url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html", note: "O que “IFC Base Quantities” exporta para cada tipo de elemento." },
     ],
     content: [
-      { type: "p", text: "Abra o IFC no navegador, selecione os elementos que quer contar e inicie a medição no painel Medir. Você obtém número, comprimento, área, volume e peso, desde que estejam no arquivo, em uma tabela para copiar para o Excel ou baixar em CSV. É grátis." },
-      {
-        type: "p",
-        text: "Alguém pergunta “quantos metros quadrados de divisória há no pavimento 2?” e o modelo está ali, à mão. A maioria dos IFC exportados já traz a resposta: cada parede, laje e viga pode conter um IfcElementQuantity com comprimentos, áreas, volumes e pesos, gravado pelo software de autoria na exportação. O problema não é obter um número. É obter um número que não esteja contado em dobro nem incompleto sem avisar.",
-      },
+      { type: "p", text: "Abra o IFC no navegador, vá à aba Quantidades do painel direito e clique em “Calcular quantidades”. Você vê, para cada classe, quantos elementos há e o total de cada quantidade gravada no arquivo: comprimentos, áreas e volumes. É grátis." },
+      { type: "p", text: "A aba soma o modelo inteiro. Ela não separa os totais por pavimento nem por tipo e não tem exportação. Mais abaixo está o que usar nesses casos." },
       {
         type: "takeaways",
         items: [
-          "Selecione o que quer contar — por clique, por caixa, por tipo ou por pavimento — e execute a medição de quantidades no painel Medir.",
-          "Um valor por elemento e por grandeza, líquido antes de bruto: NetSideArea prevalece sobre GrossSideArea, NetVolume sobre GrossVolume. A coluna informa qual foi usado.",
-          "A cobertura faz parte da resposta. “28/40” ao lado de um volume significa que doze elementos ficaram fora do total.",
-          "Agrupe por classe IFC, por tipo ou por pavimento e depois copie a tabela para uma planilha ou baixe-a em CSV.",
-          "As quantidades são as do modelo. Se estiverem erradas, o levantamento será fielmente errado — valide o modelo antes.",
+          "A aba Quantidades dá totais por classe: paredes, lajes, portas e assim por diante.",
+          "Os totais são os números do arquivo. Nada é medido a partir das formas.",
+          "Confira uma quantidade líquida antes de usá-la: no nosso exemplo, o arquivo a chama de líquida e as portas não foram descontadas.",
+          "Elementos sem quantidades são contados, mas não somam nada aos totais.",
         ],
       },
-      {
-        type: "tool-demo",
-        demo: "measure",
-        poster: "blog/images/measure-snap-targets-vertex-edge-face.png",
-        posterAlt: "Medição de um modelo IFC com snap em vértices e arestas no IFC Viewer Online",
-        launchLabel: "Começar a medir",
-        actionLabel: "Medir de novo",
-        title: "Experimente: levante as quantidades de um modelo real",
-        description: "Abre um IFC de exemplo com o painel Medir. Selecione alguns elementos (ou um pavimento inteiro pela árvore) e clique em “Medir quantidades” no painel.",
-        hint: "Alterne o agrupamento entre classe, tipo e pavimento; o CSV acompanha o agrupamento.",
-      },
       productFilm('film-wukang', 'pt'),
-      { type: "h2", text: "Confira você mesmo: 16 paredes, 462,32 m²" },
+      { type: "h2", text: "Confira você mesmo: 16 paredes, 462,3 m²" },
       {
         type: "p",
         text: [
-          "Antes de confiar o seu modelo a uma ferramenta, teste com um cuja resposta você consegue calcular à mão. Baixe o ",
-          { text: "pavilhão de exemplo, modelo de arquitetura", href: "https://www.ifcvieweronline.eu/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc" },
-          ", abra no visualizador, selecione as 16 paredes e faça a medição. A área lateral líquida tem que ser 462,32 m².",
+          "Teste primeiro com um modelo cuja resposta você consegue calcular à mão. ",
+          {
+            text: "Abra o pavilhão de exemplo",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2FBCN-IVO-ZZ-XX-M3-A-0001.ifc&name=BCN-IVO-ZZ-XX-M3-A-0001.ifc",
+          },
+          " ou ",
+          { text: "baixe o arquivo", href: "https://www.ifcvieweronline.eu/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc" },
+          ".",
+        ],
+      },
+      {
+        type: "ol",
+        items: [
+          "No painel direito, abra a aba Quantidades.",
+          "Clique em “Calcular quantidades”.",
+          "Procure Walls (paredes): 16 elementos, NetSideArea 462,3 m², NetVolume 92,5 m³ e Length 204,8 m.",
         ],
       },
       {
         type: "table",
-        headers: ["Paredes", "Número", "Comprimento (m)", "Área lateral líquida (m²)"],
+        headers: ["Paredes", "Número", "Comprimento (m)", "Área no arquivo (m²)"],
         rows: [
           ["Núcleo, lados longos: 7,6 × 3,9 m", "6", "45,6", "177,84"],
           ["Núcleo, lados curtos: 7,2 × 3,9 m", "6", "43,2", "168,48"],
@@ -7901,9 +7899,12 @@ export const BLOG_POSTS_PT: BlogPost[] = [
           ["Platibanda, lados curtos: 21,6 × 1,0 m", "2", "43,2", "43,20"],
           ["Total", "16", "204,8", "462,32"],
         ],
-        caption: "Essas paredes não têm vãos, então a área é comprimento vezes altura e você mesmo pode somar. Os valores vêm do arquivo; o script é scripts/blog/takeoff-example.ts.",
+        caption: "Neste arquivo, a área de cada parede é o comprimento vezes a altura, então você mesmo pode somar.",
       },
-      { type: "p", text: "A mesma linha deve mostrar 204,8 m de comprimento e 92,46 m³ de volume, com as 16 paredes cobertas. Se der menos, falta alguma parede na seleção." },
+      { type: "h2", text: "O arquivo diz líquida, mas as portas ainda estão nela" },
+      { type: "p", text: "O arquivo declara 462,32 m² como NetSideArea, a área lateral líquida. Mas três dessas 16 paredes têm uma porta, uma por pavimento, em um vão de 1,2 × 2,4 m. Medimos a forma das paredes com os vãos recortados: 453,68 m². A diferença é de 8,64 m², exatamente os três vãos." },
+      { type: "p", text: "Com o volume acontece o mesmo: o arquivo declara 92,46 m³ como NetVolume e as formas medem 90,74 m³. O visualizador mostra o que o arquivo declara e não compara com a forma. Fomos nós que fizemos este exemplo, então o erro é nosso, mas um arquivo de qualquer programa pode ter o mesmo problema." },
+      { type: "p", text: "Para saber o que o seu modelo faz, escolha uma parede com porta ou janela e multiplique o comprimento pela altura. Se o resultado for igual a NetSideArea, os vãos não foram descontados." },
       { type: "h2", text: "De onde vêm as quantidades de um IFC" },
       {
         type: "p",
@@ -7927,33 +7928,13 @@ export const BLOG_POSTS_PT: BlogPost[] = [
           ".",
         ],
       },
-      {
-        type: "table",
-        headers: ["Elemento", "Quantidades típicas", "Qual delas a medição usa"],
-        rows: [
-          [
-            "Parede",
-            "Length, Height, Width, NetSideArea, GrossSideArea, NetVolume, GrossVolume",
-            "Length; NetSideArea; NetVolume",
-          ],
-          [
-            "Laje",
-            "Width, Perimeter, NetArea, GrossArea, NetVolume, GrossVolume",
-            "Perimeter; NetArea; NetVolume",
-          ],
-          [
-            "Viga / pilar",
-            "Length, CrossSectionArea, OuterSurfaceArea, NetVolume, NetWeight",
-            "Length; OuterSurfaceArea; NetVolume; NetWeight",
-          ],
-          [
-            "Segmento de duto / tubulação",
-            "Length, OuterSurfaceArea, GrossWeight",
-            "Length; OuterSurfaceArea; GrossWeight",
-          ],
-          ["Porta / janela", "Width, Height, Area", "Area (e a contagem)"],
-        ],
-      },
+      { type: "table", headers: ["Elemento", "Quantidades típicas"], rows: [
+        ["Parede", "Length, Height, Width, NetSideArea, GrossSideArea, NetVolume, GrossVolume"],
+        ["Laje", "Width, Perimeter, NetArea, GrossArea, NetVolume, GrossVolume"],
+        ["Viga / pilar", "Length, CrossSectionArea, OuterSurfaceArea, NetVolume, NetWeight"],
+        ["Segmento de duto / tubulação", "Length, OuterSurfaceArea, GrossWeight"],
+        ["Porta / janela", "Width, Height, Area"],
+      ] },
       { type: "h2", text: "A armadilha da contagem em dobro" },
       {
         type: "p",
@@ -7970,63 +7951,52 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         sizes: '(max-width: 860px) 100vw, 820px',
         credit: "IFC: S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien, doi:10.48436/wzp90-dmf60 (CC BY 4.0)",
       },
-      {
-        type: "p",
-        text: "A regra que a medição segue é simples e está declarada na tabela: cada elemento contribui com um valor por grandeza (contagem, comprimento, área, volume, peso), tomado de uma lista de prioridade que põe o líquido antes do bruto. Passe o cursor sobre um total para ver de quais quantidades ele veio; quando o orçamentista precifica pelo bruto, o CSV indica isso em cada linha.",
-      },
+      { type: "p", text: "A aba Quantidades dá a cada nome a sua própria linha, então nunca soma líquido com bruto. Decida qual você precisa e use só essa linha." },
       {
         type: "callout",
         variant: "tip",
-        text: "As unidades também não são misturadas. Se um elemento informa o volume em m³ e outro em outra unidade, a célula mostra “unidades mistas” em vez de somá-los — esse modelo precisa ser corrigido antes que seus números sigam adiante.",
+        text: "A aba escreve m, m² e m³ ao lado dos números sem converter. Se o modelo estiver em pés ou milímetros, confira as unidades do arquivo antes de usar um total.",
       },
-      { type: "h2", text: "Cobertura: o número ao lado do número" },
+      { type: "h2", text: "Elementos sem quantidades" },
+      { type: "p", text: "O pior erro é o que não se vê. Se doze de quarenta paredes não têm quantidades, a aba continua dizendo 40 paredes, e a área é a das outras vinte e oito. Não há nenhum aviso." },
       {
         type: "p",
-        text: "O erro mais caro de um levantamento não é um valor errado. É um valor ausente. Doze paredes exportadas de um modelo vinculado sem quantidades base simplesmente não aparecem na soma, e nada no total parece suspeito.",
+        text: [
+          "Para encontrá-las, ative a regra ",
+          { text: "quantidades ausentes", href: "https://www.ifcvieweronline.eu/pt/fix/lod-quantity-missing/" },
+          " na validação. Ela vem desativada e lista paredes, lajes, vigas e pilares sem nenhuma quantidade. A solução é exportar o IFC de novo com as quantidades base ativadas.",
+        ],
       },
-      {
-        type: "p",
-        text: "Por isso todo total traz sua cobertura. Um pequeno asterisco marca a coluna em que nem todos os elementos do grupo tinham a quantidade, a dica diz “28 de 40 elementos a têm”, e uma linha sob a tabela conta os elementos que não trazem nenhuma quantidade. O CSV exporta a cobertura como uma coluna própria, de modo que quem recebe o arquivo também a vê.",
-      },
+      { type: "h2", text: "Por pavimento, por tipo ou por elemento" },
+      { type: "p", text: "A aba Quantidades não separa os totais. Conforme o que você precisa, há estas opções:" },
       {
         type: "ul",
         items: [
-          "Cobertura 40/40 — o total é a resposta completa do modelo para esse grupo.",
-          "Cobertura abaixo da contagem — alguns elementos têm a quantidade, outros não. Costuma ser uma exportação mista (duas ferramentas, duas configurações).",
-          "Nenhuma quantidade — exporte de novo com as quantidades base ativadas ou meça esses elementos manualmente com as ferramentas de área e distância.",
+          "Vários elementos ou um pavimento: selecione-os na árvore do modelo, com Ctrl ou Shift para várias linhas, ou escolha o pavimento. Abra o painel de medição e clique em “Medir N elementos”. Você pode agrupar o resultado por classe, tipo ou pavimento, copiá-lo ou baixá-lo em CSV.",
+          "Aço: abra Ferramentas e escolha “Quantitativo de aço”. Você obtém número, comprimento e peso de cada perfil, com CSV e Excel.",
+          "Qualquer outra divisão: use um script ou um programa de orçamento.",
         ],
-      },
-      { type: "h2", text: "Agrupamento: classe, tipo ou pavimento" },
-      {
-        type: "p",
-        text: "A mesma seleção se lê de forma diferente conforme a pergunta. Por classe IFC responde “quanta parede, laje e viga?”; por tipo responde “quantos metros de W-200 contra W-100?”, que é a base de preço de uma planilha de quantidades; por pavimento responde “o que há no pavimento 2?”, que é como a obra sequencia os serviços. Mude o agrupamento e a tabela e o CSV o acompanham.",
       },
       {
         type: "p",
         text: [
-          "Selecionar os elementos certos é metade do trabalho. Escolha por tipo ou pavimento na árvore do modelo, ou por classe em uma busca. Quando as próprias classes estão erradas — paredes exportadas como IfcBuildingElementProxy — o agrupamento expõe isso de imediato; ",
+          "O guia sobre o ",
+          { text: "peso do aço em um IFC", to: "steel-tonnage-from-ifc-model" },
+          " trata do segundo caso, e ",
+          { text: "ler conjuntos de propriedades com Python", to: "read-ifc-property-sets-python" },
+          " é um começo para o terceiro. Se faltam paredes na classe delas, veja os ",
           { text: "erros comuns em modelos IFC", to: "common-ifc-model-errors" },
-          " explica por que isso acontece e como corrigir na exportação.",
+          ".",
         ],
       },
       { type: "h2", text: "Da tabela ao orçamento" },
       {
         type: "ol",
         items: [
-          "Valide primeiro. Um modelo com unidades erradas ou proxies por toda parte gera uma tabela com ar de precisão, mas errada.",
-          "Selecione o escopo — um pavimento, um tipo, um pacote — e execute a medição de quantidades.",
-          "Confira a cobertura. Tudo o que estiver abaixo do total exige uma decisão: exportar de novo, medir manualmente ou registrar a exclusão.",
-          "Copie (a tabela cola como colunas no Excel ou no Sheets) ou baixe o CSV. Em idiomas que escrevem decimais com vírgula, o CSV usa ponto e vírgula para que os números abram como números.",
-          "Aplique seus critérios de medição, perdas e preços na ferramenta de orçamento. A quantidade do modelo é o começo do orçamento, não o orçamento.",
-        ],
-      },
-      {
-        type: "callout",
-        variant: "info",
-        text: [
-          "Um levantamento feito a partir do modelo é tão bom quanto o modelo. Antes de enviar totais a quem quer que seja, ",
-          { text: "valide o IFC", to: "how-to-validate-ifc-file" },
-          " — unidades, classes e quantidades ausentes são as primeiras coisas que essa verificação pega.",
+          "Valide o arquivo e procure elementos sem quantidades.",
+          "Calcule os totais e confira uma parede à mão, líquido contra bruto.",
+          "Anote ao lado de cada total qual quantidade é e de qual versão do arquivo ela vem.",
+          "Aplique as suas regras de medição, perdas e preços no programa de orçamento. O modelo dá a quantidade de partida, não o orçamento.",
         ],
       },
     ],
@@ -8330,7 +8300,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Se o item está modelado como um elemento com quantidades base — uma laje, uma sapata, uma viga — selecione-o e levante o seu NetVolume; é exato e já considera os vãos. ",
+          "Se o item está modelado como um elemento com quantidades base — uma laje, uma sapata, uma viga — selecione-o e levante o seu NetVolume; ele já deveria descontar os vãos, mas confira antes em um elemento: nem todo programa faz isso. ",
           { text: "Medição de quantidades de um modelo IFC", to: "ifc-quantity-takeoff-online" },
           " explica como. Área × altura serve para todo o resto:",
         ],
@@ -12572,7 +12542,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "p",
         text: [
-          "A revisão de 2021 também mudou os códigos de status. S4 agora é a revisão antes de a parte contratada principal autorizar o modelo, e o novo S5 é a revisão do lado do cliente, a parte contratante. S6, S7, CR e os códigos B deixam de existir, e cada projeto define os seus códigos A ",
+          "A revisão de 2021 também mudou os códigos de status. S4 agora é a revisão antes de a parte contratada principal autorizar o modelo, e o novo S5 é a revisão do lado do cliente, a parte contratante. S6, S7 e CR deixam de existir, os códigos B ficam obsoletos, e cada projeto define os seus códigos A ",
           { cite: "uk-guidance-2" },
           ".",
         ],
@@ -17709,7 +17679,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         rows: [
           ["Torre residencial", "3,4 MB", "1,834", "22,294"],
           ["Hotel Vela, arquitetura", "5,2 MB", "1,107", "85,312"],
-          ["Edifício de apartamentos em Viena", "13,3 MB", "2,800", "288,831"],
+          ["Edifício de apartamentos em Viena", "13,51 MB", "2,800", "288,831"],
         ],
       },
       { type: "h2", text: "O que medimos no nosso visualizador" },
@@ -18714,7 +18684,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         text: [
           "Às vezes. O IFC4 trouxe uma forma compacta de escrever malhas: uma lista de pontos e faces que apontam para eles pelo número ",
           { cite: "tessellated" },
-          ". O IFC2x3 precisa escrever essa forma face por face. Um modelo cheio de objetos em malha pode ganhar com isso; um modelo de paredes e lajes simples, bem menos. Não medimos um mesmo modelo exportado dos dois jeitos, então não damos número. É uma nova exportação, não uma compactação, e quem recebe precisa aceitar IFC4: veja ",
+          ". O IFC2x3 precisa escrever essa forma face por face. Um modelo cheio de objetos em malha pode ganhar com isso; um modelo de paredes e lajes simples, bem menos. Gravamos uma mesma floreira de 1.516 triângulos dos dois jeitos: 183 KB em IFC2x3 e 89 KB em IFC4. Esse arquivo é só malha, e não medimos um edifício inteiro. É uma nova exportação, não uma compactação, e quem recebe precisa aceitar IFC4: veja ",
           { text: "IFC2x3 vs IFC4", to: "ifc2x3-vs-ifc4" },
           ".",
         ],
@@ -24934,7 +24904,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-41.html",
       },
     ],
-    dateModified: "2026-12-24",
+    dateModified: "2026-12-25",
     content: [
       { type: "p", text: "Algo está errado no IFC, ou alguém o devolveu. Procure na tabela o que você vê; depois, cada erro tem a sua verificação, a correção e, quando temos, um arquivo de exemplo que abre com um clique." },
       {
@@ -24954,7 +24924,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         rows: [
           ["O arquivo não abre", "1. Arquivo danificado ou incompleto", "Não encontra"],
           ["A árvore está cheia e a vista está vazia", "2. Elementos sem forma 3D", "Encontra, ativa por padrão"],
-          ["Elementos somem quando você filtra por pavimento", "3. Elementos fora dos pavimentos", "Encontra, ativa por padrão"],
+          ["Elementos somem quando você filtra por pavimento", "3. Hierarquia quebrada ou elementos fora dos pavimentos", "Encontra, ativa por padrão"],
           ["Um comentário abre no elemento errado", "4. Dois elementos com o mesmo GUID", "Encontra, ativa por padrão"],
           ["O 3D está certo e os quantitativos por pavimento, não", "5. Elementos no pavimento errado", "Não encontra"],
           ["O modelo está muito longe ou não se alinha com os outros", "6. Coordenadas longe da origem", "Encontra, ativa por padrão"],
@@ -25002,8 +24972,21 @@ export const BLOG_POSTS_PT: BlogPost[] = [
           " separa cada uma passo a passo.",
         ],
       },
-      { type: "h2", text: "3. Elementos fora dos pavimentos" },
-      { type: "p", text: "Eles existem, mas o arquivo não diz em que pavimento estão. Faltam nos quantitativos por pavimento e nos filtros." },
+      { type: "h2", text: "3. Hierarquia quebrada ou elementos fora dos pavimentos" },
+      { type: "p", text: "Um IFC é organizado como uma árvore: o projeto contém o terreno, o terreno contém o edifício, o edifício contém os pavimentos e cada pavimento os seus elementos. Se uma ligação estiver errada, um pavimento inteiro pode ficar fora do lugar." },
+      {
+        type: "p",
+        text: [
+          "Três regras verificam as ligações, e as três estão ativas por padrão: ",
+          { text: "hierarquia espacial", href: "https://www.ifcvieweronline.eu/pt/fix/spatial-hierarchy/" },
+          ", para um pavimento ou edifício ligado ao lugar errado; ",
+          { text: "agregação quebrada", href: "https://www.ifcvieweronline.eu/pt/fix/broken-aggregate/" },
+          ", para uma ligação a algo que não está no arquivo; e ",
+          { text: "referência circular", href: "https://www.ifcvieweronline.eu/pt/fix/circular-reference/" },
+          ", para um elemento que acaba dentro de si mesmo.",
+        ],
+      },
+      { type: "p", text: "O outro caso é o elemento solto. Ele existe, mas o arquivo não diz em que pavimento está, então falta nos quantitativos por pavimento e nos filtros." },
       {
         type: "p",
         text: [

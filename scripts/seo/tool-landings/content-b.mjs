@@ -230,7 +230,7 @@ export const PAGES = {
         ['Exportável', 'Envie os resultados em BCF ao autor, ou descarregue um CSV, um relatório JSON ou um relatório de entrega imprimível.'],
       ],
       faq: [
-        ['Como verifico a classificação de um modelo IFC?', 'Abra o IFC no IFC Viewer Online e escolha o perfil «Conformidade ISO 19650» ou «Coordenação BIM» no painel de validação. As regras predefinidas não assinalam os códigos em falta. Obtém uma linha por cada elemento sem código e pode vê-lo em 3D. Para exigir um sistema ou um código por tipo de elemento, carregue um ficheiro IDS.'],
+        ['Como verifico a classificação de um modelo IFC?', 'Abra o IFC no IFC Viewer Online e escolha o perfil «Conformidade ISO 19650» ou «Coordenação BIM» no painel de validação, e clique em «Validar». As regras predefinidas não assinalam os códigos em falta. Obtém uma linha por cada elemento sem código e pode vê-lo em 3D. Para exigir um sistema ou um código por tipo de elemento, carregue um ficheiro IDS.'],
         ['Que sistemas de classificação são suportados?', 'Qualquer um guardado no ficheiro como IfcClassification / IfcClassificationReference: Uniclass 2015, OmniClass, CCS, NL-SfB, CoClass, MasterFormat ou o seu. A verificação integrada aceita um código de qualquer deles. Para aceitar só um, carregue um ficheiro IDS que o nomeie tal como o seu IFC.'],
         ['Também valida conjuntos de propriedades?', 'Sim. Os valores vazios são assinalados por predefinição. Os conjuntos padrão em falta são assinalados com o perfil «Design LOD 300». Um ficheiro IDS pode exigir propriedades, tipos de dados e valores concretos.'],
         ['O modelo é enviado?', 'Não. A verificação corre no navegador com WebAssembly; o IFC não sai do seu computador. Grátis para qualquer uso, sem conta.'],
@@ -262,7 +262,7 @@ export const PAGES = {
         ['Esportabile', 'Invia i risultati in BCF all’autore, o scarica un CSV, un report JSON o un report di consegna stampabile.'],
       ],
       faq: [
-        ['Come verifico la classificazione di un modello IFC?', 'Apri l’IFC in IFC Viewer Online e scegli il profilo «Conformità ISO 19650» o «Coordinamento BIM» nel pannello di validazione. Le regole predefinite non segnalano i codici mancanti. Ottieni una riga per ogni elemento senza codice e puoi vederlo in 3D. Per richiedere un sistema o un codice per tipo di elemento, carica un file IDS.'],
+        ['Come verifico la classificazione di un modello IFC?', 'Apri l’IFC in IFC Viewer Online e scegli il profilo «Conformità ISO 19650» o «Coordinamento BIM» nel pannello di validazione, poi premi «Valida». Le regole predefinite non segnalano i codici mancanti. Ottieni una riga per ogni elemento senza codice e puoi vederlo in 3D. Per richiedere un sistema o un codice per tipo di elemento, carica un file IDS.'],
         ['Quali sistemi di classificazione sono supportati?', 'Qualsiasi sistema salvato nel file come IfcClassification / IfcClassificationReference: Uniclass 2015, OmniClass, CCS, NL-SfB, CoClass, MasterFormat o il tuo. Il controllo integrato accetta un codice di uno qualsiasi di questi. Per accettarne solo uno, carica un file IDS che lo nomini esattamente come il tuo IFC.'],
         ['Valida anche i set di proprietà?', 'Sì. I valori vuoti vengono segnalati di default. I set standard mancanti vengono segnalati con il profilo «Progettazione LOD 300». Un file IDS può richiedere proprietà, tipi di dato e valori precisi.'],
         ['Il modello viene caricato?', 'No. Il controllo gira nel browser con WebAssembly; l’IFC non lascia il tuo computer. Gratis per qualsiasi uso, senza account.'],
@@ -294,7 +294,7 @@ export const PAGES = {
         ['Exportable', 'Envia les troballes en BCF a l’autor, o descarrega un CSV, un informe JSON o un informe de lliurament imprimible.'],
       ],
       faq: [
-        ['Com comprovo la classificació d’un model IFC?', 'Obre l’IFC a IFC Viewer Online i tria el perfil «Compliment ISO 19650» o «Coordinació BIM» al panell de validació. Les regles per defecte no avisen dels codis que falten. Obtens una fila per cada element sense codi i el pots veure en 3D. Per exigir un sistema o un codi per tipus d’element, carrega un fitxer IDS.'],
+        ['Com comprovo la classificació d’un model IFC?', 'Obre l’IFC a IFC Viewer Online i tria el perfil «Compliment ISO 19650» o «Coordinació BIM» al panell de validació, i prem «Valida». Les regles per defecte no avisen dels codis que falten. Obtens una fila per cada element sense codi i el pots veure en 3D. Per exigir un sistema o un codi per tipus d’element, carrega un fitxer IDS.'],
         ['Quins sistemes de classificació admet?', 'Qualsevol desat al fitxer com a IfcClassification / IfcClassificationReference: Uniclass 2015, OmniClass, CCS, NL-SfB, CoClass, MasterFormat o el teu. La comprovació integrada accepta un codi de qualsevol d’ells. Per acceptar-ne només un, carrega un fitxer IDS que l’anomeni igual que el teu IFC.'],
         ['També valida conjunts de propietats?', 'Sí. Els valors buits s’avisen per defecte. Els conjunts estàndard que falten s’avisen amb el perfil «Disseny LOD 300». Un fitxer IDS pot exigir propietats, tipus de dades i valors concrets.'],
         ['Es puja el model?', 'No. La comprovació s’executa al navegador amb WebAssembly; l’IFC no surt del teu ordinador. Gratis per a qualsevol ús, sense compte.'],
@@ -326,7 +326,7 @@ export const PAGES = {
         ['可导出', '将问题以 BCF 发送给作者，或下载 CSV、JSON 报告或可打印的交付报告。'],
       ],
       faq: [
-        ['如何检查 IFC 模型的分类？', '在 IFC Viewer Online 中打开 IFC，然后在验证面板中选择“ISO 19650 合规”或“BIM 协调”配置文件。默认规则不会报告缺少的编码。每个没有编码的构件单独一行，并可在 3D 中查看。若要求某一体系或按构件类型要求编码，请加载 IDS 文件。'],
+        ['如何检查 IFC 模型的分类？', '在 IFC Viewer Online 中打开 IFC，然后在验证面板中选择“ISO 19650 合规”或“BIM 协调”配置文件，再点击“验证”。默认规则不会报告缺少的编码。每个没有编码的构件单独一行，并可在 3D 中查看。若要求某一体系或按构件类型要求编码，请加载 IDS 文件。'],
         ['支持哪些分类体系？', '文件中以 IfcClassification / IfcClassificationReference 存储的任何体系：Uniclass 2015、OmniClass、CCS、NL-SfB、CoClass、MasterFormat 或自定义体系。内置检查接受其中任何一种体系的编码。若只接受一种，请加载 IDS 文件，其中的体系名称须与 IFC 中完全一致。'],
         ['也能验证属性集吗？', '能。默认会报告空的属性值。使用“LOD 300 设计”配置文件时，会报告缺失的标准属性集。IDS 文件还可要求特定属性、数据类型和取值。'],
         ['模型会被上传吗？', '不会。检查通过 WebAssembly 在浏览器中运行，IFC 不会离开您的电脑。任何用途免费，无需账号。'],
@@ -358,7 +358,7 @@ export const PAGES = {
         ['書き出し', '結果を BCF で作成者に送るか、CSV、JSON レポート、印刷可能な納品レポートとしてダウンロード。'],
       ],
       faq: [
-        ['IFC モデルの分類をチェックするには？', 'IFC Viewer Online で IFC を開き、検証パネルで「ISO 19650 準拠」または「BIM 調整」プロファイルを選びます。初期設定のルールでは、コードの欠落は報告されません。コードのない要素が1行ずつ表示され、3Dで確認できます。特定の体系や要素タイプごとのコードを求めるには、IDS ファイルを読み込みます。'],
+        ['IFC モデルの分類をチェックするには？', 'IFC Viewer Online で IFC を開き、検証パネルで「ISO 19650 準拠」または「BIM 調整」プロファイルを選んで「検証」を押します。初期設定のルールでは、コードの欠落は報告されません。コードのない要素が1行ずつ表示され、3Dで確認できます。特定の体系や要素タイプごとのコードを求めるには、IDS ファイルを読み込みます。'],
         ['対応する分類体系は？', 'IfcClassification / IfcClassificationReference としてファイルに保存されたすべての体系です。Uniclass 2015、OmniClass、CCS、NL-SfB、CoClass、MasterFormat、独自体系など。内蔵チェックはどの体系のコードも受け入れます。1つだけに限るには、IFC と同じ表記で体系名を書いた IDS ファイルを読み込みます。'],
         ['プロパティセットも検証できますか？', 'はい。空の値は初期設定で報告されます。標準プロパティセットの欠落は「LOD 300 設計」プロファイルで報告されます。IDS ファイルでは、特定のプロパティ、データ型、値を要求できます。'],
         ['モデルはアップロードされますか？', 'いいえ。チェックはブラウザ内で WebAssembly により実行され、IFC はお使いのコンピュータから出ません。あらゆる用途で無料、アカウント不要です。'],
@@ -390,7 +390,7 @@ export const PAGES = {
         ['ส่งออกได้', 'ส่งผลลัพธ์เป็น BCF ให้ผู้สร้างโมเดล หรือดาวน์โหลด CSV รายงาน JSON หรือรายงานส่งมอบที่พิมพ์ได้'],
       ],
       faq: [
-        ['ตรวจสอบการจัดหมวดหมู่ของโมเดล IFC อย่างไร?', 'เปิด IFC ใน IFC Viewer Online แล้วเลือกโปรไฟล์ “การปฏิบัติตาม ISO 19650” หรือ “การประสานงาน BIM” ในแผงตรวจสอบ กฎเริ่มต้นจะไม่รายงานรหัสที่ขาดหายไป คุณจะเห็นองค์ประกอบที่ไม่มีรหัสทีละแถวและดูใน 3D ได้ หากต้องการกำหนดระบบหรือรหัสตามชนิดองค์ประกอบ ให้โหลดไฟล์ IDS'],
+        ['ตรวจสอบการจัดหมวดหมู่ของโมเดล IFC อย่างไร?', 'เปิด IFC ใน IFC Viewer Online แล้วเลือกโปรไฟล์ “การปฏิบัติตาม ISO 19650” หรือ “การประสานงาน BIM” ในแผงตรวจสอบ แล้วกด “ตรวจสอบ” กฎเริ่มต้นจะไม่รายงานรหัสที่ขาดหายไป คุณจะเห็นองค์ประกอบที่ไม่มีรหัสทีละแถวและดูใน 3D ได้ หากต้องการกำหนดระบบหรือรหัสตามชนิดองค์ประกอบ ให้โหลดไฟล์ IDS'],
         ['รองรับระบบการจัดหมวดหมู่ใดบ้าง?', 'ทุกระบบที่บันทึกในไฟล์เป็น IfcClassification / IfcClassificationReference: Uniclass 2015, OmniClass, CCS, NL-SfB, CoClass, MasterFormat หรือระบบของคุณเอง การตรวจในตัวยอมรับรหัสจากทุกระบบ หากต้องการยอมรับเพียงระบบเดียว ให้โหลดไฟล์ IDS ที่ระบุชื่อระบบตรงกับใน IFC'],
         ['ตรวจชุดคุณสมบัติได้ด้วยไหม?', 'ได้ ค่าคุณสมบัติที่ว่างจะถูกรายงานตามค่าเริ่มต้น ส่วนชุดคุณสมบัติมาตรฐานที่ขาดจะถูกรายงานเมื่อใช้โปรไฟล์ “การออกแบบ LOD 300” ไฟล์ IDS สามารถกำหนดคุณสมบัติ ชนิดข้อมูล และค่าที่ต้องการได้'],
         ['โมเดลถูกอัปโหลดไหม?', 'ไม่ การตรวจทำงานในเบราว์เซอร์ด้วย WebAssembly ไฟล์ IFC ไม่ออกจากคอมพิวเตอร์ของคุณ ใช้ได้ฟรีทุกกรณี ไม่ต้องมีบัญชี'],

@@ -129,7 +129,7 @@
           "name": "IFC モデルの分類をチェックするには？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "IFC Viewer Online で IFC を開き、検証パネルで「ISO 19650 準拠」または「BIM 調整」プロファイルを選びます。初期設定のルールでは、コードの欠落は報告されません。コードのない要素が1行ずつ表示され、3Dで確認できます。特定の体系や要素タイプごとのコードを求めるには、IDS ファイルを読み込みます。"
+            "text": "IFC Viewer Online で IFC を開き、検証パネルで「ISO 19650 準拠」または「BIM 調整」プロファイルを選んで「検証」を押します。初期設定のルールでは、コードの欠落は報告されません。コードのない要素が1行ずつ表示され、3Dで確認できます。特定の体系や要素タイプごとのコードを求めるには、IDS ファイルを読み込みます。"
           }
         },
         {
@@ -528,7 +528,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>チェックの手順</h2>
         <ol class="steps">
           <li><b>ファイルを開く</b>.ifc をページにドロップします。チェックはブラウザ内で行われます。</li>
-          <li><b>チェックを有効にする</b>検証パネルで「ISO 19650 準拠」プロファイルを選びます。初期設定のルールでは、コードの欠落は報告されません。</li>
+          <li><b>チェックを有効にする</b>検証パネルで「ISO 19650 準拠」プロファイルを選び、「検証」を押します。初期設定のルールでは、コードの欠落は報告されません。</li>
           <li><b>一覧を読む</b>コードのない要素が1行ずつ並びます。クリックすると3Dで表示され、一覧は BCF や CSV で書き出せます。</li>
         </ol>
         <h2>「分類済み」になる条件</h2>
@@ -564,7 +564,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="section">
       <div class="container try">
         <h2>自分で確かめる</h2>
-        <p><a href="../../ja/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fsteel-hall.ifc&amp;name=steel-hall.ifc">鉄骨の建屋を開き</a>、ISO 19650 のプロファイルを選びます。コードのない要素が158件表示されるはずです。内訳は IfcMember 104、IfcBeam 18、IfcColumn 18、IfcPlate 18 です。<a href="/samples/ifc/steel-hall.ifc">ファイルをダウンロード</a>して、別のソフトで試すこともできます。</p>
+        <p><a href="../../ja/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fsteel-hall.ifc&amp;name=steel-hall.ifc">鉄骨の建屋を開き</a>、ISO 19650 のプロファイルを選び、「検証」を押します。コードのない要素が158件表示されるはずです。内訳は IfcMember 104、IfcBeam 18、IfcColumn 18、IfcPlate 18 です。<a href="/samples/ifc/steel-hall.ifc">ファイルをダウンロード</a>して、別のソフトで試すこともできます。</p>
         <p><a href="../../ja/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fmodels%2Fhotel-vela%2FBCN-IVO-ZZ-XX-M3-A-0002.ifc&amp;name=BCN-IVO-ZZ-XX-M3-A-0002.ifc">ホテルのモデル</a>（5.2 MB）を開き、<a href="/samples/ids/elements-are-classified.ids">この IDS ファイル</a>を読み込みます。壁274枚は合格し、家具54点は不合格になります。このファイルは当サイト独自の体系を求めています。名前をプロジェクトの体系に、IFC と同じ表記で書き換えてください。</p>
         <figure>
           <picture><source type="image/webp" srcset="/images/landings/ifc-classification-ids-ja-furniture-without-code-800.webp 800w, /images/landings/ifc-classification-ids-ja-furniture-without-code-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/ifc-classification-ids-ja-furniture-without-code.jpg" width="1600" height="900" alt="IFC から描いたホテルの塔。壁は青緑、家具はオレンジ。壁274枚には分類コードがあり、家具54点にはない" loading="lazy" decoding="async" /></picture>
@@ -580,7 +580,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">FAQ</p>
         <h2>よくある質問</h2><br/>
         <div class="faq">
-          <div><h3>IFC モデルの分類をチェックするには？</h3><p>IFC Viewer Online で IFC を開き、検証パネルで「ISO 19650 準拠」または「BIM 調整」プロファイルを選びます。初期設定のルールでは、コードの欠落は報告されません。コードのない要素が1行ずつ表示され、3Dで確認できます。特定の体系や要素タイプごとのコードを求めるには、IDS ファイルを読み込みます。</p></div>
+          <div><h3>IFC モデルの分類をチェックするには？</h3><p>IFC Viewer Online で IFC を開き、検証パネルで「ISO 19650 準拠」または「BIM 調整」プロファイルを選んで「検証」を押します。初期設定のルールでは、コードの欠落は報告されません。コードのない要素が1行ずつ表示され、3Dで確認できます。特定の体系や要素タイプごとのコードを求めるには、IDS ファイルを読み込みます。</p></div>
           <div><h3>対応する分類体系は？</h3><p>IfcClassification / IfcClassificationReference としてファイルに保存されたすべての体系です。Uniclass 2015、OmniClass、CCS、NL-SfB、CoClass、MasterFormat、独自体系など。内蔵チェックはどの体系のコードも受け入れます。1つだけに限るには、IFC と同じ表記で体系名を書いた IDS ファイルを読み込みます。</p></div>
           <div><h3>プロパティセットも検証できますか？</h3><p>はい。空の値は初期設定で報告されます。標準プロパティセットの欠落は「LOD 300 設計」プロファイルで報告されます。IDS ファイルでは、特定のプロパティ、データ型、値を要求できます。</p></div>
           <div><h3>モデルはアップロードされますか？</h3><p>いいえ。チェックはブラウザ内で WebAssembly により実行され、IFC はお使いのコンピュータから出ません。あらゆる用途で無料、アカウント不要です。</p></div>

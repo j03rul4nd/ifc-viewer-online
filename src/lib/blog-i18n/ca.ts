@@ -7764,16 +7764,16 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   },
   {
     date: "2026-10-16",
-    dateModified: "2026-12-24",
+    dateModified: "2026-12-25",
     author: "IFC Viewer Team",
     category: "Eines i comparatives",
     categorySlug: "tools",
     slug: "ifc-quantity-takeoff-online",
     title: "Amidaments d'un model IFC al navegador: net, brut i els elements que no tenen quantitats",
-    seoTitle: "Amidaments d’un IFC en línia i gratis, CSV per a Excel",
-    seoDescription: "Fes amidaments d’un IFC al navegador, gratis: selecciona elements, agrupa per classe, tipus o planta, el net abans que el brut, i exporta un CSV per a Excel.",
-    excerpt: "Un IFC sol portar les seves pròpies quantitats (NetSideArea, GrossVolume, Length), però si les sumes sense cap criteri compta cada mur dues vegades i amaga els elements que no en tenen. Com fer l'amidament d'una selecció perquè el total sigui un que es pugui pressupostar, i com saber quan no ho és.",
-    readTimeMin: 9,
+    seoTitle: "Amidaments d’un IFC en línia i gratis, per classe",
+    seoDescription: "Longituds, àrees i volums d’un IFC al navegador, gratis: totals per classe i un exemple amb una àrea neta que encara inclou les portes.",
+    excerpt: "Un IFC sol portar les seves pròpies quantitats. Com sumar-les al navegador, amb un exemple que pots refer a mà i que té una àrea neta que encara inclou les portes.",
+    readTimeMin: 6,
     keywords: [
       "amidaments IFC",
       "amidaments en línia",
@@ -7792,20 +7792,20 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     ],
     faqs: [
       {
-        q: "Puc fer l'amidament d'un IFC sense Revit, Navisworks ni cap programa de pressupostos?",
-        a: "Sí, amb les quantitats que l'IFC ja porta. Selecciona els elements a IFC Viewer Online, obre Mesurar i executa l'amidament: suma els valors d'IfcElementQuantity (els conjunts Qto_) per classe, tipus o planta i exporta un CSV. No es puja res; el model es llegeix al teu navegador.",
+        q: "Puc fer amidaments d’un IFC sense Revit ni un programa de pressupostos?",
+        a: "Sí, per a les quantitats que l’IFC ja porta. Obre el fitxer a IFC Viewer Online, ves a la pestanya Quantitats i calcula-les: obtens els totals per classe. El fitxer es llegeix al teu navegador i no es puja tret que tu ho triïs.",
       },
       {
-        q: "Per què els totals d'àrea del meu IFC surten el doble del que esperava?",
-        a: "Perquè un mur normalment porta NetSideArea i GrossSideArea, i sovint diverses àrees més. Si se sumen totes les quantitats d'àrea, el mateix mur es compta més d'una vegada. Un amidament correcte pren un sol valor per element i per tipus de magnitud, net abans que brut, i diu quin ha fet servir.",
+        q: "Puc exportar les quantitats a Excel?",
+        a: "La pestanya Quantitats no es pot exportar. De les files que seleccionis a l’arbre del model pots baixar un CSV des del tauler de mesurar, i l’amidament d’acer dona un CSV o un Excel.",
+      },
+      {
+        q: "NetSideArea és sempre l’àrea neta?",
+        a: "Ho hauria de ser, però depèn del programa que va escriure el fitxer. Al nostre exemple encara inclou les obertures de les portes. Multiplica la longitud per l’alçada d’un mur amb porta: si surt el mateix número, l’obertura no s’ha descomptat.",
       },
       {
         q: "I si alguns elements no tenen quantitats?",
-        a: "Llavors no entren a la suma i el total és parcial. L'amidament mostra la cobertura per columna (per exemple, 28 de 40 murs tenen volum) i quants elements no porten cap quantitat, de manera que un total parcial mai passa per complet. La solució és exportar l'IFC amb les quantitats base activades.",
-      },
-      {
-        q: "Un amidament al navegador substitueix un tècnic d'amidaments?",
-        a: "No. És un recompte ràpid i verificable del que diu el model. Els criteris d'amidament (NRM, CESMM, normes locals), les deduccions, els coeficients de pèrdues i la valoració continuen sent feina d'un professional; l'amidament li dona una taula neta per començar.",
+        a: "Es compten, però no sumen res als totals. La regla de quantitats absents troba els murs, lloses, bigues i pilars així. Després, torna a exportar l’IFC amb les quantitats base activades.",
       },
     ],
     references: [
@@ -7827,45 +7827,43 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { id: "archicad-qto", title: "Data Conversion for IFC Export", source: "Graphisoft · Archicad 30 Help", url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html", note: "Què exporta «IFC Base Quantities» per a cada tipus d’element." },
     ],
     content: [
-      { type: "p", text: "Obre l’IFC al navegador, selecciona els elements que vols comptar i engega l’amidament des del tauler Mesurar. N’obtens el nombre, la longitud, l’àrea, el volum i el pes, sempre que el fitxer els porti, en una taula que pots copiar a Excel o baixar en CSV. És gratis." },
-      {
-        type: "p",
-        text: "Algú pregunta «quants metres quadrats d'envans hi ha a la planta 2?» i el model és allà mateix. La majoria d'exportacions IFC ja porten la resposta: cada mur, llosa i biga pot tenir un IfcElementQuantity amb les seves longituds, àrees, volums i pesos, escrit per l'eina d'autoria en exportar. El problema no és obtenir un número, sinó obtenir-ne un que ni estigui comptat dues vegades ni sigui incomplet sense avisar.",
-      },
+      { type: "p", text: "Obre l’IFC al navegador, ves a la pestanya Quantitats del tauler dret i prem «Calcula les quantitats». Veuràs, per a cada classe, quants elements hi ha i el total de cada quantitat escrita al fitxer: longituds, àrees i volums. És gratis." },
+      { type: "p", text: "La pestanya suma el model sencer. No separa els totals per planta ni per tipus i no es pot exportar. Més avall tens què fer servir en aquests casos." },
       {
         type: "takeaways",
         items: [
-          "Selecciona el que vols comptar (amb un clic, per caixa, per tipus o per planta) i executa l'amidament des del tauler Mesurar.",
-          "Un sol valor per element i per tipus de magnitud, net abans que brut: NetSideArea preval sobre GrossSideArea, NetVolume sobre GrossVolume. La columna et diu quin s'ha fet servir.",
-          "La cobertura forma part de la resposta. Un «28/40» al costat d'un volum vol dir que dotze elements no són al total.",
-          "Agrupa per classe IFC, per tipus o per planta, i després copia la taula a un full de càlcul o descarrega-la en CSV.",
-          "Les quantitats són les del model. Si són errònies, l'amidament és fidelment erroni: valida primer el model.",
+          "La pestanya Quantitats dona totals per classe: murs, lloses, portes, etc.",
+          "Els totals són els números del fitxer. No es mesura res a partir de les formes.",
+          "Comprova una quantitat neta abans de fer-la servir: al nostre exemple el fitxer l’anomena neta i les portes no s’han descomptat.",
+          "Els elements sense quantitats es compten, però no sumen res als totals.",
         ],
       },
-      {
-        type: "tool-demo",
-        demo: "measure",
-        poster: "blog/images/measure-snap-targets-vertex-edge-face.png",
-        posterAlt: "Mesura d'un model IFC amb captura de vèrtexs i arestes a IFC Viewer Online",
-        launchLabel: "Comença a mesurar",
-        actionLabel: "Torna a mesurar",
-        title: "Prova-ho: fes l'amidament d'un model real",
-        description: "Obre un IFC d'exemple amb el tauler Mesurar. Selecciona alguns elements (o una planta sencera des de l'arbre) i prem «Amidar» al tauler.",
-        hint: "Canvia l'agrupació entre classe, tipus i planta; el CSV segueix l'agrupació.",
-      },
       productFilm('film-wukang', 'ca'),
-      { type: "h2", text: "Comprova-ho tu: 16 murs, 462,32 m²" },
+      { type: "h2", text: "Comprova-ho tu: 16 murs, 462,3 m²" },
       {
         type: "p",
         text: [
-          "Abans de refiar-te d’una eina amb el teu model, prova-la amb un del qual puguis calcular la resposta a mà. Baixa el ",
-          { text: "pavelló d’exemple, model d’arquitectura", href: "https://www.ifcvieweronline.eu/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc" },
-          ", obre’l al visor, selecciona els seus 16 murs i engega l’amidament. L’àrea lateral neta ha de ser 462,32 m².",
+          "Prova-ho primer amb un model del qual puguis calcular la resposta a mà. ",
+          {
+            text: "Obre el pavelló d’exemple",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2FBCN-IVO-ZZ-XX-M3-A-0001.ifc&name=BCN-IVO-ZZ-XX-M3-A-0001.ifc",
+          },
+          " o ",
+          { text: "baixa el fitxer", href: "https://www.ifcvieweronline.eu/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc" },
+          ".",
+        ],
+      },
+      {
+        type: "ol",
+        items: [
+          "Al tauler dret, obre la pestanya Quantitats.",
+          "Prem «Calcula les quantitats».",
+          "Busca Walls (murs): 16 elements, NetSideArea 462,3 m², NetVolume 92,5 m³ i Length 204,8 m.",
         ],
       },
       {
         type: "table",
-        headers: ["Murs", "Nombre", "Longitud (m)", "Àrea lateral neta (m²)"],
+        headers: ["Murs", "Nombre", "Longitud (m)", "Àrea al fitxer (m²)"],
         rows: [
           ["Nucli, costats llargs: 7,6 × 3,9 m", "6", "45,6", "177,84"],
           ["Nucli, costats curts: 7,2 × 3,9 m", "6", "43,2", "168,48"],
@@ -7873,9 +7871,12 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ["Ampit, costats curts: 21,6 × 1,0 m", "2", "43,2", "43,20"],
           ["Total", "16", "204,8", "462,32"],
         ],
-        caption: "Aquests murs no tenen obertures, així que l’àrea és longitud per alçada i la pots sumar tu. Els valors surten del fitxer; l’script és scripts/blog/takeoff-example.ts.",
+        caption: "En aquest fitxer, l’àrea de cada mur és la longitud per l’alçada, així que la pots sumar tu.",
       },
-      { type: "p", text: "La mateixa fila ha de donar 204,8 m de longitud i 92,46 m³ de volum, amb els 16 murs coberts. Si et surt menys, falta algun mur a la selecció." },
+      { type: "h2", text: "El fitxer diu neta, però les portes encara hi són" },
+      { type: "p", text: "El fitxer declara 462,32 m² com a NetSideArea, l’àrea lateral neta. Però tres d’aquests 16 murs tenen una porta, una per planta, en una obertura d’1,2 × 2,4 m. Hem mesurat la forma dels murs amb les obertures retallades: 453,68 m². La diferència és de 8,64 m², justament les tres obertures." },
+      { type: "p", text: "Amb el volum passa el mateix: el fitxer declara 92,46 m³ com a NetVolume i les formes mesuren 90,74 m³. El visor mostra el que declara el fitxer i no ho compara amb la forma. Aquest exemple el vam fer nosaltres, així que l’error és nostre, però el pot tenir un fitxer de qualsevol programa." },
+      { type: "p", text: "Per saber què fa el teu model, tria un mur amb porta o finestra i multiplica la longitud per l’alçada. Si el resultat és igual a NetSideArea, no s’han descomptat les obertures." },
       { type: "h2", text: "D'on surten les quantitats d'un IFC" },
       {
         type: "p",
@@ -7899,33 +7900,13 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ".",
         ],
       },
-      {
-        type: "table",
-        headers: ["Element", "Quantitats habituals", "Quina fa servir l'amidament"],
-        rows: [
-          [
-            "Mur",
-            "Length, Height, Width, NetSideArea, GrossSideArea, NetVolume, GrossVolume",
-            "Length; NetSideArea; NetVolume",
-          ],
-          [
-            "Llosa",
-            "Width, Perimeter, NetArea, GrossArea, NetVolume, GrossVolume",
-            "Perimeter; NetArea; NetVolume",
-          ],
-          [
-            "Biga / pilar",
-            "Length, CrossSectionArea, OuterSurfaceArea, NetVolume, NetWeight",
-            "Length; OuterSurfaceArea; NetVolume; NetWeight",
-          ],
-          [
-            "Tram de conducte / canonada",
-            "Length, OuterSurfaceArea, GrossWeight",
-            "Length; OuterSurfaceArea; GrossWeight",
-          ],
-          ["Porta / finestra", "Width, Height, Area", "Area (i el recompte)"],
-        ],
-      },
+      { type: "table", headers: ["Element", "Quantitats habituals"], rows: [
+        ["Mur", "Length, Height, Width, NetSideArea, GrossSideArea, NetVolume, GrossVolume"],
+        ["Llosa", "Width, Perimeter, NetArea, GrossArea, NetVolume, GrossVolume"],
+        ["Biga / pilar", "Length, CrossSectionArea, OuterSurfaceArea, NetVolume, NetWeight"],
+        ["Tram de conducte / canonada", "Length, OuterSurfaceArea, GrossWeight"],
+        ["Porta / finestra", "Width, Height, Area"],
+      ] },
       { type: "h2", text: "La trampa del doble recompte" },
       {
         type: "p",
@@ -7942,63 +7923,52 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         sizes: '(max-width: 860px) 100vw, 820px',
         credit: "IFC: S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien, doi:10.48436/wzp90-dmf60 (CC BY 4.0)",
       },
-      {
-        type: "p",
-        text: "La regla que segueix l'amidament és simple i consta a la taula: cada element aporta un sol valor per tipus de magnitud (recompte, longitud, àrea, volum, pes), pres d'una llista de prioritat que posa el net abans que el brut. Passa el cursor per sobre d'un total per veure de quins noms de quantitat surt; quan un pressupostista valora en brut, el CSV ho indica a cada fila.",
-      },
+      { type: "p", text: "La pestanya Quantitats dona a cada nom la seva pròpia fila, així que mai no suma net i brut. Decideix quin necessites i fes servir només aquella fila." },
       {
         type: "callout",
         variant: "tip",
-        text: "Tampoc es barregen unitats. Si un element dona el volum en m³ i un altre en una unitat diferent, la cel·la diu «unitats barrejades» en lloc de sumar-los: aquest model s'ha d'arreglar abans que els seus números vagin enlloc.",
+        text: "La pestanya escriu m, m² i m³ al costat dels números sense convertir-los. Si el model està en peus o en mil·límetres, revisa les unitats del fitxer abans de fer servir un total.",
       },
-      { type: "h2", text: "Cobertura: el número al costat del número" },
+      { type: "h2", text: "Elements sense quantitats" },
+      { type: "p", text: "El pitjor error és el que no es veu. Si dotze de quaranta murs no tenen quantitats, la pestanya continua dient 40 murs i l’àrea és la dels altres vint-i-vuit. No hi ha cap avís." },
       {
         type: "p",
-        text: "L'error d'amidament més car no és un valor erroni, sinó un valor que falta. Dotze murs exportats d'un model enllaçat sense quantitats base simplement no apareixen en una suma, i res del total sembla sospitós.",
+        text: [
+          "Per trobar-los, activa la regla ",
+          { text: "quantitats absents", href: "https://www.ifcvieweronline.eu/ca/fix/lod-quantity-missing/" },
+          " a la validació. Està desactivada per defecte i enumera els murs, lloses, bigues i pilars sense cap quantitat. S’arregla tornant a exportar l’IFC amb les quantitats base activades.",
+        ],
       },
-      {
-        type: "p",
-        text: "Per això cada total porta la seva cobertura. Un petit asterisc marca la columna on no tots els elements del grup tenien la quantitat, el missatge emergent diu «28 de 40 elements la tenen», i una línia sota la taula compta els elements que no porten cap quantitat. El CSV exporta la cobertura com a columna pròpia, de manera que qui rep el fitxer també la veu.",
-      },
+      { type: "h2", text: "Per planta, per tipus o per element" },
+      { type: "p", text: "La pestanya Quantitats no separa els totals. Segons el que necessitis, tens aquestes opcions:" },
       {
         type: "ul",
         items: [
-          "Cobertura 40/40: el total és la resposta completa del model per a aquest grup.",
-          "Cobertura per sota del recompte: alguns elements tenen la quantitat i d'altres no. Normalment és una exportació mixta (dues eines, dues configuracions).",
-          "Cap quantitat: torna a exportar amb les quantitats base activades, o mesura aquests elements a mà amb les eines d'àrea i distància.",
+          "Uns quants elements o una planta: selecciona’ls a l’arbre del model, amb Ctrl o Maj per a diverses files, o tria la planta. Obre el tauler de mesurar i prem «Amida N elements». Pots agrupar el resultat per classe, tipus o planta, copiar-lo o baixar-lo en CSV.",
+          "Acer: obre Eines i tria «Amidament d'acer». Dona nombre, longitud i pes de cada perfil, amb CSV i Excel.",
+          "Qualsevol altre desglossament: fes servir un script o un programa de pressupostos.",
         ],
-      },
-      { type: "h2", text: "Agrupació: classe, tipus o planta" },
-      {
-        type: "p",
-        text: "La mateixa selecció es llegeix diferent segons la pregunta. Per classe IFC respon «quant de mur, llosa i biga?»; per tipus respon «quants metres de W-200 respecte de W-100?», que és el que es valora en un pressupost d'amidaments; per planta respon «què hi ha a la planta 2?», que és com una obra seqüencia els treballs. Canvia l'agrupació i la taula i el CSV la segueixen.",
       },
       {
         type: "p",
         text: [
-          "Seleccionar els elements correctes és la meitat de la feina. Tria per tipus o planta des de l'arbre del model, o per classe des d'una cerca. Quan les classes mateixes són incorrectes (murs exportats com a IfcBuildingElementProxy), l'agrupació ho deixa a la vista de seguida; ",
-          { text: "els errors més habituals en models IFC", to: "common-ifc-model-errors" },
-          " explica per què passa i com arreglar-ho a l'exportació.",
+          "La guia sobre el ",
+          { text: "pes de l’acer en un IFC", to: "steel-tonnage-from-ifc-model" },
+          " tracta el segon cas, i ",
+          { text: "llegir conjunts de propietats amb Python", to: "read-ifc-property-sets-python" },
+          " és un començament per al tercer. Si falten murs a la seva classe, mira els ",
+          { text: "errors més habituals en models IFC", to: "common-ifc-model-errors" },
+          ".",
         ],
       },
       { type: "h2", text: "De la taula al pressupost" },
       {
         type: "ol",
         items: [
-          "Valida primer. Un model amb unitats incorrectes o amb proxies arreu dona una taula amb aspecte precís, però errònia.",
-          "Selecciona l'àmbit (una planta, un tipus, un paquet) i executa l'amidament.",
-          "Comprova la cobertura. Tot el que no sigui completa demana una decisió: tornar a exportar, mesurar a mà o deixar constància de l'exclusió.",
-          "Copia (s'enganxa en columnes a Excel o Sheets) o descarrega el CSV. En els idiomes que escriuen els decimals amb coma, el CSV fa servir el punt i coma perquè els números s'obrin com a números.",
-          "Aplica els teus criteris d'amidament, les pèrdues i els preus a l'eina de pressupostos. La quantitat del model és el començament de l'amidament, no l'amidament.",
-        ],
-      },
-      {
-        type: "callout",
-        variant: "info",
-        text: [
-          "Un amidament fet a partir del model només val el que val el model. Abans d'enviar els totals a ningú, ",
-          { text: "valida l'IFC", to: "how-to-validate-ifc-file" },
-          ": les unitats, les classes i les quantitats que falten són el primer que detecta aquesta comprovació.",
+          "Valida el fitxer i busca elements sense quantitats.",
+          "Calcula els totals i comprova un mur a mà, net contra brut.",
+          "Anota al costat de cada total quina quantitat és i de quina versió del fitxer surt.",
+          "Aplica les teves regles d’amidament, minves i preus al programa de pressupostos. El model et dona la quantitat de partida, no el pressupost.",
         ],
       },
     ],
@@ -8302,7 +8272,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Si l'element està modelat amb quantitats base (una llosa, una sabata, una biga), selecciona'l i fes l'amidament del seu NetVolume; és exacte i ja té en compte les obertures. ",
+          "Si l'element està modelat amb quantitats base (una llosa, una sabata, una biga), selecciona'l i fes l'amidament del seu NetVolume; ja hauria de descomptar les obertures, però comprova-ho abans en un element: no tots els programes ho fan. ",
           { text: "Amidaments d'un model IFC", to: "ifc-quantity-takeoff-online" },
           " explica com. Àrea × alçada és per a tota la resta:",
         ],
@@ -12536,7 +12506,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "La revisió del 2021 també va canviar els codis d’estat. S4 és ara la revisió prèvia a l’autorització del model per la part contractada principal, i el nou S5 és la revisió del costat del client, la part contractant. Desapareixen S6, S7, CR i els codis B, i cada projecte defineix els seus codis A ",
+          "La revisió del 2021 també va canviar els codis d’estat. S4 és ara la revisió prèvia a l’autorització del model per la part contractada principal, i el nou S5 és la revisió del costat del client, la part contractant. Desapareixen S6, S7 i CR, els codis B queden obsolets, i cada projecte defineix els seus codis A ",
           { cite: "uk-guidance-2" },
           ".",
         ],
@@ -17684,7 +17654,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         rows: [
           ["Torre residencial", "3,4 MB", "1,834", "22,294"],
           ["Hotel Vela, arquitectura", "5,2 MB", "1,107", "85,312"],
-          ["Edifici d’habitatges a Viena", "13,3 MB", "2,800", "288,831"],
+          ["Edifici d’habitatges a Viena", "13,51 MB", "2,800", "288,831"],
         ],
       },
       { type: "h2", text: "Què hem mesurat al nostre visor" },
@@ -18698,7 +18668,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         text: [
           "De vegades. IFC4 va afegir una manera compacta d’escriure malles: una llista de punts i cares que els citen pel número ",
           { cite: "tessellated" },
-          ". IFC2x3 ha d’escriure aquesta forma cara per cara. Un model ple d’objectes mallats hi pot sortir guanyant; un de murs i lloses senzills, molt menys. No hem mesurat un mateix model exportat de les dues maneres, així que no donem cap xifra. És una exportació nova, no una compressió, i qui el rep ha d’acceptar IFC4: ho expliquem a ",
+          ". IFC2x3 ha d’escriure aquesta forma cara per cara. Un model ple d’objectes mallats hi pot sortir guanyant; un de murs i lloses senzills, molt menys. Vam escriure una mateixa jardinera de 1.516 triangles de les dues maneres: 183 KB en IFC2x3 i 89 KB en IFC4. Aquest fitxer és tot malla, i no hem mesurat un edifici sencer. És una exportació nova, no una compressió, i qui el rep ha d’acceptar IFC4: ho expliquem a ",
           { text: "IFC2x3 enfront d’IFC4", to: "ifc2x3-vs-ifc4" },
           ".",
         ],
@@ -24924,7 +24894,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-41.html",
       },
     ],
-    dateModified: "2026-12-24",
+    dateModified: "2026-12-25",
     content: [
       { type: "p", text: "Alguna cosa no quadra a l’IFC, o te l’han tornat. Busca a la taula el que veus; després, cada error té la seva comprovació, l’arranjament i, quan en tenim, un fitxer d’exemple que s’obre amb un clic." },
       {
@@ -24944,7 +24914,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         rows: [
           ["El fitxer no s’obre", "1. Fitxer malmès o incomplet", "No el detecta"],
           ["L’arbre és ple i la vista, buida", "2. Elements sense forma 3D", "El detecta, activada per defecte"],
-          ["En filtrar per planta desapareixen elements", "3. Elements fora de les plantes", "El detecta, activada per defecte"],
+          ["En filtrar per planta desapareixen elements", "3. Jerarquia trencada o elements fora de les plantes", "El detecta, activada per defecte"],
           ["Un comentari s’obre en un altre element", "4. Dos elements amb el mateix GUID", "El detecta, activada per defecte"],
           ["El 3D està bé i els amidaments per planta, no", "5. Elements a la planta equivocada", "No el detecta"],
           ["El model és molt lluny o no encaixa amb els altres", "6. Coordenades lluny de l’origen", "El detecta, activada per defecte"],
@@ -24992,8 +24962,21 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           " les separa pas a pas.",
         ],
       },
-      { type: "h2", text: "3. Elements fora de les plantes" },
-      { type: "p", text: "Hi són, però el fitxer no diu a quina planta. Falten als amidaments per planta i als filtres." },
+      { type: "h2", text: "3. Jerarquia trencada o elements fora de les plantes" },
+      { type: "p", text: "Un IFC s’ordena com un arbre: el projecte conté l’emplaçament, aquest conté l’edifici, l’edifici les seves plantes i cada planta els seus elements. Si un enllaç està malament, una planta sencera pot quedar fora de lloc." },
+      {
+        type: "p",
+        text: [
+          "Tres regles revisen els enllaços i totes tres estan activades per defecte: ",
+          { text: "jerarquia espacial", href: "https://www.ifcvieweronline.eu/ca/fix/spatial-hierarchy/" },
+          ", per a una planta o un edifici que penja d’on no toca; ",
+          { text: "agregació trencada", href: "https://www.ifcvieweronline.eu/ca/fix/broken-aggregate/" },
+          ", per a un enllaç a una cosa que no és al fitxer; i ",
+          { text: "referència circular", href: "https://www.ifcvieweronline.eu/ca/fix/circular-reference/" },
+          ", per a un element que acaba dins de si mateix.",
+        ],
+      },
+      { type: "p", text: "L’altre cas és l’element solt. Existeix, però el fitxer no diu a quina planta és, així que falta als amidaments per planta i als filtres." },
       {
         type: "p",
         text: [

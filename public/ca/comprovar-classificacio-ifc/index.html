@@ -129,7 +129,7 @@
           "name": "Com comprovo la classificació d’un model IFC?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Obre l’IFC a IFC Viewer Online i tria el perfil «Compliment ISO 19650» o «Coordinació BIM» al panell de validació. Les regles per defecte no avisen dels codis que falten. Obtens una fila per cada element sense codi i el pots veure en 3D. Per exigir un sistema o un codi per tipus d’element, carrega un fitxer IDS."
+            "text": "Obre l’IFC a IFC Viewer Online i tria el perfil «Compliment ISO 19650» o «Coordinació BIM» al panell de validació, i prem «Valida». Les regles per defecte no avisen dels codis que falten. Obtens una fila per cada element sense codi i el pots veure en 3D. Per exigir un sistema o un codi per tipus d’element, carrega un fitxer IDS."
           }
         },
         {
@@ -528,7 +528,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>Com comprovar-la, pas a pas</h2>
         <ol class="steps">
           <li><b>Obre el fitxer</b>Arrossega l’.ifc a la pàgina. La comprovació es fa al teu navegador.</li>
-          <li><b>Activa la comprovació</b>Al panell de validació, tria el perfil «Compliment ISO 19650». Amb les regles per defecte no s’avisa dels codis que falten.</li>
+          <li><b>Activa la comprovació</b>Al panell de validació, tria el perfil «Compliment ISO 19650» i prem «Valida». Amb les regles per defecte no s’avisa dels codis que falten.</li>
           <li><b>Llegeix la llista</b>Cada element sense codi té la seva fila. Fes clic per veure’l en 3D o exporta la llista en BCF o CSV.</li>
         </ol>
         <h2>Què compta com a classificat</h2>
@@ -564,7 +564,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="section">
       <div class="container try">
         <h2>Comprova-ho tu</h2>
-        <p><a href="../../ca/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fsteel-hall.ifc&amp;name=steel-hall.ifc">Obre la nostra nau d’acer</a> i tria el perfil ISO 19650. La llista ha de mostrar 158 elements sense codi: 104 IfcMember, 18 IfcBeam, 18 IfcColumn i 18 IfcPlate. També pots <a href="/samples/ifc/steel-hall.ifc">descarregar el fitxer</a> i provar-lo en un altre programa.</p>
+        <p><a href="../../ca/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fsteel-hall.ifc&amp;name=steel-hall.ifc">Obre la nostra nau d’acer</a>, tria el perfil ISO 19650 i prem «Valida». La llista ha de mostrar 158 elements sense codi: 104 IfcMember, 18 IfcBeam, 18 IfcColumn i 18 IfcPlate. També pots <a href="/samples/ifc/steel-hall.ifc">descarregar el fitxer</a> i provar-lo en un altre programa.</p>
         <p><a href="../../ca/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fmodels%2Fhotel-vela%2FBCN-IVO-ZZ-XX-M3-A-0002.ifc&amp;name=BCN-IVO-ZZ-XX-M3-A-0002.ifc">Obre el nostre hotel</a> (5,2 MB) i carrega <a href="/samples/ids/elements-are-classified.ids">aquest fitxer IDS</a>. Els 274 murs passen i els 54 mobles fallen. El fitxer demana el nostre sistema intern: canvia aquest nom pel del teu projecte, escrit igual que al teu IFC.</p>
         <figure>
           <picture><source type="image/webp" srcset="/images/landings/classificacio-ifc-ids-mobiliari-sense-codi-800.webp 800w, /images/landings/classificacio-ifc-ids-mobiliari-sense-codi-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/classificacio-ifc-ids-mobiliari-sense-codi.jpg" width="1600" height="900" alt="Torre d’hotel dibuixada des del seu IFC, amb els murs en verd blavós i els mobles en taronja: 274 murs tenen codi de classificació i 54 mobles no" loading="lazy" decoding="async" /></picture>
@@ -580,7 +580,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">Preguntes</p>
         <h2>Preguntes freqüents</h2><br/>
         <div class="faq">
-          <div><h3>Com comprovo la classificació d’un model IFC?</h3><p>Obre l’IFC a IFC Viewer Online i tria el perfil «Compliment ISO 19650» o «Coordinació BIM» al panell de validació. Les regles per defecte no avisen dels codis que falten. Obtens una fila per cada element sense codi i el pots veure en 3D. Per exigir un sistema o un codi per tipus d’element, carrega un fitxer IDS.</p></div>
+          <div><h3>Com comprovo la classificació d’un model IFC?</h3><p>Obre l’IFC a IFC Viewer Online i tria el perfil «Compliment ISO 19650» o «Coordinació BIM» al panell de validació, i prem «Valida». Les regles per defecte no avisen dels codis que falten. Obtens una fila per cada element sense codi i el pots veure en 3D. Per exigir un sistema o un codi per tipus d’element, carrega un fitxer IDS.</p></div>
           <div><h3>Quins sistemes de classificació admet?</h3><p>Qualsevol desat al fitxer com a IfcClassification / IfcClassificationReference: Uniclass 2015, OmniClass, CCS, NL-SfB, CoClass, MasterFormat o el teu. La comprovació integrada accepta un codi de qualsevol d’ells. Per acceptar-ne només un, carrega un fitxer IDS que l’anomeni igual que el teu IFC.</p></div>
           <div><h3>També valida conjunts de propietats?</h3><p>Sí. Els valors buits s’avisen per defecte. Els conjunts estàndard que falten s’avisen amb el perfil «Disseny LOD 300». Un fitxer IDS pot exigir propietats, tipus de dades i valors concrets.</p></div>
           <div><h3>Es puja el model?</h3><p>No. La comprovació s’executa al navegador amb WebAssembly; l’IFC no surt del teu ordinador. Gratis per a qualsevol ús, sense compte.</p></div>

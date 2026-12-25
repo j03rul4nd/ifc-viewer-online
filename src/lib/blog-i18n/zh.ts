@@ -6604,16 +6604,16 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
   },
   {
     date: "2026-10-16",
-    dateModified: "2026-12-24",
+    dateModified: "2026-12-25",
     author: "IFC Viewer Team",
     category: "工具与对比",
     categorySlug: "tools",
     slug: "ifc-quantity-takeoff-online",
     title: "在浏览器中从 IFC 模型统计工程量：净量、毛量，以及没有工程量的构件",
-    seoTitle: "免费在线统计 IFC 工程量，导出 CSV 到 Excel",
-    seoDescription: "在浏览器中免费统计 IFC 工程量：选择构件，按类别、类型或楼层分组，净量优先于毛量，查看哪些构件缺少工程量，并导出可用 Excel 打开的 CSV。",
-    excerpt: "IFC 通常自带工程量，例如 NetSideArea、GrossVolume、Length。但如果简单地全部相加，每面墙都会被算两次，而缺少工程量的构件则被悄悄漏掉。本文介绍如何对选中的构件做工程量统计，得到可以直接计价的合计，并判断合计何时不完整。",
-    readTimeMin: 9,
+    seoTitle: "免费在线统计 IFC 工程量：按类别汇总",
+    seoDescription: "在浏览器中免费得到 IFC 的长度、面积和体积：按类别汇总，并附一个示例，其中文件标注的净面积仍然包含门洞。",
+    excerpt: "IFC 通常自带工程量。本文说明怎样在浏览器中汇总，并给出一个可以手算的示例：其中的净面积仍然包含门洞。",
+    readTimeMin: 6,
     keywords: [
       "IFC 工程量统计",
       "在线工程量计算",
@@ -6631,22 +6631,10 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       "net vs gross area IFC",
     ],
     faqs: [
-      {
-        q: "不用 Revit、Navisworks 或造价软件，能从 IFC 统计工程量吗？",
-        a: "可以，前提是 IFC 本身带有这些工程量。在 IFC Viewer Online 中选择构件，打开“测量”面板并运行工程量统计：它会按 IFC 类、类型或楼层汇总 IfcElementQuantity 的数值（即 Qto_ 集），并导出 CSV。文件不会上传，模型在你的浏览器中读取。",
-      },
-      {
-        q: "为什么 IFC 的面积合计比预期大了一倍？",
-        a: "因为一面墙通常同时带有 NetSideArea 和 GrossSideArea，往往还有其他几种面积。把所有面积类工程量都加起来，同一面墙就会被重复计算。正确的统计对每个构件、每种量只取一个值，净量优先于毛量，并注明用的是哪一个。",
-      },
-      {
-        q: "如果有些构件没有工程量怎么办？",
-        a: "那它们就不在合计里，合计是不完整的。统计结果会按列显示覆盖率（例如 40 面墙中有 28 面带有体积），以及有多少构件完全没有工程量，这样不完整的合计就不会被当成完整的。解决办法是在导出 IFC 时开启基本工程量。",
-      },
-      {
-        q: "浏览器里的工程量统计能取代造价工程师吗？",
-        a: "不能。它只是对模型内容做一次快速、可核查的统计。计量规则（NRM、CESMM、本地标准）、扣减、损耗系数和计价仍然是专业工作；工程量统计为这项工作提供一张干净的起始表格。",
-      },
+      { q: "不用 Revit 或造价软件，能从 IFC 统计工程量吗？", a: "可以，前提是 IFC 里已经有这些工程量。在 IFC Viewer Online 中打开文件，进入“工程量”选项卡并计算，就能得到按类别的合计。文件在你的浏览器中读取，除非你自己选择，否则不会上传。" },
+      { q: "能把工程量导出到 Excel 吗？", a: "“工程量”选项卡不能导出。对于在模型树中选中的行，可以在测量面板中下载 CSV；钢结构算量可以导出 CSV 或 Excel 文件。" },
+      { q: "NetSideArea 一定是净面积吗？", a: "应该是，但这取决于写入文件的软件。在我们的示例里，它仍然包含门洞。用一面带门的墙的长度乘以高度：如果得到同样的数值，说明洞口没有扣除。" },
+      { q: "有些构件没有工程量怎么办？", a: "它们会计入数量，但不会计入合计。缺少工程量的规则可以找到这样的墙、楼板、梁和柱。然后开启基本工程量，重新导出 IFC。" },
     ],
     references: [
       {
@@ -6667,45 +6655,31 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { id: "archicad-qto", title: "Data Conversion for IFC Export", source: "Graphisoft · Archicad 30 Help", url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html", note: "“IFC Base Quantities”为每类构件导出哪些内容。" },
     ],
     content: [
-      { type: "p", text: "在浏览器中打开 IFC，选择要统计的构件，然后在“测量”面板中运行工程量统计。只要文件里带有这些数据，你就能得到数量、长度、面积、体积和重量，表格可以复制到 Excel，也可以下载为 CSV。这项功能免费。" },
-      {
-        type: "p",
-        text: "有人问：“2 层一共有多少平方米隔墙？”模型就摆在那里。大多数 IFC 导出文件其实已经带有答案：每面墙、每块楼板、每根梁都可以带一个 IfcElementQuantity，里面是建模软件在导出时写入的长度、面积、体积和重量。难点不在于得到一个数字，而在于得到一个既没有重复计算、也没有悄悄漏项的数字。",
-      },
+      { type: "p", text: "在浏览器中打开 IFC，进入右侧面板的“工程量”选项卡，点击“计算工程量”。你会看到每个类别有多少个构件，以及文件中写入的每种工程量的合计：长度、面积和体积。这是免费的。" },
+      { type: "p", text: "该选项卡汇总整个模型，不会按楼层或类型拆分，也不能导出。遇到这些需求时用什么，下文会说明。" },
       {
         type: "takeaways",
-        items: [
-          "选择要统计的构件（点选、框选、按类型或按楼层），然后在“测量”面板中运行工程量统计。",
-          "每个构件每种量只取一个值，净量优先于毛量：NetSideArea 优先于 GrossSideArea，NetVolume 优先于 GrossVolume。列中会注明用的是哪一个。",
-          "覆盖率也是答案的一部分。体积旁边显示“28/40”，意味着有 12 个构件不在合计中。",
-          "按 IFC 类、类型或楼层分组，然后把表格复制到电子表格，或下载为 CSV。",
-          "工程量来自模型本身。如果模型里的数值是错的，统计结果也会忠实地出错，所以请先验证模型。",
-        ],
-      },
-      {
-        type: "tool-demo",
-        demo: "measure",
-        poster: "blog/images/measure-snap-targets-vertex-edge-face.png",
-        posterAlt: "在 IFC Viewer Online 中使用顶点和边捕捉测量 IFC 模型",
-        launchLabel: "开始测量",
-        actionLabel: "重新测量",
-        title: "动手试试：对真实模型做工程量统计",
-        description: "打开一个带“测量”面板的示例 IFC。选择几个构件（或在模型树中选择整个楼层），然后在面板中点击“工程量统计”。",
-        hint: "在 IFC 类、类型和楼层之间切换分组方式，CSV 会随分组变化。",
+        items: ["“工程量”选项卡按类别给出合计：墙、楼板、门等。", "合计就是文件里的数值，不会根据形状重新测量。", "使用净量之前先核对：在我们的示例中，文件称它为净量，但门洞并没有扣除。", "没有工程量的构件会计入数量，但不会计入合计。"],
       },
       productFilm('film-wukang', 'zh'),
-      { type: "h2", text: "自己验证：16 面墙，462.32 m²" },
+      { type: "h2", text: "自己验证：16 面墙，462.3 m²" },
       {
         type: "p",
         text: [
-          "在把自己的模型交给一个工具之前，先用一个能手算出答案的模型试一试。下载",
-          { text: "示例展馆的建筑模型", href: "https://www.ifcvieweronline.eu/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc" },
-          "，在查看器中打开，选中全部 16 面墙并运行统计。净侧面积应为 462.32 m²。",
+          "先用一个能手算出答案的模型试一试。",
+          {
+            text: "打开示例展馆",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2FBCN-IVO-ZZ-XX-M3-A-0001.ifc&name=BCN-IVO-ZZ-XX-M3-A-0001.ifc",
+          },
+          "，或",
+          { text: "下载文件", href: "https://www.ifcvieweronline.eu/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc" },
+          "。",
         ],
       },
+      { type: "ol", items: ["在右侧面板中打开“工程量”选项卡。", "点击“计算工程量”。", "找到 Walls（墙）：16 个构件，NetSideArea 462.3 m²，NetVolume 92.5 m³，Length 204.8 m。"] },
       {
         type: "table",
-        headers: ["墙", "数量", "长度 (m)", "净侧面积 (m²)"],
+        headers: ["墙", "数量", "长度 (m)", "文件中的面积 (m²)"],
         rows: [
           ["核心筒长边：7.6 × 3.9 m", "6", "45.6", "177.84"],
           ["核心筒短边：7.2 × 3.9 m", "6", "43.2", "168.48"],
@@ -6713,9 +6687,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           ["女儿墙短边：21.6 × 1.0 m", "2", "43.2", "43.20"],
           ["合计", "16", "204.8", "462.32"],
         ],
-        caption: "这些墙没有洞口，面积就是长度乘以高度，你可以自己加一遍。数值来自文件，脚本是 scripts/blog/takeoff-example.ts。",
+        caption: "在这个文件里，每面墙的面积就是长度乘以高度，你可以自己加一遍。",
       },
-      { type: "p", text: "同一行还应显示长度 204.8 m、体积 92.46 m³，并且 16 面墙全部计入。如果结果偏小，说明选择中漏了某面墙。" },
+      { type: "h2", text: "文件写的是净面积，门洞却还在里面" },
+      { type: "p", text: "文件把 462.32 m² 声明为 NetSideArea，即净侧面积。但这 16 面墙中有三面带门，每层一面，洞口为 1.2 × 2.4 m。我们测量了扣除洞口后的墙体形状：453.68 m²。相差 8.64 m²，正好是三个洞口。" },
+      { type: "p", text: "体积也一样：文件把 92.46 m³ 声明为 NetVolume，而形状测得 90.74 m³。查看器显示文件声明的数值，不会与形状对比。这个示例是我们自己做的，所以这是我们的错误，但任何软件导出的文件都可能有同样的问题。" },
+      { type: "p", text: "想知道自己的模型是哪种情况，就选一面带门或窗的墙，用长度乘以高度。如果结果等于 NetSideArea，说明洞口没有扣除。" },
       { type: "h2", text: "IFC 中的工程量从哪里来" },
       {
         type: "p",
@@ -6739,29 +6716,13 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           "。",
         ],
       },
-      {
-        type: "table",
-        headers: ["构件", "常见工程量", "统计时采用哪一个"],
-        rows: [
-          [
-            "墙",
-            "Length, Height, Width, NetSideArea, GrossSideArea, NetVolume, GrossVolume",
-            "Length；NetSideArea；NetVolume",
-          ],
-          [
-            "楼板",
-            "Width, Perimeter, NetArea, GrossArea, NetVolume, GrossVolume",
-            "Perimeter；NetArea；NetVolume",
-          ],
-          [
-            "梁 / 柱",
-            "Length, CrossSectionArea, OuterSurfaceArea, NetVolume, NetWeight",
-            "Length；OuterSurfaceArea；NetVolume；NetWeight",
-          ],
-          ["风管 / 管段", "Length, OuterSurfaceArea, GrossWeight", "Length；OuterSurfaceArea；GrossWeight"],
-          ["门 / 窗", "Width, Height, Area", "Area（以及数量）"],
-        ],
-      },
+      { type: "table", headers: ["构件", "常见工程量"], rows: [
+        ["墙", "Length, Height, Width, NetSideArea, GrossSideArea, NetVolume, GrossVolume"],
+        ["楼板", "Width, Perimeter, NetArea, GrossArea, NetVolume, GrossVolume"],
+        ["梁 / 柱", "Length, CrossSectionArea, OuterSurfaceArea, NetVolume, NetWeight"],
+        ["风管 / 管段", "Length, OuterSurfaceArea, GrossWeight"],
+        ["门 / 窗", "Width, Height, Area"],
+      ] },
       { type: "h2", text: "重复计算的陷阱" },
       {
         type: "p",
@@ -6778,62 +6739,41 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         sizes: '(max-width: 860px) 100vw, 820px',
         credit: "IFC: S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien, doi:10.48436/wzp90-dmf60 (CC BY 4.0)",
       },
+      { type: "p", text: "“工程量”选项卡让每个名称单独占一行，所以净量和毛量不会加在一起。先确定你需要哪一个，然后只用那一行。" },
+      { type: "callout", variant: "tip", text: "选项卡在数字旁边写 m、m² 和 m³，但不做换算。如果模型使用英尺或毫米，使用合计之前请先检查文件的单位。" },
+      { type: "h2", text: "没有工程量的构件" },
+      { type: "p", text: "最糟的错误是看不见的错误。如果 40 面墙中有 12 面没有工程量，选项卡仍然显示 40 面墙，而面积只是另外 28 面的。不会有任何提示。" },
       {
         type: "p",
-        text: "工程量统计遵循的规则很简单，并在表中写明：每个构件每种量（数量、长度、面积、体积、重量）只贡献一个值，按净量优先于毛量的优先级列表选取。把鼠标悬停在合计上，可以看到它来自哪些工程量名称；如果造价人员按毛量计价，CSV 会逐行注明。",
+        text: [
+          "要找到它们，请在验证中开启规则",
+          { text: "缺少工程量", href: "https://www.ifcvieweronline.eu/zh/fix/lod-quantity-missing/" },
+          "。它默认关闭，会列出完全没有工程量的墙、楼板、梁和柱。解决办法是开启基本工程量后重新导出 IFC。",
+        ],
       },
-      {
-        type: "callout",
-        variant: "tip",
-        text: "单位也不会混算。如果一个构件的体积以 m³ 表示，另一个用的是其他单位，单元格会显示“单位不一致”，而不是把它们相加。这样的模型在交出任何数字之前都需要先修正。",
-      },
-      { type: "h2", text: "覆盖率：数字旁边的那个数字" },
-      { type: "p", text: "代价最大的工程量错误不是数值错了，而是漏了。从链接模型导出、没有基本工程量的 12 面墙根本不会出现在合计里，而合计本身看起来毫无可疑之处。" },
-      {
-        type: "p",
-        text: "所以每个合计都带有覆盖率。如果组内并非所有构件都有该工程量，列上会显示一个小星号，提示框写着“40 个构件中有 28 个具有该值”，表格下方还有一行统计完全没有工程量的构件。CSV 会把覆盖率单独导出为一列，收到文件的人也能看到。",
-      },
+      { type: "h2", text: "按楼层、按类型或按构件" },
+      { type: "p", text: "“工程量”选项卡不会拆分合计。根据需要，你可以这样做：" },
       {
         type: "ul",
         items: [
-          "覆盖率 40/40：合计就是模型对该组给出的完整答案。",
-          "覆盖率低于构件数：有的构件有该工程量，有的没有。通常是混合导出（两个软件、两种设置）。",
-          "完全没有工程量：开启基本工程量重新导出，或用面积和距离工具手动测量这些构件。",
+          "多个构件或一个楼层：在模型树中选中它们，按住 Ctrl 或 Shift 可选多行，也可以直接选楼层。打开测量面板，点击“统计 N 个构件”。结果可以按类别、类型或楼层分组，可以复制，也可以下载为 CSV。",
+          "钢结构：打开“工具”，选择“钢结构算量”。会给出每种型材的数量、长度和重量，可导出 CSV 和 Excel。",
+          "其他拆分方式：使用脚本或造价软件。",
         ],
-      },
-      { type: "h2", text: "分组：按 IFC 类、类型或楼层" },
-      {
-        type: "p",
-        text: "同样的选择集，问题不同，读法也不同。按 IFC 类回答“墙、楼板、梁各有多少？”；按类型回答“W-200 和 W-100 各有多少米？”，这正是工程量清单计价的依据；按楼层回答“2 层有什么？”，这是现场安排施工顺序的方式。切换分组，表格和 CSV 都会随之变化。",
       },
       {
         type: "p",
         text: [
-          "选对构件就完成了一半工作。可以在模型树中按类型或楼层选择，也可以通过搜索按 IFC 类选择。如果 IFC 类本身就错了（例如墙被导出为 IfcBuildingElementProxy），分组会立刻暴露问题；",
+          { text: "从 IFC 得到钢材重量", to: "steel-tonnage-from-ifc-model" },
+          "的指南介绍第二种情况，",
+          { text: "用 Python 读取属性集", to: "read-ifc-property-sets-python" },
+          "可以作为第三种情况的起点。如果某些墙不在墙的类别里，请看",
           { text: "常见的 IFC 模型错误", to: "common-ifc-model-errors" },
-          "一文解释了原因，以及如何在导出时修正。",
+          "。",
         ],
       },
       { type: "h2", text: "从表格到造价" },
-      {
-        type: "ol",
-        items: [
-          "先验证。单位错误或满是 proxy 的模型，会生成一张看似精确、实则错误的表格。",
-          "选择范围（一个楼层、一个类型、一个分包），然后运行工程量统计。",
-          "检查覆盖率。凡是不完整的，都要做出决定：重新导出、手动测量，或注明排除项。",
-          "复制（在 Excel 或 Sheets 中会按列粘贴）或下载 CSV。在用逗号作小数点的地区，CSV 使用分号分隔，确保数字能以数字格式打开。",
-          "在造价软件中应用你的计量规则、损耗和单价。模型工程量是清单的起点，而不是清单本身。",
-        ],
-      },
-      {
-        type: "callout",
-        variant: "info",
-        text: [
-          "从模型得到的工程量统计，质量取决于模型本身。在把合计发给任何人之前，先",
-          { text: "验证 IFC 文件", to: "how-to-validate-ifc-file" },
-          "：单位、IFC 类和缺失的工程量，正是验证最先发现的问题。",
-        ],
-      },
+      { type: "ol", items: ["验证文件，查找没有工程量的构件。", "计算合计，并手算一面墙，对比净量和毛量。", "在每个合计旁边注明是哪种工程量、来自文件的哪个版本。", "在造价软件中应用你的计量规则、损耗和单价。模型给出的是起始工程量，不是清单。"] },
     ],
     lang: "zh",
     translationKey: "ifc-quantity-takeoff-online",
@@ -7132,7 +7072,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: [
-          "如果对象是作为构件建模的，并带有基本工程量（楼板、基础、梁），选中它并统计 NetVolume；这个值是精确的，并且已经扣除了洞口。",
+          "如果对象是作为构件建模的，并带有基本工程量（楼板、基础、梁），选中它并统计 NetVolume；这个值本应已经扣除洞口，但请先用一个构件核对：并非所有软件都会这样做。",
           { text: "从 IFC 模型统计工程量", to: "ifc-quantity-takeoff-online" },
           "一文介绍了具体做法。面积 × 高度适用于其他所有情况：",
         ],
@@ -10773,7 +10713,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "p",
-        text: ["2021 年修订版也改了状态代码。S4 现在表示牵头受托方授权模型之前的审查，新增的 S5 表示委托方（客户一侧）的审查。S6、S7、CR 和 B 类代码已取消，A 类代码由各项目自行定义 ", { cite: "uk-guidance-2" }, "。"],
+        text: ["2021 年修订版也改了状态代码。S4 现在表示牵头受托方授权模型之前的审查，新增的 S5 表示委托方（客户一侧）的审查。S6、S7 和 CR 已取消，B 类代码不再推荐使用，A 类代码由各项目自行定义 ", { cite: "uk-guidance-2" }, "。"],
       },
       { type: "h2", text: "为什么命名对工具重要，而不只是对人" },
       { type: "p", text: "好的名字是机器不用打开文件就能读取的数据。随着检查和整合越来越多地交给软件，这一点一年比一年重要：" },
@@ -15117,7 +15057,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         rows: [
           ["住宅塔楼", "3.4 MB", "1,834", "22,294"],
           ["Hotel Vela，建筑专业", "5.2 MB", "1,107", "85,312"],
-          ["维也纳公寓楼", "13.3 MB", "2,800", "288,831"],
+          ["维也纳公寓楼", "13.51 MB", "2,800", "288,831"],
         ],
       },
       { type: "h2", text: "我们在自己的查看器中测得的结果" },
@@ -15982,7 +15922,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         text: [
           "有时会。IFC4 增加了一种紧凑的网格写法：一份点的列表，各个面用编号引用这些点 ",
           { cite: "tessellated" },
-          "。IFC2x3 只能把这种形状一个面一个面地写出来。网格物体很多的模型可能因此变小，由简单墙体和楼板组成的模型则差别不大。我们没有测量过同一个模型的两种导出，所以不给出数字。这是一次新的导出，不是压缩，而且接收方必须接受 IFC4：参见",
+          "。IFC2x3 只能把这种形状一个面一个面地写出来。网格物体很多的模型可能因此变小，由简单墙体和楼板组成的模型则差别不大。我们把同一个花盆（1,516 个三角形）用两种方式各写了一遍：IFC2x3 为 183 KB，IFC4 为 89 KB。这个文件全是网格，整栋建筑我们没有测量过。这是一次新的导出，不是压缩，而且接收方必须接受 IFC4：参见",
           { text: "IFC2x3 与 IFC4 的区别", to: "ifc2x3-vs-ifc4" },
           "。",
         ],
@@ -21465,7 +21405,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-41.html",
       },
     ],
-    dateModified: "2026-12-24",
+    dateModified: "2026-12-25",
     content: [
       { type: "p", text: "IFC 看起来不对，或者被对方退了回来。先在下表中找到你看到的现象；后面逐一说明每种错误怎么检查、怎么修正，有示例文件的还可以一键打开。" },
       {
@@ -21485,7 +21425,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         rows: [
           ["文件打不开", "1. 文件损坏或不完整", "发现不了"],
           ["模型树是满的，视图却是空的", "2. 构件没有三维形状", "能发现，默认开启"],
-          ["按楼层筛选时，有些构件消失了", "3. 构件不属于任何楼层", "能发现，默认开启"],
+          ["按楼层筛选时，有些构件消失了", "3. 层级断裂或构件不属于任何楼层", "能发现，默认开启"],
           ["批注打开的是另一个构件", "4. 两个构件的 GUID 相同", "能发现，默认开启"],
           ["三维是对的，按楼层的工程量却不对", "5. 构件在错误的楼层", "发现不了"],
           ["模型离得很远，或与其他模型对不上", "6. 坐标远离原点", "能发现，默认开启"],
@@ -21526,8 +21466,21 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         ],
       },
       { type: "p", text: ["视图为空还有其他原因，例如类别被隐藏，或者某个构件离得很远。", { text: "IFC 打开后是空的", to: "ifc-file-opens-empty" }, "会一步步区分这些情况。"] },
-      { type: "h2", text: "3. 构件不属于任何楼层" },
-      { type: "p", text: "构件是存在的，但文件没有说明它在哪一层。按楼层统计的工程量和楼层筛选中都会缺少它。" },
+      { type: "h2", text: "3. 层级断裂或构件不属于任何楼层" },
+      { type: "p", text: "IFC 像一棵树一样组织：项目包含场地，场地包含建筑，建筑包含楼层，每个楼层包含自己的构件。如果某个连接有误，整个楼层都可能不在正确的位置。" },
+      {
+        type: "p",
+        text: [
+          "有三条规则检查这些连接，全部默认开启：",
+          { text: "空间层级", href: "https://www.ifcvieweronline.eu/zh/fix/spatial-hierarchy/" },
+          "，用于楼层或建筑挂在错误位置的情况；",
+          { text: "聚合断裂", href: "https://www.ifcvieweronline.eu/zh/fix/broken-aggregate/" },
+          "，用于连接指向文件中不存在的内容；",
+          { text: "循环引用", href: "https://www.ifcvieweronline.eu/zh/fix/circular-reference/" },
+          "，用于构件最终包含自身的情况。",
+        ],
+      },
+      { type: "p", text: "另一种情况是孤立的构件。它是存在的，但文件没有说明它在哪一层，所以按楼层统计的工程量和楼层筛选中都会缺少它。" },
       { type: "p", text: ["规则", { text: "孤立构件", href: "https://www.ifcvieweronline.eu/zh/fix/orphan-element/" }, "默认开启，会把它们列出来。直接挂在场地下的墙和门也会被提示。"] },
       {
         type: "p",
