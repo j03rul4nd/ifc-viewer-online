@@ -76,6 +76,33 @@ describe('JobResultPanel', () => {
     expect(resultTextParams(r, 'en').date).toBe('February 1, 2027')
   })
 
+  it('the day is used up: says when it opens again, in the time of the reader', () => {
+    const resetsAt = new Date(2027, 1, 1, 1, 0).getTime()
+    const r = { ok: false, reason: 'daily_cap', action: 'none', limit: 10, resetsAt } as const
+    expect(render(r)).toContain('result.dailyCap:')
+    expect(render({ ...r, company: true }, 'large_frag')).toContain('result.dailyCapCompany:')
+    const { limit, date } = resultTextParams(r, 'es')
+    expect(limit).toBe(10)
+    expect(date).toMatch(/^1 de febrero.*0?1:00$/)
+  })
+
+  it('too many uploads at once: says when one ends, and leads to where they are cancelled', () => {
+    const r = { ok: false, reason: 'uploads_open', action: 'none', limit: 2, resetsAt: new Date(2027, 1, 1, 9, 5).getTime() } as const
+    expect(render(r, 'large_frag')).toContain('result.uploadsOpen:')
+    expect(render(r)).toContain(`href="${DELIVERABLES_PATH}"`)
+    expect(resultTextParams(r, 'es')).toMatchObject({ limit: 2, date: expect.stringMatching(/^1 de febrero.*0?9:05$/) })
+  })
+
+  it('the storage is full: says how much, and leads to where results are deleted', () => {
+    const r = { ok: false, reason: 'storage_full', action: 'none', usedBytes: 1020 * 1_048_576, limitBytes: 1024 * 1_048_576 } as const
+    expect(resultTextParams(r, 'en')).toEqual({ used: 1020, limit: 1024 })
+    const html = render(r)
+    expect(html).toContain('result.storageFull:')
+    expect(html).toContain(`href="${DELIVERABLES_PATH}"`)
+    expect(html).not.toContain('pro-reserve')
+    expect(render({ ...r, company: true })).toContain('result.storageFullCompany:')
+  })
+
   it.each(['capacity', 'paused'] as const)('%s for a paying customer: come back later, no waitlist', (reason) => {
     const html = renderToStaticMarkup(<JobResultPanel result={{ ok: false, reason, action: 'waitlist' }} kind="large_frag" paid onRetry={() => {}} onClose={() => {}} />)
     expect(html).toContain('convertResult.laterPaid')

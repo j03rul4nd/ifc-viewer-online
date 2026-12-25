@@ -19,6 +19,7 @@ services:
       - HEARTBEAT_S=60
       - JOB_TIMEOUT_S=900
       - CHILD_HEAP_MB=2000
+      - CHILD_MAX_MB=3000   # RAM + swap of one conversion; keep well under memswap_limit
       - WORK_DIR=/work
       - MEMINFO_PATH=/host/meminfo
     volumes:

@@ -4,7 +4,7 @@ ENV NODE_ENV=production
 WORKDIR /app
 COPY runner/package.json runner/package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
-COPY runner/index.mjs runner/convert.mjs ./
+COPY runner/index.mjs runner/convert.mjs runner/engine.mjs ./
 # Non-root. /work is a named volume (compose.yaml): Docker copies this folder's owner
 # into it the first time. /tmp is a tmpfs of the same uid.
 RUN mkdir -p /work && chown 10001:10001 /work

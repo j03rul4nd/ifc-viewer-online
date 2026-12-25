@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS jobs (
   charge TEXT,                -- what it consumed: taste|trial|monthly|NULL (refunded on failure)
   summary TEXT,               -- optional JSON {elements,issues,changes} for the ready email (T-410b)
   pressure INTEGER NOT NULL DEFAULT 0, -- times the home server was too busy for it (T-502, migration 0001)
-  org_id TEXT                 -- company whose monthly allowance paid for it, NULL = the person's (T-503, migration 0001)
+  org_id TEXT                 -- company whose plan applied: the job counts for it. NULL = for the person (T-503, migration 0001)
 );
 CREATE INDEX IF NOT EXISTS jobs_queue ON jobs(kind, status, created_at);
 CREATE INDEX IF NOT EXISTS jobs_user ON jobs(user_id, created_at);
@@ -49,6 +49,13 @@ CREATE TABLE IF NOT EXISTS entitlements (
   until INTEGER,                -- end of the grace period (ms), NULL while active
   company TEXT,                 -- company whose shared allowance applies, NULL = the person's
   checked_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, org_id)
+);
+CREATE TABLE IF NOT EXISTS entitlement_refusals (
+  user_id TEXT NOT NULL,
+  org_id TEXT NOT NULL DEFAULT '',
+  customer TEXT NOT NULL,       -- who pays: the company, or the person
+  at INTEGER NOT NULL,          -- last time the API refused a customer known as paid
   PRIMARY KEY (user_id, org_id)
 );
 

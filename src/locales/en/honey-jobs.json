@@ -4,6 +4,11 @@
   "sending": "Sending…",
   "uploadNote": "Sending uploads these files to our server. Anyone with the link can download them until it expires.",
   "result": {
+    "uploadsOpen": "{{limit}} uploads are already in progress, the most at a time. Wait for one to finish, delete it in My deliverables, or try again from {{date}}.",
+    "dailyCap": "Today's limit of {{limit}} is used up; cancelled ones count too. You can send again from {{date}}.",
+    "dailyCapCompany": "Your company has used today's limit of {{limit}}; cancelled ones count too. You can send again from {{date}}.",
+    "storageFull": "Your stored results take {{used}} of {{limit}} MB. Delete the ones you no longer need in My deliverables to make room.",
+    "storageFullCompany": "Your company's stored results take {{used}} of {{limit}} MB. Each person can delete their own in My deliverables to make room.",
     "sent": "Sent. Your team gets a link by email.",
     "signIn": "Sign in to send it to your team.",
     "paused": "Sending is paused for now. Join the waitlist and we will email you.",
@@ -49,9 +54,9 @@
     "sent": "Sent {{date}}",
     "expires": "Expires {{date}}",
     "opens": "Opened {{count}} times",
-    "revoke": "Revoke",
-    "revokeConfirm": "Revoke this link? Nobody will be able to open it again.",
-    "revoked": "Link revoked"
+    "revoke": "Delete",
+    "revokeConfirm": "Delete this? Its files are erased and the link stops working for everyone.",
+    "revoked": "Deleted"
   },
   "kind": {
     "compare": "Revision report",
@@ -60,6 +65,7 @@
     "other": "Deliverable"
   },
   "status": {
+    "uploading": "Uploading",
     "revoked": "Revoked",
     "failed": "Failed",
     "pending": "Processing",
@@ -77,6 +83,8 @@
     "ready": "Ready.",
     "open": "Open",
     "failed": "The conversion failed. Try again later or contact us.",
+    "tooHeavy": "We stopped this conversion: the file needed more time or memory than our server allows. It may be damaged or too complex, so sending it again will not help.",
+    "counted": "It counted as one of your free conversions.",
     "overLimit": "“{{name}}” is {{size}} MB. Server conversion takes files up to {{free}} MB. Leave your email and we will tell you when bigger files are supported.",
     "opening": "Opening the converted model…",
     "openFailed": "Could not open the converted model. The link may have expired.",

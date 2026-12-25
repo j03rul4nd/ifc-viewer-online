@@ -4,6 +4,11 @@
   "sending": "A enviar…",
   "uploadNote": "Ao enviar, estes ficheiros são carregados para o nosso servidor. Quem tiver o link pode descarregá-los até expirar.",
   "result": {
+    "uploadsOpen": "Já há {{limit}} envios em curso, o máximo de cada vez. Espere que um termine, elimine-o em As minhas entregas ou tente de novo a partir de {{date}}.",
+    "dailyCap": "Atingiu o limite de hoje ({{limit}}); os cancelados também contam. Poderá enviar de novo a partir de {{date}}.",
+    "dailyCapCompany": "A sua empresa atingiu o limite de hoje ({{limit}}); os cancelados também contam. Poderão enviar de novo a partir de {{date}}.",
+    "storageFull": "Os seus resultados guardados ocupam {{used}} de {{limit}} MB. Elimine os que já não precisa em As minhas entregas para libertar espaço.",
+    "storageFullCompany": "Os resultados guardados da sua empresa ocupam {{used}} de {{limit}} MB. Cada pessoa pode eliminar os seus em As minhas entregas para libertar espaço.",
     "sent": "Enviado. A sua equipa recebe um link por email.",
     "signIn": "Inicie sessão para o enviar à sua equipa.",
     "paused": "O envio está em pausa. Junte-se à lista de espera e escrevemos-lhe.",
@@ -49,9 +54,9 @@
     "sent": "Enviado a {{date}}",
     "expires": "Expira a {{date}}",
     "opens": "Aberto {{count}} vezes",
-    "revoke": "Revogar",
-    "revokeConfirm": "Revogar este link? Ninguém o poderá voltar a abrir.",
-    "revoked": "Link revogado"
+    "revoke": "Eliminar",
+    "revokeConfirm": "Eliminar? Os ficheiros são apagados e o link deixa de funcionar para todos.",
+    "revoked": "Eliminado"
   },
   "kind": {
     "compare": "Relatório de revisão",
@@ -60,6 +65,7 @@
     "other": "Entrega"
   },
   "status": {
+    "uploading": "A enviar",
     "revoked": "Revogado",
     "failed": "Falhou",
     "pending": "A processar",
@@ -77,6 +83,8 @@
     "ready": "Pronto.",
     "open": "Abrir",
     "failed": "A conversão falhou. Tente mais tarde ou contacte-nos.",
+    "tooHeavy": "Parámos esta conversão: o ficheiro precisava de mais tempo ou memória do que o nosso servidor permite. Pode estar danificado ou ser demasiado complexo, por isso enviá-lo de novo não vai resultar.",
+    "counted": "Contou como uma das suas conversões gratuitas.",
     "overLimit": "«{{name}}» tem {{size}} MB. A conversão no servidor aceita ficheiros até {{free}} MB. Deixe o seu e-mail e avisamos quando suportarmos ficheiros maiores.",
     "opening": "A abrir o modelo convertido…",
     "openFailed": "Não foi possível abrir o modelo convertido. A ligação pode ter expirado.",

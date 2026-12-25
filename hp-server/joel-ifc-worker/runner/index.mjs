@@ -12,13 +12,14 @@
 // Contract (cf-jobs/worker.js runnerRoute):
 //   POST /v1/runner/claim           → 204 | {jobId, inUrl, outUrl, maxOutBytes}
 //   POST /v1/runner/<id>/heartbeat  → {ok}
-//   POST /v1/runner/<id>/done       → {ok, shareId}   (worker HEADs the object)
+//   POST /v1/runner/<id>/done {revision} → {ok, shareId}   (worker HEADs the object;
+//                                          revision = CONVERTER_REVISION of src/lib)
 //   POST /v1/runner/<id>/fail {errorKind}  host_pressure → requeued with a pause, no
-//                                          attempt, a few times at most; oom|timeout → retried once; else failed
+//                                          attempt, a few times at most; anything else → failed, not tried again
 
 import { spawn } from 'node:child_process'
 import { createWriteStream } from 'node:fs'
-import { readFile, readdir, rm, mkdir, stat, statfs } from 'node:fs/promises'
+import { readFile, readdir, rm, mkdir, stat, statfs, writeFile } from 'node:fs/promises'
 import { Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { join, resolve } from 'node:path'
@@ -41,6 +42,7 @@ export function config(env = process.env) {
     heartbeatS: num(env.HEARTBEAT_S, 60),
     jobTimeoutS: num(env.JOB_TIMEOUT_S, 900),
     childHeapMb: num(env.CHILD_HEAP_MB, 2000),
+    childMaxMb: num(env.CHILD_MAX_MB, 3000),
     workDir: env.WORK_DIR ?? '/work',
     meminfoPath: env.MEMINFO_PATH ?? '/host/meminfo',
   }
@@ -62,6 +64,25 @@ export async function readHostMemMb(path) {
   try { return parseMemAvailableMb(await readFile(path, 'utf8')) } catch { return null }
 }
 
+// ── Memory of the conversion ──────────────────────────────────────────────────
+/** RAM plus swap in MB from /proc/<pid>/status text, or null when absent. */
+export function parseProcMb(text) {
+  const kb = (k) => Number(new RegExp(`^${k}:\\s+(\\d+)\\s*kB`, 'm').exec(String(text ?? ''))?.[1] ?? NaN)
+  const rss = kb('VmRSS')
+  return Number.isFinite(rss) ? Math.round((rss + (kb('VmSwap') || 0)) / 1024) : null
+}
+const readProcMb = async (pid) => { try { return parseProcMb(await readFile(`/proc/${pid}/status`, 'utf8')) } catch { return null } }
+
+/**
+ * Memory a conversion may take, in MB, for an IFC of this size. Measured: 181 MB took 1,444;
+ * 309 MB, 1,850; 554 MB, 2,240. Over `max` it is stopped. Over `usual`, when the host runs low, the
+ * file is to blame and not the host. A damaged file can ask for all there is.
+ */
+export function childLimits(inBytes, maxMb) {
+  const size = inBytes / MB
+  return { usualMb: Math.round(Math.min(1100 + 3 * size, maxMb)), maxMb: Math.round(Math.min(1500 + 2.5 * size, maxMb)) }
+}
+
 // ── Disk ──────────────────────────────────────────────────────────────────────
 export async function freeDiskBytes(dir) {
   const s = await statfs(dir)
@@ -79,21 +100,27 @@ export async function cleanWorkDir(dir) {
 /**
  * Runs convert.mjs in a child; resolves {ok, outBytes, ms, peakRssMb} or {ok:false, errorKind}.
  * With memMb and hostFloorMb it watches the host and stops the child when memory runs low.
+ * With `limits` (childLimits) it stops a child that takes too much itself, long before the
+ * container's own limit: 'oom', which is not tried again.
  */
-export function convertInChild(inPath, outPath, { timeoutMs, heapMb, memMb, hostFloorMb = 0, watchMs = 2000, script = join(HERE, 'convert.mjs') }) {
+export function convertInChild(inPath, outPath, { timeoutMs, heapMb, memMb, hostFloorMb = 0, limits, childMb = readProcMb, watchMs = 1000, script = join(HERE, 'convert.mjs') }) {
   return new Promise((done) => {
     const child = spawn(process.execPath, [`--max-old-space-size=${heapMb}`, script, inPath, outPath], {
       stdio: ['ignore', 'pipe', 'pipe'],
     })
+    // If the container runs out all the same, the kernel ends the child and not this process.
+    writeFile(`/proc/${child.pid}/oom_score_adj`, '1000').catch(() => {})
     let out = '', err = '', stopped = null
     const stop = (kind) => { stopped ??= kind; child.kill('SIGKILL') }
     child.stdout.on('data', (d) => { if (out.length < 4096) out += d })
     child.stderr.on('data', (d) => { err = (err + d).slice(-4096) })
     const timer = setTimeout(() => stop('timeout'), timeoutMs)
-    const watch = memMb && hostFloorMb > 0
+    const watchHost = memMb && hostFloorMb > 0
+    const watch = watchHost || limits
       ? setInterval(async () => {
-          const free = await memMb()
-          if (typeof free === 'number' && free < hostFloorMb) stop('host_pressure')
+          const [free, own] = await Promise.all([watchHost ? memMb() : null, limits ? childMb(child.pid) : null])
+          if (own !== null && own > limits.maxMb) return stop('oom')
+          if (typeof free === 'number' && free < hostFloorMb) stop(own !== null && own > limits.usualMb ? 'oom' : 'host_pressure')
         }, watchMs)
       : undefined
     const settle = () => { clearTimeout(timer); clearInterval(watch) }
@@ -173,6 +200,7 @@ export async function runOnce(deps) {
     if (!canClaim(await memMb(), cfg.minFreeMb)) throw new JobError('host_pressure')
     const r = await convert(inPath, outPath, {
       timeoutMs: cfg.jobTimeoutS * 1000, heapMb: cfg.childHeapMb, memMb, hostFloorMb: cfg.hostFloorMb,
+      limits: childLimits((await stat(inPath)).size, cfg.childMaxMb),
     })
     if (!r.ok) throw new JobError(r.errorKind || 'convert_error')
     const size = (await stat(outPath)).size
@@ -182,9 +210,9 @@ export async function runOnce(deps) {
       body: await readFile(outPath),
     })
     if (!put.ok) throw new JobError('upload_failed')
-    const fin = await api(`${id}/done`)
+    const fin = await api(`${id}/done`, { revision: r.revision })
     if (!fin.ok) { log(`done ${fin.status}`); return 'error' }
-    log(`job ${job.jobId} done ${size} B in ${r.ms ?? '?'} ms, peak ${r.peakRssMb ?? '?'} MB`)
+    log(`job ${job.jobId} done ${size} B in ${r.ms ?? '?'} ms, peak ${r.peakRssMb ?? '?'} MB, revision ${r.revision ?? '?'}`)
     return 'done'
   } catch (e) {
     const kind = e instanceof JobError ? e.kind : 'runner_error'

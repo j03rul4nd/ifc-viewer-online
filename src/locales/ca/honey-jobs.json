@@ -4,6 +4,11 @@
   "sending": "Enviant…",
   "uploadNote": "En enviar, aquests fitxers es pugen al nostre servidor. Qui tingui l'enllaç els pot descarregar fins que caduqui.",
   "result": {
+    "uploadsOpen": "Ja hi ha {{limit}} pujades en curs, el màxim alhora. Espera que n'acabi una, elimina-la a Els meus lliurables o torna-ho a provar a partir del {{date}}.",
+    "dailyCap": "Has arribat al límit d'avui ({{limit}}); els cancel·lats també compten. Podràs tornar a enviar a partir del {{date}}.",
+    "dailyCapCompany": "La teva empresa ha arribat al límit d'avui ({{limit}}); els cancel·lats també compten. Podreu tornar a enviar a partir del {{date}}.",
+    "storageFull": "Els teus resultats desats ocupen {{used}} de {{limit}} MB. Elimina els que ja no necessitis a Els meus lliurables per fer lloc.",
+    "storageFullCompany": "Els resultats desats de la teva empresa ocupen {{used}} de {{limit}} MB. Cada persona pot eliminar els seus a Els meus lliurables per fer lloc.",
     "sent": "Enviat. El teu equip rep un enllaç per correu.",
     "signIn": "Inicia la sessió per enviar-ho al teu equip.",
     "paused": "L'enviament està en pausa. Apunta't a la llista d'espera i t'escriurem.",
@@ -49,9 +54,9 @@
     "sent": "Enviat {{date}}",
     "expires": "Caduca {{date}}",
     "opens": "Obert {{count}} vegades",
-    "revoke": "Revoca",
-    "revokeConfirm": "Vols revocar aquest enllaç? Ningú no el podrà tornar a obrir.",
-    "revoked": "Enllaç revocat"
+    "revoke": "Elimina",
+    "revokeConfirm": "Vols eliminar-lo? S'esborren els fitxers i l'enllaç deixa de funcionar per a tothom.",
+    "revoked": "Eliminat"
   },
   "kind": {
     "compare": "Informe de revisió",
@@ -60,6 +65,7 @@
     "other": "Lliurable"
   },
   "status": {
+    "uploading": "Pujant",
     "revoked": "Revocat",
     "failed": "Ha fallat",
     "pending": "Processant",
@@ -77,6 +83,8 @@
     "ready": "Llest.",
     "open": "Obre",
     "failed": "La conversió ha fallat. Torna-ho a provar més tard o escriu-nos.",
+    "tooHeavy": "Hem aturat aquesta conversió: el fitxer necessitava més temps o memòria del que permet el nostre servidor. Pot estar malmès o ser massa complex, així que tornar-lo a enviar no servirà.",
+    "counted": "Ha comptat com una de les teves conversions gratuïtes.",
     "overLimit": "«{{name}}» té {{size}} MB. La conversió al servidor admet fitxers de fins a {{free}} MB. Deixa'ns el correu i t'avisarem quan admetem fitxers més grans.",
     "opening": "Obrint el model convertit…",
     "openFailed": "No s'ha pogut obrir el model convertit. Potser l'enllaç ha caducat.",
