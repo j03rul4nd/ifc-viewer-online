@@ -5,6 +5,7 @@
 import { clashCheck, isOpen, originStream, wordsOf, type Issue } from '../issues/model'
 import { streamOf } from '../projects/model'
 import { upToDate } from '../round-clash/follow'
+import { outWith } from '../round-clash/place'
 import type { ClashRun } from '../round-clash/types'
 import { wentWith } from './itself'
 import type { ReviewInput } from './review'
@@ -12,7 +13,7 @@ import type { ReviewInput } from './review'
 export type Fate = 'still' | 'fixed' | 'gone' | 'unknown'
 export interface OldIssue { issue: Issue; is: Fate; /** Of what it was about, how many are left. */ left?: number; of?: number; /** Its person said it was done. */ claimed: boolean }
 export interface Since {
-  /** Null when there was no search with the version before: nothing is new or gone then. */
+  /** Null when there was no search with the version before, or a model is out of its place: nothing is new or gone then. */
   clashes: { new: number; same: number; unknown: number; went: Array<{ clash: ClashRun['clashes'][number]; is: 'resolved' | 'gone' }>; lost: number; /** Said against the version before with the others as they are today: whoever came first, it is the same. */ today?: true } | null
   /** The ones given to somebody before this version came. */
   issues: OldIssue[]
@@ -22,7 +23,7 @@ export interface Since {
 export function sinceOf(i: ReviewInput, before: ClashRun | null): Since {
   const { project: p, delivery: d, trend: t } = i, stream = streamOf(d), round = i.elsewhere ? upToDate(i.round, p, true) : i.round
   const own = before?.sides.findIndex((s) => s.stream === stream) ?? -1
-  const old = t?.fromId && before ? t.before.flatMap((x) => { const c = before.clashes[x.i]; return c && (own < 0 || c.a.d === own || c.b.d === own) ? [{ clash: c, is: x.state }] : [] }) : null
+  const old = t?.fromId && before && !outWith(i.clashes, d.id) ? t.before.flatMap((x) => { const c = before.clashes[x.i]; return c && (own < 0 || c.a.d === own || c.b.d === own) ? [{ clash: c, is: x.state }] : [] }) : null
   const alone = wentWith(i.clashes, d.id, i.round.fromId), now = (s: string): number => t!.now.filter((x) => x.state === s).length
   const clashes: Since['clashes'] = old ? { new: now('new'), same: now('same'), unknown: now('unknown'), ...(alone ? { went: alone, lost: 0, today: true as const } : { went: old.flatMap((x) => (x.is === 'unknown' ? [] : [{ clash: x.clash, is: x.is }])), lost: old.filter((x) => x.is === 'unknown').length }) } : null
 

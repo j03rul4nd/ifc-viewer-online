@@ -47,6 +47,8 @@ export function looseSides(r: Pick<ClashRun, 'sides' | 'seats' | 'apart'>, at = 
   const l = loosePairs(r).some((x) => at < 0 || x.includes(at)) ? r.sides.map((_, d) => d).filter((d) => !r.seats![d]?.ok) : []
   return { out: l.filter((d) => isOut(r.seats![d])), unsure: l.filter((d) => !isOut(r.seats![d])) }
 }
+/** This version, or one that it is crossed with, is known to be out of its place: how many of its clashes are new says nothing. */
+export const outWith = (r: Pick<ClashRun, 'sides' | 'seats' | 'apart'> | null | undefined, deliveryId: string): boolean => { const at = r ? r.sides.findIndex((s) => s.deliveryId === deliveryId) : -1; return at >= 0 && looseSides(r!, at).out.length > 0 }
 /** Pairs of sides that nobody knows to be together: no clashes between them is not an answer. The ones that do not even meet are said apart. */
 export function loosePairs(r: Pick<ClashRun, 'sides' | 'seats' | 'apart'>): Array<[number, number]> {
   if (!r.seats) return []

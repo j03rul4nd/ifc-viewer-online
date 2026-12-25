@@ -28,6 +28,12 @@ it('where it was measured with the others of today, that is what went, and not w
   const measured = { sides: [{ deliveryId: 'A2', stream: 'A' }, { deliveryId: 'S1', stream: 'S' }], notChecked: [], clashes: [], affected: [{ d: 0, from: { deliveryId: 'A1' }, items: [], total: 0, counts: [], changed: 1, went: [{ x: el(1, 's'), e: el(0, 'b') }] }] } as unknown as ClashRun
   const s = sinceOf({ ...input(round(), []), clashes: measured }, before); expect(s.clashes).toMatchObject({ new: 1, same: 1, lost: 0, today: true }); expect(s.clashes!.went.map((x) => [x.clash.a.g, x.clash.b.g, x.is])).toEqual([['b', 's', 'resolved']])
 })
+it('out of its place, how many are new says nothing, and it is not said', () => {
+  const sides = [{ deliveryId: 'A2', stream: 'A' }, { deliveryId: 'S1', stream: 'S' }], at = (seats: object[]) => sinceOf({ ...input(round(), []), clashes: { sides, notChecked: [], clashes: [], seats } as unknown as ClashRun }, before).clashes
+  expect(at([{ ok: false, say: 'turned', turn: 12, with: 1 }, { ok: true, say: 'fits' }])).toBeNull(); expect(at([{ ok: true, say: 'fits' }, { ok: true, say: 'fits' }])).not.toBeNull()
+  // Not known is not out.
+  expect(at([{ ok: true, say: 'fits' }, { ok: false, say: 'unknown' }])).not.toBeNull()
+})
 it('each issue of before with what this version says of it, and never "still there" or "fixed" without a proof', () => {
   const now = { A: 'A2', S: 'S1' }, prop = (guid: string, suggest: string, o = {}) => ({ guid, suggest, left: 0, of: 2, gone: 0, unknown: 0, now: [], before: [], ...o })
   const r = round({ still: [{ guid: 'here', left: 1, of: 2, with: now }], proposals: [prop('solved', 'resolve', { clash: { with: now } }), prop('filled', 'resolve'), prop('lost', 'ask', { gone: 2 })] as unknown as Round['proposals'] })
