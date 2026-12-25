@@ -527,6 +527,8 @@ the tags, `infra-features` makes one feature of kind `furniture` with `style.inf
 a list by OSM id (`supports`, `turbines`, `works`, `walls`, `dams`) with `estimated: true|false`.
 Conductors always hang an estimated amount, even between towers of a tagged height.
 
+A pole whose line nobody mapped stands without wires: which poles are joined is not in the data.
+
 An untagged tower is raised, up to 1.6 times its class, until its wires clear the ground and the
 roofs under them, as the real one had to.
 

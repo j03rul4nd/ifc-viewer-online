@@ -17,7 +17,7 @@ import type { OsmFeature } from './osm-features'
 import type { Infra, TowerBody, TowerDesign } from './infra-tags'
 import { insulatorShape, lineClass, supportOf, supportShape, usualDesign, type Hold, type LineClass, type Support } from './power-towers'
 import { WireBuilder } from './power-wire'
-import { guessedSpans, streetDirectionSteps } from './power-poles'
+import { streetDirectionSteps } from './power-poles'
 import { ShapeBuilder } from './port-shapes'
 import { copies } from './infra-kit'
 import { variate } from './feature-variation'
@@ -259,13 +259,11 @@ export function* powerLineSteps(features: ReadonlyArray<OsmFeature>, opts: Stree
   if (mapped.length === 0) return null
   const L = localFrame(opts), along = yield* streetDirectionSteps(features, L.toLocal)
   yield
-  const guessed = guessedSpans(mapped, L.toLocal, along), mine = [...mapped, ...guessed]
-  const plan = planPowerLines(mine, L.toLocal, { groundZ: (x, y) => { const z = L.groundM({ x, y }); return Number.isFinite(z) ? z : 0 }, roofM: roofsUnder(features, L.toLocal), excluded: L.excluded, inYard, along }, { lat: opts.anchorLat, lon: opts.anchorLon ?? 0 })
+  const plan = planPowerLines(mapped, L.toLocal, { groundZ: (x, y) => { const z = L.groundM({ x, y }); return Number.isFinite(z) ? z : 0 }, roofM: roofsUnder(features, L.toLocal), excluded: L.excluded, inYard, along }, { lat: opts.anchorLat, lon: opts.anchorLon ?? 0 })
   if (plan.supports.length === 0) return null
   yield
   const group = L.group('osm-power-lines')
   group.userData.estimated = ESTIMATED_LINE
-  group.userData.guessedSpans = guessed.map((f) => f.id)
   group.userData.supports = plan.supports.map((s) => ({ id: s.id, heightM: Math.round(s.heightM * 10) / 10, estimated: s.estimated }))
   const kinds = new Map<string, PlannedSupport[]>()
   for (const s of plan.supports) { const l = kinds.get(s.key); if (l) l.push(s); else kinds.set(s.key, [s]) }

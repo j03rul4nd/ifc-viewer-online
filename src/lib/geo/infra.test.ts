@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { infraOf, megawatts, voltageKV } from './infra-tags'
 import { buildFeaturesQuery, parseOsmFeatures } from './osm-features'
 import { planPowerLines } from './power-lines'
-import { guessedSpans, streetDirectionSteps } from './power-poles'
+import { streetDirectionSteps } from './power-poles'
 import { turbineSize, prevailingWindDeg } from './wind-turbine'
 import { infraLayerSteps } from './infra-layer'
 import { runToEnd } from './steps'
@@ -106,19 +106,18 @@ describe('an overhead line', () => {
 })
 
 describe('poles whose wires nobody mapped', () => {
-  it('joins those of one side of one street, says it is a guess, and keeps the lamp of one', () => {
+  it('stand across their street with no wire made up between them, and keep the lamp of one', () => {
     const pole = (id: number, x: number, y: number, more = {}): unknown => ({ type: 'node', id, ...at(x, y), tags: { power: 'pole', ...more } })
     const f = parseOsmFeatures({ elements: [
       { type: 'way', id: 1, tags: { highway: 'residential' }, geometry: [at(-20, 0), at(120, 0)] },
       pole(2, 0, 3, { highway: 'street_lamp' }), pole(3, 30, 3.4), pole(4, 60, 3), pole(5, 30, -4), pole(6, 118, 3),
     ] })
     expect(f.filter((x) => x.id.startsWith('n2')).map((x) => x.id).sort()).toEqual(['n2', 'n2#infra'])
-    const spans = guessedSpans(f, local, runToEnd(streetDirectionSteps(f, local)))
-    expect(spans.map((s) => s.id).sort()).toEqual(['n2#infra~n3', 'n3~n4'])
-    expect(spans.every((s) => s.style.infra!.guess)).toBe(true)
-    const p = planPowerLines([...f, ...spans], local, { groundZ: () => 0, along: () => ({ x: 1, y: 0 }) }, { lat: LAT, lon: LON })
+    const along = runToEnd(streetDirectionSteps(f, local))
+    const p = planPowerLines(f, local, { groundZ: () => 0, along }, { lat: LAT, lon: LON })
     expect(p.supports).toHaveLength(5)
-    expect(p.wires).toHaveLength(6)
+    expect(p.wires).toHaveLength(0)
+    expect(Math.abs(along(local(f.find((x) => x.id === 'n3')!.point!))!.x)).toBeCloseTo(1, 3)
   })
 })
 

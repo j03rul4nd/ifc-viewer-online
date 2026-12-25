@@ -34,8 +34,6 @@ export interface Infra {
   strain?: boolean
   /** `power=minor_line`, or a pole. */
   minor?: boolean
-  /** Nobody mapped this line: it joins two poles of one street (power-poles). */
-  guess?: boolean
   /** A pole with a transformer on it. */
   can?: boolean
   /** Turbines: metres to the hub, rotor diameter, and rated power, MW. */
