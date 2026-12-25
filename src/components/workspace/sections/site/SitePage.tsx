@@ -476,7 +476,7 @@ export default function SitePage({ project }: { project: Project }) {
     return l.filter((x) => x.far <= 2 * BESIDE_M).sort((a, b) => a.far - b.far).slice(0, 30)
   }
   const sayThing = (id: string, of: string | null): Promise<boolean> => told(new Map([[id, [{ what: 'link', value: { to: 'element', id: of ?? '' }, from: 'person' }]]]), of ? t('It is said what the photo shows') : t('It is not said any more what the photo shows'))
-  const inspection = useMemo(() => (reported ? inspected(proofs.map((p) => ({ id: p.id, note: noteOf(p), of: thingOf(p), at: known.get(p.id)?.where?.value ?? null })), visits, reported, axes, things, t, lang) : []), [reported, proofs, known, visits, axes, things, t, lang]) // eslint-disable-line react-hooks/exhaustive-deps
+  const inspection = useMemo(() => (reported ? inspected(proofs.map((p) => ({ id: p.id, note: noteOf(p), of: thingOf(p), at: known.get(p.id)?.where?.value ?? null })), visits, reported, axes, things, t, lang, eachPlans.length > 0 || site.versions.length > 0) : []), [reported, proofs, known, visits, axes, things, t, lang]) // eslint-disable-line react-hooks/exhaustive-deps
   const tellVisit = async (photo: string, set: { text?: string; after?: string[]; off?: boolean }): Promise<string | null> => { const id = await tellRows(project.id, loadPerson(), 'person', [{ id: visitRow(photo), kind: 'visit', set: { photo, ...set } }]); setFailed(id ? '' : t('It could not be saved, and nothing changed. Try again.')); return id }
   const inReport = reported?.ids.join(), written = useMemo(() => writtenOf(said0, new Set(inReport?.split(',') ?? [])), [said0, inReport]), offReport = useMemo(() => offOf(said0, new Set(inReport?.split(',') ?? [])), [said0, inReport])
 

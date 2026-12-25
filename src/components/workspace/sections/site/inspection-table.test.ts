@@ -17,6 +17,8 @@ describe('the table that an inspector takes', () => {
   it('has a row for each thing in the order of the axis, and one for what has no photo this time', () => {
     expect(rows.map((r) => [r.what, r.says?.map((n) => Math.round(n)), r.now.map((p) => p.id), r.before?.visit.day])).toEqual([['=P1', [10_040, 10_042, -5], ['c'], '2026-12-01'], ['P2', [10_090, 10_091, 3], [], '2026-12-01'], ['', [10_120, 10_120, -2], ['d'], undefined]])
     expect(inspected(photos, visits, visits[1], [], thing, t, 'en')).toEqual([])
+    // On paper alone there is nothing to choose from.
+    expect([rows[2].unsaid, inspected(photos, visits, visits[1], axes, thing, t, 'en', false)[2].unsaid]).toEqual([true, undefined])
   })
   it('on paper: what a person wrote is text, and a photo that was taken off goes nowhere', () => {
     const table = tableOf(rows, 'sides', (id) => (id === 'd' ? null : { src: '', under: '10:00', note: photos.find((p) => p.id === id)!.note }), t, 'en')

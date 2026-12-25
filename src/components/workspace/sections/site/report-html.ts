@@ -36,7 +36,7 @@ export function reportHtml(d: ReportPage, brand: Brand, lang: string): string {
 /** The same without pictures, to paste in a message. */
 export function reportText(d: ReportPage): string {
   const l = [d.title, d.sub, '', ...d.written, ...(d.written.length ? [''] : []), d.out.title.toLocaleUpperCase(), ...(d.out.items.length ? d.out.items.map((x) => `- ${x.what}${x.why ? `: ${x.why}` : ''} (${x.since})`) : [d.out.none])]
-  if (d.table) { l.push('', d.table.title.toLocaleUpperCase(), d.table.sub); for (const r of d.table.rows) { const said = [...new Set(r.now.map((x) => x.note).filter(Boolean))].join('; ') || r.missing; l.push(`- ${r.where}: ${r.what}${said ? `. ${said}` : ''}${r.before ? ` (${r.before.when}: ${r.before.notes})` : ''}`) } }
+  if (d.table) { l.push('', d.table.title.toLocaleUpperCase(), d.table.sub); for (const r of d.table.rows) { const said = [...new Set(r.now.map((x) => x.note).filter(Boolean))].join('; ') || r.missing; l.push(`- ${r.where}${r.what ? `: ${r.what}` : ''}${said ? `. ${said}` : ''}${r.before ? ` (${r.before.when}: ${r.before.notes})` : ''}`) } }
   else for (const g of d.photos.groups) { l.push('', g.level.toLocaleUpperCase(), ...(g.sure ? [g.sure] : [])); for (const p of g.places) { const said = p.photos.map((x) => x.note).filter(Boolean); l.push(`- ${[p.name, p.count].filter(Boolean).join(' · ')}${said.length ? `: ${said.join('; ')}` : ''}`) } }
   if (d.walks.items.length) l.push('', d.walks.title.toLocaleUpperCase(), ...d.walks.items.map((x) => `- ${x}`))
   return l.join('\n')
