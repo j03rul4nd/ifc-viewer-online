@@ -151,7 +151,7 @@ import TermsOfUse from './components/legal/TermsOfUse'
 import EmbedModal from './components/EmbedModal'
 import IdsModal from './components/IdsModal'
 import { isHeavyConvert } from './lib/loading/device-profile'
-import LargeFileDoor from './components/pricing/LargeFileDoor'
+import { useLargeFileDoors } from './components/pricing/useLargeFileDoors'
 import { fetchSharedFrag, fragParam, isFileFault, isIfcName, largeConvertEnabled, largeOfferDecision } from './lib/honey/large-frag'
 import PerfStruggleNotice from './components/pricing/PerfStruggleNotice'
 import { PerfMonitor, type StruggleReport } from './lib/perf/perf-monitor'
@@ -1210,9 +1210,8 @@ export default function App() {
     quiet: Boolean(effectiveChrome.quiet),
   }
   setOfferSurface(versionOfferSurface)
-  const [largeFileDoorMb, setLargeFileDoorMb] = useState<number | null>(null)
-  const largeFileDoorShownRef = useRef(false)
-  const largeFileDoorFileRef = useRef<File | null>(null)
+  const largeFileDoors = useLargeFileDoors()
+  const offerLargeFile = largeFileDoors.offer
 
   // Performance struggle notice: the monitor reports a device that cannot keep
   // up with a heavy model (always measured, for demand); the small card shows at
@@ -1990,7 +1989,7 @@ export default function App() {
         : i18n.t(`loading:error.${error.code}`)
       // A large file the browser could not take is the strongest intent to pay
       // we measure. No server processing exists: an inline door (LargeFileDoor)
-      // asks for an email instead — once per session, full viewer only.
+      // asks for an email instead — every time one fails, full viewer only.
       const sizeMb = Math.round(job.sizeBytes / 1_048_576)
       perfMonitorRef.current?.noteLoadFailed(job.sizeBytes / 1_048_576, errorKindOf(error.message))
       // With cf-jobs configured (T-399) the door offers the real server
@@ -2000,11 +1999,9 @@ export default function App() {
         ? largeOfferDecision({ sizeBytes: failedFile.size, source: 'failure', jobsEnabled: largeConvertEnabled(), isIfc: isIfcName(failedFile.name), errorCode: error.code })
         : 'legacy'
       const realOffer = largeDecision === 'offer'
-      if (!isFileFault(error.code) && (realOffer || sizeMb >= LARGE_FILE_FAKE_DOOR_MB) && largeFileDoorOkRef.current && !largeFileDoorShownRef.current) {
-        largeFileDoorShownRef.current = true
+      if (!isFileFault(error.code) && (realOffer || sizeMb >= LARGE_FILE_FAKE_DOOR_MB) && largeFileDoorOkRef.current) {
         perfNoticeShownRef.current = true
-        largeFileDoorFileRef.current = realOffer ? failedFile : null
-        setLargeFileDoorMb(sizeMb)
+        offerLargeFile({ sizeMb, file: realOffer ? failedFile : null })
         // Exposure, so zero emails can be told apart from zero chances.
         trackServerProcessingOffered({ file_size_mb: sizeMb, source: 'failure' })
       }
@@ -2482,7 +2479,7 @@ export default function App() {
     return () => { m.stop(); if (perfMonitorRef.current === m) perfMonitorRef.current = null }
   }, [perfMonitorOn])
 
-  const perfOtherPrompt = largeFileDoorMb !== null || showIdsModal
+  const perfOtherPrompt = largeFileDoors.isOpen || showIdsModal
   useEffect(() => {
     if (!perfPending || perfNotice) return
     const since = perfMonitorRef.current?.sinceFirstInteraction() ?? null
@@ -6132,7 +6129,7 @@ export default function App() {
                   {/* Official LiDAR offer for IFCs located in Spain (ICGC / PNOA). */}
                   {isPointCloudEnabled() && !clientMode && activeModelId && (
                     <React.Suspense fallback={null}>
-                      <LidarSuggestion surfaceOk={largeFileDoorOkRef.current} otherModalOpen={largeFileDoorMb !== null} />
+                      <LidarSuggestion surfaceOk={largeFileDoorOkRef.current} otherModalOpen={largeFileDoors.isOpen} />
                     </React.Suspense>
                   )}
                   {/* Same treatment as scans: an imported model is legitimate
@@ -6416,9 +6413,7 @@ export default function App() {
       {showIdsModal && (
         <IdsModal onClose={() => setShowIdsModal(false)} />
       )}
-      {largeFileDoorMb !== null && !showIdsModal && (
-        <LargeFileDoor sizeMb={largeFileDoorMb} file={largeFileDoorFileRef.current} onClose={() => { largeFileDoorFileRef.current = null; setLargeFileDoorMb(null) }} />
-      )}
+      {!showIdsModal && largeFileDoors.door}
       {/* Waits while a phone is measuring: there it covers the model and takes the taps. */}
       {perfNotice && (isDesktop || railMeasurementTool === 'none') && (
         <PerfStruggleNotice

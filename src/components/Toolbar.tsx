@@ -15,7 +15,7 @@ import { useUIStore } from '../stores/uiStore'
 import { haptic } from '../lib/haptics'
 import { useSceneStore } from '../stores/sceneStore'
 import { lacksIfc, needsIfcText } from '../lib/ifc-availability'
-import { useResultForModel } from '../lib/score-scope'
+import { useResultForModel, useScoredModelCount } from '../lib/score-scope'
 import { useDualScreenStore } from '../stores/dualScreenStore'
 import { useModelGroups } from '../hooks/useModelGroups'
 import { toast } from '../stores/toastStore'
@@ -352,6 +352,13 @@ export default function Toolbar({
   // The pill sits beside the active model's name: its own score and counts, never the scene's joint ones.
   const activeResult = useResultForModel(activeModelId ?? sceneModels[0]?.id)
   const qualityScore = activeLacksIfc ? null : activeResult?.qualityScore ?? null
+  // On a phone the pill has no name beside it and opens the panel: with several
+  // models it is the panel's joint score, and it says how many it covers.
+  const scoredModels = useScoredModelCount()
+  const jointScore = useValidationStore((s) => s.result?.qualityScore ?? null)
+  const phoneScore = scoredModels > 1 ? jointScore : qualityScore
+  const phoneScope = scoredModels > 1 ? t('mobileBar.models', { count: scoredModels }) : null
+  const activeName = sceneModels.length > 1 ? sceneModels.find((m) => m.id === (activeModelId ?? sceneModels[0]?.id))?.fileName : undefined
   const activeErrors = activeResult?.stats.errors ?? 0
   const activeIssues = activeResult?.stats.total ?? 0
 
@@ -596,7 +603,7 @@ export default function Toolbar({
           : validationStatus === 'error' ? t('retry') : t('validate')}
       </Btn>
       {qualityScore !== null && !isRunning && (
-        <div className="flex items-center gap-1.5 pl-2 pr-2" title={`Health Score: ${qualityScore}/100`}>
+        <div className="flex items-center gap-1.5 pl-2 pr-2" title={`${activeName ? `${activeName} · ` : ''}Health Score: ${qualityScore}/100`}>
           <span aria-hidden className="w-[6px] h-[6px] rounded-full shrink-0" style={{ background: scoreColor(qualityScore) }} />
           <span className="text-[13px] font-semibold tabular-nums leading-none text-[var(--text-primary)]">
             {qualityScore}
@@ -1125,17 +1132,25 @@ export default function Toolbar({
         </button>
       )}
       <div className="md:hidden pointer-events-auto flex items-center"><LoadingIndicator variant="mobile" /></div>
-      <div className="flex-1 md:hidden" />
-      {qualityScore !== null && !isRunning && loadingState === 'loaded' && (
+      <div className="flex-1 md:hidden -ml-2" />
+      {phoneScore !== null && !isRunning && loadingState === 'loaded' && (
         <button
           type="button"
           onClick={() => { haptic('tick'); useUIStore.getState().setValidationPanelOpen(true) }}
-          aria-label={t('mobileBar.score', { score: qualityScore })}
-          className="md:hidden pointer-events-auto mobile-pill-glass !shadow-none h-10 min-w-10 px-3 inline-flex items-center justify-center rounded-full gap-1.5 text-[14px] font-semibold tabular-nums text-[var(--text-primary)] active:scale-[0.95] transition-transform"
+          data-testid="mobile-score"
+          title={phoneScope ?? undefined}
+          aria-label={t('mobileBar.score', { score: phoneScope ? `${phoneScore} (${phoneScope})` : phoneScore })}
+          className="md:hidden pointer-events-auto mobile-pill-glass !shadow-none h-10 min-w-10 px-2 shrink-0 inline-flex items-center justify-center rounded-full gap-1 text-[14px] font-semibold tabular-nums text-[var(--text-primary)] active:scale-[0.95] transition-transform"
           style={{ WebkitTapHighlightColor: 'transparent' }}
         >
-          <span aria-hidden className="w-[6px] h-[6px] rounded-full shrink-0" style={{ background: scoreColor(qualityScore) }} />
-          {qualityScore}
+          <span aria-hidden className="w-[6px] h-[6px] rounded-full shrink-0" style={{ background: scoreColor(phoneScore) }} />
+          {phoneScope ? (
+            // "3 models" in words does not fit this row at 360 px: icon and count here, the words in the label.
+            <span className="flex flex-col items-center leading-none">
+              {phoneScore}
+              <span data-testid="mobile-score-scope" className="mt-0.5 inline-flex items-center gap-0.5 text-[11px] font-medium text-[var(--text-dim)]"><Icons.Layers size={10} />{scoredModels}</span>
+            </span>
+          ) : phoneScore}
         </button>
       )}
     </div>
