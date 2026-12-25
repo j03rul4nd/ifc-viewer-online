@@ -32,6 +32,11 @@ describe('a walk by its hours', () => {
     const at = placeAt(r({ legs, pins: [pin, ...feet] }), [M4])!; expect(at(10).at).toEqual({ x: 10, y: 3 }); expect(at(40).at).toEqual({ x: 25, y: 0 }); expect(at(80).at).toEqual({ x: 30, y: 20 })
     expect(placeAt(r({ pins: [{ ...pin, t: 50, on: 'd' }] }))!(50).at).toEqual({ x: 10, y: 0 })
   })
+  it('what is pressed where a level begins does not move the one before, and a stair that nobody marked is not free', () => {
+    const l: Route['legs'] = [{ level: 'h', via: null, path: [[0, 0], [20, 0]] }, { level: 'd', via: null, path: [[30, 0], [30, 40]] }], at = placeAt(r({ shots: shots(0, 40, 45, 50, 100), legs: l, pins: [{ t: 50, leg: 1, s: 0, at: [26, -3], on: 'd' }] }))!
+    expect(at(50)).toMatchObject({ level: 'd', at: { x: 26, y: -3 }, margin: 0.5 }); expect([at(20).at!.y, at(35).at!.y, at(45).level]).toEqual([0, 0, 'd']); expect(at(45).margin).toBeGreaterThan(DRAWN_M + 3); expect(at(40).at).toEqual({ x: 20, y: 0 }); expect(at(40).margin).toBeGreaterThan(DRAWN_M + 4)
+    const same = r({ legs: [l[0], { level: 'h', via: null, path: [[20, 0], [40, 0]] }] }); expect(placeAt(same)!(50).at!.x).toBe(20)
+  })
   it('before the first and after the last it does not go out of the way', () => { const at = placeAt(r({}))!; expect([at(-10).at!.x, at(500).at!.x]).toEqual([0, 20]) })
   it('two hours that go against the way', () => { expect(crossed(r({ pins: [{ t: 20, leg: 0, s: 15 }, { t: 40, leg: 0, s: 5 }] })).map((p) => p.t)).toEqual([40]) })
   it('asks for the feet of what it goes down', () => { expect(missingFeet(r({ legs, pins: [{ t: 20, leg: 1, s: 0 }] }))).toEqual([{ leg: 1, end: 1 }]) })
@@ -47,12 +52,18 @@ describe('the station, against its truth', () => {
   const at2 = (id: string, a: string, ax: number, ay: number, b: string, bx: number, by: number): Joined => ({ id, at: [{ level: b, x: bx, y: by, floor: floor(b) }, { level: a, x: ax, y: ay, floor: floor(a) }] }) as unknown as Joined
   const joined = [at2('e1', 'Calle', 5, 10, 'Vestíbulo', 14.9, 10), at2('m4', 'Vestíbulo', 30, 13.45, 'Andén', 41.4, 13.45)]
   /** Drawn by somebody who misses each corner by up to a metre and a half, with the hour of the picture nearest to each foot. */
-  const run = (still: boolean, wide = 3): { errors: number[]; inside: number } => {
+  const run = (still: boolean, wide = 3, /** Nobody marked the stair, and the picture at its foot was put by hand. */ bare = false): { errors: number[]; inside: number } => {
     const errors: number[] = []; let inside = 0
     for (const w of WALKS) for (let seed = 1; seed < 30; seed++) {
       let k = seed * 7919; const miss = (): number => ((k = (k * 48271) % 2147483647) / 2147483647 - 0.5) * wide
       const legs = w.legs.map(([level, ...l]): Route['legs'][number] => (level ? { level, via: null, path: (l as Array<[number, number]>).map(([x, y]) => [x + miss(), y + miss()]) } : { level: null, via: l[0] as string, path: [] })), vias = legs.flatMap((g, i) => (g.via ? [i] : []))
       const near = (t: number): number => w.seen.map((x) => x[0]).sort((a, b) => Math.abs(a - t) - Math.abs(b - t))[0]
+      if (bare) {
+        const cut = vias[0], drawn = legs.filter((_, i) => i !== cut), foot = near(w.feet[1]), [, x, y] = w.seen.find((q) => q[0] === foot)!, on = onWay(drawn, ['Vestíbulo'], { x, y }, null)!
+        const known = placeAt({ legs: drawn, still: still ? w.still : null, shots: w.seen.map(([t]) => ({ proof: `${t}`, t })), pins: [{ t: foot, leg: on.leg, s: on.s, at: [x, y], on: 'Vestíbulo' }, ...w.feet.slice(2).map((t, i) => ({ leg: vias[1] - 1, s: i % 2, t: near(t) }))] }, joined)!
+        for (const [t, u, v] of w.seen) { const a = known(t), e = Math.hypot(a.at!.x - u, a.at!.y - v); errors.push(e); if (e <= a.margin) inside++ }
+        continue
+      }
       const at = placeAt({ legs, still: still ? w.still : null, shots: w.seen.map(([t]) => ({ proof: `${t}`, t })), pins: w.feet.map((t, i) => ({ leg: vias[i >> 1], s: i % 2, t: near(t) })) }, joined)!
       for (const [t, x, y] of w.seen) { const a = at(t), e = Math.hypot(a.at!.x - x, a.at!.y - y); errors.push(e); if (e <= a.margin) inside++ }
     }
@@ -60,6 +71,7 @@ describe('the station, against its truth', () => {
   }
   it('with the stops known, half are within 1.5 m and nearly all inside their margin', () => { const { errors: e, inside } = run(true); expect(e[e.length >> 1]).toBeLessThan(1.5); expect(e[Math.floor(e.length * 0.9)]).toBeLessThan(4); expect(inside).toBeGreaterThan(0.97) })
   it('also for somebody who draws the corners up to four metres off', () => { expect(run(true, 6).inside).toBeGreaterThan(0.99); expect(run(false, 6).inside).toBeGreaterThan(0.98) })
+  it('without the stair, and with the picture at its foot put by hand', () => { expect(run(true, 3, true).inside).toBeGreaterThan(0.97); expect(run(false, 3, true).inside).toBeGreaterThan(0.93) })
   it('when nobody has looked for the stops it may be much farther, and it is said', () => { const { errors: e, inside } = run(false); expect(e[Math.floor(e.length * 0.9)]).toBeGreaterThan(5); expect(inside).toBeGreaterThan(0.93) })
 })
 describe('drawing the way', () => {

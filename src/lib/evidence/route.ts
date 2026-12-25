@@ -29,6 +29,8 @@ export interface Route {
   /** What is added to the direction of the camera to have the one of the plan. */
   north: number | null
   looks?: Record<string, number>
+  /** What somebody did not know, or left as it is: it is not asked again. A picture, or a foot of a stair (`leg|end`). Another way begins anew. */
+  left?: string[]
   off?: true
 }
 export interface Walked extends Route { id: string }
@@ -56,13 +58,17 @@ const VIA_M = 12
 
 const far = (a: readonly number[], b: readonly number[]): number => Math.hypot(a[0] - b[0], a[1] - b[1])
 export const lengthOf = (l: Leg): number => (l.via ? VIA_M : l.path.reduce((s, p, i) => (i ? s + far(l.path[i - 1], p) : 0), 0))
+/** Between two levels with nothing said of how it went from one to the other there was a stair all the same, and it took its time. */
+const jump = (a: Leg | undefined, b: Leg | undefined): number => (a?.level && b?.level && a.level !== b.level ? VIA_M : 0)
 /** Metres from the beginning, at the beginning of each leg and at the end. */
-const starts = (legs: readonly Leg[]): number[] => legs.reduce((l, g) => [...l, l[l.length - 1] + lengthOf(g)], [0])
+const starts = (legs: readonly Leg[]): number[] => legs.reduce((l, g, i) => [...l, l[l.length - 1] + lengthOf(g) + jump(g, legs[i + 1])], [0])
 
 export interface At { leg: number; /** Null: on a connector. */ level: string | null; via: string | null; at: PlanPoint | null; /** On a connector, from 0 to 1. */ part: number; margin: number; /** The way it goes there, in degrees clockwise from the y of the project. Null: it has no metres. */ going: number | null }
 
 function pointOn(legs: readonly Leg[], from: readonly number[], s: number, joined: readonly Joined[]): Omit<At, 'margin'> {
   let i = 0; while (i < legs.length - 1 && s >= from[i + 1]) i++
+  // On a stair that nobody marked: it is drawn at the end that is nearer.
+  const over = s - from[i] - lengthOf(legs[i]), gap = jump(legs[i], legs[i + 1]); if (gap && over > gap / 2) { i++; s = from[i] }
   const g = legs[i], left = Math.max(0, s - from[i])
   if (g.via) {
     const part = Math.min(1, left / VIA_M), c = joined.find((x) => x.id === g.via), stop = (level: string | null | undefined): PlanPoint | null => { const x = c?.at.find((y) => level && y.floor.ids.includes(level)); return x ? { x: x.x, y: x.y } : null }
@@ -84,10 +90,12 @@ function asideOf(g: Leg, p: Pin): readonly [number, number] {
   if (!p.at || g.via || !g.level || p.on !== g.level) return NO_SIDE
   const q = pointOn([g], [0, lengthOf(g)], p.s, []).at; return q ? [p.at[0] - q.x, p.at[1] - q.y] : NO_SIDE
 }
-type Known = { s: number; by: readonly [number, number] }
-/** Beside a point that somebody pressed the way goes by there too, less and less up to the next one or to the end of its level. */
-function aside(a: Known, b: Known, s: number, u: number, from: number, to: number): readonly [number, number] {
-  const lo = Math.max(a.s, from), hi = Math.min(b.s, to), k = hi - lo > 1e-6 ? (s - lo) / (hi - lo) : u, A = a.s >= from - 1e-6 ? a.by : NO_SIDE, B = b.s <= to + 1e-6 ? b.by : NO_SIDE
+/** Metres into a stair that nobody marked, from its nearer end. */
+function unmarked(legs: readonly Leg[], from: readonly number[], s: number): number { for (let i = 0; i < legs.length - 1; i++) { const a = from[i] + lengthOf(legs[i]); if (s > a && s < from[i + 1]) return Math.min(s - a, from[i + 1] - s) } return 0 }
+type Known = { s: number; leg: number; by: readonly [number, number] }
+/** Beside a point that somebody pressed the way goes by there too, less and less up to the next one or to the end of its level. What was pressed on one level says nothing of another. */
+function aside(a: Known, b: Known, s: number, u: number, leg: number, from: number, to: number): readonly [number, number] {
+  const lo = Math.max(a.s, from), hi = Math.min(b.s, to), k = hi - lo > 1e-6 ? (s - lo) / (hi - lo) : u, A = a.leg === leg ? a.by : NO_SIDE, B = b.leg === leg ? b.by : NO_SIDE
   return [A[0] * (1 - k) + B[0] * k, A[1] * (1 - k) + B[1] * k]
 }
 
@@ -96,15 +104,15 @@ export function placeAt(r: Pick<Route, 'legs' | 'pins' | 'still' | 'shots'>, joi
   const drift = r.still ? DRIFT : DRIFT_BLIND, from = starts(r.legs), all = from[from.length - 1], last = r.shots[r.shots.length - 1]?.t ?? 0
   if (!r.legs.length || !(all > 0)) return null
   // The first picture is at the beginning and the last one at the end, while nobody says another thing.
-  const said = r.pins.filter((p) => r.legs[p.leg]).map((p) => ({ t: p.t, s: from[p.leg] + (r.legs[p.leg].via ? Math.min(1, Math.max(0, p.s)) * VIA_M : Math.min(lengthOf(r.legs[p.leg]), Math.max(0, p.s))), by: asideOf(r.legs[p.leg], p) })).sort((a, b) => a.t - b.t || a.s - b.s)
-  const pins = [...(said[0]?.t === 0 ? [] : [{ t: 0, s: 0, by: NO_SIDE }]), ...said, ...(said[said.length - 1]?.t === last && said.length ? [] : [{ t: last, s: all, by: NO_SIDE }])]
+  const said = r.pins.filter((p) => r.legs[p.leg]).map((p) => ({ t: p.t, leg: p.leg, s: from[p.leg] + (r.legs[p.leg].via ? Math.min(1, Math.max(0, p.s)) * VIA_M : Math.min(lengthOf(r.legs[p.leg]), Math.max(0, p.s))), by: asideOf(r.legs[p.leg], p) })).sort((a, b) => a.t - b.t || a.s - b.s)
+  const pins = [...(said[0]?.t === 0 ? [] : [{ t: 0, leg: 0, s: 0, by: NO_SIDE }]), ...said, ...(said[said.length - 1]?.t === last && said.length ? [] : [{ t: last, leg: r.legs.length - 1, s: all, by: NO_SIDE }])]
   // In a lift the picture does not change, and it moves.
   return (t) => {
     let i = 0; while (i < pins.length - 2 && t > pins[i + 1].t) i++
     const a = pins[i], b = pins[i + 1] ?? a, still = r.legs[pointOn(r.legs, from, (a.s + b.s) / 2, joined).leg].via && b.s - a.s <= VIA_M + 1e-6 ? null : r.still, whole = moving(still, b.t, a.t), now = moving(still, Math.min(b.t, Math.max(a.t, t)), a.t), u = whole > 0 ? now / whole : t >= b.t ? 1 : 0, s = a.s + (b.s - a.s) * u
     // The ends that nobody said count as points: that is where the way was drawn from and to.
-    const on = pointOn(r.legs, from, s, joined), side = on.level && on.at ? aside(a, b, s, u, from[on.leg], from[on.leg + 1]) : NO_SIDE
-    return { ...on, at: on.at && { x: on.at.x + side[0], y: on.at.y + side[1] }, margin: Math.min(DRAWN_M, ...[a, b].map((x) => (x.by === NO_SIDE ? DRAWN_M : PRESSED_M + Math.abs(s - x.s)))) + drift * Math.min(Math.abs(s - a.s), Math.abs(b.s - s)) }
+    const on = pointOn(r.legs, from, s, joined), side = on.level && on.at ? aside(a, b, s, u, on.leg, from[on.leg], from[on.leg] + lengthOf(r.legs[on.leg])) : NO_SIDE
+    return { ...on, at: on.at && { x: on.at.x + side[0], y: on.at.y + side[1] }, margin: Math.min(DRAWN_M, ...[a, b].map((x) => (x.by === NO_SIDE || x.leg !== on.leg ? DRAWN_M : PRESSED_M + Math.abs(s - x.s)))) + unmarked(r.legs, from, s) + drift * Math.min(Math.abs(s - a.s), Math.abs(b.s - s)) }
   }
 }
 
