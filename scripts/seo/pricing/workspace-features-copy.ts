@@ -26,7 +26,7 @@ export interface WorkspaceCopy {
 export const WORKSPACE_COPY: Record<PricingLang, WorkspaceCopy> = {
   en: {
     h2: 'What we are building in the paid workspace',
-    sub: 'Today it is a preview: what you do stays in your browser and is not shared with your team yet. Billing starts in January 2027, and the waitlist hears first.',
+    sub: 'Today it is a preview: what you do stays in your browser and is not shared with your team yet. Billing starts in January 2027, and we write to the waitlist then.',
     clip: 'A small CDE: files that sort themselves into folders',
     items: {
       files: ['A small CDE', 'Add files and they sort themselves into folders by type, discipline and status, with every version kept. Today, in your browser.'],
@@ -43,7 +43,7 @@ export const WORKSPACE_COPY: Record<PricingLang, WorkspaceCopy> = {
   },
   es: {
     h2: 'Lo que estamos preparando en el espacio de pago',
-    sub: 'Hoy es una vista previa: lo que haces se queda en tu navegador y aún no se comparte con tu equipo. El cobro empieza en enero de 2027, y la lista de espera se entera primero.',
+    sub: 'Hoy es una vista previa: lo que haces se queda en tu navegador y aún no se comparte con tu equipo. El cobro empieza en enero de 2027, y entonces escribimos a la lista de espera.',
     clip: 'Un pequeño CDE: archivos que se ordenan solos en carpetas',
     items: {
       files: ['Un pequeño CDE', 'Añade archivos y se ordenan solos en carpetas por tipo, disciplina y estado, con todas las versiones guardadas. Hoy, en tu navegador.'],
@@ -60,7 +60,7 @@ export const WORKSPACE_COPY: Record<PricingLang, WorkspaceCopy> = {
   },
   de: {
     h2: 'Was wir im bezahlten Arbeitsbereich bauen',
-    sub: 'Heute ist er eine Vorschau: Was Sie tun, bleibt in Ihrem Browser und wird noch nicht mit Ihrem Team geteilt. Abgerechnet wird ab Januar 2027; die Warteliste erfährt es zuerst.',
+    sub: 'Heute ist er eine Vorschau: Was Sie tun, bleibt in Ihrem Browser und wird noch nicht mit Ihrem Team geteilt. Abgerechnet wird ab Januar 2027; dann schreiben wir der Warteliste.',
     clip: 'Ein kleines CDE: Dateien, die sich selbst in Ordner sortieren',
     items: {
       files: ['Ein kleines CDE', 'Dateien hinzufügen, und sie sortieren sich nach Typ, Fachdisziplin und Status in Ordner, jede Version bleibt erhalten. Heute in Ihrem Browser.'],
@@ -77,7 +77,7 @@ export const WORKSPACE_COPY: Record<PricingLang, WorkspaceCopy> = {
   },
   fr: {
     h2: 'Ce que nous préparons dans l’espace payant',
-    sub: 'Aujourd’hui, c’est un aperçu : ce que vous faites reste dans votre navigateur et n’est pas encore partagé avec votre équipe. La facturation commence en janvier 2027, et la liste d’attente est prévenue en premier.',
+    sub: 'Aujourd’hui, c’est un aperçu : ce que vous faites reste dans votre navigateur et n’est pas encore partagé avec votre équipe. La facturation commence en janvier 2027, et nous écrivons alors à la liste d’attente.',
     clip: 'Un petit CDE : des fichiers qui se rangent seuls dans des dossiers',
     items: {
       files: ['Un petit CDE', 'Ajoutez des fichiers : ils se rangent seuls dans des dossiers par type, discipline et statut, chaque version conservée. Aujourd’hui, dans votre navigateur.'],
@@ -94,7 +94,7 @@ export const WORKSPACE_COPY: Record<PricingLang, WorkspaceCopy> = {
   },
   pt: {
     h2: 'O que estamos a preparar no espaço pago',
-    sub: 'Hoje é uma pré-visualização: o que faz fica no seu navegador e ainda não é partilhado com a sua equipa. A cobrança começa em janeiro de 2027, e a lista de espera é avisada primeiro.',
+    sub: 'Hoje é uma pré-visualização: o que faz fica no seu navegador e ainda não é partilhado com a sua equipa. A cobrança começa em janeiro de 2027, e nessa altura escrevemos à lista de espera.',
     clip: 'Um pequeno CDE: ficheiros que se arrumam sozinhos em pastas',
     items: {
       files: ['Um pequeno CDE', 'Adicione ficheiros e eles arrumam-se sozinhos em pastas por tipo, disciplina e estado, com todas as versões guardadas. Hoje, no seu navegador.'],
@@ -111,7 +111,7 @@ export const WORKSPACE_COPY: Record<PricingLang, WorkspaceCopy> = {
   },
   it: {
     h2: 'Cosa stiamo preparando nello spazio a pagamento',
-    sub: 'Oggi è un’anteprima: quello che fai resta nel tuo browser e non è ancora condiviso con il tuo team. La fatturazione parte a gennaio 2027, e la lista d’attesa viene avvisata per prima.',
+    sub: 'Oggi è un’anteprima: quello che fai resta nel tuo browser e non è ancora condiviso con il tuo team. La fatturazione parte a gennaio 2027, e allora scriviamo alla lista d’attesa.',
     clip: 'Un piccolo CDE: file che si ordinano da soli in cartelle',
     items: {
       files: ['Un piccolo CDE', 'Aggiungi i file e si ordinano da soli in cartelle per tipo, disciplina e stato, con ogni versione conservata. Oggi, nel tuo browser.'],
@@ -128,7 +128,7 @@ export const WORKSPACE_COPY: Record<PricingLang, WorkspaceCopy> = {
   },
   ca: {
     h2: 'El que estem preparant a l’espai de pagament',
-    sub: 'Avui és una vista prèvia: el que fas es queda al teu navegador i encara no es comparteix amb el teu equip. El cobrament comença el gener de 2027, i la llista d’espera se n’assabenta primer.',
+    sub: 'Avui és una vista prèvia: el que fas es queda al teu navegador i encara no es comparteix amb el teu equip. El cobrament comença el gener de 2027, i llavors escrivim a la llista d’espera.',
     clip: 'Un petit CDE: fitxers que s’ordenen sols en carpetes',
     items: {
       files: ['Un petit CDE', 'Afegeix fitxers i s’ordenen sols en carpetes per tipus, disciplina i estat, amb totes les versions guardades. Avui, al teu navegador.'],
@@ -145,7 +145,7 @@ export const WORKSPACE_COPY: Record<PricingLang, WorkspaceCopy> = {
   },
   zh: {
     h2: '我们正在为付费工作区开发的功能',
-    sub: '目前是预览版：你的操作都留在自己的浏览器中，尚未与团队共享。2027 年 1 月开始收费，候补名单会最先收到通知。',
+    sub: '目前是预览版：你的操作都留在自己的浏览器中，尚未与团队共享。2027 年 1 月开始收费，届时我们会写信通知候补名单。',
     clip: '小型 CDE：文件自动归入文件夹',
     items: {
       files: ['小型 CDE', '添加文件后按类型、专业和状态自动归入文件夹，并保留每个版本。目前保存在你的浏览器中。'],
@@ -162,7 +162,7 @@ export const WORKSPACE_COPY: Record<PricingLang, WorkspaceCopy> = {
   },
   ja: {
     h2: '有料ワークスペースで準備していること',
-    sub: '現在はプレビューです。作業内容はお使いのブラウザに残り、チームとはまだ共有されません。課金は 2027 年 1 月から。ウェイティングリストの方に最初にお知らせします。',
+    sub: '現在はプレビューです。作業内容はお使いのブラウザに残り、チームとはまだ共有されません。課金は 2027 年 1 月から。その際にウェイティングリストの方へご連絡します。',
     clip: '小さな CDE：ファイルが自動でフォルダに整理されます',
     items: {
       files: ['小さな CDE', 'ファイルを追加すると種類・分野・ステータスごとに自動でフォルダへ整理され、すべての版が残ります。現在はお使いのブラウザ内に保存されます。'],
@@ -179,7 +179,7 @@ export const WORKSPACE_COPY: Record<PricingLang, WorkspaceCopy> = {
   },
   th: {
     h2: 'สิ่งที่เรากำลังสร้างในพื้นที่ทำงานแบบชำระเงิน',
-    sub: 'วันนี้ยังเป็นรุ่นตัวอย่าง: สิ่งที่คุณทำจะอยู่ในเบราว์เซอร์ของคุณและยังไม่แชร์กับทีม เริ่มเรียกเก็บเงินในเดือนมกราคม 2027 และผู้ที่อยู่ในรายชื่อรอจะทราบก่อน',
+    sub: 'วันนี้ยังเป็นรุ่นตัวอย่าง: สิ่งที่คุณทำจะอยู่ในเบราว์เซอร์ของคุณและยังไม่แชร์กับทีม เริ่มเรียกเก็บเงินในเดือนมกราคม 2027 และผู้ที่อยู่ในรายชื่อรอจะได้รับอีเมลจากเราเมื่อถึงเวลานั้น',
     clip: 'CDE ขนาดเล็ก: ไฟล์จัดเข้าโฟลเดอร์ให้เอง',
     items: {
       files: ['CDE ขนาดเล็ก', 'เพิ่มไฟล์แล้วระบบจัดเข้าโฟลเดอร์ตามประเภท สาขา และสถานะให้เอง พร้อมเก็บทุกเวอร์ชัน วันนี้เก็บไว้ในเบราว์เซอร์ของคุณ'],

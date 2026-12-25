@@ -65,7 +65,7 @@ const en: DetailCopy = {
   colHand: 'By hand',
   colGeneric: 'A generic viewer',
   faqH: 'Questions',
-  ctaH: 'Hear first when {name} opens',
+  ctaH: 'We write to you when {name} opens',
   ctaSub: 'Payments are not open yet. Leave your email on the pricing page and we write once when the plan opens, with the founding terms.',
   ctaBtn: 'Tell me when {name} opens',
   ctaFree: 'Try the free viewer now',
@@ -109,7 +109,7 @@ const en: DetailCopy = {
         { q: 'Is the free check not enough?', a: 'The free Health Score runs in your browser and shows the same rules. The paid report adds the fixed file and a link that stays online for {k} months, which is what a client or a contract needs as evidence.' },
         { q: 'Where is my model stored?', a: 'Nowhere: the original IFC is never stored. Only the report, the fixed file and the link are kept, in the EU, for {k} months. You can delete them at any time.' },
         { q: 'Can I buy several?', a: 'Yes: five reports cost {q}, to use over any models you deliver.' },
-        { q: 'When can I buy it?', a: 'Payments are not open yet. Leave your email and you hear first, with the founding terms.' },
+        { q: 'When can I buy it?', a: 'Payments are not open yet. Leave your email and we write when it opens, with the founding terms.' },
       ],
     },
     pro: {
@@ -157,7 +157,7 @@ const en: DetailCopy = {
         { q: 'Are my models uploaded to run clashes?', a: 'No. Clash detection runs in your browser. Only opening a heavy file in Pro uploads it, and only when you choose to.' },
         { q: 'How is the rework cost estimated?', a: 'From the overlapping element types and a cost per intervention that you can change. It is an order of magnitude to prioritise, not a quote.' },
         { q: 'Monthly or yearly?', a: 'Monthly is {p}. Yearly lowers it to {y} a month, {t} a year.' },
-        { q: 'When can I buy it?', a: 'Payments are not open yet. Leave your email and you hear first, with the founding terms.' },
+        { q: 'When can I buy it?', a: 'Payments are not open yet. Leave your email and we write when it opens, with the founding terms.' },
       ],
     },
     project: {

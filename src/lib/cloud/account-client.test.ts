@@ -135,7 +135,7 @@ describe('account-client billing (T-492)', () => {
     }
     // The workspace dialog: the language on screen, not the one of an earlier purchase.
     const redirect = vi.fn()
-    void liveCheckoutProvider({ getToken: async () => 'tok', createCheckout, lang: () => 'ja', redirect }).start({ kind: 'plan', plan: 'pro', period: 'yearly' }, { business: false }, {} as never)
+    void liveCheckoutProvider({ getToken: async () => 'tok', createCheckout, lang: () => 'ja', redirect }).start({ kind: 'plan', plan: 'pro', period: 'yearly' }, {}, {} as never)
     await vi.waitFor(() => expect(redirect).toHaveBeenCalled())
     expect(sent()).toMatchObject({ plan: 'pro', lang: 'ja' })
   })

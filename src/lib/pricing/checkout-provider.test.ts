@@ -3,10 +3,10 @@ import { resetCheckoutLock } from '../billing/billing-actions'
 import { BILLING_OFF, COMPANY_REQUIRED, NOT_OPENED, NOT_SOLD_ONLINE, SIGN_IN_REQUIRED, liveCheckoutProvider, workspaceCheckoutProvider, type LiveCheckoutDeps } from './checkout-provider'
 import { quote, type CheckoutItem } from './checkout'
 
-const buyer = { business: false }
+const buyer = {}
 const pro: CheckoutItem = { kind: 'plan', plan: 'pro', period: 'yearly' }
 const team: CheckoutItem = { kind: 'plan', plan: 'team', period: 'monthly' }
-const firm = { business: true, companyName: ' Estudio Norte ' }
+const firm = { companyName: ' Estudio Norte ' }
 const pack: CheckoutItem = { kind: 'pack', pack: 'pack_5' }
 
 function deps(over: Partial<Record<keyof LiveCheckoutDeps, unknown>> = {}): LiveCheckoutDeps & { redirect: ReturnType<typeof vi.fn>; createCheckout: ReturnType<typeof vi.fn> } {

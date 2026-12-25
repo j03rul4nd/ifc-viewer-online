@@ -239,7 +239,6 @@
   "Bundle project alerts": "合并项目提醒",
   "Buy {{name}}": "购买 {{name}}",
   "Buyer leaves the payment page": "买家离开付款页面",
-  "Buying for a company": "以公司名义购买",
   "Cached API over a public source": "公共数据源的缓存 API",
   "Can": "权限",
   "Can I get an invoice with my company details?": "能开具带公司信息的发票吗？",
@@ -2458,5 +2457,7 @@
   "Price": "价格",
   "Prices include VAT. If you add your tax ID on the payment page, it appears on the invoice.": "价格均含增值税。如果您在付款页面填写税号，它会显示在发票上。",
   "Total, VAT included": "总计，含增值税",
+  "Buying for a company? Add its name and tax ID on the payment page. They appear on the invoice.": "为公司购买？请在付款页面填写公司名称和税号，它们会显示在发票上。",
+  "You save {{amount}}": "节省 {{amount}}",
   "You can add your tax ID on the payment page. It appears on the invoice.": "您可以在付款页面填写税号，它会显示在发票上。"
 }

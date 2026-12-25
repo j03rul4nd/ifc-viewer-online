@@ -44,7 +44,7 @@ const en: StoryCopy = {
   faqH2: 'Before you pay',
   faq: [
     { q: 'Is my file uploaded?', a: 'No. The free check and the report run in your browser: the IFC does not leave your device to be checked. A paid report keeps only what you hand over (the report, the fixed file and the link) for 12 months; the original IFC is never stored.' },
-    { q: 'What happens in January?', a: 'Paid plans go on sale in January 2027. Until then everything free keeps working, and you can reserve the certified pack without paying anything.' },
+    { q: 'What happens in January?', a: 'Paid plans go on sale in January 2027. Until then everything free keeps working, and if you leave your email we write when the certified pack opens.' },
     { q: 'Is there a founding discount?', a: 'Yes: {d}% off the first year, on yearly billing only, for Pro and Project. {f} places, and the offer closes on {date}. After the first year the normal price applies.' },
     { q: 'Can I cancel?', a: 'Yes, any time, from your account. There is no minimum term on the monthly plan.' },
     { q: 'What if I do not need it every month?', a: 'Buy one certified pack for {r}, once, with no subscription.' },
@@ -75,7 +75,7 @@ const es: StoryCopy = {
   faqH2: 'Antes de pagar',
   faq: [
     { q: '¿Se sube mi archivo?', a: 'No. La revisión gratuita y el informe se hacen en tu navegador: el IFC no sale de tu equipo para revisarse. Un informe de pago guarda solo lo que entregas (el informe, el archivo corregido y el enlace) durante 12 meses; el IFC original nunca se guarda.' },
-    { q: '¿Qué pasa en enero?', a: 'Los planes de pago salen a la venta en enero de 2027. Hasta entonces todo lo gratuito sigue funcionando y puedes reservar el pack certificado sin pagar nada.' },
+    { q: '¿Qué pasa en enero?', a: 'Los planes de pago salen a la venta en enero de 2027. Hasta entonces todo lo gratuito sigue funcionando y, si dejas tu email, te escribimos cuando abra el pack certificado.' },
     { q: '¿Hay descuento de fundador?', a: 'Sí: un {d} % de descuento el primer año, solo con pago anual, en Pro y Proyecto. {f} plazas, y la oferta se cierra el {date}. Después del primer año se aplica el precio normal.' },
     { q: '¿Puedo cancelar?', a: 'Sí, cuando quieras, desde tu cuenta. El plan mensual no tiene permanencia.' },
     { q: '¿Y si no lo necesito cada mes?', a: 'Compra un pack certificado por {r}, una sola vez, sin suscripción.' },
@@ -106,7 +106,7 @@ const de: StoryCopy = {
   faqH2: 'Bevor Sie zahlen',
   faq: [
     { q: 'Wird meine Datei hochgeladen?', a: 'Nein. Die kostenlose Prüfung und der Bericht laufen in Ihrem Browser: Das IFC verlässt Ihr Gerät für die Prüfung nicht. Ein bezahlter Bericht speichert nur, was Sie übergeben (Bericht, korrigierte Datei und Link), für 12 Monate; das Original-IFC wird nie gespeichert.' },
-    { q: 'Was passiert im Januar?', a: 'Die kostenpflichtigen Pläne sind ab Januar 2027 erhältlich. Bis dahin funktioniert alles Kostenlose weiter, und Sie können das Zertifikatspaket ohne Zahlung reservieren.' },
+    { q: 'Was passiert im Januar?', a: 'Die kostenpflichtigen Pläne sind ab Januar 2027 erhältlich. Bis dahin funktioniert alles Kostenlose weiter, und wenn Sie Ihre E-Mail hinterlassen, schreiben wir Ihnen, sobald das Zertifikatspaket erhältlich ist.' },
     { q: 'Gibt es einen Gründerrabatt?', a: 'Ja: {d} % Rabatt im ersten Jahr, nur bei jährlicher Zahlung, für Pro und Projekt. {f} Plätze; das Angebot endet am {date}. Nach dem ersten Jahr gilt der normale Preis.' },
     { q: 'Kann ich kündigen?', a: 'Ja, jederzeit in Ihrem Konto. Der Monatsplan hat keine Mindestlaufzeit.' },
     { q: 'Und wenn ich es nicht jeden Monat brauche?', a: 'Kaufen Sie ein Zertifikatspaket für {r}, einmalig, ohne Abo.' },
@@ -137,7 +137,7 @@ const fr: StoryCopy = {
   faqH2: 'Avant de payer',
   faq: [
     { q: 'Mon fichier est-il envoyé ?', a: 'Non. La vérification gratuite et le rapport se font dans votre navigateur : l’IFC ne quitte pas votre appareil pour être vérifié. Un rapport payant conserve seulement ce que vous remettez (le rapport, le fichier corrigé et le lien) pendant 12 mois ; l’IFC original n’est jamais stocké.' },
-    { q: 'Que se passe-t-il en janvier ?', a: 'Les offres payantes sont en vente à partir de janvier 2027. D’ici là, tout le gratuit continue de fonctionner et vous pouvez réserver le pack certifié sans rien payer.' },
+    { q: 'Que se passe-t-il en janvier ?', a: 'Les offres payantes sont en vente à partir de janvier 2027. D’ici là, tout le gratuit continue de fonctionner et, si vous laissez votre email, nous vous écrivons à l’ouverture du pack certifié.' },
     { q: 'Y a-t-il une remise fondateur ?', a: 'Oui : {d} % de remise la première année, en paiement annuel uniquement, pour Pro et Projet. {f} places, et l’offre se termine le {date}. Après la première année, le prix normal s’applique.' },
     { q: 'Puis-je résilier ?', a: 'Oui, à tout moment, depuis votre compte. L’offre mensuelle est sans engagement.' },
     { q: 'Et si je n’en ai pas besoin tous les mois ?', a: 'Achetez un pack certifié pour {r}, une seule fois, sans abonnement.' },
@@ -168,7 +168,7 @@ const pt: StoryCopy = {
   faqH2: 'Antes de pagar',
   faq: [
     { q: 'O meu ficheiro é carregado?', a: 'Não. A verificação gratuita e o relatório são feitos no seu navegador: o IFC não sai do seu dispositivo para ser verificado. Um relatório pago guarda só o que você entrega (o relatório, o arquivo corrigido e o link) durante 12 meses; o IFC original nunca é guardado.' },
-    { q: 'O que acontece em janeiro?', a: 'Os planos pagos ficam à venda em janeiro de 2027. Até lá, tudo o que é grátis continua a funcionar e pode reservar o pacote certificado sem pagar nada.' },
+    { q: 'O que acontece em janeiro?', a: 'Os planos pagos ficam à venda em janeiro de 2027. Até lá, tudo o que é grátis continua a funcionar e, se deixar o seu email, escrevemos-lhe quando abrir o pacote certificado.' },
     { q: 'Há desconto de fundador?', a: 'Sim: {d}% de desconto no primeiro ano, só com pagamento anual, no Pro e no Projeto. {f} vagas, e a oferta termina em {date}. Depois do primeiro ano aplica-se o preço normal.' },
     { q: 'Posso cancelar?', a: 'Sim, quando quiser, na sua conta. O plano mensal não tem fidelização.' },
     { q: 'E se não precisar todos os meses?', a: 'Compre um pacote certificado por {r}, uma só vez, sem subscrição.' },
@@ -199,7 +199,7 @@ const it: StoryCopy = {
   faqH2: 'Prima di pagare',
   faq: [
     { q: 'Il mio file viene caricato?', a: 'No. La verifica gratuita e il report si fanno nel tuo browser: l’IFC non lascia il tuo dispositivo per essere verificato. Un report a pagamento conserva solo ciò che consegni (il report, il file corretto e il link) per 12 mesi; l’IFC originale non viene mai conservato.' },
-    { q: 'Cosa succede a gennaio?', a: 'I piani a pagamento sono in vendita da gennaio 2027. Fino ad allora tutto ciò che è gratuito continua a funzionare e puoi prenotare il pacchetto certificato senza pagare nulla.' },
+    { q: 'Cosa succede a gennaio?', a: 'I piani a pagamento sono in vendita da gennaio 2027. Fino ad allora tutto ciò che è gratuito continua a funzionare e, se lasci la tua email, ti scriviamo all’apertura del pacchetto certificato.' },
     { q: 'C’è uno sconto fondatori?', a: 'Sì: {d}% di sconto il primo anno, solo con pagamento annuale, per Pro e Progetto. {f} posti, e l’offerta chiude il {date}. Dopo il primo anno si applica il prezzo normale.' },
     { q: 'Posso disdire?', a: 'Sì, quando vuoi, dal tuo account. Il piano mensile non ha vincoli di durata.' },
     { q: 'E se non mi serve ogni mese?', a: 'Acquista un pacchetto certificato a {r}, una sola volta, senza abbonamento.' },
@@ -230,7 +230,7 @@ const ca: StoryCopy = {
   faqH2: 'Abans de pagar',
   faq: [
     { q: 'Es puja el meu fitxer?', a: 'No. La revisió gratuïta i l’informe es fan al teu navegador: l’IFC no surt del teu equip per revisar-se. Un informe de pagament desa només el que lliures (l’informe, el fitxer corregit i l’enllaç) durant 12 mesos; l’IFC original no es desa mai.' },
-    { q: 'Què passa al gener?', a: 'Els plans de pagament surten a la venda el gener de 2027. Fins aleshores tot el que és gratuït continua funcionant i pots reservar el paquet certificat sense pagar res.' },
+    { q: 'Què passa al gener?', a: 'Els plans de pagament surten a la venda el gener de 2027. Fins aleshores tot el que és gratuït continua funcionant i, si deixes el teu correu, t’escrivim quan obri el paquet certificat.' },
     { q: 'Hi ha descompte de fundador?', a: 'Sí: un {d} % de descompte el primer any, només amb pagament anual, a Pro i Projecte. {f} places, i l’oferta es tanca el {date}. Després del primer any s’aplica el preu normal.' },
     { q: 'Puc cancel·lar?', a: 'Sí, quan vulguis, des del teu compte. El pla mensual no té permanència.' },
     { q: 'I si no el necessito cada mes?', a: 'Compra un paquet certificat per {r}, un sol cop, sense subscripció.' },
@@ -261,7 +261,7 @@ const zh: StoryCopy = {
   faqH2: '付款之前',
   faq: [
     { q: '我的文件会被上传吗？', a: '不会。免费检查和报告都在您的浏览器中完成：IFC 不会为了检查而离开您的设备。付费报告只保存您交付的内容（报告、修正后的文件和链接）12 个月；原始 IFC 从不保存。' },
-    { q: '一月份会发生什么？', a: '付费方案将于 2027 年 1 月开售。在此之前，所有免费功能照常可用，您也可以免费预订认证包。' },
+    { q: '一月份会发生什么？', a: '付费方案将于 2027 年 1 月开售。在此之前，所有免费功能照常可用，留下邮箱，认证包推出时我们会写信通知您。' },
     { q: '有创始优惠吗？', a: '有：Pro 和项目方案仅限年付，第一年享 {d}% 折扣。名额 {f} 个，优惠于 {date}截止。第一年之后恢复正常价格。' },
     { q: '可以取消吗？', a: '可以，随时在您的账户中取消。月付方案没有最短期限。' },
     { q: '如果我不是每个月都需要呢？', a: '一次性购买一个认证包，价格 {r}，无需订阅。' },
@@ -292,7 +292,7 @@ const ja: StoryCopy = {
   faqH2: 'お支払いの前に',
   faq: [
     { q: 'ファイルはアップロードされますか？', a: 'いいえ。無料チェックとレポートはブラウザで行われ、IFC がチェックのために端末から出ることはありません。有料レポートが保管するのは納品するもの（レポート、修正済みファイル、リンク）だけで、期間は 12 か月。元の IFC は保存しません。' },
-    { q: '1 月には何が起きますか？', a: '有料プランは 2027 年 1 月に販売を開始します。それまでは無料機能はすべてそのまま使え、認証パックは支払いなしで予約できます。' },
+    { q: '1 月には何が起きますか？', a: '有料プランは 2027 年 1 月に販売を開始します。それまでは無料機能はすべてそのまま使え、メールアドレスを残していただければ、認証パックの開始時にご連絡します。' },
     { q: '創業者割引はありますか？', a: 'はい：Pro とプロジェクトの年払いに限り、初年度 {d}% オフ。枠は {f} 社、{date}で締め切ります。2 年目以降は通常価格です。' },
     { q: '解約できますか？', a: 'はい、いつでもアカウントから解約できます。月額プランに最低契約期間はありません。' },
     { q: '毎月は必要ない場合は？', a: '認証パックを {r} で 1 回だけ購入できます。サブスクリプションは不要です。' },
@@ -323,7 +323,7 @@ const th: StoryCopy = {
   faqH2: 'ก่อนชำระเงิน',
   faq: [
     { q: 'ไฟล์ของฉันถูกอัปโหลดไหม', a: 'ไม่ การตรวจฟรีและรายงานทำในเบราว์เซอร์ของคุณ: IFC ไม่ออกจากอุปกรณ์เพื่อการตรวจ รายงานแบบชำระเงินเก็บเฉพาะสิ่งที่คุณส่งมอบ (รายงาน ไฟล์ที่แก้แล้ว และลิงก์) เป็นเวลา 12 เดือน ไม่เคยเก็บ IFC ต้นฉบับ' },
-    { q: 'เดือนมกราคมจะเกิดอะไรขึ้น', a: 'แผนแบบชำระเงินเริ่มขายในเดือนมกราคม 2027 ก่อนหน้านั้นทุกอย่างที่ฟรียังใช้งานได้ และคุณจองแพ็กรับรองได้โดยไม่ต้องจ่าย' },
+    { q: 'เดือนมกราคมจะเกิดอะไรขึ้น', a: 'แผนแบบชำระเงินเริ่มขายในเดือนมกราคม 2027 ก่อนหน้านั้นทุกอย่างที่ฟรียังใช้งานได้ และหากฝากอีเมลไว้ เราจะเขียนถึงคุณเมื่อแพ็กรับรองเปิด' },
     { q: 'มีส่วนลดผู้ก่อตั้งไหม', a: 'มี: ส่วนลด {d}% ในปีแรก เฉพาะการชำระรายปี สำหรับ Pro และโครงการ มี {f} ที่ และข้อเสนอปิดวันที่ {date} หลังปีแรกใช้ราคาปกติ' },
     { q: 'ยกเลิกได้ไหม', a: 'ได้ ทุกเมื่อจากบัญชีของคุณ แผนรายเดือนไม่มีระยะสัญญาขั้นต่ำ' },
     { q: 'ถ้าไม่ได้ใช้ทุกเดือนล่ะ', a: 'ซื้อแพ็กรับรองหนึ่งชุดในราคา {r} ครั้งเดียว ไม่ต้องสมัครสมาชิก' },

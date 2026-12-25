@@ -51,13 +51,13 @@ beforeEach(async () => {
 afterEach(async () => { act(() => root.unmount()); host.remove(); await i18n.changeLanguage('en'); vi.unstubAllGlobals(); vi.unstubAllEnvs() })
 
 describe('the workspace checkout', () => {
-  it.each(ITEMS)('%s: only the company and the terms are asked, and the terms are enough to pay', async (_, item) => {
+  it.each(ITEMS)('%s: only the terms are asked, and the terms are enough to pay', async (_, item) => {
     await show(item)
     const labels = boxes().map((b) => b.closest('label')!.textContent)
-    expect(labels).toEqual(['Buying for a company', 'I accept the Terms of Use and have read the Privacy Policy.'])
-    expect(boxes()[1].checked).toBe(false)
+    expect(labels).toEqual(['I accept the Terms of Use and have read the Privacy Policy.'])
+    expect(boxes()[0].checked).toBe(false)
     expect(document.body.textContent).not.toMatch(WAIVER.en)
-    act(() => boxes()[1].click())
+    act(() => boxes()[0].click())
     expect(document.body.textContent).not.toMatch(WAIVER.en)
     if (item.kind === 'plan' && item.plan === 'team') return // also needs the name of the company
     expect(payButton().disabled).toBe(false)
@@ -65,7 +65,7 @@ describe('the workspace checkout', () => {
 
   it('paid: the plan is active now, it does not wait for the 14 days', async () => {
     await show(ITEMS[0][1])
-    act(() => boxes()[1].click())
+    act(() => boxes()[0].click())
     await act(async () => { payButton().click(); await new Promise((r) => setTimeout(r, 2500)) })
     expect(document.body.textContent).toContain('Your plan and its credits are active now.')
     expect(document.body.textContent).not.toMatch(WAIVER.en)

@@ -62,9 +62,10 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
 }) {
   const tx = useTx()
   const [item, setItem] = useState(initial)
-  // Project is a company's plan: its seats live in the company, so the name is needed.
+  // Project is a company's plan: the API makes the company with this name (2 letters at least).
+  // For anything else it takes no name: Stripe's page asks for the company's details.
   const forCompany = item.kind === 'plan' && item.plan === 'team'
-  const [buyer, setBuyer] = useState<Buyer>({ business: forCompany })
+  const [buyer, setBuyer] = useState<Buyer>({})
   const [terms, setTerms] = useState(false)
   const [step, setStep] = useState<Step>({ at: 'review' })
   const text = itemText(item, tx)
@@ -82,7 +83,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
   const q = useMemo(() => quote(item, discountPct), [item, discountPct])
   // Announced everywhere until its day, but the server says no (its places are taken): say so beside the full price.
   const offerGone = !offer && founder !== null && item.kind === 'plan' && item.period === 'yearly' && founderOfferOpen()
-  const canPay = terms && (!buyer.business || !!buyer.companyName?.trim())
+  const canPay = terms && (!forCompany || (buyer.companyName ?? '').trim().length >= 2)
 
   const pay = async () => {
     setStep({ at: 'paying' })
@@ -152,7 +153,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
                 className={`text-left rounded-[9px] border px-3 py-2.5 ${on ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border)]'}`}>
                 <span className="block text-[13px] font-medium">{period === 'yearly' ? tx('Yearly') : tx('Monthly')}</span>
                 <span className="block text-[12px] text-[var(--text-dim)] tabular-nums">{period === 'yearly' ? tx('{{amount}} / yr', { amount: fmtEur(p.totalEur) }) : tx('{{amount}} / mo', { amount: fmtEur(p.totalEur) })}</span>
-                {period === 'yearly' && p.savingEur > 0 && <span className="block text-[12px] text-[var(--text-dim)]">{tx("Save")} {fmtEur(p.savingEur)}</span>}
+                {period === 'yearly' && p.savingEur > 0 && <span className="block text-[12px] text-[var(--text-dim)]">{tx('You save {{amount}}', { amount: fmtEur(p.savingEur) })}</span>}
               </button>
             )
           })}
@@ -163,22 +164,13 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
         <p className="mb-5 text-[12px] text-[var(--text-dim)]">{tx('All your projects and {{seats}} seats included. Suppliers and guests are free.', { seats: PRICES.project.seats })}</p>
       )}
 
-      <fieldset className="grid gap-3 sm:grid-cols-2">
-        <legend className="sr-only">{tx("Billing details")}</legend>
-        <label className="flex items-center gap-2 text-[12.5px] sm:col-span-2">
-          <input type="checkbox" checked={buyer.business} disabled={forCompany} onChange={(e) => setBuyer({ ...buyer, business: e.target.checked })} className="w-4 h-4 shrink-0 accent-[var(--accent)]" />
-          {tx("Buying for a company")}
+      {forCompany && (
+        <label className="block mb-3 text-[12px] text-[var(--text-dim)]">
+          {tx("Company name")}
+          <input className={`${field} mt-1`} value={buyer.companyName ?? ''} maxLength={100} onChange={(e) => setBuyer({ companyName: e.target.value })} autoComplete="organization" />
         </label>
-        {buyer.business && (
-          <>
-            <label className="text-[12px] text-[var(--text-dim)] sm:col-span-2">
-              {tx("Company name")}
-              <input className={`${field} mt-1`} value={buyer.companyName ?? ''} onChange={(e) => setBuyer({ ...buyer, companyName: e.target.value })} autoComplete="organization" />
-            </label>
-            <p className="text-[12px] text-[var(--text-dim)] sm:col-span-2" data-tax-id>{tx("You can add your tax ID on the payment page. It appears on the invoice.")}</p>
-          </>
-        )}
-      </fieldset>
+      )}
+      <p className="text-[12.5px] text-[var(--text-dim)]" data-tax-id>{forCompany ? tx("You can add your tax ID on the payment page. It appears on the invoice.") : tx("Buying for a company? Add its name and tax ID on the payment page. They appear on the invoice.")}</p>
 
       {/* The words of /billing/buy. They load with their own namespace: never show the bare key. */}
       {buyReady && (

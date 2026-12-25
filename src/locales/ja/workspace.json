@@ -239,7 +239,6 @@
   "Bundle project alerts": "プロジェクトのアラートをまとめる",
   "Buy {{name}}": "{{name}} を購入",
   "Buyer leaves the payment page": "購入者が決済ページを離れる",
-  "Buying for a company": "会社として購入",
   "Cached API over a public source": "公開ソースのキャッシュ API",
   "Can": "権限",
   "Can I get an invoice with my company details?": "会社情報入りの請求書をもらえますか？",
@@ -2458,5 +2457,7 @@
   "Price": "価格",
   "Prices include VAT. If you add your tax ID on the payment page, it appears on the invoice.": "価格は税込です。決済ページで税務番号を入力すると、請求書に記載されます。",
   "Total, VAT included": "合計（税込）",
+  "Buying for a company? Add its name and tax ID on the payment page. They appear on the invoice.": "会社として購入しますか？会社名と税務番号は決済ページで入力できます。請求書に記載されます。",
+  "You save {{amount}}": "{{amount}} お得",
   "You can add your tax ID on the payment page. It appears on the invoice.": "税務番号は決済ページで入力できます。請求書に記載されます。"
 }

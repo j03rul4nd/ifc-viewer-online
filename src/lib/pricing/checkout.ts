@@ -15,7 +15,7 @@ export type CheckoutItem =
   | { kind: 'pack'; pack: string }
 
 export interface Buyer {
-  business: boolean
+  /** Project only: the name of the company it is for. */
   companyName?: string
 }
 

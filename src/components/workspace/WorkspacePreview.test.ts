@@ -66,7 +66,7 @@ describe('workspace preview (design on sample data)', () => {
   it('checkout says that the total includes VAT before payment', () => {
     const html = renderToStaticMarkup(createElement(CheckoutDialog, { item: { kind: 'plan', plan: 'pro', period: 'monthly' }, onClose: () => {} }))
     expect(html).toContain('Total, VAT included')
-    expect(html).toContain('Buying for a company')
+    expect(html).toContain('Buying for a company?')
     expect(html).toMatch(/Pay .*29/)
   })
 

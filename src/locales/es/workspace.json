@@ -239,7 +239,6 @@
   "Bundle project alerts": "Agrupar alertas de proyectos",
   "Buy {{name}}": "Comprar {{name}}",
   "Buyer leaves the payment page": "El comprador sale de la página de pago",
-  "Buying for a company": "Compro para una empresa",
   "Cached API over a public source": "API con caché sobre una fuente pública",
   "Can": "Puede",
   "Can I get an invoice with my company details?": "¿Puedo recibir una factura con los datos de mi empresa?",
@@ -2458,5 +2457,7 @@
   "Price": "Precio",
   "Prices include VAT. If you add your tax ID on the payment page, it appears on the invoice.": "Los precios incluyen IVA. Si añades tu NIF en la página de pago, aparece en la factura.",
   "Total, VAT included": "Total, IVA incluido",
+  "Buying for a company? Add its name and tax ID on the payment page. They appear on the invoice.": "¿Compras para una empresa? Añade su nombre y su NIF en la página de pago. Aparecen en la factura.",
+  "You save {{amount}}": "Ahorras {{amount}}",
   "You can add your tax ID on the payment page. It appears on the invoice.": "Puedes añadir tu NIF en la página de pago. Aparece en la factura."
 }

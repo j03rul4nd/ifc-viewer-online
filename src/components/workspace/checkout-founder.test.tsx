@@ -96,10 +96,48 @@ it.each([['yearly', true], ['yearly', false], ['monthly', true]] as const)('%s, 
   if (discount !== null) expect(eur('[data-line="price"]')! - discount).toBe(total)
 })
 
-it('the tax ID: asked on the payment page, with no promise about VAT, and no field that goes nowhere', async () => {
-  await show(project('yearly'))
-  expect(document.querySelector('[data-tax-id]')!.textContent).toBe('You can add your tax ID on the payment page. It appears on the invoice.')
+// Only Project's checkout takes a company name in the API (CheckoutBody.company); for
+// Pro and the reports Stripe's page asks for it (tax_id_collection, customer_update.name).
+const names = () => [...document.querySelectorAll<HTMLInputElement>('input:not([type="checkbox"])')]
+it.each<[string, CheckoutItem]>([
+  ['Pro monthly', { kind: 'plan', plan: 'pro', period: 'monthly' }],
+  ['Pro yearly', { kind: 'plan', plan: 'pro', period: 'yearly' }],
+  ['one report', { kind: 'pack', pack: 'pack_19' }],
+])('%s: no field that goes nowhere, and the payment page is where a company adds its details', async (_, item) => {
+  createCheckout.mockResolvedValue({ ok: true, value: { url: 'https://checkout.stripe.com/c/pay/x', founderApplied: true } })
+  await show(item)
+  expect(names()).toEqual([])
   expect(document.querySelector('select')).toBeNull()
-  expect(document.querySelectorAll('input:not([type="checkbox"])')).toHaveLength(1) // the name of the company
+  expect(document.querySelector('[data-tax-id]')!.textContent).toBe('Buying for a company? Add its name and tax ID on the payment page. They appear on the invoice.')
   expect(document.body.textContent).toContain('Total, VAT included')
+  ready(); expect(payButton().disabled).toBe(false)
+  if (item.kind === 'pack') return // the live provider does not sell it yet
+  await pay()
+  expect(redirect).toHaveBeenCalledTimes(1)
+  expect(createCheckout.mock.calls[0][1]).not.toHaveProperty('company')
+})
+
+it('Project: the name is needed, two letters at least as in the API, and it is sent', async () => {
+  createCheckout.mockResolvedValue({ ok: true, value: { url: 'https://checkout.stripe.com/c/pay/x', founderApplied: false } })
+  await show(project('monthly'))
+  expect(names()).toHaveLength(1)
+  expect(document.querySelector('[data-tax-id]')!.textContent).toBe('You can add your tax ID on the payment page. It appears on the invoice.')
+  const write = (v: string) => act(() => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(names()[0], v); names()[0].dispatchEvent(new Event('input', { bubbles: true })) })
+  ready(); expect(payButton().disabled).toBe(false)
+  write(' A '); expect(payButton().disabled).toBe(true)
+  write('AB'); expect(payButton().disabled).toBe(false)
+  await pay()
+  expect(createCheckout.mock.calls[0][1]).toMatchObject({ plan: 'project', company: 'AB' })
+})
+
+// "Save" is the verb of a file in the catalogue.
+it.each<[string, RegExp]>([['en', /You save €360/], ['es', /Ahorras/], ['ca', /Estalvies/], ['de', /sparen/], ['fr', /économisez/], ['it', /Risparmi/], ['pt', /Poupa/], ['ja', /お得/], ['zh', /节省/], ['th', /ประหยัด/]])('%s: the yearly price says what it saves in money', async (l, words) => {
+  await i18n.changeLanguage(l); await i18n.loadNamespaces(['workspace', 'billing'])
+  try {
+    await show(project('yearly'))
+    const yearly = document.querySelectorAll('[role="radio"]')[1].textContent!
+    expect(yearly).toMatch(words)
+    expect(yearly).toMatch(/360/)
+    expect(yearly).not.toMatch(/Guardar|Desa\b|Speichern|Enregistrer|Salva|Salvar|保存|บันทึก/)
+  } finally { await i18n.changeLanguage('en') }
 })
