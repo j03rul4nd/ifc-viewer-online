@@ -4,6 +4,7 @@
   "sending": "Invio…",
   "uploadNote": "L'invio carica questi file sul nostro server. Chi ha il link può scaricarli fino alla scadenza.",
   "result": {
+    "uploadsOpen": "Ci sono già {{limit}} caricamenti in corso, il massimo alla volta. Attendi che uno finisca, eliminalo in I miei deliverable o riprova dal {{date}}.",
     "dailyCap": "Hai raggiunto il limite di oggi ({{limit}}); contano anche quelli annullati. Potrai inviare di nuovo dal {{date}}.",
     "dailyCapCompany": "La tua azienda ha raggiunto il limite di oggi ({{limit}}); contano anche quelli annullati. Potrete inviare di nuovo dal {{date}}.",
     "storageFull": "I tuoi risultati salvati occupano {{used}} di {{limit}} MB. Elimina quelli che non ti servono più in I miei deliverable per fare spazio.",
@@ -64,6 +65,7 @@
     "other": "Elaborato"
   },
   "status": {
+    "uploading": "Caricamento",
     "revoked": "Revocato",
     "failed": "Non riuscito",
     "pending": "In elaborazione",

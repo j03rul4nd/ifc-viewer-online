@@ -4,6 +4,7 @@
   "sending": "Wird gesendet…",
   "uploadNote": "Beim Senden werden diese Dateien auf unseren Server hochgeladen. Wer den Link hat, kann sie bis zum Ablauf herunterladen.",
   "result": {
+    "uploadsOpen": "Es laufen bereits {{limit}} Uploads, mehr sind gleichzeitig nicht möglich. Warten Sie, bis einer fertig ist, löschen Sie ihn unter „Meine Lieferungen“ oder versuchen Sie es ab {{date}} erneut.",
     "dailyCap": "Das heutige Limit von {{limit}} ist erreicht; auch abgebrochene zählen. Ab {{date}} können Sie wieder senden.",
     "dailyCapCompany": "Ihr Unternehmen hat das heutige Limit von {{limit}} erreicht; auch abgebrochene zählen. Ab {{date}} können Sie wieder senden.",
     "storageFull": "Ihre gespeicherten Ergebnisse belegen {{used}} von {{limit}} MB. Löschen Sie unter „Meine Lieferungen“, was Sie nicht mehr brauchen, um Platz zu schaffen.",
@@ -64,6 +65,7 @@
     "other": "Lieferung"
   },
   "status": {
+    "uploading": "Wird hochgeladen",
     "revoked": "Widerrufen",
     "failed": "Fehlgeschlagen",
     "pending": "In Bearbeitung",

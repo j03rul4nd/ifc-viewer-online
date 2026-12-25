@@ -29,10 +29,10 @@ const btn = 'h-7 px-2.5 rounded-md border text-[11px] font-medium inline-flex it
 /** What the texts may say: a limit and when it starts again, as the user's language writes dates. */
 export function resultTextParams(result: JobResult, lang: string): Record<string, string | number> {
   if (result.ok) return {}
-  if (result.reason === 'daily_cap') {
+  if (result.reason === 'daily_cap' || result.reason === 'uploads_open') {
     // The day ends at midnight UTC: say it in the reader's own time.
     const at = result.resetsAt ?? Math.ceil((Date.now() + 1) / 86_400_000) * 86_400_000
-    return { limit: result.limit ?? 10, date: new Date(at).toLocaleString(lang, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) }
+    return { limit: result.limit ?? (result.reason === 'daily_cap' ? 10 : 2), date: new Date(at).toLocaleString(lang, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) }
   }
   if (result.reason === 'storage_full') {
     const mb = (b = 0): number => Math.round(b / 1_048_576)
@@ -82,7 +82,7 @@ export function JobResultPanel({ result, kind, paid = false, onRetry, onClose }:
             <a href={result.shareUrl} target="_blank" rel="noopener noreferrer" className={`${btn} border-[var(--border)] text-[var(--text-dim)]`}>{t('panel.open')}</a>
           </>
         )}
-        {(result.ok || result.reason === 'storage_full') && <a href={DELIVERABLES_PATH} className={`${btn} border-[var(--border)] text-[var(--text-dim)]`}>{t('panel.mine')}</a>}
+        {(result.ok || result.reason === 'storage_full' || result.reason === 'uploads_open') && <a href={DELIVERABLES_PATH} className={`${btn} border-[var(--border)] text-[var(--text-dim)]`}>{t('panel.mine')}</a>}
         {!result.ok && result.action === 'sign_in' && (
           <button type="button" onClick={openAccountModal} className={`${btn} border-[var(--accent)] text-[var(--accent-text)]`}>{t('panel.signIn')}</button>
         )}

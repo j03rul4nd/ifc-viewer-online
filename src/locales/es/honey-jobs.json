@@ -4,6 +4,7 @@
   "sending": "Enviando…",
   "uploadNote": "Al enviar, estos archivos se suben a nuestro servidor. Quien tenga el enlace puede descargarlos hasta que caduque.",
   "result": {
+    "uploadsOpen": "Ya hay {{limit}} subidas en curso, el máximo a la vez. Espera a que termine una, elimínala en Mis entregables o prueba de nuevo a partir del {{date}}.",
     "dailyCap": "Has llegado al límite de hoy ({{limit}}); los cancelados también cuentan. Podrás enviar de nuevo a partir del {{date}}.",
     "dailyCapCompany": "Tu empresa ha llegado al límite de hoy ({{limit}}); los cancelados también cuentan. Podréis enviar de nuevo a partir del {{date}}.",
     "storageFull": "Tus resultados guardados ocupan {{used}} de {{limit}} MB. Elimina los que ya no necesites en Mis entregables para hacer sitio.",
@@ -64,6 +65,7 @@
     "other": "Entregable"
   },
   "status": {
+    "uploading": "Subiendo",
     "revoked": "Revocado",
     "failed": "Falló",
     "pending": "Procesando",

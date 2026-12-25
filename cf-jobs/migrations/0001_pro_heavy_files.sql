@@ -10,6 +10,13 @@ CREATE TABLE IF NOT EXISTS entitlements (
   checked_at INTEGER NOT NULL,
   PRIMARY KEY (user_id, org_id)
 );
+CREATE TABLE IF NOT EXISTS entitlement_refusals (
+  user_id TEXT NOT NULL,
+  org_id TEXT NOT NULL DEFAULT '',
+  customer TEXT NOT NULL,       -- who pays: the company, or the person
+  at INTEGER NOT NULL,          -- last time the API refused a customer known as paid
+  PRIMARY KEY (user_id, org_id)
+);
 ALTER TABLE jobs ADD COLUMN pressure INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE jobs ADD COLUMN org_id TEXT;
 CREATE INDEX IF NOT EXISTS jobs_org ON jobs(org_id, created_at);

@@ -21,6 +21,7 @@ export type JobFailReason =
   | 'upgrade'         // free taste used up (402)
   | 'monthly_cap'     // the month of a paid plan is used up (429)
   | 'daily_cap'       // what one account or company may create in a day (429)
+  | 'uploads_open'    // too many uploads under way at once (429)
   | 'storage_full'    // its live results take all its storage (409)
   | 'rate'            // 429
   | 'upload_failed'   // PUT to R2 failed
@@ -34,13 +35,13 @@ export type JobResult =
   | { ok: true; jobId: string; shareId: string | null; shareUrl: string | null; expiresAt: number | null; status: string }
   | ({ ok: false; reason: JobFailReason; action: JobAction } & FailDetail)
 
-/** `maxBytes`: the caller's own size limit (upgrade). `limit`, `resetsAt` (ms): the month or the day (monthly_cap, daily_cap); `usedBytes`, `limitBytes`: storage_full; `company`: the limit is the company's. */
+/** `maxBytes`: the caller's own size limit (upgrade). `limit`, `resetsAt` (ms): the month or the day (monthly_cap, daily_cap), or uploads and when one ends (uploads_open); `usedBytes`, `limitBytes`: storage_full; `company`: the limit is the company's. */
 export interface FailDetail { message?: string; maxBytes?: number; limit?: number; resetsAt?: number; company?: boolean; usedBytes?: number; limitBytes?: number }
 
 const ACTION: Record<JobFailReason, JobAction> = {
   disabled: 'none', sign_in: 'sign_in', paused: 'waitlist', capacity: 'waitlist', upgrade: 'waitlist',
   rate: 'retry', upload_failed: 'retry', upload_mismatch: 'retry', bad_request: 'none', network: 'retry',
-  monthly_cap: 'none', daily_cap: 'none', storage_full: 'none', canceled: 'none',
+  monthly_cap: 'none', daily_cap: 'none', uploads_open: 'none', storage_full: 'none', canceled: 'none',
 }
 const fail = (reason: JobFailReason, detail: FailDetail = {}): JobResult => ({
   ok: false, reason, action: ACTION[reason], ...Object.fromEntries(Object.entries(detail).filter(([, v]) => v !== undefined)),
@@ -64,9 +65,9 @@ function mapError(status: number, body: Record<string, unknown>): JobResult {
   if (status === 503 && reason === 'capacity') return fail('capacity', { message })
   if (status === 402 || reason === 'upgrade') return fail('upgrade', { maxBytes: nn(body.maxBytes) ?? undefined })
   if (reason === 'storage_full') return fail('storage_full', { usedBytes: nn(body.usedBytes) ?? undefined, limitBytes: nn(body.limitBytes) ?? undefined, company: body.company === true || undefined })
-  if (reason === 'monthly_cap' || reason === 'daily_cap') return fail(reason, { limit: nn(body.limit) ?? undefined, resetsAt: nn(body.resetsAt) ?? undefined, company: body.company === true || undefined })
+  if (reason === 'monthly_cap' || reason === 'daily_cap' || reason === 'uploads_open') return fail(reason, { limit: nn(body.limit) ?? undefined, resetsAt: nn(body.resetsAt) ?? undefined, company: body.company === true || undefined })
   if (status === 429) return fail('rate')
-  if (body.error === 'upload_mismatch') return fail('upload_mismatch')
+  if (body.error === 'upload_mismatch' || body.error === 'upload_expired') return fail('upload_mismatch')
   if (body.error === 'no_email') return fail('sign_in')
   if (status >= 400 && status < 500) return fail('bad_request', { message: typeof body.error === 'string' ? body.error : undefined })
   return fail('network')
@@ -138,13 +139,20 @@ export async function sendJob(kind: JobKind, files: JobFile[], meta: JobMeta, op
    * Stopped by the user. `complete` without the file is how the server gives the
    * allowance back whatever the plan (a DELETE keeps the free credit spent); if
    * the file did get there, the job is deleted. One try, so Cancel answers at
-   * once: the server itself drops an unfinished upload after 3 hours.
+   * once: the server itself drops an unfinished upload a little after its address ends.
    */
   const cancel = async (jobId: string): Promise<JobResult> => {
     if ((await complete(jobId, [])).ok) await revokeJob(jobId, { baseUrl: base, getToken: opts.getToken, fetchImpl: f })
     return fail('canceled')
   }
 
+  /** A small send that did not arrive: closes the job, so it does not count as an upload under way. */
+  const giveUp = async (jobId: string, reason: 'upload_failed' | 'network'): Promise<JobResult> => {
+    const r = await complete(jobId, [])
+    return r.ok ? r : fail(reason)
+  }
+
+  let created = ''
   try {
     const res = await f(`${base}/v1/jobs`, {
       method: 'POST',
@@ -153,11 +161,11 @@ export async function sendJob(kind: JobKind, files: JobFile[], meta: JobMeta, op
     })
     const body = await readJson(res)
     if (res.status !== 201) return done(mapError(res.status, body))
-    const jobId = String(body.jobId ?? '')
+    const jobId = created = String(body.jobId ?? '')
     const uploads = Array.isArray(body.uploads) ? (body.uploads as { role: string; url: string }[]) : []
     for (const file of files) {
       const up = uploads.find((u) => u.role === file.role)
-      if (!up) return done(fail('upload_failed'))
+      if (!up) return done(await giveUp(jobId, 'upload_failed'))
       if (big) {
         const sent = big.signal?.aborted ? 'canceled' : await uploadWithRetry(up.url, file.data, { ...big, type: file.type })
         if (sent === 'canceled') return await cancel(jobId)
@@ -170,7 +178,7 @@ export async function sendJob(kind: JobKind, files: JobFile[], meta: JobMeta, op
       }
       // Signed headers: content-length (set by the browser from the Blob) + content-type.
       const put = await f(up.url, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file.data })
-      if (!put.ok) return done(fail('upload_failed'))
+      if (!put.ok) return done(await giveUp(jobId, 'upload_failed'))
     }
     const r = await complete(jobId)
     if (r.ok && big?.signal?.aborted) {
@@ -179,7 +187,7 @@ export async function sendJob(kind: JobKind, files: JobFile[], meta: JobMeta, op
     }
     return done(r)
   } catch {
-    return done(fail('network'))
+    return done(created && !big ? await giveUp(created, 'network') : fail('network'))
   }
 }
 
@@ -283,6 +291,16 @@ export async function revokeJob(id: string, opts: CallOptions): Promise<ApiResul
   return r.ok ? { ok: true, value: true } : r
 }
 
+/**
+ * Stops an upload under way or left behind by a closed tab. `complete` without the file is
+ * how the server gives the allowance back; if the file did arrive, the job is deleted.
+ */
+export async function cancelUpload(id: string, opts: CallOptions): Promise<ApiResult<true>> {
+  const r = await authed(`/v1/jobs/${encodeURIComponent(id)}/complete`, 'POST', opts)
+  if (r.ok) return revokeJob(id, opts)
+  return r.reason === 'upload_mismatch' || r.reason === 'bad_request' ? { ok: true, value: true } : r
+}
+
 /** Sends left for a kind: trial counter while a trial runs, the month of a paid plan, else the free taste. Null = unlimited/unknown. */
 export function sendsLeft(q: JobQuota, kind: JobKind): { left: number; limit: number } | null {
   const pick = <T,>(c: T, f: T, g: T): T => (kind === 'honey_compare' ? c : kind === 'large_frag' ? g : f)
@@ -303,6 +321,7 @@ export function jobResultKey(r: JobResult): string {
     case 'upgrade': return 'result.upgrade'
     case 'monthly_cap': return r.company ? 'convertResult.monthlyCapCompany' : 'convertResult.monthlyCap'
     case 'daily_cap': return r.company ? 'result.dailyCapCompany' : 'result.dailyCap'
+    case 'uploads_open': return 'result.uploadsOpen'
     case 'storage_full': return r.company ? 'result.storageFullCompany' : 'result.storageFull'
     case 'rate': return 'result.rate'
     case 'upload_failed': case 'upload_mismatch': return 'result.upload'
@@ -321,6 +340,7 @@ export function jobResultText(r: JobResult): string {
     case 'upgrade': return 'Your free send is used. Join the waitlist for more.'
     case 'monthly_cap': return 'You have used all your conversions this month.'
     case 'daily_cap': return "Today's limit is used up. You can send again tomorrow."
+    case 'uploads_open': return 'Too many uploads are in progress. Wait for one to finish.'
     case 'storage_full': return 'Your stored results take all your space. Delete some in My deliverables.'
     case 'rate': return 'Too many sends in a row. Try again in a minute.'
     case 'upload_failed': case 'upload_mismatch': return 'Upload failed. Try again.'

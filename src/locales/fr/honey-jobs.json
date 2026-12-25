@@ -4,6 +4,7 @@
   "sending": "Envoi…",
   "uploadNote": "L'envoi charge ces fichiers sur notre serveur. Toute personne ayant le lien peut les télécharger jusqu'à son expiration.",
   "result": {
+    "uploadsOpen": "{{limit}} envois sont déjà en cours, le maximum à la fois. Attendez la fin de l'un d'eux, supprimez-le dans Mes livrables ou réessayez à partir du {{date}}.",
     "dailyCap": "La limite du jour ({{limit}}) est atteinte ; les envois annulés comptent aussi. Vous pourrez recommencer à partir du {{date}}.",
     "dailyCapCompany": "Votre entreprise a atteint la limite du jour ({{limit}}) ; les envois annulés comptent aussi. Vous pourrez recommencer à partir du {{date}}.",
     "storageFull": "Vos résultats enregistrés occupent {{used}} Mo sur {{limit}}. Supprimez ceux dont vous n'avez plus besoin dans Mes livrables pour libérer de la place.",
@@ -64,6 +65,7 @@
     "other": "Livrable"
   },
   "status": {
+    "uploading": "Envoi en cours",
     "revoked": "Révoqué",
     "failed": "Échec",
     "pending": "En cours",

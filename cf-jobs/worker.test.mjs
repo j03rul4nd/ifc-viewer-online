@@ -64,7 +64,7 @@ beforeEach(() => {
     JOBS_UNSUB_SECRET: 'u'.repeat(32), RUNNER_TOKEN: RUNNER, R2_ACCOUNT_ID: 'acc', R2_ACCESS_KEY_ID: 'AK', R2_SECRET_ACCESS_KEY: 'SK',
     APP_URL: 'https://www.ifcvieweronline.eu/', ADMIN_USER_IDS: 'user_admin',
     TASTE_CREDITS: '1', TRIAL_DAYS: '14', TRIAL_JOB_CAP: '3', FREE_SHARE_DAYS: '7', PRO_SHARE_DAYS: '90',
-    DAILY_JOB_CAP: '30', MAX_TRIALS_PER_DAY: '5', MAX_ACTIVE_TRIALS: '30', STORAGE_CAP_BYTES: String(8 * 1024 ** 3),
+    FREE_DAILY_JOB_CAP: '30', PAID_DAILY_JOB_CAP: '1000', PAYER_OPEN_UPLOADS: '1000', MAX_TRIALS_PER_DAY: '5', MAX_ACTIVE_TRIALS: '30', STORAGE_CAP_BYTES: String(8 * 1024 ** 3),
   }
 })
 
@@ -250,7 +250,7 @@ test('cron: expired lease retries then fails; done outputs expire and are delete
 })
 
 test('global daily cap answers 503 capacity', async () => {
-  env.DAILY_JOB_CAP = '1'
+  env.FREE_DAILY_JOB_CAP = '1'
   await create('user_i')
   const r = await create('user_j')
   assert.equal(r.res.status, 503)
@@ -515,7 +515,7 @@ test('a refunded conversion stays refunded; a delivered one counts, revoked or e
 
 test('the monthly limit holds with parallel requests; admins have none; 20 by default', async () => {
   paidApi()
-  env.DAILY_JOB_CAP = env.PAYER_DAILY_JOB_CAP = '100'
+  env.PAYER_DAILY_JOB_CAP = '100'
   assert.equal((await quotaOf('user_p')).monthly.frag.limit, 20)
   const all = await Promise.all(Array.from({ length: 25 }, () => create('user_p', 'large_frag', ifc())))
   assert.equal(all.filter((r) => r.res.status === 201).length, 20)
@@ -587,11 +587,11 @@ test('Pro of their own in a Project company: the company pays while it is active
 test('the company month holds with parallel requests from several people; the daily cap stays', async () => {
   env.PAYER_DAILY_JOB_CAP = '1000'
   companyApi({ org_1: ['reception'] })
-  env.PROJECT_MONTHLY_JOBS = '150'; env.DAILY_JOB_CAP = '1000'
+  env.PROJECT_MONTHLY_JOBS = '150'
   const all = await Promise.all(Array.from({ length: 160 }, (_, i) => frag(`user_${i % 8}@org_1`)))
   assert.equal(all.filter((r) => r.res.status === 201).length, 150)
   assert.equal(all.filter((r) => r.body.reason === 'monthly_cap').length, 10)
-  env.DAILY_JOB_CAP = '150'; env.PROJECT_MONTHLY_JOBS = '200'
+  env.PAID_DAILY_JOB_CAP = '150'; env.PROJECT_MONTHLY_JOBS = '200'
   assert.equal((await frag('user_1@org_1')).body.reason, 'capacity')
 })
 
@@ -614,9 +614,9 @@ test('the active company is read from v2 and v1 session tokens', async () => {
   }
 })
 
-test('free jobs cannot use the part of the daily cap kept for paid plans', async () => {
+test('free and paid jobs have a day of their own', async () => {
   paidApi()
-  env.DAILY_JOB_CAP = '3'; env.PAID_DAILY_RESERVE = '2'
+  env.FREE_DAILY_JOB_CAP = '1'; env.PAID_DAILY_JOB_CAP = '2'
   api.answer = (auth) => [200, auth.includes('user_p') ? PRO : { ...PRO, plan: 'free' }]
   assert.equal((await create('user_a')).res.status, 201)
   const blocked = await create('user_b')
@@ -668,22 +668,31 @@ test('host_pressure: waits longer each time, lets others through, then fails and
   assert.equal((await quotaOf('user_p')).monthly.frag.used, 0)
 })
 
-test('an IFC upload has 3 h before it counts as abandoned; other uploads 1 h', async () => {
+test('an upload that never arrives holds its space until just after its address ends', async () => {
   paidApi()
-  const big = await create('user_p', 'large_frag', ifc())
-  const small = await create('user_q')
-  now += 2.5 * HOUR
+  const big = await create('user_p', 'large_frag', ifc(400 * MiB))
+  const small = await create('user_p')
+  const MIN = 60_000
+  env.STORAGE_CAP_BYTES = String(500 * MiB); env.FREE_STORAGE_RESERVE_BYTES = '0'
+  const other = () => create('user_q', 'large_frag', ifc(400 * MiB))
+  now += 29 * MIN
   await cleanup(env)
+  assert.equal(row(small.body.jobId).status, 'uploading')
+  now += 105 * MIN // 2 h 14
+  assert.equal((await other()).res.status, 503)
+  await cleanup(env)
+  assert.equal(row(small.body.jobId).error_kind, 'upload_abandoned')
   assert.equal(row(big.body.jobId).status, 'uploading')
-  assert.equal(row(small.body.jobId).status, 'failed')
-  now += HOUR
-  await cleanup(env)
-  assert.equal(row(big.body.jobId).error_kind, 'upload_abandoned')
-  // The file lands after all: the next run removes it.
-  env.BUCKET.objects.set(`in/${big.body.jobId}/ifc_in`, 'late')
-  now += HOUR
-  await cleanup(env)
+  now += MIN // 2 h 15: free at once, before the cron
+  assert.equal((await other()).res.status, 201)
+  // Too late to complete it: the space belongs to someone else.
+  upload(big.body, ifc(4))
+  env.BUCKET.head = async () => ({ size: 400 * MiB })
+  const late = await call('POST', `/v1/jobs/${big.body.jobId}/complete`, { user: 'user_p' })
+  assert.deepEqual([late.status, await late.json()], [400, { error: 'upload_expired' }])
+  assert.equal(row(big.body.jobId).status, 'failed')
   assert.equal(env.BUCKET.objects.size, 0)
+  assert.equal((await quotaOf('user_p')).monthly.frag.used, 0)
 })
 
 test('nothing stays in R2 when a job ends without a result', async () => {
@@ -708,12 +717,12 @@ test('the migration takes the previous schema to the current one', () => {
   const now_ = new DatabaseSync(':memory:'); now_.exec(read('./schema.sql'))
   // schema.sql as it was: without the last two columns of jobs, their index and the new table.
   const before = read('./schema.sql').replace(/\r/g, '').replace(/,([^\n]*\n) *pressure INTEGER[^\n]*\n *org_id TEXT[^\n]*\n/, '$1')
-    .replace(/CREATE INDEX IF NOT EXISTS jobs_org [^\n]*\n/, '').replace(/CREATE TABLE IF NOT EXISTS entitlements \([^;]*;/, '')
+    .replace(/CREATE INDEX IF NOT EXISTS jobs_org [^\n]*\n/, '').replace(/CREATE TABLE IF NOT EXISTS entitlement(s|_refusals) \([^;]*;/g, '')
   assert.doesNotMatch(before, /pressure INTEGER|org_id|entitlements \(/)
   const old = new DatabaseSync(':memory:'); old.exec(before)
   old.exec("INSERT INTO jobs (id,user_id,email,kind,status) VALUES ('j','u','e','large_frag','queued')")
   old.exec(read('./migrations/0001_pro_heavy_files.sql'))
-  for (const t of ['jobs', 'entitlements']) assert.deepEqual(columns(old, t), columns(now_, t))
+  for (const t of ['jobs', 'entitlements', 'entitlement_refusals']) assert.deepEqual(columns(old, t), columns(now_, t))
   const indexes = (db) => db.prepare("SELECT name FROM sqlite_master WHERE type='index' ORDER BY name").all().map((r) => r.name)
   assert.deepEqual(indexes(old), indexes(now_))
   assert.equal(old.prepare("SELECT pressure FROM jobs WHERE id='j'").get().pressure, 0)
@@ -869,7 +878,6 @@ test('a payer creates 10 jobs a day at most, cancelled ones included; the rest g
 
 test('the day of a payer holds with parallel requests, and is the company\'s when it pays', async () => {
   paidApi()
-  env.DAILY_JOB_CAP = '100'
   const all = await Promise.all(Array.from({ length: 15 }, () => create('user_p')))
   assert.equal(all.filter((r) => r.res.status === 201).length, 10)
   assert.ok(all.filter((r) => r.res.status !== 201).every((r) => r.body.reason === 'daily_cap'))
@@ -933,8 +941,10 @@ test('the owner is told once when storage passes 70 %, and again after it has go
 })
 
 test('a refusal of the API ends the paid plan at once; only an outage keeps the last answer', async () => {
+  env.OWNER_EMAIL = 'owner@example.com'
   for (const status of [401, 403, 404]) {
     const user = `user_r${status}`
+    env.DB.raw.exec('DELETE FROM entitlement_refusals') // one customer at a time
     paidApi()
     assert.equal((await quotaOf(user)).plan, 'pro')
     api.answer = () => [status, {}]
@@ -945,4 +955,94 @@ test('a refusal of the API ends the paid plan at once; only an outage keeps the 
     now += 6 * 60_000
     assert.equal((await quotaOf(user)).plan, 'free')
   }
+})
+
+// ---- payers do not block each other -------------------------------------------
+/** As wrangler.toml has it. */
+const realLimits = () => {
+  const toml = readFileSync(new URL('./wrangler.toml', import.meta.url), 'utf8')
+  for (const [, k, v] of toml.matchAll(/^(\w*(?:_CAP|_BYTES|_RESERVE_BYTES|_UPLOADS|CAP_BYTES))\s*=\s*"(\d+)"/gm)) env[k] = v
+}
+const PRO_P = (auth) => [200, auth.includes('user_p') ? PRO : { ...PRO, plan: 'free' }]
+
+test('with the real limits, three payers at their most leave room for a fourth and for free accounts', async () => {
+  paidApi(); api.answer = PRO_P; realLimits()
+  for (const user of ['user_p1', 'user_p2', 'user_p3']) {
+    for (let i = 0; i < 10; i++) {
+      assert.equal((await deliver(user)).status, 200, `${user} ${i}`)
+    }
+    assert.equal((await create(user)).body.reason, 'daily_cap')
+  }
+  assert.equal((await create('user_p4')).res.status, 201)
+  assert.equal((await create('user_free')).res.status, 201)
+})
+
+test('a payer has 2 uploads open at most, also with parallel requests; one that ends or expires leaves its place', async () => {
+  paidApi(); api.answer = PRO_P; realLimits()
+  const all = await Promise.all(Array.from({ length: 10 }, () => create('user_p1', 'large_frag', ifc(600 * MiB))))
+  const open = all.filter((r) => r.res.status === 201)
+  assert.equal(open.length, 2)
+  const no = all.find((r) => r.res.status !== 201)
+  assert.equal(no.res.status, 429)
+  assert.deepEqual(no.body, { reason: 'uploads_open', limit: 2, resetsAt: now + 135 * 60_000 })
+  // The others go on as before.
+  assert.equal((await create('user_p2', 'large_frag', ifc(600 * MiB))).res.status, 201)
+  assert.equal((await create('user_free', 'large_frag', ifc(150 * MiB))).res.status, 201)
+  await call('DELETE', `/v1/jobs/${open[0].body.jobId}`, { user: 'user_p1' })
+  assert.equal((await create('user_p1', 'large_frag', ifc())).res.status, 201)
+  assert.equal((await create('user_p1', 'large_frag', ifc())).res.status, 429)
+  now += 135 * 60_000
+  assert.equal((await create('user_p1', 'large_frag', ifc())).res.status, 201)
+})
+
+test('free and paid each keep a part of the storage the other cannot take', async () => {
+  paidApi(); api.answer = PRO_P
+  const fill = (tier, bytes) => env.DB.raw.prepare("INSERT OR REPLACE INTO jobs (id,user_id,email,kind,status,created_at,out_bytes,tier,files) VALUES (?,'user_x','e','honey_compare','done',1,?,?,'[]')").run(tier, bytes, tier)
+  env.STORAGE_CAP_BYTES = '1000'; env.PAID_STORAGE_RESERVE_BYTES = '500'; env.FREE_STORAGE_RESERVE_BYTES = '250'
+  fill('pro', 745) // 750 is the most for paid
+  assert.equal((await create('user_p1')).res.status, 503)
+  assert.equal((await create('user_free1')).res.status, 201)
+  fill('pro', 0); fill('free', 485) // 500 is the most for free, with the 12 above
+  assert.equal((await create('user_free2')).res.status, 503)
+  assert.equal((await create('user_p1')).res.status, 201)
+})
+
+test('several paying customers refused in a day is our mistake: they keep their plan and the owner is told once', async () => {
+  env.OWNER_EMAIL = 'owner@example.com'
+  const alerts = () => mails.filter((m) => m.to === 'owner@example.com').length
+  const who = ['user_p1', 'user_p2', 'user_p3']
+  paidApi()
+  for (const u of who) await quotaOf(u)
+  for (const status of [401, 404]) {
+    api.answer = () => [status, {}]
+    now += 6 * 60_000
+    if (status === 401) assert.equal((await quotaOf('user_p1')).plan, 'free') // alone, it is theirs
+    for (const u of ['user_p2', 'user_p3', 'user_p1']) assert.equal((await quotaOf(u)).plan, 'pro', `${status} ${u}`)
+    await cleanup(env)
+    assert.equal(alerts(), 1)
+  }
+  // Someone never known as paid gains nothing from it.
+  assert.equal((await quotaOf('user_new')).plan, 'free')
+  // Not for ever: 72 h, as in any outage.
+  now += 72 * HOUR
+  assert.equal((await quotaOf('user_p2')).plan, 'free')
+  // Put right, and wrong again later: told again.
+  paidApi()
+  now += 2 * 60_000
+  for (const u of who) assert.equal((await quotaOf(u)).plan, 'pro')
+  await cleanup(env)
+  api.answer = () => [401, {}]
+  now += 6 * 60_000
+  for (const u of who) await quotaOf(u)
+  assert.equal(alerts(), 2)
+})
+
+test('the people of one company are one customer, and accounts never paid do not count', async () => {
+  const COMPANY = { ...PRO, plan: 'free', planStatus: 'none', org: { id: 'org_x', plan: 'reception', status: 'active' } }
+  paidApi(COMPANY)
+  deps.verify = async (token) => ({ sub: token, email: `${token}@example.com`, org_id: 'org_x' })
+  for (const u of ['user_c1', 'user_c2']) assert.equal((await quotaOf(u)).plan, 'pro')
+  api.answer = () => [401, {}]
+  now += 6 * 60_000
+  for (const u of ['user_c1', 'user_c2', 'user_n1', 'user_n2', 'user_c1']) assert.equal((await quotaOf(u)).plan, 'free', u)
 })

@@ -51,6 +51,13 @@ CREATE TABLE IF NOT EXISTS entitlements (
   checked_at INTEGER NOT NULL,
   PRIMARY KEY (user_id, org_id)
 );
+CREATE TABLE IF NOT EXISTS entitlement_refusals (
+  user_id TEXT NOT NULL,
+  org_id TEXT NOT NULL DEFAULT '',
+  customer TEXT NOT NULL,       -- who pays: the company, or the person
+  at INTEGER NOT NULL,          -- last time the API refused a customer known as paid
+  PRIMARY KEY (user_id, org_id)
+);
 
 -- Lifetime taste credits: one row per consumed credit (limit TASTE_CREDITS per kind).
 CREATE TABLE IF NOT EXISTS taste (

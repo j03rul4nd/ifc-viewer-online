@@ -10,6 +10,13 @@ const FRESH_FREE_MS = MIN
 /** With no answer from the API, the last paid answer counts for this long. */
 const LAST_KNOWN_MS = 72 * 60 * MIN
 const TIMEOUT_MS = 2500
+/**
+ * Paying customers refused within a day that make it our mistake (a wrong address, a wrong
+ * key) and not theirs. Two, because few ask on the same day, and a real refusal is rare:
+ * the caller's session was already verified here.
+ */
+const MISTAKE_CUSTOMERS = 2
+const MISTAKE_MS = 24 * 60 * MIN
 
 // Same rule as planIncludes(plan, 'pro') in ifc-cloud-api src/lib/plans.ts
 // ('org' is the stored name of Team; Developer does not include Pro).
@@ -43,6 +50,13 @@ export function readEntitlement(body, now) {
   return FREE
 }
 
+/** True when several paying customers were refused lately. The people of one company count as one. */
+export async function refusedByMistake(env, now) {
+  const r = await env.DB.prepare('SELECT COUNT(DISTINCT customer) AS n FROM entitlement_refusals WHERE at>?').bind(now - MISTAKE_MS).first()
+  return (r?.n ?? 0) >= MISTAKE_CUSTOMERS
+}
+
+/** An answer, { refused: status }, or null when there was none. */
 async function ask(url, token, now, fetchFn) {
   try {
     const res = await fetchFn(url, {
@@ -51,14 +65,18 @@ async function ask(url, token, now, fetchFn) {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
     if (res.status === 200) return readEntitlement(await res.json(), now)
-    // Too many requests or a fault of its own: no answer. Any other status is one: not paid.
-    if (res.status !== 429 && res.status < 500) return FREE
+    // Too many requests or a fault of its own: no answer. Any other status refuses this caller.
+    if (res.status === 429 || res.status >= 500) return null
+    const body = await res.json().catch(() => null)
+    return res.status === 403 && body?.error?.code === 'account_disabled' ? FREE : { refused: res.status }
   } catch { /* down, slow or not JSON: no answer */ }
   return null
 }
 
 /**
  * The caller's paid plan: { paid, company }. Not paid with ENTITLEMENT_URL empty.
+ * A refusal ends a known paid plan at once, unless several customers get one: then it is
+ * taken as an outage and `mistake` carries the status.
  * `orgId`: the company active in the session ('' = none). The answer depends on it, so
  * one kept for another company is never used.
  */
@@ -69,8 +87,22 @@ export async function paidPlan(env, { userId, orgId }, token, { now, fetch: fetc
   const known = last?.paid && (last.until == null || last.until > now) ? { paid: true, company: last.company } : none
   const age = last ? now - last.checked_at : Infinity
   if (known.paid ? age < FRESH_PAID_MS : last && !last.paid && age < FRESH_FREE_MS) return known
-  const answer = await ask(env.ENTITLEMENT_URL, token, now, fetchFn)
-  if (!answer) return age < LAST_KNOWN_MS ? known : none
+  let answer = await ask(env.ENTITLEMENT_URL, token, now, fetchFn)
+  const lastKnown = known.paid && age < LAST_KNOWN_MS
+  if (answer?.refused && !lastKnown) answer = FREE
+  if (!answer || answer.refused) {
+    if (!lastKnown) return none
+    if (answer) {
+      // The paid answer stays in its table: it counts again if this turns out to be our mistake.
+      await env.DB.prepare('INSERT OR REPLACE INTO entitlement_refusals (user_id, org_id, customer, at) VALUES (?,?,?,?)')
+        .bind(userId, orgId, last.company ?? userId, now).run()
+    }
+    const refusal = await env.DB.prepare('SELECT at FROM entitlement_refusals WHERE user_id=? AND org_id=?').bind(userId, orgId).first()
+    if (!refusal) return known
+    if (!(await refusedByMistake(env, now))) return none
+    return answer ? { ...known, mistake: answer.refused } : known
+  }
+  await env.DB.prepare('DELETE FROM entitlement_refusals WHERE user_id=? AND org_id=?').bind(userId, orgId).run()
   await env.DB.prepare(`INSERT INTO entitlements (user_id, org_id, paid, until, company, checked_at) VALUES (?,?,?,?,?,?)
     ON CONFLICT(user_id, org_id) DO UPDATE SET paid=excluded.paid, until=excluded.until, company=excluded.company, checked_at=excluded.checked_at`)
     .bind(userId, orgId, answer.paid ? 1 : 0, answer.until, answer.company, now).run()

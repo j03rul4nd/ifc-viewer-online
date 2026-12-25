@@ -4,6 +4,7 @@
   "sending": "Enviant…",
   "uploadNote": "En enviar, aquests fitxers es pugen al nostre servidor. Qui tingui l'enllaç els pot descarregar fins que caduqui.",
   "result": {
+    "uploadsOpen": "Ja hi ha {{limit}} pujades en curs, el màxim alhora. Espera que n'acabi una, elimina-la a Els meus lliurables o torna-ho a provar a partir del {{date}}.",
     "dailyCap": "Has arribat al límit d'avui ({{limit}}); els cancel·lats també compten. Podràs tornar a enviar a partir del {{date}}.",
     "dailyCapCompany": "La teva empresa ha arribat al límit d'avui ({{limit}}); els cancel·lats també compten. Podreu tornar a enviar a partir del {{date}}.",
     "storageFull": "Els teus resultats desats ocupen {{used}} de {{limit}} MB. Elimina els que ja no necessitis a Els meus lliurables per fer lloc.",
@@ -64,6 +65,7 @@
     "other": "Lliurable"
   },
   "status": {
+    "uploading": "Pujant",
     "revoked": "Revocat",
     "failed": "Ha fallat",
     "pending": "Processant",

@@ -4,6 +4,7 @@
   "sending": "Sending…",
   "uploadNote": "Sending uploads these files to our server. Anyone with the link can download them until it expires.",
   "result": {
+    "uploadsOpen": "{{limit}} uploads are already in progress, the most at a time. Wait for one to finish, delete it in My deliverables, or try again from {{date}}.",
     "dailyCap": "Today's limit of {{limit}} is used up; cancelled ones count too. You can send again from {{date}}.",
     "dailyCapCompany": "Your company has used today's limit of {{limit}}; cancelled ones count too. You can send again from {{date}}.",
     "storageFull": "Your stored results take {{used}} of {{limit}} MB. Delete the ones you no longer need in My deliverables to make room.",
@@ -64,6 +65,7 @@
     "other": "Deliverable"
   },
   "status": {
+    "uploading": "Uploading",
     "revoked": "Revoked",
     "failed": "Failed",
     "pending": "Processing",

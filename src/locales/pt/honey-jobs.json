@@ -4,6 +4,7 @@
   "sending": "A enviar…",
   "uploadNote": "Ao enviar, estes ficheiros são carregados para o nosso servidor. Quem tiver o link pode descarregá-los até expirar.",
   "result": {
+    "uploadsOpen": "Já há {{limit}} envios em curso, o máximo de cada vez. Espere que um termine, elimine-o em As minhas entregas ou tente de novo a partir de {{date}}.",
     "dailyCap": "Atingiu o limite de hoje ({{limit}}); os cancelados também contam. Poderá enviar de novo a partir de {{date}}.",
     "dailyCapCompany": "A sua empresa atingiu o limite de hoje ({{limit}}); os cancelados também contam. Poderão enviar de novo a partir de {{date}}.",
     "storageFull": "Os seus resultados guardados ocupam {{used}} de {{limit}} MB. Elimine os que já não precisa em As minhas entregas para libertar espaço.",
@@ -64,6 +65,7 @@
     "other": "Entrega"
   },
   "status": {
+    "uploading": "A enviar",
     "revoked": "Revogado",
     "failed": "Falhou",
     "pending": "A processar",
