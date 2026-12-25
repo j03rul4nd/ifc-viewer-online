@@ -254,7 +254,10 @@ class Field {
     }
     add()
     if (sum > 1e-9) return { elevationM: e / sum, groundM: g / sum }
-    const near = this.near(x, y), n = (near.length ? near : this.near(x, y, true)).reduce((p, q) => (q.d - q.half < p.d - p.half ? q : p))
+    const near = this.near(x, y), any = near.length ? near : this.near(x, y, true)
+    // A run shorter than a step has a point and no line. One such took a whole town's streets down with it.
+    if (any.length === 0) { const p = this.parts.find((q) => q.points.length > 0)?.points[0]; return { elevationM: p?.elevationM ?? 0, groundM: p?.groundM ?? 0 } }
+    const n = any.reduce((p, q) => (q.d - q.half < p.d - p.half ? q : p))
     return { elevationM: n.e, groundM: n.g }
   }
 }

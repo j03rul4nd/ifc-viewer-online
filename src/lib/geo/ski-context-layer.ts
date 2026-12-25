@@ -349,7 +349,7 @@ export function createSkiMapLayer(): SkiMapLayer {
         const at = (g: { lat: number; lon: number }): Pt => project(g.lon, g.lat)
         const p = features.find((f) => f.kind === 'building')?.ring?.[0], here = p && groundM?.(p.lat, p.lon)
         const ends = here == null ? [] : data.lifts.flatMap((l) => [l.line[0], l.line[l.line.length - 1]]).map(([lon, lat]) => groundM!(lat, lon)).filter((m): m is number => m !== null && Number.isFinite(m))
-        below = here != null && ends.length > 0 && here < illustrativeSnowLineM(ends) - 40
+        below = here != null && here < illustrativeSnowLineM(ends) - 40
         applyWinter()
         ownWoods = features.filter(isWood).map((w) => w.ring!.map(at))
         built = occupied(features, at)
