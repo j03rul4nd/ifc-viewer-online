@@ -87,7 +87,7 @@ export interface ReliefWall {
 const mul = (c: RGB, k: number): RGB => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)]
 const mix = (a: RGB, b: RGB, k: number): RGB => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]
 const STONE: RGB = [0.56, 0.52, 0.45], WHITE: RGB = [0.70, 0.69, 0.66], DARK: RGB = [0.035, 0.04, 0.046]
-const DOORS: RGB[] = [[0.045, 0.07, 0.05], [0.16, 0.028, 0.026], [0.03, 0.045, 0.09], [0.028, 0.028, 0.03], [0.19, 0.11, 0.06], [0.30, 0.29, 0.27]]
+const DOORS: RGB[] = [[0.045, 0.07, 0.05], [0.16, 0.028, 0.026], [0.03, 0.045, 0.09], [0.065, 0.065, 0.07], [0.19, 0.11, 0.06], [0.30, 0.29, 0.27]]
 
 /** Whether a wall of this family gets real balconies: then the shader must not draw its own. */
 export function realBalconies(w: Pick<ReliefWall, 'balconies' | 'lengthM' | 'bayM'>): boolean {
@@ -163,7 +163,7 @@ export function reliefOf(kit: ReliefKit, w: ReliefWall): void {
         const over = w.groundM, top = Math.min(w.groundM + storeys * w.storeyM - 0.2, w.wallTopM - 0.55), wide = Math.min(2.6, w.bayM * 1.02)
         if (storeys >= 1) cantedBay(kit, at, u, n, c, wide, top, Array.from({ length: storeys }, (_, k) => over + k * w.storeyM), w.wall, over - 0.35, w.storeyM)
         kit.lift(foot)
-        kit.box('bold', at(c, 0.02), u, wide - 0.1, 0.12, 0, 2.35, WHITE)
+        kit.box('bold', at(c, 0.02), u, wide - 0.1, 0.12, 0, 2.58, WHITE)
         for (let k = 0; k < 4; k++) kit.box('bold', at(c, 0.05), u, wide - 0.4, 0.12, 0.03 + k * 0.55, 0.52, [0.52, 0.50, 0.46])
         kit.lift(0)
         continue
@@ -178,7 +178,7 @@ export function reliefOf(kit: ReliefKit, w: ReliefWall): void {
     if ((us || jp) && w.front && !door && bays >= 3 && j === (doorBay === 0 ? bays - 1 : 0) && (h >>> 17) % 100 < (us ? 55 : 30)) {
       const wide = Math.min(w.bayM - 0.5, 2.7)
       kit.lift(foot)
-      kit.box('bold', at(c, 0.02), u, wide + 0.3, 0.12, 0, 2.38, WHITE)
+      kit.box('bold', at(c, 0.02), u, wide + 0.3, 0.12, 0, 2.58, WHITE)
       for (let k = 0; k < 4; k++) kit.box('bold', at(c, 0.05), u, wide, 0.12, 0.03 + k * 0.55, 0.52, jp ? [0.42, 0.43, 0.44] : [0.60, 0.59, 0.56])
       kit.lift(0)
     }

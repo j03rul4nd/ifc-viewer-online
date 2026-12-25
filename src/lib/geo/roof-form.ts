@@ -316,7 +316,7 @@ export function roofForm({ ring: given, shape, party, ridge, downhill }: RoofFor
     const line = (i: number): boolean => { const a = sub(ring[(i + 1) % n], ring[i]), b = sub(ring[(i + 2) % n], ring[(i + 1) % n]); return Math.abs(cross(a, b)) < 0.12 * Math.hypot(a.x, a.y) * Math.hypot(b.x, b.y) && dot(a, b) > 0 }
     for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) if (line(i) && g[i] !== g[(i + 1) % n]) g[i] = g[(i + 1) % n] = false
     if (g.some(Boolean) && !g.every(Boolean)) {
-      const still = g.map((x) => (x ? 0 : 1))
+      const still = g.map((x): number => (x ? 0 : 1))
       // A ridge nearer to one side: that slope is the steep one, and both start level.
       if (shape === 'saltbox' && n === 4) still[g[0] ? 1 : 0] = 0.5
       const full = sweep(ring, still)

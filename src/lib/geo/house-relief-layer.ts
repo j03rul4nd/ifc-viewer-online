@@ -76,6 +76,8 @@ const LOOK_PARS = /* glsl */ `
   uniform vec3 uFinishTint;
   uniform float uFinishMix;
   uniform float uFinishRelief;
+  uniform float uWindowGlow;
+  uniform vec3 uGlowColor;
   varying vec3 vKitPos;
   varying vec3 vKitN;
   ${OPEN_PARS}
@@ -109,7 +111,7 @@ const KIT_VERTEX = /* glsl */ `
 function boxMaterial(): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ metalness: 0, roughness: 0.88 })
   m.name = 'house-kit'
-  m.customProgramCacheKey = () => 'house-kit-2'
+  m.customProgramCacheKey = () => 'house-kit-3'
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, FACADE_LOOK, OPEN_UNIFORMS)
     shader.vertexShader = shader.vertexShader
@@ -120,6 +122,8 @@ function boxMaterial(): THREE.MeshStandardMaterial {
       .replace('#include <color_fragment>', `#include <color_fragment>\nfloat kitDark = 1.0 - smoothstep(0.045, 0.06, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)));\n${LOOK_MAIN}`)
       // The panes of a gallery are the darkest boxes, and they are glass.
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.16, kitDark);')
+      // After dark somebody is in behind them.
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uGlowColor * uWindowGlow * kitDark * 0.34;')
       .replace('#include <aomap_fragment>', LOOK_SKY)
   }
   return m
