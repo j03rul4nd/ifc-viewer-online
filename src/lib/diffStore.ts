@@ -12,6 +12,7 @@ import { useEditorStore } from '../stores/editorStore'
 import { typedValue, valueTypeFor } from './ifc-value'
 import { createLogger }  from './logger'
 import { toast }         from '../stores/toastStore'
+import { fullValueText } from './ifc-item-data'
 
 const log = createLogger('DiffStore')
 
@@ -549,6 +550,7 @@ export function exportElementToJson(
         ? typedValue(pendingPropEdits.get(String(p.expressId))!, valueTypeFor(p.type, ps.name, p.name))
         : p.value,
       type: p.type,
+      ...(p.values ? { values: p.values } : {}),
     })),
   }))
 
@@ -602,7 +604,7 @@ export function exportElementToCsv(
 
   for (const ps of data.propertySets) {
     for (const p of ps.properties) {
-      const v = pendingPropEdits.has(String(p.expressId)) ? pendingPropEdits.get(String(p.expressId)) : p.value
+      const v = pendingPropEdits.has(String(p.expressId)) ? pendingPropEdits.get(String(p.expressId)) : fullValueText(p)
       rows.push([escCsv('Property Sets'), escCsv(ps.name), escCsv(p.name), escCsv(v), escCsv(p.type ?? '')].join(','))
     }
   }
@@ -615,7 +617,7 @@ export function exportElementToCsv(
 
   for (const ps of data.typeProperties) {
     for (const p of ps.properties) {
-      rows.push([escCsv('Type Properties'), escCsv(ps.name), escCsv(p.name), escCsv(p.value), escCsv(p.type ?? '')].join(','))
+      rows.push([escCsv('Type Properties'), escCsv(ps.name), escCsv(p.name), escCsv(fullValueText(p)), escCsv(p.type ?? '')].join(','))
     }
   }
 

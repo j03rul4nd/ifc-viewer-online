@@ -4,6 +4,15 @@
     "false": "Falsch",
     "unknown": "Unbekannt"
   },
+  "viewOnly": {
+    "enumeration": "Werte aus einer festen Auswahl: nur Ansicht",
+    "list": "Liste von Werten: nur Ansicht",
+    "range": "Wertebereich: nur Ansicht",
+    "table": "Wertetabelle: nur Ansicht",
+    "reference": "Verweist auf andere Daten: nur Ansicht",
+    "other": "Dieser Wert ist nur zur Ansicht",
+    "overridden": "Das Element hat einen eigenen Wert: bitte diesen bearbeiten"
+  },
   "valueProblem": {
     "number": "Geben Sie eine Zahl ein, zum Beispiel 2,5",
     "integer": "Geben Sie eine ganze Zahl ohne Trennzeichen ein, zum Beispiel 1234",

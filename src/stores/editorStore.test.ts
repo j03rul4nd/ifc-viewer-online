@@ -108,3 +108,21 @@ it('undo and redo bring back the type of a property edit with its value', () => 
   s().redo()
   expect(now()).toEqual(['2.5', 'IFCREAL'])
 })
+
+describe('a fix of a shared property', () => {
+  const diff = (expressId: number, newValue: string, scope?: 'all'): EditDiff =>
+    ({ type: 'SET_PROPERTY', expressId, psetName: 'P', propName: 'p', propExpressId: 9, oldValue: 'Yes', newValue, ...(scope ? { scope } : {}) })
+
+  it('is pending on every element, apart from its own edits, and survives discarding one', () => {
+    const s = useEditorStore.getState()
+    s.clearHistory()
+    s.addCommand({ id: 'a', timestamp: 0, description: '', modelId: 'A', diffs: [diff(1, 'true', 'all')] })
+    s.addCommand({ id: 'b', timestamp: 0, description: '', modelId: 'A', diffs: [diff(1, 'false')] })
+    expect(pendingEditsFor(2, 'A').properties.size).toBe(0)
+    expect(pendingEditsFor(2, 'A').shared.get('9')).toEqual({ value: 'true' })
+    expect(pendingEditsFor(1, 'A').properties.get('9')).toBe('false')
+    useEditorStore.getState().discardForElement(1, 'A')
+    expect(pendingEditsFor(1, 'A').properties.size).toBe(0)
+    expect(pendingEditsFor(1, 'A').shared.get('9')).toEqual({ value: 'true' })
+  })
+})

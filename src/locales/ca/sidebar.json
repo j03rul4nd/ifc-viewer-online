@@ -4,6 +4,15 @@
     "false": "Fals",
     "unknown": "Desconegut"
   },
+  "viewOnly": {
+    "enumeration": "Valors d’un conjunt fix: només lectura",
+    "list": "Llista de valors: només lectura",
+    "range": "Rang de valors: només lectura",
+    "table": "Taula de valors: només lectura",
+    "reference": "Remet a altres dades: només lectura",
+    "other": "Aquest valor és només de lectura",
+    "overridden": "L’element té el seu propi valor: edita aquest"
+  },
   "valueProblem": {
     "number": "Escriu un número, per exemple 2,5",
     "integer": "Escriu un número enter sense separadors, per exemple 1234",

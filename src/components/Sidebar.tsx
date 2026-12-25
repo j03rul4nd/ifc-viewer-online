@@ -31,7 +31,7 @@ import type { Category, SceneModel, SelectedInfo, SpatialNode, SpatialElement, V
 import { IFC_DISPLAY_NAMES, IFC_PALETTE } from '../lib/ifc-classes'
 import { SitePsetOverlay } from './geo/SitePsetOverlay'
 import type { IFCItemData, IFCPropertySet, IFCQuantitySet, ViewerAPI } from '../lib/viewer'
-import type { IFCProperty } from '../lib/ifc-item-data'
+import { fullValueText, type IFCProperty, type IFCValue } from '../lib/ifc-item-data'
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -67,6 +67,9 @@ function prettyType(raw: string): string {
   const noPrefix = raw.startsWith('IFC') ? raw.slice(3) : raw
   return noPrefix.charAt(0) + noPrefix.slice(1).toLowerCase()
 }
+
+/** The edit pencil: on hover with a mouse, always there and finger-sized on a touch screen. */
+const PENCIL = 'shrink-0 inline-flex items-center justify-center p-0.5 rounded opacity-0 hover:!opacity-100 focus-visible:!opacity-100 [@media(pointer:coarse)]:opacity-80 [@media(pointer:coarse)]:min-w-10 [@media(pointer:coarse)]:min-h-10 transition-opacity hover:bg-[var(--border)]'
 
 function formatPropValue(value: string | number | boolean | null): string {
   if (value === null || value === undefined) return '—'
@@ -203,7 +206,7 @@ function EditableField({ label, value, isDirty, onCommit }: EditableFieldProps) 
             {value || <EmptyText />}
           </span>
           <button
-            className="shrink-0 opacity-0 group-hover/field:opacity-50 hover:!opacity-100 transition-opacity p-0.5 rounded hover:bg-[var(--border)]"
+            className={`${PENCIL} group-hover/field:opacity-50`}
             title={t('ui.edit')}
             onClick={e => { e.stopPropagation(); setEditing(true) }}
           >
@@ -395,6 +398,13 @@ export function PsetRow({
                 const kind = valueKind(type)
                 const displayVal = isDirtyProp ? typedValue(pendingVal, type) : storedText(prop) === 'unknown' ? 'unknown' : prop.value
                 const problemId = `prop-problem-${prop.expressId}`
+                const one = (v: IFCValue): string => (typeof v === 'boolean' ? t(`boolValue.${v}`) : formatPropValue(v))
+                // Several values in one property: all of them, on as many lines as they need.
+                const full = prop.values || prop.range ? fullValueText(prop, one) : null
+                // Why there is no pencil, where a reader would look for it.
+                const why = prop.overridden ? 'overridden'
+                  : prop.readOnly ? prop.shape ?? 'other'
+                  : kind === 'unsupported' && prop.expressId > 0 ? 'other' : null
                 return (
                   <div
                     key={i}
@@ -458,7 +468,7 @@ export function PsetRow({
                             </span>
                           )}
                           <span
-                            className={`flex-1 text-[11.5px] truncate ${
+                            className={`flex-1 min-w-0 text-[11.5px] ${full ? 'break-words' : 'truncate'} ${
                               isDirtyProp
                                 ? 'text-[var(--accent-2)]'
                                 : prop.overridden
@@ -469,18 +479,19 @@ export function PsetRow({
                             }`}
                             title={prop.overridden
                               ? t('properties.overriddenByOccurrence')
-                              : `${String(displayVal ?? '—')}${prop.unit ? ` ${prop.unit}` : ''}${prop.type ? ` · ${prop.type}` : ''}`}
+                              : `${full ?? String(displayVal ?? '—')}${prop.unit ? ` ${prop.unit}` : ''}${prop.type ? ` · ${prop.type}` : ''}`}
                           >
-                            {typeof displayVal === 'boolean' ? t(`boolValue.${displayVal}`)
+                            {full !== null ? full
+                              : typeof displayVal === 'boolean' ? t(`boolValue.${displayVal}`)
                               : displayVal === 'unknown' && kind === 'logical' ? t('boolValue.unknown')
                               : formatPropValue(displayVal)}
                             {prop.unit && displayVal !== null && displayVal !== '' && (
                               <span className="text-[var(--text-faint)] ml-1 text-[10px]">{prop.unit}</span>
                             )}
                           </span>
-                          {prop.expressId > 0 && !prop.readOnly && kind !== 'unsupported' && (
+                          {prop.expressId > 0 && why === null && (
                             <button
-                              className="shrink-0 opacity-0 group-hover/prop:opacity-60 hover:!opacity-100 transition-opacity p-0.5 rounded hover:bg-[var(--border)]"
+                              className={`${PENCIL} group-hover/prop:opacity-60`}
                               title={t('ui.edit')}
                               onClick={() => startEdit(prop)}
                             >
@@ -490,11 +501,14 @@ export function PsetRow({
                             </button>
                           )}
                           {displayVal !== null && displayVal !== '' && (
-                            <CopyButton value={String(displayVal)} label="" />
+                            <CopyButton value={full ?? String(displayVal)} label="" />
                           )}
                         </>
                       )}
                     </div>
+                    {why && (
+                      <p className="w-full pl-[42%] text-[10.5px] leading-snug text-[var(--text-dim)]">{t(`viewOnly.${why}`)}</p>
+                    )}
                     {isEditingThis && problem && (
                       <p id={problemId} role="alert" className="w-full pl-[42%] pt-0.5 text-[10.5px] leading-snug text-[var(--danger)]">
                         {t(`valueProblem.${problem}`, { plain: editValue.trim().replace(',', ''), decimal: editValue.trim().replace(',', '.') })}
@@ -966,10 +980,18 @@ function PropertiesPanel({
   // `diffs` is in the dependency list but not read: it is the store's own
   // change signal, and pendingEditsFor walks the history (which keeps the
   // modelId that flattening drops).
-  const { pendingDiffs, pendingPropDiffs, pendingPropTypes } = useMemo(() => {
-    if (!selected) return { pendingDiffs: new Map<string, string>(), pendingPropDiffs: new Map<string, string>(), pendingPropTypes: new Map<string, string>() }
+  const { pendingDiffs, pendingPropDiffs, pendingPropTypes, ownPropEdits } = useMemo(() => {
+    if (!selected) return { pendingDiffs: new Map<string, string>(), pendingPropDiffs: new Map<string, string>(), pendingPropTypes: new Map<string, string>(), ownPropEdits: 0 }
     const edits = pendingEditsFor(parseInt(selected.id, 10), selected.modelId)
-    return { pendingDiffs: edits.renames, pendingPropDiffs: edits.properties, pendingPropTypes: edits.propertyTypes }
+    // A fix of a shared property shows on every element that reads it; the
+    // element's own edit wins, and only that one counts as an edit to it.
+    const values = new Map(edits.properties), types = new Map(edits.propertyTypes)
+    for (const [id, { value, type }] of edits.shared) {
+      if (values.has(id)) continue
+      values.set(id, value)
+      if (type) types.set(id, type)
+    }
+    return { pendingDiffs: edits.renames, pendingPropDiffs: values, pendingPropTypes: types, ownPropEdits: edits.properties.size }
   }, [selected, diffs])
 
   // Resolve display value: pending diff → real IFC data → synthetic fallback
@@ -1061,8 +1083,8 @@ function PropertiesPanel({
   const cat = categories.find(c => c.id === selected.type || c.id === selected.type.replace('STANDARDCASE', ''))
   const catColor = cat ? `#${cat.color.toString(16).padStart(6, '0')}` : 'var(--text-dim)'
   const isHidden = expressId != null && hiddenElements.has(makeHiddenKey(selected?.modelId ?? '', expressId))
-  const hasDirty = pendingDiffs.size > 0 || pendingPropDiffs.size > 0
-  const dirtyCount = pendingDiffs.size + pendingPropDiffs.size
+  const hasDirty = pendingDiffs.size > 0 || ownPropEdits > 0
+  const dirtyCount = pendingDiffs.size + ownPropEdits
   const errorCount   = elementIssues.filter(i => i.severity === 'error').length
   const warningCount = elementIssues.filter(i => i.severity === 'warning').length
 
@@ -1425,17 +1447,17 @@ function PropertiesPanel({
 
                 {/* Dirty indicator + discard */}
                 {hasDirty && (
-                  <div className="mx-4 mt-2 px-2.5 py-1.5 rounded-lg bg-[var(--accent)] bg-opacity-10 border border-[var(--accent)] border-opacity-30 flex items-center gap-2">
+                  <div className="mx-4 mt-2 px-2.5 py-1.5 rounded-lg bg-[color-mix(in_srgb,var(--accent)_12%,var(--bg-surface))] border border-[color-mix(in_srgb,var(--accent)_40%,transparent)] flex items-center gap-2">
                     <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="var(--accent-2)" strokeWidth="1.5" strokeLinecap="round">
                       <circle cx="6" cy="6" r="5" />
                       <path d="M6 4v3M6 8.5v.5" />
                     </svg>
-                    <span className="flex-1 text-[10.5px] text-[var(--accent-2)]">
+                    <span className="flex-1 text-[11.5px] text-[var(--text)]">
                       {t('ui.unsavedEdits', { count: dirtyCount })}
                     </span>
                     <button
                       onClick={() => expressId !== null && useEditorStore.getState().discardForElement(expressId, selected?.modelId)}
-                      className="text-[10px] text-[var(--accent-2)] hover:text-[var(--text)] underline transition-colors"
+                      className="text-[11.5px] text-[var(--text)] hover:text-[var(--text-dim)] underline transition-colors [@media(pointer:coarse)]:min-h-10 [@media(pointer:coarse)]:px-2"
                       title={t('ui.discardTitle')}
                     >
                       {t('ui.discard')}

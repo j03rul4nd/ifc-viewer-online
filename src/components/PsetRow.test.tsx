@@ -85,4 +85,24 @@ describe('PsetRow editing', () => {
     await edit({ value: 'NEW', type: 'IFCLABEL', readOnly: true })
     expect(host.querySelector('input, select')).toBeNull()
   })
+
+  it('shows every value of a list, a range and an enumeration, and says why there is no pencil', async () => {
+    const cases: Array<[Partial<IFCProperty>, string, string]> = [
+      [{ value: 'a', values: ['a', 'b', 'c'], shape: 'list' }, 'a, b, c', 'List'],
+      [{ value: 9, values: [9, 5], range: { lower: 5, upper: 9 }, shape: 'range' }, '5 – 9', 'Range'],
+      [{ value: 'NEW', shape: 'enumeration' }, 'NEW', 'fixed set'],
+    ]
+    for (const [prop, value, why] of cases) {
+      await edit({ ...prop, readOnly: true })
+      expect(host.querySelector('button[title="Edit"]')).toBeNull()
+      expect(host.textContent).toContain(value)
+      expect(host.textContent).toContain(why)
+    }
+  })
+
+  it('offers no edit of a type value the element overrides', async () => {
+    await edit({ value: 'x', overridden: true })
+    expect(host.querySelector('button[title="Edit"]')).toBeNull()
+    expect(host.textContent).toContain('its own value')
+  })
 })

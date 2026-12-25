@@ -162,12 +162,13 @@ export const useEditorStore = create<EditorStore>()(
         set((s) => {
           // Drop this element's diffs, not whole commands: a batch rename holds
           // hundreds of elements, and discarding one of them must not discard
-          // the rest. Only a command left with no diffs goes.
+          // the rest. Only a command left with no diffs goes. A fix of a shared
+          // property is not this element's alone, so it stays too.
           const kept: EditorCommand[] = []
           let applied = 0
           s.history.forEach((cmd, i) => {
             const touches = !(modelId && cmd.modelId && cmd.modelId !== modelId)
-            const diffs = touches ? cmd.diffs.filter((d) => diffTargetId(d) !== expressId) : cmd.diffs
+            const diffs = touches ? cmd.diffs.filter((d) => diffTargetId(d) !== expressId || (d.type === 'SET_PROPERTY' && d.scope === 'all')) : cmd.diffs
             if (diffs.length === 0) return
             kept.push(diffs.length === cmd.diffs.length ? cmd : { ...cmd, diffs })
             if (i <= s.historyIndex) applied++
@@ -207,6 +208,12 @@ export interface PendingEdits {
   properties: Map<string, string>
   /** SET_PROPERTY propExpressId (as string) → IFC type the edit is written with, when it names one. */
   propertyTypes: Map<string, string>
+  /**
+   * SET_PROPERTY with `scope: 'all'`, by propExpressId: a fix of the property
+   * itself, seen by whichever element reads it. An element's own edit wins, as
+   * in the export.
+   */
+  shared: Map<string, { value: string; type?: string }>
 }
 
 /**
@@ -227,6 +234,7 @@ export function pendingEditsFor(expressId: number, modelId?: string): PendingEdi
   const renames = new Map<string, string>()
   const properties = new Map<string, string>()
   const propertyTypes = new Map<string, string>()
+  const shared: PendingEdits['shared'] = new Map()
   for (let i = 0; i <= historyIndex; i++) {
     const command = history[i]
     if (!command) continue
@@ -235,11 +243,13 @@ export function pendingEditsFor(expressId: number, modelId?: string): PendingEdi
       if (diff.type === 'RENAME' && diff.expressId === expressId) {
         renames.set(diff.field, diff.newValue)
       }
-      if (diff.type === 'SET_PROPERTY' && diff.expressId === expressId) {
+      if (diff.type === 'SET_PROPERTY' && diff.scope === 'all') {
+        shared.set(String(diff.propExpressId), { value: diff.newValue, ...(diff.valueType ? { type: diff.valueType } : {}) })
+      } else if (diff.type === 'SET_PROPERTY' && diff.expressId === expressId) {
         properties.set(String(diff.propExpressId), diff.newValue)
         if (diff.valueType) propertyTypes.set(String(diff.propExpressId), diff.valueType)
       }
     }
   }
-  return { renames, properties, propertyTypes }
+  return { renames, properties, propertyTypes, shared }
 }
