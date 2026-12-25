@@ -16,6 +16,8 @@ import { STORY } from './pricing/pricing-story-copy'
 import { WORKSPACE_COPY } from './pricing/workspace-features-copy'
 import { JANUARY_FAQ, ON_SALE_COPY, PAY_TODAY_FAQ } from './pricing/on-sale-copy'
 import { DETAIL_PLANS } from './pricing/plan-detail-copy'
+import { billingBuyUrl, orderPrice, parseBuyParams } from '../../src/lib/billing/buy'
+import { PRICES, formatEur } from '../../src/lib/pricing/plans'
 
 // The founder offer is on these pages until its closing day: a fixed day before it.
 vi.setSystemTime(new Date('2026-12-25T12:00:00Z'))
@@ -100,7 +102,7 @@ describe('on: written to a folder', () => {
       const page = read(pricingPath(l))
       expect(hrefs(page, '#plan-pro a.btn'), l).toEqual([MONTH])
       expect(hrefs(page, '#plan-project a.btn'), l).toEqual(['/call'])
-      expect(hrefs(page, '#plan-report a.btn'), l).toEqual(['/billing/buy?plan=report'])
+      expect(hrefs(page, '#plan-report a.btn'), l).toEqual(['/billing/buy?plan=report&pack=single'])
       expect(page, l).not.toContain('plan=project')
       // The API is a guided pilot: asked for by email, never bought here.
       expect(page, l).not.toContain('/billing/buy?plan=api')
@@ -113,6 +115,33 @@ describe('on: written to a folder', () => {
       for (const p of DETAIL_PLANS) expect(read(`${pricingPath(l)}${p}/`), `${l} ${p}`).not.toContain('#notify"')
     }
   }, 60_000)
+
+  // Every buy link of every page: the order it opens is written in it whole (nothing left to
+  // a default), and its price is the one read beside the button.
+  it('what each buy link opens is what is announced beside it', () => {
+    const digits = (s: string) => s.replace(/[^\d]/g, '')
+    const euros = (s: string) => [...s.matchAll(/€\s?\d[\d.,\s]*|\d[\d.,\u00a0\u202f]*\s?€/g)].map((m) => digits(m[0]))
+    let seen = 0
+    for (const f of files) {
+      const doc = new JSDOM(read(f)).window.document
+      const lang = PRICING_LANGS.find((l) => l !== 'en' && f.startsWith(`/${l}/`)) ?? 'en'
+      for (const a of doc.querySelectorAll<HTMLAnchorElement>('a[href^="/billing/buy"]')) {
+        seen++
+        const href = a.getAttribute('href')!, order = parseBuyParams(href.split('?')[1]), where = `${f} ${href} "${a.textContent}"`
+        expect(href.replace(/&(go|from)=\w+/g, ''), where).toBe(billingBuyUrl(order))
+        if (order.plan === 'report') expect(order.pack, where).toBe('single')
+        expect(['pro', 'report'], where).toContain(order.plan)
+        const price = orderPrice(order).amountEur
+        const opens = [digits(formatEur(price, lang))]
+        if (order.plan === 'pro' && order.interval === 'year') opens.push(digits(formatEur(Math.round(price * (100 - PRICES.founder.discountPct)) / 100, lang)))
+        for (const e of euros(a.textContent ?? '')) expect(opens, where).toContain(e)
+        const box = a.closest('.card, .ladder li, .d-hero, .hero')
+        const near = box ? euros(box.innerHTML.replace(/<[^>]+>/g, ' | ')) : []
+        if (box) expect(near.some((e) => opens.includes(e)), `${where}: ${near}`).toBe(true)
+      }
+    }
+    expect(seen).toBeGreaterThan(PRICING_LANGS.length * 10)
+  }, 90_000)
 
   it('the conditions are beside the buttons that pay, and every footer has the way to withdraw', () => {
     for (const l of PRICING_LANGS) {

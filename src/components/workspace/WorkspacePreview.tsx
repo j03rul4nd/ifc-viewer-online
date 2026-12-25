@@ -203,7 +203,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     </Banner>
   )
   else if (!canSee(section, access.can)) body = <Banner tone="info" title={tx('Your role does not include this')} action={<Quiet onClick={() => go('overview')}>{tx('Go to overview')}</Quiet>}>{tx('Ask an admin of your company if you need it: they decide what each role can do.')}</Banner>
-  else if (!canUse(plan, current)) body = <LockedSection section={current} current={plan} period={data.account.billing} onUpgrade={setCheckout} ownData={data.own && OWN_DATA.has(section)}
+  else if (!canUse(plan, current)) body = <LockedSection section={current} period={data.account.billing} onUpgrade={setCheckout} ownData={data.own && OWN_DATA.has(section)}
     preview={<current.Component key={section} data={{ ...data, account: { ...data.account, plan: current.requires } }} actions={actions} />} />
   else body = <current.Component key={section} data={data} actions={actions} />
 

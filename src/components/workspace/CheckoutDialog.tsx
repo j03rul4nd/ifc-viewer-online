@@ -7,7 +7,8 @@
 // right on everything. The provider is injected (lib/pricing/checkout), so the
 // preview stub and the real merchant of record share this screen.
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   quote, fmtEur, looksLikeVatId, CHECKOUT_COUNTRIES, EU_VAT_RATES, previewProvider,
   type Buyer, type CheckoutItem, type CheckoutOutcome, type CheckoutProvider,
@@ -16,6 +17,9 @@ import { Dialog, Primary, Quiet, inputClass } from './ui'
 import { useTx, wsLocale, type Tx } from './i18n'
 import { PLANS, CREDIT_PACKS } from '../../lib/pricing/catalog'
 import { PRICES } from '../../lib/pricing/plans'
+import { founderOffer } from '../../lib/billing/buy'
+import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
+import { getFounderStatus, type FounderStatus } from '../../lib/cloud/account-client'
 import { ALREADY_ON_PLAN, BILLING_OFF, COMPANY_REQUIRED, NOT_SOLD_ONLINE, OWNER_ONLY, SIGN_IN_REQUIRED } from '../../lib/pricing/checkout-provider'
 
 /** Known failure codes from the live provider, in the page language; anything else is the provider's own text. */
@@ -65,6 +69,17 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
   const [step, setStep] = useState<Step>({ at: 'review' })
   const q = useMemo(() => quote(item, buyer), [item, buyer])
   const text = itemText(item, tx)
+  // The payment page takes the founder offer off by itself: say the amount it will show.
+  const { t: tBuy } = useTranslation('billing')
+  const [founder, setFounder] = useState<FounderStatus | null>(null)
+  useEffect(() => {
+    if (!isBillingEnabled()) return
+    let gone = false
+    void getFounderStatus().then((f) => { if (!gone) setFounder(f) })
+    return () => { gone = true }
+  }, [])
+  const offer = item.kind === 'plan' ? founderOffer({ plan: item.plan === 'team' ? 'project' : 'pro', interval: item.period === 'yearly' ? 'year' : 'month' }, founder) : null
+  const firstYear = offer ? fmtEur(q.totalEur * (1 - offer.discountPct / 100)) : null
   // Country names in the page language, sorted the way that language sorts.
   const countries = useMemo(() => {
     let names: Intl.DisplayNames | null = null
@@ -129,7 +144,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
     <Dialog title={tx("Confirm purchase")} onClose={onClose} size="lg"
       footer={<>
         <Quiet onClick={onClose}>{tx("Cancel")}</Quiet>
-        <Primary onClick={pay} disabled={!canPay}>{q.recurring === 'yearly' ? tx('Pay {{amount}} / year', { amount: fmtEur(q.totalEur) }) : q.recurring ? tx('Pay {{amount}} / month', { amount: fmtEur(q.totalEur) }) : tx('Pay {{amount}}', { amount: fmtEur(q.totalEur) })}</Primary>
+        <Primary onClick={pay} disabled={!canPay}>{firstYear ? tx('Pay {{amount}}', { amount: firstYear }) : q.recurring === 'yearly' ? tx('Pay {{amount}} / year', { amount: fmtEur(q.totalEur) }) : q.recurring ? tx('Pay {{amount}} / month', { amount: fmtEur(q.totalEur) }) : tx('Pay {{amount}}', { amount: fmtEur(q.totalEur) })}</Primary>
       </>}>
       <div className="grid gap-5 sm:grid-cols-[1fr_240px]">
         <div className="min-w-0 order-2 sm:order-1">
@@ -204,7 +219,8 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
           <p className="text-[13.5px] font-medium">{text.label}</p>
           <p className="text-[12px] text-[var(--text-dim)]">{text.detail}</p>
         </div>
-        <p className="mt-3 text-[24px] font-semibold tabular-nums tracking-[-0.015em]">{fmtEur(q.totalEur)}</p>
+        <p className="mt-3 text-[24px] font-semibold tabular-nums tracking-[-0.015em]">{firstYear ?? fmtEur(q.totalEur)}</p>
+        {offer && <p className="mt-1 text-[12px] text-[var(--text-dim)]" data-founder-offer>{tBuy('buy.founder.badge')} (−{offer.discountPct} %): {tx('{{amount}} / yr', { amount: fmtEur(q.totalEur) })} → {firstYear}</p>}
         <dl className="mt-3 pt-3 border-t border-[var(--border-strong)] grid grid-cols-[1fr_auto] gap-y-1 text-[12px] text-[var(--text-dim)] tabular-nums">
           <dt>{tx("Subtotal")}</dt><dd className="text-right">{fmtEur(q.netEur)}</dd>
           <dt>{q.reverseCharge ? tx("VAT — reverse charge") : inEu ? tx('VAT {{rate}}% ({{country}})', { rate: q.vatRate, country: buyer.country }) : tx("VAT — not applicable outside the EU")}</dt>

@@ -22,6 +22,7 @@ import { trackerJs } from './static-analytics'
 import { BUY_ONLINE, buyTerms, outDir, sharedCopy, withdrawalLink } from './buy-online'
 import { JANUARY_FAQ, ON_SALE_COPY, PAY_TODAY_FAQ, before } from './pricing/on-sale-copy'
 import { proGoUrl } from '../../src/lib/billing/billing-paths'
+import { billingBuyUrl, parseBuyParams } from '../../src/lib/billing/buy'
 import { localizedSrc } from '../../src/lib/blog-image-lang'
 import { jpgSize } from './jpg-size'
 import path from 'path'
@@ -144,14 +145,14 @@ export const BUY_COPY: Record<PricingLang, string> = {
   it: 'Acquista {name}', ca: 'Comprar {name}', zh: '购买 {name}', ja: '{name} を購入', th: 'ซื้อ {name}',
 }
 
-/** Pro buy links follow the monthly/yearly switch (emitted only with BUY_ONLINE). */
+/** Pro buy links follow the monthly/yearly switch, except the ladder's: it always shows the monthly price (emitted only with BUY_ONLINE). */
 const BUY_SCRIPT = `(function(){function iv(){var y=document.getElementById('bill-y');return y&&y.checked?'year':'month'}
-function sync(){document.querySelectorAll('a[data-buy="pro"]').forEach(function(a){a.href='/billing/buy?plan=pro&interval='+iv()+'&go=1'})}
+function sync(){document.querySelectorAll('a[data-buy="pro"]').forEach(function(a){if(!a.closest('.ladder'))a.href='/billing/buy?plan=pro&interval='+iv()+'&go=1'})}
 document.querySelectorAll('.bill input').forEach(function(i){i.addEventListener('change',sync)});sync()})();`
 
-/** The buy page for a plan; Pro carries the billing period (the script follows the switch) and opens payment. */
+/** The buy page for a plan, with its choice written out: one report, or Pro with the billing period (the script follows the switch) and opens payment. */
 export function buyHref(plan: string): string {
-  return plan === 'pro' ? esc(proGoUrl('month')) : `/billing/buy?plan=${plan}`
+  return esc(plan === 'pro' ? proGoUrl('month') : billingBuyUrl(parseBuyParams(`plan=${plan}`)))
 }
 
 /** Project's button: a call. */

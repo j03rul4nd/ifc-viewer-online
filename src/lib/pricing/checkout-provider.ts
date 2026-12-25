@@ -10,6 +10,7 @@
 import type { Buyer, CheckoutItem, CheckoutOutcome, CheckoutProvider } from './checkout'
 import { previewProvider } from './checkout'
 import type { CheckoutOrder } from '../cloud/account-client'
+import { rememberOrder } from '../billing/buy'
 import { isBillingEnabled, isBillingOffCode } from '../cloud/pro-reserve'
 
 export interface LiveCheckoutDeps {
@@ -49,6 +50,7 @@ export function liveCheckoutProvider(deps: LiveCheckoutDeps): CheckoutProvider {
       if (!order) return { status: 'failed', reason: NOT_SOLD_ONLINE }
       const token = await deps.getToken()
       if (!token) return { status: 'failed', reason: SIGN_IN_REQUIRED }
+      rememberOrder(order)
       const r = await deps.createCheckout(token, order)
       if (!r.ok) return { status: 'failed', reason: isBillingOffCode(r.error.code) ? BILLING_OFF : OWN_WORDS.has(r.error.code) ? r.error.code : (r.error.message ?? r.error.code) }
       deps.redirect(r.value.url)

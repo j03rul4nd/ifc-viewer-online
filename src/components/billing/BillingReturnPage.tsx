@@ -19,7 +19,7 @@ import {
   claimGuestPurchase, forgetClaimToken, forgetGuestSession, takeClaimToken, takeGuestSession, waitForGuestSession, withoutClaim, type ClaimOutcome,
 } from '../../lib/billing/guest-claim'
 import { forgetGuestPurchase, noteGuestPurchase, readGuestPurchase } from '../../lib/billing/guest-purchase'
-import { billingBuyUrl, isBillingBuyPath, type BuyPlan } from '../../lib/billing/buy'
+import { buyUrlAgain, isBillingBuyPath, type BuyPlan } from '../../lib/billing/buy'
 import { PRICES, formatNumber, planName } from '../../lib/pricing/plans'
 import BillingBuyPage from './BillingBuyPage'
 import { joinProWaitlist, PRO_WAITLIST_SOURCE } from '../../lib/cloud/pro-reserve'
@@ -65,16 +65,6 @@ function priceLine(t: T, sub: SubscriptionSummary | null, money: (m: number | nu
   if (!sub?.interval) return null
   const amount = money(sub.amount, sub.currency)
   return amount ? t(`price.${sub.interval}`, { amount }) : null
-}
-
-/** The buy page for the plan a return was about (Pro when unknown). */
-function buyUrlFor(kind: BuyPlan | null): string {
-  switch (kind) {
-    case 'report': return billingBuyUrl({ plan: 'report', pack: 'pack5' })
-    case 'api': return billingBuyUrl({ plan: 'api', interval: 'month' })
-    case 'project': return billingBuyUrl({ plan: 'project', interval: 'year' })
-    default: return billingBuyUrl({ plan: 'pro', interval: 'year' })
-  }
 }
 
 // ── the page ─────────────────────────────────────────────────────────────────
@@ -535,7 +525,7 @@ function Canceled({ t, pricingHref, kind, onNavigate, onNavigateHome }: { t: T; 
   return (
     <Card state="canceled" tone="info" title={t('canceled.title')} body={t('canceled.body')}>
       <Actions>
-        <button type="button" className={primaryCls} onClick={() => onNavigate(buyUrlFor(kind))}>{t('retry')}</button>
+        <button type="button" className={primaryCls} onClick={() => onNavigate(buyUrlAgain(kind))}>{t('retry')}</button>
         <a className={quietCls} href={pricingHref}>{t('pricing')}</a>
         <button type="button" className={quietCls} onClick={onNavigateHome}>{t('home')}</button>
       </Actions>
@@ -547,7 +537,7 @@ function Failed({ t, from, kind, getToken, onNavigate }: { t: T; from: 'checkout
   const [busy, setBusy] = useState(false)
   const portal = from === 'portal'
   const retry = async () => {
-    if (!portal) { onNavigate(buyUrlFor(kind)); return }
+    if (!portal) { onNavigate(buyUrlAgain(kind)); return }
     const token = await getToken?.()
     if (!token) { onNavigate('/dashboard'); return }
     setBusy(true); await openPortal(token); setBusy(false)
