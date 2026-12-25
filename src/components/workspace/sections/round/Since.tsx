@@ -60,7 +60,7 @@ export default function Since({ input, lang }: { input: ReviewInput; lang: strin
   if (!moved && !held) return null
   return (
     <div data-testid="round-since" className="mt-2">
-      {moved && label && <Fold testId="since-clashes" says={<><span className="text-[var(--text)]">{r('Clashes since {{label}}', { label })}:</span> {moved}{already.length > 0 && <span className="block" data-testid="since-already">{r('Counted with {{list}} already in its place: what the others solved is not in this line.', { list: already.join(', ') })}</span>}</>}>
+      {moved && label && <Fold testId="since-clashes" says={<><span className="text-[var(--text)]">{r('Clashes since {{label}}', { label })}:</span> {moved}{already.length > 0 && <span className="block" data-testid="since-already">{r('Here, only what this file changed. {{list}} had already come and are counted apart.', { list: already.join(', ') })}</span>}</>}>
         {clashes!.went.length > 0 ? <Rows list={clashes!.went} row={(x) => <li key={`${x.clash.a.g}|${x.clash.b.g}|${x.clash.a.n}`} className={li}><span className={body}>{elementText(x.clash.a)} × {elementText(x.clash.b)}<span className={small}>{[x.is === 'gone' ? r('One of the two is not in this version') : r('They no longer cross'), x.clash.a.s || x.clash.b.s].filter(Boolean).join(' · ')}</span></span></li>} />
           : <p className="text-[13px] text-[var(--text-dim)]">{r('None of the ones of {{label}} is gone.', { label })}</p>}
       </Fold>}
