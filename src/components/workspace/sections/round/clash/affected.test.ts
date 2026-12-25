@@ -31,6 +31,12 @@ describe('who is affected, on screen', () => {
     expect(words('es')).toEqual(['2 tuberías ya no pasan por su hueco en «Muro del pasillo» «Muro del pasillo» se ha movido 20 cm.', expect.stringMatching(/Viga 04 ya no toca «Muro del pasillo» «Muro del pasillo» se ha movido 20 cm\.$/), expect.stringMatching(/Tubo 3 tocaba «Muro del trastero», que ya no está $/)])
     expect(words('en')[0]).toBe('2 pipes no longer go through their hole in “Muro del pasillo” “Muro del pasillo” has moved 20 cm.')
   })
+  it('says which way it moved, unless its model was turned to be put in its place', () => {
+    const l = [item(pipe(1), wall, { moved: 0.2, way: 2 })], af = { ...a, items: l }, c = (x: string, v?: Record<string, unknown>) => clashTabT('es', x, v), tr = clashT('es')
+    const why = (r: ClashRun): string => groupText(toldOf(r, af).groups[0], c, tr).why
+    expect(why(run)).toBe('«Muro del pasillo» se ha movido 20 cm hacia la derecha del plano.')
+    expect(why({ ...run, seats: run.seats!.map((x) => ({ ...x, p: { dx: 0, dy: 0, dz: 0, turnDeg: 90, pivot: [0, 0] } })) } as ClashRun)).toBe('«Muro del pasillo» se ha movido 20 cm.')
+  })
   it('the figures of one: how far, and what still holds it', () => {
     const c = (s: string, v?: Record<string, unknown>) => clashTabT('es', s, v), tr = clashT('es')
     expect(itemText(items[2], c, tr)).toBe('Ahora hay 10 cm entre los dos. Todavía toca Muro del armario.'); expect(itemText(items[3], c, tr)).toBe('No toca nada más de ese modelo.'); expect(itemText({ ...items[0], had: 'none' }, c, tr)).toBe('Se mete 10 cm.')
