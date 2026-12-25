@@ -2110,8 +2110,6 @@
   "{{count}} open": "未完了 {{count}} 件",
   "{{count}} open tasks": "未完了のタスク {{count}} 件",
   "{{count}} open tasks_one": "未完了のタスク {{count}} 件",
-  "{{count}} projects": "プロジェクト {{count}} 件",
-  "{{count}} projects_one": "プロジェクト {{count}} 件",
   "{{count}} scans": "スキャン {{count}} 件",
   "{{count}} scans_one": "スキャン {{count}} 件",
   "{{count}} tasks without an owner": "担当者のいないタスク {{count}} 件",
