@@ -98,6 +98,13 @@ try {
       const c = await page.evaluate(() => { const r = globalThis.__ifcViewer.getCanvas().getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height } })
       const [fx, fy] = s.press ?? [0.5, 0.5]
       const x = c.x + c.w * fx, y = c.y + c.h * fy
+      if (args.events) await page.evaluate(() => {
+        const seen = globalThis.__presses = [], canvas = globalThis.__ifcViewer.getCanvas()
+        for (const k of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'contextmenu']) window.addEventListener(k, (e) => {
+          seen.push([k, e.pointerType, Math.round(e.timeStamp), Math.round(e.clientX), Math.round(e.clientY), e.target === canvas ? 'canvas' : `${e.target.tagName}.${String(e.target.className).slice(0, 60)}`])
+          if (k === 'click') void globalThis.__ifcViewer.lastPress().then((w) => seen.push(['press', w]))
+        }, true)
+      })
       if (!s.nopress) { if (PHONE) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y) }
       await sleep(1600)
       // What the app's own start puts over the view is not what is judged here.
@@ -113,6 +120,7 @@ try {
       }
       if (s.act) { await page.evaluate(s.act); await sleep(s.wait ?? 1500) }
       if (args.probe) console.log(name, 'probe', JSON.stringify(await page.evaluate(readFileSync(String(args.probe), 'utf8'))))
+      if (args.events) console.log(name, 'events', JSON.stringify(await page.evaluate(() => globalThis.__presses)))
       if (args.time) console.log(name, JSON.stringify(await page.evaluate(() => globalThis.__geoSystem.objects?.()?.timings?.() ?? null)))
       console.log(name, JSON.stringify(await page.evaluate(() => document.querySelector('[data-testid="map-object-card"]')?.innerText.replace(/\n+/g, ' | ').slice(0, 900) ?? 'no card')))
       for (const theme of args.theme === 'both' ? ['light', 'dark'] : [args.theme === 'dark' ? 'dark' : 'light']) {

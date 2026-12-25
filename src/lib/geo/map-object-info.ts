@@ -173,13 +173,15 @@ export function slopeOf(line: ReadonlyArray<{ x: number; y: number; z: number }>
 export function leastGap(index: MapObjectIndex, feature: number, side: 1 | -1): { gapM: number; other: number | null } | null {
   let best: { gapM: number; other: number | null } | null = null
   const { line } = lineOf(index, feature)
+  // Between a bore and what runs over it there is ground: that is depth, not clearance.
+  if (index.features[feature].vertical?.structure === 'tunnel') return null
   for (let i = 1; i < line.length; i++) {
     const a = line[i - 1], b = line[i], len = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(len / 6))
     for (let s = 0; s < n; s++) {
       const t = (s + 0.5) / n, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, z = a.z + (b.z - a.z) * t
       for (const o of stackAt(index, x, y)) {
         const f = index.features[o.feature]
-        if (o.feature === feature || index.areas.has(o.feature) || (f.kind !== 'road' && f.kind !== 'rail')) continue
+        if (o.feature === feature || index.areas.has(o.feature) || (f.kind !== 'road' && f.kind !== 'rail') || f.vertical?.structure === 'tunnel') continue
         const gapM = (o.z - z) * side - DECK_M
         // Nearer than a person is tall is the same deck, mapped as several ways.
         if (gapM < 1.8 || (best && gapM >= best.gapM)) continue

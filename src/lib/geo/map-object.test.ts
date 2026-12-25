@@ -119,6 +119,11 @@ describe('what is said of it', () => {
     // The same gap from below, on the street.
     expect(fact('w1', 'headroom')!.value).toBeCloseTo(c.value, 0)
   })
+  it('does not take the ground over a tunnel for headroom', () => {
+    expect(fact('w7', 'headroom')).toBeUndefined()
+    expect(fact('w7', 'depth')!.value).toBeGreaterThan(5)
+    expect(says('w2').facts.filter((f) => f.key === 'clearance').map((f) => f.to)).toEqual(['Long Street'])
+  })
   it('says nothing of a level when there is no relief, and reads it when there is', () => {
     expect(fact('w1', 'ground')).toBeUndefined()
     expect(fact('w1', 'slope')).toBeUndefined()
