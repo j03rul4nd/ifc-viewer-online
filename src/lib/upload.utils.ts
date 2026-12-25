@@ -55,7 +55,7 @@ export function formatDuration(ms: number): string {
 // ── Header ────────────────────────────────────────────────────────────────────
 
 export interface IfcHeaderInfo {
-  /** Starts with the STEP Physical File signature "ISO-10303-21". */
+  /** Starts with the STEP Physical File signature "ISO-10303-21", blanks before it aside: some exporters write them. */
   magic:   boolean
   /** FILE_SCHEMA, upper-cased ("IFC4"), or null when the header does not declare one. */
   version: string | null
@@ -67,7 +67,7 @@ const SCHEMA_RE = /FILE_SCHEMA\s*\(\s*\(\s*'([^']+)'/i
 export function parseIfcHeader(head: string): IfcHeaderInfo {
   const match = head.match(SCHEMA_RE)
   return {
-    magic: head.startsWith('ISO-10303-21'),
+    magic: head.trimStart().startsWith('ISO-10303-21'),
     version: match ? match[1].toUpperCase() : null,
   }
 }

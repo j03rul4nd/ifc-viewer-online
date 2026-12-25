@@ -202,6 +202,7 @@ const TourRecorder = React.lazy(() => import('./components/TourRecorder'))
 // Client presentation skin (D-25) — lazy: loads only when ui=client / toggled on
 const ClientPresentationLayout = React.lazy(() => import('./components/ClientPresentationLayout'))
 import { isGisEnabled } from './lib/geo/gis-flag'
+import { showOrOffer } from './lib/geo/map-offer'
 import { parsePanelTarget, parsePanelList } from './lib/ui/panel-commands'
 import { closeAllPanels } from './lib/ui/panel-registry'
 import { isSolarEnabled } from './lib/solar/solar-flag'
@@ -5330,7 +5331,7 @@ export default function App() {
     // failed for as long as the map took.
     if (urlParams.map) {
       const wanted = urlParams.map
-      void (async () => {
+      const bring = (): void => void (async () => {
         try {
           await dispatchPanelCommand('sdk:site', {
             enabled:   wanted.enabled,
@@ -5366,6 +5367,8 @@ export default function App() {
           if (!cancelled) toast(tToasts('model.mapFailed', { message }), 'error')
         }
       })()
+      // After a page that died the model comes back alone, and the map is offered.
+      if (wanted.enabled === false) bring(); else showOrOffer(bring)
     }
 
     loadUrlScans()

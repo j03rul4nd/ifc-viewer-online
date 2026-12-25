@@ -25,13 +25,13 @@ const SLAB_M = 0.32
 const PARAPET_M = 1.05
 const COLUMN_EVERY_M = 7.8
 const RAMP = { long: 15, wide: 3.6 }
-const CONCRETE: RGB = [0.60, 0.59, 0.56]
-const EDGE: RGB = [0.68, 0.67, 0.64]
-const FLOOR: RGB = [0.20, 0.20, 0.205]
-const SOFFIT: RGB = [0.24, 0.24, 0.235]
-const DECK: RGB = [0.36, 0.36, 0.365]
+const CONCRETE: RGB = [0.342, 0.33, 0.296]
+const EDGE: RGB = [0.445, 0.431, 0.392]
+const FLOOR: RGB = [0.085, 0.085, 0.088]
+const SOFFIT: RGB = [0.13, 0.13, 0.125]
+const DECK: RGB = [0.17, 0.17, 0.172]
 const PAINT: RGB = [0.74, 0.74, 0.72]
-const PANELS: ReadonlyArray<RGB> = [[0.64, 0.64, 0.62], [0.56, 0.59, 0.60], [0.66, 0.62, 0.55], [0.50, 0.53, 0.52]]
+const PANELS: ReadonlyArray<RGB> = [[0.392, 0.392, 0.366], [0.296, 0.33, 0.342], [0.418, 0.366, 0.285], [0.233, 0.264, 0.253]]
 
 export function deckPlan(heightM: number, levels: number | undefined): DeckPlan {
   const n = Math.max(1, Math.min(20, Math.round(levels ?? heightM / DECK_STOREY_M)))
