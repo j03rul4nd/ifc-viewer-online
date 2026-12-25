@@ -32,7 +32,7 @@ export default function Fits({ project, models, lang, open = false, onSay, onUnd
   useEffect(() => { if (!open || nothing || document.activeElement?.closest('input, textarea, select')) return; box.current?.focus({ preventScroll: true }); box.current?.scrollIntoView?.({ block: 'start' }) }, [open, nothing])
   if (nothing) return null
   const name = (d: Delivery): string => chainText(r, project, d) || d.fileName, dist = (m: number): string => distance(m, lang), deg = (v: number): string => degrees(v, lang)
-  const list = (l: readonly string[]): string => listText(lang, l), proof: Record<FitProof, string> = { columns: t('the posts'), pieces: t('walls and slabs that both have'), lines: t('the lines on the plan'), grid: t('the axes'), said: t('the place that both files write'), floors: t('the heights of the floors'), turn: t('the direction they run in') }, proofs = (s: Seat): string => list(s.fit!.proofs.map((p) => proof[p]))
+  const list = (l: readonly string[]): string => listText(lang, l), proof: Record<FitProof, string> = { columns: t('the posts'), pieces: t('walls and slabs that both have'), lines: t('the lines on the plan'), grid: t('the axes'), said: t('the place that both files write'), floors: t('the heights of the floors'), turn: t('the direction of what is drawn') }, proofs = (s: Seat): string => list(s.fit!.proofs.map((p) => proof[p]))
   const how = (p: Placing): string => howText(t, lang, p)
   /** What is seen, with its figure. */
   const says = (s: Seat): string => {
