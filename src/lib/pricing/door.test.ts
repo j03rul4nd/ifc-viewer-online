@@ -16,11 +16,11 @@ describe('the switch of the door', () => {
   })
   it('the preview of the team is still the preview', () => {
     vi.stubEnv('VITE_FEATURE_WORKSPACE', '1'); vi.stubEnv('VITE_FEATURE_ROUND', '1'); sessionStorage.setItem('ifc:preview-pricing', '1')
-    expect([isWorkspaceOpen(), isOwnWorkspace()]).toEqual([true, false]); expect(togetherUrl('p')).toContain('preview=pricing')
+    expect([isWorkspaceOpen(), isOwnWorkspace()]).toEqual([true, false]); expect(togetherUrl('p', null)).toContain('preview=pricing')
   })
   it('the free viewer knows of projects only for who was let in, and never sends anybody to the preview', () => {
     for (const k of ['WORKSPACE', 'ROUND', 'SITE']) vi.stubEnv(`VITE_FEATURE_${k}`, '1')
-    expect(hasProjects()).toBe(false); trust(true); expect(hasProjects()).toBe(true); expect(togetherUrl('p')).not.toContain('preview')
+    expect(hasProjects()).toBe(false); trust(true); expect(hasProjects()).toBe(true); expect(togetherUrl('p', null)).not.toContain('preview')
   })
 })
 
