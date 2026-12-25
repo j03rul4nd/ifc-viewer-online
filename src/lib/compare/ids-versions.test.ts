@@ -21,7 +21,7 @@ const FIXED = Array.from({ length: 60 }, (_, i) => `g${i}`)
 const NEW = Array.from({ length: 10 }, (_, i) => `g${500 + i}`)
 const walls = (fails: (i: number) => boolean, shift: number, order = (i: number) => i): IdsElement[] =>
   Array.from({ length: 600 }, (_, k) => order(k)).map((i, k) => ({
-    expressId: shift + k, ifcClass: 'IFCWALL', name: `W${i}`, globalId: `g${i}`, attributes: fails(i) ? {} : { Tag: 'ok' }, psets: {},
+    expressId: shift + k, ifcClass: 'IFCWALL', name: `W${i}`, globalId: `g${i}`, attributes: (fails(i) ? {} : { Tag: 'ok' }) as IdsElement['attributes'], psets: {},
   }))
 const snap = (elements: IdsElement[]): ModelSnapshot => ({ fileName: 'a.ifc', schema: 'IFC4', elements } as unknown as ModelSnapshot)
 // The second export writes the elements in the opposite order, with other ids.
