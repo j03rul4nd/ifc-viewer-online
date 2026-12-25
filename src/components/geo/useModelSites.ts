@@ -8,6 +8,7 @@ import { useGeoStore } from '../../stores/geoStore'
 import { useSceneStore } from '../../stores/sceneStore'
 import { placementFromExtraction } from '../../lib/geo/placement'
 import { collectModelSites, type ModelInput } from '../../lib/geo/model-sites'
+import { filedBounds } from './filed-bounds'
 import type { ViewerAPI } from '../../lib/viewer'
 
 export function useModelSites(viewerApiRef: React.MutableRefObject<ViewerAPI | null>) {
@@ -23,7 +24,7 @@ export function useModelSites(viewerApiRef: React.MutableRefObject<ViewerAPI | n
       const g = georefByModel[m.id] ?? null
       // Bounds are only needed for grid-coordinate rungs; a failure here simply
       // leaves the model "unlocated", which is exactly what we want to show.
-      const bounds = viewerApiRef.current?.getModelBounds(m.id) ?? null
+      const bounds = filedBounds(viewerApiRef.current, m.id)
       const resolved = g ? placementFromExtraction(g, bounds) : null
       return {
         modelId: m.id,

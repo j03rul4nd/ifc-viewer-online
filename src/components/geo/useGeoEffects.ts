@@ -15,6 +15,7 @@ import { appBus, MAP_CONSENT_DECLINED } from '../../lib/event-bus'
 import { consentFromEventPage, emitEmbedEvent, isEmbeddedByOtherSite } from '../../lib/url-params'
 import { modelRegistry } from '../../lib/model-registry'
 import { ensureGeorefExtracted } from '../../lib/geo/geo-extract-runner'
+import { filedBounds } from './filed-bounds'
 import { resolvePlacement } from '../../lib/geo/placement'
 import { lowerDetail } from '../../lib/geo/scene-budget'
 import { createAutoLevelJudge } from '../../lib/geo/starting-detail'
@@ -147,7 +148,7 @@ export function useGeoEffects(
           }
           const g = await ensureGeorefExtracted(activeModelId)
           const key = modelRegistry.get(activeModelId)?.opfsCacheKey ?? null
-          const resolved = resolvePlacement(key, g, viewer.getModelBounds(activeModelId))
+          const resolved = resolvePlacement(key, g, filedBounds(viewer, activeModelId))
           if (!resolved.ok) {
             throw new Error(resolved.error.message === 'unknownCrs'
               ? `Model CRS ${g.epsgCode ?? ''} is not recognised — place the model manually in Map mode first`.replace('  ', ' ')
