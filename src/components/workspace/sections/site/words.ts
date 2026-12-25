@@ -71,3 +71,5 @@ export function towardsText(t: string, deg: number): string {
     default: return t('Towards the top left of the plan')
   }
 }
+/** Of this computer, as the cameras write it. */
+export const localNow = (): string => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 19) }

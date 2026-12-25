@@ -18,7 +18,7 @@ import { reportHtml, reportText, smallCopy, type ReportPage as Page } from './re
 import { useS } from './strings'
 import Thumb from './Thumb'
 import { dropUnsaved, leaveUnsaved, takeUnsaved } from '../../../../lib/evidence/unsaved'
-import { dayText, hourText, shortText, visitText } from './words'
+import { dayText, hourText, shortText, visitText, localNow } from './words'
 
 /** Nobody loses more than this if the computer goes off. */
 const LONGEST_MS = 5000
@@ -111,4 +111,3 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
     </article>
   )
 }
-const localNow = (): string => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 19) }

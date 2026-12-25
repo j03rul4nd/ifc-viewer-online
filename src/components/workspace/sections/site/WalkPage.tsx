@@ -16,6 +16,8 @@ import type { PlanPoint } from '../../../../lib/evidence/types'
 import type { Delivery } from '../../../../lib/workspace/projects/model'
 import { wsLocale } from '../../i18n'
 import { Primary, Quiet } from '../../ui'
+import Showing, { type Stop } from './Showing'
+import { showOf, type Show } from '../../../../lib/evidence/covers'
 import Again, { DAY_TAG, type Between } from './Again'
 import Around from './Around'
 import type { Known } from './PhotoPage'
@@ -34,16 +36,17 @@ const OFF_WAY = 8, TWICE_MS = 600
 /** Drawn by us: with this accent the browser gives a white bar in the dark. */
 const SLIDE = 'appearance-none bg-transparent cursor-pointer rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] [&::-webkit-slider-runnable-track]:h-[5px] [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[var(--border-control)] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:-mt-[6.5px] [&::-webkit-slider-thumb]:w-[18px] [&::-webkit-slider-thumb]:h-[18px] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[var(--accent)] [&::-moz-range-track]:h-[5px] [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[var(--border-control)] [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:w-[18px] [&::-moz-range-thumb]:h-[18px] [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-[var(--accent)]'
 
-export default function WalkPage({ r, like, known, floors, floor, joined, north, models, onFloor, at, onAt, onTell, onOff, onRemove, plan, again }: {
+export default function WalkPage({ r, like, known, floors, floor, joined, north, models, onFloor, at, onAt, onTell, onOff, onRemove, plan, again, project, drawn }: {
   r: Walked; /** Another one whose way may have been the same. */ like: Walked | null; known: ReadonlyMap<string, Known>; floors: readonly LevelFloor[]; /** The one that is seen. */ floor: LevelFloor | undefined; joined: readonly Joined[]
   /** From the north of the camera to the one of the plan, when the map is known. */ north: number | null
   /** The versions that counted that day; `now`: nobody knows, and they are the ones of today. */ models: { versions: readonly Delivery[]; now: boolean; name: string | null; move: (stream: string) => Placing | null }
   onFloor: (key: string) => void; /** The picture that is open. */ at: string | null; onAt: (id: string) => void
   /** With a text it can be undone from the page. */ onTell: (set: Partial<Route>, text?: string) => Promise<boolean>; onOff: () => void; /** Its pictures came out of a video: they can go with it. */ onRemove?: () => void
+  project: string; /** The lines of a level, when its model has them. */ drawn: (level: string) => { name: string; lines: ArrayLike<number>; origin: readonly [number, number] } | null
   /** The same place on another day. `with`: null when it is not looked at. */ again: { others: readonly Walked[]; with: string | null; onWith: (id: string | null) => void; onOpen: (id: string, at: string) => void; rooms: Floors; between: (other: Walked) => Between; onTell: (id: string, set: Partial<Route>, text: string) => void }
   /** The plan of the level, with the way on it. */ plan: (o: { track: Track; pick: Pick | null; onJoin?: (id: string) => void }) => React.ReactNode
 }) {
-  const { t, many } = useS(), lang = wsLocale(), [mode, setMode] = useState<'see' | 'way' | 'here' | 'turn'>(r.legs.length ? 'see' : 'way'), [own, setOwn] = useState<Leg[] | null>(null), legs = own ?? r.legs, [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set()), [exit, setExit] = useState<string | null>(null), [note, setNote] = useState(''), [beside, setBeside] = useState(false)
+  const { t, many } = useS(), lang = wsLocale(), [mode, setMode] = useState<'see' | 'way' | 'here' | 'turn' | 'show'>(r.legs.length ? 'see' : 'way'), [own, setOwn] = useState<Leg[] | null>(null), legs = own ?? r.legs, [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set()), [exit, setExit] = useState<string | null>(null), [note, setNote] = useState(''), [beside, setBeside] = useState(false)
   const n = r.shots.length, i = Math.max(0, r.shots.findIndex((s) => s.proof === at)), shot = r.shots[i], when = known.get(shot.proof)?.when?.value ?? ''
   const where = useMemo(() => placeAt({ ...r, legs }, joined), [r, legs, joined]), places = useMemo(() => r.shots.map((s) => where?.(s.t) ?? null), [r.shots, where])
   const heads = useMemo(() => r.shots.map((s) => known.get(s.proof)?.p.read.pano?.heading ?? null), [r.shots, known]), centres = useMemo(() => centresOf(r, heads, places.map((p) => p?.going ?? null), north), [r, heads, places, north])
@@ -58,7 +61,7 @@ export default function WalkPage({ r, like, known, floors, floor, joined, north,
 
   // The plan goes along: to the level of the picture, and on a stair to the one that is nearer.
   const level = me ? floorOf(me.level) ?? floorOf(r.legs[me.leg + (me.part < 0.5 ? -1 : 1)]?.level ?? null) : undefined
-  useEffect(() => { if (mode === 'see' && level && level.key !== floor?.key) onFloor(level.key) }, [shot.proof, level?.key, mode]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if ((mode === 'see' || mode === 'show') && level && level.key !== floor?.key) onFloor(level.key) }, [shot.proof, level?.key, mode]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // One press after another: each one waits for the one before, and none is lost.
   const chain = useRef(Promise.resolve<unknown>(null)), draw = (to: Leg[]): void => { setOwn(to); setNote(''); chain.current = chain.current.then(() => onTell({ legs: to, pins: pinsOn(to, r.pins) })) }
@@ -109,7 +112,13 @@ export default function WalkPage({ r, like, known, floors, floor, joined, north,
     dots: mode === 'way' ? [] : r.shots.flatMap((s, k) => { const p = places[k]; return p?.at && p.level && floor?.ids.includes(p.level) ? [{ id: s.proof, at: p.at, label: momentText(known.get(s.proof)?.when?.value ?? '', lang), sure: r.pins.some((x) => Math.abs(x.t - s.t) < 0.01) }] : [] }),
     me: mode !== 'way' && me?.at && level?.key === floor?.key ? { at: me.at, deg: look.deg, field: look.field * 1.3, margin: me.margin } : null, onDot: onAt,
   }), [legs, floor, mode, r.shots, r.pins, places, me, level?.key, look.deg, look.field, known, lang, onAt, comparing, him])
-  const pick: Pick | null = mode === 'see' ? null : { points: [], onPick: press, loose: true, joins: mode === 'way' || undefined, label: mode === 'way' ? t('Plan. Press the corners of the way, and the stairs that were taken') : mode === 'here' ? t('Plan. Press where this picture was taken') : t('Plan. Press what is in the middle of the picture') }
+  // To show it to a client: what is covered here, and what each place is called.
+  // What was just pressed counts at once: the next press comes before it is kept.
+  const [covering, setCovering] = useState(false), [ownShow, setOwnShow] = useState<Show | null>(null), show = mode === 'show' ? ownShow ?? showOf(r.show) : null, tellShow = (x: Show): void => { setOwnShow(x); chain.current = chain.current.then(() => onTell({ show: x })) }
+  const covers = show?.covers.flatMap((c, k) => (c.proof !== null && c.proof !== shot.proof ? [] : [{ id: String(k), deg: c.deg + centre.deg, up: c.up, r: c.r, label: t('Take off what covers it'), run: covering ? () => tellShow({ ...show, covers: show.covers.filter((_, j) => j !== k) }) : undefined }]))
+  const press2 = show && covering ? (p: { deg: number; up: number }): void => tellShow({ ...show, covers: [...show.covers, { proof: shot.proof, deg: ((p.deg - centre.deg + 540) % 360) - 180, up: p.up, r: look.field * 0.1 }] }) : undefined
+  const stopOf = (proof: string): Stop | null => { const k = r.shots.findIndex((s) => s.proof === proof), p = places[k]; return k < 0 ? null : { when: hour(k), place: nameOf(k), centre: centres[k].deg, level: floorOf(p?.level ?? null)?.key ?? null, at: p?.at ?? null } }
+  const pick: Pick | null = mode === 'see' || mode === 'show' ? null : { points: [], onPick: press, loose: true, joins: mode === 'way' || undefined, label: mode === 'way' ? t('Plan. Press the corners of the way, and the stairs that were taken') : mode === 'here' ? t('Plan. Press where this picture was taken') : t('Plan. Press what is in the middle of the picture') }
 
   // The next ones, seen from here: with a place of its own, and far enough to walk to.
   const steps = [i - 1, i + 1].flatMap((k) => { const p = places[k], a = me?.at, b = p?.at; return mode !== 'see' || !p || !a || !b || p.level !== me!.level || Math.hypot(a.x - b.x, a.y - b.y) < 0.8 ? [] : [{ id: r.shots[k].proof, deg: (Math.atan2(b.x - a.x, b.y - a.y) * 180) / Math.PI, label: hour(k), run: () => go(k) }] })
@@ -119,10 +128,11 @@ export default function WalkPage({ r, like, known, floors, floor, joined, north,
   const camera = beside && me?.at && z !== null ? cameraOf(me.at, slow.deg, { v: slow.field }, { z }, slow.up, EYE_M) : null
 
   const first = known.get(r.shots[0].proof)?.when?.value ?? '', last = known.get(r.shots[n - 1].proof)?.when?.value ?? ''
+  const named = hasHour(first) && hasHour(last) ? visitText({ day: r.day || first, from: first, to: last }, t, lang) : dayText(r.day || first, lang)
   return (
     <article data-testid="site-walk" data-walk={r.id}>
       <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0"><h1 className="text-[24px] sm:text-[28px] leading-tight font-semibold tracking-[-0.015em]">{r.name || t('Walk of {{day}}', { day: hasHour(first) && hasHour(last) ? visitText({ day: r.day || first, from: first, to: last }, t, lang) : dayText(r.day || first, lang) })}</h1><p className="mt-1.5 text-[14px] text-[var(--text-dim)]">{many('{{n}} panorama/{{n}} panoramas', n)} · {momentText(first, lang)} – {momentText(last, lang)}</p></div>
+        <div className="min-w-0"><h1 className="text-[24px] sm:text-[28px] leading-tight font-semibold tracking-[-0.015em]">{r.name || t('Walk of {{day}}', { day: named })}</h1><p className="mt-1.5 text-[14px] text-[var(--text-dim)]">{many('{{n}} panorama/{{n}} panoramas', n)} · {momentText(first, lang)} – {momentText(last, lang)}</p></div>
       </header>
 
       {mode === 'way' ? (
@@ -149,7 +159,7 @@ export default function WalkPage({ r, like, known, floors, floor, joined, north,
       <div className="grid gap-x-5 gap-y-3 lg:grid-cols-2 lg:grid-rows-[auto_1fr] items-start">
         <section aria-label={t('The picture')} className="min-w-0 lg:col-start-1 lg:row-start-1">
           {/* theme-allow-color: over a photo, that is the same in light and dark */}
-          <div className="relative"><Around id={shot.proof} alt={[hour(i), nameOf(i)].filter(Boolean).join(', ')} centre={centre.deg} look={look} onLook={setLook} on={steps} className={`rounded-[10px] ${beside || comparing ? 'h-[30dvh] lg:h-[34dvh]' : 'h-[30dvh] lg:h-[56dvh]'}`} />{comparing && <span className={DAY_TAG}>{shortText(when || r.day, lang)}</span>}{mode === 'turn' && <span aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center"><span className="w-9 h-9 rounded-full border-2 border-white shadow-[0_0_0_2px_rgba(0,0,0,.6)]" /></span>}</div>
+          <div className="relative"><Around id={shot.proof} alt={[hour(i), nameOf(i)].filter(Boolean).join(', ')} centre={centre.deg} look={look} onLook={setLook} on={steps} covers={covers} onPress={press2} className={`rounded-[10px] ${beside || comparing ? 'h-[30dvh] lg:h-[34dvh]' : 'h-[30dvh] lg:h-[56dvh]'}`} />{comparing && <span className={DAY_TAG}>{shortText(when || r.day, lang)}</span>}{mode === 'turn' && <span aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center"><span className="w-9 h-9 rounded-full border-2 border-white shadow-[0_0_0_2px_rgba(0,0,0,.6)]" /></span>}</div>
           <div className="mt-2 flex items-center gap-1">
             <button type="button" className={icon} disabled={!i} onClick={() => go(i - 1)} aria-label={t('Picture before')}><ChevronLeft size={18} aria-hidden /></button>
             <input type="range" min={0} max={n - 1} value={i} onChange={(e) => go(+e.target.value)} aria-label={t('Along the walk')} aria-valuetext={[hour(i), nameOf(i)].filter(Boolean).join(', ')} className={`min-w-0 flex-1 h-11 sm:h-9 ${SLIDE}`} />
@@ -162,10 +172,11 @@ export default function WalkPage({ r, like, known, floors, floor, joined, north,
           {floors.length > 1 && <div role="group" aria-label={t('Floor')} className="mb-3 flex flex-wrap gap-1.5">{floors.map((f) => <button key={f.key} type="button" aria-pressed={f.key === floor?.key} onClick={() => onFloor(f.key)} className={`min-h-[44px] sm:min-h-[32px] px-3 rounded-[8px] text-[13.5px] border ${ring} ${f.key === floor?.key ? 'border-[var(--accent)] font-medium' : 'border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'}`}>{f.name || f.key}</button>)}</div>}
           {plan({ track, pick, onJoin: mode === 'way' ? (id) => pressJoin(id) : undefined })}
         </section>
+        {mode === 'show' && <div className="min-w-0 lg:col-start-1 lg:row-start-2"><Showing title={[project, r.name || named].filter(Boolean).join(' · ')} show={show!} proof={shot.proof} centre={centre.deg} look={look} covering={covering} onCovering={setCovering} stopOf={stopOf} drawn={drawn} onTell={tellShow} onGo={onAt} onDone={() => { setCovering(false); void chain.current.then(() => setOwnShow(null)); setMode('see') }} /></div>}
         {mode === 'see' && <div className="min-w-0 lg:col-start-1 lg:row-start-2">
           {me && <p className="mb-3 text-[13px] text-[var(--text-dim)]">{centre.by === 'going' ? t('The camera does not say which way it looks: it is taken that it looked where it went.') : centre.by === 'camera' ? t('Which way it looks: as the camera says.') : t('Which way it looks: put right by a person.')}</p>}
           <div className="flex flex-wrap gap-2">{me && <><Quiet className={tap} onClick={() => sayPlace(i)}>{t('Correct its place')}</Quiet><Quiet className={tap} onClick={() => { setMode('turn'); setNote('') }}>{t('Correct where it looks')}</Quiet>{again.others.length > 0 && <Quiet className={tap} aria-pressed={comparing} onClick={() => { setBeside(false); again.onWith(comparing ? null : again.others[0].id) }}>{comparing ? t('See only this day') : t('Compare with another day')}</Quiet>}{models.versions.length > 0 && <Quiet className={tap} aria-pressed={beside} onClick={() => { setSlow(look); if (!beside && comparing) again.onWith(null); setBeside(!beside) }}>{beside ? t('Close the model') : t('See the model from here')}</Quiet>}</>}
-            <Quiet className={tap} onClick={() => { setMode('way'); setNote('') }}>{t('Change the way')}</Quiet><Quiet className={tap} onClick={() => (onRemove ? setRemoving(true) : onOff())}>{t('Undo the walk')}</Quiet></div>
+            <Quiet className={tap} onClick={() => { setBeside(false); again.onWith(null); setMode('show'); setNote('') }}>{t('Show it to a client')}</Quiet><Quiet className={tap} onClick={() => { setMode('way'); setNote('') }}>{t('Change the way')}</Quiet><Quiet className={tap} onClick={() => (onRemove ? setRemoving(true) : onOff())}>{t('Undo the walk')}</Quiet></div>
           {beside && <figure className="mt-4"><div className="h-[34dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center overflow-hidden" style={{ containerType: 'size' }}>{camera ? <Suspense fallback={null}><Beside at="walk" camera={camera} versions={models.versions} move={models.move} shape={1.9} /></Suspense> : <p className="px-8 text-center text-[14px] text-[var(--text-dim)] max-w-[46ch]">{t('Nobody has said the height of this level, so the model cannot be looked at from here.')}</p>}</div>
             <figcaption className="mt-1.5 text-[13px] text-[var(--text-dim)]">{models.name ? t('The models of “{{name}}”, at eye height.', { name: models.name }) : models.now ? t('The models of today: there was none that day. At eye height.') : t('The models that counted that day, at eye height.')}</figcaption></figure>}
         </div>}

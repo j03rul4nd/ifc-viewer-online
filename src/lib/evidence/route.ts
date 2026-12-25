@@ -4,6 +4,7 @@
 // over the metres; the ones it was still are taken out. What comes out is said
 // with how far off it may be.
 
+import type { Show } from './covers'
 import { saidOf, seconds, whenOf } from './facts'
 import type { Joined } from './connectors'
 import type { Row } from './rows'
@@ -31,6 +32,8 @@ export interface Route {
   looks?: Record<string, number>
   /** The video that its pictures come from, that is not kept. `id`: to know it if it is dropped again. `began`: the hour that was said for its first picture. */
   video?: { id: string; name: string; seconds: number; began: string }
+  /** What is given to somebody else (covers.ts). Read with showOf. */
+  show?: Show
   off?: true
 }
 export interface Walked extends Route { id: string }
