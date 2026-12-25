@@ -31,7 +31,7 @@ describe('the depth of a clash in a list', () => {
 })
 
 describe('a clash of two models that nobody knows to be together', () => {
-  const tr = (t: string, v?: Record<string, string | number>): string => sendT('es', t, v), k = (how?: 'unsure' | 'out'): Known => ({ ...known(), loose: new Map(how ? [['g', how]] : []) })
+  const tr = (t: string, v?: Record<string, unknown>): string => sendT('es', t, v), k = (how?: 'unsure' | 'out'): Known => ({ ...known(), loose: new Map(how ? [['g', how]] : []) })
   const mail = (issues: Issue[], x?: Known): string => messageText(messageParts({ who: 'Marta', issues, fresh: 0, back: 0 } as unknown as Parcel, { project, delivery: project.deliveries[2], known: x, today: '2026-12-25' }), tr, 'es')
   it('goes with it wherever it goes', () => {
     expect(clashText(issue(), project, k('unsure'), tr, 'es')).toContain('Todavía no se sabe si los dos modelos encajan: este choque puede no ser real.')
