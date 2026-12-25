@@ -86,6 +86,12 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
       const url = URL.createObjectURL(new Blob([html], { type: 'text/html' })), a = document.createElement('a'); a.href = url; a.download = `${title} ${(nightOf(visit.from, visit.to) ?? [visit.day]).join('_')}.html`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 60_000); setSaid(t('Saved: one file with its photos inside, that opens on any phone'))
     } catch { setSaid(t('It could not be made. Try again.')) } finally { setMaking(false) }
   }
+  // Ctrl+P prints the report, and not the page of the app with its menu and its buttons.
+  const print = useRef(take); print.current = take
+  useEffect(() => {
+    const on = (e: KeyboardEvent): void => { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'p') { e.preventDefault(); if (!e.repeat) void print.current('print') } }
+    window.addEventListener('keydown', on); return () => window.removeEventListener('keydown', on)
+  }, [])
   return (
     <article data-testid="site-report" className="max-w-[860px]">
       <header className="mb-5"><h1 className="text-[24px] sm:text-[28px] leading-tight font-semibold tracking-[-0.015em]">{title}</h1><p className="mt-1.5 text-[14px] text-[var(--text-dim)]">{when}</p></header>
