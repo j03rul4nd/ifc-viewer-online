@@ -36,6 +36,7 @@ export const dayText = (iso: string): string => new Date(iso).toLocaleDateString
 /** The strongest reason, in plain words. */
 export function reasonText(r: Rt, c: IntakeCandidate, p: Project | undefined): string {
   const last = p?.deliveries.find((d) => d.id === c.afterId)?.label ?? ''
+  if (c.reasons.includes('copied')) return r('It has the elements of {{project}}, and its name and its project are others: it may be another building made from it.', { project: p?.name ?? '' })
   if (c.reasons.includes('same-elements')) return r('It has the same elements as {{label}}.', { label: last })
   if (c.reasons.includes('same-code')) return r('The file has the same code as the version before.')
   if (c.reasons.includes('same-project-id')) return r('The file says it is from the same project.')

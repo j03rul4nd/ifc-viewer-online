@@ -15,7 +15,7 @@ import { localCdeStore } from '../../../../lib/workspace/cde/store'
 import { isOpen, isOverdue } from '../../../../lib/workspace/issues/model'
 import { useIssues } from '../../../../lib/workspace/issues/store'
 import { publishedIn, useGateLog } from '../../../../lib/workspace/projects/gate'
-import { openOptions } from '../../../../lib/workspace/projects/lines'
+import { officialStreams, openOptions } from '../../../../lib/workspace/projects/lines'
 import { latestIn, previous, removeProject, setArchived, streamOf, updateProject, verdict, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { changeProjects, dropIssues } from '../../../../lib/workspace/projects/store'
 import { dropDecisions } from '../../../../lib/workspace/decide/log'
@@ -53,7 +53,7 @@ import { useFolder } from './SectionLinks'
 import Timeline from './history/Timeline'
 import { clashes } from './clash/session'
 import { session, useLines } from './session'
-import { many, useR } from './strings'
+import { form, many, useR } from './strings'
 import { tallyOf } from './review/list'
 import { asksOf, ORDER, whyOf } from './today'
 import { roundPath } from './view'
@@ -66,6 +66,10 @@ import { useS } from '../site/strings'
 import TogetherLine from '../site/TogetherLine'
 import SetsLine from '../site/SetsLine'
 import { chainText, linesText } from './words'
+import { toldOf } from './clash/affected'
+import { groupText } from './clash/affected-words'
+import { useC } from './clash/strings'
+import { useClashT } from './viewer/clash-strings'
 
 /** `minutes`: one paper for the client, of all its models. */
 const SUB = ['tasks', 'activity', 'settings', 'minutes'] as const
@@ -77,6 +81,15 @@ const link = `text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`
 const NO_MARKS: Marks = new Map()
 const siteOn = isSiteOn()
 
+/** It had others to be crossed with, and nobody has done it with the versions of today, or where they are today: it is not calm. */
+const crossed = ({ checked: c, project }: VersionRead): boolean => !!c && officialStreams(project).length > 1 && (c.clashes.state === 'out-of-date' || (c.clashes.state === 'not-searched' && !!c.clashes.elsewhere))
+
+/** Beams that lost their wall cross nothing: they are not among the decisions, and it is said here. */
+function LostText({ lost: { run, a } }: { lost: NonNullable<VersionRead['lost']> }) {
+  const c = useC(), tr = useClashT(), { groups } = toldOf(run, a), more = groups.length - 1
+  return <p data-testid="lost-text" className="mt-0.5 text-[13.5px] [overflow-wrap:anywhere]">{groupText(groups[0], c, tr).title}.{more > 0 && ` ${form(c('And {{n}} more thing/And {{n}} more things', { n: fmtInt(more) }), more, tr.lang)}.`}</p>
+}
+
 function Discipline({ v, first, above }: { v: VersionRead; /** The lines before it. */ above: readonly VersionRead[]; /** The one that asks for more: it has the main button. */ first: boolean }) {
   const tx = useTx(), j = useJ(), r = useR(), lang = wsLocale(), { project: p, d, state } = v
   const why = whyOf(v), again = useAgain(d.id) === 'working', making = useLines().some((l) => l.make === d.id && l.state !== 'done' && l.state !== 'failed')
@@ -84,7 +97,7 @@ function Discipline({ v, first, above }: { v: VersionRead; /** The lines before 
   const says = again || making ? r('Comparing it…') : state === 'unread' ? r('This browser does not let us read what is kept here')
     : state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building')
       : state === 'lost' ? r('What was kept of it is no longer in this browser') : state === 'none' ? r('It was never compared with the version before in this browser')
-        : asksText(r, lang, asksOf(v), tallyOf(v.left, d.label)) || (state === 'first' ? r('First version: there is nothing to compare it with yet') : r('Nothing new to decide'))
+        : asksText(r, lang, asksOf(v), tallyOf(v.left, d.label)) || (crossed(v) ? r('Nothing new to decide in what was checked: its clashes have to be looked for') : state === 'first' ? r('First version: there is nothing to compare it with yet') : r('Nothing new to decide'))
   const twice = countedAbove(v, above)
   const act = why === 'back' || why === 'review' ? tx('Review') : why === 'half' ? r('Go on') : why === 'compare' ? r('Compare it now') : state === 'lost' ? tx('Open') : r('See the version')
   const run = (): void => (why === 'compare' ? session.make(p.id, d.id, d.fileName, `${p.name} · ${d.label}`) : (leaving(d.id), openWorkspace(state === 'lost' || !why ? roundPath(p.id, d.id) : reviewPath(p.id, d.id))))
@@ -95,6 +108,7 @@ function Discipline({ v, first, above }: { v: VersionRead; /** The lines before 
         <h3 className={`flex flex-wrap items-baseline gap-x-3 font-semibold tracking-[-0.01em] [overflow-wrap:anywhere] ${why ? 'text-[18px]' : 'text-[15px]'}`}>{name}<span className="text-[13px] font-normal text-[var(--text-dim)]">{shortDay(d.at)}</span></h3>
         <p className={`mt-1 text-[14px] [overflow-wrap:anywhere] ${why ? 'font-medium' : 'text-[var(--text-dim)]'}`}>{says}</p>
         {v.fresh !== undefined && !again && !making && <p className="mt-0.5 text-[13.5px]" data-testid="fresh-clashes">{v.fresh ? many(r('{{n}} clash that was not in the version before/{{n}} clashes that were not in the version before'), v.fresh, lang) : r('No clash that was not in the version before')}</p>}
+        {v.lost && !again && !making && <LostText lost={v.lost} />}
         {twice.n > 0 && !again && !making && <p className="mt-0.5 text-[13px] text-[var(--text-dim)]" data-testid="counted-above">{many(r('{{n}} about clashes is the same as in {{list}}: it is decided only once./{{n}} about clashes are the same as in {{list}}: they are decided only once.'), twice.n, lang, { list: listText(lang, twice.of.map((x) => chainText(r, p, x.d))) })}</p>}
         {verdict(p, d) !== 'unset' && <div className="mt-1"><VerdictLine project={p} d={d} /></div>}
         {mine && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{mine.d.label} · {j('Published by {{who}} on {{date}}.', { who: mine.e.by, date: new Date(mine.e.at).toLocaleDateString(lang) })}</p>}

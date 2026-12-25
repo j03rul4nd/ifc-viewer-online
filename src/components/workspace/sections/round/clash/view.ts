@@ -1,6 +1,7 @@
 // What the clashes screen shows, worked out apart from how it looks.
 
 import { MAX_PAIRS, endsOf, joined, pairOf, pairsOf } from '../../../../../lib/workspace/round-clash/pairs'
+import { inGround } from '../../../../../lib/workspace/round-clash/basics'
 import { loosePairs, signIn } from '../../../../../lib/workspace/round-clash/place'
 import type { ClashCause, ClashRun, ClashSide } from '../../../../../lib/workspace/round-clash/types'
 import type { ClashOrigin, Element, Issue } from '../../../../../lib/workspace/issues/model'
@@ -86,4 +87,10 @@ export function someOf(r: ClashRun, cause: ClashCause, some: readonly number[]):
     params: { ...cause.params, n: some.length, b, ...(cause.kind === 'repeated' ? { storeys: at.size } : {}) },
     ...(some.length === 1 && cause.kind !== 'duplicates' ? { kind: 'single' as const } : some.length > 1 && cause.kind === 'repeated' && at.size < 2 ? { kind: 'same-pair' as const } : {}),
   }
+}
+
+/** The order to look at them: what goes into the ground, and what is of models that may not be in their place, after the rest. The numbers of the run stay as they are. */
+export function inTurn(r: Pick<ClashRun, 'causes' | 'clashes' | 'sides' | 'seats' | 'apart'>): ClashCause[] {
+  const loose = new Set(loosePairs(r).map((x) => x.join())), noise = (x: ClashCause): number => { const l = x.clashes.map((k) => r.clashes[k]); return Number(l.every((c) => loose.has([Math.min(c.a.d, c.b.d), Math.max(c.a.d, c.b.d)].join()))) * 2 + Number(l.every(inGround)) }
+  return r.causes.map((x, k) => ({ x, k, n: noise(x) })).sort((p, q) => p.n - q.n || p.k - q.k).map((p) => p.x)
 }

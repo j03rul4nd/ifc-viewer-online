@@ -23,6 +23,12 @@ const told = (projects: Project[], files: PlanFile[], g: Guess): string[] => {
 }
 
 describe('a folder with several buildings', () => {
+  it('a building made from another, dropped whole: a project of its own, and one look before it is made', () => {
+    const p = make('Casa del muro', [['CASA-IVO-ZZ-XX-M3-A-0001-P01.ifc', { gid: 'g1' }]]), of = (t: string, k: string): PlanFile => file(`OTRA-IVO-ZZ-XX-M3-${t}-0001-P01.ifc`, k, { projectGid: 'g2', projectName: 'Casa gemela' }), fs = [of('A', 'c'), of('S', 's')], known = new Map([[p.deliveries[0].id, new Set(els('c'))]])
+    const g = guessPlan([p], fs, known); expect([g.clear, g.projects.length, new Set(g.choice.values()).size, [...g.choice.values()].includes(p.id)]).toEqual([false, 1, 1, false])
+    // On the project itself it stays there, and it is asked.
+    const h = guessPlan([p], fs, known, p.id); expect([h.clear, h.doubts.get(fs[0].key)]).toEqual([false, ['same-elements', 'copied']])
+  })
   const HOUSE = 'CASA-IVO-ZZ-XX-M3-A-0001', CLINIC = 'HOSP-IVO-ZZ-XX-M3-A-0001'
   it('the real one: a house and a hospital, never in one project', () => {
     const fs = [

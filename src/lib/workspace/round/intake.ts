@@ -147,13 +147,15 @@ function byTrade(p: Project, d: string): { stream: string; isNew: boolean } {
 
 // ── The proposal ──────────────────────────────────────────────────────────────
 
-const WEIGHT: Record<IntakeReason, number> = { 'same-elements': 60, 'same-code': 50, 'same-project-id': 40, 'similar-name': 20, 'only-project': 5, 'nothing-shared': 0 }
+const WEIGHT: Record<IntakeReason, number> = { 'same-elements': 60, 'same-code': 50, 'same-project-id': 40, 'similar-name': 20, 'only-project': 5, 'nothing-shared': 0, copied: 0 }
 /** That it is the only project, or that nothing points to it, does not say that it is that one. */
 export const points = (c: Pick<IntakeCandidate, 'reasons'>): boolean => c.reasons.some((r) => r !== 'only-project' && r !== 'nothing-shared')
+/** Where it would go has to be asked, and nobody is led to a yes. */
+export const strange = (c: Pick<IntakeCandidate, 'reasons'> | undefined): boolean => !!c && (c.reasons.includes('nothing-shared') || c.reasons.includes('copied'))
 /** Points between the first and the second to be sure. */
 const CLEAR = 20
 
-interface Found { c: IntakeCandidate; strong: boolean }
+interface Found { c: IntakeCandidate; strong: boolean; /** Its elements are there, and its name and its project say that it is another building. */ twinned?: true }
 
 /**
  * Where it goes and, when its name or the project gives a reason to doubt, what
@@ -203,6 +205,8 @@ function place(projects: readonly Project[], f: FileFacts, known?: ReadonlyMap<s
 
   const found: Found[] = []
   for (const p of active) {
+    // A house copied to make the next one keeps the identifiers of all its elements: they alone do not say that it is the same.
+    const copied = !!f.projectGid && p.deliveries.length > 0 && p.deliveries.every((d) => d.gid && d.gid !== f.projectGid) && (otherProject(f.fileName, p) || nothingShared(f, p))
     const make = (stream: string, isNew: boolean, reasons: IntakeReason[], factor = 1): IntakeCandidate => ({
       projectId: p.id, stream, newStream: isNew, label: nextLabel(p, stream), afterId: latestIn(p, stream)?.id ?? null,
       score: Math.round(reasons.reduce((n, r) => n + WEIGHT[r] * (r === 'similar-name' ? factor : 1), 0)), reasons,
@@ -229,6 +233,7 @@ function place(projects: readonly Project[], f: FileFacts, known?: ReadonlyMap<s
       if (otherCode && !same) c.score = Math.round(c.score / 2)
       // Its elements are here and its name says another model: one inside the other, or renamed. Asked.
       const says = chain.every((d) => otherModel(d.fileName, f.fileName))
+      if (same && copied && !sameCode) { c.score = Math.round(c.score / 2); c.reasons.push('copied'); mine.push({ c, strong: false, twinned: true }); continue }
       mine.push({ c, strong: (same && !says) || sameCode || (gidHolds && !says) })
     }
     // The same building, a discipline it did not have yet.
@@ -256,7 +261,7 @@ function place(projects: readonly Project[], f: FileFacts, known?: ReadonlyMap<s
   }
 
   // The elements themselves, seen in one place, are worth more than a name and a project id in another.
-  const seen = (x: Found): boolean => x.c.reasons.includes('same-elements')
+  const seen = (x: Found): boolean => x.c.reasons.includes('same-elements') && !x.twinned
   if (found.some(seen)) for (const x of found) if (!seen(x) && !x.c.reasons.includes('same-code')) x.strong = false
   found.sort((a, b) => Number(seen(b)) - Number(seen(a)) || b.c.score - a.c.score)
   const newName = suggestName(f), [first, second] = found

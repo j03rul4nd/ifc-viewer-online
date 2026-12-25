@@ -30,6 +30,8 @@ export interface ClashSeat {
   /** It fits with the others, or somebody who looked said so. Without it, no clashes between it and the others means nothing. */
   ok: boolean
   say: FitSay
+  /** What is out of place is the correction that somebody accepted: as its file says, it fits. */
+  spare?: true
   /** Nothing is against it, and nothing drawn proves it. */
   likely?: boolean
   /** Side it was looked at with. */
