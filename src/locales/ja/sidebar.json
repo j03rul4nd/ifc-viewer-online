@@ -123,7 +123,8 @@
     "noDataIfc": "IFC 数量セット (Qto_*) が存在しない可能性があります。",
     "classes": "{{count}} クラス",
     "refresh": "更新",
-    "noQuantityData": "数量データなし"
+    "noQuantityData": "数量データなし",
+    "noUnit": "単位の指定なし"
   },
   "validation": {
     "issueCount": "検証 · {{count}} 件の問題",

@@ -513,15 +513,14 @@ export function PsetRow({
 
 // ─── QuantitySetRow ────────────────────────────────────────────────────────────
 
-const QUANTITY_UNITS: Record<string, string> = {
-  Length: 'm', Area: 'm²', Volume: 'm³', Weight: 'kg', Time: 's', Count: '', Unknown: '',
-}
+/** Quantities that mean nothing without a unit. */
+const MEASURES = new Set(['Length', 'Area', 'Volume', 'Weight', 'Time'])
 
 function QuantitySetRow({ qset, forceOpen = false }: {
   qset: IFCQuantitySet
   forceOpen?: boolean
 }) {
-  const { i18n } = useTranslation('sidebar')
+  const { t, i18n } = useTranslation('sidebar')
   const [userOpen, setUserOpen] = useState(false)
   const open = forceOpen || userOpen
 
@@ -563,9 +562,9 @@ function QuantitySetRow({ qset, forceOpen = false }: {
                         ? q.value.toLocaleString(i18n.language, { maximumFractionDigits: 4 })
                         : <span className="text-[var(--text-faint)] italic">—</span>}
                       {/* The quantity's own unit, else the project's (a model in mm
-                          reports 1000, not 1 — the SI fallback is only a guess). */}
-                      {q.value !== null && (q.unit ?? QUANTITY_UNITS[q.quantityType]) && (
-                        <span className="text-[var(--text-faint)] ml-0.5 text-[10px]">{q.unit ?? QUANTITY_UNITS[q.quantityType]}</span>
+                          reports 1000, not 1). None declared: say so, never guess. */}
+                      {q.value !== null && (q.unit || MEASURES.has(q.quantityType)) && (
+                        <span className="text-[var(--text-faint)] ml-0.5 text-[10px]">{q.unit ?? t('takeoff.noUnit')}</span>
                       )}
                     </span>
                     {q.value !== null && (
@@ -2256,11 +2255,11 @@ function TakeoffPanel() {
             {g.quantities.length > 0 ? (
               <div className="space-y-0.5">
                 {g.quantities.map((q) => (
-                  <div key={q.name} className="flex justify-between text-[11px]">
+                  <div key={`${q.name}|${q.unit}|${q.unitIssue ?? ''}`} className="flex justify-between text-[11px]">
                     <span className="text-[var(--text-faint)] truncate pr-2">{q.name}</span>
                     <span className="font-mono text-[var(--text-dim)] shrink-0">
                       {q.value.toLocaleString(i18n.language, { maximumFractionDigits: 1 })}
-                      {q.unit && <span className="text-[var(--text-faint)] ml-0.5">{q.unit}</span>}
+                      {(q.unit || q.unitIssue) && <span className="text-[var(--text-faint)] ml-0.5">{q.unit || t('takeoff.noUnit')}</span>}
                     </span>
                   </div>
                 ))}

@@ -607,8 +607,10 @@ export interface SpatialNode {
 export interface TakeoffQuantity {
   name: string
   value: number
-  /** SI unit label shown in the UI, e.g. 'm²', 'm³', 'm' */
+  /** What `value` is in: 'm²', 'm³', 'm', or the file's own unit name when we cannot read it. */
   unit: string
+  /** The value is NOT in SI: the file declares no unit for it, or one we cannot read. */
+  unitIssue?: 'undeclared' | 'unknown'
 }
 
 export interface TakeoffGroup {

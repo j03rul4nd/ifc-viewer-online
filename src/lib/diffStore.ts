@@ -554,7 +554,7 @@ export function exportElementToJson(
 
   const quantitySets = data.quantitySets.map(qs => ({
     name: qs.name,
-    quantities: qs.quantities.map(q => ({ name: q.name, value: q.value, type: q.quantityType })),
+    quantities: qs.quantities.map(q => ({ name: q.name, value: q.value, type: q.quantityType, ...(q.unit ? { unit: q.unit } : {}) })),
   }))
 
   const typeProperties = data.typeProperties.map(ps => ({
@@ -576,7 +576,8 @@ export function exportElementToJson(
 
 /**
  * Serialize all properties of the selected element to CSV.
- * Columns: Section, Set Name, Property Name, Value, Type
+ * Columns: Section, Set Name, Property Name, Value, Type, Unit. Values are the
+ * file's own, unconverted: Unit is the unit the file gives them, empty when none.
  */
 export function exportElementToCsv(
   selected: SelectedInfo,
@@ -584,10 +585,10 @@ export function exportElementToCsv(
   pendingRenames: Map<string, string> = new Map(),
   pendingPropEdits: Map<string, string> = new Map(),
 ): string {
-  const rows: string[] = ['Section,Set Name,Property Name,Value,Type']
+  const rows: string[] = ['Section,Set Name,Property Name,Value,Type,Unit']
 
   const attr = (key: string, label: string, value: unknown): void => {
-    rows.push([escCsv('Attributes'), escCsv('IFC Attributes'), escCsv(label), escCsv(value), ''].join(','))
+    rows.push([escCsv('Attributes'), escCsv('IFC Attributes'), escCsv(label), escCsv(value), '', ''].join(','))
   }
 
   attr('expressId',   'Express ID',   selected.id)
@@ -603,25 +604,25 @@ export function exportElementToCsv(
   for (const ps of data.propertySets) {
     for (const p of ps.properties) {
       const v = pendingPropEdits.has(String(p.expressId)) ? pendingPropEdits.get(String(p.expressId)) : p.value
-      rows.push([escCsv('Property Sets'), escCsv(ps.name), escCsv(p.name), escCsv(v), escCsv(p.type ?? '')].join(','))
+      rows.push([escCsv('Property Sets'), escCsv(ps.name), escCsv(p.name), escCsv(v), escCsv(p.type ?? ''), escCsv(p.unit ?? '')].join(','))
     }
   }
 
   for (const qs of data.quantitySets) {
     for (const q of qs.quantities) {
-      rows.push([escCsv('Quantities'), escCsv(qs.name), escCsv(q.name), escCsv(q.value), escCsv(q.quantityType)].join(','))
+      rows.push([escCsv('Quantities'), escCsv(qs.name), escCsv(q.name), escCsv(q.value), escCsv(q.quantityType), escCsv(q.unit ?? '')].join(','))
     }
   }
 
   for (const ps of data.typeProperties) {
     for (const p of ps.properties) {
-      rows.push([escCsv('Type Properties'), escCsv(ps.name), escCsv(p.name), escCsv(p.value), escCsv(p.type ?? '')].join(','))
+      rows.push([escCsv('Type Properties'), escCsv(ps.name), escCsv(p.name), escCsv(p.value), escCsv(p.type ?? ''), escCsv(p.unit ?? '')].join(','))
     }
   }
 
   for (const m of data.materials) {
     rows.push([escCsv('Materials'), escCsv('Materials'), escCsv(m.name),
-      escCsv(m.layerThickness !== undefined ? m.layerThickness : ''), escCsv('Material')].join(','))
+      escCsv(m.layerThickness !== undefined ? m.layerThickness : ''), escCsv('Material'), ''].join(','))
   }
 
   return rows.join('\n')

@@ -123,7 +123,8 @@
     "noDataIfc": "IFC quantity sets (Qto_*) may not be present.",
     "classes": "{{count}} classes",
     "refresh": "Refresh",
-    "noQuantityData": "No quantity data"
+    "noQuantityData": "No quantity data",
+    "noUnit": "unit not declared"
   },
   "validation": {
     "issueCount": "Validation · {{count}} issue",

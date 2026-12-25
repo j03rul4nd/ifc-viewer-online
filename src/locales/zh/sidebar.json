@@ -123,7 +123,8 @@
     "noDataIfc": "IFC 工程量集 (Qto_*) 可能不存在。",
     "classes": "{{count}} 个类",
     "refresh": "刷新",
-    "noQuantityData": "无工程量数据"
+    "noQuantityData": "无工程量数据",
+    "noUnit": "未声明单位"
   },
   "validation": {
     "issueCount": "验证 · {{count}} 个问题",

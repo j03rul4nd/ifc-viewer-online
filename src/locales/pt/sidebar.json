@@ -123,7 +123,8 @@
     "noDataIfc": "Conjuntos de quantidades IFC (Qto_*) podem não estar presentes.",
     "classes": "{{count}} classes",
     "refresh": "Atualizar",
-    "noQuantityData": "Sem dados de quantidade"
+    "noQuantityData": "Sem dados de quantidade",
+    "noUnit": "unidade não declarada"
   },
   "validation": {
     "issueCount": "Validação · {{count}} problema",

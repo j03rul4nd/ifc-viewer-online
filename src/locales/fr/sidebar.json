@@ -123,7 +123,8 @@
     "noDataIfc": "Les jeux de quantités IFC (Qto_*) peuvent être absents.",
     "classes": "{{count}} classes",
     "refresh": "Actualiser",
-    "noQuantityData": "Aucune donnée de quantité"
+    "noQuantityData": "Aucune donnée de quantité",
+    "noUnit": "unité non déclarée"
   },
   "validation": {
     "issueCount": "Validation · {{count}} problème",
