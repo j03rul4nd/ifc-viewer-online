@@ -66,6 +66,11 @@ describe('one of them moved whole since the version before', () => {
     expect(at(seat(files, [word('2026-12-03T10:00:00.000Z')]), 'A2').strayed).toBeUndefined()
     expect(at(seat({ ...files, A: [files.A[0], files.A[0]] }, [word('2026-12-01T10:00:00.000Z')]), 'A2').strayed).toBeUndefined()
   })
+  it('pipes that somebody saw in their place, and a version later that moved whole: how much, though nothing drawn says where they go', () => {
+    const word: Position = { ...N, stream: 'M', from: 'M1', why: 'seen', at: '2026-12-01T10:00:00.000Z' }, s = seat({ A: [ARC], M: [MEP, MEP, put(MEP, { dx: 0.5 })] }, [word]), m = at(s, 'M3')
+    expect(m.strayed).toMatchObject({ since: { label: 'v1' }, back: { dx: -0.5 } }); expect(m.fit).toMatchObject({ say: 'moved', move: { dx: -0.5 } }); expect(settled(m)).toBe(false)
+    expect(at(seat({ A: [ARC], M: [MEP, MEP] }, [word]), 'M2').strayed).toBeUndefined()
+  })
   it('said of a version that nobody can read any more: it is not said that the new one is written in another way', () => {
     const project = { deliveries: [d('A', 1), d('S', 1), d('S', 2)] } as unknown as Project, raw = new Map([['A1', model(ARC)], ['S2', model(put(STR, { dx: 3 }))]]), said = new Map([['S', { ...N, stream: 'S', from: 'S1', why: 'by-hand', dx: 7 } as Position]])
     const of = (kept: Map<string, SiteModel | null>): Seated['seats'][number] => at(seatsOf([d('A', 1), d('S', 2)], raw, said, kept, true, suspects(project, { seats: [] })), 'S2')
