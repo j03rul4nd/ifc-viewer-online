@@ -24,6 +24,7 @@
 
 import type * as THREE from 'three'
 import type { Steps } from './steps'
+import { canCompileAhead, compileAhead } from './compile-ahead'
 import { isMemoryConstrained } from '../loading/device-profile'
 
 type SchedulerLike = {
@@ -213,7 +214,7 @@ export function __resetDeviceBudget(): void { cachedBudget = null }
  *
  * Without this, the first frame that draws a new layer compiles its programs
  * synchronously — a facade or surface shader is tens to hundreds of ms of
- * frozen page, paid again for every material variant. `compileAsync` uses
+ * frozen page, paid again for every material variant. `compileAhead` uses
  * `KHR_parallel_shader_compile` to let the driver compile off the main thread
  * and polls for completion; where the extension or the method is missing this
  * resolves at once and the old behaviour applies. Never rejects, and never
@@ -226,13 +227,9 @@ export async function precompile(
   scene: THREE.Scene | null | undefined,
   timeoutMs = 1500,
 ): Promise<void> {
-  const r = renderer as unknown as { compileAsync?: (o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene | null) => Promise<unknown> } | null | undefined
-  if (!r?.compileAsync || !camera) return
+  if (!canCompileAhead(renderer) || !camera) return
   try {
-    await Promise.race([
-      r.compileAsync(object, camera, scene ?? null),
-      new Promise((resolve) => setTimeout(resolve, timeoutMs)),
-    ])
+    await compileAhead(renderer, object, camera, scene ?? null, timeoutMs)
   } catch {
     // A failed pre-compile only means the first frame compiles instead.
   }
