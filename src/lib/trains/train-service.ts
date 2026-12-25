@@ -206,7 +206,7 @@ export class ServiceFinder {
     // Standing: which platform is not said. The one its own way uses.
     const known = [this.of.get(r.id), this.byWay.get(way), this.services.find((s) => s.railway === r.railway && s.direction !== '' && s.direction === r.direction)]
       .find((s) => s && stop(s, r.from) !== undefined)
-    const service = known ?? this.anyPlatform(way, (s) => s.railway === r.railway && stop(s, r.from) !== undefined)
+    const service = known ?? this.anyPlatform(way, r.from, r.railway)
     if (!service) return null
     if (!known) this.guessed.add(r.id)
     this.of.set(r.id, service)
@@ -218,8 +218,9 @@ export class ServiceFinder {
    * the station is known, the platform is a guess, and each direction gets its
    * own. The first train seen running settles it.
    */
-  private anyPlatform(way: string, fits: (s: Service) => boolean): Service | undefined {
-    const free = this.services.filter((s) => s.proper && fits(s))
+  private anyPlatform(way: string, station: string, railway: string): Service | undefined {
+    // Only tracks that have the station on them: past the end of one there is nothing to show.
+    const free = this.services.filter((s) => { const u = s.railway === railway && s.proper ? s.stops.find((x) => x.station === station)?.u : undefined; return u !== undefined && s.dir * u >= 0 && s.dir * u <= s.track.length })
     if (!this.waiting.includes(way)) this.waiting.push(way)
     const line = way.slice(0, way.indexOf('|'))
     return free[this.waiting.filter((w) => w.startsWith(`${line}|`)).indexOf(way) % Math.max(1, free.length)]
