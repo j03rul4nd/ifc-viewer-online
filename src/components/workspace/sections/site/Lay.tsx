@@ -23,6 +23,9 @@ const NO_MATES: readonly Mate[] = []
 const WIDE = 100, SCALE = '-scale-'
 const NOBODY: ReadonlySet<string> = new Set(), nothing = (): void => undefined
 
+/** With fewer numbers than these there is nothing to compare: a scan, or a level with nearly nothing drawn. The same as place.ts. */
+const FEW = 40
+
 export type Laying = Pick<Over, 'proof' | 'name' | 'page' | 'pairs' | 'tilt'> & { id: string | null; /** It seems a new version of this one, and its lines did not say it: it is asked. */ doc?: string }
 
 const picker = 'h-[44px] sm:h-[34px] max-w-[240px] px-2 rounded-[8px] border border-[var(--border-control)] bg-[var(--surface)]'
@@ -60,7 +63,7 @@ export default function Lay({ laying, others = [], plan: own, bases = NO_BASES, 
   const tuned = useMemo(() => (good && pressed.length > 1 ? tune(pressed, good.lines, plan) : null), [good, pressed, plan]), pairs = tuned && !mine ? tuned.pairs : pressed
   // Three points on the wrong columns agree as well as on the right ones: the rest of the lines say it. After the hand rests, not with each press.
   const [better, setBetter] = useState<Better | null>(null), [unseen, setUnseen] = useState(false)
-  useEffect(() => { setBetter(null); setUnseen(false); if (!good || tuned || scale || pressed.length < 2) return; const h = setTimeout(() => { const b = betterPlace(pressed, good.lines, plan); setBetter(b); setUnseen(!b) }, 250); return () => clearTimeout(h) }, [good, tuned, scale, pressed, plan])
+  useEffect(() => { setBetter(null); setUnseen(false); if (!good || tuned || scale || pressed.length < 2) return; const h = setTimeout(() => { const b = betterPlace(pressed, good.lines, plan); setBetter(b); setUnseen(!b && (good.lines.length < FEW || plan.lines.length < FEW)) }, 250); return () => clearTimeout(h) }, [good, tuned, scale, pressed, plan])
   // A photo of a plan: from four points on it can be seen as from above.
   const photo = !!good?.url && !good.ink, [leaning, setLeaning] = useState(!!laying.tilt), lean = photo && leaning && pairs.length > 3, tilt = useMemo(() => (lean ? tiltOf(pairs) : null), [lean, pairs]), [straight, setStraight] = useState<StraightPicture | null>(null)
   useEffect(() => { let on = true; if (!tilt) setStraight(null); else if (good?.url) void straightOf(laying.proof, good.url, good.tall, pairs).then((s) => { if (on) setStraight(s) }); return () => { on = false } }, [tilt, good, pairs, laying.proof])
