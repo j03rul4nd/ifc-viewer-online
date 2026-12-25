@@ -141,6 +141,8 @@ export interface BasemapEngine {
    */
   setTint(hex: string): void
   setQuality(q: BasemapQuality): void
+  /** Part of the tile cache's usual size it may use (map-with-model). Tiles on screen are never dropped. */
+  setCacheShare(part: number): void
   /** Tiles or names arrived or are fading: draw every frame. */
   isChanging(): boolean
   getQuality(): BasemapQuality
@@ -198,6 +200,13 @@ export function createBasemapEngine(): BasemapEngine {
   const underlayBase = new THREE.Color(0xf1f0ec)
 
   let tiles: TilesRenderer | null = null
+  let cacheShare = 1
+  const fitCache = (t: TilesRenderer): void => {
+    t.lruCache.minSize = Math.round(BUDGET.minTiles * cacheShare)
+    t.lruCache.maxSize = Math.round(LRU_MAX_TILES * cacheShare)
+    t.lruCache.minBytesSize = BUDGET.minBytes * cacheShare
+    t.lruCache.maxBytesSize = BUDGET.maxBytes * cacheShare
+  }
   let provider: MapProvider | null = null
   let camera: THREE.Camera | null = null
   let renderer: THREE.WebGLRenderer | null = null
@@ -282,6 +291,7 @@ export function createBasemapEngine(): BasemapEngine {
       updateLabels()
     },
 
+    setCacheShare(part) { cacheShare = part; if (tiles) fitCache(tiles) },
     setQuality(q) {
       if (quality === q) return
       quality = q
@@ -417,10 +427,7 @@ export function createBasemapEngine(): BasemapEngine {
     t.registerPlugin(new TilesFadePlugin({ fadeDuration: 220, maximumFadeOutTiles: BUDGET.fadeOutTiles }))
 
     t.errorTarget = errorTarget()
-    t.lruCache.minSize = BUDGET.minTiles
-    t.lruCache.maxSize = LRU_MAX_TILES
-    t.lruCache.minBytesSize = BUDGET.minBytes
-    t.lruCache.maxBytesSize = BUDGET.maxBytes
+    fitCache(t)
 
     t.addEventListener('load-model', onTileSuccess)
     t.addEventListener('load-model', onTileLoadedDisplace)

@@ -51,7 +51,7 @@ const PAVEMENT_M = 0.32
 /** Parapet round the opening: a low stone kerb and an open railing on it. */
 const KERB_H = 0.24
 const RAIL_TOP = 1.1
-const WALL: RGB = [0.58, 0.57, 0.54]
+const WALL: RGB = [0.319, 0.307, 0.274]
 
 /** What the shader needs to know about a stairwell besides its sizes, in one number. */
 const modeOf = (p: EntrancePlan, portal = false, roofed = false): number =>
