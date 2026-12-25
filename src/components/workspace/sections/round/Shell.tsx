@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { Quiet } from '../../ui'
-import { useTx } from '../../i18n'
+import { useTx, wsLocale } from '../../i18n'
 import { openWorkspace } from '../MyChecklist'
 import IntakeDialog from './IntakeDialog'
 import PlanDialog from './PlanDialog'
@@ -20,7 +20,7 @@ import { streamOf } from '../../../../lib/workspace/projects/model'
 import { loadProjects } from '../../../../lib/workspace/projects/store'
 import { stepText, troubleText } from './words'
 import AnswerHost from './send/AnswerHost'
-import { useR } from './strings'
+import { many, useR } from './strings'
 
 /** No dragover for this long: the files left the window, or were dropped. */
 const GONE_MS = 700
@@ -92,6 +92,22 @@ function Row({ l }: { l: Line }) {
   )
 }
 
+/**
+ * While somebody decides, or writes what is sent, it is one line: three of them with their
+ * buttons cover the decision on a small screen or with big letters. What went wrong is not made small.
+ */
+export const inOneLine = (l: readonly Line[], path = location.pathname): boolean => l.length > 0 && atWork(path, null) && l.every((x) => x.state !== 'failed' && x.state !== 'asking' && x.result?.kept !== false)
+function OneLine({ list, onOpen }: { list: readonly Line[]; onOpen: () => void }) {
+  const tx = useTx(), r = useR(), left = list.filter((l) => l.state !== 'done'), doing = left.find((l) => l.state === 'working') ?? left[0]
+  return (
+    <div data-testid="round-dock-line" className="flex items-center gap-2 min-h-[44px] sm:min-h-[40px]">
+      <p className="flex-1 min-w-0 truncate text-[13.5px]">{doing ? `${doing.where || doing.name}: ${stepText(r, doing)}` : many(r('{{n}} version is ready/{{n}} versions are ready'), list.length, wsLocale())}</p>
+      <Quiet className="shrink-0 !h-[44px] sm:!h-[30px] !border-0" onClick={onOpen}>{r('Show')}</Quiet>
+      {!doing && <button type="button" onClick={() => list.forEach((l) => session.close(l.id))} aria-label={tx('Close')} className="shrink-0 w-11 h-11 sm:w-8 sm:h-8 -mr-2 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><X aria-hidden size={15} /></button>}
+    </div>
+  )
+}
+
 /** How much room it takes: names can be long, and it covers the end of the page. */
 function useTall(on: boolean): [(e: HTMLElement | null) => void, number] {
   const [tall, setTall] = useState(66), seen = useRef<ResizeObserver | null>(null)
@@ -120,7 +136,7 @@ export default function RoundShell() {
   const plan = asking?.batch !== undefined && !asking.opened ? session.plan() : null
   // What is being asked is in its dialog, with the files of the same drop that could not be read.
   const bar = lines.filter((l) => (plan ? l.batch !== plan.batch || (l.state !== 'asking' && l.state !== 'failed') : l !== asking))
-  const [dock, tall] = useTall(bar.length > 0)
+  const [dock, tall] = useTall(bar.length > 0), [opened, setOpened] = useState(''), small = inOneLine(bar) && opened !== location.pathname
   const busy = lines.some((l) => l.state === 'working' || l.state === 'waiting' || l.state === 'opening' || l.state === 'asking')
   // Where the person was when they said yes: the round opens by itself only if they are still there.
   const stayed = useRef(new Map<number, string>()), now = useRef(lines), arrived = useRef<Array<NonNullable<Line['result']>>>([])
@@ -175,7 +191,7 @@ export default function RoundShell() {
           <div aria-hidden style={{ height: tall + 28 }} />
           <section aria-label={r('Versions being prepared')} data-testid="round-dock" ref={dock}
             className="fixed z-20 inset-x-3 bottom-[calc(68px+var(--bar,0px)+env(safe-area-inset-bottom))] md:bottom-4 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:w-[560px] rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-4 shadow-xl">
-            <ul className="max-h-[40dvh] [@media(max-height:520px)]:max-h-[22dvh] -mr-2 pr-2 overflow-y-auto overscroll-contain divide-y divide-[var(--border)]">{bar.map((l) => <Row key={l.id} l={l} />)}</ul>
+            {small ? <OneLine list={bar} onOpen={() => setOpened(location.pathname)} /> : <ul className="max-h-[40dvh] [@media(max-height:520px)]:max-h-[22dvh] -mr-2 pr-2 overflow-y-auto overscroll-contain divide-y divide-[var(--border)]">{bar.map((l) => <Row key={l.id} l={l} />)}</ul>}
           </section>
         </>
       )}
