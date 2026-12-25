@@ -4,7 +4,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ThemeProvider } from '../../theme'
-import { SAMPLE_ONLY, SECTIONS, forOwn, forRound, menuOf, sectionFromPath } from './registry'
+import { NOT_YET, SAMPLE_ONLY, SECTIONS, forOwn, forRound, menuOf, sectionFromPath } from './registry'
 import { accessFor, canSee, PERSONAS, SAMPLE_POLICIES } from './roles'
 import { recentOf } from './search/QuickAccess'
 import { buildItems, searchItems } from './search/items'
@@ -65,5 +65,6 @@ it('next to real work, no page of the menu leads nowhere', () => {
   expect(own.find((s) => s.id === 'jobs')?.label).toBe('Check a folder')
   expect(own.some((s) => s.id === 'certificates')).toBe(false)
   expect(SECTIONS.flatMap((s) => forOwn(s, true)).some((s) => s.id === 'certificates')).toBe(true)
+  expect(own.some((s) => NOT_YET.has(s.id))).toBe(false); expect(SECTIONS.flatMap((s) => forOwn(s, true, true)).some((s) => s.id === 'pages')).toBe(true)
   expect(own.some((s) => SAMPLE_ONLY.has(s.id))).toBe(false); expect(SECTIONS.flatMap((s) => forOwn(s, true, true)).some((s) => s.id === 'reception')).toBe(true)
 })

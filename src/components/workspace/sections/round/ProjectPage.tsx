@@ -49,6 +49,7 @@ import NewVersion from './NewVersion'
 import { useReads, type ClashRead, type VersionRead } from './reads'
 import RulesLink from './send/RulesLink'
 import RoundMarks, { type Marks } from './RoundMarks'
+import { isCloudEnabled } from '../../../../lib/cloud/api-client'
 import { useFolder } from './SectionLinks'
 import Timeline from './history/Timeline'
 import { clashes } from './clash/session'
@@ -175,7 +176,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
   const go = (id: SectionId, to: string = id) => (canSee(id, can) ? { id, to } : null)
   const places = [
     [go('issues', `issues?project=${encodeURIComponent(project.id)}`), tx('Issues'), issues.length], [go('files', folder ? `files/${encodeURIComponent(folder)}` : 'files'), tx('Files'), 0],
-    [go('scenes'), tx('Scenes'), 0], [go('pages'), tx('Client pages'), 0], [go('certificates'), tx('Certificates'), 0], [go('reception'), tx('Reception'), 0],
+    [go('scenes'), tx('Scenes'), 0], ...(isCloudEnabled() ? [[go('pages'), tx('Client pages'), 0], [go('certificates'), tx('Certificates'), 0], [go('reception'), tx('Reception'), 0]] as const : []),
   ] as const
   const count = (n: number) => (n > 0 ? <span className="ml-2 tabular-nums text-[var(--text-dim)]">{fmtInt(n)}</span> : null)
 

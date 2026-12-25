@@ -70,6 +70,8 @@ export const PHONE_TABS: readonly SectionId[] = ['overview', 'projects', 'files'
 export const ROUND_NAV: readonly SectionId[] = ['overview', 'projects', 'team']
 /** They still show made-up data next to the person's own: with the round on they go last, and it is said. */
 export const SAMPLE_ONLY: ReadonlySet<SectionId> = new Set<SectionId>(['reception', 'automations', 'mail', 'middleware', 'api', 'ai', 'integrations'])
+/** Next to real work they lead to a preview or to another page of the menu: not in it until the server does what they say. Their address, and what was kept in them, are still there. */
+export const NOT_YET: ReadonlySet<SectionId> = new Set<SectionId>(['pages', 'delivery', 'data', 'workflows'])
 
 /** Sidebar headings, in order. 'home' has no heading. */
 export type AreaId = 'home' | 'quality' | 'models' | 'team' | 'connect'
@@ -150,7 +152,7 @@ export function menuOf(visible: readonly SectionDef[], round: boolean): { main: 
 export const forRound = (s: SectionDef): SectionDef => (s.id === 'overview' ? { ...s, label: 'Today', short: 'Today' } : s.id === 'issues' || s.id === 'value' || s.id === 'rules' ? { ...s, soon: false } : s)
 
 /** With the person's own work: a page that cannot do its job yet says what it does, or is not in the menu (its address still opens). The ones with made-up data neither, until the server answers them (`live`). */
-export const forOwn = (s: SectionDef, certificates: boolean, live = false): SectionDef[] => (!live && SAMPLE_ONLY.has(s.id) ? [] : s.id === 'jobs' ? [{ ...s, label: 'Check a folder', short: undefined, icon: FolderSearch }] : s.id === 'certificates' && !certificates ? [] : [s])
+export const forOwn = (s: SectionDef, certificates: boolean, live = false): SectionDef[] => (!live && (SAMPLE_ONLY.has(s.id) || NOT_YET.has(s.id)) ? [] : s.id === 'jobs' ? [{ ...s, label: 'Check a folder', short: undefined, icon: FolderSearch }] : s.id === 'certificates' && !certificates ? [] : [s])
 
 export function canUse(plan: PaidPlan, s: SectionDef): boolean {
   return PLAN_RANK[plan] >= PLAN_RANK[s.requires]
