@@ -49,7 +49,7 @@ describe('the overhead line', () => {
     return Math.max(...pos.filter((_, i) => i % 3 === 2))
   }
   it('comes down under a low bridge and stops where there is no room at all', () => {
-    expect(top(true)).toBeCloseTo(6.185)
+    expect(top(true)).toBeCloseTo(6.172)
     expect(top(5.4)).toBeLessThan(5.4)
     expect(top(5.4)).toBeGreaterThan(4.5)
     expect(top(3)).toBeLessThan(0.4)

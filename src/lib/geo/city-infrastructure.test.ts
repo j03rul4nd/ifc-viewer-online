@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Mesh } from 'three'
+import { InstancedMesh, Matrix4, Mesh } from 'three'
 import { buildLinearLayer, solveSceneVertical } from './osm-scene'
 import { readVerticalTags } from './vertical'
 import { metresToNormalized } from './geo-math'
@@ -39,15 +39,21 @@ describe('city infrastructure geometry', () => {
     expect(z.some(v => v > deck - 1.2 && v < deck - 0.7)).toBe(true)
     expect(z.every(Number.isFinite)).toBe(true)
   })
-  it('keeps ground masts but omits unsupported foundations beside elevated tracks', () => {
+  it('stands masts on the ground beside a track, and on the deck of a viaduct', () => {
     for (const bridge of [false, true]) {
       const f = way('rail', bridge ? { bridge: 'yes', layer: '1' } : {})
       f.style.overheadWire = true
       const vertical = solveSceneVertical([f], opts)
       const layer = buildLinearLayer([f], 'rail', { ...opts, vertical })!
-      // Near the eye they are built in full, under their own name.
-      const masts = ['osm-rail-masts', 'osm-rail-masts-near'].some((name) => layer.object.getObjectByName(name))
-      expect(masts).toBe(!bridge)
+      const masts = ['osm-rail-masts-near', 'osm-rail-masts'].map((name) => layer.object.getObjectByName(name)).find(Boolean) as InstancedMesh
+      const foot = new Matrix4(), m = metresToNormalized(1, opts.anchorLat)
+      expect(masts.count).toBeGreaterThan(2)
+      for (let i = 0; i < masts.count; i++) {
+        masts.getMatrixAt(i, foot)
+        const z = (foot.elements[14] + masts.position.z) / m
+        if (bridge) expect(z).toBeGreaterThan(3)
+        else expect(Math.abs(z)).toBeLessThan(1)
+      }
     }
   })
 })
