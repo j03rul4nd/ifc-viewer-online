@@ -76,7 +76,7 @@ import { readStationParts, type StationPart } from './station-levels'
 import { parkingAccessFeatures, straightenMouths, resolveParkingAccess } from './parking-access'
 import { handrailSides, stairRampM } from './stair-flight'
 import type { Infra } from './infra-tags'
-import { infraFeature, infraQueryParts } from './infra-features'
+import { infraFeature, infraNodeParts, infraWayParts } from './infra-features'
 
 export type FeatureKind =
   | 'building' | 'water' | 'green' | 'sand' | 'rock' | 'tree' | 'bridge' | 'road' | 'rail'
@@ -2836,8 +2836,9 @@ export function buildFeaturesQuery(
       // Trimmed from 0.30 to pay for the barriers below, and to 0.23 for the
       // flood's hydrology group: the densest park box measured (Ciutadella)
       // holds ~240 ground-cover polygons in 0.7 km², far inside this share of a
-      // 1.4 km box at any realistic element cap. A hundredth went to stations.
-      Math.round(maxElements * 0.22),
+      // 1.4 km box at any realistic element cap. A hundredth went to stations, two to
+      // power lines and dams: 766 of the 1200 is the most in the 63 boxes measured.
+      Math.round(maxElements * 0.2),
     ],
     [area('["railway"="platform"]'), Math.round(maxElements * 0.02)],
     // THE WATERFRONT. None of this was ever requested, and at a harbour that is
@@ -2905,7 +2906,9 @@ export function buildFeaturesQuery(
     // map draws none of them, so this costs nothing it shows.
     [hydrologyQueryParts(b), Math.round(maxElements * 0.02)],
     // Power lines and their supports, substations, turbines, masts, pipes (infra-tags).
-    [infraQueryParts(b), Math.round(maxElements * 0.1)],
+    // 75 ways and 117 nodes are the most in one box measured.
+    [infraWayParts(b), Math.round(maxElements * 0.02)],
+    [infraNodeParts(b), Math.round(maxElements * 0.08)],
   ]
 
   // Pistes and lifts of a ski area, from a whole valley side (ski-context). In a

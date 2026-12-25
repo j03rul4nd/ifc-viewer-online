@@ -43,10 +43,13 @@ export function infraFeature(el: El): { feature: OsmFeature; alone: boolean } | 
  * What of it the one query asks for. Lines and their supports first: 40 to 300 of them
  * where there are any, none in most of a city.
  */
-export function infraQueryParts(b: string): string {
+export function infraWayParts(b: string): string {
   return `way["power"~"^(line|minor_line|substation|transformer|portal)$"](${b});relation["power"="substation"](${b});`
-    + `node["power"~"^(tower|pole|portal|transformer)$"](${b});node["power"="generator"]["generator:source"="wind"](${b});`
     + `way["power"~"^(generator|plant)$"]["generator:source"="solar"](${b});way["power"="plant"]["plant:source"="solar"](${b});`
-    + `node["man_made"~"^(mast|tower|communications_tower|chimney|water_tower|storage_tank|silo)$"](${b});`
     + `way["man_made"~"^(pipeline|dam)$"](${b});`
+}
+
+export function infraNodeParts(b: string): string {
+  return `node["power"~"^(tower|pole|portal|transformer)$"](${b});node["power"="generator"]["generator:source"="wind"](${b});`
+    + `node["man_made"~"^(mast|tower|communications_tower|chimney|water_tower|storage_tank|silo)$"](${b});`
 }
