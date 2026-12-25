@@ -1783,7 +1783,7 @@ const WALL_FROM_M = 0.12
 const EDGING_TONE: [number, number, number] = [0.52, 0.51, 0.48]
 const COURT_LINE_TONE: [number, number, number] = [0.72, 0.72, 0.70]
 /** The ground of a bay kept for disabled people. */
-const BLUE_BAY_TONE: [number, number, number] = [0.06, 0.16, 0.42]
+const BLUE_BAY_TONE: [number, number, number] = [0.12, 0.34, 0.8]
 /** Where the kerb comes down for a crossing: the paler, ribbed slab. */
 const DROPPED_KERB_TONE: [number, number, number] = [0.62, 0.56, 0.47]
 /** How far a street surface may stand off the ground it lies on, metres. */
