@@ -144,7 +144,7 @@ export function isLocalTraffic(
  * `before_send` sees events only. The SDK also asks for feature flags, with the first
  * address and referrer of the visit, and no option covers that: every request that is not
  * an event passes through this method of the SDK, so it is cleaned here, before it is
- * packed. analytics-requests.test.ts fails if a new version of the SDK sends another way.
+ * packed. analytics-share-requests.test.ts fails if a new version of the SDK sends another way.
  */
 function cleanSdkRequests(): void {
   type Options = { url: string; data?: unknown }
