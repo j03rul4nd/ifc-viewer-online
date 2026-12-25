@@ -312,13 +312,16 @@ function copyWebIfcWasm() {
 }
 
 /**
- * Serve three's Draco and KTX2 decoders from `/decoders/`.
+ * Serve three's Draco and KTX2 decoders, and the reader of iPhone photos, from `/decoders/`.
  *
  * Both are a JS wrapper plus a sibling .wasm that the wrapper fetches by
  * relative path, so they cannot be bundled — the relationship between the two
  * files is the whole mechanism. Copying them out of the installed `three` keeps
  * them pinned to the version actually in use, rather than to a CDN that will one
  * day serve a build that does not match.
+ *
+ * libheif is LGPL-3.0: its two files go out as they come in its package, apart
+ * from our bundles, with their licence beside them (and public/decoders/heif/NOTICE.txt).
  *
  * Both hooks are needed. `writeBundle` covers production; `configureServer`
  * covers dev, where nothing has been written to disk and a request for
@@ -332,8 +335,10 @@ function copyThreeDecoders() {
       files: ['draco_wasm_wrapper.js', 'draco_decoder.wasm'] },
     { url: 'basis', from: 'node_modules/three/examples/jsm/libs/basis',
       files: ['basis_transcoder.js', 'basis_transcoder.wasm'] },
+    { url: 'heif', from: 'node_modules/libheif-js/libheif-wasm', whole: true,
+      files: ['libheif.js', 'libheif.wasm', 'LICENSE'], as: { LICENSE: 'LICENSE.txt' } as Record<string, string> },
   ]
-  const MIME: Record<string, string> = { '.js': 'text/javascript', '.wasm': 'application/wasm' }
+  const MIME: Record<string, string> = { '.js': 'text/javascript', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8' }
 
   return {
     name: 'copy-three-decoders',
@@ -344,18 +349,20 @@ function copyThreeDecoders() {
         mkdirSync(dst, { recursive: true })
         for (const file of set.files) {
           const srcPath = path.join(src, file)
-          if (existsSync(srcPath)) copyFileSync(srcPath, path.join(dst, file))
+          if (existsSync(srcPath)) copyFileSync(srcPath, path.join(dst, set.as?.[file] ?? file))
+          // Never without its licence, and never half of it.
+          else if (set.whole) throw new Error(`copy-three-decoders: ${srcPath} missing — run npm ci`)
         }
       }
     },
     configureServer(server: { middlewares: { use: (fn: (req: { url?: string }, res: { setHeader: (k: string, v: string) => void; end: (b?: unknown) => void }, next: () => void) => void) => void } }) {
       server.middlewares.use((req, res, next) => {
         const url = (req.url ?? '').split('?')[0]
-        const m = /^\/decoders\/(draco|basis)\/([\w.]+)$/.exec(url)
+        const m = /^\/decoders\/(draco|basis|heif)\/([\w.]+)$/.exec(url)
         if (!m) { next(); return }
-        const set = SETS.find((x) => x.url === m[1])
-        if (!set || !set.files.includes(m[2])) { next(); return }
-        const file = path.resolve(__dirname, set.from, m[2])
+        const set = SETS.find((x) => x.url === m[1]), name = set?.files.find((f) => (set.as?.[f] ?? f) === m[2])
+        if (!set || !name) { next(); return }
+        const file = path.resolve(__dirname, set.from, name)
         if (!existsSync(file)) { next(); return }
         res.setHeader('Content-Type', MIME[path.extname(m[2])] ?? 'application/octet-stream')
         res.end(readFileSync(file))

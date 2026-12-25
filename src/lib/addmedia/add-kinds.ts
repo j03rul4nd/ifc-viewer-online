@@ -2,8 +2,8 @@
 // Pure. The mobile "Add" sheet lists one row per kind; each row opens a file
 // picker with the accept/capture attributes that make iOS show the right
 // source (Photos, camera, Files). A picked file is then classified so the sheet
-// can explain a problem (HEIC on a browser that cannot show it, an iPhone HEVC
-// .mov on Chrome) instead of failing silently later.
+// can explain a problem (an iPhone HEVC .mov on Chrome) instead of failing
+// silently later. HEIC photos open everywhere: lib/photos/heic.
 
 export type AddKind = 'photo' | 'video' | 'drone' | 'pointcloud' | 'splat' | 'colmap' | 'ifc'
 
@@ -65,45 +65,32 @@ export function classifyAddFile(file: { name: string; type?: string }): FileClas
   return 'other'
 }
 
-export function isHeicFile(file: { name: string; type?: string }): boolean {
-  const e = ext(file.name)
-  const mime = (file.type ?? '').toLowerCase()
-  return e === '.heic' || e === '.heif' || mime === 'image/heic' || mime === 'image/heif'
-}
-
 /** A QuickTime clip (iPhone default). Often HEVC inside, which only Safari decodes. */
 export function isQuickTimeFile(file: { name: string; type?: string }): boolean {
   return ext(file.name) === '.mov' || (file.type ?? '').toLowerCase() === 'video/quicktime'
 }
 
-export type CompatIssue = 'heic-unsupported' | 'hevc-maybe' | null
+export type CompatIssue = 'hevc-maybe' | null
 
 /**
- * Can this browser show the file as-is? `canHeic`/`canHevc` come from feature
- * probes (see probeMediaSupport); kept as inputs so the rule is testable.
+ * Can this browser show the file as-is? `canHevc` comes from a feature
+ * probe (see probeMediaSupport); kept as inputs so the rule is testable.
  */
 export function compatIssue(
   file: { name: string; type?: string },
-  support: { canHeic: boolean; canHevc: boolean },
+  support: { canHevc: boolean },
 ): CompatIssue {
-  if (isHeicFile(file) && !support.canHeic) return 'heic-unsupported'
   if (isQuickTimeFile(file) && !support.canHevc) return 'hevc-maybe'
   return null
 }
 
-/** Browser probes. Safari decodes HEIC images and HEVC video natively; Chrome/Firefox mostly do not. */
-export function probeMediaSupport(): { canHeic: boolean; canHevc: boolean } {
-  if (typeof document === 'undefined') return { canHeic: false, canHevc: false }
-  let canHevc = false
+/** Safari plays HEVC video; Chrome and Firefox mostly do not. */
+export function probeMediaSupport(): { canHevc: boolean } {
+  if (typeof document === 'undefined') return { canHevc: false }
   try {
     const v = document.createElement('video')
-    canHevc = v.canPlayType('video/mp4; codecs="hvc1"') !== '' || v.canPlayType('video/quicktime; codecs="hvc1"') !== ''
-  } catch { /* no video element */ }
-  // WebKit is the engine that shows HEIC; there is no synchronous probe.
-  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
-  const webkit = /AppleWebKit/.test(ua) && !/Chrome|Chromium|CriOS|Edg|Firefox|FxiOS/.test(ua)
-  const ios = /iPhone|iPad|iPod/.test(ua)
-  return { canHeic: webkit || ios, canHevc }
+    return { canHevc: v.canPlayType('video/mp4; codecs="hvc1"') !== '' || v.canPlayType('video/quicktime; codecs="hvc1"') !== '' }
+  } catch { return { canHevc: false } }
 }
 
 export interface AddPlan {
@@ -117,13 +104,12 @@ export interface AddPlan {
 }
 
 /** Split a pick from one sheet row into what goes where. */
-export function planAdd(kind: AddKind, files: readonly File[], support: { canHeic: boolean; canHevc: boolean }): AddPlan {
+export function planAdd(kind: AddKind, files: readonly File[], support: { canHevc: boolean }): AddPlan {
   const out: AddPlan = { route: [], droneVideos: [], sidecars: [], issues: [] }
   for (const f of files) {
     const c = classifyAddFile(f)
     const issue = compatIssue(f, support)
     if (issue) out.issues.push({ file: f.name, issue })
-    if (issue === 'heic-unsupported') continue
     if (c === 'srt') { out.sidecars.push(f); continue }
     if (c === 'video' && (kind === 'drone' || out.sidecars.length > 0 || files.some((g) => classifyAddFile(g) === 'srt'))) {
       out.droneVideos.push(f)

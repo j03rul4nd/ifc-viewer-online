@@ -5,6 +5,7 @@
 // next to the picture, never inside it: a PDF or a shared copy carries neither.
 
 import { readPhotoFile, saysNothing } from '../evidence/meta'
+import { heicTo, needsReader } from '../photos/heic'
 import { newPhotoId, savePhoto } from './snag-store'
 
 export const PHOTO_MAX_SIDE = 1600
@@ -21,6 +22,7 @@ export function fitWithin(width: number, height: number, max = PHOTO_MAX_SIDE): 
 export interface CompressedPhoto { blob: Blob; width: number; height: number }
 
 export async function compressPhoto(file: Blob, max = PHOTO_MAX_SIDE, quality = PHOTO_QUALITY): Promise<CompressedPhoto> {
+  if (await needsReader(file)) { const { out: [blob], full } = await heicTo(file, [{ px: max, quality }]); return { blob, ...fitWithin(full.width, full.height, max) } }
   const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' } as ImageBitmapOptions)
   try {
     const { width, height } = fitWithin(bitmap.width, bitmap.height, max)

@@ -13,7 +13,7 @@
     "ifc": "Model IFC"
   },
   "hints": {
-    "photo": "Des de Fotos, Arxius o la càmera. Funciona l'HEIC de l'iPhone.",
+    "photo": "Des de Fotos, Arxius o la càmera. També les de l'iPhone.",
     "video": "MP4 o MOV de l'iPhone. Es reprodueix en una pantalla a l'escena.",
     "drone": "Afegeix també el fitxer .SRT del dron i situem el vol al mapa.",
     "pointcloud": "Escanejos làser: E57, LAS, LAZ, COPC, PLY.",
@@ -27,7 +27,6 @@
   },
   "problem": {
     "title": "Alguns fitxers necessiten un altre format",
-    "heic-unsupported": "{{file}}: aquest navegador no mostra fotos HEIC de l'iPhone. A l'iPhone, Safari les obre; en altres, exporta-la com a JPEG (Fotos → Comparteix → Opcions → Més compatible).",
     "hevc-maybe": "{{file}}: els MOV de l'iPhone solen ser HEVC, que només reprodueix Safari. Si queda en negre, tria Càmera → Formats → Més compatible, o exporta'l com a MP4."
   },
   "drone": {

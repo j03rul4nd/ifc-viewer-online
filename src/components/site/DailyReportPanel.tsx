@@ -14,6 +14,7 @@ import { deleteDailyReport, loadDailyReports, saveDailyReport } from '../../lib/
 import { buildDailyReportPdf, type DailyReportLabels } from '../../lib/site/site-records-pdf'
 import { loadProgress } from '../../lib/site/progress-store'
 import { deletePhoto, loadPhoto, loadSnags } from '../../lib/site/snag-store'
+import { acceptFor } from '../../lib/photos/heic'
 import { keepPhoto } from '../../lib/site/photo'
 import Thumb from './PhotoThumb'
 import { canvasTextRasterizer } from '../../lib/site/pdf-text-raster'
@@ -194,7 +195,7 @@ export default function DailyReportPanel({ projectKey }: Props) {
 
       <div className="flex flex-col gap-1.5">
         <label className={`${btn} inline-flex w-fit cursor-pointer items-center`}>{dt('addPhoto')}
-          <input type="file" accept="image/*" capture="environment" multiple className="hidden" disabled={busy}
+          <input type="file" accept={acceptFor('gallery')} capture="environment" multiple className="hidden" disabled={busy}
             onChange={(e) => { void addPhotos(e.target.files); e.target.value = '' }} />
         </label>
         {report.photoIds.length > 0 && (

@@ -10,7 +10,7 @@ export type AddSheetState =
   | { step: 'menu' }
   | { step: 'picking'; kind: AddKind }
   | { step: 'drone'; video: string; track: TrackPoint[] | null; placed: boolean }
-  | { step: 'problem'; kind: AddKind; issues: { file: string; issue: 'heic-unsupported' | 'hevc-maybe' }[] }
+  | { step: 'problem'; kind: AddKind; issues: { file: string; issue: 'hevc-maybe' }[] }
 
 export type AddSheetAction =
   | { type: 'open' }
@@ -19,7 +19,7 @@ export type AddSheetAction =
   | { type: 'cancelPick' }
   | { type: 'added' }
   | { type: 'drone'; video: string; track: TrackPoint[] | null; placed: boolean }
-  | { type: 'problem'; kind: AddKind; issues: { file: string; issue: 'heic-unsupported' | 'hevc-maybe' }[] }
+  | { type: 'problem'; kind: AddKind; issues: { file: string; issue: 'hevc-maybe' }[] }
   | { type: 'back' }
 
 export function addSheetReducer(state: AddSheetState, action: AddSheetAction): AddSheetState {

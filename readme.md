@@ -403,6 +403,8 @@ See [ifcvieweronline.eu/pricing/](https://www.ifcvieweronline.eu/pricing/).
 
 The code in this repository is [MIT](LICENSE): fork it, self-host it, use it commercially.
 
+To open iPhone photos where the browser does not, it brings [libheif](https://github.com/strukturag/libheif) and [libde265](https://github.com/strukturag/libde265), which are LGPL-3.0. They are served as separate files, unchanged, with [their notice](public/decoders/heif/NOTICE.txt).
+
 ---
 
 ## Author

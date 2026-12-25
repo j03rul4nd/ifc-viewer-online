@@ -63,7 +63,7 @@ import SharedReportView, { decodeReportHash } from './components/SharedReportVie
 import VerifyCertificateView from './components/VerifyCertificateView'
 import WelcomeView from './components/WelcomeView'
 import type { Placing } from './lib/evidence/fit'
-import { togetherIn } from './lib/workspace/together-url'
+import { hasProjects, togetherIn } from './lib/workspace/together-url'
 import { isPricingPreview } from './lib/pricing/pricing-preview'
 import { isWorkspaceOpen } from './lib/pricing/door'
 import DashboardView from './components/dashboard/DashboardView'
@@ -146,7 +146,7 @@ import DemoGallery from './components/DemoGallery'
 import MobileBottomNav from './components/MobileBottomNav'
 import AddSheet from './components/mobile/AddSheet'
 import { useAddMediaStore } from './stores/addMediaStore'
-import { readSharedFiles } from './lib/addmedia/share-target'
+import { readSharedFiles, sharedArePhotos } from './lib/addmedia/share-target'
 import DualScreenPane, { DualScreenOffer } from './components/dual/DualScreenPane'
 import { useDualLayout } from './hooks/useDualLayout'
 import { useDualScreenStore } from './stores/dualScreenStore'
@@ -2907,7 +2907,14 @@ export default function App() {
     return useAddMediaStore.subscribe((st, prev) => { if (st.pending !== prev.pending && st.pending.length > 0) drain() })
   }, [routeDroppedFiles])
   useEffect(() => {
-    void readSharedFiles().then((files) => { if (files.length > 0) useAddMediaStore.getState().request(files) })
+    // The workspace has this page behind it, and takes them itself.
+    if (/\/workspace(\/|$)/.test(window.location.pathname)) return
+    void (async () => {
+      // Photos shared from the gallery, for who has projects: the workspace asks which one they are from.
+      if (hasProjects() && await sharedArePhotos()) { window.location.replace(`${import.meta.env.BASE_URL ?? '/'}workspace${window.location.search}`); return }
+      const files = await readSharedFiles()
+      if (files.length > 0) useAddMediaStore.getState().request(files)
+    })()
   }, [])
   /**
    * A short, quiet confirmation once a dropped scan has fully landed: its name

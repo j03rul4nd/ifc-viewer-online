@@ -1,6 +1,9 @@
 // ─── The smaller copies of a photo ───────────────────────────────────────────
 // One to look at and one for the lists. In workers, several at once; in the page
-// where a browser cannot do it there.
+// where a browser cannot do it there. What this browser does not open, as a HEIC
+// in most of them, is drawn by the reader of lib/photos/heic.
+
+import { browserIsBlind, heicTo, isHeicFile, NoPicture, type Trouble } from '../photos/heic'
 
 export interface Copies { work: Blob; thumb: Blob }
 export const SIZES = { work: { px: 2048, quality: 0.85 }, thumb: { px: 320, quality: 0.78 } } as const
@@ -30,8 +33,12 @@ export function lanes(): number {
   return Math.max(1, Math.min(4, Math.floor((n.hardwareConcurrency ?? 2) / 2), n.deviceMemory && n.deviceMemory < 4 ? 2 : 4))
 }
 
-/** One photo after another. `null`: this browser cannot draw it. */
-export function copier(): { copy(file: Blob): Promise<Copies | null>; end(): void } {
+/** Why there is no picture. `cannot`: it is of a kind that nothing here opens, or it is damaged: the browser does not say which. */
+export type NoCopy = Trouble | 'cannot' | 'stopped'
+export const LIST = [SIZES.work, SIZES.thumb] as const
+
+/** One photo after another. */
+export function copier(): { copy(file: Blob, o?: { step?: (part: number) => void; stop?: AbortSignal }): Promise<Copies | NoCopy>; end(): void } {
   let worker: Worker | null = null, broken = typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined', n = 0
   const end = (): void => { worker?.terminate(); worker = null }
   const there = (file: Blob): Promise<Copies | null | 'broken'> => new Promise((res) => {
@@ -43,9 +50,15 @@ export function copier(): { copy(file: Blob): Promise<Copies | null>; end(): voi
     worker.postMessage({ n: mine, file })
   })
   return {
-    async copy(file) {
-      if (!broken) { const r = await there(file); if (r !== 'broken') return r; broken = true; end() }
-      return inPage(file)
+    async copy(file, o = {}) {
+      const heic = await isHeicFile(file)
+      if (!heic || !browserIsBlind()) {
+        let r: Copies | null | 'broken' = broken ? 'broken' : await there(file)
+        if (r === 'broken') { if (!broken) { broken = true; end() } r = await inPage(file) }
+        if (r) return r
+        if (!heic) return 'cannot'
+      }
+      try { const { out: [work, thumb] } = await heicTo(file, LIST, o); return { work, thumb } } catch (e) { return e instanceof NoPicture ? e.why : 'damaged' }
     },
     end,
   }

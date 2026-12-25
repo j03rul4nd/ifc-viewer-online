@@ -15,6 +15,7 @@ import { onLineDone, session, useLines, type Line } from './session'
 import { watchCuts } from './cut'
 import { isSiteOn } from '../../../../lib/evidence/flag'
 import { filesFrom, hasFiles } from './drop'
+import { readSharedFiles } from '../../../../lib/addmedia/share-target'
 import { takeHeld } from './early'
 import { atWork, roundPath } from './view'
 import { reviewFromPath } from './review/place'
@@ -67,6 +68,8 @@ function useDropAnywhere(give: ViewerSet['drop'], onStray: (files: File[]) => vo
     const leave = (e: DragEvent): void => { if (!e.relatedTarget) end() }
     // A zone may keep its drop to itself: the sign goes away in any case.
     takeHeld((files, at) => take(files, projectOpen(at)))
+    // Shared from another app of the phone.
+    void readSharedFiles().then((files) => { if (files.length) take(files) })
     addEventListener('drop', end, true)
     addEventListener('dragenter', drag); addEventListener('dragover', drag); addEventListener('drop', drop); addEventListener('dragleave', leave)
     return () => {

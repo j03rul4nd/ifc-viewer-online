@@ -115,6 +115,10 @@ export async function addProofs(list: readonly Proof[], /** Whoever adds many sa
   return ok ? value : null
 }
 
+/** Whoever is waiting for the picture of one photo: it comes seconds after its record, and the page is not read again for each one. */
+const hoping = new Map<string, Set<() => void>>()
+export function onPicture(id: string, f: () => void): () => void { const s = hoping.get(id) ?? new Set(); s.add(f); hoping.set(id, s); return () => { s.delete(f); if (!s.size && hoping.get(id) === s) hoping.delete(id) } }
+
 /** The picture and what the record says of it, together or none. False = there is no room. */
 export async function keepFile(projectId: string, id: string, files: Partial<Record<Size, Blob>>): Promise<boolean> {
   const { ok } = await run([PROOFS, FILES], 'readwrite', (os, _out, stop) => {
@@ -125,6 +129,7 @@ export async function keepFile(projectId: string, id: string, files: Partial<Rec
       s.put({ ...g.result, kept: { work: g.result.kept.work || !!files.work, original: g.result.kept.original || !!files.original } }, keyOf(projectId, id))
     }
   })
+  if (ok && (files.work || files.thumb)) hoping.get(id)?.forEach((f) => f())
   return ok
 }
 

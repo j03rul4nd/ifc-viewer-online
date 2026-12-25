@@ -5,6 +5,7 @@
 
 import { lateOf, type Late } from './arrive'
 import { segmentsOf } from '../drawing/align'
+import { heicTo, needsReader, NoPicture } from '../photos/heic'
 import { DrawingImportError, importDrawingFile, readPdfVectors, renderPdfPage } from '../drawing/import-file'
 import { loadPdfJs } from '../drawing/pdfjs'
 import type { Reading } from './meta'
@@ -34,7 +35,7 @@ export interface Paper {
   scan?: ScanFacts & { walls: Float32Array; ground: Float32Array }
 }
 export type NoPaper = 'dwg' | 'password' | 'broken' | 'not-one' | 'no-room' | 'gone' | /** A scan with nothing flat that has walls over it. */ 'no-floor' | 'big-scan' | /** What reads it is not here yet, and there is no network to bring it; or there is now, and the page has to be loaded again. */ Late
-export const isPaperFile = (f: Pick<File, 'name' | 'type'>): boolean => isScanFile(f) || /\.(pdf|png|jpe?g|webp|svg|dxf|dwg)$/i.test(f.name) || /^(application\/pdf|image\/(png|jpeg|webp|svg\+xml))$/.test(f.type)
+export const isPaperFile = (f: Pick<File, 'name' | 'type'>): boolean => isScanFile(f) || /\.(pdf|png|jpe?g|webp|svg|dxf|dwg|hei[cf])$/i.test(f.name) || /^(application\/pdf|image\/(png|jpeg|webp|hei[cf]|svg\+xml))$/.test(f.type)
 
 const SIDE = 4096, MM_PER_POINT = 25.4 / 72
 /** More lines than these make the page heavy: then there is only the picture. */
@@ -77,6 +78,8 @@ async function read(b: Blob, name: string, page: number): Promise<Paper | NoPape
       return { url: p.url, ink: true, tall: p.height / p.width, pages: p.pageCount, lines: segs.length > MOST_LINES ? new Float32Array(0) : flat(segs, 0, p.height, p.width), mm: p.width * MM_PER_POINT, metres: null }
     }
     if (svg || /^(.PNG\r\n|\xff\xd8\xff|RIFF....WEBP)/s.test(head)) return { ...await picture(b, svg), ink: svg, pages: 1, mm: null, metres: null }
+    // A plan photographed with an iPhone.
+    if (head.slice(4, 8) === 'ftyp') { const { out: [seen] } = await needsReader(b) ? await heicTo(b, [{ px: SIDE, quality: 0.92 }]) : { out: [b] }; return { ...await picture(seen, false), ink: false, pages: 1, mm: null, metres: null } }
     const { input } = await importDrawingFile(new File([b], name)), segs = segmentsOf(input.entities)
     if (!segs.length) return 'not-one'
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
@@ -85,6 +88,7 @@ async function read(b: Blob, name: string, page: number): Promise<Paper | NoPape
     return { url: null, ink: false, tall: (y1 - y0) / w, pages: 1, lines: flat(segs, x0, y1, w), mm: null, metres: input.metresPerUnit ? w * input.metresPerUnit : null }
   } catch (e) {
     const late = lateOf(e); if (late) return late
+    if (e instanceof NoPicture) return e.why === 'reader' ? 'no-net' : 'broken'
     return e instanceof DrawingImportError ? (e.code === 'dwg' ? 'dwg' : e.code === 'pdfPassword' ? 'password' : e.code === 'pdfBroken' ? 'broken' : 'not-one') : 'broken'
   }
 }

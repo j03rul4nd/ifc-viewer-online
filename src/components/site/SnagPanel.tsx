@@ -12,6 +12,7 @@ import {
 } from '../../lib/site/snags'
 import { deleteSnag, loadPhoto, loadSnags, onSnagSaved, saveSnag } from '../../lib/site/snag-store'
 import { canvasTextRasterizer } from '../../lib/site/pdf-text-raster'
+import { acceptFor } from '../../lib/photos/heic'
 import { keepPhoto } from '../../lib/site/photo'
 import { buildSnagReportPdf, type ReportLabels, type ReportPhoto } from '../../lib/site/snag-report'
 import { useSiteStore } from '../../stores/siteStore'
@@ -187,7 +188,7 @@ export function SnagPanel({ projectKey = 'default', selection, onFocusLocation, 
           {form.photoIds.map((id) => <Thumb key={id} project={projectKey} id={id} onRemove={() => setForm({ ...form, photoIds: form.photoIds.filter((p) => p !== id) })} />)}
           <label className="cursor-pointer rounded border border-dashed border-white/25 px-2 py-4 text-xs">
             {t('addPhoto')}
-            <input type="file" accept="image/*" capture="environment" multiple className="hidden" disabled={busy} onChange={(e) => { void addPhotos(e.target.files); e.target.value = '' }} />
+            <input type="file" accept={acceptFor('gallery')} capture="environment" multiple className="hidden" disabled={busy} onChange={(e) => { void addPhotos(e.target.files); e.target.value = '' }} />
           </label>
         </div>
         {error && <p className="text-xs text-red-400">{error}</p>}
