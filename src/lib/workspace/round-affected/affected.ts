@@ -11,6 +11,8 @@ import { depthOf, solidOf, type Solid } from '../round-clash/depth'
 import { byDesign, type Tested } from '../round-clash/design'
 import type { ReadFile } from '../round-clash/read'
 import type { ClashElement } from '../round-clash/types'
+import { placedFile } from '../round-clash/place'
+import { turnOf, turnSaid, type Point, type Turn } from '../round/turn'
 import { goesThrough } from './hole'
 import { pairUp } from './pairs'
 import { endsOf } from '../round-clash/pairs'
@@ -35,8 +37,18 @@ const FAR = 20
 /** More names than these say nothing more. */
 const MAX_STILL = 5
 
-export function measure({ d: own, stream, now, old }: Arrived, others: readonly OtherSide[], onProgress: (f: number) => void = () => {}, /** What open issues say that was lost: looked at one by one, whatever changed. */ waiting: readonly Lost[] = []): Measured {
-  const { pairs, whole, slip: back, nowBox, oldBox } = pairUp(old, now)
+/** Said by the middle of the corners of each piece, that turns with it as its box does not. */
+function turnBetween(old: ReadFile, now: ReadFile): Turn | null {
+  const middle = (f: ReadFile, i: number): Point => { const n = (f.offsets[i + 1] - f.offsets[i]) / 3, s = [0, 0, 0]; for (let q = f.offsets[i]; q < f.offsets[i + 1]; q += 3) for (let k = 0; k < 3; k++) s[k] += f.positions[q + k] / n; return [s[0] + f.origins[i * 3], -(s[2] + f.origins[i * 3 + 2]), s[1] + f.origins[i * 3 + 1]] }
+  const size = (f: ReadFile, i: number): number => f.offsets[i + 1] - f.offsets[i], at = new Map<string, number>(); now.elements.forEach((e, j) => { if (e.g) at.set(e.g, at.has(e.g) ? -1 : j) })
+  return turnOf(old.elements.flatMap((e, i) => { const j = (e.g && at.get(e.g)) as number | undefined; return j !== undefined && j >= 0 && size(old, i) > 0 && size(old, i) === size(now, j) ? [[middle(old, i), middle(now, j)] as const] : [] }))
+}
+
+export function measure({ d: own, stream, now, old: was0 }: Arrived, others: readonly OtherSide[], onProgress: (f: number) => void = () => {}, /** What open issues say that was lost: looked at one by one, whatever changed. */ waiting: readonly Lost[] = []): Measured {
+  // Exported with another north, it is taken there first: then its pieces are the same ones, with the same sides.
+  const turn = turnBetween(was0, now), old = turn ? placedFile({ ...was0, positions: was0.positions.slice() }, turn.p) : was0
+  const { pairs, whole: slid, slip: back, nowBox, oldBox } = pairUp(old, now)
+  const whole = turn ? { by: slid?.by ?? [0, 0, 0] as [number, number, number], n: turn.n } : slid
   // The version before, taken to where this one is: what is left is what changed besides.
   const before: ReadFile = back.some(Boolean) ? { ...old, origins: old.origins.map((v, i) => v + back[i % 3]) } : old
   const files = [{ d: own, stream, file: now }, { d: own, stream, file: before }, ...others]
@@ -150,7 +162,7 @@ export function measure({ d: own, stream, now, old }: Arrived, others: readonly 
   }
   const again = waiting.filter(has).map((l) => l.pair)
   onProgress(1)
-  return { ...(again.length ? { again } : {}), items, counts: [...counts.values()], ...(went.length <= MAX_WENT ? { went } : {}), changed: changed.length, ...(whole ? { whole: { by: [mm(back[0]), mm(-back[2]), mm(back[1])] as [number, number, number], n: whole.n } } : {}) }
+  return { ...(again.length ? { again } : {}), items, counts: [...counts.values()], ...(went.length <= MAX_WENT ? { went } : {}), changed: changed.length, ...(whole ? { whole: { by: [mm(back[0]), mm(-back[2]), mm(back[1])] as [number, number, number], n: whole.n, ...(turn ? { turn: turnSaid(turn) } : {}) } } : {}) }
 
   /** Metres the element that both had has moved. */
   function apart(o: number, w: number): number { return mm(Math.hypot(...[0, 1, 2].map((k) => (all[w].box[k] + all[w].box[k + 3] - all[o].box[k] - all[o].box[k + 3]) / 2))) }

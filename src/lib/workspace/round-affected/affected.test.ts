@@ -1,6 +1,7 @@
 // A wall of four boxes around a hole, and what goes through it, rests on it or crosses it.
 import { describe, expect, it } from 'vitest'
 import type { ReadElement, ReadFile } from '../round-clash/read'
+import { placedFile } from '../round-clash/place'
 import { cross } from '../round-clash/cross'
 import { measure, wayOf } from './affected'
 import { fitsOlder, type Affected, type Lost } from './types'
@@ -120,6 +121,11 @@ describe('the rest', () => {
   })
   it('a niche and a pipe beside the end of the wall are not a hole', () => {
     expect(said(look([wall()], [wall(0.2)], [pipe('beside', 6.12, 2)]))).toEqual(['beside none>cross wall'])
+  })
+  it('all of it turned: how much, the same sides as before, and only what changed besides', () => {
+    const many = (w: number): Thing[] => [...Array.from({ length: 9 }, (_, i) => other(`w${i}`, [i * 10, 0, 10 + (i % 3)], [4, 3, 0.2])), wall(w)], at = { dx: 0, dy: 0, dz: 0, turnDeg: 12, pivot: [3, 1] as [number, number] }
+    const turned = (w: number) => measure({ d: 0, stream: 'A', old: file(many(0)), now: placedFile(file(many(w)), at) }, [{ d: 1, stream: 'P', file: file([pipe('a', 60, 1)]) }])
+    expect(turned(0)).toMatchObject({ whole: { turn: 12, n: 10 }, changed: 0, items: [] }); expect(turned(0.2)).toMatchObject({ whole: { turn: 12, n: 9 }, changed: 1 })
   })
   it('all of it moved the same: one sentence, and only what changed besides', () => {
     const many = (dx: number, w: number): Thing[] => [...Array.from({ length: 9 }, (_, i) => other(`w${i}`, [dx + i * 10, 0, 10], [4, 3, 0.2])), wall(dx + w)]

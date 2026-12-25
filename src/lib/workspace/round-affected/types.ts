@@ -69,7 +69,7 @@ export interface Affected {
   /** Elements of this discipline that are not as they were. */
   changed: number
   /** Nearly all of it moved the same: metres, IFC axes. What is in `items` is what changed besides. */
-  whole?: { by: [number, number, number]; n: number }
+  whole?: { by: [number, number, number]; n: number; /** Degrees, anticlockwise seen from above, when it turned: that is what is said of it. */ turn?: number }
 }
 export const MAX_AFFECTED = 2000, MAX_WENT = 1000
 
