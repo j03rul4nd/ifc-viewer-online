@@ -278,6 +278,8 @@ import { fetchFileFromUrl } from './lib/fetch-ifc-url'
 import { useLoadingStore, jobForModel } from './stores/loadingStore'
 import { useSceneGroupStore } from './stores/sceneGroupStore'
 import { LoadingCenter, LoadingIndicator, FirstLoadCard } from './components/loading'
+import { undrawnLine } from './components/loading/undrawn-line'
+import { useAppEvent } from './hooks/useAppEvent'
 import { publishAggregateResult } from './lib/validator'
 import { queueValidation, getValidationQueueState, type QueuedValidationResult } from './lib/validation-queue'
 import { PRESET_VIEW } from './lib/camera-framing'
@@ -356,6 +358,7 @@ import { getStoredEntrySource } from './lib/attribution'
 import { runIds, cancelActiveIdsRuns, IdsCheckError } from './lib/ids/ids-runner'
 import { parseIds, IdsParseError } from './lib/ids/ids-parser'
 import { renderReasons } from './lib/ids/ids-engine-facets'
+import { withoutMore } from './lib/ids/ids-failures'
 import { useIdsStore } from './stores/idsStore'
 import { useRequirementsStore } from './stores/requirementsStore'
 import RequirementsBanner from './components/requirements/RequirementsBanner'
@@ -1939,12 +1942,22 @@ export default function App() {
       // Members of a batch are summarised once when the batch settles, so a
       // six-file federation does not stack six toasts.
       if (ctx.batchSize <= 1) {
-        toast(
-          fromCache
-            ? tToasts('model.loadedFromCache', { fileName: info.fileName, count: info.elementCount })
-            : tToasts('model.loaded', { fileName: info.fileName, count: info.elementCount }),
-          'success',
-        )
+        const loadedText = fromCache
+          ? tToasts('model.loadedFromCache', { fileName: info.fileName, count: info.elementCount })
+          : tToasts('model.loaded', { fileName: info.fileName, count: info.elementCount })
+        // Elements the 3D leaves out: one more line on this same toast, with the
+        // way to their list in the Loading Center. Same surfaces as every other
+        // word to the user; elsewhere, and in a batch, the row alone says it.
+        const undrawn = largeFileDoorOkRef.current
+          ? getLoadManager().getSnapshot().jobs.find((j) => j.id === ctx.jobId)?.metrics.undrawn
+          : undefined
+        const undrawnText = undrawn ? undrawnLine(undrawn, i18n.getFixedT(null, 'loading')) : null
+        if (undrawnText) {
+          toast(`${loadedText}. ${undrawnText}`, 'success', {
+            duration: 9000,
+            action: { label: i18n.t('loading:undrawn.show'), run: () => useLoadingStore.getState().openCenter(ctx.jobId) },
+          })
+        } else toast(loadedText, 'success')
       }
       // `?validate` (default on) means "validate after load" — the Health Score
       // the landing promises. The old loader captured `validation.run` when the
@@ -3177,6 +3190,11 @@ export default function App() {
     })
   }, [elementFocus, tToasts])
 
+  useAppEvent('element:reveal', ({ modelId, expressId }) => {
+    elementFocus.selectElement(expressId, modelId)
+    handleRevealInTree(expressId, modelId)
+  })
+
   // ── Activate a specific model in both store and viewer ───────────────────
   const handleSetActiveModel = useCallback((id: string): void => {
     setSceneActiveModel(id)
@@ -3936,7 +3954,7 @@ export default function App() {
             const t0 = performance.now()
             let result
             try {
-              ({ result } = await runIds(doc, buffer))
+              ({ result } = await runIds(doc, buffer, { fullList: true }))
             } catch (err) {
               // Keep the store consistent — v1 left it stuck in 'running'.
               useIdsStore.getState().setError(
@@ -3952,7 +3970,7 @@ export default function App() {
             // The structured codes ride along additively as reasonCodes.
             return {
               ...result,
-              specs: result.specs.map((s) => ({
+              specs: withoutMore(result).specs.map((s) => ({
                 ...s,
                 failures: s.failures.map((f) => ({ ...f, reasons: renderReasons(f.reasons), reasonCodes: f.reasons })),
               })),
@@ -3980,7 +3998,7 @@ export default function App() {
             const t0 = performance.now()
             let result
             try {
-              ({ result } = await runIds(doc, buffer))
+              ({ result } = await runIds(doc, buffer, { fullList: true }))
             } catch (err) {
               useIdsStore.getState().setError(
                 err instanceof IdsCheckError ? err.code : 'unknown',
@@ -3994,7 +4012,7 @@ export default function App() {
             // Same frozen SDK wire shape as check-ids.
             return {
               ...result,
-              specs: result.specs.map((s) => ({
+              specs: withoutMore(result).specs.map((s) => ({
                 ...s,
                 failures: s.failures.map((f) => ({ ...f, reasons: renderReasons(f.reasons), reasonCodes: f.reasons })),
               })),

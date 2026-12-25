@@ -768,7 +768,7 @@
     "ctaTitle": "Valide o seu próprio modelo IFC",
     "ctaText": "Grátis · Sem envio · Sem conta · {{rules}} regras de validação · Em qualquer navegador",
     "ctaButton": "Abrir o visualizador IFC",
-    "privacyNote": "O ficheiro IFC nunca saiu do navegador de quem o enviou. Só se partilha este relatório.",
+    "privacyNote": "A partilha deste relatório não carregou o ficheiro IFC. Só se partilha este relatório.",
     "privacyPolicy": "Política de privacidade"
   },
   "screen": {

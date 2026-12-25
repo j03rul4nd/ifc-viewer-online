@@ -235,6 +235,16 @@ export interface CacheEntry {
    * revision is a miss: those fragments lack data the converter now keeps.
    */
   converter?: number
+  /** Elements the conversion left out of the 3D. Absent when there are none. */
+  undrawn?: UndrawnElements
+}
+
+/** Elements with a shape in the file that are not in the 3D (expressIds). */
+export interface UndrawnElements {
+  /** The converter makes nothing of their shape. */
+  unsupported: number[]
+  /** Their position would be read wrong, so they are not shown (linear-placement-check). */
+  misplaced: number[]
 }
 
 // ── Validation ────────────────────────────────────────────────────────────────

@@ -157,7 +157,7 @@ describe('pictures of the generated landings', () => {
     }
   })
 
-  it('each .jpg carries its rights and says whether it is a screen capture or a drawing', () => {
+  it('each .jpg carries its rights and says it is a screen capture, or a render when it is one', () => {
     const seen = new Set<string>()
     for (const l of LANDINGS) for (const p of l.pictures) {
       if (seen.has(p.file)) continue
@@ -175,7 +175,7 @@ describe('pictures of the generated landings', () => {
       expect([w, h], p.file).toEqual([p.width, p.height])
       const xmp = readXmp(file) ?? ''
       expect(xmp, p.file).toContain('IFC Viewer Online')
-      expect(xmp, p.file).toContain(p.render ? 'digitalCreation' : 'screenCapture')
+      expect(xmp, p.file).toContain(((p as { render?: boolean }).render || (SHARED as Record<string, { render?: boolean }>)[p.file]?.render) ? 'digitalCreation' : 'screenCapture')
       expect(xmp, p.file).toContain(`${SITE}/terms/`)
     }
     expect(seen.size).toBe(60 + Object.keys(SHARED).length)

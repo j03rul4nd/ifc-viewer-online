@@ -104,6 +104,7 @@ import {
   IFCMARINEFACILITY,
   IFCMARINEPART,
   IFCALIGNMENT,
+  IFCREFERENT,
   IFCCAISSONFOUNDATION,
   IFCMOORINGDEVICE,
   IFCNAVIGATIONELEMENT,
@@ -325,6 +326,8 @@ interface SpatialIndex {
   containerElements: Map<number, number[]>
   /** child expressId → host expressId (from IfcRelNests: ports, nested fittings) */
   nestParent: Map<number, number>
+  /** host expressId → its nested IfcReferent (stations along an alignment) */
+  nestedReferents: Map<number, number[]>
   /** element expressId → structures it is referenced in (IfcRelReferencedInSpatialStructure) */
   referenced: Map<number, number[]>
   /** occurrence expressId → its IfcTypeObject (IfcRelDefinesByType) */
@@ -348,6 +351,7 @@ function buildSpatialIndex(api: IfcAPI, modelId: number): SpatialIndex {
     contained:        new Map(),
     containerElements: new Map(),
     nestParent:       new Map(),
+    nestedReferents:  new Map(),
     referenced:       new Map(),
     typeOf:           new Map(),
     typePsetNames:    new Map(),
@@ -408,7 +412,13 @@ function buildSpatialIndex(api: IfcAPI, modelId: number): SpatialIndex {
       if (hostId === null) continue
       for (const r of rel.RelatedObjects ?? []) {
         const child = getRefId(r)
-        if (child !== null && !idx.nestParent.has(child)) idx.nestParent.set(child, hostId)
+        if (child === null || idx.nestParent.has(child)) continue
+        idx.nestParent.set(child, hostId)
+        // One that is also contained or aggregated is in the tree already.
+        if (idx.contained.has(child) || idx.aggParent.has(child) || api.GetLineType(modelId, child) !== IFCREFERENT) continue
+        const siblings = idx.nestedReferents.get(hostId)
+        if (siblings) siblings.push(child)
+        else idx.nestedReferents.set(hostId, [child])
       }
     } catch { skipCorrupt() /* corrupt IfcRelNests — skip */ }
   }
@@ -571,7 +581,13 @@ function buildNode(
   }
 
   // Physical elements directly contained in this spatial structure node
-  const rawContained = idx.containerElements.get(expressId) ?? []
+  // and the stations nested under it or under one of those (an IfcAlignment is
+  // either a node here, aggregated to the project, or a contained element).
+  const referentsOf = (id: number): number[] => idx.nestedReferents.get(id) ?? []
+  const rawContained = [
+    ...referentsOf(expressId),
+    ...(idx.containerElements.get(expressId) ?? []).flatMap((id) => [id, ...referentsOf(id)]),
+  ]
   const toElement = (elemId: number): SpatialElement => {
     try {
       const elem = getLine<IfcBaseEntity>(api, modelId, elemId)

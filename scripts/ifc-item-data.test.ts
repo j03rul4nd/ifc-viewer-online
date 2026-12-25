@@ -26,7 +26,7 @@ import {
   ITEM_DATA_CONFIG, PROJECT_UNITS_CONFIG, ELEMENT_SUMMARY_CONFIG, parseItemData, parseProjectUnits, summarizeItem,
   type IFCItemData, type IFCPropertySet,
 } from '../src/lib/ifc-item-data'
-import { EXTRA_IMPORTER_CLASSES, addImporterClasses } from '../src/lib/ifc-importer-classes'
+import { EXTRA_DRAWN_CLASSES, EXTRA_IMPORTER_CLASSES, UNDRAWN_CLASSES, addImporterClasses } from '../src/lib/ifc-importer-classes'
 
 const WASM = path.join(process.cwd(), 'node_modules', 'web-ifc') + path.sep
 const FIXTURES = path.join(process.cwd(), 'test', 'fixtures', 'bescof')
@@ -65,9 +65,24 @@ function prop(sets: IFCPropertySet[], pset: string, name: string) {
 
 describe('importer class additions', () => {
   it('carry web-ifc\'s own type codes', () => {
-    for (const [name, code] of Object.entries(EXTRA_IMPORTER_CLASSES)) {
+    for (const [name, code] of Object.entries({ ...EXTRA_IMPORTER_CLASSES, ...EXTRA_DRAWN_CLASSES })) {
       expect((WEBIFC as unknown as Record<string, number>)[name], name).toBe(code)
     }
+  })
+
+  // Schema 3 is IFC 4.3. A new web-ifc with a new product fails here until
+  // somebody decides whether it is drawn.
+  it('every IFC 4.3 product is drawn or has a reason not to be', () => {
+    const importer = new IfcImporter()
+    addImporterClasses(importer)
+    const nameOf = new Map(Object.entries(WEBIFC).filter(([k, v]) => k.startsWith('IFC') && typeof v === 'number').map(([k, v]) => [v as number, k]))
+    const products = (WEBIFC.InheritanceDef as Record<number, Record<number, number[]>>)[3][WEBIFC.IFCPRODUCT]
+    expect(products.length).toBeGreaterThan(150)
+    const drawn = products.filter((c) => importer.classes.elements.has(c)).map((c) => nameOf.get(c)!)
+    const undrawn = products.filter((c) => !importer.classes.elements.has(c)).map((c) => nameOf.get(c) ?? String(c))
+    expect(undrawn.filter((name) => !UNDRAWN_CLASSES[name])).toEqual([])
+    // Nor may the list keep a class that is drawn, or that the schema lacks.
+    expect(Object.keys(UNDRAWN_CLASSES).filter((name) => drawn.includes(name) || !undrawn.includes(name))).toEqual([])
   })
 })
 
