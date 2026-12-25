@@ -728,7 +728,7 @@ export interface FounderBuyCopy { label: string; title: string; body: string; ct
 export const FOUNDER_BUY: Record<FounderLang, FounderBuyCopy> = {
   en: { label: 'Founder offer', title: '−{d} % on your first year of Pro, paid yearly', body: '{fy} the first year, then {t} a year. {limit} The free viewer stays free.', cta: 'Get Pro, paid yearly' },
   es: { label: 'Oferta de fundador', title: '−{d} % en tu primer año de Pro, con pago anual', body: '{fy} el primer año y después {t} al año. {limit} El visor gratuito sigue gratis.', cta: 'Comprar Pro con pago anual' },
-  de: { label: 'Gründerangebot', title: '−{d} % im ersten Jahr Pro, bei jährlicher Zahlung', body: '{fy} im ersten Jahr, danach {t} pro Jahr. {limit} Der kostenlose Viewer bleibt kostenlos.', cta: 'Pro kaufen, jährliche Zahlung' },
+  de: { label: 'Gründerangebot', title: '−{d} % im ersten Jahr Pro bei jährlicher Zahlung', body: '{fy} im ersten Jahr, danach {t} pro Jahr. {limit} Der kostenlose Viewer bleibt kostenlos.', cta: 'Pro kaufen, jährliche Zahlung' },
   fr: { label: 'Offre fondateur', title: '−{d} % sur votre première année de Pro, en paiement annuel', body: '{fy} la première année, puis {t} par an. {limit} La visionneuse gratuite le reste.', cta: 'Acheter Pro, paiement annuel' },
   pt: { label: 'Oferta de fundador', title: '−{d} % no seu primeiro ano de Pro, com pagamento anual', body: '{fy} no primeiro ano, depois {t} por ano. {limit} O visualizador grátis não muda.', cta: 'Comprar Pro, pagamento anual' },
   it: { label: 'Offerta fondatore', title: '−{d} % sul tuo primo anno di Pro, con pagamento annuale', body: '{fy} il primo anno, poi {t} l’anno. {limit} Il visualizzatore gratuito non cambia.', cta: 'Acquista Pro, pagamento annuale' },

@@ -287,12 +287,15 @@ describe('certified-pack tripwire and Solibri anchor (T-435)', () => {
     expect(form.querySelector('input[type="email"]')).not.toBeNull()
   })
 
-  it('says pay once, no subscription, on sale January 2027, reservable until then', () => {
+  it('says pay once, no subscription, on sale January 2027, and that we write when it opens: nothing is reserved', () => {
     const l = PAGE_COPY.en.ladder
     expect(l.packBody).toMatch(/Pay once/)
     expect(l.packBody).toMatch(/no subscription/)
     expect(l.packBody).toMatch(/January 2027/)
-    expect(l.packBody).toMatch(/reserve/)
+    expect(l.packBody).toMatch(/we write when it opens/)
+    for (const lang of PRICING_LANGS) for (const k of ['packBody', 'reserveCta', 'reserved', 'noCharge'] as const) {
+      expect(PAGE_COPY[lang].ladder[k], `${lang}.${k}`).not.toMatch(/reserv|réserv|prenot|予約|预订|จอง/i)
+    }
     for (const lang of PRICING_LANGS) expect(PAGE_COPY[lang].ladder.packBody, lang).toMatch(/2027/)
   })
 

@@ -124,8 +124,11 @@ export function renderRaw(l: FounderLang): string {
   const p = c.page
   const f = (s: string) => esc(fillFounder(s, l, BUY_ONLINE))
   const buy = BUY_ONLINE ? FOUNDER_BUY[l] : null
-  const title = fillFounder(buy ? `${buy.title} — IFC Viewer` : p.title, l, BUY_ONLINE)
-  const desc = fillFounder(buy ? buy.body : p.desc, l, BUY_ONLINE)
+  const headline = buy ? fillFounder(buy.title, l, BUY_ONLINE) : ''
+  // A search result shows 60 characters: the condition of the offer goes before our name.
+  const title = !buy ? fillFounder(p.title, l, BUY_ONLINE) : headline.length <= 47 ? `${headline} — IFC Viewer` : headline
+  // On sale: the headline says yearly and the page the whole terms, too long for a search result.
+  const desc = fillFounder(buy ? `${buy.title}. ${buy.body.replace(/ ?\{limit\}/, '')}` : p.desc, l, BUY_ONLINE)
   // On sale, the answers about the waitlist (when billing starts, the email) say nothing any more.
   const faq = buy ? p.faq.filter((_, i) => i !== 1 && i !== 4) : p.faq
   const buyBtn = buy ? `<a class="btn" href="${esc(proGoUrl('year', l))}" data-buy="pro" rel="nofollow">${esc(buy.cta)}</a>` : ''
