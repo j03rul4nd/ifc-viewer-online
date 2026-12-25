@@ -3,7 +3,7 @@
 // how far off each point is. Nothing is kept until somebody says so.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { layPairs, paperScale, TOO_NEAR, tune, type Pair } from '../../../../lib/evidence/place'
+import { betterPlace, layPairs, paperScale, TOO_NEAR, tune, type Better, type Pair } from '../../../../lib/evidence/place'
 import { straightOf, type StraightPicture } from '../../../../lib/evidence/straight'
 import { tiltOf } from '../../../../lib/evidence/tilt'
 import { drawnPage } from '../../../../lib/evidence/drawn-page'
@@ -58,6 +58,9 @@ export default function Lay({ laying, others = [], plan: own, bases = NO_BASES, 
   }, [good])
   const itself = useMemo((): Sheet[] => (good ? [{ id: 'itself', url: good.url, ink: good.ink, tall: good.tall, lines: good.lines, placement: { scale: WIDE, rotation: 0, x: 0, y: 0 }, opacity: 1 }] : []), [good])
   const tuned = useMemo(() => (good && pressed.length > 1 ? tune(pressed, good.lines, plan) : null), [good, pressed, plan]), pairs = tuned && !mine ? tuned.pairs : pressed
+  // Three points on the wrong columns agree as well as on the right ones: the rest of the lines say it. After the hand rests, not with each press.
+  const [better, setBetter] = useState<Better | null>(null)
+  useEffect(() => { setBetter(null); if (!good || tuned || scale || pressed.length < 2) return; const h = setTimeout(() => setBetter(betterPlace(pressed, good.lines, plan)), 250); return () => clearTimeout(h) }, [good, tuned, scale, pressed, plan])
   // A photo of a plan: from four points on it can be seen as from above.
   const photo = !!good?.url && !good.ink, [leaning, setLeaning] = useState(!!laying.tilt), lean = photo && leaning && pairs.length > 3, tilt = useMemo(() => (lean ? tiltOf(pairs) : null), [lean, pairs]), [straight, setStraight] = useState<StraightPicture | null>(null)
   useEffect(() => { let on = true; if (!tilt) setStraight(null); else if (good?.url) void straightOf(laying.proof, good.url, good.tall, pairs).then((s) => { if (on) setStraight(s) }); return () => { on = false } }, [tilt, good, pairs, laying.proof])
@@ -113,6 +116,7 @@ export default function Lay({ laying, others = [], plan: own, bases = NO_BASES, 
       </div>
       {good?.less && <p className="mt-4 max-w-[72ch] text-[14.5px]">{t('This SVG has parts that cannot be drawn here. They are missing from what you see.')}</p>}
       {pairs.length > 0 && !scale && <div data-testid="site-lay-check" className="mt-4 max-w-[72ch] text-[14.5px] leading-relaxed">
+        {better && !lean && <p role="alert" data-testid="site-lay-better" className="mb-1.5">{better.turned ? t('It may be the other way round. Turned half a circle, {{there}} corners fall on the plan; as it is now, {{here}}.', { there: better.there, here: better.here }) : t('It may be on the wrong columns. {{m}} from here, {{there}} corners fall on the plan; as it is now, {{here}}.', { m: exact(better.moved), there: better.there, here: better.here })} <button type="button" onClick={() => { setHalf(null); setPairs(better.pairs) }} className="text-[var(--accent)] hover:underline min-h-[44px] sm:min-h-[32px]">{better.turned ? t('Turn it round') : t('Move it there')}</button></p>}
         {!lean && pairs.length > 1 && !laid && <p role="alert">{t('These points are too close together to know how it is turned. Press others farther apart.')}</p>}
         {tuned && <p data-testid="site-lay-tuned">{t('The lines of both agree: {{n}} % of the corners fall within 2 cm.', { n: Math.floor(tuned.share * 100) })} <button type="button" onClick={() => setMine(!mine)} className="text-[var(--accent)] hover:underline min-h-[32px]">{mine ? t('Fit it to the lines') : t('Leave my points as they were')}</button></p>}
         {lean && <><p>{!tilt ? t('With these points it cannot be straightened. No three of them can be in a line, and they have to go in the same order on both.') : tilt.off ? many('It is {{m}} off at worst, with {{n}} point/It is {{m}} off at worst, with {{n}} points', pairs.length, { m: cm(Math.max(...tilt.off)) }) : t('With four points a crooked photo always fits, so nothing says yet if it is right. A fifth one tells how far off it is.')}</p>
