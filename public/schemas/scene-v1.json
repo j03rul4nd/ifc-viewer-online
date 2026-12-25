@@ -373,6 +373,36 @@
           "type": "string",
           "description": "Camera preset (iso, top…) when no exact camera is given."
         },
+        "finish": {
+          "type": "string",
+          "description": "Same grammar as ?finish=: file (the colours written in the IFC), daylight, clay."
+        },
+        "section": {
+          "type": "object",
+          "description": "One section cut: a point on the plane and the direction of the side that stays, in scene coordinates.",
+          "required": [
+            "point",
+            "normal"
+          ],
+          "properties": {
+            "point": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "normal": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          }
+        },
         "camera": {
           "type": "object",
           "required": [

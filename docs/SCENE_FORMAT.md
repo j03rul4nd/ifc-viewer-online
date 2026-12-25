@@ -81,6 +81,8 @@ In the app, **Share → Digital-twin scene** does three things:
 | `view.solar` | `?solar=` | the sun panel |
 | `view.view` | `?view=` | the first-settle camera preset |
 | `view.camera` | `?camera=px,py,pz,tx,ty,tz` (new) | applied after the map's own fly-in, so it is the last word |
+| `view.section` | `?section=px,py,pz,nx,ny,nz` | one section cut, `{ point, normal }`: a point on the plane and the direction of the side that stays. It cuts the models and the map |
+| `view.finish` | `?finish=file` | `file` shows the colours written in the IFC; without it a model has the palette by class |
 
 That is why the format costs almost no new code. A scene is resolved **before** the app
 mounts (`scene-boot.ts`). Its URL-shaped half becomes parameters the app already

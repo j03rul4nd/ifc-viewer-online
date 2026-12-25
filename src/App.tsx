@@ -1672,9 +1672,17 @@ export default function App() {
     } else if (urlParams.grid === false) {
       api.setGridVisible(false)
     }
+    if (urlParams.finish === 'file') void api.setPresentationLook({ base: 'file', baseColor: CLAY_FINISH, baseOpacity: 1, focusTypes: [], focusColor: null, hideGrid: urlParams.grid === false })
     // Soft daylight: the default studio light's navy ground bounce turns every wall blue on a light page.
-    if (urlParams.finish) api.setLighting(LIGHTS.morning.light)
+    else if (urlParams.finish) api.setLighting(LIGHTS.morning.light)
   }, [loadsActive, urlParams])
+  // `?section=` (a scene's own cut): once, when the first loads settle. After that it is the section tool's.
+  const linkedCutRef = useRef(false)
+  useEffect(() => {
+    if (!urlParams.section || loadsActive || linkedCutRef.current || sceneModels.length === 0) return
+    linkedCutRef.current = true
+    viewerApiRef.current?.getSections().applyPlanes([{ point: vec3(urlParams.section.point), normal: vec3(urlParams.section.normal) }])
+  }, [loadsActive, sceneModels.length, urlParams])
   // Auto-frame (every embed, SDK 1.18): each time the loads settle with a
   // different set of models, frame them all from iso with a margin. The
   // loader's own fit puts the box edge to edge, head-on — a catalogue window

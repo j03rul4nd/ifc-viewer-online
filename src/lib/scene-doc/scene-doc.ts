@@ -53,6 +53,10 @@ export interface SceneView {
   /** `?view=` preset: iso, top, front… (ignored when `camera` is set). */
   view?: string
   camera?: SceneCamera
+  /** `?finish=` grammar: `file` shows the colours written in the IFC. */
+  finish?: string
+  /** One section cut: a point on the plane and the direction of the side that stays. */
+  section?: { point: [number, number, number]; normal: [number, number, number] }
   /**
    * OpenStreetMap features the scene hides (`w123`, `r456`, `n789`): mapped
    * context the models replace but the automatic suppression keeps — a station
@@ -188,7 +192,7 @@ export function validateSceneDoc(input: unknown): SceneValidation {
 
   const viewIn = isObj(input.view) ? input.view : {}
   const view: SceneView = {}
-  for (const k of ['map', 'look', 'background', 'solar', 'view'] as const) {
+  for (const k of ['map', 'look', 'background', 'solar', 'view', 'finish'] as const) {
     const v = viewIn[k]
     if (v === undefined) continue
     if (typeof v === 'string' && v.trim() && v.length <= 200) view[k] = v.trim()
@@ -198,6 +202,11 @@ export function validateSceneDoc(input: unknown): SceneValidation {
     const c = viewIn.camera
     if (isObj(c) && vec3(c.position) && vec3(c.target)) view.camera = { position: c.position, target: c.target }
     else warnings.push('view.camera: needs position and target as [x, y, z]; ignored.')
+  }
+  if (viewIn.section !== undefined) {
+    const s = viewIn.section
+    if (isObj(s) && vec3(s.point) && vec3(s.normal) && Math.hypot(...s.normal) > 1e-6) view.section = { point: s.point, normal: s.normal }
+    else warnings.push('view.section: needs point and normal as [x, y, z]; ignored.')
   }
   if (viewIn.hide !== undefined) {
     const ids = Array.isArray(viewIn.hide) ? viewIn.hide.filter((x): x is string => typeof x === 'string' && OSM_ID.test(x)) : []
@@ -240,6 +249,8 @@ export function sceneToQuery(doc: SceneDoc): URLSearchParams {
   if (v.solar) q.set('solar', v.solar)
   if (v.camera) q.set('camera', [...v.camera.position, ...v.camera.target].map((n) => +n.toFixed(3)).join(','))
   else if (v.view) q.set('view', v.view)
+  if (v.finish) q.set('finish', v.finish)
+  if (v.section) q.set('section', [...v.section.point, ...v.section.normal].map((n) => +n.toFixed(4)).join(','))
   if (v.map && v.hide?.length) q.set('hide', v.hide.join(','))
   return q
 }
