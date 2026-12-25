@@ -58,6 +58,8 @@ export function frameOf(t: Float32Array): Frame | null {
 const shown = (e: Tested): ClashElement => ({ d: e.d, g: e.g, n: e.n, c: e.c, ...(e.s ? { s: e.s } : {}), ...(e.t ? { t: e.t } : {}), ...(e.z === null ? {} : { z: Math.round(e.z * 1000) / 1000 }) })
 const meet = (a: ArrayLike<number>, b: ArrayLike<number>, by = 0): boolean => [0, 1, 2].every((k) => a[k] <= b[k + 3] + by && b[k] <= a[k + 3] + by)
 const join = (l: Float32Array[]): Float32Array => { if (l.length === 1) return l[0]; const out = new Float32Array(l.reduce((n, t) => n + t.length, 0)); let w = 0; for (const t of l) { out.set(t, w); w += t.length } return out }
+/** Metres of air between two sheets of the same wall, at most. */
+const CAVITY = 0.15
 const mm = (v: number): number => Math.round(v * 1000) / 1000
 
 /** Each file already where it goes, with its holes (`voids`). */
@@ -163,8 +165,16 @@ export function passing(sides: readonly CrossSide[], onProgress: (f: number) => 
   const sorted = list.map((_, i) => i).sort((a, b) => +quiet.has(list[a].host.d) - +quiet.has(list[b].host.d) || +!!list[a].way - +!!list[b].way || rank[list[a].says] - rank[list[b].says] || (`${list[a].x.d}|${list[a].x.g}|${list[a].host.g}` < `${list[b].x.d}|${list[b].x.g}|${list[b].host.g}` ? -1 : 1)).slice(0, MAX_PASSING), place = new Map(sorted.map((i, k) => [i, k]))
   const out = sorted.map((i): Passing => {
     const { e, w, ...p } = list[i], twin = (byX.get(e) ?? []).find((j) => j !== i && all[list[j].w].d !== all[w].d && place.has(j) && byDesign(all[w], all[list[j].w]) === 'twice')
-    return { ...p, ...(twin === undefined ? {} : { twin: place.get(twin)! }) }
+    const layer = p.says !== 'made' ? undefined : (byX.get(e) ?? []).find((j) => j !== i && j !== twin && place.has(j) && list[j].says !== 'made' && list[j].says !== 'unseen' && against(w, list[j].w, e))
+    return { ...p, ...(twin === undefined ? {} : { twin: place.get(twin)! }), ...(layer === undefined ? {} : { layer: place.get(layer)! }) }
   })
+  /** Two sheets of one wall: face against face, or with the air of a cavity between them, where that pipe is. */
+  function against(a: number, b: number, e: number): boolean {
+    if (!meet(all[a].box, all[b].box, CAVITY)) return false
+    const f = frameOf(tris(a)), g = frameOf(tris(b)); if (!f || !g || Math.abs(f.n.reduce((s, v, k) => s + v * g.n[k], 0)) < 0.99) return false
+    const [low, high] = along(tris(b), f.n)
+    return Math.max(low - f.high, f.low - high) <= CAVITY && Math.max(low - f.high, f.low - high) > -TOLERANCE * 2 && meet(boxOf(e), all[b].box)
+  }
   const idle: Idle[] = !services.length ? [] : holes.filter((h) => h.host >= 0 && !quiet.has(h.d) && !h.used && !h.door && !forPeople(h) && throughOf(h)).map((h) => ({ d: h.d, g: h.g, n: h.n, host: shown(all[h.host]) }))
   function throughOf(h: Hole): boolean { const f = frameOf(tris(h.host)); return !!f && h.low <= f.low + (f.high - f.low) * DEEP[0] && h.high >= f.low + (f.high - f.low) * DEEP[4] }
   function forPeople(h: Hole): boolean {

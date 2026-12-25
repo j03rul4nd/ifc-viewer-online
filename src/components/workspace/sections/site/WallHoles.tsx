@@ -19,8 +19,8 @@ import { fitsPath } from './path'
 import { useS } from './strings'
 import { distance } from './words'
 
-/** A round pipe made of flat faces is a few millimetres thinner than the real one: up to the next centimetre. */
-const ROUND = 0.003
+/** A round pipe made of flat faces is a few millimetres thinner than the real one: up to the next half centimetre. */
+const ROUND = 0.001
 const SHOWN = 5, HOST = /^IFC(WALL|SLAB|ROOF)/i, tap = '!h-[44px] sm:!h-[34px]'
 /** "Basic Wall:Interior - 123mm:564772": the number at the end is of the program that wrote it. */
 const plain = (n: string): string => n.replace(/:\d{4,}$/, '')
@@ -51,21 +51,21 @@ export default function WallHoles({ project, wall, of, seats, lang }: { project:
   const v = ofWall(run, wall, of)
   if (!v) return box(say(t('The holes were not looked at in the last search. Look for clashes again to know.'), t('Look for clashes')), 'unread')
 
-  const name = (d: number): string => sideText(run, d, tr), names = (l: readonly number[]): string => listText(lang, l.map(name)), dist = (m: number): string => distance(Math.ceil((m + ROUND) * 100) / 100, lang)
+  const name = (d: number): string => sideText(run, d, tr), names = (l: readonly number[]): string => listText(lang, l.map(name)), dist = (m: number): string => distance(Math.ceil((m - ROUND) * 200) / 200, lang)
   const says = (p: WallRow): string => (p.says === 'made' ? t('It has its hole')
     : p.says === 'tight' ? t('It does not fit in its hole: it sticks out up to {{m}}', { m: dist(p.short ?? 0) })
     : p.says === 'asked' ? (p.short ? t('No hole yet, and the one that {{model}} asks for is too small: it sticks out up to {{m}}', { model: name(p.by?.d ?? p.x.d), m: dist(p.short) }) : t('No hole yet, and {{model}} asks for one', { model: name(p.by?.d ?? p.x.d) }))
     : p.says === 'unseen' ? t('It cannot be said: its faces are not flat')
     : p.door ? t('It goes through where a door or a window is') : p.way === 'ends' ? t('It ends inside, with no hole for it') : p.way === 'along' ? t('It runs along inside, with no hole for it') : t('No hole for it'))
-  const colour = (p: WallRow): string => (p.says === 'made' ? 'var(--ok)' : p.says === 'unseen' || (p.says === 'none' && v.mute.includes(p.host.d)) ? 'var(--text-faint)' : p.says === 'asked' ? 'var(--warn)' : 'var(--danger)')
+  const colour = (p: WallRow): string => (p.says === 'made' ? (p.next ? 'var(--warn)' : 'var(--ok)') : p.says === 'unseen' || (p.says === 'none' && v.mute.includes(p.host.d)) ? 'var(--text-faint)' : p.says === 'asked' ? 'var(--warn)' : 'var(--danger)')
   const twin = (p: WallRow): string => (!p.other ? '' : p.other.says === 'made' ? t('The same wall in {{model}} has the hole', { model: name(p.other.d) }) : p.says === 'made' && p.other.says === 'none' ? t('The same wall in {{model}} does not have it', { model: name(p.other.d) }) : '')
   const fit = (v.loose.length > 0 || (!v.groups.length && v.doubt)) && <div className="mt-2"><Quiet className={tap} onClick={() => openWorkspace(fitsPath(project.id))}>{t('See how they fit')}</Quiet></div>
-  const clashes = v.groups.some((g) => g.rows.some((p) => p.says === 'none' || p.says === 'tight'))
+  const clashes = v.groups.some((g) => g.rows.some((p) => (p.says === 'none' || p.says === 'tight') && !p.skin)), skins = v.groups.some((g) => g.rows.some((p) => p.skin && p.says === 'tight'))
   return box(<>
     {!v.groups.length && say(v.loose.length || v.doubt ? t('Not known if the models are together, so what goes through it cannot be said yet.') : v.cut ? t('Nothing was found, but there are too many to keep them all, so it is not certain.') : t('No pipe, duct or tray of these models goes through it.'))}
     {v.groups.map(({ d, rows }) => {
       const through = rows.filter((p) => !p.way).length, lines = new Map<string, WallRow[]>()
-      for (const p of rows) { const k = [[says(p), p.skin ? t('counting its insulation') : ''].filter(Boolean).join(', '), twin(p)].filter(Boolean).join('. '); lines.set(k, [...(lines.get(k) ?? []), p]) }
+      for (const p of rows) { const k = [[says(p), p.skin ? t('counting its insulation') : ''].filter(Boolean).join(', '), twin(p), p.next ? t('But not in the layer next to it, “{{wall}}”', { wall: plain(p.next.n) || p.next.t || t('Element without a name') }) : ''].filter(Boolean).join('. '); lines.set(k, [...(lines.get(k) ?? []), p]) }
       return (
         <div key={d} data-testid="wall-company" className="mt-3">
           <h4 className="text-[14px] font-medium">{through ? many('{{model}}: {{n}} goes through it/{{model}}: {{n}} go through it', through, { model: name(d) }) : name(d)}</h4>
@@ -82,6 +82,7 @@ export default function WallHoles({ project, wall, of, seats, lang }: { project:
     {v.mute.map((d) => <p key={d} className="mt-2 text-[13px] leading-relaxed text-[var(--text-dim)] max-w-[60ch]">{t('{{model}} has almost no holes for services drawn in any wall: “no hole” may only mean that they are not drawn.', { model: name(d) })}</p>)}
     {v.idle.length > 0 && <div data-testid="wall-idle" className="mt-3"><h4 className="text-[14px] font-medium">{many('{{n}} hole that nobody uses/{{n}} holes that nobody uses', v.idle.length)}</h4><p className="mt-0.5 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{listText(lang, v.idle.slice(0, SHOWN).map((h) => plain(h.n) || h.g))}</p></div>}
     {clashes && <div className="mt-2"><Quiet className={tap} onClick={() => openWorkspace(`projects/${project.id}/round/${run.id}?view=clashes`)}>{t('See the clashes')}</Quiet></div>}
+    {skins && <p className="mt-2 text-[13px] text-[var(--text-dim)] max-w-[60ch]">{t('The list of clashes leaves out what only the insulation crosses: it is said here.')}</p>}
     {v.groups.length > 0 && <p className="mt-2 text-[12.5px] text-[var(--text-dim)]">{t('It only looks at the shapes: it is not a structural check, nor a fire one.')}</p>}
   </>, v.groups.length ? 'found' : 'nothing')
 }

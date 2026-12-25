@@ -31,6 +31,8 @@ export interface Passing {
   skin?: true
   /** The same wall, drawn in another model: its place in the list. */
   twin?: number
+  /** It has its hole here and not in the layer that stands against this one: the place of that one in the list. */
+  layer?: number
 }
 export interface Idle { d: number; /** Of the hole. */ g: string; n: string; host: ClashElement }
 export interface RoundHoles {

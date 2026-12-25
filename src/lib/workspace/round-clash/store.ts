@@ -51,7 +51,7 @@ export function checkedRun(v: unknown): ClashRun | null {
   }
   if (seen.size !== r.clashes.length) return null
   // What goes through the walls is besides: if it is not understood, nobody has looked yet.
-  const h = r.holes, good = !h || (Array.isArray(h.list) && Array.isArray(h.idle) && Array.isArray(h.mute) && h.list.every((p) => p && side(p.x?.d) && side(p.host?.d) && (p.twin === undefined || !!h.list[p.twin])) && h.idle.every((q) => q && side(q.d) && !!q.host))
+  const h = r.holes, good = !h || (Array.isArray(h.list) && Array.isArray(h.idle) && Array.isArray(h.mute) && h.list.every((p) => p && side(p.x?.d) && side(p.host?.d) && (p.twin === undefined || !!h.list[p.twin]) && (p.layer === undefined || !!h.list[p.layer])) && h.idle.every((q) => q && side(q.d) && !!q.host))
   if (good) return r
   const { holes: _, ...rest } = r; return rest
 }

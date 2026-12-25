@@ -1,10 +1,10 @@
 // What a search says of one wall or one slab. Pure.
 
 import { loosePairs } from '../round-clash/place'
-import type { ClashRun } from '../round-clash/types'
+import type { ClashElement, ClashRun } from '../round-clash/types'
 import type { HoleAnswer, Idle, Passing } from './types'
 
-export interface WallRow extends Passing { /** The same wall is in another model, and there the answer is another one. */ other?: { d: number; says: HoleAnswer } }
+export interface WallRow extends Passing { /** The same wall is in another model, and there the answer is another one. */ other?: { d: number; says: HoleAnswer }; /** The sheet against this one, where it has no hole that is good for it. */ next?: ClashElement }
 export interface WallView {
   /** By the model of what goes through it; the ones somebody has to look at first. */
   groups: Array<{ d: number; rows: WallRow[] }>
@@ -32,7 +32,7 @@ export function ofWall(r: Pick<ClashRun, 'holes' | 'sides' | 'seats' | 'apart'>,
     if (apart.has(`${p.x.d}|${p.host.d}`)) { loose.add(p.x.d); continue }
     hosts.add(p.host.d)
     const twin = p.twin === undefined ? undefined : h.list[p.twin], other = twin && twin.says !== p.says && !apart.has(`${p.x.d}|${twin.host.d}`) ? { d: twin.host.d, says: twin.says } : undefined
-    by.set(p.x.d, [...(by.get(p.x.d) ?? []), { ...p, ...(other ? { other } : {}) }])
+    by.set(p.x.d, [...(by.get(p.x.d) ?? []), { ...p, ...(other ? { other } : {}), ...(p.layer !== undefined && h.list[p.layer] && !apart.has(`${p.x.d}|${h.list[p.layer].host.d}`) ? { next: h.list[p.layer].host } : {}) }])
   }
   const look = (l: readonly WallRow[]): number => l.filter(needsLook).length
   return {
