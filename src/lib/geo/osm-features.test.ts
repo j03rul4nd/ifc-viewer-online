@@ -91,7 +91,7 @@ describe('parseRoofShape', () => {
   it('maps ridged shapes to their own builders and pointed ones to pyramidal', () => {
     // Hipped and gambrel used to collapse into gabled; the mesh builds them now.
     expect(parseRoofShape('gabled')).toBe('gabled')
-    for (const s of ['hipped', 'half-hipped']) expect(parseRoofShape(s)).toBe('hipped')
+    expect(parseRoofShape('hipped')).toBe('hipped')
     expect(parseRoofShape('gambrel')).toBe('gambrel')
     // `dome` used to land here; it now has a shape of its own.
     for (const s of ['pyramidal', 'conical']) {
@@ -103,7 +103,7 @@ describe('parseRoofShape', () => {
     // `skillion` was in this list until the mesh learned to build a mono-pitch.
     // It is the second most common roof tag on `building:part` in the Lujiazui
     // patch, and flat is the one shape a mono-pitch is not.
-    for (const s of [undefined, '', 'sawtooth', 'quadruple_saltbox']) {
+    for (const s of [undefined, '', 'sawtooth', 'many']) {
       expect(parseRoofShape(s)).toBe('flat')
     }
   })
@@ -308,6 +308,9 @@ describe('buildFeaturesQuery', () => {
     expect(q).toContain('leisure')
     expect(q).toContain('["man_made"="bridge"]')
     expect(q).toContain('node["natural"="tree"]')
+    // The land of a temple, without which its halls are plain boxes.
+    expect(q).toContain('way["religion"~"buddhist|taoist|confucian|chinese_folk"][!"building"](')
+    expect(q).toContain('relation["landuse"~"^(retail|commercial)$"]["tourism"="attraction"](')
     // Still ONE request — several `out` statements, one round trip.
     expect(q.match(/\[out:json\]/g)).toHaveLength(1)
   })
@@ -340,25 +343,30 @@ describe('buildFeaturesQuery', () => {
     expect(Math.abs((east - west) * 111_320 * Math.cos((north * Math.PI) / 180) - 5720)).toBeLessThan(30)
     // Woods, buildings and pylons are only looked for round a lift, or where its skiers
     // stop, which is itself looked for round lifts: a city has none.
-    for (const m of q.slice(at).matchAll(/(way|relation|node)\["(natural|landuse|building)"/g)) {
+    for (const m of q.slice(at).matchAll(/(way|relation|node)\["(natural|landuse|building)"(?!~"\^\(peak)/g)) {
       expect(q.slice(at + m.index!, at + m.index! + 60)).toMatch(/around\.(lift|stop)/)
     }
+    // Paths hang off the runs or off a mapped peak, never off the box alone; routes off the paths.
+    for (const m of q.slice(at).matchAll(/way\["highway"[^;]*;/g)) expect(m[0]).toMatch(/around\.(piste|top):\d+\);$/)
+    expect(q.slice(at)).toContain('(bw.trail);out body')
     expect(q.slice(at)).toMatch(/around\.lift:\d+\);\)->\.stop;/)
   })
 
   it('keeps the total bounded — the cap is a budget, not a suggestion', () => {
     const all = buildFeaturesQuery(bbox, 12, 1000)
     // The ski area has its own quarter: empty in a city, where nothing carries its tags.
+    // 0.08 of the whole is the mountain's paths: 184 ways in the fullest box measured.
     const at = all.indexOf('(way["piste:type"]')
     const capsOf = (s: string): number[] => [...s.matchAll(/out geom (\d+);/g)].map((m) => Number(m[1]))
-    expect(capsOf(all.slice(at)).reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(282)
+    expect(capsOf(all.slice(at)).reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(362)
     const q = all.slice(0, at)
     const caps = capsOf(q)
     // Ways compete for geometry payload; nodes are one coordinate each and are
     // budgeted separately, so the way groups are what has to stay in bounds.
     // Node-only groups: trees, what is painted on the road at a node, furniture,
-    // car park doors, ways into stations.
-    const wayTotal = caps.reduce((a, b) => a + b, 0) - 350 - 140 - 120 - 20 - 50
+    // car park doors, ways into stations; bus stops (nine in ten are nodes), and the
+    // lanterns and gateways of shrines (few are ways).
+    const wayTotal = caps.reduce((a, b) => a + b, 0) - 350 - 140 - 120 - 20 - 50 - 40 - 30
     // 0.1 of it is the railway's: next to a terminus the streets pushed its tracks out.
     expect(wayTotal).toBeLessThanOrEqual(1000 * 1.5)
     expect(q).toContain('way["railway"](')
@@ -1229,7 +1237,7 @@ describe('parseRoofShape — a mono-pitch is not a flat roof', () => {
     // 8 domed roofs in the Lujiazui patch and 15 in Barcelona. A cone gets the
     // silhouette of a market hall or a basilica most obviously wrong.
     expect(parseRoofShape('dome')).toBe('dome')
-    expect(parseRoofShape('round')).toBe('dome')
+    expect(parseRoofShape('round')).toBe('barrel')
     expect(parseRoofShape('onion')).toBe('dome')
   })
 

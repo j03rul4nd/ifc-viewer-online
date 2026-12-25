@@ -27,7 +27,7 @@ import { latLonToTileFloat, normalizedToLatLon } from '../lib/geo/geo-math'
 import { applyShanghaiGround, inShanghaiGround, loadShanghaiGround } from '../lib/geo/shanghai-ground'
 import { demSourceById, demTileUrl, pickTilePixels, tileQuarter, type DemSource, type DemSourceId } from '../lib/geo/dem-sources'
 import { clampHeightGrid, despeckleHeightGrid } from '../lib/geo/height-grid-clamp'
-import { reliefPicture } from '../lib/geo/mountain-picture'
+import { isMontane, reliefPicture } from '../lib/geo/mountain-picture'
 import { lowerEnvelope, isFlatGround, capFlatGround } from '../lib/geo/lower-envelope'
 import { WEB_MERCATOR_WORLD_M } from '../lib/geo/geo-math'
 import {
@@ -249,9 +249,11 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
       (fy - (cy - 1)) * TERRAIN_TILE_DIM - 0.5,
     )
 
+    // Among mountains the land around is read as finely as its survey allows, and lit by it.
+    const montane = isMontane(heights)
     const [imagery, coarse] = await Promise.all([
       compositeImagery(cx, cy, req.zoom, req.imageryTemplate, req.imageryZoom, req.vector),
-      buildCoarseDem(req.lat, req.lon, req.dem).catch((err) => {
+      buildCoarseDem(req.lat, req.lon, req.dem, montane).catch((err) => {
         console.warn('[GeoTerrain] coarse city relief unavailable, the flat map stays flat:', err instanceof Error ? err.message : err)
         return null
       }),
@@ -261,7 +263,7 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
     if (imagery) transfers.push(imagery)
     if (coarse) transfers.push(coarse.heights.buffer)
     if (coarse?.outer) transfers.push(coarse.outer.heights.buffer)
-    const mountain = coarse && req.dem === 'mapterhorn'
+    const mountain = coarse && (req.dem === 'mapterhorn' || (montane && coarse.outer))
       ? reliefPicture(coarse.heights, coarse.size, WEB_MERCATOR_WORLD_M * Math.cos((req.lat * Math.PI) / 180) / (2 ** coarse.zoom * TERRAIN_TILE_DIM)) : null
     if (mountain) transfers.push(mountain.buffer)
     const done: Extract<TerrainWorkerOut, { type: 'done' }> = {
@@ -514,11 +516,11 @@ const BLEND_M = 250
  * lower envelope (at ≈38 m a pixel the erosion would shave the ridges, and the
  * fine patch eases onto this surface anyway).
  */
-async function buildCoarseDem(lat: number, lon: number, source?: DemSourceId): Promise<CoarseDem> {
+async function buildCoarseDem(lat: number, lon: number, source: DemSourceId | undefined, montane: boolean): Promise<CoarseDem> {
   const plain = (): Promise<CoarseDem> => coarseMosaic(demSourceById('terrarium'), lat, lon, COARSE_DEM_ZOOM, TERRAIN_TILE_DIM)
   // Where the fine patch comes from Mapterhorn, so does the land around it: one survey, no
   // step between the two, and every sample of the same nine tiles instead of one in four.
-  if (source !== 'mapterhorn') return plain()
+  if (source !== 'mapterhorn' && !(source === 'gsi-dem10b' && montane)) return plain()
   const dem = demSourceById(source), px = isMemoryConstrained() ? TERRAIN_TILE_DIM : 512
   try {
     const [near, outer] = await Promise.all([
@@ -533,6 +535,24 @@ async function buildCoarseDem(lat: number, lon: number, source?: DemSourceId): P
   }
 }
 
+/** A tile of a national survey that lies wholly in the sea is not published: that is height 0 there, not a failure. */
+async function landPixels(dem: DemSource, z: number, x: number, y: number, px: number): Promise<Uint8ClampedArray> {
+  try { return await fetchTilePixels(demTileUrl(dem, z, x, y), px) } catch (err) {
+    if (dem.id !== 'gsi-dem10b' || !/HTTP 404/.test(String(err))) throw err
+    return new Uint8ClampedArray(px * px * 4)
+  }
+}
+
+/** The four tiles one zoom deeper as one of 512 px, for a survey published in small tiles. */
+async function fetchFourPixels(dem: DemSource, z: number, x: number, y: number): Promise<Uint8ClampedArray> {
+  const d = TERRAIN_TILE_DIM, out = new Uint8ClampedArray(4 * d * d * 4)
+  await Promise.all([0, 1, 2, 3].map(async (q) => {
+    const qx = q & 1, qy = q >> 1, part = await landPixels(dem, z + 1, x * 2 + qx, y * 2 + qy, d)
+    for (let row = 0; row < d; row++) out.set(part.subarray(row * d * 4, (row + 1) * d * 4), ((qy * d + row) * 2 * d + qx * d) * 4)
+  }))
+  return out
+}
+
 /** Nine tiles read at `px` samples a side: 512 is one zoom deeper than the tile's own. */
 async function coarseMosaic(dem: DemSource, lat: number, lon: number, tileZoom: number, px: number): Promise<CoarseDem> {
   const { fx, fy } = latLonToTileFloat(lat, lon, tileZoom)
@@ -543,7 +563,8 @@ async function coarseMosaic(dem: DemSource, lat: number, lon: number, tileZoom: 
     Array.from({ length: COARSE_DEM_TILES * COARSE_DEM_TILES }, async (_, i) => {
       const col = i % COARSE_DEM_TILES
       const row = Math.floor(i / COARSE_DEM_TILES)
-      const data = await fetchTilePixels(demTileUrl(dem, tileZoom, tileX0 + col, tileY0 + row), px)
+      const data = k > 1 && !dem.halvesToParent ? await fetchFourPixels(dem, tileZoom, tileX0 + col, tileY0 + row)
+        : await landPixels(dem, tileZoom, tileX0 + col, tileY0 + row, px)
       for (let y = 0; y < px; y++) {
         const src = y * px * 4
         const dst = (row * px + y) * size + col * px
