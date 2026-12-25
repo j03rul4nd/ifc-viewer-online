@@ -95,7 +95,7 @@ export interface SkiMapLayer {
   /** The district's features as this resort has them (`alpineFeatures`). `groundM`: metres above the sea, near and far. */
   village(features: OsmFeature[], groundM?: (lat: number, lon: number) => number | null): OsmFeature[]
   /** Per frame: the far woods follow the view. */
-  update(focus: THREE.Vector3, distanceM: number): void
+  update(focus: THREE.Vector3, distanceM: number, eye?: THREE.Vector3): void
   /** The near trees are being laid out anew: draw every frame. */
   readonly planting: boolean
   stats(): SkiSceneStats | null
@@ -296,7 +296,8 @@ export function createSkiMapLayer(): SkiMapLayer {
         yield
       }
       const veg = painted() && (winter() || woods.length > 0) ? createWoods({
-        rings: [...woods, ...ownWoods], halfM: FIELD_HALF_M, groundAt, elevation, cap: Math.round(FAR_TREES * scale),
+        rings: [...woods, ...ownWoods], halfM: FIELD_HALF_M, groundAt, elevation, // A birch far off is six triangles, a fir some sixty.
+        cap: Math.round(FAR_TREES * scale * (birch ? 1.6 : 1)),
         treeLineM: treeLineM(site.lat, site.lon), birchAt: birch ?? undefined, powder: deepSnow(site.lat, site.lon), endsAtM: hasRelief ? lastTree : undefined,
         blocked: (x, z) => maskAt(built, x, z) || onTrail(trails, x, z) || (cleared(f, liftLines, x, z) && !gladeAt(f, snows, x, z)),
       }) : null
@@ -440,12 +441,13 @@ export function createSkiMapLayer(): SkiMapLayer {
       })
     },
 
-    update(focus, distanceM) {
+    update(focus, distanceM, eye) {
       layer.place()
       FOREST.uFirRound.value.z = 0
       FOREST.uFirApart.value = shown?.group.parent ? 1 : 0
       if (!shown?.veg || !shown.group.parent) return
-      const p = shown.group.worldToLocal(focus.clone())
+      // What is nearest is what one sees the trees of: the round leans towards the eye.
+      const p = shown.group.worldToLocal(eye ? focus.clone().lerp(eye, 0.32) : focus.clone())
       if (shown.veg.update(p.x, p.z, distanceM, 1.5)) shown.stats.trees = shown.veg.built.stats.trees
       const { x, z, reach } = shown.veg.round
       const at = shown.group.localToWorld(p.set(x, 0, z)), wx = at.x, wz = at.z

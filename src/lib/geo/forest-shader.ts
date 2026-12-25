@@ -133,7 +133,7 @@ vec4 firs( vec2 m, vec2 gx, vec2 gy, vec3 V, vec3 n, vec3 L, float mpp, float wo
 			// Twigs, denser and darker towards the heart of the crown; hoar frost on some.
 			vec3 twig = mix( vec3( 0.090, 0.075, 0.069 ), vec3( 0.245, 0.215, 0.202 ), lam * 0.8 + 0.25 * own );
 			twig = mix( twig, white * ( 0.45 + 0.5 * lam ), 0.16 * uFirPowder * own );
-			close = vec4( mix( leaf, twig, bare ), mix( 1.0, 0.62 + 0.30 * smoothstep( 1.0, 0.3, length( side ) ), bare ) );
+			close = vec4( mix( leaf, twig, bare ), mix( 1.0, ( 0.62 + 0.30 * smoothstep( 1.0, 0.3, length( side ) ) ) * mix( 1.0, 0.45 + 0.75 * firNoise( ( at + lean * lo ) * vec2( 260.0, 260.0 ) ), 1.0 - smoothstep( 0.25, 0.8, mpp ) ), bare ) );
 		}
 	}
 	return mix( vec4( far, farCover ), close, near );

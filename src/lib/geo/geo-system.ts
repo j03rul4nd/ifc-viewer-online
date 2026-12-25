@@ -4436,7 +4436,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     })
     placeMountains(geoRoot.matrixWorld)
     // worldToLocal above wrote over the point: back out of the map.
-    skiLayer.update(geoRoot.localToWorld(detailHit.clone()), distance)
+    skiLayer.update(geoRoot.localToWorld(detailHit.clone()), distance, cam.position)
     updateCity(local.x, local.y, distance)
   }
 
