@@ -286,9 +286,9 @@ export default function SitePage({ project }: { project: Project }) {
   const choose = useChoose((f) => void add(f))
   // Photos that are here and were never seen, because nothing opened them the day they came: now something does.
   useEffect(() => { if (all !== 'loading' && !busy && !isFilming(project.id)) void startMending(project.id, proofs) }, [all, proofs, busy, project.id])
-  const later = !!taking?.later.length, missed = useRef(proofs); missed.current = proofs
+  const unopened = !!taking?.later.length, missed = useRef(proofs); missed.current = proofs
   // What opens them did not come for the network, and it is back.
-  useEffect(() => { if (net && later && !busy) void startMending(project.id, missed.current, true) }, [net]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (net && unopened && !busy) void startMending(project.id, missed.current, true) }, [net]) // eslint-disable-line react-hooks/exhaustive-deps
   const laidElse = useMemo(() => allLaid.filter((o) => o.storey !== floor?.key && !o.tilt).map((o) => ({ name: o.name, proof: o.proof, page: o.page, pairs: o.pairs })), [allLaid, floor?.key])
   const paperInput = useRef<HTMLInputElement>(null)
   const remap = async (what: (m: SiteMap) => Partial<SiteMap>): Promise<boolean> => { const ok = await setMap(project.id, (m) => mapOut(m, what(mapIn(m, resolve)), resolve, textOf)); setFailed(ok ? '' : t('It could not be saved, and nothing changed. Try again.')); return ok }

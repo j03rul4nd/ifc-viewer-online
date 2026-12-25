@@ -956,3 +956,36 @@ of ten crossings chosen at random. No figure is shown before those ten agree.
 **Known truth before code:** the CRAS laboratory (`public/models/cras`), a real building with its IFC and its scan in the same metres: laid with two points, the walls have to fall where the model has them. And rooms made by a program, with the axis changed, two floors, a table, points far away and a scale of 1,000.
 
 **Order:** 1. the cut, seen and laid. 2. two dates one over the other. 3. how far what is built is from the wall of the model, wall by wall, with how sure it is. Only if 1 is right.
+
+# Photos of an iPhone (25 Dec 2026, built)
+
+An iPhone writes its photos as HEIC, and Chrome, Edge and Firefox mostly do not open them. Before, they were kept and there was nothing to look at. Now they are seen and used like a JPEG, here and in every other place of the app where photos are chosen.
+
+**One reader, `src/lib/photos/heic.ts`.** By its first bytes, not by its name. The browser first (`needsReader`); only when it cannot, `workers/heic.worker.ts` brings libheif from `/decoders/heif/` (1.5 MB, once, never in our bundles). `heicTo` gives the sizes that are asked for; `drawable` gives back the same file where the browser opens it, or a JPEG of it. Used by the site, plans photographed with a phone (`paper.ts`), snags, daily reports and inspections (`site/photo.ts`), the sketch, the clip studio, the documents of a scene and the peaks of the ski module.
+
+**How it draws (`heif-decode.ts`, pure).** Over the C functions of libheif, a square of 512 at a time, added up into a picture of 2,048: the memory of the library stays in 16 MB with 12 or 16 megapixels, instead of 48 to 147 MB for the whole. libheif turns the photo as the file says (`irot`), so nobody turns it again by its EXIF. Display P3 is changed to sRGB: a canvas would say it is sRGB without changing it. The main picture is the one that is read: depth, gain map and bursts are not.
+
+**The original does not change**: its bytes, SHA-256 and data are kept as they came. What is seen is a copy made here.
+
+**The intake (`take.ts`, `taking.ts`).**
+- Where the reader is needed, first come the originals and the little picture that each file carries: there is something to look at in a second or two, and a page that is closed in the middle goes on by itself the next time (`startMending`, once for each photo and page).
+- `TakingBar` shows them coming in, each with how much is done. "Stop" keeps the ones that have their picture and takes the rest away as if they had not come; one that was here before stays.
+- One on a phone, two with 8 processors and 8 GB or on a computer. The reader is let go after 15 s with nothing to do.
+- One that fails is named with what to do: `damaged`, `cannot` (a kind that nothing opens) or `later` (no network to bring the reader: kept, and made when it is back).
+
+**Choosing (`useChoose.tsx`, `acceptFor`).** Read in the code of WebKit and Chromium, December 2026:
+- Safari gives the HEIC as it is only with `image/*`. With `.heic` beside it, from 17 to 26.2 it turned the JPEG and PNG into HEIC (webkit.org/b/303803): so it is not named there.
+- Chrome on Android opens the gallery (Google Photos among it) when only pictures and videos are asked for, and Android takes the place out of what the gallery gives. With any other kind it opens the files. So on Android there are two doors, and each one says what it does.
+- Dropping and pasting work too.
+
+**Sharing from another app.** On Android, with the app installed: photos shared to it arrive at the workspace, that asks which project they are from (`Stray`); without projects, they go to the viewer as before. `coi-serviceworker.js` takes them: there were two workers for the same scope and each one took the place of the other. An iPhone does not let a web page receive from "Share" (Safari has no Web Share Target): it is said where the photos are chosen.
+
+**Licence.** libheif and libde265 are LGPL-3.0: two files as they come in `libheif-js` 1.23.7, served apart with `LICENSE.txt` and `NOTICE.txt`, and named in the terms and the readme. The LGPL is about copyright; the patents of HEVC are another matter and nobody has looked at them here.
+
+**Measured** (this computer, busy; Chrome 1440×900): one photo of 12 megapixels, 2.9 s; one of 16, 6.3 s; the little picture, under 0.4 s; 30 photos, 30 s with two at a time and some 80 s with one. The page takes some 330 MB more with two and 170 MB with one, and it does not grow with the number of photos.
+
+A made-up one of 48 megapixels takes 7 to 21 s, by how much detail it has, in the same 16 MB.
+
+**Not tried:** a real iPhone or Android phone, Safari, Firefox, the gallery of Android, sharing from a real app (only the same POST, in Chrome), a real photo of 48 megapixels, bursts and photos with depth.
+
+**Tests:** `heif-decode.test.ts` over a picture of ours (`scripts/photos/make-heic-sample.mjs`: turned, in squares, Display P3, with its little one and its data) and over real photos when they are in the computer; `heic.test.ts`, `take.test.ts`, `taking.test.ts`, `share-target.test.ts`.
