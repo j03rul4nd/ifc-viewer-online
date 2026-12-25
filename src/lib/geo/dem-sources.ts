@@ -23,6 +23,8 @@ export type DemSourceId = 'terrarium' | 'icgc-met5' | 'gsi-dem10b' | 'mapterhorn
 
 export interface DemSource {
   id: DemSourceId
+  /** Tiles 512 px wide whose deepest zoom is not everywhere: a quarter of the one above has the same samples. */
+  halvesToParent?: boolean
   /** XYZ template ({z}/{x}/{y}, rows from the north). */
   url: string
   /** Deepest zoom the source serves; a patch asks for no more. */
@@ -129,7 +131,7 @@ export const GSI_DEM10B_SOURCE: DemSource = {
 
 /**
  * Mapterhorn: the national surveys, open, put together as one set of Terrarium tiles
- * (512 px webp, z0 to z15 everywhere a 5 m survey is in it; no key, CORS open, its FAQ
+ * (512 px webp, to z15 over most of a 5 m survey and to z14 over the rest, Andorra la Vella; no key, CORS open, its FAQ
  * allows commercial use of the endpoint). Used where it was compared and won.
  *
  * Why the Pyrenees (24 December 2026, El Tarter, Andorra, 42.58 N 1.65 E): the IGN WCS
@@ -140,6 +142,7 @@ export const GSI_DEM10B_SOURCE: DemSource = {
  */
 export const MAPTERHORN_SOURCE: DemSource = {
   id: 'mapterhorn',
+  halvesToParent: true,
   url: 'https://tiles.mapterhorn.com/{z}/{x}/{y}.webp',
   maxZoom: 15,
   // Navarre to the Canigou, a patch's width inside what the Spanish and French surveys cover.
@@ -184,6 +187,16 @@ export function demSourceFor(lat: number, lon: number): DemSource {
 
 export function demTileUrl(source: DemSource, z: number, x: number, y: number): string {
   return source.url.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y))
+}
+
+/** One quarter of a square tile, `qx` east and `qy` south, at its own samples. */
+export function tileQuarter(data: Uint8ClampedArray, dim: number, qx: number, qy: number): Uint8ClampedArray {
+  const half = dim / 2, out = new Uint8ClampedArray(half * half * 4)
+  for (let y = 0; y < half; y++) {
+    const from = ((qy * half + y) * dim + qx * half) * 4
+    out.set(data.subarray(from, from + half * 4), y * half * 4)
+  }
+  return out
 }
 
 /**
