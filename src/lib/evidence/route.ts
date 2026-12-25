@@ -4,6 +4,7 @@
 // over the metres; the ones it was still are taken out. What comes out is said
 // with how far off it may be.
 
+import type { Show } from './covers'
 import { saidOf, seconds, whenOf } from './facts'
 import type { Joined } from './connectors'
 import type { Row } from './rows'
@@ -29,6 +30,10 @@ export interface Route {
   /** What is added to the direction of the camera to have the one of the plan. */
   north: number | null
   looks?: Record<string, number>
+  /** The video that its pictures come from, that is not kept. `id`: to know it if it is dropped again. `began`: the hour that was said for its first picture. */
+  video?: { id: string; name: string; seconds: number; began: string }
+  /** What is given to somebody else (covers.ts). Read with showOf. */
+  show?: Show
   off?: true
 }
 export interface Walked extends Route { id: string }
@@ -178,6 +183,11 @@ export function northBy(heads: ReadonlyArray<number | null>, going: ReadonlyArra
   const l = heads.flatMap((h, i) => (h === null || going[i] === null || going[i] === undefined ? [] : [turn(going[i]! - h)])); if (l.length < 5) return null
   const mid = l.reduce((best, a) => { const w = l.reduce((s, b) => s + apart(a, b), 0); return w < best.w ? { a, w } : best }, { a: 0, w: Infinity }).a
   return l.filter((x) => apart(x, mid) <= 35).length >= l.length * 0.7 ? mid : null
+}
+/** The way it went, there or just before: on a stair it is not known. */
+export function goingAt(places: ReadonlyArray<Pick<At, 'going'> | null>, k: number): number | null {
+  for (let j = k; j >= 0; j--) { const g = places[j]?.going; if (g !== null && g !== undefined) return g }
+  return places.find((p) => p?.going != null)?.going ?? null
 }
 export type LookBy = 'said' | 'corrected' | 'camera' | 'going'
 /** The middle of each picture, in degrees clockwise from the y of the project. `north`: what the file and the map say together, when they do. */

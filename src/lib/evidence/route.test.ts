@@ -3,7 +3,7 @@ import type { Joined } from './connectors'
 import type { LevelFloor } from './levels'
 import { WALKS } from './station-walks.fixture'
 import type { Row } from './rows'
-import { addCorner, agreed, begun, centresOf, crossed, doubtful, dropCorner, northBy, northFor, onWay, pinsOn, routesOf, sameWay, takeJoin, withPin, DRAWN_M, lengthOf, missingFeet, moving, placeAt, SMALL, stillOf, unlike, type Route } from './route'
+import { addCorner, agreed, begun, centresOf, crossed, doubtful, dropCorner, goingAt, northBy, northFor, onWay, pinsOn, routesOf, sameWay, takeJoin, withPin, DRAWN_M, lengthOf, missingFeet, moving, placeAt, SMALL, stillOf, unlike, type Route } from './route'
 
 const floor = (key: string): LevelFloor => ({ key, name: key, z: 0, of: [], ids: [key], text: key }), M4 = { id: 'm4', at: [{ level: 'd', x: 30, y: 0, floor: floor('d') }, { level: 'h', x: 20, y: 0, floor: floor('h') }] } as unknown as Joined
 const shots = (...t: number[]): Route['shots'] => t.map((x) => ({ proof: `p${x}`, t: x })), r = (o: Partial<Route>): Route => ({ name: '', day: '', set: null, shots: shots(0, 50, 100), legs: [{ level: 'h', via: null, path: [[0, 0], [20, 0]] }], pins: [], still: [], north: null, ...o })
@@ -36,6 +36,9 @@ describe('a walk by its hours', () => {
   it('two hours that go against the way', () => { expect(crossed(r({ pins: [{ t: 20, leg: 0, s: 15 }, { t: 40, leg: 0, s: 5 }] })).map((p) => p.t)).toEqual([40]) })
   it('asks for the feet of what it goes down', () => { expect(missingFeet(r({ legs, pins: [{ t: 20, leg: 1, s: 0 }] }))).toEqual([{ leg: 1, end: 1 }]) })
   it('and for the picture it knows least of', () => { const l = r({ legs: [{ level: 'h', via: null, path: [[0, 0], [200, 0]] }] }); expect(doubtful(l)?.proof).toBe('p50'); expect(doubtful(r({}), [], 8)).toBeNull(); expect(lengthOf(l.legs[0])).toBe(200) })
+})
+it('on a stair, the way it went just before; at the beginning, the first that is known', () => {
+  const g = (...l: Array<number | null>) => l.map((going) => ({ going })); expect(goingAt(g(90, null, 0), 1)).toBe(90); expect(goingAt(g(null, null, 45), 0)).toBe(45); expect(goingAt(g(null), 0)).toBeNull()
 })
 describe('stops, by the pictures', () => {
   const pic = (seed: number, turn = 0): Uint8Array => Uint8Array.from({ length: SMALL.w * SMALL.h }, (_, i) => { const x = ((i % SMALL.w) + turn) % SMALL.w, y = Math.floor(i / SMALL.w); return 128 + 90 * Math.sin((x * seed) / 3) * Math.cos((y * seed) / 5) })

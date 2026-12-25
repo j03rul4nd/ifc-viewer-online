@@ -735,6 +735,39 @@ Read in the code on 24 Dec. **Not tried yet with the network cut.**
 
 **Not here:** video (step 6), long works (step 8), layers of an SVG with groups when there is time.
 
+## A 360 video, two dates and a file for the client (step 6, built)
+
+### The video (`video.ts`, `VideoAsk.tsx`)
+- **The video is not kept.** Pictures are taken out of it in the browser, a few first and then the
+  rest, and each one is written as the panorama it is, with its hour inside. So nothing new is
+  stored, and whatever works with a panorama works with them.
+- The hour of the file is UTC by the standard, but many cameras write their own hour there: the
+  screen proposes one, says where it comes from (the name, or the file) and lets it be changed
+  before anything is taken out. Not a sphere, one picture for each eye, or two round pictures that nobody
+  joined: it says which, and how to export it.
+- We say "exported 360 video" and no make of camera: none was tried with a real file of its own.
+- The sharpest picture between two moments is **not** chosen yet.
+- "Before you record in 360" (`Advice.tsx`): seven things, sent to the phone as a message.
+
+### Two dates (`again.ts`, `&with=<walk>`)
+Two walks are never made by the same steps. For a picture of one, the nearest of the other on the
+plan is looked for: same level or same stair, at most `NEAR_M` = 5 m. When there is none, that is
+said, and no other place is shown as if it were the same. Both turn together. The screen says when
+the plan has them in two rooms.
+
+### The wall and the walk (`sees.ts`, `perWalk`, `notEntered`)
+- A 360 has a field of 360 and is not asked for a direction, but it does not see through walls. A
+  wall lists the best one of each walk, oldest first, and opens it looking at the wall (`&to=`).
+- "The way that is drawn does not go into…" speaks of the drawn way, not of where a person was.
+
+### The file for the client (`covers.ts`, `walk-file.ts`, `walk-html.ts`)
+- One HTML with the chosen places (20 at most), the plan and small pictures. It asks nothing of the
+  network. Where scripts do not run, the plain pictures stay.
+- **A cover goes into the pixels before the picture is written**: one flat colour, so what was under
+  it is not in the file. A cover in all the pictures is for whoever carries the camera.
+- The file is not made until somebody says that they have looked around. We do not look for faces.
+- What was chosen and covered lives in `Route.show`; the photos that are kept are not changed.
+
 ## What the screen says that does not fit here
 
 A model in millimetres is not mended by moving it. Two buildings 300 km apart share no metres.

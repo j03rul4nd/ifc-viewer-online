@@ -1,6 +1,7 @@
 // Photos dropped on the page of a project, with models or without them.
 
 import { isSiteOn } from '../../../../lib/evidence/flag'
+import { isVideo } from '../../../../lib/evidence/video'
 import { startTaking } from '../../../../lib/evidence/taking'
 import { loadPerson } from '../../../../lib/workspace/projects/gate'
 import { openWorkspace } from '../MyChecklist'
@@ -10,7 +11,7 @@ const PHOTO = /\.(jpe?g|heic|heif|png|webp)$/i
 /** Drawings: a picture is a photo, unless somebody lays it as a plan. */
 const PLAN = /\.(pdf|svg|dxf|dwg)$/i
 export const isPlanName = (name: string): boolean => PLAN.test(name)
-/** Plans dropped anywhere in a project wait here for its page, that asks for their level. */
+/** Plans and videos dropped anywhere in a project wait here for its page, that asks what it needs of them. */
 const waiting = new Map<string, File[]>(), hear = new Set<() => void>()
 export const plansFor = (projectId: string): File[] => { const l = waiting.get(projectId) ?? []; waiting.delete(projectId); return l }
 export const onPlans = (f: () => void): (() => void) => { hear.add(f); return () => { hear.delete(f) } }
@@ -18,7 +19,7 @@ export const onPlans = (f: () => void): (() => void) => { hear.add(f); return ()
 /** Takes the photos and the plans to the site of the project and gives back the rest. With nothing else, it opens it. */
 export function photosOut(files: readonly File[], projectId: string): readonly File[] {
   const photos = isSiteOn() ? files.filter((f) => PHOTO.test(f.name) || /^image\/(jpe?g|heic|heif|png|webp)$/i.test(f.type)) : []
-  const plans = isSiteOn() ? files.filter((f) => PLAN.test(f.name)) : []
+  const plans = isSiteOn() ? files.filter((f) => PLAN.test(f.name) || isVideo(f)) : []
   if (!photos.length && !plans.length) return files
   if (photos.length) void startTaking(projectId, photos, loadPerson())
   if (plans.length) { waiting.set(projectId, [...(waiting.get(projectId) ?? []), ...plans]); hear.forEach((f) => f()) }

@@ -11,26 +11,29 @@ What it changes (decided by me, with the reason): **closing and polishing goes b
 
 The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
 
-## WHERE IT IS (25 Dec, 08:05)
-main `1175d37ea` (the 3D city) is inside all the branches.
+## WHERE IT IS (25 Dec, 10:00)
+main `1175d37ea` (the 3D city) is inside all the branches. **Look for a later main before anything is merged.**
 
 | Branch (draft PR) | Worktree | State |
 |---|---|---|
 | `feat/version-round` (#999) | `-ronda`, 3470 (Joel's) | Batch 2, closed |
 | `feat/site-evidence` (#1021), `-2` (#1029) | none | OBRA-1 and OBRA-2, closed without passing |
-| `feat/site-evidence-3` (#1030) | `-ronda-obra`, 3493 (mine) | Steps 1 to 4. Third exam: 2,3,3,3,3,3,3. All it found is fixed except the small ones below. **A fourth exam is due** |
-| `feat/site-evidence-4` (#1034) | `-ronda-lugares`, 3492 (mine) | Step 5, the station. Third exam: 2,3,2,3,3,2,3. Fixed; the picture of a walk and its plan fit on one phone screen. **A new exam is due** |
+| `feat/site-evidence-3` (#1030) | `-ronda-obra` | Steps 1 to 4. Fourth exam: 2,3,3,3,3,3,3. What it found is fixed, except the three below. **A fifth exam is due** |
+| `feat/site-evidence-4` (#1034) | `-ronda-lugares` | Step 5, the station. Fourth exam: 3,3,2,3,3,2,2. Fixed almost all. **A new exam is due** |
 | `feat/site-evidence-5` (#1036) | `-ronda-mapa` | Pass a project whole, Team, account pages |
-| **`feat/workspace-door`** (#1039) | `-ronda-puerta`, 3498 (mine) | **The top, and this file is newest here** |
+| `feat/workspace-door` (#1039) | `-ronda-puerta`, 3498 (mine) | The door of who pays |
+| **`feat/site-evidence-6`** | `-ronda-pasos`, 3492 (mine) | **The top, and this file is newest here.** Step 6: video 360, two dates, a file for the client, advice before recording |
 | `fix/pricing-says-what-works` (#1035), `fix/support-really-sends` (#1037) | `-precios`, none | Wait for Joel |
 
-- **"Would I pay?" (Ivan, 149 euros): No; marks 2,3,3,3,4,3,2.** The exam is in `ronda-avances/examenes/pagaria-149-ivan.md`. Done without a server: points 2 to 9 and the small ones. Point 1, five people on the same project at the same time, needs a server and Joel's yes; the plan page says so.
-- New on the door branch since that exam: the client's page counts open issues; the quality page says it only judges data; a copy takes the messages with it; pages arrive ahead for a day without network (`workspace/page.tsx`); **minutes of the whole project** with pictures (`round-send/project-minutes.ts`, `?tab=minutes`); **the ones of the same matter are decided together** (`decide/matter.ts`); a day for the one-click "give it to"; the plan page says what works today and what happens if one stops paying; the tools with made-up data are out of the menu of who has projects.
-- Noted and not done: direction in the engineer's list; a hole redrawn in place counts +1/-1; "Save as a project" only in Scene; leaving "Affected" closed means searching again.
-- **Proven without network** (25 Dec, 07:58, built copy, real browser): the pages, the photos and the plan stay; with the network cut before the plan was read it says so, and makes it by itself when it is back.
-- **Joel's link, 3478, is `$S/paso9`.** 3479 is mine, for checks.
-- **Alive (08:00): two examiners on 3478**, `ivan2` (3484, "would I pay?") and `walk4` (3486, several models); reports in `$S/rev-final/<role>.md`. Then `salma4` (3485, brief written) on the build of 08:00 (`$S/paso10`). Do not launch them again.
-- **Next, in order:** what they find, worst first; save the exams in `ronda-avances/examenes/`; marks on the progress page. When nothing important is left: step 6 of CONTRATO-5-6-7.
+- Marks: truth, loses nothing, understood, few steps, fast, care, sober. Exams in `ronda-avances/examenes/`.
+- **"Would I pay?" (Ivan), second time: 2,3,3,3,2,3,2.** Yes, if five people can work at the same time (that needs a server and Joel's yes) and no number of the minutes is false (fixed). **A third time, by somebody new, is due.**
+- Fixed from the fourth exam of steps 2 to 4: a correction that is no longer needed says so (`seats.ts` `spare`); the doubt travels in the message, the link and the BCF; the depth is what the two solids really share (`round-clash/depth.ts`); beams that lost their wall are said on the project page and at the end of a review (`clash/affected.ts` `lostOnly`); a building copied from another is asked about (`intake.ts` `copied`); two tabs on the same review.
+- Fixed from the fourth exam of the station: the report has the plan of each level with its numbered photos; a plan upside down is noticed; without network it says what is missing, and that the file is fine.
+- **Noted and not done:** a project saved from the viewer with the camera inside the building opens black; a hole redrawn in place counts +1/-1; "in line" with a model moved 5 m; the full copy does not say how much belongs to deleted projects; the photo strip of the report on a phone; Ctrl+P; walk ends (believed to 4.5 m); the sharpest frame between keys; the score does not see clashes; direction in the engineer's list; "Save as a project" only in Scene.
+- **Checked on this branch, 25 Dec, 09:50:** the 2,438 tests of the workspace. With `node_modules` as a link to another folder, one of `menu-home` falls with "Denied ID … pdf.worker": it is of the folder, not of the code (`server.fs.strict: false` in the test config shows it).
+- **Joel's link, 3478, is `$S/paso9`** (07:50). 3479 is mine, for checks.
+- **Alive: no agent.**
+- **Next, in order:** a new copy for Joel; new exams by new people (buyer, several models, station, step 6), at most three at a time; fix the worst first; a ready example to try the 360 without recording. When nothing important is left: step 7 of CONTRATO-5-6-7.
 - Tests that fall only by their five seconds with the computer loaded are of `main`: repeat them alone with `--testTimeout=60000`.
 - Drafts for selling, for Joel, out of the repository: `ronda-avances/venta/`.
 
