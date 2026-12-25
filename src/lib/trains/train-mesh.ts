@@ -227,7 +227,10 @@ function carLamps(): THREE.BufferGeometry {
 }
 
 export interface TrainPose { x: number; y: number; z: number; yaw: number; pitch: number }
-export interface DrawnTrain { colour: THREE.Color; /** Only the cars that are on the map. */ cars: Array<TrainPose & { first: boolean; last: boolean }> }
+export interface DrawnTrain { colour: THREE.Color; /** 1 is a car of 20 m; a small-profile metro is smaller all round. */ size?: number; /** It stands in the model of a station, which has light of its own. */ lit?: boolean; /** Only the cars that are on the map. */ cars: Array<TrainPose & { first: boolean; last: boolean }> }
+
+/** Light on the body of a train in a lit station at night. */
+const STATION_LIGHT = 0.6
 
 const HEAD = new THREE.Color(2.2, 2.1, 1.8), TAIL = new THREE.Color(1.6, 0.05, 0.04)
 
@@ -244,6 +247,13 @@ export function createTrainMeshes(): TrainMeshes {
   group.name = 'moving-trains'
   const paint = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.15, roughness: 0.42 })
   const colour = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: 0.45 })
+  // The body has no colour per train, so that slot says how much of a station's light falls on it, over 1.
+  paint.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <color_pars_vertex>', '#include <color_pars_vertex>\nvarying float vLit;')
+      .replace('#include <color_vertex>', 'vColor = color;\nvLit = instanceColor.r - 1.0;')
+    s.fragmentShader = s.fragmentShader.replace('#include <color_pars_fragment>', '#include <color_pars_fragment>\nvarying float vLit;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vLit;')
+  }
   const light = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })
   const inside = insideTexture()
   const glass = new THREE.MeshStandardMaterial({ color: new THREE.Color(...GLASS), metalness: 0, roughness: 0.12, emissive: 0xffffff, emissiveMap: inside, emissiveIntensity: 0 })
@@ -264,7 +274,7 @@ export function createTrainMeshes(): TrainMeshes {
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
       m.receiveShadow = mat === paint || mat === colour
       if (mat === pool || mat === beamLight || mat === halo) { m.renderOrder = 20; m.visible = night > 0.05 }
-      if (mat === colour || mat === light || mat === halo) { m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage) }
+      if (mat === colour || mat === light || mat === halo || mat === paint) { m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage) }
       // Moving things are not picked: the map's own objects are behind them.
       m.raycast = () => {}
       group.add(m)
@@ -272,7 +282,7 @@ export function createTrainMeshes(): TrainMeshes {
     }
     meshes = { mid: of('mid', paint), cab: of('cab', paint), midBand: of('midBand', colour), cabBand: of('cabBand', colour), midGlass: of('midGlass', glass), cabGlass: of('cabGlass', glass), lamps: of('lamps', light), halo: of('halo', halo), beam: of('beam', beamLight), spill: of('spill', pool) }
   }
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'ZYX'), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1)
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'ZYX'), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), lit = new THREE.Color(), band = new THREE.Color()
   return {
     group,
     draw(trains) {
@@ -281,17 +291,18 @@ export function createTrainMeshes(): TrainMeshes {
       if (!meshes) return
       const n = { mid: 0, cab: 0, beam: 0, spill: 0 }
       for (const t of trains) for (const c of t.cars) {
+        lit.setScalar(1 + (t.lit ? STATION_LIGHT * night : 0)); band.copy(t.colour).multiplyScalar(t.lit ? 1 + 3 * night : 1)
         const end = c.first || c.last, back = c.last && !c.first
         q.setFromEuler(e.set(0, back ? c.pitch : -c.pitch, c.yaw + (back ? Math.PI : 0)))
-        m4.compose(p.set(c.x, c.y, c.z), q, one)
+        m4.compose(p.set(c.x, c.y, c.z), q, one.setScalar(t.size ?? 1))
         meshes.spill.setMatrixAt(n.spill++, m4)
         if (end) {
           meshes.cabGlass.setMatrixAt(n.cab, m4); meshes.halo.setMatrixAt(n.cab, m4); meshes.halo.setColorAt(n.cab, back ? TAIL : HEAD)
           if (!back) meshes.beam.setMatrixAt(n.beam++, m4)
           meshes.cab.setMatrixAt(n.cab, m4); meshes.cabBand.setMatrixAt(n.cab, m4); meshes.lamps.setMatrixAt(n.cab, m4)
-          meshes.cabBand.setColorAt(n.cab, t.colour); meshes.lamps.setColorAt(n.cab, back ? TAIL : HEAD)
+          meshes.cab.setColorAt(n.cab, lit); meshes.cabBand.setColorAt(n.cab, band); meshes.lamps.setColorAt(n.cab, back ? TAIL : HEAD)
           n.cab++
-        } else { meshes.midGlass.setMatrixAt(n.mid, m4); meshes.mid.setMatrixAt(n.mid, m4); meshes.midBand.setMatrixAt(n.mid, m4); meshes.midBand.setColorAt(n.mid, t.colour); n.mid++ }
+        } else { meshes.midGlass.setMatrixAt(n.mid, m4); meshes.mid.setMatrixAt(n.mid, m4); meshes.midBand.setMatrixAt(n.mid, m4); meshes.mid.setColorAt(n.mid, lit); meshes.midBand.setColorAt(n.mid, band); n.mid++ }
       }
       for (const [k, m] of Object.entries(meshes)) {
         m.count = k === 'beam' ? n.beam : k === 'spill' ? n.spill : k.startsWith('mid') ? n.mid : n.cab

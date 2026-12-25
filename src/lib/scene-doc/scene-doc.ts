@@ -20,6 +20,7 @@
 // Pure: no DOM, no stores.
 
 import { cleanTopics, portableSource, type DeviceSource, type Binding } from '../twin/devices'
+import { cleanRails, railsToParam, type SceneRails } from './scene-rails'
 import { cleanNames } from '../twin/localize'
 import { parseStory, type SceneStory } from './scene-story'
 
@@ -63,6 +64,8 @@ export interface SceneView {
    * building inside a railway model, say. Session-only; `?hide=`.
    */
   hide?: string[]
+  /** Mapped tracks whose height the scene's models know: moving trains run there. `?rails=`. */
+  rails?: SceneRails[]
 }
 
 export interface SceneMeta {
@@ -214,6 +217,12 @@ export function validateSceneDoc(input: unknown): SceneValidation {
     if (!Array.isArray(viewIn.hide) || ids.length < viewIn.hide.length) warnings.push('view.hide: expects OpenStreetMap ids like "w123"; invalid ones ignored.')
   }
 
+  if (viewIn.rails !== undefined) {
+    const list = Array.isArray(viewIn.rails) ? viewIn.rails : [], rails = list.map(cleanRails).filter((r): r is SceneRails => r !== null)
+    if (rails.length) view.rails = rails
+    if (rails.length === 0 || rails.length < list.length) warnings.push('view.rails: each entry needs ways like "w123" and y, the top of the rails; invalid ones ignored.')
+  }
+
   const story = parseStory(input.story, new Set(twin?.bindings.map((b) => b.id) ?? []), warnings)
 
   if (models.length === 0 && layers.length === 0) errors.push('The scene has no models and no layers: there is nothing to show.')
@@ -252,6 +261,7 @@ export function sceneToQuery(doc: SceneDoc): URLSearchParams {
   if (v.finish) q.set('finish', v.finish)
   if (v.section) q.set('section', [...v.section.point, ...v.section.normal].map((n) => +n.toFixed(4)).join(','))
   if (v.map && v.hide?.length) q.set('hide', v.hide.join(','))
+  if (v.map && v.rails?.length) q.set('rails', railsToParam(v.rails))
   return q
 }
 

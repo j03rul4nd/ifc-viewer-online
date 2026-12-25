@@ -7,8 +7,8 @@
 import * as THREE from 'three'
 import type { OsmFeature } from '../geo/osm-features'
 import type { LayerMeshOptions } from '../geo/osm-scene'
-import { CAR_M, carPoses } from './rail-tracks'
-import { buildTrainScene, placeInMap, type TrainScene } from './train-scene'
+import { BOGIE_M, CAR_M, carPoses } from './rail-tracks'
+import { buildTrainScene, placeInMap, type GivenRails, type TrainScene } from './train-scene'
 import { createTrainMeshes, type DrawnTrain } from './train-mesh'
 import { feedServices, mappedServices, ServiceFinder, type FeedStation, type Service, type TrainRecord } from './train-service'
 import { TrainMotion } from './train-motion'
@@ -35,8 +35,8 @@ export interface TrainStatus {
 
 export interface TrainLayer {
   readonly group: THREE.Group
-  /** The city that was built. Trains already running stay on their rails. */
-  setScene(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions, underground: boolean): void
+  /** The city that was built, and rails whose height a scene gives. Trains already running stay on their rails. */
+  setScene(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions, underground: boolean, given?: ReadonlyArray<GivenRails>): void
   /** Stations of a real feed. Without them the lines are the map's own. */
   setStations(list: ReadonlyArray<Omit<FeedStation, 'x' | 'y'> & { lat: number; lon: number }> | null): void
   /** Services now on the map, for the simulator. */
@@ -81,8 +81,8 @@ export function createTrainLayer(): TrainLayer {
 
   const api: TrainLayer = {
     group: meshes.group,
-    setScene(features, opts, underground) {
-      scene = buildTrainScene(features, opts, underground); under = underground
+    setScene(features, opts, underground, given) {
+      scene = buildTrainScene(features, opts, underground, given); under = underground
       placeInMap(meshes.group, scene)
       serve()
     },
@@ -114,16 +114,16 @@ export function createTrainLayer(): TrainLayer {
       let reported = 0, below = 0, guessed = 0, runs = false
       for (const [id, t] of trains) {
         if (Math.abs(now - t.seen) > GONE_MS) { trains.delete(id); continue }
-        const { track, dir, cars } = t.service, at = t.motion.at(now)
+        const { track, dir, cars } = t.service, at = t.motion.at(now), carM = track.carM ?? CAR_M
         // Its middle stops at the middle of the platform.
-        const head = dir * at.u + (dir * cars * CAR_M) / 2
-        const poses = carPoses(track, head, dir, cars)
+        const head = dir * at.u + (dir * cars * carM) / 2
+        const poses = carPoses(track, head, dir, cars, carM, (BOGIE_M * carM) / CAR_M)
         const seen = poses.flatMap((p, i) => (p.on && (under || !p.under) ? [{ ...p, first: i === 0, last: i === cars - 1 }] : []))
         if (seen.length === 0) { if (poses.some((p) => p.on)) below++; continue }
         if (at.reported) reported++
         if (t.guess && at.v === 0) guessed++
         runs ||= at.v > 0
-        drawn.push({ colour: t.colour, cars: seen })
+        drawn.push({ colour: t.colour, size: carM / CAR_M, lit: track.given, cars: seen })
       }
       // All of them standing: the map may rest, and wakes with the first to leave.
       busy = runs || drawn.length !== state.drawn

@@ -24,12 +24,31 @@ export interface TrainScene {
   toLocal(lat: number, lon: number): { x: number; y: number }
 }
 
+/**
+ * Rails whose height is known better than the map's typical depth: a scene with a
+ * model of the station gives them. A track with a given height is drawn in every
+ * view of the ground, because the model is there to be looked into.
+ */
+export interface GivenRails {
+  /** The mapped ways, `w123`. */
+  ways: ReadonlyArray<string>
+  /** Top of the rails, metres in the map's own heights (0,0,0 of the train scene). */
+  z: number
+  /** Length of one car, metres; the whole car is scaled by it. */
+  carM?: number
+}
+
+/** From a given height to the map's typical depth, along the same line. */
+const EASE_M = 300
+/** Platform over the rails, and how near a given track it lies. */
+const PLATFORM_M = 1, PLATFORM_NEAR_M = 6
+
 /** Heights are asked for this often along a track. */
 const STEP_M = 6
 /** Rail over the floor of a drawn tube. */
 const TUBE_RAIL_M = 0.35
 
-export function buildTrainScene(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions, underground = false): TrainScene {
+export function buildTrainScene(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions, underground = false, given: ReadonlyArray<GivenRails> = []): TrainScene {
   const frame = groundFrameFor(opts), mToN = frame.mToN
   const origin = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0)
   const toLocal = (lat: number, lon: number): { x: number; y: number } => {
@@ -78,20 +97,46 @@ export function buildTrainScene(features: ReadonlyArray<OsmFeature>, opts: Layer
     return out
   }
   const ways: RailWay[] = [], platforms: P3[][] = []
+  const known = new Map(given.flatMap((g) => g.ways.map((id) => [id, g] as const)))
+  const givenOf = (f: OsmFeature): GivenRails | undefined => known.get(f.id.replace(/:\d+$/, ''))
+  const fixed = features.flatMap((f) => { const g = known.size > 0 && f.kind === 'rail' && f.ring ? givenOf(f) : undefined; return g ? [{ g, line: f.name, pts: f.ring!.map((p) => toLocal(p.lat, p.lon)) }] : [] })
+  const beside = (ring: ReadonlyArray<P3>): GivenRails | undefined => fixed.find((t) => ring.some((p) => distToLine(p, t.pts) < PLATFORM_NEAR_M))?.g
   for (const f of features) {
     if (f.kind !== 'rail' || !f.ring || f.ring.length < 2) continue
-    if (f.style.railKind === 'platform') { platforms.push(lifted(f, f.style.clearRing ?? f.ring, 0, true)); continue }
+    if (f.style.railKind === 'platform') {
+      const ring = lifted(f, f.style.clearRing ?? f.ring, 0, true), g = fixed.length > 0 && (f.vertical?.layer ?? 0) < 0 ? beside(ring) : undefined
+      platforms.push(g ? ring.map((p) => ({ ...p, z: g.z + PLATFORM_M })) : ring)
+      continue
+    }
     if (f.widthM === undefined) continue
+    const g = givenOf(f), tunnel = f.vertical?.structure === 'tunnel'
+    const pts = lifted(f, f.ring, f.style.railSystem === 'tram' ? STREET_RAIL_LIFT_M : RAIL_TOP_M, false)
+    if (g) for (const p of pts) p.z = g.z
+    else if (tunnel) for (const p of pts) {
+      let d = EASE_M, z = p.z
+      for (const t of fixed) if (t.line === f.name) for (const e of [t.pts[0], t.pts[t.pts.length - 1]]) { const m = Math.hypot(e.x - p.x, e.y - p.y); if (m < d) { d = m; z = t.g.z } }
+      p.z = z + (p.z - z) * (d / EASE_M)
+    }
     ways.push({
-      id: f.id, pts: lifted(f, f.ring, f.style.railSystem === 'tram' ? STREET_RAIL_LIFT_M : RAIL_TOP_M, false),
+      id: f.id, pts, ...(g ? { given: true, carM: g.carM } : {}),
       line: f.name, colour: f.style.railColour, system: f.style.railSystem, service: f.style.railService,
-      tunnel: f.vertical?.structure === 'tunnel', runs: f.style.railRuns,
+      tunnel: tunnel && !g, runs: f.style.railRuns,
     })
   }
   return {
     tracks: joinTracks(ways, { leftHand: drivesOnLeft(opts.anchorLat, opts.anchorLon ?? 0) }), platforms, origin, mToN, toLocal,
     places: parts.filter((p) => p.kind === 'station' && p.name).map((p) => ({ name: p.name!, ...toLocal(p.points[0].lat, p.points[0].lon) })),
   }
+}
+
+function distToLine(p: { x: number; y: number }, line: ReadonlyArray<{ x: number; y: number }>): number {
+  let best = Infinity
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy
+    const k = l2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0
+    best = Math.min(best, Math.hypot(a.x + dx * k - p.x, a.y + dy * k - p.y))
+  }
+  return best
 }
 
 /** Metres round the anchor → map units, for an object that is a child of the map. */

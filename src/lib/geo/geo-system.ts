@@ -53,6 +53,7 @@ import {
 } from './map-look'
 import { buildVehicleLayer } from './props-scene'
 import type { TrainLayer } from '../trains/train-layer'
+import type { SceneRails } from '../scene-doc/scene-rails'
 import { buildInfraLayerSliced, infraGround, wallGround } from './infra-layer'
 import { buildWallLayerSliced } from './wall-mesh'
 import { buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
@@ -651,6 +652,8 @@ export interface GeoSystemAPI {
    * `true`; resolves to the layer the answers of a feed go to, null when off.
    */
   setMovingTrains(on: boolean): Promise<TrainLayer | null>
+  /** Rails whose height a scene gives, top of the rail in scene Y; the map's typical depth is not used there. */
+  setSceneRails(rails: ReadonlyArray<SceneRails>): void
   /**
    * Fidelity profile (T-359a): which optional sources the scene may pull and
    * with what budget. null = the device default. Takes effect on the next
@@ -1111,7 +1114,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let vehiclesEnabled = false
   /** Moving trains: null, and none of its code loaded, until somebody asks. */
   let trains: TrainLayer | null = null
-  let trainsWanted = false, trainsUnder = false
+  let trainsWanted = false, trainsUnder = false, trainsBaseY = 0
+  let sceneRails: ReadonlyArray<SceneRails> = []
   /** The city whose rails they run on. */
   let trainsOn: ScenePrelude | null = null
   /** Prop groups, disposed with the rest but not part of layerObjects. */
@@ -2434,6 +2438,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       const { createTrainLayer } = await import('../trains/train-layer')
       if (!trainsWanted || disposed) return null
       return (trains ??= createTrainLayer())
+    },
+
+    setSceneRails(rails) {
+      sceneRails = rails
+      trainsOn = null
     },
 
     setVehicles(enabled) {
@@ -5159,15 +5168,25 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function runTrains(): void {
     if (!trains || !geoRoot) return
     const under = subsurfaceMode !== 'surface'
-    if (lastPrelude?.verticalSolved && (lastPrelude !== trainsOn || under !== trainsUnder)) {
-      trainsOn = lastPrelude; trainsUnder = under
-      trains.setScene(lastPrelude.features, lastPrelude.opts, under)
+    if (lastPrelude?.verticalSolved && (lastPrelude !== trainsOn || under !== trainsUnder || (sceneRails.length > 0 && trainsBaseY !== geoRoot.position.y))) {
+      trainsOn = lastPrelude; trainsUnder = under; trainsBaseY = geoRoot.position.y
+      const { mToN } = groundFrameFor(lastPrelude.opts), root = geoRoot
+      root.updateMatrixWorld()
+      trains.setScene(trainFeatures(lastPrelude.features), lastPrelude.opts, under, sceneRails.map((r) => ({ ways: r.ways, carM: r.carM, z: root.worldToLocal(new THREE.Vector3(root.position.x, r.y, root.position.z)).z / mToN })))
       showParkedTrains(false)
     }
     if (trains.group.parent !== geoRoot) geoRoot.add(trains.group)
     trains.group.visible = trainsOn !== null && layerVisibility.rail
     trains.setNight(mapLook ? currentLight()?.windowGlow ?? 0 : 0)
     trains.update(Date.now())
+  }
+
+  /** The model of a station takes the mapped rails off the map; a scene that gives their height still runs trains on them. */
+  function trainFeatures(shown: OsmFeature[]): OsmFeature[] {
+    if (sceneRails.length === 0 || !osmCache) return shown
+    const there = new Set(shown.map((f) => f.id)), given = new Set(sceneRails.flatMap((r) => r.ways))
+    return [...shown, ...osmCache.features.filter((f) => f.kind === 'rail' && !there.has(f.id) && !hiddenFeatureIds.has(f.id)
+      && (f.style.railKind === 'platform' ? (f.vertical?.layer ?? 0) < 0 : given.has(f.id.replace(/:\d+$/, ''))))]
   }
 
   /** The ones that stand about for scenery would be run through. */

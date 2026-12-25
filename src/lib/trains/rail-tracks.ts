@@ -26,6 +26,10 @@ export interface RailWay {
   tunnel?: boolean
   /** Which way trains run on it, when mapped. */
   runs?: 1 | -1
+  /** Length of one car on it, where somebody gave it. */
+  carM?: number
+  /** Its height was given by a scene, whose model lights it. */
+  given?: boolean
 }
 
 export interface Track {
@@ -43,6 +47,10 @@ export interface Track {
   under: Array<[number, number]>
   /** +1 along its points, −1 against them. */
   runs: 1 | -1
+  /** Length of one car, when given: a small-profile metro runs smaller trains. */
+  carM?: number
+  /** Part of it runs through the model of a scene. */
+  given?: boolean
 }
 
 /** Two ends this close are one node. */
@@ -150,7 +158,7 @@ export function joinTracks(input: ReadonlyArray<RailWay>, opts: { leftHand?: boo
     const line = most((w) => (w.service ? undefined : w.line))
     out.push({
       id: chain[0].way.id, ways: chain.map((c) => c.way.id), line,
-      colour: most((w) => (w.line === line ? w.colour : undefined)), system: most((w) => w.system),
+      colour: most((w) => (w.line === line ? w.colour : undefined)), system: most((w) => w.system), ...((c) => (c ? { carM: c } : {}))(most((w) => w.carM)), ...(chain.some((c) => c.way.given) ? { given: true } : {}),
       pts, s, length: s[s.length - 1], tunnelM: chain.reduce((n, c) => n + (c.way.tunnel ? c.len : 0), 0),
       under: chain.flatMap((c, i): Array<[number, number]> => (c.way.tunnel ? [[s[c.first], s[chain[i + 1]?.first ?? pts.length - 1]]] : [])),
       runs: said < 0 ? -1 : 1, ...(said === 0 ? { guess: true } : {}),

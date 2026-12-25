@@ -23,6 +23,7 @@ import { STEEL_DEMO_FILE, STEEL_DEMO_URL } from './steel/demo'
 import { parsePanelAllowlist, type PanelId } from './ui/panel-rail'
 import { parseBackgroundSpec, type BackgroundSettings } from './scene/background'
 import { MAP_LOOKS } from './geo/map-look'
+import { parseRails, type SceneRails } from './scene-doc/scene-rails'
 
 export type EmbedUiPreset = 'minimal' | 'full' | 'kiosk' | 'client' | 'article' | 'embed'
 
@@ -223,6 +224,8 @@ export interface AppUrlParams {
    * page view (not saved as the visitor's own hidden features).
    */
   hideFeatures: string[]
+  /** `?rails=y,carM,w1,w2;…` — mapped tracks whose height the page's models know (scene-doc/scene-rails). */
+  rails: SceneRails[]
   /**
    * `?scene=<url>` — a scene document (docs/SCENE_FORMAT.md) to open. It is
    * resolved before the app mounts and contributes its own parameters (see
@@ -504,6 +507,7 @@ export function parseAppUrlParams(search?: string): AppUrlParams {
     camera: parseCamera(p.get('camera')),
     section: parseSection(p.get('section')),
     hideFeatures: (p.get('hide') ?? '').split(',').map((x) => x.trim()).filter((x) => /^[nwr]\d{1,15}$/.test(x)).slice(0, 200),
+    rails: parseRails(p.get('rails')),
     sceneUrl: [resolveSceneParam(p.get('scene'))].find(isLoadableUrl),
     overrides: {
       toolbar:        parseBool(p.get('toolbar')),

@@ -63,6 +63,7 @@ export async function snapshotScene(opts: {
       ...(map ? { map } : {}),
       ...(background ? { background } : {}),
       ...(map && hide.length ? { hide } : {}),
+      ...(map && geo.sceneRails.length ? { rails: geo.sceneRails } : {}),
       ...(opts.camera ? { camera: { position: roundVec(opts.camera.position), target: roundVec(opts.camera.target) } } : {}),
     },
   })

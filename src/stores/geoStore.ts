@@ -13,6 +13,7 @@ import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import { createLogger } from '../lib/logger'
 import { clampTerrainLook, DEFAULT_TERRAIN_LOOK } from '../lib/geo/terrain-look'
+import type { SceneRails } from '../lib/scene-doc/scene-rails'
 import type { FeatureKind } from '../lib/geo/osm-features'
 import type { FacilityKind } from '../lib/geo/context-suppression'
 import type { HiddenByModel } from '../lib/geo/model-context'
@@ -361,6 +362,8 @@ interface GeoStore {
    * page view only: drawn hidden alongside `hiddenFeatures`, never saved.
    */
   sceneHidden: string[]
+  /** Tracks whose height the open scene gives; this page view only. */
+  sceneRails: SceneRails[]
   /** True when the query hit its cap — the view is a partial picture. */
   buildingsTruncated: boolean
   /**
@@ -478,6 +481,7 @@ interface GeoStore {
   /** Strike out one mapped feature. Idempotent on id. */
   hideFeature: (f: HiddenMapFeature) => void
   setSceneHidden: (ids: string[]) => void
+  setSceneRails: (rails: SceneRails[]) => void
   /** Put one back. */
   showFeature: (id: string) => void
   /** Put every one of them back. */
@@ -577,6 +581,7 @@ export const useGeoStore = create<GeoStore>()(
       suppressContext:    clearStoredSuppress(),
       hiddenFeatures:     readHiddenFeatures(),
       sceneHidden:        [],
+      sceneRails:         [],
       buildingReachM:     null,
       buildingsTruncated: false,
       buildingsOverture: 0,
@@ -755,6 +760,7 @@ export const useGeoStore = create<GeoStore>()(
         set({ suppressContext: v }, false, 'setSuppressContext')
       },
 
+      setSceneRails: (sceneRails) => set({ sceneRails }, false, 'setSceneRails'),
       setSceneHidden: (ids) => set({ sceneHidden: [...new Set(ids)] }, false, 'setSceneHidden'),
 
       hideFeature: (f) => {

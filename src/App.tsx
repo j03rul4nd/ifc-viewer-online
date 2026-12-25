@@ -1424,6 +1424,10 @@ export default function App() {
   useEffect(() => {
     if (urlParams.hideFeatures.length) useGeoStore.getState().setSceneHidden(urlParams.hideFeatures)
   }, [urlParams.hideFeatures])
+  // `?rails=` (a scene's view.rails): tracks whose height its models know.
+  useEffect(() => {
+    if (urlParams.rails.length) useGeoStore.getState().setSceneRails(urlParams.rails)
+  }, [urlParams.rails])
 
   // ── Scene document (`?scene=` / `#scene=`, scene-doc/) ──────────────────────
   // Its models, map, background and camera came in as URL parameters before

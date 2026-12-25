@@ -36,6 +36,7 @@ export function useGeoEffects(
   const mapMode = useGeoStore((s) => s.mapMode)
   const buildingsEnabled = useGeoStore((s) => s.buildingsEnabled)
   const hiddenFeatures = useGeoStore((s) => s.hiddenFeatures)
+  const sceneRails = useGeoStore((s) => s.sceneRails)
   const sceneHidden = useGeoStore((s) => s.sceneHidden)
   const hideMode = useGeoStore((s) => s.hideMode)
   const buildingReachM = useGeoStore((s) => s.buildingReachM)
@@ -273,6 +274,9 @@ export function useGeoEffects(
     const ids = [...new Set([...hiddenFeatures.map((h) => h.id), ...sceneHidden])]
     withGeo((geo) => geo.setHiddenFeatures(ids))
   }, [mapMode, hiddenFeatures, sceneHidden, withGeo])
+  useEffect(() => {
+    if (mapMode === 'on' && sceneRails.length > 0) withGeo((geo) => geo.setSceneRails(sceneRails))
+  }, [mapMode, sceneRails, withGeo])
   useEffect(() => {
     if (mapMode === 'on') withGeo((geo) => geo.setBuildingReach(buildingReachM))
   }, [mapMode, buildingReachM, withGeo])
