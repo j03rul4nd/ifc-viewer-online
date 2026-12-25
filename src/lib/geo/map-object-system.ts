@@ -282,7 +282,9 @@ export function createMapObjects(host: ObjectHost): MapObjects {
         let high = -Infinity
         if (soup) {
           for (let k = 1; k < soup.length; k += 3) high = Math.max(high, soup[k])
-          if (soup.length < 900_000) for (let k = 0; k < soup.length; k += 3) { fills.push(new THREE.Vector3(soup[k], soup[k + 1], soup[k + 2])); tris.push(tris.length) }
+          // The walls go on under a slope so that no gap shows; the tint, seen through the ground, must not.
+          const foot = Math.min(...ringAt(area.ring, base).map((p) => p.y))
+          if (soup.length < 900_000) for (let k = 0; k < soup.length; k += 3) { fills.push(new THREE.Vector3(soup[k], Math.max(foot, soup[k + 1]), soup[k + 2])); tris.push(tris.length) }
         }
         for (const r of rings) {
           const low = ringAt(r, base), up = low.map((p) => new THREE.Vector3(p.x, Number.isFinite(high) ? high : p.y + f.height.heightM, p.z))
