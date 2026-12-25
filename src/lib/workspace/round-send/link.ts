@@ -8,7 +8,7 @@
 import { bareName } from '../round/element-name'
 import type { Said } from '../decide/types'
 import { checkAgainst, clashCheck, originStream, wordsOf, type Check, type Issue } from '../issues/model'
-import { emptyProperty, type Delivery, type Project } from '../projects/model'
+import { emptyProperty, latestIn, streamOf, type Delivery, type Project } from '../projects/model'
 import type { Round } from '../round/types'
 import { mustBeCurrent } from '../round/stale'
 import { endsOf } from '../round-clash/pairs'
@@ -125,7 +125,10 @@ function saidIn(last: Said | null, i: Issue, p: Project, known: Known | undefine
 /** They said it was done, and the version of now still has it: when, and in which one. */
 export function stillAfter(i: Issue, who: string, p: Project, known: Known | undefined): { then: string; now: string } | null {
   const last = saidBy(i, who), now = checked(i, p, known)
-  return last && now?.state === 'still' && saidIn(last, i, p, known, now)?.still ? { then: last.label, now: now.label } : null
+  if (!last || now?.state !== 'still' || !saidIn(last, i, p, known, now)?.still) return null
+  // A clash is of two models: both versions are of the one they spoke of, or "done in v1, and in v1 it is still there".
+  const theirs = p.deliveries.find((d) => d.id === last.deliveryId), newest = theirs && latestIn(p, streamOf(theirs))
+  return { then: last.label, now: newest && newest.id !== last.deliveryId ? newest.label : now.label }
 }
 
 // ── What is left out, and in what order ───────────────────────────────────────

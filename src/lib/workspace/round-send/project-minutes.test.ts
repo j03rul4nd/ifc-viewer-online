@@ -51,6 +51,9 @@ describe('what the version page knows, the minutes know', () => {
     const t = said({ now: with_, issues: ['some', 'gone', 'done'].map(clash) })
     expect(t).toMatch(/Asunto some.*queda 1 de 6|Asunto some[\s\S]*1 de 6/); expect(t).toMatch(/sus elementos ya no están/); expect(t).toContain('1 de ellas ya no se encuentra en la última versión')
   })
+  it('one of two models counts in both, and it is said; with one model each there is nothing to say', () => {
+    expect(said({ issues: [clash('x')] })).toContain('Una incidencia entre dos modelos cuenta en los dos.'); expect(said({ issues: [issue('1')] })).not.toContain('cuenta en los dos')
+  })
   it('without the result of the search, it does not say that nobody looked when an issue came out of it', () => {
     const t = said({ run: null, issues: [clash('x')] }); expect(t).toContain('Se buscaron choques con estas versiones'); expect(t).not.toContain('No consta')
   })

@@ -226,6 +226,13 @@ describe('the minutes', () => {
   it('the whole change only when every line has its amount', () => {
     expect(minutesText(data({ project: { ...p, prices: { ...prices, prices: { ...prices.prices, IFCDOOR: { unit: 'unit', price: 1386.14 } } } } }), tr, 'es').replace(/\u00a0/g, ' ')).toContain('Estimación del cambio: unos +1640 €')
   })
+  it('repeated names are said apart, and do not swell the table', () => {
+    const d = data(), row = { rule: 'RULE_DUPLICATE_NAME', new: 2000, same: 248, fixed: 0, accepted: 0 }, more = { ...d, rules: [row, ...d.rules], counts: { ...d.counts, new: d.counts.new + 2000, same: d.counts.same + 248 } }
+    const text = (x: typeof d): string => minutesText(x, tr, 'es'), t = text(more)
+    expect(t).toContain('Y 2248 nombres repetidos, que casi nunca son un fallo.'); expect(t).not.toContain('Nombres repetidos'); expect(t.replace(/Y 2248 nombres[^\n]*\n/, '')).toBe(text(d))
+    // Somebody decided about them, or the list is not whole: then they stay where they were.
+    for (const o of [{ rules: [{ ...row, accepted: 5 }, ...d.rules], settled: 5 }, { cut: true }]) expect(text({ ...more, ...o })).toContain('Nombres repetidos')
+  })
   it('names people only when it is asked to', () => {
     expect(minutesText(data(), tr, 'es')).not.toMatch(/Marta|Sin asignar/)
     expect(JSON.stringify(data())).not.toContain('Marta')
@@ -244,7 +251,7 @@ describe('the minutes', () => {
     expect(t(run({ sides: [run().sides[0]] }))).toContain('ELEMENTOS DIBUJADOS DOS VECES')
     expect(t(run({ sides: [s], notChecked: [{ side: run().sides[0], why: 'too-big' }], total: 4 }))).toMatch(/CHOQUES\nEn esta versión no se han podido buscar choques\.\nSin comprobar: Arquitectura · v2\.\n/)
     expect(minutesText(data({ clashes: null }), tr, 'es')).toContain('En esta versión no se han buscado choques.')
-    expect(t(run({ steel: [{ d: 1, n: 1200 }], cut: true, total: 30_000, clashes: [] }))).toMatch(/al menos 0 choques[^\n]*\nEl armado de Estructura · v1 no se ha comprobado: 1200 barras\./)
+    expect(t(run({ steel: [{ d: 1, n: 1200 }], cut: true, total: 30_000, clashes: [] }))).toMatch(/al menos 0 choques[^\n]*\nEl armado de Estructura · v1 no se ha comprobado: 1200 barras y mallas\./)
     expect(t(run({ noShape: 4 }))).toContain('Entre todos los modelos, 4 elementos no tienen forma y no se sabe si chocan.')
     expect(minutesText(data({ clashes: run({ total: 1 }) }), tr, 'es')).toContain('Se ha encontrado 1 choque. Arquitectura · v2 se ha comparado con Estructura · v1.\n')
     const w = (n: string, c: string, d: number) => ({ d, g: n, n, c }), hit = (a: ReturnType<typeof w>, b: ReturnType<typeof w>, kind: 'hard' | 'duplicate' = 'hard') => ({ a, b, kind, at: [0, 0, 0] as [number, number, number] })

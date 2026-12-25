@@ -23,6 +23,7 @@ import { modelElements, type ModelElements } from './model-elements'
 import { useModelStore } from '../../../../stores/modelStore'
 import type { IdsElement } from '../../../../lib/ids/ids-types'
 import { AdvancedTab, LibraryExtras } from './AdvancedRules'
+import { isRoundOn } from '../../../../lib/workspace/round/flag'
 import { changeRuleSets, projectsUsing, useRuleSets } from '../../../../lib/workspace/rules/store'
 import { useProjects } from '../../../../lib/workspace/projects/store'
 import { useJ } from '../projects/strings'
@@ -51,7 +52,7 @@ function download(name: string, text: string) {
 
 export default function RulesStudio(_: SectionProps) {
   const r = useR()
-  const [tab, setTab] = useSubTab<Tab>('rules', TABS)
+  const [tab, setTab] = useSubTab<Tab>('rules', isRoundOn() ? TABS.filter((t) => t.id !== 'advanced') : TABS)
   const [rule, setRule] = useState<EirRule>(DEFAULT_RULE)
   // The server may not keep rules yet: then they live in this browser, as without an account. Kept only on the screen they would be lost.
   const [off, setOff] = useState(false)
@@ -150,7 +151,8 @@ export default function RulesStudio(_: SectionProps) {
           <div className="flex gap-2 mt-2"><Primary onClick={keepTheirs}>{r('Keep theirs')}</Primary><Quiet onClick={keepMine}>{r('Keep mine')}</Quiet></div>
         </Banner>
       )}
-      <Tabs tabs={TABS.map((t) => ({ id: t.id, label: t.id === 'library' ? `${r('Library')} · Project` : r(t.label) }))} value={tab} onChange={setTab} label={r('Rules')} />
+      {/* Those run on the sample building and on no model of the person: with their own projects open they are not offered. */}
+      <Tabs tabs={TABS.filter((t) => t.id !== 'advanced' || !isRoundOn()).map((t) => ({ id: t.id, label: t.id === 'library' ? `${r('Library')} · Project` : r(t.label) }))} value={tab} onChange={setTab} label={r('Rules')} />
       {tab !== 'advanced' && tab !== 'templates' && <ModelBar model={model} rules={[rule, ...library.flatMap((s) => latest(s).rules)]} onModel={setModel} />}
       {tab === 'editor' && <Editor rule={rule} setRule={setRule} library={library} start={openSet} elements={elements} modelName={modelName} canOpenNew={!real}
         onSave={(id) => {
@@ -160,7 +162,7 @@ export default function RulesStudio(_: SectionProps) {
           setRule(kept)
           return true
         }} />}
-      {tab === 'advanced' && <AdvancedTab />}
+      {tab === 'advanced' && !isRoundOn() && <AdvancedTab />}
       {tab === 'tests' && <TestsTab key={modelName} rule={rule} elements={elements} />}
       {tab === 'coverage' && <CoverageTab key={library[0]?.id} library={library} elements={elements} modelName={modelName} />}
       {tab === 'templates' && <TemplatesTab onUse={useInEditor} onAdopt={(t) => { if (addSet(newSet(t.profile.name, t.discipline, author(), today(), r('From the template {{name}}.', { name: t.standard }), t.profile.rules))) setTab('library') }} />}
