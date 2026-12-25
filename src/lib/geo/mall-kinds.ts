@@ -116,6 +116,16 @@ export function markStores(features: ReadonlyArray<OsmFeature>): void {
   }
 }
 
+/** For a wall of the drawn outline, which may join several of the mapped ones: the best of those along it. */
+export function streetSide(faces: ReadonlyArray<P & { street: number }>): (a: P, b: P) => number {
+  return (a, b) => {
+    const l = Math.hypot(b.x - a.x, b.y - a.y) || 1, u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }
+    let best = 0
+    for (const f of faces) { const x = f.x - a.x, y = f.y - a.y, t = x * u.x + y * u.y; if (f.street > best && t > -0.1 && t < l + 0.1 && Math.abs(x * u.y - y * u.x) < 0.5) best = f.street }
+    return best
+  }
+}
+
 /** Metres from `c` along `n` to where a segment is met, taking it 6 m longer at both ends; 0 when it is not. */
 function hit(c: P, n: P, s: Seg): number {
   const l = Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y)

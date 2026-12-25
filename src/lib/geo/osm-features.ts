@@ -51,6 +51,9 @@ import { SKI_REACH_M, skiQueryParts } from './ski-context'
 import { assembleMultipolygon, closableOuter } from './multipolygon'
 import { passageOpenings } from './building-passages'
 import { markBuildingKinds } from './building-kinds'
+import { markStores, type StoreStyle } from './mall-kinds'
+import { markSacred } from './japanese-precincts'
+import type { SacredStyle } from './japanese-halls'
 import { outlineRemainder, partitionBuildingPartsByOverlap } from './building-parts'
 import { outsetRing } from './plaza-paving'
 import { clearTracksUnderRoofs } from './station-roofs'
@@ -284,6 +287,10 @@ export interface FeatureStyle {
   decks?: { levels?: number }
   /** A shopping centre or a department store, or a building of one: see mall-form. */
   mall?: boolean
+  /** A tall store in a street, or a narrow building of shops with its signs: see mall-kinds. */
+  store?: StoreStyle
+  /** A building of a shrine or a temple in Japan, or a gateway or lantern of one: see japanese-halls. */
+  sacred?: SacredStyle
   /** `building:levels:underground`, counted. Their depth is not. */
   undergroundLevels?: number
   /** Outlines of the car parks on its roof. */
@@ -2465,6 +2472,11 @@ export function parseOsmFeatures(
 
   const standing = supersedeOutlinesWithParts(out)
   markBuildingKinds(standing, elements)
+  const sacred = markSacred(standing, elements, { gravel: resolveFeatureStyle('road', { highway: 'pedestrian', area: 'yes', surface: 'gravel' }), tree: resolveFeatureStyle('tree', { natural: 'tree', leaf_type: 'broadleaved' }) })
+  stampDerived(sacred.typical, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
+  stampDerived(sacred.mapped, 0, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
+  standing.push(...sacred.mapped, ...sacred.typical)
+  markStores(standing)
   straightenMouths(standing)
   return standing
 }
@@ -2894,6 +2906,14 @@ export function buildFeaturesQuery(
     // dykes and flood walls that hold it back. A handful of ways per site; the
     // map draws none of them, so this costs nothing it shows.
     [hydrologyQueryParts(b), Math.round(maxElements * 0.02)],
+    // Shrines and temples: their grounds, gateways, lanterns and basins, and the
+    // malls drawn as an area. 119 at the most in the seven boxes of Japan measured.
+    [
+      `nwr["religion"~"^(shinto|buddhist)$"][!"building"](${b});nwr["man_made"~"^(torii|ceremonial_gate)$"](${b});`
+      + `nwr["historic"~"^(toro|wayside_shrine)$"](${b});node["man_made"="water_tap"](${b});`
+      + area('["shop"~"^(mall|department_store)$"][!"building"]'),
+      Math.round(maxElements * 0.03),
+    ],
   ]
 
   // Pistes and lifts of a ski area, from a whole valley side (ski-context). In a
