@@ -2,7 +2,7 @@
 // One list for every project, the most urgent first (./today), each line with
 // its reason and a way to the exact place. Only what is the person's own.
 
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { ArrowRight, ChevronDown, ChevronRight, X } from 'lucide-react'
 import { useNextSteps, withMore, words } from '../../NextSteps'
 import type { SectionProps } from '../../registry'
@@ -14,6 +14,7 @@ import { dayText, shortDay } from '../../dates'
 import { myItems } from '../../../../lib/workspace-workflows/checklists'
 import { examplesIn } from '../../../../lib/workspace/example/example'
 import { issuesBlocked, useIssues } from '../../../../lib/workspace/issues/store'
+import { isSiteOn } from '../../../../lib/evidence/flag'
 import { isOpen, type Issue } from '../../../../lib/workspace/issues/model'
 import { backupDue, useLastBackup } from '../../../../lib/workspace/projects/last-backup'
 import { useProjects } from '../../../../lib/workspace/projects/store'
@@ -46,6 +47,8 @@ import { classText } from './viewer/clash-strings'
 import { lengthText } from '../../../../lib/workspace/round/length'
 import { checkedOf, pendingAnswer, waiting, type Wait, type Why } from './today'
 
+const SiteToday = lazy(() => import('../site/SiteToday'))
+const siteOn = isSiteOn()
 const SEEN = 'ifc:workspace-rounds-seen', MAX_SEEN = 300
 const loadSeen = (): string[] => { try { const v: unknown = JSON.parse(localStorage.getItem(SEEN) ?? '[]'); return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [] } catch { return [] } }
 /** The first look shows these; the rest is one click away, and the number is said. */
@@ -170,6 +173,8 @@ export default function TodayPage({ data, actions }: SectionProps) {
   const dropOf = (w: Wait): (() => void) | undefined => (w.about === 'version' ? () => { const ids = [w.read, ...(w.also ?? [])].map((v) => v.d.id); put([...ids, ...loadSeen()].slice(0, MAX_SEEN)); setDropped({ ids, title: lineOf(w, { r, j, f, tx, lang, run }).title }) } : w.about === 'folder' ? () => void notThese(w.project!.id, w.files) : w.about === 'step' ? () => drop(w.step) : undefined)
   const shown = every ? list : list.slice(0, SHOW), n = (said: string, k: number): string => many(said, k, lang)
   const upload = can('version.upload')
+  // The last thing that came in was from the site: then it goes before what the models ask.
+  const [siteFirst, setSiteFirst] = useState(false), site = siteOn && !first && !blocked && <Suspense fallback={null}><SiteToday projects={projects} onFirst={setSiteFirst} className={siteFirst ? 'mb-7' : 'mt-7'} /></Suspense>
 
   return (
     <div data-testid="today-page">
@@ -190,12 +195,15 @@ export default function TodayPage({ data, actions }: SectionProps) {
       {alone && !first && <ExampleBar project={example} />}
       {blocked && <Banner tone="warn" title={r('This browser does not let us read what is kept here')}>{r('What is waiting cannot be known. A private window or its settings may be the reason.')}</Banner>}
 
+      {siteFirst && site}
       {list.length > 0 && !making && <ol aria-label={r('What is waiting')} data-testid="today-list" data-tour="today-list">{shown.map((w, i) => <Row key={w.id} w={w} first={i === 0} again={i > 0 && shown[i - 1].why === w.why} line={lineOf(w, { r, j, f, tx, lang, run })} drop={dropOf(w)} />)}</ol>}
       <div role="status" className="empty:hidden flex flex-wrap items-center gap-x-3 pt-3 text-[13.5px] text-[var(--text-dim)]">{dropped && gone.includes(dropped.ids[0]) && <><span className="min-w-0 [overflow-wrap:anywhere]">{r('Taken out of Today: {{name}}. It is still in its project.', { name: dropped.title })}</span><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => { put(loadSeen().filter((x) => !dropped.ids.includes(x))); setDropped(null) }}>{r('Undo')}</Quiet></>}</div>
       {first && upload && <div className={list.length && !making ? 'mt-10' : ''}><FirstTime /></div>}
       {list.length > shown.length && <Quiet className="mt-3 !h-[44px] sm:!h-[34px]" onClick={() => setEvery(true)}>{r('Show more ({{n}})', { n: fmtInt(list.length - shown.length) })}</Quiet>}
       {!first && reading && list.length === 0 && <Skeleton rows={3} />}
       {!first && !reading && list.length === 0 && !blocked && <p className="py-3 text-[19px] sm:text-[21px] font-semibold tracking-[-0.01em]">{r('You have nothing pending.')}</p>}
+
+      {!siteFirst && site}
 
       {!first && !blocked && <div role="status" className="mt-5 mb-10 max-w-[72ch] space-y-1 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]" data-testid="today-checked" data-tour="today-checked">
         {reading
