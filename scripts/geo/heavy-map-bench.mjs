@@ -208,7 +208,7 @@ try {
   await input.setInputFiles(String(args.ifc))
   log(`file given (${out.sizeMB} MB)`)
   // A large file asks first. Nobody pressed it before, and the run waited until its limit.
-  await page.getByRole('dialog').getByRole('button', { name: /^(load|open|add)\b/i }).last().click({ timeout: 25_000 }).then(() => log('confirmed'), () => {})
+  await page.getByRole('dialog').getByRole('button', { name: /^(load|open|add)\b/i }).last().click({ timeout: 90_000 }).then(() => log('confirmed'), () => {})
   // A file that waits for an answer, or never ends, must be seen: the phases so far and what is on screen.
   await page.waitForFunction(() => globalThis.__heavy.marks.loaded || globalThis.__heavy.failed, null, { timeout: Number(args.load ?? 900) * 1000, polling: 250 }).catch(async (e) => {
     log('not loaded:', JSON.stringify(await page.evaluate(() => ({ phases: globalThis.__heavy.phases, dialogs: [...document.querySelectorAll('[role=dialog],[role=alertdialog]')].map((d) => d.innerText.slice(0, 300)) }))))
