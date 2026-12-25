@@ -11,40 +11,38 @@ What it changes (decided by me, with the reason): **closing and polishing goes b
 
 The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
 
-## WHERE IT IS (25 Dec, 11:10)
-main `e3cb50a1f` (PR #1040, the 3D city) is inside all the branches. **Look for a later main before anything is merged.**
+## WHERE IT IS (25 Dec, 14:45)
+main `382e2c642` (PR #1047) is in the lowest branch and goes up with each merge. **Look for a later main before anything is merged.** The city's release (PR #1042) goes first: no full build of ours until it is out, one type check at a time through `/tmp/ifc-tsc.lock`.
 
 | Branch (draft PR) | Worktree | State |
 |---|---|---|
-| `feat/version-round` (#999) | `-ronda`, 3470 (Joel's) | Batch 2, closed |
+| `feat/version-round` (#999) | `-ronda` | Batch 2, closed |
 | `feat/site-evidence` (#1021), `-2` (#1029) | none | OBRA-1 and OBRA-2, closed without passing |
-| `feat/site-evidence-3` (#1030) | `-ronda-obra` | Steps 1 to 4. Fifth exam: **2**,4,3,3,3,3,3. Its ten faults are fixed. **A sixth exam is due** |
-| `feat/site-evidence-4` (#1034) | `-ronda-lugares` | Step 5, the station. Fifth exam, with the 360: **3**,4,3,3,4,3,3. Only truth is missing. **A new exam is due** |
+| `feat/site-evidence-3` (#1030) | `-ronda-obra` | Steps 1 to 4. Sixth exam: **2**,4,3,3,3,3,3. Its faults are fixed and seen on screen. **A seventh exam is due** |
+| `feat/site-evidence-4` (#1034) | `-ronda-lugares` | Step 5, the station. Sixth exam: all 3. Truth is missing. **A new exam is due** |
 | `feat/site-evidence-5` (#1036) | `-ronda-mapa` | Pass a project whole, Team, account pages |
-| `feat/workspace-door` (#1039) | `-ronda-puerta`, 3498 (mine) | The door of who pays. Also the faults of "Would I pay?" that need no server |
-| **`feat/site-evidence-6`** (#1041) | `-ronda-pasos`, 3492 (mine) | **The top, and this file is newest here.** Step 6: video 360, two dates, a file for the client, advice, a ready example |
+| `feat/workspace-door` (#1039) | `-ronda-puerta` | The door of who pays, the value report |
+| `feat/site-evidence-6` (#1041) | `-ronda-pasos` | Step 6: 360 video, two dates, a file for the client |
+| **`feat/site-evidence-7`** (no PR yet) | `-ronda-huecos`, 3493 (mine) | **The top, and this file is newest here.** Step 7: holes in walls built and seen. Missing: rooms, what rests on it, the same column in two models, "was used before" |
 | `fix/pricing-says-what-works` (#1035), `fix/support-really-sends` (#1037) | `-precios`, none | Wait for Joel |
 
 - Marks: truth, loses nothing, understood, few steps, fast, care, sober. Exams in `ronda-avances/examenes/`, each with what was done about every fault.
-- **"Would I pay?" (Elena, third person): 2,2,3,4,3,3,2.** Yes, if five people can work on one project at the same time (that needs a server and Joel's yes). Ivan and Salma say the same. What needed no server is fixed.
-- **Fixed this morning, and the reason of each:**
-  - What came with a version is new against the version before **of its own discipline** (`decide/open.ts` `trendOf(p, run, of)`), whoever delivered last. A first version has nothing before it.
-  - The word of somebody who looked ("it is in its place") does not cover a version of the other model that came later and moved whole (`seats.ts` `told`): it goes back to where it was, not to where the program would put it.
-  - One distance per model (`ClashSeat.step`), the way to turn in words, the only side that changed (`AffectedItem.side`), and no warning when everything is in its place.
-  - Two copies are joined field by field (`issues/model.ts` `joinIssue`, `full-backup.ts` `joinWork`).
-  - The menu next to real work loses what leads nowhere yet (`registry.ts` `NOT_YET`); the addresses still open.
-  - A walk: turning one picture says nothing of the others (`route.ts` `turnWalk`); a page that did not arrive says why (`arrive.ts`); a plan more than 0.5 m off is asked about; photos dropped on Today ask for their project (`Stray.tsx`).
+- **"Would I pay?"**: Ivan 2,3,3,3,2,3,2; Elena 2,2,3,4,3,3,2; Tomas 3,3,3,2,3,3,3. All of them, and Salma, stop at the same: five people at once on one project. It needs a server and Joel's yes.
+- **Fixed after the sixth exam of several models, and the reason of each:**
+  - Who moved is told by the majority (`evidence/seats.ts` `Seat.left`): when two of three move together, the one that stayed is the one out of its place. The word of who looked does not outlive a move.
+  - Clashes since a version are the same whoever arrived first (`decide/itself.ts`), and are not told of a model that is out of its place (`round-clash/place.ts` `outWith`).
+  - A model that turned whole is one sentence (`round/turn.ts`): 928 changes were 2. Known limit: open meshes, whose volume cannot be measured, still show a change.
+  - Taking a placement back says again what is out of place; a move by hand in the viewer is not somebody's word.
+  - A model put in its place, or taken back, is searched again by itself (`clash/alone.ts` `searchPlaced`), only where somebody had looked before.
+  - Directions are said on the plan in both pages (`useRoundText.ts`): "east" was the axis of the file.
+  - No hours saved are told where nobody counted them.
 - **Noted and not done:** a project saved from the viewer with the camera inside the building opens black; a hole redrawn in place counts +1/-1; "in line" with a model moved 5 m; the full copy does not say how much belongs to deleted projects; walk ends (believed to 4.5 m); the sharpest frame between keys; the score does not see clashes; one renamed storey counts as 11 changes; decisions come before photos for somebody who only looks after photos.
 - With `node_modules` as a link to another folder, one of `menu-home` falls with "Denied ID … pdf.worker": it is of the folder, not of the code.
 - The speed test of `decide/review` (under 200 ms) falls with the computer loaded, and passes alone. Repeat it alone before believing it.
-- **Joel's link, 3478, is `$S/paso12`** (11:15, commit d0e540586, with everything of this morning). 3479 serves the same, for the examiners.
-- **Alive (11:20): three examiners**, sixth exams: `walk6` (several models, 3486), `salma6` (station and 360, 3485), `tomas` (a builder: would I pay, 3484). Their reports go to `$S/rev-final/<name>.md`. Do not launch them again.
-- **Main d20d62262 (PR #1043) is merged up to `feat/workspace-door`** (11:50, not pushed). Missing: the top branch, once the tests that run in its worktree end; then types and the whole set.
 - **Test browsers go on the graphics card**: `bash $S/gb.sh <port> <profile>` (Vulkan, RTX). The examiners of 11:20 still use the processor.
-- **Ready to launch when an examiner ends:** the house with known holes for step 7, brief in `$S/huecos/brief.md`. No code of step 7 before it.
-- **Next, in order:** read the three sixth exams, fix the worst first, bring it up. When nothing important is left: step 7 of CONTRATO-5-6-7 (its contract is at the end of `SITE_EVIDENCE.md`).
 - Tests that fall only by their five seconds with the computer loaded are of `main`: repeat them alone with `--testTimeout=60000`.
 - Drafts for selling, for Joel, out of the repository: `ronda-avances/venta/`.
+- **Next, in order:** the long tests (`decide/truth`, `round-affected/house`) and the whole workspace set on this branch; push the drafts and open the PR of step 7; when #1042 is out, main again and a new build for 3478 and 3479 (`$S/paso13`); seventh exams by new people; then the rest of step 7.
 
 ## THE ORDER NOW (Joel, 24 Dec, about 17:25). It rules over every older one
 1. **Close OBRA-2.** Finish the versions of a plan. Long works, starting without a model and stacked floors are **no longer there** (they went to OBRA-5). One new person walks the photos and the map once; what is false or loses data is fixed.
