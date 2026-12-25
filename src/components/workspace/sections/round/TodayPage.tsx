@@ -2,12 +2,13 @@
 // One list for every project, the most urgent first (./today), each line with
 // its reason and a way to the exact place. Only what is the person's own.
 
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { Suspense, useMemo, useState } from 'react'
 import { ArrowRight, ChevronDown, ChevronRight, X } from 'lucide-react'
 import { useNextSteps, withMore, words } from '../../NextSteps'
 import type { SectionProps } from '../../registry'
 import { useAccess } from '../../roles'
 import { Banner, Head, Primary, Quiet, Skeleton, fmtInt } from '../../ui'
+import { page } from '../../page'
 import { useTx, wsLocale } from '../../i18n'
 import { MenuItem, Pop } from '../../Pop'
 import { dayText, shortDay } from '../../dates'
@@ -48,7 +49,7 @@ import { classText } from './viewer/clash-strings'
 import { lengthText } from '../../../../lib/workspace/round/length'
 import { checkedOf, pendingAnswer, waiting, type Wait, type Why } from './today'
 
-const SiteToday = lazy(() => import('../site/SiteToday'))
+const SiteToday = page(() => import('../site/SiteToday'))
 const siteOn = isSiteOn()
 const SEEN = 'ifc:workspace-rounds-seen', MAX_SEEN = 300
 const loadSeen = (): string[] => { try { const v: unknown = JSON.parse(localStorage.getItem(SEEN) ?? '[]'); return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [] } catch { return [] } }

@@ -35,3 +35,11 @@ it('a viewer can still be asked for its picture', async () => {
   const Viewer = forwardRef<{ picture(): string }>(function Viewer(_, ref) { useImperativeHandle(ref, () => ({ picture: () => 'taken' })); return <p>3D</p> }), P = page(async () => ({ default: Viewer }), true), ref = createRef<{ picture(): string }>()
   await show(() => <P ref={ref} />); expect(ref.current?.picture()).toBe('taken')
 })
+
+it('nobody in the workspace uses the plain lazy: one part that does not arrive would take the whole page away', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs'), { join } = await import('node:path')
+  const all = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(join(d, e.name)) : /\.tsx?$/.test(e.name) && !/\.test\./.test(e.name) ? [join(d, e.name)] : []))
+  expect(all(__dirname).filter((f) => !f.endsWith('page.tsx') && /\blazy\s*(<[^>]*>)?\(\s*\(\)\s*=>\s*import/.test(readFileSync(f, 'utf8'))).map((f) => f.slice(__dirname.length))).toEqual([])
+  // And with no network the page does not reload itself: there would be nothing to come back to.
+  expect(readFileSync(join(__dirname, '../../../index.html'), 'utf8')).toMatch(/preloadError', \(\) => \{\s*if \(navigator\.onLine === false\) return/)
+})
