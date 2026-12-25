@@ -37,7 +37,7 @@ export function spanLine(g: Pick<GreatSpan, 'slices' | 'lengthM'>, levels: (c: G
   }
 }
 
-export function appendGreatSpan(sink: StructureSink, g: Pick<GreatSpan, 'kind' | 'metal' | 'lowerM'>, line: SpanLine): void {
+export function appendGreatSpan(sink: StructureSink, g: Pick<GreatSpan, 'kind' | 'metal' | 'lowerM' | 'through'>, line: SpanLine): void {
   const L = line.lengthM, c = g.metal ? PAINTED : CONCRETE
   /** A point `v` metres left of the middle at `q`, `h` metres over the road there. */
   const at = (q: number, v: number, h: number): P3 => { const p = line.at(q); return { x: p.x + p.nx * v, y: p.y + p.ny * v, z: p.z + h } }
@@ -120,6 +120,7 @@ export function appendGreatSpan(sink: StructureSink, g: Pick<GreatSpan, 'kind' |
     // Under the road where there is height for it, else either side of it. Not
     // over a street wider than two lanes: that one is shallow, and a wrong tag
     // then does not put a cage over an avenue.
+    if (g.through && half > 3 && half < 13) { throughTruss(sink, L, half, at, foot, line, c); return }
     const usual = Math.max(2.6, Math.min(8, L / Math.max(1, Math.round(L / 70)) / 10)), broad = half > 5.5, below = broad || room > usual + 5
     const deep = below ? Math.min(usual, Math.max(1, (room - 0.75) * 0.4)) : usual
     const spans = Math.max(1, Math.round(L / (below ? Math.min(70, Math.max(30, deep * 17)) : 70))), each = L / spans, n = Math.max(6, 2 * Math.round(each / deep / 1.7)) * spans
@@ -171,4 +172,43 @@ export function appendGreatSpan(sink: StructureSink, g: Pick<GreatSpan, 'kind' |
     strut(sink, at(i / n, v * k, hang(i / n)), at((i + 1) / n, v * k, hang((i + 1) / n)), thick, thick, CABLE)
     if (i > 0 && hang(i / n) > 1.2 && !towers.some((q) => Math.abs(q - i / n) < 0.4 / n)) strut(sink, at(i / n, v * k, -0.2), at(i / n, v * k, hang(i / n)), 0.09, 0.09, CABLE)
   }
+}
+
+/**
+ * The old steel bridge over a creek: the road runs between two trusses whose top bends
+ * from end post to end post, tied to each other overhead. People walk outside them.
+ */
+function throughTruss(
+  sink: StructureSink, L: number, half: number, at: (q: number, v: number, h: number) => P3,
+  foot: (q: number, v: number, w: number, t: number, top: number, wet?: boolean) => void, line: SpanLine, c: RGB,
+): void {
+  const spans = Math.max(1, Math.round(L / 52)), each = L / spans, n = Math.max(6, 2 * Math.round(each / 12)), walk = half > 6.5 ? 2.2 : 0
+  const v = half - walk, t = Math.max(0.42, each / 105), side = Math.max(5.6, each / 8.5), top = Math.max(side + 1.2, each / 5.6)
+  for (let s = 0; s < spans; s++) {
+    const q = (i: number): number => (s + 0.012 + (i / n) * 0.976) / spans, h = (i: number): number => (i === 0 || i === n ? 0 : side + (top - side) * (1 - ((2 * i) / n - 1) ** 2) * 1.18 - 0.18 * (top - side))
+    for (const k of [1, -1]) for (let i = 0; i < n; i++) {
+      const lo0 = at(q(i), v * k, -0.2), lo1 = at(q(i + 1), v * k, -0.2), hi0 = at(q(i), v * k, h(i)), hi1 = at(q(i + 1), v * k, h(i + 1))
+      strut(sink, lo0, lo1, t, t * 1.7, c); strut(sink, hi0, hi1, t * 1.15, t * 1.15, c)
+      if (i > 0) strut(sink, lo0, hi0, t * 0.62, t * 0.62, c)
+      // Pratt: the diagonals lean to the middle, crossed in the panels beside it.
+      if (i > 0 && i < n - 1) {
+        if (i < n / 2) strut(sink, hi0, lo1, t * 0.5, t * 0.5, c)
+        if (i >= n / 2 || i === n / 2 - 1) strut(sink, lo0, hi1, t * 0.5, t * 0.5, c)
+      }
+    }
+    for (let i = 1; i < n; i++) {
+      strut(sink, at(q(i), v, h(i)), at(q(i), -v, h(i)), t * 0.7, t * 0.8, c)
+      // A shallow frame under it at the ways in, where it must not lean.
+      const portal = i === 1 || i === n - 1, d = Math.min(1.1, h(i) - 4.6)
+      if (d > 0.4) {
+        strut(sink, at(q(i), v, h(i) - d), at(q(i), -v, h(i) - d), t * 0.5, t * 0.55, c)
+        const m = portal ? 6 : 4
+        for (let j = 0; j < m; j++) { const a = v - (2 * v * j) / m, b = v - (2 * v * (j + 1)) / m; strut(sink, at(q(i), a, h(i) - (j % 2 ? d : 0)), at(q(i), b, h(i) - (j % 2 ? 0 : d)), t * 0.32, t * 0.32, c) }
+      }
+      if (i < n - 1) for (const k of [1, -1]) strut(sink, at(q(i), v * k, h(i)), at(q(i + 1), -v * k, h(i + 1)), t * 0.36, t * 0.4, c)
+    }
+    // The beams that carry the road from one truss to the other, seen from the water.
+    for (let i = 0; i <= n; i++) strut(sink, at(q(i), half, -0.95), at(q(i), -half, -0.95), 0.4, 0.75, c)
+  }
+  for (let i = 1; i < spans; i++) foot(i / spans, 0, half * 1.9, 3, line.at(i / spans).z - 1.2)
 }
