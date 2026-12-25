@@ -138,6 +138,10 @@ export function reliefOf(kit: ReliefKit, w: ReliefWall): void {
       const wide = 0.98, high = 2.12
       kit.box('bold', at(c, 0.03), u, wide + 0.34, 0.16, 0, up + high + (gb ? 0.55 : 0.18), gb || nl || row ? WHITE : pale)
       kit.box('bold', at(c, 0.08), u, wide, 0.12, up, high, tone)
+      // Its panels and its handle.
+      const leaf = mul(tone, tone[0] + tone[1] + tone[2] > 0.5 ? 0.86 : 1.35)
+      for (const s of [-1, 1]) for (const [z, tall] of [[0.2, 0.62], [1.04, 0.84]] as const) kit.box('fine', at(c + s * wide * 0.225, 0.143), u, wide * 0.33, 0.014, up + z, tall, leaf)
+      kit.box('fine', at(c + (h & 1 ? 1 : -1) * wide * 0.42, 0.17), u, 0.05, 0.06, up + 0.98, 0.14, [0.42, 0.36, 0.22])
       if (gb || nl || row) kit.box('bold', at(c, 0.08), u, wide, 0.12, up + high + 0.05, 0.36, DARK)
       for (let k = 0, steps = Math.max(1, Math.round(up / 0.16)); k < steps; k++) {
         const deep = 0.85 + 0.3 * k
