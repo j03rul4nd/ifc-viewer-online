@@ -31,6 +31,8 @@ export const isFirst = (r: Pick<Round, 'fromId' | 'model'>): boolean => r.fromId
 export const firstState = (r: Pick<Round, 'counts'>): RoundState => [...MAIN, ...ASIDE].find((s) => r.counts[s] > 0) ?? 'new'
 
 export interface Group { rule: string; severity: RoundItem['severity']; items: RoundItem[] }
+/** Nearly never a fault, and there can be hundreds: after all the rest. */
+const last = (g: Group): number => +(g.rule === 'RULE_DUPLICATE_NAME')
 /** By rule, the errors first and then the longest; the order inside is the round's. */
 export function groupsOf(r: Pick<Round, 'items'>, state: RoundState | 'all'): Group[] {
   const by = new Map<string, Group>(), rank = { error: 0, warning: 1, info: 2 }
@@ -39,7 +41,7 @@ export function groupsOf(r: Pick<Round, 'items'>, state: RoundState | 'all'): Gr
     const g = by.get(i.rule)
     if (g) g.items.push(i); else by.set(i.rule, { rule: i.rule, severity: i.severity, items: [i] })
   }
-  return [...by.values()].sort((a, b) => rank[a.severity] - rank[b.severity] || b.items.length - a.items.length)
+  return [...by.values()].sort((a, b) => last(a) - last(b) || rank[a.severity] - rank[b.severity] || b.items.length - a.items.length)
 }
 
 // ── Where to look ─────────────────────────────────────────────────────────────
