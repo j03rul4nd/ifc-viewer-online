@@ -46,7 +46,7 @@ describe('city infrastructure geometry', () => {
       const vertical = solveSceneVertical([f], opts)
       const layer = buildLinearLayer([f], 'rail', { ...opts, vertical })!
       const masts = ['osm-rail-masts-near', 'osm-rail-masts'].map((name) => layer.object.getObjectByName(name)).find(Boolean) as InstancedMesh
-      const foot = new Matrix4(), m = metresToNormalized(1, opts.anchorLat)
+      const foot = new Matrix4(), m = metresToNormalized(opts.anchorLat)
       expect(masts.count).toBeGreaterThan(2)
       for (let i = 0; i < masts.count; i++) {
         masts.getMatrixAt(i, foot)
