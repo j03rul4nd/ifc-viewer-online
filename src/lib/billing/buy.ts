@@ -8,6 +8,7 @@
 // file computes is only what the buyer reads before leaving for Stripe.
 
 import { PRICES } from '../pricing/plans'
+import { founderOfferOpen } from '../pricing/founder-offer'
 import type { CheckoutOrder, FounderStatus } from '../cloud/account-client'
 import { BILLING_BUY_PATH, isBuyPlan, type BuyPlan } from './billing-paths'
 
@@ -94,8 +95,7 @@ export function founderOffer(order: CheckoutOrder, status: FounderStatus | null,
   if (order.plan !== 'pro' && order.plan !== 'project') return null
   if (f.yearlyOnly && order.interval !== 'year') return null
   const closesOn = status.closesOn || f.closesOn
-  // Open through the whole closing day, Madrid time (UTC+1 in January).
-  if (now.getTime() > Date.parse(`${closesOn}T23:59:59+01:00`)) return null
+  if (!founderOfferOpen(now, closesOn)) return null
   const listEur = orderPrice(order).amountEur
   return {
     discountPct: f.discountPct,

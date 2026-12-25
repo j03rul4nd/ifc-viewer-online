@@ -14,6 +14,7 @@ import { WORKSPACE_COPY, clipFor, filmLabel, seeAll, type Clip } from './home-wo
 import { TERRAIN_LINK, terrainPath, type TerrainLang } from '../../lib/terrain-landing-paths'
 import { useState, type FormEvent } from 'react'
 import { FOUNDER_BUY, FOUNDER_COPY, HOME_SOURCE, fillFounder, founderLang, founderPath } from '../../lib/founder/founder-list'
+import { founderOfferOpen } from '../../lib/pricing/founder-offer'
 import { proGoUrl } from '../../lib/billing/billing-paths'
 import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
 import { subscribeEmail } from '../../lib/subscribe'
@@ -22,6 +23,10 @@ import { trackEmailCaptured } from '../../lib/analytics'
 // ── 5c. Founder list, under the workspace: the January 2027 waitlist, or the offer with its
 // button to pay (yearly, the only billing it is for) once billing is on ─────────────
 export function FounderListSection({ lang }: { lang: string }) {
+  return founderOfferOpen() ? <FounderList lang={lang} /> : null
+}
+
+function FounderList({ lang }: { lang: string }) {
   const l = founderLang(lang)
   const c = FOUNDER_COPY[l]
   const buy = isBillingEnabled() ? FOUNDER_BUY[l] : null

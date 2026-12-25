@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { useCloudAccountStore } from '../stores/cloudAccountStore'
 import { trackWelcomeIntent } from '../lib/analytics'
 import { PRICES } from '../lib/pricing/plans'
+import { founderOfferOpen } from '../lib/pricing/founder-offer'
 import { localizedSrc } from '../lib/blog-image-lang'
 
 export type WelcomeIntent = 'validate' | 'compare' | 'send'
@@ -123,7 +124,7 @@ export default function WelcomeView({ onIntent, onOpenDashboard, theme = 'dark' 
 
         {/* 4 — founder offer */}
         <p className="mt-8 text-[14px] leading-relaxed" style={{ color: 'var(--text)' }}>
-          {t('welcomePage.founder', { pct: founderPct })}{' '}
+          {founderOfferOpen() && <>{t('welcomePage.founder', { pct: founderPct })}{' '}</>}
           <a href="/pricing/" className="font-semibold underline underline-offset-4">
             {t('welcomePage.founderLink')}
           </a>

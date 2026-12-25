@@ -16,6 +16,8 @@ import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { TERRAIN_LINK, terrainPath, type TerrainLang } from '../../src/lib/terrain-landing-paths'
 import { BUY_ONLINE } from './buy-online'
 import { proGoUrl } from '../../src/lib/billing/billing-paths'
+import { founderOfferOpen } from '../../src/lib/pricing/founder-offer'
+import { FOUNDER_HIDE } from './founder-offer'
 import { FOUNDER_BUY, FOUNDER_COPY, fillFounder, founderLang, founderPath } from '../../src/lib/founder/founder-list'
 
 const SITE = 'https://www.ifcvieweronline.eu'
@@ -108,12 +110,17 @@ export function showHtml(lang: string): string {
   return `<section id="show"><h2>${esc(c.title)}</h2>${SHOW_ORDER.map((id) => `<h3>${esc(c.items[id].title)}</h3><p>${esc(c.items[id].body)}</p>`).join('')}</section>`
 }
 
-/** The founder list, under the workspace: the offer and a link to the page with the form. */
+/**
+ * The founder list, under the workspace: the offer and a link to the page with the form.
+ * Gone after the closing day: left out of a later build, and hidden by the line before
+ * it (in the body: the head is index.html's) in an earlier one.
+ */
 export function founderHtml(lang: string): string {
+  if (!founderOfferOpen()) return ''
   const l = founderLang(lang)
   const f = FOUNDER_COPY[l]
   const buy = BUY_ONLINE ? FOUNDER_BUY[l] : null
-  return `<section id="founder-list"><h2>${esc(fillFounder((buy ?? f).title, l, BUY_ONLINE))}</h2><p>${esc(fillFounder((buy ?? f).body, l, BUY_ONLINE))}</p>` +
+  return `${FOUNDER_HIDE}<section id="founder-list" data-founder><h2>${esc(fillFounder((buy ?? f).title, l, BUY_ONLINE))}</h2><p>${esc(fillFounder((buy ?? f).body, l, BUY_ONLINE))}</p>` +
     `<ul>${f.points.map((p) => `<li>${esc(fillFounder(p, l, BUY_ONLINE))}</li>`).join('')}</ul>` +
     `<p>${buy ? `<a href="${esc(proGoUrl('year'))}" rel="nofollow">${esc(buy.cta)}</a> · ` : ''}<a href="${SITE}${founderPath(l)}">${esc(buy ? buy.label : f.more)}</a></p></section>`
 }

@@ -16,6 +16,7 @@ import { AI_ACTIONS, AI_CREDIT_EUR, AI_DISCLAIMER, MIN_AI_MARGIN, estimateAi } f
 import type { FeatureStatus, PaidFeatureDef, PlanDef, PlanKey } from '../../lib/plans/types'
 import { trackPricingIntent } from '../../lib/analytics'
 import { PRICES } from '../../lib/pricing/plans'
+import { founderOfferOpen } from '../../lib/pricing/founder-offer'
 import NotifyMeForm from '../pricing/NotifyMeForm'
 import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
 import { proGoUrl } from '../../lib/billing/billing-paths'
@@ -145,7 +146,7 @@ function Overview() {
         })}
       </div>
       <p className="text-[12.5px] text-[var(--text-dim)] mt-5">
-        Founding customers: {Math.round(FOUNDER_OFFER.discount * 100)}% off the first year on yearly Pro or Project, for the first {FOUNDER_OFFER.seats} customers, until 31 January 2027. Building on top of us? <a href={hrefOf('api')} className="underline">API from {EUR(planDef('developer').monthlyEur ?? 0)} a month</a>.
+        {founderOfferOpen() && <>Founding customers: {Math.round(FOUNDER_OFFER.discount * 100)}% off the first year on yearly Pro or Project, for the first {FOUNDER_OFFER.seats} customers, until 31 January 2027. </>}Building on top of us? <a href={hrefOf('api')} className="underline">API from {EUR(planDef('developer').monthlyEur ?? 0)} a month</a>.
       </p>
 
       <h2 className="text-[18px] font-semibold mt-14 mb-3">The workspace, in early access</h2>

@@ -8,6 +8,7 @@ import { blogOffer, getSeen, postInterest, recordSeen, resolveBlogInterest, type
 import { trackBlogCtaClicked, trackBlogCtaViewed } from '../../lib/analytics'
 import BlogLeadForm from './BlogLeadForm'
 import BlogFounder from './BlogFounder'
+import { founderOfferOpen } from '../../lib/pricing/founder-offer'
 
 export type CtaPosition = 'top' | 'mid' | 'end'
 
@@ -87,7 +88,7 @@ export default function BlogCta(props: { position: CtaPosition; interest: Intere
       </div>
       {/* Founder-price list (Pro opens January 2027) shares this card, so the
           mid and end spots never show two CTAs back to back. */}
-      <BlogFounder slug={slug} category={category} lang={lang} position={position} />
+      {founderOfferOpen() && <BlogFounder slug={slug} category={category} lang={lang} position={position} />}
       {position === 'end' && (
         <details className="mt-5 border-t border-[var(--border)] pt-4">
           <summary className="ed-focus cursor-pointer text-[14px] font-semibold text-[var(--accent-2)]">{t('lead.title', { feature })}</summary>
