@@ -1251,12 +1251,13 @@ describe('geo-system · scene build pipeline', () => {
     const queries = () => asked.mock.calls.map(([m]) => m).filter((m) => m.type === 'fetch-buildings')
     expect(queries()).toHaveLength(1)
     expect(queries()[0].strip?.polygon).toBeTruthy()
-    expect(geo.getShareStats().area.strip).toBe(true)
+    const share = (): { level: number; area: { strip: boolean } } => geo.getShareStats!() as { level: number; area: { strip: boolean } }
+    expect(share().area.strip).toBe(true)
 
     for (let i = 0; i < 3; i++) canvas.dispatchEvent(new Event('webglcontextlost')) // lighter: a narrower strip
     await geo.setBuildings(false)
     expect((await geo.setBuildings(true)).status).toBe('ready')
-    expect(geo.getShareStats().level).toBe(2)
+    expect(share().level).toBe(2)
     expect(queries()).toHaveLength(1)
     geo.dispose()
     asked.mockRestore()
