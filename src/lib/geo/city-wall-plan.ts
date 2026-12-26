@@ -300,7 +300,7 @@ function rank(piece: WallPiece, all: ReadonlyArray<WallPiece>, mid: P): [boolean
 
 const grown = (r: ReadonlyArray<P>, by: number): P[] => {
   const o = new ClipperOffset(2), out: Paths = []
-  o.AddPath(toPath(r), JoinType.jtMiter, EndType.etClosedPolygon); o.Execute(out, by * MM)
+  o.AddPaths([toPath(r)], JoinType.jtMiter, EndType.etClosedPolygon); o.Execute(out, by * MM)
   return out.length ? fromPath(out[0]) : [...r]
 }
 
