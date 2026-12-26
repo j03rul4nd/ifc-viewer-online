@@ -77,9 +77,9 @@ const near = (p: V, ring: ReadonlyArray<V>): number => {
   return best
 }
 
-interface Beside { f: OsmFeature; ring: V[]; /** Metres of each track along its edge. */ tracks: Array<{ f: OsmFeature; m: number }> }
+export interface Beside { f: OsmFeature; ring: V[]; /** Metres of each track along its edge. */ tracks: Array<{ f: OsmFeature; m: number }> }
 /** Every surface platform with the tracks that run along it. */
-function besides(features: ReadonlyArray<OsmFeature>, toLocal: (p: LatLonPoint) => V): Beside[] {
+export function besides(features: ReadonlyArray<OsmFeature>, toLocal: (p: LatLonPoint) => V): Beside[] {
   const under = (f: OsmFeature): boolean => f.vertical?.structure === 'tunnel' || (f.vertical?.layer ?? 0) < 0
   const slabs = features.filter((f) => f.kind === 'rail' && f.style.railKind === 'platform' && f.ring && f.ring.length >= 3 && !under(f))
     .map((f): Beside & { box: number[] } => { const ring = (f.style.clearRing ?? f.ring!).map(toLocal), b = boxOf(ring); return { f, ring, tracks: [], box: [b[0] - 6, b[1] - 6, b[2] + 6, b[3] + 6] } })
@@ -104,7 +104,7 @@ function besides(features: ReadonlyArray<OsmFeature>, toLocal: (p: LatLonPoint) 
   return slabs
 }
 
-function planOf(features: ReadonlyArray<OsmFeature>): (p: LatLonPoint) => V {
+export function planOf(features: ReadonlyArray<OsmFeature>): (p: LatLonPoint) => V {
   const o = features.find((f) => f.ring?.length)?.ring![0] ?? { lat: 0, lon: 0 }, kx = 111_320 * Math.cos((o.lat * Math.PI) / 180)
   return (p) => ({ x: (p.lon - o.lon) * kx, y: (p.lat - o.lat) * 111_132 })
 }

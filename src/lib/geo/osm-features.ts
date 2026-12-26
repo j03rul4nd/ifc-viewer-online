@@ -67,6 +67,8 @@ import { readNames, readOperators, type NameBook, type Operators } from './under
 import { outlineRemainder, partitionBuildingPartsByOverlap } from './building-parts'
 import { clearTracksUnderRoofs } from './station-roofs'
 import { markRaisedStations } from './station-form'
+import { namePlatforms, platformFacts, type PlatformFacts } from './platforms/platform-facts'
+import { markStrips } from './platforms/platform-strip'
 import { carryRaisedLines, isSheltered, railVertical, settlePlatformHeights, storeyOf } from './station-platforms'
 
 import { shanghaiBridgeWidth } from './shanghai-bridges'
@@ -394,6 +396,10 @@ export interface FeatureStyle {
   sheltered?: boolean
   /** The tracks a platform serves: it is as high as they are. */
   platformTracks?: string[]
+  /** Its numbers, its floor and what stands on it, as mapped, and the name of its station. */
+  platformFacts?: PlatformFacts
+  /** In detail it is drawn as a strip along its track (platforms/), and not as a slab. */
+  platformStrip?: boolean
   /** The platform as drawn, its edge kept clear of the trains; the mapped one is `ring`. */
   clearRing?: LatLonPoint[]
   /** The storey over the street a track runs on, as mapped. */
@@ -1835,6 +1841,7 @@ export function resolveFeatureStyle(
       platformHeightM: platform ? (parseLengthM(t['height']) ?? .55) : undefined,
       ...(platform && parseLengthM(t['height']) ? { platformTagged: true } : {}),
       ...(platform && isSheltered(t) ? { sheltered: true } : {}),
+      ...(platform ? { platformFacts: platformFacts(t) } : {}),
       ...(!platform && storeyOf(t) ? { storey: storeyOf(t) } : {}),
 
       // `electrified=no` is a real, common answer and must not read as yes.
@@ -2557,6 +2564,8 @@ export function parseOsmFeatures(
   markRaisedStations(out)
   carryRaisedLines(out)
   settlePlatformHeights(out)
+  namePlatforms(out, elements)
+  markStrips(out)
 
   const stationParts = readStationParts(elements)
   // Lines alone need no solving; the x-ray view has them as features already.

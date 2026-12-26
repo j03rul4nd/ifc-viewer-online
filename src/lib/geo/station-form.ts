@@ -240,7 +240,7 @@ export function markRaisedStations(features: ReadonlyArray<OsmFeature>): void {
 }
 
 /** Where a line across the axis at a section meets a polyline: offsets to the left. */
-function cuts(s: Section, line: ReadonlyArray<V>, closed: boolean, reach = 45, where?: number[]): number[] {
+export function cuts(s: Section, line: ReadonlyArray<V>, closed: boolean, reach = 45, where?: number[]): number[] {
   const out: number[] = []
   for (let i = closed ? 0 : 1; i < line.length; i++) {
     const a = line[(i + line.length - 1) % line.length], b = line[i]

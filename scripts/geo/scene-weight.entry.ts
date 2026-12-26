@@ -10,7 +10,8 @@ import {
 import { buildBuildingsGeometrySliced } from '../../src/lib/geo/building-mesh'
 import { createFacadeMaterial } from '../../src/lib/geo/facade-shader'
 import { buildBuildingContactSliced } from '../../src/lib/geo/building-contact'
-import { buildFurnitureLayerSliced, buildBarrierLayerSliced, buildPlacedSignalLayerSliced } from '../../src/lib/geo/street-furniture'
+import { buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from '../../src/lib/geo/street-furniture'
+import { buildWallLayerSliced } from '../../src/lib/geo/wall-mesh'
 import { buildEntranceLayerSliced } from '../../src/lib/geo/metro-entrance-mesh'
 import { buildYardLayerSliced } from '../../src/lib/geo/station-yard'
 import { buildRaisedStationsSliced } from '../../src/lib/geo/elevated-station'
@@ -74,7 +75,7 @@ export async function buildDistrict(json: unknown, lat: number, lon: number, wit
   await put('furniture', () => buildFurnitureLayerSliced(features, street, alive) as never)
   await put('furniture', () => buildEntranceLayerSliced(features, street, alive) as never)
   await put('furniture', () => buildYardLayerSliced(features, { ...(street as object), quality: 'detailed' } as never, alive) as never)
-  await put('barrier', () => buildBarrierLayerSliced(features, street, alive) as never)
+  await put('barrier', () => buildWallLayerSliced(features, street, alive) as never)
   await put('bridge', async () => buildBridgeLayer(features, opts))
   await put('tree', () => buildTreeLayerSliced(features, { ...opts, excludeAt: null } as never, alive) as never)
   return out

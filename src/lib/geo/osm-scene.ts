@@ -2955,6 +2955,8 @@ export function* linearLayerSteps(
         platformBase(structures, works, ring, faces, (p) => z(p.x, p.y) + lift + platformLift, mean + platformLift / mToN,
           ring.some((p) => works.bridgedBeside(p.x, p.y, 4)) && ring.every((p) => works.bridgedBeside(p.x, p.y, 4) || works.riseBesideM(p.x, p.y, 4) === 0))
       }
+      // Drawn whole with the other platforms (platforms/), by the layer that has the raised ones.
+      if (f.style.platformStrip && opts.quality === 'detailed' && opts.vertical) { count++; continue }
       const platformStart = positions.length / 3
       for (const [i0, i1, i2] of faces) {
         for (const idx of [i0, i1, i2]) {
