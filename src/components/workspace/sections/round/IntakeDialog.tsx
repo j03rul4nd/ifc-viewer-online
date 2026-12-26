@@ -6,14 +6,14 @@ import { Dialog, Primary, Quiet, inputClass } from '../../ui'
 import { useTx } from '../../i18n'
 import { useProjects } from '../../../../lib/workspace/projects/store'
 import { lineParts, tradeOf } from '../../../../lib/workspace/projects/lines'
-import { latestIn, nextLabel, type Project } from '../../../../lib/workspace/projects/model'
-import { chainFor, suggestName } from '../../../../lib/workspace/round/intake'
+import { beforeNext, latestIn, nextLabel, type Project } from '../../../../lib/workspace/projects/model'
+import { chainDiscipline, chainFor, suggestName } from '../../../../lib/workspace/round/intake'
 import type { IntakeCandidate, IntakeProposal } from '../../../../lib/workspace/round/types'
 import { blankForm } from '../projects/ProjectForm'
 import { openWorkspace } from '../MyChecklist'
 import type { Answer, Line } from './session'
 import { preselect, roundPath, screenFor, type Screen } from './view'
-import { disciplineText, linesText, reasonText, rowText } from './words'
+import { DISCIPLINES, disciplineText, linesText, reasonText, rowText } from './words'
 import { useR } from './strings'
 
 /** "CASA · Arquitectura · v3, después de v2" */
@@ -30,21 +30,36 @@ function Place({ c, p, discipline, twin = false }: { c: IntakeCandidate; p: Proj
   return <><span className="font-medium [overflow-wrap:anywhere]">{p?.name}</span><span className="block text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{[what, twin && p && latestIn(p, c.stream)?.fileName].filter(Boolean).join(' · ')}</span></>
 }
 
-const NEW = 'new', OTHER = 'other'
+const NEW = 'new', OTHER = 'other', HERE = 'here'
+
+/** Which model of the project it goes to. The file may say nothing of it, and then it is asked: read as "the same", an architecture would go on top of a structure. */
+function Trade({ value, onChange, after }: { value: string; onChange: (c: string) => void; /** What it will be: "v2, after v1". */ after: string }) {
+  const r = useR()
+  return <label className="mb-3 ml-7 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-[var(--text-dim)]"><span>{r('Discipline')}</span><select data-testid="intake-trade" className={`${inputClass} !w-auto`} value={value} onChange={(e) => onChange(e.target.value)}>{!value && <option value="">{r('Choose which one')}</option>}{DISCIPLINES.map((c) => <option key={c} value={c}>{disciplineText(r, c)}</option>)}</select>{after && <span aria-live="polite">{after}</span>}</label>
+}
 
 export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /** Project on screen. */ here?: string; onAnswer: (a: Answer | null) => void }) {
   const tx = useTx(), r = useR(), projects = useProjects()
   const p = line.opened!.proposal
-  const [screen, setScreen] = useState<Screen>(() => screenFor(p))
+  // Dropped with a project open, that one is offered too: the file may just not know its name.
+  const home = here ? projects.find((x) => x.id === here && !x.example && !x.archived) : undefined
+  const [screen, setScreen] = useState<Screen>(() => (p.kind === 'new' && home ? 'choose' : screenFor(p)))
   const candidates = p.kind === 'ask' ? p.candidates : p.kind === 'sure' ? [p.pick, ...p.others] : []
   const [first] = useState(() => preselect(p, here))
   const [pick, setPick] = useState<string>(() => (first === null ? '' : String(first)))
-  const [other, setOther] = useState(() => (here && !candidates.some((c) => c.projectId === here) && !projects.some((x) => x.id === here && x.example) ? here : ''))
+  const [other, setOther] = useState(''), [trade, setTrade] = useState('')
   const [name, setName] = useState(p.kind === 'ask' || p.kind === 'new' ? p.newName : suggestName(line.opened!.facts))
   const discipline = p.kind === 'twin' ? '' : p.discipline
   const find = (id: string): Project | undefined => projects.find((x) => x.id === id)
   // Every other project of theirs, for a file that says nothing about itself.
-  const rest = projects.filter((x) => !x.archived && !x.example && !candidates.some((c) => c.projectId === x.id))
+  const own = home && !candidates.some((c) => c.projectId === home.id) ? home : undefined
+  const rest = projects.filter((x) => !x.archived && !x.example && x.id !== own?.id && !candidates.some((c) => c.projectId === x.id))
+  /** Where it goes in a project that says nothing of this file. `asks`: neither says its discipline, and the project has models already. */
+  const into = (x: Project): { at: ReturnType<typeof join> | null; code: string; label: string; after: string } => {
+    const said = trade || (discipline === 'X' ? '' : discipline), known = !x.deliveries.length || chainDiscipline(x) === 'X'
+    const s = chainFor(x, said || 'X', line.name).stream, label = nextLabel(x, s), before = beforeNext(x, s)?.label
+    return { at: said || known ? join({ projectId: x.id, stream: s, label }, said || 'X') : null, code: said, label, after: !said && !known ? '' : before ? r('{{label}}, after {{before}}', { label, before }) : r('{{label}}, the first one', { label }) }
+  }
 
   // The keyboard starts on the answer, not on the way out; and again when the question changes.
   useEffect(() => {
@@ -53,12 +68,13 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
     else if (screen === 'choose') (all('input[type=radio]:checked')[0] ?? all('input[type=radio]')[0])?.focus()
   }, [screen])
 
-  const join = (c: Pick<IntakeCandidate, 'projectId' | 'stream' | 'label'>): Answer => { const x = find(c.projectId); return { to: { projectId: c.projectId, stream: c.stream, discipline }, where: [x?.name, rowText(r, { stream: c.stream, discipline }, x), c.label].filter(Boolean).join(' · ') } }
+  function join(c: Pick<IntakeCandidate, 'projectId' | 'stream' | 'label'>, discipline: string = p.kind === 'twin' ? '' : p.discipline): Answer { const x = find(c.projectId); return { to: { projectId: c.projectId, stream: c.stream, discipline }, where: [x?.name, rowText(r, { stream: c.stream, discipline }, x), c.label].filter(Boolean).join(' · ') } }
+  const chosen = pick === HERE ? own : pick === OTHER ? find(other) : undefined, spot = chosen && into(chosen)
   const create = (): Answer => ({ to: { newProject: { ...blankForm(), name: name.trim(), discipline: disciplineText(r, discipline), minScore: null }, discipline }, where: [name.trim(), disciplineText(r, discipline), 'v1'].filter(Boolean).join(' · ') })
   const answer = (): Answer | null => {
     if (screen === 'confirm') return join(candidates[0])
     if (screen === 'new' || pick === NEW) return name.trim().length > 1 ? create() : null
-    if (pick === OTHER) { const x = find(other); if (!x) return null; const at = chainFor(x, discipline, line.name); return join({ projectId: x.id, stream: at.stream, label: nextLabel(x, at.stream) }) }
+    if (pick === HERE || pick === OTHER) return spot?.at ?? null
     return candidates[Number(pick)] && pick !== '' ? join(candidates[Number(pick)]) : null
   }
   const go = (): void => { const a = answer(); if (a) onAnswer(a) }
@@ -101,10 +117,17 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
       <fieldset className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
         <legend className="sr-only">{asks}</legend>
         {candidates.map((c, i) => <label key={`${c.projectId}|${c.stream}`} className={row}>{radio(String(i))}<span className="min-w-0 flex-1 text-[14px]"><Place c={c} p={find(c.projectId)} discipline={discipline} twin={candidates.some((o) => o.projectId !== c.projectId && find(o.projectId)?.name === find(c.projectId)?.name)} /></span></label>)}
+        {own && (
+          <div>
+            <label className={row}>{radio(HERE)}<span className="min-w-0 text-[14px]"><span className="font-medium [overflow-wrap:anywhere]">{own.name}</span><span className="block text-[13px] text-[var(--text-dim)]">{r('The project you have open')}</span></span></label>
+            {pick === HERE && spot && <Trade value={spot.code} onChange={setTrade} after={spot.after} />}
+          </div>
+        )}
         {rest.length > 0 && (
           <div>
             <label className={row}>{radio(OTHER)}<span className="text-[14px] font-medium">{r('Another project')}</span></label>
             {pick === OTHER && <select aria-label={r('Another project')} className={`${inputClass} mb-3 ml-7 !w-[calc(100%-28px)]`} value={other} onChange={(e) => setOther(e.target.value)}><option value="">{r('Choose it')}</option>{rest.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}
+            {pick === OTHER && spot && <Trade value={spot.code} onChange={setTrade} after={spot.after} />}
           </div>
         )}
         <div>

@@ -57,6 +57,8 @@ export interface Engine {
   goals(p: Plan): Map<number, Goal>
   /** The chain of a discipline, as the project is now. */
   chain(projectId: string, discipline: string, fileName: string): string
+  /** The file does not say its discipline and the project has one: as the next version of it, it could go on top of another model. */
+  unsaid?(projectId: string, p: IntakeProposal): boolean
   /** The version it is older than, by their names. */
   older(projectId: string, stream: string, fileName: string): string | null
   /** The same file, looking only at one project. */
@@ -192,13 +194,14 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
 
   /** Where it goes: said by the drop, clear by itself, or asked. */
   function place(e: Engine, l: Line, opened: Opened): Promise<Answer | null> {
-    const p = l.into ? e.within(opened, l.into) : opened.proposal
+    const seen = l.into ? e.within(opened, l.into) : opened.proposal, unsaid = !!l.into && !!e.unsaid?.(l.into, seen)
+    const p: IntakeProposal = unsaid && seen.kind === 'ask' ? { kind: 'new', discipline: seen.discipline, newName: seen.newName } : seen
     if (p.kind !== 'twin') {
       const doubt = p.kind === 'ask' && !!p.candidates[0].as, c = p.kind === 'sure' ? p.pick : l.into && p.kind === 'ask' && !doubt ? p.candidates[0] : null, older = c && e.older(c.projectId, c.stream, l.name)
       if (c && !older) return Promise.resolve({ to: { projectId: c.projectId, stream: c.stream, discipline: p.discipline }, where: e.place(c.projectId, c.label, c.stream, p.discipline), auto: !l.into })
       if (older) change(l.id, { older })
       // Dropped on a project whose files carry another code, or saying it is another option: worth the one question.
-      if (l.into && !older && !doubt && !(p.kind === 'new' && p.foreign)) {
+      if (l.into && !older && !doubt && !unsaid && !(p.kind === 'new' && p.foreign)) {
         const stream = e.chain(l.into, p.discipline, l.name)
         return Promise.resolve({ to: { projectId: l.into, stream, discipline: p.discipline }, where: e.place(l.into, '', stream, p.discipline) })
       }

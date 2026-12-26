@@ -199,6 +199,11 @@ describe('the queue', () => {
     s.take([file('HOSP.ifc')], { into: 'mine' }); await flush()
     expect([s.get()[0].state, made]).toEqual(['asking', []])
   })
+  it('dropped on a project, one that does not say its discipline is asked, and never put on top of another model', async () => {
+    const s = createSession(async () => engine(() => sure, { unsaid: () => true, within: () => ({ kind: 'ask', candidates: [cand('mine')], discipline: 'X', newName: 'H' }) }))
+    s.take([file('modelo.ifc')], { into: 'mine' }); await flush()
+    expect([s.get()[0].state, s.get()[0].opened?.proposal.kind, made]).toEqual(['asking', 'new', []])
+  })
   it('dropped on a project there is nothing to ask', async () => {
     const s = createSession(async () => engine(() => ({ kind: 'ask', candidates: [cand('q')], discipline: 'X', newName: '' })))
     s.take([file('a.ifc')], { into: 'mine' }); await flush()

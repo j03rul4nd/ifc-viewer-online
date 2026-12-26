@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDelivery, checkKey, createProject, setArchived, type CheckedFile, type Project } from '../projects/model'
-import { chainDiscipline, chainFor, containerCode, nameLikeness, proposeIntake, suggestName } from './intake'
+import { chainDiscipline, chainFor, containerCode, disciplineOf, nameLikeness, proposeIntake, suggestName } from './intake'
 import type { FileFacts, IntakeProposal } from './types'
 
 const CHECK = { kind: 'profile' as const, id: 'quality' }
@@ -22,6 +22,11 @@ describe('names', () => {
     for (const x of [`${c}.ifc`, `${c}-P01.ifc`, `${c}-S2-P02.ifc`, `${c}_S2_C01.ifc`, `${c}-P01.1.ifc`, `${c} 2026-12-01.ifc`, `${c}_v3.ifc`, `${c}-P02 (1).ifc`, `${c}-P02 para revisar.ifc`]) expect([x, containerCode(x)]).toEqual([x, c])
     expect(containerCode('BCN-IVO-ZZ-XX-M3-A-0002-P01.ifc')).not.toBe(c)
     for (const x of ['Hospital_ARQ_v03.ifc', 'casa.ifc', 'a-b-c-d-e-f.ifc']) expect(containerCode(x)).toBeNull()
+  })
+  it('a short word at the start is a discipline only when nothing else names the building', () => {
+    const of = (fileName: string): string => disciplineOf({ fileName })
+    expect(['arc_ifc4.ifc', 'str_ifc4.ifc', 'est-v2.ifc', 'arq_01.ifc', 'Torre_arc.ifc'].map(of)).toEqual(['A', 'S', 'S', 'A', 'A'])
+    expect(['arc-de-triomf.ifc', 'san_jose.ifc', 'arc.ifc', 'est.ifc', 'San_Jose_v2.ifc'].map(of)).toEqual(['X', 'X', 'X', 'X', 'X'])
   })
   it('likeness: a version is not a difference, another number is', () => {
     expect(nameLikeness('Torre_ARQ_v03.ifc', 'Torre_ARQ_v04.ifc')).toBe(1)

@@ -87,12 +87,13 @@ export function suggestName(f: Pick<FileFacts, 'fileName' | 'projectName'>): str
 // ── Chains ────────────────────────────────────────────────────────────────────
 
 /** Short forms that detectDiscipline does not know. Read as "no discipline", a structure would go on top of the architecture. */
-const SHORT: ReadonlyArray<[RegExp, string]> = [[/^(est|estr|str)$/i, 'S'], [/^(ele|elc)$/i, 'E'], [/^(fon|san)$/i, 'P'], [/^mec$/i, 'M']]
+const SHORT: ReadonlyArray<[RegExp, string]> = [[/^(arc|arq)$/i, 'A'], [/^(est|estr|str)$/i, 'S'], [/^(ele|elc)$/i, 'E'], [/^(fon|san)$/i, 'P'], [/^mec$/i, 'M']]
 function declared(fileName: string): string {
   const d = detectDiscipline(fileName)
   if (d !== 'X') return d
-  // Not the first word: that one is the building.
-  for (const w of fileStem(fileName).split(/[-_.\s]+/).filter(Boolean).slice(1)) { for (const [re, x] of SHORT) if (re.test(w)) return x; const c = codeTrade(w); if (c) return c }
+  const all = fileStem(fileName).split(/[-_.\s]+/).filter(Boolean), dumb = (w: string): boolean => SUFFIX(w) || /^(?:ifc\w{0,4}|\d+)$/i.test(w)
+  // Not the first word: that one is the building. Unless the rest names none: arc_ifc4.
+  for (const w of all.length > 1 && all.slice(1).every(dumb) ? all : all.slice(1)) { for (const [re, x] of SHORT) if (re.test(w)) return x; const c = codeTrade(w); if (c) return c }
   return 'X'
 }
 
