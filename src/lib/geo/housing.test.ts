@@ -3,6 +3,7 @@ import { buildBuildingsGeometry } from './building-mesh'
 import { blockNumber, housingCulture, housingFamily, type HousingShape, type PlanBox } from './housing-estates'
 import { housingFront, housingSide } from './housing-front'
 import { ReliefKit, type ReliefWall } from './house-relief'
+import { OBJECT_TYPES, typeOf } from './map-object-info'
 import { parseOsmFeatures, type OsmFeature } from './osm-features'
 
 const box = (long: number, deep: number, area = long * deep): PlanBox => ({ u: { x: 1, y: 0 }, long, deep, c: { x: 0, y: 0 }, area })
@@ -29,6 +30,11 @@ describe('which family a block of flats is of', () => {
     expect(housingFamily('central', shape({ own: box(22, 14), slab: box(120, 90, 6000), pieces: 24, levels: 5 }))).toBe('blockrand')
     expect(housingFamily('central', shape({ own: box(22, 14), slab: box(120, 90, 6000), pieces: 24, levels: 3 }))).toBe('siedlung')
     expect(housingFamily('central', shape({ own: box(36, 9), use: 'house', terrace: true, levels: 2 }))).toBe('reihe')
+  })
+  it('sees a row of houses whether it is drawn as one building or house by house', () => {
+    const house = { use: 'house' as const, levels: 2, own: box(9, 6), slab: box(48, 9), pieces: 8 }
+    expect(housingFamily('central', shape(house))).toBe('reihe')
+    expect(housingFamily('central', shape({ ...house, slab: box(12, 9), pieces: 2 }))).toBeNull()
   })
   it('says nothing where the way of building is not known', () => {
     expect(housingCulture(40.7, -74)).toBeNull()
@@ -94,6 +100,18 @@ describe('a slab read from the map', () => {
     expect(of('w3')?.piece).toBe('hall')
     expect(of('w4')?.piece).toBeUndefined()
   })
+})
+
+it('names a bicycle stand where one is pressed, in words every language has', () => {
+  const stand = read({ type: 'node', id: 30, tags: { amenity: 'bicycle_parking' }, ...ll(30, -8) }).find((x) => x.id === 'n30')!
+  expect(typeOf(stand)).toBe('bikeStand')
+  expect(OBJECT_TYPES).toEqual(expect.arrayContaining(['bikeStand', 'bins', 'clothesLine']))
+})
+
+it('plants the lawn behind a block only where nobody mapped its trees', () => {
+  const trees = (f: OsmFeature[]) => f.filter((x) => x.kind === 'tree' && x.id.startsWith('yard-'))
+  expect(trees(read()).length).toBeGreaterThan(1)
+  expect(trees(read(...[5, 25, 45].map((x, i) => ({ type: 'node', id: 40 + i, tags: { natural: 'tree' }, ...ll(x, 20) }))))).toHaveLength(0)
 })
 
 describe('the front', () => {

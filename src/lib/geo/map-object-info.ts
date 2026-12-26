@@ -99,6 +99,8 @@ const BY_FURNITURE: Record<string, string> = {
   lifeguard: 'lifeguard', beach_volleyball: 'court', artwork: 'artwork', playground: 'playground', shelter: 'shelter',
   street_access: 'wayDown', garage_door: 'garageDoor', loading_dock: 'loadingDock',
 }
+/** What stands between blocks of flats (housing-yards). */
+const BY_YARD: Record<string, string> = { bikes: 'bikeStand', shed: 'bikeStand', bins: 'bins', containers: 'bins', line: 'clothesLine' }
 const BY_BARRIER: Record<string, string> = {
   fence: 'fence', wall: 'wall', hedge: 'hedge', retaining_wall: 'retainingWall', guard_rail: 'guardRail', city_wall: 'cityWall', handrail: 'handrail',
 }
@@ -119,7 +121,7 @@ const sacredType = (s: OsmFeature['style']): string | undefined => {
 
 /** Every word `typeOf` can answer: the languages are checked against it. */
 export const OBJECT_TYPES: readonly string[] = [...new Set([
-  ...[BY_LABEL, BY_USE, BY_HIGHWAY, BY_RAIL, BY_FURNITURE, BY_BARRIER, BY_PIER, BY_SACRED].flatMap((m) => Object.values(m)), ...BUILT_TYPES,
+  ...[BY_LABEL, BY_USE, BY_HIGHWAY, BY_RAIL, BY_FURNITURE, BY_YARD, BY_BARRIER, BY_PIER, BY_SACRED].flatMap((m) => Object.values(m)), ...BUILT_TYPES,
   'building', 'slipRoad', 'roundabout', 'sidewalk', 'escalator', 'crossing', 'square', 'surfaceParking', 'railway', 'platform', 'bridge',
   'sea', 'watercourse', 'lake', 'pond', 'fountain', 'water', 'dam', 'weir', 'waterfall', 'lock', 'rapids',
   'park', 'wood', 'green', 'beach', 'rock', 'tree', 'treeRow', 'treeInvented', 'trafficLight', 'thing',
@@ -152,7 +154,7 @@ export function typeOf(f: OsmFeature, invented = false): string {
     case 'tree': return invented ? 'treeInvented' : f.id.includes('#') ? 'treeRow' : 'tree'
     case 'signal': return 'trafficLight'
     case 'pier': return BY_PIER[s.pierKind ?? ''] ?? 'pier'
-    case 'furniture': return builtThing(f)?.type ?? BY_LABEL[f.label ?? ''] ?? BY_FURNITURE[s.garageDoor?.form === 'dock' ? 'loading_dock' : s.furniture ?? ''] ?? 'thing'
+    case 'furniture': return builtThing(f)?.type ?? BY_YARD[s.yard?.what ?? ''] ?? BY_LABEL[f.label ?? ''] ?? BY_FURNITURE[s.garageDoor?.form === 'dock' ? 'loading_dock' : s.furniture ?? ''] ?? 'thing'
     case 'barrier': return BY_BARRIER[s.barrier ?? ''] ?? 'fence'
     default: return 'thing'
   }
