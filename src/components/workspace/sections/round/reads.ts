@@ -11,7 +11,7 @@ import { withFindings } from '../../../../lib/workspace/projects/store'
 import { useIssues } from '../../../../lib/workspace/issues/store'
 import { previous, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { upToDate } from '../../../../lib/workspace/round-clash/follow'
-import type { ClashRun } from '../../../../lib/workspace/round-clash/types'
+import type { ClashRun, ClashSide } from '../../../../lib/workspace/round-clash/types'
 import { isOtherModel, isStale } from '../../../../lib/workspace/round/stale'
 import type { RoundCounts } from '../../../../lib/workspace/round/types'
 import { useAgainEnded } from './again'
@@ -85,6 +85,8 @@ export interface ClashRead {
   loose?: boolean
   /** One of them is known not to have been in its place: which ones, and what is wrong with each. It is said before any number, also when they are so far apart that they do not meet. */
   seats?: Pick<ClashRun, 'sides' | 'seats'>
+  /** Not of their real size: they were not crossed with anything. */
+  odd?: ClashSide[]
   /** And there are clashes with it, or none was found: neither is worth anything. */
   out?: boolean
   /** One of them has been put in another place since. */
@@ -101,7 +103,8 @@ export function readClashes(project: Project, runs: ReadonlyArray<ClashRun | nul
     .map((x) => ({ ...x, now: !x.run.elsewhere && now.every((d) => x.with.get(streamOf(d)) === d.id) })).sort((a, b) => Number(b.now) - Number(a.now) || b.run.at.localeCompare(a.run.at))[0]
   if (!ran) return { state: 'never', ...none }
   const { run } = ran, loose = loosePairs(run).length > 0, seats = run.elsewhere ? run.today : run.seats, away = !!seats?.some(isOut), some = run.notChecked.length > 0 || !!run.apart?.length || !!run.cut || run.noShape > 0 || loose
-  return { ...(loose ? { loose } : {}), ...(away ? { seats: { sides: run.sides, seats: seats! }, ...(!run.total || run.clashes.some((c) => c.a.d !== c.b.d && (isOut(seats![c.a.d]) || isOut(seats![c.b.d]))) ? { out: true } : {}) } : {}), ...(run.elsewhere ? { elsewhere: true } : {}), state: !ran.now ? 'old' : some ? 'partial' : 'done', total: run.total, causes: run.causes.length, at: run.at, deliveryId: ran.now ? richest(run) : run.id }
+  const odd = run.notChecked.flatMap((x) => (x.why === 'units' ? [x.side] : []))
+  return { ...(loose ? { loose } : {}), ...(odd.length ? { odd } : {}), ...(away ? { seats: { sides: run.sides, seats: seats! }, ...(!run.total || run.clashes.some((c) => c.a.d !== c.b.d && (isOut(seats![c.a.d]) || isOut(seats![c.b.d]))) ? { out: true } : {}) } : {}), ...(run.elsewhere ? { elsewhere: true } : {}), state: !ran.now ? 'old' : some ? 'partial' : 'done', total: run.total, causes: run.causes.length, at: run.at, deliveryId: ran.now ? richest(run) : run.id }
 }
 
 /** Each page has the clashes of its own version: the one that asked for the search may have none of them. */

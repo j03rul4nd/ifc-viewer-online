@@ -16,7 +16,7 @@
 
 import { toLinear } from './city-palette'
 import {
-  resolveBuildingHeight, parseLengthM, approximateAreaM2,
+  resolveBuildingHeight, parseLengthM, parseLevels, approximateAreaM2,
   DEFAULT_STOREY_HEIGHT_M, heightIsFlaggedEstimated, ROOF_LEVEL_M,
 } from './buildings'
 import { buildHeightPrior, type HeightSample } from './height-prior'
@@ -84,6 +84,8 @@ import { readStationParts, type StationPart } from './station-levels'
 import { parkingAccessFeatures, straightenMouths, resolveParkingAccess } from './parking-access'
 import { handrailSides, stairRampM } from './stair-flight'
 import { readBusStops, type BusIslandInfo, type BusStopInfo } from './bus-stops'
+import type { Infra } from './infra-tags'
+import { infraFeature, infraNodeParts, infraWayParts } from './infra-features'
 
 export type FeatureKind =
   | 'building' | 'water' | 'green' | 'sand' | 'rock' | 'tree' | 'bridge' | 'road' | 'rail'
@@ -210,6 +212,8 @@ export interface OsmFeature {
 export interface FeatureStyle {
   /** Mapped street furniture — see FurnitureKind. */
   furniture?: FurnitureKind
+  /** A power line, a turbine, a dam, a mast…: see infra-tags. Of the `furniture` kind. */
+  infra?: Infra
   /**
    * The compass bearing an object FACES, degrees clockwise from north, from
    * OSM `direction` (numeric or a cardinal like `NE`). For a bench it is the
@@ -241,6 +245,8 @@ export interface FeatureStyle {
   barrier?: BarrierKind
   /** Tagged barrier height, metres. */
   barrierHeightM?: number
+  /** `wall` and `material` of a barrier, as mapped: see wall-plan. */
+  wallType?: string
   /** `fence_type` — railings read nothing like chain link. */
   fenceType?: string
   /**
@@ -447,6 +453,11 @@ export interface FeatureStyle {
   link?: boolean
   /** On a bridge, or its outline: what the tags say about how it is built. */
   bridge?: BridgeEvidence
+  /** Said by a tag, for whoever is shown a number (map-object-info): the width, the gauge, storeys, the signed headroom. */
+  widthFrom?: 'width'
+  gaugeTagged?: boolean
+  levels?: number
+  maxHeightM?: number
   /** `lit=yes`, and `destination`: somebody saw lamps, and signs over the road. */
   lit?: boolean
   signed?: boolean
@@ -1626,6 +1637,7 @@ export function resolveFeatureStyle(
       barrier: t['barrier'] as BarrierKind,
       barrierHeightM: h && h > 0 ? Math.min(12, h) : undefined,
       fenceType: t['fence_type'],
+      wallType: [t['wall'], t['material']].filter(Boolean).join(' ') || undefined,
     }
   }
   if (kind === 'signal') {
@@ -1750,6 +1762,8 @@ export function resolveFeatureStyle(
       signed: t['destination'] !== undefined || t['destination:lanes'] !== undefined || t['destination:ref'] !== undefined || undefined,
       turnLanesBackward: t['turn:lanes:backward'],
       laneTags: pickLaneTags(t),
+      widthFrom: parseLengthM(t['width']) ? 'width' : undefined,
+      maxHeightM: parseLengthM(t['maxheight']) ?? undefined,
     }
   }
 
@@ -1761,6 +1775,7 @@ export function resolveFeatureStyle(
       railKind: platform ? 'platform' : 'track',
       railSystem: t['railway'],
       railGaugeM: /^(\d+)(;|$)/.test(t['gauge'] ?? '') ? Math.max(.5, Math.min(2, parseFloat(t['gauge']) / 1000)) : 1.435,
+      gaugeTagged: /^(\d+)(;|$)/.test(t['gauge'] ?? '') || undefined,
       overheadWire: power === 'contact_line',
       platformHeightM: platform ? (parseLengthM(t['height']) ?? .55) : undefined,
       ...(platform && parseLengthM(t['height']) ? { platformTagged: true } : {}),
@@ -1799,6 +1814,7 @@ export function resolveFeatureStyle(
     roofShape,
     roofTagged: (t['roof:shape'] ?? '') !== '',
     use: buildingUse(t),
+    levels: parseLevels(t['building:levels']) ?? undefined,
     monument: monumentShape(t),
     roofHeightM: roofShape === 'flat' ? 0 : (tagged && tagged > 0 ? tagged : 3),
     roofHeightTagged: tagged !== null && tagged > 0,
@@ -2129,8 +2145,11 @@ export function parseOsmFeatures(
       continue
     }
 
+    const built = infraFeature(el)
+    if (built) { out.push(built.feature); if (built.alone) continue }
     const kind = classifyFeature(el.tags)
     if (!kind) {
+      if (built) continue
       // A plain shoreline way IS used — it is the edge the sea was built from —
       // and calling that a loss would put nine correct elements in the same
       // column as the ones nothing claims. The distinction is the whole value
@@ -2894,8 +2913,9 @@ export function buildFeaturesQuery(
       // Trimmed from 0.30 to pay for the barriers below, and to 0.23 for the
       // flood's hydrology group: the densest park box measured (Ciutadella)
       // holds ~240 ground-cover polygons in 0.7 km², far inside this share of a
-      // 1.4 km box at any realistic element cap. A hundredth went to stations.
-      Math.round(maxElements * 0.22),
+      // 1.4 km box at any realistic element cap. A hundredth went to stations, two to
+      // power lines and dams: 766 of the 1200 is the most in the 63 boxes measured.
+      Math.round(maxElements * 0.2),
     ],
     [area('["railway"="platform"]'), Math.round(maxElements * 0.02)],
     // THE WATERFRONT. None of this was ever requested, and at a harbour that is
@@ -2976,6 +2996,10 @@ export function buildFeaturesQuery(
       + area('["shop"~"^(mall|department_store)$"][!"building"]'),
       Math.round(maxElements * 0.03),
     ],
+    // Power lines and their supports, substations, turbines, masts, pipes (infra-tags).
+    // 75 ways and 117 nodes are the most in one box measured.
+    [infraWayParts(b), Math.round(maxElements * 0.02)],
+    [infraNodeParts(b), Math.round(maxElements * 0.08)],
   ]
 
   // Pistes and lifts of a ski area, from a whole valley side (ski-context). In a
