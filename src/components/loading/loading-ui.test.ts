@@ -311,6 +311,15 @@ describe('LoadingIndicator', () => {
     expect(host.textContent).not.toContain('models')
   })
 
+  it('does not go on saying that it loads once only the map has loaded', () => {
+    render(createElement(LoadingIndicator, { variant: 'toolbar' }))
+    const map = job({ kind: 'gis', status: 'running', displayName: 'Terrain' })
+    act(() => useLoadingStore.getState().setSnapshot(snapshot([map])))
+    expect(liveText()).toContain('Loading')
+    act(() => useLoadingStore.getState().setSnapshot(snapshot([{ ...map, status: 'loaded', metrics: { ...map.metrics, finishedAt: 9 } }])))
+    expect(liveText()).toBe('')
+  })
+
   it('announces a failed scan as a failed load, not as a model', () => {
     render(createElement(LoadingIndicator, { variant: 'toolbar' }))
     const cloud = job({ kind: 'pointcloud', status: 'running', displayName: 'site.laz' })

@@ -127,6 +127,10 @@ export function LoadingIndicator({ variant }: { variant: LoadingIndicatorVariant
       next = failureAnnouncement(newFailures, failedModels - prevFailedModels.current, t)
     } else if (model.kind !== prevKind.current && (model.kind === 'active' || model.kind === 'queued' || model.kind === 'done')) {
       next = model.label
+    } else if (model.kind === 'hidden' && model.kind !== prevKind.current) {
+      // A burst with no model of yours in it (the map alone) ends without a word: "Loading 2
+      // files" may not stay behind for whoever reads the page with a screen reader.
+      setAnnouncement('')
     }
     // The same sentence twice in a row is not a DOM change, so the live
     // region would stay silent: a trailing no-break space makes it one.
