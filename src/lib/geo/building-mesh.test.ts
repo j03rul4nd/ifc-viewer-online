@@ -932,3 +932,36 @@ describe('posts of an open roof', () => {
     expect(canopyPosts(ring).size).toBe(6)
   })
 })
+
+describe('blank walls', () => {
+  // Two houses against each other, 10 m deep: the second begins where the first ends.
+  const D = 1 / 111_320, K = 1 / (111_320 * Math.cos((41.3874 * Math.PI) / 180))
+  const house = (id: string, x0: number, x1: number, y1 = 10): BuildingFootprint => ({
+    ...squareFootprint(id, 10, 15),
+    ring: [[x0, 0], [x1, 0], [x1, y1], [x0, y1]].map(([x, y]) => ({ lat: 41.3874 + y * D, lon: 2.17 + x * K })),
+  })
+  const windowed = (list: BuildingFootprint[]) => {
+    const g = buildBuildingsGeometry(list, { ...OPTS, detail: 'detailed', lit: true, genericFacades: true })!.geometry
+    const n = g.getAttribute('normal'), a = g.getAttribute('aFacA'), b = g.getAttribute('aFacB')
+    const at = (x: number, y: number) => {
+      let walls = 0, open = 0
+      for (let i = 0; i < n.count; i += 6) if (n.getX(i) * x + n.getY(i) * y > 0.9 && a.getZ(i) > 0) { walls++; if (b.getZ(i) > 0) open++ }
+      return { walls, open }
+    }
+    return at
+  }
+  it('are those two houses share', () => {
+    const at = windowed([house('a', 0, 10), house('b', 10, 20)])
+    expect(at(1, 0)).toEqual({ walls: 2, open: 1 })
+    expect(at(0, -1)).toEqual({ walls: 2, open: 2 })
+  })
+  it('are not those of a building mapped as an outline and as a part of it', () => {
+    const at = windowed([house('a', 0, 20), house('part', 0, 10)])
+    expect(at(0, -1)).toEqual({ walls: 2, open: 2 })
+    expect(at(-1, 0)).toEqual({ walls: 2, open: 2 })
+  })
+  it('do not depend on which way round a neighbour was drawn', () => {
+    const b = house('b', 10, 20)
+    expect(windowed([house('a', 0, 10), { ...b, ring: [...b.ring].reverse() }])(1, 0)).toEqual({ walls: 2, open: 1 })
+  })
+})

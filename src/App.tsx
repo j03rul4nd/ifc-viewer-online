@@ -1671,23 +1671,29 @@ export default function App() {
     }, 400)
     return () => window.clearTimeout(timer)
   }, [loadsActive, urlParams])
+  // The link asks for the file's colours once; after that the switch of the map panel has them.
+  const fileColours = useGeoStore((s) => s.modelColours === 'file')
+  const fileColoursOn = useRef(false)
+  useEffect(() => { if (urlParams.finish === 'file') useGeoStore.getState().setModelColours('file') }, [urlParams])
   // `?grid=0` / `?finish=clay` (product pages): applied each time the loads
   // settle, so models added later by the SDK get the same treatment.
   useEffect(() => {
     if (loadsActive) return
-    if (urlParams.grid !== false && !urlParams.finish) return
+    if (urlParams.grid !== false && !urlParams.finish && !fileColours && !fileColoursOn.current) return
     if (useSceneStore.getState().models.length === 0) return
     const api = viewerApiRef.current
     if (!api) return
+    if (fileColoursOn.current && !fileColours) void api.setPresentationLook(null)
+    fileColoursOn.current = fileColours
     if (urlParams.finish === 'clay') {
       void api.setPresentationLook({ base: 'clay', baseColor: CLAY_FINISH, baseOpacity: 1, focusTypes: [], focusColor: null, hideGrid: urlParams.grid === false })
     } else if (urlParams.grid === false) {
       api.setGridVisible(false)
     }
-    if (urlParams.finish === 'file') void api.setPresentationLook({ base: 'file', baseColor: CLAY_FINISH, baseOpacity: 1, focusTypes: [], focusColor: null, hideGrid: urlParams.grid === false })
+    if (fileColours) void api.setPresentationLook({ base: 'file', baseColor: CLAY_FINISH, baseOpacity: 1, focusTypes: [], focusColor: null, hideGrid: urlParams.grid === false })
     // Soft daylight: the default studio light's navy ground bounce turns every wall blue on a light page.
-    else if (urlParams.finish) api.setLighting(LIGHTS.morning.light)
-  }, [loadsActive, urlParams])
+    else if (urlParams.finish && urlParams.finish !== 'file') api.setLighting(LIGHTS.morning.light)
+  }, [loadsActive, urlParams, fileColours])
   // `?section=` (a scene's own cut): once, when the first loads settle. After that it is the section tool's.
   const linkedCutRef = useRef(false)
   useEffect(() => {

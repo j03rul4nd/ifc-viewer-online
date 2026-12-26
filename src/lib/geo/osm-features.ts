@@ -61,13 +61,10 @@ import type { MasonryForm } from './masonry-front'
 import type { LaneForm } from './lane-houses'
 import { readNames, readOperators, type NameBook, type Operators } from './underworld/names'
 import { outlineRemainder, partitionBuildingPartsByOverlap } from './building-parts'
-import { outsetRing } from './plaza-paving'
 import { clearTracksUnderRoofs } from './station-roofs'
 import { markRaisedStations } from './station-form'
 import { carryRaisedLines, isSheltered, railVertical, settlePlatformHeights, storeyOf } from './station-platforms'
 
-/** How far a partly-described outline is set back inside itself, metres. */
-const OUTLINE_INSET_M = 0.25
 import { shanghaiBridgeWidth } from './shanghai-bridges'
 import { riverfrontPromenades, waterfrontEdge } from './riverfront-promenade'
 import { sidewalkSides, type SidewalkSides } from './sidewalks'
@@ -2653,7 +2650,7 @@ function supersedeOutlinesWithParts(features: OsmFeature[]): OsmFeature[] {
       statedM: f.height.basis === 'levels' || f.height.basis === 'height' ? f.height.heightM : undefined,
     }))
 
-  const { supersededOutlines, cappedOutlines, restOutlines } = partitionBuildingPartsByOverlap(
+  const { supersededOutlines, cappedOutlines, restOutlines, partsOf } = partitionBuildingPartsByOverlap(
     outlines,
     parts.map((f) => ({ id: f.id, ring: plan(f.ring!), heightM: f.height.heightM })),
   )
@@ -2661,25 +2658,14 @@ function supersedeOutlinesWithParts(features: OsmFeature[]): OsmFeature[] {
   const D = 111_320, metres = (r: ReadonlyArray<LatLonPoint>) => r.map((p) => ({ x: p.lon * k * D, y: p.lat * D }))
   const degrees = (r: ReadonlyArray<{ x: number; y: number }>) => r.map((q) => ({ lat: q.y / D, lon: q.x / k / D }))
   return features.filter((f) => !supersededOutlines.has(f.id)).flatMap((f) => {
-    const described = restOutlines.get(f.id)
-    if (described) {
-      // Its parts say what THEY are; the rest of it is as high as it says it is.
-      const rest = outlineRemainder(metres(f.ring!), (f.holes ?? []).map(metres), described.map((p) => p.ring.map((q) => ({ x: q.x * D, y: q.y * D }))))
-      return rest.sort((a, b) => b.ring.length - a.ring.length)
-        .map((r, i) => ({ ...f, style: { ...f.style }, id: i ? `${f.id}~${i}` : f.id, ring: degrees(r.ring), holes: r.holes.length ? r.holes.map(degrees) : undefined }))
-    }
-    const cap = cappedOutlines.get(f.id)
-    if (cap === undefined) return f
-    // Partly described: kept for the area no part covers, but never in the
-    // same plane as a part — half a metre under the cap, and its walls
-    // set 25 cm inside its own outline, so where a part's wall runs along the
-    // outline the part's is the one you see.
-    const inset = outsetRing(plan(f.ring!), -OUTLINE_INSET_M / 111_320, (x, y) => ({ x, y }))
-      .map((q) => ({ lat: q.y, lon: q.x / k }))
-    return {
-      ...f, ring: inset,
-      height: { ...f.height, heightM: Math.max(2, Math.min(f.height.heightM, cap - 0.5)), minHeightM: 0, source: 'rule' as const },
-    }
+    const cap = cappedOutlines.get(f.id), described = restOutlines.get(f.id) ?? (cap === undefined ? undefined : partsOf.get(f.id))
+    if (!described) return f
+    // What no part covers, cut out of the outline: whole, its walls and balconies ran inside
+    // the parts' own. As high as it says it is, or capped where only its parts say anything.
+    const height = cap === undefined ? f.height : { ...f.height, heightM: Math.max(2, Math.min(f.height.heightM, cap)), minHeightM: 0, source: 'rule' as const }
+    const rest = outlineRemainder(metres(f.ring!), (f.holes ?? []).map(metres), described.map((p) => p.ring.map((q) => ({ x: q.x * D, y: q.y * D }))))
+    return rest.sort((a, b) => b.ring.length - a.ring.length)
+      .map((r, i) => ({ ...f, height, style: { ...f.style }, id: i ? `${f.id}~${i}` : f.id, ring: degrees(r.ring), holes: r.holes.length ? r.holes.map(degrees) : undefined }))
   })
 }
 

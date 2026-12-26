@@ -309,6 +309,8 @@ interface GeoStore {
   flatHosts: ReadonlyArray<FlatHost>
   /** Whether the storeys over a flat are drawn. */
   hostView: HostView
+  /** Models painted by their kind of element, or as their files say. */
+  modelColours: 'type' | 'file'
   /** How much of the active model is under the ground, once measured on the map. */
   burial: BurialAssessment | null
   /**
@@ -512,6 +514,7 @@ interface GeoStore {
   setHiddenByModels: (list: HiddenByModel[]) => void
   setFlatHosts: (list: ReadonlyArray<FlatHost>) => void
   setHostView: (v: HostView) => void
+  setModelColours: (v: 'type' | 'file') => void
   /** Draw one of them all the same, or let it go again. */
   keepFeature: (id: string, keep: boolean) => void
   setBurial: (b: BurialAssessment | null) => void
@@ -579,6 +582,7 @@ export const useGeoStore = create<GeoStore>()(
       keptFeatures: [],
       flatHosts: [],
       hostView: 'open',
+      modelColours: 'type',
       burial: null,
       subsurfaceMarkers: lsGet(LS_SUBSURFACE_MARKERS) !== '0',
       undergroundCounts: null,
@@ -859,6 +863,7 @@ export const useGeoStore = create<GeoStore>()(
       setModelDepths: (d) => set({ modelDepths: d }, false, 'setModelDepths'),
       setHiddenByModels: (list) => set({ hiddenByModels: list }, false, 'setHiddenByModels'),
       setFlatHosts: (list) => set({ flatHosts: list }, false, 'setFlatHosts'),
+      setModelColours: (v) => set({ modelColours: v }, false, 'setModelColours'),
       setHostView: (v) => set({ hostView: v }, false, 'setHostView'),
       keepFeature: (id, keep) => set((s) => ({
         keptFeatures: keep ? [...new Set([...s.keptFeatures, id])] : s.keptFeatures.filter((k) => k !== id),

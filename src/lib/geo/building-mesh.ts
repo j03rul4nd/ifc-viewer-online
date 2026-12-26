@@ -1235,9 +1235,12 @@ function jitterTone(t: [number, number, number], seed: string): [number, number,
  * a taller one rising over a lower neighbour is the blank "mitgera" every
  * Eixample skyline is full of, and windows punched into it are the tell of a
  * generated city. An edge counts as shared when another building has an edge
- * lying along it (parallel, within 0.6 m, overlapping).
+ * lying along it (parallel, within 0.6 m, overlapping) and looking the other way.
+ * One that looks the same way is no neighbour but the same building mapped twice, as
+ * its outline and as a part of it: counted, it blinded every street front of an old
+ * town, where most houses are mapped so.
  */
-function partyWallIndex(
+export function partyWallIndex(
   footprints: ReadonlyArray<BuildingLike>, mToN: number,
 ): { isParty(building: number, a: THREE.Vector2, b: THREE.Vector2): boolean } {
   const CELL = 12
@@ -1251,6 +1254,8 @@ function partyWallIndex(
   }
   footprints.forEach((f, owner) => {
     const r = f.ring.map(toM)
+    // Counter-clockwise, as the walls are asked for.
+    if (r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + (p.x - r[0].x) * (q.y - r[0].y) - (q.x - r[0].x) * (p.y - r[0].y) }, 0) < 0) r.reverse()
     for (let i = 0; i < r.length; i++) {
       const a = r[i], b = r[(i + 1) % r.length]
       const e = { owner, ax: a.x, ay: a.y, bx: b.x, by: b.y }
@@ -1275,7 +1280,7 @@ function partyWallIndex(
           const el = Math.hypot(e.bx - e.ax, e.by - e.ay)
           if (el < 0.5) continue
           const vx = (e.bx - e.ax) / el, vy = (e.by - e.ay) / el
-          if (Math.abs(ux * vy - uy * vx) > 0.08) continue            // not parallel
+          if (Math.abs(ux * vy - uy * vx) > 0.08 || ux * vx + uy * vy > 0) continue // not parallel, or the same wall
           const off = Math.abs((e.ax - ax) * -uy + (e.ay - ay) * ux)  // distance between the lines
           if (off > 0.6) continue
           const t0 = (e.ax - ax) * ux + (e.ay - ay) * uy
