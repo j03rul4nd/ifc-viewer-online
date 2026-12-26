@@ -11,6 +11,8 @@ export interface Found { id: string; g: string; /** Its class. */ c?: string; na
 const RANK: ReadonlyArray<RegExp> = [/COLUMN|PIER|ABUTMENT|WALL/i, /BEAM|SLAB|FOOTING|PILE/i], rank = (c: string): number => { const i = RANK.findIndex((x) => x.test(c)); return i < 0 ? RANK.length : i }
 /** Of a bridge, a slab is not of a storey. */
 export const kindText = (lang: string, c: string): string => classText(lang, /^IFCSLAB/i.test(c) ? 'IfcDeckSlab' : c, 'label')
+/** "A00 (abutment)": who inspects it asks for the abutment, and the file only calls it A00. */
+export const partText = (lang: string, e: { part?: string; pk?: string }): string => (e.part ? (e.pk ? `${e.part} (${classText(lang, e.pk, 'label')})` : e.part) : '')
 const SHOWN = 8, bare = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 /** Every word has to be there, in its name, its kind or its part. The ones whose name begins so go first. */
 export function findThings(all: readonly Found[], asked: string): Found[] {

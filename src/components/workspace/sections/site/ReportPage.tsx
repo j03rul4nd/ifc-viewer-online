@@ -95,15 +95,15 @@ export default function ReportPage({ projectId, project, visit, photos, floors, 
     // What was seen the time before goes beside, smaller.
     if (pictures) for (const r of rows) for (const id of besideOf(r)) if (!src.has(id) && !off.has(id)) src.set(id, await smallCopy(await fileOf(id, 'thumb') ?? await fileOf(id, 'work'), 480))
     // Counted as they are read, and only the ones that are on a plan.
-    const number = new Map<string, number>(), plans = new Map<string, string>()
+    const inTable = new Map(rows.flatMap((r) => r.now.map((p) => p.id)).map((id, i) => [id, i])), number = new Map<string, number>(), plans = new Map<string, string>()
     if (pictures) for (const l of levels) {
       if (l.level === null) continue
-      const on = l.places.flatMap((g) => g.photos.filter((p) => p.placed && !off.has(p.id))), numbered = on.map((p, i) => ({ id: p.id, n: number.size + i + 1 })), plan = numbered.length ? await planOf(l.level, numbered).catch(() => '') : ''
+      const on = l.places.flatMap((g) => g.photos.filter((p) => p.placed && !off.has(p.id))).sort((a, b) => (inTable.get(a.id) ?? 0) - (inTable.get(b.id) ?? 0)), numbered = on.map((p, i) => ({ id: p.id, n: number.size + i + 1 })), plan = numbered.length ? await planOf(l.level, numbered).catch(() => '') : ''
       if (plan) { plans.set(l.level, plan); for (const x of numbered) number.set(x.id, x.n) }
     }
     const one = new Map(photos.map((p) => [p.id, p]))
     return {
-      ...(rows.length ? { table: tableOf(rows, sides, (id) => { if (off.has(id)) return null; const p = one.get(id); return !p ? { src: src.get(id) ?? '', under: '', note: '' } : { src: src.get(id) ?? '', under: p.at ? hourText(p.at, lang) : t('No date'), note: p.note } }, t, lang) } : {}),
+      ...(rows.length ? { table: { ...tableOf(rows, sides, (id) => { if (off.has(id)) return null; const p = one.get(id); return !p ? { src: src.get(id) ?? '', under: '', note: '' } : { src: src.get(id) ?? '', n: number.get(id), under: p.at ? hourText(p.at, lang) : t('No date'), note: p.note } }, t, lang), plans: [...plans.values()] } } : {}),
       title: `${title} · ${project}`, sub: [when, signed || me, afterText].filter(Boolean).join(' · '), written: text.trim() ? [text.trim()] : [],
       out: { title: t('Out of service'), none: t('Nobody has said that anything is out of service.'), items: outItems }, walks: { title: t('Walks'), items: walkItems },
       photos: { title: t('Photos by place'), groups: levels.map((l) => ({ level: nameOf(l.level), sure: guessText(l.places), plan: l.level === null ? '' : plans.get(l.level) ?? '', places: l.places.map((g) => ({ name: placeName(g, l.places, !pictures), photos: g.photos.filter((p) => !off.has(p.id)).map((p) => ({ src: src.get(p.id) ?? '', n: number.get(p.id), under: p.at ? hourText(p.at, lang) : t('No date'), note: p.note })) })).filter((g) => g.photos.length).map((g) => ({ ...g, count: many('{{n}} photo/{{n}} photos', g.photos.length) })) })).filter((l) => l.places.length) },

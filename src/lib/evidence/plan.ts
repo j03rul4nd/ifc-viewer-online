@@ -23,7 +23,7 @@ export interface Plan {
   /** Of each line, which element. */
   of: Uint16Array | Uint32Array
   /** `d`: the version it comes from, when the plan is of several disciplines. */
-  elements: Array<{ g: string; n: string; c: string; d?: string; /** The support, span or stretch it belongs to. */ part?: string }>
+  elements: Array<{ g: string; n: string; c: string; d?: string; /** What it is, when the class says too little. */ k?: string; /** The support, span or stretch it belongs to, and what that is. */ part?: string; pk?: string }>
 }
 
 /** The storeys of a file, from the lowest. Two with one name are told apart by their height. */
@@ -102,7 +102,7 @@ export function wholeOf(file: ReadFile): { storey: CountedStorey; plan: Plan } |
     // What has nothing that looks up, a sheet standing, is cut by its middle.
     const own = positions.subarray(offsets[i], offsets[i + 1]); fromAbove(own, seg); if (!seg.length) sliceTriangles(own, { kind: 'plan', y: (low + high) / 2 }, seg); if (!seg.length) continue
     for (let k = 0; k < seg.length; k += 4) { lines.push(seg[k] + dx, seg[k + 1] + dy, seg[k + 2] + dx, seg[k + 3] + dy); of.push(kept.length) }
-    kept.push({ g: e.g, n: e.n, c: e.c, ...(e.part ? { part: e.part } : {}) })
+    kept.push({ g: e.g, n: e.n, c: e.c, ...(e.k ? { k: e.k } : {}), ...(e.part ? { part: e.part } : {}), ...(e.pk ? { pk: e.pk } : {}) })
   }
   if (!lines.length) return null
   const name = [...names].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '', z = tops.sort((a, b) => a - b)[Math.floor((tops.length - 1) * UPPER)], storey: CountedStorey = { key: name || WHOLE, name, z, n: use.length }

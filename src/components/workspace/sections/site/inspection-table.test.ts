@@ -24,6 +24,8 @@ describe('the table that an inspector takes', () => {
     const table = tableOf(rows, 'sides', (id) => (id === 'd' ? null : { src: '', under: '10:00', note: photos.find((p) => p.id === id)!.note }), t, 'en')
     expect(table.rows.map((r) => [r.what, r.now.length, r.missing, r.before.map((b) => b.notes).join()])).toEqual([['=P1 · Pier 1', 1, '', 'crack'], ['P2', 0, 'No photo of it this time', 'Without a note']])
     const page: ReportPage = { table, title: 'T', sub: '', written: [], out: { title: 'Out', none: '-', items: [] }, walks: { title: '', items: [] }, photos: { title: 'By place', groups: [{ level: 'L', places: [] }] }, foot: '' }, html = reportHtml(page, { studio: '', logo: null }, 'en')
+    // Where its photos are is on the paper too, and only a picture of ours.
+    const seen = reportHtml({ ...page, table: { ...table, plans: ['data:image/jpeg;base64,AAAA', 'https://x/y.jpg'] } }, { studio: '', logo: null }, 'en'); expect([seen.split('class="plan"').length - 1, seen.includes('https://x')]).toEqual([1, false])
     expect([html.includes('&lt;b&gt;wider'), html.includes('<b>wider'), html.includes('By place'), reportText(page).includes('P2. No photo of it this time')]).toEqual([true, false, false, true])
   })
   it('what moved in the model says where it was, and what is not there any more keeps its name and its place', () => {
