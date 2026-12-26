@@ -58,7 +58,7 @@ export interface Delivery {
 
 /** What moving versions to another project changed, to take them back and to finish it when it was cut short (../round/separate). */
 export interface Split {
-  /** Projects they left and went to. */
+  /** Projects they left and went to. The same one: they went to another discipline of it. */
   from: string
   to: string
   /** The project was made for them: taking them back takes it away. */

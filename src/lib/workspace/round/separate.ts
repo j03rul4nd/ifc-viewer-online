@@ -102,6 +102,22 @@ export function splitProjects(list: readonly Project[], o: Plan): { list: Projec
   return { list: next.map((p) => (p.id === from.id ? left : p.id === to.id ? { ...right, split } : p)), split }
 }
 
+/** The list with the versions in another discipline of their own project: a model of the architect that came in as the next one of the structure. */
+export function retradeProjects(list: readonly Project[], projectId: string, moving: readonly string[], trade: string, at: string): { list: Project[]; split: Split | null } {
+  const p = list.find((x) => x.id === projectId), ids = new Set(moving), moved = p?.deliveries.filter((d) => ids.has(d.id)) ?? [], stream = moved[0] && streamOf(moved[0])
+  if (!p || !moved.length || moved.length !== ids.size || !trade || stream === trade) return { list: list as Project[], split: null }
+  const chain = inStream(p, stream), shifted = new Set(chain.slice(chain.indexOf(moved[0])).filter((d) => !ids.has(d.id)).map((d) => d.id))
+  const joined = p.deliveries.map((d) => (ids.has(d.id) ? { ...d, stream: trade } : shifted.has(d.id) ? { ...d, label: closeUp(d, moved) } : d))
+  // By date among the ones already there, as when they go to another project.
+  const line = joined.filter((d) => streamOf(d) === trade), first = line.findIndex((d) => ids.has(d.id)), label = new Map<string, string>()
+  let n = Math.max(0, ...line.slice(0, first).map(number))
+  for (const d of line.slice(first)) label.set(d.id, number(d) ? `v${++n}` : d.label)
+  const next = withCounts([p], { ...p, updated: at, deliveries: joined.map((d) => (label.has(d.id) ? { ...d, label: label.get(d.id)! } : d)) }), was: Split['was'] = {}
+  for (const d of p.deliveries) if (ids.has(d.id) || shifted.has(d.id) || label.has(d.id) || previous(p, d.id)?.id !== previous(next, d.id)?.id) was[d.id] = { label: d.label, newIssues: d.newIssues, fixedIssues: d.fixedIssues, ...(d.recount ? { recount: true } : {}), ...(ids.has(d.id) ? { stream } : {}) }
+  const all = p.deliveries.map((d) => d.id), split: Split = { from: p.id, to: p.id, at, ids: moved.map((d) => d.id), before: { from: all, to: all }, updated: { from: p.updated, to: p.updated }, was, names: [p.name, p.name], todo: true }
+  return { list: list.map((x) => (x.id === p.id ? { ...next, split } : x)), split }
+}
+
 export type NoUndo = 'gone' | 'changed' | 'no-room'
 const sameSet = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((x) => b.includes(x))
 
@@ -110,6 +126,7 @@ export function whyNoUndo(list: readonly Project[], projectId: string): Exclude<
   const to = list.find((p) => p.id === projectId), s = to?.split, from = s && list.find((p) => p.id === s.from)
   if (!to || !s || !from) return 'gone'
   const have = (p: Project): string[] => p.deliveries.map((d) => d.id)
+  if (s.from === s.to) return sameSet(have(to), s.before.from) && s.ids.every((id) => to.deliveries.some((d) => d.id === id)) ? null : 'changed'
   // A version more or less in either of them, or the new project was given a name, prices… that would be lost.
   if (!sameSet(have(from), s.before.from.filter((x) => !s.ids.includes(x))) || !sameSet(have(to), [...s.before.to, ...s.ids]) || (s.made && to.updated !== s.at)) return 'changed'
   return null
@@ -118,8 +135,9 @@ export function whyNoUndo(list: readonly Project[], projectId: string): Exclude<
 /** The list as it was before the move. What a person changed in the first project meanwhile, or wrote on a version, stays. */
 export function joinProjects(list: readonly Project[], projectId: string): Project[] {
   const to = list.find((p) => p.id === projectId)!, s = to.split!, all = new Map(list.flatMap((p) => p.deliveries.map((d) => [d.id, d])))
-  const back = (ids: readonly string[]): Delivery[] => ids.map((id) => { const { recount: _, ...d } = all.get(id)!, w = s.was[id]; return w ? { ...d, ...w } : all.get(id)! })
+  const back = (ids: readonly string[]): Delivery[] => ids.map((id) => { const { recount: _, ...d } = all.get(id)!, w = s.was[id]; if (!w) return all.get(id)!; const { stream, ...was } = { ...d, ...w }; return stream ? { ...d, ...w } : was })
   return list.flatMap((p): Project[] => {
+    if (s.from === s.to && p.id === s.to) { const { split: _, ...rest } = p; return [{ ...rest, updated: p.updated === s.at ? s.updated.from : p.updated, unsplit: { ...s, todo: true }, deliveries: back(s.before.from) }] }
     if (p.id === s.from) return [{ ...p, updated: p.updated === s.at ? s.updated.from : p.updated, unsplit: { ...s, todo: true }, deliveries: back(s.before.from) }]
     if (p.id !== s.to) return [p]
     if (s.made) return []
@@ -135,6 +153,8 @@ const homeOf = (id: string): Home | null => { for (const p of loadProjects()) { 
 const exists = (id: string): boolean => loadProjects().some((p) => p.id === id)
 /** Where they are now, by the first that is still somewhere. */
 const placeOf = (s: Split): string => s.ids.map((id) => homeOf(id)?.p.id).find(Boolean) ?? (exists(s.to) ? s.to : s.from)
+/** They are again where they were. */
+const isBack = (s: Split): boolean => (s.from === s.to ? s.ids.every((id) => { const d = homeOf(id)?.d; return !d || streamOf(d) === (s.was[id]?.stream ?? '') }) : placeOf(s) !== s.to)
 /** The new project was taken away: what was made in it meanwhile goes back too. */
 const undone = (s: Split): boolean => !!s.made && !exists(s.to)
 
@@ -160,7 +180,7 @@ const settleDecisions = (s: Split): Promise<boolean> => moveDecisions([s.from, s
 
 /** `again`: rounds that have to be made with another version before. */
 async function settleRounds(s: Split, again: Array<[string, string]>): Promise<boolean> {
-  const issues = new Map((await allIssues()).map((i) => [i.guid, i.projectId])), back = placeOf(s) !== s.to
+  const issues = new Map((await allIssues()).map((i) => [i.guid, i.projectId])), back = isBack(s)
   let ok = true
   for (const [id, was] of Object.entries(s.was)) {
     const at = homeOf(id)
@@ -357,7 +377,7 @@ export async function separate(projectId: string, deliveryId: string, o: Separat
     for (;;) {
       if (o.signal?.aborted) return { ok: false, why: 'stopped' }
       const list = loadProjects(), from = list.find((p) => p.id === projectId), there = homeOf(deliveryId)
-      if (there?.p.split?.from === projectId && there.p.split.ids.includes(deliveryId)) return answer(there.p.split, deliveryId, !there.p.split.todo || await settle(there.p.split, again))
+      if (there?.p.split?.from === projectId && there.p.split.to !== projectId && there.p.split.ids.includes(deliveryId)) return answer(there.p.split, deliveryId, !there.p.split.todo || await settle(there.p.split, again))
       if (!from || there?.p.id !== projectId) return { ok: false, why: 'gone' }
       const moved = await versionsTogether(from, deliveryId), stream = streamOf(moved[0]), chain = inStream(from, stream).map((d) => d.id).join()
       const name = o.to ? '' : nameFor(o.facts && moved[0].id === deliveryId ? o.facts : await factsOf(moved), list), belongs = await belongings(from, moved)
@@ -383,6 +403,25 @@ export async function separate(projectId: string, deliveryId: string, o: Separat
       if (!s) { await drop(); return { ok: false, why: out.why ?? 'gone' } }
       return answer(s, deliveryId, await settle(s, again))
     }
+  })
+  await remakeAll(again, o)
+  return r
+}
+
+/** Takes a version, and the ones after it of the same model, to another discipline of its project. Taken back like any other move, with undoSeparate(). */
+export async function retrade(projectId: string, deliveryId: string, trade: string, o: Pick<SeparateOptions, 'remake' | 'onStep'> = {}): Promise<Separated> {
+  const again: Array<[string, string]> = []
+  const r = await alone(async (): Promise<Separated> => {
+    const p = loadProjects().find((x) => x.id === projectId)
+    if (!p || !p.deliveries.some((d) => d.id === deliveryId)) return { ok: false, why: 'gone' }
+    // A move that was cut short is ended before its record is written over.
+    if (p.split?.todo && !(await settle(p.split, again))) return { ok: false, why: 'no-room' }
+    const ids = (await versionsTogether(p, deliveryId)).map((d) => d.id), at = new Date().toISOString(), dry = retradeProjects(loadProjects(), projectId, ids, trade, at)
+    if (!dry.split) return { ok: false, why: 'gone' }
+    for (const id of Object.keys(dry.split.was)) { const x = await getRound(id); if (x) await putRoundBefore(x); else await dropRoundBefore(id) }
+    const out: { split: Split | null } = { split: null }
+    if (!changeProjects((l) => { const x = retradeProjects(l, projectId, ids, trade, at); out.split = x.split; return x.list })) return { ok: false, why: 'no-room' }
+    return out.split ? answer(out.split, deliveryId, await settle(out.split, again)) : { ok: false, why: 'gone' }
   })
   await remakeAll(again, o)
   return r
