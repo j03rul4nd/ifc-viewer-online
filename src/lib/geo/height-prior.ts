@@ -132,10 +132,16 @@ export interface HeightPrior {
   readonly sampleCount: number
 }
 
+/** The lists only grow, so one is as it was while its length is: asked once a building, sorted once. */
+const medians = new WeakMap<number[], { n: number; value: number }>()
 function median(xs: number[]): number {
+  const had = medians.get(xs)
+  if (had?.n === xs.length) return had.value
   const s = [...xs].sort((a, b) => a - b)
   const mid = s.length >> 1
-  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2
+  const value = s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2
+  medians.set(xs, { n: xs.length, value })
+  return value
 }
 
 const bandOf = (areaM2: number): 'small' | 'large' =>

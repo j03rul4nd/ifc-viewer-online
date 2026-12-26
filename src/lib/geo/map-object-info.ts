@@ -59,6 +59,8 @@ export interface MapObjectInfo {
   /** As mapped; never invented. */
   name?: string
   facts: ObjectFact[]
+  /** The typical building its front was drawn as (key under `object.drawnAs`): an estimate, whatever OSM calls it. */
+  drawnAs?: 'zakkyo' | 'office' | 'flats' | 'store'
   /** Page of the element, when it is one of OSM's. */
   url?: string
   /** Where it comes from, in the dataset's own words. */
@@ -286,6 +288,7 @@ export function describeObject(c: DescribeContext, i: number, at?: { x: number; 
   }
   return {
     id: f.id, kind: f.kind, type: typeOf(f, invented), carried, name: f.name ?? (f.kind === 'tree' ? f.label : undefined), facts,
+    drawnAs: s.store && s.store.kind !== 'slim' ? 'store' : s.street?.form,
     url: src && !/^osm/.test(src.id) ? undefined : osmUrl(f.id) ?? undefined,
     source: src?.label ?? 'OpenStreetMap', invented,
   }

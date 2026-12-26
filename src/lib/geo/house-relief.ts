@@ -53,7 +53,7 @@ export class ReliefKit {
 /** The opening the shader draws in a storey: half width, sill over the floor, half height. */
 export function openingOf(style: number, french: boolean, storeyM: number, bayM: number, windowM: number): { halfW: number; sill: number; halfH: number } {
   const H = storeyM
-  if (style === 2) return { halfW: Math.max(0.6, bayM * 0.5 - 0.2), sill: french ? 0.12 : 0.95, halfH: (french ? Math.min(H - 0.62, 2.35) : Math.min(H - 1.6, 1.35)) / 2 }
+  if (style === 2 || style === 6) return { halfW: Math.max(0.6, bayM * 0.5 - 0.2), sill: french ? 0.12 : 0.95, halfH: (french ? Math.min(H - 0.62, 2.35) : Math.min(H - 1.6, 1.35)) / 2 }
   const plain = style === 3 /* 4 and 5, estates, open like a sash */, halfW = Math.min(plain ? windowM * 1.12 : windowM, bayM * 0.66) / 2
   return { halfW, sill: french ? 0.12 : plain ? 0.45 : 0.88, halfH: (french ? Math.min(H - 0.62, 2.35) : plain ? Math.min(H - 0.95, 2.05) : Math.min(H - 1.45, 1.6)) / 2 }
 }
@@ -84,6 +84,8 @@ export interface ReliefWall {
   front: boolean
   /** Ground at its foot over the building's own: a house on a slope has its door up there. */
   footM?: number
+  /** So far from the middle of the map that it goes without its smallest parts. */
+  spare?: boolean
   /** Stretches of its foot where something else opens (wall-openings): no door there. */
   taken?: ReadonlyArray<readonly [number, number]>
 }

@@ -982,6 +982,13 @@
       "covered": "coperto",
       "trench": "in trincea"
     },
+    "drawnAs": {
+      "label": "Disegnato come",
+      "zakkyo": "Edificio stretto, un'attività per piano",
+      "office": "Edificio per uffici",
+      "flats": "Condominio",
+      "store": "Grande magazzino"
+    },
     "basis": {
       "osm": "dato OSM",
       "shape": "misurato sulla mappa",

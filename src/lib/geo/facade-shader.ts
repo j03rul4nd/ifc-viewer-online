@@ -68,18 +68,19 @@ export function setFacadeGround(y: number): void {
 /**
  * The night light that falls ON the facades, shared by the lit and the unlit
  * material so both detail levels read the same after dark:
- *   • street level — shopfronts and street lights wash the first ~6 m warm;
+ *   • street level — shopfronts and street lights wash the first ~6 m warm, measured
+ *     from the building's own foot: from the map's one level a street a few metres lower
+ *     had a hard edge across its first floor;
  *   • landmarks — from ~40 m of REAL building height (aTopH), an uplight
  *     sheen over the facade and a lit crown over its top quarter. Without the
  *     attribute it falls back to the fragment's own height.
- * Needs: uWindowGlow, uGroundY, vLookPos, vLookN, vTopH. Zero by day.
+ * `hy`: metres over the foot of the wall. Needs: uWindowGlow, vLookN, vTopH. Zero by day.
  */
 const NIGHT_WASH_GLSL = /* glsl */ `
-  float lookNightWash() {
+  float lookNightWash(float hy) {
     if (uWindowGlow <= 0.0 || abs(vLookN.y) >= 0.5) return 0.0;
-    float hy = vLookPos.y - uGroundY;
-    float k = clamp(1.0 - hy / 8.5, 0.0, 1.0);
-    float wash = k * k * step(-0.5, hy) * 0.17;
+    float k = clamp(1.0 - hy / 7.0, 0.0, 1.0);
+    float wash = k * k * smoothstep(-6.0, 0.0, hy) * 0.095;
     if (vTopH > 0.0) {
       float landmark = smoothstep(40.0, 80.0, vTopH);
       float rel = clamp(hy / vTopH, 0.0, 1.0);
@@ -138,7 +139,7 @@ export function setFacadeLook(finish: BuildingFinish, light: LightPreset, sunAlt
 export function createUnlitFacadeMaterial(): THREE.MeshBasicMaterial {
   const material = new THREE.MeshBasicMaterial({ vertexColors: true })
   material.name = 'facade-unlit'
-  material.customProgramCacheKey = () => 'facade-unlit-look-9'
+  material.customProgramCacheKey = () => 'facade-unlit-look-10'
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, FACADE_LOOK)
     const token = '#include <color_fragment>'
@@ -226,7 +227,7 @@ export function createUnlitFacadeMaterial(): THREE.MeshBasicMaterial {
           // Street level after dark: shopfronts and street lights wash the
           // first storeys warm, fading out by ~6 m. It is what puts the city's
           // light ON THE GROUND rather than only in its windows.
-          float wash = lookNightWash();
+          float wash = lookNightWash(vLookPos.y - uGroundY);
           diffuseColor.rgb = c + uGlowColor * uWindowGlow * (win * 0.9 + wash);
         }
       `)
@@ -278,7 +279,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
     roughness: WALL_ROUGHNESS,
   })
   material.name = 'facade-lit'
-  material.customProgramCacheKey = () => 'facade-lit-look-14'
+  material.customProgramCacheKey = () => 'facade-lit-look-15'
   // 1 when the wall's metres come as small integers (geometry-pack LAYOUT), 0 as floats.
   const units = { value: 0 }
   material.userData.facadeUnits = units
@@ -387,8 +388,9 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
           // 6 and 7: balconies that are bodies (house-relief), of a town and of a mountain
           // house. Their doors are drawn here, they are not.
           // Pattern 4: a framed window in a wall of concrete panels, one to a bay and a storey. 5: in plain render.
-          bool panels = style > 3.5 && style < 4.5, estate = style > 3.5;
-          if (estate) style = 1.0;
+          // 6 and 7 (street-forms): walls of small tiles, with a band of glass to a bay or a framed window.
+          bool panels = style > 3.5 && style < 4.5, tiled = style > 5.5, estate = style > 3.5;
+          if (estate) style = tiled && style < 6.5 ? 2.0 : 1.0;
           bool built = kind > 5.5;
           if (built) kind = kind > 6.5 ? 4.0 : 1.0;
           bool alpine = kind > 2.5;
@@ -436,6 +438,17 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
             col *= 1.0 + 0.09 * seen * (facHash(vec3(floor(q.x), course, seed + 4.0)) - 0.5);
             col *= 1.0 - 0.26 * seen * max(facCover((c.x - 0.5) * 0.95, 0.014, wu), facCover((c.y - 0.5) * 0.46, 0.014, wh));
           }
+          if (tiled && close < 0.30) {
+            // Tiles a finger high, twice as long, no two fired alike; laid in fields with a soft joint round each.
+            float fine = 1.0 - smoothstep(0.006, 0.026, close), field = 1.0 - smoothstep(0.03, 0.22, close);
+            float row = floor(h / 0.053), pu = u / 0.103 + 0.5 * mod(row, 2.0);
+            vec2 t = vec2(fract(pu) - 0.5, fract(h / 0.053) - 0.5);
+            col *= 1.0 + 0.20 * fine * (facHash(vec3(floor(pu), row, seed)) - 0.5);
+            col = mix(col, mix(col * 0.72, vec3(0.42, 0.41, 0.39), 0.35), 0.6 * fine * max(facCover((abs(t.x) - 0.5) * 0.103, 0.004, wu), facCover((abs(t.y) - 0.5) * 0.053, 0.004, wh)));
+            float fw = bw > 0.0 ? bw : 3.2, fv = h < G ? h : mod(h - G, S);
+            col *= 1.0 + 0.05 * field * (facHash(vec3(floor(u / fw), floor(h / S), seed + 2.0)) - 0.5);
+            col *= 1.0 - 0.26 * field * max(facCover((abs(fract(u / fw) - 0.5) - 0.5) * fw, 0.011, wu), facCover(fv - 0.02, 0.012, wh));
+          }
           col *= 1.0 - 0.14 * facCover(h, 0.62, wh) + 0.07 * facCover(h - 0.62, 0.05, wh);
           // String course: the slab edge of every storey, faint.
           if (h > G - 0.2 && h < top - 1.4) {
@@ -459,7 +472,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
             float bayId = floor(u / bw);
             float cu = (fract(u / bw) - 0.5) * bw;       // metres from the bay's axis
             // Some fronts carry their bays on pilasters.
-            if (kind < 2.0 && h > G && style < 2.0 && facHash(vec3(seed, 8.0, 2.0)) > 0.68)
+            if (kind < 2.0 && !tiled && h > G && style < 2.0 && facHash(vec3(seed, 8.0, 2.0)) > 0.68)
               col *= 1.0 + 0.09 * facCover(abs(cu) - bw * 0.5, 0.17, wu) - 0.14 * facCover(abs(cu) - bw * 0.5 + 0.21, 0.05, wu);
             float ends = step(0.45, u) * step(u, L - 0.45);
             // 0 while a window has pixels to spend, 1 once a bay is about two
@@ -648,6 +661,12 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
               facGlow = open * pane * (1.0 - leaf) * (1.0 - bars * near) * step(0.58, facHash(vec3(k, bayId, seed + 31.0))) * (0.55 + 0.75 * r);
               facLamp = r < 0.12 ? vec3(0.55, 0.92, 2.60) : r < 0.55 ? vec3(1.10, 0.92, 0.70) : r < 0.85 ? vec3(1.0) : vec3(0.92, 1.18, 2.30);
               facGlass = open * pane * (1.0 - leaf) * (1.0 - bars);
+              if (tiled && k > 0.5 && h < 31.0 && bayId == floor(facHash(vec3(seed, 21.0, 2.0)) * floor(L / bw + 0.5))) {
+                // The red mark on the pane the fire brigade comes in by, on every floor from the third.
+                float t = (yp + 0.32) / 0.2;
+                float mark = near * pane * step(0.0, t) * step(t, 1.0) * facCover(cp - halfW * 0.5, 0.115 * t, wu);
+                fill = mix(fill, vec3(0.42, 0.018, 0.016), mark); facGlow *= 1.0 - 0.8 * mark; facGlass *= 1.0 - 0.7 * mark;
+              }
               // The lintel's shadow on the pane: what sets a window INTO a wall.
               // Real light once the reveal is resolved, a soft band before that.
               float reached = facCover(cp + sunSlide.x * d, halfW, 0.05) * facCover(yp + sunSlide.y * d, halfH, 0.05);
@@ -801,7 +820,7 @@ ${STORE_SKIN_GLSL}        } else if (vFacB.x > 0.0) {
         // on the sun, so at night the city is drawn by its own windows. The
         // storey-banded facades (no fabric) glow along their glazing bands.
         float bandGlow = 1.0 - smoothstep(${GLOW_LUMA_LOW.toFixed(3)}, ${GLOW_LUMA_HIGH.toFixed(3)}, facadeLuma);
-        totalEmissiveRadiance += uGlowColor * uWindowGlow * ((facRough >= 0.0 ? facGlow * facLamp : vec3(bandGlow * 0.3)) + lookNightWash());
+        totalEmissiveRadiance += uGlowColor * uWindowGlow * ((facRough >= 0.0 ? facGlow * facLamp : vec3(bandGlow * 0.3)) + lookNightWash(vFacB.y > 0.0 ? vFacA.y : vLookPos.y - uGroundY));
       `)
   }
 

@@ -37,7 +37,7 @@ export interface WallOpening {
 export interface Bays { bayM: number; u0: number; footM: number; floorM: number }
 
 /** A hole in one stretch of wall: metres along it, metres up. */
-export interface Hole { id: string; u0: number; u1: number; z0: number; z1: number; of: WallOpening }
+export interface Hole { id: string; u0: number; u1: number; z0: number; z1: number; /** Absent when the building cut it for itself. */ of?: WallOpening }
 
 /** The pavement over the ground, metres: what a sill lies on. */
 export const PAVEMENT_M = 0.3

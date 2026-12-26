@@ -982,6 +982,13 @@
       "covered": "coberto",
       "trench": "em trincheira"
     },
+    "drawnAs": {
+      "label": "Desenhado como",
+      "zakkyo": "Edifício estreito, um negócio por piso",
+      "office": "Edifício de escritórios",
+      "flats": "Prédio de apartamentos",
+      "store": "Grande armazém"
+    },
     "basis": {
       "osm": "registado no OSM",
       "shape": "medido no mapa",

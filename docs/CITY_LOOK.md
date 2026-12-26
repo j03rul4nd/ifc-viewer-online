@@ -320,6 +320,33 @@ signs, screens) is drawn per pixel in the facades' one material by
 no draw calls of their own. Signs and screens carry flat shapes and colours only:
 never a letter, never the mark of a firm.
 
+The walls of a store no shop window looks out of are `store-flank`: stairs with a slit of
+windows, goods doors, grilles of the plant floors, ducts, a blank sign high up.
+
+## Ordinary buildings of an East Asian street (2026-12)
+
+In the sign cities (Japan, Korea, Taiwan, Hong Kong) `mall-kinds` (`streetForm`) says what each
+building without a front of its own is. Never by the name of a place: by use, footprint, height and
+by how much trade is mapped within about 125 m (shop buildings, and mapped shops at half each).
+
+| Form | Read from | Drawn by |
+|---|---|---|
+| `zakkyo`, a business a floor | generic or shop building of up to 520 m2 and 11 to 46 m where the street trades | `street-forms` |
+| `office` | `building=office` and its like; generic or shops of 46 m and more, or bigger than a zakkyo where the street trades | `street-forms` |
+| `flats` | `building=apartments` that is no danchi; generic of 10 to 46 m where nobody trades (Japan) | `housing-front`, family `mansion` |
+| house | small plot, height a guess, away from shops | `house-jp`, as before |
+
+- **Which wall is which**: the best street gets the front and the way in, a wall with a neighbour
+  within 2.2 m is blank, the rest is a back with its machines and steel stair.
+- **The way in** of a zakkyo is cut out of the wall in an end bay no mapped shop has: a lobby 1.45 m
+  deep, or on about one in three an open stair up to the roof.
+- **Heights nobody gave** differ from plot to plot where the street trades. They stay guesses: the
+  panel says so, and says `drawn as` what, as an estimate.
+- **Light**: a box brighter than 1 in the kit is a fitting (`LAMP`), opal by day and lit after dark. The
+  warm wash of a street is measured from the foot of each wall, not from one level for the whole map.
+- **Cost**: bodies are copies of the kit within 330 m, the smallest ones within 170 m. The band
+  pattern (6) and the window pattern (7) of the facade shader draw tiles, close up only.
+
 ## Chinese cities (2026-12)
 
 Four things tell a Chinese city from any other, and each has its rule. None asks for a name.
