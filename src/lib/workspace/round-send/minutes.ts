@@ -30,14 +30,16 @@ export { ruleText }
 
 /** One rule of the check and how it stands. `accepted`: of the ones in the version, how many are left as they are. */
 export interface RuleRow { rule: string; new: number; same: number; fixed: number; accepted: number }
-export interface MinutesIssue extends Told { due: string | null; late: boolean }
+export interface MinutesIssue extends Told { /** Two with one title are told apart by it, and it is how they are asked for. */ n: number; due: string | null; late: boolean }
 export interface MinutesData {
   project: string
   client: string
   /** The version with its model: two of one discipline are told apart. */
   ref: ModelRef
   before: string | null
+  /** When the version came in, and the day these minutes are made. */
   date: string
+  written: string
   /** Without the ones somebody accepted, that are counted apart. */
   counts: Round['counts']
   /** Problems left as they are. They are always said: a client would take them for work to do. */
@@ -91,7 +93,7 @@ export function minutesData(o: { project: Project; delivery: Delivery; from: Del
   for (const x of r.items) { if (alone && x.old) continue; const s = from ? x.state : 'new'; if (s === 'new' || s === 'same' || s === 'fixed') row(x.rule)[s]++ }
   // They stay in their column: new and accepted is still new, and these numbers are the ones of the version's page.
   for (const x of problems) row(x.rule!).accepted += x.n
-  const said = (i: Issue): MinutesIssue => ({ ...toldOf(i, o.found === undefined ? null : leftIn(i, p, d, o.found, r)), due: i.due, late: isOverdue(i, today) })
+  const said = (i: Issue): MinutesIssue => ({ n: i.n, ...toldOf(i, o.found === undefined ? null : leftIn(i, p, d, o.found, r)), due: i.due, late: isOverdue(i, today) })
   // Closed between this version and the next one, whoever did it.
   const closedHere = (i: Issue): boolean => { const e = i.events.filter((x) => x.what === 'status').pop(); return (i.status === 'resolved' || i.status === 'closed') && !!e && e.at >= d.at && (!next || e.at < next) }
   const open = mine.filter((i) => i.status === 'open' || i.status === 'in_progress'), why = new Map<UnknownWhy, number>()
@@ -102,11 +104,11 @@ export function minutesData(o: { project: Project; delivery: Delivery; from: Del
   const heavy = new Map(open.map((i) => [i.guid, Math.max(0, ...(i.clash?.pairs ?? []).map((x) => { const e = endsOf(x); return (e && deep.get(pairOf(e[0].g, e[1].g))) ?? 0 }))])), worst = (l: readonly Issue[]): Issue[] => [...l].sort((a, b) => heavy.get(b.guid)! - heavy.get(a.guid)!)
   const byDue = (a: MinutesIssue, b: MinutesIssue): number => (a.due ?? '9999').localeCompare(b.due ?? '9999')
   return {
-    project: p.name, client: p.client, ref: refOf(p, d), before: from?.label ?? null, ...(alone ? { alone: true as const } : {}), date: d.at, counts: from ? r.counts : { ...NONE, new: alone ? d.total : Math.max(d.total, ROUND_STATES.reduce((n, s) => n + r.counts[s], 0)) }, settled,
+    project: p.name, client: p.client, ref: refOf(p, d), before: from?.label ?? null, ...(alone ? { alone: true as const } : {}), date: d.at, written: today, counts: from ? r.counts : { ...NONE, new: alone ? d.total : Math.max(d.total, ROUND_STATES.reduce((n, s) => n + r.counts[s], 0)) }, settled,
     rules: [...rows.values()].filter((x) => x.new > 0 || x.same > 0 || x.fixed > 0 || x.accepted > 0).sort((a, b) => b.new - a.new || b.same - a.same || b.fixed - a.fixed || (a.rule < b.rule ? -1 : 1)), cut: !!r.cut, emptyIn: Math.max(0, ...emptyNow(r).values()), model: r.model,
     quantities: costOf(r.quantities ?? [], undefined).lines.filter(lineChanged), cost: money?.cost ?? null, noCost: money?.why ?? null, retyped: money?.retyped ?? 0,
     clashes: o.clashes && { run: o.clashes, sides: o.clashes.sides.map(side), missing: o.clashes.notChecked.map((x) => side(x.side)), at: o.clashes.sides.findIndex((s) => s.deliveryId === d.id), others: o.others ?? 0 },
-    closed: mine.filter(closedHere).map((i) => ({ title: i.title, due: i.due, late: false })), settledClashes: o.clashes ? (o.accepted ?? []).reduce((n, x) => n + (x.rule ? 0 : x.n), 0) : 0,
+    closed: mine.filter(closedHere).map((i) => ({ n: i.n, title: i.title, due: i.due, late: false })), settledClashes: o.clashes ? (o.accepted ?? []).reduce((n, x) => n + (x.rule ? 0 : x.n), 0) : 0,
     open: !open.length ? [] : o.withPeople ? people(open).map((g) => ({ who: g.who, issues: worst(g.list).map(said).sort(byDue) })).sort((a, b) => Number(!a.who) - Number(!b.who) || a.who.localeCompare(b.who)) : [{ who: '', issues: worst(open).map(said).sort(byDue) }],
     named: !!o.withPeople, undecided: o.undecided ?? 0, noIssues: !o.issues, unknown: [...why].sort((a, b) => b[1] - a[1]), ...(o.withReasons && o.accepted?.length ? { accepted: o.accepted } : {}),
   }
@@ -154,7 +156,9 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, words?: Clas
   const up = (x: string): string => x.charAt(0).toLocaleUpperCase(lang) + x.slice(1), wordOf = (x: string): string => up(words?.cls(x) || plainClass(tr, x))
   const first = d.before === null, c = d.counts
 
-  out.push({ is: 'title', text: tr('Minutes of {{version}}', { version: versionText(tr, d.ref) }), sub: [d.project, d.client, day(d.date, lang)].filter(Boolean).join(' · ') })
+  out.push({ is: 'title', text: tr('Minutes of {{version}}', { version: versionText(tr, d.ref) }), sub: [d.project, d.client, day(d.written, lang)].filter(Boolean).join(' · ') })
+  // A meeting some days later is not of the day the file came in.
+  if (localDay(new Date(d.date)) !== d.written) line(tr('This version came in on {{date}}.', { date: day(d.date, lang) }))
   if (d.undecided) line(n2('The review is not finished: 1 decision is left.', 'The review is not finished: {{n}} decisions are left.', d.undecided))
   // By the names these minutes use for each model: a client does not see the names of the files.
   const named: ClashRun | null = d.clashes && { ...d.clashes.run, sides: d.clashes.run.sides.map((s, i) => ({ ...s, stream: d.clashes!.sides[i].t, fileName: modelText(tr, d.clashes!.sides[i]) || d.clashes!.sides[i].v })) }
@@ -209,11 +213,11 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, words?: Clas
     }), MAX_LISTED)
   }
 
-  const issue = (i: MinutesIssue): string => { const more = [leftText(i, tr, lang), i.due ? (i.late ? tr('it was due {{date}}', { date: day(i.due, lang) }) : tr('due {{date}}', { date: day(i.due, lang) })) : ''].filter(Boolean).join(', '); return `${i.title}${more && ` (${more})`}` }
+  const issue = (i: MinutesIssue): string => { const more = [leftText(i, tr, lang), i.due ? (i.late ? tr('it was due {{date}}', { date: day(i.due, lang) }) : tr('due {{date}}', { date: day(i.due, lang) })) : ''].filter(Boolean).join(', '); return `#${i.n} ${i.title}${more && ` (${more})`}` }
   if (d.noIssues) { head(tr('Issues')); line(tr('The issues could not be read when this was made: nothing is said of them here.')) }
   if (d.closed.length || d.open.length) {
     head(tr('Issues'))
-    if (d.closed.length) { out.push({ is: 'small-head', text: tr('Closed in this version: {{n}}', { n: num(d.closed.length) }) }); list(d.closed.map((i) => i.title), MAX_LISTED) }
+    if (d.closed.length) { out.push({ is: 'small-head', text: tr('Closed in this version: {{n}}', { n: num(d.closed.length) }) }); list(d.closed.map((i) => `#${i.n} ${i.title}`), MAX_LISTED) }
     const n = d.open.reduce((k, g) => k + g.issues.length, 0)
     if (n) out.push({ is: 'small-head', text: tr('Open: {{n}}', { n: num(n) }) })
     for (const g of d.open) { if (d.named) line(`${g.who || tr('Without a person')}: ${num(g.issues.length)}`); list(g.issues.map(issue), MAX_LISTED) }
