@@ -74,6 +74,23 @@ export function facadeRuns(
 }
 
 /**
+ * For every edge, the corners the straight piece of its run goes between: a wall
+ * with an entrance mapped on it is two edges of the ring and one wall to look at.
+ */
+export function straightSpans(ring: ReadonlyArray<P2>, runs: ReadonlyArray<FacadeEdge>): Array<{ from: number; to: number }> {
+  const n = ring.length, dir = ring.map((a, i) => { const b = ring[(i + 1) % n], l = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { x: (b.x - a.x) / l, y: (b.y - a.y) / l } })
+  const on = dir.map((d, i) => { const q = dir[(i + n - 1) % n]; return runs[i].u0 > 0 && d.x * q.x + d.y * q.y > 0.9998 })
+  const out = ring.map((_, i) => ({ from: i, to: (i + 1) % n }))
+  for (let i = 0; i < n; i++) {
+    if (on[i]) continue
+    let end = i
+    while (on[(end + 1) % n] && (end + 1) % n !== i) end = (end + 1) % n
+    for (let q = i; ; q = (q + 1) % n) { out[q] = { from: i, to: (end + 1) % n }; if (q === end) break }
+  }
+  return out
+}
+
+/**
  * The ring moved `d` towards the building (left of travel, for the outer ring
  * and for a courtyard alike). A sharp corner is not chased past twice the
  * distance, nor past half its shorter side.

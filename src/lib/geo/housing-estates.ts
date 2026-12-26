@@ -26,6 +26,8 @@ export interface HousingStyle {
   doors: LatLonPoint[]
   /** Somebody mapped those doors. */
   mapped?: boolean
+  /** Somebody mapped a shop, a bar or an office at a door of it. */
+  shops?: boolean
   /** As wide as it is deep: it has no blank end. */
   tower?: boolean
   /** The number the block is known by, where its name says one. */
@@ -162,10 +164,16 @@ export function markHousing(features: ReadonlyArray<OsmFeature>, elements: Reado
   const key = (p: LatLonPoint): number => Math.round((p.lat - o.lat) * 1e7) * 8_388_608 + Math.round((p.lon - o.lon) * 1e7)
 
   const tags = new Map<string, Tags>(), doors = new Map<number, LatLonPoint>()
+  const trade = new Set<number>()
   for (const raw of elements) {
     const e = raw as Raw
     if (!e?.tags) continue
-    if (e.type === 'node') { if (e.lat !== undefined && e.lon !== undefined && DOOR.test(e.tags['entrance'] ?? '')) doors.set(key({ lat: e.lat, lon: e.lon }), { lat: e.lat, lon: e.lon }) }
+    if (e.type === 'node') {
+      if (e.lat === undefined || e.lon === undefined) continue
+      const t = e.tags, at = { lat: e.lat, lon: e.lon }
+      if (t['shop'] || t['office'] || t['craft'] || t['entrance'] === 'shop' || /^(restaurant|cafe|bar|pub|fast_food|ice_cream|pharmacy|bank)$/.test(t['amenity'] ?? '')) trade.add(key(at))
+      else if (DOOR.test(t['entrance'] ?? '')) doors.set(key(at), at)
+    }
     else if (e.tags['building']) tags.set(`${e.type === 'relation' ? 'r' : 'w'}${e.id}`, e.tags)
   }
   interface Home { f: OsmFeature; t: Tags; ring: P[]; keys: number[]; area: number; root: number }
@@ -219,12 +227,32 @@ export function markHousing(features: ReadonlyArray<OsmFeature>, elements: Reado
     return hits >= 2
   }
 
+  // Walls shared with a shop, an office or a school beside it, which no set of homes takes in.
+  const inSet = new Set(homes.map((h) => h.f.id)), walls = new Set<string>(), edge = (a: number, b: number): string => (a < b ? `${a}|${b}` : `${b}|${a}`)
+  for (const f of features) {
+    if (f.kind !== 'building' || !f.ring || f.isBuildingPart || inSet.has(f.id)) continue
+    const k = f.ring.map(key)
+    k.forEach((a, i) => walls.add(edge(a, k[(i + 1) % k.length])))
+  }
+  /** How much of the outline of a set stands against somebody else's wall. */
+  const taken = (all: ReadonlyArray<Home>): number => {
+    let sum = 0, hit = 0
+    const inside = new Map<string, number>()
+    for (const h of all) h.keys.forEach((a, i) => { const e = edge(a, h.keys[(i + 1) % h.keys.length]); inside.set(e, (inside.get(e) ?? 0) + 1) })
+    for (const h of all) h.keys.forEach((a, i) => {
+      const r = h.f.ring!, e = edge(a, h.keys[(i + 1) % h.keys.length]), p = m(r[i]), q = m(r[(i + 1) % r.length]), l = Math.hypot(q.x - p.x, q.y - p.y)
+      if (inside.get(e)! > 1) return
+      sum += l; if (walls.has(e)) hit += l
+    })
+    return sum ? hit / sum : 0
+  }
+
   for (const set of sets.values()) {
     const all = set.map((i) => homes[i]), pts = all.flatMap((h) => h.ring), big = all.reduce((a, b) => (b.area > a.area ? b : a))
     const box = planBox(pts, dirsOf(big.ring), all.reduce((s, h) => s + h.area, 0))
     if (!box) continue
     const known = all.filter((h) => h.area > 100 && h.f.height.basis !== 'guess').map((h) => h.f.height.heightM), even = !known.length || Math.max(...known) - Math.min(...known) < 7
-    const slabId = big.f.id, tight = set.length < 40 && box.area >= 130 && (box.long >= box.deep * 1.3 || big.f.height.heightM > 24) && all.some((h) => h.f.style.use === 'apartments') && hemmed(set, box, big.f.height.heightM)
+    const slabId = big.f.id, tight = set.length < 40 && box.area >= 130 && (box.long >= box.deep * 1.3 || big.f.height.heightM > 24) && (taken(all) > 0.15 || all.some((h) => h.f.style.use === 'apartments') && hemmed(set, box, big.f.height.heightM))
     let side: P | undefined
     for (const h of all) {
       const own = set.length === 1 ? box : planBox(h.ring, dirsOf(h.ring), h.area)
@@ -282,7 +310,7 @@ export function markHousing(features: ReadonlyArray<OsmFeature>, elements: Reado
         at = Array.from({ length: n }, (_, k) => { const a = a0 + ((a1 - a0) * (k + 0.5)) / n; return { x: along.x * a + face.x * out, y: along.y * a + face.y * out } })
       }
       const no = culture === 'japan' ? blockNumber(h.t['name']) : undefined
-      h.f.style = { ...h.f.style, housing: { family, face, doors: at.map(back), slab: slabId, ...(straight && box.long < box.deep * 1.7 && box.long < 34 ? { tower: true } : {}), ...(at === onFace ? { mapped: true } : {}), ...(no ? { number: no } : {}) } }
+      h.f.style = { ...h.f.style, housing: { family, face, doors: at.map(back), slab: slabId, ...(straight && box.long < box.deep * 1.7 && box.long < 34 ? { tower: true } : {}), ...(at === onFace ? { mapped: true } : {}), ...(no ? { number: no } : {}), ...(family === 'blockrand' && h.keys.some((k) => trade.has(k)) ? { shops: true } : {}) } }
       // Nobody counted a danchi's floors: the short ones are climbed, the long ones stand under the old 31 m rule.
       if (family === 'danchi' && h.f.height.basis === 'guess') h.f.height = { ...h.f.height, heightM: box.long >= 58 ? 31 : 14.6, source: 'rule' }
     }

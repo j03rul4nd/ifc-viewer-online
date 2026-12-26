@@ -27,7 +27,7 @@ import { MALL_MAX_M, MALL_TYPOLOGY, STATION_MAX_M, genericFacadeTypology, statio
 import { GrowableArray, type NumberSink } from './growable-array'
 import { REGION_ROOF_TONES } from './city-cells-look'
 import { settleRoof, settleTagged, settleWall, toLinear } from './city-palette'
-import { facadeRuns, insetRing } from './facade-runs'
+import { facadeRuns, insetRing, straightSpans } from './facade-runs'
 import { estimatedMonumentHeightM, inscribed, monumentGeometry, MONUMENT_TONES, standsAsMonument } from './monument-shapes'
 import { runToEnd, type Steps } from './steps'
 import { deckPlan, parkingDecks, roofBays } from './parking-decks'
@@ -49,7 +49,7 @@ import { housePlan, isPitchedForm } from './house-build'
 import { ReliefKit, realBalconies, reliefOf, type ReliefFamily } from './house-relief'
 import { streetBefore, type StreetFinder } from './house-streets'
 import { yardThing } from './housing-yards'
-import { housingFront, housingRoof, housingSide, housingTypology, oneSlab } from './housing-front'
+import { flatDeck, housingFront, housingRoof, housingSide, housingTypology, oneSlab, YARD_GROUND_M } from './housing-front'
 import { plainRing } from './roof-form'
 import { atticFloor, setBack, terraceKit } from './roof-terrace'
 import { runSliced, type SliceOptions } from './render-scheduler'
@@ -638,7 +638,7 @@ function* buildingsGeometrySteps(
     // `building:material` is on 8.2% of the Lujiazui patch and lands on the
     // towers, where glass and mirror against concrete is most of what makes
     // that skyline read as itself.
-    const typRoof = typ ? pickTone(b.interior ? INTERIOR_ROOF_TONES : typ.roofTones, toneSeed, 11) : null
+    const typRoof = typ ? pickTone(b.interior ? INTERIOR_ROOF_TONES : housing && roofShape === 'flat' ? flatDeck(housing) : typ.roofTones, toneSeed, 11) : null
     const typWall = typ ? jitterTone(pickTone(typ.palette, toneSeed, 12)!, toneSeed)
       : b.pavilion ? jitterTone(pickTone(PAVILION_WALL_TONES, seed, 12)!, seed) : null
     // The last word on every tone is the city's own palette (city-palette).
@@ -957,10 +957,12 @@ function* buildingsGeometrySteps(
       : cut?.piece === 'beside' ? { groundFloorM: cut.footM, fittedStorey: cut.headM - cut.footM }
         : cut?.piece === 'over' ? { groundFloorM: cut.headM, fittedStorey: Math.max(2, wallM - cut.headM) / Math.max(1, Math.round((wallM - cut.headM) / typ.storeyM)) }
           : fitStoreys(wallM, typ.groundFloorM, typ.storeyM)
+    const yardFit = housing?.shops && typ ? fitStoreys(wallM, YARD_GROUND_M, typ.storeyM) : null
     for (const [ri, wallRing] of wallRings.entries()) {
      // One grid of windows along each face, however many segments drew it.
      const runs = typ ? facadeRuns(wallRing, metresToNormalized, (i) =>
        ri === 0 && party!.isParty(bi, wallRing[i], wallRing[(i + 1) % wallRing.length])) : null
+     const spans = housing && runs ? straightSpans(wallRing, runs) : null
      for (let i = 0; i < wallRing.length; i++) {
       const p0 = wallRing[i]
       const p1 = wallRing[(i + 1) % wallRing.length]
@@ -988,7 +990,9 @@ function* buildingsGeometrySteps(
       if (typ) {
         const run = runs![i]
         const lenM = run.lengthM, u1 = run.u0 + len / metresToNormalized
-        const side = housing ? housingSide(housing, { x: nx, y: ny }, lenM, !!opts.street && streetBefore(opts.street, (p0.x + p1.x) / 2 / m2n, (p0.y + p1.y) / 2 / m2n, nx, ny) < 26) : null
+        const span = spans?.[i], q0 = span ? wallRing[span.from] : p0, q1 = span ? wallRing[span.to] : p1
+        const side = housing ? housingSide(housing, { x: nx, y: ny }, lenM, !!opts.street && streetBefore(opts.street, (q0.x + q1.x) / 2 / m2n, (q0.y + q1.y) / 2 / m2n, nx, ny) < 26) : null
+        const fit = side === 'court' && yardFit ? yardFit : { groundFloorM, fittedStorey }
         const plain = run.party || b.interior === true || lenM < 2.2 || side === 'gable'
         padFacade()
         const tone = tintedTriple([face, face, face], wallTint)
@@ -1006,12 +1010,12 @@ function* buildingsGeometrySteps(
         // integers, so interpolation cannot disturb them (see facade-shader).
         const stands = relief !== null && ri === 0 && !plain && bay > 0
         const drawn = side ? side === 'living' && typ.balconyProbability > 0 : balcony
-        if (relief && side && !run.party && lenM >= 2.2) {
-          const a = local(p0), c = local(p1), ux = ex / len, uy = ey / len, wide = len / m2n
-          const entry = side === 'entry' ? housing!.doors.map(place).map((d) => ({ x: (d.x - a.x) * ux + (d.y - a.y) * uy, out: (d.x - a.x) * nx + (d.y - a.y) * ny })).filter((d) => d.x > 0 && d.x < wide && d.out > -1.5 && d.out < 7).map((d) => d.x) : []
-          const foot = side !== 'entry' ? 0 : (frame.groundZ((p0.x + p1.x) / 2 + nx * 1.2 * m2n, (p0.y + p1.y) / 2 + ny * 1.2 * m2n) - groundZ) / m2n
+        if (relief && side && span!.from === i && !run.party && lenM >= 2.2) {
+          const a = local(q0), c = local(q1), wide = Math.hypot(c.x - a.x, c.y - a.y), ux = (c.x - a.x) / wide, uy = (c.y - a.y) / wide
+          const entry = side === 'entry' ? housing!.doors.map(place).map((d) => ({ x: (d.x - a.x) * ux + (d.y - a.y) * uy, out: (d.x - a.x) * uy - (d.y - a.y) * ux })).filter((d) => d.x > 0 && d.x < wide && d.out > -1.5 && d.out < 7).map((d) => d.x) : []
+          const foot = side !== 'entry' ? 0 : (frame.groundZ((q0.x + q1.x) / 2 + nx * 1.2 * m2n, (q0.y + q1.y) / 2 + ny * 1.2 * m2n) - groundZ) / m2n
           housingFront(relief, {
-            a, b: c, u0: run.u0, lengthM: lenM, bayM: bay, windowM: typ.windowWidthM, groundM: groundFloorM, storeyM: fittedStorey, topM: topAbove, wallTopM: topAbove - spareM,
+            a, b: c, u0: run.u0, lengthM: lenM, bayM: bay, windowM: typ.windowWidthM, groundM: fit.groundFloorM, storeyM: fit.fittedStorey, topM: topAbove, wallTopM: topAbove - spareM,
             style: rhythm, balconies: drawn, flatRoof: roofShape === 'flat', wall: wallTint ?? [0.6, 0.6, 0.6], seed, family: 'street', front: side === 'entry', footM: Math.max(0, Math.min(1.6, foot)),
           }, housing!, side, entry)
         }
@@ -1033,7 +1037,7 @@ function* buildingsGeometrySteps(
         const zs = [baseZ, baseZ, wallTopZ, baseZ, wallTopZ, wallTopZ]
         for (let k = 0; k < 6; k++) {
           facA.push(along[k], (zs[k] - groundZ) / metresToNormalized, lenM, topAbove)
-          facB.push(groundFloorM, fittedStorey, bay, bodied || housing ? -typ.windowWidthM : typ.windowWidthM)
+          facB.push(fit.groundFloorM, fit.fittedStorey, bay, bodied || housing ? -typ.windowWidthM : typ.windowWidthM)
           facC.push(shutter![0], shutter![1], shutter![2], kindSeed)
         }
         continue
