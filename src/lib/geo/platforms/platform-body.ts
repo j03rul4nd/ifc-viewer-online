@@ -26,7 +26,7 @@ const KIND_OF = { tiles: KIND.tiles, asphalt: KIND.asphalt, concrete: KIND.concr
 const STONE: RGB = [0.43, 0.42, 0.395], YELLOW: RGB = [0.70, 0.46, 0.035], WALL: RGB = [0.27, 0.262, 0.245]
 /** Steelwork: what one station has is painted in one colour. */
 const STEELS: ReadonlyArray<RGB> = [[0.42, 0.45, 0.44], [0.30, 0.36, 0.34], [0.20, 0.215, 0.23], [0.50, 0.49, 0.455], [0.26, 0.205, 0.165]]
-const SHEETS: ReadonlyArray<RGB> = [[0.40, 0.42, 0.425], [0.33, 0.365, 0.37], [0.42, 0.405, 0.375]]
+const SHEETS: ReadonlyArray<RGB> = [[0.29, 0.305, 0.31], [0.215, 0.25, 0.255], [0.31, 0.295, 0.27]]
 const SOFFIT: RGB = [0.56, 0.56, 0.54], CLEAR: RGB = [0.50, 0.58, 0.60], TRAY: RGB = [0.5, 0.51, 0.52], LAMP: RGB = [1, 0.965, 0.88], GUTTER: RGB = [0.25, 0.265, 0.275], ZINC: RGB = [0.36, 0.375, 0.385]
 
 export const steelOf = (p: PlatformStrip): RGB => STEELS[p.family % STEELS.length]
@@ -143,7 +143,7 @@ const heightAt = (x: Section, d: number): number => {
 export function postRow(p: PlatformStrip): Array<{ s: number; d: number }> {
   return p.roofs.flatMap(([a, b]) => bays(a, b).flatMap((s) => roofSection(p, stripAt(p, s)).posts.filter((d) => clearOfWells(p, s, d)).map((d) => ({ s, d }))))
 }
-const clearOfWells = (p: PlatformStrip, s: number, d: number): boolean => !p.wells.some((w) => s > w.from - 0.4 && s < w.to + 0.4 && d > w.right - 0.3 && d < w.left + 0.3)
+const clearOfWells = (p: PlatformStrip, s: number, d: number): boolean => ![...p.wells, ...(p.stairs ?? [])].some((w) => s > w.from - 0.4 && s < w.to + 0.4 && d > w.right - 0.3 && d < w.left + 0.3)
 /** Posts at the middle of bays, so that a lamp hangs between two. */
 export function bays(a: number, b: number): number[] {
   const out: number[] = []

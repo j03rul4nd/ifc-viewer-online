@@ -6,6 +6,7 @@ import { BAY_M, KIND, PlatformSoup } from './platform-material'
 import { planFit } from './platform-fit'
 import { pieceOf } from './platform-kit'
 import { platformThings } from './platform-things'
+import { drawStairs, stairsOn } from './platform-stairs'
 import { drawFront, frontsOf } from './station-front'
 import { drawRoofCell, roofCells, stationRoofs } from './station-roof'
 import { platformLayerSteps } from './platform-layer'
@@ -202,5 +203,39 @@ describe('the roof of a station', () => {
   it('makes nothing up on a monument', () => {
     const roof = (t: Record<string, string>): number => stationRoofs(parse(way([[0, 0], [100, 0], [100, 70], [0, 70], [0, 0]], { building: 'train_station', height: '12', ...t })), local, () => 7).length
     expect(roof({})).toBe(1); expect(roof({ heritage: '2' })).toBe(0)
+  })
+})
+
+describe('stairs mapped on a platform', () => {
+  const steps = (x: number, y0: number, y1: number, t: Record<string, string>): unknown => way([[x, y0], [x, y1]], { highway: 'steps', ...t })
+  const at = (...e: unknown[]): PlatformStrip => {
+    const fs = parse(quay({ shelter: 'yes' }), track(0), track(12), ...e), p = gradeStrips(fs, local, () => ({ z: 0, groundZ: 0 }), () => Infinity, () => 0)[0]
+    p.stairs = stairsOn(p, fs.find((f) => f.id === p.id)!.style.platformStairs ?? [], local)
+    return p
+  }
+  it('are one opening where they lie side by side, clear of the trains and of the posts', () => {
+    const p = at(steps(5, 60, 72, { level: '-1;0', incline: 'up' }), steps(7, 60, 72, { level: '-1;0', incline: 'up', conveying: 'forward' }))
+    expect(p.stairs).toHaveLength(1)
+    const t = p.stairs![0]
+    expect(t.up).toBe(false); expect(t.kind).toBeGreaterThan(1); expect(t.to - t.from).toBeCloseTo(12, 0)
+    // The way of the line goes up from y = 60: its head, on the platform, is at 72.
+    const head = stripAt(p, t.dir > 0 ? t.from : t.to)
+    expect(head.y).toBeCloseTo(72, 0)
+    expect(t.right).toBeGreaterThan(p.at[5].right + 1.5); expect(t.left).toBeLessThan(p.at[5].left - 1.5)
+    for (const q of postRow(p)) expect(q.s > t.from && q.s < t.to && q.d > t.right && q.d < t.left).toBe(false)
+    for (const f of planFit(p).fits) if (f.slot === 'bench') expect(f.y > 58 && f.y < 74).toBe(false)
+    const holes = { pos: [] as number[], hole: [] as number[], dim: [] as number[], axis: [] as number[] }, s = new PlatformSoup()
+    drawStairs(p, s, s, holes)
+    expect(holes.pos).toHaveLength(18); expect(s.triangles).toBeGreaterThan(50)
+  })
+  it('go up only where a building over the tracks takes them, and none is made up', () => {
+    const up = steps(6, 60, 72, { level: '0;1', incline: 'up' }), s = new PlatformSoup(), holes = { pos: [], hole: [], dim: [], axis: [] }
+    drawStairs(at(up), s, s, holes)
+    expect(s.triangles).toBe(0)
+    const p = at(up, way([[-40, 50], [52, 50], [52, 120], [-40, 120], [-40, 50]], { building: 'train_station', layer: '2' }))
+    drawStairs(p, s, s, holes)
+    expect(Math.max(...s.pos.filter((_, i) => i % 3 === 2))).toBeGreaterThan(p.at[0].z + p.halls![0].clearM - 0.1)
+    expect(at().stairs).toHaveLength(0)
+    expect(at(steps(6, 60, 72, { level: '-3', tunnel: 'yes' })).stairs).toHaveLength(0)
   })
 })

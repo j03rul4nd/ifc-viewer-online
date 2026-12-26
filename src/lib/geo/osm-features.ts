@@ -69,6 +69,7 @@ import { clearTracksUnderRoofs } from './station-roofs'
 import { markRaisedStations } from './station-form'
 import { namePlatforms, platformFacts, type PlatformFacts } from './platforms/platform-facts'
 import { markStrips } from './platforms/platform-strip'
+import { markPlatformStairs, type PlatformStair } from './platforms/platform-stairs'
 import { raiseOverTracks } from './platforms/over-tracks'
 import { markStationFronts, type StationFront } from './platforms/station-front'
 import { carryRaisedLines, isSheltered, railVertical, settlePlatformHeights, storeyOf } from './station-platforms'
@@ -402,6 +403,8 @@ export interface FeatureStyle {
   platformFacts?: PlatformFacts
   /** In detail it is drawn as a strip along its track (platforms/), and not as a slab. */
   platformStrip?: boolean
+  /** The stairs and escalators mapped on it. */
+  platformStairs?: PlatformStair[]
   /** Mapped over the tracks that run through its outline: it starts above their wires (platforms/over-tracks). */
   overTracks?: boolean
   /** A station on a list of monuments: nothing is made up on its roof. */
@@ -2574,6 +2577,7 @@ export function parseOsmFeatures(
   settlePlatformHeights(out)
   namePlatforms(out, elements)
   markStrips(out)
+  markPlatformStairs(out, elements)
 
   const stationParts = readStationParts(elements)
   // Lines alone need no solving; the x-ray view has them as features already.

@@ -10,6 +10,9 @@ import { bar, drawFloor, drawHall, drawOpen, drawPier, drawRoof } from './platfo
 import { planFit, type Fit, type SignAt } from './platform-fit'
 import { KIND, platformMaterial, PlatformSoup } from './platform-material'
 import type { PlatformStrip, StripAt } from './platform-strip'
+import { drawStairs, type Openings } from './platform-stairs'
+import { createStairwellMaterial } from '../metro-entrance-mesh'
+import { geometryOf } from '../street-solids'
 import { platformThings } from './platform-things'
 import { drawRoofCell, type RoofCell } from './station-roof'
 import { drawFront, type FrontAt } from './station-front'
@@ -39,13 +42,13 @@ function drawSign(at: SignAt, p: PlatformStrip, out: PlatformSoup, plates: Plate
 
 export function* platformLayerSteps(strips: ReadonlyArray<PlatformStrip>, piers: ReadonlyArray<{ x: number; y: number; yaw: number; lo: number; hi: number }> = [], fronts: ReadonlyArray<FrontAt & { z: number }> = [], roofs: ReadonlyArray<{ z: number; cells: ReadonlyArray<RoofCell> }> = []): Steps<PlatformLayer | null> {
   if (!strips.length && !piers.length && !fronts.length && !roofs.length) return null
-  const floor = new PlatformSoup(), body = new PlatformSoup(), fine = new PlatformSoup(), plates = new Plates(), fits: Fit[] = [], ranges: PlatformLayer['ranges'] = []
+  const floor = new PlatformSoup(), body = new PlatformSoup(), fine = new PlatformSoup(), plates = new Plates(), fits: Fit[] = [], ranges: PlatformLayer['ranges'] = [], holes: Openings = { pos: [], hole: [], dim: [], axis: [] }
   for (const p of strips) {
     yield
     const start = floor.vertices
     drawFloor(p, floor)
     ranges.push({ start, end: floor.vertices, id: p.id })
-    drawRoof(p, body, fine); drawHall(p, body); drawOpen(p, body, fine)
+    drawRoof(p, body, fine); drawHall(p, body); drawOpen(p, body, fine); drawStairs(p, body, fine, holes)
     const plan = planFit(p)
     fits.push(...plan.fits)
     for (const s of plan.signs) drawSign(s, p, body, plates)
@@ -68,6 +71,14 @@ export function* platformLayerSteps(strips: ReadonlyArray<PlatformStrip>, piers:
   }
   const ground = add(floor, 'osm-platform-floor'), built = add(body, 'osm-platform-body'), thin = add(fine, 'osm-platform-fine')
   if (ground) { ground.userData.receiveOnly = true; ground.userData.pickRanges = ranges }
+  if (holes.pos.length) {
+    const m = new THREE.Mesh(geometryOf({ position: [holes.pos, 3], normal: [holes.pos.map((_, i) => (i % 3 === 2 ? 1 : 0)), 3], aHole: [holes.hole, 3], aDim: [holes.dim, 4], aAxis: [holes.axis, 3] }), createStairwellMaterial())
+    m.name = 'osm-platform-stairwell'
+    // On the floor, and before the buildings and whatever is clear.
+    m.renderOrder = 4.6
+    m.userData.receiveOnly = true
+    objects.push(m)
+  }
   // Shade under a roof is most of what makes it one.
   if (built) built.userData.standsUp = true
   if (thin) { thin.userData.receiveOnly = true; thin.raycast = () => {} }

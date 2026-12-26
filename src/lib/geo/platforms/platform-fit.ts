@@ -25,7 +25,7 @@ export function planFit(p: PlatformStrip): { fits: Fit[]; signs: SignAt[] } {
     const q = stripAt(p, s)
     fits.push({ slot, x: q.x - q.uy * d, y: q.y + q.ux * d, z: q.z + z, yaw: Math.atan2(q.uy, q.ux) + turn, cover: coverAt(p, s) })
   }
-  const taken: Array<[number, number]> = p.wells.map((w) => [w.from - 1.5, w.to + 1.5])
+  const taken: Array<[number, number]> = [...p.wells, ...(p.stairs ?? [])].map((w) => [w.from - 2, w.to + 2])
   /** The line things stand in at `s`: the middle of an island, the back of a side platform. Null where there is no room. */
   const lane = (s: number, deep: number): { d: number; back: -1 | 0 | 1 } | null => {
     const q = stripAt(p, s), w = q.left - q.right

@@ -98,7 +98,7 @@ export function raiseOverTracks(features: OsmFeature[], elements: ReadonlyArray<
 }
 
 /** A column between two lines, under a building over them. */
-export interface Pier { x: number; y: number; yaw: number }
+export interface Pier { x: number; y: number; yaw: number; /** Outline of what it carries. */ under: V[] }
 const PIER_EVERY_M = 9, PIER_R_M = 0.45
 
 /** Columns where there is room between two tracks and no platform: an estimate, like every column of the city. */
@@ -118,7 +118,7 @@ export function piersUnder(features: ReadonlyArray<OsmFeature>, toLocal: (p: Lat
       if (gap > 16 || gap < 2 * (PIER_R_M + 1.75)) continue
       const p = { x: a.x + (nx * gap) / 2, y: a.y + (ny * gap) / 2 }
       if (quays.some((q) => inRing(p, q)) || out.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 5) || !inRing(p, ring)) continue
-      out.push({ ...p, yaw: Math.atan2(-nx, ny) })
+      out.push({ ...p, yaw: Math.atan2(-nx, ny), under: ring })
     }
   }
   return out.slice(0, 400)

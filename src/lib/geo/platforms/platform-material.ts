@@ -93,6 +93,8 @@ float pLine( float x, float p, float w ) { float f = max( fwidth( x ), 1e-5 ), d
 vec3 pRelief( vec3 n, vec3 at, float h ) {
   vec3 sx = dFdx( at ), sy = dFdy( at ), r1 = cross( sy, n ), r2 = cross( n, sx );
   float det = dot( sx, r1 );
+  // Seen along its own plane there is nothing to turn.
+  if ( abs( det ) < 1e-18 ) return n;
   return normalize( abs( det ) * n - sign( det ) * ( dFdx( h ) * r1 + dFdy( h ) * r2 ) );
 }
 `
@@ -185,7 +187,8 @@ const TONE = /* glsl */ `
 `
 const LIGHT = /* glsl */ `
   {
-    if ( pH != 0.0 ) normal = pRelief( normal, -vViewPosition, pH * vMetre );
+    // For every pixel: a derivative asked for on some of a block only is not one.
+    normal = pRelief( normal, -vViewPosition, pH * vMetre );
     // Under the lamps, a row of them to every bay.
     float bay = mod( vLook.y, ${BAY_M.toFixed(1)} ) - ${(BAY_M / 2).toFixed(1)};
     float pool = pKind == 0 || pKind >= 11 ? 0.9 : 0.72 + 0.36 * exp( -bay * bay / 3.4 );
@@ -200,7 +203,7 @@ const LIGHT = /* glsl */ `
 export function platformMaterial(copies = false): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0, ...(copies ? { transparent: true } : {}) })
   m.name = copies ? 'osm-platform-things' : 'osm-platform'
-  m.customProgramCacheKey = () => `${m.name}-2`
+  m.customProgramCacheKey = () => `${m.name}-3`
   m.onBeforeCompile = (s) => {
     s.uniforms.uWindowGlow = FACADE_LOOK.uWindowGlow
     s.vertexShader = s.vertexShader

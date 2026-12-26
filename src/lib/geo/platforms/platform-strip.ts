@@ -19,6 +19,8 @@ import type { PlatformFacts } from './platform-facts'
 
 /** Stairs down to a hall: where the floor is left open. Metres along, and offsets across. */
 export interface StripWell { from: number; to: number; right: number; left: number }
+/** Mapped stairs: along, across, which way they go from the platform's level (`dir`, along the strip), and whether that is up. */
+export interface StripStair extends StripWell { dir: 1 | -1; up: boolean; /** 0 stairs, 1 an escalator, 2 and 3 both, the escalator on the left or the right. */ kind: 0 | 1 | 2 | 3 }
 /** One cut across: its middle, the way the strip runs, its height and half widths (`right` is negative). */
 export interface StripAt { s: number; x: number; y: number; ux: number; uy: number; z: number; foot: number; right: number; left: number; onRight: boolean; onLeft: boolean }
 export interface PlatformStrip {
@@ -29,6 +31,7 @@ export interface PlatformStrip {
   roofs: Array<[number, number]>
   under: Array<[number, number]>
   wells: StripWell[]
+  stairs?: StripStair[]
   /** On a deck that is drawn elsewhere: it has no wall down to the ground. */
   raised: boolean
   /** A kerb beside a tram. */
@@ -74,8 +77,12 @@ export function coverAt(p: PlatformStrip, s: number): number {
 
 /** Take the shaking of a hand-drawn edge out of it, never outwards: the track is there. */
 function steady(v: number[], out: 1 | -1): number[] {
-  const soft = v.map((x, i) => (v[Math.max(0, i - 1)] + 2 * x + v[Math.min(v.length - 1, i + 1)]) / 4)
-  return v.map((x, i) => (out > 0 ? Math.min(x, soft[i]) : Math.max(x, soft[i])))
+  for (let k = 0; k < 5; k++) {
+    const soft = v.map((x, i) => (i === 0 || i === v.length - 1 ? x : (v[i - 1] + 2 * x + v[i + 1]) / 4))
+    // A true jog, where a stair begins or a platform narrows, is not a shake.
+    v = v.map((x, i) => (Math.abs(x - soft[i]) > 0.35 ? x : out > 0 ? Math.min(x, soft[i]) : Math.max(x, soft[i])))
+  }
+  return v
 }
 
 /** The strip of one platform of a raised station. */
@@ -117,6 +124,8 @@ export function gradePlans(features: ReadonlyArray<OsmFeature>, toLocal: (p: Lat
     if (!got) continue
     const covered = got.reduce((a, q, i) => (i ? a + ((q.left - q.right + got[i - 1].left - got[i - 1].right) / 2) * (q.s - got[i - 1].s) : 0), 0)
     if (covered < areaOf(b.ring) * LIKE || covered > areaOf(b.ring) * 1.12) continue
+    const r = steady(got.map((q) => q.right), -1), l = steady(got.map((q) => q.left), 1)
+    got.forEach((q, i) => { q.right = r[i]; q.left = l[i] })
     const lines = b.tracks.map((t) => t.f.ring!.map(toLocal)), beside = (p: V): boolean => lines.some((l) => l.some((q, i) => i > 0 && offSegment(p, l[i - 1], q) < 3.4))
     const at = got.map((q): StripAt => {
       const P = (d: number): V => ({ x: q.x - q.uy * d, y: q.y + q.ux * d }), m = P((q.right + q.left) / 2), h = (q.left - q.right) / 2
@@ -198,6 +207,8 @@ const MIN_ROOF_M = 9
 /** The strips of the platforms on the ground, at their height, with the roofs the map gives them. */
 export function gradeStrips(
   features: ReadonlyArray<OsmFeature>, toLocal: (p: LatLonPoint) => V, levelAt: LevelAt, overAt: (p: V, above: number) => number, groundAt: (p: V) => number,
+  /** The ground a building with this outline stands on. */
+  baseAt: (ring: ReadonlyArray<V>) => number = (r) => groundAt(r[0]),
 ): PlatformStrip[] {
   const roofs = features.filter((f) => f.kind === 'building' && f.ring && f.ring.length >= 3 && !f.style.raisedStation).map((f) => {
     const ring = f.ring!.map(toLocal)
@@ -218,7 +229,7 @@ export function gradeStrips(
     // Under a concourse there are columns and lamps of its own (platform-body, drawHall).
     strip.halls = strip.under.flatMap(([a, b]) => {
       const m = stripAt(strip, (a + b) / 2), r = roofs.find((x) => x.over && inRing(m, x.ring))
-      return r && b - a > 8 ? [{ from: a, to: b, clearM: groundAt(m) + r.over - m.z }] : []
+      return r && b - a > 8 ? [{ from: a, to: b, clearM: baseAt(r.ring) + r.over - m.z }] : []
     })
     if (f.style.sheltered) {
       // The roof of a stop is a shelter in its middle; that of a station leaves only the ends in the rain.
