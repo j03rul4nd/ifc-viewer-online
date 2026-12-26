@@ -32,7 +32,7 @@ export default function PhotoThumb({ project, id, onRemove }: { project: string;
           <img src={photo.url} alt="" className="h-14 w-14 rounded object-cover" />
         </button>
       ) : <span className="inline-block h-14 w-14 rounded bg-[var(--surface-2)]" />}
-      {/* theme-allow-color: over a photo, that is the same in light and dark */}
+      {/* theme-allow-color: on top of a photo, not of the page */}
       {onRemove && <button type="button" aria-label="x" onClick={onRemove} className="absolute -right-1 -top-1 h-5 w-5 rounded-full bg-black/70 text-[10px] text-white">x</button>}
       {photo && large && (
         <Modal open onClose={() => setLarge(false)} title={t('photo')} size="lg" keepPanels>

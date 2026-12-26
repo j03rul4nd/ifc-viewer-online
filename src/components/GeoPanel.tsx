@@ -32,6 +32,8 @@ import { QuickSetup } from './geo/QuickSetup'
 import { AdvancedTabs, type AdvancedTabId } from './geo/AdvancedTabs'
 import { ConsentDialog, CrsStep, CustomSourceSheet, ManualStep, PlacementEditor, TermsSheet } from './geo/flows'
 import { MapOverlays } from './geo/MapOverlays'
+import { useMapObjects } from './geo/useMapObjects'
+import { MapObjectCard } from './geo/MapObjectCard'
 import { SECTION_X, SectionBoundary } from './geo/ui'
 import type { ViewerAPI } from '../lib/viewer'
 
@@ -74,6 +76,7 @@ export default function GeoPanel({ viewerApiRef, panel = true }: GeoPanelProps) 
   const { t } = useTranslation('geo')
   const ctl = useGeoController(viewerApiRef)
   useGeoEffects(ctl, viewerApiRef)
+  useMapObjects(ctl, viewerApiRef)
   useRestoreSiteMap(ctl)
 
   const panelOpen = useGeoStore((s) => s.panelOpen)
@@ -108,6 +111,7 @@ export default function GeoPanel({ viewerApiRef, panel = true }: GeoPanelProps) 
   return (
     <GeoControllerProvider value={ctl}>
       <MapOverlays />
+      <MapObjectCard viewerApiRef={viewerApiRef} canEdit={panel} />
 
       <ViewportPanel
         id="map"

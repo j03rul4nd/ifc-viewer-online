@@ -101,7 +101,7 @@ export const copy: LangCopy = {
         h2: 'Un prix, tous vos projets',
         rows: [
           ['Project', '{{price.project.monthly}} / mois ({{price.project.perMonthYearly}} en facturation annuelle)', '5 sièges, liens fournisseurs illimités (les fournisseurs ne sont pas des sièges), 150 vérifications par mois, historique du projet et rapports partagés'],
-          ['Offre fondateur', '−30 % pendant 12 mois', 'Pour les 10 premiers projets, en échange d\'un cas publié et d\'un entretien de 30 minutes après trois mois'],
+          'founder',
           ['Fournisseurs', '0 €', 'Ils vérifient dans le navigateur sans compte. C\'est tout l\'intérêt.'],
         ],
         after: 'Aucun paiement aujourd\'hui : l\'accès anticipé est gratuit pendant les pilotes. Prix HT. Voir tous les plans sur [tarifs](pricing).',

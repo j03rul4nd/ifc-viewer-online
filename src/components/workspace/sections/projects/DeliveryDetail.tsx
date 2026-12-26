@@ -69,8 +69,9 @@ export default function DeliveryDetail({ project, d, onClose, onView, onCompare 
   const remove = (): void => {
     if (!sure) { setSure(true); return }
     if (!changeProjects((l) => removeDelivery(l, project.id, d.id))) { setFailed(true); return }
-    void dropIssues([d.id]); void dropRounds([d.id]); void dropClashRuns([d.id]); void dropSiteModels([d.id]); onClose()
-    if (round) void import('../round/again').then((m) => m.versionGone(project, d)).catch(() => undefined)
+    void dropIssues([d.id]); void dropRounds([d.id]); void dropClashRuns([d.id]); onClose()
+    if (!round) void dropSiteModels([d.id])
+    else void import('../round/again').then((m) => m.versionGone(project, d)).catch(() => undefined)
   }
   // The note as it is on screen, saved or not.
   const report = (): void => {

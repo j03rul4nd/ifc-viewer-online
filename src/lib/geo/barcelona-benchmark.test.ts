@@ -122,8 +122,9 @@ describe('Barcelona benchmark · the park', () => {
     // Benches, lanterns, fountains, bins, bollards — and the park's statues,
     // busts, play equipment and pergolas (7 more in this crop).
     // The last one is no object: the parts of the stations below, for the x-ray view.
-    // And five bus stops on the streets around.
-    expect(count('furniture')).toBe(137)
+    // And five bus stops on the streets around, and the park's one mapped chimney (infra-tags).
+    expect(count('furniture')).toBe(138)
+    expect(C.features.filter((f) => f.style.infra).map((f) => [f.id, f.style.infra!.kind])).toEqual([['n7258076346', 'chimney']])
     const art = C.features.filter((f) => ['artwork', 'playground', 'shelter'].includes(f.style.furniture ?? ''))
     expect(art.length).toBe(7)
   })

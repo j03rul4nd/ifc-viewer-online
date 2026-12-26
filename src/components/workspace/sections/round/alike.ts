@@ -19,10 +19,16 @@ export function bundles<T>(rows: readonly T[], key: (x: T) => string, last: (x: 
   return [...by.values()].sort((a, b) => Number(last(a[0])) - Number(last(b[0])) || b.length - a.length)
 }
 /** The other thing that is known of its shape or its place, when the sentence is about something else. */
+/** The other sides that are not as long as they were: a wall that grew three times thicker, and not only longer. */
+function otherSides(c: RoundChange): Array<RoundChange['summary']> {
+  const { sizeBefore: a, sizeAfter: b } = c.delta ?? {}; if (!a || !b || !c.kinds.includes('reshaped')) return []
+  const by = [0, 1, 2].map((k) => Math.abs(b[k] - a[k])), told = by.indexOf(Math.max(...by)), mm = (m: number): number => Math.round(m * 1000)
+  return [0, 1, 2].flatMap((k): Array<RoundChange['summary']> => (k === told || mm(a[k]) === mm(b[k]) ? [] : [k === 2 ? { key: 'height_mm', params: { before: mm(a[k]), after: mm(b[k]) } } : { key: 'size_mm', params: { before: mm(a[k]), after: mm(b[k]), axis: 'xyz'[k] } }]))
+}
 export function alsoOf(c: RoundChange): Array<RoundChange['summary']> {
   const d = c.delta, shaped = !!d && c.kind !== 'reshaped' && c.kinds.includes('reshaped')
   if (!d || c.kind === 'added' || c.kind === 'removed') return []
-  return [...(shaped ? [shapeSummary(d)] : []), ...(c.kind !== 'moved' && c.kinds.includes('moved') && d.move ? [d.rotationDeg != null ? { key: 'rotated_deg', params: { deg: d.rotationDeg, mm: Math.round((d.moveDistance ?? 0) * 1000), dir: d.direction ?? '' } } : { key: 'moved_mm', params: { mm: Math.round((d.moveDistance ?? 0) * 1000), dir: d.direction ?? '' } }] : [])]
+  return [...(shaped ? [shapeSummary(d)] : []), ...otherSides(c), ...(c.kind !== 'moved' && c.kinds.includes('moved') && d.move ? [d.rotationDeg != null ? { key: 'rotated_deg', params: { deg: d.rotationDeg, mm: Math.round((d.moveDistance ?? 0) * 1000), dir: d.direction ?? '' } } : { key: 'moved_mm', params: { mm: Math.round((d.moveDistance ?? 0) * 1000), dir: d.direction ?? '' } }] : [])]
 }
 const elKey = (el: RoundElement): string => `${shortName(el.n)}|${el.c}|${el.storey ?? ''}`
 const saidKey = (c: RoundChange): string => (c.kind === 'added' || c.kind === 'removed' ? '' : JSON.stringify([c.summary, !!c.delta?.sizeAfter, ...alsoOf(c)]))

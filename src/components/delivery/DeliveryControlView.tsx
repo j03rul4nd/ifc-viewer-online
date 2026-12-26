@@ -37,6 +37,8 @@ import { failureLines, tallyDecisions, type FailureLine } from '../../lib/delive
 import { toast } from '../../stores/toastStore'
 import { issueText } from '../requirements/RequirementsBanner'
 import NotifyMeForm from '../pricing/NotifyMeForm'
+import { founderOfferOpen } from '../../lib/pricing/founder-offer'
+import { founderTerms } from '../../lib/pricing/founder-terms'
 import { LocaleSuggestion } from '../LocaleSuggestion'
 import PackageBuilder, { PackageSummary, payloadFromState, requirementCount, stateFromPayload, type BuilderState } from './PackageBuilder'
 import { downloadText, printHtml, stemOf } from './download'
@@ -735,7 +737,7 @@ function ProjectOffer({ lang }: { lang: string }) {
       <div className="flex flex-col gap-2 min-w-0 md:border-l md:border-[var(--border)] md:pl-5">
         <p className="m-0 tabular-nums"><span className="text-[22px] font-semibold">{eur(149)}</span> <span className="text-[12.5px] text-[var(--text-dim)]">{t('offer.allProjects')}</span></p>
         <p className="m-0 text-[12.5px] text-[var(--text-dim)] tabular-nums">{t('offer.annual', { price: eur(119) })}</p>
-        <p className="m-0 text-[12.5px] text-[var(--text-muted)]">{t('offer.founding')}</p>
+        {founderOfferOpen() && <p className="m-0 text-[12.5px] text-[var(--text-muted)]">{founderTerms(lang).full}</p>}
         <div className="mt-1">
           <NotifyMeForm
             source="delivery_demo:project_plan"
