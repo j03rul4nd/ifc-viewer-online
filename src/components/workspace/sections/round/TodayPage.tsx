@@ -15,7 +15,7 @@ import { myItems } from '../../../../lib/workspace-workflows/checklists'
 import { examplesIn } from '../../../../lib/workspace/example/example'
 import { issuesBlocked, useIssues } from '../../../../lib/workspace/issues/store'
 import { isOpen, type Issue } from '../../../../lib/workspace/issues/model'
-import { backupDue, useLastBackup } from '../../../../lib/workspace/projects/last-backup'
+import { backupDue, FIRST_COPY_DAYS, useLastBackup } from '../../../../lib/workspace/projects/last-backup'
 import { useProjects } from '../../../../lib/workspace/projects/store'
 import type { Project } from '../../../../lib/workspace/projects/model'
 import { loadPerson } from '../../../../lib/workspace/projects/gate'
@@ -157,7 +157,7 @@ export default function TodayPage({ data, actions }: SectionProps) {
   const watched = [...useFolders().values()], queue = useLines()
   const input = {
     projects, folders: watched.map((w) => ({ id: w.id, folder: w.folder, files: can('version.upload') ? pendingOf(w, all, queue) : [] })), versions: reads.versions, issues: issues ?? [], steps, checks, gone: away, day, me: loadPerson(), copied: (p: Project, who: string) => lastTaken(p.deliveries.map((d) => d.id), who),
-    backup: { due: !alone && backupDue(last, [...own, ...(issues ?? []).filter((i) => i.projectId !== example?.id)]), last },
+    backup: { due: !alone && backupDue(last, [...own, ...(issues ?? []).filter((i) => i.projectId !== example?.id)], Date.now(), FIRST_COPY_DAYS), last },
   }
   const list = waiting(input), checked = checkedOf(input, reads.clashes), now = projects.filter((p) => looking.has(p.id)), unsearched = checked.unsearched.filter((p) => !looking.has(p.id)), reading = !issues || reads.left > 0 || watched.some((w) => w.state === 'starting'), blocked = !!issues && (issuesBlocked() || reads.versions.some((v) => v.state === 'unread'))
   // Until the example is whole it is still the first day: its project appears with the first of its two versions.
