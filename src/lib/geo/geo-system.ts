@@ -64,6 +64,7 @@ import { buildStandingBuses } from './bus-standing'
 import { buildMarinaBoatLayer, buildLakeBoatLayer } from './marina-boats'
 import { buildWaterfront } from './port-waterfront'
 import { buildLakeBanks } from './lake-banks'
+import { buildReservoirShores } from './reservoir-shore'
 import { buildContainerYards, buildCranes } from './port-cargo'
 import { yieldToMain, precompile, deviceBudget } from './render-scheduler'
 import { dressLayer, STREET_KINDS } from './layer-dress'
@@ -3889,6 +3890,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         if (key === 'green' && opts.quality === 'detailed') {
           const reeds = buildLakeBanks(features, opts)
           if (reeds) group.add(reeds)
+        }
+        if (key === 'water' && built) {
+          const frame = groundFrameFor(opts)
+          const shores = buildReservoirShores(features, { ...opts, excludeAt: s.exclusion }, (ring) => waterLevelM(ring.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return new THREE.Vector2(n.nx, n.ny) }), frame, false))
+          if (shores) group.add(shores)
         }
         if (key === 'water' && built && skiLayer.white) skiLayer.freeze(built.object)
         else if (key === 'water' && built) {

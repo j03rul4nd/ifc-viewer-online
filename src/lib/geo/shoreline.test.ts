@@ -70,4 +70,16 @@ describe('shoreline', () => {
   it('builds nothing where the ground lies under the water already', () => {
     expect(shoreWall(shoreEdges([river], wet([river])), () => 9.5).positions).toHaveLength(0)
   })
+  it('walls a moat in stone and leaves a lake its bank of earth, whatever their height', () => {
+    const ring = [{ x: 0, y: 0 }, { x: 30, y: 0 }, { x: 30, y: 10 }, { x: 0, y: 10 }], on = (x: number, y: number): boolean => x > 0 && x < 30 && y > 0 && y < 10
+    const wall = (edge: 'stone' | 'earth', rise: number) => shoreWall(shoreEdges([{ rings: [ring], levelM: 0, isSea: false, edge }], on), () => rise)
+    // The coping is what looks up.
+    const up = (w: { normals: Float32Array }): boolean => w.normals.some((v, i) => i % 3 === 2 && v === 1)
+    expect(up(wall('stone', 0.4))).toBe(true)
+    expect(up(wall('earth', 3))).toBe(false)
+  })
+  it('cuts the ground where a work stands, wet or dry', () => {
+    const m = shoreMap([], [], { x: 0, y: 0 }, [[{ x: 0, y: 0 }, { x: 40, y: 0 }, { x: 40, y: 12 }, { x: 0, y: 12 }]])!
+    expect(shoreDistanceM(m, 20, 6)).toBeLessThan(-3); expect(shoreDistanceM(m, 20, 14)).toBeGreaterThan(1)
+  })
 })

@@ -41,6 +41,7 @@ import {
   groundNoise, mappedGreenColor, naturalGroundColor, natureLines, softShade, type NatureLines,
 } from './natural-ground'
 import { plantingClearanceSteps } from './planting-clearance'
+import { WATER_TINT } from './water-kind'
 import { leafAtlas, leafCardGeometry, createLeafCardMaterial, contactShadowGeometry, contactShadowMaterial, type CardSpecies } from './leaf-cards'
 import { seedUndergrowth, type UndergrowthPlant } from './undergrowth'
 import { isShanghai } from './shanghai-region'
@@ -1105,7 +1106,8 @@ function* buildDetailedSurface(
 
     const parkWater = isWater && isShanghai(opts.anchorLat, opts.anchorLon) &&
       !f.isSea && f.style.waterKind !== 'river' && areaM2 < 150000
-    const tone = parkWater ? [0.12, 0.29, 0.25] : f.style.tone ?? FALLBACK_TONE[layer]
+    const tint = isWater && f.style.waterBody ? WATER_TINT[f.style.waterBody] : null, base = f.style.tone ?? FALLBACK_TONE[layer]
+    const tone = parkWater ? [0.12, 0.29, 0.25] : tint ? base.map((c, i) => c * tint[i]) : base
     // Water uses the otherwise-unused roughness channel for shelter from wind.
     // STANDING WATER is calm: a pond or a small lake has no fetch for the wind
     // to raise a chop on, and no current to drift it. A big lake still does.

@@ -568,6 +568,12 @@ describe('sand and rock classification', () => {
     expect(classifyFeature({ natural: 'dune', leisure: 'nature_reserve' })).toBe('sand')
   })
 
+  it('draws no lawn over a protected valley and its reservoir', () => {
+    expect(classifyFeature({ leisure: 'nature_reserve', boundary: 'protected_area', type: 'boundary' })).toBeNull()
+    expect(classifyFeature({ leisure: 'nature_reserve' })).toBe('green')
+    expect(classifyFeature({ leisure: 'nature_reserve', boundary: 'protected_area', natural: 'wood' })).toBe('green')
+  })
+
   it('still treats wetland as greenery, since it is vegetated', () => {
     expect(classifyFeature({ natural: 'wetland' })).toBe('green')
   })
