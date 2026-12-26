@@ -1,20 +1,17 @@
 // @vitest-environment node
 // The example goes through the real engines, and leaving it leaves nothing: the
 // browser is compared, store by store, with how it was before.
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { clearDbs, engines, installBrowser, rowsOf, storage } from '../round/test-kit'
-import { houseIfc, partsOf } from './house'
-
-vi.mock('web-ifc', async (orig) => {
-  const m = await orig<typeof import('web-ifc')>()
-  class IfcAPI extends m.IfcAPI { SetWasmPath(): void { /* Node default */ } }
-  return { ...m, IfcAPI }
-})
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { clearDbs, engines, rowsOf, storage } from '../round/test-kit'
+import { reviewOf } from '../decide/review'
+import { loadClashRun } from '../round-clash/store'
+import { install } from '../decide/truth/kit'
+import { airIfc, houseIfc, partsOf } from './house'
 
 type Mods = typeof import('./example') & Pick<typeof import('../round/store'), 'getRound'> & Pick<typeof import('../projects/store'), 'loadProjects' | 'changeProjects'> & Pick<typeof import('../issues/store'), 'allIssues' | 'changeIssues'> & Pick<typeof import('../issues/model'), 'newIssue'> & Pick<typeof import('../quick-access'), 'recordVisit' | 'toggleFavourite'> & Pick<typeof import('../work/store'), 'saveWork'> & Pick<typeof import('../work/model'), 'createWork'> & Pick<typeof import('../round/prepare'), 'openFile' | 'prepareRound'> & Pick<typeof import('../decide/log'), 'decide'> & Pick<typeof import('../decide/print'), 'printsOf'>
 let m: Mods
 beforeAll(async () => {
-  await installBrowser({ validator: () => import('../../../workers/validator.worker'), ids: () => import('../../../workers/ids.worker') })
+  await install()
   m = { ...await import('./example'), ...await import('../round/store'), ...await import('../projects/store'), ...await import('../issues/store'), ...await import('../issues/model'), ...await import('../quick-access'), ...await import('../work/store'), ...await import('../work/model'), ...await import('../round/prepare'), ...await import('../decide/log'), ...await import('../decide/print') }
 }, 60_000)
 beforeEach(() => { clearDbs(); storage.clear(); m.changeProjects(() => []); storage.clear(); engines.started = []; engines.fail = {}; engines.hold = null })
@@ -28,6 +25,7 @@ const all = (): unknown => ({ dbs: STORES.map(([db, os]) => [os, [...rowsOf(db, 
 describe('the house', () => {
   it('is light, and the same every time', () => {
     for (const v of [1, 2] as const) { expect(houseIfc(v).length).toBeLessThan(40_000); expect(houseIfc(v)).toBe(houseIfc(v)); expect(houseIfc(v)).toMatch(/^ISO-10303-21;/) }
+    expect(airIfc().length).toBeLessThan(15_000)
     expect(new Set(partsOf(2).map((p) => p.key)).size).toBe(partsOf(2).length)
   })
 })
@@ -36,10 +34,16 @@ describe('the example', () => {
   it('goes the way of any version, with things fixed, new, gone, the same and back', async () => {
     const steps: number[] = [], made = await m.addExample(WORDS, { onStep: (n) => steps.push(n) })
     const [p] = m.loadProjects(), r = (await m.getRound(made!.deliveryId))!
-    expect(p).toMatchObject({ name: WORDS.name, example: true, deliveries: [{ label: 'v1' }, { label: 'v2' }] })
+    expect(p).toMatchObject({ name: WORDS.name, example: true, deliveries: [{ label: 'v1' }, { label: 'v1', stream: 'M' }, { label: 'v2' }] })
+    // Its wall was moved, and goes through a duct that was clear of it.
+    const was = (await loadClashRun(p.deliveries[1].id))!, run = (await loadClashRun(made!.deliveryId))!; expect([was.total, run.total, run.clashes.map((x) => [x.a.n, x.b.n].sort()), run.notChecked]).toEqual([0, 1, [['K-01', 'W-05']], []])
+    expect((await m.getRound(p.deliveries[1].id))!.items.map((x) => x.rule)).toEqual([])
     expect(r.model.failure).toBeNull()
     expect(r.counts).toEqual({ new: 2, same: 3, fixed: 6, gone: 1, unknown: 0 })
     expect(r.proposals.map((x) => [x.title, x.suggest, x.done])).toEqual([[WORDS.material, 'resolve', undefined], [WORDS.unnamed, 'reopen', undefined]])
+    // The first thing it asks is one that anybody understands: a duct in a wall, before a name that is missing once more.
+    const items = reviewOf({ project: p, delivery: p.deliveries[2], round: r, clashes: run, trend: null, issues: await m.allIssues(), decisions: [] } as unknown as Parameters<typeof reviewOf>[0])
+    expect(items.map((x) => [x.about, x.group]).slice(0, 2)).toEqual([['cause', expect.anything()], ['issue', 'back']])
     // The checks a person would see first are not noise about the file itself.
     expect(r.items.filter((x) => !x.el)).toEqual([])
     expect(steps[steps.length - 1]).toBeGreaterThan(90)
