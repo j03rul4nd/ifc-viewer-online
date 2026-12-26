@@ -365,8 +365,8 @@ describe('buildFeaturesQuery', () => {
     // budgeted separately, so the way groups are what has to stay in bounds.
     // Node-only groups: trees, what is painted on the road at a node, furniture,
     // car park doors, ways into stations; bus stops (nine in ten are nodes), and the
-    // lanterns and gateways of shrines (few are ways).
-    const wayTotal = caps.reduce((a, b) => a + b, 0) - 350 - 140 - 120 - 20 - 50 - 40 - 30
+    // lanterns and gateways of shrines (few are ways); pylons and masts.
+    const wayTotal = caps.reduce((a, b) => a + b, 0) - 350 - 140 - 120 - 20 - 50 - 40 - 30 - 80
     // 0.1 of it is the railway's: next to a terminus the streets pushed its tracks out.
     expect(wayTotal).toBeLessThanOrEqual(1000 * 1.5)
     expect(q).toContain('way["railway"](')

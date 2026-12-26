@@ -43,6 +43,10 @@ import ItOpsImpact, { ITOPS_CTA_HREF } from './ItOpsImpact'
 import { useItOpsStory } from '../lib/twin/itops-story'
 import { bootedScene } from '../lib/scene-doc/scene-boot'
 import { ifcClassLabel } from '../lib/scene-explore/ifc-class-label'
+import { useMapObjectStore } from '../stores/mapObjectStore'
+
+/** The card of a thing of the map. Lazy: it comes with the map's own code, which a scene without one never loads. */
+const MapObjectBody = React.lazy(() => import('./geo/MapObjectCard').then((m) => ({ default: m.MapObjectBody })))
 
 interface Props {
   viewerApiRef: React.MutableRefObject<ViewerAPI | null>
@@ -60,6 +64,12 @@ export default function SceneExplorer({ viewerApiRef, selected, homePose }: Prop
   const { t } = useTranslation('viewer')
   const featureSel = useVectorLayerStore((s) => s.selected)
   const mapTarget = useInspectorStore((s) => (s.target?.kind === 'map-feature' ? s.target : null))
+  const mapObject = useMapObjectStore((s) => s.selection)
+  // The card on the right shows what was pressed, the map's things too: the floating one stands down.
+  useEffect(() => {
+    useMapObjectStore.getState().setHosted(true)
+    return () => useMapObjectStore.getState().setHosted(false)
+  }, [])
   const [pick, setPick] = useState<{ kind: PickKind; at: number } | null>(null)
   const lastFeatureAt = useRef(0)
 
@@ -111,7 +121,13 @@ export default function SceneExplorer({ viewerApiRef, selected, homePose }: Prop
           aria-label={t('explorer.cardLabel')} data-testid="scene-explorer-card">
           {pick.kind === 'element' && selected && <ElementCard viewerApiRef={viewerApiRef} selected={selected} onClose={closeCard} />}
           {pick.kind === 'feature' && <FeatureCard onClose={closeCard} />}
-          {pick.kind === 'map' && mapTarget && <MapFeatureCard target={mapTarget} onClose={closeCard} />}
+          {pick.kind === 'map' && mapTarget && (
+            <React.Suspense fallback={null}>
+              {mapObject?.info.id === mapTarget.id
+                ? <MapObjectBody key={mapObject.info.id} selection={mapObject} viewerApiRef={viewerApiRef} canEdit={false} onClose={closeCard} />
+                : <MapFeatureCard target={mapTarget} onClose={closeCard} />}
+            </React.Suspense>
+          )}
         </aside>
       )}
     </>

@@ -101,7 +101,7 @@ export const copy: LangCopy = {
         h2: 'Un preu, tots els projectes',
         rows: [
           ['Project', '{{price.project.monthly}} / mes ({{price.project.perMonthYearly}} amb facturació anual)', '5 places, enllaços de proveïdor il·limitats (els proveïdors no compten com a places), 150 comprovacions al mes, historial del projecte i informes compartits'],
-          ['Oferta fundadora', '−30% durant 12 mesos', 'Per als 10 primers projectes, a canvi d’un cas publicat i una entrevista de 30 minuts al cap de tres mesos'],
+          'founder',
           ['Proveïdors', '0 €', 'Comproven al navegador sense compte. Aquesta és la idea.'],
         ],
         after: 'Avui no es cobra res: l’accés anticipat és gratuït mentre fem els pilots. Preus sense IVA. Vegeu tots els plans a [preus](pricing).',

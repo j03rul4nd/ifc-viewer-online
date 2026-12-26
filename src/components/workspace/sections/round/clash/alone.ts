@@ -6,6 +6,7 @@
 import { isOption } from '../../../../../lib/workspace/projects/lines'
 import { streamOf, type Project } from '../../../../../lib/workspace/projects/model'
 import { sidesOf } from '../../../../../lib/workspace/round-clash/run'
+import { isSiteOn } from '../../../../../lib/evidence/flag'
 import { getRound } from '../../../../../lib/workspace/round/store'
 import { loadProjects } from '../../../../../lib/workspace/projects/store'
 import { changeRow, doing, DUE_ROW } from '../doing'
@@ -59,8 +60,9 @@ const memory = (): number | undefined => (navigator as { deviceMemory?: number }
 export const searchArrived = (arrived: ReadonlyArray<NonNullable<Line['result']>>): void => {
   for (const x of toSearch(arrived, loadProjects(), memory())) void mine(true, async () => { if (!(await wrongUnits(x.project, x.deliveryId))) await look(x.project, x.deliveryId, false) })
 }
-/** Of any of them: a building a thousand times smaller is all in one point, and everything in it crosses. */
+/** Of any of them: a building a thousand times smaller is all in one point, and everything in it crosses. With the site on, the search looks at which one it is, says so and goes on with the others; and the version that mends it, which also changes its size, is looked at. */
 async function wrongUnits(project: Project, deliveryId: string): Promise<boolean> {
+  if (isSiteOn()) return false
   for (const d of sidesOf(project, deliveryId)) if ((await getRound(d.id))?.model.scale) return true
   return false
 }
@@ -73,6 +75,10 @@ async function wrongUnits(project: Project, deliveryId: string): Promise<boolean
 const placing = new Map<string, ReturnType<typeof setTimeout>>()
 export function searchPlaced(projectId: string, deliveryId: string, wait = 3000): void {
   clearTimeout(placing.get(projectId))
+  // Written down at once: a page that is loaded again before the moment is over goes on with it.
+  const forget = (): Promise<void> => change((d) => { const { [projectId]: its, ...rest } = d; return its && its.d === deliveryId ? rest : d })
+  const here = loadProjects().find((p) => p.id === projectId)
+  if (here && toSearch([{ projectId, deliveryId, kept: true }], [here], memory()).length) void import('../../../../../lib/workspace/decide/open').then(async ({ runOf }) => { if (placing.has(projectId) && (await runOf(here, deliveryId))?.elsewhere) await change((d) => ({ ...d, [projectId]: { d: deliveryId } })) }).catch(() => undefined)
   placing.set(projectId, setTimeout(() => {
     placing.delete(projectId)
     const project = loadProjects().find((p) => p.id === projectId); if (!project || !toSearch([{ projectId, deliveryId, kept: true }], [project], memory()).length) return
@@ -80,9 +86,9 @@ export function searchPlaced(projectId: string, deliveryId: string, wait = 3000)
     void import('../../../../../lib/workspace/decide/open').then(async ({ runOf }) => {
       if (!(await runOf(project, deliveryId))?.elsewhere) {
         // The first one may be going on, begun before the model was put there: what it finds is looked at when it ends.
-        if (!busy.length) return
+        if (!busy.length) return forget()
         await Promise.all(busy.map(over))
-        if (!(await runOf(project, deliveryId))?.elsewhere) return
+        if (!(await runOf(project, deliveryId))?.elsewhere) return forget()
       } else busy.forEach((id) => clashes.stop(id))
       searchArrived([{ projectId, deliveryId, kept: true }])
     }).catch(() => undefined)
