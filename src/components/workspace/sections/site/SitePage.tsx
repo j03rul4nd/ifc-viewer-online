@@ -55,13 +55,14 @@ import { isVideo } from '../../../../lib/evidence/video'
 import { toldBefore } from '../../../../lib/evidence/same-walk'
 import { stopsOf } from '../../../../lib/evidence/stops'
 import { movesOf, readSets, setAt } from '../../../../lib/evidence/sets'
-import { AT_STOP_M, connectorsOf, foundIn, newConnector } from '../../../../lib/evidence/connectors'
+import { isBeside, AT_STOP_M, connectorsOf, foundIn, newConnector } from '../../../../lib/evidence/connectors'
 import CarryAsk, { LayAgainAsk } from './CarryAsk'
 import { carried, carryOf, nothingIn, type Carried } from '../../../../lib/evidence/carry'
 import Unmeasured from './Unmeasured'
 import PlanView, { type JoinMark, type Mark, type Placing, type Seen, type Sheet } from './PlanView'
 import PrintPlan from './PrintPlan'
 import type { Printed } from './print'
+import { looksDrawn } from '../../../../lib/evidence/drawn-picture'
 import { photosFrom } from './drop'
 import { lateOf } from '../../../../lib/evidence/arrive'
 import { useNet } from './useNet'
@@ -242,6 +243,8 @@ export default function SitePage({ project }: { project: Project }) {
     // A plan dropped here goes on the level that is seen.
     const plans = files.filter((f) => isPlanName(f.name)); if (plans.length) { files = files.filter((f) => !plans.includes(f)); setPapers((l) => [...l, ...plans]) }
     const films = files.filter(isVideo); if (films.length) { files = files.filter((f) => !films.includes(f)); setVideos((l) => [...l, ...films]) }
+    // A plan in PNG went in as a photo without a date. It is asked, and nothing is kept until it is answered.
+    const is = await Promise.all(files.map(looksDrawn)), drawings = files.filter((_, i) => is[i]); if (drawings.length) { files = files.filter((_, i) => !is[i]); setDrawn((l) => [...l, ...drawings]) }
     if (!files.length) return
     setLast(null); setFailed('')
     await startTaking(project.id, files, loadPerson())
@@ -273,6 +276,7 @@ export default function SitePage({ project }: { project: Project }) {
   }
   // Several at once: one after another, each one with its level.
   const [papers, setPapers] = useState<File[]>([])
+  const [drawn, setDrawn] = useState<File[]>([])
   useEffect(() => { const take = (): void => { const l = plansFor(project.id), v = l.filter(isVideo); if (v.length) setVideos((x) => [...x, ...v]); if (l.length > v.length) setPapers((x) => [...x, ...l.filter((f) => !isVideo(f))]) }; take(); return onPlans(take) }, [project.id])
   useEffect(() => { if (!papers.length || reading || laying || !site.whole) return; if (!floors.length) { setNaming(true); return } if (naming) return; const [f, ...rest] = papers; setPapers(rest); void newPaper(f) }, [papers, reading, laying, naming, floors.length, site.whole]) // eslint-disable-line react-hooks/exhaustive-deps
   const bringPaper = async (f: File): Promise<void> => {
@@ -438,7 +442,10 @@ export default function SitePage({ project }: { project: Project }) {
   const besideOf = (k: Known): string | null => {
     const w = k.where?.value, key = k.floor?.value.key; if (!w || !key) return null
     const l = joined.flatMap((c) => c.at.filter((s) => s.floor.key === key).map((s) => ({ c, d: Math.hypot(s.x - w.x, s.y - w.y) }))).sort((a, b) => a.d - b.d)[0]
-    return l && l.d <= AT_STOP_M ? t('Next to {{name}}', { name: l.c.code }) : null
+    if (!l || l.d > AT_STOP_M) return null
+    const off = k.where!.margin
+    // A place worked out from the hour is not a fact: whoever signs the report has to see how far off it may be.
+    return isBeside(l.d, k.where!) ? t('Next to {{name}}', { name: l.c.code }) : t('Perhaps near {{name}}', { name: l.c.code }) + (off === null ? '' : `: ${t('it may be off by {{m}}', { m: metres(off, lang) })}`)
   }
   const shownIn = (v: Visit): ShownPhoto[] => v.ids.filter((id) => !routed.has(id)).map((id) => { const k = known.get(id)!, at = linksOf(k.p).find((l) => l.value.to === 'connector'), c = at && joined.find((x) => x.id === at.value.id), r = roomsOf(k)[0]; return { id, at: k.when && hasHour(k.when.value) ? k.when.value : null, note: noteOf(k.p), level: k.floor?.value.key ?? null, place: c ? c.code : r ? (r.sure ? r.p.name : t('{{room}}, or just beside it', { room: r.p.name })) : besideOf(k), placed: !!k.where, ...(k.floor?.how === 'only-storey' ? { guess: true as const } : {}), ...(k.where?.how === 'by-hand' || k.where?.how === 'at-connector' ? { hand: true as const } : {}) } })
   const tellVisit = async (photo: string, set: { text?: string; after?: string[]; off?: boolean; sign?: string }): Promise<string | null> => { const id = await tellRows(project.id, loadPerson(), 'person', [{ id: visitRow(photo), kind: 'visit', set: { photo, ...set } }]); setFailed(id ? '' : t('It could not be saved, and nothing changed. Try again.')); return id }
@@ -491,7 +498,7 @@ export default function SitePage({ project }: { project: Project }) {
     const save = async (pairs: WorldPair[] | null): Promise<boolean> => { const ok = await remap(() => ({ place: pairs && { pairs, d: site.versions[0]?.id ?? '', at: new Date().toISOString(), by: loadPerson() } })); if (ok) { setSettling(false); setLast({ text: pairs ? t('The project is on the map') : t('What was pressed on the map is taken off'), undo: () => remap(() => ({ place: put0 })) }) } return ok }
     return <PlaceIt plan={plan} had={put0?.pairs ?? []} own={own} start={start} byPhotos={!there && !!start} onKeep={save} onOff={put0 ? () => void save(null) : undefined} onLeave={() => setSettling(false)} />
   }
-  if (laying && floor && ofModel) return <>{!laying.id && !ofModel.lines.length && !chains.length && !onlySeen.length && <p data-testid="site-lay-loose" className="mb-4 max-w-[72ch] text-[14px] text-[var(--text-dim)]">{t('Nobody knows how long anything in {{name}} is? It can stay on its level to be looked at, and nothing is measured on it.', { name: laying.name })} <button type="button" onClick={() => void keepLoose()} className={`min-h-[44px] sm:min-h-[28px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{t('Keep it without measures')}</button></p>}<Lay onNewFloor={() => setNaming(true)} key={`${laying.id ?? laying.proof}|${floor.key}`} laying={laying} bases={drawnBy} mates={laidElse} floors={floors} floor={floor.key} onFloor={(key) => ask({ floor: key }, true)} others={chains.map((c) => { const o = c.all[c.all.length - 1]; return { doc: docOf(o), name: o.name, pairs: o.pairs } })} plan={ofModel.lines.length ? ofModel : paperOnly && laying.id === null && plan ? plan : ofModel} onKeep={keepLaid} onLeave={() => setLaying(null)} />{levelsDialog(namedIn(laying.name, floors) ? '' : asLevel(laying.name))}</>
+  if (laying && floor && ofModel) return <>{!laying.id && !ofModel.lines.length && !chains.length && !onlySeen.length && <p data-testid="site-lay-loose" className="mb-4 max-w-[72ch] text-[14px] text-[var(--text-dim)]">{t('One length is enough: the width of a door or of a platform. Without it, {{name}} can stay on its level to be looked at, but no photos can be put on it.', { name: laying.name })} <button type="button" onClick={() => void keepLoose()} className={`min-h-[44px] sm:min-h-[28px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{t('Keep it without measures')}</button></p>}<Lay onNewFloor={() => setNaming(true)} key={`${laying.id ?? laying.proof}|${floor.key}`} laying={laying} bases={drawnBy} mates={laidElse} floors={floors} floor={floor.key} onFloor={(key) => ask({ floor: key }, true)} others={chains.map((c) => { const o = c.all[c.all.length - 1]; return { doc: docOf(o), name: o.name, pairs: o.pairs } })} plan={ofModel.lines.length ? ofModel : paperOnly && laying.id === null && plan ? plan : ofModel} onKeep={keepLaid} onLeave={() => setLaying(null)} />{levelsDialog(namedIn(laying.name, floors) ? '' : asLevel(laying.name))}</>
   const newPaperInput = <input ref={paperInput} type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.svg,.dxf,.dwg" className="sr-only" tabIndex={-1} aria-hidden data-testid="site-paper" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (floors.length) void newPaper(f); else if (f) setPapers((l) => [...l, f]) }} />
   // A plan that is still being read is not a level with nothing on it.
   const arriving = floor && (coming || map === 'loading') && ofModel && !ofModel.lines.length ? <div data-testid="site-arriving" role="status" className="h-[40dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center px-8 text-center text-[14px] text-[var(--text-dim)]">{coming ? t('Reading {{name}}…', { name: coming }) : ''}</div> : null
@@ -670,7 +677,8 @@ export default function SitePage({ project }: { project: Project }) {
       {levelsDialog(papers[0] && !floors.length ? asLevel(papers[0].name) : '')}
       {camera !== null && <CameraOver like={known.get(camera)?.p ?? null} onShot={shot} onClose={() => setCamera(null)} />}
       {reading && <p role="status" data-testid="site-reading" className="sticky bottom-[calc(72px+var(--dock,0px)+env(safe-area-inset-bottom))] md:bottom-[calc(12px+var(--dock,0px))] z-[5] mt-4 mx-auto w-fit max-w-full rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)] px-4 py-2.5 text-[14px] [overflow-wrap:anywhere]">{t('Reading {{name}}…', { name: reading })}</p>}
-      {last && !naming && <div role="status" data-testid="site-said" className="sticky bottom-[calc(72px+var(--dock,0px)+env(safe-area-inset-bottom))] md:bottom-[calc(12px+var(--dock,0px))] z-[5] mt-4 mx-auto w-fit max-w-full flex items-center gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)] pl-4 pr-2 py-1.5 text-[14px]"><span className="min-w-0 [overflow-wrap:anywhere]">{last.text}</span>{last.undo ? <Quiet className="!h-[44px] sm:!h-[32px]" onClick={() => { void last.undo!().then((ok) => (ok ? setLast(null) : setFailed(t('It could not be saved, and nothing changed. Try again.')))) }}>{t('Undo')}</Quiet> : null}<button type="button" onClick={() => setLast(null)} aria-label={t('Close')} className={`w-11 h-11 sm:w-8 sm:h-8 shrink-0 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] ${ring}`}><X size={15} aria-hidden /></button></div>}
+      {drawn[0] && !naming && <div role="status" data-testid="site-drawn" className="sticky bottom-[calc(72px+var(--dock,0px)+env(safe-area-inset-bottom))] md:bottom-[calc(12px+var(--dock,0px))] z-[6] mt-4 mx-auto w-fit max-w-full flex flex-wrap items-center gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)] pl-4 pr-2 py-1.5 text-[14px]"><span className="min-w-0 mr-1 [overflow-wrap:anywhere]">{t('{{name}} looks like a plan, not a photo.', { name: drawn[0].name })}</span><Quiet className="!h-[44px] sm:!h-[32px]" onClick={() => { setPapers((l) => [...l, drawn[0]]); setDrawn(drawn.slice(1)) }}>{t('Use it as a plan')}</Quiet><Quiet className="!h-[44px] sm:!h-[32px]" onClick={() => { setDrawn(drawn.slice(1)); void startTaking(project.id, [drawn[0]], loadPerson()) }}>{t('It is a photo')}</Quiet></div>}
+      {last && !drawn.length && !naming && <div role="status" data-testid="site-said" className="sticky bottom-[calc(72px+var(--dock,0px)+env(safe-area-inset-bottom))] md:bottom-[calc(12px+var(--dock,0px))] z-[5] mt-4 mx-auto w-fit max-w-full flex items-center gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)] pl-4 pr-2 py-1.5 text-[14px]"><span className="min-w-0 [overflow-wrap:anywhere]">{last.text}</span>{last.undo ? <Quiet className="!h-[44px] sm:!h-[32px]" onClick={() => { void last.undo!().then((ok) => (ok ? setLast(null) : setFailed(t('It could not be saved, and nothing changed. Try again.')))) }}>{t('Undo')}</Quiet> : null}<button type="button" onClick={() => setLast(null)} aria-label={t('Close')} className={`w-11 h-11 sm:w-8 sm:h-8 shrink-0 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] ${ring}`}><X size={15} aria-hidden /></button></div>}
     </div>
   )
 
