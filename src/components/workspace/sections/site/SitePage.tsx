@@ -262,12 +262,14 @@ export default function SitePage({ project }: { project: Project }) {
   /** A photo said to be at a stair, a lift or a zone. The last one used goes first. */
   const lastAt = useMemo(() => proofs.flatMap((p) => linksOf(p).filter((l) => l.value.to === 'connector')).sort((a, b) => (a.at < b.at ? 1 : -1)).map((l) => l.value.id), [proofs])
   const nearby = floor ? joined.flatMap((c) => c.at.filter((s) => s.floor.key === floor.key).map((s) => ({ c, s }))).sort((a, b) => { const n = (id: string): number => { const i = lastAt.indexOf(id); return i < 0 ? 1e9 : i }; return n(a.c.id) - n(b.c.id) }) : []
+  /** One that is taken back is the one in the hand again, not the next. From its own page there is nothing in the hand. */
+  const again = (id: string): (() => void) | undefined => (home.current ? undefined : () => placeNext(id))
   /** On to another photo, and the plan to the level that one is on. */
   const placeNext = (id: string | null): void => { setPlacing(id); const f = id && known.get(id)?.floor; if (f && f.value.key !== floor?.key) ask({ floor: f.value.key }, true) }
   const putAt = async (c: (typeof joined)[number], s: (typeof c.at)[number]): Promise<void> => {
     if (!placing || !floor) return
     const id = placing, had = known.get(id), rest = waiting(visitOf.get(id)), next = rest[rest.indexOf(id) + 1] ?? null
-    if (!(await told(new Map([[id, [{ what: 'where', value: { x: s.x, y: s.y }, d: site.versions[0]?.id ?? '', margin: AT_STOP_M, how: 'at-connector' }, { what: 'link', value: { to: 'connector', id: c.id }, from: 'person' }, ...floorTold(had?.p, floor.key)]]]), t('Photo at {{name}}', { name: c.code })))) return
+    if (!(await told(new Map([[id, [{ what: 'where', value: { x: s.x, y: s.y }, d: site.versions[0]?.id ?? '', margin: AT_STOP_M, how: 'at-connector' }, { what: 'link', value: { to: 'connector', id: c.id }, from: 'person' }, ...floorTold(had?.p, floor.key)]]]), t('Photo at {{name}}', { name: c.code }), again(id)))) return
     if (home.current) { stay.current = true; setPlacing(null); ask({ photo: id, at: id }, true) } else placeNext(next)
   }
 
@@ -394,7 +396,8 @@ export default function SitePage({ project }: { project: Project }) {
   useEffect(() => () => forgetTaking(project.id), [project.id])
   useEffect(() => { if (!busy) return; const on = (e: BeforeUnloadEvent): void => e.preventDefault(); addEventListener('beforeunload', on); return () => removeEventListener('beforeunload', on) }, [busy])
 
-  const told = async (what: Parameters<typeof say>[2], text: string): Promise<boolean> => { const id = await say(project.id, loadPerson(), new Map([...what].map(([p, l]) => [p, l.map((s) => saidOut(s, textOf))]))); setFailed(id ? '' : t('It could not be saved, and nothing changed. Try again.')); if (id) { forgetTaking(project.id); setLast({ text, undo: () => unsay(project.id, id) }) } return !!id }
+  /** `back`: once it is undone. */
+  const told = async (what: Parameters<typeof say>[2], text: string, back?: () => void): Promise<boolean> => { const id = await say(project.id, loadPerson(), new Map([...what].map(([p, l]) => [p, l.map((s) => saidOut(s, textOf))]))); setFailed(id ? '' : t('It could not be saved, and nothing changed. Try again.')); if (id) { forgetTaking(project.id); setLast({ text, undo: async () => { const ok = await unsay(project.id, id); if (ok) back?.(); return ok } }) } return !!id }
   const toFloor = (ids: readonly string[], key: string, whole: boolean): Promise<boolean> => told(new Map(ids.map((id) => [id, [{ what: 'storey', value: key, how: whole ? 'whole-visit' : 'by-hand' }]])), many('{{n}} photo to {{floor}}/{{n}} photos to {{floor}}', ids.length, { floor: floors.find((f) => f.key === key)?.name || key }))
   /** The ones of a visit that a walk on this floor would put: with an hour, and not said to be on another floor. The panoramas have a walk of their own, that goes through several. */
   const walkers = (v: Visit | undefined): string[] => (v?.ids ?? []).filter((id) => { const k = known.get(id)!; return !(isWhole(k.p) && roaming(v!).length > 2) && !!k.when && !routed.has(id) && hasHour(k.when.value) && (!k.floor || k.floor.value.key === floor?.key) })
@@ -418,11 +421,11 @@ export default function SitePage({ project }: { project: Project }) {
   const waiting = (v: Visit | undefined): string[] => (v?.ids ?? tray).filter((id) => { const k = known.get(id)!; return !onPlan(k) && !(thingOf(k.p) && things(thingOf(k.p)!)) })
   /** From its own page it goes back there; from a visit it goes on with the next one. */
   const home = useRef(false), /** What was said goes along to the page it goes back to. */ stay = useRef(false)
-  const begin = (id: string): void => { home.current = photo === id; const f = known.get(id)?.floor; setPlacing(id); ask({ photo: null, wall: null, spot: null, room: null, at: null, ...(f ? { floor: f.value.key } : {}) }) }
+  const begin = (id: string): void => { home.current = photo === id; const f = known.get(id)?.floor; /* What is told of the ones that came would go with the first press, and the plan would move under the hand. */ forgetTaking(project.id); setLast(null); setPlacing(id); ask({ photo: null, wall: null, spot: null, room: null, at: null, ...(f ? { floor: f.value.key } : {}) }) }
   const put = async (d: Placing): Promise<void> => {
     if (!placing || !floor) return
     const id = placing, had = known.get(id), rest = waiting(visitOf.get(id)), next = rest[rest.indexOf(id) + 1] ?? null
-    const ok = await told(new Map([[id, [{ what: 'where', value: d.at, d: site.versions[0]?.id ?? '', margin: 0.5 }, ...(d.deg === null ? [] : [{ what: 'look' as const, value: d.deg, margin: 10 }]), ...floorTold(had?.p, floor.key)]]]), had?.floor && had.floor.value.key !== floor.key ? t('Photo put on {{floor}}', { floor: floor.name || floor.key }) : t('Photo put on the plan'))
+    const ok = await told(new Map([[id, [{ what: 'where', value: d.at, d: site.versions[0]?.id ?? '', margin: 0.5 }, ...(d.deg === null ? [] : [{ what: 'look' as const, value: d.deg, margin: 10 }]), ...floorTold(had?.p, floor.key)]]]), had?.floor && had.floor.value.key !== floor.key ? t('Photo put on {{floor}}', { floor: floor.name || floor.key }) : t('Photo put on the plan'), again(id))
     if (!ok) return
     if (home.current) { stay.current = true; setPlacing(null); ask({ photo: id, at: id }, true) } else placeNext(next)
   }
