@@ -47,6 +47,8 @@ export function* plantingClearanceSteps(
     if (f.vertical?.structure === 'tunnel') continue
     yield
     const line = f.ring.map(toMetres)
+    // A pool and the floor round it.
+    if (f.style.infra?.kind === 'pool') { polygons.push(line); bufferLine(line, 3.5, true, polygons); continue }
     if (f.kind === 'building' || f.kind === 'water'
       || ((f.kind === 'road' || f.kind === 'rail') && f.widthM === undefined)) {
       if (line.length >= 3) polygons.push(line)

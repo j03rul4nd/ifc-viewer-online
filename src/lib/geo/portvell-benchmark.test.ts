@@ -76,8 +76,8 @@ describe('Port Vell benchmark · the survey reaches the parser', () => {
       // problems and merging them hides the second behind the first.
       'coastline-consumed-into-sea': 9,
       // Was 57: the 23 barriers, 4 tree rows, 7 car parks and a court are drawn now,
-      // and the 2 marinas say where the boats lie.
-      'no-classifier-claims-it': 20,
+      // and the 2 marinas say where the boats lie. Then 20: the 9 swimming pools are drawn too.
+      'no-classifier-claims-it': 11,
     })
   })
 })

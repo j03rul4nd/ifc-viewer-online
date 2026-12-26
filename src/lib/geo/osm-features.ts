@@ -85,7 +85,9 @@ import { handrailSides, stairRampM } from './stair-flight'
 import { readBusStops, type BusIslandInfo, type BusStopInfo } from './bus-stops'
 import type { Infra } from './infra-tags'
 import type { HostCut } from './host-building'
-import { infraFeature, infraNodeParts, infraWayParts } from './infra-features'
+import { isDryBasin, waterBodyOf, type WaterBody } from './water-kind'
+import { clearOfDams, endCoursesAtDams } from './dam-course'
+import { infraFeature, infraNodeParts, poolParts, infraWayParts } from './infra-features'
 
 export type FeatureKind =
   | 'building' | 'water' | 'green' | 'sand' | 'rock' | 'tree' | 'bridge' | 'road' | 'rail'
@@ -287,6 +289,8 @@ export interface FeatureStyle {
   stairRampM?: number
   /** Preserve basin semantics; a lake must never acquire invented fountain jets. */
   waterKind?: 'fountain' | 'pond' | 'lake' | 'river' | 'other'
+  /** What water it is, finer than `waterKind` (water-kind). */
+  waterBody?: WaterBody
   /** Flowing (river, canal), still (lake, pond, reservoir) or tidal (lagoon). */
   waterRegime?: WaterRegime
   /** '#rrggbb' from `building:colour` / `roof:colour`, when parseable. */
@@ -1472,7 +1476,10 @@ export function classifyFeature(tags: Record<string, string> | undefined): Featu
     WATERWAY_LINEAR.has(t['waterway'] ?? '') ||
     t['water'] !== undefined ||
     WATER_LANDUSE.has(t['landuse'] ?? '')
-  ) return 'water'
+  ) {
+    // Dry most of the year: what lies there is ground, and blue there was a lie.
+    if (!isDryBasin(t)) return 'water'
+  }
 
   // Bare ground before greenery: a dune tagged as part of a nature reserve is
   // still sand, and a golf bunker sits inside a green golf course.
@@ -1489,7 +1496,9 @@ export function classifyFeature(tags: Record<string, string> | undefined): Featu
   // grass material put a green rectangle on the beach at Salou.
   if (t['leisure'] === 'pitch' && ((t['surface'] ?? '') === 'sand' || /^beach_?volleyball|beach_soccer|beach_tennis/.test(t['sport'] ?? ''))) return 'sand'
   if (
-    GREEN_LEISURE.has(t['leisure'] ?? '') ||
+    // A protected area is a line of the law: it takes in whole valleys with their lakes, and as a
+    // lawn it covered them. What grows inside is mapped on its own.
+    (GREEN_LEISURE.has(t['leisure'] ?? '') && !(t['leisure'] === 'nature_reserve' && (t['boundary'] || t['type'] === 'boundary'))) ||
     GREEN_LANDUSE.has(t['landuse'] ?? '') ||
     GREEN_NATURAL.has(t['natural'] ?? '')
   ) return 'green'
@@ -2223,6 +2232,7 @@ export function parseOsmFeatures(
     }
 
     const style = resolveFeatureStyle(kind, el.tags)
+    if (kind === 'water') style.waterBody = waterBodyOf(el.tags ?? {}, el.type === 'way' ? safeAreaM2(el.geometry) : null)
     if (kind === 'bridge' || kind === 'rail') { const built = bridgeEvidence(el.tags); if (built) style.bridge = built }
     const height = resolveBuildingHeight(
       el.tags, heightPrior, safeAreaM2(el.geometry) ?? undefined,
@@ -2552,12 +2562,14 @@ export function parseOsmFeatures(
     })
   }
 
+  endCoursesAtDams(out, bufferWaterway)
   out.push(...stitchWaterNetwork(out, structures))
   // The sea and the stitched network are assembled from mapped geometry.
   stampDerived(out, stampFrom, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
   stampFrom = out.length
   // The floor of a waterfront promenade, from its footways (riverfront-promenade).
-  out.push(...riverfrontPromenades(out, bufferWaterway))
+  const offDams = clearOfDams(out)
+  out.push(...riverfrontPromenades(out, bufferWaterway).filter((f) => !f.ring || offDams(f.ring)))
   out.push(...waterfrontEdge(out, {
     railing: resolveFeatureStyle('barrier', { barrier: 'handrail', height: '1.1' }),
     lamp: resolveFeatureStyle('furniture', { highway: 'street_lamp' }),
@@ -2937,6 +2949,8 @@ export function buildFeaturesQuery(
       + `node["waterway"~"^(waterfall|weir|dam|lock_gate|rapids)$"](${b});`
       + `way["waterway"~"^(weir|dam)$"](${b});`
       + area('["landuse"~"^(reservoir|basin)$"]')
+      // 44 in the densest holiday town measured, beside 700 of the rest.
+      + poolParts(b)
       + area('["leisure"~"^(park|garden|pitch|golf_course|nature_reserve|playground)$"]')
       + area('["landuse"~"^(grass|forest|meadow|village_green|recreation_ground|allotments|orchard|vineyard|cemetery)$"]')
       + area('["natural"~"^(wood|scrub|grassland|heath|wetland)$"]')
