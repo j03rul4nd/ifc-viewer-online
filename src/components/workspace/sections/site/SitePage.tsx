@@ -59,6 +59,7 @@ import Unmeasured from './Unmeasured'
 import PlanView, { type JoinMark, type Mark, type Placing, type Seen, type Sheet } from './PlanView'
 import PrintPlan from './PrintPlan'
 import type { Printed } from './print'
+import { looksDrawn } from '../../../../lib/evidence/drawn-picture'
 import { photosFrom } from './drop'
 import { lateOf } from '../../../../lib/evidence/arrive'
 import { useNet } from './useNet'
@@ -238,6 +239,8 @@ export default function SitePage({ project }: { project: Project }) {
     // A plan dropped here goes on the level that is seen.
     const plans = files.filter((f) => isPlanName(f.name)); if (plans.length) { files = files.filter((f) => !plans.includes(f)); setPapers((l) => [...l, ...plans]) }
     const films = files.filter(isVideo); if (films.length) { files = files.filter((f) => !films.includes(f)); setVideos((l) => [...l, ...films]) }
+    // A plan in PNG went in as a photo without a date. It is asked, and nothing is kept until it is answered.
+    const is = await Promise.all(files.map(looksDrawn)), drawings = files.filter((_, i) => is[i]); if (drawings.length) { files = files.filter((_, i) => !is[i]); setDrawn((l) => [...l, ...drawings]) }
     if (!files.length) return
     setLast(null); setFailed('')
     await startTaking(project.id, files, loadPerson())
@@ -269,6 +272,7 @@ export default function SitePage({ project }: { project: Project }) {
   }
   // Several at once: one after another, each one with its level.
   const [papers, setPapers] = useState<File[]>([])
+  const [drawn, setDrawn] = useState<File[]>([])
   useEffect(() => { const take = (): void => { const l = plansFor(project.id), v = l.filter(isVideo); if (v.length) setVideos((x) => [...x, ...v]); if (l.length > v.length) setPapers((x) => [...x, ...l.filter((f) => !isVideo(f))]) }; take(); return onPlans(take) }, [project.id])
   useEffect(() => { if (!papers.length || reading || laying || !site.whole) return; if (!floors.length) { setNaming(true); return } if (naming) return; const [f, ...rest] = papers; setPapers(rest); void newPaper(f) }, [papers, reading, laying, naming, floors.length, site.whole]) // eslint-disable-line react-hooks/exhaustive-deps
   const bringPaper = async (f: File): Promise<void> => {
@@ -665,7 +669,8 @@ export default function SitePage({ project }: { project: Project }) {
       {levelsDialog(papers[0] && !floors.length ? asLevel(papers[0].name) : '')}
       {camera !== null && <CameraOver like={known.get(camera)?.p ?? null} onShot={shot} onClose={() => setCamera(null)} />}
       {reading && <p role="status" data-testid="site-reading" className="sticky bottom-[calc(72px+var(--dock,0px)+env(safe-area-inset-bottom))] md:bottom-[calc(12px+var(--dock,0px))] z-[5] mt-4 mx-auto w-fit max-w-full rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)] px-4 py-2.5 text-[14px] [overflow-wrap:anywhere]">{t('Reading {{name}}…', { name: reading })}</p>}
-      {last && !naming && <div role="status" data-testid="site-said" className="sticky bottom-[calc(72px+var(--dock,0px)+env(safe-area-inset-bottom))] md:bottom-[calc(12px+var(--dock,0px))] z-[5] mt-4 mx-auto w-fit max-w-full flex items-center gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)] pl-4 pr-2 py-1.5 text-[14px]"><span className="min-w-0 [overflow-wrap:anywhere]">{last.text}</span>{last.undo ? <Quiet className="!h-[44px] sm:!h-[32px]" onClick={() => { void last.undo!().then((ok) => (ok ? setLast(null) : setFailed(t('It could not be saved, and nothing changed. Try again.')))) }}>{t('Undo')}</Quiet> : null}<button type="button" onClick={() => setLast(null)} aria-label={t('Close')} className={`w-11 h-11 sm:w-8 sm:h-8 shrink-0 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] ${ring}`}><X size={15} aria-hidden /></button></div>}
+      {drawn[0] && !naming && <div role="status" data-testid="site-drawn" className="sticky bottom-[calc(72px+var(--dock,0px)+env(safe-area-inset-bottom))] md:bottom-[calc(12px+var(--dock,0px))] z-[6] mt-4 mx-auto w-fit max-w-full flex flex-wrap items-center gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)] pl-4 pr-2 py-1.5 text-[14px]"><span className="min-w-0 mr-1 [overflow-wrap:anywhere]">{t('{{name}} looks like a plan, not a photo.', { name: drawn[0].name })}</span><Quiet className="!h-[44px] sm:!h-[32px]" onClick={() => { setPapers((l) => [...l, drawn[0]]); setDrawn(drawn.slice(1)) }}>{t('Use it as a plan')}</Quiet><Quiet className="!h-[44px] sm:!h-[32px]" onClick={() => { setDrawn(drawn.slice(1)); void startTaking(project.id, [drawn[0]], loadPerson()) }}>{t('It is a photo')}</Quiet></div>}
+      {last && !drawn.length && !naming && <div role="status" data-testid="site-said" className="sticky bottom-[calc(72px+var(--dock,0px)+env(safe-area-inset-bottom))] md:bottom-[calc(12px+var(--dock,0px))] z-[5] mt-4 mx-auto w-fit max-w-full flex items-center gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)] pl-4 pr-2 py-1.5 text-[14px]"><span className="min-w-0 [overflow-wrap:anywhere]">{last.text}</span>{last.undo ? <Quiet className="!h-[44px] sm:!h-[32px]" onClick={() => { void last.undo!().then((ok) => (ok ? setLast(null) : setFailed(t('It could not be saved, and nothing changed. Try again.')))) }}>{t('Undo')}</Quiet> : null}<button type="button" onClick={() => setLast(null)} aria-label={t('Close')} className={`w-11 h-11 sm:w-8 sm:h-8 shrink-0 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] ${ring}`}><X size={15} aria-hidden /></button></div>}
     </div>
   )
 
