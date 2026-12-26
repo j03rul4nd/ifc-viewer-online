@@ -354,7 +354,13 @@ export function createUnderView(host: UnderHost): UnderView {
           // Not before there is something to see: a dark screen is not a view.
           if (!plan && !below) { way.at = clock; curtain.set(0) }
           else if (t < dim) { const k = ease(t / dim); curtain.set(k); uniforms.uShow.value = k; root.visible = true }
-          else { if (!below) { below = true; city = false } curtain.set(1 - ease((t - dim) / lift)); uniforms.uShow.value = 1; if (t >= dim + lift) { way = null; curtain.set(0) } }
+          else {
+            // One slow frame, or no motion asked for, steps over the dimming altogether.
+            root.visible = true
+            if (!below) { below = true; city = false }
+            curtain.set(1 - ease((t - dim) / lift)); uniforms.uShow.value = 1
+            if (t >= dim + lift) { way = null; curtain.set(0) }
+          }
         } else if (below && t < lift) { const k = ease(t / lift); curtain.set(k); uniforms.uShow.value = 1 - k * 0.4 }
         else {
           if (below) { below = false; lights(false); city = true }
