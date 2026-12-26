@@ -4,20 +4,30 @@
 Joel's words, in short: go on alone all night, as last night; keep improving the workspace until its features are mature and polished; close the ones that can be closed; the goal is that companies pay the 149 euros (per company, all its projects).
 
 What it changes (decided by me, with the reason): **closing and polishing goes before starting**. A company pays for what works every week, not for ten things half done.
-1. Finish faults 6 to 12 of steps 2 to 4 on `feat/site-evidence-3`, then a new exam by somebody new.
+1. Faults of the exams of steps 2 to 4 on `feat/site-evidence-3`, then a new exam by somebody new.
 2. Close step 5 (small station, night report) on `feat/site-evidence-4`.
 3. **"Would I pay?" round**: somebody new, with a real job, goes from the first drop to the second week with the whole workspace, and says what stops them from paying. What stops them is fixed, most serious first. Repeat until nothing important is left.
 4. Only then steps 6 to 10, and the rest of the queue in its order.
 
 The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
 
-## WHERE IT IS (24 Dec, 23:10)
-Exam of steps 2 to 4, **before the fixes**: Verdad 2, No pierde nada 2, Se entiende 2, Pocos pasos 3, Rapido 3, Cuidado 3, Sobrio 2. It did not pass. Its 12 faults are fixed and committed on `feat/site-evidence-3`, tests of what they touch pass; nobody new has marked them.
-- `feat/site-evidence-4` holds `-3` whole. Today on it: report of the night seen (screen, file for the phone, message), several photos to a level at once, a walk that goes the same way as an earlier one, each page opens at its top, a project with no version has its way to photos and plans, a plan with no model walked from end to end.
-- **Running:** types and build of `-4` in the shared queue (`types-obra4.txt`, `build4.txt` in the scratchpad), and one reader that checks every promise of the pricing page (`ronda-avances/examenes/promesas-precios.md`).
-- **Next, in order:** copy the build to a fixed folder, port **3478**; two new examiners, one after another (memory is short): `rev-final/walk-brief.md` (steps 2 to 4) and `rev-final/salma-brief.md` (step 5); all the tests of `-4`, one part at a time; push `-2`, `-3`, `-4` and a draft PR of `-4` over `-3`; then the "would I pay?" round.
-- One test at a time, types and builds always under `/tmp/ifc-tsc.lock`: at 23:05 the computer had 700 MB left. `ifc-source.test.ts > releases convert` fails now and then only with the computer loaded.
-- The chat "Menu y login" merges #1032 (heavy IFC) tonight on Joel's order and sends the commit: bring main into the lowest branch then, and upwards.
+## WHERE IT IS (25 Dec, 04:45)
+**main `1175d37ea` (the 3D city) is inside all six branches**, without conflicts. It brings one library, `clipper-lib` 6.4.2: it is copied into `node_modules` of `-ronda`, `-obra` and `-mapa` (`-lugares` links to the last one). Nothing was installed in the shared folder.
+
+| Branch (draft PR) | Worktree | State |
+|---|---|---|
+| `feat/version-round` (#999) | `-ronda`, 3470 (Joel's) | Batch 2, closed |
+| `feat/site-evidence` (#1021), `-2` (#1029) | none | OBRA-1 and OBRA-2, closed without passing |
+| `feat/site-evidence-3` (#1030) | `-ronda-obra` | Steps 1 to 4. The faults of the second exam are fixed; nobody new has looked since |
+| `feat/site-evidence-4` (#1034) | `-ronda-lugares`, 3492 (mine) | Step 5, the station. The faults of the second exam are fixed; nobody new has looked since |
+| `feat/site-evidence-5` (#1036) | `-ronda-mapa` | On top of all: pass a project whole, Team, account pages |
+| `fix/pricing-says-what-works` (#1035), `fix/support-really-sends` (#1037) | `-precios`, none | Wait for Joel |
+
+- **No agents alive.** Worktrees `-ronda-fallos-a` and `-b` are gone (joined).
+- New tonight on `-4`: the day the model comes, the page asks to lay the old drawings on it, and what was put on them can go along (`carry.ts`, `CarryAsk.tsx`). Walked in the browser with the station: two photos landed 30 to 60 cm from the pillars they were pressed on, with sheets pressed from afar; undo and again, the same numbers.
+- **Running:** types and all the tests of `-5` with main inside (`types-mapa.txt`, `full-1..12.txt` in the scratchpad).
+- **Next, in order:** read them; push the six branches; build `-5`; new fixed copy on **3478**; three new examiners (`rev-final/salma3-brief.md`, `walk3-brief.md`, `ivan-brief.md`: "would I pay?"); fix, worst first.
+- `ifc-source.test.ts > releases convert` fails only with the computer loaded.
 
 ## THE ORDER NOW (Joel, 24 Dec, about 17:25). It rules over every older one
 1. **Close OBRA-2.** Finish the versions of a plan. Long works, starting without a model and stacked floors are **no longer there** (they went to OBRA-5). One new person walks the photos and the map once; what is false or loses data is fixed.
@@ -50,7 +60,7 @@ Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on 
 Joel has no photos or site files: use the list and look for more without asking. Decide, write why, go on.
 
 ## Now
-20:45, 24 Dec. Stacked branches:
+(Older than the table at the top, which rules.) 20:45, 24 Dec. Stacked branches:
 
 | Branch | Worktree, dev server | State |
 |---|---|---|

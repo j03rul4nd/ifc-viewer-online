@@ -253,7 +253,8 @@ export async function putRows(projectId: string, rows: Rows): Promise<{ fresh: n
         if (g.result && !isProof(g.result)) return
         const had = g.result ? g.result.kept : { work: false, original: false }
         r.want.set(id, had)
-        if (!g.result) r.fresh++
+        // A plan is kept with the photos, and nobody calls it one.
+        if (!g.result && p.kind !== 'document') r.fresh++
         s.put(g.result ? together(g.result, p) : { ...p, projectId, kept: had }, keyOf(projectId, id))
       }
     }
