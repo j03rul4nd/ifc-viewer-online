@@ -24,6 +24,10 @@ describe('the table that an inspector takes', () => {
     const table = tableOf(rows, 'sides', (id) => (id === 'd' ? null : { src: '', under: '10:00', note: photos.find((p) => p.id === id)!.note }), t, 'en')
     expect(table.rows.map((r) => [r.what, r.now.length, r.missing, r.before.map((b) => b.notes).join()])).toEqual([['=P1 · Pier 1', 1, '', 'crack'], ['P2', 0, 'No photo of it this time', 'Without a note']])
     const page: ReportPage = { table, title: 'T', sub: '', written: [], out: { title: 'Out', none: '-', items: [] }, walks: { title: '', items: [] }, photos: { title: 'By place', groups: [{ level: 'L', places: [] }] }, foot: '' }, html = reportHtml(page, { studio: '', logo: null }, 'en')
+    // What is numbered is the thing: nobody put the photo on the plan, and what was not looked at this time has its number too.
+    expect(rows.map((r) => r.spot)).toEqual([{ x: 41, y: 5 }, expect.anything(), expect.anything()])
+    const counted = tableOf(rows, '', () => ({ src: '', under: '', note: '' }), t, 'en', new Map([[rows[0].key, 1], [rows[1].key, 2]])); expect(counted.rows.map((r) => r.n)).toEqual([1, 2, undefined]); expect(table.rows.some((r) => 'n' in r)).toBe(false)
+    expect(reportHtml({ ...page, table: counted }, { studio: '', logo: null }, 'en').split('<td><span class="n">').length - 1).toBe(2)
     // Where its photos are is on the paper too, and only a picture of ours.
     const seen = reportHtml({ ...page, table: { ...table, plans: ['data:image/jpeg;base64,AAAA', 'https://x/y.jpg'] } }, { studio: '', logo: null }, 'en'); expect([seen.split('class="plan"').length - 1, seen.includes('https://x')]).toEqual([1, false])
     expect([html.includes('&lt;b&gt;wider'), html.includes('<b>wider'), html.includes('By place'), reportText(page).includes('P2. No photo of it this time')]).toEqual([true, false, false, true])

@@ -104,6 +104,7 @@
   "Landscape": "Freianlagen"
  },
  "classes": {
+  "abutment": "Widerlager",
   "airterminal": "Luftauslass",
   "airterminalbox": "Gerät",
   "alarm": "Gerät",
@@ -129,6 +130,7 @@
   "electricdistributionboard": "Gerät",
   "energyconversiondevice": "Gerät",
   "equipment": "Gerät",
+  "expansionjoint": "Dehnfuge",
   "fan": "Gerät",
   "fastener": "Schraube",
   "firesuppressionterminal": "Sprinkler",
@@ -144,6 +146,7 @@
   "member": "Profil",
   "openingelement": "Öffnung",
   "outlet": "Steckdose",
+  "pier": "Pfeiler",
   "pile": "Pfahl",
   "pipefitting": "Rohrformstück",
   "pipesegment": "Rohr",

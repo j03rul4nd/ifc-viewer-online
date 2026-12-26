@@ -1,6 +1,7 @@
 {
  "said": {},
  "classes": {
+  "abutment": "Abutment",
   "airterminal": "Diffuser",
   "airterminalbox": "Unit",
   "alarm": "Unit",
@@ -26,6 +27,7 @@
   "electricdistributionboard": "Unit",
   "energyconversiondevice": "Unit",
   "equipment": "Unit",
+  "expansionjoint": "Expansion joint",
   "fan": "Unit",
   "fastener": "Bolt",
   "firesuppressionterminal": "Sprinkler",
@@ -41,6 +43,7 @@
   "member": "Profile",
   "openingelement": "Opening",
   "outlet": "Socket",
+  "pier": "Pier",
   "pile": "Pile",
   "pipefitting": "Pipe fitting",
   "pipesegment": "Pipe",

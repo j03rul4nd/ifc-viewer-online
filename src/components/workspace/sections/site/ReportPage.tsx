@@ -30,7 +30,7 @@ import { dayText, hourText, shortText, visitText, localNow } from './words'
 const LONGEST_MS = 5000
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]', tap = '!h-[44px] sm:!h-[36px]'
 
-export default function ReportPage({ projectId, project, visit, photos, floors, joined, walks, signed, after = [], added = '', me, onSign, written, onWrite, off, onOff, onSee, planOf, rows = [], sides = '', fileName = () => '', wait = '', hold = false, onSettle, onLevel }: { /** The table is not whole yet, or cannot be made: said, and nothing goes out as if it were. */ wait?: string; /** And until then it is not sent. */ hold?: boolean; onSettle?: (photos: string[], yes: boolean) => void; onLevel?: (photos: string[], level: Level | '') => void;
+export default function ReportPage({ projectId, project, visit, photos, floors, joined, walks, signed, after = [], added = '', me, onSign, written, onWrite, off, onOff, onSee, planOf, rows = [], sides = '', fileName = () => '', wait = '', hold = false, onSettle, onLevel, planAlong }: { /** The plans, one for each level, of the things that were looked at along an axis, as numbers. */ planAlong?: (things: ReadonlyArray<{ key: string; n: number; x: number; y: number }>) => Promise<string[]>; /** The table is not whole yet, or cannot be made: said, and nothing goes out as if it were. */ wait?: string; /** And until then it is not sent. */ hold?: boolean; onSettle?: (photos: string[], yes: boolean) => void; onLevel?: (photos: string[], level: Level | '') => void;
   projectId?: string; project: string; visit: Visit; photos: readonly ShownPhoto[]; floors: readonly LevelFloor[]; joined: readonly Joined[]; walks: ReadonlyArray<Walked & { /** Of its first and its last picture. */ hours: [string, string] | null }>; /** Who signs it. Empty: nobody has written it nor sent it yet. */ signed: string; /** Who wrote in it once it was signed. */ after?: readonly string[]; /** And the sentences that came with it. */ added?: string; /** Who is at the computer. */ me: string; onSign: (name: string) => Promise<boolean>
   written: Written; /** Kept while it is written; `after`: the texts it was written over. It gives its id, or null when it was not kept. */ onWrite: (text: string, after: string[]) => Promise<string | null>; /** Not in the report. */ off: ReadonlySet<string>; onOff: (id: string, off: boolean) => void; onSee: (id: string) => void
   /** What was looked at along an axis; empty when there is none. */ rows?: readonly Inspected[]; sides?: string; fileName?: (id: string) => string
@@ -95,15 +95,17 @@ export default function ReportPage({ projectId, project, visit, photos, floors, 
     // What was seen the time before goes beside, smaller.
     if (pictures) for (const r of rows) for (const id of besideOf(r)) if (!src.has(id) && !off.has(id)) src.set(id, await smallCopy(await fileOf(id, 'thumb') ?? await fileOf(id, 'work'), 480))
     // Counted as they are read, and only the ones that are on a plan.
-    const inTable = new Map(rows.flatMap((r) => r.now.map((p) => p.id)).map((id, i) => [id, i])), number = new Map<string, number>(), plans = new Map<string, string>()
-    if (pictures) for (const l of levels) {
+    const number = new Map<string, number>(), plans = new Map<string, string>()
+    // Along an axis what is numbered is what was looked at: its photos may have no place of their own.
+    const seen = rows.filter((r) => r.spot && (!r.now.length || r.now.some((p) => !off.has(p.id)))), spots = new Map(seen.map((r, i) => [r.key, i + 1])), along = pictures && seen.length && planAlong ? await planAlong(seen.map((r, i) => ({ key: r.key, n: i + 1, ...r.spot! }))).catch(() => []) : []
+    if (pictures && !rows.length) for (const l of levels) {
       if (l.level === null) continue
-      const on = l.places.flatMap((g) => g.photos.filter((p) => p.placed && !off.has(p.id))).sort((a, b) => (inTable.get(a.id) ?? 0) - (inTable.get(b.id) ?? 0)), numbered = on.map((p, i) => ({ id: p.id, n: number.size + i + 1 })), plan = numbered.length ? await planOf(l.level, numbered).catch(() => '') : ''
+      const on = l.places.flatMap((g) => g.photos.filter((p) => p.placed && !off.has(p.id))), numbered = on.map((p, i) => ({ id: p.id, n: number.size + i + 1 })), plan = numbered.length ? await planOf(l.level, numbered).catch(() => '') : ''
       if (plan) { plans.set(l.level, plan); for (const x of numbered) number.set(x.id, x.n) }
     }
     const one = new Map(photos.map((p) => [p.id, p]))
     return {
-      ...(rows.length ? { table: { ...tableOf(rows, sides, (id) => { if (off.has(id)) return null; const p = one.get(id); return !p ? { src: src.get(id) ?? '', under: '', note: '' } : { src: src.get(id) ?? '', n: number.get(id), under: p.at ? hourText(p.at, lang) : t('No date'), note: p.note } }, t, lang), plans: [...plans.values()] } } : {}),
+      ...(rows.length ? { table: { ...tableOf(rows, sides, (id) => { if (off.has(id)) return null; const p = one.get(id); return !p ? { src: src.get(id) ?? '', under: '', note: '' } : { src: src.get(id) ?? '', under: p.at ? hourText(p.at, lang) : t('No date'), note: p.note } }, t, lang, along.length ? spots : undefined), plans: along } } : {}),
       title: `${title} · ${project}`, sub: [when, signed || me, afterText].filter(Boolean).join(' · '), written: text.trim() ? [text.trim()] : [],
       out: { title: t('Out of service'), none: t('Nobody has said that anything is out of service.'), items: outItems }, walks: { title: t('Walks'), items: walkItems },
       photos: { title: t('Photos by place'), groups: levels.map((l) => ({ level: nameOf(l.level), sure: guessText(l.places), plan: l.level === null ? '' : plans.get(l.level) ?? '', places: l.places.map((g) => ({ name: placeName(g, l.places, !pictures), photos: g.photos.filter((p) => !off.has(p.id)).map((p) => ({ src: src.get(p.id) ?? '', n: number.get(p.id), under: p.at ? hourText(p.at, lang) : t('No date'), note: p.note })) })).filter((g) => g.photos.length).map((g) => ({ ...g, count: many('{{n}} photo/{{n}} photos', g.photos.length) })) })).filter((l) => l.places.length) },

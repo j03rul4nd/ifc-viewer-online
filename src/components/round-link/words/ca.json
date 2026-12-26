@@ -104,6 +104,7 @@
   "Landscape": "Paisatgisme"
  },
  "classes": {
+  "abutment": "Estrep",
   "airterminal": "Difusor",
   "airterminalbox": "Equip",
   "alarm": "Equip",
@@ -129,6 +130,7 @@
   "electricdistributionboard": "Equip",
   "energyconversiondevice": "Equip",
   "equipment": "Equip",
+  "expansionjoint": "Junta de dilatació",
   "fan": "Equip",
   "fastener": "Cargol",
   "firesuppressionterminal": "Ruixador",
@@ -144,6 +146,7 @@
   "member": "Perfil",
   "openingelement": "Obertura",
   "outlet": "Endoll",
+  "pier": "Pila",
   "pile": "Piló",
   "pipefitting": "Peça de canonada",
   "pipesegment": "Canonada",

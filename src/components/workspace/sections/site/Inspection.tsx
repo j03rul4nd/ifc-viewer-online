@@ -18,7 +18,9 @@ const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outlin
 
 /** A thing of the models. `lines`: its outline on the plan. */
 export interface Thing { name: string; part: string; lines: number[] }
-export interface Inspected { key: string; /** "10+440.0, 3 m to the left of the axis": empty when it is not known. */ where: string; /** For a sheet, that sorts by numbers. */ says: [from: number, to: number, off: number] | null; what: string; /** Nobody has said it, and there are pieces to choose from. */ unsaid?: true; part: string; now: Looked[]; before: Array<{ visit: Visit; photos: Looked[]; solved?: true }>; /** Said to be mended in this report, by these photos. */ settled?: string[]; /** Where it was when it was said, if it is not there any more. */ was?: string }
+export interface Inspected { key: string; /** "10+440.0, 3 m to the left of the axis": empty when it is not known. */ where: string; /** For a sheet, that sorts by numbers. */ says: [from: number, to: number, off: number] | null; what: string; /** Nobody has said it, and there are pieces to choose from. */ unsaid?: true; part: string; now: Looked[]; before: Array<{ visit: Visit; photos: Looked[]; solved?: true }>; /** Said to be mended in this report, by these photos. */ settled?: string[]; /** Where it was when it was said, if it is not there any more. */ was?: string; /** Its middle in plan or, if nobody said what it is, where the photo was taken. */ spot?: { x: number; y: number } }
+/** The middle of the lines of a thing. */
+const middle = (l: readonly number[]): { x: number; y: number } => { const b = [Infinity, Infinity, -Infinity, -Infinity]; for (let i = 0; i < l.length; i += 2) { b[0] = Math.min(b[0], l[i]); b[1] = Math.min(b[1], l[i + 1]); b[2] = Math.max(b[2], l[i]); b[3] = Math.max(b[3], l[i + 1]) } return { x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2 } }
 /** How it was called and where it was when somebody said that a photo shows it. */
 export interface Was { name?: string; along?: [number, number, number] }
 interface PhotoAt { id: string; note: string; of: string | null; at: { x: number; y: number } | null; settled?: number; level?: Level; was?: Was }
@@ -40,7 +42,8 @@ export function inspected(photos: readonly PhotoAt[], visits: readonly Visit[], 
     const x = r.of ? thing(r.of) : null, on = x && spanIn(x.lines), first = [...r.now, ...r.before.flatMap((b) => b.photos)].map((p) => byId.get(p.id)?.at).find((p) => !!p), a = on?.a ?? (first ? nearestAxis(axes, [first.x, first.y]) ?? axes[0] : null)
     const old = then(r.of), says: [number, number, number] | null = a && r.at ? [saidAt(a.axis, r.at.from).says, saidAt(a.axis, r.at.to).says, r.at.off] : !x && old?.along ? [...old.along] : null, moved = !!old?.along && (!x || !says || [0, 1, 2].some((k) => Math.abs(Math.abs(says[k]) - Math.abs(old.along![k])) > 0.1))
     const where = !x && moved ? wasSaid(old!.along!, t, lang) : on ? named(on.a, spanSaid(on.a.axis, x!.lines, t, lang, true)) : a && first ? named(a, placeSaid(a.axis, [first.x, first.y], t, lang, true)) : ''
-    return { key: r.of ?? `at${i}`, where, says, ...(x && moved ? { was: wasSaid(old!.along!, t, lang) } : {}), ...(r.settled ? { settled: r.settled } : {}), what: r.of ? x?.name || (old?.name ? t('{{name}} (it is not in the models of today)', { name: old.name }) : t('It is not in the models of today')) : '', ...(!r.of && pieces ? { unsaid: true as const } : {}), part: x?.part ?? '', now: r.now, before: r.before.flatMap((b) => { const v = visits.find((x) => x.id === b.visit); return v ? [{ ...b, visit: v }] : [] }) }
+    const spot = x?.lines.length ? middle(x.lines) : r.of ? undefined : first
+    return { key: r.of ?? `at${i}`, where, says, ...(spot ? { spot: { x: spot.x, y: spot.y } } : {}), ...(x && moved ? { was: wasSaid(old!.along!, t, lang) } : {}), ...(r.settled ? { settled: r.settled } : {}), what: r.of ? x?.name || (old?.name ? t('{{name}} (it is not in the models of today)', { name: old.name }) : t('It is not in the models of today')) : '', ...(!r.of && pieces ? { unsaid: true as const } : {}), part: x?.part ?? '', now: r.now, before: r.before.flatMap((b) => { const v = visits.find((x) => x.id === b.visit); return v ? [{ ...b, visit: v }] : [] }) }
   })
 }
 /** Once for all the rows: from where left and right are said. */
@@ -59,12 +62,13 @@ const beforeNotes = (r: Inspected, b: Inspected['before'][number], t: T): string
 export const besideOf = (r: Pick<Inspected, 'before'>): string[] => r.before.flatMap((b, i) => b.photos.slice(0, i ? 1 : 2).map((p) => p.id)).slice(0, 4)
 
 /** The rows of the paper. `photo` null: it was taken off the report, and goes nowhere. */
-export function tableOf(rows: readonly Inspected[], sides: string, photo: (id: string) => ReportPhoto | null, t: T, lang: string): InspectionTable {
+export function tableOf(rows: readonly Inspected[], sides: string, photo: (id: string) => ReportPhoto | null, t: T, lang: string, /** Its number on the plan, by its key. */ numbers: ReadonlyMap<string, number> = new Map()): InspectionTable {
   return {
     title: t('Along the axis'), sub: sides, heads: [t('Where'), t('What it is'), t('This visit'), t('The time before')],
     rows: rows.map((r) => {
       const of = linesOf(r.now), beside = new Set(besideOf(r)), now = r.now.flatMap((p) => { const x = photo(p.id), l = of.find((y) => y.ids.includes(p.id)), e = l && tail(r, l, t); return x ? [e ? { ...x, note: `${x.note} (${e})` } : x] : [] })
-      return { where: [r.where || t('It is not known where'), r.was && t('when it was said: {{where}}', { where: r.was })].filter(Boolean).join(' · '), what: [r.what || (r.unsaid ? t('Nobody has said what it shows') : ''), r.part].filter(Boolean).join(' · '), now, missing: r.now.length ? '' : t('No photo of it this time'), before: r.before.map((b) => ({ when: visitText(b.visit, t, lang), notes: beforeNotes(r, b, t), photos: b.photos.filter((p) => beside.has(p.id)).flatMap((p) => photo(p.id) ?? []) })) }
+      const n = numbers.get(r.key)
+      return { ...(n ? { n } : {}), where: [r.where || t('It is not known where'), r.was && t('when it was said: {{where}}', { where: r.was })].filter(Boolean).join(' · '), what: [r.what || (r.unsaid ? t('Nobody has said what it shows') : ''), r.part].filter(Boolean).join(' · '), now, missing: r.now.length ? '' : t('No photo of it this time'), before: r.before.map((b) => ({ when: visitText(b.visit, t, lang), notes: beforeNotes(r, b, t), photos: b.photos.filter((p) => beside.has(p.id)).flatMap((p) => photo(p.id) ?? []) })) }
     }).filter((r) => r.now.length || r.missing),
   }
 }

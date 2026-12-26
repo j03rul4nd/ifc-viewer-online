@@ -104,6 +104,7 @@
   "Landscape": "景观"
  },
  "classes": {
+  "abutment": "桥台",
   "airterminal": "风口",
   "airterminalbox": "设备",
   "alarm": "设备",
@@ -129,6 +130,7 @@
   "electricdistributionboard": "设备",
   "energyconversiondevice": "设备",
   "equipment": "设备",
+  "expansionjoint": "伸缩缝",
   "fan": "设备",
   "fastener": "螺栓",
   "firesuppressionterminal": "喷淋头",
@@ -144,6 +146,7 @@
   "member": "型材",
   "openingelement": "洞口",
   "outlet": "插座",
+  "pier": "桥墩",
   "pile": "桩",
   "pipefitting": "管件",
   "pipesegment": "管道",
