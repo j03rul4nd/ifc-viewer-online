@@ -51,7 +51,7 @@ import { SKI_REACH_M, skiQueryParts } from './ski-context'
 import { assembleMultipolygon, closableOuter } from './multipolygon'
 import { passageOpenings } from './building-passages'
 import { rampartQueryParts, readRamparts, type Rampart } from './city-wall-tags'
-import { isMoat } from './moat-level'
+import { isMoat, moatBridges } from './moat-level'
 import { roundRings } from './ring-round'
 import { markBuildingKinds } from './building-kinds'
 import { markStores, type StoreStyle } from './mall-kinds'
@@ -2066,6 +2066,7 @@ export function parseOsmFeatures(
   // A walled town: its walls are footprints of masonry, whichever way they were mapped, and
   // the ones tagged as buildings too are not houses with windows.
   const ramparts = readRamparts(elements), walls = new Map(ramparts.features.map((f) => [f.id, f]))
+  const levelBridges = new Set([...ramparts.moatBridges, ...moatBridges(elements)])
   const isRampart = (el: { type?: string; id?: number }): boolean => ramparts.taken.has(`${el.type}:${el.id}`)
   out.push(...parkingAccessFeatures(parking), ...passageOpenings(ramparts.taken.size ? elements.filter((el) => !isRampart(el as OverpassEl)) : elements))
   const pushAccess = (id: string, point: LatLonPoint, access: StreetAccess, tags?: Record<string, string>): void => {
@@ -2417,7 +2418,7 @@ export function parseOsmFeatures(
           // How it is CARRIED, and what it is FOR — the two halves of the
           // vertical model. Carried alongside `kind` rather than replacing it,
           // so a way on a bridge is still a road everywhere downstream.
-          vertical: { ...railVertical(el.tags, readVerticalTags(el.tags)), ...(parking.ways.has(el.id) ? { carPark: parking.ways.get(el.id) } : {}), ...(ramparts.moatBridges.has(el.id) ? { atGate: true } : {}) },
+          vertical: { ...railVertical(el.tags, readVerticalTags(el.tags)), ...(parking.ways.has(el.id) ? { carPark: parking.ways.get(el.id) } : {}), ...(levelBridges.has(el.id) ? { atGate: true } : {}) },
           functional: functionalType(kind, style.roadClass),
           // Named so a crossing reads "Nanpu Bridge" (water-crossings); a
           // metro tunnel is often named only by its line's ref.

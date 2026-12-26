@@ -54,6 +54,7 @@ import {
 import { buildVehicleLayer } from './props-scene'
 import { buildInfraLayerSliced, infraGround, wallGround } from './infra-layer'
 import { buildWallLayerSliced } from './wall-mesh'
+import { moatBanks } from './moat-level'
 import { buildCityWallsSliced } from './city-wall-mesh'
 import { buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
 import { buildEntranceLayerSliced } from './metro-entrance-mesh'
@@ -5966,7 +5967,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // Then the valleys of the sunk roads, filled: their trench is dug in what is left (relief-cut).
     const bareEarth = t.provenance ? t.provenance.surface === 'DTM' : !!placement && demSourceFor(placement.lat, placement.lon).bareEarth
     const sunkRoads = yield* sceneRoadContextSteps(features, mToN, measured, bareEarth)
-    const filled = sunkRoads?.fill ? (nx: number, ny: number): number => measured(nx, ny) + raisedM(sunkRoads, nx, ny) : measured
+    // And the banks of a moat, at the level of the streets on them.
+    const moat = moatBanks(features, measured, mToN)
+    const raised = (nx: number, ny: number, h: number): number => { const r = sunkRoads?.fill ? h + raisedM(sunkRoads, nx, ny) : h; return moat ? moat(nx, ny, r) : r }
+    const filled = sunkRoads?.fill || moat ? (nx: number, ny: number): number => raised(nx, ny, measured(nx, ny)) : measured
     const shore = yield* shoreCarveFor(t, filled, features, mToN)
     const streets = yield* streetGradingFor(
       shore ? (nx, ny) => shore(nx, ny, filled(nx, ny)) : filled,
@@ -5976,8 +5980,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const step = t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M
     const held = wallGround(features, filled, anchorLat, placement?.lon ?? 0, step)
     const works = infraGround(features, measured, anchorLat, placement?.lon ?? 0, step)
-    const next = !shore && !streets && !sunkRoads?.fill && !works && !held ? null : (nx: number, ny: number, h: number): number => {
-      const bare = sunkRoads?.fill ? h + raisedM(sunkRoads, nx, ny) : h
+    const next = !shore && !streets && !sunkRoads?.fill && !moat && !works && !held ? null : (nx: number, ny: number, h: number): number => {
+      const bare = raised(nx, ny, h)
       // The streets last: a wall never tilts the asphalt at its foot.
       const whole = held ? held(nx, ny, bare) : bare
       const graded = streets ? streets(nx, ny, whole) : whole

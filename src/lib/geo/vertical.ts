@@ -105,7 +105,7 @@ export interface VerticalTags {
   overWater: boolean
   /** `embankment=yes`: the ground itself is raised under the way. */
   embanked?: boolean
-  /** A bridge over the ditch before a gate (city-wall-tags): the gate says its level, the street's. */
+  /** A bridge over the ditch before a gate (city-wall-tags) or over a moat (moat-level): level with its street. */
   atGate?: boolean
   /** Part of a car park (parking-access): what drives there is low, and so is its roof. */
   carPark?: CarParkWay
