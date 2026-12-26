@@ -23,16 +23,18 @@ afterEach(() => { vi.useRealTimers(); sessionStorage.clear(); localStorage.clear
 describe('a model beside the map', () => {
   it('a heavy one makes the map lighter at once; closed, the map waits and then is whole again', () => {
     const { host, apply, open } = make()
+    // From the real clock, as start() reads it: on a busy machine it is past ten seconds already.
+    const t0 = performance.now()
     host.start()
     expect(host.share.level).toBe(0)
     open([heavy])
-    host.frame(10_000)
+    host.frame(t0 + 10_000)
     expect(host.share.level).toBeGreaterThan(1)
     expect(apply).toHaveBeenLastCalledWith(host.share, true)
     open([])
-    host.frame(20_000)
+    host.frame(t0 + 20_000)
     expect(host.share.level).toBeGreaterThan(1)
-    host.frame(20_000 + RICHER_AFTER_MS)
+    host.frame(t0 + 20_000 + RICHER_AFTER_MS)
     expect(host.share.level).toBe(0)
     expect(apply).toHaveBeenCalledTimes(2)
     host.dispose()
