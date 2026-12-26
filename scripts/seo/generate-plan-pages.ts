@@ -251,7 +251,7 @@ export const DETAIL_CSS = `
 .d-price{margin-top:16px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
 .d-ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
-.frame img,.frame video{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top left;background:var(--canvas)}
+.frame img,.frame video{display:block;width:100%;height:auto;background:var(--canvas)}
 .frame figcaption{padding:10px 14px;font-size:var(--t-s);color:var(--text-2);border-top:1px solid var(--line)}
 .hero-frame{margin-top:36px}
 .proof{padding-top:56px}

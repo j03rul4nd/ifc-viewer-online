@@ -307,6 +307,7 @@
     .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
     .gallery .shot { margin-top: 20px; }
     .gallery .shot:first-child { grid-column: 1 / -1; margin-top: 0; }
+    .gallery .shot:not(:first-child) img { aspect-ratio: 16 / 9; object-fit: cover; }
     .live { position: relative; border-radius: var(--r-media); overflow: hidden; border: 1px solid var(--lc-line); background: var(--lc-panel); aspect-ratio: 16 / 9; }
     .live img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.9) brightness(0.8); }
     .live-btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-shadow: 0 6px 24px color-mix(in srgb,var(--lc-shadow) 35%,transparent); }
@@ -463,8 +464,8 @@ section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge 
 /* Japanese breaks between phrases, not inside a word. */
 h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
 .hero .btn { padding-block: 12px; text-wrap: balance; }
-/* First screen: the claim on the left, the product on the right at a size that can be read,
-   running off the edge of the window. The whole picture is one click away. */
+/* First screen: the claim on the left, the product on the right, up to the edge of the menu and
+   whole: it takes its own shape. */
 @media (min-width: 1000px) {
   section.hero { overflow: clip; }
   section.hero .container:has(> .split) { max-width: 1120px; }
@@ -472,8 +473,8 @@ h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
   section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
   section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
   section.hero .split .lead { font-size: 18px; }
-  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
-  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split .shot { margin: 0; width: min(calc(50vw - 24px), 600px); }
+  section.hero .split .shot img { width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
   section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
   section.hero .split + * { margin-top: 32px; }
 }

@@ -230,6 +230,7 @@ const CSS = `${CORE_CSS}
     .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
     .gallery .shot { margin-top: 20px; }
     .gallery .shot:first-child { grid-column: 1 / -1; margin-top: 0; }
+    .gallery .shot:not(:first-child) img { aspect-ratio: 16 / 9; object-fit: cover; }
     .live { position: relative; border-radius: var(--r-media); overflow: hidden; border: 1px solid var(--lc-line); background: var(--lc-panel); aspect-ratio: 16 / 9; }
     .live img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.9) brightness(0.8); }
     .live-btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
