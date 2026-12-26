@@ -153,7 +153,7 @@ export function* rideSteps(features: ReadonlyArray<OsmFeature>, opts: StreetFurn
     let top = 5
     if (form === 'wheel') { const R = M.wheelRadiusM(f.point ? undefined : plot.hx, tag); M.bigWheel(steel, n, plot, paint, R); top = R * 2 + 2 }
     else if (form === 'carousel') { M.carousel(steel, n, plot, paint); top = 3.5 + r * 0.45 }
-    else if (form === 'drop') { top = tag ?? M.dropHeightM(r); M.dropTower(steel, n, plot, paint, top) }
+    else if (form === 'drop') { top = tag ?? (f.ring && roundness(f.ring.map(L.toLocal)) < 0.6 ? 10 : M.dropHeightM(r)); M.dropTower(steel, n, plot, paint, top) }
     else if (form === 'swing') { M.swingRide(steel, n, plot, paint, tag); top = tag ?? Math.max(6, r * 1.35) }
     else if (form === 'ship') { M.swingShip(steel, n, plot, paint); top = plot.hx }
     else if (form === 'bumper') M.bumperHall(steel, n, plot, paint)
@@ -187,6 +187,13 @@ export function* rideSteps(features: ReadonlyArray<OsmFeature>, opts: StreetFurn
   group.userData.estimated = 'The lines, their layers and the outlines are the map\'s. Heights without a tag, hills, supports, stations, trains, and wood where nobody said it, are worked out: not measured.'
   group.userData.rides = notes
   return group
+}
+
+/** 1 for a circle, less for a long or a ragged outline: that one is a ride with its queue, not the foot of a tall tower. */
+const roundness = (r: ReadonlyArray<P>): number => {
+  let a = 0, l = 0
+  r.forEach((p, i) => { const q = r[(i + 1) % r.length]; a += p.x * q.y - q.x * p.y; l += Math.hypot(q.x - p.x, q.y - p.y) })
+  return l > 0 ? (2 * Math.PI * Math.abs(a)) / (l * l) : 0
 }
 
 const segDist = (p: P, a: P, b: P): number => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a.x + dx * t - p.x, a.y + dy * t - p.y) }

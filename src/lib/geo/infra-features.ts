@@ -42,6 +42,8 @@ export function infraFeature(el: El, houses?: ReadonlyMap<number, RideTags>): { 
     }
     if (ring.length < 2) return null
     const closed = ring.length > 3 && ring[0].lat === ring[ring.length - 1].lat && ring[0].lon === ring[ring.length - 1].lon
+    // The outline of a station no track runs through is no track either.
+    if (closed && !house && infra.ride?.stop) return null
     if (/^(substation|solar|transformer|pool)$/.test(infra.kind) || (infra.ride && !RIDE_LINES.has(infra.ride.form))) { if (!closed) return null; ring.pop() }
   }
   // An ornamental basin is water too: the tide, the flood and the map read it there.

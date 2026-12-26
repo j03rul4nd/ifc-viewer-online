@@ -125,6 +125,11 @@ describe('the park as built', () => {
     expect(f.filter((q) => q.kind === 'building')).toHaveLength(1)
     expect(f.flatMap((q) => (q.style.infra?.ride ? [q.style.infra.ride.form] : [])).sort()).toEqual(['carousel', 'coaster', 'slide', 'slideTower', 'station', 'wheel'])
   })
+  it('reads the outline of a station as its building, not as a track', () => {
+    const of = (more: Record<string, string>): string[] => parseOsmFeatures({ elements: [way(ring, { roller_coaster: 'track' }), way(box(0, 0, 26, 40), { roller_coaster: 'station', ...more })] }).map((q) => q.style.infra?.ride?.form ?? q.kind)
+    expect(of(house)).toEqual(['coaster', 'station']); expect(of({})).toEqual(['coaster', 'station'])
+    expect(parseOsmFeatures({ elements: [way(box(0, 0, 26, 40), { roller_coaster: 'station' })] }).filter((q) => q.style.infra)).toEqual([])
+  })
   const g = layer(park)!
   it('builds whole meshes that face outwards, and few of them', () => {
     let draws = 0, bad = 0, inside = 0

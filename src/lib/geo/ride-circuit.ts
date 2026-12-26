@@ -265,6 +265,8 @@ function settle(works: ReadonlyArray<Work>, X: ReadonlyArray<Crossing>, over: Re
     const r = w.c.chain.ways[w.of[at]].ride
     return r.tunnel || (r.covered && b.layer === undefined) || (b.layer !== undefined && b.layer > layer(w, at)) ? [] : [{ wi, i: at, z: b.z }]
   }))
+  // A height the map gives is where the circuit ends, whatever it crosses.
+  const roof = (w: Work): number => (w.c.heightM && !w.c.level && !w.c.follow ? Math.min(...w.g) + w.c.heightM : Infinity)
   // What the map calls a tunnel runs low: it is under something.
   const low = works.flatMap((w, wi) => w.pts.flatMap((_, i) => (i % 5 === 0 && w.c.chain.ways[w.of[i]].ride.tunnel ? [{ wi, i }] : [])))
   for (let pass = 0; pass < 60; pass++) {
@@ -274,7 +276,7 @@ function settle(works: ReadonlyArray<Work>, X: ReadonlyArray<Crossing>, over: Re
       const [hi, i, lo, j] = over[k] > 0 ? [works[x.la], x.a, works[x.lb], x.b] : [works[x.lb], x.b, works[x.la], x.a]
       const lack = CLEAR_M - (hi.z[i] - lo.z[j])
       if (lack < 0.05) return
-      const roomDown = Math.max(0, lo.z[j] - lo.g[j] - LEAST_M - 0.3) * pinned(lo, j), down = Math.min(roomDown, lack * 0.45)
+      const roomDown = Math.max(0, lo.z[j] - lo.g[j] - LEAST_M - 0.3) * pinned(lo, j), down = Math.min(roomDown, Math.max(lack * 0.45, hi.z[i] + lack - roof(hi)))
       if (down > 0.02) push(lo, j, -down)
       push(hi, i, lack - down)
       // Where the upper one cannot move, the order was wrong: it is the other way about.
@@ -286,7 +288,8 @@ function settle(works: ReadonlyArray<Work>, X: ReadonlyArray<Crossing>, over: Re
   }
   for (const w of works) {
     if (w.c.level || w.c.follow) continue
-    for (let i = 0; i < w.n; i++) w.z[i] = Math.max(w.z[i], w.g[i] + LEAST_M)
+    const most = roof(w)
+    for (let i = 0; i < w.n; i++) w.z[i] = Math.max(Math.min(w.z[i], most), w.g[i] + LEAST_M)
     // Kinks left by the pushes; loops keep their feet level.
     for (let pass = 0; pass < 8; pass++) {
       const was = w.z.slice()

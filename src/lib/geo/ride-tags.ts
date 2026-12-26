@@ -121,8 +121,8 @@ const HALL_M2 = 1200
 export function rideHouses(elements: ReadonlyArray<unknown>): Map<number, RideTags> {
   const out = new Map<number, RideTags>(), tracks: P[][] = [], starts: P[] = [], rounds: El[] = []
   const ways = (elements as El[]).filter((e) => e?.type === 'way' && e.tags && e.geometry)
-  const lines = ways.map((el) => ({ el, ride: rideTagsOf(el.tags!, 'way') })).filter((w) => w.ride && RIDE_LINES.has(w.ride.form))
-  const any = ways.find((e) => e.tags!['attraction'])
+  const lines = ways.map((el) => ({ el, ride: rideTagsOf(el.tags!, 'way') })).filter((w) => w.ride && RIDE_LINES.has(w.ride.form) && !(w.ride.stop && isRing(w.el)))
+  const any = ways.find((e) => e.tags!['attraction'] || e.tags!['roller_coaster'])
   if (!any && lines.length === 0) return out
   const o = (lines[0]?.el ?? any!).geometry!.find((p) => p)!, kx = 111_320 * Math.cos((o.lat * Math.PI) / 180), ky = 110_574
   const flat = (el: El): P[] => (el.geometry ?? []).filter((p): p is { lat: number; lon: number } => !!p).map((p) => ({ x: (p.lon - o.lon) * kx, y: (p.lat - o.lat) * ky }))
@@ -135,9 +135,9 @@ export function rideHouses(elements: ReadonlyArray<unknown>): Map<number, RideTa
     else { const s = ride!.back ? l[l.length - 1] : l[0]; if (!ends.has(key(s))) starts.push(s) }
   }
   for (const el of ways) {
-    const t = el.tags!
-    if (!yes(t['building'])) continue
-    const kind = t['attraction'] ?? ''
+    const t = el.tags!, stop = t['roller_coaster'] === 'station' && isRing(el)
+    if (!yes(t['building']) && !stop) continue
+    const kind = stop ? 'roller_coaster' : t['attraction'] ?? ''
     if (kind === 'amusement_ride' || kind === 'kiddie_ride' || kind === 'yes') { rounds.push(el); if (starts.length === 0) continue }
     if (starts.length === 0 && !/^(roller_coaster|train|log_flume)$/.test(kind)) continue
     const r = flat(el)
@@ -161,6 +161,9 @@ export function rideHouses(elements: ReadonlyArray<unknown>): Map<number, RideTa
   }
   return out
 }
+
+/** Drawn round: `roller_coaster=station` is a piece of track, or the outline of its building. */
+const isRing = (el: El): boolean => { const g = el.geometry ?? [], a = g[0], b = g[g.length - 1]; return g.length > 3 && !!a && !!b && a.lat === b.lat && a.lon === b.lon }
 
 const off = (p: P, a: P, b: P): number => {
   const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)))
