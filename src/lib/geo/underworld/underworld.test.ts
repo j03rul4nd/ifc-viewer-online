@@ -106,6 +106,13 @@ describe('the way down', () => {
     expect(p.eye.y).toBeGreaterThan(-20)
     expect(p.eye.z).toBeGreaterThan(0)
   })
+  it('stays under the hall of a shallow station rather than in it', () => {
+    const at = { at: { x: 0, y: -10, z: 0 }, streetY: 0, along: { x: 1, z: 0 }, halfLengthM: 60, from: from.eye }
+    expect(stationPose({ ...at, ceilingM: 5 }).eye.y).toBeCloseTo(-6.4)
+    // A deep one is looked at from over its hall as before.
+    const deep = { ...at, at: { x: 0, y: -30, z: 0 } }
+    expect(stationPose({ ...deep, ceilingM: 6 }).eye.y).toBeCloseTo(stationPose(deep).eye.y)
+  })
   it('starts and ends where it should, and never leaves the ground of the two', () => {
     const to = trainPose({ at: { x: 40, y: -18, z: -10 }, ahead: { x: 1, z: 0 }, from: from.eye })
     for (const [k, p] of [[0, from], [1, to]] as const) { const q = between(from, to, k); for (const a of ['x', 'y', 'z'] as const) { expect(q.eye[a]).toBeCloseTo(p.eye[a], 5); expect(q.aim[a]).toBeCloseTo(p.aim[a], 5) } }

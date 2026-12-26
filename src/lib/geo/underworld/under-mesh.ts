@@ -121,6 +121,8 @@ void main() {
   else { a *= near(); c = mix( c, WARM, 0.35 * lamps() ); }
   // The floors over the platform one looks at do not lie on it like a fog.
   if ( uFocus.w > 1.0 && uFloorOn < 0.5 && k < 2.5 && ( k > 1.5 || k < 0.5 ) && vMeta.y > uFocus.z + 2.0 ) a *= 0.5;
+  // Glass one has against the nose is a haze over all the rest.
+  if ( k < 2.5 ) a *= mix( 0.12, 1.0, smoothstep( 6.0, 34.0, vD ) );
   a *= seen() * own * f * uShow;
   if ( a < 0.004 ) discard;
   gl_FragColor = vec4( c, min( a, 0.92 ) );${OUT}

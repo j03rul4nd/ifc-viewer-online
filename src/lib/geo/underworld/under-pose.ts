@@ -11,7 +11,7 @@ export const ease = (k: number): number => { const t = Math.max(0, Math.min(1, k
  * Beside a station and a little over its platforms, under the street whenever there
  * is room for it, on the side the camera already is: going down does not turn anybody round.
  */
-export function stationPose(o: { at: P; streetY: number; along: { x: number; z: number }; halfLengthM: number; from: P }): Pose {
+export function stationPose(o: { at: P; streetY: number; along: { x: number; z: number }; halfLengthM: number; from: P; /** The floor over the platforms, metres above them. */ ceilingM?: number }): Pose {
   const reach = Math.max(44, Math.min(82, o.halfLengthM * 1.05)), l = Math.hypot(o.along.x, o.along.z) || 1, ux = o.along.x / l, uz = o.along.z / l
   let best = { x: ux, z: uz }, d = -Infinity
   for (const u of [1, -1]) for (const v of [1, -1]) {
@@ -20,7 +20,9 @@ export function stationPose(o: { at: P; streetY: number; along: { x: number; z: 
     const near = x * (o.from.x - o.at.x) + z * (o.from.z - o.at.z)
     if (near > d) { d = near; best = { x, z } }
   }
-  const room = o.streetY - o.at.y, up = Math.max(3.5, Math.min(15, room - 3.5))
+  const room = o.streetY - o.at.y, high = Math.max(3.5, Math.min(15, room - 3.5))
+  // In a shallow station that is inside the hall over the platforms, looking through its floor: stay under it.
+  const c = o.ceilingM, up = c !== undefined && c > 3.4 && high > c - 1.4 && high < c + 4 ? Math.max(2.4, c - 1.4) : high
   const aim = { x: o.at.x + best.x * reach * 0.16, y: o.at.y + 1.6, z: o.at.z + best.z * reach * 0.16 }
   return { eye: { x: o.at.x + best.x * reach, y: o.at.y + up, z: o.at.z + best.z * reach }, aim }
 }

@@ -195,9 +195,14 @@ export function createUnderView(host: UnderHost): UnderView {
   }
 
   const stationOf = (id: string | null): UnderStation | null => plan?.stations.find((s) => s.id === id) ?? null
+  /** The next floor up from the platforms, if there is one before the street. */
+  const ceilingOf = (s: UnderStation): { ceilingM?: number } => {
+    const deep = s.streetZ - s.at.z, over = s.levels.map((l) => deep - l.depthM).filter((d) => d > 1.5 && d < deep - 1)
+    return over.length ? { ceilingM: Math.min(...over) } : {}
+  }
   function poseOf(s: UnderStation): Pose {
     const at = world(s.at), end = world({ x: s.at.x + s.along.x, y: s.at.y + s.along.y, z: s.at.z }), street = world({ ...s.at, z: s.streetZ })
-    return stationPose({ at, streetY: street.y, along: { x: end.x - at.x, z: end.z - at.z }, halfLengthM: s.halfLengthM, from: host.controls.getPosition(v).clone() })
+    return stationPose({ at, streetY: street.y, along: { x: end.x - at.x, z: end.z - at.z }, halfLengthM: s.halfLengthM, from: host.controls.getPosition(v).clone(), ...ceilingOf(s) })
   }
   function modelPose(): Pose | null {
     const m = host.model()
