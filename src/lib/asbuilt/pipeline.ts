@@ -42,7 +42,8 @@ export interface AsBuiltPipelineInput {
   minMatchedFraction?: number
   /**
    * Without cameras: fraction of an element's surface samples that must have one
-   * of its own cloud points nearby for it to count as observed. Default 0.1.
+   * of its own cloud points nearby for it to count as observed. Never less than
+   * `minMatchedFraction`: below that it could only be `missing`. Default 0.1.
    */
   minObservedFraction?: number
   /** Sample→own-point radius for coverage (matchedFraction). Default max(2.5τ, 0.05 m). */
@@ -163,7 +164,9 @@ export function runAsBuilt(input: AsBuiltPipelineInput): AsBuiltPipelineResult {
       matchedFraction = n > 0 ? matched / n : 0
     }
     let obs = observation.get(s.id)
-    if (obs === undefined) obs = own > 0 && matchedFraction >= minObserved ? 'observed' : 'unobserved'
+    // Without cameras nobody knows whether the rest of it was looked at, so too
+    // little to judge is `unobserved` too: one side of a wall is not a missing wall.
+    if (obs === undefined) obs = own > 0 && p95 !== null && matchedFraction >= Math.max(minObserved, minMatched) ? 'observed' : 'unobserved'
     let state: ElementState
     let dev: number | null = null
     if (obs !== 'observed') state = obs
