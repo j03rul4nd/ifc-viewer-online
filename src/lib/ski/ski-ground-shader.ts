@@ -360,16 +360,18 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 			// As wide as eleven pixels or three metres, in steps of two so that nothing swims as one comes closer.
 			float cell = exp2( ceil( log2( max( 6.0, 13.0 * mpp ) ) ) ), soft = clamp( mpp / cell * 1.6, 0.01, 0.2 );
 			float heavy = mix( 0.58, 0.86, smoothstep( 0.3, 2.5, mpp ) );
+			// A black run under dark bands, or filled with its colour, was a tarmac road up the mountain.
+			float black_ = 1.0 - smoothstep( 0.03, 0.10, dot( mark.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) );
 			if ( said.r >= most ) {
 				float band = abs( fract( ( m.x + m.y ) / cell ) - 0.5 ) * 2.0, bar = smoothstep( 0.5 - soft, 0.5 + soft, band );
-				c = mix( c, mix( mark.rgb, vec3( 0.035, 0.040, 0.050 ), bar ) * mix( 0.8, 1.05, skiLit( n, sunny ).g ), in_ * heavy );
+				c = mix( c, mix( mark.rgb, mix( vec3( 0.035, 0.040, 0.050 ), vec3( 0.80, 0.82, 0.86 ), black_ ), bar ) * mix( 0.8, 1.05, skiLit( n, sunny ).g ), in_ * heavy );
 				marked = max( edge, in_ * heavy );
 			} else if ( said.g >= most ) {
 				vec2 g = m / cell; g.x += 0.5 * mod( floor( g.y ), 2.0 );
 				float dot_ = 1.0 - smoothstep( 0.25 - soft, 0.25 + soft, length( fract( g ) - 0.5 ) );
 				c = mix( c, vec3( 0.23, 0.25, 0.28 ), dot_ * in_ * 0.75 );
 				marked = max( marked * 0.35, dot_ * in_ * 0.75 );
-			} else marked = max( marked, in_ * mix( 0.16, 0.62, smoothstep( 0.4, 3.0, mpp ) ) );
+			} else marked = max( marked, in_ * mix( 0.16, mix( 0.62, 0.26, black_ ), smoothstep( 0.4, 3.0, mpp ) ) );
 			if ( said.r < most ) c = mix( c, mark.rgb * mix( 0.8, 1.05, skiLit( n, sunny ).g ), said.g >= most ? edge * seen * 0.35 : marked );
 			else c = mix( c, mark.rgb * mix( 0.8, 1.05, skiLit( n, sunny ).g ), edge );
 		} else
