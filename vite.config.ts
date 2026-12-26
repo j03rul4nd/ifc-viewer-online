@@ -48,7 +48,7 @@ function announceViewerEngine(): import('vite').Plugin {
       order: 'post',
       handler: (html, ctx) => {
         // Vite hands over forward slashes on Windows too: path.sep never matched there.
-        if (!ctx.bundle || !/[\\/]index\.html$/.test(ctx.filename)) return html
+        if (!ctx.bundle || !/[\\/]index\.html$/.test(ctx.filename) || /[\\/]round[\\/]index\.html$/.test(ctx.filename)) return html
         const chunks = Object.values(ctx.bundle).filter((c) => c.type === 'chunk')
         const find = (test: (id: string) => boolean) => chunks.find((c) => c.moduleIds.some(test))
         const engine = find((id) => id.endsWith('/src/lib/viewer.ts'))
@@ -457,6 +457,8 @@ export default defineConfig({
         main: path.resolve(__dirname, 'index.html'),
         // The blog's own entry, without the 3D engine (src/reader-main.tsx).
         reader: path.resolve(__dirname, 'reader.html'),
+        // What the link of a round opens, without the app (src/round-link-main.ts).
+        roundLink: path.resolve(__dirname, 'round/index.html'),
         shopifyBulk: path.resolve(__dirname, 'shopify/bulk/index.html'),
       },
       onwarn(warning, defaultHandler) {

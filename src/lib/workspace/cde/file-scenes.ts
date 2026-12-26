@@ -14,6 +14,7 @@
 
 import type { CdeFile, CdeState } from './model'
 import type { SceneOverride } from '../../connections/scenes'
+import { saveText } from '../keep/keep'
 import { cleanViews, type SceneView } from '../scenes/views'
 
 /** How one file joins a scene. */
@@ -147,5 +148,5 @@ export function loadFileScenes(): FileScene[] {
 }
 
 export function saveFileScenes(scenes: FileScene[]): void {
-  try { localStorage.setItem(KEY, JSON.stringify(scenes)); dispatchEvent(new Event(SCENES_EVENT)) } catch { /* quota: kept in memory */ }
+  try { saveText(KEY, JSON.stringify(scenes)); dispatchEvent(new Event(SCENES_EVENT)) } catch { /* quota: kept in memory */ }
 }

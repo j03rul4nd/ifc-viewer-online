@@ -18,6 +18,8 @@ interface ModelInfoPanelProps {
   isFromCache:  boolean
   qualityScore?: number
   gpuBackend?:  GpuBackend
+  /** The page around it already says which file this is. */
+  named?:       boolean
 }
 
 const FM_COLOR: Record<FmTier, string> = { ready: 'var(--ok)', partial: 'var(--warn)', insufficient: 'var(--danger)' }
@@ -85,7 +87,7 @@ function Row({ label, value, sub, badge }: {
   )
 }
 
-export default function ModelInfoPanel({ modelInfo, modelId, memoryStats, isFromCache, qualityScore, gpuBackend }: ModelInfoPanelProps) {
+export default function ModelInfoPanel({ modelInfo, modelId, memoryStats, isFromCache, qualityScore, gpuBackend, named = false }: ModelInfoPanelProps) {
   const { t } = useTranslation('viewer')
   const [expanded, setExpanded] = useState(false)
   // Centred in the width an open content panel leaves free (0 when none).
@@ -127,9 +129,9 @@ export default function ModelInfoPanel({ modelInfo, modelId, memoryStats, isFrom
       >
         {/* File size badge */}
         <HealthBadge h={sizeHealth} />
-        <span className="text-[11px] font-medium truncate max-w-[140px]" title={modelInfo.fileName}>
+        {!named && <span className="text-[11px] font-medium truncate max-w-[140px]" title={modelInfo.fileName}>
           {modelInfo.fileName}
-        </span>
+        </span>}
         <span className="text-[11px] text-[var(--text-muted)] tabular-nums ml-auto shrink-0">
           {formatBytes(modelInfo.fileSize)}
         </span>

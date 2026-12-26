@@ -11,7 +11,7 @@ import { changeIssues } from '../../../../lib/workspace/issues/store'
 import { readBcf, writeBcf } from '../../../../lib/workspace/issues/bcf-file'
 import { PersonField, saveBlob, usePerson } from './shared'
 
-export function ExportBcf({ shown, all, onClose }: { shown: readonly Issue[]; all: readonly Issue[]; onClose: () => void }) {
+export function ExportBcf({ shown, all, tell, onClose }: { shown: readonly Issue[]; all: readonly Issue[]; /** As they are told to somebody else. */ tell: (l: readonly Issue[]) => Promise<readonly Issue[]>; onClose: () => void }) {
   const tt = useTeamTx(), j = useJ()
   const [ver, setVer] = useState<BcfExportVersion>('2.1')
   const [scope, setScope] = useState<'shown' | 'all'>(shown.length ? 'shown' : 'all')
@@ -19,7 +19,7 @@ export function ExportBcf({ shown, all, onClose }: { shown: readonly Issue[]; al
   const list = scope === 'shown' ? shown : all
   const go = async (): Promise<void> => {
     setState('busy')
-    try { saveBlob(`issues-${localDay()}.bcfzip`, await writeBcf(list, ver)); onClose() } catch { setState('failed') }
+    try { saveBlob(`issues-${localDay()}.bcfzip`, await writeBcf(await tell(list), ver)); onClose() } catch { setState('failed') }
   }
   return (
     <Dialog title={tt('Export BCF')} onClose={onClose}

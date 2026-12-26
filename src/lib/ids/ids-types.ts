@@ -129,7 +129,7 @@ export const IDS_REASON_CODES = [
 ] as const
 export type IdsReasonCode = (typeof IDS_REASON_CODES)[number]
 
-export interface IdsReason { code: IdsReasonCode; params?: Record<string, string | number> }
+export interface IdsReason { code: IdsReasonCode; params?: Record<string, string | number>; /** The value it has, when it is there and is not the one asked for. */ found?: string }
 
 // ── Worker protocol (v2: progress + cancellation) ─────────────────────────────
 

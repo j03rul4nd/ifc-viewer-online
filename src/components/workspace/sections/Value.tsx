@@ -8,7 +8,7 @@ import { usePaidQuery } from '../../../hooks/usePaidQuery'
 import { useTx, wsLocale } from '../i18n'
 import { planMonthlyEur } from '../gain'
 import { activity, monthsOfCost } from '../../../lib/workspace/projects/model'
-import { useProjects } from '../../../lib/workspace/projects/store'
+import { useOwnProjects } from '../../../lib/workspace/projects/store'
 import { useJ } from './projects/strings'
 
 const MONTHS = 3
@@ -25,7 +25,7 @@ export default function Value(_: SectionProps) {
   const q = usePaidQuery<ApiValue | null>(() => paidApi.value(MONTHS), null)
   const real = q.source === 'live' ? q.data : null
   // Not connected, but with projects of their own: count those, never the sample.
-  const projects = useProjects()
+  const projects = useOwnProjects()
   const counted = useMemo(() => activity(projects, monthsAgo(MONTHS)), [projects])
   const own = q.source !== 'live' && q.source !== 'loading' && projects.some((p) => p.deliveries.length > 0) ? counted : null
   // Nobody pays for months before they started.

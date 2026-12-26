@@ -5,7 +5,7 @@
 import type { Issue } from '../issues/model'
 import type { WorkItem } from '../work/model'
 import type { GateEvent } from './gate'
-import type { Project } from './model'
+import { previous, type Project } from './model'
 
 export type ActivityKind = 'delivery' | 'published' | 'withdrawn' | 'issue' | 'issue-resolved' | 'task' | 'task-done' | 'approved' | 'changes'
 export interface Activity {
@@ -32,8 +32,8 @@ const SAME_MS = 60_000
 export function recentActivity(src: { projects: readonly Project[]; log: readonly GateEvent[]; issues: readonly Issue[]; work: readonly WorkItem[] }, max = 8): Activity[] {
   const name = new Map(src.projects.map((p) => [p.id, p.name])), out: Activity[] = []
   const one = { by: '', count: 1 }
-  for (const p of src.projects) p.deliveries.forEach((d, i) => {
-    const before = p.deliveries[i - 1]
+  for (const p of src.projects) p.deliveries.forEach((d) => {
+    const before = previous(p, d.id)
     out.push({ ...one, kind: 'delivery', at: d.at, project: p.name, label: d.label, score: d.score, to: `projects/${p.id}`, ...(before && before.checkKey === d.checkKey ? { change: d.score - before.score } : {}) })
   })
   for (const e of src.log) if ((e.type === 'published' || e.type === 'withdrawn') && e.projectId && name.has(e.projectId)) {

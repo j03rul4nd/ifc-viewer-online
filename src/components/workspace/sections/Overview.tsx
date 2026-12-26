@@ -5,7 +5,7 @@ import { loadPages } from '../../../lib/client-pages/config'
 import { PAID_FEATURES, PLANS, type PaidFeatureId } from '../../../lib/pricing/catalog'
 import { creditsLeftRatio, SAMPLE_TODAY, type WorkspaceData } from '../sample-data'
 import type { SectionProps } from '../registry'
-import { Panel, Head, SectionLabel, Primary, Quiet, Banner } from '../ui'
+import { Panel, Head, SectionLabel, Primary, Quiet, Skeleton, Banner } from '../ui'
 import { valueSoFar, daysSinceActivity, runsLeft, readPlanWelcome, clearPlanWelcome, DORMANT_AFTER_DAYS } from '../retention'
 import { ProjectList } from './Projects'
 import { useTx, rich, wsLocale, type Tx } from '../i18n'
@@ -13,8 +13,12 @@ import { useAccess, type PersonaId } from '../roles'
 import DeliveryStatus from './DeliveryStatus'
 import RealActivity from './RealActivity'
 import type { SectionId } from '../registry'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { useRoundOn } from './round/on'
+import { readDemo } from '../demo/flow'
 import { setupProgress, SETUP_EVENTS, type SetupProgress } from '../../../lib/workspace/setup-progress'
+
+const TodayPage = lazy(() => import('./round/TodayPage'))
 
 export const featureName = (id: PaidFeatureId, tx: Tx = (s) => s) => tx(PAID_FEATURES.find((f) => f.id === id)?.title ?? id)
 
@@ -86,7 +90,8 @@ function useSetupProgress(): SetupProgress {
   return p
 }
 
-function SetupChecklist({ actions, plan }: Pick<SectionProps, 'actions'> & { plan: WorkspaceData['account']['plan'] }) {
+/** quiet: the main action of the page is another one. */
+export function SetupChecklist({ actions, plan, quiet = false }: Pick<SectionProps, 'actions'> & { plan: WorkspaceData['account']['plan']; quiet?: boolean }) {
   const tx = useTx()
   const p = useSetupProgress()
   const { scenes } = useScenes(false)
@@ -120,13 +125,13 @@ function SetupChecklist({ actions, plan }: Pick<SectionProps, 'actions'> & { pla
               <p className={`text-[14px] font-medium ${st.done ? 'text-[var(--text-dim)] line-through' : ''}`}>{st.title}</p>
               <p className="mt-0.5 text-[13px] text-[var(--text-dim)] max-w-[68ch]">{st.body}</p>
             </div>
-            {!st.done && (i === firstOpen ? <Primary onClick={st.run} className="shrink-0">{st.action}</Primary> : <Quiet onClick={st.run} className="shrink-0">{st.action}</Quiet>)}
+            {!st.done && (i === firstOpen && !quiet ? <Primary onClick={st.run} className="shrink-0">{st.action}</Primary> : <Quiet onClick={st.run} className="shrink-0">{st.action}</Quiet>)}
           </li>
         ))}
       </ol>
       {later.length > 0 && (
         <details className="mt-4 group">
-          <summary className="list-none cursor-pointer inline-flex items-center gap-1.5 min-h-[32px] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)]"><ChevronRight aria-hidden size={14} className="transition-transform group-open:rotate-90" />{tx('When you need it')}</summary>
+          <summary className="list-none cursor-pointer inline-flex items-center gap-1.5 min-h-[var(--tap,32px)] sm:min-h-[32px] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)]"><ChevronRight aria-hidden size={14} className="transition-transform group-open:rotate-90" />{tx('When you need it')}</summary>
           <ul className="mt-1 divide-y divide-[var(--border)]">
             {later.map((st) => (
               <li key={st.title} className="flex flex-wrap items-center gap-3 py-3">
@@ -202,16 +207,47 @@ function RecentActivity({ data }: { data: WorkspaceData }) {
   )
 }
 
+/** The guided demo is running: only then do the samples show with the round on. */
+export const inDemo = (): boolean => typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null
+
+export function RunningJobs({ data }: { data: WorkspaceData }) {
+  const tx = useTx(), running = data.jobs.filter((j) => j.status === 'running')
+  if (!running.length) return null
+  return (
+    <section aria-labelledby="running" className="mt-8" data-tour="running">
+      <SectionLabel id="running">{tx("Running")}</SectionLabel>
+      <Panel className="divide-y divide-[var(--border)]">
+        {running.map((j) => (
+          <div key={j.id} className="px-4 py-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+              <p className="text-[14px] font-medium">{featureName(j.feature, tx)}</p>
+              {j.progress && <p className="text-[13px] tabular-nums text-[var(--text-dim)]">{j.progress.step} · {j.progress.pct}%</p>}
+            </div>
+            <p className="mt-0.5 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{j.file}</p>
+            {j.progress && (
+              <div className="mt-2 h-1.5 rounded-full bg-[var(--surface-2)] overflow-hidden" role="progressbar" aria-label={`${featureName(j.feature, tx)} progress`} aria-valuenow={j.progress.pct} aria-valuemin={0} aria-valuemax={100}>
+                <div className="h-full bg-[var(--text-dim)]" style={{ width: `${j.progress.pct}%` }} />
+              </div>
+            )}
+          </div>
+        ))}
+      </Panel>
+    </section>
+  )
+}
+
 export default function Overview({ data, actions }: SectionProps) {
   const tx = useTx()
-  const { can } = useAccess()
-  const plan = data.account.plan === 'team' ? 'Project' : 'Pro'
+  const { can } = useAccess(), today = useRoundOn()
   const [welcome, setWelcome] = useState(() => readPlanWelcome() !== null)
   const dismissWelcome = () => { clearPlanWelcome(); setWelcome(false) }
+  // The guided demo tells its story with the sample account.
+  if (today && !inDemo()) return <Suspense fallback={<Skeleton rows={4} />}><TodayPage data={data} actions={actions} /></Suspense>
+  const plan = data.account.plan === 'team' ? 'Project' : 'Pro'
   if (data.projects.length === 0 && data.jobs.length === 0) {
     return (
       <>
-        <Head title={tx("Your workspace")} sub={[data.account.org, tx(plan)].filter(Boolean).join(' · ')} />
+        <Head title={today ? tx("Today") : tx("Your workspace")} sub={[data.account.org, tx(plan)].filter(Boolean).join(' · ')} />
         {/* Tasks and lists come before any file: what is due shows from the first day. */}
         <NextSteps data={data} actions={actions} quiet />
         <SetupChecklist actions={actions} plan={data.account.plan} />
@@ -220,12 +256,11 @@ export default function Overview({ data, actions }: SectionProps) {
   }
 
   const items = attentionItems(data, actions, tx)
-  const running = data.jobs.filter((j) => j.status === 'running')
   // Sample data is frozen in time; real workspaces count from today.
   const quiet = daysSinceActivity(data, data.own ? new Date().toISOString().slice(0, 10) : SAMPLE_TODAY)
   return (
     <>
-      <Head title={tx("Overview")} sub={[data.account.org, tx(plan)].filter(Boolean).join(' · ')} action={can('version.upload') ? <>
+      <Head title={today ? tx("Today") : tx("Overview")} sub={[data.account.org, tx(plan)].filter(Boolean).join(' · ')} action={can('version.upload') ? <>
         <Quiet onClick={actions.newJob}>{tx("Run a cloud job")}</Quiet>
         <Primary onClick={() => actions.go('files')}>{tx("Add files")}</Primary>
       </> : undefined} />
@@ -242,27 +277,7 @@ export default function Overview({ data, actions }: SectionProps) {
         <ProjectList projects={data.projects} onOpen={actions.openProject} />
       </div>
 
-      {running.length > 0 && (
-        <section aria-labelledby="running" className="mt-8" data-tour="running">
-          <SectionLabel id="running">{tx("Running")}</SectionLabel>
-          <Panel className="divide-y divide-[var(--border)]">
-            {running.map((j) => (
-              <div key={j.id} className="px-4 py-3">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-                  <p className="text-[14px] font-medium">{featureName(j.feature, tx)}</p>
-                  {j.progress && <p className="text-[13px] tabular-nums text-[var(--text-dim)]">{j.progress.step} · {j.progress.pct}%</p>}
-                </div>
-                <p className="mt-0.5 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{j.file}</p>
-                {j.progress && (
-                  <div className="mt-2 h-1.5 rounded-full bg-[var(--surface-2)] overflow-hidden" role="progressbar" aria-label={`${featureName(j.feature, tx)} progress`} aria-valuenow={j.progress.pct} aria-valuemin={0} aria-valuemax={100}>
-                    <div className="h-full bg-[var(--text-dim)]" style={{ width: `${j.progress.pct}%` }} />
-                  </div>
-                )}
-              </div>
-            ))}
-          </Panel>
-        </section>
-      )}
+      <RunningJobs data={data} />
       {data.own ? <RealActivity /> : <RecentActivity data={data} />}
     </>
   )

@@ -1,0 +1,42 @@
+// "What changed since the version before, and what of what was decided still
+// holds?" The numbers were in four places: here they are together. Pure. What
+// nobody could tell is counted apart, and never as something that went well.
+
+import { clashCheck, isOpen, originStream, wordsOf, type Issue } from '../issues/model'
+import { streamOf } from '../projects/model'
+import type { ClashRun } from '../round-clash/types'
+import type { ReviewInput } from './review'
+
+export type Fate = 'still' | 'fixed' | 'gone' | 'unknown'
+export interface OldIssue { issue: Issue; is: Fate; /** Of what it was about, how many are left. */ left?: number; of?: number; /** Its person said it was done. */ claimed: boolean }
+export interface Since {
+  /** Null when there was no search with the version before: nothing is new or gone then. */
+  clashes: { new: number; same: number; unknown: number; went: Array<{ clash: ClashRun['clashes'][number]; is: 'resolved' | 'gone' }>; lost: number } | null
+  /** The ones given to somebody before this version came. */
+  issues: OldIssue[]
+}
+
+/** `before`: the search `trend` was compared with, whole. */
+export function sinceOf(i: ReviewInput, before: ClashRun | null): Since {
+  const { project: p, delivery: d, round, trend: t } = i, stream = streamOf(d)
+  const own = before?.sides.findIndex((s) => s.stream === stream) ?? -1
+  const old = t?.fromId && before ? t.before.flatMap((x) => { const c = before.clashes[x.i]; return c && (own < 0 || c.a.d === own || c.b.d === own) ? [{ clash: c, is: x.state }] : [] }) : null
+  const now = (s: string): number => t!.now.filter((x) => x.state === s).length
+  const clashes: Since['clashes'] = old ? { new: now('new'), same: now('same'), unknown: now('unknown'), went: old.flatMap((x) => (x.is === 'unknown' ? [] : [{ clash: x.clash, is: x.is }])), lost: old.filter((x) => x.is === 'unknown').length } : null
+
+  const issues = i.issues.flatMap((x): OldIssue[] => {
+    if (x.projectId !== p.id || !isOpen(x) || !wordsOf(x, p).some((y) => y.id === d.id)) return []
+    // Made in this version, or with these very files: it has nothing to say about it.
+    if (x.origin ? x.origin.deliveryId === d.id || originStream(x.origin, p) !== stream : x.clash?.versions ? x.clash.versions[stream] === d.id : x.created >= d.at) return []
+    const claimed = x.said?.[x.said.length - 1]?.what === 'done'
+    if (x.clash && !x.origin) {
+      const c = clashCheck(x, p, (id) => (id === d.id ? round : null))
+      return [{ issue: x, claimed, ...(c && 'left' in c ? { is: c.state, left: c.left, of: c.of } : { is: c?.state === 'gone' ? 'gone' : 'unknown' }) }]
+    }
+    const q = round.proposals.find((y) => y.guid === x.guid && !y.clash)
+    if (q) return [{ issue: x, claimed, is: q.suggest === 'resolve' ? 'fixed' : q.suggest === 'reopen' ? 'still' : q.gone && q.gone === q.of ? 'gone' : 'unknown' }]
+    // Nothing is proposed about one that still fails; with other rules nobody knows.
+    return [{ issue: x, claimed, is: x.origin && x.origin.checkKey === d.checkKey && !round.model.failure ? 'still' : 'unknown' }]
+  })
+  return { clashes, issues }
+}

@@ -22,6 +22,7 @@ import { tasksCsv } from '../../../lib/workspace/work/csv'
 import { useProjects } from '../../../lib/workspace/projects/store'
 import { saveBlob } from './issues/shared'
 import { useJ } from './projects/strings'
+import { useRoundOn } from './round/on'
 
 const BASE = `${import.meta.env.BASE_URL ?? '/'}workspace/work`
 const VIEW_KEY = 'ifc:workspace-work-view'
@@ -183,6 +184,8 @@ function Board({ rows, work }: { rows: WorkItem[]; work: WorkStore }) {
   const projects = useProjects()
   const tx = useTx()
   const [drag, setDrag] = useState<number | null>(null)
+  // A file dropped on a column is a new version, not a card.
+  const round = useRoundOn()
   const [over, setOver] = useState<WorkState | null>(null)
   return (
     <div className="flex gap-4 overflow-x-auto snap-x pb-2 lg:grid lg:grid-cols-4">
@@ -191,7 +194,7 @@ function Board({ rows, work }: { rows: WorkItem[]; work: WorkStore }) {
         return (
           <section key={s} aria-label={stateText(tx, s)} className="shrink-0 w-[270px] lg:w-auto snap-start min-w-0"
             onDragOver={(e) => { if (drag) { e.preventDefault(); setOver(s) } }} onDragLeave={() => setOver((o) => (o === s ? null : o))}
-            onDrop={(e) => { e.preventDefault(); if (drag) work.commit((x) => setState(x, drag, s, work.me)); setDrag(null); setOver(null) }}>
+            onDrop={(e) => { if (round && !drag) return; e.preventDefault(); if (drag) work.commit((x) => setState(x, drag, s, work.me)); setDrag(null); setOver(null) }}>
             <h2 className="flex items-center gap-2 pb-2 border-b border-[var(--border)] text-[13px] font-medium"><StateIcon item={{ state: s, kind: 'task' }} size={15} />{stateText(tx, s)}<span className="tabular-nums font-normal text-[var(--text-dim)]">{col.length || ''}</span></h2>
             <ul className={`mt-2 min-h-[120px] space-y-2 rounded-[8px] ${over === s ? 'outline outline-2 outline-dashed outline-[var(--accent)]' : ''}`}>
               {col.map((i) => (

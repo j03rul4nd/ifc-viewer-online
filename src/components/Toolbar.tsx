@@ -94,6 +94,10 @@ interface ToolbarProps {
    * Check, View, Tools, Capture, Share, help, account and language are gone.
    */
   variant?: 'full' | 'compact'
+  /** False where the page has no place for the tree (an embed without it): its button would do nothing. */
+  hasTree?: boolean
+  /** The page around it already says which file this is (the workspace): our name and the file's are not said again. */
+  named?: boolean
   /** The compact bar's tools. */
   tools?: ReadonlyArray<'validate' | 'measure'>
 }
@@ -262,7 +266,7 @@ function scoreColor(score: number): string {
 export default function Toolbar({
   compact = false, canSuggest = false, fileName, elementCount, loadingState, canIsolate,
   viewerApiRef, onReset, onIsolate, onUpload, onOpenDemoGallery, onOpenAddData, onOpenSceneFile, onOpenExportModal, onOpenEmbed, onOpenScene, onOpenIds, onOpenCompare, onOpenHelp, onOpenSearch,
-  variant = 'full', tools = ['validate', 'measure'],
+  variant = 'full', tools = ['validate', 'measure'], hasTree = true, named = false,
 }: ToolbarProps) {
   const { t, i18n } = useTranslation('toolbar')
   const { t: tCommon } = useTranslation('common')
@@ -678,7 +682,7 @@ export default function Toolbar({
 
       {/* ── Identity + model context ───────────────────────────────────────── */}
       <div className="flex items-center gap-2 min-w-0 shrink overflow-hidden max-md:hidden">
-        <Icons.Logo size={18} className="shrink-0" />
+        {!named && <><Icons.Logo size={18} className="shrink-0" />
         {/* Name on phones without a model and on wide screens; with a model the
             phone shows the file name instead (status lives in the dot). Below
             2xl the open file wins over our own name: both do not fit, and they
@@ -701,13 +705,13 @@ export default function Toolbar({
               · {elementCount.toLocaleString()}
             </span>
           )}
-        </div>
+        </div></>}
         {/* Background loads: "Loading 3 models · 68%" — opens the Loading
             Center. Renders nothing while nothing is loading. */}
         <div className="hidden md:flex min-w-0"><LoadingIndicator variant="toolbar" /></div>
       </div>
 
-      <ZoneDivider className="hidden md:block" />
+      {!named && <ZoneDivider className="hidden md:block" />}
 
       {/* ── Bring data in: Open ▾ (split) · + Add data ─────────────────────────
           Open is the IFC door: one click to the IFC review. Its caret adds
@@ -822,8 +826,8 @@ export default function Toolbar({
           dot={viewActive} disabled={!content.any} align="right"
         >
           <MenuLabel>{t('menu.navigate')}</MenuLabel>
-          <MenuItem icon={TreeSVG} label={t('tree')} active={treeVisible} disabled={content.models === 0}
-            onClick={() => { setTreeVisible(!treeVisible); setOpenMenu(null) }} />
+          {hasTree && <MenuItem icon={TreeSVG} label={t('tree')} active={treeVisible} disabled={content.models === 0}
+            onClick={() => { setTreeVisible(!treeVisible); setOpenMenu(null) }} />}
           {dualStatus.canSplit && (
             <MenuItem icon={SplitSVG} label={tViewer('dualScreen.menu')} active={dualStatus.active}
               onClick={() => {

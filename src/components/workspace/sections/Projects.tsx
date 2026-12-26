@@ -2,14 +2,14 @@
 // deliveries, jobs, certificates and settings. A project has its own URL,
 // /workspace/projects/<id>, so a coordinator can send a colleague straight to it.
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import type { SampleProject } from '../sample-data'
 import type { SectionProps } from '../registry'
 import {
   Panel, Head, Primary, Quiet, Danger, Empty, DataList, Sparkline, Tabs, Dialog, Field, Toggle,
   SettingGroup, SettingRow, scoreColor, fmtInt, inputClass, notifyNav, Banner,
 } from '../ui'
-import { featureName } from './Overview'
+import { featureName, inDemo } from './Overview'
 import { useTx } from '../i18n'
 import VersionCompare from './pro/VersionCompare'
 import ClientLinks from './pro/ClientLinks'
@@ -19,6 +19,16 @@ import { BackupBar, NewProject, RealDetail, RealList } from './projects/RealProj
 import { useProjects } from '../../../lib/workspace/projects/store'
 import { useJ } from './projects/strings'
 import { shortDay } from '../dates'
+import { Skeleton } from '../ui'
+import { useRoundOn } from './round/on'
+import { roundFromPath } from './round/view'
+import { compareFromPath } from './round/history/place'
+import { useExampleRun } from './round/example-run'
+
+const RoundPage = lazy(() => import('./round/RoundPage'))
+const ComparePage = lazy(() => import('./round/history/ComparePage'))
+const FirstTime = lazy(() => import('./round/FirstTime'))
+const NewVersion = lazy(() => import('./round/NewVersion'))
 
 
 const PROFILES = ['Health Score only', 'ISO 19650 basics', 'IDS CatSalut', 'EIR Ajuntament de Sabadell 2026']
@@ -26,7 +36,7 @@ const BASE = `${import.meta.env.BASE_URL ?? '/'}workspace/projects`
 
 function projectFromPath(): string | null {
   if (typeof location === 'undefined') return null
-  return location.pathname.split('/workspace/projects/')[1]?.split('/')[0] || null
+  return location.pathname.split('/workspace/projects/')[1]?.split('/')[0] || ((roundFromPath(location.pathname) ?? compareFromPath(location.pathname))?.projectId ?? null)
 }
 
 function Delta({ project }: { project: SampleProject }) {
@@ -194,17 +204,22 @@ export default function Projects(props: SectionProps) {
   const { data } = props
   const [open, setOpenState] = useState<string | null>(projectFromPath)
   const [newOpen, setNewOpen] = useState(false)
+  // /workspace/projects/<id>/round/<delivery>
+  const rounds = useRoundOn()
+  const [round, setRound] = useState(() => (typeof location === 'undefined' ? null : roundFromPath(location.pathname)))
+  // /workspace/round/<id>/compare?from=&to=
+  const [comparing, setComparing] = useState(() => (typeof location === 'undefined' ? null : compareFromPath(location.pathname)))
   // Kept here: restoring into an empty browser swaps the samples for the list, and its bar with them.
   const [restored, setRestored] = useState<string | null>(null)
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<Sort>('recent')
   const setOpen = useCallback((id: string | null) => {
-    setOpenState(id)
+    setOpenState(id); setRound(null); setComparing(null)
     const url = id ? `${BASE}/${id}` : BASE
     if (typeof history !== 'undefined' && location.pathname !== url) { history.pushState(null, '', url); notifyNav() }
   }, [])
   useEffect(() => {
-    const onPop = () => setOpenState(projectFromPath())
+    const onPop = () => { setOpenState(projectFromPath()); setRound(roundFromPath(location.pathname)); setComparing(compareFromPath(location.pathname)) }
     addEventListener('popstate', onPop)
     return () => removeEventListener('popstate', onPop)
   }, [])
@@ -216,11 +231,23 @@ export default function Projects(props: SectionProps) {
   }, [data.projects, q, sort])
 
   const j = useJ()
-  const real = useProjects()
+  const real = useProjects(), making = useExampleRun().state === 'working'
   const dialog = newOpen && <NewProject onClose={() => setNewOpen(false)} onCreated={(id) => { setNewOpen(false); setOpen(id) }} />
 
   // The user's own projects first; the sample ones only until there is one.
   const mine = real.find((p) => p.id === open)
+  if (rounds && round) return <Suspense fallback={<Skeleton rows={4} />}><RoundPage key={round.deliveryId} project={mine} deliveryId={round.deliveryId} /></Suspense>
+  if (rounds && comparing) return <Suspense fallback={<Skeleton rows={4} />}><ComparePage project={mine} /></Suspense>
+  const start = (label: string) => (rounds ? <><Quiet onClick={() => setNewOpen(true)}>{label}</Quiet><Suspense fallback={null}><NewVersion /></Suspense></> : <Primary onClick={() => setNewOpen(true)}>{label}</Primary>)
+  // The first day, and while the example is being made. Samples are only for the guided demo.
+  if (rounds && !open && (making || !real.length) && !inDemo()) return (
+    <>
+      <Head title={tx("Projects")} action={making ? undefined : <Quiet onClick={() => setNewOpen(true)}>{tx("New project")}</Quiet>} />
+      <Suspense fallback={<Skeleton rows={3} />}><FirstTime /></Suspense>
+      {!making && <BackupBar restoreOnly note={restored} onNote={setRestored} />}
+      {dialog}
+    </>
+  )
   if (mine) return <RealDetail key={mine.id} project={mine} onBack={() => setOpen(null)} />
   const project = data.projects.find((p) => p.id === open)
   if (project) return <><SampleDetail {...props} project={project} onBack={() => setOpen(null)} onNew={() => setNewOpen(true)} />{dialog}</>
@@ -228,9 +255,9 @@ export default function Projects(props: SectionProps) {
   return (
     <>
       <Head title={tx("Projects")} sub={tx("Each delivery keeps its Health Score, so you can see whether a model got better or worse — and prove it.")}
-        action={data.projects.length > 0 ? <Primary onClick={() => setNewOpen(true)}>{tx("New project")}</Primary> : undefined} />
+        action={data.projects.length > 0 ? start(tx("New project")) : undefined} />
       {data.projects.length === 0 ? (
-        <Empty title={tx("No projects yet")} body={tx("A project groups the deliveries of one model. Upload the first one and every later version is compared against it automatically.")} action={<Primary onClick={() => setNewOpen(true)}>{tx("Create a project")}</Primary>} />
+        <Empty title={tx("No projects yet")} body={tx("A project groups the deliveries of one model. Upload the first one and every later version is compared against it automatically.")} action={start(tx("Create a project"))} />
       ) : (
         <>
           <Banner tone="info" title={j('Sample projects')}>{j('Create your own and these go away. Yours stay on this device: models are checked in your browser and not uploaded.')}</Banner>

@@ -25,7 +25,7 @@ export default function LocalData() {
   return (
     <SettingGroup title={j('In this browser')}>
       <SettingRow title={j('What this browser keeps')} detail={<span role="status">{note ?? (d.any ? held : j('Nothing of yours yet.'))}</span>}>
-        {(d.projects > 0 || d.issues > 0) && <Quiet onClick={() => void downloadBackup()}>{j('Back up projects')}</Quiet>}
+        {(d.projects > 0 || d.issues > 0) && <Quiet onClick={() => void downloadBackup(j).then(setNote)}>{j('Back up projects')}</Quiet>}
         {d.any && <FullBackup onNote={setNote} />}
       </SettingRow>
       {d.any && (

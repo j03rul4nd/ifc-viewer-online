@@ -8,7 +8,7 @@ import { SAMPLE_API_AUDIT, SAMPLE_STANDARD, SAMPLE_VERSIONS } from '../api-sampl
 import { useTx } from '../i18n'
 import { auditCsv } from './audit-csv'
 import RealGate from './quality/RealGate'
-import { useProjects } from '../../../lib/workspace/projects/store'
+import { useOwnProjects } from '../../../lib/workspace/projects/store'
 
 const STATES: Record<ApiVersion['state'], [string, string]> = {
   wip: ['Work in progress', 'var(--text-faint)'], shared: ['Shared', 'var(--info)'],
@@ -29,7 +29,7 @@ export default function Quality(_: SectionProps) {
   const standard = usePaidQuery(() => paidApi.standard(), SAMPLE_STANDARD)
   const audit = usePaidQuery(() => paidApi.audit(), SAMPLE_API_AUDIT)
   const live = versions.source === 'live'
-  const own = useProjects()
+  const own = useOwnProjects()
   const [std, setStd] = useState(standard.data.standard)
   const [msg, setMsg] = useState<{ tone: 'ok' | 'danger'; text: string } | null>(null)
   useEffect(() => setStd(standard.data.standard), [standard.data])

@@ -28,6 +28,16 @@ export interface Tour {
   steps: TourStep[]
 }
 
+/** The first screen with the round on: another screen, and none of the anchors of the one of always but the button. */
+export const TODAY_TOUR: Tour = {
+  id: 'overview', section: 'overview', title: 'Your workspace', summary: 'Where to look first, and how to begin.',
+  steps: [
+    { target: 'today-list', title: 'What waits for you', body: 'The most urgent goes first, and each line says why. The button takes you to the exact place.' },
+    { target: 'today-checked', title: 'What was looked at', body: 'When and what was looked at to say so. If something could not be known, it says so here.' },
+    { target: 'page-action', title: 'Bring the next version', body: 'Drop its file here or on any page. It is compared with the one before, and what is new to decide shows in this list.' },
+  ],
+}
+
 export const TOURS: Tour[] = [
   {
     id: 'overview', section: 'overview', title: 'Your workspace', summary: 'Where to look first, and how to begin.',

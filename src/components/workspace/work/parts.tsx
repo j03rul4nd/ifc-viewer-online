@@ -53,7 +53,7 @@ export function QuickAdd({ work, links = [], projectId, placeholder, onAdded, in
       <div className="flex gap-2">
         <input ref={inputRef} value={line} onChange={(e) => setLine(e.target.value)} aria-label={tx('New task')} placeholder={placeholder ?? tx('New task')} className={`${inputClass} flex-1 min-w-0`} data-testid="quick-add" />
         <button type="submit" disabled={!q.title} aria-label={tx('Add task')} title={tx('Add task')}
-          className="shrink-0 w-[38px] h-[38px] sm:w-[34px] sm:h-[34px] grid place-items-center rounded-[8px] border border-[var(--border-control)] text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><Plus aria-hidden size={17} /></button>
+          className="shrink-0 w-[var(--tap,38px)] h-[var(--tap,38px)] sm:w-[34px] sm:h-[34px] grid place-items-center rounded-[8px] border border-[var(--border-control)] text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><Plus aria-hidden size={17} /></button>
       </div>
       <div className="mt-1.5 min-h-[18px] flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[var(--text-dim)]" aria-live="polite">
         {said ? <>

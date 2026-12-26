@@ -147,7 +147,8 @@ export function FilesView({ store, empty = false, samples = !empty, go }: { stor
     return () => removeEventListener(FILES_EVENT, on)
   }, [store])
 
-  const commit = useCallback((next: CdeState) => { setState(next); void store.save(next) }, [store])
+  // Made from what this screen shows: what somebody else kept meanwhile is joined to it, never written over.
+  const commit = useCallback((next: CdeState) => { setState(next); void store.save(next, state ?? undefined).then((saved) => { if (saved !== next) setState((s) => (s === next ? saved : s)) }) }, [store, state])
   const work = useWork({ sample: samples })
   const { scenes, save: saveScene } = useScenes(samples)
   const [draft, setDraft] = useState<FileScene | null>(null)

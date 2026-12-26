@@ -12,6 +12,8 @@ export interface SnapshotJob {
   fileName: string
   buffer: ArrayBuffer | Uint8Array
   geometry?: boolean
+  /** SnapshotMeta.exact */
+  exact?: boolean
 }
 
 export function snapshotIfc(
@@ -50,7 +52,7 @@ export function snapshotIfc(
     arm()
     const msg: SnapshotInMsg = {
       type: 'snapshot', id, buffer,
-      meta: { id: crypto.randomUUID(), fileName: job.fileName, sourceBytes: buffer.byteLength, geometry: job.geometry !== false },
+      meta: { id: crypto.randomUUID(), fileName: job.fileName, sourceBytes: buffer.byteLength, geometry: job.geometry !== false, ...(job.exact ? { exact: true } : {}) },
     }
     worker.postMessage(msg, [buffer])
   })

@@ -5,10 +5,12 @@ import { Dot, Field, inputClass } from '../../ui'
 import { wsLocale } from '../../i18n'
 import type { TeamTx } from '../team/i18n'
 import { useJ } from '../projects/strings'
-import { latest, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
+import type { Project, StoredIssue } from '../../../../lib/workspace/projects/model'
 import { getFindings } from '../../../../lib/workspace/projects/store'
+import { isRoundOn } from '../../../../lib/workspace/round/flag'
+import type { Round } from '../../../../lib/workspace/round/types'
 import { loadPerson, savePerson } from '../../../../lib/workspace/projects/gate'
-import { checkAgainst, isOverdue, localDay, PRIORITIES, type Check, type Issue, type Priority, type Status } from '../../../../lib/workspace/issues/model'
+import { checksOf, isOverdue, localDay, PRIORITIES, wordsOf, type Check, type Issue, type Priority, type Status } from '../../../../lib/workspace/issues/model'
 
 export const STATUS_COLOR: Record<Status, string> = { open: 'var(--warn)', in_progress: 'var(--text)', resolved: 'var(--ok)', closed: 'var(--text-faint)' }
 export const statusText = (tt: TeamTx, s: Status): string => ({ open: tt('Open'), in_progress: tt('In progress'), resolved: tt('Resolved'), closed: tt('Closed') })[s]
@@ -58,35 +60,27 @@ export function PersonField({ me, setMe }: { me: string; setMe: (s: string) => v
   return <Field label={j('Your name')}><input className={inputClass} value={me} maxLength={120} autoComplete="name" onChange={(e) => setMe(e.target.value)} /></Field>
 }
 
-/** What the newest delivery of each project says about the issues made from its rules. */
+/** What the newest version of its discipline says about each issue made from a rule. */
 export function useChecks(issues: readonly Issue[], projects: readonly Project[]): ReadonlyMap<string, Check> {
-  const [stored, setStored] = useState<Record<string, StoredIssue[] | null>>({})
-  const need = useMemo(() => {
-    const used = new Set(issues.flatMap((i) => (i.origin && i.projectId ? [i.projectId] : [])))
-    return projects.flatMap((p) => (used.has(p.id) && latest(p) ? [latest(p)!.id] : []))
-  }, [issues, projects])
-  const key = need.join()
+  const [stored, setStored] = useState<Record<string, StoredIssue[] | null>>({}), [rounds, setRounds] = useState<Record<string, Round | null>>()
+  const key = useMemo(() => { const by = new Map(projects.map((p) => [p.id, p])); return [...new Set(issues.flatMap((i) => wordsOf(i, by.get(i.projectId ?? '')).map((d) => d.id)))].sort().join() }, [issues, projects])
   useEffect(() => {
     let live = true
-    void Promise.all(key.split(',').filter(Boolean).map(async (id) => [id, await getFindings(id)] as const)).then((all) => { if (live) setStored(Object.fromEntries(all)) })
+    const ids = key.split(',').filter(Boolean)
+    void Promise.all([
+      Promise.all(ids.map(async (id) => [id, await getFindings(id)] as const)),
+      isRoundOn() ? import('../../../../lib/workspace/round/store').then(({ getRound }) => Promise.all(ids.map(async (id) => [id, await getRound(id).catch(() => null)] as const))) : undefined,
+    ]).then(([all, made]) => { if (live) { setRounds(made && Object.fromEntries(made)); setStored(Object.fromEntries(all)) } })
     return () => { live = false }
   }, [key])
-  return useMemo(() => {
-    const out = new Map<string, Check>()
-    for (const i of issues) {
-      const p = projects.find((x) => x.id === i.projectId), d = p && latest(p)
-      const c = d && d.id in stored ? checkAgainst(i, p, stored[d.id]) : null
-      if (c) out.set(i.guid, c)
-    }
-    return out
-  }, [issues, projects, stored])
+  return useMemo(() => checksOf(issues, projects, stored, rounds), [issues, projects, stored, rounds])
 }
 
 export function CheckLine({ c }: { c: Check }) {
   const j = useJ()
   if (c.state === 'fixed') return <span className="text-[var(--ok)]">{j('Fixed in {{label}}', { label: c.label })}</span>
   if (c.state === 'still') return <span className="text-[var(--text-dim)]">{j('Still failing in {{label}}: {{left}} of {{of}}', { label: c.label, left: c.left, of: c.of })}</span>
-  return <span className="text-[var(--text-faint)]">{c.state === 'other-check' ? j('{{label}} was checked with other requirements', { label: c.label }) : j('{{label}} cannot say whether it is fixed', { label: c.label })}</span>
+  return <span className="text-[var(--text-faint)]">{c.state === 'gone' ? j('Its elements are not in {{label}} any more', { label: c.label }) : c.state === 'other-check' ? j('{{label}} was checked with other requirements', { label: c.label }) : j('{{label}} cannot say whether it is fixed', { label: c.label })}</span>
 }
 
 export function saveBlob(name: string, blob: Blob): void {

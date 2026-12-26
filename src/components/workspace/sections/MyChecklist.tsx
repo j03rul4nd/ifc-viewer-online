@@ -57,6 +57,12 @@ export function useChecklists() {
   return { ...state, setLists, setGoals }
 }
 
+/** The same place under another address: the way back does not stop at the old one. */
+export function replaceWorkspace(path: string) {
+  history.replaceState(null, '', `${import.meta.env.BASE_URL ?? '/'}workspace/${path}`)
+  dispatchEvent(new PopStateEvent('popstate'))
+  dispatchEvent(new Event('workspace:navigate'))
+}
 export function openWorkspace(path: string) {
   const url = `${import.meta.env.BASE_URL ?? '/'}workspace/${path}`
   if (typeof history === 'undefined') return

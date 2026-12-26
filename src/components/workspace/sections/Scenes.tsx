@@ -91,9 +91,9 @@ export default function Scenes({ actions, data }: SectionProps) {
     const [next, ids] = addPaths(state, null, ok.map((f) => ({ path: f.name, size: f.size })), ME)
     try {
       await Promise.all(ids.map((id, i) => localCdeStore.putBlob(id, ok[i])))
-      await localCdeStore.save(next)
-      setCde(next)
-      make(ok[0].name.replace(/\.[^.]+$/, ''), ids, next)
+      const saved = await localCdeStore.save(next, state)
+      setCde(saved)
+      make(ok[0].name.replace(/\.[^.]+$/, ''), ids, saved)
     } catch { setNote({ text: tx('There is no room left on this device for these files.') }) }
   }
 
