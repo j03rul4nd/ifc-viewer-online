@@ -198,6 +198,7 @@ import { buildCurrentParticles, setLiveCurrent } from './current-particles'
 import { buildBeachEdgeLayer, pavedNearFor, seaBeaches } from './beach-edge'
 import { carveGround, planBeachWalls } from './beach-carve'
 import { carvePonds, pondLevelM, ringTester } from './pond-carve'
+import { riverBanks } from './river-bank'
 import { fetchMarine, marineAt, type MarineNow } from './marine-feed'
 import {
   applyMode as applySubsurfaceMode, assessBurial, buildPitWalls, cutPlanes, cutRect, maxPolarFor,
@@ -6312,9 +6313,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const sunkRoads = yield* sceneRoadContextSteps(features, mToN, measured, bareEarth)
     // And the banks of a moat, at the level of the streets on them.
     const moat = moatBanks(features, measured, mToN)
-    const raised = (nx: number, ny: number, h: number): number => { const r = sunkRoads?.fill ? h + raisedM(sunkRoads, nx, ny) : h; return moat ? moat(nx, ny, r) : r }
-    const filled = sunkRoads?.fill || moat ? (nx: number, ny: number): number => raised(nx, ny, measured(nx, ny)) : measured
-    const shore = yield* shoreCarveFor(t, filled, features, mToN)
+    const flowing = riverLevelsFor(t, measured, features, anchorLat)
+    // In the mountains, the ground beside a river comes up as a bank and not as a wall (river-bank).
+    const sides = isMontane(anchorLat, t.anchorElevation) ? riverBanksFor(flowing, features, mToN) : null
+    const raised = (nx: number, ny: number, h: number): number => { const r = sunkRoads?.fill ? h + raisedM(sunkRoads, nx, ny) : h, m = moat ? moat(nx, ny, r) : r; return sides ? sides(nx, ny, m) : m }
+    const filled = sunkRoads?.fill || moat || sides ? (nx: number, ny: number): number => raised(nx, ny, measured(nx, ny)) : measured
+    const shore = yield* shoreCarveFor(t, filled, features, mToN, flowing)
     const streets = yield* streetGradingFor(
       shore ? (nx, ny) => shore(nx, ny, filled(nx, ny)) : filled,
       features, mToN, t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M, sunkRoads,
@@ -6323,7 +6327,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const step = t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M
     const held = wallGround(features, filled, anchorLat, placement?.lon ?? 0, step)
     const works = infraGround(features, measured, anchorLat, placement?.lon ?? 0, step)
-    const next = !shore && !streets && !sunkRoads?.fill && !moat && !works && !held ? null : (nx: number, ny: number, h: number): number => {
+    const next = !shore && !streets && !sunkRoads?.fill && !moat && !sides && !works && !held ? null : (nx: number, ny: number, h: number): number => {
       const bare = raised(nx, ny, h)
       // The streets last: a wall never tilts the asphalt at its foot.
       const whole = held ? held(nx, ny, bare) : bare
@@ -6454,9 +6458,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    */
   function* shoreCarveFor(
     t: TerrainPatch, measured: (nx: number, ny: number) => number,
-    features: ReadonlyArray<OsmFeature>, mToN: number,
+    features: ReadonlyArray<OsmFeature>, mToN: number, flowing: ReturnType<typeof riverLevelsFor>,
   ): Steps<((nx: number, ny: number, h: number) => number) | null> {
-    const pondsAlone = pondCarveFor(measured, features, mToN)
+    const pondsAlone = pondCarveFor(measured, features, mToN, flowing)
     // Beaches on their slope, quays over the water (beach-shore): before the walls are looked for.
     const survey = createGroundFrame({ anchorLat: placement!.lat, anchorElevationM: t.anchorElevation, sampleGroundM: measured })
     const coast = yield* shoreGroundFor(features, mToN, latLonToNormalized(placement!.lat, placement!.lon), seaDatumM(features, survey))
@@ -6484,10 +6488,29 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }
   }
 
+  /** The surface of the rivers mapped as areas, as they are drawn (osm-scene), by feature id. */
+  function riverLevelsFor(t: TerrainPatch, measured: (nx: number, ny: number) => number, features: ReadonlyArray<OsmFeature>, anchorLat: number): Map<string, (nx: number, ny: number) => number> {
+    return riverSurfacesFor(features, createGroundFrame({
+      anchorLat, anchorElevationM: t.anchorElevation, sampleGroundM: measured,
+      sampleSurveyM: typeof t.sampleSurveyM === 'function' ? (nx, ny) => t.sampleSurveyM(nx, ny) : null,
+    }))
+  }
+
+  function riverBanksFor(flowing: ReturnType<typeof riverLevelsFor>, features: ReadonlyArray<OsmFeature>, mToN: number): ((nx: number, ny: number, h: number) => number) | null {
+    const rivers = features.filter((f) => f.style.waterRegime === 'flowing' && !!f.ring && flowing.has(f.id))
+    if (rivers.length === 0) return null
+    const o = latLonToNormalized(rivers[0].ring![0].lat, rivers[0].ring![0].lon)
+    const banks = riverBanks(rivers.map((f) => ({
+      ring: f.ring!.map((q) => { const n = latLonToNormalized(q.lat, q.lon); return { x: (n.nx - o.nx) / mToN, y: (n.ny - o.ny) / mToN } }),
+      levelAt: (x, y) => flowing.get(f.id)!(o.nx + x * mToN, o.ny + y * mToN),
+    })))
+    return banks && ((nx, ny, h) => banks((nx - o.nx) / mToN, (ny - o.ny) / mToN, h))
+  }
+
   /** The bed of every inland pond, held under its water (pond-carve). Null when there is none. */
   function pondCarveFor(
     measured: (nx: number, ny: number) => number,
-    features: ReadonlyArray<OsmFeature>, mToN: number,
+    features: ReadonlyArray<OsmFeature>, mToN: number, flowing: ReturnType<typeof riverLevelsFor>,
   ): ((nx: number, ny: number, h: number) => number) | null {
     const ponds = features.filter((f) => f.kind === 'water' && f.ring && f.ring.length >= 3
       && !f.isSea && !f.waterCourse && !f.waterJoin)
@@ -6500,7 +6523,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const rings = ponds.map((f) => f.ring!.map(local))
     const islands = ponds.map((f) => (f.holes ?? []).filter((h) => h.length >= 3).map((h) => h.map(local)))
     const groundM = (x: number, y: number) => measured(o.nx + x * mToN, o.ny + y * mToN)
-    const carve = carvePonds(rings, rings.map((r) => pondLevelM(r, groundM)), islands)
+    // A river with a fall has its bed under it all the way: at the level of its lowest reach it was a canyon upstream.
+    const carve = carvePonds(rings, rings.map((r, i) => {
+      const at = flowing.get(ponds[i].id)
+      return at ? (x: number, y: number) => at(o.nx + x * mToN, o.ny + y * mToN) : pondLevelM(r, groundM)
+    }), islands)
     return (nx, ny, h) => carve((nx - o.nx) / mToN, (ny - o.ny) / mToN, h)
   }
 

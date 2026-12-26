@@ -81,7 +81,9 @@ export function pondLevelM(ring: ReadonlyArray<P>, groundM: (x: number, y: numbe
  * measurement. Rings and levels are parallel arrays, in local metres.
  */
 export function carvePonds(
-  rings: ReadonlyArray<ReadonlyArray<P>>, levelsM: ReadonlyArray<number>,
+  rings: ReadonlyArray<ReadonlyArray<P>>,
+  /** One level each, or the surface of a river with a fall. */
+  levelsM: ReadonlyArray<number | ((x: number, y: number) => number)>,
   /** The islands of each pond, parallel: their ground is not a bed. */
   islands: ReadonlyArray<ReadonlyArray<ReadonlyArray<P>>> = [],
 ): (x: number, y: number, measuredM: number) => number {
@@ -97,7 +99,10 @@ export function carvePonds(
     for (let k = 0; k < rings.length; k++) {
       const b = boxes[k]
       if (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1) continue
-      if (tests[k](x, y) && !isles[k].some((on) => on(x, y))) return Math.min(h, levelsM[k] - POND_BED_DEPTH_M)
+      if (tests[k](x, y) && !isles[k].some((on) => on(x, y))) {
+        const level = levelsM[k]
+        return Math.min(h, (typeof level === 'number' ? level : level(x, y)) - POND_BED_DEPTH_M)
+      }
     }
     return h
   }
