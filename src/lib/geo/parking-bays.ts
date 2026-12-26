@@ -39,6 +39,8 @@ export interface BayLot {
   orientation?: 'perpendicular' | 'diagonal' | 'parallel'
   /** A park for coaches. */
   coaches?: boolean
+  /** Ploughed all winter: rows run through, with no planted islands at their ends. */
+  cleared?: boolean
 }
 
 export interface Bay {
@@ -181,7 +183,9 @@ export function* planBaySteps(lot: BayLot): Steps<BayPlan> {
         if (r.length > least && extra > 0) { out.islands.push(island(r.pop()!)); extra-- }
       }
     }
-  } else for (const r of rows) if (r.length >= LONG_ROW && !lot.coaches) out.islands.push(island(r.shift()!), island(r.pop()!))
+  } else for (const r of rows) if (r.length >= LONG_ROW && !lot.coaches && !lot.cleared) out.islands.push(island(r.shift()!), island(r.pop()!))
+
+  if (lot.cleared) out.islands.length = 0
 
   // Places for disabled people: as many as mapped, on the row nearest to the way in.
   let want = Math.min(lot.disabled ?? 0, Math.ceil(total * 0.1))

@@ -36,6 +36,7 @@ import { buildPisteFurniture } from '../ski/piste-furniture'
 import { buildSkiHutsSteps, type HutSpot } from '../ski/ski-huts'
 import { buildSkiSigns } from '../ski/ski-signs'
 import { liftSpec } from '../ski/lift-types'
+import { GUN_EVERY_M, buildSnowGuns } from '../ski/snow-guns'
 import { MAST_EVERY_M, buildMasts, lampPools } from '../ski/night-runs'
 import { deepSnow, paleShare, treeLineM, winterSnowLineM } from './woods-by-region'
 import { trailDistanceM, type TrailField } from './trail-field'
@@ -301,7 +302,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       const proj = { project, groundAt }
       const stations = ski.stations.filter((s) => !taken.stationIds.includes(s.id))
       const lifts: BuiltLifts3d = yield* buildLifts3dSteps(ski.lifts, stations, proj, {
-        capScale: scale, maxVehicles: MAX_CONTEXT_VEHICLES, docks, buildingsElsewhere: true,
+        capScale: scale, maxVehicles: MAX_CONTEXT_VEHICLES, docks, buildingsElsewhere: true, onRun: (x, z) => insidePisteM(f, x, z) > -2.5,
       })
       yield
       const group = new THREE.Group()
@@ -326,7 +327,12 @@ export function createSkiMapLayer(): SkiMapLayer {
       const signs = buildSkiSigns([...lifts.signs, ...huts.signs, ...(signposts?.signs ?? [])])
       if (signs) group.add(signs.mesh)
       yield
-      const poles = pistePoles(f, laid, 45, Math.round(1500 * scale), { x: 0, z: 0 })
+      // Neither a pole nor a snow gun stands on a street, in a car park, in a house or in the model.
+      const kept = mask(DISTRICT_HALF_M + 100, 2.5)
+      for (const r of [...paved, ...houses, ...planRings]) markRing(kept, r)
+      for (const s of streets) markLine(kept, s.line, s.halfM + 1)
+      const poles = pistePoles(f, laid, 45, Math.round(1500 * scale), { x: 0, z: 0 }).filter((p) => !maskAt(kept, p.x, p.z))
+        .filter((p, i, all) => !all.some((q, j) => j < i && colors[laid[q.piste].cls] === colors[laid[p.piste].cls] && Math.hypot(q.x - p.x, q.z - p.z) < 14))
       // One side of a lit run, the same all the way down.
       const lit = source.map((p) => !!p.lit), masts = lit.some(Boolean) ? pistePoles(f, laid, MAST_EVERY_M, 3000, { x: 0, z: 0 }).filter((p) => p.side > 0 && lit[p.piste]).slice(0, Math.round(500 * scale)) : []
       const night = buildMasts(masts, groundAt)
@@ -334,6 +340,11 @@ export function createSkiMapLayer(): SkiMapLayer {
       for (const d of platforms) group.add(buildPlatform(d, bareAt))
       const stones = buildRiverStones(riverStones(rivers, (x, z) => maskAt(crossings, x, z) || platforms.some((d) => insidePlatform(d, x, z)), DISTRICT_HALF_M, Math.round(1400 * scale)), bareAt)
       if (stones) group.add(stones)
+      // Runs through the woods that a groomer goes over. Where metres of snow fall nobody makes any.
+      const treesEnd = treeLineM(site.lat, site.lon), made = deepSnow(site.lat, site.lon) > 0.3 || !isSkiResort(ski) ? [] : pistePoles(f, laid, GUN_EVERY_M, 4000, { x: 0, z: 0 })
+        .filter((p) => p.side > 0 && snows[laid[p.piste].cls] === 0 && !lit[p.piste] && (groundAt(p.x, p.z) ?? 0) * elevation.scale + elevation.offset < treesEnd - 150 && !maskAt(kept, p.x, p.z) && !maskAt(kept, p.x - Math.cos(p.heading) * p.side * 2, p.z + Math.sin(p.heading) * p.side * 2)).slice(0, Math.round(500 * scale))
+      const guns = buildSnowGuns(made, groundAt)
+      if (guns) group.add(guns.group)
       const furniture = buildPisteFurniture({
         poles, field: f, groundAt,
         pistes: laid.map((p, i) => ({ ref: source[i].ref, color: colors[p.cls] ?? null, difficulty: source[i].difficulty })),
@@ -375,7 +386,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       const snowLineM = !hasRelief ? -1e4 : ends.length === 0 ? winterSnowLineM(site.lat, site.lon)
         : deepSnow(site.lat, site.lon) > 0 ? Math.min(illustrativeSnowLineM(ends), winterSnowLineM(site.lat, site.lon)) : illustrativeSnowLineM(ends)
       // What rides the ropes is moved by its vertex shader, which the shadow pass does not know of.
-      group.traverse((o) => { o.receiveShadow = /ski-hut/.test(o.name); if (/stations|pylon|hut-houses/.test(o.name)) o.castShadow = true })
+      group.traverse((o) => { o.receiveShadow = /ski-hut/.test(o.name); if (/stations|pylon|hut-houses|gun-/.test(o.name)) o.castShadow = true })
       const spots: PlateSpot[] = []
       for (const l of ski.lifts) {
         const sup = lifts.supports.get(l.id)
@@ -399,7 +410,7 @@ export function createSkiMapLayer(): SkiMapLayer {
           pistes: laid.length, lifts: ski.lifts.length, vehicles: lifts.stats.vehicles, pylons: lifts.stats.pylons,
           stations: lifts.stats.stations, poles: poles.length, trees: veg?.built.stats.trees ?? 0,
           huts: huts.houses, terraces: huts.terraces,
-          triangles: lifts.stats.triangles + furniture.triangles + huts.triangles + (signs?.triangles ?? 0) + (night?.triangles ?? 0) + (banks ? banks.geometry.attributes.position.count / 3 : 0) + (signposts?.triangles ?? 0), drawCalls: 0, docked: lifts.stats.docked, snowLineM,
+          triangles: lifts.stats.triangles + furniture.triangles + (guns?.triangles ?? 0) + huts.triangles + (signs?.triangles ?? 0) + (night?.triangles ?? 0) + (banks ? banks.geometry.attributes.position.count / 3 : 0) + (signposts?.triangles ?? 0), drawCalls: 0, docked: lifts.stats.docked, snowLineM,
           prepareMs, buildMs: performance.now() - t0,
         },
         setWinter(on) { huts.setWinter(on); veg?.setWinter(on); if (banks) banks.visible = on },
@@ -408,7 +419,7 @@ export function createSkiMapLayer(): SkiMapLayer {
           for (const o of [stones, ...group.children.filter((c) => c.name === 'ski-platform')]) o?.traverse((m) => {
             if ((m as THREE.Mesh).isMesh) { (m as THREE.Mesh).geometry.dispose(); ((m as THREE.Mesh).material as THREE.Material).dispose() }
           })
-          huts.dispose(); signs?.dispose(); banks?.geometry.dispose(); (banks?.material as THREE.Material | undefined)?.dispose(); night?.dispose(); signposts?.dispose()
+          huts.dispose(); signs?.dispose(); banks?.geometry.dispose(); (banks?.material as THREE.Material | undefined)?.dispose(); night?.dispose(); guns?.dispose(); signposts?.dispose()
           lifts.dispose(); furniture.dispose(); veg?.built.dispose()
           cables?.geometry.dispose(); (cables?.material as THREE.Material | undefined)?.dispose()
           group.clear()
@@ -740,6 +751,7 @@ export interface ResortKnows {
 /** The features as a mountain village has them; `winter` also takes away what lies under the snow. */
 export function alpineFeatures(features: OsmFeature[], winter: boolean, knows?: ResortKnows): OsmFeature[] {
   const own = features.map((f) => (knows ? resortBuilding(f, knows) : alpineHouse(f)))
+  const reached = winter && knows?.piste ? stillReached(features, knows.piste) : null
   return (knows?.snowCountry ? own : withAlpineRoofs(own)).flatMap((f) => {
     // A paved walk nobody mapped, guessed along a river: right in a city, wrong down a ski slope.
     if (f.kind === 'road' && f.id.startsWith('promenade-')) return []
@@ -749,8 +761,12 @@ export function alpineFeatures(features: OsmFeature[], winter: boolean, knows?: 
       // Nobody clears a farm track or a mountain path: under snow there is nothing of it to see.
       if (UNCLEARED.has(f.style.highway ?? '')) return []
       // Nor the access road a piste goes over: it ends at one edge and goes on at the other.
-      if (knows?.piste && GROOMED_OVER.has(f.style.highway ?? '')) return offPiste(f, knows.piste)
+      if (knows?.piste && GROOMED_OVER.has(f.style.highway ?? '')) return reached?.get(f.id) ?? [f]
     }
+    // A walkers' bench on a slope is under the pass of the groomer, or taken in for the winter.
+    if (winter && f.kind === 'furniture' && f.point && knows?.piste && knows.piste(f.point.lat, f.point.lon) > 0) return []
+    // A ploughed car park has no planted islands to plough round.
+    if (winter && f.style.parking) return [{ ...f, style: { ...f.style, lot: { ...f.style.lot, cleared: true } } }]
     // Woods at the height of a ski lift are conifers unless the map says otherwise.
     // One hand plants all the woods of a mountain (alpine-woods), in the village and above it.
     if (knows && isWood(f)) return [{ ...f, style: { ...f.style, plantedApart: true } }]
@@ -793,6 +809,48 @@ function isAngled(ring: OsmFeature['ring']): boolean {
     if (s > 0.25) left++; else if (s < -0.25) right++
   }
   return Math.min(left, right) > 0
+}
+
+type Way = OsmFeature & { ring: NonNullable<OsmFeature['ring']> }
+
+/**
+ * What is left of the ways a run goes over. Of a road cut in two only the part a plough can
+ * still drive to is cleared: the piece between two runs, or the one that goes on up the hill
+ * behind the last of them, is under the snow until spring. Ways nothing crosses are not in the map.
+ */
+export function stillReached(features: ReadonlyArray<OsmFeature>, inside: (lat: number, lon: number) => number): Map<string, OsmFeature[]> {
+  const out = new Map<string, OsmFeature[]>(), cut: Array<{ id: string; piece: Way }> = []
+  const cleared = new Set<string>()
+  const cell = (lat: number, lon: number): [number, number] => [Math.round(lat * 27_600), Math.round(lon * 27_600 * Math.cos((lat * Math.PI) / 180))]
+  // Every place a cleared way goes by, in squares of four metres.
+  const clear = (w: Way): void => {
+    for (let i = 0; i < w.ring.length; i++) {
+      const a = w.ring[Math.max(0, i - 1)], b = w.ring[i], n = Math.max(1, Math.ceil(Math.hypot(b.lat - a.lat, b.lon - a.lon) * 27_600))
+      for (let k = 0; k <= n; k++) cleared.add(cell(a.lat + ((b.lat - a.lat) * k) / n, a.lon + ((b.lon - a.lon) * k) / n).join())
+    }
+  }
+  const touches = (p: { lat: number; lon: number }): boolean => {
+    const [i, j] = cell(p.lat, p.lon)
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (cleared.has(`${i + a},${j + b}`)) return true
+    return false
+  }
+  for (const f of features) {
+    if (f.kind !== 'road' || !f.ring || f.ring.length < 2 || f.widthM === undefined || UNCLEARED.has(f.style.highway ?? '')) continue
+    const pieces = !f.style.bridge && GROOMED_OVER.has(f.style.highway ?? '') ? offPiste(f, inside) : [f]
+    if (pieces.length === 1 && pieces[0] === f) { clear(f as Way); continue }
+    out.set(f.id, [])
+    for (const piece of pieces) cut.push({ id: f.id, piece: piece as Way })
+  }
+  for (let more = true, left = cut; more;) {
+    more = false
+    const wait: typeof cut = []
+    for (const c of left) {
+      if (!touches(c.piece.ring[0]) && !touches(c.piece.ring[c.piece.ring.length - 1])) { wait.push(c); continue }
+      out.get(c.id)!.push(c.piece); clear(c.piece); more = true
+    }
+    left = wait
+  }
+  return out
 }
 
 /** The pieces of a way that lie off the groomed snow; the first keeps its id, as in way-clip. */
