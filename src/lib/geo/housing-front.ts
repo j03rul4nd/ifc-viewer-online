@@ -25,6 +25,8 @@ const TILE_ROOF: RGB[] = [[0.55, 0.32, 0.25], [0.48, 0.29, 0.24], [0.42, 0.31, 0
 const NO_LEAF: RGB = [0.6, 0.6, 0.58]
 /** Pattern 4 of the facade shader: a framed window in a wall of concrete panels, one to a bay and a storey. */
 const PANELS = 4
+/** And in plain render, with no stone at its foot. */
+const RENDER = 5
 const FACES: Record<HousingFamily, FacadeTypology> = {
   'bloc-es': {
     palette: [[0.82, 0.78, 0.69], [0.78, 0.74, 0.66], [0.84, 0.81, 0.75], [0.76, 0.68, 0.57], [0.74, 0.73, 0.70]],
@@ -40,11 +42,11 @@ const FACES: Record<HousingFamily, FacadeTypology> = {
   },
   zeile: {
     palette: [[0.86, 0.82, 0.70], [0.85, 0.84, 0.80], [0.80, 0.76, 0.68], [0.84, 0.76, 0.60], [0.77, 0.79, 0.73]],
-    roofTones: TILE_ROOF, shutterTone: NO_LEAF, groundFloorM: 3.1, storeyM: 2.75, bayM: 3.1, windowWidthM: 1.5, balconyProbability: 1, rhythms: [1],
+    roofTones: TILE_ROOF, shutterTone: NO_LEAF, groundFloorM: 3.1, storeyM: 2.75, bayM: 3.1, windowWidthM: 1.5, balconyProbability: 1, rhythms: [RENDER],
   },
   siedlung: {
     palette: [[0.86, 0.83, 0.75], [0.84, 0.70, 0.46], [0.66, 0.38, 0.29], [0.87, 0.85, 0.80], [0.62, 0.66, 0.68]],
-    roofTones: FLAT_ROOF, shutterTone: NO_LEAF, groundFloorM: 3.0, storeyM: 2.85, bayM: 2.9, windowWidthM: 1.4, balconyProbability: 1, rhythms: [1],
+    roofTones: FLAT_ROOF, shutterTone: NO_LEAF, groundFloorM: 3.0, storeyM: 2.85, bayM: 2.9, windowWidthM: 1.4, balconyProbability: 1, rhythms: [RENDER],
   },
   blockrand: {
     palette: [[0.84, 0.79, 0.68], [0.80, 0.74, 0.62], [0.86, 0.84, 0.79], [0.78, 0.68, 0.56], [0.82, 0.70, 0.60], [0.72, 0.72, 0.68], [0.86, 0.79, 0.60]],
@@ -52,7 +54,7 @@ const FACES: Record<HousingFamily, FacadeTypology> = {
   },
   reihe: {
     palette: [[0.86, 0.84, 0.78], [0.84, 0.77, 0.62], [0.78, 0.66, 0.54], [0.70, 0.45, 0.36], [0.82, 0.81, 0.78]],
-    roofTones: TILE_ROOF, shutterTone: NO_LEAF, groundFloorM: 2.9, storeyM: 2.7, bayM: 2.9, windowWidthM: 1.4, balconyProbability: 0, rhythms: [1],
+    roofTones: TILE_ROOF, shutterTone: NO_LEAF, groundFloorM: 2.9, storeyM: 2.7, bayM: 2.9, windowWidthM: 1.4, balconyProbability: 0, rhythms: [RENDER],
   },
 }
 /** The same block over shops: the shader puts a shop window in every bay of a ground floor this high. */

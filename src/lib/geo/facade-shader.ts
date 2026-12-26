@@ -278,7 +278,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
     roughness: WALL_ROUGHNESS,
   })
   material.name = 'facade-lit'
-  material.customProgramCacheKey = () => 'facade-lit-look-13'
+  material.customProgramCacheKey = () => 'facade-lit-look-14'
   // 1 when the wall's metres come as small integers (geometry-pack LAYOUT), 0 as floats.
   const units = { value: 0 }
   material.userData.facadeUnits = units
@@ -329,7 +329,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
         #include <begin_vertex>
         vFacA = aFacA * mix(1.0, 0.01, uFacadeUnits);
         vFacB = aFacB * mix(1.0, 1.0 / 1024.0, uFacadeUnits);
-        vFacC = aFacC * mix(vec4(1.0), vec4(1.0, 1.0, 1.0, 32.0), uFacadeUnits);
+        vFacC = aFacC * mix(vec4(1.0), vec4(1.0, 1.0, 1.0, 64.0), uFacadeUnits);
         ${NIGHT_WASH_VERTEX_MAIN}
       `)
 
@@ -386,9 +386,9 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
           // A mountain house (alpine-houses): 3 more, a stone foot and boards over it.
           // 6 and 7: balconies that are bodies (house-relief), of a town and of a mountain
           // house. Their doors are drawn here, they are not.
-          // Pattern 4: a framed window in a wall of concrete panels, one to a bay and a storey.
-          bool panels = style > 3.5;
-          if (panels) style = 1.0;
+          // Pattern 4: a framed window in a wall of concrete panels, one to a bay and a storey. 5: in plain render.
+          bool panels = style > 3.5 && style < 4.5, estate = style > 3.5;
+          if (estate) style = 1.0;
           bool built = kind > 5.5;
           if (built) kind = kind > 6.5 ? 4.0 : 1.0;
           bool alpine = kind > 2.5;
@@ -416,7 +416,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
           // Forty years of sun and rain: slow, wide and faint, never a texture.
           col *= 1.0 + 0.028 * sin(u * 0.41 + seed + 1.7 * sin(h * 0.27 + seed)) * sin(h * 0.33 + seed * 0.7) + 0.015 * sin(u * 1.3 + h * 0.21 + seed * 2.0);
           // The ground floor is stone or a darker render, on a plinth.
-          float based = kind < 2.0 && !panels ? step(0.45, facHash(vec3(seed, 1.0, 6.0))) : 0.0;
+          float based = kind < 2.0 && !estate ? step(0.45, facHash(vec3(seed, 1.0, 6.0))) : 0.0;
           if (h < G) col *= mix(0.95, 0.80, based);
           // What it is built of, at arm's length and gone within a street: courses of
           // brick on a red wall, blocks on a stone base. Each is its own mean from afar.
