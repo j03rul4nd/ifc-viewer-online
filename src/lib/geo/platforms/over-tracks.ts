@@ -126,10 +126,21 @@ export function piersUnder(features: ReadonlyArray<OsmFeature>, toLocal: (p: Lat
   return out.slice(0, 400)
 }
 
+/** An outline without the points that lie along a side: a wall is one wall however often it was clicked on. */
+function sides(outline: ReadonlyArray<V>): V[] {
+  let r = outline.filter((p, i) => { const q = outline[(i + 1) % outline.length]; return Math.hypot(p.x - q.x, p.y - q.y) > 0.05 })
+  for (let k = 0; k < r.length && r.length > 3;) {
+    const a = r[(k + r.length - 1) % r.length], b = r[k], c = r[(k + 1) % r.length], dx = c.x - a.x, dy = c.y - a.y, l = Math.hypot(dx, dy)
+    // Only a hand's breadth off the line between its neighbours, and between them.
+    if (l > 0.1 && Math.abs((b.x - a.x) * dy - (b.y - a.y) * dx) / l < 0.12 && (b.x - a.x) * dx + (b.y - a.y) * dy > 0 && (b.x - c.x) * dx + (b.y - c.y) * dy < 0) { r = r.filter((_, i) => i !== k); k = Math.max(0, k - 1) } else k++
+  }
+  return r
+}
 const SPANDREL: RGB = [0.30, 0.305, 0.305], MULLION: RGB = [0.16, 0.17, 0.18], PANE: RGB = [0.055, 0.07, 0.078]
 /** The floor people cross on: a band of glass along every long side, `z` its foot. As much an estimate as the windows it stands before. */
-export function drawBand(ring: ReadonlyArray<V>, z: number, wallM: number, out: PlatformSoup, fine: PlatformSoup): void {
+export function drawBand(outline: ReadonlyArray<V>, z: number, wallM: number, out: PlatformSoup, fine: PlatformSoup): void {
   if (wallM < 5.6) return
+  const ring = sides(outline)
   const turn = ring.reduce((s, p, i) => { const q = ring[(i + 1) % ring.length]; return s + p.x * q.y - q.x * p.y }, 0) > 0 ? 1 : -1, SILL = 1.15, TOP = 4.35, HEAD = 5
   ring.forEach((p, i) => {
     const q = ring[(i + 1) % ring.length], l = Math.hypot(q.x - p.x, q.y - p.y)

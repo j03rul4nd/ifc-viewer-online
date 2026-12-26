@@ -248,6 +248,10 @@ describe('the glass of a concourse', () => {
       for (const f of faces(s)) if (f.kind === KIND.glass) { const c = [0, 1].map((k) => (f.p[0][k] + f.p[1][k] + f.p[2][k]) / 3); expect((c[0] - 30) * f.n[0] + (c[1] - 20) * f.n[1]).toBeGreaterThan(0) }
       expect(Math.min(...s.pos.filter((_, i) => i % 3 === 0))).toBeGreaterThan(-0.2)
     }
+    // Clicked every five metres it is the same wall.
+    const soup = (r: number[][]): PlatformSoup => { const s = new PlatformSoup(); drawBand(r.map(([x, y]) => ({ x, y })), 10, 10.7, s, s); return s }
+    const many = [...Array.from({ length: 12 }, (_, i) => [i * 5, i % 2 ? 0.05 : 0]), [60, 0], [60, 40], [0, 40]]
+    expect(soup(many).triangles).toBe(soup([[0, 0], [60, 0], [60, 40], [0, 40]]).triangles)
     const low = new PlatformSoup(); drawBand([{ x: 0, y: 0 }, { x: 60, y: 0 }, { x: 60, y: 40 }], 10, 4, low, low)
     expect(low.triangles).toBe(0)
   })
