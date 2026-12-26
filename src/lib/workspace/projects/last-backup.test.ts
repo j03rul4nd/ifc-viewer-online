@@ -14,6 +14,8 @@ it('reminds after a week of work that no copy has', () => {
   expect(backupDue(null, [w('11')], now)).toBe(false)
   expect(backupDue(null, [w('16'), w('10')], now)).toBe(true)
   // Old work that is in the copy asks for nothing; a change since then does, a week after the copy.
+  // Without any copy, the day after is enough where it is asked so.
+  expect([backupDue(null, [w('11')], now, 1), backupDue('2026-12-15T10:00:00Z', [w('01', '16')], now, 1)]).toEqual([true, false])
   expect(backupDue('2026-12-05T10:00:00Z', [w('01', '04')], now)).toBe(false)
   expect(backupDue('2026-12-05T10:00:00Z', [w('01', '16')], now)).toBe(true)
   expect(backupDue('2026-12-15T10:00:00Z', [w('01', '16')], now)).toBe(false)
