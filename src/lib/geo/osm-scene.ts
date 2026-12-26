@@ -24,6 +24,7 @@
 // — without interior vertices a park on a slope is a flat lid over the hill and
 // a river has no idea where its own bank is.
 
+import { endInset } from './road-end-clear'
 import * as THREE from 'three'
 import { GrowableArray } from './growable-array'
 import { isBarcelona } from './barcelona-barris'
@@ -3303,6 +3304,7 @@ export function* linearLayerSteps(
         const list = met.get(nodeKey(p)) ?? []
         return list.length > 1 && list.filter((k) => k === key).length < 2
       }
+      const plain = met.size ? net.spans.filter((s) => keyOf(s.sourceId) === '').map(toStrip) : []
       for (const span of net.spans) {
         yield
         const st = featureById.get(span.sourceId)?.style
@@ -3324,8 +3326,8 @@ export function* linearLayerSteps(
             const key = keyOf(span.sourceId), a = span.centre[0], b = span.centre[span.centre.length - 1]
             const at = (p: P2, q: P2): boolean => Math.abs(p.x - q.x) + Math.abs(p.y - q.y) < 1e-3 * mToN
             const inset: [number, number] | undefined = key ? [
-              at(run.centre[0], a) && endsAt(a, key) ? span.trimStart / mToN : 0,
-              at(run.centre[run.centre.length - 1], b) && endsAt(b, key) ? span.trimEnd / mToN : 0,
+              at(run.centre[0], a) && endsAt(a, key) ? Math.max(span.trimStart / mToN, endInset(strip, true, plain)) : 0,
+              at(run.centre[run.centre.length - 1], b) && endsAt(b, key) ? Math.max(span.trimEnd / mToN, endInset(strip, false, plain)) : 0,
             ] : undefined
             spans.push({ ...strip, ring: st?.roundabout, key, inset })
             if (side && !onBridge(span.sourceId) && (town || (side.stated && side.left + side.right > 0))) {
