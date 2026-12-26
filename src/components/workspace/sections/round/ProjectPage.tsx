@@ -134,7 +134,8 @@ function Clashes({ p, c }: { p: Project; c: ClashRead }) {
       : c.loose && c.state === 'partial' ? r('{{found}} on {{date}}, but it is not known if the models are in their place.', { found, date: on })
       : c.state === 'old' ? r('{{found}} on {{date}}, with versions that are not the last ones any more.', { found, date: on })
       : c.state === 'partial' ? r('{{found}} on {{date}}, but not everything could be measured.', { found, date: on }) : r('{{found}} on {{date}}, with these versions.', { found, date: on })
-  const wrong = siteOn && c.seats && (c.state === 'partial' || (c.state === 'old' && c.elsewhere)) ? outText(c.seats, (s) => chainText(r, p, s) || s.fileName, t, lang) : []
+  const ran = c.state === 'partial' || (c.state === 'old' && c.elsewhere), wrong = siteOn && c.seats && (c.state === 'partial' || (c.state === 'old' && c.elsewhere)) ? outText(c.seats, (s) => chainText(r, p, s) || s.fileName, t, lang) : []
+  if (siteOn && ran) wrong.push(...(c.odd ?? []).map((s) => t('{{b}} is not of its real size: its unit of length is wrong.', { b: chainText(r, p, s) || s.fileName })).filter((x) => !wrong.includes(x)))
   const act = c.state === 'never' ? r('Look for clashes') : c.state === 'old' ? r('Look again') : r('See the clashes')
   return (
     <div data-testid="project-clashes" data-state={c.state} className="grid gap-x-8 gap-y-3 py-5 sm:grid-cols-[minmax(0,1fr)_auto] items-start">

@@ -112,8 +112,8 @@ const ca: LangPack = {
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Taula resum amb quatre fitxers IFC, el seu Health Score, els resultats d’IDS i de nom de fitxer i botons d’acceptar o rebutjar', caption: 'Quatre enviaments davant d’un mateix paquet: un el compleix, dos fallen l’IDS i un falla el nom del fitxer.' },
       close: [
-        'El pla afegeix el projecte allotjat: enllaç compartit, historial de versions i 5 llocs, a {{price.project.monthly}} al mes ({{price.project.perMonthYearly}} al mes en anual). Els 10 primers clients tenen un 30 % de descompte durant 12 mesos.',
-        'És en accés anticipat i no es ven. T’escric un cop quan obri, amb aquestes condicions.',
+        'El pla afegeix el projecte allotjat: enllaç compartit, historial de versions i 5 llocs, a {{price.project.monthly}} al mes ({{price.project.perMonthYearly}} al mes en anual).[[founder: {{founder}}]]',
+        'És en accés anticipat i no es ven. T’escric un cop quan obri[[founder:, amb aquestes condicions]].',
       ],
       ps: 'P.D. Quantes subcontractes t’envien models en un projecte normal? Aquest número decideix si et compensa.',
     },
@@ -133,7 +133,7 @@ const ca: LangPack = {
       image: { file: 'clash-detection-coordination-report.jpg', alt: 'Informe de coordinació exportat des del visor', caption: 'Un informe de coordinació, exportat amb un clic.' },
       close: [
         'Tot corre al teu navegador. Els teus fitxers no es pugen tret que tu ho triïs.',
-        'Pro és en accés anticipat i no es ven. T’escric un cop quan obri, amb les condicions de fundador.',
+        'Pro és en accés anticipat i no es ven. T’escric un cop quan obri[[founder:, amb les condicions de fundador]].',
       ],
       ps: 'P.D. Què faria que paguessis per això demà? Amb una frase n’hi ha prou.',
     },
@@ -155,7 +155,7 @@ const ca: LangPack = {
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'Un IFC obert al visor amb el seu Health Score', caption: 'La primera puntuació no és bona ni dolenta. És la línia des d’on millores.' },
       close: [
         'Tot l’anterior corre al teu navegador. Els teus fitxers no es pugen tret que tu ho triïs.',
-        'Pro queda reservat per a tu; els pagaments no estan oberts. T’escric un cop quan ho estiguin, amb les condicions de fundador. Res més fins aleshores.',
+        'Pro queda reservat per a tu; els pagaments no estan oberts. T’escric un cop quan ho estiguin[[founder:, amb les condicions de fundador]]. Res més fins aleshores.',
       ],
       ps: 'P.D. Per a què revises models? Respon-me amb una línia i et dic què configuraria jo primer.',
     },
@@ -305,7 +305,7 @@ const ca: LangPack = {
     },
     payments_open: {
       subject: 'Els plans de pagament ja són oberts',
-      pre: 'Els preus, les condicions de fundador i res que hagis de fer.',
+      pre: 'Els preus[[founder:, les condicions de fundador]] i res que hagis de fer.',
       open: [
         'Fa un temps em vas demanar que t’escrivís quan obrissin els plans de pagament. Ja són oberts.',
         'Aquest és l’únic correu que et vaig prometre. No ve cap seqüència al darrere.',
@@ -313,8 +313,8 @@ const ca: LangPack = {
       stepsTitle: 'El que hi ha:',
       steps: [
         { lead: 'Pro, {{price.pro.monthly}} al mes.', text: 'Per a una persona. O {{price.pro.yearly}} l’any, que són {{price.pro.perMonthYearly}} al mes.' },
-        { lead: 'Projecte, {{price.project.monthly}} al mes.', text: 'Per a tota l’empresa: tots els projectes i 5 llocs inclosos, subcontractes gratis. {{price.project.perMonthYearly}} al mes en anual.' },
-        { lead: 'Condicions de fundador.', text: 'Els 10 primers clients de Projecte o Organització tenen un 30 % de descompte durant 12 mesos.', link: { label: 'Veure els plans', path: '@pricing' } },
+        { lead: 'Projecte, {{price.project.monthly}} al mes.', text: 'Per a tota l’empresa: tots els projectes i 5 llocs inclosos, subcontractes gratis. {{price.project.perMonthYearly}} al mes en anual.', link: { label: 'Veure els plans', path: '@pricing' } },
+        { founder: true, lead: 'Condicions de fundador.', text: '{{founder}}' },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Taula resum amb quatre fitxers IFC, el seu Health Score, els resultats d’IDS i de nom de fitxer i botons d’acceptar o rebutjar', caption: 'Quatre enviaments davant d’un mateix paquet: un el compleix, dos fallen l’IDS i un falla el nom del fitxer.' },
       close: [

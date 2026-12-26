@@ -13,6 +13,8 @@
  */
 import { shotSrc } from '../blog-hero'
 import { pricingPath } from '../pricing/pricing-paths'
+import { founderOfferOpen } from '../pricing/founder-offer'
+import { founderTerms } from '../pricing/founder-terms'
 import { MAIL_LANGS, type LangPack, type MailKind, type MailLang } from './mail-copy/types'
 import en from './mail-copy/en'
 import { resolvePriceTokensDeep } from '../pricing/plans'
@@ -34,6 +36,17 @@ const PACKS = Object.fromEntries(
   Object.entries({ en, es, fr, de, pt, it, zh, ja, th, ca }).map(([l, p]) => [l, resolvePriceTokensDeep(p, l)]),
 ) as Record<MailLang, LangPack>
 
+/**
+ * `[[founder:…]]` is said only while the founder offer is open, and so is a step
+ * with `founder: true`; `{{founder}}` is the offer in full (founder-terms.ts).
+ */
+function atDate<T>(v: T, open: boolean, terms: string): T {
+  if (typeof v === 'string') return v.replace(/\[\[founder:(.*?)\]\]/g, open ? '$1' : '').replace(/\{\{founder\}\}/g, () => terms) as T
+  if (Array.isArray(v)) return v.filter((x) => open || !(x as { founder?: boolean } | null)?.founder).map((x) => atDate(x, open, terms)) as T
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, atDate(x, open, terms)])) as T
+  return v
+}
+
 /** Letters to people with an account; their footer says so. */
 const ACCOUNT_KINDS: ReadonlySet<MailKind> = new Set<MailKind>(['signin_welcome', 'first_upload', 'performance_tips', 'error_tips', 'checkout_abandoned', 'purchase_receipt'])
 
@@ -49,16 +62,16 @@ export interface RenderedMail { subject: string; preheader: string; html: string
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]!))
 
-/** `scheme` only forces colours for previews; sent mail uses 'auto' (follows the reader). */
+/** `scheme` only forces colours for previews; sent mail uses 'auto' (follows the reader). `now`: the day it is sent. */
 export function renderLeadMail(
   kind: MailKind,
   locale: string,
-  o: { base: string; unsubscribeUrl: string; scheme?: 'auto' | 'light' | 'dark' },
+  o: { base: string; unsubscribeUrl: string; scheme?: 'auto' | 'light' | 'dark'; now?: Date },
 ): RenderedMail {
   const lang = mailLang(locale)
   const pack = PACKS[lang]
-  const c = pack.copy[kind]
-  if (!c) throw new Error(`unknown mail kind: ${kind}`)
+  if (!pack.copy[kind]) throw new Error(`unknown mail kind: ${kind}`)
+  const c = atDate(pack.copy[kind], founderOfferOpen(o.now ?? new Date()), founderTerms(lang).full)
   const f = { ...pack.frame, why: ACCOUNT_KINDS.has(kind) ? pack.frame.whyAccount : pack.frame.why }
   const url = (raw: string) => {
     const path = raw === '@pricing' ? pricingPath(lang) : raw

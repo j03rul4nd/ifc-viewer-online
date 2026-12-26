@@ -90,13 +90,15 @@ export async function runBefore(p: Project, run: Pick<ClashRun, 'id' | 'sides'>,
   const back = new Map(lineage(p, run.id).map((d, i) => [d.id, i + 1])), own = officialOf(streamOf(p.deliveries.find((d) => d.id === run.id) ?? { stream: '' }))
   if (!back.size) return null
   const mine = new Map(run.sides.map((s) => { const m = new Map([[s.deliveryId, 0]]); lineage(p, s.deliveryId).forEach((d, i) => m.set(d.id, i + 1)); return [officialOf(s.stream), m] }))
+  // A version that was deleted has no place in the list: what was searched before this one arrived is older than it.
+  const here = new Set(p.deliveries.map((d) => d.id)), since = Date.parse(p.deliveries.find((d) => d.id === run.id)?.at ?? ''), was = (r: ClashRun, id: string): boolean => !here.has(id) && Date.parse(r.at) < since
   let best: { run: ClashRun; rank: number[] } | null = null
   for (const d of p.deliveries) {
     if (d.id === run.id) continue
-    const r = await load(d.id), at = r?.sides.find((s) => officialOf(s.stream) === own), near = at && back.get(at.deliveryId)
+    const r = await load(d.id), at = r?.sides.find((s) => officialOf(s.stream) === own), near = at && (back.get(at.deliveryId) ?? (r && was(r, at.deliveryId) ? back.size + 1 : undefined))
     if (!r || !near) continue
     let shared = 0, far = 0, newer = false
-    for (const s of r.sides) { const m = mine.get(officialOf(s.stream)); if (!m) continue; const n = m.get(s.deliveryId); if (n === undefined) newer = true; else { shared++; far += n } }
+    for (const s of r.sides) { const m = mine.get(officialOf(s.stream)); if (!m) continue; const n = m.get(s.deliveryId); if (n !== undefined) { shared++; far += n } else if (was(r, s.deliveryId)) { shared++; far += m.size } else newer = true }
     if (newer) continue
     const rank = [near, -shared, far, -Date.parse(r.at)]
     if (!best || rank.some((v, i) => v < best!.rank[i] && rank.slice(0, i).every((x, k) => x === best!.rank[k]))) best = { run: r, rank }

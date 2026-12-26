@@ -3,7 +3,7 @@
 // what each one has to say was written before trying it.
 import { describe, expect, it } from 'vitest'
 import type { ReadFile } from '../workspace/round-clash/read'
-import { fitAll, fitOf, placed, type FitFile, type Placing } from './fit'
+import { fitAll, fitOf, placed, scaleOf, type FitFile, type Placing } from './fit'
 import { fitFactsOf, footprint, type Declared, type Mark } from './fit-read'
 
 const N: Placing = { dx: 0, dy: 0, dz: 0, turnDeg: 0, pivot: [0, 0] }, SAID: Declared = { unitName: 'METRE', toMetres: 1, mapConversion: null, site: null, trueNorthDeg: null, grid: [] }
@@ -88,4 +88,13 @@ describe('what is read of a file', () => {
     // Two halves far apart are two buildings, not one lost.
     expect(fitFactsOf(read([...range(20).map((i) => box([i, 0, 0], [0.5, 0.2, 3])), ...range(20).map((i) => box([5000 + i, 0, 0], [0.5, 0.2, 3]))]), SAID).lost).toEqual([])
   })
+})
+
+describe('the same thing, of another size', () => {
+  const box = (...b: number[]): FitFile => fileOf([], H, { box: b.map((v) => Math.round(v * 1000) / 1000) as FitFile['box'] }), was = box(1.234, 1, 0.3, 13.571, 9.2, 5.75), by = (n: number): FitFile => box(...[1.234, 1, 0.3, 13.571, 9.2, 5.75].map((v) => v * n))
+  it('says the unit, also when it is so small that it is kept with two figures', () => {
+    expect([0.001, 0.0254, 0.1, 1 / 3.2808, 3.2808, 1000].map((n) => scaleOf(was, by(n))! / n)).toEqual([1, 1, 1, 1, 1, 1].map(() => expect.closeTo(1, 2)))
+    expect(scaleOf(by(0.001), was)).toBeCloseTo(1000, 6)
+  })
+  it('one that grew, or is a little bigger, is not of another unit', () => { expect(scaleOf(was, box(1.234, 1, 0.3, 26, 9.2, 5.75))).toBeNull(); expect(scaleOf(was, by(1.2))).toBeNull(); expect(scaleOf(was, was)).toBeNull() })
 })
