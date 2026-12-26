@@ -12,9 +12,10 @@
 import { ensurePath, isInside, move, remove, children, type CdeState } from '../cde/model'
 import { localCdeStore } from '../cde/store'
 import { allIssues, changeIssues } from '../issues/store'
-import type { Issue } from '../issues/model'
+import type { ClashOrigin, Issue } from '../issues/model'
 import { saveText } from '../keep/keep'
 import { fileStem } from '../../requirements/iso-naming'
+import { renamed } from '../round-clash/pairs'
 import { asideId, dropClashRuns, loadClashRun, moveClashRun } from '../round-clash/store'
 import { moveDecisions } from '../decide/log'
 import { officialOf, tradeOf } from '../projects/lines'
@@ -114,7 +115,7 @@ export function retradeProjects(list: readonly Project[], projectId: string, mov
   for (const d of line.slice(first)) label.set(d.id, number(d) ? `v${++n}` : d.label)
   const next = withCounts([p], { ...p, updated: at, deliveries: joined.map((d) => (label.has(d.id) ? { ...d, label: label.get(d.id)! } : d)) }), was: Split['was'] = {}
   for (const d of p.deliveries) if (ids.has(d.id) || shifted.has(d.id) || label.has(d.id) || previous(p, d.id)?.id !== previous(next, d.id)?.id) was[d.id] = { label: d.label, newIssues: d.newIssues, fixedIssues: d.fixedIssues, ...(d.recount ? { recount: true } : {}), ...(ids.has(d.id) ? { stream } : {}) }
-  const all = p.deliveries.map((d) => d.id), split: Split = { from: p.id, to: p.id, at, ids: moved.map((d) => d.id), before: { from: all, to: all }, updated: { from: p.updated, to: p.updated }, was, names: [p.name, p.name], todo: true }
+  const all = p.deliveries.map((d) => d.id), split: Split = { from: p.id, to: p.id, trade, at, ids: moved.map((d) => d.id), before: { from: all, to: all }, updated: { from: p.updated, to: p.updated }, was, names: [p.name, p.name], todo: true }
   return { list: list.map((x) => (x.id === p.id ? { ...next, split } : x)), split }
 }
 
@@ -158,6 +159,12 @@ const isBack = (s: Split): boolean => (s.from === s.to ? s.ids.every((id) => { c
 /** The new project was taken away: what was made in it meanwhile goes back too. */
 const undone = (s: Split): boolean => !!s.made && !exists(s.to)
 
+/** The same object when nothing in it is of that discipline: done twice, it is done once. */
+function called(c: ClashOrigin, from: string, to: string): ClashOrigin {
+  const pairs = c.pairs.map((x) => renamed(x, from, to))
+  if (pairs.every((x, k) => x === c.pairs[k])) return c
+  return { ...c, pairs, ...(c.versions ? { versions: Object.fromEntries(Object.entries(c.versions).map(([k, v]) => [k === from ? to : k, v])) } : {}) }
+}
 async function settleIssues(s: Split): Promise<boolean> {
   const ids = new Set(s.ids), listed = new Set(s.issues)
   const place = (i: Issue): Issue => {
@@ -166,7 +173,9 @@ async function settleIssues(s: Split): Promise<boolean> {
     const to = (o && ids.has(o.deliveryId) ? at : listed.has(i.guid) ? { p: { id: placeOf(s) } } : null)?.p.id ?? (undone(s) ? s.from : i.projectId)
     const label = at?.d.label ?? o?.label
     // Not `updated`: nothing was said about the issue, and in a copy the last word is still a person's.
-    return to === i.projectId && label === o?.label ? i : { ...i, projectId: to, ...(o ? { origin: { ...o, label: label! } } : {}) }
+    // A clash is of two models, called by their discipline: with the old name it would be looked for in the other model, and given up as removed.
+    const old = s.trade !== undefined && o && ids.has(o.deliveryId) ? s.was[o.deliveryId]?.stream ?? '' : null, clash = i.clash && old !== null && at ? called(i.clash, ...(isBack(s) ? [s.trade!, old] : [old, s.trade!]) as [string, string]) : i.clash
+    return to === i.projectId && label === o?.label && clash === i.clash ? i : { ...i, projectId: to, ...(o ? { origin: { ...o, label: label! } } : {}), ...(clash ? { clash } : {}) }
   }
   if (!(await allIssues()).some((i) => place(i) !== i)) return true
   return changeIssues((l) => ({ issues: l.map(place) }))
@@ -267,7 +276,7 @@ async function settleClashes(s: Split): Promise<boolean> {
     if (run && apart(run)) { if (!(await moveClashRun(run, asideId(id)))) await dropClashRuns([id]); continue }
     if (!run && aside && !apart(aside)) { if (!(await moveClashRun(aside, id))) ok = false; continue }
     if (!run) continue
-    const next = { ...run, projectId: at.p.id, sides: run.sides.map((x) => ({ ...x, label: homeOf(x.deliveryId)?.d.label ?? x.label })) }
+    const next = { ...run, projectId: at.p.id, sides: run.sides.map((x) => { const h = homeOf(x.deliveryId)?.d; return { ...x, label: h?.label ?? x.label, ...(h && s.trade !== undefined ? { stream: streamOf(h) } : {}) } }) }
     if (JSON.stringify([run.projectId, run.sides]) !== JSON.stringify([next.projectId, next.sides]) && !(await moveClashRun(next, id))) ok = false
   }
   return ok

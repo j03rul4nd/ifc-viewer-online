@@ -61,6 +61,8 @@ export interface Split {
   /** Projects they left and went to. The same one: they went to another discipline of it. */
   from: string
   to: string
+  /** Within one project: the discipline they went to. */
+  trade?: string
   /** The project was made for them: taking them back takes it away. */
   made?: true
   at: string

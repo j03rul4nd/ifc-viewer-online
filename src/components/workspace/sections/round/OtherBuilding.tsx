@@ -61,6 +61,8 @@ function useMove(project: Project, d: Delivery): { move: () => void; /** To anot
       if (!x.ok) { setWrong(x.why === 'no-room' ? r('Not saved: this browser has no space left.') : r('It could not be saved. Nothing changed.')); setBusy(false); return }
       // What was searched between the old neighbours says nothing of the new ones.
       clashes.again(project.deliveries.map((y) => y.id)); setBusy(false)
+      // And now there is one model more to cross.
+      void import('./clash/alone').then((a) => a.searchArrived([{ projectId: project.id, deliveryId: d.id, kept: true }]))
     }).catch(() => { setWrong(r('It could not be saved. Nothing changed.')); setBusy(false) })
   }
   return { move, to, busy, wrong }
@@ -73,7 +75,7 @@ export function OtherNotice({ round, project, d }: { round: Round; project: Proj
   const now = tradeOf(streamOf(d)) || chainDiscipline({ ...project, deliveries: project.deliveries.filter((x) => x.id !== d.id) }), says = disciplineOf({ fileName: d.fileName, discipline: d.trade }), other = says !== now && DISCIPLINES.includes(says) ? says : ''
   useEffect(() => { let live = true; void load().then((m) => m.versionsTogether(project, d.id)).then((l) => { if (live) setTogether(l.length ? l.map((x) => x.label) : [d.label]) }).catch(() => { if (live) setTogether([d.label]) }); return () => { live = false } }, [project, d.id, d.label])
   return (
-    <Banner tone="warn" title={!one ? r('It looks like another building') : many ? r('{{list}} look like another building', { list: labelsText(together, wsLocale()) }) : r('{{label}} looks like another building', { label: one })}
+    <Banner tone="warn" title={other && !many ? r('{{label}} looks like {{discipline}}', { label: d.label, discipline: disciplineText(r, other) }) : !one ? r('It looks like another building') : many ? r('{{list}} look like another building', { list: labelsText(together, wsLocale()) }) : r('{{label}} looks like another building', { label: one })}
       action={<div className="flex flex-col lg:flex-row gap-2 shrink-0">
         {other
           ? <><Primary className="!h-auto min-h-[44px] sm:min-h-[34px] py-1.5 !whitespace-normal" disabled={busy || !one} onClick={() => to(other)}>{busy ? r('Moving…') : r('Take it to {{discipline}}', { discipline: disciplineText(r, other) })}</Primary><Quiet className="!h-auto min-h-[44px] sm:min-h-[34px] py-1.5 !whitespace-normal" disabled={busy || !one} onClick={move}>{many ? r('Move them to their own project') : r('Move it to its own project')}</Quiet></>
@@ -81,7 +83,7 @@ export function OtherNotice({ round, project, d }: { round: Round; project: Proj
         <Quiet className={tap} disabled={busy} onClick={() => void changeRound(d.id, (x) => ({ ...x, sameProject: true })).then((ok) => setFailed(!ok))}>{r('It is the same project')}</Quiet>
       </div>}>
       {wrong || failed ? <span role="alert" className="text-[var(--danger)]">{wrong || r('It could not be saved. Nothing changed.')}</span> : r('Almost none of the elements of {{label}} are in {{before}}, so there is nothing to compare.', { label: d.label, before })}
-      <label className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">{r('Is it of another discipline of this building?')}<select data-testid="other-trade" value="" disabled={busy || !one} onChange={(e) => { if (e.target.value) to(e.target.value) }} className={`${inputClass} !w-auto !h-[44px] sm:!h-[32px]`}><option value="">{r('Choose which one')}</option>{DISCIPLINES.filter((c) => c !== now).map((c) => <option key={c} value={c}>{disciplineText(r, c)}</option>)}</select></label>
+      {other ? null : <label className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">{r('Is it of another discipline of this building?')}<select data-testid="other-trade" value="" disabled={busy || !one} onChange={(e) => { if (e.target.value) to(e.target.value) }} className={`${inputClass} !w-auto !h-[44px] sm:!h-[32px]`}><option value="">{r('Choose which one')}</option>{DISCIPLINES.filter((c) => c !== now).map((c) => <option key={c} value={c}>{disciplineText(r, c)}</option>)}</select></label>}
     </Banner>
   )
 }
