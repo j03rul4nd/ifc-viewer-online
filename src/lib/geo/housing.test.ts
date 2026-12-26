@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildBuildingsGeometry } from './building-mesh'
 import { blockNumber, housingCulture, housingFamily, type HousingShape, type PlanBox } from './housing-estates'
-import { housingFront, housingSide } from './housing-front'
+import { housingFront, housingSide, housingTypology, YARD_GROUND_M } from './housing-front'
 import { ReliefKit, type ReliefWall } from './house-relief'
 import { OBJECT_TYPES, typeOf } from './map-object-info'
 import { parseOsmFeatures, type OsmFeature } from './osm-features'
@@ -112,6 +112,12 @@ it('plants the lawn behind a block only where nobody mapped its trees', () => {
   const trees = (f: OsmFeature[]) => f.filter((x) => x.kind === 'tree' && x.id.startsWith('yard-'))
   expect(trees(read()).length).toBeGreaterThan(1)
   expect(trees(read(...[5, 25, 45].map((x, i) => ({ type: 'node', id: 40 + i, tags: { natural: 'tree' }, ...ll(x, 20) }))))).toHaveLength(0)
+})
+
+it('keeps a ground floor of flats clear of the height from which the shader paints shops', () => {
+  // At exactly 3.3 m rounding decides pixel by pixel, and the wall sparkles.
+  for (const f of ['bloc-es', 'danchi', 'platte', 'zeile', 'siedlung', 'blockrand', 'reihe'] as const) expect(housingTypology({ family: f } as never).groundFloorM).toBeLessThan(3.25)
+  expect(YARD_GROUND_M).toBeLessThan(3.25)
 })
 
 describe('the front', () => {

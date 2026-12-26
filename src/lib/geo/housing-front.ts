@@ -28,7 +28,7 @@ const PANELS = 4
 const FACES: Record<HousingFamily, FacadeTypology> = {
   'bloc-es': {
     palette: [[0.82, 0.78, 0.69], [0.78, 0.74, 0.66], [0.84, 0.81, 0.75], [0.76, 0.68, 0.57], [0.74, 0.73, 0.70]],
-    roofTones: [[0.60, 0.40, 0.31], [0.60, 0.58, 0.54], [0.56, 0.42, 0.34]], shutterTone: [0.70, 0.68, 0.62], groundFloorM: 3.3, storeyM: 2.75, bayM: 2.65, windowWidthM: 1.35, balconyProbability: 1, rhythms: [PANELS],
+    roofTones: [[0.60, 0.40, 0.31], [0.60, 0.58, 0.54], [0.56, 0.42, 0.34]], shutterTone: [0.70, 0.68, 0.62], groundFloorM: 3.2, storeyM: 2.75, bayM: 2.65, windowWidthM: 1.35, balconyProbability: 1, rhythms: [PANELS],
   },
   danchi: {
     palette: [[0.86, 0.84, 0.78], [0.82, 0.80, 0.75], [0.88, 0.87, 0.84], [0.80, 0.75, 0.67]],
@@ -48,7 +48,7 @@ const FACES: Record<HousingFamily, FacadeTypology> = {
   },
   blockrand: {
     palette: [[0.84, 0.79, 0.68], [0.80, 0.74, 0.62], [0.86, 0.84, 0.79], [0.78, 0.68, 0.56], [0.82, 0.70, 0.60], [0.72, 0.72, 0.68], [0.86, 0.79, 0.60]],
-    roofTones: TILE_ROOF, shutterTone: [0.30, 0.33, 0.31], groundFloorM: 3.3, storeyM: 3.35, bayM: 2.55, windowWidthM: 1.18, balconyProbability: 0, rhythms: [3, 3, 1],
+    roofTones: TILE_ROOF, shutterTone: [0.30, 0.33, 0.31], groundFloorM: 3.2, storeyM: 3.35, bayM: 2.55, windowWidthM: 1.18, balconyProbability: 0, rhythms: [3, 3, 1],
   },
   reihe: {
     palette: [[0.86, 0.84, 0.78], [0.84, 0.77, 0.62], [0.78, 0.66, 0.54], [0.70, 0.45, 0.36], [0.82, 0.81, 0.78]],
@@ -59,7 +59,7 @@ const FACES: Record<HousingFamily, FacadeTypology> = {
 const SHOPS: FacadeTypology = { ...FACES.blockrand, groundFloorM: 4.1, bayM: 2.85 }
 export const housingTypology = (h: HousingStyle): FacadeTypology => (h.shops ? SHOPS : FACES[h.family])
 /** Behind the shops the yard has windows. */
-export const YARD_GROUND_M = 3.3
+export const YARD_GROUND_M = 3.2
 /** What covers a flat deck; `roofTones` are tiles where the family has them. */
 export const flatDeck = (h: HousingStyle): ReadonlyArray<RGB> => (h.family === 'bloc-es' ? FACES['bloc-es'].roofTones : FLAT_ROOF)
 
