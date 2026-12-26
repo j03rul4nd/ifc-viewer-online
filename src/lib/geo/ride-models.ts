@@ -208,7 +208,7 @@ export function station(b: RideSolid, near: Near, p: Plot, deckM: number, half0:
   under(-X, X, y0, H - 0.16, m, H + rise - 0.16, FLOOR); under(-X, X, m, H + rise - 0.16, y1, H - 0.16, FLOOR)
   for (const y of [y0, y1]) { const s = y === y0 ? -1 : 1, q = [at(p, -X, y, H - 0.2), at(p, X, y, H - 0.2), at(p, X, y, H + 0.03), at(p, -X, y, H + 0.03)] as const; if (s < 0) b.quad(q[0], q[1], q[2], q[3], c.main); else b.quad(q[3], q[2], q[1], q[0], c.main) }
   // Its sheets and their seams, the ridge over them, and the rafters one sees from the platform.
-  const seam = c.second.map((v) => v * 0.8) as Tone, cap = c.second.map((v) => v * 1.18) as Tone, sheets = Math.max(4, Math.round((X * 2) / 1.2))
+  const shade = (k: number): Tone => [c.second[0] * k, c.second[1] * k, c.second[2] * k], seam = shade(0.8), cap = shade(1.18), sheets = Math.max(4, Math.round((X * 2) / 1.2))
   for (let i = 0; i <= sheets; i++) { const x = -X + 0.03 + ((X * 2 - 0.06) * i) / sheets; for (const y of [y0, y1]) near.beam(at(p, x, y, H + 0.03), at(p, x, m, H + rise + 0.03), 0.05, 0.07, seam) }
   b.beam(at(p, -X, m, H + rise + 0.03), at(p, X, m, H + rise + 0.03), 0.42, 0.1, cap)
   const frames = Math.max(2, Math.round((L * 2) / 5))
