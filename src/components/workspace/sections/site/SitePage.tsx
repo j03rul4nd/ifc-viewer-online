@@ -52,7 +52,7 @@ import { isVideo } from '../../../../lib/evidence/video'
 import { toldBefore } from '../../../../lib/evidence/same-walk'
 import { stopsOf } from '../../../../lib/evidence/stops'
 import { movesOf, readSets, setAt } from '../../../../lib/evidence/sets'
-import { AT_STOP_M, connectorsOf, foundIn, newConnector } from '../../../../lib/evidence/connectors'
+import { isBeside, AT_STOP_M, connectorsOf, foundIn, newConnector } from '../../../../lib/evidence/connectors'
 import CarryAsk, { LayAgainAsk } from './CarryAsk'
 import { carried, carryOf, nothingIn, type Carried } from '../../../../lib/evidence/carry'
 import Unmeasured from './Unmeasured'
@@ -434,7 +434,10 @@ export default function SitePage({ project }: { project: Project }) {
   const besideOf = (k: Known): string | null => {
     const w = k.where?.value, key = k.floor?.value.key; if (!w || !key) return null
     const l = joined.flatMap((c) => c.at.filter((s) => s.floor.key === key).map((s) => ({ c, d: Math.hypot(s.x - w.x, s.y - w.y) }))).sort((a, b) => a.d - b.d)[0]
-    return l && l.d <= AT_STOP_M ? t('Next to {{name}}', { name: l.c.code }) : null
+    if (!l || l.d > AT_STOP_M) return null
+    const off = k.where!.margin
+    // A place worked out from the hour is not a fact: whoever signs the report has to see how far off it may be.
+    return isBeside(l.d, k.where!) ? t('Next to {{name}}', { name: l.c.code }) : t('Perhaps near {{name}}', { name: l.c.code }) + (off === null ? '' : `: ${t('it may be off by {{m}}', { m: metres(off, lang) })}`)
   }
   const shownIn = (v: Visit): ShownPhoto[] => v.ids.filter((id) => !routed.has(id)).map((id) => { const k = known.get(id)!, at = linksOf(k.p).find((l) => l.value.to === 'connector'), c = at && joined.find((x) => x.id === at.value.id), r = roomsOf(k)[0]; return { id, at: k.when && hasHour(k.when.value) ? k.when.value : null, note: noteOf(k.p), level: k.floor?.value.key ?? null, place: c ? c.code : r ? (r.sure ? r.p.name : t('{{room}}, or just beside it', { room: r.p.name })) : besideOf(k), placed: !!k.where, ...(k.floor?.how === 'only-storey' ? { guess: true as const } : {}), ...(k.where?.how === 'by-hand' || k.where?.how === 'at-connector' ? { hand: true as const } : {}) } })
   const tellVisit = async (photo: string, set: { text?: string; after?: string[]; off?: boolean; sign?: string }): Promise<string | null> => { const id = await tellRows(project.id, loadPerson(), 'person', [{ id: visitRow(photo), kind: 'visit', set: { photo, ...set } }]); setFailed(id ? '' : t('It could not be saved, and nothing changed. Try again.')); return id }
