@@ -267,7 +267,7 @@ export function describeObject(c: DescribeContext, i: number, at?: { x: number; 
     const b = builtThing(f)!
     add('voltage', b.kv, 'kV', 'osm')
     // Of a line, how high it hangs is no more than what its voltage suggests: nobody should measure to it.
-    if (b.type !== 'busStop' && b.type !== 'busPlatform' && b.form !== 'area') add(b.type === 'powerLine' ? 'supports' : 'height', b.h, 'm', b.tagged ? 'osm' : 'typical')
+    if (b.type !== 'busStop' && b.type !== 'busPlatform' && (b.form !== 'area' || b.solved || (b.tagged && s.infra?.ride))) add(b.type === 'powerLine' ? 'supports' : 'height', b.h, 'm', b.tagged ? 'osm' : b.solved ? 'solved' : 'typical')
     add('rotor', b.rotorM, 'm', b.rotorTagged ? 'osm' : 'typical')
     if (b.form === 'line') add('length', length, 'm', 'shape')
     add('area', area?.areaM2, 'm2', 'shape')

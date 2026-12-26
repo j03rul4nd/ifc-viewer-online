@@ -99,9 +99,30 @@ const PLANTED_M2 = 120
 const COPING: C = [0.70, 0.68, 0.63], BAND: C = [0.10, 0.27, 0.40]
 const CLOTH: ReadonlyArray<C> = [[0.80, 0.77, 0.69], [0.86, 0.85, 0.82], [0.16, 0.30, 0.42], [0.62, 0.42, 0.20], [0.55, 0.60, 0.52]]
 
+/** The floor round a pool as drawn, metres of the local frame: its water is WATER_DOWN_M under it. */
+const topOf = (pool: PlacedPool, opts: StreetFurnitureOptions, L: ReturnType<typeof localFrame>): number =>
+  opts.sampleGroundM ? L.frame.zAtElevationM(pool.levelM) / L.mToN : DECK_LIFT_M + 0.12
+
+/** What stands beside a pool or ends in one asks how high its floor or its water is there. */
+export function poolSurface(placed: ReadonlyArray<PlacedPool>, opts: StreetFurnitureOptions): (x: number, y: number) => { z: number; wet: boolean } | null {
+  if (placed.length === 0) return () => null
+  const L = localFrame(opts), all = placed.filter((p) => !p.onRoof).map((p) => {
+    const xs = p.plan.outer.map((q) => q.x), ys = p.plan.outer.map((q) => q.y)
+    return { top: topOf(p, opts, L), wet: ringTester(p.plan.ring), dry: p.plan.holes.map(ringTester), on: ringTester(p.plan.outer), x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }
+  })
+  return (x, y) => {
+    let deck: number | null = null
+    for (const p of all) {
+      if (x < p.x0 || x > p.x1 || y < p.y0 || y > p.y1) continue
+      if (p.wet(x, y)) { if (!p.dry.some((on) => on(x, y))) return { z: p.top - WATER_DOWN_M, wet: true } } else if (p.on(x, y)) deck = Math.max(deck ?? -Infinity, p.top)
+    }
+    return deck === null ? null : { z: deck, wet: false }
+  }
+}
+
 export function* poolSteps(placed: ReadonlyArray<PlacedPool>, opts: StreetFurnitureOptions): Steps<THREE.Group | null> {
   if (placed.length === 0) return null
-  const L = localFrame(opts), Z = (m: number): number => L.frame.zAtElevationM(m) / L.mToN
+  const L = localFrame(opts)
   const water = { pos: [] as number[], pool: [] as number[], edge: [] as number[], basin: [] as number[], tile: [] as number[], axis: [] as number[], idx: [] as number[] }
   const stone = { pos: [] as number[], nor: [] as number[], col: [] as number[], slab: [] as number[], idx: [] as number[] }
   const loungers: Array<Spot & { z: number; c: C }> = [], parasols: typeof loungers = [], ladders: typeof loungers = [], solid = new ShapeBuilder()
@@ -111,7 +132,7 @@ export function* poolSteps(placed: ReadonlyArray<PlacedPool>, opts: StreetFurnit
     const { plan } = pool, { box, use, ring } = plan
     if ([...ring, { x: box.o.x + (box.ux * box.lengthM - box.uy * box.widthM) / 2, y: box.o.y + (box.uy * box.lengthM + box.ux * box.widthM) / 2 }].some((p) => L.excluded(p))) return
     drawn.push(pool)
-    const top = opts.sampleGroundM ? Z(pool.levelM) : DECK_LIFT_M + 0.12, surface = top - WATER_DOWN_M
+    const top = topOf(pool, opts, L), surface = top - WATER_DOWN_M
     const u = (p: P): number => (p.x - box.o.x) * box.ux + (p.y - box.o.y) * box.uy, v = (p: P): number => -(p.x - box.o.x) * box.uy + (p.y - box.o.y) * box.ux
     // ── The water ──
     const loops = [ring, ...plan.holes], flat = loops.flat()

@@ -95,6 +95,7 @@ import type { Infra } from './infra-tags'
 import type { HostCut } from './host-building'
 import { isDryBasin, waterBodyOf, type WaterBody } from './water-kind'
 import { clearOfDams, endCoursesAtDams } from './dam-course'
+import { rideHouses, rideParts } from './ride-tags'
 import { infraFeature, infraNodeParts, poolParts, infraWayParts } from './infra-features'
 
 export type FeatureKind =
@@ -2135,6 +2136,9 @@ export function parseOsmFeatures(
     })
   }
 
+  // The station a coaster runs through and the tower slides start from are mapped as buildings.
+  const rides = rideHouses(elements)
+
   // One bus stop is up to four elements, and this is the one that is drawn.
   const buses = readBusStops(elements)
 
@@ -2227,7 +2231,7 @@ export function parseOsmFeatures(
       else drop(el, 'accept', 'part-of-a-city-wall')
       continue
     }
-    const built = infraFeature(el)
+    const built = infraFeature(el, rides)
     if (built) { out.push(built.feature); if (built.alone) continue }
     const kind = classifyFeature(el.tags)
     if (!kind) {
@@ -3113,11 +3117,13 @@ export function buildFeaturesQuery(
       + area('["shop"~"^(mall|department_store)$"][!"building"]'),
       Math.round(maxElements * 0.03),
     ],
-    // Power lines and their supports, substations, turbines, masts, pipes (infra-tags).
-    // 75 ways and 117 nodes are the most in one box measured.
     // The walls of a town and its gates, clear of the fences: a dozen where there are any.
     [rampartQueryParts(b), Math.round(maxElements * 0.01)],
+    // Power lines and their supports, substations, turbines, masts, pipes (infra-tags).
+    // 75 ways and 117 nodes are the most in one box measured.
     [infraWayParts(b), Math.round(maxElements * 0.02)],
+    // Tracks, slides and wheels of a park (ride-tags): 128 in the largest measured.
+    [rideParts(b), Math.round(maxElements * 0.03)],
     [infraNodeParts(b), Math.round(maxElements * 0.08)],
   ]
 
