@@ -174,17 +174,17 @@ export interface Crossing { a: number; b: number; /** Index of the line each is 
 
 /** Where lines cross in plan, themselves and one another. */
 export function crossingsOf(lines: ReadonlyArray<{ pts: ReadonlyArray<P>; closed: boolean }>): Crossing[] {
-  const CELL = 6, grid = new Map<string, Array<[number, number]>>(), out: Crossing[] = []
+  const CELL = 6, grid = new Map<number, Array<[number, number]>>(), out: Crossing[] = []
   const seg = (l: number, i: number): [P, P] => { const p = lines[l].pts; return [p[i], p[(i + 1) % p.length]] }
   lines.forEach((l, li) => {
     const n = l.closed ? l.pts.length : l.pts.length - 1
     for (let i = 0; i < n; i++) {
-      const [a, b] = seg(li, i), seen = new Set<string>()
-      for (const [x, y] of [[a.x, a.y], [b.x, b.y], [a.x, b.y], [b.x, a.y]]) seen.add(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`)
-      const met = new Set<string>()
+      const [a, b] = seg(li, i), seen = new Set<number>()
+      for (const [x, y] of [[a.x, a.y], [b.x, b.y], [a.x, b.y], [b.x, a.y]]) seen.add((Math.floor(x / CELL) + 50_000) * 100_000 + Math.floor(y / CELL) + 50_000)
+      const met = new Set<number>()
       for (const k of seen) for (const [lj, j] of grid.get(k) ?? []) {
-        if (met.has(`${lj},${j}`)) continue
-        met.add(`${lj},${j}`)
+        if (met.has(lj * 1e6 + j)) continue
+        met.add(lj * 1e6 + j)
         if (li === lj && Math.min(Math.abs(i - j), l.closed ? n - Math.abs(i - j) : Infinity) < 5) continue
         const [c, d] = seg(lj, j)
         if (cut(a, b, c, d)) out.push({ la: lj, a: j, lb: li, b: i })

@@ -156,5 +156,11 @@ describe('the park as built', () => {
     expect(of('coaster')).toMatchObject({ type: 'rollerCoaster', form: 'line', tagged: false, solved: true })
     expect(of('slideTower')).toMatchObject({ h: 12, solved: true })
   })
+  it('goes over the railway it crosses, and stands beside it', () => {
+    const rail = way([{ x: 60, y: -150 }, { x: 60, y: 150 }], { railway: 'narrow_gauge' }), p = layer([way(ring, { roller_coaster: 'track' }), rail])!.getObjectByName('osm-ride-steel') as THREE.Mesh, pos = p.geometry.getAttribute('position')
+    let low = Infinity
+    for (let i = 0; i < pos.count; i++) if (Math.abs(pos.getX(i) - 60) < 1.2) low = Math.min(low, pos.getZ(i))
+    expect(low).toBeGreaterThan(3)
+  })
   it('costs a city without rides nothing', () => { expect(layer([way(box(0, 0, 20, 20), house)])).toBeNull() })
 })

@@ -13,6 +13,7 @@
 //
 // PURE: metres in a local plane, heights in metres of the scene's own z.
 
+import { runToEnd, type Steps } from './steps'
 import { bends, crossingsOf, wrap, type Crossing, type P, type RideChain, type RidePlan } from './ride-line'
 import { variate } from './feature-variation'
 
@@ -71,9 +72,13 @@ export function usualHeightM(lengthM: number, straightM: number): number {
 }
 
 /** All the circuits of a park together: they cross one another too. */
-export function solveCircuits(list: ReadonlyArray<CircuitInput>, below: ReadonlyArray<Below> = []): RideTrack[] {
+export const solveCircuits = (list: ReadonlyArray<CircuitInput>, below: ReadonlyArray<Below> = []): RideTrack[] => runToEnd(circuitSteps(list, below))
+
+/** The same in slices: a large park is a tenth of a second and more. */
+export function* circuitSteps(list: ReadonlyArray<CircuitInput>, below: ReadonlyArray<Below> = []): Steps<RideTrack[]> {
   const works = list.map(prepare)
   const X = crossingsOf(works.map((w) => ({ pts: w.pts, closed: w.c.plan.closed }))).filter((x) => !(x.la === x.lb && sameLoop(works[x.la], x.a, x.b)))
+  yield
   const layer = (w: Work, i: number): number => w.c.chain.ways[w.of[i]].ride.layer ?? 0
   const over = X.map((x) => Math.sign(layer(works[x.la], x.a) - layer(works[x.lb], x.b)))
   const ask = (): void => {
@@ -85,8 +90,11 @@ export function solveCircuits(list: ReadonlyArray<CircuitInput>, below: Readonly
   // Of two passes of one layer, the one that is higher already is the one on top.
   X.forEach((x, i) => { if (!over[i]) over[i] = works[x.la].z[x.a] >= works[x.lb].z[x.b] ? 1 : -1 })
   ask(); works.forEach(raise)
-  settle(works, X, over, below, layer)
-  return works.map(track)
+  yield
+  yield* settle(works, X, over, below, layer)
+  const out: RideTrack[] = []
+  for (const w of works) { yield; out.push(track(w)) }
+  return out
 }
 
 function sameLoop(w: Work, a: number, b: number): boolean { return w.inLoop[a] > 0 && w.inLoop[a] === w.inLoop[b] }
@@ -244,7 +252,7 @@ function levelled(g: ReadonlyArray<number>, closed: boolean, reach: number): num
 }
 
 /** Everything that is too near something moved up or down, a little and smoothly, until it clears. */
-function settle(works: ReadonlyArray<Work>, X: ReadonlyArray<Crossing>, over: ReadonlyArray<number>, below: ReadonlyArray<Below>, layer: (w: Work, i: number) => number): void {
+function* settle(works: ReadonlyArray<Work>, X: ReadonlyArray<Crossing>, over: ReadonlyArray<number>, below: ReadonlyArray<Below>, layer: (w: Work, i: number) => number): Steps<void> {
   const pinned = (w: Work, i: number): number => {
     if (w.c.level || w.c.follow) return 0
     if (!w.c.plan.closed) return 1
@@ -270,6 +278,7 @@ function settle(works: ReadonlyArray<Work>, X: ReadonlyArray<Crossing>, over: Re
   // What the map calls a tunnel runs low: it is under something.
   const low = works.flatMap((w, wi) => w.pts.flatMap((_, i) => (i % 5 === 0 && w.c.chain.ways[w.of[i]].ride.tunnel ? [{ wi, i }] : [])))
   for (let pass = 0; pass < 60; pass++) {
+    if (pass % 8 === 0) yield
     let worst = 0
     if (pass < 40) for (const t of low) { const w = works[t.wi], high = w.z[t.i] - w.g[t.i] - TUNNEL_M; if (high > 0.3) push(w, t.i, -high) }
     X.forEach((x, k) => {

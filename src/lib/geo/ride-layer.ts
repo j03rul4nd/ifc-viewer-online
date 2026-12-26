@@ -12,7 +12,7 @@ import { boxOf } from './pool-plan'
 import { ringTester } from './pond-carve'
 import { variate } from './feature-variation'
 import { crossingsOf, joinRideWays, planRide, type P, type RideWay } from './ride-line'
-import { racing, solveCircuits, type Below, type CircuitInput, type RideTrack, type V3 } from './ride-circuit'
+import { racing, circuitSteps, type Below, type CircuitInput, type RideTrack, type V3 } from './ride-circuit'
 import { buildTrack, type TrackPlace, type TrackSolids } from './ride-track-mesh'
 import { buildSlide, slideFallM, slideKind, slideSupports, slideTrack, type SlideLine, type SlideTrack } from './ride-slides'
 import * as M from './ride-models'
@@ -59,6 +59,7 @@ export function* rideSteps(features: ReadonlyArray<OsmFeature>, opts: StreetFurn
   // ── Circuits ──
   const chains = (['coaster', 'monorail', 'flume', 'sledge'] as const).flatMap((form) => joinRideWays(ways.filter((w) => w.form === form)).map((chain) => ({ chain, form, plan: planRide(chain) })))
     .filter(({ plan }) => plan.lengthM > 25 && plan.pts.length > 12 && !plan.pts.some((p) => L.excluded(p) || !Number.isFinite(gz(p.x, p.y))))
+  yield
   const stations = spots.filter((f) => rideOf(f)!.form === 'station' && f.ring).map((f) => ({ f, r: f.ring!.map(L.toLocal), on: ringTester(f.ring!.map(L.toLocal)) }))
   const homes = chains.map(({ plan }) => stations.map((s) => ({ s, n: plan.pts.filter((p) => s.on(p.x, p.y)).length })).sort((a, b) => b.n - a.n)[0]).map((h) => (h && h.n > 6 ? h.s : null))
   // Wood when the map says so. Two circuits side by side all the way race each other, and those are built of it nearly always; and so is the small one woven through them.
@@ -70,7 +71,7 @@ export function* rideSteps(features: ReadonlyArray<OsmFeature>, opts: StreetFurn
     level: form === 'monorail' || (homes[i] ? rideOf(homes[i]!.f)!.train : false) || undefined, low: form === 'flume' || undefined, follow: form === 'sledge' || undefined,
   }))
   yield
-  const tracks = solveCircuits(inputs, belowOf(inputs, near, gz))
+  const tracks = yield* circuitSteps(inputs, belowOf(inputs, near, gz))
   yield
   const passes = passTester(tracks)
   const place: TrackPlace = { groundAt: gz, taken: (x, y) => near.taken(x, y) || L.excluded({ x, y }), passes, housed: (x, y) => near.house(x, y) !== null }
@@ -168,7 +169,9 @@ export function* rideSteps(features: ReadonlyArray<OsmFeature>, opts: StreetFurn
   const add = (s: RideSolid, m: THREE.Material, name: string): void => { if (s.empty) return; const mesh = new THREE.Mesh(s.geometry(), m); mesh.name = name; group.add(mesh) }
   add(steel, paint, 'osm-ride-steel'); add(timber, planks, 'osm-ride-timber')
   yield
+  let made = 0
   for (const c of cells.values()) {
+    if (++made % 6 === 0) yield
     const g = c.geometry(), o = g.boundingSphere!.center.clone(), lod = new THREE.LOD(), mesh = new THREE.Mesh(g, paint)
     // Its distance is measured from the middle of its cell.
     g.translate(-o.x, -o.y, -o.z); g.computeBoundingSphere(); lod.position.copy(o); mesh.name = 'osm-ride-near'
@@ -255,22 +258,24 @@ function passTester(tracks: ReadonlyArray<{ pos: ReadonlyArray<V3> }>): (x: numb
   }
 }
 
-interface Near { /** Part of a ride: its track goes through it. */ own: (h: House) => boolean; taken: (x: number, y: number) => boolean; house: (x: number, y: number) => House | null; way: (x: number, y: number) => { layer: number; cars: boolean } | null }
-/** Houses and paths round the rides. */
+interface Near { /** Part of a ride: its track goes through it. */ own: (h: House) => boolean; taken: (x: number, y: number) => boolean; house: (x: number, y: number) => House | null; way: (x: number, y: number) => { layer: number; roomM: number } | null }
+/** Houses, paths and railways round the rides. */
 function around(features: ReadonlyArray<OsmFeature>, toLocal: (p: { lat: number; lon: number }) => P, pts: ReadonlyArray<P>, own: ReadonlySet<string>): Near {
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
   for (const p of pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
   x0 -= 20; y0 -= 20; x1 += 20; y1 += 20
   const C = 8, cells = new Map<number, Array<House | Way>>(), key = (x: number, y: number): number => (Math.floor(x / C) + 20000) * 40000 + Math.floor(y / C) + 20000
-  interface Way { a: P; b: P; half: number; layer: number; cars: boolean }
+  interface Way { a: P; b: P; half: number; layer: number; roomM: number }
   const put = (v: House | Way, ax: number, bx: number, ay: number, by: number): void => { for (let x = Math.floor(ax / C); x <= Math.floor(bx / C); x++) for (let y = Math.floor(ay / C); y <= Math.floor(by / C); y++) { const k = key(x * C + 1, y * C + 1), l = cells.get(k); if (l) l.push(v); else cells.set(k, [v]) } }
   for (const f of features) {
     if (f.kind === 'building' && f.ring && f.ring.length > 2) {
       const r = f.ring.map(toLocal), xs = r.map((p) => p.x), ys = r.map((p) => p.y), h: House = { r, on: ringTester(r), x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), topM: f.height.heightM, f }
       if (h.x1 > x0 && h.x0 < x1 && h.y1 > y0 && h.y0 < y1) put(h, h.x0, h.x1, h.y0, h.y1)
-    } else if (f.kind === 'road' && f.ring && f.ring.length > 1 && f.widthM && f.vertical?.structure !== 'tunnel') {
-      const r = f.ring.map(toLocal), half = f.widthM / 2
-      for (let i = 1; i < r.length; i++) { const a = r[i - 1], b = r[i], w: Way = { a, b, half, layer: f.vertical?.layer ?? 0, cars: f.style.roadClass === 'vehicular' }; if (Math.max(a.x, b.x) > x0 && Math.min(a.x, b.x) < x1 && Math.max(a.y, b.y) > y0 && Math.min(a.y, b.y) < y1) put(w, Math.min(a.x, b.x) - half - 1, Math.max(a.x, b.x) + half + 1, Math.min(a.y, b.y) - half - 1, Math.max(a.y, b.y) + half + 1) }
+    } else if ((f.kind === 'road' ? f.widthM : f.kind === 'rail' && f.style.railKind !== 'platform') && f.ring && f.ring.length > 1 && f.vertical?.structure !== 'tunnel') {
+      const rail = f.kind === 'rail', r = f.ring.map(toLocal), half = rail ? 2.1 : f.widthM! / 2
+      // A carriage high, and more where there are wires.
+      const roomM = rail ? (f.style.overheadWire ? 7 : 4.8) : f.style.roadClass === 'vehicular' ? 5.4 : 3.5
+      for (let i = 1; i < r.length; i++) { const a = r[i - 1], b = r[i], w: Way = { a, b, half, layer: f.vertical?.layer ?? 0, roomM }; if (Math.max(a.x, b.x) > x0 && Math.min(a.x, b.x) < x1 && Math.max(a.y, b.y) > y0 && Math.min(a.y, b.y) < y1) put(w, Math.min(a.x, b.x) - half - 1, Math.max(a.x, b.x) + half + 1, Math.min(a.y, b.y) - half - 1, Math.max(a.y, b.y) + half + 1) }
     }
   }
   const house = (x: number, y: number): House | null => { for (const v of cells.get(key(x, y)) ?? []) if ('on' in v && x >= v.x0 && x <= v.x1 && y >= v.y0 && y <= v.y1 && v.on(x, y)) return v; return null }
@@ -287,7 +292,7 @@ function belowOf(list: ReadonlyArray<CircuitInput>, near: Near, gz: (x: number, 
     for (let i = 0; i < c.plan.pts.length; i++) {
       const p = c.plan.pts[i], h = near.house(p.x, p.y), w = h ? null : near.way(p.x, p.y), what = h ? 'house' : w ? 'way' : null
       if (!what || (h && near.own(h))) { shut(i); continue }
-      const g = gz(p.x, p.y), z = h ? g + Math.min(h.topM, 9) + 1.6 : g + (w!.cars ? 5.4 : 3.5)
+      const g = gz(p.x, p.y), z = h ? g + Math.min(h.topM, 9) + 1.6 : g + w!.roomM
       if (run && run.what === what && i - run.from < 8) { run.z = Math.max(run.z, z); continue }
       shut(i); run = { from: i, what, z, layer: w ? w.layer : undefined }
     }

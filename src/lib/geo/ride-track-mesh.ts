@@ -27,7 +27,7 @@ const FOOTING: Tone = [0.42, 0.41, 0.385], WORN: Tone = [0.30, 0.31, 0.32], GRAT
 const add = (p: V3, a: V3, x: number, b: V3 = [0, 0, 0], y = 0): V3 => [p[0] + a[0] * x + b[0] * y, p[1] + a[1] * x + b[1] * y, p[2] + a[2] * x + b[2] * y]
 
 /** Points enough to follow the bends: one every few metres on the straight. */
-export function thinned(t: RideTrack, from = 0, to = t.pos.length, step = 7, turn = 0.985): number[] {
+export function thinned(t: RideTrack, from = 0, to = t.pos.length, step = 7, turn = 0.991): number[] {
   const out = [from]
   let last = from, run = 0
   for (let i = from + 1; i < to; i++) {
