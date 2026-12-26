@@ -346,7 +346,7 @@ function* buildingsGeometrySteps(
 
   /** What touches a building or stands in it, for the few whose windows must start over a lower roof. */
   const besides = (bi: number): Array<{ ring: P2[]; topM: number }> => {
-    const span = (r: BuildingFootprint['ring']): [number, number, number, number] => { let s = 90, w = 180, n = -90, e = -180; for (const p of r) { s = Math.min(s, p.lat); n = Math.max(n, p.lat); w = Math.min(w, p.lon); e = Math.max(e, p.lon) } return [s, w, n, e] }
+    const span = (r: BuildingLike['ring']): [number, number, number, number] => { let s = 90, w = 180, n = -90, e = -180; for (const p of r) { s = Math.min(s, p.lat); n = Math.max(n, p.lat); w = Math.min(w, p.lon); e = Math.max(e, p.lon) } return [s, w, n, e] }
     spans ??= footprints.map((f) => span(f.ring))
     const [s, w, n, e] = spans[bi], d = 1e-5, out: Array<{ ring: P2[]; topM: number }> = []
     spans.forEach((o, i) => {

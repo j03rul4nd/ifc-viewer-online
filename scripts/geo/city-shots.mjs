@@ -151,10 +151,12 @@ try {
         const c = { bird: { d: 330, up: 0.95 }, mid: { d: 95, up: 0.5 }, street: { d: 26, up: 0 } }[v]
         // `over`: what the views from the air look at is so many metres over the ground.
         // `eye`, `aim`: a street camera higher than a person, and what it looks at, metres over the ground.
-        // `heading`: compass degrees the camera looks towards. Scene +x east, −z north.
+        // `heading`: compass degrees the camera looks towards.
         const h = ((at.heading ?? 30) * Math.PI) / 180
         const dist = site.dist?.[v] ?? c.d, up = site.up?.[v] ?? c.up
-        const px = s.x - Math.sin(h) * dist, pz = s.z + Math.cos(h) * dist
+        // By coordinates, not by the axes of the scene: a model with a bearing of its own turns the map under it.
+        const { px, pz } = await page.evaluate(({ lat, lon }) => { const p = globalThis.__geoSystem.sceneOfLatLon(lat, lon); return { px: p.x, pz: p.z } },
+          { lat: at.lat - (Math.cos(h) * dist) / 111_320, lon: at.lon - (Math.sin(h) * dist) / (111_320 * Math.cos((at.lat * Math.PI) / 180)) })
         await page.evaluate(({ px, pz, s, up, dist, street, eye, aim, over }) => {
           const geo = globalThis.__geoSystem
           const g = (geo.walkHeightAt ?? geo.groundHeightAt)(px, pz) ?? s.g
