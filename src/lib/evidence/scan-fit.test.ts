@@ -17,6 +17,11 @@ describe('where a scan goes', () => {
     // The corner of the L, from the scan to the sheet and from there to the project.
     const at = toModel(p, { x: (30 - 20) / 20, y: (-8 - 5) / 20 }); expect(Math.hypot(at.x - o[0], at.y - o[1])).toBeLessThan(0.05)
   })
+  it('does not put one face of the walls on the other: 25 cm to the side was good enough', () => {
+    const wall = (x0: number, y0: number, x1: number, y1: number): number[][] => [[x0, y0, x1, y0], [x1, y0, x1, y1], [x1, y1, x0, y1], [x0, y1, x0, y0]]
+    const house = [...wall(0, 0, 14, 0.25), ...wall(0, 9.75, 14, 10), ...wall(0, 0.25, 0.25, 9.75), ...wall(13.75, 0.25, 14, 9.75), ...wall(2.2, 4, 6.2, 4.2), ...wall(6.6, 4, 10.2, 4.2), ...wall(3, 1, 3.2, 3), ...wall(6.2, 1, 6.4, 3), ...wall(9, 1.6, 9.2, 3), ...wall(1, 5.6, 3, 5.8)]
+    for (const turn of [0, 0.44, 1.1, 2.9, -2]) { const f = fitScan(points(house, turn, 30, -8), { lines: lines(house), origin: [0, 0] })!, x = 30, y = -8; expect(f.share).toBeGreaterThan(0.95); expect(Math.hypot(x * Math.cos(f.turn) - y * Math.sin(f.turn) + f.x, x * Math.sin(f.turn) + y * Math.cos(f.turn) + f.y)).toBeLessThan(0.05) }
+  })
   it('says nothing when it can be the other way round, or one bay to the side', () => {
     const box = [[0, 0, 8, 0], [8, 0, 8, 5], [8, 5, 0, 5], [0, 5, 0, 0]]; expect(fitScan(points(box, 0.3, 2, 2), { lines: lines(box), origin: [0, 0] })).toBeNull()
     const bays = Array.from({ length: 25 }, (_, i) => { const x = (i % 5) * 6, y = Math.floor(i / 5) * 6; return [[x, y, x + 0.4, y], [x + 0.4, y, x + 0.4, y + 0.4], [x, y + 0.4, x + 0.4, y + 0.4], [x, y, x, y + 0.4]] }).flat()

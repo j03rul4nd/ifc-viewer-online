@@ -11,7 +11,7 @@ export interface ScanFit {
   share: number; next: number
 }
 export const ON_M = 0.05
-const COARSE = 0.2, HALF = 0.45, BETTER = 1.25, APART = 0.8, FEW = 60
+const COARSE = 0.2, HALF = 0.45, BETTER = 1.25, APART = 0.8, FEW = 60, /** Steps of `ON_M` to each side: up to where another of the places tried would be. */ AROUND = 17
 
 /** Of all the directions, the one in which the points make the sharpest rows, 0 to 90°. */
 export function mainTurn(p: ArrayLike<number>): number {
@@ -79,9 +79,18 @@ export function fitScan(all: ArrayLike<number>, floor: { lines: ArrayLike<number
   // Also as it comes: a scan made with the coordinates of the project is in its place already.
   tries.push({ turn: 0, x: 0, y: 0, s: 1 })
   for (const t of tries.sort((u, v) => v.s - u.s).slice(0, 24)) {
-    let at = { ...t, s: share(turned(few, t.turn), t.x, t.y, fine) }
     // Its middle stays where it is when it turns.
     const mx = (size[0] + size[2]) / 2, my = (size[1] + size[3]) / 2
+    // Around it, everywhere: a wall has two faces, and climbing from where the squares of 20 cm left it ended with one face on the other.
+    let at = { ...t, s: 0 }
+    for (const dt of [0, -0.002, 0.002]) {
+      const turn = t.turn + dt, p = turned(few, turn), n = p.length / 2, ox = t.x + mx * (Math.cos(t.turn) - Math.cos(turn)) - my * (Math.sin(t.turn) - Math.sin(turn)), oy = t.y + mx * (Math.sin(t.turn) - Math.sin(turn)) + my * (Math.cos(t.turn) - Math.cos(turn))
+      for (let dy = -AROUND; dy <= AROUND; dy++) for (let dx = -AROUND; dx <= AROUND; dx++) {
+        const x = ox + dx * ON_M, y = oy + dy * ON_M, need = at.s * n; let k = 0
+        for (let i = 0; i < p.length; i += 2) { k += fine.has(p[i] + x, p[i + 1] + y); if (k + n - i / 2 - 1 < need) break }
+        if (k / n > at.s) at = { turn, x, y, s: k / n }
+      }
+    }
     for (const [move, tilt] of [[0.1, 0.01], [0.05, 0.005], [0.025, 0.002], [0.0125, 0.001]] as const) for (let again = 0; again < 8; again++) {
       let next = at
       for (const dt of [-tilt, 0, tilt]) { const turn = at.turn + dt, p = turned(few, turn), ox = mx * (Math.cos(at.turn) - Math.cos(turn)) - my * (Math.sin(at.turn) - Math.sin(turn)), oy = mx * (Math.sin(at.turn) - Math.sin(turn)) + my * (Math.cos(at.turn) - Math.cos(turn)); for (const dx of [-move, 0, move]) for (const dy of [-move, 0, move]) { const x = at.x + ox + dx, y = at.y + oy + dy, s = share(p, x, y, fine); if (s > next.s) next = { turn, x, y, s } } }
