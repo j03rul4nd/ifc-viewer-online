@@ -47,6 +47,16 @@ describe('winter ground in the map materials', () => {
     expect(() => compile(m, 'void main() {}')).toThrow()
   })
 
+  it('freezes the painted water on level ground only', () => {
+    const m = new THREE.MeshBasicMaterial()
+    attachSkiGround(m, wiring)
+    showSkiGround(data)
+    const out = compile(m, 'void main() {\n#include <opaque_fragment>\n}')
+    // Between knowing the paint and laying the ice: a painted river runs over its banks.
+    const [, held] = out.match(/float water = ([\s\S]*?)water \* snow \)/) ?? []
+    expect(held).toMatch(/water \*= smoothstep\(.*lie\.y/)
+  })
+
   it('caps lit materials only once and keeps two wrapped materials apart', () => {
     const a = new THREE.MeshLambertMaterial(), b = new THREE.MeshLambertMaterial()
     b.onBeforeCompile = () => { /* another hook */ }

@@ -271,6 +271,10 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 	#ifdef SKI_MAP_PAINT
 	// A lake is ice under snow: flat and a shade colder than the slopes.
 	float water = ( 1.0 - smoothstep( 0.03, 0.09, distance( sqrt( max( mapPaint, 0.0 ) ), sqrt( max( uSkiWater, 0.0 ) ) ) ) ) * step( 0.0, uSkiWater.r );
+	// Level ground only: the painted river is a metre wider than the bed, and on the bank beside
+	// it that metre ran up the slope as a row of white teeth.
+	vec3 lie = cross( dFdx( world ), dFdy( world ) );
+	water *= smoothstep( 0.90, 0.97, abs( lie.y ) / max( 1e-9, length( lie ) ) );
 	c = mix( c, skiLit( vec3( 0.0, 1.0, 0.0 ), sunny ) * vec3( 0.86, 0.94, 1.0 ) * ( 0.95 + 0.08 * broad ), water * snow );
 	#endif
 
