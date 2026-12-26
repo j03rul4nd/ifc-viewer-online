@@ -81,6 +81,9 @@ import {
 import { describeMouths, isStationMouth } from './entrance-evidence'
 import { resolveStreetAccess, type StreetAccess } from './metro-entrance'
 import { readStationParts, type StationPart } from './station-levels'
+import { seatRamps, standSigns } from './parking-seat'
+import { loadingDocks } from './loading-docks'
+import { shopFronts, type ShopTrade } from './shop-fronts'
 import { parkingAccessFeatures, straightenMouths, resolveParkingAccess } from './parking-access'
 import { handrailSides, stairRampM } from './stair-flight'
 import { readBusStops, type BusIslandInfo, type BusStopInfo } from './bus-stops'
@@ -117,6 +120,8 @@ export type FurnitureKind =
   | 'street_access'
   // The door of a car park in a facade: see parking-access.
   | 'garage_door'
+  // The front of a mapped shop: see shop-fronts.
+  | 'shop_front'
   // A bus stop, and the long platform of a bus terminal: see bus-stops.
   | 'bus_stop' | 'bus_island'
 
@@ -231,7 +236,13 @@ export interface FeatureStyle {
   /** For furniture 'garage_door': which way it looks, its size, open to the public. */
   garageDoor?: { outDeg: number; widthM: number; heightM: number; open: boolean
     /** Not a car park but a way through the building, this long, metres: see building-passages. */
-    passageM?: number }
+    passageM?: number
+    /** Free-standing: a roofed way in with no pit before it, this deep, or only its sign: see parking-seat. */
+    form?: 'hood' | 'sign' | 'dock'; deepM?: number
+    /** Of a 'dock': how many doors for lorries stand side by side (loading-docks). */
+    bays?: number }
+  /** For furniture 'shop_front': the way into a mapped shop, in the wall nearest to it (shop-fronts). */
+  shopFront?: { outDeg: number; widthM: number; heightM: number; trade: ShopTrade; shut?: boolean }
   /** For furniture 'bus_stop': all its elements say, as one stop. */
   busStop?: BusStopInfo
   /** For furniture 'bus_island'. */
@@ -2056,7 +2067,7 @@ export function parseOsmFeatures(
   describeMouths(elements, streetAccess)
   // The same goes for the ways of a car park and the doors it has in facades.
   const parking = resolveParkingAccess(elements)
-  out.push(...parkingAccessFeatures(parking), ...passageOpenings(elements))
+  out.push(...parkingAccessFeatures(parking), ...passageOpenings(elements), ...shopFronts(elements))
   const pushAccess = (id: string, point: LatLonPoint, access: StreetAccess, tags?: Record<string, string>): void => {
     out.push({
       id, kind: 'furniture', point, height: { heightM: 1, minHeightM: 0, estimated: true },
@@ -2553,6 +2564,9 @@ export function parseOsmFeatures(
   standing.push(...temples)
   // After the two above: a temple hall, a stone office or a lane row is no store.
   markStores(standing)
+  seatRamps(standing)
+  standSigns(standing)
+  standing.push(...loadingDocks(standing, elements))
   straightenMouths(standing)
   return standing
 }
@@ -2982,6 +2996,11 @@ export function buildFeaturesQuery(
     // Where a car park under the ground, or in a building, lets the cars in: 31
     // nodes in the densest box measured.
     [`node["amenity"="parking_entrance"](${b});`, Math.round(maxElements * 0.02)],
+    // Shops and places to eat, for the fronts of the ground floors (shop-fronts), and
+    // where big ones are loaded. More than these in a box is a centre that has them
+    // everywhere: the ones left out keep the painted fronts.
+    [`node["shop"](${b});node["amenity"~"^(restaurant|cafe|bar|pub|fast_food|ice_cream|pharmacy|bank|post_office|loading_dock)$"](${b});node["door"="loadingdock"](${b});`,
+      Math.round(maxElements * 0.08)],
     // Bus stops, whichever way they were mapped, and the platforms of terminals:
     // 137 elements in the densest box measured, between a hub and its avenues.
     [`node["highway"="bus_stop"](${b});way["highway"="bus_stop"](${b});`

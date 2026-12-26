@@ -97,7 +97,7 @@ const BY_RAIL: Record<string, string> = { subway: 'metro', tram: 'tram', light_r
 const BY_FURNITURE: Record<string, string> = {
   bench: 'bench', waste_basket: 'bin', drinking_water: 'drinkingFountain', street_lamp: 'lamp', bollard: 'bollard', shower: 'shower',
   lifeguard: 'lifeguard', beach_volleyball: 'court', artwork: 'artwork', playground: 'playground', shelter: 'shelter',
-  street_access: 'wayDown', garage_door: 'garageDoor',
+  street_access: 'wayDown', garage_door: 'garageDoor', loading_dock: 'loadingDock',
 }
 const BY_BARRIER: Record<string, string> = {
   fence: 'fence', wall: 'wall', hedge: 'hedge', retaining_wall: 'retainingWall', guard_rail: 'guardRail', city_wall: 'cityWall', handrail: 'handrail',
@@ -152,7 +152,7 @@ export function typeOf(f: OsmFeature, invented = false): string {
     case 'tree': return invented ? 'treeInvented' : f.id.includes('#') ? 'treeRow' : 'tree'
     case 'signal': return 'trafficLight'
     case 'pier': return BY_PIER[s.pierKind ?? ''] ?? 'pier'
-    case 'furniture': return builtThing(f)?.type ?? BY_LABEL[f.label ?? ''] ?? BY_FURNITURE[s.furniture ?? ''] ?? 'thing'
+    case 'furniture': return builtThing(f)?.type ?? BY_LABEL[f.label ?? ''] ?? BY_FURNITURE[s.garageDoor?.form === 'dock' ? 'loading_dock' : s.furniture ?? ''] ?? 'thing'
     case 'barrier': return BY_BARRIER[s.barrier ?? ''] ?? 'fence'
     default: return 'thing'
   }

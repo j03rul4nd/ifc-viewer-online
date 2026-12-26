@@ -336,6 +336,18 @@
     "infra-molino": {"box": "whitelee", "lat": 55.68599, "lon": -4.26867, "heading": 30, "dist": {"mid": 170, "street": 60}, "up": {"mid": 0.35}, "views": ["mid", "street"], "eye": 2, "aim": 38, "what": "Whitelee: one turbine close"},
     "infra-besos": {"box": "besos", "lat": 41.4190, "lon": 2.2290, "heading": 330, "dist": {"bird": 480, "mid": 230, "street": 120}, "up": {"bird": 0.5, "mid": 0.35}, "eye": 6, "aim": 12, "what": "Sant Adria: power station, its chimneys and tanks"},
     "infra-subestacion": {"box": "besos", "lat": 41.42038, "lon": 2.22802, "heading": 40, "dist": {"bird": 230, "mid": 110, "street": 70}, "up": {"bird": 0.6, "mid": 0.4}, "eye": 5, "aim": 5, "what": "Sant Adria: the substation"},
-    "infra-postes": {"box": "asakusa", "lat": 35.71683, "lon": 139.78900, "heading": 20, "dist": {"bird": 160, "mid": 60, "street": 26}, "up": {"bird": 0.6, "mid": 0.4}, "aim": 6, "what": "Tokyo, Asakusa: the poles of a street"}
+    "infra-postes": {"box": "asakusa", "lat": 35.71683, "lon": 139.78900, "heading": 20, "dist": {"bird": 160, "mid": 60, "street": 26}, "up": {"bird": 0.6, "mid": 0.4}, "aim": 6, "what": "Tokyo, Asakusa: the poles of a street"},
+    "parking-corto": {"box": "illa", "lat": 41.388286, "lon": 2.131167, "heading": 337, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Barcelona, Les Corts: ramp too short for its depth"},
+    "parking-sin-rampa": {"box": "illa", "lat": 41.388374, "lon": 2.131282, "heading": 63, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Barcelona, Les Corts: entrance in the open at the end of a short drive"},
+    "parking-piscinas": {"box": "illa", "lat": 41.393909, "lon": 2.137641, "heading": 211, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Barcelona, Les Corts: two entrances side by side to a car park under a sports centre"},
+    "parking-plaza-catalunya": {"box": "catalunya", "lat": 41.386037, "lon": 2.170541, "heading": 33, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Barcelona, Placa de Catalunya: ramp straight off the lanes"},
+    "parking-pelai": {"box": "catalunya", "lat": 41.387892, "lon": 2.170135, "heading": 166, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Barcelona, Placa de Catalunya: two one-way lanes that meet at the entrance"},
+    "parking-boqueria": {"box": "catalunya", "lat": 41.381588, "lon": 2.170171, "heading": 248, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Barcelona, La Boqueria: ways under the ground without a tunnel tag"},
+    "parking-angels": {"box": "catalunya", "lat": 41.382299, "lon": 2.168145, "heading": 323, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Barcelona, Placa dels Angels: ramp beside a footway"},
+    "parking-porto-cubierto": {"box": "porto", "lat": 41.146105, "lon": -8.603316, "heading": 258, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Porto: ramp into a covered way under a square"},
+    "parking-annecy": {"box": "annecy", "lat": 45.898123, "lon": 6.122516, "heading": 112, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Annecy: ramp under a building"},
+    "parking-shibuya": {"box": "shibuya", "lat": 35.664463, "lon": 139.698193, "heading": 103, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Tokyo, Shibuya: ramp to a car park under the ward office square"},
+    "parking-asok": {"box": "asok", "lat": 13.738697, "lon": 100.555784, "heading": 277, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Bangkok, Asok: drive along a building to the car park under it"},
+    "parking-rokin": {"box": "amsterdam", "lat": 52.370817, "lon": 4.892708, "heading": 189, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Amsterdam, Rokin: way out of a car park under a canal street"}
   }
 }
