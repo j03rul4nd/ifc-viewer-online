@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS jobs (
   ref TEXT,
   locale TEXT,
   tier TEXT DEFAULT 'free',   -- plan at creation: free|trial|founder|pro (claim priority, retention)
-  charge TEXT,                -- what it consumed: taste|trial|NULL (refunded on failure)
+  charge TEXT,                -- what it consumed: taste|trial|NULL (refunded on failure); ':kept' added when a failed job counts
   summary TEXT                -- optional JSON {elements,issues,changes} for the ready email (T-410b)
 );
 CREATE INDEX IF NOT EXISTS jobs_queue ON jobs(kind, status, created_at);

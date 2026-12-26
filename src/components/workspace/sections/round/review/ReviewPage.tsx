@@ -15,6 +15,10 @@ import { singleKeys } from '../../../../../lib/workspace/single-keys'
 import { loadPerson } from '../../../../../lib/workspace/projects/gate'
 import { fmtBytes, type CdeFile } from '../../../../../lib/workspace/cde/model'
 import { openWorkspace, replaceWorkspace } from '../../MyChecklist'
+import { isSiteOn } from '../../../../../lib/evidence/flag'
+import { fitsPath } from '../../site/path'
+import AffectedLine from '../clash/AffectedLine'
+import { lostOnly } from '../clash/affected'
 import { clashSaid } from '../clash/issue-words'
 import { clashes, useClashRun } from '../clash/session'
 import { useC } from '../clash/strings'
@@ -39,9 +43,9 @@ import { useNext } from './next'
 import { draftOf, keepDraft, keepPlace, placeOf, reviewPath, useDraftsBack } from './place'
 import Proof from './Proof'
 import Queue, { type Tab } from './Queue'
-import { gapsOf, groupText, becauseText, scaleSentence, sentenceOf, forWhoGetsIt, looksText, whyNow, wordsOf, type Gap, type Words } from './say'
+import { behindIt, gapsOf, groupText, becauseText, scaleSentence, sentenceOf, forWhoGetsIt, looksText, whyNow, wordsOf, type Gap, type Words } from './say'
 import { useFiles } from './files'
-import { beforeLabel, hasBefore, sceneOf } from './scene-of'
+import { beforeLabel, hasBefore, sceneOf, signsOf } from './scene-of'
 import { useReview, type Review } from './useReview'
 
 const ReviewViewer = lazy(() => import('../viewer/ReviewViewer'))
@@ -119,7 +123,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   const [id, setId] = useState(() => { const k = startAt(items, placeOf(d.id)); return items[k]?.id ?? '' })
   const found = items.findIndex((x) => x.id === id), was = useRef(0)
   if (found >= 0) was.current = found
-  const gone = id !== '' && found < 0, at = id === '' ? items.length : gone ? Math.min(was.current, items.length) : found, item: ReviewItem | undefined = items[at]
+  const gone = id !== '' && found < 0, at = id === '' ? items.length : gone ? Math.min(was.current, items.length) : found, item: ReviewItem | undefined = items[at], behind = useMemo(() => (item && input ? behindIt(item, input, w.lang).why : ''), [item, input, w.lang])
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(''), [last, setLast] = useState<Last | null>(null)
   const [list, setList] = useState(false), [tab, setTab] = useState<Tab>('open'), [help, setHelp] = useState(false), [open, setOpen] = useState(false), [before, setBefore] = useState(false), [ask3d, setAsk3d] = useState(false)
   const bar = useBar()
@@ -128,6 +132,9 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   const following = useNext(project, d.id, !item && !old && tally.left === 0)
   // What came and went is news until the person goes on; then it is only the list.
   const [told, setTold] = useState({ came: 0, went: 0 }), came = review.came - told.came, went = review.went - told.went
+  const signs = useMemo(() => signsOf(input), [input])
+  // What lost its support crosses nothing, so it is not in the list: at the end it is said.
+  const lost = useMemo(() => (isSiteOn() ? lostOnly(input.clashes, d.id, project.id, input.issues) : null), [input.clashes, input.issues, d.id, project.id])
   const gaps = useMemo(() => gapsOf(checked, input.clashes, project, review.unread, w.lang), [checked, input.clashes, project, review.unread, w.lang])
 
   const arrive = useRef(false), title = (): void => { top.current?.querySelector<HTMLElement>('[data-review-title]')?.focus({ preventScroll: true }) }
@@ -190,7 +197,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   }
   const undoLast = (): void => { if (last) void undo(last.back, last.was, last.ids.length === 1 ? last.ids[0] : '') }
   const see = (t: Tab): void => { setTab(t); setList(true) }
-  const fix = (what: NonNullable<Gap['do']>): void => { if (what === 'search') clashes.start(project, d.id); else { session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`); openWorkspace(roundPath(project.id, d.id)) } }
+  const fix = (what: NonNullable<Gap['do']>): void => { if (what === 'search') clashes.start(project, d.id); else if (what === 'seats') openWorkspace(fitsPath(project.id)); else { session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`); openWorkspace(roundPath(project.id, d.id)) } }
   // Found but not read yet: for a moment it would say that nobody has looked.
   const going = job ? job.state !== 'failed' : !!found3 && review.run !== found3
   const searching = job?.state === 'failed' ? { text: w.t('The clashes could not be looked for. Close other tabs and try again.') }
@@ -233,7 +240,10 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   const twice = useMemo(() => {
     const mine = last && 'lines' in last.back ? last.back.lines.flatMap((x) => input.decisions.find((y) => y.id === x.log) ?? []) : [], other = [...new Set(mine.flatMap((x) => atOnce(x, input.decisions)))], end = mine.reduce((m, x) => (x.at > m ? x.at : m), ''), later = other.filter((x) => x.at > end)
     return later.length ? { later: true, list: later } : { later: false, list: other }
-  }, [last, input.decisions]), said2 = !twice.list.length ? '' : twice.later ? w.t('It was decided again right after, here or in another tab, and that one is the one that counts: {{list}}', { list: sayAll(twice.list) }) : w.t('It was decided twice at the same time, here or in another tab. This one, the last, is the one that counts. The other: {{list}}', { list: sayAll(twice.list) })
+  }, [last, input.decisions])
+  // The same thing given to two people by the same person in two tabs is one issue, and it has one name: the last one written.
+  const has = last?.what === 'assign' && last.who && 'lines' in last.back ? last.back.lines.flatMap((x) => live.find((i: Issue) => i.guid === x.issue?.guid) ?? []).find((i) => i.assignee && i.assignee !== last.who) : undefined
+  const said2 = has ? w.t('Right after, in another tab, it was given to {{who}}, and that is what counts.', { who: has.assignee }) : !twice.list.length ? '' : twice.later ? w.t('It was decided again right after, here or in another tab, and that one is the one that counts: {{list}}', { list: sayAll(twice.list) }) : w.t('It was decided twice at the same time, here or in another tab. This one, the last, is the one that counts. The other: {{list}}', { list: sayAll(twice.list) })
 
   // ── What is proposed ──────────────────────────────────────────────────────
   const place = (stream: string): string => chainText(r, project, { stream }), names = useMemo(() => people(live.filter((x) => x.projectId === project.id && x.assignee), loadPerson()), [live, project.id])
@@ -261,7 +271,8 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
         </div>
       )}
       {old && <Banner tone="info" title={w.t('{{label}} has arrived', { label: old.label })} action={<Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace(reviewPath(project.id, old.id))}>{w.t('Review {{label}}', { label: old.label })}</Quiet>}>{w.t('What you decided here is kept, and it counts there too.')}</Banner>}
-      {(came > 0 || went > 0) && <p role="status" className="mb-4 text-[13px] text-[var(--text-dim)]">{[came > 0 && w.n('{{n}} more decision has come, at the end of the list./{{n}} more decisions have come, at the end of the list.', came), went > 0 && w.n('{{n}} is not needed any more./{{n}} are not needed any more.', went)].filter(Boolean).join(' ')}</p>}
+      {(came > 0 || went > 0) && <p role="status" className="mb-4 text-[13px] text-[var(--text-dim)]">{[came > 0 && w.n('{{n}} more decision has come./{{n}} more decisions have come.', came), went > 0 && w.n('{{n}} is not needed any more./{{n}} are not needed any more.', went)].filter(Boolean).join(' ')}</p>}
+      {gaps.filter((g) => g.do === 'seats' && (item ? !g.clash || item.about === 'cause' : false)).map((g) => <div key={g.text} data-testid="review-seats" className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border border-[var(--border)] px-3 py-2 text-[14px] leading-relaxed"><p className="flex-1 min-w-[240px] [overflow-wrap:anywhere]">{g.text}</p><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => fix('seats')}>{w.t('See how they fit')}</Quiet></div>)}
       {checked.scale !== undefined && <p role="status" data-testid="review-scale" className="mb-4 rounded-[10px] border border-[var(--border)] px-3 py-2 text-[14px] leading-relaxed">{scaleSentence(checked.scale, w)}</p>}
       {checked.turned !== undefined && <p className="mb-4 text-[13px] text-[var(--text-dim)]">{w.t('The whole building has turned {{n}}° since some of this was accepted. Nothing changed inside it, so it is still accepted.', { n: Math.abs(checked.turned).toLocaleString(w.lang) })}</p>}
 
@@ -270,13 +281,14 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
         <div className={show3d ? `contents lg:block lg:min-w-0 ${LOW.words}` : 'min-w-0'}>
           {list ? <><Queue bar={actions} saved={last && <Saved twice={said2} last={last} w={w} busy={busy} onUndo={undoLast} />} items={items} at={at} input={input} held={review.held} w={w} busy={busy} failed={failed} tab={tab} onTab={setTab} names={names} suggest={suggest} reasons={reasons} onGo={(k) => go(k)} onDo={(a, l, x) => save(a, l, x).then(Boolean)}
             onUndo={(x) => void (x.item ? act.backOf(x.item, input) : act.backOfLine(x.line!)).then((b) => undo(b, new Map(x.item ? [[x.item.id, undefined]] : []), ''))} />{gaps.length > 0 && <section className="mt-8"><h2 className="mb-1 text-[15px] font-semibold">{w.t('What was not checked')}</h2><Gaps gaps={gaps} w={w} onDo={fix} searching={searching} /></section>}</>
-            : !item ? <End label={d.label} tally={tally} any={tally.decided > 0 || review.held.length > 0} checked={checked} gaps={gaps} w={w} searching={searching} next={following} onNext={() => following && openWorkspace(reviewPath(project.id, following.id))} onGap={fix} onBack={() => go(Math.max(0, nextLeft(items, -1)))} onLater={() => (tally.later === 1 ? go(items.findIndex(isLater)) : see('later'))} onList={() => see('decided')} onSend={() => openWorkspace(sendPath(project.id, d.id))} />
+            : !item ? <End aside={lost && <AffectedLine run={input.clashes!} a={lost} onSee={() => openWorkspace(`${roundPath(project.id, d.id)}?view=affected`)} />} label={d.label} tally={tally} any={tally.decided > 0 || review.held.length > 0} checked={checked} gaps={gaps} w={w} searching={searching} next={following} onNext={() => following && openWorkspace(reviewPath(project.id, following.id))} onGap={fix} onBack={() => go(Math.max(0, nextLeft(items, -1)))} onLater={() => (tally.later === 1 ? go(items.findIndex(isLater)) : see('later'))} onList={() => see('decided')} onSend={() => openWorkspace(sendPath(project.id, d.id))} />
               : (
                 <article key={item.id} data-testid="review-item" data-item={item.id} aria-label={sentenceOf(item, input, w.lang)}>
                   {/* Of what is new, the line below the sentence says it better. */}
                   {item.group !== 'new' && <p className="mb-2 text-[13px] text-[var(--text-dim)]">{groupText(item, w)}</p>}
                   <h2 tabIndex={-1} data-review-title className="text-[24px] sm:text-[32px] [@media(max-height:520px)]:!text-[21px] leading-[1.18] font-semibold tracking-[-0.02em] outline-none [overflow-wrap:anywhere] [text-wrap:balance] [&:lang(th)]:leading-[1.4]">{sentenceOf(item, input, w.lang)}</h2>
                   {whyNow(item, input, w.lang) && <p data-testid="review-why" className="mt-3 max-w-[58ch] text-[15px] leading-relaxed text-[var(--text-dim)]">{whyNow(item, input, w.lang)}</p>}
+                  {behind && <p data-testid="review-behind" className="mt-1 max-w-[58ch] text-[15px] leading-relaxed">{behind}</p>}
                   {looksText(item, w) && <p data-testid="review-looks" className="mt-1 max-w-[58ch] text-[13.5px] leading-relaxed text-[var(--text-dim)]">{looksText(item, w)}</p>}
                   {item.issue?.said && !(item.group === 'close' && item.issue.said.what === 'done') && <p data-testid="review-said" className="mt-2 max-w-[58ch] text-[15px] leading-relaxed">{saidText(s, item.issue.said, item.group === 'back' ? d.label : undefined)}</p>}
                 </article>
@@ -311,7 +323,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
                 {[true, false].map((b) => <button key={String(b)} type="button" aria-pressed={before === b} onClick={() => setBefore(b)} className={`min-h-[44px] md:min-h-[30px] px-4 rounded-[6px] text-[13px] ${before === b ? 'bg-[var(--surface-2)] shadow-[inset_0_0_0_1px_var(--border-control)] font-semibold' : 'text-[var(--text-dim)]'} ${ring}`}>{b ? beforeLabel(item, input) ?? w.t('Before') : d.label}</button>)}
               </div>
             )}
-            {mounted ? <Suspense fallback={<div className="flex-1 rounded-[10px] bg-[var(--surface-2)]" aria-busy="true" />}><ReviewViewer ref={viewer} className="flex-1" scene={scene} next={coming} files={files} name={name} /></Suspense>
+            {mounted ? <Suspense fallback={<div className="flex-1 rounded-[10px] bg-[var(--surface-2)]" aria-busy="true" />}><ReviewViewer ref={viewer} className="flex-1" scene={scene} next={coming} files={files} name={name} signs={signs} /></Suspense>
               : <div className="flex-1 grid place-items-center rounded-[10px] border border-[var(--border)] p-6 text-center text-[13.5px] leading-relaxed text-[var(--text-dim)]">{none ? w.t('The file of {{name}} is not in this browser, so it cannot be seen. You can decide all the same.', { name: scene ? name(scene.show[0]) : '' }) : known && <Quiet className="!h-[44px] md:!h-[34px]" onClick={() => { setAsk3d(true); setMounted(true) }}>{w.t('See it in the model')}{size > SELF_3D_PHONE && ` · ${fmtBytes(size, w.lang)}`}</Quiet>}</div>}
           </div>
         </div>

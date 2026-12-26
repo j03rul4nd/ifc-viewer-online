@@ -550,7 +550,7 @@ export const DEMO_MODELS: DemoModel[] = [
   {
     id: 'infra-bridge',
     name: 'Concrete Bridge',
-    description: 'An IFC4.3 infrastructure bridge from the official buildingSMART certification scene. Alignment-based.',
+    description: 'Three bridges in IFC4.3, split into decks, piers and approaches, from the official buildingSMART sample scene.',
     category: 'Infrastructure',
     fileName: 'Infra-Bridge.ifc',
     ifcUrl: `${BSMART}/Infra-Bridge.ifc`,

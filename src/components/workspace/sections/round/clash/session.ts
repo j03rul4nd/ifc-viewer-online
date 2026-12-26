@@ -3,11 +3,16 @@
 // taken in: two engines at once is how a tab dies.
 
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
-import { isOfNow, sidesOf } from '../../../../../lib/workspace/round-clash/run'
+import type { Signs } from '../../../../../lib/evidence/seats'
+import { useSigns } from '../../../../../lib/evidence/useSigns'
+import { movedSince, reseat } from '../../../../../lib/workspace/round-clash/place'
+import { crossed, isOfNow, sidesOf, type Step } from '../../../../../lib/workspace/round-clash/run'
 import type { ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import type { Project } from '../../../../../lib/workspace/projects/model'
 
-export interface Job { state: 'waiting' | 'working' | 'failed'; step: 'read' | 'cross' | 'group'; pct: number; /** The file being read. */ name?: string }
+const NO_SIGNS: Signs = new Map()
+
+export interface Job { state: 'waiting' | 'working' | 'failed'; step: Step; pct: number; /** The file being read. */ name?: string }
 type Progress = Pick<Job, 'step' | 'pct' | 'name'>
 export interface ClashEngine {
   run(i: { project: Project; deliveryId: string; signal: AbortSignal; onProgress: (p: Progress) => void }): Promise<ClashRun>
@@ -89,20 +94,23 @@ export function useLooking(): ReadonlySet<string> {
  * very versions, the one that another discipline of the project asked for.
  * `jobId`: the search going on, to stop it.
  */
-export function useClashRun(project: Project | undefined, deliveryId: string): { run: ClashRun | null | undefined; job: Job | undefined; jobId: string } {
+export function useClashRun(project: Project | undefined, deliveryId: string): { run: ClashRun | null | undefined; job: Job | undefined; jobId: string; /** Where the models are moved to today. */ signs: ReadonlyMap<string, string>; /** One of them is not where it was in `run`: its measures are of before. */ placed: boolean } {
   const all = useMemo(() => { const l = project ? sidesOf(project, deliveryId).map((d) => d.id) : []; return [deliveryId, ...l.filter((id) => id !== deliveryId)] }, [project, deliveryId])
   useEffect(() => all.forEach((id) => clashes.read(id)), [all])
-  const run = useSyncExternalStore(clashes.subscribe, () => runOfNow(all, clashes.run), () => null)
+  const signs = useSigns(project, useMemo(() => (project ? sidesOf(project, deliveryId) : []), [project, deliveryId]))
+  const run = useSyncExternalStore(clashes.subscribe, () => signs && runOfNow(all, clashes.run, signs), () => null)
   const jobId = useSyncExternalStore(clashes.subscribe, () => jobOfNow(all, clashes.job), () => deliveryId)
   const job = useSyncExternalStore(clashes.subscribe, () => clashes.job(jobId), () => undefined)
-  return { run, job, jobId }
+  return { run, job, jobId, signs: signs ?? NO_SIGNS, placed: !!run && movedSince(run, all, signs ?? NO_SIGNS) }
 }
 /** `all`: the version, and the others it is crossed with. Undefined while one that could have it is still being read. */
-export function runOfNow(all: readonly string[], get: (id: string) => ClashRun | null | undefined): ClashRun | null | undefined {
+export function runOfNow(all: readonly string[], get: (id: string) => ClashRun | null | undefined, signs: Signs = NO_SIGNS): ClashRun | null | undefined {
   const own = get(all[0])
-  if (own && isOfNow(own, all)) return own
-  const got = all.slice(1).map(get), one = got.find((r) => r && isOfNow(r, all))
-  return one ?? (got.includes(undefined) ? undefined : own)
+  if (own && isOfNow(own, all, signs)) return reseat(own, signs)
+  const got = all.slice(1).map(get), one = got.find((r) => r && isOfNow(r, all, signs))
+  if (one) return reseat(one, signs)
+  // The same versions with a model in another place: it is of before, and it is said. It is not that nobody has looked.
+  return got.includes(undefined) ? undefined : own && crossed(own, all) ? own : got.find((r) => r && crossed(r, all)) ?? own
 }
 /** One that goes on counts more than one that failed. */
 export const jobOfNow = (all: readonly string[], get: (id: string) => Job | undefined): string => all.find((id) => { const j = get(id); return j && j.state !== 'failed' }) ?? all[0]

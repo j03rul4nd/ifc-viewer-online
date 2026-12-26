@@ -119,9 +119,9 @@ export function mailKindOf(lead: Pick<SubscribeLead, 'interest'> & { source?: st
 
 export function confirmationEmail(
   lead: Pick<SubscribeLead, 'interest' | 'locale'> & { source?: string },
-  o: { base: string; unsubscribeUrl: string; date?: string; scheme?: 'auto' | 'light' | 'dark' },
+  o: { base: string; unsubscribeUrl: string; now?: Date; scheme?: 'auto' | 'light' | 'dark' },
 ) {
-  return renderLeadMail(mailKindOf(lead), lead.locale, { base: o.base, unsubscribeUrl: o.unsubscribeUrl, scheme: o.scheme })
+  return renderLeadMail(mailKindOf(lead), lead.locale, { base: o.base, unsubscribeUrl: o.unsubscribeUrl, scheme: o.scheme, now: o.now })
 }
 
 // ── Store + (optionally) confirm ────────────────────────────────────────────
@@ -173,7 +173,7 @@ export async function recordLead(
   const worker = (typeof env.WORKER_PUBLIC_URL === 'string' && env.WORKER_PUBLIC_URL ? env.WORKER_PUBLIC_URL : DEFAULT_WORKER).replace(/\/$/, '')
   const token = await unsubscribeToken(String(env.LEAD_UNSUB_SECRET), lead.email)
   const unsubscribeUrl = `${worker}/unsubscribe?e=${encodeURIComponent(lead.email)}&t=${token}`
-  const mail = confirmationEmail(lead, { base, unsubscribeUrl, date: now.slice(0, 10) })
+  const mail = confirmationEmail(lead, { base, unsubscribeUrl, now: deps.now })
   try {
     const res = await (deps.fetch ?? fetch)('https://api.resend.com/emails', {
       method: 'POST',
@@ -226,7 +226,7 @@ export async function sendPreviewMail(
   const secret = typeof env.LEAD_UNSUB_SECRET === 'string' ? env.LEAD_UNSUB_SECRET : ''
   const token = secret ? await unsubscribeToken(secret, to) : 'preview'
   const unsubscribeUrl = `${worker}/unsubscribe?e=${encodeURIComponent(to)}&t=${token}`
-  const mail = renderLeadMail(kind, locale, { base, unsubscribeUrl })
+  const mail = renderLeadMail(kind, locale, { base, unsubscribeUrl, now })
   try {
     const res = await (deps.fetch ?? fetch)('https://api.resend.com/emails', {
       method: 'POST',

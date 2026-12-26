@@ -7,13 +7,13 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import { useGeoStore } from '../../stores/geoStore'
+import { useGeoStore, SAFE_MAP_SESSION } from '../../stores/geoStore'
 import { useSceneStore } from '../../stores/sceneStore'
 import { useSceneAnchorStore } from '../../stores/sceneAnchorStore'
 import { normalizeDeg } from '../../lib/geo/geo-math'
 import { formatTriangles, lowerDetail } from '../../lib/geo/scene-budget'
 import { useGeoCtl } from './useGeoController'
-import { layerList } from './labels'
+import { layerLabel, layerList } from './labels'
 import { IconClose, IconMap, IconPin } from './icons'
 import { Button, Hint, ModeChip, Notice, ProgressBar, SECTION_X, Segmented, Spinner, StatusDot } from './ui'
 
@@ -180,6 +180,7 @@ export function SceneStatus() {
   const building = report?.phase === 'building'
   const failed = s.buildingsEnabled ? report?.failed ?? [] : []
   const skipped = s.buildingsEnabled && !s.budgetLifted ? report?.skipped ?? [] : []
+  const reduced = s.buildingsEnabled && !s.budgetLifted ? (report?.layers ?? []).filter((l) => l.reducedToM !== undefined) : []
   const canLower = lowerDetail(s.contextDetail) !== null || s.featureLayers.tree || s.featureLayers.furniture
   const slow = s.perf?.slow && !s.autoDowngrade && s.buildingsEnabled && canLower
 
@@ -213,12 +214,28 @@ export function SceneStatus() {
       </Notice>,
     )
   }
+  if (reduced.length > 0) {
+    lines.push(
+      <Notice key="reduced" tone="info" action={skipped.length > 0 ? undefined : { label: t('scene.loadAnyway'), onClick: () => ctl.setBudgetLifted(true) }}>
+        {t('scene.reduced', { layers: reduced.map((l) => `${layerLabel(t, l.key)} (${Math.round(l.reducedToM! / 50) * 50} m)`).join(', ') })}
+      </Notice>,
+    )
+  }
   if (report && report.contextLosses > 0) {
     lines.push(<Notice key="lost" tone="info">{t('scene.contextLost')}</Notice>)
   }
   if (report?.districtBusy) {
     lines.push(<Notice key="district" tone="info">{t('scene.districtBusy')}</Notice>)
   }
+  // What the model beside it takes, said only when it can be seen.
+  if (s.buildingsEnabled && !s.budgetLifted && report?.share && report.share.reduced.length > 0) {
+    lines.push(
+      <Notice key="share" tone="info" action={{ label: t('scene.loadAnyway'), onClick: () => ctl.setBudgetLifted(true) }}>
+        {t(report.share.why === 'memory' ? 'scene.shareMemory' : 'scene.shareModel')}
+      </Notice>,
+    )
+  }
+  if (SAFE_MAP_SESSION) lines.push(<Notice key="safe" tone="info">{t('scene.safeMap')}</Notice>)
   if (s.autoDowngrade) {
     const level = s.autoDowngrade.to === 'simple' ? t('layers.detailSimple') : t('layers.detailRich')
     lines.push(

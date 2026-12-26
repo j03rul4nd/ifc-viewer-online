@@ -28,7 +28,7 @@ const zh: LangPack = {
       ],
       image: { file: 'delivery-control-report-verified.jpg', alt: '按要求包检查过的交付报告', caption: '分包发回给你的就是这个。真实截图，不是效果图。' },
       close: [
-        '模型从不离开他们的电脑。没人上传任何东西，所以不用去和 IT 部门沟通。',
+        '检查在他们的电脑上进行，不会上传模型，所以不用去和 IT 部门沟通。',
         '还没做好的是托管部分：所有交付共用一个接收链接、按项目的历史记录、新版本到达时提醒。它在抢先体验中，还不出售。开放时我会写一封信。',
       ],
       ps: '附言：哪些交付总是出错，是谁发来的？我正在根据大家的回答决定下一步做什么。',
@@ -92,7 +92,7 @@ const zh: LangPack = {
       ],
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score 与模型上高亮的问题', caption: '点一个问题，它就在模型上亮起来。真实截图。' },
       close: [
-        '分数来自 45 条在你浏览器里运行的规则。文件从不上传。',
+        '分数来自 45 条在你浏览器里运行的规则。检查不会上传文件。',
         '付费报告会增加一份给业主的签名文件、按你自己的要求检查，以及每次交付的历史记录。它在抢先体验中，还不出售。开放时我会写一封信。',
       ],
       ps: '附言：你是为谁检查模型：业主、BIM 执行计划，还是自己的质量控制？这决定了哪些规则重要。',
@@ -112,8 +112,8 @@ const zh: LangPack = {
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: '汇总表：四个 IFC 文件及其 Health Score、IDS 和文件名结果，以及接收或退回按钮', caption: '四份提交对照同一份要求包：一份满足，两份未通过 IDS，一份文件名不合格。' },
       close: [
-        '这个方案增加托管项目：共享链接、版本历史和 5 个席位，每月 {{price.project.monthly}}（按年付每月 {{price.project.perMonthYearly}}）。前 10 位客户 12 个月享 30 % 折扣。',
-        '它在抢先体验中，还不出售。开放时我会带着这些条件写一封信。',
+        '这个方案增加托管项目：共享链接、版本历史和 5 个席位，每月 {{price.project.monthly}}（按年付每月 {{price.project.perMonthYearly}}）。[[founder:{{founder}}]]',
+        '它在抢先体验中，还不出售。开放时我会[[founder:带着这些条件]]写一封信。',
       ],
       ps: '附言：一个普通项目里，有多少家分包给你发模型？这个数字决定它值不值得。',
     },
@@ -132,8 +132,8 @@ const zh: LangPack = {
       ],
       image: { file: 'clash-detection-coordination-report.jpg', alt: '从查看器导出的协调报告', caption: '一份协调报告，一键导出。' },
       close: [
-        '全部在你的浏览器里运行。你的文件从不上传。',
-        'Pro 在抢先体验中，还不出售。开放时我会带着创始用户条件写一封信。',
+        '全部在你的浏览器里运行。除非你选择上传，否则文件不会上传。',
+        'Pro 在抢先体验中，还不出售。开放时我会[[founder:带着创始用户条件]]写一封信。',
       ],
       ps: '附言：什么会让你明天就为它付费？一句话就够。',
     },
@@ -143,7 +143,7 @@ const zh: LangPack = {
       open: [
         '谢谢你登录并预订 Pro。你是最早的一批人，这是字面意思。',
         '我想把账号今天能做什么说清楚，因为大多数这类邮件都不说清楚。',
-        '它保存你选择保存的东西：规则配置和证书。现在每个项目的 Health Score 历史也保存在你的账号里，换到任何设备都跟着你。文件从不上传，上传的只有分数。',
+        '它保存你选择保存的东西：规则配置和证书。现在每个项目的 Health Score 历史也保存在你的账号里，换到任何设备都跟着你。历史只保存分数；除非你选择上传，否则文件不会上传。',
       ],
       photo: { file: 'joel-kibune.jpg', caption: '京都贵船，2025 年 1 月。有些上坡，慢慢走更好。' },
       stepsTitle: '如果是我，会从这里开始：',
@@ -154,8 +154,8 @@ const zh: LangPack = {
       ],
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: '在查看器中打开的 IFC 及其 Health Score', caption: '第一个分数没有好坏之分。它是你开始改进的那条线。' },
       close: [
-        '以上全部在你的浏览器里运行。你的文件从不上传。',
-        'Pro 已为你预留；付款还没开放。开放时我会带着创始用户条件写一封信。在那之前不会再打扰。',
+        '以上全部在你的浏览器里运行。除非你选择上传，否则文件不会上传。',
+        'Pro 已为你预留；付款还没开放。开放时我会[[founder:带着创始用户条件]]写一封信。在那之前不会再打扰。',
       ],
       ps: '附言：你检查模型是为了什么？回一行字，我告诉你我会先设置什么。',
     },
@@ -168,13 +168,13 @@ const zh: LangPack = {
       ],
       stepsTitle: '两分钟：',
       steps: [
-        { lead: '打开你的 IFC。', text: '你的笔记本能撑住的大小都行。', link: { label: '打开查看器', path: '/' } },
+        { lead: '打开你的 IFC。', text: '文件最大 1.5 GB。', link: { label: '打开查看器', path: '/' } },
         { lead: '看列表，不看数字。', text: '哪些规则没通过，影响了多少构件。' },
         { lead: '带走它。', text: '导出报告，或把问题导出为 BCF。' },
       ],
       image: { file: 'ifc-validation-errors-list-fix-guide.jpg', alt: 'IFC 问题列表及每个问题的修复方法', caption: '每个问题都附带在你的建模软件里怎么修。' },
       close: [
-        '全部在你的浏览器里运行。你的文件从不上传。',
+        '全部在你的浏览器里运行。除非你选择上传，否则文件不会上传。',
         '等你要的东西准备好，我会写一封信。',
       ],
       ps: '附言：你本来想用模型做什么？真实的回答对我的帮助比你想的更大。',
@@ -186,7 +186,7 @@ const zh: LangPack = {
         '谢谢你登录。我是 Joel，做这个产品的人。',
         '我想把账号今天能做什么说清楚。',
         '它保存每个项目的 Health Score 历史，换到任何设备都跟着你。规则配置和证书也一样。',
-        '文件从不上传，上传的只有分数。模型仍然在你的浏览器里打开。',
+        '历史只保存分数；除非你选择上传，否则文件不会上传。模型仍然在你的浏览器里打开。',
       ],
       stepsTitle: '如果是我，会从这里开始：',
       steps: [
@@ -218,7 +218,7 @@ const zh: LangPack = {
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score 与模型上高亮的问题', caption: '点一个问题，它就在模型上亮起来。真实截图。' },
       close: [
         '改完再跑一次，比较两个分数。这个差值，就是你可以拿给业主看的东西。',
-        '文件没有离开过你的电脑，第二次也不会。',
+        '检查不会上传文件，第二次也不会。',
       ],
       ps: '附言：哪条规则影响的构件最多？告诉我，我说说我会怎么在你的软件里改。',
     },
@@ -259,7 +259,7 @@ const zh: LangPack = {
       image: { file: 'ifc-validation-errors-how-to-fix-per-tool.jpg', alt: 'IFC 验证问题及各建模软件的修复方法', caption: '修复方法，是按模型来源的软件写的。' },
       close: [
         '然后重新导出，再跑一次检查，看看哪些变了。',
-        '全部在你的浏览器里运行。文件从不上传。',
+        '全部在你的浏览器里运行。检查不会上传文件。',
       ],
       ps: '附言：哪条规则涉及的构件最多？回复它的名字和你用的软件，我来看看。',
     },
@@ -305,7 +305,7 @@ const zh: LangPack = {
     },
     payments_open: {
       subject: '付费方案开放了',
-      pre: '价格、创始用户条件，你不需要做任何事。',
+      pre: '价格[[founder:、创始用户条件]]，你不需要做任何事。',
       open: [
         '之前你让我在付费方案开放时写信告诉你。现在开放了。',
         '这就是我答应的那一封信。后面不会有一连串邮件。',
@@ -313,8 +313,8 @@ const zh: LangPack = {
       stepsTitle: '具体内容：',
       steps: [
         { lead: 'Pro，每月 {{price.pro.monthly}}。', text: '适合一个人。或者每年 {{price.pro.yearly}}，相当于每月 {{price.pro.perMonthYearly}}。' },
-        { lead: '项目，每月 {{price.project.monthly}}。', text: '整个公司一个价格，含所有项目和 5 个席位，分包免费。按年付每月 {{price.project.perMonthYearly}}。' },
-        { lead: '创始用户条件。', text: '项目或组织方案的前 10 位客户，12 个月享 30 % 折扣。', link: { label: '查看方案', path: '@pricing' } },
+        { lead: '项目，每月 {{price.project.monthly}}。', text: '整个公司一个价格，含所有项目和 5 个席位，分包免费。按年付每月 {{price.project.perMonthYearly}}。', link: { label: '查看方案', path: '@pricing' } },
+        { founder: true, lead: '创始用户条件。', text: '{{founder}}' },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: '汇总表：四个 IFC 文件及其 Health Score、IDS 和文件名结果，以及接收或退回按钮', caption: '四份提交对照同一份要求包：一份满足，两份未通过 IDS，一份文件名不合格。' },
       close: [

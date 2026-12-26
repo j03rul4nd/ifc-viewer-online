@@ -12,7 +12,7 @@ export function goalsOf(p: Plan, choice: Choice, o: { names?: ReadonlyMap<string
     const where = [name(r.to), o.row?.(r, p.projects.find((x) => x.id === r.to)), r.label].filter(Boolean).join(' · '), auto = !o.moved?.has(r.key), base = { where, auto, stream: r.stream, discipline: r.discipline }
     out.set(r.key, isNewId(r.to)
       ? { ...base, shared: r.to, to: { newProject: { ...blankForm(), name: name(r.to), discipline: o.discipline?.(r.discipline) ?? '', minScore: null }, discipline: r.discipline } }
-      : { ...base, to: { projectId: r.to, stream: r.stream, discipline: r.discipline } })
+      : { ...base, to: { projectId: r.to, stream: r.stream, discipline: r.discipline, ...(auto && !p.projects.find((x: Project) => x.id === r.to)?.deliveries.length ? { blank: true as const } : {}) } })
   }
   return out
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { endLine, isOption, lineParts, mergeLines, movedOn, nameHint, newOption, newPart, officialStreams, openOptions, putLine, tradeOf } from './lines'
+import { endLine, isOption, lineParts, mergeLines, movedOn, nameHint, newOption, newPart, officialStreams, openOptions, partName, putLine, tradeOf } from './lines'
 import { addDelivery, checkKey, createProject, latest, latestIn, previous, readProjects, type Project } from './model'
 import { mergeProjects } from './backup'
 
@@ -20,6 +20,12 @@ describe('options and parts', () => {
     expect(movedOn(l[0], a)!.map((d) => d.label)).toEqual(['v3'])
     expect(officialStreams(l[0])).toEqual([''])
     expect(l[0].lines![0].who).toBe('Luis')
+  })
+  it('two models of one discipline are called the same wherever they are, also when the second was written down without a name', () => {
+    let l = add(start(), '', 'BW_FAC_RVT25_PHASE3.ifc'); l = putLine(l, l[0].id, { id: '~p2', at: AT }); l = add(l, '~p2', 'BW_INT_RVT25_PHASE3.ifc')
+    expect([partName(l[0], ''), partName(l[0], '~p2')]).toEqual(['FAC', 'INT'])
+    // One with a name of its own keeps it, and the first one says its own only when it is told from that.
+    const named = putLine(l, l[0].id, { id: '~p2', at: AT, name: 'Gym' }); expect([partName(named[0], ''), partName(named[0], '~p2')]).toEqual(['', 'Gym'])
   })
   it('with only options left, nothing is current; and where it came from may be gone', () => {
     const l = add(start(), '~oA')

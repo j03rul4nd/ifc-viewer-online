@@ -10,12 +10,13 @@
 // same file all hit. Every failure is a miss: the caller converts as before.
 
 import { createLogger } from '../logger'
+import type { UndrawnElements } from '../../types'
 
 const log = createLogger('Prebuilt')
 
 interface Manifest {
   version: 1
-  entries: Record<string, { frag: string; fragBytes: number; tree?: string; ifc?: string }>
+  entries: Record<string, { frag: string; fragBytes: number; tree?: string; ifc?: string; undrawn?: UndrawnElements }>
 }
 
 // ── Warm-up by URL ────────────────────────────────────────────────────────────
@@ -106,6 +107,11 @@ export async function findPrebuiltFragments(fingerprint: string | null, signal: 
     log.debug('prebuilt fetch failed — converting:', err)
     return null
   }
+}
+
+/** What the offline conversion of this file left out of the 3D, or null. */
+export async function findPrebuiltUndrawn(fingerprint: string): Promise<UndrawnElements | null> {
+  return (await loadManifest())?.entries[fingerprint]?.undrawn ?? null
 }
 
 export interface PrebuiltTree {

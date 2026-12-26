@@ -16,8 +16,8 @@
   <meta property="og:locale" content="ja_JP" />
   <meta property="og:image" content="https://www.ifcvieweronline.eu/images/landings/ifc-editor-online-ja-edit-properties.jpg" />
   <meta property="og:image:width" content="1600" />
-  <meta property="og:image:height" content="1000" />
-  <meta property="og:image:alt" content="オンライン IFC エディタで壁を選択し、IFC 属性とプロパティセットを編集できる状態" />
+  <meta property="og:image:height" content="900" />
+  <meta property="og:image:alt" content="IFC から描いた壁3枚の部屋と、ファイルの行を並べた図。名前とプロパティを1つずつ変えると、違うのは #73 と #161 の行だけ" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="無料のオンライン IFC エディタ — ブラウザで IFC を編集" />
   <meta name="twitter:description" content="無料のオンライン IFC エディタ：要素の名前変更、プロパティ値の編集、GUID の修正、クリーンな IFC の書き出し。インストール不要、アップロードなし。" />
@@ -71,7 +71,7 @@
         "要素の名前変更",
         "プロパティ値の編集",
         "GUID の修正",
-        "階の付け替え",
+        "階のない要素を配置",
         "すべて元に戻せる",
         "IFC または GLB で書き出し"
       ],
@@ -86,9 +86,9 @@
       "contentUrl": "https://www.ifcvieweronline.eu/images/landings/ifc-editor-online-ja-edit-properties.jpg",
       "url": "https://www.ifcvieweronline.eu/images/landings/ifc-editor-online-ja-edit-properties.jpg",
       "width": 1600,
-      "height": 1000,
-      "name": "オンライン IFC エディタで壁を選択し、IFC 属性とプロパティセットを編集できる状態",
-      "caption": "要素を選択して Name、LongName、プロパティ値を編集できます。",
+      "height": 900,
+      "name": "IFC から描いた壁3枚の部屋と、ファイルの行を並べた図。名前とプロパティを1つずつ変えると、違うのは #73 と #161 の行だけ",
+      "caption": "サンプルの hello-world.ifc を2か所編集した結果。番号付きの161行のうち、変わるのは #73（壁の名前）と #161（プロパティ）だけです。",
       "inLanguage": "ja",
       "representativeOfPage": true,
       "creator": {
@@ -137,7 +137,7 @@
           "name": "IFC ファイルの何を変更できますか？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "要素名（Name、LongName）、既存プロパティの値、GlobalId、要素が属する空間コンテナ。多数の要素の一括名前変更もできます。モデリングツールではないため、形状は編集しません。"
+            "text": "Name、LongName、Description、既存プロパティの値、GlobalId、そして階が未設定の要素の階です。多数の要素の名前を一括で変えることもできます。形状の編集、新しいプロパティの追加、要素を別の階へ移すことはできません。"
           }
         },
         {
@@ -145,7 +145,7 @@
           "name": "編集した IFC は Revit、ArchiCAD、Solibri で開けますか？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "はい。書き出しは開いたファイルと同じスキーマ（IFC2x3、IFC4、IFC4x3）の標準 IFC に変更を反映して書き出すため、元のファイルを読めるソフトなら読めます。"
+            "text": "書き出されるのは、開いたファイルと同じスキーマ（IFC2x3、IFC4、IFC4x3）の IFC です。サンプルの hello-world.ifc を編集し、このビューアが使うライブラリ web-ifc で開き直したところ、要素は同じで、違うのは編集した行だけでした。Revit、ArchiCAD、Solibri では試していません。納品前にお使いのソフトで開いて確かめ、元のファイルも残してください。"
           }
         },
         {
@@ -228,6 +228,28 @@
     .links a { font-size: 13px; color: var(--lc-text-3); }
     .links a:hover { color: var(--lc-text); }
     .copy { font-size: 13px; color: var(--lc-text-3); }
+    .steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 24px 0 56px; }
+    .steps li { counter-increment: step; background: color-mix(in srgb,var(--lc-ink) 2.5%,transparent); border: 1px solid color-mix(in srgb,var(--lc-ink) 7%,transparent); border-radius: 10px; padding: 18px 20px; font-size: 15px; color: var(--lc-text); }
+    .steps b { display: block; color: var(--lc-text); margin-bottom: 6px; }
+    .steps b::before { content: counter(step) ". "; color: var(--lc-accent-text); }
+    .facts { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .facts th, .facts td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
+    .facts thead th { font-size: 14px; color: var(--lc-text-2); font-weight: 500; }
+    .facts tbody th { font-weight: 600; width: 34%; }
+    .facts td { color: var(--lc-text); }
+    .facts td:nth-child(2) { color: var(--lc-text); width: 18%; }
+    .try p { font-size: 16px; line-height: 1.65; color: var(--lc-text); max-width: 720px; margin-bottom: 14px; }
+    .try a { color: var(--lc-accent-text); text-decoration: underline; }
+    .try figure { margin-top: 32px; }
+    @media (max-width: 640px) {
+      .facts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .facts tr { display: block; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
+      .facts tbody th, .facts td, .facts td:nth-child(2) { display: block; width: auto; padding: 2px 0; border: 0; }
+    }
+    @media (min-width: 1000px) {
+      body section.hero .split .shot { width: min(calc(50vw - 24px), 860px); }
+      body section.hero .split .shot img { height: auto; object-fit: contain; border-radius: 12px; border-right: 1px solid var(--lc-line); }
+    }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
@@ -494,14 +516,34 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">無料 · インストール不要 · アップロードなし</p>
         <h1>無料 IFC エディタ<br><span class="accent">ブラウザでオンライン編集</span></h1>
-        <p class="lead">IFC ファイルを開き、要素を選んで誤りを直します：名前、LongName、プロパティ値、所属する階。すべての変更は元に戻せ、結果は BIM ソフトで再び開ける標準 IFC として書き出せます。ご自身で選ばない限り、ファイルはアップロードされません。</p>
+        <p class="lead">IFC を開いて要素を選び、名前、説明、プロパティの値を直して、新しい .ifc をダウンロードします。変更はすべて元に戻せます。このエディタが直すのはデータです。形状の編集や、要素を別の階へ移すことはできません。ご自身で選ばない限り、ファイルはアップロードされません。</p>
         <a href="../../ja/" class="cta">IFC ファイルを編集 — 無料 →</a>
         <p class="note">アカウント不要 · アップロードなし · ブラウザで動作 · 無料</p>
         </div>
         <figure class="shot">
-          <picture><source type="image/webp" srcset="/images/landings/ifc-editor-online-ja-edit-properties-800.webp 800w, /images/landings/ifc-editor-online-ja-edit-properties-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/ifc-editor-online-ja-edit-properties.jpg" width="1600" height="1000" alt="オンライン IFC エディタで壁を選択し、IFC 属性とプロパティセットを編集できる状態" fetchpriority="high" decoding="async" /></picture>
-          <figcaption>要素を選択して Name、LongName、プロパティ値を編集できます。</figcaption>
+          <picture><source type="image/webp" srcset="/images/landings/ifc-editor-online-ja-edit-properties-800.webp 800w, /images/landings/ifc-editor-online-ja-edit-properties-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/ifc-editor-online-ja-edit-properties.jpg" width="1600" height="900" alt="IFC から描いた壁3枚の部屋と、ファイルの行を並べた図。名前とプロパティを1つずつ変えると、違うのは #73 と #161 の行だけ" fetchpriority="high" decoding="async" /></picture>
+          <figcaption>サンプルの hello-world.ifc を2か所編集した結果。番号付きの161行のうち、変わるのは #73（壁の名前）と #161（プロパティ）だけです。</figcaption>
         </figure></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2>変更できるもの、できないもの</h2>
+        <p class="sub">このエディタはデータを直すためのもので、モデリングソフトではありません。</p>
+        <table class="facts">
+          <thead><tr><th scope="col">IFC の内容</th><th scope="col">ここで</th><th scope="col">知っておきたいこと</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Name、LongName、Description</th><td>可</td><td>1件ずつ変更します。重複した名前や空の名前はまとめて変更できます</td></tr>
+            <tr><th scope="row">既存プロパティの値</th><td>可</td><td>型はそのままです。数値は数値、真偽値は真偽値のまま保存されます</td></tr>
+            <tr><th scope="row">GlobalId</th><td>可</td><td>有効な値を新しく生成します。重複や不正なものだけに使ってください</td></tr>
+            <tr><th scope="row">どの階にも属さない要素</th><td>可</td><td>チェックが階を提案し、確認すると反映されます</td></tr>
+            <tr><th scope="row">IfcBuildingElementProxy のクラス</th><td>可</td><td>チェック結果から、グループごとに壁、梁、ドアなどを確認します</td></tr>
+            <tr><th scope="row">要素を別の階へ移す</th><td>不可</td><td>モデルを作ったソフトで直してください</td></tr>
+            <tr><th scope="row">新しいプロパティの追加</th><td>不可</td><td>変更できるのは、ファイルにすでにある値だけです</td></tr>
+            <tr><th scope="row">形状</th><td>不可</td><td>形は編集しません</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -512,9 +554,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="sub">本来は作成者に差し戻す修正を、すばやく、元に戻せる形で、本物の IFC として保存します。</p>
         <div class="grid">
           <div class="card"><h3>要素の名前変更</h3><p>任意の要素の Name と LongName を変更、またはパターン（{class}、{storey}、{n}）で重複・空の名前を一括変更。</p></div>
-          <div class="card"><h3>プロパティ値の編集</h3><p>要素のプロパティセットに既にあるプロパティの値を変更（Pset_WallCommon、独自 Pset など）。</p></div>
-          <div class="card"><h3>GUID の修正</h3><p>重複・不正な GlobalId をワンクリックで再生成——最も多い書き出しエラーです。</p></div>
-          <div class="card"><h3>階の付け替え</h3><p>誤った階で書き出された要素を別の空間コンテナに付け替えます。</p></div>
+          <div class="card"><h3>プロパティ値の編集</h3><p>要素のプロパティセットに既にある値を変更（Pset_WallCommon、独自 Pset など）。ほかの要素と共有しているプロパティでも、変わるのはその要素だけです。リストと範囲は表示のみです。</p></div>
+          <div class="card"><h3>GUID の修正</h3><p>重複した GlobalId や不正な GlobalId をワンクリックで再生成します。</p></div>
+          <div class="card"><h3>階のない要素を配置</h3><p>どの階にも属さない要素をチェックが一覧にし、それぞれに階を提案します。確認すると反映されます。</p></div>
           <div class="card"><h3>すべて元に戻せる</h3><p>すべての変更は元に戻す／やり直しができるコマンドで、書き出すまで元のファイルは変更されません。</p></div>
           <div class="card"><h3>IFC または GLB で書き出し</h3><p>編集したモデルを IFC（元と同じスキーマ）、または Web や AR 向けの GLB でダウンロード。</p></div>
         </div>
@@ -522,14 +564,16 @@ footer.sf.sf{--m:.24px;font-size:15px}
     </section>
 
     <section class="section">
-      <div class="container">
-        <p class="label">スクリーンショット</p>
+      <div class="container try">
+        <h2>編集で何が変わるか確かめる</h2>
+        <p><a href="../../ja/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fhello-world.ifc&amp;name=hello-world.ifc">hello-world.ifc を開きます</a>。壁が3枚ある部屋です。「Hello World Wall 01」を選び、名前を「North wall」に変えます。Pset_WallCommon の Reference を「WAL-240-Masonry」に変え、IFC を書き出します。</p>
+        <p>結果と<a href="/samples/ifc/hello-world.ifc">元のファイル</a>をテキストエディタで比べます。番号付きの161行のうち、違うのは #73（壁）と #161（プロパティ）だけです。書き出したソフトと日付を記録するため、ファイル冒頭の数行も変わります。</p>
         <figure>
           <picture><source type="image/webp" srcset="/images/landings/ifc-editor-online-ja-door-800.webp 800w, /images/landings/ifc-editor-online-ja-door-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/ifc-editor-online-ja-door.jpg" width="1600" height="1000" alt="ブラウザの IFC ファイルエディタでドアを選択し、空間ツリー上の位置を表示" loading="lazy" decoding="async" /></picture>
           <figcaption>各要素はプロジェクト・敷地・建物・階のどこにあるかを表示します。</figcaption>
         </figure>
-        <div data-live-embed data-app="../../ja/" data-model="https://raw.githubusercontent.com/youshengCode/IfcSampleFiles/main/Ifc4_SampleHouse.ifc" data-validate data-panel data-lang="ja"
-             data-title="無料 IFC エディタ" data-cta="IFC ファイルを編集 — 無料" style="--le-h:560px;margin-top:32px"></div>
+        <div data-live-embed data-app="../../ja/" data-model="https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc" data-validate data-panel data-lang="ja"
+             data-title="無料 IFC エディタ" data-cta="IFC ファイルを編集 — 無料" data-sub="このページにバリデーターを読み込みます。何もアップロードされません。" style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
 
@@ -539,8 +583,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>よくある質問</h2><br/>
         <div class="faq">
           <div><h3>無料のオンライン IFC エディタはありますか？</h3><p>はい。IFC Viewer Online は商用を含むあらゆる用途で無料です。ページを開いて .ifc をドロップすればブラウザで編集できます。ファイルは WebAssembly でローカルに読み込まれるため、インストールもアカウントもアップロードも不要です。</p></div>
-          <div><h3>IFC ファイルの何を変更できますか？</h3><p>要素名（Name、LongName）、既存プロパティの値、GlobalId、要素が属する空間コンテナ。多数の要素の一括名前変更もできます。モデリングツールではないため、形状は編集しません。</p></div>
-          <div><h3>編集した IFC は Revit、ArchiCAD、Solibri で開けますか？</h3><p>はい。書き出しは開いたファイルと同じスキーマ（IFC2x3、IFC4、IFC4x3）の標準 IFC に変更を反映して書き出すため、元のファイルを読めるソフトなら読めます。</p></div>
+          <div><h3>IFC ファイルの何を変更できますか？</h3><p>Name、LongName、Description、既存プロパティの値、GlobalId、そして階が未設定の要素の階です。多数の要素の名前を一括で変えることもできます。形状の編集、新しいプロパティの追加、要素を別の階へ移すことはできません。</p></div>
+          <div><h3>編集した IFC は Revit、ArchiCAD、Solibri で開けますか？</h3><p>書き出されるのは、開いたファイルと同じスキーマ（IFC2x3、IFC4、IFC4x3）の IFC です。サンプルの hello-world.ifc を編集し、このビューアが使うライブラリ web-ifc で開き直したところ、要素は同じで、違うのは編集した行だけでした。Revit、ArchiCAD、Solibri では試していません。納品前にお使いのソフトで開いて確かめ、元のファイルも残してください。</p></div>
           <div><h3>モデルはどこかにアップロードされますか？</h3><p>いいえ。読み込み・編集・書き出しはすべてブラウザ内で行われます。DevTools でファイルを含むリクエストがないことを確認できます。NDA 案件でも使え、読み込み後はオフラインでも動作します。</p></div>
           <div><h3>編集後にモデルをチェックできますか？</h3><p>はい。同じアプリが 45 の品質ルールでチェックし 0〜100 の Health Score を表示するので、修正後にスコアが上がるのを確認できます。</p></div>
         </div>

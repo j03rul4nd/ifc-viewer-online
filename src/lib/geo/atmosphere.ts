@@ -100,8 +100,8 @@ export const HAZE_FAR_CAP_M = 55_000
 /** The haze begins just behind the thing being looked at… */
 const HAZE_NEAR_PER_VIEW = 1.2
 /** …and takes this many view-distances, plus a floor, to close completely. */
-const HAZE_SPAN_PER_VIEW = 20
-const HAZE_SPAN_FLOOR_M = 6_000
+const HAZE_SPAN_PER_VIEW = 13
+const HAZE_SPAN_FLOOR_M = 5_000
 
 /**
  * The fog range for a camera `viewDistanceM` from what it is looking at.
@@ -161,12 +161,14 @@ export interface SkyDomeOptions {
   sunLow: string
   sunAzimuthDeg: number
   sunAltitudeDeg: number
-  /** Texture size. The defaults are plenty for a gradient and a soft disc. */
+  /** 0 none, 1 as many clouds as a fair day has. Default none. */
+  clouds?: number
+  /** Texture size. The defaults are plenty for soft clouds. */
   width?: number
   height?: number
 }
 
-export const SKY_DOME_WIDTH = 256
+export const SKY_DOME_WIDTH = 1024
 export const SKY_DOME_HEIGHT = 512
 
 /**
@@ -189,10 +191,58 @@ function linearRgb(hex: string): [number, number, number] {
   return [srgbToLinear(r), srgbToLinear(g), srgbToLinear(b)]
 }
 
-function toSrgb8(linear: number): number {
-  const c = Math.min(1, Math.max(0, linear))
-  const s = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055
-  return Math.round(s * 255)
+/** Linear 0–1 in 4096 steps to a byte: a sky is a quarter of a million texels of it. */
+const SRGB8 = Uint8Array.from({ length: 4097 }, (_, i) => {
+  const c = i / 4096
+  return Math.round((c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055) * 255)
+})
+const toSrgb8 = (linear: number): number => SRGB8[linear <= 0 ? 0 : linear >= 1 ? 4096 : (linear * 4096 + 0.5) | 0]
+
+// ── Clouds ────────────────────────────────────────────────────────────────────
+
+const hash2 = (x: number, y: number): number => {
+  let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263)
+  h = Math.imul(h ^ (h >>> 13), 1274126177)
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
+}
+function noise2(x: number, y: number): number {
+  const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j
+  const a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v)
+  const p = hash2(i, j), q = hash2(i + 1, j), r = hash2(i, j + 1), s = hash2(i + 1, j + 1)
+  return p + (q - p) * a + (r - p) * b + (p - q - r + s) * a * b
+}
+
+let cloudCache: { key: string; field: Uint8Array } | null = null
+
+/**
+ * How thick the clouds are over each texel above the horizon, 0–255, first row at the
+ * horizon. They lie on a flat layer overhead, so they shrink and crowd together down
+ * the sky as real ones do. The same every time, and kept: it is only the light on
+ * them that a look changes.
+ */
+export function cloudField(width: number, rows: number, height: number): Uint8Array {
+  const key = `${width}:${rows}:${height}`
+  if (cloudCache?.key === key) return cloudCache.field
+  const field = new Uint8Array(width * rows)
+  for (let row = 0; row < rows; row++) {
+    const el = ((height - rows + row + 0.5) / height - 0.5) * Math.PI
+    const up = Math.sin(el), flat = Math.cos(el) / (up + 0.10)
+    // Gone into the haze low down, and fewer right overhead, where nobody looks up to.
+    const seen = smoothstep(0.035, 0.16, up)
+    if (seen <= 0) continue
+    for (let col = 0; col < width; col++) {
+      const a = ((col + 0.5) / width) * Math.PI * 2
+      const x = Math.cos(a) * flat * 1.15, y = Math.sin(a) * flat * 1.15
+      const bend = noise2(x * 0.7 + 9, y * 0.7 + 4) * 1.4
+      let n = 0, amp = 0.5, f = 1
+      for (let k = 0; k < 5; k++) { n += amp * noise2(x * f + bend, y * f * 1.35 + k * 17.3); amp *= 0.5; f *= 2.13 }
+      // Banks and gaps: whole parts of the sky are clear.
+      const bank = smoothstep(0.36, 0.66, noise2(x * 0.33 + 31, y * 0.33 + 12))
+      field[row * width + col] = Math.round(255 * seen * bank * smoothstep(0.46, 0.80, n))
+    }
+  }
+  cloudCache = { key, field }
+  return field
 }
 
 /**
@@ -229,6 +279,11 @@ export function buildSkyDomePixels(opts: SkyDomeOptions): { data: Uint8Array; wi
   const hazeRow = [toSrgb8(haze[0]), toSrgb8(haze[1]), toSrgb8(haze[2])]
   const cosDiscOuter = Math.cos((1.7 * Math.PI) / 180)
   const cosDiscInner = Math.cos((0.9 * Math.PI) / 180)
+  const cover = opts.clouds ?? 0, half = height - Math.ceil(height / 2)
+  const cloud = cover > 0 ? cloudField(width, half, height) : null
+  // Lit from above and from the sun's side; the underside of a thick one keeps the sky's grey.
+  const white = smoothstep(8, 22, opts.sunAltitudeDeg)
+  const lit = sunColor.map((v, k) => (v + (0.96 - v) * white) * 0.86 + haze[k] * 0.14), under = haze.map((v, k) => v * 0.72 + zenith[k] * 0.10)
 
   for (let row = 0; row < height; row++) {
     const elevationDeg = ((row + 0.5) / height - 0.5) * 180
@@ -250,11 +305,14 @@ export function buildSkyDomePixels(opts: SkyDomeOptions): { data: Uint8Array; wi
       const glow = sunUp * (Math.pow(cosGamma, 8) * 0.22 + Math.pow(cosGamma, 90) * 0.4)
       const disc = sunUp * smoothstep(cosDiscOuter, cosDiscInner, cosGamma)
       const o = (row * width + col) * 4
+      const dense = cloud ? cloud[(row - (height - half)) * width + col] / 255 : 0
+      const thick = dense * 0.82 * cover, core = smoothstep(0.35, 1, dense) * 0.55, halo = glow * 0.35 * (1 - dense)
       for (let k = 0; k < 3; k++) {
         const sky = zenith[k] + (horizon[k] - zenith[k]) * toHorizon
         let c = haze[k] + (sky - haze[k]) * clear
         c += (sunColor[k] - c) * Math.min(1, glow)
         c += (1 - c) * disc * (0.6 + 0.4 * sunColor[k])
+        if (thick > 0) c += (lit[k] + (under[k] - lit[k]) * core + sunColor[k] * halo - c) * thick
         data[o + k] = toSrgb8(c)
       }
       data[o + 3] = 255

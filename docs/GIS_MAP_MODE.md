@@ -32,8 +32,8 @@ byte-identical to a build without the feature. This is the kill switch.
    ("Adjust" on the location card).
 1. **Map** button in the toolbar (globe icon, needs a loaded model).
 2. First use shows a **privacy consent** dialog: tile requests reveal the
-   approximate site location to the tile provider; the model never leaves the
-   browser. Persisted in `localStorage` (`ifc-geo-consent:v1`).
+   approximate site location to the tile provider; opening the map does not
+   upload the model. Persisted in `localStorage` (`ifc-geo-consent:v1`).
 3. On *Show on map*, georeferencing is extracted from the IFC in a web worker
    (ladder: `IfcMapConversion`+`IfcProjectedCRS` → `ePSet_MapConversion` →
    `IfcSite` lat/lon → none, with sanity gates for Null Island, bad scale,
@@ -95,7 +95,7 @@ byte-identical to a build without the feature. This is the kill switch.
    must never be able to mistake our set dressing for survey.
 10. **Placement minimap** (Leaflet): drag the pin or click to place a
    non-georeferenced model, review where an IFC's own georeferencing landed,
-   and "use my location" (opt-in per click; coordinates never leave the
+   and "use my location" (opt-in per click; coordinates stay in the
    browser and never reach analytics). With several models loaded it also
    shows sibling pins and warns when the files disagree by more than 10 km.
 11. **Save location to the IFC**: writes `IfcSite.RefLatitude/RefLongitude/
@@ -108,6 +108,22 @@ byte-identical to a build without the feature. This is the kill switch.
    models get a fresh `lastModified` per download, so their cache key — and
    therefore the saved placement — does not survive a re-download. User files
    opened from disk persist correctly.
+14. **Using the things of the map** (2026-12). Click, tap, or hold a finger on
+   a street, bridge, building, platform, wall, tree or post: it is outlined and
+   a card says what it is, its mapped name and its measures. **No measure is
+   shown without where it comes from**: mapped in OSM, measured on the map or
+   on the relief, or an estimate (from the storeys, worked out, typical), which
+   carries a ≈. The card gives the horizontal distance to the nearest model and
+   the height of its base and top against the thing, drawn in the scene; lists
+   what else is at the same spot (the tunnel under the square); links to the
+   element on openstreetmap.org; copies the data; zooms to it; hides it, listed
+   with the other hidden things of the map panel; and saves what is around as
+   GeoJSON with OSM's credit inside. Keyboard: **O** takes what is in the middle
+   of the view, again for the next thing around, Shift+O back, Esc out. Guests
+   (`ui=client`) get the facts without hiding or export; an embed only tells its
+   host (`map-feature-picked`), and the scene explorer shows the card in its own
+   place. While measuring, the pointer snaps to kerbs, street axes, wall lines
+   and platform edges.
 
 ## Architecture (file map)
 
@@ -145,10 +161,16 @@ byte-identical to a build without the feature. This is the kill switch.
 | Placement minimap (Leaflet, lazy) | `src/components/PlacementMiniMap.tsx` |
 | Product state (epoch-guarded) | `src/stores/geoStore.ts` |
 | Triangle budget per device tier, budget gate, frame watch, scene report (pure) | `src/lib/geo/scene-budget.ts` |
+| What a layer sends to the card: welded corners, small integers, cells when over the budget (pure; also in a worker) | `src/lib/geo/geometry-pack.ts`, `geometry-pack-runner.ts`, `src/workers/geometry-pack.worker.ts`, mounted by `city-batches.ts` |
+| Squares of trees, lamps and signals: culled, and drawn plainer when the difference is under a pixel | `src/lib/geo/city-levels.ts` |
+| A layer over the budget cut short around the site instead of left out | `src/lib/geo/city-lod-budget.ts` |
+| Which building of the district is pressed, in one mesh or in cells | `src/lib/geo/district-pick.ts` |
+| Things of the map: plan index and ray (pure) · measures with their basis (pure) · distance to a model (pure) · GeoJSON (pure) | `src/lib/geo/map-object-index.ts`, `map-object-info.ts`, `map-object-distance.ts`, `map-object-export.ts` |
+| Pressing them: outline, distance line, snaps, selection | `src/lib/geo/map-object-system.ts`, `src/components/geo/useMapObjects.ts`, `MapObjectCard.tsx` |
 | Scene presets + "which preset is this" (pure) | `src/lib/geo/scene-presets.ts` |
 | UI entry (lazy; composes only) | `src/components/GeoPanel.tsx` |
 | Every panel action — the ONE route both faces and the SDK bridge take | `src/components/geo/useGeoController.ts` |
-| Long-lived subscriptions: `sdk:site`, scene health, adaptive quality, canvas pick/hide | `src/components/geo/useGeoEffects.ts` |
+| Long-lived subscriptions: `sdk:site`, scene health, adaptive quality | `src/components/geo/useGeoEffects.ts` |
 | Header, primary action, scene status strip | `src/components/geo/chrome.tsx` |
 | Basic face (presets) · Advanced face (tabs) | `src/components/geo/QuickSetup.tsx`, `src/components/geo/AdvancedTabs.tsx` |
 | Advanced tab bodies | `src/components/geo/sections/*.tsx` |
@@ -174,6 +196,22 @@ Key invariants:
   the eager vendor chunks — verify with `grep -c leaflet dist/assets/index-*.js`
   (must be 0) after touching the geo import graph.
 
+### Pressing the map, not its triangles (2026-12)
+
+The city is a few merged meshes: a triangle of the road layer cannot name its
+street. So `map-object-index` writes every mapped thing once as boxes and
+outlines in metres, in a plan grid of 32 m, at the height the vertical network
+solved, and a ray looks only into the cells it crosses. It is written in slices
+the first time somebody presses, and again after a rebuild. Buildings are cast
+in their mesh (`district-pick`), because their form is there and not in a tag.
+
+The canvas is shared and the order is fixed: an active tool, then the model,
+then a data layer, then the map. `viewer.lastPress()` says who took a press; a
+new tool that returns early from `onPointerUp` is already "taken". A new kind of
+feature appears by itself as "Object on the map": give it a word in `typeOf`
+and in `object.type` of the ten languages, and its measures in `describeObject`,
+each with a `FactBasis`. The test fails when a word is missing.
+
 ## Scene build scheduling (2026-09)
 
 The cascade (`render-scheduler.ts`) builds the context phase by phase and
@@ -189,8 +227,11 @@ builds instead of letting every setter start one:
   instead of aborting the scene.
 - **Budgeted** — each layer is admitted, in cascade order, under a triangle
   budget per device tier (`TRIANGLE_BUDGET`, tier from render-scheduler's
-  `deviceBudget`); what does not fit is reported `skipped`, never silently
-  dropped, and *Load anyway* lifts the budget for the session. A lost WebGL
+  `deviceBudget`). What does not fit is first made smaller: its far trees take
+  their plainer shape, then the squares furthest from the site go, never closer
+  than 250 m (`city-lod-budget.ts`). The panel says how far it reaches
+  (`reducedToM`). If not even that fits it is reported `skipped`, never silently
+  dropped. Either way *Load anyway* lifts the budget for the session. A lost WebGL
   context halves the budget and rebuilds on restore. Invented scenery on a
   device without `heavyScenery` is reported as left out, not hidden.
 - **Incremental** — a layer switched off is removed on the spot; one switched
@@ -517,6 +558,7 @@ composing each surface tile **client-side** from public sources read directly
 | PNOA (IGN WMTS) | orthophoto 15–25 cm | Spain | CC-BY 4.0, commercial OK |
 | Catastro INSPIRE (WMS) | cadastral parcels | Spain, z ≥ 16 | free reuse, attribution |
 | Terrarium (AWS open data) | relief (terrain patch) | world | open |
+| Mapterhorn (open national surveys) | relief, 5 m, Pyrenees (`dem-sources.ts`) | Pyrenees | open, attribution shown |
 
 A style declares the rasters it mixes (`MapStyle.rasters`, `under` the
 vectors or `over` them). **Hybrid** = PNOA under our roads and names (no land
@@ -1137,6 +1179,10 @@ Everything drawn on the map has to be projected the way the map projects:
 normalized spherical Web Mercator, scaled by `W·cos φ0` at the anchor and turned
 by the anchor's rotation (`composeGeoRootTransform`). Tiles, terrain, OSM buildings,
 roads and trees live inside `geoRoot`, so they get this for free.
+A buffer must never hold those units as they are: float32 steps by about a metre there.
+A layer counts its corners from a point of its own and its mesh stands at that point
+(`fromFirstCorner` in `osm-scene.ts`; until 25 December 2026 water, greenery, sand and
+piers did not, and stood up to a metre off).
 `sceneOfLatLon` (satellites) and `lonLatToScene` (data layers) compute the same
 thing by hand, and a test keeps them equal to the millimetre
 (`map-alignment.test.ts`). Three things did not follow the rule before this:
@@ -1249,6 +1295,21 @@ acceptable if the query pattern stays small and interactive:
   rate-limits aggressively per IP: a handful of queries in quick succession
   earns a multi-minute cooldown, which the UI reports as "the service was
   busy". **Space out queries when testing.**
+
+#### A model longer than the square (2026-12)
+
+A road or a railway of three kilometres stood in its city at one point and crossed bare map for
+the rest. When the plan of the models leaves the square, the district is a strip along their
+middle line instead (`map-with-model-area.ts`): 280 to 800 m wide, never more ground than two
+squares, the part nearest the anchor when the model is longer than that pays for, and nothing past
+the measured relief (one of its tiles to each side). It is the same
+single query, with a polygon in place of the box and the element cap grown with the area; its
+cache key carries the polygon. The far city leaves out exactly the cells of the strip, the relief
+keeps its detail along it, and the blocks that follow the camera are off.
+
+What is wide but not long keeps the square: a campus, a file with one stray object far away, and
+a model of which only the box is known when that box does not say where the line runs. If
+Overpass fails, the other sources answer for the usual square. `?mapshare=no-strip` turns it off.
 
 ### What OSM maps, and what is actually there to look at
 

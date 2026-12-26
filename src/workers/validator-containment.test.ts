@@ -43,10 +43,11 @@ function ifc(schema: string, lines: string[]): ArrayBuffer {
 }
 
 let n = 0
+// A copy, as every sender transfers one: the worker empties what it is sent.
 async function validate(buffer: ArrayBuffer, extra: Record<string, unknown> = {}): Promise<ValidationIssue[]> {
   const id = `c${n++}`
   const handler = (globalThis as unknown as { onmessage: (e: { data: unknown }) => void }).onmessage
-  handler({ data: { type: 'validate', id, buffer, rules: { ...DEFAULT_RULES, RULE_MEP_SYSTEM_MISSING: true, RULE_MISSING_STOREY: true, ...extra }, skipTree: true } })
+  handler({ data: { type: 'validate', id, buffer: buffer.slice(0), rules: { ...DEFAULT_RULES, RULE_MEP_SYSTEM_MISSING: true, RULE_MISSING_STOREY: true, ...extra }, skipTree: true } })
   for (let i = 0; i < 500; i++) {
     const r = replies.find((m) => m.id === id && (m.type === 'done' || m.type === 'error'))
     if (r?.type === 'error') throw new Error(r.message)

@@ -1,6 +1,7 @@
 // The end of a review, and the review with nothing in it: what is left, what
 // could not be checked, and one next step. What was put off is not decided.
 
+import type { ReactNode } from 'react'
 import type { Next } from './next'
 import type { Checked } from '../../../../../lib/workspace/decide/review'
 import { Primary, Quiet, fmtInt } from '../../../ui'
@@ -23,13 +24,13 @@ export function Gaps({ gaps, w, onDo, searching }: { gaps: readonly Gap[]; w: Wo
           <div className="flex items-center gap-3"><p role="status" className="flex-1 min-w-0 text-[13px] text-[var(--text-dim)]">{searching.text}</p>{searching.stop && <Quiet className={tall} onClick={searching.stop}>{r('Stop')}</Quiet>}</div>
           <div className="mt-2 h-[3px] rounded-full bg-[var(--border)] overflow-hidden" role="progressbar" aria-label={searching.text} aria-valuenow={searching.pct} aria-valuemin={0} aria-valuemax={100}><div className="h-full bg-[var(--text)] motion-safe:transition-[width]" style={{ width: `${Math.max(2, searching.pct)}%` }} /></div>
         </div>
-      ) : searching ? <p role="status" className="mt-2 text-[13px] text-[var(--text-dim)]">{searching.text}</p> : acts.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{acts.map((a) => <Quiet key={a} className={`${tall} !text-[var(--text)] !border-[var(--border-control)]`} onClick={() => onDo(a)}>{a === 'search' ? w.t('Look for clashes') : w.t('Compare again')}</Quiet>)}</div>}
+      ) : searching ? <p role="status" className="mt-2 text-[13px] text-[var(--text-dim)]">{searching.text}</p> : acts.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{acts.map((a) => <Quiet key={a} className={`${tall} !text-[var(--text)] !border-[var(--border-control)]`} onClick={() => onDo(a)}>{a === 'search' ? w.t('Look for clashes') : a === 'seats' ? w.t('See how they fit') : w.t('Compare again')}</Quiet>)}</div>}
     </div>
   )
 }
 
-export default function End({ label, tally, any, checked, gaps, w, searching, next, onNext, onGap, onBack, onLater, onList, onSend }: {
-  label: string; tally: Tally; /** Something was decided, here or in another version. */ any: boolean; checked: Checked; gaps: readonly Gap[]; w: Words; searching: Searching | null
+export default function End({ aside, label, tally, any, checked, gaps, w, searching, next, onNext, onGap, onBack, onLater, onList, onSend }: {
+  /** What happened to the others and nobody is asked about. */ aside?: ReactNode; label: string; tally: Tally; /** Something was decided, here or in another version. */ any: boolean; checked: Checked; gaps: readonly Gap[]; w: Words; searching: Searching | null
   /** Another discipline that still asks for something: it comes before sending, because a message has the whole project in it. */ next: Next | null; onNext: () => void
   onGap: (what: NonNullable<Gap['do']>) => void; onBack: () => void; onLater: () => void; onList: () => void; onSend: () => void
 }) {
@@ -54,6 +55,7 @@ export default function End({ label, tally, any, checked, gaps, w, searching, ne
         {later > 0 && <Quiet className={tall} onClick={onLater}>{w.n('See the one for later/See the {{n}} for later', later)}</Quiet>}
         {any && <Quiet className={tall} onClick={onList}>{w.t('See what was decided')}</Quiet>}
       </div>
+      {aside && <div className="mt-8 [&>*]:mb-0">{aside}</div>}
       {still.length > 0 && (
         <section className="mt-8">
           <h3 className="text-[15px] font-semibold">{w.t('They said it was done, and it still fails')}</h3>

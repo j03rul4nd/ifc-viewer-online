@@ -3,7 +3,8 @@ import { devtools } from 'zustand/middleware'
 import { appBus }   from '../lib/event-bus'
 import { refuseWithoutIfc } from '../lib/ifc-availability'
 import type { EditDiff, EditorCommand } from '../types'
-import { diffTargetId } from '../lib/edit-diff'
+import { diffTargetId, propertyEditKey } from '../lib/edit-diff'
+import { retypedText } from '../lib/ifc-value'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -162,12 +163,13 @@ export const useEditorStore = create<EditorStore>()(
         set((s) => {
           // Drop this element's diffs, not whole commands: a batch rename holds
           // hundreds of elements, and discarding one of them must not discard
-          // the rest. Only a command left with no diffs goes.
+          // the rest. Only a command left with no diffs goes. A fix of a shared
+          // property is not this element's alone, so it stays too.
           const kept: EditorCommand[] = []
           let applied = 0
           s.history.forEach((cmd, i) => {
             const touches = !(modelId && cmd.modelId && cmd.modelId !== modelId)
-            const diffs = touches ? cmd.diffs.filter((d) => diffTargetId(d) !== expressId) : cmd.diffs
+            const diffs = touches ? cmd.diffs.filter((d) => diffTargetId(d) !== expressId || (d.type === 'SET_PROPERTY' && d.scope === 'all')) : cmd.diffs
             if (diffs.length === 0) return
             kept.push(diffs.length === cmd.diffs.length ? cmd : { ...cmd, diffs })
             if (i <= s.historyIndex) applied++
@@ -203,8 +205,16 @@ export const selectSelection  = (s: EditorStore) => s.selection
 export interface PendingEdits {
   /** RENAME field → new value. */
   renames: Map<string, string>
-  /** SET_PROPERTY propExpressId (as string) → new value. */
+  /** SET_PROPERTY `propertyEditKey` → new value. */
   properties: Map<string, string>
+  /** SET_PROPERTY `propertyEditKey` → IFC type the edit is written with, when it names one. */
+  propertyTypes: Map<string, string>
+  /**
+   * SET_PROPERTY with `scope: 'all'`, by propExpressId: a fix of the property
+   * itself, seen by whichever element reads it. An element's own edit wins, as
+   * in the export.
+   */
+  shared: Map<string, { value: string; type?: string }>
 }
 
 /**
@@ -224,6 +234,8 @@ export function pendingEditsFor(expressId: number, modelId?: string): PendingEdi
   const { history, historyIndex } = useEditorStore.getState()
   const renames = new Map<string, string>()
   const properties = new Map<string, string>()
+  const propertyTypes = new Map<string, string>()
+  const shared: PendingEdits['shared'] = new Map()
   for (let i = 0; i <= historyIndex; i++) {
     const command = history[i]
     if (!command) continue
@@ -232,10 +244,22 @@ export function pendingEditsFor(expressId: number, modelId?: string): PendingEdi
       if (diff.type === 'RENAME' && diff.expressId === expressId) {
         renames.set(diff.field, diff.newValue)
       }
-      if (diff.type === 'SET_PROPERTY' && diff.expressId === expressId) {
-        properties.set(String(diff.propExpressId), diff.newValue)
+      if (diff.type === 'SET_PROPERTY' && diff.scope === 'all') {
+        shared.set(String(diff.propExpressId), { value: diff.newValue, ...(diff.valueType ? { type: diff.valueType } : {}) })
+      } else if (diff.type === 'SET_PROPERTY' && diff.expressId === expressId) {
+        const key = propertyEditKey(diff.psetName, diff.propExpressId)
+        properties.set(key, diff.newValue)
+        if (diff.valueType) propertyTypes.set(key, diff.valueType)
       }
     }
   }
-  return { renames, properties }
+  // An own value keeps its say but takes the type a fix gives the property, as in the export.
+  for (const [key, text] of properties) {
+    const type = shared.get(key.slice(key.lastIndexOf('|') + 1))?.type
+    const retyped = type ? retypedText(text, type) : null
+    if (retyped === null) continue
+    properties.set(key, retyped)
+    propertyTypes.set(key, type!)
+  }
+  return { renames, properties, propertyTypes, shared }
 }

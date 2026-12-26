@@ -71,7 +71,7 @@ export const copy: LangCopy = {
             ['Tamaño de archivo', 'Los archivos de más de 1,5 GB se rechazan. Aparece un aviso a partir de 200 MB y una advertencia de memoria a partir de 1 GB. En móviles, tabletas y ordenadores con 4 GB de memoria o menos, la advertencia empieza en 80 MB.'],
             ['Formatos', 'IFC2x3, IFC4, IFC4x1 e IFC4x3, como .ifc o dentro de .ifczip y .zip.'],
             ['Reglas', '45 en total, 26 activas por defecto. La severidad y los umbrales se pueden cambiar en cada regla.'],
-            ['IDS', 'IDS 1.0 con sus seis facetas. Las restricciones totalDigits, fractionDigits y whiteSpace no se leen. Se listan hasta 200 elementos que fallan por especificación.'],
+            ['IDS', 'IDS 1.0 con sus seis facetas. Las restricciones totalDigits, fractionDigits y whiteSpace no se leen. El panel lista los primeros 200 elementos que fallan por especificación; las exportaciones, hasta 200.000 por comprobación.'],
             ['Correcciones automáticas', 'GlobalIds no válidos y duplicados, y nombres vacíos o duplicados. Todo lo demás lo editas a mano o lo corriges en el software de modelado.'],
             ['Velocidad', 'El ejemplo de la imagen (2,3 MB, 7.181 entidades) se validó en unos 20 segundos en el ordenador usado para estas capturas. El tiempo crece con el número de entidades.'],
             ['Conexión', 'La página tiene que cargarse desde internet. No funciona sin conexión.'],
@@ -170,7 +170,7 @@ export const copy: LangCopy = {
           rows: [
             ['Tamaño de archivo', 'Los archivos de más de 1,5 GB se rechazan. Aparece un aviso a partir de 200 MB y una advertencia de memoria a partir de 1 GB; en móviles, tabletas y ordenadores con 4 GB de memoria o menos empieza en 80 MB.'],
             ['Formatos', 'IFC2x3, IFC4, IFC4x1 e IFC4x3, como .ifc o dentro de .ifczip y .zip.'],
-            ['IDS', 'IDS 1.0. Las restricciones totalDigits, fractionDigits y whiteSpace no se leen. Se listan hasta 200 elementos que fallan por especificación.'],
+            ['IDS', 'IDS 1.0. Las restricciones totalDigits, fractionDigits y whiteSpace no se leen. El panel lista los primeros 200 elementos que fallan por especificación; las exportaciones, hasta 200.000 por comprobación.'],
             ['Compartir', 'Un enlace para compartir lleva la puntuación y las 50 primeras incidencias dentro de la URL, hasta 8.000 caracteres. El modelo no va en él.'],
             ['Conexión', 'La página tiene que cargarse desde internet. No funciona sin conexión.'],
           ],

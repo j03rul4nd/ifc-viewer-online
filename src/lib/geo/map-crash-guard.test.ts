@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest'
-import { armMapCrashGuard, disarmMapCrashGuard, consumeMapCrashFlag, safeMapOverrides, CRASH_FLAG_KEY } from './map-crash-guard'
+// @vitest-environment jsdom
+import { describe, it, expect, vi } from 'vitest'
+import { armMapCrashGuard, disarmMapCrashGuard, consumeMapCrashFlag, safeMapOverrides, CRASH_FLAG_KEY, STABLE_MS, armForMapEnable, keepMapGuard, mapHeldAfterCrash } from './map-crash-guard'
 import { isLowMemoryDevice, tileLruMax, propCapScale } from './scene-budget'
 
 function mem() {
@@ -42,5 +43,27 @@ describe('low-memory tiering', () => {
     expect(tileLruMax(false)).toBe(300)
     expect(propCapScale(true)).toBe(0.25)
     expect(propCapScale(false)).toBe(1)
+  })
+})
+
+describe('after a page that died', () => {
+  it('the map is offered, not brought back', () => {
+    expect(mapHeldAfterCrash(false, false)).toBe(false)
+    expect(mapHeldAfterCrash(true, false)).toBe(true)
+    expect(mapHeldAfterCrash(false, true)).toBe(true)
+  })
+  it('beside a heavy model the note stays past the settling time, but not in a hidden tab', () => {
+    vi.useFakeTimers()
+    const note = () => sessionStorage.getItem(CRASH_FLAG_KEY) !== null
+    const see = (state: string) => { Object.defineProperty(document, 'visibilityState', { value: state, configurable: true }); document.dispatchEvent(new Event('visibilitychange')) }
+    keepMapGuard(true)
+    armForMapEnable().markStable()
+    vi.advanceTimersByTime(STABLE_MS * 3)
+    expect(note()).toBe(true)
+    see('hidden'); expect(note()).toBe(false)
+    see('visible'); expect(note()).toBe(true)
+    keepMapGuard(false); expect(note()).toBe(false)
+    see('hidden'); see('visible'); expect(note()).toBe(false)
+    vi.useRealTimers()
   })
 })

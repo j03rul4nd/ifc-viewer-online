@@ -79,7 +79,7 @@
     },
     {
       "title": "Modalità mappa 3D georeferenziata",
-      "body": "Posiziona il tuo IFC su una mappa reale con mappe di base stradali, satellitari e terreno 3D. Legge la georeferenziazione IfcMapConversion / IfcSite automaticamente, oppure posiziona il modello a mano — tutto nella stessa scena 3D, senza chiave API e senza che i dati lascino il browser.",
+      "body": "Posiziona il tuo IFC su una mappa reale con mappe di base stradali, satellitari e terreno 3D. Legge la georeferenziazione IfcMapConversion / IfcSite automaticamente, oppure posiziona il modello a mano — tutto nella stessa scena 3D, senza chiave API, e la mappa non carica il tuo modello.",
       "tip": "Mappe di base reali · terreno 3D · IfcMapConversion"
     },
     {

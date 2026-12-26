@@ -114,6 +114,7 @@
       "moveAlwaysHeight": "上升／下降",
       "moveArrows": "移动相机（场景处于焦点时）",
       "mapTurn": "旋转和倾斜地图",
+      "inspectMap": "查看地图中央的对象；再按转到下一个（Shift 返回上一个）",
       "lookHere": "原地环顾",
       "lookMode": "开启 / 关闭环顾模式",
       "lookBehind": "向后看",

@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { warmPrebuiltForUrl, findPrebuiltFragments, __resetPrebuiltManifest } from './prebuilt-frags'
+import { warmPrebuiltForUrl, findPrebuiltFragments, findPrebuiltUndrawn, __resetPrebuiltManifest } from './prebuilt-frags'
 
 const FP = 'f1:abc'
-const manifest = { version: 1, entries: { [FP]: { frag: 'aa.frag', fragBytes: 3, ifc: 'models/tower.ifc', tree: 'bb.tree.json' } } }
+const manifest = { version: 1, entries: { [FP]: { frag: 'aa.frag', fragBytes: 3, ifc: 'models/tower.ifc', tree: 'bb.tree.json', undrawn: { unsupported: [5], misplaced: [] } } } }
 
 function stubFetch(): string[] {
   const calls: string[] = []
@@ -29,6 +29,12 @@ describe('warmPrebuiltForUrl', () => {
     const buf = await findPrebuiltFragments(FP, new AbortController().signal)
     expect(buf?.byteLength).toBe(3)
     expect(calls.filter((c) => c.includes('aa.frag'))).toHaveLength(1)
+  })
+
+  it('says what the shipped fragments leave out, and nothing for a file we do not ship', async () => {
+    stubFetch()
+    expect(await findPrebuiltUndrawn(FP)).toEqual({ unsupported: [5], misplaced: [] })
+    expect(await findPrebuiltUndrawn('f1:other')).toBeNull()
   })
 
   it('ignores URLs we do not ship and other origins', async () => {

@@ -59,12 +59,12 @@ function Names({ i, w }: { i: ReviewItem; w: Words }) {
 function Crossing({ i, input, w, at }: { i: ReviewItem; input: ReviewInput; w: Words; at: number }) {
   const tr = useClashT(), run = input.clashes!, c = run.clashes[at], d = i.was?.diff
   if (!c) return null
-  const twice = run.causes[i.cause!]?.kind === 'duplicates'
+  const cause = run.causes[i.cause!], twice = cause?.kind === 'duplicates', most = i.most ?? 0
   const depth = twice || c.depth === undefined ? null : lengthText(c.depth, w.lang)
   return (
     <div data-testid="proof-clash">
       {d?.what === 'deeper' || d?.what === 'bigger' ? <Pair before={lengthText(d.from, w.lang)} now={lengthText(d.to, w.lang)} tags={[w.t('When it was accepted'), w.t('Now')]} />
-        : depth && <p><span className={`block ${small}`}>{i.size > 1 ? w.t('The deepest of them overlaps') : w.t('They overlap')}</span><span className={big}>{depth}</span></p>}
+        : depth && <p><span className={`block ${small}`}>{i.size > 1 && c.depth! >= most ? w.t('The deepest of them overlaps') : w.t('They overlap')}</span><span className={big}>{depth}</span>{c.depth! < most && <span data-testid="proof-deepest" className={`mt-1 block ${small}`}>{w.t('In this group there is a deeper one: {{depth}}', { depth: lengthText(most, w.lang) })}</span>}</p>}
       {twice && <p className="max-w-[58ch] text-[14px] leading-relaxed">{w.t('The same class and the same size in the same place: one is on top of the other, so only one is seen.')}</p>}
       <ul className="mt-3 grid gap-2 sm:grid-cols-2" aria-label={w.t('The two elements')}>
         {endsInOrder(run, at).map((e, k) => (
@@ -91,7 +91,8 @@ export default function Proof({ i, input, w }: { i: ReviewItem; input: ReviewInp
   }
   // A sentence of the checker is not a value: it goes in the detail.
   const none = <span className="font-normal text-[var(--text-dim)]">{w.t('nothing')}</span>, raw = !p.field && i.was?.diff.what !== 'value', d = i.was?.diff
-  if (d?.what === 'more') return <Pair before={fmtInt(d.from)} now={fmtInt(d.to)} tags={[w.t('When it was accepted'), w.t('Now')]} />
+  // "12, and now 1" is not true when nobody can say what became of some of them: the sentence tells it.
+  if (d?.what === 'more') return d.lost ? null : <Pair before={fmtInt(d.from)} now={fmtInt(d.to)} tags={[w.t('When it was accepted'), w.t('Now')]} />
   // Of the file and of no element: what the checker found is all there is to see, in the language of the person.
   if (raw && !i.els.length) {
     const said = [...new Set(i.prints.flatMap((x) => (x.k === 'problem' && x.m ? [issueMessage(x.m, t)] : [])))]

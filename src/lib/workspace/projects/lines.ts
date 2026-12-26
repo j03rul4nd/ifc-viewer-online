@@ -11,7 +11,7 @@
 // Nothing is ever joined or deleted here: choosing an option adds its file as
 // the next version, and the ones not chosen are kept.
 
-import { codesOf } from '../round/model-name'
+import { codesOf, related } from '../round/model-name'
 import { latestIn, streamOf, type Delivery, type Project } from './model'
 
 export interface Line {
@@ -80,11 +80,14 @@ export const putLine = (list: readonly Project[], id: string, line: Line): Proje
 /** What a part is called; and the chain that was there first, once another took a name next to it: FAC, beside INT. '' when nothing tells it. */
 export function partName(p: Project, stream: string): string {
   const own = lineOf(p, stream)?.name
-  if (own || lineParts(stream)) return own ?? ''
-  const mine = latestIn(p, stream), beside = (p.lines ?? []).find((l) => { const x = lineParts(l.id); return x?.kind === 'part' && x.base === stream && !!l.name && !!latestIn(p, l.id) }), its = beside && latestIn(p, beside.id)
+  const l = lineParts(stream)
+  if (own || l?.kind === 'option') return own ?? ''
+  // A part that was written down before the one it stands beside: told by their files, as when it came in.
+  if (l) { const a = latestIn(p, stream), b = latestIn(p, l.base); return a && b && related(a.fileName, b.fileName) !== 'other' ? codesOf([a.fileName, b.fileName])[0] ?? '' : '' }
+  const mine = latestIn(p, stream), beside = (p.lines ?? []).find((y) => { const x = lineParts(y.id); return x?.kind === 'part' && x.base === stream && !!latestIn(p, y.id) && !!partName(p, y.id) }), its = beside && latestIn(p, beside.id)
   if (!mine || !its) return ''
   const [a, b] = codesOf([mine.fileName, its.fileName])
-  return b === beside!.name ? a : ''
+  return b === partName(p, beside!.id) ? a : ''
 }
 
 /** The chain a file starts, written down before its first version: an option remembers what it was made from. */

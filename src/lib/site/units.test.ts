@@ -9,7 +9,7 @@ import { UNITS_TEXTS } from './units-i18n'
 import type { IFCQuantitySet } from '../ifc-item-data'
 
 const qs = (name: string, q: Record<string, number | null>): IFCQuantitySet => ({
-  expressId: 1, name, quantities: Object.entries(q).map(([n, value], i) => ({ expressId: i, name: n, value, quantityType: 'Area' as const })),
+  expressId: 1, name, quantities: Object.entries(q).map(([n, value], i) => ({ expressId: i, name: n, value, quantityType: 'Area' as const, unit: 'm²' })),
 })
 const sp = (id: number, name: string, storey: string | null, area?: number): SpaceRecord => ({
   expressId: id, globalId: `G${id}`, name, longName: null, storey,
@@ -28,6 +28,12 @@ describe('spaceArea fallback chain', () => {
   })
   it('uses other sets when the base set lacks it', () => {
     expect(spaceArea([qs('Custom', { NetFloorArea: 55 })])).toBe(55)
+  })
+  it('always m²: converts the unit, leaves out an undeclared one', () => {
+    const raw = (value: number, unit?: string): IFCQuantitySet => ({ expressId: 1, name: 'Qto_SpaceBaseQuantities', quantities: [{ expressId: 2, name: 'NetFloorArea', value, quantityType: 'Area', ...(unit ? { unit } : {}) }] })
+    expect(spaceArea([raw(80e6, 'mm²')])).toBeCloseTo(80, 9)
+    expect(spaceArea([raw(80e6)], [], 'mm²')).toBeCloseTo(80, 9)
+    expect(spaceArea([raw(80)])).toBeNull()
   })
   it('null when nothing usable', () => {
     expect(spaceArea([])).toBeNull()

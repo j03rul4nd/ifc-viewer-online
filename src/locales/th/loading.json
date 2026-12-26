@@ -385,5 +385,21 @@
     "running": "กำลังตรวจสอบ {{fileName}} โดยไม่ใช้ 3D…",
     "done": "ตรวจสอบ {{fileName}} โดยไม่ใช้ 3D แล้ว: Health Score และปัญหาอยู่ในแผง",
     "failed": "ไม่สามารถตรวจสอบ {{fileName}} ได้เช่นกัน: {{reason}}"
+  },
+  "undrawn": {
+    "line": "{{total}}: {{parts}}",
+    "separator": " และ ",
+    "total_one": "{{count}} ชิ้นไม่มีรูปทรงให้เห็น",
+    "total_other": "{{count}} ชิ้นไม่มีรูปทรงให้เห็น",
+    "unsupported_one": "{{count}} ชิ้นที่โปรแกรมดูยังไม่รองรับ",
+    "unsupported_other": "{{count}} ชิ้นที่โปรแกรมดูยังไม่รองรับ",
+    "misplaced_one": "{{count}} ชิ้นที่อ่านตำแหน่งไม่ได้",
+    "misplaced_other": "{{count}} ชิ้นที่อ่านตำแหน่งไม่ได้",
+    "unsupportedTitle": "รูปทรงที่โปรแกรมดูยังไม่รองรับ",
+    "misplacedTitle": "ตำแหน่งที่โปรแกรมดูอ่านไม่ได้ จึงไม่แสดง",
+    "reveal": "เลือกในโครงสร้างโมเดล",
+    "show": "ดูรายการ",
+    "more_one": "และอีก {{count}} ชิ้น",
+    "more_other": "และอีก {{count}} ชิ้น"
   }
 }

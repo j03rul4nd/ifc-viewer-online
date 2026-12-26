@@ -4,6 +4,9 @@
 // collectUnits, which only feeds these functions (same split as lib/steel).
 
 import { ITEM_DATA_CONFIG, parseItemData, type IFCPropertySet, type IFCQuantitySet } from '../ifc-item-data'
+import { toSi } from '../quantity-units'
+import { parseNumeric } from '../steel/takeoff'
+import { unitsOf, type SteelFragmentsLike } from '../steel/collect'
 import { readStoreyNames } from './storey-index'
 
 export const UNIT_STATUSES = ['available', 'reserved', 'sold', 'in_works', 'delivered', 'post_sale'] as const
@@ -34,6 +37,8 @@ export interface SpaceRecord {
   longName: string | null
   storey: string | null
   quantitySets: IFCQuantitySet[]
+  /** The project's area unit, for areas that name none. */
+  areaUnit?: string
   /** Property sets, for files that carry the area as a plain property (Revit "Area"). */
   propertySets?: IFCPropertySet[]
 }
@@ -64,22 +69,27 @@ function psetNumber(v: unknown): number | null {
 /**
  * NetFloorArea → GrossFloorArea, Qto_SpaceBaseQuantities first, then any other
  * quantity set; failing that, a NetFloorArea / GrossFloorArea / Area property
- * in any property set; else null.
+ * in any property set; else null. Always m²: a number whose unit is not declared,
+ * or not known, is left out.
  */
-export function spaceArea(qsets: IFCQuantitySet[], psets: IFCPropertySet[] = []): number | null {
+export function spaceArea(qsets: IFCQuantitySet[], psets: IFCPropertySet[] = [], projectUnit?: string): number | null {
+  const m2 = (value: number, unit: string | undefined): number | null => {
+    const r = toSi('area', value, unit, projectUnit)
+    return r.issue ? null : r.value
+  }
   const ordered = [...qsets].sort((a, b) =>
     Number(b.name === 'Qto_SpaceBaseQuantities') - Number(a.name === 'Qto_SpaceBaseQuantities'))
   for (const name of ['NetFloorArea', 'GrossFloorArea']) {
     for (const qs of ordered) {
       const q = qs.quantities.find((x) => x.name === name && typeof x.value === 'number' && Number.isFinite(x.value) && x.value > 0)
-      if (q) return q.value as number
+      if (q) return m2(q.value as number, q.unit)
     }
   }
   for (const name of PSET_AREA_NAMES) {
     for (const ps of psets) for (const p of ps.properties ?? []) {
       if (p.name?.trim().toLowerCase() !== name) continue
       const v = psetNumber(p.value)
-      if (v !== null) return v
+      if (v !== null) return m2(v, parseNumeric(p.value)?.unit ?? p.unit)
     }
   }
   return null
@@ -116,7 +126,7 @@ export function buildUnits(modelId: string, spaces: SpaceRecord[], zones: ZoneRe
     const members = z.memberIds.map((id) => byId.get(id)).filter((s): s is SpaceRecord => !!s)
     if (!members.length) continue
     members.forEach((m) => used.add(m.expressId))
-    const areas = members.map((m) => spaceArea(m.quantitySets, m.propertySets))
+    const areas = members.map((m) => spaceArea(m.quantitySets, m.propertySets, m.areaUnit))
     const storeys = [...new Set(members.map((m) => m.storey).filter((s): s is string => !!s))]
     out.push({
       id: unitKey(z.globalId, storeys[0] ?? null, label(z.name, z.longName, `#${z.expressId}`)), globalId: z.globalId, modelId,
@@ -131,7 +141,7 @@ export function buildUnits(modelId: string, spaces: SpaceRecord[], zones: ZoneRe
     if (used.has(s.expressId)) continue
     out.push({
       id: unitKey(s.globalId, s.storey, label(s.name, s.longName, `#${s.expressId}`)), globalId: s.globalId, modelId, expressIds: [s.expressId],
-      name: label(s.name, s.longName, `#${s.expressId}`), storey: s.storey, area: spaceArea(s.quantitySets, s.propertySets), status: 'available',
+      name: label(s.name, s.longName, `#${s.expressId}`), storey: s.storey, area: spaceArea(s.quantitySets, s.propertySets, s.areaUnit), status: 'available',
     })
   }
   return out
@@ -329,13 +339,14 @@ export async function collectUnits(models: Array<{ id: string; fragments: UnitsF
     if (!ids.length) continue
     const spaces: SpaceRecord[] = []
     const storeys = await readStoreyNames(m.fragments)
+    const units = await unitsOf(m.fragments as SteelFragmentsLike)
     for (let i = 0; i < ids.length; i += BATCH) {
       if (signal?.aborted) throw new DOMException('aborted', 'AbortError')
       const chunk = ids.slice(i, i + BATCH)
       const raws = await m.fragments.getItemsData(chunk, ITEM_DATA_CONFIG)
       raws.forEach((raw, j) => {
-        const d = parseItemData(raw as ParseInput)
-        spaces.push({ expressId: chunk[j], globalId: d.globalId, name: d.name, longName: d.longName, storey: storeys.get(chunk[j]) ?? d.storey, quantitySets: d.quantitySets, propertySets: d.propertySets })
+        const d = parseItemData(raw as ParseInput, units)
+        spaces.push({ expressId: chunk[j], globalId: d.globalId, name: d.name, longName: d.longName, storey: storeys.get(chunk[j]) ?? d.storey, quantitySets: d.quantitySets, propertySets: d.propertySets, areaUnit: units.AREAUNIT })
       })
       await tick()
     }

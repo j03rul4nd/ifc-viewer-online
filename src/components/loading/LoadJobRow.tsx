@@ -34,6 +34,7 @@ import {
   StatusGlyph, TrashIcon, UpIcon,
 } from './glyphs'
 import { LoadJobDetails } from './LoadJobDetails'
+import { UndrawnNotice } from './UndrawnNotice'
 
 export function DisciplineBadge({ id }: { id: DisciplineId }) {
   const { t } = useLoadingT()
@@ -313,6 +314,9 @@ export const LoadJobRow = React.memo(function LoadJobRow({
           </div>
         )}
         {live && !failed && <RowTiming job={job} />}
+        {job.status === 'loaded' && job.resultId && job.metrics.undrawn && (
+          <UndrawnNotice modelId={job.resultId} undrawn={job.metrics.undrawn} startOpen={expanded} />
+        )}
         {job.stalled && job.status === 'running' && (
           <p className="mt-1 text-[10px] text-[var(--warn)]">{t('row.stalledShort')}</p>
         )}

@@ -12,6 +12,7 @@ import {
 
 import type { LaidPistes } from './ski-context-field'
 import { placeKind, skiPlaces, type SkiPlace } from './ski-places'
+import { extractTrails, isTrailMountain, trailQueryParts, type TrailSet } from './trail-data'
 
 /** What a piste is for. Only `connection` and the first three are groomed ground. */
 export type PisteType = 'downhill' | 'nordic' | 'sled' | 'connection' | 'snow_park' | 'skitour' | 'freeride'
@@ -31,6 +32,12 @@ export interface ContextPiste {
   widthM: number | null
   /** `piste:grooming`: false only when it says the snow is left as it falls. */
   groomed: boolean
+  /** `piste:grooming=mogul`: bumps, left on purpose. */
+  moguls?: boolean
+  /** `gladed=yes`: skied between the trees, which stay. */
+  gladed?: boolean
+  /** `piste:lit` or `lit`: masts along it, lit in the evening. */
+  lit?: boolean
 }
 
 export interface SkiContext {
@@ -40,11 +47,17 @@ export interface SkiContext {
   peaks: SkiPeak[]
   /** Woods near the pistes: outer rings. */
   woods: LonLat[][]
+  /** What each of them is, when `leaf_type` says so. */
+  woodLeaf?: WoodLeaf[]
+  /** Paths, tracks and named routes of the mountain (trail-data). */
+  paths?: TrailSet
   /** Huts, restaurants, school and shop on the mountain itself (ski-places). */
   places: SkiPlace[]
   /** The pistes merged into one field, when the worker has done it (ski-context-field). */
   laid?: LaidPistes
 }
+
+export type WoodLeaf = 'broad' | 'needle' | null
 
 /** How far pistes and lifts are asked for, metres from the site: a whole valley side. */
 export const SKI_REACH_M = 3000
@@ -77,6 +90,7 @@ export function skiQueryParts(far: string, cap: number): string {
     + `(nwr["amenity"~"^(restaurant|cafe|bar|pub|fast_food|ski_school|ski_rental)$"](around.lift:300);`
     + `nwr["tourism"~"^(alpine_hut|wilderness_hut)$"](around.lift:1500);nwr["shop"="ski"](around.lift:300);)->.stop;`
     + `(.stop;way["building"](around.stop:40););out geom ${n(0.12)};`
+    + trailQueryParts(far, cap)
 }
 
 const ll = (g: { lat: number; lon: number } | null): LonLat | null =>
@@ -144,7 +158,7 @@ export function extractSkiContext(json: unknown): SkiContext | null {
   const nodes: SkiStation[] = []
   const buildings = new Map<string, El>()
   const peaks = new Map<string, SkiPeak>()
-  const woods = new Map<string, LonLat[][]>()
+  const woods = new Map<string, { rings: LonLat[][]; leaf: WoodLeaf }>()
   const stopsAt = new Map<string, { id: string; tags: Record<string, string>; at: LonLat; ring: LonLat[] | null }>()
 
   for (const e of elements) {
@@ -174,6 +188,9 @@ export function extractSkiContext(json: unknown): SkiContext | null {
       const base = {
         name: t['piste:name'] ?? t.name ?? null, ref: t['piste:ref'] ?? t.ref ?? null, type, difficulty,
         widthM: num(t['piste:width'] ?? t.width), groomed: t['piste:grooming'] !== 'backcountry' && t['piste:grooming'] !== 'no',
+        ...(/mogul/.test(t['piste:grooming'] ?? '') || t['piste:moguls'] === 'yes' ? { moguls: true } : {}),
+        ...(t.gladed === 'yes' || t['piste:gladed'] === 'yes' ? { gladed: true } : {}),
+        ...([t['piste:lit'], t.lit].some((v) => v !== undefined && v !== 'no') ? { lit: true } : {}),
       }
       if (e.type === 'way') {
         const line = lineOf(e.geometry)
@@ -216,10 +233,11 @@ export function extractSkiContext(json: unknown): SkiContext | null {
     if (t.natural === 'wood' || t.landuse === 'forest') {
       const rings = e.type === 'way' ? [lineOf(e.geometry)].filter(closed)
         : chainRings((e.members ?? []).filter((m) => m.type === 'way' && m.role !== 'inner').map((m) => lineOf(m.geometry)))
-      if (rings.length > 0) woods.set(id, rings)
+      if (rings.length > 0) woods.set(id, { rings, leaf: t.leaf_type === 'broadleaved' ? 'broad' : t.leaf_type === 'needleleaved' ? 'needle' : null })
     }
   }
-  if (pistes.size === 0 && lifts.size === 0) return null
+  const paths = extractTrails(json)
+  if (pistes.size === 0 && lifts.size === 0 && !isTrailMountain(paths, [...peaks.values()])) return null
 
   const stations = [...nodes]
   const ends = [...lifts.values()].flatMap((l) => [l.line[0], l.line[l.line.length - 1]])
@@ -238,7 +256,7 @@ export function extractSkiContext(json: unknown): SkiContext | null {
   const places = skiPlaces([...stopsAt.values()],
     [...buildings].map(([id, e]) => ({ id, ring: lineOf(e.geometry) })).filter((b) => closed(b.ring)),
     [...[...pistes.values()].filter((p) => p.type !== 'skitour').map((p) => p.line), ...[...lifts.values()].map((l) => l.line)])
-  return { pistes: [...pistes.values()], lifts: [...lifts.values()], stations, peaks: [...peaks.values()], woods: [...woods.values()].flat(), places }
+  return { pistes: [...pistes.values()], lifts: [...lifts.values()], stations, peaks: [...peaks.values()], woods: [...woods.values()].flatMap((w) => w.rings), woodLeaf: [...woods.values()].flatMap((w) => w.rings.map(() => w.leaf)), paths, places }
 }
 
 function middle(ring: readonly LonLat[]): LonLat {
@@ -284,9 +302,9 @@ export function insideOrNearRing(p: LonLat, ring: readonly LonLat[], nearM: numb
   return inside || best <= nearM
 }
 
-/** True when there is enough here to call the place a ski area: a lift or a groomed downhill run. */
+/** True when there is enough here to draw a mountain: a lift, a groomed downhill run, or paths up a peak. */
 export function isSkiArea(ski: SkiContext | null | undefined): ski is SkiContext {
-  return !!ski && (ski.lifts.length > 0 || ski.pistes.some((p) => p.type === 'downhill'))
+  return !!ski && (ski.lifts.length > 0 || ski.pistes.some((p) => p.type === 'downhill') || isTrailMountain(ski.paths, ski.peaks))
 }
 
 /**
@@ -295,6 +313,11 @@ export function isSkiArea(ski: SkiContext | null | undefined): ski is SkiContext
  */
 export function isSkiResort(ski: SkiContext | null | undefined): ski is SkiContext {
   return !!ski && ski.pistes.length > 0
+}
+
+/** A mountain with paths and no runs. The layer asks the relief too before it believes it. */
+export function isTrailPlace(ski: SkiContext | null | undefined): ski is SkiContext {
+  return !!ski && ski.pistes.length === 0 && ski.lifts.length === 0 && isTrailMountain(ski.paths, ski.peaks)
 }
 
 // ── Colours by country ────────────────────────────────────────────────────────

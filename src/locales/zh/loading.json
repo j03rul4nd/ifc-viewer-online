@@ -385,5 +385,21 @@
     "running": "正在不加载 3D 验证 {{fileName}}…",
     "done": "{{fileName}} 已在无 3D 模式下验证：健康评分和问题见面板。",
     "failed": "{{fileName}} 也无法验证：{{reason}}"
+  },
+  "undrawn": {
+    "line": "{{total}}：{{parts}}",
+    "separator": "，",
+    "total_one": "{{count}} 个构件没有可见形状",
+    "total_other": "{{count}} 个构件没有可见形状",
+    "unsupported_one": "{{count}} 个是查看器不支持的",
+    "unsupported_other": "{{count}} 个是查看器不支持的",
+    "misplaced_one": "{{count}} 个的位置无法读取",
+    "misplaced_other": "{{count}} 个的位置无法读取",
+    "unsupportedTitle": "查看器不支持的形状",
+    "misplacedTitle": "查看器无法读取其位置，因此不显示",
+    "reveal": "在模型树中选中",
+    "show": "查看列表",
+    "more_one": "另有 {{count}} 个",
+    "more_other": "另有 {{count}} 个"
   }
 }

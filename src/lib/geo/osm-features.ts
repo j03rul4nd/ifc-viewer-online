@@ -14,8 +14,9 @@
 // a missing tree is not a bare street. The UI reports what was found and never
 // implies the absence of data means absence of the thing.
 
+import { toLinear } from './city-palette'
 import {
-  resolveBuildingHeight, parseLengthM, approximateAreaM2,
+  resolveBuildingHeight, parseLengthM, parseLevels, approximateAreaM2,
   DEFAULT_STOREY_HEIGHT_M, heightIsFlaggedEstimated, ROOF_LEVEL_M,
 } from './buildings'
 import { buildHeightPrior, type HeightSample } from './height-prior'
@@ -50,6 +51,14 @@ import { SKI_REACH_M, skiQueryParts } from './ski-context'
 import { assembleMultipolygon, closableOuter } from './multipolygon'
 import { passageOpenings } from './building-passages'
 import { markBuildingKinds } from './building-kinds'
+import { markStores, type StoreStyle } from './mall-kinds'
+import { markSacred } from './japanese-precincts'
+import type { SacredStyle } from './japanese-halls'
+import { markChinese } from './chinese-kinds'
+import type { ChineseForm } from './chinese-forms'
+import { markChineseFabric } from './chinese-fabric'
+import type { MasonryForm } from './masonry-front'
+import type { LaneForm } from './lane-houses'
 import { outlineRemainder, partitionBuildingPartsByOverlap } from './building-parts'
 import { outsetRing } from './plaza-paving'
 import { clearTracksUnderRoofs } from './station-roofs'
@@ -61,7 +70,7 @@ const OUTLINE_INSET_M = 0.25
 import { shanghaiBridgeWidth } from './shanghai-bridges'
 import { riverfrontPromenades, waterfrontEdge } from './riverfront-promenade'
 import { sidewalkSides, type SidewalkSides } from './sidewalks'
-import { bridgeEvidence, type BridgeEvidence } from './bridge-form'
+import { bridgeEvidence, isBridgeSupport, type BridgeEvidence } from './bridge-form'
 import { pickLaneTags } from './lane-tags'
 import { hydrologyQueryParts } from './osm-hydro'
 import {
@@ -74,6 +83,9 @@ import { resolveStreetAccess, type StreetAccess } from './metro-entrance'
 import { readStationParts, type StationPart } from './station-levels'
 import { parkingAccessFeatures, straightenMouths, resolveParkingAccess } from './parking-access'
 import { handrailSides, stairRampM } from './stair-flight'
+import { readBusStops, type BusIslandInfo, type BusStopInfo } from './bus-stops'
+import type { Infra } from './infra-tags'
+import { infraFeature, infraNodeParts, infraWayParts } from './infra-features'
 
 export type FeatureKind =
   | 'building' | 'water' | 'green' | 'sand' | 'rock' | 'tree' | 'bridge' | 'road' | 'rail'
@@ -104,6 +116,8 @@ export type FurnitureKind =
   | 'street_access'
   // The door of a car park in a facade: see parking-access.
   | 'garage_door'
+  // A bus stop, and the long platform of a bus terminal: see bus-stops.
+  | 'bus_stop' | 'bus_island'
 
 /** What an artwork node is, as far as its silhouette goes. */
 export type ArtworkKind = 'statue' | 'bust' | 'sculpture'
@@ -198,6 +212,8 @@ export interface OsmFeature {
 export interface FeatureStyle {
   /** Mapped street furniture — see FurnitureKind. */
   furniture?: FurnitureKind
+  /** A power line, a turbine, a dam, a mast…: see infra-tags. Of the `furniture` kind. */
+  infra?: Infra
   /**
    * The compass bearing an object FACES, degrees clockwise from north, from
    * OSM `direction` (numeric or a cardinal like `NE`). For a bench it is the
@@ -213,6 +229,12 @@ export interface FeatureStyle {
   garageDoor?: { outDeg: number; widthM: number; heightM: number; open: boolean
     /** Not a car park but a way through the building, this long, metres: see building-passages. */
     passageM?: number }
+  /** For furniture 'bus_stop': all its elements say, as one stop. */
+  busStop?: BusStopInfo
+  /** For furniture 'bus_island'. */
+  busIsland?: BusIslandInfo
+  /** A house of a mountain village, dressed as one (alpine-houses). An estimate. */
+  alpine?: boolean | 'church' | 'hall' | 'snow'
   /** `lamp_mount`: `pole`, `wall`, `suspended`… a wall lamp has no column. */
   lampMount?: string
   /** For furniture 'artwork'. */
@@ -223,6 +245,8 @@ export interface FeatureStyle {
   barrier?: BarrierKind
   /** Tagged barrier height, metres. */
   barrierHeightM?: number
+  /** `wall` and `material` of a barrier, as mapped: see wall-plan. */
+  wallType?: string
   /** `fence_type` — railings read nothing like chain link. */
   fenceType?: string
   /**
@@ -279,8 +303,17 @@ export interface FeatureStyle {
   use?: BuildingUse
   /** A multi-storey car park, drawn as open decks: see parking-decks. */
   decks?: { levels?: number }
+  /** A hall, a gate, a pagoda… of a Chinese temple or garden: see chinese-kinds. An estimate. */
+  chinese?: ChineseForm
+  /** A stone office of the treaty-port years, and a brick row of a lane quarter: see chinese-fabric. Estimates. */
+  masonry?: MasonryForm
+  lane?: LaneForm
   /** A shopping centre or a department store, or a building of one: see mall-form. */
   mall?: boolean
+  /** A tall store in a street, or a narrow building of shops with its signs: see mall-kinds. */
+  store?: StoreStyle
+  /** A building of a shrine or a temple in Japan, or a gateway or lantern of one: see japanese-halls. */
+  sacred?: SacredStyle
   /** `building:levels:underground`, counted. Their depth is not. */
   undergroundLevels?: number
   /** Outlines of the car parks on its roof. */
@@ -420,6 +453,14 @@ export interface FeatureStyle {
   link?: boolean
   /** On a bridge, or its outline: what the tags say about how it is built. */
   bridge?: BridgeEvidence
+  /** Said by a tag, for whoever is shown a number (map-object-info): the width, the gauge, storeys, the signed headroom. */
+  widthFrom?: 'width'
+  gaugeTagged?: boolean
+  levels?: number
+  maxHeightM?: number
+  /** `lit=yes`, and `destination`: somebody saw lamps, and signs over the road. */
+  lit?: boolean
+  signed?: boolean
   /** Raw `turn:lanes:backward`: the turns of traffic going against the way. */
   turnLanesBackward?: string
   /** Bus and cycle lane tags, read by `lane-tags` once the driving side is known. */
@@ -439,6 +480,8 @@ export interface FeatureStyle {
    * everything that is not `kind === 'green'`.
    */
   cover?: GreenCover
+  /** Its trees are planted by somebody else (alpine-woods): the district seeds none here. */
+  plantedApart?: boolean
   /** `natural=wetland`: grass to the palette, reeds to its banks (lake-banks). */
   wetland?: boolean
   /** Which species that cover grows, for the seeded canopy. */
@@ -495,6 +538,7 @@ export function parseCrossingMarkings(raw: string | undefined): CrossingMarkings
 }
 
 export type RoofShape = 'flat' | 'gabled' | 'hipped' | 'gambrel' | 'pyramidal' | 'skillion' | 'dome' | 'mansard'
+  | 'half-hipped' | 'saltbox' | 'truncated' | 'barrel'
 
 /**
  * What a building is FOR, in the few categories that change how it looks.
@@ -517,7 +561,7 @@ export type BuildingUse =
 const USE_BY_BUILDING: Record<string, BuildingUse> = {
   house: 'house', detached: 'house', semidetached_house: 'house',
   terrace: 'house', bungalow: 'house', hut: 'shed', cabin: 'house',
-  farm: 'house', static_caravan: 'house', houseboat: 'house',
+  farm: 'house', static_caravan: 'house', houseboat: 'shed',
 
   apartments: 'apartments', residential: 'apartments', dormitory: 'apartments',
 
@@ -699,6 +743,8 @@ const ROAD_VALUES = new Set([
   'secondary', 'secondary_link', 'tertiary', 'tertiary_link', 'unclassified',
   'residential', 'living_street', 'service', 'pedestrian', 'footway', 'path',
   'cycleway', 'track', 'steps',
+  // A road only buses use: a terminal is made of them.
+  'busway',
 ])
 
 /** Rail we draw. Abandoned, disused and proposed alignments are deliberately out. */
@@ -716,7 +762,7 @@ const ROAD_DEFAULT_WIDTH: Record<string, number> = {
   primary: 10, primary_link: 6, secondary: 9, secondary_link: 6,
   tertiary: 8, tertiary_link: 5.5, unclassified: 6.5, residential: 6.5,
   living_street: 5.5, service: 4, pedestrian: 5, footway: 2,
-  path: 1.6, cycleway: 2.2, track: 3, steps: 2,
+  path: 1.6, cycleway: 2.2, track: 3, steps: 2, busway: 7,
 }
 
 /**
@@ -844,17 +890,17 @@ export function normalizeSurface(raw: string | undefined): SurfaceMaterial | und
  * not overriding it. Every other value genuinely leaves that ramp.
  */
 const SURFACE_TONES: Partial<Record<SurfaceMaterial, [number, number, number]>> = {
-  concrete:       [0.52, 0.52, 0.51],
-  paving_stones:  [0.55, 0.52, 0.48],
-  sett:           [0.44, 0.42, 0.40],
-  cobblestone:    [0.46, 0.43, 0.40],
-  gravel:         [0.52, 0.48, 0.42],
-  compacted:      [0.50, 0.46, 0.40],
-  ground:         [0.44, 0.38, 0.31],
-  sand:           [0.72, 0.65, 0.50],
-  grass:          [0.38, 0.46, 0.30],
-  wood:           [0.46, 0.35, 0.24],
-  metal:          [0.46, 0.47, 0.50],
+  concrete:       [0.3, 0.295, 0.28],
+  paving_stones:  [0.31, 0.285, 0.245],
+  sett:           [0.205, 0.19, 0.172],
+  cobblestone:    [0.215, 0.195, 0.17],
+  gravel:         [0.3, 0.265, 0.21],
+  compacted:      [0.33, 0.27, 0.185],
+  ground:         [0.225, 0.165, 0.11],
+  sand:           [0.5, 0.41, 0.27],
+  grass:          [0.15, 0.2, 0.07],
+  wood:           [0.215, 0.135, 0.075],
+  metal:          [0.21, 0.22, 0.24],
 }
 
 /**
@@ -869,7 +915,7 @@ export const SURFACE_ROUGHNESS: Record<SurfaceMaterial, number> = {
   sett: 0.72, ground: 0.75, cobblestone: 0.80, gravel: 0.85,
 }
 
-/** Asphalt darkens with importance; unpaved ways go warm. */
+/** Asphalt darkens with importance; unpaved ways go warm. As displayed: decoded where it is read. */
 const ROAD_TONES: Record<string, [number, number, number]> = {
   motorway: [0.30, 0.30, 0.33], trunk: [0.32, 0.32, 0.35],
   primary: [0.35, 0.35, 0.38], secondary: [0.37, 0.37, 0.40],
@@ -1047,18 +1093,18 @@ export function courtTone(t: Record<string, string>): [number, number, number] |
   if (isPavedArtwork(t)) return PAVED_ARTWORK_TONE
   if (t['leisure'] === 'playground') {
     const s = (t['surface'] ?? '').toLowerCase()
-    if (s === 'rubber' || s === 'tartan') return [0.55, 0.31, 0.25]
+    if (s === 'rubber' || s === 'tartan') return [0.285, 0.085, 0.054]
     if (s === 'grass') return undefined
     // Sauló or sand: what Barcelona's playgrounds are floored with.
-    return [0.74, 0.64, 0.47]
+    return [0.531, 0.392, 0.205]
   }
   if (!isHardPitch(t)) return undefined
   const sport = (t['sport'] ?? '').split(';')[0].toLowerCase()
   const surface = (t['surface'] ?? '').toLowerCase()
   if (surface === 'clay') return [0.50, 0.27, 0.17]
-  if (sport === 'table_tennis' || sport === 'skateboard' || sport === 'petanque' || sport === 'boules') return [0.60, 0.58, 0.54]
+  if (sport === 'table_tennis' || sport === 'skateboard' || sport === 'petanque' || sport === 'boules') return [0.342, 0.319, 0.274]
   // What somebody surveyed as bare is bare.
-  if (surface === 'concrete' || surface === 'paving_stones' || surface === 'paved') return [0.41, 0.405, 0.39]
+  if (surface === 'concrete' || surface === 'paving_stones' || surface === 'paved') return [0.27, 0.262, 0.245]
   if (surface === 'asphalt') return [0.17, 0.172, 0.178]
   // Estimated, and never a blue or a teal: under a sky that is water.
   if (sport === 'tennis' || sport === 'padel') return [0.17, 0.30, 0.19]
@@ -1126,7 +1172,7 @@ export function roadTone(tags: Record<string, string> | undefined): [number, num
   const fromSurface = surface ? SURFACE_TONES[surface] : undefined
   if (fromSurface) return fromSurface
   const cls = (tags?.['highway'] ?? tags?.['area:highway'] ?? '').replace(/_link$/, '').replace(/^sidewalk$/, 'footway')
-  return ROAD_TONES[cls] ?? [0.41, 0.41, 0.43]
+  return toLinear(ROAD_TONES[cls] ?? [0.41, 0.41, 0.43])
 }
 
 const WATER_LANDUSE = new Set(['reservoir', 'basin'])
@@ -1326,7 +1372,7 @@ export function classifyFeature(tags: Record<string, string> | undefined): Featu
 
   // Buildings win over everything — a boathouse in a park is a building.
   const building = t['building']
-  if (building && building !== 'no') return 'building'
+  if (building && building !== 'no') return isBridgeSupport(t) ? 'bridge' : 'building'
   // A `building:part` is a VOLUME of a building — a podium, a shaft, a crown —
   // under the Simple 3D Buildings schema. It carries its own `height` and
   // `min_height`, which is why it is worth fetching at all: over Lujiazui, 74 %
@@ -1441,6 +1487,9 @@ export function classifyFeature(tags: Record<string, string> | undefined): Featu
 
 // ── Style from tags ────────────────────────────────────────────────────────────
 
+/** The slabs of a temple court: granite, paler than a street. */
+const TEMPLE_FLOOR_TONE: [number, number, number] = [0.40, 0.39, 0.37]
+
 /** Named colours OSM uses often enough to be worth resolving. */
 const NAMED_COLORS: Record<string, string> = {
   white: '#f2f2f0', black: '#2a2a2a', grey: '#8a8a8a', gray: '#8a8a8a',
@@ -1467,15 +1516,27 @@ export function parseRoofShape(raw: string | undefined): RoofShape {
     case 'mansard':
       return 'mansard'
     case 'gabled':
-    case 'saltbox':
+    case 'cross_gabled':
+    case 'cross-gabled':
+    case 'double_saltbox':
       return 'gabled'
+    // One ridge nearer to one side, both eaves level.
+    case 'saltbox':
+      return 'saltbox'
+    // Four slopes cut off by a flat top (half the shaped roofs of Zurich's centre).
+    case 'quadruple_saltbox':
+      return 'truncated'
+    case 'round':
+      return 'barrel'
     // Four slopes and a short ridge — the commonest pitched roof in southern
     // Europe. Drawn as gabled it grew a gable wall on every end, the single
     // most visible wrong thing on a Mediterranean roofscape.
     case 'hipped':
-    case 'half-hipped':
     case 'side_hipped':
       return 'hipped'
+    case 'half-hipped':
+    case 'half_hipped':
+      return 'half-hipped'
     // Two pitches a side: the barn and the Dutch canal house.
     case 'gambrel':
       return 'gambrel'
@@ -1487,7 +1548,6 @@ export function parseRoofShape(raw: string | undefined): RoofShape {
     // and they are the shapes whose silhouette a cone gets most obviously
     // wrong — a market hall, a basilica, an observation deck.
     case 'dome':
-    case 'round':
     case 'onion':
       return 'dome'
     // A mono-pitch: one plane, high on one side. The SECOND most common roof
@@ -1577,6 +1637,7 @@ export function resolveFeatureStyle(
       barrier: t['barrier'] as BarrierKind,
       barrierHeightM: h && h > 0 ? Math.min(12, h) : undefined,
       fenceType: t['fence_type'],
+      wallType: [t['wall'], t['material']].filter(Boolean).join(' ') || undefined,
     }
   }
   if (kind === 'signal') {
@@ -1697,8 +1758,12 @@ export function resolveFeatureStyle(
       sidewalkWay: t['footway'] === 'sidewalk' || t['footway'] === 'traffic_island' || undefined,
       highway: t['highway']?.replace(/_link$/, ''),
       link: t['highway']?.endsWith('_link') || undefined,
+      lit: t['lit'] === 'yes' || t['lit'] === '24/7' || undefined,
+      signed: t['destination'] !== undefined || t['destination:lanes'] !== undefined || t['destination:ref'] !== undefined || undefined,
       turnLanesBackward: t['turn:lanes:backward'],
       laneTags: pickLaneTags(t),
+      widthFrom: parseLengthM(t['width']) ? 'width' : undefined,
+      maxHeightM: parseLengthM(t['maxheight']) ?? undefined,
     }
   }
 
@@ -1710,6 +1775,7 @@ export function resolveFeatureStyle(
       railKind: platform ? 'platform' : 'track',
       railSystem: t['railway'],
       railGaugeM: /^(\d+)(;|$)/.test(t['gauge'] ?? '') ? Math.max(.5, Math.min(2, parseFloat(t['gauge']) / 1000)) : 1.435,
+      gaugeTagged: /^(\d+)(;|$)/.test(t['gauge'] ?? '') || undefined,
       overheadWire: power === 'contact_line',
       platformHeightM: platform ? (parseLengthM(t['height']) ?? .55) : undefined,
       ...(platform && parseLengthM(t['height']) ? { platformTagged: true } : {}),
@@ -1719,7 +1785,7 @@ export function resolveFeatureStyle(
       // `electrified=no` is a real, common answer and must not read as yes.
       electrified: !platform && power !== '' && power !== 'no',
       // Ballast is warm grey; a platform is paler concrete.
-      tone: platform ? [0.52, 0.51, 0.52] : [0.40, 0.37, 0.33],
+      tone: platform ? [0.30, 0.293, 0.28] : [0.185, 0.16, 0.13],
     }
   }
 
@@ -1748,6 +1814,7 @@ export function resolveFeatureStyle(
     roofShape,
     roofTagged: (t['roof:shape'] ?? '') !== '',
     use: buildingUse(t),
+    levels: parseLevels(t['building:levels']) ?? undefined,
     monument: monumentShape(t),
     roofHeightM: roofShape === 'flat' ? 0 : (tagged && tagged > 0 ? tagged : 3),
     roofHeightTagged: tagged !== null && tagged > 0,
@@ -1993,6 +2060,9 @@ export function parseOsmFeatures(
     })
   }
 
+  // One bus stop is up to four elements, and this is the one that is drawn.
+  const buses = readBusStops(elements)
+
   // PROVENANCE. Every feature pushed while an element is being processed
   // belongs to that element; they are stamped at the start of the next
   // iteration (so every `continue` path is covered) and once after the loop.
@@ -2068,8 +2138,18 @@ export function parseOsmFeatures(
       }
     }
 
+    const bus = buses.byElement.get(elementKey)
+    if (bus !== undefined) {
+      if (bus) out.push(bus)
+      else drop(el, 'accept', 'part-of-a-bus-stop')
+      continue
+    }
+
+    const built = infraFeature(el)
+    if (built) { out.push(built.feature); if (built.alone) continue }
     const kind = classifyFeature(el.tags)
     if (!kind) {
+      if (built) continue
       // A plain shoreline way IS used — it is the edge the sea was built from —
       // and calling that a loss would put nine correct elements in the same
       // column as the ones nothing claims. The distinction is the whole value
@@ -2455,6 +2535,19 @@ export function parseOsmFeatures(
 
   const standing = supersedeOutlinesWithParts(out)
   markBuildingKinds(standing, elements)
+  const sacred = markSacred(standing, elements, { gravel: resolveFeatureStyle('road', { highway: 'pedestrian', area: 'yes', surface: 'gravel' }), tree: resolveFeatureStyle('tree', { natural: 'tree', leaf_type: 'broadleaved' }) })
+  stampDerived(sacred.typical, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
+  stampDerived(sacred.mapped, 0, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
+  standing.push(...sacred.mapped, ...sacred.typical)
+  const temples = markChinese(standing, elements, {
+    wall: resolveFeatureStyle('building', { building: 'yes' }),
+    floor: { ...resolveFeatureStyle('road', { highway: 'pedestrian', area: 'yes', surface: 'paving_stones' }), tone: TEMPLE_FLOOR_TONE },
+  })
+  markChineseFabric(standing, elements)
+  stampDerived(temples, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
+  standing.push(...temples)
+  // After the two above: a temple hall, a stone office or a lane row is no store.
+  markStores(standing)
   straightenMouths(standing)
   return standing
 }
@@ -2754,8 +2847,11 @@ export function buildFeaturesQuery(
   bbox: { south: number; west: number; north: number; east: number },
   timeoutS = 30,
   maxElements = 6000,
+  /** A strip along a long model instead of the box: "lat lon lat lon…" (map-with-model-area). */
+  polygon?: string,
 ): string {
-  const b = `${bbox.south.toFixed(6)},${bbox.west.toFixed(6)},${bbox.north.toFixed(6)},${bbox.east.toFixed(6)}`
+  const wholeBox = `${bbox.south.toFixed(6)},${bbox.west.toFixed(6)},${bbox.north.toFixed(6)},${bbox.east.toFixed(6)}`
+  const b = polygon ? `poly:"${polygon}"` : wholeBox
   const area = (sel: string): string => `way${sel}(${b});relation${sel}(${b});`
 
   // Each GROUP gets its own result set and its own `out`, so each one gets its
@@ -2809,12 +2905,17 @@ export function buildFeaturesQuery(
       + area('["natural"~"^(bare_rock|rock|scree|stone|glacier)$"]')
       + area('["landuse"~"^(sand|quarry)$"]')
       + area('["golf"="bunker"]')
-      + area('["amenity"="parking"]'),
+      + area('["amenity"="parking"]')
+      // The plot of a Chinese temple, and the market beside it: what says that the
+      // buildings inside, mapped as plain ones, are its halls (chinese-kinds).
+      + area('["religion"~"buddhist|taoist|confucian|chinese_folk"][!"building"]')
+      + area('["landuse"~"^(retail|commercial)$"]["tourism"="attraction"]'),
       // Trimmed from 0.30 to pay for the barriers below, and to 0.23 for the
       // flood's hydrology group: the densest park box measured (Ciutadella)
       // holds ~240 ground-cover polygons in 0.7 km², far inside this share of a
-      // 1.4 km box at any realistic element cap. A hundredth went to stations.
-      Math.round(maxElements * 0.22),
+      // 1.4 km box at any realistic element cap. A hundredth went to stations, two to
+      // power lines and dams: 766 of the 1200 is the most in the 63 boxes measured.
+      Math.round(maxElements * 0.2),
     ],
     [area('["railway"="platform"]'), Math.round(maxElements * 0.02)],
     // THE WATERFRONT. None of this was ever requested, and at a harbour that is
@@ -2823,7 +2924,8 @@ export function buildFeaturesQuery(
     // and the sea beyond it are not polygons at all — they are the implicit
     // seaward side of `natural=coastline`, which nothing else can supply.
     [
-      `way["natural"="coastline"](${b});`
+      // The sea is closed against the box, so its shore is asked for in all of it.
+      `way["natural"="coastline"](${wholeBox});`
       + area('["man_made"~"^(pier|quay|breakwater|groyne|container_terminal)$"]')
       + area('["waterway"="dock"]')
       // Where boats lie, where they are launched, what loads the ships and where
@@ -2875,11 +2977,29 @@ export function buildFeaturesQuery(
     // Where a car park under the ground, or in a building, lets the cars in: 31
     // nodes in the densest box measured.
     [`node["amenity"="parking_entrance"](${b});`, Math.round(maxElements * 0.02)],
+    // Bus stops, whichever way they were mapped, and the platforms of terminals:
+    // 137 elements in the densest box measured, between a hub and its avenues.
+    [`node["highway"="bus_stop"](${b});way["highway"="bus_stop"](${b});`
+      + `node["public_transport"~"^(platform|stop_position)$"]["bus"="yes"](${b});way["public_transport"="platform"][!"railway"](${b});`
+      + `way["amenity"="shelter"]["shelter_type"="public_transport"](${b});`,
+      Math.round(maxElements * 0.04)],
     // For the flood simulation (osm-hydro): watercourses that are gone — a
     // river culverted or filled in still shapes where water goes — and the
     // dykes and flood walls that hold it back. A handful of ways per site; the
     // map draws none of them, so this costs nothing it shows.
     [hydrologyQueryParts(b), Math.round(maxElements * 0.02)],
+    // Shrines and temples: their grounds, gateways, lanterns and basins, and the
+    // malls drawn as an area. 119 at the most in the seven boxes of Japan measured.
+    [
+      `nwr["religion"~"^(shinto|buddhist)$"][!"building"](${b});nwr["man_made"~"^(torii|ceremonial_gate)$"](${b});`
+      + `nwr["historic"~"^(toro|wayside_shrine)$"](${b});node["man_made"="water_tap"](${b});`
+      + area('["shop"~"^(mall|department_store)$"][!"building"]'),
+      Math.round(maxElements * 0.03),
+    ],
+    // Power lines and their supports, substations, turbines, masts, pipes (infra-tags).
+    // 75 ways and 117 nodes are the most in one box measured.
+    [infraWayParts(b), Math.round(maxElements * 0.02)],
+    [infraNodeParts(b), Math.round(maxElements * 0.08)],
   ]
 
   // Pistes and lifts of a ski area, from a whole valley side (ski-context). In a

@@ -9,7 +9,7 @@ import { useCloudAccountStore } from '../../stores/cloudAccountStore'
 import { trackHoney } from '../../lib/honey/events'
 import { getQuota, type JobResult } from '../../lib/honey/jobs-client'
 import {
-  LARGE_FREE_MAX_MB, LARGE_IDLE, LARGE_POLL_MS, fragOpenHref, largeOfferDecision, nextLargeState, pollLarge, sendLargeFrag, shouldPoll,
+  LARGE_FREE_MAX_MB, LARGE_IDLE, LARGE_POLL_MS, fragOpenHref, isTooHeavy, largeOfferDecision, nextLargeState, pollLarge, sendLargeFrag, shouldPoll,
   type LargeOfferSource, type LargeState,
 } from '../../lib/honey/large-frag'
 import { JobResultPanel, DELIVERABLES_PATH, SendQuota } from './JobResultPanel'
@@ -113,7 +113,7 @@ export default function LargeFragOffer({ file, source }: { file: File; source: L
           <a href={fragOpenHref(state.shareId)} className={`${btn} border-[var(--accent)] text-[var(--accent)]`}>{t('large.open')}</a>
         </div>
       )}
-      {state.phase === 'failed' && <p role="alert">{t('large.failed')}</p>}
+      {state.phase === 'failed' && <p role="alert">{isTooHeavy(state.errorKind) ? <>{t('large.tooHeavy')}{state.counted && <> {t('large.counted')}</>}</> : t('large.failed')}</p>}
       {state.phase !== 'idle' && state.phase !== 'sending' && (
         <a href={DELIVERABLES_PATH} className="text-[11px] text-[var(--text-faint)] hover:text-[var(--text)] underline-offset-2 hover:underline">{t('panel.mine')}</a>
       )}

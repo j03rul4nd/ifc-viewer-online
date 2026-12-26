@@ -16,6 +16,7 @@ import { deflateSync } from 'node:zlib'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { installFastShells, shareOpening } from './engine.mjs'
 
 const require = createRequire(import.meta.url)
 
@@ -182,7 +183,9 @@ function wasmDir() {
 }
 
 async function convertOnce(reader, toOrigin) {
-  const { IfcImporter } = await import('@thatopen/fragments')
+  const { IfcImporter, GeomsFbUtils } = await import('@thatopen/fragments')
+  const { IfcAPI } = await import('web-ifc')
+  installFastShells(GeomsFbUtils)
   const importer = new IfcImporter()
   for (const code of Object.values(EXTRA_IMPORTER_CLASSES)) importer.classes.abstract.add(code)
   importer.webIfcSettings = { ...importer.webIfcSettings, COORDINATE_TO_ORIGIN: toOrigin }
@@ -194,10 +197,12 @@ async function convertOnce(reader, toOrigin) {
     // stdout carries the result line; the importer's chatter goes to stderr.
     console.error(...args); void orig
   }
+  const readCallback = (offset, size) => reader.read(offset, size)
+  const endSharing = shareOpening(IfcAPI, readCallback)
   console.warn = watch(warn); console.log = watch(log)
   try {
-    return { binary: await importer.process({ raw: true, readFromCallback: true, readCallback: (offset, size) => reader.read(offset, size) }), skipped }
-  } finally { console.warn = warn; console.log = log }
+    return { binary: await importer.process({ raw: true, readFromCallback: true, readCallback }), skipped }
+  } finally { endSharing(); console.warn = warn; console.log = log }
 }
 
 /** IFC (as a reader) → .frag bytes, exactly as the browser converts them. */

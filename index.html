@@ -37,10 +37,10 @@
       })()
     </script>
     <script>
-      // Soft-404 guard. vercel.json rewrites every unknown path to this shell,
-      // so a mistyped or broken link answers 200 with the home page and Google
-      // files it as a duplicate of "/". Paths the SPA does not own get
-      // noindex and lose the home canonical. Keep in sync with App.tsx routes.
+      // Soft-404 guard. In production an unknown path answers 404 (cf-pages/),
+      // but this shell is still served on private routes and, on a host that sends
+      // every path here, on mistyped ones. Those get noindex and lose the home
+      // canonical. A new route also needs a line in cf-pages/routes.mjs.
       (function () {
         var p = location.pathname
         var known = /^\/(?:(?:es|de|fr|pt|it|ca|zh|ja|th)\/?)?(?:index\.html)?$|^\/(?:(?:es|de|fr|pt|it|ca|zh|ja|th)\/)?blog(?:\/|$)|^\/(?:privacy|terms|verify|welcome|ebook|msp-global|twin-builder|sketch|delivery|sign-in|sign-up|account|dashboard|admin)(?:\/|$)|^\/(?:i|invite)\/[A-Za-z0-9_-]{1,64}\/?$/

@@ -25,6 +25,8 @@ export interface Known {
   asks: ReadonlyMap<string, Asked>
   /** By guid, of the clashes of today: how far the deepest one of the issue goes in, in metres, and the version that says it. */
   depths?: ReadonlyMap<string, { m: number; label: string }>
+  /** By guid, of the same clashes: nobody knows if its models fit together, or one of them is out of its place. Whoever gets it has no other way to know. */
+  loose?: ReadonlyMap<string, 'unsure' | 'out'>
 }
 
 // ── The program ───────────────────────────────────────────────────────────────

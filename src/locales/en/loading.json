@@ -385,5 +385,21 @@
     "running": "Validating {{fileName}} without 3D…",
     "done": "{{fileName}} validated without 3D: the Health Score and issues are in the panel.",
     "failed": "{{fileName}} could not be validated either: {{reason}}"
+  },
+  "undrawn": {
+    "line": "{{total}}: {{parts}}",
+    "separator": ", ",
+    "total_one": "{{count}} element has no visible shape",
+    "total_other": "{{count}} elements have no visible shape",
+    "unsupported_one": "{{count}} not supported by the viewer",
+    "unsupported_other": "{{count}} not supported by the viewer",
+    "misplaced_one": "{{count}} with a position it cannot read",
+    "misplaced_other": "{{count}} with a position it cannot read",
+    "unsupportedTitle": "Shape not supported by the viewer",
+    "misplacedTitle": "Position the viewer cannot read, so they are not shown",
+    "reveal": "Select it in the model tree",
+    "show": "Show them",
+    "more_one": "and {{count}} more",
+    "more_other": "and {{count}} more"
   }
 }

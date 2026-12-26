@@ -347,15 +347,23 @@ export function useSubTab<T extends string>(section: string, tabs: readonly { id
 
 export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs: readonly { id: T; label: string; count?: number }[]; value: T; onChange: (t: T) => void; label: string }) {
   const tx = useTxMaybe(), round = useRoundOn()
+  const stop = tabs.some((t) => t.id === value) ? value : tabs[0]?.id
+  // The arrows only go to the next one: opening some of them loads a model, and passing by is not asking for it. Enter opens it.
+  const onKey = (e: React.KeyboardEvent<HTMLDivElement>): void => {
+    const all = [...e.currentTarget.querySelectorAll<HTMLElement>('[role=tab]')], at = all.indexOf(e.target as HTMLElement), n = all.length
+    const to = at < 0 ? -1 : ({ ArrowRight: (at + 1) % n, ArrowLeft: (at - 1 + n) % n, Home: 0, End: n - 1 } as Record<string, number>)[e.key] ?? -1
+    if (to < 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+    e.preventDefault(); e.stopPropagation(); all[to].focus()
+  }
   return (
     <>
     {/* Phone: a select, so no tab hides past the edge of a sideways-scrolling strip. */}
     <select data-tour="tabs" aria-label={label} className={`${inputClass} sm:hidden mb-5 font-medium`} value={value} onChange={(e) => onChange(e.target.value as T)}>
       {tabs.map((t) => <option key={t.id} value={t.id}>{tx(t.label)}{t.count ? ` (${t.count})` : ''}</option>)}
     </select>
-    <div data-tour="tabs" role="tablist" aria-label={label} className={`hidden sm:flex gap-1 ${round ? 'flex-wrap' : 'overflow-x-auto overflow-y-hidden'} border-b border-[var(--border)] mb-5`}>
+    <div data-tour="tabs" role="tablist" aria-label={label} onKeyDown={round ? onKey : undefined} className={`hidden sm:flex gap-1 ${round ? 'flex-wrap' : 'overflow-x-auto overflow-y-hidden'} border-b border-[var(--border)] mb-5`}>
       {tabs.map((t) => (
-        <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
+        <button key={t.id} role="tab" aria-selected={value === t.id} tabIndex={round && stop !== t.id ? -1 : undefined} onClick={() => onChange(t.id)}
           className={`shrink-0 h-[38px] px-3 -mb-px border-b-2 text-[13px] whitespace-nowrap ${value === t.id ? 'border-[var(--accent)] text-[var(--text)] font-medium' : 'border-transparent text-[var(--text-faint)] hover:text-[var(--text)]'}`}>
           {tx(t.label)}{t.count ? <span className="ml-1.5 text-[12px] tabular-nums text-[var(--text-faint)]">{t.count}</span> : null}
         </button>

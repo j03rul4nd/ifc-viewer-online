@@ -5,7 +5,7 @@
 **Öffne eine IFC-Datei und erhalte einen Health Score — 0 bis 100 — in 30 Sekunden.**
 
 Kostenloser IFC-Viewer + Validator, der vollständig im Browser läuft.
-Kein Konto. Kein Regelsatz zum Konfigurieren. Keine Größenbeschränkung. Deine Modelle verlassen niemals dein Gerät.
+Kein Konto. Kein Regelsatz zum Konfigurieren. IFC-Dateien bis 1,5 GB. Deine Dateien werden nicht hochgeladen, außer du entscheidest dich dafür.
 
 [**→ Live ausprobieren**](https://www.ifcvieweronline.eu/)
 
@@ -77,7 +77,7 @@ Die meisten IFC-Validierungstools haben mindestens einen dieser Reibungspunkte:
 | IFC Verify | Kein 3D-Viewer — Probleme erscheinen nur als Text |
 | BIMvision / Solibri Anywhere | Nur Desktop, nur Windows (Solibri Anywhere im April 2026 eingestellt) |
 
-**IFC Viewer Online hat keine dieser Einschränkungen.** Es läuft vollständig im Browser über WebAssembly, ohne Upload, ohne Konto und ohne Größenlimit. Deine Modelle verlassen niemals dein Gerät.
+**IFC Viewer Online hat keine dieser Einschränkungen.** Es läuft vollständig im Browser über WebAssembly, ohne Upload, ohne Konto und mit IFC-Dateien bis 1,5 GB. Deine Dateien werden nicht hochgeladen, außer du entscheidest dich dafür.
 
 ---
 
@@ -92,7 +92,7 @@ Die meisten IFC-Validierungstools haben mindestens einen dieser Reibungspunkte:
 | **Föderationsprüfung** | Im Szene-Panel: pro Datei Disziplin, Schema, Einheiten, Autorensoftware und Georeferenzierung; was nicht zum Referenzmodell passt, wie man es an der Quelle behebt, und eine temporäre Ausrichtung per Klick. |
 | **Kollisionsprüfung (Pro)** | Kollisionstests zwischen Disziplinen in einem Worker, mit Ausschlussregeln, Matrixvorlagen und einem Bericht mit Bildern. |
 | **Große Modelle** | Ist ein Modell zu schwer für das Gerät, sagt ein dezenter Hinweis, was gemessen wurde und was sofort hilft. Gestreamtes Laden großer Dateien ist im Early Access. |
-| **3D-Kartenmodus (GIS)** | Platziere ein georeferenziertes Modell auf einer realen Basiskarte (OpenStreetMap / Topo / Satellit) und optionalem 3D-Gelände, in derselben 3D-Szene. Die Georeferenzierung wird automatisch aus der IFC extrahiert; das Modell verlässt nie den Browser. Per Build-Flag aktivierbar (`VITE_FEATURE_GIS`). |
+| **3D-Kartenmodus (GIS)** | Platziere ein georeferenziertes Modell auf einer realen Basiskarte (OpenStreetMap / Topo / Satellit) und optionalem 3D-Gelände, in derselben 3D-Szene. Die Georeferenzierung wird automatisch aus der IFC extrahiert; die Karte lädt das Modell nicht hoch. Per Build-Flag aktivierbar (`VITE_FEATURE_GIS`). |
 | **3D-Viewer** | WebGL-Rendering über Three.js + `@thatopen/components`. Multi-Modell-Laden mit unabhängigen Transformationen, SSAO, Edge-Rendering, Bloom, 2D-Grundrisse und Live-Schnitte. |
 | **Nicht-destruktiver Editor** | Eigenschaftswerte ändern, GUIDs reparieren, Elemente umbenennen. Jede Änderung ist ein Diff mit vollständigem Undo/Redo. Exportiere eine korrigierte IFC-Binärdatei — Diffs werden in einem Worker angewendet, ohne Server. |
 | **BCF-2.1-Import/-Export** | Navigiere zu importierten BCF-Viewpoints. Exportiere Validierungsprobleme als BCF-2.1-Zip für Navisworks, BIMcollab und jedes BCF-kompatible CDE. |
@@ -152,11 +152,11 @@ flowchart LR
 
 ## Wie es funktioniert (Architektur)
 
-Die gesamte Pipeline lebt im Browser. Die IFC-Datei wird in einem Web Worker über WebAssembly geparst, mit Three.js gerendert und in einem zweiten Worker validiert — **nichts von deinem Modell wird an einen Server gesendet.**
+Die gesamte Pipeline lebt im Browser. Die IFC-Datei wird in einem Web Worker über WebAssembly geparst, mit Three.js gerendert und in einem zweiten Worker validiert — **beim Öffnen, Prüfen und Exportieren wird das Modell nicht hochgeladen.**
 
 ```mermaid
 flowchart TD
-    subgraph BROWSER["Dein Browser — das Modell überschreitet diese Grenze nie"]
+    subgraph BROWSER["Dein Browser — Öffnen und Prüfen geschehen innerhalb dieser Grenze"]
         UI["React-18-UI<br/>Tailwind · Radix · Zustand"]
         VIEWER["Viewer (Three.js)<br/>Multi-Modell, Postprocessing"]
         CACHE[("OPFS-Cache<br/>~10x schnelleres Neuladen")]
@@ -354,7 +354,7 @@ Beiträge sind willkommen — besonders neue Validierungsregeln, Übersetzungen 
 Das Produkt ist technisch ausgereift (Multi-Modell-Viewer, 45-Regeln-Validator, nicht-destruktiver Editor, BCF, 10 Sprachen). Der weitere Plan ist **vertriebsgetrieben**, nicht feature-getrieben:
 
 - **Behebungstabelle** — deterministischer Inhalt „So behebst du das in Revit / ArchiCAD / Tekla“ pro Regel, in i18n geschrieben (keine KI, kein Server).
-- **Crawlbare Berichte** — den Teilen-Link von einem URL-Hash zu einer zustandslosen Edge-Route verschieben, damit Berichte in sozialen Netzen/Suche entfaltet werden (das Modell verlässt weiterhin nie den Browser).
+- **Crawlbare Berichte** — den Teilen-Link von einem URL-Hash zu einer zustandslosen Edge-Route verschieben, damit Berichte in sozialen Netzen/Suche entfaltet werden (das Teilen eines Berichts lädt das Modell nicht hoch).
 - **buildingSMART IDS** — vollstaendige IDS-1.0-Abdeckung, validiert gegen die offiziellen bSI-Testfaelle. Lade eine beliebige `.ids`, erhalte Bestanden/Fehlgeschlagen pro Spezifikation, exportiere nach JSON/CSV/HTML/BCF.
 - **3D-Kartenmodus / GIS** — georeferenziertes Modell auf einer realen Basiskarte + 3D-Gelaende, in der bestehenden Szene (per Flag aktivierbar).
 - **Solibri-Paritaet-Backlog** — Regelvorlagen, Information Takeoff, Clash-Gruppierung/Praesentationen. Siehe [`ROADMAP.md`](ROADMAP.md).

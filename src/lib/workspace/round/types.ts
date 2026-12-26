@@ -139,6 +139,8 @@ export interface ModelComparison {
   guidRegenerated: boolean
   /** Whole-model shift in metres, IFC axes, already discounted. */
   originShift: [number, number, number] | null
+  /** The whole model turned, already discounted: degrees, anticlockwise seen from above. */
+  turn?: number
   /** The same elements are this many times bigger (under 1: smaller) than before: the file says other units. Absent when they are as they were. */
   scale?: number
   /** The file says another place on Earth than before (its site, or its map coordinates). Absent when it is the same, or not known. */
@@ -171,8 +173,8 @@ export type ClashWhy =
   | 'not-searched'
   /** One of its two disciplines has no version in the project. */
   | 'no-version'
-  /** One of the two files is not on this device, is too big or could not be read. */
-  | 'no-file' | 'too-big' | 'unreadable'
+  /** One of the two files is not on this device, is too big, could not be read or is not of its real size. */
+  | 'no-file' | 'too-big' | 'unreadable' | 'units'
   /** The two models do not meet anywhere. */
   | 'apart'
   /** One of the two moved, or turned, as a whole and the other did not go with it. */
@@ -293,7 +295,7 @@ export const MAX_IDS = 200_000
 // ── Where a dropped file belongs ──────────────────────────────────────────────
 
 /** Evidence, strongest first. Shown to the person in plain words. */
-export type IntakeReason = 'same-project-id' | 'same-elements' | 'same-code' | 'similar-name' | 'only-project'
+export type IntakeReason = 'same-project-id' | 'same-elements' | 'same-code' | 'similar-name' | 'only-project' | /** Everything that could point to the project was looked at, and nothing does. */ 'nothing-shared' | /** Beside 'same-elements': its name and its IfcProject are of another one, as in a house copied to make the next. */ 'copied'
 
 export interface IntakeCandidate {
   projectId: string

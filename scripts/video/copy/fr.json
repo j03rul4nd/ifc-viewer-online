@@ -313,8 +313,7 @@
       "cta": "Ouvrir la visionneuse gratuite",
       "tagline": "",
       "beats": {
-        "columns": "*18 poteaux*, 9,5 t",
-        "rafters": "IPE400 : *18 poutres*, 14,4 t"
+        "columns": "*18 poteaux*, 9,5 t"
       }
     },
     "ifc-bcf-issue-back-to-view": {

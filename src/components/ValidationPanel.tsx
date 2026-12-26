@@ -30,6 +30,7 @@ import { useBcfStore } from '../stores/bcfStore'
 import { useWaiverStore, issueKey } from '../stores/waiverStore'
 import { diffResults } from '../lib/validation-diff'
 import type { ValidationDiff } from '../lib/validation-diff'
+import { partialText } from '../lib/rule-cuts'
 import { toast, toastFromError } from '../stores/toastStore'
 import { parseAppUrlParams } from '../lib/url-params'
 
@@ -1427,6 +1428,7 @@ function RunDiffBar({ diff, onDismiss }: { diff: ValidationDiff; onDismiss: () =
       </svg>
       <span className="text-[10px] text-[var(--text-dim)]">
         {t('runDiff.summary', { resolved: diff.resolved, added: diff.added })}
+        {diff.partial && ` · ${t('runDiff.partial', partialText(diff.partial))}`}
       </span>
       <span className="text-[10px] font-mono font-semibold" style={{ color: c }}>
         {t('runDiff.scoreDelta', { delta: deltaStr })}

@@ -710,6 +710,24 @@ interface Tile {
   soft: Path[]
 }
 
+/** Rings of water and green with more points than this are cut to each tile. */
+const LONG_SHORE = 400
+
+/** The part of a ring inside a rectangle, edge by edge (Sutherland–Hodgman). */
+function cutToRect(path: Path, x0: number, y0: number, x1: number, y1: number): Path {
+  let out = path
+  for (const [axis, at, keep] of [['X', x0, 1], ['X', x1, -1], ['Y', y0, 1], ['Y', y1, -1]] as const) {
+    const from = out
+    out = []
+    for (let i = 0, j = from.length - 1; i < from.length; j = i++) {
+      const a = from[j], b = from[i], ia = (a[axis] - at) * keep >= 0, ib = (b[axis] - at) * keep >= 0
+      if (ia !== ib) { const t = (at - a[axis]) / (b[axis] - a[axis]); out.push({ X: Math.round(a.X + (b.X - a.X) * t), Y: Math.round(a.Y + (b.Y - a.Y) * t) }) }
+      if (ib) out.push(b)
+    }
+  }
+  return out
+}
+
 /** Join everything at ground level into the surfaces a street is made of. */
 export function* streetSurfaceSteps(input: StreetSurfaceInput): Steps<StreetSurfaces> {
   const tiles = new Map<string, Tile>()
@@ -775,7 +793,16 @@ export function* streetSurfaceSteps(input: StreetSurfaceInput): Steps<StreetSurf
   for (const c of input.walkCaps ?? []) put(disc(c.at, c.radius), putKeyed('walks', c.key), true, NEAR_MARGIN_M)
   for (const ring of input.soft) {
     if (++n % 40 === 0) yield
-    put(ring, (t, p) => { t.soft.push(p) }, false, NEAR_MARGIN_M)
+    if (ring.length <= LONG_SHORE) { put(ring, (t, p) => { t.soft.push(p) }, false, NEAR_MARGIN_M); continue }
+    // A lake a hundred kilometres long came whole to every tile it touches, forty thousand points
+    // each time, and one road beside it took minutes. A tile takes the part of the shore it can see.
+    const M = (NEAR_MARGIN_M + 25) * MM, ids = [...tiles.keys()].map((id) => id.split(':').map(Number))
+    const whole = cutToRect(ccw(toPath(ring)), Math.min(...ids.map((t) => t[0])) * T - M, Math.min(...ids.map((t) => t[1])) * T - M, (Math.max(...ids.map((t) => t[0])) + 1) * T + M, (Math.max(...ids.map((t) => t[1])) + 1) * T + M)
+    for (const [i, j] of ids) {
+      if (++n % 40 === 0) yield
+      const part = cutToRect(whole, i * T - M, j * T - M, (i + 1) * T + M, (j + 1) * T + M)
+      if (part.length > 2) tiles.get(`${i}:${j}`)!.soft.push(part)
+    }
   }
   // The smallest first: a mosaic is set into its square, not the square over it.
   const floorsIn = (input.floors ?? []).filter((f) => f.outer.length > 2)

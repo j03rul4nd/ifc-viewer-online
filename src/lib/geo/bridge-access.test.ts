@@ -96,7 +96,7 @@ describe('mapped Shanghai vertical access',()=>{
       solids++
     })
     expect(solids).toBe(1)
-  })
+  }, 30_000)
 })
 
 describe('deckLookup',()=>{

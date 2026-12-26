@@ -28,14 +28,14 @@ function Steps<T>({ of, look, chosen, onLook }: { of: T[]; look: (x: T) => Look 
   )
 }
 
-export default function Rows<T>({ groups: given, rowId, row, chosen, look, onLook, alike }: {
+export default function Rows<T>({ groups: given, rowId, row, chosen, look, onLook, alike, last }: {
   groups: ReadonlyArray<RowGroup<T>>; rowId: (x: T) => string; /** `many`: it stands for several. */ row: (x: T, many: boolean) => ReactNode
-  chosen: string | null; onLook: (l: Look) => void; /** Null: there is nothing to look at. */ look: (x: T) => Look | null; /** The same for the ones that read the same. */ alike: (x: T) => string
+  chosen: string | null; onLook: (l: Look) => void; /** Null: there is nothing to look at. */ look: (x: T) => Look | null; /** The same for the ones that read the same. */ alike: (x: T) => string; /** Goes after the others. */ last?: (x: T) => boolean
 }) {
   const r = useR(), box = useRef<HTMLDivElement>(null)
   // Neither function changes what it says for the same lists.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const groups = useMemo(() => given.map((g) => ({ ...g, rows: bundles(g.rows, alike) })), [given])
+  const groups = useMemo(() => given.map((g) => ({ ...g, rows: bundles(g.rows, alike, last) })), [given])
   // Few problems: every kind open. Many: the first kind, the rest one click away. Of each, its first rows.
   const few = groups.reduce((n, g) => n + g.rows.length, 0) <= PAGE
   const [open, setOpen] = useState<Record<string, boolean>>({})

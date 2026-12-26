@@ -45,12 +45,16 @@ describe('computeTakeoff', () => {
     expect(computeTakeoff(els, 'storey').rows.map((r) => [r.label, r.count])).toEqual([['L2', 2], ['L1', 1]])
     expect(computeTakeoff(els, 'type').rows.map((r) => r.label)).toEqual(['W-200', 'W-100'])
   })
-  it('refuses to add mixed units', () => {
-    const a: TakeoffElement = { ifcClass: 'IFCSLAB', typeName: null, storey: null, quantitySets: [qset('Q', [['NetVolume', 'Volume', 1, 'm³']])] }
-    const b: TakeoffElement = { ifcClass: 'IFCSLAB', typeName: null, storey: null, quantitySets: [qset('Q', [['NetVolume', 'Volume', 1000, 'dm³']])] }
-    const m = computeTakeoff([a, b], 'class').rows[0].measures.volume!
-    expect(m.mixedUnits).toBe(true)
-    expect(Number.isNaN(m.total)).toBe(true)
+  it('adds different units in m³, and never mixes in one nobody declared or can read', () => {
+    const slab = (value: number, unit?: string): TakeoffElement => ({ ifcClass: 'IFCSLAB', typeName: null, storey: null, quantitySets: [qset('Q', [['NetVolume', 'Volume', value, unit]])] })
+    const vol = (...els: TakeoffElement[]) => computeTakeoff(els, 'class').rows[0].measures.volume!
+    expect(vol(slab(1, 'm³'), slab(1000, 'dm³'))).toMatchObject({ total: 2, unit: 'm³', mixedUnits: false })
+    for (const odd of [slab(1000), slab(1000, 'barrel')]) {
+      expect(vol(slab(1, 'm³'), odd).mixedUnits).toBe(true)
+      expect(Number.isNaN(vol(slab(1, 'm³'), odd).total)).toBe(true)
+    }
+    expect(vol(slab(7))).toMatchObject({ total: 7, unit: null })
+    expect(vol(slab(7, 'barrel'))).toMatchObject({ total: 7, unit: 'barrel' })
   })
 })
 

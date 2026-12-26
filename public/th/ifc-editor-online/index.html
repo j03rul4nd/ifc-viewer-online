@@ -16,8 +16,8 @@
   <meta property="og:locale" content="th_TH" />
   <meta property="og:image" content="https://www.ifcvieweronline.eu/images/landings/ifc-editor-online-th-edit-properties.jpg" />
   <meta property="og:image:width" content="1600" />
-  <meta property="og:image:height" content="1000" />
-  <meta property="og:image:alt" content="โปรแกรมแก้ไข IFC ออนไลน์ที่เลือกผนังไว้ พร้อมแอตทริบิวต์ IFC และชุดคุณสมบัติให้แก้ไข" />
+  <meta property="og:image:height" content="900" />
+  <meta property="og:image:alt" content="ห้องที่มีผนังสามผืนวาดจากไฟล์ IFC ข้างบรรทัดในไฟล์ หลังแก้ชื่อและคุณสมบัติอย่างละหนึ่ง มีเพียงบรรทัด #73 และ #161 ที่ต่างไป" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="โปรแกรมแก้ไข IFC ออนไลน์ฟรี — แก้ไฟล์ IFC ในเบราว์เซอร์" />
   <meta name="twitter:description" content="โปรแกรมแก้ไข IFC ออนไลน์ฟรี: เปลี่ยนชื่อองค์ประกอบ แก้ค่าคุณสมบัติ แก้ GUID และส่งออก IFC ที่สะอาด ไม่ต้องติดตั้ง ไม่ต้องอัปโหลด" />
@@ -71,7 +71,7 @@
         "เปลี่ยนชื่อองค์ประกอบ",
         "แก้ค่าคุณสมบัติ",
         "แก้ GUID",
-        "ย้ายชั้น",
+        "จัดองค์ประกอบที่ไม่มีชั้น",
         "ย้อนกลับได้ทั้งหมด",
         "ส่งออก IFC หรือ GLB"
       ],
@@ -86,9 +86,9 @@
       "contentUrl": "https://www.ifcvieweronline.eu/images/landings/ifc-editor-online-th-edit-properties.jpg",
       "url": "https://www.ifcvieweronline.eu/images/landings/ifc-editor-online-th-edit-properties.jpg",
       "width": 1600,
-      "height": 1000,
-      "name": "โปรแกรมแก้ไข IFC ออนไลน์ที่เลือกผนังไว้ พร้อมแอตทริบิวต์ IFC และชุดคุณสมบัติให้แก้ไข",
-      "caption": "เลือกองค์ประกอบเพื่อแก้ Name, LongName และค่าคุณสมบัติ",
+      "height": 900,
+      "name": "ห้องที่มีผนังสามผืนวาดจากไฟล์ IFC ข้างบรรทัดในไฟล์ หลังแก้ชื่อและคุณสมบัติอย่างละหนึ่ง มีเพียงบรรทัด #73 และ #161 ที่ต่างไป",
+      "caption": "ไฟล์ตัวอย่าง hello-world.ifc หลังแก้สองจุด: จาก 161 บรรทัดที่มีหมายเลข มีเพียง #73 (ชื่อผนัง) และ #161 (คุณสมบัติ) ที่เปลี่ยน",
       "inLanguage": "th",
       "representativeOfPage": true,
       "creator": {
@@ -137,7 +137,7 @@
           "name": "แก้อะไรในไฟล์ IFC ได้บ้าง?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "ชื่อองค์ประกอบ (Name, LongName) ค่าของคุณสมบัติที่มีอยู่ GlobalId และคอนเทนเนอร์เชิงพื้นที่ขององค์ประกอบ และเปลี่ยนชื่อหลายองค์ประกอบพร้อมกันได้ ไม่ใช่เครื่องมือสร้างโมเดล จึงไม่แก้รูปทรงเรขาคณิต"
+            "text": "Name, LongName และ Description ค่าของคุณสมบัติที่มีอยู่ GlobalId และชั้นขององค์ประกอบที่ยังไม่มีชั้น เปลี่ยนชื่อหลายองค์ประกอบพร้อมกันได้ด้วย แต่แก้รูปทรง เพิ่มคุณสมบัติใหม่ หรือย้ายองค์ประกอบจากชั้นหนึ่งไปอีกชั้นไม่ได้"
           }
         },
         {
@@ -145,7 +145,7 @@
           "name": "IFC ที่แก้แล้วเปิดใน Revit, ArchiCAD หรือ Solibri ได้ไหม?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "ได้ การส่งออกจะเขียน IFC มาตรฐานตามสคีมาของไฟล์ที่เปิด (IFC2x3, IFC4, IFC4x3) พร้อมการแก้ไขของคุณ โปรแกรมที่อ่านต้นฉบับได้ก็อ่านไฟล์นี้ได้"
+            "text": "ไฟล์ที่ส่งออกเป็น IFC ในสคีมาเดียวกับไฟล์ที่เปิด (IFC2x3, IFC4 หรือ IFC4x3) เราแก้ไฟล์ตัวอย่าง hello-world.ifc แล้วเปิดใหม่ด้วย web-ifc ซึ่งเป็นไลบรารีที่โปรแกรมดูนี้ใช้ องค์ประกอบยังเหมือนเดิม และต่างกันเฉพาะบรรทัดที่แก้ เรายังไม่ได้ทดสอบใน Revit, ArchiCAD หรือ Solibri จึงควรเปิดผลลัพธ์ในโปรแกรมของคุณก่อนส่งมอบ และเก็บไฟล์ต้นฉบับไว้"
           }
         },
         {
@@ -228,6 +228,28 @@
     .links a { font-size: 13px; color: var(--lc-text-3); }
     .links a:hover { color: var(--lc-text); }
     .copy { font-size: 13px; color: var(--lc-text-3); }
+    .steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 24px 0 56px; }
+    .steps li { counter-increment: step; background: color-mix(in srgb,var(--lc-ink) 2.5%,transparent); border: 1px solid color-mix(in srgb,var(--lc-ink) 7%,transparent); border-radius: 10px; padding: 18px 20px; font-size: 15px; color: var(--lc-text); }
+    .steps b { display: block; color: var(--lc-text); margin-bottom: 6px; }
+    .steps b::before { content: counter(step) ". "; color: var(--lc-accent-text); }
+    .facts { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .facts th, .facts td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
+    .facts thead th { font-size: 14px; color: var(--lc-text-2); font-weight: 500; }
+    .facts tbody th { font-weight: 600; width: 34%; }
+    .facts td { color: var(--lc-text); }
+    .facts td:nth-child(2) { color: var(--lc-text); width: 18%; }
+    .try p { font-size: 16px; line-height: 1.65; color: var(--lc-text); max-width: 720px; margin-bottom: 14px; }
+    .try a { color: var(--lc-accent-text); text-decoration: underline; }
+    .try figure { margin-top: 32px; }
+    @media (max-width: 640px) {
+      .facts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .facts tr { display: block; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
+      .facts tbody th, .facts td, .facts td:nth-child(2) { display: block; width: auto; padding: 2px 0; border: 0; }
+    }
+    @media (min-width: 1000px) {
+      body section.hero .split .shot { width: min(calc(50vw - 24px), 860px); }
+      body section.hero .split .shot img { height: auto; object-fit: contain; border-radius: 12px; border-right: 1px solid var(--lc-line); }
+    }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
@@ -494,14 +516,34 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">ฟรี · ไม่ต้องติดตั้ง · ไม่อัปโหลด</p>
         <h1>โปรแกรมแก้ไข IFC ฟรี<br><span class="accent">ออนไลน์ในเบราว์เซอร์</span></h1>
-        <p class="lead">เปิดไฟล์ IFC เลือกองค์ประกอบใดก็ได้แล้วแก้สิ่งที่ผิด: ชื่อ LongName ค่าคุณสมบัติ หรือชั้นที่อยู่ ทุกการเปลี่ยนแปลงย้อนกลับได้ และผลลัพธ์ส่งออกเป็น IFC มาตรฐานที่โปรแกรม BIM ของคุณเปิดได้ ไฟล์ของคุณจะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง</p>
+        <p class="lead">เปิดไฟล์ IFC เลือกองค์ประกอบ แล้วแก้ชื่อ คำอธิบาย หรือค่าของคุณสมบัติ จากนั้นดาวน์โหลดไฟล์ .ifc ใหม่ ทุกการเปลี่ยนแปลงย้อนกลับได้ เครื่องมือนี้แก้ข้อมูล ไม่แก้รูปทรงและไม่ย้ายองค์ประกอบข้ามชั้น ไฟล์ของคุณจะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง</p>
         <a href="../../th/" class="cta">แก้ไขไฟล์ IFC — ฟรี →</a>
         <p class="note">ไม่ต้องมีบัญชี · ไม่อัปโหลด · ทำงานในเบราว์เซอร์ · ฟรี</p>
         </div>
         <figure class="shot">
-          <picture><source type="image/webp" srcset="/images/landings/ifc-editor-online-th-edit-properties-800.webp 800w, /images/landings/ifc-editor-online-th-edit-properties-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/ifc-editor-online-th-edit-properties.jpg" width="1600" height="1000" alt="โปรแกรมแก้ไข IFC ออนไลน์ที่เลือกผนังไว้ พร้อมแอตทริบิวต์ IFC และชุดคุณสมบัติให้แก้ไข" fetchpriority="high" decoding="async" /></picture>
-          <figcaption>เลือกองค์ประกอบเพื่อแก้ Name, LongName และค่าคุณสมบัติ</figcaption>
+          <picture><source type="image/webp" srcset="/images/landings/ifc-editor-online-th-edit-properties-800.webp 800w, /images/landings/ifc-editor-online-th-edit-properties-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/ifc-editor-online-th-edit-properties.jpg" width="1600" height="900" alt="ห้องที่มีผนังสามผืนวาดจากไฟล์ IFC ข้างบรรทัดในไฟล์ หลังแก้ชื่อและคุณสมบัติอย่างละหนึ่ง มีเพียงบรรทัด #73 และ #161 ที่ต่างไป" fetchpriority="high" decoding="async" /></picture>
+          <figcaption>ไฟล์ตัวอย่าง hello-world.ifc หลังแก้สองจุด: จาก 161 บรรทัดที่มีหมายเลข มีเพียง #73 (ชื่อผนัง) และ #161 (คุณสมบัติ) ที่เปลี่ยน</figcaption>
         </figure></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2>อะไรแก้ได้ อะไรแก้ไม่ได้</h2>
+        <p class="sub">เครื่องมือนี้ใช้แก้ข้อมูล ไม่ใช่โปรแกรมสร้างโมเดล</p>
+        <table class="facts">
+          <thead><tr><th scope="col">ใน IFC</th><th scope="col">ที่นี่</th><th scope="col">ควรรู้</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Name, LongName และ Description</th><td>ได้</td><td>แก้ทีละรายการ ส่วนชื่อที่ซ้ำหรือว่างแก้พร้อมกันได้</td></tr>
+            <tr><th scope="row">ค่าของคุณสมบัติที่มีอยู่แล้ว</th><td>ได้</td><td>คงชนิดเดิมไว้: ตัวเลขยังเป็นตัวเลข และค่าจริง/เท็จยังเป็นค่าจริง/เท็จ</td></tr>
+            <tr><th scope="row">GlobalId</th><td>ได้</td><td>ระบบสร้างค่าใหม่ที่ถูกต้องให้ ใช้เฉพาะกับค่าที่ซ้ำหรือไม่ถูกต้อง</td></tr>
+            <tr><th scope="row">องค์ประกอบที่ไม่อยู่ในชั้นใด</th><td>ได้</td><td>การตรวจจะเสนอชั้นให้ แล้วคุณเป็นผู้ยืนยัน</td></tr>
+            <tr><th scope="row">คลาสของ IfcBuildingElementProxy</th><td>ได้</td><td>ทำจากผลการตรวจ โดยยืนยันว่าแต่ละกลุ่มเป็นผนัง คาน ประตู ฯลฯ</td></tr>
+            <tr><th scope="row">ย้ายองค์ประกอบจากชั้นหนึ่งไปอีกชั้น</th><td>ไม่ได้</td><td>ให้แก้ในโปรแกรมที่ใช้สร้างโมเดล</td></tr>
+            <tr><th scope="row">เพิ่มคุณสมบัติใหม่</th><td>ไม่ได้</td><td>แก้ได้เฉพาะค่าที่มีอยู่ในไฟล์แล้ว</td></tr>
+            <tr><th scope="row">รูปทรงเรขาคณิต</th><td>ไม่ได้</td><td>ไม่แก้ไขรูปทรง</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -512,9 +554,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="sub">สำหรับการแก้ไขที่ปกติต้องส่งกลับไปให้ผู้สร้างโมเดล: เร็ว ย้อนกลับได้ และบันทึกเป็น IFC จริง</p>
         <div class="grid">
           <div class="card"><h3>เปลี่ยนชื่อองค์ประกอบ</h3><p>เปลี่ยน Name และ LongName ขององค์ประกอบใดก็ได้ หรือเปลี่ยนชื่อที่ซ้ำหรือว่างทั้งหมดพร้อมกันด้วยรูปแบบ ({class}, {storey}, {n})</p></div>
-          <div class="card"><h3>แก้ค่าคุณสมบัติ</h3><p>เปลี่ยนค่าของคุณสมบัติที่มีอยู่แล้วในชุดคุณสมบัติขององค์ประกอบ (Pset_WallCommon, Pset ที่กำหนดเอง…)</p></div>
-          <div class="card"><h3>แก้ GUID</h3><p>สร้าง GlobalId ที่ซ้ำหรือผิดรูปแบบใหม่ด้วยคลิกเดียว — ข้อผิดพลาดในการส่งออกที่พบบ่อยที่สุด</p></div>
-          <div class="card"><h3>ย้ายชั้น</h3><p>กำหนดองค์ประกอบให้อยู่ในคอนเทนเนอร์เชิงพื้นที่อื่นเมื่อถูกส่งออกผิดชั้น</p></div>
+          <div class="card"><h3>แก้ค่าคุณสมบัติ</h3><p>เปลี่ยนค่าที่มีอยู่แล้วในชุดคุณสมบัติขององค์ประกอบ (Pset_WallCommon, Pset ที่กำหนดเอง…) เปลี่ยนเฉพาะองค์ประกอบนั้น แม้องค์ประกอบอื่นจะใช้คุณสมบัติเดียวกัน รายการค่าและช่วงค่าดูได้อย่างเดียว</p></div>
+          <div class="card"><h3>แก้ GUID</h3><p>สร้าง GlobalId ที่ซ้ำหรือผิดรูปแบบใหม่ด้วยคลิกเดียว</p></div>
+          <div class="card"><h3>จัดองค์ประกอบที่ไม่มีชั้น</h3><p>การตรวจจะแสดงองค์ประกอบที่ไม่อยู่ในชั้นใด และเสนอชั้นให้แต่ละรายการ คุณเป็นผู้ยืนยัน</p></div>
           <div class="card"><h3>ย้อนกลับได้ทั้งหมด</h3><p>ทุกการเปลี่ยนแปลงเป็นคำสั่งที่ย้อนกลับและทำซ้ำได้ ไฟล์ต้นฉบับไม่ถูกแก้จนกว่าจะส่งออก</p></div>
           <div class="card"><h3>ส่งออก IFC หรือ GLB</h3><p>ดาวน์โหลดโมเดลที่แก้ไขเป็น IFC (สคีมาเดียวกับต้นฉบับ) หรือ GLB สำหรับเว็บและ AR</p></div>
         </div>
@@ -522,14 +564,16 @@ footer.sf.sf{--m:.24px;font-size:15px}
     </section>
 
     <section class="section">
-      <div class="container">
-        <p class="label">ภาพหน้าจอ</p>
+      <div class="container try">
+        <h2>ดูว่าการแก้ไขเปลี่ยนอะไรบ้าง</h2>
+        <p><a href="../../th/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fhello-world.ifc&amp;name=hello-world.ifc">เปิด hello-world.ifc</a> ซึ่งเป็นห้องที่มีผนังสามผืน เลือก “Hello World Wall 01” แล้วเปลี่ยนชื่อเป็น “North wall” ใน Pset_WallCommon เปลี่ยน Reference เป็น “WAL-240-Masonry” แล้วส่งออก IFC</p>
+        <p>เปรียบเทียบผลลัพธ์กับ<a href="/samples/ifc/hello-world.ifc">ไฟล์ต้นฉบับ</a>ในโปรแกรมแก้ไขข้อความ จาก 161 บรรทัดที่มีหมายเลข มีเพียง #73 (ผนัง) และ #161 (คุณสมบัติ) ที่ต่างไป บรรทัดแรก ๆ ของไฟล์ก็เปลี่ยนด้วย เพราะบันทึกโปรแกรมและวันที่ส่งออกไว้</p>
         <figure>
           <picture><source type="image/webp" srcset="/images/landings/ifc-editor-online-th-door-800.webp 800w, /images/landings/ifc-editor-online-th-door-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/ifc-editor-online-th-door.jpg" width="1600" height="1000" alt="โปรแกรมแก้ไขไฟล์ IFC ในเบราว์เซอร์ที่เลือกประตูไว้และแสดงตำแหน่งในโครงสร้างเชิงพื้นที่" loading="lazy" decoding="async" /></picture>
           <figcaption>ทุกองค์ประกอบแสดงตำแหน่งในโครงการ ที่ตั้ง อาคาร และชั้น</figcaption>
         </figure>
-        <div data-live-embed data-app="../../th/" data-model="https://raw.githubusercontent.com/youshengCode/IfcSampleFiles/main/Ifc4_SampleHouse.ifc" data-validate data-panel data-lang="th"
-             data-title="โปรแกรมแก้ไข IFC ฟรี" data-cta="แก้ไขไฟล์ IFC — ฟรี" style="--le-h:560px;margin-top:32px"></div>
+        <div data-live-embed data-app="../../th/" data-model="https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc" data-validate data-panel data-lang="th"
+             data-title="โปรแกรมแก้ไข IFC ฟรี" data-cta="แก้ไขไฟล์ IFC — ฟรี" data-sub="โหลดตัวตรวจสอบในหน้านี้ ไม่มีการอัปโหลดอะไร" style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
 
@@ -539,8 +583,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>คำถามที่พบบ่อย</h2><br/>
         <div class="faq">
           <div><h3>มีโปรแกรมแก้ไข IFC ออนไลน์ฟรีไหม?</h3><p>มี IFC Viewer Online ใช้ได้ฟรีทุกกรณีรวมถึงงานเชิงพาณิชย์ เปิดหน้าเว็บ ลากไฟล์ .ifc มาวางแล้วแก้ไขในเบราว์เซอร์ ไม่ต้องติดตั้ง ไม่ต้องมีบัญชี และไม่อัปโหลด เพราะไฟล์ถูกอ่านในเครื่องด้วย WebAssembly</p></div>
-          <div><h3>แก้อะไรในไฟล์ IFC ได้บ้าง?</h3><p>ชื่อองค์ประกอบ (Name, LongName) ค่าของคุณสมบัติที่มีอยู่ GlobalId และคอนเทนเนอร์เชิงพื้นที่ขององค์ประกอบ และเปลี่ยนชื่อหลายองค์ประกอบพร้อมกันได้ ไม่ใช่เครื่องมือสร้างโมเดล จึงไม่แก้รูปทรงเรขาคณิต</p></div>
-          <div><h3>IFC ที่แก้แล้วเปิดใน Revit, ArchiCAD หรือ Solibri ได้ไหม?</h3><p>ได้ การส่งออกจะเขียน IFC มาตรฐานตามสคีมาของไฟล์ที่เปิด (IFC2x3, IFC4, IFC4x3) พร้อมการแก้ไขของคุณ โปรแกรมที่อ่านต้นฉบับได้ก็อ่านไฟล์นี้ได้</p></div>
+          <div><h3>แก้อะไรในไฟล์ IFC ได้บ้าง?</h3><p>Name, LongName และ Description ค่าของคุณสมบัติที่มีอยู่ GlobalId และชั้นขององค์ประกอบที่ยังไม่มีชั้น เปลี่ยนชื่อหลายองค์ประกอบพร้อมกันได้ด้วย แต่แก้รูปทรง เพิ่มคุณสมบัติใหม่ หรือย้ายองค์ประกอบจากชั้นหนึ่งไปอีกชั้นไม่ได้</p></div>
+          <div><h3>IFC ที่แก้แล้วเปิดใน Revit, ArchiCAD หรือ Solibri ได้ไหม?</h3><p>ไฟล์ที่ส่งออกเป็น IFC ในสคีมาเดียวกับไฟล์ที่เปิด (IFC2x3, IFC4 หรือ IFC4x3) เราแก้ไฟล์ตัวอย่าง hello-world.ifc แล้วเปิดใหม่ด้วย web-ifc ซึ่งเป็นไลบรารีที่โปรแกรมดูนี้ใช้ องค์ประกอบยังเหมือนเดิม และต่างกันเฉพาะบรรทัดที่แก้ เรายังไม่ได้ทดสอบใน Revit, ArchiCAD หรือ Solibri จึงควรเปิดผลลัพธ์ในโปรแกรมของคุณก่อนส่งมอบ และเก็บไฟล์ต้นฉบับไว้</p></div>
           <div><h3>โมเดลของฉันถูกอัปโหลดไปที่ไหนไหม?</h3><p>ไม่ การอ่าน แก้ไข และส่งออกเกิดขึ้นในเบราว์เซอร์ทั้งหมด ตรวจสอบได้ใน DevTools ว่าไม่มีคำขอใดส่งไฟล์ ใช้กับโครงการภายใต้ NDA ได้ และทำงานออฟไลน์ได้หลังโหลดแล้ว</p></div>
           <div><h3>ตรวจสอบโมเดลหลังแก้ไขได้ไหม?</h3><p>ได้ แอปเดียวกันตรวจไฟล์ด้วยกฎคุณภาพ 45 ข้อและให้ Health Score 0–100 จึงเห็นคะแนนเพิ่มขึ้นหลังแก้ไข</p></div>
         </div>

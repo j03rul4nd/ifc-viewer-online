@@ -23,7 +23,7 @@ import { runSliced, type SliceOptions } from './render-scheduler'
 /** How far the occlusion reaches over the ground, metres. */
 export const CONTACT_RADIUS_M = 3
 /** Darkness right at the wall, 0–1. */
-export const CONTACT_ALPHA = 0.44
+export const CONTACT_ALPHA = 0.38
 /** Beyond this from the anchor the haze and the pixel size hide it. */
 export const CONTACT_REACH_M = 520
 /** Longest piece of wall between two ground samples, metres. */

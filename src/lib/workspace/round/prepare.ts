@@ -29,7 +29,7 @@ import { empty, hasOf, lacks } from '../keep/state'
 import { changeProjects, dropIssues, getFindings, keepFile, keptFile, loadProjects, putIssues } from '../projects/store'
 import { compareVersions, type Comparison, type RoundSide } from './compute'
 import { allIds, hasHoles, isCutShort, readFacts } from './facts'
-import { proposeIntake } from './intake'
+import { chainDiscipline, chainFor, disciplineOf, proposeIntake } from './intake'
 import { autoReopen, carryDecisions, decide, markDone } from './issues'
 import { dropKnownIds, getKnownIds, getMemory, getRound, getSnapshot, putRound, putSnapshot, recalled, withMemory } from './store'
 import type { CompareFailure, FileFacts, IntakeProposal, Round, RoundTimings } from './types'
@@ -250,7 +250,7 @@ async function unkeep(id: string | undefined, hadFolder: boolean): Promise<void>
 
 export interface PrepareInput {
   opened: Opened
-  to: { projectId: string; stream: string; discipline?: string } | { newProject: ProjectInput; discipline?: string }
+  to: { projectId: string; stream: string; discipline?: string; /** The project had nothing when its place was decided, and nobody chose it by hand. */ blank?: true } | { newProject: ProjectInput; discipline?: string }
   by: string
   /** When the file was dropped: Date.now(). */
   droppedAt: number
@@ -271,7 +271,13 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
   const { opened, by, signal, onStep } = o, { file, bytes, sha256, facts } = opened, timings: RoundTimings = { total: 0, read: opened.readMs }
   const timed = async <T>(k: Exclude<keyof RoundTimings, 'total'>, f: () => Promise<T> | T): Promise<T> => { const t = performance.now(); try { return await f() } finally { timings[k] = Math.round((timings[k] ?? 0) + performance.now() - t) } }
   const check = (): void => { if (signal?.aborted) throw stopped() }
-  const isNew = 'newProject' in o.to, stream = 'stream' in o.to ? o.to.stream : ''
+  const isNew = 'newProject' in o.to; let stream = 'stream' in o.to ? o.to.stream : ''
+  /** Another tab put another discipline first in the empty project: what was to be its own model is not a version of that one. */
+  const placeIn = (p: Project): string => {
+    if (!('blank' in o.to) || !o.to.blank || !p.deliveries.length) return stream
+    const mine = disciplineOf(facts), own = chainDiscipline(p); if (mine === 'X' || own === 'X') return stream
+    return (stream === '' && own !== mine) || (stream === mine && own === mine) ? chainFor(p, mine, file.name).stream : stream
+  }
   // Since the drop, and not since now: the other tab may end while this one is being asked where it goes.
   const started = new Date(o.droppedAt > 1e12 ? o.droppedAt : performance.timeOrigin + o.droppedAt).toISOString()
   const input: ProjectInput | null = 'newProject' in o.to ? { ...o.to.newProject, discipline: o.to.newProject.discipline || (o.to.discipline === 'X' ? '' : o.to.discipline) } : null
@@ -310,7 +316,7 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
   check()
 
   // 2. Compared, kept and saved. Again when another tab added a version meanwhile.
-  const found = [...res.issues, ...(res.requirements ?? [])], checked = { ...res.file, ...(stream ? { stream } : {}), ...(facts.projectGid ? { gid: facts.projectGid } : {}), ...(facts.discipline ? { trade: facts.discipline } : {}) }
+  const found = [...res.issues, ...(res.requirements ?? [])], checkedAs = () => ({ ...res.file, ...(stream ? { stream } : {}), ...(facts.projectGid ? { gid: facts.projectGid } : {}), ...(facts.discipline ? { trade: facts.discipline } : {}) })
   const line = (at: string, p: Project): { who: string; name?: string; at: string } => {
     const l = lineParts(stream), first = l?.kind === 'part' ? inStream(p, l.base).slice(-1)[0] : undefined
     // "INT", next to the "FAC" that was there: the word that tells the two names apart.
@@ -321,7 +327,8 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
   for (;;) {
     const p = current(), at = new Date().toISOString()
     if (!p) return undo({ ok: false, why: 'gone' })
-    const last = beforeNext(p, stream)
+    stream = placeIn(p)
+    const checked = checkedAs(), last = beforeNext(p, stream)
     if (last?.id !== before?.delivery.id) before = last ? await timed('before', () => sideBefore(p, last, stream, signal, (n) => onStep?.('before', n))) : null
     onStep?.('compare', 0)
     await breathe()
@@ -354,7 +361,7 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
       if (input) { const [next, made] = createProject(l, input); if (!made) return l; list = next; id = made.id }
       const now = list.find((x) => x.id === id)
       if (!now) { answer = { ok: false, why: 'gone' }; return l }
-      if (beforeNext(now, stream)?.id !== before?.delivery.id) { answer = 'again'; return l }
+      if (placeIn(now) !== stream || beforeNext(now, stream)?.id !== before?.delivery.id) { answer = 'again'; return l }
       const [next, d] = addDelivery(startLine(list, id, stream, line(at, now)), id, { ...checked, id: plan.id, fileId }, before ? { added: many('new'), fixed: many('fixed') } : null, at)
       if (!d) return l
       delivery = d; home = next.find((x) => x.id === id)!

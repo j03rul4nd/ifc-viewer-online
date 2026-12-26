@@ -103,6 +103,15 @@ describe('createGroundResolver · water', () => {
     expect(r.resolve(0, 0).groundM).toBeCloseTo(-1.4, 9)
   })
 
+  it('gives a mountain river its own level, not the sea\'s', () => {
+    // Ordino: a service road's bridge over the Valira del Nord read 0 m at
+    // 1 280 m of altitude, and the street behind it climbed 73 m out of the ground.
+    const river = createGroundResolver({ rawSample: flatAt(1274), mToN: M_TO_N, waterAt: () => true, waterLevelM: () => 1271.5 })
+    expect(river.resolve(0, 0)).toMatchObject({ groundM: 1271.5, verdict: 'water' })
+    const unknown = createGroundResolver({ rawSample: flatAt(1274), mToN: M_TO_N, waterAt: () => true, waterLevelM: () => null })
+    expect(unknown.groundM(0, 0)).toBe(1274)
+  })
+
   it('leaves dry land alone', () => {
     const r = createGroundResolver({
       rawSample: flatAt(3), mToN: M_TO_N, waterAt: () => false,

@@ -16,4 +16,8 @@ describe('the name of a version', () => {
   it('tells apart two models of one discipline and one version', () => {
     expect(p.deliveries.slice(1, 5).map((d) => versionName(trFor('es'), p, d))).toEqual(['Arquitectura · FAC · v2', 'Arquitectura · INT · v2', 'Estructura · v2', 'Estructura · Opción B «madera» · B1'])
   })
+  it('one whose discipline nobody knows is called by its file, not a part of the first one', () => {
+    const q: Project = { ...p, lines: [], deliveries: [del('', 'v1', 'NAVE-IVO-ZZ-XX-M3-S-0001-P01.ifc'), del('~p2', 'v1', 'fachada utm.ifc')] }
+    expect([versionName(trFor('es'), q, q.deliveries[1]), chainText((t, v) => roundT('es', t, v), q, q.deliveries[1])]).toEqual(['fachada utm · v1', 'fachada utm'])
+  })
 })

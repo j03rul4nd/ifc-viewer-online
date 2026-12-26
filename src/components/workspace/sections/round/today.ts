@@ -21,6 +21,7 @@ import type { VersionRead } from './reads'
  * - `approval`: files that wait for this person to approve, publish or correct them.
  * - `wrong`: what a version says cannot be trusted until something is put right.
  * - `arrived`: a file in a watched folder that nobody has added yet.
+ * - `unsent`: issues given to somebody who does not know it yet. Before what is only one's own.
  * - `review`: a version with something to decide.
  * - `again`: somebody said it was done, and a later version still has it. They do not know: it goes away when they are told.
  * - `silent`: they were told a week ago or more, and have not said anything.
@@ -29,7 +30,7 @@ import type { VersionRead } from './reads'
  * - `backup`: the copy nobody has made.
  */
 export type Why = 'late' | 'today' | 'question' | 'again' | 'reply' | 'back' | 'half' | 'approval' | 'wrong' | 'arrived' | 'review' | 'unsent' | 'silent' | 'said' | 'compare' | 'backup'
-export const ORDER: readonly Why[] = ['late', 'today', 'question', 'again', 'reply', 'back', 'half', 'approval', 'wrong', 'arrived', 'review', 'unsent', 'silent', 'said', 'compare', 'backup']
+export const ORDER: readonly Why[] = ['late', 'today', 'question', 'again', 'reply', 'back', 'half', 'approval', 'wrong', 'arrived', 'unsent', 'review', 'silent', 'said', 'compare', 'backup']
 
 interface Base { id: string; why: Why; project?: Project }
 export type Wait = Base & (
@@ -54,6 +55,16 @@ export function asksOf(v: Pick<VersionRead, 'left'>): Asks {
   const out: Asks = { back: 0, due: 0, changed: 0, data: 0, causes: 0, close: 0, unknown: 0, unsure: 0 }
   for (const x of v.left) if (!x.done) out[x.group === 'new' ? (x.about === 'cause' ? 'causes' : 'data') : x.about === 'issue' ? x.group : x.group === 'back' ? 'due' : x.group === 'unknown' ? 'unsure' : x.group]++
   return out
+}
+/**
+ * What a project still asks for, each thing once: a clash between two disciplines is in the list of
+ * both, and deciding it in one settles it in the other. `twice`: how many of them are in more than one.
+ */
+export function togetherOf(l: ReadonlyArray<Pick<VersionRead, 'left'> & { d: { id: string } }>): { left: number; twice: number } {
+  const seen = new Map<string, number>(), done = new Set<string>()
+  for (const v of l) for (const x of v.left) { const k = x.about === 'cause' ? x.id : x.issue ? `issue:${x.issue.guid}` : `${v.d.id}|${x.id}`; if (x.done) done.add(k); else seen.set(k, (seen.get(k) ?? 0) + 1) }
+  const left = [...seen].filter(([k]) => !done.has(k))
+  return { left: left.length, twice: left.filter(([, n]) => n > 1).length }
 }
 /** What a person has decided in this version, of all it asked. Put off is not decided. */
 export function decidedOf(v: Pick<VersionRead, 'left'>): { decided: number; of: number; later: number } {
@@ -144,7 +155,7 @@ export function waiting(o: TodayInput): Wait[] {
     const p = home.get(i.projectId ?? ''), at = givenAt(i) || i.created
     if (!p || !o.copied || !isOpen(i) || !i.assignee.trim() || personKey(i.assignee) === personKey(o.me ?? '') || !loose(i) || written.includes(i) || isOverdue(i, o.day) || i.due === o.day || saidBy(i, i.assignee)) return false
     const had = o.copied(p, i.assignee)
-    return had ? at > had : (!!i.origin || !!i.clash) && at >= (p.deliveries.reduce((m, d) => (d.at > m ? d.at : m), '') || '9')
+    return had ? at > had : (!!i.origin || !!i.clash || !!i.lost?.length) && at >= (p.deliveries.reduce((m, d) => (d.at > m ? d.at : m), '') || '9')
   })
   for (const l of perProject(unsent, (i) => personKey(i.assignee))) out.push({ id: `unsent:${l[0].projectId}:${personKey(l[0].assignee)}`, why: 'unsent', project: home.get(l[0].projectId!), about: 'unsent', issues: l, who: l[0].assignee })
 
@@ -181,10 +192,12 @@ function together(list: Wait[]): Wait[] {
 const dueOf = (w: Wait): string => (w.about === 'issues' ? w.issues[0].due : w.about === 'check' ? w.due : w.about === 'step' ? w.step.due : '') || '9999'
 const errors = (w: Wait): number => (w.about === 'version' ? w.read.left.filter((x) => !x.done && x.severity === 'error').length : 0)
 const depth = (w: Wait): number => (w.about === 'version' ? w.read.deepest?.m ?? 0 : 0)
+/** The whole model is somewhere else: it is known before anything of it is decided. */
+const shifted = (w: Wait): boolean => w.about === 'version' && !!w.read.moved
 const since = (w: Wait): string => (w.about === 'version' ? w.read.d.at : '')
-/** By reason. Then, what is late the longest; versions, the ones with errors, then the ones with the deepest clash and then the newest. The rest as it came. */
+/** By reason. Then, what is late the longest; versions, the ones that moved whole, the ones with errors, then the ones with the deepest clash and then the newest. The rest as it came. */
 export const byOrder = (a: Wait, b: Wait): number =>
-  ORDER.indexOf(a.why) - ORDER.indexOf(b.why) || dueOf(a).localeCompare(dueOf(b)) || Number(errors(b) > 0) - Number(errors(a) > 0) || depth(b) - depth(a) || since(b).localeCompare(since(a))
+  ORDER.indexOf(a.why) - ORDER.indexOf(b.why) || dueOf(a).localeCompare(dueOf(b)) || Number(shifted(b)) - Number(shifted(a)) || Number(errors(b) > 0) - Number(errors(a) > 0) || depth(b) - depth(a) || since(b).localeCompare(since(a))
 
 /** What was looked at to say that nothing waits, and what nobody can answer for. */
 export interface Checked {

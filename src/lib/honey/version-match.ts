@@ -71,6 +71,13 @@ export function guidOverlap(base: readonly string[] | undefined, head: readonly 
   return hit / b.size
 }
 
+/** Too few to give a share, and still enough to see that they have (nearly) nothing in common. */
+function apart(base: readonly string[] | undefined, head: readonly string[] | undefined): boolean {
+  if (!base || !head || guidOverlap(base, head) !== null) return false
+  const a = new Set(base), b = new Set(head)
+  return a.size >= 4 && b.size >= 4 && [...b].filter((g) => a.has(g)).length / Math.min(a.size, b.size) < GUID_OVERLAP_MIN
+}
+
 /** Match one candidate pair; `base` is the model already loaded, `head` the new one. */
 export function matchPair(base: VersionCandidate, head: VersionCandidate): VersionMatch | null {
   if (base.id === head.id) return null
@@ -83,7 +90,9 @@ export function matchPair(base: VersionCandidate, head: VersionCandidate): Versi
   const sameStem = sa.length >= 3 && sa === sb
   if (sameStem && fileNamesDiffer(base.fileName, head.fileName)) return out('fileName')
   const pa = normalizeProjectName(base.projectName), pb = normalizeProjectName(head.projectName)
-  if (pa && pa === pb && !vetoed) return out('projectName')
+  // The files of one small building share the name of the project and nothing else:
+  // with few GlobalIds a share is noise, but none in common is not another version.
+  if (pa && pa === pb && !vetoed && !apart(base.guids, head.guids)) return out('projectName')
   return null
 }
 
@@ -119,18 +128,24 @@ export function bannerProjectName(base: VersionCandidate, head: VersionCandidate
   return prettyStem(base.fileName) || prettyStem(head.fileName) || base.fileName.replace(/^.*[\\/]/, '')
 }
 
-/** GlobalIds from a spatial tree, depth-first, capped. */
-export function sampleGuids(nodes: ReadonlyArray<{ globalId?: string; children?: ReadonlyArray<unknown> }> | null | undefined, cap = 500): string[] {
-  const out: string[] = []
-  const walk = (list: ReadonlyArray<{ globalId?: string; children?: ReadonlyArray<unknown> }>): void => {
+interface GuidNode { globalId?: string; children?: ReadonlyArray<unknown>; containedElements?: ReadonlyArray<{ globalId?: string }> }
+/**
+ * GlobalIds of the elements in a spatial tree, depth-first, capped. The project, the
+ * building and its storeys are the same in every discipline of one building, so they
+ * say nothing: they only go when the tree has no elements.
+ */
+export function sampleGuids(nodes: ReadonlyArray<GuidNode> | null | undefined, cap = 500): string[] {
+  const places: string[] = [], elements: string[] = []
+  const walk = (list: ReadonlyArray<GuidNode>): void => {
     for (const n of list) {
-      if (out.length >= cap) return
-      if (n.globalId) out.push(n.globalId)
-      if (n.children?.length) walk(n.children as ReadonlyArray<{ globalId?: string; children?: ReadonlyArray<unknown> }>)
+      if (elements.length >= cap) return
+      if (n.globalId && places.length < cap) places.push(n.globalId)
+      for (const e of n.containedElements ?? []) { if (elements.length >= cap) return; if (e.globalId) elements.push(e.globalId) }
+      if (n.children?.length) walk(n.children as ReadonlyArray<GuidNode>)
     }
   }
   if (nodes) walk(nodes)
-  return out
+  return elements.length ? elements : places
 }
 
 // Surface for offers rendered deep in the compare workspace, set by App with

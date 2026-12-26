@@ -85,6 +85,8 @@ export async function importBcf(file: File, opts: { append?: boolean } = {}): Pr
 export function issuesToBcfTopics(
   issues: ValidationIssue[],
   snapshotBase64?: string,
+  /** Words the validator's English message in the reader's language. */
+  describe: (message: string) => string = (m) => m,
 ): BcfTopic[] {
   return issues.map((issue) => {
     const vpGuid = crypto.randomUUID()
@@ -93,7 +95,7 @@ export function issuesToBcfTopics(
     return {
       guid:            issue.id,
       title:           `[${issue.ruleId}] ${issue.elementName}`,
-      description:     issue.message,
+      description:     describe(issue.message),
       status:          'Open',
       topicType:       issue.severity === 'error' ? 'Error' : issue.severity === 'warning' ? 'Warning' : 'Info',
       priority:        issue.severity === 'error' ? 'High' : 'Normal',

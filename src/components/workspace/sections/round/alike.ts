@@ -5,23 +5,34 @@
 
 import { shapeSummary } from '../../../../lib/compare/shape-summary'
 import { shortName } from './review/say'
-import { groupsOf, lookAtChange, lookAtItem, type Look } from './view'
+import { groupsOf, isBuilt, lookAtChange, lookAtItem, partsOf, type Look } from './view'
 import type { Round, RoundChange, RoundElement, RoundItem, RoundState } from '../../../../lib/workspace/round/types'
 
-/** The longest first; what is alone keeps the order it had. */
-export function bundles<T>(rows: readonly T[], key: (x: T) => string): T[][] {
+/** What a file needs and nobody builds: a hole comes with its door, a port with its pipe. In a list it goes after what is built. */
+const HELPER = /^IFC(OPENING\w*|VIRTUALELEMENT|GRID\w*|ANNOTATION|DISTRIBUTIONPORT|PORT|PROJECT|SITE|BUILDING|BUILDINGSTOREY|FACILITY|FACILITYPART|ZONE|GROUP|SYSTEM|DISTRIBUTIONSYSTEM)$/i
+export const isHelper = (el: Pick<RoundElement, 'c'> | null | undefined): boolean => !!el && HELPER.test(el.c)
+
+/** What is built first, and of it the longest first; what is alone keeps the order it had. */
+export function bundles<T>(rows: readonly T[], key: (x: T) => string, last: (x: T) => boolean = () => false): T[][] {
   const by = new Map<string, T[]>()
   for (const x of rows) { const k = key(x), b = by.get(k); if (b) b.push(x); else by.set(k, [x]) }
-  return [...by.values()].sort((a, b) => b.length - a.length)
+  return [...by.values()].sort((a, b) => Number(last(a[0])) - Number(last(b[0])) || b.length - a.length)
 }
 /** The other thing that is known of its shape or its place, when the sentence is about something else. */
+/** The other sides that are not as long as they were: a wall that grew three times thicker, and not only longer. */
+function otherSides(c: RoundChange): Array<RoundChange['summary']> {
+  const { sizeBefore: a, sizeAfter: b } = c.delta ?? {}; if (!a || !b || !c.kinds.includes('reshaped')) return []
+  const by = [0, 1, 2].map((k) => Math.abs(b[k] - a[k])), told = by.indexOf(Math.max(...by)), mm = (m: number): number => Math.round(m * 1000)
+  return [0, 1, 2].flatMap((k): Array<RoundChange['summary']> => (k === told || mm(a[k]) === mm(b[k]) ? [] : [k === 2 ? { key: 'height_mm', params: { before: mm(a[k]), after: mm(b[k]) } } : { key: 'size_mm', params: { before: mm(a[k]), after: mm(b[k]), axis: 'xyz'[k] } }]))
+}
 export function alsoOf(c: RoundChange): Array<RoundChange['summary']> {
   const d = c.delta, shaped = !!d && c.kind !== 'reshaped' && c.kinds.includes('reshaped')
   if (!d || c.kind === 'added' || c.kind === 'removed') return []
-  return [...(shaped ? [shapeSummary(d)] : []), ...(c.kind !== 'moved' && c.kinds.includes('moved') && d.move ? [d.rotationDeg != null ? { key: 'rotated_deg', params: { deg: d.rotationDeg, mm: Math.round((d.moveDistance ?? 0) * 1000), dir: d.direction ?? '' } } : { key: 'moved_mm', params: { mm: Math.round((d.moveDistance ?? 0) * 1000), dir: d.direction ?? '' } }] : [])]
+  return [...(shaped ? [shapeSummary(d)] : []), ...otherSides(c), ...(c.kind !== 'moved' && c.kinds.includes('moved') && d.move ? [d.rotationDeg != null ? { key: 'rotated_deg', params: { deg: d.rotationDeg, mm: Math.round((d.moveDistance ?? 0) * 1000), dir: d.direction ?? '' } } : { key: 'moved_mm', params: { mm: Math.round((d.moveDistance ?? 0) * 1000), dir: d.direction ?? '' } }] : [])]
 }
 const elKey = (el: RoundElement): string => `${shortName(el.n)}|${el.c}|${el.storey ?? ''}`
 const saidKey = (c: RoundChange): string => (c.kind === 'added' || c.kind === 'removed' ? '' : JSON.stringify([c.summary, !!c.delta?.sizeAfter, ...alsoOf(c)]))
+export const helperChange = (c: RoundChange): boolean => isHelper(c.el)
 export const alikeChange = (c: RoundChange): string => `${elKey(c.el)}|${saidKey(c)}`
 /** `change`: what happened to the element, which its row also says. */
 export const alikeItem = (i: RoundItem, change?: RoundChange): string =>
@@ -42,6 +53,7 @@ export function firstProblem(round: Pick<Round, 'items' | 'model'>, state: Round
   return null
 }
 export function firstChange(round: Pick<Round, 'model'>, kinds: readonly string[]): Look | null {
-  for (const k of kinds) for (const b of bundles(round.model.changes.filter((c) => c.kind === k), alikeChange)) { const l = lookAtAll(b, canSeeChange); if (l) return l }
+  const all = round.model.changes, lists = partsOf(round) ? [all.filter(isBuilt), all.filter((c) => !isBuilt(c))] : [all]
+  for (const list of lists) for (const k of kinds) for (const b of bundles(list.filter((c) => c.kind === k), alikeChange, helperChange)) { const l = lookAtAll(b, canSeeChange); if (l) return l }
   return null
 }

@@ -4,18 +4,21 @@
 // and the status bar: graphic scale + cursor coordinates, the two readouts
 // every GIS tool keeps on screen.
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatLatLon, scaleBar, type ScaleBar } from '../../lib/geo/basemap/map-readout'
 import { useGeoStore } from '../../stores/geoStore'
 import type { ContextHover, GeoSystemAPI } from '../../lib/geo/geo-system'
 import { useGeoCtl } from './useGeoController'
 import { MapAttribution } from './MapAttribution'
+import { useMapObjectStore } from '../../stores/mapObjectStore'
 
 export function MapOverlays() {
   const mapMode = useGeoStore((s) => s.mapMode)
   const attributions = useGeoStore((s) => s.attributions)
   const hover = useContextHover(mapMode === 'on')
+  // What is selected has its card: naming it again beside the pointer covers what is being looked at.
+  const pressed = useMapObjectStore((s) => (s.selection ?? s.hidden)?.info.name)
 
   if (mapMode !== 'on') return null
   return (
@@ -24,18 +27,31 @@ export function MapOverlays() {
       <MapAttribution attributions={attributions} />
 
       {/* What am I looking at? Follows the pointer, says only what OSM knows. */}
-      {hover && (
-        <div
-          className="absolute z-30 pointer-events-none px-2 py-1.5 rounded-[7px] max-w-[220px] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border-strong)] shadow-lg"
-          style={{ left: hover.x + 14, top: hover.y + 14 }}
-        >
-          {hover.name && (
-            <div className="text-[11.5px] font-medium text-[var(--text)] leading-snug truncate">{hover.name}</div>
-          )}
-          {hover.label && <div className="text-[10px] text-[var(--text-faint)] leading-snug">{hover.label}</div>}
-        </div>
-      )}
+      {hover && hover.name !== pressed && <HoverTip hover={hover} />}
     </>
+  )
+}
+
+/** Beside the pointer. The pointer is told in window pixels, and the view starts after the model tree and under the bar. */
+function HoverTip({ hover }: { hover: ContextHover }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current, over = el?.offsetParent?.getBoundingClientRect()
+    if (!el || !over) return
+    const x = hover.x - over.left + 14, y = hover.y - over.top + 14
+    el.style.left = `${Math.max(4, Math.min(x, over.width - el.offsetWidth - 4))}px`
+    el.style.top = `${y + el.offsetHeight > over.height ? y - el.offsetHeight - 28 : y}px`
+  }, [hover])
+  return (
+    <div
+      ref={ref}
+      className="absolute z-30 pointer-events-none px-2 py-1.5 rounded-[7px] max-w-[220px] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border-strong)] shadow-lg"
+    >
+      {hover.name && (
+        <div className="text-[11.5px] font-medium text-[var(--text)] leading-snug truncate">{hover.name}</div>
+      )}
+      {hover.label && <div className="text-[10px] text-[var(--text-faint)] leading-snug">{hover.label}</div>}
+    </div>
   )
 }
 

@@ -7,6 +7,8 @@ import { FIGURES } from './figures.mjs'
 import { openIfc, readElements } from './ifc-geometry.mjs'
 import captions from './captions.json'
 
+/** Pictures of a tool landing have their files and words there (scripts/seo/landing-pictures.test.ts). */
+const BLOG = FIGURES.filter((f: { landing?: unknown }) => !f.landing)
 const LANGS = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th']
 
 const figure = (slug: string) => FIGURES.find((f: { slug: string }) => f.slug === slug)
@@ -37,13 +39,14 @@ describe('explainer figures', () => {
   it('every figure has words, alt and caption in the ten languages', () => {
     for (const f of FIGURES) {
       expect(Object.keys(f.text).sort(), f.slug).toEqual([...LANGS].sort())
+      if (f.landing) continue
       const c = (captions as Record<string, { alt: Record<string, string>; caption: Record<string, string>; credit: string | null }>)[f.slug]
       for (const l of LANGS) { expect(c.alt[l], `${f.slug} ${l}`).toBeTruthy(); expect(c.caption[l], `${f.slug} ${l}`).toBeTruthy() }
       expect(!!c.credit, f.slug).toBe(!!f.credit)
     }
   })
 
-  it.each(FIGURES.map((f: { slug: string }) => f.slug))('%s has its files, each within 200 KB', (slug) => {
+  it.each(BLOG.map((f: { slug: string }) => f.slug))('%s has its files, each within 200 KB', (slug) => {
     for (const lang of LANGS) for (const ext of ['.jpg', '.webp', '-800.webp']) {
       const file = `public/blog/images/${slug}${lang === 'en' ? '' : `-${lang}`}${ext}`
       expect(existsSync(file), file).toBe(true)

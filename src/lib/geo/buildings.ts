@@ -290,6 +290,8 @@ function defaultHeightForType(type: string | undefined): number {
     case 'carport':
     case 'roof':
       return 3
+    case 'service':
+      return 4
     case 'house':
     case 'detached':
     case 'bungalow':

@@ -3,7 +3,7 @@
 import { streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { lineOf, lineParts, partName, tradeOf } from '../../../../lib/workspace/projects/lines'
 import type { PlanRow } from '../../../../lib/workspace/round/plan'
-import { chainDiscipline } from '../../../../lib/workspace/round/intake'
+import { chainDiscipline, strangerName } from '../../../../lib/workspace/round/intake'
 import type { IntakeCandidate, UnknownWhy } from '../../../../lib/workspace/round/types'
 import { wsLocale } from '../../i18n'
 import { fmtInt } from '../../ui'
@@ -11,11 +11,14 @@ import type { Line } from './session'
 import type { Rt } from './strings'
 
 const DISCIPLINE: Record<string, string> = { A: 'Architecture', S: 'Structure', M: 'Air conditioning', E: 'Electrical', P: 'Plumbing', F: 'Fire protection', C: 'Civil works', L: 'Landscape' }
+export const DISCIPLINES: readonly string[] = Object.keys(DISCIPLINE)
 /** '' when it is not known: better nothing than "Other". */
 export const disciplineText = (r: Rt, code: string): string => (DISCIPLINE[code] ? r(DISCIPLINE[code]) : '')
 /** The chain of a delivery: its code, or what its own chain is in the project. */
 export const chainText = (r: Rt, p: Project, d: Pick<Delivery, 'stream'>): string => {
-  const s = streamOf(d), trade = tradeOf(s), what = disciplineText(r, trade || chainDiscipline(p)) || (trade || p.discipline === 'X' ? '' : p.discipline)
+  const s = streamOf(d), trade = tradeOf(s), stranger = strangerName(p, s)
+  if (stranger) return stranger
+  const what = disciplineText(r, trade || chainDiscipline(p)) || (trade || p.discipline === 'X' ? '' : p.discipline)
   return [what, ...linesText(r, p, s)].filter(Boolean).join(' · ')
 }
 /** The same for a file that is not in yet. */
@@ -24,7 +27,7 @@ export const rowText = (r: Rt, x: Pick<PlanRow, 'stream' | 'discipline' | 'part'
 export function linesText(r: Rt, p: Project | undefined, stream: string): string[] {
   const l = lineParts(stream)
   if (!l) { const own = p && partName(p, stream); return own ? [own] : [] }
-  const name = p && lineOf(p, stream)?.name
+  const name = p && (l.kind === 'part' ? partName(p, stream) : lineOf(p, stream)?.name)
   // A part stands next to the first one of its discipline, not inside it: INT is not "FAC · INT".
   if (l.kind === 'part') return [name || r('Part {{n}}', { n: l.tag })]
   return [...linesText(r, p, l.base), [r('Option {{letter}}', { letter: l.tag }), name && `«${name}»`].filter(Boolean).join(' ')]
@@ -34,10 +37,12 @@ export const dayText = (iso: string): string => new Date(iso).toLocaleDateString
 /** The strongest reason, in plain words. */
 export function reasonText(r: Rt, c: IntakeCandidate, p: Project | undefined): string {
   const last = p?.deliveries.find((d) => d.id === c.afterId)?.label ?? ''
-  if (c.reasons.includes('same-elements')) return r('It has the same elements as {{label}}.', { label: last })
+  if (c.reasons.includes('copied')) return r('It has the elements of {{project}}, and its name and its project are others: it may be another building made from it.', { project: p?.name ?? '' })
+  if (c.reasons.includes('same-elements')) return r('It has the same elements as {{label}}.', { label: last || p?.name || '—' })
   if (c.reasons.includes('same-code')) return r('The file has the same code as the version before.')
   if (c.reasons.includes('same-project-id')) return r('The file says it is from the same project.')
   if (c.reasons.includes('similar-name')) return r('The names are alike.')
+  if (c.reasons.includes('nothing-shared')) return r('Nothing in this file says that it belongs to this project.')
   return r('It is the only project you have.')
 }
 

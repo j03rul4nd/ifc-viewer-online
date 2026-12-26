@@ -216,6 +216,7 @@
     "resolved": "Behoben",
     "introduced": "Neue Verstöße",
     "persistent": "Weiterhin verletzt",
+    "partial": "Nicht alle fehlerhaften Elemente sind bekannt für: {{specs}}. Behoben und neu zählen nur die sicheren Fälle; die Anzahlen unten sind vollständig.",
     "spec": "Spezifikation",
     "failedBefore": "Verstöße vorher",
     "failedAfter": "Verstöße nachher",

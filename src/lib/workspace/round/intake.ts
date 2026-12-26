@@ -45,6 +45,18 @@ function otherProject(fileName: string, p: Project): boolean {
   return !!mine && theirs.length > 0 && theirs.every((c) => !!c && c !== mine)
 }
 
+/**
+ * Another job: it carries its own IfcProject, none of the versions has it, and
+ * neither its name nor the one of its project shares a word with this one.
+ * What has no IfcProject to look at is not judged.
+ */
+function nothingShared(f: Pick<FileFacts, 'fileName' | 'projectGid' | 'projectName'>, p: Project): boolean {
+  if (!f.projectGid || !p.deliveries.length || !p.deliveries.every((d) => d.gid && d.gid !== f.projectGid)) return false
+  const words = (l: readonly string[]): Set<string> => new Set(l.flatMap((x) => withoutTrade(nameParts(x).words).toLowerCase().split(' ').filter((w) => w.length > 3)))
+  const mine = words([f.fileName, f.projectName]), theirs = words([p.name, ...p.deliveries.map((d) => d.fileName)])
+  return ![...mine].some((w) => theirs.has(w)) && !p.deliveries.some((d) => nameLikeness(f.fileName, d.fileName) > 0)
+}
+
 /** The words of a name, and apart the numbers that may tell two models apart. */
 function nameParts(fileName: string): { words: string; numbers: string } {
   const bare = fileStem(fileName).replace(DATES, ' ').split(/[-_\s.()[\]]+/).filter((t) => t && !SUFFIX(t)).join(' ')
@@ -87,12 +99,13 @@ export function suggestName(f: Pick<FileFacts, 'fileName' | 'projectName'>): str
 // ── Chains ────────────────────────────────────────────────────────────────────
 
 /** Short forms that detectDiscipline does not know. Read as "no discipline", a structure would go on top of the architecture. */
-const SHORT: ReadonlyArray<[RegExp, string]> = [[/^(est|estr|str)$/i, 'S'], [/^(ele|elc)$/i, 'E'], [/^(fon|san)$/i, 'P'], [/^mec$/i, 'M']]
+const SHORT: ReadonlyArray<[RegExp, string]> = [[/^(arc|arq)$/i, 'A'], [/^(est|estr|str)$/i, 'S'], [/^(ele|elc)$/i, 'E'], [/^(fon|san)$/i, 'P'], [/^mec$/i, 'M']]
 function declared(fileName: string): string {
   const d = detectDiscipline(fileName)
   if (d !== 'X') return d
-  // Not the first word: that one is the building.
-  for (const w of fileStem(fileName).split(/[-_.\s]+/).filter(Boolean).slice(1)) { for (const [re, x] of SHORT) if (re.test(w)) return x; const c = codeTrade(w); if (c) return c }
+  const all = fileStem(fileName).split(/[-_.\s]+/).filter(Boolean), dumb = (w: string): boolean => SUFFIX(w) || /^(?:ifc\w{0,4}|\d+)$/i.test(w)
+  // Not the first word: that one is the building. Unless the rest names none: arc_ifc4.
+  for (const w of all.length > 1 && all.slice(1).every(dumb) ? all : all.slice(1)) { for (const [re, x] of SHORT) if (re.test(w)) return x; const c = codeTrade(w); if (c) return c }
   return 'X'
 }
 
@@ -105,6 +118,12 @@ export function chainDiscipline(p: Project): string {
   for (const d of inStream(p, '')) { const c = disciplineOf({ fileName: d.fileName, discipline: d.trade }); n.set(c, (n.get(c) ?? 0) + 1) }
   const [a, b] = [...n].sort((x, y) => y[1] - x[1])
   return !a || (b && b[1] === a[1]) ? 'X' : a[0]
+}
+
+/** What a model is called when nobody knows its discipline and it is kept beside the first one of the project: its file, for it is not a part of that one. '' in any other case. */
+export function strangerName(p: Project, stream: string): string {
+  if (lineParts(stream)?.kind !== 'part' || tradeOf(stream) || p.lines?.some((l) => l.id === stream && l.name)) return ''
+  const its = inStream(p, stream); return its.length && its.every((x) => disciplineOf({ fileName: x.fileName, discipline: x.trade }) === 'X') && chainDiscipline(p) !== 'X' ? fileStem(its[its.length - 1].fileName) : ''
 }
 
 /** The chain a file of discipline `d` goes to in a project. With its name, two models of one discipline (FAC and INT) keep a chain each. */
@@ -129,11 +148,15 @@ function byTrade(p: Project, d: string): { stream: string; isNew: boolean } {
 
 // ── The proposal ──────────────────────────────────────────────────────────────
 
-const WEIGHT: Record<IntakeReason, number> = { 'same-elements': 60, 'same-code': 50, 'same-project-id': 40, 'similar-name': 20, 'only-project': 5 }
+const WEIGHT: Record<IntakeReason, number> = { 'same-elements': 60, 'same-code': 50, 'same-project-id': 40, 'similar-name': 20, 'only-project': 5, 'nothing-shared': 0, copied: 0 }
+/** That it is the only project, or that nothing points to it, does not say that it is that one. */
+export const points = (c: Pick<IntakeCandidate, 'reasons'>): boolean => c.reasons.some((r) => r !== 'only-project' && r !== 'nothing-shared')
+/** Where it would go has to be asked, and nobody is led to a yes. */
+export const strange = (c: Pick<IntakeCandidate, 'reasons'> | undefined): boolean => !!c && (c.reasons.includes('nothing-shared') || c.reasons.includes('copied'))
 /** Points between the first and the second to be sure. */
 const CLEAR = 20
 
-interface Found { c: IntakeCandidate; strong: boolean }
+interface Found { c: IntakeCandidate; strong: boolean; /** Its elements are there, and its name and its project say that it is another building. */ twinned?: true }
 
 /**
  * Where it goes and, when its name or the project gives a reason to doubt, what
@@ -183,6 +206,8 @@ function place(projects: readonly Project[], f: FileFacts, known?: ReadonlyMap<s
 
   const found: Found[] = []
   for (const p of active) {
+    // A house copied to make the next one keeps the identifiers of all its elements: they alone do not say that it is the same.
+    const copied = !!f.projectGid && p.deliveries.length > 0 && p.deliveries.every((d) => d.gid && d.gid !== f.projectGid) && (otherProject(f.fileName, p) || nothingShared(f, p))
     const make = (stream: string, isNew: boolean, reasons: IntakeReason[], factor = 1): IntakeCandidate => ({
       projectId: p.id, stream, newStream: isNew, label: nextLabel(p, stream), afterId: latestIn(p, stream)?.id ?? null,
       score: Math.round(reasons.reduce((n, r) => n + WEIGHT[r] * (r === 'similar-name' ? factor : 1), 0)), reasons,
@@ -195,6 +220,7 @@ function place(projects: readonly Project[], f: FileFacts, known?: ReadonlyMap<s
       const codes = chain.flatMap((d) => containerCode(d.fileName) ?? []), sameCode = !!code && codes.includes(code)
       // Another container of the same discipline (…-0002) is another model: this chain is not its place.
       const otherCode = !!code && codes.length > 0 && !sameCode
+      const stem = (c: string): string => c.replace(/\d+$/, ''), otherNumber = otherCode && codes.every((c) => stem(c) === stem(code!))
       const alike = Math.max(...chain.map((d) => nameLikeness(f.fileName, d.fileName)))
       const here = at.stream === stream && !at.isNew, gid = gidIn && here && (chain.some((d) => d.gid === f.projectGid) || chain.every((d) => !d.gid))
       const reasons: IntakeReason[] = []
@@ -207,9 +233,10 @@ function place(projects: readonly Project[], f: FileFacts, known?: ReadonlyMap<s
       const gidHolds = gid && !otherCode && (alike === 1 || (s !== null && s >= 0.05))
       const c = make(stream, false, reasons, alike)
       if (otherCode && !same) c.score = Math.round(c.score / 2)
-      // Its elements are here and its name says another model: one inside the other, or renamed. Asked.
+      // Its elements are here and its name says another model, or its number is another one: one inside the other, or renamed. Asked.
       const says = chain.every((d) => otherModel(d.fileName, f.fileName))
-      mine.push({ c, strong: (same && !says) || sameCode || (gidHolds && !says) })
+      if (same && copied && !sameCode) { c.score = Math.round(c.score / 2); c.reasons.push('copied'); mine.push({ c, strong: false, twinned: true }); continue }
+      mine.push({ c, strong: (same && !says && !otherNumber) || sameCode || (gidHolds && !says) })
     }
     // The same building, a discipline it did not have yet.
     if (at.isNew && !mine.some((m) => m.strong)) {
@@ -231,12 +258,12 @@ function place(projects: readonly Project[], f: FileFacts, known?: ReadonlyMap<s
     }
     // Named like the project itself, which has nothing yet.
     if (!p.deliveries.length && nameLikeness(f.fileName, p.name) >= 0.4) mine.push({ c: make('', false, ['similar-name']), strong: false })
-    if (!mine.length && active.length === 1 && !otherProject(f.fileName, p)) mine.push({ c: make(at.stream, at.isNew, ['only-project']), strong: false })
+    if (!mine.length && active.length === 1 && !otherProject(f.fileName, p)) mine.push({ c: make(at.stream, at.isNew, [nothingShared(f, p) ? 'nothing-shared' : 'only-project']), strong: false })
     found.push(...mine)
   }
 
   // The elements themselves, seen in one place, are worth more than a name and a project id in another.
-  const seen = (x: Found): boolean => x.c.reasons.includes('same-elements')
+  const seen = (x: Found): boolean => x.c.reasons.includes('same-elements') && !x.twinned
   if (found.some(seen)) for (const x of found) if (!seen(x) && !x.c.reasons.includes('same-code')) x.strong = false
   found.sort((a, b) => Number(seen(b)) - Number(seen(a)) || b.c.score - a.c.score)
   const newName = suggestName(f), [first, second] = found

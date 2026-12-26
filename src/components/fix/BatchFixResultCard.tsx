@@ -11,6 +11,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FixBatch, FixRun, FixRunErrorCode } from '../../stores/batchFixStore'
 import type { FixSummary } from '../../lib/fix/score-delta'
+import { partialText } from '../../lib/rule-cuts'
 import { fixHeaderChanged } from '../../lib/fix/fix-run'
 import { downloadBlob } from '../../lib/diffStore'
 import { trackExportClicked } from '../../lib/analytics'
@@ -250,6 +251,7 @@ export default function BatchFixResultCard({
         {t('batchFix.card.cleared', { count: summary.resolved })}
         {' · '}
         {t('batchFix.card.added', { count: summary.added })}
+        {summary.partial && ` · ${t('runDiff.partial', partialText(summary.partial))}`}
         {view.totalDiffs > batch.renamed && (
           <span className="text-[var(--text-faint)]"> · {t('batchFix.card.edits', { count: view.totalDiffs })}</span>
         )}

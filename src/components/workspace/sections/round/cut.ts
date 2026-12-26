@@ -15,8 +15,10 @@ export interface Coming { name: string; /** Milliseconds, of the drop. */ at: nu
 interface Tab { id: string; files: Coming[]; /** Reasons half written, by decision. */ why?: Record<string, string> }
 
 const ended = (l: Line): boolean => l.state === 'done' || l.state === 'failed'
+/** It is there already, and that is what was being said: closing on that loses nothing. */
+const known = (l: Line): boolean => l.state === 'asking' && l.opened?.proposal.kind === 'twin'
 /** Files on the way, and the lost ones that nobody has read about yet. A version that is made again has its place in the project already. */
-export const comingOf = (lines: readonly Line[]): Coming[] => lines.filter((l) => (!ended(l) || l.trouble === 'closed') && !l.make).map(({ name, at }) => ({ name, at }))
+export const comingOf = (lines: readonly Line[]): Coming[] => lines.filter((l) => ((!ended(l) && !known(l)) || l.trouble === 'closed') && !l.make).map(({ name, at }) => ({ name, at }))
 
 export interface Left { /** Nothing was saved of these. */ lost: Coming[]; /** These are versions already: only what came after may be missing. */ saved: Array<{ projectId: string; deliveryId: string; kept: boolean }> }
 export function leftOf(files: readonly Coming[], projects: readonly Project[]): Left {

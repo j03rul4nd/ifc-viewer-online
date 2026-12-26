@@ -10,11 +10,11 @@ import type { SignGlyph } from './entrance-style'
 import { STRIP_ASPECT, type Plates } from './entrance-plates'
 import type { P3, RGB, Solids } from './street-solids'
 
-export const STONE: RGB = [0.66, 0.64, 0.6], STEEL: RGB = [0.1, 0.115, 0.125], FRAME: RGB = [0.33, 0.35, 0.37]
+export const STONE: RGB = [0.418, 0.392, 0.342], STEEL: RGB = [0.1, 0.115, 0.125], FRAME: RGB = [0.33, 0.35, 0.37]
 export const DARK: RGB = [0.035, 0.04, 0.05], SIGN_BLUE: RGB = [0.02, 0.1, 0.36], SIGN_WHITE: RGB = [0.9, 0.92, 0.94]
 /** The band a plate is set in: the ground colour of the plate itself, so that no edge shows. */
 const BAND: RGB = [0.0045, 0.03, 0.185]
-const PANEL: RGB = [0.74, 0.75, 0.74], ROOF: RGB = [0.52, 0.54, 0.55], CEILING: RGB = [0.72, 0.72, 0.7]
+const PANEL: RGB = [0.531, 0.547, 0.531], ROOF: RGB = [0.253, 0.274, 0.285], CEILING: RGB = [0.502, 0.502, 0.473]
 const LAMP: RGB = [1, 0.95, 0.84], GLOW: RGB = [0.045, 0.037, 0.024]
 const PANE: RGB = [0.6, 0.75, 0.79], LEAF: RGB = [0.5, 0.52, 0.54]
 const TACTILE: RGB = [0.62, 0.5, 0.2]

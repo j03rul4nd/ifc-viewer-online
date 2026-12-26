@@ -344,8 +344,14 @@ function drawLabelTexture(c: ScreenLabelCandidate, dpr: number, family: string):
   }
   x += size.inkLeft
   g.textAlign = 'left'
-  g.lineWidth = halo * 2
+  // An edge that fades out: firm against the letters, faint where it ends. One stroke
+  // at full strength drew a sausage round every name.
   g.strokeStyle = l.halo
+  g.globalAlpha = 0.42
+  g.lineWidth = halo * 2
+  g.strokeText(text, x, hCss / 2)
+  g.globalAlpha = 1
+  g.lineWidth = halo * 1.15
   g.strokeText(text, x, hCss / 2)
   g.fillStyle = typeof l.color === 'string' ? l.color : l.color(c.props)
   g.fillText(text, x, hCss / 2)

@@ -59,7 +59,7 @@ const NO_MARKS: Marks = new Map()
 const compared = (p: Project, d: Delivery): boolean => { const b = previous(p, d.id); return !!b && !d.recount && (d.newIssues > 0 || d.fixedIssues > 0 || d.total === b.total) }
 
 export function NewProject({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
-  const tx = useTx(), j = useJ()
+  const tx = useTx(), j = useJ(), round = useRoundOn()
   const [f, setF] = useState<FormState>(blankForm)
   const [failed, setFailed] = useState(false)
   const create = (): void => {
@@ -71,7 +71,8 @@ export function NewProject({ onClose, onCreated }: { onClose: () => void; onCrea
   return (
     <Dialog title={tx('New project')} onClose={onClose} footer={<><Quiet onClick={onClose}>{tx('Cancel')}</Quiet><Primary disabled={f.name.trim().length < 2} onClick={create}>{j('Create project')}</Primary></>}>
       {failed && <p role="alert" className="mb-3 text-[12.5px] text-[var(--danger)]">{j('Not saved: this browser has no storage left. Delete an old project or free some space.')}</p>}
-      <ProjectForm value={f} onChange={setF} />
+      {/* Enter in a field creates it. In the one with a list, it chooses from the list. */}
+      <div onKeyDown={round ? (e) => { if (e.key !== 'Enter' || e.nativeEvent.isComposing || !(e.target as HTMLElement).matches('input:not([list]):not([type=file]):not([role=combobox])') || f.name.trim().length < 2) return; e.preventDefault(); create() } : undefined}><ProjectForm value={f} onChange={setF} /></div>
     </Dialog>
   )
 }

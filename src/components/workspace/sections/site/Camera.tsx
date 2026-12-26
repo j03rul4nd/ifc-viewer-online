@@ -56,8 +56,9 @@ export default function Camera({ ghost, onShot, onClose }: { ghost: string | nul
     const f = [...(box.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input') ?? [])], i = f.indexOf(document.activeElement as HTMLElement)
     if (f.length && (i < 0 || (e.shiftKey ? i === 0 : i === f.length - 1))) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus() }
   }
+  // theme-allow-color: the camera is a black screen in both themes
   const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
-  return (
+  return ( // theme-allow-color: the camera is a black screen in both themes
     <div ref={box} role="dialog" aria-modal="true" aria-label={ghost ? t('Repeat the photo') : t('Take a photo')} tabIndex={-1} onKeyDown={onKey} data-testid="site-camera" className="fixed inset-0 z-50 bg-black text-white flex flex-col outline-none">
       <div className="flex items-center justify-between gap-3 pl-4 pr-1 pt-[env(safe-area-inset-top)]">
         <p role="status" className="min-w-0 text-[14px]">{taken > 0 && !ghost ? many('{{n}} photo kept/{{n}} photos kept', taken) : ghost ? t('Frame it like the one of before') : ''}</p>
@@ -70,8 +71,11 @@ export default function Camera({ ghost, onShot, onClose }: { ghost: string | nul
         </>}
       </div>
       {!failed && <div className="px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-3">
+        {/* theme-allow-color: the camera is a black screen */}
         {ghost && <label className="w-full max-w-[320px] flex items-center gap-3 text-[14px]"><span className="shrink-0">{t('The one of before')}</span><input type="range" min={0} max={100} value={through} onChange={(e) => setThrough(Number(e.target.value))} className="flex-1 h-11 accent-white" /></label>}
+        {/* theme-allow-color: the camera is a black screen */}
         <button type="button" disabled={!ready || busy} onClick={() => void shoot()} aria-label={t('Take a photo')} className={`w-[72px] h-[72px] rounded-full border-4 border-white p-1 disabled:opacity-40 ${ring}`}><span className="block w-full h-full rounded-full bg-white" /></button>
+        {/* theme-allow-color: the camera is a black screen */}
         <p className="text-[13.5px] text-white/80">{place ? t('With the place, give or take {{m}}', { m: metres(place.errorM, lang) }) : t('Without the place: only the hour')}</p>
       </div>}
     </div>

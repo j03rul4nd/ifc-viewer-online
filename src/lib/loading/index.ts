@@ -235,6 +235,7 @@ export function getLoadManager(): LoadManager {
       : shouldRefuseConvert(sizeBytes),
     warmUrl: (url) => { void import('./prebuilt-frags').then((m) => m.warmPrebuiltForUrl(url)) },
     prebuilt: (fingerprint, signal) => import('./prebuilt-frags').then((m) => m.findPrebuiltFragments(fingerprint, signal)),
+    prebuiltUndrawn: (fingerprint) => import('./prebuilt-frags').then((m) => m.findPrebuiltUndrawn(fingerprint)),
     // The policy knows the device budget: a job whose estimated peak is over
     // 60 % of it converts alone.
     estimate: (sizeBytes) => policy.estimate(sizeBytes),

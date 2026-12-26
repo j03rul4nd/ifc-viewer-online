@@ -27,6 +27,11 @@ export function endsOf(pair: string): [PairEnd, PairEnd] | null {
   const two = cut(pair)?.map((e) => { const k = e.indexOf('|'); return read(e.slice(0, k), e.slice(k + 1)) })
   return two ? [two[0], two[1]] : null
 }
+/** The pair with the models of one discipline called as another: the version went there. */
+export function renamed(pair: string, from: string, to: string): string {
+  const two = cut(pair)?.map((e) => (e.startsWith(`${from}|`) ? `${to}|${e.slice(from.length + 1)}` : e))
+  return two ? joined(two[0], two[1]) : pair
+}
 export const streamsOf = (pairs: readonly string[]): string[] => [...new Set(pairs.flatMap((p) => endsOf(p)?.map((e) => e.stream) ?? []))].sort()
 /** GlobalIds of one discipline, once each. */
 export const idsIn = (pairs: readonly string[], stream: string): string[] => [...new Set(pairs.flatMap((p) => endsOf(p)?.filter((e) => e.stream === stream && e.g).map((e) => e.g) ?? []))]

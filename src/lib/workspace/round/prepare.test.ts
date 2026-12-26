@@ -170,6 +170,13 @@ describe('two tabs', () => {
     expect(v3.round.fromId).toBe(v2.delivery.id)
     expect(rowsOf('ifc-workspace-cde', 'blobs').size).toBe(3)
   })
+  it('another discipline arrives first from another tab to the empty project: this one is not a version of it', async () => {
+    const { createProject } = await import('../projects/model'), [list, p] = createProject([], { name: 'Hall', check: CHECK }); m.changeProjects(() => list); const to = { projectId: p!.id, stream: '', blank: true as const }
+    const rs = (await Promise.all([dropOn(A, 'NAVE-ARQ-P01.ifc', to), dropOn(B, 'NAVE-FON-P01.ifc', to)])).map(ok), l = m.loadProjects()[0].deliveries
+    expect(l.map((d) => d.label)).toEqual(['v1', 'v1']); expect(new Set(l.map((d) => d.stream ?? '')).size).toBe(2); expect(rs.every((r) => !r.round.fromId)).toBe(true)
+    // Of the same discipline, or put there by a person, it is what was said.
+    const two = ok(await dropOn(text('F3', 'b'), 'NAVE-FON-P02.ifc', { projectId: p!.id, stream: '' })); expect(two.delivery.stream ?? '').toBe('')
+  })
   it('the project is deleted meanwhile', async () => {
     const one = ok(await dropOn(A, 'hall_v1.ifc'))
     const r = await dropOn(B, 'hall_v2.ifc', { projectId: one.projectId, stream: '' }, { onStep: (s) => { if (s === 'compare') m.changeProjects(() => []) } })

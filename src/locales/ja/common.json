@@ -114,6 +114,7 @@
       "moveAlwaysHeight": "上昇／下降",
       "moveArrows": "カメラを移動（シーン選択時）",
       "mapTurn": "地図を回転・傾斜",
+      "inspectMap": "地図の中央にあるものを調べる。続けて押すと次へ（Shift で前へ）",
       "lookHere": "移動せずに見回す",
       "lookMode": "見回しモードの切り替え",
       "lookBehind": "後ろを見る",

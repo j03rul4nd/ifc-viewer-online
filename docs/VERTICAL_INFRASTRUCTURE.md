@@ -366,6 +366,41 @@ from length and headroom when they say nothing. That is then `estimated`.
 `streetBridgeZ(vertical, nx, ny)` answers with the level of the deck; street furniture and
 the walking camera ask it.
 
+### Viaducts: what a deck is built of (2026-12)
+
+Everything a bridge carries that is not street goes through the solver, and is drawn in two
+passes. `deckBay` lays the slab, its cornice and its edge quad by quad with the road. What is
+under it cannot be drawn like that: a beam does not stop where OSM cuts a way. So
+`bridge-decks.ts` first joins the ways of one deck end to end (`planDecksSteps`), and gives
+each stretch in the air one form, one depth and one row of piers.
+
+| Step | Where |
+|---|---|
+| Which form: box girder, slab, precast beams, steel plate girder, masonry arches, light footbridge (`deckKind`); arch, truss, cable-stayed, suspension (`bridgeForm`, `greatSpans`) | `bridge-form.ts`, `bridge-decks.ts` |
+| Where piers stand and how deep the beam is (`placeSupports`, `beamDepthM`) | `deck-supports.ts` |
+| Beams, piers, bearings, abutments, joints | `bridge-viaduct.ts` |
+| Arches, trusses, towers and cables | `bridge-spans.ts` |
+| Barriers of the deck: cast barrier on motorways, steel rail on service roads, railing in town (`DeckEdge`, `deckEdgeOf`) | `road-structures.ts`, `bridge-scene.ts` |
+| Medians, steel rails, gantries, lamps along motorways | `road-furniture-motorway.ts` |
+
+Rules worth keeping:
+
+* **The tags win; without them the form is an estimate and says so** (`estimated`). Almost no
+  viaduct in OSM has `bridge:structure`: the guess goes by span, height, class and width.
+* **An old truss with less than 7 m under it stands over the road** (`through`): two bent
+  trusses with the traffic between them, not a girder that would be in the water.
+* **A great span needs a tag.** No arch, truss, tower or cable is ever guessed for a viaduct.
+* **Two decks on one mapped bridge are told apart by the layer of the outline.** If one runs
+  under the other it hangs from the arch of the upper one, and has no arch or pier there.
+* **A pier never stands on a road, a track or a lane below.** It moves along the deck, then
+  changes its form, and if there is no room the span gets longer and the beam deeper.
+* **The furniture says only what the map says.** Gantries need `destination` or `turn:lanes`
+  and their panels are blank. Lamps need `lit=yes`. Barriers are estimated.
+* **An underside is lit by the ground.** The concrete material gives back part of the light
+  that falls beside the bridge (`FROM_BELOW`); without that every soffit is black at noon.
+
+All of it is for `quality: 'detailed'`. `simple` keeps the plain slab.
+
 ---
 
 ## The waterfront
@@ -473,6 +508,40 @@ from one picture, built once a scene, and what is drawn over it has its own modu
   hulls (`port-shapes.ts`), Showcase the authored ones.
 - **Reeds** (`lake-banks.ts`) along the natural banks of lakes and rivers and over wetlands, by
   what the map has behind the shore. Presentation, like the shrubs under the trees.
+
+## Power, industry, dams, walls (2026-12)
+
+What a project stands beside and is neither a building nor street furniture. `infra-tags` reads
+the tags, `infra-features` makes one feature of kind `furniture` with `style.infra`, and
+`infra-layer` builds each kind in slices, under the same switch as the furniture.
+
+| Module | Draws | From the map | Usual for its type, never measured |
+|---|---|---|---|
+| `power-lines`, `power-towers`, `power-wire` | Supports at the line's own points, conductors hung as catenaries from arm to arm, strain strings at corners | place, joins, voltage, cables, design, height when tagged | untagged height, spacing of the wires, sag |
+| `power-yard` | Substations: double busbar, bays, gantries, transformers | outline, voltage, transformers when mapped | the bays and every height |
+| `wind-turbine` | Tower, nacelle, twisted blades | place, hub, rotor, power | untagged size, the way it faces |
+| `solar-field` | Rows of tables on the slope | outline | rows, tilt |
+| `industrial-tanks`, `industrial-works`, `bund-mesh` | Tanks with floating roof, cone or dome; chimneys, masts, pipelines; the dykes round the tanks | outline or point | roof type, how full, untagged height |
+| `dam-plan`, `dam-mesh` | Crest, downstream face, toe | outline; crest, foot and lake from the relief and the water | the profile between them |
+| `wall-plan`, `wall-mesh`, `wall-material` | Walls, fences, hedges by material; retaining walls | line, material, height when tagged | untagged height |
+
+**Nobody may read a clearance off a guess.** Each group carries `userData.estimated` in words and
+a list by OSM id (`supports`, `turbines`, `works`, `walls`, `dams`) with `estimated: true|false`.
+Conductors always hang an estimated amount, even between towers of a tagged height.
+
+A pole whose line nobody mapped stands without wires: which poles are joined is not in the data.
+
+An untagged tower is raised, up to 1.6 times its class, until its wires clear the ground and the
+roofs under them, as the real one had to.
+
+**The ground.** A raster smears a dam and a retaining wall over tens of metres. `underDams` holds
+the ground inside the body of the dam. `heldGround` gives a retaining wall its step back, only
+where the relief already shows one of half a metre or more, and before the streets are graded: a
+wall never tilts the asphalt at its foot. On the flat map there is no dam and a retaining wall is
+a low one.
+
+Not drawn: conveyors, locks, weirs, the powerhouse and spillways of a dam, trackers of solar
+farms, cooling towers mapped as a point.
 
 ## Landmarks are allowed to be specific. The engine is not.
 
@@ -594,6 +663,7 @@ rather than only *that* it is wrong.
 | `road-alignment.test.ts`, `deck-merge.test.ts` | Curves of fast roads; one sheet per merge, no barrier inside a lane, levels without a step, on two real interchanges |
 | `road-context.test.ts`, `relief-cut.test.ts` | Sunk roads followed as one road over the real elevation: an untagged cutting, a trench the survey already shows, a covered road shown as a pit; what is left alone |
 | `street-bridges.test.ts` | Which bridges are part of the street, their level and form; a river bridge and a tram bridge from real OSM data |
+| `bridge-decks.test.ts` | Form of real bridges (Porto, Rotterdam, Paris, two interchanges), piers clear of what passes below, faces outward, triangle budget |
 | `terrain-integration.test.ts` | Every layer against one shared surface, under exaggeration |
 | `coastline.test.ts` | The sea, from a directed shore: which side is water, bays, split ways, dangling shorelines |
 | `station-levels.test.ts`, `station-yard.test.ts` | Depths of real stations (King's Cross, Sants), what joins what, tracks and their clearances; hall mouths and buffer stops |

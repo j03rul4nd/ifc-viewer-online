@@ -80,7 +80,7 @@
     },
     {
       "title": "Georeferenced 3D map mode",
-      "body": "Place your IFC on a real-world map with street, satellite and 3D terrain basemaps. Reads IfcMapConversion / IfcSite georeferencing automatically, or position the model by hand — all rendered inside the same 3D scene, no API key, no data leaving the browser.",
+      "body": "Place your IFC on a real-world map with street, satellite and 3D terrain basemaps. Reads IfcMapConversion / IfcSite georeferencing automatically, or position the model by hand — all rendered inside the same 3D scene, no API key, and the map does not upload your model.",
       "tip": "Real-world basemaps · 3D terrain · IfcMapConversion"
     },
     {

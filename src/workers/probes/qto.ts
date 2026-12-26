@@ -10,8 +10,8 @@ import {
   IFCRELDEFINESBYPROPERTIES, IFCELEMENTQUANTITY, IFCRELASSOCIATESMATERIAL, IFCMATERIAL,
   IFCEXTRUDEDAREASOLID, IFCRECTANGLEPROFILEDEF, IFCISHAPEPROFILEDEF, IFCLSHAPEPROFILEDEF, IFCUSHAPEPROFILEDEF,
   IFCTSHAPEPROFILEDEF, IFCRECTANGLEHOLLOWPROFILEDEF, IFCCIRCLEHOLLOWPROFILEDEF, IFCBOOLEANCLIPPINGRESULT, IFCBOOLEANRESULT,
-  IFCPROJECT, IFCSIUNIT, IFCCONVERSIONBASEDUNIT, IFCMEASUREWITHUNIT,
 } from 'web-ifc'
+import { line, readDeclaredUnits, val } from '../ifc-units'
 import { PROBE_LEAN_LIMIT, type ProbeOptions } from './options'
 
 export type QtoClass = 'IfcWall' | 'IfcSlab' | 'IfcBeam' | 'IfcColumn' | 'IfcMember' | 'IfcPlate'
@@ -65,65 +65,19 @@ const CLASS_OF: Record<number, QtoClass> = {
 
 export const STEEL_MATERIAL = /steel|acero|acier|stahl|acciaio|a[cç]o\b|staal|\bS\s?(235|275|355|420|450|460|690)\b/i
 
-const PREFIX: Record<string, number> = {
-  EXA: 1e18, PETA: 1e15, TERA: 1e12, GIGA: 1e9, MEGA: 1e6, KILO: 1e3, HECTO: 1e2, DECA: 1e1,
-  DECI: 1e-1, CENTI: 1e-2, MILLI: 1e-3, MICRO: 1e-6, NANO: 1e-9, PICO: 1e-12,
-}
-
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyLine = any
-
-const val = (x: AnyLine): AnyLine => (x && typeof x === 'object' && 'value' in x ? x.value : x)
-
-function line(api: IfcAPI, modelId: number, id: number | undefined | null): AnyLine {
-  if (!id) return null
-  try { return api.GetLine(modelId, id, false) } catch { return null }
-}
-
-/** SI factor of one named unit (IfcSIUnit or a conversion-based one), or null. */
-function unitFactor(api: IfcAPI, modelId: number, u: AnyLine, depth = 0): number | null {
-  if (!u || depth > 3) return null
-  if (u.type === IFCSIUNIT) {
-    const p = val(u.Prefix)
-    const f = p ? PREFIX[String(p)] ?? 1 : 1
-    const kind = String(val(u.UnitType))
-    const power = kind === 'AREAUNIT' ? 2 : kind === 'VOLUMEUNIT' ? 3 : 1
-    // The SI base of mass is the kilogram, written GRAM with prefix KILO.
-    const base = String(val(u.Name)) === 'GRAM' ? 1e-3 : 1
-    return Math.pow(f, power) * base
-  }
-  if (u.type === IFCCONVERSIONBASEDUNIT) {
-    const mwu = line(api, modelId, val(u.ConversionFactor))
-    if (!mwu || mwu.type !== IFCMEASUREWITHUNIT) return null
-    const n = Number(val(val(mwu.ValueComponent)))
-    const inner = unitFactor(api, modelId, line(api, modelId, val(mwu.UnitComponent)), depth + 1)
-    return Number.isFinite(n) && inner !== null ? n * inner : null
-  }
-  return null
-}
 
 /**
  * The project's length/area/volume/mass units as SI factors. A unit the file
  * does not declare (or we cannot read) is SI base: m², m³, kg.
  */
 export function readProjectUnits(api: IfcAPI, modelId: number): ProjectUnitFactors {
-  const out: ProjectUnitFactors = { length: 1, area: 1, volume: 1, mass: 1 }
-  const projects = api.GetLineIDsWithType(modelId, IFCPROJECT)
-  if (projects.size() === 0) return out
-  const project = line(api, modelId, projects.get(0))
-  const assignment = line(api, modelId, val(project?.UnitsInContext))
-  for (const ref of assignment?.Units ?? []) {
-    const u = line(api, modelId, val(ref))
-    if (!u) continue
-    const kind = String(val(u.UnitType))
-    const f = unitFactor(api, modelId, u)
-    if (f === null || !(f > 0)) continue
-    if (kind === 'LENGTHUNIT') out.length = f
-    else if (kind === 'AREAUNIT') out.area = f
-    else if (kind === 'VOLUMEUNIT') out.volume = f
-    else if (kind === 'MASSUNIT') out.mass = f
+  const d = readDeclaredUnits(api, modelId)
+  return {
+    length: d.LENGTHUNIT?.factor ?? 1, area: d.AREAUNIT?.factor ?? 1,
+    volume: d.VOLUMEUNIT?.factor ?? 1, mass: d.MASSUNIT?.factor ?? 1,
   }
-  return out
 }
 
 /** First extrusion of the body (through boolean clippings), or null. */

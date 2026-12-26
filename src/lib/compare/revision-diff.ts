@@ -15,7 +15,7 @@
 
 import { quantityDeltas } from './quantity-deltas'
 import type {
-  ChangeCategory, DiffCounts, FieldChange, ModelSnapshot, Scalar, SnapElement,
+  ChangeCategory, DiffCounts, FieldChange, GeoFingerprint, ModelSnapshot, Scalar, SnapElement,
 } from './types'
 import { CHANGE_CATEGORIES } from './types'
 import { diffElement, diffSnapshotSets } from './model-diff'
@@ -192,6 +192,22 @@ interface Classified {
   noise: boolean
 }
 
+/**
+ * How far the piece itself went. `c` is where its drawing starts, and a wall that
+ * is drawn from its middle instead of from its end has another one without having
+ * moved. The same box: from its corner. Turned: from the centre of its volume.
+ */
+function travel(b: GeoFingerprint, h: GeoFingerprint, rotated: boolean, tolerance: number): Vec3 {
+  if (!b.m || !h.m) return sub(h.c, b.c)
+  if (!rotated && b.s && h.s && b.s.every((v, k) => Math.abs(v - h.s![k]) <= tolerance)) return sub(h.m, b.m)
+  if (rotated && b.w && h.w) { const m = sub(h.m, b.m), w = sub(h.w, b.w); return [m[0] + w[0], m[1] + w[1], m[2] + w[2]] }
+  return sub(h.c, b.c)
+}
+
+/** The same box in the same place, with its volume in the same place of it. */
+const sameBody = (b: GeoFingerprint, h: GeoFingerprint, shift: Vec3 | null, o: Required<RevisionOptions>): boolean =>
+  !!b.m && !!h.m && !!b.s && !!h.s && !!b.w && !!h.w && Math.hypot(...sub(sub(h.m, b.m), shift ?? [0, 0, 0])) <= o.moveTolerance && Math.hypot(...sub(h.w, b.w)) <= o.moveTolerance && b.s.every((v, k) => Math.abs(v - h.s![k]) <= o.sizeTolerance)
+
 function classifyPair(
   b: LocatedElement, h: LocatedElement, o: Required<RevisionOptions>, shift: Vec3 | null,
   fileMoved: boolean, geometryCompared: boolean, ctx: { baseSide: Side; headSide: Side; schema: { base: string | null; head: string | null }; renamed: Map<string, string>; /** Of the length unit, when the files have two. */ times: number | null },
@@ -235,10 +251,11 @@ function classifyPair(
   let noise = false
   const bg = b.el.geo, hg = h.el.geo
   if (geometryCompared && bg && hg) {
-    const d = sub(sub(hg.c, bg.c), shift ?? [0, 0, 0])
-    const dist = Math.hypot(d[0], d[1], d[2])
     const rot = planRotationDeg(bg.x, hg.x)
-    const rotated = rot != null && Math.abs(rot) > o.angleTolerance
+    // A round or square post drawn with its axes turned is where it was. Half a turn is another thing: a door opens to the other side.
+    const rotated = rot != null && Math.abs(rot) > o.angleTolerance && !(o.inside && Math.abs(Math.abs(rot) - 180) > o.angleTolerance && sameBody(bg, hg, shift, o))
+    const d = sub(o.inside ? travel(bg, hg, rotated, o.sizeTolerance) : sub(hg.c, bg.c), shift ?? [0, 0, 0])
+    const dist = Math.hypot(d[0], d[1], d[2])
     const moved = dist > o.moveTolerance || rotated
     let reshaped: boolean, within = false
     if (bg.s && hg.s && bg.v != null && hg.v != null) {
@@ -371,6 +388,22 @@ export function diffRevisions(
     for (let i = poolB.length - 1; i >= 0; i--) if (used.has(poolB[i])) poolB.splice(i, 1)
     for (let i = poolH.length - 1; i >= 0; i--) if (used.has(poolH[i])) poolH.splice(i, 1)
     pairs.push(...found)
+  }
+  // The holes of a wall that was written again with another GlobalId: as many and with the same names, they are the ones it had.
+  if (o.openings) {
+    const mapped = new Map(pairs.flatMap((p) => (p.base.length === 1 && p.head.length === 1 && p.base[0].el.globalId && p.head[0].el.globalId ? [[p.base[0].el.globalId, p.head[0].el.globalId] as const] : [])))
+    const byHost = (l: LocatedElement[], side: Side, to?: Map<string, string>): Map<string, LocatedElement[]> => {
+      const out = new Map<string, LocatedElement[]>()
+      for (const x of l) { const k = OPENING.test(x.el.ifcClass) && !x.el.geo ? parentKeys(x, side, to).join('|') : ''; if (k) out.set(k, [...(out.get(k) ?? []), x]) }
+      return out
+    }
+    const was = byHost(poolB, bs, mapped), is = byHost(poolH, hs), used = new Set<LocatedElement>(), name = (x: LocatedElement): string => `${x.el.ifcClass.toUpperCase()}|${x.el.name ?? ''}`
+    for (const [k, l] of was) {
+      const now = [...(is.get(k) ?? [])].sort((a, b) => (name(a) < name(b) ? -1 : 1)), then = [...l].sort((a, b) => (name(a) < name(b) ? -1 : 1))
+      if (now.length !== then.length || then.some((x, i) => name(x) !== name(now[i]))) continue
+      then.forEach((x, i) => { pairs.push({ base: [x], head: [now[i]], method: 'tag', confidence: 0.9 }); used.add(x).add(now[i]) })
+    }
+    for (const pool of [poolB, poolH]) for (let i = pool.length - 1; i >= 0; i--) if (used.has(pool[i])) pool.splice(i, 1)
   }
   // Spatial elements that lost their GlobalId stay outside the classification
   // pool on purpose: a renamed storey is reported, a re-created one is not an "add".

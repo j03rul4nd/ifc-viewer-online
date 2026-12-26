@@ -45,6 +45,7 @@ export function* sceneStreetBridgeSteps(features: ReadonlyArray<OsmFeature>, opt
   const ways: BridgeWay[] = [], outlines: BridgeOutline[] = []
   for (const f of features) {
     if (!f.ring || f.ring.length < 2) continue
+    if (f.style.bridge?.support) continue
     if (f.kind === 'bridge' && f.widthM === undefined) { outlines.push({ id: f.id, ring: local(f.ring), layer: 1, form: f.style.bridge }); continue }
     if ((f.kind !== 'road' && f.kind !== 'rail') || !f.vertical || f.widthM === undefined || f.style.accessKind || f.style.crossing) continue
     ways.push({

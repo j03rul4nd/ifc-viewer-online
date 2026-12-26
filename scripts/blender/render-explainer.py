@@ -49,6 +49,8 @@ def material(name, spec):
     if spec.get('glow'):
         bsdf.inputs['Emission Color'].default_value = linear(spec['color'])
         bsdf.inputs['Emission Strength'].default_value = spec['glow']
+    if spec.get('alpha'):
+        bsdf.inputs['Alpha'].default_value = spec['alpha']
     if spec.get('bevel'):
         # Shading only: catches light on edges, the mesh stays as it is.
         b = nodes.new('ShaderNodeBevel')

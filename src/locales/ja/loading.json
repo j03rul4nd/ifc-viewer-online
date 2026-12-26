@@ -385,5 +385,21 @@
     "running": "{{fileName}} を 3D なしで検証中…",
     "done": "{{fileName}} を 3D なしで検証しました。Health Score と問題はパネルにあります。",
     "failed": "{{fileName}} は検証もできませんでした：{{reason}}"
+  },
+  "undrawn": {
+    "line": "{{total}}：{{parts}}",
+    "separator": "、",
+    "total_one": "{{count}} 個の要素に見える形状がありません",
+    "total_other": "{{count}} 個の要素に見える形状がありません",
+    "unsupported_one": "ビューアが対応していないもの {{count}} 個",
+    "unsupported_other": "ビューアが対応していないもの {{count}} 個",
+    "misplaced_one": "位置を読み取れないもの {{count}} 個",
+    "misplaced_other": "位置を読み取れないもの {{count}} 個",
+    "unsupportedTitle": "ビューアが対応していない形状",
+    "misplacedTitle": "ビューアが位置を読み取れないため、表示していません",
+    "reveal": "モデルツリーで選択",
+    "show": "一覧を見る",
+    "more_one": "ほか {{count}} 個",
+    "more_other": "ほか {{count}} 個"
   }
 }

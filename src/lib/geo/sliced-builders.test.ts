@@ -23,8 +23,9 @@ import { buildBuildingsGeometry, buildBuildingsGeometrySliced } from './building
 import { barcelonaFabric, barcelonaFacadeAt } from './barcelona-fabric'
 import {
   buildPlacedSignalLayer, buildPlacedSignalLayerSliced, buildFurnitureLayer,
-  buildFurnitureLayerSliced, buildBarrierLayer, buildBarrierLayerSliced,
+  buildFurnitureLayerSliced,
 } from './street-furniture'
+import { buildWallLayer, buildWallLayerSliced } from './wall-mesh'
 import { buildRoadNetwork, roadNetworkSteps, type NetworkWay } from './road-network'
 import { runToEnd } from './steps'
 import type { SliceOptions } from './render-scheduler'
@@ -272,7 +273,7 @@ describe('the street furniture, sliced', () => {
         ? [buildPlacedSignalLayer, buildPlacedSignalLayerSliced] as const
         : kind === 'furniture'
           ? [buildFurnitureLayer, buildFurnitureLayerSliced] as const
-          : [buildBarrierLayer, buildBarrierLayerSliced] as const
+          : [buildWallLayer, buildWallLayerSliced] as const
       const run = await bothWays(() => sync(s.features, opts), (slice) => sliced(s.features, opts, slice))
       expect(run.sync, kind).not.toBeNull()
       expect(snapshot(run.sliced!.object), kind).toEqual(snapshot(run.sync!.object))

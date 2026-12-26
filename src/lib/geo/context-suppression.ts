@@ -22,6 +22,7 @@
 //
 // PURE: polygons and features in, a predicate out. No scene, no THREE materials.
 
+import { ringTester } from './pond-carve'
 import * as THREE from 'three'
 import type { FeatureKind, OsmFeature, LatLonPoint } from './osm-features'
 
@@ -484,6 +485,8 @@ export function explainSuppression(
     const centre = polygonCentre(poly)
     return {
       poly, minX, minY, maxX, maxY,
+      // A long model's plan has thousands of corners: walked whole for every vertex, it held the page 16 s.
+      holds: ringTester(poly),
       area: polygonArea(poly),
       centre,
       // The clip window for the overlap test, hulled once and held about the
@@ -509,7 +512,7 @@ export function explainSuppression(
         if (f.mouths!.some((m) => at.some((p) => Math.hypot(p.x - m.x, p.y - m.y) <= reach))) return { why: 'mouth', modelId: f.modelId }
       }
       // Its shaft would come down through the roof of the hall the model draws, unbroken there.
-      for (const f of prepared) if (f.noRoads && at.some((p) => pointInPolygon(p, f.poly))) return { why: 'mouth', modelId: f.modelId }
+      for (const f of prepared) if (f.noRoads && at.some((p) => f.holds(p.x, p.y))) return { why: 'mouth', modelId: f.modelId }
     }
     const clashes = clashesAt(feature)
     // Projected once, and only when it comes near a model: a district has a
@@ -525,7 +528,7 @@ export function explainSuppression(
       if (feature.point) {
         const p = project(feature.point)
         if (p.x < f.minX || p.x > f.maxX || p.y < f.minY || p.y > f.maxY) continue
-        if (pointInPolygon(p, f.poly)) return { why: access ? 'mouth' : 'inside', modelId: f.modelId }
+        if (f.holds(p.x, p.y)) return { why: access ? 'mouth' : 'inside', modelId: f.modelId }
         continue
       }
 
@@ -548,7 +551,7 @@ export function explainSuppression(
         if (p.x > rMaxX) rMaxX = p.x
         if (p.y > rMaxY) rMaxY = p.y
         if (p.x < f.minX || p.x > f.maxX || p.y < f.minY || p.y > f.maxY) continue
-        if (pointInPolygon(p, f.poly)) inside++
+        if (f.holds(p.x, p.y)) inside++
       }
       // A building several times the model's height is not the model, however
       // much of it stands in the model's plan — see DWARFED_SHARE.
@@ -570,7 +573,7 @@ export function explainSuppression(
       // Not for a parapet or a stair hut: that is nobody's plot.
       if (feature.kind === 'building' && isAddedFootprint(feature.id) && projected.length >= 3 && !(f.level && (f.riseM ?? 0) < 3.5)) {
         if (inside > 0) return same
-        if (f.poly.some((v) => pointInPolygon(v, projected))) return same
+        if (f.poly.some((v) => v.x >= rMinX && v.x <= rMaxX && v.y >= rMinY && v.y <= rMaxY && pointInPolygon(v, projected))) return same
       }
 
       // Both remaining directions need the areas, and both refuse to touch a

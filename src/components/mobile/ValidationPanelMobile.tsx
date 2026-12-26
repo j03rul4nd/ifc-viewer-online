@@ -34,6 +34,7 @@ import { toast } from '../../stores/toastStore'
 import { trackFixFirstClicked } from '../../lib/analytics'
 import { benchmarkReady, type BenchStats } from '../../lib/benchmark'
 import type { ValidationDiff } from '../../lib/validation-diff'
+import { partialText } from '../../lib/rule-cuts'
 import ValidationExportModal, { type ExportModelEntry } from '../ValidationExportModal'
 import * as Icons from '../Icons'
 import { MobileSheet } from './MobileSheet'
@@ -365,6 +366,7 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
                   onDismiss={() => setRunDiffDismissed(true)}
                 >
                   {t('runDiff.summary', { resolved: runDiff.resolved, added: runDiff.added })}
+                  {runDiff.partial ? ` · ${t('runDiff.partial', partialText(runDiff.partial))}` : ''}
                   {runDiff.scoreDelta !== 0 ? ` · ${t('runDiff.scoreDelta', { delta: `${runDiff.scoreDelta > 0 ? '+' : ''}${runDiff.scoreDelta}` })}` : ''}
                 </Strip>
               )}

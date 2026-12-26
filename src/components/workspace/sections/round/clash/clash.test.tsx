@@ -9,11 +9,13 @@ import type { Delivery, Project } from '../../../../../lib/workspace/projects/mo
 import { LANGS } from '../../projects/strings'
 import type { IssueProposal } from '../../../../../lib/workspace/round/types'
 import { sortProposals } from '../view'
-import { clashSaid } from './issue-words'
+import { clashSaid, heldText } from './issue-words'
 import { CLASH_TAB, clashTabT, listText } from './strings'
 import { MOST, readDue, toResume, toSearch } from './alone'
 import { createClashes, jobOfNow, runOfNow, type ClashEngine, type Job } from './session'
-import { canCreate, elementsOf, issuesOf, leftOut, originOf, staleOf, verdictOf } from './view'
+import { createClashIssues } from './create'
+import { elementsOf, issuesOf, leftOut, originOf, someOf, staleOf, verdictOf } from './view'
+import { causeText, clashT } from '../viewer/clash-strings'
 
 const side = (stream: string, label = 'v1'): ClashSide => ({ deliveryId: `${stream}-${label}`, stream, label, fileName: `${stream}.ifc` })
 const el = (d: number, g: string): ClashElement => ({ d, g, n: `n${g}`, c: 'IFCBEAM' })
@@ -43,28 +45,50 @@ describe('what the number means', () => {
   })
 })
 
+// The list of issues of this browser, without a browser.
+const kept = vi.hoisted(() => ({ l: [] as unknown[] }))
+vi.mock('../../../../../lib/workspace/issues/store', async (real) => ({ ...await real<object>(), changeIssues: async (f: (l: unknown[], next: () => number) => { issues: unknown[] }) => { kept.l = f(kept.l, () => kept.l.length + 1).issues; return true } }))
+
 describe('the issue of a cause', () => {
+  /** Which issue has how many, and how many nobody has. */
+  const say = (r: ClashRun, l: Issue[], id: string): [string, number] => { const h = issuesOf(r, l).get(id)!; return [h.by.map((x) => `#${x.issue.n} ${x.n}/${h.of}`).join(', '), h.rest.length] }
   it('is found again by its clashes when the cause has changed', () => {
     const r = run(), i = about(r, 0)
     expect(i.elements.map((e) => e.g)).toEqual(['a', 'x', 'y'])
-    expect([...issuesOf(r, [i])]).toEqual([['c1', i]])
+    expect([...issuesOf(r, [i])]).toEqual([['c1', { by: [{ issue: i, n: 2 }], of: 2, rest: [] }], ['c2', { by: [], of: 1, rest: [2] }]])
     // The next version: the sides in another order, one of the two clashes solved, another id.
     const next = run({ sides: [side('M'), side('S', 'v2')], clashes: [{ a: el(0, 'y'), b: el(1, 'a'), kind: 'hard', at: [0, 0, 0] }], causes: [cause('other', [0])] })
-    expect(issuesOf(next, [i]).get('other')?.n).toBe(12)
-    expect(issuesOf({ ...r, projectId: 'q' }, [i]).size).toBe(0)
-    // One that was there among many new ones is not that issue.
+    expect(say(next, [i], 'other')).toEqual(['#12 1/1', 0])
+    expect(say({ ...r, projectId: 'q' }, [i], 'c1')).toEqual(['', 2])
+    // One that was there among many new ones: the issue has that one, and the others are nobody's.
     const many = run({ clashes: pairs([['a', 'x'], ['k', 'l'], ['m', 'n']]), causes: [cause('big', [0, 1, 2])] })
-    expect(issuesOf(many, [i]).size).toBe(0)
+    expect(say(many, [i], 'big')).toEqual(['#12 1/3', 2])
+  })
+  it('the same wall with other pipes in another version: that issue is not about them, whatever the group is called', () => {
+    const i = about(run(), 0), next = run({ clashes: pairs([['a', 'p11'], ['a', 'p12']]), causes: [cause('c1', [0, 1])] })
+    expect(say(next, [i], 'c1')).toEqual(['', 2])
+  })
+  it('nine, and an issue has two of them: it says so, and the other seven can be given to somebody', async () => {
+    const r = run({ clashes: pairs([...'abcdefghi'].map((x) => [x, 'w'])), total: 9, causes: [{ ...cause('c9', [0, 1, 2, 3, 4, 5, 6, 7, 8]), params: { n: 9 } }] })
+    const i = { ...about({ ...r, causes: [cause('c9', [0, 1])] }, 0), n: 7 }, h = issuesOf(r, [i]).get('c9')!
+    expect([say(r, [i], 'c9'), h.rest]).toEqual([['#7 2/9', 7], [2, 3, 4, 5, 6, 7, 8]])
+    expect(heldText((t, v) => clashTabT('es', t, v), i, h.by[0].n, h.of)).toBe('La incidencia #7 tiene 2 de estos 9')
+    const rest = someOf(r, r.causes[0], h.rest), make = (x: ClashCause) => createClashIssues(r, [{ cause: x, title: 't', description: '' }], 'Ana', 'me')
+    expect(causeText(rest, r, clashT('es')).title).toContain('7 veces'); expect(rest.show).toBe(2)
+    kept.l = [i]
+    expect((await make(rest))!.made[0].clash!.pairs).toHaveLength(7)
+    // Again, or from a tab that still shows the nine: they are somebody's already.
+    const again = await make(r.causes[0]); expect([again!.made, again!.had.length]).toEqual([[], 1])
+    expect(say(r, kept.l as Issue[], 'c9')).toEqual(['#7 2/9, #2 7/9', 0])
   })
   it('is found again when a version has other ids', () => {
     const i = about(run(), 0), next = run({ clashes: pairs([['a2', 'x'], ['a2', 'y']]), causes: [cause('other', [0, 1])] })
-    expect(issuesOf(next, [i]).size).toBe(0)
-    expect(issuesOf({ ...next, renamed: { a: 'a2' } }, [i]).get('other')?.n).toBe(12)
+    expect(say(next, [i], 'other')).toEqual(['', 2])
+    expect(say({ ...next, renamed: { a: 'a2' } }, [i], 'other')).toEqual(['#12 2/2', 0])
   })
   it('a closed one lets another be made, and an open one goes first', () => {
     const r = run(), closed = about(r, 0, { status: 'closed', n: 20 }), open = about(r, 0, { n: 3 })
-    expect(issuesOf(r, [closed, open]).get('c1')?.n).toBe(3)
-    expect([canCreate(undefined), canCreate(closed), canCreate(open), canCreate({ ...open, status: 'resolved' })]).toEqual([true, true, false, false])
+    expect(say(r, [closed, open], 'c1')).toEqual(['#3 2/2', 0]); expect(say(r, [closed], 'c1')).toEqual(['#20 2/2', 2]); expect(say(r, [{ ...open, status: 'resolved' }], 'c1')).toEqual(['#3 2/2', 0])
   })
   it('survives being stored, and a damaged one loses only that', () => {
     const i = about(run(), 0)
@@ -190,6 +214,11 @@ describe('one search for all the disciplines that came together', () => {
     // Of other versions it is not of now, and its own old one still says what it was done with.
     expect(runOfNow(all, get({ 'S-v1': old, 'M-v1': null }))).toBe(old)
     expect(runOfNow(['S-v1', 'M-v1', 'A-v1'], get({ 'S-v1': null, 'M-v1': shared, 'A-v1': null }))).toBeNull()
+  })
+  it('the same versions with a model in another place: it is of before, and it is there to say so', () => {
+    const placed = run({ id: 'M-v1', seats: [{ ok: true, say: 'fits', p: { dx: 1, dy: 0, dz: 0, turnDeg: 12, pivot: [0, 0] } }, { ok: true, say: 'fits' }] } as unknown as Partial<ClashRun>)
+    expect(runOfNow(all, get({ 'S-v1': null, 'M-v1': placed }))).toBe(placed)
+    expect(staleOf(placed, [side('S'), side('M')])).toEqual([{ why: 'placed', now: side('S') }])
   })
   it('is not "nobody has looked" while it is still being read', () => { expect(runOfNow(all, get({ 'S-v1': null }))).toBeUndefined() })
   it('is seen going on from each of them', () => {

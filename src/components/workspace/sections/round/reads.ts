@@ -11,12 +11,17 @@ import { withFindings } from '../../../../lib/workspace/projects/store'
 import { useIssues } from '../../../../lib/workspace/issues/store'
 import { previous, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { upToDate } from '../../../../lib/workspace/round-clash/follow'
-import type { ClashRun } from '../../../../lib/workspace/round-clash/types'
+import type { ClashRun, ClashSide } from '../../../../lib/workspace/round-clash/types'
 import { isOtherModel, isStale } from '../../../../lib/workspace/round/stale'
 import type { RoundCounts } from '../../../../lib/workspace/round/types'
 import { useAgainEnded } from './again'
 import { leftToDecide, type Deepest, type Left } from './asks'
+import type { Affected } from '../../../../lib/workspace/round-affected/types'
+import { isSiteOn } from '../../../../lib/evidence/flag'
+import { ANY_PLACE, usePlacesTurn } from '../../../../lib/evidence/rows'
+import { lostOnly } from './clash/affected'
 import { useClashesFound } from './clash/session'
+import { isOut, loosePairs, outWith } from '../../../../lib/workspace/round-clash/place'
 import { useLines } from './session'
 import { isFirst, newest } from './view'
 
@@ -34,9 +39,15 @@ export interface VersionRead {
    */
   state: 'first' | 'ready' | 'stale' | 'other' | 'none' | 'lost' | 'unread'
   counts: RoundCounts | null
+  /** Metres that the whole model has moved since the version before. */
+  moved?: number
   left: Left[]
   /** Of what is left, when it has clashes that were measured. */
   deepest?: Deepest
+  /** Clashes of this version that were not in the one before. Absent: they were not compared, or of some nobody can tell. */
+  fresh?: number
+  /** What it took from the others without crossing them: nobody is asked about it, so it is said (./clash/affected). */
+  lost?: { run: ClashRun; a: Affected }
   /** What was looked at to say so. Null when its figures mean nothing. */
   checked: Checked | null
   /** Issues a round speaks about: nobody else has to say them again. */
@@ -50,11 +61,13 @@ export function readVersion(project: Project, d: Delivery, kept: ReviewInput | n
   if (kept === 'unread') return { ...base, state: 'unread' }
   if (kept === 'lost') return { ...base, state: 'lost' }
   if (!kept) return { ...base, state: previous(project, d.id) ? 'none' : 'first' }
-  const round = upToDate(kept.round, project)
+  const round = upToDate(kept.round, project, kept.elsewhere)
   if (isStale(project, round)) return { ...base, state: 'stale' }
   if (isOtherModel(round)) return { ...base, state: 'other' }
+  const lost = isSiteOn() ? lostOnly(kept.clashes, d.id, project.id, kept.issues) : null
   return {
-    ...base, state: isFirst(round) ? 'first' : 'ready', counts: round.counts, ...leftToDecide(kept),
+    ...(lost ? { lost: { run: kept.clashes!, a: lost } } : {}),
+    ...base, state: isFirst(round) ? 'first' : 'ready', counts: round.counts, ...(!isFirst(round) && round.model.originShift ? { moved: Math.hypot(...round.model.originShift) } : {}), ...leftToDecide(kept), ...(kept.trend?.fromId && !outWith(kept.clashes, kept.delivery.id) && kept.trend.now.every((x) => x.state !== 'unknown') ? { fresh: kept.trend.now.filter((x) => x.state === 'new').length } : {}),
     said: round.proposals.map((p) => p.guid), fixed: round.proposals.filter((p) => p.suggest === 'resolve' && !p.done).map((p) => p.guid),
   }
 }
@@ -70,7 +83,17 @@ export interface ClashRead {
   total: number
   causes: number
   at: string
-  /** Whose round has them; the newest version when nobody has looked. */
+  /** It is not known if the models were in their place. */
+  loose?: boolean
+  /** One of them is known not to have been in its place: which ones, and what is wrong with each. It is said before any number, also when they are so far apart that they do not meet. */
+  seats?: Pick<ClashRun, 'sides' | 'seats'>
+  /** Not of their real size: they were not crossed with anything. */
+  odd?: ClashSide[]
+  /** And there are clashes with it, or none was found: neither is worth anything. */
+  out?: boolean
+  /** One of them has been put in another place since. */
+  elsewhere?: boolean
+  /** Whose page shows them: the version that has the most; the newest one when nobody has looked. */
   deliveryId: string
 }
 
@@ -79,10 +102,17 @@ export function readClashes(project: Project, runs: ReadonlyArray<ClashRun | nul
   const now = newest(project), last = [...now].sort((a, b) => b.at.localeCompare(a.at))[0], none = { total: 0, causes: 0, at: '', deliveryId: last?.id ?? '' }
   if (now.length < 2) return { state: 'alone', ...none }
   const ran = runs.filter((r): r is ClashRun => !!r).map((run) => ({ run, with: new Map([...run.sides, ...run.notChecked.map((x) => x.side)].map((s) => [s.stream, s.deliveryId])) })).filter((x) => x.with.size > 1)
-    .map((x) => ({ ...x, now: now.every((d) => x.with.get(streamOf(d)) === d.id) })).sort((a, b) => Number(b.now) - Number(a.now) || b.run.at.localeCompare(a.run.at))[0]
+    .map((x) => ({ ...x, now: !x.run.elsewhere && now.every((d) => x.with.get(streamOf(d)) === d.id) })).sort((a, b) => Number(b.now) - Number(a.now) || b.run.at.localeCompare(a.run.at))[0]
   if (!ran) return { state: 'never', ...none }
-  const { run } = ran, some = run.notChecked.length > 0 || !!run.apart?.length || !!run.cut || run.noShape > 0
-  return { state: !ran.now ? 'old' : some ? 'partial' : 'done', total: run.total, causes: run.causes.length, at: run.at, deliveryId: run.id }
+  const { run } = ran, loose = loosePairs(run).length > 0, seats = run.elsewhere ? run.today : run.seats, away = !!seats?.some(isOut), some = run.notChecked.length > 0 || !!run.apart?.length || !!run.cut || run.noShape > 0 || loose
+  const odd = run.notChecked.flatMap((x) => (x.why === 'units' ? [x.side] : []))
+  return { ...(loose ? { loose } : {}), ...(odd.length ? { odd } : {}), ...(away ? { seats: { sides: run.sides, seats: seats! }, ...(!run.total || run.clashes.some((c) => c.a.d !== c.b.d && (isOut(seats![c.a.d]) || isOut(seats![c.b.d]))) ? { out: true } : {}) } : {}), ...(run.elsewhere ? { elsewhere: true } : {}), state: !ran.now ? 'old' : some ? 'partial' : 'done', total: run.total, causes: run.causes.length, at: run.at, deliveryId: ran.now ? richest(run) : run.id }
+}
+
+/** Each page has the clashes of its own version: the one that asked for the search may have none of them. */
+function richest(run: ClashRun): string {
+  const n = run.sides.map((s, d) => ({ id: s.deliveryId, n: run.clashes.reduce((k, c) => k + Number(c.a.d === d || c.b.d === d), 0) })).sort((a, b) => b.n - a.n || Number(b.id === run.id) - Number(a.id === run.id))
+  return n[0]?.id ?? run.id
 }
 
 export interface Reads { versions: VersionRead[]; clashes: ReadonlyMap<string, ClashRead>; /** Versions to read, of all the ones that count. */ left: number; total: number; /** When the last one was read. */ at?: Date; /** This browser was cleared: only the list of projects is left. */ cleared?: boolean }
@@ -90,6 +120,8 @@ export interface Reads { versions: VersionRead[]; clashes: ReadonlyMap<string, C
 /** Of the projects given, the newest first. `left` over 0: there is more to come, and it is said. */
 export function useReads(projects: readonly Project[]): Reads {
   const issues = useIssues(), decided = useDecisionsChanged(), ended = useLines().filter((l) => l.state === 'done').length + useAgainEnded() + useClashesFound(), back = useRestored()
+  // A model put in another place changes what its clashes are worth, and no version has arrived.
+  const placed = usePlacesTurn(isSiteOn() ? ANY_PLACE : '')
   const [reads, setReads] = useState<Reads>(() => ({ versions: [], clashes: new Map(), left: 1, total: 0 })), whole = useRef(false)
   useEffect(() => {
     if (!issues) return
@@ -116,6 +148,6 @@ export function useReads(projects: readonly Project[]): Reads {
       if (live) { whole.current = true; setReads({ versions, clashes, left: 0, total, at: new Date(), cleared }) }
     })()
     return () => { live = false }
-  }, [projects, issues, ended, decided, back])
+  }, [projects, issues, ended, decided, back, placed])
   return reads
 }

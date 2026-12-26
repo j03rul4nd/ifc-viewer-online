@@ -111,8 +111,8 @@ export type PrintDiff =
   | { what: 'moved'; by: number }
   /** As deep as it was, and one side of what they share is longer. Metres. */
   | { what: 'bigger'; from: number; to: number }
-  /** Many at once. `from`: how many were accepted. `stay`: of those, how many are still there; absent when only the numbers are known. */
-  | { what: 'more'; from: number; to: number; stay?: number }
+  /** Many at once. `from`: how many were accepted. `stay`: of those, how many are still there; absent when only the numbers are known. `lost`: how many nobody can say if they are still there. */
+  | { what: 'more'; from: number; to: number; stay?: number; lost?: number }
   | { what: 'value'; from: string; to: string }
   /** It was accepted with a measure and now there is none, or the other way round. */
   | { what: 'not-measured' }
@@ -162,6 +162,8 @@ export interface ClashTrend {
   /** What `new` is said against: the version compared with and, when every version before it was looked at too, `all`. Without it, nobody can say that it had never been there. */
   against?: { label: string; all?: true }
   before: Array<{ i: number; state: 'resolved' | 'gone' | 'unknown'; why?: ClashUnknownWhy }>
+  /** The `unknown` ones of `before`, by what their two elements are called now: "discipline|id~discipline|id". */
+  untold?: string[]
 }
 
 // ── One decision after another ────────────────────────────────────────────────
@@ -206,6 +208,8 @@ export interface ReviewItem {
   rule?: string
   /** Index in ClashRun.causes. */
   cause?: number
+  /** Of a cause: metres of the deepest of the ones asked about here. One already given to somebody is not one of them. */
+  most?: number
   issue?: { guid: string; n: number; title: string; assignee: string; priority: Priority; /** "Marta said it was done in v3". */ said?: Said }
   prints: Print[]
   /** Elements to show, the clearest one first. */

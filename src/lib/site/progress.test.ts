@@ -100,11 +100,11 @@ describe('extractQuantities', () => {
     ({ quantitySets: q, propertySets: p, typeProperties: [] } as unknown as IFCItemData)
   it('prefers Qto_*BaseQuantities NetVolume', () => {
     const r = extractQuantities(item([
-      { expressId: 1, name: 'Other', quantities: [{ expressId: 2, name: 'NetVolume', value: 9, quantityType: 'Volume' }] },
+      { expressId: 1, name: 'Other', quantities: [{ expressId: 2, name: 'NetVolume', value: 9, quantityType: 'Volume', unit: 'm³' }] },
       { expressId: 3, name: 'Qto_WallBaseQuantities', quantities: [
-        { expressId: 4, name: 'GrossVolume', value: 5, quantityType: 'Volume' },
-        { expressId: 5, name: 'NetVolume', value: 4, quantityType: 'Volume' },
-        { expressId: 6, name: 'NetSideArea', value: 12, quantityType: 'Area' },
+        { expressId: 4, name: 'GrossVolume', value: 5, quantityType: 'Volume', unit: 'm³' },
+        { expressId: 5, name: 'NetVolume', value: 4, quantityType: 'Volume', unit: 'm³' },
+        { expressId: 6, name: 'NetSideArea', value: 12, quantityType: 'Area', unit: 'm²' },
       ] },
     ]))
     expect(r).toEqual({ volume: 4, area: 12 })

@@ -181,7 +181,7 @@ export function roofPropAnchors(
   for (const b of buildings) {
     if (out.length >= max) break
     // Nobody fits a chiller on an obelisk or a stair hut on a triumphal arch.
-    if (b.style?.openCanopy || b.style?.monument) continue
+    if (b.style?.openCanopy || b.style?.monument || b.style?.sacred || b.style?.store?.kind === 'block') continue
     if (!b.ring || b.ring.length < 3) continue
 
     const pts = b.ring.map((p) => latLonToNormalized(p.lat, p.lon))

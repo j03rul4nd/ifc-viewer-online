@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import type { TFunction } from 'i18next'
 import { ISSUE_MESSAGE_KEYS, issueMessage } from './issue-message'
+import { issuesToBcfTopics } from './bcf'
+import type { ValidationIssue } from '../types'
 import en from '../locales/en/validation.json'
 import es from '../locales/es/validation.json'
 
@@ -11,6 +13,8 @@ const tOf = (dict: { message: Record<string, string> }) => asT((key, vars = {}) 
   (dict.message[key.replace('message.', '')] ?? vars.defaultValue).replace(/\{\{(\w+)\}\}/g, (_m, k: string) => vars[k] ?? `MISSING ${k}`))
 
 // Messages as validator.worker.ts writes them, one per pattern.
+const LOCALES = import.meta.glob('../locales/*/validation.json', { import: 'default', eager: true }) as Record<string, { message: Record<string, string> }>
+
 const SAMPLES: Record<string, string> = {
   noName: 'Element has no Name',
   noLongName: 'IfcSpace has no LongName',
@@ -109,5 +113,19 @@ describe('issue messages on screen', () => {
   it('still finds its fixed sentences in the validator', () => {
     const worker = readFileSync('src/workers/validator.worker.ts', 'utf8')
     for (const k of ['noName', 'noType', 'directInBuilding', 'emptyStorey', 'headerDescription', 'headerAuthor', 'headerResponsible', 'projectLongName', 'storeyElevation', 'orphanOpening', 'spaceArea', 'orphan', 'alignmentContained', 'siteNotBuilding', 'noProject', 'noBuilding', 'noStorey', 'schemaUnknown', 'siteParent', 'buildingParent', 'storeyParent', 'spaceParent']) expect(worker, k).toContain(SAMPLES[k])
+  })
+})
+
+describe('BCF topics of the delivery control', () => {
+  it('describe the issue in each of the ten languages and keep the rule in the title', () => {
+    const issue: ValidationIssue = { id: 'i1', ruleId: 'RULE_EMPTY_NAME', severity: 'error', expressId: 1, globalId: 'g', ifcClass: 'IfcWall', elementName: 'W1', message: SAMPLES.missingPset, path: [], autoFixable: false }
+    expect(Object.keys(LOCALES)).toHaveLength(10)
+    for (const [path, dict] of Object.entries(LOCALES)) {
+      const [topic] = issuesToBcfTopics([issue], undefined, (m) => issueMessage(m, tOf(dict)))
+      expect(topic.title).toBe('[RULE_EMPTY_NAME] W1')
+      expect(topic.description, path).toContain('Pset_WallCommon')
+      if (!path.includes('/en/')) expect(topic.description, path).not.toBe(SAMPLES.missingPset)
+    }
+    expect(issuesToBcfTopics([issue])[0].description).toBe(SAMPLES.missingPset)
   })
 })

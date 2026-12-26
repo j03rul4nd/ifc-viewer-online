@@ -85,6 +85,13 @@ describe('the model', () => {
     expect(m.changes.find((c) => c.kind === 'reshaped')?.el).toMatchObject({ g: room[1], c: 'IFCSPACE' })
     expect(m.changes.find((c) => c.kind === 'removed')?.el.c).toMatch(/^IFCWALL/)
   }, 60_000)
+  it('a storey with another name is one change; what goes to another storey at the same time is another', async () => {
+    const t = read('hole'), floor = /^#(\d+)=IFCBUILDINGSTOREY\('[^']+',#\d+,'([^']*)'/m.exec(t)!, one = await bring(t, 'casa_v1.ifc')
+    const named = t.replace(floor[0], floor[0].replace(`'${floor[2]}'`, "'Planta de acceso'")), two = await bring(named, 'casa_v2.ifc', one.projectId)
+    expect([named === t, two.round.model.byKind]).toEqual([false, { properties_changed: 1, unchanged: expect.any(Number) }])
+    const held = new RegExp(`^(#\\d+=IFCRELCONTAINEDINSPATIALSTRUCTURE\\([^(]*\\()#\\d+,(.*,#${floor[1]}\\);)$`, 'm'), less = named.replace(held, '$1$2'), three = await bring(less, 'casa_v3.ifc', (await bring(t, 'otra_v1.ifc')).projectId)
+    expect([less === named, Object.entries(three.round.model.byKind).filter(([k]) => k !== 'unchanged').reduce((n, [, x]) => n + x, 0)]).toEqual([false, 2])
+  }, 60_000)
   it('in metres what was in millimetres: nothing changed', async () => {
     const [, mm, m] = [null, ...caseOf('milimetros-y-metros').models.filter((x) => /-S-/.test(x.file)).map(ifcOf)]
     const one = await bring(mm!, 'a_v1.ifc'), two = await bring(m!, 'a_v2.ifc', one.projectId)

@@ -112,8 +112,41 @@ The height of the wheel inside the model is an estimate (the family's usual heig
 the ground there). `scripts/geo/make-ski-station-ifc.mjs` writes a small invented station
 to try it with.
 
+## Paths and routes
+
+`trail-data.ts` reads footpaths, forest tracks, bridleways, steps with a `sac_scale`, ski-tour and
+snowshoe lines, and the `route=hiking|foot|ski` relations they belong to. They hang off runs or
+off a peak with its height mapped (`trailQueryParts`), so a city asks for none. A mountain with
+paths and no runs is a place of its own (`isTrailPlace`): it opens in summer, a resort in winter.
+
+A path is painted by the ground, not laid over it (`trail-field.ts`, `trail-shader.ts`). Each texel
+holds the line that passes by (how far, which way it runs, metres walked, which look) and the
+shader measures every pixel to that line. So it cannot float or fight the ground for a pixel,
+costs no triangles, and a zigzag keeps its points. Worn earth, gravel, wheel tracks with grass
+between, planks, log steps; under snow a hint of a trough, or a track where people go up on skis or
+snowshoes. A named route has its own line (`colour`, `osmc:symbol`, else brown on
+foot and violet on skis, a colour no run has): dashes on foot, unbroken on skis, faint for a summer path in winter. Posts with boards where paths meet, stakes
+and small bridges are objects (`trail-objects.ts`); where they stand is invented.
+
+## Regions
+
+`woods-by-region.ts` has the tree line, the share of birches and how deep the snow lies, by place on
+Earth: typical figures, never a survey. Mapped `leaf_type` wins. Birches are `birch-trees.ts` (near:
+real boughs and cards of twigs or leaves; far: cards; further: `birchTile` in the painted wood).
+Above the tree line the ground paints dwarf pine, turf and stones; mapped scree is painted too.
+
+Deep-snow country (`deepSnow`, today the Sea of Japan side) also gets laden firs (`snow-trees.ts`),
+walls of ploughed snow along the streets (`snow-banks.ts`) and its own houses (`snow-lodges.ts`):
+concrete or dark-timber blocks with flat roofs, small lodges under steep metal. Heights nobody
+mapped are guessed from the footprint and stay marked `estimated`.
+
+Runs mapped as lit have masts and pools of light once the look is dark (`night-runs.ts`),
+and snow and woods dim with it (`setLight`, by how far the windows glow). Runs left
+ungroomed, moguls and gladed runs have their own snow and a broken edge line.
+
 ## Pictures
 
 `scripts/geo/city-shots.mjs` with the sites `soldeu*`, `baqueira*`, `courchevel*`,
-`zermatt*` and `nevada*`;
+`zermatt*`, `nevada*`,
+`hirafu*`, `annupuri*`, `moiwa*` and `yotei*`;
 `scripts/geo/ski-twin-shots.mjs` for the twin.

@@ -35,10 +35,10 @@ export default function SendPage({ round, project, d }: { round: Round; project:
   useEffect(() => { h.current?.focus({ preventScroll: true }); h.current?.scrollIntoView({ block: 'nearest' }) }, [])
   const copies = useCopies()
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `copies`: read again when one is taken
-  const { run } = useClashRun(project, d.id), list = useMemo(() => (issues ? parcelsOf({ project, round, issues, depths: depthsOf(issues, run), taken: (who) => takenBy(project.deliveries.map((x) => x.id), who) }) : []), [issues, project, round, run, copies]), open = useUndecided({ project, delivery: d, round, issues })
+  const { run, placed } = useClashRun(project, d.id), list = useMemo(() => (issues ? parcelsOf({ project, round, issues, depths: depthsOf(issues, placed ? null : run), taken: (who) => takenBy(project.deliveries.map((x) => x.id), who) }) : []), [issues, project, round, run, placed, copies]), open = useUndecided({ project, delivery: d, round, issues })
   // Read as none, it would be said that nobody has anything open.
   const blind = !!issues && issuesBlocked()
-  const back = (): void => openWorkspace(roundPath(project.id, d.id)), waiting = sortProposals(upToDate(round, project).proposals).fixed.length, old = !newest(project).some((x) => x.id === d.id)
+  const back = (): void => openWorkspace(roundPath(project.id, d.id)), waiting = sortProposals(upToDate(round, project, placed).proposals).fixed.length, old = !newest(project).some((x) => x.id === d.id)
   const base = partNames([{ who: s('Minutes'), issues: [], fresh: 0, back: 0, waiting: 0 }], { project, delivery: d, nobody: '', tr })[0].replace(/\.bcfzip$/, '')
 
   const all = async (): Promise<void> => {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { togetherOf } from './today'
 import { printsOf } from '../../../../lib/workspace/decide/print'
 import type { ReviewInput } from '../../../../lib/workspace/decide/review'
 import type { Decision, Said } from '../../../../lib/workspace/decide/types'
@@ -9,6 +10,8 @@ import type { ClashRun } from '../../../../lib/workspace/round-clash/types'
 import type { IssueProposal, Round, RoundItem, RoundState } from '../../../../lib/workspace/round/types'
 import { asksText, cut, versionTitle } from './asks-text'
 import { readClashes, readVersion, type VersionRead } from './reads'
+import { outText } from '../site/seat-words'
+import { siteT } from '../site/strings'
 import { roundT } from './strings'
 import { asksOf, checkedOf, decidedOf, ORDER, pendingAnswer, waiting, whyOf, type Asks, type TodayInput } from './today'
 
@@ -151,6 +154,10 @@ describe('Today', () => {
     expect([of(''), of('2026-12-31T10:00:00.000Z'), of('2027-01-02T10:00:00.000Z'), of('', i, 'marta')]).toEqual([['unsent'], ['unsent'], [], []])
     expect(of('', { ...i, created: new Date(Date.parse(at) - 1000).toISOString() })).toEqual([])
   })
+  it('what lost its hole and was given to somebody waits for their message too, also when nothing was ever copied', () => {
+    const i = { ...issue('a', { assignee: 'Pepe' }), created: '2027-01-01T10:00:00.000Z', lost: [{ pair: '|x~P|y' }] } as unknown as Issue
+    expect(waiting(input({ projects: [p], issues: [i], me: 'Clara', copied: () => '' })).map((w) => w.why)).toEqual(['unsent'])
+  })
   it('given to somebody else after an answer, it says that they do not know until their message is copied', () => {
     const i = issue('a', { assignee: 'Diego', said: [said('not-mine')], events: [{ at: '2026-12-08T10:00:00Z', by: 'Joel', what: 'assignee', to: 'Diego' }] }), of = (copied: string, x = i) => waiting(input({ projects: [p], issues: [x], copied: () => copied })).map((w) => [w.why, w.about === 'replies' && [w.who, w.passed]])
     expect([of(''), of('2026-12-07T10:00:00Z'), of('2026-12-09T10:00:00Z')]).toEqual([[['reply', ['Diego', 1]]], [['reply', ['Diego', 1]]], []])
@@ -182,14 +189,44 @@ describe('the clashes of a project', () => {
     expect(readClashes(two, [run(['a1', 's2'], { noShape: 1 })]).state).toBe('partial')
     expect(readClashes(project(), []).state).toBe('alone')
   })
+  it('so far apart that they do not meet, it is still said that one is out of its place, and never as if only something was missing', () => {
+    const seats = [{ ok: true, say: 'fits' as const }, { ok: false, say: 'height' as const, with: 0, by: 120.5 }], el = (d: number) => ({ d, g: `g${d}`, n: '', c: 'IfcWall' }), hit = (a: number, b: number) => ({ a: el(a), b: el(b), kind: 'hard' as const, at: [0, 0, 0] as [number, number, number] })
+    const far = readClashes(two, [run(['a1', 's2'], { seats, apart: [[0, 1]], total: 1, clashes: [hit(1, 1)] })])
+    // The one that was found is of the structure with itself: that one is worth what it says.
+    expect(far).toMatchObject({ state: 'partial', total: 1, seats: { seats } }); expect(far.out).toBeUndefined()
+    expect(outText(far.seats!, (s) => s.stream || 'Arquitectura', (t, v) => siteT('es', t, v), 'es')).toEqual(['El modelo S está a 120,5 m de donde encaja con Arquitectura.'])
+    // A kilometre of empty ground between the two, and 1.2 to where it fits: one figure, the one to move it.
+    expect(outText({ ...far.seats!, seats: [seats[0], { ok: false, say: 'apart', with: 0, by: 1000, step: 1200 }] }, (s) => s.stream || 'Arquitectura', (t, v) => siteT('es', t, v), 'es')).toEqual(['El modelo S está a 1,2 km de donde encaja con Arquitectura.'])
+    expect(readClashes(two, [run(['a1', 's2'], { seats, apart: [[0, 1]] })]).out).toBe(true); expect(readClashes(two, [run(['a1', 's2'], { seats, total: 1, clashes: [hit(0, 1)] })]).out).toBe(true)
+    expect(readClashes(two, [run(['a1', 's2'], { seats: [seats[0], { ok: false, say: 'unknown' }] })])).toMatchObject({ loose: true }); expect(readClashes(two, [run(['a1', 's2'], { seats: [seats[0], { ok: false, say: 'unknown' }] })]).seats).toBeUndefined()
+  })
+  it('the way to the clashes goes to a version that has them, and not to the one that asked', () => {
+    const el = (d: number) => ({ d, g: `g${d}`, n: '', c: 'IfcWall' }), three = project('p', { deliveries: [delivery('a1', 'v1'), delivery('s2', 'v2', { stream: 'S' }), delivery('m1', 'v1', { stream: 'M' })] }), base = run(['a1', 's2'])
+    const r = { ...base, id: 's2', sides: [...base.sides, { deliveryId: 'm1', stream: 'M', label: '', fileName: '' }], total: 1, clashes: [{ a: el(0), b: el(2), kind: 'hard' as const, at: [0, 0, 0] as [number, number, number] }] }
+    expect(readClashes(three, [r]).deliveryId).toBe('a1'); expect(readClashes(three, [{ ...r, total: 0, clashes: [] }]).deliveryId).toBe('s2')
+  })
   it('the search with the versions of today counts, not the last one made', () => {
     expect(readClashes(two, [run(['a1', 's1'], { at: '2026-12-09', total: 9 }), run(['a1', 's2'], { total: 3 })])).toMatchObject({ state: 'done', total: 3 })
   })
 })
 
+it('a version that moved whole goes before the others with something to decide, and what somebody has to be told goes before both', () => {
+  const p = project('p'), q = project('q', { deliveries: [delivery('q0', 'v1'), delivery('q1', 'v2')] }), far = round(q, [item('new')]); far.model = { ...far.model, failure: null, originShift: [0.2, 0, 0] }; far.fromId = 'q0'; far.id = 'q1'
+  const moved = read(q, far), list = waiting(input({ projects: [p, q], versions: [read(p, round(p, [item('new')])), moved] }))
+  expect(moved.moved).toBeCloseTo(0.2, 6); expect(list.map((w) => w.project?.id)).toEqual(['q', 'p'])
+  expect(ORDER.indexOf('unsent')).toBeLessThan(ORDER.indexOf('review'))
+})
 it('the versions of a project that nobody has begun are one line; what is begun, broken or of another project has its own', () => {
   const p = project('p', { deliveries: [delivery('p1', 'v1'), delivery('p2', 'v2')] }), q = project('q'), v = (o: Project, id: string): VersionRead => ({ ...read(o, round(o, [item('new')])), d: { ...o.deliveries[0], id } })
   const list = waiting(input({ projects: [p, q], versions: [v(p, 'a'), v(p, 'b'), v(q, 'c'), { ...v(p, 'd'), state: 'stale' }] }))
   expect(list.map((w) => (w.about === 'version' ? [w.why, w.read.d.id, (w.also ?? []).map((x) => x.d.id)] : w.about))).toEqual([['wrong', 'd', []], ['review', 'a', ['b']], ['review', 'c', []]])
   expect(waiting(input({ projects: [p], versions: [v(p, 'a'), v(p, 'b')], gone: new Set(['a']) })).map((w) => w.about === 'version' && w.read.d.id)).toEqual(['b'])
+})
+
+it('a clash between two disciplines is one decision, and what is of a file is of that file', () => {
+  const x = (id: string, about: string, o = {}): never => ({ id, about, group: 'new', severity: 'error', size: 1, ...o }) as never
+  const a = { d: { id: 'a' }, left: [x('cause:1', 'cause'), x('cause:2', 'cause'), x('rule:R', 'problems')] }, b = { d: { id: 'b' }, left: [x('cause:1', 'cause'), x('cause:3', 'cause'), x('rule:R', 'problems')] }
+  expect(togetherOf([a, b])).toEqual({ left: 5, twice: 1 }); expect(togetherOf([a])).toEqual({ left: 3, twice: 0 })
+  const done = { ...b, left: [x('cause:1', 'cause', { done: { by: 'Ana', person: true, what: 'accept' } }), ...b.left.slice(1)] }
+  expect(togetherOf([a, done])).toEqual({ left: 4, twice: 0 })
 })

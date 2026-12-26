@@ -20,7 +20,7 @@ import { firstChange, firstProblem } from '../alike'
 import { Changes, Numbers, Problems } from '../Lists'
 import Stage from '../Stage'
 import { useR } from '../strings'
-import { changesIn, firstState, kindCounts, roundPath, type Look } from '../view'
+import { changesCount, firstState, kindCounts, roundPath, type Look } from '../view'
 import { chainText, scaleText, stepText } from '../words'
 import { askedVersions } from './place'
 import StoryLink from './StoryLink'
@@ -103,7 +103,7 @@ function Missing({ round, from, to }: { round: FreeRound; from: Delivery; to: De
 
 function Answer({ round, project, from, to }: { round: FreeRound; project: Project; from: Delivery; to: Delivery }) {
   const r = useR(), wide = useWide(), before = useKept(from), after = useKept(to), known = before !== undefined && after !== undefined, can3d = !!before || !!after, size = Math.max(before?.size ?? 0, after?.size ?? 0)
-  const changed = changesIn(round), [view, setView] = useState<'model' | 'problems'>(round.model.failure ? 'problems' : 'model'), [state, setState] = useState<RoundState>(() => firstState(round))
+  const changed = changesCount(round), [view, setView] = useState<'model' | 'problems'>(round.model.failure ? 'problems' : 'model'), [state, setState] = useState<RoundState>(() => firstState(round))
   const [look, setLook] = useState<Look | null>(null), [side, setSide] = useState<'before' | 'after'>('after'), [mounted, setMounted] = useState(false), [full, setFull] = useState(false), opener = useRef<HTMLElement | null>(null)
   const firstOf = (v: typeof view, s: RoundState): Look | null => (v === 'model' ? firstChange(round, kindCounts(round).map((k) => k.kind)) : firstProblem(round, s))
   const show = (l: Look | null): void => { if (!mounted) return; const x = wide ? l : null; setLook(x); if (x) setSide(x.side) }

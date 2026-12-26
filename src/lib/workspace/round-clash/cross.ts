@@ -7,7 +7,7 @@
 import { runClashTests, elementBoxes, type EngineTest } from '../../clash/engine'
 import { DUPLICATE_TEST } from '../../clash/quality'
 import { pairKey, TOLERANCE } from './basics'
-import { depthOf, solidOf, type Solid } from './depth'
+import { depthOf, shapeOf, sharedDepth, solidOf, type Solid } from './depth'
 import { byDesign, type DesignReason, type Tested } from './design'
 import { shiftBetween, type MovedModel } from './moved'
 import type { ReadFile } from './read'
@@ -49,6 +49,16 @@ export function together(sides: readonly CrossSide[]): { origin: [number, number
 
 const round = (v: number): number => Math.round(v * 1000) / 1000 + 0
 
+/**
+ * Where two that cross are looked at. The engine gives the middle of two triangles that touch, and
+ * those of a slab are as big as the slab: metres away from the pipe. What the two boxes share says
+ * where; that point, only along the sides where they share much (a wall and a column, from floor to ceiling).
+ */
+export function spotOf(a: ArrayLike<number>, b: ArrayLike<number>, point: readonly number[]): { low: number[]; high: number[]; at: number[] } {
+  const low = [0, 1, 2].map((k) => Math.max(a[k], b[k])), high = [0, 1, 2].map((k) => Math.min(a[k + 3], b[k + 3]))
+  return { low, high, at: point.map((v, k) => (high[k] - low[k] <= 1 ? (low[k] + high[k]) / 2 : Math.min(high[k], Math.max(low[k], v)))) }
+}
+
 /** Most of the crossings between two models have to go before anybody says that one is out of place. */
 const MOST_GONE = 0.6, LEAST_GONE = 5
 
@@ -87,6 +97,11 @@ export function cross(sides: readonly CrossSide[], o: { onProgress?: (f: number)
   const solids = new Map<number, Solid | null>()
   const solid = (e: number): Solid | null => { let s = solids.get(e); if (s === undefined) { s = solidOf(positions.subarray(offsets[e], offsets[e + 1])); solids.set(e, s) } return s }
 
+  const shapes = new Map<number, ReturnType<typeof shapeOf>>(), raw = (e: number): Float32Array => positions.subarray(offsets[e], offsets[e + 1])
+  const shape = (e: number, s: Solid): ReturnType<typeof shapeOf> => { let x = shapes.get(e); if (!x) { x = shapeOf(raw(e), s); shapes.set(e, x) } return x }
+  /** With an opening in one of the two, what they share is looked at: the pipe may go through it. */
+  const deep = (i: number, j: number, a: Solid, b: Solid): number => { const most = depthOf(a, b), p = shape(i, a), q = shape(j, b); return (p.hollow || q.hollow) && p.closed && q.closed ? sharedDepth({ t: raw(i), solid: a }, { t: raw(j), solid: b }, most) : most }
+
   const left: Partial<Record<DesignReason, number>> = {}, seen = new Set<string>(), clashes: RoundClash[] = [], normal: Crossed['normal'] = []
   for (const c of found) {
     const copy = c.test === DUPLICATE_TEST, [i, j] = all[c.a].d <= all[c.b].d ? [c.a, c.b] : [c.b, c.a], a = all[i], b = all[j]
@@ -95,16 +110,12 @@ export function cross(sides: readonly CrossSide[], o: { onProgress?: (f: number)
     const key = `${Math.min(i, j)}:${Math.max(i, j)}`
     if (seen.has(key)) continue
     seen.add(key)
-    const one = copy ? null : solid(i), other = copy ? null : solid(j), depth = one && other ? Math.min(c.depth, depthOf(one, other)) : c.depth
+    const one = copy ? null : solid(i), other = copy ? null : solid(j), depth = one && other ? Math.min(c.depth, deep(i, j, one, other)) : c.depth
     // On its boxes it crossed; on its own sides it only touches.
     if (!copy && depth < TOLERANCE) continue
     const why = copy ? null : byDesign(a, b) ?? (joint(i, j) || joint(j, i) ? 'twice' : null)
     if (why) { left[why] = (left[why] ?? 0) + 1; normal.push([a.d, a.g, b.d, b.g]); continue }
-    // The engine gives the middle of two triangles that touch, and those of a slab are as big as
-    // the slab: metres away from the pipe. What the two boxes share says where; that point, only
-    // along the sides where they share much (a wall and a column, from floor to ceiling).
-    const low = [0, 1, 2].map((k) => Math.max(a.box[k], b.box[k])), high = [0, 1, 2].map((k) => Math.min(a.box[k + 3], b.box[k + 3]))
-    const [x, y, z] = c.point.map((v, k) => (high[k] - low[k] <= 1 ? (low[k] + high[k]) / 2 : Math.min(high[k], Math.max(low[k], v))))
+    const { low, high, at: [x, y, z] } = spotOf(a.box, b.box, c.point)
     const far = [0, 1, 2].map((k) => (b.box[k] + b.box[k + 3] - a.box[k] - a.box[k + 3]) / 2)
     clashes.push({ a: shown(a), b: shown(b), kind: copy ? 'duplicate' : 'hard', ...(copy ? {} : { depth: round(depth), mid: round((low[1] + high[1]) / 2 + origin[1]) }), at: [round(x + origin[0]), round(-(z + origin[2])), round(y + origin[1])], rel: [round(far[0]), round(-far[2]), round(far[1])], ...(copy ? {} : { size: [0, 1, 2].map((k) => round(high[k] - low[k])).sort((p, q) => q - p) as [number, number, number] }) })
   }

@@ -28,7 +28,7 @@ const fr: LangPack = {
       ],
       image: { file: 'delivery-control-report-verified.jpg', alt: 'Rapport de livraison vérifié contre un paquet d’exigences', caption: 'Ce que le sous-traitant vous renvoie. Capture réelle, pas une maquette.' },
       close: [
-        'La maquette ne quitte jamais leur ordinateur. Personne n’envoie rien, donc pas de discussion avec le service informatique.',
+        'La vérification se fait sur leur ordinateur et n’envoie pas la maquette, donc pas de discussion avec le service informatique.',
         'Ce qui n’existe pas encore, c’est la partie hébergée : un lien de réception pour toutes les livraisons, un historique par projet, une alerte à chaque nouvelle version. C’est en accès anticipé et pas en vente. Je vous écrirai une fois à l’ouverture.',
       ],
       ps: 'P.-S. Quelles livraisons arrivent encore fausses, et de qui ? Je décide de la suite avec vos réponses.',
@@ -92,7 +92,7 @@ const fr: LangPack = {
       ],
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score avec un problème mis en évidence sur la maquette', caption: 'Cliquez sur un problème, il s’allume sur la maquette. Capture réelle.' },
       close: [
-        'Le score vient de 45 règles qui tournent dans votre navigateur. Le fichier n’est jamais envoyé.',
+        'Le score vient de 45 règles qui tournent dans votre navigateur. La vérification n’envoie pas le fichier.',
         'Le rapport payant ajoute un document signé pour le client, la vérification contre vos propres exigences et un historique par livraison. C’est en accès anticipé et pas en vente. Je vous écrirai une fois à l’ouverture.',
       ],
       ps: 'P.-S. Pour qui vérifiez-vous des maquettes : un client, une convention BIM, votre propre contrôle qualité ? Ça change les règles qui comptent.',
@@ -112,8 +112,8 @@ const fr: LangPack = {
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Tableau de synthèse de quatre fichiers IFC avec leur Health Score, leurs résultats IDS et nom de fichier, et les boutons accepter ou refuser', caption: 'Quatre envois face à un même paquet : un conforme, deux en échec sur l’IDS, un en échec sur le nom de fichier.' },
       close: [
-        'L’offre ajoute le projet hébergé : un lien partagé, l’historique des versions et 5 postes, à {{price.project.monthly}} par mois ({{price.project.perMonthYearly}} par mois en annuel). Les 10 premiers clients ont 30 % de remise pendant 12 mois.',
-        'C’est en accès anticipé et pas en vente. Je vous écrirai une fois à l’ouverture, avec ces conditions.',
+        'L’offre ajoute le projet hébergé : un lien partagé, l’historique des versions et 5 postes, à {{price.project.monthly}} par mois ({{price.project.perMonthYearly}} par mois en annuel).[[founder: {{founder}}]]',
+        'C’est en accès anticipé et pas en vente. Je vous écrirai une fois à l’ouverture[[founder:, avec ces conditions]].',
       ],
       ps: 'P.-S. Combien de sous-traitants vous envoient des maquettes sur un projet type ? Ce chiffre dit si ça vaut le coup pour vous.',
     },
@@ -132,8 +132,8 @@ const fr: LangPack = {
       ],
       image: { file: 'clash-detection-coordination-report.jpg', alt: 'Rapport de coordination exporté depuis la visionneuse', caption: 'Un rapport de coordination, exporté en un clic.' },
       close: [
-        'Tout tourne dans votre navigateur. Vos fichiers ne sont jamais envoyés.',
-        'Pro est en accès anticipé et pas en vente. Je vous écrirai une fois à l’ouverture, avec les conditions fondateur.',
+        'Tout tourne dans votre navigateur. Vos fichiers ne sont pas envoyés, sauf si vous le choisissez.',
+        'Pro est en accès anticipé et pas en vente. Je vous écrirai une fois à l’ouverture[[founder:, avec les conditions fondateur]].',
       ],
       ps: 'P.-S. Qu’est-ce qui vous ferait payer pour ça demain ? Une phrase suffit.',
     },
@@ -143,7 +143,7 @@ const fr: LangPack = {
       open: [
         'Merci de vous être connecté et d’avoir réservé Pro. Vous êtes parmi les premiers, au sens propre.',
         'Je vais être direct sur ce que fait le compte aujourd’hui, parce que la plupart des e-mails de ce genre ne le sont pas.',
-        'Il garde ce que vous choisissez de garder : profils de règles et certificats. Et chaque projet a maintenant son historique de Health Score dans votre compte, qui vous suit sur tous vos appareils. Vos fichiers ne sont jamais envoyés ; seuls les scores le sont.',
+        'Il garde ce que vous choisissez de garder : profils de règles et certificats. Et chaque projet a maintenant son historique de Health Score dans votre compte, qui vous suit sur tous vos appareils. L’historique garde seulement les scores ; vos fichiers ne sont pas envoyés, sauf si vous le choisissez.',
       ],
       photo: { file: 'joel-kibune.jpg', caption: 'Kibune, Kyoto, janvier 2025. Certaines montées se font mieux lentement.' },
       stepsTitle: 'Par où je commencerais :',
@@ -154,8 +154,8 @@ const fr: LangPack = {
       ],
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'Un IFC ouvert dans la visionneuse avec son Health Score', caption: 'Votre premier score n’est ni bon ni mauvais. C’est la ligne d’où vous progressez.' },
       close: [
-        'Tout cela tourne dans votre navigateur. Vos fichiers ne sont jamais envoyés.',
-        'Pro vous est réservé ; les paiements ne sont pas ouverts. Je vous écrirai une fois à l’ouverture, avec les conditions fondateur. Rien d’autre d’ici là.',
+        'Tout cela tourne dans votre navigateur. Vos fichiers ne sont pas envoyés, sauf si vous le choisissez.',
+        'Pro vous est réservé ; les paiements ne sont pas ouverts. Je vous écrirai une fois à l’ouverture[[founder:, avec les conditions fondateur]]. Rien d’autre d’ici là.',
       ],
       ps: 'P.-S. Pourquoi vérifiez-vous des maquettes ? Répondez en une ligne et je vous dis ce que je configurerais en premier.',
     },
@@ -168,13 +168,13 @@ const fr: LangPack = {
       ],
       stepsTitle: 'Deux minutes :',
       steps: [
-        { lead: 'Ouvrez votre IFC.', text: 'La taille que votre portable supporte.', link: { label: 'Ouvrir la visionneuse', path: '/' } },
+        { lead: 'Ouvrez votre IFC.', text: 'Fichiers jusqu’à 1,5 Go.', link: { label: 'Ouvrir la visionneuse', path: '/' } },
         { lead: 'Lisez la liste, pas le chiffre.', text: 'Quelles règles échouent, et sur combien d’éléments.' },
         { lead: 'Emportez-le.', text: 'Exportez le rapport, ou les problèmes en BCF.' },
       ],
       image: { file: 'ifc-validation-errors-list-fix-guide.jpg', alt: 'Liste des problèmes d’un IFC avec la correction de chacun', caption: 'Chaque problème vient avec sa correction dans votre logiciel.' },
       close: [
-        'Tout tourne dans votre navigateur. Vos fichiers ne sont jamais envoyés.',
+        'Tout tourne dans votre navigateur. Vos fichiers ne sont pas envoyés, sauf si vous le choisissez.',
         'Je vous écrirai une fois quand ce que vous avez demandé sera prêt.',
       ],
       ps: 'P.-S. Que vouliez-vous faire avec votre maquette ? Une réponse franche m’aide plus que vous ne le pensez.',
@@ -186,7 +186,7 @@ const fr: LangPack = {
         'Merci de vous être connecté. Je suis Joel, celui qui construit ce produit.',
         'Je vais être direct sur ce que fait le compte aujourd’hui.',
         'Il garde l’historique du Health Score de chaque projet, et cet historique vous suit sur tous vos appareils. Les profils de règles et les certificats aussi.',
-        'Vos fichiers ne sont jamais envoyés ; seuls les scores le sont. Les maquettes s’ouvrent toujours dans votre navigateur.',
+        'L’historique garde seulement les scores ; vos fichiers ne sont pas envoyés, sauf si vous le choisissez. Les maquettes s’ouvrent toujours dans votre navigateur.',
       ],
       stepsTitle: 'Par où je commencerais :',
       steps: [
@@ -218,7 +218,7 @@ const fr: LangPack = {
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score avec un problème mis en évidence sur la maquette', caption: 'Cliquez sur un problème, il s’allume sur la maquette. Capture réelle.' },
       close: [
         'Relancez après les corrections et comparez les deux scores. Cet écart, c’est ce que vous pouvez montrer à un client.',
-        'Le fichier n’a pas quitté votre ordinateur, et il ne le fera pas au second passage non plus.',
+        'La vérification n’envoie pas le fichier, et le second passage ne le fera pas non plus.',
       ],
       ps: 'P.-S. Quelle règle a échoué sur le plus d’éléments ? Dites-le-moi et je vous explique comment je la corrigerais dans votre logiciel.',
     },
@@ -259,7 +259,7 @@ const fr: LangPack = {
       image: { file: 'ifc-validation-errors-how-to-fix-per-tool.jpg', alt: 'Problème de validation IFC avec la correction pour chaque logiciel', caption: 'La correction, écrite pour le logiciel d’où vient la maquette.' },
       close: [
         'Ensuite, exportez à nouveau et relancez la vérification pour voir ce qui a bougé.',
-        'Tout tourne dans votre navigateur. Le fichier n’est jamais envoyé.',
+        'Tout tourne dans votre navigateur. La vérification n’envoie pas le fichier.',
       ],
       ps: 'P.-S. Quelle règle touchait le plus d’éléments ? Répondez avec son nom et votre logiciel, et je regarde.',
     },
@@ -305,7 +305,7 @@ const fr: LangPack = {
     },
     payments_open: {
       subject: 'Les offres payantes sont ouvertes',
-      pre: 'Les prix, les conditions fondateur, et rien à faire de votre côté.',
+      pre: 'Les prix,[[founder: les conditions fondateur,]] et rien à faire de votre côté.',
       open: [
         'Il y a quelque temps, vous m’avez demandé de vous écrire à l’ouverture des offres payantes. Elles sont ouvertes.',
         'C’est le seul e-mail promis. Aucune série ne suit.',
@@ -313,8 +313,8 @@ const fr: LangPack = {
       stepsTitle: 'Ce qui est proposé :',
       steps: [
         { lead: 'Pro, {{price.pro.monthly}} par mois.', text: 'Pour une personne. Ou {{price.pro.yearly}} par an, soit {{price.pro.perMonthYearly}} par mois.' },
-        { lead: 'Projet, {{price.project.monthly}} par mois.', text: 'Pour toute votre entreprise : tous les projets et 5 postes inclus, sous-traitants gratuits. {{price.project.perMonthYearly}} par mois en annuel.' },
-        { lead: 'Conditions fondateur.', text: 'Les 10 premiers clients Projet ou Organisation ont 30 % de remise pendant 12 mois.', link: { label: 'Voir les offres', path: '@pricing' } },
+        { lead: 'Projet, {{price.project.monthly}} par mois.', text: 'Pour toute votre entreprise : tous les projets et 5 postes inclus, sous-traitants gratuits. {{price.project.perMonthYearly}} par mois en annuel.', link: { label: 'Voir les offres', path: '@pricing' } },
+        { founder: true, lead: 'Conditions fondateur.', text: '{{founder}}' },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Tableau de synthèse de quatre fichiers IFC avec leur Health Score, leurs résultats IDS et nom de fichier, et les boutons accepter ou refuser', caption: 'Quatre envois face à un même paquet : un conforme, deux en échec sur l’IDS, un en échec sur le nom de fichier.' },
       close: [

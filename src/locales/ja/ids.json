@@ -116,12 +116,14 @@
   },
   "truncation": "先頭200件を表示 — さらに{{count}}件の不合格要素があります。全リストはエクスポートしてください。",
   "truncation_other": "先頭200件を表示 — さらに{{count}}件の不合格要素があります。全リストはエクスポートしてください。",
+  "truncationLimit": "先頭200件を表示。不合格は{{total}}件、エクスポートには{{listed}}件を記載します。",
   "diff": {
     "scoreUp": "スコア {{prev}} → {{curr}} (+{{delta}})",
     "scoreDown": "スコア {{prev}} → {{curr}} ({{delta}})",
     "scoreSame": "スコアは{{curr}}のまま変化なし",
     "resolved": "{{count}}件修正済み",
     "added": "{{count}}件新規",
+    "partial": "不適合 {{prevFailed}} → {{currFailed}} 件（一部のみのリスト）",
     "dismiss": "閉じる"
   },
   "export": {

@@ -152,7 +152,10 @@ export function casterSignature(root: THREE.Object3D): number {
   const addFloat = (n: number): void => { f32[0] = n; add(i32[0]) }
   root.traverseVisible((o) => {
     const mesh = o as THREE.InstancedMesh
-    if (!mesh.isMesh || !mesh.castShadow) return
+    // Squares of trees and lamps speak through what holds them (city-levels): one that
+    // hides under a pixel, or takes a plainer shape, had both maps drawn again mid-move.
+    if (o.userData.squares) { add(o.id); add(o.children.length); const e = o.matrixWorld.elements; addFloat(e[0]); addFloat(e[12]); addFloat(e[13]); addFloat(e[14]) }
+    if (!mesh.isMesh || !mesh.castShadow || o.userData.citySquare) return
     add(mesh.id)
     const e = mesh.matrixWorld.elements
     addFloat(e[0]); addFloat(e[8]); addFloat(e[12]); addFloat(e[13]); addFloat(e[14])
@@ -172,7 +175,7 @@ export function casterSignature(root: THREE.Object3D): number {
  * and all the time where there are no shadows. three.js binds a colour texture for
  * null, and the card then refuses to draw the ground at all.
  */
-const NO_MAP = new THREE.DepthTexture(1, 1)
+export const NO_MAP = new THREE.DepthTexture(1, 1)
 NO_MAP.compareFunction = THREE.LessEqualCompare
 NO_MAP.needsUpdate = true
 

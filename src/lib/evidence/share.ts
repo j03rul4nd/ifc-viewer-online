@@ -24,6 +24,7 @@ export async function copyToGive(picture: Blob, covers: readonly Cover[]): Promi
     try {
       const c = document.createElement('canvas'); c.width = b.width; c.height = b.height
       const x = c.getContext('2d'); if (!x) return null
+      // theme-allow-color: it is painted in the photo
       x.drawImage(b, 0, 0); x.fillStyle = '#1b1b1b'
       for (const k of covers) x.fillRect(...boxOf(k, c.width, c.height))
       return await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9))

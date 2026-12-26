@@ -55,13 +55,15 @@ export interface CollectInput {
   api: CollectApi
   modelId: number
   buffer: ArrayBuffer
+  /** Size of the file when `buffer` is only its header. */
+  fileBytes?: number
   schema: string | null
 }
 
-export function collectContextSummary({ api, modelId, buffer, schema }: CollectInput): ContextSummaryV2 {
+export function collectContextSummary({ api, modelId, buffer, fileBytes, schema }: CollectInput): ContextSummaryV2 {
   const acc = createSummaryAccumulator()
   acc.setSchema(schema)
-  acc.setFileSize(buffer.byteLength)
+  acc.setFileSize(fileBytes ?? buffer.byteLength)
   const codes = new Map<string, number>()
   const counts = new Map<string, number>()
 

@@ -21,11 +21,11 @@ import {
   inRing, stationForm, stationGroups, STREET_CLEAR_M, TRACK_DECK_M, type PlatformBand, type StationForm, type TrackLevel, type V,
 } from './station-form'
 
-const FLOOR: RGB = [0.56, 0.55, 0.53], COPING: RGB = [0.8, 0.79, 0.76], TACTILE: RGB = [0.8, 0.62, 0.12]
-const CONCRETE: RGB = [0.6, 0.595, 0.575], SOFFIT: RGB = [0.44, 0.44, 0.43], EDGE: RGB = [0.68, 0.675, 0.655]
-const STEEL: RGB = [0.36, 0.38, 0.4], ROOF: RGB = [0.72, 0.74, 0.75], UNDER_ROOF: RGB = [0.8, 0.8, 0.78]
-const SEAM: RGB = [0.5, 0.52, 0.53]
-const PANEL: RGB = [0.7, 0.71, 0.71], DARK: RGB = [0.17, 0.185, 0.2], SIGN: RGB = [0.07, 0.14, 0.27], WHITE: RGB = [0.88, 0.88, 0.86]
+const FLOOR: RGB = [0.296, 0.285, 0.264], COPING: RGB = [0.626, 0.61, 0.562], TACTILE: RGB = [0.8, 0.62, 0.12]
+const CONCRETE: RGB = [0.342, 0.336, 0.313], SOFFIT: RGB = [0.178, 0.178, 0.17], EDGE: RGB = [0.445, 0.438, 0.411]
+const STEEL: RGB = [0.36, 0.38, 0.4], ROOF: RGB = [0.502, 0.531, 0.547], UNDER_ROOF: RGB = [0.626, 0.626, 0.593]
+const SEAM: RGB = [0.233, 0.253, 0.264]
+const PANEL: RGB = [0.473, 0.487, 0.487], DARK: RGB = [0.17, 0.185, 0.2], SIGN: RGB = [0.07, 0.14, 0.27], WHITE: RGB = [0.88, 0.88, 0.86]
 const LAMP: RGB = [2.2, 2.15, 2]
 const GLASS: RGB = [0.2, 0.27, 0.31], SKYLIGHT: RGB = [0.42, 0.52, 0.57]
 /** One column every so many sections (4 m each). */

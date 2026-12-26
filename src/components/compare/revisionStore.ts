@@ -141,7 +141,10 @@ export async function recomputeDiff(options?: RevisionOptions): Promise<void> {
   }
 }
 
-const label = (files: File[]): string => (files.length === 1 ? files[0].name : files.map((f) => f.name).join(', '))
+/** The files of one side, in one line. */
+const label = (files: ReadonlyArray<Pick<File, 'name'>>): string => (files.length === 1 ? files[0].name : files.map((f) => f.name).join(', '))
+/** "New element in X", "no longer in X": X is the new revision in both, also when it has several files. */
+export const fileToName = (c: { headFile?: string }, after: ReadonlyArray<Pick<File, 'name'>>): string => c.headFile || label(after)
 
 /**
  * The three-click flow: both sides dropped → read, snapshot and load into the

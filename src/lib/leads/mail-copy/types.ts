@@ -26,7 +26,7 @@ export const MAIL_LANGS = ['en', 'es', 'fr', 'de', 'pt', 'it', 'zh', 'ja', 'th',
 export type MailLang = (typeof MAIL_LANGS)[number]
 
 /** `path` is site-relative; the special value `@pricing` resolves to the localized pricing page. */
-export interface Step { lead: string; text: string; link?: { label: string; path: string } }
+export interface Step { lead: string; text: string; link?: { label: string; path: string }; /** Only while the founder offer is open. */ founder?: true }
 
 export interface Copy {
   subject: string

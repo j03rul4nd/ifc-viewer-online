@@ -69,9 +69,11 @@ export function useChecks(issues: readonly Issue[], projects: readonly Project[]
     const ids = key.split(',').filter(Boolean)
     void Promise.all([
       Promise.all(ids.map(async (id) => [id, await getFindings(id)] as const)),
-      isRoundOn() ? import('../../../../lib/workspace/round/store').then(({ getRound }) => Promise.all(ids.map(async (id) => [id, await getRound(id).catch(() => null)] as const))) : undefined,
+      isRoundOn() ? import('../../../../lib/workspace/decide/open').then(({ roundNow }) => Promise.all(ids.map(async (id) => { const p = projects.find((x) => x.deliveries.some((d) => d.id === id)); return [id, p ? await roundNow(p, id).catch(() => null) : null] as const }))) : undefined,
     ]).then(([all, made]) => { if (live) { setRounds(made && Object.fromEntries(made)); setStored(Object.fromEntries(all)) } })
     return () => { live = false }
+    // `projects`: the ones the key is made of.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
   return useMemo(() => checksOf(issues, projects, stored, rounds), [issues, projects, stored, rounds])
 }

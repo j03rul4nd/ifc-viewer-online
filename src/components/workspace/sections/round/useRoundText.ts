@@ -1,0 +1,15 @@
+// What changed in an element, with the directions said as in the rest of the
+// round: on the plan. "East" was the y axis of the file, and nobody had checked
+// that its north is the real one.
+import { useCallback } from 'react'
+import { useRevisionText } from '../../../compare/useRevisionText'
+import type { Way } from '../../../../lib/workspace/round-affected/types'
+import { wayText } from './clash/affected-words'
+import { useC } from './clash/strings'
+
+const WAYS: Record<string, Way> = { N: 0, NE: 1, E: 2, SE: 3, S: 4, SW: 5, W: 6, NW: 7, up: 'up', down: 'down' }
+
+export function useRoundText(): ReturnType<typeof useRevisionText> {
+  const c = useC()
+  return useRevisionText(useCallback((dir: string) => wayText(c, WAYS[dir]), [c]))
+}

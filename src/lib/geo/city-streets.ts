@@ -149,7 +149,7 @@ export function decodeStreets(layer: VTLayer | undefined, tileId: string, inTown
     const kind = tags.railway ? 'rail' as const : 'road' as const
     const style = resolveFeatureStyle(kind, tags)
     const tone = kind === 'road' && style.roadClass === 'vehicular' && (!style.surface || style.surface === 'asphalt')
-      ? ASPHALT_TONE : style.tone ?? [0.41, 0.41, 0.43]
+      ? ASPHALT_TONE : style.tone ?? [0.14, 0.14, 0.15]
     if (f.type === 3) {
       if (vertical.structure !== 'ground') continue
       for (const g of groupRings(f.loadGeometry())) out.areas.push({ ...g, tone, rough: PAVED_ROUGH })

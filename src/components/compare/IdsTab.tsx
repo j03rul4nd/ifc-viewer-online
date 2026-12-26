@@ -6,7 +6,7 @@ import { useIdsStore } from '../../stores/idsStore'
 import { parseIds } from '../../lib/ids/ids-parser'
 import { writeIds } from '../../lib/ids/ids-writer'
 import type { IdsDocument } from '../../lib/ids/ids-types'
-import { runIdsOnSet, diffIdsAcrossVersions } from '../../lib/compare/ids-versions'
+import { atLeast, runIdsOnSet, diffIdsAcrossVersions } from '../../lib/compare/ids-versions'
 import { deriveIdsFromSnapshots } from '../../lib/compare/ids-from-model'
 import { toast } from '../../stores/toastStore'
 import { Button, Check, Hint, Section, Stat, downloadBlob, stamp } from './ui'
@@ -85,10 +85,11 @@ export default function IdsTab() {
         <Section title={ids.title}>
           <div className="flex flex-wrap gap-2">
             <Stat label={t('ids.score')} value={`${d.baseScore} → ${d.headScore}`} color={d.headScore >= d.baseScore ? 'var(--ok)' : 'var(--danger)'} />
-            <Stat label={t('ids.resolved')} value={d.resolved.length} color="var(--ok)" />
-            <Stat label={t('ids.introduced')} value={d.introduced.length} color="var(--danger)" />
-            <Stat label={t('ids.persistent')} value={d.persistent} />
+            <Stat label={t('ids.resolved')} value={atLeast(d.resolved.length, d)} color="var(--ok)" />
+            <Stat label={t('ids.introduced')} value={atLeast(d.introduced.length, d)} color="var(--danger)" />
+            <Stat label={t('ids.persistent')} value={atLeast(d.persistent, d)} />
           </div>
+          {d.partialSpecs.length > 0 && <Hint tone="warn">{t('ids.partial', { specs: d.partialSpecs.join(', ') })}</Hint>}
           <table className="w-full text-[11.5px]">
             <thead>
               <tr className="text-[10.5px] text-[var(--text-faint)] text-left">

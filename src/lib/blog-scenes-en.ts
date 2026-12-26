@@ -66,5 +66,6 @@ registerSceneCopy('en', {
   app: {
     'ifc-clear-height-under-duct': ["Clear height: click the floor", "One click on the floor under a duct measures 2.65 m of clear height; a second click beside it reaches the slab at 3.90 m.", "Ground storey of our Poblenou reference model, cut open. The measurement stops at the first thing above the point: the duct at 2.65 m, the slab at 3.90 m."],
     'ifc-bcf-issue-back-to-view': ["A BCF issue brings the view back", "Opening the viewpoint of a BCF issue takes the camera from the whole building to the duct on the ground storey, with its 2.65 m measurement.", "The issue is an example made for this clip, and the 2.70 m it asks for is not a regulation; the 2.65 m is measured in our Poblenou model. The free viewer reads and writes BCF 2.1 and 3.0."],
+    'ifc-steel-profile-row-to-pieces': ["From a steel row to its pieces", "Clicking HEA300 in the steel table leaves its 18 columns in view, 9.5 t.", "Demo steel hall, 32.8 t in total. Each row of the table opens its own pieces in 3D, so you can check a profile before you quote."],
   },
 })

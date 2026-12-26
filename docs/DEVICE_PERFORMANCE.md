@@ -39,6 +39,8 @@ A slow frame is therefore not always a slow GPU: lowering the resolution must pr
 | Resizing the canvas stopped the page, 50 ms to 1.5 s with the map on | At most one resize per gesture, at its start. What a gesture teaches is for the next one, except after 6 s of movement. The map plans its names and tiles for the resolution at rest | `GestureScale`, `getRestPixelRatio` |
 | A still picture was one drawing with 4 samples a pixel: railings, lane marks and window grids stayed staircases | At rest, 16 drawings moved by part of a pixel are averaged, one a tick (8 on a phone; 4 with 100 MB or more of IFC open, because each one draws the model again; none over 5.2 megapixels or after a load that ended the tab). What is averaged is the finished canvas, so no colour changes, with or without postproduction. The finished picture is then held: water and anything else that changes shows through it pixel by pixel, and it is made again when a change ends. Any camera move goes back to a plain frame at once. Off in split view, captures and XR | `StillSampler`, `StillImage`, `still-image.ts` |
 | The map's shadow map was drawn on every frame, about 0.9 million triangles in a dense district | Two maps, each drawn again only when its ground, the sun or the casters change, and at most 8 and 4 times a second | `SunCascade`, `src/lib/geo/sun-cascade.ts` |
+| The city around the model went to the card as the builders wrote it: 40 to 88 bytes a corner, three corners a triangle, nothing shared between them | Equal corners welded, normals and colours in 8 bits, one piece a mesh as before. A layer over the budget goes in cells of 400 m, or 200 where one is full, so its far ones can be left out: positions in 16 bits on one lattice for the whole mesh (3 to 12 mm, so neighbours still meet), and what is laid in order without depth (asphalt, paint, kerbs) cut at the border, not shared out, so the paint stays on top. Done in a worker; if it fails, or there is none, the mesh is packed in slices or stays as built | `geometry-pack.ts`, `city-batches.ts` |
+| Every tree, lamp and signal of the district was drawn at full shape when one of them was in view, and again in the shadow maps | Squares of about three hundred copies. Each is culled alone, and takes a plainer crown only when the outlines differ by less than a pixel, by projected size | `city-levels.ts` |
 | The engine sized its GPU budget from screen pixels: ~590 MB on an iPhone, ~415 MB on a 1080p PC | A budget per device (table below) | `engine-budget.ts` |
 | The engine polled its workers about every 100 ms for ever | Slowed down while nothing moves | `viewer.ts` |
 | After a lost WebGL context the engine built a second renderer, and its tiles had no data left to upload | One renderer; each model is built again in place from the engine's worker, with the same id, camera, hidden elements and colours. If that fails it loads from the cache. A second loss within 5 minutes asks for less memory and pixels, a third stops with a message | `context-loss.ts`, `model-rebuild.ts`, `viewer.ts` |
@@ -78,6 +80,55 @@ model is open, because moving around can also be the last straw.
 Size limits when a file must be converted on a constrained device (halved in light mode):
 warning from 60 MB, question from 120 MB.
 
+## A heavy model and the map
+
+One card, two tenants. The model has the first call on it; the map takes what is left
+(`src/lib/geo/map-with-model*.ts`, run by `ModelAndMap`).
+
+**One budget.** Every 1.5 s the map looks at the device, at what the open models hold on the
+card (or will, from the size of their files) and at the signs of short memory, and takes one
+of four levels. It gets lighter at once and richer only after 6 s with room to spare and the
+camera still, so a figure that wavers does not build the city twice.
+
+| Level | District | Extra blocks | Triangles | Far city | Tile cache | Far shadow map | Told in the panel |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1400 m | 2 | 100 % | 100 % | 100 % | full | no |
+| 1 | 1400 m | 1 | 80 % | 70 % | 60 % | half the side | no: nobody sees it |
+| 2 | 900 m | 0 | 55 % | 45 % | 45 % | half | yes |
+| 3 | 600 m | 0 | 30 % | 25 % | 30 % | half | yes |
+
+The map is never switched off for the model. "Load anyway" in the panel lifts the limits.
+Several files share one engine budget: the engine counts it in each worker and there is a
+worker per model, so three files of a federation could each take the whole (`engineShare`).
+
+**One queue.** The first build of the district waits for the model's tiles to stop arriving
+(6 s at most). After that, while tiles arrive, a file is converted or a heavy model turns, the
+city rests between its 12 ms slices. It never stops. The shadow maps draw the model again too:
+beside a heavy one they wait up to 340 ms while the camera moves.
+
+**What is not seen.** Inside a model's box and while moving, the model's opaque tiles are drawn
+alone in a 128×72 picture that sees a third wider than the screen. If every sample of it is
+covered twice running, the city is left out until something opens. Glass, sections and hidden
+elements count as openings. At rest everything is drawn.
+
+**The plan of a long model.** The plan of a model several kilometres long has thousands of
+corners. Every tree and every corner of the city was tested against all of them, on the main
+thread. `ringTester` (pond-carve.ts) files the edges by height and reads only those at the
+point's own; the answer is the same. One 181 MB file with the profiler on, one run each, on a
+busy machine: longest block while the map came up 19.0 s before (load 17 at the start) and
+4.4 s after (load 20), blocked in all 65.7 s and 15.3 s. The polygon test was 14 to 16 s of each of the
+three longest blocks before and is in none of the five longest after. `--cpu` in the bench names
+the functions that hold the thread.
+
+**When it goes wrong.** After a lost context the models are built again first and then the city,
+one level lighter each time. An allocation refused by the page or by the card, or a heap over
+70 %, costs a level or two. With a heavy model open the note that the map was on stays (not in
+a hidden tab), so a page that died comes back with the model alone and a button to show the map.
+
+`?mapshare=0` turns all of this off; `?mapshare=no-budget`, `no-pace`, `no-seen` and `no-strip`
+(joined with commas) turn off one part each. `__geoSystem.getShareStats()` shows the state.
+`scripts/geo/heavy-map-bench.mjs` measures a file with the map on and off.
+
 ## Measured
 
 Memory of the page's process, built site, WebKit engine (Playwright 27.2, Linux) with an
@@ -112,9 +163,43 @@ With a large model the CPU also limits the frame, and fewer pixels do not help t
 These figures are quoted in the article `fast-ifc-viewer-browser-performance`
 (`src/lib/blog-performance-en.ts` and nine translations): update both together.
 
+The city around the model, 25 December 2026, counted offline from saved OpenStreetMap
+data with `scripts/geo/scene-weight.mjs` (made-up relief; without the basemap, the relief's
+own mesh, the parked cars or the far city). Buffers, and what is inside the view from 95 m:
+
+| District | Buffers | Triangles | Draws |
+| --- | --- | --- | --- |
+| Barcelona, Gràcia | 98 → 35 MB | 1.09 → 0.86 M | 36 → 40 |
+| Barcelona, Trinitat | 107 → 52 MB | 1.40 → 1.26 M | 46 → 47 |
+| Bangkok, Siam | 96 → 45 MB | 1.06 → 1.01 M | 36 → 37 |
+| Tokyo, Shibuya | 121 → 56 MB | 1.27 → 1.26 M | 46 → 49 |
+| Tokyo, Shinjuku | 176 → 80 MB | 1.64 → 1.31 M | 47 → 50 |
+| Soldeu | 32 → 21 MB | 1.34 → 1.15 M | 19 → 30 |
+
+In the browser, everything counted (far city, relief, basemap): 145 → 77 MB over the Eixample
+and 128 → 72 MB over Siam.
+
+**Fewer triangles was not faster.** Cut in cells of 100 to 400 m, the same districts drew a
+third to two thirds of the triangles, and a turn over Shinjuku was slower (RTX 5060, headed,
+no frame limit, 1280x720, two turns of 8 s a run, load of the machine in brackets):
+
+| | As built | In cells | One piece |
+| --- | --- | --- | --- |
+| Cells of 100 to 400 m (27-37) | 41, 44 fps | 23, 22 and 28, 33 fps | |
+| Cells of 200 to 400 m (15-21) | 64, 75 fps | 50, 48 fps | |
+| One piece, busy machine (36-37) | 21, 19 fps | | 19, 24 fps |
+| One piece, quieter (12-13) | 64, 52 fps | | 66, 58 fps |
+
+Every cell is a draw, and the page runs out of those first. So a mesh stays in one piece, and
+only a layer that does not fit the budget is cut in cells, to leave out its far ones.
+
 ## Checking it
 
 - `?governor=0` turns off the frame gate and the changing resolution, to compare.
+- `?pack=0` sends the city's layers to the card as they were built, `?pack=cells` cuts them all, and `?levels=0` keeps
+  trees and street furniture in one piece at full shape, to compare.
+- `node scripts/geo/scene-weight.mjs --osm <dir> --boxes gracia [--pack] [--cells]` weighs a saved
+  district offline, mesh by mesh: triangles, bytes and what each corner carries.
 - `?lite=1` / `?lite=0` force the constrained profile on or off.
 - In development, `__ifcGovernor()` in the console shows the current state.
 - `engine-budget.test.ts` fails if a fragments update moves the internals we wrap.

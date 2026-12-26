@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDelivery, checkKey, createProject, setArchived, type CheckedFile, type Project } from '../projects/model'
-import { chainDiscipline, chainFor, containerCode, nameLikeness, proposeIntake, suggestName } from './intake'
+import { chainDiscipline, chainFor, containerCode, disciplineOf, nameLikeness, proposeIntake, suggestName } from './intake'
 import type { FileFacts, IntakeProposal } from './types'
 
 const CHECK = { kind: 'profile' as const, id: 'quality' }
@@ -22,6 +22,11 @@ describe('names', () => {
     for (const x of [`${c}.ifc`, `${c}-P01.ifc`, `${c}-S2-P02.ifc`, `${c}_S2_C01.ifc`, `${c}-P01.1.ifc`, `${c} 2026-12-01.ifc`, `${c}_v3.ifc`, `${c}-P02 (1).ifc`, `${c}-P02 para revisar.ifc`]) expect([x, containerCode(x)]).toEqual([x, c])
     expect(containerCode('BCN-IVO-ZZ-XX-M3-A-0002-P01.ifc')).not.toBe(c)
     for (const x of ['Hospital_ARQ_v03.ifc', 'casa.ifc', 'a-b-c-d-e-f.ifc']) expect(containerCode(x)).toBeNull()
+  })
+  it('a short word at the start is a discipline only when nothing else names the building', () => {
+    const of = (fileName: string): string => disciplineOf({ fileName })
+    expect(['arc_ifc4.ifc', 'str_ifc4.ifc', 'est-v2.ifc', 'arq_01.ifc', 'Torre_arc.ifc'].map(of)).toEqual(['A', 'S', 'S', 'A', 'A'])
+    expect(['arc-de-triomf.ifc', 'san_jose.ifc', 'arc.ifc', 'est.ifc', 'San_Jose_v2.ifc'].map(of)).toEqual(['X', 'X', 'X', 'X', 'X'])
   })
   it('likeness: a version is not a difference, another number is', () => {
     expect(nameLikeness('Torre_ARQ_v03.ifc', 'Torre_ARQ_v04.ifc')).toBe(1)
@@ -57,6 +62,22 @@ describe('where it goes', () => {
     // Without a code in both names there is nothing to tell them apart by: it is asked.
     expect(proposeIntake([p], file('nave.ifc')).kind).toBe('ask')
     expect(proposeIntake([make('Duplex', [['duplex.ifc', {}]])], file('HOSP-IVO-ZZ-XX-M3-A-0001-P01.ifc')).kind).toBe('ask')
+  })
+  it('its own IfcProject and no word in common: said, and never when something is shared or cannot be looked at', () => {
+    const p = make('Casa del muro', [['NAVE-IVO-ZZ-XX-M3-A-0001-P01.ifc', { gid: 'g1' }]]), why = (o: Partial<FileFacts>, name = 'LAN_Campus.ifc', to = p): unknown => { const r = proposeIntake([to], file(name, o)); return r.kind === 'ask' ? r.candidates[0].reasons : r.kind }
+    expect(why({ projectGid: 'g2', projectName: 'School' })).toEqual(['nothing-shared'])
+    expect(why({ projectGid: 'g2', projectName: 'Casa del muro' })).toEqual(['only-project'])
+    expect(why({ projectGid: null, projectName: 'School' })).toEqual(['only-project'])
+    expect(why({ projectGid: 'g2' }, 'LAN.ifc', make('Casa del muro', [['a.ifc', {}]]))).toEqual(['only-project'])
+  })
+  it('a house copied to make the next one: its elements do not say that it is the same', () => {
+    const p = make('Casa del muro', [['CASA-IVO-ZZ-XX-M3-A-0001-P01.ifc', { gid: 'g1' }]]), known = new Map([[last(p), new Set(ids('n'))]]), of = (name: string, gid: string | null, projectName = 'Casa gemela'): unknown => { const r = proposeIntake([p], file(name, { projectGid: gid, projectName }), known); return r.kind === 'ask' ? r.candidates[0].reasons : r.kind }
+    expect(of('OTRA-IVO-ZZ-XX-M3-A-0001-P01.ifc', 'g2')).toEqual(['same-elements', 'copied'])
+    // Its own code, its own IfcProject, or one that cannot be looked at: it is the next version, as always.
+    expect([of('CASA-IVO-ZZ-XX-M3-A-0001-P02.ifc', 'g2'), of('OTRA-IVO-ZZ-XX-M3-A-0001-P01.ifc', 'g1'), of('OTRA-IVO-ZZ-XX-M3-A-0001-P01.ifc', null), of('muro final.ifc', 'g2')]).toEqual(['sure', 'sure', 'sure', 'sure'])
+    // Once the new one exists, its other models go to it and nobody asks.
+    const q = make('OTRA', [['OTRA-IVO-ZZ-XX-M3-A-0001-P01.ifc', { gid: 'g2' }]]), both = new Map([...known, [last(q), new Set(ids('n'))]])
+    expect(picked(proposeIntake([p, q], file('OTRA-IVO-ZZ-XX-M3-A-0001-P02.ifc', { projectGid: 'g2' }), both))).toEqual(['sure', q.id, '', false, 'v2'])
   })
   it('the first file does not say its discipline: another one can still come in', () => {
     const p = make('Oficinas', [['Oficinas.ifc', {}]]), r = proposeIntake([p], file('Oficinas-EST.ifc'))
@@ -113,6 +134,8 @@ describe('where it goes', () => {
     const p = make('Casa', [['CASA-IVO-ZZ-XX-M3-A-0001-P01.ifc']]), q = make('Otra', [['OTRA-IVO-ZZ-XX-M3-A-0001-P01.ifc']])
     expect(picked(proposeIntake([p, q], file('CASA-IVO-ZZ-XX-M3-A-0001-P02.ifc')))).toEqual(['sure', p.id, '', false, 'v2'])
     expect(proposeIntake([p, q], file('CASA-IVO-ZZ-XX-M3-A-0002-P01.ifc')).kind).not.toBe('sure')
+    // Nor with the same elements inside: renamed, or one that has the other in it. Only somebody knows.
+    expect(proposeIntake([p, q], file('CASA-IVO-ZZ-XX-M3-A-0002-P01.ifc'), new Map([[last(p), new Set(ids('n'))]])).kind).toBe('ask')
     const same = make('Copia', [['CASA-IVO-ZZ-XX-M3-A-0001-P01.ifc']])
     expect(proposeIntake([p, same], file('CASA-IVO-ZZ-XX-M3-A-0001-P02.ifc')).kind).toBe('ask')
   })

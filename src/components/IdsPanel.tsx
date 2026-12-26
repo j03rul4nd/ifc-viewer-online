@@ -33,6 +33,7 @@ import { writeIds } from '../lib/ids/ids-writer'
 import type { TFunction } from 'i18next'
 import type { ViewerAPI } from '../lib/viewer'
 import type { IdsReason, IdsResult, IdsSpecResult } from '../lib/ids/ids-types'
+import { listedCount } from '../lib/ids/ids-failures'
 
 // ── Row model (flattened for virtualization) ─────────────────────────────────
 
@@ -54,7 +55,7 @@ type PanelRow =
       expandable: boolean
     }
   | { kind: 'failure'; key: string; expressId: number; name: string; ifcClass: string; globalId?: string | null; reasons: IdsReason[]; context?: string }
-  | { kind: 'truncation'; key: string; hiddenCount: number }
+  | { kind: 'truncation'; key: string; hiddenCount: number; total: number; listed: number }
 
 const ROW_H = { group: 34, failure: 44, truncation: 26 } as const
 
@@ -414,6 +415,7 @@ export default function IdsPanel({ viewerApiRef, onOpenLoader }: IdsPanelProps) 
           </span>
           {diff.resolved > 0 && <span style={{ color: 'var(--ok)' }}>{t('diff.resolved', { count: diff.resolved })}</span>}
           {diff.added > 0 && <span style={{ color: 'var(--danger)' }}>{t('diff.added', { count: diff.added })}</span>}
+          {diff.partial && <span className="truncate text-[var(--text-dim)]" title={t('diff.partial', diff.partial)}>{t('diff.partial', diff.partial)}</span>}
           <button onClick={() => setDiffDismissed(true)} aria-label={t('diff.dismiss')} className="ml-auto w-5 h-5 flex items-center justify-center text-[var(--text-faint)] hover:text-[var(--text)]">
             <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M1 1l8 8M9 1L1 9" /></svg>
           </button>
@@ -590,7 +592,7 @@ function buildRows(
         rows.push({ kind: 'failure', key: `${key}:f${f.expressId}`, expressId: f.expressId, name: f.name, ifcClass: f.ifcClass, globalId: f.globalId, reasons: f.reasons })
       }
       if (spec.failedCount > spec.failures.length) {
-        rows.push({ kind: 'truncation', key: `${key}:trunc`, hiddenCount: spec.failedCount - spec.failures.length })
+        rows.push({ kind: 'truncation', key: `${key}:trunc`, hiddenCount: spec.failedCount - spec.failures.length, total: spec.failedCount, listed: listedCount(spec) })
       }
     }
     return rows
@@ -667,7 +669,7 @@ function RowView({ row, focused, expanded, onClick }: {
   if (row.kind === 'truncation') {
     return (
       <div className="px-8 py-1 text-[9.5px] text-[var(--text-faint)] italic">
-        {t('truncation', { count: row.hiddenCount })}
+        {row.listed < row.total ? t('truncationLimit', { total: row.total, listed: row.listed }) : t('truncation', { count: row.hiddenCount })}
       </div>
     )
   }

@@ -100,11 +100,11 @@ export default function Timeline({ project: p, marks, onLook }: { project: Proje
     const is = open === s.key, who = whoOf(s.lines)
     return <>
       <button type="button" aria-expanded={is} onClick={() => setOpen(is ? null : s.key)} className={`${line} text-[13px]`}>
-        <span className="flex-1 min-w-0 [overflow-wrap:anywhere] pt-0.5"><span>{toldText(said, s.lines, s.back)}</span><span className="text-[var(--text-dim)]">{who && ` · ${who}`}{s.gone && ` · ${h('{{label}}, a version that was taken away', { label: s.label })}`}</span></span>
+        <span className="flex-1 min-w-0 [overflow-wrap:anywhere] pt-0.5"><span>{toldText(said, s.lines, s.back, s.over)}</span><span className="text-[var(--text-dim)]">{who && ` · ${who}`}{s.gone && ` · ${h('{{label}}, a version that was taken away', { label: s.label })}`}</span></span>
         <ChevronDown aria-hidden size={16} className={`mt-0.5 shrink-0 text-[var(--text-faint)] motion-safe:transition-transform ${is ? 'rotate-180' : ''}`} />
       </button>
       {is && <ul className="pb-3 space-y-2.5 text-[13px]" data-testid="history-open">
-        {[...s.lines].reverse().slice(0, 12).map((d) => <li key={d.id} className="[overflow-wrap:anywhere]"><span className="font-medium">{whatText(h, d)}</span>{d.why && <> «{d.why}»</>}<span className="block text-[var(--text-dim)]">{[aboutText(lang, d.prints), d.by, shortDay(d.at)].filter(Boolean).join(' · ')}</span></li>)}
+        {[...s.lines].reverse().slice(0, 12).map((d) => <li key={d.id} className="[overflow-wrap:anywhere]"><span className="font-medium">{whatText(h, d)}</span>{d.why && <> «{d.why}»</>}<span className="block text-[var(--text-dim)]">{[s.over.has(d.id) && h('Another decision took its place'), aboutText(lang, d.prints), d.by, shortDay(d.at)].filter(Boolean).join(' · ')}</span></li>)}
         {s.lines.length > 12 && <li className="text-[var(--text-dim)]">{h('and {{n}} more', { n: fmtInt(s.lines.length - 12) })}</li>}
       </ul>}
     </>

@@ -73,4 +73,28 @@ describe('createAggregateExpander', () => {
     const x = createAggregateExpander(() => undefined)
     expect(await x.expand('z', [5])).toEqual([5])
   })
+
+  it('a storey or a system stands for its elements only when asked, without the rooms', async () => {
+    // 1 site with terrain > 2 storey > wall 10, stair 11 (flight 12), room 13; 20 a system with 10; 30 a storey with a room only
+    const src: AggregateSource = {
+      ...source([1, 10, 12, 13, 31], {
+        1: { IsDecomposedBy: [2] }, 11: { IsDecomposedBy: [12] },
+        2: { IsDecomposedBy: [13], ContainsElements: [10, 11] } as never,
+        20: { IsGroupedBy: [10] } as never, 30: { IsDecomposedBy: [31] },
+      }),
+      isRoom: (id) => id === 13 || id === 31,
+      isContainer: (id) => id === 1 || id === 2 || id === 30,
+    }
+    const x = createAggregateExpander(() => src)
+    const inside = async (id: number) => (await x.expand('m', [id], { contained: true })).sort((a, b) => a - b)
+    expect(await inside(2)).toEqual([10, 12])
+    expect(await inside(1)).toEqual([1, 10, 12])
+    expect(await inside(20)).toEqual([10])
+    expect(await inside(30)).toEqual([31])       // nothing else to show
+    expect(await inside(13)).toEqual([13])
+    // An issue about the storey: not its elements.
+    expect(await x.expand('m', [20])).toEqual([20])
+    expect(await x.expand('m', [1])).toEqual([1])
+    expect(await x.drawn('m', [2, 10, 99])).toEqual([10])
+  })
 })

@@ -9,6 +9,9 @@
 - Vite 6 + React 18 + TypeScript, `base: '/'` in `vite.config.ts`
 - Site: Cloudflare Pages at `https://www.ifcvieweronline.eu/`
 - Demo models: the `ifc-viewer-models` Cloudflare Worker (not part of the Pages upload)
+- Unknown addresses answer 404 (`cf-pages/not-found.mjs`), so nothing falls back to `index.html`.
+  A page with a file needs nothing; a route only `App.tsx` draws needs a line in
+  `cf-pages/routes.mjs`. `scripts/seo/pages-routes.test.ts` and `prepare.mjs` both check it.
 
 ## Deploy the site
 

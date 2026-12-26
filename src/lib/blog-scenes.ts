@@ -23,7 +23,7 @@ export type StillId =
 /** Clips of the product already recorded in every language (docs/LAUNCH_VIDEOS.md). */
 export type AdId = 'ad-health' | 'ad-clash' | 'ad-bcf' | 'ad-ids' | 'ad-mep' | 'ad-bridge' | 'ad-files' | 'ad-roles' | 'ad-tender' | 'ad-brand'
 /** Short clips of one action in the app, recorded for an article (scripts/video, --set articles). */
-export type AppClipId = 'ifc-clear-height-under-duct' | 'ifc-bcf-issue-back-to-view'
+export type AppClipId = 'ifc-clear-height-under-duct' | 'ifc-bcf-issue-back-to-view' | 'ifc-steel-profile-row-to-pieces'
 export type SceneId = ClipId | StillId | AdId | AppClipId | FilmId | CdeFilmId
 
 /** [title, what it shows] per clip; [alt, what to understand] per still; [title, what it shows, caption] per app clip. */
@@ -70,6 +70,7 @@ export const CLIPS: Readonly<Record<ClipId, { file: string; seconds: number; wid
 const APP_CLIPS: Readonly<Record<AppClipId, { seconds: number }>> = {
   'ifc-clear-height-under-duct': { seconds: 14 },
   'ifc-bcf-issue-back-to-view': { seconds: 12 },
+  'ifc-steel-profile-row-to-pieces': { seconds: 14 },
 }
 
 type At = readonly [h2: number, after: number]
@@ -85,14 +86,14 @@ const PRIMARY: Readonly<Record<string, ClipId>> = {
 }
 
 /** Same for the articles whose video is an app clip. */
-const APP_PRIMARY: Readonly<Record<string, AppClipId>> = { 'check-clearances-ifc-model': 'ifc-clear-height-under-duct' }
-const APP_PUBLISHED = '2026-12-24'
+const APP_PRIMARY: Readonly<Record<string, AppClipId>> = { 'check-clearances-ifc-model': 'ifc-clear-height-under-duct', 'steel-tonnage-from-ifc-model': 'ifc-steel-profile-row-to-pieces' }
+const APP_PUBLISHED: Readonly<Record<AppClipId, string>> = { 'ifc-clear-height-under-duct': '2026-12-24', 'ifc-bcf-issue-back-to-view': '2026-12-24', 'ifc-steel-profile-row-to-pieces': '2026-12-25' }
 
 export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'revit-ifc-export-breaks': [['breaks', [-1, 2]], ['ifc-model-far-from-plot', [2, 1]], ['ifc-export-missing-walls', [3, 1]]],
   'clean-ifc-export-revit': [['breaks', [3, 0]], ['ifc-storey-building-element-proxy', [3, 1]]],
   'common-ifc-validation-errors': [['storeys', [2, 1]], ['ifc-structural-error-storey', [3, 1]]],
-  'common-ifc-model-errors': [['ifc-duplicate-globalid-two-desks', [1, 1]], ['ifc-spatial-structure-four-storeys', [2, 1]], ['ifc-desks-in-wrong-storey', [3, 1]], ['ifc-wall-property-set-fire-rating-missing', [4, 1]]],
+  'common-ifc-model-errors': [['ifc-spatial-structure-four-storeys', [3, 1]], ['ifc-desks-in-wrong-storey', [5, 1]]],
   'ifc-quality-guide': [['ifc-revisions-changed-globalids', [2, 1]], ['storeys', [3, 1]], ['ifc-model-far-from-plot', [4, 1]], ['ifc-wall-property-set-fire-rating-missing', [5, 1]], ['ifc-structural-error-storey', [8, 1]]],
   'ifc-vs-rvt-vs-nwd': [['classes', [0, 1]]],
   'read-ifc-property-sets-python': [['ifc-classes-sorted-office-building', [0, 0]], ['wallpset', [2, 1]]],
@@ -100,7 +101,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'ifc-guids-changing-every-export': [['ifc-revisions-stable-globalids', [0, 1]], ['revisions', [1, 2]]],
   'revit-archicad-ifc-roundtrip': [['revisions', [1, 0]]],
   'volume-from-ifc-model-concrete-excavation': [['airvol', [-1, 1]], ['ifc-slabs-missing-net-volume', [0, 1]], ['ifc-room-floor-area-times-height', [1, 1]]],
-  'ifc-quantity-takeoff-online': [['takeoff', [2, 1]]],
+  'ifc-quantity-takeoff-online': [['takeoff', [4, 1]]],
   'ifc-sun-shadow-study-online': [['solar', [-1, 1]]],
   'measure-ifc-model-online': [['clear', [1, 1]]],
   'iso-19650-file-naming-convention': [['naming', [0, 1]]],
@@ -117,7 +118,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'ifc-health-score-guide': [['ifc-health-score-small-warnings', [0, 1]], ['severity', [3, 1]]],
   'reduce-ifc-file-size': [['lighten', [1, 1]], ['ifc-export-structure-only-lighter', [3, 1]]],
   'ifc-properties-missing-after-export': [['wallpset', [-1, 2]], ['ifc-wall-property-set-fire-rating-missing', [4, 1]]],
-  'large-ifc-file-browser-crash': [['ifc-export-structure-only-lighter', [2, 0]]],
+  'large-ifc-file-browser-crash': [['ifc-export-structure-only-lighter', [2, 1]]],
   'how-to-check-ifc-model-before-delivery': [['ifc-desks-in-wrong-storey', [3, 1]], ['ifc-structural-error-storey', [4, 1]]],
   // Product clips, where an article describes the job and shows nothing of it.
   'browser-vs-cloud-ifc-validation': [['ad-health', [2, 1]]],
@@ -138,6 +139,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'view-ifc-online-free': [['ad-mep', [1, 1]], ['ad-health', [2, 1]]],
   'as-built-vs-bim-point-cloud-conformance': [['film-scan', [0, 1]]],
   'ifc-4-3-validation-false-positives': [['ad-bridge', [0, 1]]],
+  'steel-tonnage-from-ifc-model': [['ifc-steel-profile-row-to-pieces', [2, 3]]],
   'shared-bcf-issues-small-teams': [['ifc-bcf-issue-back-to-view', [6, 1]]],
   // Articles that had a single picture.
   'ifc-vs-glb-product-pages': [['wallpset', [1, 1]]],
@@ -158,7 +160,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'wordpress-bim-viewer-plugins-compared': [['ifc-vs-glb-window-data', [0, 1]]],
   'flood-simulation-ifc-model-online': [['storm', [0, 1]]],
   'flood-hazard-depth-velocity-explained': [['storm', [3, 1]]],
-  'ifc2x3-vs-ifc4': [['coords', [0, 2]]],
+  'ifc2x3-vs-ifc4': [['coords', [1, 1]]],
   // Written directly in Spanish and German, with their own structure.
   'como-exportar-ifc-desde-revit': [['breaks', [4, 0]], ['ifc-storey-building-element-proxy', [4, 1]]],
   'health-score-ifc-que-es': [['severity', [2, 1]]],
@@ -228,8 +230,8 @@ export function withScenes(post: BlogPost): BlogPost {
   const app = APP_PRIMARY[post.slug]
   if (app && !PENDING.has(app)) {
     const modified = post.dateModified ?? post.date
-    const entry = { name: copy.app[app][0], description: copy.app[app][1], thumbnailUrl: `${dir}${app}.jpg`, contentUrl: `${dir}${app}.mp4`, uploadDate: APP_PUBLISHED, duration: `PT${APP_CLIPS[app].seconds}S` }
-    return { ...post, content, videos: [...(videos ?? []), entry], dateModified: modified > APP_PUBLISHED ? modified : APP_PUBLISHED }
+    const entry = { name: copy.app[app][0], description: copy.app[app][1], thumbnailUrl: `${dir}${app}.jpg`, contentUrl: `${dir}${app}.mp4`, uploadDate: APP_PUBLISHED[app], duration: `PT${APP_CLIPS[app].seconds}S` }
+    return { ...post, content, videos: [...(videos ?? []), entry], dateModified: modified > APP_PUBLISHED[app] ? modified : APP_PUBLISHED[app] }
   }
   // A CDE explainer is the article's video too, for search, when it carries one.
   const cdeFirst = CDE_PLAN[post.slug]?.[0]?.[0], cde = cdeFirst && isCdeFilm(cdeFirst) ? cdeFirst : undefined
@@ -285,7 +287,7 @@ const FUNNEL_SECONDS: Readonly<Partial<Record<SceneId, number>>> = {
 export const FUNNEL_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'how-to-check-ifc-model-before-delivery': [['ad-health', [1, 1]]],
   'ifc-model-checker': [['ad-health', [1, 1]], ['ad-ids', [2, 1]]],
-  'common-ifc-model-errors': [['guid', [1, 2]]],
+  'common-ifc-model-errors': [['guid', [4, 1]]],
   'best-ifc-model-checkers-2026': [['ad-health', [0, 1]]],
   'batch-validate-ifc-files': [['ad-files', [1, 1]]],
   'bim-rule-library-versions-approval': [['ad-ids', [1, 1]]],
@@ -298,6 +300,6 @@ export const FUNNEL_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'bcf-2-1-vs-3-0-viewpoints': [['ad-bcf', [0, 1]]],
   'best-free-ifc-viewer': [['ad-mep', [0, 7]]],
   'large-ifc-file-browser-crash': [['ad-bridge', [3, 1]]],
-  'ifc-file-format-explained': [['classes', [1, 1]]],
+  'ifc-file-format-explained': [['classes', [2, 1]]],
   'ifc-spatial-structure-explained': [['storeys', [2, 1]]],
 }

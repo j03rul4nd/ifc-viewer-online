@@ -20,7 +20,7 @@ export function IdsExportMenu({ result, idsFile, modelFile, takeSnapshot }: {
   /** Returns a data:image/png URL of the current 3D view, or '' (used by BCF). */
   takeSnapshot?: () => string
 }) {
-  const { t } = useTranslation('ids')
+  const { t, i18n } = useTranslation('ids')
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement | null>(null)
 
@@ -36,14 +36,15 @@ export function IdsExportMenu({ result, idsFile, modelFile, takeSnapshot }: {
   const stem = (idsFile ?? 'ids').replace(/\.[^.]+$/, '')
 
   const doExport = (format: Format): void => {
+    const locale = i18n.language
     try {
       let blob: Blob
       let ext: string = format
       if (format === 'json') blob = new Blob([toIdsJson(result, { idsFile, modelFile })], { type: 'application/json' })
-      else if (format === 'csv') blob = new Blob([toIdsCsv(result)], { type: 'text/csv' })
-      else if (format === 'html') blob = new Blob([toIdsHtml(result, { idsFile, modelFile })], { type: 'text/html' })
+      else if (format === 'csv') blob = new Blob([toIdsCsv(result, { locale })], { type: 'text/csv' })
+      else if (format === 'html') blob = new Blob([toIdsHtml(result, { idsFile, modelFile, locale })], { type: 'text/html' })
       else {
-        const topics = idsResultToBcfTopics(result, takeSnapshot?.() || undefined)
+        const topics = idsResultToBcfTopics(result, takeSnapshot?.() || undefined, { locale })
         blob = new Blob([exportBcfZip(topics, '2.1')], { type: 'application/octet-stream' })
         ext = 'bcfzip'
       }

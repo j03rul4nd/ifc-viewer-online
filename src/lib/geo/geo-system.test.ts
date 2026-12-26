@@ -33,6 +33,7 @@ const fakeEngine = {
   setLabelKeepOut: vi.fn(),
   setCapturing: vi.fn(),
   setLabelGround: vi.fn(),
+  setCacheShare: vi.fn(),
   setTint: vi.fn(),
   getAttributions: vi.fn(() => ['© Test']),
   getGpuBytesEstimate: vi.fn(() => 42),
@@ -755,6 +756,42 @@ describe('geo-system · OSM feature cache', () => {
     geo.dispose()
   })
 
+  it('a cadastre that answers half way does not start the district again', async () => {
+    const f = makeFixture()
+    const house = (id: string, north: number) => ({
+      id, kind: 'building', height: { heightM: 12, minHeightM: 0, estimated: false }, style: { roofShape: 'flat', roofHeightM: 0 },
+      ring: [[0, 0], [1, 0], [1, 1], [0, 1]].map(([a, b]) => ({ lat: 41.3871 + north + a * 1e-4, lon: 2.1734 + b * 1e-4 })),
+    })
+    let late: (() => void) | null = null
+    ;(globalThis as { Worker: unknown }).Worker = class {
+      onmessage: ((e: MessageEvent<unknown>) => void) | null = null
+      onerror = null
+      terminate(): void { /* no-op */ }
+      postMessage(msg: { id: string }): void {
+        const say = (data: object): void => this.onmessage?.({ data: { id: msg.id, truncated: false, sources: [], ...data } } as MessageEvent<unknown>)
+        late = () => say({ type: 'catastro-update', upsert: [house('w2', 0.001)], removed: [], counts: { building: 2 }, overture: 0, catastro: { added: 1, fused: 0 } })
+        queueMicrotask(() => say({ type: 'done', features: [house('w1', 0), ...['green', 'rock', 'pier'].map((kind, k) => ({ ...house(`w${k + 5}`, 0.002 + k * 0.001), kind }))], counts: { building: 1 }, catastroPending: true, catastroStatus: 'pending' }))
+      }
+    }
+    const geo = createGeoSystem(f.ctx)
+    const seen: number[] = []
+    geo.setSceneReportCallback((r) => {
+      if (r.phase !== 'building') return
+      seen.push(r.progress)
+      if (r.progress > 0 && late) { const go = late; late = null; go() }
+    })
+    await geo.enable(PLACEMENT, PROVIDER)
+    geo.setContextSuppression({ enabled: false })
+    await geo.setBuildings(true)
+    await geo.settled()
+    // The district ran to its end before anything began again.
+    const again = seen.findIndex((p, i) => i > 0 && p < seen[i - 1])
+    expect(again).toBeGreaterThan(1)
+    expect(seen[again - 1]).toBe(1)
+    expect((await geo.getOsmContext())?.features.map((x) => x.id)).toEqual(expect.arrayContaining(['w1', 'w2']))
+    geo.dispose()
+  })
+
   // On a busy evening the full answer takes 40 s and more: the scene is drawn
   // from what answers at once, and completed when the rest arrives.
   it('draws the first city at once and completes it with the full answer', async () => {
@@ -1173,6 +1210,52 @@ describe('geo-system · scene build pipeline', () => {
     } finally { fakeCells.cells = 0; geo.dispose() }
   })
 
+  it('draws the district with the programs that were compiled ahead', async () => {
+    fakeCells.cells = 4
+    ;(globalThis as { Worker: unknown }).Worker = class {
+      onmessage: ((e: MessageEvent<unknown>) => void) | null = null
+      postMessage(msg: { id: string }): void {
+        const features = [{
+          id: 'w2', kind: 'road', widthM: 6, height: { heightM: 0, minHeightM: 0, estimated: false },
+          ring: [{ lat: 41.3868, lon: 2.1730 }, { lat: 41.3868, lon: 2.1740 }],
+          style: { roofShape: 'flat', roofHeightM: 0, roadClass: 'vehicular' },
+        }]
+        queueMicrotask(() => this.onmessage?.({ data: { type: 'buildings', id: msg.id, features, counts: { building: 0, water: 0, green: 0, tree: 0, bridge: 0 }, truncated: false } } as MessageEvent<unknown>))
+      }
+      terminate(): void { /* no-op */ }
+    }
+    const f = makeFixture()
+    const program = (m: THREE.Material): string => `${m.version}|${m.customProgramCacheKey()}`
+    const compiled = new Map<THREE.Material, string>()
+    Object.assign(f.ctx.renderer, {
+      properties: { get: () => ({}) },
+      compile: (root: THREE.Object3D) => {
+        const all = new Set<THREE.Material>()
+        root.traverse((o) => { for (const m of [(o as THREE.Mesh).material ?? []].flat()) all.add(m) })
+        for (const m of all) compiled.set(m, program(m))
+        return all
+      },
+    })
+    const geo = createGeoSystem(f.ctx)
+    await geo.enable(PLACEMENT, PROVIDER)
+    // Streets as the simple look draws them: their glow is one of the patches.
+    geo.setContextDetail('simple')
+    try {
+      expect((await geo.setBuildings(true)).status).toBe('ready')
+      const changed: string[] = []
+      let drawn = 0
+      f.scene.traverse((o) => {
+        for (const m of [(o as THREE.Mesh).material ?? []].flat()) {
+          if (!compiled.has(m)) continue
+          drawn++
+          if (compiled.get(m) !== program(m)) changed.push(o.name)
+        }
+      })
+      expect(drawn).toBeGreaterThan(0)
+      expect(changed).toEqual([])
+    } finally { fakeCells.cells = 0; geo.dispose() }
+  })
+
   it('switches a layer off on the spot, without rebuilding the others', async () => {
     const { f, geo } = await withNeighbourhood()
     const mesh = buildingsIn(f.scene)
@@ -1258,5 +1341,64 @@ describe('geo-system · scene build pipeline', () => {
     expect(last!.contextLosses).toBe(1)
     expect(last!.budget).toBe(before / 2)
     geo.dispose()
+  })
+
+  it('builds the city again only when the models stand after a lost WebGL context', async () => {
+    const f = makeFixture()
+    const canvas = Object.assign(new EventTarget(), { getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }) })
+    ;(f.ctx.renderer as unknown as { domElement: unknown }).domElement = canvas
+    let stand = (): void => {}
+    f.ctx.whenModelsStand = () => new Promise<void>((done) => { stand = done })
+    const { geo } = await withNeighbourhood(f)
+    const before = buildingsIn(f.scene)
+
+    canvas.dispatchEvent(new Event('webglcontextlost'))
+    canvas.dispatchEvent(new Event('webglcontextrestored'))
+    await new Promise((r) => setTimeout(r, 60)); await geo.settled()
+    expect(buildingsIn(f.scene)).toBe(before)
+    stand()
+    await new Promise((r) => setTimeout(r, 60)); await geo.settled()
+    expect(buildingsIn(f.scene)).toBeDefined()
+    expect(buildingsIn(f.scene)).not.toBe(before)
+    geo.dispose()
+  })
+
+  it('leaves room for a heavy model, says so, and takes it back with "load anyway"', async () => {
+    const f = makeFixture()
+    f.ctx.getModelLoads = () => [{ id: 'big', gpuBytes: 6e9, triangles: 40e6, tiles: 4000 }]
+    f.ctx.getEngineBytes = () => 6e9
+    const { geo } = await withNeighbourhood(f)
+    let last: SceneReport | null = null
+    geo.setSceneReportCallback((r) => { last = r })
+    expect(last!.share).toMatchObject({ level: 3, why: 'model', reduced: ['area', 'detail', 'far'] })
+    expect(fakeEngine.setCacheShare).toHaveBeenLastCalledWith(0.3)
+    expect(buildingsIn(f.scene)).toBeDefined()     // lighter, never gone
+    const held = last!.budget
+    geo.setBudgetOverride(true)
+    await geo.settled()
+    expect(last!.budget).toBeGreaterThan(held)
+    geo.dispose()
+  })
+
+  it('asks once for the strip of a long model, however the share stands when the city is shown again', async () => {
+    const asked = vi.spyOn(globalThis.Worker.prototype as { postMessage: (m: { type: string; strip?: { polygon: string } }) => void }, 'postMessage')
+    const f = makeFixture()
+    f.ctx.getActiveModelFootprint = () => [{ x: -1300, z: -8 }, { x: 1300, z: -8 }, { x: 1300, z: 8 }, { x: -1300, z: 8 }]
+    const canvas = Object.assign(new EventTarget(), { getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }) })
+    ;(f.ctx.renderer as unknown as { domElement: unknown }).domElement = canvas
+    const { geo } = await withNeighbourhood(f)
+    const queries = () => asked.mock.calls.map(([m]) => m).filter((m) => m.type === 'fetch-buildings')
+    expect(queries()).toHaveLength(1)
+    expect(queries()[0].strip?.polygon).toBeTruthy()
+    const share = (): { level: number; area: { strip: boolean } } => geo.getShareStats!() as { level: number; area: { strip: boolean } }
+    expect(share().area.strip).toBe(true)
+
+    for (let i = 0; i < 3; i++) canvas.dispatchEvent(new Event('webglcontextlost')) // lighter: a narrower strip
+    await geo.setBuildings(false)
+    expect((await geo.setBuildings(true)).status).toBe('ready')
+    expect(share().level).toBe(2)
+    expect(queries()).toHaveLength(1)
+    geo.dispose()
+    asked.mockRestore()
   })
 })

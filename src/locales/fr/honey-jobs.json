@@ -73,6 +73,8 @@
     "ready": "Prêt.",
     "open": "Ouvrir",
     "failed": "La conversion a échoué. Réessayez plus tard ou contactez-nous.",
+    "tooHeavy": "Nous avons arrêté cette conversion : le fichier demandait plus de temps ou de mémoire que notre serveur ne le permet. Il est peut-être endommagé ou trop complexe ; le renvoyer ne changera rien.",
+    "counted": "Elle a compté parmi vos conversions gratuites.",
     "overLimit": "« {{name}} » fait {{size}} Mo. La conversion sur serveur accepte les fichiers jusqu'à {{max}} Mo. Laissez votre e-mail et nous vous préviendrons quand les fichiers plus lourds seront pris en charge.",
     "opening": "Ouverture du modèle converti…",
     "openFailed": "Impossible d'ouvrir le modèle converti. Le lien a peut-être expiré.",

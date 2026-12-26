@@ -19,6 +19,9 @@
 //
 //   npm run frags            convert what changed
 //   npm run frags -- --force convert everything
+//   npm run frags -- --only waseda,granvia
+//                            convert only the files whose path has one of these,
+//                            and leave the other entries as they are
 
 import { readdir, readFile, writeFile, mkdir, stat, rm } from 'node:fs/promises'
 import { join, relative, dirname } from 'node:path'
@@ -28,6 +31,8 @@ import { IfcImporter } from '@thatopen/fragments'
 import { addImporterClasses } from '../../src/lib/ifc-importer-classes'
 import { hasFarCoordinates } from '../../src/lib/ifc-far-coordinates'
 import { fingerprintBytes } from '../../src/lib/loading/fingerprint'
+import { watchUndrawn } from '../../src/workers/undrawn-elements'
+import type { UndrawnElements } from '../../src/types'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const MODELS = join(ROOT, 'public', 'models')
@@ -39,7 +44,7 @@ const SKIPPED_FAR_RE = /meters away from the origin and will be skipped/
 export interface FragManifest {
   version: 1
   /** fingerprint (lib/loading/fingerprint) → file under /models-frag/ */
-  entries: Record<string, { frag: string; ifc: string; ifcBytes: number; fragBytes: number; tree?: string }>
+  entries: Record<string, { frag: string; ifc: string; ifcBytes: number; fragBytes: number; tree?: string; undrawn?: UndrawnElements }>
 }
 
 // ── Spatial tree, from the validator worker itself ────────────────────────────
@@ -93,7 +98,7 @@ async function walk(dir: string): Promise<string[]> {
   return out
 }
 
-async function convertOnce(bytes: Uint8Array, toOrigin: boolean): Promise<{ binary: Uint8Array; skipped: number }> {
+async function convertOnce(bytes: Uint8Array, toOrigin: boolean): Promise<{ binary: Uint8Array; skipped: number; undrawn: UndrawnElements | null }> {
   const importer = new IfcImporter()
   addImporterClasses(importer)
   importer.webIfcSettings = { ...importer.webIfcSettings, COORDINATE_TO_ORIGIN: toOrigin }
@@ -107,21 +112,23 @@ async function convertOnce(bytes: Uint8Array, toOrigin: boolean): Promise<{ bina
   }
   console.warn = watch(warn)
   console.log = watch(log)
+  const undrawn = watchUndrawn()
   try {
     const binary = await importer.process({ bytes })
-    return { binary, skipped }
+    return { binary, skipped, undrawn: undrawn.result() }
   } finally {
+    undrawn.stop()
     console.warn = warn
     console.log = log
   }
 }
 
 /** The worker's convert(), step for step: far models go to the origin, and a silent drop converts again. */
-async function convert(bytes: Uint8Array): Promise<Uint8Array> {
+async function convert(bytes: Uint8Array): Promise<{ binary: Uint8Array; undrawn: UndrawnElements | null }> {
   const far = hasFarCoordinates(bytes)
   const first = await convertOnce(bytes, far)
-  if (!far && first.skipped > 0) return (await convertOnce(bytes, true)).binary
-  return first.binary
+  if (!far && first.skipped > 0) return convertOnce(bytes, true)
+  return first
 }
 
 async function readManifest(): Promise<FragManifest> {
@@ -133,11 +140,14 @@ async function readManifest(): Promise<FragManifest> {
 }
 
 async function main(): Promise<void> {
-  const force = process.argv.includes('--force')
+  const only = process.argv.includes('--only') ? (process.argv[process.argv.indexOf('--only') + 1] ?? '').split(',').filter(Boolean) : null
+  if (only?.length === 0) throw new Error('--only needs part of a path, or several separated by commas')
+  const force = process.argv.includes('--force') || only !== null
   await mkdir(OUT, { recursive: true })
   const old = await readManifest()
-  const next: FragManifest = { version: 1, entries: {} }
-  const files = (await walk(MODELS)).sort()
+  const files = (await walk(MODELS)).sort().filter((f) => !only || only.some((o) => f.replace(/\\/g, '/').includes(o)))
+  const redone = new Set(files.map((f) => relative(join(ROOT, 'public'), f).replace(/\\/g, '/')))
+  const next: FragManifest = { version: 1, entries: only ? Object.fromEntries(Object.entries(old.entries).filter(([, e]) => !redone.has(e.ifc))) : {} }
   let converted = 0
   for (const file of files) {
     const rel = relative(join(ROOT, 'public'), file).replace(/\\/g, '/')
@@ -153,7 +163,7 @@ async function main(): Promise<void> {
       continue
     }
     const t0 = Date.now()
-    const frag = await convert(bytes)
+    const { binary: frag, undrawn } = await convert(bytes)
     const id = (b: Uint8Array | string): string => createHash('sha256').update(b).digest('hex').slice(0, 16)
     const name = `${id(frag)}.frag`
     await writeFile(join(OUT, name), frag)
@@ -161,7 +171,7 @@ async function main(): Promise<void> {
     const treeJson = JSON.stringify({ tree, decomp })
     const treeName = `${id(treeJson)}.tree.json`
     await writeFile(join(OUT, treeName), treeJson)
-    next.entries[fp] = { frag: name, ifc: rel, ifcBytes: bytes.byteLength, fragBytes: frag.byteLength, tree: treeName }
+    next.entries[fp] = { frag: name, ifc: rel, ifcBytes: bytes.byteLength, fragBytes: frag.byteLength, tree: treeName, ...(undrawn ? { undrawn } : {}) }
     converted++
     console.log(`${rel}: ${(bytes.byteLength / 1e6).toFixed(1)} MB → ${(frag.byteLength / 1e6).toFixed(1)} MB in ${((Date.now() - t0) / 1000).toFixed(1)} s`)
   }
@@ -170,6 +180,7 @@ async function main(): Promise<void> {
   for (const e of await readdir(OUT)) {
     if ((e.endsWith('.frag') || e.endsWith('.tree.json')) && !keep.has(e)) await rm(join(OUT, e))
   }
+  next.entries = Object.fromEntries(Object.entries(next.entries).sort(([, a], [, b]) => (a.ifc < b.ifc ? -1 : a.ifc > b.ifc ? 1 : 0)))
   await writeFile(MANIFEST, JSON.stringify(next, null, 1) + '\n')
   console.log(`${files.length} IFC, ${converted} converted, manifest: ${Object.keys(next.entries).length} entries`)
 }

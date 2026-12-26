@@ -38,9 +38,10 @@ export type Said = SaidBy & (
   | { what: 'where'; value: PlanPoint; d: string; margin: number; /** Of the photo it repeats. */ how?: 'repeated' }
   /** Degrees clockwise from the y of the project. */
   | { what: 'look'; value: number; margin: number; how?: 'repeated' }
-  | { what: 'storey'; value: string; how: 'by-hand' | 'whole-visit' | 'repeated' }
+  /** `value`: its name, that the code of before levels reads too. `level`: which one it is (levels.ts); it wins. */
+  | { what: 'storey'; value: string; level?: string; how: 'by-hand' | 'whole-visit' | 'repeated' }
   /** The way somebody walked, drawn on one floor: all the photos that were told so in one go share it, and each one is on it by its hour (walk.ts). */
-  | { what: 'walk'; value: { path: PlanPoint[]; storey: string }; d: string }
+  | { what: 'walk'; value: { path: PlanPoint[]; storey: string; level?: string }; d: string }
   /** Links are many: each one counts until it is undone. `deduced`: proposed, and nobody has said yes. */
   | { what: 'link'; value: Link; from: 'person' | 'deduced' }
 )
@@ -87,6 +88,7 @@ export interface Zone {
   id: string
   name: string
   storey: string
+  level?: string
   /** x, y of each corner, in metres of the project. */
   ring: number[]
   /** Version whose metres they are. */
@@ -115,6 +117,7 @@ export interface Over {
   page: number
   name: string
   storey: string
+  level?: string
   /** Version whose metres they are. */
   d: string
   pairs: Array<{ from: PlanPoint; to: PlanPoint }>

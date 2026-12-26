@@ -71,7 +71,7 @@ export const copy: LangCopy = {
             ['Taille de fichier', 'Un fichier de plus de 1,5 Go est refusé. Un avis s’affiche à partir de 200 Mo et un avertissement de mémoire à partir de 1 Go. Sur les téléphones, les tablettes et les ordinateurs dotés de 4 Go de mémoire ou moins, l’avertissement commence à 80 Mo.'],
             ['Formats', 'IFC2x3, IFC4, IFC4x1 et IFC4x3, en .ifc ou dans un .ifczip ou un .zip.'],
             ['Règles', '45 au total, 26 actives par défaut. La sévérité et les seuils se modifient règle par règle.'],
-            ['IDS', 'IDS 1.0 avec ses six facettes. Les restrictions totalDigits, fractionDigits et whiteSpace ne sont pas lues. Jusqu’à 200 éléments en défaut sont listés par spécification.'],
+            ['IDS', 'IDS 1.0 avec ses six facettes. Les restrictions totalDigits, fractionDigits et whiteSpace ne sont pas lues. Le panneau liste les 200 premiers éléments en défaut par spécification ; les exports, jusqu’à 200 000 par contrôle.'],
             ['Corrections automatiques', 'Les GlobalId invalides ou en double, et les noms vides ou en double. Tout le reste se modifie à la main ou se corrige dans le logiciel de modélisation.'],
             ['Vitesse', 'Le modèle d’exemple de l’image (2,3 Mo, 7181 entités) a été validé en 20 secondes environ sur l’ordinateur utilisé pour ces captures. Le temps augmente avec le nombre d’entités.'],
             ['Connexion', 'La page doit se charger depuis internet. Elle ne fonctionne pas hors ligne.'],
@@ -170,7 +170,7 @@ export const copy: LangCopy = {
           rows: [
             ['Taille de fichier', 'Un fichier de plus de 1,5 Go est refusé. Un avis s’affiche à partir de 200 Mo et un avertissement de mémoire à partir de 1 Go ; sur les téléphones, les tablettes et les ordinateurs dotés de 4 Go de mémoire ou moins, il commence à 80 Mo.'],
             ['Formats', 'IFC2x3, IFC4, IFC4x1 et IFC4x3, en .ifc ou dans un .ifczip ou un .zip.'],
-            ['IDS', 'IDS 1.0. Les restrictions totalDigits, fractionDigits et whiteSpace ne sont pas lues. Jusqu’à 200 éléments en défaut sont listés par spécification.'],
+            ['IDS', 'IDS 1.0. Les restrictions totalDigits, fractionDigits et whiteSpace ne sont pas lues. Le panneau liste les 200 premiers éléments en défaut par spécification ; les exports, jusqu’à 200 000 par contrôle.'],
             ['Partage', 'Un lien de partage contient le score et les 50 premiers problèmes dans l’URL, jusqu’à 8000 caractères. Le modèle n’y figure pas.'],
             ['Connexion', 'La page doit se charger depuis internet. Elle ne fonctionne pas hors ligne.'],
           ],

@@ -233,6 +233,7 @@ export function barcelonaFacadeAt(lat: number, lon: number): FacadeTypology | nu
       windowWidthM: p.windowWidthM,
       shutterTone: p.shutterTone,
       balconyProbability: p.balcony.probability,
+      rhythms: [0, 0, 0, 1],
     }
     facadeCache.set(t, f)
   }

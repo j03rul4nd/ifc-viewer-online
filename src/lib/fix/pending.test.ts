@@ -50,7 +50,8 @@ describe('buildPendingIndex', () => {
   it('knows which one-click fix is pending, by the line it writes, until it is undone', () => {
     const history = [cmd([
       { type: 'REPARENT', expressId: 7, oldParentExpressId: 0, newParentExpressId: 3, relation: 'contain' },
-      { type: 'SET_PROPERTY', expressId: 8, psetName: 'P', propName: 'a', propExpressId: 80, oldValue: 'Yes', newValue: 'true', valueType: 'IfcBoolean' },
+      { type: 'SET_PROPERTY', expressId: 8, psetName: 'P', propName: 'a', propExpressId: 80, oldValue: 'Yes', newValue: 'true', valueType: 'IfcBoolean', scope: 'all' },
+      { type: 'SET_PROPERTY', expressId: 8, psetName: 'P', propName: 'b', propExpressId: 82, oldValue: 'Yes', newValue: 'No' },
       { type: 'DELETE', expressId: 90, relIds: [91] },
     ], 'A')]
     const idx = buildPendingIndex(history, 0)
@@ -60,7 +61,19 @@ describe('buildPendingIndex', () => {
     expect(idx.hasFix({ ...orphan, ruleId: 'RULE_NO_TYPE' })).toBe(false)
     expect(idx.hasFix({ modelId: 'A', ruleId: 'RULE_PSET_BOOLEAN_AS_TEXT', expressId: 8, propertyId: 80 })).toBe(true)
     expect(idx.hasFix({ modelId: 'A', ruleId: 'RULE_PSET_BOOLEAN_AS_TEXT', expressId: 8, propertyId: 81 })).toBe(false)
+    // An edit on one element is not the fix: others may still read the text.
+    expect(idx.hasFix({ modelId: 'A', ruleId: 'RULE_PSET_BOOLEAN_AS_TEXT', expressId: 8, propertyId: 82 })).toBe(false)
     expect(idx.hasFix({ modelId: 'A', ruleId: 'RULE_EMPTY_PSET', expressId: 8, psetId: 90 })).toBe(true)
     expect(buildPendingIndex(history, -1).hasFix(orphan)).toBe(false)
+  })
+
+  it('a fix the element does not take is not pending there', () => {
+    const own = (newValue: string): EditDiff => ({ type: 'SET_PROPERTY', expressId: 8, psetName: 'P', propName: 'a', propExpressId: 80, oldValue: 'Yes', newValue, valueType: 'IFCLABEL' })
+    const fix: EditDiff = { ...own('true'), valueType: 'IfcBoolean', scope: 'all' } as EditDiff
+    const has = (text: string): boolean =>
+      buildPendingIndex([{ id: 'x', timestamp: 0, description: '', modelId: 'A', diffs: [own(text), fix] }], 0)
+        .hasFix({ modelId: 'A', ruleId: 'RULE_PSET_BOOLEAN_AS_TEXT', expressId: 8, propertyId: 80 })
+    expect(has('No')).toBe(true)
+    expect(has('maybe')).toBe(false)
   })
 })

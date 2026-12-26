@@ -13,7 +13,7 @@ const area = (r: THREE.Vector2[]) => {
 describe('roof tags', () => {
   it('keeps hipped and gambrel apart from gabled', () => {
     expect(parseRoofShape('hipped')).toBe('hipped')
-    expect(parseRoofShape('half-hipped')).toBe('hipped')
+    expect(parseRoofShape('half-hipped')).toBe('half-hipped')
     expect(parseRoofShape('gambrel')).toBe('gambrel')
     expect(parseRoofShape('gabled')).toBe('gabled')
   })

@@ -4,7 +4,7 @@
 // asking (round/prepare): open again what a round had resolved and, when the
 // project asked to keep its issues up to date, resolve what is right for certain.
 
-import type { Issue } from '../issues/model'
+import { isOpen, type Issue } from '../issues/model'
 import { allIssues, changeIssues } from '../issues/store'
 import { inStream, latestIn, type Project } from '../projects/model'
 import { officialStreams } from '../projects/lines'
@@ -40,16 +40,39 @@ async function twiceOf(p: Project, streams: readonly string[], but: string): Pro
   return out
 }
 
+/** The issues about something that was lost, when all of it is there again in the versions that arrived. */
+export function foundAgain(run: ClashRun, issues: readonly Issue[], crossed: Readonly<Record<string, string>>): Followed['proposals'] {
+  const again = new Set((run.affected ?? []).flatMap((a) => a.again ?? [])); if (!again.size) return []
+  return issues.flatMap((i) => {
+    if (i.projectId !== run.projectId || !isOpen(i) || !i.lost?.length || !i.lost.every((l) => again.has(l.pair))) return []
+    const pairs = i.lost.map((l) => l.pair), streams = streamsOf(pairs), els = i.elements.map((e) => e.g)
+    return [{ at: run.affected!.map((a) => run.sides[a.d]?.deliveryId).find((id) => id === run.id || streams.some((s) => crossed[s] === id)) ?? run.id, p: { guid: i.guid, n: i.n, title: i.title, assignee: i.assignee, suggest: 'resolve' as const, left: 0, of: pairs.length, gone: 0, unknown: 0, now: els, before: els, clash: { with: Object.fromEntries(streams.map((s) => [s, crossed[s] ?? ''])) } } }]
+  })
+}
+
+/** The ones that were looked at, and some of it is still missing. */
+export function stillLost(run: ClashRun, issues: readonly Issue[], crossed: Readonly<Record<string, string>>): Followed['still'] {
+  const seen = (run.affected ?? []).filter((a) => !a.failed); if (!seen.length) return []
+  const again = new Set(seen.flatMap((a) => a.again ?? []))
+  return issues.flatMap((i) => {
+    if (i.projectId !== run.projectId || !isOpen(i) || !i.lost?.length) return []
+    const pairs = i.lost.map((l) => l.pair), left = pairs.filter((x) => !again.has(x)).length, streams = streamsOf(pairs)
+    // Of a version that was not crossed nothing is known.
+    if (!left || !streams.every((s) => run.sides.some((x) => x.stream === s))) return []
+    return streams.flatMap((s) => (crossed[s] ? [{ at: crossed[s], s: { guid: i.guid, left, of: pairs.length, with: Object.fromEntries(streams.map((x) => [x, crossed[x] ?? ''])) } }] : []))
+  })
+}
+
 /** The run back, knowing the ids that changed. An old version, or one that is not the last any more, proposes nothing. */
 export async function settleClashes(run: ClashRun, seen: Seen): Promise<ClashRun> {
   const p = loadProjects().find((x) => x.id === run.projectId), d = p?.deliveries.find((x) => x.id === run.id)
-  const mine = (await allIssues()).filter((i) => i.projectId === run.projectId && i.clash && i.status !== 'closed')
+  const mine = (await allIssues()).filter((i) => i.projectId === run.projectId && ((i.clash && i.status !== 'closed') || (i.lost && isOpen(i))))
   if (!p || !d || !mine.length) return run
   const crossed = Object.fromEntries([...run.sides, ...run.notChecked.map((x) => x.side)].map((s) => [s.stream, s.deliveryId])), streams = officialStreams(p)
   if (streams.some((s) => latestIn(p, s)?.id !== crossed[s])) return run
 
-  const about = [...new Set(mine.flatMap((i) => streamsOf(i.clash!.pairs)))].filter((s) => streams.includes(s)), trails = await trailsOf(p, about), twice = await twiceOf(p, about, run.id)
-  const propose = (issues: readonly Issue[]): Followed => proposeClashes({ project: p, delivery: d, run, issues, seen, trails, twice })
+  const about = [...new Set(mine.flatMap((i) => streamsOf(i.clash?.pairs ?? [])))].filter((s) => streams.includes(s)), trails = await trailsOf(p, about), twice = await twiceOf(p, about, run.id)
+  const propose = (issues: readonly Issue[]): Followed => { const f = proposeClashes({ project: p, delivery: d, run, issues, seen, trails, twice }); return { ...f, proposals: [...f.proposals, ...foundAgain(run, issues, crossed)], still: [...f.still, ...stillLost(run, issues, crossed)] } }
   let said = propose(mine)
   const label = new Map(p.deliveries.map((x) => [x.id, x.label])), sync = !!p.onDelivery?.sync, when = new Map(p.deliveries.map((x) => [x.id, x.at]))
   /** Resolved alone only if nobody has touched it since these versions arrived: another search is not another version. */

@@ -5,6 +5,7 @@
 // is here wins and nothing is doubled: what a person said of a photo in either
 // of the two places is kept.
 
+import { rowsIn, rowsOut } from './rows'
 import { evidenceRows, fileOf, keepFile, putRows, type Rows, type Size } from './store'
 
 const SIZES: readonly Size[] = ['thumb', 'work', 'original']
@@ -17,10 +18,10 @@ export interface ProofsOut { /** By project, whole. */ rows: Array<[string, Rows
 export async function proofsOut(projectIds: readonly string[]): Promise<ProofsOut | null> {
   const out: ProofsOut = { rows: [], pictures: [], originals: [], bare: 0 }, done = new Set<string>()
   for (const pid of projectIds) {
-    const r = await evidenceRows(pid)
-    if (r === 'none') return out
-    if (!r) return null
-    if (!r.proofs.length && !r.notes.length && !r.maps?.length) continue
+    const got = await evidenceRows(pid), places = await rowsOut(pid)
+    if (!got || !places) return null
+    const r: Rows = { ...(got === 'none' ? { proofs: [], notes: [] } : got), ...(places.length ? { places } : {}) }
+    if (!r.proofs.length && !r.notes.length && !r.maps?.length && !places.length) continue
     out.rows.push([`site/${encodeURIComponent(pid)}.gz`, r])
     for (const p of r.proofs as Array<{ id?: unknown; bytes?: unknown }>) {
       if (typeof p?.id !== 'string' || !/^[0-9a-f]{64}$/.test(p.id) || done.has(p.id)) continue
@@ -52,6 +53,7 @@ export async function proofsIn(entries: Entries, projectIds: readonly string[], 
     const put = await putRows(pid, rows)
     if (!put) { lost += rows.proofs.length; continue }
     photos += put.fresh
+    if (Array.isArray(rows.places) && !(await rowsIn(pid, rows.places))) lost++
     for (const [id, had] of put.want) {
       const files: Partial<Record<Size, Blob>> = {}
       for (const s of SIZES) {

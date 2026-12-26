@@ -95,22 +95,8 @@ async function resizeDrawer(page, y) {
   await page.mouse.move(r[0], (r[1] + y) / 2, { steps: 6 }); await page.mouse.move(r[0], y + 10, { steps: 6 }); await page.mouse.up()
   await sleep(page, 900)
 }
-/** `?rule=` opens one group of the issue list: bring its heading to the top. */
-async function scrollToOpenGroup(page) {
-  await page.evaluate((sel) => {
-    const list = document.querySelector(`${sel} .overflow-y-auto`)
-    const rows = [...(list?.querySelectorAll('[data-index]') ?? [])].sort((a, b) => +a.dataset.index - +b.dataset.index)
-    // Only the focused group is open: its heading is the short row followed by a tall one.
-    const head = rows.find((r, i) => rows[i + 1] && r.getBoundingClientRect().height < 40 && rows[i + 1].getBoundingClientRect().height >= 40)
-    if (list && head) list.scrollTop += head.getBoundingClientRect().top - list.getBoundingClientRect().top - 6
-  }, DRAWER)
-  await sleep(page, 900)
-}
 /** Validation has finished when the drawer lists issues. */
 const validated = (page) => page.waitForFunction((sel) => document.querySelectorAll(`${sel} [data-index]`).length > 2, DRAWER, { timeout: 120000, polling: 500 })
-
-/** The editable rows of the properties panel: Name, LongName, Description. */
-const field = (page, i) => page.locator('div[class*="group/field"]').nth(i).locator('.cursor-text')
 
 const VIEW = { width: 1600, height: 1000 }
 const WIDE = { width: 1600, height: 900 }
@@ -122,14 +108,8 @@ const DUPLEX_TALL = [[20, 5.5, 29], [11, 3, 10]]       // with the drawer folded
 
 // ── tool landings: one capture per language ──────────────────────────────────
 // ids are SHOT_IDS of the tool landings: index 0 and 1 of each page's `shots`.
+// The first picture of the editor and both of the classification page are figures: scripts/blog/explainer/figures-files.mjs.
 const TOOL = {
-  // The exterior wall of level 2, its LongName just changed and the Description being typed.
-  'editor-1': { concept: 'editor', index: 0, url: (l) => `/?lang=${l}&ui=full&validate=0&bg=sky&model=${DUPLEX}&select=5498`, run: async (page) => {
-    await collapseDrawer(page)
-    await cam(page, ...DUPLEX_TALL)
-    await field(page, 1).click(); await page.keyboard.type('Exterior wall N-02'); await page.keyboard.press('Enter'); await sleep(page, 500)
-    await field(page, 2).click(); await page.keyboard.type('Brick on block, 300 mm'); await sleep(page, 700)
-  } },
   // The entrance door, revealed in the spatial tree.
   'editor-2': { concept: 'editor', index: 1, url: (l) => `/?lang=${l}&ui=full&validate=0&bg=sky&model=${DUPLEX}&select=6652`, run: async (page) => {
     await collapseDrawer(page)
@@ -142,8 +122,6 @@ const TOOL = {
     await cam(page, ...DUPLEX_TALL)
     await sleep(page, 800)
   } },
-  'class-1': { concept: 'classification', index: 0, url: (l) => `/?lang=${l}&bg=sky&model=${DUPLEX}&rule=RULE_MISSING_CLASSIFICATION`, run: ruleShot },
-  'class-2': { concept: 'classification', index: 1, url: (l) => `/?lang=${l}&bg=sky&model=${DUPLEX}&rule=RULE_EMPTY_PROPERTY_VALUE`, run: ruleShot },
   'health-1': { concept: 'health', index: 0, url: (l) => `/?lang=${l}&bg=sky&model=${DUPLEX}`, run: async (page) => {
     await validated(page); await sleep(page, 2500)
     await cam(page, ...DUPLEX_LOW)
@@ -155,14 +133,6 @@ const TOOL = {
     const h = await drawerHeader(page)
     await page.mouse.click(...h[h.length - 3]); await sleep(page, 2500)
   } },
-}
-
-/** The issues of one rule: the list on its group, the model above. */
-async function ruleShot(page) {
-  await validated(page); await sleep(page, 3000)
-  await resizeDrawer(page, 500)
-  await scrollToOpenGroup(page)
-  await cam(page, ...DUPLEX_LOW)
 }
 
 // ── shared pictures: one capture for every language ──────────────────────────

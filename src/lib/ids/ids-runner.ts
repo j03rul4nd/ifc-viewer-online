@@ -31,6 +31,8 @@ export interface IdsRunOptions {
   returnElements?: boolean
   /** Skip the checks; the worker aggregates the gathered elements and returns only a ModelProfile. */
   profile?: boolean
+  /** Keep every failure for the exports (IdsSpecResult.more), not only the first 200 of each spec. */
+  fullList?: boolean
 }
 
 export interface IdsRunOutput { doc: IdsDocument; result: IdsResult; elements?: IdsElement[]; profile?: ModelProfile }
@@ -158,7 +160,7 @@ export async function runIds(
       }
 
       armWatchdog()
-      worker.postMessage({ type: 'check-ids', id, buffer, doc, ...(options.returnElements || options.profile ? { options: { ...(options.returnElements ? { returnElements: true } : {}), ...(options.profile ? { profile: true } : {}) } } : {}) }, [buffer])
+      worker.postMessage({ type: 'check-ids', id, buffer, doc, ...(options.returnElements || options.profile || options.fullList ? { options: { ...(options.fullList ? { fullList: true } : {}), ...(options.returnElements ? { returnElements: true } : {}), ...(options.profile ? { profile: true } : {}) } } : {}) }, [buffer])
     })
     return { doc, result, elements, profile }
   } finally {

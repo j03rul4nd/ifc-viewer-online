@@ -42,6 +42,8 @@ export function ContextSection() {
     contextDetail: st.contextDetail,
     contextTone: st.contextTone,
     vehicles: st.vehicles,
+    buildingReachM: st.buildingReachM,
+    setBuildingReach: st.setBuildingReach,
     pisteOverlay: st.pisteOverlay,
     suppressContext: st.suppressContext,
     hiddenFeatures: st.hiddenFeatures,
@@ -137,6 +139,12 @@ export function ContextSection() {
               onToggleAll={ctl.setFeatureLayers}
             />
           ))}
+          <Choices
+            label={t('layers.reach')}
+            options={([null, 250, 100, 50] as const).map((m) => ({ id: String(m ?? 'all'), label: m === null ? t('layers.reachAll') : `${m} m`, active: s.buildingReachM === m }))}
+            onSelect={(id) => s.setBuildingReach(id === 'all' ? null : Number(id))}
+          />
+          {s.buildingReachM !== null && <Hint>{t('layers.reachHint', { m: s.buildingReachM })}</Hint>}
         </>
       )}
 

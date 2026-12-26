@@ -19,7 +19,8 @@ export interface ScaleBar {
  * on — which is why it is measured at the centre and says "≈" in the UI.
  */
 export function scaleBar(metresPerPx: number, maxPx = 110): ScaleBar | null {
-  if (!Number.isFinite(metresPerPx) || metresPerPx <= 0) return null
+  // Level with the horizon the centre "meets" the ground beyond the Earth: it read 2000000000000 km.
+  if (!Number.isFinite(metresPerPx) || metresPerPx <= 0 || metresPerPx > 50_000) return null
   const maxM = metresPerPx * maxPx
   const pow = 10 ** Math.floor(Math.log10(maxM))
   const step = [5, 2, 1].map((k) => k * pow).find((m) => m <= maxM) ?? pow

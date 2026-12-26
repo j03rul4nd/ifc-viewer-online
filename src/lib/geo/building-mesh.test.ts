@@ -259,8 +259,23 @@ describe('roof shapes', () => {
     expect(max).toBeGreaterThan(min)
   })
 
+  it('gives simple detail the roofs of its region, one per building and never one for all', () => {
+    const many = Array.from({ length: 24 }, (_, i) => squareFootprint(`r${i}`, 20))
+    const roofs = (anchorLat: number, anchorLon: number) => {
+      const g = buildBuildingsGeometry(many, { ...OPTS, anchorLat, anchorLon })!.geometry
+      const c = g.getAttribute('color'), n = g.getAttribute('normal'), out = new Set<string>()
+      for (let i = 0; i < c.count; i++) if (n.getZ(i) > 0.9) out.add([c.getX(i), c.getY(i), c.getZ(i)].map((v) => v.toFixed(3)).join())
+      return [...out].map((k) => k.split(',').map(Number))
+    }
+    const red = (list: number[][]) => list.filter((c) => c[0] > c[2] * 1.5).length / list.length
+    const south = roofs(41.4, 2.17), west = roofs(48.85, 2.35)
+    expect(south.length).toBeGreaterThan(2)
+    expect(west.length).toBeGreaterThan(2)
+    expect(red(south)).toBeGreaterThan(red(west))
+  })
+
   it('tints roof and walls from tagged colours', () => {
-    const plain = buildBuildingsGeometry([squareFootprint('a', 20)], OPTS)!.geometry
+    const plain = buildBuildingsGeometry([squareFootprint('a', 20)], { ...OPTS, contextTone: 'neutral' })!.geometry
     const tintedG = buildBuildingsGeometry([{
       ...squareFootprint('a', 20),
       style: { roofShape: 'flat', roofHeightM: 0, roofColor: '#ff0000', wallColor: '#0000ff' },
@@ -269,7 +284,7 @@ describe('roof shapes', () => {
       const c = g.getAttribute('color')
       return [c.getX(i), c.getY(i), c.getZ(i)]
     }
-    // Untinted vertices are greyscale; tinted ones are not.
+    // A neutral context is greyscale; a tagged colour is not.
     const [pr, pg, pb] = colorOf(plain, 0)
     expect(pr).toBeCloseTo(pg, 9)
     expect(pg).toBeCloseTo(pb, 9)

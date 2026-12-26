@@ -144,11 +144,13 @@ function groups(ways: ReadonlyArray<BridgeWay>, outlines: ReadonlyArray<BridgeOu
   const left = new Set(decks)
   for (const o of outlines) {
     const ob = boxOf(o.ring)
-    const on = [...left].filter((w) => {
+    const all = [...left].filter((w) => {
       if (!meets(ob, box.get(w)!)) return false
       const pts = samples(w.points)
       return pts.filter((p) => inRing(p.x, p.y, o.ring)).length > pts.length * 0.5
     })
+    // Two decks over each other share a plan: the layer says whose outline it is.
+    const own = o.form?.layer, on = own !== undefined && all.some((w) => w.layer === own) ? all.filter((w) => w.layer === own) : all
     if (on.length) { on.forEach((w) => left.delete(w)); out.push({ ways: on, outline: o }) }
   }
   const touch = (a: BridgeWay, b: BridgeWay): boolean => {

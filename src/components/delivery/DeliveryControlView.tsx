@@ -22,6 +22,7 @@ import {
 import { getRuleLabel, type ValidationIssue } from '../../types'
 import { getRuleRemediation } from '../../i18n/rule-remediation'
 import type { IdsResult } from '../../lib/ids/ids-types'
+import { issueMessage } from '../../lib/issue-message'
 import { issuesToBcfTopics, downloadBcfBlob } from '../../lib/bcf'
 import { idsResultToBcfTopics } from '../../lib/ids/ids-report'
 import { sha256Hex } from '../../lib/certify/canonical'
@@ -36,6 +37,8 @@ import { failureLines, tallyDecisions, type FailureLine } from '../../lib/delive
 import { toast } from '../../stores/toastStore'
 import { issueText } from '../requirements/RequirementsBanner'
 import NotifyMeForm from '../pricing/NotifyMeForm'
+import { founderOfferOpen } from '../../lib/pricing/founder-offer'
+import { founderTerms } from '../../lib/pricing/founder-terms'
 import { LocaleSuggestion } from '../LocaleSuggestion'
 import PackageBuilder, { PackageSummary, payloadFromState, requirementCount, stateFromPayload, type BuilderState } from './PackageBuilder'
 import { downloadText, printHtml, stemOf } from './download'
@@ -106,6 +109,7 @@ export default function DeliveryControlView() {
   const { t: tt, i18n } = useTranslation('delivery' as never)
   const t = tt as unknown as Tf
   const { t: ti } = useTranslation('ids')
+  const { t: tv } = useTranslation('validation')
   // Same setting as the home and pricing pages: a saved choice, else the system.
   const [theme, setTheme] = useState<'light' | 'dark'>(readSiteTheme)
   const toggleTheme = (): void => {
@@ -331,7 +335,7 @@ export default function DeliveryControlView() {
 
   const bcfTopics = (r: Row) => {
     const errors = (r.issues ?? []).filter((i) => i.severity !== 'info').slice(0, 500)
-    const topics = [...issuesToBcfTopics(errors), ...(r.ids ? idsResultToBcfTopics(r.ids) : [])]
+    const topics = [...issuesToBcfTopics(errors, undefined, (m) => issueMessage(m, tv)), ...(r.ids ? idsResultToBcfTopics(r.ids, undefined, { locale: lang }) : [])]
     return topics.map((tp) => ({ ...tp, title: `${r.name} · ${tp.title}` }))
   }
   const downloadBcf = (r: Row): void => {
@@ -733,7 +737,7 @@ function ProjectOffer({ lang }: { lang: string }) {
       <div className="flex flex-col gap-2 min-w-0 md:border-l md:border-[var(--border)] md:pl-5">
         <p className="m-0 tabular-nums"><span className="text-[22px] font-semibold">{eur(149)}</span> <span className="text-[12.5px] text-[var(--text-dim)]">{t('offer.allProjects')}</span></p>
         <p className="m-0 text-[12.5px] text-[var(--text-dim)] tabular-nums">{t('offer.annual', { price: eur(119) })}</p>
-        <p className="m-0 text-[12.5px] text-[var(--text-muted)]">{t('offer.founding')}</p>
+        {founderOfferOpen() && <p className="m-0 text-[12.5px] text-[var(--text-muted)]">{founderTerms(lang).full}</p>}
         <div className="mt-1">
           <NotifyMeForm
             source="delivery_demo:project_plan"

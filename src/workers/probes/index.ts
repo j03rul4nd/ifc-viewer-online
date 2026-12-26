@@ -16,6 +16,7 @@
 import { IfcAPI } from 'web-ifc'
 import type { ConfirmKind } from '../../lib/autofix/types'
 import type { VerifyLoopMode } from '../../lib/autofix/verify-loop'
+import { defaultUnresolvedAxes } from '../../lib/ifc-placement-axes'
 import { PROBE_LEAN_LIMIT, type ProbeOptions } from './options'
 import { probeGeo, type GeoProbeResult } from './geo'
 import { probeProxy, type ProxyProbeResult } from './proxy'
@@ -83,7 +84,9 @@ export async function handleProbe(
   let modelId = -1
   try {
     api = await makeApi()
-    modelId = api.OpenModel(new Uint8Array(msg.buffer))
+    const bytes = new Uint8Array(msg.buffer)
+    defaultUnresolvedAxes(bytes)
+    modelId = api.OpenModel(bytes)
     if (modelId < 0) throw new Error('could not open the model')
     const lean = msg.mode === 'lean'
     const result = runProbe(api, modelId, msg.kind, { ids: limitProbeIds(msg.ids, lean), lean })

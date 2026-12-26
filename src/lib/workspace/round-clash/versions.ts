@@ -12,6 +12,7 @@ import { officialOf } from '../projects/lines'
 import type { ClashState, ClashTrend, ClashUnknownWhy } from '../decide/types'
 import { parted, type Moved, type Seen, type Trail } from './follow'
 import { cut } from './pairs'
+import { signIn } from './place'
 import type { ClashElement, ClashRun, RoundClash } from './types'
 
 export interface RunCtx {
@@ -43,6 +44,9 @@ export function compareRuns(before: ClashRun | null, now: ClashRun, ctx: RunCtx)
   /** That they do not cross any more is nobody's work. */
   const apartNow = (a: string, b: string): boolean => a !== b && parted(...([a, b].map((s) => (changed(s) ? ctx.trails.get(s)?.moved() : undefined)) as [Moved?, Moved?]))
 
+  /** Somebody put one of the two in its place, or took that back: what went, or came, with it is nobody's work either. */
+  const signOfSide = (r: ClashRun, s: string): string => signIn(r, r.sides.find((x) => officialOf(x.stream) === s)?.deliveryId ?? ''), placedSince = (a: string, b: string): boolean => a !== b && [a, b].some((s) => signOfSide(now, s) !== signOfSide(before, s))
+
   /** Its id in this run: its own while it is in the file, where the trail says when it is not. */
   const known = new Map<string, string>()
   const idNow = (s: string, g: string): string => {
@@ -62,10 +66,10 @@ export function compareRuns(before: ClashRun | null, now: ClashRun, ctx: RunCtx)
   before.clashes.forEach((c, i) => { const key = keyThen(c), hit = found.get(key)?.shift(); if (hit === undefined) missing.push({ i, key }); else was.set(hit, i) })
 
   // ── What is not there any more ──
-  const sameKind = (r: ClashRun, c: RoundClash): string => two(`${place(r, c.a.d)}|${c.a.c}`, `${place(r, c.b.d)}|${c.b.c}`), lost = new Set<string>()
+  const sameKind = (r: ClashRun, c: RoundClash): string => two(`${place(r, c.a.d)}|${c.a.c}`, `${place(r, c.b.d)}|${c.b.c}`), lost = new Set<string>(), untold: string[] = []
   const left = missing.map(({ i, key }): ClashTrend['before'][number] => {
     const c = before.clashes[i], ends = [c.a, c.b].map((e) => { const s = place(before, e.d); return { s, g: e.g, id: e.g && idNow(s, e.g) } })
-    const no = (why: ClashUnknownWhy): ClashTrend['before'][number] => { if (why === 'not-recognised') lost.add(sameKind(before, c)); return { i, state: 'unknown', why } }
+    const no = (why: ClashUnknownWhy): ClashTrend['before'][number] => { if (why === 'not-recognised') lost.add(sameKind(before, c)); untold.push(key); return { i, state: 'unknown', why } }
     if (ends.some((e) => !e.g)) return no('not-recognised')
     // Deleted is certain even when the other model could not be opened.
     if (ends.some((e) => changed(e.s) && ctx.trails.get(e.s)?.gone(e.g) && !file(e.s)?.times.has(e.id))) return { i, state: 'gone' }
@@ -79,7 +83,7 @@ export function compareRuns(before: ClashRun | null, now: ClashRun, ctx: RunCtx)
     if (ends.some((e) => file(e.s)!.noShape.has(e.id))) return no('no-shape')
     if (normalNow.has(key)) return no('normal')
     if (apart.has(two(ends[0].s, ends[1].s))) return no('apart')
-    if (apartNow(ends[0].s, ends[1].s)) return no('model-moved')
+    if (apartNow(ends[0].s, ends[1].s) || placedSince(ends[0].s, ends[1].s)) return no('model-moved')
     if (ends.some((e) => e.id !== e.g && ctx.trails.get(e.s)?.guess(e.g))) return no('not-recognised')
     if (now.tolerance !== before.tolerance) return no('other-tolerance')
     return now.cut || before.cut ? no('list-cut') : { i, state: 'resolved' }
@@ -98,8 +102,8 @@ export function compareRuns(before: ClashRun | null, now: ClashRun, ctx: RunCtx)
     if (normalThen.has(keyNow(c))) return no('normal')
     // One that crossed the same way before could not be followed: this may be it.
     if (ends.some((e) => !e.g) || lost.has(sameKind(now, c))) return no('not-recognised')
-    return { state: 'new' }
+    return placedSince(ends[0].s, ends[1].s) ? no('model-moved') : { state: 'new' }
   })
   for (const x of [...list, ...left]) counts[x.state]++
-  return { fromId: before.id, counts, now: list, before: left }
+  return { fromId: before.id, counts, now: list, before: left, ...(untold.length ? { untold } : {}) }
 }

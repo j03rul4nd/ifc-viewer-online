@@ -385,5 +385,21 @@
     "running": "Validation de {{fileName}} sans 3D…",
     "done": "{{fileName}} validé sans 3D : le Health Score et les problèmes sont dans le panneau.",
     "failed": "{{fileName}} n'a pas pu être validé non plus : {{reason}}"
+  },
+  "undrawn": {
+    "line": "{{total}} : {{parts}}",
+    "separator": ", ",
+    "total_one": "{{count}} élément n’a pas de forme visible",
+    "total_other": "{{count}} éléments n’ont pas de forme visible",
+    "unsupported_one": "{{count}} non pris en charge par la visionneuse",
+    "unsupported_other": "{{count}} non pris en charge par la visionneuse",
+    "misplaced_one": "{{count}} avec une position qu’elle ne sait pas lire",
+    "misplaced_other": "{{count}} avec une position qu’elle ne sait pas lire",
+    "unsupportedTitle": "Forme non prise en charge par la visionneuse",
+    "misplacedTitle": "Position que la visionneuse ne sait pas lire : ils ne sont pas affichés",
+    "reveal": "Le sélectionner dans l’arborescence du modèle",
+    "show": "Voir lesquels",
+    "more_one": "et {{count}} de plus",
+    "more_other": "et {{count}} de plus"
   }
 }

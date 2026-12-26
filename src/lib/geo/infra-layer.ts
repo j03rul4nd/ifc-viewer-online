@@ -1,0 +1,68 @@
+// ─── infra-layer ──────────────────────────────────────────────────────────────
+// Everything of infra-tags that is in the district, a slice at a time. One group for each
+// kind of thing; a district that has none of it costs one pass over its features.
+
+import type * as THREE from 'three'
+import { runSliced, type SliceOptions } from './render-scheduler'
+import type { LayerMeshOptions } from './osm-scene'
+import type { OsmFeature } from './osm-features'
+import { powerLineSteps } from './power-lines'
+import { powerYardSteps, yardTester } from './power-yard'
+import { industrialWorkSteps } from './industrial-works'
+import { localFrame } from './street-furniture'
+import { solarFieldSteps } from './solar-field'
+import { bundSteps } from './bund-mesh'
+import { windTurbineSteps } from './wind-turbine'
+import { damSteps, dams } from './dam-mesh'
+import { underDams } from './dam-plan'
+import { heldGround } from './wall-plan'
+import { heldWalls } from './wall-mesh'
+import { groundFrameFor } from './osm-scene'
+import { latLonToNormalized, metresToNormalized } from './geo-math'
+import type { Steps } from './steps'
+
+/** The ground as the works of the district leave it, normalized plane and metres; null where there are none. */
+export function infraGround(
+  features: ReadonlyArray<OsmFeature>, measuredM: (nx: number, ny: number) => number, anchorLat: number, anchorLon: number, spacingM: number,
+): ((nx: number, ny: number, h: number) => number) | null {
+  if (!features.some((f) => f.style.infra?.kind === 'dam')) return null
+  const o = latLonToNormalized(anchorLat, anchorLon), k = metresToNormalized(anchorLat)
+  const under = underDams(dams(features, (p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: (n.nx - o.nx) / k, y: (n.ny - o.ny) / k } }, (x, y) => measuredM(o.nx + x * k, o.ny + y * k)), spacingM)
+  return under && ((nx, ny, h) => under((nx - o.nx) / k, (ny - o.ny) / k, h))
+}
+
+/** The ground as retaining walls hold it, or null: see heldGround. Goes under the streets' own levels. */
+export function wallGround(
+  features: ReadonlyArray<OsmFeature>, groundM: (nx: number, ny: number) => number, anchorLat: number, anchorLon: number, spacingM: number,
+): ((nx: number, ny: number, h: number) => number) | null {
+  const o = latLonToNormalized(anchorLat, anchorLon), k = metresToNormalized(anchorLat)
+  const held = heldGround(heldWalls(features, groundM, anchorLat, anchorLon), spacingM)
+  return held && ((nx, ny, h) => held((nx - o.nx) / k, (ny - o.ny) / k, h))
+}
+
+export function* infraLayerSteps(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions): Steps<THREE.Object3D[]> {
+  const out: Array<THREE.Object3D | null> = []
+  if (features.some((f) => f.style.infra)) {
+    out.push(yield* powerLineSteps(features, opts, yardTester(features, localFrame(opts).toLocal)))
+    yield
+    out.push(yield* powerYardSteps(features, opts))
+    yield
+    out.push(yield* industrialWorkSteps(features, opts))
+    yield
+    out.push(yield* bundSteps(features, opts))
+    out.push(yield* windTurbineSteps(features, opts))
+    out.push(yield* solarFieldSteps(features, opts))
+    // On the flat map there is no fall for a dam to stand in.
+    if (opts.sampleSurveyM) {
+      const o = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0), k = groundFrameFor(opts).mToN
+      const plans = dams(features, (p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: (n.nx - o.nx) / k, y: (n.ny - o.ny) / k } }, (x, y) => opts.sampleSurveyM!(o.nx + x * k, o.ny + y * k))
+      out.push(yield* damSteps(plans, opts))
+    }
+  }
+  return out.filter((o): o is THREE.Object3D => o !== null)
+}
+
+/** `undefined`: cancelled. */
+export function buildInfraLayerSliced(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions, slice: SliceOptions): Promise<THREE.Object3D[] | undefined> {
+  return runSliced(infraLayerSteps(features, opts), slice)
+}

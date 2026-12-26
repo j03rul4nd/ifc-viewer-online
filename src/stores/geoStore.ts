@@ -354,6 +354,8 @@ interface GeoStore {
    * deliberately struck out to come back.
    */
   hiddenFeatures: HiddenMapFeature[]
+  /** Mapped buildings up to this far from the site, metres; null = all. Not kept: a city that starts half empty reads as broken. */
+  buildingReachM: number | null
   /**
    * Features a scene or link hides (`?hide=`, a scene's view.hide) for this
    * page view only: drawn hidden alongside `hiddenFeatures`, never saved.
@@ -471,6 +473,7 @@ interface GeoStore {
   setMapLook: (id: string) => void
   setLookTuning: (patch: Partial<LookTuning>) => void
   setVehicles: (v: boolean) => void
+  setBuildingReach: (metres: number | null) => void
   setSuppressContext: (v: boolean) => void
   /** Strike out one mapped feature. Idempotent on id. */
   hideFeature: (f: HiddenMapFeature) => void
@@ -533,14 +536,6 @@ interface GeoStore {
 const SAFE_MAP = consumeMapCrashFlag()
 /** This session started in safe map mode (the previous map enable was killed). */
 export const SAFE_MAP_SESSION = SAFE_MAP
-if (SAFE_MAP) {
-  setTimeout(() => {
-    void import('./toastStore').then((m) => m.useToastStore.getState().addToast({
-      message: 'The 3D map was too heavy for this device last time — heavy layers are off for this session.',
-      severity: 'warning',
-    })).catch(() => { /* best effort */ })
-  }, 0)
-}
 
 export const useGeoStore = create<GeoStore>()(
   devtools(
@@ -582,6 +577,7 @@ export const useGeoStore = create<GeoStore>()(
       suppressContext:    clearStoredSuppress(),
       hiddenFeatures:     readHiddenFeatures(),
       sceneHidden:        [],
+      buildingReachM:     null,
       buildingsTruncated: false,
       buildingsOverture: 0,
       buildingsFallback: false,
@@ -747,6 +743,8 @@ export const useGeoStore = create<GeoStore>()(
 
       setWinterGround: (on) => set({ winterGround: on }, false, 'setWinterGround'),
       setPisteOverlay: (on) => set({ pisteOverlay: on }, false, 'setPisteOverlay'),
+
+      setBuildingReach: (metres) => set({ buildingReachM: metres }, false, 'setBuildingReach'),
 
       setVehicles: (v) => {
         lsSet(LS_VEHICLES, v ? '1' : '0')

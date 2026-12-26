@@ -104,6 +104,8 @@ export const MAX_STOREY_M = 12
 export const LOCALLY_INVARIANT_TYPES: ReadonlySet<string> = new Set([
   'shed', 'garage', 'garages', 'hut', 'carport', 'roof', 'bicycle_parking',
   'kiosk', 'toilets', 'container', 'tent',
+  // A plant room or a drivers' hut. Next to Kyoto Station one stood 10.7 m tall among the bus platforms.
+  'service',
 ])
 
 export interface HeightPrior {

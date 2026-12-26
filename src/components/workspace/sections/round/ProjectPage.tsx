@@ -15,7 +15,7 @@ import { localCdeStore } from '../../../../lib/workspace/cde/store'
 import { isOpen, isOverdue } from '../../../../lib/workspace/issues/model'
 import { useIssues } from '../../../../lib/workspace/issues/store'
 import { publishedIn, useGateLog } from '../../../../lib/workspace/projects/gate'
-import { openOptions } from '../../../../lib/workspace/projects/lines'
+import { officialStreams, openOptions } from '../../../../lib/workspace/projects/lines'
 import { latestIn, previous, removeProject, setArchived, streamOf, updateProject, verdict, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { changeProjects, dropIssues } from '../../../../lib/workspace/projects/store'
 import { dropDecisions } from '../../../../lib/workspace/decide/log'
@@ -37,7 +37,8 @@ import { Settings, exportHistory } from '../projects/RealProjects'
 import { useJ } from '../projects/strings'
 import { useAgain } from './again'
 import { asksText } from './asks-text'
-import { reviewPath } from './asks'
+import { countedAbove, reviewPath } from './asks'
+import { listText } from './clash/strings'
 import { leaving, useCameBack } from './came-back'
 import { filesFrom, hasFiles } from './drop'
 import { leaveExample } from './example-run'
@@ -51,13 +52,22 @@ import { useFolder } from './SectionLinks'
 import Timeline from './history/Timeline'
 import { clashes } from './clash/session'
 import { session, useLines } from './session'
-import { many, useR } from './strings'
+import { form, many, useR } from './strings'
 import { tallyOf } from './review/list'
-import { asksOf, ORDER, whyOf } from './today'
+import { asksOf, ORDER, whyOf, togetherOf } from './today'
 import { roundPath } from './view'
 import { isSiteOn } from '../../../../lib/evidence/flag'
+import { fitsPath } from '../site/path'
+import { outText } from '../site/seat-words'
 import SiteLine from '../site/SiteLine'
+import { useS } from '../site/strings'
+import TogetherLine from '../site/TogetherLine'
+import SetsLine from '../site/SetsLine'
 import { chainText, linesText } from './words'
+import { toldOf } from './clash/affected'
+import { groupText } from './clash/affected-words'
+import { useC } from './clash/strings'
+import { useClashT } from './viewer/clash-strings'
 
 const SUB = ['tasks', 'activity', 'settings'] as const
 type Sub = (typeof SUB)[number]
@@ -67,14 +77,24 @@ const link = `text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`
 const NO_MARKS: Marks = new Map()
 const siteOn = isSiteOn()
 
-function Discipline({ v, first }: { v: VersionRead; /** The one that asks for more: it has the main button. */ first: boolean }) {
+/** It had others to be crossed with, and nobody has done it with the versions of today, or where they are today: it is not calm. */
+const crossed = ({ checked: c, project }: VersionRead): boolean => !!c && officialStreams(project).length > 1 && (c.clashes.state === 'out-of-date' || (c.clashes.state === 'not-searched' && !!c.clashes.elsewhere))
+
+/** Beams that lost their wall cross nothing: they are not among the decisions, and it is said here. */
+function LostText({ lost: { run, a } }: { lost: NonNullable<VersionRead['lost']> }) {
+  const c = useC(), tr = useClashT(), { groups } = toldOf(run, a), more = groups.length - 1
+  return <p data-testid="lost-text" className="mt-0.5 text-[13.5px] [overflow-wrap:anywhere]">{groupText(groups[0], c, tr).title}.{more > 0 && ` ${form(c('And {{n}} more thing/And {{n}} more things', { n: fmtInt(more) }), more, tr.lang)}.`}</p>
+}
+
+function Discipline({ v, first, above }: { v: VersionRead; /** The lines before it. */ above: readonly VersionRead[]; /** The one that asks for more: it has the main button. */ first: boolean }) {
   const tx = useTx(), j = useJ(), r = useR(), lang = wsLocale(), { project: p, d, state } = v
   const why = whyOf(v), again = useAgain(d.id) === 'working', making = useLines().some((l) => l.make === d.id && l.state !== 'done' && l.state !== 'failed')
   const mine = publishedIn(useGateLog(), p, streamOf(d)), tried = openOptions(p, streamOf(d))
   const says = again || making ? r('Comparing it…') : state === 'unread' ? r('This browser does not let us read what is kept here')
     : state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building')
       : state === 'lost' ? r('What was kept of it is no longer in this browser') : state === 'none' ? r('It was never compared with the version before in this browser')
-        : asksText(r, lang, asksOf(v), tallyOf(v.left, d.label)) || (state === 'first' ? r('First version: there is nothing to compare it with yet') : r('Nothing new to decide'))
+        : asksText(r, lang, asksOf(v), tallyOf(v.left, d.label)) || (crossed(v) ? r('Nothing new to decide in what was checked: its clashes have to be looked for') : state === 'first' ? r('First version: there is nothing to compare it with yet') : r('Nothing new to decide'))
+  const twice = countedAbove(v, above)
   const act = why === 'back' || why === 'review' ? tx('Review') : why === 'half' ? r('Go on') : why === 'compare' ? r('Compare it now') : state === 'lost' ? tx('Open') : r('See the version')
   const run = (): void => (why === 'compare' ? session.make(p.id, d.id, d.fileName, `${p.name} · ${d.label}`) : (leaving(d.id), openWorkspace(state === 'lost' || !why ? roundPath(p.id, d.id) : reviewPath(p.id, d.id))))
   const name = [chainText(r, p, d), d.label].filter(Boolean).join(' · ')
@@ -83,6 +103,9 @@ function Discipline({ v, first }: { v: VersionRead; /** The one that asks for mo
       <div className="min-w-0">
         <h3 className={`flex flex-wrap items-baseline gap-x-3 font-semibold tracking-[-0.01em] [overflow-wrap:anywhere] ${why ? 'text-[18px]' : 'text-[15px]'}`}>{name}<span className="text-[13px] font-normal text-[var(--text-dim)]">{shortDay(d.at)}</span></h3>
         <p className={`mt-1 text-[14px] [overflow-wrap:anywhere] ${why ? 'font-medium' : 'text-[var(--text-dim)]'}`}>{says}</p>
+        {v.fresh !== undefined && !again && !making && <p className="mt-0.5 text-[13.5px]" data-testid="fresh-clashes">{v.fresh ? many(r('{{n}} clash that was not in the version before/{{n}} clashes that were not in the version before'), v.fresh, lang) : r('No clash that was not in the version before')}</p>}
+        {v.lost && !again && !making && <LostText lost={v.lost} />}
+        {twice.n > 0 && !again && !making && <p className="mt-0.5 text-[13px] text-[var(--text-dim)]" data-testid="counted-above">{many(r('{{n}} about clashes is the same as in {{list}}: it is decided only once./{{n}} about clashes are the same as in {{list}}: they are decided only once.'), twice.n, lang, { list: listText(lang, twice.of.map((x) => chainText(r, p, x.d))) })}</p>}
         {verdict(p, d) !== 'unset' && <div className="mt-1"><VerdictLine project={p} d={d} /></div>}
         {mine && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{mine.d.label} · {j('Published by {{who}} on {{date}}.', { who: mine.e.by, date: new Date(mine.e.at).toLocaleDateString(lang) })}</p>}
         {tried.length > 0 && <p className="mt-1 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{r('Being tried, and not counted here')}: {tried.map((s) => [...linesText(r, p, s).slice(-1), latestIn(p, s)?.label].filter(Boolean).join(' ')).join(', ')}</p>}
@@ -96,17 +119,22 @@ function Discipline({ v, first }: { v: VersionRead; /** The one that asks for mo
 
 /** Another count, of another thing: it never goes next to the problems of the data. */
 function Clashes({ p, c }: { p: Project; c: ClashRead }) {
-  const r = useR(), lang = wsLocale()
+  const r = useR(), { t } = useS(), lang = wsLocale()
   if (c.state === 'alone') return null
   const found = c.total === 0 ? r('None found') : many(r('{{n}} clash/{{n}} clashes'), c.total, lang), on = c.at ? shortDay(c.at) : ''
   const says = c.state === 'unread' ? r('This browser does not let us read what is kept here') : c.state === 'never' ? r('Nobody has looked for them with these versions, so it is not known if there are any.')
-    : c.state === 'old' ? r('{{found}} on {{date}}, with versions that are not the last ones any more.', { found, date: on })
+    : c.state === 'old' && c.elsewhere ? r('{{found}} on {{date}}, with one of the models in another place.', { found, date: on })
+      : c.out && c.state === 'partial' ? r('{{found}} on {{date}}, with models out of their place: they are not worth anything yet.', { found, date: on })
+      : c.loose && c.state === 'partial' ? r('{{found}} on {{date}}, but it is not known if the models are in their place.', { found, date: on })
+      : c.state === 'old' ? r('{{found}} on {{date}}, with versions that are not the last ones any more.', { found, date: on })
       : c.state === 'partial' ? r('{{found}} on {{date}}, but not everything could be measured.', { found, date: on }) : r('{{found}} on {{date}}, with these versions.', { found, date: on })
+  const ran = c.state === 'partial' || (c.state === 'old' && c.elsewhere), wrong = siteOn && c.seats && (c.state === 'partial' || (c.state === 'old' && c.elsewhere)) ? outText(c.seats, (s) => chainText(r, p, s) || s.fileName, t, lang) : []
+  if (siteOn && ran) wrong.push(...(c.odd ?? []).map((s) => t('{{b}} is not of its real size: its unit of length is wrong.', { b: chainText(r, p, s) || s.fileName })).filter((x) => !wrong.includes(x)))
   const act = c.state === 'never' ? r('Look for clashes') : c.state === 'old' ? r('Look again') : r('See the clashes')
   return (
     <div data-testid="project-clashes" data-state={c.state} className="grid gap-x-8 gap-y-3 py-5 sm:grid-cols-[minmax(0,1fr)_auto] items-start">
-      <div className="min-w-0"><h3 className="text-[15px] font-medium">{r('Clashes between disciplines')}</h3><p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{says}</p></div>
-      {c.state !== 'unread' && <Quiet className="!h-[44px] sm:!h-[36px] justify-self-start" onClick={() => { if (c.state === 'never' || c.state === 'old') clashes.start(p, c.deliveryId); openWorkspace(`${roundPath(p.id, c.deliveryId)}?view=clashes`) }}>{act}</Quiet>}
+      <div className="min-w-0"><h3 className="text-[15px] font-medium">{r('Clashes between disciplines')}</h3>{wrong.length > 0 && <p data-testid="clashes-out" className="mt-1 text-[14px] font-medium [overflow-wrap:anywhere]">{wrong.map((x) => <span key={x} className="block">{x}</span>)}</p>}<p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{says}</p></div>
+      {c.state !== 'unread' && <div className="flex flex-wrap gap-2 sm:justify-end">{wrong.length > 0 && <Quiet className="!h-[44px] sm:!h-[36px]" onClick={() => openWorkspace(fitsPath(p.id))}>{t('See how they fit')}</Quiet>}<Quiet className="!h-[44px] sm:!h-[36px]" onClick={() => { if (c.state === 'never' || c.state === 'old') clashes.start(p, c.deliveryId); openWorkspace(`${roundPath(p.id, c.deliveryId)}?view=clashes`) }}>{act}</Quiet></div>}
     </div>
   )
 }
@@ -121,8 +149,8 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
   const issues = (useIssues() ?? []).filter((i) => i.projectId === project.id && isOpen(i)), late = issues.filter((i) => isOverdue(i, work.today)).length
   const tasks = tasksOf(work.items, project.id).filter(openTask), lateTasks = tasks.filter((i) => isLate(i, work.today)).length
   const newer = newerRules(project.check, useRuleSets()), takes = !project.archived && !project.example && can('version.upload')
-  const versions = [...reads.versions].filter((v) => v.project.id === project.id).sort((a, b) => rank(a) - rank(b) || b.d.at.localeCompare(a.d.at)), asks = !project.archived && versions.some((v) => whyOf(v) && whyOf(v) !== 'compare')
-  const shown = project.deliveries.find((d) => d.id === look)
+  const versions = [...reads.versions].filter((v) => v.project.id === project.id).sort((a, b) => rank(a) - rank(b) || Number(!!b.fresh) - Number(!!a.fresh) || b.d.at.localeCompare(a.d.at)), asks = !project.archived && versions.some((v) => whyOf(v) && whyOf(v) !== 'compare')
+  const shown = project.deliveries.find((d) => d.id === look), both = togetherOf(versions)
 
   // In the address, so Back from a task returns to where it was opened from.
   const open = useCallback((t: Sub | null): void => {
@@ -210,9 +238,12 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
       {project.deliveries.length === 0 ? takes && <AddDelivery project={project} onAdded={() => undefined} /> : <>
         <RoundMarks project={project} onMarks={setMarks} />
         <section aria-label={r('Disciplines')}>
-          {versions.length > 0 && <ul className="border-t border-[var(--border)]" data-testid="disciplines">{versions.map((v, i) => <Discipline key={v.d.id} v={v} first={i === 0 && !project.archived} />)}</ul>}
+          {both.twice > 0 && <p data-testid="decisions-together" className="mb-2 text-[13.5px] text-[var(--text-dim)]">{many(r('{{n}} decision in all/{{n}} decisions in all'), both.left, lang)}</p>}
+          {versions.length > 0 && <ul className="border-t border-[var(--border)]" data-testid="disciplines">{versions.map((v, i) => <Discipline key={v.d.id} v={v} above={versions.slice(0, i)} first={i === 0 && !project.archived} />)}</ul>}
           {reading && <div className="mt-3"><Skeleton rows={versions.length ? 1 : 2} /></div>}
           {!reading && clashes && <Clashes p={project} c={clashes} />}
+          {siteOn && <TogetherLine project={project} />}
+          {siteOn && <SetsLine project={project} />}
           {siteOn && <SiteLine project={project} />}
         </section>
         <Timeline project={project} marks={marks} onLook={setLook} />

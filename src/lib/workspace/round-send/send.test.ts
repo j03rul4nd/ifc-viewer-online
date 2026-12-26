@@ -8,7 +8,7 @@ import { gzipSync } from 'node:zlib'
 import { strFromU8, unzipSync } from 'fflate'
 import { minutesHtml } from '../../../components/workspace/sections/round/minutes'
 import { causeText, clashT } from '../../../components/workspace/sections/round/viewer/clash-strings'
-import { newIssue, patchIssue, type Issue } from '../issues/model'
+import { localDay, newIssue, patchIssue, type Issue } from '../issues/model'
 import { createProject, setPrices, type Delivery, type Project, type StoredIssue } from '../projects/model'
 import { costOf } from '../round/cost'
 import { emptyModel } from '../round/elements'
@@ -222,6 +222,13 @@ describe('the minutes', () => {
     expect(at.every((x) => x >= 0)).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
     expect(t).not.toMatch(/De antes|De estructura|secret|undefined|NaN|\{\{|Ifc|RULE_/)
+  })
+  it('is of the day it is made, says when the version came in, and calls each issue by its number', () => {
+    const two = [issue({ title: 'Choque en el pasillo', n: 7 }), issue({ title: 'Choque en el pasillo', n: 9 })], t = minutesText(data({ issues: two }), tr, 'es'), head = t.split('\n').slice(0, 4).join('\n')
+    expect(head).toContain('22 de diciembre de 2026'); expect(t).toContain('Esta versión llegó el 20 de diciembre de 2026.')
+    expect([t.includes('#7 Choque en el pasillo'), t.includes('#9 Choque en el pasillo')]).toEqual([true, true])
+    // The same day it is not said twice.
+    expect(minutesText(data({ today: localDay(new Date(v2.at)) }), tr, 'es')).not.toContain('Esta versión llegó')
   })
   it('the whole change only when every line has its amount', () => {
     expect(minutesText(data({ project: { ...p, prices: { ...prices, prices: { ...prices.prices, IFCDOOR: { unit: 'unit', price: 1386.14 } } } } }), tr, 'es').replace(/\u00a0/g, ' ')).toContain('Estimación del cambio: unos +1640 €')

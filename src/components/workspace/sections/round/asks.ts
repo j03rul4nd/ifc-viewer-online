@@ -27,5 +27,15 @@ export function leftToDecide(i: ReviewInput): { left: Left[]; checked: Checked; 
   }
 }
 
+/**
+ * A clash is of two disciplines and is decided once: the ones of `mine` that
+ * the lines above it have already counted, and in which. Nobody adds them twice.
+ */
+export function countedAbove<T extends { left: readonly Left[] }>(mine: T, above: readonly T[]): { n: number; of: T[] } {
+  const open = (v: T): Set<string> => new Set(v.left.flatMap((x) => (x.about === 'cause' && !x.done ? [x.id] : []))), its = open(mine), seen = new Set<string>()
+  const of = above.filter((v) => { const both = [...open(v)].filter((x) => its.has(x)); both.forEach((x) => seen.add(x)); return both.length > 0 })
+  return { n: seen.size, of }
+}
+
 /** Where what is left is decided. */
 export { reviewPath } from './review/place'

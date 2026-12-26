@@ -6,6 +6,8 @@ import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { changeIssue } from '../../../../lib/workspace/issues/store'
 import { patchIssue, STATUSES, type Issue, type Status } from '../../../../lib/workspace/issues/model'
+import { useSigns } from '../../../../lib/evidence/useSigns'
+import { officialStreams } from '../../../../lib/workspace/projects/lines'
 import { latestIn, type Project } from '../../../../lib/workspace/projects/model'
 import { endsOf } from '../../../../lib/workspace/round-clash/pairs'
 import { Modal } from '../../../Modal'
@@ -38,6 +40,7 @@ export default function ClashIssueView({ issues, start, project, me, onClose }: 
   const scene = useMemo(() => (i ? sceneOfIssue(i, project) : null), [i, project]), coming = useMemo(() => (issues[at + 1] ? sceneOfIssue(issues[at + 1], project) : null), [issues, at, project])
   const ids = useMemo(() => [...new Set([...(scene?.parts ?? []), ...(coming?.parts ?? [])].map((x) => x.d))].sort(), [scene, coming]), files = useFiles(project, ids)
   const name = (id: string): string => { const d = project.deliveries.find((x) => x.id === id); return d ? [chainText(r, project, d), d.label].filter(Boolean).join(' ') : '' }
+  const signs = useSigns(project, useMemo(() => officialStreams(project).flatMap((s) => latestIn(project, s) ?? []), [project]))
   if (!i) return null
   return (
     <Modal open bare size="full" title={`#${i.n} · ${i.title}`} onClose={() => onClose(guid)} className="!bg-[var(--bg)]">
@@ -56,7 +59,7 @@ export default function ClashIssueView({ issues, start, project, me, onClose }: 
         </div>
         {scene && <ul className="basis-full flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-[var(--text-dim)]">{scene.parts.map((x, k) => <li key={k} className="flex items-center gap-2 min-w-0 [overflow-wrap:anywhere]"><span aria-hidden className={`shrink-0 w-3 h-3 border border-[var(--border-control)] ${k ? 'rounded-full' : 'rounded-[2px]'}`} style={{ background: x.color }} />{[i.elements.find((e) => e.g === x.ids[0])?.n, name(x.d)].filter(Boolean).join(' · ')}</li>)}</ul>}
       </div>
-      <div className="flex-1 min-h-0 flex p-3"><ReviewViewer className="flex-1" scene={scene} next={coming} files={files} name={name} /></div>
+      <div className="flex-1 min-h-0 flex p-3">{signs && <ReviewViewer className="flex-1" scene={scene} next={coming} files={files} name={name} signs={signs} />}</div>
     </div>
     </Modal>
   )

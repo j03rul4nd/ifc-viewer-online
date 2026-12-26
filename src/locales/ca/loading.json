@@ -385,5 +385,21 @@
     "running": "Validant {{fileName}} sense 3D…",
     "done": "{{fileName}} validat sense 3D: el Health Score i els problemes són al panell.",
     "failed": "Tampoc s'ha pogut validar {{fileName}}: {{reason}}"
+  },
+  "undrawn": {
+    "line": "{{total}}: {{parts}}",
+    "separator": ", ",
+    "total_one": "{{count}} element no té forma visible",
+    "total_other": "{{count}} elements no tenen forma visible",
+    "unsupported_one": "{{count}} que el visor no admet",
+    "unsupported_other": "{{count}} que el visor no admet",
+    "misplaced_one": "{{count}} amb una posició que no sap llegir",
+    "misplaced_other": "{{count}} amb una posició que no sap llegir",
+    "unsupportedTitle": "Forma que el visor no admet",
+    "misplacedTitle": "Posició que el visor no sap llegir, per això no es mostren",
+    "reveal": "Selecciona’l a l’arbre del model",
+    "show": "Mostra quins",
+    "more_one": "i {{count}} més",
+    "more_other": "i {{count}} més"
   }
 }

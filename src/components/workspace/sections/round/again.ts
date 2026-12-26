@@ -7,6 +7,8 @@ import { useSyncExternalStore } from 'react'
 import { latestIn, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { changeProjects, loadProjects } from '../../../../lib/workspace/projects/store'
 import { following, withCounts } from '../../../../lib/workspace/round/stale'
+import { dropSiteModels } from '../../../../lib/evidence/store'
+import { isSiteOn } from '../../../../lib/evidence/flag'
 import { session } from './session'
 
 export type Again = 'working' | 'failed'
@@ -42,6 +44,8 @@ export const remake = (projectId: string, deliveryId: string): void => { const p
 
 /** After deleting a version. `before`: the project with it. */
 export async function versionGone(before: Project, d: Delivery): Promise<void> {
+  if (isSiteOn()) await import('../../../../lib/evidence/seats').then((m) => m.keepWord(before, d)).catch(() => undefined)
+  await dropSiteModels([d.id])
   const next = following(before, d.id)
   if (next.length) {
     // Until they are compared nothing is said of what is new or fixed in them.

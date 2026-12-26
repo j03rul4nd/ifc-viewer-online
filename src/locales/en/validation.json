@@ -187,6 +187,7 @@
     "scoreNote": "{{count}} muted (excluded)"
   },
   "runDiff": {
+    "partial": "partial list ({{prev}} → {{curr}} issues), so these counts are minimums",
     "summary": "Since last run: {{resolved}} resolved · {{added}} new",
     "scoreDelta": "{{delta}} pts"
   },
@@ -775,7 +776,7 @@
     "ctaTitle": "Validate your own IFC model",
     "ctaText": "Free · No upload · No account · {{rules}} validation rules · Works in any browser",
     "ctaButton": "Open IFC Viewer",
-    "privacyNote": "The IFC file never left the sender's browser. Only this Health Score was shared.",
+    "privacyNote": "Sharing this report did not upload the IFC file. Only this Health Score was shared.",
     "privacyPolicy": "Privacy policy"
   },
   "screen": {

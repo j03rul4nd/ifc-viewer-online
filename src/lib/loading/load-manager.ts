@@ -2125,6 +2125,7 @@ export class LoadManager {
     if (patch.fromCache !== undefined) m.fromCache = patch.fromCache
     if (patch.objects !== undefined) m.objects = patch.objects
     if (patch.categories !== undefined) m.categories = patch.categories
+    if (patch.undrawn !== undefined) m.undrawn = patch.undrawn ?? undefined
     if (patch.fragmentsBytes !== undefined) m.fragmentsBytes = patch.fragmentsBytes
     if (patch.retainedBytes !== undefined) m.retainedBytes = patch.retainedBytes
     if (patch.entitiesProcessed !== undefined) m.entitiesProcessed = patch.entitiesProcessed

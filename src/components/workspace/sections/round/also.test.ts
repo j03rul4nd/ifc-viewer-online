@@ -14,6 +14,8 @@ it('another type does not hide another shape or another place', () => {
   expect(alikeChange(low)).not.toBe(alikeChange(wall({})))
   // Its own sentence is not said twice.
   expect(alsoOf({ ...low, kind: 'reshaped' })).toEqual([])
+  // Longer and thicker: the thickness is what fills the hole.
+  expect(alsoOf(wall({ kind: 'reshaped', kinds: ['reshaped'], delta: { sizeBefore: [0.2, 2, 3], sizeAfter: [0.6, 4, 3] } }))).toEqual([{ key: 'size_mm', params: { before: 200, after: 600, axis: 'x' } }])
 })
 it('the ground that goes deeper is said, not hidden', () => {
   const c = (depth: number, a: string): object => ({ kind: 'hard', depth, a: { c: a }, b: { c: 'IFCWALL' } }), of = (...l: object[]): unknown => deepestOf({ clashes: l, causes: [{ clashes: l.map((_, k) => k) }] } as never, [{ about: 'cause', cause: 0 }] as never)

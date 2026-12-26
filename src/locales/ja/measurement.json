@@ -342,6 +342,7 @@
     "source": "使用した数量",
     "none": "（なし）",
     "mixed": "単位が混在",
+    "noUnit": "単位の指定なし",
     "coverageOf": "{{count}} 要素中 {{covered}} 要素が保持",
     "partial": "この数量を持たない要素があります",
     "missing_one": "{{total}} 要素中 {{count}} 要素に IFC 数量がなく、集計に含まれません。",

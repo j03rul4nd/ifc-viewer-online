@@ -17,7 +17,7 @@
 // relief arrives, and keeps the level of detail measured from the old plane.
 
 import * as THREE from 'three'
-import { coarseTexelN, latticeSurfaceN, sampleCoarseN, type CoarseDem } from '../coarse-dem'
+import { COARSE_DEM_ZOOM, coarseTexelN, latticeSurfaceN, sampleCoarseN, type CoarseDem } from '../coarse-dem'
 import { WEB_MERCATOR_WORLD_M } from '../geo-math'
 import { isMontane } from '../feature-variation'
 import { naturalGroundColor, natureLines } from '../natural-ground'
@@ -75,10 +75,22 @@ export const WIDE_TILE_SINK_M = 8
 /** Samples across the widest tile that is (z10): beyond, the near ground is a speck of it. */
 const WIDE_TILE_TEXELS = 1024
 
+/**
+ * The same for a relief of the mountains, which is read finer (coarse-dem
+ * FINE_COARSE_ZOOM): there the far tiles ARE the picture, and at eight segments a
+ * ridge was a row of 200 m facets. A tile on screen is some 256 pixels wide
+ * whatever its zoom, so 32 is a cell every eight pixels.
+ */
+export const TILE_GRID_MOUNTAIN = 32
+
+/** How many samples of this relief go in one of the plain z12 one. */
+const fineness = (dem: CoarseDem): number => Math.max(1, 2 ** (dem.zoom - COARSE_DEM_ZOOM))
+
 /** Grid segments per side for a tile `sizeN` normalized units wide. */
 export function tileGridSegments(sizeN: number, dem: CoarseDem): number {
-  const texels = Math.round(sizeN / coarseTexelN(dem))
-  return texels > TILE_GRID_MAX ? TILE_GRID_FAR : Math.max(TILE_GRID_MIN, texels)
+  const texels = Math.round(sizeN / coarseTexelN(dem)), k = fineness(dem)
+  if (texels > TILE_GRID_MAX * k) return k > 1 ? TILE_GRID_MOUNTAIN : TILE_GRID_FAR
+  return Math.max(TILE_GRID_MIN, texels)
 }
 
 /** Half-height, normalized, every tile box must have to hold the relief. */
@@ -194,10 +206,11 @@ export function displaceTileScene(scene: THREE.Object3D, relief: TileRelief | nu
     // below moves to the tile's own relief: vertices are relative to it.
     const cx = mesh.position.x, cy = mesh.position.y, cz = mesh.position.z
     const texels = relief ? Math.round(flat.w / coarseTexelN(relief.dem)) : 0
-    const ground = texels > 0 && texels <= WIDE_TILE_TEXELS ? relief?.ground ?? null : null
+    const fine = relief ? fineness(relief.dem) : 1
+    const ground = texels > 0 && texels <= WIDE_TILE_TEXELS * fine ? relief?.ground ?? null : null
     const rect = [cx - flat.w / 2, cy - flat.h / 2, cx + flat.w / 2, cy + flat.h / 2] as const
     const near = ground?.near(...rect) ?? null
-    const covered = !!ground && texels > TILE_GRID_MAX && ground.covered(...rect)
+    const covered = !!ground && texels > TILE_GRID_MAX * fine && ground.covered(...rect)
     const key = `${covered}|${near?.key ?? ''}`
     const last = mesh[FLAT]?.lifted
     // A new block of the district asks for every tile again; the ones with the
@@ -207,10 +220,10 @@ export function displaceTileScene(scene: THREE.Object3D, relief: TileRelief | nu
     const wet = !!near && ground!.touches(...rect, near)
     let segments = relief ? tileGridSegments(flat.w, relief.dem) : 1
     let sinkM = 0
-    if (texels > TILE_GRID_COVERED) sinkM = wet || covered ? WIDE_TILE_SINK_M : 0
-    else if (texels > TILE_GRID_MAX) segments = wet || covered ? Math.min(TILE_GRID_COVERED, texels) : segments
+    if (texels > TILE_GRID_COVERED * fine) sinkM = wet || covered ? WIDE_TILE_SINK_M : 0
+    else if (texels > TILE_GRID_MAX * fine) segments = wet || covered ? Math.min(TILE_GRID_COVERED, texels) : segments
     else if (wet) segments = Math.min(TILE_GRID_WATER, texels * 4)
-    const levelAt = wet && texels <= TILE_GRID_COVERED ? near!.levelAt : null
+    const levelAt = wet && texels <= TILE_GRID_COVERED * fine ? near!.levelAt : null
     let geometry = mesh.geometry as THREE.PlaneGeometry
     if (!mesh[FLAT] || mesh[FLAT].segments !== segments) {
       const next = new THREE.PlaneGeometry(flat.w, flat.h, segments, segments)
@@ -292,6 +305,11 @@ export function reliefRangeM(dem: CoarseDem, minNx: number, minNy: number, maxNx
   const y0 = cl(((0.5 - maxNy) * n - dem.tileY0) * px - 1.5), y1 = cl(((0.5 - minNy) * n - dem.tileY0) * px + 1.5)
   const g = rangeGrid(dem)
   let minM = Infinity, maxM = -Infinity
+  // Part of it past the mosaic: the land beyond counts too.
+  if (dem.outer && (((minNx + 0.5) * n - dem.tileX0) * px < 2 || ((maxNx + 0.5) * n - dem.tileX0) * px > s - 2
+    || ((0.5 - maxNy) * n - dem.tileY0) * px < 2 || ((0.5 - minNy) * n - dem.tileY0) * px > s - 2)) {
+    ({ minM, maxM } = reliefRangeM(dem.outer, minNx, minNy, maxNx, maxNy))
+  }
   for (let by = (y0 / RANGE_BLOCK) | 0; by <= ((y1 / RANGE_BLOCK) | 0); by++) {
     for (let bx = (x0 / RANGE_BLOCK) | 0; bx <= ((x1 / RANGE_BLOCK) | 0); bx++) {
       const k = by * g.n + bx

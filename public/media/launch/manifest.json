@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-19",
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "note": "Built by npm run video (scripts/video). Do not edit by hand.",
   "videos": [
     {
@@ -495,6 +495,20 @@
       "src": "/media/launch/ca/ifc-clear-height-under-duct.mp4",
       "poster": "/media/launch/ca/ifc-clear-height-under-duct.jpg",
       "date": "2026-12-24"
+    },
+    {
+      "id": "ifc-steel-profile-row-to-pieces",
+      "kind": "scene",
+      "title": "De la fila d'acer a les peces",
+      "lang": "ca",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 13.9,
+      "bytes": 649715,
+      "src": "/media/launch/ca/ifc-steel-profile-row-to-pieces.mp4",
+      "poster": "/media/launch/ca/ifc-steel-profile-row-to-pieces.jpg",
+      "date": "2026-12-25"
     },
     {
       "id": "launch",
@@ -1183,6 +1197,20 @@
       "src": "/media/launch/de/ifc-clear-height-under-duct.mp4",
       "poster": "/media/launch/de/ifc-clear-height-under-duct.jpg",
       "date": "2026-12-24"
+    },
+    {
+      "id": "ifc-steel-profile-row-to-pieces",
+      "kind": "scene",
+      "title": "Von der Stahlzeile zu ihren Teilen",
+      "lang": "de",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 13.8,
+      "bytes": 668548,
+      "src": "/media/launch/de/ifc-steel-profile-row-to-pieces.mp4",
+      "poster": "/media/launch/de/ifc-steel-profile-row-to-pieces.jpg",
+      "date": "2026-12-25"
     },
     {
       "id": "launch",
@@ -2004,6 +2032,20 @@
       "src": "/media/launch/en/ifc-clear-height-under-duct.mp4",
       "poster": "/media/launch/en/ifc-clear-height-under-duct.jpg",
       "date": "2026-12-24"
+    },
+    {
+      "id": "ifc-steel-profile-row-to-pieces",
+      "kind": "scene",
+      "title": "From a steel row to its pieces",
+      "lang": "en",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 14.1,
+      "bytes": 624849,
+      "src": "/media/launch/en/ifc-steel-profile-row-to-pieces.mp4",
+      "poster": "/media/launch/en/ifc-steel-profile-row-to-pieces.jpg",
+      "date": "2026-12-25"
     },
     {
       "id": "launch-wow",
@@ -2910,6 +2952,20 @@
       "date": "2026-12-24"
     },
     {
+      "id": "ifc-steel-profile-row-to-pieces",
+      "kind": "scene",
+      "title": "De la fila de acero a sus piezas",
+      "lang": "es",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 13.9,
+      "bytes": 654392,
+      "src": "/media/launch/es/ifc-steel-profile-row-to-pieces.mp4",
+      "poster": "/media/launch/es/ifc-steel-profile-row-to-pieces.jpg",
+      "date": "2026-12-25"
+    },
+    {
       "id": "launch",
       "title": "Espacio de trabajo de IFC Viewer Online: película de lanzamiento",
       "lang": "es",
@@ -3628,6 +3684,20 @@
       "date": "2026-12-24"
     },
     {
+      "id": "ifc-steel-profile-row-to-pieces",
+      "kind": "scene",
+      "title": "De la ligne d'acier à ses pièces",
+      "lang": "fr",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 13.9,
+      "bytes": 679412,
+      "src": "/media/launch/fr/ifc-steel-profile-row-to-pieces.mp4",
+      "poster": "/media/launch/fr/ifc-steel-profile-row-to-pieces.jpg",
+      "date": "2026-12-25"
+    },
+    {
       "id": "launch",
       "title": "Espace de travail IFC Viewer Online : film de lancement",
       "lang": "fr",
@@ -4314,6 +4384,20 @@
       "src": "/media/launch/it/ifc-clear-height-under-duct.mp4",
       "poster": "/media/launch/it/ifc-clear-height-under-duct.jpg",
       "date": "2026-12-24"
+    },
+    {
+      "id": "ifc-steel-profile-row-to-pieces",
+      "kind": "scene",
+      "title": "Dalla riga dell'acciaio ai pezzi",
+      "lang": "it",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 13.8,
+      "bytes": 655162,
+      "src": "/media/launch/it/ifc-steel-profile-row-to-pieces.mp4",
+      "poster": "/media/launch/it/ifc-steel-profile-row-to-pieces.jpg",
+      "date": "2026-12-25"
     },
     {
       "id": "launch",
@@ -5004,6 +5088,20 @@
       "date": "2026-12-24"
     },
     {
+      "id": "ifc-steel-profile-row-to-pieces",
+      "kind": "scene",
+      "title": "鉄骨の集計行から部材へ",
+      "lang": "ja",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 13.9,
+      "bytes": 626871,
+      "src": "/media/launch/ja/ifc-steel-profile-row-to-pieces.mp4",
+      "poster": "/media/launch/ja/ifc-steel-profile-row-to-pieces.jpg",
+      "date": "2026-12-25"
+    },
+    {
       "id": "launch",
       "title": "IFC Viewer Online ワークスペース：ローンチ動画",
       "lang": "ja",
@@ -5690,6 +5788,20 @@
       "src": "/media/launch/pt/ifc-clear-height-under-duct.mp4",
       "poster": "/media/launch/pt/ifc-clear-height-under-duct.jpg",
       "date": "2026-12-24"
+    },
+    {
+      "id": "ifc-steel-profile-row-to-pieces",
+      "kind": "scene",
+      "title": "Da linha de aço às peças",
+      "lang": "pt",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 13.9,
+      "bytes": 655915,
+      "src": "/media/launch/pt/ifc-steel-profile-row-to-pieces.mp4",
+      "poster": "/media/launch/pt/ifc-steel-profile-row-to-pieces.jpg",
+      "date": "2026-12-25"
     },
     {
       "id": "launch",
@@ -6380,6 +6492,20 @@
       "date": "2026-12-24"
     },
     {
+      "id": "ifc-steel-profile-row-to-pieces",
+      "kind": "scene",
+      "title": "จากแถวเหล็กไปยังชิ้นงาน",
+      "lang": "th",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 13.8,
+      "bytes": 634347,
+      "src": "/media/launch/th/ifc-steel-profile-row-to-pieces.mp4",
+      "poster": "/media/launch/th/ifc-steel-profile-row-to-pieces.jpg",
+      "date": "2026-12-25"
+    },
+    {
       "id": "launch",
       "title": "พื้นที่ทำงาน IFC Viewer Online: วิดีโอเปิดตัว",
       "lang": "th",
@@ -7066,6 +7192,20 @@
       "src": "/media/launch/zh/ifc-clear-height-under-duct.mp4",
       "poster": "/media/launch/zh/ifc-clear-height-under-duct.jpg",
       "date": "2026-12-24"
+    },
+    {
+      "id": "ifc-steel-profile-row-to-pieces",
+      "kind": "scene",
+      "title": "从钢材明细行到构件",
+      "lang": "zh",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 13.8,
+      "bytes": 631792,
+      "src": "/media/launch/zh/ifc-steel-profile-row-to-pieces.mp4",
+      "poster": "/media/launch/zh/ifc-steel-profile-row-to-pieces.jpg",
+      "date": "2026-12-25"
     },
     {
       "id": "launch",

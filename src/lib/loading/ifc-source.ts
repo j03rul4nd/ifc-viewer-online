@@ -45,7 +45,7 @@ import type {
 } from './types'
 import { PRIORITY, isConvertedSource } from './types'
 import type { ViewerAPI } from '../viewer'
-import type { CacheEntry, ModelInfo } from '../../types'
+import type { CacheEntry, ModelInfo, UndrawnElements } from '../../types'
 import type { SaveCacheEntryInput } from '../opfs-cache'
 import type { CacheRepository } from '../cache-repository'
 import type { ConvertProgress, IfcConvertPool, ImporterProcess } from './ifc-convert-pool'
@@ -256,6 +256,8 @@ export interface IfcSourceDeps {
    * before converting.
    */
   prebuilt?(fingerprint: string, signal: AbortSignal): Promise<ArrayBuffer | null>
+  /** What converting a file of ours offline left out of the 3D; asked only after `prebuilt` answered. */
+  prebuiltUndrawn?(fingerprint: string): Promise<UndrawnElements | null>
   /** A URL load is starting: prefetch whatever `prebuilt` will be asked for it. Fire and forget. */
   warmUrl?(url: string): void
   /**
@@ -834,6 +836,7 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
     // needs the source's bytes again.
     let fragments: ArrayBuffer | null = converted ? (m.original as ArrayBuffer).slice(0) : null
     let fromCache = false
+    let undrawn: UndrawnElements | null = null
     if (!cacheable) {
       // Nothing to look up: the key is this load's own.
     } else if (ctx.hints.skipCache) {
@@ -859,6 +862,7 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
       }
       if (hit && hit.fragments.byteLength > 0) {
         fragments = fragmentsBuffer(hit.fragments)
+        undrawn = hit.meta.undrawn ?? null
         fromCache = true
         st.fromCache = true
       }
@@ -878,6 +882,7 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
       try {
         const sampledFp = fingerprint?.startsWith('f1:') ? fingerprint : await sampled()
         if (sampledFp) fragments = await abortable(deps.prebuilt(sampledFp, signal), signal)
+        if (sampledFp && fragments) undrawn = (await deps.prebuiltUndrawn?.(sampledFp).catch(() => null)) ?? null
       } catch (err) {
         if (isCancel(err, signal)) throw abortError()
         ctx.log.debug('prebuilt lookup failed — converting', { error: messageOf(err) })
@@ -891,8 +896,9 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
     if (!fragments) {
       refuseIfRisky('convert', size)
       try { deps.willConvert?.({ fileName, sizeBytes: size }) } catch { /* a warning must not fail the load */ }
-      fragments = await convert(ctx, m, enter, () => current, () => reporter)
+      ;({ fragments, undrawn } = await convert(ctx, m, enter, () => current, () => reporter))
     }
+    ctx.setMeta({ undrawn })
     if (!fromCache && !converted) {
 
       // 5. cache-write — finishes even when cancelled meanwhile (it is quick
@@ -911,6 +917,7 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
           await deps.cache.evictFor(incoming)
           const meta: Omit<CacheEntry, 'key'> = { fileName, fileSize: size, fragmentsSize: fragments.byteLength, cachedAt: now() }
           if (fingerprint) meta.contentHash = fingerprint
+          if (undrawn) meta.undrawn = undrawn
           const saved = await deps.cache.save(cacheKey, { fragments, ifc: null, meta })
           if (!saved) ctx.log.warn('fragments not cached — the next load converts again')
         } else {
@@ -1098,7 +1105,7 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
     enter: (id: PhaseId) => PhaseReporter,
     currentPhase: () => PhaseId | null,
     activeReporter: () => PhaseReporter,
-  ): Promise<ArrayBuffer> {
+  ): Promise<{ fragments: ArrayBuffer; undrawn: UndrawnElements | null }> {
     const { signal } = ctx
     const size = m.size
     const est = estimateOf(size)
@@ -1158,6 +1165,7 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
     }
 
     let fragments: ArrayBuffer
+    let undrawn: UndrawnElements | null
     try {
       enter('geometry')
       startedAt = now()
@@ -1173,6 +1181,7 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
         onProgress,
       })
       fragments = result.fragments
+      undrawn = result.undrawn ?? null
       if (!fragments || fragments.byteLength === 0) {
         throw new IfcSourceError('parse', `The IFC importer returned no fragments for "${m.fileName}"`, currentPhase())
       }
@@ -1188,7 +1197,7 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
     } finally {
       ticket.release()
     }
-    return fragments
+    return { fragments, undrawn }
   }
 
   return {

@@ -5,30 +5,35 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import type { Camera } from '../../../../lib/evidence/beside'
 import { localCdeStore } from '../../../../lib/workspace/cde/store'
-import type { Delivery } from '../../../../lib/workspace/projects/model'
+import type { Placing } from '../../../../lib/evidence/fit'
+import { signOf } from '../../../../lib/evidence/positions'
+import { streamOf, type Delivery } from '../../../../lib/workspace/projects/model'
 import { keptFile } from '../../../../lib/workspace/projects/store'
 import { useViewer } from '../../studio/useViewer'
 import { FOCUS_RING, paperOf, PATIENCE_MS, sceneSrc, useFrameKeys, useSceneTheme } from '../round/viewer/scene'
 import { useS } from './strings'
 
-export default function Beside({ camera, at, versions, shape }: { camera: Camera; /** The photo: another one moves the camera. */ at: string; versions: readonly Delivery[]; /** Width over height of the photo: the same frame, so that the same is seen. */ shape: number }) {
+export default function Beside({ camera, at, versions, move, shape }: { camera: Camera; /** The photo: another one moves the camera. */ at: string; versions: readonly Delivery[]; /** What somebody said of the place of a discipline. */ move: (stream: string) => Placing | null; /** Width over height of the photo: the same frame, so that the same is seen. */ shape: number }) {
   const { t } = useS(), [src] = useState(sceneSrc), { frame, ready, send } = useViewer(PATIENCE_MS), theme = useSceneTheme(), ring = useFrameKeys(frame, ready)
   const [opening, setOpening] = useState<string | null>(''), [shown, setShown] = useState(0), [failed, setFailed] = useState<string[]>([]), now = useRef({ camera, at }); now.current = { camera, at }
   const go = useCallback(async () => {
     const { eye, target, field } = now.current.camera, d = [0, 1, 2].map((i) => target[i] - eye[i]), l = Math.hypot(...d) || 1, v = (a: readonly number[]) => ({ x: a[0], y: a[1], z: a[2] })
     await send('set-viewpoint', { viewpoint: { guid: 'photo', cameraPosition: v(eye), cameraDirection: v(d.map((x) => x / l)), fieldOfView: field }, lens: true })
   }, [send])
-  const ids = versions.map((d) => d.id).join(), list = useRef(versions); list.current = versions
+  const ids = versions.map((d) => d.id).join(), list = useRef({ versions, move }); list.current = { versions, move }
   useEffect(() => {
     if (!ready) return
     let live = true
     void (async () => {
       let n = 0
-      for (const d of list.current) {
+      for (const d of list.current.versions) {
         setOpening(d.fileName)
         const kept = await keptFile(d.fileId), bytes = kept ? await (await localCdeStore.getBlob(kept.id).catch(() => null))?.arrayBuffer().catch(() => null) : null
         if (!live) return
         const r = bytes ? await send('load-bytes', { name: d.fileName, bytes, ...(n ? { frame: false } : {}) }, [bytes]) : { ok: false }
+        if (!live) return
+        const placing = r.ok ? list.current.move(streamOf(d)) : null
+        if (placing && signOf(placing)) await send('place-model', { modelId: (r as { modelId?: string }).modelId, placing: { dx: placing.dx, dy: placing.dy, dz: placing.dz, turnDeg: placing.turnDeg, pivot: placing.pivot } })
         if (!live) return
         if (!r.ok) { setFailed((f) => [...f, d.label]); continue }
         // Seen from the first model on; the ones that come later do not move it.

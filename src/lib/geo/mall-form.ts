@@ -12,14 +12,14 @@
 import { Soup, mainAxis, type P2, type RGB } from './building-soup'
 import { within } from './parking-bays'
 
-const GLASS: RGB = [0.10, 0.14, 0.17]
-const GLASS_HIGH: RGB = [0.20, 0.27, 0.32]
-const MULLION: RGB = [0.70, 0.71, 0.72]
-const CANOPY: RGB = [0.34, 0.35, 0.37]
-const SIGN: RGB = [0.86, 0.86, 0.84]
-const DOOR: RGB = [0.05, 0.06, 0.07]
-const PLANT: RGB = [0.62, 0.63, 0.63]
-const PLANT_DARK: RGB = [0.30, 0.31, 0.32]
+const GLASS: RGB = [0.040, 0.055, 0.068]
+const GLASS_HIGH: RGB = [0.075, 0.115, 0.150]
+const MULLION: RGB = [0.45, 0.46, 0.47]
+const CANOPY: RGB = [0.10, 0.105, 0.115]
+const SIGN: RGB = [0.66, 0.66, 0.63]
+const DOOR: RGB = [0.02, 0.022, 0.026]
+const PLANT: RGB = [0.35, 0.36, 0.36]
+const PLANT_DARK: RGB = [0.09, 0.095, 0.10]
 
 export interface MallShape {
   ring: ReadonlyArray<P2>

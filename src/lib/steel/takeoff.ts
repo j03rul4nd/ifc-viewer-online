@@ -4,6 +4,7 @@
 // rows grouped by profile. No viewer, no fragments.
 
 import type { IFCItemData, IFCValue, ProjectUnits } from '../ifc-item-data'
+import { siFactor, UNIT_TYPE_OF } from '../quantity-units'
 
 export type SteelSource = 'qto' | 'tekla' | 'revit' | 'advance' | 'volume' | 'geometry' | 'none'
 
@@ -27,6 +28,8 @@ export interface SteelPart {
   /** kilograms */
   weight: number | null
   weightSource: SteelSource
+  /** The file declares no unit for the length or the weight used: they were read as m and kg. */
+  unitsAssumed?: true
 }
 
 export interface SteelTakeoffRow {
@@ -39,6 +42,8 @@ export interface SteelTakeoffRow {
   totalWeight: number
   /** parts whose weight is unknown */
   missingWeight: number
+  /** Some piece of the row has unitsAssumed. */
+  unitsAssumed?: true
   materials: string[]
   ids: Array<number | string>
 }
@@ -56,23 +61,7 @@ export interface ExtractOptions {
 
 // ─── units ──────────────────────────────────────────────────────────────────
 
-const LENGTH_TO_M: Record<string, number> = { m: 1, mm: 0.001, cm: 0.01, dm: 0.1, km: 1000, in: 0.0254, ft: 0.3048, yd: 0.9144, mi: 1609.344 }
-const MASS_TO_KG: Record<string, number> = { kg: 1, g: 0.001, mg: 1e-6, t: 1000, tonne: 1000, ton: 1000, Mg: 1000, lb: 0.45359237 }
-const VOLUME_TO_M3: Record<string, number> = {
-  'm³': 1, m3: 1, 'mm³': 1e-9, mm3: 1e-9, 'cm³': 1e-6, cm3: 1e-6, 'dm³': 1e-3, dm3: 1e-3, l: 1e-3,
-  'ft³': 0.028316846592, 'in³': 1.6387064e-5,
-}
-
-type Kind = 'length' | 'mass' | 'volume'
-const TABLE: Record<Kind, Record<string, number>> = { length: LENGTH_TO_M, mass: MASS_TO_KG, volume: VOLUME_TO_M3 }
-const UNIT_TYPE: Record<Kind, string> = { length: 'LENGTHUNIT', mass: 'MASSUNIT', volume: 'VOLUMEUNIT' }
-
-function factor(kind: Kind, unit: string | undefined | null): number | null {
-  if (!unit) return null
-  const u = unit.trim()
-  const t = TABLE[kind]
-  return t[u] ?? t[u.toLowerCase()] ?? null
-}
+type Kind = 'length' | 'weight' | 'volume'
 
 /** "12.5 kg", "1234,5mm", 3.2 → { n, unit }. */
 export function parseNumeric(value: IFCValue | undefined): { n: number; unit?: string } | null {
@@ -115,12 +104,12 @@ function normaliseSeparators(raw: string): string {
 function toSI(kind: Kind, value: IFCValue | undefined, unit: string | undefined, units: ProjectUnits, teklaGuess = false): number | null {
   const p = parseNumeric(value)
   if (!p) return null
-  const projectUnit = units[UNIT_TYPE[kind]]
+  const projectUnit = units[UNIT_TYPE_OF[kind]]
   // parseItemData copies the project unit onto a property that names none, so
   // a property unit equal to the project's is not an explicit one.
   const explicit = p.unit ?? (unit && unit !== projectUnit ? unit : undefined)
   const u = explicit ?? unit ?? projectUnit
-  const f = factor(kind, u)
+  const f = siFactor(kind, u)
   if (teklaGuess && kind === 'length' && !explicit) {
     // Tekla writes lengths in mm whatever the project says: a part read as
     // longer than 100 m is millimetres.
@@ -132,6 +121,11 @@ function toSI(kind: Kind, value: IFCValue | undefined, unit: string | undefined,
   if (f !== null) return p.n * f
   if (u) return null // a unit we cannot read: better nothing than a wrong number
   return p.n
+}
+
+/** Nobody says what unit the number is in: not its text, not the property, not the project. */
+function noUnit(kind: Kind, value: IFCValue | undefined, unit: string | undefined, units: ProjectUnits): boolean {
+  return !unit && !units[UNIT_TYPE_OF[kind]] && parseNumeric(value)?.unit === undefined
 }
 
 // ─── lookups ────────────────────────────────────────────────────────────────
@@ -178,13 +172,15 @@ export function extractSteelPart(item: IFCItemData, units: ProjectUnits = {}, op
     return undefined
   }
 
+  let unitsAssumed = false
+
   // Length
   let length: number | null = null
   let lengthSource: SteelSource = 'none'
   const tryLen = (src: SteelSource, v: IFCValue | undefined, unit: string | undefined, guess = false): void => {
     if (length !== null || v === undefined) return
     const si = toSI('length', v, unit, units, guess)
-    if (si !== null && si > 0) { length = si; lengthSource = src }
+    if (si !== null && si > 0) { length = si; lengthSource = src; unitsAssumed ||= noUnit('length', v, unit, units) }
   }
   const ql = qto(['Length'], 'Length')
   tryLen('qto', ql?.value, ql?.unit)
@@ -203,8 +199,8 @@ export function extractSteelPart(item: IFCItemData, units: ProjectUnits = {}, op
   let weightSource: SteelSource = 'none'
   const tryW = (src: SteelSource, v: IFCValue | undefined, unit: string | undefined): void => {
     if (weight !== null || v === undefined) return
-    const si = toSI('mass', v, unit, units)
-    if (si !== null && si > 0) { weight = si; weightSource = src }
+    const si = toSI('weight', v, unit, units)
+    if (si !== null && si > 0) { weight = si; weightSource = src; unitsAssumed ||= noUnit('weight', v, unit, units) }
   }
   const qw = qto(['NetWeight', 'GrossWeight'], 'Weight')
   tryW('qto', qw?.value, qw?.unit)
@@ -218,7 +214,7 @@ export function extractSteelPart(item: IFCItemData, units: ProjectUnits = {}, op
     const qv = qto(['NetVolume', 'GrossVolume'], 'Volume')
     const tv = qv ? undefined : find(props, TEKLA_SET, ['Net volume', 'Volume', 'Gross volume'])
     const v = qv ? toSI('volume', qv.value, qv.unit, units) : tv ? toSI('volume', tv.value, tv.unit, units) : null
-    if (v !== null && v > 0) { weight = v * STEEL_DENSITY_KG_M3; weightSource = 'volume' }
+    if (v !== null && v > 0) { weight = v * STEEL_DENSITY_KG_M3; weightSource = 'volume'; unitsAssumed ||= noUnit('volume', (qv ?? tv)?.value, (qv ?? tv)?.unit, units) }
   }
   if (weight === null && opts.geometryArea && opts.geometryArea > 0) {
     // The solid's own length: the area belongs to that extrusion.
@@ -267,6 +263,7 @@ export function extractSteelPart(item: IFCItemData, units: ProjectUnits = {}, op
     lengthSource,
     weight,
     weightSource,
+    ...(unitsAssumed ? { unitsAssumed } : {}),
   }
 }
 
@@ -301,6 +298,7 @@ export function groupByProfile(parts: SteelPart[]): SteelTakeoffRow[] {
     if (p.length !== null) r.totalLength += p.length
     if (p.weight !== null) r.totalWeight += p.weight
     else r.missingWeight++
+    if (p.unitsAssumed) r.unitsAssumed = true
     if (p.material && !r.materials.includes(p.material)) r.materials.push(p.material)
     const id = p.expressId ?? p.globalId
     if (id !== null) r.ids.push(id)
