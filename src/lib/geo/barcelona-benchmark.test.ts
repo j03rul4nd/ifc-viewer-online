@@ -123,8 +123,12 @@ describe('Barcelona benchmark · the park', () => {
     // busts, play equipment and pergolas (7 more in this crop).
     // The last one is no object: the parts of the stations below, for the x-ray view.
     // And five bus stops on the streets around, and the park's one mapped chimney (infra-tags).
-    expect(count('furniture')).toBe(138)
-    expect(C.features.filter((f) => f.style.infra).map((f) => [f.id, f.style.infra!.kind])).toEqual([['n7258076346', 'chimney']])
+    // And the stone rims of its seven basins, and a pool on a roof across the street (pool-kinds).
+    expect(count('furniture')).toBe(146)
+    const infra = C.features.filter((f) => f.style.infra)
+    expect(infra.filter((f) => f.style.infra!.kind !== 'pool').map((f) => [f.id, f.style.infra!.kind])).toEqual([['n7258076346', 'chimney']])
+    expect(infra.filter((f) => f.style.infra!.kind === 'pool').map((f) => f.id).sort()).toEqual([
+      'r15752111#infra', 'r8158944#infra', 'w1076022165#infra', 'w1164567856#infra', 'w1164567858#infra', 'w1410642005#infra', 'w417401398', 'w450602071#infra'])
     const art = C.features.filter((f) => ['artwork', 'playground', 'shelter'].includes(f.style.furniture ?? ''))
     expect(art.length).toBe(7)
   })
