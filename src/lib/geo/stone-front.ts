@@ -12,6 +12,7 @@
 import type { FacadeTypology } from './building-mesh'
 import type { BuildingRegion } from './feature-variation'
 import { Soup, type P2, type RGB } from './building-soup'
+import { straightened } from './masonry-front'
 
 export interface StoneStyle {
   form: 'church' | 'palace'
@@ -45,13 +46,10 @@ const TILES: RGB[] = [[0.60, 0.40, 0.30], [0.56, 0.42, 0.34]], SLATE: RGB[] = [[
 const base = { shutterTone: [0.22, 0.16, 0.11] as RGB, balconyProbability: 0 }
 const south = (r: BuildingRegion): boolean => r === 'mediterranean'
 
-/** What the walls are for the shader: a church's are blank, its windows stand on them. */
-export function stoneTypology(s: StoneStyle, region: BuildingRegion): FacadeTypology {
+/** What the walls are for the shader: blank, for their windows stand on them. */
+export function stoneTypology(region: BuildingRegion): FacadeTypology {
   const tones = { palette: south(region) ? WARM : COOL, roofTones: south(region) ? TILES : SLATE }
-  return s.form === 'church'
-    ? { ...base, ...tones, groundFloorM: 4, storeyM: 5, bayM: 0, windowWidthM: 1 }
-    // No shops: under 3.4 m the shader keeps the ground floor to windows and a door.
-    : { ...base, ...tones, groundFloorM: 3.3, storeyM: 4.8, bayM: 4.6, windowWidthM: 1.5, rhythms: [1] }
+  return { ...base, ...tones, groundFloorM: 4, storeyM: 5, bayM: 0, windowWidthM: 1 }
 }
 
 export interface StoneShape {
@@ -89,7 +87,8 @@ export function stoneFront(m: StoneShape, style: StoneStyle): Soup {
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
   for (const p of m.ring) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
   const across = Math.max(x1 - x0, y1 - y0), tower = across < 17 && m.topM - m.footM > across * 1.5 && m.topM > 16
-  for (const ring of [m.ring, ...(m.holes ?? [])]) for (let i = 0; i < ring.length; i++) wall(ring[i], ring[(i + 1) % ring.length], ring === m.ring)
+  // A mapped door is a corner of the outline: the wall it stands in is still one wall.
+  for (const [k, drawn] of [m.ring, ...(m.holes ?? [])].entries()) { const ring = straightened(drawn, 0.09); for (let i = 0; i < ring.length; i++) wall(ring[i], ring[(i + 1) % ring.length], k === 0) }
   return s
 
   function wall(a: P2, b: P2, outer: boolean): void {
@@ -106,8 +105,21 @@ export function stoneFront(m: StoneShape, style: StoneStyle): Soup {
 
     let door = outer && hidden < 1 ? m.doors.map((d) => ({ x: (d.x - a.x) * u.x + (d.y - a.y) * u.y, off: Math.abs((d.x - a.x) * n.x + (d.y - a.y) * n.y) })).find((d) => d.off < 1.5 && d.x > 0.8 && d.x < l - 0.8) : undefined
     if (style.form === 'palace') {
-      if (H > 6 && hidden < 0.5) band(3.05, 0.22, 0.14)
-      if (door) portal(Math.max(1.6, Math.min(l - 1.6, door.x)), Math.min(2.6, l - 1.2), Math.min(4.2, H - 1), true)
+      if (door) door = { ...door, x: Math.max(1.6, Math.min(l - 1.6, door.x)) }
+      if (H > 6 && hidden < 0.5 && m.footM < 0.5) band(4.3, 0.26, 0.18)
+      // A low ground floor behind its grilles, the great floor over it, and lower ones to the eaves.
+      const ground = m.footM < 0.5 && m.topM > 7 ? 4.5 : m.footM, floors = Math.max(1, Math.round((m.topM - 1 - ground) / 4.9)), storey = (m.topM - 1 - ground) / floors
+      const bays = Math.max(1, Math.floor(l / 4.4 + 0.3)), bay = l / bays
+      if (l > 2.6) for (let k = 0; k < bays; k++) {
+        const x = (k + 0.5) * bay, byDoor = door !== undefined && Math.abs(x - door.x) < 2.6
+        if (ground > m.footM && hidden < 1 && !byDoor) square(x, 1.5, 1.0, 1.35, false)
+        for (let f = 0; f < floors; f++) {
+          const z = ground + f * storey, high = Math.min(storey * 0.62, f === 0 ? 3 : 2.3)
+          if (z + 0.5 < hidden || high < 1.2) continue
+          square(x, z + (storey - high) * 0.42, Math.min(1.5, bay * 0.42), high, f === 0)
+        }
+      }
+      if (door) portal(door.x, Math.min(2.6, l - 1.2), Math.min(3.9, H - 1), true)
       return
     }
     if (tower) {
@@ -171,6 +183,17 @@ export function stoneFront(m: StoneShape, style: StoneStyle): Soup {
         s.quad(at(p, 0), at(p, d), at(q, d), at(q, 0), shade)
         if (m.fine) s.quad(at(g, d), at(g, 0), at(h, 0), at(h, d), t)
       }
+    }
+    /** A window of a palace: a stone frame, a cross in it, and over the great ones a ledge. */
+    function square(x: number, z: number, w: number, h: number, great: boolean): void {
+      const pts: Array<[number, number]> = [[-w / 2, 0], [w / 2, 0], [w / 2, h], [-w / 2, h]]
+      panel(x, z, pts, 0.04, GLASS, k3(GLASS, 1.9))
+      for (const q of [-1, 1]) s.box(P(x + q * (w / 2 + 0.11), 0.08), u, 0.11, 0.08, z, z + h, pale)
+      s.box(P(x, 0.09), u, w / 2 + 0.22, 0.09, z + h, z + h + 0.24, pale)
+      s.box(P(x, 0.13), u, w / 2 + 0.3, 0.13, z - 0.2, z, pale)
+      if (great) s.box(P(x, 0.2), u, w / 2 + 0.42, 0.2, z + h + 0.38, z + h + 0.52, pale)
+      if (!m.fine) return
+      s.box(P(x, 0.07), u, 0.05, 0.03, z, z + h, great ? pale : WOOD); s.box(P(x, 0.07), u, w / 2, 0.03, z + h * 0.62, z + h * 0.62 + 0.1, great ? pale : WOOD)
     }
     function opening(x: number, z: number, w: number, h: number, t: RGB, framed: boolean): void {
       const pts = archOutline(w, h, style.round, m.fine ? 5 : 2)

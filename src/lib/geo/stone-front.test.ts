@@ -55,9 +55,21 @@ describe('a church wall', () => {
     expect(Math.min(...dark(shape()))).toBeGreaterThan(1)
     expect(Math.min(...dark(shape({ doors: [{ x: 0, y: -10 }] })))).toBe(0)
   })
+  it('has it where the door is a corner of the drawing', () => {
+    const ring = [[-20, -10], [0, -10], [20, -10], [20, 10], [-20, 10]].map(([x, y]) => ({ x, y }))
+    expect(Math.min(...dark(shape({ ring, doors: [{ x: 0, y: -10 }] })))).toBe(0)
+  })
   it('opens a tower at the top', () => {
     const z = dark(shape({ ring: sq(-4, -4, 4, 4).map(([x, y]) => ({ x, y })), topM: 53 }), -4.04)
     expect(Math.max(...z)).toBeGreaterThan(50)
+  })
+  it('of a palace has a row of windows to a floor, and none behind a neighbour', () => {
+    const rows = (hidden: number) => {
+      const s = stoneFront(shape({ topM: 15, hiddenTo: () => hidden }), { form: 'palace' }), z = new Set<number>()
+      for (let i = 0; i < s.pos.length; i += 9) if (s.col[i] < 0.05 && Math.abs(s.pos[i + 1] + 10.04) < 0.001) z.add(Math.round(Math.min(s.pos[i + 2], s.pos[i + 5], s.pos[i + 8]) * 10))
+      return z.size
+    }
+    expect([rows(0), rows(6), rows(15)]).toEqual([3, 1, 0])
   })
   it('costs little from afar', () => {
     const near = stoneFront(shape(), { form: 'church' }).pos.length / 9, far = stoneFront(shape({ fine: false }), { form: 'church' }).pos.length / 9

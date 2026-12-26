@@ -55,10 +55,10 @@ const LEAD: RGB = [0.24, 0.25, 0.26]
 const DIAL: RGB = [0.80, 0.78, 0.70]
 
 /** One front drawn in ten pieces is one front: a point the wall goes straight through is dropped. */
-function straightened(ring: ReadonlyArray<P2>): ReadonlyArray<P2> {
+export function straightened(ring: ReadonlyArray<P2>, within = 0.05): ReadonlyArray<P2> {
   const out = ring.filter((p, i) => {
     const a = ring[(i + ring.length - 1) % ring.length], b = ring[(i + 1) % ring.length], ux = p.x - a.x, uy = p.y - a.y, vx = b.x - p.x, vy = b.y - p.y
-    return Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)) > 0.05
+    return Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)) > within
   })
   return out.length >= 3 ? out : ring
 }

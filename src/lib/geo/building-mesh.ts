@@ -594,7 +594,7 @@ function* buildingsGeometrySteps(
       id: seed, use: b.style?.use, region, country, areaM2: Math.abs(ringAreaXY(ringM)), heightM: b.height.heightM, attached,
       holes: holes2d.length > 0, flatFabric: !!opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon),
     })
-    const old = party && !neutral ? b.style?.masonry ? MASONRY_TYPOLOGY : b.style?.lane ? LANE_TYPOLOGY[b.style.lane.tone] : stone ? stoneTypology(stone, region) : null : null
+    const old = party && !neutral ? b.style?.masonry ? MASONRY_TYPOLOGY : b.style?.lane ? LANE_TYPOLOGY[b.style.lane.tone] : stone ? stoneTypology(region) : null : null
     const typ = old ?? (party && alpine ? alpineTypology(b.id ?? '', b.style?.alpine) : party && !neutral && mall ? MALL_TYPOLOGY : party && !neutral && b.style?.stationHall && b.height.heightM <= STATION_MAX_M ? stationTypology(region) : party && !neutral && !b.pavilion
       // A tower is not its quarter's street building, whatever the quarter is.
       ? ((opts.genericFacades && b.height.heightM >= TOWER_MIN_M ? towerFacadeTypology(b.style?.use, b.height.heightM) : null)
@@ -641,8 +641,11 @@ function* buildingsGeometrySteps(
     const cover = detailed && !neutral ? roofCovering(b.style?.roofMaterial, region, seed) : null
     const batch = detailed && !own && roofShape !== 'flat' ? pickTone(house.tones, seed, 11) : null
     const settledRoof = cover ?? materialTone(b.style?.roofMaterial) ?? batch ?? typRoof ?? plainRoof ?? roofColorFor(facade)
+    // Nobody tiles a spire: what comes to a point over a church is its own stone.
+    const spire = stone?.form === 'church' && !b.style?.roofMaterial && roofShape === 'pyramidal' && typWall
     const roofTint = b.style?.roofColor
       ? tagged(b.style.roofColor)
+      : spire ? settleWall(materialTone(b.style?.wallMaterial) ?? spire)
       : alpine && typRoof ? typRoof : settledRoof && settleRoof(b.interior && isPlanted(settledRoof) ? PLANTED_ROOF : settledRoof)
     const wallTint = neutral
       ? facadeColor(seed, facade)
