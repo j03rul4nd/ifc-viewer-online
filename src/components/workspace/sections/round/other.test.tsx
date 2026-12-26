@@ -78,6 +78,17 @@ describe('a round of another building', () => {
   })
 })
 
+describe('a model of another discipline as the next version', () => {
+  it('says which one, and offers to take it there; when it is not known, it lets one choose', async () => {
+    changeProjects(() => [{ ...project, deliveries: [{ ...d(1), trade: 'S' }, { ...d(2), fileName: 'arc_ifc4.ifc', trade: 'A' }] }]); await putRound(round('d2', 'd1', 'other-model'))
+    await show(createElement(RoundPage, { project: loadProjects()[0], deliveryId: 'd2' }))
+    await until(() => { expect(document.body.textContent).toContain('v2 parece de Arquitectura'); expect(document.body.textContent).toContain('Pasarla a Arquitectura') })
+    expect(document.querySelector('[data-testid="other-trade"]')).toBeNull(); expect(document.body.textContent).not.toContain('parece de otro edificio')
+    await putRound(round('d3', 'd2', 'other-model')); await show(createElement(RoundPage, { project, deliveryId: 'd3' }))
+    await until(() => expect(document.querySelectorAll('[data-testid="other-trade"] option').length).toBeGreaterThan(7))
+  })
+})
+
 describe('a file that says nothing of itself, dropped with a project open', () => {
   const ask = async (discipline: string, fileName: string): Promise<{ said: string; got: Array<Answer | null> }> => {
     const got: Array<Answer | null> = [], line = { id: 1, name: fileName, opened: { proposal: { kind: 'new', discipline, newName: 'x' }, facts: { fileName, projectName: '' } } } as unknown as Line
