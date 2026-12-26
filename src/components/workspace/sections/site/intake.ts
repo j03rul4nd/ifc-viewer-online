@@ -1,5 +1,6 @@
 // Photos dropped on the page of a project, with models or without them.
 
+import { looksDrawn } from '../../../../lib/evidence/drawn-picture'
 import { isSiteOn } from '../../../../lib/evidence/flag'
 import { isScanFile } from '../../../../lib/evidence/scan'
 import { isVideo } from '../../../../lib/evidence/video'
@@ -9,7 +10,7 @@ import { openWorkspace } from '../MyChecklist'
 import { isSitePath, sitePath } from './path'
 
 const PHOTO = /\.(jpe?g|heic|heif|png|webp)$/i
-/** Drawings: a picture is a photo, unless somebody lays it as a plan. */
+/** Drawings. A picture is a photo, and one that looks drawn waits for the page to ask which of the two it is. */
 const PLAN = { test: (name: string): boolean => /\.(pdf|svg|dxf|dwg)$/i.test(name) || isScanFile({ name }) }
 export const isPlanName = (name: string): boolean => PLAN.test(name)
 /** Plans and videos dropped anywhere in a project wait here for its page, that asks what it needs of them. */
@@ -25,8 +26,13 @@ export function photosOut(files: readonly File[], projectId: string): readonly F
   const photos = isSiteOn() ? files.filter((f) => PHOTO.test(f.name) || /^image\/(jpe?g|heic|heif|png|webp)$/i.test(f.type)) : []
   const plans = isSiteOn() ? files.filter((f) => PLAN.test(f.name) || isVideo(f)) : []
   if (!photos.length && !plans.length) return files
-  if (photos.length) void startTaking(projectId, photos, loadPerson())
-  if (plans.length) { waiting.set(projectId, [...(waiting.get(projectId) ?? []), ...plans]); hear.forEach((f) => f()) }
+  const wait = (l: readonly File[]): void => { waiting.set(projectId, [...(waiting.get(projectId) ?? []), ...l]); hear.forEach((f) => f()) }
+  if (photos.length) void Promise.all(photos.map(looksDrawn)).then((is) => {
+    const drawn = photos.filter((_, i) => is[i]), rest = photos.filter((_, i) => !is[i])
+    if (drawn.length) wait(drawn)
+    if (rest.length) void startTaking(projectId, rest, loadPerson())
+  })
+  if (plans.length) wait(plans)
   if (photos.length + plans.length === files.length && !isSitePath(location.pathname)) openWorkspace(sitePath(projectId))
   return files.filter((f) => !photos.includes(f) && !plans.includes(f))
 }
