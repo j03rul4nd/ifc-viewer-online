@@ -283,7 +283,7 @@ export function damSurfaceM(plan: DamPlan, s: DamStation, d: number): number {
 export function damFootprint(plan: DamPlan): P[] {
   const S = plan.stations.slice(1, -1), at = (s: DamStation, d: number): P => ({ x: s.x + s.nx * d, y: s.y + s.ny * d })
   if (S.length < 2) return []
-  return [...S.map((s) => at(s, 0.35)), ...S.map((s, i) => at(s, Math.max(plan.widthM * 0.7, Math.min(...S.slice(Math.max(0, i - 2), i + 3).map((q) => q.reachM)) - 2))).reverse()]
+  return [...S.map((s) => at(s, 0.35)), ...S.map((s, i) => at(s, Math.max(plan.widthM - 0.3, Math.min(...S.slice(Math.max(0, i - 2), i + 3).map((q) => q.reachM)) - 2))).reverse()]
 }
 
 /** Is this place in a dam or up against it? The lake has no bank there. */
@@ -315,8 +315,8 @@ export function underDams(plans: ReadonlyArray<DamPlan>): ((x: number, y: number
       }
       if (!near || off > STEP_M * 0.9 + Math.max(0, along) * 0.25) continue
       const W = plan.widthM
-      // The crest whole, and a little over: what is laid along it asks here and nowhere else for its height.
-      if (along > -2 && along < W + 0.8) return plan.crestM - 0.12
+      // The crest whole, and not over it: what is laid along it asks here and nowhere else for its height.
+      if (along > -2 && along < W + 0.05) return plan.crestM - 0.12
       // The lake comes up to the wall: no bank of the raster's between them.
       if (along < 0) return along > -30 ? Math.min(h, plan.heldM - 3) : h
       // Down at its foot and not just under its face: the relief is a grid of cells ten metres wide, and
