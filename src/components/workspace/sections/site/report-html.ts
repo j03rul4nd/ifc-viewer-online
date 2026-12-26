@@ -5,7 +5,7 @@ import { esc, header, PAGE, type Brand } from '../pro/pro-reports'
 
 export interface ReportPhoto { src: string; under: string; note: string; /** Its number on the plan of its level. */ n?: number }
 /** The things that were looked at along an axis. */
-export interface InspectionTable { title: string; sub: string; heads: [string, string, string, string]; rows: Array<{ where: string; what: string; now: ReportPhoto[]; /** Said when nobody looked at it this time. */ settled?: string; missing: string; before: { photos?: ReportPhoto[]; when: string; notes: string } | null }> }
+export interface InspectionTable { title: string; sub: string; heads: [string, string, string, string]; rows: Array<{ where: string; what: string; now: ReportPhoto[]; /** Said when nobody looked at it this time. */ missing: string; /** From the newest. */ before: Array<{ photos?: ReportPhoto[]; when: string; notes: string }> }> }
 export interface ReportPage {
   /** With it the photos go in its rows, and not by place. */
   table?: InspectionTable
@@ -27,7 +27,7 @@ export function reportHtml(d: ReportPage, brand: Brand, lang: string): string {
   return PAGE(d.title, STYLE + header({ studio: brand.studio, logo }, d.title, d.sub)
     + d.written.map((x) => `<p class="written">${esc(x)}</p>`).join('')
     + `<h2>${esc(d.out.title)}</h2>${d.out.items.length ? `<ul class="out">${d.out.items.map((x) => `<li><b>${esc(x.what)}</b>${x.why ? `: ${esc(x.why)}` : ''} <span class="muted">${esc(x.since)}</span></li>`).join('')}</ul>` : `<p>${esc(d.out.none)}</p>`}`
-    + (d.table ? `<h2>${esc(d.table.title)}</h2><p class="muted">${esc(d.table.sub)}</p><table class="t"><thead><tr>${d.table.heads.map((x) => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${d.table.rows.map((r) => `<tr><td>${esc(r.where)}</td><td>${esc(r.what)}</td><td>${r.now.length ? r.now.map(fig).join('') : `<b>${esc(r.missing)}</b>`}${r.settled ? `<p>${esc(r.settled)}</p>` : ''}</td><td>${r.before ? `${esc(r.before.when)}<br>${esc(r.before.notes)}${(r.before.photos ?? []).filter((p) => picture(p.src)).map((p) => `<figure><img src="${picture(p.src)}" alt=""></figure>`).join('')}` : ''}</td></tr>`).join('')}</tbody></table>` : '')
+    + (d.table ? `<h2>${esc(d.table.title)}</h2><p class="muted">${esc(d.table.sub)}</p><table class="t"><thead><tr>${d.table.heads.map((x) => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${d.table.rows.map((r) => `<tr><td>${esc(r.where)}</td><td>${esc(r.what)}</td><td>${r.now.length ? r.now.map(fig).join('') : `<b>${esc(r.missing)}</b>`}</td><td>${r.before.map((b) => `<p>${esc(b.when)}<br>${esc(b.notes)}</p>${(b.photos ?? []).filter((p) => picture(p.src)).map((p) => `<figure><img src="${picture(p.src)}" alt=""></figure>`).join('')}`).join('')}</td></tr>`).join('')}</tbody></table>` : '')
     + (!d.table && d.photos.groups.length ? `<h2>${esc(d.photos.title)}</h2>${d.photos.groups.map((g) => `<h3>${esc(g.level)}</h3>${g.sure ? `<p class="muted">${esc(g.sure)}</p>` : ''}${picture(g.plan ?? '') ? `<img class="plan" src="${picture(g.plan!)}" alt="">` : ''}${g.places.map((p) => `${p.name ? `<h4>${esc(p.name)}</h4>` : ''}<div class="g">${p.photos.map(fig).join('')}</div>`).join('')}`).join('')}` : '')
     + (d.walks.items.length ? `<h2>${esc(d.walks.title)}</h2><ul>${d.walks.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
     + (d.foot ? `<p class="muted">${esc(d.foot)}</p>` : '')).replace('<html>', `<html lang="${esc(lang)}">`)
@@ -36,7 +36,7 @@ export function reportHtml(d: ReportPage, brand: Brand, lang: string): string {
 /** The same without pictures, to paste in a message. */
 export function reportText(d: ReportPage): string {
   const l = [d.title, d.sub, '', ...d.written, ...(d.written.length ? [''] : []), d.out.title.toLocaleUpperCase(), ...(d.out.items.length ? d.out.items.map((x) => `- ${x.what}${x.why ? `: ${x.why}` : ''} (${x.since})`) : [d.out.none])]
-  if (d.table) { l.push('', d.table.title.toLocaleUpperCase(), d.table.sub); for (const r of d.table.rows) { const said = [...new Set(r.now.map((x) => x.note).filter(Boolean))].join('; ') || r.missing; l.push(`- ${r.where}${r.what ? `: ${r.what}` : ''}${said ? `. ${said}` : ''}${r.before ? ` (${r.before.when}: ${r.before.notes})` : ''}`) } }
+  if (d.table) { l.push('', d.table.title.toLocaleUpperCase(), d.table.sub); for (const r of d.table.rows) { const said = [...new Set(r.now.map((x) => x.note).filter(Boolean))].join('; ') || r.missing; l.push(`- ${r.where}${r.what ? `: ${r.what}` : ''}${said ? `. ${said}` : ''}${r.before.length ? ` (${r.before.map((b) => `${b.when}: ${b.notes}`).join('; ')})` : ''}`) } }
   else for (const g of d.photos.groups) { l.push('', g.level.toLocaleUpperCase(), ...(g.sure ? [g.sure] : [])); for (const p of g.places) { const said = p.photos.map((x) => x.note).filter(Boolean); l.push(`- ${[p.name, p.count].filter(Boolean).join(' · ')}${said.length ? `: ${said.join('; ')}` : ''}`) } }
   if (d.walks.items.length) l.push('', d.walks.title.toLocaleUpperCase(), ...d.walks.items.map((x) => `- ${x}`))
   return l.join('\n')

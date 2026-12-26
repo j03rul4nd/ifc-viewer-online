@@ -15,14 +15,14 @@ const rows = inspected(photos, visits, visits[1], axes, thing, t, 'en')
 
 describe('the table that an inspector takes', () => {
   it('has a row for each thing in the order of the axis, and one for what has no photo this time', () => {
-    expect(rows.map((r) => [r.what, r.says?.map((n) => Math.round(n)), r.now.map((p) => p.id), r.before?.visit.day])).toEqual([['=P1', [10_040, 10_042, -5], ['c'], '2026-12-01'], ['P2', [10_090, 10_091, 3], [], '2026-12-01'], ['', [10_120, 10_120, -2], ['d'], undefined]])
+    expect(rows.map((r) => [r.what, r.says?.map((n) => Math.round(n)), r.now.map((p) => p.id), r.before.map((b) => b.visit.day).join()])).toEqual([['=P1', [10_040, 10_042, -5], ['c'], '2026-12-01'], ['P2', [10_090, 10_091, 3], [], '2026-12-01'], ['', [10_120, 10_120, -2], ['d'], '']])
     expect(inspected(photos, visits, visits[1], [], thing, t, 'en')).toEqual([])
     // On paper alone there is nothing to choose from.
     expect([rows[2].unsaid, inspected(photos, visits, visits[1], axes, thing, t, 'en', false)[2].unsaid]).toEqual([true, undefined])
   })
   it('on paper: what a person wrote is text, and a photo that was taken off goes nowhere', () => {
     const table = tableOf(rows, 'sides', (id) => (id === 'd' ? null : { src: '', under: '10:00', note: photos.find((p) => p.id === id)!.note }), t, 'en')
-    expect(table.rows.map((r) => [r.what, r.now.length, r.missing, r.before?.notes])).toEqual([['=P1 · Pier 1', 1, '', 'crack'], ['P2', 0, 'No photo of it this time', 'Without a note']])
+    expect(table.rows.map((r) => [r.what, r.now.length, r.missing, r.before.map((b) => b.notes).join()])).toEqual([['=P1 · Pier 1', 1, '', 'crack'], ['P2', 0, 'No photo of it this time', 'Without a note']])
     const page: ReportPage = { table, title: 'T', sub: '', written: [], out: { title: 'Out', none: '-', items: [] }, walks: { title: '', items: [] }, photos: { title: 'By place', groups: [{ level: 'L', places: [] }] }, foot: '' }, html = reportHtml(page, { studio: '', logo: null }, 'en')
     expect([html.includes('&lt;b&gt;wider'), html.includes('<b>wider'), html.includes('By place'), reportText(page).includes('P2. No photo of it this time')]).toEqual([true, false, false, true])
   })
@@ -30,8 +30,17 @@ describe('the table that an inspector takes', () => {
     const l = [{ id: 'a', note: 'crack', of: 's|P1', at: null, was: { name: '=P1', along: [10_030, 10_032, -5] as [number, number, number] } }, { id: 'c', note: 'rust', of: 's|OLD', at: null, was: { name: 'P9', along: [10_060, 10_060, 2] as [number, number, number] } }], out = inspected(l, visits, visits[1], axes, thing, t, 'en')
     expect(out.map((r) => [r.what, r.now.length, !!r.was, r.where.includes('10+060')])).toEqual([['=P1', 0, true, false], ['P9 (it is not in the models of today)', 1, false, true]])
   })
+  it('of a piece with a crack and a graffiti, what is mended and how serious the rest is go everywhere', async () => {
+    const three = [visit('2026-12-01', ['a']), visit('2026-12-09', ['b']), visit('2026-12-20', ['c'])], l = [{ id: 'a', note: 'crack', of: 's|P1', at: null, level: 'serious' as const }, { id: 'b', note: 'graffiti', of: 's|P1', at: null, settled: 2 }, { id: 'c', note: '', of: 's|P1', at: null }, { id: 'z', note: '', of: null, at: null }]
+    const out = inspected(l, three, three[2], axes, thing, t, 'en'), table = tableOf(out, '', () => ({ src: '', under: '', note: '' }), t, 'en')
+    expect(table.rows[0].before.map((b) => b.notes)).toEqual(['graffiti (Solved: it is not watched any more)', 'crack (Serious)'])
+    const page: ReportPage = { table, title: 'T', sub: '', written: [], out: { title: 'Out', none: '-', items: [] }, walks: { title: '', items: [] }, photos: { title: '', groups: [] }, foot: '' }
+    for (const x of [reportText(page), reportHtml(page, { studio: '', logo: null }, 'en')]) expect([x.includes('graffiti (Solved'), x.includes('crack (Serious)')]).toEqual([true, true])
+    const { Workbook } = await import('exceljs'), wb = new Workbook(); await wb.xlsx.load((await tableXlsx(out, new Set(), (id) => id, t, 'en')).buffer as ArrayBuffer)
+    const row = wb.worksheets[0].getRow(2); expect([7, 10, 11].map((c) => row.getCell(c).value)).toEqual(['Serious', expect.stringMatching(/graffiti \(Solved.*\n.*crack \(Serious\)/), ''])
+  })
   it('for Excel: numbers that sort, and nothing that a sheet would calculate', async () => {
     const { Workbook } = await import('exceljs'), wb = new Workbook(); await wb.xlsx.load((await tableXlsx(rows, new Set(['d']), (id) => `${id}.jpg`, t, 'en')).buffer as ArrayBuffer)
-    const ws = wb.worksheets[0]; expect(ws.rowCount).toBe(3); expect([1, 2, 3, 4, 6, 7].map((c) => ws.getRow(2).getCell(c).value)).toEqual([10_040, 10_042, -5, "'=P1", '<b>wider</b>', 'c.jpg'])
+    const ws = wb.worksheets[0]; expect(ws.rowCount).toBe(3); expect([1, 2, 3, 4, 6, 8].map((c) => ws.getRow(2).getCell(c).value)).toEqual([10_040, 10_042, -5, "'=P1", '<b>wider</b>', 'c.jpg'])
   })
 })

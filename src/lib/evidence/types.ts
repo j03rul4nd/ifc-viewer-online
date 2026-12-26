@@ -46,6 +46,8 @@ export type Said = SaidBy & (
   | { what: 'note'; value: string }
   /** What was written of it is mended, or needs no more watching. `value`: the first proof of the visit in whose report it was said. Empty: it is watched again. */
   | { what: 'settled'; value: string }
+  /** How serious what is written of the photo is, for an inspector ('none': it is no damage). Empty: it is not said any more. */
+  | { what: 'level'; value: string }
   /** Links are many: each one counts until it is undone. `deduced`: proposed, and nobody has said yes. */
   | { what: 'link'; value: Link; from: 'person' | 'deduced' }
 )

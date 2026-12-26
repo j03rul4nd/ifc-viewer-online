@@ -22,13 +22,19 @@ export function placeSaid(a: Axis, p: readonly [number, number], t: T, lang: str
   if (at.past) { const start = at.past === 'start'; const v = { m: metres(start ? -at.m : at.m - end, lang), pk: says(a, start ? 0 : end, lang) }; return start ? t('{{m}} before the axis begins, which is at {{pk}}', v) : t('{{m}} after the axis ends, which is at {{pk}}', v) }
   return sideSaid(a, says(a, at.m, lang, 1), at.off, t, lang, short)
 }
+/** Which way a camera looks, as somebody on the bridge would say it: `deg` clockwise from the y of the project. */
+export function aimSaid(a: Axis, p: readonly [number, number], deg: number, t: T, lang: string): string {
+  const at = alongOf(a, p)[0], end = lengthOf(a); if (!at || at.past) return ''
+  const [x, y] = pointAt(a, Math.max(0, at.m - 0.5)), [u, v] = pointAt(a, Math.min(end, at.m + 0.5)), way = (Math.atan2(u - x, v - y) * 180) / Math.PI, off = ((((deg - way) % 360) + 540) % 360) - 180
+  return Math.abs(off) <= 45 ? t('Along the axis, towards {{to}}', { to: towards(a, lang) }) : Math.abs(off) >= 135 ? t('Along the axis, towards {{to}}', { to: says(a, 0, lang) }) : off > 0 ? t('Across the axis, towards the right side') : t('Across the axis, towards the left side')
+}
 /** Where one looks to say left and right. */
 export const towards = (a: Axis, lang: string): string => a.facing || says(a, lengthOf(a), lang)
 function sideSaid(a: Axis, pk: string, off: number, t: T, lang: string, short: boolean): string {
   if (Math.abs(off) < 0.05) return t('{{pk}}, on the axis', { pk })
   const v = { pk, m: distance(Math.abs(off), lang), to: towards(a, lang) }
   if (short) return off > 0 ? t('{{pk}}, {{m}} to the right', v) : t('{{pk}}, {{m}} to the left', v)
-  return off > 0 ? t('{{pk}}, {{m}} to the right of the axis, looking towards {{to}}', v) : t('{{pk}}, {{m}} to the left of the axis, looking towards {{to}}', v)
+  return off > 0 ? t('{{pk}}, {{m}} to the right of the axis when you look towards {{to}}', v) : t('{{pk}}, {{m}} to the left of the axis when you look towards {{to}}', v)
 }
 /** Of something that is not there any more: the numbers it had. */
 export function wasSaid([a, b, off]: readonly [number, number, number], t: T, lang: string): string {

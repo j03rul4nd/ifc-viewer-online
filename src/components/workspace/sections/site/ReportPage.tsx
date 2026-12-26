@@ -16,7 +16,8 @@ import { printHtml } from '../../../delivery/download'
 import { wsLocale } from '../../i18n'
 import { inputClass, Primary, Quiet } from '../../ui'
 import { savePerson } from '../../../../lib/workspace/projects/gate'
-import InspectionList, { tableOf, tableXlsx, type Inspected } from './Inspection'
+import type { Level } from '../../../../lib/evidence/inspection'
+import InspectionList, { besideOf, tableOf, tableXlsx, type Inspected } from './Inspection'
 import { saveBlob } from '../issues/shared'
 import { typeText } from './Joins'
 import { reportHtml, reportText, smallCopy, type ReportPage as Page } from './report-html'
@@ -29,8 +30,8 @@ import { dayText, hourText, shortText, visitText, localNow } from './words'
 const LONGEST_MS = 5000
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]', tap = '!h-[44px] sm:!h-[36px]'
 
-export default function ReportPage({ project, visit, photos, floors, joined, walks, signed, after = [], me, onSign, written, onWrite, off, onOff, onSee, planOf, rows = [], sides = '', fileName = () => '', wait = '', hold = false, onSettle }: { /** The table is not whole yet, or cannot be made: said, and nothing goes out as if it were. */ wait?: string; /** And until then it is not sent. */ hold?: boolean; onSettle?: (photos: string[], yes: boolean) => void;
-  project: string; visit: Visit; photos: readonly ShownPhoto[]; floors: readonly LevelFloor[]; joined: readonly Joined[]; walks: ReadonlyArray<Walked & { /** Of its first and its last picture. */ hours: [string, string] | null }>; /** Who signs it. Empty: nobody has written it nor sent it yet. */ signed: string; /** Who wrote in it once it was signed. */ after?: readonly string[]; /** Who is at the computer. */ me: string; onSign: (name: string) => Promise<boolean>
+export default function ReportPage({ projectId, project, visit, photos, floors, joined, walks, signed, after = [], added = '', me, onSign, written, onWrite, off, onOff, onSee, planOf, rows = [], sides = '', fileName = () => '', wait = '', hold = false, onSettle, onLevel }: { /** The table is not whole yet, or cannot be made: said, and nothing goes out as if it were. */ wait?: string; /** And until then it is not sent. */ hold?: boolean; onSettle?: (photos: string[], yes: boolean) => void; onLevel?: (photos: string[], level: Level | '') => void;
+  projectId?: string; project: string; visit: Visit; photos: readonly ShownPhoto[]; floors: readonly LevelFloor[]; joined: readonly Joined[]; walks: ReadonlyArray<Walked & { /** Of its first and its last picture. */ hours: [string, string] | null }>; /** Who signs it. Empty: nobody has written it nor sent it yet. */ signed: string; /** Who wrote in it once it was signed. */ after?: readonly string[]; /** And the sentences that came with it. */ added?: string; /** Who is at the computer. */ me: string; onSign: (name: string) => Promise<boolean>
   written: Written; /** Kept while it is written; `after`: the texts it was written over. It gives its id, or null when it was not kept. */ onWrite: (text: string, after: string[]) => Promise<string | null>; /** Not in the report. */ off: ReadonlySet<string>; onOff: (id: string, off: boolean) => void; onSee: (id: string) => void
   /** What was looked at along an axis; empty when there is none. */ rows?: readonly Inspected[]; sides?: string; fileName?: (id: string) => string
   /** The plan of a level with those photos as numbers. Empty: nothing is drawn there. */ planOf: (level: string, photos: ReadonlyArray<{ id: string; n: number }>) => Promise<string>
@@ -75,8 +76,9 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
   useEffect(() => () => { const { text: x, keep: k } = last.current; if (x !== kept.current) void k(x) }, [])
   const nameOf = (key: string | null): string => { const f = key ? floors.find((x) => x.key === key) : undefined; return f ? f.name || f.key : t('It is not known on which level') }
   const groups = useMemo(() => byPlace(photos, floors.map((f) => f.key)), [photos, floors]), shown = photos.length - photos.filter((p) => off.has(p.id)).length, night = isNight(visit.from, visit.to), days = [(visit.from ?? visit.day).slice(0, 10), (visit.to ?? visit.day).slice(0, 10)], out = outOn(joined, days[0], days[1])
-  const afterText = signed && after.length ? t('{{names}} wrote in it after it was signed', { names: listText(lang, [...after]) }) : ''
-  const title = night ? t('Report of the night') : t('Report of the visit'), across = !night && visit.from && visit.to && visit.from.slice(0, 10) !== visit.to.slice(0, 10), when = visit.from && visit.to ? `${visitText(visit, t, lang)}, ${hourText(visit.from, lang)} – ${across ? `${dayText(visit.to.slice(0, 10), lang)}, ` : ''}${hourText(visit.to, lang)}` : dayText(visit.day, lang)
+  const afterText = signed && after.length ? t('{{names}} wrote in it after it was signed', { names: listText(lang, [...after]) }) + (added ? `: «${added.length > 280 ? `${added.slice(0, 280)}…` : added}»` : '') : ''
+  const fullDay = (d: string): string => new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`))
+  const title = night ? t('Report of the night') : t('Report of the visit'), across = !night && visit.from && visit.to && visit.from.slice(0, 10) !== visit.to.slice(0, 10), when = visit.from && visit.to ? `${night ? visitText(visit, t, lang) : fullDay(visit.day)}, ${hourText(visit.from, lang)} – ${across ? `${dayText(visit.to.slice(0, 10), lang)}, ` : ''}${hourText(visit.to, lang)}` : fullDay(visit.day)
   const outItems = out.map(({ c, o }) => ({ id: `${c.id}|${o.since}`, what: `${c.code} (${typeText(c.type, t).toLocaleLowerCase(lang)}, ${[...c.at].reverse().map((s) => s.floor.name || s.floor.key).join(' – ')})`, why: o.why, since: [t('since {{day}}', { day: shortText(o.since, lang) }), o.until && t('it worked again on {{day}}', { day: shortText(o.until, lang) }), localDayOf(o.since) > days[1] && t('said after this visit')].filter(Boolean).join(' · ') }))
   /** Added up, more would have been done than was. */
   const twice = (w: (typeof walks)[number], k: number): boolean => walks.slice(0, k).some((x) => sameRound(x.hours, w.hours))
@@ -91,7 +93,7 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
   const page = async (pictures: boolean): Promise<Page> => {
     const src = new Map<string, string>(); if (pictures) for (const p of photos) if (!off.has(p.id)) src.set(p.id, await smallCopy(await fileOf(p.id, 'work') ?? await fileOf(p.id, 'thumb')))
     // What was seen the time before goes beside, smaller.
-    if (pictures) for (const r of rows) for (const p of r.before?.photos.slice(0, 2) ?? []) if (!src.has(p.id) && !off.has(p.id)) src.set(p.id, await smallCopy(await fileOf(p.id, 'thumb') ?? await fileOf(p.id, 'work'), 480))
+    if (pictures) for (const r of rows) for (const id of besideOf(r)) if (!src.has(id) && !off.has(id)) src.set(id, await smallCopy(await fileOf(id, 'thumb') ?? await fileOf(id, 'work'), 480))
     // Counted as they are read, and only the ones that are on a plan.
     const number = new Map<string, number>(), plans = new Map<string, string>()
     if (pictures) for (const l of levels) {
@@ -115,7 +117,7 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
       if (text !== kept.current) await keep(text)
       // From here on it is theirs, whoever opens it later.
       if (!signed && me) await onSign(me)
-      if (how === 'sheet') { saveBlob(`${title} ${visit.day}.xlsx`, new Blob([(await tableXlsx(rows, off, fileName, t, lang, [[t('Project'), project], [title, when], [t('Signed by'), [signed || me, afterText].filter(Boolean).join(' · ')]])) as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); setSaid(t('Saved: the table, without the photos')); return }
+      if (how === 'sheet') { saveBlob(`${title} ${visit.day}.xlsx`, new Blob([(await tableXlsx(rows, off, fileName, t, lang, [[t('Project'), project], [title, when], [t('Signed by'), [signed || me, afterText].filter(Boolean).join(' · ')], ...(text.trim() ? [[t('What was done, and what is left'), text.trim()] as const] : [])])) as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); setSaid(t('Saved: the table, without the photos')); return }
       const d = await page(how !== 'text')
       if (how === 'text') { await navigator.clipboard.writeText(reportText(d)); setSaid(t('Copied, without the photos')); return }
       const own = loadCompanyBrand(), html = reportHtml(d, { studio: own?.name ?? '', logo: own?.logo ?? null }, lang)
@@ -140,13 +142,13 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
 
       <section className="mt-7"><h2 className="text-[17px] font-semibold tracking-[-0.01em]">{t('Out of service')}</h2>{outItems.length ? <ul className="mt-2 grid gap-2">{outItems.map((x) => <li key={x.id} className="text-[14.5px] [overflow-wrap:anywhere]"><span className="font-medium text-[var(--danger)]">{x.what}</span>{x.why && `: ${x.why}`} <span className="text-[var(--text-dim)]">{x.since}</span></li>)}</ul> : <p className="mt-2 text-[14.5px] text-[var(--text-dim)]">{t('Nobody has said that anything is out of service.')}</p>}</section>
 
-      {rows.length > 0 && <InspectionList rows={rows} sides={sides} off={off} onSee={onSee} onSettle={onSettle} lang={lang} />}
+      {rows.length > 0 && <InspectionList projectId={projectId} rows={rows} sides={sides} off={off} onSee={onSee} onSettle={onSettle} onLevel={onLevel} lang={lang} />}
       {wait && <p role="status" data-testid="site-report-wait" className="mt-7 text-[14.5px]">{wait}</p>}
-      {photos.length > 0 && <section className="mt-7"><h2 className="text-[17px] font-semibold tracking-[-0.01em]">{t('Photos by place')}</h2><p className="mt-1 text-[14px] text-[var(--text-dim)] max-w-[68ch]">{t('Look at them before sending it: people can be recognised. The ones you take off stay here, and do not go in the report.')}</p>
-        {levels.map((l) => <div key={l.level ?? '-'} className="mt-5"><h3 className="text-[15.5px] font-medium">{nameOf(l.level)}</h3>{guessText(l.places) && <p data-testid="site-report-guess" className="mt-0.5 text-[14px]">{guessText(l.places)}</p>}{l.places.map((g) => <div key={g.place ?? (g.placed ? '+' : '-')} className="mt-2">{placeName(g, l.places) && <p className={`mb-1.5 text-[14px] ${g.place ? '' : 'text-[var(--text-dim)]'}`}>{placeName(g, l.places)}</p>}
+      {photos.length > 0 && <section className="mt-7">{!rows.length && <h2 className="text-[17px] font-semibold tracking-[-0.01em]">{t('Photos by place')}</h2>}<p className="mt-1 text-[14px] text-[var(--text-dim)] max-w-[68ch]">{t('Look at them before sending it: people can be recognised. The ones you take off stay here, and do not go in the report.')}</p>
+        {((list): JSX.Element => (rows.length ? <details data-testid="site-report-photos" className="mt-2"><summary className={`min-h-[44px] sm:min-h-[30px] py-1.5 cursor-pointer text-[14.5px] text-[var(--accent-text)] rounded-[5px] ${ring}`}>{many('{{n}} photo by place/{{n}} photos by place', photos.length)}</summary>{list}</details> : <>{list}</>))(levels.map((l) => <div key={l.level ?? '-'} className="mt-5"><h3 className="text-[15.5px] font-medium">{nameOf(l.level)}</h3>{guessText(l.places) && <p data-testid="site-report-guess" className="mt-0.5 text-[14px]">{guessText(l.places)}</p>}{l.places.map((g) => <div key={g.place ?? (g.placed ? '+' : '-')} className="mt-2">{placeName(g, l.places) && <p className={`mb-1.5 text-[14px] ${g.place ? '' : 'text-[var(--text-dim)]'}`}>{placeName(g, l.places)}</p>}
           <ul className="grid grid-cols-2 sm:grid-cols-4 gap-3">{g.photos.map((p) => { const no = off.has(p.id); return <li key={p.id} className="min-w-0"><button type="button" onClick={() => onSee(p.id)} aria-label={t('Open the photo')} className={`block w-full aspect-[4/3] rounded-[7px] overflow-hidden ${no ? 'opacity-30' : ''} ${ring}`}><Thumb id={p.id} alt="" turn={1} /></button>
             <p className={`mt-1 text-[13px] ${no ? 'text-[var(--text-faint)]' : ''}`}>{p.note && <span className="block [overflow-wrap:anywhere]">{p.note}</span>}<span className="text-[var(--text-dim)] tabular-nums">{p.at ? hourText(p.at, lang) : t('No date')}</span></p>
-            <button type="button" onClick={() => onOff(p.id, !no)} className={`min-h-[44px] sm:min-h-[26px] text-[13px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{no ? t('Put it back') : t('Take it off')}</button></li> })}</ul></div>)}</div>)}</section>}
+            <button type="button" onClick={() => onOff(p.id, !no)} className={`min-h-[44px] sm:min-h-[26px] text-[13px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{no ? t('Put it back') : t('Take it off')}</button></li> })}</ul></div>)}</div>))}</section>}
       {walkItems.length > 0 && <section className="mt-7"><h2 className="text-[17px] font-semibold tracking-[-0.01em]">{t('Walks')}</h2>{walkItems.map((x) => <p key={x} className="mt-1.5 text-[14.5px]">{x}</p>)}</section>}
 
       {/* On a phone only the first one stays in view: three rows of buttons hid a fifth of the report. */}
