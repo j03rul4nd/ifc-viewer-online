@@ -56,7 +56,7 @@ const FACES: Record<HousingFamily, FacadeTypology> = {
   },
 }
 /** The same block over shops: the shader puts a shop window in every bay of a ground floor this high. */
-const SHOPS: FacadeTypology = { ...FACES.blockrand, groundFloorM: 4.1 }
+const SHOPS: FacadeTypology = { ...FACES.blockrand, groundFloorM: 4.1, bayM: 2.85 }
 export const housingTypology = (h: HousingStyle): FacadeTypology => (h.shops ? SHOPS : FACES[h.family])
 /** Behind the shops the yard has windows. */
 export const YARD_GROUND_M = 3.3
@@ -106,22 +106,38 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
   const fits = (c: number, half: number): boolean => c - (on0 ? 0 : half) > 0.05 && c + (on1 ? 0 : half) < len - 0.05
   const floorZ = (k: number): number => w.groundM + k * w.storeyM
   const pane = openingOf(w.style, w.balconies, w.storeyM, bay, w.windowM), win = openingOf(w.style, false, w.storeyM, bay, w.windowM)
+  /** Whether a garage or a shop opens there: its layer draws that stretch of the foot. */
+  const shut = (c: number, half: number): boolean => !!w.taken?.some(([p, q]) => c + half > p + 0.02 && c - half < q - 0.02)
+  /** A course along the foot of the wall, in pieces between what opens in it. */
+  const course = (over: number, out: number, deep: number, z: number, high: number, c: RGB): void => {
+    let from = -over
+    for (const [p, q] of [...(w.taken ?? [])].sort((a, b) => a[0] - b[0]).concat([[len + over, len + over]])) {
+      if (p - from > 0.15) kit.box('bold', at((from + p) / 2, out), u, p - from, deep, z, high, c)
+      from = Math.max(from, q)
+    }
+  }
   const shafts = new Set<number>(), gallery = side === 'entry' && f === 'danchi' && storeys >= 6
 
   if (h.piece === 'hall') { if (side === 'entry' && bay > 0) porch(len / 2 - 0.38, len / 2); kit.box('bold', at(len / 2, 0.12), u, len + 0.3, 0.34, w.wallTopM - 0.2, 0.22, pale); return }
   // A foot, a lip under the coping, the parapet's own cap.
-  if (f !== 'blockrand') kit.box('bold', at(len / 2, 0.02), u, len + 0.08, 0.1, -1.2, (f === 'siedlung' ? 0.85 : 0.55) + 1.2, f === 'siedlung' ? BRICK : low)
+  if (f !== 'blockrand') course(0.04, 0.02, 0.1, -1.2, (f === 'siedlung' ? 0.85 : 0.55) + 1.2, f === 'siedlung' ? BRICK : low)
   if (w.flatRoof) kit.box('bold', at(len / 2, 0.04), u, len + 0.16, 0.18, w.wallTopM - 0.13, 0.15, f === 'danchi' ? CONCRETE : pale)
   if (h.piece) { if (side === 'entry' && bay > 0) shaft(len / 2); return }
   if (side === 'gable') { gable(); return }
   if (bay <= 0) return
 
   // ── The stairs, each in the bay its door is in ───────────────────────────────
+  const held = new Set<number>(), ways: number[] = []
   if (side === 'entry' && f !== 'reihe') for (const x of doors) {
-    const j = Math.floor((x + w.u0) / bay)
-    if (x < 0.7 || x > len - 0.7 || !fits(mid(j), bay / 2 - 0.45) || shafts.has(j)) continue
+    const own = Math.floor((x + w.u0) / bay), half = gallery ? 3.6 : bay / 2 - 0.45
+    const free = (j: number): boolean => fits(mid(j), half) && !held.has(j) && !shut(mid(j), Math.min(half, bay / 2))
+    // Where a garage or a shop has its bay, people go in by the next one.
+    const j = free(own) ? own : shut(mid(own), bay / 2) ? [1, -1, 2, -2, 3, -3].map((q) => own + q).find(free) : undefined
+    if (j === undefined) continue
+    held.add(j)
     if (f !== 'blockrand' && !gallery) { shafts.add(j); shaft(mid(j)) }
-    porch(x, mid(j))
+    ways.push(j === own ? Math.max(1.3, Math.min(len - 1.3, x)) : mid(j))
+    porch(ways[ways.length - 1], mid(j))
   }
   if (f === 'blockrand') { if (side === 'entry') street(); else yard(); return }
   if (f === 'reihe') { if (side === 'entry') houses(); else gardens(); return }
@@ -230,7 +246,7 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
     }
     kit.box('bold', at(len / 2, deep / 2), u, run, deep, Math.min(floorZ(storeys), w.wallTopM - 0.3) - 0.14, 0.14, tone)
     // Lift and stairs stand out of the front, higher than the roof, open at every landing.
-    for (const x of doors) {
+    for (const x of ways) {
       if (x < 3.4 || x > len - 3.4) continue
       const high = w.wallTopM + 2.6
       kit.box('bold', at(x - 1.45, deep + 1.3), u, 2.7, 2.7, 2.9, high - 2.9, tone)
@@ -275,7 +291,7 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
   /** The street front of an old perimeter block: stucco round the windows, iron balconies one over the other. */
   function street(): void {
     const axes = bays >= 6 ? [1, bays - 2] : bays >= 3 ? [(bays - 1) >> 1] : [], hung = dice(401) < 0.72, plain = dice(402) < 0.28, stone = plain ? pale : mix(pale, WHITE, 0.35)
-    kit.box('bold', at(len / 2, 0.05), u, len + 0.1, 0.16, -1.2, h.shops ? 1.5 : 1.85, mix(low, CONCRETE, 0.4))
+    course(0.05, 0.05, 0.16, -1.2, h.shops ? 1.5 : 1.85, mix(low, CONCRETE, 0.4))
     kit.box('bold', at(len / 2, 0.1), u, len + 0.2, 0.22, w.groundM - 0.2, 0.2, stone)
     if (w.flatRoof || !plain) {
       kit.box('bold', at(len / 2, 0.26), u, len + 0.4, 0.55, w.wallTopM - 0.62, 0.2, stone); kit.box('bold', at(len / 2, 0.14), u, len + 0.2, 0.3, w.wallTopM - 0.86, 0.24, stone)
@@ -284,14 +300,14 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
     if (!plain && storeys > 3) kit.box('fine', at(len / 2, 0.06), u, len, 0.12, floorZ(storeys - 1) - 0.16, 0.14, stone)
     // Rusticated stone up to the first floor.
     const pier = bay - 2 * win.halfW - 0.3
-    if (!plain && !h.shops && pier > 0.3) for (let z = 0.95; z < w.groundM - 0.4; z += 0.46) for (let j = 0; j + 1 < bays; j++) if (whole(j) && whole(j + 1)) kit.box('fine', at(mid(j) + bay / 2, 0.02), u, pier, 0.09, z, 0.41, w.wall)
+    if (!plain && !h.shops && pier > 0.3) for (let z = 0.95; z < w.groundM - 0.4; z += 0.46) for (let j = 0; j + 1 < bays; j++) if (whole(j) && whole(j + 1) && !shut(mid(j) + bay / 2, pier / 2)) kit.box('fine', at(mid(j) + bay / 2, 0.02), u, pier, 0.09, z, 0.41, w.wall)
     // Over shops: a board along the front, piers between them, and here and there an awning.
     if (h.shops) {
-      kit.box('bold', at(len / 2, 0.09), u, len, 0.2, w.groundM - 0.86, 0.56, mix(mul(stone, 0.9), CONCRETE, 0.2))
-      for (let j = 0; j < bays; j++) if (whole(j)) {
+      course(0, 0.09, 0.2, w.groundM - 0.86, 0.56, mix(mul(stone, 0.9), CONCRETE, 0.2))
+      for (let j = 0; j < bays; j++) if (whole(j) && !shut(mid(j), bay / 2) && !held.has(j)) {
         const v = roll(90, j >> 1)
         kit.box('bold', at(mid(j) - bay / 2, 0.06), u, 0.5, 0.14, 0.3, w.groundM - 1.1, stone)
-        if (v < 420 && !doors.some((x) => Math.abs(x - mid(j)) < bay)) for (let q = 0; q < 3; q++) kit.box('bold', at(mid(j), 0.3 + q * 0.4), u, bay - 0.3, 0.42, w.groundM - 0.95 - q * 0.17, 0.05, AWNINGS[v % AWNINGS.length])
+        if (v < 420) for (let q = 0; q < 3; q++) kit.box('bold', at(mid(j), 0.3 + q * 0.4), u, bay - 0.3, 0.42, w.groundM - 0.95 - q * 0.17, 0.05, AWNINGS[v % AWNINGS.length])
       }
     }
     for (let j = 0; j < bays; j++) for (let k = 0; k < storeys; k++) {
@@ -318,14 +334,16 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
 
   /** The yard behind it: plain render, the stairs between two floors, a pipe down the wall. */
   function yard(): void {
-    kit.box('bold', at(len / 2, 0.03), u, len, 0.1, -1.2, 1.75, mix(low, CONCRETE, 0.5))
-    const stair = bays >= 3 && len > 6.5 ? 1 + Math.floor(dice(410 + Math.round(w.a.x)) * (bays - 2)) : -1
+    course(0, 0.03, 0.1, -1.2, 1.75, mix(low, CONCRETE, 0.5))
+    let stair = bays >= 3 && len > 6.5 ? 1 + Math.floor(dice(410 + Math.round(w.a.x)) * (bays - 2)) : -1
+    if (stair >= 0 && shut(mid(stair), bay / 2)) stair = -1
     if (stair >= 0 && whole(stair)) { shafts.add(stair); shaft(mid(stair)); kit.box('bold', at(mid(stair), 0.13), u, 1.12, 0.08, 0, 2.15, DOORS[all % 4 === 3 ? 0 : 3]) }
     for (let j = 0; j < bays; j++) {
       if (!whole(j) || shafts.has(j)) continue
       for (let k = -1; k < storeys; k++) {
         const z = k < 0 ? 0 : floorZ(k), o = k < 0 ? openingOf(w.style, false, w.groundM, bay, w.windowM) : win
         if (z + o.sill + 2 * o.halfH > top) break
+        if (k < 0 && shut(mid(j), bay / 2)) continue
         kit.box('fine', at(mid(j), 0.06), u, 2 * o.halfW + 0.2, 0.16, z + o.sill - 0.08, 0.07, METAL)
         // Balconies hung on later, on posts down to the yard.
         if (k >= 0 && dice(403) < 0.42 && j % 4 === 2) { kit.balcony(at(mid(j), 0), u, bay + 0.3, 1.5, z, 1.0, METAL, IRON); for (const q of [-1, 1]) kit.box('bold', at(mid(j) + q * (bay / 2 + 0.05), 1.42), u, 0.1, 0.1, k ? z - w.storeyM : 0, k ? w.storeyM : z, METAL) }
@@ -339,7 +357,7 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
     const count = Math.max(1, Math.round(w.lengthM / 6)), unit = w.lengthM / count
     for (let i = 0; i < count; i++) {
       const x = i * unit - w.u0 + (i % 2 ? unit - 1.15 : 1.15)
-      if (x < 0.7 || x > len - 0.7) continue
+      if (x < 0.7 || x > len - 0.7 || shut(x, 0.9)) continue
       kit.lift(w.footM ?? 0)
       const t = DOORS[(all + i) % DOORS.length]
       kit.box('bold', at(x, 0.02), u, 1.9, 0.09, 0, w.groundM - 0.25, w.wall)
@@ -483,14 +501,14 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
     for (let q = 0; q < n; q++) { const x = c - wide / 2 + (q + 0.5) * (wide / n), t = (v * (q + 5)) % 89; kit.box('fine', at(x, o + 0.02), u, wide / n - 0.04, 0.24, z + 0.15, 0.12 + (t % 4) * 0.05, LEAF); if (t % 3) kit.box('fine', at(x, o + 0.07), u, 0.2, 0.2, z + 0.24 + (t % 4) * 0.04, 0.08, bloom) }
   }
   function ground(c: number, j: number): void {
-    if (shafts.has(j)) return
+    if (shafts.has(j) || shut(c, bay / 2)) return
     const o = openingOf(w.style, false, w.groundM, bay, w.windowM)
     if (!fits(c, o.halfW)) return
     kit.box('fine', at(c, 0.07), u, 2 * o.halfW + 0.24, 0.18, o.sill - 0.09, 0.08, f === 'bloc-es' ? pale : METAL)
     if (f === 'bloc-es') { for (let q = 0; q < 7; q++) kit.box('fine', at(c - o.halfW + (q + 0.5) * (o.halfW / 3.5), 0.1), u, 0.022, 0.03, o.sill, 2 * o.halfH, [0.05, 0.05, 0.05]); for (const z of [0.15, 0.85]) kit.box('fine', at(c, 0.1), u, 2 * o.halfW, 0.03, o.sill + z * 2 * o.halfH, 0.025, [0.05, 0.05, 0.05]) }
   }
   function pipes(xs: ReadonlyArray<number>): void {
-    for (const x of xs) if (x > 0.1 && x < len - 0.1) kit.box('fine', at(x, 0.09), u, 0.1, 0.1, 0, w.wallTopM - 0.7, f === 'blockrand' ? METAL : pale)
+    for (const x of xs) if (x > 0.1 && x < len - 0.1 && !shut(x, 0.06)) kit.box('fine', at(x, 0.09), u, 0.1, 0.1, 0, w.wallTopM - 0.7, f === 'blockrand' ? METAL : pale)
   }
 }
 

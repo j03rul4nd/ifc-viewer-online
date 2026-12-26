@@ -65,6 +65,21 @@
 }
 
 :root {
+  /* The view under the street is dark in either theme: its panel and labels stand on a dark scene. */
+  --under-ink: #0d1520;
+  --under-panel: rgba(11, 17, 25, 0.85);
+  --under-line: rgba(148, 178, 210, 0.22);
+  --under-text: #e6edf5;
+  --under-text-soft: #c9d6e3;
+  --under-text-dim: #9fb0c2;
+  --under-accent: #8fd0ea;
+  --under-tint-soft: rgba(143, 208, 234, 0.1);
+  --under-tint: rgba(143, 208, 234, 0.18);
+  --under-tint-strong: rgba(143, 208, 234, 0.26);
+  --under-warm: #f0e4cc;
+  --under-mark: #f2c53d;
+  --under-exit: #1d6b4a;
+
   /* Legacy aliases — keep, so nothing else has to change. */
   --bg: var(--bg-app);
   --surface: var(--bg-surface);

@@ -1,13 +1,15 @@
 // ─── mall-kinds ───────────────────────────────────────────────────────────────
-// WHICH SHOP BUILDINGS ARE NOT A HALL WITH A CAR PARK. Two kinds, by levels,
-// footprint, tags and neighbours, never by the name of a city:
+// WHAT KIND OF SHOP BUILDING EACH IS, by levels, footprint, tags and neighbours,
+// never by the name of a city:
 //
 //   block  a department store or a mall as high as a street is wide: shop windows
 //          and a canopy, then floors nobody looks out of (mall-block).
 //   slim   a narrow building of a crowded Asian centre with a business on every
 //          floor and its signs in a column at the corner (shop-signs).
+//   hall   a low mall: shop windows along the walls a street or a walk passes,
+//          and blank walls round the back (mall-form).
 //
-// Both need to know which of their walls look at a street. That is measured
+// All need to know which of their walls look at a street. That is measured
 // here, where the streets still are: `faces`, one figure per wall.
 //
 // PURE: features in, `style.store` out.
@@ -16,7 +18,7 @@ import { hashId } from './feature-variation'
 import type { LatLonPoint, OsmFeature } from './osm-features'
 
 export interface StoreStyle {
-  kind: 'block' | 'slim'
+  kind: 'block' | 'slim' | 'hall'
   seed: number
   /** Middle of each wall and how much of a street it looks at: 0 none, 1 a lane, up to 3 an avenue or a square. */
   faces: ReadonlyArray<{ lat: number; lon: number; street: number }>
@@ -30,6 +32,8 @@ const SLIM = { minM: 11, maxM: 46, minM2: 25, maxM2: 520 }
 /** Shops counted round a building before its untagged neighbours pass for commerce, and how far, metres. */
 const BUSY = 5, BUSY_M = 85
 const CELL = 32
+/** Two halls of a centre this far apart have a walk between them with shops on both sides, metres. */
+const WALK_M: [number, number] = [4.5, 22]
 
 /** Where signs climb the corners of ordinary commercial buildings: Japan and Korea, Taiwan, Hong Kong. */
 const signCity = (lat: number, lon: number): boolean => (lon > 124.5 && lon < 146 && lat > 24 && lat < 46)
@@ -57,11 +61,12 @@ export function markStores(features: ReadonlyArray<OsmFeature>): void {
   const m = (p: LatLonPoint): P => ({ x: (p.lon - at0.lon) * kx, y: (p.lat - at0.lat) * ky })
   const area = (r: ReadonlyArray<P>): number => { let s = 0; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; s += a.x * b.y - b.x * a.y } return s / 2 }
 
-  const picked: Array<{ f: OsmFeature; kind: 'block' | 'slim'; ring: P[] }> = []
+  const picked: Array<{ f: OsmFeature; kind: 'block' | 'slim' | 'hall'; ring: P[] }> = []
   for (const f of tall) {
     const ring = f.ring!.map(m)
     if (f.height.heightM - f.height.minHeightM < 4 || Math.abs(area(ring)) < BLOCK_MIN_M2) continue
     if (f.height.heightM >= BLOCK_MIN_M || (f.height.basis === 'levels' && f.height.heightM >= BLOCK_MIN_LEVELS * 3.2)) picked.push({ f, kind: 'block', ring })
+    else if (f.height.minHeightM < 0.5 && !f.style.decks && !f.style.openCanopy) picked.push({ f, kind: 'hall', ring })
   }
   if (asia) {
     const shops = homes.filter((f) => f.style.mall || f.style.use === 'retail').map((f) => m(f.ring![0]))
@@ -97,6 +102,7 @@ export function markStores(features: ReadonlyArray<OsmFeature>): void {
   }
   const cell = (p: P): string => `${Math.floor(p.x / CELL)},${Math.floor(p.y / CELL)}`
 
+  const halls = picked.filter((p) => p.kind === 'hall').map(({ ring }) => ({ ring, x0: Math.min(...ring.map((p) => p.x)), x1: Math.max(...ring.map((p) => p.x)), y0: Math.min(...ring.map((p) => p.y)), y1: Math.max(...ring.map((p) => p.y)) }))
   for (const { f, kind, ring } of picked) {
     const way = area(ring) > 0 ? 1 : -1
     const faces = ring.map((a, i) => {
@@ -110,6 +116,15 @@ export function markStores(features: ReadonlyArray<OsmFeature>): void {
           const d = hit(c, n, s), limit = 6 + s.w * 6
           if (d > 0 && d < limit) street = Math.max(street, s.w * (1 - 0.35 * (d / limit)))
         }
+      }
+      // An open-air centre: its walks are seldom mapped, the halls along them are.
+      if (kind === 'hall' && street < 1 && l > 6) {
+        let gap = Infinity
+        for (const o of halls) {
+          if (o.ring === ring || c.x < o.x0 - WALK_M[1] || c.x > o.x1 + WALK_M[1] || c.y < o.y0 - WALK_M[1] || c.y > o.y1 + WALK_M[1]) continue
+          o.ring.forEach((p, k) => { const d = hit(c, n, { a: p, b: o.ring[(k + 1) % o.ring.length], w: 1 }); if (d > 0) gap = Math.min(gap, d) })
+        }
+        if (gap > WALK_M[0] && gap < WALK_M[1]) street = 1
       }
       return { lat: (g.lat + h.lat) / 2, lon: (g.lon + h.lon) / 2, street: Math.round(street * 100) / 100 }
     })

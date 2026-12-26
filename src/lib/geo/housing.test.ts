@@ -113,6 +113,24 @@ describe('the front', () => {
     expect(back.bold.length).toBeGreaterThan(end.bold.length)
     for (const k of [kit, back, end]) for (const l of [k.fine, k.bold, k.balconies]) expect(l.every(Number.isFinite)).toBe(true)
   })
+  it('moves the way in to the next bay where a garage has its own, and never puts two in one', () => {
+    // Boxes of the door's hood: the only ones that deep at that height on the side of the stairs.
+    const hoods = (o: Partial<ReliefWall>, doors: number[], fam = h): number[] => {
+      const kit = new ReliefKit(), out: number[] = []
+      housingFront(kit, wall({ balconies: false, ...o }), fam, 'entry', doors)
+      for (let i = 0; i < kit.bold.length; i += 11) if (Math.abs(kit.bold[i + 2] - 2.74) < 0.01 && kit.bold[i + 6] > 1) out.push(kit.bold[i])
+      return out
+    }
+    expect(hoods({}, [31.5]).map(Math.round)).toEqual([32])
+    const moved = hoods({ taken: [[30, 33]] }, [31.5])
+    expect(moved).toHaveLength(1)
+    expect(moved[0] < 30 || moved[0] > 33).toBe(true)
+    expect(hoods({}, [31, 32])).toHaveLength(1)
+    // And nothing of the wall's foot stands in the hole.
+    const kit = new ReliefKit()
+    housingFront(kit, wall({ balconies: false, taken: [[30, 33]] }), h, 'entry', [31.5])
+    for (let i = 0; i < kit.bold.length; i += 11) if (kit.bold[i + 2] < 1) expect(kit.bold[i] - kit.bold[i + 5] / 2 > 32.9 || kit.bold[i] + kit.bold[i + 5] / 2 < 30.1).toBe(true)
+  })
   it('builds the same twice, and paints a number only where there is one', () => {
     const end = (number?: number): number => { const kit = new ReliefKit(); housingFront(kit, wall({ b: { x: 11, y: 0 }, lengthM: 11, bayM: 0, topM: 32, wallTopM: 31 }), { ...h, family: 'danchi', number }, 'gable', []); return kit.bold.length }
     expect(end(8)).toBe(end(8))

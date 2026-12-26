@@ -84,6 +84,8 @@ export interface ReliefWall {
   front: boolean
   /** Ground at its foot over the building's own: a house on a slope has its door up there. */
   footM?: number
+  /** Stretches of its foot where something else opens (wall-openings): no door there. */
+  taken?: ReadonlyArray<readonly [number, number]>
 }
 
 const mul = (c: RGB, k: number): RGB => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)]
@@ -121,7 +123,7 @@ export function reliefOf(kit: ReliefKit, w: ReliefWall): void {
     kit.box('fine', at(len / 2, 0.03), u, len + 0.12, 0.14, w.wallTopM - 0.09, 0.11, pale)
     if ((eix || row) && len > 4) for (let x = 0.6; x < len - 0.4; x += 1.2) kit.box('fine', at(x, deep * 0.4), u, 0.16, deep * 0.8, top - 0.42, 0.26, pale)
   }
-  if (old && w.front) oldDoor(kit, at, u, len, w, h, pale)
+  if (old && w.front && !w.taken) oldDoor(kit, at, u, len, w, h, pale)
   if ((eix || haus || (w.family === 'street' && h % 3 > 0)) && w.groundM > 3.3) kit.box('fine', at(len / 2, 0.09), u, len + 0.18, 0.18, w.groundM - 0.24, 0.2, pale)
   if (haus && storeys > 2) kit.box('fine', at(len / 2, 0.08), u, len + 0.16, 0.16, w.groundM + w.storeyM - 0.16, 0.16, pale)
 
@@ -134,7 +136,7 @@ export function reliefOf(kit: ReliefKit, w: ReliefWall): void {
   for (let j = 0; j < bays; j++) {
     const c = (j + 0.5) * w.bayM - w.u0
     if (c < 0 || c >= len) continue
-    const door = j === doorBay
+    const free = !w.taken?.some(([p, q]) => c + 1.2 > p && c - 1.2 < q), door = j === doorBay && free
     if (door) {
       kit.lift(foot)
       const up = row ? 0.96 : gb ? 0.45 : us || alpine ? 0.36 : jp ? 0.15 : 0.16, tone = DOORS[(h >>> 11) % DOORS.length]
@@ -184,7 +186,7 @@ export function reliefOf(kit: ReliefKit, w: ReliefWall): void {
       if (two) continue
     }
     // A garage takes the bay at the other end.
-    if ((us || jp) && w.front && !door && bays >= 3 && j === (doorBay === 0 ? bays - 1 : 0) && (h >>> 17) % 100 < (us ? 55 : 30)) {
+    if ((us || jp) && w.front && free && !door && bays >= 3 && j === (doorBay === 0 ? bays - 1 : 0) && (h >>> 17) % 100 < (us ? 55 : 30)) {
       const wide = Math.min(w.bayM - 0.5, 2.7)
       kit.lift(foot)
       kit.box('bold', at(c, 0.02), u, wide + 0.3, 0.12, 0, 2.58, WHITE)
