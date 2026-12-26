@@ -20,6 +20,8 @@ export interface ReadElement {
   n: string
   /** IFC class, upper case. */
   c: string
+  /** What it is, when its class says too little and its file says more: a joint of a bridge is a "discrete accessory" there. */
+  k?: 'EXPANSIONJOINT'
   /** Name of its type. */
   t: string
   /** Name of its storey. */
@@ -28,6 +30,8 @@ export interface ReadElement {
   z: number | null
   /** What it belongs to where there are no storeys: the support, the span, the stretch of road; and the bridge or the road itself. */
   part?: string
+  /** What that part is. */
+  pk?: 'ABUTMENT' | 'PIER'
   of?: string
   /** Elements of one assembly (a stair and its flights) share it; -1 = none. */
   group: number
@@ -103,10 +107,10 @@ export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: 
     return null
   }
   /** Without a storey: the names, from the nearest, of what divides a bridge, a road or a railway. */
-  const partsOf = (id: number): { part?: string; of?: string } => {
-    let part = '', of = ''
-    for (let at = above(id), k = 0; at !== undefined && k < 12 && !of; at = above(at), k++) { const c = r.classOf(at); if (PIECE.test(c)) part ||= text(r.line(at).Name); else if (WORK.test(c)) of = text(r.line(at).Name) }
-    return { ...(part ? { part } : {}), ...(of ? { of } : {}) }
+  const partsOf = (id: number): { part?: string; pk?: ReadElement['pk']; of?: string } => {
+    let part = '', of = '', pk: ReadElement['pk']
+    for (let at = above(id), k = 0; at !== undefined && k < 12 && !of; at = above(at), k++) { const c = r.classOf(at); if (PIECE.test(c)) { if (!part) { const l = r.line(at), is = text(l.PredefinedType); part = text(l.Name); if (part && (is === 'ABUTMENT' || is === 'PIER')) pk = is } } else if (WORK.test(c)) of = text(r.line(at).Name) }
+    return { ...(part ? { part } : {}), ...(pk ? { pk } : {}), ...(of ? { of } : {}) }
   }
   /** The whole it is a part of, as far up as it is still something built. */
   const wholeOf = (id: number): number => {
@@ -184,7 +188,7 @@ export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: 
     if (st !== null && !storeyNames.has(st)) storeyNames.set(st, text(r.line(st).Name))
     let group = -1
     if (members.get(whole)! > 1) { group = groups.get(whole) ?? groups.size; groups.set(whole, group) }
-    return { g: text(l.GlobalId), n: text(l.Name), c: r.classOf(id), t: familyOf(text(l.Name)) || (r.type.get(id) ?? ''), s: st === null ? '' : storeyNames.get(st) ?? '', z: st === null ? null : r.height.get(st) ?? null, group, ...(st === null ? partsOf(id) : {}) }
+    return { g: text(l.GlobalId), n: text(l.Name), c: r.classOf(id), ...(r.classOf(id) === 'IFCDISCRETEACCESSORY' && text(l.PredefinedType) === 'EXPANSION_JOINT_DEVICE' ? { k: 'EXPANSIONJOINT' as const } : {}), t: familyOf(text(l.Name)) || (r.type.get(id) ?? ''), s: st === null ? '' : storeyNames.get(st) ?? '', z: st === null ? null : r.height.get(st) ?? null, group, ...(st === null ? partsOf(id) : {}) }
   })
   offsets[ids.length] = at
 

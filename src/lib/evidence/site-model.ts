@@ -41,13 +41,14 @@ export async function siteModelOf(deliveryId: string, blob: () => Promise<Blob |
   const had = await siteModelKept(deliveryId)
   // One kept before the facts were read is made again, while its file is here. If it is not, what was kept is still good.
   // And so is one of a bridge or a road, kept when it had nothing to be put on.
-  if (had?.fit && (had.storeys.length || had.axes)) return had
+  // And one of a bridge kept before its joints and its abutments were called so.
+  if (had?.fit && (had.storeys.length || had.axes) && (had.kinds || !had.plans.some((p) => p.each))) return had
   const b = await blob()
   if (!b) return had ?? 'no-file'
   if (b.size > MAX_FILE) return had ?? 'too-big'
   const got = await plansOf(b, o.signal, (f) => o.tell?.(f))
   if (typeof got === 'string') return had ?? (got === 'unreadable' && offline() ? 'no-network' : got)
-  const m: SiteModel = { v: 1, ...got, geo: await placeOf(b) }
+  const m: SiteModel = { v: 1, kinds: true, ...got, geo: await placeOf(b) }
   // Its place could not be looked for: kept so, it would never be on the map again.
   if (!m.geo && offline()) return m
   // No room for it: it is made again the next time.

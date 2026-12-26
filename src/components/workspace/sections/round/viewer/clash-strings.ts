@@ -54,6 +54,9 @@ DISCRETEACCESSORY|fixing/fixings|el anclaje/anclajes|l’ancoratge/ancoratges|la
 FIRESUPPRESSIONTERMINAL|sprinkler/sprinklers|el rociador/rociadores|el ruixador/ruixadors|le sprinkleur/sprinkleurs|der Sprinkler/Sprinkler|lo sprinkler/sprinkler|o chuveiro automático/chuveiros automáticos|スプリンクラー|喷淋头|หัวกระจายน้ำดับเพลิง
 REINFORCINGBAR|rebar/rebars|la barra de armado/barras de armado|la barra d’armat/barres d’armat|l’armature/armatures|der Bewehrungsstab/Bewehrungsstäbe|l’armatura/armature|a armadura/armaduras|鉄筋|钢筋|เหล็กเสริม
 BEARING|bearing/bearings|el apoyo/apoyos|el suport/suports|l’appareil d’appui/appareils d’appui|das Lager/Lager|l’appoggio/appoggi|o aparelho de apoio/aparelhos de apoio|支承|支座|แบริ่งรองรับ
+EXPANSIONJOINT|expansion joint/expansion joints|la junta de dilatación/juntas de dilatación|la junta de dilatació/juntes de dilatació|le joint de dilatation/joints de dilatation|die Dehnfuge/Dehnfugen|il giunto di dilatazione/giunti di dilatazione|a junta de dilatação/juntas de dilatação|伸縮装置|伸缩缝|รอยต่อเผื่อขยาย
+ABUTMENT|abutment/abutments|el estribo/estribos|l’estrep/estreps|la culée/culées|das Widerlager/Widerlager|la spalla/spalle|o encontro/encontros|橋台|桥台|ตอม่อริมฝั่ง
+PIER|pier/piers|la pila/pilas|la pila/piles|la pile/piles|der Pfeiler/Pfeiler|la pila/pile|o pilar da ponte/pilares da ponte|橋脚|桥墩|ตอม่อ
 COURSE|pavement layer/pavement layers|la capa de firme/capas de firme|la capa de ferm/capes de ferm|la couche de chaussée/couches de chaussée|die Belagsschicht/Belagsschichten|lo strato di pavimentazione/strati di pavimentazione|a camada de pavimento/camadas de pavimento|舗装層|路面层|ชั้นผิวทาง
 KERB|kerb/kerbs|el bordillo/bordillos|la vorada/vorades|la bordure/bordures|der Bordstein/Bordsteine|il cordolo/cordoli|o lancil/lancis|縁石|路缘石|ขอบทาง
 DECKSLAB|slab/slabs|la losa/losas|la llosa/lloses|la dalle/dalles|die Platte/Platten|la soletta/solette|a laje/lajes|床版|板|แผ่นพื้น
