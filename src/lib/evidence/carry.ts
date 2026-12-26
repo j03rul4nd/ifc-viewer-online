@@ -54,6 +54,9 @@ export function carried(c: Carry, on: { ids: readonly string[]; floorOf: (p: Pro
     if (r.kind === 'connector') {
       const v = valueOf(r as Row<'connector'>); if (!v || v.off || !v.stops?.some((s) => here(s.level)) || !before(r, 'stops')) continue
       out.rows.push({ id: r.id, kind: 'connector', set: { stops: v.stops.map((s) => (here(s.level) ? { ...s, ...c.move(s) } : s)) } }); out.n.joins++
+    } else if (r.kind === 'axis') {
+      const v = valueOf(r as Row<'axis'>); if (!v || v.off || !v.path || !here(v.level) || !before(r, 'path')) continue
+      out.rows.push({ id: r.id, kind: 'axis', set: { path: v.path.map(([x, y]) => { const q = c.move({ x, y }); return [q.x, q.y] }) } })
     } else if (r.kind === 'route') {
       const v = valueOf(r as Row<'route'>); if (!v || v.off || !v.legs?.some((g) => here(g.level)) || !before(r, 'legs')) continue
       const first = v.legs.find((g) => g.level), legs = v.legs.map((g): Leg => (here(g.level) ? { ...g, path: g.path.map(([x, y]) => { const q = c.move({ x, y }); return [q.x, q.y] }) } : g))

@@ -24,3 +24,9 @@ it('a place that could not be looked for is not kept as if there were none', asy
   workers({ 'evidence-plan': PLAN }); net(false); expect(typeof await siteModelOf('d', file)).toBe('object'); expect(kept.keep).not.toHaveBeenCalled()
   net(true); await siteModelOf('d', file); expect(kept.keep).toHaveBeenCalledTimes(1)
 })
+it('a bridge kept before its joints had a word is read again while its file is here, once; a building is not', async () => {
+  workers({ 'evidence-plan': PLAN }); net(true)
+  const bridge = { v: 1, fit: {}, storeys: [{}], plans: [{ each: true }], rooms: [], geo: null }; kept.had = bridge
+  expect(await siteModelOf('d', async () => null)).toBe(bridge); expect(await siteModelOf('d', file)).toMatchObject({ kinds: true }); expect(kept.keep).toHaveBeenCalledTimes(1)
+  kept.had = { ...bridge, kinds: true }; expect(await siteModelOf('d', file)).toBe(kept.had); kept.had = { ...bridge, plans: [{}] }; expect(await siteModelOf('d', file)).toBe(kept.had)
+})

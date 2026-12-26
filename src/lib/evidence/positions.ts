@@ -52,7 +52,7 @@ export function placedModel(m: SiteModel, p: Placing | null): SiteModel {
   const c = Math.cos((p.turnDeg * Math.PI) / 180), s = Math.sin((p.turnDeg * Math.PI) / 180), ring = (r: readonly number[]): number[] => { const out: number[] = []; for (let i = 0; i < r.length; i += 2) out.push(...placed(p, r[i], r[i + 1])); return out }
   const plan = (q: Plan): Plan => { const lines = new Float32Array(q.lines.length); for (let i = 0; i < lines.length; i += 2) { lines[i] = q.lines[i] * c - q.lines[i + 1] * s; lines[i + 1] = q.lines[i] * s + q.lines[i + 1] * c } return { ...q, storey: { ...q.storey, z: q.storey.z + p.dz }, origin: placed(p, q.origin[0], q.origin[1]), lines } }
   // Its place on the map is of the file as it was written: another one gives it.
-  return { ...m, storeys: m.storeys.map((x) => ({ ...x, z: x.z + p.dz })), plans: m.plans.map((q) => q && plan(q)), rooms: m.rooms.map((r) => ({ ...r, ring: ring(r.ring) })), geo: null, ...(m.fit ? { fit: placedFacts(m.fit, p) } : {}) }
+  return { ...m, storeys: m.storeys.map((x) => ({ ...x, z: x.z + p.dz })), plans: m.plans.map((q) => q && plan(q)), rooms: m.rooms.map((r) => ({ ...r, ring: ring(r.ring) })), geo: null, ...(m.fit ? { fit: placedFacts(m.fit, p) } : {}), ...(m.axes ? { axes: { ...m.axes, read: m.axes.read.map((x) => ({ ...x, axis: { ...x.axis, path: x.axis.path.map(([u, v, z]) => [...placed(p, u, v), z === null ? null : z + p.dz] as const) } })) } } : {}) }
 }
 
 /** The world of a model that is moved: its file says where it is with its own numbers, before the correction. */

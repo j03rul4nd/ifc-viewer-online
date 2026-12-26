@@ -63,6 +63,7 @@ async function picture(b: Blob, svg: boolean): Promise<{ url: string; tall: numb
 
 async function read(b: Blob, name: string, page: number): Promise<Paper | NoPaper> {
   const head = new TextDecoder('latin1').decode(await b.slice(0, 1024).arrayBuffer()), svg = /<svg[\s>]/i.test(head) || (/^\s*(<\?xml|<!--|<!DOCTYPE svg)/i.test(head) && /\.svg$/i.test(name))
+  // The first byte of a PNG is not read as it is written: `latin1` is Windows-1252 for a browser, and there 0x89 is ‰.
   try {
     if (head.startsWith('%PDF-')) {
       // The file has no fault: it is what opens it that did not come.
@@ -70,7 +71,7 @@ async function read(b: Blob, name: string, page: number): Promise<Paper | NoPape
       const bytes = new Uint8Array(await b.arrayBuffer()), p = await renderPdfPage(bytes, page), v = await readPdfVectors(bytes, page).catch(() => null), segs = v ? segmentsOf(v.entities) : []
       return { url: p.url, ink: true, tall: p.height / p.width, pages: p.pageCount, lines: segs.length > MOST_LINES ? new Float32Array(0) : flat(segs, 0, p.height, p.width), mm: p.width * MM_PER_POINT, metres: null }
     }
-    if (svg || /^(\x89PNG|\xff\xd8\xff|RIFF....WEBP)/s.test(head)) return { ...await picture(b, svg), ink: svg, pages: 1, mm: null, metres: null }
+    if (svg || /^(.PNG\r\n|\xff\xd8\xff|RIFF....WEBP)/s.test(head)) return { ...await picture(b, svg), ink: svg, pages: 1, mm: null, metres: null }
     const { input } = await importDrawingFile(new File([b], name)), segs = segmentsOf(input.entities)
     if (!segs.length) return 'not-one'
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity

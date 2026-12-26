@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { betterPlace, layPairs, paperScale, pressAt, tune, type Pair } from './place'
+import { betterPlace, layPairs, oddOfThree, paperScale, pressAt, tune, type Pair } from './place'
 
 /** The truth, written apart: an A1 sheet (841 mm) at 1:`n`, turned `deg` against the clock, its corner at (X, Y). */
 const sheet = (n: number, deg: number, X: number, Y: number) => { const m = (0.841 * n), a = (deg * Math.PI) / 180; return (u: number, v: number, dx = 0, dy = 0): Pair => ({ from: { x: u, y: v }, to: { x: X + m * (u * Math.cos(a) - v * Math.sin(a)) + dx, y: Y + m * (u * Math.sin(a) + v * Math.cos(a)) + dy } }) }
@@ -110,5 +110,18 @@ describe('the right points on the wrong columns', () => {
     const same = [0, 7, 14, 21].flatMap((x) => [0, 6].map((y) => ({ x, y }))), twin = same.flatMap((c) => box(c.x, c.y, 0.25)).flatMap((_, i, l) => (i % 2 ? [] : [on(l[i], l[i + 1])])).flatMap((p) => [p.x, p.y]); expect(betterPlace([{ from: on(0, 0), to: { x: O[0] + 21, y: O[1] + 6 } }, { from: on(21, 6), to: { x: O[0], y: O[1] } }], twin, { lines: same.flatMap((c) => box(c.x, c.y, 0.25)), origin: O })).toBeNull()
   })
   it('another building offers no place', () => { const other = [2, 9, 13, 22, 27, 40].flatMap((x, i) => [1 + i, 8 + i * 1.3].map((y) => ({ x: x + i * 0.37, y }))); expect(betterPlace([pair(0, 0, 0, 0), pair(7, 2, 7, 2)], sheet, floorOf(other))).toBeNull() })
+  it('a platform with rows of columns that repeat: one bay aside agrees to the millimetre, and it is found', () => {
+    const rows = Array.from({ length: 8 }, (_, i) => [0, 4, 9.2].map((y) => ({ x: i * 7, y }))).flat(), more = [...rows, { x: -7, y: 0 }, { x: -7, y: 4 }, { x: -7, y: 9.2 }], paper = rows.flatMap((c) => box(c.x, c.y, 0.25)).flatMap((_, i, l) => (i % 2 ? [] : [on(l[i], l[i + 1])])).flatMap((p) => [p.x, p.y])
+    const go = (x: number, y: number, dx = 0): Pair => ({ from: on(x, y), to: { x: O[0] + x + dx, y: O[1] + y } }), far = (p: Pair[]): number => Math.max(...p.map((q) => Math.hypot(q.from.x * W - 15 - q.to.x + O[0], q.from.y * W + 30 - q.to.y + O[1])))
+    const b = betterPlace([go(0, 0, 7), go(21, 9.2, 7), go(35, 0, 7)], paper, floorOf(rows))!; expect(b.alike).toBeUndefined(); expect(b.moved).toBeCloseTo(7, 1); expect(far(b.pairs)).toBeLessThan(0.02)
+    expect(betterPlace([go(0, 0), go(21, 9.2)], paper, floorOf(rows))).toBeNull()
+    // With one more row on the floor, both places are as good: nobody but who presses knows.
+    expect(betterPlace([go(0, 0), go(21, 9.2)], paper, floorOf(more))?.alike).toBe(true)
+  })
+  it('of three points, the drawing says which one is wrong, and not the one with the most metres', () => {
+    const wrong = [pair(0, 0, 0, 0), pair(3, 2, 3, 2, 3.4), pair(6, 0, 6, 0)], off3 = layPairs(wrong)!.off!; expect(off3[1]).toBeLessThan(Math.max(...off3))
+    expect(oddOfThree(wrong, sheet, floorOf(columns))).toBe(1); expect(oddOfThree([wrong[1], wrong[0], wrong[2]], sheet, floorOf(columns))).toBe(0)
+    expect(oddOfThree([pair(0, 0, 0, 0), pair(3, 2, 3, 2), pair(6, 0, 6, 0)], sheet, floorOf(columns))).toBeNull(); expect(oddOfThree(wrong, [], floorOf(columns))).toBeNull()
+  })
   it('is quick with a big sheet', () => { const big = Array.from({ length: 40_000 }, (_, i) => ((i * 7919) % 10_007) / 10_007 * (i % 2 ? -0.7 : 1)), t = performance.now(); betterPlace([pair(0, 0, 7, 2), pair(7, 2, 0, 0)], big, { lines: big.map((v) => v * W), origin: O }); expect(performance.now() - t).toBeLessThan(8000) })
 })

@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import { copyToGive } from '../../../../lib/evidence/share'
 import type { Camera } from '../../../../lib/evidence/beside'
 import { downloadFile, prefersShareSheet, shareOrDownload } from '../../../../lib/share-file'
-import { newIssue, people, type Issue, type SiteSpot } from '../../../../lib/workspace/issues/model'
+import { isOpen, newIssue, patchIssue, people, type Issue, type SiteSpot } from '../../../../lib/workspace/issues/model'
 import { changeIssues, useIssues } from '../../../../lib/workspace/issues/store'
 import type { Project } from '../../../../lib/workspace/projects/model'
 import { Field, inputClass, Primary, Quiet } from '../../ui'
@@ -21,12 +21,12 @@ import { useS } from './strings'
 const tap = '!h-[44px] sm:!h-[38px]'
 const asUrl = (b: Blob): Promise<string> => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(r.error); r.readAsDataURL(b) })
 
-export interface Seen { /** The photo as it is seen now. */ picture: () => Promise<Blob | null>; spot: SiteSpot; /** "Vestíbulo · Vestíbulo de pago · 12 nov, 00:26". */ where: string; /** Where it was taken from, when the model is where the photo thinks. */ camera: Camera | null }
+export interface Seen { /** The photo as it is seen now. */ picture: () => Promise<Blob | null>; spot: SiteSpot; /** "Vestíbulo · Vestíbulo de pago · 12 nov, 00:26". */ where: string; /** What was already written of it: nobody writes it twice. */ title?: string; /** The piece it shows. */ element?: { g: string; n?: string }; /** Where it was taken from, when the model is where the photo thinks. */ camera: Camera | null }
 
 export default function SiteIssue({ project, seen, onClose }: { project: Project; seen: Seen; onClose: () => void }) {
   const { t } = useS(), tt = useTeamTx(), j = useJ(), all = useIssues() ?? [], [me, setMe] = usePerson(), [asked] = useState(!me)
   const [got] = useState(seen), [raw, setRaw] = useState<{ blob: Blob; url: string; shape: number } | null | 'none'>(null), [boxes, setBoxes] = useState<Box[]>([]), [pointing, setPointing] = useState(true)
-  const [title, setTitle] = useState(''), [who, setWho] = useState(''), [due, setDue] = useState(''), [busy, setBusy] = useState(false), [failed, setFailed] = useState(false), [made, setMade] = useState<{ issue: Issue; blob: Blob | null } | null>(null)
+  const [title, setTitle] = useState((seen.title ?? '').slice(0, 200)), [who, setWho] = useState(''), [due, setDue] = useState(''), [busy, setBusy] = useState(false), [failed, setFailed] = useState(false), [made, setMade] = useState<{ issue: Issue; blob: Blob | null } | null>(null)
   useEffect(() => {
     let live = true, url = ''
     void got.picture().then(async (blob) => {
@@ -44,7 +44,7 @@ export default function SiteIssue({ project, seen, onClose }: { project: Project
     const view = crypto.randomUUID(), c = got.camera, aim = c && c.target.map((v, k) => v - c.eye[k]), far = aim ? Math.hypot(...aim) || 1 : 1
     let issue: Issue | null = null
     const ok = (!blob || !!picture) && await changeIssues((l, next) => {
-      issue = newIssue({ title, description: got.where, assignee: who, due: due || null, projectId: project.id, site: { ...got.spot, view } }, next(), me)
+      issue = newIssue({ title, description: got.where, assignee: who, due: due || null, projectId: project.id, site: { ...got.spot, view }, ...(got.element ? { elements: [got.element] } : {}) }, next(), me)
       if (issue && (picture || c)) issue = { ...issue, viewpoints: [{ guid: view, ...(c && aim ? { cameraPosition: { x: c.eye[0], y: c.eye[1], z: c.eye[2] }, cameraDirection: { x: aim[0] / far, y: aim[1] / far, z: aim[2] / far }, cameraUp: { x: 0, y: 1, z: 0 }, fieldOfView: c.field } : {}) }] }
       return { issues: issue ? [...l, issue] : l, ...(picture ? { pictures: { [view]: picture } } : {}) }
     })
@@ -91,4 +91,10 @@ export function IssuesOf({ proofs = [], projectId, about }: { proofs?: readonly 
   const { t } = useS(), tt = useTeamTx(), l = (useIssues() ?? []).filter((i) => i.projectId === projectId && (about ? about(i) : !!i.site && proofs.includes(i.site.proof)))
   if (!l.length) return null
   return <ul data-testid="site-issues" className="mt-3 m-0 p-0 list-none max-w-[720px]">{l.map((i) => <li key={i.guid}><button type="button" onClick={() => goToIssue(i.n)} className="min-h-[44px] sm:min-h-[30px] text-left text-[14.5px] rounded-[5px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] [overflow-wrap:anywhere]"><span className="text-[var(--accent-text)]">{t('Issue #{{n}}', { n: i.n })}</span> · {i.title}<span className="text-[var(--text-dim)]"> · {[statusText(tt, i.status), i.assignee].filter(Boolean).join(' · ')}</span></button></li>)}</ul>
+}
+
+/** What was mended in the report may still be somebody's work in the list of issues: both are closed from here. */
+export function CloseIssues({ proofs, projectId }: { proofs: readonly string[]; projectId: string }) {
+  const { t } = useS(), [me] = usePerson(), l = (useIssues() ?? []).filter((i) => i.projectId === projectId && !!i.site && proofs.includes(i.site.proof) && isOpen(i))
+  return <>{l.map((i) => <button key={i.guid} type="button" onClick={() => void changeIssues((all) => ({ issues: all.map((x) => (x.guid === i.guid ? patchIssue(x, { status: 'closed' }, me) : x)) }))} className="min-h-[44px] sm:min-h-[24px] text-[var(--accent-text)] hover:underline rounded-[5px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]">{t('Close issue #{{n}} too', { n: i.n })}</button>)}</>
 }
