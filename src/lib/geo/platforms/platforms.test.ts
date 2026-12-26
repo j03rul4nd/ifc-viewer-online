@@ -11,7 +11,7 @@ import { drawFront, frontsOf } from './station-front'
 import { drawRoofCell, roofCells, stationRoofs } from './station-roof'
 import { platformLayerSteps } from './platform-layer'
 import { runToEnd } from '../steps'
-import { OVER_WIRE_M, piersUnder } from './over-tracks'
+import { drawBand, OVER_WIRE_M, piersUnder } from './over-tracks'
 
 const LAT = 35.66, LON = 139.7, KX = 111_320 * Math.cos((LAT * Math.PI) / 180)
 const local = (p: { lat: number; lon: number }): { x: number; y: number } => ({ x: (p.lon - LON) * KX, y: (p.lat - LAT) * 111_132 })
@@ -237,5 +237,18 @@ describe('stairs mapped on a platform', () => {
     expect(Math.max(...s.pos.filter((_, i) => i % 3 === 2))).toBeGreaterThan(p.at[0].z + p.halls![0].clearM - 0.1)
     expect(at().stairs).toHaveLength(0)
     expect(at(steps(6, 60, 72, { level: '-3', tunnel: 'yes' })).stairs).toHaveLength(0)
+  })
+})
+
+describe('the glass of a concourse', () => {
+  it('stands a hand out of its long walls, and looks out', () => {
+    for (const ring of [[[0, 0], [60, 0], [60, 40], [0, 40]], [[0, 40], [60, 40], [60, 0], [0, 0]]].map((r) => r.map(([x, y]) => ({ x, y })))) {
+      const s = new PlatformSoup()
+      drawBand(ring, 10, 10.7, s, s)
+      for (const f of faces(s)) if (f.kind === KIND.glass) { const c = [0, 1].map((k) => (f.p[0][k] + f.p[1][k] + f.p[2][k]) / 3); expect((c[0] - 30) * f.n[0] + (c[1] - 20) * f.n[1]).toBeGreaterThan(0) }
+      expect(Math.min(...s.pos.filter((_, i) => i % 3 === 0))).toBeGreaterThan(-0.2)
+    }
+    const low = new PlatformSoup(); drawBand([{ x: 0, y: 0 }, { x: 60, y: 0 }, { x: 60, y: 40 }], 10, 4, low, low)
+    expect(low.triangles).toBe(0)
   })
 })

@@ -13,6 +13,8 @@
 import { outlineRemainder } from '../building-parts'
 import type { LatLonPoint, OsmFeature } from '../osm-features'
 import { planOf } from '../station-platforms'
+import type { P3, RGB } from '../street-solids'
+import { KIND, type PlatformSoup } from './platform-material'
 
 type V = { x: number; y: number }
 
@@ -122,4 +124,31 @@ export function piersUnder(features: ReadonlyArray<OsmFeature>, toLocal: (p: Lat
     }
   }
   return out.slice(0, 400)
+}
+
+const SPANDREL: RGB = [0.30, 0.305, 0.305], MULLION: RGB = [0.16, 0.17, 0.18], PANE: RGB = [0.055, 0.07, 0.078]
+/** The floor people cross on: a band of glass along every long side, `z` its foot. As much an estimate as the windows it stands before. */
+export function drawBand(ring: ReadonlyArray<V>, z: number, wallM: number, out: PlatformSoup, fine: PlatformSoup): void {
+  if (wallM < 5.6) return
+  const turn = ring.reduce((s, p, i) => { const q = ring[(i + 1) % ring.length]; return s + p.x * q.y - q.x * p.y }, 0) > 0 ? 1 : -1, SILL = 1.15, TOP = 4.35, HEAD = 5
+  ring.forEach((p, i) => {
+    const q = ring[(i + 1) % ring.length], l = Math.hypot(q.x - p.x, q.y - p.y)
+    if (l < 12) return
+    const ux = (q.x - p.x) / l, uy = (q.y - p.y) / l, nx = uy * turn, ny = -ux * turn
+    const P = (s: number, d: number, h: number): P3 => [p.x + ux * s + nx * d, p.y + uy * s + ny * d, z + h]
+    const face = (to: PlatformSoup, s0: number, s1: number, d0: number, d1: number, h0: number, h1: number, tone: RGB, kind: typeof KIND[keyof typeof KIND]): void => {
+      const c = [P(s0, d0, h0), P(s1, d0, h0), P(s1, d1, h1), P(s0, d1, h1)] as const, uv = [[s0, h0], [s1, h0], [s1, h1], [s0, h1]] as const
+      if (turn > 0) to.quad(c[0], c[1], c[2], c[3], tone, kind, uv); else to.quad(c[1], c[0], c[3], c[2], tone, kind, [uv[1], uv[0], uv[3], uv[2]])
+    }
+    const box = (to: PlatformSoup, s0: number, s1: number, d: number, h0: number, h1: number, tone: RGB, kind: typeof KIND[keyof typeof KIND], ends = false): void => {
+      face(to, s0, s1, d, d, h0, h1, tone, kind); face(to, s0, s1, d, 0, h1, h1, tone, kind); face(to, s0, s1, 0, d, h0, h0, tone, kind)
+      if (!ends) return
+      for (const [s, k] of [[s0, -1], [s1, 1]] as const) { const a = P(s, 0, h0), b = P(s, d, h0), c = P(s, d, h1), e = P(s, 0, h1); if ((k > 0) === (turn > 0)) to.quad(b, a, e, c, tone, kind); else to.quad(a, b, c, e, tone, kind) }
+    }
+    const a = 0.5, b = l - 0.5, n = Math.max(1, Math.round((b - a) / 1.8))
+    box(out, a, b, 0.16, 0, SILL, SPANDREL, KIND.wall, true); box(out, a, b, 0.16, TOP, HEAD, SPANDREL, KIND.wall, true)
+    face(out, a, b, 0.07, 0.07, SILL, TOP, PANE, KIND.glass)
+    for (let k = 0; k <= n; k++) { const s = a + ((b - a) * k) / n; box(k % 4 ? fine : out, s - 0.035, s + 0.035, 0.15, SILL, TOP, MULLION, KIND.steel, true) }
+    box(fine, a, b, 0.13, 3.35, 3.42, MULLION, KIND.steel)
+  })
 }

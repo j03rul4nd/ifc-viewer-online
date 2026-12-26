@@ -38,7 +38,7 @@ export function platformThings(fits: ReadonlyArray<Fit>, thin: THREE.Object3D | 
     const most = Math.min(all, REACH[slot].most), mesh = new THREE.InstancedMesh(g, material, most), cover = new THREE.InstancedBufferAttribute(new Float32Array(most), 1)
     g.setAttribute('aCover', cover); cover.setUsage(THREE.DynamicDrawUsage)
     mesh.name = `osm-platform-${slot}${fine ? '' : '-far'}`; mesh.count = 0; mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.raycast = () => {}
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.renderOrder = 5.05
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.renderOrder = 5.05; mesh.visible = false
     group.add(mesh)
     return { mesh, cover, most, n: 0 }
   }
@@ -62,7 +62,7 @@ export function platformThings(fits: ReadonlyArray<Fit>, thin: THREE.Object3D | 
       if (!to || to.n >= to.most) continue
       to.mesh.setMatrixAt(to.n, m.compose(p.set(f.x, f.y, f.z), q.setFromAxisAngle(up, f.yaw), one)); to.cover.setX(to.n, f.cover); to.n++
     }
-    for (const k of kinds.values()) for (const d of [k.fine, k.far]) if (d) { d.mesh.count = d.n; d.mesh.instanceMatrix.needsUpdate = true; d.cover.needsUpdate = true }
+    for (const k of kinds.values()) for (const d of [k.fine, k.far]) if (d) { d.mesh.count = d.n; d.mesh.visible = d.n > 0; d.mesh.instanceMatrix.needsUpdate = true; d.cover.needsUpdate = true }
   }
   watch.onBeforeRender = (_r, _s, camera) => {
     if (!(camera as THREE.PerspectiveCamera).isPerspectiveCamera && !(camera as THREE.OrthographicCamera).isOrthographicCamera) return

@@ -213,7 +213,7 @@ const LIGHT = /* glsl */ `
 export function platformMaterial(copies = false): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0, ...(copies ? { transparent: true } : {}) })
   m.name = copies ? 'osm-platform-things' : 'osm-platform'
-  m.customProgramCacheKey = () => `${m.name}-4`
+  m.customProgramCacheKey = () => `${m.name}-5`
   m.onBeforeCompile = (s) => {
     s.uniforms.uWindowGlow = FACADE_LOOK.uWindowGlow
     s.vertexShader = s.vertexShader
@@ -231,7 +231,9 @@ export function platformMaterial(copies = false): THREE.MeshStandardMaterial {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${LIGHT}`)
       // What the roof keeps off: the sky, not the sun, which has its shadows.
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-        reflectedLight.indirectDiffuse *= 1.0 - 0.42 * pCover; reflectedLight.indirectSpecular *= 1.0 - 0.65 * pCover;`)
+        reflectedLight.indirectDiffuse *= 1.0 - 0.42 * pCover;
+        // Steelwork hangs from the sheets it is in the shade of: no shadow map tells those apart.
+        if ( pKind == 5 || pKind == 13 ) { float pUnder = 1.0 - smoothstep( 0.45, 0.8, pCover ); reflectedLight.directDiffuse *= pUnder; reflectedLight.directSpecular *= pUnder; } reflectedLight.indirectSpecular *= 1.0 - 0.65 * pCover;`)
   }
   return m
 }

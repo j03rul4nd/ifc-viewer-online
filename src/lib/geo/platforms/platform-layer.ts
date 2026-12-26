@@ -10,6 +10,7 @@ import { bar, drawFloor, drawHall, drawOpen, drawPier, drawRoof } from './platfo
 import { planFit, type Fit, type SignAt } from './platform-fit'
 import { KIND, platformMaterial, PlatformSoup } from './platform-material'
 import type { PlatformStrip, StripAt } from './platform-strip'
+import { drawBand } from './over-tracks'
 import { drawStairs, type Openings } from './platform-stairs'
 import { createStairwellMaterial } from '../metro-entrance-mesh'
 import { geometryOf } from '../street-solids'
@@ -41,7 +42,7 @@ function drawSign(at: SignAt, p: PlatformStrip, out: PlatformSoup, plates: Plate
 }
 
 export function* platformLayerSteps(strips: ReadonlyArray<PlatformStrip>, piers: ReadonlyArray<{ x: number; y: number; yaw: number; lo: number; hi: number }> = [], fronts: ReadonlyArray<FrontAt & { z: number }> = [], roofs: ReadonlyArray<{ z: number; cells: ReadonlyArray<RoofCell> }> = [],
-  ceilings: ReadonlyArray<{ ring: ReadonlyArray<{ x: number; y: number }>; holes: ReadonlyArray<ReadonlyArray<{ x: number; y: number }>>; z: number }> = []): Steps<PlatformLayer | null> {
+  ceilings: ReadonlyArray<{ ring: ReadonlyArray<{ x: number; y: number }>; holes: ReadonlyArray<ReadonlyArray<{ x: number; y: number }>>; z: number; /** Of a station: how high its wall is. */ bandM?: number }> = []): Steps<PlatformLayer | null> {
   if (!strips.length && !piers.length && !fronts.length && !roofs.length) return null
   const floor = new PlatformSoup(), body = new PlatformSoup(), fine = new PlatformSoup(), plates = new Plates(), fits: Fit[] = [], ranges: PlatformLayer['ranges'] = [], holes: Openings = { pos: [], hole: [], dim: [], axis: [] }
   for (const p of strips) {
@@ -56,6 +57,7 @@ export function* platformLayerSteps(strips: ReadonlyArray<PlatformStrip>, piers:
   }
   for (const c of piers) drawPier(c.x, c.y, c.yaw, c.lo, c.hi, body)
   // The underside of what stands over the tracks: panels, in the light of the lamps under it.
+  for (const c of ceilings) if (c.bandM) drawBand(c.ring, c.z, c.bandM, body, fine)
   for (const c of ceilings) body.ceiling(c.ring, c.holes, c.z - 0.06, [0.36, 0.355, 0.335], KIND.wall, 0.8)
   for (const r of roofs) for (const c of r.cells) drawRoofCell(c, r.z, body, fine)
   for (const f of fronts) {
