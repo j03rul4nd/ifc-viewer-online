@@ -59,7 +59,7 @@ export function markYards(features: ReadonlyArray<OsmFeature>, elements: Readonl
   for (const f of features) {
     if (!f.ring || f.ring.length < 2) continue
     const s = f.style
-    if (f.kind === 'building') { if (!s.openCanopy) lay(f.ring.map(m)); if (s.housing) { const at = blocks.get(s.housing.slab); if (at) at.push(f); else blocks.set(s.housing.slab, [f]) } }
+    if (f.kind === 'building') { if (!s.openCanopy) lay(f.ring.map(m)); if (s.housing && s.housing.family !== 'mansion') { const at = blocks.get(s.housing.slab); if (at) at.push(f); else blocks.set(s.housing.slab, [f]) } }
     else if (f.kind === 'road' && f.vertical?.structure !== 'tunnel') {
       if (s.parking || s.court) { lay(f.ring.map(m)); continue }
       ;(s.roadClass === 'vehicular' ? cars : people).push(f.ring.map(m))

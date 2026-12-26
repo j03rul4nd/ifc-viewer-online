@@ -982,6 +982,13 @@
       "covered": "cubierto",
       "trench": "en trinchera"
     },
+    "drawnAs": {
+      "label": "Dibujado como",
+      "zakkyo": "Edificio estrecho, un negocio por planta",
+      "office": "Edificio de oficinas",
+      "flats": "Bloque de pisos",
+      "store": "Grandes almacenes"
+    },
     "basis": {
       "osm": "dato de OSM",
       "shape": "medido en el mapa",

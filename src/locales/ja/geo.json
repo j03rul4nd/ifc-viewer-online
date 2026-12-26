@@ -982,6 +982,13 @@
       "covered": "覆いあり",
       "trench": "掘割"
     },
+    "drawnAs": {
+      "label": "描画の型",
+      "zakkyo": "雑居ビル（各階に別の店舗）",
+      "office": "オフィスビル",
+      "flats": "マンション",
+      "store": "百貨店"
+    },
     "basis": {
       "osm": "OSM に記載",
       "shape": "地図上で計測",

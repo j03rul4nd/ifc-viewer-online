@@ -982,6 +982,13 @@
       "covered": "covered",
       "trench": "in a cutting"
     },
+    "drawnAs": {
+      "label": "Drawn as",
+      "zakkyo": "Narrow building, a business on each floor",
+      "office": "Office building",
+      "flats": "Block of flats",
+      "store": "Department store"
+    },
     "basis": {
       "osm": "mapped in OSM",
       "shape": "measured on the map",

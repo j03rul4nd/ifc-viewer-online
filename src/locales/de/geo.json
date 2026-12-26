@@ -982,6 +982,13 @@
       "covered": "überdeckt",
       "trench": "im Einschnitt"
     },
+    "drawnAs": {
+      "label": "Gezeichnet als",
+      "zakkyo": "Schmales Haus, ein Geschäft je Etage",
+      "office": "Bürogebäude",
+      "flats": "Wohnblock",
+      "store": "Kaufhaus"
+    },
     "basis": {
       "osm": "in OSM eingetragen",
       "shape": "auf der Karte gemessen",

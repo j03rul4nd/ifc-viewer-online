@@ -13,13 +13,15 @@ const REACH_M = 34
 
 /** Lines in metres; answers the way to the nearest one, or null. */
 export function streetFinder(lines: Iterable<ReadonlyArray<{ x: number; y: number }>>): StreetFinder {
-  const grid = new Map<string, number[]>()
+  // One number a cell: asked twenty-five times a wall, names made of text were a tenth of the building work.
+  const cell = (gx: number, gy: number): number => gx * 2_000_003 + gy
+  const grid = new Map<number, number[]>()
   const seg: number[] = []
   for (const line of lines) for (let i = 0; i + 1 < line.length; i++) {
     const a = line[i], b = line[i + 1], l = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(l / CELL_M))
     for (let k = 0; k < n; k++) {
       const x0 = a.x + ((b.x - a.x) * k) / n, y0 = a.y + ((b.y - a.y) * k) / n, x1 = a.x + ((b.x - a.x) * (k + 1)) / n, y1 = a.y + ((b.y - a.y) * (k + 1)) / n
-      const key = `${Math.floor((x0 + x1) / 2 / CELL_M)},${Math.floor((y0 + y1) / 2 / CELL_M)}`
+      const key = cell(Math.floor((x0 + x1) / 2 / CELL_M), Math.floor((y0 + y1) / 2 / CELL_M))
       const at = grid.get(key)
       if (at) at.push(seg.length); else grid.set(key, [seg.length])
       seg.push(x0, y0, x1, y1)
@@ -28,7 +30,7 @@ export function streetFinder(lines: Iterable<ReadonlyArray<{ x: number; y: numbe
   return (x, y) => {
     let best: StreetHit | null = null
     const cx = Math.floor(x / CELL_M), cy = Math.floor(y / CELL_M)
-    for (let gx = cx - 2; gx <= cx + 2; gx++) for (let gy = cy - 2; gy <= cy + 2; gy++) for (const i of grid.get(`${gx},${gy}`) ?? []) {
+    for (let gx = cx - 2; gx <= cx + 2; gx++) for (let gy = cy - 2; gy <= cy + 2; gy++) for (const i of grid.get(cell(gx, gy)) ?? []) {
       const ax = seg[i], ay = seg[i + 1], ex = seg[i + 2] - ax, ey = seg[i + 3] - ay, l2 = ex * ex + ey * ey
       const t = l2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / l2)) : 0
       const dx = ax + ex * t - x, dy = ay + ey * t - y, d = Math.hypot(dx, dy)

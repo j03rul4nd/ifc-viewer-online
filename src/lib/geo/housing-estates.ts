@@ -17,7 +17,7 @@ import { houseCountry } from './house-families'
 import { streetFinder, type StreetFinder } from './house-streets'
 import type { LatLonPoint, OsmFeature } from './osm-features'
 
-export type HousingFamily = 'bloc-es' | 'danchi' | 'platte' | 'zeile' | 'siedlung' | 'blockrand' | 'reihe'
+export type HousingFamily = 'bloc-es' | 'danchi' | /** The block of flats of a Japanese street (mall-kinds, streetForm). */ 'mansion' | 'platte' | 'zeile' | 'siedlung' | 'blockrand' | 'reihe'
 
 export interface HousingStyle {
   family: HousingFamily
@@ -69,7 +69,7 @@ export function housingCulture(lat: number, lon: number): HousingCulture | null 
 }
 
 /** Metres between two stairs of one slab. */
-export const STAIR_M: Record<HousingFamily, number> = { 'bloc-es': 16, danchi: 42, platte: 14.4, zeile: 16.5, siedlung: 14, blockrand: 60, reihe: 6 }
+export const STAIR_M: Record<HousingFamily, number> = { 'bloc-es': 16, danchi: 42, mansion: 60, platte: 14.4, zeile: 16.5, siedlung: 14, blockrand: 60, reihe: 6 }
 
 export interface PlanBox { u: P; long: number; deep: number; c: P; area: number }
 /** The narrowest box round some points, along one of the given directions. */

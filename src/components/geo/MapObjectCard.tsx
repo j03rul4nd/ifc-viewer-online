@@ -31,11 +31,12 @@ export function formatFact(f: Pick<ObjectFact, 'value' | 'unit' | 'basis'>, lang
   return `${rough ? '≈ ' : ''}${n}${unit}`
 }
 
-export function factsAsText(s: ObjectSelection, say: { type: string; fact: (f: ObjectFact) => string; basis: (f: ObjectFact) => string; gap: string[]; guess?: string }, lang: string): string {
+export function factsAsText(s: ObjectSelection, say: { type: string; fact: (f: ObjectFact) => string; basis: (f: ObjectFact) => string; drawn?: string; gap: string[]; guess?: string }, lang: string): string {
   const { info } = s
   return [
     info.name ? `${info.name} (${say.type})` : say.type,
     ...info.facts.map((f) => `${say.fact(f)}: ${formatFact(f, lang)} (${say.basis(f)})`),
+    ...(say.drawn ? [say.drawn] : []),
     ...(say.guess ? [say.guess] : []),
     ...say.gap,
     info.url ? `${info.url}\n© OpenStreetMap contributors` : info.source,
@@ -108,6 +109,7 @@ export function MapObjectBody({ selection, viewerApiRef, canEdit, onClose }: {
 
   const type = t(typeKey(info.type))
   const basisOf = (f: ObjectFact): string => (f.basis === 'dataset' ? f.source ?? info.source : t(`object.basis.${f.basis}`))
+  const drawn = info.drawnAs ? { label: t('object.drawnAs.label'), value: t(`object.drawnAs.${info.drawnAs}`), basis: t('object.basis.typical') } : null
   const factOf = (f: ObjectFact): string => (f.to && (f.key === 'clearance' || f.key === 'headroom') ? t(`object.factTo.${f.key}`, { name: f.to }) : t(`object.fact.${f.key}`))
   const lang = i18n.language
   const metres = (m: number, basis: ModelGap['basis'] = 'shape'): string => formatFact({ value: Math.abs(m), unit: 'm', basis }, lang)
@@ -124,7 +126,7 @@ export function MapObjectBody({ selection, viewerApiRef, canEdit, onClose }: {
   }
   const other = (entry: StackEntry): void => { void withObjects((o) => { void o.select(entry.id).then((s) => { if (s) useMapObjectStore.getState().set(s, true) }) }) }
   const copy = (): void => {
-    const text = factsAsText(selection, { type, fact: factOf, basis: basisOf, gap: gapLines.map((g) => `${g.label}: ${g.value}`), guess: info.guess && t(`object.guess.${info.guess}`) }, lang)
+    const text = factsAsText(selection, { type, fact: factOf, basis: basisOf, drawn: drawn ? `${drawn.label}: ${drawn.value} (${drawn.basis})` : undefined, gap: gapLines.map((g) => `${g.label}: ${g.value}`), guess: info.guess && t(`object.guess.${info.guess}`) }, lang)
     void navigator.clipboard?.writeText(text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) }).catch(() => { /* clipboard blocked: the card still says it */ })
   }
   const save = (radiusM: number): void => {
@@ -158,6 +160,7 @@ export function MapObjectBody({ selection, viewerApiRef, canEdit, onClose }: {
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-1.5">
         <dl className={FACTS}>
           {info.facts.map((f) => <FactRow key={f.key} label={factOf(f)} value={formatFact(f, lang)} basis={basisOf(f)} rough={isEstimate(f.basis)} />)}
+          {drawn && <FactRow label={drawn.label} value={drawn.value} basis={drawn.basis} rough />}
         </dl>
         {info.guess && <p className="mt-1 text-[10.5px] max-md:text-[12px] text-[var(--text-dim)] leading-snug" data-testid="map-object-guess">{t(`object.guess.${info.guess}`)}</p>}
 

@@ -982,6 +982,13 @@
       "covered": "cobert",
       "trench": "en trinxera"
     },
+    "drawnAs": {
+      "label": "Dibuixat com",
+      "zakkyo": "Edifici estret, un negoci per planta",
+      "office": "Edifici d'oficines",
+      "flats": "Bloc de pisos",
+      "store": "Grans magatzems"
+    },
     "basis": {
       "osm": "dada d’OSM",
       "shape": "mesurat al mapa",

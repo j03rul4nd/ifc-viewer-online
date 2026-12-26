@@ -250,6 +250,7 @@ describe('the words', () => {
     const { object } = words as unknown as typeof en
     for (const t of OBJECT_TYPES) expect((object.type as Record<string, string>)[t], t).toBeTruthy()
     for (const b of bases) expect((object.basis as Record<string, string>)[b], b).toBeTruthy()
+    for (const d of ['label', 'zakkyo', 'office', 'flats', 'store']) expect((object.drawnAs as Record<string, string>)[d], d).toBeTruthy()
   })
   it('names the parts of a temple, not just a building', () => {
     const part = (style: object): string => typeOf({ id: 'w1', kind: 'building', label: 'Temple', style } as never)
@@ -263,6 +264,16 @@ describe('the words', () => {
   it('has a word for everything that is parsed', () => {
     for (const f of invented.features) expect(OBJECT_TYPES).toContain(typeOf(f))
   })
+})
+
+it('says what a front was drawn as only where a type was chosen for it', () => {
+  expect(says('w4').drawnAs).toBeUndefined()
+  const f = invented.features[at('w4')], style = f.style
+  f.style = { ...style, street: { form: 'zakkyo', faces: [] } }
+  expect(says('w4').drawnAs).toBe('zakkyo')
+  f.style = { ...style, store: { kind: 'block', seed: 1, faces: [] } }
+  expect(says('w4').drawnAs).toBe('store')
+  f.style = style
 })
 
 it('finds what is around a point', () => {

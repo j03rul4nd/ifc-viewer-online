@@ -14,6 +14,7 @@
 import { insetRing, mainAxis, type P2, type RGB } from './building-soup'
 import { within } from './parking-bays'
 import { SkinSoup, type Skin, type WindowSkin } from './skin-soup'
+import { storeFlank } from './store-flank'
 
 export interface BlockShape {
   /** Counter-clockwise. */
@@ -151,6 +152,10 @@ export function mallBlock(m: BlockShape): SkinSoup {
     const corner = tower(out, m, edges, G, top, lead, way === 2 || way === 4 ? clads : { kind: 'fins', tone: PALE, p: 0.6, q: 0.22, seed: s + 3 }, light)
     fronts.slice(0, 3).forEach((e, i) => dress(out, m, e, i, { G, top, lead, light, clad, corner, way }))
   }
+  if (!m.raised) edges.forEach((e, i) => {
+    if (e.front || e.blocked) return
+    storeFlank(out, { a: e.a, b: e.b, street: e.street, groundM: G, deckM: podium || m.deckM, topM: top, outM: Math.max(0, ...zones.slice(1).filter((z) => z.z0 < top).map((z) => z.out)), storeyM: STORE_STOREY_M, tone: quiet.tone, sign: SIGN_TONES[Math.floor(dice(s, 60 + i) * SIGN_TONES.length)], seed: s + i * 41, fine: m.fine })
+  })
   if (m.roof && !podium) rooftop(out, m, s)
   else if (m.roof) plant(out, m, s, 2)
   out.pad()

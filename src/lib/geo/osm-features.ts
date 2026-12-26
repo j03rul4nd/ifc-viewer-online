@@ -55,6 +55,7 @@ import { isMoat, moatBridges } from './moat-level'
 import { roundRings } from './ring-round'
 import { markBuildingKinds } from './building-kinds'
 import { markStores, type StoreStyle } from './mall-kinds'
+import type { StreetStyle } from './street-forms'
 import { markSacred } from './japanese-precincts'
 import type { SacredStyle } from './japanese-halls'
 import { markChinese } from './chinese-kinds'
@@ -351,6 +352,8 @@ export interface FeatureStyle {
   yard?: YardStyle
   /** A shopping centre or a department store, or a building of one: see mall-form. */
   mall?: boolean
+  /** What an ordinary building of an East Asian city is, and which of its walls look at a street: see street-forms. An estimate. */
+  street?: StreetStyle
   /** A tall store in a street, or a narrow building of shops with its signs: see mall-kinds. */
   store?: StoreStyle
   /** A building of a shrine or a temple in Japan, or a gateway or lantern of one: see japanese-halls. */
@@ -2666,7 +2669,7 @@ export function parseOsmFeatures(
   stampDerived(temples, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
   standing.push(...temples)
   // After the two above: a temple hall, a stone office or a lane row is no store.
-  markStores(standing)
+  markStores(standing, elements)
   seatRamps(standing)
   standSigns(standing)
   standing.push(...loadingDocks(standing, elements))

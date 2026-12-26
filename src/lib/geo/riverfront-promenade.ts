@@ -158,7 +158,11 @@ export function unionRings(
   // and a sliver of ground between them is the kind of gap that reads as a crack.
   close(grid, nx, ny)
   for (const r of exclude.map((e) => e.map((p) => ({ x: (p.lon - o.lon) * kLon, y: (p.lat - o.lat) * K_LAT })))) {
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    // Only the cells it can reach: each paved area used to be asked about the whole river bank.
+    let rx0 = Infinity, ry0 = Infinity, rx1 = -Infinity, ry1 = -Infinity
+    for (const p of r) { rx0 = Math.min(rx0, p.x); ry0 = Math.min(ry0, p.y); rx1 = Math.max(rx1, p.x); ry1 = Math.max(ry1, p.y) }
+    const i0 = Math.max(0, Math.floor((rx0 - x0) / c) - 1), i1 = Math.min(nx - 1, Math.ceil((rx1 - x0) / c)), j1 = Math.min(ny - 1, Math.ceil((ry1 - y0) / c))
+    for (let j = Math.max(0, Math.floor((ry0 - y0) / c) - 1); j <= j1; j++) for (let i = i0; i <= i1; i++) {
       if (grid[j * nx + i] && inLocalRing({ x: x0 + (i + 0.5) * c, y: y0 + (j + 0.5) * c }, r)) grid[j * nx + i] = 0
     }
   }

@@ -982,6 +982,13 @@
       "covered": "有顶盖",
       "trench": "路堑内"
     },
+    "drawnAs": {
+      "label": "绘制为",
+      "zakkyo": "窄楼，每层一家商户",
+      "office": "办公楼",
+      "flats": "公寓楼",
+      "store": "百货商店"
+    },
     "basis": {
       "osm": "OSM 标注",
       "shape": "地图上量得",

@@ -17,7 +17,7 @@ import { hashId, variate } from './feature-variation'
 import type { HousingFamily, HousingStyle } from './housing-estates'
 import { GLASS, IRON, openingOf, SOLID, type Railing, type ReliefKit, type ReliefWall } from './house-relief'
 
-/** Which side of the building a wall is. `court`: of a perimeter block, away from the street. */
+/** Which side of the building a wall is. `court`: of a perimeter block, away from the street. `shut`: a neighbour stands against it. */
 export type HousingSide = 'entry' | 'living' | 'gable' | 'court'
 
 const FLAT_ROOF: RGB[] = [[0.58, 0.57, 0.55], [0.52, 0.52, 0.51], [0.62, 0.60, 0.56]]
@@ -35,6 +35,10 @@ const FACES: Record<HousingFamily, FacadeTypology> = {
   danchi: {
     palette: [[0.86, 0.84, 0.78], [0.82, 0.80, 0.75], [0.88, 0.87, 0.84], [0.80, 0.75, 0.67]],
     roofTones: FLAT_ROOF, shutterTone: NO_LEAF, groundFloorM: 3.0, storeyM: 2.7, bayM: 2.9, windowWidthM: 1.6, balconyProbability: 1, rhythms: [2],
+  },
+  mansion: {
+    palette: [[0.86, 0.84, 0.79], [0.56, 0.42, 0.34], [0.78, 0.72, 0.62], [0.68, 0.67, 0.65], [0.88, 0.87, 0.85], [0.66, 0.52, 0.43], [0.46, 0.45, 0.45], [0.80, 0.78, 0.75]],
+    roofTones: FLAT_ROOF, shutterTone: NO_LEAF, groundFloorM: 3.2, storeyM: 2.85, bayM: 2.9, windowWidthM: 1.7, balconyProbability: 1, rhythms: [6],
   },
   platte: {
     palette: [[0.80, 0.79, 0.76], [0.84, 0.80, 0.68], [0.76, 0.78, 0.74], [0.86, 0.84, 0.80], [0.82, 0.73, 0.63]],
@@ -71,6 +75,8 @@ export const oneSlab = (h: HousingStyle): boolean => h.family !== 'blockrand'
 export function housingSide(h: HousingStyle, n: P2, lenM: number, street: boolean): HousingSide {
   if (h.family === 'blockrand') return street ? 'entry' : 'court'
   const k = n.x * h.face.x + n.y * h.face.y
+  // Balconies to the street; behind them the gallery with the doors, where it is wide enough for one.
+  if (h.family === 'mansion') return k > 0.72 ? 'living' : k < -0.72 && lenM > 7 ? 'entry' : k < -0.72 || lenM > 8 || (street && lenM > 4.5) ? 'court' : 'gable'
   if (h.piece) return k > 0.72 ? 'entry' : 'gable'
   if (k > 0.72) return 'entry'
   if (k < -0.72 || h.tower) return 'living'
@@ -118,38 +124,39 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
       from = Math.max(from, q)
     }
   }
-  const shafts = new Set<number>(), gallery = side === 'entry' && f === 'danchi' && storeys >= 6
+  const shafts = new Set<number>(), flats = f === 'danchi' || f === 'mansion', gallery = side === 'entry' && (f === 'mansion' || f === 'danchi' && storeys >= 6)
 
   if (h.piece === 'hall') { if (side === 'entry' && bay > 0) porch(len / 2 - 0.38, len / 2); kit.box('bold', at(len / 2, 0.12), u, len + 0.3, 0.34, w.wallTopM - 0.2, 0.22, pale); return }
   // A foot, a lip under the coping, the parapet's own cap.
   if (f !== 'blockrand') course(0.04, 0.02, 0.1, -1.2, (f === 'siedlung' ? 0.85 : 0.55) + 1.2, f === 'siedlung' ? BRICK : low)
-  if (w.flatRoof) kit.box('bold', at(len / 2, 0.04), u, len + 0.16, 0.18, w.wallTopM - 0.13, 0.15, f === 'danchi' ? CONCRETE : pale)
+  if (w.flatRoof) kit.box('bold', at(len / 2, 0.04), u, len + 0.16, 0.18, w.wallTopM - 0.13, 0.15, flats ? CONCRETE : pale)
   if (h.piece) { if (side === 'entry' && bay > 0) shaft(len / 2); return }
   if (side === 'gable') { gable(); return }
   if (bay <= 0) return
 
   // ── The stairs, each in the bay its door is in ───────────────────────────────
   const held = new Set<number>(), ways: number[] = []
-  if (side === 'entry' && f !== 'reihe') for (const x of doors) {
+  if ((side === 'entry' && f !== 'reihe') || (f === 'mansion' && side === 'living')) for (const x of doors) {
     const own = Math.floor((x + w.u0) / bay), half = gallery ? 3.6 : bay / 2 - 0.45
     const free = (j: number): boolean => fits(mid(j), half) && !held.has(j) && !shut(mid(j), Math.min(half, bay / 2))
     // Where a garage or a shop has its bay, people go in by the next one.
     const j = free(own) ? own : shut(mid(own), bay / 2) ? [1, -1, 2, -2, 3, -3].map((q) => own + q).find(free) : undefined
     if (j === undefined) continue
     held.add(j)
-    if (f !== 'blockrand' && !gallery) { shafts.add(j); shaft(mid(j)) }
+    if (f === 'mansion') shafts.add(j); else if (f !== 'blockrand' && !gallery) { shafts.add(j); shaft(mid(j)) }
     ways.push(j === own ? Math.max(1.3, Math.min(len - 1.3, x)) : mid(j))
     porch(ways[ways.length - 1], mid(j))
   }
   if (f === 'blockrand') { if (side === 'entry') street(); else yard(); return }
   if (f === 'reihe') { if (side === 'entry') houses(); else gardens(); return }
   if (gallery) { galleries(); return }
+  if (f === 'mansion' && side === 'court') { back(); return }
   if (side === 'living') living(); else back()
 
   // ── Fronts, side by side and storey by storey ────────────────────────────────
   /** Rooms behind balconies. */
   function living(): void {
-    if (f === 'danchi') { long(); return }
+    if (flats) { long(); return }
     const kind = all % 100
     // Two windows to a balcony; between them, on the slabs of the north, two without.
     const es = f === 'bloc-es', every = es ? 2 : 3, wide = es ? 2 * bay - 0.55 : f === 'siedlung' ? bay * 0.96 : bay * 1.32, deep = es ? 1.15 : 1.35
@@ -204,7 +211,7 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
 
   /** The balcony that runs the whole length, one flat screened from the next. */
   function long(): void {
-    const rail: Railing = all % 100 < 62 ? SOLID : IRON, tone = mix(w.wall, WHITE, 0.4), run = len - 0.3, flat = 2 * bay, deep = 1.2
+    const kind = all % 100, rail: Railing = kind < 48 || (kind < 62 && f === 'danchi') ? SOLID : kind < 78 && f === 'mansion' ? GLASS : IRON, tone = mix(w.wall, WHITE, 0.4), run = len - 0.3, flat = 2 * bay, deep = 1.2
     for (let k = 0; k < storeys; k++) {
       const z = floorZ(k)
       if (z + 2 > top + 0.4) break
@@ -215,6 +222,7 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
         kit.box('bold', at(Math.max(0.1, x0), deep / 2), u, 0.07, deep - 0.08, z, 2.05, WHITE)
         kit.box('bold', at(x0 + 0.62, 0.3), u, 0.8, 0.3, z + 0.04, 0.58, UNIT)
         // The poles hang from the slab over them, washing or not.
+        if (w.spare) continue
         if (v < 640) kit.box('fine', at(x0 + flat / 2, deep - 0.28), u, flat - 0.7, 0.035, z + 1.92, 0.035, METAL)
         if (v < 420) washing(x0 + flat * (0.36 + (v % 5) * 0.06), deep - 0.28, z + 1.92, flat * 0.5, v)
         // Bedding out to air over the parapet.
@@ -242,6 +250,7 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
         // The steel door, its frame, a meter box beside it and a lamp over it.
         kit.box('bold', at(c, 0.03), u, 1.7, 0.09, z, 2.4, w.wall)
         kit.box('fine', at(c, 0.07), u, 0.95, 0.08, z, 2.08, METAL); kit.box('fine', at(c, 0.09), u, 0.84, 0.08, z, 2.02, door)
+        if (w.spare) continue
         kit.box('fine', at(c + 0.72, 0.09), u, 0.36, 0.1, z + 0.5, 1.4, mul(tone, 0.85))
         kit.box('fine', at(c + bay, 0.13), u, 1.5, 0.04, z + 0.98, 1.1, mul(METAL, 0.8))
       }
@@ -262,7 +271,7 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
 
   /** The side of the stairs: kitchens and bathrooms, and lines to hang the washing out of them. */
   function back(): void {
-    const south = f === 'bloc-es', japan = f === 'danchi'
+    const south = f === 'bloc-es', japan = flats
     for (let j = 0; j < bays; j++) {
       if (!whole(j) || shafts.has(j)) continue
       ground(mid(j), j)
@@ -450,7 +459,7 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
       return
     }
     const south = f === 'bloc-es', brick = f === 'siedlung', wide = south ? 1.9 : brick ? 1.05 : 1.7, high = brick ? 2.15 : 2.3, hood = south ? 1.7 : brick ? 0.8 : 1.35
-    const trim = south ? METAL : brick ? BRICK : f === 'danchi' ? METAL : mix(ACCENT[(all >>> 2) % ACCENT.length], WHITE, 0.15)
+    const trim = south || flats ? METAL : brick ? BRICK : mix(ACCENT[(all >>> 2) % ACCENT.length], WHITE, 0.15)
     // What frames it: tiles in the south, brick in the twenties, a coloured surround later.
     kit.box('bold', at(c, o), u, Math.min(bay, 3.1) + (brick ? -0.5 : 0.06), 0.1, 0, 2.72, south ? [[0.16, 0.085, 0.05], [0.09, 0.13, 0.11], [0.34, 0.31, 0.26]][(all >>> 5) % 3] as unknown as RGB : brick ? BRICK : mul(w.wall, 0.8))
     kit.box('bold', at(x, o + 0.05), u, wide + 0.2, 0.1, 0.14, high + 0.1, trim)
@@ -463,7 +472,7 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
     const side = x + s * (wide / 2 + (brick ? 0.5 : 0.62))
     if (Math.abs(side - c) < bay / 2 + 0.5) letters(side, o + 0.05, brick ? 0.4 : south ? 0.62 : 0.76, brick ? 0.8 : 1.0, brick ? 1 : 3, south ? 6 : 5)
     kit.box('bold', at(c, hood / 2 + 0.08), u, Math.min(bay + 0.3, 3.3), hood + 0.16, 2.74, brick ? 0.12 : 0.17, brick ? CONCRETE : mix(pale, CONCRETE, 0.4))
-    if (south || f === 'danchi') for (const q of [-1, 1]) kit.box('bold', at(c + q * (Math.min(bay, 3) / 2 - 0.05), hood - 0.1), u, 0.13, 0.13, 0, 2.74, south ? METAL : CONCRETE)
+    if (south || flats) for (const q of [-1, 1]) kit.box('bold', at(c + q * (Math.min(bay, 3) / 2 - 0.05), hood - 0.1), u, 0.13, 0.13, 0, 2.74, south ? METAL : CONCRETE)
     kit.box('fine', at(x - s * (wide / 2 + 0.3), o + 0.1), u, 0.16, 0.14, 2.2, 0.24, [0.72, 0.68, 0.55])
     kit.box('bold', at(x, 0.75), u, Math.min(bay, 2.7), 1.5, -0.6, 0.72, CONCRETE)
     if (f === 'zeile' || f === 'platte') { kit.box('bold', at(x, 0.98), u, 2.4, 1.96, -0.6, 0.64, mul(CONCRETE, 0.9)); kit.box('fine', at(x - 1.25, 0.95), u, 0.04, 1.8, 0.95, 0.04, METAL); for (const q of [0.15, 1.8]) kit.box('fine', at(x - 1.25, q), u, 0.04, 0.04, 0, 0.95, METAL) }
@@ -488,7 +497,7 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
     v = Math.abs(v)
     const o = side === 'living' && w.balconies ? pane : win, foot = z + (sill ?? o.sill), head = z + o.sill + 2 * o.halfH, r = ((v * 37) % 100) / 100
     if (!fits(c, o.halfW)) return
-    if (f === 'danchi') return
+    if (flats) return
     const drop = (head - foot) * (r < 0.36 ? 0.12 : r < 0.62 ? 0.35 : r < 0.8 ? 0.62 : r < 0.9 ? 1 : 0.12)
     if (f !== 'bloc-es' && r < 0.62) return
     kit.box('fine', at(c, out), u, 2 * o.halfW, 0.07, head - drop, drop, BLINDS[(all >>> 6) % 100 < 75 ? (all >>> 7) % 3 : v % 4])
@@ -503,6 +512,7 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
     for (let q = 0; q < n; q++) { const x = c - wide / 2 + (q + 0.5) * (wide / n), t = (v * (q + 5)) % 89; kit.box('fine', at(x, o + 0.02), u, wide / n - 0.04, 0.24, z + 0.15, 0.12 + (t % 4) * 0.05, LEAF); if (t % 3) kit.box('fine', at(x, o + 0.07), u, 0.2, 0.2, z + 0.24 + (t % 4) * 0.04, 0.08, bloom) }
   }
   function ground(c: number, j: number): void {
+    if (w.spare) return
     if (shafts.has(j) || shut(c, bay / 2)) return
     const o = openingOf(w.style, false, w.groundM, bay, w.windowM)
     if (!fits(c, o.halfW)) return

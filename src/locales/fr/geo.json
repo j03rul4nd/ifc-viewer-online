@@ -982,6 +982,13 @@
       "covered": "couvert",
       "trench": "en tranchée"
     },
+    "drawnAs": {
+      "label": "Dessiné comme",
+      "zakkyo": "Immeuble étroit, un commerce par étage",
+      "office": "Immeuble de bureaux",
+      "flats": "Immeuble d'habitation",
+      "store": "Grand magasin"
+    },
     "basis": {
       "osm": "renseigné dans OSM",
       "shape": "mesuré sur la carte",
