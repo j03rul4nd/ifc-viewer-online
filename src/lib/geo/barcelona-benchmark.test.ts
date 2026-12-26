@@ -124,7 +124,8 @@ describe('Barcelona benchmark · the park', () => {
     // The last one is no object: the parts of the stations below, for the x-ray view.
     // And five bus stops on the streets around, and the park's one mapped chimney (infra-tags).
     // And the stone rims of its seven basins, and a pool on a roof across the street (pool-kinds).
-    expect(count('furniture')).toBe(146)
+    // And the sign of a car park whose way in was not mapped (parking-access).
+    expect(count('furniture')).toBe(147)
     const infra = C.features.filter((f) => f.style.infra)
     expect(infra.filter((f) => f.style.infra!.kind !== 'pool').map((f) => [f.id, f.style.infra!.kind])).toEqual([['n7258076346', 'chimney']])
     expect(infra.filter((f) => f.style.infra!.kind === 'pool').map((f) => f.id).sort()).toEqual([

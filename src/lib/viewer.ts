@@ -3864,6 +3864,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // Shared by the section tool and Cover Studio, which must not stack patches:
   // the presentation cut wins while it is up, and the section tool's fill comes
   // back when it is lifted.
+// theme-allow-color: the cut face of a wall in the 3D scene, as poché on a plan
   const FLAT_CUT_FILL = '#3a3f47'
   let sectionPoche: string | null = null
   let presentationPoche: string | null = null

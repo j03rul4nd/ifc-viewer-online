@@ -18,6 +18,7 @@ import { TrainMotion } from './train-motion'
 /** A train the feed has not named for this long is gone. */
 const GONE_MS = 100_000
 /** The colour of a line that has none on the map. */
+// theme-allow-color: the paint of a train in the 3D scene whose line has no colour
 const PLAIN = '#7d8894'
 
 interface Moving { motion: TrainMotion; service: Service; seen: number; colour: THREE.Color; number: string; guess: boolean; /** The station it was last said to stand at. */ stood: string | null; /** As last drawn. */ now?: { cars: P3[]; u: number; v: number; reported: boolean } }

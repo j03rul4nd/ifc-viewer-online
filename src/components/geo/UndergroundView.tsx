@@ -56,8 +56,8 @@ export default function UndergroundView() {
   )
 }
 
-const panel = 'pointer-events-auto rounded-[12px] border border-[rgba(148,178,210,0.22)] bg-[rgba(11,17,25,0.82)] backdrop-blur-[12px] text-[#e6edf5] shadow-2xl'
-const press = 'transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8fd0ea]'
+const panel = 'pointer-events-auto rounded-[12px] border border-[var(--under-line)] bg-[var(--under-panel)] backdrop-blur-[12px] text-[var(--under-text)] shadow-2xl'
+const press = 'transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--under-accent)]'
 
 interface Floor { key: number | 'street'; name: string; depthM: number; platform: boolean; model?: { name: string; y: number; nextY: number | null } }
 
@@ -139,37 +139,37 @@ function DepthRule({ view, state }: { view: UnderView | null; state: UnderState 
         <select
           aria-label={t('under.station')} value={state.focus ?? ''}
           onChange={(e) => { if (e.target.value) { ctl.setSubsurfaceLevel(null); view?.flyTo({ kind: 'station', id: e.target.value }) } else view?.home() }}
-          className={`w-full truncate bg-transparent text-[14px] font-semibold leading-tight py-0.5 cursor-pointer [&>option]:text-black ${press}`}
+          className={`w-full truncate bg-transparent text-[14px] font-semibold leading-tight py-0.5 cursor-pointer [&>option]:text-[var(--under-ink)] ${press}`}
         >
           {state.model && <option value="">{t('under.model')}</option>}
           {state.stations.map((s, i) => <option key={s.id} value={s.id}>{option(s, i)}</option>)}
         </select>
       )}
       <div className="relative mt-2" style={{ height: (at[at.length - 1] ?? 0) + 26 }}>
-        <span aria-hidden className="absolute left-[7px] top-[13px] w-px bg-[rgba(159,195,222,0.4)]" style={{ height: at[at.length - 1] ?? 0 }} />
+        <span aria-hidden className="absolute left-[7px] top-[13px] w-px bg-[var(--under-line)]" style={{ height: at[at.length - 1] ?? 0 }} />
         {floors.map((f, i) => {
           const active = chosen === f.key, faded = chosen !== null && !active
           return (
             <button
               key={f.key} type="button" aria-pressed={active}
               onClick={(e) => { choose(active ? null : f); letGo(e) }}
-              className={`absolute left-0 right-0 h-[26px] flex items-center gap-2 rounded-[7px] text-left ${press} ${active ? 'bg-[rgba(143,208,234,0.2)]' : 'hover:bg-[rgba(143,208,234,0.1)]'} ${faded ? 'opacity-55' : ''}`}
+              className={`absolute left-0 right-0 h-[26px] flex items-center gap-2 rounded-[7px] text-left ${press} ${active ? 'bg-[var(--under-tint)]' : 'hover:bg-[var(--under-tint-soft)]'} ${faded ? 'opacity-55' : ''}`}
               style={{ top: at[i] }}
             >
-              <span aria-hidden className={`shrink-0 ml-[3px] w-[9px] h-[9px] rounded-full border ${active || f.platform ? 'bg-[#f0e4cc] border-[#f0e4cc]' : 'bg-[#101a26] border-[#9fc3de]'}`} />
+              <span aria-hidden className={`shrink-0 ml-[3px] w-[9px] h-[9px] rounded-full border ${active || f.platform ? 'bg-[var(--under-warm)] border-[var(--under-warm)]' : 'bg-[var(--under-ink)] border-[var(--under-accent)]'}`} />
               <span className="truncate text-[12.5px] font-medium">{f.name}</span>
-              {f.platform && <span className="truncate text-[11px] text-[#b9c7d6]">{t('under.platforms')}</span>}
-              <span className="ml-auto pr-1.5 shrink-0 text-[12px] tabular-nums text-[#c9d6e3]">{f.depthM === 0 ? '0 m' : `${f.model ? '' : '\u2248 '}${Math.round(f.depthM)} m`}</span>
+              {f.platform && <span className="truncate text-[11px] text-[var(--under-text-soft)]">{t('under.platforms')}</span>}
+              <span className="ml-auto pr-1.5 shrink-0 text-[12px] tabular-nums text-[var(--under-text-soft)]">{f.depthM === 0 ? '0 m' : `${f.model ? '' : '\u2248 '}${Math.round(f.depthM)} m`}</span>
             </button>
           )
         })}
       </div>
-      <p className="mt-1 text-[10.5px] leading-snug text-[#9fb0c2]">{t(own ? 'under.fromModel' : 'under.estimated')}</p>
+      <p className="mt-1 text-[10.5px] leading-snug text-[var(--under-text-dim)]">{t(own ? 'under.fromModel' : 'under.estimated')}</p>
       {lines.length > 0 && (
-        <div role="group" aria-label={t('under.lines')} className="mt-2 pt-2 border-t border-[rgba(148,178,210,0.18)] flex flex-col gap-0.5 max-h-[112px] overflow-y-auto">
+        <div role="group" aria-label={t('under.lines')} className="mt-2 pt-2 border-t border-[var(--under-line)] flex flex-col gap-0.5 max-h-[112px] overflow-y-auto">
           {lines.map((i) => (
             <button key={i} type="button" aria-pressed={state.line === i} onClick={(e) => { view?.setLine(state.line === i ? null : i); letGo(e) }}
-              className={`flex items-center gap-2 h-[22px] max-md:h-[30px] px-1 rounded-[6px] text-left text-[11.5px] ${press} ${state.line === i ? 'bg-[rgba(143,208,234,0.2)]' : 'hover:bg-[rgba(143,208,234,0.1)]'} ${state.line !== null && state.line !== i ? 'opacity-55' : ''}`}>
+              className={`flex items-center gap-2 h-[22px] max-md:h-[30px] px-1 rounded-[6px] text-left text-[11.5px] ${press} ${state.line === i ? 'bg-[var(--under-tint)]' : 'hover:bg-[var(--under-tint-soft)]'} ${state.line !== null && state.line !== i ? 'opacity-55' : ''}`}>
               <span aria-hidden className="shrink-0 w-4 h-[5px] rounded-full" style={{ background: state.lines[i].css }} />
               <span className="truncate" title={state.lines[i].name}>{named(state.lines[i].name)}</span>
             </button>
@@ -178,7 +178,7 @@ function DepthRule({ view, state }: { view: UnderView | null; state: UnderState 
       )}
       {trains === 'off' && (
         <button type="button" onClick={(e) => { start('simulated'); letGo(e) }}
-          className={`mt-2 w-full h-7 max-md:h-9 rounded-[7px] bg-[rgba(143,208,234,0.16)] hover:bg-[rgba(143,208,234,0.26)] text-[11.5px] font-medium ${press}`}>
+          className={`mt-2 w-full h-7 max-md:h-9 rounded-[7px] bg-[var(--under-tint)] hover:bg-[var(--under-tint-strong)] text-[11.5px] font-medium ${press}`}>
           {t('under.runTrains')}
         </button>
       )}
@@ -195,9 +195,9 @@ function Card({ view, state, pick }: { view: UnderView; state: UnderState; pick:
   const [, tick] = useState(0)
   useEffect(() => { if (pick.kind !== 'train') return; const id = window.setInterval(() => tick((n) => n + 1), 500); return () => window.clearInterval(id) }, [pick.kind])
   const close = (
-    <button type="button" aria-label={t('panel.close')} title={t('panel.close')} onClick={() => view.select(null)} className={`-mr-1 ml-auto shrink-0 p-1.5 max-md:p-2.5 rounded-[7px] hover:bg-[rgba(143,208,234,0.16)] ${press}`}><IconClose size={10} /></button>
+    <button type="button" aria-label={t('panel.close')} title={t('panel.close')} onClick={() => view.select(null)} className={`-mr-1 ml-auto shrink-0 p-1.5 max-md:p-2.5 rounded-[7px] hover:bg-[var(--under-tint-soft)] ${press}`}><IconClose size={10} /></button>
   )
-  const act = `h-8 max-md:h-10 px-3 rounded-[8px] text-[12px] font-semibold bg-[#e6edf5] text-[#0d1520] hover:bg-white ${press}`
+  const act = `h-8 max-md:h-10 px-3 rounded-[8px] text-[12px] font-semibold bg-[var(--under-text)] text-[var(--under-ink)] hover:bg-[var(--under-text-soft)] ${press}`
   if (pick.kind === 'train') {
     const tr = view.train(pick.id)
     if (!tr) return <section role="status" className={`${panel} px-3 py-2.5 flex items-center gap-2 text-[12px]`}>{t('under.trainGone')}{close}</section>
@@ -206,16 +206,16 @@ function Card({ view, state, pick }: { view: UnderView; state: UnderState; pick:
     return (
       <section aria-label={t('under.train')} data-testid="under-train" className={`${panel} px-3 py-2.5`}>
         <div className="flex items-start gap-2">
-          <span aria-hidden className="mt-[6px] shrink-0 w-4 h-[6px] rounded-full" style={{ background: tr.colour ?? '#7f93aa' }} />
+          <span aria-hidden className="mt-[6px] shrink-0 w-4 h-[6px] rounded-full" style={{ background: tr.colour ?? 'var(--under-text-dim)' }} />
           <h3 className="min-w-0 text-[13.5px] font-semibold leading-snug break-words">{view.name(tr.line).main}</h3>{close}
         </div>
         <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[12px]">
-          <dt className="text-[#9fb0c2]">{t(tr.standing ? 'under.at' : 'under.next')}</dt><dd className="font-medium break-words">{tr.stop ? view.name(tr.stop).main : t('under.offMap')}</dd>
-          <dt className="text-[#9fb0c2]">{t('under.number')}</dt><dd className="tabular-nums">{tr.number}</dd>
-          {tr.depthM > 2 && <><dt className="text-[#9fb0c2]">{t('under.rails')}</dt><dd className="tabular-nums">{t('under.below', { m: Math.round(tr.depthM) })}</dd></>}
+          <dt className="text-[var(--under-text-dim)]">{t(tr.standing ? 'under.at' : 'under.next')}</dt><dd className="font-medium break-words">{tr.stop ? view.name(tr.stop).main : t('under.offMap')}</dd>
+          <dt className="text-[var(--under-text-dim)]">{t('under.number')}</dt><dd className="tabular-nums">{tr.number}</dd>
+          {tr.depthM > 2 && <><dt className="text-[var(--under-text-dim)]">{t('under.rails')}</dt><dd className="tabular-nums">{t('under.below', { m: Math.round(tr.depthM) })}</dd></>}
         </dl>
-        <p className="mt-1.5 text-[11px] leading-snug text-[#c9d6e3]">
-          <strong className="font-semibold text-[#f2c53d]">{t(mode === 'simulated' ? 'under.simulated' : old ? 'under.recorded' : 'under.live')}</strong>{' '}
+        <p className="mt-1.5 text-[11px] leading-snug text-[var(--under-text-soft)]">
+          <strong className="font-semibold text-[var(--under-mark)]">{t(mode === 'simulated' ? 'under.simulated' : old ? 'under.recorded' : 'under.live')}</strong>{' '}
           {mode === 'simulated' ? null : t(tr.guess ? 'under.guess' : tr.reported ? 'under.reported' : 'under.between')}
         </p>
         <button type="button" aria-pressed={following} className={`${act} mt-2 w-full`} onClick={(e) => { view.follow(following ? null : pick.id); letGo(e) }}>{t(following ? 'under.stop' : 'under.follow')}</button>
@@ -227,24 +227,24 @@ function Card({ view, state, pick }: { view: UnderView; state: UnderState; pick:
   const decks = s.levels.filter((l) => l.platform)
   return (
     <section aria-label={t('under.station')} data-testid="under-station" className={`${panel} px-3 py-2.5`}>
-      <div className="flex items-start gap-2"><h3 className="min-w-0 text-[14px] font-semibold leading-snug break-words">{s.name ? view.name(s.name).main : t('under.station')}{s.name && view.name(s.name).local && <span className="ml-1.5 font-normal text-[#b9c7d6]">{view.name(s.name).local}</span>}</h3>{close}</div>
+      <div className="flex items-start gap-2"><h3 className="min-w-0 text-[14px] font-semibold leading-snug break-words">{s.name ? view.name(s.name).main : t('under.station')}{s.name && view.name(s.name).local && <span className="ml-1.5 font-normal text-[var(--under-text-soft)]">{view.name(s.name).local}</span>}</h3>{close}</div>
       <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[12px]">
         {decks.map((l) => (
-          <div key={l.level} className="contents"><dt className="text-[#9fb0c2]">{t('under.platforms')} {floorName(l, s.levels)}</dt><dd className="tabular-nums">{t('under.below', { m: Math.round(l.depthM) })}</dd></div>
+          <div key={l.level} className="contents"><dt className="text-[var(--under-text-dim)]">{t('under.platforms')} {floorName(l, s.levels)}</dt><dd className="tabular-nums">{t('under.below', { m: Math.round(l.depthM) })}</dd></div>
         ))}
-        {decks.length > 0 && <><dt className="text-[#9fb0c2]">{t('under.rails')}</dt><dd className="tabular-nums">{t('under.below', { m: Math.round(Math.max(...decks.map((l) => l.depthM)) + 1) })}</dd></>}
+        {decks.length > 0 && <><dt className="text-[var(--under-text-dim)]">{t('under.rails')}</dt><dd className="tabular-nums">{t('under.below', { m: Math.round(Math.max(...decks.map((l) => l.depthM)) + 1) })}</dd></>}
       </dl>
-      <p className="mt-1.5 text-[11px] leading-snug text-[#c9d6e3]">{t('under.estimated')}</p>
+      <p className="mt-1.5 text-[11px] leading-snug text-[var(--under-text-soft)]">{t('under.estimated')}</p>
       <button type="button" className={`${act} mt-2 w-full`} onClick={(e) => { view.flyTo(pick); letGo(e) }}>{t('under.go')}</button>
     </section>
   )
 }
 
 const LOOK: Record<UnderLabel['kind'], string> = {
-  station: 'pointer-events-auto cursor-pointer px-2.5 py-1 rounded-[8px] bg-[rgba(230,237,245,0.94)] text-[#0d1520] text-[12.5px] font-semibold shadow-lg',
-  train: 'pointer-events-auto cursor-pointer px-2 py-[3px] rounded-full bg-[rgba(11,17,25,0.88)] text-[#f2f6fa] text-[11.5px] font-medium border',
-  street: 'text-[#a9bfd6] text-[11px] tracking-[0.02em] [text-shadow:0_0_4px_#0b1119,0_0_4px_#0b1119]',
-  exit: 'px-1.5 py-px rounded-[4px] bg-[#1d6b4a] text-white text-[10.5px] font-semibold',
+  station: 'pointer-events-auto cursor-pointer px-2.5 py-1 rounded-[8px] bg-[var(--under-text)] text-[var(--under-ink)] text-[12.5px] font-semibold shadow-lg',
+  train: 'pointer-events-auto cursor-pointer px-2 py-[3px] rounded-full bg-[var(--under-panel)] text-[var(--under-text)] text-[11.5px] font-medium border',
+  street: 'text-[var(--under-text-dim)] text-[11px] tracking-[0.02em] [text-shadow:0_0_4px_var(--under-ink),0_0_4px_var(--under-ink)]',
+  exit: 'px-1.5 py-px rounded-[4px] bg-[var(--under-exit)] text-[var(--under-text)] text-[10.5px] font-semibold',
 }
 
 /** Names over what they name, moved by hand on every frame: React would be asked sixty times a second. */

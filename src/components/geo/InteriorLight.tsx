@@ -32,7 +32,7 @@ export default function InteriorLight() {
         onClick={() => setOpen(!open)}
         className="flex items-center gap-1.5 min-h-[32px] max-md:min-h-[44px] px-2.5 rounded-[8px] text-[11.5px] text-[var(--text)] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border-strong)] shadow-lg hover:bg-[var(--surface-2)] transition-colors"
       >
-        <span aria-hidden className={light.on ? 'text-[#e2a336]' : 'text-[var(--text-faint)]'}><IconLamp size={14} /></span>
+        <span aria-hidden className={light.on ? 'text-[var(--warning)]' : 'text-[var(--text-faint)]'}><IconLamp size={14} /></span>
         {t('interior.title')}
         {!light.on && <span className="text-[var(--text-faint)]">· {t('interior.off')}</span>}
       </button>
