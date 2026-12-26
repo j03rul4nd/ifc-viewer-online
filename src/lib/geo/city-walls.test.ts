@@ -53,6 +53,14 @@ describe('which elements are town walls', () => {
     expect(towers([way(2, { highway: 'residential' }, [[60, -20], [100, 20]])])).toHaveLength(1)
     expect(readRamparts([way(1, { barrier: 'city_wall', ruins: 'yes' }, L)]).features).toHaveLength(1)
   })
+  it('takes the walk mapped along the top as its own top, and leaves the path at its foot', () => {
+    const wall = way(1, { barrier: 'city_wall', building: 'yes' }, box(0, 0, 100, 4))
+    const { taken } = readRamparts([wall,
+      way(2, { highway: 'footway', layer: '1' }, [[5, 2], [95, 3]]),
+      way(3, { highway: 'footway', layer: '1' }, [[50, 2], [50, 60]]),
+      way(4, { highway: 'footway' }, [[0, -3], [100, -3]])])
+    expect([...taken].sort()).toEqual(['way:1', 'way:2'])
+  })
   it('hands a relation\'s height down to its stretches', () => {
     const el = [way(1, { barrier: 'city_wall' }, box(0, 0, 60, 5)), { type: 'relation', id: 9, tags: { historic: 'citywalls', height: '5', type: 'multipolygon' }, members: [{ type: 'way', ref: 1, role: 'outer' }] }]
     const { features, taken } = readRamparts(el)

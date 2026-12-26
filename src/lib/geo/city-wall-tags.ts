@@ -157,6 +157,21 @@ export function bendTowers(line: ReadonlyArray<P>, half: number, school: Rampart
   return out.map(({ at: p, radiusM: r, ring }) => ({ at: p, radiusM: r, ring }))
 }
 
+/** Does this line run on the masonry for most of its length? */
+function onTop(line: ReadonlyArray<P>, pieces: ReadonlyArray<{ ring: P[]; x0: number; y0: number; x1: number; y1: number }>): boolean {
+  let on = 0, all = 0
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i], l = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(l / 4)), nx = -(b.y - a.y) / (l || 1), ny = (b.x - a.x) / (l || 1)
+    for (let k = 0; k < n; k++) {
+      const x = a.x + ((b.x - a.x) * (k + 0.5)) / n, y = a.y + ((b.y - a.y) * (k + 0.5)) / n
+      all += l / n
+      // Drawn from the ground or the air, a metre out either way.
+      if ([0, 1.2, -1.2].some((d) => pieces.some((w) => x + nx * d > w.x0 && x + nx * d < w.x1 && y + ny * d > w.y0 && y + ny * d < w.y1 && inside({ x: x + nx * d, y: y + ny * d }, w.ring)))) on += l / n
+    }
+  }
+  return all > 0 && on > all * 0.6
+}
+
 export interface Ramparts {
   /** What the walls are drawn from. */
   features: OsmFeature[]
@@ -300,10 +315,14 @@ export function readRamparts(elements: ReadonlyArray<unknown>): Ramparts {
     if (el.type !== 'way' || !t?.['highway'] || t['area'] === 'yes' || /^(construction|proposed|elevator)$/.test(t['highway'])) continue
     if (t['tunnel'] === 'yes' || t['indoor'] === 'yes') continue
     const layer = Number(t['layer'] ?? 0)
-    // The walk along the top of the wall, and what bridges it.
-    if (layer > 0 && (WALKED.test(t['highway']) || t['bridge']) && !t['tunnel'] && t['covered'] !== 'yes') continue
     const line = good(el.geometry).map(m)
     if (line.length < 2) continue
+    // The walk along the top of the wall, and what bridges it.
+    if (layer > 0 && (WALKED.test(t['highway']) || t['bridge']) && !t['tunnel'] && t['covered'] !== 'yes') {
+      // The top of the masonry is that walk: a second one, on a bridge of its own, ran through the wall at half its height.
+      if (WALKED.test(t['highway']) && onTop(line, pieces)) taken.add(`way:${el.id}`)
+      continue
+    }
     const lx0 = Math.min(...line.map((p) => p.x)), lx1 = Math.max(...line.map((p) => p.x)), ly0 = Math.min(...line.map((p) => p.y)), ly1 = Math.max(...line.map((p) => p.y))
     const through = t['tunnel'] === 'building_passage' || t['covered'] === 'yes'
     for (const w of pieces) {
