@@ -13,6 +13,7 @@
 // PURE: metres, no three.
 
 import { hashId, variate } from './feature-variation'
+import { dryingPoles, jpDoor, jpWall, jpWindow } from './house-jp'
 import type { P2, RGB } from './building-soup'
 
 /** Numbers of one box: middle of the foot (x, y, z), direction (x, y), length, depth, height, colour. */
@@ -125,6 +126,7 @@ export function reliefOf(kit: ReliefKit, w: ReliefWall): void {
     kit.box('fine', at(len / 2, 0.03), u, len + 0.12, 0.14, w.wallTopM - 0.09, 0.11, pale)
     if ((eix || row) && len > 4) for (let x = 0.6; x < len - 0.4; x += 1.2) kit.box('fine', at(x, deep * 0.4), u, 0.16, deep * 0.8, top - 0.42, 0.26, pale)
   }
+  if (jp) jpWall(kit, at, u, w, len, storeys, h)
   if (old && w.front && !w.taken) oldDoor(kit, at, u, len, w, h, pale)
   if ((eix || haus || (w.family === 'street' && h % 3 > 0)) && w.groundM > 3.3) kit.box('fine', at(len / 2, 0.09), u, len + 0.18, 0.18, w.groundM - 0.24, 0.2, pale)
   if (haus && storeys > 2) kit.box('fine', at(len / 2, 0.08), u, len + 0.16, 0.16, w.groundM + w.storeyM - 0.16, 0.16, pale)
@@ -139,9 +141,9 @@ export function reliefOf(kit: ReliefKit, w: ReliefWall): void {
     const c = (j + 0.5) * w.bayM - w.u0
     if (c < 0 || c >= len) continue
     const free = !w.taken?.some(([p, q]) => c + 1.2 > p && c - 1.2 < q), door = j === doorBay && free
-    if (door) {
+    if (door && jp) { kit.lift(foot); jpDoor(kit, at, u, c, 0.15, h); kit.lift(0) } else if (door) {
       kit.lift(foot)
-      const up = row ? 0.96 : gb ? 0.45 : us || alpine ? 0.36 : jp ? 0.15 : 0.16, tone = DOORS[(h >>> 11) % DOORS.length]
+      const up = row ? 0.96 : gb ? 0.45 : us || alpine ? 0.36 : 0.16, tone = DOORS[(h >>> 11) % DOORS.length]
       const wide = 0.98, high = 2.12
       kit.box('bold', at(c, 0.03), u, wide + 0.34, 0.16, 0, up + high + (gb ? 0.55 : 0.18), gb || nl || row ? WHITE : pale)
       kit.box('bold', at(c, 0.08), u, wide, 0.12, up, high, tone)
@@ -165,7 +167,7 @@ export function reliefOf(kit: ReliefKit, w: ReliefWall): void {
         kit.box('bold', at(c, 0.3), u, wide + 0.7, 0.6, up + high + 0.55, 0.14, WHITE)
         for (const s of [-1, 1]) kit.box('fine', at(c + s * (wide / 2 + 0.2), 0.24), u, 0.14, 0.4, up + high + 0.2, 0.35, WHITE)
       } else if (!gb && !nl && !row) {
-        kit.box('bold', at(c, 0.45), u, wide + 0.7, 0.9, up + high + 0.2, 0.09, jp ? [0.16, 0.16, 0.17] : mul(w.wall, 0.7))
+        kit.box('bold', at(c, 0.45), u, wide + 0.7, 0.9, up + high + 0.2, 0.09, mul(w.wall, 0.7))
       }
       kit.lift(0)
     }
@@ -271,14 +273,19 @@ export function reliefOf(kit: ReliefKit, w: ReliefWall): void {
       if (rail !== IRON && w.bayM * 2 < w.lengthM) {
         if (j % 2 || c + w.bayM > len) { if (!(j % 2)) kit.balcony(at(c, 0), u, wide, 0.9, z, 1.02, pale, rail); continue }
         kit.balcony(at(c + w.bayM / 2, 0), u, w.bayM + wide - 0.2, 1.15, z, 1.02, pale, rail)
-      } else kit.balcony(at(c, 0), u, wide, jp ? 0.9 : 0.62, z, 1.02, pale, rail)
+        if (jp && !w.spare) dryingPoles(kit, at, u, c + w.bayM / 2, w.bayM + wide - 0.2, 1.15, z, variate(w.seed, 740 + j + k * 9))
+      } else {
+        kit.balcony(at(c, 0), u, wide, jp ? 0.9 : 0.62, z, 1.02, pale, rail)
+        if (jp && !w.spare) dryingPoles(kit, at, u, c, wide, 0.9, z, variate(w.seed, 740 + j + k * 9))
+      }
     }
   }
 
   function sill(z: number, o: { halfW: number; sill: number; halfH: number }, c: number): void {
     const wide = 2 * o.halfW + 0.3, head = z + o.sill + 2 * o.halfH
     if (c - o.halfW < 0.1 || c + o.halfW > len - 0.1) return
-    const trim = us || jp || row || gb ? WHITE : pale
+    if (jp) { jpWindow(kit, at, u, w, c, z, o, variate(w.seed, 700 + Math.round(c * 7 + z * 13)), z === 0); return }
+    const trim = us || row || gb ? WHITE : pale
     kit.box('fine', at(c, 0.07), u, wide, 0.18, z + o.sill - 0.11, 0.1, trim)
     if (us || row) {
       // Wooden trim all round.
@@ -291,7 +298,7 @@ export function reliefOf(kit: ReliefKit, w: ReliefWall): void {
       for (const s of [-1, 1]) if (c + s * (1.5 * o.halfW + 0.06) - o.halfW * 0.5 > 0 && c + s * (1.5 * o.halfW + 0.06) + o.halfW * 0.5 < len) kit.box('fine', at(c + s * (1.5 * o.halfW + 0.06), 0.035), u, o.halfW * 0.96, 0.05, z + o.sill, 2 * o.halfH, mul(t, 1.6))
     }
     // The outdoor half of an air conditioner hangs under some windows.
-    if ((jp || mansion || (w.family === 'street' && w.coolers && !w.front)) && variate(w.seed, 700 + Math.round(c * 7 + z * 13)) < 0.16) kit.box('bold', at(c, 0.24), u, 0.8, 0.3, z + o.sill - 0.75, 0.56, [0.60, 0.60, 0.58])
+    if ((mansion || (w.family === 'street' && w.coolers && !w.front)) && variate(w.seed, 700 + Math.round(c * 7 + z * 13)) < 0.16) kit.box('bold', at(c, 0.24), u, 0.8, 0.3, z + o.sill - 0.75, 0.56, [0.60, 0.60, 0.58])
   }
 }
 

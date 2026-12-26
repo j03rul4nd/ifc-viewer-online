@@ -39,7 +39,7 @@ import { mallBlock } from './mall-block'
 import { shopSigns } from './shop-signs'
 import { streetSide } from './mall-kinds'
 import { sacredBuilding } from './japanese-halls'
-import { streetCut, streetRoof, streetTypology, streetWall, type StreetCut, type StreetSide } from './street-forms'
+import { standsOut, streetCut, streetRoof, streetTypology, streetWall, type StreetCut, type StreetSide } from './street-forms'
 import { boxOf, chineseBuilding } from './chinese-forms'
 import { MASONRY_TYPOLOGY, masonryFront } from './masonry-front'
 import { stoneFront, stoneTypology } from './stone-front'
@@ -150,6 +150,7 @@ const NEAR_STORE_M = 380, NEAR_SIGNS_M = 640
 
 /** Out to here balconies, bays, sills and doors are bodies (house-relief); past it the shader draws them. */
 const RELIEF_M = 330
+const TOWER_RELIEF_M = 700
 /** And out to here an East Asian front has its smallest ones: letter boxes, vents, washing. */
 const NEAR_PARTS_M = 170
 
@@ -965,7 +966,8 @@ function* buildingsGeometrySteps(
     const aboveGroundM = Math.max(0, (eaveZ - groundZ) / m2n)
     // The shader leaves the last metre to a parapet; under a pitched roof there is none.
     const spareM = sliced ? PARAPET_M : roofShape === 'flat' ? 0 : 0.65
-    const relief = urban && kit && awayM < RELIEF_M ? kit : kit && typ && !old && !typ.curtain && !mall && !b.interior && !b.pavilion && !b.style?.stationHall && (minM0 < 0.5 || cut?.piece === 'over') && cut?.piece !== 'beside' && awayM < RELIEF_M
+    // A tower is looked at from further off than a street.
+    const relief = urban && kit && awayM < (urban.form === 'office' ? Math.max(RELIEF_M, Math.min(TOWER_RELIEF_M, 4 * b.height.heightM)) : RELIEF_M) ? kit : kit && typ && !old && !typ.curtain && !mall && !b.interior && !b.pavilion && !b.style?.stationHall && (minM0 < 0.5 || cut?.piece === 'over') && cut?.piece !== 'beside' && awayM < RELIEF_M
       && (b.style?.alpine === undefined || b.style.alpine === true) && b.style?.use !== 'civic' && b.style?.use !== 'retail' ? kit : null
     const family: ReliefFamily = alpine ? 'alpine' : house.family !== 'plain' && !own ? house.family
       : typ?.relief ? typ.relief : opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon) && b.height.heightM > 13 ? 'eixample' : country === 'jp' ? 'mansion-jp' : 'street'
@@ -985,7 +987,8 @@ function* buildingsGeometrySteps(
      const spans = (housing || urban) && runs ? straightSpans(wallRing, runs) : null
      const sides = spans?.map((span, i): HousingSide | StreetSide => {
        const q0 = wallRing[span.from], q1 = wallRing[span.to], l = Math.hypot(q1.x - q0.x, q1.y - q0.y) || 1, n = { x: (q1.y - q0.y) / l, y: -(q1.x - q0.x) / l }
-       const seen = looks && ri === 0 ? looks(local(q0), local(q1)) : 0
+       // -2: no wall of the map's lies there any more, which says nothing.
+       const met = looks && ri === 0 ? looks(local(q0), local(q1)) : 0, seen = met < -1.5 ? 0 : met
        if (urban) return ri > 0 ? 'side' : seen < 0 ? 'gap' : seen > 0.55 ? 'front' : 'side'
        if (looks && seen < 0) return 'gable'
        return housingSide(housing!, n, runs![i].lengthM, !!opts.street && streetBefore(opts.street, (q0.x + q1.x) / 2 / m2n, (q0.y + q1.y) / 2 / m2n, n.x, n.y) < 26)
@@ -1069,7 +1072,7 @@ function* buildingsGeometrySteps(
         // integers, so interpolation cannot disturb them (see facade-shader).
         const stands = relief !== null && ri === 0 && !plain && bay > 0
         const drawn = side ? side === 'living' && typ.balconyProbability > 0 : balcony
-        if (relief && urban && ri === 0 && span!.from === i && !run.party) {
+        if (relief && urban && ri === 0 && span!.from === i && (side === 'gap' || !run.party)) {
           const a = local(wallRing[span!.from]), c = local(wallRing[span!.to]), front = side === 'front'
           const taken = openings ? spans!.flatMap((q, e) => (q.from === i ? [...openings![e].bare, ...openings![e].holes.map((h) => [h.u0, h.u1] as const)].map(([p, r]) => [p + runs![e].u0 - run.u0, r + runs![e].u0 - run.u0] as const) : [])) : []
           streetWall(relief, {
@@ -1099,7 +1102,7 @@ function* buildingsGeometrySteps(
             topM: topAbove, wallTopM: topAbove - spareM, style: rhythm, balconies: iron, flatRoof: roofShape === 'flat',
             wall: wallTint ?? [0.6, 0.6, 0.6], seed, family, front: faces2 && cut?.piece !== 'over', coolers: region === 'mediterranean' || region === 'east-asia',
             taken: holes.length || bare.length ? bare : undefined,
-            footM: faces2 && bodied ? Math.max(0, Math.min(1.6, (frame.groundZ(centroid.x + (mid.x + nx * 1.2) * m2n, centroid.y + (mid.y + ny * 1.2) * m2n) - groundZ) / m2n)) : 0,
+            spare: family === 'house-jp' && awayM > NEAR_PARTS_M * 0.65, footM: faces2 && bodied ? Math.max(0, Math.min(1.6, (frame.groundZ(centroid.x + (mid.x + nx * 1.2) * m2n, centroid.y + (mid.y + ny * 1.2) * m2n) - groundZ) / m2n)) : 0,
           })
         }
         // Against a neighbour nobody lays tiles or hangs glass: panels.
@@ -1146,7 +1149,7 @@ function* buildingsGeometrySteps(
         ring: ringM, holes: holes2d.map((h) => h.map(local)), footM: raised ? b.height.minHeightM : -skirtM, deckM, topM: b.height.heightM, raised, seed: s.seed, street, blocked: isShared,
         ...(b.style.wallColor && wallTint ? { tone: wallTint } : {}),
         groundM: (p) => (frame.groundZ(centroid.x + p.x * m2n, centroid.y + p.y * m2n) - groundZ) / m2n, roof: !b.style.roofLots?.length, fine: awayM < NEAR_STORE_M,
-      }) : shopSigns({ ring: ringM, topM: b.height.heightM, deckM, seed: s.seed, street, blocked: isShared, fine: awayM < 240 }))
+      }) : shopSigns({ ring: ringM, topM: b.height.heightM, deckM, seed: s.seed, street, blocked: isShared, fine: awayM < 240, outM: urban ? standsOut(seed) : 0 }))
     }
     if (stone && party && wallTint && awayM < STONE_M) {
       const ringM = ring2d.map(local), beside = besides(bi)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BALCONY_STRIDE, BOX_STRIDE, ReliefKit, type ReliefWall } from './house-relief'
+import { BALCONY_STRIDE, BOX_STRIDE, ReliefKit, reliefOf, type ReliefWall } from './house-relief'
 import { markStores, streetForm } from './mall-kinds'
 import type { OsmFeature } from './osm-features'
 import { streetCut, streetRoof, streetTypology, streetWall } from './street-forms'
@@ -47,6 +47,16 @@ describe('which ordinary building it is', () => {
     const small = home('w3', 0, 8, 12, 'guess', 14)
     markStores([small, road()])
     expect(small.style.street).toBeUndefined()
+  })
+  it('gives flats their windows over a low neighbour, and blinds them against a tall one', () => {
+    const flat = (nextM: number): boolean => { const a = home('w1', 0, 12, 16, 'height', 40), b = home('w2', 12.5, 12, 16, 'height', nextM); markStores([a, b, road()]); return a.style.street!.faces[1].gap === true }
+    expect(flat(11)).toBe(false); expect(flat(36)).toBe(true)
+  })
+  it('leaves some of the small plots of a low quarter to its houses', () => {
+    const row = Array.from({ length: 24 }, (_, i) => home(`w${i + 1}`, i * 9, 8, 14, 'guess', 11.6))
+    markStores([...row, road()], shops)
+    const n = row.filter((f) => f.style.street).length
+    expect(n).toBeGreaterThan(4); expect(n).toBeLessThan(20)
   })
   it('does not build a quarter as high as one guess, and still calls it a guess', () => {
     const row = Array.from({ length: 12 }, (_, i) => home(`w${i + 1}`, i * 9, 8, 14, 'guess', 31))
@@ -100,5 +110,14 @@ describe('what stands out of its walls', () => {
   it('has walls the packed attributes can hold', () => {
     for (const form of ['zakkyo', 'office'] as const) for (const r of streetTypology({ form, faces: [] })!.rhythms!) expect(8 * r + 7).toBeLessThan(64)
     expect(streetTypology({ form: 'flats', faces: [] })).toBeNull()
+  })
+})
+
+describe('a small Japanese house', () => {
+  it('has its own door, frames and poles near by, and few of them from afar', () => {
+    const of = (seed: string, spare: boolean): number => { const k = new ReliefKit(); reliefOf(k, wall(seed, 8, 7, { bayM: 8 / 3, windowM: 1.6, groundM: 2.9, storeyM: 2.75, style: 1, family: 'house-jp', balconies: true, spare })); return copies(k) }
+    let near = 0, far = 0
+    for (let i = 0; i < 30; i++) { const n = of(`h${i}`, false), f = of(`h${i}`, true); expect(f).toBeLessThanOrEqual(n); near += n / 30; far += f / 30 }
+    expect(near).toBeGreaterThan(18); expect(near).toBeLessThan(60); expect(far).toBeLessThan(26)
   })
 })

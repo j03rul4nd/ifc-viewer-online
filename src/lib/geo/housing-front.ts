@@ -76,7 +76,7 @@ export function housingSide(h: HousingStyle, n: P2, lenM: number, street: boolea
   if (h.family === 'blockrand') return street ? 'entry' : 'court'
   const k = n.x * h.face.x + n.y * h.face.y
   // Balconies to the street; behind them the gallery with the doors, where it is wide enough for one.
-  if (h.family === 'mansion') return k > 0.72 ? 'living' : k < -0.72 && lenM > 7 ? 'entry' : k < -0.72 || lenM > 11 ? 'court' : 'gable'
+  if (h.family === 'mansion') return k > 0.72 ? 'living' : k < -0.72 && lenM > 7 ? 'entry' : k < -0.72 || lenM > 8 || (street && lenM > 4.5) ? 'court' : 'gable'
   if (h.piece) return k > 0.72 ? 'entry' : 'gable'
   if (k > 0.72) return 'entry'
   if (k < -0.72 || h.tower) return 'living'

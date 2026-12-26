@@ -105,14 +105,16 @@ export function markStores(features: ReadonlyArray<OsmFeature>, elements: Readon
       const ring = f.ring!.map(m), m2 = Math.abs(area(ring)), form = streetForm(use, m2, h, use !== 'retail' && busy(ring[0]) >= BUSY), guess = f.height.basis === 'guess'
       // A small plot nobody counted, away from the shops, is a house (house-families, lowHouses).
       if (!form || (form === 'flats' && (!japan || (guess && m2 <= 150) || f.style.housing))) continue
+      // Where the district is low, half of the small plots among its shops are houses all the same.
+      if (guess && form === 'zakkyo' && h < 15 && m2 <= 150 && variate(f.id, 541) < 0.55) continue
       // One guess for a whole quarter is a table top. No street was built at once: still a guess, and said to be.
-      if (guess && form !== 'flats' && h < 46) f.height = { ...f.height, heightM: 4.5 + 3.35 * Math.max(2, Math.round(((h - 4.5) / 3.35) * (0.55 + 0.62 * variate(f.id, 540)))), source: 'rule' }
+      if (guess && form !== 'flats' && h < 46) f.height = { ...f.height, heightM: 4.5 + 3.35 * Math.max(2, Math.round(((h - 4.5) / 3.35) * (h < 15 ? 0.8 + variate(f.id, 540) : 0.55 + 0.62 * variate(f.id, 540)))), source: 'rule' }
       picked.push({ f, kind: form === 'zakkyo' && h <= SLIM.maxM ? 'slim' : 'plain', ring, form })
     }
   }
   if (!picked.length) return
 
-  const streets = new Map<string, Seg[]>(), walls = new Map<string, P[][]>()
+  const streets = new Map<string, Seg[]>(), walls = new Map<string, P[][]>(), rise = new Map<P[], number>()
   const put = <T>(g: Map<string, T[]>, k: string, v: T): void => { const l = g.get(k); if (l) l.push(v); else g.set(k, [v]) }
   for (const f of features) {
     if (f.kind !== 'road' || !f.ring || f.vertical?.structure === 'tunnel' || (f.vertical?.layer ?? 0) < 0) continue
@@ -125,6 +127,7 @@ export function markStores(features: ReadonlyArray<OsmFeature>, elements: Readon
   for (const f of homes) {
     if (f.isBuildingPart || f.style.openCanopy) continue
     const r = f.ring!.map(m), x = r.map((p) => p.x), y = r.map((p) => p.y)
+    rise.set(r, f.height.heightM)
     const [i0, i1, j0, j1] = [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)].map((v) => Math.floor(v / CELL))
     if ((i1 - i0) * (j1 - j0) < 200) for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) put(walls, `${i},${j}`, r)
   }
@@ -137,9 +140,12 @@ export function markStores(features: ReadonlyArray<OsmFeature>, elements: Readon
       const b = ring[(i + 1) % ring.length], l = Math.hypot(b.x - a.x, b.y - a.y) || 1, n = { x: (way * (b.y - a.y)) / l, y: (-way * (b.x - a.x)) / l }
       const c = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, g = f.ring![i], h = f.ring![(i + 1) % ring.length]
       let street = 0, gap = false
+      // Over a much lower neighbour flats and offices have windows; a narrow building never counts on it.
+      const shuts = f.height.heightM * (form === 'zakkyo' ? 0.3 : 0.6)
       // A neighbour a step away: nothing is shown there.
       const step = { x: c.x + n.x * 2.2, y: c.y + n.y * 2.2 }
-      if (l > 0.8 && (walls.get(cell(step)) ?? []).some((r) => r !== ring && inRing(step, r) && !inRing(c, r))) gap = true
+      const beside = l > 0.8 ? (walls.get(cell(step)) ?? []).filter((r) => r !== ring && inRing(step, r) && !inRing(c, r)) : []
+      if (beside.length) gap = !form || beside.some((r) => (rise.get(r) ?? 0) >= shuts)
       else if (l > 0.8) {
         for (const reach of [0, CELL * 0.8]) for (const s of streets.get(cell({ x: c.x + n.x * reach, y: c.y + n.y * reach })) ?? []) {
           const d = hit(c, n, s), limit = 6 + s.w * 6

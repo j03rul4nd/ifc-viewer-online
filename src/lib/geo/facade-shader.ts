@@ -80,7 +80,7 @@ const NIGHT_WASH_GLSL = /* glsl */ `
   float lookNightWash(float hy) {
     if (uWindowGlow <= 0.0 || abs(vLookN.y) >= 0.5) return 0.0;
     float k = clamp(1.0 - hy / 7.0, 0.0, 1.0);
-    float wash = k * k * smoothstep(-6.0, 0.0, hy) * 0.095;
+    float wash = k * k * smoothstep(-6.0, 0.0, hy) * 0.045;
     if (vTopH > 0.0) {
       float landmark = smoothstep(40.0, 80.0, vTopH);
       float rel = clamp(hy / vTopH, 0.0, 1.0);
@@ -615,7 +615,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
               fillAvg = mix(tinted * 1.35, wall, sheer ? 0.12 : 0.28);
               // Offices go dark a floor or a corner at a time.
               float busy = facHash(vec3(k, floor(bayId / 5.0), seed + 41.0));
-              facGlow = open * pane * (1.0 - mull) * step(0.46, busy) * (0.35 + 0.65 * step(0.22, r)) * (0.55 + 0.45 * smoothstep(-halfH, halfH, yp));
+              facGlow = open * pane * (1.0 - mull) * (h < G ? 0.8 : step(0.46, busy)) * (0.35 + 0.65 * step(0.22, r)) * (0.55 + 0.45 * smoothstep(-halfH, halfH, yp));
               facLamp = mix(vec3(0.60, 1.12, 4.10), vec3(0.92, 1.22, 2.60), step(0.50, facHash(vec3(k, seed, 23.0))));
               facGlass = open * pane * (1.0 - mull) * (sheer ? 1.15 : 1.0);
             } else {
@@ -820,7 +820,7 @@ ${STORE_SKIN_GLSL}        } else if (vFacB.x > 0.0) {
         // on the sun, so at night the city is drawn by its own windows. The
         // storey-banded facades (no fabric) glow along their glazing bands.
         float bandGlow = 1.0 - smoothstep(${GLOW_LUMA_LOW.toFixed(3)}, ${GLOW_LUMA_HIGH.toFixed(3)}, facadeLuma);
-        totalEmissiveRadiance += uGlowColor * uWindowGlow * ((facRough >= 0.0 ? facGlow * facLamp : vec3(bandGlow * 0.3)) + lookNightWash(vFacB.y > 0.0 ? vFacA.y : vLookPos.y - uGroundY));
+        totalEmissiveRadiance += uGlowColor * uWindowGlow * ((facRough >= 0.0 ? facGlow * facLamp : vec3(bandGlow * 0.3)) + (1.0 - clamp(facGlass, 0.0, 1.0)) * lookNightWash(vFacB.y > 0.0 ? vFacA.y : vLookPos.y - uGroundY));
       `)
   }
 

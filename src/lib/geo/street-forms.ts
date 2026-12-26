@@ -68,6 +68,10 @@ export function streetCut(w: Fit): StreetCut | null {
   return z1 - z0 < 2.1 ? null : { kind: 'lobby', c, half: Math.min(1.2, w.bayM / 2 - 0.2), z0, z1, bay }
 }
 
+/** How far a zakkyo's front has its ledges, piers or balconies out of the wall, metres: a sign hangs before them. */
+export const standsOut = (seed: string): number => (variate(seed, 503) < BALCONIED ? 0.84 : variate(seed, 503) < BANDED ? 0.18 : 0.30)
+const BALCONIED = 0.30, BANDED = 0.72
+
 /** One straight wall of a zakkyo or an office. `lead`: the front with the doors, and what was cut out of it for them. `near`: worth its small parts. */
 export function streetWall(kit: ReliefKit, w: ReliefWall, form: 'zakkyo' | 'office', side: StreetSide, lead: boolean | StreetCut, near: boolean): void {
   const dx = w.b.x - w.a.x, dy = w.b.y - w.a.y, len = Math.hypot(dx, dy)
@@ -111,7 +115,7 @@ export function streetWall(kit: ReliefKit, w: ReliefWall, form: 'zakkyo' | 'offi
     // A lip over the ground floor, where shutters roll up behind it.
     kit.box('bold', at(len / 2, 0.11), u, len + 0.02, 0.24, w.groundM - 0.24, 0.3, way < 0.5 ? pale : SHADE)
     if (wide > 1.5) {
-      if (way < 0.30) {
+      if (way < BALCONIED) {
         // A narrow balcony on every floor, for the machines and for a way out.
         const rail: Railing = dice(504) < 0.45 ? SOLID : dice(504) < 0.8 ? IRON : GLASS
         for (let k = 0; k < storeys; k++) {
@@ -121,7 +125,7 @@ export function streetWall(kit: ReliefKit, w: ReliefWall, form: 'zakkyo' | 'offi
           for (let j = 0; j < bays; j++) { const c = edge(j) + w.bayM * 0.3; if (c > from + 0.6 && c < to - 0.6 && (h >>> ((j * 5 + k * 3) % 24)) & 1) kit.box('bold', at(c, 0.4), u, 0.8, 0.3, z + 0.02, 0.6, UNIT) }
         }
         for (const q of [from + 0.09, to - 0.09]) kit.box('bold', at(q, 0.42), u, 0.16, 0.84, w.groundM, end - w.groundM - 0.1, pale)
-      } else if (way < 0.72) {
+      } else if (way < BANDED) {
         // Bands: a ledge under the glass and one over it, that drip and throw a shade.
         for (let k = 0; k < storeys; k++) {
           const z = floorZ(k)
@@ -197,7 +201,7 @@ export function streetWall(kit: ReliefKit, w: ReliefWall, form: 'zakkyo' | 'offi
       if (z > top) break
       // Where the glass stops, the slab and what hides it come out to the line of the piers.
       if (p === 0) kit.box('bold', at(len / 2, 0.10), u, len + 0.2, 0.22, z - 0.78, 1.6, pale)
-      else if (p === 1) kit.box('fine', at(len / 2, 0.045), u, len + 0.08, 0.11, z - 0.12, 0.40, STEEL)
+      else if (p === 1) kit.box(tall ? 'bold' : 'fine', at(len / 2, 0.045), u, len + 0.08, 0.11, z - 0.12, 0.40, STEEL)
       else if (p === 3) kit.box('bold', at(len / 2, 0.15), u, len + 0.3, 0.32, z - 0.54, 1.2, pale)
     }
     for (let j = 0; j <= bays; j++) {
