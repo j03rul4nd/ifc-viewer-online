@@ -276,6 +276,35 @@ describe('the house and the hospital', () => {
   })
 })
 
+describe('a model of another discipline that came in as the next version', () => {
+  it('goes to its discipline with the ones after it, and each one is compared with its own', async () => {
+    const { id, ids } = await mixed(true), r = await moved(await m.retrade(id, ids[2], 'S')), p = now(id)
+    expect([r.projectId, r.home, r.deliveryId, r.label, r.done, r.ids]).toEqual([id, id, ids[2], 'v1', true, [ids[2], ids[3]]])
+    expect(p.deliveries.map((d) => [d.id, d.stream ?? '', d.label])).toEqual([[ids[0], '', 'v1'], [ids[1], '', 'v2'], [ids[2], 'S', 'v1'], [ids[3], 'S', 'v2'], [ids[4], '', 'v3']])
+    const [a, b, c] = await Promise.all([ids[2], ids[3], ids[4]].map(round))
+    expect([a.fromId, a.model.failure, a.stream]).toEqual([null, 'first', 'S']); expect([b.fromId, b.model.failure, b.stream]).toEqual([ids[2], null, 'S']); expect([c.fromId, c.model.failure]).toEqual([ids[1], null])
+    expect(p.split?.todo).toBeUndefined()
+    // And its next version knows where it goes.
+    expect((await m.openFile(new File([Buffer.from(`${OTHER[0]}\n`, 'latin1')], other(3)))).proposal).toMatchObject({ kind: 'sure', pick: { projectId: id, label: 'v3' } })
+  }, 60_000)
+  it('taken back, everything is as it was: the list, the rounds and the issues', async () => {
+    const { id, ids } = await mixed(true), i = await issueOf(id, now(id).deliveries[3], 'Of the hospital', 1)
+    await m.changeIssues(() => ({ issues: [i] }))
+    const all = async () => ({ list: storage.getItem(KEY), tree: storage.getItem(CDE), issues: await m.allIssues(), rounds: await Promise.all(ids.map(m.getRound)) }), before = await all()
+    await moved(await m.retrade(id, ids[2], 'S'))
+    expect((await m.allIssues())[0]).toMatchObject({ projectId: id, origin: { label: 'v2' } })
+    expect(m.whyNoUndo(m.loadProjects(), id)).toBeNull(); expect(await m.undoSeparate(id)).toMatchObject({ ok: true, projectId: id, done: true })
+    expect(await all()).toEqual(before)
+  }, 60_000)
+  it('after it, a version of another building can still go to its own project; and nowhere is not a place', async () => {
+    const { id, ids } = await mixed()
+    expect(await m.retrade(id, ids[2], '')).toEqual({ ok: false, why: 'gone' }); expect(await m.retrade(id, 'no', 'S')).toEqual({ ok: false, why: 'gone' })
+    await moved(await m.retrade(id, ids[2], 'S')); await drop(HOUSE[0].replace('ISO-10303-21;', 'ISO-10303-21; '), house(9), id, 'S')
+    const last = now(id).deliveries[4], r = await moved(await m.separate(id, last.id))
+    expect(r.projectId).not.toBe(id); expect(now(id).deliveries.map((d) => d.id)).toEqual(ids)
+  }, 60_000)
+})
+
 describe('two tabs and a full disk', () => {
   it('another tab adds a version while this one is getting ready: it goes with its building', async () => {
     const { projectId: id } = await drop(HOUSE[0], house(1))
