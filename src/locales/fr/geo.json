@@ -1013,6 +1013,10 @@
       "rotor": "Diamètre du rotor",
       "supports": "Hauteur des supports"
     },
+    "guess": {
+      "platform": "Contour, voies, numéros et abri : OpenStreetMap. Forme de la toiture, poteaux, lampes, panneaux, escaliers et place des bancs ou des machines : une estimation.",
+      "concourse": "La carte dit qu’il est au-dessus des voies. Hauteur du dessous et colonnes : une estimation."
+    },
     "factTo": {
       "clearance": "Gabarit au-dessus de {{name}}",
       "headroom": "Hauteur libre sous {{name}}"

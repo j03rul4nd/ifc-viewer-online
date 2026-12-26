@@ -1013,6 +1013,10 @@
       "rotor": "ローター直径",
       "supports": "支柱の高さ"
     },
+    "guess": {
+      "platform": "輪郭・線路・番線・屋根の有無は OpenStreetMap。屋根の形、柱、照明、案内板、階段、ベンチや自販機の位置は推定です。",
+      "concourse": "地図では線路の上にある建物です。下端の高さと柱は推定です。"
+    },
     "factTo": {
       "clearance": "{{name}}からの桁下高さ",
       "headroom": "{{name}}下の高さ"

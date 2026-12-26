@@ -1013,6 +1013,10 @@
       "rotor": "Diàmetre del rotor",
       "supports": "Alçada dels suports"
     },
+    "guess": {
+      "platform": "Contorn, vies, números i coberta: OpenStreetMap. Forma de la marquesina, pals, llums, rètols, escales i lloc de bancs o màquines: una estimació.",
+      "concourse": "El mapa diu que és sobre les vies. A quina alçada comença i les columnes: una estimació."
+    },
     "factTo": {
       "clearance": "Gàlib sobre {{name}}",
       "headroom": "Alçada lliure sota {{name}}"

@@ -1013,6 +1013,10 @@
       "rotor": "Rotor diameter",
       "supports": "Height of its supports"
     },
+    "guess": {
+      "platform": "Outline, tracks, numbers and shelter: OpenStreetMap. Roof shape, posts, lamps, signs, stairs and where benches or machines stand: an estimate.",
+      "concourse": "The map says it stands over the tracks. How high it starts and its columns: an estimate."
+    },
     "factTo": {
       "clearance": "Clearance over {{name}}",
       "headroom": "Headroom under {{name}}"

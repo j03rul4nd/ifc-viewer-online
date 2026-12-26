@@ -1013,6 +1013,10 @@
       "rotor": "Diametro del rotore",
       "supports": "Altezza dei sostegni"
     },
+    "guess": {
+      "platform": "Contorno, binari, numeri e copertura: OpenStreetMap. Forma della pensilina, pali, lampade, cartelli, scale e posizione di panchine o distributori: una stima.",
+      "concourse": "La mappa dice che sta sopra i binari. Altezza da cui parte e colonne: una stima."
+    },
     "factTo": {
       "clearance": "Altezza libera su {{name}}",
       "headroom": "Altezza libera sotto {{name}}"

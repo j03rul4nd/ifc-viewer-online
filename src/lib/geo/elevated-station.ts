@@ -17,6 +17,13 @@ import { sampleProfile } from './vertical-network'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import type { Steps } from './steps'
 import { shelteredForms } from './station-platforms'
+import { bandStrip, gradeStrips, hashOf, type PlatformStrip } from './platforms/platform-strip'
+import { OVER_WIRE_M, piersUnder } from './platforms/over-tracks'
+import { frontsOf } from './platforms/station-front'
+import { stationRoofs } from './platforms/station-roof'
+import { connectedDeck } from './bridge-access'
+import { liftsOn, stairsOn } from './platforms/platform-stairs'
+import { platformLayerSteps } from './platforms/platform-layer'
 import {
   inRing, stationForm, stationGroups, STREET_CLEAR_M, TRACK_DECK_M, type PlatformBand, type StationForm, type TrackLevel, type V,
 } from './station-form'
@@ -148,7 +155,8 @@ function wellsOf(band: PlatformBand, climbM: number, sectionM: number): Well[] {
   return out
 }
 
-function drawPlatform(S: Sweep, lv: TrackLevel, band: PlatformBand, wells: Well[], detailed: boolean): void {
+/** The plain one, of simple detail: platforms/ draws the others. */
+function drawPlatform(S: Sweep, lv: TrackLevel, band: PlatformBand, wells: Well[]): void {
   const { out } = S
   for (let k = 0; k < band.to - band.from; k++) {
     const i = band.from + k, j = i + 1, r0 = band.right[k], r1 = band.right[k + 1], l0 = band.left[k], l1 = band.left[k + 1], z0 = lv.platformZ[i], z1 = lv.platformZ[j]
@@ -171,18 +179,7 @@ function drawPlatform(S: Sweep, lv: TrackLevel, band: PlatformBand, wells: Well[
     S.across(i, band.right[k], band.left[k], lv.railZ[i] - 0.8, lv.platformZ[i], side, EDGE)
     out.rail(S.p(i, band.right[k] + 0.3, 0).slice(0, 2) as [number, number], S.p(i, band.left[k] - 0.3, 0).slice(0, 2) as [number, number], lv.platformZ[i], lv.platformZ[i], 1.1, STEEL)
   }
-  if (detailed) drawSigns(S, lv, band, wells)
 }
-/** Names and places on hanging signs, blank: the operator's own are not ours to draw. */
-function drawSigns(S: Sweep, lv: TrackLevel, band: PlatformBand, wells: Well[]): void {
-  for (let k = 5; k < band.to - band.from - 3; k += 8) {
-    const i = band.from + k, d = (band.right[k] + band.left[k]) / 2, z = lv.platformZ[i] + 2.55
-    if (wells.some((w) => i >= w.from - 1 && i <= w.to + 1)) continue
-    S.block(i, d - 1.1, d + 1.1, z, z + 0.42, 0.12, SIGN)
-    S.block(i, d - 1.1, d + 1.1, z + 0.05, z + 0.1, 0.14, WHITE)
-  }
-}
-
 /** Treads from `lo` to `hi`, with a string either side and a balustrade. */
 function flight(out: Solids, glass: Solids, foot: V, yaw: number, run: number, w: number, lo: number, hi: number, detailed: boolean): void {
   const n = Math.max(4, Math.round((hi - lo) / 0.165)), g = run / n, h = (hi - lo) / n
@@ -307,7 +304,7 @@ function drawVault(S: Sweep, glass: Solids, form: StationForm, lv: TrackLevel, d
 }
 
 /** A roof over each platform and none over the tracks: a wing on a row of posts. */
-function drawCanopies(S: Sweep, glass: Solids, lv: TrackLevel, detailed: boolean): void {
+function drawCanopies(S: Sweep, glass: Solids, lv: TrackLevel): void {
   const K = 4
   for (const band of lv.platforms) {
     const n = band.to - band.from, inset = Math.min(4, Math.round(n * 0.08)), island = band.trackRight && band.trackLeft
@@ -322,12 +319,9 @@ function drawCanopies(S: Sweep, glass: Solids, lv: TrackLevel, detailed: boolean
     for (let i = band.from + inset + 1; i < band.to - inset; i += 2) {
       const q = i - band.from, d = island ? (band.right[q] + band.left[q]) / 2 : band.trackRight ? band.left[q] - 0.25 : band.right[q] + 0.25
       rib(S, i, prof, K, 0.14, 0.26, STEEL)
-      // The joint of the sheets over it.
-      if (detailed) rib(S, i, (k, j) => { const [d, z] = prof(k * 2, j); return [d, z + 0.08] }, K / 2, 0.07, 0.06, SEAM)
       // A wide one has two rows, clear of the middle where people walk.
       const spread = band.left[q] - band.right[q] > 9 ? (band.left[q] - band.right[q]) * 0.2 : 0
       for (const e of island && spread ? [d - spread, d + spread] : [d]) S.block(i, e - 0.12, e + 0.12, lv.platformZ[i] - 0.1, lv.platformZ[i] + 3.45, 0.24, STEEL)
-      if (detailed && i + 1 < band.to) S.flat(i, d + (island ? 0.9 : band.trackRight ? -1.4 : 1.2), d + (island ? 1.1 : band.trackRight ? -1.2 : 1.4), lv.platformZ[i] + 3.25, d + (island ? 0.9 : band.trackRight ? -1.4 : 1.2), d + (island ? 1.1 : band.trackRight ? -1.2 : 1.4), lv.platformZ[i + 1] + 3.25, LAMP, false)
     }
   }
 }
@@ -503,7 +497,11 @@ export function buildRaisedStationsSliced(
   return runSliced(raisedStationSteps(features, opts), slice)
 }
 
-export function* raisedStationForms(features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions): Steps<{ raised: StationForm[]; grade: StationForm[] }> {
+/** The ground a building stands on, as building-mesh has it: the lowest under its outline. */
+const baseOf = (L: ReturnType<typeof localFrame>, ring: ReadonlyArray<V>): number =>
+  L.frame.zAtElevationM(L.frame.groundRangeM(ring.map((p) => ({ x: L.origin.nx + p.x * L.mToN, y: L.origin.ny + p.y * L.mToN }))).minM) / L.mToN
+
+export function* raisedStationForms(features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions, detailed = false): Steps<{ raised: StationForm[]; grade: StationForm[]; strips: PlatformStrip[] }> {
   const L = localFrame(opts), groups = stationGroups(features, L.toLocal), samplers = new Map<string, ReturnType<typeof sampleProfile> | null>()
   const levelAt = (id: string, p: V): { z: number; groundZ: number } | null => {
     let s = samplers.get(id)
@@ -543,13 +541,25 @@ export function* raisedStationForms(features: ReadonlyArray<OsmFeature>, opts: S
     }
     return low
   }
-  return { raised: out, grade: shelteredForms(features, L.toLocal, levelAt, overAt).filter((f) => !f.sections.some((s) => L.excluded(s))) }
+  yield
+  // In detail every platform on the ground is drawn whole (platforms/); simply, it is a slab and here its roof.
+  if (detailed) return { raised: out, grade: [], strips: gradeStrips(features, L.toLocal, levelAt, overAt, L.groundM, (r) => baseOf(L, r)).filter((p) => !p.at.some((q) => L.excluded(q))) }
+  return { raised: out, grade: shelteredForms(features, L.toLocal, levelAt, overAt).filter((f) => !f.sections.some((s) => L.excluded(s))), strips: [] }
 }
 
 export function* raisedStationSteps(features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions & { quality?: string }): Steps<RaisedStationLayer | null> {
-  const { raised: forms, grade } = yield* raisedStationForms(features, opts)
-  if (!forms.length && !grade.length) return null
   const L = localFrame(opts), detailed = opts.quality !== 'simple'
+  const { raised: forms, grade, strips } = yield* raisedStationForms(features, opts, detailed)
+  // Columns between the tracks under a building that stands over them.
+  const piers = detailed ? piersUnder(features, L.toLocal).filter((p) => !L.excluded(p)).map((p) => { return { ...p, lo: L.groundM(p), hi: baseOf(L, p.under) + OVER_WIRE_M } }) : []
+  const ceilings = detailed ? features.filter((f) => f.style.overTracks && f.ring).map((f) => { const ring = f.ring!.map(L.toLocal); return { ring, holes: (f.holes ?? []).map((h) => h.map(L.toLocal)), z: baseOf(L, ring) + f.height.minHeightM, ...(f.style.stationHall ? { bandM: f.height.heightM - f.height.minHeightM } : {}) } }).filter((c) => !c.ring.some((p) => L.excluded(p))) : []
+  const fronts = detailed ? frontsOf(features, L.toLocal).filter((f) => !L.excluded(f)).map((f) => ({ ...f, z: L.groundM({ x: f.x + Math.cos(f.out) * 0.8, y: f.y + Math.sin(f.out) * 0.8 }) })) : []
+  const roofs = detailed ? stationRoofs(features, L.toLocal, hashOf).filter((r) => !r.ring.some((p) => L.excluded(p))).map((r) => ({
+    cells: r.cells, z: baseOf(L, r.ring) + r.f.height.heightM,
+  })) : []
+  if (!forms.length && !grade.length && !strips.length && !piers.length && !fronts.length && !roofs.length) return null
+  const facts = new Map(features.filter((f) => f.style.platformFacts).map((f) => [f.id, f.style.platformFacts!]))
+  const stairs = new Map(features.filter((f) => f.style.platformStairs).map((f) => [f.id, f.style.platformStairs!]))
   const solids = new Solids(), glass = new Solids(), ranges: RaisedStationLayer['ranges'] = []
   const groundAt = (p: V): number => L.groundM(p)
   const steps = features.filter((f) => f.kind === 'road' && f.style.accessKind && (f.ring || f.point)).flatMap((f) => (f.ring ?? [f.point!]).map(L.toLocal))
@@ -561,9 +571,10 @@ export function* raisedStationSteps(features: ReadonlyArray<OsmFeature>, opts: S
       const wells = new Map<PlatformBand, Well[]>()
       const floor = k ? null : form.concourse
       for (const band of lv.platforms) {
-        const w = floor ? wellsOf(band, lv.platformZ[band.from] - floor.floorZ, step).filter((x) => x.from > floor.from + 1 && x.to < floor.to - 1) : []
+        // Where its stairs are mapped, those; else two as they usually are.
+        const w = floor && !(detailed && stairs.has(band.id ?? '')) ? wellsOf(band, lv.platformZ[band.from] - floor.floorZ, step).filter((x) => x.from > floor.from + 1 && x.to < floor.to - 1) : []
         wells.set(band, w)
-        drawPlatform(S, lv, band, w, detailed)
+        if (detailed) strips.push(bandStrip(form, lv, band, w, facts.get(band.id ?? ''), lv === top && form.roof === 'canopies')); else drawPlatform(S, lv, band, w)
         if (floor) for (const x of w) drawWell(S, glass, lv, x, floor.floorZ, detailed)
       }
       drawTrackDeck(S, lv, [...wells.values()].flat(), TRACK_DECK_M)
@@ -573,7 +584,7 @@ export function* raisedStationSteps(features: ReadonlyArray<OsmFeature>, opts: S
     if (form.concourse) drawConcourse(S, glass, form, detailed)
     if (form.groundFloor) drawGroundFloor(S, glass, form, plan)
     drawColumns(S, form, plan)
-    if (form.roof === 'vault') drawVault(S, glass, form, top, detailed); else { drawCanopies(S, glass, top, detailed); drawSides(S, glass, top, 1, detailed) }
+    if (form.roof === 'vault') drawVault(S, glass, form, top, detailed); else { if (!detailed) drawCanopies(S, glass, top); drawSides(S, glass, top, 1, detailed) }
     for (const st of streetStairs(form, plan, groundAt, steps)) if (!L.excluded(st.foot)) drawStreetStair(solids, glass, st, groundAt, detailed)
     ranges.push({ start: from, end: solids.pos.length / 3, id: form.building ?? form.id })
   }
@@ -581,8 +592,7 @@ export function* raisedStationSteps(features: ReadonlyArray<OsmFeature>, opts: S
   for (const form of grade) {
     yield
     const from = solids.pos.length / 3, S = new Sweep(form, solids)
-    drawCanopies(S, glass, form.levels[0], detailed)
-    if (detailed) drawSigns(S, form.levels[0], form.levels[0].platforms[0], [])
+    drawCanopies(S, glass, form.levels[0])
     ranges.push({ start: from, end: solids.pos.length / 3, id: form.id })
   }
   // A soffit is seen by light off the street, which no lamp of the scene stands for. Turned
@@ -592,14 +602,22 @@ export function* raisedStationSteps(features: ReadonlyArray<OsmFeature>, opts: S
   }
   const group = L.group('osm-raised-stations')
   group.userData.approximate = true
-  const mesh = new THREE.Mesh(solidsGeometry(solids), createBarrierMaterial())
-  mesh.name = 'osm-raised-station'
-  mesh.userData.pickRanges = ranges
-  group.add(mesh)
+  if (solids.pos.length) {
+    const mesh = new THREE.Mesh(solidsGeometry(solids), createBarrierMaterial())
+    mesh.name = 'osm-raised-station'
+    mesh.userData.pickRanges = ranges
+    group.add(mesh)
+  }
   if (glass.pos.length) {
     const panes = new THREE.Mesh(geometryOf({ position: [glass.pos, 3], normal: [glass.nor, 3], color: [glass.col, 3] }), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.18, metalness: 0.35 }))
     panes.name = 'osm-raised-station-glass'
     group.add(panes)
   }
-  return { object: group, forms, triangles: (solids.pos.length + glass.pos.length) / 9, ranges }
+  for (const p of strips) { const mapped = stairs.get(p.id); if (mapped) p.stairs = stairsOn(p, mapped, L.toLocal) }
+  // A lift to a footbridge is drawn with that bridge.
+  const shafts = detailed ? features.filter((f) => f.style.platformLift && f.point && !(opts.vertical && connectedDeck(new THREE.Vector2(L.origin.nx + L.toLocal(f.point).x * L.mToN, L.origin.ny + L.toLocal(f.point).y * L.mToN), features, opts.vertical, L.mToN))) : []
+  if (shafts.length) for (const p of strips) { const own = shafts.filter((f) => f.style.platformLift === p.id); if (own.length) p.lifts = liftsOn(p, own.map((f) => f.point!), L.toLocal) }
+  const platforms = yield* platformLayerSteps(strips, piers, fronts, roofs, ceilings)
+  if (platforms) group.add(...platforms.objects)
+  return { object: group, forms, triangles: (solids.pos.length + glass.pos.length) / 9 + (platforms?.triangles ?? 0), ranges }
 }

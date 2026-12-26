@@ -1013,6 +1013,10 @@
       "rotor": "Rotordurchmesser",
       "supports": "Höhe der Masten"
     },
+    "guess": {
+      "platform": "Umriss, Gleise, Nummern und Überdachung: OpenStreetMap. Dachform, Stützen, Lampen, Schilder, Treppen und Standort von Bänken oder Automaten: geschätzt.",
+      "concourse": "Laut Karte steht es über den Gleisen. Höhe der Unterkante und Stützen: geschätzt."
+    },
     "factTo": {
       "clearance": "Lichte Höhe über {{name}}",
       "headroom": "Durchfahrtshöhe unter {{name}}"
