@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { connectorId, connectorsOf, foundIn, nearest, newConnector } from './connectors'
+import { connectorId, connectorsOf, foundIn, isBeside, nearest, newConnector } from './connectors'
 import { levelsOf, newLevel } from './levels'
 import type { Plan } from './plan'
 import type { Line, Row, Telling } from './rows'
@@ -33,4 +33,15 @@ describe('found in the plans', () => {
   const p = plan(['g1', 'IFCTRANSPORTELEMENT', 'Mecánica 4'], ['g2', 'IFCSTAIR', 'Escalera 1'], ['g3', 'IFCWALL', 'Escalera falsa'], ['g4', 'IFCTRANSPORTELEMENT', 'Equipo 7'])
   it('with its place in metres of the project, and without saying what it does not know', () => { expect(foundIn([{ level: 'h', stream: 'A', plan: p }], []).map((f) => [f.code, f.type, f.at[0].x, f.at[0].y])).toEqual([['Mecánica 4', 'escalator', 102, 201], ['Escalera 1', 'stair', 112, 201], ['Equipo 7', null, 132, 201]]) })
   it('what somebody answered is not proposed again, also when it was taken off', () => { const id = connectorId('A', 'g1'); expect(foundIn([{ level: 'h', stream: 'A', plan: p }], [say(newConnector(id, { code: 'M', type: 'escalator', stops: [], off: true }))]).map((f) => f.g)).toEqual(['g2', 'g4']) })
+})
+
+describe('next to a stair', () => {
+  it('is said of what a person put there, and of a guess only when all of it falls near', () => {
+    expect(isBeside(4, { how: 'by-hand', margin: 0.5 })).toBe(true)
+    expect(isBeside(4, { how: 'at-connector', margin: 3 })).toBe(true)
+    expect(isBeside(1, { how: 'along-walk', margin: 2 })).toBe(true)
+    // Salma's photo of 00:58: a guess by its hour, eight metres off at most, that the report told as a fact.
+    expect(isBeside(1, { how: 'along-walk', margin: 8 })).toBe(false)
+    expect(isBeside(1, { how: 'along-walk', margin: null })).toBe(false)
+  })
 })
