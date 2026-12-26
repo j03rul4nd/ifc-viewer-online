@@ -951,6 +951,8 @@ of ten crossings chosen at random. No figure is shown before those ten agree.
 
 **It does not leave the computer.** A scan of a home shows how people live: the file for a client takes the picture of the cut only when somebody ticks it, as with the other sheets.
 
+**It is read once.** What was drawn of each floor is kept in this browser (`evidence/cuts.ts`, its own database): the page opens again without reading the scan. It is a copy: with none, or drawn in an older way (`CUT_LOOK`), the scan is read. It goes when its scan goes. Measured with a LAS of 260 MB and 13 million points made from the CRAS laboratory: drawn and laid in 10 s, and 3 s for the whole page the next time.
+
 **Limits:** 300 MB each file. A bigger one is told to be cut, and the free viewer opens it.
 
 **Known truth before code:** the CRAS laboratory (`public/models/cras`), a real building with its IFC and its scan in the same metres: laid with two points, the walls have to fall where the model has them. And rooms made by a program, with the axis changed, two floors, a table, points far away and a scale of 1,000.
