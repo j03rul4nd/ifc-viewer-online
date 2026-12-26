@@ -31,6 +31,8 @@ export interface Joined extends Connector { /** Every time, the oldest first: th
 
 /** How far from a stop somebody may be when they say "at the escalator". */
 export const AT_STOP_M = 5
+/** May it be said that a place `d` metres from a stair is next to it? Only when a person put it there, or when it still is after its whole margin. */
+export const isBeside = (d: number, where: { how: string; margin: number | null }): boolean => where.how === 'by-hand' || where.how === 'at-connector' || (where.margin !== null && d + where.margin <= AT_STOP_M)
 export const connectorId = (stream: string, g: string): string => `cn${stream}:${g}`
 export const newConnector = (id: string, c: Pick<Connector, 'code' | 'type' | 'stops'> & Partial<Connector>): Telling<'connector'> => ({ id, kind: 'connector', set: { runs: null, out: null, ...c } })
 
