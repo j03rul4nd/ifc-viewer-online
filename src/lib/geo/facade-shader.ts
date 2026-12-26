@@ -416,7 +416,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
           // Forty years of sun and rain: slow, wide and faint, never a texture.
           col *= 1.0 + 0.028 * sin(u * 0.41 + seed + 1.7 * sin(h * 0.27 + seed)) * sin(h * 0.33 + seed * 0.7) + 0.015 * sin(u * 1.3 + h * 0.21 + seed * 2.0);
           // The ground floor is stone or a darker render, on a plinth.
-          float based = kind < 2.0 ? step(0.45, facHash(vec3(seed, 1.0, 6.0))) : 0.0;
+          float based = kind < 2.0 && !panels ? step(0.45, facHash(vec3(seed, 1.0, 6.0))) : 0.0;
           if (h < G) col *= mix(0.95, 0.80, based);
           // What it is built of, at arm's length and gone within a street: courses of
           // brick on a red wall, blocks on a stone base. Each is its own mean from afar.

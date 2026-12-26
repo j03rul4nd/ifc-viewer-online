@@ -657,7 +657,7 @@ function* buildingsGeometrySteps(
     const use = b.style?.use
     const plainRoof = !detailed && !neutral && use !== 'temple' && use !== 'shrine' ? pickTone(REGION_ROOF_TONES[region], seed, 11) : null
     const cover = detailed && !neutral ? roofCovering(b.style?.roofMaterial, region, seed) : null
-    const batch = detailed && !own && roofShape !== 'flat' ? pickTone(house.tones, seed, 11) : null
+    const batch = detailed && !own && roofShape !== 'flat' ? pickTone(house.tones, toneSeed, 11) : null
     const settledRoof = cover ?? materialTone(b.style?.roofMaterial) ?? batch ?? typRoof ?? plainRoof ?? roofColorFor(facade)
     // Nobody tiles a spire: what comes to a point over a church is its own stone.
     const spire = stone?.form === 'church' && !b.style?.roofMaterial && roofShape === 'pyramidal' && typWall
@@ -685,7 +685,7 @@ function* buildingsGeometrySteps(
       id: seed, ring: ringM, shape: roofShape, heightM: b.height.heightM, footM: minM0,
       house: alpine ? { ...house, family: 'plain', pitchDeg: 24, overhangM: 0.85, rakeM: 0.85, upstandM: 0, board: [0.24, 0.155, 0.10], dormers: 0, skylights: 0, chimneys: 0 } : house,
       // Counted storeys are walls: the roof stands on them.
-      onTop: stated && b.height.basis === 'levels' && !alpine,
+      onTop: stated && b.height.basis === 'levels' && !b.style?.roofCounted && !alpine,
       riseM: stated && b.style?.roofHeightTagged ? b.style.roofHeightM : undefined,
       angleDeg: b.style?.roofAngleDeg,
       ridge: b.style?.roofAcross && !faces1 ? long : faces1 && roofShape !== 'skillion' ? { x: -faces1.y, y: faces1.x } : undefined,

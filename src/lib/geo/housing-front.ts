@@ -64,7 +64,7 @@ export const YARD_GROUND_M = 3.3
 export const flatDeck = (h: HousingStyle): ReadonlyArray<RGB> => (h.family === 'bloc-es' ? FACES['bloc-es'].roofTones : FLAT_ROOF)
 
 /** Slabs whose pieces were built as one: tones and balconies go by the slab, not by the piece. */
-export const oneSlab = (h: HousingStyle): boolean => h.family !== 'blockrand' && h.family !== 'reihe'
+export const oneSlab = (h: HousingStyle): boolean => h.family !== 'blockrand'
 
 export function housingSide(h: HousingStyle, n: P2, lenM: number, street: boolean): HousingSide {
   if (h.family === 'blockrand') return street ? 'entry' : 'court'

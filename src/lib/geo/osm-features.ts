@@ -459,6 +459,8 @@ export interface FeatureStyle {
    * the roof's height, so it answers when `roof:height` does not.
    */
   roofAngleDeg?: number
+  /** `roof:levels` is stated, so a height made of storeys has the roof in it already. */
+  roofCounted?: boolean
   /** True when `roofHeightM` was stated (`roof:height` / `roof:levels`), not the placeholder. */
   roofHeightTagged?: boolean
   /**
@@ -1874,6 +1876,7 @@ export function resolveFeatureStyle(
     monument: monumentShape(t),
     roofHeightM: roofShape === 'flat' ? 0 : (tagged && tagged > 0 ? tagged : 3),
     roofHeightTagged: tagged !== null && tagged > 0,
+    ...(roofLevels > 0 ? { roofCounted: true } : {}),
   }
 }
 
@@ -2052,7 +2055,8 @@ function collectHeightSamples(elements: ReadonlyArray<unknown>): HeightSample[] 
     const areaM2 = safeAreaM2(el.geometry)
     if (areaM2 === null) continue
     if (surveyed !== null) {
-      out.push({ type, areaM2, heightM: surveyed, levels })
+      const roofLevels = parseLevels(t['roof:levels']) ?? 0
+      out.push({ type, areaM2, heightM: surveyed, levels, ...(roofLevels > 0 ? { roofM: roofLevels * ROOF_LEVEL_M } : {}) })
     } else if (levels !== null) {
       // Converted by the prior with the storey height it learns here.
       out.push({ type, areaM2, heightM: levels * DEFAULT_STOREY_HEIGHT_M, levels, fromLevels: true })
