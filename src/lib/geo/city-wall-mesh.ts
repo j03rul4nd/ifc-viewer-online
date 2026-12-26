@@ -70,8 +70,8 @@ function off(line: ReadonlyArray<Edge>, i: number, d: number): P {
 }
 
 function drawSolid(s: WallSolid, out: Out): void {
-  const { m } = out, S = SCHOOLS[s.school], M = STUFF[s.material], ragged = s.ruined
-  const lift = (e: Edge): number => (ragged || s.roof ? (s.roof ? S.breastM + S.merlonM : 0) : e.face === 'out' || e.face === 'cut' ? S.breastM : S.breastM * 0.55)
+  const { m } = out, S = SCHOOLS[s.school], M = STUFF[s.material], ragged = s.ruined, bare = ragged || s.plain === true
+  const lift = (e: Edge): number => (bare || s.roof ? (s.roof ? S.breastM + S.merlonM : 0) : e.face === 'out' || e.face === 'cut' ? S.breastM : S.breastM * 0.55)
   /** The normals of a side: rounded over a gentle turn, the side's own at a corner. */
   const normals = (line: ReadonlyArray<Edge>, i: number): [V3, V3] => {
     const e = line[i], q = wrap(line, i + 1), f: V3 = [e.nx, e.ny, 0]
@@ -97,7 +97,7 @@ function drawSolid(s: WallSolid, out: Out): void {
         wall(a, b, e.footM + high, q.footM + high, e.footM + high + wide * 0.9, q.footM + high + wide * 0.9, mul(M.face, 1.06), WALL.plain, e, q, [k, k])
         wall(e, q, e.footM + high, q.footM + high, za, zb, M.face)
       } else wall(e, q, e.footM - FOOT_M, q.footM - FOOT_M, za, zb, M.face)
-      if (ragged) continue
+      if (bare) continue
       // The course under the walk.
       if (S.cordon && e.face !== 'cut' && l > 0.3) {
         const a = off(line, i, 0.11), b = off(line, i + 1, 0.11), z0 = -0.24, z1 = -0.02
@@ -112,7 +112,7 @@ function drawSolid(s: WallSolid, out: Out): void {
       const nb: V3 = [-e.nx, -e.ny, 0]
       m.quad([[d.x, d.y, q.walkM], [c.x, c.y, e.walkM], [c.x, c.y, za], [d.x, d.y, zb]], [s1, 0, s0, 0, s0, za - e.walkM, s1, zb - q.walkM], [nb, nb], mul(M.face, 0.93), M.pattern, za - e.walkM)
     }
-    if (ragged || s.roof) continue
+    if (bare || s.roof) continue
     crown(line, s, S, M, out)
   }
   // ── The walk ──
@@ -302,7 +302,7 @@ function copies(shape: THREE.BufferGeometry, material: THREE.Material, spots: Re
 export function wallPieces(features: ReadonlyArray<OsmFeature>, toLocal: (p: { lat: number; lon: number }) => P): WallPiece[] {
   return features.filter((f) => f.style.rampart && f.ring && f.ring.length > 2).map((f) => {
     const r = f.style.rampart!
-    return { id: f.id, part: r.part, school: r.school, material: r.material, ring: f.ring!.map(toLocal), heightM: r.heightM, ruined: r.ruined, leaves: r.leaves, ways: r.ways.map((w) => ({ a: toLocal(w.a), b: toLocal(w.b), widthM: w.widthM, heightM: w.heightM, open: w.open })) }
+    return { id: f.id, part: r.part, school: r.school, material: r.material, ring: f.ring!.map(toLocal), heightM: r.heightM, ruined: r.ruined, plain: r.plain, leaves: r.leaves, ways: r.ways.map((w) => ({ a: toLocal(w.a), b: toLocal(w.b), widthM: w.widthM, heightM: w.heightM, open: w.open })) }
   }).filter((p) => Math.min(...p.ring.map((q) => Math.hypot(q.x, q.y))) < REACH_M)
 }
 

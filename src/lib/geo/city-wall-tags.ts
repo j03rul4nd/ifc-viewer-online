@@ -40,6 +40,8 @@ export interface Rampart {
   /** The footprint is a line made as wide as such walls are. */
   widthEstimated?: boolean
   ways: RampartWay[]
+  /** A piece left standing, of a wall long gone: nothing is said of its top, so it is drawn plain, without battlements. */
+  plain?: boolean
   /** A gate is mapped in the gap at one end of it: its doors hang there. */
   leaves?: boolean
 }
@@ -68,6 +70,10 @@ const BY_REGION: ReadonlyArray<{ box: readonly [number, number, number, number];
   { box: [41.5, -1.8, 45.2, 7.7], school: 'languedoc', material: 'limestone' },
   { box: [27, -13.5, 35.9, 11.6], school: 'maghreb', material: 'earth' },
 ]
+/** Castles of white plaster and tiles on stone bases: none of these builders. Their gates and turrets are buildings. */
+const JAPAN = [24, 129.45, 46, 146.5] as const
+const inJapan = (p: LatLonPoint): boolean => p.lat >= JAPAN[0] && p.lat <= JAPAN[2] && p.lon >= JAPAN[1] && p.lon <= JAPAN[3]
+
 export function rampartRegion(p: LatLonPoint): { school: RampartSchool; material: RampartMaterial } {
   const r = BY_REGION.find(({ box: [s, w, n, e] }) => p.lat >= s && p.lat <= n && p.lon >= w && p.lon <= e)
   return r ? { school: r.school, material: r.material } : { school: 'europe', material: 'stone' }
@@ -86,7 +92,10 @@ const isStone = (t: Record<string, string>): boolean => /stone|masonry/.test(`${
 
 /** Which part of the work an element is, or null. */
 export function rampartPart(t: Record<string, string> | undefined): RampartPart | null {
-  if (!t || t['demolished'] || t['razed:barrier'] || t['location'] === 'underground') return null
+  // A street on top of a wall is a street.
+  if (!t || t['highway'] || t['demolished'] || t['razed:barrier'] || t['location'] === 'underground') return null
+  // With storeys or a pitched roof of its own it is a house, whatever it was.
+  if (t['building'] && (t['building:levels'] || t['building:min_level'] || (t['roof:shape'] && !/^(flat|conical|cone|pyramidal)$/.test(t['roof:shape'])))) return null
   const works = t['defensive_works'] ?? '', built = !!t['building'] && t['building'] !== 'no'
   if (t['historic'] === 'city_gate' || t['building'] === 'city_gate' || works === 'gatehouse' || works === 'gate') return built || t['barrier'] === 'city_wall' ? 'gate' : null
   if (t['tower:type'] === 'defensive' && !works && (t['building'] === 'tower' || t['man_made'] === 'tower' || t['historic'] === 'tower')) return 'tower'
@@ -157,6 +166,17 @@ export function bendTowers(line: ReadonlyArray<P>, half: number, school: Rampart
   return out.map(({ at: p, radiusM: r, ring }) => ({ at: p, radiusM: r, ring }))
 }
 
+/** A gate or a tower this near a wall is part of it, metres. */
+const WITH_WALL_M = 14
+/** A line shorter than this is what is left of a wall, metres. */
+const REMNANT_M = 90
+
+const apart = (g: P, ring: ReadonlyArray<P>): number => {
+  let best = Infinity
+  for (let j = 0; j < ring.length; j++) { const p = ring[j], q = ring[(j + 1) % ring.length], l2 = (q.x - p.x) ** 2 + (q.y - p.y) ** 2 || 1, s = Math.max(0, Math.min(1, ((g.x - p.x) * (q.x - p.x) + (g.y - p.y) * (q.y - p.y)) / l2)); best = Math.min(best, Math.hypot(g.x - p.x - s * (q.x - p.x), g.y - p.y - s * (q.y - p.y))) }
+  return best
+}
+
 /** Does this line run on the masonry for most of its length? */
 function onTop(line: ReadonlyArray<P>, pieces: ReadonlyArray<{ ring: P[]; x0: number; y0: number; x1: number; y1: number }>): boolean {
   let on = 0, all = 0
@@ -196,7 +216,7 @@ export function readRamparts(elements: ReadonlyArray<unknown>): Ramparts {
 
   const first = all.find((e) => e.type === 'way' && rampartPart(e.tags) && good(e.geometry).length > 1) ?? all.find((e) => rampartPart(e.tags) && e.members)
   const o = first && (good(first.geometry)[0] ?? good(first.members?.find((m) => good(m.geometry).length)?.geometry)[0])
-  if (!o) return NONE
+  if (!o || inJapan(o)) return NONE
   const kx = 111_320 * Math.cos((o.lat * Math.PI) / 180), ky = 111_132
   const m = (p: LatLonPoint): P => ({ x: (p.lon - o.lon) * kx, y: (p.lat - o.lat) * ky })
   const back = (p: P): LatLonPoint => ({ lat: o.lat + p.y / ky, lon: o.lon + p.x / kx })
@@ -274,7 +294,9 @@ export function readRamparts(elements: ReadonlyArray<unknown>): Ramparts {
     const shut = same(pts[0], pts[pts.length - 1])
     // A closed circuit is cut open where it began: its two ends meet there.
     add(el, `w${el.id}`, widened(shut ? [...clean.slice(0, -1), clean[0]] : clean, half), 'curtain', t, t['width'] === undefined)
-    if (!features[features.length - 1]?.style.rampart?.ruined) drawn.push({ el, t, line: clean, half, school: rampartRegion(pts[0]).school })
+    const made = features[features.length - 1].style.rampart!, long = clean.reduce((sum, p, i) => sum + (i ? Math.hypot(p.x - clean[i - 1].x, p.y - clean[i - 1].y) : 0), 0)
+    if (long < REMNANT_M || /roman|ancient/.test(t['historic:civilization'] ?? '')) made.plain = true
+    if (!made.ruined && !made.plain) drawn.push({ el, t, line: clean, half, school: rampartRegion(pts[0]).school })
   }
   // A wall that is only a line has its towers where it turns: nobody mapped them, so they are
   // an estimate, and none stands against a mapped one, in a house or on a street.
@@ -294,6 +316,16 @@ export function readRamparts(elements: ReadonlyArray<unknown>): Ramparts {
       const { name: _name, height: _height, ...t } = b.l.t
       add(b.l.el, id, b.ring, 'tower', t, true)
     })
+  }
+  // A gate or a tower with no wall at it is a building in a street, with the roof and the windows it has.
+  const walls = pieces.filter((p) => p.r.part === 'curtain')
+  const alone = new Set(pieces.filter((p) => p.r.part !== 'curtain' && !walls.some((w) => w.x0 < p.x1 + WITH_WALL_M && w.x1 > p.x0 - WITH_WALL_M && w.y0 < p.y1 + WITH_WALL_M && w.y1 > p.y0 - WITH_WALL_M
+    && p.ring.some((q) => apart(q, w.ring) < WITH_WALL_M))))
+  if (alone.size) {
+    for (const p of alone) taken.delete(`way:${p.f.id.slice(1)}`)
+    const left = pieces.filter((p) => !alone.has(p))
+    pieces.length = 0; pieces.push(...left)
+    features.length = 0; features.push(...left.map((p) => p.f))
   }
   // Rings of a multipolygon that are ways of their own were read above. A band as wide as a
   // street between two rings is the ground between two circuits, not masonry.
@@ -374,11 +406,8 @@ export function readRamparts(elements: ReadonlyArray<unknown>): Ramparts {
   }
   for (const g of gates) {
     // A gate mapped in the gap between two stretches: its doors hang between their two ends.
-    const near = pieces.filter((w) => w.r.part === 'curtain' && !inside(g, w.ring)).map((w) => {
-      let best = Infinity
-      for (let j = 0; j < w.ring.length; j++) { const p = w.ring[j], q = w.ring[(j + 1) % w.ring.length], l2 = (q.x - p.x) ** 2 + (q.y - p.y) ** 2 || 1, s = Math.max(0, Math.min(1, ((g.x - p.x) * (q.x - p.x) + (g.y - p.y) * (q.y - p.y)) / l2)); best = Math.min(best, Math.hypot(g.x - p.x - s * (q.x - p.x), g.y - p.y - s * (q.y - p.y))) }
-      return { w, best }
-    }).filter((v) => v.best < 5).sort((a, b) => a.best - b.best)
+    const near = pieces.filter((w) => w.r.part === 'curtain' && !inside(g, w.ring)).map((w) => ({ w, best: apart(g, w.ring) }))
+      .filter((v) => v.best < 5).sort((a, b) => a.best - b.best)
     if (near.length >= 2 && near[0].w.r.school === 'lanna') { near[0].w.r.leaves = true; near[1].w.r.leaves = true }
   }
   // Between two stretches and nothing goes through it: a house against the wall, or a range of the castle.

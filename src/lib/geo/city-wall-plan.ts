@@ -53,6 +53,8 @@ export interface WallPiece {
   ring: P[]
   heightM?: number
   ruined?: boolean
+  /** No battlements: what is left of a wall. */
+  plain?: boolean
   /** One end of the gap a gate stands in. */
   leaves?: boolean
   ways: WallWay[]
@@ -78,6 +80,7 @@ export interface WallSolid {
   school: RampartSchool
   material: RampartMaterial
   ruined: boolean
+  plain?: boolean
   estimated: boolean
   /** The whole height, as told to the user. */
   heightM: number
@@ -192,7 +195,7 @@ export function* planWalls(input: PlanInput): Generator<undefined, WallPlan, voi
     const curtain = Math.min(usual, 3.4 * thick + 1.5)
     const tall = piece.part === 'curtain' ? curtain : usual * S.tower * (piece.part === 'gate' ? 1.12 : 1)
     const ruined = piece.ruined === true, total = piece.heightM ?? (ruined ? curtain * 0.7 : tall)
-    const crown = ruined ? 0 : S.breastM + S.merlonM, walk = Math.max(1.2, total - crown)
+    const crown = ruined || piece.plain ? 0 : S.breastM + S.merlonM, walk = Math.max(1.2, total - crown)
 
     // What looks out of town: away from what the circuit encloses, else to the moat, else away from the middle of it all.
     const looksOut = (x: number, y: number, nx: number, ny: number, w: number): boolean => {
@@ -266,7 +269,7 @@ export function* planWalls(input: PlanInput): Generator<undefined, WallPlan, voi
       }
       if (lines[0].some((e) => !Number.isFinite(e.walkM) || !Number.isFinite(e.footM))) continue
       const roof = !ruined && S.roofed && inner && piece.part === 'tower' ? roofOf(body.outer) : undefined
-      const solid: WallSolid = { id: piece.id, part: piece.part, school: piece.school, material: piece.material, ruined, estimated: piece.heightM === undefined, heightM: total, outer: lines[0], holes: lines.slice(1), ...(roof ? { roof } : {}) }
+      const solid: WallSolid = { id: piece.id, part: piece.part, school: piece.school, material: piece.material, ruined, ...(piece.plain ? { plain: true } : {}), estimated: piece.heightM === undefined, heightM: total, outer: lines[0], holes: lines.slice(1), ...(roof ? { roof } : {}) }
       solids.push(solid)
       // ── Towers drawn as part of the outline ──
       if (piece.part === 'curtain' && !ruined && lines[0].length > 24) {
