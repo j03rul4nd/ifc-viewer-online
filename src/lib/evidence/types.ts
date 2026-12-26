@@ -5,6 +5,7 @@
 // off it may be.
 
 import type { Reading } from './meta'
+import type { OwnGround } from './own-ground'
 
 export type From = 'file' | 'person' | 'deduced'
 
@@ -63,3 +64,68 @@ export interface Proof {
 
 /** A storey as the plan knows it. `key` is its name, or its height when it has none. */
 export interface Storey { key: string; name: string; /** Metres, in the heights of the model. */ z: number }
+
+/** What a project has under and over its plans. One for each project. */
+export interface SiteMap {
+  v: 1
+  projectId: string
+  /** The ground: id of a source of `lib/geo`. Null: none, and nobody outside is asked for anything. */
+  base: { id: string; opacity: number } | null
+  /** Grounds by their address, without their keys (own-ground.ts). */
+  own?: OwnGround[]
+  /** Sheets laid on its floors; the first one is the lowest. */
+  over?: Over[]
+  /** Data that says by itself where it is (land.ts). It goes over every floor. */
+  land?: Land[]
+  /** Pieces of a floor with a name, drawn by somebody. The rooms of the model are not here: they are read from it. */
+  zones?: Zone[]
+  /** Where somebody put the project on the map: the points they pressed on both. It wins over what the file says. */
+  place?: { pairs: Array<{ from: PlanPoint; to: { lat: number; lon: number } }>; /** Version whose metres they are. */ d: string; at: string; by: string } | null
+}
+
+export interface Zone {
+  id: string
+  name: string
+  storey: string
+  /** x, y of each corner, in metres of the project. */
+  ring: number[]
+  /** Version whose metres they are. */
+  d: string
+  at: string
+  by: string
+}
+
+/** A PDF, a picture or a drawing laid on a floor. What is kept is what somebody pressed: where it falls is worked out each time (place.ts). */
+export interface Land {
+  id: string
+  /** The proof that is its file. */
+  proof: string
+  name: string
+  on: boolean
+  /** The server it was asked for, and if it had more than it gave. Never its address: it may have a key. */
+  from?: { host: string; more?: boolean }
+  /** When it was brought. */
+  at: string
+  by: string
+}
+export interface Over {
+  id: string
+  /** The proof that is its file, and its page. */
+  proof: string
+  page: number
+  name: string
+  storey: string
+  /** Version whose metres they are. */
+  d: string
+  pairs: Array<{ from: PlanPoint; to: PlanPoint }>
+  /** It was photographed at an angle: it is straightened with its points, four or more (tilt.ts). */
+  tilt?: true
+  /** Of which sheet it is a version: the id of the first one. Without it, it is the only one. */
+  doc?: string
+  /** Day from which it counts, 2026-11-03. Without it, the day it was brought. */
+  since?: string
+  opacity: number
+  on: boolean
+  at: string
+  by: string
+}

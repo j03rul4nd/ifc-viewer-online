@@ -12,14 +12,14 @@ export type NoModel = 'no-file' | 'too-big' | 'unreadable'
 /** Opening a big file says nothing for minutes; longer than this it is not coming back. */
 const SILENCE_MS = 300_000
 
-const plansOf = (blob: Blob, signal: AbortSignal | undefined, tell: (f: number) => void): Promise<Pick<SiteModel, 'storeys' | 'plans'> | Exclude<NoModel, 'no-file'>> => new Promise((res, rej) => {
+const plansOf = (blob: Blob, signal: AbortSignal | undefined, tell: (f: number) => void): Promise<Pick<SiteModel, 'storeys' | 'plans' | 'rooms'> | Exclude<NoModel, 'no-file'>> => new Promise((res, rej) => {
   const w = new Worker(new URL('../../workers/evidence-plan.worker.ts', import.meta.url), { type: 'module', name: 'evidence-plan' })
   let timer: ReturnType<typeof setTimeout>
   const end = (f: () => void): void => { clearTimeout(timer); signal?.removeEventListener('abort', stop); w.terminate(); f() }
   const stop = (): void => end(() => rej(new DOMException('aborted', 'AbortError'))), wait = (): void => { clearTimeout(timer); timer = setTimeout(() => end(() => res('too-big')), SILENCE_MS) }
   if (signal?.aborted) { stop(); return }
   signal?.addEventListener('abort', stop, { once: true })
-  w.onmessage = (e: MessageEvent<EvidencePlanOut>) => { const m = e.data; wait(); if (m.type === 'done') end(() => res({ storeys: m.storeys, plans: m.plans })); else if (m.type === 'error') end(() => res(m.why)); else tell(m.f) }
+  w.onmessage = (e: MessageEvent<EvidencePlanOut>) => { const m = e.data; wait(); if (m.type === 'done') end(() => res({ storeys: m.storeys, plans: m.plans, rooms: m.rooms })); else if (m.type === 'error') end(() => res(m.why)); else tell(m.f) }
   w.onerror = (e) => { e.preventDefault(); end(() => res(/memory/i.test(e.message ?? '') ? 'too-big' : 'unreadable')) }
   wait(); w.postMessage({ blob })
 })

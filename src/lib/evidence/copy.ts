@@ -20,7 +20,7 @@ export async function proofsOut(projectIds: readonly string[]): Promise<ProofsOu
     const r = await evidenceRows(pid)
     if (r === 'none') return out
     if (!r) return null
-    if (!r.proofs.length && !r.notes.length) continue
+    if (!r.proofs.length && !r.notes.length && !r.maps?.length) continue
     out.rows.push([`site/${encodeURIComponent(pid)}.gz`, r])
     for (const p of r.proofs as Array<{ id?: unknown; bytes?: unknown }>) {
       if (typeof p?.id !== 'string' || !/^[0-9a-f]{64}$/.test(p.id) || done.has(p.id)) continue

@@ -105,7 +105,7 @@ One rule: **a thing that came from outside is a proof and never changes; what so
 | Versions of a document (OBRA-4 A) | `said: { what: 'link', to: 'proof' }` from the new one to the one it takes the place of | What was linked goes on pointing to the one that was used; the screen says that there is a newer one |
 | Maps, layers and plans put on them (OBRA-2) | store `maps`, one record for each project: base, what goes over it, places. A plan or image is a proof; its record there has the pairs, the transform and the error | A key of a provider never leaves the browser: not in copies, links, pictures or logs |
 | Storeys of several buildings (OBRA-2 D) | key of the storey: `building / storey` when the project has more than one `IfcBuilding`, as now when it has one | A storey said with a key that is no longer there is shown as said and "not in this version" |
-| Zones | store `zones`: name, storey, outline, where it comes from (drawn, or a space with its GlobalId) | Link `to: 'zone'` |
+| Zones | drawn ones in `zones` of the project's record in `maps`; the rooms are read from the spaces of each version (`rooms.ts`) and are not saved as said by anybody | A photo is in one by its place, not by a link: moved, it changes by itself. Link `to: 'zone'` stays for documents and issues |
 | How far each element is (OBRA-3 E) | store `works`, one row for each thing said: element, state, day, who, with which proof. Never written over | Photos and scans propose; "done" is only of a person |
 | The timeline (OBRA-3 C) | none: it is read from versions, decisions, rounds, issues, proofs and works | One timeline: `sections/round/history/timeline.ts`. Each kind adds a reader there, not another screen |
 | BCF and IDS (OBRA-4 B, C) | the file is a proof; the issues are the ones of `issues/`, with what was last sent and last received, field by field | An IDS used in a delivery is fixed by its hash |
@@ -196,3 +196,101 @@ The storey list says how many photos each one has. "All" pulls the storeys apart
 
 ## Order
 1. Ground under the plan, with its choice, credit, notice and failure said by its reason. 2. An image or PDF laid with pairs. 3. Zones, with their QR sign. 4. Placing a project with no place. 5. SVG, DXF, WFS. 6. Several buildings and long works. 7. Export with scale, north, date and credit. 8. PMTiles of the computer: `pmtiles` comes in with another package and is not ours in `package.json`; weight and licence first.
+
+## Rooms and zones (24 Dec)
+- `rooms.ts`: the spaces of each file, cut at 1.2 m over their own floor, the largest closed line, without the points that turn nothing. A space without a shape, a storey or a name is left out. Two disciplines with the same room bring it once.
+- **What is said of a photo depends on how well its place is known.** Up to 2 m: "Kitchen", or "Kitchen, or just beside it" when the wall is nearer than the margin. Looser than that (a phone): no room is said; the room says how many may be in it.
+- A zone is drawn corner by corner, goes to the corners of the model, and cannot be saved with sides that cross. A copy brings back the zones and sheets that are not here, and does not change the ones that are.
+
+## A project with no place (24 Dec)
+- `world.ts`: the same corners pressed on the plan and on the map, saved as they were pressed (`place` of the record in `maps`). **The building is never stretched**: it moves and turns, so two points already have a check, their distance, and it is said when it does not match. The margin is 2 m or the worst point, whichever is more.
+- What somebody pressed wins over what the file says, for all the versions of the project; it can be taken off and undone. Offered when the model has no place, or gives only the one of its site.
+- The map opens where most photos were taken; without them, on the world. Coordinates and links of maps are read here: no search of addresses, because it would send them outside.
+- The QR sign goes after the export: it needs a reader of codes, and `package.json` has none.
+
+## A ground of one's own
+
+*Use a map of your own*, in the list of grounds. The address is read
+(`own-ground.ts`: tiles with `{z}/{x}/{y}`, WMTS, WMS or ArcGIS), tried on the place
+of the project and shown before anything is kept.
+
+- When it fails it says why (`NoGround`). A server that refuses a key often forbids
+  reading its answer too, and to a web page that looks the same as a wrong address or
+  a server closed to web pages. Then it says all three (`unclear`) and does not pick one.
+- The level of a WMTS is known by its size and its corner, not by its name: the Catalan
+  one calls the first `01`. Levels it has not got are not asked for.
+- Only web Mercator. Another grid is refused by name, not stretched.
+- **Keys** go to `localStorage` (`ifc-ws-map-keys`) and nowhere else. The project, its
+  copies and the list shared between projects keep `{key}` in the address. In another
+  browser the ground asks for its key again.
+- Tried on real servers on 24 Dec 2026: ICGC (WMTS), the Spanish cadastre and IGN (WMS,
+  their list of layers), Thunderforest with a bad key.
+
+## The plan on paper (24 Dec)
+
+*Share the plan* makes a page, A4 or A3, as PDF or as a picture (`page.ts` pure,
+`print.ts`, `PrintPlan.tsx`). It has what is on the screen, and never less.
+
+- The scale is one of the usual ones and true: measured on the PDF, a house of 17.8 m is
+  177.8 mm at 1:100. The page says that it is so only when it is printed at its real size.
+- It carries the north (or says that it is not known), the date, the days of the photos,
+  the files the plan comes from and whose map it is.
+- Pieces of the ground that did not come are counted on the page too, because whoever
+  receives it does not see the screen. If none came, nobody is credited for it.
+- `draw.ts` holds what the screen and the page draw the same way.
+
+## Data of the land (24 Dec)
+
+Plots, pipes, limits (`land.ts`, `Lands.tsx`): GeoJSON, GeoPackage, Shapefile in a
+zip, KML, GPX, or a WFS. The readers are the ones of the viewer (`lib/layers`).
+
+- It says by itself where it is, so nobody lays it. It needs a project with a place.
+- What a WFS answers is kept as a file with its day and its host, and the server is not
+  asked again. Its address is not kept: it may carry a key. "The server had more than it
+  gave" is said when it is so.
+- Metres with no system are refused, and never guessed.
+- Farther than 3 km from the building it is not drawn: it is counted, and it says how far
+  the nearest is.
+- Tried with the Spanish cadastre on 24 Dec 2026: its plots and the ICGC map, two sources,
+  fall on each other around the Sagrada Família.
+
+## A plan photographed at an angle (24 Dec)
+
+`tilt.ts` (pure) and `straight.ts`. Only for photos and pictures, and only when somebody
+asks for it: with four points or more the sheet can be seen as from above.
+
+- With four it always fits, and it says that this proves nothing. From five on, each point
+  is told against what the others say **without it**. What is left over after fitting them
+  all would say less than the truth, because a bad point pulls the rest. With six it says
+  which one is wrong.
+- Tried on 24 Dec 2026: a plan bent on purpose, one point pressed 40 cm away. It said 46 cm
+  with five (points pressed on whole pixels), and with six it named that point.
+- It says that it is worse than a scan: what a lens bends is not undone.
+- The picture stops at half the size of the points around them: farther it is a guess.
+
+## The versions of a plan (24 Dec)
+
+`revisions.ts` (pure). `Over.doc` joins the versions of a sheet and `Over.since` is the
+day from which each one counts: the one of its name, or what somebody writes in the list.
+The day it was brought only orders them. It is not told as the day it counts from, and
+while that is all that is known, the plan of an earlier day is a doubt and says so.
+
+- A new one is known by its name without its revision ("rev B", "v3", a date). A number on
+  its own is not a revision: "planta 1" is not "planta 2". With two sheets of the same name
+  it does not choose.
+- It takes the place of the one before **only if its lines agree** (half of its corners
+  within 2 cm of the floor). When the floor does not know them (pipes), the sheet before
+  is asked, and only what is on the building: a frame and a title are always the same.
+  If they do not agree, or it is a photo, the laying screen opens and asks.
+- A visit shows the version that counted that day, and so does the page of a photo. Before
+  the first one that is here, it says that nobody knows with which one they worked.
+- Two of them are compared with a line that moves; the lines of the model fade meanwhile.
+
+## A place that may not be its place (24 Dec)
+
+`doubt.ts` (pure). Of 48 real files that say a place, 21 say the middle of Boston or its
+suburb, which is what Revit writes when nobody puts one. So a place of a file is a doubt
+within 400 m of those points, or more than 80 km out of the coast of the
+outline that the page of tracking already had (Natural Earth, public domain, no small
+islands: the notice says so). What a person pressed on the map is never judged. Zero degrees was already read as "no place"
+by `geo/georef-ladder.ts`.

@@ -1,0 +1,92 @@
+// A sheet on the left, the floor on the right, and the same points pressed on
+// both. From the second one it is already seen laid; from the third it is said
+// how far off each point is. Nothing is kept until somebody says so.
+
+import { useEffect, useMemo, useState } from 'react'
+import { layPairs, paperScale, tune, type Pair } from '../../../../lib/evidence/place'
+import { straightOf, type StraightPicture } from '../../../../lib/evidence/straight'
+import { tiltOf } from '../../../../lib/evidence/tilt'
+import { paperOf, type NoPaper, type Paper } from '../../../../lib/evidence/paper'
+import type { Plan } from '../../../../lib/evidence/plan'
+import type { Over, PlanPoint } from '../../../../lib/evidence/types'
+import { wsLocale } from '../../i18n'
+import { Primary, Quiet, Skeleton } from '../../ui'
+import PlanView, { type Sheet } from './PlanView'
+import { useS } from './strings'
+import { metres } from './words'
+
+/** The sheet is a plan of these many units of width, so that it can be looked at from very near. */
+const WIDE = 100
+const NOBODY: ReadonlySet<string> = new Set(), nothing = (): void => undefined
+
+export type Laying = Pick<Over, 'proof' | 'name' | 'page' | 'pairs' | 'tilt'> & { id: string | null; /** It seems a new version of this one, and its lines did not say it: it is asked. */ doc?: string }
+
+export function noPaperText(t: ReturnType<typeof useS>['t'], why: NoPaper): string {
+  return why === 'dwg' ? t('A DWG cannot be read here. Save it as DXF or PDF and try again.') : why === 'password' ? t('This PDF has a password. Save it without one and try again.') : why === 'broken' ? t('This file cannot be opened: it may be cut.')
+    : why === 'no-room' ? t('There is no room left in this browser for this file.') : why === 'gone' ? t('Its file is not in this browser.') : t('This is not a plan: use a PDF, a picture, an SVG or a DXF.')
+}
+
+export default function Lay({ laying, others = [], plan, onKeep, onLeave }: { laying: Laying; /** What is laid on this floor already: it may be a version of one. */ others?: ReadonlyArray<{ doc: string; name: string; pairs: Pair[] }>; plan: Plan; onKeep: (l: { page: number; pairs: Pair[]; tilt?: true; doc?: string }) => Promise<boolean>; onLeave: () => void }) {
+  const { t, many } = useS(), [page, setPage] = useState(laying.page), [paper, setPaper] = useState<Paper | NoPaper | null>(null), [pressed, setPairs] = useState<Pair[]>(laying.pairs), [mine, setMine] = useState(false), [half, setHalf] = useState<PlanPoint | null>(null), [saving, setSaving] = useState(false), [doc, setDoc] = useState(laying.doc ?? '')
+  useEffect(() => { let on = true; setPaper(null); void paperOf(laying.proof, laying.name, page).then((p) => { if (on) setPaper(p) }); return () => { on = false } }, [laying.proof, laying.name, page])
+  const good = paper && typeof paper === 'object' ? paper : null
+  const sheetPlan = useMemo((): Plan | null => {
+    if (!good) return null
+    const w = WIDE, h = -WIDE * good.tall, lines = new Float32Array(good.lines.length + 16)
+    lines.set([0, 0, w, 0, w, 0, w, h, w, h, 0, h, 0, h, 0, 0]); for (let i = 0; i < good.lines.length; i++) lines[16 + i] = good.lines[i] * WIDE
+    return { v: 1, storey: { key: '', name: '', z: 0 }, cut: null, origin: [0, 0], lines, of: new Uint16Array(lines.length / 4), elements: [{ g: '', n: '', c: '' }] }
+  }, [good])
+  const itself = useMemo((): Sheet[] => (good ? [{ id: 'itself', url: good.url, ink: good.ink, tall: good.tall, lines: good.lines, placement: { scale: WIDE, rotation: 0, x: 0, y: 0 }, opacity: 1 }] : []), [good])
+  const tuned = useMemo(() => (good && pressed.length > 1 ? tune(pressed, good.lines, plan) : null), [good, pressed, plan]), pairs = tuned && !mine ? tuned.pairs : pressed
+  // A photo of a plan: from four points on it can be seen as from above.
+  const photo = !!good?.url && !good.ink, [leaning, setLeaning] = useState(!!laying.tilt), lean = photo && leaning && pairs.length > 3, tilt = useMemo(() => (lean ? tiltOf(pairs) : null), [lean, pairs]), [straight, setStraight] = useState<StraightPicture | null>(null)
+  useEffect(() => { let on = true; if (!tilt) setStraight(null); else if (good?.url) void straightOf(laying.proof, good.url, good.tall, pairs).then((s) => { if (on) setStraight(s) }); return () => { on = false } }, [tilt, good, pairs, laying.proof])
+  const laid = useMemo(() => layPairs(pairs), [pairs]), onIt = useMemo((): Sheet[] => (lean ? (straight ? [{ id: 'laid', url: straight.url, ink: false, tall: straight.tall, lines: new Float32Array(0), placement: straight.placement, opacity: 0.6 }] : []) : good && laid ? [{ id: 'laid', url: good.url, ink: good.ink, tall: good.tall, lines: good.lines, placement: laid.placement, opacity: 0.6 }] : []), [good, laid, lean, straight])
+  const next = pairs.length + 1, lang = wsLocale(), cm = (m: number): string => (m < 0.01 ? `< ${(1).toLocaleString(lang)} cm` : m < 1 ? `${(m * 100).toLocaleString(lang, { maximumFractionDigits: m < 0.1 ? 1 : 0 })} cm` : metres(m, lang)), exact = (m: number): string => `${m.toLocaleString(lang, { maximumFractionDigits: 2 })} m`
+  useEffect(() => { const on = (e: KeyboardEvent): void => { if (e.key === 'Escape') { if (half) setHalf(null); else onLeave() } }; addEventListener('keydown', on); return () => removeEventListener('keydown', on) }, [half, onLeave])
+  // The points are nowhere else until they are kept.
+  const begun = !!half || pressed !== laying.pairs
+  useEffect(() => { if (!begun) return; const on = (e: BeforeUnloadEvent): void => e.preventDefault(); addEventListener('beforeunload', on); return () => removeEventListener('beforeunload', on) }, [begun])
+  const drop = (i: number): void => { setHalf(null); setPairs((l) => l.filter((_, k) => k !== i)) }
+
+  if (paper && !good) return <div role="alert" className="max-w-[60ch]"><p className="text-[15px]">{noPaperText(t, paper as NoPaper)}</p><div className="mt-3"><Quiet onClick={onLeave}>{t('Leave it')}</Quiet></div></div>
+  if (!good || !sheetPlan) return <Skeleton rows={6} />
+  const wrong = lean ? tilt?.bad : laid?.bad
+  const real = laid && (good.mm ? { a: t('It comes out at a scale of 1:{{n}}.', { n: paperScale(laid.placement, good.mm).toLocaleString(lang, { maximumSignificantDigits: 4 }) }) } : good.metres ? { a: t('Its drawing is {{a}} wide, and laid here it is {{b}}.', { a: exact(good.metres), b: exact(laid.placement.scale) }) } : null)
+  return (
+    <section data-testid="site-lay" aria-label={t('Lay a plan')}>
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 mb-4">
+        <div className="min-w-0 max-w-[62ch]">
+          <h2 className="text-[20px] font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">{laying.name}</h2>
+          <p role="status" className="mt-1 text-[15px]">{!half ? (next === 1 ? t('Press a point on the sheet that you also know on the floor: a corner is best.') : next === 2 ? t('Now another one, as far from the first as you can.') : t('One more point on the sheet, or keep it like this.')) : t('Now the same point on the floor.')}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {!laying.id && others.length > 0 && <label className="text-[14px] inline-flex items-center gap-2">{t('It is a new version of')}<select data-testid="site-lay-of" value={doc} onChange={(e) => { const d = e.target.value, o = others.find((x) => x.doc === d); setDoc(d); if (o && !pressed.length) setPairs(o.pairs) }} className="h-[44px] sm:h-[34px] max-w-[200px] px-2 rounded-[8px] border border-[var(--border-control)] bg-[var(--surface)]"><option value="">{t('None')}</option>{others.map((o) => <option key={o.doc} value={o.doc}>{o.name}</option>)}</select></label>}
+          {good.pages > 1 && <label className="text-[14px] inline-flex items-center gap-2">{t('Page')}<select value={page} onChange={(e) => { setPage(Number(e.target.value)); setPairs([]); setHalf(null) }} className="h-[44px] sm:h-[34px] px-2 rounded-[8px] border border-[var(--border-control)] bg-[var(--surface)]">{Array.from({ length: good.pages }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>}
+          <Quiet className="!h-[44px] sm:!h-[34px]" onClick={onLeave}>{t('Leave it')}</Quiet>
+          <Primary className="!h-[44px] sm:!h-[34px]" disabled={(lean ? !tilt : !laid) || saving} onClick={() => { setSaving(true); void onKeep({ page, pairs, ...(lean ? { tilt: true as const } : {}), ...(doc ? { doc } : {}) }).then((ok) => { if (!ok) setSaving(false) }) }}>{t('Keep it here')}</Primary>
+        </div>
+      </div>
+      {laying.doc && doc === laying.doc && <p role="alert" data-testid="site-lay-asked" className="mb-3 max-w-[72ch] text-[14.5px]">{t('By its name it is a new version of {{name}}, but its lines do not say that it goes in the same place. Check the points before keeping it, or take them away and press others.', { name: others.find((o) => o.doc === doc)?.name ?? '' })}</p>}
+      <div className="grid gap-3 lg:grid-cols-2">
+        <PlanView key={`${laying.proof}|${page}`} bare plan={sheetPlan} sheets={itself} marks={[]} chosen={null} wall={null} lit={NOBODY} onPhoto={nothing} onSpot={nothing} onWall={nothing} placing={false} onPlace={nothing}
+          pick={{ points: [...pairs.map((p) => p.from), ...(half ? [half] : [])].map((p) => ({ x: p.x * WIDE, y: p.y * WIDE })), onPick: (p) => setHalf({ x: p.x / WIDE, y: p.y / WIDE }), label: t('The sheet. The arrows move the point, with Shift little by little, and Enter leaves it.') }} className={`h-[38dvh] lg:h-[calc(100dvh-330px)] lg:min-h-[360px] ${half ? '' : '!border-[var(--accent)]'}`} />
+        <PlanView plan={plan} sheets={onIt} marks={[]} chosen={null} wall={null} lit={NOBODY} onPhoto={nothing} onSpot={nothing} onWall={nothing} placing={false} onPlace={nothing}
+          pick={{ points: pairs.map((p) => p.to), onPick: (to) => { if (half) { setPairs([...pressed, { from: half, to }]); setHalf(null) } }, label: t('The floor. The arrows move the point, with Shift little by little, and Enter leaves it.') }} className={`h-[38dvh] lg:h-[calc(100dvh-330px)] lg:min-h-[360px] ${half ? '!border-[var(--accent)]' : 'opacity-90'}`} />
+      </div>
+      {good?.less && <p className="mt-4 max-w-[72ch] text-[14.5px]">{t('This SVG has parts that cannot be drawn here. They are missing from what you see.')}</p>}
+      {pairs.length > 0 && <div data-testid="site-lay-check" className="mt-4 max-w-[72ch] text-[14.5px] leading-relaxed">
+        {!lean && pairs.length > 1 && !laid && <p role="alert">{t('These points are too close together to know how it is turned. Press others farther apart.')}</p>}
+        {tuned && <p data-testid="site-lay-tuned">{t('The lines of both agree: {{n}} % of the corners fall within 2 cm.', { n: Math.floor(tuned.share * 100) })} <button type="button" onClick={() => setMine(!mine)} className="text-[var(--accent)] hover:underline min-h-[32px]">{mine ? t('Fit it to the lines') : t('Leave my points as they were')}</button></p>}
+        {lean && <><p>{!tilt ? t('With these points it cannot be straightened. No three of them can be in a line, and they have to go in the same order on both.') : tilt.off ? many('It is {{m}} off at worst, with {{n}} point/It is {{m}} off at worst, with {{n}} points', pairs.length, { m: cm(Math.max(...tilt.off)) }) : t('With four points a crooked photo always fits, so nothing says yet if it is right. A fifth one tells how far off it is.')}</p>
+          <p>{t('It is worse than a scan: a lens bends the paper, and far from your points it may be off.')} <button type="button" onClick={() => setLeaning(false)} className="text-[var(--accent)] hover:underline min-h-[32px]">{t('Do not straighten it')}</button></p></>}
+        {!lean && photo && laid?.off && (pairs.length > 3 ? <p>{t('If the photo was taken at an angle, it can be straightened with these points.')} <button type="button" data-testid="site-lay-lean" onClick={() => setLeaning(true)} className="text-[var(--accent)] hover:underline min-h-[32px]">{t('Straighten it')}</button></p> : Math.max(...laid.off) > 0.02 * laid.placement.scale && <p>{t('If the photo was taken at an angle, with one more point it can be straightened.')}</p>)}
+        {!lean && laid && !laid.off && (!tuned || mine) && <p>{t('With two points it always fits, so nothing says yet if it is right. A third one tells how far off it is.')}</p>}
+        {!lean && laid?.off && <p>{many('It is {{m}} off at worst, with {{n}} point/It is {{m}} off at worst, with {{n}} points', pairs.length, { m: cm(Math.max(...laid.off)) })}</p>}
+        {wrong && <p role="alert" className="mt-1 text-[var(--danger)]">{t('Point {{n}} does not fit with the others: without it they are {{m}} off.', { n: wrong.i + 1, m: cm(wrong.without) })}</p>}
+        {!lean && real && <p>{real.a}</p>}
+        <ul className="mt-2 flex flex-wrap gap-2">{pairs.map((_, i) => <li key={i}><Quiet className="!h-[44px] sm:!h-[32px]" onClick={() => drop(i)} aria-label={t('Take point {{n}} away', { n: i + 1 })}>{i + 1}{(lean ? tilt?.off : laid?.off) && <span className="tabular-nums">· {cm((lean ? tilt!.off! : laid!.off!)[i])}</span>}<span aria-hidden>×</span></Quiet></li>)}</ul>
+      </div>}
+    </section>
+  )
+}

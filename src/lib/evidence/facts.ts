@@ -2,7 +2,7 @@
 // Pure. The last thing a person said, then the file, then what can be deduced.
 // Null is an answer: nobody knows.
 
-import { DRONE_COMPASS, SLOPPY_COMPASS, UNTURNED_COMPASS, type Frame } from './frame'
+import { DRONE_COMPASS, FLAT_M, groundBetween, SLOPPY_COMPASS, UNTURNED_COMPASS, type Frame } from './frame'
 import type { Fact, PlanPoint, Proof, Said, Storey } from './types'
 
 type Of<W extends Said['what']> = Extract<Said, { what: W }>
@@ -88,7 +88,9 @@ export function awayOf(p: Pick<Proof, 'said' | 'read'>, frame: Frame | null, box
   const at = frame.toPlan(w.lat, w.lon)
   if (!at) return null
   const m = Math.hypot(Math.max(box.x0 - at.x, 0, at.x - box.x1), Math.max(box.y0 - at.y, 0, at.y - box.y1))
-  return m > BESIDE_M + (w.errorM ?? 0) + (frame.margin ?? 0) ? m : null
+  if (m <= BESIDE_M + (w.errorM ?? 0) + (frame.margin ?? 0)) return null
+  const near = m > FLAT_M ? frame.toWorld({ x: Math.min(box.x1, Math.max(box.x0, at.x)), y: Math.min(box.y1, Math.max(box.y0, at.y)) }) : null
+  return near ? groundBetween(w, near) : m
 }
 
 /** On the plan. `frame`: how the world falls on this model; null when it has no place on the map. `box`: what the building takes. */

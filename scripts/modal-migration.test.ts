@@ -72,6 +72,8 @@ const NOT_YET_MIGRATED = new Set([
   'workspace/sections/ClientPages.tsx',
   // The same kind of full screen: the model in 3D, one issue after another.
   'workspace/sections/issues/IssueView.tsx',
+  // And the camera of the phone: the picture fills the screen. It keeps the focus inside and Escape closes it.
+  'workspace/sections/site/Camera.tsx',
   // A menu that opens by its button; the layer is only its backdrop on a phone.
   'workspace/Pop.tsx',
   // The "drop it here" veil while a file is dragged: nothing in it can be pressed.
