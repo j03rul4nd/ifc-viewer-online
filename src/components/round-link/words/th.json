@@ -104,6 +104,7 @@
   "Landscape": "ภูมิทัศน์"
  },
  "classes": {
+  "abutment": "ตอม่อริมฝั่ง",
   "airterminal": "หัวจ่ายลม",
   "airterminalbox": "อุปกรณ์",
   "alarm": "อุปกรณ์",
@@ -129,6 +130,7 @@
   "electricdistributionboard": "อุปกรณ์",
   "energyconversiondevice": "อุปกรณ์",
   "equipment": "อุปกรณ์",
+  "expansionjoint": "รอยต่อเผื่อขยาย",
   "fan": "อุปกรณ์",
   "fastener": "สลักเกลียว",
   "firesuppressionterminal": "หัวกระจายน้ำดับเพลิง",
@@ -144,6 +146,7 @@
   "member": "ชิ้นส่วนโครง",
   "openingelement": "ช่องเปิด",
   "outlet": "เต้ารับ",
+  "pier": "ตอม่อ",
   "pile": "เสาเข็ม",
   "pipefitting": "ข้อต่อท่อ",
   "pipesegment": "ท่อ",

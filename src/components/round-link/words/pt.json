@@ -104,6 +104,7 @@
   "Landscape": "Paisagismo"
  },
  "classes": {
+  "abutment": "Encontro",
   "airterminal": "Difusor",
   "airterminalbox": "Equipamento",
   "alarm": "Equipamento",
@@ -129,6 +130,7 @@
   "electricdistributionboard": "Equipamento",
   "energyconversiondevice": "Equipamento",
   "equipment": "Equipamento",
+  "expansionjoint": "Junta de dilatação",
   "fan": "Equipamento",
   "fastener": "Parafuso",
   "firesuppressionterminal": "Chuveiro automático",
@@ -144,6 +146,7 @@
   "member": "Perfil",
   "openingelement": "Abertura",
   "outlet": "Tomada",
+  "pier": "Pilar da ponte",
   "pile": "Estaca",
   "pipefitting": "Conexão de tubo",
   "pipesegment": "Tubo",

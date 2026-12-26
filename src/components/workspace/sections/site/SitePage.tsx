@@ -216,7 +216,7 @@ export default function SitePage({ project }: { project: Project }) {
     return (id: string): Thing | null => {
       const got = had.get(id); if (got !== undefined) return got
       let out: Thing | null = null
-      for (const p of eachPlans) { const i = p.elements.findIndex((e) => `${streamFor(e.d)}|${e.g}` === id); if (i < 0) continue; const lines: number[] = [], [x, y] = p.origin; p.of.forEach((e, j) => { if (e === i) for (const k of [0, 2]) lines.push(p.lines[j * 4 + k] + x, p.lines[j * 4 + k + 1] + y) }); out = { name: p.elements[i].n || t('Element without a name'), part: [kindText(lang, p.elements[i].k ?? p.elements[i].c), p.elements[i].part].filter(Boolean).join(' · '), lines }; break }
+      for (const p of eachPlans) { const i = p.elements.findIndex((e) => `${streamFor(e.d)}|${e.g}` === id); if (i < 0) continue; const lines: number[] = [], [x, y] = p.origin; p.of.forEach((e, j) => { if (e === i) for (const k of [0, 2]) lines.push(p.lines[j * 4 + k] + x, p.lines[j * 4 + k + 1] + y) }); out = { name: p.elements[i].n || t('Element without a name'), part: [kindText(lang, p.elements[i].k ?? p.elements[i].c), partText(lang, p.elements[i])].filter(Boolean).join(' · '), lines }; break }
       had.set(id, out); return out
     }
   }, [eachPlans, streamFor, t, lang]),
@@ -615,6 +615,13 @@ export default function SitePage({ project }: { project: Project }) {
           : arriving ? arriving
           : <div className="h-[40dvh] rounded-[10px] border border-dashed border-[var(--border)] grid place-items-center px-8 text-center"><div><p className="text-[15px]">{site.reading ? t('Making the plan of {{name}}: {{n}} %', { name: site.reading.d.fileName, n: Math.round(site.reading.f * 100) }) : !site.whole ? '' : floor ? t('Nothing is drawn on {{floor}} yet', { floor: floor.name || floor.key }) : t('Without a level there is no plan to draw the way on')}</p><div hidden={!site.whole || !!site.reading} className="mt-4">{floor ? <Quiet onClick={() => paperInput.current?.click()}>{t('Lay a plan')}</Quiet> : <Quiet onClick={() => setNaming(true)}>{t('Levels')}</Quiet>}</div></div></div>)} />
         : reported && !open ? <ReportPage key={reported.id} projectId={project.id} project={project.name} visit={reported} photos={shownIn(reported)} floors={floors} joined={joined} walks={routes.filter((r) => r.shots.some((s) => reported.ids.includes(s.proof))).map((r) => ({ ...r, hours: roundHours(r) }))} signed={signature} after={signedOver} added={addedText} me={loadPerson()} onSign={async (sign) => !!(await tellVisit(reported.ids[0], { sign }))} written={written} onWrite={(text, after) => tellVisit(reported.ids[0], { text, after })} off={offReport} onOff={(id, off) => void tellVisit(id, { off })} onSee={(id) => ask({ photo: id, at: id })} rows={site.whole ? inspection : []} hold={!site.whole && site.versions.length > 0} onLevel={sayLevel} onSettle={settle} wait={!site.whole && site.versions.length > 0 ? t('The models are still being read. Then the things that were looked at are put in their order.') : !axes.length && proofs.some((p) => thingOf(p)) ? t('There is no axis now, so there is no table of what was looked at: the photos go by what they show. It comes back with its model.') : ''} sides={sidesSaid(axes, t, lang)} fileName={(id) => known.get(id)?.p.name ?? ''}
+          planAlong={async (l) => {
+            // A level that is not drawn would leave numbers that are nowhere: then none is given.
+            const by = new Map<string, Array<{ n: number; x: number; y: number; deg: null }>>(), out: string[] = []
+            for (const { key, n, x, y } of l) { const r = inspection.find((v) => v.key === key), first = r && [...r.now, ...r.before.flatMap((b) => b.photos)].map((v) => known.get(v.id)?.floor?.value.key).find((v) => !!v), k = allThings.find((v) => v.id === key)?.floor ?? first ?? floor?.key ?? ''; by.set(k, [...(by.get(k) ?? []), { n, x, y, deg: null }]) }
+            for (const [k, at] of by) { const f = floors.find((v) => v.key === k), own = f && planOf(f), one = f && own ? await levelPicture(own.lines.length ? own : null, sheetsOf(f), at, supportsOf(own)) : ''; if (!one) return []; out.push(one) }
+            return out
+          }}
           planOf={async (level, l) => {
             const f = floors.find((x) => x.key === level); if (!f) return ''
             const own = planOf(f), at = l.flatMap(({ id, n }) => { const k = known.get(id); return k?.where ? [{ n, x: k.where.value.x, y: k.where.value.y, deg: k.look?.value ?? null }] : [] })

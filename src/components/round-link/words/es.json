@@ -104,6 +104,7 @@
   "Landscape": "Paisajismo"
  },
  "classes": {
+  "abutment": "Estribo",
   "airterminal": "Difusor",
   "airterminalbox": "Equipo",
   "alarm": "Equipo",
@@ -129,6 +130,7 @@
   "electricdistributionboard": "Equipo",
   "energyconversiondevice": "Equipo",
   "equipment": "Equipo",
+  "expansionjoint": "Junta de dilatación",
   "fan": "Equipo",
   "fastener": "Tornillo",
   "firesuppressionterminal": "Rociador",
@@ -144,6 +146,7 @@
   "member": "Perfil",
   "openingelement": "Hueco",
   "outlet": "Enchufe",
+  "pier": "Pila",
   "pile": "Pilote",
   "pipefitting": "Pieza de tubería",
   "pipesegment": "Tubería",

@@ -104,6 +104,7 @@
   "Landscape": "外構"
  },
  "classes": {
+  "abutment": "橋台",
   "airterminal": "制気口",
   "airterminalbox": "機器",
   "alarm": "機器",
@@ -129,6 +130,7 @@
   "electricdistributionboard": "機器",
   "energyconversiondevice": "機器",
   "equipment": "機器",
+  "expansionjoint": "伸縮装置",
   "fan": "機器",
   "fastener": "ボルト",
   "firesuppressionterminal": "スプリンクラー",
@@ -144,6 +146,7 @@
   "member": "部材",
   "openingelement": "開口",
   "outlet": "コンセント",
+  "pier": "橋脚",
   "pile": "杭",
   "pipefitting": "管継手",
   "pipesegment": "配管",

@@ -104,6 +104,7 @@
   "Landscape": "Paysage"
  },
  "classes": {
+  "abutment": "Culée",
   "airterminal": "Bouche d’air",
   "airterminalbox": "Équipement",
   "alarm": "Équipement",
@@ -129,6 +130,7 @@
   "electricdistributionboard": "Équipement",
   "energyconversiondevice": "Équipement",
   "equipment": "Équipement",
+  "expansionjoint": "Joint de dilatation",
   "fan": "Équipement",
   "fastener": "Boulon",
   "firesuppressionterminal": "Sprinkleur",
@@ -144,6 +146,7 @@
   "member": "Profilé",
   "openingelement": "Réservation",
   "outlet": "Prise",
+  "pier": "Pile",
   "pile": "Pieu",
   "pipefitting": "Raccord",
   "pipesegment": "Tuyau",

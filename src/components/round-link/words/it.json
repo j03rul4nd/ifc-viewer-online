@@ -104,6 +104,7 @@
   "Landscape": "Paesaggio"
  },
  "classes": {
+  "abutment": "Spalla",
   "airterminal": "Diffusore",
   "airterminalbox": "Apparecchiatura",
   "alarm": "Apparecchiatura",
@@ -129,6 +130,7 @@
   "electricdistributionboard": "Apparecchiatura",
   "energyconversiondevice": "Apparecchiatura",
   "equipment": "Apparecchiatura",
+  "expansionjoint": "Giunto di dilatazione",
   "fan": "Apparecchiatura",
   "fastener": "Bullone",
   "firesuppressionterminal": "Sprinkler",
@@ -144,6 +146,7 @@
   "member": "Profilo",
   "openingelement": "Apertura",
   "outlet": "Presa",
+  "pier": "Pila",
   "pile": "Palo",
   "pipefitting": "Raccordo",
   "pipesegment": "Tubo",
