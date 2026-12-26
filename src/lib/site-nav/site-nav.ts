@@ -67,7 +67,7 @@ const CARET = icon('m7 10 5 5 5-5', 16)
 const BARS = '<svg class="sn-bars" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>'
 const PERSON = icon('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5a7.5 7.5 0 0 1 15 0', 18)
 const DIAL = '<svg class="sn-dial" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z"/></svg>'
-const LOGO = '<svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg>'
+const LOGO = '<img class="sn-mark" src="/brand/mark-72.webp" width="24" height="24" alt="">'
 
 export interface HeaderOptions {
   /** Path of the page, to mark it in the menu. */
@@ -130,7 +130,7 @@ export const SITE_HEADER_CSS = `
 .sn *{box-sizing:border-box}
 .sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
 .sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-mark{display:block;flex:none;width:24px;height:24px}
 .sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
 .sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}

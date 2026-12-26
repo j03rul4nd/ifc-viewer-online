@@ -298,7 +298,8 @@ export default function PrivacyPolicy({ onNavigateToLanding }: Props) {
           also orthophotos from the Instituto Geográfico Nacional and parcels from the Dirección
           General del Catastro; OpenTopoMap, Esri, EOX or NASA GIBS if you pick those basemaps),
           terrain elevation (the Institut Cartogràfic i Geològic de Catalunya inside Catalonia, the
-          Geospatial Information Authority of Japan in Japan, AWS Open Data elsewhere) and surrounding
+          Geospatial Information Authority of Japan in Japan, Mapterhorn in the Pyrenees, AWS Open
+          Data elsewhere) and surrounding
           buildings (OpenStreetMap, through the Overpass API). You can withdraw the
           consent at any time in the Map panel (&ldquo;Data and permission&rdquo;): the map turns off,
           your stored choice is deleted, and nothing more is requested until you consent again. When

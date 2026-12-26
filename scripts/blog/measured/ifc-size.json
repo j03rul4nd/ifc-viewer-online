@@ -1,0 +1,46 @@
+{
+  "hotel": {
+    "file": "public/models/hotel-vela/BCN-IVO-ZZ-XX-M3-A-0002.ifc",
+    "bytes": 5229416,
+    "zip": 1036015,
+    "use": {
+      "geometry": 4294188,
+      "properties": 530510,
+      "relations": 116296,
+      "rest": 288422
+    }
+  },
+  "apartments": {
+    "file": "public/models/tuwien-vienna/vienna-apartment-building.ifc",
+    "bytes": 13512479,
+    "zip": 2762595,
+    "use": {
+      "geometry": 10937200,
+      "properties": 1392611,
+      "relations": 378013,
+      "rest": 804655
+    }
+  },
+  "house": {
+    "file": "public/models/fzk-haus/AC20-FZK-Haus-vielha.ifc",
+    "bytes": 2526544,
+    "zip": 498099,
+    "use": {
+      "geometry": 1682894,
+      "properties": 753165,
+      "relations": 19258,
+      "rest": 71227
+    }
+  },
+  "steel": {
+    "file": "public/models/steel-demo/steel-hall.ifc",
+    "bytes": 241071,
+    "zip": 35915,
+    "use": {
+      "geometry": 63933,
+      "properties": 148123,
+      "relations": 3550,
+      "rest": 25465
+    }
+  }
+}

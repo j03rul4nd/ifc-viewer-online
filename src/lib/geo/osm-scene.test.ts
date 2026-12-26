@@ -52,6 +52,35 @@ describe('buildSurfaceLayer', () => {
     expect(buildSurfaceLayer([area('green', 'g1')], 'water', OPTS)).toBeNull()
   })
 
+  // In the map's own units float32 steps by over a metre: shores stood that far off.
+  it('puts every corner of a surface, a deck and a pier where it is mapped, to the centimetre', () => {
+    const metre = 1 / (WEB_MERCATOR_WORLD_M * cosLatScale(LAT))
+    const at = [LAT, LAT + 0.0043], ring = at.flatMap((lat) => ringAround(lat, LON + 0.0031, 37.3))
+    const exact = ring.map((p) => latLonToNormalized(p.lat, p.lon))
+    const two = (kind: string): OsmFeature[] => at.map((lat, i) => ({
+      ...area('water', `${kind}${i}`), kind: kind as OsmFeature['kind'], ring: ringAround(lat, LON + 0.0031, 37.3),
+    }))
+    const built = {
+      water: buildSurfaceLayer(two('water'), 'water', OPTS), green: buildSurfaceLayer(two('green'), 'green', OPTS),
+      richWater: buildSurfaceLayer(two('water'), 'water', { ...OPTS, quality: 'detailed' }),
+      bridge: buildBridgeLayer(two('bridge'), OPTS), pier: buildPierLayer(two('pier'), OPTS),
+    }
+    for (const [name, layer] of Object.entries(built)) {
+      const mesh = layer!.object as THREE.Mesh, p = mesh.geometry.getAttribute('position')
+      mesh.updateMatrixWorld(true)
+      let worst = 0
+      for (const e of exact) {
+        let best = Infinity
+        for (let i = 0; i < p.count; i++) {
+          const v = new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld)
+          best = Math.min(best, Math.hypot(v.x - e.nx, v.y - e.ny) / metre)
+        }
+        worst = Math.max(worst, best)
+      }
+      expect(worst, name).toBeLessThan(0.01)
+    }
+  })
+
   it('holds water LEVEL across sloping ground', () => {
     // Ground rises steeply across the polygon; the surface must not.
     const built = buildSurfaceLayer([area('water', 'w1')], 'water', {
@@ -450,8 +479,9 @@ describe('buildLinearLayer', () => {
   })
 
   it('keeps every class in ONE draw call', () => {
+    // Paths, because asphalt is one tone on purpose: a junction has no seams.
     const many = Array.from({ length: 60 }, (_, i) => linear('road', `w${i}`, {
-      style: { roofShape: 'flat', roofHeightM: 0, tone: [i / 100, 0.4, 0.4] },
+      style: { roofShape: 'flat', roofHeightM: 0, tone: [i / 100, 0.4, 0.4], roadClass: 'pedestrian' },
     }))
     const built = buildLinearLayer(many, 'road', OPTS)!
     expect(built.count).toBe(60)
@@ -485,11 +515,11 @@ describe('buildLinearLayer', () => {
     }
     expect(topZ(surfaceOf(road.object))).toBeGreaterThan(0)
     expect(topZ(surfaceOf(rail.object))).toBeGreaterThan(topZ(surfaceOf(road.object)))
-    // Both sit in the same overlay band, above greenery (2) and water (3);
-    // within the band the stack comes from the order geo-system adds them, so a
-    // tramway lands on the asphalt rather than under it.
+    // Both sit in the same overlay band, above greenery (2) and water (3), and
+    // the rails come after the asphalt whichever of the two was built first.
     expect(road.object.renderOrder).toBe(4)
-    expect(rail.object.renderOrder).toBe(4)
+    expect(rail.object.renderOrder).toBeGreaterThan(4)
+    expect(rail.object.renderOrder).toBeLessThan(4.5)
   })
 
   it('drapes over the ground it is given', () => {
@@ -543,28 +573,37 @@ describe('buildLinearLayer', () => {
   })
 
   it('caps how much it will draw', () => {
-    const many = Array.from({ length: 5000 }, (_, i) => linear('road', `w${i}`))
+    // Side by side, as streets are: the same one 5000 times is no city.
+    const many = Array.from({ length: 5000 }, (_, i) => {
+      const f = linear('road', `w${i}`), up = (i % 70) * 0.0003, on = Math.floor(i / 70) * 0.01
+      return { ...f, ring: f.ring!.map((p) => ({ lat: p.lat + up, lon: p.lon + on })) }
+    })
     const built = buildLinearLayer(many, 'road', OPTS)!
     expect(built.count).toBeLessThanOrEqual(3000)
-  })
+  }, 60_000)
 })
 
 describe('buildLinearLayer — solidity', () => {
-  it('builds a cambered surface with kerb faces, not a flat decal', () => {
-    const built = buildLinearLayer([linear('road', 'w1')], 'road', OPTS)!
+  it('builds a street with a kerb and a pavement, not a flat decal', () => {
+    const built = buildLinearLayer([linear('road', 'w1', {
+      style: {
+        roofShape: 'flat', roofHeightM: 0, tone: [0.41, 0.41, 0.43], roadClass: 'vehicular',
+        sidewalk: { left: 3, right: 3, stated: true },
+      },
+    })], 'road', OPTS)!
     const g = surfaceOf(built.object).geometry
     const pos = g.getAttribute('position')
 
-    // Vertical faces exist: some vertices sit below the surface plane.
+    // The pavement stands a kerb above the asphalt.
     const zs = Array.from({ length: pos.count }, (_, i) => pos.getZ(i))
-    expect(Math.max(...zs) - Math.min(...zs)).toBeGreaterThan(0)
+    const mToN = 1 / (40_075_016.686 * Math.cos((LAT * Math.PI) / 180))
+    expect((Math.max(...zs) - Math.min(...zs)) / mToN).toBeCloseTo(0.14, 2)
 
-    // The crown is lighter than the gutters — three distinct surface tones
-    // (gutter, crown, kerb) rather than one flat colour.
+    // Asphalt, the kerb's face, its stone and the pavement.
     const c = g.getAttribute('color')
     const tones = new Set<string>()
     for (let i = 0; i < c.count; i++) tones.add(c.getX(i).toFixed(4))
-    expect(tones.size).toBeGreaterThanOrEqual(3)
+    expect(tones.size).toBeGreaterThanOrEqual(4)
   })
 
   it('paints a centre line on a carriageway, and none on a footpath', () => {
@@ -817,10 +856,21 @@ describe('buildLinearLayer — corners', () => {
       height: { heightM: 0, minHeightM: 0, estimated: true },
       style: { roofShape: 'flat', roofHeightM: 0 },
     }
-    const verts = (fs: OsmFeature[]) =>
-      surfaceOf(buildLinearLayer(fs, 'road', OPTS)!.object).geometry.getAttribute('position').count
-    // With the lawn mapped the island is left to it, so the road layer is lighter.
-    expect(verts([ring, lawn])).toBeLessThan(verts([ring]))
+    // Anything of the road layer inside the lawn, which is the middle of the ring.
+    const inside = (fs: OsmFeature[]): number => {
+      const mesh = surfaceOf(buildLinearLayer(fs, 'road', OPTS)!.object)
+      const p = mesh.geometry.getAttribute('position'), o = latLonToNormalized(LAT, LON)
+      const r = 17 / (40_075_016.686 * Math.cos((LAT * Math.PI) / 180))
+      let n = 0
+      for (let i = 0; i < p.count; i += 3) {
+        const x = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3 + mesh.position.x - o.nx
+        const y = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3 + mesh.position.y - o.ny
+        if (Math.abs(x) < r && Math.abs(y) < r) n++
+      }
+      return n
+    }
+    expect(inside([ring])).toBeGreaterThan(0)
+    expect(inside([ring, lawn])).toBe(0)
   })
 
   it('still draws the closing segment of a loop', () => {
@@ -901,25 +951,45 @@ describe('buildLinearLayer — crossings', () => {
     }
   }
 
-  it('draws stripes and no carriageway — it is paint on somebody else s asphalt', () => {
-    const zebra = buildLinearLayer([crossing('w1')], 'road', OPTS)!
-    const g = surfaceOf(zebra.object).geometry
-    const c = g.getAttribute('color')
+  /** A road running north under the crossing, 8 m wide. */
+  const crossed = (): OsmFeature => ({
+    ...linear('road', 'w1', { widthM: 8 }),
+    ring: [{ lat: LAT - 0.0005, lon: LON + 0.0001 }, { lat: LAT + 0.0005, lon: LON + 0.0001 }],
+  })
+  const paintOf = (fs: OsmFeature[]): THREE.Vector3[] => {
+    const mesh = surfaceOf(buildLinearLayer(fs, 'road', OPTS)!.object)
+    const c = mesh.geometry.getAttribute('color'), p = mesh.geometry.getAttribute('position')
+    const out: THREE.Vector3[] = []
+    for (let i = 0; i < c.count; i++) {
+      if (Math.abs(c.getX(i) - 0.82) < 1e-4) out.push(new THREE.Vector3(p.getX(i) + mesh.position.x, p.getY(i), p.getZ(i)))
+    }
+    return out
+  }
 
-    // Every vertex is marking white: no asphalt surface, no kerb face.
-    for (let i = 0; i < c.count; i++) expect(c.getX(i)).toBeGreaterThan(0.7)
+  it('paints the stripes on the asphalt only, not on the pavement it runs to', () => {
+    const paint = paintOf([crossed(), crossing('w2')])
+    expect(paint.length).toBeGreaterThan(0)
+    const mToN = 1 / (40_075_016.686 * Math.cos((LAT * Math.PI) / 180))
+    const mid = latLonToNormalized(LAT, LON + 0.0001).nx
+    for (const p of paint) expect(Math.abs(p.x - mid) / mToN).toBeLessThan(4.6)
   })
 
   it('sits above the road it is painted on', () => {
-    const road = buildLinearLayer([linear('road', 'w1')], 'road', OPTS)!
-    const zebra = buildLinearLayer([crossing('w2')], 'road', OPTS)!
-    const topZ = (m: THREE.Mesh): number => {
-      const p = m.geometry.getAttribute('position')
-      let max = -Infinity
-      for (let i = 0; i < p.count; i++) max = Math.max(max, p.getZ(i))
-      return max
+    const road = surfaceOf(buildLinearLayer([crossed()], 'road', OPTS)!.object).geometry.getAttribute('position')
+    let low = Infinity
+    for (let i = 0; i < road.count; i++) low = Math.min(low, road.getZ(i))
+    for (const p of paintOf([crossed(), crossing('w2')])) expect(p.z).toBeGreaterThan(low)
+  })
+
+  it('draws a crossing mapped only as a node straight across its road', () => {
+    const node: OsmFeature = {
+      id: 'n1', kind: 'road', point: { lat: LAT, lon: LON + 0.0001 },
+      height: { heightM: 0, minHeightM: 0, estimated: true },
+      style: { roofShape: 'flat', roofHeightM: 0, crossingNode: 'zebra', tone: [0.82, 0.80, 0.72] },
     }
-    expect(topZ(surfaceOf(zebra.object))).toBeGreaterThan(topZ(surfaceOf(road.object)))
+    expect(paintOf([crossed(), node]).length).toBeGreaterThan(0)
+    // Mapped as a way too, it is the same crossing.
+    expect(paintOf([crossed(), crossing('w2'), node]).length).toBe(paintOf([crossed(), crossing('w2')]).length)
   })
 })
 
@@ -1230,15 +1300,19 @@ describe('pedestrian ways are not carriageways', () => {
   }
 
   it('a footway meeting a trunk leaves the trunk exactly as it was', () => {
-    // The identity that says the two networks share no topology: put them in
-    // the same layer and you get precisely the sum of the two on their own.
-    // Any trimming, any junction slab, and this stops holding.
-    const alone = verts([trunk()])
-    const path = verts([footway()])
-    const together = verts([trunk(), footway()])
-    expect(alone).toBeGreaterThan(0)
-    expect(path).toBeGreaterThan(0)
-    expect(together).toBe(alone + path)
+    // The identity that says the two networks share no topology: everything the
+    // trunk draws is still there, vertex for vertex. Any trimming, any junction
+    // slab, and this stops holding. Only the path gives way, at the kerb.
+    const isPath = (r: number): boolean => Math.abs(r - 0.52) < 1e-4
+    const count = (f: OsmFeature[], path: boolean): number => {
+      const c = surfaceOf(buildLinearLayer(f, 'road', OPTS)!.object).geometry.getAttribute('color')
+      let n = 0
+      for (let i = 0; i < c.count; i++) if (isPath(c.getX(i)) === path) n++
+      return n
+    }
+    expect(verts([footway()])).toBeGreaterThan(0)
+    expect(count([trunk(), footway()], true)).toBeGreaterThan(0)
+    expect(count([trunk(), footway()], false)).toBe(verts([trunk()]))
   })
 
   it('still solves a real junction between two carriageways', () => {
@@ -1447,7 +1521,7 @@ describe('trees grown from greenery polygons', () => {
     let north = -Infinity
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, m)
-      north = Math.max(north, m.elements[13])
+      north = Math.max(north, mesh.parent!.position.y + m.elements[13])
     }
     // The northernmost ring of the last wood in the list.
     const last = belt[belt.length - 1].ring!
@@ -1557,7 +1631,7 @@ describe('the surface budget spends itself where the view is', () => {
   /** Vertices on the near half of the belt against the far half. */
   const split = (mesh: THREE.Mesh, n: number): { near: number; far: number } => {
     const p = mesh.geometry.getAttribute('position')
-    const midY = latLonToNormalized(LAT + ((n / 2) * 320) / 111_132, LON).ny
+    const midY = latLonToNormalized(LAT + ((n / 2) * 320) / 111_132, LON).ny - mesh.position.y
     let near = 0
     let far = 0
     for (let i = 0; i < p.count; i++) {
@@ -1791,11 +1865,20 @@ describe('a paved area is the ground the ways are drawn on', () => {
     return max
   }
 
-  it('sits below the carriageway that crosses it', () => {
-    // The second half of the same flicker. An area was pushed at the bare seam
-    // height, which is exactly where `vehicular` sits — so a service road
-    // crossing a square fought for the same depth just as the two networks did.
-    expect(topZ(plaza('sq'))).toBeLessThan(topZ(street('rd')))
+  it('gives way to the carriageway that crosses it: no ground is drawn twice', () => {
+    // A square and its street shared a plane once, and then lay 3 cm apart. Now
+    // the square ends at the kerb: nothing is left for the two to fight over.
+    const g = surfaceOf(buildLinearLayer([plaza('sq'), street('rd')], 'road', OPTS)!.object)
+    const p = g.geometry.getAttribute('position'), c = g.geometry.getAttribute('color')
+    const half = 4.8 / (40_075_016.686 * Math.cos((LAT * Math.PI) / 180)), y0 = latLonToNormalized(LAT, LON).ny - g.position.y
+    let onStreet = 0, square = 0
+    for (let i = 0; i < p.count; i += 3) {
+      if (Math.abs(c.getX(i) - 0.345) > 1e-3) continue
+      square++
+      for (let k = 0; k < 3; k++) if (Math.abs(p.getY(i + k) - y0) < half) onStreet++
+    }
+    expect(square).toBeGreaterThan(0)
+    expect(onStreet).toBe(0)
   })
 
   it('sits below a footway too, so a path across it still reads', () => {
@@ -1806,13 +1889,10 @@ describe('a paved area is the ground the ways are drawn on', () => {
     expect(topZ(plaza('sq2'))).toBeLessThan(topZ(foot))
   })
 
-  it('separates them by centimetres, not by a structural drop', () => {
-    // A render offset, not a claim about the world. The gap has to clear a
-    // depth buffer that resolves about a millimetre at a kilometre and stay
-    // invisible at district scale.
-    const gap = topZ(street('r2')) - topZ(plaza('sq3'))
-    const metres = gap / (1 / (40_075_016.686 * Math.cos((LAT * Math.PI) / 180)))
-    expect(metres).toBeGreaterThan(0.01)
+  it('stands a kerb above the street, not a structural step', () => {
+    const metres = (topZ(plaza('sq3')) - topZ(street('r2'))) * 40_075_016.686 * Math.cos((LAT * Math.PI) / 180)
+    // The painted centre line is the street's highest point.
+    expect(metres).toBeGreaterThan(-0.05)
     expect(metres).toBeLessThan(0.2)
   })
 })

@@ -101,10 +101,10 @@ export const copy: LangCopy = {
         h2: 'One price, all your projects',
         rows: [
           ['Project', '{{price.project.monthly}} / month ({{price.project.perMonthYearly}} billed yearly)', '5 seats, unlimited supplier links (suppliers are not seats), checks in the browser with no limit, project history and shared reports'],
-          ['Founder offer', '−30% for 12 months', 'For the first 10 projects, in exchange for a published case and a 30-minute interview after three months'],
+          'founder',
           ['Suppliers', '0 €', 'They check in the browser with no account. That is the point.'],
         ],
-        after: 'No payment is taken today: early access is free while we run the pilots. Prices exclude VAT. See all plans on [pricing](pricing).',
+        after: 'No payment is taken today: early access is free while we run the pilots. Prices include VAT. See all plans on [pricing](pricing).',
       },
       objections: {
         label: 'Objections',
@@ -198,7 +198,7 @@ export const copy: LangCopy = {
           ['Pack of 5', '{{price.report.pack5}}', 'Five reports to use within 12 months'],
           ['Pro', '{{price.pro.monthly}} / month ({{price.pro.perMonthYearly}} billed yearly)', 'If you deliver every week: saved projects, branded reports and large files'],
         ],
-        after: 'No payment is taken today: the hosted report is in early access. Prices exclude VAT. See all plans on [pricing](pricing).',
+        after: 'No payment is taken today: the hosted report is in early access. Prices include VAT. See all plans on [pricing](pricing).',
       },
       objections: {
         label: 'Objections',

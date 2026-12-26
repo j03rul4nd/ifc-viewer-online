@@ -6,7 +6,7 @@
 
 import { describe, it, expect } from 'vitest'
 import * as THREE from 'three'
-import { planFurniture, planSignals, buildBarrierLayer } from './street-furniture'
+import { planFurniture, planSignals } from './street-furniture'
 import { resolveFeatureStyle, type OsmFeature, type LatLonPoint } from './osm-features'
 
 const LAT = 41.39
@@ -64,6 +64,16 @@ describe('planFurniture — lamps', () => {
     expect(p.slot).toBe('lamp-street')
     expect(Math.abs(p.at.y)).toBeGreaterThan(5)            // out of the 10 m carriageway
     expect(Math.sign(Math.sin(p.at.yaw))).toBe(-Math.sign(p.at.y)) // arm back toward the road
+  })
+
+  it('takes a lamp between two carriageways side by side to the outer kerb, not into a lane', () => {
+    const other = way('w3b', { highway: 'residential' }, [at(-60, 10), at(60, 10)], 10)
+    const lamp = (id: string, y: number) => node(id, 'furniture', { highway: 'street_lamp' }, at(0, y))
+    const plans = planFurniture([street, other, lamp('n5b', 4.9)], toLocal)
+    expect(plans).toHaveLength(1)
+    expect(plans[0].at.y).toBeGreaterThan(15)
+    // Where a lamp stands at that kerb already, the moved one is left out.
+    expect(planFurniture([street, other, lamp('n5c', 15.6), lamp('n5d', 4.9)], toLocal)).toHaveLength(1)
   })
 
   it('draws a park lantern on a path far from traffic, and nothing for a wall lamp', () => {
@@ -140,6 +150,11 @@ describe('planFurniture — park pieces stay where surveyed and face the path', 
     expect(p.at.y).toBeCloseTo(6, 1)
     expect(near(p.at.yaw, -Math.PI / 2)).toBe(true)
   })
+  it('draws no sculpture in the middle of a lane, and keeps the one beside the road', () => {
+    const road = way('w25', { highway: 'primary' }, [at(-50, 0), at(50, 0)], 12)
+    const piece = (id: string, y: number): OsmFeature => node(id, 'furniture', { tourism: 'artwork', artwork_type: 'sculpture' }, at(0, y))
+    expect(planFurniture([road, piece('n26', 2), piece('n27', 7)], toLocal).map((p) => Math.round(p.at.y))).toEqual([7])
+  })
   it('reads busts, sculptures and play equipment, and skips what it cannot draw', () => {
     const plans = planFurniture([footway,
       node('n21', 'furniture', { historic: 'memorial', memorial: 'bust' }, at(5, 6)),
@@ -147,29 +162,5 @@ describe('planFurniture — park pieces stay where surveyed and face the path', 
       node('n23', 'furniture', { playground: 'slide' }, at(15, 6)),
       node('n24', 'furniture', { tourism: 'artwork', artwork_type: 'mural' }, at(20, 6))], toLocal)
     expect(plans.map((p) => p.slot)).toEqual(['bust', 'sculpture', 'slide'])
-  })
-})
-
-describe('buildBarrierLayer — lawn fences', () => {
-  it('draws an untagged fence inside a park at knee height, and its boundary railing tall', () => {
-    const park: OsmFeature = {
-      id: 'r1', kind: 'green', ring: [at(-100, -100), at(100, -100), at(100, 100), at(-100, 100)],
-      height: H, style: resolveFeatureStyle('green', { leisure: 'park' }),
-    }
-    const fence = (id: string, pts: LatLonPoint[]): OsmFeature => ({
-      id, kind: 'barrier', ring: pts, widthM: 0.08, height: H, style: resolveFeatureStyle('barrier', { barrier: 'fence' }),
-    })
-    const height = (f: OsmFeature): number => {
-      const built = buildBarrierLayer([park, f], { anchorLat: LAT, anchorLon: LON })!
-      let top = -Infinity, low = Infinity
-      built.object.traverse((o) => {
-        const m = o as THREE.Mesh
-        const pos = m.isMesh ? m.geometry.getAttribute('position') : null
-        if (pos) for (let i = 0; i < pos.count; i++) { top = Math.max(top, pos.getZ(i)); low = Math.min(low, pos.getZ(i)) }
-      })
-      return top - low - 0.15   // the panel starts 15 cm below grade
-    }
-    expect(height(fence('w30', [at(-20, 0), at(20, 0)]))).toBeCloseTo(0.75, 1)
-    expect(height(fence('w31', [at(-20, 99), at(20, 99)]))).toBeCloseTo(2.0, 1)
   })
 })

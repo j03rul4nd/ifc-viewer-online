@@ -526,6 +526,7 @@
     "scoreNote": "{{count}} 件ミュート（除外）"
   },
   "runDiff": {
+    "partial": "一部のみのリスト（問題 {{prev}} → {{curr}} 件）のため、件数は最小値です",
     "summary": "前回の実行から：解決 {{resolved}} · 新規 {{added}}",
     "scoreDelta": "{{delta}} 点"
   },
@@ -768,7 +769,7 @@
     "ctaTitle": "自分の IFC モデルを検証する",
     "ctaText": "無料 · アップロード不要 · アカウント不要 · {{rules}} の検証ルール · どのブラウザーでも動作",
     "ctaButton": "IFC ビューアーを開く",
-    "privacyNote": "IFC ファイルは送信者のブラウザーから出ていません。共有されたのはこのレポートだけです。",
+    "privacyNote": "このレポートの共有で IFC ファイルはアップロードされていません。共有されたのはこのレポートだけです。",
     "privacyPolicy": "プライバシーポリシー"
   },
   "screen": {

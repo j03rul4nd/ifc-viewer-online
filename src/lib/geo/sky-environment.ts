@@ -18,8 +18,9 @@
 
 import * as THREE from 'three'
 import { createLogger } from '../logger'
-import type { SkyPalette } from './map-look'
+import { SKY_LIGHT_CHROMA, SKY_LIGHT_GAIN, type SkyPalette } from './map-look'
 import { equirectDirection, sunDirection } from './atmosphere'
+import { canCompileAhead, compileAhead } from './compile-ahead'
 
 const log = createLogger('SkyEnvironment')
 
@@ -42,14 +43,6 @@ export interface SkyOptions {
  */
 const WIDTH = 256
 const HEIGHT = 128
-
-/**
- * How much of the sky's own colour, and of its brightness, reaches a surface
- * as fill light. Set by eye on Plaça de Catalunya: enough blue left that a
- * shadow reads as outdoors, not enough to tint a terracotta roof.
- */
-const SKY_LIGHT_CHROMA = 0.35
-const SKY_LIGHT_GAIN = 0.8
 
 /** Zenith, horizon and ground tones for a clear day. */
 const ZENITH = new THREE.Color(0.16, 0.30, 0.62)
@@ -198,13 +191,13 @@ export function buildSkyEnvironment(
 //     deleted and relinked for every new dome.
 //
 // Now one generator lives per renderer, and both sets are compiled ahead of
-// time through `compileAsync` (KHR_parallel_shader_compile: the driver links
+// time through `compileAhead` (KHR_parallel_shader_compile: the driver links
 // off the main thread). A keeper material holds the conversion program alive,
 // so three finds it in its program cache instead of relinking. The pixels do
 // not change: the same shaders run on the same inputs.
 //
-// Where the extension is missing (some iPhone Safari builds) `compileAsync`
-// still resolves, after a short timer; the link wait then lands on first use,
+// Where the extension is missing (some iPhone Safari builds) `compileAhead`
+// resolves at once; the link wait then lands on first use,
 // as it always did. The warm-up never rejects and never waits beyond its
 // timeout.
 
@@ -284,17 +277,13 @@ function stateFor(renderer: THREE.WebGLRenderer): SkyShaders {
   return s
 }
 
-function canWarm(renderer: THREE.WebGLRenderer | null | undefined): renderer is THREE.WebGLRenderer {
-  return typeof (renderer as { compileAsync?: unknown } | null | undefined)?.compileAsync === 'function'
-}
-
 /**
  * True when a sky can be built without compiling on the spot: the warm-up has
  * finished (or timed out), or this renderer cannot warm up at all (a stub under
  * test), in which case waiting would gain nothing.
  */
 export function isSkyWarm(renderer: THREE.WebGLRenderer | null | undefined): boolean {
-  if (!canWarm(renderer)) return true
+  if (!canCompileAhead(renderer)) return true
   return shaders.get(renderer)?.ready === true
 }
 
@@ -303,7 +292,7 @@ export function isSkyWarm(renderer: THREE.WebGLRenderer | null | undefined): boo
  * never rejects; resolves after at most about `timeoutMs`.
  */
 export function warmSkyShaders(renderer: THREE.WebGLRenderer, timeoutMs = 1500): Promise<void> {
-  if (!canWarm(renderer)) return Promise.resolve()
+  if (!canCompileAhead(renderer)) return Promise.resolve()
   const s = stateFor(renderer)
   if (s.warm) return s.warm
   s.warm = (async () => {
@@ -315,14 +304,14 @@ export function warmSkyShaders(renderer: THREE.WebGLRenderer, timeoutMs = 1500):
       // mapping): compile the way the sky's own passes draw, into a target.
       const target = (s.pmrem as unknown as PmremInternals)._pingPongRenderTarget ?? null
       const previous = renderer.getRenderTarget()
-      let pending: Promise<unknown>
+      let pending: Promise<void>
       try {
         renderer.setRenderTarget(target)
-        pending = renderer.compileAsync(scene, new THREE.OrthographicCamera())
+        pending = compileAhead(renderer, scene, new THREE.OrthographicCamera(), null, timeoutMs)
       } finally {
         renderer.setRenderTarget(previous)
       }
-      await Promise.race([pending, new Promise((r) => setTimeout(r, timeoutMs))])
+      await pending
       for (const m of meshes) m.geometry.dispose()
     } catch (e) {
       // The first sky compiles on the spot instead, as it always did.
@@ -345,7 +334,7 @@ function collectSkyMaterials(s: SkyShaders): THREE.Material[] {
     p._setSize(WIDTH / 4)
     p._allocateTargets().dispose()
     // `compileEquirectangularShader` builds the material AND compiles it on the
-    // spot; keep the first half and leave the second to compileAsync.
+    // spot; keep the first half and leave the second to compileAhead.
     const compileMaterial = p._compileMaterial
     p._compileMaterial = () => {}
     try { s.pmrem.compileEquirectangularShader() } finally { p._compileMaterial = compileMaterial }

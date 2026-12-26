@@ -25,7 +25,16 @@
 
 import * as THREE from 'three'
 import { WATER_SETTLES_M } from './map-water'
-import { surfaceTexture, TILE_M, type TextureFamily } from './surface-textures'
+import { OPEN_PARS, OPEN_UNIFORMS } from './city-openness'
+import { FIELD_UNIFORMS, FIELD_VERTEX, FIELD_VERTEX_PARS } from './water-field'
+import { BEACH_GLSL, WATER_GLSL } from './water-shaders'
+import { AGGREGATE_TILE_M, surfaceTexture, TILE_M, type TextureFamily } from './surface-textures'
+
+/**
+ * \`aRough\` values of what no \`surface=*\` names: see \`asphaltSurface\`. The
+ * others are SURFACE_ROUGHNESS and ROAD_CLASS_ROUGHNESS.
+ */
+export const GROUND_CODE = { kerb: 0.35, border: 0.585, plain: 0.31 } as const
 
 /** The surfaces we can draw procedurally. */
 export type SurfaceKind = 'grass' | 'sand' | 'rock' | 'water' | 'asphalt'
@@ -220,6 +229,7 @@ vec4 hexSample(sampler2D map, vec2 uv) {
  * behind it are literally the same grass.
  */
 const SURFACE_FN_GLSL = /* glsl */ `
+const float AGGREGATE_TILE = ${AGGREGATE_TILE_M.toFixed(2)};
 struct Surface {
   vec3 albedo;
   vec2 grad;
@@ -285,42 +295,78 @@ Surface sandSurface(sampler2D detail, vec2 p, float rough, vec3 tone) {
   return Surface(albedo, detailSlope(d, mix(0.55, 1.0, rough)), d.b);
 }
 
+/** How much of a pixel a joint takes, filtered over the pixel's own reach along \`u\`. */
+float seam(float u, float period, float width, float reach) {
+  float d = abs(fract(u / period + 0.5) - 0.5) * period;
+  float w = max(width, reach);
+  float line = (1.0 - smoothstep(w * 0.5, w * 0.5 + reach * 0.75, d)) * width / w;
+  return mix(line, width / period, smoothstep(0.28, 0.6, reach / period));
+}
+
 /**
- * Carriageway, ballast, platform slab, bridge deck.
+ * Carriageway, pavement, kerb stone, gravel, ballast, bridge deck.
  *
- * The tone arrives per vertex and already says what the way is — motorway
- * asphalt, a gravel track, a concrete platform — so this only has to make the
- * surface a surface. The rough parameter stretches the aggregate: fine for a
- * paved road, coarse for ballast.
+ * The tone arrives per vertex and already says what the way is; \`rough\` says
+ * what it is made of (SURFACE_ROUGHNESS, GROUND_CODE). Everything is laid at its
+ * real size and read from ONE map at two scales: the aggregate, which is what is
+ * seen at one's feet, and the weathering, which is what is left of a street from
+ * a roof. Each line knows its own reach across AND along the view, so the joints
+ * that run away from the eye stay sharp while those across it settle into the
+ * mean: one reach for both made paving a grey blur ten metres off.
  */
 Surface asphaltSurface(sampler2D detail, vec2 p, float rough, vec3 tone) {
-  // Patching and repair, at the scale a street actually varies.
-  float patchwork = fbm(p * 0.09, 3);
-  vec3 albedo = tone * (0.90 + 0.22 * patchwork);
+  vec4 grain = texture2D(detail, p / AGGREGATE_TILE);
+  float worn = texture2D(detail, mat2(0.80, 0.60, -0.60, 0.80) * p / 17.0).b - 0.5;
+  vec2 reach = fwidth(p);
 
-  vec4 d = hexSample(detail, p / mix(1.1, 3.0, rough));
-  albedo *= 1.0 + (d.a - 0.5) * 0.32;
+  // Slabs and setts (0.45 to 0.6, 0.71 to 0.73, 0.79 to 0.81), kerb stones (0.35).
+  float slab = step(0.45, rough) * step(rough, 0.595);
+  float sett = step(0.71, rough) * step(rough, 0.735) + step(0.79, rough) * step(rough, 0.81);
+  float kerb = step(0.335, rough) * step(rough, 0.365);
+  float laid = slab + sett + kerb;
+  // What is neither laid nor tarmac is loose: coarser, and it stands prouder.
+  float loose = (1.0 - laid) * step(0.6, rough);
 
-  // PAVING IS LAID, NOT POURED. Slabs, setts and cobbles (the grain band from
-  // 0.5 to 0.85, see SURFACE_ROUGHNESS) get joints in a running bond and a
-  // tone per stone — what tells a square from a car park at a glance. Slabs
-  // are 60 cm, setts and cobbles 22 cm. Faded out by the joint's own screen
-  // size, so a distant square is an even tone instead of a moiré.
-  float laid = smoothstep(0.45, 0.52, rough) * (1.0 - smoothstep(0.86, 0.90, rough));
-  float stoneM = mix(0.60, 0.22, smoothstep(0.62, 0.78, rough));
-  vec2 sq = p / stoneM;
-  sq.x += step(1.0, mod(floor(sq.y), 2.0)) * 0.5;
-  vec2 cellF = fract(sq);
-  float toEdge = min(min(cellF.x, 1.0 - cellF.x), min(cellF.y, 1.0 - cellF.y));
-  float px = max(fwidth(sq.x), fwidth(sq.y));
-  float joint = 1.0 - smoothstep(0.035, 0.035 + px * 1.5, toEdge);
-  float near = 1.0 - smoothstep(0.12, 0.40, px);
-  float stone = fract(sin(dot(floor(sq), vec2(127.1, 311.7))) * 43758.5453);
-  albedo *= mix(1.0, (0.94 + 0.12 * stone) * (1.0 - 0.30 * joint * near), laid * mix(0.5, 1.0, near));
+  // From a roof whole streets are seen at once, and full stains would be clouds.
+  float high = smoothstep(0.03, 0.25, max(reach.x, reach.y));
+  vec3 albedo = tone * (1.0 + worn * (0.24 - 0.13 * laid - 0.12 * loose) * (1.0 - 0.6 * high));
+  albedo *= 1.0 + (grain.a - 0.5) * (0.55 - 0.36 * laid);
 
-  // Gentle: chippings are a millimetre-scale relief and a strong normal here
-  // turns tarmac into gravel.
-  return Surface(albedo, detailSlope(d, mix(0.25, 0.6, rough)), d.b);
+  if (laid > 0.5) {
+    // PAVING IS LAID, NOT POURED: slabs of 60 by 40 cm in a running bond, setts
+    // of 20 by 14, kerb stones a metre long (their x runs along the kerb).
+    vec2 size = kerb > 0.5 ? vec2(1.0, 50.0) : sett > 0.5 ? vec2(0.20, 0.14) : vec2(0.60, 0.40);
+    // The border course of a square: bigger stones, laid square to each other.
+    float border = step(0.575, rough) * slab;
+    if (border > 0.5) size = vec2(0.90);
+    float course = floor(p.y / size.y);
+    vec2 q = vec2(p.x + (1.0 - max(border, kerb)) * mod(course, 2.0) * 0.5 * size.x, p.y);
+    float width = sett > 0.5 ? 0.014 : 0.008;
+    float joint = max(seam(q.x, size.x, width, reach.x), (1.0 - kerb) * seam(q.y, size.y, width, reach.y));
+    vec2 id = vec2(floor(q.x / size.x), course);
+    float stone = fract(sin(dot(id, vec2(127.1, 311.7))) * 43758.5453) - 0.5;
+    float far = smoothstep(0.12, 0.5, max(reach.x / size.x, reach.y / size.y));
+    albedo *= (1.0 + stone * 0.15 * (1.0 - far)) * (1.0 - 0.5 * joint);
+    // From a roof the slabs are gone and a square was one flat card: the panels it was
+    // laid in, six metres a side, each a shade of its own, and the drain between them.
+    if (kerb < 0.5) {
+      vec2 cell = floor(p / 6.0);
+      float panel = fract(sin(dot(cell, vec2(41.3, 289.1))) * 43758.5453) - 0.5;
+      float wide = smoothstep(0.5, 2.6, max(reach.x, reach.y));
+      albedo *= (1.0 + 0.10 * panel * (1.0 - wide)) * (1.0 - 0.11 * max(seam(p.x, 6.0, 0.09, reach.x), seam(p.y, 6.0, 0.09, reach.y)));
+    }
+  } else if (rough < 0.29) {
+    // Tarmac is mended: a trench here, a patch there, darker while it is new.
+    vec2 q = mat2(0.94, 0.34, -0.34, 0.94) * p / vec2(7.5, 3.1), cell = floor(q);
+    vec2 e = min(fract(q), 1.0 - fract(q)) * vec2(7.5, 3.1);
+    float mend = step(0.90, fract(sin(dot(cell, vec2(91.7, 37.3))) * 43758.5453));
+    albedo *= 1.0 - 0.13 * mend * smoothstep(0.35, 0.42 + max(reach.x, reach.y), min(e.x, e.y)) * (1.0 - high);
+  }
+
+  // Chippings are millimetres of relief; a strong normal here turned tarmac into
+  // gravel, and a cut slab has next to none.
+  return Surface(albedo, detailSlope(grain, 0.16 - 0.12 * laid + 0.25 * loose),
+    clamp(0.90 - 0.06 * laid - worn * 0.10 - (grain.a - 0.5) * 0.10, 0.6, 1.0));
 }
 
 /** Bare rock, scree, glacier ice. */
@@ -334,98 +380,6 @@ Surface rockSurface(sampler2D detail, vec2 p, float rough, vec3 tone) {
   // roughness is pulled toward the family's floor as \`rough\` drops.
   float roughness = mix(min(d.b, 0.35), d.b, clamp(rough * 1.6, 0.0, 1.0));
   return Surface(albedo, detailSlope(d, mix(0.45, 1.15, rough)), roughness);
-}
-`
-
-// ── Water ──────────────────────────────────────────────────────────────────────
-
-/**
- * Water is not a granular surface, so it gets its own function rather than a
- * member of the family above. Under PBR most of what used to be hand-written
- * here comes for free: the fresnel rim, the sky in the surface and the sun's
- * glitter path are all just a smooth dielectric with an environment map. What
- * is left is the part no BRDF knows about — where the bank is, how deep the
- * water is, and where the foam breaks.
- */
-const WATER_GLSL = /* glsl */ `
-uniform float uTileM;
-
-struct Water {
-  vec3 albedo;
-  vec2 grad;
-  float roughness;
-  float foam;
-};
-
-Water waterSurface(
-  sampler2D waves, vec2 p, float t, float shore,
-  vec3 deep, vec3 shallow, float foamM, float shallowM, float shelter
-) {
-  // Swell and chop: the SAME baked wave field sampled at two scales, drifting
-  // in different directions at different speeds. One scrolling layer reads as a
-  // sliding texture; two read as water. Plain sampling, not hex-tiling — two
-  // layers at incommensurate scales already destroy the repeat, and hex-tiling
-  // would triple the fetches for nothing.
-  //
-  // Amplitudes, not physical rescalings: the map holds the wave SHAPE and these
-  // say how steep this water is. A 12 m swell has a real surface slope around
-  // 0.08 and chop around 0.15, which is what these are set to.
-  float swellM = 14.0;
-  float chopM = 3.5;
-  float swellAmp = mix(0.09, 0.018, shelter);
-  float chopAmp = mix(0.15, 0.045, shelter);
-  t *= mix(1.0, 0.30, shelter);
-  // Scroll rates are in TILE units per second, so the surface speed is the rate
-  // times the span: about 0.6 m/s each, which is a river rather than a canal.
-  // Both layers move at a similar speed but in different directions — that
-  // crossing is what stops it reading as one sheet sliding past.
-  vec4 s1 = texture2D(waves, p / swellM + vec2(t * 0.040, t * 0.016));
-  vec4 s2 = texture2D(waves, p / chopM - vec2(t * 0.075, t * 0.130));
-
-  vec2 grad = (s1.rg - 0.5) * (2.0 * swellAmp)
-            + (s2.rg - 0.5) * (2.0 * chopAmp);
-
-  // Depth from the bank. Not measured — OSM carries no bathymetry — but
-  // "shallower at the edge" is true of every natural body of water.
-  float depth = clamp(shore / shallowM, 0.0, 1.0);
-  vec3 albedo = mix(shallow, deep, smoothstep(0.0, 1.0, depth));
-
-  // FOAM. Three things separate surf from a white line painted along the bank:
-  //
-  //   * it SURGES. Water runs up the shore and drains back, so the band has to
-  //     breathe rather than sit still. The phase is offset ALONG the bank, or
-  //     the whole shoreline pulses in unison and reads as a throbbing outline.
-  //   * it is RAGGED at two scales — how far each reach runs up, and the broken
-  //     edge of any one reach.
-  //   * it is BUBBLY, not flat white. The wave map's own height channel, read
-  //     small and scrolling, is a free bubble texture.
-  float alongBank = fbm(p * 0.05, 2) * 6.28318;
-  float surge = 0.72 + 0.28 * sin(t * 0.55 + alongBank);
-  float fringe = fbm(p * 0.9 + vec2(t * 0.06, -t * 0.04), 3);
-  float foam = 1.0 - smoothstep(0.0, foamM * surge * (0.45 + 1.1 * fringe), shore);
-  foam *= 0.55 + 0.45 * fbm(p * 2.6 - vec2(t * 0.09), 2);
-
-  // Whitecaps: the steepest crests break, anywhere on the water. Subtle, and
-  // the reason open water stops being a uniform sheet at a distance.
-  float steep = smoothstep(0.55, 1.0, length(grad) * 3.2);
-  foam = clamp(max(foam, steep * 0.5), 0.0, 1.0);
-  // Sheltered ornamental lakes have fine ripples, not ocean surf on each bank.
-  foam *= mix(1.0, 0.06, shelter);
-
-  vec3 bubbles = vec3(0.92, 0.95, 0.96)
-    * (0.80 + 0.34 * texture2D(waves, p * 0.55 - vec2(t * 0.05, t * 0.02)).a);
-  albedo = mix(albedo, bubbles, foam * 0.9);
-
-  // Open water is a near-mirror; foam is not. Getting this split right is what
-  // makes the bank read as surf rather than as white paint.
-  float roughness = mix(0.022, 0.62, foam);
-  // Chop roughens the surface where it is disturbed, which is what breaks the
-  // glitter path up into sparkles instead of one hard streak. At distance the
-  // mip pyramid flattens the normal, so this fades out on its own — which is
-  // exactly right, and is what un-mipmapped noise could never do.
-  roughness += length(grad) * 0.08;
-
-  return Water(albedo, grad, clamp(roughness, 0.02, 1.0), foam);
 }
 `
 
@@ -449,7 +403,7 @@ Water waterSurface(
  */
 
 /** Declarations shared by the vertex half of every surface material. */
-function vertexInjection(water: boolean): { head: string; body: string } {
+function vertexInjection(water: boolean, shore: boolean): { head: string; body: string } {
   return {
     head: /* glsl */ `
       attribute vec2 aSurf;
@@ -458,17 +412,21 @@ function vertexInjection(water: boolean): { head: string; body: string } {
       varying vec2 vSurf;
       varying float vRough;
       ${water ? 'varying float vShore;' : ''}
+      ${shore ? FIELD_VERTEX_PARS : ''}
       varying vec3 vTanX;
       varying vec3 vTanY;
+      ${water ? '' : 'varying vec3 vCityW;'}
     `,
     body: /* glsl */ `
       vSurf = aSurf;
       vRough = aRough;
       ${water ? 'vShore = aShore;' : ''}
+      ${shore ? FIELD_VERTEX : ''}
       // The layer's own axes, in VIEW space — the frame the bump gradient is
       // expressed in, and the space three's \`normal\` already lives in.
       vTanX = normalize(normalMatrix * vec3(1.0, 0.0, 0.0));
       vTanY = normalize(normalMatrix * vec3(0.0, 1.0, 0.0));
+      ${water ? '' : 'vCityW = ( modelMatrix * vec4( position, 1.0 ) ).xyz;'}
     `,
   }
 }
@@ -482,6 +440,60 @@ function replaceChunk(source: string, chunk: string, replacement: string): strin
     throw new Error(`surface-shaders: three no longer emits <${chunk}>`)
   }
   return source.replace(token, replacement)
+}
+
+// ── Street light ──────────────────────────────────────────────────────────────
+//
+// After dark a street is lit by its own lamps, not by the moon. Under the moon
+// alone tarmac came out black and the city was windows floating over a hole.
+// No lamp is placed: OSM maps few of them, so the light is even along the street.
+// One uniform for every street, near and far, lit or plain; zero by day.
+
+/**
+ * Where a street's light gathers and where it thins: pools some twenty metres apart,
+ * one on average, so the street is as bright as before. They stand for no lamp.
+ */
+const LAMP_POOLS_GLSL = /* glsl */ `
+  float lampPools(vec2 p) {
+    float sum = 0.0;
+    vec2 q = p / 21.0;
+    for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) {
+      vec2 c = floor(q - 0.5) + vec2(float(i), float(j));
+      vec2 at = c + 0.5 + 0.34 * (fract(sin(vec2(dot(c, vec2(127.1, 311.7)), dot(c, vec2(269.5, 183.3)))) * 43758.5453) - 0.5);
+      float d = length(q - at);
+      sum += pow(max(0.0, 1.0 - d * 1.18), 1.6);
+    }
+    return 0.42 + 1.75 * sum;
+  }
+`
+const STREET_GLOW = { value: new THREE.Color(0, 0, 0) }
+const LAMP = new THREE.Color()
+/** Lamplight that does not depend on the surface: tarmac is not lost beside paving. */
+const STREET_GLOW_GLSL = 'uStreetGlow * (0.23 + ALBEDO)'
+
+/** `amount`: a look's window glow, 0 by day and 1 at night. Squared: lamps come on late. */
+export function setStreetGlow(color: string, amount: number): void {
+  // Paler than the windows: whole, the lamp's amber painted every street brown.
+  const c = STREET_GLOW.value.set(color)
+  const grey = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+  c.lerp(LAMP.setRGB(grey, grey, grey), 0.55).multiplyScalar(0.11 * amount * amount)
+}
+
+/** The same light on a plain (simple detail) street. Call before it is first drawn. */
+export function applyStreetGlow<M extends THREE.MeshBasicMaterial>(material: M): M {
+  if (material.userData.streetGlow || !material.vertexColors) return material
+  material.userData.streetGlow = true
+  const prev = material.onBeforeCompile
+  const prevKey = material.customProgramCacheKey()
+  material.onBeforeCompile = (shader, renderer) => {
+    prev.call(material, shader, renderer)
+    shader.uniforms.uStreetGlow = STREET_GLOW
+    shader.fragmentShader = replaceChunk(
+      shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uStreetGlow;'),
+      'opaque_fragment', `outgoingLight += ${STREET_GLOW_GLSL.replace('ALBEDO', 'vColor.rgb')};\n#include <opaque_fragment>`)
+  }
+  material.customProgramCacheKey = () => `${prevKey}+street-glow`
+  return material
 }
 
 // ── OSM ground layers ──────────────────────────────────────────────────────────
@@ -540,7 +552,7 @@ function makeUniforms(opacity: number): SurfaceUniforms {
   return {
     uTime: { value: 0 },
     uOpacity: { value: opacity },
-    uShallowColor: { value: new THREE.Color(0.46, 0.66, 0.64) },
+    uShallowColor: { value: new THREE.Color(0.20, 0.36, 0.34) },
     uFoamM: { value: 3.2 },
     uShallowM: { value: 22 },
     uMapWater: { value: new THREE.Color() },
@@ -564,6 +576,8 @@ export function createSurfaceMaterial(
 ): THREE.MeshStandardMaterial {
   const uniforms = makeUniforms(opts.opacity ?? DEFAULT_OPACITY[kind])
   const water = kind === 'water'
+  // The two that meet at the shore read it from one picture (water-field).
+  const shore = water || kind === 'sand'
   // Water is animated and cannot come from a static tile; the rest share the
   // three baked maps between every layer and the terrain.
   // Water's map is a wave field rather than a granular detail map, but it is
@@ -605,7 +619,7 @@ export function createSurfaceMaterial(
   }
   material.name = `surface-${kind}`
   material.userData.uniforms = uniforms
-  material.userData.animated = water
+  material.userData.animated = shore
   // Without this, three reuses one compiled program for every material that
   // looks alike — and all four of these look alike to the cache key.
   material.customProgramCacheKey = () => `surface-${kind}`
@@ -613,9 +627,12 @@ export function createSurfaceMaterial(
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
     shader.uniforms.uDetail = { value: detail }
+    if (!water) Object.assign(shader.uniforms, OPEN_UNIFORMS)
+    if (kind === 'asphalt') shader.uniforms.uStreetGlow = STREET_GLOW
+    if (shore) Object.assign(shader.uniforms, FIELD_UNIFORMS)
     // Greenery carries a second map: scrub and heath are bushes, not long grass.
     shader.uniforms.uShrub = { value: surfaceTexture(kind === 'grass' ? 'shrub' : 'grass') }
-    const v = vertexInjection(water)
+    const v = vertexInjection(water, shore)
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${v.head}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${v.body}`)
@@ -626,6 +643,7 @@ export function createSurfaceMaterial(
       uniform vec3 uShallowColor;
       uniform float uFoamM;
       uniform float uShallowM;
+      ${kind === 'asphalt' ? `uniform vec3 uStreetGlow;\n${LAMP_POOLS_GLSL}` : ''}
       ${water ? 'uniform vec3 uMapWater;\n      uniform float uMapWaterMode;' : ''}
       varying vec2 vSurf;
       varying float vRough;
@@ -637,7 +655,8 @@ export function createSurfaceMaterial(
       ${NOISE_GLSL}
       ${water ? '' : HEX_TILE_GLSL}
       ${water ? '' : SURFACE_FN_GLSL}
-      ${water ? WATER_GLSL : ''}
+      ${water ? '' : `varying vec3 vCityW;\n${OPEN_PARS}`}
+      ${water ? WATER_GLSL : kind === 'sand' ? BEACH_GLSL : ''}
     `
 
     let f = shader.fragmentShader.replace('#include <common>', `#include <common>\n${declarations}`)
@@ -649,7 +668,7 @@ export function createSurfaceMaterial(
           #ifdef USE_COLOR
             vColor.rgb,
           #else
-            vec3(0.17, 0.35, 0.48),
+            vec3(0.052, 0.130, 0.160),
           #endif
           uShallowColor, uFoamM, uShallowM, clamp((vRough - 0.4) / 0.6, 0.0, 1.0));
         diffuseColor.rgb = w.albedo;
@@ -666,25 +685,65 @@ export function createSurfaceMaterial(
         float fres = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 5.0);
         diffuseColor.a = mix(uOpacity, 1.0, max(fres, w.foam));
       `)
+      // Waves bend the mirror, not the light coming back up out of the water: lit
+      // by the wave normal, a low sun turned the river into a woven cloth.
+      f = replaceChunk(f, 'lights_fragment_end', /* glsl */ `
+        #include <lights_fragment_end>
+        #if NUM_DIR_LIGHTS > 0
+          float onWaves = 1.0e-4, onLevel = 1.0e-4;
+          #pragma unroll_loop_start
+          for (int i = 0; i < NUM_DIR_LIGHTS; i++) {
+            onWaves += directionalLights[i].color.g * clamp(dot(normal, directionalLights[i].direction), 0.0, 1.0);
+            onLevel += directionalLights[i].color.g * clamp(dot(nonPerturbedNormal, directionalLights[i].direction), 0.0, 1.0);
+          }
+          #pragma unroll_loop_end
+          reflectedLight.directDiffuse *= clamp(mix(1.0, onLevel / onWaves, 0.75), 0.4, 2.5);
+        #endif
+      `)
       // Far off it is the map's own water (map-water): mixed in as light that
       // leaves the surface, so neither sun nor sky tints it away from the paint.
       f = replaceChunk(f, 'opaque_fragment', /* glsl */ `
         float settled = uMapWaterMode < 0.5 ? 0.0
           : smoothstep(${WATER_SETTLES_M[0].toFixed(1)}, ${WATER_SETTLES_M[1].toFixed(1)}, length(vViewPosition));
         if (uMapWaterMode > 1.5) diffuseColor.a *= 1.0 - settled;
-        else outgoingLight = mix(outgoingLight, uMapWater, settled);
+        else {
+          // The shore and its foam stay; and inside the field so does some of the sky.
+          vec3 paint = mix(uMapWater * w.shade, vec3(min(1.0, 1.35 * dot(uMapWater, vec3(0.2126, 0.7152, 0.0722)))), w.foam * 0.85);
+          // Looking down one sees into it, along it the sky: with the waves' own normal, so
+          // their faces still show where the light no longer picks them out one by one.
+          float along = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 3.0);
+          vec3 into = mix(vec3(1.0), mix(vec3(0.76, 0.86, 0.92), vec3(1.05), along), fieldAt().inner);
+          paint *= into;
+          #ifdef USE_FOG
+            // Far off and low, water is the colour of the air over it.
+            paint = mix(paint, fogColor * 0.92, 0.42 * along * fieldAt().inner);
+          #endif
+          // The same up close: lit by the whole sky a river was one pale sheet from the bridge.
+          outgoingLight *= mix(into * w.shade, vec3(1.0), w.foam);
+          // Never brighter than a pale sky: a spark that size is a whole wave face.
+          vec3 lit = min(outgoingLight, paint * 2.2 + 0.05);
+          outgoingLight = mix(outgoingLight, mix(paint, lit, 0.30 * fieldAt().near), settled);
+        }
         #include <opaque_fragment>
       `)
     } else {
       f = replaceChunk(f, 'map_fragment', /* glsl */ `
+        vec2 laidAt = vSurf;
+        ${kind === 'asphalt' ? /* glsl */ `
+        // A rail or the side of a slab stands up: read by the plan alone its grain ran down
+        // it in streaks. There the height is the second axis. (Kerbs already carry their own.)
+        vec3 across = cross(dFdx(vCityW), dFdy(vCityW));
+        across /= max(length(across), 1e-9);
+        if (abs(across.y) < 0.5 && (vRough < 0.335 || vRough > 0.365)) laidAt += across.xz * vCityW.y;` : ''}
         Surface surf = ${SURFACE_FN[kind]}(
-          ${kind === 'grass' ? 'uDetail, uShrub,' : 'uDetail,'} vSurf, vRough,
+          ${kind === 'grass' ? 'uDetail, uShrub,' : 'uDetail,'} laidAt, vRough,
           #ifdef USE_COLOR
             vColor.rgb
           #else
             vec3(0.5)
           #endif
         );
+        ${kind === 'sand' ? 'beach(surf, vSurf, vRough, uTime);' : ''}
         diffuseColor.rgb = surf.albedo;
         diffuseColor.a = uOpacity;
       `)
@@ -695,6 +754,21 @@ export function createSurfaceMaterial(
         'float roughnessFactor = clamp(surf.roughness, 0.05, 1.0);')
       f = replaceChunk(f, 'normal_fragment_maps',
         'normal = normalize(normal - surf.grad.x * vTanX - surf.grad.y * vTanY);')
+      // Between walls less of the sky is seen (city-openness). The sun is not touched.
+      f = replaceChunk(f, 'aomap_fragment', /* glsl */ `
+        #include <aomap_fragment>
+        {
+          float seen = cityOpen(vCityW).x;
+          reflectedLight.indirectDiffuse *= seen;
+          reflectedLight.indirectSpecular *= seen;
+        }
+      `)
+      // On what faces up only: the underside of a deck has no lamp over it.
+      if (kind === 'asphalt') f = replaceChunk(f, 'emissivemap_fragment', /* glsl */ `
+        #include <emissivemap_fragment>
+        // By day the lamps are off, and so is the sum of them.
+        if (uStreetGlow.r > 0.0) totalEmissiveRadiance += ${STREET_GLOW_GLSL.replace('ALBEDO', 'surf.albedo')} * clamp(dot(normal, cross(vTanX, vTanY)), 0.0, 1.0) * lampPools(vCityW.xz);
+      `)
     }
 
     shader.fragmentShader = f
@@ -769,7 +843,7 @@ export function createFoliageMaterial(opts: FoliageOptions): THREE.MeshStandardM
         // "crown widths" rather than metres. Soft, painterly masses: few
         // octaves, wide contrast, no speckle.
         float masses = fbm(vObj.xy * 4.0 + vObj.z * 2.3, 2);
-        float shade = 0.82 + 0.34 * masses;
+        float shade = 0.64 + 0.32 * masses;
         float up = clamp(vObj.z, 0.0, 1.0);
         // Sunlit tops warm toward yellow-green, the skirt cools toward teal:
         // the colour, not only the value, turns with the form.

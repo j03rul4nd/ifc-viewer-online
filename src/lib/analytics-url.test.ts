@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { sanitizeAnalyticsUrl } from './analytics-url'
+import { cleanRequestData, dropShareIds, sanitizeAnalyticsUrl, URL_PROPERTIES } from './analytics-url'
 
 describe('sanitizeAnalyticsUrl', () => {
   it("keeps which features a link used, never another site's file or a packed scene", () => {
@@ -11,8 +11,42 @@ describe('sanitizeAnalyticsUrl', () => {
     expect(sanitizeAnalyticsUrl('https://www.ifcvieweronline.eu/r#report=abc&lang=es')).toBe('https://www.ifcvieweronline.eu/r#report&lang')
   })
 
+  it('keeps the campaign of a link, never the id of a shared deliverable', () => {
+    const id = 'AbCdEfGhIjKlMnOpQrSt_-'
+    expect(sanitizeAnalyticsUrl(`https://www.ifcvieweronline.eu/?frag=${id}`)).toBe('https://www.ifcvieweronline.eu/?frag')
+    expect(sanitizeAnalyticsUrl(`https://www.ifcvieweronline.eu/?ref=rr-${id}`)).toBe('https://www.ifcvieweronline.eu/?ref')
+    expect(sanitizeAnalyticsUrl('https://www.ifcvieweronline.eu/?ref=rr-0123456789abcdef&tour=revision'))
+      .toBe('https://www.ifcvieweronline.eu/?ref=rr-0123456789abcdef&tour=revision')
+  })
+
+  it('drops the id of a share from any text, encoded or not, and from keys', () => {
+    const id = 'AbCdEfGhIjKlMnOpQrSt_-'
+    const enc = encodeURIComponent
+    for (const path of [`/s/${id}`, `/?frag=${id}`, `/?ref=rr-${id}`, `/i/rr-${id}`]) {
+      const url = `https://www.ifcvieweronline.eu${path}`
+      for (const text of [url, enc(url), enc(enc(url)), `https://a.test/?u=${enc(url)}&x=1`, enc(url).replace(/-/g, '%2D').replace(/_/g, '%5F')]) {
+        expect(dropShareIds(text), text).not.toMatch(/AbCdEfGh/)
+        expect(JSON.stringify(dropShareIds({ [text]: [{ x: 1 }] })), text).not.toMatch(/AbCdEfGh/)
+      }
+    }
+    expect(dropShareIds({ [`/s/${id}`]: [1], '/s/': [2] })).toEqual({ '/s/': [1, 2] })
+    // What is not an id of a share stays.
+    for (const text of ['rr-0123456789abcdef', `err-${id}`, `/models/${id}`, 'https://x.test/s/short']) expect(dropShareIds(text)).toBe(text)
+  })
+
+  it('cleans the addresses of a request at any depth and nothing else', () => {
+    const at = new Date(0)
+    expect(cleanRequestData({ token: 't', at, n: null, person_properties: { $initial_current_url: 'https://a.test/?model=x.ifc#scene=abc', $initial_referrer: '$direct', plan: 'a=b' } }))
+      .toEqual({ token: 't', at, n: null, person_properties: { $initial_current_url: 'https://a.test/?model#scene', $initial_referrer: '$direct', plan: 'a=b' } })
+  })
+
+  it('covers the page a session started on, which goes with every event', () => {
+    expect(URL_PROPERTIES).toEqual(expect.arrayContaining(['$session_entry_url', '$session_entry_referrer']))
+  })
+
   it('leaves a plain page alone and refuses what is not a URL', () => {
     expect(sanitizeAnalyticsUrl('https://www.ifcvieweronline.eu/blog/ifc-validation')).toBe('https://www.ifcvieweronline.eu/blog/ifc-validation')
     expect(sanitizeAnalyticsUrl('not a url')).toBe('')
+    expect(sanitizeAnalyticsUrl('$direct')).toBe('$direct')
   })
 })

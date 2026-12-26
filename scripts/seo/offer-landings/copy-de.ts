@@ -101,10 +101,10 @@ export const copy: LangCopy = {
         h2: 'Ein Preis, alle Projekte',
         rows: [
           ['Project', '{{price.project.monthly}} / Monat ({{price.project.perMonthYearly}} bei jährlicher Abrechnung)', '5 Plätze, unbegrenzte Lieferantenlinks (Lieferanten sind keine Plätze), unbegrenzte Prüfungen im Browser, Projekthistorie und geteilte Berichte'],
-          ['Gründerangebot', '−30 % für 12 Monate', 'Für die ersten 10 Projekte, gegen eine veröffentlichte Fallstudie und ein 30-minütiges Interview nach drei Monaten'],
+          'founder',
           ['Lieferanten', '0 €', 'Sie prüfen im Browser ohne Konto. Genau darum geht es.'],
         ],
-        after: 'Heute wird nichts berechnet: Der Early Access ist während der Pilotphase kostenlos. Preise zzgl. MwSt. Alle Pläne unter [Preise](pricing).',
+        after: 'Heute wird nichts berechnet: Der Early Access ist während der Pilotphase kostenlos. Preise inkl. MwSt. Alle Pläne unter [Preise](pricing).',
       },
       objections: {
         label: 'Einwände',
@@ -198,7 +198,7 @@ export const copy: LangCopy = {
           ['5er-Paket', '{{price.report.pack5}}', 'Fünf Berichte, einlösbar innerhalb von 12 Monaten'],
           ['Pro', '{{price.pro.monthly}} / Monat ({{price.pro.perMonthYearly}} bei jährlicher Abrechnung)', 'Wenn Sie jede Woche liefern: gespeicherte Projekte, Berichte mit eigenem Branding und große Dateien'],
         ],
-        after: 'Heute wird nichts berechnet: Der gehostete Bericht ist im Early Access. Preise zzgl. MwSt. Alle Pläne unter [Preise](pricing).',
+        after: 'Heute wird nichts berechnet: Der gehostete Bericht ist im Early Access. Preise inkl. MwSt. Alle Pläne unter [Preise](pricing).',
       },
       objections: {
         label: 'Einwände',

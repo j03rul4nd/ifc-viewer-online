@@ -76,7 +76,7 @@
   <!-- pricing:start (scripts/seo/generate-pricing-pages.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/pricing/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -93,7 +93,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/precios/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -110,7 +110,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/preise/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -127,7 +127,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/tarifs/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -144,7 +144,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/precos/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -161,7 +161,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/prezzi/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -178,7 +178,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/preus/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -195,7 +195,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/pricing/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -212,7 +212,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/pricing/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -229,7 +229,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/pricing/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -248,7 +248,7 @@
   <!-- plan-detail:start (scripts/seo/generate-plan-pages.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/pricing/report/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -265,7 +265,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/precios/report/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -282,7 +282,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/preise/report/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -299,7 +299,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/tarifs/report/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -316,7 +316,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/precos/report/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -333,7 +333,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/prezzi/report/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -350,7 +350,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/preus/report/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -367,7 +367,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/pricing/report/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -384,7 +384,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/pricing/report/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -401,7 +401,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/pricing/report/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -418,7 +418,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pricing/pro/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -435,7 +435,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/precios/pro/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -452,7 +452,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/preise/pro/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -469,7 +469,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/tarifs/pro/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -486,7 +486,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/precos/pro/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -503,7 +503,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/prezzi/pro/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -520,7 +520,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/preus/pro/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -537,7 +537,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/pricing/pro/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -554,7 +554,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/pricing/pro/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -571,7 +571,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/pricing/pro/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -588,7 +588,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pricing/project/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -605,7 +605,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/precios/project/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -622,7 +622,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/preise/project/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -639,7 +639,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/tarifs/project/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -656,7 +656,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/precos/project/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -673,7 +673,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/prezzi/project/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -690,7 +690,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/preus/project/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -707,7 +707,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/pricing/project/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -724,7 +724,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/pricing/project/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -741,7 +741,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/pricing/project/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -2247,7 +2247,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ifc-viewer-examples/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -2261,12 +2261,12 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-model.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-solar-facade-analysis.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-in-city.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-duplex-house.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-japanese-temple.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/office-it-digital-twin-ifc.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-hotel-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-steel-hall.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-apartment-building.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-residential-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-japanese-temple.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-park-pavilion.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/digital-twin-examples/</loc>
@@ -2353,7 +2353,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/ejemplos-visor-ifc/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -2367,12 +2367,12 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-model.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-solar-facade-analysis.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-in-city.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-duplex-house.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-japanese-temple.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/office-it-digital-twin-ifc.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-hotel-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-steel-hall.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-apartment-building.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-residential-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-japanese-temple.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-park-pavilion.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/ejemplos-gemelo-digital/</loc>
@@ -2459,7 +2459,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/ifc-viewer-beispiele/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -2473,12 +2473,12 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-model.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-solar-facade-analysis.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-in-city.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-duplex-house.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-japanese-temple.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/office-it-digital-twin-ifc.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-hotel-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-steel-hall.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-apartment-building.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-residential-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-japanese-temple.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-park-pavilion.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/digitaler-zwilling-beispiele/</loc>
@@ -2565,7 +2565,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/exemples-visionneuse-ifc/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -2579,12 +2579,12 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-model.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-solar-facade-analysis.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-in-city.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-duplex-house.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-japanese-temple.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/office-it-digital-twin-ifc.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-hotel-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-steel-hall.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-apartment-building.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-residential-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-japanese-temple.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-park-pavilion.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/exemples-jumeau-numerique/</loc>
@@ -2671,7 +2671,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/exemplos-visualizador-ifc/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -2685,12 +2685,12 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-model.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-solar-facade-analysis.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-in-city.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-duplex-house.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-japanese-temple.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/office-it-digital-twin-ifc.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-hotel-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-steel-hall.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-apartment-building.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-residential-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-japanese-temple.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-park-pavilion.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/exemplos-gemeo-digital/</loc>
@@ -2777,7 +2777,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/esempi-visualizzatore-ifc/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -2791,12 +2791,12 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-model.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-solar-facade-analysis.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-in-city.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-duplex-house.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-japanese-temple.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/office-it-digital-twin-ifc.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-hotel-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-steel-hall.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-apartment-building.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-residential-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-japanese-temple.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-park-pavilion.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/esempi-gemello-digitale/</loc>
@@ -2883,7 +2883,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/exemples-visor-ifc/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -2897,12 +2897,12 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-model.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-solar-facade-analysis.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-in-city.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-duplex-house.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-japanese-temple.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/office-it-digital-twin-ifc.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-hotel-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-steel-hall.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-apartment-building.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-residential-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-japanese-temple.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-park-pavilion.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/exemples-besso-digital/</loc>
@@ -2989,7 +2989,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/ifc-viewer-examples/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -3003,12 +3003,12 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-model.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-solar-facade-analysis.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-in-city.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-duplex-house.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-japanese-temple.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/office-it-digital-twin-ifc.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-hotel-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-steel-hall.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-apartment-building.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-residential-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-japanese-temple.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-park-pavilion.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/digital-twin-examples/</loc>
@@ -3095,7 +3095,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/ifc-viewer-examples/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -3109,12 +3109,12 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-model.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-solar-facade-analysis.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-in-city.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-duplex-house.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-japanese-temple.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/office-it-digital-twin-ifc.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-hotel-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-steel-hall.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-apartment-building.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-residential-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-japanese-temple.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-park-pavilion.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/digital-twin-examples/</loc>
@@ -3201,7 +3201,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/ifc-viewer-examples/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -3215,12 +3215,12 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-viewer-examples/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-model.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-solar-facade-analysis.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-in-city.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-duplex-house.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-japanese-temple.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/office-it-digital-twin-ifc.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-hotel-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-steel-hall.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-apartment-building.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-residential-tower.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-japanese-temple.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-example-park-pavilion.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/digital-twin-examples/</loc>
@@ -3251,7 +3251,7 @@
   <!-- tool-landings:start (scripts/seo/generate-tool-landings.mjs) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/ifc-editor/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3270,7 +3270,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/editor-ifc-online/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3289,7 +3289,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/ifc-editor-online/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3308,7 +3308,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/editeur-ifc-en-ligne/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3327,7 +3327,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/editor-ifc-online/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3346,7 +3346,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/editor-ifc-online/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3365,7 +3365,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/editor-ifc-en-linia/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3384,7 +3384,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/ifc-editor-online/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3403,7 +3403,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/ifc-editor-online/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3422,7 +3422,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/ifc-editor-online/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3441,7 +3441,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ifc-classification-checker/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3456,11 +3456,11 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-classification-checker-elements-without-classification.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/bim-property-set-validation-missing-psets.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-classification-ids-check-furniture-without-code.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/comprobar-clasificacion-ifc/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3475,11 +3475,11 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/comprobar-clasificacion-ifc-elementos-sin-clasificar.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/validacion-conjuntos-propiedades-bim.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/clasificacion-ifc-ids-mobiliario-sin-codigo.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/ifc-klassifikation-pruefen/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3494,11 +3494,11 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-klassifikation-pruefen-elemente-ohne-klassifikation.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/bim-eigenschaftssaetze-pruefen.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-klassifikation-ids-pruefung-moebel-ohne-code.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/verifier-classification-ifc/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3513,11 +3513,11 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/verifier-classification-ifc-elements-non-classes.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/validation-jeux-de-proprietes-bim.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/classification-ifc-ids-mobilier-sans-code.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/verificar-classificacao-ifc/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3532,11 +3532,11 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/verificar-classificacao-ifc-elementos-sem-classificacao.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/validacao-conjuntos-propriedades-bim.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/classificacao-ifc-ids-mobiliario-sem-codigo.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/verifica-classificazione-ifc/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3551,11 +3551,11 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/verifica-classificazione-ifc-elementi-non-classificati.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/validazione-set-di-proprieta-bim.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/classificazione-ifc-ids-arredi-senza-codice.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/comprovar-classificacio-ifc/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3570,11 +3570,11 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/comprovar-classificacio-ifc-elements-sense-classificar.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/validacio-conjunts-propietats-bim.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/classificacio-ifc-ids-mobiliari-sense-codi.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/ifc-classification-checker/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3589,11 +3589,11 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-classification-checker-zh-unclassified.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/bim-property-set-validation-zh.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-classification-ids-zh-furniture-without-code.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/ifc-classification-checker/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3608,11 +3608,11 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-classification-checker-ja-unclassified.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/bim-property-set-validation-ja.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-classification-ids-ja-furniture-without-code.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/ifc-classification-checker/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3627,7 +3627,7 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-classification-checker-th-unclassified.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/bim-property-set-validation-th.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-classification-ids-th-furniture-without-code.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ifc-health-check/</loc>
@@ -4579,8 +4579,6 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
   </url>
   <!-- terrain-landing:end -->
-  <!-- offer-landings:start (scripts/seo/generate-offer-landings.ts) -->
-  <!-- offer-landings:end -->
   <!-- organic-pages:start (scripts/seo/generate-organic-pages.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/ifc-sample-files/</loc>
@@ -5674,7 +5672,7 @@
   <!-- videos-page:start (scripts/seo/generate-videos-page.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/videos/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -5691,7 +5689,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/videos/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -5708,7 +5706,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/videos/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -5725,7 +5723,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/videos/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -5742,7 +5740,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/videos/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -5759,7 +5757,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/video/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -5776,7 +5774,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/videos/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -5793,7 +5791,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/videos/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -5810,7 +5808,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/videos/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -5827,7 +5825,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/videos/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />

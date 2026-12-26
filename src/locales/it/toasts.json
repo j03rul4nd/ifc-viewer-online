@@ -52,6 +52,10 @@
     "undone": "Annullato: {{description}}",
     "redone": "Ripristinato: {{description}}"
   },
+  "isolate": {
+    "noShape": "Niente da isolare: né l'elemento né ciò che contiene hanno una forma 3D in questo file.",
+    "modelHidden": "Il modello a cui appartiene è nascosto. Mostra prima quel modello, poi isola."
+  },
   "tree": {
     "notInTree": "Questo elemento non è nell'albero spaziale, e nemmeno nulla sopra di esso.",
     "revealedHost": "Non è nell'albero da solo. Mostrato ciò di cui fa parte: «{{name}}»."
@@ -62,6 +66,8 @@
   "viewer": {
     "gpuLost": "La vista 3D ha perso la memoria grafica. Ricarica per ripristinarla.",
     "lightMode": "La pagina si è chiusa all'apertura di un modello, quindi ora funziona in modalità leggera. Su un computer vedrai più dettagli.",
+    "mapHeld": "La pagina si è chiusa con la mappa 3D aperta, quindi questa volta parte senza mappa.",
+    "mapShow": "Mostra la mappa",
     "reload": "Ricarica"
   },
   "requirements": {

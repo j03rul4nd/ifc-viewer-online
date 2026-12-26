@@ -28,7 +28,7 @@ const en: LangPack = {
       ],
       image: { file: 'delivery-control-report-verified.jpg', alt: 'Delivery report checked against a requirements package', caption: 'What the subcontractor sends you back. Real capture, not a mock-up.' },
       close: [
-        'The model never leaves their computer. Nobody uploads anything, so there is no IT conversation to have.',
+        'The check runs on their computer and does not upload the model, so there is no IT conversation to have.',
         'What is not built yet is the hosted side: one reception link for every delivery, history per project, a notice when a new version arrives. That is in early access and not on sale. I will write once when it opens.',
       ],
       ps: 'P.S. Which deliveries keep arriving wrong, and from whom? I am deciding what to build next from the answers.',
@@ -92,7 +92,7 @@ const en: LangPack = {
       ],
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score with an issue highlighted on the model', caption: 'Click an issue and it lights up on the model. Real capture.' },
       close: [
-        'The score comes from 45 rules that run in your browser. The file is never uploaded.',
+        'The score comes from 45 rules that run in your browser. The check does not upload the file.',
         'The paid report adds a signed document for the client, checks against your own requirement set and a history per delivery. It is in early access and not on sale. I will write once when it opens.',
       ],
       ps: 'P.S. Who are you checking models for: a client, a BEP, your own QA? It changes which rules matter.',
@@ -112,8 +112,8 @@ const en: LangPack = {
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Summary table with four IFC files, their Health Score, IDS and file-name results and accept or reject buttons', caption: 'Four submissions against one package: one meets it, two fail the IDS, one fails the file name.' },
       close: [
-        'The plan adds the hosted project: a shared link, version history and 5 seats, at {{price.project.monthly}} a month ({{price.project.perMonthYearly}} a month on the annual plan). The first 10 customers get 30 % off for 12 months.',
-        'It is in early access and not on sale. I will write once when it opens, with those terms.',
+        'The plan adds the hosted project: a shared link, version history and 5 seats, at {{price.project.monthly}} a month ({{price.project.perMonthYearly}} a month on the annual plan).[[founder: {{founder}}]]',
+        'It is in early access and not on sale. I will write once when it opens[[founder:, with those terms]].',
       ],
       ps: 'P.S. How many subcontractors send you models on a typical project? That number decides if this is worth it for you.',
     },
@@ -132,8 +132,8 @@ const en: LangPack = {
       ],
       image: { file: 'clash-detection-coordination-report.jpg', alt: 'Coordination report exported from the viewer', caption: 'A coordination report, exported in one click.' },
       close: [
-        'All of it runs in your browser. Your files are never uploaded.',
-        'Pro is in early access and not on sale. I will write once when it opens, with the founder terms.',
+        'All of it runs in your browser. Your files are not uploaded unless you choose to.',
+        'Pro is in early access and not on sale. I will write once when it opens[[founder:, with the founder terms]].',
       ],
       ps: 'P.S. What would make you pay for this tomorrow? One sentence is enough.',
     },
@@ -143,7 +143,7 @@ const en: LangPack = {
       open: [
         'Thanks for signing in and reserving Pro. You are one of the first, and I mean that literally.',
         'Let me be straight about what the account does today, because most welcome emails are not.',
-        'It keeps what you choose to keep: rule profiles and certificates. And each project now has its Health Score history in your account, so it follows you to any device. Your files are never uploaded; only the scores are.',
+        'It keeps what you choose to keep: rule profiles and certificates. And each project now has its Health Score history in your account, so it follows you to any device. The history keeps only the scores; your files are not uploaded unless you choose to.',
       ],
       photo: { file: 'joel-kibune.jpg', caption: 'Kibune, Kyoto, January 2025. Some climbs are better done slowly.' },
       stepsTitle: 'Where I would start:',
@@ -154,8 +154,8 @@ const en: LangPack = {
       ],
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'An IFC open in the viewer with its Health Score', caption: 'Your first score is not good or bad. It is the line you improve from.' },
       close: [
-        'Everything above runs in your browser. Your files are never uploaded.',
-        'Pro is reserved for you; payments are not open. I will write once when they are, with the founder terms. Nothing else until then.',
+        'Everything above runs in your browser. Your files are not uploaded unless you choose to.',
+        'Pro is reserved for you; payments are not open. I will write once when they are[[founder:, with the founder terms]]. Nothing else until then.',
       ],
       ps: 'P.S. What do you check models for? Reply with one line and I will tell you what I would set up first.',
     },
@@ -168,13 +168,13 @@ const en: LangPack = {
       ],
       stepsTitle: 'Two minutes:',
       steps: [
-        { lead: 'Open your IFC.', text: 'Any size your laptop can handle.', link: { label: 'Open the viewer', path: '/' } },
+        { lead: 'Open your IFC.', text: 'Files up to 1.5 GB.', link: { label: 'Open the viewer', path: '/' } },
         { lead: 'Read the list, not the number.', text: 'Which rules fail, and on how many elements.' },
         { lead: 'Take it with you.', text: 'Export the report, or the issues as BCF.' },
       ],
       image: { file: 'ifc-validation-errors-list-fix-guide.jpg', alt: 'List of IFC validation issues with how to fix each one', caption: 'Every issue comes with how to fix it in your authoring tool.' },
       close: [
-        'All of it runs in your browser. Your files are never uploaded.',
+        'All of it runs in your browser. Your files are not uploaded unless you choose to.',
         'I will write once when what you asked for is ready.',
       ],
       ps: 'P.S. What were you hoping to do with your model? The honest answer helps me more than you think.',
@@ -186,7 +186,7 @@ const en: LangPack = {
         'Thanks for signing in. I am Joel, the person who builds this.',
         'Let me be straight about what the account does today.',
         'It keeps the Health Score history of each project, and that history follows you to any device. Rule profiles and certificates too.',
-        'Your files are never uploaded; only the scores are. Models still open in your browser.',
+        'The history keeps only the scores; your files are not uploaded unless you choose to. Models still open in your browser.',
       ],
       stepsTitle: 'Where I would start:',
       steps: [
@@ -218,7 +218,7 @@ const en: LangPack = {
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score with an issue highlighted on the model', caption: 'Click an issue and it lights up on the model. Real capture.' },
       close: [
         'Run it again after the fixes and compare the two scores. That difference is what you can show a client.',
-        'The file never left your computer, and it will not on the second run either.',
+        'The check does not upload the file, and the second run will not either.',
       ],
       ps: 'P.S. Which rule failed on most elements? Tell me, and I will tell you how I would fix it in your tool.',
     },
@@ -259,7 +259,7 @@ const en: LangPack = {
       image: { file: 'ifc-validation-errors-how-to-fix-per-tool.jpg', alt: 'An IFC validation issue with the fix for each authoring tool', caption: 'The fix, written for the tool the model came from.' },
       close: [
         'Then export again and run the check, so you see what moved.',
-        'All of it runs in your browser. The file is never uploaded.',
+        'All of it runs in your browser. The check does not upload the file.',
       ],
       ps: 'P.S. Which rule had the most elements? Reply with its name and your tool, and I will look at it.',
     },
@@ -305,7 +305,7 @@ const en: LangPack = {
     },
     payments_open: {
       subject: 'Paid plans are open',
-      pre: 'The prices, the founder terms, and nothing you have to do.',
+      pre: 'The prices,[[founder: the founder terms,]] and nothing you have to do.',
       open: [
         'Some time ago you asked me to write when paid plans opened. They are open now.',
         'This is the one email I promised. No sequence follows it.',
@@ -313,8 +313,8 @@ const en: LangPack = {
       stepsTitle: 'What is on the table:',
       steps: [
         { lead: 'Pro, {{price.pro.monthly}} a month.', text: 'For one person. Or {{price.pro.yearly}} a year, which is {{price.pro.perMonthYearly}} a month.' },
-        { lead: 'Project, {{price.project.monthly}} a month.', text: 'For your whole company: all projects and 5 seats included, subcontractors free. {{price.project.perMonthYearly}} a month on the annual plan.' },
-        { lead: 'Founder terms.', text: 'The first 10 customers on Project or Organization get 30 % off for 12 months.', link: { label: 'See the plans', path: '@pricing' } },
+        { lead: 'Project, {{price.project.monthly}} a month.', text: 'For your whole company: all projects and 5 seats included, subcontractors free. {{price.project.perMonthYearly}} a month on the annual plan.', link: { label: 'See the plans', path: '@pricing' } },
+        { founder: true, lead: 'Founder terms.', text: '{{founder}}' },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Summary table with four IFC files, their Health Score, IDS and file-name results and accept or reject buttons', caption: 'Four submissions against one package: one meets it, two fail the IDS, one fails the file name.' },
       close: [

@@ -22,6 +22,7 @@
 //
 // PURE: polygons and features in, a predicate out. No scene, no THREE materials.
 
+import { ringTester } from './pond-carve'
 import * as THREE from 'three'
 import type { FeatureKind, OsmFeature, LatLonPoint } from './osm-features'
 
@@ -34,6 +35,10 @@ import type { FeatureKind, OsmFeature, LatLonPoint } from './osm-features'
  * inside the model's own plan.
  */
 export type FacilityKind = 'building' | 'bridge' | 'road' | 'railway' | 'tunnel' | 'unknown'
+  // Buildings to IFC, and different things to a city (model-kind).
+  | 'station' | 'metro-entrance' | 'car-park' | 'mall' | 'underground' | 'ski-station'
+
+const BUILDING_POLICY: SuppressionPolicy = { building: true, tree: true, signal: true, furniture: true, barrier: true }
 
 /** A model's plan outline in the normalized planar frame, as a closed polygon. */
 export interface ModelFootprint {
@@ -52,6 +57,46 @@ export interface ModelFootprint {
    * See `DWARFED_SHARE`.
    */
   riseM?: number
+  /**
+   * What part of the model this outline is of (model-ground). A plan is not a
+   * volume: what stands over the street replaces buildings, what IS the street
+   * replaces what stands on it, and what lies under it replaces neither. Omitted
+   * when the model's geometry could not be read: the outline then speaks for all.
+   */
+  level?: ModelLevel
+  /** Under the ground this model is a station or a hall: it holds tracks and ways down, not the road tunnel beside it. */
+  noRoads?: boolean
+  /** Which model, for whoever has to say why something went. */
+  modelId?: string
+  /** Where the model comes up to the street, for the mapped mouth it replaces. */
+  mouths?: ReadonlyArray<{ x: number; y: number }>
+  /** How near a mapped mouth has to be to one of them to be the same one. */
+  mouthReachN?: number
+}
+
+export type ModelLevel = 'above' | 'street' | 'below'
+
+/** Why a mapped thing is not drawn: what the user is told, and can overrule. */
+export type SuppressionReason =
+  /** The model is this building, or what stands in its place. */
+  | 'same'
+  /** It stands where the model has its own floor, walls or an opening. */
+  | 'inside'
+  /** It is a way down that the model has too. */
+  | 'mouth'
+  /** It is the tunnel, bridge or track that the model is. */
+  | 'infrastructure'
+export interface Suppressed { why: SuppressionReason; modelId?: string }
+
+/** Mapped mouths of stations and underpasses: nobody places them better than some metres. */
+export const MOUTH_REACH_M = 9
+
+/** Which part of a model a mapped thing can clash with. */
+function clashesAt(feature: OsmFeature): (level: ModelLevel) => boolean {
+  if (feature.kind === 'building') return (l) => l === 'above'
+  const v = feature.vertical
+  if (v?.structure === 'tunnel' || (v && v.layer < 0)) return (l) => l === 'below'
+  return (l) => l !== 'below'
 }
 
 /**
@@ -80,12 +125,18 @@ export type SuppressionPolicy = Partial<Record<FeatureKind, boolean>>
  * way but leaves the buildings alone.
  */
 export const DEFAULT_POLICY: Record<FacilityKind, SuppressionPolicy> = {
-  building: { building: true, tree: true, signal: true, furniture: true, barrier: true },
+  building: BUILDING_POLICY,
+  station: BUILDING_POLICY,
+  'metro-entrance': BUILDING_POLICY,
+  'car-park': BUILDING_POLICY,
+  mall: BUILDING_POLICY,
+  underground: BUILDING_POLICY,
+  'ski-station': BUILDING_POLICY,
   bridge:   { bridge: true, road: true, rail: true, tree: true, signal: true, furniture: true },
   tunnel:   { bridge: true, road: true, rail: true },
   road:     { road: true, bridge: true, tree: true, signal: true, furniture: true },
   railway:  { rail: true, bridge: true, tree: true, signal: true, furniture: true },
-  unknown:  { building: true, tree: true, signal: true, furniture: true, barrier: true },
+  unknown:  BUILDING_POLICY,
 }
 
 /** Default skirt beyond the model outline, metres. */
@@ -403,13 +454,20 @@ function boxOf(
  * Returns a predicate that answers "draw this?". With no footprints it is a
  * constant `true`, so the flat-map and no-model paths pay nothing.
  */
-export function createSuppressor(
+export function createSuppressor(...args: Parameters<typeof explainSuppression>): (feature: OsmFeature) => boolean {
+  const why = explainSuppression(...args)
+  return (feature) => why(feature) === null
+}
+
+/** The same test with its reason: null draws the feature, anything else says why not. */
+export function explainSuppression(
   footprints: ReadonlyArray<ModelFootprint>,
   project: (p: LatLonPoint) => { x: number; y: number },
   overrides?: SuppressionPolicy,
-): (feature: OsmFeature) => boolean {
+): (feature: OsmFeature) => Suppressed | null {
   const active = footprints.filter((f) => f.polygon.length >= 3)
-  if (active.length === 0) return () => true
+  const mouths = footprints.filter((f) => f.mouths?.length)
+  if (active.length === 0 && mouths.length === 0) return () => null
 
   // Pre-expand once, and pre-compute a bounding box per footprint: the vast
   // majority of features in a 1.4 km box are nowhere near the model, and a box
@@ -427,6 +485,8 @@ export function createSuppressor(
     const centre = polygonCentre(poly)
     return {
       poly, minX, minY, maxX, maxY,
+      // A long model's plan has thousands of corners: walked whole for every vertex, it held the page 16 s.
+      holds: ringTester(poly),
       area: polygonArea(poly),
       centre,
       // The clip window for the overlap test, hulled once and held about the
@@ -434,21 +494,41 @@ export function createSuppressor(
       hullLocal: convexHull(poly.map((p) => ({ x: p.x - centre.x, y: p.y - centre.y }))),
       policy: { ...DEFAULT_POLICY[f.kind], ...overrides },
       riseM: f.riseM,
+      level: f.level,
+      noRoads: f.noRoads,
+      modelId: f.modelId,
+      infrastructure: DEFAULT_POLICY[f.kind] !== BUILDING_POLICY,
     }
   })
 
-  return (feature: OsmFeature): boolean => {
+  return (feature: OsmFeature): Suppressed | null => {
+    const access = feature.style?.access
+    if (access) {
+      // A way down is one thing whoever drew it: by its head, its foot or its node.
+      const at = [feature.point, access.head, access.foot].filter((p) => p !== undefined).map(project)
+      for (const f of mouths) {
+        // A lift is a box of its own beside the stairs: the stairs do not replace it.
+        const reach = (f.mouthReachN ?? 0) * (access.lift ? 0.25 : 1)
+        if (f.mouths!.some((m) => at.some((p) => Math.hypot(p.x - m.x, p.y - m.y) <= reach))) return { why: 'mouth', modelId: f.modelId }
+      }
+      // Its shaft would come down through the roof of the hall the model draws, unbroken there.
+      for (const f of prepared) if (f.noRoads && at.some((p) => f.holds(p.x, p.y))) return { why: 'mouth', modelId: f.modelId }
+    }
+    const clashes = clashesAt(feature)
     // Projected once, and only when it comes near a model: a district has a
     // hundred thousand ring vertices and a model can bring many outlines.
     let box: ReturnType<typeof boxOf> | null = null
     let ringN: Array<{ x: number; y: number }> | null = null
     for (const f of prepared) {
       if (!f.policy[feature.kind]) continue
+      if (f.level && !clashes(f.level)) continue
+      if (f.noRoads && feature.kind === 'road' && feature.functional !== 'pedestrian') continue
+      const same: Suppressed = { why: f.infrastructure && feature.kind !== 'building' && !feature.point ? 'infrastructure' : 'same', modelId: f.modelId }
 
       if (feature.point) {
         const p = project(feature.point)
         if (p.x < f.minX || p.x > f.maxX || p.y < f.minY || p.y > f.maxY) continue
-        if (pointInPolygon(p, f.poly)) return false
+        if (f.holds(p.x, p.y)) return { why: access ? 'mouth' : 'inside', modelId: f.modelId }
         continue
       }
 
@@ -471,28 +551,29 @@ export function createSuppressor(
         if (p.x > rMaxX) rMaxX = p.x
         if (p.y > rMaxY) rMaxY = p.y
         if (p.x < f.minX || p.x > f.maxX || p.y < f.minY || p.y > f.maxY) continue
-        if (pointInPolygon(p, f.poly)) inside++
+        if (f.holds(p.x, p.y)) inside++
       }
       // A building several times the model's height is not the model, however
       // much of it stands in the model's plan — see DWARFED_SHARE.
       const dwarfed = feature.kind === 'building' && f.riseM !== undefined
         && MEASURED_HEIGHT.has(feature.height?.source ?? '')
         && f.riseM < (feature.height.heightM - feature.height.minHeightM) * DWARFED_SHARE
-      if (!dwarfed && inside / projected.length >= COVERAGE_FRACTION) return false
+      if (!dwarfed && inside / projected.length >= COVERAGE_FRACTION) return same
       // A building:PART touching the plan is a piece of the structure the model
       // replaces. The Oriental Pearl is mapped as some sixty parts and no
       // outline; the ones at the feet of its raking legs only straddle the
       // model's edge, and left standing they drew a grey second tower round it.
-      if (!dwarfed && feature.isBuildingPart && inside > 0) return false
+      if (!dwarfed && feature.isBuildingPart && inside > 0) return same
 
       // A footprint we ADDED from a non-OSM feed (Catastro-only `wcat-`,
       // Overture `wovt-`) is never a district that merely holds the model: any
       // overlap means it is the model's plot drawn by someone else, so the IFC
       // replaces it whatever its size. Measured: a 196-vertex Catastro port
       // shed covering the whole pier and Hotel Vela with it.
-      if (feature.kind === 'building' && isAddedFootprint(feature.id) && projected.length >= 3) {
-        if (inside > 0) return false
-        if (f.poly.some((v) => pointInPolygon(v, projected))) return false
+      // Not for a parapet or a stair hut: that is nobody's plot.
+      if (feature.kind === 'building' && isAddedFootprint(feature.id) && projected.length >= 3 && !(f.level && (f.riseM ?? 0) < 3.5)) {
+        if (inside > 0) return same
+        if (f.poly.some((v) => v.x >= rMinX && v.x <= rMaxX && v.y >= rMinY && v.y <= rMaxY && pointInPolygon(v, projected))) return same
       }
 
       // Both remaining directions need the areas, and both refuse to touch a
@@ -505,7 +586,7 @@ export function createSuppressor(
       if (f.centre.x >= rMinX && f.centre.x <= rMaxX
         && f.centre.y >= rMinY && f.centre.y <= rMaxY
         && pointInPolygon(f.centre, projected)) {
-        return false
+        return same
       }
       if (dwarfed) continue
 
@@ -516,9 +597,9 @@ export function createSuppressor(
       if (rMaxX < f.minX || rMinX > f.maxX || rMaxY < f.minY || rMinY > f.maxY) continue
       const ringLocal = projected.map((p) => ({ x: p.x - f.centre.x, y: p.y - f.centre.y }))
       const shared = overlapArea(ringLocal, f.hullLocal)
-      if (shared > 0 && shared >= Math.min(ringArea, f.area) * OVERLAP_FRACTION) return false
+      if (shared > 0 && shared >= Math.min(ringArea, f.area) * OVERLAP_FRACTION) return same
     }
-    return true
+    return null
   }
 }
 

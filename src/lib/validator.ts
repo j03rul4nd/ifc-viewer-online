@@ -22,7 +22,7 @@ import i18n from 'i18next'
 import { lacksIfc, refuseWithoutIfc } from './ifc-availability'
 import { toast } from '../stores/toastStore'
 import { createLogger }       from './logger'
-import { isMemoryConstrained } from './loading/device-profile'
+import { validatesAlone, VALIDATE_ALONE_BYTES } from './loading/device-profile'
 import { appBus }             from './event-bus'
 import { parseSpatialNodeArray } from './type-guards'
 import { parseValidationResultMsg, parseValidatorMsg } from './worker-schemas'
@@ -220,27 +220,29 @@ function getPoolWorker(slot: 0 | 1): Worker {
 // Every job closes its model, but an Emscripten heap never shrinks: a warm
 // worker keeps the peak of the largest model it ever parsed. Two of them on an
 // iPhone, next to the viewer, is how the tab gets killed. On constrained
-// devices the pool is terminated as soon as no job is in flight; elsewhere it
-// stays warm.
+// devices, and after a heavy model on any device, the pool is terminated as
+// soon as no job is in flight; elsewhere it stays warm.
 
 let jobsInFlight = 0
+let releaseWhenIdle = false
 let reapTimer: ReturnType<typeof setTimeout> | null = null
 
-function jobStarted(): void {
+function jobStarted(sizeBytes: number): void {
   jobsInFlight++
+  if (validatesAlone(sizeBytes)) releaseWhenIdle = true
   if (reapTimer !== null) { clearTimeout(reapTimer); reapTimer = null }
 }
 
 function jobEnded(): void {
   jobsInFlight = Math.max(0, jobsInFlight - 1)
-  if (jobsInFlight > 0 || !isMemoryConstrained()) return
+  if (jobsInFlight > 0 || !releaseWhenIdle) return
   if (reapTimer !== null) clearTimeout(reapTimer)
   // A tick later: a tree queued behind validation starts off the same
   // completion event and would only respawn what this just released.
   reapTimer = setTimeout(() => {
     reapTimer = null
     if (jobsInFlight === 0) {
-      log.debug('Releasing validator workers (memory-constrained device)')
+      log.debug('Releasing validator workers (constrained device or heavy model)')
       disposeValidatorWorker()
     }
   }, 0)
@@ -250,6 +252,7 @@ function jobEnded(): void {
 export function disposeValidatorWorker(): void {
   // Whatever was in flight died with its worker.
   jobsInFlight = 0
+  releaseWhenIdle = false
   for (let i = 0; i < _pool.length; i++) {
     _pool[i]?.terminate()
     _pool[i] = null
@@ -493,7 +496,7 @@ export async function buildSpatialTree(modelId?: string): Promise<void> {
   const id = `tree-${++treeRequestSeq}`
   log.debug(`Building spatial tree for "${resolvedId ?? 'active'}", id:`, id)
 
-  jobStarted()
+  jobStarted(ifcBuffer!.byteLength)
   return new Promise<void>((resolve) => {
     let ended = false
     const cleanup = (): void => {
@@ -620,9 +623,12 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
     .filter(([, v]) => v === true)
     .map(([k]) => k)
 
-  // One worker on a constrained device: a second parse is a second full
-  // WebAssembly heap of the model, and the tab has no room for it.
-  const useTwoWorkers = enabledRuleKeys.length >= 4 && !isMemoryConstrained()
+  // One worker on a constrained device or for a heavy model: a second parse is a
+  // second copy of the file and a second full WebAssembly heap.
+  const alone         = validatesAlone(ifcBuffer!.byteLength)
+  const useTwoWorkers = enabledRuleKeys.length >= 4 && !alone
+  // Opening a file of hundreds of MB is one silent step that can pass a minute.
+  const silenceMs     = ifcBuffer!.byteLength >= VALIDATE_ALONE_BYTES ? WATCHDOG_SILENCE_MS * 4 : WATCHDOG_SILENCE_MS
   const midpoint      = Math.ceil(enabledRuleKeys.length / 2)
   const subset0       = new Set(enabledRuleKeys.slice(0, midpoint))
   const subset1       = new Set(enabledRuleKeys.slice(midpoint))
@@ -651,7 +657,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
     throw appErr
   }
 
-  jobStarted()
+  jobStarted(ifcBuffer!.byteLength)
   return new Promise<void>((resolve, reject) => {
     // Through cleanup, so a cancel also counts the job as ended.
     activeReject = (err) => { cleanup(); reject(err) }
@@ -665,6 +671,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
     let w1Progress = 0
     let w0Error: WorkerError | null = null
     let clashCapped: { checkedCount: number; totalCount: number } | undefined
+    const cutRules: NonNullable<NonNullable<ValidationResult['metadata']>['cutRules']> = {}
     let unreadableTotal = 0
     let contextSummary: ContextSummaryV1 | undefined
 
@@ -719,11 +726,11 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
       settled = true
       const where = lastRuleId ? ` after ${lastRuleId}` : ''
       const message =
-        `Validation stalled${where} — no progress for ${WATCHDOG_SILENCE_MS / 1000}s. ` +
+        `Validation stalled${where} — no progress for ${silenceMs / 1000}s. ` +
         `The model may be too large or malformed for this check. Try disabling clash detection or splitting the model.`
       log.error(message)
       disposeValidatorWorker()
-      setValidationStatus('error', i18n.t('validation:runError.stalled', { seconds: WATCHDOG_SILENCE_MS / 1000 }))
+      setValidationStatus('error', i18n.t('validation:runError.stalled', { seconds: silenceMs / 1000 }))
       appBus.emit('validation:failed', { runId: id, error: message })
       cleanup()
       reject(new WorkerError('WORKER_TIMEOUT', message))
@@ -731,7 +738,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
     const resetWatchdog = (): void => {
       if (settled) return
       clearWatchdog()
-      watchdogTimer = setTimeout(onWatchdogFire, WATCHDOG_SILENCE_MS)
+      watchdogTimer = setTimeout(onWatchdogFire, silenceMs)
     }
     activeWatchdogClear = clearWatchdog
 
@@ -804,7 +811,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
         issues:    allIssues,
         stats:     { total: allIssues.length, errors, warnings, info, byRule },
         durationMs,
-        metadata:  { coverage, ...(clashCapped ? { clashCapped } : {}) },
+        metadata:  { coverage, ...(clashCapped ? { clashCapped } : {}), ...(Object.keys(cutRules).length > 0 ? { cutRules } : {}) },
         ...(contextSummary ? { contextSummary } : {}),
       }
 
@@ -902,6 +909,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
         })
         .with({ type: 'done' }, (msg) => {
           if (msg.result?.metadata?.clashCapped) clashCapped = msg.result.metadata.clashCapped
+          Object.assign(cutRules, msg.result?.metadata?.cutRules)
           // Each worker only knows what IT could not read; the user cares about
           // the model, so the counts add.
           unreadableTotal += msg.result?.unreadableEntities ?? 0
@@ -949,6 +957,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
         })
         .with({ type: 'done' }, (msg) => {
           if (msg.result?.metadata?.clashCapped) clashCapped = msg.result.metadata.clashCapped
+          Object.assign(cutRules, msg.result?.metadata?.cutRules)
           unreadableTotal += msg.result?.unreadableEntities ?? 0
           w1Done = true; tryFinalize()
         })

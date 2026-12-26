@@ -29,6 +29,7 @@ import { createGroundFrame } from './ground-frame'
 import { hashId, variate } from './feature-variation'
 import type { OsmFeature, LatLonPoint } from './osm-features'
 import type { SolvedProfile } from './vertical-network'
+import { streetBridgeZ } from './street-bridges'
 import { runToEnd, type Steps } from './steps'
 import { runSliced, type SliceOptions } from './render-scheduler'
 
@@ -185,6 +186,9 @@ function* furniturePlanSteps(
   const out: FurniturePlan[] = []
   for (const f of features) {
     if (f.kind !== 'furniture' || !f.point || !f.style.furniture) continue
+    if (f.style.furniture === 'street_access') continue // metro-entrance builds these
+    if (f.style.furniture === 'garage_door') continue // parking-entrance-mesh builds these
+    if (f.style.furniture === 'bus_stop' || f.style.furniture === 'bus_island') continue // bus-stop-mesh builds these
     yield
     const p = toLocal(f.point)
     const seed = f.id
@@ -206,7 +210,18 @@ function* furniturePlanSteps(
         const side = sideOf(p, road)
         const n = normalOf(road.seg, side)
         const off = Math.max(road.dist, road.seg.half + 0.6)
-        const at = { x: road.at.x + n.x * off, y: road.at.y + n.y * off }
+        let at = { x: road.at.x + n.x * off, y: road.at.y + n.y * off }
+        // That kerb may be no kerb: with the next carriageway alongside, the
+        // column stood in its lane. It goes on to the outer one.
+        const l = (s: Seg): number => Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y) || 1
+        const beside = (s: Seg): boolean => s.vehicular
+          && Math.abs((s.b.x - s.a.x) * n.x + (s.b.y - s.a.y) * n.y) < 0.35 * l(s)
+          && (s.feature.vertical?.structure === 'bridge') === (road.seg.feature.vertical?.structure === 'bridge')
+        if (net.within(at, 0.2, beside)) {
+          let d = off
+          while (d < off + 18 && net.within(at, 0.5, beside)) { d += 0.5; at = { x: road.at.x + n.x * d, y: road.at.y + n.y * d } }
+          if (d >= off + 18 || out.some((o) => o.slot === 'lamp-street' && Math.hypot(o.at.x - at.x, o.at.y - at.y) < 4)) continue
+        }
         out.push({ slot: 'lamp-street', at: { ...at, z: 0, yaw: Math.atan2(-n.y, -n.x), seed } })
       } else {
         const path = net.nearest(p, 10, () => true)
@@ -240,6 +255,9 @@ function* furniturePlanSteps(
       const slot: FurnitureSlot | null = kind === 'artwork' ? (f.style.artwork ?? null)
         : kind === 'playground' ? (f.style.play ?? null) : 'pergola'
       if (!slot) continue
+      // Mapped in the middle of a lane, it stands on the walkway above or in the
+      // hall below (Siam in Bangkok has both): on the asphalt it would only be wrong.
+      if (net.within(p, -0.4, (s) => s.vehicular && s.feature.vertical?.structure !== 'bridge' && s.feature.vertical?.structure !== 'tunnel')) continue
       if (tagged !== null) { out.push({ slot, at: { ...p, z: 0, yaw: tagged, seed } }); continue }
       const path = net.nearest(p, 25, (s) => !s.vehicular) ?? net.nearest(p, 40, () => true)
       const yaw = path && path.dist > 0.2
@@ -460,26 +478,53 @@ function mergeAll(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
 }
 
 const IRON: [number, number, number] = [0.17, 0.2, 0.19]
-const WOOD: [number, number, number] = [0.5, 0.34, 0.2]
-const GREY: [number, number, number] = [0.45, 0.46, 0.47]
+const WOOD: [number, number, number] = [0.31, 0.175, 0.09]
+const GREY: [number, number, number] = [0.27, 0.28, 0.29]
+const LAMP: [number, number, number] = [0.33, 0.35, 0.36]
 const GLOW: [number, number, number] = [0.95, 0.88, 0.7]
-const STONE: [number, number, number] = [0.66, 0.62, 0.55]
-const MARBLE: [number, number, number] = [0.86, 0.85, 0.82]
+const STONE: [number, number, number] = [0.418, 0.366, 0.285]
+const MARBLE: [number, number, number] = [0.729, 0.711, 0.659]
 const BRONZE: [number, number, number] = [0.35, 0.27, 0.2]
 
 /** Every stand-in faces +X, the convention of the authored kit. */
 const PROCEDURAL: Record<FurnitureSlot | 'signal-vehicle' | 'signal-pedestrian', () => THREE.BufferGeometry> = {
-  bench: () => mergeAll([
-    boxAt(0.42, 1.8, 0.05, 0, 0, 0.42, WOOD), boxAt(0.05, 1.8, 0.4, -0.22, 0, 0.47, WOOD),
-    boxAt(0.45, 0.06, 0.45, 0, -0.8, 0, IRON), boxAt(0.45, 0.06, 0.45, 0, 0.8, 0, IRON),
+  // Slats with air between them, a back that leans, iron ends: from the pavement
+  // a bench is read by its gaps, and a solid one is a pair of planks on blocks.
+  bench: () => {
+    const slat = (x: number, z: number, lean: number) => {
+      const g = new THREE.BoxGeometry(0.11, 1.8, 0.035); g.rotateY(lean); g.translate(x, 0, z); return coloured(g, WOOD)
+    }
+    const side = (y: number) => [
+      boxAt(0.05, 0.05, 0.43, 0.20, y, 0, IRON), boxAt(0.05, 0.05, 0.86, -0.25, y, 0, IRON), boxAt(0.50, 0.05, 0.05, -0.02, y, 0.38, IRON),
+      boxAt(0.42, 0.06, 0.04, -0.04, y, 0.63, IRON),
+    ]
+    return mergeAll([
+      slat(0.17, 0.45, 0), slat(0.03, 0.445, 0), slat(-0.11, 0.44, 0.06),
+      slat(-0.225, 0.60, 1.33), slat(-0.26, 0.75, 1.33), ...side(-0.72), ...side(0.72),
+    ])
+  },
+  bin: () => mergeAll([
+    cyl(0.17, 0.2, 0.62, 0, 0, 0.22, [0.30, 0.34, 0.33], 10), cyl(0.21, 0.21, 0.05, 0, 0, 0.84, IRON, 10),
+    boxAt(0.05, 0.52, 0.05, 0, 0, 0.95, IRON), boxAt(0.05, 0.05, 1.0, 0, -0.25, 0, IRON), boxAt(0.05, 0.05, 1.0, 0, 0.25, 0, IRON),
   ]),
-  bin: () => mergeAll([cyl(0.2, 0.22, 0.6, 0.12, 0, 0.25, GREY), cyl(0.04, 0.04, 0.9, -0.12, 0, 0, IRON)]),
-  fountain: () => mergeAll([cyl(0.14, 0.12, 1.3, 0, 0, 0, IRON), boxAt(0.35, 0.4, 0.12, 0.18, 0, 0.55, IRON)]),
-  bollard: () => cyl(0.07, 0.06, 0.95, 0, 0, 0, IRON, 6),
-  'lamp-street': () => mergeAll([
-    cyl(0.12, 0.07, 9.5, 0, 0, 0, GREY), boxAt(2.6, 0.1, 0.1, 1.3, 0, 9.3, GREY), boxAt(0.7, 0.28, 0.12, 2.6, 0, 9.2, GLOW),
+  fountain: () => mergeAll([
+    cyl(0.2, 0.2, 0.08, 0, 0, 0, STONE, 10), cyl(0.13, 0.1, 1.05, 0, 0, 0.08, IRON, 10), cyl(0.14, 0.03, 0.16, 0, 0, 1.13, IRON, 10),
+    cyl(0.06, 0.18, 0.12, 0.24, 0, 0.52, IRON, 10), boxAt(0.14, 0.03, 0.03, 0.14, 0, 0.92, [0.62, 0.54, 0.34]),
   ]),
-  'lamp-park': () => mergeAll([cyl(0.12, 0.06, 3.6, 0, 0, 0, IRON), boxAt(0.34, 0.34, 0.55, 0, 0, 3.55, GLOW), boxAt(0.42, 0.42, 0.08, 0, 0, 4.1, IRON)]),
+  bollard: () => mergeAll([cyl(0.07, 0.06, 0.82, 0, 0, 0, IRON, 8), cyl(0.075, 0.075, 0.05, 0, 0, 0.80, GREY, 8), cyl(0.06, 0.02, 0.07, 0, 0, 0.85, IRON, 8)]),
+  // A tapering column on its foot, an arm that rises to a flat luminaire. The
+  // light is on the underside, where a street lamp has it.
+  'lamp-street': () => {
+    const arm = new THREE.CylinderGeometry(0.035, 0.05, 2.2, 6); arm.rotateZ(-Math.PI / 2 + 0.14); arm.rotateX(Math.PI / 2); arm.translate(1.08, 0, 9.25)
+    return mergeAll([
+      cyl(0.17, 0.15, 0.9, 0, 0, 0, LAMP, 8), cyl(0.10, 0.055, 8.4, 0, 0, 0.9, LAMP, 8), coloured(arm, LAMP),
+      boxAt(0.85, 0.30, 0.07, 2.35, 0, 9.40, LAMP), boxAt(0.62, 0.22, 0.03, 2.38, 0, 9.37, GLOW),
+    ])
+  },
+  'lamp-park': () => mergeAll([
+    cyl(0.13, 0.10, 0.6, 0, 0, 0, IRON, 8), cyl(0.06, 0.045, 2.95, 0, 0, 0.6, IRON, 8), cyl(0.05, 0.16, 0.10, 0, 0, 3.50, IRON, 8),
+    cyl(0.13, 0.19, 0.42, 0, 0, 3.60, GLOW, 8), cyl(0.25, 0.05, 0.16, 0, 0, 4.02, IRON, 8),
+  ]),
   // Stand-ins only; the authored park kit replaces them in Showcase.
   statue: () => mergeAll([boxAt(1.1, 1.1, 1.6, 0, 0, 0, STONE), cyl(0.28, 0.22, 1.9, 0, 0, 1.6, MARBLE, 8)]),
   bust: () => mergeAll([boxAt(0.5, 0.5, 1.5, 0, 0, 0, STONE), boxAt(0.45, 0.3, 0.55, 0, 0, 1.5, MARBLE)]),
@@ -565,7 +610,8 @@ function frameFor(opts: StreetFurnitureOptions) {
   })
 }
 
-function localFrame(opts: StreetFurnitureOptions) {
+/** Local metres about the anchor: the frame every placed object here is built in. */
+export function localFrame(opts: StreetFurnitureOptions) {
   const frame = frameFor(opts)
   const mToN = frame.mToN
   const origin = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0)
@@ -573,7 +619,11 @@ function localFrame(opts: StreetFurnitureOptions) {
     const n = latLonToNormalized(p.lat, p.lon)
     return { x: (n.nx - origin.nx) / mToN, y: (n.ny - origin.ny) / mToN }
   }
-  const groundM = (p: V): number => frame.groundZ(origin.nx + p.x * mToN, origin.ny + p.y * mToN) / mToN
+  const groundM = (p: V): number => {
+    const nx = origin.nx + p.x * mToN, ny = origin.ny + p.y * mToN
+    return (streetBridgeZ(opts.vertical, nx, ny) ?? frame.groundZ(nx, ny)) / mToN
+  }
+  const onBridge = (p: V): boolean => streetBridgeZ(opts.vertical, origin.nx + p.x * mToN, origin.ny + p.y * mToN) !== null
   const excluded = (p: V): boolean => opts.excludeAt?.(origin.nx + p.x * mToN, origin.ny + p.y * mToN) ?? false
   const group = (name: string): THREE.Group => {
     const g = new THREE.Group()
@@ -583,7 +633,7 @@ function localFrame(opts: StreetFurnitureOptions) {
     g.renderOrder = 5
     return g
   }
-  return { frame, mToN, origin, toLocal, groundM, excluded, group }
+  return { frame, mToN, origin, toLocal, groundM, onBridge, excluded, group }
 }
 
 function instanced(
@@ -681,154 +731,8 @@ function* signalLayerSteps(
 }
 
 // ── Barriers ──────────────────────────────────────────────────────────────────
-
-/** A park's lawn-edge railing: the knee-high hoops round the Ciutadella's lawns. */
-const LAWN_FENCE_M = 0.75
-
-/** Default heights when untagged, metres — typical of what each is in a city. */
-const BARRIER_HEIGHT_M: Record<string, number> = {
-  fence: 1.6, wall: 2.0, hedge: 1.3, retaining_wall: 1.2, guard_rail: 0.8, city_wall: 6, handrail: 1.0,
-}
-const BARRIER_TONE: Record<string, [number, number, number]> = {
-  fence: [0.16, 0.2, 0.18],        // painted iron railing, Barcelona's park green-black
-  wall: [0.72, 0.66, 0.56],        // rendered garden wall
-  hedge: [0.2, 0.33, 0.16],
-  retaining_wall: [0.6, 0.58, 0.54],
-  guard_rail: [0.62, 0.64, 0.66],
-  city_wall: [0.64, 0.56, 0.44],   // stone
-  handrail: [0.3, 0.32, 0.33],
-}
-
-/**
- * Fences, walls and hedges as standing geometry that follows the ground.
- *
- * A railing is drawn as a fence PANEL whose bars are cut by the shader
- * (`aFence` carries metres along and up), so a kilometre of park railings is a
- * strip of quads rather than tens of thousands of bars.
- */
-export function buildBarrierLayer(
-  features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions,
-): FurnitureLayer | null {
-  return runToEnd(barrierLayerSteps(features, opts))
-}
-
-/** `buildBarrierLayer` a slice at a time; `undefined` means cancelled. */
-export function buildBarrierLayerSliced(
-  features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions, slice: SliceOptions = {},
-): Promise<FurnitureLayer | null | undefined> {
-  return runSliced(barrierLayerSteps(features, opts), slice)
-}
-
-function* barrierLayerSteps(
-  features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions,
-): Steps<FurnitureLayer | null> {
-  const wanted = features.filter((f) => f.kind === 'barrier' && f.ring && f.ring.length >= 2)
-  if (wanted.length === 0) return null
-  const L = localFrame(opts)
-  const pos: number[] = [], nor: number[] = [], col: number[] = [], fence: number[] = []
-  let count = 0
-  const STEP_M = 4
-
-  const quad = (a: V, b: V, za: number, zb: number, h: number, nx: number, ny: number,
-    c: [number, number, number], u0: number, u1: number, pattern: number, off = 0): void => {
-    const ax = a.x + nx * off, ay = a.y + ny * off, bx = b.x + nx * off, by = b.y + ny * off
-    const v = [
-      [ax, ay, za, u0, 0], [bx, by, zb, u1, 0], [bx, by, zb + h, u1, h],
-      [ax, ay, za, u0, 0], [bx, by, zb + h, u1, h], [ax, ay, za + h, u0, h],
-    ]
-    for (const [x, y, z, u, w] of v) {
-      pos.push(x, y, z); nor.push(nx, ny, 0); col.push(c[0], c[1], c[2]); fence.push(u, w, pattern, h)
-    }
-  }
-  const cap = (a: V, b: V, za: number, zb: number, h: number, t: number, c: [number, number, number], nx: number, ny: number): void => {
-    const p = [[a.x + nx * t, a.y + ny * t, za], [b.x + nx * t, b.y + ny * t, zb], [b.x - nx * t, b.y - ny * t, zb], [a.x - nx * t, a.y - ny * t, za]]
-    for (const k of [0, 1, 2, 0, 2, 3]) { pos.push(p[k][0], p[k][1], p[k][2] + h); nor.push(0, 0, 1); col.push(c[0] * 0.9, c[1] * 0.9, c[2] * 0.9); fence.push(0, h, 0, h) }
-  }
-
-  // The parks the barriers stand in, for the untagged fence rule below.
-  const parks = features.filter((f) => f.kind === 'green' && f.style.cover === 'park' && f.ring && f.ring.length >= 3)
-    .map((f) => f.ring!.map(L.toLocal))
-  const insidePark = (p: V): { inside: boolean; edgeM: number } => {
-    let best = { inside: false, edgeM: Infinity }
-    for (const ring of parks) {
-      let hit = false
-      let edge = Infinity
-      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-        const a = ring[i], b = ring[j]
-        if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) hit = !hit
-        const dx = b.x - a.x, dy = b.y - a.y
-        const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)))
-        edge = Math.min(edge, Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy))
-      }
-      if (hit && (!best.inside || edge < best.edgeM)) best = { inside: true, edgeM: edge }
-    }
-    return best
-  }
-
-  for (const f of wanted) {
-    yield
-    const kind = f.style.barrier ?? 'fence'
-    // AN UNTAGGED FENCE IN A PARK IS A LAWN EDGE. 69 of the 81 fences in the
-    // Ciutadella box carry no height, and most of them hoop the lawns at knee
-    // height; drawn at the street default they walled every lawn in 1.6 m of
-    // railing. The ones on the park's own boundary are the perimeter railing.
-    let fenceDefault = BARRIER_HEIGHT_M[kind] ?? 1.5
-    if (kind === 'fence' && f.style.barrierHeightM === undefined && f.ring!.length >= 2) {
-      const mid = L.toLocal(f.ring![Math.floor(f.ring!.length / 2)])
-      const park = insidePark(mid)
-      if (park.inside) fenceDefault = park.edgeM < 4 ? 2.0 : LAWN_FENCE_M
-    }
-    const h = f.style.barrierHeightM ?? fenceDefault
-    const tone = BARRIER_TONE[kind] ?? BARRIER_TONE.fence
-    const thick = (f.widthM ?? 0.1) / 2
-    const pts = f.ring!.map(L.toLocal)
-    // A railing reads as bars, chain link as a mesh; everything else is solid.
-    const ft = (f.style.fenceType ?? '').toLowerCase()
-    const pattern = kind === 'fence' ? (ft.includes('chain') || ft.includes('mesh') || ft === 'wire' ? 2 : ft === 'wood' || ft === 'panel' ? 0 : 1)
-      : kind === 'guard_rail' || kind === 'handrail' ? 3 : 0
-    let u = 0
-    let drew = false
-    for (let i = 1; i < pts.length; i++) {
-      const a0 = pts[i - 1], b0 = pts[i]
-      const len = Math.hypot(b0.x - a0.x, b0.y - a0.y)
-      if (len < 0.05) continue
-      const nx = -(b0.y - a0.y) / len, ny = (b0.x - a0.x) / len
-      const steps = Math.max(1, Math.ceil(len / STEP_M))
-      for (let k = 0; k < steps; k++) {
-        const a = { x: a0.x + ((b0.x - a0.x) * k) / steps, y: a0.y + ((b0.y - a0.y) * k) / steps }
-        const b = { x: a0.x + ((b0.x - a0.x) * (k + 1)) / steps, y: a0.y + ((b0.y - a0.y) * (k + 1)) / steps }
-        if (L.excluded(a) && L.excluded(b)) { u += len / steps; continue }
-        const za = L.groundM(a) - 0.15, zb = L.groundM(b) - 0.15
-        const du = len / steps
-        const hh = h + 0.15
-        if (pattern !== 0) {
-          // A panel with no thickness: one face each way so both sides are lit.
-          quad(a, b, za, zb, hh, nx, ny, tone, u, u + du, pattern)
-          quad(b, a, zb, za, hh, -nx, -ny, tone, u + du, u, pattern)
-        } else {
-          quad(a, b, za, zb, hh, nx, ny, tone, u, u + du, 0, thick)
-          quad(b, a, zb, za, hh, -nx, -ny, tone, u + du, u, 0, thick)
-          cap(a, b, za, zb, hh, thick, tone, nx, ny)
-        }
-        u += du
-        drew = true
-      }
-    }
-    if (drew) count++
-  }
-  if (count === 0) return null
-  const geo = new THREE.BufferGeometry()
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
-  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3))
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
-  geo.setAttribute('aFence', new THREE.Float32BufferAttribute(fence, 4))
-  geo.computeBoundingSphere()
-  const mesh = new THREE.Mesh(geo, createBarrierMaterial())
-  mesh.name = 'osm-barriers'
-  const group = L.group('osm-barriers')
-  group.add(mesh)
-  return { object: group, count, counts: { barriers: count } }
-}
+// Mapped walls and fences are wall-mesh's; this material is that of the railings of stations,
+// stairs and car parks (street-solids).
 
 /**
  * Lit material that cuts railings and chain link out of a flat panel.
@@ -850,19 +754,25 @@ export function createBarrierMaterial(): THREE.MeshStandardMaterial {
         // x: metres along, y: metres up from 15 cm below grade, z: pattern, w: panel height.
         float pat = floor(vFence.z + 0.5);
         float u = vFence.x, v = vFence.y, top = vFence.w;
+        // Metres per pixel. A bar thinner than a pixel is hit or missed at
+        // random, and a fence across the park became a trail of black noise:
+        // thin parts widen to one pixel, and the fill goes once it cannot be told.
+        float pu = fwidth(vFence.x), pv = fwidth(vFence.y);
         if (pat > 0.5 && pat < 1.5) {
           // Railing: bars 12 cm apart, a post every 2.5 m, a rail at the top
           // and one just above the ground.
           float bar = abs(fract(u / 0.12) - 0.5) * 0.12;
           float post = abs(fract(u / 2.5) - 0.5) * 2.5;
-          bool rails = v > top - 0.07 || (v > 0.27 && v < 0.33);
-          if (!(bar < 0.011 || post < 0.035 || rails)) discard;
+          bool rails = v > top - max(0.07, pv) || (pv < 0.05 && v > 0.27 && v < 0.33);
+          bool bars = pu < 0.04 && bar < max(0.011, 0.5 * pu);
+          if (!(bars || post < max(0.035, 0.5 * pu) || rails)) discard;
         } else if (pat > 1.5 && pat < 2.5) {
           // Chain link: a diamond mesh between posts every 3 m.
           float d1 = abs(fract((u + v) / 0.07) - 0.5);
           float d2 = abs(fract((u - v) / 0.07) - 0.5);
           float post = abs(fract(u / 3.0) - 0.5) * 3.0;
-          if (min(d1, d2) > 0.1 && post > 0.035 && v < top - 0.04) discard;
+          bool wires = max(pu, pv) < 0.02 && min(d1, d2) < 0.1;
+          if (!wires && post > max(0.035, 0.5 * pu) && v < top - max(0.04, pv)) discard;
         } else if (pat > 2.5) {
           // Guard rail: a steel band on posts every 2 m.
           float post = abs(fract(u / 2.0) - 0.5) * 2.0;

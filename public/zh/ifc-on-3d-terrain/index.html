@@ -329,7 +329,7 @@ select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-te
 .sn *{box-sizing:border-box}
 .sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
 .sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-mark{display:block;flex:none;width:24px;height:24px}
 .sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
 .sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
@@ -546,7 +546,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 <body>
   <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
     <div class="sn-in">
-      <a href="/zh/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <a href="/zh/" class="sn-logo" aria-label="IFC Viewer"><img class="sn-mark" src="/brand/mark-72.webp" width="24" height="24" alt=""><span>IFC Viewer</span></a>
       <nav class="sn-nav" aria-label="主菜单">
         <details class="sn-d"><summary class="sn-s">产品<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/zh/ifc-validator-online/"><span>IFC 验证器</span><small>45 条规则、IDS 和 Health Score</small></a></li><li><a href="/zh/ifc-editor-online/"><span>IFC 编辑器</span><small>修改名称、属性和 GUID</small></a></li><li><a href="/zh/integrations/"><span>集成</span><small>WordPress、Shopify 和桌面工具</small></a></li><li><a href="/sdk/zh/"><span>开发者 SDK</span><small>把查看器放进您自己的应用</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s">解决方案<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/zh/for-contractors/"><span>施工企业</span><small>只审核符合要求的模型</small></a></li><li><a href="/zh/for-engineering/"><span>工程设计公司</span><small>模型一次提交即通过</small></a></li><li><a href="/zh/ifc-delivery-control/"><span>交付管控</span><small>一个链接发布您的要求</small></a></li><li><a href="/zh/lightweight-cde-bim-studio/"><span>轻量级 CDE</span><small>面向小团队的文件、角色和搜索</small></a></li></ul></div></details>
@@ -581,7 +581,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h1>把 IFC 模型放到真实的三维地形上 <span>置身鲜活的山地景观，直接在浏览器中</span></h1>
         <p class="lead">拖入一个 IFC 文件，查看器会把它放到场地的真实地形上，周围是来自 OpenStreetMap 的村镇。把地图切换到“展示”，山坡便鲜活起来：树木、开花的林下植被、野花草甸、陡坡处的岩石，以及远处山脊上的蓝色薄雾。免费，除非你选择上传，否则文件不会上传。</p>
         <div class="go">
-          <a href="/zh/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=hero" class="btn" data-cta="terrain_hero">打开实时场景</a>
+          <a href="/zh/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-14,9,-34,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=hero" class="btn" data-cta="terrain_hero">打开实时场景</a>
           <a href="/zh/" class="alt" data-cta="terrain_viewer">打开免费 IFC 查看器</a>
         </div>
         </div>
@@ -666,8 +666,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container">
         <p class="label">试一试</p>
         <h2>亲自在场景中漫游</h2>
-        <p class="sub">点击一下，即在此加载查看器，FZK-Haus 位于维耶拉上方的山坡上。旋转、拉近到草甸，或以<a href="/zh/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=fullscreen" data-cta="terrain_fullscreen">全屏</a>打开。</p>
-        <div class="live" data-live="/zh/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=embed&amp;ui=client" data-title="维耶拉上方三维地形上的 FZK-Haus IFC 模型，在 IFC Viewer Online 中实时查看">
+        <p class="sub">点击一下，即在此加载查看器，FZK-Haus 位于维耶拉上方的山坡上。旋转、拉近到草甸，或以<a href="/zh/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-14,9,-34,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=fullscreen" data-cta="terrain_fullscreen">全屏</a>打开。</p>
+        <div class="live" data-live="/zh/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-14,9,-34,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=embed&amp;ui=client" data-title="维耶拉上方三维地形上的 FZK-Haus IFC 模型，在 IFC Viewer Online 中实时查看">
           <picture>
             <source type="image/webp" srcset="/images/gis/fzk-haus-vielha-3d-terrain-presentation-look-800.webp 800w, /images/gis/fzk-haus-vielha-3d-terrain-presentation-look-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
             <img src="/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg" width="1600" height="900" alt="" loading="lazy" decoding="async" />
@@ -728,7 +728,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container">
         <h2>把你自己的项目放到它的山坡上</h2>
         <p>打开 IFC，打开地图，选择展示。免费，在浏览器中。</p>
-        <a href="/zh/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=bottom" class="btn" data-cta="terrain_bottom">打开实时场景</a>
+        <a href="/zh/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-14,9,-34,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=bottom" class="btn" data-cta="terrain_bottom">打开实时场景</a>
         <p class="note"><a href="/zh/" data-cta="terrain_viewer_bottom">打开免费 IFC 查看器</a></p>
       </div>
     </section>

@@ -12,7 +12,7 @@ const MB = 1_048_576
 export const LARGE_OFFER_MB = 50
 /** After a failure that may or may not be about size: below this, size is not a credible cause. */
 export const LARGE_FAILURE_MIN_MB = 20
-/** Server cap for role `ifc_in` (cf-jobs): above it, the Pro waitlist. */
+/** What a free account may send (cf-jobs, FREE_IFC_IN). A paid plan may send more: its quota says how much (`maxIfcMb`). */
 export const LARGE_FREE_MAX_MB = 150
 /** Poll cadence while the tab is visible. */
 export const LARGE_POLL_MS = 15_000
@@ -34,7 +34,7 @@ export type LargeOfferSource = 'precheck' | 'failure'
  * - `legacy`: conversion not enabled (see largeConvertEnabled) → keep the old email/fake door.
  * - `none`: nothing to offer.
  * - `offer`: convert on the server.
- * - `waitlist`: over the free cap → Pro waitlist.
+ * - `waitlist`: over what this account may send → Pro waitlist.
  */
 export type LargeOfferDecision = 'legacy' | 'none' | 'offer' | 'waitlist'
 
@@ -43,7 +43,7 @@ const DEVICE_LIMIT: readonly LoadErrorCode[] = ['out-of-memory', 'device-memory'
 /** The file itself is the problem (not an IFC, or unreadable): never call it "too big". */
 export const isFileFault = (code: LoadErrorCode | undefined): boolean => code === 'invalid-file' || code === 'read-failed'
 
-export function largeOfferDecision(input: { sizeBytes: number; source: LargeOfferSource; jobsEnabled: boolean; isIfc?: boolean; errorCode?: LoadErrorCode }): LargeOfferDecision {
+export function largeOfferDecision(input: { sizeBytes: number; source: LargeOfferSource; jobsEnabled: boolean; isIfc?: boolean; errorCode?: LoadErrorCode; maxMb?: number }): LargeOfferDecision {
   if (!input.jobsEnabled) return 'legacy'
   if (input.isIfc === false || !(input.sizeBytes > 0)) return 'none'
   if (input.source === 'precheck' && input.sizeBytes < LARGE_OFFER_MB * MB) return 'none'
@@ -52,7 +52,7 @@ export function largeOfferDecision(input: { sizeBytes: number; source: LargeOffe
     const deviceLimit = input.errorCode !== undefined && DEVICE_LIMIT.includes(input.errorCode)
     if (!deviceLimit && input.sizeBytes < LARGE_FAILURE_MIN_MB * MB) return 'none'
   }
-  if (input.sizeBytes > LARGE_FREE_MAX_MB * MB) return 'waitlist'
+  if (input.sizeBytes > (input.maxMb ?? LARGE_FREE_MAX_MB) * MB) return 'waitlist'
   return 'offer'
 }
 
@@ -61,11 +61,14 @@ export const isIfcName = (name: string): boolean => /\.ifc$/i.test(name)
 // ---- polling state machine --------------------------------------------------
 
 export type LargePhase = 'idle' | 'sending' | 'queued' | 'running' | 'done' | 'failed'
-export interface LargeState { phase: LargePhase; jobId: string | null; shareId: string | null; errorKind: string | null }
-export const LARGE_IDLE: LargeState = { phase: 'idle', jobId: null, shareId: null, errorKind: null }
+export interface LargeState { phase: LargePhase; jobId: string | null; shareId: string | null; errorKind: string | null; counted: boolean }
+export const LARGE_IDLE: LargeState = { phase: 'idle', jobId: null, shareId: null, errorKind: null, counted: false }
+
+/** Stopped for using too much time or memory: the same file would end the same way. */
+export const isTooHeavy = (errorKind: string | null): boolean => errorKind === 'timeout' || errorKind === 'oom'
 
 /** Next state from a server status (`GET /v1/jobs/:id` or the create/complete response). */
-export function nextLargeState(prev: LargeState, job: { status: string; shareId?: string | null; errorKind?: string | null }): LargeState {
+export function nextLargeState(prev: LargeState, job: { status: string; shareId?: string | null; errorKind?: string | null; counted?: boolean }): LargeState {
   if (prev.phase === 'done' || prev.phase === 'failed') return prev
   switch (job.status) {
     case 'uploading': case 'queued': return { ...prev, phase: 'queued' }
@@ -73,7 +76,7 @@ export function nextLargeState(prev: LargeState, job: { status: string; shareId?
     case 'done':
       return job.shareId ? { ...prev, phase: 'done', shareId: job.shareId } : { ...prev, phase: 'running' }
     case 'failed': case 'revoked': case 'expired':
-      return { ...prev, phase: 'failed', errorKind: job.errorKind ?? job.status }
+      return { ...prev, phase: 'failed', errorKind: job.errorKind ?? job.status, counted: job.counted === true }
     default: return prev
   }
 }

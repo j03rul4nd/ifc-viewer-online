@@ -329,7 +329,7 @@ select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-te
 .sn *{box-sizing:border-box}
 .sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
 .sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-mark{display:block;flex:none;width:24px;height:24px}
 .sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
 .sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
@@ -546,7 +546,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 <body>
   <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
     <div class="sn-in">
-      <a href="/pt/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <a href="/pt/" class="sn-logo" aria-label="IFC Viewer"><img class="sn-mark" src="/brand/mark-72.webp" width="24" height="24" alt=""><span>IFC Viewer</span></a>
       <nav class="sn-nav" aria-label="Menu principal">
         <details class="sn-d"><summary class="sn-s">Produto<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/pt/validador-ifc-online/"><span>Validador IFC</span><small>45 regras, IDS e Health Score</small></a></li><li><a href="/pt/editor-ifc-online/"><span>Editor IFC</span><small>Corrija nomes, propriedades e GUID</small></a></li><li><a href="/pt/integracoes/"><span>Integrações</span><small>WordPress, Shopify e programas de secretária</small></a></li><li><a href="/sdk/pt/"><span>SDK para programadores</span><small>O visualizador dentro da sua aplicação</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s">Soluções<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/pt/para-construtoras/"><span>Construtoras</span><small>Reveja só os modelos que cumprem</small></a></li><li><a href="/pt/para-engenharias/"><span>Engenharias</span><small>Modelos aceites à primeira</small></a></li><li><a href="/pt/controlo-entregas-ifc/"><span>Controlo de entregas</span><small>Os seus requisitos num só link</small></a></li><li><a href="/pt/cde-leve-gabinete-bim/"><span>CDE leve</span><small>Ficheiros, funções e pesquisa para equipas pequenas</small></a></li></ul></div></details>
@@ -581,7 +581,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h1>O seu modelo IFC sobre terreno 3D real <span>numa paisagem de montanha viva, no navegador</span></h1>
         <p class="lead">Arraste um ficheiro IFC e o visualizador coloca-o sobre o relevo real do terreno, com a vila do OpenStreetMap à volta. Mude o mapa para Apresentação e a encosta ganha vida: árvores, sub-bosque em flor, prados de flores silvestres, rocha onde a inclinação é forte e neblina azul nas cumeadas distantes. Grátis, e o seu ficheiro não é enviado, a menos que o escolha.</p>
         <div class="go">
-          <a href="/pt/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=hero" class="btn" data-cta="terrain_hero">Abrir a cena ao vivo</a>
+          <a href="/pt/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-14,9,-34,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=hero" class="btn" data-cta="terrain_hero">Abrir a cena ao vivo</a>
           <a href="/pt/" class="alt" data-cta="terrain_viewer">Abrir o visualizador IFC grátis</a>
         </div>
         </div>
@@ -666,8 +666,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container">
         <p class="label">Experimente</p>
         <h2>Percorra a cena por si</h2>
-        <p class="sub">Um clique carrega aqui o visualizador com a FZK-Haus na sua encosta acima de Vielha. Rode, aproxime-se do prado ou abra em <a href="/pt/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=fullscreen" data-cta="terrain_fullscreen">ecrã inteiro</a>.</p>
-        <div class="live" data-live="/pt/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=embed&amp;ui=client" data-title="Modelo IFC FZK-Haus sobre terreno 3D acima de Vielha, ao vivo no IFC Viewer Online">
+        <p class="sub">Um clique carrega aqui o visualizador com a FZK-Haus na sua encosta acima de Vielha. Rode, aproxime-se do prado ou abra em <a href="/pt/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-14,9,-34,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=fullscreen" data-cta="terrain_fullscreen">ecrã inteiro</a>.</p>
+        <div class="live" data-live="/pt/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-14,9,-34,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=embed&amp;ui=client" data-title="Modelo IFC FZK-Haus sobre terreno 3D acima de Vielha, ao vivo no IFC Viewer Online">
           <picture>
             <source type="image/webp" srcset="/images/gis/fzk-haus-vielha-3d-terrain-presentation-look-800.webp 800w, /images/gis/fzk-haus-vielha-3d-terrain-presentation-look-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
             <img src="/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg" width="1600" height="900" alt="" loading="lazy" decoding="async" />
@@ -728,7 +728,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container">
         <h2>Ponha o seu próprio projeto na sua encosta</h2>
         <p>Abra um IFC, ligue o mapa e escolha Apresentação. Grátis, no navegador.</p>
-        <a href="/pt/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=bottom" class="btn" data-cta="terrain_bottom">Abrir a cena ao vivo</a>
+        <a href="/pt/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-14,9,-34,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=bottom" class="btn" data-cta="terrain_bottom">Abrir a cena ao vivo</a>
         <p class="note"><a href="/pt/" data-cta="terrain_viewer_bottom">Abrir o visualizador IFC grátis</a></p>
       </div>
     </section>

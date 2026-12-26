@@ -51,6 +51,10 @@
     "undone": "已撤销：{{description}}",
     "redone": "已重做：{{description}}"
   },
+  "isolate": {
+    "noShape": "没有可隔离的内容：该元素及其包含的内容在此文件中都没有三维形状。",
+    "modelHidden": "它所属的模型已隐藏。请先显示该模型，再进行隔离。"
+  },
   "tree": {
     "notInTree": "该元素不在空间树中，其上层也不在。",
     "revealedHost": "它本身不在空间树中，已显示它所属的构件：“{{name}}”。"
@@ -61,6 +65,8 @@
   "viewer": {
     "gpuLost": "3D 视图丢失了图形内存。请重新加载以恢复。",
     "lightMode": "页面在打开模型时意外关闭，现在以轻量模式运行。在电脑上可以看到更多细节。",
+    "mapHeld": "页面上次在 3D 地图开启时关闭，因此这次先不打开地图。",
+    "mapShow": "显示地图",
     "reload": "重新加载"
   },
   "requirements": {

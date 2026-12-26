@@ -52,10 +52,17 @@
 // import would pull web-ifc and fragments into the main bundle.
 
 import * as WEBIFC from 'web-ifc'
-import { IfcImporter } from '@thatopen/fragments'
+import { GeomsFbUtils, IfcImporter } from '@thatopen/fragments'
 import { addImporterClasses } from '../lib/ifc-importer-classes'
+import { watchUndrawn } from './undrawn-elements'
+import type { UndrawnElements } from '../types'
 import { validateIfcBuffer } from '../lib/ifc-guards'
 import { hasFarCoordinates } from '../lib/ifc-far-coordinates'
+import { defaultUnresolvedAxes } from '../lib/ifc-placement-axes'
+import { deflateFragments } from '../lib/frag-deflate'
+import { installFastShells } from '../lib/perf/shell-data'
+import { shareOpening } from '../lib/perf/one-opening'
+import { hasFarCoordinatesInChunks, syncBlobReader, twoPassReader, STREAM_FROM_BYTES, type ChunkReader, type TwoPassReader } from '../lib/ifc-chunks'
 import type { LoadErrorCode } from '../lib/loading/types'
 
 // Emscripten's pthread implementation uses self.location.href as the URL for
@@ -214,12 +221,33 @@ self.onmessage = (e: MessageEvent<WorkerInMessage>): void => {
   })
 }
 
+const unreadable = (fileName: string, err: unknown): string =>
+  `Could not read "${fileName}": ${describeThrown(err)}. The file may have been moved, deleted or its permission revoked.`
+
 async function handleParse(msg: ParseMessage): Promise<void> {
   const { id, fileName } = msg
   let buffer: ArrayBuffer | undefined = msg.buffer
 
+  // ── A big File is never held whole ────────────────────────────────────────
+  // web-ifc copies the bytes it is given into its own heap, so reading a 500 MB
+  // file first costs its size twice. From STREAM_FROM_BYTES it pulls the pieces
+  // it needs straight from the File instead; the output is the same.
+  let reader: TwoPassReader | null = null
+  if (!buffer && msg.file && msg.file.size >= STREAM_FROM_BYTES) {
+    const source = syncBlobReader(msg.file)
+    reader = source && twoPassReader(source)
+  }
+
   // ── Read the File here, not on the main thread ────────────────────────────
-  if (!buffer && msg.file) {
+  if (reader) {
+    post({ type: 'stage', id, stage: 'reading' })
+    try {
+      buffer = reader.read(0, 4096).slice().buffer as ArrayBuffer
+    } catch (err: unknown) {
+      post({ type: 'error', id, code: 'read-failed', message: unreadable(fileName, err) })
+      return
+    }
+  } else if (!buffer && msg.file) {
     post({ type: 'stage', id, stage: 'reading' })
     try {
       buffer = await msg.file.arrayBuffer()
@@ -248,7 +276,7 @@ async function handleParse(msg: ParseMessage): Promise<void> {
     return
   }
 
-  const sizeBytes = buffer.byteLength
+  const sizeBytes = reader ? reader.size : buffer.byteLength
   try {
     // KEEP THE MODEL'S OWN COORDINATES.
     //
@@ -276,13 +304,19 @@ async function handleParse(msg: ParseMessage): Promise<void> {
     // empty. Those, and only those, are moved to the origin. The shift is
     // stored in the .frag as the coordination matrix and the viewer reads it
     // back (modelCoordination), so real coordinates survive the move.
-    const bytes = new Uint8Array(buffer)
-    const far = hasFarCoordinates(bytes)
+    const input: Uint8Array | ChunkReader = reader ?? new Uint8Array(buffer)
+    const far = input instanceof Uint8Array ? hasFarCoordinates(input) : hasFarCoordinatesInChunks(reader?.scan ?? input)
+
+    // An axis the file never defines makes web-ifc turn and move the elements.
+    // These bytes are this worker's own copy; nobody saves them.
+    // A file read in pieces (from STREAM_FROM_BYTES on) is not whole here and stays as it is.
+    const axes = input instanceof Uint8Array ? defaultUnresolvedAxes(input) : 0
+    if (axes > 0) console.warn(`[ifc-parser] ${axes} placement axis reference(s) point at nothing in "${fileName}"; using the default axis`)
 
     post({ type: 'stage', id, stage: 'converting' })
 
-    const first = await convert(id, bytes, far, false)
-    let fragmentsBinary = first.binary
+    const first = await convert(id, input, far, false)
+    let { binary: fragmentsBinary, undrawn } = first
 
     // The scan reads cartesian points one at a time. Placements that only add
     // up past 100 km (a site at 60 km holding a building at 60 km) slip
@@ -291,13 +325,20 @@ async function handleParse(msg: ParseMessage): Promise<void> {
     // to the origin. Rare, and far cheaper than a model with missing parts.
     if (!far && first.skipped > 0) {
       post({ type: 'stage', id, stage: 'converting' })
-      fragmentsBinary = (await convert(id, bytes, true, true)).binary
+      ;({ binary: fragmentsBinary, undrawn } = await convert(id, input, true, true))
     }
 
+    reader?.release()
     // Transfer the underlying ArrayBuffer — zero-copy back to main thread.
-    const transferBuffer = transferableBuffer(fragmentsBinary)
-    post({ type: 'result', id, fragmentsBuffer: transferBuffer }, [transferBuffer])
+    const transferBuffer = transferableBuffer(await deflateFragments(fragmentsBinary))
+    post({ type: 'result', id, fragmentsBuffer: transferBuffer, ...(undrawn ? { undrawn } : {}) }, [transferBuffer])
   } catch (err: unknown) {
+    // A piece that could not be read surfaces as whatever web-ifc made of it;
+    // the reader remembers the real reason.
+    if (reader?.error) {
+      post({ type: 'error', id, code: 'read-failed', message: unreadable(fileName, reader.error) })
+      return
+    }
     const raw = describeThrown(err)
     const code = classifyConversionError(raw)
     // Surface a human-readable error — WASM errors can be cryptic
@@ -337,8 +378,9 @@ const SKIPPED_FAR_RE = /meters away from the origin and will be skipped/
  * which a consumer summing them would otherwise count twice.
  */
 async function convert(
-  id: string, bytes: Uint8Array, toOrigin: boolean, retry: boolean,
-): Promise<{ binary: Uint8Array; skipped: number }> {
+  id: string, input: Uint8Array | ChunkReader, toOrigin: boolean, retry: boolean,
+): Promise<{ binary: Uint8Array; skipped: number; undrawn: UndrawnElements | null }> {
+  installFastShells(GeomsFbUtils)
   const importer = new IfcImporter()
   // IFC2x3 window/door styles, enumerated & list properties, unit parts: kept
   // so an element's type data and units reach the properties panel.
@@ -361,11 +403,18 @@ async function convert(
     if (typeof args[0] === 'string' && SKIPPED_FAR_RE.test(args[0])) { skipped++; return }
     original.apply(console, args)
   }
+  const readCallback = (offset: number, size: number): Uint8Array => (input as ChunkReader).read(offset, size)
+  const endSharing = shareOpening(WEBIFC.IfcAPI, input instanceof Uint8Array ? input : readCallback)
   console.warn = watch(warn)
   console.log = watch(info)
+  const undrawn = watchUndrawn()
   try {
+    const source = input instanceof Uint8Array
+      ? { bytes: input }
+      : { readFromCallback: true, readCallback }
     const binary = await importer.process({
-      bytes,
+      ...source,
+      raw: true,   // compressed once, at the end (frag-deflate.ts)
       progressCallback: (progress: number, data?: ImporterProgressData) => {
         const fraction = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0
         const out: ProgressMessage = {
@@ -385,8 +434,10 @@ async function convert(
       },
     })
     for (const m of gate.flush()) post(m)
-    return { binary, skipped }
+    return { binary, skipped, undrawn: undrawn.result() }
   } finally {
+    endSharing()
+    undrawn.stop()
     console.warn = warn
     console.log = info
     if (skipped > 0) {
@@ -446,6 +497,8 @@ export interface ResultMessage {
   type: 'result'
   id: string
   fragmentsBuffer: ArrayBuffer
+  /** Elements left out of the 3D, when there are any. */
+  undrawn?: UndrawnElements
 }
 
 export interface ErrorMessage {

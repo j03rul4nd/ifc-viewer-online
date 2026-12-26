@@ -18,6 +18,7 @@
 import { typologyAt, fabricHeightM } from './barcelona-fabric'
 import { typologyProfile, type RGB } from './barcelona-barris'
 import { buildingRegion, hashId, variate, type BuildingRegion } from './feature-variation'
+import { settleRoof, settleWall, toDisplay } from './city-palette'
 import { MAX_ASSUMED_HEIGHT_M } from './buildings'
 import type { Pt } from './city-cells'
 
@@ -35,15 +36,17 @@ export const LANDMARK_HEIGHT_M = 30
  */
 export const LANDMARK_FULL_RING_M = 45
 
+/** A colour travels as display values; the mesh decodes it as it does a tagged one. */
 const hex = (c: RGB): string =>
-  '#' + c.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('')
+  '#' + toDisplay([c[0], c[1], c[2]]).map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('')
 
 /**
  * Roof tones per region where no barri says otherwise: four or more each, so a
  * view from a kilometre reads as a city and not as one material.
  */
 export const REGION_ROOF_TONES: Readonly<Record<BuildingRegion, readonly RGB[]>> = {
-  mediterranean: [[0.66, 0.42, 0.31], [0.62, 0.61, 0.58], [0.84, 0.84, 0.82], [0.55, 0.36, 0.28], [0.45, 0.45, 0.46]],
+  mediterranean: [[0.66, 0.42, 0.31], [0.62, 0.59, 0.54], [0.70, 0.68, 0.64], [0.55, 0.36, 0.28], [0.45, 0.45, 0.46]],
+  'western-europe': [[0.44, 0.47, 0.51], [0.38, 0.40, 0.44], [0.54, 0.54, 0.53], [0.47, 0.49, 0.52], [0.50, 0.51, 0.53], [0.47, 0.38, 0.33]],
   'northern-europe': [[0.42, 0.30, 0.26], [0.34, 0.35, 0.38], [0.58, 0.57, 0.55], [0.50, 0.32, 0.27], [0.26, 0.27, 0.29]],
   'east-asia': [[0.28, 0.30, 0.33], [0.55, 0.56, 0.58], [0.78, 0.79, 0.80], [0.36, 0.40, 0.44], [0.62, 0.50, 0.42]],
   'north-america': [[0.36, 0.36, 0.38], [0.62, 0.62, 0.60], [0.82, 0.82, 0.80], [0.46, 0.38, 0.33], [0.28, 0.30, 0.33]],
@@ -86,8 +89,8 @@ export function cellLook(id: string, lat: number, lon: number, heightM: number, 
     const wall = p.facadePalette[hashId(`${id}#wall`) % p.facadePalette.length]
     return {
       heightM: guess ? Math.min(MAX_ASSUMED_HEIGHT_M, fabricHeightM(id, typ)) : heightM,
-      wallColor: hex(jittered(wall, id, 31)),
-      roofColor: hex(jittered(roof, id, 32)),
+      wallColor: hex(settleWall([...jittered(wall, id, 31)])),
+      roofColor: hex(settleRoof([...jittered(roof, id, 32)])),
     }
   }
   const tones = REGION_ROOF_TONES[buildingRegion(lat, lon)]
@@ -96,7 +99,7 @@ export function cellLook(id: string, lat: number, lon: number, heightM: number, 
     const roll = variate(id, 33)
     h = Math.min(MAX_ASSUMED_HEIGHT_M, Math.max(OMT_DEFAULT_HEIGHT_M, prior + (roll < 0.25 ? -3 : roll > 0.75 ? 3 : 0)))
   }
-  return { heightM: h, roofColor: hex(jittered(tones[hashId(`${id}#roof`) % tones.length], id, 32)) }
+  return { heightM: h, roofColor: hex(settleRoof([...jittered(tones[hashId(`${id}#roof`) % tones.length], id, 32)])) }
 }
 
 /**

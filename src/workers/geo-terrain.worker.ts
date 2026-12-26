@@ -25,12 +25,13 @@
 
 import { latLonToTileFloat, normalizedToLatLon } from '../lib/geo/geo-math'
 import { applyShanghaiGround, inShanghaiGround, loadShanghaiGround } from '../lib/geo/shanghai-ground'
-import { demSourceById, demTileUrl, pickTilePixels, type DemSource, type DemSourceId } from '../lib/geo/dem-sources'
+import { demSourceById, demTileUrl, pickTilePixels, tileQuarter, type DemSource, type DemSourceId } from '../lib/geo/dem-sources'
 import { clampHeightGrid, despeckleHeightGrid } from '../lib/geo/height-grid-clamp'
+import { isMontane, reliefPicture } from '../lib/geo/mountain-picture'
 import { lowerEnvelope, isFlatGround, capFlatGround } from '../lib/geo/lower-envelope'
 import { WEB_MERCATOR_WORLD_M } from '../lib/geo/geo-math'
 import {
-  COARSE_DEM_PX, COARSE_DEM_TILES, COARSE_DEM_ZOOM, clampSea, coarseMosaicOrigin, heightRange, type CoarseDem,
+  COARSE_DEM_TILES, COARSE_DEM_ZOOM, OUTER_DEM_ZOOM, clampSea, coarseMosaicOrigin, heightRange, type CoarseDem,
 } from '../lib/geo/coarse-dem'
 import {
   TERRAIN_TILE_DIM,
@@ -42,7 +43,7 @@ import {
   vertexSpacingM,
   imageryTileRange,
 } from '../lib/geo/terrain-sampling'
-import { getMapStyle, type MapStyleId } from '../lib/geo/basemap/map-styles'
+import { getSceneMapStyle, type MapStyleId } from '../lib/geo/basemap/map-styles'
 import { paintTile, toPaintTile, type PaintTile } from '../lib/geo/basemap/vector-painter'
 import { contentFrameFor } from '../lib/geo/basemap/tile-frame'
 import { mosaicChain, providerById, RgbTileProvider, UserRasterProvider } from '../lib/geo/elevation/providers'
@@ -52,6 +53,7 @@ import type { Bbox4326, ElevationProvider, ElevIO, HeightGrid, Provenance, Provi
 import { gatedFetch, isNetOffline, setNetOffline } from '../lib/geo/net-gate'
 import { expandTileTemplate } from '../lib/geo/tile-template'
 import { buildMosaic, MOSAIC_REF_ID } from '../lib/geo/elevation/mosaic'
+import { isMemoryConstrained } from '../lib/loading/device-profile'
 import { fetchWithTimeout, timeoutSignal, FETCH_TIMEOUT_MS } from '../lib/geo/fetch-timeout'
 
 const PATCH_TILES = 3
@@ -142,6 +144,8 @@ export type TerrainWorkerOut =
        * failed — the flat map then stays flat, as before WP2.
        */
       coarse: CoarseDem | null
+      /** The coarse relief as light (mountain-relief `reliefPicture`), only where it is fine enough. */
+      mountain?: Uint8Array | null
       /** Where the heights came from. Set only when the request named a `provider`. */
       provenance?: Provenance
     }
@@ -245,9 +249,11 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
       (fy - (cy - 1)) * TERRAIN_TILE_DIM - 0.5,
     )
 
+    // Among mountains the land around is read as finely as its survey allows, and lit by it.
+    const montane = isMontane(heights)
     const [imagery, coarse] = await Promise.all([
       compositeImagery(cx, cy, req.zoom, req.imageryTemplate, req.imageryZoom, req.vector),
-      buildCoarseDem(req.lat, req.lon).catch((err) => {
+      buildCoarseDem(req.lat, req.lon, req.dem, montane).catch((err) => {
         console.warn('[GeoTerrain] coarse city relief unavailable, the flat map stays flat:', err instanceof Error ? err.message : err)
         return null
       }),
@@ -256,9 +262,13 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
     const transfers: Transferable[] = [heights.buffer, normals.buffer, detail.buffer, sky.buffer]
     if (imagery) transfers.push(imagery)
     if (coarse) transfers.push(coarse.heights.buffer)
+    if (coarse?.outer) transfers.push(coarse.outer.heights.buffer)
+    const mountain = coarse && (req.dem === 'mapterhorn' || (montane && coarse.outer))
+      ? reliefPicture(coarse.heights, coarse.size, WEB_MERCATOR_WORLD_M * Math.cos((req.lat * Math.PI) / 180) / (2 ** coarse.zoom * TERRAIN_TILE_DIM)) : null
+    if (mountain) transfers.push(mountain.buffer)
     const done: Extract<TerrainWorkerOut, { type: 'done' }> = {
       type: 'done', id: req.id, zoom: req.zoom, grid: req.grid,
-      centerTx: cx, centerTy: cy, anchorElevation, heights, normals, detail, sky, imagery, coarse,
+      centerTx: cx, centerTy: cy, anchorElevation, heights, normals, detail, sky, imagery, coarse, mountain,
     }
     if (provenance) done.provenance = provenance
     ;(self.postMessage as (msg: TerrainWorkerOut, transfer: Transferable[]) => void)(
@@ -506,31 +516,69 @@ const BLEND_M = 250
  * lower envelope (at ≈38 m a pixel the erosion would shave the ridges, and the
  * fine patch eases onto this surface anyway).
  */
-async function buildCoarseDem(lat: number, lon: number): Promise<CoarseDem> {
-  const zoom = COARSE_DEM_ZOOM
-  const { fx, fy } = latLonToTileFloat(lat, lon, zoom)
-  const { tileX0, tileY0 } = coarseMosaicOrigin(fx, fy, zoom)
-  const heights = new Float32Array(COARSE_DEM_PX * COARSE_DEM_PX)
-  const dem = demSourceById('terrarium')
+async function buildCoarseDem(lat: number, lon: number, source: DemSourceId | undefined, montane: boolean): Promise<CoarseDem> {
+  const plain = (): Promise<CoarseDem> => coarseMosaic(demSourceById('terrarium'), lat, lon, COARSE_DEM_ZOOM, TERRAIN_TILE_DIM)
+  // Where the fine patch comes from Mapterhorn, so does the land around it: one survey, no
+  // step between the two, and every sample of the same nine tiles instead of one in four.
+  if (source !== 'mapterhorn' && !(source === 'gsi-dem10b' && montane)) return plain()
+  const dem = demSourceById(source), px = isMemoryConstrained() ? TERRAIN_TILE_DIM : 512
+  try {
+    const [near, outer] = await Promise.all([
+      coarseMosaic(dem, lat, lon, COARSE_DEM_ZOOM, px),
+      // The horizon is a nicety: without it the edge keeps its height, as before.
+      coarseMosaic(dem, lat, lon, OUTER_DEM_ZOOM, TERRAIN_TILE_DIM).catch(() => null),
+    ])
+    return outer ? { ...near, outer, minM: Math.min(near.minM, outer.minM), maxM: Math.max(near.maxM, outer.maxM) } : near
+  } catch (err) {
+    console.warn('[GeoTerrain] fine coarse relief unavailable, using the global one:', err instanceof Error ? err.message : err)
+    return plain()
+  }
+}
+
+/** A tile of a national survey that lies wholly in the sea is not published: that is height 0 there, not a failure. */
+async function landPixels(dem: DemSource, z: number, x: number, y: number, px: number): Promise<Uint8ClampedArray> {
+  try { return await fetchTilePixels(demTileUrl(dem, z, x, y), px) } catch (err) {
+    if (dem.id !== 'gsi-dem10b' || !/HTTP 404/.test(String(err))) throw err
+    return new Uint8ClampedArray(px * px * 4)
+  }
+}
+
+/** The four tiles one zoom deeper as one of 512 px, for a survey published in small tiles. */
+async function fetchFourPixels(dem: DemSource, z: number, x: number, y: number): Promise<Uint8ClampedArray> {
+  const d = TERRAIN_TILE_DIM, out = new Uint8ClampedArray(4 * d * d * 4)
+  await Promise.all([0, 1, 2, 3].map(async (q) => {
+    const qx = q & 1, qy = q >> 1, part = await landPixels(dem, z + 1, x * 2 + qx, y * 2 + qy, d)
+    for (let row = 0; row < d; row++) out.set(part.subarray(row * d * 4, (row + 1) * d * 4), ((qy * d + row) * 2 * d + qx * d) * 4)
+  }))
+  return out
+}
+
+/** Nine tiles read at `px` samples a side: 512 is one zoom deeper than the tile's own. */
+async function coarseMosaic(dem: DemSource, lat: number, lon: number, tileZoom: number, px: number): Promise<CoarseDem> {
+  const { fx, fy } = latLonToTileFloat(lat, lon, tileZoom)
+  const { tileX0, tileY0 } = coarseMosaicOrigin(fx, fy, tileZoom)
+  const size = COARSE_DEM_TILES * px, k = px / TERRAIN_TILE_DIM
+  const heights = new Float32Array(size * size)
   await Promise.all(
-    Array.from({ length: COARSE_DEM_TILES * COARSE_DEM_TILES }, async (_, k) => {
-      const col = k % COARSE_DEM_TILES
-      const row = Math.floor(k / COARSE_DEM_TILES)
-      const data = await fetchTilePixels(demTileUrl(dem, zoom, tileX0 + col, tileY0 + row))
-      for (let y = 0; y < TERRAIN_TILE_DIM; y++) {
-        const src = y * TERRAIN_TILE_DIM * 4
-        const dst = (row * TERRAIN_TILE_DIM + y) * COARSE_DEM_PX + col * TERRAIN_TILE_DIM
-        for (let x = 0; x < TERRAIN_TILE_DIM; x++) {
+    Array.from({ length: COARSE_DEM_TILES * COARSE_DEM_TILES }, async (_, i) => {
+      const col = i % COARSE_DEM_TILES
+      const row = Math.floor(i / COARSE_DEM_TILES)
+      const data = k > 1 && !dem.halvesToParent ? await fetchFourPixels(dem, tileZoom, tileX0 + col, tileY0 + row)
+        : await landPixels(dem, tileZoom, tileX0 + col, tileY0 + row, px)
+      for (let y = 0; y < px; y++) {
+        const src = y * px * 4
+        const dst = (row * px + y) * size + col * px
+        for (let x = 0; x < px; x++) {
           const o = src + x * 4
           heights[dst + x] = dem.decode(data[o], data[o + 1], data[o + 2], data[o + 3])
         }
       }
     }),
   )
-  despeckleHeightGrid(heights, COARSE_DEM_PX, COARSE_DEM_PX)
+  if (!dem.bareEarth) despeckleHeightGrid(heights, size, size)
   clampSea(heights)
   const { minM, maxM } = heightRange(heights)
-  return { zoom, tileX0, tileY0, size: COARSE_DEM_PX, heights, minM, maxM }
+  return { zoom: tileZoom + Math.log2(k), tileX0: tileX0 * k, tileY0: tileY0 * k, size, heights, minM, maxM }
 }
 
 // ── Drape only (provider switch — DEM untouched) ────────────────────────────────
@@ -650,7 +698,11 @@ function postError(id: string, err: unknown): void {
 async function blitHeights(
   unified: Float32Array, dem: DemSource, tx: number, ty: number, zoom: number, col: number, row: number,
 ): Promise<void> {
-  const data = await fetchTilePixels(demTileUrl(dem, zoom, tx, ty))
+  const data = await fetchTilePixels(demTileUrl(dem, zoom, tx, ty)).catch(async (err: unknown) => {
+    if (!dem.halvesToParent || !/HTTP 404/.test(String(err))) throw err
+    const side = TERRAIN_TILE_DIM * 2
+    return tileQuarter(await fetchTilePixels(demTileUrl(dem, zoom - 1, tx >> 1, ty >> 1), side), side, tx & 1, ty & 1)
+  })
   const ox = col * TERRAIN_TILE_DIM
   const oy = row * TERRAIN_TILE_DIM
   for (let y = 0; y < TERRAIN_TILE_DIM; y++) {
@@ -663,7 +715,7 @@ async function blitHeights(
   }
 }
 
-async function fetchTilePixels(url: string): Promise<Uint8ClampedArray> {
+async function fetchTilePixels(url: string, dim = TERRAIN_TILE_DIM): Promise<Uint8ClampedArray> {
   const blob = await fetchWithTimeout(gatedFetch, url, async (res) => {
     if (!res.ok) throw new Error(`terrain tile HTTP ${res.status} (${url})`)
     return res.blob()
@@ -680,7 +732,7 @@ async function fetchTilePixels(url: string): Promise<Uint8ClampedArray> {
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
     if (!ctx) throw new Error('2d context unavailable in worker')
     ctx.drawImage(bitmap, 0, 0)
-    return pickTilePixels(ctx.getImageData(0, 0, bitmap.width, bitmap.height).data, bitmap.width, TERRAIN_TILE_DIM)
+    return pickTilePixels(ctx.getImageData(0, 0, bitmap.width, bitmap.height).data, bitmap.width, dim)
   } finally {
     bitmap.close()
   }
@@ -780,7 +832,7 @@ async function paintVectorSlot(
   // In memory, not on the GPU: see basemap-paint.worker.
   const ctx = slot.getContext('2d', { willReadFrequently: true })
   if (!ctx) return
-  paintTile(ctx as unknown as CanvasRenderingContext2D, getMapStyle(v.styleId), tile ? [{
+  paintTile(ctx as unknown as CanvasRenderingContext2D, getSceneMapStyle(v.styleId), tile ? [{
     tile, left: Math.round(f.ox * D), top: Math.round(f.oy * D),
     right: Math.round((f.ox + f.k) * D), bottom: Math.round((f.oy + f.k) * D),
   }] : [], {

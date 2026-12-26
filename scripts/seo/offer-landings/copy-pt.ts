@@ -101,10 +101,10 @@ export const copy: LangCopy = {
         h2: "Um preço, todos os projetos",
         rows: [
           ["Project", "{{price.project.monthly}} / mês ({{price.project.perMonthYearly}} com faturação anual)", "5 utilizadores, links de fornecedor ilimitados (os fornecedores não contam como utilizadores), verificações no navegador sem limite, histórico do projeto e relatórios partilhados"],
-          ["Oferta fundador", "−30% durante 12 meses", "Para os primeiros 10 projetos, em troca de um caso publicado e de uma entrevista de 30 minutos ao fim de três meses"],
+          "founder",
           ["Fornecedores", "0 €", "Verificam no navegador sem conta. É essa a ideia."],
         ],
-        after: "Hoje não é cobrado nenhum pagamento: o acesso antecipado é gratuito enquanto decorrem os pilotos. Preços sem IVA. Veja todos os planos em [preços](pricing).",
+        after: "Hoje não é cobrado nenhum pagamento: o acesso antecipado é gratuito enquanto decorrem os pilotos. Preços com IVA incluído. Veja todos os planos em [preços](pricing).",
       },
       objections: {
         label: "Objeções",
@@ -198,7 +198,7 @@ export const copy: LangCopy = {
           ["Pack de 5", "{{price.report.pack5}}", "Cinco relatórios para usar em 12 meses"],
           ["Pro", "{{price.pro.monthly}} / mês ({{price.pro.perMonthYearly}} com faturação anual)", "Se entrega todas as semanas: projetos guardados, relatórios com a sua marca e ficheiros grandes"],
         ],
-        after: "Hoje não é cobrado nenhum pagamento: o relatório alojado está em acesso antecipado. Preços sem IVA. Veja todos os planos em [preços](pricing).",
+        after: "Hoje não é cobrado nenhum pagamento: o relatório alojado está em acesso antecipado. Preços com IVA incluído. Veja todos os planos em [preços](pricing).",
       },
       objections: {
         label: "Objeções",

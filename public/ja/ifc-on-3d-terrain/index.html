@@ -329,7 +329,7 @@ select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-te
 .sn *{box-sizing:border-box}
 .sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
 .sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-mark{display:block;flex:none;width:24px;height:24px}
 .sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
 .sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
@@ -546,7 +546,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 <body>
   <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
     <div class="sn-in">
-      <a href="/ja/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <a href="/ja/" class="sn-logo" aria-label="IFC Viewer"><img class="sn-mark" src="/brand/mark-72.webp" width="24" height="24" alt=""><span>IFC Viewer</span></a>
       <nav class="sn-nav" aria-label="メインメニュー">
         <details class="sn-d"><summary class="sn-s">製品<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/ja/ifc-validator-online/"><span>IFC バリデーター</span><small>45 のルール、IDS、Health Score</small></a></li><li><a href="/ja/ifc-editor-online/"><span>IFC エディター</span><small>名前・プロパティ・GUID を修正</small></a></li><li><a href="/ja/integrations/"><span>連携</span><small>WordPress、Shopify、デスクトップツール</small></a></li><li><a href="/sdk/ja/"><span>開発者向け SDK</span><small>自社アプリにビューアを組み込む</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s">ソリューション<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/ja/for-contractors/"><span>建設会社</span><small>合格したモデルだけを確認</small></a></li><li><a href="/ja/for-engineering/"><span>設計・エンジニアリング</span><small>一度で受理されるモデルを納品</small></a></li><li><a href="/ja/ifc-delivery-control/"><span>納品管理</span><small>要件を 1 つのリンクで共有</small></a></li><li><a href="/ja/lightweight-cde-bim-studio/"><span>軽量 CDE</span><small>小規模チーム向けのファイル・権限・検索</small></a></li></ul></div></details>
@@ -581,7 +581,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h1>IFC モデルを実際の 3D 地形の上に <span>生きた山岳風景の中で、ブラウザだけで</span></h1>
         <p class="lead">IFC ファイルをドロップすると、ビューアーが敷地の実際の起伏の上に配置し、周囲に OpenStreetMap の町並みを表示します。マップを「プレゼンテーション」に切り替えると斜面が息づきます。樹木、花咲く下草、野の花の草地、急斜面の岩、遠い尾根の青いかすみ。無料で、ご自身で選ばない限りファイルはアップロードされません。</p>
         <div class="go">
-          <a href="/ja/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=hero" class="btn" data-cta="terrain_hero">ライブシーンを開く</a>
+          <a href="/ja/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-14,9,-34,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=hero" class="btn" data-cta="terrain_hero">ライブシーンを開く</a>
           <a href="/ja/" class="alt" data-cta="terrain_viewer">無料の IFC ビューアーを開く</a>
         </div>
         </div>
@@ -666,8 +666,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container">
         <p class="label">試してみる</p>
         <h2>自分でシーンを歩き回る</h2>
-        <p class="sub">クリックすると、ビエリャ上方の斜面に建つ FZK-Haus をここでビューアーに読み込みます。回転、草地へのズーム、または<a href="/ja/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=fullscreen" data-cta="terrain_fullscreen">全画面</a>で開けます。</p>
-        <div class="live" data-live="/ja/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=embed&amp;ui=client" data-title="ビエリャ上方の 3D 地形上の FZK-Haus IFC モデル、IFC Viewer Online でライブ表示">
+        <p class="sub">クリックすると、ビエリャ上方の斜面に建つ FZK-Haus をここでビューアーに読み込みます。回転、草地へのズーム、または<a href="/ja/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-14,9,-34,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=fullscreen" data-cta="terrain_fullscreen">全画面</a>で開けます。</p>
+        <div class="live" data-live="/ja/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-14,9,-34,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=embed&amp;ui=client" data-title="ビエリャ上方の 3D 地形上の FZK-Haus IFC モデル、IFC Viewer Online でライブ表示">
           <picture>
             <source type="image/webp" srcset="/images/gis/fzk-haus-vielha-3d-terrain-presentation-look-800.webp 800w, /images/gis/fzk-haus-vielha-3d-terrain-presentation-look-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
             <img src="/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg" width="1600" height="900" alt="" loading="lazy" decoding="async" />
@@ -728,7 +728,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container">
         <h2>あなたのプロジェクトを、その斜面に</h2>
         <p>IFC を開き、マップをオンにしてプレゼンテーションを選ぶだけ。無料、ブラウザで。</p>
-        <a href="/ja/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=bottom" class="btn" data-cta="terrain_bottom">ライブシーンを開く</a>
+        <a href="/ja/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-14,9,-34,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=bottom" class="btn" data-cta="terrain_bottom">ライブシーンを開く</a>
         <p class="note"><a href="/ja/" data-cta="terrain_viewer_bottom">無料の IFC ビューアーを開く</a></p>
       </div>
     </section>

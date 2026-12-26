@@ -17,13 +17,19 @@
 //
 // Everything is instanced: one draw call per prop type, whatever the count.
 
+import { lotFrame, parkingLotSteps } from './parking-lots'
+import { deckPlan, deckSpots } from './parking-decks'
+import { runToEnd } from './steps'
 import * as THREE from 'three'
 import { trainPlacements } from './train-placement'
 import { sampleProfile, type SolvedProfile } from './vertical-network'
+import { streetBridgeZ } from './street-bridges'
 import { latLonToNormalized, metresToNormalized } from './geo-math'
 import { hashId, variate } from './feature-variation'
+import { toLinear } from './city-palette'
 import { createGroundFrame } from './ground-frame'
 import { propCapScale } from './scene-budget'
+import { pointInRing } from './road-clearance'
 
 /** The vertical frame these options describe — see ground-frame. */
 function groundFrameFor(opts: PropsOptions): ReturnType<typeof createGroundFrame> {
@@ -50,6 +56,8 @@ export interface PropsOptions {
    * so a missing asset degrades to the box rather than to nothing.
    */
   assets?: Map<string, THREE.BufferGeometry> | null
+  /** The buses standing at the stops (bus-standing): how many, off the cars' cap, and where no car goes. */
+  buses?: { count: number; taken: (nx: number, ny: number) => boolean }
 }
 
 export interface PropsLayer {
@@ -79,6 +87,8 @@ function merge(parts: Array<{ geo: THREE.BufferGeometry; color: [number, number,
   const colors: number[] = []
 
   for (const { geo, color } of parts) {
+    // Written as they look; a vertex colour is reflectance.
+    const tone = toLinear(color)
     const g = geo.index ? geo.toNonIndexed() : geo
     g.computeVertexNormals()
     const p = g.getAttribute('position')
@@ -86,7 +96,7 @@ function merge(parts: Array<{ geo: THREE.BufferGeometry; color: [number, number,
     for (let i = 0; i < p.count; i++) {
       positions.push(p.getX(i), p.getY(i), p.getZ(i))
       normals.push(n.getX(i), n.getY(i), n.getZ(i))
-      colors.push(color[0], color[1], color[2])
+      colors.push(tone[0], tone[1], tone[2])
     }
     if (g !== geo) g.dispose()
     geo.dispose()
@@ -341,6 +351,10 @@ const CAR_SPACING_M = 85
 /** Scatter caps shrink ×0.25 on low-memory mobile (iOS tab-kill budget). */
 const CAP_SCALE = propCapScale()
 const MAX_CARS = Math.round(700 * CAP_SCALE)
+/** Standing in car parks, on top of the ones in the streets. */
+const MAX_PARKED = Math.round(500 * CAP_SCALE)
+/** …and on the decks of multi-storey ones. */
+const MAX_ON_DECKS = Math.round(240 * CAP_SCALE)
 const MAX_TRAINS = Math.round(40 * CAP_SCALE)
 /** Carriages in a standing train. */
 const TRAIN_CARRIAGES = 4
@@ -424,14 +438,14 @@ export function buildVehicleLayer(
   const lamps: Placement[] = []
   const canopies: Array<{ x: number; y: number; z: number; yaw: number; widthScale: number }> = []
 
-  const groundZ = (x: number, y: number): number => frame.groundZ(x, y)
+  const groundZ = (x: number, y: number): number => streetBridgeZ(opts.vertical, x, y) ?? frame.groundZ(x, y)
 
   for (const f of features) {
     const isRoad = f.kind === 'road' && f.widthM !== undefined
       && f.widthM >= MIN_ROAD_WIDTH_M && !f.style.crossing
     const isTrack = f.kind === 'rail' && f.widthM !== undefined && f.style.railKind !== 'platform'
     if ((!isRoad && !isTrack) || !f.ring || f.ring.length < 2) continue
-    if (isRoad && cars.length >= MAX_CARS) continue
+    if (isRoad && cars.length >= MAX_CARS - (opts.buses?.count ?? 0)) continue
     if (isTrack && carriages.length >= MAX_TRAINS * TRAIN_CARRIAGES) continue
 
     // Only some ways carry anything — every street occupied looks staged.
@@ -476,11 +490,48 @@ export function buildVehicleLayer(
           x: px, y: py, z: groundZ(px, py), yaw, seed,
           wide: isRoad && f.widthM! >= MIN_BUS_ROAD_WIDTH_M,
         }
-        if (isRoad) cars.push(spot)
+        if (isRoad) { if (!opts.buses?.taken(px, py)) cars.push(spot) }
         else carriages.push(spot)
         t += isTrack ? (20 * mToN) : spacing
       }
       carried = Math.max(0, t - len)
+    }
+  }
+
+  // ── Parked in the bays of the car parks ─────────────────────────────────────
+  // As sparse as the streets: a full lot hides the lines that make it a lot.
+  const lots = runToEnd(parkingLotSteps(features, opts.anchorLat, opts.anchorLon ?? 0)), at = lotFrame(opts.anchorLat, opts.anchorLon ?? 0)
+  const bays = lots.flatMap((l) => l.plan.bays.flatMap((b, i) =>
+    (b.widthM < 3 && !b.disabled && variate(`${l.id}#${i}`, 41) < 0.2 + 0.35 * variate(l.id, 42) ? [{ b, seed: `${l.id}#${i}` }] : [])))
+  // Thinned evenly to the cap, not cut off after the first lots.
+  const every = Math.max(1, bays.length / MAX_PARKED)
+  for (let k = 0; k < bays.length; k += every) {
+    const { b, seed } = bays[Math.floor(k)], x = at.origin.nx + b.x * at.mToN, y = at.origin.ny + b.y * at.mToN
+    // Nose in or backed in, and nobody dead in the middle.
+    const back = variate(seed, 43) < 0.35 ? Math.PI : 0, off = (variate(seed, 44) - 0.5) * 0.3
+    cars.push({ x: x + b.dy * off * mToN, y: y - b.dx * off * mToN, z: groundZ(x, y), yaw: Math.atan2(b.dy, b.dx) + back, seed })
+  }
+
+  // …and on the decks of the multi-storey ones, which stand on the lowest ground
+  // under them like any building (building-mesh).
+  let decked = 0
+  for (const f of features) {
+    if (!f.style.decks || !f.ring || f.isBuildingPart || decked >= MAX_ON_DECKS) continue
+    const open = (r: NonNullable<typeof f.ring>): THREE.Vector2[] => {
+      const q = r.map((p) => { const l = at.toLocal(p); return new THREE.Vector2(l.x, l.y) })
+      if (q.length > 1 && q[0].distanceTo(q[q.length - 1]) < 0.01) q.pop()
+      return THREE.ShapeUtils.isClockWise(q) ? q.reverse() : q
+    }
+    const ring = open(f.ring), floor = Math.min(...ring.map((p) => frame.groundM(at.origin.nx + p.x * at.mToN, at.origin.ny + p.y * at.mToN)))
+    const plan = deckPlan(f.height.heightM, f.style.decks.levels)
+    for (const [i, s] of deckSpots(ring, (f.holes ?? []).map(open), plan).entries()) {
+      const seed = `${f.id}@${i}`
+      if (decked >= MAX_ON_DECKS || variate(seed, 41) > 0.4) continue
+      decked++
+      cars.push({
+        x: at.origin.nx + s.x * at.mToN, y: at.origin.ny + s.y * at.mToN, z: frame.zAtElevationM(floor) + s.z * mToN,
+        yaw: Math.atan2(s.dy, s.dx) + (variate(seed, 43) < 0.35 ? Math.PI : 0), seed,
+      })
     }
   }
 
@@ -489,9 +540,14 @@ export function buildVehicleLayer(
   // own spacing, their own minimum road, and they stand on the kerb rather than
   // in a lane. Folding them in would make both harder to reason about.
   const lampSpacing = LAMP_SPACING_M * mToN
+  // A bus platform has its own lights, under its own roof.
+  const busPlatforms = features.filter((f) => f.style.furniture === 'bus_island' && f.ring && f.ring.length >= 3)
+    .map((f) => f.ring!.map((pt) => { const n = latLonToNormalized(pt.lat, pt.lon); return { x: n.nx, y: n.ny } }))
   for (const f of features) {
     if (lamps.length >= MAX_LAMPS) break
     if (f.kind !== 'road' || f.widthM === undefined || f.style.crossing) continue
+    // A motorway has its lamps where the map says so (road-furniture-motorway).
+    if (f.style.highway === 'motorway' || (f.style.highway === 'trunk' && f.style.lit)) continue
     if (f.widthM < MIN_LAMP_ROAD_WIDTH_M || !f.ring || f.ring.length < 2) continue
 
     // Which kerb is decided ONCE per way. Columns that swap sides halfway down
@@ -514,6 +570,8 @@ export function buildVehicleLayer(
       while (t <= len && lamps.length < MAX_LAMPS) {
         const x = a.nx + (dx * t) / len - (dy / len) * off * side
         const y = a.ny + (dy * t) / len + (dx / len) * off * side
+        t += lampSpacing
+        if (busPlatforms.some((r) => pointInRing({ x, y }, r))) continue
         lamps.push({
           x, y, z: groundZ(x, y),
           // The arm has to reach OVER the carriageway, so the column faces back
@@ -521,7 +579,6 @@ export function buildVehicleLayer(
           yaw: yaw - (side * Math.PI) / 2,
           seed: `${f.id}#lamp${lamps.length}`,
         })
-        t += lampSpacing
       }
       carried = Math.max(0, t - len)
     }
@@ -580,7 +637,8 @@ export function buildVehicleLayer(
   const authoredBench = opts.assets?.get('bench') ?? null
   const authoredBin = opts.assets?.get('litter-bin') ?? null
   const authoredBollard = opts.assets?.get('bollard') ?? null
-  const authoredShelter = opts.assets?.get('bus-shelter') ?? null
+  // Where the stops were surveyed (bus-stop-mesh), none are made up beside them.
+  const authoredShelter = features.some((f) => f.style.busStop) ? null : opts.assets?.get('bus-shelter') ?? null
 
   if (authoredBench || authoredBin || authoredBollard || authoredShelter) {
     const restSpacing = FURNITURE_SPACING_M * mToN
@@ -732,7 +790,7 @@ export function buildVehicleLayer(
       const col = new THREE.Color()
       spots.forEach((spot, i) => {
         const [r, g, b] = CAR_COLORS[hashId(`${spot.seed}#paint`) % CAR_COLORS.length]
-        mesh.setColorAt(i, col.setRGB(r, g, b))
+        mesh.setColorAt(i, col.setRGB(r, g, b, THREE.SRGBColorSpace))
       })
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
       group.add(mesh)

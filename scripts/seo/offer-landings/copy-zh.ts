@@ -101,10 +101,10 @@ export const copy: LangCopy = {
         h2: '一个价格，所有项目',
         rows: [
           ['Project', '{{price.project.monthly}} / 月（按年付费 {{price.project.perMonthYearly}}）', '5 个席位，供应商链接不限（供应商不占席位），浏览器内检查不限次数，项目历史和共享报告'],
-          ['创始客户优惠', '12 个月 −30%', '限前 10 个项目，条件是发布一个案例，并在三个月后接受 30 分钟访谈'],
+          'founder',
           ['供应商', '0 €', '他们无需账户即可在浏览器中检查。这正是关键所在。'],
         ],
-        after: '目前不收取任何费用：试点期间抢先体验免费。价格不含增值税。所有方案见[价格](pricing)。',
+        after: '目前不收取任何费用：试点期间抢先体验免费。价格含增值税。所有方案见[价格](pricing)。',
       },
       objections: {
         label: '常见疑虑',
@@ -198,7 +198,7 @@ export const copy: LangCopy = {
           ['5 份套餐', '{{price.report.pack5}}', '五份报告，12 个月内使用'],
           ['Pro', '{{price.pro.monthly}} / 月（按年付费 {{price.pro.perMonthYearly}}）', '如果您每周交付：保存项目、品牌报告和大文件'],
         ],
-        after: '目前不收取任何费用：托管报告处于抢先体验阶段。价格不含增值税。所有方案见[价格](pricing)。',
+        after: '目前不收取任何费用：托管报告处于抢先体验阶段。价格含增值税。所有方案见[价格](pricing)。',
       },
       objections: {
         label: '常见疑虑',

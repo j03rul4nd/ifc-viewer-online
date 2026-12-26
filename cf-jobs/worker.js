@@ -23,13 +23,31 @@ const MB = 1024 * 1024
 export const ROLE_MAX_BYTES = {
   pdf: 25 * MB, cert_pdf: 25 * MB, bcf: 25 * MB,
   diff_json: 5 * MB, report_json: 5 * MB,
-  ifc: 150 * MB, ifc_in: 150 * MB,
+  ifc: 150 * MB, ifc_in: 500 * MB,
+}
+/** What free and trial accounts may send for conversion. */
+const FREE_IFC_IN = 150 * MB
+/**
+ * Largest IFC a plan may send for conversion. Paid plans get PRO_IFC_MAX_MB,
+ * which stays at the free limit until the home runner takes bigger files
+ * (hp-server/joel-ifc-worker): raise it only after the runner is updated.
+ */
+export function maxIfcIn(env, plan) {
+  if (!PAID.includes(plan)) return FREE_IFC_IN
+  return Math.min(Math.max(num(env.PRO_IFC_MAX_MB, 150) * MB, FREE_IFC_IN), ROLE_MAX_BYTES.ifc_in)
 }
 const MAX_FRAG_OUT = 300 * MB
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
 const LEASE_MS = 15 * 60_000
 const MAX_ATTEMPTS = 2
+/** Life of the presigned upload addresses, in seconds. */
+const UPLOAD_S = 900
+const OUT_UPLOAD_S = 1800
+/** For this long after a job ends without a result, the cron looks for files that arrived late. */
+const LATE_SWEEP_MS = DAY
+/** The file asked for more than one conversion may use: a second try would end the same way. */
+const TOO_HEAVY = ['timeout', 'oom']
 const PAID = ['pro', 'founder']
 export const PLANS = ['free', 'trial', 'founder', 'pro']
 const ALLOWED_ORIGINS = [
@@ -304,11 +322,6 @@ export async function chargeJob(env, userId, kind, jobId) {
   return { tier: trialActive(acc, now) ? 'trial' : 'free', charge: 'taste' }
 }
 
-async function refund(env, job) {
-  if (job.charge === 'taste') await env.DB.prepare('DELETE FROM taste WHERE job_id=?').bind(job.id).run()
-  if (job.charge === 'trial') await env.DB.prepare('UPDATE accounts SET trial_jobs=MAX(trial_jobs-1,0) WHERE user_id=?').bind(job.user_id).run()
-}
-
 async function quota(env, userId) {
   const now = deps.now()
   const acc = await account(env, userId)
@@ -322,6 +335,7 @@ async function quota(env, userId) {
     trial: { until: acc?.trial_until ?? null, active: plan === 'trial', used: acc?.trial_jobs ?? 0, limit: num(env.TRIAL_JOB_CAP, 3), days: num(env.TRIAL_DAYS, 14) },
     taste: { compare: taste('honey_compare'), fix: taste('honey_fix_report'), frag: taste('large_frag') },
     retentionDays: shareDays(env, plan),
+    maxIfcMb: Math.floor(maxIfcIn(env, plan) / MB),
     killed: {
       all: await flag(env, 'jobs:off'),
       compare: await flag(env, 'jobs:off:honey_compare'),
@@ -332,7 +346,7 @@ async function quota(env, userId) {
 }
 
 async function deleteKeys(env, files) {
-  const keys = (files ?? []).map((f) => f.key).filter(Boolean)
+  const keys = [...new Set((files ?? []).map((f) => f.key).filter(Boolean))]
   if (keys.length && env.BUCKET) { try { await env.BUCKET.delete(keys) } catch { /* lifecycle rules are the backstop */ } }
 }
 const parseFiles = (job) => { try { return JSON.parse(job.files || '[]') } catch { return [] } }
@@ -375,6 +389,13 @@ async function createJob(request, env, claims) {
   const stored = await env.DB.prepare("SELECT COALESCE(SUM(in_bytes+out_bytes),0) AS b FROM jobs WHERE status IN ('uploading','queued','running','done')").first()
   if ((stored?.b ?? 0) + total > num(env.STORAGE_CAP_BYTES, 8 * 1024 * MB)) return capacity(request)
 
+  // Before anything is charged: a file over this plan's limit costs no credit.
+  const ifcIn = files.find((f) => f.role === 'ifc_in')
+  if (ifcIn && ifcIn.bytes > FREE_IFC_IN) {
+    const plan = effectivePlan(env, await account(env, claims.sub), claims.sub, now)
+    if (ifcIn.bytes > maxIfcIn(env, plan)) return PAID.includes(plan) ? json(request, { error: 'bad_size' }, 400) : json(request, { reason: 'upgrade' }, 402)
+  }
+
   const id = randomId(12)
   const paid = await chargeJob(env, claims.sub, kind, id)
   if (paid.error === 'capacity') return capacity(request)
@@ -395,7 +416,7 @@ async function createJob(request, env, claims) {
     .bind(id, claims.sub, claims.email, kind, now, now, JSON.stringify(storedFiles), client ? 0 : total, client ? total : 0, ref, locale, paid.tier, paid.charge, summary).run()
   const uploads = await Promise.all(storedFiles.map(async (f) => ({
     role: f.role, key: f.key,
-    url: await presignR2(env, 'PUT', f.key, { expiresIn: 900, headers: { 'content-length': f.bytes, 'content-type': f.type }, date: new Date(now) }),
+    url: await presignR2(env, 'PUT', f.key, { expiresIn: UPLOAD_S, headers: { 'content-length': f.bytes, 'content-type': f.type }, date: new Date(now) }),
   })))
   return json(request, { jobId: id, tier: paid.tier, uploads }, 201)
 }
@@ -405,9 +426,34 @@ async function ownedJob(env, id, userId) {
   return job && job.user_id === userId ? job : null
 }
 
-async function failJob(env, job, errorKind) {
-  await env.DB.prepare("UPDATE jobs SET status='failed', error_kind=?, updated_at=?, lease_until=NULL WHERE id=?").bind(errorKind, deps.now(), job.id).run()
-  await refund(env, job)
+const changed = (r) => (r?.meta?.changes ?? 0) === 1
+
+// Failed jobs from before this mark were all given back, and still say taste or trial.
+const KEPT = ':kept'
+
+/**
+ * Final failure, only from the status the caller read; false when the job has moved on.
+ * One transaction gives the allowance back and closes the job, so it is given back once.
+ * A free job that was too heavy keeps its charge, marked KEPT: the conversion was done in full.
+ */
+async function failJob(env, job, errorKind, { lapsed = false } = {}) {
+  const keep = TOO_HEAVY.includes(errorKind) && !PAID.includes(job.tier)
+  // `lapsed` (cron): and only while the runner has not renewed its lease.
+  const at = `id=? AND status=?${lapsed ? ' AND lease_until<?' : ''}`
+  const from = [job.id, job.status, ...(lapsed ? [deps.now()] : [])]
+  const close = env.DB.prepare(`UPDATE jobs SET status='failed', charge=${keep ? `charge||'${KEPT}'` : 'NULL'}, error_kind=?, updated_at=?, lease_until=NULL WHERE ${at}`).bind(errorKind, deps.now(), ...from)
+  const done = await env.DB.batch(keep ? [close] : [
+    env.DB.prepare(`DELETE FROM taste WHERE job_id=(SELECT id FROM jobs WHERE ${at} AND charge='taste')`).bind(...from),
+    env.DB.prepare(`UPDATE accounts SET trial_jobs=MAX(trial_jobs-1,0) WHERE user_id=(SELECT user_id FROM jobs WHERE ${at} AND charge='trial')`).bind(...from),
+    close,
+  ])
+  return changed(done.at(-1))
+}
+
+/** The job is no longer in the state this request started from. */
+async function movedOn(request, env, id) {
+  const now = await env.DB.prepare('SELECT status FROM jobs WHERE id=?').bind(id).first()
+  return json(request, { error: 'bad_state', status: now?.status ?? null }, 409)
 }
 
 async function completeJob(request, env, claims, id) {
@@ -418,7 +464,7 @@ async function completeJob(request, env, claims, id) {
   for (const f of files) {
     const head = await env.BUCKET.head(f.key)
     if (!head || head.size !== f.bytes) {
-      await failJob(env, job, 'upload_mismatch')
+      if (!(await failJob(env, job, 'upload_mismatch'))) return movedOn(request, env, id)
       await deleteKeys(env, files)
       return json(request, { error: 'upload_mismatch', role: f.role }, 400)
     }
@@ -427,23 +473,34 @@ async function completeJob(request, env, claims, id) {
   if (KINDS[job.kind].client) {
     const shareId = randomId(16)
     const expires = now + shareDays(env, job.tier) * DAY
-    await env.DB.prepare("UPDATE jobs SET status='done', share_id=?, expires_at=?, updated_at=? WHERE id=?").bind(shareId, expires, now, id).run()
+    const done = await env.DB.prepare("UPDATE jobs SET status='done', share_id=?, expires_at=?, updated_at=? WHERE id=? AND status='uploading'").bind(shareId, expires, now, id).run()
+    if (!changed(done)) return movedOn(request, env, id)
     await mailReady(env, { ...job, share_id: shareId, expires_at: expires }, shareBase(env, request)).catch(() => false)
     return json(request, { jobId: id, status: 'done', shareId, expiresAt: expires })
   }
-  await env.DB.prepare("UPDATE jobs SET status='queued', updated_at=? WHERE id=?").bind(now, id).run()
+  const queued = await env.DB.prepare("UPDATE jobs SET status='queued', updated_at=? WHERE id=? AND status='uploading'").bind(now, id).run()
+  if (!changed(queued)) return movedOn(request, env, id)
   return json(request, { jobId: id, status: 'queued' })
 }
 
 const publicJob = (j) => ({
   id: j.id, kind: j.kind, status: j.status, tier: j.tier, createdAt: j.created_at, expiresAt: j.expires_at,
   shareId: j.status === 'done' ? j.share_id : null, opens: j.opens, errorKind: j.error_kind,
+  // Whether this job used up a free conversion or send (false once it is given back).
+  counted: j.status === 'failed' ? String(j.charge).endsWith(KEPT) : j.charge === 'taste' || j.charge === 'trial',
   files: parseFiles(j).map((f) => ({ role: f.role, name: f.name, bytes: f.bytes })),
 })
 
+/** Every place a job may have a file in R2, whatever its row says now. */
+function allKeys(job) {
+  const spec = KINDS[job.kind]
+  const roles = (spec?.roles ?? []).map((role) => ({ key: `${spec.client ? 'out' : 'in'}/${job.id}/${role}` }))
+  return [...parseFiles(job), ...roles, ...(job.kind === 'large_frag' ? [{ key: `out/${job.id}/model.frag` }] : [])]
+}
+
 async function revoke(env, job) {
-  await env.DB.prepare("UPDATE jobs SET status='revoked', updated_at=?, lease_until=NULL WHERE id=?").bind(deps.now(), job.id).run()
-  await deleteKeys(env, [...parseFiles(job), ...(job.kind === 'large_frag' ? [{ key: `out/${job.id}/model.frag` }] : [])])
+  await env.DB.prepare("UPDATE jobs SET status='revoked', updated_at=?, lease_until=NULL WHERE id=? AND status IN ('uploading','queued','running','done')").bind(deps.now(), job.id).run()
+  await deleteKeys(env, allKeys(job))
 }
 
 // ---- runner routes ----------------------------------------------------------
@@ -463,7 +520,7 @@ async function runnerRoute(request, env, parts) {
     return json(request, {
       jobId: job.id,
       inUrl: await presignR2(env, 'GET', inFile.key, { expiresIn: 900, date: new Date(now) }),
-      outUrl: await presignR2(env, 'PUT', outKey, { expiresIn: 1800, headers: { 'content-type': 'application/octet-stream' }, date: new Date(now) }),
+      outUrl: await presignR2(env, 'PUT', outKey, { expiresIn: OUT_UPLOAD_S, headers: { 'content-type': 'application/octet-stream' }, date: new Date(now) }),
       maxOutBytes: MAX_FRAG_OUT,
     })
   }
@@ -473,22 +530,24 @@ async function runnerRoute(request, env, parts) {
   if (job.status !== 'running') return json(request, { error: 'bad_state', status: job.status }, 409)
   const inFiles = parseFiles(job)
   if (parts[1] === 'heartbeat' && request.method === 'POST') {
-    await env.DB.prepare('UPDATE jobs SET lease_until=?, updated_at=? WHERE id=?').bind(now + LEASE_MS, now, id).run()
+    const beat = await env.DB.prepare("UPDATE jobs SET lease_until=?, updated_at=? WHERE id=? AND status='running'").bind(now + LEASE_MS, now, id).run()
+    if (!changed(beat)) return movedOn(request, env, id)
     return json(request, { ok: true })
   }
   if (parts[1] === 'done' && request.method === 'POST') {
     const outKey = `out/${id}/model.frag`
     const head = await env.BUCKET.head(outKey)
     if (!head || head.size <= 0 || head.size > MAX_FRAG_OUT) {
-      await failJob(env, job, 'bad_output')
+      if (!(await failJob(env, job, 'bad_output'))) return movedOn(request, env, id)
       await deleteKeys(env, [...inFiles, { key: outKey }])
       return json(request, { error: 'bad_output' }, 400)
     }
     const shareId = randomId(16)
     const expires = now + shareDays(env, job.tier) * DAY
     const files = [{ role: 'frag', name: fragName(inFiles.find((f) => f.role === 'ifc_in')?.name), bytes: head.size, type: 'application/octet-stream', key: outKey }]
-    await env.DB.prepare("UPDATE jobs SET status='done', share_id=?, expires_at=?, out_bytes=?, in_bytes=0, files=?, lease_until=NULL, updated_at=? WHERE id=?")
+    const delivered = await env.DB.prepare("UPDATE jobs SET status='done', share_id=?, expires_at=?, out_bytes=?, in_bytes=0, files=?, lease_until=NULL, updated_at=? WHERE id=? AND status='running'")
       .bind(shareId, expires, head.size, JSON.stringify(files), now, id).run()
+    if (!changed(delivered)) return movedOn(request, env, id)
     await deleteKeys(env, inFiles)
     await mailReady(env, { ...job, share_id: shareId, expires_at: expires }, shareBase(env, request)).catch(() => false)
     return json(request, { ok: true, shareId })
@@ -499,15 +558,11 @@ async function runnerRoute(request, env, parts) {
     const errorKind = String(body?.errorKind ?? 'error').slice(0, 32)
     if (errorKind === 'host_pressure') {
       // Our host was busy: back to the queue, no attempt spent.
-      await env.DB.prepare("UPDATE jobs SET status='queued', lease_until=NULL, updated_at=? WHERE id=?").bind(now, id).run()
-      return json(request, { ok: true, status: 'queued' })
+      const back = await env.DB.prepare("UPDATE jobs SET status='queued', lease_until=NULL, updated_at=? WHERE id=? AND status='running'").bind(now, id).run()
+      return changed(back) ? json(request, { ok: true, status: 'queued' }) : movedOn(request, env, id)
     }
-    if (job.attempts + 1 < MAX_ATTEMPTS && (errorKind === 'oom' || errorKind === 'timeout')) {
-      await env.DB.prepare("UPDATE jobs SET status='queued', attempts=attempts+1, error_kind=?, lease_until=NULL, updated_at=? WHERE id=?").bind(errorKind, now, id).run()
-      return json(request, { ok: true, status: 'queued' })
-    }
-    await failJob(env, job, errorKind)
-    await deleteKeys(env, inFiles)
+    if (!(await failJob(env, job, errorKind))) return movedOn(request, env, id)
+    await deleteKeys(env, allKeys(job))
     return json(request, { ok: true, status: 'failed' })
   }
   return json(request, { error: 'not_found' }, 404)
@@ -548,11 +603,11 @@ const FILE_ORDER = ['pdf', 'cert_pdf', 'ifc', 'frag', 'bcf', 'report_json', 'dif
 const ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>'
 const DL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>'
 
-export function renderSharePage({ job, files, shareId, appUrl }) {
+export function renderSharePage({ job, files, shareId, tag, appUrl }) {
   const lang = String(job.locale ?? 'en').slice(0, 2) === 'es' ? 'es' : 'en'
   const t = SHARE_I18N[lang]
   const app = new URL(appUrl || 'https://www.ifcvieweronline.eu/')
-  const refUrl = `${app.origin}/?ref=rr-${encodeURIComponent(shareId)}`
+  const refUrl = `${app.origin}/?ref=rr-${tag}`
   const isFix = /fix/.test(job.kind)
   const title = job.kind === 'large_frag' ? t.frag : isFix ? t.fix : t.compare
   const sum = parseSummary(job.summary) ?? {}
@@ -606,6 +661,15 @@ ${open}<h2>${t.files}</h2><div class="list">${rows}</div>
 
 const notFound = () => new Response('Not found or expired.', { status: 404, headers: { ...SHARE_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' } })
 
+/**
+ * Name of a share for visit counts and links. The share id itself opens the files, so it
+ * stays out of analytics; this cannot be turned back into it.
+ */
+export async function shareTag(shareId) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`share:${shareId}`))
+  return [...new Uint8Array(d).slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
 async function sharePage(request, env, ctx, shareId, role) {
   const ip = request.headers.get('CF-Connecting-IP') ?? 'anon'
   if (await limited(env.SHARE_LIMITER, ip)) return new Response('Too many requests', { status: 429, headers: SHARE_HEADERS })
@@ -628,14 +692,15 @@ async function sharePage(request, env, ctx, shareId, role) {
     })
   }
   await env.DB.prepare('UPDATE jobs SET opens=opens+1 WHERE id=?').bind(job.id).run()
+  const tag = await shareTag(shareId)
   if (env.POSTHOG_KEY) {
     const p = fetch('https://eu.i.posthog.com/capture/', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ api_key: env.POSTHOG_KEY, event: 'honey_shared_open', distinct_id: shareId, properties: { kind: job.kind, $ip: null } }),
+      body: JSON.stringify({ api_key: env.POSTHOG_KEY, event: 'honey_shared_open', distinct_id: `share-${tag}`, properties: { kind: job.kind, $ip: null } }),
     }).catch(() => {})
     ctx?.waitUntil?.(p)
   }
-  const html = renderSharePage({ job, files, shareId, appUrl: env.APP_URL })
+  const html = renderSharePage({ job, files, shareId, tag, appUrl: env.APP_URL })
   return new Response(html, { headers: { ...SHARE_HEADERS, 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': CSP } })
 }
 
@@ -648,20 +713,21 @@ export async function cleanup(env) {
   const leases = await all("SELECT * FROM jobs WHERE status='running' AND lease_until<?", now)
   for (const j of leases) {
     if (j.attempts + 1 < MAX_ATTEMPTS) {
-      await db.prepare("UPDATE jobs SET status='queued', attempts=attempts+1, lease_until=NULL, updated_at=? WHERE id=?").bind(now, j.id).run()
-    } else {
-      await failJob(env, j, 'lease_expired'); await deleteKeys(env, parseFiles(j))
-    }
+      await db.prepare("UPDATE jobs SET status='queued', attempts=attempts+1, lease_until=NULL, updated_at=? WHERE id=? AND status='running' AND lease_until<?").bind(now, j.id, now).run()
+    } else if (await failJob(env, j, 'lease_expired', { lapsed: true })) await deleteKeys(env, allKeys(j))
   }
   // Stale queue (> 24 h) and abandoned uploads (> 1 h): failed, allowance back.
   const stale = await all("SELECT * FROM jobs WHERE (status='queued' AND created_at<?) OR (status='uploading' AND created_at<?)", now - DAY, now - HOUR)
   for (const j of stale) {
-    await failJob(env, j, j.status === 'queued' ? 'stale' : 'upload_abandoned'); await deleteKeys(env, parseFiles(j))
+    if (await failJob(env, j, j.status === 'queued' ? 'stale' : 'upload_abandoned')) await deleteKeys(env, allKeys(j))
   }
+  // An upload address outlives a job that ended: delete what arrived after that. One R2 call takes 1000 keys.
+  const ended = await all("SELECT * FROM jobs WHERE (status IN ('failed','revoked') OR (status='done' AND kind='large_frag')) AND updated_at>=? ORDER BY updated_at LIMIT 200", now - LATE_SWEEP_MS)
+  await deleteKeys(env, ended.flatMap((j) => allKeys(j).filter((f) => j.status !== 'done' || f.key.startsWith('in/'))))
   // Delivered past their date: expired, objects deleted.
   const old = await all("SELECT * FROM jobs WHERE status='done' AND expires_at<?", now)
   for (const j of old) {
-    await db.prepare("UPDATE jobs SET status='expired', updated_at=? WHERE id=?").bind(now, j.id).run()
+    await db.prepare("UPDATE jobs SET status='expired', updated_at=? WHERE id=? AND status='done'").bind(now, j.id).run()
     await deleteKeys(env, parseFiles(j))
   }
   const base = shareBase(env)

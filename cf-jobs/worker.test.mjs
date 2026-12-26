@@ -3,7 +3,7 @@ import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
-import worker, { deps, resetCaches, cleanup, validateFiles, fragName, attachment } from './worker.js'
+import worker, { deps, resetCaches, cleanup, validateFiles, fragName, attachment, shareTag } from './worker.js'
 import { presign } from './presign.js'
 
 // ---- fakes ------------------------------------------------------------------
@@ -14,9 +14,19 @@ function fakeD1() {
     bind: (...a) => stmt(sql, a),
     first: async () => db.prepare(sql).get(...args) ?? null,
     all: async () => ({ results: db.prepare(sql).all(...args) }),
-    run: async () => { const r = db.prepare(sql).run(...args); return { meta: { changes: Number(r.changes) } } },
+    runNow: () => ({ meta: { changes: Number(db.prepare(sql).run(...args).changes) } }),
+    run: async () => stmt(sql, args).runNow(),
   })
-  return { prepare: (sql) => stmt(sql), raw: db }
+  // As D1: one transaction, in order.
+  const batch = async (list) => {
+    db.exec('BEGIN')
+    try {
+      const out = list.map((s) => s.runNow())
+      db.exec('COMMIT')
+      return out
+    } catch (e) { db.exec('ROLLBACK'); throw e }
+  }
+  return { prepare: (sql) => stmt(sql), batch, raw: db }
 }
 function fakeR2() {
   const objects = new Map()
@@ -84,7 +94,7 @@ test('validates roles and signed size caps', () => {
   assert.equal(validateFiles('honey_compare', compareFiles), null)
   assert.equal(validateFiles('honey_compare', [{ role: 'ifc', name: 'a', bytes: 1, type: 'a/b' }]), 'bad_role')
   assert.equal(validateFiles('honey_compare', [{ role: 'pdf', name: 'a', bytes: 26 * 1024 * 1024, type: 'application/pdf' }]), 'bad_size')
-  assert.equal(validateFiles('large_frag', [{ role: 'ifc_in', name: 'a', bytes: 151 * 1024 * 1024, type: 'application/octet-stream' }]), 'bad_size')
+  assert.equal(validateFiles('large_frag', [{ role: 'ifc_in', name: 'a', bytes: 501 * 1024 * 1024, type: 'application/octet-stream' }]), 'bad_size')
   assert.equal(validateFiles('nope', compareFiles), 'bad_kind')
 })
 
@@ -153,6 +163,28 @@ test('paid plans are not limited and keep outputs 90 days; free/trial 7 days', a
   }
   const t = await deliver('user_t')
   assert.equal(t.done.expiresAt, now + 7 * 86400000)
+})
+
+test('IFC size by plan: free 150 MB, paid PRO_IFC_MAX_MB, refused before any credit is spent', async () => {
+  const big = (mb) => [{ role: 'ifc_in', name: 'm.ifc', bytes: mb * 1024 * 1024, type: 'application/octet-stream' }]
+  const maxOf = async (user) => (await (await call('GET', '/v1/quota', { user })).json()).maxIfcMb
+  env.DB.raw.exec("INSERT INTO accounts (user_id, plan, trial_jobs) VALUES ('user_big','pro',0)")
+
+  // Until the runner is updated, paid plans stay at 150 MB.
+  assert.equal(await maxOf('user_big'), 150)
+  assert.equal((await create('user_big', 'large_frag', big(300))).res.status, 400)
+
+  env.PRO_IFC_MAX_MB = '500'
+  assert.equal(await maxOf('user_big'), 500)
+  assert.equal((await create('user_big', 'large_frag', big(500))).res.status, 201)
+
+  assert.equal(await maxOf('user_small'), 150)
+  const refused = await create('user_small', 'large_frag', big(151))
+  assert.equal(refused.res.status, 402)
+  assert.deepEqual(refused.body, { reason: 'upgrade' })
+  const q = await (await call('GET', '/v1/quota', { user: 'user_small' })).json()
+  assert.equal(q.taste.frag.remaining, 1)
+  assert.equal((await create('user_small', 'large_frag', big(150))).res.status, 201)
 })
 
 test('share page is noindex, attachment-only downloads, revocable, expires', async () => {
@@ -265,4 +297,129 @@ test('a converted model keeps its file name, readable by the web app', async () 
   assert.equal(res.headers.get('Access-Control-Expose-Headers'), 'Content-Disposition')
   const cd = res.headers.get('Content-Disposition')
   assert.equal(decodeURIComponent(/filename\*=UTF-8''(\S+)$/.exec(cd)[1]), 'Edificio Nº1 (上海).frag')
+})
+
+// ---- a job changes state once, from the state the request saw ---------------
+const IFC = [{ role: 'ifc_in', name: 'm.ifc', bytes: 4, type: 'application/octet-stream' }]
+const row = (id) => env.DB.raw.prepare('SELECT * FROM jobs WHERE id=?').get(id)
+const fixFiles = [{ role: 'ifc', name: 'fixed.ifc', bytes: 8, type: 'application/octet-stream' }]
+
+test('a job cancelled while it is being completed stays cancelled', async () => {
+  for (const [kind, files] of [['large_frag', IFC], ['honey_compare', compareFiles]]) {
+    const { body } = await create('user_race', kind, files)
+    upload(body, files)
+    const head = env.BUCKET.head
+    let cancelled = false
+    env.BUCKET.head = async (k) => {
+      const found = await head(k)
+      if (!cancelled) { cancelled = true; await call('DELETE', `/v1/jobs/${body.jobId}`, { user: 'user_race' }) }
+      return found
+    }
+    // The second file of a comparison is already gone: that is not a failed upload either.
+    const r = await call('POST', `/v1/jobs/${body.jobId}/complete`, { user: 'user_race' })
+    env.BUCKET.head = head
+    assert.equal(r.status, 409, kind)
+    assert.equal(row(body.jobId).status, 'revoked', kind)
+    assert.equal(row(body.jobId).share_id, null)
+  }
+  assert.equal(mails.length, 0)
+  assert.equal((await call('POST', '/v1/runner/claim', { token: RUNNER })).status, 204)
+})
+
+test('several failed completes at once give the allowance back once', async () => {
+  await deliver('user_par')
+  await deliver('user_par', 'honey_fix_report', fixFiles)
+  const { body } = await create('user_par')
+  const used = () => env.DB.raw.prepare("SELECT trial_jobs FROM accounts WHERE user_id='user_par'").get().trial_jobs
+  assert.equal(used(), 3)
+  // All of them read the job before any of them closes it.
+  const head = env.BUCKET.head
+  let waiting = 0, open
+  const gate = new Promise((r) => { open = r })
+  env.BUCKET.head = async (k) => { if (++waiting === 4) open(); await gate; return head(k) }
+  const all = await Promise.all(Array.from({ length: 4 }, () => call('POST', `/v1/jobs/${body.jobId}/complete`, { user: 'user_par' })))
+  env.BUCKET.head = head
+  assert.deepEqual(all.map((r) => r.status).sort(), [400, 409, 409, 409])
+  assert.equal(used(), 2)
+})
+
+test('the runner cannot deliver or requeue a job cancelled meanwhile', async () => {
+  const j = await deliver('user_rr', 'large_frag', IFC)
+  const id = j.create.jobId
+  await call('POST', '/v1/runner/claim', { token: RUNNER })
+  env.BUCKET.objects.set(`out/${id}/model.frag`, 'frag')
+  const head = env.BUCKET.head
+  env.BUCKET.head = async (k) => { const f = await head(k); await call('DELETE', `/v1/jobs/${id}`, { user: 'user_rr' }); return f }
+  assert.equal((await call('POST', `/v1/runner/${id}/done`, { token: RUNNER })).status, 409)
+  env.BUCKET.head = head
+  assert.equal(row(id).status, 'revoked')
+  assert.equal(mails.length, 0)
+})
+
+test('cron: files that arrive after a job ended are deleted, for every kind', async () => {
+  const ids = []
+  for (const [kind, files] of [['large_frag', IFC], ['honey_compare', compareFiles], ['honey_fix_report', fixFiles]]) {
+    const { body } = await create('user_admin', kind, files)
+    await call('DELETE', `/v1/jobs/${body.jobId}`, { user: 'user_admin' })
+    upload(body, files)
+    ids.push(body.jobId)
+  }
+  // Converted, then its IFC sent again: the result stays, the IFC goes.
+  const ok = await deliver('user_admin', 'large_frag', IFC)
+  await call('POST', '/v1/runner/claim', { token: RUNNER })
+  env.BUCKET.objects.set(`out/${ok.create.jobId}/model.frag`, 'frag')
+  await call('POST', `/v1/runner/${ok.create.jobId}/done`, { token: RUNNER })
+  upload(ok.create, IFC)
+  const live = await deliver('user_admin')
+  now += 3600000
+  await cleanup(env)
+  const left = [...env.BUCKET.objects.keys()].sort()
+  assert.deepEqual(left, [`out/${ok.create.jobId}/model.frag`, ...live.create.uploads.map((u) => u.key)].sort())
+})
+
+test('a file too heavy to convert is tried once; a free conversion counts, a paid one does not', async () => {
+  for (const kind of ['timeout', 'oom']) {
+    const user = `user_${kind}`
+    const j = await deliver(user, 'large_frag', IFC)
+    await call('POST', '/v1/runner/claim', { token: RUNNER })
+    const r = await call('POST', `/v1/runner/${j.create.jobId}/fail`, { token: RUNNER, body: { errorKind: kind } })
+    assert.equal((await r.json()).status, 'failed')
+    assert.equal((await call('POST', '/v1/runner/claim', { token: RUNNER })).status, 204)
+    const seen = await (await call('GET', `/v1/jobs/${j.create.jobId}`, { user })).json()
+    assert.equal(seen.errorKind, kind)
+    assert.equal(seen.counted, true)
+    const q = await (await call('GET', '/v1/quota', { user })).json()
+    assert.equal(q.taste.frag.remaining, 0)
+  }
+  const p = await deliver('user_admin', 'large_frag', IFC)
+  await call('POST', '/v1/runner/claim', { token: RUNNER })
+  await call('POST', `/v1/runner/${p.create.jobId}/fail`, { token: RUNNER, body: { errorKind: 'timeout' } })
+  assert.equal((await (await call('GET', `/v1/jobs/${p.create.jobId}`, { user: 'user_admin' })).json()).counted, false)
+})
+
+test('a job that failed before this version was given back: it does not say that it counted', async () => {
+  const j = await deliver('user_before', 'large_frag', IFC)
+  for (const charge of ['taste', 'trial']) for (const kind of ['timeout', 'oom']) {
+    env.DB.raw.prepare("UPDATE jobs SET status='failed', charge=?, error_kind=? WHERE id=?").run(charge, kind, j.create.jobId)
+    assert.equal((await (await call('GET', `/v1/jobs/${j.create.jobId}`, { user: 'user_before' })).json()).counted, false)
+  }
+})
+
+test('analytics and page links never carry the id that opens the files', async () => {
+  const d = await deliver('user_tag')
+  const { shareId } = d.done
+  env.POSTHOG_KEY = 'phc_test'
+  const sent = []
+  const realFetch = globalThis.fetch
+  globalThis.fetch = async (_url, init) => { sent.push(init.body); return new Response('{}') }
+  let page
+  try { page = await (await call('GET', `/s/${shareId}`)).text() } finally { globalThis.fetch = realFetch }
+  assert.equal(sent.length, 1)
+  assert.ok(!sent[0].includes(shareId))
+  const tag = await shareTag(shareId)
+  assert.match(tag, /^[0-9a-f]{16}$/)
+  assert.equal(JSON.parse(sent[0]).distinct_id, `share-${tag}`)
+  assert.ok(page.includes(`/?ref=rr-${tag}"`))
+  assert.ok(!page.includes(`rr-${shareId}`))
+  assert.equal((await call('GET', `/s/${tag}`)).status, 404)
 })

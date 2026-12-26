@@ -123,6 +123,8 @@ export function createPbrSwap(loadTexture?: TextureLoaderFn): PbrSwap {
       to = key ? materialFor(key) : null
       mapping.set(mat, to)
     }
+    // A model cut at a storey stays cut when it is drawn with the stand-in.
+    if (to) { to.clippingPlanes = mat.clippingPlanes; to.clipIntersection = mat.clipIntersection }
     return to ?? mat
   }
 

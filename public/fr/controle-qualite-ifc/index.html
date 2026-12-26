@@ -244,7 +244,7 @@ select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-te
 .sn *{box-sizing:border-box}
 .sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
 .sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-mark{display:block;flex:none;width:24px;height:24px}
 .sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
 .sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
@@ -461,7 +461,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 <body>
   <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
     <div class="sn-in">
-      <a href="/fr/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <a href="/fr/" class="sn-logo" aria-label="IFC Viewer"><img class="sn-mark" src="/brand/mark-72.webp" width="24" height="24" alt=""><span>IFC Viewer</span></a>
       <nav class="sn-nav" aria-label="Menu principal">
         <details class="sn-d"><summary class="sn-s">Produit<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/fr/validateur-ifc-en-ligne/"><span>Validateur IFC</span><small>45 règles, IDS et Health Score</small></a></li><li><a href="/fr/editeur-ifc-en-ligne/"><span>Éditeur IFC</span><small>Corriger noms, propriétés et GUID</small></a></li><li><a href="/fr/integrations/"><span>Intégrations</span><small>WordPress, Shopify et logiciels de bureau</small></a></li><li><a href="/sdk/fr/"><span>SDK développeurs</span><small>La visionneuse dans votre application</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s">Solutions<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/fr/pour-entreprises-generales/"><span>Entreprises générales</span><small>Ne vérifiez que les modèles conformes</small></a></li><li><a href="/fr/pour-bureaux-etudes/"><span>Bureaux d’études</span><small>Des maquettes acceptées du premier coup</small></a></li><li><a href="/fr/controle-livraisons-ifc/"><span>Contrôle des livraisons</span><small>Vos exigences dans un seul lien</small></a></li><li><a href="/fr/cde-leger-bureau-bim/"><span>CDE léger</span><small>Fichiers, rôles et recherche pour petites équipes</small></a></li></ul></div></details>
@@ -529,7 +529,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <figcaption>Exportez le résultat en rapport imprimable, certificat, BCF, CSV, JSON ou COBie.</figcaption>
         </figure>
         <div data-live-embed data-app="../../fr/" data-model="https://raw.githubusercontent.com/youshengCode/IfcSampleFiles/main/Ifc4_SampleHouse.ifc" data-validate data-panel data-lang="fr"
-             data-title="Contrôle qualité IFC" data-cta="Contrôler la maquette — gratuit" style="--le-h:560px;margin-top:32px"></div>
+             data-title="Contrôle qualité IFC" data-cta="Contrôler la maquette — gratuit" data-sub="Charge le validateur dans cette page. Rien n’est téléversé." style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
 

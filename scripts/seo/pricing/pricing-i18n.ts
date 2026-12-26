@@ -238,6 +238,18 @@ const en: PricingCopy = {
       {
         "q": "Do my subcontractors pay?",
         "a": "No. Subcontractors check their files against your requirements free, in their browser, and never take a seat. Project is paid by whoever receives the deliveries."
+      },
+      {
+        "q": "Does the price include VAT?",
+        "a": "Yes. The price you see is the price you pay. The invoice shows the VAT apart, and a company in another EU country with a valid VAT number pays the price without VAT."
+      },
+      {
+        "q": "Can I get my money back?",
+        "a": "Yes. Write to us within 30 days of your first payment and we return all of it. You do not have to give a reason."
+      },
+      {
+        "q": "What happens to my work if I cancel?",
+        "a": "You keep the plan until the end of the time you have paid. After that you have 90 days to see and download what you had online; then we delete it, and we tell you before. What lives in your browser stays there."
       }
     ]
   },
@@ -446,6 +458,18 @@ const es: PricingCopy = {
       {
         "q": "¿Pagan mis subcontratas?",
         "a": "No. Las subcontratas comprueban gratis sus archivos contra tus requisitos, en su navegador, y nunca ocupan un usuario. Proyecto lo paga quien recibe las entregas."
+      },
+      {
+        "q": "¿El precio lleva IVA?",
+        "a": "Sí. El precio que ves es el que pagas. La factura muestra el IVA aparte, y una empresa de otro país de la UE con número de IVA válido paga el precio sin IVA."
+      },
+      {
+        "q": "¿Puedo recuperar mi dinero?",
+        "a": "Sí. Escríbenos en los 30 días siguientes a tu primer pago y te lo devolvemos entero. No tienes que dar ningún motivo."
+      },
+      {
+        "q": "¿Qué pasa con mi trabajo si cancelo?",
+        "a": "Mantienes el plan hasta que termine el tiempo pagado. Después tienes 90 días para ver y descargar lo que tenías en línea; luego lo borramos, y te avisamos antes. Lo que está en tu navegador se queda ahí."
       }
     ]
   },
@@ -654,6 +678,18 @@ const de: PricingCopy = {
       {
         "q": "Zahlen meine Nachunternehmer?",
         "a": "Nein. Nachunternehmer prüfen ihre Dateien kostenlos gegen Ihre Anforderungen, im Browser, und belegen nie einen Nutzerplatz. Projekt zahlt, wer die Lieferungen erhält."
+      },
+      {
+        "q": "Ist die Mehrwertsteuer im Preis enthalten?",
+        "a": "Ja. Sie zahlen den Preis, den Sie sehen. Die Rechnung weist die MwSt. getrennt aus; ein Unternehmen aus einem anderen EU-Land mit gültiger USt-IdNr. zahlt den Preis ohne MwSt."
+      },
+      {
+        "q": "Bekomme ich mein Geld zurück?",
+        "a": "Ja. Schreiben Sie uns innerhalb von 30 Tagen nach Ihrer ersten Zahlung, und wir erstatten den vollen Betrag. Einen Grund müssen Sie nicht nennen."
+      },
+      {
+        "q": "Was passiert mit meiner Arbeit, wenn ich kündige?",
+        "a": "Sie behalten den Plan bis zum Ende der bezahlten Zeit. Danach können Sie 90 Tage lang ansehen und herunterladen, was online lag; dann löschen wir es und sagen Ihnen vorher Bescheid. Was in Ihrem Browser liegt, bleibt dort."
       }
     ]
   },
@@ -862,6 +898,18 @@ const fr: PricingCopy = {
       {
         "q": "Mes sous-traitants paient-ils ?",
         "a": "Non. Les sous-traitants vérifient gratuitement leurs fichiers selon vos exigences, dans leur navigateur, et n’occupent jamais de place utilisateur. Projet est payé par celui qui reçoit les livraisons."
+      },
+      {
+        "q": "Le prix comprend-il la TVA ?",
+        "a": "Oui. Le prix affiché est le prix que vous payez. La facture indique la TVA à part, et une entreprise d’un autre pays de l’UE avec un numéro de TVA valide paie le prix sans TVA."
+      },
+      {
+        "q": "Puis-je être remboursé ?",
+        "a": "Oui. Écrivez-nous dans les 30 jours qui suivent votre premier paiement et nous vous remboursons en totalité. Vous n’avez pas à donner de raison."
+      },
+      {
+        "q": "Que devient mon travail si je résilie ?",
+        "a": "Vous gardez l’offre jusqu’à la fin de la période payée. Ensuite, vous avez 90 jours pour consulter et télécharger ce que vous aviez en ligne ; puis nous le supprimons, en vous prévenant avant. Ce qui est dans votre navigateur y reste."
       }
     ]
   },
@@ -1070,6 +1118,18 @@ const pt: PricingCopy = {
       {
         "q": "Os meus subempreiteiros pagam?",
         "a": "Não. Os subempreiteiros verificam gratuitamente os arquivos contra os seus requisitos, no navegador, e nunca ocupam um usuário. O Projeto é pago por quem recebe as entregas."
+      },
+      {
+        "q": "O preço inclui IVA?",
+        "a": "Sim. O preço que vê é o que paga. A fatura mostra o IVA à parte, e uma empresa de outro país da UE com número de IVA válido paga o preço sem IVA."
+      },
+      {
+        "q": "Posso recuperar o meu dinheiro?",
+        "a": "Sim. Escreva-nos nos 30 dias seguintes ao primeiro pagamento e devolvemos tudo. Não precisa de indicar o motivo."
+      },
+      {
+        "q": "O que acontece ao meu trabalho se cancelar?",
+        "a": "Mantém o plano até ao fim do período pago. Depois tem 90 dias para ver e descarregar o que tinha online; a seguir apagamos, avisando antes. O que está no seu navegador fica lá."
       }
     ]
   },
@@ -1278,6 +1338,18 @@ const it: PricingCopy = {
       {
         "q": "I miei subappaltatori pagano?",
         "a": "No. I subappaltatori verificano gratis i file rispetto ai tuoi requisiti, nel browser, e non occupano mai un posto utente. Progetto lo paga chi riceve le consegne."
+      },
+      {
+        "q": "Il prezzo comprende l’IVA?",
+        "a": "Sì. Il prezzo che vedi è quello che paghi. La fattura riporta l’IVA a parte, e un’azienda di un altro Paese UE con partita IVA valida paga il prezzo senza IVA."
+      },
+      {
+        "q": "Posso riavere i miei soldi?",
+        "a": "Sì. Scrivici entro 30 giorni dal primo pagamento e ti restituiamo tutto. Non devi dare motivazioni."
+      },
+      {
+        "q": "Che cosa succede al mio lavoro se disdico?",
+        "a": "Mantieni il piano fino alla fine del periodo pagato. Poi hai 90 giorni per vedere e scaricare ciò che avevi online; dopo lo cancelliamo, avvisandoti prima. Ciò che è nel tuo browser resta lì."
       }
     ]
   },
@@ -1486,6 +1558,18 @@ const ca: PricingCopy = {
       {
         "q": "Paguen les meves subcontractes?",
         "a": "No. Les subcontractes comproven gratis els fitxers contra els teus requisits, al seu navegador, i mai no ocupen un usuari. Projecte el paga qui rep els lliuraments."
+      },
+      {
+        "q": "El preu porta IVA?",
+        "a": "Sí. El preu que veus és el que pagues. La factura mostra l’IVA a part, i una empresa d’un altre país de la UE amb número d’IVA vàlid paga el preu sense IVA."
+      },
+      {
+        "q": "Puc recuperar els diners?",
+        "a": "Sí. Escriu-nos dins dels 30 dies següents al primer pagament i t’ho tornem tot. No has de donar cap motiu."
+      },
+      {
+        "q": "Què passa amb la meva feina si cancel·lo?",
+        "a": "Mantens el pla fins que s’acabi el temps pagat. Després tens 90 dies per veure i descarregar el que tenies en línia; llavors ho esborrem, i t’avisem abans. El que hi ha al teu navegador s’hi queda."
       }
     ]
   },
@@ -1694,6 +1778,18 @@ const zh: PricingCopy = {
       {
         "q": "我的分包商需要付费吗？",
         "a": "不需要。分包商在浏览器中免费按你的要求检查文件，且不占用席位。项目方案由接收交付的一方付费。"
+      },
+      {
+        "q": "价格含增值税吗？",
+        "a": "含。您看到的价格就是您支付的价格。发票会单独列出增值税；欧盟其他国家持有有效增值税号的企业，支付不含税价格。"
+      },
+      {
+        "q": "可以退款吗？",
+        "a": "可以。在首次付款后 30 天内写信给我们，我们全额退还，无需说明理由。"
+      },
+      {
+        "q": "如果取消，我的工作成果会怎样？",
+        "a": "方案会保留到已付费的期限结束。之后您有 90 天时间查看和下载在线内容；然后我们会删除，并在删除前通知您。保存在您浏览器中的内容不受影响。"
       }
     ]
   },
@@ -1902,6 +1998,18 @@ const ja: PricingCopy = {
       {
         "q": "協力会社は料金を払いますか？",
         "a": "いいえ。協力会社はブラウザで無料であなたの要件に照らしてファイルを検査し、席を使いません。プロジェクトの料金は納品を受け取る側が支払います。"
+      },
+      {
+        "q": "価格に税は含まれますか？",
+        "a": "はい。表示価格がお支払い額です。請求書には付加価値税を分けて記載します。有効な VAT 番号をお持ちの他の EU 加盟国の企業は、税抜価格になります。"
+      },
+      {
+        "q": "返金してもらえますか？",
+        "a": "はい。最初のお支払いから30日以内にご連絡いただければ、全額返金します。理由は不要です。"
+      },
+      {
+        "q": "解約したら、作業内容はどうなりますか？",
+        "a": "お支払い済みの期間が終わるまでプランを利用できます。その後90日間は、オンラインにあった内容の閲覧とダウンロードができます。その後、事前にお知らせしたうえで削除します。ブラウザー内のデータはそのまま残ります。"
       }
     ]
   },
@@ -2110,6 +2218,18 @@ const th: PricingCopy = {
       {
         "q": "ผู้รับเหมาช่วงของฉันต้องจ่ายไหม?",
         "a": "ไม่ต้อง ผู้รับเหมาช่วงตรวจไฟล์กับข้อกำหนดของคุณได้ฟรีในเบราว์เซอร์ และไม่นับเป็นผู้ใช้ แผนโครงการชำระโดยฝ่ายที่รับการส่งมอบ"
+      },
+      {
+        "q": "ราคารวมภาษีมูลค่าเพิ่มหรือไม่?",
+        "a": "รวมแล้ว ราคาที่เห็นคือราคาที่คุณจ่าย ใบแจ้งหนี้จะแสดงภาษีมูลค่าเพิ่มแยกไว้ และบริษัทในประเทศ EU อื่นที่มีเลข VAT ที่ใช้ได้จะจ่ายราคาไม่รวมภาษี"
+      },
+      {
+        "q": "ขอเงินคืนได้หรือไม่?",
+        "a": "ได้ เขียนถึงเราภายใน 30 วันหลังการชำระเงินครั้งแรก แล้วเราจะคืนเงินให้เต็มจำนวน โดยไม่ต้องบอกเหตุผล"
+      },
+      {
+        "q": "ถ้ายกเลิก งานของฉันจะเป็นอย่างไร?",
+        "a": "คุณใช้แผนได้จนสิ้นสุดระยะเวลาที่ชำระไว้ หลังจากนั้นมีเวลา 90 วันในการดูและดาวน์โหลดสิ่งที่เก็บไว้ออนไลน์ แล้วเราจะลบออกโดยแจ้งให้ทราบก่อน ส่วนที่อยู่ในเบราว์เซอร์ของคุณจะยังคงอยู่"
       }
     ]
   },

@@ -1,4 +1,6 @@
 // D-437 (T-438/T-439): /pricing ×10 promises only what ships in January 2027.
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { PRICING_LANGS, type PricingLang } from '../../src/lib/pricing/pricing-paths'
 import { PRICES } from '../../src/lib/pricing/plans'
@@ -7,6 +9,7 @@ import { PAGE_COPY } from './pricing/pricing-page-copy'
 import { STORY } from './pricing/pricing-story-copy'
 import { DETAIL_COPY } from './pricing/plan-detail-copy'
 import { WORKSPACE_COPY } from './pricing/workspace-features-copy'
+import { SITEMAP_START as OFFERS_START, SITEMAP_END as OFFERS_END, updateSitemap } from './generate-offer-landings'
 import { inclusions } from './generate-pricing-pages'
 import { FOUNDER_COPY } from '../../src/lib/founder/founder-list'
 
@@ -94,4 +97,30 @@ describe('guided pilot (D-437)', () => {
     for (const s of [c.pick.why.project, c.pick.why.organization, c.pick.why.api, c.more.api]) expect(s).toContain('Guided pilot, with a call')
     expect(c.cta.talk).toBe('Ask for a guided pilot')
   })
+})
+
+describe('what we decided about money is said the same way everywhere', () => {
+  const EXCLUDED = /Prices exclude VAT|Precios sin IVA|zzgl\. MwSt|Prix HT|IVA esclusa|Preços sem IVA|Preus sense IVA|税抜です|价格不含|ราคาไม่รวม/
+  const LIMIT = /15 (suppliers|proveedores|Lieferanten|fournisseurs|fornitori|fornecedores|proveïdors|家供应商|ซัพพลายเออร์)|協力会社15社/
+  it.each(PRICING_LANGS)('%s: tax included, 30 days to ask for the money, 90 days after cancelling', (lang) => {
+    const a = COPY[lang].faq.items.map((x) => x.a)
+    expect(a.some((x) => x.includes('30'))).toBe(true)
+    expect(a.some((x) => x.includes('90'))).toBe(true)
+  })
+  it('no page says the opposite', () => {
+    const dir = join(__dirname), bad: string[] = []
+    for (const d of ['offer-landings', 'solution-landings']) for (const f of readdirSync(join(dir, d))) {
+      const s = readFileSync(join(dir, d, f), 'utf8')
+      if (EXCLUDED.test(s) || LIMIT.test(s)) bad.push(`${d}/${f}`)
+    }
+    expect(bad).toEqual([])
+  })
+})
+
+it('the site map names each page once, also when a join left an empty block', () => {
+  const xml = `<urlset>\n${OFFERS_START}\n${OFFERS_END}\n  <!-- other:start -->\n  <!-- other:end -->\n${OFFERS_START}\n<url><loc>old</loc></url>\n${OFFERS_END}\n</urlset>\n`
+  const once = updateSitemap(xml), urls = once.match(/<loc>[^<]+/g) ?? []
+  expect(new Set(urls).size).toBe(urls.length)
+  expect(once).not.toContain('old')
+  expect(updateSitemap(once)).toBe(once)
 })

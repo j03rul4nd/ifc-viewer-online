@@ -18,10 +18,16 @@ import { createLookAround, type LookAround } from './camera-look'
 import { getNavStyle } from './nav-style'
 import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
-import { fewerPixelsCanHelp, FrameGate, GestureScale, redrawInterval, ResolutionGovernor } from './perf/render-governor'
+import { createTileRanges } from './perf/tile-ranges'
+import { isMemoryConstrained } from './loading/device-profile'
+import { jitterLens, StillImage, StillSampler, stillSamplesFor } from './perf/still-image'
+import { fewerPixelsCanHelp, FrameGate, GestureScale, redrawInterval, ResolutionGovernor, ACTIVE_MS, QUIET_REDRAW_MS } from './perf/render-governor'
 import { applyEngineBudget, engineBudget } from './perf/engine-budget'
+import { tileLoad } from './perf/model-load'
+import { engineShare } from './geo/map-with-model'
 import { ContextLossPolicy } from './perf/context-loss'
 import { rebuildModel } from './perf/model-rebuild'
+import { createSelectionPaint, type HighlightModel, type SelectionGroups } from './selection-paint'
 import { startedAfterLoadCrash } from './perf/load-crash-guard'
 import { createFrameCoalescer } from './frame-coalescer'
 import { createScenePicker } from './measure/picker'
@@ -39,7 +45,7 @@ import { loadTextureDefault } from './presentation/pbr-materials'
 import { resolveThemedBackground, followsTheme, DEFAULT_BACKGROUND, type BackgroundSettings } from './scene/background'
 import { getSceneTheme, subscribeSceneTheme, type SceneTheme } from '../theme/sceneTheme'
 import { clearInspectorTarget } from './inspector'
-import { resolveFraming, presetPose, fitPose, viewFromDirection, PRESET_VIEW, type FitView, type FramingItem, type FramingResult, type FramingScope } from './camera-framing'
+import { resolveFraming, presetPose, fitPose, viewFromDirection, openingViewOfFlat, PRESET_VIEW, type FitView, type FramingItem, type FramingResult, type FramingScope } from './camera-framing'
 import type { Category, ModelInfo, SelectedInfo, ViewerStyle, ValidationIssue, CameraPreset, ModelTransform, CameraViewpoint, Vec3Like } from '../types'
 import { createLogger } from './logger'
 import { tagSetupError, type SetupStep } from './loading/setup-step'
@@ -394,8 +400,15 @@ export interface ViewerAPI {
    * Pass modelId to target an element in a specific model (important with multiple models loaded).
    */
   selectElement(expressId: number, modelId?: string): void
+  /**
+   * Light up several elements at once, by model, on top of `selectElement`'s one
+   * (which keeps the box and the properties). null goes back to that one.
+   */
+  setSelectionSet(groups: ReadonlyMap<string, readonly number[]> | null): void
   /** Drop the selection: its highlight, its box, and the `onSelect(null)` that tells the app. */
   clearSelection(): void
+  /** Who took the last press on the canvas: a tool, the model, or nobody. The model always wins over the map. */
+  lastPress(): Promise<'taken' | 'model' | 'empty'>
   /**
    * Apply category/element visibility.
    * `isolatedElement` (a localId) takes precedence over category/hidden-element rules
@@ -1146,8 +1159,14 @@ async function paintPalette(model: FRAGS.FragmentsModel, typeMap: Map<number, st
       const ob = opacityBatches.get(pal.opacity) ?? []; ob.push(localId); opacityBatches.set(pal.opacity, ob)
     }
   }
-  for (const [hex, ids] of colorBatches)       await model.setColor(ids, new THREE.Color(hex))
-  for (const [opacity, ids] of opacityBatches) await model.setOpacity(ids, opacity)
+  // What setColor/setOpacity paint, but stored once per colour and not once per
+  // element: every later highlight is compared with the whole list, so 20 000
+  // entries made selecting a storey take seconds (see also lookMaterial).
+  const once = (def: object): FRAGS.MaterialDefinition => ({ ...def, preserveOriginalMaterial: false }) as FRAGS.MaterialDefinition
+  for (const [hex, ids] of colorBatches) await model.highlight(ids, once({ color: new THREE.Color(hex), _explicitProps: ['color'] }))
+  for (const [opacity, ids] of opacityBatches) {
+    await model.highlight(ids, once({ opacity, transparent: opacity < 1, _explicitProps: ['opacity', 'transparent'] }))
+  }
 }
 
 /**
@@ -1320,6 +1339,12 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   let gesture = new GestureScale(resolution)
   /** Decided when a gesture starts (fewerPixelsCanHelp). */
   let mayBlur = false
+  /** The picture of a camera at rest: many drawings, averaged (still-image.ts). */
+  let stillSampler: StillSampler | null = null
+  let stillImage: StillImage | null = null
+  /** Size of the IFC of each open model. */
+  const modelBytes = new Map<string, number>()
+  let wokenAt = -Infinity
   let cameraMoving = false
   let lastMoveFrame = 0
   /** Last camera input while a scan draws fewer points for it; 0 = it draws them all. */
@@ -1327,8 +1352,17 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   let effectsHeld = false
   /** Set once the engine is up: its slow refresh must not outlive the viewer. */
   let stopEngineRefresh: (() => void) | null = null
+  /** When the engine last sent a tile to the scene. */
+  let tileAt = -Infinity
+  /** The models being built again after a lost context; settled when they stand. */
+  let recovering: Promise<void> = Promise.resolve()
   /** What the engine may keep; lowered when the GPU runs out (see "Losing the GPU"). */
   const budget = engineBudget()
+  /** Fewer drawing orders per tile. `?tiles=0`: as the engine lists them, to compare or to rule this out. */
+  const tileRanges = ((): ReturnType<typeof createTileRanges> | null => {
+    try { if (new URLSearchParams(window.location.search).get('tiles') === '0') return null } catch { /* no URL */ }
+    return createTileRanges({ maxKeptBytes: isMemoryConstrained() ? 24e6 : 128e6 })
+  })()
   /** components.init() draws at once, before the rest of this function has run. */
   let governorReady = false
   let wakes = 0
@@ -1345,10 +1379,12 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const RESTORE_MS = 500
   /** `?governor=0`: the engine's own behaviour, to compare or to rule this out. */
   const GOVERNOR_OFF = (() => { try { return new URLSearchParams(window.location.search).get('governor') === '0' } catch { return false } })()
+  /** Late detail (sharper tiles, streamed elements) has usually arrived by then. */
+  const REMAKE_MS = 2500
   /** Nothing has changed for this long: the engine may refresh slowly too. */
   const STILL_MS = 1500
   const ENGINE_IDLE_REFRESH_MS = 900
-  const wakeRenderer = (): void => { frameGate.wake(performance.now()); if (import.meta.env.DEV) wakes++ }
+  const wakeRenderer = (): void => { wokenAt = performance.now(); frameGate.wake(wokenAt); if (import.meta.env.DEV) wakes++ }
   const setDensity = (ratio: number): void => {
     if (Math.abs(wr.getPixelRatio() - ratio) < 1e-3) return
     wr.setPixelRatio(ratio)
@@ -1382,6 +1418,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     cameraMoving = false
     gesture.pause()
     wakeRenderer()
+    // Resting changes nothing in the picture: it may start to sharpen.
+    wokenAt = -Infinity
   }
   {
     const renderer = world.renderer
@@ -1389,13 +1427,44 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     // The engine asks for its next frame after drawing this one: one exception
     // here (a lost context, a broken tile) and the view froze for good.
     let failures = 0
-    const draw = (): void => {
+    // First in the list, so a recording copies the averaged picture too.
+    let sampling = false
+    renderer.onAfterUpdate.add(() => {
+      if (!sampling || !stillSampler) return
+      try { (stillImage ??= new StillImage(wr)).add(stillSampler.end()) } catch (err) {
+        log.warn('still image off:', err)
+        stillSampler = null
+      }
+    })
+    const samplesHere = (): number => {
+      const c = wr.domElement
+      return stillSamplesFor(c.width * c.height, coarsePointer, startedAfterLoadCrash(), [...modelBytes.values()].reduce((a, b) => a + b, 0))
+    }
+    let stillKey = ''
+    let busy = false
+    let remade = false
+    /** One drawing; at rest it is one sample of the still picture. */
+    const draw = (changed = true, lively = true): void => {
+      let undo: (() => void) | null = null
       try {
+        const c = wr.domElement
+        const still = governorReady && !cameraMoving && !shotSession && !splitView && !wr.xr.isPresenting
+          && Math.abs(wr.getPixelRatio() - baseDensity) < 1e-3 && !wr.getContext().isContextLost()
+        const key = `${c.width}x${c.height}x${modelBytes.size}`
+        if (key !== stillKey) { stillKey = key; stillImage?.free(); stillSampler = new StillSampler(samplesHere()) }
+        // `__ifcStillOff` in the console: the plain frame, to compare.
+        const off = import.meta.env.DEV && (globalThis as Record<string, unknown>).__ifcStillOff === true
+        const by = stillSampler?.begin({ still: still && !off, changed, lively }) ?? null
+        sampling = by !== null
+        if (by) undo = jitterLens(world.camera.three, by, c.width, c.height)
         engineDraw()
         failures = 0
       } catch (err) {
         if (failures++ === 0) log.error('a frame could not be drawn:', err)
         renderer.needsUpdate = false
+      } finally {
+        sampling = false
+        undo?.()
       }
     }
     const seenCam = new THREE.Matrix4()
@@ -1426,7 +1495,15 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (!moved && cameraMoving && now - lastMoveFrame > SETTLE_MS) { cameraStopped(); fragmentUpdates.request() }
       if (!moved && !cameraMoving && now - lastMoveFrame > RESTORE_MS
         && (effectsHeld || Math.abs(wr.getPixelRatio() - baseDensity) > 1e-3) && !shotSession) settleRenderer()
-      if (!frameGate.shouldRender(now, changed, every)) return
+      const sharpening = !moved && !cameraMoving && !shotSession && stillSampler?.wantsMore === true
+      if (!frameGate.shouldRender(now, changed, sharpening ? 0 : every)) return
+      // What was announced, streaming that has just ended, and once more a while
+      // after the camera stopped: the finished picture is made again after each.
+      if (moved) remade = false
+      const settled = !remade && now - lastMoveFrame > REMAKE_MS
+      if (settled) remade = true
+      const announced = renderer.needsUpdate || now - wokenAt < ACTIVE_MS || (busy && every > 0) || settled
+      busy = every <= 0
       if (import.meta.env.DEV) drawn++
       if (moved && !shotSession) {
         // Judged by the camera, not by input events: walking and turntables count.
@@ -1443,7 +1520,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         lastMoveFrame = now
         fragmentUpdates.request()
       }
-      draw()
+      draw(announced, every < QUIET_REDRAW_MS)
       seenCam.copy(cam.matrixWorld)
       seenProj.copy(cam.projectionMatrix)
     }
@@ -1537,7 +1614,6 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       }
       if (loss === lossCount && failed.length) await reloadFromFiles(failed)
     }
-    let recovering: Promise<void> = Promise.resolve()
     canvas.addEventListener('webglcontextlost', () => {
       log.warn('WebGL context lost')
       lossCount++
@@ -1557,6 +1633,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (lostTimer) { clearTimeout(lostTimer); lostTimer = null }
       // The engine switched its loop off when the context went.
       if (world.renderer && !paused && !shotSession) world.renderer.enabled = true
+      stillSampler?.reset()
+      stillImage?.free()
       wakeRenderer()
       const loss = lossCount
       recovering = recovering.then(() => recoverModels(loss)).catch((err) => { log.warn('models not reloaded after the context came back:', err); tellGpuLost() })
@@ -1762,6 +1840,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // camera since: if not, a change of free space redoes it.
   let lastFrame: (() => void) | null = null
   let movedSinceFrame = true
+  /** Where that framing left the camera; null when it did not say. Anything else that flies the camera away ends the redo. */
+  let framedFrom: THREE.Vector3 | null = null
+  function stillAsFramed(): boolean {
+    return !framedFrom || world.camera.controls.getPosition(new THREE.Vector3()).distanceTo(framedFrom) < 1e-3 * (1 + framedFrom.length())
+  }
   function canvasCss(): { w: number; h: number } {
     const el = world.renderer?.three.domElement
     return { w: el?.clientWidth || 0, h: el?.clientHeight || 0 }
@@ -1831,10 +1914,19 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     )
     const animate = opts.animate !== false
     void world.camera.controls.setLookAt(position.x, position.y, position.z, target.x, target.y, target.z, animate)
+    framedFrom = world.camera.controls.getPosition(new THREE.Vector3())
     if (!animate) {
       try { world.camera.controls.update(0) } catch { /* no controls yet */ }
       void fragmentsManager.core.update(true)
     }
+  }
+
+  /** How whole models are framed: a building from its nearest side, a flat site from above. */
+  function frameFromTheUsualSide(box: THREE.Box3): void {
+    // On the map the opening view belongs to the map.
+    const view = sceneTuneLocked ? null : openingViewOfFlat(box)
+    if (view) fitBoxWithMargin(box, { view })
+    else void world.camera.controls.fitToBox(box, true)
   }
 
   // ─── Adaptive scale tuning ─────────────────────────────────────────────────
@@ -1984,7 +2076,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
    * camera may look up from below) going through it is the point. */
   const travelGroundAt = (x: number, z: number): number | null =>
     (geoSystemInstance?.isActive() && world.camera.controls.maxPolarAngle <= Math.PI / 2
-      ? geoSystemInstance.groundAtWorld(x, z) : null)
+      ? geoSystemInstance.walkHeightAt(x, z) : null)
   const navRay = new THREE.Raycaster()
   const navNdc = new THREE.Vector2()
   function aimNavRay(x: number, y: number): THREE.Ray {
@@ -2445,24 +2537,41 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     })
     // What the engine may keep follows the device, not the size of its screen.
     fragmentsManager.core.models.list.onItemSet.add(({ value }) => {
-      if (!GOVERNOR_OFF && !applyEngineBudget(value, budget)) log.warn('engine budget not applied: fragments changed its view manager')
+      if (!GOVERNOR_OFF && !applyEngineBudget(value, budget, () => engineShare(Math.min(modelObjects.size, budget.maxWorkers)))) log.warn('engine budget not applied: fragments changed its view manager')
+      value.tiles.onBeforeDelete.add(({ value: tile }) => { tileRanges?.remove(tile) })
     })
     // Everything the engine changes on screen (a tile arriving, a highlight, an
     // element hidden) goes through here. Not `update()` or `onViewUpdated`: the
     // engine refreshes itself every 100 ms whether or not anything changed.
     const meshes = fragmentsManager.core.models as unknown as {
-      processTileRequest?: (request: { tileRequestClass?: number }) => void
+      processTileRequest?: (request: { tileRequestClass?: number; modelId?: string; tileId?: number }) => void
       _onUpdate?: () => void
       requests?: { arePending?: boolean }
     }
     const processTile = meshes.processTileRequest
     const scheduleRefresh = meshes._onUpdate
     if (typeof processTile === 'function' && !GOVERNOR_OFF) {
-      const FINISH = 3   // TileRequestClass.FINISH, not exported
+      const CREATE = 1, DELETE = 2, FINISH = 3   // TileRequestClass, not exported
       let settled = false
+      const tileOf = (r: { modelId?: string; tileId?: number }): THREE.Mesh | undefined =>
+        r.modelId === undefined || r.tileId === undefined ? undefined
+          : fragmentsManager.core.models.list.get(r.modelId)?.tiles.get(r.tileId as never)
       meshes.processTileRequest = (request) => {
+        if (request.tileRequestClass === DELETE) {
+          // Deleting a tile disposes of its materials, which every other tile of
+          // the model shares: the GPU prepared them again in the middle of a turn.
+          // The engine still disposes of them with the model.
+          const gone = tileOf(request)
+          if (gone) gone.material = []
+        }
         processTile.call(meshes, request)
         settled = request.tileRequestClass === FINISH
+        if (tileRanges && !settled && request.tileRequestClass !== DELETE) {
+          const tile = tileOf(request)
+          if (tile) tileRanges.sync(tile)
+        }
+        // A tile that only changed state (every camera move) is not one arriving.
+        if (request.tileRequestClass === CREATE) tileAt = performance.now()
         if (!settled) wakeRenderer()
       }
       // That refresh sends the view to the workers and back for ever, even with
@@ -2542,15 +2651,24 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     return {
       idsWithGeometry: () => model.getItemsIdsWithGeometry(),
       relations: (ids) => model.getRelations(ids),
+      isRoom: (id) => canonicalType(typeMapByModel.get(modelId)?.get(id) ?? '') === 'IFCSPACE',
+      isContainer: (id) => {
+        const type = canonicalType(typeMapByModel.get(modelId)?.get(id) ?? '')
+        return type !== 'IFCSPACE' && SPATIAL_CONTAINER_TYPES.has(type)
+      },
     }
   })
-  /** Renderable IDs for `ids` in a model (given by id or object). */
-  async function renderIds(target: string | FRAGS.FragmentsModel | null | undefined, ids: readonly number[]): Promise<number[]> {
+  /**
+   * Renderable IDs for `ids` in a model (given by id or object). A storey, a
+   * building or a system stands for the elements in it, except in `own` mode: an
+   * issue ABOUT a storey must not paint the whole storey red.
+   */
+  async function renderIds(target: string | FRAGS.FragmentsModel | null | undefined, ids: readonly number[], own = false): Promise<number[]> {
     if (!target) return [...ids]
     let modelId: string | undefined
     if (typeof target === 'string') modelId = target
     else for (const [id, m] of modelObjects) if (m === target) { modelId = id; break }
-    return modelId ? aggregates.expand(modelId, ids) : [...ids]
+    return modelId ? aggregates.expand(modelId, ids, { contained: !own }) : [...ids]
   }
   /**
    * Translation the loader applied between a model's own IFC coordinates and the
@@ -2792,10 +2910,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         return next
       }
       return {
-        highlight: (ids, mat) => run(async () => { const r = await renderIds(modelId, ids); if (r.length) await model.highlight(r, mat) }),
+        highlight: (ids, mat) => run(async () => { const r = await renderIds(modelId, ids, true); if (r.length) await model.highlight(r, mat) }),
         resetHighlight: (ids) => run(async () => {
           if (!ids) { await model.resetHighlight(); return }
-          const r = await renderIds(modelId, ids)
+          const r = await renderIds(modelId, ids, true)
           if (r.length) await model.resetHighlight(r)
         }),
       }
@@ -2885,33 +3003,35 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     // Every highlight was reset: a look owns the colours; without one the twin comes back.
     twinSuppressed = !!look
     scheduleTwin(true)
+    // A look is for a picture: the selection stays out of it until it is over.
+    // Colour by discipline is not one: people keep working in it.
+    if (!look || look.modelColors) reassertSelection()
     await fragmentsManager.core.update(true)
   }
 
-  /** Reset an element's highlight, then restore the overlay colour it should keep
-   *  (issue / IDS-fail / ghost) so hover & selection never erase the overlay. */
-  async function resetHighlightPreservingOverlay(
-    model: FRAGS.FragmentsModel, modelId: string, localId: number,
-  ): Promise<void> {
-    const ids = await renderIds(modelId, [localId])
-    if (ids.length === 0) return
-    await model.resetHighlight(ids)
-    const lit = spotlight && !overlayActive ? spotlight.get(modelId) : undefined
-    const mat = overlay.materialFor(modelId, localId) ?? (lit ? (lit.has(localId) ? SPOT_MAT : SPOT_REST_MAT) : null) ?? (overlayActive ? null : twinMaterialFor(modelId, localId))
-    if (mat) {
-      try { await model.highlight(ids, mat) } catch (e) {
-        console.debug('[Viewer] restore overlay highlight failed:', e instanceof Error ? e.message : e)
-      }
-    }
+  /** Several elements picked in a list; null: only the one selected element. */
+  let selectionSet: SelectionGroups | null = null
+  /** The colour of everything selected or hovered, and of what it covered. */
+  const selectionPaint = createSelectionPaint({
+    model: (modelId) => modelObjects.get(modelId) as unknown as HighlightModel | undefined,
+    expand: (modelId, ids) => renderIds(modelId, ids),
+    material: (kind) => (kind === 'select' ? SELECT_MAT : HOVER_MAT),
+    fallback: (modelId, id) => {
+      const lit = spotlight && !overlayActive ? spotlight.get(modelId) : undefined
+      return overlay.materialFor(modelId, id)
+        ?? (lit ? (lit.has(id) ? SPOT_MAT : SPOT_REST_MAT) : null)
+        ?? (overlayActive ? null : twinMaterialFor(modelId, id))
+    },
+    settled: (modelId) => overlayQueue.get(modelId),
+  })
+
+  function paintSelection(): void {
+    selectionPaint.select(selectionSet
+      ?? (selectedLocalId !== null && selectedModelId !== null ? new Map([[selectedModelId, [selectedLocalId]]]) : null))
   }
 
-  /** Re-apply the selection highlight that an overlay reset may have cleared. */
-  function reassertSelection(): void {
-    if (selectedLocalId === null || selectedModelId === null) return
-    const selModel = modelObjects.get(selectedModelId)
-    const modelId = selectedModelId, localId = selectedLocalId
-    if (selModel) safeVoid(renderIds(modelId, [localId]).then((ids) => { if (ids.length) return selModel.highlight(ids, SELECT_MAT) }), 'reassertSelection')
-  }
+  /** Put the selection back on top of a repaint of the scene. */
+  function reassertSelection(): void { selectionPaint.reassert() }
 
   // Tracks the overlay on/off edge so we only frame the camera on a fresh enable
   // (not on every re-validation / re-paint while it's already on).
@@ -2977,10 +3097,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         console.debug('[Viewer] twin paint failed:', e instanceof Error ? e.message : e)
       }
     }
+    const was = twinApplied
     twinApplied = next
     // DEV: what the twin actually painted, for QA without reading pixels.
     if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcTwinPaint = next
-    if (selectedLocalId !== null && selectedModelId && next.paint.get(selectedModelId)?.has(selectedLocalId)) reassertSelection()
+    if ([...modelIds].some((id) => [was.paint.get(id), next.paint.get(id)].some((m) => m && selectionPaint.touches(id, m)))) reassertSelection()
   }
 
   function scheduleTwin(forgetPainted = false): void {
@@ -3067,25 +3188,19 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
   /** Core element selection (highlight + selection box + callback), shared by the
    *  public selectElement API and overlay-issue navigation. */
+  let selectRunSeq = 0
   function runSelectElement(expressId: number, modelId?: string): void {
     const targetModel = (modelId && modelObjects.get(modelId)) ?? currentModel
     const targetId    = (modelId && modelObjects.has(modelId)) ? modelId : currentModelId
     if (!targetModel) return
+    const seq = ++selectRunSeq
+    selectedLocalId = expressId
+    selectedModelId = targetId ?? null
+    paintSelection()
     void (async () => {
-      if (selectedLocalId !== null && selectedModelId !== null) {
-        const oldModel = modelObjects.get(selectedModelId)
-        try { if (oldModel) await resetHighlightPreservingOverlay(oldModel, selectedModelId, selectedLocalId) } catch (e) {
-          console.debug('[Viewer] selectElement resetHighlight failed:', e instanceof Error ? e.message : e)
-        }
-      }
-      selectedLocalId = expressId
-      selectedModelId = targetId ?? null
-      try {
-        const ids = await renderIds(targetModel, [expressId])
-        if (ids.length) await targetModel.highlight(ids, SELECT_MAT)
-      } catch (e) {
-        console.debug('[Viewer] selectElement highlight failed:', e instanceof Error ? e.message : e)
-      }
+      // The caller's own state first: the answer below must not land inside its click.
+      await Promise.resolve()
+      if (seq !== selectRunSeq) return
       addSelectionBox([expressId], targetModel)
       const typeMap = (targetId ? typeMapByModel.get(targetId) : undefined) ?? expressIDToType
       const rawType = typeMap.get(expressId) ?? 'IFCELEMENT'
@@ -3284,6 +3399,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   }
 
   let lastRaycastTime = 0
+  /** Goes up when the pointer leaves: a pick still on its way must not light anything. */
+  let hoverRun = 0
   const RAYCAST_THROTTLE_MS = 32
 
   /**
@@ -3319,18 +3436,21 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     return best ? best.point : null
   }
 
-  const commitSelection = async (): Promise<SelectedInfo | null> => {
+  function hitInfo(hit: { localId: number; modelId: string }): SelectedInfo {
+    const rawType = (typeMapByModel.get(hit.modelId) ?? expressIDToType).get(hit.localId) ?? 'IFCELEMENT'
+    const canon   = canonicalType(rawType)
+    const name    = `${IFC_DISPLAY_NAMES[canon] ?? prettyType(canon)} #${hit.localId}`
+    return { id: String(hit.localId), name, type: rawType, storey: '', modelId: hit.modelId, picked: true }
+  }
+
+  /** `keepSet`: a right click on one of several selected elements keeps them all. */
+  const commitSelection = async (keepSet = false): Promise<SelectedInfo | null> => {
     if (modelObjects.size === 0) return null
 
     const hit = await getBestHit()
-
-    // Reset old selection highlight on whichever model it was on
-    if (selectedLocalId !== null && selectedModelId !== null) {
-      const oldModel = modelObjects.get(selectedModelId)
-      try { if (oldModel) await resetHighlightPreservingOverlay(oldModel, selectedModelId, selectedLocalId) } catch (e) {
-        console.debug('[Viewer] resetHighlight on deselect failed:', e instanceof Error ? e.message : e)
-      }
-    }
+    if (keepSet && hit && selectionSet && selectionPaint.has(hit.modelId, hit.localId)) return hitInfo(hit)
+    selectRunSeq++ // a selection still on its way from a list is older than this click
+    selectionSet = null
 
     if (hit !== null) {
       // Auto-activate the clicked model so the sidebar/validator target it
@@ -3347,24 +3467,16 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       selectedLocalId = hit.localId
       selectedModelId = hit.modelId
 
-      const hitModel = modelObjects.get(hit.modelId)
-      try {
-        if (hitModel) await hitModel.highlight([hit.localId], SELECT_MAT)
-      } catch (err) {
-        console.warn('[Viewer] commitSelection highlight error:', err)
-      }
-      addSelectionBox([hit.localId], hitModel ?? null)
+      paintSelection()
+      addSelectionBox([hit.localId], modelObjects.get(hit.modelId) ?? null)
 
-      const typeMap = typeMapByModel.get(hit.modelId) ?? expressIDToType
-      const rawType = typeMap.get(hit.localId) ?? 'IFCELEMENT'
-      const canon   = canonicalType(rawType)
-      const name    = `${IFC_DISPLAY_NAMES[canon] ?? prettyType(canon)} #${hit.localId}`
-      const info: SelectedInfo = { id: String(hit.localId), name, type: rawType, storey: '', modelId: hit.modelId }
+      const info = hitInfo(hit)
       selectCallback?.(info)
       return info
     } else {
       selectedLocalId = null
       selectedModelId = null
+      paintSelection()
       removeSelectionBox()
       selectCallback?.(null)
       return null
@@ -3391,34 +3503,14 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     lastRaycastTime = now
 
     try {
+      const run = hoverRun
       const hit = await getBestHit()
+      if (run !== hoverRun) return
 
-      // Reset old hover on whichever model it was on (unless it's the selected element)
-      if (hoveredLocalId !== null && hoveredModelId !== null) {
-        const isSameAsSelect = hoveredLocalId === selectedLocalId && hoveredModelId === selectedModelId
-        if (!isSameAsSelect) {
-          const prevModel = modelObjects.get(hoveredModelId)
-          if (prevModel) await resetHighlightPreservingOverlay(prevModel, hoveredModelId, hoveredLocalId)
-        }
-      }
-
-      if (hit !== null) {
-        hoveredLocalId = hit.localId
-        hoveredModelId = hit.modelId
-
-        const isSameAsSelect = hit.localId === selectedLocalId && hit.modelId === selectedModelId
-        if (!isSameAsSelect) {
-          const hitModel = modelObjects.get(hit.modelId)
-          if (hitModel) await hitModel.highlight([hit.localId], HOVER_MAT)
-          canvas.style.cursor = 'pointer'
-        } else {
-          canvas.style.cursor = 'default'
-        }
-      } else {
-        hoveredLocalId = null
-        hoveredModelId = null
-        canvas.style.cursor = 'default'
-      }
+      hoveredLocalId = hit?.localId ?? null
+      hoveredModelId = hit?.modelId ?? null
+      selectionPaint.hover(hit ? { modelId: hit.modelId, id: hit.localId } : null)
+      canvas.style.cursor = hit && !selectionPaint.has(hit.modelId, hit.localId) ? 'pointer' : 'default'
     } catch (e) {
       // Hover errors are non-fatal — pointer moves 60fps, a single frame failure is ignorable
       console.debug('[Viewer] hover frame error:', e instanceof Error ? e.message : e)
@@ -3455,7 +3547,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const onPointerDown = (e: PointerEvent): void => {
     pressOnGizmo = sceneGizmo?.isHot() ?? false
     if (e.pointerType === 'touch') touchGesture.down(e)
-    pdTime = Date.now()
+    pdTime = e.timeStamp
     pdX    = e.clientX
     pdY    = e.clientY
     // Pressing on the scene hands the keyboard back to it: a toolbar button
@@ -3464,19 +3556,30 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     if (focused && focused !== document.body && !canvas.contains(focused)) focused.blur?.()
   }
 
+  /** What the last press became, for whoever shares the canvas (the map): a tool's, the model's, or nobody's. */
+  let lastPress: Promise<'taken' | 'model' | 'empty'> = Promise.resolve('taken')
   const onPointerUp = (e: PointerEvent): void => {
+    lastPress = Promise.resolve('taken')
     // Always told, so a finger is never left "down" by one of the returns below.
     const touched = e.pointerType === 'touch' ? touchGesture.up(e) : null
     if (geoPointerSuppressed || floodPointerSuppressed) return   // the map placement editor / the flood probe owns the pointer
     // A short click on a gizmo axis would otherwise select the element behind
     // it — and swap the active model out from under the handle being used.
     if (pressOnGizmo) { pressOnGizmo = false; return }
-    const dt   = Date.now() - pdTime
+    // Of the events, not of their handlers: a busy page would call a quick tap a long press.
+    const dt   = e.timeStamp - pdTime
     const dist = Math.hypot(e.clientX - pdX, e.clientY - pdY)
     if (e.pointerType === 'touch') {
       // Past 500 ms with no tool armed it was the long-press menu (camera-nav).
       if (!touched || (touched === 'tap' && !measureSystem.isActive() && dt > 500)) return
-    } else if (dt > 300 || dist > 5) return   // ignore drags / long-press
+    } else if (dt > 300 || dist > 5) {   // ignore drags / long-press
+      // Too slow to select an element, but still a press for the map, when there is no element there.
+      if (dist <= 5 && !measureSystem.isActive()) {
+        aimAt(e)
+        lastPress = getBestHit().then((hit) => (hit ? 'model' : 'empty'), () => 'taken')
+      }
+      return
+    }
 
     // ── Measurement tools / face section placement ────────────────────────────
     if (measureSystem.isActive()) {
@@ -3488,7 +3591,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     aimAt(e)
 
     // ── Element selection ─────────────────────────────────────────────────────
-    void commitSelection()
+    lastPress = commitSelection().then((info) => (info ? 'model' : 'empty'), () => 'empty')
   }
 
   // Double-click: while measuring it finishes a path or an area.
@@ -3561,6 +3664,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // an area when there is enough to finish, and otherwise drops the
   // measurement being drawn. Never the browser's own menu over the canvas.
   const onContextMenu = (e: MouseEvent): void => {
+    lastPress = Promise.resolve('taken')
     if (measureSystem.isActive()) {
       e.preventDefault()
       // A finger held down is aiming. The long press also raises this event,
@@ -3580,7 +3684,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     aimAt(e)
     void (async () => {
       try {
-        const info = await commitSelection()
+        const run = commitSelection(true)
+        lastPress = run.then((got) => (got ? 'model' : 'empty'), () => 'empty')
+        const info = await run
         if (info) contextMenuCallback?.({ x: e.clientX, y: e.clientY, info })
         else      contextMenuCallback?.(null)
       } catch (err) {
@@ -3626,6 +3732,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     describeMapHit: (object, faceIndex) => (geoSystemInstance?.isActive() ? geoSystemInstance.describeMapHit(object, faceIndex) : null),
     mapFeatureTriangles: (id) => (geoSystemInstance?.isActive() ? geoSystemInstance.featureTriangles(id) : null),
     mapGroundAt: (x, y) => (geoSystemInstance?.isActive() ? geoSystemInstance.groundHitAt(x, y) : null),
+    mapSnapsNear: (p, reach) => (geoSystemInstance?.isActive() ? geoSystemInstance.objects().snapsNear(p, reach) : []),
   }
   const picker = createScenePicker(pickerDeps)
   // The wheel's picker asks many times a second, so of the map it takes the
@@ -3975,7 +4082,13 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // Storey levels are read once per set of visible models (and after a move).
   let storeyLevelsCache: { key: string; levels: Level[] } | null = null
 
-  const onPointerLeave = (): void => { measureSystem.pointerLeave() }
+  const onPointerLeave = (): void => {
+    measureSystem.pointerLeave()
+    hoverRun++
+    hoveredLocalId = null
+    hoveredModelId = null
+    selectionPaint.hover(null)
+  }
 
   canvas.addEventListener('pointermove',  onPointerMove)
   canvas.addEventListener('pointerdown',  onPointerDown)
@@ -4126,7 +4239,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         const box = model.box
         if (!box.isEmpty()) {
           tuneSceneToBounds(box)
-          void world.camera.controls.fitToBox(box, true)
+          frameFromTheUsualSide(box)
         }
       } else {
         // Unframed (a federated member landing behind the one being looked at):
@@ -4151,6 +4264,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         }))
         .sort((a, b) => b.count - a.count)
 
+      modelBytes.set(modelId, fileSize)
       const modelInfo: ModelInfo = {
         fileName,
         fileSize,
@@ -4239,6 +4353,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       modelPivots.delete(modelId)
       pivotTransforms.delete(modelId)
       modelObjects.delete(modelId)
+      modelBytes.delete(modelId)
       aggregates.forget(modelId)
       overlayQueue.delete(modelId)
       modelCoordination.delete(modelId)
@@ -4246,6 +4361,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       releaseDatumIfUnused()
       typeMapByModel.delete(modelId)
       modelHidden.delete(modelId)
+      selectionPaint.forget(modelId)
+      if (selectionSet?.has(modelId)) selectionSet = new Map([...selectionSet].filter(([id]) => id !== modelId))
       if (hoveredModelId  === modelId) { hoveredLocalId  = null; hoveredModelId  = null }
       if (selectedModelId === modelId) {
         selectedLocalId = null
@@ -4308,6 +4425,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     hoveredModelId  = null
     selectedLocalId = null
     selectedModelId = null
+    selectionSet    = null
+    selectionPaint.select(null)
+    selectionPaint.hover(null)
   }
 
   // ─── API pública ──────────────────────────────────────────────────────────
@@ -4642,7 +4762,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         if (!model) return
         const ids = [...typeMap.entries()].filter(([, raw]) => canonicalType(raw) === id).map(([lid]) => lid)
         if (ids.length === 0) return
-        safeVoid(model.getMergedBox(ids).then(box => { if (!box.isEmpty()) void world.camera.controls.fitToBox(box, true) }), 'frameCategory')
+        safeVoid(renderIds(model, ids).then((r) => model.getMergedBox(r)).then(box => { if (!box.isEmpty()) void world.camera.controls.fitToBox(box, true) }), 'frameCategory')
         return
       }
       // No modelId — collect boxes from every loaded model that has this type and union them
@@ -4650,7 +4770,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       for (const [mid, model] of modelObjects) {
         const typeMap = typeMapByModel.get(mid) ?? expressIDToType
         const ids = [...typeMap.entries()].filter(([, raw]) => canonicalType(raw) === id).map(([lid]) => lid)
-        if (ids.length > 0) boxPromises.push(model.getMergedBox(ids))
+        if (ids.length > 0) boxPromises.push(renderIds(model, ids).then((r) => model.getMergedBox(r)))
       }
       if (boxPromises.length === 0) return
       safeVoid(
@@ -4670,7 +4790,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const model = (targetId ? modelObjects.get(targetId) : null) ?? currentModel
       if (!model) return
       safeVoid(
-        model.getMergedBox([expressId]).then((box) => {
+        renderIds(model, [expressId]).then((r) => model.getMergedBox(r)).then((box) => {
           if (!box.isEmpty()) fitBoxWithMargin(box, { fill: 0.75 })
         }),
         'focusElement',
@@ -4716,7 +4836,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         insetRaf = requestAnimationFrame(step)
       }
       // Untouched since the last framing: redo it for the new free space.
-      if (!movedSinceFrame && lastFrame) lastFrame()
+      if (!movedSinceFrame && lastFrame && stillAsFramed()) lastFrame()
     },
 
     async findElements(query) {
@@ -4778,19 +4898,22 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       runSelectElement(expressId, modelId)
     },
 
+    setSelectionSet(groups) {
+      if (!groups && !selectionSet) return
+      selectionSet = groups?.size ? groups : null
+      paintSelection()
+    },
+
+    lastPress: () => lastPress,
+
     clearSelection() {
-      void (async () => {
-        if (selectedLocalId !== null && selectedModelId !== null) {
-          const m = modelObjects.get(selectedModelId)
-          try { if (m) await resetHighlightPreservingOverlay(m, selectedModelId, selectedLocalId) } catch (e) {
-            console.debug('[Viewer] clearSelection resetHighlight failed:', e instanceof Error ? e.message : e)
-          }
-        }
-        selectedLocalId = null
-        selectedModelId = null
-        removeSelectionBox()
-        selectCallback?.(null)
-      })()
+      selectRunSeq++
+      selectionSet = null
+      selectedLocalId = null
+      selectedModelId = null
+      paintSelection()
+      removeSelectionBox()
+      selectCallback?.(null)
     },
 
     setValidationHighlights(issues, enabled, options) {
@@ -4857,8 +4980,17 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
       const gen = ++isolateGen
       void (async () => {
-      for (const [mid, set] of wantedByModel) wantedByModel.set(mid, new Set(await renderIds(mid, [...set])))
+      let shape = false, visible = false
+      for (const [mid, set] of wantedByModel) {
+        const drawn = await aggregates.drawn(mid, await renderIds(mid, [...set]))
+        wantedByModel.set(mid, new Set(drawn))
+        if (drawn.length === 0) continue
+        shape = true
+        if (!modelHidden.has(mid) && modelObjects.get(mid)?.object.visible) visible = true
+      }
       if (gen !== isolateGen) return
+      // Hiding everything to show nothing: leave the scene as it is and say why.
+      if (!visible) { appBus.emit('isolate:empty', { reason: shape ? 'modelHidden' : 'noShape' }); return }
       for (const [modelId, model] of modelObjects) {
         if (modelHidden.has(modelId) || !model.object.visible) continue
         const typeMap = typeMapByModel.get(modelId) ?? new Map<number, string>()
@@ -4880,8 +5012,32 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (modelObjects.size === 0) return
       const gen = ++filterGen
       const isoModelId = isolatedModelId ?? currentModelId
+      /** The parts of an isolated category that draws through them (a stair's flights), by model. */
+      let isolatedParts: Map<string, Set<number>> | null = null
       if (isolatedElement != null && isoModelId) {
-        void renderIds(isoModelId, [isolatedElement]).then((ids) => paintFilters(new Set(ids)))
+        const element = isolatedElement
+        void renderIds(isoModelId, [element]).then((ids) => aggregates.drawn(isoModelId, ids)).then((ids) => {
+          if (gen !== filterGen) return
+          if (ids.length === 0) { appBus.emit('isolate:empty', { reason: 'noShape' }); isolatedElement = null }
+          paintFilters(ids.length ? new Set(ids) : null)
+        })
+      } else if (isolated) {
+        void (async () => {
+          const parts = new Map<string, Set<number>>()
+          for (const [modelId, model] of modelObjects) {
+            if (modelHidden.has(modelId) || !model.object.visible) continue
+            const ids: number[] = []
+            for (const [id, raw] of typeMapByModel.get(modelId) ?? []) if (canonicalType(raw) === isolated) ids.push(id)
+            const drawn = ids.length ? await aggregates.drawn(modelId, await renderIds(modelId, ids)) : []
+            if (drawn.length) parts.set(modelId, new Set(drawn))
+          }
+          if (gen !== filterGen) return
+          if (parts.size === 0) { appBus.emit('isolate:empty', { reason: 'noShape' }); isolated = null } else isolatedParts = parts
+          paintFilters(null)
+        })().catch((e: unknown) => {
+          console.debug('[Viewer] category isolation failed:', e instanceof Error ? e.message : e)
+          paintFilters(null)
+        })
       } else {
         paintFilters(isolatedElement != null ? new Set([isolatedElement]) : null)
       }
@@ -4906,7 +5062,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
             }
           } else {
             const canon   = canonicalType(rawType)
-            const catShow = isolated ? (canon === isolated) : !hidden.has(canon)
+            const catShow = isolated ? (canon === isolated || !!isolatedParts?.get(modelId)?.has(localId)) : !hidden.has(canon)
             show          = catShow && !(hiddenElements?.has(`${modelId}:${localId}`))
           }
           if (show) toShow.push(localId)
@@ -4934,6 +5090,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           void model.resetColor(undefined)
         }
       }
+      reassertSelection()
     },
 
     setSpotlight(groups) {
@@ -5194,6 +5351,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         : (world.renderer?.three.domElement.clientWidth || 16) / (world.renderer?.three.domElement.clientHeight || 9))
       const self = this
       lastFrame = () => { self.setCameraPreset(preset, opts) }
+      framedFrom = null
       movedSinceFrame = false
       const tight = opts?.fill !== undefined || opts?.azimuthDeg !== undefined || opts?.elevationDeg !== undefined
       const { position, target } = tight
@@ -5393,7 +5551,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const combined = combinedModelsBox()
       if (!combined.isEmpty()) {
         tuneSceneToBounds(combined)
-        void world.camera.controls.fitToBox(combined, true)
+        frameFromTheUsualSide(combined)
       }
     },
 
@@ -5522,6 +5680,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         log.error(`removeModel: dispose of "${modelId}" failed — dropping it anyway:`, err)
       }
       modelObjects.delete(modelId)
+      modelBytes.delete(modelId)
       aggregates.forget(modelId)
       overlayQueue.delete(modelId)
       modelCoordination.delete(modelId)
@@ -5531,6 +5690,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       modelHidden.delete(modelId)
 
       // Clear hover/select state that referenced this model
+      selectionPaint.forget(modelId)
+      if (selectionSet?.has(modelId)) selectionSet = new Map([...selectionSet].filter(([id]) => id !== modelId))
       if (hoveredModelId  === modelId) { hoveredLocalId  = null; hoveredModelId  = null }
       if (selectedModelId === modelId) { selectedLocalId = null; selectedModelId = null; removeSelectionBox() }
 
@@ -5731,6 +5892,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const sub = new Map<number, string>()
       for (const id of ids) { const t = typeMap.get(id); if (t !== undefined) sub.set(id, t) }
       await paintPalette(model, sub)
+      reassertSelection()
     },
 
     async applyModelPalette(palette, glazingOpacity = 0.5) {
@@ -5764,6 +5926,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       }
       twinSuppressed = !!palette
       scheduleTwin(true)
+      if (!palette) reassertSelection()
       try { await fragmentsManager.core.update(true) } catch { /* next frame */ }
     },
 
@@ -6378,7 +6541,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           },
           getGridVisible: () => grid.visible,
           setGridVisible: (v) => { grid.visible = v },
-          setSceneTuneLock: (locked) => { sceneTuneLocked = locked },
+          setSceneTuneLock: (locked) => { sceneTuneLocked = locked; if (locked) lastFrame = null },
           setPointerSuppressed: (s) => { geoPointerSuppressed = s },
           keyLight: dir,
           // Read through the lazy instance rather than importing the solar
@@ -6388,23 +6551,34 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           // the person at the page would see names cut by every panel.
           isCapturing: () => shotSession !== null,
           getActiveModelId: () => currentModelId ?? null,
+          isModelShown: (id) => !modelHidden.has(id),
           getActiveModelBounds: () => self.getModelBounds(),
           getActiveModelFootprint: () => self.getModelFootprint(),
           // Real plan footprints are projected from these (footprint/scene-adapter).
           getModelObjects: () => [...modelObjects.values()].map((m) => m.object),
-          getModelFragments: () => [...modelObjects.values()].map((m) => ({ model: m as unknown as import('./geo/footprint/scene-adapter').FragmentsGeometrySource, object: m.object })),
+          getModelFragments: () => [...modelObjects].map(([id, m]) => ({ id, model: m as unknown as import('./geo/footprint/scene-adapter').FragmentsGeometrySource, object: m.object })),
+          // One budget for the model and the map (geo/map-with-model).
+          getModelLoads: () => [...modelObjects].map(([id, m]) => ({ id, ...tileLoad(m.object) })),
+          getEngineBytes: () => budget.gpuBytes,
+          getLastTileAt: () => tileAt,
+          whenModelsStand: () => recovering,
           // EVERY model, not just the active one. A federated delivery is one
           // building in three files, and the active one is whichever finished
           // loading last — routinely the MEP set, whose plan is a plant room.
           // Map mode decides what mapped context to stand down from these, and
           // one discipline's footprint is not the building's.
-          getModelFootprints: () => self.getLoadedModelIds()
+          // Only the ones on screen: a file switched off replaces nothing.
+          getModelVolumes: () => self.getLoadedModelIds().filter((id) => !modelHidden.has(id)).flatMap((id) => {
+            const ring = self.getModelFootprint(id), b = self.getModelBounds(id)
+            return ring && ring.length >= 3 && b ? [{ id, ring, low: b.center.y - b.size.y / 2, high: b.center.y + b.size.y / 2 }] : []
+          }),
+          getModelFootprints: () => self.getLoadedModelIds().filter((id) => !modelHidden.has(id))
             .map((id) => self.getModelFootprint(id))
             .filter((f): f is Array<{ x: number; z: number }> => f !== null && f.length >= 3),
           // The top of each of those models, same order and same filter: map
           // mode needs it to tell a station under a square from a building.
           getModelTops: () => self.getLoadedModelIds()
-            .filter((id) => { const f = self.getModelFootprint(id); return f !== null && f.length >= 3 })
+            .filter((id) => { if (modelHidden.has(id)) return false; const f = self.getModelFootprint(id); return f !== null && f.length >= 3 })
             .map((id) => { const b = self.getModelBounds(id); return b ? b.center.y + b.size.y / 2 : Number.NaN }),
           // Where the model's own y = 0 ended up: its pivot, plus whatever the
           // loader's coordination moved it by. Normally both are zero, and it
@@ -6836,12 +7010,14 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       clearPoche()
       bgTexture?.dispose()
       bgTexture = null
+      stillImage?.dispose()
       components.dispose()
       engineGuard?.dispose()
     },
   }
   selfApi = viewerApi
-  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcGovernor = () => ({ wakes, drawn, selfPaced, density: wr.getPixelRatio(), base: baseDensity, scale: resolution.scale, moving: cameraMoving, needsUpdate: world.renderer?.needsUpdate, children: world.scene.three.children.map((c) => c.name || c.type) })
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcDev = { scene: world.scene.three, renderer: wr, engine: () => fragmentsManager.core, budget }
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcGovernor = () => ({ tiles: tileRanges?.stats(), wakes, drawn, selfPaced, density: wr.getPixelRatio(), base: baseDensity, scale: resolution.scale, moving: cameraMoving, needsUpdate: world.renderer?.needsUpdate, children: world.scene.three.children.map((c) => c.name || c.type) })
   governorReady = !GOVERNOR_OFF
   return viewerApi
 }

@@ -13,6 +13,7 @@
 import { IfcAPI } from 'web-ifc'
 import type { ValidationIssue, ValidationResult, SpatialNode, SpatialElement, RulesConfig } from '../types'
 import { validateIfcBuffer, assertModelId } from '../lib/ifc-guards'
+import { defaultUnresolvedAxes } from '../lib/ifc-placement-axes'
 import { collectPortedElements } from '../lib/ifc-ports'
 import { ifcClassNameFromCode } from '../lib/ifc-type-names'
 import { createLogger } from '../lib/logger'
@@ -104,6 +105,7 @@ import {
   IFCMARINEFACILITY,
   IFCMARINEPART,
   IFCALIGNMENT,
+  IFCREFERENT,
   IFCCAISSONFOUNDATION,
   IFCMOORINGDEVICE,
   IFCNAVIGATIONELEMENT,
@@ -145,6 +147,7 @@ import type { CobieRow, CobieExtractResult } from '../lib/worker-schemas'
 import { collectContextSummary } from '../lib/context/collect' // E-CONTEXT C-1
 import { planOffsetFromMeshCentre, formatOffsetKm } from './coordinate-offset'
 import { uniqueIdsAcrossTypes } from './unique-ids'
+import { keepHead, letGo } from '../lib/perf/let-go'
 
 // ── Typed IFC entity shapes ───────────────────────────────────────────────────
 // web-ifc GetLine returns objects where each attribute is an IfcValue wrapper.
@@ -325,6 +328,8 @@ interface SpatialIndex {
   containerElements: Map<number, number[]>
   /** child expressId → host expressId (from IfcRelNests: ports, nested fittings) */
   nestParent: Map<number, number>
+  /** host expressId → its nested IfcReferent (stations along an alignment) */
+  nestedReferents: Map<number, number[]>
   /** element expressId → structures it is referenced in (IfcRelReferencedInSpatialStructure) */
   referenced: Map<number, number[]>
   /** occurrence expressId → its IfcTypeObject (IfcRelDefinesByType) */
@@ -348,6 +353,7 @@ function buildSpatialIndex(api: IfcAPI, modelId: number): SpatialIndex {
     contained:        new Map(),
     containerElements: new Map(),
     nestParent:       new Map(),
+    nestedReferents:  new Map(),
     referenced:       new Map(),
     typeOf:           new Map(),
     typePsetNames:    new Map(),
@@ -408,7 +414,13 @@ function buildSpatialIndex(api: IfcAPI, modelId: number): SpatialIndex {
       if (hostId === null) continue
       for (const r of rel.RelatedObjects ?? []) {
         const child = getRefId(r)
-        if (child !== null && !idx.nestParent.has(child)) idx.nestParent.set(child, hostId)
+        if (child === null || idx.nestParent.has(child)) continue
+        idx.nestParent.set(child, hostId)
+        // One that is also contained or aggregated is in the tree already.
+        if (idx.contained.has(child) || idx.aggParent.has(child) || api.GetLineType(modelId, child) !== IFCREFERENT) continue
+        const siblings = idx.nestedReferents.get(hostId)
+        if (siblings) siblings.push(child)
+        else idx.nestedReferents.set(hostId, [child])
       }
     } catch { skipCorrupt() /* corrupt IfcRelNests — skip */ }
   }
@@ -571,7 +583,13 @@ function buildNode(
   }
 
   // Physical elements directly contained in this spatial structure node
-  const rawContained = idx.containerElements.get(expressId) ?? []
+  // and the stations nested under it or under one of those (an IfcAlignment is
+  // either a node here, aggregated to the project, or a contained element).
+  const referentsOf = (id: number): number[] => idx.nestedReferents.get(id) ?? []
+  const rawContained = [
+    ...referentsOf(expressId),
+    ...(idx.containerElements.get(expressId) ?? []).flatMap((id) => [id, ...referentsOf(id)]),
+  ]
   const toElement = (elemId: number): SpatialElement => {
     try {
       const elem = getLine<IfcBaseEntity>(api, modelId, elemId)
@@ -1446,12 +1464,15 @@ async function ruleEmptyPropertyValue(
   modelId: number,
   idx: SpatialIndex,
 ): Promise<ValidationIssue[]> {
-  // Build psetId → { first elemId, count of elements using this pset instance }.
+  // Build psetId → { first elemId, the elements that use this pset instance }.
   // "First" is the lowest express id, not the first one met: the issue is
   // named after that element (its GlobalId is the issue's identity for the run
   // diff and for waivers), and a re-saved file — an export with edits — lists
   // its entities in another order. Same element, same issue, either way.
-  const psetMeta = new Map<number, { first: number; count: number }>()
+  // An element is a small number here (its place in `at`), so that counting each
+  // one once costs an array and not a Set per property.
+  const psetMeta = new Map<number, { first: number; elems: number[] }>()
+  const at = new Map<number, number>()
   const relPropIds = api.GetLineIDsWithType(modelId, IFCRELDEFINESBYPROPERTIES)
   for (let i = 0; i < relPropIds.size(); i++) {
     const rel    = getLine<IfcRelDefByProps>(api, modelId, relPropIds.get(i))
@@ -1460,14 +1481,16 @@ async function ruleEmptyPropertyValue(
     for (const ref of rel.RelatedObjects ?? []) {
       const elemId = getRefId(ref)
       if (elemId === null) continue
+      let k = at.get(elemId)
+      if (k === undefined) { k = at.size; at.set(elemId, k) }
       const existing = psetMeta.get(psetId)
-      if (existing) { existing.count++; if (elemId < existing.first) existing.first = elemId }
-      else psetMeta.set(psetId, { first: elemId, count: 1 })
+      if (existing) { existing.elems.push(k); if (elemId < existing.first) existing.first = elemId }
+      else psetMeta.set(psetId, { first: elemId, elems: [k] })
     }
   }
 
   // Aggregate empty properties by (pset-name, property-name)
-  type AggEntry = { psetName: string; propName: string; count: number; firstElemId: number }
+  type AggEntry = { psetName: string; propName: string; from: number[][]; firstElemId: number }
   const byKey = new Map<string, AggEntry>()
 
   const psetIds = api.GetLineIDsWithType(modelId, IFCPROPERTYSET)
@@ -1516,9 +1539,9 @@ async function ruleEmptyPropertyValue(
         const key      = `${psetName}||${name}`
         const existing = byKey.get(key)
         if (existing) {
-          existing.count += meta.count
+          existing.from.push(meta.elems)
           if (meta.first < existing.firstElemId) existing.firstElemId = meta.first
-        } else byKey.set(key, { psetName, propName: name, count: meta.count, firstElemId: meta.first })
+        } else byKey.set(key, { psetName, propName: name, from: [meta.elems], firstElemId: meta.first })
       } catch (err: unknown) {
         log.debug(`RULE_EMPTY_PROPERTY_VALUE: failed to read property #${propId} in pset #${psetId}:`, err)
         continue
@@ -1531,7 +1554,17 @@ async function ruleEmptyPropertyValue(
 
   // Most widespread first, then by name: which pairs make the cut, and in what
   // order, must not depend on the order the file happens to list its psets in.
+  // An element can carry two psets of the same name, both with it empty (Revit's
+  // duct and pipe segments do): it is one element with an empty value, not two.
+  const counted = new Uint32Array(at.size)
+  let turn = 0
   const ordered = [...byKey.entries()]
+    .map(([key, { from, ...agg }]): [string, Omit<AggEntry, 'from'> & { count: number }] => {
+      turn++
+      let count = 0
+      for (const elems of from) for (const k of elems) if (counted[k] !== turn) { counted[k] = turn; count++ }
+      return [key, { ...agg, count }]
+    })
     .sort(([ka, a], [kb, b]) => b.count - a.count || (ka < kb ? -1 : ka > kb ? 1 : 0))
     .map(([, agg]) => agg)
 
@@ -1720,10 +1753,18 @@ function aabbsClash(a: AABB, b: AABB, pen: number): boolean {
          a.minZ + pen < b.maxZ && a.maxZ - pen > b.minZ
 }
 
+type CutRules = NonNullable<NonNullable<ValidationResult['metadata']>['cutRules']>
+
+/** Record that a clash rule's list is not whole, so a comparison does not read a missing clash as fixed. */
+function noteCut(cutRules: CutRules, ruleId: string, found: number, sampled: boolean): void {
+  if (sampled || found > CLASH_ISSUE_LIMIT) cutRules[ruleId] = { found, ...(sampled ? { sampled } : {}) }
+}
+
 async function ruleElementClash(
   api: IfcAPI,
   modelId: number,
   idx: SpatialIndex,
+  cutRules: CutRules,
 ): Promise<ValidationIssue[]> {
   const issues: ValidationIssue[] = []
 
@@ -1770,16 +1811,20 @@ async function ruleElementClash(
 
   // O(n²) AABB intersection test — bounded by CLASH_ELEMENT_LIMIT
   const reported = new Set<string>()
-  for (let i = 0; i < boxes.length && issues.length < CLASH_ISSUE_LIMIT; i++) {
-    for (let j = i + 1; j < boxes.length && issues.length < CLASH_ISSUE_LIMIT; j++) {
+  let found = 0
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
       const a = boxes[i]
       const b = boxes[j]
       if (!aabbsClash(a, b, CLASH_PENETRATION)) continue
+      // Past the cap the clashes are counted, not listed.
+      if (issues.length >= CLASH_ISSUE_LIMIT) { found++; continue }
 
       // Deduplicate: report each pair only once
       const pairKey = `${Math.min(a.expressId, b.expressId)}-${Math.max(a.expressId, b.expressId)}`
       if (reported.has(pairKey)) continue
       reported.add(pairKey)
+      found++
 
       const classA = TYPE_NAME[a.typeId] ?? ifcClassNameFromCode(a.typeId) ?? 'IfcElement'
       const classB = TYPE_NAME[b.typeId] ?? ifcClassNameFromCode(b.typeId) ?? 'IfcElement'
@@ -1798,6 +1843,7 @@ async function ruleElementClash(
     }
   }
 
+  noteCut(cutRules, 'RULE_ELEMENT_CLASH', found, perType.reduce((n, ids) => n + ids.length, 0) > CLASH_ELEMENT_LIMIT)
   return issues
 }
 
@@ -2409,6 +2455,7 @@ async function ruleClashMepStructural(
   api: IfcAPI,
   modelId: number,
   idx: SpatialIndex,
+  cutRules: CutRules,
   onProgress?: (innerPct: number) => void,
 ): Promise<{ issues: ValidationIssue[]; cap?: { checkedCount: number; totalCount: number } }> {
   const issues: ValidationIssue[] = []
@@ -2465,15 +2512,17 @@ async function ruleClashMepStructural(
 
   const reported = new Set<string>()
   let lastProgressStep = -1
+  let found = 0
   for (let mi = 0; mi < mepBoxes.length; mi++) {
     const mep = mepBoxes[mi]
-    if (issues.length >= CLASH_ISSUE_LIMIT) break
     for (const str of struBoxes) {
-      if (issues.length >= CLASH_ISSUE_LIMIT) break
       if (!aabbsClash(mep, str, CLASH_PENETRATION)) continue
+      // Past the cap the clashes are counted, not listed.
+      if (issues.length >= CLASH_ISSUE_LIMIT) { found++; continue }
       const pairKey = `${Math.min(mep.expressId, str.expressId)}-${Math.max(mep.expressId, str.expressId)}`
       if (reported.has(pairKey)) continue
       reported.add(pairKey)
+      found++
       const mepClass  = TYPE_NAME[mep.typeId]  ?? ifcClassNameFromCode(mep.typeId) ?? 'IfcFlowElement'
       const struClass = TYPE_NAME[str.typeId] ?? ifcClassNameFromCode(str.typeId) ?? 'IfcElement'
       issues.push({
@@ -2491,6 +2540,7 @@ async function ruleClashMepStructural(
       onProgress?.((mi + 1) / mepBoxes.length)
     }
   }
+  noteCut(cutRules, 'RULE_CLASH_MEP_STRUCTURAL', found, wasCapped)
   return { issues, cap }
 }
 
@@ -2718,7 +2768,7 @@ const ANOMALY_MIN_ELEMENTS                   = 10        // ignore files with < 
 async function ruleFileSizeAnomaly(
   api: IfcAPI,
   modelId: number,
-  buffer: ArrayBuffer,
+  fileBytes: number,
   thresholdBytes: number = FILE_SIZE_BYTES_PER_ELEMENT_THRESHOLD,
 ): Promise<ValidationIssue[]> {
   let elementCount = 0
@@ -2728,10 +2778,10 @@ async function ruleFileSizeAnomaly(
 
   if (elementCount < ANOMALY_MIN_ELEMENTS) return []
 
-  const bytesPerElement = buffer.byteLength / elementCount
+  const bytesPerElement = fileBytes / elementCount
   if (bytesPerElement <= thresholdBytes) return []
 
-  const mbSize   = (buffer.byteLength / 1_048_576).toFixed(1)
+  const mbSize   = (fileBytes / 1_048_576).toFixed(1)
   const kbPerEl  = Math.round(bytesPerElement / 1024)
   return [{
     id: newIssueId(), ruleId: 'RULE_FILE_SIZE_ANOMALY', severity: 'info',
@@ -3141,6 +3191,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
     }
 
     const data = new Uint8Array(buffer)
+    defaultUnresolvedAxes(data) // the geometry rules read positions
 
     try {
       modelId = api.OpenModel(data)
@@ -3155,10 +3206,11 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
     if (modelIdError) {
       throw new Error(modelIdError)
     }
+    const { head, fileBytes } = keepHead(buffer)
 
     // ── Build spatial index ──────────────────────────────────────────
     const idx = buildSpatialIndex(api, modelId)
-    const fileSchema = readIfcSchema(buffer)
+    const fileSchema = readIfcSchema(head)
 
     // ── Build and stream tree (skipped for secondary pool workers) ──
     if (!skipTree) {
@@ -3170,6 +3222,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
     // ── Define enabled rules ─────────────────────────────────────────
     const totalRules = enabledRules.length
     let completedRules = 0
+    const cutRules: CutRules = {}
     let clashCap: { checkedCount: number; totalCount: number } | undefined
 
     const runRule = async (
@@ -3253,10 +3306,10 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       await runRule('RULE_ELEMENT_IN_BUILDING', () => ruleElementInBuilding(api!, modelId, idx))
 
     if (rules.RULE_INVALID_IFC_VERSION)
-      await runRule('RULE_INVALID_IFC_VERSION', () => ruleInvalidIfcVersion(buffer))
+      await runRule('RULE_INVALID_IFC_VERSION', () => ruleInvalidIfcVersion(head))
 
     if (rules.RULE_ELEMENT_CLASH)
-      await runRule('RULE_ELEMENT_CLASH', () => ruleElementClash(api!, modelId, idx))
+      await runRule('RULE_ELEMENT_CLASH', () => ruleElementClash(api!, modelId, idx, cutRules))
 
     // ── Sprint V3 rules ──────────────────────────────────────────────
     if (rules.RULE_MISSING_PROJECT)
@@ -3272,10 +3325,10 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       await runRule('RULE_EMPTY_STOREY', () => ruleEmptyStorey(api!, modelId, idx))
 
     if (rules.RULE_FILE_DESCRIPTION_MISSING)
-      await runRule('RULE_FILE_DESCRIPTION_MISSING', () => ruleFileDescriptionMissing(buffer))
+      await runRule('RULE_FILE_DESCRIPTION_MISSING', () => ruleFileDescriptionMissing(head))
 
     if (rules.RULE_FILE_AUTHOR_MISSING)
-      await runRule('RULE_FILE_AUTHOR_MISSING', () => ruleFileAuthorMissing(buffer))
+      await runRule('RULE_FILE_AUTHOR_MISSING', () => ruleFileAuthorMissing(head))
 
     if (rules.RULE_PROJECT_LONGNAME_MISSING)
       await runRule('RULE_PROJECT_LONGNAME_MISSING', () => ruleProjectLongNameMissing(api!, modelId))
@@ -3287,11 +3340,11 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       await runRule('RULE_ISO19650_PROJECT_INFO', () => ruleIso19650ProjectInfo(api!, modelId))
 
     if (rules.RULE_ISO19650_AUTHOR_INFO)
-      await runRule('RULE_ISO19650_AUTHOR_INFO', () => ruleIso19650AuthorInfo(buffer))
+      await runRule('RULE_ISO19650_AUTHOR_INFO', () => ruleIso19650AuthorInfo(head))
 
     if (rules.RULE_ISO19650_FILENAME)
       await runRule('RULE_ISO19650_FILENAME', () =>
-        ruleIso19650Filename(buffer, rules.iso19650FilenamePattern),
+        ruleIso19650Filename(head, rules.iso19650FilenamePattern),
       )
 
     // ── Sprint V4 rules ──────────────────────────────────────────────
@@ -3311,7 +3364,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
     if (rules.RULE_CLASH_MEP_STRUCTURAL) {
       const rulesBeforeClash = completedRules
       try {
-        const clashResult = await ruleClashMepStructural(api!, modelId, idx, (innerPct) => {
+        const clashResult = await ruleClashMepStructural(api!, modelId, idx, cutRules, (innerPct) => {
           // Emit granular progress during the O(M×N) loop so the UI bar moves smoothly
           const p = Math.round(((rulesBeforeClash + innerPct) / totalRules) * 100)
           post({ type: 'partial', id, ruleId: 'RULE_CLASH_MEP_STRUCTURAL', issues: [], progress: p })
@@ -3338,7 +3391,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       await runRule('RULE_COORDINATE_OFFSET', () => ruleCoordinateOffset(api!, modelId,
         th?.coordinateOffsetKm != null ? th.coordinateOffsetKm * 1000 : undefined))
     if (rules.RULE_FILE_SIZE_ANOMALY)
-      await runRule('RULE_FILE_SIZE_ANOMALY', () => ruleFileSizeAnomaly(api!, modelId, buffer,
+      await runRule('RULE_FILE_SIZE_ANOMALY', () => ruleFileSizeAnomaly(api!, modelId, fileBytes,
         th?.fileSizePerElementKB != null ? th.fileSizePerElementKB * 1000 : undefined))
     // ── Sprint V6 rules ──────────────────────────────────────────────
     if (rules.RULE_OPENING_WITHOUT_HOST)
@@ -3376,9 +3429,10 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       // one it is what stops the score being presented as though the whole model
       // had been seen.
       unreadableEntities,
-      ...(clashCap ? { metadata: { clashCapped: clashCap } } : {}),
+      ...(clashCap || Object.keys(cutRules).length > 0
+        ? { metadata: { ...(clashCap ? { clashCapped: clashCap } : {}), cutRules } } : {}),
       // E-CONTEXT C-1: small capped model summary, primary worker only.
-      ...(!skipTree ? { contextSummary: collectContextSummary({ api: api!, modelId, buffer, schema: fileSchema }) } : {}),
+      ...(!skipTree ? { contextSummary: collectContextSummary({ api: api!, modelId, buffer: head, fileBytes, schema: fileSchema }) } : {}),
     }
 
     post({ type: 'done', id, result })
@@ -3416,6 +3470,7 @@ async function handleBuildTree(msg: BuildTreeMessage): Promise<void> {
     )
     await api.Init()
     modelId = api.OpenModel(new Uint8Array(buffer))
+    letGo(buffer)
 
     const idx   = buildSpatialIndex(api, modelId)
     const tree  = buildTree(api, modelId, idx)
@@ -3455,6 +3510,7 @@ function getNum(val: MaybeNum): number | null {
 }
 
 import type { TakeoffResult, TakeoffGroup, TakeoffQuantity } from '../types'
+import { quantityInSi, readDeclaredUnits } from './ifc-units'
 
 async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
   const { id, buffer } = msg
@@ -3478,6 +3534,7 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
     )
     await api.Init()
     modelId = api.OpenModel(new Uint8Array(buffer))
+    letGo(buffer)
 
     // ── Count elements per class ─────────────────────────────────────
     const elementCounts = new Map<string, number>()
@@ -3490,8 +3547,10 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
     }
 
     // ── Read IfcElementQuantity via IfcRelDefinesByProperties ────────
-    // Map: elementExpressId → accumulated quantities per name+unit
-    const elemQtys = new Map<number, Map<string, { value: number; unit: string }>>()
+    // Map: elementExpressId → accumulated quantities per name+unit, in SI
+    type Qty = Omit<TakeoffQuantity, 'name'>
+    const declared = readDeclaredUnits(api, modelId)
+    const elemQtys = new Map<number, Map<string, Qty>>()
 
     const relIds = api.GetLineIDsWithType(modelId, IFCRELDEFINESBYPROPERTIES)
     for (let i = 0; i < relIds.size(); i++) {
@@ -3506,7 +3565,7 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
       if (def.type !== IFCELEMENTQUANTITY) continue
 
       // Collect quantity key → { value, unit }
-      const qtyMap = new Map<string, { value: number; unit: string }>()
+      const qtyMap = new Map<string, Qty>()
       for (const qRef of def.Quantities ?? []) {
         const qId = getRefId(qRef as MaybeRef)
         if (qId === null) continue
@@ -3514,20 +3573,19 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
           const q = api.GetLine(modelId, qId, false) as {
             type: number
             Name?: MaybeString
-            AreaValue?:   MaybeNum
-            VolumeValue?: MaybeNum
-            LengthValue?: MaybeNum
             CountValue?:  MaybeNum
           }
           const name = getStr(q.Name)
           if (!name) continue
-          let value: number | null = null
-          let unit = ''
-          if      (q.type === IFCQUANTITYAREA   && q.AreaValue)   { value = getNum(q.AreaValue);   unit = 'm²' }
-          else if (q.type === IFCQUANTITYVOLUME  && q.VolumeValue) { value = getNum(q.VolumeValue); unit = 'm³' }
-          else if (q.type === IFCQUANTITYLENGTH  && q.LengthValue) { value = getNum(q.LengthValue); unit = 'm'  }
-          else if (q.type === IFCQUANTITYCOUNT   && q.CountValue)  { value = getNum(q.CountValue);  unit = ''   }
-          if (value !== null) qtyMap.set(`${name}|${unit}`, { value, unit })
+          let qty: Qty | null = null
+          if (q.type === IFCQUANTITYCOUNT) {
+            const n = getNum(q.CountValue)
+            if (n !== null) qty = { value: n, unit: '' }
+          } else if (q.type === IFCQUANTITYAREA || q.type === IFCQUANTITYVOLUME || q.type === IFCQUANTITYLENGTH) {
+            const si = quantityInSi(api, modelId, q, declared)
+            if (si) qty = { value: si.value, unit: si.unit ?? '', ...(si.issue ? { unitIssue: si.issue } : {}) }
+          }
+          if (qty) qtyMap.set(`${name}|${qty.unit}|${qty.unitIssue ?? ''}`, qty)
         } catch { continue }
       }
 
@@ -3539,14 +3597,14 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
         const existing = elemQtys.get(elemId)!
         for (const [key, qty] of qtyMap) {
           const prev = existing.get(key)
-          existing.set(key, { value: (prev?.value ?? 0) + qty.value, unit: qty.unit })
+          existing.set(key, { ...qty, value: (prev?.value ?? 0) + qty.value })
         }
       }
     }
 
     // ── Aggregate quantities by IFC class ────────────────────────────
     // Map: className → Map<key, { value, unit }>
-    const classQtys = new Map<string, Map<string, { value: number; unit: string }>>()
+    const classQtys = new Map<string, Map<string, Qty>>()
 
     for (const [elemId, qtys] of elemQtys) {
       let elemLine: { type: number }
@@ -3557,7 +3615,7 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
       const dest = classQtys.get(className)!
       for (const [key, qty] of qtys) {
         const prev = dest.get(key)
-        dest.set(key, { value: (prev?.value ?? 0) + qty.value, unit: qty.unit })
+        dest.set(key, { ...qty, value: (prev?.value ?? 0) + qty.value })
       }
     }
 
@@ -3567,13 +3625,14 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
       const quantities: TakeoffQuantity[] = []
       const qMap = classQtys.get(className)
       if (qMap) {
-        for (const [key, { value, unit }] of qMap) {
+        for (const [key, { value, ...rest }] of qMap) {
           const name = key.split('|')[0]
-          quantities.push({ name, value: Math.round(value * 100) / 100, unit })
+          quantities.push({ name, value: Math.round(value * 100) / 100, ...rest })
         }
         // Sort: area first, then volume, then length, then others
         const ORDER = ['m²', 'm³', 'm', '']
-        quantities.sort((a, b) => ORDER.indexOf(a.unit) - ORDER.indexOf(b.unit))
+        const rank = (u: string): number => (ORDER.indexOf(u) + ORDER.length + 1) % (ORDER.length + 1)
+        quantities.sort((a, b) => rank(a.unit) - rank(b.unit))
       }
       groups.push({
         ifcClass: className,
@@ -3627,6 +3686,7 @@ async function handleExtractCobie(msg: ExtractCobieMessage): Promise<void> {
     )
     await api.Init()
     modelId = api.OpenModel(new Uint8Array(buffer))
+    letGo(buffer)
 
     const rows: CobieRow[] = []
     const pushLines = (typeHash: number, ifcClass: string, sheet: CobieSheet): void => {

@@ -4,23 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>IFC 分類チェック — Uniclass、OmniClass、プロパティセット</title>
-  <meta name="description" content="IFC の分類をオンラインでチェック：Uniclass、OmniClass、独自体系のない要素、欠落したプロパティセットや命名の問題を検出。無料、アップロードなし。" />
+  <meta name="description" content="IFC の中で分類コードのない要素を見つけます。Uniclass、OmniClass、独自体系に対応。手順、サンプルファイル、期待される結果つき。無料。" />
   <meta name="keywords" content="IFC 分類 チェック, Uniclass, OmniClass, BIM プロパティセット 検証, BIM 命名規則 チェック, IDS 分類" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://www.ifcvieweronline.eu/ja/ifc-classification-checker/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.ifcvieweronline.eu/ja/ifc-classification-checker/" />
   <meta property="og:title" content="IFC 分類チェック — Uniclass、OmniClass、プロパティセット" />
-  <meta property="og:description" content="IFC の分類をオンラインでチェック：Uniclass、OmniClass、独自体系のない要素、欠落したプロパティセットや命名の問題を検出。無料、アップロードなし。" />
+  <meta property="og:description" content="IFC の中で分類コードのない要素を見つけます。Uniclass、OmniClass、独自体系に対応。手順、サンプルファイル、期待される結果つき。無料。" />
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:locale" content="ja_JP" />
   <meta property="og:image" content="https://www.ifcvieweronline.eu/images/landings/ifc-classification-checker-ja-unclassified.jpg" />
   <meta property="og:image:width" content="1600" />
-  <meta property="og:image:height" content="1000" />
-  <meta property="og:image:alt" content="分類参照のない要素を一覧表示し 3D でハイライトする IFC 分類チェック" />
+  <meta property="og:image:height" content="900" />
+  <meta property="og:image:alt" content="IFC から描いた鉄骨の建屋をクラス別に色分けした図。IfcMember 104、IfcBeam 18、IfcColumn 18、IfcPlate 18 のすべてに分類コードがない" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="IFC 分類チェック — Uniclass、OmniClass、プロパティセット" />
-  <meta name="twitter:description" content="IFC の分類をオンラインでチェック：Uniclass、OmniClass、独自体系のない要素、欠落したプロパティセットや命名の問題を検出。無料、アップロードなし。" />
+  <meta name="twitter:description" content="IFC の中で分類コードのない要素を見つけます。Uniclass、OmniClass、独自体系に対応。手順、サンプルファイル、期待される結果つき。無料。" />
   <meta name="twitter:image" content="https://www.ifcvieweronline.eu/images/landings/ifc-classification-checker-ja-unclassified.jpg" />
   <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
   <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/comprobar-clasificacion-ifc/" />
@@ -47,7 +47,7 @@
       "@id": "https://www.ifcvieweronline.eu/ja/ifc-classification-checker/",
       "url": "https://www.ifcvieweronline.eu/ja/ifc-classification-checker/",
       "name": "IFC 分類チェック — Uniclass、OmniClass、プロパティセット",
-      "description": "IFC の分類をオンラインでチェック：Uniclass、OmniClass、独自体系のない要素、欠落したプロパティセットや命名の問題を検出。無料、アップロードなし。",
+      "description": "IFC の中で分類コードのない要素を見つけます。Uniclass、OmniClass、独自体系に対応。手順、サンプルファイル、期待される結果つき。無料。",
       "inLanguage": "ja",
       "isPartOf": {
         "@id": "https://www.ifcvieweronline.eu/"
@@ -71,13 +71,13 @@
         "分類の欠落",
         "IDS による分類チェック",
         "プロパティセット検証",
-        "命名規則",
+        "名前",
         "3D で表示",
         "書き出し"
       ],
       "screenshot": [
         "https://www.ifcvieweronline.eu/images/landings/ifc-classification-checker-ja-unclassified.jpg",
-        "https://www.ifcvieweronline.eu/images/landings/bim-property-set-validation-ja.jpg"
+        "https://www.ifcvieweronline.eu/images/landings/ifc-classification-ids-ja-furniture-without-code.jpg"
       ]
     },
     {
@@ -86,9 +86,9 @@
       "contentUrl": "https://www.ifcvieweronline.eu/images/landings/ifc-classification-checker-ja-unclassified.jpg",
       "url": "https://www.ifcvieweronline.eu/images/landings/ifc-classification-checker-ja-unclassified.jpg",
       "width": 1600,
-      "height": 1000,
-      "name": "分類参照のない要素を一覧表示し 3D でハイライトする IFC 分類チェック",
-      "caption": "分類のない要素を一覧表示し、3D モデルで分離表示。",
+      "height": 900,
+      "name": "IFC から描いた鉄骨の建屋をクラス別に色分けした図。IfcMember 104、IfcBeam 18、IfcColumn 18、IfcPlate 18 のすべてに分類コードがない",
+      "caption": "サンプルの steel-hall.ifc。チェックは158件の要素を一覧にし、分類コードを持つものは1件もありません。",
       "inLanguage": "ja",
       "representativeOfPage": true,
       "creator": {
@@ -103,13 +103,13 @@
     },
     {
       "@type": "ImageObject",
-      "@id": "https://www.ifcvieweronline.eu/images/landings/bim-property-set-validation-ja.jpg#image",
-      "contentUrl": "https://www.ifcvieweronline.eu/images/landings/bim-property-set-validation-ja.jpg",
-      "url": "https://www.ifcvieweronline.eu/images/landings/bim-property-set-validation-ja.jpg",
+      "@id": "https://www.ifcvieweronline.eu/images/landings/ifc-classification-ids-ja-furniture-without-code.jpg#image",
+      "contentUrl": "https://www.ifcvieweronline.eu/images/landings/ifc-classification-ids-ja-furniture-without-code.jpg",
+      "url": "https://www.ifcvieweronline.eu/images/landings/ifc-classification-ids-ja-furniture-without-code.jpg",
       "width": 1600,
-      "height": 1000,
-      "name": "IFC モデルでプロパティ値が空の要素を 3D で分離表示する BIM プロパティセット検証",
-      "caption": "プロパティセット検証：値が空の要素を一覧表示し 3D で表示。",
+      "height": 900,
+      "name": "IFC から描いたホテルの塔。壁は青緑、家具はオレンジ。壁274枚には分類コードがあり、家具54点にはない",
+      "caption": "サンプル Hotel Vela の意匠 IFC を IDS ファイルでチェックした結果。壁274枚は合格、家具54点は不合格です。",
       "inLanguage": "ja",
       "creator": {
         "@type": "Organization",
@@ -129,7 +129,7 @@
           "name": "IFC モデルの分類をチェックするには？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "IFC Viewer Online で IFC を開き、分類ルールを有効にして検証します（ISO 19650 とコーディネーションのプロファイルに含まれます）。分類参照のない要素を一覧表示し 3D で示します。要素タイプごとに体系とコードを要求するには IDS ファイルを読み込みます。"
+            "text": "IFC Viewer Online で IFC を開き、検証パネルで「ISO 19650 準拠」または「BIM 調整」プロファイルを選んで「検証」を押します。初期設定のルールでは、コードの欠落は報告されません。コードのない要素が1行ずつ表示され、3Dで確認できます。特定の体系や要素タイプごとのコードを求めるには、IDS ファイルを読み込みます。"
           }
         },
         {
@@ -137,7 +137,7 @@
           "name": "対応する分類体系は？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "IfcClassification / IfcClassificationReference として保存されたすべての体系：Uniclass 2015、OmniClass、CCS、NL-SfB、CoClass、MasterFormat、独自体系。任意の体系、または指定した体系のみを許可できます。"
+            "text": "IfcClassification / IfcClassificationReference としてファイルに保存されたすべての体系です。Uniclass 2015、OmniClass、CCS、NL-SfB、CoClass、MasterFormat、独自体系など。内蔵チェックはどの体系のコードも受け入れます。1つだけに限るには、IFC と同じ表記で体系名を書いた IDS ファイルを読み込みます。"
           }
         },
         {
@@ -145,7 +145,7 @@
           "name": "プロパティセットも検証できますか？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "はい。必須 Pset の欠落と空の値をルールで検出し、IDS ファイルで特定のプロパティ、データ型、値を要求できます。"
+            "text": "はい。空の値は初期設定で報告されます。標準プロパティセットの欠落は「LOD 300 設計」プロファイルで報告されます。IDS ファイルでは、特定のプロパティ、データ型、値を要求できます。"
           }
         },
         {
@@ -228,6 +228,28 @@
     .links a { font-size: 13px; color: var(--lc-text-3); }
     .links a:hover { color: var(--lc-text); }
     .copy { font-size: 13px; color: var(--lc-text-3); }
+    .steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 24px 0 56px; }
+    .steps li { counter-increment: step; background: color-mix(in srgb,var(--lc-ink) 2.5%,transparent); border: 1px solid color-mix(in srgb,var(--lc-ink) 7%,transparent); border-radius: 10px; padding: 18px 20px; font-size: 15px; color: var(--lc-text); }
+    .steps b { display: block; color: var(--lc-text); margin-bottom: 6px; }
+    .steps b::before { content: counter(step) ". "; color: var(--lc-accent-text); }
+    .facts { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .facts th, .facts td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
+    .facts thead th { font-size: 14px; color: var(--lc-text-2); font-weight: 500; }
+    .facts tbody th { font-weight: 600; width: 34%; }
+    .facts td { color: var(--lc-text); }
+    .facts td:nth-child(2) { color: var(--lc-text); width: 18%; }
+    .try p { font-size: 16px; line-height: 1.65; color: var(--lc-text); max-width: 720px; margin-bottom: 14px; }
+    .try a { color: var(--lc-accent-text); text-decoration: underline; }
+    .try figure { margin-top: 32px; }
+    @media (max-width: 640px) {
+      .facts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .facts tr { display: block; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
+      .facts tbody th, .facts td, .facts td:nth-child(2) { display: block; width: auto; padding: 2px 0; border: 0; }
+    }
+    @media (min-width: 1000px) {
+      body section.hero .split .shot { width: min(calc(50vw - 24px), 860px); }
+      body section.hero .split .shot img { height: auto; object-fit: contain; border-radius: 12px; border-right: 1px solid var(--lc-line); }
+    }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
@@ -244,7 +266,7 @@ select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-te
 .sn *{box-sizing:border-box}
 .sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
 .sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-mark{display:block;flex:none;width:24px;height:24px}
 .sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
 .sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
@@ -461,7 +483,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 <body>
   <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
     <div class="sn-in">
-      <a href="/ja/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <a href="/ja/" class="sn-logo" aria-label="IFC Viewer"><img class="sn-mark" src="/brand/mark-72.webp" width="24" height="24" alt=""><span>IFC Viewer</span></a>
       <nav class="sn-nav" aria-label="メインメニュー">
         <details class="sn-d"><summary class="sn-s">製品<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/ja/ifc-validator-online/"><span>IFC バリデーター</span><small>45 のルール、IDS、Health Score</small></a></li><li><a href="/ja/ifc-editor-online/"><span>IFC エディター</span><small>名前・プロパティ・GUID を修正</small></a></li><li><a href="/ja/integrations/"><span>連携</span><small>WordPress、Shopify、デスクトップツール</small></a></li><li><a href="/sdk/ja/"><span>開発者向け SDK</span><small>自社アプリにビューアを組み込む</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s">ソリューション<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/ja/for-contractors/"><span>建設会社</span><small>合格したモデルだけを確認</small></a></li><li><a href="/ja/for-engineering/"><span>設計・エンジニアリング</span><small>一度で受理されるモデルを納品</small></a></li><li><a href="/ja/ifc-delivery-control/"><span>納品管理</span><small>要件を 1 つのリンクで共有</small></a></li><li><a href="/ja/lightweight-cde-bim-studio/"><span>軽量 CDE</span><small>小規模チーム向けのファイル・権限・検索</small></a></li></ul></div></details>
@@ -494,14 +516,36 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">分類 · プロパティセット · 命名</p>
         <h1>IFC 分類チェック<br><span class="accent">Uniclass、OmniClass、Pset</span></h1>
-        <p class="lead">IFC 内で分類参照のない要素をすべて検出します（任意の体系、または BIM 実行計画が求める体系のみ）。あわせて欠落したプロパティセット、空の値、命名規則に反する名前も見つけ、各結果を一覧・集計し 3D で表示します。</p>
+        <p class="lead">IFC を開くと、分類コードのない要素が一覧になり、それぞれを3Dで確認できます。Uniclass、OmniClass、独自体系など、どの体系のコードでもかまいません。このチェックは初期設定ではオフです。「ISO 19650 準拠」プロファイルを選んで有効にしてください。特定の体系や、要素タイプごとのコードを求めるには、IDS ファイルを読み込みます。</p>
         <a href="../../ja/" class="cta">分類をチェック — 無料 →</a>
         <p class="note">アカウント不要 · アップロードなし · ブラウザで動作 · 無料</p>
         </div>
         <figure class="shot">
-          <picture><source type="image/webp" srcset="/images/landings/ifc-classification-checker-ja-unclassified-800.webp 800w, /images/landings/ifc-classification-checker-ja-unclassified-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/ifc-classification-checker-ja-unclassified.jpg" width="1600" height="1000" alt="分類参照のない要素を一覧表示し 3D でハイライトする IFC 分類チェック" fetchpriority="high" decoding="async" /></picture>
-          <figcaption>分類のない要素を一覧表示し、3D モデルで分離表示。</figcaption>
+          <picture><source type="image/webp" srcset="/images/landings/ifc-classification-checker-ja-unclassified-800.webp 800w, /images/landings/ifc-classification-checker-ja-unclassified-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/ifc-classification-checker-ja-unclassified.jpg" width="1600" height="900" alt="IFC から描いた鉄骨の建屋をクラス別に色分けした図。IfcMember 104、IfcBeam 18、IfcColumn 18、IfcPlate 18 のすべてに分類コードがない" fetchpriority="high" decoding="async" /></picture>
+          <figcaption>サンプルの steel-hall.ifc。チェックは158件の要素を一覧にし、分類コードを持つものは1件もありません。</figcaption>
         </figure></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2>チェックの手順</h2>
+        <ol class="steps">
+          <li><b>ファイルを開く</b>.ifc をページにドロップします。チェックはブラウザ内で行われます。</li>
+          <li><b>チェックを有効にする</b>検証パネルで「ISO 19650 準拠」プロファイルを選び、「検証」を押します。初期設定のルールでは、コードの欠落は報告されません。</li>
+          <li><b>一覧を読む</b>コードのない要素が1行ずつ並びます。クリックすると3Dで表示され、一覧は BCF や CSV で書き出せます。</li>
+        </ol>
+        <h2>「分類済み」になる条件</h2>
+        <p class="sub">小さなファイルの3か所に同じコードを書き、そのつどチェックしました。</p>
+        <table class="facts">
+          <thead><tr><th scope="col">コードの場所</th><th scope="col">結果</th><th scope="col">理由</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">要素そのもの</th><td>分類済み</td><td>要素が IfcClassificationReference とつながっている</td></tr>
+            <tr><th scope="row">要素のタイプ</th><td>分類済み</td><td>要素はタイプのコードを引き継ぐ</td></tr>
+            <tr><th scope="row">プロパティの中だけ</th><td>欠落として表示</td><td>プロパティセット内の文字は、IFC では分類にならない</td></tr>
+            <tr><th scope="row">IfcFurniture や IfcCurtainWall など、チェック対象外のクラス</th><td>調べない</td><td>ルールの対象は、壁、スラブ、梁、柱、ドア、窓、屋根、階段、手すり、基礎、部材、プレート、仕上げ、配管、ダクト。ほかのクラスには IDS ファイルを使ってください</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -511,10 +555,10 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>納品前の分類・データチェック</h2>
         <p class="sub">BIM コーディネーターが CDE に受け入れる前に行うチェック。</p>
         <div class="grid">
-          <div class="card"><h3>分類の欠落</h3><p>IfcClassificationReference のないすべての物理要素。任意の体系、または指定した体系のみ（Uniclass 2015、OmniClass、CCS、NL-SfB など）。</p></div>
-          <div class="card"><h3>IDS による分類チェック</h3><p>buildingSMART の IDS ファイルを読み込み、要素タイプごとに体系とコードを要求。IDS の分類ファセットに完全対応。</p></div>
-          <div class="card"><h3>プロパティセット検証</h3><p>必須プロパティセットの欠落と空の値を要素クラスごとに検出。</p></div>
-          <div class="card"><h3>命名規則</h3><p>BEP のパターンで名前をチェック。空の名前や重複名も検出（一括変更可能）。</p></div>
+          <div class="card"><h3>分類の欠落</h3><p>各要素、またはそのタイプに IfcClassificationReference があるかを調べます。どの体系のコードでも有効です。</p></div>
+          <div class="card"><h3>IDS による分類チェック</h3><p>buildingSMART の IDS ファイルを読み込むと、要素タイプごとに体系と、コードまたはコードのパターンを要求できます。家具など、内蔵チェックの対象外のクラスも調べられます。</p></div>
+          <div class="card"><h3>プロパティセット検証</h3><p>値が空のプロパティは初期設定で報告されます。「LOD 300 設計」プロファイルでは、壁、スラブ、梁、柱、ドア、窓、空間に Pset_WallCommon などの標準セットがあるかも調べます。ほかのセットには IDS ファイルを使ってください。</p></div>
+          <div class="card"><h3>名前</h3><p>空の名前と重複した名前は初期設定で報告され、一括で変更できます。名前のパターンを要求するには IDS ファイルを使ってください。</p></div>
           <div class="card"><h3>3D で表示</h3><p>いずれかのチェックに失敗した要素をモデル内で分離表示し、他は半透明に。各要素へジャンプできます。</p></div>
           <div class="card"><h3>書き出し</h3><p>結果を BCF で作成者に送るか、CSV、JSON レポート、印刷可能な納品レポートとしてダウンロード。</p></div>
         </div>
@@ -522,14 +566,16 @@ footer.sf.sf{--m:.24px;font-size:15px}
     </section>
 
     <section class="section">
-      <div class="container">
-        <p class="label">スクリーンショット</p>
+      <div class="container try">
+        <h2>自分で確かめる</h2>
+        <p><a href="../../ja/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fsteel-hall.ifc&amp;name=steel-hall.ifc">鉄骨の建屋を開き</a>、ISO 19650 のプロファイルを選び、「検証」を押します。コードのない要素が158件表示されるはずです。内訳は IfcMember 104、IfcBeam 18、IfcColumn 18、IfcPlate 18 です。<a href="/samples/ifc/steel-hall.ifc">ファイルをダウンロード</a>して、別のソフトで試すこともできます。</p>
+        <p><a href="../../ja/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fmodels%2Fhotel-vela%2FBCN-IVO-ZZ-XX-M3-A-0002.ifc&amp;name=BCN-IVO-ZZ-XX-M3-A-0002.ifc">ホテルのモデル</a>（5.2 MB）を開き、<a href="/samples/ids/elements-are-classified.ids">この IDS ファイル</a>を読み込みます。壁274枚は合格し、家具54点は不合格になります。このファイルは当サイト独自の体系を求めています。名前をプロジェクトの体系に、IFC と同じ表記で書き換えてください。</p>
         <figure>
-          <picture><source type="image/webp" srcset="/images/landings/bim-property-set-validation-ja-800.webp 800w, /images/landings/bim-property-set-validation-ja-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/bim-property-set-validation-ja.jpg" width="1600" height="1000" alt="IFC モデルでプロパティ値が空の要素を 3D で分離表示する BIM プロパティセット検証" loading="lazy" decoding="async" /></picture>
-          <figcaption>プロパティセット検証：値が空の要素を一覧表示し 3D で表示。</figcaption>
+          <picture><source type="image/webp" srcset="/images/landings/ifc-classification-ids-ja-furniture-without-code-800.webp 800w, /images/landings/ifc-classification-ids-ja-furniture-without-code-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/ifc-classification-ids-ja-furniture-without-code.jpg" width="1600" height="900" alt="IFC から描いたホテルの塔。壁は青緑、家具はオレンジ。壁274枚には分類コードがあり、家具54点にはない" loading="lazy" decoding="async" /></picture>
+          <figcaption>サンプル Hotel Vela の意匠 IFC を IDS ファイルでチェックした結果。壁274枚は合格、家具54点は不合格です。</figcaption>
         </figure>
-        <div data-live-embed data-app="../../ja/" data-model="https://raw.githubusercontent.com/youshengCode/IfcSampleFiles/main/Ifc4_SampleHouse.ifc" data-validate data-panel data-lang="ja"
-             data-title="IFC 分類チェック" data-cta="分類をチェック — 無料" style="--le-h:560px;margin-top:32px"></div>
+        <div data-live-embed data-app="../../ja/" data-model="https://www.ifcvieweronline.eu/samples/ifc/steel-hall.ifc" data-validate data-panel data-lang="ja"
+             data-title="IFC 分類チェック" data-cta="分類をチェック — 無料" data-sub="このページにバリデーターを読み込みます。何もアップロードされません。" style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
 
@@ -538,9 +584,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">FAQ</p>
         <h2>よくある質問</h2><br/>
         <div class="faq">
-          <div><h3>IFC モデルの分類をチェックするには？</h3><p>IFC Viewer Online で IFC を開き、分類ルールを有効にして検証します（ISO 19650 とコーディネーションのプロファイルに含まれます）。分類参照のない要素を一覧表示し 3D で示します。要素タイプごとに体系とコードを要求するには IDS ファイルを読み込みます。</p></div>
-          <div><h3>対応する分類体系は？</h3><p>IfcClassification / IfcClassificationReference として保存されたすべての体系：Uniclass 2015、OmniClass、CCS、NL-SfB、CoClass、MasterFormat、独自体系。任意の体系、または指定した体系のみを許可できます。</p></div>
-          <div><h3>プロパティセットも検証できますか？</h3><p>はい。必須 Pset の欠落と空の値をルールで検出し、IDS ファイルで特定のプロパティ、データ型、値を要求できます。</p></div>
+          <div><h3>IFC モデルの分類をチェックするには？</h3><p>IFC Viewer Online で IFC を開き、検証パネルで「ISO 19650 準拠」または「BIM 調整」プロファイルを選んで「検証」を押します。初期設定のルールでは、コードの欠落は報告されません。コードのない要素が1行ずつ表示され、3Dで確認できます。特定の体系や要素タイプごとのコードを求めるには、IDS ファイルを読み込みます。</p></div>
+          <div><h3>対応する分類体系は？</h3><p>IfcClassification / IfcClassificationReference としてファイルに保存されたすべての体系です。Uniclass 2015、OmniClass、CCS、NL-SfB、CoClass、MasterFormat、独自体系など。内蔵チェックはどの体系のコードも受け入れます。1つだけに限るには、IFC と同じ表記で体系名を書いた IDS ファイルを読み込みます。</p></div>
+          <div><h3>プロパティセットも検証できますか？</h3><p>はい。空の値は初期設定で報告されます。標準プロパティセットの欠落は「LOD 300 設計」プロファイルで報告されます。IDS ファイルでは、特定のプロパティ、データ型、値を要求できます。</p></div>
           <div><h3>モデルはアップロードされますか？</h3><p>いいえ。チェックはブラウザ内で WebAssembly により実行され、IFC はお使いのコンピュータから出ません。あらゆる用途で無料、アカウント不要です。</p></div>
           <div><h3>結果をモデル作成者と共有できますか？</h3><p>はい。作成者のソフト向けに BCF 2.1、または CSV、JSON、印刷可能な納品レポートとして書き出せます。</p></div>
         </div>

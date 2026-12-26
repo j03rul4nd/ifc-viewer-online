@@ -117,7 +117,7 @@
           "name": "料金はいくらですか？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "全プロジェクト込み（各プロジェクト協力会社15社まで）で月 €149 から、または25席の Organization が €490 からを予定しています。価格はリリース前に変わる可能性があります。プランをご覧ください。"
+            "text": "全プロジェクト込み（協力会社数は無制限）で月 €149 から、または25席の Organization が €490 からを予定しています。価格はリリース前に変わる可能性があります。プランをご覧ください。"
           }
         },
         {
@@ -262,7 +262,7 @@ select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-te
 .sn *{box-sizing:border-box}
 .sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
 .sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-mark{display:block;flex:none;width:24px;height:24px}
 .sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
 .sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
@@ -479,7 +479,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 <body>
   <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
     <div class="sn-in">
-      <a href="/ja/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <a href="/ja/" class="sn-logo" aria-label="IFC Viewer"><img class="sn-mark" src="/brand/mark-72.webp" width="24" height="24" alt=""><span>IFC Viewer</span></a>
       <nav class="sn-nav" aria-label="メインメニュー">
         <details class="sn-d"><summary class="sn-s">製品<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/ja/ifc-validator-online/"><span>IFC バリデーター</span><small>45 のルール、IDS、Health Score</small></a></li><li><a href="/ja/ifc-editor-online/"><span>IFC エディター</span><small>名前・プロパティ・GUID を修正</small></a></li><li><a href="/ja/integrations/"><span>連携</span><small>WordPress、Shopify、デスクトップツール</small></a></li><li><a href="/sdk/ja/"><span>開発者向け SDK</span><small>自社アプリにビューアを組み込む</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s sn-here">ソリューション<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/ja/for-contractors/" aria-current="page"><span>建設会社</span><small>合格したモデルだけを確認</small></a></li><li><a href="/ja/for-engineering/"><span>設計・エンジニアリング</span><small>一度で受理されるモデルを納品</small></a></li><li><a href="/ja/ifc-delivery-control/"><span>納品管理</span><small>要件を 1 つのリンクで共有</small></a></li><li><a href="/ja/lightweight-cde-bim-studio/"><span>軽量 CDE</span><small>小規模チーム向けのファイル・権限・検索</small></a></li></ul></div></details>
@@ -652,7 +652,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="table-wrap"><table class="cmp">
           <thead><tr><th scope="col"></th><th scope="col">Catenda Hub</th><th scope="col">Dalux Box</th><th scope="col">Autodesk Construction Cloud</th><th scope="col">IFC Viewer Online Reception（プレビュー）</th></tr></thead>
           <tbody>
-            <tr><th scope="row">公開価格</th><td data-h="Catenda Hub">プロジェクト単位、工事金額に応じて：€10M のプロジェクトで月約 €400、€50M で約 €1,100。見積もりは要問い合わせ</td><td data-h="Dalux Box">製品ページに記載なし。問い合わせフォーム</td><td data-h="Autodesk Construction Cloud">記載なし。バンドルごとの見積もりで、ユーザー・プロジェクト・アカウント単位の価格</td><td data-h="IFC Viewer Online Reception（プレビュー）">予定：全プロジェクト込み（各プロジェクト協力会社15社まで）で月 €149 から、または25席の Organization が €490 から。まだ販売していません</td></tr>
+            <tr><th scope="row">公開価格</th><td data-h="Catenda Hub">プロジェクト単位、工事金額に応じて：€10M のプロジェクトで月約 €400、€50M で約 €1,100。見積もりは要問い合わせ</td><td data-h="Dalux Box">製品ページに記載なし。問い合わせフォーム</td><td data-h="Autodesk Construction Cloud">記載なし。バンドルごとの見積もりで、ユーザー・プロジェクト・アカウント単位の価格</td><td data-h="IFC Viewer Online Reception（プレビュー）">予定：全プロジェクト込み（協力会社数は無制限）で月 €149 から、または25席の Organization が €490 から。まだ販売していません</td></tr>
             <tr><th scope="row">協力会社のライセンス要否</th><td data-h="Catenda Hub">不要：&quot;Your subs don't need a licence to log a defect&quot;（協力会社は不具合の登録にライセンス不要）</td><td data-h="Dalux Box">ページに記載なし</td><td data-h="Autodesk Construction Cloud">ページに記載なし</td><td data-h="IFC Viewer Online Reception（プレビュー）">アカウント不要：ブラウザで無料チェック</td></tr>
             <tr><th scope="row">要件に対するモデルチェック</th><td data-h="Catenda Hub">料金ページに記載なし</td><td data-h="Dalux Box">あり：プロジェクト要件に対しモデルのデータと形状を検証</td><td data-h="Autodesk Construction Cloud">Model Management バンドルにモデル整備、調整、干渉チェックを記載</td><td data-h="IFC Viewer Online Reception（プレビュー）">ルールと IDS 1.0、納品物ごとのスコア。チェックは現在無料、受信箱はプレビュー</td></tr>
             <tr><th scope="row">受領モデルの承認</th><td data-h="Catenda Hub">料金ページに記載なし</td><td data-h="Dalux Box">承認ワークフローと強制可能なファイル命名規則</td><td data-h="Autodesk Construction Cloud">料金ページに記載なし</td><td data-h="IFC Viewer Online Reception（プレビュー）">受け入れ、または理由と 3D 部材を添えて差し戻し（プレビュー）</td></tr>
@@ -693,7 +693,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <div><h3>協力会社は料金やアカウントが必要ですか？</h3><p>不要です。貴社のリンクを開き、ブラウザで無料でモデルをチェックします。料金を支払うのは納品物を受け取り管理する側です。仕組みは<a href="/ja/blog/supplier-ifc-upload-page-no-account/">アカウント不要の協力会社向けアップロードページ</a>をご覧ください。</p></div>
           <div><h3>Catenda、Dalux、Autodesk Construction Cloud の代わりになりますか？</h3><p>なりません。モデルが CDE に届く前にチェックするもので、どの CDE でも使えます。各 CDE には独自のワークフローがあります。上の比較と、各ページを閲覧した日付をご覧ください。</p></div>
           <div><h3>チェックのためにモデルをアップロードしますか？</h3><p>無料チェックではしません。協力会社のブラウザ内で実行されます。Reception では、受け入れた納品物が EU 内に保存されます。</p></div>
-          <div><h3>料金はいくらですか？</h3><p>全プロジェクト込み（各プロジェクト協力会社15社まで）で月 €149 から、または25席の Organization が €490 からを予定しています。価格はリリース前に変わる可能性があります。<a href="/ja/pricing/?role=receive">プラン</a>をご覧ください。</p></div>
+          <div><h3>料金はいくらですか？</h3><p>全プロジェクト込み（協力会社数は無制限）で月 €149 から、または25席の Organization が €490 からを予定しています。価格はリリース前に変わる可能性があります。<a href="/ja/pricing/?role=receive">プラン</a>をご覧ください。</p></div>
           <div><h3>削減見込みの数字の根拠は？</h3><p>上の表の前提に基づきます：納品件数、作業ごとの分数、各作業の削減割合。これらは実測ではなく前提であり、概要画面で変更できます。</p></div>
         </div>
         <p class="src" data-sources="catenda dalux acc">出典: <a href="https://catenda.com/pricing" rel="nofollow noopener">catenda.com/pricing</a> (閲覧日 <time datetime="2026-11-12">2026-11-12</time>), <a href="https://www.dalux.com/dalux-box/" rel="nofollow noopener">dalux.com/dalux-box</a> (閲覧日 <time datetime="2026-11-12">2026-11-12</time>), <a href="https://construction.autodesk.com/pricing/" rel="nofollow noopener">construction.autodesk.com/pricing</a> (閲覧日 <time datetime="2026-11-12">2026-11-12</time>)</p>

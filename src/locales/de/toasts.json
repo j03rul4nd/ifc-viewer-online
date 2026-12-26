@@ -52,6 +52,10 @@
     "undone": "Rückgängig gemacht: {{description}}",
     "redone": "Wiederhergestellt: {{description}}"
   },
+  "isolate": {
+    "noShape": "Nichts zu isolieren: Weder das Element noch sein Inhalt haben in dieser Datei eine 3D-Form.",
+    "modelHidden": "Das zugehörige Modell ist ausgeblendet. Blenden Sie es zuerst ein und isolieren Sie dann."
+  },
   "tree": {
     "notInTree": "Dieses Element steht nicht im Strukturbaum — und nichts darüber auch nicht.",
     "revealedHost": "Nicht einzeln im Strukturbaum. Stattdessen sein Ganzes gezeigt: „{{name}}“."
@@ -62,6 +66,8 @@
   "viewer": {
     "gpuLost": "Die 3D-Ansicht hat ihren Grafikspeicher verloren. Neu laden, um sie wiederherzustellen.",
     "lightMode": "Die Seite wurde beim Öffnen eines Modells geschlossen und läuft jetzt im reduzierten Modus. Am Computer sehen Sie mehr Details.",
+    "mapHeld": "Die Seite wurde bei geöffneter 3D-Karte geschlossen und startet deshalb diesmal ohne Karte.",
+    "mapShow": "Karte anzeigen",
     "reload": "Neu laden"
   },
   "requirements": {

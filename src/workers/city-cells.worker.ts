@@ -6,9 +6,10 @@
 // like a second product.
 //
 // IN  { type:'build-cell', id, template, x, y, tile, lod, anchorLat, anchorLon,
-//       contextTone, exclude }
+//       contextTone, exclude, streets, owned }
 //     { type:'ground', samples } before the first cell that stands on it
-// OUT { type:'cell', id, attributes, index, place, triangles, buildings, quarters }
+// OUT { type:'cell', id, attributes, index, place, triangles, buildings, quarters,
+//       streets }
 //     | { type:'error', id, message }
 
 import * as THREE from 'three'
@@ -25,6 +26,9 @@ import { quantizePositions } from '../lib/geo/city-cells'
 import { seatBuilding } from '../lib/geo/city-cells-look'
 import { groundSamplesZ, type GroundSamples } from '../lib/geo/ground-samples'
 import { HULL, writeHull } from '../lib/geo/building-hulls'
+import { decodeStreets, buildStreetMesh, type StreetMeshData } from '../lib/geo/city-streets-mesh'
+import { streetFrame, type StreetFrame } from '../lib/geo/city-streets-frame'
+import { builtUp, type StreetDetail, type TileStreets, type VTLayer, type WayKind } from '../lib/geo/city-streets'
 import { gatedFetch, setNetOffline } from '../lib/geo/net-gate'
 
 export interface CellRequest {
@@ -48,6 +52,22 @@ export interface CellRequest {
    * touches one is the district's to draw, never the cell's.
    */
   exclude: ExcludeBox | ExcludeBox[] | null
+  /** How much of its streets to draw; absent = none. */
+  streets?: StreetDetail
+  /** The district's ways that run past its boxes: theirs to draw, and where they stop, the level to meet. */
+  owned?: OwnedStreet[] | null
+  /** The ground paints this land's woods itself (forest-shader): no canopies on top. */
+  noTrees?: boolean
+}
+
+/** A district way, for the cells to go round and go on from. */
+export interface OwnedStreet {
+  kind: WayKind
+  /** x, y pairs, centred-normalized mercator. */
+  pts: number[]
+  halfM: number
+  /** Height of its first and last points over the ground, metres. */
+  aboveM: [number, number]
 }
 
 export interface ExcludeBox { minNx: number; maxNx: number; minNy: number; maxNy: number }
@@ -66,10 +86,25 @@ export type CellResponse =
     place: CellPlace | null
     triangles: number
     buildings: number
+    /** Its streets, a mesh of their own; null when there are none. */
+    streets?: CellStreets | null
     /** With `tile`: triangles of each of its four cells, in tileCells order. */
     quarters: number[] | null
   }
   | { type: 'error'; id: number; message: string }
+
+export interface CellStreets {
+  attributes: CellAttribute[]
+  index: Uint32Array | Uint16Array
+  /** Indices of what lies on the ground; up to `over`, what stands on it; then what covers the district's pavement. */
+  flat: number
+  over: number
+  /** Normalized position and scale, as CellPlace. */
+  at: [number, number, number]
+  scale: number
+  sphere: [number, number, number, number]
+  triangles: number
+}
 
 export interface CellPlace {
   /** Normalized units: the hulls are local to it. */
@@ -99,6 +134,8 @@ interface DecodedTile {
   buildings: TileBuilding[]
   /** Parks and woods of the same tile: where the mid level seeds canopies. */
   green: GreenPoly[]
+  /** Its streets, decoded when first asked for. */
+  streets: () => TileStreets | null
   /** Median measured height of the tile, for its unmeasured buildings. */
   prior: number | null
 }
@@ -122,10 +159,10 @@ function dataTile(template: string, z: number, x: number, y: number): Promise<De
   const p = (async (): Promise<DecodedTile | null> => {
     const res = await gatedFetch(template.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y)))
     // No tile is not an error: the sea has none.
-    if (res.status === 204 || res.status === 404) return { extent: 4096, buildings: [], green: [], prior: null }
+    if (res.status === 204 || res.status === 404) return { extent: 4096, buildings: [], green: [], streets: () => null, prior: null }
     if (!res.ok) throw new Error(`data tile HTTP ${res.status}`)
     const buf = await res.arrayBuffer()
-    if (buf.byteLength === 0) return { extent: 4096, buildings: [], green: [], prior: null }
+    if (buf.byteLength === 0) return { extent: 4096, buildings: [], green: [], streets: () => null, prior: null }
     const [{ VectorTile }, { default: Pbf }] = await Promise.all([import('@mapbox/vector-tile'), import('pbf')])
     const vt = new VectorTile(new Pbf(buf))
     const layer = vt.layers.building
@@ -140,9 +177,17 @@ function dataTile(template: string, z: number, x: number, y: number): Promise<De
         for (const poly of groupRings(f.loadGeometry() as unknown as Pt[][])) green.push(poly)
       }
     }
-    if (!layer) return { extent: 4096, buildings: [], green, prior: null }
-    const extent = layer.extent
     const buildings: TileBuilding[] = []
+    let decoded: TileStreets | null = null
+    const streets = (): TileStreets => {
+      const roads = vt.layers.transportation as unknown as VTLayer | undefined
+      const extent = roads?.extent ?? 4096
+      const c = tilePointToLatLon(extent / 2, extent / 2, extent, z, x, y)
+      const metres = (40_075_017 * Math.cos((c.lat * Math.PI) / 180)) / 2 ** z / extent
+      return decoded ??= decodeStreets(roads, `${x}/${y}`, builtUp(buildings, 25 / metres))
+    }
+    if (!layer) return { extent: 4096, buildings, green, streets, prior: null }
+    const extent = layer.extent
     for (let i = 0; i < layer.length; i++) {
       const f = layer.feature(i)
       if (f.type !== 3) continue
@@ -169,7 +214,7 @@ function dataTile(template: string, z: number, x: number, y: number): Promise<De
         })
       }
     }
-    return { extent, buildings, green, prior: tileHeightPrior(buildings.map((b) => b.heightM)) }
+    return { extent, buildings, green, streets, prior: tileHeightPrior(buildings.map((b) => b.heightM)) }
   })()
   p.catch(() => { tiles.delete(key) })
   tiles.set(key, p)
@@ -250,7 +295,7 @@ async function build(req: CellRequest, under: GroundSamples | null): Promise<voi
     // Mid level: canopies in the tile's parks and woods, merged into the same
     // mesh (no draw call of their own). A small raised crown with a pyramid top.
     let trees = 0
-    if (req.lod === 'mid' && !neutral && tile.green.length > 0) {
+    if (req.lod === 'mid' && !neutral && !req.noTrees && tile.green.length > 0) {
       const seeds = seedTrees(tile.green, TREE_SPACING_M / metresPerUnit, { x0: qx0, y0: qy0, x1: qx1, y1: qy1 }, TREES_PER_CELL)
       const r = 3 / metresPerUnit
       for (const [j, p] of seeds.entries()) {
@@ -272,6 +317,9 @@ async function build(req: CellRequest, under: GroundSamples | null): Promise<voi
       }
     }
 
+    const street = packStreets(req, tile, t, { x0: qx0, y0: qy0, x1: qx1, y1: qy1 }, exs, under)
+    const streetBuffers: Transferable[] = street ? [street.index.buffer, ...street.attributes.map((a) => a.array.buffer)] : []
+
     const built = footprints.length > 0
       ? buildBuildingsGeometry(footprints, {
         anchorLat: req.anchorLat, anchorLon: req.anchorLon,
@@ -281,8 +329,9 @@ async function build(req: CellRequest, under: GroundSamples | null): Promise<voi
     if (!built) {
       post({
         type: 'cell', id: req.id, attributes: [], index: null, place: null,
-        triangles: 0, buildings: 0, quarters: req.tile ? new Array<number>(k * k).fill(0) : null,
-      }, [])
+        triangles: street?.triangles ?? 0, buildings: 0, streets: street,
+        quarters: req.tile ? new Array<number>(k * k).fill(Math.round((street?.triangles ?? 0) / (k * k))) : null,
+      }, streetBuffers)
       return
     }
     const g = built.geometry
@@ -298,7 +347,7 @@ async function build(req: CellRequest, under: GroundSamples | null): Promise<voi
     const origin = { x: built.origin?.x ?? 0, y: built.origin?.y ?? 0 }
     const place = seat(g, built.ranges, origin, under)
     const attributes: CellAttribute[] = []
-    const transfer: Transferable[] = [place.hulls.buffer]
+    const transfer: Transferable[] = [place.hulls.buffer, ...streetBuffers]
     for (const [name, attr] of Object.entries(g.attributes)) {
       const a = attr as THREE.BufferAttribute
       const packed = name === 'position'
@@ -310,18 +359,68 @@ async function build(req: CellRequest, under: GroundSamples | null): Promise<voi
     const index = g.index ? (g.index.array as Uint32Array | Uint16Array) : null
     if (index) transfer.push(index.buffer)
     const vertices = g.attributes.position.count
-    const triangles = Math.round((index ? index.length : vertices) / 3)
+    const own = Math.round((index ? index.length : vertices) / 3)
+    const triangles = own + (street?.triangles ?? 0)
     let quarters: number[] | null = null
     if (req.tile) {
       quarters = new Array<number>(k * k).fill(0)
-      if (index) quarters.fill(Math.round(triangles / (k * k)))
+      if (index) quarters.fill(Math.round(own / (k * k)))
       else for (const r of built.ranges) quarters[quarterById.get(r.id) ?? 0] += (r.end - r.start) / 3
+      // Streets are not split by quarter: an even share is near enough to plan with.
+      for (let q = 0; q < quarters.length; q++) quarters[q] += Math.round((street?.triangles ?? 0) / (k * k))
     }
     post({
-      type: 'cell', id: req.id, attributes, index, place, triangles, buildings: built.count - trees, quarters,
+      type: 'cell', id: req.id, attributes, index, place, triangles, buildings: built.count - trees, quarters, streets: street,
     }, transfer)
   } catch (err) {
     post({ type: 'error', id: req.id, message: err instanceof Error ? err.message : String(err) }, [])
+  }
+}
+
+/** The cell's streets, seated on the same ground and packed like its buildings. */
+function packStreets(
+  req: CellRequest, tile: DecodedTile, t: { z: number; x: number; y: number },
+  quarter: { x0: number; y0: number; x1: number; y1: number },
+  boxes: Array<{ x0: number; y0: number; x1: number; y1: number }>, under: GroundSamples | null,
+): CellStreets | null {
+  const detail = req.streets ?? 'none'
+  const streets = detail === 'none' ? null : tile.streets()
+  if (!streets || (streets.lines.length === 0 && streets.areas.length === 0)) return null
+  const f = streetFrame(t, tile.extent, { x: (quarter.x0 + quarter.x1) / 2, y: (quarter.y0 + quarter.y1) / 2 }, req.anchorLat, under)
+  const data = buildStreetMesh(streets, f, {
+    detail, quarter, far: req.lod === 'far',
+    boxes: boxes.map((b) => {
+      const a = f.toM({ x: b.x0, y: b.y1 }), c = f.toM({ x: b.x1, y: b.y0 })
+      return { x0: a.x, y0: a.y, x1: c.x, y1: c.y }
+    }),
+    owned: (req.owned ?? []).map((o) => ({
+      kind: o.kind, halfM: o.halfM, aboveM: o.aboveM,
+      pts: Array.from({ length: o.pts.length / 2 }, (_, i) => ({ x: (o.pts[i * 2] - f.origin.x) / f.mToN, y: (o.pts[i * 2 + 1] - f.origin.y) / f.mToN })),
+    })),
+  })
+  return data && packStreetMesh(data, f)
+}
+
+function packStreetMesh(data: StreetMeshData, f: StreetFrame): CellStreets {
+  const { array, centre, scale } = quantizePositions(data.position)
+  let r2 = 0
+  for (let i = 0; i < array.length; i += 3) r2 = Math.max(r2, array[i] ** 2 + array[i + 1] ** 2 + array[i + 2] ** 2)
+  const vertices = array.length / 3
+  const rough = new Uint8Array(vertices)
+  for (let i = 0; i < vertices; i++) rough[i] = Math.round(data.rough[i] * 255)
+  return {
+    attributes: [
+      { name: 'position', array, itemSize: 3, normalized: true },
+      { name: 'color', array: pack('color', data.color).array, itemSize: 3, normalized: true },
+      { name: 'normal', array: pack('normal', data.normal).array, itemSize: 3, normalized: true },
+      { name: 'aRough', array: rough, itemSize: 1, normalized: true },
+    ],
+    index: vertices < 65_536 ? Uint16Array.from(data.index) : data.index,
+    flat: data.flat, over: data.over,
+    at: [f.origin.x + centre[0] * f.mToN, f.origin.y + centre[1] * f.mToN, centre[2] * f.mToN],
+    scale: scale * f.mToN,
+    sphere: [0, 0, 0, Math.sqrt(r2) / 32767],
+    triangles: data.triangles,
   }
 }
 

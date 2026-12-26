@@ -14,8 +14,10 @@
 //   1. A TRIANGLE BUDGET applied after each layer is built and before it joins
 //      the scene. Layers are admitted in the order the cascade builds them —
 //      the blocks and streets that make a place recognisable before the
-//      benches and the canopy — and one that would overflow the budget is left
-//      out and NAMED, never silently dropped. The user can lift it in one click.
+//      benches and the canopy — and one that would overflow the budget is cut
+//      short around the site (city-lod-budget) or, if not even that fits, left
+//      out; either way it is NAMED, never silently dropped. The user can lift it
+//      in one click.
 //
 //   2. A FRAME WATCH fed from the map's own RAF. It reports sustained low frame
 //      rates, ignoring the stalls that are not the scene's fault: a backgrounded
@@ -102,17 +104,23 @@ export const TRIANGLE_BUDGET: Record<DeviceTier, number> = {
 export interface BudgetGate {
   /** True, and the triangles are counted, when the layer fits. */
   admit(triangles: number): boolean
+  /** Whether it would be admitted, without counting it. */
+  fits(triangles: number): boolean
   /** Triangles admitted so far, including what was standing at the start. */
   readonly used: number
+  /** Triangles still free: what a layer that did not fit may be shrunk to (city-lod-budget). */
+  readonly room: number
 }
 
 export function budgetGate(budget: number, alreadyUsed = 0): BudgetGate {
   let used = Math.max(0, alreadyUsed)
   let admitted = used > 0
+  const fits = (triangles: number): boolean => !admitted || used + Math.max(0, triangles) <= budget
   return {
+    fits,
     admit(triangles) {
       const tris = Math.max(0, triangles)
-      if (!admitted || used + tris <= budget) {
+      if (fits(tris)) {
         used += tris
         admitted = true
         return true
@@ -120,6 +128,7 @@ export function budgetGate(budget: number, alreadyUsed = 0): BudgetGate {
       return false
     },
     get used() { return used },
+    get room() { return Math.max(0, budget - used) },
   }
 }
 
@@ -233,6 +242,8 @@ export interface SceneLayerStat {
   /** Build time for this layer, ms. */
   ms: number
   status: 'ok' | 'failed' | 'skipped'
+  /** Drawn, but only this far from the site, metres: the whole of it did not fit the budget. */
+  reducedToM?: number
 }
 
 /**
@@ -261,11 +272,17 @@ export interface SceneReport {
   contextLosses: number
   skipped: LayerKey[]
   failed: LayerKey[]
+  /** The ski area drawn here, if there is one, and whether the ground is under its (illustrative) snow. */
+  ski?: { pistes: number; lifts: number; winter: boolean }
   /**
    * A district block that follows the camera could not be fetched (OpenStreetMap
    * busy): that zone stays at the city cells' level for a minute.
    */
   districtBusy?: boolean
+  /** Drawn from the basemap's tiles, the full answer not here (yet): it may still arrive. */
+  thinCity?: boolean
+  /** What a heavy model beside the map leaves of it (map-with-model); `reduced` is what can be seen to be less. */
+  share?: { level: number; reduced: readonly import('./map-with-model').Reduced[]; why: 'model' | 'memory' | null }
   /**
    * How the Catastro source ended for this scene (T-361): `ok`, `pending`, or
    * the reason it is missing (`timeout`, `error`, `empty`, `no-cache`). Absent

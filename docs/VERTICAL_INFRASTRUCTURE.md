@@ -115,7 +115,7 @@ Two consequences worth naming:
 * `tunnel=building_passage` and `covered=yes` resolve to **at grade**. They are arcades and
   gateways — the ground floor of the street. A blanket "tunnel means delete" removed 114 of
   the 226 tunnel-tagged ways in the benchmark district, 95 of which carry no other signal.
-* `layer < 0` with no tunnel tag resolves to an **open trench**. That is the only thing
+* `layer < 0` with no tunnel tag, or `cutting=yes`, resolves to an **open trench**. That is the only thing
   identifying a ring road in a cutting; draped on the surface it runs through the district
   it is supposed to pass beneath.
 
@@ -141,6 +141,35 @@ A structure's **end** vertices wish for the *ground*, not the deck. That asymmet
 real bug: with the ends wishing for the deck, the entry ramp inherited the approach's
 ground target and the exit ramp inherited the deck's, so one side ramped correctly and the
 other left at deck height and dropped at twice the legal gradient.
+
+### Vertical curves
+
+The envelope is made of straight ramps, so a deck had a corner wherever a ramp began.
+`easeProfiles` rounds them: a few smoothing passes over the solved levels, with the stations
+beyond the limit (clearance, junctions, grade) held. Where a ramp only comes down to the
+street, that end wishes for the ground but does not **hold** it: held, it lifted the streets
+of a steep river bank 3 to 5 m into the air.
+
+### Roads off the ground (2026-12)
+
+The solver says which heights are possible. Four modules make a road of them:
+
+| Step | File |
+|---|---|
+| One long profile per line of road, whatever cut it into ways; a slip road has the level of the road it touches all along the stretch where they touch | `road-alignment-levels.ts` |
+| Motorways, trunk roads and their slips as curves through the mapped points, one tangent at each node, at most 1.3 m off the chord | `road-alignment.ts` |
+| Raised roads that touch at one level joined into a **sheet**: one outline, one asphalt, one level at any point. Barriers and walls follow the outline and nothing else | `deck-merge.ts` |
+| The same sheets out of a scene, and their concrete | `deck-merge-scene.ts` |
+
+- A slip road is mapped into the middle of the road it joins. `gore-areas.ts` (`laneBeside`)
+  gives it a lane alongside, which goes past the node and narrows 1 : 11 over 120 m at most.
+  Where a fast road loses lanes the taper is 1 : 12 over 60 m at most. Both lengths are
+  **estimates**, as OSM does not map them.
+- A road that climbs over itself is cut into two sheets; a cut has no wall and the barrier
+  runs on over it.
+- Not every grade can be kept: a short way with a street close under it has no length to
+  climb in, and goes over 8 % (the design limit) rather than through the street.
+- Cross slope in bends is not modelled: decks are flat across.
 
 ### Junctions
 
@@ -197,14 +226,180 @@ Two responses, and they are not the same job:
   water overrides the raster outright, because a harbour of artefacts has no ground in the
   window to find.
 * **Deforming the terrain to accommodate infrastructure is not done.** Bridges live above
-  the ground and tunnels below it. The surface is not cut to reveal a trench or flattened
-  to seat a deck.
+  the ground and tunnels below it. The height grid is never carved; where the ground has to
+  be open, it is opened when it is drawn (next section).
 
-A carriageway that ends up below the resolved ground is simply **not drawn**. That places
-the portal exactly where the alignment crosses the surface — no portal geometry, no
-marker, no special case — and the ramps descending into it still read as *entering*
-something rather than stopping. Drawn instead, it would z-fight through the hillside or be
-occluded anyway.
+### Cuttings, tunnel mouths, banks
+
+`sunk-ways.ts` gives every way that goes below the street a depth: tunnels their headroom
+plus a roof, trenches 4.5 m (or the level that was measured, see below), and the street
+that leads to them a ramp. `earthworks.ts` turns those levels into regions: **cuts**
+(ground open), **banks** (raised on earth), **spans** (a bank with something passing
+through it) and **portals**. `road-structures.ts` builds the concrete: retaining walls with
+coping and handrail, headwalls and lit bores (below), deck sides, soffits,
+barriers, piers. Neighbouring strips are merged first, so there is no wall between two
+carriageways of one trench or one deck. A dip that nowhere reaches 1 m is not dug.
+
+**How the ground is opened.** Terrain, map tiles, paving, grass and kerbs come from half a
+dozen builders and shaders. None of them learns about holes. The inside of the trench is
+drawn first (`renderOrder` -20), then an invisible lid over the opening (-18: depth, no
+colour), so whatever belongs to the ground fails its depth test there. It is the same with
+the relief on or off. `groundHeightAt` answers with the level of the road inside an opening,
+and street furniture and trees keep out of it (`openingAt`, `clearOfOpenings`).
+
+Raised and sunk parts write depth and are not part of the coplanar asphalt stack: a ramp
+wall in that stack was painted over the road in front of it.
+
+**Bores.** A mouth has a frame, a pale band of tiles along both walls, a row of ceiling
+lights and the lane marks going on; the light falls off over up to 60 m, and two mouths of
+one short tunnel each take half of it. The lights are bright vertices, not lamps.
+
+**Joints.** Where a ramp or a deck comes down to the street, its last metres take the
+cross slope and the lift of the street (`settledZ`, from 2.2 m above the ground down), and
+the ribbon laps over it. Neighbouring pieces of one deck lap over each other, because each
+is cut square to itself.
+
+**Concrete.** `concreteMaterial` draws clouds and streaks in world metres, and a joint every
+2.4 m or so: the attribute `aPanel` counts the panels along a wall, whole ones per piece. A
+joint narrower than a pixel is widened to one and made paler by as much, so it never flickers.
+
+**All of this is estimated.** OSM says that a road is in a tunnel, not how deep. The meshes
+carry `userData.approximate` and `confidence: 'estimated'`.
+
+A few readings of the tags that matter:
+
+* A short tunnel (up to 60 m, no layer) with only bridges above it is the shadow of a
+  viaduct: `covered`, at grade, drawn.
+* A street mapped as a tunnel under a line on an `embankment` stays at grade and the line is
+  raised.
+* A row of mouths side by side stands in one oblique headwall (`Portal.skew`).
+
+### A sunk road is read as one road (2026-12)
+
+A ring road goes down, runs open between walls, passes under a square and comes up two
+kilometres on, cut into thirty ways of which only the covered ones carry a tag. And a survey of
+the bare ground read every 7 m shows its slot as a valley with blurred banks. Way by way that gave
+three errors: a trench dug 4.5 m into the bottom of a valley already 4 m deep, an untagged cutting
+drawn as a road in a grass valley, and pits over covered roads (up to 14 m of them over the Glòries
+tunnel in Barcelona).
+
+`road-context.ts` (pure) follows the carriageway from every way the map has under the street, for as
+long as there is a bank on both sides (or no room to come up before the next tunnel), and names each
+stretch: `down`, `open`, `covered`, `up`, `grade`, `viaduct`. It stops where a street comes in at
+grade: a low place that streets lead into is low, and that is all. An untagged stretch also needs a
+street running along the top of the bank: that is what retaining walls are for. The banks of an
+interchange stay earth. A piece mapped only `covered`
+inside the run is one more roof, carried as a tunnel. The level of an open stretch is what the
+survey saw; where it saw nothing, the usual 4.5 m.
+
+`relief-cut.ts` then takes the valley out of the ground: a skin stretched over the slot from bank to
+bank, only ever raising. It covers the open stretches and the tunnels up to 250 m in from a mouth
+(cut and cover); farther in, only a slot with steep sides 5 m deep that is no higher than the road can
+have climbed from its mouths, so a bore under a hill leaves the hill's own valleys alone. What is dug afterwards is the road's own trench, once.
+
+`scene-road-context.ts` ties it to a scene: `groundCorrectionSteps` (geo-system) raises the ground
+and leaves the sunk stretches out of the street grading; `sunk-ways.ts` asks the same context for the
+road's level through the ground function it is given (`bedOf`), so the heights, the walls, the click
+and the walk all read one answer. Slip roads start at the level the ring road has where they leave.
+
+Limits: evidence from the elevation only where it is a bare-earth survey (`bareEarth`); a radar
+surface shows a street between buildings as a valley too, so there, and with the relief off, only the
+map's tags count. Levels are good to a metre or so. Railways in cuttings are not followed yet, and
+the far city (`city-streets`) still draws the survey as it is, valley and all.
+
+### Car parks under the ground (2026-12)
+
+A car park is not a road tunnel. Its ways carry `vertical.carPark`
+(`parking-access`), and with it:
+
+| | road tunnel | car park |
+|---|---|---|
+| headroom | 5.0 m | `maxheight` + 0.1, else 2.3 m |
+| slab over it | 0.9 m | 0.45 m |
+| ramp, wanted / most | 9 % / 17 % | 14.5 % / 21 % |
+| wall beside the lane | 0.55 m | 0.30 m |
+| floors | 7 m down | first floor about 3.4 m down, 3 m each |
+
+A way is a car park's when it says `service=parking_aisle`, when an
+`amenity=parking_entrance` is on it, when its `maxheight` is under 2.6 m, or when
+it joins one that is. What the map leaves out is made only where there is a sign
+of it:
+
+- a drive that simply ends at an underground entrance, or at a tunnel mapped
+  `indoor=yes`, gets a stub of bore (`#ramp`), so that the ramp has a mouth;
+- one that ends at or in a building gets a **garage door** in the facade
+  (`#door`) and the street stays whole: the way down is inside;
+- an entrance with neither a way nor a wall draws nothing.
+
+A bore that turns off at the very foot of its ramp goes 7 m straight on first
+(`straightenMouths`): the mouth faces along the bore, and at a right angle it
+stood beside the ramp with its end open to the sky.
+
+The furniture (height bar, barrier, ticket post, the "P") stands on the solved
+mouth: `parking-entrance-mesh`. All of it is `approximate`.
+
+Below the ground (x-ray, cut) `building:levels:underground` is drawn as floors
+under the building and the car park's ways at their solved depth
+(`basement-floors`). How many floors is data. How deep is an estimate.
+
+### Street bridges
+
+A bridge between two banks with nothing driven underneath is not a structure with a road on
+top: it is a piece of street. Cut into one ribbon per mapped way it showed gaps between the
+carriageways, and it met the street with a step. `street-bridges.ts` groups the ways that
+share a mapped outline or touch each other, and gives them **one** deck, one level (from
+bank to bank, with a small rise) and one edge. The street machine then draws the
+carriageway, kerbs, pavement and paint as if it were ground, and `bridge-body.ts` builds
+what is under it: fascia, girders or arches, piers with cutwaters, abutments, parapet or
+railing.
+
+Tram tracks on it, and wherever a track runs in a carriageway, are two grooved rails flush
+with the asphalt (`trackRuns`, `rail-detail.ts`): no ballast, no sleepers.
+
+Not one of them: a bridge with a road or a railway below its middle, one that goes on as
+another structure, one that forks, one that does not reach a street at both ends, one longer
+than 700 m. Those stay with the solver. Its ways are left **out** of the solver
+(`bridgeProfile`), so it cannot lift the streets round it.
+
+`bridgeForm` takes the shape from `bridge:structure`, `material`, `historic` and the age, and
+from length and headroom when they say nothing. That is then `estimated`.
+`streetBridgeZ(vertical, nx, ny)` answers with the level of the deck; street furniture and
+the walking camera ask it.
+
+### Viaducts: what a deck is built of (2026-12)
+
+Everything a bridge carries that is not street goes through the solver, and is drawn in two
+passes. `deckBay` lays the slab, its cornice and its edge quad by quad with the road. What is
+under it cannot be drawn like that: a beam does not stop where OSM cuts a way. So
+`bridge-decks.ts` first joins the ways of one deck end to end (`planDecksSteps`), and gives
+each stretch in the air one form, one depth and one row of piers.
+
+| Step | Where |
+|---|---|
+| Which form: box girder, slab, precast beams, steel plate girder, masonry arches, light footbridge (`deckKind`); arch, truss, cable-stayed, suspension (`bridgeForm`, `greatSpans`) | `bridge-form.ts`, `bridge-decks.ts` |
+| Where piers stand and how deep the beam is (`placeSupports`, `beamDepthM`) | `deck-supports.ts` |
+| Beams, piers, bearings, abutments, joints | `bridge-viaduct.ts` |
+| Arches, trusses, towers and cables | `bridge-spans.ts` |
+| Barriers of the deck: cast barrier on motorways, steel rail on service roads, railing in town (`DeckEdge`, `deckEdgeOf`) | `road-structures.ts`, `bridge-scene.ts` |
+| Medians, steel rails, gantries, lamps along motorways | `road-furniture-motorway.ts` |
+
+Rules worth keeping:
+
+* **The tags win; without them the form is an estimate and says so** (`estimated`). Almost no
+  viaduct in OSM has `bridge:structure`: the guess goes by span, height, class and width.
+* **An old truss with less than 7 m under it stands over the road** (`through`): two bent
+  trusses with the traffic between them, not a girder that would be in the water.
+* **A great span needs a tag.** No arch, truss, tower or cable is ever guessed for a viaduct.
+* **Two decks on one mapped bridge are told apart by the layer of the outline.** If one runs
+  under the other it hangs from the arch of the upper one, and has no arch or pier there.
+* **A pier never stands on a road, a track or a lane below.** It moves along the deck, then
+  changes its form, and if there is no room the span gets longer and the beam deeper.
+* **The furniture says only what the map says.** Gantries need `destination` or `turn:lanes`
+  and their panels are blank. Lamps need `lit=yes`. Barriers are estimated.
+* **An underside is lit by the ground.** The concrete material gives back part of the light
+  that falls beside the bridge (`FROM_BELOW`); without that every soffit is black at noon.
+
+All of it is for `quality: 'detailed'`. `simple` keeps the plain slab.
 
 ---
 
@@ -249,6 +444,104 @@ whose linear half was redundant: a `bridge=yes` highway is a highway and already
 arrives with the streets.
 
 ---
+
+### Rivers, their banks, and where the ground ends (2026-12)
+
+Three things made the shore of every river a row of teeth, and each has its own module.
+
+- **A river falls** (`river-surface.ts`). One mapped as an area was drawn level at its
+  lowest reach. The polygon of the Limmat runs for kilometres past Zürich, and at Central
+  its water lay some ten metres under its own bed. The level now follows the
+  elevation along the banks: a low percentile in windows of 160 m, read smoothly between
+  them. A body that falls less than 1.5 m keeps its single level. Lakes and the sea do too.
+- **The elevation has a river of its own** (`bank-mend.ts`), flattened into it from another
+  outline. Land that the map has dry and the elevation has at the water's level, with
+  ground 2.5 m or more over it just inland, takes the height of that ground. It is an
+  estimate, made only there. Beaches, slopes that come down by themselves and mountain
+  sites are left as measured. Water levels are always read from the elevation as it came
+  (`GroundFrame.surveyM`), or mending a bank would lift the river beside it.
+- **The ground ends at the mapped line** (`shoreline.ts`), not at a vertex of a 6–14 m grid.
+  A distance picture of the shore (half a metre a texel, 2048 at most) tells the ground's
+  materials where to stop, the bank keeps its height up to that line, and a wall closes the
+  step to the water: stone with a coping where the bank is a metre or more over it, earth
+  where it is lower. The wall is not surveyed. All of it is off while the water is hidden
+  and over a photograph, because there would be a hole where the ground was.
+
+What it does not fix: where the elevation has a hill for a quay (30 m data with the houses
+in it), the street beside the river still climbs it.
+
+### Beaches, harbours and lakes: one picture of the shore (2026-12)
+
+The water, the sand and the ground each used to guess where the shore was. They now read it
+from one picture, built once a scene, and what is drawn over it has its own modules.
+
+- **The picture** (`water-field.ts`): 1640 m of side round the model, 1024 texels (512 on a
+  low tier). Signed metres to the mapped shore, what the land behind it is (sand, natural,
+  built) and how open the water is, from sixteen rays that breakwaters stop. Outside it the
+  water is what it was. Where the fetched sea is cut the distance jumps in one texel, and the
+  shader takes that for open water and not for a shore.
+- **Water and sand** (`water-shaders.ts`): shallow to deep, surf only on sand with room for
+  waves, froth at the line, calm water in canals and harbours, and on the beach the strip the
+  waves keep wet, the weed they leave and the pits people walk. Breakers and run-up share a
+  clock. Shingle (`natural=shingle`, or a beach whose `surface` is stones) has stones in place
+  of ripples; a beach with `surface=grass` is a lawn. **Depth, waves and surf are estimates**:
+  OSM has none of them.
+- **The slope of a beach** (`beach-profile.ts`, `beach-shore.ts`): from the mapped line the sand
+  climbs to a berm of 0.9 to 2.2 m in 18 m and meets the measured ground at 29 m. No wall and no
+  bank there. Built sea shores that the elevation has flush with the water are held 1.3 m over
+  it for 60 m inland. Both are estimates, made only there.
+- **What stands in the water** (`port-waterfront.ts`, Detailed; Simple keeps `buildPierLayer`):
+  - A pier stands on piles at the height of the land it leaves, 1.5 m over the sea at least,
+    and 0.75 m on a lake, over the level of that lake.
+  - A pontoon floats at 0.55 m between guide piles, with fingers. It is one when `floating=yes`,
+    or when it is under 6.5 m wide in a marina or touches no land.
+  - Breakwaters, groynes and rock shores are blocks of stone from the crest to under the water.
+  - Quays get bollards, fenders and ladders on the mapped shore, not on their line.
+  - The water is pulled toward the eye with the rest of the ground and is drawn last. What
+    stands in it needs the same pull (`overWater`), or it goes under from a hundred metres off.
+- **Cargo** (`port-cargo.ts`): cranes stand where they are mapped, turned to the nearest water,
+  at the usual size of their class. Containers are **scenery**, off with the parked cars: OSM
+  says that an area is a container terminal and never where a box is. Tanks and silos are
+  shapes in `monument-shapes.ts`.
+- **Boats** (`marina-boats.ts`) are scenery too. They moor at pontoons mapped as areas as well
+  as lines, on the level of the water they are in, and never on a deck. Detailed draws plain
+  hulls (`port-shapes.ts`), Showcase the authored ones.
+- **Reeds** (`lake-banks.ts`) along the natural banks of lakes and rivers and over wetlands, by
+  what the map has behind the shore. Presentation, like the shrubs under the trees.
+
+## Power, industry, dams, walls (2026-12)
+
+What a project stands beside and is neither a building nor street furniture. `infra-tags` reads
+the tags, `infra-features` makes one feature of kind `furniture` with `style.infra`, and
+`infra-layer` builds each kind in slices, under the same switch as the furniture.
+
+| Module | Draws | From the map | Usual for its type, never measured |
+|---|---|---|---|
+| `power-lines`, `power-towers`, `power-wire` | Supports at the line's own points, conductors hung as catenaries from arm to arm, strain strings at corners | place, joins, voltage, cables, design, height when tagged | untagged height, spacing of the wires, sag |
+| `power-yard` | Substations: double busbar, bays, gantries, transformers | outline, voltage, transformers when mapped | the bays and every height |
+| `wind-turbine` | Tower, nacelle, twisted blades | place, hub, rotor, power | untagged size, the way it faces |
+| `solar-field` | Rows of tables on the slope | outline | rows, tilt |
+| `industrial-tanks`, `industrial-works`, `bund-mesh` | Tanks with floating roof, cone or dome; chimneys, masts, pipelines; the dykes round the tanks | outline or point | roof type, how full, untagged height |
+| `dam-plan`, `dam-mesh` | Crest, downstream face, toe | outline; crest, foot and lake from the relief and the water | the profile between them |
+| `wall-plan`, `wall-mesh`, `wall-material` | Walls, fences, hedges by material; retaining walls | line, material, height when tagged | untagged height |
+
+**Nobody may read a clearance off a guess.** Each group carries `userData.estimated` in words and
+a list by OSM id (`supports`, `turbines`, `works`, `walls`, `dams`) with `estimated: true|false`.
+Conductors always hang an estimated amount, even between towers of a tagged height.
+
+A pole whose line nobody mapped stands without wires: which poles are joined is not in the data.
+
+An untagged tower is raised, up to 1.6 times its class, until its wires clear the ground and the
+roofs under them, as the real one had to.
+
+**The ground.** A raster smears a dam and a retaining wall over tens of metres. `underDams` holds
+the ground inside the body of the dam. `heldGround` gives a retaining wall its step back, only
+where the relief already shows one of half a metre or more, and before the streets are graded: a
+wall never tilts the asphalt at its foot. On the flat map there is no dam and a retaining wall is
+a low one.
+
+Not drawn: conveyors, locks, weirs, the powerhouse and spillways of a dam, trackers of solar
+farms, cooling towers mapped as a point.
 
 ## Landmarks are allowed to be specific. The engine is not.
 
@@ -366,8 +659,18 @@ rather than only *that* it is wrong.
 | `vertical.test.ts` | Tag semantics, the resolution hierarchy, the slope solver |
 | `vertical-network.test.ts` | The six synthetic scenarios, crossings, adversarial cases, fast-path equivalence against an exhaustive reference |
 | `vertical-mesh.test.ts` | **Solver output vs rendered geometry** — the regression for the one-quad bridge, portals, C0 continuity, terrain ON/OFF parity, geometry density |
+| `earthworks.test.ts`, `city-levels.test.ts` | Openings, mouths, platforms over streets; an interchange, a tunnel mouth and an embankment from real OSM data |
+| `road-alignment.test.ts`, `deck-merge.test.ts` | Curves of fast roads; one sheet per merge, no barrier inside a lane, levels without a step, on two real interchanges |
+| `road-context.test.ts`, `relief-cut.test.ts` | Sunk roads followed as one road over the real elevation: an untagged cutting, a trench the survey already shows, a covered road shown as a pit; what is left alone |
+| `street-bridges.test.ts` | Which bridges are part of the street, their level and form; a river bridge and a tram bridge from real OSM data |
+| `bridge-decks.test.ts` | Form of real bridges (Porto, Rotterdam, Paris, two interchanges), piers clear of what passes below, faces outward, triangle budget |
 | `terrain-integration.test.ts` | Every layer against one shared surface, under exaggeration |
 | `coastline.test.ts` | The sea, from a directed shore: which side is water, bays, split ways, dangling shorelines |
+| `station-levels.test.ts`, `station-yard.test.ts` | Depths of real stations (King's Cross, Sants), what joins what, tracks and their clearances; hall mouths and buffer stops |
+
+| `beach-shore.test.ts` | The slope of a beach, the picture of the shore, and both on a real beach and marina |
+| `port-waterfront.test.ts` | Which deck floats, how high each stands, armour, container yards, port tags and the query |
+| `road-joint.test.ts` | No piece of road runs away where two of its stations are one point (real slip road out of a cutting) |
 | `hotel-vela-ifc.test.ts` | The landmark: a form the extruder could not have produced |
 
 ## Underground IFC models (subsurface view)
@@ -402,11 +705,66 @@ Off the surface the camera may orbit under the ground plane (polar limit ≈ 179
 - **Entry points:** the panel (Quick setup), `?map=terrain,cut|xray`, and the SDK
   `setSiteContext({ subsurface })` / `getSiteContext().subsurface`.
 
+### How a model meets the street (`model-ground.ts`)
+
+A metro entrance is a hole in the pavement, a car park is a ramp, a station is a
+stair and nothing else. So the model is measured against the ground **as it is
+drawn**, in 0.2 m cells turned to the drawing's own direction, and every cell is
+one of four things:
+
+| | Where | What the map does there |
+|---|---|---|
+| `above` | the model stands over the street | gives way to it, buildings included |
+| `floor` | the model has a floor at the street | its ground, paving, kerbs and furniture give way |
+| `open` | a stair, ramp, escalator or light well comes up to the street | the ground opens, so you see down into the model with no x-ray |
+| `below` | only the model's roof is under there | nothing: street, trees and buildings stay |
+
+- **Outlines, not boxes.** Edges snap to the model's own vertices, so an opening
+  ends on the wall and not on a cell. A model over 2 M vertices is not measured,
+  and falls back to its plan as before.
+- **Nothing is cut** (`model-ground-mesh.ts`). As in the openings of the roads, a
+  lid that writes depth and no colour lies over the opening; the model is drawn
+  before it and the ground after. It holds with the relief on or off. What is
+  added is a lining from the paving down, a kerb where nothing of the model holds
+  the edge, and earth round the model instead of sky.
+- **What the map loses is compared by level** (`model-context.ts`,
+  `explainSuppression`): `above` with buildings, `floor` and `open` with what
+  stands on the street, `below` only with what the map also has underground. A
+  mapped mouth goes when it is within 9 m of one of the model's own, or over the
+  model's hall, where its shaft would come down through the roof; a lift beside
+  the stairs is another thing. Under the ground a station takes tracks, platforms
+  and passages, never the road tunnel beside it. Each has its reason, the panel lists them,
+  and any can be brought back. Hiding, moving or removing the model restores the rest.
+- **What the model is** (`model-kind.ts`) is read per file: IFC class first, then
+  the names of building, storeys and rooms in ten languages, then how deep it
+  lies. It carries a confidence and its reasons, and the user can correct it.
+- **Its height** (`model-fit.ts`): the storey you walk in by should meet the
+  pavement. When it does not, the panel proposes how far to raise or lower the
+  model and says why. It is never applied by itself, and a file that states its
+  height is told apart.
+- **Cut at a storey:** in the `cut` view, `setSubsurfaceMode('cut', { y, nextY })`
+  clips the model above one storey. The city round the pit stays whole. The pit
+  is turned with the model.
+
+`scripts/geo/make-test-ifc.mjs <dir>` writes four invented models (metro entrance,
+three-level station, car park with a ramp, house with a basement), marked as
+invented in name and header. `city-shots.mjs --ifc <file> --ifc-at lat,lon,degrees`
+photographs one where a hard place is.
+
 ### OSM underground context (`underground-layer.ts`)
 
-In the x-ray and cut views, OSM road and rail tunnels, metro lines and
-underground platforms are drawn **at depth** as tubes and slabs.
+In the x-ray and cut views the stations of the map are drawn **at depth** as a
+cutaway (next section), and road tunnels as open troughs: floor, low walls and a
+dashed line, so that a tunnel does not hide what runs under it.
 `buildUndergroundTraces` draws the same ways as lines on the ground.
+
+- **The depth is estimated, and says so.** OSM maps no depth. A road tunnel has a
+  typical 10 m, and each `layer` step below −1 adds 6 m. Every mesh carries
+  `userData.approximate`, and the panel prints a warning with the counts.
+- **Portals:** a tunnel end that does not continue into another tunnel way climbs
+  at 6 % (road) or 3 % (rail) to the depth that the surface digs down to there
+  (`PORTAL_DEPTH_M`: headroom and roof), not to the street itself.
+- **The IFC wins:** nothing is drawn inside the model's plan plus the cut margin.
 
 - **The depth is estimated, and says so.** OSM maps no depth. The layer uses a
   typical depth per system (road 10 m, rail 14 m, metro 18 m), and each `layer`
@@ -416,11 +774,118 @@ underground platforms are drawn **at depth** as tubes and slabs.
   tunnel way ramps up to the surface at 6 % (road) or 3 % (rail). The ramp is
   capped at 40 % of the way's length. Metro ends are **not** ramped, because a
   metro way usually ends at the edge of the query box, not at a portal.
-- **The IFC wins:** nothing is drawn inside the model's plan plus the cut margin.
+- **The IFC wins:** nothing is drawn in the pit, nor under the model's own
+  underground plan in the other views.
 - **Not swept:** the layer's materials carry `userData.subsurfaceOwned`, so the
   x-ray fade and the cut leave them alone.
 - **Fallback tiles:** OpenMapTiles carries the OSM railway value in `subclass`.
   Before this change the fallback turned every metro into `railway=rail`.
+
+### Stations, level by level (`station-levels.ts`, `station-xray.ts`)
+
+`solveStationLevels(parts)` is a pure model of what is under a street, from the
+tags of platforms, corridors, rooms, stairs, escalators, lifts, tracks and
+entrances. It always answers, and says of each level how it knows:
+
+| Confidence | Means | Drawn with |
+|---|---|---|
+| `mapped` | The level itself is tagged. Never said of a depth: OSM has none | — |
+| `deduced` | A level read from `layer` or from what it joins; a depth worked out from stairs or escalators | Solid walls and depth rod |
+| `typical` | Nothing measures it: `LEVEL_DEFAULTS` | Dashed walls and depth rod |
+
+Every depth written in the view carries `≈`.
+
+- **Order first, metres after.** `level` gives the order. Where only `layer` is
+  tagged it is calibrated in each station against the parts that have both,
+  because a mapper's layer −2 can be the first basement.
+- **Metres come from what joins two levels:** steps × 17 cm, else an escalator at
+  30°, else the run of a stair. Two levels are never closer than headroom and a slab.
+- **Tracks** are held at their platforms and at the mouths, then relaxed: grade,
+  clearance where one passes another (by `layer`), cover under the street,
+  neighbouring tracks together.
+- **`level:ref`** (`B1F`) names a floor on its plate and in the legend, and gives
+  the storey where `level` is missing. Only basements are read: `2F` is the first
+  floor up in one country and the second in the next.
+- **Colour is the level**, the same in every station (`levelTone`): floors, walls,
+  depth rod, plate, and the legend in the subsurface panel (`levelKeys`).
+- **Not read:** `building:levels:underground`. A ramp for people
+  cannot be told from a footway in a tunnel, so it is drawn as a corridor.
+
+`stationAt(model, { lat, lon }, reachM)` answers which mapped mouths, corridors,
+platforms and tracks belong to the station at a point. Their ids are those of the
+map features (`w123`, `n123`). `stationsOf(features)` keeps the solved model of a
+set of features. The largest interchange measured (Shinjuku, 1,402 parts) takes 0.3
+to 0.6 s to solve, so solving and drawing are step generators run in slices when the
+x-ray or cut view is first opened, never for the surface map.
+
+### Station mouths and station halls at street level
+
+| What | Where |
+|---|---|
+| Which stairs go down from the street, from which end, with an escalator beside them, and to which side the passage turns at the foot | `resolveStreetAccess` in `metro-entrance.ts` |
+| What is mapped round a mouth: paths away from it, a small building round its stairs, stairs up to a station over the street, a level that is not the street's | `entrance-evidence.ts` |
+| Where the door is in a building | `entrance-doors.ts` |
+| Which form each mouth takes and where it stands | `entrancePlanSteps` in `metro-entrance.ts` |
+| Railing, wall, lift, and the inside (steps, landing, passage, lamps), painted by a shader since the ground is never cut there | `metro-entrance-mesh.ts` |
+| Stair house, glass roof, door frame, hall doors, gate, sign | `entrance-models.ts` |
+| Exit numbers and names, all in one picture | `entrance-plates.ts` |
+| What the custom of a country is where nothing is mapped: sign, roof | `entrance-style.ts` |
+| Where surface tracks go into a hall, buffer stops, what lies under a roof (no wires or masts there) | `station-yard.ts` |
+| Canopies over platforms and tracks: their underside, columns down the middle of the platform, beams and lamps. Where the columns stand is an estimate | `station-yard.ts` |
+| Least height of a roof whose height is a guess: over a platform 4.4 m, a track 6.8 m, a hall 7.5 m and 0.6 m more per track, up to 14 m. A mapped height is never touched | `station-roofs.ts` |
+| Platform coping and tactile strip, none between two joined platforms | `platformEdgeStrips` in `osm-scene.ts` |
+| What tags of tracks and platforms say between them: a covered track stays at street level, `level=2` between two raised ways is raised, a platform is where the doors of its trains are, a sheltered one gets a canopy | `station-platforms.ts` |
+
+### Raised stations
+
+A station over the street is put together from what OSM has of it (tracks on a
+viaduct, an outline, now and then a platform) and drawn as one thing. None of
+its heights is a survey: the layer carries `userData.approximate`.
+
+| What | Where |
+|---|---|
+| Which tracks, platforms and outline are one station; its storeys, platforms (mapped, or estimated from the room beside the tracks), hall and roof, section by section | `station-form.ts` |
+| Tracks level along the platforms, 3.4 % at most on the way there; room for street and hall under them; headroom over what passes below; platforms on an embankment too | `elevated-station-levels.ts` |
+| Platforms, hall, columns, roof, ways up from the pavement. No column stands in a lane: median, kerbs, or a portal over the street | `elevated-station.ts` |
+| Decks and ballast shared by tracks side by side, their parapets and columns | `rail-viaduct.ts` |
+
+Order of trust: a mapped platform before an estimated one, the floor of the
+footbridges that arrive before an assumed hall, a mapped roof before a canopy.
+The outline and platforms of a raised station carry `style.raisedStation` and are
+not drawn by the building and rail layers. If a model takes the outline's place,
+the whole station goes with it.
+
+**Where a mouth stands.** Best evidence first: the mapped stairs, the mapped path
+out of the building, the wall, the edge of the pavement. A node inside a building
+is not a wish for the nearest wall: the door is where its path leaves, and a wall
+with another building behind it is never a door. `shiftM` and `movedFor` say how far
+a mouth stands from its mapped point and what was there.
+
+**One mouth, one thing.** Two nodes on one flight, on one stair house or on one point
+are one plan (`also`). An outline of at most 110 m² and one storey with the stairs
+inside is their house: it is drawn as one, and the blind building is dropped
+(`drawn-as-stair-house`).
+
+**Nothing at the street** for a mouth on a deck or down in a concourse (`offStreet`),
+and no hole for stairs that go up: those stay stairs, with the sign at their foot.
+
+| Form (`type`) | When |
+|---|---|
+| `kiosk` | A small building is mapped round the stairs |
+| `doorway` | In or on a building: frame flush with the wall, stairs behind |
+| `hall` | The same for a railway station: pairs of glass doors under a canopy |
+| `gate` | A railway station's entrance under a viaduct, nothing else mapped |
+| `canopy` | `covered`, or an escalator |
+| `shelter` | The same, or nothing said, where pavement stairs normally have a roof (an estimate: `estimated` has `type`) |
+| `walled`, `open` | A wall or a railing is mapped round it; `open` also when nothing is |
+| `wide` | 4.2 m or more: a handrail down the middle |
+| `narrow` | A building's wall stands in for one side of the parapet |
+| `raised` | Stairs up to a station over the street |
+| `lift`, `sign` | A cabin; only a post, where nothing says more or there is no room |
+
+`scripts/geo/entrance-audit.ts` lists every mapped mouth of a saved reply beside
+what is drawn for it: type, distance, turn against its stairs, overlaps, and why
+one is not drawn. Run it after any change here.
 
 ### "From above" marks (`setSubsurfaceMarkers`)
 

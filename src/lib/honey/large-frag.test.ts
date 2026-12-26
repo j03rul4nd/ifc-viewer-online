@@ -39,6 +39,10 @@ describe('largeOfferDecision', () => {
     expect(largeOfferDecision({ sizeBytes: 150 * MB, source: 'precheck', jobsEnabled: true })).toBe('offer')
     expect(largeOfferDecision({ sizeBytes: 151 * MB, source: 'failure', jobsEnabled: true })).toBe('waitlist')
   })
+  it('a paid plan goes as far as its own limit', () => {
+    expect(largeOfferDecision({ sizeBytes: 500 * MB, source: 'precheck', jobsEnabled: true, maxMb: 500 })).toBe('offer')
+    expect(largeOfferDecision({ sizeBytes: 501 * MB, source: 'precheck', jobsEnabled: true, maxMb: 500 })).toBe('waitlist')
+  })
   it('nothing for non-IFC or empty', () => {
     expect(largeOfferDecision({ sizeBytes: 80 * MB, source: 'precheck', jobsEnabled: true, isIfc: false })).toBe('none')
     expect(largeOfferDecision({ sizeBytes: 0, source: 'failure', jobsEnabled: true })).toBe('none')

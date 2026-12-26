@@ -221,8 +221,13 @@ function SteelWorkspace({ viewerApiRef, t, lang, onRowAction }: { viewerApiRef: 
       {rows && !progress && rows.length > 0 && totals && (
         <>
           {totals.missingWeight > 0 && (
-            <div role="status" className="mx-3 mt-2 px-2 py-1.5 rounded-[6px] border border-[var(--border)] text-[11px] text-[var(--warning,#e0a030)]">
+            <div role="status" className="mx-3 mt-2 px-2 py-1.5 rounded-[6px] border border-[var(--border)] text-[11px] text-[var(--warning)]">
               {steelPlural(lang, 'missingWarn', totals.missingWeight)}
+            </div>
+          )}
+          {rows.some((r) => r.unitsAssumed) && (
+            <div role="status" className="mx-3 mt-2 px-2 py-1.5 rounded-[6px] border border-[var(--border)] text-[11px] text-[var(--warning)]">
+              {t('noUnits')}
             </div>
           )}
           <div className="px-3 pt-2 text-[10.5px] text-[var(--text-dim)]">{t('isolateHint')}</div>

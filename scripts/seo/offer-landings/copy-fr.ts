@@ -101,10 +101,10 @@ export const copy: LangCopy = {
         h2: 'Un prix, tous vos projets',
         rows: [
           ['Project', '{{price.project.monthly}} / mois ({{price.project.perMonthYearly}} en facturation annuelle)', '5 sièges, liens fournisseurs illimités (les fournisseurs ne sont pas des sièges), vérifications illimitées dans le navigateur, historique du projet et rapports partagés'],
-          ['Offre fondateur', '−30 % pendant 12 mois', 'Pour les 10 premiers projets, en échange d\'un cas publié et d\'un entretien de 30 minutes après trois mois'],
+          'founder',
           ['Fournisseurs', '0 €', 'Ils vérifient dans le navigateur sans compte. C\'est tout l\'intérêt.'],
         ],
-        after: 'Aucun paiement aujourd\'hui : l\'accès anticipé est gratuit pendant les pilotes. Prix HT. Voir tous les plans sur [tarifs](pricing).',
+        after: 'Aucun paiement aujourd\'hui : l\'accès anticipé est gratuit pendant les pilotes. Prix TTC. Voir tous les plans sur [tarifs](pricing).',
       },
       objections: {
         label: 'Objections',
@@ -198,7 +198,7 @@ export const copy: LangCopy = {
           ['Pack de 5', '{{price.report.pack5}}', 'Cinq rapports à utiliser sous 12 mois'],
           ['Pro', '{{price.pro.monthly}} / mois ({{price.pro.perMonthYearly}} en facturation annuelle)', 'Si vous livrez chaque semaine : projets enregistrés, rapports à votre marque et gros fichiers'],
         ],
-        after: 'Aucun paiement aujourd\'hui : le rapport hébergé est en accès anticipé. Prix HT. Voir tous les plans sur [tarifs](pricing).',
+        after: 'Aucun paiement aujourd\'hui : le rapport hébergé est en accès anticipé. Prix TTC. Voir tous les plans sur [tarifs](pricing).',
       },
       objections: {
         label: 'Objections',

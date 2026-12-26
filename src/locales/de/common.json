@@ -114,6 +114,7 @@
       "moveAlwaysHeight": "Hoch / runter",
       "moveArrows": "Kamera bewegen (Szene aktiv)",
       "mapTurn": "Karte drehen und neigen",
+      "inspectMap": "Sagen, was in der Kartenmitte liegt; nochmals: das nächste Objekt (Umschalt: das vorige)",
       "lookHere": "Umsehen, ohne sich zu bewegen",
       "lookMode": "Umsehen ein / aus",
       "lookBehind": "Nach hinten sehen",

@@ -124,12 +124,16 @@ export interface JobQuota {
   trial: { until: number | null; active: boolean; used: number; limit: number; days: number }
   taste: { compare: TasteQuota; fix: TasteQuota; frag: TasteQuota }
   retentionDays: number | null
+  /** Largest IFC this account may send for conversion, in MB. */
+  maxIfcMb: number
   killed: { all: boolean; compare: boolean; fix: boolean; frag: boolean }
 }
 export interface JobSummary {
   id: string; kind: string; status: string; tier: string | null
   createdAt: number; expiresAt: number | null; shareId: string | null; shareUrl: string | null
   opens: number | null; errorKind: string | null
+  /** It used up a free conversion or send, and was not given back. */
+  counted: boolean
   files: { role: string; name: string; bytes: number }[]
 }
 export type ApiResult<T> = { ok: true; value: T } | { ok: false; reason: JobFailReason; action: JobAction }
@@ -169,6 +173,7 @@ export async function getQuota(opts: CallOptions): Promise<ApiResult<JobQuota>> 
     trial: { until: nn(tr.until), active: tr.active === true, used: n(tr.used), limit: n(tr.limit), days: n(tr.days) },
     taste: { compare: taste(ta.compare), fix: taste(ta.fix), frag: taste(ta.frag) },
     retentionDays: nn(b.retentionDays),
+    maxIfcMb: n(b.maxIfcMb, 150),
     killed: { all: k.all === true, compare: k.compare === true, fix: k.fix === true, frag: k.frag === true },
   } }
 }
@@ -190,6 +195,7 @@ function toSummary(x: unknown, base: string): JobSummary {
       createdAt: n(j.createdAt), expiresAt: nn(j.expiresAt), shareId,
       shareUrl: shareId ? `${base}/s/${shareId}` : null,
       opens: nn(j.opens), errorKind: typeof j.errorKind === 'string' ? j.errorKind : null,
+      counted: j.counted === true,
       files: (Array.isArray(j.files) ? j.files : []).map((f) => { const o = obj(f); return { role: String(o.role ?? ''), name: String(o.name ?? ''), bytes: n(o.bytes) } }),
     }
 }
