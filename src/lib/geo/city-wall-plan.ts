@@ -367,6 +367,16 @@ export function bulges(line: ReadonlyArray<Edge>, usual: number): Array<{ from: 
   return out
 }
 
+/** The largest piece of `a` inside `b`, counter-clockwise; `a` itself where there is none. */
+function clipped(a: P[], b: ReadonlyArray<P>): P[] {
+  const c = new Clipper(), out: Paths = []
+  c.AddPath(toPath(a), PolyType.ptSubject, true); c.AddPath(toPath(b), PolyType.ptClip, true)
+  c.Execute(ClipType.ctIntersection, out, PolyFillType.pftNonZero, PolyFillType.pftNonZero)
+  const most = out.map(fromPath).sort((p, q) => Math.abs(area2(q)) - Math.abs(area2(p)))[0]
+  if (!most || Math.abs(area2(most)) < Math.abs(area2(a)) * 0.4) return a
+  return area2(most) < 0 ? most.reverse() : most
+}
+
 function towerOf(of: WallSolid, t: { from: number; to: number }, S: School, usual: number): WallSolid {
   const line = of.outer, n = line.length, run: Edge[] = []
   for (let i = t.from; ; i = (i + 1) % n) { run.push(line[i]); if (i === t.to) break }
@@ -376,9 +386,11 @@ function towerOf(of: WallSolid, t: { from: number; to: number }, S: School, usua
   // Square to its own opening: the sides next to it may already belong to the next tower or a gate.
   const c = unit(a, b), i = { x: -c.y, y: c.x }
   const ring: P[] = [...run.map((e) => ({ x: e.x, y: e.y })), { x: b.x + i.x * back, y: b.y + i.y * back }, { x: a.x + i.x * back, y: a.y + i.y * back }]
+  // On a corner of the town its back would hang in the air: only what has masonry under it.
+  const top0 = clipped(ring, grown(line, 0.01))
   const crown = S.breastM + S.merlonM, base = run.reduce((s, e) => s + e.walkM, 0) / run.length
   const walk = base + (of.heightM - crown) * (S.tower - 1)
-  const top = outline(ring, [ring], STEP_M)
+  const top = outline(top0, [top0], STEP_M)
   for (const e of top) { e.walkM = Math.max(walk, base + 1.2); e.face = 'out'; const f = run.find((r) => Math.hypot(r.x - e.x, r.y - e.y) < 0.02); e.footM = f ? f.footM : base - 0.3 }
   for (let i = t.from; i !== t.to; i = (i + 1) % n) line[i].face = 'tower'
   return { ...of, part: 'tower', outer: top, holes: [], heightM: of.heightM * S.tower, estimated: true, roof: undefined }
