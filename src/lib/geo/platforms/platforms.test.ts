@@ -6,6 +6,10 @@ import { BAY_M, KIND, PlatformSoup } from './platform-material'
 import { planFit } from './platform-fit'
 import { pieceOf } from './platform-kit'
 import { platformThings } from './platform-things'
+import { drawFront, frontsOf } from './station-front'
+import { drawRoofCell, roofCells, stationRoofs } from './station-roof'
+import { platformLayerSteps } from './platform-layer'
+import { runToEnd } from '../steps'
 import { OVER_WIRE_M, piersUnder } from './over-tracks'
 
 const LAT = 35.66, LON = 139.7, KX = 111_320 * Math.cos((LAT * Math.PI) / 180)
@@ -24,7 +28,7 @@ const one = (tags: Record<string, string> = {}): PlatformStrip => strips(quay({ 
 function* faces(s: PlatformSoup): Generator<{ kind: number; p: number[][]; n: number[] }> {
   for (let i = 0; i < s.idx.length; i += 3) {
     const v = s.idx.slice(i, i + 3)
-    yield { kind: s.look[v[0] * 4], p: v.map((k) => s.pos.slice(k * 3, k * 3 + 3)), n: s.nor.slice(v[0] * 3, v[0] * 3 + 3) }
+    yield { kind: s.look[v[0] * 4], p: [...v].map((k) => [...s.pos.slice(k * 3, k * 3 + 3)]), n: [...s.nor.slice(v[0] * 3, v[0] * 3 + 3)].map((x) => x / 127) }
   }
 }
 
@@ -149,5 +153,54 @@ describe('a building the map puts over the tracks', () => {
     expect(p.halls).toHaveLength(1)
     expect(p.halls![0].clearM).toBeCloseTo(OVER_WIRE_M - p.at[0].z, 1)
     expect(p.roofs.length).toBe(2)
+  })
+})
+
+describe('the way into a station building', () => {
+  const house = way([[100, 0], [160, 0], [160, 20], [100, 20], [100, 0]], { building: 'train_station', height: '9' })
+  const fronts = (...e: unknown[]): ReturnType<typeof frontsOf> => frontsOf(parse(house, ...e), local)
+  const named = node(130, 10, { railway: 'station', name: '新宿', 'name:en': 'Shinjuku Station' })
+  it('is where the map has an entrance on its wall, looks out, and carries the name', () => {
+    const [f, ...more] = fronts(named, node(130, 0, { entrance: 'main' }), node(130, 10, { entrance: 'yes' }))
+    expect(more).toHaveLength(0)
+    expect(f).toMatchObject({ main: true, name: '新宿', latin: 'Shinjuku' })
+    expect(Math.sin(f.out)).toBeCloseTo(-1, 2); expect(f.y).toBeCloseTo(0, 1)
+    const s = new PlatformSoup(), sign = drawFront(f, 5, s)!
+    // Nothing of it inside the building, and the canopy over people's heads.
+    expect(Math.max(...s.pos.filter((_, i) => i % 3 === 1))).toBeLessThan(0.05)
+    for (const q of faces(s)) if (q.kind === KIND.lamp) expect(q.p[0][2]).toBeGreaterThan(5 + 2.6)
+    expect(sign.foot[1]).toBeLessThan(-3)
+  })
+  it('is not invented, nor shared with an underground, nor opened into the next house', () => {
+    expect(fronts(named)).toHaveLength(0)
+    expect(fronts(named, node(130, 0, { railway: 'subway_entrance' }))).toHaveLength(0)
+    expect(fronts(named, node(160, 10, { entrance: 'yes' }), way([[160, 0], [190, 0], [190, 20], [160, 20], [160, 0]], { building: 'yes' }))).toHaveLength(0)
+  })
+})
+
+describe('words on the signs', () => {
+  it('lie on their boxes, on both sides', () => {
+    const p = one(), layer = runToEnd(platformLayerSteps([p]))!, words = layer.objects.find((o) => o.name === 'osm-platform-signs')
+    // No canvas in a test: the plates may be missing, their places are what counts.
+    const { signs } = planFit(p)
+    if (!words) return
+    const pos = (words as unknown as { geometry: { getAttribute(n: string): { count: number; getX(i: number): number; getY(i: number): number } } }).geometry.getAttribute('position')
+    for (let i = 0; i < pos.count; i++) expect(Math.min(...signs.map((s) => Math.hypot(s.x - pos.getX(i), s.y - pos.getY(i))))).toBeLessThan(1.3)
+  })
+})
+
+describe('the roof of a station', () => {
+  const big = [[0, 0], [100, 0], [100, 70], [0, 70]].map(([x, y]) => ({ x, y }))
+  it('has plant well inside its walls, none on a small one', () => {
+    const cells = roofCells(big, [], 7)
+    expect(cells.length).toBeGreaterThan(8)
+    const a = new PlatformSoup()
+    for (const c of cells) drawRoofCell(c, 17, a, a)
+    for (let i = 0; i < a.pos.length; i += 3) { expect(a.pos[i]).toBeGreaterThan(2); expect(a.pos[i]).toBeLessThan(98); expect(a.pos[i + 1]).toBeGreaterThan(2); expect(a.pos[i + 1]).toBeLessThan(68) }
+    expect(roofCells(big.map((p) => ({ x: p.x / 5, y: p.y / 5 })), [], 7)).toHaveLength(0)
+  })
+  it('makes nothing up on a monument', () => {
+    const roof = (t: Record<string, string>): number => stationRoofs(parse(way([[0, 0], [100, 0], [100, 70], [0, 70], [0, 0]], { building: 'train_station', height: '12', ...t })), local, () => 7).length
+    expect(roof({})).toBe(1); expect(roof({ heritage: '2' })).toBe(0)
   })
 })

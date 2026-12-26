@@ -17,8 +17,10 @@ import { sampleProfile } from './vertical-network'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import type { Steps } from './steps'
 import { shelteredForms } from './station-platforms'
-import { bandStrip, gradeStrips, type PlatformStrip } from './platforms/platform-strip'
+import { bandStrip, gradeStrips, hashOf, type PlatformStrip } from './platforms/platform-strip'
 import { OVER_WIRE_M, piersUnder } from './platforms/over-tracks'
+import { frontsOf } from './platforms/station-front'
+import { stationRoofs } from './platforms/station-roof'
 import { platformLayerSteps } from './platforms/platform-layer'
 import {
   inRing, stationForm, stationGroups, STREET_CLEAR_M, TRACK_DECK_M, type PlatformBand, type StationForm, type TrackLevel, type V,
@@ -544,7 +546,11 @@ export function* raisedStationSteps(features: ReadonlyArray<OsmFeature>, opts: S
   const { raised: forms, grade, strips } = yield* raisedStationForms(features, opts, detailed)
   // Columns between the tracks under a building that stands over them.
   const piers = detailed ? piersUnder(features, L.toLocal).filter((p) => !L.excluded(p)).map((p) => { const lo = L.groundM(p); return { ...p, lo, hi: lo + OVER_WIRE_M } }) : []
-  if (!forms.length && !grade.length && !strips.length && !piers.length) return null
+  const fronts = detailed ? frontsOf(features, L.toLocal).filter((f) => !L.excluded(f)).map((f) => ({ ...f, z: L.groundM({ x: f.x + Math.cos(f.out) * 0.8, y: f.y + Math.sin(f.out) * 0.8 }) })) : []
+  const roofs = detailed ? stationRoofs(features, L.toLocal, hashOf).filter((r) => !r.ring.some((p) => L.excluded(p))).map((r) => ({
+    cells: r.cells, z: L.frame.zAtElevationM(L.frame.groundRangeM(r.ring.map((p) => ({ x: L.origin.nx + p.x * L.mToN, y: L.origin.ny + p.y * L.mToN }))).minM) / L.mToN + r.f.height.heightM,
+  })) : []
+  if (!forms.length && !grade.length && !strips.length && !piers.length && !fronts.length && !roofs.length) return null
   const facts = new Map(features.filter((f) => f.style.platformFacts).map((f) => [f.id, f.style.platformFacts!]))
   const solids = new Solids(), glass = new Solids(), ranges: RaisedStationLayer['ranges'] = []
   const groundAt = (p: V): number => L.groundM(p)
@@ -598,7 +604,7 @@ export function* raisedStationSteps(features: ReadonlyArray<OsmFeature>, opts: S
     panes.name = 'osm-raised-station-glass'
     group.add(panes)
   }
-  const platforms = yield* platformLayerSteps(strips, piers)
+  const platforms = yield* platformLayerSteps(strips, piers, fronts, roofs)
   if (platforms) group.add(...platforms.objects)
   return { object: group, forms, triangles: (solids.pos.length + glass.pos.length) / 9 + (platforms?.triangles ?? 0), ranges }
 }

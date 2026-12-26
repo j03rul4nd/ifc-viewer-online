@@ -11,6 +11,8 @@ import { planFit, type Fit, type SignAt } from './platform-fit'
 import { KIND, platformMaterial, PlatformSoup } from './platform-material'
 import type { PlatformStrip, StripAt } from './platform-strip'
 import { platformThings } from './platform-things'
+import { drawRoofCell, type RoofCell } from './station-roof'
+import { drawFront, type FrontAt } from './station-front'
 
 export interface PlatformLayer {
   objects: THREE.Object3D[]
@@ -26,36 +28,39 @@ function drawSign(at: SignAt, p: PlatformStrip, out: PlatformSoup, plates: Plate
   const on = (e: number): StripAt => ({ ...q, s: e, x: q.x + u.x * e, y: q.y + u.y * e })
   bar(out, on(-w - 0.03), on(w + 0.03), -0.055, 0.055, -0.055, 0.055, -0.03, at.heightM + 0.03, -0.03, at.heightM + 0.03, BOX, at.cover)
   for (const e of [-w * 0.72, w * 0.72]) bar(out, on(e - 0.012), on(e + 0.012), -0.012, 0.012, -0.012, 0.012, at.heightM + 0.03, at.heightM + at.hangM, at.heightM + 0.03, at.heightM + at.hangM, ROD, at.cover, KIND.steel, 'rlse')
-  const f = p.facts, two = at.kind === 'name' && !!f.latin
+  const f = p.facts
   for (const s of [-1, 1] as const) {
-    const foot = (up: number): P3 => [at.x - s * -u.x * -w * 1 - u.y * s * 0.058, at.y - s * -u.y * -w * 1 + u.x * s * 0.058, at.z + up]
+    const foot = (up: number): P3 => [at.x + s * u.x * w - u.y * s * 0.058, at.y + s * u.y * w + u.x * s * 0.058, at.z + up]
     const along: P3 = [-s * u.x * at.widthM, -s * u.y * at.widthM, 0]
     if (at.kind === 'number') { plates.add({ ref: f.numbers.slice(0, 2).join(' · ') }, true, foot(0), along, [0, 0, at.heightM]); continue }
-    // Its own name large, the same in Latin letters under it.
-    const h = two ? at.heightM * 0.56 : at.heightM
-    plates.add({ name: f.name }, false, foot(at.heightM - h), along, [0, 0, h])
-    if (two) plates.add({ name: f.latin }, false, foot(0), along, [0, 0, at.heightM - h])
+    plates.add({ name: f.name, sub: f.latin, centred: true }, false, foot(0), along, [0, 0, at.heightM])
   }
 }
 
-export function* platformLayerSteps(strips: ReadonlyArray<PlatformStrip>, piers: ReadonlyArray<{ x: number; y: number; yaw: number; lo: number; hi: number }> = []): Steps<PlatformLayer | null> {
-  if (!strips.length && !piers.length) return null
+export function* platformLayerSteps(strips: ReadonlyArray<PlatformStrip>, piers: ReadonlyArray<{ x: number; y: number; yaw: number; lo: number; hi: number }> = [], fronts: ReadonlyArray<FrontAt & { z: number }> = [], roofs: ReadonlyArray<{ z: number; cells: ReadonlyArray<RoofCell> }> = []): Steps<PlatformLayer | null> {
+  if (!strips.length && !piers.length && !fronts.length && !roofs.length) return null
   const floor = new PlatformSoup(), body = new PlatformSoup(), fine = new PlatformSoup(), plates = new Plates(), fits: Fit[] = [], ranges: PlatformLayer['ranges'] = []
   for (const p of strips) {
     yield
-    const start = floor.pos.length / 3
+    const start = floor.vertices
     drawFloor(p, floor)
-    ranges.push({ start, end: floor.pos.length / 3, id: p.id })
+    ranges.push({ start, end: floor.vertices, id: p.id })
     drawRoof(p, body, fine); drawHall(p, body); drawOpen(p, body, fine)
     const plan = planFit(p)
     fits.push(...plan.fits)
     for (const s of plan.signs) drawSign(s, p, body, plates)
   }
   for (const c of piers) drawPier(c.x, c.y, c.yaw, c.lo, c.hi, body)
+  for (const r of roofs) for (const c of r.cells) drawRoofCell(c, r.z, body, fine)
+  for (const f of fronts) {
+    const sign = drawFront(f, f.z, body)
+    if (!sign) continue
+    plates.add({ name: f.name, sub: f.latin, centred: true }, false, sign.foot, [-Math.sin(f.out) * sign.widthM, Math.cos(f.out) * sign.widthM, 0], [0, 0, sign.heightM])
+  }
   yield
   const material = platformMaterial(), objects: THREE.Object3D[] = []
   const add = (soup: PlatformSoup, name: string): THREE.Mesh | null => {
-    if (!soup.idx.length) return null
+    if (!soup.triangles) return null
     const m = new THREE.Mesh(soup.geometry(), material)
     m.name = name
     objects.push(m)
@@ -67,7 +72,7 @@ export function* platformLayerSteps(strips: ReadonlyArray<PlatformStrip>, piers:
   if (built) built.userData.standsUp = true
   if (thin) { thin.userData.receiveOnly = true; thin.raycast = () => {} }
   yield
-  const words = plates.mesh(), things = platformThings(fits, thin, strips)
+  const words = plates.mesh(), things = platformThings(fits, thin, [...strips.flatMap((p) => p.at.filter((_, i) => i % 6 === 0)), ...roofs.flatMap((r) => r.cells.filter((_, i) => i % 6 === 0).map((c) => ({ x: c.x, y: c.y, z: r.z })))])
   if (words) { words.name = 'osm-platform-signs'; objects.push(words) }
   if (things) objects.push(things)
   return { objects, triangles: floor.triangles + body.triangles + fine.triangles + plates.triangles, ranges }

@@ -146,6 +146,8 @@ function board(fine: boolean): THREE.BufferGeometry {
       for (let c = 0; c < 3 + ((r * 7) % 5); c++) q([0.16, 0.16, 0.17], -0.78 + c * 0.085, z + 0.004, -0.72 + c * 0.085, z + 0.016, 0.001)
     }
     q([0.4, 0.03, 0.05], 0.08, 1.38, 0.86, 1.405, 0.001)
+    // Under the line, rows of small print in two columns.
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 2; c++) q(r % 4 ? [0.30, 0.30, 0.31] : [0.05, 0.12, 0.3], 0.09 + c * 0.41, z0 + 0.10 + r * 0.062, 0.09 + c * 0.41 + 0.2 + ((r * 5 + c * 3) % 4) * 0.045, z0 + 0.116 + r * 0.062, 0.001)
     for (let i = 0; i < 6; i++) { k.of(KIND.screen, INK); const x = (s < 0 ? 1 : -1) * (0.12 + i * 0.142); disc(k.o, x, s * 0.021, 1.3925, 0.024, s, 16); k.of(KIND.screen, PLATE); disc(k.o, x, s * 0.022, 1.3925, 0.015, s, 16) }
   }
   k.shade(0.9, 0.04, 0.16)

@@ -70,6 +70,7 @@ import { markRaisedStations } from './station-form'
 import { namePlatforms, platformFacts, type PlatformFacts } from './platforms/platform-facts'
 import { markStrips } from './platforms/platform-strip'
 import { raiseOverTracks } from './platforms/over-tracks'
+import { markStationFronts, type StationFront } from './platforms/station-front'
 import { carryRaisedLines, isSheltered, railVertical, settlePlatformHeights, storeyOf } from './station-platforms'
 
 import { shanghaiBridgeWidth } from './shanghai-bridges'
@@ -403,6 +404,10 @@ export interface FeatureStyle {
   platformStrip?: boolean
   /** Mapped over the tracks that run through its outline: it starts above their wires (platforms/over-tracks). */
   overTracks?: boolean
+  /** A station on a list of monuments: nothing is made up on its roof. */
+  listed?: boolean
+  /** The ways into a station building, on its wall, and the name over them. */
+  stationFront?: StationFront
   /** The platform as drawn, its edge kept clear of the trains; the mapped one is `ring`. */
   clearRing?: LatLonPoint[]
   /** The storey over the street a track runs on, as mapped. */
@@ -2627,6 +2632,7 @@ export function parseOsmFeatures(
   const standing = supersedeOutlinesWithParts(out)
   markBuildingKinds(standing, elements)
   raiseOverTracks(standing, elements)
+  markStationFronts(standing, elements)
   const sacred = markSacred(standing, elements, { gravel: resolveFeatureStyle('road', { highway: 'pedestrian', area: 'yes', surface: 'gravel' }), tree: resolveFeatureStyle('tree', { natural: 'tree', leaf_type: 'broadleaved' }) })
   stampDerived(sacred.typical, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
   stampDerived(sacred.mapped, 0, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
