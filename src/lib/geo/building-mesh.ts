@@ -41,6 +41,7 @@ import { streetSide } from './mall-kinds'
 import { sacredBuilding } from './japanese-halls'
 import { boxOf, chineseBuilding } from './chinese-forms'
 import { MASONRY_TYPOLOGY, masonryFront } from './masonry-front'
+import { stoneFront, stoneTypology } from './stone-front'
 import { LANE_TYPOLOGY, laneHouses } from './lane-houses'
 import { alpineRoof, alpineTypology } from './alpine-houses'
 import { houseCountry, houseRoof, houseTypology, roofCovering } from './house-families'
@@ -124,6 +125,15 @@ const CUT_TONE: [number, number, number] = [0.52, 0.49, 0.45]
 
 /** Parapet upstand on a flat roof, metres. */
 const PARAPET_M = 0.9
+
+function insideRing(x: number, y: number, r: ReadonlyArray<P2>): boolean {
+  let hit = false
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i].y > y !== r[j].y > y && x < ((r[j].x - r[i].x) * (y - r[i].y)) / (r[j].y - r[i].y) + r[i].x) hit = !hit
+  return hit
+}
+
+/** Out to here a church has its windows and buttresses, metres. */
+const STONE_M = 1400
 
 /** Out to here the dark corner at the foot of a parapet is wide enough to see. */
 const ROOF_SHADE_M = 300
@@ -334,6 +344,18 @@ function* buildingsGeometrySteps(
     while (tops.length < n) tops.push(pendingTop)
   }
 
+  /** What touches a building or stands in it, for the few whose windows must start over a lower roof. */
+  const besides = (bi: number): Array<{ ring: P2[]; topM: number }> => {
+    const span = (r: BuildingFootprint['ring']): [number, number, number, number] => { let s = 90, w = 180, n = -90, e = -180; for (const p of r) { s = Math.min(s, p.lat); n = Math.max(n, p.lat); w = Math.min(w, p.lon); e = Math.max(e, p.lon) } return [s, w, n, e] }
+    spans ??= footprints.map((f) => span(f.ring))
+    const [s, w, n, e] = spans[bi], d = 1e-5, out: Array<{ ring: P2[]; topM: number }> = []
+    spans.forEach((o, i) => {
+      if (i === bi || o[0] > n + d || o[2] < s - d || o[1] > e + d || o[3] < w - d || footprints[i].style?.openCanopy) return
+      out.push({ ring: footprints[i].ring.map((p) => { const q = latLonToNormalized(p.lat, p.lon); return { x: q.nx, y: q.ny } }), topM: footprints[i].height.heightM })
+    })
+    return out
+  }
+  let spans: Array<[number, number, number, number]> | undefined
   const party = (opts.typologyAt || opts.genericFacades) && detailed && lit
     ? partyWallIndex(footprints, metresToNormalized)
     : null
@@ -566,12 +588,13 @@ function* buildingsGeometrySteps(
     const mall = b.style?.mall === true && b.height.heightM <= MALL_MAX_M
     const block = b.style?.store?.kind === 'block' && !!party && !neutral
     const alpine = !!b.style?.alpine && !neutral && !b.pavilion
-    const own = b.pavilion || neutral || b.interior || b.isBuildingPart || mall || !!b.style?.store || !!b.style?.chinese || !!b.style?.masonry || !!b.style?.lane || alpine || b.style?.stationHall || b.style?.decks
+    const stone = neutral || alpine || sliced || cut ? undefined : b.style?.stone
+    const own = b.pavilion || neutral || b.interior || b.isBuildingPart || mall || !!b.style?.store || !!b.style?.chinese || !!b.style?.masonry || !!b.style?.lane || !!stone || alpine || b.style?.stationHall || b.style?.decks
     const house = houseRoof({
       id: seed, use: b.style?.use, region, country, areaM2: Math.abs(ringAreaXY(ringM)), heightM: b.height.heightM, attached,
       holes: holes2d.length > 0, flatFabric: !!opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon),
     })
-    const old = party && !neutral ? b.style?.masonry ? MASONRY_TYPOLOGY : b.style?.lane ? LANE_TYPOLOGY[b.style.lane.tone] : null : null
+    const old = party && !neutral ? b.style?.masonry ? MASONRY_TYPOLOGY : b.style?.lane ? LANE_TYPOLOGY[b.style.lane.tone] : stone ? stoneTypology(stone, region) : null : null
     const typ = old ?? (party && alpine ? alpineTypology(b.id ?? '', b.style?.alpine) : party && !neutral && mall ? MALL_TYPOLOGY : party && !neutral && b.style?.stationHall && b.height.heightM <= STATION_MAX_M ? stationTypology(region) : party && !neutral && !b.pavilion
       // A tower is not its quarter's street building, whatever the quarter is.
       ? ((opts.genericFacades && b.height.heightM >= TOWER_MIN_M ? towerFacadeTypology(b.style?.use, b.height.heightM) : null)
@@ -743,7 +766,7 @@ function* buildingsGeometrySteps(
           const ax = longestAxis(ring2d), mid = inscribed(attic.map((p) => [p.x, p.y] as const))
           if (mid.r > 1.9) { s.box(mid, ax, 1.6, 1.2, over, over + 2.3, w, lid); s.box(mid, ax, 1.75, 1.35, over + 2.3, over + 2.42, w, lid) }
           pushSoup(s)
-        } else if (opts.detail === 'detailed' && typ && !mall && !block && !sliced && !b.style?.masonry && b.height.heightM > 7 && holes2d.length === 0) {
+        } else if (opts.detail === 'detailed' && typ && !mall && !block && !sliced && !b.style?.masonry && !stone && b.height.heightM > 7 && holes2d.length === 0) {
           pushRoofBoxes(positions, normals, colors, metricRing, metresToNormalized, capZ, seed,
             typ.curtain === true, tinted(roofBase * 0.95, wallTint)[0], deck[0], nearFacade)
         }
@@ -1020,6 +1043,14 @@ function* buildingsGeometrySteps(
         ...(b.style.wallColor && wallTint ? { tone: wallTint } : {}),
         groundM: (p) => (frame.groundZ(centroid.x + p.x * m2n, centroid.y + p.y * m2n) - groundZ) / m2n, roof: !b.style.roofLots?.length, fine: awayM < NEAR_STORE_M,
       }) : shopSigns({ ring: ringM, topM: b.height.heightM, deckM, seed: s.seed, street, blocked: isShared, fine: awayM < 240 }))
+    }
+    if (stone && party && wallTint && awayM < STONE_M) {
+      const ringM = ring2d.map(local), beside = besides(bi)
+      pushSoup(stoneFront({
+        ring: ringM, holes: roofShape === 'flat' ? holes2d.map((h) => h.map(local)) : [], footM: minM0, topM: aboveGroundM, tone: wallTint, fine: nearFacade,
+        doors: [...(stone.doors ?? []).map((d) => { const q = latLonToNormalized(d.lat, d.lon); return local(new THREE.Vector2(q.nx, q.ny)) }), ...(!stone.doors && !b.isBuildingPart && front ? [front.at] : [])],
+        hiddenTo: (p) => { let h = 0; for (const o of beside) if (o.topM > h && insideRing(centroid.x + p.x * m2n, centroid.y + p.y * m2n, o.ring)) h = o.topM; return h },
+      }, stone))
     }
     // What throws a shadow on an old front, near enough to be seen: chinese-fabric.
     if (old && nearFacade && wallTint) {
