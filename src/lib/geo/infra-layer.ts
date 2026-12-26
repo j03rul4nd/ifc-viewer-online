@@ -15,6 +15,8 @@ import { bundSteps } from './bund-mesh'
 import { windTurbineSteps } from './wind-turbine'
 import { damSteps, dams } from './dam-mesh'
 import { underDams } from './dam-plan'
+import { pools, poolSteps } from './pool-mesh'
+import { underPools } from './pool-plan'
 import { heldGround } from './wall-plan'
 import { heldWalls } from './wall-mesh'
 import { groundFrameFor } from './osm-scene'
@@ -25,10 +27,16 @@ import type { Steps } from './steps'
 export function infraGround(
   features: ReadonlyArray<OsmFeature>, measuredM: (nx: number, ny: number) => number, anchorLat: number, anchorLon: number, spacingM: number,
 ): ((nx: number, ny: number, h: number) => number) | null {
-  if (!features.some((f) => f.style.infra?.kind === 'dam')) return null
+  if (!features.some((f) => f.style.infra?.kind === 'dam' || f.style.infra?.kind === 'pool')) return null
   const o = latLonToNormalized(anchorLat, anchorLon), k = metresToNormalized(anchorLat)
-  const under = underDams(dams(features, (p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: (n.nx - o.nx) / k, y: (n.ny - o.ny) / k } }, (x, y) => measuredM(o.nx + x * k, o.ny + y * k)), spacingM)
-  return under && ((nx, ny, h) => under((nx - o.nx) / k, (ny - o.ny) / k, h))
+  const local = (p: { lat: number; lon: number }): { x: number; y: number } => { const n = latLonToNormalized(p.lat, p.lon); return { x: (n.nx - o.nx) / k, y: (n.ny - o.ny) / k } }
+  const survey = (x: number, y: number): number => measuredM(o.nx + x * k, o.ny + y * k)
+  const dam = underDams(dams(features, local, survey), spacingM), pool = underPools(pools(features, local, survey).filter((p) => !p.onRoof), spacingM)
+  if (!dam && !pool) return null
+  return (nx, ny, h) => {
+    const x = (nx - o.nx) / k, y = (ny - o.ny) / k, g = dam ? dam(x, y, h) : h
+    return pool ? pool(x, y, g) : g
+  }
 }
 
 /** The ground as retaining walls hold it, or null: see heldGround. Goes under the streets' own levels. */
@@ -58,6 +66,9 @@ export function* infraLayerSteps(features: ReadonlyArray<OsmFeature>, opts: Laye
       const plans = dams(features, (p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: (n.nx - o.nx) / k, y: (n.ny - o.ny) / k } }, (x, y) => opts.sampleSurveyM!(o.nx + x * k, o.ny + y * k))
       out.push(yield* damSteps(plans, opts))
     }
+    yield
+    const o = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0), k = groundFrameFor(opts).mToN, survey = opts.sampleSurveyM ?? opts.sampleGroundM
+    out.push(yield* poolSteps(pools(features, localFrame(opts).toLocal, survey ? (x, y) => survey(o.nx + x * k, o.ny + y * k) : () => 0), opts))
   }
   return out.filter((o): o is THREE.Object3D => o !== null)
 }

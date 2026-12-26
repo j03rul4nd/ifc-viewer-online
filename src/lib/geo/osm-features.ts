@@ -87,7 +87,7 @@ import { readBusStops, type BusIslandInfo, type BusStopInfo } from './bus-stops'
 import type { Infra } from './infra-tags'
 import type { HostCut } from './host-building'
 import { isDryBasin, waterBodyOf, type WaterBody } from './water-kind'
-import { infraFeature, infraNodeParts, infraWayParts } from './infra-features'
+import { infraFeature, infraNodeParts, infraWayParts, poolParts } from './infra-features'
 
 export type FeatureKind =
   | 'building' | 'water' | 'green' | 'sand' | 'rock' | 'tree' | 'bridge' | 'road' | 'rail'
@@ -2915,6 +2915,8 @@ export function buildFeaturesQuery(
       + area('["leisure"~"^(park|garden|pitch|golf_course|nature_reserve|playground)$"]')
       + area('["landuse"~"^(grass|forest|meadow|village_green|recreation_ground|allotments|orchard|vineyard|cemetery)$"]')
       + area('["natural"~"^(wood|scrub|grassland|heath|wetland)$"]')
+      // 44 in the densest holiday town measured, beside 700 of the rest.
+      + poolParts(b)
       + area('["natural"~"^(beach|sand|dune|shingle|mud)$"]')
       + area('["natural"~"^(bare_rock|rock|scree|stone|glacier)$"]')
       + area('["landuse"~"^(sand|quarry)$"]')
