@@ -64,7 +64,7 @@ describe('which elements are town walls', () => {
   it('leaves to the buildings what is a building, and to Japan its own castles', () => {
     const wall = way(1, { barrier: 'city_wall', building: 'yes' }, box(0, 0, 100, 4)), gate = { building: 'yes', historic: 'city_gate' }
     const ids = (el: unknown[]) => readRamparts(el).features.map((f) => f.id).sort()
-    expect(ids([wall, way(2, gate, box(100, -2, 110, 6)), way(3, gate, box(300, 0, 310, 6)), way(4, { building: 'yes', 'tower:type': 'defensive', man_made: 'tower' }, box(200, 80, 206, 86))])).toEqual(['w1', 'w2'])
+    expect(ids([wall, way(2, gate, box(100, -2, 110, 6)), way(3, gate, box(300, 0, 310, 6)), way(4, { building: 'yes', 'tower:type': 'defensive', man_made: 'tower' }, box(200, 180, 206, 186))])).toEqual(['w1', 'w2'])
     expect(ids([wall, way(2, { ...gate, 'building:levels': '3' }, box(100, -2, 110, 6))])).toEqual(['w1'])
     expect(rampartPart({ highway: 'footway', historic: 'citywalls', bridge: 'yes' })).toBeNull()
     const tokyo = { type: 'way', id: 9, tags: { barrier: 'city_wall' }, geometry: [{ lat: 35.68, lon: 139.76 }, { lat: 35.681, lon: 139.76 }] }

@@ -166,8 +166,8 @@ export function bendTowers(line: ReadonlyArray<P>, half: number, school: Rampart
   return out.map(({ at: p, radiusM: r, ring }) => ({ at: p, radiusM: r, ring }))
 }
 
-/** A gate or a tower this near a wall is part of it, metres. */
-const WITH_WALL_M = 14
+/** A gate this near a wall is part of it, metres; a tower may stand on its own, in a castle inside the walls. */
+const WITH_WALL_M = 14, WITH_TOWN_M = 90
 /** A line shorter than this is what is left of a wall, metres. */
 const REMNANT_M = 90
 
@@ -318,9 +318,9 @@ export function readRamparts(elements: ReadonlyArray<unknown>): Ramparts {
     })
   }
   // A gate or a tower with no wall at it is a building in a street, with the roof and the windows it has.
-  const walls = pieces.filter((p) => p.r.part === 'curtain')
-  const alone = new Set(pieces.filter((p) => p.r.part !== 'curtain' && !walls.some((w) => w.x0 < p.x1 + WITH_WALL_M && w.x1 > p.x0 - WITH_WALL_M && w.y0 < p.y1 + WITH_WALL_M && w.y1 > p.y0 - WITH_WALL_M
-    && p.ring.some((q) => apart(q, w.ring) < WITH_WALL_M))))
+  const by = (p: (typeof pieces)[number], walls: typeof pieces, d: number): boolean => walls.some((w) => w.x0 < p.x1 + d && w.x1 > p.x0 - d && w.y0 < p.y1 + d && w.y1 > p.y0 - d && p.ring.some((q) => apart(q, w.ring) < d))
+  const walls = pieces.filter((p) => p.r.part === 'curtain'), towers = pieces.filter((p) => p.r.part === 'tower' && by(p, walls, WITH_TOWN_M))
+  const alone = new Set(pieces.filter((p) => p.r.part !== 'curtain' && !towers.includes(p) && !by(p, [...walls, ...towers], WITH_WALL_M)))
   if (alone.size) {
     for (const p of alone) taken.delete(`way:${p.f.id.slice(1)}`)
     const left = pieces.filter((p) => !alone.has(p))
