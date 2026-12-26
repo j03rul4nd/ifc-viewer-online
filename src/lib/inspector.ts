@@ -55,6 +55,8 @@ export interface MapFeatureTarget {
   name?: string
   /** What it is, in one phrase: 'School', 'Train station'. */
   label?: string
+  /** What it is, in the reader's own language: 'Street', 'Pavement'. Said when it has no name. */
+  typeLabel?: string
   /** Which layer it belongs to: building, water, green, bridge, tree. */
   featureKind: string
   /** Metres. Surveyed when the tags said so, estimated otherwise. */

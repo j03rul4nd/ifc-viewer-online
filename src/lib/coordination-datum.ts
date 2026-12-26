@@ -167,3 +167,97 @@ export function crsPlacement(conv: MapConversionLike, datum: Vec3 | null): CrsPl
     yawRad: (rot * Math.PI) / 180,
   }
 }
+
+// ── Several LOCAL models, each with its own IfcMapConversion ──────────────────
+// Two towers of one district, each drawn around its own origin: with no model
+// in map coordinates there is no datum, and both were drawn on the same spot.
+// The first one stays as drawn and is the frame; the others go where their
+// conversions put them against it:
+//
+//     drawn = Ry(θ − θ₀) · local + Ry(−θ₀) · scene(ΔE, ΔN, ΔH)
+//
+// Files of one building share a conversion, so the difference is nothing and
+// they are not touched.
+
+/**
+ * How far from the first model another one is still drawn at its place. Further
+ * than this they are two sites: seen together, both would be specks.
+ */
+export const RELATIVE_JOIN_RADIUS_M = 10_000
+
+/**
+ * Under these, two conversions are one place written by two programs. Files of
+ * one building must not be pulled apart by how each rounds its numbers.
+ */
+const SAME_PLACE_M = 0.05
+const SAME_TURN_DEG = 0.01
+
+/** What a model says about its place, and the grid its numbers belong to. */
+export interface GridPlace extends MapConversionLike {
+  /** Normalised EPSG code, or null when the file does not name its grid. */
+  crs: string | null
+}
+
+/**
+ * Where a local model belongs beside `first`, or null when it stays as drawn:
+ * the same conversion, another grid (or an unnamed one, whose numbers cannot
+ * be compared), or another site.
+ */
+export function relativePlacement(place: GridPlace, first: GridPlace): CrsPlacement | null {
+  if (!place.crs || place.crs !== first.crs) return null
+  const de = place.eastings - first.eastings, dn = place.northings - first.northings
+  // A height only one of them states says nothing about the difference.
+  const dh = place.heightM !== null && first.heightM !== null ? place.heightM - first.heightM : 0
+  if (![de, dn, dh, place.rotationDeg, first.rotationDeg].every(Number.isFinite)) return null
+  const far = Math.hypot(de, dn)
+  if (far > RELATIVE_JOIN_RADIUS_M) return null
+  let turn = (place.rotationDeg - first.rotationDeg) % 360
+  if (turn > 180) turn -= 360
+  if (turn < -180) turn += 360
+  if (far < SAME_PLACE_M && Math.abs(dh) < SAME_PLACE_M && Math.abs(turn) < SAME_TURN_DEG) return null
+  const a = (-first.rotationDeg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a)
+  return { position: { x: de * c - dn * s, y: dh, z: -de * s - dn * c }, yawRad: (turn * Math.PI) / 180 }
+}
+
+/** Where a model stands in the scene: its editable position and turn. */
+export interface ScenePose {
+  position: Vec3
+  /** About scene +Y, radians. */
+  yawRad: number
+}
+
+/** The same, when `first` itself has been moved and turned in the scene. */
+export function placementBeside(place: GridPlace, first: GridPlace, firstPose: ScenePose): ScenePose | null {
+  const r = relativePlacement(place, first)
+  if (!r) return null
+  const c = Math.cos(firstPose.yawRad), s = Math.sin(firstPose.yawRad), p = firstPose.position
+  return {
+    position: { x: r.position.x * c + r.position.z * s + p.x, y: r.position.y + p.y, z: -r.position.x * s + r.position.z * c + p.z },
+    yawRad: r.yawRad + firstPose.yawRad,
+  }
+}
+
+interface BoxLike { center: Vec3; size: Vec3 }
+
+/**
+ * A model's box in its own file's coordinates, given where it is in the scene.
+ * A place on the earth is worked out from the file's numbers: read from a
+ * moved box, the move would be counted as part of them.
+ */
+export function boundsAsFiled<B extends BoxLike>(bounds: B, pose: ScenePose): B {
+  const x = bounds.center.x - pose.position.x, z = bounds.center.z - pose.position.z
+  const c = Math.cos(-pose.yawRad), s = Math.sin(-pose.yawRad)
+  return { ...bounds, center: { x: x * c + z * s, y: bounds.center.y - pose.position.y, z: -x * s + z * c } }
+}
+
+interface TransformLike { position: Vec3; rotation: Vec3 }
+/** The viewer's transform (degrees) as a pose. */
+export function poseOf(t: TransformLike): ScenePose {
+  return { position: t.position, yawRad: (t.rotation.y * Math.PI) / 180 }
+}
+
+/** True for a model nobody has moved, turned or scaled yet. */
+export function isUntouched(t: TransformLike & { scale: number | Vec3 }): boolean {
+  const k = typeof t.scale === 'number' ? [t.scale] : [t.scale.x, t.scale.y, t.scale.z]
+  return !isShifted(t.position) && !isShifted(t.rotation) && k.every((v) => v === 1)
+}

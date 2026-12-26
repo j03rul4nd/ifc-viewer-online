@@ -249,6 +249,20 @@ export function strayOf(was: FitFile, now: FitFile): Placing | null {
   const by = [0, 1, 2].map((k) => was.box![k] - now.box![k]), one = by.every((v, k) => Math.abs(was.box![k + 3] - now.box![k + 3] - v) <= FIT_M) && Math.hypot(...by) > FIT_M
   return one ? tidy({ ...NONE, dx: by[0], dy: by[1], dz: by[2] }) : f.move
 }
+/** Every side of what is built is as many times longer: it is the same thing, written with another unit. Null: it is not that. */
+export function scaleOf(was: FitFile, now: FitFile): number | null {
+  if (!was.box || !now.box) return null
+  // The sides are kept in millimetres: of a building of one centimetre they say little, and there it is the unit that fits best.
+  const side = (b: readonly number[]): number[] => [0, 1, 2].map((k) => b[k + 3] - b[k]), a = side(was.box), b = side(now.box), long = a.indexOf(Math.max(...a)), off = 0.0015, least = Math.min(a[long], b[long]); if (least < 0.005) return null
+  const by = b[long] / a[long], near = [...UNITS, ...UNITS.map((u) => 1 / u)].find((u) => Math.abs(by / u - 1) <= 0.002 + off / least), n = near ?? by
+  return Math.max(n, 1 / n) > 1.5 && b.every((v, k) => Math.abs(v - a[k] * n) <= Math.max(v, a[k] * n) * 0.01 + off * Math.max(1, n)) ? n : null
+}
+/** The long side is where the short one was: it is turned a quarter. Of a square nothing can be said, and which way is not known. */
+export function quarterOf(was: FitFile, now: FitFile): boolean {
+  if (!was.box || !now.box) return false
+  const [p, q] = [was.box, now.box], side = (b: readonly number[], k: number): number => b[k + 3] - b[k]
+  return Math.abs(side(p, 0) - side(p, 1)) > 4 * FIT_M && Math.abs(side(p, 0) - side(q, 1)) <= FIT_M && Math.abs(side(p, 1) - side(q, 0)) <= FIT_M && Math.abs(side(p, 2) - side(q, 2)) <= FIT_M
+}
 /** What undoes it. */
 export const turnedBack = (p: Placing): Placing => ({ dx: -p.dx, dy: -p.dy, dz: -p.dz, turnDeg: -p.turnDeg, pivot: [p.pivot[0] + p.dx, p.pivot[1] + p.dy] })
 /** One after the other, told as one. */

@@ -114,6 +114,7 @@
       "moveAlwaysHeight": "Pujar / baixar",
       "moveArrows": "Moure la càmera (amb l'escena activa)",
       "mapTurn": "Girar i inclinar el mapa",
+      "inspectMap": "Dir què hi ha al centre del mapa; un altre cop, el següent (Maj: l’anterior)",
       "lookHere": "Mirar al voltant sense moure't",
       "lookMode": "Activar / treure mirar al voltant",
       "lookBehind": "Mirar enrere",
