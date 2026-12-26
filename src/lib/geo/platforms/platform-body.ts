@@ -21,7 +21,7 @@ export const EDGE_M = 0.3
 /** The studs: from here to here, from the edge. */
 export const TACTILE_M: readonly [number, number] = [0.8, 1.1]
 const LIP_M = 0.24, RECESS_M = 0.34
-const FLOOR: Record<'tiles' | 'asphalt' | 'concrete', RGB> = { tiles: [0.30, 0.287, 0.262], asphalt: [0.105, 0.106, 0.108], concrete: [0.285, 0.278, 0.262] }
+const FLOOR: Record<'tiles' | 'asphalt' | 'concrete', RGB> = { tiles: [0.335, 0.318, 0.284], asphalt: [0.105, 0.106, 0.108], concrete: [0.285, 0.278, 0.262] }
 const KIND_OF = { tiles: KIND.tiles, asphalt: KIND.asphalt, concrete: KIND.concrete } as const
 const STONE: RGB = [0.43, 0.42, 0.395], YELLOW: RGB = [0.70, 0.46, 0.035], WALL: RGB = [0.27, 0.262, 0.245]
 /** Steelwork: what one station has is painted in one colour. */
@@ -309,7 +309,7 @@ export function drawOpen(p: PlatformStrip, out: PlatformSoup, fine: PlatformSoup
   }
 }
 
-const CONCRETE: RGB = [0.40, 0.392, 0.37]
+const CONCRETE: RGB = [0.46, 0.45, 0.42]
 /** Under a building over the tracks: its columns, a beam on each, and lamps that hang from it. */
 export function drawHall(p: PlatformStrip, out: PlatformSoup): void {
   for (const { from, to, clearM } of p.halls ?? []) {

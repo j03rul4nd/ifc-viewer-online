@@ -551,6 +551,7 @@ export function* raisedStationSteps(features: ReadonlyArray<OsmFeature>, opts: S
   const { raised: forms, grade, strips } = yield* raisedStationForms(features, opts, detailed)
   // Columns between the tracks under a building that stands over them.
   const piers = detailed ? piersUnder(features, L.toLocal).filter((p) => !L.excluded(p)).map((p) => { return { ...p, lo: L.groundM(p), hi: baseOf(L, p.under) + OVER_WIRE_M } }) : []
+  const ceilings = detailed ? features.filter((f) => f.style.overTracks && f.ring).map((f) => { const ring = f.ring!.map(L.toLocal); return { ring, holes: (f.holes ?? []).map((h) => h.map(L.toLocal)), z: baseOf(L, ring) + f.height.minHeightM } }).filter((c) => !c.ring.some((p) => L.excluded(p))) : []
   const fronts = detailed ? frontsOf(features, L.toLocal).filter((f) => !L.excluded(f)).map((f) => ({ ...f, z: L.groundM({ x: f.x + Math.cos(f.out) * 0.8, y: f.y + Math.sin(f.out) * 0.8 }) })) : []
   const roofs = detailed ? stationRoofs(features, L.toLocal, hashOf).filter((r) => !r.ring.some((p) => L.excluded(p))).map((r) => ({
     cells: r.cells, z: baseOf(L, r.ring) + r.f.height.heightM,
@@ -612,7 +613,7 @@ export function* raisedStationSteps(features: ReadonlyArray<OsmFeature>, opts: S
     group.add(panes)
   }
   for (const p of strips) { const mapped = stairs.get(p.id); if (mapped) p.stairs = stairsOn(p, mapped, L.toLocal) }
-  const platforms = yield* platformLayerSteps(strips, piers, fronts, roofs)
+  const platforms = yield* platformLayerSteps(strips, piers, fronts, roofs, ceilings)
   if (platforms) group.add(...platforms.objects)
   return { object: group, forms, triangles: (solids.pos.length + glass.pos.length) / 9 + (platforms?.triangles ?? 0), ranges }
 }

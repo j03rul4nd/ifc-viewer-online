@@ -70,6 +70,16 @@ export class PlatformSoup {
     x[m] = o; x[m + 1] = o + 1; x[m + 2] = o + 2; x[m + 3] = o; x[m + 4] = o + 2; x[m + 5] = o + 3
     this.m += 6
   }
+  /** A flat face with an outline of its own that looks down, as a ceiling does. */
+  ceiling(ring: ReadonlyArray<{ x: number; y: number }>, holes: ReadonlyArray<ReadonlyArray<{ x: number; y: number }>>, z: number, tone: RGB, kind: Kind, cover: number): void {
+    const v = (r: ReadonlyArray<{ x: number; y: number }>): THREE.Vector2[] => r.map((p) => new THREE.Vector2(p.x, p.y)), all = [...ring, ...holes.flat()]
+    let faces: number[][] = []
+    try { faces = THREE.ShapeUtils.triangulateShape(v(ring), holes.map(v)) } catch { return }
+    for (const f of faces) {
+      const [a, b, c] = f.map((i) => all[i]), turn = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) > 0, t = turn ? [a, c, b] : [a, b, c], q = t.map((p): P3 => [p.x, p.y, z])
+      this.quad(q[0], q[1], q[2], q[2], tone, kind, [[t[0].x, t[0].y], [t[1].x, t[1].y], [t[2].x, t[2].y], [t[2].x, t[2].y]], cover)
+    }
+  }
   geometry(): THREE.BufferGeometry {
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.BufferAttribute(this.p.slice(0, this.n * 3), 3))
@@ -140,7 +150,7 @@ const TONE = /* glsl */ `
     vec2 k = ( fract( ( in1 - 0.012 ) / 0.0555 ) - 0.5 ) * 0.0555;
     float stud = ( 1.0 - smoothstep( 0.0095, 0.0165, length( k ) ) ) * step( in1.y, 0.262 ) * step( 0.012, in1.x ) * step( in1.x, 0.289 );
     float bar = smoothstep( 0.266, 0.270, in1.y ) * ( 1.0 - smoothstep( 0.282, 0.286, in1.y ) ) * step( 0.012, in1.x ) * step( in1.x, 0.288 );
-    float top = max( stud, bar ), seen = 1.0 - smoothstep( 0.006, 0.03, pPix );
+    float top = max( stud, bar ), seen = 1.0 - smoothstep( 0.012, 0.045, pPix );
     diffuseColor.rgb *= ( 0.93 + 0.14 * pHash( id ) ) * ( 1.0 - 0.4 * j ) * mix( 1.0, 0.9 + 0.2 * top, seen );
     // Feet and dirt take the colour off between the studs.
     diffuseColor.rgb *= 1.0 - 0.2 * seen * ( 1.0 - top ) * pNoise( pAt * 5.0 );
@@ -192,7 +202,7 @@ const LIGHT = /* glsl */ `
     // Under the lamps, a row of them to every bay.
     float bay = mod( vLook.y, ${BAY_M.toFixed(1)} ) - ${(BAY_M / 2).toFixed(1)};
     float pool = pKind == 0 || pKind >= 11 ? 0.9 : 0.72 + 0.36 * exp( -bay * bay / 3.4 );
-    float faces = 0.62 + 0.38 * vUpN, level = mix( 0.17, 0.95, uWindowGlow );
+    float faces = 0.62 + 0.38 * vUpN, level = mix( 0.34, 0.95, uWindowGlow );
     // From below the sheets get what the floor throws back.
     if ( pKind == 5 ) { faces = 0.75; pool = 0.9; }
     totalEmissiveRadiance += pLit + diffuseColor.rgb * vec3( 1.0, 0.945, 0.85 ) * pCover * level * pool * faces;
@@ -203,7 +213,7 @@ const LIGHT = /* glsl */ `
 export function platformMaterial(copies = false): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0, ...(copies ? { transparent: true } : {}) })
   m.name = copies ? 'osm-platform-things' : 'osm-platform'
-  m.customProgramCacheKey = () => `${m.name}-3`
+  m.customProgramCacheKey = () => `${m.name}-4`
   m.onBeforeCompile = (s) => {
     s.uniforms.uWindowGlow = FACADE_LOOK.uWindowGlow
     s.vertexShader = s.vertexShader
@@ -221,7 +231,7 @@ export function platformMaterial(copies = false): THREE.MeshStandardMaterial {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${LIGHT}`)
       // What the roof keeps off: the sky, not the sun, which has its shadows.
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-        reflectedLight.indirectDiffuse *= 1.0 - 0.5 * pCover; reflectedLight.indirectSpecular *= 1.0 - 0.65 * pCover;`)
+        reflectedLight.indirectDiffuse *= 1.0 - 0.42 * pCover; reflectedLight.indirectSpecular *= 1.0 - 0.65 * pCover;`)
   }
   return m
 }
