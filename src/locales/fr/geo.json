@@ -957,7 +957,36 @@
     "winter": "Sol d'hiver",
     "illustrative": "Illustratif, ce n'est pas l'enneigement actuel.",
     "overlay": "Remplir les pistes avec la couleur de leur difficulté",
-    "hint": "Les pistes et les remontées viennent d'OpenStreetMap. Quand la largeur d'une piste n'est pas cartographiée, on dessine celle qui est typique de sa difficulté. La hauteur des pylônes, la flèche du câble, la forme des gares, les balises et les filets sont des estimations. La neige suit l'altitude, la pente et l'orientation : ce n'est pas un bulletin d'enneigement."
+    "hint": "Les pistes et les remontées viennent d'OpenStreetMap. Quand la largeur d'une piste n'est pas cartographiée, on dessine celle qui est typique de sa difficulté. La hauteur des pylônes, la flèche du câble, la forme des gares, les balises, les filets et les canons à neige sont des estimations. La neige suit l'altitude, la pente et l'orientation : ce n'est pas un bulletin d'enneigement.",
+    "states": {
+      "chip": "Remontées et pistes : journée simulée",
+      "chipLive": "Remontées et pistes : {{name}}",
+      "clock": "{{time}} · {{open}} remontées sur {{all}} en marche",
+      "wind": "Vent : {{n}} remontées à l’arrêt",
+      "none": "Pas de réponse : rien n’est connu pour l’instant",
+      "at": "Réponse de {{time}}",
+      "choice": "Ce que font les remontées et les pistes",
+      "off": "Selon la carte",
+      "simulated": "Journée simulée",
+      "hint": "Une journée à la station en 24 secondes : ouverture, arrêt à cause du vent, fermeture. Elle est inventée et la carte le dit. Une vraie source de même forme (remontées et pistes avec identifiant, nom et état) peut prendre sa place dans le jumeau. Ce que personne ne signale apparaît comme inconnu.",
+      "state": "Maintenant",
+      "basisSim": "simulé",
+      "basisFeed": "signalé à {{time}}",
+      "lift": {
+        "open": "En marche",
+        "closed": "À l’arrêt : fermée",
+        "hold": "À l’arrêt : en attente",
+        "scheduled": "À l’arrêt : ouvre plus tard",
+        "unknown": "Inconnu"
+      },
+      "run": {
+        "open": "Ouverte",
+        "closed": "Fermée",
+        "hold": "Fermée pour le moment",
+        "scheduled": "Ouvre plus tard",
+        "unknown": "Inconnu"
+      }
+    }
   },
   "object": {
     "card": "Objet de la carte",
@@ -1179,7 +1208,9 @@
       "pavilion": "Pavillon",
       "gallery": "Galerie couverte",
       "torii": "Torii",
-      "stoneLantern": "Lanterne de pierre"
+      "stoneLantern": "Lanterne de pierre",
+      "skiLift": "Remontée mécanique",
+      "piste": "Piste de ski"
     }
   },
   "under": {

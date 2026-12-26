@@ -110,7 +110,7 @@ export default function GeoPanel({ viewerApiRef, panel = true }: GeoPanelProps) 
 
   return (
     <GeoControllerProvider value={ctl}>
-      <MapOverlays />
+      <MapOverlays viewerApiRef={viewerApiRef} />
       <MapObjectCard viewerApiRef={viewerApiRef} canEdit={panel} />
 
       <ViewportPanel

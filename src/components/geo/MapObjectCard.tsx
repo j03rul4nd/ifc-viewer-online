@@ -6,7 +6,7 @@
 // A small card over the canvas: beside the view on a desk, a low sheet on a
 // phone, so that what was pressed stays in sight under it.
 
-import React, { useEffect, useId, useRef, useState } from 'react'
+import React, { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGeoStore } from '../../stores/geoStore'
 import { useMapObjectStore } from '../../stores/mapObjectStore'
@@ -17,6 +17,8 @@ import type { ViewerAPI } from '../../lib/viewer'
 import { shareOrDownload } from '../../lib/share-file'
 import { frameSelected } from './map-object-frame'
 import { IconClose } from './icons'
+
+const SkiStateRow = lazy(() => import('./SkiOnMap').then((m) => ({ default: m.SkiStateRow })))
 
 type Viewer = React.RefObject<ViewerAPI | null>
 /** Metres around the selection the export offers; 0 is everything in memory. */
@@ -158,6 +160,7 @@ export function MapObjectBody({ selection, viewerApiRef, canEdit, onClose }: {
       </header>
 
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-1.5">
+        {(info.type === 'skiLift' || info.type === 'piste') && <Suspense fallback={null}><SkiStateRow id={info.id} type={info.type} /></Suspense>}
         <dl className={FACTS}>
           {info.facts.map((f) => <FactRow key={f.key} label={factOf(f)} value={formatFact(f, lang)} basis={basisOf(f)} rough={isEstimate(f.basis)} />)}
           {drawn && <FactRow label={drawn.label} value={drawn.value} basis={drawn.basis} rough />}

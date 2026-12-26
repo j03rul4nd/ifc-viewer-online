@@ -51,6 +51,7 @@ import {
   BUILDING_FINISHES, DEFAULT_LOOK_TUNING, LIGHT_PRESETS, LOOK_HEMISPHERE, clampLookTuning, easeInOut, keyColorFor, keyIntensityFor, groundShade, lerpHex, lerpLightPreset, paintedTint, resolveLook,
   tunedLight, type LightPreset, type LookTuning, type MapLook,
 } from './map-look'
+import type { SimLift, SkiStates, SkiThing } from '../ski/ski-states'
 import { buildVehicleLayer } from './props-scene'
 import type { TrainLayer } from '../trains/train-layer'
 import type { SceneRails } from '../scene-doc/scene-rails'
@@ -197,6 +198,7 @@ import { buildCurrentParticles, setLiveCurrent } from './current-particles'
 import { buildBeachEdgeLayer, pavedNearFor, seaBeaches } from './beach-edge'
 import { carveGround, planBeachWalls } from './beach-carve'
 import { carvePonds, pondLevelM, ringTester } from './pond-carve'
+import { riverBanks } from './river-bank'
 import { fetchMarine, marineAt, type MarineNow } from './marine-feed'
 import {
   applyMode as applySubsurfaceMode, assessBurial, buildPitWalls, cutPlanes, cutRect, maxPolarFor,
@@ -832,6 +834,12 @@ export interface GeoSystemAPI {
   setWinterGround(on: boolean | null): void
   /** 0..1: fill the pistes with the colour of their grade, over the thin edge they always have. */
   setPisteOverlay(share: number): void
+  /** The lifts and pistes on the map: names and ids, for whoever has their states (lib/ski/ski-states). */
+  getSkiThings(): { lifts: SimLift[]; pistes: SkiThing[] }
+  /** What each of them is doing: seen in the motion, on signs over them and on the runs. Null = as mapped. */
+  setSkiStates(states: SkiStates | null): void
+  /** Drive wheels found in the user's models, scene points: the rope of the lift that ends there goes onto them. */
+  setLiftWheels(wheels: ReadonlyArray<{ x: number; y: number; z: number }>): void
   /** Scene build progress and results, for the panel. Null to clear. */
   setSceneReportCallback(cb: ((report: SceneReport) => void) | null): void
   /** The frame watch — one verdict per second while the map is on. */
@@ -1917,14 +1925,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
   /** Pressing things of the map (map-object-system); made when first asked for. */
   let mapObjects: MapObjects | null = null
+  let skiStated = false
   let objectSceneNow: { of: unknown[]; scene: ObjectScene } | null = null
   function objectScene(): ObjectScene | null {
     if (!lastPrelude || !lastLayerOpts || !placement || !geoRoot) return null
-    const of = [lastPrelude.features, seededTreePoints, lastLayerOpts, lastLayerOpts.vertical]
+    // Lifts and runs can be pressed where something is known of them.
+    const ski = skiStated ? skiLayer.features() : null
+    const of = [lastPrelude.features, seededTreePoints, lastLayerOpts, lastLayerOpts.vertical, ski]
     if (!objectSceneNow || of.some((x, i) => x !== objectSceneNow!.of[i])) {
       const { features, sources } = sceneProvenance()
       objectSceneNow = { of, scene: {
-        key: of, features, sources, frame: groundFrameFor(lastLayerOpts), profiles: lastLayerOpts.vertical ?? null,
+        key: of, features: ski ? [...features, ...ski] : features, sources, frame: groundFrameFor(lastLayerOpts), profiles: lastLayerOpts.vertical ?? null,
         at: { lat: placement.lat, lon: placement.lon },
       } }
     }
@@ -2753,7 +2764,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         root: () => geoRoot,
         read: objectScene,
         buildingRoots: () => [buildingsMesh, geoRoot?.getObjectByName('osm-raised-station') ?? null].filter((o): o is THREE.Object3D => !!o?.visible),
-        shown: (f) => layerStats.get(f.kind)?.status === 'ok',
+        shown: (f) => 'skiLift' in f.style || 'piste' in f.style || layerStats.get(f.kind)?.status === 'ok',
         under: () => subsurfaceMode !== 'surface',
         models: () => ctx.getModelVolumes?.() ?? [],
       })
@@ -2843,6 +2854,18 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     setPisteOverlay(share) { skiLayer.setOverlay(share) },
+
+    getSkiThings() { return skiLayer.things() },
+    setSkiStates(states) {
+      skiStated = states !== null
+      skiLayer.setStates(states)
+    },
+    setLiftWheels(wheels) {
+      if (!geoRoot || !osmFeatures) return
+      geoRoot.updateWorldMatrix(true, false)
+      const at = wheels.map((w) => { const p = geoRoot!.worldToLocal(new THREE.Vector3(w.x, w.y, w.z)); return { nx: p.x, ny: p.y, up: p.z } })
+      if (skiLayer.setWheels(at)) void requestRebuild()
+    },
 
     setBudgetOverride(lifted) {
       if (lifted === budgetLifted) return
@@ -4704,7 +4727,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * it keeps the full rate. Anything else shows within QUIET_REDRAW_MS.
    */
   function redrawEveryMs(): number {
-    if (trains?.moving() || underView?.busy()) return 0
+    if (skiLayer.riding || trains?.moving() || underView?.busy()) return 0
     if (!engine || engine.isChanging() || cityLod?.changing() || terrain?.detailChanging() || skiLayer.planting || lookAnim || sunCascade?.pending) return 0
     if (!animatedLayers.some((o) => o.visible)) return QUIET_REDRAW_MS
     return eyeHeightM < NEAR_MOTION_M ? 0 : AMBIENT_REDRAW_MS
@@ -6290,9 +6313,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const sunkRoads = yield* sceneRoadContextSteps(features, mToN, measured, bareEarth)
     // And the banks of a moat, at the level of the streets on them.
     const moat = moatBanks(features, measured, mToN)
-    const raised = (nx: number, ny: number, h: number): number => { const r = sunkRoads?.fill ? h + raisedM(sunkRoads, nx, ny) : h; return moat ? moat(nx, ny, r) : r }
-    const filled = sunkRoads?.fill || moat ? (nx: number, ny: number): number => raised(nx, ny, measured(nx, ny)) : measured
-    const shore = yield* shoreCarveFor(t, filled, features, mToN)
+    const flowing = riverLevelsFor(t, measured, features, anchorLat)
+    // In the mountains, the ground beside a river comes up as a bank and not as a wall (river-bank).
+    const sides = isMontane(anchorLat, t.anchorElevation) ? riverBanksFor(flowing, features, mToN) : null
+    const raised = (nx: number, ny: number, h: number): number => { const r = sunkRoads?.fill ? h + raisedM(sunkRoads, nx, ny) : h, m = moat ? moat(nx, ny, r) : r; return sides ? sides(nx, ny, m) : m }
+    const filled = sunkRoads?.fill || moat || sides ? (nx: number, ny: number): number => raised(nx, ny, measured(nx, ny)) : measured
+    const shore = yield* shoreCarveFor(t, filled, features, mToN, flowing)
     const streets = yield* streetGradingFor(
       shore ? (nx, ny) => shore(nx, ny, filled(nx, ny)) : filled,
       features, mToN, t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M, sunkRoads,
@@ -6301,7 +6327,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const step = t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M
     const held = wallGround(features, filled, anchorLat, placement?.lon ?? 0, step)
     const works = infraGround(features, measured, anchorLat, placement?.lon ?? 0, step)
-    const next = !shore && !streets && !sunkRoads?.fill && !moat && !works && !held ? null : (nx: number, ny: number, h: number): number => {
+    const next = !shore && !streets && !sunkRoads?.fill && !moat && !sides && !works && !held ? null : (nx: number, ny: number, h: number): number => {
       const bare = raised(nx, ny, h)
       // The streets last: a wall never tilts the asphalt at its foot.
       const whole = held ? held(nx, ny, bare) : bare
@@ -6432,9 +6458,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    */
   function* shoreCarveFor(
     t: TerrainPatch, measured: (nx: number, ny: number) => number,
-    features: ReadonlyArray<OsmFeature>, mToN: number,
+    features: ReadonlyArray<OsmFeature>, mToN: number, flowing: ReturnType<typeof riverLevelsFor>,
   ): Steps<((nx: number, ny: number, h: number) => number) | null> {
-    const pondsAlone = pondCarveFor(measured, features, mToN)
+    const pondsAlone = pondCarveFor(measured, features, mToN, flowing)
     // Beaches on their slope, quays over the water (beach-shore): before the walls are looked for.
     const survey = createGroundFrame({ anchorLat: placement!.lat, anchorElevationM: t.anchorElevation, sampleGroundM: measured })
     const coast = yield* shoreGroundFor(features, mToN, latLonToNormalized(placement!.lat, placement!.lon), seaDatumM(features, survey))
@@ -6462,10 +6488,29 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }
   }
 
+  /** The surface of the rivers mapped as areas, as they are drawn (osm-scene), by feature id. */
+  function riverLevelsFor(t: TerrainPatch, measured: (nx: number, ny: number) => number, features: ReadonlyArray<OsmFeature>, anchorLat: number): Map<string, (nx: number, ny: number) => number> {
+    return riverSurfacesFor(features, createGroundFrame({
+      anchorLat, anchorElevationM: t.anchorElevation, sampleGroundM: measured,
+      sampleSurveyM: typeof t.sampleSurveyM === 'function' ? (nx, ny) => t.sampleSurveyM(nx, ny) : null,
+    }))
+  }
+
+  function riverBanksFor(flowing: ReturnType<typeof riverLevelsFor>, features: ReadonlyArray<OsmFeature>, mToN: number): ((nx: number, ny: number, h: number) => number) | null {
+    const rivers = features.filter((f) => f.style.waterRegime === 'flowing' && !!f.ring && flowing.has(f.id))
+    if (rivers.length === 0) return null
+    const o = latLonToNormalized(rivers[0].ring![0].lat, rivers[0].ring![0].lon)
+    const banks = riverBanks(rivers.map((f) => ({
+      ring: f.ring!.map((q) => { const n = latLonToNormalized(q.lat, q.lon); return { x: (n.nx - o.nx) / mToN, y: (n.ny - o.ny) / mToN } }),
+      levelAt: (x, y) => flowing.get(f.id)!(o.nx + x * mToN, o.ny + y * mToN),
+    })))
+    return banks && ((nx, ny, h) => banks((nx - o.nx) / mToN, (ny - o.ny) / mToN, h))
+  }
+
   /** The bed of every inland pond, held under its water (pond-carve). Null when there is none. */
   function pondCarveFor(
     measured: (nx: number, ny: number) => number,
-    features: ReadonlyArray<OsmFeature>, mToN: number,
+    features: ReadonlyArray<OsmFeature>, mToN: number, flowing: ReturnType<typeof riverLevelsFor>,
   ): ((nx: number, ny: number, h: number) => number) | null {
     const ponds = features.filter((f) => f.kind === 'water' && f.ring && f.ring.length >= 3
       && !f.isSea && !f.waterCourse && !f.waterJoin)
@@ -6478,7 +6523,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const rings = ponds.map((f) => f.ring!.map(local))
     const islands = ponds.map((f) => (f.holes ?? []).filter((h) => h.length >= 3).map((h) => h.map(local)))
     const groundM = (x: number, y: number) => measured(o.nx + x * mToN, o.ny + y * mToN)
-    const carve = carvePonds(rings, rings.map((r) => pondLevelM(r, groundM)), islands)
+    // A river with a fall has its bed under it all the way: at the level of its lowest reach it was a canyon upstream.
+    const carve = carvePonds(rings, rings.map((r, i) => {
+      const at = flowing.get(ponds[i].id)
+      return at ? (x: number, y: number) => at(o.nx + x * mToN, o.ny + y * mToN) : pondLevelM(r, groundM)
+    }), islands)
     return (nx, ny, h) => carve((nx - o.nx) / mToN, (ny - o.ny) / mToN, h)
   }
 

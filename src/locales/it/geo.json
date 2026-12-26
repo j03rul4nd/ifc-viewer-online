@@ -957,7 +957,36 @@
     "winter": "Suolo invernale",
     "illustrative": "Illustrativo, non è la neve attuale.",
     "overlay": "Riempire le piste con il colore della difficoltà",
-    "hint": "Le piste e gli impianti provengono da OpenStreetMap. Se la larghezza di una pista non è mappata, si disegna quella tipica della sua difficoltà. L'altezza dei piloni, la curva della fune, la forma delle stazioni, le paline e le reti sono stime. La neve segue quota, pendenza ed esposizione: non è un bollettino della neve."
+    "hint": "Le piste e gli impianti provengono da OpenStreetMap. Se la larghezza di una pista non è mappata, si disegna quella tipica della sua difficoltà. L'altezza dei piloni, la curva della fune, la forma delle stazioni, le paline, le reti e i cannoni da neve sono stime. La neve segue quota, pendenza ed esposizione: non è un bollettino della neve.",
+    "states": {
+      "chip": "Impianti e piste: giornata simulata",
+      "chipLive": "Impianti e piste: {{name}}",
+      "clock": "{{time}} · {{open}} impianti su {{all}} in funzione",
+      "wind": "Vento: {{n}} impianti fermi",
+      "none": "Nessuna risposta: ora non si sa nulla",
+      "at": "Risposta delle {{time}}",
+      "choice": "Che cosa fanno impianti e piste",
+      "off": "Come da mappa",
+      "simulated": "Giornata simulata",
+      "hint": "Una giornata nel comprensorio in 24 secondi: apertura, fermo per vento, chiusura. È inventata e la mappa lo dice. Una fonte reale della stessa forma (impianti e piste con id, nome e stato) può prenderne il posto nel gemello. Ciò che nessuno comunica appare come sconosciuto.",
+      "state": "Ora",
+      "basisSim": "simulato",
+      "basisFeed": "comunicato alle {{time}}",
+      "lift": {
+        "open": "In funzione",
+        "closed": "Fermo: chiuso",
+        "hold": "Fermo: in attesa",
+        "scheduled": "Fermo: apre più tardi",
+        "unknown": "Sconosciuto"
+      },
+      "run": {
+        "open": "Aperta",
+        "closed": "Chiusa",
+        "hold": "Chiusa per ora",
+        "scheduled": "Apre più tardi",
+        "unknown": "Sconosciuto"
+      }
+    }
   },
   "object": {
     "card": "Oggetto della mappa",
@@ -1179,7 +1208,9 @@
       "pavilion": "Padiglione",
       "gallery": "Galleria coperta",
       "torii": "Torii",
-      "stoneLantern": "Lanterna di pietra"
+      "stoneLantern": "Lanterna di pietra",
+      "skiLift": "Impianto di risalita",
+      "piste": "Pista da sci"
     }
   },
   "under": {

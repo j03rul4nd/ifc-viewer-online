@@ -957,7 +957,36 @@
     "winter": "Winter ground",
     "illustrative": "Illustrative, not the current snow.",
     "overlay": "Fill pistes with their grade colour",
-    "hint": "Pistes and lifts come from OpenStreetMap. Where a piste has no mapped width, a typical one for its grade is drawn. Pylon heights, cable sag, station shapes, marker poles and nets are estimates. The snow follows altitude, slope and aspect: it is not a snow report."
+    "hint": "Pistes and lifts come from OpenStreetMap. Where a piste has no mapped width, a typical one for its grade is drawn. Pylon heights, cable sag, station shapes, marker poles, nets and snow guns are estimates. The snow follows altitude, slope and aspect: it is not a snow report.",
+    "states": {
+      "chip": "Lifts and pistes: simulated day",
+      "chipLive": "Lifts and pistes: {{name}}",
+      "clock": "{{time}} · {{open}} of {{all}} lifts running",
+      "wind": "Wind: {{n}} lifts on hold",
+      "none": "No answer: nothing is known now",
+      "at": "Answer of {{time}}",
+      "choice": "What lifts and pistes are doing",
+      "off": "As mapped",
+      "simulated": "Simulated day",
+      "hint": "A day at the resort in 24 seconds: opening, a stop because of wind, closing. It is invented and says so on the map. A real source of the same shape (lifts and runs with id, name and status) can take its place in the twin. What nobody reports is shown as unknown.",
+      "state": "Now",
+      "basisSim": "simulated",
+      "basisFeed": "reported at {{time}}",
+      "lift": {
+        "open": "Running",
+        "closed": "Stopped: closed",
+        "hold": "Stopped: on hold",
+        "scheduled": "Stopped: opens later",
+        "unknown": "Unknown"
+      },
+      "run": {
+        "open": "Open",
+        "closed": "Closed",
+        "hold": "Closed for now",
+        "scheduled": "Opens later",
+        "unknown": "Unknown"
+      }
+    }
   },
   "object": {
     "card": "Object on the map",
@@ -1179,7 +1208,9 @@
       "pavilion": "Pavilion",
       "gallery": "Covered gallery",
       "torii": "Torii",
-      "stoneLantern": "Stone lantern"
+      "stoneLantern": "Stone lantern",
+      "skiLift": "Ski lift",
+      "piste": "Piste"
     }
   },
   "under": {

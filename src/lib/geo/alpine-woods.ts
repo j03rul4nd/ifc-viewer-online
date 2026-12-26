@@ -197,7 +197,7 @@ export function createWoods(o: WoodsInput): Woods | null {
           birches.push({ x: tx, y: g, z: tz, heightM: (12.5 - 7 * high) * age, u })
           continue
         }
-        trees.push({ lon: tx, lat: tz, species: o.birchAt || high > 0.25 || u < 0.75 ? 'uncinata' : 'sylvestris', heightM: (16 - 7 * high) * age, u })
+        trees.push({ lon: tx, lat: tz, species: o.birchAt || high > 0.25 || u < 0.94 ? 'uncinata' : 'sylvestris', heightM: (16 - 7 * high) * age, u })
       }
     }
     yield
@@ -237,7 +237,7 @@ export function firBoughs(whorls = 9, boughs = 7): THREE.BufferGeometry {
   const pos: number[] = [], nor: number[] = []
   const tri = (a: number[], b: number[], c: number[], n: number[][]): void => { pos.push(...a, ...b, ...c); for (const v of n) { const l = Math.hypot(v[0], v[1], v[2]) || 1; nor.push(v[0] / l, v[1] / l, v[2] / l) } }
   for (let w = 0; w < whorls; w++) {
-    const t = w / whorls, y = 0.06 + t * 0.86, r = Math.pow(1 - t, 0.85) * (0.93 + 0.07 * ((w * 7) % 3)), droop = 0.10 * (1 - t) + 0.02
+    const t = w / whorls, y = 0.06 + t * 0.90, r = Math.pow(1 - t * 0.94, 0.80) * (0.93 + 0.07 * ((w * 7) % 3)), droop = 0.10 * (1 - t) + 0.02
     for (let b = 0; b < boughs; b++) {
       const a = ((b + (w % 2) * 0.5 + 0.23 * Math.sin(w * 5 + b * 3)) / boughs) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a)
       const len = r * (0.86 + 0.14 * Math.sin(b * 12.9 + w * 4.1)), half = len * 0.36
@@ -249,7 +249,7 @@ export function firBoughs(whorls = 9, boughs = 7): THREE.BufferGeometry {
   }
   for (let k = 0; k < 6; k++) {
     const a = (k / 6) * Math.PI * 2, b = ((k + 1) / 6) * Math.PI * 2, R = 0.30
-    tri([Math.cos(a) * R, 0.04, Math.sin(a) * R], [0, 1, 0], [Math.cos(b) * R, 0.04, Math.sin(b) * R], [[Math.cos(a), 0.25, Math.sin(a)], [0, 1, 0], [Math.cos(b), 0.25, Math.sin(b)]])
+    tri([Math.cos(a) * R, 0.04, Math.sin(a) * R], [0, 0.97, 0], [Math.cos(b) * R, 0.04, Math.sin(b) * R], [[Math.cos(a), 0.25, Math.sin(a)], [0, 1, 0], [Math.cos(b), 0.25, Math.sin(b)]])
   }
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))

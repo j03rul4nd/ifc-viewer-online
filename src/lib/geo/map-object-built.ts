@@ -58,11 +58,14 @@ const RIDE: Record<string, { type: string; h: number; r: number; line?: boolean 
   wheel: { type: 'bigWheel', h: 42, r: 20 }, carousel: { type: 'carousel', h: 6, r: 6 }, drop: { type: 'dropTower', h: 30, r: 4 }, swing: { type: 'swingRide', h: 11, r: 8 }, ship: { type: 'swingingShip', h: 10, r: 8 },
   bumper: { type: 'bumperCars', h: 5, r: 8 }, round: { type: 'fairgroundRide', h: 5, r: 6 },
 }
-export const BUILT_TYPES: readonly string[] = [...new Set(Object.values(TYPE)), 'busStop', 'busPlatform', ...Object.values(RIDE).map((r) => r.type)]
+export const BUILT_TYPES: readonly string[] = [...new Set(Object.values(TYPE)), 'busStop', 'busPlatform', 'skiLift', 'piste', ...Object.values(RIDE).map((r) => r.type)]
 
 export function builtThing(f: OsmFeature): BuiltThing | null {
   if (f.kind !== 'furniture') return null
-  const s = f.style as unknown as { furniture?: string; busStop?: unknown; busIsland?: unknown; infra?: InfraLike }
+  const s = f.style as unknown as { furniture?: string; busStop?: unknown; busIsland?: unknown; infra?: InfraLike; skiLift?: boolean; piste?: { widthM: number; area: boolean } }
+  // A lift is pressed by its ropes and vehicles, a run by its snow (ski-context-layer `features`).
+  if (s.skiLift) return { type: 'skiLift', form: 'line', h: 14, low: 2, r: 4, tagged: false }
+  if (s.piste) return { type: 'piste', form: s.piste.area ? 'area' : 'line', h: 0.8, low: -0.5, r: Math.max(6, (s.piste.widthM || 24) / 2), tagged: false }
   if (s.busStop) return { type: 'busStop', form: f.point ? 'post' : 'area', h: 3, low: 0, r: 2, tagged: false }
   if (s.busIsland) return { type: 'busPlatform', form: f.point ? 'post' : 'area', h: 0.3, low: 0, r: 2, tagged: false }
   const i = s.infra, ride = i?.ride && RIDE[i.ride.form]

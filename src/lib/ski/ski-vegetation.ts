@@ -465,7 +465,7 @@ const SPECIES_SHAPE: Record<Species, { trunk: number; crownR: number; tint: [num
   // Scots pine: long bare reddish trunk, crown in the upper third.
   sylvestris: { trunk: 0.45, crownR: 0.22, tint: [0.95, 1.0, 0.92] },
   // Mountain pine: dense narrow crown nearly to the ground.
-  uncinata: { trunk: 0.14, crownR: 0.2, tint: [0.85, 0.95, 0.9] },
+  uncinata: { trunk: 0.10, crownR: 0.175, tint: [0.85, 0.95, 0.9] },
   // Krummholz: low, wide, wind-shaped.
   krummholz: { trunk: 0.05, crownR: 0.6, tint: [0.9, 0.95, 0.92] },
 }

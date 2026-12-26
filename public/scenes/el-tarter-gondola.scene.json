@@ -1,0 +1,198 @@
+{
+  "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+  "format": "ifc-viewer-scene",
+  "v": 1,
+  "meta": {
+    "title": "El Tarter — a ski base on the 3D map, with a gondola station of our own (demo)",
+    "description": "A demo IFC 4.3 gondola station standing where the mapped lift TC10 Tarter starts, on the 3D map of its slope. The mapped rope runs onto the model's drive wheel, cabins leave the hall, and a simulated day opens lifts and pistes, holds some for wind and closes them: seen in the motion, on signs, on the runs and on the station's own lamps.",
+    "license": "CC BY 4.0 (this scene document). Lifts, pistes and buildings: © OpenStreetMap contributors (ODbL).",
+    "tags": [
+      "ski",
+      "andorra",
+      "gondola",
+      "IFC 4.3",
+      "digital twin",
+      "simulated",
+      "demo"
+    ],
+    "place": {
+      "name": "El Tarter, Canillo (Andorra)",
+      "lat": 42.57851,
+      "lon": 1.646087
+    },
+    "createdAt": "2026-12-25T00:00:00Z",
+    "notes": [
+      "The states of lifts and pistes are SIMULATED: a day in 24 seconds. They are not the resort's and never were.",
+      "The station is invented, with typical dimensions. It is not the one that stands there and was not made from its drawings.",
+      "Where the lift starts, its direction, name and cabin size come from OpenStreetMap; tower heights, sag and snow are estimates of the map."
+    ]
+  },
+  "models": [
+    {
+      "url": "/models/ski/base-station-demo.ifc",
+      "name": "base-station-demo.ifc"
+    }
+  ],
+  "twin": {
+    "sources": [
+      {
+        "id": "map-ski-lifts",
+        "name": "Lifts and pistes (simulated day)",
+        "url": "sim:ski-day",
+        "intervalS": 5,
+        "enabled": true,
+        "mapping": {
+          "listPath": "lifts",
+          "idField": "id",
+          "timeField": "updatedAt"
+        }
+      },
+      {
+        "id": "map-ski-runs",
+        "name": "Lifts and pistes (simulated day)",
+        "url": "sim:ski-day",
+        "intervalS": 5,
+        "enabled": true,
+        "mapping": {
+          "listPath": "runs",
+          "idField": "id",
+          "timeField": "updatedAt"
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "id": "station-lamps",
+        "name": "State of lift TC10 Tarter — lamps of the station",
+        "names": {
+          "es": "Estado del telecabina TC10 Tarter — luces de la estación",
+          "ca": "Estat del telecabina TC10 Tarter — llums de l’estació",
+          "de": "Status der Gondelbahn TC10 Tarter — Lampen der Station",
+          "fr": "État de la télécabine TC10 Tarter — lampes de la gare",
+          "it": "Stato della cabinovia TC10 Tarter — luci della stazione",
+          "pt": "Estado da telecabina TC10 Tarter — luzes da estação",
+          "ja": "ゴンドラ TC10 Tarter の状態 — 駅舎のランプ",
+          "zh": "TC10 Tarter 缆车状态 — 车站指示灯",
+          "th": "สถานะกระเช้า TC10 Tarter — ไฟของสถานี"
+        },
+        "sourceId": "map-ski-lifts",
+        "deviceId": "w52110420",
+        "targets": [],
+        "query": {
+          "classes": [
+            "IfcSignal"
+          ],
+          "storey": "",
+          "nameContains": ""
+        },
+        "rules": [
+          {
+            "id": "running",
+            "name": "Running",
+            "names": {
+              "es": "En marcha",
+              "ca": "En marxa",
+              "de": "In Betrieb",
+              "fr": "En marche",
+              "it": "In funzione",
+              "pt": "Em marcha",
+              "ja": "運転中",
+              "zh": "运行中",
+              "th": "กำลังทำงาน"
+            },
+            "match": "all",
+            "filters": [
+              {
+                "field": "status",
+                "op": "eq",
+                "value": "open"
+              }
+            ],
+            "effect": {
+              "color": "#35c26a",
+              "opacity": 1,
+              "hide": false
+            }
+          },
+          {
+            "id": "held",
+            "name": "On hold",
+            "names": {
+              "es": "En espera",
+              "ca": "En espera",
+              "de": "Angehalten",
+              "fr": "En attente",
+              "it": "In attesa",
+              "pt": "Em espera",
+              "ja": "一時停止中",
+              "zh": "暂停中",
+              "th": "รอชั่วคราว"
+            },
+            "match": "all",
+            "filters": [
+              {
+                "field": "status",
+                "op": "eq",
+                "value": "hold"
+              }
+            ],
+            "effect": {
+              "color": "#ffb020",
+              "opacity": 1,
+              "hide": false
+            }
+          },
+          {
+            "id": "closed",
+            "name": "Closed",
+            "names": {
+              "es": "Cerrado",
+              "ca": "Tancat",
+              "de": "Geschlossen",
+              "fr": "Fermée",
+              "it": "Chiuso",
+              "pt": "Fechado",
+              "ja": "営業終了",
+              "zh": "已关闭",
+              "th": "ปิดแล้ว"
+            },
+            "match": "all",
+            "filters": [
+              {
+                "field": "status",
+                "op": "eq",
+                "value": "closed"
+              }
+            ],
+            "effect": {
+              "color": "#e0392b",
+              "opacity": 1,
+              "hide": false
+            }
+          }
+        ],
+        "staleColor": "#8a9097",
+        "staleAfterS": 900,
+        "label": null,
+        "media": null
+      }
+    ]
+  },
+  "view": {
+    "map": "terrain,buildings",
+    "finish": "file",
+    "solar": "2026-02-14T11:30",
+    "camera": {
+      "position": [
+        -46,
+        12,
+        36
+      ],
+      "target": [
+        2,
+        5,
+        3
+      ]
+    }
+  }
+}

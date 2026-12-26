@@ -12,6 +12,7 @@ import type { ContextHover, GeoSystemAPI } from '../../lib/geo/geo-system'
 import { useGeoCtl } from './useGeoController'
 import { MapAttribution } from './MapAttribution'
 import { useMapObjectStore } from '../../stores/mapObjectStore'
+import type { ViewerAPI } from '../../lib/viewer'
 import { useTwinDeviceStore } from '../../stores/twinDeviceStore'
 import { GoUnder } from './GoUnder'
 import { trainModeOf } from '../../lib/trains/train-feed'
@@ -20,13 +21,16 @@ const InteriorLight = lazy(() => import('./InteriorLight'))
 const MovingTrains = lazy(() => import('./MovingTrains'))
 const UndergroundView = lazy(() => import('./UndergroundView'))
 
-export function MapOverlays() {
+const SkiOnMap = lazy(() => import('./SkiOnMap'))
+
+export function MapOverlays({ viewerApiRef }: { viewerApiRef: React.RefObject<ViewerAPI | null> }) {
   const mapMode = useGeoStore((s) => s.mapMode)
   const attributions = useGeoStore((s) => s.attributions)
   const hover = useContextHover(mapMode === 'on')
   // What is selected has its card: naming it again beside the pointer covers what is being looked at.
   const pressed = useMapObjectStore((s) => (s.selection ?? s.hidden)?.info.name)
 
+  const ski = useGeoStore((s) => !!s.sceneReport?.ski)
   const trains = useTwinDeviceStore((s) => trainModeOf(s.sources) !== 'off')
 
   const under = useGeoStore((s) => s.subsurfaceMode === 'under')
@@ -35,6 +39,7 @@ export function MapOverlays() {
   if (mapMode !== 'on') return null
   return (
     <>
+      {ski && <Suspense fallback={null}><SkiOnMap viewerApiRef={viewerApiRef} /></Suspense>}
       {trains && <Suspense fallback={null}><MovingTrains /></Suspense>}
       <GoUnder />
       {under && <Suspense fallback={null}><UndergroundView /></Suspense>}

@@ -957,7 +957,36 @@
     "winter": "Sòl d'hivern",
     "illustrative": "Il·lustratiu, no és la neu actual.",
     "overlay": "Omplir les pistes amb el color de la seva dificultat",
-    "hint": "Les pistes i els remuntadors venen d'OpenStreetMap. Si una pista no té amplada al mapa, es dibuixa la típica de la seva dificultat. L'alçada de les pilones, la corba del cable, la forma de les estacions, les balises i les xarxes són estimacions. La neu segueix l'altitud, el pendent i l'orientació: no és un comunicat de neu."
+    "hint": "Les pistes i els remuntadors venen d'OpenStreetMap. Si una pista no té amplada al mapa, es dibuixa la típica de la seva dificultat. L'alçada de les pilones, la corba del cable, la forma de les estacions, les balises, les xarxes i els canons de neu són estimacions. La neu segueix l'altitud, el pendent i l'orientació: no és un comunicat de neu.",
+    "states": {
+      "chip": "Remuntadors i pistes: dia simulat",
+      "chipLive": "Remuntadors i pistes: {{name}}",
+      "clock": "{{time}} · {{open}} de {{all}} remuntadors en marxa",
+      "wind": "Vent: {{n}} remuntadors aturats",
+      "none": "Sense resposta: ara no se sap res",
+      "at": "Resposta de les {{time}}",
+      "choice": "Què fan els remuntadors i les pistes",
+      "off": "Com al mapa",
+      "simulated": "Dia simulat",
+      "hint": "Un dia a l’estació en 24 segons: obertura, aturada pel vent i tancament. És inventat i el mapa ho diu. Una font real amb la mateixa forma (remuntadors i pistes amb id, nom i estat) pot ocupar el seu lloc al bessó. El que ningú no comunica surt com a desconegut.",
+      "state": "Ara",
+      "basisSim": "simulat",
+      "basisFeed": "comunicat a les {{time}}",
+      "lift": {
+        "open": "En marxa",
+        "closed": "Aturat: tancat",
+        "hold": "Aturat: en espera",
+        "scheduled": "Aturat: obre més tard",
+        "unknown": "Es desconeix"
+      },
+      "run": {
+        "open": "Oberta",
+        "closed": "Tancada",
+        "hold": "Tancada de moment",
+        "scheduled": "Obre més tard",
+        "unknown": "Es desconeix"
+      }
+    }
   },
   "object": {
     "card": "Objecte del mapa",
@@ -1179,7 +1208,9 @@
       "pavilion": "Pavelló",
       "gallery": "Galeria coberta",
       "torii": "Torii",
-      "stoneLantern": "Fanal de pedra"
+      "stoneLantern": "Fanal de pedra",
+      "skiLift": "Remuntador",
+      "piste": "Pista d’esquí"
     }
   },
   "under": {

@@ -291,7 +291,7 @@ export interface FeatureStyle {
   /** A surface car park — paved, vehicular, and an area. */
   parking?: boolean
   /** What is said of its bays: how many, for whom, which way they lie (parking-bays). */
-  lot?: { capacity?: number; disabled?: number; orientation?: 'perpendicular' | 'diagonal' | 'parallel'; coaches?: boolean }
+  lot?: { capacity?: number; disabled?: number; orientation?: 'perpendicular' | 'diagonal' | 'parallel'; coaches?: boolean; /** Kept clear of snow all winter: no planted islands. */ cleared?: boolean }
   /** A hard court or a playground floor — paved, and an area. */
   court?: boolean
   /** The first `sport` of a pitch: what its lines are (court-lines). */

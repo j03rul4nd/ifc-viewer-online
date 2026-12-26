@@ -957,7 +957,36 @@
     "winter": "Winterlandschaft",
     "illustrative": "Illustrativ, nicht die aktuelle Schneelage.",
     "overlay": "Pisten in der Farbe ihres Schwierigkeitsgrads füllen",
-    "hint": "Pisten und Lifte stammen aus OpenStreetMap. Ist die Breite einer Piste nicht erfasst, wird die typische Breite ihres Schwierigkeitsgrads gezeichnet. Stützenhöhen, Seildurchhang, Stationsformen, Markierungsstangen und Netze sind geschätzt. Der Schnee folgt Höhe, Neigung und Ausrichtung: Es ist kein Schneebericht."
+    "hint": "Pisten und Lifte stammen aus OpenStreetMap. Ist die Breite einer Piste nicht erfasst, wird die typische Breite ihres Schwierigkeitsgrads gezeichnet. Stützenhöhen, Seildurchhang, Stationsformen, Markierungsstangen, Netze und Schneeerzeuger sind geschätzt. Der Schnee folgt Höhe, Neigung und Ausrichtung: Es ist kein Schneebericht.",
+    "states": {
+      "chip": "Lifte und Pisten: simulierter Tag",
+      "chipLive": "Lifte und Pisten: {{name}}",
+      "clock": "{{time}} · {{open}} von {{all}} Liften in Betrieb",
+      "wind": "Wind: {{n}} Lifte angehalten",
+      "none": "Keine Antwort: zurzeit ist nichts bekannt",
+      "at": "Antwort von {{time}}",
+      "choice": "Was Lifte und Pisten gerade tun",
+      "off": "Wie kartiert",
+      "simulated": "Simulierter Tag",
+      "hint": "Ein Tag im Skigebiet in 24 Sekunden: Öffnung, Halt wegen Wind, Betriebsschluss. Er ist erfunden, und die Karte sagt es. Eine echte Quelle derselben Form (Lifte und Pisten mit ID, Name und Status) kann im Zwilling an seine Stelle treten. Was niemand meldet, erscheint als unbekannt.",
+      "state": "Jetzt",
+      "basisSim": "simuliert",
+      "basisFeed": "gemeldet um {{time}}",
+      "lift": {
+        "open": "In Betrieb",
+        "closed": "Steht: geschlossen",
+        "hold": "Steht: angehalten",
+        "scheduled": "Steht: öffnet später",
+        "unknown": "Unbekannt"
+      },
+      "run": {
+        "open": "Offen",
+        "closed": "Geschlossen",
+        "hold": "Vorläufig geschlossen",
+        "scheduled": "Öffnet später",
+        "unknown": "Unbekannt"
+      }
+    }
   },
   "object": {
     "card": "Objekt auf der Karte",
@@ -1179,7 +1208,9 @@
       "pavilion": "Pavillon",
       "gallery": "Überdachte Galerie",
       "torii": "Torii",
-      "stoneLantern": "Steinlaterne"
+      "stoneLantern": "Steinlaterne",
+      "skiLift": "Skilift",
+      "piste": "Skipiste"
     }
   },
   "under": {
