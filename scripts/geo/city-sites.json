@@ -345,7 +345,7 @@
     "parking-piscinas": {"box": "illa", "lat": 41.393909, "lon": 2.137641, "heading": 211, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Barcelona, Les Corts: two entrances side by side to a car park under a sports centre"},
     "parking-plaza-catalunya": {"box": "catalunya", "lat": 41.386037, "lon": 2.170541, "heading": 33, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Barcelona, Placa de Catalunya: ramp straight off the lanes"},
     "parking-pelai": {"box": "catalunya", "lat": 41.387892, "lon": 2.170135, "heading": 166, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Barcelona, Placa de Catalunya: two one-way lanes that meet at the entrance"},
-    "parking-boqueria": {"box": "catalunya", "lat": 41.381588, "lon": 2.170171, "heading": 248, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Barcelona, La Boqueria: ways under the ground without a tunnel tag"},
+    "parking-boqueria": {"box": "catalunya", "lat": 41.381588, "lon": 2.170171, "heading": 55, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Barcelona, La Boqueria: ways under the ground without a tunnel tag"},
     "parking-angels": {"box": "catalunya", "lat": 41.382299, "lon": 2.168145, "heading": 323, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Barcelona, Placa dels Angels: ramp beside a footway"},
     "parking-porto-cubierto": {"box": "porto", "lat": 41.146105, "lon": -8.603316, "heading": 258, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Porto: ramp into a covered way under a square"},
     "parking-annecy": {"box": "annecy", "lat": 45.898123, "lon": 6.122516, "heading": 112, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Annecy: ramp under a building"},
