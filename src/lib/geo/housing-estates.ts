@@ -124,6 +124,8 @@ export function housingFamily(c: HousingCulture, h: HousingShape): HousingFamily
     return h.slab.long >= 36 && depth <= 17 && depth >= 5.5 && (L === undefined || L >= 4) && h.slab.long >= h.slab.deep * 1.3 ? 'danchi' : null
   }
   if (h.terrace) return h.own.long >= 11 && h.own.area / h.own.long <= 14 && (L ?? 2) <= 3 ? 'reihe' : null
+  // The same row with every house drawn: four or more in a line, each a house wide.
+  if (h.use === 'house') return h.pieces >= 4 && h.own.area < 130 && (L ?? 2) <= 3 && depth <= 15 && h.slab.long >= h.slab.deep * 1.8 ? 'reihe' : null
   if (!flats && !(vague && h.pieces >= 6 && (L ?? 0) >= 4)) return null
   if (h.own.area < 70) return null
   const old = (h.year ?? 9999) < 1919, twenties = h.modern || (h.year !== undefined && h.year >= 1919 && h.year < 1940)
@@ -191,7 +193,7 @@ export function markHousing(features: ReadonlyArray<OsmFeature>, elements: Reado
   const find = (i: number): number => { while (homes[i].root !== i) i = homes[i].root = homes[homes[i].root].root; return i }
   // Only what is lived in joins a slab: a garage against its gable is not a piece of it.
   const owner = new Map<number, number[]>()
-  homes.forEach((h, i) => { if (h.area > 45) for (const k of h.keys) { const at = owner.get(k); if (at) at.push(i); else owner.set(k, [i]) } })
+  homes.forEach((h, i) => { if (h.area > 32) for (const k of h.keys) { const at = owner.get(k); if (at) at.push(i); else owner.set(k, [i]) } })
   const met = new Map<number, number>()
   for (const at of owner.values()) for (let a = 0; a < at.length; a++) for (let b = a + 1; b < at.length; b++) {
     if (at[a] === at[b]) continue

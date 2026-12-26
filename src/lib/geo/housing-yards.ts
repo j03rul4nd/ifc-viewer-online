@@ -66,7 +66,7 @@ export function markYards(features: ReadonlyArray<OsmFeature>, elements: Readonl
     } else if (f.kind === 'water' || f.kind === 'rail' || f.kind === 'green' && s.court) lay(f.ring.map(m))
   }
   const car = streetFinder(cars), walk = streetFinder(people)
-  const taken: P[] = []
+  const taken: P[] = [], grown = features.flatMap((f) => (f.kind === 'tree' && f.point ? [m(f.point)] : []))
   /** Room for something this big: nothing built, driven or walked on, nor put there before. */
   const free = (c: P, u: P, a: number, b: number, apart = 1): boolean => {
     for (const [i, j] of [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [0, 1]]) {
@@ -162,8 +162,17 @@ export function markYards(features: ReadonlyArray<OsmFeature>, elements: Readonl
       if (p) { typical.push(thing(`yard-${slab}-${what}-${typical.length}`, p, u, what, long)); taken.push(p) }
     }
     const ends = [at(a1 - 5, b1 + 4), at(a0 + 5, b1 + 4), at(a1 - 5, b1 + 7), at(a0 + 5, b1 + 7), at(a1 - 9, b1 + 5), at(a0 + 9, b1 + 5), at(a1 + 4, (b0 + b1) / 2), at(a0 - 4, (b0 + b1) / 2)]
-    if (culture !== 'south') put('bins', ends, culture === 'japan' ? 3.6 : 4.6, 1.6)
+    if (culture !== 'south' && kind !== 'reihe') put('bins', ends, culture === 'japan' ? 3.6 : 4.6, 1.6)
     if (culture === 'japan') { put('shed', [at((a0 + a1) / 2 + 9, b1 + 5), at((a0 + a1) / 2 - 9, b1 + 5), ...ends], 8, 2.2); if (a1 - a0 > 70) put('shed', [at(a0 + 14, b1 + 5), at(a1 - 14, b1 + 5), at(a0 + 14, b1 + 8), at(a1 - 14, b1 + 8)], 8, 2.2) }
+    // The lawn between two blocks has its trees. Where somebody mapped trees round it, those are the ones it has.
+    const mid = at((a0 + a1) / 2, (b0 + b1) / 2), reach = (a1 - a0) / 2 + 22
+    if (grown.filter((t) => Math.hypot(t.x - mid.x, t.y - mid.y) < reach).length < 3) for (const [q, b] of [[0, b0 - 8.5], ...(culture === 'japan' ? [[1, b1 + 11]] : [])] as Array<[number, number]>) {
+      for (let a = a0 + 7, i = 0; a < a1 - 4; a += 12, i++) {
+        const k = variate(`${slab}#${q}`, 520 + i), p = at(a + (k - 0.5) * 5, b - (q ? -1 : 1) * ((k * 7) % 1) * 2.4)
+        if (k < 0.16 || !free(p, u, 2.2, 2.2, 3)) continue
+        typical.push({ id: `yard-${slab}-tree-${q}-${i}`, kind: 'tree', point: back(p), height: { heightM: 6 + 5 * ((k * 13) % 1), minHeightM: 0, estimated: true }, style: { ...styles.tree } }); taken.push(p)
+      }
+    }
     if (kind === 'zeile' || kind === 'siedlung') for (let a = a0 + 10; a < a1 - 6; a += 32) put('line', [at(a, b0 - 9), at(a + 6, b0 - 11), at(a, b0 - 7)], 7, 3.4)
   }
 
