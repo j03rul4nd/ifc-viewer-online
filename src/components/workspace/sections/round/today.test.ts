@@ -210,6 +210,12 @@ describe('the clashes of a project', () => {
   })
 })
 
+it('a version that moved whole goes before the others with something to decide, and what somebody has to be told goes before both', () => {
+  const p = project('p'), q = project('q', { deliveries: [delivery('q0', 'v1'), delivery('q1', 'v2')] }), far = round(q, [item('new')]); far.model = { ...far.model, failure: null, originShift: [0.2, 0, 0] }; far.fromId = 'q0'; far.id = 'q1'
+  const moved = read(q, far), list = waiting(input({ projects: [p, q], versions: [read(p, round(p, [item('new')])), moved] }))
+  expect(moved.moved).toBeCloseTo(0.2, 6); expect(list.map((w) => w.project?.id)).toEqual(['q', 'p'])
+  expect(ORDER.indexOf('unsent')).toBeLessThan(ORDER.indexOf('review'))
+})
 it('the versions of a project that nobody has begun are one line; what is begun, broken or of another project has its own', () => {
   const p = project('p', { deliveries: [delivery('p1', 'v1'), delivery('p2', 'v2')] }), q = project('q'), v = (o: Project, id: string): VersionRead => ({ ...read(o, round(o, [item('new')])), d: { ...o.deliveries[0], id } })
   const list = waiting(input({ projects: [p, q], versions: [v(p, 'a'), v(p, 'b'), v(q, 'c'), { ...v(p, 'd'), state: 'stale' }] }))

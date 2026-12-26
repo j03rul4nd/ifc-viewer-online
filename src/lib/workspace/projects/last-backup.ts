@@ -8,6 +8,8 @@ const KEY = 'ifc:workspace-last-backup:v1'
 const DAY = 86_400_000
 /** Work older than this without a copy is worth a line in the overview. */
 export const REMIND_AFTER_DAYS = 7
+/** With no copy at all, a week of work is too much to lose: it is said the day after. */
+export const FIRST_COPY_DAYS = 1
 
 const subs = new Set<() => void>()
 
@@ -26,11 +28,11 @@ export const useLastBackup = (): string | null => useSyncExternalStore((cb) => {
   return () => { subs.delete(cb); removeEventListener('storage', other) }
 }, lastBackup, () => null)
 
-/** There is work the last copy does not have, and a week has gone by since that copy (or since the first work, without one). */
-export function backupDue(last: string | null, work: ReadonlyArray<{ created: string; updated: string }>, now = Date.now()): boolean {
+/** There is work the last copy does not have, and a week has gone by since that copy (or since the first work, without one: `first` days, then). */
+export function backupDue(last: string | null, work: ReadonlyArray<{ created: string; updated: string }>, now = Date.now(), first = REMIND_AFTER_DAYS): boolean {
   const ms = (s: string): number => Date.parse(s) || now
   const missing = last ? work.filter((w) => ms(w.updated) > ms(last)) : work
   if (!missing.length) return false
   const since = last ? ms(last) : Math.min(...missing.map((w) => ms(w.created)))
-  return now - since >= REMIND_AFTER_DAYS * DAY
+  return now - since >= (last ? REMIND_AFTER_DAYS : first) * DAY
 }
