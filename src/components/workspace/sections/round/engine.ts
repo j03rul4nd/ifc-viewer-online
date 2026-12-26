@@ -5,7 +5,7 @@ import { ME } from '../team/sample'
 import { loadPlainRule } from './plain-rule'
 import { loadProjects } from '../../../../lib/workspace/projects/store'
 import { previous, type Delivery } from '../../../../lib/workspace/projects/model'
-import { chainFor, containerCode, proposeIntake } from '../../../../lib/workspace/round/intake'
+import { chainDiscipline, chainFor, containerCode, points, proposeIntake } from '../../../../lib/workspace/round/intake'
 import { guessPlan, guessSet, olderThan } from '../../../../lib/workspace/round/plan'
 import { completeVersion, DamagedIfcError, holeOf, knownIds, lookAt, makeRound, NoFileError, NoRoomError, NotIfcError, openFile, prepareRound } from '../../../../lib/workspace/round/prepare'
 import { separate } from '../../../../lib/workspace/round/separate'
@@ -31,6 +31,7 @@ export const engine: Engine = {
   look: (file, signal) => lookAt(file, signal),
   plan: async (files, into, one) => { const projects = loadProjects().filter((p) => !p.example); return { projects, guess: one ? guessSet(projects, files, await knownIds(projects)) : guessPlan(projects, files, await knownIds(projects), into) } },
   goals: (p) => goalsOf(p, p.guess.choice, { row: (x, y) => rowText(said, x, y), discipline: (c) => disciplineText(said, c) }),
+  unsaid: (projectId, p) => { const x = find(projectId); return !!x?.deliveries.length && (p.kind === 'new' || (p.kind === 'ask' && !p.candidates[0].as && !points(p.candidates[0]))) && p.discipline === 'X' && chainDiscipline(x) !== 'X' },
   chain: (projectId, discipline, fileName) => { const p = find(projectId); return p ? chainFor(p, discipline, fileName).stream : '' },
   older: (projectId, stream, fileName) => { const p = find(projectId); return (p && olderThan(p, stream, fileName)?.label) ?? null },
   within: (o, projectId) => proposeIntake(loadProjects().filter((p) => p.id === projectId), o.facts),
