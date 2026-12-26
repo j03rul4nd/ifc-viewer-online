@@ -58,6 +58,8 @@ import type { InteriorSetting } from '../scene-doc/scene-interior'
 import type { RoomSource } from './room-light'
 import { buildInfraLayerSliced, damGround, infraGround, wallGround } from './infra-layer'
 import { buildWallLayerSliced } from './wall-mesh'
+import { moatBanks } from './moat-level'
+import { buildCityWallsSliced } from './city-wall-mesh'
 import { buildFurnitureLayerSliced, buildPlacedSignalLayerSliced, localFrame } from './street-furniture'
 import { buildEntranceLayerSliced } from './metro-entrance-mesh'
 import { buildYardLayerSliced } from './station-yard'
@@ -3252,10 +3254,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     for (const phase of BUILD_PHASES) for (const key of phase) {
       if (key === 'scenery') { if (vehiclesEnabled) out.add(key); continue }
       if (!layerVisibility[key]) continue
-      // Mapped benches, lamps, fountains, bins and bollards, and the fences,
-      // walls and hedges of parks and gardens: detail levels only. At 'simple'
-      // the surroundings are orientation, not a street to stand in.
-      if ((key === 'furniture' || key === 'barrier') && surfaceQuality() !== 'detailed') continue
+      // Mapped benches, lamps, fountains, bins and bollards: detail levels only,
+      // like the fences and hedges of the barrier layer, which keeps its town walls.
+      // At 'simple' the surroundings are orientation, not a street to stand in.
+      if (key === 'furniture' && surfaceQuality() !== 'detailed') continue
       out.add(key)
     }
     return out
@@ -4119,9 +4121,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         return { objects: [...[built, access, yard, parks, shops, buses].flatMap((b) => (b ? [b.object] : [])), ...infra] }
       }
       case 'barrier': {
-        const built = await buildWallLayerSliced(features, streetOpts, { alive })
+        const town = await buildCityWallsSliced(features, streetOpts, { alive })
+        if (town === undefined) return undefined
+        // A town wall is as much of the place as its houses; fences and hedges are detail.
+        const built = surfaceQuality() === 'detailed' ? await buildWallLayerSliced(features, streetOpts, { alive }) : null
         if (built === undefined) return undefined
-        return { objects: built ? [built.object] : [] }
+        return { objects: [town, built].flatMap((b) => (b ? [b.object] : [])) }
       }
 
       // Scenery is NOT data. Separate flag, off by default, and the UI says so.
@@ -6283,7 +6288,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // Then the valleys of the sunk roads, filled: their trench is dug in what is left (relief-cut).
     const bareEarth = t.provenance ? t.provenance.surface === 'DTM' : !!placement && demSourceFor(placement.lat, placement.lon).bareEarth
     const sunkRoads = yield* sceneRoadContextSteps(features, mToN, measured, bareEarth)
-    const filled = sunkRoads?.fill ? (nx: number, ny: number): number => measured(nx, ny) + raisedM(sunkRoads, nx, ny) : measured
+    // And the banks of a moat, at the level of the streets on them.
+    const moat = moatBanks(features, measured, mToN)
+    const raised = (nx: number, ny: number, h: number): number => { const r = sunkRoads?.fill ? h + raisedM(sunkRoads, nx, ny) : h; return moat ? moat(nx, ny, r) : r }
+    const filled = sunkRoads?.fill || moat ? (nx: number, ny: number): number => raised(nx, ny, measured(nx, ny)) : measured
     const shore = yield* shoreCarveFor(t, filled, features, mToN)
     const streets = yield* streetGradingFor(
       shore ? (nx, ny) => shore(nx, ny, filled(nx, ny)) : filled,
@@ -6293,8 +6301,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const step = t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M
     const held = wallGround(features, filled, anchorLat, placement?.lon ?? 0, step)
     const works = infraGround(features, measured, anchorLat, placement?.lon ?? 0, step)
-    const next = !shore && !streets && !sunkRoads?.fill && !works && !held ? null : (nx: number, ny: number, h: number): number => {
-      const bare = sunkRoads?.fill ? h + raisedM(sunkRoads, nx, ny) : h
+    const next = !shore && !streets && !sunkRoads?.fill && !moat && !works && !held ? null : (nx: number, ny: number, h: number): number => {
+      const bare = raised(nx, ny, h)
       // The streets last: a wall never tilts the asphalt at its foot.
       const whole = held ? held(nx, ny, bare) : bare
       const graded = streets ? streets(nx, ny, whole) : whole

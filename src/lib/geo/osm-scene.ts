@@ -45,6 +45,7 @@ import {
   groundNoise, mappedGreenColor, naturalGroundColor, natureLines, softShade, type NatureLines,
 } from './natural-ground'
 import { plantingClearanceSteps } from './planting-clearance'
+import { moatLevelM } from './moat-level'
 import { WATER_TINT } from './water-kind'
 import { leafAtlas, leafCardGeometry, createLeafCardMaterial, contactShadowGeometry, contactShadowMaterial, type CardSpecies } from './leaf-cards'
 import { seedUndergrowth, type UndergrowthPlant } from './undergrowth'
@@ -690,15 +691,20 @@ const waterSurfaceCache = new WeakMap<ReadonlyArray<OsmFeature>, { frame: Ground
 
 const riverCache = new WeakMap<object, { probe: number; at: ((nx: number, ny: number) => number) | null }>()
 
-/** The rivers mapped as areas that have a fall of their own (river-surface), by feature id. */
+/** The rivers mapped as areas that have a fall of their own (river-surface) and the moats that lie under their banks, by feature id. */
 export function riverSurfacesFor(
   features: ReadonlyArray<OsmFeature>, frame: GroundFrame,
 ): Map<string, (nx: number, ny: number) => number> {
   const map = new Map<string, (nx: number, ny: number) => number>()
   if (!frame.hasTerrain) return map
   for (const f of features) {
-    if (f.kind !== 'water' || f.isSea || f.waterCourse || f.waterJoin || f.style.waterRegime !== 'flowing' || !f.ring || f.ring.length < 3) continue
+    if (f.kind !== 'water' || f.isSea || f.waterCourse || f.waterJoin || (f.style.waterRegime !== 'flowing' && !f.style.moat) || !f.ring || f.ring.length < 3) continue
     const ring = f.ring.map((p) => latLonToNormalized(p.lat, p.lon)), o = ring[0], k = frame.mToN
+    if (f.style.moat) {
+      const level = moatLevelM(ring.map((p) => ({ x: (p.nx - o.nx) / k, y: (p.ny - o.ny) / k })), (x, y) => frame.surveyM(o.nx + x * k, o.ny + y * k))
+      if (level !== null) map.set(f.id, () => level)
+      continue
+    }
     // The same river on the same elevation is asked for several times a build.
     let probe = 0
     for (let i = 0; i < 16; i++) { const p = ring[Math.floor((i * ring.length) / 16)]; probe = probe * 1.7 + frame.surveyM(p.nx, p.ny) }

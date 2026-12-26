@@ -546,7 +546,9 @@ export function* verticalNetworkSteps(
   if (sorted.length === 0) return []
 
   // ── 3. Crossings ────────────────────────────────────────────────────────────
-  const crossings = findLevelCrossings(sorted, { mToN })
+  // Below a bridge to a gate is its ditch, which the elevation does not have: it owes that path no headroom.
+  const atGate = new Set(sorted.filter((w) => w.tags.atGate).map((w) => w.id)), found = findLevelCrossings(sorted, { mToN })
+  const crossings = atGate.size ? found.filter((c) => !atGate.has(c.overId)) : found
   yield
   const overIndex = new Map<string, LevelCrossing[]>()
   const stackedUnder = new Map<string, number>()
