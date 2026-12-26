@@ -3,7 +3,8 @@
 // `furniture` kind (it rides that switch: a kind of its own would be a new switch, token
 // and word in ten languages), with what it is in `style.infra`.
 
-import { infraOf } from './infra-tags'
+import { infraOf, type Infra } from './infra-tags'
+import { rideHeightM, RIDE_LINES, type RideForm, type RideTags } from './ride-tags'
 import { assembleMultipolygon, closableOuter } from './multipolygon'
 import type { LatLonPoint, OsmFeature } from './osm-features'
 
@@ -14,9 +15,18 @@ const LABEL: Partial<Record<string, string>> = {
   water_tower: 'Water tower', chimney: 'Chimney', tank: 'Storage tank', silo: 'Silo', pipeline: 'Pipeline', bund: 'Dyke', pool: 'Swimming pool',
 }
 
-/** The feature an element makes, or null. `alone`: nothing else reads the element after this. */
-export function infraFeature(el: El): { feature: OsmFeature; alone: boolean } | null {
-  const infra = infraOf(el.tags, el.type ?? '')
+const RIDE_LABEL: Record<RideForm, string> = {
+  coaster: 'Roller coaster', monorail: 'Park train', flume: 'Log flume', sledge: 'Toboggan run', slide: 'Water slide', station: 'Ride station', slideTower: 'Slide tower',
+  wheel: 'Big wheel', carousel: 'Carousel', drop: 'Drop tower', swing: 'Swing ride', ship: 'Swinging ship', bumper: 'Bumper cars', round: 'Fairground ride',
+}
+
+/**
+ * The feature an element makes, or null. `alone`: nothing else reads the element after this.
+ * `houses`: the buildings that are part of a ride (rideHouses), found by what runs through them.
+ */
+export function infraFeature(el: El, houses?: ReadonlyMap<number, RideTags>): { feature: OsmFeature; alone: boolean } | null {
+  const house = el.type === 'way' ? houses?.get(el.id ?? -1) : undefined
+  const infra: Infra | null = house ? { kind: 'ride', ride: house, heightM: rideHeightM(el.tags ?? {}) } : infraOf(el.tags, el.type ?? '')
   if (!infra) return null
   const good = (g: El['geometry']): LatLonPoint[] => (g ?? []).filter((p): p is LatLonPoint => !!p && Number.isFinite(p.lat) && Number.isFinite(p.lon)).map((p) => ({ lat: p.lat, lon: p.lon }))
   let point: LatLonPoint | undefined, ring: LatLonPoint[] | undefined, holes: LatLonPoint[][] | undefined
@@ -32,20 +42,20 @@ export function infraFeature(el: El): { feature: OsmFeature; alone: boolean } | 
     }
     if (ring.length < 2) return null
     const closed = ring.length > 3 && ring[0].lat === ring[ring.length - 1].lat && ring[0].lon === ring[ring.length - 1].lon
-    if (/^(substation|solar|transformer|pool)$/.test(infra.kind)) { if (!closed) return null; ring.pop() }
+    if (/^(substation|solar|transformer|pool)$/.test(infra.kind) || (infra.ride && !RIDE_LINES.has(infra.ride.form))) { if (!closed) return null; ring.pop() }
   }
   // An ornamental basin is water too: the tide, the flood and the map read it there.
-  const basin = infra.pool?.use === 'basin'
+  const basin = infra.pool?.use === 'basin', hall = infra.ride?.hall === true
   const tagged = infra.heightM !== undefined
   return {
     // The wall of a substation and its yard are one way, a lamp and its pole one node: they keep the plain id.
     feature: {
-      id: `${el.type === 'node' ? 'n' : el.type === 'way' ? 'w' : 'r'}${el.id}${el.tags?.['barrier'] || el.tags?.['landuse'] || el.tags?.['highway'] || basin ? '#infra' : ''}`,
-      kind: 'furniture', ...(point ? { point } : { ring, ...(infra.kind === 'pool' && holes?.length ? { holes } : {}) }), name: el.tags?.['name'], label: basin ? undefined : LABEL[infra.kind],
+      id: `${el.type === 'node' ? 'n' : el.type === 'way' ? 'w' : 'r'}${el.id}${el.tags?.['barrier'] || el.tags?.['landuse'] || (el.tags?.['highway'] && !infra.ride) || basin || hall ? '#infra' : ''}`,
+      kind: 'furniture', ...(point ? { point } : { ring, ...(infra.kind === 'pool' && holes?.length ? { holes } : {}) }), name: el.tags?.['name'], label: basin ? undefined : infra.ride ? RIDE_LABEL[infra.ride.form] : LABEL[infra.kind],
       height: { heightM: infra.heightM ?? 0, minHeightM: 0, estimated: !tagged },
       style: { roofShape: 'flat', roofHeightM: 0, infra },
     },
-    alone: !basin && !(el.tags?.['barrier'] || el.tags?.['landuse'] || el.tags?.['highway']),
+    alone: !basin && !hall && !(el.tags?.['barrier'] || el.tags?.['landuse'] || el.tags?.['highway']),
   }
 }
 

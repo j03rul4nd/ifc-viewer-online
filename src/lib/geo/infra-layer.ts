@@ -21,6 +21,7 @@ import { heldGround } from './wall-plan'
 import { heldWalls } from './wall-mesh'
 import { groundFrameFor } from './osm-scene'
 import { latLonToNormalized, metresToNormalized } from './geo-math'
+import { rideSteps } from './ride-layer'
 import type { Steps } from './steps'
 
 /** The ground as the works of the district leave it, normalized plane and metres; null where there are none. */
@@ -76,6 +77,8 @@ export function* infraLayerSteps(features: ReadonlyArray<OsmFeature>, opts: Laye
     yield
     const o = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0), k = groundFrameFor(opts).mToN, survey = opts.sampleSurveyM ?? opts.sampleGroundM
     out.push(yield* poolSteps(pools(features, localFrame(opts).toLocal, survey ? (x, y) => survey(o.nx + x * k, o.ny + y * k) : () => 0), opts))
+    yield
+    out.push(yield* rideSteps(features, opts))
   }
   return out.filter((o): o is THREE.Object3D => o !== null)
 }
