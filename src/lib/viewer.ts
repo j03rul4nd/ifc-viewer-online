@@ -2949,6 +2949,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     sun: dir,
     getBounds: () => { const b = combinedModelsBox(); return b.isEmpty() ? null : b },
     getModelRoots: () => [...modelObjects.values()].map((m) => m.object),
+    hasGround: () => sceneTuneLocked,   // the map is on
     loadEnvironment: () => loadDefaultHdri(),
     loadTexture: loadTextureDefault,
     async paint() {
@@ -6554,7 +6555,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           },
           getGridVisible: () => grid.visible,
           setGridVisible: (v) => { grid.visible = v },
-          setSceneTuneLock: (locked) => { sceneTuneLocked = locked; if (locked) lastFrame = null },
+          setSceneTuneLock: (locked) => { sceneTuneLocked = locked; if (locked) lastFrame = null; photoLook.syncGround() },
           setPointerSuppressed: (s) => { geoPointerSuppressed = s },
           keyLight: dir,
           // Read through the lazy instance rather than importing the solar
