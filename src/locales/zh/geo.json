@@ -1013,6 +1013,10 @@
       "rotor": "风轮直径",
       "supports": "杆塔高度"
     },
+    "guess": {
+      "platform": "轮廓、轨道、站台编号和有无雨棚来自 OpenStreetMap。雨棚形状、立柱、灯具、标牌、楼梯以及长椅或售货机的位置均为估计。",
+      "concourse": "地图标明它位于轨道上方。其底部高度和立柱为估计。"
+    },
     "factTo": {
       "clearance": "{{name}}上方净空",
       "headroom": "{{name}}下方净空"

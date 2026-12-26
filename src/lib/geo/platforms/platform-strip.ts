@@ -36,6 +36,8 @@ export interface PlatformStrip {
   facts: PlatformFacts
   /** Same for the platforms of one station: they were built together. */
   family: number
+  /** Where a building stands over it, and how high over the floor that begins. */
+  halls?: Array<{ from: number; to: number; clearM: number }>
 }
 
 const STEP_M = 4
@@ -199,7 +201,7 @@ export function gradeStrips(
 ): PlatformStrip[] {
   const roofs = features.filter((f) => f.kind === 'building' && f.ring && f.ring.length >= 3 && !f.style.raisedStation).map((f) => {
     const ring = f.ring!.map(toLocal)
-    return { ring, x0: Math.min(...ring.map((p) => p.x)), x1: Math.max(...ring.map((p) => p.x)), y0: Math.min(...ring.map((p) => p.y)), y1: Math.max(...ring.map((p) => p.y)) }
+    return { ring, over: f.style.overTracks ? f.height.minHeightM : 0, x0: Math.min(...ring.map((p) => p.x)), x1: Math.max(...ring.map((p) => p.x)), y0: Math.min(...ring.map((p) => p.y)), y1: Math.max(...ring.map((p) => p.y)) }
   })
   const covered = (p: V): boolean => roofs.some((r) => p.x > r.x0 && p.x < r.x1 && p.y > r.y0 && p.y < r.y1 && inRing(p, r.ring))
   const out: PlatformStrip[] = []
@@ -213,6 +215,11 @@ export function gradeStrips(
       return r
     }
     strip.under = runs(true)
+    // Under a concourse there are columns and lamps of its own (platform-body, drawHall).
+    strip.halls = strip.under.flatMap(([a, b]) => {
+      const m = stripAt(strip, (a + b) / 2), r = roofs.find((x) => x.over && inRing(m, x.ring))
+      return r && b - a > 8 ? [{ from: a, to: b, clearM: groundAt(m) + r.over - m.z }] : []
+    })
     if (f.style.sheltered) {
       // The roof of a stop is a shelter in its middle; that of a station leaves only the ends in the rain.
       const small = strip.low || L < 45

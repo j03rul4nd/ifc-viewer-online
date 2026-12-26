@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { Plates } from '../entrance-plates'
 import type { P3, RGB } from '../street-solids'
 import type { Steps } from '../steps'
-import { bar, drawFloor, drawOpen, drawRoof } from './platform-body'
+import { bar, drawFloor, drawHall, drawOpen, drawPier, drawRoof } from './platform-body'
 import { planFit, type Fit, type SignAt } from './platform-fit'
 import { KIND, platformMaterial, PlatformSoup } from './platform-material'
 import type { PlatformStrip, StripAt } from './platform-strip'
@@ -38,19 +38,20 @@ function drawSign(at: SignAt, p: PlatformStrip, out: PlatformSoup, plates: Plate
   }
 }
 
-export function* platformLayerSteps(strips: ReadonlyArray<PlatformStrip>): Steps<PlatformLayer | null> {
-  if (!strips.length) return null
-  const floor = new PlatformSoup(), body = new PlatformSoup(), plates = new Plates(), fits: Fit[] = [], ranges: PlatformLayer['ranges'] = []
+export function* platformLayerSteps(strips: ReadonlyArray<PlatformStrip>, piers: ReadonlyArray<{ x: number; y: number; yaw: number; lo: number; hi: number }> = []): Steps<PlatformLayer | null> {
+  if (!strips.length && !piers.length) return null
+  const floor = new PlatformSoup(), body = new PlatformSoup(), fine = new PlatformSoup(), plates = new Plates(), fits: Fit[] = [], ranges: PlatformLayer['ranges'] = []
   for (const p of strips) {
     yield
     const start = floor.pos.length / 3
     drawFloor(p, floor)
     ranges.push({ start, end: floor.pos.length / 3, id: p.id })
-    drawRoof(p, body); drawOpen(p, body)
+    drawRoof(p, body, fine); drawHall(p, body); drawOpen(p, body, fine)
     const plan = planFit(p)
     fits.push(...plan.fits)
     for (const s of plan.signs) drawSign(s, p, body, plates)
   }
+  for (const c of piers) drawPier(c.x, c.y, c.yaw, c.lo, c.hi, body)
   yield
   const material = platformMaterial(), objects: THREE.Object3D[] = []
   const add = (soup: PlatformSoup, name: string): THREE.Mesh | null => {
@@ -60,13 +61,14 @@ export function* platformLayerSteps(strips: ReadonlyArray<PlatformStrip>): Steps
     objects.push(m)
     return m
   }
-  const ground = add(floor, 'osm-platform-floor'), built = add(body, 'osm-platform-body')
+  const ground = add(floor, 'osm-platform-floor'), built = add(body, 'osm-platform-body'), thin = add(fine, 'osm-platform-fine')
   if (ground) { ground.userData.receiveOnly = true; ground.userData.pickRanges = ranges }
   // Shade under a roof is most of what makes it one.
   if (built) built.userData.standsUp = true
+  if (thin) { thin.userData.receiveOnly = true; thin.raycast = () => {} }
   yield
-  const words = plates.mesh(), things = platformThings(fits)
+  const words = plates.mesh(), things = platformThings(fits, thin, strips)
   if (words) { words.name = 'osm-platform-signs'; objects.push(words) }
   if (things) objects.push(things)
-  return { objects, triangles: floor.triangles + body.triangles + plates.triangles, ranges }
+  return { objects, triangles: floor.triangles + body.triangles + fine.triangles + plates.triangles, ranges }
 }

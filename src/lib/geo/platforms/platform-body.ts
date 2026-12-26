@@ -152,7 +152,8 @@ export function bays(a: number, b: number): number[] {
   return out
 }
 
-export function drawRoof(p: PlatformStrip, out: PlatformSoup, detailed = true): void {
+/** `fine`: what is too thin to be seen from across the district goes there. */
+export function drawRoof(p: PlatformStrip, out: PlatformSoup, fine: PlatformSoup = out): void {
   const steel = steelOf(p), sheet = SHEETS[(p.family >>> 5) % SHEETS.length], pipe = (p.family >>> 9) % 3 === 0
   for (const [from, to] of p.roofs) {
     const posts = bays(from, to), S: number[] = [from]
@@ -162,7 +163,7 @@ export function drawRoof(p: PlatformStrip, out: PlatformSoup, detailed = true): 
     for (let i = 1; i < S.length; i++) {
       const a = stripAt(p, S[i - 1]), b = stripAt(p, S[i]), x = roofSection(p, a), y = roofSection(p, b)
       if (x.d.length !== y.d.length) continue
-      const m = (((S[i - 1] + S[i]) / 2) % BAY_M + BAY_M) % BAY_M, light = detailed && m > 2.6 && m < 3.4
+      const m = (((S[i - 1] + S[i]) / 2) % BAY_M + BAY_M) % BAY_M, light = m > 2.6 && m < 3.4
       for (let k = 1; k < x.d.length; k++) {
         // The clear sheet goes over the middle of a wing, not to its eaves.
         const cut = (f: number): [number, number, number, number] => [x.d[k - 1] + (x.d[k] - x.d[k - 1]) * f, x.z[k - 1] + (x.z[k] - x.z[k - 1]) * f, y.d[k - 1] + (y.d[k] - y.d[k - 1]) * f, y.z[k - 1] + (y.z[k] - y.z[k - 1]) * f]
@@ -173,9 +174,9 @@ export function drawRoof(p: PlatformStrip, out: PlatformSoup, detailed = true): 
           out.quad(at3(a, d1, z1 - 0.07), at3(b, e1, w1 - 0.07), at3(b, e0, w0 - 0.07), at3(a, d0, z0 - 0.07), clear ? CLEAR : SOFFIT, clear ? KIND.skylight : KIND.soffit, [uv[3], uv[2], uv[1], uv[0]], 0.92)
         }
         // Purlins under the sheets, a metre and a bit apart.
-        if (detailed) {
+        {
           const n = Math.max(1, Math.round((x.d[k] - x.d[k - 1]) / 1.15))
-          for (let j = 0; j < n; j++) { const [d, z, e, w] = cut((j + 0.5) / n); bar(out, a, b, d - 0.03, d + 0.03, e - 0.03, e + 0.03, z - 0.19, z - 0.07, w - 0.19, w - 0.07, steel, 0.8, KIND.steel, 'brl') }
+          for (let j = 0; j < n; j++) { const [d, z, e, w] = cut((j + 0.5) / n); bar(fine, a, b, d - 0.03, d + 0.03, e - 0.03, e + 0.03, z - 0.19, z - 0.07, w - 0.19, w - 0.07, steel, 0.8, KIND.steel, 'brl') }
         }
       }
       // Gutters: at the eaves, and in the valley over the posts.
@@ -187,12 +188,11 @@ export function drawRoof(p: PlatformStrip, out: PlatformSoup, detailed = true): 
       for (let k = 1; k < last; k++) if (x.z[k] < x.z[k - 1] && x.z[k] < x.z[k + 1]) bar(out, a, b, x.d[k] - 0.16, x.d[k] + 0.16, y.d[k] - 0.16, y.d[k] + 0.16, x.z[k] - 0.2, x.z[k] - 0.05, y.z[k] - 0.2, y.z[k] - 0.05, GUTTER, 0.9, KIND.steel, 'brl')
     }
     // The two ends of the sheets.
-    for (const [s, dir] of [[from, -1], [to, 1]] as const) {
+    for (const s of [from, to]) {
       const q = stripAt(p, s), x = roofSection(p, q)
       for (let k = 1; k < x.d.length; k++) {
         const c = [at3(q, x.d[k], x.z[k] - 0.2), at3(q, x.d[k - 1], x.z[k - 1] - 0.2), at3(q, x.d[k - 1], x.z[k - 1] + 0.03), at3(q, x.d[k], x.z[k] + 0.03)] as const
         out.quad(c[0], c[1], c[2], c[3], ZINC, KIND.steel, undefined, 0.1); out.quad(c[1], c[0], c[3], c[2], ZINC, KIND.steel, undefined, 0.6)
-        void dir
       }
     }
     // Beams, and what carries them.
@@ -210,8 +210,8 @@ export function drawRoof(p: PlatformStrip, out: PlatformSoup, detailed = true): 
         face(c, e, b0 + 0.014, b1 + 0.014, b0, b1, 0.8)
         // The lower flange from below and from above, and the upper one from below.
         out.quad(at3(c, d1, b1), at3(e, d1, b1), at3(e, d0, b0), at3(c, d0, b0), steel, KIND.steel, undefined, 0.8)
-        out.quad(at3(c, d0, b0 + 0.014), at3(e, d0, b0 + 0.014), at3(e, d1, b1 + 0.014), at3(c, d1, b1 + 0.014), steel, KIND.steel, undefined, 0.8)
-        out.quad(at3(c, d1, t1), at3(e, d1, t1), at3(e, d0, t0), at3(c, d0, t0), steel, KIND.steel, undefined, 0.8)
+        fine.quad(at3(c, d0, b0 + 0.014), at3(e, d0, b0 + 0.014), at3(e, d1, b1 + 0.014), at3(c, d1, b1 + 0.014), steel, KIND.steel, undefined, 0.8)
+        fine.quad(at3(c, d1, t1), at3(e, d1, t1), at3(e, d0, t0), at3(c, d0, t0), steel, KIND.steel, undefined, 0.8)
       }
       for (const d of x.posts) {
         if (!clearOfWells(p, s, d)) continue
@@ -223,12 +223,12 @@ export function drawRoof(p: PlatformStrip, out: PlatformSoup, detailed = true): 
           bar(out, shifted(q, -0.007), shifted(q, 0.007), d - 0.095, d + 0.095, d - 0.095, d + 0.095, -0.05, top, -0.05, top, steel, 0.85, KIND.steel, 'se')
         }
         // The rain of the valley comes down behind it.
-        if (detailed) round(out, shifted(q, 0.2), d, 0.05, -0.05, heightAt(x, d) - 0.12, ZINC, 0.8, 8)
+        round(fine, shifted(q, 0.2), d, 0.05, -0.05, heightAt(x, d) - 0.12, ZINC, 0.8, 8)
         // Gussets under the beam.
         for (const k of [-1, 1]) {
           const w = Math.min(0.42, Math.abs((k < 0 ? x.d[0] : x.d[x.d.length - 1]) - d) * 0.6), o = d + k * 0.1, f = d + k * (0.1 + w), zf = heightAt(x, f) - 0.19 - depth(f) + 0.012
           const g: P3[] = [at3(web1, o, top - 0.4), at3(web1, f, zf), at3(web1, o, top)], h: P3[] = [at3(web0, o, top - 0.4), at3(web0, f, zf), at3(web0, o, top)]
-          if (k > 0) { out.quad(g[0], g[1], g[1], g[2], steel, KIND.steel, undefined, 0.8); out.quad(h[1], h[0], h[2], h[1], steel, KIND.steel, undefined, 0.8) } else { out.quad(g[1], g[0], g[2], g[1], steel, KIND.steel, undefined, 0.8); out.quad(h[0], h[1], h[1], h[2], steel, KIND.steel, undefined, 0.8) }
+          if (k > 0) { fine.quad(g[0], g[1], g[1], g[2], steel, KIND.steel, undefined, 0.8); fine.quad(h[1], h[0], h[2], h[1], steel, KIND.steel, undefined, 0.8) } else { fine.quad(g[1], g[0], g[2], g[1], steel, KIND.steel, undefined, 0.8); fine.quad(h[0], h[1], h[1], h[2], steel, KIND.steel, undefined, 0.8) }
         }
       }
     }
@@ -246,9 +246,9 @@ export function drawRoof(p: PlatformStrip, out: PlatformSoup, detailed = true): 
           const c = [at3(a, d + g * 0.045, z), at3(b, e + g * 0.045, z), at3(b, e + g * 0.075, z + 0.046), at3(a, d + g * 0.075, z + 0.046)] as const
           if (g < 0) out.quad(c[0], c[1], c[2], c[3], LAMP, KIND.lamp, undefined, 1); else out.quad(c[1], c[0], c[3], c[2], LAMP, KIND.lamp, undefined, 1)
         }
-        if (detailed) for (const f of [0.22, 0.78]) {
+        for (const f of [0.22, 0.78]) {
           const h = stripAt(p, s0 + (s1 - s0) * f), dd = d + (e - d) * f, top = heightAt(roofSection(p, h), dd) - 0.08
-          bar(out, shifted(h, -0.008), shifted(h, 0.008), dd - 0.008, dd + 0.008, dd - 0.008, dd + 0.008, z + 0.1, top, z + 0.1, top, TRAY, 0.8, KIND.steel, 'rlse')
+          bar(fine, shifted(h, -0.008), shifted(h, 0.008), dd - 0.008, dd + 0.008, dd - 0.008, dd + 0.008, z + 0.1, top, z + 0.1, top, TRAY, 0.8, KIND.steel, 'rlse')
         }
       }
     }
@@ -265,18 +265,18 @@ export function round(out: PlatformSoup, q: StripAt, d: number, r: number, lo: n
 
 const RAIL: RGB = [0.42, 0.44, 0.45], POLE: RGB = [0.3, 0.32, 0.33]
 /** The fence at an end, and along a side no train stops at; lamp posts where there is no roof. */
-export function drawOpen(p: PlatformStrip, out: PlatformSoup): void {
+export function drawOpen(p: PlatformStrip, out: PlatformSoup, fine: PlatformSoup = out): void {
   const L = lengthOf(p)
   if (p.low) return
   const fence = (pts: ReadonlyArray<{ q: StripAt; d: number }>): void => {
     for (let i = 0; i < pts.length; i++) {
       const { q, d } = pts[i], cover = coverAt(p, q.s) * 0.7
-      bar(out, shifted(q, -0.025), shifted(q, 0.025), d - 0.025, d + 0.025, d - 0.025, d + 0.025, 0, 1.1, 0, 1.1, RAIL, cover, KIND.steel, 'trlse')
+      bar(fine, shifted(q, -0.025), shifted(q, 0.025), d - 0.025, d + 0.025, d - 0.025, d + 0.025, 0, 1.1, 0, 1.1, RAIL, cover, KIND.steel, 'trlse')
       const n = pts[i + 1]
       if (!n) continue
       for (const z of [0.18, 0.62, 1.06]) {
-        if (Math.abs(n.q.s - q.s) > 0.1) bar(out, q, n.q, d - 0.016, d + 0.016, n.d - 0.016, n.d + 0.016, z, z + 0.04, z, z + 0.04, RAIL, cover, KIND.steel, 'tbrl')
-        else bar(out, shifted(q, -0.016), shifted(q, 0.016), Math.min(d, n.d), Math.max(d, n.d), Math.min(d, n.d), Math.max(d, n.d), z, z + 0.04, z, z + 0.04, RAIL, cover, KIND.steel, 'tbse')
+        if (Math.abs(n.q.s - q.s) > 0.1) bar(fine, q, n.q, d - 0.016, d + 0.016, n.d - 0.016, n.d + 0.016, z, z + 0.04, z, z + 0.04, RAIL, cover, KIND.steel, 'tbrl')
+        else bar(fine, shifted(q, -0.016), shifted(q, 0.016), Math.min(d, n.d), Math.max(d, n.d), Math.min(d, n.d), Math.max(d, n.d), z, z + 0.04, z, z + 0.04, RAIL, cover, KIND.steel, 'tbse')
       }
     }
   }
@@ -307,4 +307,38 @@ export function drawOpen(p: PlatformStrip, out: PlatformSoup): void {
       bar(out, shifted(q, -0.1), shifted(q, 0.1), d + k * 0.95 - 0.26, d + k * 0.95 + 0.26, d + k * 0.95 - 0.26, d + k * 0.95 + 0.26, 4.19, 4.2, 4.19, 4.2, LAMP, 1, KIND.lamp, 'b')
     }
   }
+}
+
+const CONCRETE: RGB = [0.40, 0.392, 0.37]
+/** Under a building over the tracks: its columns, a beam on each, and lamps that hang from it. */
+export function drawHall(p: PlatformStrip, out: PlatformSoup): void {
+  for (const { from, to, clearM } of p.halls ?? []) {
+    if (clearM < 3) continue
+    for (let s = Math.ceil((from + 1) / (BAY_M * 1.5)) * BAY_M * 1.5; s < to - 1; s += BAY_M * 1.5) {
+      const q = stripAt(p, s), w = q.left - q.right, at = w > 8 ? [-w * 0.21, w * 0.21] : [0]
+      for (const d of at) {
+        round(out, q, d, 0.36, 0, clearM, CONCRETE, 0.9, 20, KIND.concrete)
+        // A band for the eyes, and a foot that takes the trolleys.
+        round(out, q, d, 0.366, 1.36, 1.5, YELLOW, 0.9, 20, KIND.plain); round(out, q, d, 0.385, 0, 0.16, WALL, 0.9, 20, KIND.concrete)
+      }
+      bar(out, shifted(q, -0.3), shifted(q, 0.3), q.right + 0.2, q.left - 0.2, q.right + 0.2, q.left - 0.2, clearM - 0.75, clearM, clearM - 0.75, clearM, CONCRETE, 0.9, KIND.concrete, 'brlse')
+    }
+    const rows = (q: StripAt): number[] => { const w = q.left - q.right; return w > 6 ? [-w * 0.33, w * 0.33] : [w * 0.25] }, z = Math.min(3.3, clearM - 0.5)
+    for (let s = from + 1; s + 3 < to; s += 4) {
+      const a = stripAt(p, s), b = stripAt(p, s + 2.4), x = rows(a), y = rows(b)
+      if (x.length !== y.length) continue
+      x.forEach((d, j) => {
+        bar(out, a, b, d - 0.09, d + 0.09, y[j] - 0.09, y[j] + 0.09, z + 0.05, z + 0.11, z + 0.05, z + 0.11, TRAY, 0.9, KIND.steel, 'trlse')
+        bar(out, a, b, d - 0.06, d + 0.06, y[j] - 0.06, y[j] + 0.06, z, z + 0.05, z, z + 0.05, LAMP, 1, KIND.lamp, 'brlse')
+        for (const h of [shifted(a, 0.4), shifted(b, -0.4)]) bar(out, shifted(h, -0.008), shifted(h, 0.008), d - 0.008, d + 0.008, d - 0.008, d + 0.008, z + 0.11, clearM, z + 0.11, clearM, TRAY, 0.9, KIND.steel, 'rlse')
+      })
+    }
+  }
+}
+
+/** A column on the ground between two tracks. */
+export function drawPier(x: number, y: number, yaw: number, lo: number, hi: number, out: PlatformSoup): void {
+  const q: StripAt = { s: 0, x, y, ux: Math.cos(yaw), uy: Math.sin(yaw), z: lo, foot: lo, right: 0, left: 0, onRight: false, onLeft: false }
+  round(out, q, 0, 0.45, -0.4, hi - lo, CONCRETE, 0.8, 20, KIND.concrete)
+  bar(out, shifted(q, -0.7), shifted(q, 0.7), -0.7, 0.7, -0.7, 0.7, -0.4, 0.5, -0.4, 0.5, CONCRETE, 0.6, KIND.concrete, 'trlse')
 }

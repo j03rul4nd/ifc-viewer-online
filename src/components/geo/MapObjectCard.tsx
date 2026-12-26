@@ -31,11 +31,12 @@ export function formatFact(f: Pick<ObjectFact, 'value' | 'unit' | 'basis'>, lang
   return `${rough ? '≈ ' : ''}${n}${unit}`
 }
 
-export function factsAsText(s: ObjectSelection, say: { type: string; fact: (f: ObjectFact) => string; basis: (f: ObjectFact) => string; gap: string[] }, lang: string): string {
+export function factsAsText(s: ObjectSelection, say: { type: string; fact: (f: ObjectFact) => string; basis: (f: ObjectFact) => string; gap: string[]; guess?: string }, lang: string): string {
   const { info } = s
   return [
     info.name ? `${info.name} (${say.type})` : say.type,
     ...info.facts.map((f) => `${say.fact(f)}: ${formatFact(f, lang)} (${say.basis(f)})`),
+    ...(say.guess ? [say.guess] : []),
     ...say.gap,
     info.url ? `${info.url}\n© OpenStreetMap contributors` : info.source,
   ].join('\n')
@@ -123,7 +124,7 @@ export function MapObjectBody({ selection, viewerApiRef, canEdit, onClose }: {
   }
   const other = (entry: StackEntry): void => { void withObjects((o) => { void o.select(entry.id).then((s) => { if (s) useMapObjectStore.getState().set(s, true) }) }) }
   const copy = (): void => {
-    const text = factsAsText(selection, { type, fact: factOf, basis: basisOf, gap: gapLines.map((g) => `${g.label}: ${g.value}`) }, lang)
+    const text = factsAsText(selection, { type, fact: factOf, basis: basisOf, gap: gapLines.map((g) => `${g.label}: ${g.value}`), guess: info.guess && t(`object.guess.${info.guess}`) }, lang)
     void navigator.clipboard?.writeText(text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) }).catch(() => { /* clipboard blocked: the card still says it */ })
   }
   const save = (radiusM: number): void => {
@@ -158,6 +159,7 @@ export function MapObjectBody({ selection, viewerApiRef, canEdit, onClose }: {
         <dl className={FACTS}>
           {info.facts.map((f) => <FactRow key={f.key} label={factOf(f)} value={formatFact(f, lang)} basis={basisOf(f)} rough={isEstimate(f.basis)} />)}
         </dl>
+        {info.guess && <p className="mt-1 text-[10.5px] max-md:text-[12px] text-[var(--text-dim)] leading-snug" data-testid="map-object-guess">{t(`object.guess.${info.guess}`)}</p>}
 
         {gapLines.length > 0 && (
           <div className="mt-1.5 pt-1.5 border-t border-[var(--border)]" data-testid="map-object-gap">

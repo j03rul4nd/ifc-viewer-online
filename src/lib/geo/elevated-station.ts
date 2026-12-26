@@ -18,6 +18,7 @@ import { runSliced, type SliceOptions } from './render-scheduler'
 import type { Steps } from './steps'
 import { shelteredForms } from './station-platforms'
 import { bandStrip, gradeStrips, type PlatformStrip } from './platforms/platform-strip'
+import { OVER_WIRE_M, piersUnder } from './platforms/over-tracks'
 import { platformLayerSteps } from './platforms/platform-layer'
 import {
   inRing, stationForm, stationGroups, STREET_CLEAR_M, TRACK_DECK_M, type PlatformBand, type StationForm, type TrackLevel, type V,
@@ -541,7 +542,9 @@ export function* raisedStationForms(features: ReadonlyArray<OsmFeature>, opts: S
 export function* raisedStationSteps(features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions & { quality?: string }): Steps<RaisedStationLayer | null> {
   const L = localFrame(opts), detailed = opts.quality !== 'simple'
   const { raised: forms, grade, strips } = yield* raisedStationForms(features, opts, detailed)
-  if (!forms.length && !grade.length && !strips.length) return null
+  // Columns between the tracks under a building that stands over them.
+  const piers = detailed ? piersUnder(features, L.toLocal).filter((p) => !L.excluded(p)).map((p) => { const lo = L.groundM(p); return { ...p, lo, hi: lo + OVER_WIRE_M } }) : []
+  if (!forms.length && !grade.length && !strips.length && !piers.length) return null
   const facts = new Map(features.filter((f) => f.style.platformFacts).map((f) => [f.id, f.style.platformFacts!]))
   const solids = new Solids(), glass = new Solids(), ranges: RaisedStationLayer['ranges'] = []
   const groundAt = (p: V): number => L.groundM(p)
@@ -595,7 +598,7 @@ export function* raisedStationSteps(features: ReadonlyArray<OsmFeature>, opts: S
     panes.name = 'osm-raised-station-glass'
     group.add(panes)
   }
-  const platforms = yield* platformLayerSteps(strips)
+  const platforms = yield* platformLayerSteps(strips, piers)
   if (platforms) group.add(...platforms.objects)
   return { object: group, forms, triangles: (solids.pos.length + glass.pos.length) / 9 + (platforms?.triangles ?? 0), ranges }
 }

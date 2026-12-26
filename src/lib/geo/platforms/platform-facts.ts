@@ -62,7 +62,7 @@ export function namePlatforms(features: ReadonlyArray<OsmFeature>, elements: Rea
   }
   for (const f of mine) {
     const facts = f.style.platformFacts!, c = middle(f.ring!), kx = 111_320 * Math.cos((c.lat * Math.PI) / 180)
-    if (inJapan(c)) facts.machines = true
+    if (inJapan(c.lat, c.lon)) facts.machines = true
     // `9・10番線ホーム` names the platform and not the station.
     let name = f.name && !/\d|ホーム|番線|andén|andana|quai|gleis|platform/i.test(f.name) ? f.name : undefined
     if (!name) {

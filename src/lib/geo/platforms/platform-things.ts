@@ -10,6 +10,7 @@ import * as THREE from 'three'
 import { platformMaterial } from './platform-material'
 import { SLOTS, type Fit, type FitSlot } from './platform-fit'
 import { pieceOf } from './platform-kit'
+import type { PlatformStrip } from './platform-strip'
 
 /** How far the full piece goes, and the plain one, metres; and how many of each at most. */
 const REACH: Record<FitSlot, { fine: number; far: number; most: number }> = {
@@ -18,9 +19,15 @@ const REACH: Record<FitSlot, { fine: number; far: number; most: number }> = {
 }
 const MOVED_M = 4, CELL_M = 40
 
-/** Null where nothing stands. Local metres: the group is scaled by whoever hangs it. */
-export function platformThings(fits: ReadonlyArray<Fit>): THREE.Group | null {
-  if (!fits.length) return null
+/** Purlins, gussets and hangers are thinner than a pixel from any further. */
+const THIN_M = 340
+
+/**
+ * Null where nothing stands. Local metres: the group is scaled by whoever hangs it.
+ * `thin` is shown only while the eye is near one of the platforms.
+ */
+export function platformThings(fits: ReadonlyArray<Fit>, thin: THREE.Object3D | null = null, strips: ReadonlyArray<PlatformStrip> = []): THREE.Group | null {
+  if (!fits.length && !thin) return null
   const group = new THREE.Group(), material = platformMaterial(true)
   group.name = 'osm-platform-things'
   const grid = new Map<string, number[]>()
@@ -46,6 +53,7 @@ export function platformThings(fits: ReadonlyArray<Fit>): THREE.Group | null {
   const eye = new THREE.Vector3(), was = new THREE.Vector3(Infinity, 0, 0), m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 0, 1)
   const far = Math.max(...Object.values(REACH).map((r) => Math.max(r.far, r.fine))), n = Math.ceil(far / CELL_M)
   const choose = (): void => {
+    if (thin) thin.visible = strips.some((p) => p.at.some((c, i) => i % 6 === 0 && Math.hypot(c.x - eye.x, c.y - eye.y, c.z - eye.z) < THIN_M))
     const near: Array<[number, number]> = [], cx = Math.floor(eye.x / CELL_M), cy = Math.floor(eye.y / CELL_M)
     if (Math.abs(eye.z) < 1e6) for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const k of grid.get(`${cx + i}:${cy + j}`) ?? []) { const f = fits[k], d = Math.hypot(f.x - eye.x, f.y - eye.y, f.z - eye.z); if (d < far) near.push([d, k]) }
     near.sort((a, b) => a[0] - b[0])

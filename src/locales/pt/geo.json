@@ -1013,6 +1013,10 @@
       "rotor": "Diâmetro do rotor",
       "supports": "Altura dos apoios"
     },
+    "guess": {
+      "platform": "Contorno, vias, números e cobertura: OpenStreetMap. Forma da cobertura, postes, luzes, placas, escadas e lugar dos bancos ou máquinas: uma estimativa.",
+      "concourse": "O mapa diz que fica sobre as vias. A altura a que começa e as colunas: uma estimativa."
+    },
     "factTo": {
       "clearance": "Altura livre sobre {{name}}",
       "headroom": "Altura livre sob {{name}}"

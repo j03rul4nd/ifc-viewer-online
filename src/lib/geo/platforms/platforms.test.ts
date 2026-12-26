@@ -6,6 +6,7 @@ import { BAY_M, KIND, PlatformSoup } from './platform-material'
 import { planFit } from './platform-fit'
 import { pieceOf } from './platform-kit'
 import { platformThings } from './platform-things'
+import { OVER_WIRE_M, piersUnder } from './over-tracks'
 
 const LAT = 35.66, LON = 139.7, KX = 111_320 * Math.cos((LAT * Math.PI) / 180)
 const local = (p: { lat: number; lon: number }): { x: number; y: number } => ({ x: (p.lon - LON) * KX, y: (p.lat - LAT) * 111_132 })
@@ -31,7 +32,7 @@ describe('what a platform says of itself', () => {
   it('has its numbers, its floor and its station, and nothing that nobody mapped', () => {
     const f = one({ surface: 'asphalt', bench: 'no' }).facts
     expect(f).toMatchObject({ numbers: ['3', '4'], surface: 'asphalt', bench: false, name: '新宿', latin: 'Shinjuku' })
-    expect(f.bin).toBeUndefined()
+    expect(f.bin).toBeUndefined(); expect(f.machines).toBe(true)
     expect(strips(quay(), track(0))[0].facts.name).toBeUndefined()
   })
   it('takes a name of its own for the station, but not one that is a number of platform', () => {
@@ -115,5 +116,38 @@ describe('what is built on it', () => {
     }
     expect(platformThings([])).toBeNull()
     expect(platformThings(planFit(one()).fits)!.children.length).toBeGreaterThan(8)
+  })
+})
+
+describe('a building the map puts over the tracks', () => {
+  const hall = (tags: Record<string, string>, x0 = -40, x1 = 52): unknown => way([[x0, 40], [x1, 40], [x1, 120], [x0, 120], [x0, 40]], { building: 'train_station', ...tags })
+  const built = (...e: unknown[]): OsmFeature[] => parse(...e).filter((f) => f.kind === 'building')
+  it('starts above their wires, and keeps its ground floor beside them', () => {
+    const all = built(hall({ layer: '2', height: '17.5' }), track(0), track(12)), over = all.filter((f) => f.style.overTracks)
+    expect(over).toHaveLength(1)
+    expect(over[0].height).toMatchObject({ minHeightM: OVER_WIRE_M, heightM: 17.5 })
+    const beside = all.filter((f) => !f.style.overTracks)
+    expect(beside).toHaveLength(2)
+    for (const f of beside) {
+      expect(f.height).toMatchObject({ minHeightM: 0, heightM: OVER_WIRE_M })
+      for (const p of f.ring!.map(local)) expect(Math.min(Math.abs(p.x), Math.abs(p.x - 12))).toBeGreaterThan(2.5)
+    }
+  })
+  it('stays as mapped where the map does not say it is over them, or is too low to be', () => {
+    for (const t of [{ height: '17.5' }, { layer: '1', height: '7' }, { layer: '-1', height: '17' }] as Array<Record<string, string>>) expect(built(hall(t), track(0), track(12)).every((f) => !f.style.overTracks)).toBe(true)
+    expect(built(hall({ layer: '1' }, 20, 90), track(0)).every((f) => !f.style.overTracks)).toBe(true)
+    expect(built(hall({ layer: '1' }), track(0, { bridge: 'yes', layer: '1' })).every((f) => !f.style.overTracks)).toBe(true)
+  })
+  it('has columns only where a train clears them, and none on a platform', () => {
+    const fs = parse(hall({ layer: '2' }), track(0), track(4), track(12)), out = piersUnder(fs, local)
+    expect(out.length).toBeGreaterThan(5)
+    for (const p of out) expect(Math.min(...[0, 4, 12].map((x) => Math.abs(p.x - x)))).toBeGreaterThan(1.475 + 0.45)
+    expect(piersUnder(parse(hall({ layer: '2' }), quay(), track(0), track(12)), local)).toHaveLength(0)
+  })
+  it('stands on the platform under it, on columns with their own lamps', () => {
+    const p = strips(quay({ shelter: 'yes' }), track(0), track(12), hall({ layer: '2' }))[0]
+    expect(p.halls).toHaveLength(1)
+    expect(p.halls![0].clearM).toBeCloseTo(OVER_WIRE_M - p.at[0].z, 1)
+    expect(p.roofs.length).toBe(2)
   })
 })
