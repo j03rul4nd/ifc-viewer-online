@@ -69,7 +69,7 @@ export function markYards(features: ReadonlyArray<OsmFeature>, elements: Readonl
   const taken: P[] = [], grown = features.flatMap((f) => (f.kind === 'tree' && f.point ? [m(f.point)] : []))
   /** Room for something this big: nothing built, driven or walked on, nor put there before. */
   const free = (c: P, u: P, a: number, b: number, apart = 1): boolean => {
-    if (taken.some((t) => Math.hypot(t.x - c.x, t.y - c.y) < a + apart)) return false
+    if (taken.some((t) => Math.abs(t.x - c.x) < a + apart && Math.hypot(t.x - c.x, t.y - c.y) < a + apart)) return false
     for (const [i, j] of [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [0, 1]]) {
       const p = { x: c.x + u.x * a * i - u.y * b * j, y: c.y + u.y * a * i + u.x * b * j }
       if ((cells.get(`${Math.floor(p.x / CELL)},${Math.floor(p.y / CELL)}`) ?? []).some((r) => inRing(p, r))) return false
