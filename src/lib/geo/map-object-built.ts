@@ -12,7 +12,7 @@ import type { OsmFeature } from './osm-features'
 
 interface InfraLike {
   kind: string; kv?: number; heightM?: number; minor?: boolean
-  hubM?: number; rotorM?: number; mw?: number; widthM?: number
+  hubM?: number; rotorM?: number; mw?: number; widthM?: number; pool?: { use?: string }
 }
 export interface BuiltThing {
   /** Key of `object.type`. */
@@ -41,13 +41,13 @@ function lineSize(kv: number | undefined, minor: boolean): { h: number; arm: num
 
 const TYPE: Record<string, string> = {
   support: 'powerTower', line: 'powerLine', portal: 'powerTower', substation: 'substation', transformer: 'transformer', turbine: 'windTurbine',
-  solar: 'solarField', dam: 'dam', mast: 'mast', water_tower: 'waterTower', chimney: 'chimney', tank: 'tank', silo: 'silo', pipeline: 'pipeline', conveyor: 'conveyor',
+  solar: 'solarField', dam: 'dam', mast: 'mast', water_tower: 'waterTower', chimney: 'chimney', tank: 'tank', silo: 'silo', pipeline: 'pipeline', conveyor: 'conveyor', pool: 'swimmingPool',
 }
 /** Usual height and half width of what stands by itself, metres. */
 const USUAL: Record<string, { h: number; r: number }> = {
   mast: { h: 35, r: 1.5 }, water_tower: { h: 30, r: 5 }, chimney: { h: 45, r: 2 }, tank: { h: 12, r: 8 }, silo: { h: 18, r: 3 },
   transformer: { h: 3, r: 1.5 }, substation: { h: 6, r: 4 }, solar: { h: 2, r: 4 }, portal: { h: 14, r: 6 }, dam: { h: 10, r: 4 },
-  pipeline: { h: 1.2, r: 0.6 }, conveyor: { h: 4, r: 1.2 },
+  pipeline: { h: 1.2, r: 0.6 }, pool: { h: 0.3, r: 3 }, conveyor: { h: 4, r: 1.2 },
 }
 export const BUILT_TYPES: readonly string[] = [...new Set(Object.values(TYPE)), 'busStop', 'busPlatform']
 
@@ -57,7 +57,8 @@ export function builtThing(f: OsmFeature): BuiltThing | null {
   if (s.busStop) return { type: 'busStop', form: f.point ? 'post' : 'area', h: 3, low: 0, r: 2, tagged: false }
   if (s.busIsland) return { type: 'busPlatform', form: f.point ? 'post' : 'area', h: 0.3, low: 0, r: 2, tagged: false }
   const i = s.infra
-  if (!i || !TYPE[i.kind]) return null
+  // A fountain's basin is pressed as the water it also is.
+  if (!i || !TYPE[i.kind] || i.pool?.use === 'basin') return null
   const type = TYPE[i.kind], tagged = i.heightM !== undefined, form = f.point ? 'post' as const : undefined
   if (i.kind === 'line') {
     const c = lineSize(i.kv, !!i.minor)
@@ -74,7 +75,7 @@ export function builtThing(f: OsmFeature): BuiltThing | null {
     return { type, form: 'post', h: i.heightM ?? (i.hubM ?? rotorM * 0.82) + rotorM / 2, low: 0, r: 3, tagged, rotorM, rotorTagged: i.rotorM !== undefined }
   }
   const u = USUAL[i.kind] ?? { h: 5, r: 1 }
-  const area = !form && (i.kind === 'substation' || i.kind === 'solar' || i.kind === 'transformer' || closed(f))
+  const area = !form && (i.kind === 'substation' || i.kind === 'solar' || i.kind === 'transformer' || i.kind === 'pool' || closed(f))
   return { type, form: form ?? (area ? 'area' : 'line'), h: i.heightM ?? u.h, low: 0, r: i.widthM ? i.widthM / 2 : u.r, tagged, kv: i.kv }
 }
 

@@ -6,17 +6,19 @@ import { ReliefKit, reliefOf } from './house-relief'
 import type { OsmFeature } from './osm-features'
 
 type P = { x: number; y: number }
+/** A building always has its outline. */
+type House = OsmFeature & { ring: NonNullable<OsmFeature['ring']> }
 const rect = (x0: number, y0: number, x1: number, y1: number): P[] => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }]
 /** Plan metres kept as latitude and longitude, so a ring reads back as itself. */
-const building = (id: string, r: P[], heightM = 20, more: Partial<OsmFeature> = {}): OsmFeature => ({
+const building = (id: string, r: P[], heightM = 20, more: Partial<House> = {}): House => ({
   id, kind: 'building', ring: r.map((p) => ({ lat: p.y, lon: p.x })), height: { heightM, minHeightM: 0, estimated: false, basis: 'levels' }, style: {} as OsmFeature['style'], ...more,
 })
-const area = (f: OsmFeature): number => {
-  const r = f.ring!
+const area = (f: House): number => {
+  const r = f.ring
   return Math.abs(r.reduce((a, p, i) => a + p.lon * r[(i + 1) % r.length].lat - r[(i + 1) % r.length].lon * p.lat, 0)) / 2
 }
-const open = (features: OsmFeature[], plan: P[], floorM: number, view: HostView = 'open', flats: FlatOnMap[] = [{ modelId: 'm', plan: [plan] }]) =>
-  openHosts(features, flats, view, (f) => ({ ring: f.ring!.map((p) => ({ x: p.lon, y: p.lat })), holes: [], groundM: 5, floorM, topM: floorM + 3.2 }), (p) => ({ lat: p.y, lon: p.x }))
+const open = (features: House[], plan: P[], floorM: number, view: HostView = 'open', flats: FlatOnMap[] = [{ modelId: 'm', plan: [plan] }]) =>
+  openHosts(features, flats, view, (f) => ({ ring: f.ring.map((p) => ({ x: p.lon, y: p.lat })), holes: [], groundM: 5, floorM, topM: floorM + 3.2 }), (p) => ({ lat: p.y, lon: p.x }))
 
 describe('a building opened for one of its flats', () => {
   const house = building('w1', rect(0, 0, 11, 16)), next = building('w2', rect(11, 0, 22, 16))
@@ -55,7 +57,7 @@ describe('a building opened for one of its flats', () => {
   it('opens a building twice for two flats of it', () => {
     const flats = [{ modelId: 'a', plan: [flat] }, { modelId: 'b', plan: [flat] }]
     const { features, hosts } = openHosts([house], flats, 'whole',
-      (f, m) => ({ ring: f.ring!.map((p) => ({ x: p.lon, y: p.lat })), holes: [], groundM: 5, floorM: m.modelId === 'a' ? 10.9 : 4.3, topM: m.modelId === 'a' ? 14.1 : 7.5 }), (p) => ({ lat: p.y, lon: p.x }))
+      (f, m) => ({ ring: f.ring.map((p) => ({ x: p.lon, y: p.lat })), holes: [], groundM: 5, floorM: m.modelId === 'a' ? 10.9 : 4.3, topM: m.modelId === 'a' ? 14.1 : 7.5 }), (p) => ({ lat: p.y, lon: p.x }))
     expect(hosts).toHaveLength(2)
     expect(features.map((f) => Math.round(f.height.minHeightM * 10) / 10).sort((a, b) => a - b)).toEqual([0, 4.3, 7.5, 10.9, 14.1])
   })

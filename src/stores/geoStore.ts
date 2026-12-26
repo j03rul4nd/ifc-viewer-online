@@ -14,6 +14,8 @@ import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import { createLogger } from '../lib/logger'
 import { clampTerrainLook, DEFAULT_TERRAIN_LOOK } from '../lib/geo/terrain-look'
+import { DEFAULT_INTERIOR, type InteriorSetting } from '../lib/scene-doc/scene-interior'
+import type { SceneRails } from '../lib/scene-doc/scene-rails'
 import type { FeatureKind } from '../lib/geo/osm-features'
 import type { FacilityKind } from '../lib/geo/context-suppression'
 import type { HiddenByModel } from '../lib/geo/model-context'
@@ -307,6 +309,8 @@ interface GeoStore {
   flatHosts: ReadonlyArray<FlatHost>
   /** Whether the storeys over a flat are drawn. */
   hostView: HostView
+  /** Models painted by their kind of element, or as their files say. */
+  modelColours: 'type' | 'file'
   /** How much of the active model is under the ground, once measured on the map. */
   burial: BurialAssessment | null
   /**
@@ -366,6 +370,12 @@ interface GeoStore {
    * page view only: drawn hidden alongside `hiddenFeatures`, never saved.
    */
   sceneHidden: string[]
+  /** Tracks whose height the open scene gives; this page view only. */
+  sceneRails: SceneRails[]
+  /** The light inside models under the ground; this page view only. */
+  interior: InteriorSetting
+  /** Lamps there are to light: 0 hides the control. */
+  interiorLamps: number
   /** True when the query hit its cap — the view is a partial picture. */
   buildingsTruncated: boolean
   /**
@@ -483,6 +493,9 @@ interface GeoStore {
   /** Strike out one mapped feature. Idempotent on id. */
   hideFeature: (f: HiddenMapFeature) => void
   setSceneHidden: (ids: string[]) => void
+  setSceneRails: (rails: SceneRails[]) => void
+  setInterior: (s: Partial<InteriorSetting>) => void
+  setInteriorLamps: (n: number) => void
   /** Put one back. */
   showFeature: (id: string) => void
   /** Put every one of them back. */
@@ -501,6 +514,7 @@ interface GeoStore {
   setHiddenByModels: (list: HiddenByModel[]) => void
   setFlatHosts: (list: ReadonlyArray<FlatHost>) => void
   setHostView: (v: HostView) => void
+  setModelColours: (v: 'type' | 'file') => void
   /** Draw one of them all the same, or let it go again. */
   keepFeature: (id: string, keep: boolean) => void
   setBurial: (b: BurialAssessment | null) => void
@@ -568,6 +582,7 @@ export const useGeoStore = create<GeoStore>()(
       keptFeatures: [],
       flatHosts: [],
       hostView: 'open',
+      modelColours: 'type',
       burial: null,
       subsurfaceMarkers: lsGet(LS_SUBSURFACE_MARKERS) !== '0',
       undergroundCounts: null,
@@ -586,6 +601,9 @@ export const useGeoStore = create<GeoStore>()(
       suppressContext:    clearStoredSuppress(),
       hiddenFeatures:     readHiddenFeatures(),
       sceneHidden:        [],
+      sceneRails:         [],
+      interior:           DEFAULT_INTERIOR,
+      interiorLamps:      0,
       buildingReachM:     null,
       buildingsTruncated: false,
       buildingsOverture: 0,
@@ -765,6 +783,9 @@ export const useGeoStore = create<GeoStore>()(
         set({ suppressContext: v }, false, 'setSuppressContext')
       },
 
+      setSceneRails: (sceneRails) => set({ sceneRails }, false, 'setSceneRails'),
+      setInterior: (s) => set({ interior: { ...get().interior, ...s } }, false, 'setInterior'),
+      setInteriorLamps: (interiorLamps) => set({ interiorLamps }, false, 'setInteriorLamps'),
       setSceneHidden: (ids) => set({ sceneHidden: [...new Set(ids)] }, false, 'setSceneHidden'),
 
       hideFeature: (f) => {
@@ -833,7 +854,7 @@ export const useGeoStore = create<GeoStore>()(
         set({ terrainExaggeration: clamped }, false, 'setTerrainExaggeration')
       },
 
-      setSubsurfaceMode: (mode) => set({ subsurfaceMode: mode, ...(mode === 'cut' ? {} : { subsurfaceLevel: null }) }, false, 'setSubsurfaceMode'),
+      setSubsurfaceMode: (mode) => set({ subsurfaceMode: mode, ...(mode === 'cut' || mode === 'under' ? {} : { subsurfaceLevel: null }) }, false, 'setSubsurfaceMode'),
       setSubsurfaceLevel: (l) => set({ subsurfaceLevel: l }, false, 'setSubsurfaceLevel'),
       setModelKind: (modelId, kind) => set((s) => {
         const { [modelId]: _was, ...rest } = s.modelKinds
@@ -842,6 +863,7 @@ export const useGeoStore = create<GeoStore>()(
       setModelDepths: (d) => set({ modelDepths: d }, false, 'setModelDepths'),
       setHiddenByModels: (list) => set({ hiddenByModels: list }, false, 'setHiddenByModels'),
       setFlatHosts: (list) => set({ flatHosts: list }, false, 'setFlatHosts'),
+      setModelColours: (v) => set({ modelColours: v }, false, 'setModelColours'),
       setHostView: (v) => set({ hostView: v }, false, 'setHostView'),
       keepFeature: (id, keep) => set((s) => ({
         keptFeatures: keep ? [...new Set([...s.keptFeatures, id])] : s.keptFeatures.filter((k) => k !== id),

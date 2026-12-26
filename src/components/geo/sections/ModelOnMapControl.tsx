@@ -27,7 +27,7 @@ export function ModelOnMapControl() {
   const spatialTrees = useValidationStore((s) => s.spatialTrees)
   const s = useGeoStore(useShallow((st) => ({
     mapMode: st.mapMode, placement: st.placement, editing: st.editing, suppress: st.suppressContext,
-    kinds: st.modelKinds, depths: st.modelDepths, hidden: st.hiddenByModels, hosts: st.flatHosts, hostView: st.hostView, setHostView: st.setHostView,
+    kinds: st.modelKinds, depths: st.modelDepths, hidden: st.hiddenByModels, hosts: st.flatHosts, hostView: st.hostView, setHostView: st.setHostView, colours: st.modelColours, setColours: st.setModelColours,
     setModelKind: st.setModelKind, keepFeature: st.keepFeature,
   })))
   const [open, setOpen] = useState(false)
@@ -64,6 +64,15 @@ export function ModelOnMapControl() {
     }
     return [...by.values()]
   }, [s.hidden])
+
+  // In a narrow street the houses across hide a flat from everywhere but above it.
+  const lookInside = (): void => {
+    const api = ctl.viewerApiRef.current, b = api?.getModelBounds(active?.id), now = api?.getCameraViewpoint()
+    if (!api || !b || !now) return
+    const { center: c, size } = b, dx = now.position.x - c.x, dz = now.position.z - c.z, l = Math.hypot(dx, dz) || 1
+    const up = Math.max(size.x, size.z) * 1.35, back = up * 0.4
+    api.setCameraLookAt({ x: c.x + (dx / l) * back, y: c.y + up, z: c.z + (dz / l) * back }, { x: c.x, y: c.y, z: c.z }, true)
+  }
 
   if (!mapOn || !active) return null
   const reason = read?.reasons[0]
@@ -122,13 +131,21 @@ export function ModelOnMapControl() {
           </div>
           <div className="flex">
             <Segmented
-              label={t('modelOnMap.hostView')} value={s.hostView} onChange={s.setHostView}
+              label={t('modelOnMap.hostView')} value={s.hostView} onChange={(v) => { s.setHostView(v); if (v === 'inside') lookInside() }}
               options={[{ id: 'inside', label: t('modelOnMap.hostInside') }, { id: 'open', label: t('modelOnMap.hostOpen') }, { id: 'whole', label: t('modelOnMap.hostWhole') }]}
             />
           </div>
           <Hint>{t('modelOnMap.hostFound', { m: floorM.toFixed(1) })} {t('modelOnMap.storeyHint')}</Hint>
         </>
       ) : <Hint>{t('modelOnMap.hostMissing')}</Hint>)}
+
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[10.5px] max-md:text-[13px] text-[var(--text-dim)]">{t('modelOnMap.colours')}</span>
+        <Segmented
+          label={t('modelOnMap.colours')} value={s.colours} onChange={s.setColours}
+          options={[{ id: 'type', label: t('modelOnMap.coloursType') }, { id: 'file', label: t('modelOnMap.coloursFile') }]}
+        />
+      </div>
 
       {height && (
         <Notice

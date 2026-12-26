@@ -45,6 +45,8 @@ export interface SolarSystemContext {
   getModelObject(modelId: string): THREE.Object3D | null
   /** Subscribe to model loads (appBus 'model:loaded'). Returns unsubscribe. */
   onModelLoaded(cb: (modelId: string) => void): () => void
+  /** Height of the map's ground at a point; null without a map. */
+  groundAt?(x: number, z: number): number | null
 }
 
 // ── Public API ──────────────────────────────────────────────────────────────────
@@ -309,6 +311,13 @@ export function createSolarSystem(ctx: SolarSystemContext): SolarSystemAPI {
     catcher.rotation.x = -Math.PI / 2
     catcher.receiveShadow = true
     catcher.name = 'solar-shadow-catcher'
+    // Under a station the catcher lies below the map's ground: a cut or a pit
+    // then showed the shadows of the towers lying on nothing.
+    catcher.onBeforeRender = () => {
+      if (!catcher) return
+      const g = ctx.groundAt?.(catcher.position.x, catcher.position.z) ?? null
+      material.opacity = g !== null && g - catcher.position.y > 1 ? 0 : CATCHER_OPACITY
+    }
     ctx.scene.add(catcher)
     updateCatcher(ctx.getActiveModelBounds() ?? { center: { x: 0, y: 0, z: 0 }, size: { x: 50, y: 20, z: 50 } })
   }

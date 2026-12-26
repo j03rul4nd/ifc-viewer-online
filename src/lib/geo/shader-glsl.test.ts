@@ -15,6 +15,7 @@ import { createFacadeMaterial } from './facade-shader'
 import { createBarrierMaterial } from './street-furniture'
 import { createWallMaterial } from './wall-material'
 import { createStairwellMaterial } from './metro-entrance-mesh'
+import { poolDeckMaterial, poolWaterMaterial } from './pool-shader'
 
 /** GLSL ES 3.00 §3.8: reserved for future use — illegal as identifiers. */
 const RESERVED = [
@@ -50,6 +51,8 @@ describe.each([
   ['barrier', () => createBarrierMaterial()],
   ['wall', () => createWallMaterial()],
   ['stairwell', () => createStairwellMaterial()],
+  ['pool water', () => poolWaterMaterial()],
+  ['pool deck', () => poolDeckMaterial()],
 ])('%s shader patch', (_name, make) => {
   const lib = THREE.ShaderLib.standard
   const out = patched(make())

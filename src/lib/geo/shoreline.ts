@@ -18,8 +18,10 @@ import * as THREE from 'three'
 
 export interface P { x: number; y: number }
 
+export type ShoreKind = 'stone' | 'earth'
+
 /** A body of water: its outline and islands in local metres, and its level. */
-export interface ShoreBody { rings: ReadonlyArray<ReadonlyArray<P>>; levelM: number; isSea: boolean; levelAt?: (x: number, y: number) => number }
+export interface ShoreBody { rings: ReadonlyArray<ReadonlyArray<P>>; levelM: number; isSea: boolean; levelAt?: (x: number, y: number) => number; /** What the water is says how it is edged (water-kind); else the height of its bank does. */ edge?: ShoreKind }
 
 /** Distances are kept up to this, metres; both ways from the shore. */
 export const SHORE_REACH_M = 4
@@ -45,7 +47,7 @@ export const isCut = (a: P, b: P): boolean =>
   (Math.abs(a.x - b.x) < 0.02 || Math.abs(a.y - b.y) < 0.02) && Math.hypot(a.x - b.x, a.y - b.y) > 20
 
 /** A piece of shore, the water on the left of a → b. */
-export interface ShoreEdge { a: P; b: P; levelM: number; ring: number; sea?: boolean }
+export interface ShoreEdge { a: P; b: P; levelM: number; ring: number; sea?: boolean; edge?: ShoreKind }
 
 /** Edges of the water that are a shore: with land on one side. */
 export function shoreEdges(
@@ -68,15 +70,21 @@ export function shoreEdges(
         // The water on the left of a → b.
         const a = at(k / n), b = at((k + 1) / n)
         const levelM = body.levelAt?.(m.x, m.y) ?? body.levelM
-        out.push(left ? { a, b, levelM, ring, sea: body.isSea } : { a: b, b: a, levelM, ring, sea: body.isSea })
+        const more = { levelM, ring, sea: body.isSea, ...(body.edge ? { edge: body.edge } : {}) }
+        out.push(left ? { a, b, ...more } : { a: b, b: a, ...more })
       }
     }
   }
   return out
 }
 
-/** The distance to the shore as a picture, or null when no shore is near. */
-export function shoreMap(bodies: ReadonlyArray<ShoreBody>, edges: ReadonlyArray<{ a: P; b: P }>, centre: P): ShoreMap | null {
+/**
+ * The distance to the shore as a picture, or null when no shore is near.
+ * `works`: outlines of what stands instead of the ground (a dam's body): cut as the water is, with no wall.
+ */
+export function shoreMap(mapped: ReadonlyArray<ShoreBody>, shore: ReadonlyArray<{ a: P; b: P }>, centre: P, works: ReadonlyArray<ReadonlyArray<P>> = []): ShoreMap | null {
+  const bodies = works.length === 0 ? mapped : [...mapped, ...works.map((r): ShoreBody => ({ rings: [r], levelM: 0, isSea: false }))]
+  const edges = works.length === 0 ? shore : [...shore, ...works.flatMap((r) => r.map((a, i) => ({ a, b: r[(i + 1) % r.length] })))]
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
   for (const { a, b } of edges) for (const p of [a, b]) {
     if (Math.abs(p.x - centre.x) > HALF_M || Math.abs(p.y - centre.y) > HALF_M) continue
@@ -220,7 +228,7 @@ export function shoreWall(
   for (const list of byRing.values()) {
     const rises = list.map((e) => (topM((e.a.x + e.b.x) / 2, (e.a.y + e.b.y) / 2) ?? NaN) - e.levelM).filter(Number.isFinite).sort((a, b) => a - b)
     if (!rises.length) continue
-    const built = rises[rises.length >> 1] >= BUILT_FROM_M, tone = built ? STONE : EARTH
+    const built = list[0].edge ? list[0].edge === 'stone' : rises[rises.length >> 1] >= BUILT_FROM_M, tone = built ? STONE : EARTH
     for (const { a, b, levelM } of list) {
       const l = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(l / STEP_M))
       // Water on the left of a → b: the wall faces it.

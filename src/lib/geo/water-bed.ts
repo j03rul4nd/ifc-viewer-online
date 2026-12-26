@@ -16,6 +16,7 @@ import type { OsmFeature } from './osm-features'
 import { latLonToNormalized } from './geo-math'
 import { POND_BED_DEPTH_M, ringTester, type P } from './pond-carve'
 import type { ShoreBody } from './shoreline'
+import { WATER_EDGE } from './water-kind'
 
 /** The level the water is drawn at over a normalized point, or null on land. */
 export type WaterLevelAt = (nx: number, ny: number) => number | null
@@ -87,7 +88,7 @@ export function waterLevelAt(
       x0, x1, y0, y1, levelM, at, on: ringTester(r),
       islands: isles.map((h) => ringTester(h)),
     })
-    shores.push({ rings: [r, ...isles], levelM, isSea: f.isSea === true, levelAt: at && ((x, y) => at(from.x + x * frame.mToN, from.y + y * frame.mToN)) })
+    shores.push({ rings: [r, ...isles], levelM, isSea: f.isSea === true, ...(f.style.waterBody && WATER_EDGE[f.style.waterBody] ? { edge: WATER_EDGE[f.style.waterBody] } : {}), levelAt: at && ((x, y) => at(from.x + x * frame.mToN, from.y + y * frame.mToN)) })
   }
   if (bodies.length === 0) return null
   const toX = (nx: number): number => (nx - o!.x) / frame.mToN, toY = (ny: number): number => (ny - o!.y) / frame.mToN

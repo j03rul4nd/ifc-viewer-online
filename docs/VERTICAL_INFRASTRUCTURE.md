@@ -680,11 +680,12 @@ metro platform — is placed at its **true depth** by `ground-frame` and is neve
 snapped to the DEM. That is correct, and it is also why it was invisible: the
 terrain is opaque and depth-writing, and the surface camera stops at 88°.
 
-`subsurface.ts` + `geo-system.setSubsurfaceMode()` add three views:
+`subsurface.ts` + `geo-system.setSubsurfaceMode()` add four views:
 
 | Mode | What happens | For |
 |---|---|---|
 | `surface` | The normal map. The camera stays above the horizon. | Buildings |
+| `under` | The city is put out and what is under the street is drawn by itself ([below](#under-the-street-underworld)). | Stations, metro lines and their trains; a buried model |
 | `xray` | Every map surface under `geoRoot` drops to 28 % opacity and stops writing depth. | A long tunnel read through the hill |
 | `cut` | Clipping planes (`clipIntersection`) remove the map over the model's footprint plus a margin, and earth-coloured walls follow the ground line down to the model's underside. | A station box, a portal |
 
@@ -750,6 +751,53 @@ one of four things:
 three-level station, car park with a ramp, house with a basement), marked as
 invented in name and header. `city-shots.mjs --ifc <file> --ifc-at lat,lon,degrees`
 photographs one where a hard place is.
+
+### Under the street (`underworld/`)
+
+The x-ray fades the map and lays everything over it. This view answers another
+question, *what is down there and how deep*, and draws only that.
+
+| File | What it does |
+|---|---|
+| `under-plan.ts` | Pure geometry: tunnels, platforms and their rooms, passages, stairs, exits, the sheet of the city above, the list of stations with their floors |
+| `under-mesh.ts` | Its materials: solid, glass, edges, a grid under the deepest rails, the lights of the trains. Five draw calls. The dark, and the curtain between the two worlds |
+| `meet-platforms.ts` | Brings the rails to the height of the platform they run along. Pure |
+| `names.ts` | Mapped names in the reader's language (`name:es`, `name:en`) with the local one beside it. Pure |
+| `under-pose.ts` | Where to look from, the move there, which names have room. Pure |
+| `under-view.ts` | Going down and back, floors, lines, following a train, what is under the pointer |
+| `components/geo/UndergroundView.tsx`, `GoUnder.tsx` | The depth rule, the names, the card; the button |
+
+- **The city is not faded, it is not drawn.** `geoRoot.visible` is false while
+  somebody is below, and the view hangs from a root of its own with the same
+  matrix. No material of the map changes, so nothing has to be put back, and a
+  frame costs less than one of the street. Tiles, shadows and city detail rest.
+- **The curtain.** Going down, a dark sheet drawn after the city dims it and
+  clears its depth, so the glass and the lines below show through while the
+  street goes. Then it lifts on what is solid. With reduced motion there is
+  neither curtain nor camera move.
+- **Order of reading:** trains and platforms solid and lit; passages, stairs and
+  exits as thin glass with edges; tunnels as glass in the colour the map gives
+  the line; road tunnels and the city above barely there.
+- **Trains run in the tunnels that are drawn:** both come from `buildTrainScene`,
+  with the same `SolvedDepths`. A scene's given rails count too.
+- **Rails meet their platform.** `layer` only orders what crosses, and the depth
+  worked out from it left Tochomae's trains 14 m under its platforms. A tunnel
+  that runs along a platform's edge for 40 m is brought to it, and goes back to
+  its own depth at a grade a metro climbs. Only in this view; still an estimate.
+- **A station is a name.** Passages join a whole district into one solved
+  station (Shinjuku). Here platforms go to the nearest station name of the company
+  that runs the track beside them (`operator`), or the nearest of all, and
+  a station lists only the floors near its own platforms and the lines whose
+  tunnels run along them. The map's route relations are not asked for, so a
+  track without a name lists no line rather than a guessed one.
+- **Depths say what they are.** Those of the map carry `≈` and the sentence that
+  they are estimated. With a model of the user's own under the street, its
+  storeys take the rule's place, measured, and `setSubsurfaceMode('under', { y, nextY })`
+  cuts it above one of them.
+- **The model is the truth where it stands** (`skip`), as in the other views.
+- Loaded and built the first time somebody goes down. Off, it costs nothing.
+
+`scripts/geo/under-shots.mjs` takes pictures and films of it from saved data.
 
 ### OSM underground context (`underground-layer.ts`)
 

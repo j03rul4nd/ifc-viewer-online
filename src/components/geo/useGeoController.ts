@@ -310,7 +310,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
 
   const setSubsurfaceLevel = useCallback((l: { name: string; y: number; nextY: number | null } | null): void => {
     useGeoStore.getState().setSubsurfaceLevel(l)
-    withGeo((geo) => geo.setSubsurfaceMode('cut', l))
+    withGeo((geo) => geo.setSubsurfaceMode(useGeoStore.getState().subsurfaceMode === 'under' ? 'under' : 'cut', l))
   }, [withGeo])
 
   const setSubsurfaceMarkers = useCallback((on: boolean): void => {

@@ -16,10 +16,37 @@ import { PROP_ASSETS_KB } from '../../../lib/geo/props-assets'
 import type { FeatureKind } from '../../../lib/geo/osm-features'
 import type { SceneLayerStat } from '../../../lib/geo/scene-budget'
 import { useGeoCtl } from '../useGeoController'
+import { useTwinDeviceStore } from '../../../stores/twinDeviceStore'
+import { inTokyo, trainModeOf, trainSource, TRAIN_SOURCE_ID, type TrainMode } from '../../../lib/trains/train-feed'
 import { DETAIL_ONLY_KINDS, LAYER_GROUPS } from '../labels'
 import { WaterCrossings } from './WaterCrossings'
 import { WaterExposure } from './WaterExposure'
 import { Caption, Choices, Group, Hint, MoreInfo, Notice, SwitchRow } from '../ui'
+
+/** Off, the real feed where there is one, or simulated. The source is the twin's: this only adds and removes it. */
+function TrainChoice({ live }: { live: boolean }) {
+  const { t } = useTranslation('geo')
+  const mode = useTwinDeviceStore((s) => trainModeOf(s.sources))
+  const pick = (next: TrainMode): void => {
+    const twin = useTwinDeviceStore.getState()
+    twin.removeSource(TRAIN_SOURCE_ID)
+    if (next === 'off') return
+    twin.upsertSource(trainSource(next, t(next === 'live' ? 'trains.sourceLive' : 'trains.sourceSimulated')))
+    if (!twin.active) twin.setActive(true)
+  }
+  const modes: TrainMode[] = live || mode === 'live' ? ['off', 'live', 'simulated'] : ['off', 'simulated']
+  return (
+    <>
+      <Caption>{t('trains.title')}</Caption>
+      <Choices
+        label={t('trains.title')}
+        options={modes.map((id) => ({ id, label: t(`trains.${id}`), active: mode === id }))}
+        onSelect={(id) => pick(id as TrainMode)}
+      />
+      <MoreInfo label={t('context.whatIsIt')}>{t('trains.hint')}</MoreInfo>
+    </>
+  )
+}
 
 /** Shanghai's extra park kit is only fetched inside this box. */
 function inShanghai(lat: number, lon: number): boolean {
@@ -164,6 +191,9 @@ export function ContextSection() {
           <MoreInfo label={t('context.whatIsIt')}>{t('ski.hint')}</MoreInfo>
         </>
       )}
+
+      {/* ── Moving trains: a source of the twin, real or simulated ────────── */}
+      {ready && s.buildingsCounts.rail > 0 && <TrainChoice live={!!s.placement && inTokyo(s.placement.lat, s.placement.lon)} />}
 
       {/* ── Scenery: kept apart from the mapped layers — the distinction is
           the point, not a detail. ─────────────────────────────────────────── */}

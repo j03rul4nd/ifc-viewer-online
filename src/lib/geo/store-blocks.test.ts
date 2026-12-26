@@ -63,9 +63,16 @@ describe('which buildings are which', () => {
   it('takes a tall store for a block anywhere, a low one for a hall', () => {
     const o: [number, number] = [41.39, 2.17], tall = home('w1', 0, 0, 60, 40, 32, { mall: true, use: 'retail' }, o), low = home('w2', 80, 0, 60, 40, 12, { mall: true, use: 'retail' }, o)
     markStores([tall, low, road(o)])
-    expect(tall.style.store?.kind).toBe('block'); expect(low.style.store).toBeUndefined()
+    expect(tall.style.store?.kind).toBe('block'); expect(low.style.store?.kind).toBe('hall')
     const faces = tall.style.store!.faces.map((f) => f.street)
     expect(Math.max(...faces)).toBe(faces[0]); expect(faces[2]).toBe(0)
+  })
+  it('takes the gap between two halls of a centre for a walk, not one a car park wide', () => {
+    const o: [number, number] = [41.44, 2.197], hall = (id: string, y: number): OsmFeature => home(id, 0, y, 60, 40, 12, { mall: true, use: 'retail' }, o)
+    const list = [hall('w1', 0), hall('w2', 52), hall('w3', 150)]
+    markStores(list)
+    const seen = list.map((f) => f.style.store!.faces.map((x) => x.street))
+    expect(seen[0]).toEqual([0, 0, 1, 0]); expect(seen[1]).toEqual([1, 0, 0, 0]); expect(seen[2]).toEqual([0, 0, 0, 0])
   })
   it('hangs columns of signs only where cities do', () => {
     const tokyo: [number, number] = [35.69, 139.7], europe: [number, number] = [41.39, 2.17]

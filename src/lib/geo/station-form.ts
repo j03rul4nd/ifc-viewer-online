@@ -175,7 +175,7 @@ export function stationGroups(features: ReadonlyArray<OsmFeature>, toLocal: ToLo
   if (tracks.length === 0) return []
   const out: StationGroup[] = []
   const platforms = features.filter((f) => isPlatform(f) && (f.vertical?.structure ?? 'ground') !== 'tunnel' && (f.vertical?.layer ?? 0) >= 0)
-    .map((f) => ({ f, ring: f.ring!.map(toLocal), used: false }))
+    .map((f) => ({ f, ring: (f.style.clearRing ?? f.ring!).map(toLocal), used: false }))
     .filter((p) => { const b = boxOf(p.ring); return Math.hypot(b[2] - b[0], b[3] - b[1]) >= MIN_STATION_M })
   // On the ground beside a bridge is on the ground: its own tracks say so.
   const grounded = features.filter((f) => isTrack(f) && !bridged(f) && f.vertical?.structure !== 'tunnel').map((f) => f.ring!.map(toLocal))
