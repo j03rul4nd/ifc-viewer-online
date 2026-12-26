@@ -22,6 +22,7 @@ import {
   IFCRELVOIDSELEMENT, IFCRELFILLSELEMENT, IFCRELASSIGNSTOGROUP, IFCBUILDINGSTOREY,
 } from 'web-ifc'
 import type { IfcAPI } from 'web-ifc'
+import { quantityInSi, readDeclaredUnits, type DeclaredUnits } from '../../workers/ifc-units'
 import type { IdsDocument, IdsElement, IdsFacet } from './ids-types'
 
 type PropValue = string | number | boolean | null
@@ -54,6 +55,11 @@ export interface GatherHooks {
    * counts these into `IdsResult.unreadableEntities` so the result can say so.
    */
   onUnreadable?: () => void
+  /**
+   * Leave quantity sets out. The comparison of versions keeps what it reads, and
+   * against a version read before this every quantity would look like a change.
+   */
+  noQuantities?: boolean
 }
 
 /** Records one unreadable entity. Passed to helpers that don't take the full hooks. */
@@ -110,6 +116,17 @@ function targetClasses(doc: IdsDocument): Set<string> | null {
   return set
 }
 
+/** Classes that some specification names, whatever the others ask for. */
+function namedClasses(doc: IdsDocument): Set<string> {
+  const set = new Set<string>()
+  for (const spec of doc.specifications) for (const f of spec.applicability) {
+    if (f.kind !== 'entity') continue
+    if ('simpleValue' in f.name) set.add(canon(f.name.simpleValue))
+    else f.name.restriction.enumeration?.forEach((e) => set.add(canon(e)))
+  }
+  return set
+}
+
 /** IFC type name of a wrapped value (web-ifc exposes it as `.name`, e.g. "IFCTIMEMEASURE"). */
 function valueTypeName(v: unknown): string | null {
   if (v == null || typeof v !== 'object') return null
@@ -149,12 +166,12 @@ function propertyValues(p: Record<string, unknown>): { primary: PropValue; type:
 
 /** Read one IfcPropertySetDefinition line (pset or quantity set) → name + props (+ value types P2-5, + multi-value lists P2-7). */
 function readPsetDefinition(
-  api: IfcAPI, modelId: number, defId: number, skip: SkipFn = noSkip,
+  api: IfcAPI, modelId: number, defId: number, skip: SkipFn = noSkip, /** The units of the file; null leaves its quantity sets out. */ units: DeclaredUnits | null = null,
 ): { name: string; props: Record<string, PropValue>; types: Record<string, string>; lists: Record<string, PropValue[]> } | null {
   const def = api.GetLine(modelId, defId, false) as {
     Name?: { value: string }
     HasProperties?: Array<{ value: number } | null>
-    HasQuantities?: Array<{ value: number } | null>
+    Quantities?: Array<{ value: number } | null>
   }
   const setName = def.Name?.value
   if (!setName) return null
@@ -173,15 +190,17 @@ function readPsetDefinition(
       if (list) lists[name] = list
     } catch { skip() /* unreadable property line */ }
   }
-  for (const ref of def.HasQuantities ?? []) {
+  for (const ref of (units && def.Quantities) || []) {
     if (ref?.value == null) continue
     try {
       const q = api.GetLine(modelId, ref.value, false) as Record<string, unknown> & { Name?: { value: string } }
       const name = q.Name?.value
       if (!name) continue
-      // quantities store the value under *Value (LengthValue, AreaValue, …)
+      // quantities store the value under *Value (LengthValue, AreaValue, …). An IDS is written in
+      // metres, square metres…, so 800 in a file in millimetres must not pass for "at least 0.9".
       const key = Object.keys(q).find((k) => k.endsWith('Value') && k !== 'Name')
-      props[name] = key ? val(q[key]) : null
+      const si = key ? quantityInSi(api, modelId, q, units!) : null
+      props[name] = key ? si?.value ?? val(q[key]) : null
       const t = key ? valueTypeName(q[key]) : null
       if (t) types[name] = t
     } catch { skip() /* unreadable quantity line */ }
@@ -192,7 +211,7 @@ function readPsetDefinition(
 
 /** elementId → property values + value types. Progress: 20 → 30 %. */
 async function buildPsetMap(
-  api: IfcAPI, modelId: number, hooks: GatherHooks,
+  api: IfcAPI, modelId: number, hooks: GatherHooks, units: DeclaredUnits | null,
 ): Promise<Map<number, PsetData>> {
   const map = new Map<number, PsetData>()
   const skip = hooks.onUnreadable ?? noSkip
@@ -211,7 +230,7 @@ async function buildPsetMap(
       }
       const defId = rel.RelatingPropertyDefinition?.value
       if (defId == null || !rel.RelatedObjects) continue
-      const def = readPsetDefinition(api, modelId, defId, skip)
+      const def = readPsetDefinition(api, modelId, defId, skip, units)
       if (!def) continue
       for (const ref of rel.RelatedObjects) {
         if (ref?.value == null) continue
@@ -228,13 +247,13 @@ async function buildPsetMap(
 
 /** Read a type object's HasPropertySets refs into PsetData. */
 function readTypePsets(
-  api: IfcAPI, modelId: number, refs: Array<{ value: number } | null> | undefined, skip: SkipFn = noSkip,
+  api: IfcAPI, modelId: number, refs: Array<{ value: number } | null> | undefined, skip: SkipFn = noSkip, units: DeclaredUnits | null = null,
 ): PsetData {
   const data: PsetData = { values: {}, types: {}, lists: {} }
   for (const ref of refs ?? []) {
     if (ref?.value == null) continue
     try {
-      const def = readPsetDefinition(api, modelId, ref.value, skip)
+      const def = readPsetDefinition(api, modelId, ref.value, skip, units)
       if (!def) continue
       data.values[def.name] = { ...(data.values[def.name] ?? {}), ...def.props }
       data.types[def.name] = { ...(data.types[def.name] ?? {}), ...def.types }
@@ -257,7 +276,7 @@ interface TypeInfo {
  * Progress: 30 → 35 %.
  */
 async function buildTypeIndex(
-  api: IfcAPI, modelId: number, hooks: GatherHooks,
+  api: IfcAPI, modelId: number, hooks: GatherHooks, units: DeclaredUnits | null,
 ): Promise<{ occToType: Map<number, number>; typeInfo: Map<number, TypeInfo> }> {
   const occToType = new Map<number, number>()
   const typeInfo = new Map<number, TypeInfo>()
@@ -287,7 +306,7 @@ async function buildTypeIndex(
             ElementType?: { value: string }
             ProcessType?: { value: string }
           }
-          psets = readTypePsets(api, modelId, typeLine.HasPropertySets, skip)
+          psets = readTypePsets(api, modelId, typeLine.HasPropertySets, skip, units)
           const raw = typeof typeLine.PredefinedType === 'string'
             ? typeLine.PredefinedType
             : (typeLine.PredefinedType?.value ?? null)
@@ -643,10 +662,14 @@ export async function gatherIdsElements(
   api: IfcAPI, modelId: number, doc: IdsDocument, hooks: GatherHooks = {},
 ): Promise<IdsElement[]> {
   const targets = targetClasses(doc)
+  // A class that some specification asks for by its name is read also when another one opens the door to all of them:
+  // IfcProject is neither an element nor a place, and it was told to be missing.
+  const named = targets ?? namedClasses(doc)
   const kinds = facetKindsNeeded(doc)
   const skip = hooks.onUnreadable ?? noSkip
-  const psetMap = await buildPsetMap(api, modelId, hooks)
-  const { occToType, typeInfo } = await buildTypeIndex(api, modelId, hooks)
+  const units = hooks.noQuantities ? null : readDeclaredUnits(api, modelId)
+  const psetMap = await buildPsetMap(api, modelId, hooks, units)
+  const { occToType, typeInfo } = await buildTypeIndex(api, modelId, hooks, units)
   // Relationship passes only for the facet kinds the document actually uses.
   const classMap = kinds.has('classification') ? await buildClassificationMap(api, modelId, hooks) : null
   const matMap = kinds.has('material') ? await buildMaterialMap(api, modelId, hooks) : null
@@ -669,7 +692,7 @@ export async function gatherIdsElements(
     // Unparseable line, not an uninteresting one — see isResolvedIfcClass.
     if (!isResolvedIfcClass(className)) { skip(); continue }
 
-    const include = targets ? targets.has(canon(className)) : (api.IsIfcElement(typeCode) || SPATIAL.has(className))
+    const include = targets ? targets.has(canon(className)) : (api.IsIfcElement(typeCode) || SPATIAL.has(className) || named.has(canon(className)))
     if (!include) continue
 
     try {
@@ -720,7 +743,7 @@ export async function gatherIdsElements(
       // "inherited from the type 2/2" checks the IfcWallType itself).
       const fromType = tInfo != null
         ? tInfo.psets
-        : (typeInfo.get(id)?.psets ?? (Array.isArray(line.HasPropertySets) ? readTypePsets(api, modelId, line.HasPropertySets, skip) : undefined))
+        : (typeInfo.get(id)?.psets ?? (Array.isArray(line.HasPropertySets) ? readTypePsets(api, modelId, line.HasPropertySets, skip, units) : undefined))
 
       const own = psetMap.get(id)
 
