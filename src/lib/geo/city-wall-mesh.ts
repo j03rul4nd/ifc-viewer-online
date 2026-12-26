@@ -119,10 +119,37 @@ function drawSolid(s: WallSolid, out: Out): void {
   const flat = lines.map((l) => l.map((e) => new THREE.Vector2(e.x, e.y))), all = lines.flat()
   for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(flat[0], flat.slice(1))) {
     const v = [all[a], all[b], all[c]].map((e): V3 => [e.x, e.y, e.walkM + (ragged ? 0 : 0.01)])
-    const turn = (v[1][0] - v[0][0]) * (v[2][1] - v[0][1]) - (v[1][1] - v[0][1]) * (v[2][0] - v[0][0])
-    m.tri(v[0], turn > 0 ? v[1] : v[2], turn > 0 ? v[2] : v[1], UP, ragged ? (variate(`${a}:${b}`, 5) > 0.45 ? WEEDS : M.walk) : M.walk, ragged ? WALL.leaves : WALL.plain)
+    const turn = (v[1][0] - v[0][0]) * (v[2][1] - v[0][1]) - (v[1][1] - v[0][1]) * (v[2][0] - v[0][0]), q = turn > 0 ? v[1] : v[2], w = turn > 0 ? v[2] : v[1]
+    if (ragged) overgrown(m, v[0], q, w, M)
+    else m.tri(v[0], q, w, UP, M.walk, WALL.plain)
   }
   if (s.roof) pointedRoof(s, out)
+}
+
+/** Longer than this an edge across a broken top is cut in two, metres. */
+const TOP_EDGE_M = 2.2
+
+/**
+ * The top of a ruin: rubble and what grows in it, in heaps. Cut along its edges, each asked on
+ * its own, so that two triangles always cut the one they share alike.
+ */
+function overgrown(m: Masonry, a: V3, b: V3, c: V3, M: (typeof STUFF)[RampartMaterial]): void {
+  const long = (p: V3, q: V3): number => Math.hypot(p[0] - q[0], p[1] - q[1]), ab = long(a, b), bc = long(b, c), ca = long(c, a), most = Math.max(ab, bc, ca)
+  if (most > TOP_EDGE_M) {
+    const mid = (p: V3, q: V3): V3 => { const x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2; return [x, y, (p[2] + q[2]) / 2 + 0.16 * Math.sin(x * 0.9 + y * 0.35) + 0.13 * Math.sin(y * 1.3 - x * 0.5) + 0.05] }
+    if (most === ab) { const p = mid(a, b); overgrown(m, a, p, c, M); overgrown(m, p, b, c, M) }
+    else if (most === bc) { const p = mid(b, c); overgrown(m, a, b, p, M); overgrown(m, a, p, c, M) }
+    else { const p = mid(c, a); overgrown(m, a, b, p, M); overgrown(m, p, b, c, M) }
+    return
+  }
+  const n = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).cross(new THREE.Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2])).normalize()
+  const weeds = (p: V3): number => Math.max(0, Math.min(1, 0.72 + 0.45 * Math.sin(p[0] * 0.55 + 1.4 * Math.sin(p[1] * 0.37)) + 0.35 * Math.sin(p[1] * 0.83 - p[0] * 0.21)))
+  const at = [a, b, c], k = at.map(weeds), green = k[0] + k[1] + k[2] > 1.5
+  at.forEach((p, i) => {
+    m.pos.push(p[0], p[1], p[2]); m.nor.push(n.x, n.y, Math.max(0.3, n.z)); m.level.push(p[2])
+    for (let j = 0; j < 3; j++) m.col.push(M.walk[j] * 0.9 * (1 - k[i]) + WEEDS[j] * k[i])
+    m.wall.push(p[0], p[1], green ? WALL.leaves : WALL.plain, 1)
+  })
 }
 
 /** Merlons along what looks out, whole ones only, and slits below them. */
