@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import { Banner, Quiet } from '../../ui'
 import { apart, apartText, dropApart, onApart, type Apart } from '../../../../lib/workspace/keep/keep'
+import { forgetCut, useComing } from '../../../../lib/workspace/keep/coming'
 import { isCleared, useRestored } from '../../../../lib/workspace/keep/state'
 import { useIssues } from '../../../../lib/workspace/issues/store'
 import { useProjects } from '../../../../lib/workspace/projects/store'
@@ -28,7 +29,7 @@ function download(x: Apart): void {
 const restore = (): void => { const input = document.getElementById('projects-backup'); if (input) input.click(); else openWorkspace('projects') }
 
 export default function KeptNotices() {
-  const j = useJ(), tx = useTx(), rounds = useRoundOn(), [list, setList] = useState(apart), projects = useProjects(), issues = useIssues(), back = useRestored(), [cleared, setCleared] = useState(false)
+  const j = useJ(), tx = useTx(), rounds = useRoundOn(), [list, setList] = useState(apart), projects = useProjects(), issues = useIssues(), back = useRestored(), [cleared, setCleared] = useState(false), coming = useComing()
   useEffect(() => onApart(() => setList((was) => { const now = apart(); return now.map((x) => x.id).join() === was.map((x) => x.id).join() ? was : now })), [])
   useEffect(() => {
     if (!rounds) return
@@ -38,6 +39,8 @@ export default function KeptNotices() {
   }, [rounds, projects, issues, back])
   return (
     <>
+      {coming.now !== null && <Banner tone="info" title={j('Restoring the copy: {{n}} %', { n: coming.now })}>{j('Do not close this page yet. The projects are on the list already, and their files and photos are still coming.')}</Banner>}
+      {coming.cut && <Banner tone="danger" title={j('A copy was left half restored')} action={<><Quiet className={tall} onClick={restore}>{j('Restore a backup')}</Quiet><Quiet className={tall} onClick={forgetCut}>{j('Leave it so')}</Quiet></>}>{coming.cut === '-' ? j('The page was closed before it ended. Restore the same copy again: what is missing comes, and what is here does not change.') : j('The page was closed before {{name}} ended. Restore it again: what is missing comes, and what is here does not change.', { name: coming.cut })}</Banner>}
       {list.map((x) => (
         <Banner key={x.id} tone={x.what === 'back' ? 'info' : 'danger'}
           title={j(x.what === 'back' ? 'A list was damaged and is whole again: {{what}}' : x.what === 'part' ? 'Part of a list could not be read: {{what}}' : 'A list could not be read: {{what}}', { what: WHAT[x.key] ? tx(WHAT[x.key]) : j('What was published') })}

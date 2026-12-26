@@ -202,7 +202,7 @@ describe('words', () => {
       for (const m of code.matchAll(/\b[ASMEPFCL]: '([^']+)'/g)) used.add(m[1])
     }
     // The rest of the workspace says a few of them too.
-    for (const f of ['Connected', 'WorkspacePreview', ...['BillingLive', 'BillingNone', 'Overview', 'Privacy', 'Support'].map((x) => `sections/${x}`)]) for (const m of readFileSync(`src/components/workspace/${f}.tsx`, 'utf8').matchAll(/\br\('([^']+)'/g)) used.add(m[1])
+    for (const f of ['Connected', 'Door', 'WorkspacePreview', 'PlanComparison', ...['BillingLive', 'BillingNone', 'Overview', 'Privacy', 'Support'].map((x) => `sections/${x}`)]) for (const m of readFileSync(`src/components/workspace/${f}.tsx`, 'utf8').matchAll(/\br\((?:[^'()]*\? )?'([^']+)'(?:\s*:\s*'([^']+)')?/g)) for (const x of [m[1], m[2]]) if (x) used.add(x)
     expect([...used].filter((k) => !ROUND[k])).toEqual([])
     expect(Object.keys(ROUND).filter((k) => !used.has(k))).toEqual([])
   })

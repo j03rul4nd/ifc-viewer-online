@@ -10,12 +10,14 @@ export function companyToOpen(a: {
   personalPlan: StoredPlan
   /** Organizations the person belongs to. */
   companies: string[]
+  /** They come to the workspace, which is their company's: a Pro plan of their own does not open it. */
+  toWorkspace?: boolean
 }): string | null {
   const params = new URLSearchParams(a.search)
   const paid = params.get('billing') === 'success' || params.get('status') === 'success'
   const bought = paid ? params.get('org') : null
   // Membership is checked by Clerk too; a made-up id in the link does nothing.
   if (bought) return bought !== a.active && /^org_\w+$/.test(bought) ? bought : null
-  if (a.active || a.personalPlan !== 'free') return null
+  if (a.active || (a.personalPlan !== 'free' && !a.toWorkspace)) return null
   return a.companies[0] ?? null
 }

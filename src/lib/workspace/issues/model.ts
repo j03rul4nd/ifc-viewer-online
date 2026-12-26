@@ -61,6 +61,8 @@ export interface Issue {
   said?: Said[]
   /** The title as the app gave it. While it is still the title, no person has typed it. */
   auto?: string
+  /** When somebody last wrote each of these: the history has no line for them, and two copies are joined by it. */
+  wrote?: { title?: string; description?: string }
   type?: string
   labels?: string[]
 }
@@ -108,6 +110,8 @@ export function patchIssue(i: Issue, p: Patch, by: string, at = new Date().toISO
   if (p.priority && p.priority !== i.priority) { next.priority = p.priority; events.push({ at, by, what: 'priority', to: p.priority }) }
   if (p.assignee !== undefined && clean(p.assignee, 120) !== i.assignee) { next.assignee = clean(p.assignee, 120); events.push({ at, by, what: 'assignee', to: next.assignee }) }
   if (p.due !== undefined && (p.due || null) !== i.due) { next.due = p.due || null; events.push({ at, by, what: 'due', to: next.due ?? '' }) }
+  if (next.title !== i.title) next.wrote = { ...next.wrote, title: at }
+  if (next.description !== i.description) next.wrote = { ...next.wrote, description: at }
   if (!events.length && next.title === i.title && next.description === i.description && next.projectId === i.projectId) return i
   return { ...next, updated: at, events: [...i.events, ...events] }
 }
@@ -349,13 +353,28 @@ const readSaid = (v: unknown): Said[] | undefined => {
 /** Answers of both copies, each once, the oldest first. */
 export const joinSaid = (a: readonly Said[] | undefined, b: readonly Said[] | undefined): Said[] => [...new Map([...(a ?? []), ...(b ?? [])].map((x) => [x.id, x])).values()].sort((x, y) => x.at.localeCompare(y.at))
 
-/** The same issue in two copies: the fields of the one changed last, and everything that was written, drawn or done in either. */
+/**
+ * What each copy changed that the other does not know. Somebody who only wrote a comment, but later, would undo the
+ * day that a colleague gave: so each field is of whoever changed it last, and not of whoever touched the issue last.
+ */
+function fieldsOf(last: Issue, other: Issue): Partial<Issue> {
+  const out: Partial<Issue> = {}, key = (e: Event): string => `${e.at}|${e.by}|${e.to ?? ''}`
+  for (const what of ['status', 'priority', 'assignee', 'due'] as const) {
+    const a = last.events.filter((e) => e.what === what), b = other.events.filter((e) => e.what === what), e = b[b.length - 1], had = new Set(a.map(key))
+    if (!e || had.has(key(e)) || (a.length > 0 && a[a.length - 1].at >= e.at)) continue
+    Object.assign(out, { [what]: other[what] })
+  }
+  for (const what of ['title', 'description'] as const) { const at = other.wrote?.[what]; if (at && at > (last.wrote?.[what] ?? '')) { out[what] = other[what]; out.wrote = { ...last.wrote, ...out.wrote, [what]: at }; if (what === 'title') out.auto = other.auto } }
+  return out
+}
+
+/** The same issue in two copies: each field of whoever changed it last, and everything that was written, drawn or done in either. */
 function joinIssue(mine: Issue, theirs: Issue): Issue {
   const [last, other] = theirs.updated > mine.updated ? [theirs, mine] : [mine, theirs]
   const both = <T,>(a: readonly T[], b: readonly T[], key: (x: T) => string): T[] => { const have = new Set(a.map(key)), more = b.filter((x) => !have.has(key(x))); return more.length ? [...a, ...more] : [...a] }
   const inTime = <T extends { at: string }>(l: T[]): T[] => l.sort((x, y) => x.at.localeCompare(y.at)), said = joinSaid(mine.said, theirs.said)
   return {
-    ...last, n: mine.n, ...(said.length ? { said } : {}),
+    ...last, ...fieldsOf(last, other), n: mine.n, ...(said.length ? { said } : {}),
     comments: inTime(both(last.comments, other.comments, (c) => c.guid)), events: inTime(both(last.events, other.events, (e) => `${e.at}|${e.by}|${e.what}|${e.to ?? ''}`)),
     viewpoints: both(last.viewpoints, other.viewpoints, (v) => v.guid), elements: both(last.elements, other.elements, (e) => e.g),
   }

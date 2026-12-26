@@ -240,9 +240,9 @@ function together(here: Proof, came: Proof): Proof {
 }
 
 /** `want`: the photos of the copy, with what of each is here already. Null = nothing was written. */
-export async function putRows(projectId: string, rows: Rows): Promise<{ fresh: number; want: Map<string, Proof['kept']> } | null> {
-  const { ok, value } = await run<{ fresh: number; want: Map<string, Proof['kept']> }>([PROOFS, NOTES, MAPS], 'readwrite', (os, out) => {
-    const r = { fresh: 0, want: new Map<string, Proof['kept']>() }, s = os(PROOFS), n = os(NOTES); out(r)
+export async function putRows(projectId: string, rows: Rows): Promise<{ fresh: number; /** Photos that were here already. */ here: Set<string>; want: Map<string, Proof['kept']> } | null> {
+  const { ok, value } = await run<{ fresh: number; here: Set<string>; want: Map<string, Proof['kept']> }>([PROOFS, NOTES, MAPS], 'readwrite', (os, out) => {
+    const r = { fresh: 0, here: new Set<string>(), want: new Map<string, Proof['kept']>() }, s = os(PROOFS), n = os(NOTES); out(r)
     for (const p of rows.proofs) {
       const id = (p as { id?: unknown } | null)?.id
       if (typeof id !== 'string' || !id || id.includes('|')) continue
@@ -254,7 +254,7 @@ export async function putRows(projectId: string, rows: Rows): Promise<{ fresh: n
         const had = g.result ? g.result.kept : { work: false, original: false }
         r.want.set(id, had)
         // A plan is kept with the photos, and nobody calls it one.
-        if (!g.result && p.kind !== 'document') r.fresh++
+        if (p.kind !== 'document') { if (g.result) r.here.add(id); else r.fresh++ }
         s.put(g.result ? together(g.result, p) : { ...p, projectId, kept: had }, keyOf(projectId, id))
       }
     }

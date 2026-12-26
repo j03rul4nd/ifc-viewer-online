@@ -13,13 +13,14 @@ import { useAccess, type PersonaId } from '../roles'
 import DeliveryStatus from './DeliveryStatus'
 import RealActivity from './RealActivity'
 import type { SectionId } from '../registry'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
+import { page } from '../page'
 import { useRoundOn } from './round/on'
 import { useR } from './round/strings'
 import { readDemo } from '../demo/flow'
 import { setupProgress, SETUP_EVENTS, type SetupProgress } from '../../../lib/workspace/setup-progress'
 
-const TodayPage = lazy(() => import('./round/TodayPage'))
+const TodayPage = page(() => import('./round/TodayPage'))
 
 export const featureName = (id: PaidFeatureId, tx: Tx = (s) => s) => tx(PAID_FEATURES.find((f) => f.id === id)?.title ?? id)
 

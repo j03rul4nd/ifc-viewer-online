@@ -2,7 +2,8 @@
 // deliveries, jobs, certificates and settings. A project has its own URL,
 // /workspace/projects/<id>, so a coordinator can send a colleague straight to it.
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { page } from '../page'
 import type { SampleProject } from '../sample-data'
 import type { SectionProps } from '../registry'
 import {
@@ -13,6 +14,7 @@ import { featureName, inDemo } from './Overview'
 import { useTx } from '../i18n'
 import VersionCompare from './pro/VersionCompare'
 import ClientLinks from './pro/ClientLinks'
+import { isRoundOn } from '../../../lib/workspace/round/flag'
 import MonthSummary from './pro/MonthSummary'
 import { useP } from './pro/pro-i18n'
 import { BackupBar, NewProject, RealDetail, RealList } from './projects/RealProjects'
@@ -26,11 +28,11 @@ import { isSitePath } from './site/path'
 import { compareFromPath } from './round/history/place'
 import { useExampleRun } from './round/example-run'
 
-const RoundPage = lazy(() => import('./round/RoundPage'))
-const SitePage = lazy(() => import('./site/SitePage'))
-const ComparePage = lazy(() => import('./round/history/ComparePage'))
-const FirstTime = lazy(() => import('./round/FirstTime'))
-const NewVersion = lazy(() => import('./round/NewVersion'))
+const RoundPage = page(() => import('./round/RoundPage'))
+const SitePage = page(() => import('./site/SitePage'))
+const ComparePage = page(() => import('./round/history/ComparePage'))
+const FirstTime = page(() => import('./round/FirstTime'))
+const NewVersion = page(() => import('./round/NewVersion'))
 
 
 const PROFILES = ['Health Score only', 'ISO 19650 basics', 'IDS CatSalut', 'EIR Ajuntament de Sabadell 2026']
@@ -265,7 +267,7 @@ export default function Projects(props: SectionProps) {
       ) : (
         <>
           <Banner tone="info" title={j('Sample projects')}>{j('Create your own and these go away. Yours stay on this device: models are checked in your browser and not uploaded.')}</Banner>
-          <MonthSummary />
+          {!isRoundOn() && <MonthSummary />}
           <div className="flex flex-col sm:flex-row gap-2 mb-3">
             <input data-tour="project-search" type="search" aria-label={tx("Search projects")} placeholder={tx("Search by project or client")} className={`${inputClass} sm:max-w-[320px]`} value={q} onChange={(e) => setQ(e.target.value)} />
             <select aria-label={tx("Sort projects")} className={`${inputClass} sm:!w-auto`} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>

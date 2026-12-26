@@ -15,7 +15,8 @@
 //   desktop ≥ 1024 labelled sidebar
 // Sections, their plan and their nav entry come from ./registry.
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { page } from './page'
 import { MoreHorizontal, Lock, LifeBuoy } from 'lucide-react'
 import { initials as initialsOf, setOwnPeople } from './work/roster'
 import { useStoredCompanyBrand } from '../../hooks/useCompanyBrand'
@@ -27,10 +28,12 @@ import { SoonChip } from './Soon'
 import { ChevronRight } from 'lucide-react'
 import DemoGuide from './demo/DemoGuide'
 import { readDemo } from './demo/flow'
-import { AREAS, SAMPLE_ONLY, SECTIONS, canUse, forRound, menuOf, sectionFromPath, type PaidPlan, type SectionActions, type SectionId, type SectionDef } from './registry'
+import { AREAS, SAMPLE_ONLY, SECTIONS, canUse, forOwn, forRound, menuOf, sectionFromPath, type PaidPlan, type SectionActions, type SectionId, type SectionDef } from './registry'
 import { usePaidLive, usePaidQuery } from '../../hooks/usePaidQuery'
 import { paidApi, type ApiMe } from '../../lib/cloud/paid-client'
 import { Banner, Dialog, Head, Primary, Quiet, Skeleton, fmtInt, NAV_EVENT, notifyNav } from './ui'
+import { isCloudEnabled } from '../../lib/cloud/api-client'
+import { useIssued } from '../../lib/certify/issued'
 import { AccessContext, PERSONAS, SAMPLE_POLICIES, accessFor, canSee, type Action, type PersonaId } from './roles'
 import type { CheckoutItem, CheckoutOutcome } from '../../lib/pricing/checkout'
 import { workspaceCheckoutProvider } from '../../lib/pricing/checkout-provider'
@@ -55,6 +58,7 @@ import { useQuickAccess, useRecordVisits, currentRef } from './search/useQuickAc
 import { longDay } from './dates'
 import { markPlanWelcome } from './retention'
 import { isRoundOn } from '../../lib/workspace/round/flag'
+import { isOwnWorkspace, trust } from '../../lib/pricing/door'
 import { RoundContext, useRoundOn } from './sections/round/on'
 import { holdDrops } from './sections/round/early'
 import { useR } from './sections/round/strings'
@@ -63,7 +67,7 @@ import { leaveClosesIt } from './floating'
 export { recover } from '../../lib/workspace/keep/keep'
 
 /** La Ronda (docs/VERSION_ROUND.md): behind its switch, and not even loaded with it off. */
-const RoundShell = lazy(() => import('./sections/round/Shell'))
+const RoundShell = page(() => import('./sections/round/Shell'))
 /** In its place until it is loaded: what is dropped meanwhile waits for it. */
 function RoundComing() { useEffect(holdDrops, []); return null }
 
@@ -98,7 +102,7 @@ function NavLink({ s, active, locked, go, variant }: { s: SectionDef; active: bo
 }
 
 /** Paid screens that already count the projects of this browser. */
-const TeamPage = lazy(() => import('./sections/round/TeamPage')), ValuePage = lazy(() => import('./sections/round/ValuePage'))
+const TeamPage = page(() => import('./sections/round/TeamPage')), ValuePage = page(() => import('./sections/round/ValuePage'))
 const OWN_DATA: ReadonlySet<SectionId> = new Set(['quality', 'value', 'pages', 'issues'])
 const NO_SAMPLES: ReadonlySet<SectionId> = new Set()
 
@@ -107,6 +111,8 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   const [section, setSection] = useState<SectionId>(() => (typeof location !== 'undefined' ? sectionFromPath(location.pathname) : 'overview'))
   const [scenario, setScenario] = useState<Scenario>('active')
   const [roundOn] = useState(() => isRoundOn())
+  // Somebody who pays: no controls of the preview, and nothing of the sample anywhere (lib/pricing/door).
+  const [real] = useState(isOwnWorkspace), signOut = useCloudAccountStore((s) => s.signOut)
   // The sales demo walks the Project screens, so it opens on Project. So does the round, which needs that plan.
   const [previewPlan, setPreviewPlan] = useState<PaidPlan>(() => ((typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null) || roundOn ? 'team' : 'pro'))
   const [persona, setPersona] = useState<PersonaId>('owner')
@@ -144,10 +150,10 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   const data = useMemo(() => {
     const mine = base.projects.length && ownOrSample !== base.projects
     // Connected and with nothing yet: empty, as a new workspace is, and not the projects of the sample.
-    const from = mine || (live && roundOn) ? withOwnProjects(base, mine ? ownOrSample : [], person || tx('Me'), company) : base
+    const from = mine || ((live || real) && roundOn) ? withOwnProjects(base, mine ? ownOrSample : [], person || tx('Me'), company) : base
     const projects = from.projects
-    return { ...from, projects: limit === null ? projects : projects.slice(0, limit), account: { ...from.account, plan: previewPlan, ...(live && roundOn ? { email: email ?? '' } : {}) } }
-  }, [base, ownOrSample, previewPlan, limit, person, company, tx, live, roundOn, email])
+    return { ...from, projects: limit === null ? projects : projects.slice(0, limit), account: { ...from.account, plan: previewPlan, ...((live || real) && roundOn ? { email: email ?? '' } : {}) } }
+  }, [base, ownOrSample, previewPlan, limit, person, company, tx, live, real, roundOn, email])
   setOwnPeople(showsSamples(data) ? null : tx('Me'), jp('The user'))
   // Live, what this person may do comes from the API; the screen only follows it.
   const me = usePaidQuery<ApiMe | null>(() => paidApi.me(), null)
@@ -167,7 +173,8 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   const go = useCallback((s: SectionId) => {
     setSection(s)
     setMoreOpen(false)
-    if (typeof history !== 'undefined' && location.pathname !== hrefOf(s)) { history.pushState(null, '', hrefOf(s)); notifyNav() }
+    // From a page inside of the same section too: that page hears it, and leaves its place to the first one.
+    if (typeof history !== 'undefined' && location.pathname !== hrefOf(s)) { history.pushState(null, '', hrefOf(s)); dispatchEvent(new PopStateEvent('popstate')); notifyNav() }
     // The app scrolls inside its route container, not the window.
     top.current?.scrollIntoView?.({ block: 'start' })
   }, [])
@@ -177,8 +184,10 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     return () => removeEventListener('popstate', onPop)
   }, [])
 
+  // Nothing runs on a server yet: next to somebody's own projects, the window of the design would be a button that does nothing.
+  const bare = roundOn && !!data.own, issued = useIssued().length
   const actions: SectionActions = useMemo(() => ({
-    go, newJob: () => setJobOpen(true), topUp: () => setCheckout(TOP_UP), buy: setCheckout,
+    go, newJob: () => (bare ? go('jobs') : setJobOpen(true)), topUp: () => setCheckout(TOP_UP), buy: setCheckout,
     contact: (kind, ref) => setContact({ kind, ref }),
     // The project id rides in the URL; Projects reads it when it mounts.
     tour: (id) => {
@@ -196,7 +205,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
       setSection('projects')
       top.current?.scrollIntoView?.({ block: 'start' })
     },
-  }), [go])
+  }), [go, bare])
 
   // Live (API connected): the API enforces plan and role per call, so the shell
   // locks nothing and each screen shows the API's own answer.
@@ -208,7 +217,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   // The guided demo is also embedded in blog posts, which never talk about AI:
   // the optional AI-credits section stays out of its navigation.
   const inDemo = typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null
-  const visible = SECTIONS.filter((s) => canSee(s.id, access.can) && !(inDemo && s.id === 'ai')).map((s) => (rounds ? forRound(s) : s))
+  const visible = SECTIONS.filter((s) => canSee(s.id, access.can) && !(inDemo && s.id === 'ai') && !(real && SAMPLE_ONLY.has(s.id))).map((s) => (rounds ? forRound(s) : s)).flatMap((s) => (rounds && data.own ? forOwn(s, issued > 0 || isCloudEnabled(), live) : [s]))
   const { main, tabs, others, account } = menuOf(visible, rounds)
   const more = [...main.filter((s) => !tabs.includes(s)), ...others, ...account]
   const initials = data.own ? initialsOf(data.account.name) : data.account.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
@@ -223,6 +232,8 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     </Banner>
   )
   else if (!canSee(section, access.can)) body = <Banner tone="info" title={tx('Your role does not include this')} action={<Quiet onClick={() => go('overview')}>{tx('Go to overview')}</Quiet>}>{tx('Ask an admin of your company if you need it: they decide what each role can do.')}</Banner>
+  // Its page is still a design. Who pays does not get it, not even by its address.
+  else if (real && (SAMPLE_ONLY.has(section) || (section === 'billing' && !live))) body = <><Head title={tx(current.label)} /><p className="text-[16px] font-medium">{section === 'billing' ? r('This page could not be read') : r('This part is not on yet')}</p><p className="mt-1.5 text-[14px] text-[var(--text-dim)]">{section === 'billing' ? r('Nothing has been lost. Check your connection and try again.') : r('The rest of your workspace works as always.')}</p></>
   else if (!canUse(plan, current)) body = <LockedSection section={current} current={plan} period={data.account.billing} onUpgrade={setCheckout} ownData={data.own && OWN_DATA.has(section)}
     preview={<current.Component key={section} data={{ ...data, account: { ...data.account, plan: current.requires } }} actions={actions} />} />
   else {
@@ -254,10 +265,10 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
         {rounds && <button type="button" onClick={() => document.getElementById('workspace-main')?.focus()} className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-1.5 focus:z-30 focus:px-3 focus:min-h-[36px] focus:rounded-[8px] focus:border focus:border-[var(--border-control)] focus:bg-[var(--surface)] focus:text-[13.5px]">{tx("Skip to the content")}</button>}
         <button onClick={onNavigateHome} className="min-h-[var(--tap,32px)] sm:min-h-[32px] text-[13.5px] font-semibold whitespace-nowrap">{tx("IFC Viewer Online")}</button>
         {/* Their own work needs no such label; the menu on the right still says this is a preview. */}
-        {!data.own && <span className={`hidden ${rounds ? 'lg:inline' : 'sm:inline'} text-[12px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-dim)] whitespace-nowrap`}>{live ? tx('Preview') : tx('Design preview · sample data')}</span>}
+        {!data.own && !(rounds && section === 'overview') && <span className={`hidden ${rounds ? 'lg:inline' : 'sm:inline'} text-[12px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-dim)] whitespace-nowrap`}>{live ? tx('Preview') : tx('Design preview · sample data')}</span>}
         <span className="flex-1" />
         {/* With the round on, a narrow phone has room for what is used every day. */}
-        <details data-floating className={`relative shrink-0 ${rounds ? 'max-[359px]:hidden' : ''}`}>
+        {!real && <details data-floating className={`relative shrink-0 ${rounds ? 'max-[359px]:hidden' : ''}`}>
           <summary className="list-none cursor-pointer whitespace-nowrap text-[12px] px-2 h-[var(--tap,28px)] sm:h-[28px] min-w-[var(--tap,auto)] sm:min-w-[auto] flex items-center justify-center rounded-[6px] border border-[var(--border)] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Preview")}</summary>
           <div className="absolute right-0 mt-2 w-[240px] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-xl z-30 space-y-3">
             <label className="block text-[12px] text-[var(--text-faint)]">
@@ -288,9 +299,9 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
               </select>
             </label>
           </div>
-        </details>
+        </details>}
         <WorkspaceSearch data={data} visible={visible} runner={runner} quick={quick} current={currentRef(section, path, data)} />
-        {!local && !live && <button onClick={() => go('billing')} className="hidden sm:inline text-[12.5px] tabular-nums text-[var(--text-dim)] hover:text-[var(--text)] whitespace-nowrap min-h-[32px]">{tx('{{n}} credits', { n: fmtInt(data.account.credits.balance) })}</button>}
+        {!rounds && !live && <button onClick={() => go('billing')} className="hidden sm:inline text-[12.5px] tabular-nums text-[var(--text-dim)] hover:text-[var(--text)] whitespace-nowrap min-h-[32px]">{tx('{{n}} credits', { n: fmtInt(data.account.credits.balance) })}</button>}
         <button onClick={() => go('support')} aria-label={tx("Help & support")} title={tx("Help & support")} className={`${rounds ? 'hidden sm:grid' : 'grid'} w-8 h-8 place-items-center rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]`}><LifeBuoy size={16} aria-hidden /></button>
         <details className="relative" data-account-menu data-floating>
           <summary aria-label={tx("Account")} className="relative list-none cursor-pointer w-8 h-8 grid place-items-center rounded-full before:absolute before:content-[''] before:inset-[calc((30px-var(--tap,30px))/2)] sm:before:inset-0 bg-[var(--surface-2)] border border-[var(--border)] text-[12px] font-semibold">{initials}</summary>
@@ -326,7 +337,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
               </label>
             </fieldset>
             <div className="border-t border-[var(--border)] mt-1 pt-1">
-              <button className="w-full text-left px-4 h-[36px] text-[13px] text-[var(--text-dim)] hover:bg-[var(--surface-2)]">{tx("Sign out")}</button>
+              {(signOut || !real) && <button onClick={() => { if (signOut) void signOut().then(() => { trust(false); onNavigateHome() }) }} className="w-full text-left px-4 h-[36px] text-[13px] text-[var(--text-dim)] hover:bg-[var(--surface-2)]">{tx("Sign out")}</button>}
             </div>
           </div>
         </details>

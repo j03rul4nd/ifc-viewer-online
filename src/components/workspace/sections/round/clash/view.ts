@@ -3,12 +3,13 @@
 import { MAX_PAIRS, endsOf, joined, pairOf, pairsOf } from '../../../../../lib/workspace/round-clash/pairs'
 import { inGround } from '../../../../../lib/workspace/round-clash/basics'
 import { loosePairs, signIn } from '../../../../../lib/workspace/round-clash/place'
+import { sideOf } from '../../../../../lib/workspace/round-clash/run'
 import type { ClashCause, ClashRun, ClashSide } from '../../../../../lib/workspace/round-clash/types'
 import type { ClashOrigin, Element, Issue } from '../../../../../lib/workspace/issues/model'
-import { streamOf, type Delivery } from '../../../../../lib/workspace/projects/model'
+import { type Delivery, type Project } from '../../../../../lib/workspace/projects/model'
 
 /** A delivery as the words of the clashes want it, before there is a run. */
-export const asSide = (d: Delivery): ClashSide => ({ deliveryId: d.id, stream: streamOf(d), label: d.label, fileName: d.fileName })
+export const asSide = (p: Project) => (d: Delivery): ClashSide => sideOf(p, d)
 
 // ── What the number means ─────────────────────────────────────────────────────
 

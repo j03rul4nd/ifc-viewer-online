@@ -3,7 +3,7 @@ import { strToU8, unzipSync, zipSync } from 'fflate'
 import { asSeenHere, isZip, makeFullBackup, mergeTree, mergeWork, restoreFullBackup, zipEntries } from './full-backup'
 import { memoryCdeStore } from '../cde/store'
 import { addFile, emptyState, ensurePath } from '../cde/model'
-import { createWork } from '../work/model'
+import { comment, createWork, patchWork, setAssignees, setDue, setState } from '../work/model'
 import { loadPerson, savePerson } from './gate'
 import { addDelivery, createProject, type Project } from './model'
 import { changeProjects, loadProjects } from './store'
@@ -37,6 +37,16 @@ describe('full backup', () => {
     expect(await restoreFullBackup(b.blob, there)).toEqual({ ok: true, projects: 0, deliveries: 0, files: 0 })
     expect({ ...localStorage }).toEqual(after)
     expect([loadProjects().length, JSON.parse(after['ifc:workspace-work:v1']).length, JSON.parse(after['ifc:workspace-file-scenes:v1'])[0].name]).toEqual([1, 1, 'Tower'])
+  })
+  it('remembers when each message was copied: "no answer in 10 days" is true on the other computer too', async () => {
+    const { copiedOf, joinCopied, readCopied, took } = await import('../round-send/copied'), known = new Set(['d1'])
+    took('d1', 'Marta', 'message', '2026-12-10T10:00:00.000Z'); took('d9', 'Eva', 'mail', '2026-12-11T10:00:00.000Z')
+    const out = JSON.parse(JSON.stringify(copiedOf(['d1', 'd2'])))
+    expect(Object.keys(out)).toEqual(['d1'])
+    took('d1', 'Marta', 'mail', '2026-12-20T10:00:00.000Z')
+    joinCopied(readCopied({ ...out, d5: { x: { at: 'z', how: 'message' } }, d1: { ...out.d1, 'pedro ruiz': { at: '2026-12-09T10:00:00.000Z', how: 'bcf' }, bad: { at: 3 } } }, known))
+    expect(copiedOf(['d1', 'd5', 'd9'])).toEqual({ d1: { [Object.keys(out.d1)[0]]: { at: '2026-12-20T10:00:00.000Z', how: 'mail' }, 'pedro ruiz': { at: '2026-12-09T10:00:00.000Z', how: 'bcf' } }, d9: expect.anything() })
+    expect(readCopied('nope', known)).toEqual({})
   })
   it('a file this browser no longer has is named when the copy is made and when it is opened, and is not counted', async () => {
     const { store, id } = await here(), [more, gone] = addFile((await store.load())!, null, { name: 'gone.ifc', size: 9, by: 'me' })
@@ -121,5 +131,24 @@ describe('one project, to give it to somebody', () => {
     await restoreFullBackup(b.blob, memoryCdeStore())
     const { lastBackup } = await import('./last-backup')
     expect([loadPerson(), JSON.parse(localStorage.getItem('ifc:workspace-work:v1')!)[0].author, lastBackup()]).toEqual(['', 'Ana', null])
+  })
+})
+
+describe('the same task in two copies', () => {
+  const [[made]] = createWork([], { title: 'Check the shaft', author: 'me', assignees: ['Ana'], checklist: [{ text: 'measure', done: false }] }, '2026-12-01T08:00:00Z')
+  const hers = comment([made], 1, 'Later, from here', 'me', '2026-12-05T08:00:00Z'), his = patchWork(setAssignees(setState(setDue([made], 1, '2027-01-08', 'Jorge', '2026-12-02T08:00:00Z'), 1, 'doing', 'Jorge', '2026-12-02T09:00:00Z'), 1, ['Jorge'], 'Jorge', '2026-12-02T10:00:00Z'), 1, { checklist: [{ text: 'measure', done: true }] }, '2026-12-02T11:00:00Z')
+
+  it('keeps what each one did, in whatever order they are joined', () => {
+    for (const [a, b] of [[hers, his], [his, hers]]) {
+      const [x, ...more] = mergeWork(a, b)
+      expect(more).toEqual([])
+      expect(x).toMatchObject({ n: 1, state: 'doing', due: '2027-01-08', assignees: ['Jorge'], checklist: [{ done: true }] })
+      expect(x.events.filter((e) => e.what === 'comment').map((e) => e.body)).toEqual(['Later, from here'])
+      expect(mergeWork([x], b)).toEqual([x])
+    }
+  })
+  it('an old copy does not undo what was done since', () => {
+    const now = setDue(setState([made], 1, 'done', 'me', '2026-12-06T08:00:00Z'), 1, undefined, 'me', '2026-12-06T09:00:00Z')
+    expect(mergeWork(now, [made])).toEqual(now)
   })
 })

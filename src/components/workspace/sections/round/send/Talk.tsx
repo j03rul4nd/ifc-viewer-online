@@ -119,6 +119,7 @@ export function Notes({ issue: i, me, onSay }: { issue: Issue; me: string; onSay
         <input className={inputClass} aria-label={s('Write a comment')} placeholder={s('Write a comment')} value={text} maxLength={5000} onChange={(e) => setText(e.target.value)} />
         <Quiet type="submit" disabled={!text.trim() || !me.trim()}>{s('Save')}</Quiet>
       </form>
+      {!me.trim() && !!text.trim() && <p role="status" className="mt-1.5 text-[13px]">{s('Write your name above to save it.')}</p>}
       <p className="mt-1.5 text-[12.5px] text-[var(--text-dim)]">{s('They stay in this issue. Messages only take replies; a BCF takes them all.')}</p>
     </section>
   )

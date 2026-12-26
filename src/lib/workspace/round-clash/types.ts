@@ -8,7 +8,13 @@ import type { Affected } from '../round-affected/types'
 
 export const CLASH_RUN_VERSION = 1
 
-export interface ClashSide { deliveryId: string; stream: string; label: string; fileName: string }
+export interface ClashSide {
+  deliveryId: string; stream: string; label: string; fileName: string
+  /** Discipline of the project's own chain, that has no code: its file says it inside, and its name may not. */
+  t?: string
+  /** What the project calls it beside the others of its discipline: INT. */
+  name?: string
+}
 
 /** One element in one of the sides. `d`: index in `ClashRun.sides`. */
 export interface ClashElement {

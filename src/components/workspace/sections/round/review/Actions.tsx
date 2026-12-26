@@ -24,6 +24,10 @@ export interface Asking {
   /** How many at once: it is said in every button that does it. */
   count?: number
 }
+/** For when what is given is wanted: said once, it stays for the next ones until it is changed. Of this tab only, and never a day that has gone. */
+const DUE = 'ifc-review-due'
+const dueKept = (): string => { try { const d = sessionStorage.getItem(DUE) ?? ''; return d >= localDay() ? d : '' } catch { return '' } }
+const keepDue = (d: string): void => { try { if (d) sessionStorage.setItem(DUE, d); else sessionStorage.removeItem(DUE) } catch { /* it is asked again */ } }
 const tall = '!h-[46px] md:!h-[38px] [@media(max-height:520px)]:!h-[40px]', field = `${inputClass} !h-[46px] md:!h-[36px] [@media(max-height:520px)]:!h-[40px] !text-[16px] md:!text-[13.5px]`, ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
 const chip = `inline-flex items-center min-h-[44px] md:min-h-[32px] max-w-full px-3 rounded-[8px] border border-[var(--border-control)] text-[13px] text-left text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-50 ${ring}`
 
@@ -41,7 +45,7 @@ export function actionText(a: ReviewAction, w: Words): string {
 const Actions = forwardRef<ActionsHandle, { ask: Asking; w: Words; busy: boolean; failed: string; /** A reason that was left half written. */ draft?: string; onDraft?: (why: string) => void; onDo: (a: ReviewAction, x: Answer) => void; /** Beside "Somebody else": what was just done. */ children?: ReactNode }>(function Actions({ ask, w, busy, failed, draft = '', onDraft, onDo, children }, ref) {
   const { slots, can, suggest, names, reasons, count } = ask, id = useId(), box = useRef<HTMLDivElement>(null), first = useRef<HTMLInputElement>(null), back = useRef<string | null>(null)
   const [form, setForm] = useState<'assign' | 'accept' | 'later' | null>(draft && can.includes('accept') ? 'accept' : null)
-  const [why, setWhyText] = useState(draft), [who, setWho] = useState(''), [day, setDay] = useState(''), [me, setMe] = useState(loadPerson), [asked] = useState(() => !loadPerson())
+  const [why, setWhyText] = useState(draft), [who, setWho] = useState(''), [day, setDay] = useState(''), [me, setMe] = useState(loadPerson), [asked] = useState(() => !loadPerson()), [due, setDueText] = useState(dueKept), setDue = (d: string): void => { setDueText(d); keepDue(d) }
   // Before the next key comes: what is typed after the 1 is already the name.
   useLayoutEffect(() => {
     if (form && form !== 'later') { first.current?.focus(); first.current?.select() } else if (form) box.current?.querySelector<HTMLElement>('form button')?.focus()
@@ -53,7 +57,7 @@ const Actions = forwardRef<ActionsHandle, { ask: Asking; w: Words; busy: boolean
   const sign = (): boolean => { if (!me.trim()) { document.getElementById(`${id}me`)?.focus(); return false } savePerson(me); return true }
   const open = (a: ReviewAction, name = suggest?.who ?? ''): void => {
     if (busy || !can.includes(a)) return
-    setDay('')
+    setDay(a === 'assign' ? due : '')
     if (a === 'assign') setWho(name)
     if (a === 'assign' || a === 'accept' || a === 'later') { setForm(a); return }
     if (asked && !me.trim()) savePerson('')
@@ -65,7 +69,7 @@ const Actions = forwardRef<ActionsHandle, { ask: Asking; w: Words; busy: boolean
   useImperativeHandle(ref, () => ({ press: (k) => { if (!form && slots[k]) open(slots[k]) }, close: () => { if (!form) return false; shut(); return true }, open: () => !!form }))
 
   const go = (a: 'assign' | 'accept' | 'later', x: Answer): void => { if (busy || !sign()) return; onDo(a, x) }
-  const send = (e: FormEvent): void => { e.preventDefault(); if (form === 'accept' && why.trim()) go('accept', { why }); else if (form === 'assign' && who.trim()) go('assign', { who, ...(day ? { day } : {}) }); else if (form === 'later' && day) go('later', { day }) }
+  const send = (e: FormEvent): void => { e.preventDefault(); if (form === 'accept' && why.trim()) go('accept', { why }); else if (form === 'assign' && who.trim()) { setDue(day); go('assign', { who, ...(day ? { day } : {}) }) } else if (form === 'later' && day) go('later', { day }) }
   const many = (text: string): string => (count === undefined ? text : `${text} (${fmtInt(count)})`)
   const person = asked && <label className="block"><span className="block mb-1 text-[12.5px] text-[var(--text-dim)]">{w.t('Your name, to sign it')}</span><input id={`${id}me`} className={field} value={me} maxLength={120} autoComplete="name" onChange={(e) => setMe(e.target.value)} /></label>
   const cancel = <Quiet disabled={busy} onClick={shut} className={`${tall} flex-1 md:flex-none !text-[14px]`}>{w.t('Cancel')}</Quiet>, sure = `${tall} flex-[2] md:flex-none !text-[14px]`
@@ -77,7 +81,7 @@ const Actions = forwardRef<ActionsHandle, { ask: Asking; w: Words; busy: boolean
           <div className="flex gap-2">
             {slots.map((a) => {
               const main = a === ask.propose, Button = main ? Primary : Quiet, look = main ? '' : '!text-[var(--text)] !border-[var(--border-control)]'
-              return <span key={a} data-action={a} data-proposed={main || undefined} className="contents"><Button onClick={() => (a === 'assign' && quick ? onDo('assign', { who: suggest.who }) : open(a))} disabled={busy || !can.includes(a)} className={`${tall} !px-2.5 md:!px-3.5 md:flex-none !text-[14px] !whitespace-normal !leading-[1.15] ${a === 'assign' && quick ? 'flex-[2] min-w-0' : 'flex-1 min-w-min'} ${look}`}><span className="line-clamp-2 [overflow-wrap:anywhere]">{a === 'assign' && quick ? w.t('Assign to {{who}}', { who: suggest.who }) : many(actionText(a, w))}</span></Button></span>
+              return <span key={a} data-action={a} data-proposed={main || undefined} className="contents"><Button onClick={() => (a === 'assign' && quick ? onDo('assign', { who: suggest.who, ...(due ? { day: due } : {}) }) : open(a))} disabled={busy || !can.includes(a)} className={`${tall} !px-2.5 md:!px-3.5 md:flex-none !text-[14px] !whitespace-normal !leading-[1.15] ${a === 'assign' && quick ? 'flex-[2] min-w-0' : 'flex-1 min-w-min'} ${look}`}><span className="line-clamp-2 [overflow-wrap:anywhere]">{a === 'assign' && quick ? w.t('Assign to {{who}}', { who: suggest.who }) : many(actionText(a, w))}</span></Button></span>
             })}
           </div>
           {quick && <p className="mt-1.5 hidden md:block text-[12.5px] leading-relaxed text-[var(--text-dim)]">{suggest.because}</p>}
@@ -106,6 +110,7 @@ const Actions = forwardRef<ActionsHandle, { ask: Asking; w: Words; busy: boolean
       )}
       <div className="flex flex-wrap items-center justify-between md:justify-start gap-x-4">
         {quick && !form && <button type="button" disabled={busy} onClick={() => open('assign', '')} className={`min-h-[44px] min-w-[44px] md:min-h-[28px] text-[13px] text-[var(--accent-text)] hover:underline rounded-[6px] ${ring}`}>{w.t('Somebody else')}</button>}
+        {quick && !form && <label className="inline-flex items-center gap-2 min-h-[44px] md:min-h-[32px] text-[13px] text-[var(--text-dim)]">{w.t('For when')}<input type="date" data-testid="quick-due" min={localDay()} value={due} onChange={(e) => setDue(e.target.value)} className={`h-[36px] md:h-[28px] px-2 rounded-[6px] border border-[var(--border-control)] bg-transparent text-[16px] md:text-[13px] text-[var(--text)] ${ring}`} /></label>}
         {children}
       </div>
       {failed && <Failed className="mt-3 text-[13.5px]">{failed}</Failed>}

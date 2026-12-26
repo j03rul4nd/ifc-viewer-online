@@ -21,6 +21,7 @@ import BillingBuyPage from './BillingBuyPage'
 import { joinProWaitlist, PRO_WAITLIST_SOURCE } from '../../lib/cloud/pro-reserve'
 import { subscribeEmail } from '../../lib/subscribe'
 import { pricingPath } from '../../lib/pricing/pricing-paths'
+import { isDoorOn } from '../../lib/pricing/door'
 import { trackCheckoutCompleted } from '../../lib/analytics'
 
 const CONTACT_EMAIL = 'hola@ifcvieweronline.eu'
@@ -241,6 +242,8 @@ function Success({ t, lang, kind, org, getToken, fmt, setPlanCache, onOpenViewer
       <Actions>
         {kind === 'api' ? (
           <button type="button" className={primaryCls} onClick={() => onNavigate('/dashboard')}>{t('success.apiKey')}</button>
+        ) : kind === 'project' && isDoorOn() ? (
+          <button type="button" className={primaryCls} onClick={() => onNavigate('/workspace')}>{t('openProjects')}</button>
         ) : (
           <button type="button" className={primaryCls} onClick={onOpenViewer}>{t('openViewer')}</button>
         )}

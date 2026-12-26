@@ -295,6 +295,7 @@
   "Close-out report for the client": "Abschlussbericht für den Auftraggeber",
   "Closed": "Geschlossen",
   "Cloud job workers and file storage": "Worker für Cloud-Jobs und Dateispeicher",
+  "Check a folder": "Einen Ordner prüfen",
   "Cloud jobs": "Cloud-Jobs",
   "Cloud jobs are paused until your plan renews or you top up. Browser tools keep working.": "Cloud-Jobs pausieren, bis Ihr Abo sich verlängert oder Sie aufladen. Die Browser-Werkzeuge funktionieren weiter.",
   "Cloud jobs handle what a browser can't: fixing a model and giving you a clean IFC, validating files over 200 MB, clash detection and deep geometry tests.": "Cloud-Jobs erledigen, was ein Browser nicht kann: ein Modell reparieren und eine saubere IFC zurückgeben, Dateien über 200 MB validieren, Kollisionen prüfen und Geometrie gründlich testen.",
@@ -2109,8 +2110,6 @@
   "{{count}} open": "{{count}} offen",
   "{{count}} open tasks": "{{count}} offene Aufgaben",
   "{{count}} open tasks_one": "{{count}} offene Aufgabe",
-  "{{count}} projects": "{{count}} Projekte",
-  "{{count}} projects_one": "{{count}} Projekt",
   "{{count}} scans": "{{count}} Scans",
   "{{count}} scans_one": "{{count}} Scan",
   "{{count}} tasks without an owner": "{{count}} Aufgaben ohne Zuständige",
@@ -2478,5 +2477,12 @@
   "Start setup": "Einrichtung starten",
   "Versions checked": "Geprüfte Versionen",
   "Welcome back — {{n}} days since your last check": "Willkommen zurück — {{n}} Tage seit Ihrer letzten Prüfung",
-  "Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.": "Ihre Projekte, Scores und Credits sind, wo Sie sie gelassen haben. Fügen Sie die neueste Version hinzu, sie wird mit der vorherigen verglichen."
+  "Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.": "Ihre Projekte, Scores und Credits sind, wo Sie sie gelassen haben. Fügen Sie die neueste Version hinzu, sie wird mit der vorherigen verglichen.",
+  "This part has not arrived: there may be no network. What you saved is still in this browser.": "Dieser Teil ist nicht angekommen: Vielleicht gibt es kein Netz. Was Sie gespeichert haben, ist weiterhin in diesem Browser.",
+  "Reload the page": "Seite neu laden",
+  "One page with everything for your client. The link cannot be sent yet: only this browser opens it.": "Eine Seite mit allem für Ihren Kunden. Der Link lässt sich noch nicht versenden: Nur dieser Browser öffnet ihn.",
+  "Saved on this device as you edit. The link cannot be sent yet: only this browser opens it.": "Wird beim Bearbeiten auf diesem Gerät gespeichert. Der Link lässt sich noch nicht versenden: Nur dieser Browser öffnet ihn.",
+  "The date your client reads: {{date}}": "Datum, das Ihr Kunde liest: {{date}}",
+  "Without a date": "Ohne Datum",
+  "Put today’s date": "Heutiges Datum setzen"
 }

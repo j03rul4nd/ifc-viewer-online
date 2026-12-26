@@ -20,6 +20,8 @@ import type { ReviewInput } from '../../../../../lib/workspace/decide/review'
 import type { ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { acceptedIn, type AcceptedLine } from '../../../../../lib/workspace/round-send/accepted'
 import { leftToDecide } from '../asks'
+import { officialStreams } from '../../../../../lib/workspace/projects/lines'
+import { openWorkspace } from '../../MyChecklist'
 import { minutesHtml } from '../minutes'
 import { noun, sentenceOf } from '../review/say'
 import Failed from '../Failed'
@@ -70,6 +72,7 @@ export default function ClientMinutes({ project, d, round, issues, onPaper, onLe
         <Quiet className={tap} disabled={!paper} onClick={() => paper && printHtml(paper.html)}>{s('Print or save as PDF')}</Quiet>
         <Quiet className={tap} disabled={!paper} onClick={() => void copy()}>{s('Copy text')}</Quiet>
         {more}
+        {officialStreams(project).length > 1 && <Quiet className={tap} onClick={() => openWorkspace(`projects/${project.id}?tab=minutes`)}>{s('One of the whole project')}</Quiet>}
         <span role="status" className="text-[13px] text-[var(--text-dim)]">{said}</span>
       </div>
       {wrong && <Failed className="mb-3 text-[13px]">{s('It could not be copied. Select the text and copy it.')}</Failed>}

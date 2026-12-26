@@ -126,7 +126,8 @@ describe('the full copy', () => {
   it('with the disk full the data comes in, the picture is counted as missing, and the same copy puts it later', async () => {
     const pid = project(); await whole(pid); const b = (await m.makeFullBackup(m.memoryCdeStore()))!; leave()
     fullStores.add('files'); expect(await m.restoreFullBackup(b.blob, m.memoryCdeStore())).toMatchObject({ ok: true, photos: 1, photosLost: 1 })
-    fullStores.clear(); expect(await m.restoreFullBackup(b.blob, m.memoryCdeStore())).not.toHaveProperty('photosLost')
+    fullStores.clear(); const again = await m.restoreFullBackup(b.blob, m.memoryCdeStore()); expect(again).not.toHaveProperty('photosLost'); expect(again).toMatchObject({ photosMended: 1 }); expect(again).not.toHaveProperty('photos')
+    leave(); expect(await m.restoreFullBackup(b.blob, m.memoryCdeStore())).not.toHaveProperty('photosMended')
     expect((await one(pid)).kept).toEqual({ work: true, original: true })
   })
   it('when they cannot be read, the copy says that they are not in it', async () => {
@@ -144,7 +145,7 @@ describe('the full copy', () => {
     await m.dropProofs(pid); expect((await rows.placesOf(pid)).rows).toEqual([])
     const entries = new Map(out.rows.map(([n, r]) => [n, async () => new Blob([JSON.stringify(r)])])), open = async (b: Blob): Promise<unknown> => JSON.parse(await b.text())
     await m.proofsIn(entries, [pid], open); expect((await rows.placesOf(pid)).rows.map((r) => rows.valueOf(r))).toEqual([set])
-    const { places: _p, ...before } = out.rows[0][1]; expect(await m.proofsIn(new Map([[out.rows[0][0], async () => new Blob([JSON.stringify(before)])]]), [pid], open)).toEqual({ photos: 0, lost: 0, bare: 0 })
+    const { places: _p, ...before } = out.rows[0][1]; expect(await m.proofsIn(new Map([[out.rows[0][0], async () => new Blob([JSON.stringify(before)])]]), [pid], open)).toEqual({ photos: 0, lost: 0, bare: 0, mended: 0 })
   })
   it('a set that counted goes in the full copy and comes back', async () => {
     const pid = project(), rows = await import('./rows'), sets = await import('./sets'), set = { name: 'Entrega de marzo', day: '2026-03-25', sides: [{ stream: 'S', delivery: 'd1', position: [3, -1.5, 0, 12.345678912] as [number, number, number, number] }, { stream: 'M', delivery: null, position: null }] }

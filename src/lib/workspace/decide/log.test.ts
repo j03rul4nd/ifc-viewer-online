@@ -114,7 +114,7 @@ describe('the weekly copy', () => {
   it('in a clean browser: the same decisions, and what the rounds remember waits for them', async () => {
     const log = await work(), text = JSON.stringify(await m.makeBackup())
     wipe()
-    expect(await m.restoreBackup(text)).toEqual({ ok: true, projects: 1, deliveries: 2 })
+    expect(await m.restoreBackup(text)).toEqual({ ok: true, projects: 1, deliveries: 2, decided: log.length })
     expect(await m.decisionsOf('p')).toEqual(log)
     expect(await m.getMemory('d2')).toMatchObject({ fromId: 'd1', renamed: { g1: 'h1' }, gone: ['g2'], lost: { g3: 'not-recognised' }, proposals: [{ guid: 'i', done: { what: 'kept' } }] })
     expect((await m.getMemory('d2'))!.renamed).not.toHaveProperty('other')

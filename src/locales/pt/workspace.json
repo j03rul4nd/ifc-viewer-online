@@ -295,6 +295,7 @@
   "Close-out report for the client": "Relatório de encerramento para o cliente",
   "Closed": "Fechado",
   "Cloud job workers and file storage": "Workers de trabalhos na nuvem e armazenamento de arquivos",
+  "Check a folder": "Verificar uma pasta",
   "Cloud jobs": "Trabalhos na nuvem",
   "Cloud jobs are paused until your plan renews or you top up. Browser tools keep working.": "Os trabalhos na nuvem ficam pausados até seu plano renovar ou você recarregar. As ferramentas do navegador continuam funcionando.",
   "Cloud jobs handle what a browser can't: fixing a model and giving you a clean IFC, validating files over 200 MB, clash detection and deep geometry tests.": "Os trabalhos na nuvem fazem o que um navegador não consegue: corrigir um modelo e devolver um IFC limpo, validar arquivos acima de 200 MB, detectar conflitos e testar a geometria a fundo.",
@@ -2109,8 +2110,6 @@
   "{{count}} open": "{{count}} abertas",
   "{{count}} open tasks": "{{count}} tarefas abertas",
   "{{count}} open tasks_one": "{{count}} tarefa aberta",
-  "{{count}} projects": "{{count}} projetos",
-  "{{count}} projects_one": "{{count}} projeto",
   "{{count}} scans": "{{count}} escaneamentos",
   "{{count}} scans_one": "{{count}} escaneamento",
   "{{count}} tasks without an owner": "{{count}} tarefas sem responsável",
@@ -2478,5 +2477,12 @@
   "Start setup": "Começar a configuração",
   "Versions checked": "Versões verificadas",
   "Welcome back — {{n}} days since your last check": "Bem-vindo de volta — {{n}} dias desde a sua última verificação",
-  "Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.": "Os seus projetos, pontuações e créditos estão onde os deixou. Adicione a versão mais recente e é comparada com a anterior."
+  "Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.": "Os seus projetos, pontuações e créditos estão onde os deixou. Adicione a versão mais recente e é comparada com a anterior.",
+  "This part has not arrived: there may be no network. What you saved is still in this browser.": "Esta parte não chegou: talvez não haja rede. O que guardou continua neste navegador.",
+  "Reload the page": "Recarregar a página",
+  "One page with everything for your client. The link cannot be sent yet: only this browser opens it.": "Uma página com tudo para o seu cliente. O link ainda não pode ser enviado: só este navegador o abre.",
+  "Saved on this device as you edit. The link cannot be sent yet: only this browser opens it.": "Salvo neste dispositivo enquanto você edita. O link ainda não pode ser enviado: só este navegador o abre.",
+  "The date your client reads: {{date}}": "Data que o seu cliente lê: {{date}}",
+  "Without a date": "Sem data",
+  "Put today’s date": "Pôr a data de hoje"
 }

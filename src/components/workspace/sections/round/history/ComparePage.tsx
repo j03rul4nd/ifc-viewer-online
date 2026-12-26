@@ -2,7 +2,8 @@
 // is done here; the answer is the one of a round, with its lists and its 3D, and
 // nothing is decided on it. /workspace/round/<project>/compare?from=&to=
 
-import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { page } from '../../../page'
 import { ArrowRight, ChevronLeft } from 'lucide-react'
 import { Banner, Quiet, Skeleton, Tabs, inputClass } from '../../../ui'
 import { wsLocale } from '../../../i18n'
@@ -27,7 +28,7 @@ import StoryLink from './StoryLink'
 import { useH } from './strings'
 import { pathOf } from './Timeline'
 
-const RoundViewer = lazy(() => import('../viewer/RoundViewer'))
+const RoundViewer = page(() => import('../viewer/RoundViewer'), true)
 /** Bigger than this, the 3D is not loaded without asking (as in the round). */
 const SELF_3D = 40 * 1024 * 1024
 

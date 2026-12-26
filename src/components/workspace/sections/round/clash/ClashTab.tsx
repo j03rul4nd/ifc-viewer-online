@@ -1,7 +1,8 @@
 // Where the models of a project clash, gathered by what has to be decided: the
 // list on one side, each crossing in 3D on the other, and one issue per cause.
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { page } from '../../../page'
 import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Banner, Primary, Quiet, Skeleton, fmtInt } from '../../../ui'
@@ -26,8 +27,8 @@ import { clashes, useClashRun, type Job } from './session'
 import { asSide, inTurn, issuesOf, leftOut, someOf, staleOf, verdictOf, type Held, type Stale } from './view'
 import { listText, useC } from './strings'
 
-const ClashSeats = lazy(() => import('../../site/ClashSeats'))
-const ClashViewer = lazy(() => import('../viewer/ClashViewer'))
+const ClashSeats = page(() => import('../../site/ClashSeats'))
+const ClashViewer = page(() => import('../viewer/ClashViewer'), true)
 /** Bigger than this, a 3D is not loaded without asking. */
 export const SELF_3D = 40 * 1024 * 1024
 const PAGE = 40
@@ -111,7 +112,7 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
   const c = useC(), tr = useClashT(), r = useR(), tt = useTeamTx(), { run: whole, job, jobId, signs, placed } = useClashRun(project, d.id), issues = useIssues() ?? NONE
   // Its own crossings, as in its review: one between two other disciplines is theirs, and it is said how many there are.
   const mine = useMemo(() => (whole ? scopeRun(whole, null, d.id) : null), [whole, d.id]), run = mine ? mine.run : whole, elsewhere = mine?.others ?? 0
-  const now = useMemo(() => sidesOf(project, d.id).map(asSide), [project, d.id])
+  const now = useMemo(() => sidesOf(project, d.id).map(asSide(project)), [project, d.id])
   const files = useFiles(run, project), about = useMemo(() => (run ? issuesOf(run, issues) : new Map<string, Held>()), [run, issues])
   const [chosen, setChosen] = useState<string | null>(null), [at, setAt] = useState(0), [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
   const [open3d, setOpen3d] = useState(false), [full, setFull] = useState(false), [making, setMaking] = useState<ClashCause[] | null>(null), [said, setSaid] = useState('')

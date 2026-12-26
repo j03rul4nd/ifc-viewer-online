@@ -18,7 +18,7 @@ Read these first. Each one blocks or limits what you can sell.
 | **Pro and Project are two subscriptions.** Someone on Pro who buys Project pays both until they cancel Pro. | `ifc-cloud-api` `src/routes/billing.ts` | Tell them, or cancel Pro by hand. |
 | **Founder discount (−30 %, first year only)** is not in the checkout code. | Stripe | Use a Stripe coupon / promotion code limited to 12 months. Checkout Sessions are created with `allow_promotion_codes: true`, so a code works without code changes. |
 | **Slack/Teams (W4)** go through webhooks; Google Chat gets plain signed JSON, not a formatted card. | `lib/webhook-format.ts` | W4 is marked *preview* in `features.ts`. |
-| **Workspace visibility** is a separate decision: `VITE_FEATURE_PRICING`. | `src/lib/pricing/pricing-preview.ts` | Turning it on also shows the design-preview controls (persona, plan, checkout-outcome pickers) in the workspace. Hide those before making the workspace public. |
+| **The door of the workspace** is its own switch: `VITE_FEATURE_WORKSPACE`, together with `VITE_FEATURE_ROUND` (and `VITE_FEATURE_SITE`). | `src/lib/pricing/door.ts`, `src/components/workspace/Door.tsx` | With it on, `/workspace` opens for a company on Project, without the controls of the preview and without sample data. The rest read what it is and what it costs, and whoever has work in that browser can take it out. **Do not use `VITE_FEATURE_PRICING` for this**: it shows the preview to everybody. To try it in one tab: `?door=1&round=1&site=1`. |
 
 ---
 

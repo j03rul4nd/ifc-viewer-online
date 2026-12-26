@@ -15,7 +15,9 @@ import { openWorkspace, today } from '../MyChecklist'
 import GiveCopy from './GiveCopy'
 import { answerIssue } from './send/paste'
 import { messagePath } from './send/message-path'
+import { useReads } from './reads'
 import { many, useR } from './strings'
+import { settledLate } from './today'
 
 const tap = '!h-[44px] sm:!h-[34px]'
 
@@ -24,11 +26,16 @@ export default function TeamPage() {
   const [giving, setGiving] = useState(''), [note, setNote] = useState('')
   // The example shows its people only while there is nothing else, as in Today.
   const own = useMemo(() => { const real = projects.filter((p) => !p.example); return (real.length ? real : projects).filter((p) => !p.archived) }, [projects])
-  const team = useMemo(() => (issues ? teamOf({ issues, projects: own, day, me: loadPerson(), copied: (p, who) => lastTaken(p.deliveries.map((d) => d.id), who) }) : null), [issues, own, day, copies]) // eslint-disable-line react-hooks/exhaustive-deps
+  const reads = useReads(own)
+  const team = useMemo(() => {
+    if (!issues) return null
+    const copied = (p: (typeof own)[number], who: string): string => lastTaken(p.deliveries.map((d) => d.id), who)
+    return teamOf({ issues, projects: own, day, me: loadPerson(), copied, settled: settledLate({ issues, projects: own, versions: reads.versions, copied, day }) })
+  }, [issues, own, day, copies, reads.versions]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!team) return <Skeleton rows={4} />
   const count = (said: string, n: number): string => many(said, n, lang)
-  const facts = (x: { open: number; late: number; asked: number; said: number; closed: number }): string[] => [x.open ? count(r('{{n}} open/{{n}} open'), x.open) : r('Nothing open'), ...(x.late ? [count(r('{{n}} overdue/{{n}} overdue'), x.late)] : []), ...(x.asked ? [count(r('{{n}} waits for your answer/{{n}} wait for your answer'), x.asked)] : []), ...(x.said ? [count(r('{{n}} said to be done/{{n}} said to be done'), x.said)] : []), ...(x.closed ? [count(r('{{n}} closed/{{n}} closed'), x.closed)] : [])]
-  const all = (t: TeamRow) => ({ open: t.open, late: t.late, asked: t.asked, said: t.parts.reduce((n, p) => n + p.said, 0), closed: t.parts.reduce((n, p) => n + p.closed, 0) })
+  const facts = (x: { open: number; late: number; settled: number; asked: number; said: number; closed: number }): string[] => [x.open ? count(r('{{n}} open/{{n}} open'), x.open) : r('Nothing open'), ...(x.late ? [count(r('{{n}} overdue/{{n}} overdue'), x.late) + (x.settled ? ` (${count(r('{{n}} of them looks fixed or has an answer/{{n}} of them look fixed or have an answer'), x.settled)})` : '')] : []), ...(x.asked ? [count(r('{{n}} waits for your answer/{{n}} wait for your answer'), x.asked)] : []), ...(x.said ? [count(r('{{n}} said to be done/{{n}} said to be done'), x.said)] : []), ...(x.closed ? [count(r('{{n}} closed/{{n}} closed'), x.closed)] : [])]
+  const all = (t: TeamRow) => ({ open: t.open, late: t.late, settled: t.settled, asked: t.asked, said: t.parts.reduce((n, p) => n + p.said, 0), closed: t.parts.reduce((n, p) => n + p.closed, 0) })
   const told = (p: TeamPart): string => (!p.open.length || !p.project ? '' : !p.copied ? r('Their message has not been copied from here yet.') : p.newer ? r('Message copied on {{day}}. There is something new since then.', { day: shortDay(p.copied.slice(0, 10)) }) : r('Message copied on {{day}}.', { day: shortDay(p.copied.slice(0, 10)) }))
   const summary = async (): Promise<void> => {
     const lines = team.rows.map((t) => `${t.who}: ${facts(all(t)).join(', ')}${t.parts.length > 1 ? ` (${t.parts.map((p) => `${p.project?.name ?? '–'}: ${p.open.length}`).join(', ')})` : ''}`)
@@ -45,7 +52,7 @@ export default function TeamPage() {
           <ul className="mt-1">{t.parts.map((p) => { const to = p.project && p.open[0] && !t.me ? messagePath(p.open[0], p.project) : null; return (
             <li key={p.project?.id ?? '-'} className="py-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
               <div className="min-w-0 text-[14px]">
-                <p className="[overflow-wrap:anywhere]">{p.project ? p.project.name : r('Of no project')} {facts({ open: p.open.length, late: p.late, asked: p.asked.length, said: p.said, closed: p.closed }).map((x, k) => <span key={x} className="text-[var(--text-dim)]">· <span className={p.late && k === 1 ? 'text-[var(--danger)]' : ''}>{x}</span> </span>)}</p>
+                <p className="[overflow-wrap:anywhere]">{p.project ? p.project.name : r('Of no project')} {facts({ open: p.open.length, late: p.late, settled: p.settled, asked: p.asked.length, said: p.said, closed: p.closed }).map((x, k) => <span key={x} className="text-[var(--text-dim)]">· <span className={p.late && k === 1 ? 'text-[var(--danger)]' : ''}>{x}</span> </span>)}</p>
                 {!t.me && told(p) && <p className="text-[13px] text-[var(--text-dim)]">{told(p)}</p>}
               </div>
               <div className="flex flex-wrap gap-2">{p.asked[0] && <Primary className={tap} onClick={() => answerIssue(p.asked[0].guid)}>{r('Answer')}</Primary>}{to && <Quiet className={tap} onClick={() => openWorkspace(to)} aria-label={r('Their message: {{who}}, {{project}}', { who: t.who, project: p.project!.name })}>{r('Their message')}</Quiet>}</div>

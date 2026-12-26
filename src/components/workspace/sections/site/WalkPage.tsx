@@ -2,7 +2,8 @@
 // at that hour? On one side one looks around, on the other the plan says from
 // where. First the way is drawn; then, one at a time, it asks for what it needs.
 
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { page } from '../../page'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cameraOf, EYE_M } from '../../../../lib/evidence/beside'
 import type { Joined } from '../../../../lib/evidence/connectors'
@@ -22,7 +23,7 @@ import { hasHour } from '../../../../lib/evidence/facts'
 import { useS } from './strings'
 import { dayText, visitText, metres, momentText, shortText } from './words'
 
-const Beside = lazy(() => import('./Beside'))
+const Beside = page(() => import('./Beside'), true)
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]', tap = '!h-[44px] sm:!h-[34px]'
 const icon = `w-11 h-11 sm:w-9 sm:h-9 shrink-0 grid place-items-center rounded-[8px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-40 ${ring}`
 /** Farther than this from the way that was drawn, in metres, it is not a point of it. */

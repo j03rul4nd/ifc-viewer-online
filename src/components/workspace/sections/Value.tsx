@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
+import { page } from '../page'
 import type { SectionProps } from '../registry'
 import { Banner, Field, Head, Panel, Quiet, SectionLabel, Skeleton, fmtInt, inputClass } from '../ui'
 import { useTellSource } from '../Connected'
@@ -13,7 +14,7 @@ import { useOwnProjects } from '../../../lib/workspace/projects/store'
 import { useJ } from './projects/strings'
 import { useRoundOn } from './round/on'
 
-const ValuePage = lazy(() => import('./round/ValuePage'))
+const ValuePage = page(() => import('./round/ValuePage'))
 
 const MONTHS = 3
 const MEASURED = { runs: 96, runMinutes: 1860, rejected: 22, delivered: 61, blocked: 7, closed: 148, medianDays: 4.2 }

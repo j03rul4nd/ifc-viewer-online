@@ -5,11 +5,20 @@ import { contextOf } from '../../../../../lib/workspace/decide/context'
 import { isNow, printOfClash, printsOf, standings } from '../../../../../lib/workspace/decide/print'
 import type { ReviewInput } from '../../../../../lib/workspace/decide/review'
 import type { Decision, Print, ReviewItem } from '../../../../../lib/workspace/decide/types'
+import { pairOf } from '../../../../../lib/workspace/round-clash/pairs'
 import type { RoundElement } from '../../../../../lib/workspace/round/types'
 import { sentenceOf, wordsOf } from './say'
 
 export interface Accepted { line: Decision; /** Problems, and clashes, that are here now. */ problems: number; clashes: number; text: string }
 interface Mine { line: Decision; items: number[]; clashes: number[] }
+
+/** The clashes of now that somebody accepted, each by its pair: the same one is seen from two models. */
+export function acceptedPairs(input: ReviewInput): string[] {
+  const { clashes: run, decisions } = input
+  if (!run || !decisions.some((d) => d.what === 'accept')) return []
+  const ctx = input.ctx ?? contextOf({ project: input.project, delivery: input.delivery, round: input.round, issues: input.issues, today: input.today })
+  return standings(run.clashes.map((_, k) => printOfClash(run, k)), decisions, ctx).flatMap((s, k) => (s.state === 'accepted' ? [pairOf(run, run.clashes[k])] : []))
+}
 
 export function acceptedIn(input: ReviewInput, lang: string): Accepted[] {
   const { round, clashes: run, decisions } = input, by = new Map<string, Mine>(), w = wordsOf(lang)

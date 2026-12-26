@@ -16,8 +16,10 @@ import type { WorkspaceData } from '../sample-data'
 import { modelText } from '../../../lib/workspace/round-send/name'
 import { trFor } from '../../../lib/workspace/round-send/strings'
 import { ViewThumb } from '../studio/ViewThumb'
+import { isOpen } from '../../../lib/workspace/issues/model'
+import { useIssues } from '../../../lib/workspace/issues/store'
 
-type Data = Pick<WorkspaceData, 'projects' | 'certificates'>
+type Data = Pick<WorkspaceData, 'projects' | 'certificates' | 'own'>
 export type EditField = 'welcomeTitle' | 'welcome'
 export interface ClientPageProps {
   page: ClientPage
@@ -162,10 +164,10 @@ function Hero({ page, scene, className = '' }: { page: ClientPage; scene: FileSc
 }
 
 /** Three numbers a client reads at a glance: open points, quality and its change, the next date. */
-function Figures({ projects, page, tx, narrow, one = false, className = '' }: { /** One project of several models: it has no score of its own, and the one of its last file is not it. */ one?: boolean; projects: WorkspaceData['projects']; page: ClientPage; tx: Tx; narrow: boolean; className?: string }) {
+function Figures({ projects, page, tx, narrow, open, one = false, className = '' }: { /** One project of several models: it has no score of its own, and the one of its last file is not it. */ one?: boolean; /** Of one's own projects: the issues somebody follows. What the check of a file counts (names repeated 466 times) is not for a client. */ open?: number; projects: WorkspaceData['projects']; page: ClientPage; tx: Tx; narrow: boolean; className?: string }) {
   const k = keyFigures(projects, page.milestones)
   const cells: Array<[string, string, string]> = [
-    [tx('Open points'), String(k.open), ''],
+    [tx('Open points'), String(open ?? k.open), ''],
     ...(k.score != null && !one ? [[tx('Quality score'), `${k.score}`, k.delta ? (k.delta > 0 ? `+${k.delta}` : `${k.delta}`) : '']] as Array<[string, string, string]> : []),
     ...(k.next ? [[tx('Next milestone'), fmtDate(k.next.date), k.next.name]] as Array<[string, string, string]> : []),
   ]
@@ -209,7 +211,8 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
   const certRows: Row[] = certificates.map((c) => ({ id: c.id, name: c.file, meta: c.profile, rev: c.id, date: fmtDate(c.issuedAt), action: tx('Check') }))
   const docRows: Row[] = projects.flatMap((p) => p.versions.slice(-2).reverse().map((v) => ({ id: `${p.id}-${v.label}`, name: tx('Quality report'), meta: p.name, rev: v.label, date: fmtDate(v.date), action: tx('Read') })))
 
-  const changes = changeFeed(projects)
+  const issues = useIssues(), open = data.own ? (issues ?? []).filter((i) => isOpen(i) && shown.some((p) => p.id === i.projectId)).length : undefined
+  const changes = changeFeed(projects).filter((c) => !data.own || c.kind !== 'fixed')
   const blocks = storyOrder(page.blocks)
   const title = (b: BlockId): string => ({ verdict: tx('Where we are'), changes: tx('What has changed'), scene: tx('The model'), asks: tx('What we need from you'), milestones: tx('Key dates'), models: tx('Models'), certificates: tx('Certificates'), delivery: tx('State of the delivery'), documents: tx('Documents'), contact: tx('Questions') })[b]
 
@@ -236,7 +239,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
         <ul className="mt-2">{projects.map((p) => { const v = last(p); if (!v) return null; return (
           <li key={p.id} className="border-t border-[var(--cp-border)] py-3 text-[length:var(--cp-fs-1)]">
             <p className="font-medium [overflow-wrap:anywhere]">{p.name}</p>
-            <p className="mt-0.5" style={{ color: 'var(--cp-dim)' }}>{v.issues === 0 ? tx('{{version}} has no open points.', { version: v.label }) : tx('{{version}}: {{fixed}} points solved, {{open}} still open.', { version: v.label, fixed: v.fixedIssues, open: v.issues })} {tx('Quality {{score}} of 100.', { score: v.score })}{(() => { const prev = p.versions[p.versions.length - 2]; const d = prev ? v.score - prev.score : 0; return d ? ` ${tx('{{delta}} on {{version}}.', { delta: d > 0 ? `+${d}` : `${d}`, version: prev!.label })}` : '' })()}</p>
+            <p className="mt-0.5" style={{ color: 'var(--cp-dim)' }}>{data.own ? `${v.label}.` : v.issues === 0 ? tx('{{version}} has no open points.', { version: v.label }) : tx('{{version}}: {{fixed}} points solved, {{open}} still open.', { version: v.label, fixed: v.fixedIssues, open: v.issues })} {tx('Quality {{score}} of 100.', { score: v.score })}{(() => { const prev = p.versions[p.versions.length - 2]; const d = prev ? v.score - prev.score : 0; return d ? ` ${tx('{{delta}} on {{version}}.', { delta: d > 0 ? `+${d}` : `${d}`, version: prev!.label })}` : '' })()}</p>
             <Bar value={v.score} label={tx('Quality {{score}} of 100.', { score: v.score })} />
           </li>) })}</ul>
       ) : <None>{tx('Nothing to show yet.')}</None>
@@ -263,7 +266,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
         <aside className={narrow ? 'px-5 pt-6 pb-6' : 'px-12 py-12 border-r border-[var(--cp-border)]'} style={{ ...pattern, backgroundColor: 'var(--cp-card)' }}>
           <Mark page={page} owner={owner} />
           <dl className={`text-[length:var(--cp-fs-1)] ${narrow ? 'mt-5 grid grid-cols-2 gap-4' : 'mt-14 space-y-5'}`}>
-            {([[tx('Project'), project?.name ?? tx('{{count}} projects', { count: projects.length })], [tx('Version'), newest?.label], [tx('Delivered'), newest && fmtDate(newest.date, 'long')]] as const).map(([k, v]) => v && <div key={k} className="min-w-0"><dt style={{ color: 'var(--cp-dim)' }} className="text-[length:var(--cp-fs-small)]">{k}</dt><dd className="mt-0.5 font-medium [overflow-wrap:anywhere]">{v}</dd></div>)}
+            {([project ? [tx('Project'), project.name] : [tx('Models'), tx('{{count}} models', { count: projects.length })], [tx('Version'), newest?.label], [tx('Delivered'), newest && fmtDate(newest.date, 'long')]] as const).map(([k, v]) => v && <div key={k} className="min-w-0"><dt style={{ color: 'var(--cp-dim)' }} className="text-[length:var(--cp-fs-small)]">{k}</dt><dd className="mt-0.5 font-medium [overflow-wrap:anywhere]">{v}</dd></div>)}
           </dl>
           {page.blocks.includes('contact') && !narrow && <div className="mt-14">{block('contact')}</div>}
         </aside>
@@ -286,7 +289,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
           {heading(narrow ? 'text-[length:var(--cp-fs-3)] leading-tight' : 'text-[length:var(--cp-fs-4)] leading-[1.08] max-w-[20ch]', tx('Where your project stands'))}
           {(page.welcome || onEdit) && welcome(`${narrow ? 'mt-4' : 'mt-5'} text-[length:var(--cp-fs-2)] leading-[1.4]`)}
           <Hero page={page} scene={page.blocks.includes('scene') ? undefined : scene} className={narrow ? 'mt-7' : 'mt-10'} />
-          <Figures one={shown.length === 1 && projects.length > 1} projects={projects} page={page} tx={tx} narrow={narrow} className={narrow ? 'mt-7' : 'mt-10'} />
+          <Figures open={open} one={shown.length === 1 && projects.length > 1} projects={projects} page={page} tx={tx} narrow={narrow} className={narrow ? 'mt-7' : 'mt-10'} />
           {/* The story first: verdict and what we need on the left, what changed on the right (one column on a phone, in that order). */}
           {(lead.length > 0 || asks) && <div className={narrow ? 'mt-8 space-y-9' : 'mt-12 grid grid-cols-[minmax(0,1.15fr)_minmax(0,1.35fr)] gap-x-14 gap-y-10'}>
             {narrow ? <>{lead.map((b) => block(b))}{asks && block('asks', 'border-t-2 border-[var(--cp-mark)] pt-4')}</>
@@ -339,7 +342,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
             </div>
             <dl className={`border-t border-[var(--cp-text)] text-[length:var(--cp-fs-small)] ${narrow ? 'grid grid-cols-2' : 'ml-auto grid w-[620px] grid-cols-[1.6fr_1fr_1fr] border-l'}`}>
               <div className={`${cell} ${narrow ? 'col-span-2 border-b' : 'row-span-2 border-r'} flex items-center`}><dt className="sr-only">{tx('Author')}</dt><dd><Mark page={page} owner={owner} size={32} /></dd></div>
-              {([[tx('Project'), project?.name ?? tx('{{count}} projects', { count: projects.length })], [tx('Version'), newest?.label ?? '—'], [tx('Date'), fmtDate(newest?.date ?? page.updatedAt)], [tx('Contact'), page.contactName || page.contactEmail || '—']] as const).map(([k, v], i) => <div key={k} className={`${cell} ${i % 2 === 0 ? 'border-r' : ''} ${i < 2 ? 'border-b' : ''}`}><dt className="text-[length:var(--cp-fs-small)]" style={{ color: 'var(--cp-dim)' }}>{k}</dt><dd className="font-medium [overflow-wrap:anywhere]">{v}</dd></div>)}
+              {([project ? [tx('Project'), project.name] : [tx('Models'), tx('{{count}} models', { count: projects.length })], [tx('Version'), newest?.label ?? '—'], [tx('Date'), fmtDate(newest?.date ?? page.updatedAt)], [tx('Contact'), page.contactName || page.contactEmail || '—']] as const).map(([k, v], i) => <div key={k} className={`${cell} ${i % 2 === 0 ? 'border-r' : ''} ${i < 2 ? 'border-b' : ''}`}><dt className="text-[length:var(--cp-fs-small)]" style={{ color: 'var(--cp-dim)' }}>{k}</dt><dd className="font-medium [overflow-wrap:anywhere]">{v}</dd></div>)}
             </dl>
           </div>
           <p className="pt-2 text-right text-[length:var(--cp-fs-small)]" style={{ color: 'var(--cp-dim)' }}>{tx('Quality checks by IFC Viewer Online')}</p>

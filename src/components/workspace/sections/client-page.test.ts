@@ -4,7 +4,9 @@ import { asSample } from '../../../lib/workspace/projects/as-sample'
 import { keyFigures } from '../../../lib/client-pages/config'
 import type { Tx } from '../i18n'
 import { fromTemplate } from './ClientPages'
-import { byModel } from './ClientPageView'
+import ClientPageView, { byModel } from './ClientPageView'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 
 const tx = ((t: string) => t) as Tx
 const d = (stream: string, label: string, at: string, score: number, total: number): Delivery => ({ id: stream + label, stream, trade: stream, label, at: `${at}T10:00:00.000Z`, fileName: `${stream}.ifc`, score, total, newIssues: 0, fixedIssues: 0 }) as unknown as Delivery
@@ -21,4 +23,9 @@ it('a version is compared with the one before of its own model', () => {
   // One model: as always.
   const house = { ...school, deliveries: school.deliveries.filter((x) => x.stream === 'A') }
   expect(byModel(asSample(house), false, 'es')).toHaveLength(1); expect(asSample(house).versions[0]).not.toHaveProperty('stream')
+})
+it('a client reads the issues somebody follows, and not what the check of a file counts', () => {
+  const page = { ...fromTemplate(tx, 'progress', [], 'p', 'School'), blocks: ['changes', 'delivery'] as never }, sample = { projects: [asSample(school)], certificates: [] }
+  const html = (own?: boolean): string => renderToStaticMarkup(createElement(ClientPageView, { page, data: { ...sample, ...(own ? { own } : {}) } }))
+  expect([html().includes('still open'), html(true).includes('still open'), html(true).includes('points solved')]).toEqual([true, false, false])
 })
