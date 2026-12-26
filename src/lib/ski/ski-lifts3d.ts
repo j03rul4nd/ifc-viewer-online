@@ -577,12 +577,7 @@ export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly
     im.computeBoundingSphere(); im.name = 'ski-pylon-pads'; triangles += trisOf(g) * pads.length
     group.add(im)
   }
-  if (feet.length) {
-    const g = keep(footParts()), im = new THREE.InstancedMesh(g, mParts, feet.length)
-    feet.forEach((m, i) => im.setMatrixAt(i, m))
-    im.computeBoundingSphere(); im.name = 'ski-pylon-feet'; triangles += trisOf(g) * feet.length
-    group.add(im)
-  }
+  towers(footParts(true), footParts(false), feet, 'ski-pylon-feet')
 
   yield
   const motion = createLiftMotion(loops)

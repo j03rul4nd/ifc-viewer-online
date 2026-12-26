@@ -229,10 +229,14 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 	if ( mpp < 0.9 && inside < 0.0 ) {
 		vec3 face = normalize( cross( dFdx( world ), dFdy( world ) ) );
 		face *= face.y < 0.0 ? -1.0 : 1.0;
+		#ifdef SKI_FACE
+		// The triangles of a bank turn this way and that: taken one by one they drew a row of teeth.
+		face = normalize( face * 0.15 + vSkiFace );
+		#endif
 		// Measured on the face itself: seen from above, a wall has no width to paint on.
 		vec2 wall = vec2( abs( face.x ) > abs( face.z ) ? world.z : world.x, q.z );
 		float crumb = skiNoise( wall / 0.85 + 6.0 ), clod = skiNoise( wall / vec2( 0.42, 0.26 ) );
-		float cut = smoothstep( 0.80, 0.60, abs( face.y ) + ( mid - 0.5 ) * 0.12 + ( crumb - 0.5 ) * 0.22 + ( clod - 0.5 ) * 0.16 ) * ( 1.0 - smoothstep( 0.32, 0.9, mpp ) );
+		float cut = smoothstep( 0.84, 0.64, abs( face.y ) + ( mid - 0.5 ) * 0.12 + ( crumb - 0.5 ) * 0.22 + ( clod - 0.5 ) * 0.16 ) * ( 1.0 - smoothstep( 0.32, 0.9, mpp ) );
 		vec3 earth = mix( vec3( 0.115, 0.092, 0.070 ), vec3( 0.300, 0.262, 0.215 ), 0.45 * clod + 0.35 * crumb + 0.2 * mid ) * mix( 0.55, 1.15, clamp( dot( normalize( n + face ), uSkiSun ) * 0.8 * sunny + 0.35, 0.0, 1.0 ) );
 		// Stones washed out of it, each with a hat of snow.
 		float stone = smoothstep( 0.62, 0.74, skiNoise( wall / vec2( 1.5, 0.9 ) + 21.0 ) );
@@ -389,6 +393,8 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 export interface SkiGroundWiring {
   /** GLSL expression of the world position in the fragment shader. */
   world: string
+  /** The mesh has smooth normals of its own shape, corrections included. */
+  shaped?: boolean
   /** GLSL statement line in front of which the ground is repainted. */
   before: string
   /** GLSL of the sun's shadow (1 = lit) that `before` darkens with: on snow it turns blue, not grey. */
@@ -442,8 +448,10 @@ export function attachSkiGround(material: THREE.MeshBasicMaterial, wiring: SkiGr
     readyForest()
     Object.assign(shader.uniforms, SKI_GROUND, MOUNTAIN, FOREST, TRAILS)
     if (!shader.fragmentShader.includes(wiring.before)) throw new Error('ski-ground-shader: nowhere to paint')
+    if (wiring.shaped) shader.vertexShader = shader.vertexShader.replace(MAIN, (main) => `varying vec3 vSkiFace;\n${main}`)
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvSkiFace = normalize( ( modelMatrix * vec4( normal, 0.0 ) ).xyz );')
     shader.fragmentShader = shader.fragmentShader
-      .replace(MAIN, (main) => `#define SKI_LIFT ${snowLift(renderer)}\n#ifdef USE_MAP\n#define SKI_MAP_PAINT\n#endif\n${PARS}\n${main}`)
+      .replace(MAIN, (main) => `${wiring.shaped ? '#define SKI_FACE\nvarying vec3 vSkiFace;\n' : ''}#define SKI_LIFT ${snowLift(renderer)}\n#ifdef USE_MAP\n#define SKI_MAP_PAINT\n#endif\n${PARS}\n${main}`)
       .replace(wiring.before, /* glsl */ `{
 	vec3 skiPaint = vec3( -1.0 );
 	#ifdef USE_MAP

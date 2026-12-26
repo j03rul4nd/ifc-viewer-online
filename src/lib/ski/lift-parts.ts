@@ -330,12 +330,12 @@ export function shaftParts(style: LiftSpec['tower'], near: boolean): Part[] {
 }
 
 /** The block a tower stands on, showing a hand over the snow. */
-export const footParts = (): Part[] => [
+export const footParts = (near: boolean): Part[] => (near ? [
   { g: loft([{ y: -2.4, w: 5, d: 5, r: 0.5 }, { y: 0.24, w: 4.3, d: 4.3, r: 0.5 }, { y: 0.30, w: 4.1, d: 4.1, r: 0.5 }], 2, 'top'), color: C.concrete },
   // The flange the tower is bolted down by, and its bolts.
   { g: new THREE.CylinderGeometry(1.62, 1.62, 0.06, 20).translate(0, 0.33, 0), color: C.steel },
   ...Array.from({ length: 10 }, (_, i): Part => { const a = (i / 10) * Math.PI * 2; return { g: box(0.16, 0.12, 0.16, Math.cos(a) * 1.42, 0.41, Math.sin(a) * 1.42), color: C.dark } }),
-]
+] : [{ g: loft([{ y: -2.4, w: 5, d: 5, r: 0.5 }, { y: 0.3, w: 4.2, d: 4.2, r: 0.5 }], 1, 'top'), color: C.concrete }])
 
 /** Foam round a tower that stands on a run: two mats high, buckled together. One unit is the tower's radius. */
 export const padParts = (): Part[] => [
