@@ -34,6 +34,8 @@ export interface VersionRead {
    */
   state: 'first' | 'ready' | 'stale' | 'other' | 'none' | 'lost' | 'unread'
   counts: RoundCounts | null
+  /** Metres that the whole model has moved since the version before. */
+  moved?: number
   left: Left[]
   /** Of what is left, when it has clashes that were measured. */
   deepest?: Deepest
@@ -54,7 +56,7 @@ export function readVersion(project: Project, d: Delivery, kept: ReviewInput | n
   if (isStale(project, round)) return { ...base, state: 'stale' }
   if (isOtherModel(round)) return { ...base, state: 'other' }
   return {
-    ...base, state: isFirst(round) ? 'first' : 'ready', counts: round.counts, ...leftToDecide(kept),
+    ...base, state: isFirst(round) ? 'first' : 'ready', counts: round.counts, ...(!isFirst(round) && round.model.originShift ? { moved: Math.hypot(...round.model.originShift) } : {}), ...leftToDecide(kept),
     said: round.proposals.map((p) => p.guid), fixed: round.proposals.filter((p) => p.suggest === 'resolve' && !p.done).map((p) => p.guid),
   }
 }
