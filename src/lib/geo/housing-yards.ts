@@ -119,7 +119,7 @@ export function markYards(features: ReadonlyArray<OsmFeature>, elements: Readonl
         if (k < 0.6) { const p = at(-2.4, 1.3); if (free(p, u, 1.9, 0.9)) { typical.push(thing(`yard-${f.id}-bikes`, p, u, 'bikes', 3.2)); taken.push(p) } }
         if (k > 0.3) { const p = at(2.6, 1.2); if (free(p, u, 2.2, 0.8)) { typical.push(thing(`yard-${f.id}-bins`, p, u, 'bins', 3.6)); taken.push(p) } }
         const p = at(0, 6.5)
-        if (k > 0.35 && free(p, u, 2.6, 2.6, 5) && !grown.some((t) => Math.hypot(t.x - p.x, t.y - p.y) < 14)) { typical.push({ id: `yard-${f.id}-tree`, kind: 'tree', point: back(p), height: { heightM: 9 + 4 * k, minHeightM: 0, estimated: true }, style: { ...styles.tree } }); taken.push(p) }
+        if (k > 0.35 && free(p, u, 2.6, 2.6, 2) && !grown.some((t) => Math.hypot(t.x - p.x, t.y - p.y) < 14)) { typical.push({ id: `yard-${f.id}-tree`, kind: 'tree', point: back(p), height: { heightM: 9 + 4 * k, minHeightM: 0, estimated: true }, style: { ...styles.tree } }); taken.push(p); grown.push(p) }
       }
       continue
     }
