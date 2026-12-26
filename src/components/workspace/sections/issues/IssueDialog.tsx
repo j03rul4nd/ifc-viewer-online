@@ -8,6 +8,8 @@ import { useTeamTx } from '../team/i18n'
 import { FixSuggestion } from '../team/TeamIssues'
 import { useJ } from '../projects/strings'
 import { useRoundOn } from '../round/on'
+import { isSiteOn } from '../../../../lib/evidence/flag'
+import { openWorkspace } from '../MyChecklist'
 import { useRuleTitle } from '../round/plain-rule'
 import type { Project } from '../../../../lib/workspace/projects/model'
 import { addComment, isOpen, isOverdue, localDay, patchIssue, people, removeView, STATUSES, type Check, type Issue, type Patch, type Status } from '../../../../lib/workspace/issues/model'
@@ -85,7 +87,14 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
           </Field>
         )}
 
-        {i.viewpoints.length > 0 && (
+        {i.site && (() => {
+          const at = i.site, url = at.view && pictures[at.view], there = !!i.projectId && isSiteOn()
+          return (url || there) && <section data-testid="issue-site">
+            {url && <img src={url} alt={i.title} className="block w-full max-h-[52dvh] object-contain rounded-[8px] bg-[var(--surface-2)]" />}
+            {there && <Quiet className="mt-2 !h-[44px] sm:!h-[34px]" onClick={() => { patch(typed()); openWorkspace(`projects/${i.projectId}/site?${new URLSearchParams(at.walk ? { walk: at.walk, at: at.proof, ...(at.to === undefined ? {} : { to: String(at.to) }) } : { photo: at.proof })}`) }}>{j('See where the photo was taken')}</Quiet>}
+          </section>
+        })()}
+        {i.viewpoints.length > 0 && !(i.viewpoints.length === 1 && i.viewpoints[0].guid === i.site?.view) && (
           <section><SectionLabel>{j('Saved views')}</SectionLabel>
             <ul className="m-0 p-0 list-none grid grid-cols-2 sm:grid-cols-3 gap-3">
               {i.viewpoints.map((v, k) => (

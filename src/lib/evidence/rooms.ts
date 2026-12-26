@@ -144,3 +144,15 @@ export function roomsOf(api: IfcAPI, m: number, /** Metres in one unit of the fi
   }
   return out
 }
+
+/** A way is drawn quickly: this close to a place, nobody is told that it was not entered. */
+const BESIDE_M = 0.4
+/** The places of a level that no way drawn on it enters. Null: there is none on it. */
+export function notEntered(rooms: readonly Place[], legs: ReadonlyArray<{ level: string | null; path: ReadonlyArray<readonly [number, number]> }>, ids: readonly string[]): Place[] | null {
+  const at: PlanPoint[] = []
+  for (const { level, path } of legs) {
+    if (!level || !ids.includes(level)) continue
+    path.forEach(([x, y], i) => { const [a, b] = path[i + 1] ?? [x, y], n = Math.max(1, Math.ceil(Math.hypot(a - x, b - y) / 0.2)); for (let k = 0; k < n; k++) at.push({ x: x + ((a - x) * k) / n, y: y + ((b - y) * k) / n }) })
+  }
+  return at.length ? rooms.filter((r) => !at.some((p) => inside(r.ring, p) || toEdge(r.ring, p) <= BESIDE_M)) : null
+}

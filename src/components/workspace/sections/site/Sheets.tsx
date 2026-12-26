@@ -20,8 +20,8 @@ type SiteT = ReturnType<typeof useS>['t']
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]'
 const icon = `w-10 h-10 sm:w-8 sm:h-8 grid place-items-center rounded-[6px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-30 ${ring}`
 
-/** `gone`: the ones whose file cannot be drawn here. */
-export function useSheets(over: readonly Over[]): { sheets: Sheet[]; gone: ReadonlySet<string> } {
+/** `gone`: the ones whose file cannot be drawn here. `coming`: the name of one that is still being read. */
+export function useSheets(over: readonly Over[]): { sheets: Sheet[]; gone: ReadonlySet<string>; coming: string | null } {
   const [papers, set] = useState<ReadonlyMap<string, Paper | null>>(new Map()), shown = useMemo(() => over.filter((o) => o.on), [over]), key = shown.map((o) => `${o.proof}|${o.page}`).join()
   useEffect(() => {
     let on = true
@@ -36,6 +36,7 @@ export function useSheets(over: readonly Over[]): { sheets: Sheet[]; gone: Reado
   }, [leans]) // eslint-disable-line react-hooks/exhaustive-deps
   return useMemo(() => ({
     sheets: shown.flatMap((o) => { const p = papers.get(`${o.proof}|${o.page}`); if (o.tilt) { const s = straight.get(nameOf(o)); return p && s ? [{ id: o.id, url: s.url, ink: false, tall: s.tall, lines: new Float32Array(0), placement: s.placement, opacity: o.opacity }] : [] } const l = p && layPairs(o.pairs); return p && l ? [{ id: o.id, url: p.url, ink: p.ink, tall: p.tall, lines: p.lines, placement: l.placement, opacity: o.opacity }] : [] }),
+    coming: shown.find((o) => { const p = papers.get(`${o.proof}|${o.page}`); return p === undefined || (!!p && !!o.tilt && straight.get(nameOf(o)) === undefined) })?.name ?? null,
     gone: new Set(shown.flatMap((o) => (papers.get(`${o.proof}|${o.page}`) === null ? [o.id] : []))),
   }), [shown, papers, straight])
 }

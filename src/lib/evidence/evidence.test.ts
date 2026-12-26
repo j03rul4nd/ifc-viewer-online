@@ -7,7 +7,7 @@ import { awayOf, clockOff, clockWrong, dateInName, deviceOf, later, lookOf, repe
 import { frameOf } from './frame'
 import type { Reading } from './meta'
 import { boundsOf, buildingOf, floorsOf, joinPlans, planOf, storeysOf } from './plan'
-import { sightOf, type Eye } from './sees'
+import { sightOf, wayTo, type Eye } from './sees'
 import { houseOf, ROOM } from './test-house'
 import type { Proof, Said } from './types'
 import { metresApart, namesOf, visitsOf } from './visits'
@@ -164,6 +164,11 @@ describe('the plan and what is seen', () => {
     const s = see(eye(2, 2.5, 90, { field: 80, margin: { metres: 0.5, degrees: 25 } }))
     expect([s.middle, s.north === 'seen']).toEqual(['seen', false])
   })
+  it('a 360 picture looks everywhere, and not through the walls', () => {
+    const whole = { field: 360 }, s = see(eye(2, 2.5, null, whole)); expect([s.west, s.middle, s.north, s.south]).toEqual(['seen', 'seen', 'seen', 'seen']); expect(['seen', 'towards']).not.toContain(s['east-1']); expect(['seen', 'towards']).not.toContain(s.neighbour)
+    expect(Object.values(see(eye(2, 2.5, null, { ...whole, byHand: false })))).not.toContain('seen'); expect(see(eye(2, 2.5, null, { ...whole, byHand: false })).middle).toBe('towards')
+  })
+  it('which way to look to have a wall in front', () => { expect(wayTo(plan, { x: 3, y: 2.5 }, 'west')).toBeCloseTo(270, 0); expect(wayTo(plan, { x: 3, y: 2.5 }, 'middle')).toBeCloseTo(90, 0); expect(wayTo(plan, { x: 3, y: 2.5 }, 'none')).toBeNull() })
   it('without a direction, only what is next to it', () => {
     const s = see(eye(1, 3, null))
     expect([s.west, s.middle, s.neighbour]).toEqual(['near', 'near', undefined])

@@ -3,7 +3,7 @@ import type { Joined } from './connectors'
 import type { LevelFloor } from './levels'
 import { WALKS } from './station-walks.fixture'
 import type { Row } from './rows'
-import { addCorner, agreed, begun, centresOf, crossed, doubtful, dropCorner, northBy, northFor, onWay, pinsOn, routesOf, sameWay, takeJoin, withPin, DRAWN_M, lengthOf, missingFeet, moving, placeAt, SMALL, stillOf, unlike, type Route } from './route'
+import { AIM_MAX, aimError, addCorner, agreed, begun, centresOf, crossed, doubtful, dropCorner, goingAt, northBy, northFor, onWay, pinsOn, routesOf, sameWay, takeJoin, turnWalk, withPin, DRAWN_M, lengthOf, missingFeet, moving, placeAt, SMALL, stillOf, unlike, type Route } from './route'
 
 const floor = (key: string): LevelFloor => ({ key, name: key, z: 0, of: [], ids: [key], text: key }), M4 = { id: 'm4', at: [{ level: 'd', x: 30, y: 0, floor: floor('d') }, { level: 'h', x: 20, y: 0, floor: floor('h') }] } as unknown as Joined
 const shots = (...t: number[]): Route['shots'] => t.map((x) => ({ proof: `p${x}`, t: x })), r = (o: Partial<Route>): Route => ({ name: '', day: '', set: null, shots: shots(0, 50, 100), legs: [{ level: 'h', via: null, path: [[0, 0], [20, 0]] }], pins: [], still: [], north: null, ...o })
@@ -41,6 +41,9 @@ describe('a walk by its hours', () => {
   it('two hours that go against the way', () => { expect(crossed(r({ pins: [{ t: 20, leg: 0, s: 15 }, { t: 40, leg: 0, s: 5 }] })).map((p) => p.t)).toEqual([40]) })
   it('asks for the feet of what it goes down', () => { expect(missingFeet(r({ legs, pins: [{ t: 20, leg: 1, s: 0 }] }))).toEqual([{ leg: 1, end: 1 }]) })
   it('and for the picture it knows least of', () => { const l = r({ legs: [{ level: 'h', via: null, path: [[0, 0], [200, 0]] }] }); expect(doubtful(l)?.proof).toBe('p50'); expect(doubtful(r({}), [], 8)).toBeNull(); expect(lengthOf(l.legs[0])).toBe(200) })
+})
+it('on a stair, the way it went just before; at the beginning, the first that is known', () => {
+  const g = (...l: Array<number | null>) => l.map((going) => ({ going })); expect(goingAt(g(90, null, 0), 1)).toBe(90); expect(goingAt(g(null, null, 45), 0)).toBe(45); expect(goingAt(g(null), 0)).toBeNull()
 })
 describe('stops, by the pictures', () => {
   const pic = (seed: number, turn = 0): Uint8Array => Uint8Array.from({ length: SMALL.w * SMALL.h }, (_, i) => { const x = ((i % SMALL.w) + turn) % SMALL.w, y = Math.floor(i / SMALL.w); return 128 + 90 * Math.sin((x * seed) / 3) * Math.cos((y * seed) / 5) })
@@ -90,6 +93,17 @@ describe('which way it looks', () => {
   const going = [0, 90, 90, 180, 180, null, 270]
   it('the camera and the way agree on the north, or nothing is said', () => { expect(northBy(going.map((g) => (g === null ? 10 : g - 30)), going)).toBe(30); expect(northBy([0, 200, 20, 300, 100, 5, 170], going)).toBeNull(); expect(northBy([0, 90], [0, 90])).toBeNull() })
   it('with no compass, it looked where it went; on a stair, as before it', () => { const s = shots(0, 1, 2); expect(centresOf(r({ shots: s }), [null, null, null], [90, null, 180], null)).toEqual([{ deg: 90, by: 'going' }, { deg: 90, by: 'going' }, { deg: 180, by: 'going' }]) })
+  it('turned by itself or with all, only what a person said of a picture is told to be said by a person', () => {
+    const w = r({ shots: shots(0, 1, 2), north: null }), [a, b, c] = w.shots.map((x) => x.proof), ways = [90, 90, 90]
+    const all = { ...w, ...turnWalk(w, b, 100, { head: null, going: 90 }) }; expect(centresOf(all, [null, null, null], ways, null).map((x) => [x.deg, x.by])).toEqual([[100, 'corrected'], [100, 'said'], [100, 'corrected']])
+    // Another one later: what was said of the first one stays.
+    const more = { ...all, ...turnWalk(all, c, 270, { head: null, going: 90 }) }; expect(centresOf(more, [null, null, null], ways, null).map((x) => [x.deg, x.by])).toEqual([[270, 'corrected'], [100, 'said'], [270, 'said']])
+    const one = { ...w, ...turnWalk(w, a, 10, null) }; expect(centresOf(one, [null, null, null], ways, null).map((x) => x.by)).toEqual(['said', 'going', 'going'])
+  })
+  it('put to look as one that nobody knows is not known, until somebody says it of itself', () => {
+    const s = shots(0, 1), a = r({ shots: s, ...turnWalk({}, 'p0', 40, null, false) }), by = (x: Route): string[] => centresOf(x, [null, null], [90, 180], null).map((c) => c.by)
+    expect([a.alike, by(a)]).toEqual([['p0'], ['alike', 'going']]); const b = { ...a, ...turnWalk(a, 'p0', 50, null) }; expect([b.alike, by(b)]).toEqual([[], ['said', 'going']]); expect(turnWalk({}, 'p0', 5, null)).toEqual({ looks: { p0: 5 } })
+  })
   it('one is put right and all turn with it', () => { const s = shots(0, 1), n = northFor(100, null, 90); expect(centresOf(r({ shots: s, north: n }), [null, null], [90, 180], null).map((x) => x.deg)).toEqual([100, 190]) })
 })
 
@@ -99,4 +113,9 @@ describe('the way of another day', () => {
   const me = w('new', '2026-12-23', []), old = w('old', '2026-12-09', way), last = w('last', '2026-12-16', way)
   it('is the nearest in time that was drawn', () => { expect(sameWay(me, [me, old, last, w('bare', '2026-12-22', [])], new Set(['a', 'b']), stairs)?.id).toBe('last') })
   it('is not offered when a level or a stair of it is gone', () => { expect(sameWay(me, [me, last], new Set(['a']), stairs)).toBeNull(); expect(sameWay(me, [me, last], new Set(['a', 'b']), [])).toBeNull() })
+})
+
+it('from a place that may be 9.9 m off, a column 8 m away says nothing of where it looks; from one that somebody pressed, it does', () => {
+  expect(aimError(9.9, 8)).toBe(180); expect(aimError(9.9, 14)).toBeGreaterThan(AIM_MAX); expect(aimError(1.5, 4)).toBeGreaterThan(AIM_MAX)
+  expect(aimError(0.5, 4)).toBeLessThan(AIM_MAX); expect(aimError(1.5, 10)).toBeLessThan(AIM_MAX); expect(aimError(0, 0)).toBe(0)
 })

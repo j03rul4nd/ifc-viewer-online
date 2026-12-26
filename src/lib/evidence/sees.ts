@@ -20,7 +20,7 @@ export interface Eye {
   at: PlanPoint
   /** Clockwise from the y of the project; null when nobody knows where it looked. */
   deg: number | null
-  /** Degrees across. */
+  /** Degrees across. 360: it looks everywhere, and `deg` is not asked. */
   field: number
   margin: { metres: number | null; degrees: number | null }
   byHand: boolean
@@ -59,25 +59,37 @@ const toSegment = (x: number, y: number, x1: number, y1: number, x2: number, y2:
 export function sightOf(plan: Plan, eye: Eye): Map<string, { sight: Sight; metres: number }> {
   const out = new Map<string, { sight: Sight; metres: number }>()
   if (plan.cut === null) return out
-  const x = eye.at.x - plan.origin[0], y = eye.at.y - plan.origin[1], L = plan.lines, reach = eye.deg === null ? NEAR_M : FAR_M + (eye.margin.metres ?? 0) * 1.5
+  const whole = eye.field >= 360, x = eye.at.x - plan.origin[0], y = eye.at.y - plan.origin[1], L = plan.lines, reach = whole ? NEAR_M + (eye.margin.metres ?? 0) : eye.deg === null ? NEAR_M : FAR_M + (eye.margin.metres ?? 0) * 1.5
   const near = Uint32Array.from({ length: plan.of.length }, (_, i) => i).filter((i) => toSegment(x, y, L[i * 4], L[i * 4 + 1], L[i * 4 + 2], L[i * 4 + 3]) <= reach)
   const put = (e: number, sight: Sight, metres: number): void => { const g = plan.elements[e].g, was = g && out.get(g); if (g && (!was || metres < was.metres)) out.set(g, { sight, metres }) }
-  if (eye.deg === null) {
+  if (eye.deg === null || whole) {
     for (const i of near) put(plan.of[i], 'near', toSegment(x, y, L[i * 4], L[i * 4 + 1], L[i * 4 + 2], L[i * 4 + 3]))
-    return out
+    if (!whole) return out
   }
-  const own = look(plan, x, y, eye.deg, eye.field, near)
+  const ahead = whole ? 0 : eye.deg!, own = look(plan, x, y, ahead, eye.field, near)
   let sure: Set<number> | null = null
-  if (eye.byHand && eye.margin.metres !== null && eye.margin.degrees !== null) {
+  if (eye.byHand && eye.margin.metres !== null && (whole || eye.margin.degrees !== null)) {
     sure = new Set(own.keys())
     const m = eye.margin.metres
-    for (const [dx, dy] of [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]]) for (const d of [-eye.margin.degrees, 0, eye.margin.degrees]) {
+    for (const [dx, dy] of [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]]) for (const d of whole ? [0] : [-eye.margin.degrees!, 0, eye.margin.degrees!]) {
       if (!sure.size) break
       if (!dx && !dy && !d) continue
-      const got = look(plan, x + dx, y + dy, eye.deg + d, eye.field, near)
+      const got = look(plan, x + dx, y + dy, ahead + d, eye.field, near)
       for (const e of sure) if (!got.has(e)) sure.delete(e)
     }
   }
-  for (const [e, metres] of own) put(e, sure?.has(e) ? 'seen' : 'towards', metres)
+  // What is seen says more than what is only beside, even through a wall.
+  for (const [e, metres] of own) { const g = plan.elements[e].g; if (g && out.get(g)?.sight === 'near') out.delete(g); put(e, sure?.has(e) ? 'seen' : 'towards', metres) }
   return out
+}
+
+/** Which way one has to look from there to have it in front; null when it is not on the plan. */
+export function wayTo(plan: Plan, at: PlanPoint, g: string): number | null {
+  const x = at.x - plan.origin[0], y = at.y - plan.origin[1], L = plan.lines, e = plan.elements.findIndex((q) => q.g === g); let best = Infinity, deg: number | null = null
+  for (let i = 0; e >= 0 && i < plan.of.length; i++) {
+    if (plan.of[i] !== e) continue
+    const ax = L[i * 4], ay = L[i * 4 + 1], dx = L[i * 4 + 2] - ax, dy = L[i * 4 + 3] - ay, l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)) : 0, d = Math.hypot(ax + t * dx - x, ay + t * dy - y)
+    if (d < best) { best = d; deg = (Math.atan2(ax + t * dx - x, ay + t * dy - y) / RAD + 360) % 360 }
+  }
+  return deg
 }

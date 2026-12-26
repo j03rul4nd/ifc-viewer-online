@@ -6,7 +6,7 @@ import type { Joined, Outage } from './connectors'
 import type { Row } from './rows'
 import { valueOf } from './rows'
 
-export interface ShownPhoto { id: string; /** 2026-12-16T01:12:20, by its clock. */ at: string | null; note: string; /** Key of its level; null when nobody knows. */ level: string | null; /** A stair, a room or a zone. Null: only the level is known. */ place: string | null; /** It has its point on the plan, with a name or without it. */ placed: boolean }
+export interface ShownPhoto { id: string; /** 2026-12-16T01:12:20, by its clock. */ at: string | null; note: string; /** Key of its level; null when nobody knows. */ level: string | null; /** A stair, a room or a zone. Null: only the level is known. */ place: string | null; /** It has its point on the plan, with a name or without it. */ placed: boolean; /** Nobody has said its level: there is no other. */ guess?: true; /** A person put it on the plan. */ hand?: true }
 export interface Group { level: string | null; place: string | null; placed: boolean; photos: ShownPhoto[] }
 
 /** By level from the top down, as one goes in; in each one its places in the order they were gone to. The ones with no level go last. */
@@ -45,6 +45,14 @@ export function writtenOf(rows: readonly Row[], ids: ReadonlySet<string>): Writt
   // Before there was `after`, the last one of its row was the one.
   const heads = lines.flatMap((l) => l.filter((s, i) => !over.has(s.id) && !l.slice(i + 1).some((x) => !x.set.after))).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
   return { text: bothTexts(heads.map((s) => s.set.text!)), heads: heads.map((s) => s.id), has: new Set(lines.flat().map((s) => s.id)) }
+}
+/**
+ * Who signs it: the name somebody gave, and if not the ones who wrote it, in the order they came.
+ * Never who is at the computer today: a colleague who opens the report has not written it. Empty: nobody yet.
+ */
+export function signedBy(rows: readonly Row[], ids: ReadonlySet<string>): string {
+  const all = visitsIn(rows, ids).flatMap((r) => r.said.filter((s) => !s.undone)).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)), given = all.filter((s) => s.set.sign?.trim())
+  return given.length ? given[given.length - 1].set.sign!.trim() : [...new Set(all.flatMap((s) => (s.set.text?.trim() && s.by.trim() ? [s.by.trim()] : [])))].join(', ')
 }
 /** What they have in common goes once, up to the end of a sentence; the rest, one after another. */
 export function bothTexts(texts: readonly string[]): string {

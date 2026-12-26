@@ -1,8 +1,14 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { areaOf, crosses, heartOf, inside, isIn, mayBeIn, onePlaceEach, placeOf, placeUnder, ringOf, toEdge } from './rooms'
+import { areaOf, crosses, heartOf, inside, isIn, mayBeIn, notEntered, onePlaceEach, placeOf, placeUnder, ringOf, toEdge } from './rooms'
 
 const lines = (...p: number[][]): number[] => p.flatMap((a, i) => [...a, ...p[(i + 1) % p.length]])
+it('the places where the way does not enter', () => {
+  const p = (id: string, x: number) => ({ id, name: id, ring: [x, 0, x + 4, 0, x + 4, 4, x, 4] }) as unknown as Parameters<typeof notEntered>[0][number], rooms = [p('a', 0), p('b', 10), p('c', 20)], leg = (level: string | null, ...path: Array<[number, number]>) => ({ level, path })
+  // It crosses the second one without a corner in it.
+  expect(notEntered(rooms, [leg('g', [2, 2], [16, 2]), leg(null), leg('h', [21, 1], [22, 1])], ['g'])!.map((r) => r.id)).toEqual(['c'])
+  expect(notEntered(rooms, [leg('g', [12, 4.3])], ['g'])!.map((r) => r.id)).toEqual(['a', 'c']); expect(notEntered(rooms, [leg('h', [2, 2])], ['g'])).toBeNull()
+})
 describe('rooms', () => {
   it('an L comes out as its six corners, whatever the order of the cut', () => {
     const L = [[0, 0], [2, 0], [4, 0], [4, 2], [2, 2], [2, 5], [0, 5]], s = lines(...L), mixed = [16, 4, 24, 0, 8, 20, 12].flatMap((k, i) => (i % 2 ? [s[k + 2], s[k + 3], s[k], s[k + 1]] : s.slice(k, k + 4))), r = ringOf(mixed)!

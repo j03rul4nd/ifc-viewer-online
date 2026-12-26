@@ -1,6 +1,6 @@
 import GainPanel from '../GainPanel'
 import UsageThisPeriod from '../UsageThisPeriod'
-import { Suspense, lazy, useState } from 'react'
+import { Suspense, useState } from 'react'
 import { CREDIT_PACKS, PLANS } from '../../../lib/pricing/catalog'
 import { fmtEur } from '../../../lib/pricing/checkout'
 import type { LedgerKind } from '../sample-data'
@@ -8,12 +8,13 @@ import type { SectionProps } from '../registry'
 import { Panel, Head, SectionLabel, Primary, Quiet, SettingGroup, SettingRow, Skeleton, fmtInt } from '../ui'
 import CreditBar from '../CreditBar'
 import CancelFlow from '../CancelFlow'
+import { page } from '../page'
 import { useTx } from '../i18n'
 import PlanComparison from '../PlanComparison'
 import { longDay, shortDay } from '../dates'
 import NoPlan from './BillingNone'
 
-const BillingLive = lazy(() => import('./BillingLive'))
+const BillingLive = page(() => import('./BillingLive'), true)
 
 
 // Money in and out is not good or bad news, so only expired credits get colour.

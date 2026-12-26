@@ -3,6 +3,7 @@
 // already says if they are the right ones.
 
 import { useEffect, useMemo, useState } from 'react'
+import type { Placement } from '../../../../lib/drawing/types'
 import type { Plan } from '../../../../lib/evidence/plan'
 import type { OwnGround } from '../../../../lib/evidence/own-ground'
 import type { PlanPoint, SiteMap } from '../../../../lib/evidence/types'
@@ -12,14 +13,19 @@ import { inputClass, Primary, Quiet } from '../../ui'
 import PlanView, { type Sheet } from './PlanView'
 import { useS } from './strings'
 
-const NOBODY: ReadonlySet<string> = new Set(), nothing = (): void => undefined
+const NOBODY: ReadonlySet<string> = new Set(), NO_SHEETS: readonly Sheet[] = [], nothing = (): void => undefined
 /** Metres to each side: a few streets around a known place, or half the world without one. */
 const NEAR = 120, FAR = 6e6
+/** Where a sheet goes on the map, once it is known where the plan goes: turned and moved with it. `about`: the point of the plan that the plan is moved by. */
+export const carried = (s: Placement, by: Placement, about: PlanPoint): Placement => {
+  const c = Math.cos(by.rotation) * by.scale, n = Math.sin(by.rotation) * by.scale, x = s.x - about.x, y = s.y - about.y
+  return { scale: s.scale * by.scale, rotation: s.rotation + by.rotation, x: by.x + c * x - n * y, y: by.y + n * x + c * y }
+}
 /** A plan with nothing on it, of the size to be seen. */
 const blank = (r: number): Plan => ({ v: 1, storey: { key: '', name: '', z: 0 }, cut: null, origin: [0, 0], lines: Float32Array.from([-r, -r, -r, -r, r, r, r, r]), of: new Uint16Array(2), elements: [{ g: '', n: '', c: '' }] })
 
-export default function PlaceIt({ plan, had, own, start, byPhotos, onKeep, onOff, onLeave }: {
-  plan: Plan; had: readonly WorldPair[]; own: readonly OwnGround[]
+export default function PlaceIt({ plan, sheets = NO_SHEETS, had, own, start, byPhotos, onKeep, onOff, onLeave }: {
+  plan: Plan; /** The drawings of a level that has nothing else to press on. */ sheets?: readonly Sheet[]; had: readonly WorldPair[]; own: readonly OwnGround[]
   /** Where the map opens. Null: nobody knows, and it opens on the world. */ start: World | null
   /** It is where the photos say. */ byPhotos: boolean
   onKeep: (pairs: WorldPair[]) => Promise<boolean>; onOff?: () => void; onLeave: () => void
@@ -31,8 +37,9 @@ export default function PlaceIt({ plan, had, own, start, byPhotos, onKeep, onOff
     if (!laid || !at) return []
     // Around its own middle: far from the origin of the project a picture has no room for the decimals.
     const lines = new Float32Array(plan.lines.length); for (let i = 0; i < lines.length; i++) lines[i] = plan.lines[i] + plan.origin[i % 2] - (i % 2 ? laid.at.y : laid.at.x)
-    return [{ id: 'model', url: null, ink: false, tall: 1, lines, placement: { scale: Math.cos((c.lat * Math.PI) / 180) / Math.cos((laid.lat * Math.PI) / 180), rotation: (laid.rotationDeg * Math.PI) / 180, x: at.x, y: at.y }, opacity: 1 }]
-  }, [laid, frame, plan, c.lat])
+    const by = { scale: Math.cos((c.lat * Math.PI) / 180) / Math.cos((laid.lat * Math.PI) / 180), rotation: (laid.rotationDeg * Math.PI) / 180, x: at.x, y: at.y }
+    return [...sheets.map((s) => ({ ...s, placement: carried(s.placement, by, laid.at) })), { id: 'model', url: null, ink: false, tall: 1, lines, placement: by, opacity: 1 }]
+  }, [laid, frame, plan, c.lat, sheets])
   const onMap = useMemo(() => pairs.flatMap((p) => frame.toPlan(p.to.lat, p.to.lon) ?? []), [pairs, frame]), m = (n: number): string => `${n < 0.1 ? '< ' : ''}${Math.max(0.1, n).toLocaleString(lang, { maximumFractionDigits: 1 })} m`
   useEffect(() => { const on = (e: KeyboardEvent): void => { if (e.key === 'Escape') { if (half) setHalf(null); else onLeave() } }; addEventListener('keydown', on); return () => removeEventListener('keydown', on) }, [half, onLeave])
   const look = (): void => { const w = readWorld(text); setBad(!w); if (w) { setCentre(w); setGone(true) } }
@@ -56,7 +63,7 @@ export default function PlaceIt({ plan, had, own, start, byPhotos, onKeep, onOff
         <p role="status" className="text-[13.5px] text-[var(--text-dim)]">{bad ? t('There is no place in that. Write it like this: 41.4036, 2.1744') : byPhotos && !gone ? t('The map opens where the photos were taken.') : !centre ? t('Or look for it on the map.') : ''}</p>
       </form>
       <div className="grid gap-3 lg:grid-cols-2">
-        <PlanView plan={plan} marks={[]} chosen={null} wall={null} lit={NOBODY} onPhoto={nothing} onSpot={nothing} onWall={nothing} placing={false} onPlace={nothing}
+        <PlanView plan={plan} sheets={sheets} marks={[]} chosen={null} wall={null} lit={NOBODY} onPhoto={nothing} onSpot={nothing} onWall={nothing} placing={false} onPlace={nothing}
           pick={{ points: [...pairs.map((p) => p.from), ...(half ? [half] : [])], onPick: setHalf, label: t('The floor. The arrows move the point, with Shift little by little, and Enter leaves it.') }} className={`h-[36dvh] lg:h-[calc(100dvh-370px)] lg:min-h-[340px] ${half ? '' : '!border-[var(--accent)]'}`} />
         <PlanView key={`${c.lat}|${c.lon}`} plan={land} sheets={onIt} frame={frame} base={base} onBase={setBase} own={own} marks={[]} chosen={null} wall={null} lit={NOBODY} onPhoto={nothing} onSpot={nothing} onWall={nothing} placing={false} onPlace={nothing}
           pick={{ points: onMap, onPick: (p) => { const to = frame.toWorld(p); if (half && to) { setPairs([...pairs, { from: half, to }]); setHalf(null) } }, label: t('The map. The arrows move the point, with Shift little by little, and Enter leaves it.') }} className={`h-[36dvh] lg:h-[calc(100dvh-370px)] lg:min-h-[340px] ${half ? '!border-[var(--accent)]' : ''}`} />

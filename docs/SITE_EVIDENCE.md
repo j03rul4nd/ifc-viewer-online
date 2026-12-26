@@ -735,6 +735,39 @@ Read in the code on 24 Dec. **Not tried yet with the network cut.**
 
 **Not here:** video (step 6), long works (step 8), layers of an SVG with groups when there is time.
 
+## A 360 video, two dates and a file for the client (step 6, built)
+
+### The video (`video.ts`, `VideoAsk.tsx`)
+- **The video is not kept.** Pictures are taken out of it in the browser, a few first and then the
+  rest, and each one is written as the panorama it is, with its hour inside. So nothing new is
+  stored, and whatever works with a panorama works with them.
+- The hour of the file is UTC by the standard, but many cameras write their own hour there: the
+  screen proposes one, says where it comes from (the name, or the file) and lets it be changed
+  before anything is taken out. Not a sphere, one picture for each eye, or two round pictures that nobody
+  joined: it says which, and how to export it.
+- We say "exported 360 video" and no make of camera: none was tried with a real file of its own.
+- The sharpest picture between two moments is **not** chosen yet.
+- "Before you record in 360" (`Advice.tsx`): seven things, sent to the phone as a message.
+
+### Two dates (`again.ts`, `&with=<walk>`)
+Two walks are never made by the same steps. For a picture of one, the nearest of the other on the
+plan is looked for: same level or same stair, at most `NEAR_M` = 5 m. When there is none, that is
+said, and no other place is shown as if it were the same. Both turn together. The screen says when
+the plan has them in two rooms.
+
+### The wall and the walk (`sees.ts`, `perWalk`, `notEntered`)
+- A 360 has a field of 360 and is not asked for a direction, but it does not see through walls. A
+  wall lists the best one of each walk, oldest first, and opens it looking at the wall (`&to=`).
+- "The way that is drawn does not go into…" speaks of the drawn way, not of where a person was.
+
+### The file for the client (`covers.ts`, `walk-file.ts`, `walk-html.ts`)
+- One HTML with the chosen places (20 at most), the plan and small pictures. It asks nothing of the
+  network. Where scripts do not run, the plain pictures stay.
+- **A cover goes into the pixels before the picture is written**: one flat colour, so what was under
+  it is not in the file. A cover in all the pictures is for whoever carries the camera.
+- The file is not made until somebody says that they have looked around. We do not look for faces.
+- What was chosen and covered lives in `Route.show`; the photos that are kept are not changed.
+
 ## What the screen says that does not fit here
 
 A model in millimetres is not mended by moving it. Two buildings 300 km apart share no metres.
@@ -746,3 +779,78 @@ A level without a height cannot be cut from an IFC: it only has a sheet.
 3. From the viewer to the project. 4. The set that counted, and who is affected. 5. The small
 station. 6. 360 video, then two dates. 7. Does it have its hole? 8. Axis, bridges, GPX, drone.
 9. LiDAR of the phone. 10. Studies.
+
+## Does it have its hole, and what is in this wall or this room (step 7, contract; nothing built)
+
+The question: a pipe of one company meets a wall of another. **Is the hole made, is it
+asked for, or is there nothing?** And the other way round: which holes serve nobody any more.
+
+### What real files bring (counted 25 Dec 2026)
+
+| Set | Openings | Filled by a door or a window | Provisions for a void | Pipes, ducts, trays |
+|---|---|---|---|---|
+| Buildwise campus, phase 4 | STR 467, INT 151, FAC 71, LAN 2 | 63 | 0 | 0 |
+| West Riverside hospital | ARC 665, STR 70 | 506 | 0 | over 19,000 |
+| Sixty5 | STR 1,284 | not counted | 0 | over 12,000 (one file of 222 MB not read) |
+
+So: a door is a hole that is nobody's; **nobody of ours has a provision**, and it can only be
+tried with a made-up file; and where a model has no holes for services, that is **one
+sentence**, never a list of nine hundred pipes.
+
+### What is answered, for one element that goes through a wall or a slab
+
+| Answer | When |
+|---|---|
+| `made` | It goes through an opening of that wall, all of its thickness, and what it needs around it fits |
+| `tight` | There is an opening and it does not fit whole: by how much |
+| `asked` | No opening, and a provision (`ProvisionForVoid`) of any model holds the crossing |
+| `none` | Neither |
+| `unseen` | It could not be looked at: no shape, too big, the models are not known to be in place |
+
+- One hole may serve several. The same wall may be in two models: the hole of either counts,
+  and it is said which one has it and which one does not.
+- Insulation counts only if the file says it. Without it: "without counting insulation".
+- A provision is a question and not a thing: it never clashes, with the wall or with the pipe.
+  **That changes what is a clash today**, so saved runs keep what they said (rule 5).
+- A hole **that nobody uses**: through, with no door nor window, and nothing of any other model in
+  it. It is said only when the services are there and in place. If something used it in the
+  version before, that goes first: "2 holes were left without use".
+- It is not a structural check nor a fire one, and it is said beside the answer.
+
+### Where it is asked
+
+Pressing the element, and nowhere else: no panel of its own.
+- **A wall or a slab** (`&wall=`, there already with its photos): what goes through it, with the
+  answer of the table, by company; what rests on it or touches it; its open issues.
+- **A room** (`&room=`, there already): what there is inside of each discipline, counted by class;
+  photos; issues. An element is of the room if its middle is in the outline and between its floor
+  and the next one; at less than 10 cm of the edge, "at the edge". The storey written in the
+  file is not trusted alone: it is the usual mistake.
+- **The same column in two models**: a pair, once, and how much they differ. Which one rules is
+  asked once and remembered.
+- What each company takes away: the same sheet, message and BCF as with the clashes.
+
+### Data
+
+```ts
+type HoleAnswer = 'made' | 'tight' | 'asked' | 'none' | 'unseen'
+interface Hole { host: number; g: string; box: number[]; filled: boolean; kind: 'opening' | 'provision' }   // read with its file
+interface Passing { x: ClashElement; host: ClashElement; says: HoleAnswer; short?: number; by?: ClashElement }
+ClashRun.holes?: { list: Passing[]; idle: Array<{ d: number; g: string; host: ClashElement; was: ClashElement[] }>; mute: number[] }
+```
+Inside the search of clashes, like `affected`: the same files read once, kept, copied, deleted
+and out of date with its run. Older runs have none, and then it says "not looked at yet".
+`mute`: models with no hole for services at all: the one sentence.
+
+### Known truth before code
+
+A house made by somebody who does not write the code: a hole, a tight one, a provision, none, one
+hole for three pipes, a hole nobody uses, a door, a slab, the same wall in two models with one hole
+only, and the version in which the wall slides 20 cm. Then the hospital and Sixty5: counts by hand
+of ten crossings chosen at random. No figure is shown before those ten agree.
+
+### Order, each one can be shown alone
+
+1. Pressing a wall: what goes through it, `made` / `none` / `unseen`, from the shape that is there.
+2. Openings read from the file: `tight` and the ones nobody uses.
+3. Provisions. 4. Pressing a room. 5. The same column in two models.

@@ -74,10 +74,11 @@ export function alongWalk(path: readonly PlanPoint[], steps: readonly Step[]): M
   // Time that counts as walking.
   const t = [0]; for (let i = 1; i < list.length; i++) t.push(t[i - 1] + Math.min(STOP_S, Math.max(0, seconds(list[i].at) - seconds(list[i - 1].at))))
   const sure = list.flatMap((s, i) => (s.sure ? [i] : [])), ways = onWay(path, l, sure.map((i) => list[i].sure!), sure.map((i) => (t[t.length - 1] ? (whole * t[i]) / t[t.length - 1] : 0)))
-  const pins = sure.map((i, k) => ({ i, s: ways[k] }))
   // The first photo is at the start and the last one at the end, unless somebody said where they were.
-  if (pins[0]?.i !== 0) pins.unshift({ i: 0, s: 0 })
-  if (pins[pins.length - 1].i !== list.length - 1) pins.push({ i: list.length - 1, s: whole })
+  // That is a guess: between two photos goes this much of the way, and it may have been walked before the first. With two photos on a long round, nearly all of it.
+  const guess = whole / list.length, pins = sure.map((i, k) => ({ i, s: ways[k], off: 0 }))
+  if (pins[0]?.i !== 0) pins.unshift({ i: 0, s: 0, off: guess })
+  if (pins[pins.length - 1].i !== list.length - 1) pins.push({ i: list.length - 1, s: whole, off: guess })
   let k = 0
   list.forEach((step, i) => {
     while (k < pins.length - 2 && pins[k + 1].i < i) k++
@@ -85,7 +86,7 @@ export function alongWalk(path: readonly PlanPoint[], steps: readonly Step[]): M
     const a = pins[k], b = pins[k + 1] ?? a, dt = t[b.i] - t[a.i]
     // All of them in the same minute: one after the other.
     const u = dt > 0 ? (t[i] - t[a.i]) / dt : b.i > a.i ? (i - a.i) / (b.i - a.i) : 0, s = a.s + (b.s - a.s) * u
-    out.set(step.id, { at: pointAt(path, l, s), margin: DRAWN_M + DRIFT * Math.min(s - a.s, b.s - s) })
+    out.set(step.id, { at: pointAt(path, l, s), margin: DRAWN_M + a.off * (1 - u) + b.off * u + DRIFT * Math.min(s - a.s, b.s - s) })
   })
   return out
 }

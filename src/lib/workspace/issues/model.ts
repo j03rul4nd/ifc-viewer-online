@@ -65,7 +65,11 @@ export interface Issue {
   wrote?: { title?: string; description?: string }
   type?: string
   labels?: string[]
+  /** The photo of the site it was made from. Its picture, as it was sent, is the view `view`. */
+  site?: SiteSpot
 }
+/** `walk` and `to`: in a walk of panoramas, which one and where it looked, in degrees of the project. */
+export interface SiteSpot { proof: string; view?: string; walk?: string; to?: number }
 
 export const MAX_ISSUES = 5000
 const MAX_LOST = 2000
@@ -81,7 +85,7 @@ export const localDay = (d = new Date()): string => `${d.getFullYear()}-${String
 
 export interface Draft {
   title: string; description?: string; priority?: Priority; assignee?: string; due?: string | null
-  projectId?: string; elements?: Element[]; origin?: Origin; clash?: ClashOrigin; lost?: Lost[]; type?: string
+  projectId?: string; elements?: Element[]; origin?: Origin; clash?: ClashOrigin; lost?: Lost[]; type?: string; site?: SiteSpot
   /** The title is a sentence of the app. */
   auto?: true
 }
@@ -93,7 +97,7 @@ export function newIssue(d: Draft, n: number, by: string, at = new Date().toISOS
     guid: crypto.randomUUID(), n, title, description: text(d.description ?? '', 5000), status: 'open', priority: d.priority ?? 'normal',
     assignee: clean(d.assignee ?? '', 120), author: clean(by, 120), created: at, updated: at, due: d.due || null,
     ...(d.projectId ? { projectId: d.projectId } : {}), elements: d.elements ?? [], viewpoints: [], comments: [],
-    events: [{ at, by, what: 'created' }], ...(d.origin ? { origin: d.origin } : {}), ...(d.clash ? { clash: d.clash } : {}), ...(d.lost?.length ? { lost: d.lost.slice(0, MAX_LOST) } : {}), ...(d.type ? { type: d.type } : {}), ...(d.auto ? { auto: title } : {}),
+    events: [{ at, by, what: 'created' }], ...(d.origin ? { origin: d.origin } : {}), ...(d.clash ? { clash: d.clash } : {}), ...(d.lost?.length ? { lost: d.lost.slice(0, MAX_LOST) } : {}), ...(d.type ? { type: d.type } : {}), ...(d.auto ? { auto: title } : {}), ...(d.site ? { site: d.site } : {}),
   }
 }
 
@@ -338,9 +342,9 @@ export function readIssue(v: unknown): Issue | null {
   const i = v as Issue
   if (!i || typeof i !== 'object' || ![i.guid, i.title, i.created, i.updated].every(str) || !i.guid || !Number.isInteger(i.n)) return null
   if (!STATUSES.includes(i.status) || !PRIORITIES.includes(i.priority)) return null
-  const { clash, said, lost: gone, ...rest } = i, lost = Array.isArray(gone) ? gone.filter((x) => str(x?.pair) && ['hole', 'touch', 'same'].includes(x.had)) : [], answers = readSaid(said)
+  const { clash, said, site, lost: gone, ...rest } = i, lost = Array.isArray(gone) ? gone.filter((x) => str(x?.pair) && ['hole', 'touch', 'same'].includes(x.had)) : [], answers = readSaid(said)
   return {
-    ...rest, ...(answers ? { said: answers } : {}), ...(lost.length ? { lost } : {}), ...(clash && str(clash.cause) && Array.isArray(clash.pairs) ? { clash: { cause: clash.cause, pairs: clash.pairs.filter(str), ...(clash.versions && typeof clash.versions === 'object' ? { versions: Object.fromEntries(Object.entries(clash.versions).filter(([, d]) => str(d))) } : {}) } } : {}), description: str(i.description) ? i.description : '', assignee: str(i.assignee) ? i.assignee : '', author: str(i.author) ? i.author : '', due: dayOf(str(i.due) ? i.due : undefined),
+    ...rest, ...(answers ? { said: answers } : {}), ...(site && str(site.proof) ? { site } : {}), ...(lost.length ? { lost } : {}), ...(clash && str(clash.cause) && Array.isArray(clash.pairs) ? { clash: { cause: clash.cause, pairs: clash.pairs.filter(str), ...(clash.versions && typeof clash.versions === 'object' ? { versions: Object.fromEntries(Object.entries(clash.versions).filter(([, d]) => str(d))) } : {}) } } : {}), description: str(i.description) ? i.description : '', assignee: str(i.assignee) ? i.assignee : '', author: str(i.author) ? i.author : '', due: dayOf(str(i.due) ? i.due : undefined),
     elements: arr<Element>(i.elements, (e) => str(e.g)), viewpoints: arr<BcfViewpoint>(i.viewpoints, (x) => str(x.guid)),
     comments: arr<Comment>(i.comments, (c) => [c.guid, c.at, c.by, c.text].every(str)), events: arr<Event>(i.events, (e) => [e.at, e.by, e.what].every(str)),
   }

@@ -335,7 +335,9 @@
     // Stale-chunk resilience: after a new deploy, an already-open client may
     // request a lazy chunk hash that no longer exists (→ 404). Reload once to
     // pick up the fresh index.html + chunk graph instead of crashing.
+    // With no network there is nothing to come back to: a reload would take the page away.
     window.addEventListener('vite:preloadError', () => {
+      if (navigator.onLine === false) return
       if (!sessionStorage.getItem('chunkReloaded')) {
         sessionStorage.setItem('chunkReloaded', '1')
         location.reload()

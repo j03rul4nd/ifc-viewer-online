@@ -4,6 +4,7 @@
 // over the metres; the ones it was still are taken out. What comes out is said
 // with how far off it may be.
 
+import type { Show } from './covers'
 import { saidOf, seconds, whenOf } from './facts'
 import type { Joined } from './connectors'
 import type { Row } from './rows'
@@ -29,6 +30,12 @@ export interface Route {
   /** What is added to the direction of the camera to have the one of the plan. */
   north: number | null
   looks?: Record<string, number>
+  /** Of these it was only said that they look as another one, of which nobody knew it. */
+  alike?: string[]
+  /** The video that its pictures come from, that is not kept. `id`: to know it if it is dropped again. `began`: the hour that was said for its first picture. */
+  video?: { id: string; name: string; seconds: number; began: string }
+  /** What is given to somebody else (covers.ts). Read with showOf. */
+  show?: Show
   /** What somebody did not know, or left as it is: it is not asked again. A picture, or a foot of a stair (`leg|end`). Another way begins anew. */
   left?: string[]
   off?: true
@@ -187,15 +194,29 @@ export function northBy(heads: ReadonlyArray<number | null>, going: ReadonlyArra
   const mid = l.reduce((best, a) => { const w = l.reduce((s, b) => s + apart(a, b), 0); return w < best.w ? { a, w } : best }, { a: 0, w: Infinity }).a
   return l.filter((x) => apart(x, mid) <= 35).length >= l.length * 0.7 ? mid : null
 }
-export type LookBy = 'said' | 'corrected' | 'camera' | 'going'
+/** The way it went, there or just before: on a stair it is not known. */
+export function goingAt(places: ReadonlyArray<Pick<At, 'going'> | null>, k: number): number | null {
+  for (let j = k; j >= 0; j--) { const g = places[j]?.going; if (g !== null && g !== undefined) return g }
+  return places.find((p) => p?.going != null)?.going ?? null
+}
+export type LookBy = 'said' | 'alike' | 'corrected' | 'camera' | 'going'
 /** The middle of each picture, in degrees clockwise from the y of the project. `north`: what the file and the map say together, when they do. */
-export function centresOf(r: Pick<Route, 'shots' | 'north' | 'looks'>, heads: ReadonlyArray<number | null>, going: ReadonlyArray<number | null>, north: number | null): Array<{ deg: number; by: LookBy }> {
+export function centresOf(r: Pick<Route, 'shots' | 'north' | 'looks' | 'alike'>, heads: ReadonlyArray<number | null>, going: ReadonlyArray<number | null>, north: number | null): Array<{ deg: number; by: LookBy }> {
   // On a stair it looks as just before it.
   const ways: number[] = []; let last = going.find((g) => g !== null) ?? 0; for (const g of going) { if (g !== null) last = g; ways.push(last) }
   const guess = north ?? northBy(heads, going) ?? 0
-  return r.shots.map((s, i) => { const said = r.looks?.[s.proof], h = heads[i]; return said !== undefined ? { deg: turn(said), by: 'said' as const } : { deg: turn((h ?? ways[i] ?? 0) + (r.north ?? (h === null ? 0 : guess))), by: r.north !== null ? 'corrected' as const : h === null ? 'going' as const : 'camera' as const } })
+  return r.shots.map((s, i) => { const said = r.looks?.[s.proof], h = heads[i]; return said !== undefined ? { deg: turn(said), by: r.alike?.includes(s.proof) ? 'alike' as const : 'said' as const } : { deg: turn((h ?? ways[i] ?? 0) + (r.north ?? (h === null ? 0 : guess))), by: r.north !== null ? 'corrected' as const : h === null ? 'going' as const : 'camera' as const } })
 }
-/** Somebody says that the middle of a picture looks there: all of the walk turns with it. */
+/** Degrees that a direction may be wrong by, when it is said by pressing something that is `far` metres from a place that may be `margin` off. */
+export const aimError = (margin: number, far: number): number => (margin <= 0 ? 0 : margin >= far ? 180 : (Math.asin(margin / far) * 180) / Math.PI)
+/** More than this, and its place has to be said before where it looks. */
+export const AIM_MAX = 15
+/** Somebody says that the middle of a picture looks there. Only of that one do they know it: with `all`, the rest turns as much, and what was said of any other one before stays. */
+/** `sure` false: it was put to look as another picture, and of that one it is only supposed. */
+export function turnWalk(r: Pick<Route, 'looks' | 'alike'>, proof: string, deg: number, all: { head: number | null; going: number | null } | null, sure = true): Partial<Route> {
+  const alike = [...(r.alike ?? []).filter((x) => x !== proof), ...(sure ? [] : [proof])]
+  return { ...(alike.length || r.alike ? { alike } : {}), looks: { ...r.looks, [proof]: turn(deg) }, ...(all ? { north: northFor(deg, all.head, all.going) } : {}) }
+}
 export const northFor = (deg: number, head: number | null, going: number | null): number => turn(deg - (head ?? going ?? 0))
 
 // ── Stops, from the pictures ──────────────────────────────────────────────────
