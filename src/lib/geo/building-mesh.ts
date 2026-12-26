@@ -1039,7 +1039,7 @@ function* buildingsGeometrySteps(
     }
 
     const isShared = (p: P2, q: P2): boolean => party!.isParty(bi, new THREE.Vector2(centroid.x + p.x * m2n, centroid.y + p.y * m2n), new THREE.Vector2(centroid.x + q.x * m2n, centroid.y + q.y * m2n))
-    if (b.style?.store && party && !neutral && roofShape === 'flat' && !b.interior && (block || (typ && awayM < NEAR_SIGNS_M))) {
+    if (b.style?.store && b.style.store.kind !== 'hall' && party && !neutral && roofShape === 'flat' && !b.interior && (block || (typ && awayM < NEAR_SIGNS_M))) {
       const s = b.style.store, ringM = ring2d.map(local), raised = b.height.minHeightM > 0.5, deckM = b.height.heightM - Math.min(PARAPET_M, (topM - baseM) * 0.08)
       const street = streetSide(s.faces.map((f) => { const n = latLonToNormalized(f.lat, f.lon); return { ...local(new THREE.Vector2(n.nx, n.ny)), street: f.street } }))
       pushSkins(block ? mallBlock({
@@ -1064,12 +1064,17 @@ function* buildingsGeometrySteps(
         const lots = b.style.roofLots.map((r) => r.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return local(new THREE.Vector2(n.nx, n.ny)) }))
         pushSoup(roofBays(lots, ringM, holes2d.map((h) => h.map(local)), deckM))
       }
-      if (b.style?.mall && typ && !block) pushSoup(mallForm({
+      if (b.style?.mall && typ && !block) {
+       const hall = b.style.store?.kind === 'hall' ? b.style.store : null
+       const doors = hall ? (opts.openings ?? []).map((o) => ({ x: o.at.x - (centroid.x - (origin?.nx ?? 0)) / m2n, y: o.at.y - (centroid.y - (origin?.ny ?? 0)) / m2n, r: o.halfM + 1 })) : []
+       pushSkins(mallForm({
+        ...(hall ? { seed: hall.seed, street: streetSide(hall.faces.map((f) => { const n = latLonToNormalized(f.lat, f.lon); return { ...local(new THREE.Vector2(n.nx, n.ny)), street: f.street } })), doors, fine: awayM < NEAR_STORE_M } : {}),
         ring: ringM, holes: holes2d.map((h) => h.map(local)), deckM, topM: b.height.heightM,
         roof: mall && !b.style.roofLots?.length,
         blocked: isShared,
         groundM: (p) => (frame.groundZ(centroid.x + p.x * m2n, centroid.y + p.y * m2n) - groundZ) / m2n,
-      }))
+       }))
+      }
     }
 
     if (b.id) ranges.push({ id: b.id, start: rangeStart, end: positions.length / 3 })

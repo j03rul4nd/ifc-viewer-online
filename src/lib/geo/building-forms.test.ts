@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { deckPlan, deckSpots, parkingDecks } from './parking-decks'
-import { entranceSides, mallForm } from './mall-form'
+import { entranceSides, freeStretches, mallForm } from './mall-form'
 import { isDeckBuilding, markBuildingKinds } from './building-kinds'
 import { outlineRemainder } from './building-parts'
 import { parseOsmFeatures } from './osm-features'
@@ -43,6 +43,15 @@ describe('mallForm', () => {
   it('puts two ways in on opposite long walls', () => {
     const [a, b] = entranceSides(m)
     expect(a.n.y * b.n.y).toBeLessThan(0)
+  })
+  it('has shops only along a street, clear of its way in and of what stands there', () => {
+    const plain = mallForm(m).pos.length
+    expect(mallForm({ ...m, street: () => 0, fine: true }).pos).toHaveLength(plain)
+    const s = mallForm({ ...m, street: () => 2, fine: true })
+    expect(s.pos.length).toBeGreaterThan(plain)
+    expect(s.fa).toHaveLength((s.pos.length / 3) * 4)
+    expect(s.pos.every(Number.isFinite)).toBe(true)
+    expect(freeStretches(0, 20, [[12, 14], [-2, 3], [13, 16]])).toEqual([[3, 12], [16, 20]])
   })
   it('puts none where another building stands against the wall', () => { expect(entranceSides({ ...m, blocked: () => true })).toHaveLength(0) })
   it('keeps skylight and plant over its own roof', () => {

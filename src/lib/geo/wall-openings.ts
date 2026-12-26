@@ -27,6 +27,8 @@ export interface WallOpening {
   z0: number; z1: number
   /** A shop: it takes the place of the painted bay it is nearest to, as wide and high as that is. */
   fits?: boolean
+  /** Stands against the wall and cuts nothing: a loading dock. */
+  stands?: boolean
   /** Of one that was fitted: where the ground floor ends, metres of the scene. */
   floorM?: number
 }
@@ -72,11 +74,12 @@ export function wallOpenings(features: ReadonlyArray<OsmFeature>, toLocal: (p: L
   for (const f of features) {
     if (!f.point) continue
     const d = f.style.garageDoor ?? f.style.shopFront
-    if (!d || (f.style.garageDoor?.form ?? 'door') !== 'door') continue
+    const form = f.style.garageDoor?.form ?? 'door'
+    if (!d || (form !== 'door' && form !== 'dock')) continue
     const at = toLocal(f.point), n = outOf(d.outDeg)
     if (focus && f.style.shopFront && Math.hypot(at.x - focus.x, at.y - focus.y) >= far) continue
     const halfM = d.widthM / 2, z0 = sillM(at, n, halfM, groundM)
-    out.push({ id: f.id, at, n, halfM, z0, z1: z0 + d.heightM, ...(f.style.shopFront ? { fits: true } : {}) })
+    out.push({ id: f.id, at, n, halfM, z0, z1: z0 + d.heightM, ...(f.style.shopFront ? { fits: true } : {}), ...(form === 'dock' ? { stands: true } : {}) })
   }
   return out
 }
@@ -86,6 +89,7 @@ export function openingFinder(list: ReadonlyArray<WallOpening>): (a: P2, b: P2, 
   // One hole each: two walls in a line, or the walls of two houses, are both "the wall it lies in".
   const grid = new Map<string, WallOpening[]>(), used = new Set<string>()
   for (const o of list) {
+    if (o.stands) continue
     const k = `${Math.floor(o.at.x / CELL_M)}:${Math.floor(o.at.y / CELL_M)}`, had = grid.get(k)
     if (had) had.push(o); else grid.set(k, [o])
   }
