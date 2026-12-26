@@ -62,8 +62,10 @@ describe('which elements are town walls', () => {
     const { taken } = readRamparts([wall,
       way(2, { highway: 'footway', layer: '1' }, [[5, 2], [95, 3]]),
       way(3, { highway: 'footway', layer: '1' }, [[50, 2], [50, 60]]),
-      way(4, { highway: 'footway' }, [[0, -3], [100, -3]])])
-    expect([...taken].sort()).toEqual(['way:1', 'way:2'])
+      way(4, { highway: 'footway' }, [[0, -3], [100, -3]]),
+      way(5, { highway: 'steps', layer: '1' }, [[95, 3], [98, 9]])])
+    // The steps down from it go with it.
+    expect([...taken].sort()).toEqual(['way:1', 'way:2', 'way:5'])
   })
   it('leaves to the buildings what is a building, and to Japan its own castles', () => {
     const wall = way(1, { barrier: 'city_wall', building: 'yes' }, box(0, 0, 100, 4)), gate = { building: 'yes', historic: 'city_gate' }

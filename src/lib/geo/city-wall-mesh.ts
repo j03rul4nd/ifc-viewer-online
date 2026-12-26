@@ -90,7 +90,8 @@ function drawSolid(s: WallSolid, out: Out): void {
       const s0 = e.s, s1 = e.s + l, za = e.walkM + lift(e), zb = q.walkM + (q.face === e.face ? lift(q) : lift(e)), h = Math.max(za - e.footM, zb - q.footM)
       const wall = (a: P, b: P, za0: number, zb0: number, za1: number, zb1: number, c: C, pat = M.pattern, a1 = a, b1 = b, nn: [V3, V3] = [n0, n1]): void =>
         m.quad([[a.x, a.y, za0], [b.x, b.y, zb0], [b1.x, b1.y, zb1], [a1.x, a1.y, za1]], [s0, za0 - e.footM, s1, zb0 - q.footM, s1, zb1 - q.footM, s0, za1 - e.footM], nn, c, pat, h)
-      const plinth = e.face !== 'cut' && high < h * 0.6
+      // Not up a bank: there the wider foot stood out as a beam that climbed the wall.
+      const plinth = e.face !== 'cut' && high < h * 0.6 && Math.abs(e.footM - q.footM) < Math.max(0.5, l * 0.7)
       if (plinth) {
         const a = off(line, i, wide), b = off(line, i + 1, wide), k: V3 = [e.nx * 0.55, e.ny * 0.55, 0.83]
         wall(a, b, e.footM - FOOT_M, q.footM - FOOT_M, e.footM + high, q.footM + high, mul(M.face, 0.92))

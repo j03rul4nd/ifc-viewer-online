@@ -349,7 +349,7 @@ export function readRamparts(elements: ReadonlyArray<unknown>): Ramparts {
     if (outer.length > 3 && same(outer[0], outer[outer.length - 1])) add(el, `r${el.id}`, outer.slice(0, -1).map(m), part, el.tags)
   }
   // ── Where the streets go through ──
-  const gates: P[] = []
+  const gates: P[] = [], tops = new Set<string>(), links: El[] = []
   for (const el of all) if (el.type === 'node' && el.tags && (el.tags['historic'] === 'city_gate' || el.tags['barrier'] === 'sally_port') && Number.isFinite(el.lat)) gates.push(m({ lat: el.lat!, lon: el.lon! }))
   const gated = (p: P): boolean => gates.some((g) => Math.hypot(g.x - p.x, g.y - p.y) < 6)
   for (const el of all) {
@@ -362,7 +362,7 @@ export function readRamparts(elements: ReadonlyArray<unknown>): Ramparts {
     // The walk along the top of the wall, and what bridges it.
     if (layer > 0 && (WALKED.test(t['highway']) || t['bridge']) && !t['tunnel'] && t['covered'] !== 'yes') {
       // The top of the masonry is that walk: a second one, on a bridge of its own, ran through the wall at half its height.
-      if (WALKED.test(t['highway']) && onTop(line, pieces)) taken.add(`way:${el.id}`)
+      if (WALKED.test(t['highway'])) { if (onTop(line, pieces)) { taken.add(`way:${el.id}`); for (const p of good(el.geometry)) tops.add(key(p)) } else if (!t['bridge']) links.push(el) }
       continue
     }
     const lx0 = Math.min(...line.map((p) => p.x)), lx1 = Math.max(...line.map((p) => p.x)), ly0 = Math.min(...line.map((p) => p.y)), ly1 = Math.max(...line.map((p) => p.y))
@@ -412,6 +412,15 @@ export function readRamparts(elements: ReadonlyArray<unknown>): Ramparts {
         }
         w.r.ways.push({ a: back(run.a), b: back(run.b), widthM, open: !arched, heightM: Math.min(7, heightM) })
       }
+    }
+  }
+  // The stairs and the bits round a tower that join that walk hang from it, and not from piers of their own.
+  for (let more = true; more;) {
+    more = false
+    for (const el of links) {
+      const pts = good(el.geometry)
+      if (taken.has(`way:${el.id}`) || !pts.some((p) => tops.has(key(p))) || !pts.every((p) => pieces.some((w) => apart(m(p), w.ring) < WITH_WALL_M))) continue
+      taken.add(`way:${el.id}`); for (const p of pts) tops.add(key(p)); more = true
     }
   }
   for (const g of gates) {
