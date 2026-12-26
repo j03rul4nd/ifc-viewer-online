@@ -13,6 +13,8 @@ import type { CompareFailure, Round } from '../../../../lib/workspace/round/type
 import DeliveryDetail from '../projects/DeliveryDetail'
 import { RoundContext } from './on'
 import RoundPage from './RoundPage'
+import IntakeDialog from './IntakeDialog'
+import type { Answer, Line } from './session'
 
 const made = vi.hoisted(() => ({ calls: [] as string[] }))
 vi.mock('../../../../lib/workspace/round/prepare', async (orig) => ({ ...await orig<object>(), makeRound: async (p: string, d: string) => { made.calls.push(`${p}/${d}`); return null } }))
@@ -73,6 +75,32 @@ describe('a round of another building', () => {
     expect((await getRound('d3'))?.sameProject).toBe(true)
     expect(document.body.textContent).not.toContain('parece de otro edificio')
     expect(document.body.textContent).toContain('no hay nada que comparar')
+  })
+})
+
+describe('a file that says nothing of itself, dropped with a project open', () => {
+  const ask = async (discipline: string, fileName: string): Promise<{ said: string; got: Array<Answer | null> }> => {
+    const got: Array<Answer | null> = [], line = { id: 1, name: fileName, opened: { proposal: { kind: 'new', discipline, newName: 'x' }, facts: { fileName, projectName: '' } } } as unknown as Line
+    return { said: await show(createElement(IntakeDialog, { line, here: 'p', onAnswer: (a) => { got.push(a) } })), got }
+  }
+  const choose = async (code: string): Promise<void> => { const s = document.querySelector<HTMLSelectElement>('[data-testid="intake-trade"]')!; await act(async () => { s.value = code; s.dispatchEvent(new Event('change', { bubbles: true })) }) }
+  const pick = async (): Promise<void> => { await act(async () => { document.querySelector<HTMLInputElement>('input[value="here"]')!.click() }) }
+  const add = (): HTMLButtonElement => [...document.querySelectorAll('button')].find((b) => b.textContent === 'Añadir la versión')!
+  beforeEach(() => { changeProjects(() => [{ ...project, deliveries: [{ ...d(1), fileName: 'casa_str.ifc' }] }]) })
+  it('it is not the next version of the structure by itself: its discipline is asked', async () => {
+    const { got } = await ask('X', 'modelo.ifc')
+    expect(document.body.textContent).toContain('El proyecto que tienes abierto'); expect(add().disabled).toBe(true)
+    await pick(); expect(add().disabled).toBe(true)
+    await choose('A'); expect(document.body.textContent).toContain('v1, la primera')
+    await act(async () => { add().click() }); expect(got).toMatchObject([{ to: { projectId: 'p', stream: 'A', discipline: 'A' }, where: 'Casa · Arquitectura · v1' }])
+  })
+  it('and when it is the structure, it says that it follows the one there', async () => {
+    const { got } = await ask('X', 'modelo.ifc'); await pick(); await choose('S')
+    expect(document.body.textContent).toContain('v2, después de v1'); await act(async () => { add().click() }); expect(got).toMatchObject([{ to: { projectId: 'p', stream: '' } }])
+  })
+  it('one that says its discipline has it chosen', async () => {
+    await ask('A', 'arc_ifc4.ifc'); await pick()
+    expect(document.querySelector<HTMLSelectElement>('[data-testid="intake-trade"]')!.value).toBe('A'); expect(add().disabled).toBe(false)
   })
 })
 

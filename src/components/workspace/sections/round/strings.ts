@@ -153,6 +153,8 @@ The file says it is from the same project.|El archivo dice que es del mismo proy
 The names are alike.|Los nombres se parecen.|Els noms s’assemblen.|Les noms se ressemblent.|Die Namen ähneln sich.|I nomi si somigliano.|Os nomes são parecidos.|名前が似ています。|名称相似。|ชื่อคล้ายกัน
 It is the only project you have.|Es el único proyecto que tienes.|És l’únic projecte que tens.|C’est votre seul projet.|Es ist Ihr einziges Projekt.|È l’unico progetto che hai.|É o único projeto que você tem.|プロジェクトはこれだけです。|这是你唯一的项目。|เป็นโครงการเดียวที่คุณมี
 Which model is it a version of?|¿De qué modelo es esta versión?|De quin model és aquesta versió?|De quelle maquette est-ce une version ?|Zu welchem Modell gehört diese Version?|Di quale modello è questa versione?|De qual modelo é esta versão?|どのモデルの版ですか？|这是哪个模型的版本？|นี่คือเวอร์ชันของโมเดลใด
+Discipline|Disciplina|Disciplina|Discipline|Gewerk|Disciplina|Disciplina|分野|专业|สาขางาน
+The project you have open|El proyecto que tienes abierto|El projecte que tens obert|Le projet que vous avez ouvert|Das Projekt, das Sie geöffnet haben|Il progetto che hai aperto|O projeto que você tem aberto|開いているプロジェクト|你当前打开的项目|โครงการที่คุณเปิดอยู่
 Name of the project|Nombre del proyecto|Nom del projecte|Nom du projet|Name des Projekts|Nome del progetto|Nome do projeto|プロジェクト名|项目名称|ชื่อโครงการ
 A new project|Un proyecto nuevo|Un projecte nou|Un nouveau projet|Ein neues Projekt|Un progetto nuovo|Um projeto novo|新しいプロジェクト|一个新项目|โครงการใหม่
 Another project|Otro proyecto|Un altre projecte|Un autre projet|Ein anderes Projekt|Un altro progetto|Outro projeto|別のプロジェクト|其他项目|โครงการอื่น
