@@ -121,17 +121,18 @@ E('IfcMapConversion', CTX, CRS, round(E0, 3), round(N0, 3), H0, round(XA, 9), ro
 
 # ── Materials ─────────────────────────────────────────────────────────────────
 MAT = {
-    'concrete': ('Concrete, cast in place', 'Concrete', (0.62, 0.61, 0.58), 0),
+    'concrete': ('Concrete, cast in place', 'Concrete', (0.56, 0.55, 0.53), 0),
     'floor': ('Rubber floor, studded', 'Rubber', (0.24, 0.25, 0.27), 0),
-    'larch': ('Larch boards, oiled', 'Wood', (0.62, 0.40, 0.22), 0),
-    'larch-dark': ('Larch battens, charred', 'Wood', (0.30, 0.20, 0.14), 0),
-    'glulam': ('Glued laminated spruce', 'Wood', (0.80, 0.60, 0.36), 0),
-    'roof': ('Standing-seam zinc, graphite', 'Zinc', (0.25, 0.28, 0.31), 0),
-    'glass': ('Insulating glass', 'Glass', (0.55, 0.74, 0.80), 0.62),
+    'larch': ('Larch boards, oiled', 'Wood', (0.44, 0.335, 0.245), 0),
+    'larch-dark': ('Larch battens, charred', 'Wood', (0.215, 0.170, 0.135), 0),
+    'glulam': ('Glued laminated spruce', 'Wood', (0.66, 0.53, 0.38), 0),
+    'roof': ('Standing-seam zinc, graphite', 'Zinc', (0.235, 0.250, 0.265), 0),
+    'glass': ('Insulating glass', 'Glass', (0.33, 0.41, 0.45), 0.58),
     'steel': ('Galvanised steel', 'Steel', (0.62, 0.65, 0.67), 0),
     'dark': ('Painted steel, graphite', 'Steel', (0.14, 0.16, 0.18), 0),
-    'red': ('Painted steel, machine red', 'Steel', (0.74, 0.13, 0.10), 0),
+    'red': ('Painted steel, machine red', 'Steel', (0.52, 0.13, 0.10), 0),
     'yellow': ('Safety yellow', 'Steel', (0.96, 0.74, 0.08), 0),
+    'snow': ('Snow, lying', 'Snow', (0.90, 0.925, 0.96), 0),
     'tyre': ('Rubber tyre', 'Rubber', (0.09, 0.09, 0.10), 0),
     'lamp': ('Lamp lens, unlit', 'Plastic', (0.60, 0.62, 0.62), 0),
     'sign': ('Sign face, dark blue', 'Plastic', (0.08, 0.16, 0.30), 0),
@@ -278,7 +279,7 @@ def along(mat, pts, y0, y1): return side(mat, tuple(pts), y0, y1)
 
 
 # ── Ground works, deck, ways up ───────────────────────────────────────────────
-add('IfcFooting', 'Plinth', S0, [box('concrete', XB, -W, -4.5, XF, W, FLOOR - 0.04), box('concrete', PORCH, -10.7, -4.5, XB, W, FLOOR - 0.04)], 'concrete', ptype='STRIP_FOOTING')
+add('IfcFooting', 'Plinth', S0, [box('concrete', XB, -W, -5.0, XF, W, FLOOR - 0.04), box('concrete', PORCH, -10.7, -5.0, XB, W, FLOOR - 0.04)], 'concrete', ptype='STRIP_FOOTING')
 add('IfcCovering', 'Cabin lane floor', S0, [box('floor', XB, -4.5, FLOOR - 0.04, XF, 4.5, FLOOR)], 'floor', ptype='FLOORING')
 add('IfcCovering', 'Deck boards', S0, [box('larch', XB, s * 4.62 if s > 0 else -W, FLOOR - 0.04, XF, W if s > 0 else -4.62, FLOOR) for s in (-1, 1)], 'larch', ptype='FLOORING')
 add('IfcCovering', 'Edge marking', S0, [box('yellow', -3.0, min(s * 4.5, s * 4.62), FLOOR - 0.04, XF, max(s * 4.5, s * 4.62), FLOOR + 0.02) for s in (-1, 1)] +
@@ -287,13 +288,13 @@ STEPS = [(PORCH - 0.32 * i, FLOOR - 0.15 * i) for i in range(15)]
 for s, nm in ((1, 'main'),):
     prof = [(PORCH, FLOOR - 0.04)]
     for i in range(14): prof += [(round(PORCH - 0.32 * i, 3), round(FLOOR - 0.15 * (i + 1), 3)), (round(PORCH - 0.32 * (i + 1), 3), round(FLOOR - 0.15 * (i + 1), 3))]
-    prof += [(prof[-1][0], -3.6), (PORCH, -3.6)]
+    prof += [(prof[-1][0], -4.6), (PORCH, -4.6)]
     add('IfcStairFlight', 'Stair from the snow front', S0, [along('concrete', prof, -4.2, 4.2)], 'concrete', ptype='STRAIGHT', NumberOfRisers=14, NumberOfTreads=13, RiserHeight=0.15, TreadLength=0.32)
 for y in (-4.35, 0.0, 4.35):
     a, b = STEPS[0], STEPS[14]
     add('IfcRailing', f'Stair handrail {y:+.0f}', S0, [along('steel', ((a[0], a[1] + 0.92), (a[0], a[1] + 0.98), (b[0], b[1] + 0.98), (b[0], b[1] + 0.92)), y - 0.03, y + 0.03)] +
         [box('steel', STEPS[i][0] - 0.16 - 0.025, y - 0.025, STEPS[i][1] - 0.6, STEPS[i][0] - 0.16 + 0.025, y + 0.025, STEPS[i][1] + 0.9) for i in (0, 4, 8, 12)], 'steel', ptype='HANDRAIL')
-add('IfcRampFlight', 'Ramp, 6 %', S0, [along('concrete', ((XB, FLOOR), (XB + 25, 0.0), (XB + 25, -3.8), (XB, -3.8)), -10.7, -9.05)], 'concrete', ptype='STRAIGHT')
+add('IfcRampFlight', 'Ramp, 6 %', S0, [along('concrete', ((XB, FLOOR), (XB + 25, 0.0), (XB + 25, -4.6), (XB, -4.6)), -10.7, -9.05)], 'concrete', ptype='STRAIGHT')
 add('IfcRailing', 'Ramp handrail', S0, [along('steel', ((XB, FLOOR + 0.92), (XB, FLOOR + 0.98), (XB + 25, 0.98), (XB + 25, 0.92)), -10.66, -10.6)] +
     [box('steel', XB + i * 2.5 - 0.025, -10.655, FLOOR - 0.06 * i * 2.5 - 0.2, XB + i * 2.5 + 0.025, -10.605, FLOOR - 0.06 * i * 2.5 + 0.93) for i in range(11)], 'steel', ptype='HANDRAIL')
 add('IfcRailing', 'Porch guard rail', S0, [box('steel', PORCH, s * 0 + a, FLOOR + 1.0, PORCH + 0.06, b, FLOOR + 1.06) for s, a, b in ((0, -10.7, -4.4), (0, 4.4, W))] +
@@ -309,6 +310,7 @@ for i, x in enumerate(RIBS):
 add('IfcCovering', 'Ceiling boards', S0, [cross('larch', arch(OVER + 0.5, -0.06, 0.0), XB - 1.7, XF + 2.3)], 'larch', ptype='CEILING')
 add('IfcRoof', 'Curved roof', S0, [cross('roof', arch(OVER + 0.6, 0.0, 0.26), XB - 1.8, XF + 2.4)], 'roof', ptype='BARREL_ROOF')
 add('IfcCovering', 'Roof seams', S0, [cross('roof', arch(OVER + 0.6, 0.26, 0.31), x - 0.02, x + 0.02) for x in [XB - 1.6 + 0.85 * i for i in range(40)] if x < XF + 2.3], 'roof', ptype='ROOFING')
+add('IfcCovering', 'Snow lying on the roof', S0, [cross('snow', arch(7.0, 0.30, 0.50), XB - 1.45, XF + 2.05), cross('snow', arch(6.6, 0.50, 0.58), XB - 1.25, XF + 1.85)], 'snow', ptype='USERDEFINED', otype='Snow', desc='Dressing for a winter scene: not a measured load')
 add('IfcMember', 'Snow guards', S0, [box('steel', XB - 1.6, s * y - 0.03, under(y) + 0.38, XF + 2.2, s * y + 0.03, under(y) + 0.44) for s in (-1, 1) for y in (7.2, 8.6)], 'steel', ptype='USERDEFINED', otype='Snow guard')
 
 # ── Walls ─────────────────────────────────────────────────────────────────────
@@ -318,7 +320,7 @@ for s, nm in ((-1, 'right'), (1, 'left')):
     for i, (a, b) in enumerate(zip(RIBS, RIBS[1:])):
         a, b = a + (0.14 if i else -0.2), b - (0.14 if i < 6 else -0.2)
         add('IfcWall', f'Board wall {nm} {i + 1}', S0, [box('larch', a, y0, FLOOR - 0.04, b, y1, FLOOR + 1.35)] +
-            [box('larch-dark', a + 0.1 + k * 0.42, *sorted((s * (W + 0.08), s * (W + 0.14)))[:1], FLOOR - 0.04, a + 0.17 + k * 0.42, sorted((s * (W + 0.08), s * (W + 0.14)))[1], FLOOR + 1.35) for k in range(int((b - a - 0.1) / 0.42))], 'larch', ptype='SOLIDWALL')
+            [box('larch-dark', a + 0.06 + k * 0.21, *sorted((s * (W + 0.08), s * (W + 0.14)))[:1], FLOOR - 0.04, a + 0.11 + k * 0.21, sorted((s * (W + 0.08), s * (W + 0.14)))[1], FLOOR + 1.35) for k in range(int((b - a - 0.06) / 0.21))], 'larch', ptype='SOLIDWALL')
         add('IfcPlate', f'Side glazing {nm} {i + 1}', S0, [box('glass', a, g0, FLOOR + 1.41, b, g1, under(W) - 0.12)], 'glass', ptype='CURTAIN_PANEL')
         mid = (a + b) / 2
         add('IfcMember', f'Side mullions {nm} {i + 1}', S0, [box('dark', a, y0, FLOOR + 1.35, b, y1, FLOOR + 1.41), box('dark', a, y0, FLOOR + 3.4, b, y1, FLOOR + 3.46), box('dark', mid - 0.03, y0, FLOOR + 1.41, mid + 0.03, y1, under(W) - 0.1)],
@@ -335,12 +337,12 @@ add('IfcMember', 'Back gable mullions', S0, [box('dark', XB - 0.05, y - 0.04, FL
 add('IfcBeam', 'Entrance lintel', S0, [box('dark', XB - 0.12, -W + 0.1, FLOOR + 3.0, XB + 0.12, W - 0.1, FLOOR + 3.3)], 'dark', ptype='LINTEL')
 add('IfcPlate', 'Front gable glazing', S0, [cross('glass', gable(span(-W + 0.05, W - 0.05), 7.35), XF - 0.06, XF - 0.03)], 'glass', ptype='CURTAIN_PANEL')
 add('IfcMember', 'Front gable mullions', S0, [box('dark', XF - 0.1, y - 0.04, 7.35, XF + 0.02, y + 0.04, under(y) - 0.07) for y in (-6.0, -3.6, -1.2, 1.2, 3.6, 6.0)], 'dark', ptype='MULLION')
-add('IfcBeam', 'Front portal beam', S0, [box('red', XF - 0.3, -W + 0.1, 6.85, XF + 0.12, W - 0.1, 7.35)], 'red', ptype='BEAM')
+add('IfcBeam', 'Front portal beam', S0, [box('dark', XF - 0.3, -W + 0.1, 6.85, XF + 0.12, W - 0.1, 7.35)], 'dark', ptype='BEAM')
 for s, nm in ((-1, 'right'), (1, 'left')):
     a, b = sorted((s * 5.2, s * W))
-    add('IfcWall', f'Front cheek {nm}', S0, [box('larch', XF - 0.14, a, FLOOR - 0.04, XF, b, 6.85)] + [box('larch-dark', XF, a + 0.1 + k * 0.42, FLOOR - 0.04, XF + 0.06, a + 0.17 + k * 0.42, 6.85) for k in range(8)], 'larch', ptype='SOLIDWALL')
+    add('IfcWall', f'Front cheek {nm}', S0, [box('larch', XF - 0.14, a, FLOOR - 0.04, XF, b, 6.85)] + [box('larch-dark', XF, a + 0.06 + k * 0.21, FLOOR - 0.04, XF + 0.06, a + 0.11 + k * 0.21, 6.85) for k in range(16)], 'larch', ptype='SOLIDWALL')
     c0, c1 = sorted((s * 5.0, s * 5.3))
-    add('IfcColumn', f'Front portal post {nm}', S0, [box('red', XF - 0.3, c0, FLOOR - 0.04, XF + 0.12, c1, 6.85)], 'red', ptype='COLUMN')
+    add('IfcColumn', f'Front portal post {nm}', S0, [box('dark', XF - 0.3, c0, FLOOR - 0.04, XF + 0.12, c1, 6.85)], 'dark', ptype='COLUMN')
 
 # ── The machine. HAULINGGEAR is IFC's own word for it, and its middle is where the map ties the rope ──
 wheel = [slab('dark', disc(R - 0.03, 48), ROPE - 0.15, ROPE + 0.15, [disc(R - 0.3, 48)]), slab('tyre', disc(R - 0.3, 48), ROPE - 0.1, ROPE + 0.1, [disc(R - 0.42, 48)]), slab('red', disc(0.55, 24), ROPE - 0.15, ROPE + 0.15)]

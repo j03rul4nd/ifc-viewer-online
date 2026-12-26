@@ -13,7 +13,8 @@
  *     "cam": [[e,n,u],[e,n,u]], "to": [[e,n,u],[e,n,u]], "js": "return 1" } ] }
  * `minute` of the simulated day; `s` seconds of film (0: one picture); `cam` and `to`
  * metres east and north of `at` and up from its ground: one pose, or several to go
- * through (`keys`: when, 0..1). "own": true keeps the
+ * through (`keys`: when, 0..1; "smooth": true goes through them without stopping). "over": true
+ * measures `u` from the ground under each pose instead. "own": true keeps the
  * camera of the scene file. A film's frames go to <out>/<tag>-<name>/0001.jpg.
  */
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
@@ -105,11 +106,21 @@ try {
   }, plan.at)
   const ease = (k) => k * k * (3 - 2 * k)
   /** Along the poses, `k` 0..1: a curve through all of them, at the times `keys` gives (0..1; else evenly). */
-  const mix = (list, k, keys) => {
+  const mix = (list, k, keys, smooth) => {
     if (list.length === 1) return list[0]
     const at = keys ?? list.map((_, i) => i / (list.length - 1))
     let i = 0
+    // One breath from start to end, without a stop at the poses in between.
+    if (smooth) k = k * 0.55 + ease(k) * 0.45
     while (i < list.length - 2 && k > at[i + 1]) i++
+    if (smooth) {
+      // Cubic Hermite over uneven times; the slope at a pose is that of its neighbours.
+      const h = at[i + 1] - at[i], t = (k - at[i]) / h, slope = (q, j) => {
+        const a = Math.max(0, q - 1), b = Math.min(list.length - 1, q + 1)
+        return (list[b][j] - list[a][j]) / (at[b] - at[a])
+      }
+      return list[i].map((v, j) => (2 * t ** 3 - 3 * t ** 2 + 1) * v + (t ** 3 - 2 * t ** 2 + t) * h * slope(i, j) + (3 * t ** 2 - 2 * t ** 3) * list[i + 1][j] + (t ** 3 - t ** 2) * h * slope(i + 1, j))
+    }
     const u = ease(Math.min(1, Math.max(0, (k - at[i]) / (at[i + 1] - at[i]))))
     return list[i].map((v, j) => v + (list[i + 1][j] - v) * u)
   }
@@ -119,11 +130,20 @@ try {
     if (s.look) await page.evaluate((l) => globalThis.__geoLook(l), s.look)
     if (s.solar) await page.evaluate(async (d) => { const { solar } = { solar: await globalThis.__ifcViewer.getSolar() }; solar.setDate?.(new Date(d)) }, s.solar).catch((e) => console.log('solar', e.message.slice(0, 200)))
     if (s.js) console.log(s.name, JSON.stringify(await page.evaluate(`(async()=>{${s.js}})()`)))
+    // Heights over the ground under each pose, read once: a camera does not ride over bumps.
+    if (s.over) for (const list of [s.cam, s.to]) {
+      const ys = await page.evaluate(([list, at]) => {
+        const g = globalThis.__geoSystem, up = (la, lo) => { const p = g.sceneOfLatLon(la, lo); return g.groundHeightAt(p.x, p.z) ?? 0 }, c = 111320 * Math.cos((at.lat * Math.PI) / 180)
+        return list.map(([e, n]) => up(at.lat + n / 110574, at.lon + e / c) - g.sceneOfLatLon(at.lat, at.lon).y)
+      }, [list, plan.at])
+      list.forEach((p, i) => { p[2] += ys[i] })
+      console.log(s.name, 'poses', JSON.stringify(list.map((p) => p.map((v) => Math.round(v)))))
+    }
     const n = s.s ? Math.round(s.s * FPS) : 1, dir = join(OUT, `${TAG}-${s.name}`)
     if (n > 1) mkdirSync(dir, { recursive: true })
     day += DAY_S * 1000 * 2
     const start = day + minuteMs(s.minute ?? 690), LEAD = 3200
-    const cams = (k) => (s.own ? [null, null] : [mix(s.cam, k, s.keys), mix(s.to, k, s.keys)])
+    const cams = (k) => (s.own ? [null, null] : [mix(s.cam, k, s.keys, s.smooth), mix(s.to, k, s.keys, s.smooth)])
     // `ms` from the first frame; the clock is held LEAD before it.
     const put = (ms, k) => page.evaluate(([t, c, l]) => globalThis.__put(t, c, l), [ms + LEAD, ...cams(k)])
     // The map sharpens for the view with the clock running, both ends of a move first.
