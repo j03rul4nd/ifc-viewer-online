@@ -80,6 +80,10 @@ describe('how high it goes', () => {
     }
   })
   it('takes a tagged height as it is', () => { expect(solveCircuits([input([track(ring)], { heightM: 31 })])[0].topM).toBeCloseTo(31, 0) })
+  it('gives its height over the ground below, not over the foot of the hill', () => {
+    const hill = (x: number): number => 60 + x * 0.1, [t] = solveCircuits([input([track(ring)], { groundAt: hill, heightM: 20 })])
+    expect(t.topM).toBeGreaterThan(18); expect(t.topM).toBeLessThan(26)
+  })
   it('makes a loop where the line doubles back on itself, and nowhere else', () => {
     // A long oval, with a fold of fourteen metres in its far straight.
     const oval: P[] = [...Array.from({ length: 16 }, (_, i) => ({ x: -150 + i * 20, y: 0 })), { x: 170, y: 15 }, { x: 178, y: 35 }, { x: 170, y: 55 }, { x: 150, y: 70 }]
@@ -155,6 +159,13 @@ describe('the park as built', () => {
     expect(of('wheel')).toMatchObject({ type: 'bigWheel', h: 50, tagged: true })
     expect(of('coaster')).toMatchObject({ type: 'rollerCoaster', form: 'line', tagged: false, solved: true })
     expect(of('slideTower')).toMatchObject({ h: 12, solved: true })
+  })
+  it('ends a slide on the water of its pool, not on the bottom', () => {
+    const own = parseOsmFeatures({ elements: park }), built = runToEnd(rideSteps(own, { anchorLat: LAT, anchorLon: LON }, (x) => (x > 270 ? { z: 0.9, wet: true } : null)))!
+    const p = (built.getObjectByName('osm-ride-steel') as THREE.Mesh).geometry.getAttribute('position')
+    let low = Infinity
+    for (let i = 0; i < p.count; i++) if (p.getX(i) > 279 && p.getY(i) < 20) low = Math.min(low, p.getZ(i))
+    expect(low).toBeGreaterThan(0.8); expect(low).toBeLessThan(1)
   })
   it('goes over the railway it crosses, and stands beside it', () => {
     const rail = way([{ x: 60, y: -150 }, { x: 60, y: 150 }], { railway: 'narrow_gauge' }), p = layer([way(ring, { roller_coaster: 'track' }), rail])!.getObjectByName('osm-ride-steel') as THREE.Mesh, pos = p.geometry.getAttribute('position')

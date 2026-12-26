@@ -15,7 +15,7 @@ import { bundSteps } from './bund-mesh'
 import { windTurbineSteps } from './wind-turbine'
 import { damSteps, dams } from './dam-mesh'
 import { besideDams, damFootprint, underDams } from './dam-plan'
-import { pools, poolSteps } from './pool-mesh'
+import { pools, poolSteps, poolSurface } from './pool-mesh'
 import { underPools } from './pool-plan'
 import { heldGround } from './wall-plan'
 import { heldWalls } from './wall-mesh'
@@ -76,9 +76,10 @@ export function* infraLayerSteps(features: ReadonlyArray<OsmFeature>, opts: Laye
     }
     yield
     const o = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0), k = groundFrameFor(opts).mToN, survey = opts.sampleSurveyM ?? opts.sampleGroundM
-    out.push(yield* poolSteps(pools(features, localFrame(opts).toLocal, survey ? (x, y) => survey(o.nx + x * k, o.ny + y * k) : () => 0), opts))
+    const placed = pools(features, localFrame(opts).toLocal, survey ? (x, y) => survey(o.nx + x * k, o.ny + y * k) : () => 0)
+    out.push(yield* poolSteps(placed, opts))
     yield
-    out.push(yield* rideSteps(features, opts))
+    out.push(yield* rideSteps(features, opts, poolSurface(placed, opts)))
   }
   return out.filter((o): o is THREE.Object3D => o !== null)
 }

@@ -30,7 +30,7 @@ export interface RideTrack {
   of: number[]
   /** `1` on the lift, `2` in the station, `4` in a loop, `8` in a tunnel, `16` covered. */
   flags: number[]
-  /** Highest point over the lowest ground it stands on, metres. */
+  /** How high it stands over the ground under it, where that is most, metres. */
   topM: number
   wood: boolean
 }
@@ -64,6 +64,8 @@ interface Loop { i0: number; i1: number; tips: number[]; reach: number[]; h: num
 interface Work {
   c: CircuitInput; pts: P[]; s: number[]; L: number; n: number; of: number[]; k: number[]; g: number[]; z: number[]; w: number[]; sig: number[]
   loops: Loop[]; lift: [number, number]; stop: [number, number]; want: Array<{ i: number; up: 1 | -1 }>; seed: string; inLoop: Int8Array
+  /** The height the map gives, as a level; no part goes over it. */
+  roof?: number
 }
 
 /** Height a layout can have, metres: half from its longest straight, half from its length. */
@@ -177,7 +179,8 @@ function raise(w: Work): void {
   const steep = wood ? 0.44 : 0.55, tagged = c.heightM
   let H = tagged ?? Math.min(usualHeightM(L, longest) * (wood ? 0.95 : 1), 4 + 0.62 * (best[1] - best[0]))
   if (!tagged) H = Math.min(H, 4 + (best[1] - exit) * 0.6, c.low ? 12 : Infinity)
-  const base = Math.min(...w.g), top = (tagged ? base : z0 - STOP_M) + H
+  const base = Math.min(...w.g), top = (tagged ? gAt(Math.min(best[1], best[0] + 3 + H / steep)) : z0 - STOP_M) + H
+  w.roof = tagged ? top : Infinity
   const climb = (top - z0) / steep, liftEnd = Math.min(best[1] - 2, best[0] + 3 + climb), liftAt = Math.max(exit, Math.min(best[0] + 3, liftEnd - climb))
   w.lift = [liftAt, liftEnd]
   const K: Knot[] = [{ s: 0, z: z0 }, { s: exit - 2, z: z0 }]
@@ -274,7 +277,7 @@ function* settle(works: ReadonlyArray<Work>, X: ReadonlyArray<Crossing>, over: R
     return r.tunnel || (r.covered && b.layer === undefined) || (b.layer !== undefined && b.layer > layer(w, at)) ? [] : [{ wi, i: at, z: b.z }]
   }))
   // A height the map gives is where the circuit ends, whatever it crosses.
-  const roof = (w: Work): number => (w.c.heightM && !w.c.level && !w.c.follow ? Math.min(...w.g) + w.c.heightM : Infinity)
+  const roof = (w: Work): number => w.roof ?? Infinity
   // What the map calls a tunnel runs low: it is under something.
   const low = works.flatMap((w, wi) => w.pts.flatMap((_, i) => (i % 5 === 0 && w.c.chain.ways[w.of[i]].ride.tunnel ? [{ wi, i }] : [])))
   for (let pass = 0; pass < 60; pass++) {
@@ -374,7 +377,7 @@ function track(w: Work): RideTrack {
     })
   }
   const up = pos.map((_, i): V3 => { const q = crossV(tan[i], ref[i]), a = roll[i]; return unit([ref[i][0] * Math.cos(a) + q[0] * Math.sin(a), ref[i][1] * Math.cos(a) + q[1] * Math.sin(a), ref[i][2] * Math.cos(a) + q[2] * Math.sin(a)]) })
-  return { pos, tan, up, closed, of, flags, topM: top - Math.min(...w.g), wood: w.c.wood }
+  return { pos, tan, up, closed, of, flags, topM: Math.max(...pos.map((p) => p[2] - w.c.groundAt(p[0], p[1]))), wood: w.c.wood }
 }
 const scale = (a: V3, k: number): V3 => [a[0] * k, a[1] * k, a[2] * k]
 

@@ -42,10 +42,11 @@ export const rideOf = (f: OsmFeature): RideTags | undefined => (f.style.infra?.k
 
 interface House { r: P[]; on: (x: number, y: number) => boolean; x0: number; x1: number; y0: number; y1: number; topM: number; f: OsmFeature }
 
-export function* rideSteps(features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions): Steps<THREE.Group | null> {
+/** `pool`: the floor and the water of the pools, where slides start and end. */
+export function* rideSteps(features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions, pool: (x: number, y: number) => { z: number; wet: boolean } | null = () => null): Steps<THREE.Group | null> {
   const mine = features.filter((f) => rideOf(f))
   if (mine.length === 0) return null
-  const L = localFrame(opts), gz = (x: number, y: number): number => L.groundM({ x, y })
+  const L = localFrame(opts), gz = (x: number, y: number): number => { const p = pool(x, y); return p && !p.wet ? p.z : L.groundM({ x, y }) }
   const lines = mine.filter((f) => RIDE_LINES.has(rideOf(f)!.form) && f.ring && f.ring.length > 1).slice(0, MOST_LINES)
   const ways = lines.map((f): RideWay & { form: string; f: OsmFeature } => ({ id: f.id, pts: f.ring!.map(L.toLocal), ride: rideOf(f)!, heightM: f.style.infra!.heightM, name: f.name, form: rideOf(f)!.form, f }))
   const spots = mine.filter((f) => !RIDE_LINES.has(rideOf(f)!.form))
@@ -119,7 +120,7 @@ export function* rideSteps(features: ReadonlyArray<OsmFeature>, opts: StreetFurn
     for (const s of own) { let z = Math.abs(s.line.fallM - H) < H * 0.3 ? H : Math.min(H, s.line.fallM); z = t.floors.find((f) => Math.abs(f - z) < 1.8) ?? z; if (!t.floors.includes(z)) t.floors.push(z); s.line.fallM = z }
   }
   for (const s of planned) {
-    const e = s.line.plan.pts[s.line.plan.pts.length - 1], zEnd = gz(e.x, e.y) + 0.12, g = s.tower ? gz(s.tower.b.o.x + (s.tower.b.ux * s.tower.b.lengthM - s.tower.b.uy * s.tower.b.widthM) / 2, s.tower.b.o.y + (s.tower.b.uy * s.tower.b.lengthM + s.tower.b.ux * s.tower.b.widthM) / 2) : gz(s.start.x, s.start.y)
+    const e = s.line.plan.pts[s.line.plan.pts.length - 1], basin = pool(e.x, e.y), zEnd = basin?.wet ? basin.z + 0.05 : gz(e.x, e.y) + 0.12, g = s.tower ? gz(s.tower.b.o.x + (s.tower.b.ux * s.tower.b.lengthM - s.tower.b.uy * s.tower.b.widthM) / 2, s.tower.b.o.y + (s.tower.b.uy * s.tower.b.lengthM + s.tower.b.ux * s.tower.b.widthM) / 2) : gz(s.start.x, s.start.y)
     // One that starts on a hillside needs no tower for as much of its fall as the hill gives.
     const zStart = s.tower ? g + s.line.fallM + 0.06 : Math.max(g + 0.4, zEnd + s.line.fallM)
     if (!Number.isFinite(zStart) || zStart - zEnd < 0.6) continue
@@ -259,7 +260,7 @@ function passTester(tracks: ReadonlyArray<{ pos: ReadonlyArray<V3> }>): (x: numb
 }
 
 interface Near { /** Part of a ride: its track goes through it. */ own: (h: House) => boolean; taken: (x: number, y: number) => boolean; house: (x: number, y: number) => House | null; way: (x: number, y: number) => { layer: number; roomM: number } | null }
-/** Houses, paths and railways round the rides. */
+/** Houses, paths, walls and railways round the rides. */
 function around(features: ReadonlyArray<OsmFeature>, toLocal: (p: { lat: number; lon: number }) => P, pts: ReadonlyArray<P>, own: ReadonlySet<string>): Near {
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
   for (const p of pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
@@ -271,10 +272,10 @@ function around(features: ReadonlyArray<OsmFeature>, toLocal: (p: { lat: number;
     if (f.kind === 'building' && f.ring && f.ring.length > 2) {
       const r = f.ring.map(toLocal), xs = r.map((p) => p.x), ys = r.map((p) => p.y), h: House = { r, on: ringTester(r), x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), topM: f.height.heightM, f }
       if (h.x1 > x0 && h.x0 < x1 && h.y1 > y0 && h.y0 < y1) put(h, h.x0, h.x1, h.y0, h.y1)
-    } else if ((f.kind === 'road' ? f.widthM : f.kind === 'rail' && f.style.railKind !== 'platform') && f.ring && f.ring.length > 1 && f.vertical?.structure !== 'tunnel') {
-      const rail = f.kind === 'rail', r = f.ring.map(toLocal), half = rail ? 2.1 : f.widthM! / 2
+    } else if ((f.kind === 'road' ? f.widthM : f.kind === 'rail' ? f.style.railKind !== 'platform' : f.kind === 'barrier' && /wall/.test(f.style.barrier ?? '')) && f.ring && f.ring.length > 1 && f.vertical?.structure !== 'tunnel') {
+      const rail = f.kind === 'rail', wall = f.kind === 'barrier', r = f.ring.map(toLocal), half = rail ? 2.1 : wall ? 0.3 : f.widthM! / 2
       // A carriage high, and more where there are wires.
-      const roomM = rail ? (f.style.overheadWire ? 7 : 4.8) : f.style.roadClass === 'vehicular' ? 5.4 : 3.5
+      const roomM = wall ? Math.min(4, f.style.barrierHeightM ?? 1.5) + 1.1 : rail ? (f.style.overheadWire ? 7 : 4.8) : f.style.roadClass === 'vehicular' ? 5.4 : 3.5
       for (let i = 1; i < r.length; i++) { const a = r[i - 1], b = r[i], w: Way = { a, b, half, layer: f.vertical?.layer ?? 0, roomM }; if (Math.max(a.x, b.x) > x0 && Math.min(a.x, b.x) < x1 && Math.max(a.y, b.y) > y0 && Math.min(a.y, b.y) < y1) put(w, Math.min(a.x, b.x) - half - 1, Math.max(a.x, b.x) + half + 1, Math.min(a.y, b.y) - half - 1, Math.max(a.y, b.y) + half + 1) }
     }
   }
