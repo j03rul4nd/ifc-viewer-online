@@ -3951,6 +3951,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           street: litFacades ? houseStreets(features, inMetres(opts.anchorLat)) : null,
           // Balconies, bays, sills and doors: not where triangles are short.
           relief: litFacades && deviceTier() !== 'low',
+          yards: features.filter((f) => f.style.yard),
         }, { alive })
         if (built === undefined) return undefined
         const objects: THREE.Object3D[] = []

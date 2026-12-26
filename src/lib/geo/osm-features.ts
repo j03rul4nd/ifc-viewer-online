@@ -60,6 +60,8 @@ import { markChineseFabric } from './chinese-fabric'
 import type { MasonryForm } from './masonry-front'
 import type { LaneForm } from './lane-houses'
 import { stoneStyle, type StoneStyle } from './stone-front'
+import { housingPieces, markHousing, type HousingStyle } from './housing-estates'
+import { markYards, type YardStyle } from './housing-yards'
 import { readNames, readOperators, type NameBook, type Operators } from './underworld/names'
 import { outlineRemainder, partitionBuildingPartsByOverlap } from './building-parts'
 import { clearTracksUnderRoofs } from './station-roofs'
@@ -319,6 +321,10 @@ export interface FeatureStyle {
   lane?: LaneForm
   /** A church or a palace of stone, and every part of one: see stone-front. */
   stone?: StoneStyle
+  /** A block of flats or a terrace of a known way of building: see housing-estates. */
+  housing?: HousingStyle
+  /** For kind 'furniture': bicycle stands, bins, a washing line: see housing-yards. */
+  yard?: YardStyle
   /** A shopping centre or a department store, or a building of one: see mall-form. */
   mall?: boolean
   /** A tall store in a street, or a narrow building of shops with its signs: see mall-kinds. */
@@ -2578,6 +2584,7 @@ export function parseOsmFeatures(
   stampDerived(out, stampFrom, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
 
   placeStoneDoors(out, elements)
+  markHousing(out, elements)
   const standing = supersedeOutlinesWithParts(out)
   markBuildingKinds(standing, elements)
   const sacred = markSacred(standing, elements, { gravel: resolveFeatureStyle('road', { highway: 'pedestrian', area: 'yes', surface: 'gravel' }), tree: resolveFeatureStyle('tree', { natural: 'tree', leaf_type: 'broadleaved' }) })
@@ -2593,6 +2600,13 @@ export function parseOsmFeatures(
   standing.push(...temples)
   // After the two above: a temple hall, a stone office or a lane row is no store.
   markStores(standing)
+  const yards = markYards(standing, elements, {
+    path: resolveFeatureStyle('road', { highway: 'footway', surface: 'paving_stones', width: '1.6' }), hedge: resolveFeatureStyle('barrier', { barrier: 'hedge' }),
+    tree: resolveFeatureStyle('tree', { natural: 'tree', leaf_type: 'broadleaved' }), play: (kind) => resolveFeatureStyle('furniture', { playground: kind }),
+  })
+  stampDerived(yards.typical, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
+  stampDerived(yards.mapped, 0, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
+  standing.push(...yards.mapped, ...yards.typical)
   straightenMouths(standing)
   return standing
 }
@@ -2686,7 +2700,11 @@ function supersedeOutlinesWithParts(features: OsmFeature[]): OsmFeature[] {
   // A tower of a cathedral is a cathedral: the part does not say so, its outline does.
   const byId = new Map(features.map((f) => [f.id, f]))
   for (const [id, list] of partsOf) {
-    const stone = byId.get(id)?.style.stone
+    const { stone, housing } = byId.get(id)?.style ?? {}
+    if (housing) {
+      const own = list.flatMap((p) => { const f = byId.get(p.id); return f && !f.style.openCanopy ? [f] : [] })
+      housingPieces(housing, own.map((f) => ({ ring: f.ring!, heightM: f.height.heightM }))).forEach((h, i) => { own[i].style = { ...own[i].style, housing: h } })
+    }
     if (stone) for (const p of list) { const f = byId.get(p.id); if (f && !f.style.stone && !f.style.openCanopy) f.style = { ...f.style, stone } }
   }
   if (supersededOutlines.size + cappedOutlines.size + restOutlines.size === 0) return features
@@ -3003,7 +3021,7 @@ export function buildFeaturesQuery(
     // Nodes, and short ways: cheap next to the building budget, and in a city
     // that surveys them — Barcelona does — they are what a street is made of.
     [
-      `node["amenity"~"^(bench|waste_basket|drinking_water|shower)$"](${b});`
+      `node["amenity"~"^(bench|waste_basket|drinking_water|shower|bicycle_parking|recycling|waste_disposal)$"](${b});way["amenity"="bicycle_parking"](${b});`
       + `node["emergency"="lifeguard"](${b});`
       + `node["highway"="street_lamp"](${b});node["barrier"="bollard"](${b});`
       + `node["tourism"="artwork"](${b});node["historic"="memorial"](${b});`

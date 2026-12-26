@@ -48,6 +48,8 @@ import { houseCountry, houseRoof, houseTypology, roofCovering } from './house-fa
 import { housePlan, isPitchedForm } from './house-build'
 import { ReliefKit, realBalconies, reliefOf, type ReliefFamily } from './house-relief'
 import { streetBefore, type StreetFinder } from './house-streets'
+import { yardThing } from './housing-yards'
+import { housingFront, housingRoof, housingSide, housingTypology, oneSlab } from './housing-front'
 import { plainRing } from './roof-form'
 import { atticFloor, setBack, terraceKit } from './roof-terrace'
 import { runSliced, type SliceOptions } from './render-scheduler'
@@ -254,6 +256,8 @@ export interface BuildingMeshOptions {
   genericFacades?: boolean
   /** Where the nearest street is, in metres of the map (normalized / metre): doors and gables turn to it. */
   street?: StreetFinder | null
+  /** Bicycle stands, bins and washing lines (housing-yards): copies of the same boxes. */
+  yards?: ReadonlyArray<{ id: string; point?: { lat: number; lon: number }; style: FeatureStyle }>
   /** Collect what stands out of the near walls. Needs `localOrigin`. */
   relief?: boolean
 }
@@ -468,6 +472,7 @@ function* buildingsGeometrySteps(
     // ── Buildings a prism with windows cannot stand for (building-soup) ─────────
     const m2n = metresToNormalized
     const local = (p: THREE.Vector2): P2 => ({ x: (p.x - centroid.x) / m2n, y: (p.y - centroid.y) / m2n })
+    const place = (p: { lat: number; lon: number }): P2 => { const q = latLonToNormalized(p.lat, p.lon); return local(new THREE.Vector2(q.nx, q.ny)) }
     const pushSoup = (s: Soup): void => {
       padFacade()
       for (let i = 0; i < s.pos.length; i += 3) {
@@ -589,13 +594,17 @@ function* buildingsGeometrySteps(
     const block = b.style?.store?.kind === 'block' && !!party && !neutral
     const alpine = !!b.style?.alpine && !neutral && !b.pavilion
     const stone = neutral || alpine || sliced || cut ? undefined : b.style?.stone
-    const own = b.pavilion || neutral || b.interior || b.isBuildingPart || mall || !!b.style?.store || !!b.style?.chinese || !!b.style?.masonry || !!b.style?.lane || !!stone || alpine || b.style?.stationHall || b.style?.decks
+    const own0 = b.pavilion || b.interior || mall || !!stone || alpine || !!b.style?.chinese || !!b.style?.masonry || !!b.style?.lane || !!b.style?.store && b.style.store.kind === 'block' || !!b.style?.stationHall || !!b.style?.decks
+    const housing = neutral || !party || own0 || (b.height.minHeightM ?? 0) > 3 ? undefined : b.style?.housing
+    /** What the pieces of one slab agree on is drawn from the slab's name. */
+    const toneSeed = housing && oneSlab(housing) ? housing.slab : seed
+    const own = !!housing && !(housing.family === 'zeile' || housing.family === 'reihe' || housing.family === 'blockrand') || b.pavilion || neutral || b.interior || b.isBuildingPart || mall || !!b.style?.store || !!b.style?.chinese || !!b.style?.masonry || !!b.style?.lane || !!stone || alpine || b.style?.stationHall || b.style?.decks
     const house = houseRoof({
       id: seed, use: b.style?.use, region, country, areaM2: Math.abs(ringAreaXY(ringM)), heightM: b.height.heightM, attached,
       holes: holes2d.length > 0, flatFabric: !!opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon),
     })
     const old = party && !neutral ? b.style?.masonry ? MASONRY_TYPOLOGY : b.style?.lane ? LANE_TYPOLOGY[b.style.lane.tone] : stone ? stoneTypology(region) : null : null
-    const typ = old ?? (party && alpine ? alpineTypology(b.id ?? '', b.style?.alpine) : party && !neutral && mall ? MALL_TYPOLOGY : party && !neutral && b.style?.stationHall && b.height.heightM <= STATION_MAX_M ? stationTypology(region) : party && !neutral && !b.pavilion
+    const typ = old ?? (housing ? housingTypology(housing) : null) ?? (party && alpine ? alpineTypology(b.id ?? '', b.style?.alpine) : party && !neutral && mall ? MALL_TYPOLOGY : party && !neutral && b.style?.stationHall && b.height.heightM <= STATION_MAX_M ? stationTypology(region) : party && !neutral && !b.pavilion
       // A tower is not its quarter's street building, whatever the quarter is.
       ? ((opts.genericFacades && b.height.heightM >= TOWER_MIN_M ? towerFacadeTypology(b.style?.use, b.height.heightM) : null)
         ?? (opts.genericFacades && !own ? houseTypology(house.family) : null)
@@ -629,8 +638,8 @@ function* buildingsGeometrySteps(
     // `building:material` is on 8.2% of the Lujiazui patch and lands on the
     // towers, where glass and mirror against concrete is most of what makes
     // that skyline read as itself.
-    const typRoof = typ ? pickTone(b.interior ? INTERIOR_ROOF_TONES : typ.roofTones, seed, 11) : null
-    const typWall = typ ? jitterTone(pickTone(typ.palette, seed, 12)!, seed)
+    const typRoof = typ ? pickTone(b.interior ? INTERIOR_ROOF_TONES : typ.roofTones, toneSeed, 11) : null
+    const typWall = typ ? jitterTone(pickTone(typ.palette, toneSeed, 12)!, toneSeed)
       : b.pavilion ? jitterTone(pickTone(PAVILION_WALL_TONES, seed, 12)!, seed) : null
     // The last word on every tone is the city's own palette (city-palette).
     const tagged = (hex: string) => { const c = hexToRgb(hex); return c && settleTagged(c) }
@@ -760,7 +769,7 @@ function* buildingsGeometrySteps(
         const south = region === 'mediterranean' && !alpine
         const mine = shared && lived && nearFacade && opts.detail === 'detailed' ? ringM.map((p, i) => shared(p, ringM[(i + 1) % ringM.length])) : null
         // A floor set back: storeys were counted, not measured, and a mapper leaves this one out.
-        const attic = mine && south && b.height.basis !== 'height' && b.height.heightM > 14 && b.height.heightM < 34 && variate(seed, 80) < 0.46
+        const attic = mine && south && !housing && b.height.basis !== 'height' && b.height.heightM > 14 && b.height.heightM < 34 && variate(seed, 80) < 0.46
           ? setBack(ringM, mine, 2.9) : null
         if (attic) {
           const s = new Soup()
@@ -768,6 +777,10 @@ function* buildingsGeometrySteps(
           const over = atticFloor(s, attic, mine!, deckM, w, lid)
           const ax = longestAxis(ring2d), mid = inscribed(attic.map((p) => [p.x, p.y] as const))
           if (mid.r > 1.9) { s.box(mid, ax, 1.6, 1.2, over, over + 2.3, w, lid); s.box(mid, ax, 1.75, 1.35, over + 2.3, over + 2.42, w, lid) }
+          pushSoup(s)
+        } else if (housing && !b.isBuildingPart && (housing.family === 'bloc-es' || housing.family === 'danchi' || housing.family === 'platte') || housing && b.isBuildingPart && b.height.heightM > 15) {
+          const s = new Soup()
+          housingRoof(s, housing!, ringM, housing!.doors.map(place), deckM, tinted(roofBase * 0.95, wallTint)[0], deck[0], nearFacade)
           pushSoup(s)
         } else if (opts.detail === 'detailed' && typ && !mall && !block && !sliced && !b.style?.masonry && !stone && b.height.heightM > 7 && holes2d.length === 0) {
           pushRoofBoxes(positions, normals, colors, metricRing, metresToNormalized, capZ, seed,
@@ -975,7 +988,8 @@ function* buildingsGeometrySteps(
       if (typ) {
         const run = runs![i]
         const lenM = run.lengthM, u1 = run.u0 + len / metresToNormalized
-        const plain = run.party || b.interior === true || lenM < 2.2
+        const side = housing ? housingSide(housing, { x: nx, y: ny }, lenM, !!opts.street && streetBefore(opts.street, (p0.x + p1.x) / 2 / m2n, (p0.y + p1.y) / 2 / m2n, nx, ny) < 26) : null
+        const plain = run.party || b.interior === true || lenM < 2.2 || side === 'gable'
         padFacade()
         const tone = tintedTriple([face, face, face], wallTint)
         const [n0, n1] = [run.n0, run.n1]
@@ -991,8 +1005,18 @@ function* buildingsGeometrySteps(
         // Kind, pattern and seed as kind + 8 · pattern + (n + 0.5) / 256: the shader reads them back as
         // integers, so interpolation cannot disturb them (see facade-shader).
         const stands = relief !== null && ri === 0 && !plain && bay > 0
-        const iron = stands && realBalconies({ balconies: balcony, lengthM: lenM, bayM: bay })
-        if (stands) {
+        const drawn = side ? side === 'living' && typ.balconyProbability > 0 : balcony
+        if (relief && side && !run.party && lenM >= 2.2) {
+          const a = local(p0), c = local(p1), ux = ex / len, uy = ey / len, wide = len / m2n
+          const entry = side === 'entry' ? housing!.doors.map(place).map((d) => ({ x: (d.x - a.x) * ux + (d.y - a.y) * uy, out: (d.x - a.x) * nx + (d.y - a.y) * ny })).filter((d) => d.x > 0 && d.x < wide && d.out > -1.5 && d.out < 7).map((d) => d.x) : []
+          const foot = side !== 'entry' ? 0 : (frame.groundZ((p0.x + p1.x) / 2 + nx * 1.2 * m2n, (p0.y + p1.y) / 2 + ny * 1.2 * m2n) - groundZ) / m2n
+          housingFront(relief, {
+            a, b: c, u0: run.u0, lengthM: lenM, bayM: bay, windowM: typ.windowWidthM, groundM: groundFloorM, storeyM: fittedStorey, topM: topAbove, wallTopM: topAbove - spareM,
+            style: rhythm, balconies: drawn, flatRoof: roofShape === 'flat', wall: wallTint ?? [0.6, 0.6, 0.6], seed, family: 'street', front: side === 'entry', footM: Math.max(0, Math.min(1.6, foot)),
+          }, housing!, side, entry)
+        }
+        const iron = side ? relief !== null && drawn : stands && realBalconies({ balconies: balcony, lengthM: lenM, bayM: bay })
+        if (stands && !side) {
           const a = local(p0), c = local(p1), mid = { x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 }, wn = { x: nx, y: ny }
           const faces2 = bodied || family === 'street' && house.family !== 'plain'
             ? !!front && front.n.x * nx + front.n.y * ny > 0.93 && Math.abs((mid.x - front.at.x) * front.n.x + (mid.y - front.at.y) * front.n.y) < 1.2
@@ -1004,12 +1028,12 @@ function* buildingsGeometrySteps(
             footM: faces2 && bodied ? Math.max(0, Math.min(1.6, (frame.groundZ(centroid.x + (mid.x + nx * 1.2) * m2n, centroid.y + (mid.y + ny * 1.2) * m2n) - groundZ) / m2n)) : 0,
           })
         }
-        const kindSeed = (iron ? (typ.alpine ? 7 : 6) : (typ.alpine ? 3 : 0) + (typ.curtain ? 2 : balcony ? 1 : 0)) + 8 * rhythm + (Math.floor(facadeSeed * 256) + 0.5) / 256
+        const kindSeed = (iron ? (typ.alpine ? 7 : 6) : (typ.alpine ? 3 : 0) + (typ.curtain ? 2 : drawn ? 1 : 0)) + 8 * rhythm + (Math.floor(facadeSeed * 256) + 0.5) / 256
         const along = [run.u0, u1, u1, run.u0, u1, run.u0]
         const zs = [baseZ, baseZ, wallTopZ, baseZ, wallTopZ, wallTopZ]
         for (let k = 0; k < 6; k++) {
           facA.push(along[k], (zs[k] - groundZ) / metresToNormalized, lenM, topAbove)
-          facB.push(groundFloorM, fittedStorey, bay, bodied ? -typ.windowWidthM : typ.windowWidthM)
+          facB.push(groundFloorM, fittedStorey, bay, bodied || housing ? -typ.windowWidthM : typ.windowWidthM)
           facC.push(shutter![0], shutter![1], shutter![2], kindSeed)
         }
         continue
@@ -1092,6 +1116,14 @@ function* buildingsGeometrySteps(
 
   if (count === 0) return null
   fillTops()
+  if (kit) for (const y of opts.yards ?? []) {
+    if (!y.point || !y.style.yard) continue
+    const { nx, ny } = latLonToNormalized(y.point.lat, y.point.lon), x = (nx - origin!.nx) / metresToNormalized, yy = (ny - origin!.ny) / metresToNormalized, away = Math.hypot(x, yy)
+    if (away > RELIEF_M) continue
+    kit.from(x, yy, frame.groundZ(nx, ny) / metresToNormalized)
+    const a = ((y.style.directionDeg ?? 0) * Math.PI) / 180
+    yardThing(kit, y.id, y.style.yard, { x: Math.sin(a), y: Math.cos(a) }, away < 170)
+  }
   yield
 
   // Rebased in float64, before the float32 cast, so a city-wide mesh keeps
