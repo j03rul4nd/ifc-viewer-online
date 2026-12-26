@@ -9,13 +9,19 @@ import type { ReadFile } from './read'
 import type { Signs } from '../../evidence/seats'
 import type { ClashRun, ClashSeat } from './types'
 
+/** Everything of a file that is given to a worker, or given back. */
+export const buffersOf = (l: readonly ReadFile[]): Transferable[] => l.flatMap((f) => [f, ...(f.voids ? [f.voids] : [])].flatMap((x) => [x.positions.buffer, x.offsets.buffer, x.origins.buffer] as Transferable[]))
+
 export function placedFile(f: ReadFile, p: Placing | undefined): ReadFile {
   if (!signOf(p)) return f
-  const t = (p!.turnDeg * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t), positions = f.positions, origins = f.origins.slice()
+  return { ...f, ...moved(f, p!), ...(f.voids ? { voids: { ...f.voids, ...moved(f.voids, p!) } } : {}), elements: f.elements.map((e) => (e.z === null ? e : { ...e, z: e.z + p!.dz })) }
+}
+function moved(f: Pick<ReadFile, 'positions' | 'origins'>, p: Placing): Pick<ReadFile, 'positions' | 'origins'> {
+  const t = (p.turnDeg * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t), positions = f.positions, origins = f.origins.slice()
   // Each element around its own origin, that is far from zero in a big project: turning it all at once would lose the millimetres.
-  if (p!.turnDeg) for (let i = 0; i < positions.length; i += 3) { const x = positions[i], z = positions[i + 2]; positions[i] = x * c + z * s; positions[i + 2] = -x * s + z * c }
-  for (let i = 0; i < origins.length; i += 3) { const [x, y] = placed(p!, origins[i], -origins[i + 2]); origins[i] = x; origins[i + 1] += p!.dz; origins[i + 2] = -y }
-  return { ...f, positions, origins, elements: f.elements.map((e) => (e.z === null ? e : { ...e, z: e.z + p!.dz })) }
+  if (p.turnDeg) for (let i = 0; i < positions.length; i += 3) { const x = positions[i], z = positions[i + 2]; positions[i] = x * c + z * s; positions[i + 2] = -x * s + z * c }
+  for (let i = 0; i < origins.length; i += 3) { const [x, y] = placed(p, origins[i], -origins[i + 2]); origins[i] = x; origins[i + 1] += p.dz; origins[i + 2] = -y }
+  return { positions, origins }
 }
 
 type Seated = Pick<ClashRun, 'sides' | 'seats'>

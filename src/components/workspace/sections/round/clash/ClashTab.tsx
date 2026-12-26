@@ -53,7 +53,7 @@ export function useFiles(run: ClashRun | null | undefined, project: Project): Re
 
 export function Progress({ job, onStop }: { job: Job; onStop: () => void }) {
   const c = useC(), r = useR(), pct = job.step === 'group' ? 100 : job.pct
-  const says = job.state === 'waiting' ? c('Waiting for the other work to finish') : job.step === 'read' ? c('Reading {{name}}', { name: job.name ?? '' }) : job.step === 'cross' ? c('Crossing the models') : job.step === 'affected' ? c('Seeing who is affected') : c('Grouping the clashes')
+  const says = job.state === 'waiting' ? c('Waiting for the other work to finish') : job.step === 'read' ? c('Reading {{name}}', { name: job.name ?? '' }) : job.step === 'cross' ? c('Crossing the models') : job.step === 'holes' ? c('Looking for the holes of what goes through') : job.step === 'affected' ? c('Seeing who is affected') : c('Grouping the clashes')
   return (
     <div data-testid="clash-progress">
       <div className="flex items-center gap-3">
