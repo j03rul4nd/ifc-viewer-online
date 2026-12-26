@@ -52,6 +52,7 @@ import { assembleMultipolygon, closableOuter } from './multipolygon'
 import { passageOpenings } from './building-passages'
 import { rampartQueryParts, readRamparts, type Rampart } from './city-wall-tags'
 import { isMoat } from './moat-level'
+import { roundRings } from './ring-round'
 import { markBuildingKinds } from './building-kinds'
 import { markStores, type StoreStyle } from './mall-kinds'
 import { markSacred } from './japanese-precincts'
@@ -2542,6 +2543,8 @@ export function parseOsmFeatures(
     })
   }
 
+  const circling = out.filter((f) => f.kind === 'road' && f.style.roundabout && f.ring && f.widthM)
+  for (const [i, line] of roundRings(circling.map((f) => f.ring!))) circling[i].ring = line
   out.push(...stitchWaterNetwork(out, structures))
   // The sea and the stitched network are assembled from mapped geometry.
   stampDerived(out, stampFrom, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
