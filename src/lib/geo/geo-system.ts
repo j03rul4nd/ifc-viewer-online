@@ -58,11 +58,13 @@ import type { InteriorSetting } from '../scene-doc/scene-interior'
 import type { RoomSource } from './room-light'
 import { buildInfraLayerSliced, damGround, infraGround, wallGround } from './infra-layer'
 import { buildWallLayerSliced } from './wall-mesh'
-import { buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
+import { buildFurnitureLayerSliced, buildPlacedSignalLayerSliced, localFrame } from './street-furniture'
 import { buildEntranceLayerSliced } from './metro-entrance-mesh'
 import { buildYardLayerSliced } from './station-yard'
 import { buildRaisedStationsSliced } from './elevated-station'
 import { buildParkingEntrancesSliced } from './parking-entrance-mesh'
+import { buildShopFrontsSliced } from './shop-front-mesh'
+import { wallOpenings, type WallOpening } from './wall-openings'
 import { buildBusStopsSliced } from './bus-stop-mesh'
 import { buildStandingBuses } from './bus-standing'
 import { buildMarinaBoatLayer, buildLakeBoatLayer } from './marina-boats'
@@ -329,6 +331,8 @@ interface ScenePrelude {
   inBarcelona: boolean
   /** The vertical field is solved lazily, before the first layer that reads it. */
   verticalSolved: boolean
+  /** What the walls were cut for when the buildings went up (wall-openings). */
+  opened?: ReadonlyMap<string, WallOpening> | null
 }
 
 /** What one layer job produced, before it is admitted to the scene. */
@@ -3942,8 +3946,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         // right answer when the surroundings are only there for orientation.
         // Showcase is detailed plus authored props, so it is lit too.
         const litFacades = contextDetail !== 'simple'
+        const local = litFacades ? localFrame({ ...opts, vertical: null, excludeAt: s.exclusion }) : null
         const built = await buildBuildingsGeometrySliced(footprints, {
-          ...opts, detail: contextDetail, lit: litFacades, contextTone, localOrigin: true,
+          ...opts, openings: local && wallOpenings(features, local.toLocal, local.groundM, { x: 0, y: 0 }).filter((o) => !local.excluded(o.at)), detail: contextDetail, lit: litFacades, contextTone, localOrigin: true,
           typologyAt: s.inBarcelona ? barcelonaFacadeAt : null,
           // Everywhere else — and in Barcelona outside the mapped barris —
           // the procedural facade by use, height and region.
@@ -3953,6 +3958,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           relief: litFacades && deviceTier() !== 'low',
         }, { alive })
         if (built === undefined) return undefined
+        // The garages and shops of the furniture layer stand in the holes that were cut.
+        s.opened = built?.opened ?? null
         const objects: THREE.Object3D[] = []
         let mesh: THREE.Mesh | undefined
         if (built) {
@@ -4098,14 +4105,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         if (yard === undefined) return undefined
         // The barriers, signs and garage doors of car parks (parking-access). They
         // stand at openings of the ground: only the model keeps them off.
-        const parks = await buildParkingEntrancesSliced(features, { ...streetOpts, excludeAt: s.exclusion }, { alive })
+        const parks = await buildParkingEntrancesSliced(features, { ...streetOpts, excludeAt: s.exclusion, opened: s.opened }, { alive })
         if (parks === undefined) return undefined
+        // The fronts of the mapped shops, in the walls cut for them (shop-fronts).
+        const shops = await buildShopFrontsSliced(features, { ...streetOpts, excludeAt: s.exclusion, opened: s.opened }, { alive })
+        if (shops === undefined) return undefined
         // Bus stops and the platforms of bus terminals (bus-stops).
         const buses = await buildBusStopsSliced(features, streetOpts, { alive })
         if (buses === undefined) return undefined
         const infra = await buildInfraLayerSliced(features, { ...opts, excludeAt: s.exclusion }, { alive })
         if (infra === undefined) return undefined
-        return { objects: [...[built, access, yard, parks, buses].flatMap((b) => (b ? [b.object] : [])), ...infra] }
+        return { objects: [...[built, access, yard, parks, shops, buses].flatMap((b) => (b ? [b.object] : [])), ...infra] }
       }
       case 'barrier': {
         const built = await buildWallLayerSliced(features, streetOpts, { alive })

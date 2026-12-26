@@ -90,6 +90,8 @@ const insideArea = (a: AreaShape, x: number, y: number): boolean => insideRing(x
 function worthPicking(f: OsmFeature): boolean {
   if (f.kind === 'green' || f.kind === 'sand' || f.kind === 'rock') return !!f.name || !!f.style.sport
   if (f.waterJoin) return !!f.waterJoin.structure
+  // The front of a shop is part of its building: that is what one presses.
+  if (f.style.furniture === 'shop_front') return false
   return !!f.ring?.length || (!!f.point && f.kind !== 'road')
 }
 
