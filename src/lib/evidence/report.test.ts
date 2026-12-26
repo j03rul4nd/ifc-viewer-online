@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { outagesOf, type Connector, type Joined } from './connectors'
-import { bothTexts, byPlace, isNight, nightOf, offOf, outOn, signedBy, writtenOf, wroteAfter, type ShownPhoto } from './report'
+import { bothTexts, byPlace, isNight, nightOf, offOf, outOn, signedBy, writtenOf, newAfter, wroteAfter, type ShownPhoto } from './report'
 import type { Row } from './rows'
 
 const p = (id: string, level: string | null, place: string | null = null): ShownPhoto => ({ id, at: null, note: '', level, place, placed: false })
@@ -75,6 +75,12 @@ describe('who signs the report', () => {
     const after = (...said: object[]): string[] => wroteAfter([row('a', line('0', '', { photo: 'a' }), ...said)], new Set(['a']))
     expect(after(line('1', 'Salma', { text: 'x' }), line('2', 'Salma', { sign: 'Salma' }), line('3', 'Rashid', { text: 'x y' }), line('4', 'Salma', { text: 'x y z' }))).toEqual(['Rashid'])
     expect(after(line('1', 'Rashid', { text: 'x' }), line('2', 'Salma', { sign: 'Salma' }))).toEqual([]); expect(after(line('1', 'Rashid', { text: 'x' }))).toEqual([])
+  })
+  it('and which sentences are the new ones', () => {
+    const after = (...said: object[]): string[] => newAfter([row('a', line('0', '', { photo: 'a' }), ...said)], new Set(['a']))
+    expect(after(line('1', 'Salma', { text: 'Sealed. Cable left.' }), line('2', 'Salma', { sign: 'Salma' }), line('3', 'Rubén', { text: 'Sealed. Cable left.\nThe pump is broken. Call Ana', after: ['1'] }))).toEqual(['The pump is broken.', 'Call Ana'])
+    expect(after(line('1', 'Salma', { text: 'Sealed.' }), line('2', 'Salma', { sign: 'Salma' }))).toEqual([]); expect(after(line('1', 'Salma', { text: 'Sealed.' }))).toEqual([])
+    expect(after(line('1', 'Salma', { text: 'Sealed. Cable left.' }), line('2', 'Salma', { sign: 'Salma' }), line('3', 'Rubén', { text: 'Sealed.', after: ['1'] }))).toEqual([])
   })
   it('the ones who wrote it, and nobody else: not who takes a photo off, not who opens it', () => {
     expect(of(line('1', 'Salma R.', { text: 'Sealed' }))).toBe('Salma R.'); expect(of()).toBe('')

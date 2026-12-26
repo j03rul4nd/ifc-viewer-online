@@ -59,6 +59,14 @@ export function wroteAfter(rows: readonly Row[], ids: ReadonlySet<string>): stri
   const all = visitsIn(rows, ids).flatMap((r) => r.said.filter((s) => !s.undone)).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)), k = all.reduce((a, s, i) => (s.set.sign?.trim() ? i : a), -1), who = k < 0 ? '' : all[k].set.sign!.trim()
   return k < 0 ? [] : [...new Set(all.slice(k + 1).flatMap((s) => (s.set.text !== undefined && s.by.trim() && s.by.trim() !== who ? [s.by.trim()] : [])))]
 }
+/** The sentences that are there now and were not when it was signed: who signs sees which ones are not theirs. */
+export function newAfter(rows: readonly Row[], ids: ReadonlySet<string>): string[] {
+  const mine = visitsIn(rows, ids), sign = mine.flatMap((r) => r.said.filter((s) => !s.undone && s.set.sign?.trim())).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)).pop()
+  if (!sign) return []
+  const cut = (x: string): string[] => x.split(/(?<=[.!?])\s+|(?<=[。！？])|\n+/).map((l) => l.trim()).filter(Boolean)
+  const then = new Set(cut(writtenOf(mine.map((r) => ({ ...r, said: r.said.filter((s) => s.at <= sign.at) })), ids).text))
+  return cut(writtenOf(rows, ids).text).filter((l) => !then.has(l))
+}
 /** What they have in common goes once, up to the end of a sentence; the rest, one after another. */
 export function bothTexts(texts: readonly string[]): string {
   const l = [...new Set(texts.map((x) => x.trimEnd()).filter((x) => x.trim()))]; if (l.length < 2) return l.length && texts.length === 1 ? texts[0] : l[0] ?? ''
