@@ -165,7 +165,7 @@ describe('the park as built', () => {
     const p = (built.getObjectByName('osm-ride-steel') as THREE.Mesh).geometry.getAttribute('position')
     let low = Infinity
     for (let i = 0; i < p.count; i++) if (p.getX(i) > 279 && p.getY(i) < 20) low = Math.min(low, p.getZ(i))
-    expect(low).toBeGreaterThan(0.8); expect(low).toBeLessThan(1)
+    expect(low).toBeGreaterThan(0.85); expect(low).toBeLessThan(1.1)
   })
   it('goes over the railway it crosses, and stands beside it', () => {
     const rail = way([{ x: 60, y: -150 }, { x: 60, y: 150 }], { railway: 'narrow_gauge' }), p = layer([way(ring, { roller_coaster: 'track' }), rail])!.getObjectByName('osm-ride-steel') as THREE.Mesh, pos = p.geometry.getAttribute('position')

@@ -120,7 +120,7 @@ export function* rideSteps(features: ReadonlyArray<OsmFeature>, opts: StreetFurn
     for (const s of own) { let z = Math.abs(s.line.fallM - H) < H * 0.3 ? H : Math.min(H, s.line.fallM); z = t.floors.find((f) => Math.abs(f - z) < 1.8) ?? z; if (!t.floors.includes(z)) t.floors.push(z); s.line.fallM = z }
   }
   for (const s of planned) {
-    const e = s.line.plan.pts[s.line.plan.pts.length - 1], basin = pool(e.x, e.y), zEnd = basin?.wet ? basin.z + 0.05 : gz(e.x, e.y) + 0.12, g = s.tower ? gz(s.tower.b.o.x + (s.tower.b.ux * s.tower.b.lengthM - s.tower.b.uy * s.tower.b.widthM) / 2, s.tower.b.o.y + (s.tower.b.uy * s.tower.b.lengthM + s.tower.b.ux * s.tower.b.widthM) / 2) : gz(s.start.x, s.start.y)
+    const e = s.line.plan.pts[s.line.plan.pts.length - 1], basin = pool(e.x, e.y), zEnd = basin?.wet ? basin.z + 0.14 : gz(e.x, e.y) + 0.12, g = s.tower ? gz(s.tower.b.o.x + (s.tower.b.ux * s.tower.b.lengthM - s.tower.b.uy * s.tower.b.widthM) / 2, s.tower.b.o.y + (s.tower.b.uy * s.tower.b.lengthM + s.tower.b.ux * s.tower.b.widthM) / 2) : gz(s.start.x, s.start.y)
     // One that starts on a hillside needs no tower for as much of its fall as the hill gives.
     const zStart = s.tower ? g + s.line.fallM + 0.06 : Math.max(g + 0.4, zEnd + s.line.fallM)
     if (!Number.isFinite(zStart) || zStart - zEnd < 0.6) continue
