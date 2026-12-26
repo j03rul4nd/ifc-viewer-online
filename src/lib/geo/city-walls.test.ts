@@ -45,8 +45,11 @@ describe('which elements are town walls', () => {
     const L: Array<[number, number]> = [[0, 0], [80, 0], [80, 70], [160, 74]]
     const towers = (more: unknown[]) => readRamparts([way(1, { barrier: 'city_wall', name: 'Muralla', height: '8' }, L), ...more]).features.filter((f) => f.style.rampart!.part === 'tower')
     const two = towers([])
+    expect(parseOsmFeatures({ elements: [way(1, { barrier: 'city_wall' }, L)] }).filter((f) => f.style.rampart)).toHaveLength(3)
     expect(two).toHaveLength(2)
     expect(two.every((f) => f.style.rampart!.widthEstimated && f.style.rampart!.heightM === undefined && f.name === undefined)).toBe(true)
+    // A closed one, at its first corner too.
+    expect(readRamparts([way(1, { barrier: 'city_wall' }, box(0, 0, 90, 80))]).features).toHaveLength(5)
     // Mapped, in a house or on a street: none of ours.
     expect(towers([way(2, { building: 'tower', 'tower:type': 'defensive' }, box(76, -4, 84, 4))]).filter((f) => f.style.rampart!.widthEstimated)).toHaveLength(1)
     expect(towers([way(2, { building: 'yes' }, box(79, 71, 95, 90))])).toHaveLength(1)

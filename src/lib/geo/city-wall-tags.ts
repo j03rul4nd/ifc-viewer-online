@@ -303,7 +303,12 @@ export function readRamparts(elements: ReadonlyArray<unknown>): Ramparts {
   const turrets = new Set<string>()
   if (drawn.length) {
     const near = (p: P, d: number): boolean => pieces.some((w) => w.r.part !== 'curtain' && p.x > w.x0 - d && p.x < w.x1 + d && p.y > w.y0 - d && p.y < w.y1 + d)
-    const spots = drawn.flatMap((l) => bendTowers(l.line, l.half, l.school).map((b) => ({ ...b, l }))).filter((b) => !near(b.at, 9))
+    const spots = drawn.flatMap((l) => {
+      const own = bendTowers(l.line, l.half, l.school), n = l.line.length, z = l.line[n - 1]
+      // Where a circuit begins and ends it has a corner too.
+      if (n > 3 && Math.hypot(z.x - l.line[0].x, z.y - l.line[0].y) < 0.2) for (const b of bendTowers([l.line[n - 2], l.line[0], l.line[1]], l.half, l.school)) if (own.every((o) => Math.hypot(o.at.x - b.at.x, o.at.y - b.at.y) > APART_M)) own.push(b)
+      return own.map((b) => ({ ...b, l }))
+    }).filter((b) => !near(b.at, 9))
     const housed = new Set<object>()
     if (spots.length) for (const el of all) if (el.type === 'way' && el.tags?.['building'] && !taken.has(`way:${el.id}`)) {
       const r = good(el.geometry).map(m)

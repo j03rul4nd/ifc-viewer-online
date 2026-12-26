@@ -2163,7 +2163,8 @@ export function parseOsmFeatures(
 
     if (isRampart(el)) {
       const wall = walls.get(`${el.type === 'way' ? 'w' : 'r'}${el.id}`)
-      if (wall) out.push(wall)
+      // With the towers it has at its corners, which are nobody's element.
+      if (wall) out.push(wall, ...ramparts.features.filter((f) => f.id.startsWith(`${wall.id}:`)))
       else drop(el, 'accept', 'part-of-a-city-wall')
       continue
     }
