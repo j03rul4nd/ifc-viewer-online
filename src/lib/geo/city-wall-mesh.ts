@@ -95,7 +95,7 @@ function drawSolid(s: WallSolid, out: Out): void {
       if (plinth) {
         const a = off(line, i, wide), b = off(line, i + 1, wide), k: V3 = [e.nx * 0.55, e.ny * 0.55, 0.83]
         wall(a, b, e.footM - FOOT_M, q.footM - FOOT_M, e.footM + high, q.footM + high, mul(M.face, 0.92))
-        wall(a, b, e.footM + high, q.footM + high, e.footM + high + wide * 0.9, q.footM + high + wide * 0.9, mul(M.face, 1.06), WALL.plain, e, q, [k, k])
+        wall(a, b, e.footM + high, q.footM + high, e.footM + high + wide * 0.9, q.footM + high + wide * 0.9, mul(M.face, 0.88), WALL.plain, e, q, [k, k])
         wall(e, q, e.footM + high, q.footM + high, za, zb, M.face)
       } else wall(e, q, e.footM - FOOT_M, q.footM - FOOT_M, za, zb, M.face)
       if (bare) continue
