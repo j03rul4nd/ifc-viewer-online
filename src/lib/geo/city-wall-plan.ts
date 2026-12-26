@@ -273,7 +273,7 @@ export function* planWalls(input: PlanInput): Generator<undefined, WallPlan, voi
       solids.push(solid)
       // ── Towers drawn as part of the outline ──
       if (piece.part === 'curtain' && !ruined && lines[0].length > 24) {
-        for (const t of bulges(lines[0], usualThick)) solids.push(towerOf(solid, t, S))
+        for (const t of bulges(lines[0], usualThick)) solids.push(towerOf(solid, t, S, usualThick))
       }
     }
   }
@@ -367,13 +367,15 @@ export function bulges(line: ReadonlyArray<Edge>, usual: number): Array<{ from: 
   return out
 }
 
-function towerOf(of: WallSolid, t: { from: number; to: number }, S: School): WallSolid {
+function towerOf(of: WallSolid, t: { from: number; to: number }, S: School, usual: number): WallSolid {
   const line = of.outer, n = line.length, run: Edge[] = []
   for (let i = t.from; ; i = (i + 1) % n) { run.push(line[i]); if (i === t.to) break }
   const a = run[0], b = run[run.length - 1], before = line[(t.from + n - 2) % n], after = line[(t.to + 1) % n]
-  const back = Math.min(8, before.thickM, after.thickM)
+  const back = Math.min(8, before.thickM, after.thickM, usual * 1.2)
   // Closed over the walk to the inner face of the curtain.
-  const ring: P[] = [...run.map((e) => ({ x: e.x, y: e.y })), { x: b.x - after.nx * back, y: b.y - after.ny * back }, { x: a.x - before.nx * back, y: a.y - before.ny * back }]
+  // Square to its own opening: the sides next to it may already belong to the next tower or a gate.
+  const c = unit(a, b), i = { x: -c.y, y: c.x }
+  const ring: P[] = [...run.map((e) => ({ x: e.x, y: e.y })), { x: b.x + i.x * back, y: b.y + i.y * back }, { x: a.x + i.x * back, y: a.y + i.y * back }]
   const crown = S.breastM + S.merlonM, base = run.reduce((s, e) => s + e.walkM, 0) / run.length
   const walk = base + (of.heightM - crown) * (S.tower - 1)
   const top = outline(ring, [ring], STEP_M)

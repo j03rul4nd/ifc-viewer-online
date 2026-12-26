@@ -117,7 +117,9 @@ function drawSolid(s: WallSolid, out: Out): void {
     crown(line, s, S, M, out)
   }
   // ── The walk ──
-  const flat = lines.map((l) => l.map((e) => new THREE.Vector2(e.x, e.y))), all = lines.flat()
+  // Behind its breastwork by a hand: the triangulation joins points in a line past each other, and the edge came out through the face.
+  const behind = bare || s.roof ? 0 : -0.12
+  const flat = lines.map((l) => l.map((e, i) => { const p = behind ? off(l, i, behind) : e; return new THREE.Vector2(p.x, p.y) })), all = lines.flatMap((l, k) => l.map((e, i) => ({ x: flat[k][i].x, y: flat[k][i].y, walkM: e.walkM })))
   for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(flat[0], flat.slice(1))) {
     const v = [all[a], all[b], all[c]].map((e): V3 => [e.x, e.y, e.walkM + (ragged ? 0 : 0.01)])
     const turn = (v[1][0] - v[0][0]) * (v[2][1] - v[0][1]) - (v[1][1] - v[0][1]) * (v[2][0] - v[0][0]), q = turn > 0 ? v[1] : v[2], w = turn > 0 ? v[2] : v[1]
