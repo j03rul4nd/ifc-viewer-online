@@ -7,7 +7,7 @@ import { byClass, contentsOf, type HeldModel, type Holding, type Thing } from '.
 import type { LevelFloor } from '../../../../lib/evidence/levels'
 import type { Place } from '../../../../lib/evidence/rooms'
 import type { ModelSnapshot } from '../../../../lib/compare/types'
-import { csvCell } from '../../../../lib/meeting/minutes'
+import { tableForExcel } from '../../../../lib/evidence/excel'
 import { streamOf, type Project } from '../../../../lib/workspace/projects/model'
 import { isOpen } from '../../../../lib/workspace/issues/model'
 import { Quiet } from '../../ui'
@@ -59,7 +59,7 @@ export default function RoomHolds({ project, place, floor, floors, models, lang 
   const where = (x: Thing): string => (x.pass ? t('only goes through') : x.edge ? t('on its edge') : t('inside'))
   const save = (): void => {
     const rows = [[t('Model'), t('What it is'), 'IFC', t('Name'), 'GlobalId', t('Where'), t('Level that its file says')], ...held.flatMap((h) => byClass(h.things).flatMap((c) => c.list.map((x) => [name(h.d), classText(lang, x.c, 'label'), x.c, x.n, x.g, where(x), x.says ?? ''])))]
-    saveBlob(`${[place.code, place.name].filter(Boolean).join(' ').replace(/[\\/:*?"<>|]+/g, '-') || 'room'}.csv`, new Blob([`\uFEFF${rows.map((l) => l.map(csvCell).join(',')).join('\r\n')}\r\n`], { type: 'text/csv;charset=utf-8' }))
+    saveBlob(`${[place.code, place.name].filter(Boolean).join(' ').replace(/[\\/:*?"<>|]+/g, '-') || 'room'}.csv`, tableForExcel(rows, lang))
   }
   return box(<>
     {!things.length && !old.length && say(t('Nothing of these models has its middle here.'))}

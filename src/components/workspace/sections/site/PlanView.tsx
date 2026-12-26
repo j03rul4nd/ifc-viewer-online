@@ -57,7 +57,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   onWalk?: (path: PlanPoint[]) => void
   /** Rooms and zones, and the one that is asked for. */ places?: readonly Place[]; room?: string | null; onRoom?: (id: string) => void
   /** The walk that is open. */ track?: Track | null
-  /** Roads and tracks with their numbers, and the one that is written. */ axes?: readonly AxisDrawn[]; axis?: string | null; /** Any press that asks for something. */ onPress?: (p: PlanPoint) => void; /** The place that was pressed or asked for. */ pin?: PlanPoint | null; /** The plan goes there: a new one each time. */ go?: PlanPoint | null
+  /** Roads and tracks with their numbers, and the one that is written. */ axes?: readonly AxisDrawn[]; axis?: string | null; /** Any press that asks for something. */ onPress?: (p: PlanPoint) => void; /** The place that was pressed or asked for. */ pin?: PlanPoint | null; /** The plan goes there: a new one each time. */ go?: (PlanPoint & { /** Metres that are seen from side to side. */ wide?: number }) | null
   /** What joins this floor with others, and the one that is asked for. */ joins?: readonly JoinMark[]; join?: string | null; onJoin?: (id: string) => void
   sheets?: readonly Sheet[]; /** Two sheets, one on each side of a line: `at` goes from 0, the left, to 1. */ split?: { left: Sheet | null; right: Sheet | null; at: number } | null; /** Data with a place of its own. */ lands?: readonly LandOn[]; pick?: Pick | null; /** What else can go over the plan: goes under the grounds. */ over?: React.ReactNode; /** There is something over it. */ full?: boolean; /** What is on the screen now, for whoever wants to print it. */ seen?: React.MutableRefObject<Seen | null>; /** Of something that has no metres: no scale. */ bare?: boolean
   /** Where the project is in the world, and what goes under it. */ frame?: Frame | null; base?: SiteMap['base']; onBase?: (b: SiteMap['base']) => void; /** Grounds of the person. */ own?: readonly OwnGround[]; onOwn?: (g: OwnGround) => Promise<boolean>; onOwnGone?: (g: OwnGround) => void
@@ -84,7 +84,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   useEffect(() => { setDraft(null); setWay([]); setPen(null); if (placing || walking) box.current?.focus({ preventScroll: true }) }, [placing, walking, plan])
 
   const went = useRef<PlanPoint | null>(null)
-  useEffect(() => { if (!go || !size.w || went.current === go) return; went.current = go; setView((o) => ({ cx: go.x, cy: go.y, k: Math.max(o?.k ?? 0, size.w / GO_M) })) }, [go, size])
+  useEffect(() => { if (!go || !size.w || went.current === go) return; went.current = go; setView((o) => ({ cx: go.x, cy: go.y, k: Math.max(o?.k ?? 0, size.w / (go.wide ?? GO_M)) })) }, [go, size])
 
   const busy = placing || walking || !!pick, dark = useSceneTheme() === 'dark', source = useMemo(() => { return base && frame ? sourceOf(base.id, own, dark) : null }, [base, own, frame, dark]), [ground, setGround] = useState<GroundState>('coming') // eslint-disable-line react-hooks/exhaustive-deps
   const middle = useMemo(() => { const b = buildingOf(plan); return b ? { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 } : { x: 0, y: 0 } }, [plan]), bar = v && scaleBar(v.k)

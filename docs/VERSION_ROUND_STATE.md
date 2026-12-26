@@ -1,5 +1,40 @@
 # La Ronda: working state
 
+## NEWEST ORDERS (Joel, 25 Dec, 22:05 to 22:25). They go first, then the promises of the price below
+1. **Rule templates much better.** Joel: "que puedas integrar reglas que realmente sean útiles o que consuman de reglas subidas por páginas del gobierno o instituciones, que puedan pillar las reglas de licitaciones o tener plantillas muy cercanas a las que piden en licitaciones… también aplica para BCF e IDS". Two agents look for what is published, with its licence: `ronda-avances/reglas-oficiales/{sur,norte}`. Then: a catalogue of official rules (each with its source, version and licence), templates close to real tenders, bring your own from an address or an Excel, and rules for BCF. Only an open licence is copied; the rest is linked. Never say that a template makes somebody win or comply.
+2. **Comparing much easier.** Whoever is looking at their IFC compares it with one version, or with several, without losing their settings: they drop the other file, choose one that is already in their workspace, or ask a colleague of the team to upload a version.
+3. **Previews and covers, made by themselves.** Of projects, files, versions, elements and of what each feature does: cinematic pictures and short clips, with a good camera, and with the person's own model where it can be. A clip first, a picture where a clip is not possible.
+4. **Orders of 25 Dec, about 23:15** (the words and the split: `ronda-avances/encargos/ENCARGO-25-DIC-NOCHE.md`), after closing 1 to 3 and before the rest of the queue: F the "Open IFC" button of the site also offers, to who has signed in, the models of the workspace, their version and their scenes; G scenes kept as templates (map, layers, what is seen, camera, inside another place such as a station platform, moving assets), one press away; I clean pages, one main thing on each, less text, better written; H help in its place (what it is, how to set it, what value is expected); J the person fields propose who usually takes that kind of task, and say why.
+   Also, about 23:20: K team work with what GitHub already solved, in the words of a building site (a version that arrives has a description, a kind, draft / ready / accepted / returned / closed, a reviewer, threads that are resolved, the issues it fixes; issues in a list, a board or a Gantt); L a manager who knows nothing of BIM understands it in two minutes (new examiner: Carmen). Order: I with L, then K, J inside K, H; F and G in parallel.
+
+**Done on 25 Dec, 22:30: the nine fixes are in main** (`7c29e15b6`, PR #1059). Not published: that is asked apart. Next in the branches: bring that main in, from the lowest up, and use `defaultUnresolvedAxes` in `round-clash.worker.ts` and `evidence-plan.worker.ts`.
+
+**Where the new work is**
+| Branch | Worktree | State |
+|---|---|---|
+| `feat/promises` (on `-9`, not pushed) | `-promesas`, 3497 and 3499 (second person) | P1 upload link, P2 people and shared projects, P5 client page: done and seen on screen. Types clean |
+| `feat/promises` of ifc-cloud-api (private, not pushed) | `ifc-cloud-api-promesas`, 8791; Postgres 54330, storage 8334 | Its server |
+| `feat/iphone-photos` (on `-9`, not pushed) | `-iphone` | HEIC photos. Read by me, types clean; its tests are being repeated in parts |
+
+## ORDER OF 25 DEC, ABOUT 20:00
+Joel's words: "haz todas estas cosas subir por un enlace, invitar a 5 personas, historial en línea, 150 archivos pesados al mes, páginas de cliente…) quiero cumplir con estas cosas hazlas tambien anotalas en la lista de cosas para hacer".
+
+**Build what the price page promises for the 149 euros.** It is a yes to build them. It is not a yes to publish, migrate the real database, deploy the server, take payments, send mail or spend: each of those still waits for Joel.
+
+| # | Promise | State |
+|---|---|---|
+| P1 | One link per project where subcontractors upload, and each file is checked before it arrives | Works from end to end on this computer. Left: big files, cut network, other languages on screen |
+| P2 | Five people of the company, invited with a role, on the same projects | Works. Left to see: taking somebody out, the role of only looking |
+| P3 | The history of each delivery kept online, with the fingerprint of the file | Comes with P1 and P2. The list of deliveries stops at 500 |
+| P4 | 150 heavy files a month (the server says 100 today, and `cf-jobs` does not know the plan) | Next: `cf-jobs` has to know the company and count the month |
+| P5 | A page for each client, with the company's logo and colours, that the client can open | Works: publish, link, password, how many times it was opened, withdraw |
+| P6 | The rest that is promised and is not there: requirements checked on every file that arrives, storage online, the reason and the fix going back with a rejection, a password on the client's link | Next |
+
+**What was found (25 Dec, 20:12, read from the code; the full report is `ronda-avances/examenes/promesas-que-falta.md`)** and the order: P1 (the chain works on this computer; missing: the project's IDS is never checked, the reason of a rejection does not go back, one link per project and not per supplier, the company cannot download the file, a sentence that promises a mail nobody sends) -> P3 for what arrives by the link -> P5 (publish a snapshot of the page and open it) -> P2 invitations, then shared projects (table of rows with a revision, `join3` field by field, never the IFC) -> P4 (`cf-jobs` asks the API for the company's plan and counts 150 a month; `PRO_IFC_MAX_MB` stays at 150; `DAILY_JOB_CAP` 30 is for everybody together and must go up; the chat "Menu y login" gave all of this to us).
+**Roles stay in our own database, not in Clerk**: its own roles cost 100 dollars a month; with admin and member only it is free up to 100 companies of 20 people.
+
+Joel's decisions about price, trials and servers are kept out of this public file: `ronda-avances/ESTADO-COMPLETO.md`, on Joel's computer.
+
 ## TONIGHT (Joel, 24 Dec, about 22:20, before going to sleep). It rules over what is below
 Joel's words, in short: go on alone all night, as last night; keep improving the workspace until its features are mature and polished; close the ones that can be closed; the goal is that companies pay the 149 euros (per company, all its projects).
 
@@ -11,22 +46,29 @@ What it changes (decided by me, with the reason): **closing and polishing goes b
 
 The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
 
-## WHERE IT IS (25 Dec, 18:10)
-main `91bde2c94` (PR #1052, Niseko, Shanghai and the map freeze) was brought into every branch from the lowest up. **The top is `feat/site-evidence-8`, and this file is newest there.** **Look for a later main before anything is merged.** One type check or build at a time on the whole computer, through `/tmp/ifc-tsc.lock`.
+## WHERE IT IS (25 Dec, 19:15)
+main `91bde2c94` (PR #1052, Niseko, Shanghai and the map freeze) was brought into every branch from the lowest up. **The top is `feat/site-evidence-9`, and this file is newest there.** **Look for a later main before anything is merged.** One type check or build at a time on the whole computer, through `/tmp/ifc-tsc.lock`.
 
 | Branch (draft PR) | Worktree | State |
 |---|---|---|
 | `feat/version-round` (#999) | `-ronda` | Batch 2, closed |
 | `feat/site-evidence` (#1021), `-2` (#1029) | none | OBRA-1 and OBRA-2, closed without passing |
-| `feat/site-evidence-3` (#1030) | `-ronda-obra` | Steps 1 to 4. Seventh exam (`walk7`): **2**,4,3,3,3,3,3. All its faults fixed (`ronda-avances/examenes/pasos-2-a-4-septimo.md`). **The eighth is due** (`walk8`) |
-| `feat/site-evidence-4` (#1034) | `-ronda-lugares` | Step 5, the station. Eighth exam (`salma8`): **2,3**,3,3,4,3,3. Its serious faults fixed (`paso-5-estacion-octavo.md`). **The ninth is due** (`salma9`) |
+| `feat/site-evidence-3` (#1030) | `-ronda-obra` | Steps 1 to 4. Seventh exam (`walk7`): **2**,4,3,3,3,3,3. All its faults fixed (`ronda-avances/examenes/pasos-2-a-4-septimo.md`). **The eighth is being done** (`walk8`) |
+| `feat/site-evidence-4` (#1034) | `-ronda-lugares` | Step 5, the station. Ninth exam (`salma9`): **2,4**,3,3,4,2,3. Its faults fixed in `-8` (`paso-5-estacion-noveno.md`). **The tenth is due** |
 | `feat/site-evidence-5` (#1036) | `-ronda-mapa` | Pass a project whole, Team, account pages |
 | `feat/workspace-door` (#1039) | `-ronda-puerta` | The door of who pays, the value report |
 | `feat/site-evidence-6` (#1041) | `-ronda-pasos` | Step 6: 360 video, two dates, a file for the client |
 | `feat/site-evidence-7` (#1048) | `-ronda-huecos` | Step 7: holes in walls, what a room holds, columns of two models |
-| **`feat/site-evidence-8`** (#1050) | `-ronda-eje`, 3493 (mine) | **The top.** Step 8, points 1 to 4 and an axis drawn by hand. Left: the strip for the phone (only if the exam asks for it), GPX and drone. **Its first exam is due** (`berta8`) |
+| `feat/site-evidence-8` (#1050) | `-ronda-eje`, 3493 (mine) | Step 8, points 1 to 4 and an axis drawn by hand. First exam (`berta8`, a bridge inspector): **2,2**,2,1,3,3,2. Its serious faults fixed (`paso-8-puente.md`). **The second is due** |
+| **`feat/site-evidence-9`** | `-ronda-escaneo`, 3495 (mine) | **The top.** Step 9, begun: a scan is a sheet that places itself, and its list of what is built where the plan says. Left: two scans of two dates, keep the cut, E57 and a big LAZ, no model, phone |
 | `fix/pricing-says-what-works` (#1035), `fix/support-really-sends` (#1037) | `-precios`, none | Wait for Joel |
 
+- **After the first exam of the bridge, and the reason of each** (`feat/site-evidence-8`):
+  - What was written of a piece stays in every report until somebody marks it as solved (`inspection.ts`; `Said` `settled`, kept on its photos): a crack does not close because nobody went, nor because of a photo without a word.
+  - Seen from above, the smallest thing under the finger wins and the rest can be chosen (`under.ts` `allUnder`); things are found by name, kind and part (`Find.tsx`).
+  - The link of a photo to a piece keeps its name and its place along the axis (`Link.name`, `Link.along`): the model may move it or lose it.
+  - While the models are read the report waits, and says it. A half-written note survives a reload; one written over another's is said.
+- **After the ninth exam of the station:** on rows of columns that repeat, one row of difference is enough to say that a plan is one bay aside, and if two places are as good it says so (`place.ts` `betterPlace`: with the real files 96 corners against 72, and the old rule asked for half as many again); of three points the drawing says which is wrong (`oddOfThree`); PNG plans open (`latin1` is Windows-1252 in a browser); who writes after the signature is named (`report.ts` `wroteAfter`); a night is not compared with itself (`again.ts` `sameRound`).
 - **After the eighth exam of the station, and the reason of each:**
   - A report is signed by who wrote it (`report.ts` `signedBy`: a name somebody gave, or the authors of the text), never by who is at the computer.
   - Where a picture looks is not taken from a place that is only supposed (`route.ts` `aimError`, `WalkPage` `placeFirst`): the place first. When the place changes afterwards, the direction is asked again.
@@ -54,7 +96,7 @@ main `91bde2c94` (PR #1052, Niseko, Shanghai and the map freeze) was brought int
 - Drafts for selling, for Joel, out of the repository: `ronda-avances/venta/`.
 - **Seen on screen on 25 Dec, 15:20:** a model placed from the page of the project was not searched again and the page heard nothing of it (only the page of the photos did it). Fixed in `feat/site-evidence-3` (`AskedLines.tsx`, `reads.ts` `ANY_PLACE`, `alone.ts`: a first search under way is looked at when it ends). Not pushed yet.
 - Tests of 25 Dec, 17:55: workspace 2,529 in `-ronda-pasos`, all; long ones 642 (one falls only by its 200 ms with the computer loaded, and passes alone). Not run since main #1052 came in.
-- **Copies:** 3478 (Joel) and 3481 (examiners) serve `$S/paso16` when it is built (`$S/build16.sh`, task of 18:00); until then `paso15`.
+- **Copies:** 3478 (Joel) and 3481 (examiners) serve `$S/paso16` (17:45).
 - **Examiners of paso16** (rules `REVIEWER8.md`, reports `$S/rev-final/<name>.md`): `berta8` (bridges, browser 3486), `salma9` (station, 3484), `walk8` (several models, 3485). Look with ListAgents before starting them.
 - **After the seventh exam of the station, and the reason of each** (branches `-3`, `-4`, `-6`, brought up):
   - Three points of a plan: each one is measured with the others left alone (`place.ts` `layPairs`), so a wrong one says its metres instead of hiding in the fit.
@@ -66,7 +108,7 @@ main `91bde2c94` (PR #1052, Niseko, Shanghai and the map freeze) was brought int
 - **Parameters of the address:** a new one goes in `APP_PARAMS` (`cf-pages/not-found.mjs`) or in `ELSEWHERE` (`scripts/seo/pages-routes.test.ts`). `$S/params.py` lists what is missing. `levels`, `openness` and `mapshare` are of the city chat, which fixes them in its branch: a conflict in that list keeps both sides.
 - **A hole redrawn in the same place counts one more and one less: kept on purpose.** Joining them by place would hide a real change of a hole.
 - The whole web was half run on 25 Dec, 15:50: parts 1 and 2 had nothing of ours. It is being run again, whole, in `-ronda-pasos` (`$S/web1..4.txt`).
-- **Next, in order:** that build on 3478; `walk7`; the faults of both; one more "would I pay?"; the whole web's tests; then the sheet and BCF for each company, steps 8 to 10, OBRA-3, OBRA-4, batches 3 to 7.
+- **Next, in order:** the faults of `walk8`; a new copy (paso17) on 3478 and 3481; new people for the bridge, the station and "would I pay?"; the rest of step 9; then the sheet and BCF for each company, steps 8 to 10, OBRA-3, OBRA-4, batches 3 to 7.
 
 ## THE ORDER NOW (Joel, 24 Dec, about 17:25). It rules over every older one
 1. **Close OBRA-2.** Finish the versions of a plan. Long works, starting without a model and stacked floors are **no longer there** (they went to OBRA-5). One new person walks the photos and the map once; what is false or loses data is fixed.
