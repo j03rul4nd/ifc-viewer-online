@@ -209,12 +209,22 @@ export function buildHeightPrior(samples: ReadonlyArray<HeightSample>): HeightPr
     }
   }
 
+  // Asked once per building: sorting thousands of heights each time was half of what
+  // reading the map cost. A list only ever grows, so its length says whether it changed.
+  const known = new Map<number[], { length: number; value: number }>()
+  const middle = (list: number[]): number => {
+    const had = known.get(list)
+    if (had && had.length === list.length) return had.value
+    const value = median(list)
+    known.set(list, { length: list.length, value })
+    return value
+  }
   const pick = (m: Map<string, number[]>, k: string): number | null => {
     const list = m.get(k)
-    return list && list.length >= MIN_PRIOR_SAMPLES ? median(list) : null
+    return list && list.length >= MIN_PRIOR_SAMPLES ? middle(list) : null
   }
   const storeyFor = (type: string): number =>
-    pick(storeyByType, type) ?? (storeyAll.length >= MIN_PRIOR_SAMPLES ? median(storeyAll) : FALLBACK_STOREY_M)
+    pick(storeyByType, type) ?? (storeyAll.length >= MIN_PRIOR_SAMPLES ? middle(storeyAll) : FALLBACK_STOREY_M)
 
   for (const s of counted) {
     if (!Number.isFinite(s.areaM2) || s.areaM2 <= 0) continue
@@ -235,7 +245,7 @@ export function buildHeightPrior(samples: ReadonlyArray<HeightSample>): HeightPr
     storeyHeightFor(rawType) {
       const type = (rawType ?? '').toLowerCase()
       return pick(storeyByType, type)
-        ?? (storeyAll.length >= MIN_PRIOR_SAMPLES ? median(storeyAll) : null)
+        ?? (storeyAll.length >= MIN_PRIOR_SAMPLES ? middle(storeyAll) : null)
     },
     heightFor(rawType, areaM2) {
       const type = (rawType ?? '').toLowerCase()

@@ -399,6 +399,7 @@ import type { ModelTreeHandle, RevealOutcome } from './components/ModelTree'
 import { LIGHTS } from './lib/cover/lighting'
 import { installScrollOnNavigate } from './lib/nav/scrollOnNavigate'
 import SharedByBar from './components/SharedByBar'
+import { patientTimeout } from './lib/patient-timeout'
 export type { ModelTreeHandle, RevealOutcome }
 
 /**
@@ -425,6 +426,8 @@ async function dispatchPanelCommand<E extends 'sdk:solar' | 'sdk:site' | 'sdk:po
      * IFC happens first and three seconds expires before anyone is listening.
      */
     subscriberTimeoutMs?: number
+    /** Asked when the time is up: while it says yes, the time starts again. */
+    working?: () => boolean
   } = { unavailable: 'Panel unavailable' },
 ): Promise<string | undefined> {
   const deadline = Date.now() + (opts.subscriberTimeoutMs ?? 3_000)
@@ -433,14 +436,15 @@ async function dispatchPanelCommand<E extends 'sdk:solar' | 'sdk:site' | 'sdk:po
     await new Promise((r) => setTimeout(r, 50))
   }
   return new Promise<string | undefined>((resolve, reject) => {
-    const timer = setTimeout(
+    const cancel = patientTimeout(
       () => reject(new Error(`"${event}" did not complete in time`)),
       opts.timeoutMs ?? 15 * 60_000,   // a multi-GB scan parses for minutes
+      opts.working,
     )
     appBus.emit(event, {
       ...payload,
       done: (ok: boolean, errorOrId?: string) => {
-        clearTimeout(timer)
+        cancel()
         if (ok) resolve(errorOrId)
         else reject(new Error(errorOrId ?? 'Command failed'))
       },
@@ -5325,6 +5329,9 @@ export default function App() {
               : 'Map mode is not available in this build',
             timeoutMs: 120_000,
             subscriberTimeoutMs: 60_000,
+            // An open map, one on its way, or a consent sheet still being read
+            // is not a map that failed: a slow computer needs minutes for a city.
+            working: () => { const g = useGeoStore.getState(); return g.mapMode === 'on' || g.mapMode === 'starting' || !g.consentGiven },
           })
           // Enabling the map flies to an aerial view; an exact camera from the
           // link or scene is what the sharer chose, so it lands after that.

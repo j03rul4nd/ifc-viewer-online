@@ -271,6 +271,13 @@ describe('IGN MDT WCS', () => {
     expect(ignWcsRequest([-15.45, 28.1, -15.44, 28.11]).url).toContain('Elevacion4083_5')
   })
 
+  it('takes a sheet of zeros, what the service answers over France and Portugal, for no data', async () => {
+    const flat = ign.slice(), t = await openTiff(bufferSource(ign)), im = t.images[0]
+    im.offsets.forEach((off, i) => flat.fill(0, off, off + im.counts[i]))
+    const io: ElevIO = { fetch: async () => new Response(flat) }
+    await expect(new IgnWcsProvider().fetchGrid({ bbox4326: [-3.7068, 40.4148, -3.7053, 40.4159], targetCellM: 5 }, io)).rejects.toThrow(/no data/)
+  })
+
   it('provider returns a grid with full provenance', async () => {
     const io: ElevIO = { fetch: vi.fn(async () => new Response(ign.slice())), now: () => new Date('2026-11-26T00:00:00Z') }
     // A bbox well inside the recorded coverage (UTM 30: 440000–440200 / 4474000–4474200 ≈ 40.415 N, −3.706 E).

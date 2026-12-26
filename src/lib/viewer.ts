@@ -981,7 +981,8 @@ export interface ViewerAPI {
    * millimetre and offset models come out right; merged across federated
    * models. Empty when no model has IfcBuildingStorey entities.
    */
-  getStoreyLevels(): Promise<Array<{ name: string; y: number }>>
+  /** Of every model shown, or of one of them. */
+  getStoreyLevels(modelId?: string): Promise<Array<{ name: string; y: number }>>
   /** Remove all section planes and the box, and close any open storey view. */
   cleanupSectionAndPlans(): void
 
@@ -2948,6 +2949,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     sun: dir,
     getBounds: () => { const b = combinedModelsBox(); return b.isEmpty() ? null : b },
     getModelRoots: () => [...modelObjects.values()].map((m) => m.object),
+    hasGround: () => sceneTuneLocked,   // the map is on
     loadEnvironment: () => loadDefaultHdri(),
     loadTexture: loadTextureDefault,
     async paint() {
@@ -6279,12 +6281,12 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       return sectionSystem
     },
 
-    async getStoreyLevels() {
-      const key = [...modelObjects.keys()].filter((id) => !modelHidden.has(id)).join('|')
+    async getStoreyLevels(only) {
+      const key = [...modelObjects.keys()].filter((id) => !modelHidden.has(id) && (!only || id === only)).join('|')
       if (storeyLevelsCache?.key === key) return storeyLevelsCache.levels
       const all: Level[] = []
       for (const [modelId, model] of modelObjects) {
-        if (modelHidden.has(modelId)) continue
+        if (modelHidden.has(modelId) || (only && modelId !== only)) continue
         try {
           const ids = Object.values(await model.getItemsOfCategories([/BUILDINGSTOREY/])).flat()
           if (ids.length === 0) continue
@@ -6541,7 +6543,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           },
           getGridVisible: () => grid.visible,
           setGridVisible: (v) => { grid.visible = v },
-          setSceneTuneLock: (locked) => { sceneTuneLocked = locked; if (locked) lastFrame = null },
+          setSceneTuneLock: (locked) => { sceneTuneLocked = locked; if (locked) lastFrame = null; photoLook.syncGround() },
           setPointerSuppressed: (s) => { geoPointerSuppressed = s },
           keyLight: dir,
           // Read through the lazy instance rather than importing the solar

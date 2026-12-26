@@ -170,8 +170,6 @@ function imageObject(s: Shot, alt: string, cap: string, l: Lang, primary: boolea
 }
 
 const CSS = `${CORE_CSS}
-    /* The workspace pictures start with a cropped letter: shift it out. */
-    :root { --shot-x: -6px; }
     .flow { list-style: none; display: grid; gap: 48px; }
     .flow li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px 40px; align-items: start; }
     .flow .shot { margin: 0; }
