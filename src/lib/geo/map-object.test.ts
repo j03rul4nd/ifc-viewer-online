@@ -152,6 +152,8 @@ describe('lines, turbines and stops', () => {
     made('n91', { infra: { kind: 'support', kv: 220, heightM: 44 } }, { point: ll(-90, 90) }),
     made('n92', { busStop: { sources: ['node:92'] } }, { point: ll(20, -60) }),
     made('w93', { infra: { kind: 'substation', kv: 132 } }, { ring: square(-60, -80, 15).map(([x, y]) => ll(x, y)) }),
+    made('w94', { infra: { kind: 'ride', ride: { form: 'coaster', solvedM: 27 } } }, { ring: [ll(-90, -100), ll(90, -100)] }),
+    made('n95', { infra: { kind: 'ride', heightM: 60, ride: { form: 'wheel' } } }, { point: ll(60, -60) }),
   ]
   const { value: index } = drain(mapObjectIndexSteps({ features, frame: invented.frame, at: { lat: LAT, lon: LON } }))
   const told = (id: string) => describeObject({ index, frame: invented.frame, sources: invented.sources }, index.byId.get(id)!)
@@ -165,6 +167,11 @@ describe('lines, turbines and stops', () => {
     expect(told('w90').facts).toContainEqual(expect.objectContaining({ key: 'voltage', value: 220, basis: 'osm' }))
     expect(told('w90').facts.find((f) => f.key === 'supports')!.basis).toBe('typical')
     expect(told('n91').facts.find((f) => f.key === 'height')).toMatchObject({ value: 44, basis: 'osm' })
+  })
+  it('says how high a ride goes, and whether that is known', () => {
+    expect(told('w94').type).toBe('rollerCoaster')
+    expect(told('w94').facts.find((f) => f.key === 'height')).toMatchObject({ value: 27, basis: 'solved' })
+    expect(told('n95').facts.find((f) => f.key === 'height')).toMatchObject({ value: 60, basis: 'osm' })
   })
   it('names a stop and measures a yard', () => {
     expect(told('n92').type).toBe('busStop')

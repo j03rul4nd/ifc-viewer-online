@@ -543,6 +543,20 @@ a low one.
 Not drawn: conveyors, locks, weirs, the powerhouse and spillways of a dam, trackers of solar
 farms, cooling towers mapped as a point.
 
+## The rides of a park (2026-12)
+
+`ride-tags.ts` reads what is mapped, `ride-line.ts` joins the pieces of a track and samples it every metre, `ride-circuit.ts` works out how high it goes, `ride-track-mesh.ts`, `ride-slides.ts` and `ride-models.ts` build it, `ride-layer.ts` puts them together inside the infrastructure layer.
+
+A mapped coaster is a line with a layer and next to nothing else. From the map: the line, which pass is on top, tunnels, covers, colours, the building it runs through. **Worked out, and called an estimate in the panel**: the height (from the longest straight and the length, unless `height` or `maxheight` says it), the hills, the supports, the train. Wood is taken from `material`; without it, two circuits that run side by side all the way are drawn in wood, and so is one woven through them. That is a guess.
+
+- A loop is drawn only where the line doubles back on itself within a few metres. More than sixteen such places is a wild mouse, not sixteen loops.
+- Two passes that cross are 4.4 m apart. The layers decide which is on top.
+- The supports keep off roads, paths, buildings and other passes. Where nothing fits, there is none.
+- A slide starts in the building its line starts in, if that is small enough to be a stair tower, and only goes down.
+- `amusement_ride`, `maze` and halls stay the buildings they are: nobody said what is in them. Only a round outline gets a deck and a canopy.
+
+What is seen from afar is two meshes, steel and timber. Ties, rails to hold on to, gates and stairs are cells of 90 m that disappear beyond 260 m.
+
 ## Landmarks are allowed to be specific. The engine is not.
 
 One building in the benchmark district is authored rather than generated, and
