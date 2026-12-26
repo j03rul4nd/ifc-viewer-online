@@ -21,7 +21,8 @@ import { bandStrip, gradeStrips, hashOf, type PlatformStrip } from './platforms/
 import { OVER_WIRE_M, piersUnder } from './platforms/over-tracks'
 import { frontsOf } from './platforms/station-front'
 import { stationRoofs } from './platforms/station-roof'
-import { stairsOn } from './platforms/platform-stairs'
+import { connectedDeck } from './bridge-access'
+import { liftsOn, stairsOn } from './platforms/platform-stairs'
 import { platformLayerSteps } from './platforms/platform-layer'
 import {
   inRing, stationForm, stationGroups, STREET_CLEAR_M, TRACK_DECK_M, type PlatformBand, type StationForm, type TrackLevel, type V,
@@ -613,6 +614,9 @@ export function* raisedStationSteps(features: ReadonlyArray<OsmFeature>, opts: S
     group.add(panes)
   }
   for (const p of strips) { const mapped = stairs.get(p.id); if (mapped) p.stairs = stairsOn(p, mapped, L.toLocal) }
+  // A lift to a footbridge is drawn with that bridge.
+  const shafts = detailed ? features.filter((f) => f.style.platformLift && f.point && !(opts.vertical && connectedDeck(new THREE.Vector2(L.origin.nx + L.toLocal(f.point).x * L.mToN, L.origin.ny + L.toLocal(f.point).y * L.mToN), features, opts.vertical, L.mToN))) : []
+  if (shafts.length) for (const p of strips) { const own = shafts.filter((f) => f.style.platformLift === p.id); if (own.length) p.lifts = liftsOn(p, own.map((f) => f.point!), L.toLocal) }
   const platforms = yield* platformLayerSteps(strips, piers, fronts, roofs, ceilings)
   if (platforms) group.add(...platforms.objects)
   return { object: group, forms, triangles: (solids.pos.length + glass.pos.length) / 9 + (platforms?.triangles ?? 0), ranges }

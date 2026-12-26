@@ -6,7 +6,7 @@ import { BAY_M, KIND, PlatformSoup } from './platform-material'
 import { planFit } from './platform-fit'
 import { pieceOf } from './platform-kit'
 import { platformThings } from './platform-things'
-import { drawStairs, stairsOn } from './platform-stairs'
+import { drawLifts, drawStairs, liftsOn, stairsOn } from './platform-stairs'
 import { drawFront, frontsOf } from './station-front'
 import { drawRoofCell, roofCells, stationRoofs } from './station-roof'
 import { platformLayerSteps } from './platform-layer'
@@ -250,5 +250,24 @@ describe('the glass of a concourse', () => {
     }
     const low = new PlatformSoup(); drawBand([{ x: 0, y: 0 }, { x: 60, y: 0 }, { x: 60, y: 40 }], 10, 4, low, low)
     expect(low.triangles).toBe(0)
+  })
+})
+
+describe('lifts mapped on a platform', () => {
+  const at = (level: string): OsmFeature[] => parse(quay({ level: '0' }), track(0), track(12), node(6, 60, { highway: 'elevator', level }))
+  it('are its own when they go up from it, not when they go down', () => {
+    expect(at('0;1').find((f) => f.style.accessKind === 'elevator')!.style.platformLift).toBeTruthy()
+    expect(at('-1;0').some((f) => f.style.platformLift)).toBe(false)
+  })
+  it('stand clear of the studs, under a building only, and as high as it is', () => {
+    const p = one(), points = [{ lat: LAT + 60 / 111_132, lon: LON + 9 / KX }]
+    expect(liftsOn(p, points, local)).toEqual([])
+    p.halls = [{ from: 0, to: lengthOf(p), clearM: 5.4 }]
+    p.lifts = liftsOn(p, points, local)
+    expect(p.lifts).toHaveLength(1)
+    const q = stripAt(p, p.lifts[0].from), s = new PlatformSoup()
+    expect(q.left - p.lifts[0].left).toBeGreaterThan(1.4); expect(p.lifts[0].right - q.right).toBeGreaterThan(1.4)
+    drawLifts(p, s, s)
+    expect(Math.max(...s.pos.filter((_, i) => i % 3 === 2)) - q.z).toBeCloseTo(5.4, 1)
   })
 })

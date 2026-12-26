@@ -405,6 +405,8 @@ export interface FeatureStyle {
   platformStrip?: boolean
   /** The stairs and escalators mapped on it. */
   platformStairs?: PlatformStair[]
+  /** A lift mapped on a platform, going up from it: that platform. */
+  platformLift?: string
   /** Mapped over the tracks that run through its outline: it starts above their wires (platforms/over-tracks). */
   overTracks?: boolean
   /** A station on a list of monuments: nothing is made up on its roof. */

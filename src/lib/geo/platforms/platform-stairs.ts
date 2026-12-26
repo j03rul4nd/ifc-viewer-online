@@ -15,7 +15,7 @@ import type { LatLonPoint, OsmFeature } from '../osm-features'
 import type { P3, RGB } from '../street-solids'
 import { bar } from './platform-body'
 import { KIND, type PlatformSoup } from './platform-material'
-import { lengthOf, stripAt, type PlatformStrip, type StripAt, type StripStair } from './platform-strip'
+import { lengthOf, stripAt, type PlatformStrip, type StripAt, type StripLift, type StripStair } from './platform-strip'
 
 type V = { x: number; y: number }
 /** As mapped: from the end that is on the platform to the other. */
@@ -33,25 +33,27 @@ const within = (p: LatLonPoint, r: ReadonlyArray<LatLonPoint>): boolean => {
 /** Give every platform in the open, in place, the stairs mapped on it. */
 export function markPlatformStairs(features: ReadonlyArray<OsmFeature>, elements: ReadonlyArray<unknown>): void {
   const quays = features.filter((f) => f.kind === 'rail' && f.style.railKind === 'platform' && f.ring && f.ring.length > 2 && f.vertical?.structure !== 'tunnel' && (f.vertical?.layer ?? 0) >= 0 && (f.style.platformStrip || f.style.raisedStation))
-    .map((f) => ({ f, y0: Math.min(...f.ring!.map((p) => p.lat)), y1: Math.max(...f.ring!.map((p) => p.lat)), x0: Math.min(...f.ring!.map((p) => p.lon)), x1: Math.max(...f.ring!.map((p) => p.lon)), found: [] as Array<{ line: LatLonPoint[]; t: Record<string, string>; lv: number[] }> }))
+    .map((f) => ({ f, y0: Math.min(...f.ring!.map((p) => p.lat)), y1: Math.max(...f.ring!.map((p) => p.lat)), x0: Math.min(...f.ring!.map((p) => p.lon)), x1: Math.max(...f.ring!.map((p) => p.lon)), lifts: [] as Array<{ f: OsmFeature; lv: number[] }>, found: [] as Array<{ line: LatLonPoint[]; t: Record<string, string>; lv: number[] }> }))
   if (!quays.length) return
-  const own = new Map<string, number[]>(), seen = new Set<number>()
+  const own = new Map<string, number[]>(), seen = new Set<number>(), lifts = new Map(features.filter((f) => f.style.accessKind === 'elevator' && f.point).map((f) => [f.id, f]))
   for (const raw of elements) {
     const e = raw as Raw, t = e?.tags
     if (!t) continue
     if (t['railway'] === 'platform' && t['level']) own.set(`${e.type === 'relation' ? 'r' : 'w'}${e.id}`, levels(t))
+    const lift = t['highway'] === 'elevator' ? lifts.get(`${e.type === 'way' ? 'w' : 'n'}${e.id}`) : undefined
+    if (lift) { lifts.delete(lift.id); quays.find((q) => within(lift.point!, q.f.ring!))?.lifts.push({ f: lift, lv: levels(t) }) }
     if (t['highway'] !== 'steps' || !e.geometry || e.geometry.length < 2 || seen.has(e.id!)) continue
     seen.add(e.id!)
     const a = e.geometry[0], b = e.geometry[e.geometry.length - 1]
     for (const q of quays) if (a.lat > q.y0 && a.lat < q.y1 && a.lon > q.x0 && a.lon < q.x1 && within(a, q.f.ring!) && within(b, q.f.ring!)) { q.found.push({ line: [a, b], t, lv: levels(t) }); break }
   }
   for (const q of quays) {
-    if (!q.found.length) continue
+    if (!q.found.length && !q.lifts.length) continue
     // Its level: its own tag, or the one most of its stairs have in common.
     let level = own.get(q.f.id.replace(/-\d+$/, ''))?.[0]
     if (level === undefined) {
       const votes = new Map<number, number>()
-      for (const s of q.found) if (s.lv.length > 1) for (const n of new Set(s.lv)) if (n >= 0 && n <= 4) votes.set(n, (votes.get(n) ?? 0) + 1)
+      for (const s of [...q.found, ...q.lifts]) if (s.lv.length > 1) for (const n of new Set(s.lv)) if (n >= 0 && n <= 4) votes.set(n, (votes.get(n) ?? 0) + 1)
       level = [...votes].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0]
     }
     const out: PlatformStair[] = []
@@ -67,6 +69,8 @@ export function markPlatformStairs(features: ReadonlyArray<OsmFeature>, elements
       out.push({ on: first ? a : b, off: first ? b : a, up, moving: !!t['conveying'] && t['conveying'] !== 'no', ...(width > 0.6 && width < 8 ? { widthM: width } : {}) })
     }
     if (out.length) q.f.style.platformStairs = out
+    // Only what goes up: a lift to a passage below is drawn with the ways in from the street.
+    for (const { f, lv } of q.lifts) if (level !== undefined && lv.includes(level) && Math.max(...lv) > level) f.style.platformLift = q.f.id
   }
 }
 
@@ -108,6 +112,36 @@ export function stairsOn(p: PlatformStrip, stairs: ReadonlyArray<PlatformStair>,
     out.push({ from, to, dir, right: mid - wide / 2, left: mid + wide / 2, up: g[0].up, kind: side as 0 | 1 | 2 | 3 })
   }
   return out
+}
+
+/** The mapped lifts of a platform that have a building to go up to, clear of its flights. Their size is an estimate. */
+export function liftsOn(p: PlatformStrip, points: ReadonlyArray<LatLonPoint>, toLocal: (q: LatLonPoint) => V): StripLift[] {
+  const out: StripLift[] = []
+  for (const at of points) {
+    const q = onStrip(p, toLocal(at)), hall = p.halls?.find((h) => q.s - 1.4 > h.from && q.s + 1.4 < h.to)
+    if (!hall || q.off > 12) continue
+    const c = stripAt(p, q.s), right = c.right + (c.onRight ? 1.55 : 0.3) + 1, left = c.left - (c.onLeft ? 1.55 : 0.3) - 1
+    if (left < right) continue
+    const d = Math.max(right, Math.min(left, q.d)), well = { from: q.s - 1.2, to: q.s + 1.2, right: d - 1, left: d + 1 }
+    if ([...(p.stairs ?? []), ...out].some((w) => w.from < well.to + 0.2 && w.to > well.from - 0.2 && w.right < well.left && w.left > well.right)) continue
+    out.push({ ...well, clearM: hall.clearM })
+  }
+  return out
+}
+
+/** A shaft of glass in a steel frame, its door along the platform. */
+export function drawLifts(p: PlatformStrip, out: PlatformSoup, fine: PlatformSoup): void {
+  for (const t of p.lifts ?? []) {
+    const a = stripAt(p, t.from), b = stripAt(p, t.to), m = (t.right + t.left) / 2, top = t.clearM, cover = 0.85
+    const box = (to: PlatformSoup, q: StripAt, r: StripAt, d0: number, d1: number, z0: number, z1: number, tone: RGB, kind: typeof KIND[keyof typeof KIND]): void => bar(to, q, r, d0, d1, d0, d1, z0, z1, z0, z1, tone, cover, kind, 'tbrlse')
+    box(out, a, b, t.right, t.left, 0, 0.35, PANEL, KIND.wall)
+    box(out, on(a, 0.05), on(b, -0.05), t.right + 0.05, t.left - 0.05, 0.35, top, [0.10, 0.125, 0.13], KIND.glass)
+    for (const q of [a, on(b, -0.12)]) for (const d of [t.right, t.left - 0.12]) box(out, q, on(q, 0.12), d, d + 0.12, 0.35, top, COPING, KIND.steel)
+    for (const z of [2.45, top - 0.25]) box(out, on(a, -0.01), on(b, 0.01), t.right - 0.01, t.left + 0.01, z, z + 0.14, COPING, KIND.steel)
+    // Two leaves, the gap between them and the plate with the buttons.
+    for (const d of [m - 0.5, m + 0.01]) box(out, on(b, -0.02), on(b, 0.05), d, d + 0.49, 0.02, 2.12, [0.34, 0.35, 0.355], KIND.steel)
+    box(fine, on(b, -0.02), on(b, 0.04), m + 0.62, m + 0.76, 0.95, 1.25, BELT, KIND.steel)
+  }
 }
 
 /** Patches for the shader of the metro's stairwells. */

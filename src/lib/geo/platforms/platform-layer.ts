@@ -11,7 +11,7 @@ import { planFit, type Fit, type SignAt } from './platform-fit'
 import { KIND, platformMaterial, PlatformSoup } from './platform-material'
 import type { PlatformStrip, StripAt } from './platform-strip'
 import { drawBand } from './over-tracks'
-import { drawStairs, type Openings } from './platform-stairs'
+import { drawLifts, drawStairs, type Openings } from './platform-stairs'
 import { createStairwellMaterial } from '../metro-entrance-mesh'
 import { geometryOf } from '../street-solids'
 import { platformThings } from './platform-things'
@@ -50,7 +50,7 @@ export function* platformLayerSteps(strips: ReadonlyArray<PlatformStrip>, piers:
     const start = floor.vertices
     drawFloor(p, floor)
     ranges.push({ start, end: floor.vertices, id: p.id })
-    drawRoof(p, body, fine); drawHall(p, body); drawOpen(p, body, fine); drawStairs(p, body, fine, holes)
+    drawRoof(p, body, fine); drawHall(p, body); drawOpen(p, body, fine); drawStairs(p, body, fine, holes); drawLifts(p, body, fine)
     const plan = planFit(p)
     fits.push(...plan.fits)
     for (const s of plan.signs) drawSign(s, p, body, plates)

@@ -21,6 +21,8 @@ import type { PlatformFacts } from './platform-facts'
 export interface StripWell { from: number; to: number; right: number; left: number }
 /** Mapped stairs: along, across, which way they go from the platform's level (`dir`, along the strip), and whether that is up. */
 export interface StripStair extends StripWell { dir: 1 | -1; up: boolean; /** 0 stairs, 1 an escalator, 2 and 3 both, the escalator on the left or the right. */ kind: 0 | 1 | 2 | 3 }
+/** A mapped lift, up to `clearM` over the floor. */
+export interface StripLift extends StripWell { clearM: number }
 /** One cut across: its middle, the way the strip runs, its height and half widths (`right` is negative). */
 export interface StripAt { s: number; x: number; y: number; ux: number; uy: number; z: number; foot: number; right: number; left: number; onRight: boolean; onLeft: boolean }
 export interface PlatformStrip {
@@ -32,6 +34,7 @@ export interface PlatformStrip {
   under: Array<[number, number]>
   wells: StripWell[]
   stairs?: StripStair[]
+  lifts?: StripLift[]
   /** On a deck that is drawn elsewhere: it has no wall down to the ground. */
   raised: boolean
   /** A kerb beside a tram. */

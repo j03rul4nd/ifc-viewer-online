@@ -143,7 +143,7 @@ const heightAt = (x: Section, d: number): number => {
 export function postRow(p: PlatformStrip): Array<{ s: number; d: number }> {
   return p.roofs.flatMap(([a, b]) => bays(a, b).flatMap((s) => roofSection(p, stripAt(p, s)).posts.filter((d) => clearOfWells(p, s, d)).map((d) => ({ s, d }))))
 }
-const clearOfWells = (p: PlatformStrip, s: number, d: number): boolean => ![...p.wells, ...(p.stairs ?? [])].some((w) => s > w.from - 0.4 && s < w.to + 0.4 && d > w.right - 0.3 && d < w.left + 0.3)
+const clearOfWells = (p: PlatformStrip, s: number, d: number): boolean => ![...p.wells, ...(p.stairs ?? []), ...(p.lifts ?? [])].some((w) => s > w.from - 0.4 && s < w.to + 0.4 && d > w.right - 0.3 && d < w.left + 0.3)
 /** Posts at the middle of bays, so that a lamp hangs between two. */
 export function bays(a: number, b: number): number[] {
   const out: number[] = []
