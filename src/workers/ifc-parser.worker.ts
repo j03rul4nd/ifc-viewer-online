@@ -58,6 +58,7 @@ import { watchUndrawn } from './undrawn-elements'
 import type { UndrawnElements } from '../types'
 import { validateIfcBuffer } from '../lib/ifc-guards'
 import { hasFarCoordinates } from '../lib/ifc-far-coordinates'
+import { defaultUnresolvedAxes } from '../lib/ifc-placement-axes'
 import { deflateFragments } from '../lib/frag-deflate'
 import { installFastShells } from '../lib/perf/shell-data'
 import { shareOpening } from '../lib/perf/one-opening'
@@ -305,6 +306,12 @@ async function handleParse(msg: ParseMessage): Promise<void> {
     // back (modelCoordination), so real coordinates survive the move.
     const input: Uint8Array | ChunkReader = reader ?? new Uint8Array(buffer)
     const far = input instanceof Uint8Array ? hasFarCoordinates(input) : hasFarCoordinatesInChunks(reader?.scan ?? input)
+
+    // An axis the file never defines makes web-ifc turn and move the elements.
+    // These bytes are this worker's own copy; nobody saves them.
+    // A file read in pieces (from STREAM_FROM_BYTES on) is not whole here and stays as it is.
+    const axes = input instanceof Uint8Array ? defaultUnresolvedAxes(input) : 0
+    if (axes > 0) console.warn(`[ifc-parser] ${axes} placement axis reference(s) point at nothing in "${fileName}"; using the default axis`)
 
     post({ type: 'stage', id, stage: 'converting' })
 
