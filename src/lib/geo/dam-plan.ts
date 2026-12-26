@@ -5,10 +5,16 @@
 // The map gives a line along the crest, or the outline of the whole work. It never says which
 // side the lake is on. The water does: the side whose water (or ground) stands higher is
 // upstream. The crest is as high as the relief has it, and never under the lake; the foot is
-// the ground at the far edge. So the fall between both is the site's own, and the tagged
+// the floor of the valley. So the fall between both is the site's own, and the tagged
 // height, which counts the foundations, is only kept in the data.
 //
-// The shape between crest and foot is a type: gravity, arch, embankment. PURE: metres in a
+// The floor is not the ground beside the wall. Elevation of five to thirty metres a point
+// carries the wall as a ramp, tens of metres long, and a foot set on that ramp hung in mid
+// air with the river far below. Down the valley the ramp ends and the ground is itself again
+// (`valleyBelow`): the foot stands as high as the ground there, and the ramp is taken away.
+//
+// The shape between crest and foot is a type: gravity, arch, buttress, embankment, from the
+// tags, or from how the crest bows and how long it is for its height. PURE: metres in a
 // local plane (x east, y north) and metres of elevation.
 
 import type { Infra } from './infra-tags'
@@ -27,18 +33,24 @@ export interface DamStation {
 
 export interface DamPlan {
   id: string
-  type: 'gravity' | 'arch' | 'embankment'
+  type: 'gravity' | 'arch' | 'embankment' | 'buttress'
   crestM: number
   /** Level of the water held, metres; the ground upstream where none is mapped. */
   heldM: number
   widthM: number
   stations: DamStation[]
+  /** Metres from the crest to where the ground is the valley's own again. */
+  clearM: number
+  /** Stations between which the water goes over, where a river starts right under the dam. */
+  spill?: { from: number; to: number; bays: number }
 }
 
 /** Between stations, metres. */
 const STEP_M = 4
 /** Downstream slopes, metres out for each metre down. */
-const SLOPE = { gravity: 0.78, arch: 0.35, embankment: 2.3 }
+const SLOPE = { gravity: 0.78, arch: 0.24, embankment: 2.3, buttress: 0.75 }
+/** What an outline may make of them: past it, it is the outline of the works at the foot. */
+const SLOPES = { gravity: [0.6, 0.95], arch: [0.12, 0.75], embankment: [1.5, 3.4], buttress: [0.6, 1] } as const
 
 const dist = (a: P, b: P): number => Math.hypot(b.x - a.x, b.y - a.y)
 
@@ -88,6 +100,8 @@ export interface DamGround {
   groundM: (x: number, y: number) => number
   /** Is there mapped water there? */
   wet: (x: number, y: number) => boolean
+  /** What runs along the crest: places on its line, and half its width. The crest is as wide as what it carries. */
+  road?: { pts: ReadonlyArray<P>; halfM: number }
 }
 
 /** Null: too small, or nothing says which way it falls. */
@@ -129,19 +143,12 @@ export function planDam(id: string, infra: Pick<Infra, 'dam' | 'heightM'>, line:
     smooth(edge, (p) => p.x, (p, v) => { p.x = v }, 5); smooth(edge, (p) => p.y, (p, v) => { p.y = v }, 5)
     const st = stationsOf(edge, sign)
     const crest = Math.max(quantile(st.map((s) => g.groundM(s.x + s.nx * 5, s.y + s.ny * 5)), 0.6), held + 1.2)
-    const fall = crest - quantile(pts.map((p) => g.groundM(p.x, p.y)), 0.04)
-    const type = typeOf(infra, edge, fall), widthM = crestWidth(type, fall)
-    for (const s of st) {
-      const r = across(ring, s, { x: s.nx, y: s.ny }, Math.min(3, widthM * 0.4), 60 + fall * 4)
-      s.reachM = Math.max(widthM + 0.5, r ?? widthM + 0.5)
-    }
-    // One far corner of the outline is not a spur of the face.
-    const reach = st.map((s) => s.reachM)
-    st.forEach((s, i) => { s.reachM = quantile(reach.slice(Math.max(0, i - 3), i + 4), 0.5) })
-    smooth(st, (s) => s.reachM, (s, v) => { s.reachM = v }, 2)
-    for (const s of st) s.footM = Math.min(crest, Math.min(g.groundM(s.x + s.nx * s.reachM, s.y + s.ny * s.reachM), g.groundM(s.x + s.nx * (s.reachM + 5), s.y + s.ny * (s.reachM + 5))))
-    smooth(st, (s) => s.footM, (s, v) => { s.footM = v }, 2)
-    return st.every((s) => Number.isFinite(s.footM)) ? { id, type, crestM: crest, heldM: held, widthM, stations: st } : null
+    const down = valleyBelow(st, crest, g.groundM, g.wet), fall = crest - down.floorM
+    const type = typeOf(infra, edge, fall), own = crestWidth(type, fall), widthM = Math.max(own, Math.min(own + MOST_WIDER_M, carried(st, g.road)?.farM ?? 0))
+    // How steep the outline says it is, all along: one bulge of it is a power house or a basin.
+    const steep = st.map((s, i) => { const H = crest - down.footM[i]; return H > fall * 0.45 ? ((across(ring, s, { x: s.nx, y: s.ny }, Math.min(3, widthM * 0.4), 60 + fall * 4) ?? NaN) - widthM) / H : NaN })
+    const slope = Math.min(SLOPES[type][1], Math.max(SLOPES[type][0], quantile(steep, 0.4) || SLOPE[type]))
+    return stand(id, type, crest, held, widthM, slope, st, down, g)
   }
   edge = resample(line, STEP_M)
   let L = 0
@@ -156,27 +163,70 @@ export function planDam(id: string, infra: Pick<Infra, 'dam' | 'heightM'>, line:
   }
   const a = side(1), b = side(-1)
   if (!Number.isFinite(a.level) || !Number.isFinite(b.level)) return null
-  // Level on the relief: the wetter side holds the water, or there is nothing to draw.
-  const flat = Math.abs(a.level - b.level) < 1
-  if (flat && Math.abs(a.wet - b.wet) < 0.15) return null
-  if (flat ? a.wet > b.wet : a.level > b.level) for (const s of st) { s.nx = -s.nx; s.ny = -s.ny }
-  held = Math.max(a.level, b.level)
+  // Mapped water on one side only: that is the lake, whatever the smear of the wall itself reads
+  // on the other. Unless it lies a storey lower: then it is the river below. Else the higher side.
+  const only = Math.abs(a.wet - b.wet) > 0.25 ? (a.wet > b.wet ? a.level > b.level - 8 : !(b.level > a.level - 8)) : null
+  if (only === null && Math.abs(a.level - b.level) < 1) return null
+  const first = only ?? a.level > b.level
+  if (first) for (const s of st) { s.nx = -s.nx; s.ny = -s.ny }
+  held = first ? a.level : b.level
   const crest = Math.max(quantile(st.map((s) => g.groundM(s.x, s.y)), 0.7), held + 1.2)
-  let fall = crest - Math.min(a.level, b.level)
-  if (infra.heightM && infra.heightM < 400) fall = Math.max(fall, Math.min(infra.heightM, fall * 1.5))
-  const type = typeOf(infra, edge, fall), widthM = crestWidth(type, fall)
-  for (const s of st) {
-    s.x -= (s.nx * widthM) / 2; s.y -= (s.ny * widthM) / 2
-    // Down its own slope until the ground comes up to meet it.
-    s.reachM = widthM + 0.5; s.footM = crest
-    for (let d = widthM + 1; d < widthM + fall * SLOPE[type] * 1.4 + 2; d += 1.5) {
-      const z = g.groundM(s.x + s.nx * d, s.y + s.ny * d), own = crest - (d - widthM) / SLOPE[type]
-      s.reachM = d; s.footM = Math.min(s.footM, Math.max(own, Math.min(z, crest)))
-      if (z >= own) break
+  const down = valleyBelow(st, crest, g.groundM, g.wet), fall = crest - down.floorM
+  const type = typeOf(infra, edge, fall), own = crestWidth(type, fall), road = carried(st, g.road), widthM = road ? Math.max(own, Math.min(own + MOST_WIDER_M, road.farM - road.nearM)) : own
+  // The line is somewhere on the crest, by a parapet as often as down the middle; its road says where the middle is.
+  const mid = road ? Math.max(-8, Math.min(8, (road.nearM + road.farM) / 2)) : 0
+  for (const s of st) { s.x += s.nx * (mid - widthM / 2); s.y += s.ny * (mid - widthM / 2) }
+  return fall < 1 ? null : stand(id, type, crest, held, widthM, SLOPE[type], st, down, g)
+}
+
+/**
+ * Down the valley from a dam: how far the elevation's smear of the wall goes, and the ground
+ * where it ends, under each station. Followed square to the whole dam and not to each station:
+ * the normals of an arch meet, and those of its ends would read the river for the hillside.
+ */
+export function valleyBelow(st: ReadonlyArray<DamStation>, crestM: number, groundM: DamGround['groundM'], wet: DamGround['wet'] = () => false): { clearM: number; floorM: number; footM: number[] } {
+  let dx = 0, dy = 0
+  for (const s of st) { dx += s.nx; dy += s.ny }
+  const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l
+  const at = (s: DamStation, d: number): number => { const z = groundM(s.x + dx * d, s.y + dy * d); return Number.isFinite(z) ? z : crestM }
+  const STEP = 5, AHEAD = 8, FAR = 60, low: number[] = []
+  for (let k = 0; k <= FAR + AHEAD; k++) low.push(quantile(st.map((s) => at(s, k * STEP)), 0.05))
+  let k = 2
+  // Level at last: the next forty metres fall by next to nothing.
+  while (k < FAR && low[k] - Math.min(...low.slice(k + 1, k + AHEAD + 1)) > Math.max(1.5, 0.045 * (crestM - low[k + AHEAD]))) k++
+  // Where the river below comes up to the wall, the foot stands in it.
+  const clearM = k * STEP, footM = st.map((s) => Math.min(crestM, at(s, clearM), at(s, clearM * 0.8), ...[0, 10, 20, 30].map((d) => (wet(s.x + dx * (clearM + d), s.y + dy * (clearM + d)) ? at(s, clearM + d) : Infinity))))
+  smooth(footM.map((_, i) => i), (i) => footM[i], (i, v) => { footM[i] = v }, 2)
+  return { clearM, floorM: Math.min(low[k], ...footM), footM }
+}
+
+function stand(id: string, type: DamPlan['type'], crestM: number, heldM: number, widthM: number, slope: number, st: DamStation[], down: { clearM: number; floorM: number; footM: number[] }, g: DamGround): DamPlan | null {
+  st.forEach((s, i) => { s.footM = down.footM[i] })
+  // Where a foot comes down on ground lower still, it goes on down to it: never a step in the air.
+  for (let pass = 0; pass < 3; pass++) for (const s of st) {
+    s.reachM = widthM + 0.5 + (crestM - s.footM) * slope
+    for (const d of [2, 5]) { const z = g.groundM(s.x + s.nx * (s.reachM + d), s.y + s.ny * (s.reachM + d)); if (z < s.footM) s.footM = Math.max(z, down.floorM - 3) }
+  }
+  // A valley is one hollow: from its floor the foot only climbs, to either side.
+  smooth(st, (s) => s.footM, (s, v) => { s.footM = v }, 3)
+  const deep = st.reduce((b, s, i) => (s.footM < st[b].footM ? i : b), 0)
+  for (let i = 1; i <= deep; i++) st[i].footM = Math.min(st[i].footM, st[i - 1].footM)
+  for (let i = st.length - 2; i >= deep; i--) st[i].footM = Math.min(st[i].footM, st[i + 1].footM)
+  for (const s of st) s.reachM = widthM + 0.5 + (crestM - s.footM) * slope
+  smooth(st, (s) => s.reachM, (s, v) => { s.reachM = v }, 1)
+  if (!st.every((s) => Number.isFinite(s.footM))) return null
+  const plan: DamPlan = { id, type, crestM, heldM, widthM, stations: st, clearM: Math.max(down.clearM, ...st.map((s) => s.reachM + 6)) }
+  // Over a gravity dam with its river at its foot the floods go over the top.
+  if (type === 'gravity' || type === 'buttress') {
+    const wet = st.map((s) => [s.reachM + 4, s.reachM + 25, down.clearM, down.clearM + 20].some((d) => g.wet(s.x + s.nx * d, s.y + s.ny * d)) && crestM - s.footM > 12), n = wet.filter(Boolean).length
+    if (n >= 5) {
+      let c = 0
+      wet.forEach((w, i) => { if (w) c += i / n })
+      const bays = Math.max(2, Math.min(7, Math.round((n * STEP_M * 0.6) / 12))), half = (bays * 12) / STEP_M / 2, mid = Math.min(st.length - 3 - half, Math.max(2 + half, c))
+      if (st.length > half * 2 + 6) plan.spill = { from: Math.round(mid - half), to: Math.round(mid + half), bays }
     }
   }
-  smooth(st, (s) => s.reachM, (s, v) => { s.reachM = v }, 2); smooth(st, (s) => s.footM, (s, v) => { s.footM = v }, 2)
-  return { id, type, crestM: crest, heldM: held, widthM, stations: st }
+  return plan
 }
 
 function stationsOf(edge: ReadonlyArray<P>, sign: 1 | -1): DamStation[] {
@@ -189,7 +239,7 @@ function stationsOf(edge: ReadonlyArray<P>, sign: 1 | -1): DamStation[] {
 
 /** Untagged: a crest that bows against the lake and stands high is an arch; low and long is earth. */
 function typeOf(infra: Pick<Infra, 'dam'>, edge: ReadonlyArray<P>, fall: number): DamPlan['type'] {
-  if (infra.dam) return infra.dam === 'buttress' ? 'gravity' : infra.dam === 'gravity' && bow(edge) > 0.12 && fall > 40 ? 'arch' : infra.dam
+  if (infra.dam) return infra.dam === 'gravity' && bow(edge) > 0.12 && fall > 40 ? 'arch' : infra.dam
   if (bow(edge) > 0.09 && fall > 15) return 'arch'
   return dist(edge[0], edge[edge.length - 1]) > fall * 14 ? 'embankment' : 'gravity'
 }
@@ -202,13 +252,43 @@ function bow(edge: ReadonlyArray<P>): number {
 
 const crestWidth = (type: DamPlan['type'], fall: number): number => type === 'embankment' ? Math.min(12, 4 + fall * 0.1) : Math.min(14, 2.4 + fall * 0.055)
 
+/** Kerb, walk and parapet beside a carriageway. */
+const BESIDE_ROAD_M = 3.2
+
+/** Where the road runs across a crest, metres from the line of its stations, downstream positive; null: nothing does. */
+function carried(st: ReadonlyArray<DamStation>, road: DamGround['road']): { nearM: number; farM: number } | null {
+  if (!road) return null
+  const at: number[] = []
+  for (const p of road.pts) {
+    let best = STEP_M, d = NaN
+    for (const s of st) { const a = (p.x - s.x) * s.nx + (p.y - s.y) * s.ny, o = Math.abs((p.x - s.x) * s.ny - (p.y - s.y) * s.nx); if (Math.abs(a) < 18 && o < best) { best = o; d = a } }
+    if (Number.isFinite(d)) at.push(d)
+  }
+  return at.length < 5 ? null : { nearM: quantile(at, 0.1) - road.halfM - BESIDE_ROAD_M, farM: quantile(at, 0.9) + road.halfM + BESIDE_ROAD_M }
+}
+
+/** A road much wider than its dam, or drawn far off it, is not what it was built for. */
+const MOST_WIDER_M = 9
+
 /** Elevation of the work's own surface at `d` metres downstream of the upstream edge of the crest. */
 export function damSurfaceM(plan: DamPlan, s: DamStation, d: number): number {
   if (d <= plan.widthM) return plan.crestM
   const t = Math.min(1, (d - plan.widthM) / Math.max(0.5, s.reachM - plan.widthM)), H = plan.crestM - s.footM
   // Concrete falls steeply under the crest and flares at the foot; earth is one plane.
-  const k = plan.type === 'embankment' ? 1 : plan.type === 'arch' ? 1.75 : 1.25
+  const k = plan.type === 'embankment' ? 1 : plan.type === 'arch' ? 1.75 : plan.type === 'buttress' ? 1 : 1.12
   return plan.crestM - H * (1 - Math.pow(1 - t, k))
+}
+
+/** The ground its body stands on, a little inside it: no relief is drawn there. Where the foot steps back, behind the step. */
+export function damFootprint(plan: DamPlan): P[] {
+  const S = plan.stations.slice(1, -1), at = (s: DamStation, d: number): P => ({ x: s.x + s.nx * d, y: s.y + s.ny * d })
+  if (S.length < 2) return []
+  return [...S.map((s) => at(s, 0.35)), ...S.map((s, i) => at(s, Math.max(plan.widthM * 0.7, Math.min(...S.slice(Math.max(0, i - 2), i + 3).map((q) => q.reachM)) - 2))).reverse()]
+}
+
+/** Is this place in a dam or up against it? The lake has no bank there. */
+export function besideDams(plans: ReadonlyArray<DamPlan>, m = 6): (x: number, y: number) => boolean {
+  return (x, y) => plans.some((p) => p.stations.some((s) => { const d = (x - s.x) * s.nx + (y - s.y) * s.ny; return d > -m && d < s.reachM + m && Math.abs((x - s.x) * s.ny - (y - s.y) * s.nx) < STEP_M }))
 }
 
 /**
@@ -216,28 +296,36 @@ export function damSurfaceM(plan: DamPlan, s: DamStation, d: number): number {
  * and that slope came out through the concrete on both sides. The middle of the crest keeps
  * the height of the crest, because the road over the dam lies on the ground.
  */
-export function underDams(plans: ReadonlyArray<DamPlan>, spacingM: number): ((x: number, y: number, h: number) => number) | null {
+export function underDams(plans: ReadonlyArray<DamPlan>): ((x: number, y: number, h: number) => number) | null {
   if (plans.length === 0) return null
   const boxes = plans.map((p) => {
-    const xs = p.stations.flatMap((s) => [s.x - s.nx * 40, s.x + s.nx * s.reachM]), ys = p.stations.flatMap((s) => [s.y - s.ny * 40, s.y + s.ny * s.reachM])
+    const xs = p.stations.flatMap((s) => [s.x - s.nx * 40, s.x + s.nx * p.clearM * 1.2]), ys = p.stations.flatMap((s) => [s.y - s.ny * 40, s.y + s.ny * p.clearM * 1.2])
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
   })
   return (x, y, h) => {
     for (let k = 0; k < plans.length; k++) {
       const b = boxes[k], plan = plans[k]
       if (x < b[0] || y < b[1] || x > b[2] || y > b[3]) continue
-      let near: DamStation | null = null, off = Infinity, along = 0
+      // Straight out from its own piece of the wall: under an arch the normals cross, and the line of
+      // a far end passes nearer to a point than that of the piece in front of it.
+      let near: DamStation | null = null, off = Infinity, along = 0, best = Infinity
       for (const s of plan.stations) {
         const d = (x - s.x) * s.nx + (y - s.y) * s.ny, o = Math.abs((x - s.x) * s.ny - (y - s.y) * s.nx)
-        if (d > -45 && d < s.reachM && o < off) { off = o; near = s; along = d }
+        if (d > -45 && d < plan.clearM * 1.2 && o * 2 + Math.abs(d) < best) { best = o * 2 + Math.abs(d); off = o; near = s; along = d }
       }
-      if (!near || off > STEP_M * 0.9 + Math.max(0, along) * 0.02) continue
-      const W = plan.widthM, keep = Math.min(spacingM, W * 0.42)
+      if (!near || off > STEP_M * 0.9 + Math.max(0, along) * 0.25) continue
+      const W = plan.widthM
+      // The crest whole, and a little over: what is laid along it asks here and nowhere else for its height.
+      if (along > -2 && along < W + 0.8) return plan.crestM - 0.12
       // The lake comes up to the wall: no bank of the raster's between them.
       if (along < 0) return along > -30 ? Math.min(h, plan.heldM - 3) : h
-      if (along >= keep && along <= W - keep) return plan.crestM - 0.12
-      if (along < keep) return Math.min(h, plan.crestM - 6)
-      return Math.min(h, damSurfaceM(plan, near, along) - 2.5)
+      // Down at its foot and not just under its face: the relief is a grid of cells ten metres wide, and
+      // from a high place in the body to a low one outside it the ground came down in front of the wall.
+      if (along < near.reachM) return Math.min(h, near.footM - 0.5)
+      // The smear in front of the foot, gone where the valley is itself again.
+      const t = Math.min(1, Math.max(0, (along - near.reachM - (plan.clearM - near.reachM) * 0.6) / Math.max(4, plan.clearM * 1.2 - near.reachM - (plan.clearM - near.reachM) * 0.6)))
+      const flat = Math.min(h, near.footM + 0.2)
+      return flat + (h - flat) * t * t * (3 - 2 * t)
     }
     return h
   }

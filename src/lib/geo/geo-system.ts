@@ -52,7 +52,7 @@ import {
   tunedLight, type LightPreset, type LookTuning, type MapLook,
 } from './map-look'
 import { buildVehicleLayer } from './props-scene'
-import { buildInfraLayerSliced, infraGround, wallGround } from './infra-layer'
+import { buildInfraLayerSliced, damGround, infraGround, wallGround } from './infra-layer'
 import { buildWallLayerSliced } from './wall-mesh'
 import { buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
 import { buildEntranceLayerSliced } from './metro-entrance-mesh'
@@ -3681,7 +3681,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }
     // What is in the water stands on its level, and the shore is told apart, relief or not.
     opts.waterLevelM = mapped
-    yield* findShore(mapped, features)
+    yield* findShore(mapped, features, opts.sampleSurveyM)
     opts.shoreLine = shoreHere?.line ?? null
     if (typeof ground?.setWaterLevel === 'function') applyMapLevel() // the tiles beyond the patch go under the water too
 
@@ -4270,7 +4270,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let shoreHere: { key: string; line: NonNullable<Parameters<TerrainPatch['setShore']>[0]> } | null = null
   let shoreOn: TerrainPatch | null = null
 
-  function* findShore(water: MappedWater | null, features: ReadonlyArray<OsmFeature>): Steps<void> {
+  function* findShore(water: MappedWater | null, features: ReadonlyArray<OsmFeature>, surveyM?: LayerMeshOptions['sampleSurveyM']): Steps<void> {
     const p = placement && latLonToNormalized(placement.lat, placement.lon)
     const key = water && p ? `${p.nx},${p.ny}|${water.key}` : ''
     if ((shoreHere?.key ?? '') === key) return
@@ -4278,7 +4278,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (!water || !p) return
     const { bodies, ox, oy, mToN } = water.shore
     const edges = shoreEdges(bodies, (x, y) => water(ox + x * mToN, oy + y * mToN) !== null)
-    const map = shoreMap(bodies, edges, { x: (p.nx - ox) / mToN, y: (p.ny - oy) / mToN })
+    // A dam stands where the elevation has a ramp of its own making: no ground is drawn in it, no bank against it.
+    const dam = damGround(features, surveyM, { ox, oy, mToN })
+    const map = shoreMap(bodies, edges, { x: (p.nx - ox) / mToN, y: (p.ny - oy) / mToN }, dam?.works)
     if (!map) return
     yield
     const at = { ox, oy, mToN }
@@ -4286,7 +4288,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       bodies, edges, centre: { x: (p.nx - ox) / mToN, y: (p.ny - oy) / mToN },
       ...shoreKinds(features, at), texels: deviceTier() === 'low' ? 512 : 1024,
     })
-    shoreHere = { key, line: { map, edges, ox, oy, mToN, ...beachShores(field, at) } }
+    shoreHere = { key, line: { map, edges: dam ? edges.filter((e) => !dam.beside((e.a.x + e.b.x) / 2, (e.a.y + e.b.y) / 2)) : edges, ox, oy, mToN, ...beachShores(field, at) } }
     setShore(map, at)
     setWaterField(field, at)
   }

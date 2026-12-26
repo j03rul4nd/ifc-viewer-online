@@ -87,7 +87,8 @@ import { readBusStops, type BusIslandInfo, type BusStopInfo } from './bus-stops'
 import type { Infra } from './infra-tags'
 import type { HostCut } from './host-building'
 import { isDryBasin, waterBodyOf, type WaterBody } from './water-kind'
-import { infraFeature, infraNodeParts, infraWayParts, poolParts } from './infra-features'
+import { clearOfDams, endCoursesAtDams } from './dam-course'
+import { infraFeature, infraNodeParts, poolParts, infraWayParts } from './infra-features'
 
 export type FeatureKind =
   | 'building' | 'water' | 'green' | 'sand' | 'rock' | 'tree' | 'bridge' | 'road' | 'rail'
@@ -2534,12 +2535,14 @@ export function parseOsmFeatures(
     })
   }
 
+  endCoursesAtDams(out, bufferWaterway)
   out.push(...stitchWaterNetwork(out, structures))
   // The sea and the stitched network are assembled from mapped geometry.
   stampDerived(out, stampFrom, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
   stampFrom = out.length
   // The floor of a waterfront promenade, from its footways (riverfront-promenade).
-  out.push(...riverfrontPromenades(out, bufferWaterway))
+  const offDams = clearOfDams(out)
+  out.push(...riverfrontPromenades(out, bufferWaterway).filter((f) => !f.ring || offDams(f.ring)))
   out.push(...waterfrontEdge(out, {
     railing: resolveFeatureStyle('barrier', { barrier: 'handrail', height: '1.1' }),
     lamp: resolveFeatureStyle('furniture', { highway: 'street_lamp' }),
@@ -2912,11 +2915,11 @@ export function buildFeaturesQuery(
       + `node["waterway"~"^(waterfall|weir|dam|lock_gate|rapids)$"](${b});`
       + `way["waterway"~"^(weir|dam)$"](${b});`
       + area('["landuse"~"^(reservoir|basin)$"]')
+      // 44 in the densest holiday town measured, beside 700 of the rest.
+      + poolParts(b)
       + area('["leisure"~"^(park|garden|pitch|golf_course|nature_reserve|playground)$"]')
       + area('["landuse"~"^(grass|forest|meadow|village_green|recreation_ground|allotments|orchard|vineyard|cemetery)$"]')
       + area('["natural"~"^(wood|scrub|grassland|heath|wetland)$"]')
-      // 44 in the densest holiday town measured, beside 700 of the rest.
-      + poolParts(b)
       + area('["natural"~"^(beach|sand|dune|shingle|mud)$"]')
       + area('["natural"~"^(bare_rock|rock|scree|stone|glacier)$"]')
       + area('["landuse"~"^(sand|quarry)$"]')
