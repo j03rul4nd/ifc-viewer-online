@@ -12,7 +12,8 @@ const at = (resolve: Resolve, text: string, level?: string): string => { const k
 /** Every old name that a record has, also the ones that were undone; and the ones that count now, by their level when they have it. */
 export function usedTexts(proofs: ReadonlyArray<Pick<Proof, 'said'>>, map: SiteMap | null): { all: Set<string>; live: Set<string> } {
   const all = new Set<string>(), live = new Set<string>(), add = (text: string, level: string | undefined, now: boolean): void => { all.add(text); if (now) live.add(level ?? text) }
-  for (const p of proofs) for (const s of p.said) { if (s.what === 'storey') add(s.value, s.level, !s.undone); else if (s.what === 'walk' && s.value?.storey) add(s.value.storey, s.value.level, !s.undone) }
+  // Of each photo the last one counts: one that was corrected does not hold the floor of before.
+  for (const p of proofs) { const last = (what: string): Said | undefined => p.said.filter((s) => s.what === what && !s.undone).pop(), floor = last('storey'), walk = last('walk'); for (const s of p.said) { if (s.what === 'storey') add(s.value, s.level, s === floor); else if (s.what === 'walk' && s.value?.storey) add(s.value.storey, s.value.level, s === walk) } }
   for (const x of [...(map?.over ?? []), ...(map?.zones ?? [])]) add(x.storey, x.level, true)
   return { all, live }
 }

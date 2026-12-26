@@ -47,11 +47,34 @@ export function layPairs(pairs: readonly Pair[]): Laid | null {
 /** The scale of a paper of these millimetres of width: 50 is 1:50. */
 export const paperScale = (p: Placement, mmWide: number): number => (p.scale * 1000) / mmWide
 
-/** Corner of the plan nearest to a point, within `metres`. */
-export function cornerNear(lines: ArrayLike<number>, origin: readonly [number, number], p: PlanPoint, metres: number): PlanPoint | null {
-  const x = p.x - origin[0], y = p.y - origin[1]; let best = metres * metres, at: PlanPoint | null = null
-  for (let i = 0; i < lines.length; i += 2) { const d = (lines[i] - x) ** 2 + (lines[i + 1] - y) ** 2; if (d < best) { best = d; at = { x: lines[i] + origin[0], y: lines[i + 1] + origin[1] } } }
-  return at
+/** Where a press falls, and the metres it can be off without anybody seeing it. */
+export interface Pressed { at: PlanPoint; doubt: number }
+/**
+ * What a press on a plan says. Near one corner, that corner. When what is
+ * pressed is so small on the screen that several corners are as near (a pillar
+ * seen from far away), going to one of them is a guess, another one on the other
+ * drawing, and three such guesses agree with each other: it goes to the middle
+ * of the small thing, that is the same on both, or it stays where it was pressed.
+ */
+export function pressAt(lines: ArrayLike<number>, origin: readonly [number, number], p: PlanPoint, metres: number): Pressed {
+  const x = p.x - origin[0], y = p.y - origin[1], same = metres / 200, hand = metres * 0.35, near: number[] = []
+  for (let i = 0; i < lines.length; i += 4) if (Math.min(Math.hypot(lines[i] - x, lines[i + 1] - y), Math.hypot(lines[i + 2] - x, lines[i + 3] - y)) < 3 * metres) near.push(i)
+  const ends = near.flatMap((i) => [i, i + 2]).map((i) => ({ x: lines[i], y: lines[i + 1], d: Math.hypot(lines[i] - x, lines[i + 1] - y) })).filter((e) => e.d < metres).sort((a, b) => a.d - b.d), first = ends[0]
+  if (!first) return { at: p, doubt: metres / 4 }
+  const to = (q: { x: number; y: number }): PlanPoint => ({ x: q.x + origin[0], y: q.y + origin[1] }), meet = (a: { x: number; y: number }, b: { x: number; y: number }): boolean => Math.hypot(a.x - b.x, a.y - b.y) <= same
+  if (!ends.some((e) => !meet(e, first) && e.d < first.d + hand)) return { at: to(first), doubt: 0 }
+  // The shape of the nearest corner, from end to end.
+  const shape = [first as { x: number; y: number }], left = new Set(near)
+  for (let more = true; more;) {
+    more = false
+    for (const i of left) {
+      const a = { x: lines[i], y: lines[i + 1] }, b = { x: lines[i + 2], y: lines[i + 3] }
+      if (!shape.some((q) => meet(q, a) || meet(q, b))) continue
+      left.delete(i); more = true; for (const q of [a, b]) if (!shape.some((s) => meet(s, q))) shape.push(q)
+    }
+  }
+  const b = boxOf(shape, 0), closed = shape.length > 2 && b.x1 - b.x0 <= 2 * metres && b.y1 - b.y0 <= 2 * metres && x > b.x0 - hand && x < b.x1 + hand && y > b.y0 - hand && y < b.y1 + hand
+  return closed ? { at: to({ x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 }), doubt: 0 } : { at: p, doubt: metres / 4 }
 }
 
 // ── With the lines of both ────────────────────────────────────────────────────
@@ -99,3 +122,45 @@ export function tune(pairs: readonly Pair[], sheet: ArrayLike<number>, floor: { 
   return { pairs: put, share }
 }
 const boxOf = (l: readonly PlanPoint[], more: number): { x0: number; y0: number; x1: number; y1: number } => l.reduce((b, p) => ({ x0: Math.min(b.x0, p.x - more), y0: Math.min(b.y0, p.y - more), x1: Math.max(b.x1, p.x + more), y1: Math.max(b.y1, p.y + more) }), { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity })
+
+// ── The right points on the wrong ones ────────────────────────────────────────
+
+export interface Better { pairs: Pair[]; /** Corners of the sheet on one of the floor: there, and where it is now. */ there: number; here: number; turned: boolean; /** How far from here, in metres: its middle when it is turned. */ moved: number }
+const BIN_M = 0.25, REACH_M = 12, SOME = 1500, MORE = 24, TIMES = 1.5
+/**
+ * The columns of a floor are nearly the same turned half a circle, or one bay
+ * further on: three points pressed on the wrong ones agree to the millimetre.
+ * The rest of the columns do not. Looks for the place, near here or turned
+ * half a circle, where many more corners of the sheet fall on one of the floor.
+ * Null when there is none: also for a floor that is the same both ways.
+ */
+export function betterPlace(pairs: readonly Pair[], sheet: ArrayLike<number>, floor: { lines: ArrayLike<number>; origin: readonly [number, number] }): Better | null {
+  const now = layPairs(pairs)?.placement
+  if (!now || sheet.length < 40 || floor.lines.length < 40) return null
+  const to = new Corners(cornersOf(floor.lines, floor.origin, 0.005), BIN_M), every = cornersOf(sheet, [0, 0], 0.005 / now.scale), reach = Math.max(REACH_M, Math.hypot(...[0, 1].map((i) => Math.max(...pairs.map((p) => (i ? p.to.y : p.to.x))) - Math.min(...pairs.map((p) => (i ? p.to.y : p.to.x))))) / 2), box = boxOf(to.all, reach)
+  const thin = <T,>(l: readonly T[], most: number): readonly T[] => (l.length > most ? l.filter((_, i) => i % Math.ceil(l.length / most) === 0) : l), from = thin(every, MOST), few = thin(to.all, SOME)
+  const count = (p: Placement): number => { const used = new Set<PlanPoint>(); for (const q of from) { const m = toModel(p, q), c = to.near(m.x, m.y, ON_IT_M); if (c) used.add(c) } return used.size }
+  const settle = (start: Placement): Placement => {
+    let p = start
+    for (const r of [BIN_M, 0.12, 0.06, 0.03, ON_IT_M]) for (let i = 0; i < 2; i++) {
+      const a: PlanPoint[] = [], b: PlanPoint[] = []; for (const q of from) { const m = toModel(p, q), c = to.near(m.x, m.y, r); if (c) { a.push(q); b.push(c) } }
+      const next = a.length < 8 ? null : fitSimilarity(a, b); if (!next || !(Math.abs(next.scale / now.scale - 1) < 0.03)) return p; p = next
+    }
+    return p
+  }
+  const around = boxOf(pairs.map((p) => p.to), 0), mid = { x: (around.x0 + around.x1) / 2, y: (around.y0 + around.y1) / 2 }, here = count(settle(now))
+  let best: Better | null = null
+  for (const turned of [false, true]) {
+    const base = turned ? fit(pairs.map((p) => ({ from: p.from, to: { x: 2 * mid.x - p.to.x, y: 2 * mid.y - p.to.y } }))) : now; if (!base) continue
+    // Every corner of the sheet votes for how far it is from each corner of the floor: the true one is the vote of all.
+    const votes = new Map<string, number>(), put = thin(from.map((q) => toModel(base, q)).filter((m) => m.x > box.x0 && m.x < box.x1 && m.y > box.y0 && m.y < box.y1), SOME)
+    for (const m of put) for (const c of few) { const dx = c.x - m.x, dy = c.y - m.y; if (Math.abs(dx) > reach || Math.abs(dy) > reach) continue; const k = `${Math.round(dx / BIN_M)}|${Math.round(dy / BIN_M)}`; votes.set(k, (votes.get(k) ?? 0) + 1) }
+    for (const [k] of [...votes].sort((a, b) => b[1] - a[1]).slice(0, 4)) {
+      const [i, j] = k.split('|').map(Number), start = fit(pairs.map((p) => { const m = toModel(base, p.from); return { from: p.from, to: { x: m.x + i * BIN_M, y: m.y + j * BIN_M } } })); if (!start) continue
+      const p = settle(start), there = count(p), put2 = pairs.map((q): Pair => ({ from: q.from, to: toModel(p, q.from) })), a = toModel(now, { x: 0.5, y: 0 }), b = toModel(p, { x: 0.5, y: 0 })
+      if (there >= here * TIMES && there >= here + MORE && there > (best?.there ?? 0)) best = { pairs: put2, there, here, turned, moved: turned ? 0 : Math.hypot(a.x - b.x, a.y - b.y) }
+    }
+  }
+  // A step of less than this is the hand, and `tune` is for that.
+  return best && !best.turned && best.moved < 0.3 ? null : best
+}

@@ -12,6 +12,8 @@ import { wsLocale } from '../../i18n'
 import { inputClass } from '../../ui'
 import type { Sheet } from './PlanView'
 import { useS } from './strings'
+import { metres } from './words'
+import { tiltOf } from '../../../../lib/evidence/tilt'
 
 type SiteT = ReturnType<typeof useS>['t']
 
@@ -43,6 +45,13 @@ export interface Chain { all: Over[]; now: Over; doubt: Valid['doubt']; who: Ove
 
 /** Since when it counts, or only the day it was brought. */
 export const sinceText = (o: Over, t: SiteT, day: (d: string) => string): string => (o.since ? t('It counts since {{day}}', { day: day(o.since) }) : t('Brought on {{day}}, and its day is not said', { day: day(sinceOf(o)) }))
+/** How far off it was laid, when it is enough to put a photo in the wrong place. With two points nothing says it. */
+export function offText(o: Over, many: ReturnType<typeof useS>['many'], t: SiteT, lang: string): string {
+  if (o.loose || o.pairs.length < 2) return ''
+  const off = o.tilt ? tiltOf(o.pairs)?.off : layPairs(o.pairs)?.off
+  if (!off) return t('Nobody knows how far off it is: one more point says it.')
+  const most = Math.max(...off); return most < 0.1 ? '' : many('It is {{m}} off at worst, with {{n}} point/It is {{m}} off at worst, with {{n}} points', o.pairs.length, { m: metres(most, lang) })
+}
 /** What is not known of the plan of a day. */
 export const doubtText = (v: Valid, t: SiteT): string => (v.doubt === 'undated' ? t('Nobody has said since when {{name}} counts: it is written in its versions.', { name: v.who.name }) : t('{{name}} is from after that day: nobody knows with which one they worked.', { name: v.o.name }))
 
@@ -61,6 +70,7 @@ export default function SheetList({ chains, gone, onChange, onSince, onUp, onAga
             {list.length > 1 && <button type="button" disabled={!i} onClick={() => onUp(doc)} aria-label={t('Bring {{name}} up', { name: o.name })} title={t('Bring {{name}} up', { name: o.name })} className={icon}><ChevronUp size={15} aria-hidden /></button>}
             <button type="button" onClick={() => onDrop(o)} aria-label={t('Take {{name}} away', { name: o.name })} title={t('Take {{name}} away', { name: o.name })} className={icon}><Trash2 size={14} aria-hidden /></button></div>
           {o.tilt && <p className="pl-[26px] text-[12.5px] text-[var(--text-dim)]">{t('Straightened from a photo')}</p>}
+          {offText(o, many, t, lang) && <p data-testid="site-sheet-off" className="pl-[26px] text-[12.5px] text-[var(--text-dim)]">{offText(o, many, t, lang)}</p>}
           {gone.has(o.id) ? <p className="pl-[26px] text-[12.5px] text-[var(--danger)]">{t('Its file is not in this browser.')}</p> : o.on && <div className="flex items-center gap-3 pl-[26px]"><input type="range" min={10} max={100} step={5} aria-label={t('Strength of {{name}}', { name: o.name })} value={Math.round((fade?.id === doc ? fade.n : o.opacity) * 100)} onChange={(e) => setFade({ id: doc, n: Number(e.target.value) / 100 })} onPointerUp={end} onKeyUp={end} onBlur={end} className="flex-1 min-w-0 accent-[var(--accent)]" /><button type="button" onClick={() => onAgain(o)} className={`shrink-0 text-[13px] ${text}`}>{t('Move it')}</button></div>}
           {all.length > 1 && <details data-testid="site-versions" className="pl-[26px] text-[13px]">
             <summary className="cursor-pointer min-h-[36px] sm:min-h-[28px] py-1 text-[var(--text-dim)]">{many('{{n}} version/{{n}} versions', all.length)} · {sinceText(o, t, day)}</summary>

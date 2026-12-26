@@ -4,15 +4,25 @@ import { isSiteOn } from '../../../../lib/evidence/flag'
 import { startTaking } from '../../../../lib/evidence/taking'
 import { loadPerson } from '../../../../lib/workspace/projects/gate'
 import { openWorkspace } from '../MyChecklist'
-import { sitePath } from './path'
+import { isSitePath, sitePath } from './path'
 
 const PHOTO = /\.(jpe?g|heic|heif|png|webp)$/i
-/** Takes the photos to the site of the project and gives back the rest. With nothing else, it opens it. */
+/** Drawings: a picture is a photo, unless somebody lays it as a plan. */
+const PLAN = /\.(pdf|svg|dxf|dwg)$/i
+export const isPlanName = (name: string): boolean => PLAN.test(name)
+/** Plans dropped anywhere in a project wait here for its page, that asks for their level. */
+const waiting = new Map<string, File[]>(), hear = new Set<() => void>()
+export const plansFor = (projectId: string): File[] => { const l = waiting.get(projectId) ?? []; waiting.delete(projectId); return l }
+export const onPlans = (f: () => void): (() => void) => { hear.add(f); return () => { hear.delete(f) } }
+
+/** Takes the photos and the plans to the site of the project and gives back the rest. With nothing else, it opens it. */
 export function photosOut(files: readonly File[], projectId: string): readonly File[] {
   const photos = isSiteOn() ? files.filter((f) => PHOTO.test(f.name) || /^image\/(jpe?g|heic|heif|png|webp)$/i.test(f.type)) : []
-  if (!photos.length) return files
-  void startTaking(projectId, photos, loadPerson())
-  if (photos.length === files.length) openWorkspace(sitePath(projectId))
-  return files.filter((f) => !photos.includes(f))
+  const plans = isSiteOn() ? files.filter((f) => PLAN.test(f.name)) : []
+  if (!photos.length && !plans.length) return files
+  if (photos.length) void startTaking(projectId, photos, loadPerson())
+  if (plans.length) { waiting.set(projectId, [...(waiting.get(projectId) ?? []), ...plans]); hear.forEach((f) => f()) }
+  if (photos.length + plans.length === files.length && !isSitePath(location.pathname)) openWorkspace(sitePath(projectId))
+  return files.filter((f) => !photos.includes(f) && !plans.includes(f))
 }
 export const isPhotoName = (name: string): boolean => PHOTO.test(name)

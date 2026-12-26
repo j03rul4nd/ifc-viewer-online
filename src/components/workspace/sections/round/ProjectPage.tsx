@@ -235,7 +235,8 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
       </p>}
 
       {takes && <FolderLine project={project} />}
-      {project.deliveries.length === 0 ? takes && <AddDelivery project={project} onAdded={() => undefined} /> : <>
+      {project.deliveries.length === 0 ? takes && <><AddDelivery project={project} onAdded={() => undefined} />{siteOn && <div className="mt-8"><SiteLine project={project} /></div>}</> : <>
+        {siteOn && <SiteLine project={project} at="top" />}
         <RoundMarks project={project} onMarks={setMarks} />
         <section aria-label={r('Disciplines')}>
           {both.twice > 0 && <p data-testid="decisions-together" className="mb-2 text-[13.5px] text-[var(--text-dim)]">{many(r('{{n}} decision in all/{{n}} decisions in all'), both.left, lang)}</p>}
@@ -244,7 +245,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
           {!reading && clashes && <Clashes p={project} c={clashes} />}
           {siteOn && <TogetherLine project={project} />}
           {siteOn && <SetsLine project={project} />}
-          {siteOn && <SiteLine project={project} />}
+          {siteOn && <SiteLine project={project} at="end" />}
         </section>
         <Timeline project={project} marks={marks} onLook={setLook} />
       </>}

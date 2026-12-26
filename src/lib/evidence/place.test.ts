@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cornerNear, layPairs, paperScale, tune, type Pair } from './place'
+import { betterPlace, layPairs, paperScale, pressAt, tune, type Pair } from './place'
 
 /** The truth, written apart: an A1 sheet (841 mm) at 1:`n`, turned `deg` against the clock, its corner at (X, Y). */
 const sheet = (n: number, deg: number, X: number, Y: number) => { const m = (0.841 * n), a = (deg * Math.PI) / 180; return (u: number, v: number, dx = 0, dy = 0): Pair => ({ from: { x: u, y: v }, to: { x: X + m * (u * Math.cos(a) - v * Math.sin(a)) + dx, y: Y + m * (u * Math.sin(a) + v * Math.cos(a)) + dy } }) }
@@ -37,7 +37,36 @@ describe('a point pressed badly', () => {
 })
 
 it('two points on the same spot put nothing', () => { const p: Pair = { from: { x: 0.5, y: -0.5 }, to: { x: 1, y: 1 } }; expect(layPairs([p, p])).toBeNull(); expect(layPairs([p, { from: { x: 0.9, y: -0.5 }, to: { x: 1, y: 1 } }])).toBeNull(); expect(layPairs([p])).toBeNull() })
-it('goes to the corner that is near, and to none when it is far', () => { const L = [0, 0, 5, 0, 5, 0, 5, 3]; expect(cornerNear(L, [100, 200], { x: 105.1, y: 202.9 }, 0.3)).toEqual({ x: 105, y: 203 }); expect(cornerNear(L, [100, 200], { x: 102, y: 201 }, 0.3)).toBeNull() })
+describe('a press', () => {
+  const box = (x: number, y: number, w: number, h: number): number[] => [x, y, x + w, y, x + w, y, x + w, y + h, x + w, y + h, x, y + h, x, y + h, x, y]
+  it('goes to the corner that is near, and to none when it is far', () => {
+    const L = [0, 0, 5, 0, 5, 0, 5, 3]
+    expect(pressAt(L, [100, 200], { x: 105.1, y: 202.9 }, 0.3)).toEqual({ at: { x: 105, y: 203 }, doubt: 0 })
+    expect(pressAt(L, [100, 200], { x: 102, y: 201 }, 0.3)).toEqual({ at: { x: 102, y: 201 }, doubt: 0.075 })
+  })
+  it('on a pillar of a few dots of the screen, goes to its middle; seen from near, to its corner', () => {
+    const L = [...box(10, 10, 0.6, 0.6), 0, 10.3, 40, 10.3] // and the line of its axis
+    const far = pressAt(L, [0, 0], { x: 10.45, y: 10.2 }, 1.5); expect(far.at.x).toBeCloseTo(10.3); expect(far.at.y).toBeCloseTo(10.3)
+    expect(pressAt(L, [0, 0], { x: 10.55, y: 10.05 }, 0.12).at).toEqual({ x: 10.6, y: 10 })
+  })
+  it('between the two faces of a long wall that cannot be told apart, stays where it was pressed and says what it can be off', () => {
+    expect(pressAt(box(0, 0, 20, 0.2), [0, 0], { x: 0.1, y: 0.1 }, 1.5)).toEqual({ at: { x: 0.1, y: 0.1 }, doubt: 0.375 })
+  })
+  it('three pillars pressed from far on a turned sheet do not put it half a metre away', () => {
+    const xs = [0, 7.2, 14.4, 21.6, 28.8, 36, 43.2, 49.5], ys = [0, 5, 10], W = 90, dot = 0.14
+    // The sheet: a quarter turned, in widths of itself.
+    const onSheet = (x: number, y: number) => ({ x: (y + 30) / W, y: -(x + 12) / W })
+    const floor = xs.flatMap((x) => ys.flatMap((y) => box(x, y, 0.6, 0.6))), sheet = xs.flatMap((x) => ys.flatMap((y) => { const b = box(x, y, 0.6, 0.6); return b.flatMap((_, i) => { if (i % 2) return []; const q = onSheet(b[i], b[i + 1]); return [q.x, q.y] }) }))
+    let seed = 7; const shake = (): number => { seed = (seed * 16807) % 2147483647; return ((seed / 2147483647) * 2 - 1) * 1.5 * dot }
+    let worst = 0
+    for (let n = 0; n < 200; n++) {
+      const pairs = [[0, 0], [49.5, 10], [49.5, 0]].map(([x, y]): Pair => { const a = onSheet(x + 0.3 + shake(), y + 0.3 + shake()); return { from: pressAt(sheet, [0, 0], a, (11 * dot) / W).at, to: pressAt(floor, [0, 0], { x: x + 0.3 + shake(), y: y + 0.3 + shake() }, 11 * dot).at } })
+      const p = layPairs(pairs)!.placement, q = onSheet(25, 5), c = Math.cos(p.rotation), s = Math.sin(p.rotation), at = { x: p.x + p.scale * (c * q.x - s * q.y), y: p.y + p.scale * (s * q.x + c * q.y) }
+      worst = Math.max(worst, Math.hypot(at.x - 25, at.y - 5))
+    }
+    expect(worst).toBeLessThan(0.01)
+  })
+})
 
 describe('with the lines of both', () => {
   /** A floor made here: rooms of walls 10 to 30 cm thick, never the same twice. */
@@ -61,4 +90,25 @@ describe('with the lines of both', () => {
   })
   it('the drawing of another building is not made to fit', () => { const at = sheet(50, 0, 498, -190); expect(tune([at(0.05, -0.05), at(0.4, -0.3)], paperOf(floorOf(5), 50, 0, 498, -190), floorOf(6))).toBeNull() })
   it('a scan without lines stays as it was pressed', () => { const at = sheet(50, 0, 498, -190); expect(tune([at(0.05, -0.05), at(0.4, -0.3)], [], floorOf(6))).toBeNull() })
+})
+
+describe('the right points on the wrong columns', () => {
+  // Three rows of columns that are nearly the same the other way round: one bay is 6.4 m and not 7.5, and one aisle is wider.
+  const X = [0, 7.5, 15, 22.5, 30, 37.5, 45, 51.4], Y = [0, 5.2, 9.6], box = (x: number, y: number, h: number): number[] => [x - h, y - h, x + h, y - h, x + h, y - h, x + h, y + h, x + h, y + h, x - h, y + h, x - h, y + h, x - h, y - h]
+  const columns = X.flatMap((x) => Y.map((y) => ({ x, y }))), O: [number, number] = [400, 90], floorOf = (l: ReadonlyArray<{ x: number; y: number }>) => ({ lines: [...l.flatMap((c) => box(c.x, c.y, 0.25)), -9, -6, 60, -6, -9, 16, 60, 16], origin: O })
+  // The sheet is 84 m wide, and it also draws the tracks, that the other level does not have.
+  const W = 84, on = (x: number, y: number) => ({ x: (x + 15) / W, y: (y - 30) / W }), sheet = [...columns.flatMap((c) => box(c.x, c.y, 0.25)), ...[-3, -2, 13, 14].flatMap((y) => [-12, y, 66, y])].flatMap((_, i, l) => (i % 2 ? [] : [on(l[i], l[i + 1])])).flatMap((p) => [p.x, p.y])
+  const pair = (i: number, j: number, k: number, m: number, l = 0): Pair => ({ from: on(X[i], Y[j]), to: { x: O[0] + X[k] + l, y: O[1] + Y[m] } }), off = (p: Pair[]): number => Math.max(...[[0, 0], [7, 2], [3, 1]].map(([i, j]) => { const q = layPairs(p)!.placement, f = on(X[i], Y[j]), c = Math.cos(q.rotation) * q.scale, s = Math.sin(q.rotation) * q.scale; return Math.hypot(c * f.x - s * f.y + q.x - O[0] - X[i], s * f.x + c * f.y + q.y - O[1] - Y[j]) }))
+  it('turned half a circle: three points agree, and it says so and puts it right', () => {
+    const wrong = [pair(0, 0, 7, 2), pair(7, 0, 0, 2), pair(7, 2, 0, 0)]; expect(Math.max(...layPairs(wrong)!.off!)).toBeLessThan(0.01); expect(off(wrong)).toBeGreaterThan(40)
+    const b = betterPlace(wrong, sheet, floorOf(columns))!; expect(b.turned).toBe(true); expect(b.there).toBeGreaterThan(b.here * 1.5); expect(off(b.pairs)).toBeLessThan(0.02)
+  })
+  it('turned, with only two points of one end pressed', () => { const b = betterPlace([pair(0, 0, 7, 2), pair(1, 2, 6, 0)], sheet, floorOf(columns)); expect(b === null || off(b.pairs) < 0.02).toBe(true) })
+  it('three metres to one side, all of them', () => { const b = betterPlace([pair(0, 0, 0, 0, 3), pair(7, 0, 7, 0, 3), pair(7, 2, 7, 2, 3)], sheet, floorOf(columns))!; expect(b.turned).toBe(false); expect(b.moved).toBeCloseTo(3, 1); expect(off(b.pairs)).toBeLessThan(0.02) })
+  it('says nothing when it is right, pressed by a hand, or the floor is the same both ways', () => {
+    expect(betterPlace([pair(0, 0, 0, 0), pair(7, 2, 7, 2)], sheet, floorOf(columns))).toBeNull(); expect(betterPlace([pair(0, 0, 0, 0, 0.06), pair(7, 2, 7, 2, -0.05)], sheet, floorOf(columns))).toBeNull()
+    const same = [0, 7, 14, 21].flatMap((x) => [0, 6].map((y) => ({ x, y }))), twin = same.flatMap((c) => box(c.x, c.y, 0.25)).flatMap((_, i, l) => (i % 2 ? [] : [on(l[i], l[i + 1])])).flatMap((p) => [p.x, p.y]); expect(betterPlace([{ from: on(0, 0), to: { x: O[0] + 21, y: O[1] + 6 } }, { from: on(21, 6), to: { x: O[0], y: O[1] } }], twin, { lines: same.flatMap((c) => box(c.x, c.y, 0.25)), origin: O })).toBeNull()
+  })
+  it('another building offers no place', () => { const other = [2, 9, 13, 22, 27, 40].flatMap((x, i) => [1 + i, 8 + i * 1.3].map((y) => ({ x: x + i * 0.37, y }))); expect(betterPlace([pair(0, 0, 0, 0), pair(7, 2, 7, 2)], sheet, floorOf(other))).toBeNull() })
+  it('is quick with a big sheet', () => { const big = Array.from({ length: 40_000 }, (_, i) => ((i * 7919) % 10_007) / 10_007 * (i % 2 ? -0.7 : 1)), t = performance.now(); betterPlace([pair(0, 0, 7, 2), pair(7, 2, 0, 0)], big, { lines: big.map((v) => v * W), origin: O }); expect(performance.now() - t).toBeLessThan(8000) })
 })

@@ -5,9 +5,11 @@
 
 import { segmentsOf } from '../drawing/align'
 import { DrawingImportError, importDrawingFile, readPdfVectors, renderPdfPage } from '../drawing/import-file'
+import { loadPdfJs } from '../drawing/pdfjs'
 import type { Reading } from './meta'
 import { addProofs, dropProofs, fileOf, keepFile } from './store'
 import type { Proof } from './types'
+import { svgLines } from './svg-lines'
 
 export interface Paper {
   /** Picture of the page; null for a DXF, which is only lines. */
@@ -26,7 +28,7 @@ export interface Paper {
   /** Width of what is drawn, for a file in real metres. */
   metres: number | null
 }
-export type NoPaper = 'dwg' | 'password' | 'broken' | 'not-one' | 'no-room' | 'gone'
+export type NoPaper = 'dwg' | 'password' | 'broken' | 'not-one' | 'no-room' | 'gone' | /** What reads it is not here yet, and there is no network to bring it. */ 'no-net'
 export const isPaperFile = (f: Pick<File, 'name' | 'type'>): boolean => /\.(pdf|png|jpe?g|webp|svg|dxf|dwg)$/i.test(f.name) || /^(application\/pdf|image\/(png|jpeg|webp|svg\+xml))$/.test(f.type)
 
 const SIDE = 4096, MM_PER_POINT = 25.4 / 72
@@ -36,17 +38,17 @@ const MOST_LINES = 60_000
 const flat = (s: ReadonlyArray<{ a: { x: number; y: number }; b: { x: number; y: number } }>, x0: number, y1: number, w: number): Float32Array => Float32Array.from(s.flatMap(({ a, b }) => [(a.x - x0) / w, (a.y - y1) / w, (b.x - x0) / w, (b.y - y1) / w]))
 
 /** The parts the browser does not let through a canvas, out. Nothing of it runs: it is read as text, never put in the page. */
-async function plainSvg(b: Blob): Promise<{ b: Blob; less: boolean }> {
+async function plainSvg(b: Blob): Promise<{ b: Blob; less: boolean; root: Element }> {
   const d = new DOMParser().parseFromString(await b.text(), 'image/svg+xml'); let less = false
   if (d.querySelector('parsererror') || d.documentElement.localName !== 'svg') throw new Error('not an svg')
   for (const e of [...d.querySelectorAll('script, foreignObject')]) { if (e.localName === 'foreignObject' && !e.closest('switch')) less = true; e.remove() }
   for (const e of d.querySelectorAll('image')) if (!/^data:/i.test((e.getAttribute('href') ?? e.getAttributeNS('http://www.w3.org/1999/xlink', 'href') ?? 'data:').trim())) { less = true; e.remove() }
-  return { b: new Blob([new XMLSerializer().serializeToString(d)], { type: 'image/svg+xml' }), less }
+  return { b: new Blob([new XMLSerializer().serializeToString(d)], { type: 'image/svg+xml' }), less, root: d.documentElement }
 }
 
 /** Through a canvas always: it takes out whatever an SVG carries, and leaves a photo turned as it is seen. */
-async function picture(b: Blob, svg: boolean): Promise<{ url: string; tall: number; less: boolean }> {
-  const plain = svg ? await plainSvg(b) : { b, less: false }, src = URL.createObjectURL(plain.b)
+async function picture(b: Blob, svg: boolean): Promise<{ url: string; tall: number; less: boolean; lines: Float32Array }> {
+  const plain = svg ? await plainSvg(b) : { b, less: false, root: null }, src = URL.createObjectURL(plain.b)
   try {
     const img = new Image(); img.src = src; await img.decode()
     // An SVG with only a viewBox has no size of its own; the browser gives it one with its shape.
@@ -54,7 +56,7 @@ async function picture(b: Blob, svg: boolean): Promise<{ url: string; tall: numb
     const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
     const out = await new Promise<Blob | null>((res) => c.toBlob(res, 'image/png')); c.width = 0
     if (!out) throw new Error('no picture')
-    return { url: URL.createObjectURL(out), tall: h / w, less: plain.less }
+    return { url: URL.createObjectURL(out), tall: h / w, less: plain.less, lines: plain.root ? svgLines(plain.root, w, h, MOST_LINES) : new Float32Array(0) }
   } finally { URL.revokeObjectURL(src) }
 }
 
@@ -62,10 +64,12 @@ async function read(b: Blob, name: string, page: number): Promise<Paper | NoPape
   const head = new TextDecoder('latin1').decode(await b.slice(0, 1024).arrayBuffer()), svg = /<svg[\s>]/i.test(head) || (/^\s*(<\?xml|<!--|<!DOCTYPE svg)/i.test(head) && /\.svg$/i.test(name))
   try {
     if (head.startsWith('%PDF-')) {
+      // The file has no fault: it is what opens it that did not come.
+      try { await loadPdfJs() } catch { return 'no-net' }
       const bytes = new Uint8Array(await b.arrayBuffer()), p = await renderPdfPage(bytes, page), v = await readPdfVectors(bytes, page).catch(() => null), segs = v ? segmentsOf(v.entities) : []
       return { url: p.url, ink: true, tall: p.height / p.width, pages: p.pageCount, lines: segs.length > MOST_LINES ? new Float32Array(0) : flat(segs, 0, p.height, p.width), mm: p.width * MM_PER_POINT, metres: null }
     }
-    if (svg || /^(\x89PNG|\xff\xd8\xff|RIFF....WEBP)/s.test(head)) return { ...await picture(b, svg), ink: svg, pages: 1, lines: new Float32Array(0), mm: null, metres: null }
+    if (svg || /^(\x89PNG|\xff\xd8\xff|RIFF....WEBP)/s.test(head)) return { ...await picture(b, svg), ink: svg, pages: 1, mm: null, metres: null }
     const { input } = await importDrawingFile(new File([b], name)), segs = segmentsOf(input.entities)
     if (!segs.length) return 'not-one'
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
@@ -73,9 +77,13 @@ async function read(b: Blob, name: string, page: number): Promise<Paper | NoPape
     const w = Math.max(x1 - x0, 1e-9)
     return { url: null, ink: false, tall: (y1 - y0) / w, pages: 1, lines: flat(segs, x0, y1, w), mm: null, metres: input.metresPerUnit ? w * input.metresPerUnit : null }
   } catch (e) {
+    if (/dynamically imported module|Importing a module|error loading/i.test((e as Error)?.message ?? '')) return 'no-net'
     return e instanceof DrawingImportError ? (e.code === 'dwg' ? 'dwg' : e.code === 'pdfPassword' ? 'password' : e.code === 'pdfBroken' ? 'broken' : 'not-one') : 'broken'
   }
 }
+
+/** Brings what opens a PDF while there is network: its worker too. */
+export const readPapersAhead = async (): Promise<void> => { try { const { GlobalWorkerOptions: w } = await loadPdfJs(); if (w.workerSrc) await fetch(w.workerSrc) } catch { /* the next time */ } }
 
 /** The last ones looked at, already made. */
 const made = new Map<string, Promise<Paper | NoPaper>>()

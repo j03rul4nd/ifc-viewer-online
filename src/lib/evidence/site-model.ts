@@ -8,11 +8,13 @@ import type { GeorefExtraction } from '../geo/geo-types'
 import { MAX_FILE } from '../workspace/round-clash/run'
 import { keepSiteModel, siteModelKept, type SiteModel } from './store'
 
-export type NoModel = 'no-file' | 'too-big' | 'unreadable'
+export type NoModel = 'no-file' | 'too-big' | 'unreadable' | 'no-network'
+/** What reads a model comes from the web the first time: without network its failure says nothing of the file. */
+const offline = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false
 /** Opening a big file says nothing for minutes; longer than this it is not coming back. */
 const SILENCE_MS = 300_000
 
-const plansOf = (blob: Blob, signal: AbortSignal | undefined, tell: (f: number) => void): Promise<Pick<SiteModel, 'storeys' | 'plans' | 'rooms' | 'fit'> | Exclude<NoModel, 'no-file'>> => new Promise((res, rej) => {
+const plansOf = (blob: Blob, signal: AbortSignal | undefined, tell: (f: number) => void): Promise<Pick<SiteModel, 'storeys' | 'plans' | 'rooms' | 'fit'> | 'too-big' | 'unreadable'> => new Promise((res, rej) => {
   const w = new Worker(new URL('../../workers/evidence-plan.worker.ts', import.meta.url), { type: 'module', name: 'evidence-plan' })
   let timer: ReturnType<typeof setTimeout>
   const end = (f: () => void): void => { clearTimeout(timer); signal?.removeEventListener('abort', stop); w.terminate(); f() }
@@ -43,8 +45,10 @@ export async function siteModelOf(deliveryId: string, blob: () => Promise<Blob |
   if (!b) return had ?? 'no-file'
   if (b.size > MAX_FILE) return had ?? 'too-big'
   const got = await plansOf(b, o.signal, (f) => o.tell?.(f))
-  if (typeof got === 'string') return had ?? got
+  if (typeof got === 'string') return had ?? (got === 'unreadable' && offline() ? 'no-network' : got)
   const m: SiteModel = { v: 1, ...got, geo: await placeOf(b) }
+  // Its place could not be looked for: kept so, it would never be on the map again.
+  if (!m.geo && offline()) return m
   // No room for it: it is made again the next time.
   await keepSiteModel(deliveryId, m)
   return m

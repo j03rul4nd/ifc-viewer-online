@@ -9,7 +9,7 @@ import type { Fact, PlanPoint, Proof } from './types'
 /** Longer than this between two photos is a stop and not more way: a coffee does not take half of the plan. */
 export const STOP_S = 120
 /** Nobody draws where they were better than this, in metres. */
-const DRAWN_M = 3
+const DRAWN_M = 4.5
 /** Of the way to the nearest photo that is sure (or end of the walk), how much it may be off. Measured against photos whose place is known, see walk.test.ts. */
 const DRIFT = 0.8
 /** How much a metre away from what the hour expects weighs, against a metre away from the way. */
