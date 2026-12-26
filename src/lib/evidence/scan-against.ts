@@ -37,7 +37,10 @@ export function against(plan: Pick<Plan, 'lines' | 'of' | 'elements'>, standing:
     // The nearest that covers enough, and there the fullest.
     let b = [...rows.keys()].sort((p, q) => Math.abs(p) - Math.abs(q)).find((x) => seenAt(x) >= ENOUGH); if (b === undefined) return
     for (const x of [b - 1, b + 1]) if (seenAt(x) > seenAt(b)) b = x
-    const at = own[n].filter(([, o]) => Math.abs(o - b! * BIN) <= BIN * 1.5).map(([, o]) => o).sort((p, q) => p - q), off = at[at.length >> 1], face: Face = { off: Math.abs(off), dx: -f.uy * Math.sign(off), dy: f.ux * Math.sign(off), seen: seenAt(b), metres: f.l, at: { x: f.x1 + (f.ux * f.l) / 2, y: f.y1 + (f.uy * f.l) / 2 } }, had = out.get(f.g)
+    const at = own[n].filter(([, o]) => Math.abs(o - b! * BIN) <= BIN * 1.5).map(([, o]) => o).sort((p, q) => p - q), side = at[at.length >> 1], mx = f.x1 + (f.ux * f.l) / 2 - f.uy * side, my = f.y1 + (f.uy * f.l) / 2 + f.ux * side
+    // Nobody sees the back of a wall through its front: where the front is shorter on the plan, by a wall that meets it, its rest was measured from the back, one thickness too much.
+    let off = side; for (const o of faces) { if (o.g !== f.g || Math.abs(o.ux * f.uy - o.uy * f.ux) > 0.03) continue; const x = mx - o.x1, y = my - o.y1, along = x * o.ux + y * o.uy, sign = o.ux * f.ux + o.uy * f.uy > 0 ? 1 : -1, d = (y * o.ux - x * o.uy) * sign; if (along > -f.l / 2 && along < o.l + f.l / 2 && Math.abs(d) < Math.abs(off)) off = d }
+    const face: Face = { off: Math.abs(off), dx: -f.uy * Math.sign(off), dy: f.ux * Math.sign(off), seen: seenAt(b), metres: f.l, at: { x: f.x1 + (f.ux * f.l) / 2, y: f.y1 + (f.uy * f.l) / 2 } }, had = out.get(f.g)
     if (had) had.push(face); else out.set(f.g, [face])
   })
   return [...out].map(([g, l]) => ({ g, faces: l, main: l.reduce((a, b) => (b.seen * b.metres > a.seen * a.metres ? b : a)) })).sort((a, b) => b.main.off - a.main.off)

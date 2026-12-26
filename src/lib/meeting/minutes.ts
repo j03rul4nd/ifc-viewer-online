@@ -66,9 +66,9 @@ export function minutesHtml({ title, date, models, items, startedAt, strings: s 
   return `<h2>${esc(title || s.minutes)}</h2><p>${esc(date)}${models.length ? `<br>${esc(s.models)}: ${esc(models.join(', '))}` : ''}</p>${body || `<p>${esc(s.nothing)}</p>`}`
 }
 
-/** Excel runs a cell that starts with one of these as a formula. */
+/** Excel runs a cell that starts with one of these as a formula. A number below zero is a number: with a quote before it, it would be a text and could not be added up. */
 export const csvCell = (v: string): string => {
-  const safe = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v
+  const safe = /^[=+\-@\t\r]/.test(v) && !/^-\d+(?:[.,]\d+)?$/.test(v) ? `'${v}` : v
   return /[";,\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
 }
 

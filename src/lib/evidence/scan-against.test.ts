@@ -10,6 +10,11 @@ describe('what is built, against the plan', () => {
   it('a wall in its place, seen from one side: its back is not a wall that is thinner', () => { const w = of(against(plan, row(0, 0, 5, 0)), 'wall')!; expect(w.main.off).toBeLessThan(0.02); expect(w.faces).toHaveLength(1) })
   it('one built 12 cm lower says how much and which way', () => { const w = of(against(plan, row(0, -0.12, 5, -0.12)), 'wall')!; expect(w.main.off).toBeCloseTo(0.12, 1); expect(w.main.dy).toBeCloseTo(-1, 5); expect(w.main.dx).toBeCloseTo(0, 5) })
   it('a cupboard against a wall that is also seen does not move it', () => { expect(of(against(plan, [...row(0, 0, 5, 0), ...row(1, -0.25, 3.4, -0.25)]), 'wall')!.main.off).toBeLessThan(0.02) })
+  it('where a wall meets it the front is short on the plan: its rest is not measured from the back', () => {
+    // 12 cm thick; the front (y = 0) has only its last metre and a half, the back (y = -0.12) is whole.
+    const short = { ...plan, lines: Float32Array.from([3.5, 0, 5, 0, 5, 0, 5, -0.12, 5, -0.12, 0, -0.12]), of: Uint16Array.from([0, 0, 0]) }
+    const w = of(against(short, row(0, 0.1, 5, 0.1)), 'wall')!; for (const f of w.faces) expect(f.off).toBeCloseTo(0.1, 1); expect(w.main.off).toBeLessThan(0.12); expect(w.main.dy).toBeCloseTo(1, 5)
+  })
   it('what nobody scanned is not said', () => { const l = against(plan, row(0, 0, 5, 0)); expect(of(l, 'column')).toBeUndefined(); expect(of(against(plan, row(0, 0, 1, 0)), 'wall')).toBeUndefined() })
   it('a partition that nobody drew is said once, with its length', () => { const l = extra(plan, [...row(0, 0, 5, 0), ...row(2, 2, 2, 4), 7, 7]); expect(l).toHaveLength(1); expect(l[0].long).toBeCloseTo(2, 1); expect(l[0].y).toBeCloseTo(3, 1) })
 })

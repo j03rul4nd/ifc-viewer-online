@@ -3,7 +3,7 @@
 // Which of the two is right is not known here.
 
 import { useEffect, useMemo, useState } from 'react'
-import { csvCell } from '../../../../lib/meeting/minutes'
+import { tableForExcel } from '../../../../lib/evidence/excel'
 import { paperOf } from '../../../../lib/evidence/paper'
 import { layPairs } from '../../../../lib/evidence/place'
 import type { Plan } from '../../../../lib/evidence/plan'
@@ -57,7 +57,7 @@ export default function Built({ list, plan, name, lang, onSee }: { list: readonl
     if (!all.length) return <p key={o.id} data-testid="site-built" data-n={0} className="mt-3 text-[13.5px] text-[var(--text-dim)]">{t('No wall of this plan can be compared with {{name}}: hardly any of them is seen in it.', { name: o.name })}</p>
     // Eight rows with the same name say nothing eight times.
     const same = off.length > 1 && new Set(off.slice(0, SHOWN).map(called)).size === 1
-    const save = (): void => { const rows = [[t('Element'), 'GlobalId', 'X (m)', 'Y (m)', t('What it is'), t('Difference (m)'), t('Seen (%)')], ...all.map((x) => { const p = at(x.main.at); return [called(x), x.g, p.x.toFixed(2), p.y.toFixed(2), x.main.off > SAME_M ? says(x.main) : t('Where the plan says'), x.main.off.toFixed(2), String(Math.round(x.main.seen * 100))] }), ...more.map((m) => { const p = at(m); return ['', '', p.x.toFixed(2), p.y.toFixed(2), t('It stands, and it is not on the plan'), '', ''] }), ...(was ? [...was.than.came.map((m) => ({ m, s: t('It stands, and on {{day}} it did not', day) })), ...was.than.gone.map((m) => ({ m, s: t('It stood on {{day}}, and it does not now', day) }))].map(({ m, s }) => { const p = at(m); return ['', '', p.x.toFixed(2), p.y.toFixed(2), s, m.long.toFixed(1), ''] }) : [])]; saveBlob(`${[name, o.name].join(' ').replace(/[\\/:*?"<>|]+/g, '-')}.csv`, new Blob([`\uFEFF${rows.map((l) => l.map(csvCell).join(',')).join('\r\n')}\r\n`], { type: 'text/csv;charset=utf-8' })) }
+    const save = (): void => { const rows = [[t('Element'), 'GlobalId', 'X (m)', 'Y (m)', t('What it is'), t('Difference (m)'), t('Seen (%)')], ...all.map((x) => { const p = at(x.main.at); return [called(x), x.g, p.x.toFixed(2), p.y.toFixed(2), x.main.off > SAME_M ? says(x.main) : t('Where the plan says'), x.main.off.toFixed(2), String(Math.round(x.main.seen * 100))] }), ...more.map((m) => { const p = at(m); return ['', '', p.x.toFixed(2), p.y.toFixed(2), t('It stands, and it is not on the plan'), '', ''] }), ...(was ? [...was.than.came.map((m) => ({ m, s: t('It stands, and on {{day}} it did not', day) })), ...was.than.gone.map((m) => ({ m, s: t('It stood on {{day}}, and it does not now', day) }))].map(({ m, s }) => { const p = at(m); return ['', '', p.x.toFixed(2), p.y.toFixed(2), s, m.long.toFixed(1), ''] }) : [])]; saveBlob(`${[name, o.name].join(' ').replace(/[\\/:*?"<>|]+/g, '-')}.csv`, tableForExcel(rows, lang)) }
     const line = [many('{{n}} wall or column where the plan says/{{n}} walls and columns where the plan says', all.length - off.length), off.length ? many('{{n}} somewhere else/{{n}} somewhere else', off.length) : '', more.length ? many('{{n}} thing that is not on the plan/{{n}} things that are not on the plan', more.length) : ''].filter(Boolean).join(' · ')
     return (
       <div key={o.id}>{since}<details data-testid="site-built" data-n={off.length} className="mt-3 text-[13.5px]">
