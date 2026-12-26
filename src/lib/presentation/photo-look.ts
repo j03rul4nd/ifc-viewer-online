@@ -78,6 +78,8 @@ export interface PhotoLookHost {
   paint(): Promise<void>
   /** Put the models' own colours back. */
   unpaint(): Promise<void>
+  /** True while something else is the ground, such as the map: it carries its own shadows. */
+  hasGround?(): boolean
   /** Equirectangular HDR texture; injected so tests never touch the network. */
   loadEnvironment(): Promise<THREE.Texture>
   /** Texture loader for the triplanar concrete/timber maps; omitted = flat PBR. */
@@ -120,6 +122,8 @@ export interface PhotoLook {
   disable(): Promise<void>
   /** Re-apply shadows to meshes streamed in after enable(). */
   refresh(): void
+  /** Call when `hasGround` changes. */
+  syncGround(): void
   dispose(): Promise<void>
 }
 
@@ -131,6 +135,12 @@ export function createPhotoLook(host: PhotoLookHost): PhotoLook {
   let pbr: ReturnType<typeof createPbrSwap> | null = null
 
   const queue = (fn: () => Promise<void>): Promise<void> => (busy = busy.then(fn, fn))
+
+  // At the foot of the model and hundreds of metres wide: over a map it cut through
+  // the houses around and tinted them brown up to the model's floor.
+  function syncGround(): void {
+    if (ground) ground.visible = !host.hasGround?.()
+  }
 
   function shadowMeshes(): void {
     if (!saved) return
@@ -233,6 +243,7 @@ export function createPhotoLook(host: PhotoLookHost): PhotoLook {
     g.userData.photoLook = true
     scene.add(g)
     ground = g
+    syncGround()
 
     shadowMeshes()
     await host.paint()
@@ -291,6 +302,7 @@ export function createPhotoLook(host: PhotoLookHost): PhotoLook {
     enable: () => queue(enable),
     disable: () => queue(disable),
     refresh: shadowMeshes,
+    syncGround,
     dispose: () => queue(disable),
   }
 }

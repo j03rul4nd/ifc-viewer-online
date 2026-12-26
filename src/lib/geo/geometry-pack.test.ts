@@ -168,7 +168,7 @@ describe('geometry-pack', () => {
 describe('the kind of a facade in sixteen bits', () => {
   it('has room for every kind, pattern and seed the walls write', () => {
     const unit = LAYOUT.aFacC.unit![3]
-    for (let kind = 0; kind <= 5; kind++) for (let pattern = 0; pattern <= 3; pattern++) for (const seed of [0, 1, 127, 254, 255]) {
+    for (let kind = 0; kind <= 7; kind++) for (let pattern = 0; pattern <= 5; pattern++) for (const seed of [0, 1, 127, 254, 255]) {
       const v = kind + 8 * pattern + (seed + 0.5) / 256
       const back = (Math.round((v / unit) * 65535) / 65535) * unit
       expect([Math.floor(back), Math.floor((back % 1) * 256)]).toEqual([kind + 8 * pattern, seed])

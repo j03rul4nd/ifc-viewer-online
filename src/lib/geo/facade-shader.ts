@@ -278,7 +278,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
     roughness: WALL_ROUGHNESS,
   })
   material.name = 'facade-lit'
-  material.customProgramCacheKey = () => 'facade-lit-look-12'
+  material.customProgramCacheKey = () => 'facade-lit-look-14'
   // 1 when the wall's metres come as small integers (geometry-pack LAYOUT), 0 as floats.
   const units = { value: 0 }
   material.userData.facadeUnits = units
@@ -329,7 +329,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
         #include <begin_vertex>
         vFacA = aFacA * mix(1.0, 0.01, uFacadeUnits);
         vFacB = aFacB * mix(1.0, 1.0 / 1024.0, uFacadeUnits);
-        vFacC = aFacC * mix(vec4(1.0), vec4(1.0, 1.0, 1.0, 32.0), uFacadeUnits);
+        vFacC = aFacC * mix(vec4(1.0), vec4(1.0, 1.0, 1.0, 64.0), uFacadeUnits);
         ${NIGHT_WASH_VERTEX_MAIN}
       `)
 
@@ -386,6 +386,9 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
           // A mountain house (alpine-houses): 3 more, a stone foot and boards over it.
           // 6 and 7: balconies that are bodies (house-relief), of a town and of a mountain
           // house. Their doors are drawn here, they are not.
+          // Pattern 4: a framed window in a wall of concrete panels, one to a bay and a storey. 5: in plain render.
+          bool panels = style > 3.5 && style < 4.5, estate = style > 3.5;
+          if (estate) style = 1.0;
           bool built = kind > 5.5;
           if (built) kind = kind > 6.5 ? 4.0 : 1.0;
           bool alpine = kind > 2.5;
@@ -413,7 +416,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
           // Forty years of sun and rain: slow, wide and faint, never a texture.
           col *= 1.0 + 0.028 * sin(u * 0.41 + seed + 1.7 * sin(h * 0.27 + seed)) * sin(h * 0.33 + seed * 0.7) + 0.015 * sin(u * 1.3 + h * 0.21 + seed * 2.0);
           // The ground floor is stone or a darker render, on a plinth.
-          float based = kind < 2.0 ? step(0.45, facHash(vec3(seed, 1.0, 6.0))) : 0.0;
+          float based = kind < 2.0 && !estate ? step(0.45, facHash(vec3(seed, 1.0, 6.0))) : 0.0;
           if (h < G) col *= mix(0.95, 0.80, based);
           // What it is built of, at arm's length and gone within a street: courses of
           // brick on a red wall, blocks on a stone base. Each is its own mean from afar.
@@ -438,6 +441,13 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
           if (h > G - 0.2 && h < top - 1.4) {
             float fv = mod(h - G + 0.06, S);
             col *= 1.0 - 0.07 * facCover(fv - 0.06, 0.06, wh);
+          }
+          if (panels) {
+            // Cast in moulds and hung by crane: each its own shade of the mix, sealed along the edges.
+            float pw = bw > 0.0 ? bw : 3.0, row = h < G ? -1.0 : floor((h - G) / S), pv = h < G ? h - G : mod(h - G, S);
+            float pu = (fract(u / pw + 0.5) - 0.5) * pw;
+            col *= 1.0 + 0.055 * (facHash(vec3(floor(u / pw), row, seed + 5.0)) - 0.5);
+            col *= 1.0 - 0.30 * max(facCover(pu, 0.016, wu), max(facCover(pv, 0.018, wh), facCover(pv - S, 0.018, wh)));
           }
           // Cornice: a pale lip that shades the wall under it, then the parapet
           // and its coping.

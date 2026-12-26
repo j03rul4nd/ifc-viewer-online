@@ -13,6 +13,7 @@
 
 import type { SpatialNode } from '../../types'
 import { simulateSkiDayHere } from '../ski/ski-states'
+import { simulateTrainsHere } from '../trains/train-sim'
 import { buildCatalog, newTwinId, queryMatches, type Binding, type CatalogEntry, type DeviceSource, type TwinRule, type ElementRef } from './devices'
 
 export const SIM_HOME_URL = 'sim:home'
@@ -142,6 +143,8 @@ export function simulateItOps(tMs: number, rooms = 12): unknown {
 export const SIM_PRESETS: Record<string, (tMs: number) => unknown> = {
   // Lifts and pistes of the ski area on the map (lib/ski/ski-states).
   'sim:ski-day': simulateSkiDayHere,
+  // Trains on the tracks of the map on screen (lib/trains).
+  'sim:trains': simulateTrainsHere,
   [SIM_ITOPS_URL]: (t) => simulateItOps(t),
   [SIM_HOME_URL]: simulateHome,
   [SIM_COMMUNITY_URL]: (t) => simulateCommunity(t),

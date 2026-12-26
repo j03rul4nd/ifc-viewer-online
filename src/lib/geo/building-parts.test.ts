@@ -11,7 +11,8 @@
 // module was added to collect.
 
 import { describe, it, expect } from 'vitest'
-import { partitionBuildingParts, ringCentroid } from './building-parts'
+import { outlineRemainder, partitionBuildingParts, ringCentroid } from './building-parts'
+import { pointInPolygon } from './context-suppression'
 
 const square = (cx: number, cy: number, r: number) => [
   { x: cx - r, y: cy - r }, { x: cx + r, y: cy - r },
@@ -152,5 +153,20 @@ describe('partitionBuildingPartsByOverlap', () => {
     )
     expect(r.cappedOutlines.has('b')).toBe(false)
     expect(r.supersededOutlines.has('b')).toBe(false)
+  })
+})
+
+describe('what is left of an outline once its parts are cut out', () => {
+  const sq = (x0: number, y0: number, x1: number, y1: number) => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }]
+  const covers = (rest: ReturnType<typeof outlineRemainder>, p: { x: number; y: number }): boolean =>
+    rest.some((r) => pointInPolygon(p, r.ring) && !r.holes.some((h) => pointInPolygon(p, h)))
+  it('never fills a courtyard, whether it stands clear of the parts or against one', () => {
+    for (const x of [12, 10]) {
+      const rest = outlineRemainder(sq(0, 0, 30, 30), [sq(x, 10, 20, 20)], [sq(0, 0, 10, 30)])
+      expect(covers(rest, { x: 16, y: 15 })).toBe(false)
+      expect(covers(rest, { x: 5, y: 15 })).toBe(false)
+      expect(covers(rest, { x: 25, y: 15 })).toBe(true)
+      expect(rest[0].holes.length).toBe(x === 12 ? 1 : 0)
+    }
   })
 })

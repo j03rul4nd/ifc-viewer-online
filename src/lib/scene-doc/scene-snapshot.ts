@@ -11,6 +11,7 @@ import { useVectorLayerStore } from '../../stores/vectorLayerStore'
 import { useTwinDeviceStore } from '../../stores/twinDeviceStore'
 import { buildSceneDoc, type SceneDoc, type SceneModel } from './scene-doc'
 import { encodeSceneLink } from './scene-link'
+import { DEFAULT_INTERIOR, sameInterior } from './scene-interior'
 import { backgroundToSpec, mapToSpec, portableModelUrl, roundVec } from './scene-capture'
 
 export interface SceneSnapshot {
@@ -63,6 +64,8 @@ export async function snapshotScene(opts: {
       ...(map ? { map } : {}),
       ...(background ? { background } : {}),
       ...(map && hide.length ? { hide } : {}),
+      ...(map && (geo.interiorLamps > 0 || !sameInterior(geo.interior, DEFAULT_INTERIOR)) ? { interior: geo.interior } : {}),
+      ...(map && geo.sceneRails.length ? { rails: geo.sceneRails } : {}),
       ...(opts.camera ? { camera: { position: roundVec(opts.camera.position), target: roundVec(opts.camera.target) } } : {}),
     },
   })

@@ -35,6 +35,7 @@ import type { FileLayer } from '../lib/layers/formats/types'
 import type { AddResult } from '../lib/layers/vector-runner'
 import type { WfsCapabilities } from '../lib/layers/wfs'
 import type { HeightMode } from '../lib/layers/geojson'
+import { isUntouched } from '../lib/coordination-datum'
 import type { ViewerAPI } from '../lib/viewer'
 import { useSceneStore } from '../stores/sceneStore'
 import { placementFromExtraction } from '../lib/geo/placement'
@@ -62,7 +63,10 @@ function georefPairing(api: ViewerAPI | null): AnchorPairing | null {
   if (!api) return null
   const { models, activeModelId } = useSceneStore.getState()
   const georefs = useGeoStore.getState().georefByModel
-  const order = [...models].sort((a, b) => Number(b.id === activeModelId) - Number(a.id === activeModelId))
+  // One that stands as drawn first: the scene is turned like its file, not like
+  // a model drawn beside it. Among those, the active one.
+  const moved = new Set(models.filter((m) => !isUntouched(api.getModelTransform(m.id))).map((m) => m.id))
+  const order = [...models].sort((a, b) => Number(moved.has(a.id)) - Number(moved.has(b.id)) || Number(b.id === activeModelId) - Number(a.id === activeModelId))
   for (const m of order) {
     const g = georefs[m.id]
     const b = api.getModelBounds(m.id)

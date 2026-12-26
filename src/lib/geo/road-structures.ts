@@ -16,6 +16,7 @@
 // Sizes are the ordinary ones for each thing. None is surveyed: the mesh says so
 // in `userData.approximate`.
 
+import { stonyBed } from './track-detail'
 import * as THREE from 'three'
 import { GrowableArray } from './growable-array'
 import type { EarthWay, Earthworks, P2, Portal, Region, RegionVertex } from './earthworks'
@@ -27,9 +28,13 @@ export type RGB = readonly [number, number, number]
 const CONCRETE: RGB = [0.342, 0.33, 0.296]
 const COPING: RGB = [0.502, 0.487, 0.445]
 const RETAINING: RGB = [0.285, 0.274, 0.243]
+/** Broken stone on a railway deck. */
+export const BALLAST: RGB = [0.27, 0.235, 0.19]
 const ASPHALT: RGB = [0.24, 0.245, 0.26]
 const APRON_M = 14
 const APRON_PARTS = 5
+/** …and across, so that it can stop at the ramp next to it. */
+const APRON_ACROSS = 4
 const FLOOR: RGB = [0.16, 0.16, 0.16]
 const VERGE: RGB = [0.178, 0.178, 0.162]
 const STEEL: RGB = [0.42, 0.44, 0.46]
@@ -344,7 +349,19 @@ function* cuts(sink: StructureSink, works: Earthworks): Steps<void> {
     let last = row(-0.8)
     for (let k = 0; k <= APRON_PARTS; k++) {
       const next = row(APRON_M * k / APRON_PARTS)
-      sink.flat([last.l, next.l, next.r, last.r], [last.zl, next.zl, next.zr, last.zr], ASPHALT)
+      // Not over the ramp beside it: this sheet lay across that opening like a shelf.
+      const between = (a: P2, b: P2, t: number): P2 => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
+      const over = (t: number): boolean => [0.1, 0.5, 0.9].some((u) => {
+        const c = between(between(last.l, last.r, t), between(next.l, next.r, t), u), v = works.cutAt(c.x, c.y)
+        return !!v && v.roadGroundM - v.roadM > 0.5
+      })
+      const zt = (a: number, b: number, t: number): number => a + (b - a) * t
+      for (let q = 0; q < APRON_ACROSS; q++) {
+        const t0 = q / APRON_ACROSS, t1 = (q + 1) / APRON_ACROSS
+        if (over(t0 + 0.02) || over(t1 - 0.02)) continue
+        sink.flat([between(last.l, last.r, t0), between(next.l, next.r, t0), between(next.l, next.r, t1), between(last.l, last.r, t1)],
+          [zt(last.zl, last.zr, t0), zt(next.zl, next.zr, t0), zt(next.zl, next.zr, t1), zt(last.zl, last.zr, t1)], ASPHALT)
+      }
       last = next
     }
   }
@@ -868,6 +885,8 @@ if ( vPanel < -1.5 ) {
 }`)
   }
   m.customProgramCacheKey = () => 'cast-concrete-under-2'
+  // The bed of a raised railway is broken stone (rail-viaduct).
+  stonyBed(m, [BALLAST])
   return m
 }
 

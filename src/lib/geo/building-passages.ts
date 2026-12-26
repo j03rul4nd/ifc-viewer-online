@@ -55,9 +55,12 @@ export function passageOpenings(elements: ReadonlyArray<unknown>): OsmFeature[] 
       const p = line[e ? line.length - 1 : 0], q = line[e ? line.length - 2 : 1], l = Math.hypot(p.x - q.x, p.y - q.y) || 1
       const d = { x: (p.x - q.x) / l, y: (p.y - q.y) / l }
       let best: { at: P2; n: P2; len: number } | null = null, near = REACH_M
+      const x0 = p.x - REACH_M, x1 = p.x + REACH_M, y0 = p.y - REACH_M, y1 = p.y + REACH_M
       for (const r of rings) for (let i = 1; i < r.length; i++) {
-        const a = r[i - 1], b = r[i], len = Math.hypot(b.x - a.x, b.y - a.y)
-        if (len < 1.5 || Math.min(a.x, b.x) > p.x + REACH_M || Math.max(a.x, b.x) < p.x - REACH_M || Math.min(a.y, b.y) > p.y + REACH_M || Math.max(a.y, b.y) < p.y - REACH_M) continue
+        const a = r[i - 1], b = r[i]
+        if (a.x > x1 && b.x > x1 || a.x < x0 && b.x < x0 || a.y > y1 && b.y > y1 || a.y < y0 && b.y < y0) continue
+        const len = Math.hypot(b.x - a.x, b.y - a.y)
+        if (len < 1.5) continue
         const u = { x: (b.x - a.x) / len, y: (b.y - a.y) / len }, half = Math.min(wide, len - 0.3) / 2
         const s = Math.max(half, Math.min(len - half, (p.x - a.x) * u.x + (p.y - a.y) * u.y)), at = { x: a.x + u.x * s, y: a.y + u.y * s }
         const off = Math.hypot(at.x - p.x, at.y - p.y), n = d.x * -u.y + d.y * u.x > 0 ? { x: -u.y, y: u.x } : { x: u.y, y: -u.x }

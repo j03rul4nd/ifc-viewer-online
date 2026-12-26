@@ -97,8 +97,10 @@ const BY_RAIL: Record<string, string> = { subway: 'metro', tram: 'tram', light_r
 const BY_FURNITURE: Record<string, string> = {
   bench: 'bench', waste_basket: 'bin', drinking_water: 'drinkingFountain', street_lamp: 'lamp', bollard: 'bollard', shower: 'shower',
   lifeguard: 'lifeguard', beach_volleyball: 'court', artwork: 'artwork', playground: 'playground', shelter: 'shelter',
-  street_access: 'wayDown', garage_door: 'garageDoor',
+  street_access: 'wayDown', garage_door: 'garageDoor', loading_dock: 'loadingDock',
 }
+/** What stands between blocks of flats (housing-yards). */
+const BY_YARD: Record<string, string> = { bikes: 'bikeStand', shed: 'bikeStand', bins: 'bins', containers: 'bins', line: 'clothesLine' }
 const BY_BARRIER: Record<string, string> = {
   fence: 'fence', wall: 'wall', hedge: 'hedge', retaining_wall: 'retainingWall', guard_rail: 'guardRail', city_wall: 'cityWall', handrail: 'handrail',
 }
@@ -119,7 +121,7 @@ const sacredType = (s: OsmFeature['style']): string | undefined => {
 
 /** Every word `typeOf` can answer: the languages are checked against it. */
 export const OBJECT_TYPES: readonly string[] = [...new Set([
-  ...[BY_LABEL, BY_USE, BY_HIGHWAY, BY_RAIL, BY_FURNITURE, BY_BARRIER, BY_PIER, BY_SACRED].flatMap((m) => Object.values(m)), ...BUILT_TYPES,
+  ...[BY_LABEL, BY_USE, BY_HIGHWAY, BY_RAIL, BY_FURNITURE, BY_YARD, BY_BARRIER, BY_PIER, BY_SACRED].flatMap((m) => Object.values(m)), ...BUILT_TYPES,
   'building', 'slipRoad', 'roundabout', 'sidewalk', 'escalator', 'crossing', 'square', 'surfaceParking', 'railway', 'platform', 'bridge',
   'sea', 'watercourse', 'lake', 'pond', 'fountain', 'water', 'dam', 'weir', 'waterfall', 'lock', 'rapids',
   'park', 'wood', 'green', 'beach', 'rock', 'tree', 'treeRow', 'treeInvented', 'trafficLight', 'thing',
@@ -152,7 +154,7 @@ export function typeOf(f: OsmFeature, invented = false): string {
     case 'tree': return invented ? 'treeInvented' : f.id.includes('#') ? 'treeRow' : 'tree'
     case 'signal': return 'trafficLight'
     case 'pier': return BY_PIER[s.pierKind ?? ''] ?? 'pier'
-    case 'furniture': return builtThing(f)?.type ?? BY_LABEL[f.label ?? ''] ?? BY_FURNITURE[s.furniture ?? ''] ?? 'thing'
+    case 'furniture': return builtThing(f)?.type ?? BY_YARD[s.yard?.what ?? ''] ?? BY_LABEL[f.label ?? ''] ?? BY_FURNITURE[s.garageDoor?.form === 'dock' ? 'loading_dock' : s.furniture ?? ''] ?? 'thing'
     case 'barrier': return BY_BARRIER[s.barrier ?? ''] ?? 'fence'
     default: return 'thing'
   }
@@ -265,7 +267,7 @@ export function describeObject(c: DescribeContext, i: number, at?: { x: number; 
     const b = builtThing(f)!
     add('voltage', b.kv, 'kV', 'osm')
     // Of a line, how high it hangs is no more than what its voltage suggests: nobody should measure to it.
-    if (b.type !== 'busStop' && b.type !== 'busPlatform' && b.type !== 'skiLift' && b.type !== 'piste' && b.form !== 'area') add(b.type === 'powerLine' ? 'supports' : 'height', b.h, 'm', b.tagged ? 'osm' : 'typical')
+    if (b.type !== 'busStop' && b.type !== 'busPlatform' && b.type !== 'skiLift' && b.type !== 'piste' && (b.form !== 'area' || b.solved || (b.tagged && s.infra?.ride))) add(b.type === 'powerLine' ? 'supports' : 'height', b.h, 'm', b.tagged ? 'osm' : b.solved ? 'solved' : 'typical')
     add('rotor', b.rotorM, 'm', b.rotorTagged ? 'osm' : 'typical')
     if (b.form === 'line') add('length', length, 'm', 'shape')
     add('area', area?.areaM2, 'm2', 'shape')

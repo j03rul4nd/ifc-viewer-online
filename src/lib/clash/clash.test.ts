@@ -42,6 +42,15 @@ describe('triangle kernel', () => {
     expect(triTriDistance(T1, 0, [0, 0, 0.3, 1, 0, 0.3, 0, 1, 0.3], 0, mid)).toBeCloseTo(0.3, 5)
     expect(mid[2]).toBeCloseTo(0.15, 5)
   })
+  it('two triangles without a surface, 11 m apart, do not cross', () => {
+    // Of a real terrain and a real wall: three points in a row each.
+    const A = [-42.046, 2, -27.831, -0.046, 2, -27.831, 74.839, 2, -27.831], B = [-26.076, 1.84, -19.326, -23.376, 1.84, -19.326, -23.226, 1.84, -19.326]
+    expect(triTriIntersect(A, 0, B, 0)).toBe(false)
+    expect(triTriDistance(A, 0, B, 0, [0, 0, 0])).toBeCloseTo(8.506, 2)
+    // A face that the line goes through is crossed by the faces of the line, not by the line.
+    expect(triTriIntersect([0, 0, 0, 1, 0, 0, 0, 0, 1], 0, [0.2, -1, 0.2, 0.2, 0, 0.2, 0.2, 1, 0.2], 0)).toBe(false)
+    expect(triTriIntersect([0, 0, 0, 1, 0, 0, 0, 0, 1], 0, [0.2, -1, 0.2, 0.3, 0, 0.2, 0.2, 1, 0.2], 0)).toBe(true)
+  })
   it('point inside a closed box', () => {
     const b = buildBvh(box(0, 0, 0, 1, 1, 1))
     expect(pointInside(b, 0.5, 0.5, 0.5)).toBe(true)

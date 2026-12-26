@@ -23,6 +23,8 @@ import { STEEL_DEMO_FILE, STEEL_DEMO_URL } from './steel/demo'
 import { parsePanelAllowlist, type PanelId } from './ui/panel-rail'
 import { parseBackgroundSpec, type BackgroundSettings } from './scene/background'
 import { MAP_LOOKS } from './geo/map-look'
+import { parseInterior, type InteriorSetting } from './scene-doc/scene-interior'
+import { parseRails, type SceneRails } from './scene-doc/scene-rails'
 
 export type EmbedUiPreset = 'minimal' | 'full' | 'kiosk' | 'client' | 'article' | 'embed'
 
@@ -203,7 +205,8 @@ export interface AppUrlParams {
    * `?finish=daylight` — the IFC colours under soft daylight (the default studio
    * light bounces navy off the ground, which turns walls blue on a light page);
    * `?finish=clay` — one sober matte tone, same light;
-   * `?finish=file` — the colours written in the IFC, not the palette by class.
+   * `?finish=file` — the colours written in the IFC, not the palette by class. On the
+   * map, a model that lies under the ground also gets light of its own.
    * Default: the palette by class, studio light.
    */
   finish?: 'clay' | 'daylight' | 'file'
@@ -213,10 +216,19 @@ export interface AppUrlParams {
    */
   camera?: { position: [number, number, number]; target: [number, number, number] }
   /**
+   * `?section=px,py,pz,nx,ny,nz` — open with one section cut: a point on the
+   * plane and the direction of the side that STAYS (scene metres, Y up).
+   */
+  section?: { point: [number, number, number]; normal: [number, number, number] }
+  /**
    * `?hide=w123,w456` — OpenStreetMap features to hide in map mode for this
    * page view (not saved as the visitor's own hidden features).
    */
   hideFeatures: string[]
+  /** `?rails=y,carM,w1,w2;…` — mapped tracks whose height the page's models know (scene-doc/scene-rails). */
+  rails: SceneRails[]
+  /** `?interior=on,1,4200` — the light inside a model under the ground (scene-doc/scene-interior). */
+  interior?: InteriorSetting
   /**
    * `?scene=<url>` — a scene document (docs/SCENE_FORMAT.md) to open. It is
    * resolved before the app mounts and contributes its own parameters (see
@@ -259,8 +271,8 @@ export interface MapDeepLink {
   buildings?: boolean
   /** `showcase` also downloads the authored props — heavier, and the nicer shot. */
   detail?: 'showcase'
-  /** `xray` / `cut` tokens: open in the underground view (subsurface.ts). */
-  subsurface?: 'xray' | 'cut'
+  /** `under` / `xray` / `cut` tokens: open in the underground view (subsurface.ts). */
+  subsurface?: 'under' | 'xray' | 'cut'
   /** `base:<id>`: the basemap to open on (lib/geo/providers ids). */
   basemap?: string
 }
@@ -427,6 +439,12 @@ function parseCamera(v: string | null): AppUrlParams['camera'] {
   return { position: [n[0], n[1], n[2]], target: [n[3], n[4], n[5]] }
 }
 
+/** `px,py,pz,nx,ny,nz` → a section cut, or undefined when it is not six finite numbers with a direction. */
+function parseSection(v: string | null): AppUrlParams['section'] {
+  const c = parseCamera(v)
+  return c && Math.hypot(...c.target) > 1e-6 ? { point: c.position, normal: c.target } : undefined
+}
+
 /** Parse the given query string (defaults to the live `window.location.search`). */
 export function parseAppUrlParams(search?: string): AppUrlParams {
   const qs = search ?? (typeof window !== 'undefined' ? window.location.search : '')
@@ -490,7 +508,10 @@ export function parseAppUrlParams(search?: string): AppUrlParams {
     grid: parseBool(p.get('grid')),
     finish: parseFinish(p.get('finish')),
     camera: parseCamera(p.get('camera')),
+    section: parseSection(p.get('section')),
     hideFeatures: (p.get('hide') ?? '').split(',').map((x) => x.trim()).filter((x) => /^[nwr]\d{1,15}$/.test(x)).slice(0, 200),
+    rails: parseRails(p.get('rails')),
+    interior: parseInterior(p.get('interior')),
     sceneUrl: [resolveSceneParam(p.get('scene'))].find(isLoadableUrl),
     overrides: {
       toolbar:        parseBool(p.get('toolbar')),
@@ -546,7 +567,7 @@ function parseMapParam(v: string | null): MapDeepLink | undefined {
     if (token === 'buildings') link.buildings = true
     if (token === 'showcase')  link.detail = 'showcase'
     if (/^base:[a-z0-9-]{2,40}$/.test(token)) link.basemap = token.slice(5)
-    if (token === 'xray' || token === 'cut') link.subsurface = token
+    if (token === 'under' || token === 'xray' || token === 'cut') link.subsurface = token
   }
   return link
 }

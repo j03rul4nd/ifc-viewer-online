@@ -33,6 +33,7 @@ import { catastroCovers, catastroSource, type CatastroBuilding } from '../lib/ge
 import { fetchCatastroWithOutcome, type CatastroFetchResult, type CatastroStatus } from '../lib/geo/catastro-source'
 import { applyFusionProvenance, fuseCatastro, type PseudoWay } from '../lib/geo/catastro-fusion'
 import { diffBuildingFeatures, type CatastroUpdate } from '../lib/geo/catastro-late'
+import { buildingRings, fetchGsiBuildings, gsiElements, newGsiBuildings, type GsiBuilding } from '../lib/geo/gsi-buildings'
 import { BCN_MAX_TREES, bcnCovers, mergeBcnTrees, nearestTrees } from '../lib/geo/bcn-trees'
 import { fetchBcnTrees, type BcnTreesResult } from '../lib/geo/bcn-trees-source'
 import type { SourceIndex } from '../lib/geo/building-conflation'
@@ -66,6 +67,16 @@ const CATASTRO_BUDGET_MS = 20_000
 const CATASTRO_GRACE_MS = 1_500
 /** Past the budget, the download is abandoned outright and reported as a timeout. */
 const CATASTRO_HARD_STOP_MS = 1_000
+
+/**
+ * Japan's own outlines (gsi-buildings): asked for beside Overpass, waited for
+ * this much after it, and sent in the late pass when they come later still.
+ */
+const GSI_BUDGET_MS = 15_000
+const GSI_GRACE_MS = 1_200
+/** How far round the site they fill the gaps, and how many at most. */
+const GSI_HALF_M = 600
+const GSI_MAX = 4_000
 /**
  * Barcelona street-tree inventory (F5). The 43 MB CSV streams beside Overpass
  * for up to BCN_TREES_BUDGET_MS; the scene waits at most BCN_TREES_GRACE_MS
@@ -197,6 +208,11 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
     const bcnPromise: Promise<BcnTreesResult> = fid.bcnTrees && bcnCovers(bbox)
       ? fetchBcnTrees(bbox, { allowDownload: !fid.offline && req.allowBcnDownload === true, deadline: Date.now() + BCN_TREES_BUDGET_MS })
       : Promise.resolve({ trees: [], fromCache: false })
+    const small = isMemoryConstrained(), site = { lat: req.lat, lon: req.lon }
+    const gsiHalfM = Math.min(req.halfSizeM, small ? GSI_HALF_M / 2 : GSI_HALF_M)
+    const gsiStop = new AbortController()
+    const gsiPromise: Promise<GsiBuilding[] | null> = within(fetchGsiBuildings(site, gsiHalfM, { signal: gsiStop.signal, cacheOnly: fid.offline }), GSI_BUDGET_MS)
+      .then((v) => { if (v === null) gsiStop.abort(); return v })
     const query = buildFeaturesQuery(bbox, QUERY_TIMEOUT_S, maxElements, req.strip?.polygon)
 
     const cacheKey = osmCacheKey(req.lat, req.lon, req.halfSizeM) + (req.strip ? `~${req.strip.polygon}` : '')
@@ -275,7 +291,18 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
     // The BCN inventory missed the grace (a cold 43 MB download): its trees
     // follow in the late pass, like Catastro's buildings (T-359c).
     const treesPending = bcn === null
-    const pending = !catastroSettled || treesPending
+    const plan = req.modelPlan ?? []
+    // Only where OSM has nothing, and never through the model.
+    const gsiFill = (list: GsiBuilding[] | null): unknown[] => {
+      if (!list?.length || !Array.isArray(elements)) return []
+      const taken = [...buildingRings(elements), ...ovt.ways.map((w) => w.geometry)]
+      return gsiElements(newGsiBuildings(list, taken, site, gsiHalfM, small ? GSI_MAX / 4 : GSI_MAX)
+        .filter((b) => clearsModelPlan({ id: '', ring: b.ring }, plan, toPlanar)))
+    }
+    const outlines = await within(gsiPromise.then((v) => v ?? []), GSI_GRACE_MS)
+    const outlinesPending = outlines === null
+    let gsi = gsiFill(outlines)
+    const pending = !catastroSettled || treesPending || outlinesPending
     const pickTrees = (r: BcnTreesResult | null) => (r ? nearestTrees(r.trees, { lat: req.lat, lon: req.lon }, BCN_MAX_TREES) : [])
     let bcnTrees = pickTrees(bcn)
     let bcnDate = bcn?.sourceDate
@@ -285,7 +312,6 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
     // late pass only appends Catastro.
     const table = createProvenanceTable()
     const overtureBase = ovt.ways
-    const plan = req.modelPlan ?? []
 
     const assemble = (cat: CatastroBuilding[]): {
       features: OsmFeature[]; extra: PseudoWay[]; stats?: { added: number; fused: number }
@@ -310,8 +336,8 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
         fusionProv = fused.prov
         stats = { added: fused.catastroOnly, fused: fused.catastroFused }
       }
-      const merged = extra.length > 0 && Array.isArray(elements)
-        ? { ...(json as object), elements: [...elements, ...extra] }
+      const merged = extra.length + gsi.length > 0 && Array.isArray(elements)
+        ? { ...(json as object), elements: [...elements, ...extra, ...gsi] }
         : json
       const features = parseOsmFeatures(merged, { bbox, table, base: branch })
       if (fusionProv) applyFusionProvenance(features, fusionProv)
@@ -361,7 +387,9 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
         lateTrees = true
       }
     }
-    const second = late.length > 0 || lateTrees ? assemble(late.length > 0 ? late : catastro) : null
+    const lateOutlines = outlinesPending ? gsiFill(await gsiPromise) : []
+    if (lateOutlines.length > 0) gsi = lateOutlines
+    const second = late.length > 0 || lateTrees || lateOutlines.length > 0 ? assemble(late.length > 0 ? late : catastro) : null
     const patch = second ? diffBuildingFeatures(first.features, second.features) : { upsert: [], removed: [] }
     const final = second ?? first
     post({

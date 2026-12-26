@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest'
+import * as THREE from 'three'
+import { createSectionGround, crossings, cutFrame, earthFace, earthGrid, heightAt, sheetOf, toneAt, type SheetSection } from './section-ground'
+
+const cut = { point: new THREE.Vector3(0, 0, 0), normal: new THREE.Vector3(0, 0, 1) }
+const frame = cutFrame(cut, { x: 0, z: 0 })!
+const flat = (): number => 0
+/** A section made of solid rectangles: [s0, y0, s1, y1]. */
+const rects = (...list: Array<[number, number, number, number]>): SheetSection => ({
+  edges: new Float32Array(list.flatMap(([a, b, c, d]) => [a, b, c, b, c, b, c, d, c, d, a, d, a, d, a, b])),
+  fills: new Float32Array(list.flatMap(([a, b, c, d]) => [a, b, c, b, c, d, a, b, c, d, a, d])),
+})
+const box = rects([-10, -9, 10, -8], [-10, -2, 10, -1], [-10, -9, -9, -1], [9, -9, 10, -1])
+const earthAt = (sections: SheetSection[], s: number, y: number, top = flat): boolean => {
+  const g = earthGrid(sections, top)!
+  return g.earth[Math.floor((y - g.y0) / g.cell) * g.w + Math.floor((s - g.s0) / g.cell)] === 1
+}
+
+describe('cut face of the ground', () => {
+  it('stands on vertical planes only', () => {
+    expect(frame.normal.z).toBeCloseTo(1)
+    expect(cutFrame({ point: cut.point, normal: new THREE.Vector3(0, 1, 0) }, { x: 0, z: 0 })).toBeNull()
+    expect(cutFrame({ point: cut.point, normal: new THREE.Vector3(0, 0.5, 1) }, { x: 0, z: 0 })).toBeNull()
+  })
+
+  it('leaves the rooms of a station open and fills over and beside it', () => {
+    expect(earthAt([box], 0, -5)).toBe(false)
+    expect(earthAt([box], 0, -0.7)).toBe(true)
+    expect(earthAt([box], 10.3, -5)).toBe(true)
+  })
+
+  it('keeps a tunnel open that is cut along its length', () => {
+    expect(earthAt([rects([-10, -9, 10, -8], [-10, -2, 10, -1])], 0, -5)).toBe(false)
+  })
+
+  it('fills under a slab that covers nothing', () => {
+    expect(earthAt([rects([-10, -2, 10, -1], [30, -9, 31, -8])], 0, -5)).toBe(true)
+  })
+
+  it('ends at the street line and at a flat bottom', () => {
+    const slope = (s: number): number => s * 0.01
+    const g = earthFace(frame, earthGrid([box], slope), slope, -100), p = g.attributes.position, uv = g.attributes.uv
+    let low = Infinity
+    for (let i = 0; i < p.count; i++) {
+      low = Math.min(low, p.getY(i))
+      expect(p.getY(i)).toBeLessThanOrEqual(slope(uv.getX(i)) + 1e-3)
+    }
+    expect(low).toBeCloseTo(-100, 1)
+    // It reaches past the models on both sides, well over what a view shows.
+    g.computeBoundingBox()
+    expect(g.boundingBox!.max.x - g.boundingBox!.min.x).toBeGreaterThan(8000)
+  })
+
+  it('reads the height of the street where the plane crosses it', () => {
+    const road = new THREE.PlaneGeometry(20, 20).rotateX(-Math.PI / 2)
+    const at = new THREE.Matrix4().makeTranslation(0, -3, 0)
+    const line = crossings(road.attributes.position as THREE.BufferAttribute, road.index, at, frame, 1)
+    expect(heightAt(line, 4)).toBeCloseTo(-3)
+    expect(heightAt(line, 40)).toBeNull()
+  })
+
+  it('takes the hole of a tunnel cut across out of its fill', () => {
+    const ring = (r: number): number[] => [[-r, -r], [r, -r], [r, r], [-r, r]].flatMap(([x, y]) => [x, y, 0])
+    // As the engine gives it: both outlines of one solid, their points mixed, each filled by itself.
+    const a = ring(3), b = ring(2), at = (l: number[], i: number): number[] => l.slice(i * 3, i * 3 + 3)
+    const buffer = new Float32Array([0, 1, 2, 3].flatMap((i) => [...at(a, i), ...at(b, i)]))
+    const sheet = sheetOf({ buffer, index: 8, fillsIndices: [0, 2, 4, 0, 4, 6, 1, 3, 5, 1, 5, 7] }, new THREE.Matrix4(), frame)
+    let area = 0
+    const f = sheet.fills
+    for (let i = 0; i < f.length; i += 6) area += Math.abs((f[i + 2] - f[i]) * (f[i + 5] - f[i + 1]) - (f[i + 4] - f[i]) * (f[i + 3] - f[i + 1])) / 2
+    expect(area).toBeCloseTo(36 - 16)
+  })
+
+  it('has quiet tones', () => {
+    const hsl = { h: 0, s: 0, l: 0 }
+    for (const d of [0, 1, 5, 12, 30, 200]) { toneAt(d).getHSL(hsl, THREE.SRGBColorSpace); expect(hsl.s).toBeLessThan(0.3) }
+  })
+})
+
+describe('its life', () => {
+  it('asks nothing without a section, waits for the plane to rest, and goes away with it', async () => {
+    const scene = new THREE.Scene()
+    let asked = 0
+    const face = createSectionGround({ scene, streetProfile: () => flat, sections: async () => { asked++; return [box] }, focus: () => ({ x: 0, z: 0, low: -9 }) })
+    const look = { glow: 0, cap: '#4B443D' }
+    face.update([], 'a', look)
+    face.update([{ point: cut.point, normal: new THREE.Vector3(0, 1, 0) }], 'a', look)
+    expect(asked).toBe(0)
+    face.update([cut], 'a', look)
+    expect(asked).toBe(0)
+    face.update([cut], 'a', look)
+    face.update([cut], 'a', look)
+    await new Promise((r) => setTimeout(r, 0))
+    expect(asked).toBe(1)
+    expect(scene.children).toHaveLength(1)
+    face.update([], 'a', look)
+    expect(scene.children).toHaveLength(0)
+  })
+})

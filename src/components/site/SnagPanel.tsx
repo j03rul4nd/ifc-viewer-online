@@ -10,11 +10,12 @@ import {
   nextStatuses, snagStats, snagsToCsv, transitionSnag, updateSnag,
   type Snag, type SnagFilter, type SnagLocation, type SnagPriority, type SnagStatus,
 } from '../../lib/site/snags'
-import { deleteSnag, loadPhoto, loadSnags, newPhotoId, onSnagSaved, savePhoto, saveSnag } from '../../lib/site/snag-store'
+import { deleteSnag, loadPhoto, loadSnags, onSnagSaved, saveSnag } from '../../lib/site/snag-store'
 import { canvasTextRasterizer } from '../../lib/site/pdf-text-raster'
-import { compressPhoto } from '../../lib/site/photo'
+import { keepPhoto } from '../../lib/site/photo'
 import { buildSnagReportPdf, type ReportLabels, type ReportPhoto } from '../../lib/site/snag-report'
 import { useSiteStore } from '../../stores/siteStore'
+import Thumb from './PhotoThumb'
 
 export interface SnagSelection { modelId: string; expressId: number; globalId?: string; /** Element name and class, for people. */ label?: string }
 
@@ -53,22 +54,6 @@ function download(data: BlobPart, type: string, name: string) {
   a.href = url; a.download = name
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
-
-function Thumb({ project, id, onRemove }: { project: string; id: string; onRemove?: () => void }) {
-  const [url, setUrl] = useState<string>()
-  useEffect(() => {
-    let u: string | undefined
-    let alive = true
-    void loadPhoto(project, id).then((p) => { if (p && alive) { u = URL.createObjectURL(p.blob); setUrl(u) } }).catch(() => {})
-    return () => { alive = false; if (u) URL.revokeObjectURL(u) }
-  }, [project, id])
-  return (
-    <span className="relative inline-block">
-      {url ? <img src={url} alt="" className="h-14 w-14 rounded object-cover" /> : <span className="inline-block h-14 w-14 rounded bg-white/10" />}
-      {onRemove && <button type="button" onClick={onRemove} className="absolute -right-1 -top-1 rounded-full bg-black/70 px-1 text-xs" aria-label="x">×</button>}
-    </span>
-  )
 }
 
 const formOf = (s: Snag, known?: ReadonlyMap<string, string>): FormState => ({ id: s.id, title: s.title, description: s.description, trade: s.trade, priority: s.priority, assignee: s.assignee, dueDate: s.dueDate, unit: unitNameOf(s, known), location: s.location, photoIds: s.photoIds })
@@ -134,10 +119,7 @@ export function SnagPanel({ projectKey = 'default', selection, onFocusLocation, 
     try {
       const ids: string[] = []
       for (const f of Array.from(files)) {
-        const c = await compressPhoto(f)
-        const id = newPhotoId()
-        await savePhoto({ project: projectKey, id, blob: c.blob, width: c.width, height: c.height, createdAt: new Date().toISOString() })
-        ids.push(id)
+        ids.push(await keepPhoto(projectKey, f))
       }
       setForm((cur) => cur && { ...cur, photoIds: [...cur.photoIds, ...ids] })
     } catch { setError(t('storageError')) } finally { setBusy(false) }

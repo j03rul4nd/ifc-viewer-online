@@ -51,6 +51,8 @@ export interface HeightSample {
    * metres per storey, which is otherwise a constant we assume.
    */
   levels?: number | null
+  /** Of that height, what its counted roof storeys take, metres: a storey is measured without them. */
+  roofM?: number
   /**
    * True when `heightM` is NOT measured: the building states only a storey
    * count, carried in `levels`. The prior converts it with the storey height
@@ -199,8 +201,10 @@ export function buildHeightPrior(samples: ReadonlyArray<HeightSample>): HeightPr
     // Only a building stating BOTH measures the local storey height.
     const levels = s.levels
     if (levels != null && Number.isFinite(levels) && levels > 0) {
-      const perStorey = s.heightM / levels
-      if (perStorey >= MIN_STOREY_M && perStorey <= MAX_STOREY_M) {
+      const perStorey = (s.heightM - (s.roofM ?? 0)) / levels
+      // Less than a room and its floor once the roof is off: its attics were counted with lower
+      // ceilings than ours, and how much lower nobody says. It measures nothing.
+      if (perStorey >= (s.roofM ? 2.7 : MIN_STOREY_M) && perStorey <= MAX_STOREY_M) {
         const list = storeyByType.get(type)
         if (list) list.push(perStorey)
         else storeyByType.set(type, [perStorey])
@@ -209,12 +213,22 @@ export function buildHeightPrior(samples: ReadonlyArray<HeightSample>): HeightPr
     }
   }
 
+  // Asked once per building: sorting thousands of heights each time was half of what
+  // reading the map cost. A list only ever grows, so its length says whether it changed.
+  const known = new Map<number[], { length: number; value: number }>()
+  const middle = (list: number[]): number => {
+    const had = known.get(list)
+    if (had && had.length === list.length) return had.value
+    const value = median(list)
+    known.set(list, { length: list.length, value })
+    return value
+  }
   const pick = (m: Map<string, number[]>, k: string): number | null => {
     const list = m.get(k)
-    return list && list.length >= MIN_PRIOR_SAMPLES ? median(list) : null
+    return list && list.length >= MIN_PRIOR_SAMPLES ? middle(list) : null
   }
   const storeyFor = (type: string): number =>
-    pick(storeyByType, type) ?? (storeyAll.length >= MIN_PRIOR_SAMPLES ? median(storeyAll) : FALLBACK_STOREY_M)
+    pick(storeyByType, type) ?? (storeyAll.length >= MIN_PRIOR_SAMPLES ? middle(storeyAll) : FALLBACK_STOREY_M)
 
   for (const s of counted) {
     if (!Number.isFinite(s.areaM2) || s.areaM2 <= 0) continue
@@ -235,7 +249,7 @@ export function buildHeightPrior(samples: ReadonlyArray<HeightSample>): HeightPr
     storeyHeightFor(rawType) {
       const type = (rawType ?? '').toLowerCase()
       return pick(storeyByType, type)
-        ?? (storeyAll.length >= MIN_PRIOR_SAMPLES ? median(storeyAll) : null)
+        ?? (storeyAll.length >= MIN_PRIOR_SAMPLES ? middle(storeyAll) : null)
     },
     heightFor(rawType, areaM2) {
       const type = (rawType ?? '').toLowerCase()

@@ -252,6 +252,9 @@ export class IgnWcsProvider implements ElevationProvider {
     const buf = await res.arrayBuffer()
     const tiff = await openTiff(bufferSource(buf), req.signal)
     const raster = await readWindow(tiff, q.bbox, q.resolutionM, req.signal)
+    // Outside Spain it answers 200 and a sheet of exact zeros, with no no-data tag: Carcassonne
+    // and Porto stood flat at sea level in a hole in their own relief.
+    if (raster.data.every((v) => v === 0 || Number.isNaN(v))) throw new Error('elevation: IGN MDT has no data for this area (outside Spain?)')
     const { nx, ny, cellM } = gridSize(req.bbox4326, Math.max(req.targetCellM, q.resolutionM))
     const heights = resampleToGrid(raster, req.bbox4326, nx, ny, projectorFor(raster.epsg ?? q.epsg))
     // Partial coverage (coast, border) is merged by the caller; only an empty answer is an error.

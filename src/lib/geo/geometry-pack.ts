@@ -103,7 +103,7 @@ export const LAYOUT: Readonly<Record<string, Layout>> = {
   // The facade shader multiplies back by the same units (FACADE_UNITS).
   aFacA: { as: 'i16', unit: [0.01, 0.01, 0.01, 0.01] },
   aFacB: { as: 'i16', unit: [1 / 1024, 1 / 1024, 1 / 1024, 1 / 1024] },
-  aFacC: { as: 'u16', unit: [1, 1, 1, 32] },
+  aFacC: { as: 'u16', unit: [1, 1, 1, 64] },
 }
 const FACADE = ['aFacA', 'aFacB', 'aFacC']
 

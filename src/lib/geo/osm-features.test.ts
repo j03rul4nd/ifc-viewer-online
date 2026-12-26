@@ -364,9 +364,10 @@ describe('buildFeaturesQuery', () => {
     // Ways compete for geometry payload; nodes are one coordinate each and are
     // budgeted separately, so the way groups are what has to stay in bounds.
     // Node-only groups: trees, what is painted on the road at a node, furniture,
-    // car park doors, ways into stations; bus stops (nine in ten are nodes), and the
+    // car park doors, shops, ways into stations; bus stops (nine in ten are nodes), and the
     // lanterns and gateways of shrines (few are ways); pylons and masts.
-    const wayTotal = caps.reduce((a, b) => a + b, 0) - 350 - 140 - 120 - 20 - 50 - 40 - 30 - 80
+    // And the rides of a park: 128 lines in the largest measured, none in a city.
+    const wayTotal = caps.reduce((a, b) => a + b, 0) - 350 - 140 - 120 - 20 - 80 - 50 - 40 - 30 - 80 - 30
     // 0.1 of it is the railway's: next to a terminus the streets pushed its tracks out.
     expect(wayTotal).toBeLessThanOrEqual(1000 * 1.5)
     expect(q).toContain('way["railway"](')
@@ -566,6 +567,12 @@ describe('sand and rock classification', () => {
     // Reserve boundaries cover whole coastlines; if greenery won here, every
     // protected dune field would render as lawn.
     expect(classifyFeature({ natural: 'dune', leisure: 'nature_reserve' })).toBe('sand')
+  })
+
+  it('draws no lawn over a protected valley and its reservoir', () => {
+    expect(classifyFeature({ leisure: 'nature_reserve', boundary: 'protected_area', type: 'boundary' })).toBeNull()
+    expect(classifyFeature({ leisure: 'nature_reserve' })).toBe('green')
+    expect(classifyFeature({ leisure: 'nature_reserve', boundary: 'protected_area', natural: 'wood' })).toBe('green')
   })
 
   it('still treats wetland as greenery, since it is vegetated', () => {

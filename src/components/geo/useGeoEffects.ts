@@ -15,6 +15,7 @@ import { appBus, MAP_CONSENT_DECLINED } from '../../lib/event-bus'
 import { consentFromEventPage, emitEmbedEvent, isEmbeddedByOtherSite } from '../../lib/url-params'
 import { modelRegistry } from '../../lib/model-registry'
 import { ensureGeorefExtracted } from '../../lib/geo/geo-extract-runner'
+import { filedBounds } from './filed-bounds'
 import { resolvePlacement } from '../../lib/geo/placement'
 import { lowerDetail } from '../../lib/geo/scene-budget'
 import { createAutoLevelJudge } from '../../lib/geo/starting-detail'
@@ -36,6 +37,8 @@ export function useGeoEffects(
   const mapMode = useGeoStore((s) => s.mapMode)
   const buildingsEnabled = useGeoStore((s) => s.buildingsEnabled)
   const hiddenFeatures = useGeoStore((s) => s.hiddenFeatures)
+  const sceneRails = useGeoStore((s) => s.sceneRails)
+  const interior = useGeoStore((s) => s.interior)
   const sceneHidden = useGeoStore((s) => s.sceneHidden)
   const hideMode = useGeoStore((s) => s.hideMode)
   const buildingReachM = useGeoStore((s) => s.buildingReachM)
@@ -147,7 +150,7 @@ export function useGeoEffects(
           }
           const g = await ensureGeorefExtracted(activeModelId)
           const key = modelRegistry.get(activeModelId)?.opfsCacheKey ?? null
-          const resolved = resolvePlacement(key, g, viewer.getModelBounds(activeModelId))
+          const resolved = resolvePlacement(key, g, filedBounds(viewer, activeModelId))
           if (!resolved.ok) {
             throw new Error(resolved.error.message === 'unknownCrs'
               ? `Model CRS ${g.epsgCode ?? ''} is not recognised — place the model manually in Map mode first`.replace('  ', ' ')
@@ -274,6 +277,13 @@ export function useGeoEffects(
     withGeo((geo) => geo.setHiddenFeatures(ids))
   }, [mapMode, hiddenFeatures, sceneHidden, withGeo])
   useEffect(() => {
+    if (mapMode === 'on' && sceneRails.length > 0) withGeo((geo) => geo.setSceneRails(sceneRails))
+  }, [mapMode, sceneRails, withGeo])
+  useEffect(() => {
+    if (mapMode === 'on') withGeo((geo) => { geo.setInterior(interior); geo.onInteriorLamps((n) => useGeoStore.getState().setInteriorLamps(n)) })
+    else useGeoStore.getState().setInteriorLamps(0)
+  }, [mapMode, interior, withGeo])
+  useEffect(() => {
     if (mapMode === 'on') withGeo((geo) => geo.setBuildingReach(buildingReachM))
   }, [mapMode, buildingReachM, withGeo])
 
@@ -283,15 +293,16 @@ export function useGeoEffects(
   const modelKinds = useGeoStore((s) => s.modelKinds)
   const modelDepths = useGeoStore((s) => s.modelDepths)
   const keptFeatures = useGeoStore((s) => s.keptFeatures)
+  const hostView = useGeoStore((s) => s.hostView)
   const modelsShown = useSceneStore((s) => s.models.map((m) => `${m.id}:${m.visible}`).join('|'))
   const pushedKinds = useRef('')
   useEffect(() => {
     if (mapMode !== 'on') { pushedKinds.current = ''; return }
-    const kinds = modelKindsNow(), key = JSON.stringify([kinds, keptFeatures])
+    const kinds = modelKindsNow(), key = JSON.stringify([kinds, keptFeatures, hostView])
     if (key === pushedKinds.current) return
     pushedKinds.current = key
-    withGeo((geo) => geo.setContextSuppression({ kinds, keep: keptFeatures }))
-  }, [mapMode, spatialTrees, modelKinds, modelDepths, keptFeatures, modelsShown, withGeo])
+    withGeo((geo) => geo.setContextSuppression({ kinds, keep: keptFeatures, hostView }))
+  }, [mapMode, spatialTrees, modelKinds, modelDepths, keptFeatures, hostView, modelsShown, withGeo])
   // A storey is a height in the world: once the model has moved it is another one.
   const placement = useGeoStore((s) => s.placement)
   useEffect(() => {

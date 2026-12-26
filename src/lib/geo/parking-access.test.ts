@@ -50,9 +50,16 @@ describe('resolveParkingAccess', () => {
     expect(got.doors[0].outDeg).toBeCloseTo(180, 0)
     expect(got.bores).toHaveLength(0)
   })
-  it('invents nothing at an entrance with neither a way nor a wall', () => {
+  it('puts up only a sign at an entrance with neither a way nor a wall', () => {
     const got = resolveParkingAccess([node(5, 0, 0, { parking: 'underground' })])
-    expect(got.bores.length + got.doors.length).toBe(0)
+    expect(got.bores).toHaveLength(0)
+    expect(got.doors.map((d) => d.sign)).toEqual([true])
+    expect(resolveParkingAccess([node(5, 0, 0, {})]).doors).toHaveLength(0)
+  })
+  it('takes two lanes that leave one mouth as one entrance', () => {
+    const got = resolveParkingAccess([
+      way(1, [[-20, 6], [0, 0]], { ...service, oneway: 'yes' }), way(2, [[0, 0], [-20, -6]], { ...service, oneway: 'yes' }), node(5, 0, 0, { parking: 'underground' })])
+    expect(got.bores).toHaveLength(1)
   })
   it('does not make a way for cars of an entrance on foot', () => {
     const got = resolveParkingAccess([way(1, [[0, 0], [20, 0]], service), node(5, 0, 0, { access: 'foot', parking: 'underground' })])

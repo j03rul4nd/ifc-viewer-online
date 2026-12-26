@@ -10,7 +10,9 @@ import {
 import { buildBuildingsGeometrySliced } from '../../src/lib/geo/building-mesh'
 import { createFacadeMaterial } from '../../src/lib/geo/facade-shader'
 import { buildBuildingContactSliced } from '../../src/lib/geo/building-contact'
-import { buildFurnitureLayerSliced, buildBarrierLayerSliced, buildPlacedSignalLayerSliced } from '../../src/lib/geo/street-furniture'
+import { buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from '../../src/lib/geo/street-furniture'
+import { buildWallLayerSliced } from '../../src/lib/geo/wall-mesh'
+import { buildInfraLayerSliced } from '../../src/lib/geo/infra-layer'
 import { buildEntranceLayerSliced } from '../../src/lib/geo/metro-entrance-mesh'
 import { buildYardLayerSliced } from '../../src/lib/geo/station-yard'
 import { buildRaisedStationsSliced } from '../../src/lib/geo/elevated-station'
@@ -22,6 +24,8 @@ import { latLonToNormalized, metresToNormalized } from '../../src/lib/geo/geo-ma
 import { samplePatchM, type GroundSamples } from '../../src/lib/geo/ground-samples'
 
 export type Layers = Map<string, THREE.Object3D[]>
+/** Processor time per layer of the last district, in ms. */
+export const spent = new Map<string, number>()
 
 /** Hills of a few metres over a 2 km patch of 5 m cells. */
 function relief(lat: number, lon: number): GroundSamples {
@@ -32,7 +36,10 @@ function relief(lat: number, lon: number): GroundSamples {
 
 export async function buildDistrict(json: unknown, lat: number, lon: number, withRelief = true): Promise<Layers> {
   const dLat = 700 / 111_320, dLon = dLat / Math.cos((lat * Math.PI) / 180)
+  spent.clear()
+  const c0 = process.cpuUsage()
   const features = parseOsmFeatures(json, { bbox: { south: lat - dLat, north: lat + dLat, west: lon - dLon, east: lon + dLon } }) as OsmFeature[]
+  spent.set('read', process.cpuUsage(c0).user / 1e3)
   const alive = { alive: () => true }
   const n = latLonToNormalized(lat, lon)
   const g = withRelief ? relief(lat, lon) : null
@@ -43,16 +50,20 @@ export async function buildDistrict(json: unknown, lat: number, lon: number, wit
   } as unknown as LayerMeshOptions
   const out: Layers = new Map()
   const put = async (key: string, make: () => Promise<unknown>): Promise<void> => {
+    const c = process.cpuUsage()
     try {
       const got = await make() as { object?: THREE.Object3D } | THREE.Object3D | null | undefined
       const o = got && 'object' in got && got.object ? got.object : got as THREE.Object3D | null
       if (o) out.set(key, [...(out.get(key) ?? []), o])
     } catch (e) { console.error('layer', key, (e as Error).message.split('\n')[0]) }
+    spent.set(key, (spent.get(key) ?? 0) + process.cpuUsage(c).user / 1e3)
   }
+  const c1 = process.cpuUsage()
   const mask = buildWaterMask(features, { mToN: 1 / 40_075_016 / Math.cos((lat * Math.PI) / 180) })
   const vertical = await solveSceneVerticalSliced(features, opts, mask, alive)
   if (vertical) opts.vertical = vertical
   for (const kind of ['road', 'rail'] as const) await runSliced(sceneEarthworksSteps(features, opts, kind), alive)
+  spent.set('levels', process.cpuUsage(c1).user / 1e3)
   const street = { ...opts, barcelona: false, excludeAt: null } as never
   await put('building', async () => {
     const fp = features.filter((f) => f.kind === 'building' && f.ring && !f.style.raisedStation)
@@ -74,7 +85,8 @@ export async function buildDistrict(json: unknown, lat: number, lon: number, wit
   await put('furniture', () => buildFurnitureLayerSliced(features, street, alive) as never)
   await put('furniture', () => buildEntranceLayerSliced(features, street, alive) as never)
   await put('furniture', () => buildYardLayerSliced(features, { ...(street as object), quality: 'detailed' } as never, alive) as never)
-  await put('barrier', () => buildBarrierLayerSliced(features, street, alive) as never)
+  await put('barrier', () => buildWallLayerSliced(features, street, alive) as never)
+  await put('infra', () => buildInfraLayerSliced(features, { ...opts, excludeAt: null } as never, alive) as never)
   await put('bridge', async () => buildBridgeLayer(features, opts))
   await put('tree', () => buildTreeLayerSliced(features, { ...opts, excludeAt: null } as never, alive) as never)
   return out

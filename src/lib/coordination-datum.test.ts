@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { resolveDatum, withinDatum, isShifted, crsPlacement, DATUM_JOIN_RADIUS_M, type Vec3 } from './coordination-datum'
+import { resolveDatum, withinDatum, isShifted, crsPlacement, relativePlacement, placementBeside, boundsAsFiled, DATUM_JOIN_RADIUS_M, RELATIVE_JOIN_RADIUS_M, type Vec3 } from './coordination-datum'
 
 // Scene axes: x = easting, y = up, z = −northing. The coordination is what the
 // loader added: drawn = real + c. Civil 3D in UTM 31N around Castellbisbal.
@@ -121,5 +121,75 @@ describe('crsPlacement (local model with IfcMapConversion next to a UTM model)',
     expect(crsPlacement(conv, null)).toBeNull()
     expect(crsPlacement({ ...conv, northings: 4_593_520 + DATUM_JOIN_RADIUS_M + 1 }, D)).toBeNull()
     expect(crsPlacement({ ...conv, eastings: NaN }, D)).toBeNull()
+  })
+})
+
+describe('relativePlacement (local models, each with its own IfcMapConversion)', () => {
+  // The three Shanghai examples, as their files say it.
+  const deg = (abscissa: number, ordinate: number): number => (Math.atan2(ordinate, abscissa) * 180) / Math.PI
+  const at = (eastings: number, northings: number, rotationDeg: number) => ({ eastings, northings, rotationDeg, heightM: 0, crs: 'EPSG:32651' })
+  const tower = at(357267.339773265, 3456676.0240084343, deg(0.12113306370997871, 0.9926362782390307))
+  const swfc = at(357437.64869439276, 3456786.973292876, deg(0.6552437212207285, 0.755417544011795))
+  const pearl = at(356704.7992417848, 3457386.160918395, deg(0.9306732073488878, -0.36585158346375124))
+  type P = { position: Vec3; yawRad: number } | null
+  /** Where a point of the model (x east, y north of its own axes) is drawn. */
+  const drawn = (p: P, x: number, y: number) => {
+    const q = p ?? { position: { x: 0, y: 0, z: 0 }, yawRad: 0 }, c = Math.cos(q.yawRad), s = Math.sin(q.yawRad)
+    return { x: x * c - y * s + q.position.x, z: -x * s - y * c + q.position.z }
+  }
+  const grid = (g: typeof tower, x: number, y: number) => {
+    const r = (g.rotationDeg * Math.PI) / 180
+    return { e: g.eastings + x * Math.cos(r) - y * Math.sin(r), n: g.northings + x * Math.sin(r) + y * Math.cos(r) }
+  }
+
+  it('keeps every distance the grid says, between any points, whichever is first', () => {
+    for (const first of [tower, swfc, pearl]) for (const a of [tower, swfc, pearl]) for (const b of [tower, swfc, pearl]) {
+      const p = drawn(relativePlacement(a, first), 30, -12), q = drawn(relativePlacement(b, first), -7, 41)
+      const g = grid(a, 30, -12), h = grid(b, -7, 41)
+      expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeCloseTo(Math.hypot(g.e - h.e, g.n - h.n), 5)
+    }
+  })
+
+  it('puts the World Financial Center 203 m from the Shanghai Tower, turned 34 degrees, not mirrored', () => {
+    const p = relativePlacement(swfc, tower)!
+    expect(Math.hypot(p.position.x, p.position.z)).toBeCloseTo(203.26, 1)
+    expect((p.yawRad * 180) / Math.PI).toBeCloseTo(-33.98, 1)
+    expect(p.position.x).toBeGreaterThan(0)
+    expect(p.position.z).toBeGreaterThan(0)
+  })
+
+  it('leaves alone files that share a conversion, other grids, unnamed grids and other sites', () => {
+    expect(relativePlacement({ ...tower }, tower)).toBeNull()
+    expect(relativePlacement({ ...tower, rotationDeg: tower.rotationDeg + 360 }, tower)).toBeNull()
+    expect(relativePlacement({ ...swfc, crs: 'EPSG:4549' }, tower)).toBeNull()
+    expect(relativePlacement({ ...swfc, crs: null }, { ...tower, crs: null })).toBeNull()
+    expect(relativePlacement({ ...swfc, eastings: swfc.eastings + RELATIVE_JOIN_RADIUS_M }, tower)).toBeNull()
+    expect(relativePlacement({ ...swfc, northings: NaN }, tower)).toBeNull()
+  })
+
+  it('does not pull apart files of one building that round the same place differently', () => {
+    expect(relativePlacement({ ...tower, eastings: tower.eastings + 0.01, rotationDeg: tower.rotationDeg + 0.002 }, tower)).toBeNull()
+    expect(relativePlacement({ ...tower, eastings: tower.eastings + 0.2 }, tower)).not.toBeNull()
+  })
+
+  it('gives the same distances beside a model that was already moved and turned', () => {
+    const pose = { position: { x: 40, y: 2, z: -9 }, yawRad: 0.7 }
+    const w = placementBeside(swfc, tower, pose)!, o = placementBeside(pearl, tower, pose)!
+    expect(Math.hypot(w.position.x - 40, w.position.z + 9)).toBeCloseTo(203.26, 1)
+    expect(Math.hypot(w.position.x - o.position.x, w.position.z - o.position.z)).toBeCloseTo(Math.hypot(swfc.eastings - pearl.eastings, swfc.northings - pearl.northings), 5)
+    expect(w.position.y).toBe(2)
+  })
+
+  it('reads a moved box back in the coordinates of its file', () => {
+    const pose = placementBeside(swfc, tower, { position: { x: 0, y: 0, z: 0 }, yawRad: 0 })!
+    const c = Math.cos(pose.yawRad), s = Math.sin(pose.yawRad), own = { x: 12, y: 239, z: -5 }
+    const moved = { x: own.x * c + own.z * s + pose.position.x, y: own.y, z: -own.x * s + own.z * c + pose.position.z }
+    const back = boundsAsFiled({ center: moved, size: { x: 1, y: 1, z: 1 } }, pose).center
+    expect(back.x).toBeCloseTo(12, 9); expect(back.y).toBe(239); expect(back.z).toBeCloseTo(-5, 9)
+  })
+
+  it('uses a difference of height only when both state one', () => {
+    expect(relativePlacement({ ...swfc, heightM: 4 }, tower)!.position.y).toBe(4)
+    expect(relativePlacement({ ...swfc, heightM: null }, tower)!.position.y).toBe(0)
   })
 })

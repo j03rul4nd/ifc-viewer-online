@@ -7,8 +7,10 @@
 // way to look at it. The terrain is opaque, front-face only and depth-writing,
 // and the camera stops at 88° — so a buried model was simply invisible.
 //
-// Three modes, one per question a user asks of an underground asset:
+// Four modes, one per question a user asks of an underground asset:
 //   surface — the normal map. The ground hides what is under it.
+//   under   — down there: the city is put out, and what is under the street is
+//             drawn by itself in a view of its own (underworld/).
 //   xray    — every map surface turns translucent and stops writing depth: the
 //             tunnel reads THROUGH the hill, along its whole length.
 //   cut     — a pit is cut out of the map over the model's footprint, with
@@ -19,7 +21,7 @@
 
 import * as THREE from 'three'
 
-export const SUBSURFACE_MODES = ['surface', 'xray', 'cut'] as const
+export const SUBSURFACE_MODES = ['surface', 'under', 'xray', 'cut'] as const
 export type SubsurfaceMode = (typeof SUBSURFACE_MODES)[number]
 
 export function isSubsurfaceMode(v: unknown): v is SubsurfaceMode {

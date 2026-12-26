@@ -13,6 +13,13 @@ import { useGeoCtl } from './useGeoController'
 import { MapAttribution } from './MapAttribution'
 import { useMapObjectStore } from '../../stores/mapObjectStore'
 import type { ViewerAPI } from '../../lib/viewer'
+import { useTwinDeviceStore } from '../../stores/twinDeviceStore'
+import { GoUnder } from './GoUnder'
+import { trainModeOf } from '../../lib/trains/train-feed'
+
+const InteriorLight = lazy(() => import('./InteriorLight'))
+const MovingTrains = lazy(() => import('./MovingTrains'))
+const UndergroundView = lazy(() => import('./UndergroundView'))
 
 const SkiOnMap = lazy(() => import('./SkiOnMap'))
 
@@ -24,11 +31,19 @@ export function MapOverlays({ viewerApiRef }: { viewerApiRef: React.RefObject<Vi
   const pressed = useMapObjectStore((s) => (s.selection ?? s.hidden)?.info.name)
 
   const ski = useGeoStore((s) => !!s.sceneReport?.ski)
+  const trains = useTwinDeviceStore((s) => trainModeOf(s.sources) !== 'off')
+
+  const under = useGeoStore((s) => s.subsurfaceMode === 'under')
+  const lamps = useGeoStore((s) => s.interiorLamps > 0)
 
   if (mapMode !== 'on') return null
   return (
     <>
       {ski && <Suspense fallback={null}><SkiOnMap viewerApiRef={viewerApiRef} /></Suspense>}
+      {trains && <Suspense fallback={null}><MovingTrains /></Suspense>}
+      <GoUnder />
+      {under && <Suspense fallback={null}><UndergroundView /></Suspense>}
+      {lamps && <Suspense fallback={null}><InteriorLight /></Suspense>}
       <MapStatusBar />
       <MapAttribution attributions={attributions} />
 

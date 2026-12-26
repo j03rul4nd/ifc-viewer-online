@@ -238,7 +238,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
       )
     }
   }
-  const block = (b: BlockId, className = '') => (!onEdit && ((b === 'asks' && !page.asks.length) || (b === 'verdict' && page.status === 'none' && !page.statusNote))) ? null : <section key={b} className={className} data-testid={`cp-block-${b}`}><H>{title(b)}</H>{body(b)}</section>
+  const block = (b: BlockId, className = '') => (!onEdit && ((b === 'asks' && !page.asks.length) || (b === 'milestones' && !page.milestones.length) || (b === 'verdict' && page.status === 'none' && !page.statusNote))) ? null : <section key={b} className={className} data-testid={`cp-block-${b}`}><H>{title(b)}</H>{body(b)}</section>
   const newest = projects.map(last).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date))[0]
   const project = projects.length === 1 ? projects[0] : undefined
   const heading = (cls: string, ph: string) => <Text as="h1" field="welcomeTitle" value={page.welcomeTitle} placeholder={ph} onEdit={onEdit} className={`font-semibold text-balance [overflow-wrap:anywhere] ${cls}`} />
@@ -283,7 +283,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
             {narrow ? <>{lead.map((b) => block(b))}{asks && block('asks', 'border-t-2 border-[var(--cp-mark)] pt-4')}</>
               : <><div className="space-y-10 min-w-0">{lead.includes('verdict') && block('verdict')}{asks && block('asks', 'border-t-2 border-[var(--cp-mark)] pt-4')}</div><div className="min-w-0">{lead.includes('changes') && block('changes')}</div></>}
           </div>}
-          {page.blocks.includes('milestones') && <section data-testid="cp-block-milestones" aria-label={title('milestones')} className={narrow ? 'mt-8' : 'mt-12'}><Milestones page={page} narrow={narrow} tx={tx} /></section>}
+          {page.blocks.includes('milestones') && (!!onEdit || page.milestones.length > 0) && <section data-testid="cp-block-milestones" aria-label={title('milestones')} className={narrow ? 'mt-8' : 'mt-12'}><Milestones page={page} narrow={narrow} tx={tx} /></section>}
           {rest.length > 0 && <div className={narrow ? 'mt-9 space-y-9' : 'mt-14 space-y-10 max-w-[860px]'}>{rest.map((b) => block(b))}</div>}
         </main>{foot}</>)
     }

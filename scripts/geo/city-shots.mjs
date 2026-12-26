@@ -149,19 +149,22 @@ try {
           return { x: p.x, z: p.z, g: (geo.walkHeightAt ?? geo.groundHeightAt)(p.x, p.z) ?? p.y }
         }, at)
         const c = { bird: { d: 330, up: 0.95 }, mid: { d: 95, up: 0.5 }, street: { d: 26, up: 0 } }[v]
+        // `over`: what the views from the air look at is so many metres over the ground.
         // `eye`, `aim`: a street camera higher than a person, and what it looks at, metres over the ground.
-        // `heading`: compass degrees the camera looks towards. Scene +x east, −z north.
+        // `heading`: compass degrees the camera looks towards.
         const h = ((at.heading ?? 30) * Math.PI) / 180
         const dist = site.dist?.[v] ?? c.d, up = site.up?.[v] ?? c.up
-        const px = s.x - Math.sin(h) * dist, pz = s.z + Math.cos(h) * dist
-        await page.evaluate(({ px, pz, s, up, dist, street, eye, aim }) => {
+        // By coordinates, not by the axes of the scene: a model with a bearing of its own turns the map under it.
+        const { px, pz } = await page.evaluate(({ lat, lon }) => { const p = globalThis.__geoSystem.sceneOfLatLon(lat, lon); return { px: p.x, pz: p.z } },
+          { lat: at.lat - (Math.cos(h) * dist) / 111_320, lon: at.lon - (Math.sin(h) * dist) / (111_320 * Math.cos((at.lat * Math.PI) / 180)) })
+        await page.evaluate(({ px, pz, s, up, dist, street, eye, aim, over }) => {
           const geo = globalThis.__geoSystem
           const g = (geo.walkHeightAt ?? geo.groundHeightAt)(px, pz) ?? s.g
           // Never inside a hillside behind the camera.
-          const y = street ? g + eye : Math.max(s.g + dist * up, g + 3)
-          globalThis.__shotCamera = [{ x: px, y, z: pz }, { x: s.x, y: street ? s.g + aim : s.g, z: s.z }]
+          const y = street ? g + eye : Math.max(s.g + over + dist * up, g + 3)
+          globalThis.__shotCamera = [{ x: px, y, z: pz }, { x: s.x, y: s.g + (street ? aim : over), z: s.z }]
           globalThis.__ifcViewer.setCameraLookAt(...globalThis.__shotCamera, false)
-        }, { px, pz, s, up, dist, street: v === 'street', eye: site.eye ?? 1.75, aim: site.aim ?? 1.2 })
+        }, { px, pz, s, up, dist, street: v === 'street', eye: site.eye ?? 1.75, aim: site.aim ?? 1.2, over: site.over ?? 0 })
         await sleep(1500); await stable(page, 12_000); await sleep(700)
         if (args.debug) console.log(JSON.stringify(await page.evaluate(() => { const t = globalThis.__geoTerrain?.(); const d = t?.detailDebug?.(); return { zoom: t?.zoom, slots: d?.slots, painted: d?.painted, wanted: d?.wanted, err: d?.lastError, vis: document.visibilityState, city: globalThis.__geoSystem.getCityStats?.() } })))
         if (args.wait) await sleep(+args.wait)
@@ -191,11 +194,15 @@ try {
               const gl = c?.getContext('webgl2'), cam = globalThis.__ifcViewer?.getCameraState?.()
               return { size: c && [c.width, c.height], lost: gl?.isContextLost(), error: gl?.isContextLost() ? null : gl?.getError(), seen: document.visibilityState, cam }
             })))
-            // Is it the app's picture or only the browser's capture of it? Ask each again.
-            console.log('  own snapshot', await page.evaluate(async () => {
+            // Is it the app's picture or only the browser's capture of it? If only that, the app's own is good.
+            const own = Buffer.from(await page.evaluate(async () => {
               const im = new Image(); im.src = globalThis.__ifcViewer.takeSnapshot(1, { annotations: false }); await im.decode()
-              return im.src.length
-            }), 'next capture', (await page.screenshot({ type: 'jpeg', quality: 88 })).length)
+              const c = Object.assign(document.createElement('canvas'), { width: im.width, height: im.height })
+              c.getContext('2d').drawImage(im, 0, 0)
+              return c.toDataURL('image/jpeg', 0.9).split(',')[1]
+            }), 'base64')
+            console.log('  own snapshot', own.length)
+            if (own.length > 20000) { writeFileSync(file, own); break }
             await sleep(4000); await stable(page, 12_000)
           }
           console.log(file)

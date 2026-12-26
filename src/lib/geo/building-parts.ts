@@ -149,6 +149,8 @@ export interface OverlapPartition extends PartitionResult {
    * of one floor. See `outlineRemainder`.
    */
   restOutlines: Map<string, SizedPart[]>
+  /** The parts of every outline that has any. */
+  partsOf: Map<string, SizedPart[]>
 }
 
 /** A part this near the stated height IS what that height was counted on. */
@@ -289,5 +291,5 @@ export function partitionBuildingPartsByOverlap(
     }
   }
 
-  return { supersededOutlines, cappedOutlines, restOutlines, matched, orphans }
+  return { supersededOutlines, cappedOutlines, restOutlines, partsOf: new Map([...partsOf].map(([i, list]) => [outlines[i].id, list])), matched, orphans }
 }

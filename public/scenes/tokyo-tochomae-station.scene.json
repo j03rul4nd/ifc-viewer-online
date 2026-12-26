@@ -1,0 +1,58 @@
+{
+  "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+  "format": "ifc-viewer-scene",
+  "v": 1,
+  "meta": {
+    "title": "Tokyo · Tochōmae — the station under the street (demo)",
+    "description": "A demo IFC 4.3 model of Tochōmae station under its street in Nishi-Shinjuku: exits, passages, concourse with ticket gates, two island platforms, four tracks and the tunnels, in the 3D city with the ground cut open. Track lines, platform position and length and the order of the levels follow OpenStreetMap; every depth and all equipment are typical values.",
+    "license": "CC BY 4.0 (this scene document). Model positions © OpenStreetMap contributors (ODbL).",
+    "tags": [
+      "tokyo",
+      "station",
+      "underground",
+      "IFC 4.3",
+      "demo"
+    ],
+    "place": {
+      "name": "Tochōmae, Shinjuku, Tokyo",
+      "lat": 35.690606,
+      "lon": 139.692814
+    },
+    "createdAt": "2026-12-25T00:00:00Z",
+    "notes": [
+      "Demo model, not a survey and not the operator's. OpenStreetMap maps no depth: passages at -4.8 m, concourse at -9.4 m, platforms at -14.8 m and top of rail at -15.8 m are typical values.",
+      "The brown face under the street is drawn by the viewer where the section cuts the ground. Its layers are tones, not geology: no borehole or survey is behind them.",
+      "Platforms are as wide as the room between the mapped tracks; OpenStreetMap draws them as narrow strips."
+    ]
+  },
+  "models": [
+    {
+      "url": "/models/tokyo/tochomae-station.ifc",
+      "name": "tochomae-station.ifc"
+    },
+    {
+      "url": "/models/tokyo/tochomae-a4-entrance.ifc",
+      "name": "tochomae-a4-entrance.ifc"
+    }
+  ],
+  "view": {
+    "map": "terrain,buildings",
+    "finish": "file",
+    "rails": [
+      {
+        "ways": ["w662712692", "w834672577", "w831290450", "w834672578", "w831290452", "w831290454", "w831290453"],
+        "y": -15.8,
+        "carM": 16.6
+      }
+    ],
+    "solar": "2026-05-20T10:30",
+    "section": {
+      "point": [96.7, 0, -48.83],
+      "normal": [0.1945, 0, 0.9809]
+    },
+    "camera": {
+      "position": [135.05, 20, -112.5],
+      "target": [88.23, -4, -29.82]
+    }
+  }
+}
