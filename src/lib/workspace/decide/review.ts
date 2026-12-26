@@ -342,10 +342,13 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
   const shownOf = (x: ReviewItem): number | undefined => (x.proof.kind === 'clash' ? x.proof.clash : x.cause === undefined ? undefined : run?.causes[x.cause]?.show)
   const depth = (x: ReviewItem): number => run?.clashes[shownOf(x) ?? -1]?.depth ?? 0
   // Of a crossing that is there now, only whether it is new could not be told: it waits for a person like the new ones.
-  const at = (x: ReviewItem): number => place.get(x.about === 'cause' && x.group === 'unknown' ? 'new' : x.group)!
+  // And an issue about data that fails again waits for what crosses: a name that is missing once more is not worse than a duct in a wall.
+  const light = (x: ReviewItem): boolean => x.about === 'issue' && x.group === 'back' && x.severity !== 'error'
+  const at = (x: ReviewItem): number => place.get(light(x) || (x.about === 'cause' && x.group === 'unknown') ? 'new' : x.group)!
+  const rank = (x: ReviewItem): number => (light(x) ? 0.5 : RANK[x.severity])
   // What goes into the ground goes deep, and it is the least surprising: after what crosses in the building.
   const ground = (x: ReviewItem): number => { const c = run?.clashes[shownOf(x) ?? -1]; return Number(!!c && inGround(c)) }
-  out.sort((a, b) => at(a) - at(b) || RANK[a.severity] - RANK[b.severity] || Number(b.about === 'cause') - Number(a.about === 'cause') || ground(a) - ground(b) || depth(b) - depth(a) || b.size - a.size || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  out.sort((a, b) => at(a) - at(b) || rank(a) - rank(b) || Number(b.about === 'cause') - Number(a.about === 'cause') || ground(a) - ground(b) || depth(b) - depth(a) || b.size - a.size || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   // A project of one discipline has nothing to be crossed with, and its clashes are only its own copies: not looking for them is still said.
   checked.sure = (checked.problems.state === 'compared' || checked.problems.state === 'first') && !checked.problems.unseen && !checked.problems.unknown && !round.cut && checked.clashes.state === 'searched' && !run?.cut && !checked.waiting && !checked.scale
   return { items: out, checked, held: [...held.values()] }
