@@ -89,8 +89,12 @@ export function issuesToBcfTopics(
   describe: (message: string) => string = (m) => m,
 ): BcfTopic[] {
   return issues.map((issue) => {
-    const vpGuid = crypto.randomUUID()
-    const vp = snapshotBase64 ? [{ guid: vpGuid, snapshotBase64 }] : []
+    // The element that fails goes chosen, so that the program that opens it can
+    // show it. A GlobalId that is not valid would break the file.
+    const element = issue.globalId && /^[0-9A-Za-z_$]{22}$/.test(issue.globalId) ? issue.globalId : null
+    const vp = snapshotBase64 || element
+      ? [{ guid: crypto.randomUUID(), ...(snapshotBase64 ? { snapshotBase64 } : {}), ...(element ? { componentGuids: [element] } : {}) }]
+      : []
 
     return {
       guid:            issue.id,
@@ -127,6 +131,10 @@ function snapshotFileName(vp: BcfTopic['viewpoints'][number], i: number): string
   return `snapshot_${i}.${ext}`
 }
 
+/** A view with a camera or with elements has a file of its own. One that is only a
+ *  picture has none, and naming one that is not in the zip breaks the topic. */
+const hasView = (vp: BcfTopic['viewpoints'][number]): boolean => !!(vp.cameraPosition && vp.cameraDirection && vp.cameraUp) || !!vp.componentGuids?.length
+
 /** A single <Comment> block. Element names are identical across 2.1 and 3.0;
  *  only the nesting differs (sibling of Topic in 2.1, inside <Comments> in 3.0).
  *  One without text (it only points at a view) has an empty <Comment> in 2.1,
@@ -144,8 +152,7 @@ function buildMarkup21(topic: BcfTopic): string {
   const vps = t.viewpoints.map((vp, i) => {
     const snap = snapshotFileName(vp, i)
     return `
-  <Viewpoints Guid="${vp.guid}">
-    <Viewpoint>viewpoint_${i}.bcfv</Viewpoint>${snap ? `\n    <Snapshot>${snap}</Snapshot>` : ''}
+  <Viewpoints Guid="${vp.guid}">${hasView(vp) ? `\n    <Viewpoint>viewpoint_${i}.bcfv</Viewpoint>` : ''}${snap ? `\n    <Snapshot>${snap}</Snapshot>` : ''}
   </Viewpoints>`
   }).join('')
 
@@ -182,8 +189,7 @@ function buildMarkup30(topic: BcfTopic): string {
   const viewpointsBlock = t.viewpoints.length > 0
     ? `\n    <Viewpoints>\n${t.viewpoints.map((vp, i) => {
         const snap = snapshotFileName(vp, i)
-        return `      <ViewPoint Guid="${vp.guid}">
-        <Viewpoint>viewpoint_${i}.bcfv</Viewpoint>${snap ? `\n        <Snapshot>${snap}</Snapshot>` : ''}
+        return `      <ViewPoint Guid="${vp.guid}">${hasView(vp) ? `\n        <Viewpoint>viewpoint_${i}.bcfv</Viewpoint>` : ''}${snap ? `\n        <Snapshot>${snap}</Snapshot>` : ''}
         <Index>${i}</Index>
       </ViewPoint>`
       }).join('\n')}\n    </Viewpoints>`
