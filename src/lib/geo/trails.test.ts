@@ -43,6 +43,23 @@ describe('paths of a mountain (Yotei, real data)', () => {
     expect(trailDistanceM(f, 2900, -2900).look).toBeNull()
   })
 
+  it('paints a hairpin and nothing across its tip', () => {
+    const at = (x: number, z: number): LonLat => {
+      const o = project(centre.lon, centre.lat), e = project(centre.lon + 0.001, centre.lat), n = project(centre.lon, centre.lat + 0.001)
+      return [centre.lon + ((x - o.x) / (e.x - o.x)) * 0.001, centre.lat + ((z - o.z) / (n.z - o.z)) * 0.001]
+    }
+    const bend = [at(-60, -9), at(0, 0), at(-60, 9)], pts = line(bend)
+    const f = buildTrailField({ ...set, trails: [{ ...set.trails[0], line: bend, bridge: false }] }, project, 3100, 2048)
+    const really = (x: number, z: number): number => Math.min(...[1, 2].map((k) => {
+      const a = pts[k - 1], b = pts[k], dx = b.x - a.x, dz = b.z - a.z, u = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz)))
+      return Math.hypot(a.x + dx * u - x, a.z + dz * u - z)
+    }))
+    let worst = 0
+    for (let x = -30; x < 12; x += 0.5) for (let z = -12; z < 12; z += 0.5) if (trailDistanceM(f, x, z).d < 0.6) worst = Math.max(worst, really(x, z))
+    expect(worst).toBeGreaterThan(0)
+    expect(worst).toBeLessThan(3)
+  })
+
   it('puts posts where paths part, stakes along a route, neither on the path', () => {
     const f = buildTrailField(set, project, 3100, 2048)
     const posts = signposts(set, line, 40), stakes = routeStakes(set, line, 200)
