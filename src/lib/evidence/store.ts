@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import type { GeorefExtraction } from '../geo/geo-types'
 import type { Axes } from './axis-read'
+import { dropCuts } from './cuts'
 import type { FitFacts } from './fit-read'
 import type { CountedStorey, Plan } from './plan'
 import type { Room } from './rooms'
@@ -288,15 +289,17 @@ export const dropSiteModels = async (deliveryIds: readonly string[]): Promise<vo
 export async function dropProofs(projectId: string, ids?: readonly string[]): Promise<boolean> {
   if (!ids && !(await dropRows(projectId))) return false
   if (!(await there())) return true
+  const gone: string[] = []
   const { ok } = await run([PROOFS, FILES, NOTES, MAPS], 'readwrite', (os) => {
     const s = os(PROOFS), all = s.getAllKeys()
     all.onsuccess = () => {
       const keys = all.result.map(String), mine = keys.filter((k) => k.startsWith(`${projectId}|`) && (!ids || ids.includes(k.slice(projectId.length + 1))))
       const left = new Set(keys.filter((k) => !mine.includes(k)).map((k) => k.slice(k.lastIndexOf('|') + 1)))
-      for (const k of mine) { s.delete(k); const id = k.slice(k.lastIndexOf('|') + 1); if (!left.has(id)) for (const z of ['thumb', 'work', 'original'] as const) os(FILES).delete(fileKey(id, z)) }
+      for (const k of mine) { s.delete(k); const id = k.slice(k.lastIndexOf('|') + 1); if (left.has(id)) continue; gone.push(id); for (const z of ['thumb', 'work', 'original'] as const) os(FILES).delete(fileKey(id, z)) }
       if (!ids) { os(MAPS).delete(projectId); const c = os(NOTES).index(BY).openCursor(projectId); c.onsuccess = () => { if (c.result) { c.result.delete(); c.result.continue() } } }
     }
   })
+  if (ok) await dropCuts(gone)
   if (ok) changed(projectId)
   return ok
 }

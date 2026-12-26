@@ -15,7 +15,7 @@ export const INK = [178, 52, 12] as const
 /** Reading one says how far it goes; longer than this without a word it is not coming back. */
 const SILENCE_MS = 120_000
 
-export interface ScanSheet { url: string; tall: number; facts: ScanFacts; walls: Float32Array; /** x, y of where its floor was seen. */ ground: Float32Array }
+export interface ScanSheet { png: Blob; tall: number; facts: ScanFacts; walls: Float32Array; /** x, y of where its floor was seen. */ ground: Float32Array }
 export type NoScan = 'no-floor' | 'big-scan' | 'broken' | 'not-one' | Late
 
 const ask = (m: ScanIn, tell?: (f: number) => void, move: Transferable[] = []): Promise<ScanOut> => new Promise((res) => {
@@ -34,7 +34,7 @@ export async function readScan(b: Blob, name: string, page: number, tell?: (f: n
   // Ink on white, as the rest of the drawings, and of another colour: what is built, over what was drawn.
   const im = g.createImageData(got.w, got.h); for (let i = 0; i < got.ink.length; i++) { const k = got.ink[i] / 255; for (let q = 0; q < 3; q++) im.data[i * 4 + q] = 255 - (255 - INK[q]) * k; im.data[i * 4 + 3] = 255 } g.putImageData(im, 0, 0)
   const out = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png')); c.width = 0
-  return out ? { url: URL.createObjectURL(out), tall: got.tall, facts: got.facts, walls: got.walls, ground: got.ground } : 'broken'
+  return out ? { png: out, tall: got.tall, facts: got.facts, walls: got.walls, ground: got.ground } : 'broken'
 }
 
 /** Two points far apart, each one where the search says. In widths of the sheet, as when they are pressed. */

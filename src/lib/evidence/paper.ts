@@ -8,6 +8,7 @@ import { segmentsOf } from '../drawing/align'
 import { DrawingImportError, importDrawingFile, readPdfVectors, renderPdfPage } from '../drawing/import-file'
 import { loadPdfJs } from '../drawing/pdfjs'
 import type { Reading } from './meta'
+import { cutOf, keepCut, type KeptCut } from './cuts'
 import { addProofs, dropProofs, fileOf, keepFile } from './store'
 import type { Proof } from './types'
 import { svgLines } from './svg-lines'
@@ -65,8 +66,18 @@ async function picture(b: Blob, svg: boolean): Promise<{ url: string; tall: numb
   } finally { URL.revokeObjectURL(src) }
 }
 
+const cutPaper = (c: Omit<KeptCut, 'look'>): Paper => ({ url: URL.createObjectURL(c.png), ink: true, tall: c.tall, pages: c.facts.floors.length, lines: new Float32Array(0), mm: null, metres: c.facts.wide, scan: { ...c.facts, walls: c.walls, ground: c.ground } })
+/** A scan that is kept is read once for each of its floors: what was drawn stays. */
+async function readKept(id: string, name: string, page: number): Promise<Paper | NoPaper> {
+  const scan = isScanFile({ name }), was = scan ? await cutOf(id, page) : null; if (was) return cutPaper(was)
+  const b = await fileOf(id, 'original') ?? await fileOf(id, 'work'); if (!b) return 'gone'
+  if (!scan) return read(b, name, page)
+  const s = await readScan(b, name, page); if (typeof s === 'string') return s
+  void keepCut(id, page, s)
+  return cutPaper(s)
+}
+
 async function read(b: Blob, name: string, page: number): Promise<Paper | NoPaper> {
-  if (isScanFile({ name })) { const s = await readScan(b, name, page); return typeof s === 'string' ? s : { url: s.url, ink: true, tall: s.tall, pages: s.facts.floors.length, lines: new Float32Array(0), mm: null, metres: s.facts.wide, scan: { ...s.facts, walls: s.walls, ground: s.ground } } }
   const head = new TextDecoder('latin1').decode(await b.slice(0, 1024).arrayBuffer()), svg = /<svg[\s>]/i.test(head) || (/^\s*(<\?xml|<!--|<!DOCTYPE svg)/i.test(head) && /\.svg$/i.test(name))
   // The first byte of a PNG is not read as it is written: `latin1` is Windows-1252 for a browser, and there 0x89 is ‰.
   try {
@@ -97,7 +108,7 @@ const made = new Map<string, Promise<Paper | NoPaper>>()
 export function paperOf(id: string, name: string, page: number): Promise<Paper | NoPaper> {
   const key = `${id}|${page}`; let p = made.get(key)
   if (!p) {
-    p = (async () => { const b = await fileOf(id, 'original') ?? await fileOf(id, 'work'); return b ? read(b, name, page) : 'gone' })()
+    p = readKept(id, name, page)
     made.set(key, p); void p.then((x) => { if (typeof x === 'string') made.delete(key) })
     // They may still be on the screen: only what nobody has asked for in a while is let go.
     if (made.size > 24) { const [old, q] = made.entries().next().value!; made.delete(old); void q.then((x) => { if (typeof x === 'object' && x.url?.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(x.url!), 60_000) }) }
@@ -119,10 +130,11 @@ export async function keepDocument(projectId: string, f: File, by: string): Prom
 
 /** Keeps the file, after looking that it can be drawn. */
 export async function takePaper(projectId: string, f: File, by: string): Promise<{ id: string; paper: Paper } | NoPaper> {
-  const paper = await read(f, f.name, 1)
+  const scan = isScanFile(f) ? await readScan(f, f.name, 1) : null, paper = !scan ? await read(f, f.name, 1) : typeof scan === 'string' ? scan : cutPaper(scan)
   if (typeof paper === 'string') return paper
   const id = await keepDocument(projectId, f, by)
   if (!id) return 'no-room'
   made.set(`${id}|1`, Promise.resolve(paper))
+  if (scan && typeof scan === 'object') void keepCut(id, 1, scan)
   return { id, paper }
 }
