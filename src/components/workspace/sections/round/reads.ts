@@ -39,6 +39,8 @@ export interface VersionRead {
    */
   state: 'first' | 'ready' | 'stale' | 'other' | 'none' | 'lost' | 'unread'
   counts: RoundCounts | null
+  /** Metres that the whole model has moved since the version before. */
+  moved?: number
   left: Left[]
   /** Of what is left, when it has clashes that were measured. */
   deepest?: Deepest
@@ -65,7 +67,7 @@ export function readVersion(project: Project, d: Delivery, kept: ReviewInput | n
   const lost = isSiteOn() ? lostOnly(kept.clashes, d.id, project.id, kept.issues) : null
   return {
     ...(lost ? { lost: { run: kept.clashes!, a: lost } } : {}),
-    ...base, state: isFirst(round) ? 'first' : 'ready', counts: round.counts, ...leftToDecide(kept), ...(kept.trend?.fromId && !outWith(kept.clashes, kept.delivery.id) && kept.trend.now.every((x) => x.state !== 'unknown') ? { fresh: kept.trend.now.filter((x) => x.state === 'new').length } : {}),
+    ...base, state: isFirst(round) ? 'first' : 'ready', counts: round.counts, ...(!isFirst(round) && round.model.originShift ? { moved: Math.hypot(...round.model.originShift) } : {}), ...leftToDecide(kept), ...(kept.trend?.fromId && !outWith(kept.clashes, kept.delivery.id) && kept.trend.now.every((x) => x.state !== 'unknown') ? { fresh: kept.trend.now.filter((x) => x.state === 'new').length } : {}),
     said: round.proposals.map((p) => p.guid), fixed: round.proposals.filter((p) => p.suggest === 'resolve' && !p.done).map((p) => p.guid),
   }
 }
