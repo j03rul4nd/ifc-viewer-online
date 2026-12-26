@@ -16,6 +16,8 @@ import { runRoundClash } from '../round-clash/run'
 import { dropClashRuns } from '../round-clash/store'
 import { openFile, prepareRound, type Step } from '../round/prepare'
 import { dropRounds } from '../round/store'
+import { positionId } from '../../evidence/positions'
+import { tellRows } from '../../evidence/rows'
 import { dropProofs, dropSiteModels } from '../../evidence/store'
 import { dropDecisions } from '../decide/log'
 import type { WorkItem } from '../work/model'
@@ -43,6 +45,8 @@ export async function addExample(w: ExampleWords, o: { signal?: AbortSignal; onS
     const first = await make(new File([houseIfc(1)], houseName(1)), { newProject: { name: w.name, discipline: 'A', check: { kind: 'profile', id: 'quality' }, example: true } }, 0, 40)
     if (first && (await twoIssues(first.projectId, first.delivery, w))) {
       const air = await make(new File([airIfc()], AIR_NAME), { projectId: first.projectId, stream: 'M' }, 40, 55)
+      // Four things of an installation say nothing of where they go: somebody looked, as in any job.
+      if (air) await tellRows(air.projectId, '', 'person', [{ id: positionId('M'), kind: 'position', set: { stream: 'M', from: air.delivery.id, why: 'seen', dx: 0, dy: 0, dz: 0, turnDeg: 0, pivot: [0, 0] } }])
       if (air) await crossed(air.projectId, air.delivery.id)
       const second = air && await make(new File([houseIfc(2)], houseName(2)), { projectId: first.projectId, stream: '' }, 55, 95)
       if (second) await crossed(second.projectId, second.delivery.id)
