@@ -115,6 +115,20 @@ describe('createPhotoLook', () => {
     expect(mat).toHaveBeenCalled()
   })
 
+  it('leaves the ground to the map while there is one', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { host, scene } = makeHost()
+    let map = true
+    const look = createPhotoLook({ ...host, hasGround: () => map })
+    await look.enable()
+    const ground = scene.getObjectByName('photo-look-ground')!
+    expect(ground.visible).toBe(false)
+    map = false
+    look.syncGround()
+    expect(ground.visible).toBe(true)
+    await look.dispose()
+  })
+
   it('is idempotent and toggles cleanly twice', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     const { host, scene } = makeHost()
