@@ -85,7 +85,7 @@ import WalkPage from './WalkPage'
 import { useR } from '../round/strings'
 import { sideName } from './set-words'
 import Stack from './Stack'
-import { levelPicture, linesLaid } from './level-picture'
+import { levelPicture, linesLaid, supportsOf } from './level-picture'
 import ReportPage from './ReportPage'
 import { isNight, offOf, signedBy, visitRow, newAfter, wroteAfter, writtenOf, type ShownPhoto } from '../../../../lib/evidence/report'
 import Thumb, { usePicture } from './Thumb'
@@ -615,7 +615,7 @@ export default function SitePage({ project }: { project: Project }) {
           planOf={async (level, l) => {
             const f = floors.find((x) => x.key === level); if (!f) return ''
             const own = planOf(f), at = l.flatMap(({ id, n }) => { const k = known.get(id); return k?.where ? [{ n, x: k.where.value.x, y: k.where.value.y, deg: k.look?.value ?? null }] : [] })
-            return levelPicture(own.lines.length ? own : null, sheetsOf(f), at, joined.flatMap((c) => c.at.flatMap((s) => (s.floor.key === level ? [{ text: c.code, x: s.x, y: s.y }] : []))))
+            return levelPicture(own.lines.length ? own : null, sheetsOf(f), at, [...supportsOf(own), ...joined.flatMap((c) => c.at.flatMap((s) => (s.floor.key === level ? [{ text: c.code, x: s.x, y: s.y }] : [])))])
           }} />
         : open ? <PhotoPage k={open} along={((): string => { const w = open.where?.value; if (!w) return ''; const a = nearestAxis(axes, [w.x, w.y]); return a ? placeSaid(a.axis, [w.x, w.y], t, lang) : '' })()} aim={((): string => { const w = open.where?.value, a = w && open.look && nearestAxis(axes, [w.x, w.y]); return a ? aimSaid(a.axis, [w!.x, w!.y], open.look!.value, t, lang) : '' })()} project={project} shows={eachPlans.length || thingOf(open.p) ? { all: allThings, said: thingOf(open.p), name: shownName(open.p), at: ((): string => { const id = thingOf(open.p), x = id ? things(id) : null, a = x?.lines.length ? nearestAxis(axes, [x.lines[0], x.lines[1]]) ?? axes[0] : null; return a && x ? spanSaid(a.axis, x.lines, t, lang, true) : '' })(), near: nearThings(open), onSay: (id) => void sayThing(open.p.id, id) } : null} moved={site.versions.some((v) => !!site.models.move(streamOf(v)))} spot={[open.floor?.value.name, ...roomsOf(open).slice(0, 1).map((x) => (x.sure ? x.p.name : t('{{room}}, or just beside it', { room: x.p.name })))].filter(Boolean).join(' · ')} note={noteOf(open.p)} onNote={(value) => told(new Map([[open.p.id, [{ what: 'note', value }]]]), t('Note saved'))} plans={open.floor && open.when ? chainsOf(allLaid.filter((o) => o.storey === open.floor!.value.key)).filter((c) => c.length > 1 || c[0].since).map((c) => validOn(c, open.when!.value.slice(0, 10))) : []} room={roomsOf(open)[0] ?? null} floors={floors} versions={site.versions} nameOf={(d) => `${sideName(r, project, streamOf(d))} (${d.label})`} move={site.models.move} turn={open.p.kept.work ? 1 : 0} place={open.floor?.value.name ?? ''} prev={sorted[i - 1] ?? null} next={sorted[i + 1] ?? null} onGo={(id) => ask({ photo: id, at: id }, true)} onPlace={() => begin(open.p.id)}
         pair={pairOf(open.p)} onRepeat={hasCamera() ? () => setCamera(open.p.id) : undefined}

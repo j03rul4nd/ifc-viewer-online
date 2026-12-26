@@ -20,6 +20,17 @@ export function areaOf(points: ReadonlyArray<{ x: number; y: number }>, drawn: A
   const [x0, x1] = side((p) => p.x, drawn?.x0, drawn?.x1), [y0, y1] = side((p) => p.y, drawn?.y0, drawn?.y1)
   return { x0, y0, x1, y1 }
 }
+/** The supports of a bridge, each with its name in its middle: "A00", "P03". */
+export function supportsOf(plan: Plan | null): Array<{ text: string; x: number; y: number }> {
+  if (!plan?.each) return []
+  const at = new Map<string, Area>()
+  for (let i = 0; i < plan.of.length; i++) {
+    const e = plan.elements[plan.of[i]]; if (!e.pk || !e.part) continue
+    let b = at.get(e.part); if (!b) at.set(e.part, b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity })
+    for (const k of [0, 2]) { const x = plan.lines[i * 4 + k], y = plan.lines[i * 4 + k + 1]; b.x0 = Math.min(b.x0, x); b.y0 = Math.min(b.y0, y); b.x1 = Math.max(b.x1, x); b.y1 = Math.max(b.y1, y) }
+  }
+  return [...at].map(([text, b]) => ({ text, x: (b.x0 + b.x1) / 2 + plan.origin[0], y: (b.y0 + b.y1) / 2 + plan.origin[1] }))
+}
 /** What is drawn on a level: its lines, and the sheets laid on it. */
 export function drawnArea(plan: Plan | null, sheets: readonly Sheet[]): Area | null {
   const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }, add = (x: number, y: number): void => { b.x0 = Math.min(b.x0, x); b.y0 = Math.min(b.y0, y); b.x1 = Math.max(b.x1, x); b.y1 = Math.max(b.y1, y) }
