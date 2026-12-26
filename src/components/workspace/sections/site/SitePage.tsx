@@ -273,7 +273,7 @@ export default function SitePage({ project }: { project: Project }) {
   // Several at once: one after another, each one with its level.
   const [papers, setPapers] = useState<File[]>([])
   const [likePlan, setLikePlan] = useState<File[]>([])
-  useEffect(() => { const take = (): void => { const l = plansFor(project.id), v = l.filter(isVideo); if (v.length) setVideos((x) => [...x, ...v]); if (l.length > v.length) setPapers((x) => [...x, ...l.filter((f) => !isVideo(f))]) }; take(); return onPlans(take) }, [project.id])
+  useEffect(() => { const take = (): void => { const l = plansFor(project.id), v = l.filter(isVideo); if (v.length) setVideos((x) => [...x, ...v]); const p = l.filter((f) => !isVideo(f) && isPlanName(f.name)), q = l.filter((f) => !isVideo(f) && !isPlanName(f.name)); if (p.length) setPapers((x) => [...x, ...p]); if (q.length) setLikePlan((x) => [...x, ...q]) }; take(); return onPlans(take) }, [project.id])
   useEffect(() => { if (!papers.length || reading || laying || !site.whole) return; if (!floors.length) { setNaming(true); return } if (naming) return; const [f, ...rest] = papers; setPapers(rest); void newPaper(f) }, [papers, reading, laying, naming, floors.length, site.whole]) // eslint-disable-line react-hooks/exhaustive-deps
   const bringPaper = async (f: File): Promise<void> => {
     setFailed(''); const got = isPaperFile(f) ? await takePaper(project.id, f, loadPerson()).catch(() => 'broken' as const) : 'not-one'
