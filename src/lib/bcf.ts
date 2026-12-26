@@ -128,12 +128,13 @@ function snapshotFileName(vp: BcfTopic['viewpoints'][number], i: number): string
 }
 
 /** A single <Comment> block. Element names are identical across 2.1 and 3.0;
- *  only the nesting differs (sibling of Topic in 2.1, inside <Comments> in 3.0). */
-function commentXml(c: BcfComment, indent: string): string {
+ *  only the nesting differs (sibling of Topic in 2.1, inside <Comments> in 3.0).
+ *  One without text (it only points at a view) has an empty <Comment> in 2.1,
+ *  where it is required, and none in 3.0, where it cannot be empty. */
+function commentXml(c: BcfComment, indent: string, version: BcfExportVersion): string {
   return `${indent}<Comment Guid="${c.guid}">
 ${indent}  <Date>${xmlEscape(c.date || new Date().toISOString())}</Date>
-${indent}  <Author>${xmlEscape(c.author || BCF_FALLBACK_AUTHOR)}</Author>
-${indent}  <Comment>${xmlEscape(c.text)}</Comment>${c.viewpointGuid ? `\n${indent}  <Viewpoint Guid="${c.viewpointGuid}" />` : ''}
+${indent}  <Author>${xmlEscape(c.author || BCF_FALLBACK_AUTHOR)}</Author>${version === '3.0' && !c.text.trim() ? '' : `\n${indent}  <Comment>${xmlEscape(c.text)}</Comment>`}${c.viewpointGuid ? `\n${indent}  <Viewpoint Guid="${c.viewpointGuid}" />` : ''}
 ${indent}</Comment>`
 }
 
@@ -148,7 +149,7 @@ function buildMarkup21(topic: BcfTopic): string {
   </Viewpoints>`
   }).join('')
 
-  const comments = t.comments.map((c) => `\n${commentXml(c, '  ')}`).join('')
+  const comments = t.comments.map((c) => `\n${commentXml(c, '  ', '2.1')}`).join('')
 
   // Schema order: Title, Priority, Labels, CreationDate, CreationAuthor,
   // DueDate, AssignedTo, Description. 2.1 has no <Label>: <Labels> is itself
@@ -175,7 +176,7 @@ function buildMarkup30(topic: BcfTopic): string {
   const t = topic
 
   const commentsBlock = t.comments.length > 0
-    ? `\n    <Comments>\n${t.comments.map((c) => commentXml(c, '      ')).join('\n')}\n    </Comments>`
+    ? `\n    <Comments>\n${t.comments.map((c) => commentXml(c, '      ', '3.0')).join('\n')}\n    </Comments>`
     : ''
 
   const viewpointsBlock = t.viewpoints.length > 0
@@ -209,6 +210,9 @@ function xyzXml(v: { x: number; y: number; z: number }): string {
 
 function buildViewpointXml(sceneVp: BcfTopic['viewpoints'][number], vpGuid: string, version: BcfExportVersion): string {
   // The app holds viewpoints in scene axes; the file is in IFC world axes.
+  // <Visibility> is required in 2.1: without it the file breaks the official
+  // schema. It says that nothing is hidden, because the 3.0 schema takes a
+  // missing DefaultVisibility as false.
   const vp = viewpointToBcf(sceneVp)
   const { cameraPosition: pos, cameraDirection: dir, cameraUp: up, fieldOfView: fov = 60 } = vp
   // The camera is optional in BCF: a viewpoint that only selects elements
@@ -240,6 +244,7 @@ ${vp.clippingPlanes.map((p) => `    <ClippingPlane>
     <Selection>
       ${vp.componentGuids.map((g) => `<Component IfcGuid="${g}" />`).join('\n      ')}
     </Selection>
+    <Visibility DefaultVisibility="true" />
   </Components>` : ''}
 ${hasCamera ? `  <PerspectiveCamera>
     <CameraViewPoint>${xyzXml(pos!)}</CameraViewPoint>

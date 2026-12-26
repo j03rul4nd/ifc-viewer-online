@@ -122,6 +122,22 @@ describe('buildBcfTextEntries', () => {
     ])
   })
 
+  it('says that the rest of the model is seen: 2.1 requires <Visibility> after <Selection>', () => {
+    const topic = { ...sampleTopic(), viewpoints: [{ guid: 'vp-1', componentGuids: ['0aBcDeFgHiJkLmNoPqRsTu'] }] }
+    for (const version of ['2.1', '3.0'] as const) {
+      const xml = buildBcfTextEntries([topic], version)[`${topic.guid}/viewpoint_0.bcfv`]
+      expect(xml).toMatch(/<\/Selection>\s*<Visibility DefaultVisibility="true" \/>\s*<\/Components>/)
+    }
+  })
+
+  it('a comment with no text, that only points at a view: 3.0 does not allow an empty one, 2.1 requires it', () => {
+    const topic: BcfTopic = { ...sampleTopic(), comments: [{ guid: 'c-1', date: '2026-01-04T10:00:00Z', author: 'Pau', text: '', viewpointGuid: 'vp-1' }] }
+    const of = (version: '2.1' | '3.0'): string => buildBcfTextEntries([topic], version)[`${topic.guid}/markup.bcf`]
+    expect(of('3.0')).not.toContain('<Comment></Comment>')
+    expect(of('2.1')).toContain('<Comment></Comment>')
+    expect(parseBcfZip(exportBcfZip([topic], '3.0').slice().buffer as ArrayBuffer).topics[0].comments).toMatchObject([{ text: '', viewpointGuid: 'vp-1' }])
+  })
+
   it('markup never references a snapshot file when the viewpoint has none', () => {
     for (const version of ['2.1', '3.0'] as const) {
       const markup = buildBcfTextEntries([sampleTopic()], version)[`${GUID}/markup.bcf`]
