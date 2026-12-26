@@ -983,7 +983,9 @@ function* buildingsGeometrySteps(
     for (const [ri, wallRing] of wallRings.entries()) {
      // One grid of windows along each face, however many segments drew it.
      const runs = typ ? facadeRuns(wallRing, metresToNormalized, (i) =>
-       ri === 0 && party!.isParty(bi, wallRing[i], wallRing[(i + 1) % wallRing.length])) : null
+       ri === 0 && party!.isParty(bi, wallRing[i], wallRing[(i + 1) % wallRing.length])
+       // What stands against it is much lower: from over its roof up this is a front like the others.
+       && !(looks && looks(local(wallRing[i]), local(wallRing[(i + 1) % wallRing.length])) >= 0)) : null
      const spans = (housing || urban) && runs ? straightSpans(wallRing, runs) : null
      const sides = spans?.map((span, i): HousingSide | StreetSide => {
        const q0 = wallRing[span.from], q1 = wallRing[span.to], l = Math.hypot(q1.x - q0.x, q1.y - q0.y) || 1, n = { x: (q1.y - q0.y) / l, y: -(q1.x - q0.x) / l }
