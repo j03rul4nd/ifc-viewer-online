@@ -91,13 +91,15 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
   const all = hashId(`${h.slab}#hsg`), pale = mix(mul(w.wall, 1.14), WHITE, 0.3), low = mul(w.wall, 0.72)
   const dice = (c: number): number => variate(w.seed, c), bay = w.bayM
   const bays = Math.max(1, Math.round(w.lengthM / bay)), storeys = Math.max(0, Math.round((w.topM - 0.98 - w.groundM) / w.storeyM)), top = w.topM - 1.1
+  /** 0 to 999, one for every window of the front. */
+  const base = hashId(w.seed), roll = (k: number, j: number): number => { let v = (base ^ Math.imul(k + 11, 0x9e3779b1) ^ Math.imul(j + 3 + Math.round(w.a.x), 0x85ebca6b)) >>> 0; v = Math.imul(v ^ (v >>> 15), 0x2c1b3c6d) >>> 0; return ((v ^ (v >>> 13)) >>> 0) % 1000 }
   const mid = (j: number): number => (j + 0.5) * bay - w.u0
   const whole = (j: number): boolean => mid(j) - bay / 2 > -0.05 && mid(j) + bay / 2 < len + 0.05
   const floorZ = (k: number): number => w.groundM + k * w.storeyM
   const pane = openingOf(w.style, w.balconies, w.storeyM, bay, w.windowM), win = openingOf(w.style, false, w.storeyM, bay, w.windowM)
   const shafts = new Set<number>(), gallery = side === 'entry' && f === 'danchi' && storeys >= 6
 
-  if (h.piece === 'hall') { if (side === 'entry' && bay > 0) porch(len / 2, len / 2); kit.box('bold', at(len / 2, 0.12), u, len + 0.3, 0.34, w.wallTopM - 0.2, 0.22, pale); return }
+  if (h.piece === 'hall') { if (side === 'entry' && bay > 0) porch(len / 2 - 0.38, len / 2); kit.box('bold', at(len / 2, 0.12), u, len + 0.3, 0.34, w.wallTopM - 0.2, 0.22, pale); return }
   // A foot, a lip under the coping, the parapet's own cap.
   if (f !== 'blockrand') kit.box('bold', at(len / 2, 0.02), u, len + 0.08, 0.1, -1.2, (f === 'siedlung' ? 0.85 : 0.55) + 1.2, f === 'siedlung' ? BRICK : low)
   if (w.flatRoof) kit.box('bold', at(len / 2, 0.04), u, len + 0.16, 0.18, w.wallTopM - 0.13, 0.15, f === 'danchi' ? CONCRETE : pale)
@@ -131,7 +133,7 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
       if (z + pane.sill + 2 * pane.halfH > top + 0.4) break
       for (let j = 0; j < bays; j++) {
         if (!whole(j)) continue
-        const c = mid(j), slot = j % every, v = (hashId(`${w.seed}#${k}`) + j * 7919) % 1000
+        const c = mid(j), slot = j % every, v = roll(k, j)
         if (es) {
           if (slot === 1 && whole(j - 1)) continue
           const two = slot === 0 && j + 1 < bays && whole(j + 1), m = two ? c + bay / 2 : c, wd = two ? wide : bay - 0.5
@@ -181,7 +183,7 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
       if (z + 2 > top + 0.4) break
       if (run > 1.6) kit.balcony(at(len / 2, 0), u, run, deep, z, 1.1, tone, rail)
       for (let j = 0; j < bays; j += 2) {
-        const x0 = mid(j) - bay / 2, v = (hashId(`${w.seed}#${k}`) + j * 7919) % 1000
+        const x0 = mid(j) - bay / 2, v = roll(k, j)
         if (x0 < -0.1 || x0 + flat > len + 0.4) continue
         kit.box('bold', at(Math.max(0.1, x0), deep / 2), u, 0.07, deep - 0.08, z, 2.05, WHITE)
         kit.box('bold', at(x0 + 0.62, 0.3), u, 0.8, 0.3, z + 0.04, 0.58, UNIT)
@@ -238,8 +240,17 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
       if (!whole(j) || shafts.has(j)) continue
       ground(mid(j), j)
       for (let k = 0; k < storeys; k++) {
-        const z = floorZ(k), v = (hashId(`${w.seed}#${k}`) + j * 7919) % 1000
+        const z = floorZ(k), v = roll(k, j)
         if (z + win.sill + 2 * win.halfH > top) break
+        // The laundry of each flat, behind a screen of slats that lets the air through.
+        if (south && j % 4 === 1) {
+          const c = mid(j), z0 = z + 0.35, high = w.storeyM - 0.75
+          kit.box('bold', at(c, 0.05), u, 1.55, 0.12, z0, high, DARK)
+          for (let q = 0; q < 6; q++) kit.box('fine', at(c, 0.13), u, 1.55, 0.06, z0 + (q + 0.25) * (high / 6), 0.16, pale)
+          for (const q of [-0.8, 0.8]) kit.box('bold', at(c + q, 0.08), u, 0.09, 0.2, z0, high, pale)
+          kit.box('bold', at(c, 0.1), u, 1.7, 0.24, z0 - 0.1, 0.1, pale)
+          continue
+        }
         sash(mid(j), z, v)
         if (south && v < 230) {
           const c = mid(j), z0 = z + win.sill - 0.12
@@ -265,7 +276,7 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
     // Rusticated stone up to the first floor.
     if (!plain) for (let z = 0.95; z < w.groundM - 0.4; z += 0.46) for (let j = 0; j < bays; j++) if (whole(j)) for (const q of [-1, 1]) { const l = (bay - 2 * win.halfW) / 2 - 0.16; if (l > 0.2) kit.box('fine', at(mid(j) + q * (bay / 2 - l / 2), 0.02), u, l, 0.09, z, 0.41, w.wall) }
     for (let j = 0; j < bays; j++) for (let k = 0; k < storeys; k++) {
-      const c = mid(j), z = floorZ(k), head = z + win.sill + 2 * win.halfH, v = (hashId(`${w.seed}#${k}`) + j * 7919) % 1000
+      const c = mid(j), z = floorZ(k), head = z + win.sill + 2 * win.halfH, v = roll(k, j)
       if (!whole(j) || head > top) continue
       if (hung && axes.includes(j) && k < storeys - (plain ? 0 : 1)) {
         const wd = Math.min(bay * 1.25, 3.1)
@@ -318,14 +329,14 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
       kit.box('fine', at(x + (i % 2 ? -0.86 : 0.86), 0.12), u, 0.34, 0.12, 1.15, 0.36, METAL)
       kit.lift(0)
     }
-    for (let j = 0; j < bays; j++) if (whole(j)) for (let k = 0; k < storeys; k++) sash(mid(j), floorZ(k), j * 97 + k * 31)
+    for (let j = 0; j < bays; j++) if (whole(j)) for (let k = 0; k < storeys; k++) sash(mid(j), floorZ(k), roll(k, j))
     pipes(Array.from({ length: Math.max(0, count - 1) }, (_, i) => (i + 1) * unit - w.u0))
   }
   function gardens(): void {
     const count = Math.max(1, Math.round(w.lengthM / 6)), unit = w.lengthM / count
     for (let i = 0; i <= count; i++) { const x = i * unit - w.u0; if (x > -0.1 && x < len + 0.1 && i > 0 && i < count) kit.box('bold', at(x, 1.35), u, 0.12, 2.7, 0, 1.85, mix(w.wall, WHITE, 0.3)) }
     for (let i = 0; i < count; i++) { const x = (i + 0.5) * unit - w.u0; if (x > 1.6 && x < len - 1.6) { kit.box('fine', at(x, 1.45), u, unit - 0.7, 2.7, 0, 0.09, CONCRETE); if ((all + i) % 3) kit.box('bold', at(x, 0.95), u, unit * 0.6, 1.9, 2.5, 0.06, AWNINGS[2 + ((all + i) % 3)]) } }
-    for (let j = 0; j < bays; j++) if (whole(j)) for (let k = 0; k < storeys; k++) sash(mid(j), floorZ(k), j * 97 + k * 31)
+    for (let j = 0; j < bays; j++) if (whole(j)) for (let k = 0; k < storeys; k++) sash(mid(j), floorZ(k), roll(k, j))
   }
 
   /** An end wall: blank, with a pipe, the number it is known by, or the stairs a fire would need. */

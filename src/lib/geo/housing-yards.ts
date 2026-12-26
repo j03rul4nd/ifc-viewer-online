@@ -19,9 +19,16 @@ import { housingCulture, planBox, type HousingCulture } from './housing-estates'
 import type { FeatureStyle, LatLonPoint, OsmFeature } from './osm-features'
 
 export type YardThing = 'bikes' | 'shed' | 'bins' | 'containers' | 'line'
-export interface YardStyle { what: YardThing; lengthM: number; culture?: HousingCulture | null }
+export interface YardStyle { what: YardThing; lengthM: number; culture?: HousingCulture | null
+  /** What goes into a container, where the map says: an index of STREAMS. */
+  streams?: number[] }
 
 type P = P2
+/** Rest, food, paper, packaging, glass: what is thrown into it, and the lid it has for it. */
+const STREAMS: ReadonlyArray<readonly [RegExp, RGB]> = [
+  [/^(waste|refuse)$/, [0.17, 0.18, 0.18]], [/^(organic|green_waste|food_waste)$/, [0.17, 0.095, 0.05]], [/^(paper|cardboard|magazines|newspaper|cartons|paper_packaging)$/, [0.045, 0.14, 0.38]],
+  [/^(plastic|plastic_packaging|plastic_bottles|cans|PET|beverage_cartons)$/, [0.62, 0.46, 0.05]], [/^(glass|glass_bottles)$/, [0.07, 0.24, 0.11]],
+]
 type Tags = Record<string, string>
 interface Raw { type?: string; id?: number; tags?: Tags; lat?: number; lon?: number; geometry?: ReadonlyArray<LatLonPoint | null> }
 export interface YardStyles { path: FeatureStyle; hedge: FeatureStyle; tree: FeatureStyle; play(kind: string): FeatureStyle }
@@ -88,8 +95,11 @@ export function markYards(features: ReadonlyArray<OsmFeature>, elements: Readonl
     // It lies along the way it is reached from, clear of it.
     const u = box ? box.u : near && near.d > 0.05 ? { x: -near.dy / near.d, y: near.dx / near.d } : { x: 1, y: 0 }
     const count = Math.min(40, Math.max(2, Number.parseFloat(t['capacity'] ?? '') || 6))
-    const length = bikes ? Math.min(box ? box.long : 14, Math.max(1.5, (count / 2) * 0.8)) : 4.2
-    mapped.push(thing(id, c, u, bikes ? (t['covered'] === 'yes' || t['bicycle_parking'] === 'shed' ? 'shed' : 'bikes') : 'containers', length))
+    const streams = bikes ? [] : STREAMS.flatMap(([re], i) => (Object.keys(t).some((k) => k.startsWith('recycling:') && t[k] !== 'no' && re.test(k.slice(10))) || (i === 0 && t['amenity'] === 'waste_disposal') ? [i] : []))
+    const length = bikes ? Math.min(box ? box.long : 14, Math.max(1.5, (count / 2) * 0.8)) : Math.max(1, streams.length || 3) * 1.62 + 0.35
+    const put = thing(id, c, u, bikes ? (t['covered'] === 'yes' || t['bicycle_parking'] === 'shed' ? 'shed' : 'bikes') : 'containers', length)
+    if (streams.length) put.style.yard!.streams = streams
+    mapped.push(put)
     taken.push(c); racks.push(c)
   }
   if (!culture) return { mapped, typical }
@@ -189,7 +199,7 @@ export function yardThing(kit: ReliefKit, id: string, y: YardStyle, u: P2, near:
     kit.box('bold', at(0, 0.05), u, L + 0.5, 2.3, 2.18, 0.07, [0.50, 0.53, 0.53]); for (let k = 0; k < L * 2; k++) if (near) kit.box('fine', at(-L / 2 + k * 0.5, 0.05), u, 0.1, 2.3, 2.25, 0.03, [0.44, 0.47, 0.47])
     racks(L, 0.05)
   } else if (y.what === 'bins' || y.what === 'containers') {
-    const lids = LIDS[y.culture ?? 'central'], big = y.what === 'containers', japan = y.culture === 'japan' && !big, w = big ? 1.5 : 1.15, count = Math.max(2, Math.floor((L - 0.3) / (w + 0.12)))
+    const lids = y.streams?.length ? y.streams.map((i) => STREAMS[i][1]) : LIDS[y.culture ?? 'central'], big = y.what === 'containers', japan = y.culture === 'japan' && !big, w = big ? 1.5 : 1.15, count = Math.max(1, Math.floor((L - 0.3) / (w + 0.12)))
     if (!big) {
       kit.box('bold', at(0, 0), u, L, 1.7, -0.3, 0.36, CONCRETE)
       for (const [a, b, l, d] of [[0, 0.8, L, 0.09], [-L / 2, 0, 0.09, 1.7], [L / 2, 0, 0.09, 1.7]]) kit.box('bold', at(a, b), u, l, d, 0, japan ? 1.05 : 1.45, japan ? CONCRETE : WOOD)
@@ -197,7 +207,7 @@ export function yardThing(kit: ReliefKit, id: string, y: YardStyle, u: P2, near:
     // In Japan it is a pen with a net; the bags come out on the day.
     if (japan) { kit.box('bold', at(0, 0), u, L - 0.2, 1.5, 1.02, 0.03, [0.06, 0.20, 0.24]); return }
     for (let k = 0; k < count; k++) {
-      const c = (k - (count - 1) / 2) * (w + 0.12), t = lids[k % lids.length], high = big ? 1.35 : 0.95, body: RGB = big ? mix(t, 1.1) : [0.10, 0.105, 0.11]
+      const c = (k - (count - 1) / 2) * (w + 0.12), t = lids[k % lids.length], high = big ? 1.35 : 0.95, body: RGB = big ? (y.streams?.length ? [0.33, 0.345, 0.35] : mix(t, 1.1)) : [0.10, 0.105, 0.11]
       kit.box('bold', at(c, -0.05), u, w, big ? 1.15 : 0.95, 0.16, high, body); kit.box('bold', at(c, -0.05), u, w + 0.07, big ? 1.2 : 1.05, 0.16 + high, big ? 0.2 : 0.1, t); kit.box('fine', at(c, big ? -0.68 : -0.6), u, w * 0.8, 0.04, 0.16 + high - 0.12, 0.05, METAL)
       for (const q of [-1, 1]) kit.box('fine', at(c + q * w * 0.4, -0.45), u, 0.08, 0.18, 0.02, 0.17, RUBBER)
     }
