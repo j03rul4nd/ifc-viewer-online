@@ -957,7 +957,7 @@
     "winter": "Solo de inverno",
     "illustrative": "Ilustrativo, não é a neve atual.",
     "overlay": "Preencher as pistas com a cor da dificuldade",
-    "hint": "As pistas e os teleféricos vêm do OpenStreetMap. Quando a largura de uma pista não está mapeada, desenha-se a típica da sua dificuldade. A altura dos pilares, a curva do cabo, a forma das estações, as balizas e as redes são estimativas. A neve segue a altitude, o declive e a orientação: não é um boletim de neve.",
+    "hint": "As pistas e os teleféricos vêm do OpenStreetMap. Quando a largura de uma pista não está mapeada, desenha-se a típica da sua dificuldade. A altura dos pilares, a curva do cabo, a forma das estações, as balizas, as redes e os canhões de neve são estimativas. A neve segue a altitude, o declive e a orientação: não é um boletim de neve.",
     "states": {
       "chip": "Teleféricos e pistas: dia simulado",
       "chipLive": "Teleféricos e pistas: {{name}}",

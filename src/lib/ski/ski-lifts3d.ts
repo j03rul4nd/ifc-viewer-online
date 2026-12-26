@@ -20,7 +20,7 @@ import * as THREE from 'three'
 import type { LonLat, SkiLift, SkiStation } from './ski-data'
 import { createLiftMotion, type LiftLoop, type Ride, type RideState } from './ski-lift-motion'
 import { cabinSize, liftSpec, type LiftSpec } from './lift-types'
-import { LIFT_COLORS, bubbleGeometry, cabinParts, chairParts, footParts, fuse, joinFused, moved, headParts, shaftParts, towParts, type Part } from './lift-parts'
+import { LIFT_COLORS, bubbleGeometry, cabinParts, chairParts, footParts, fuse, joinFused, moved, headParts, padParts, shaftParts, towParts, type Part } from './lift-parts'
 import { mouthParts, signPlace, stationParts, stationPlan, type StationEnd } from './lift-stations'
 import type { SignText } from './ski-signs'
 import { nearFarInstances } from './lift-lod'
@@ -265,6 +265,8 @@ export interface Lifts3dOptions {
   maxVehicles?: number
   /** Ends of lifts whose station is a loaded model: no generic one there. */
   docks?: ReadonlyMap<string, { first?: LiftDock; last?: LiftDock }>
+  /** Is this on a run? A tower there has foam round its foot. */
+  onRun?: (x: number, z: number) => boolean
   /** Mapped station buildings are drawn by somebody else (the district's buildings). */
   buildingsElsewhere?: boolean
 }
@@ -436,7 +438,7 @@ export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly
     return f.rides
   }
   const shafts: Record<LiftSpec['tower'], THREE.Matrix4[]> = { tube: [], lattice: [], post: [] }
-  const feet: THREE.Matrix4[] = []
+  const feet: THREE.Matrix4[] = [], pads: THREE.Matrix4[] = []
   const heads = new Map<string, { spec: LiftSpec; list: THREE.Matrix4[] }>()
   const solids: Array<{ key: string; parts: () => Part[]; at: THREE.Matrix4 }> = []
   const shapeOf = (spec: LiftSpec): string => `${spec.type}:${spec.trackM.toFixed(2)}:${spec.seats}:${spec.stationM}`
@@ -466,7 +468,10 @@ export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly
       const h = Math.max(1, top - s.base) + 1
       const r = spec.towerRadiusM * (spec.tower === 'lattice' ? Math.min(1.45, Math.max(0.5, h / 34)) : h > 24 ? 1 + (h - 24) / 40 : 1)
       shafts[spec.tower].push(at(s.x, s.base - 1, s.z, heading, 0, r, h, r))
-      if (spec.tower === 'tube') feet.push(at(s.x, s.base, s.z, heading, 0, r, 1, r))
+      if (spec.tower === 'tube') {
+        feet.push(at(s.x, s.base, s.z, heading, 0, r, 1, r))
+        if (options.onRun?.(s.x, s.z)) pads.push(at(s.x, s.base, s.z, heading, 0, r, 1, r))
+      }
       else if (spec.tower === 'lattice') for (const cx of [-1, 1]) for (const cz of [-1, 1]) {
         feet.push(at(s.x + r * (cx * Math.cos(heading) + cz * Math.sin(heading)), s.base, s.z + r * (cz * Math.cos(heading) - cx * Math.sin(heading)), heading, 0, 0.42, 1, 0.42))
       }
@@ -566,6 +571,12 @@ export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly
   }
   for (const style of ['tube', 'lattice', 'post'] as const) towers(shaftParts(style, true), shaftParts(style, false), shafts[style], `ski-pylons-${style}`)
   for (const [key, { spec, list }] of heads) towers(headParts(spec, true), headParts(spec, false), list, `ski-pylon-heads-${key}`)
+  if (pads.length) {
+    const g = keep(padParts()), im = new THREE.InstancedMesh(g, mParts, pads.length)
+    pads.forEach((m, i) => im.setMatrixAt(i, m))
+    im.computeBoundingSphere(); im.name = 'ski-pylon-pads'; triangles += trisOf(g) * pads.length
+    group.add(im)
+  }
   if (feet.length) {
     const g = keep(footParts()), im = new THREE.InstancedMesh(g, mParts, feet.length)
     feet.forEach((m, i) => im.setMatrixAt(i, m))

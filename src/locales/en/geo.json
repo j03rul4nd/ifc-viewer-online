@@ -957,7 +957,7 @@
     "winter": "Winter ground",
     "illustrative": "Illustrative, not the current snow.",
     "overlay": "Fill pistes with their grade colour",
-    "hint": "Pistes and lifts come from OpenStreetMap. Where a piste has no mapped width, a typical one for its grade is drawn. Pylon heights, cable sag, station shapes, marker poles and nets are estimates. The snow follows altitude, slope and aspect: it is not a snow report.",
+    "hint": "Pistes and lifts come from OpenStreetMap. Where a piste has no mapped width, a typical one for its grade is drawn. Pylon heights, cable sag, station shapes, marker poles, nets and snow guns are estimates. The snow follows altitude, slope and aspect: it is not a snow report.",
     "states": {
       "chip": "Lifts and pistes: simulated day",
       "chipLive": "Lifts and pistes: {{name}}",

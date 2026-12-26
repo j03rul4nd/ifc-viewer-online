@@ -12,6 +12,8 @@ its runs and draws its lifts with the same code.
 | Lifts | the line, pylons, stations, kind, seats, capacity, bubble, number, name | pylon heights, cable sag, height of the wheel, shape of the stations and towers, colour |
 | Huts and restaurants | the place, its name, its outline when mapped, whether it serves outside | a house where only a point is mapped, every terrace and what stands on it |
 | Marker poles, nets | colour and number of the run | where each one stands |
+| Snow guns | nothing | that a groomed run under the tree line has them, how many and where; never drawn at work |
+| Banks of a mountain river | the river's outline, the relief | how steep a bank is: a rise the relief's grid is too wide to know |
 | Snow | nothing | a rule of altitude, slope and aspect: **illustrative, not the current snow** |
 | Roofs of the village | shape when tagged | a pitched roof on small buildings with no shape mapped |
 | Station buildings | outline, height when tagged | without a height, as high as the rope that goes in |
@@ -41,6 +43,10 @@ ground and one that fills the pistes with the colour of their grade.
    From a whole valley away a run is filled with its colour, as on a piste map.
 4. **Objects** (`ski-context-layer.ts`): lifts (`ski-lifts3d.ts`), poles, nets and wands
    (`piste-furniture.ts`) and the woods past the district, all instanced.
+
+Close by, the groomed snow shows passes, their windrows and the ribs of the tiller, each only
+where a pixel is finer than it. Away from the runs a slope steeper than snow lies on shows earth
+and stones, by the ground's own triangles (`cut`): the relief's grid is too wide for a river bank.
 
 Grades are coloured as in the country: red for intermediate in Europe and Japan, blue in
 North America, Australia and New Zealand. A link with no grade has no colour at all.
@@ -90,11 +96,19 @@ racks are instanced and drawn within 260 m.
 ## Roads in winter
 
 Farm tracks and paths are under the snow. A service road or a footway stops at the edge of a
-run and goes on at the other side (`offPiste`); public streets and bridges stay whole.
+run and goes on at the other side (`offPiste`); public streets and bridges stay whole. Of the
+pieces only those a plough can still drive to are cleared (`stillReached`): one between two runs
+would be a strip of tarmac in the middle of the snow. A car park in winter has no planted islands.
 A riverside promenade the city would guess (`promenade-*`) is never drawn in a ski area.
 
 Snow is lit above plain white because every film curve holds white back to grey. How far depends
 on the curve in use (`snowLift`): AgX needs about twice what ACES does.
+
+## The river
+
+A stream falls with its valley. Its bed and its banks follow the water's own surface at each
+place (`river-bank.ts`, `pond-carve.ts` with a level that is a function); cut at one level, the
+lowest, the upper reach ran in a gorge with walls of snow.
 
 ## A model of a station
 

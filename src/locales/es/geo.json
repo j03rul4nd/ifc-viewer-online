@@ -957,7 +957,7 @@
     "winter": "Suelo de invierno",
     "illustrative": "Ilustrativo, no es la nieve actual.",
     "overlay": "Rellenar las pistas con el color de su dificultad",
-    "hint": "Las pistas y los remontes vienen de OpenStreetMap. Si una pista no tiene anchura en el mapa, se dibuja la típica de su dificultad. La altura de las pilonas, la curva del cable, la forma de las estaciones, las balizas y las redes son estimaciones. La nieve sigue la altitud, la pendiente y la orientación: no es un parte de nieve.",
+    "hint": "Las pistas y los remontes vienen de OpenStreetMap. Si una pista no tiene anchura en el mapa, se dibuja la típica de su dificultad. La altura de las pilonas, la curva del cable, la forma de las estaciones, las balizas, las redes y los cañones de nieve son estimaciones. La nieve sigue la altitud, la pendiente y la orientación: no es un parte de nieve.",
     "states": {
       "chip": "Remontes y pistas: día simulado",
       "chipLive": "Remontes y pistas: {{name}}",

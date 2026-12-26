@@ -316,9 +316,13 @@ export function shaftParts(style: LiftSpec['tower'], near: boolean): Part[] {
     return parts
   }
   if (style === 'post' || !near) return [{ g: new THREE.CylinderGeometry(0.78, 1.1, 1, near ? 8 : 5, 1, true).translate(0, 0.5, 0), color: C.galva, smooth: true }]
-  const parts: Part[] = [{ g: new THREE.CylinderGeometry(0.74, 1.12, 1, 14, 1, true).translate(0, 0.5, 0), color: C.galva, smooth: true }]
-  // Bolted flanges, and the ladder with its safety rail.
-  for (const y of [0.36, 0.69]) parts.push({ g: new THREE.CylinderGeometry(1.24 - 0.38 * y, 1.24 - 0.38 * y, 0.011, 14).translate(0, y, 0), color: C.steel })
+  const parts: Part[] = [{ g: new THREE.CylinderGeometry(0.74, 1.12, 1, 24, 1, true).translate(0, 0.5, 0), color: C.galva, smooth: true }]
+  // Bolted flanges, a lid, and the ladder with its safety rail.
+  for (const y of [0.36, 0.69]) {
+    parts.push({ g: new THREE.CylinderGeometry(1.24 - 0.38 * y, 1.24 - 0.38 * y, 0.012, 24).translate(0, y, 0), color: C.steel })
+    for (let i = 0; i < 12; i++) { const a = ((i + 0.5) / 12) * Math.PI * 2, R = 1.19 - 0.38 * y; parts.push({ g: box(0.09, 0.020, 0.09, Math.cos(a) * R, y, Math.sin(a) * R), color: C.dark }) }
+  }
+  parts.push({ g: new THREE.CylinderGeometry(0.78, 0.78, 0.008, 24).translate(0, 1, 0), color: C.steel })
   const z = (y: number): number => 1.32 - 0.38 * y
   for (const x of [-0.42, 0.42]) parts.push({ g: bar(0.055, [x, 0.13, z(0.13)], [x, 1, z(1)], 3), color: C.steel })
   for (let i = 0; i < 24; i++) { const y = 0.15 + (i / 24) * 0.84; parts.push({ g: box(0.84, 0.003, 0.07, 0, y, z(y)), color: C.steel }) }
@@ -326,7 +330,27 @@ export function shaftParts(style: LiftSpec['tower'], near: boolean): Part[] {
 }
 
 /** The block a tower stands on, showing a hand over the snow. */
-export const footParts = (): Part[] => [{ g: loft([{ y: -2.4, w: 5, d: 5, r: 0.5 }, { y: 0.3, w: 4.2, d: 4.2, r: 0.5 }], 1, 'top'), color: C.concrete }]
+export const footParts = (): Part[] => [
+  { g: loft([{ y: -2.4, w: 5, d: 5, r: 0.5 }, { y: 0.24, w: 4.3, d: 4.3, r: 0.5 }, { y: 0.30, w: 4.1, d: 4.1, r: 0.5 }], 2, 'top'), color: C.concrete },
+  // The flange the tower is bolted down by, and its bolts.
+  { g: new THREE.CylinderGeometry(1.62, 1.62, 0.06, 20).translate(0, 0.33, 0), color: C.steel },
+  ...Array.from({ length: 10 }, (_, i): Part => { const a = (i / 10) * Math.PI * 2; return { g: box(0.16, 0.12, 0.16, Math.cos(a) * 1.42, 0.41, Math.sin(a) * 1.42), color: C.dark } }),
+]
+
+/** Foam round a tower that stands on a run: two mats high, buckled together. One unit is the tower's radius. */
+export const padParts = (): Part[] => [
+  { g: new THREE.CylinderGeometry(1.62, 1.66, 1.25, 20, 1, true).translate(0, 0.72, 0), color: C.yellow, smooth: true },
+  { g: new THREE.CylinderGeometry(1.60, 1.64, 1.25, 20, 1, true).translate(0, 2.0, 0), color: C.yellow, smooth: true },
+  { g: new THREE.RingGeometry(1.0, 1.6, 20).rotateX(-Math.PI / 2).translate(0, 2.625, 0), color: C.dark },
+  ...[0.45, 1.0, 1.7, 2.3].map((y): Part => ({ g: new THREE.CylinderGeometry(1.67, 1.67, 0.05, 20, 1, true).translate(0, y, 0), color: C.dark, smooth: true })),
+]
+
+/** One roller: a steel web inside a rubber liner, and the hub on its axle. */
+const sheave = (r: number, thick: number, x: number, y: number, z: number): Part[] => [
+  { g: wheel(r, thick, x, y, z, 18), color: C.rubber },
+  { g: wheel(r * 0.76, thick + 0.03, x, y, z, 14), color: C.galva },
+  { g: wheel(r * 0.24, thick + 0.09, x, y, z, 8), color: C.dark },
+]
 
 /** Arm, trains of rollers, catwalks and the lifting frame over them. +z along the rope, the rope at 0. */
 export function headParts(spec: Pick<LiftSpec, 'type' | 'trackM' | 'tower'>, near: boolean): Part[] {
@@ -362,12 +386,34 @@ export function headParts(spec: Pick<LiftSpec, 'type' | 'trackM' | 'tower'>, nea
   }
   const big = type !== 'chair' && type !== 'chair-fixed', k = big ? 1 : type === 'chair' ? 0.82 : 0.64
   const trainM = big ? 4.8 : type === 'chair' ? 3.6 : 2.2, wheels = big ? 8 : type === 'chair' ? 6 : 4
-  parts.push({ g: box(t * 2 + 0.6 * k, 0.42 * k, 0.5 * k, 0, 1.0 * k, 0), color: C.galva })
+  if (near) {
+    // The crossarm: a box beam that grows thinner towards its ends, on a collar round the tower's head.
+    const deep = 0.26 * k, L = t + 0.35 * k
+    const web = new THREE.Shape()
+    web.moveTo(-L, 0.86 * k); web.lineTo(-0.7 * k, 0.62 * k); web.lineTo(0.7 * k, 0.62 * k); web.lineTo(L, 0.86 * k)
+    web.lineTo(L, 1.18 * k); web.lineTo(0.7 * k, 1.24 * k); web.lineTo(-0.7 * k, 1.24 * k); web.lineTo(-L, 1.18 * k)
+    parts.push({ g: new THREE.ExtrudeGeometry(web, { depth: deep * 2, bevelEnabled: false }).translate(0, 0, -deep), color: C.galva })
+    for (const y of [0.60, 1.24]) parts.push({ g: box(1.5 * k, 0.05, 0.86 * k, 0, y * k, 0), color: C.steel })
+    for (const s of [-1, 1]) parts.push({ g: box(0.06, 0.5 * k, 0.66 * k, s * L, 1.02 * k, 0), color: C.steel })
+  } else parts.push({ g: box(t * 2 + 0.6 * k, 0.42 * k, 0.5 * k, 0, 1.0 * k, 0), color: C.galva })
   for (const s of [-1, 1]) {
-    parts.push({ g: box(0.12, 0.17 * k, trainM, s * t, 0.12 * k, 0), color: C.steel })
-    if (!near) continue
-    parts.push({ g: box(0.16, 0.85 * k, 0.34 * k, s * t, 0.55 * k, 0), color: C.steel }, { g: box(t * 0.7, 0.3 * k, 0.4 * k, s * t * 0.35, 0.68 * k, 0), color: C.galva })
-    for (let i = 0; i < wheels; i++) parts.push({ g: wheel(trainM / wheels * 0.44, 0.1, s * (t + 0.09), -trainM / wheels * 0.44, ((i + 0.5) / wheels - 0.5) * trainM, 8), color: C.rubber })
+    if (!near) { parts.push({ g: box(0.12, 0.17 * k, trainM, s * t, 0.12 * k, 0), color: C.steel }); continue }
+    parts.push({ g: box(0.16, 0.85 * k, 0.34 * k, s * t, 0.55 * k, 0), color: C.steel })
+    // Rollers in pairs on short rockers, the pairs on longer ones: the train lies along the rope by itself.
+    const gap = trainM / wheels, rad = gap * 0.44
+    for (let i = 0; i < wheels; i++) parts.push(...sheave(rad, 0.1, s * (t + 0.09), -rad, ((i + 0.5) / wheels - 0.5) * trainM))
+    const rocker = (n: number, y: number, h: number, long: number): void => {
+      for (let i = 0; i < n; i++) {
+        const z = ((i + 0.5) / n - 0.5) * trainM, w = long / 2, g = new THREE.Shape()
+        g.moveTo(-w, y - h * 0.3); g.lineTo(w, y - h * 0.3); g.lineTo(w * 0.3, y + h * 0.7); g.lineTo(-w * 0.3, y + h * 0.7)
+        parts.push({ g: new THREE.ExtrudeGeometry(g, { depth: 0.07, bevelEnabled: false }).rotateY(Math.PI / 2).translate(s * (t - 0.035) - 0.035, 0, z), color: C.steel }, { g: wheel(0.05, 0.24, s * t, y + h * 0.4, z, 8), color: C.dark })
+      }
+    }
+    rocker(wheels / 2, -rad * 0.9, 0.24 * k, gap * 1.25)
+    if (wheels >= 4) rocker(wheels / 4 >= 1 && wheels % 4 === 0 ? wheels / 4 : 1, 0.10 * k, 0.22 * k, wheels % 4 === 0 ? gap * 2.3 : trainM * 0.72)
+    parts.push({ g: box(0.10, 0.12 * k, trainM * 0.56, s * t, 0.30 * k, 0), color: C.steel })
+    // Catchers: if the rope ever left the rollers it would fall in these.
+    for (const z of [-0.5, 0.5]) parts.push({ g: box(0.3, 0.05, 0.34, s * (t + 0.18), -rad * 2 - 0.1, z * trainM * 0.86), color: C.steel }, { g: box(0.05, 0.34, 0.34, s * (t + 0.32), -rad * 2 + 0.05, z * trainM * 0.86), color: C.steel })
     // A grating beside the rollers with its rail, for who greases them.
     parts.push({ g: box(0.55 * k, 0.05, trainM * 0.92, s * (t + 0.62 * k), 0.24 * k, 0), color: C.galva })
     parts.push({ g: bar(0.025, [s * (t + 0.9 * k), 1.15 * k, -trainM * 0.46], [s * (t + 0.9 * k), 1.15 * k, trainM * 0.46], 3), color: C.galva })
