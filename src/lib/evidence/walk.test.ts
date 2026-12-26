@@ -37,7 +37,8 @@ describe('photos along a walk', () => {
     expect([...alongWalk(L, steps(5, 5, 5)).values()].map((x) => x.at.x + x.at.y)).toEqual([0, 10, 20])
     expect(alongWalk(L, steps(5)).get('0')!.at).toEqual({ x: 0, y: 0 }); expect(alongWalk([L[0]], steps(5)).size).toBe(0); expect(alongWalk(L, []).size).toBe(0)
   })
-  it('against walkers who stop and hurry, what it says of its error holds', () => {
+  // Two photos of a round of an hour: neither was at the end of it.
+  it.each([['every photo', 99], ['two or three photos of the whole way', 0]] as const)('against walkers who stop and hurry, what it says of its error holds: %s', (_, keep) => {
     let inside = 0, all = 0, sum = 0
     for (let seed = 1; seed <= 40; seed++) {
       const r = dice(seed), way: PlanPoint[] = [{ x: 0, y: 0 }]; for (let i = 0; i < 9; i++) { const p = way[way.length - 1]; way.push(i % 2 ? { x: p.x, y: p.y + (r() - 0.3) * 9 } : { x: p.x + (r() - 0.3) * 12, y: p.y }) }
@@ -46,6 +47,7 @@ describe('photos along a walk', () => {
       const truth: Array<{ at: string; p: PlanPoint }> = []
       let s = 0, t = 0
       while (s < l[l.length - 1]) { truth.push({ at: clock(t), p: put(s) }); const go = r() < 0.35 ? 0 : r() * 5; s += go; t += 5 + go / (0.4 + r()) + (r() < 0.2 ? r() * 200 : 0) }
+      if (!keep) { const few = new Set([r(), r(), r()].map((x) => Math.floor(x * truth.length))); truth.splice(0, truth.length, ...truth.filter((_, i) => few.has(i))) }
       // Drawn by hand: every corner off by up to a metre.
       const drawn = way.map((p) => ({ x: p.x + (r() - 0.5) * 2, y: p.y + (r() - 0.5) * 2 })), w = alongWalk(drawn, truth.map((x, i) => ({ id: `${i}`, at: x.at, sure: null })))
       truth.forEach((x, i) => { const g = w.get(`${i}`)!, d = away(g.at, x.p); all++; sum += d; if (d <= g.margin) inside++ })
