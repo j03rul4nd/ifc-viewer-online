@@ -1,9 +1,9 @@
-# IFC Viewer SDK 1.22.0
+# IFC Viewer SDK 1.23.0
 
 Insert the same browser viewer into your CDE, digital twin, or internal project tools. Load IFC data straight from your app while every model is parsed on the client.
 
 - Module: https://www.ifcvieweronline.eu/sdk/ifc-viewer.es.js
-- Pinned: https://www.ifcvieweronline.eu/sdk/1.22.0/ifc-viewer.es.js (integrity sha384-Pc/OTEMyofjtEAbvgVgbAatfOBXxUYmNpYcpZ60n80JjErc7g91nyjjgGeh88iLy)
+- Pinned: https://www.ifcvieweronline.eu/sdk/1.23.0/ifc-viewer.es.js (integrity sha384-6xBerbPdmLNqeXCg1J90HgTmp9mAz6ZYv22f3xfM3eh3a3BQt46NPOONGPYaqUcn)
 - Types, with a comment on every field: https://www.ifcvieweronline.eu/sdk/ifc-viewer.es.d.ts
 - Documentation: https://www.ifcvieweronline.eu/sdk/
 
@@ -112,7 +112,7 @@ In your workspace, open API, then Apps. Give it a name your customers will recog
 Call signIn() directly inside the click, or the browser blocks the window. Our page shows your app’s name, its address and what it asks for, and the customer allows it or not. On phones, use { mode: "redirect" }: the page leaves and comes back signed in.
 
 ```js
-import { IfcViewer, IfcCloud, IfcCloudError } from "https://www.ifcvieweronline.eu/sdk/1.22.0/ifc-viewer.es.js";
+import { IfcViewer, IfcCloud, IfcCloudError } from "https://www.ifcvieweronline.eu/sdk/1.23.0/ifc-viewer.es.js";
 
 const viewer = new IfcViewer("#viewer");
 const cloud = new IfcCloud({ clientId: "ifca_AbCdEfGhIjKlMnOpQrStUvWx" });
@@ -466,7 +466,7 @@ res.specs.forEach((spec) => {
 Pin the version, hand over the file, and show what the manufacturer put in the type: U-value, wind load class, manufacturer.
 
 ```js
-import { IfcViewer } from "https://www.ifcvieweronline.eu/sdk/1.22.0/ifc-viewer.es.js";
+import { IfcViewer } from "https://www.ifcvieweronline.eu/sdk/1.23.0/ifc-viewer.es.js";
 
 const viewer = await IfcViewer.create("#product-3d", {
   ui: "embed",               // 3D + properties, Validate and Measure only

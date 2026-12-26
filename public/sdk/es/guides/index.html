@@ -341,7 +341,7 @@ table.stack thead{position:absolute;clip-path:inset(50%)}table.stack :is(tbody,t
       </div>
     </div>
   </header>
-<div class="docs"><aside class="side"><p class="ver">IFC Viewer SDK<a href="/sdk/es/versions/">1.22.0</a></p>
+<div class="docs"><aside class="side"><p class="ver">IFC Viewer SDK<a href="/sdk/es/versions/">1.23.0</a></p>
 <div class="find"><input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-list" aria-label="Buscar en la documentación" placeholder="Buscar en la documentación" data-index="/sdk/search/es.json" data-none="No hay nada con ese nombre"><kbd aria-hidden="true">/</kbd><ul id="q-list" role="listbox" aria-label="Buscar en la documentación" hidden></ul></div>
 <details open><summary>Contenido</summary><script>if(!matchMedia('(min-width:1000px)').matches)document.currentScript.parentNode.open=false</script><nav aria-label="IFC Viewer SDK"><ul><li><a href="/sdk/es/">Inicio</a></li><li><a href="/sdk/es/accounts/">Clientes y sus modelos</a></li><li><a href="/sdk/es/guides/" aria-current="page">Guías</a><ul><li><a href="#files">Cargar datos de muchos tipos</a></li><li><a href="#concepts">Conceptos clave</a></li><li><a href="#recipes">Recetas</a></li><li><a href="#validation">Ciclo de la validación</a></li><li><a href="#faq">Resolución de problemas</a></li></ul></li><li><a href="/sdk/es/reference/">Referencia</a></li><li><a href="/sdk/es/versions/">Versiones</a></li></ul></nav>
 <ul class="side-end"><li><a href="/sdk/sdk.md">Todo en un solo archivo Markdown, para asistentes de IA</a></li><li><a href="https://github.com/j03rul4nd/ifc-viewer-online">Código fuente (MIT)</a></li></ul></details></aside>
@@ -392,7 +392,7 @@ res.specs.forEach((spec) =&gt; {
 <span class="t-kw">const</span> res = <span class="t-kw">await</span> viewer.checkEir(profile);   <span class="t-com">// same IdsResult as checkIds</span>
 res.specs.forEach((spec) =&gt; {
   spec.failures.forEach((f) =&gt; row(spec.name, f.globalId, f.reasons.join(<span class="t-str">" · "</span>)));
-});</code></pre></figure></div><div class="recipe"><h3 id="rec15"><a class="hash" href="#rec15">Una ficha de producto en tu app</a></h3><p>Fija la versión, entrega el archivo y muestra lo que el fabricante puso en el tipo: transmitancia, clase de carga de viento, fabricante.</p><figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="¡Copiado!">Copiar</button></figcaption><pre tabindex="0"><code><span class="t-kw">import</span> { IfcViewer } <span class="t-kw">from</span> <span class="t-str">"https://www.ifcvieweronline.eu/sdk/1.22.0/ifc-viewer.es.js"</span>;
+});</code></pre></figure></div><div class="recipe"><h3 id="rec15"><a class="hash" href="#rec15">Una ficha de producto en tu app</a></h3><p>Fija la versión, entrega el archivo y muestra lo que el fabricante puso en el tipo: transmitancia, clase de carga de viento, fabricante.</p><figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="¡Copiado!">Copiar</button></figcaption><pre tabindex="0"><code><span class="t-kw">import</span> { IfcViewer } <span class="t-kw">from</span> <span class="t-str">"https://www.ifcvieweronline.eu/sdk/1.23.0/ifc-viewer.es.js"</span>;
 
 <span class="t-kw">const</span> viewer = <span class="t-kw">await</span> IfcViewer.create(<span class="t-str">"#product-3d"</span>, {
   ui: <span class="t-str">"embed"</span>,               <span class="t-com">// 3D + properties, Validate and Measure only</span>

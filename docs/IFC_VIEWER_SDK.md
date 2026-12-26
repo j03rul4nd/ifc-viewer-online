@@ -567,6 +567,8 @@ viewer.on("element-selected", (e) => {
 
 ### Changelog
 
+- **1.23.0** — `map: ['under']` and `setSiteContext({ subsurface: 'under' })`
+  open the map below the street, where only what lies under the ground is drawn.
 - **1.22.0** — `addFiles(files)` loads whatever the user picked (IFC, scans, 3D
   models, GeoJSON, IDS), one result per file. `analytics: false`: no usage
   events and no anonymous Health Score. `IfcCloud`: sign customers in and use
@@ -578,7 +580,7 @@ viewer.on("element-selected", (e) => {
   parameters and `<ifc-viewer>` attributes.
 
 - **1.19.0** — deep links as options: `rule`, `flood`, `analysis`, `site`,
-  `explore`, `drawings`, and `map: ['under' | 'xray' | 'cut']` for the underground view,
+  `explore`, `drawings`, and `map: ['xray' | 'cut']` for the underground view,
   each also an `<ifc-viewer>` attribute. No new commands or events: the
   viewer already answered these as URL parameters.
 - **1.18.0** — catalogue objects in a host app. `getElement()` returns the

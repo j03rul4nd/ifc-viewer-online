@@ -1492,7 +1492,8 @@ type Listener<T> = (payload: T) => void
 // stores their models. `addFiles()` takes whatever the user picked or dropped —
 // IFC, scans, 3D models with their textures, GeoJSON, IDS — and answers for
 // each file.
-const SDK_VERSION = '1.22.0'
+// 1.23.0: `map: ['under']` and `subsurface: 'under'` open the map below the street.
+const SDK_VERSION = '1.23.0'
 const DEFAULT_LOAD_TIMEOUT = 120_000
 const REQUEST_TIMEOUT = 30_000
 const FALLBACK_LANGUAGES = LANGUAGES.map((l) => l.code)
