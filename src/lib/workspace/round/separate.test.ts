@@ -288,11 +288,11 @@ describe('a model of another discipline that came in as the next version', () =>
     expect((await m.openFile(new File([Buffer.from(`${OTHER[0]}\n`, 'latin1')], other(3)))).proposal).toMatchObject({ kind: 'sure', pick: { projectId: id, label: 'v3' } })
   }, 60_000)
   it('taken back, everything is as it was: the list, the rounds and the issues', async () => {
-    const { id, ids } = await mixed(true), i = await issueOf(id, now(id).deliveries[3], 'Of the hospital', 1)
+    const { id, ids } = await mixed(true), i: Issue = { ...await issueOf(id, now(id).deliveries[3], 'Of the hospital', 1), clash: { cause: 'c', pairs: ['M|z~|b', '|a~|b'], versions: { '': ids[3], M: 'm1' } } }
     await m.changeIssues(() => ({ issues: [i] }))
     const all = async () => ({ list: storage.getItem(KEY), tree: storage.getItem(CDE), issues: await m.allIssues(), rounds: await Promise.all(ids.map(m.getRound)) }), before = await all()
     await moved(await m.retrade(id, ids[2], 'S'))
-    expect((await m.allIssues())[0]).toMatchObject({ projectId: id, origin: { label: 'v2' } })
+    expect((await m.allIssues())[0]).toMatchObject({ projectId: id, origin: { label: 'v2' }, clash: { pairs: ['M|z~S|b', 'S|a~S|b'], versions: { S: ids[3], M: 'm1' } } })
     expect(m.whyNoUndo(m.loadProjects(), id)).toBeNull(); expect(await m.undoSeparate(id)).toMatchObject({ ok: true, projectId: id, done: true })
     expect(await all()).toEqual(before)
   }, 60_000)
