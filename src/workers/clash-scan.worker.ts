@@ -6,6 +6,7 @@
 import { IfcAPI } from 'web-ifc'
 import { runClashTests } from '../lib/clash/engine'
 import { scanInput, summarizeScan, testable, type ClashEvidence, type ScanElement } from '../lib/quality-gate/clash-scan'
+import { defaultUnresolvedAxes } from '../lib/ifc-placement-axes'
 
 // Single-threaded WASM (nested pthreads fail inside a worker) — same as snapshot.worker.
 ;((): void => {
@@ -34,7 +35,9 @@ async function run(msg: ClashScanIn): Promise<void> {
     api.SetWasmPath(import.meta.env.DEV ? `${import.meta.env.BASE_URL}node_modules/web-ifc/` : import.meta.env.BASE_URL)
     await api.Init()
     post({ type: 'progress', id, pct: 5 })
-    modelId = api.OpenModel(new Uint8Array(msg.buffer))
+    const bytes = new Uint8Array(msg.buffer)
+    defaultUnresolvedAxes(bytes)
+    modelId = api.OpenModel(bytes)
     post({ type: 'progress', id, pct: 15 })
 
     const elements: ScanElement[] = []
