@@ -5,6 +5,7 @@ import { bulges, circuits, inRing, outline, planWalls, type WallPiece, type Wall
 import { buildCityWalls } from './city-wall-mesh'
 import { buildWallLayer } from './wall-mesh'
 import { parseOsmFeatures } from './osm-features'
+import { resolveStructureElevationM } from './vertical'
 
 const LAT = 40.6568, LON = -4.699, kx = 111_320 * Math.cos((LAT * Math.PI) / 180), ky = 111_132
 const at = (x: number, y: number) => ({ lat: LAT + y / ky, lon: LON + x / kx })
@@ -78,6 +79,12 @@ describe('which elements are town walls', () => {
     const merlons = (o: THREE.Object3D) => { let n = 0; o.traverse((c) => { if (/merlons/.test(c.name)) n += (c as THREE.InstancedMesh).count }); return n }
     expect(merlons(made(40))).toBe(0)
     expect(merlons(made(200))).toBeGreaterThan(50)
+  })
+  it('keeps the bridge to a gate level with its street', () => {
+    const wall = way(1, { barrier: 'city_wall', building: 'yes' }, box(0, 0, 100, 4)), bridge = { highway: 'pedestrian', bridge: 'yes', layer: '1' }
+    const f = parseOsmFeatures({ elements: [wall, way(2, bridge, [[50, -20], [50, -4]]), way(3, bridge, [[50, -200], [50, -180]])] })
+    expect([2, 3].map((id) => f.find((x) => x.id === `w${id}`)!.vertical!.atGate ?? false)).toEqual([true, false])
+    expect(resolveStructureElevationM(f.find((x) => x.id === 'w2')!.vertical!, 'pedestrian', { crossingClearanceM: 3 }).offsetM).toBeLessThan(0.5)
   })
   it('hands a relation\'s height down to its stretches', () => {
     const el = [way(1, { barrier: 'city_wall' }, box(0, 0, 60, 5)), { type: 'relation', id: 9, tags: { historic: 'citywalls', height: '5', type: 'multipolygon' }, members: [{ type: 'way', ref: 1, role: 'outer' }] }]

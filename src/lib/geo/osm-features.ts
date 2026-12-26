@@ -2417,7 +2417,7 @@ export function parseOsmFeatures(
           // How it is CARRIED, and what it is FOR — the two halves of the
           // vertical model. Carried alongside `kind` rather than replacing it,
           // so a way on a bridge is still a road everywhere downstream.
-          vertical: { ...railVertical(el.tags, readVerticalTags(el.tags)), ...(parking.ways.has(el.id) ? { carPark: parking.ways.get(el.id) } : {}) },
+          vertical: { ...railVertical(el.tags, readVerticalTags(el.tags)), ...(parking.ways.has(el.id) ? { carPark: parking.ways.get(el.id) } : {}), ...(ramparts.moatBridges.has(el.id) ? { atGate: true } : {}) },
           functional: functionalType(kind, style.roadClass),
           // Named so a crossing reads "Nanpu Bridge" (water-crossings); a
           // metro tunnel is often named only by its line's ref.

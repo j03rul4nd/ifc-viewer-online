@@ -171,6 +171,9 @@ const WITH_WALL_M = 14, WITH_TOWN_M = 90
 /** A line shorter than this is what is left of a wall, metres. */
 const REMNANT_M = 90
 
+/** Longer than this it crosses a river, and not a ditch, metres. */
+const MOAT_BRIDGE_M = 60
+
 const apart = (g: P, ring: ReadonlyArray<P>): number => {
   let best = Infinity
   for (let j = 0; j < ring.length; j++) { const p = ring[j], q = ring[(j + 1) % ring.length], l2 = (q.x - p.x) ** 2 + (q.y - p.y) ** 2 || 1, s = Math.max(0, Math.min(1, ((g.x - p.x) * (q.x - p.x) + (g.y - p.y) * (q.y - p.y)) / l2)); best = Math.min(best, Math.hypot(g.x - p.x - s * (q.x - p.x), g.y - p.y - s * (q.y - p.y))) }
@@ -197,9 +200,11 @@ export interface Ramparts {
   features: OsmFeature[]
   /** Elements that say no more than that: `way:45976728`. */
   taken: ReadonlySet<string>
+  /** Bridges to a gate over the ditch before it: level with the street that goes in, whatever passes below. Way ids. */
+  moatBridges: ReadonlySet<number>
 }
 
-const NONE: Ramparts = { features: [], taken: new Set() }
+const NONE: Ramparts = { features: [], taken: new Set(), moatBridges: new Set() }
 
 export function readRamparts(elements: ReadonlyArray<unknown>): Ramparts {
   const all: El[] = [], once = new Set<string>()
@@ -418,7 +423,17 @@ export function readRamparts(elements: ReadonlyArray<unknown>): Ramparts {
   // Between two stretches and nothing goes through it: a house against the wall, or a range of the castle.
   const kept = features.filter((f) => guessed.has(f.id) ? f.style.rampart!.ways.length > 0 : !turrets.has(f.id) || f.style.rampart!.ways.length === 0)
   for (const f of features) if (guessed.has(f.id) && !kept.includes(f)) taken.delete(`way:${f.id.slice(1)}`)
-  return { features: kept, taken }
+  const moatBridges = new Set<number>()
+  for (const el of all) {
+    const t = el.tags
+    if (el.type !== 'way' || !t?.['highway'] || !t['bridge'] || t['bridge'] === 'no' || Number(t['layer'] ?? 1) > 1 || taken.has(`way:${el.id}`)) continue
+    const line = good(el.geometry).map(m), n = line.length
+    let long = 0
+    for (let i = 1; i < n; i++) long += Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y)
+    if (n < 2 || long > MOAT_BRIDGE_M || !kept.length) continue
+    if (pieces.some((w) => [line[0], line[n - 1]].some((e) => apart(e, w.ring) < WITH_WALL_M))) moatBridges.add(el.id!)
+  }
+  return { features: kept, taken, moatBridges }
 }
 
 /** What of it the one query asks for: the towers and curtains that are buildings come with the buildings. */
