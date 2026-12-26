@@ -11,6 +11,7 @@ import type { Line } from './session'
 import type { Rt } from './strings'
 
 const DISCIPLINE: Record<string, string> = { A: 'Architecture', S: 'Structure', M: 'Air conditioning', E: 'Electrical', P: 'Plumbing', F: 'Fire protection', C: 'Civil works', L: 'Landscape' }
+export const DISCIPLINES: readonly string[] = Object.keys(DISCIPLINE)
 /** '' when it is not known: better nothing than "Other". */
 export const disciplineText = (r: Rt, code: string): string => (DISCIPLINE[code] ? r(DISCIPLINE[code]) : '')
 /** The chain of a delivery: its code, or what its own chain is in the project. */
