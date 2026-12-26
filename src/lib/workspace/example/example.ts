@@ -12,6 +12,7 @@ import { forgetProjects } from '../projects/gate'
 import { removeProject, type Delivery, type Project } from '../projects/model'
 import { changeProjects, dropIssues, getFindings, loadProjects } from '../projects/store'
 import { forgetVisits } from '../quick-access'
+import { runRoundClash } from '../round-clash/run'
 import { dropClashRuns } from '../round-clash/store'
 import { openFile, prepareRound, type Step } from '../round/prepare'
 import { dropRounds } from '../round/store'
@@ -19,28 +20,32 @@ import { dropProofs, dropSiteModels } from '../../evidence/store'
 import { dropDecisions } from '../decide/log'
 import type { WorkItem } from '../work/model'
 import { loadWork, saveWork } from '../work/store'
-import { houseIfc, houseName } from './house'
+import { AIR_NAME, airIfc, houseIfc, houseName } from './house'
 
 /** In the person's language. The name says that it is an example: it is what lists, folders and searches show. */
 export interface ExampleWords { name: string; material: string; unnamed: string; ruleTitle?: (rule: string) => string }
 
 export const examplesIn = (list: readonly Project[]): Project[] => list.filter((p) => p.example)
 
-/** Both versions, one after the other, and between them what a person would have done. Null = it could not be made or was stopped, and nothing is left. */
+/** The house, its air conditioning and the second version of the house, and between them what a person would have done. Null = it could not be made or was stopped, and nothing is left. */
 export async function addExample(w: ExampleWords, o: { signal?: AbortSignal; onStep?: (pct: number, step: Step) => void } = {}): Promise<{ projectId: string; deliveryId: string } | null> {
   const there = examplesIn(loadProjects())[0], last = there?.deliveries[there.deliveries.length - 1]
   if (there && there.deliveries.length > 1 && last) return { projectId: there.id, deliveryId: last.id }
   if (there) await removeExample()
-  const file = (v: 1 | 2): File => new File([houseIfc(v)], houseName(v))
-  const make = async (v: 1 | 2, to: Parameters<typeof prepareRound>[0]['to']): Promise<{ projectId: string; delivery: Delivery } | null> => {
-    const opened = await openFile(file(v), o.signal)
-    const r = await prepareRound({ opened, to, by: '', droppedAt: Date.now(), signal: o.signal, ruleTitle: w.ruleTitle, onStep: (s, pct) => o.onStep?.((v - 1) * 50 + pct / 2, s) })
+  const make = async (file: File, to: Parameters<typeof prepareRound>[0]['to'], from: number, till: number): Promise<{ projectId: string; delivery: Delivery } | null> => {
+    const opened = await openFile(file, o.signal)
+    const r = await prepareRound({ opened, to, by: '', droppedAt: Date.now(), signal: o.signal, ruleTitle: w.ruleTitle, onStep: (s, pct) => o.onStep?.(from + ((till - from) * pct) / 100, s) })
     return r.ok ? { projectId: r.projectId, delivery: r.delivery } : null
   }
+  // Without it the example is still an example: what fails and what became of it.
+  const crossed = async (projectId: string, deliveryId: string): Promise<void> => { const project = loadProjects().find((p) => p.id === projectId); if (project && !o.signal?.aborted) await runRoundClash({ project, deliveryId, signal: o.signal }).catch(() => undefined) }
   try {
-    const first = await make(1, { newProject: { name: w.name, discipline: 'A', check: { kind: 'profile', id: 'quality' }, example: true } })
+    const first = await make(new File([houseIfc(1)], houseName(1)), { newProject: { name: w.name, discipline: 'A', check: { kind: 'profile', id: 'quality' }, example: true } }, 0, 40)
     if (first && (await twoIssues(first.projectId, first.delivery, w))) {
-      const second = await make(2, { projectId: first.projectId, stream: '' })
+      const air = await make(new File([airIfc()], AIR_NAME), { projectId: first.projectId, stream: 'M' }, 40, 55)
+      if (air) await crossed(air.projectId, air.delivery.id)
+      const second = air && await make(new File([houseIfc(2)], houseName(2)), { projectId: first.projectId, stream: '' }, 55, 95)
+      if (second) await crossed(second.projectId, second.delivery.id)
       if (second && !o.signal?.aborted) return { projectId: second.projectId, deliveryId: second.delivery.id }
     }
   } catch { /* the same as if it could not be made */ }
