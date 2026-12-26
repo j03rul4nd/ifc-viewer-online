@@ -33,7 +33,7 @@ export interface OfferCopy {
   /** Interactive step demo: four steps, one still each. */
   steps: { label: string; h2: string; sub: string; items: { h: string; p: string; alt: string }[] }
   /** Plans that apply, as rows [plan, price, what you get]. */
-  price: { label: string; h2: string; rows: [string, string, string][]; after: string }
+  price: { label: string; h2: string; rows: ([string, string, string] | 'founder')[]; after: string }
   objections: { label: string; h2: string; items: [string, string][] }
   trust: { label: string; h2: string; items: string[] }
   faq: [string, string][]

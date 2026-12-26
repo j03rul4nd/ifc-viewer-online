@@ -153,7 +153,7 @@ Inside the iframe, every load is a job in the viewer's loading queue ([`MODEL_LO
 | `model-error` | `{ message, url?, name? }`. Sent for download failures, invalid or unparseable files, scene failures and cancelled loads (`message: 'Load cancelled'`). `url` for URL loads, `name` for byte/file loads |
 | `element-selected` | `{ expressId, modelId, ifcType, name, globalId }` (`globalId`: v1.18) |
 | `pointcloud-picked` | `{ cloudId, position, sourcePosition, classification, intensity, distance }` — armed with `inspectPointCloud()`. `sourcePosition` is the file's own coordinates, which is the number a survey record already holds |
-| `map-feature-picked` | `{ id, name?, label?, featureKind, heightM?, heightEstimated }` — a building in the OpenStreetMap surroundings. Context, not model: never validated, never exported, and `heightEstimated` is true far more often than not |
+| `map-feature-picked` | `{ id, name?, label?, featureKind, heightM?, heightEstimated }` — a building, street, bridge, tree or other thing of the OpenStreetMap surroundings; `featureKind` says which. Context, not model: never validated, never exported, and `heightEstimated` is true far more often than not |
 | `walk-changed` | `{ active, speed }` — walk mode turned on or off, by the visitor (G / Esc) or the host (v1.11) |
 | `measurements-changed` | `{ tool, units, items }` — a measurement was added, removed or renamed; carries the whole list (v1.11) |
 | `layer-feature-picked` | `{ layerId, layer, featureIndex, featureId, geometry, lonLat, properties }` — a feature of a data layer was clicked (v1.17) |
