@@ -114,6 +114,7 @@
       "moveAlwaysHeight": "Up / down",
       "moveArrows": "Move the camera (scene focused)",
       "mapTurn": "Turn and tilt the map",
+      "inspectMap": "Say what is in the middle of the map; again, the next thing (Shift: the one before)",
       "lookHere": "Look around without moving",
       "lookMode": "Look-around mode on / off",
       "lookBehind": "Look behind",

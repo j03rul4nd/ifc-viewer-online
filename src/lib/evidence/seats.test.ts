@@ -110,6 +110,23 @@ describe('one of them moved whole since the version before', () => {
       const s = seat({ A: [ARC, put(ARC, E)], S: [OTHER, put(OTHER, { dx: -3 })], P: [MEP] }, both); expect(s.seats.some((x) => x.left)).toBe(false); expect(inPlace(at(s, 'S2'))).toBe(false)
     })
   })
+  describe('two moved each its own way after somebody saw them', () => {
+    const OTHER: FitFile = { ...fileOf([]), elements: 300, box: [1, 1, 0, 20, 12, 9] }, word = (stream: string, o: Partial<Position> = {}): Position => ({ ...N, stream, from: `${stream}1`, why: 'seen', at: '2026-12-01T10:00:00.000Z', ...o })
+    const out = (s: Seated): string[] => s.seats.filter((x) => !inPlace(x)).map((x) => `${x.d.id} ${x.fit!.move!.dx.toFixed(1)}`)
+    it('both are told, also the one that the others are compared with, and putting one back does not hide the other', () => {
+      // Nobody can say anything of ARC on the page: it is the one that the others are compared with.
+      const files = { A: [ARC, put(ARC, { dx: 5 })], S: [OTHER, put(OTHER, { dx: 3 })], P: [MEP] }, s = seat(files, [word('S'), word('P')]); expect(out(s)).toEqual(['A2 -5.0', 'S2 -3.0']); expect(at(s, 'S2').strayed!.seen).toBe('2026-12-01T10:00:00.000Z'); expect(at(s, 'A2').with).toBeTruthy()
+      const back = word('S', { from: 'S2', dx: -3, at: '2026-12-09T10:00:00.000Z', seen: at(s, 'S2').strayed!.seen }); expect(out(seat(files, [back, word('P')]))).toEqual(['A2 -5.0'])
+      const two = { A: files.A, S: files.S }; expect(out(seat(two, [word('S')]))).toEqual(['A2 -5.0', 'S2 -3.0']); expect(out(seat(two, [back]))).toEqual(['A2 -5.0'])
+      expect(out(seat(files, [back, word('P'), word('A', { from: 'A2', dx: -5, at: '2026-12-09T10:00:00.000Z', seen: at(s, 'A2').strayed!.seen })]))).toEqual([])
+    })
+    it('in feet that say they are metres, or turned a quarter: it is said, and it is not in its place', () => {
+      const small = (f: FitFile): FitFile => ({ ...f, box: f.box!.map((v) => v / 3.28084) as FitFile['box'] }), s = seat({ A: [ARC], M: [MEP, small(MEP)] }, [word('M')]), m = at(s, 'M2')
+      expect(m.fit!.say).toBe('units'); expect(1 / m.odd!.times!).toBeCloseTo(3.28, 2); expect(m.odd!.since.id).toBe('M1'); expect(inPlace(m)).toBe(false); expect(seatIn(m, undefined).odd).toBe('M2')
+      const t = at(seat({ A: [ARC], M: [MEP, put(MEP, { turnDeg: 90 })] }, [word('M')]), 'M2'); expect(t.fit!.say).toBe('turned'); expect(t.odd).toEqual({ since: expect.objectContaining({ id: 'M1' }) }); expect(inPlace(t)).toBe(false)
+      expect(at(seat({ A: [ARC], M: [MEP, { ...MEP, box: [-0.2, -0.2, 0, 28.6, 25, 12.8] }] }, [word('M')]), 'M2').odd).toBeUndefined()
+    })
+  })
   it('said of a version that nobody can read any more: it is not said that the new one is written in another way', () => {
     const project = { deliveries: [d('A', 1), d('S', 1), d('S', 2)] } as unknown as Project, raw = new Map([['A1', model(ARC)], ['S2', model(put(STR, { dx: 3 }))]]), said = new Map([['S', { ...N, stream: 'S', from: 'S1', why: 'by-hand', dx: 7 } as Position]])
     const of = (kept: Map<string, SiteModel | null>): Seated['seats'][number] => at(seatsOf([d('A', 1), d('S', 2)], raw, said, kept, true, suspects(project, { seats: [] })), 'S2')

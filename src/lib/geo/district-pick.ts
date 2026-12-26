@@ -63,6 +63,24 @@ export function castFeatures(root: THREE.Object3D | null, within: (o: THREE.Obje
   return best
 }
 
+/** The feature a ray meets first under an object, nearer than `best`, and how far along: the same cast, with the name. */
+export function castFeature(root: THREE.Object3D | null, within: (o: THREE.Object3D) => Ray6, best = Infinity): { id: string; t: number } | null {
+  let id: string | null = null
+  for (const mesh of pickMeshes(root)) {
+    const k = knownOf(mesh)
+    if (!k) continue
+    const r = within(mesh)
+    if (!(enterHull(k.around, 0, r) < best)) continue
+    const index = mesh.geometry.index?.array ?? null
+    k.ranges.forEach((b, i) => {
+      if (!(enterHull(k.hulls, i * HULL, r) < best)) return
+      const t = castTriangles(k.pos, b.start, b.end, r, best, index)
+      if (t < best) { best = t; id = b.id }
+    })
+  }
+  return id === null ? null : { id, t: best }
+}
+
 /** The feature that owns a face of a mesh, or null. */
 export function featureOfFace(object: THREE.Object3D, face: number | null | undefined): string | null {
   const ranges = rangesOf(object)

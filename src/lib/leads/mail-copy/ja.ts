@@ -112,8 +112,8 @@ const ja: LangPack = {
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: '4 つの IFC ファイルと、その Health Score、IDS、ファイル名の結果、受け入れ・差し戻しボタンを含むサマリー表', caption: '一つのパッケージに対する 4 件の提出物：1 件は適合、2 件は IDS 不合格、1 件はファイル名が不合格。' },
       close: [
-        'このプランではホスト型のプロジェクトが加わります。共有リンク、版の履歴、5 席で、月 {{price.project.monthly}}（年払いなら月 {{price.project.perMonthYearly}}）。最初の 10 社は 12 か月間 30 % 引きです。',
-        '早期アクセス中で、販売はしていません。開始したら、この条件で一度だけお知らせします。',
+        'このプランではホスト型のプロジェクトが加わります。共有リンク、版の履歴、5 席で、月 {{price.project.monthly}}（年払いなら月 {{price.project.perMonthYearly}}）。[[founder:{{founder}}]]',
+        '早期アクセス中で、販売はしていません。開始したら、[[founder:この条件で]]一度だけお知らせします。',
       ],
       ps: '追伸：一般的なプロジェクトで、何社の協力会社からモデルが届きますか。その数で、元が取れるかが決まります。',
     },
@@ -133,7 +133,7 @@ const ja: LangPack = {
       image: { file: 'clash-detection-coordination-report.jpg', alt: 'ビューアから書き出した調整レポート', caption: '調整レポートを、ワンクリックで書き出し。' },
       close: [
         'すべてあなたのブラウザで動きます。ご自身で選ばない限り、ファイルはアップロードされません。',
-        'Pro は早期アクセス中で、販売はしていません。開始したら、創業メンバー向けの条件とあわせて一度だけお知らせします。',
+        'Pro は早期アクセス中で、販売はしていません。開始したら、[[founder:創業メンバー向けの条件とあわせて]]一度だけお知らせします。',
       ],
       ps: '追伸：明日これにお金を払うとしたら、何が決め手になりますか。一文で十分です。',
     },
@@ -155,7 +155,7 @@ const ja: LangPack = {
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'ビューアで開いた IFC と Health Score', caption: '最初のスコアに良いも悪いもありません。そこから良くしていく基準線です。' },
       close: [
         'ここまでのすべてが、あなたのブラウザで動きます。ご自身で選ばない限り、ファイルはアップロードされません。',
-        'Pro はあなたのために予約済みで、支払いはまだ始まっていません。始まったら、創業メンバー向けの条件とあわせて一度だけお知らせします。それまでは何も送りません。',
+        'Pro はあなたのために予約済みで、支払いはまだ始まっていません。始まったら、[[founder:創業メンバー向けの条件とあわせて]]一度だけお知らせします。それまでは何も送りません。',
       ],
       ps: '追伸：何のためにモデルをチェックしていますか。一行で返信いただければ、私なら最初に何を設定するかお伝えします。',
     },
@@ -305,7 +305,7 @@ const ja: LangPack = {
     },
     payments_open: {
       subject: '有料プランを始めました',
-      pre: '価格、創業メンバー向けの条件。あなたがすることは何もありません。',
+      pre: '価格[[founder:、創業メンバー向けの条件]]。あなたがすることは何もありません。',
       open: [
         '以前、有料プランが始まったら知らせてほしいとお聞きしていました。始まりました。',
         'お約束していた一通です。このあと続けてメールが届くことはありません。',
@@ -313,8 +313,8 @@ const ja: LangPack = {
       stepsTitle: '内容：',
       steps: [
         { lead: 'Pro、月 {{price.pro.monthly}}。', text: 'おひとり向け。年払いなら {{price.pro.yearly}}、月あたり {{price.pro.perMonthYearly}} です。' },
-        { lead: 'プロジェクト、月 {{price.project.monthly}}。', text: '会社全体で、全プロジェクトと 5 席込み、協力会社は無料。年払いなら月 {{price.project.perMonthYearly}}。' },
-        { lead: '創業メンバー向けの条件。', text: 'プロジェクトまたは組織プランの最初の 10 社は、12 か月間 30 % 引きです。', link: { label: 'プランを見る', path: '@pricing' } },
+        { lead: 'プロジェクト、月 {{price.project.monthly}}。', text: '会社全体で、全プロジェクトと 5 席込み、協力会社は無料。年払いなら月 {{price.project.perMonthYearly}}。', link: { label: 'プランを見る', path: '@pricing' } },
+        { founder: true, lead: '創業メンバー向けの条件。', text: '{{founder}}' },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: '4 つの IFC ファイルと、その Health Score、IDS、ファイル名の結果、受け入れ・差し戻しボタンを含むサマリー表', caption: '一つのパッケージに対する 4 件の提出物：1 件は適合、2 件は IDS 不合格、1 件はファイル名が不合格。' },
       close: [
