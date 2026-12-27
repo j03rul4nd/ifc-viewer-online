@@ -182,10 +182,9 @@ def awning(w, out=1.0, drop=.55, a='awn-a', b='awn-b'):
 def split_unit():
     """The outdoor half of an air conditioner: fan, grille, its feet and pipe."""
     k = Kit().soft('plate', -.4, 0, .06, .4, .29, .64, .02, 'z')
-    k.lathe('steel-dark', [(.22, 0), (.22, .001)], 24); m = k['steel-dark']; m.v, m.f, m._i = [], [], {}
     c = [(-.12 + .215 * math.cos(2 * PI * i / 22), .35 + .215 * math.sin(2 * PI * i / 22)) for i in range(22)]
     k['steel-dark'].face(*[(x, -.002, z) for x, z in c])
-    for r in (.21, .15, .09, .035): k.tube('plate-2', [(-.12 + r * math.cos(2 * PI * i / 16), -.012, .35 + r * math.sin(2 * PI * i / 16)) for i in range(17)], .005, 4, caps=False)
+    for r in (.21, .12): k.tube('plate-2', [(-.12 + r * math.cos(2 * PI * i / 14), -.012, .35 + r * math.sin(2 * PI * i / 14)) for i in range(15)], .005, 3, caps=False)
     for a in range(4): k.tube('plate-2', [(-.12 + .21 * math.cos(a * PI / 4), -.012, .35 + .21 * math.sin(a * PI / 4)), (-.12 - .21 * math.cos(a * PI / 4), -.012, .35 - .21 * math.sin(a * PI / 4))], .004, 4)
     for x in (-.32, .32): k.box('rubber', x - .05, .02, 0, x + .05, .27, .06, 'b')
     return k.tube('plate-2', [(.4, .2, .2), (.47, .24, .2), (.47, .27, .5), (.47, .3, .9)], .022, 6)
@@ -303,8 +302,6 @@ def flight(n, rise, going, w, tread='terrazzo', riser='terrazzo-2', soffit='ceil
         if i == n - 1: break
         t = z + rise
         k.box(tread, 0, y - nose, t - .03, w, y + going, t, 'n'); k.box('strip', .06, y + .012, t, w - .06, y + .05, t + .0025, 'b')
-        for x, s in ((0, 0), (w, 1)):                    # skirting that climbs with the steps
-            pass
     # The nosing of the last step belongs to the landing it arrives at.
     k.box(tread, 0, run - nose, n * rise - .03, w, run + .05, n * rise, 'n')
     a = math.atan2(rise, going); d = slab / math.cos(a)
@@ -392,7 +389,6 @@ def door(w=.825, h=2.05, mat='door-oak', frame='door-oak', style='panel', open_=
     k = Kit(); a = w / 2; j = .07
     for x0, x1 in ((-a - j, -a), (a, a + j)): k.box(frame, x0, -.015, 0, x1, t + .015, h + j, 'b')
     k.box(frame, -a, -.015, h, a, t + .015, h + j, 'we')
-    for x0, x1 in ((-a - j - .01, -a + .012), (a - .012, a + j + .01)): pass
     L = Kit()                                             # the leaf, hinge at its left
     if glass:
         L.box(mat, 0, 0, 0, .09, .045, h).box(mat, w - .09, 0, 0, w, .045, h).box(mat, .09, 0, 0, w - .09, .045, .12, 'we').box(mat, .09, 0, h - .09, w - .09, .045, h, 'we').box('glass', .09, .018, .12, w - .09, .028, h - .09, 'wetb')
@@ -737,8 +733,8 @@ def tree(n=0, h=6.0, r=1.9):
     k.tube('bark', [(0, 0, 0), (.03, .02, z * .5), (.0, .05, z)], .1, 8)
     for i in range(6):
         a = i * PI / 3 + q.uniform(-.3, .3); e = (r * .55 * math.cos(a), r * .55 * math.sin(a), h * q.uniform(.6, .8)); k.tube('bark', [(0, .05, z), (e[0] * .5, e[1] * .5, (z + e[2]) / 2 + .1), e], .045, 5, caps=False)
-        leaves(k, e[0], e[1], e[2], r * .55, h * .16, 60, q, .34)
-    return leaves(k, 0, 0, h * .86, r * .7, h * .16, 80, q, .34)
+        leaves(k, e[0], e[1], e[2], r * .58, h * .15, 85, q, .25)
+    return leaves(k, 0, 0, h * .86, r * .7, h * .16, 120, q, .25)
 
 
 def hedge(L=2.0, h=1.1, w=.55, seed=1):

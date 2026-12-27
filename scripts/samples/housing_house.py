@@ -110,11 +110,10 @@ class House:
             self.put('IfcRailing', f'{name}, rail round the well', lv, key + f'/rail/{i == 0}/{last}', lambda: H.well_rail(h, n, going, w, gap, land, rail, last=last, first=i == 0), **at(0, 0), yaw=yaw, ptype='HANDRAIL', props={'Height_m': .95} if i == 0 else None)
             if wall_side:
                 L = g['run']; up = g['rise'] * (n // 2 - 1)
-                self.put('IfcRailing', f'{name}, wall handrail', lv, key + '/wr', lambda: H.wall_rail(L, up, .95 + g['rise'], rail), **at(0, 0), yaw=yaw, z=0) if False else None
                 self.put('IfcRailing', f'{name}, wall handrail', lv, key + '/w1', lambda: flip(H.wall_rail(L, up, .95 + g['rise'], rail), 0), **at(2 * w + gap, land), yaw=yaw, ptype='HANDRAIL')
                 self.put('IfcRailing', f'{name}, wall handrail', lv, key + '/w1', None, **at(0, land + g['run']), z=g['zmid'], yaw=yaw + PI, ptype='HANDRAIL')
             if last and last_rail:                      # the last storey has no flight over it: the well is closed there
-                top = lvs[i]; self.put('IfcRailing', f'{name}, guard at the top', top, key + '/top', lambda: H.guard(w + gap, 1.0, 'bars') if True else None, **at(w, land - .06), z=h, yaw=yaw, ptype='GUARDRAIL')
+                top = lvs[i]; self.put('IfcRailing', f'{name}, guard at the top', top, key + '/top', lambda: H.guard(w + gap, 1.0, 'bars'), **at(w, land - .06), z=h, yaw=yaw, ptype='GUARDRAIL')
 
     def lift(self, lvs, labels, x, y, yaw, bottom, top, park, w=.9):
         """Landing doors on every storey, the cabin at one of them, its guide rails and counterweight in the shaft."""

@@ -584,7 +584,7 @@ def sliding(w, h, blind=0, n=2):
 def kitchen_window():
     """The small window to the gallery, behind its bars."""
     k = H.window(1.1, .95, 'alu', 0, 2, 'concrete-cap', .08, curtain='net', box=False)
-    for i in range(10): x = .05 + i * .111; k.box('alu', x - .008, -.05, .04, x + .008, -.03, .93, 'bt')
+    for i in range(10): x = .05 + i * .111; k.box('alu', x - .008, -.05, .04, x + .008, -.03, .93, 'btn')
     for z in (.06, .88): k.box('alu', 0, -.055, z, 1.1, -.025, z + .03)
     return k
 
@@ -619,7 +619,7 @@ def gallery():
     lift = (4.05, G - .16); lh = (3.15, 6.35, 4.95, 8.3)
     paints = ('concrete-paint', 'concrete-paint-3', 'concrete-paint', 'concrete-paint-2')
     for i, l in enumerate(lv + [roof]):
-        ho = [mid(SW[0]), mid(SE[0]), lh] if i else [lh]; h.put('IfcSlab', 'Roof slab' if l is roof else 'Floor slab', l, plate(Kit(), 'screed', 'ceil', 'concrete-cap', 0, 0, W, D, -.22, -.006, ho), ptype='ROOF' if l is roof else 'FLOOR', props={'Thickness_m': .22})
+        ho = [mid(SW[0]), mid(SE[0]), lh] if i else [lh]; h.put('IfcSlab', 'Roof slab' if l is roof else 'Floor slab', l, plate(Kit(), 'screed', 'ceil', 'concrete-cap', .02, 0, W - .02, D, -.22, -.006, ho), ptype='ROOF' if l is roof else 'FLOOR', props={'Thickness_m': .22})
     num = 0
     for i, l in enumerate(lv):
         hh = heights[i] - .22; k = Kit(); homes = range(N) if i else range(2, N)
