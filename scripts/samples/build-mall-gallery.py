@@ -35,7 +35,7 @@ BRIDGE = (27.6, 31.4)
 SY, NY = -G - K.DEEP['S'], G + K.DEEP['N']         # walls of the service corridors
 SO, NO = SY - T - K.CORRIDOR, NY + T + K.CORRIDOR  # and their far side
 TOP = 2 * UP                                       # the roof deck
-MATS = {**K.MATS, 'stone-a': ('Limestone paving 120 x 60', 'Stone', (.62, .59, .53), 0), 'stone-b': ('Limestone paving, lighter', 'Stone', (.655, .625, .565), 0), 'stone-c': ('Limestone paving, veined', 'Stone', (.59, .555, .495), 0), 'band': ('Basalt band', 'Stone', (.235, .23, .225), 0),
+MATS = {**K.MATS, 'clay-a': ('Terracotta bar', 'Ceramic', (.50, .335, .255), 0), 'clay-b': ('Terracotta bar, lighter', 'Ceramic', (.56, .39, .30), 0), 'clay-c': ('Terracotta bar, darker', 'Ceramic', (.43, .285, .22), 0), 'clad-base': ('Granite plinth', 'Stone', (.30, .295, .285), 0), 'clad-back': ('Lining behind the bars', 'Aluminium', (.27, .20, .165), 0), 'stone-a': ('Limestone paving 120 x 60', 'Stone', (.62, .59, .53), 0), 'stone-b': ('Limestone paving, lighter', 'Stone', (.655, .625, .565), 0), 'stone-c': ('Limestone paving, veined', 'Stone', (.59, .555, .495), 0), 'band': ('Basalt band', 'Stone', (.235, .23, .225), 0),
         'deck': ('Roof membrane, grey', 'Membrane', (.47, .47, .455), 0), 'step': ('Escalator step, aluminium', 'Aluminium', (.40, .41, .42), 0), 'step-riser': ('Escalator riser', 'Aluminium', (.28, .285, .29), 0), 'yellow-dot': ('Safety yellow', 'Plastic', (.80, .62, .10), 0),
         'void': ('Shadow gap', 'Steel', (.05, .05, .055), 0), 'steel-dark': ('Steel, dark', 'Steel', (.17, .175, .185), 0), 'panel': ('Cladding panel, off-white', 'Aluminium', (.73, .72, .69), 0), 'grout': ('Joint', 'Mortar', (.36, .35, .34), 0), 'white-steel': ('Structural steel, white paint', 'Steel', (.78, .78, .765), 0), 'timber': ('Glued laminated spruce', 'Wood', (.62, .45, .28), 0)}
 m = Model('mall-gallery', 'Shopping centre gallery (demo)', 'Demo model by IFC Viewer Online. Outline of the hall and the walk outside: (c) OpenStreetMap contributors (ODbL). The gallery, its units and every figure are invented: the real centre does not look like this inside.',
@@ -190,6 +190,12 @@ for lv in (0, 1):
     for s in (-1, 1): y = s * (EDGE + .42); k.box('concrete', 0, y - .18, CLEAR - .34, L, y + .18, CLEAR)
     put('IfcBeam', 'Edge beams of the void', k, lv, ptype='BEAM')
 
+def _corridor_window():
+    k = Kit().box('glass', .05, -.01, .05, 1.55, .01, 1.15)
+    for x0, z0, x1, z1 in ((0, 0, 1.6, .05), (0, 1.15, 1.6, 1.2), (0, .05, .05, 1.15), (1.55, .05, 1.6, 1.15), (.78, .05, .82, 1.15)): k.box('anthracite', x0, -.05, z0, x1, .05, z1)
+    return k
+
+
 # ── Walls between units, corridors, the outer skin ────────────────────────────
 for (side, lv), row in K.ROWS.items():
     s, lease, back = (-1, -G, SY) if side == 'S' else (1, G, NY); a, b = min(lease, back), max(lease, back); x = 0
@@ -215,7 +221,9 @@ for (side, lv), row in K.ROWS.items():
     far = SO - T if s < 0 else NO; put('IfcWall', f'Far wall of the service corridor, {side.lower()}', Kit().box('block', 0, far, 0, L, far + T, CLEAR), lv, ptype='SOLIDWALL')
     c0, c1 = (SO, SY - T) if s < 0 else (NY + T, NO)
     for x, face in ((0.0, 1), (L - T, -1)):
-        put('IfcWall', 'End of the service corridor', K.wall_y(Kit(), 'block', c0, c1, x, x + T, 0, CLEAR, [(c0 + .4, c0 + 2.0, 0, 2.2)]), lv, ptype='SOLIDWALL'); put('IfcDoor', 'Door of the service corridor', 'steelpair', lv, x + T / 2, c0 + .4, 0, PI / 2, 'DOOR', lambda: Kit().merge(K.door(.8, 2.2, steel=True, wall=.2)).merge(K.door(.8, 2.2, steel=True, wall=.2), .8), OverallHeight=2.2, OverallWidth=1.6)
+        put('IfcWall', 'End of the service corridor', K.wall_y(Kit(), 'block', c0, c1, x, x + T, 0, CLEAR, [(c0 + .4, c0 + 2.0, 1.0 if lv else 0, 2.2)]), lv, ptype='SOLIDWALL')
+        if lv: put('IfcWindow', 'Window of the service corridor', 'corwindow', lv, x + T / 2, c0 + .4, 1.0, PI / 2, 'WINDOW', _corridor_window, OverallHeight=1.2, OverallWidth=1.6)
+        else: put('IfcDoor', 'Door of the service corridor', 'steelpair', lv, x + T / 2, c0 + .4, 0, PI / 2, 'DOOR', lambda: Kit().merge(K.door(.8, 2.2, steel=True, wall=.2)).merge(K.door(.8, 2.2, steel=True, wall=.2), .8), OverallHeight=2.2, OverallWidth=1.6)
     k = Kit().box('concrete', T, c0, -.09, L - T, c1, 0); [k.box('yellow-dot', T, y, .0, L - T, y + .08, .002, 'b') for y in (c0 + .12, c1 - .20)]; put('IfcCovering', 'Service corridor floor', k, lv, ptype='FLOORING')
     k = Kit(); [k.soft('steel', T, y - .02, z, L - T, y + .02, z + .16, .012, 'x') for y in ((far + T + .03) if s < 0 else (far - .03),) for z in (.25, .85)]; put('IfcRailing', 'Trolley guard', k, lv, ptype='GUARDRAIL')
     for i in range(12): put('IfcLightFixture', 'Corridor lamp', 'corlamp', lv, 2.2 + i * 4, (c0 + c1) / 2, 3.2, ptype='DIRECTIONSOURCE', build=lambda: K.linear(1.5, 'white'))
@@ -325,6 +333,45 @@ put('IfcPipeSegment', 'Refrigerant lines', k, 2, ptype='RIGIDSEGMENT', one=True)
 k = Kit(); [k.box('concrete', x - .24, y - .24, .0, x + .24, y + .24, .045) for y in (10.2, -10.2) for x in [2 + i * .6 for i in range(74)]]; put('IfcCovering', 'Walkway slabs', k, 2, ptype='ROOFING', one=True)
 
 # ── The two ends ──────────────────────────────────────────────────────────────
+# What the street sees beside the glass: slabs of stone up to the first floor, bars of terracotta over them.
+def _skin(out, y0, y1, open_, windows):
+    """One side of an end, from the glass outwards; `out` is -1 or 1 along x, `open_` the shop window at the corner."""
+    k, face = Kit(), lambda d0, d1: sorted((out * d0, out * d1))
+    def slabs(mats, a, b, z0, z1, dy, dz, d):
+        n, r = max(1, round((b - a) / dy)), max(1, round((z1 - z0) / dz)); w, h = (b - a) / n, (z1 - z0) / r; x0, x1 = face(.012, d)
+        for i in range(n):
+            for q in range(r): k.box(mats[(i * 7 + q * 3 + i * q) % len(mats)], x0, a + i * w + .004, z0 + q * h + .004, x1, a + (i + 1) * w - .004, z0 + (q + 1) * h - .004)
+    def round_(a, b, z0, z1, holes, draw):
+        """The wall in upright strips, each cut over and under the openings it meets."""
+        ys = sorted({a, b, *[v for h in holes for v in h[:2] if a < v < b]})
+        for p, q in zip(ys, ys[1:]):
+            at, z = (p + q) / 2, z0
+            for h in sorted((h for h in holes if h[0] < at < h[1]), key=lambda h: h[2]):
+                if h[2] > z + .02: draw(p, q, z, min(h[2], z1))
+                z = max(z, h[3])
+            if z < z1 - .02: draw(p, q, z, z1)
+    x0, x1 = face(.0, .012); low, high = open_ + [h for h in windows if h[3] < UP], [h for h in windows if h[3] > UP]
+    round_(y0, y1, 0, UP - .3, low, lambda p, q, a, b: k.box('void', x0, p, a, x1, q, b)); round_(y0, y1, UP - .3, TOP, high, lambda p, q, a, b: k.box('clad-back', x0, p, a, x1, q, b))
+    round_(y0, y1, 0, .42, low, lambda p, q, a, b: slabs(('clad-base',), p, q, a, b, 1.2, .42, .06))
+    round_(y0, y1, .42, UP - .3, low, lambda p, q, a, b: slabs(('stone-a', 'stone-b', 'stone-c'), p, q, a, b, 1.2, .62, .05))
+    b0, b1 = face(0, .14); k.box('steel-dark', b0, y0, UP - .3, b1, y1, UP - .12)
+    n = round((y1 - y0) / .24); step = (y1 - y0) / n; f0, f1 = face(.03, .13)
+    for i in range(n):
+        y, z = y0 + (i + .5) * step, UP - .12
+        for h in [h for h in high if h[0] - .03 < y < h[1] + .03] + [(0, 0, TOP - .08, 0)]:
+            k.box(('clay-a', 'clay-b', 'clay-a', 'clay-c')[(i * 5 + i // 3) % 4], f0, y - .035, z, f1, y + .035, h[2]); z = h[3]
+    for h in high:
+        w0, w1 = face(0, .16)
+        for a, b, c, d in ((h[0] - .05, h[1] + .05, h[2] - .05, h[2]), (h[0] - .05, h[1] + .05, h[3], h[3] + .05), (h[0] - .05, h[0], h[2], h[3]), (h[1], h[1] + .05, h[2], h[3])): k.box('steel-dark', w0, a, c, w1, b, d)
+    return k
+
+
+for name, x, out, glass_ in (('east', L, 1, G), ('west', 0.0, -1, 5.6)):
+    for s, c0, c1, end in ((-1, SO, SY - T, SO - T), (1, NY + T, NO, NO + T)):
+        a, b = sorted((s * glass_, end)); win = [(c0 + .4, c0 + 2.0, 0, 2.2), (c0 + .4, c0 + 2.0, UP + 1.0, UP + 2.2)]
+        shop = [tuple(sorted((s * G, s * (G + min(6.2, (SY if s < 0 else NY) * s - G))))) + (0, 3.95)] if out > 0 else []
+        put('IfcCovering', f'Cladding of the {name} end, {"south" if s < 0 else "north"}', _skin(out, a, b, shop, win), 0, x, 0, 0, ptype='CLADDING', one=True)
+
 
 
 for name, x, turn, half in (('east, to the street', L, 0.0, G - .1), ('west, to the walk', 0.0, PI, 5.6)):
