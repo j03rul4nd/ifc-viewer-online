@@ -1,0 +1,168 @@
+// The house on a slope (build-hillside-house.py), read the way the app reads it: its volumes measured
+// again from the ground and from the shapes, and what the map does with the hillside under it.
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { beforeAll, describe, expect, it } from 'vitest'
+import * as WebIFC from 'web-ifc'
+import { insideRing, ModelParts, modelGroundSteps, type ModelGround } from '../../src/lib/geo/model-ground'
+
+const read = (p: string): string => readFileSync(path.join(process.cwd(), p), 'utf8')
+const SOIL = read('public/models/hillside-house/hillside-excavation.ifc'), HOUSE = read('public/models/hillside-house/hillside-house.ifc')
+const relief = JSON.parse(read('scripts/samples/hillside-ground.json')) as { lat: number; lon: number; yaw: number; z0: number; x0: number; y0: number; d: number; cm: number[][] }
+/** The ground of the map in the frame of the house, metres over its upper floor. Two triangles a square, as in the file. */
+function ground(x: number, y: number): number {
+  const i = (x - relief.x0) / relief.d, j = (y - relief.y0) / relief.d, a = Math.floor(i), b = Math.floor(j), f = i - a, k = j - b, g = (p: number, q: number): number => relief.cm[q][p] / 100
+  return f > k ? g(a, b) + f * (g(a + 1, b) - g(a, b)) + k * (g(a + 1, b + 1) - g(a + 1, b)) : g(a, b) + k * (g(a, b + 1) - g(a, b)) + f * (g(a + 1, b + 1) - g(a, b + 1))
+}
+/** The file's origin is this far downhill from the frame of the ground. */
+const DOWN = 14, DEEP = -14, BLOCK = { x0: -10, x1: 13, y0: -31, y1: -1 }
+
+interface Part { cls: string; name: string; gid: string; tris: number[] }
+let api: WebIFC.IfcAPI
+/** Triangles in the frame of the ground: x along the road, y uphill, z up. `cuts: false` reads the ground before anything is taken out. */
+function parts(ifc: string, cuts = true): Part[] {
+  const text = cuts ? ifc : ifc.replace(/^#\d+=IFCRELVOIDSELEMENT\(.*$/gm, ''), out: Part[] = []
+  const id = api.OpenModel(new Uint8Array(Buffer.from(text)), { COORDINATE_TO_ORIGIN: false })
+  api.StreamAllMeshes(id, (m) => {
+    const line = api.GetLine(id, m.expressID) as { Name?: { value: string }; GlobalId: { value: string } }, tris: number[] = []
+    for (let i = 0; i < m.geometries.size(); i++) {
+      const part = m.geometries.get(i), g = api.GetGeometry(id, part.geometryExpressID), t = part.flatTransformation
+      const v = api.GetVertexArray(g.GetVertexData(), g.GetVertexDataSize()), ix = api.GetIndexArray(g.GetIndexData(), g.GetIndexDataSize())
+      for (const k of ix) { const x = v[k * 6], y = v[k * 6 + 1], z = v[k * 6 + 2]; tris.push(t[0] * x + t[4] * y + t[8] * z + t[12], -(t[2] * x + t[6] * y + t[10] * z + t[14]) - DOWN, t[1] * x + t[5] * y + t[9] * z + t[13]) }
+    }
+    out.push({ cls: api.GetNameFromTypeCode(api.GetLineType(id, m.expressID)).toUpperCase(), name: line.Name?.value ?? '', gid: line.GlobalId.value, tris })
+  })
+  api.CloseModel(id); return out
+}
+/** What a closed shape holds, from its faces. */
+function volume(t: number[]): number {
+  let v = 0
+  for (let i = 0; i < t.length; i += 9) v += t[i] * (t[i + 4] * t[i + 8] - t[i + 5] * t[i + 7]) + t[i + 1] * (t[i + 5] * t[i + 6] - t[i + 3] * t[i + 8]) + t[i + 2] * (t[i + 3] * t[i + 7] - t[i + 4] * t[i + 6])
+  return v / 6
+}
+/** Metres of the shapes over and under one point of the plan. */
+function column(list: Part[], x: number, y: number): number {
+  let sum = 0
+  for (const { tris: t } of list) for (let i = 0; i < t.length; i += 9) {
+    const ax = t[i] - x, ay = t[i + 1] - y, bx = t[i + 3] - x, by = t[i + 4] - y, cx = t[i + 6] - x, cy = t[i + 7] - y
+    const u = bx * cy - by * cx, v = cx * ay - cy * ax, w = ax * by - ay * bx
+    if (!((u >= 0 && v >= 0 && w >= 0) || (u <= 0 && v <= 0 && w <= 0))) continue
+    const a = u + v + w; if (Math.abs(a) < 1e-9) continue
+    sum += Math.sign(a) * (u * t[i + 2] + v * t[i + 5] + w * t[i + 8]) / a
+  }
+  return sum
+}
+/** A quantity as it is written in the file, by the name of its element. */
+function written(ifc: string, name: string, quantity: string): number {
+  const id = new RegExp(`#(\\d+)=IFC\\w+\\('[^']+',#\\d+,'${name}'`).exec(ifc)![1]
+  for (const [, set] of ifc.matchAll(new RegExp(`=IFCRELDEFINESBYPROPERTIES\\([^(]*\\((?:#\\d+,)*#${id}(?:,#\\d+)*\\),#(\\d+)\\)`, 'g'))) {
+    const rows = new RegExp(`^#${set}=IFCELEMENTQUANTITY\\(.*\\(([^)]*)\\)\\);`, 'm').exec(ifc); if (!rows) continue
+    for (const r of rows[1].split(',')) { const q = new RegExp(`^${r}=IFCQUANTITY\\w+\\('${quantity}',\\$,\\$,([-\\d.E]+)`, 'm').exec(ifc); if (q) return Number(q[1]) }
+  }
+  return NaN
+}
+const count = (f: string, cls: string): number => (f.match(new RegExp(`=${cls}\\(`, 'g')) ?? []).length
+const of = (list: Part[], cls: string): Part[] => list.filter((p) => p.cls === cls)
+
+let soil: Part[], whole: Part[], house: Part[], laid: ModelGround
+beforeAll(async () => {
+  api = new WebIFC.IfcAPI(); api.SetWasmPath(`${process.cwd()}/node_modules/web-ifc/`, true); await api.Init()
+  soil = parts(SOIL); whole = parts(SOIL, false); house = parts(HOUSE)
+  const all = new ModelParts(), one = new Float64Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
+  for (const p of house) { const v: number[] = []; for (let i = 0; i < p.tris.length; i += 3) v.push(p.tris[i], p.tris[i + 2], -p.tris[i + 1]); all.add(p.cls, v, Uint32Array.from({ length: v.length / 3 }, (_, i) => i), one as unknown as number[]) }
+  for (const it_ = modelGroundSteps(all, (x, z) => ground(Math.min(16.9, Math.max(-13.9, x)), Math.min(2.9, Math.max(-32.9, -z))), 0); ;) { const r = it_.next(); if (r.done) { laid = r.value!; break } }
+}, 120_000)
+
+describe('the soil, measured again', () => {
+  it('has in each cut and each fill the volume that is written on it', () => {
+    const cuts = of(whole, 'IFCEARTHWORKSCUT'), fills = of(house, 'IFCEARTHWORKSFILL')
+    expect(cuts.length).toBe(count(SOIL, 'IFCEARTHWORKSCUT')); expect(cuts.length).toBeGreaterThanOrEqual(9); expect(fills.length).toBeGreaterThanOrEqual(7)
+    for (const c of cuts) { const v = volume(c.tris); expect(written(SOIL, c.name, 'UndisturbedVolume'), c.name).toBeCloseTo(v, 1); expect(written(SOIL, c.name, 'LooseVolume'), c.name).toBeCloseTo(v * 1.25, 1) }
+    for (const f of fills) expect(written(HOUSE, f.name, 'CompactedVolume'), f.name).toBeCloseTo(volume(f.tris), 1)
+  })
+  it('counts no soil twice and no air: hillside, less what stays, is what the cuts hold', () => {
+    const cuts = of(whole, 'IFCEARTHWORKSCUT'), stays = house.filter((p) => p.name === 'The hillside after the dig'); let sum = 0, off = 0, n = 0
+    expect(stays).toHaveLength(1)
+    for (let x = BLOCK.x0 + 0.257; x < BLOCK.x1; x += 0.5) for (let y = BLOCK.y0 + 0.263; y < BLOCK.y1; y += 0.5) {
+      const taken = ground(x, y) - DEEP - column(stays, x, y); sum += taken * 0.25; n++
+      off = Math.max(off, Math.abs(taken - column(cuts, x, y)))
+    }
+    expect(n).toBe(46 * 60); expect(off).toBeLessThan(0.02)
+    const total = cuts.reduce((a, c) => a + volume(c.tris), 0)
+    expect(Math.abs(sum / total - 1)).toBeLessThan(0.02)
+  })
+  it('takes every cut from a ground: a hole has something it is a hole in', () => {
+    const strata = new Set([...SOIL.matchAll(/#(\d+)=IFCGEOTECHNICALSTRATUM\(/g)].map((m) => m[1])), cuts = [...SOIL.matchAll(/#(\d+)=IFCEARTHWORKSCUT\(/g)].map((m) => m[1])
+    const pairs = [...SOIL.matchAll(/=IFCRELVOIDSELEMENT\([^#]*#\d+,\$,\$,#(\d+),#(\d+)\)/g)]
+    expect(pairs.map((m) => m[2]).sort()).toEqual(cuts.sort()); for (const p of pairs) expect(strata.has(p[1])).toBe(true)
+  })
+  it('writes what is taken out in one file and what is put back in the other', () => {
+    expect(HOUSE).not.toMatch(/UndisturbedVolume|IFCEARTHWORKSCUT/); expect(SOIL).not.toMatch(/CompactedVolume|IFCEARTHWORKSFILL/)
+    expect(written(HOUSE, 'The hillside after the dig', 'Volume')).toBeNaN()
+  })
+  it('puts back no more than was taken out, once both are measured in the ground', () => {
+    const cut = of(whole, 'IFCEARTHWORKSCUT').reduce((a, c) => a + volume(c.tris), 0), fill = of(house, 'IFCEARTHWORKSFILL').filter((f) => !/ravel/.test(f.name)).reduce((a, c) => a + volume(c.tris), 0)
+    expect(fill / 0.9).toBeLessThan(cut); expect(fill).toBeGreaterThan(cut * 0.4)
+  })
+})
+
+describe('the house on it', () => {
+  it('is a whole house: three floors a half level apart, with their rooms, stairs, doors and windows', () => {
+    const levels = [...HOUSE.matchAll(/=IFCBUILDINGSTOREY\(.*?'([^']+)'.*,([-\d.]+)\);/g)].map((m) => Number(m[2])).sort((a, b) => a - b)
+    expect(levels).toEqual([-3.8, -1.9, 0, 3.3])
+    expect(count(HOUSE, 'IFCSPACE')).toBe(8); expect(count(HOUSE, 'IFCWINDOW')).toBeGreaterThanOrEqual(15); expect(count(HOUSE, 'IFCDOOR')).toBe(7); expect(count(HOUSE, 'IFCSTAIRFLIGHT')).toBe(4); expect(count(HOUSE, 'IFCROOF')).toBe(3)
+    expect(count(HOUSE, 'IFCRELFILLSELEMENT')).toBe(count(HOUSE, 'IFCOPENINGELEMENT')); expect(count(HOUSE, 'IFCOPENINGELEMENT')).toBeGreaterThanOrEqual(18)
+  })
+  it('holds the hill with what a wall needs: footing, drain, gravel, cloth, membrane and holes', () => {
+    expect((HOUSE.match(/\.RETAININGWALL\./g) ?? []).length).toBeGreaterThanOrEqual(5); expect(count(HOUSE, 'IFCFOOTING')).toBe(5)
+    for (const n of ['Perforated drain behind the wall', 'Weep holes through the wall', 'Studded membrane on the wall', 'Filter cloth round the gravel', 'Drainage gravel behind the uphill wall']) expect(HOUSE).toContain(n)
+  })
+  it('has nothing in the air: each thing touches the ground or another thing', () => {
+    const box = (t: number[]): number[] => { const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < t.length; i++) { b[i % 3] = Math.min(b[i % 3], t[i]); b[3 + (i % 3)] = Math.max(b[3 + (i % 3)], t[i]) } return b }
+    const all = house.map((p) => ({ p, b: box(p.tris) })), near = (a: number[], b: number[]): boolean => [0, 1, 2].every((k) => a[k] < b[k + 3] + 0.06 && b[k] < a[k + 3] + 0.06)
+    const held = new Set(all.filter((q) => q.p.cls === 'IFCGEOTECHNICALSTRATUM'))
+    for (let grew = true; grew;) { grew = false; for (const q of all) if (!held.has(q) && [...held].some((h) => near(q.b, h.b) && (h.p.cls !== 'IFCGEOTECHNICALSTRATUM' || low(q.p.tris)))) { held.add(q); grew = true } }
+    expect(all.filter((q) => !held.has(q)).map((q) => q.p.name)).toEqual([])
+  })
+  it('stands under no hillside: no room lower than the ground of the map is covered by it', () => {
+    const open = (x: number, y: number): boolean => laid.rings.some((r) => insideRing({ x, y: -y }, r.outer) && !r.holes.some((h) => insideRing({ x, y: -y }, h)))
+    for (let x = -4.8; x < 5; x += 0.8) for (let y = -21.2; y < -9.8; y += 0.8) if (ground(x, y) > (y > -13.5 ? 0 : y > -17.5 ? -1.9 : -3.8) - 0.02) expect(open(x, y), `${x.toFixed(1)}, ${y.toFixed(1)}`).toBe(true)
+    // The court dug into the slope, the roof terrace and the steps beside the house too.
+    for (const [x, y] of [[-6, -5], [-3, -5], [1, -4], [-4, -10], [-6.2, -10], [-6.2, -12]]) { expect(ground(x, y)).toBeGreaterThan(1); expect(open(x, y), `${x}, ${y}`).toBe(true) }
+  })
+  it('meets the hillside of the map along its four sides', () => {
+    const top = house.filter((p) => /hillside after|Topsoil put back|Backfill beside/.test(p.name)), deep = (x: number, y: number): number => column(top, x, y) + DEEP
+    for (const [x, y] of [[-9.7, -5.1], [-9.7, -15.1], [-9.7, -28.1], [12.6, -12.1], [12.6, -25.1], [0.2, -30.6], [6.1, -30.6], [-5.1, -30.6]]) expect(Math.abs(deep(x, y) - ground(x, y)), `${x}, ${y}`).toBeLessThan(0.05)
+  })
+})
+/** Does the lowest of it reach the ground, dug or put back? */
+function low(t: number[]): boolean {
+  let k = 2; for (let i = 2; i < t.length; i += 3) if (t[i] < t[k]) k = i
+  const x = t[k - 2], y = t[k - 1]; if (x < BLOCK.x0 || x > BLOCK.x1 || y < BLOCK.y0 || y > BLOCK.y1) return false
+  return t[k] < Math.max(ground(x, y), column(house.filter((p) => /STRATUM|FILL/.test(p.cls)), x, y) + DEEP) + 0.08
+}
+
+describe('the two files and their scene', () => {
+  it('are IFC4X3, small, on the same place, and say that they are invented', () => {
+    for (const f of [SOIL, HOUSE]) { expect(f).toMatch(/FILE_SCHEMA\(\('IFC4X3/); expect(f.length).toBeLessThan(6e6); expect(f).toContain('IFCVO_Provenance'); expect(f).toMatch(/invented/); expect(f).toContain('EPSG:25831') }
+    const place = (f: string): string => /=IFCMAPCONVERSION\(#\d+,#\d+,(.*)\);/.exec(f)![1]
+    expect(place(SOIL)).toBe(place(HOUSE)); expect(Number(place(HOUSE).split(',')[2])).toBeCloseTo(relief.z0, 3)
+    // The origin stands just over the ground: the map never sinks a file whose origin is under it.
+    expect(-ground(0, -DOWN)).toBeGreaterThan(0.2); expect(-ground(0, -DOWN)).toBeLessThan(4)
+  })
+  it('give every rooted thing an id of its own', () => {
+    for (const f of [SOIL, HOUSE]) { const ids = [...f.matchAll(/=IFC\w+\('([0-9A-Za-z_$]{22})',#/g)].map((m) => m[1]); expect(ids.length).toBeGreaterThan(40); expect(new Set(ids).size).toBe(ids.length) }
+  })
+  it('are told in five steps and ten languages', () => {
+    const scene = JSON.parse(read('public/scenes/hillside-house.scene.json'))
+    for (const m of scene.models) expect(read(`public${m.url}`)).toContain('IFC4X3')
+    expect(scene.meta.notes[0]).toMatch(/invented/); expect(scene.meta.license).toMatch(/OpenStreetMap/); expect(scene.meta.license).toMatch(/ICGC/)
+    expect(scene.story.steps).toHaveLength(5)
+    for (const s of scene.story.steps) for (const t of [s.title, s.text]) expect(Object.keys(t).sort()).toEqual(['ca', 'de', 'en', 'es', 'fr', 'it', 'ja', 'pt', 'th', 'zh'])
+  })
+  it('have the same volumes in the table one downloads', () => {
+    const rows = read('public/models/hillside-house/hillside-volumes.csv').trim().split('\n').slice(1).map((r) => r.split(','))
+    for (const [kind, name, , inGround, loose] of rows.filter((r) => r[0] === 'cut')) { expect(kind).toBe('cut'); expect(written(SOIL, name, 'UndisturbedVolume')).toBeCloseTo(Number(inGround), 1); expect(written(SOIL, name, 'LooseVolume')).toBeCloseTo(Number(loose), 1) }
+    expect(rows.filter((r) => r[0] === 'cut')).toHaveLength(count(SOIL, 'IFCEARTHWORKSCUT')); expect(rows.filter((r) => r[0] === 'fill')).toHaveLength(count(HOUSE, 'IFCEARTHWORKSFILL'))
+  })
+})
