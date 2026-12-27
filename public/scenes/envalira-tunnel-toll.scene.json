@@ -40,7 +40,7 @@
   "view": {
     "map": "terrain,buildings",
     "finish": "file",
-    "solar": "2026-05-10T17:00",
+    "solar": "2026-03-20T17:00",
     "camera": {
       "position": [
         -223.3,

@@ -256,6 +256,29 @@ describe('solar-system · sky dome', () => {
     solar.dispose()
   })
 
+  it('leaves the map its own sky by day, whenever the map draws it, and takes over after dusk', () => {
+    const f = makeFixture(), solar = createSolarSystem(f.ctx)
+    f.scene.background = new THREE.Color(0x0a0a0c)
+    solar.enable(); solar.setState(MADRID_NOON); solar.setSky(true)
+    const dome = f.scene.children.find((c) => (c as THREE.Mesh).geometry?.type === 'BoxGeometry')!
+    expect(dome.visible).toBe(true)
+
+    const sky = new THREE.Texture(), haze = new THREE.Fog(0xddeeff, 500, 9000)
+    sky.mapping = THREE.EquirectangularReflectionMapping
+    f.scene.background = sky; f.scene.fog = haze
+    solar.syncSky()
+    expect(dome.visible).toBe(false)
+    expect(f.scene.background).toBe(sky)
+    expect(f.scene.fog).toBe(haze)
+
+    solar.setState({ ...MADRID_NOON, timeUTC: MADRID_NOON.timeUTC + 11 * 3_600_000 })
+    expect(dome.visible).toBe(true)
+    expect(f.scene.background).toBeNull()
+    solar.setState(MADRID_NOON)
+    expect(f.scene.background).toBe(sky)
+    solar.dispose()
+  })
+
   it('sky is ignored while inactive and sized within the camera far heuristic', () => {
     const f = makeFixture()
     const solar = createSolarSystem(f.ctx)

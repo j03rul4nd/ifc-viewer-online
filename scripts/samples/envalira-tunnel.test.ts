@@ -77,6 +77,10 @@ describe('the tunnel in its mountain', () => {
   })
   it('has the hill over its crown from the front on, and says so to a relief that has not', () => {
     const p = tunnel.at(251.1, -278.2), crown = tunnel.ground.hillAt!(p.x, p.y)!
+    // An eye in the tube has the road under it, not the mountain; outside it there is no such road.
+    expect(tunnel.ground.boreRoadAt!(p.x, p.y)).toBeLessThan(crown - 7)
+    const out = tunnel.at(251.1 - 40, -278.2 + 40)
+    expect(tunnel.ground.boreRoadAt!(out.x, out.y)).toBeNull()
     expect(height(251.1, -278.2)! - height(ORIGIN.e, ORIGIN.n)!).toBeGreaterThan(crown - 1)
   })
 })

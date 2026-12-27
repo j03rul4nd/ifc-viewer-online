@@ -2270,7 +2270,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const keepAboveGround = (): void => {
     const cam = world.camera.three
     if ((cam as THREE.PerspectiveCamera).isPerspectiveCamera !== true) return
-    const ground = travelGroundAt(cam.position.x, cam.position.z)
+    // In a model's own tunnel the floor is its road, not the mountain over it.
+    const road = geoSystemInstance?.isActive() ? geoSystemInstance.tunnelRoadUnder(cam.position) : null
+    const ground = road ?? travelGroundAt(cam.position.x, cam.position.z)
     if (ground === null) return
     const short = ground + FLOOR_M - cam.position.y
     if (short < 0.005) { underground = false; return }
@@ -2314,8 +2316,12 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     void ctrls.moveTo(end.x, end.y, end.z, true)
     cam.position.y += short
   }
-  const inModelFootprint = (p: THREE.Vector3): boolean =>
-    p.x > sceneExtent.min.x && p.x < sceneExtent.max.x && p.z > sceneExtent.min.z && p.z < sceneExtent.max.z
+  // Asked only under the ground. Of the models where they stand now: in a scene
+  // of several files they are moved to their places after they were framed.
+  const inModelFootprint = (p: THREE.Vector3): boolean => {
+    const b = combinedModelsBox()
+    return !b.isEmpty() && p.x > b.min.x && p.x < b.max.x && p.z > b.min.z && p.z < b.max.z
+  }
   world.camera.controls.addEventListener('update', keepAboveGround)
 
   const mapDrag = createMapDragging()
@@ -6565,6 +6571,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           // Read through the lazy instance rather than importing the solar
           // module: map mode must not drag the sun-study chunk in with it.
           isSolarActive: () => solarSystemInstance?.isActive() ?? false,
+          onSkyDrawn: () => solarSystemInstance?.syncSky(),
           // Not `recording`: the replay buffer holds that one all the time, and
           // the person at the page would see names cut by every panel.
           isCapturing: () => shotSession !== null,
