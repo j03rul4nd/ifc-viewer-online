@@ -117,6 +117,8 @@ class Tube:
         # The back of the ring: what an open section or a look through the ground shows.
         B = self.bore; g = 1 + B.shell / B.radius; out = [(y * g, B.cz + (z - B.cz) * g) for y, z in sec]; out = [(out[0][0], -0.6)] + out + [(out[-1][0], -0.6)]
         for (y0, z0), (y1, z1) in zip(out, out[1:]): k['concrete-dark'].face(pt(p, y1, z1), pt(p, y0, z0), pt(q, y0, z0), pt(q, y1, z1))
+        # Section and recesses are drawn as seen from the rock: turned to who drives through.
+        for mesh in k.m.values(): mesh.f = [t[::-1] for t in mesh.f]
         self.m.add('IfcWall', f'Tunnel lining, block {i + 1}', self.where, k, mat='lining', ptype='NOTDEFINED', otype='Horseshoe lining, cast blocks of 10 m', props={'ThicknessMm': round(B.shell * 1000), 'InnerRadiusM': round(B.radius + (0 if sec is self.normal else 1.35), 2)})
 
     def recess(self, k, sec, o):
@@ -133,7 +135,7 @@ class Tube:
         """The wall where the section widens: seen by who drives at it, so it wears chevrons."""
         k, pt, A, B = Kit(), self.sw.pt, self.normal, self.wide; w = self.bore.radius + 0.1
         for (a, b), (c, d) in zip(zip(A, A[1:]), zip(B, B[1:])):
-            f = [pt(s, *a), pt(s, *b), pt(s, *d), pt(s, *c)]; k['concrete'].face(*(f if face > 0 else f[::-1]))
+            f = [pt(s, *a), pt(s, *b), pt(s, *d), pt(s, *c)]; k['concrete'].face(*(f if face < 0 else f[::-1]))
         for i in range(5):
             z = 0.5 + i * 0.42; f = [pt(s - face * 0.02, -w, z), pt(s - face * 0.02, -w - 2, z + 0.3), pt(s - face * 0.02, -w - 2, z + 0.51), pt(s - face * 0.02, -w, z + 0.21)]; k['red' if i % 2 == 0 else 'white'].face(*(f if face < 0 else f[::-1]))
         self.m.add('IfcWall', f'End wall of the lay-by, {"near" if face > 0 else "far"}', self.where, k, mat='concrete')
