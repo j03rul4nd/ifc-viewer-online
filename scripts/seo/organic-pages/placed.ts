@@ -30,6 +30,20 @@ export const PLACED: Placed[] = [
       es: 'Andenes, escaleras, ascensores y una boca en la calle. La escena añade los trenes.',
       de: 'Bahnsteige, Treppen, Aufzüge und ein Zugang an der Straße. Die Szene ergänzt die Züge.',
       fr: 'Quais, escaliers, ascenseurs et une bouche dans la rue. La scène ajoute les trains.' } },
+  { files: ['/models/barcelona-flat/renovated-flat-three-states.ifc'], scene: 'barcelona-flat-renovation-works', post: 'ifc-renovation-existing-demolished-new', img: hero('flat-renovation'),
+    name: { en: 'Flat under renovation in Barcelona', es: 'Reforma de un piso en Barcelona', de: 'Wohnungsumbau in Barcelona', fr: 'Appartement en rénovation à Barcelone' },
+    use: {
+      en: 'Existing, demolished, new and temporary in one file. For testing the Status property and filters.',
+      es: 'Existente, derribado, nuevo y temporal en un solo archivo. Para probar la propiedad Status y los filtros.',
+      de: 'Bestand, Abbruch, Neubau und Temporäres in einer Datei. Zum Testen der Eigenschaft Status und von Filtern.',
+      fr: 'Existant, démoli, neuf et temporaire dans un seul fichier. Pour tester la propriété Status et les filtres.' } },
+  { files: ['/models/hillside-house/hillside-house.ifc', '/models/hillside-house/hillside-excavation.ifc'], scene: 'hillside-house', post: 'ifc-cut-and-fill-sloping-site', img: hero('hillside-house'),
+    name: { en: 'House on a steep slope', es: 'Casa en una ladera empinada', de: 'Haus am steilen Hang', fr: 'Maison sur une forte pente' },
+    use: {
+      en: 'A house, its retaining walls and its excavation. For testing IfcEarthworksCut, IfcEarthworksFill and volumes.',
+      es: 'Una casa, sus muros de contención y su excavación. Para probar IfcEarthworksCut, IfcEarthworksFill y volúmenes.',
+      de: 'Ein Haus, seine Stützmauern und sein Aushub. Zum Testen von IfcEarthworksCut, IfcEarthworksFill und Volumen.',
+      fr: 'Une maison, ses murs de soutènement et son terrassement. Pour tester IfcEarthworksCut, IfcEarthworksFill et les volumes.' } },
   { files: ['/models/housing/eixample-house-party-walls.ifc'], scene: 'barcelona-eixample-house', post: 'ifc-housing-stairs-common-areas', img: gis('apartment-building-ifc-model-eixample-barcelona'),
     name: { en: 'Apartment house in Barcelona', es: 'Casa de vecinos en Barcelona', de: 'Mietshaus in Barcelona', fr: 'Immeuble de logements à Barcelone' },
     use: {
