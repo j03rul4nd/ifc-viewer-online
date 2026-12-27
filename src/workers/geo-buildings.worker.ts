@@ -31,7 +31,7 @@ import {
 } from '../lib/geo/provenance'
 import { catastroCovers, catastroSource, type CatastroBuilding } from '../lib/geo/catastro-buildings'
 import { estateTiles, fetchCatastroPlots, fetchCatastroWithOutcome, type CatastroFetchResult, type CatastroStatus } from '../lib/geo/catastro-source'
-import { gardenPlots } from '../lib/geo/garden-plots'
+import { gardenPlots, type PlotElement } from '../lib/geo/garden-plots'
 import { applyFusionProvenance, fuseCatastro, type PseudoWay } from '../lib/geo/catastro-fusion'
 import { diffBuildingFeatures, LATE_KINDS, PLOT_KINDS, type CatastroUpdate } from '../lib/geo/catastro-late'
 import { buildingRings, fetchGsiBuildings, gsiElements, newGsiBuildings, type GsiBuilding } from '../lib/geo/gsi-buildings'
@@ -321,7 +321,7 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
     const table = createProvenanceTable()
     const overtureBase = ovt.ways
 
-    const assemble = (cat: CatastroBuilding[], gardens: PseudoWay[] = []): {
+    const assemble = (cat: CatastroBuilding[], gardens: PlotElement[] = []): {
       features: OsmFeature[]; extra: PseudoWay[]; stats?: { added: number; fused: number }
     } => {
       let extra: PseudoWay[] = overtureBase
@@ -443,7 +443,7 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
 
     // An estate: its plots and pools, and what stands round such houses.
     const plots = await fetchCatastroPlots(plotTiles, { deadline: Date.now() + PLOTS_BUDGET_MS })
-    const gardens = gardenPlots({ ...plots, elements: elements ?? [], buildings: houses })
+    const gardens = gardenPlots({ ...plots, elements: elements ?? [], buildings: houses, centre: { lat: req.lat, lon: req.lon } })
     update(gardens.length > 0 ? assemble(houses, gardens) : second, false, PLOT_KINDS)
   } catch (err) {
     post({
