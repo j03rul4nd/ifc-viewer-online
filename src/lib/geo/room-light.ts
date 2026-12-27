@@ -11,6 +11,8 @@ import type { RoomLightReply } from '../../workers/room-light.worker'
 
 /** What stops light. Railings, signs and glass lifts do not. */
 const BLOCKS = /^IFC(WALL|WALLSTANDARDCASE|SLAB|ROOF|COLUMN|BEAM|STAIRFLIGHT|COVERING|PLATE|DOOR|VEHICLE|FURNITURE|ELECTRICAPPLIANCE)$/i
+/** What lets light through and keeps the open air out. */
+const SHELL = /^IFC(WINDOW|CURTAINWALL|DOOR)$/i
 const LAMPS = /^IFCLIGHTFIXTURE$/i
 /** What is lit from inside, and how strongly it glows beside a lamp. */
 const GLOWS: Array<[RegExp, number]> = [[LAMPS, 1], [/^IFCAUDIOVISUALAPPLIANCE$/i, 0.95], [/^IFCSIGN$/i, 0.5], [/^IFCELECTRICAPPLIANCE$/i, 0.6]]
@@ -46,7 +48,7 @@ async function eachPart(model: RoomSource, ids: number[], use: (p: ArrayLike<num
   }
 }
 
-export async function makeRoomVolume(model: RoomSource, matrixWorld: THREE.Matrix4, small: boolean, stop: () => boolean): Promise<RoomVolume | null> {
+export async function makeRoomVolume(model: RoomSource, matrixWorld: THREE.Matrix4, small: boolean, stop: () => boolean, house = false): Promise<RoomVolume | null> {
   const t0 = performance.now(), byClass = await model.getItemsOfCategories([/.*/])
   const lampIds = Object.entries(byClass).filter(([c]) => LAMPS.test(c)).flatMap(([, v]) => v)
   if (lampIds.length === 0) return null
@@ -81,9 +83,9 @@ export async function makeRoomVolume(model: RoomSource, matrixWorld: THREE.Matri
   const cellM = Math.max(0.36, Math.cbrt((size.x * size.y * size.z) / (small ? CELLS_SMALL : CELLS_MAX)))
   const cells: [number, number, number] = [Math.ceil(size.x / cellM), Math.ceil(size.y / cellM), Math.ceil(size.z / cellM)]
 
-  const tri: number[] = [], solidIds = Object.entries(byClass).filter(([c]) => BLOCKS.test(c)).flatMap(([, x]) => x)
+  const tri: number[] = [], shell: number[] = []
   const pt = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]
-  await eachPart(model, solidIds, (p, ix, m) => {
+  const gather = async (which: RegExp, tri: number[]): Promise<void> => eachPart(model, Object.entries(byClass).filter(([c]) => which.test(c)).flatMap(([, x]) => x), (p, ix, m) => {
     world.multiplyMatrices(matrixWorld, m).premultiply(turn)
     // What lies flat on a slab, tiles and paving, stops nothing the slab does not.
     let lo = Infinity, hi = -Infinity
@@ -97,6 +99,9 @@ export async function makeRoomVolume(model: RoomSource, matrixWorld: THREE.Matri
       for (const q of pt) tri.push(q.x, q.y, q.z)
     }
   }, stop)
+  await gather(BLOCKS, tri)
+  // A door shuts as a wall does, and says besides where the open air ends.
+  if (house) await gather(SHELL, shell)
   if (stop()) return null
 
   // Colours that only lit things wear.
@@ -112,7 +117,7 @@ export async function makeRoomVolume(model: RoomSource, matrixWorld: THREE.Matri
   // A lamp's own bright colour stays lit wherever else it is used.
   for (const k of dull) if ((glow.get(k) ?? 0) < 1 || Math.max(...k.split(',').map(Number)) < 200) glow.delete(k)
 
-  const input: RoomLightInput = { solids: Float32Array.from(tri), lamps: Float32Array.from(lamps), min: [room.min.x, room.min.y, room.min.z], cells, cellM }
+  const input: RoomLightInput = { ...(house ? { shell: Float32Array.from(shell) } : {}), solids: Float32Array.from(tri), lamps: Float32Array.from(lamps), min: [room.min.x, room.min.y, room.min.z], cells, cellM }
   const reply = await new Promise<RoomLightReply | null>((done) => {
     const w = new Worker(new URL('../../workers/room-light.worker.ts', import.meta.url), { type: 'module' })
     const end = (r: RoomLightReply | null): void => { w.terminate(); done(r) }
@@ -147,6 +152,7 @@ uniform vec4 uRoomCells;   // cells, metres of one
 uniform vec4 uRoomTint;    // colour of the light, how much
 uniform vec4 uRoomSet;     // light of a floor, height of the street, on, night
 uniform float uRoomGlow;
+uniform float uRoomHouse;  // 1: a house over the ground, its cells say how far indoors they lie
 vec3 roomFace( vec3 at, vec3 n ) {
   vec4 a = texture( uRoomA, at ), b = texture( uRoomB, at );
   vec3 pos = vec3( a.r, a.b, b.r ), neg = vec3( a.g, a.a, b.g );
@@ -161,6 +167,9 @@ vec3 roomLit( vec3 albedo, inout float alpha, vec3 world, vec3 n, vec3 eye, vec3
   float inside = clamp( min( edge.x, min( edge.y, edge.z ) ) * 0.5, 0.0, 1.0 ) * smoothstep( 0.4, 2.2, uRoomSet.y - world.y );
   if ( inside <= 0.0 ) return was;
   vec3 g = normalize( mat3( uRoomGrid ) * n * uRoomCells.xyz ), cell = 1.0 / uRoomCells.xyz;
+  bool house = uRoomHouse > 0.5;
+  // A cell and a half off the face: past the wall it belongs to, in the air it looks into.
+  if ( house ) { inside *= texture( uRoomB, at + g * cell * 1.5 ).b; if ( inside <= 0.004 ) return was; }
   float light = dot( roomFace( at + g * cell * 0.9, g ), g * g ) / uRoomSet.x;
   // A corner is where the open cells run out.
   float near = texture( uRoomB, at + g * cell * 1.6 ).a, wide = texture( uRoomB, at + g * cell * 3.0 ).a;
@@ -169,12 +178,12 @@ vec3 roomLit( vec3 albedo, inout float alpha, vec3 world, vec3 n, vec3 eye, vec3
   light = light * 1.45 / ( 1.0 + 0.45 * light );
   vec3 lamp = uRoomTint.rgb * uRoomTint.a * uRoomSet.z;
   // Close to a lamp the light lies thick: a small halo on what holds it.
-  float halo = texture( uRoomB, at ).b;
-  vec3 lit = albedo * ( lamp * ( light * 0.74 + halo * 0.9 ) + 0.015 );
+  float halo = house ? 0.0 : texture( uRoomB, at ).b;
+  vec3 lit = albedo * ( lamp * ( light * 0.74 + halo * 0.9 ) + ( house ? 0.10 * ( 1.0 - uRoomSet.w ) + 0.02 : 0.015 ) );
   bool pane = alpha < 0.95;
   if ( pane ) lit *= 0.35;
   // Polished stone and glass: what glows over them comes back, soft and only at a flat angle.
-  if ( ( g.y > 0.9 || pane ) && uRoomGlow < 0.01 ) {
+  if ( ! house && ( g.y > 0.9 || pane ) && uRoomGlow < 0.01 ) {
     vec3 look = normalize( world - eye );
     if ( dot( look, n ) > 0.0 ) n = -n;
     vec3 back = reflect( look, n );

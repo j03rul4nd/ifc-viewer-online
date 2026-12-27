@@ -374,7 +374,7 @@ def roof_long(h, l, W, D, cores, CB, stair_y, ztop):
     for x in (10.0, 64.0): h.put('IfcFurniture', 'Clothes lines', l, f'lines/{int(x)}', lambda: H.clothes_lines(4.6, 1.8, int(x)), x=x, y=11.7, ptype='NOTDEFINED')
 
 
-GROUND = {'corridor': 689.45, 'core': 25.0, 'gallery': 8.0}
+GROUND = {'corridor': 689.45, 'core': 23.34, 'gallery': 8.0}
 
 
 
