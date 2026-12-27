@@ -10,7 +10,11 @@
 //
 // PURE: no three.js. Runs in a worker (room-light.worker).
 
+import { markIndoors } from './room-indoors'
+
 export interface RoomLightInput {
+  /** A house over the ground: its windows and doors. Then the third byte of `b` says how far indoors a cell lies (room-indoors). */
+  shell?: Float32Array
   /** Triangles of what blocks light, nine numbers each, metres in the grid's own axes. */
   solids: Float32Array
   /** Lamps as points: x, y, z, share of one lamp's light. Below 0 the point only glows: a long lamp seen in a floor is a line. */
@@ -166,6 +170,12 @@ export function bakeRoomLight(input: RoomLightInput): RoomLight {
     b[i * 4 + 2] = Math.min(255, Math.round(255 * Math.min(1, glow[i])))
     for (let q = 0; q < 4; q++) a[i * 4 + q] = byte(sum[q][i])
     b[i * 4] = byte(sum[4][i]); b[i * 4 + 1] = byte(sum[5][i]); b[i * 4 + 3] = solid[i] ? 0 : 255
+  }
+  if (input.shell) {
+    const shell = new Uint8Array(n)
+    markSolids(input.shell, min, cells, cellM, shell)
+    const inside = markIndoors(solid, shell, cells, cellM)
+    for (let i = 0; i < n; i++) b[i * 4 + 2] = inside[i]
   }
   return { a, b, scale: top, ms: performance.now() - t0 }
 }

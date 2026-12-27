@@ -1,0 +1,63 @@
+{
+  "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+  "format": "ifc-viewer-scene",
+  "v": 1,
+  "meta": {
+    "title": "Barcelona · Eixample — a house between party walls, cut through its stair (demo)",
+    "description": "A demo IFC 4.3 model of a house of the Eixample: shop, street door and hall, one stair with a lift, light wells, four homes a floor, roof terrace and storage rooms in the basement. It is invented; its plot is one that OpenStreetMap has between two neighbours.",
+    "license": "CC BY 4.0 (this scene document). Plot outlines © OpenStreetMap contributors (ODbL).",
+    "tags": [
+      "barcelona",
+      "housing",
+      "stairs",
+      "section",
+      "IFC 4.3",
+      "demo"
+    ],
+    "place": {
+      "name": "Eixample, Barcelona",
+      "lat": 41.37759,
+      "lon": 2.15136
+    },
+    "createdAt": "2026-12-27T00:00:00Z",
+    "notes": [
+      "The building is invented. It stands on the outline of a real block, taken from OpenStreetMap, and does not show that block.",
+      "Sizes of the stair, the hall and the light wells are usual ones, not measurements."
+    ]
+  },
+  "models": [
+    {
+      "url": "/models/housing/eixample-house-party-walls.ifc",
+      "name": "eixample-house-party-walls.ifc"
+    }
+  ],
+  "view": {
+    "map": "terrain,buildings",
+    "finish": "file",
+    "solar": "2026-06-13T17:00",
+    "section": {
+      "point": [
+        0,
+        0,
+        -11.2
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "camera": {
+      "position": [
+        1,
+        12,
+        17
+      ],
+      "target": [
+        6.2,
+        10.3,
+        -11
+      ]
+    }
+  }
+}

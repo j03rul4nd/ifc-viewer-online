@@ -25,13 +25,25 @@ const DEEP_M = 6
 
 export interface InteriorModel { object: THREE.Object3D; box: THREE.Box3; /** Where its lamps are read from. */ source?: RoomSource }
 type Lambert = THREE.MeshLambertMaterial
-interface Uniforms { uInterior: { value: number }; uRoomA: { value: THREE.Texture | null }; uRoomB: { value: THREE.Texture | null }; uRoomGrid: { value: THREE.Matrix4 }; uRoomCells: { value: THREE.Vector4 }; uRoomTint: { value: THREE.Vector4 }; uRoomSet: { value: THREE.Vector4 } }
+interface Uniforms { uRoomHouse: { value: number }; uInterior: { value: number }; uRoomA: { value: THREE.Texture | null }; uRoomB: { value: THREE.Texture | null }; uRoomGrid: { value: THREE.Matrix4 }; uRoomCells: { value: THREE.Vector4 }; uRoomTint: { value: THREE.Vector4 }; uRoomSet: { value: THREE.Vector4 } }
 type Lit = Lambert['onBeforeCompile'] & { interior?: Uniforms }
 
 export function isInterior(box: THREE.Box3, groundAt: (x: number, z: number) => number | null): boolean {
   const g = groundAt((box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2)
   if (g === null || !Number.isFinite(g)) return false
   return g - box.min.y >= DEEP_M && (g - box.min.y) / Math.max(box.max.y - box.min.y, 1e-3) >= 0.6
+}
+
+/** Tall enough for a stair in it: a house, whose stairs and corridors its lamps light. A shed or a garden is lit by the day. */
+const HOUSE_M = 6
+export function houseOf(models: ReadonlyArray<InteriorModel>, groundAt: (x: number, z: number) => number | null): InteriorModel | null {
+  let best: InteriorModel | null = null, most = 0
+  for (const m of models) {
+    if (!m.source || isInterior(m.box, groundAt)) continue
+    const g = groundAt((m.box.min.x + m.box.max.x) / 2, (m.box.min.z + m.box.max.z) / 2), up = g === null ? 0 : m.box.max.y - g
+    if (up >= HOUSE_M && up > most) { best = m; most = up }
+  }
+  return best
 }
 
 const materialsOf = (root: THREE.Object3D, use: (m: Lambert) => void): void => root.traverse((o) => {
@@ -84,22 +96,41 @@ export function createInteriorLight(small = false): InteriorLight {
   interface Room { u: Uniforms; volume: RoomVolume | null; glows: Map<string, { value: number }>; at: THREE.Matrix4 }
   const rooms = new Map<THREE.Object3D, Room>()
   const uniforms = (): Uniforms => ({
-    uInterior: even, uRoomA: { value: null }, uRoomB: { value: null }, uRoomGrid: { value: new THREE.Matrix4() }, uRoomCells: { value: new THREE.Vector4(1, 1, 1, 1) },
+    uRoomHouse: { value: 0 }, uInterior: even, uRoomA: { value: null }, uRoomB: { value: null }, uRoomGrid: { value: new THREE.Matrix4() }, uRoomCells: { value: new THREE.Vector4(1, 1, 1, 1) },
     uRoomTint: { value: new THREE.Vector4(1, 1, 1, 1) }, uRoomSet: { value: new THREE.Vector4(1, 0, 1, 0) },
   })
   const bare = uniforms(), tint = new THREE.Color(), back = new THREE.Matrix4()
   const say = (n: number): void => { if (n !== said) { said = n; told?.(n) } }
   const drop = (o: THREE.Object3D): void => { rooms.get(o)?.volume?.dispose(); rooms.delete(o) }
 
-  const start = (m: InteriorModel): Room => {
+  const start = (m: InteriorModel, house = false): Room => {
     const r: Room = { u: uniforms(), volume: null, glows: new Map(), at: m.object.matrixWorld.clone() }
     rooms.set(m.object, r)
     const stop = (): boolean => gone || rooms.get(m.object) !== r
-    void import('./room-light').then((k) => k.makeRoomVolume(m.source!, r.at, small, stop)).then((v) => {
+    void import('./room-light').then((k) => k.makeRoomVolume(m.source!, r.at, small, stop, house)).then((v) => {
       if (stop()) v?.dispose()
       else if (v) { r.volume = v; r.u.uRoomA.value = v.a; r.u.uRoomB.value = v.b; r.u.uRoomCells.value.set(v.cells.x, v.cells.y, v.cells.z, v.cellM) }
-    }).catch(() => { /* the even light stays */ })
+    }).catch((e) => { if (import.meta.env?.DEV) console.error('room light', e) /* the even light stays */ })
     return r
+  }
+
+  const place = (r: Room, v: RoomVolume, m: InteriorModel, street: number): void => {
+    lampTint(setting.kelvin, tint)
+    r.u.uRoomTint.value.set(tint.r, tint.g, tint.b, setting.level)
+    r.u.uRoomSet.value.set(v.floor, street, setting.on ? 1 : 0.05, night)
+    r.u.uRoomGrid.value.copy(v.toGrid).multiply(v.madeAt).multiply(back.copy(m.object.matrixWorld).invert())
+  }
+  /** Its volume says itself what is indoors, so the materials it shares with the garden beside it change nothing there. */
+  const lightHouse = (m: InteriorModel): void => {
+    const r = rooms.get(m.object) ?? start(m, true), v = r.volume
+    if (!v) return
+    place(r, v, m, setting.on ? 1e6 : -1e6)
+    r.u.uRoomHouse.value = 1
+    materialsOf(m.object, (x) => {
+      const k = colourKey(x.color), had = r.glows.get(k) ?? { value: v.glow.get(k) ?? 0 }
+      r.glows.set(k, had)
+      light(x, r.u, had)
+    })
   }
 
   return {
@@ -108,7 +139,9 @@ export function createInteriorLight(small = false): InteriorLight {
       even.value = (INTERIOR_DAY + (INTERIOR_NIGHT - INTERIOR_DAY) * night) * (setting.on ? setting.level : 0.12)
       const deep = models.filter((m) => isInterior(m.box, groundAt))
       for (const o of [...rooms.keys()]) if (!models.some((m) => m.object === o)) drop(o)
-      if (deep.length === 0) { say(0); return }
+      // One house, the tallest: its volume is as large as a station's. A phone goes without.
+      const house = small ? null : houseOf(models, groundAt)
+      if (deep.length === 0) { say(0); if (house) lightHouse(house); return }
       // Models share materials of one colour: what stands on the street keeps its own.
       const above = new Set<THREE.Material>()
       for (const m of models) if (!deep.includes(m)) materialsOf(m.object, (x) => above.add(x))
@@ -117,11 +150,7 @@ export function createInteriorLight(small = false): InteriorLight {
         const r = m.source ? rooms.get(m.object) ?? start(m) : null, v = r?.volume ?? null
         if (r && v) {
           lamps += v.lamps
-          lampTint(setting.kelvin, tint)
-          r.u.uRoomTint.value.set(tint.r, tint.g, tint.b, setting.level)
-          const g = groundAt((m.box.min.x + m.box.max.x) / 2, (m.box.min.z + m.box.max.z) / 2) ?? 0
-          r.u.uRoomSet.value.set(v.floor, g, setting.on ? 1 : 0.05, night)
-          r.u.uRoomGrid.value.copy(v.toGrid).multiply(v.madeAt).multiply(back.copy(m.object.matrixWorld).invert())
+          place(r, v, m, groundAt((m.box.min.x + m.box.max.x) / 2, (m.box.min.z + m.box.max.z) / 2) ?? 0)
         }
         materialsOf(m.object, (x) => {
           if (above.has(x)) return
@@ -132,6 +161,7 @@ export function createInteriorLight(small = false): InteriorLight {
         })
       }
       say(lamps)
+      if (house) lightHouse(house)
     },
     set(s) { setting = s },
     onLamps(cb) { told = cb; if (cb && said >= 0) cb(said) },

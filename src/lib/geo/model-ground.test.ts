@@ -118,6 +118,13 @@ describe('how a model meets the street', () => {
     expect(has(g, 10, 5)).toBeNull()
     expect(insideRing((([x, , z]) => ({ x, y: z }))(at(10, 0, 5)), g.above[0])).toBe(true)
   })
+  it('has the outline of a garden in terraces, though little of it is level with the street', () => {
+    // The street falls three metres along the plot; the garden does it in two steps.
+    const g = look([['IFCSLAB', box(0, 0, 30, 20, -1.3, -0.5)], ['IFCSLAB', box(30, 0, 60, 20, -2.8, -2)]], (x, z) => -3 * ((x * Math.cos(TURN) + z * Math.sin(TURN)) / 60))
+    const inOwn = (x: number, z: number): boolean => { const [X, , Z] = at(x, 0, z); return g.own!.some((r) => insideRing({ x: X, y: Z }, r)) }
+    for (const x of [18, 28, 45, 58]) expect(inOwn(x, 10), `${x}`).toBe(true)
+    expect(inOwn(70, 10)).toBe(false)
+  })
   it('opens for a ramp and says so', () => {
     const g = look([['IFCSLAB', box(-20, -6, 20, 6, -4, -3.4)], ...roof(-0.6), ['IFCRAMP', box(10.2, 1.2, 18.8, 3.8, -3.7, -3.4, 0, -0.3)]])
     expect(has(g, 15, 2.5)).toBe('ramp')

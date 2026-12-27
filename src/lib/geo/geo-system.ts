@@ -681,6 +681,8 @@ export interface GeoSystemAPI {
   setMovingTrains(on: boolean): Promise<TrainLayer | null>
   /** The light inside a model under the ground (interior-light): what the visitor chose, and whether there are lamps to light. */
   setInterior(s: InteriorSetting): void
+  /** The light worked out so far, for tests and pictures. */
+  interiorRooms(): ReturnType<ReturnType<typeof createInteriorLight>['rooms']>
   onInteriorLamps(cb: ((lamps: number) => void) | null): void
   /** Rails whose height a scene gives, top of the rail in scene Y; the map's typical depth is not used there. */
   setSceneRails(rails: ReadonlyArray<SceneRails>): void
@@ -2616,6 +2618,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     setInterior(s) { interiorLight.set(s); interiorFrames = SUBSURFACE_SWEEP_FRAMES },
+    interiorRooms: () => interiorLight.rooms(),
     onInteriorLamps(cb) { interiorLight.onLamps(cb) },
 
     setSceneRails(rails) {

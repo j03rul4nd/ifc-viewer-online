@@ -35,6 +35,8 @@ export interface ModelGround {
   /** Outlines of what stands over the ground, and of what lies under it. */
   above: Pt[][]
   below: Pt[][]
+  /** Outlines of all that is its own at the street or over it: a garden in terraces is seldom level with the map. */
+  own?: Pt[][]
   /** Highest and lowest point against the ground under them, metres. */
   topM: number
   bottomM: number
@@ -449,6 +451,7 @@ export class ModelGroundRaster {
       rings, mouths: ways.map(({ x, y }) => ({ x, y })),
       above: this.trace(standing).filter((r) => area(r.outer) > 0.5).map((r) => r.outer),
       below: this.trace(buried).filter((r) => area(r.outer) > 0.5).map((r) => r.outer),
+      own: this.trace((k) => standing(k) || (has(k) && !!(flag[k] & F_UP) && depth(k) >= -LEVEL_M)).filter((r) => area(r.outer) > 20).map((r) => r.outer),
       topM: this.topM, bottomM: this.bottomM, minY: this.minY,
       box: ([[u0, v0], [u1, v0], [u1, v1], [u0, v1]] as const).map(([a, b]) => this.world(this.u0 + a * cell, this.v0 + b * cell)),
       peakAt: (x, z) => { const k = this.cellAt(x, z); return k >= 0 && this.peak[k] > -Infinity ? this.peak[k] : null },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { createInteriorLight, INTERIOR_DAY, INTERIOR_NIGHT } from './interior-light'
+import { createInteriorLight, houseOf, INTERIOR_DAY, INTERIOR_NIGHT } from './interior-light'
 
 const model = (material: THREE.Material, minY: number, maxY: number) => {
   const object = new THREE.Group()
@@ -34,6 +34,14 @@ describe('interior light', () => {
     createInteriorLight().sweep([station, model(shared, -8, 40)], street, 1)
     expect(lit(shared)).toBeUndefined()
     expect(lit(only)).toBeCloseTo(INTERIOR_NIGHT)
+  })
+
+  it('takes the tallest house for its lamps, and neither a garden, a station nor a file that cannot be read', () => {
+    const m = new THREE.MeshLambertMaterial(), source = {} as never
+    const block = { ...model(m, -3, 19), source }, garden = { ...model(m, -2, 4), source }, station = { ...model(m, -18, 4), source }
+    expect(houseOf([garden, block, station], street)).toBe(block)
+    expect(houseOf([garden, station, model(m, 0, 40)], street)).toBeNull()
+    expect(houseOf([block], () => null)).toBeNull()
   })
 
   it('does nothing where the map has no ground', () => {
