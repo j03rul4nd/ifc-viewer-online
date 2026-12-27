@@ -548,6 +548,19 @@ export function storeysFor(heightM: number, storeyHeightM = 3.2): number {
 
 // ── Greenery tone ──────────────────────────────────────────────────────────────
 
+/** What the ground of a private garden is, when this viewer laid it out (garden-plots). */
+export type GardenGround = 'watered' | 'lawn' | 'dry' | 'planted' | 'mulch'
+export const GARDEN_TAG = '_garden'
+
+/** Next door waters, across the street nobody does: from the air an estate is a patchwork. */
+const GARDEN_GROUND: Record<GardenGround, { tone: readonly [number, number, number]; roughness: number }> = {
+  watered: { tone: [0.088, 0.178, 0.050], roughness: 0.14 },
+  lawn: { tone: [0.122, 0.180, 0.060], roughness: 0.24 },
+  dry: { tone: [0.232, 0.212, 0.104], roughness: 0.5 },
+  planted: { tone: [0.108, 0.142, 0.062], roughness: 0.85 },
+  mulch: { tone: [0.128, 0.096, 0.066], roughness: 0.7 },
+}
+
 /**
  * Greenery differs by what it is: a forest is much darker than a lawn, and a
  * cemetery or pitch is somewhere between. Painting them all one green throws
@@ -555,6 +568,8 @@ export function storeysFor(heightM: number, storeyHeightM = 3.2): number {
  */
 export function greenTone(tags: Record<string, string> | undefined): [number, number, number] {
   const t = tags ?? {}
+  const own = GARDEN_GROUND[t[GARDEN_TAG] as GardenGround]
+  if (own) return [own.tone[0], own.tone[1], own.tone[2]]
   const landuse = (t['landuse'] ?? '').toLowerCase()
   const natural = (t['natural'] ?? '').toLowerCase()
   const leisure = (t['leisure'] ?? '').toLowerCase()
@@ -577,6 +592,8 @@ export function greenTone(tags: Record<string, string> | undefined): [number, nu
  */
 export function greenRoughness(tags: Record<string, string> | undefined): number {
   const t = tags ?? {}
+  const own = GARDEN_GROUND[t[GARDEN_TAG] as GardenGround]
+  if (own) return own.roughness
   const landuse = (t['landuse'] ?? '').toLowerCase()
   const natural = (t['natural'] ?? '').toLowerCase()
   const leisure = (t['leisure'] ?? '').toLowerCase()

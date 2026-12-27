@@ -78,7 +78,7 @@ export function houseVolumes(b: HouseRecord): HouseVolume[] | null {
     u.AddPaths(one, PolyType.ptSubject, true); u.Execute(ClipType.ctUnion, joined, PolyFillType.pftNonZero, PolyFillType.pftNonZero)
     const holes = joined.filter((p) => !Clipper.Orientation(p) && size(p) > 2)
     for (const p of joined) {
-      const ring = Clipper.CleanPolygon(p, 0.12 * S)
+      const ring = Clipper.CleanPolygons([p], 0.12 * S)[0] ?? []
       if (!Clipper.Orientation(p) || ring.length < 3 || size(ring) < 3) continue
       out.push({ ring: back(ring), holes: holes.filter((h) => Clipper.PointInPolygon(h[0], p) !== 0).map(back), floors: n, role: 'low' })
     }
