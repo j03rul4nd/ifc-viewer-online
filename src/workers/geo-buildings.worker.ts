@@ -31,7 +31,7 @@ import {
 } from '../lib/geo/provenance'
 import { catastroCovers, catastroSource, catastroTiles, dedupeById, type CatastroBuilding } from '../lib/geo/catastro-buildings'
 import { estateTiles, fetchCatastroPlots, fetchCatastroWithOutcome, ringTiles, type CatastroFetchResult, type CatastroPlots, type CatastroStatus } from '../lib/geo/catastro-source'
-import { gardenPlots } from '../lib/geo/garden-plots'
+import { gardenPlots, type PlotElement } from '../lib/geo/garden-plots'
 import { applyFusionProvenance, fuseCatastro, type PseudoWay } from '../lib/geo/catastro-fusion'
 import { diffBuildingFeatures, LATE_KINDS, PLOT_KINDS, type CatastroUpdate } from '../lib/geo/catastro-late'
 import { buildingRings, fetchGsiBuildings, gsiElements, newGsiBuildings, type GsiBuilding } from '../lib/geo/gsi-buildings'
@@ -322,7 +322,7 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
     const table = createProvenanceTable()
     const overtureBase = ovt.ways
 
-    const assemble = (cat: CatastroBuilding[], gardens: PseudoWay[] = []): {
+    const assemble = (cat: CatastroBuilding[], gardens: PlotElement[] = []): {
       features: OsmFeature[]; extra: PseudoWay[]; stats?: { added: number; fused: number }
     } => {
       let extra: PseudoWay[] = overtureBase
@@ -448,7 +448,7 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
     // the houses round those, and at last their plots.
     const cadastre = { cacheOnly: fid.offline }
     const plots = await fetchCatastroPlots(plotTiles, { ...cadastre, deadline: Date.now() + PLOTS_BUDGET_MS })
-    const laid = (p: CatastroPlots, cat: CatastroBuilding[]): PseudoWay[] => gardenPlots({ ...p, elements: elements ?? [], buildings: cat })
+    const laid = (p: CatastroPlots, cat: CatastroBuilding[]): PlotElement[] => gardenPlots({ ...p, elements: elements ?? [], buildings: cat, centre: { lat: req.lat, lon: req.lon } })
     const near = laid(plots, houses)
     update(near.length > 0 ? assemble(houses, near) : second, further.length > 0, PLOT_KINDS)
     if (further.length === 0) return

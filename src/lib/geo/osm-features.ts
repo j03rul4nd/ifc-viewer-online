@@ -2065,6 +2065,8 @@ export function provenanceOfTags(
 ): FeatureProvenance {
   const tags = t ?? {}
   const feed = tags[DATA_SOURCE_TAG]
+  // Nobody recorded it: a garden wall the viewer stood between two real plots (garden-plots).
+  if (feed === 'viewer') return { s: table.indexOf(viewerSource(retrievedAt)), cls: 'visual-only' }
   const s = feed === 'overture'
     ? table.indexOf(overtureSource(tags[OVERTURE_RELEASE_TAG], retrievedAt))
     : feed === 'catastro'
@@ -2473,7 +2475,8 @@ export function parseOsmFeatures(
       }
       out.push({
         id: `n${el.id}`, kind, point: { lat: el.lat!, lon: el.lon! },
-        height: treeHeight(el.tags), style, label: treeTaxon(el.tags),
+        // The species of a tree the viewer planted is nobody's.
+        height: treeHeight(el.tags), style, label: el.tags?.[DATA_SOURCE_TAG] === 'viewer' ? undefined : treeTaxon(el.tags),
       })
       continue
     }
@@ -2748,6 +2751,8 @@ export function parseOsmFeatures(
   stampDerived(yards.mapped, 0, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
   standing.push(...yards.mapped, ...yards.typical)
   const gates = markGates(standing, elements)
+  // The gate of a garden the viewer laid is as much the viewer's as its wall.
+  stampDerived(gates.filter((f) => f.id.includes('#est')), 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
   stampDerived(gates, 0, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
   standing.push(...gates)
   const gardens = communityGardens(standing, {
