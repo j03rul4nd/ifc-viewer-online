@@ -72,6 +72,15 @@ describe('a railway under street bridges', () => {
     expect(railCuttings([rail(-400, 400), ...heldBridge(0)], valley)).toBeNull()
   })
 
+  it('leaves a yard to the elevation: that is wide enough to show there', () => {
+    const at = (y: number, x0 = -400, x1 = 400): CutWay => ({ ...rail(0, 0), points: [{ x: x0, y }, { x: x1, y }] })
+    const over = [street([[0, -10], [0, 30]], 'bridge'), street([[0, 30], [0, 40]]), street([[0, -10], [0, -20]]), street([[-60, 40], [0, 40], [60, 40]]), street([[-60, -20], [0, -20], [60, -20]])]
+    expect(railCuttings([at(0), at(4.5), ...over], flat)).not.toBeNull()
+    expect(railCuttings([at(0), at(4.5), at(9), at(13.5), at(18), ...over], flat)).toBeNull()
+    // Nor down into one from the line that leads to it.
+    expect(railCuttings([at(0), at(4.5, 60), at(9, 60), at(13.5, 60), ...over], flat)).toBeNull()
+  })
+
   it('stays up under a viaduct, whose shade is mapped as a tunnel', () => {
     const line = [rail(-400, -12), rail(-12, 12, 'tunnel'), rail(12, 400)]
     expect(railCuttings([...line, street([[0, -80], [0, 80]], 'bridge')], flat)).toBeNull()

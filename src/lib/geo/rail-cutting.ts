@@ -57,6 +57,8 @@ const WORTH_M = 1.5
 const STEP_M = 5
 /** Tracks this near each other share one floor: there is no room for a bank between them, metres. */
 const SIDE_M = 9
+/** More tracks than this abreast lie in a cutting as wide as the elevation's grid: it shows there, if it is one. */
+const ABREAST = 3, ABREAST_M = 16
 /** Looked at so far inside a mouth for the street it goes under; a hill higher than this is a hill. */
 const INSIDE_M = 25, HILL_WITHIN_M = 150, HILL_RISE_M = 18, HILL_BORE_M = 120
 
@@ -199,7 +201,7 @@ export function railCuttings(ways: ReadonlyArray<CutWay>, groundM: (x: number, y
   }
   for (const w of ways) {
     if (w.kind !== 'rail' || w.structure !== 'tunnel' || w.points.length < 2) continue
-    if (along(w.points).at(-1)!.s < HILL_BORE_M && underDecks(w)) continue
+    if (w.points.reduce((s, p, i) => (i ? s + hyp(p.x - w.points[i - 1].x, p.y - w.points[i - 1].y) : 0), 0) < HILL_BORE_M && underDecks(w)) continue
     for (const bore of [along(w.points), along([...w.points].reverse())]) {
       const total = bore[bore.length - 1].s
       for (const e of ends.get(key(bore[0])) ?? []) {
@@ -240,6 +242,27 @@ export function railCuttings(ways: ReadonlyArray<CutWay>, groundM: (x: number, y
     return best
   }
 
+  const spots = new Map<string, Array<{ r: number; i: number }>>()
+  const spot = (x: number, y: number): string => `${Math.floor(x / SIDE_M)}:${Math.floor(y / SIDE_M)}`
+  const level = line.map((l) => l.map((p) => groundM(p.x, p.y)))
+  line.forEach((l, r) => l.forEach((p, i) => { const k = spot(p.x, p.y), at = spots.get(k); if (at) at.push({ r, i }); else spots.set(k, [{ r, i }]) }))
+  /** Is this one track of a yard or a station's throat? */
+  const wide = line.map((l) => new Int8Array(l.length))
+  const inYard = (r: number, i: number): boolean => {
+    if (wide[r][i]) return wide[r][i] > 0
+    const l = line[r], p = l[i], a = l[Math.max(0, i - 1)], b = l[Math.min(l.length - 1, i + 1)], len = hyp(b.x - a.x, b.y - a.y) || 1, ux = (b.x - a.x) / len, uy = (b.y - a.y) / len
+    const cx = Math.floor(p.x / SIDE_M), cy = Math.floor(p.y / SIDE_M), off: number[] = []
+    for (let x = cx - 2; x <= cx + 2; x++) for (let y = cy - 2; y <= cy + 2; y++) for (const q of spots.get(`${x}:${y}`) ?? []) {
+      const o = line[q.r][q.i], dx = o.x - p.x, dy = o.y - p.y, side = dy * ux - dx * uy
+      if (Math.abs(dx * ux + dy * uy) <= STEP_M && Math.abs(side) <= ABREAST_M) off.push(side)
+    }
+    off.sort((m, n) => m - n)
+    let tracks = 0, last = -Infinity
+    for (const d of off) if (d - last > 2.5) { tracks++; last = d }
+    wide[r][i] = tracks > ABREAST ? 1 : -1
+    return tracks > ABREAST
+  }
+
   // ── How it comes up again ──────────────────────────────────────────────────
   for (const s of seeds) {
     let z = s.z, rise = RISE
@@ -265,6 +288,13 @@ export function railCuttings(ways: ReadonlyArray<CutWay>, groundM: (x: number, y
       return true
     })
     if (tight > deep * CROWDED) continue
+    let yard = false
+    walk(s.r, s.i, 0, 420, (r, i, d) => {
+      if (yard || (d > 0 && crossing[r][i])) return false
+      yard = level[r][i] - z - rise * d > 0.5 && inYard(r, i)
+      return !yard
+    })
+    if (yard) continue
     walk(s.r, s.i, 0, 420, (r, i, d) => {
       const level = z + rise * d
       if (d > 0 && crossing[r][i]) return false
@@ -276,14 +306,8 @@ export function railCuttings(ways: ReadonlyArray<CutWay>, groundM: (x: number, y
   // ── Side by side ───────────────────────────────────────────────────────────
   // The tracks of a yard lie on one floor. Each dug by itself, one went down and the next did not,
   // and the bank between them came up through the ballast of both.
-  const spots = new Map<string, Array<{ r: number; i: number }>>(), todo: Array<{ r: number; i: number }> = []
-  const spot = (x: number, y: number): string => `${Math.floor(x / SIDE_M)}:${Math.floor(y / SIDE_M)}`
-  const level = line.map((l) => l.map((p) => groundM(p.x, p.y)))
-  line.forEach((l, r) => l.forEach((p, i) => {
-    const k = spot(p.x, p.y), at = spots.get(k)
-    if (at) at.push({ r, i }); else spots.set(k, [{ r, i }])
-    if (bed[r][i] < level[r][i]) todo.push({ r, i })
-  }))
+  const todo: Array<{ r: number; i: number }> = []
+  line.forEach((l, r) => l.forEach((_, i) => { if (bed[r][i] < level[r][i]) todo.push({ r, i }) }))
   const lower = (r: number, i: number, z: number): void => {
     if (crossing[r][i] || z > bed[r][i] - 0.02 || z > level[r][i] - 0.05) return
     bed[r][i] = z
