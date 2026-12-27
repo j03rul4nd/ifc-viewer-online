@@ -95,7 +95,7 @@ export function gardenPlots(input: GardenPlotInput): PlotElement[] {
   const ringOf = (r: ReadonlyArray<LatLonPoint>): P[] => ccw(open(clean(r)).map(m))
 
   // ── What the map has ──
-  const streets: Array<{ line: P[]; halfM: number }> = [], roofs: P[][] = [], mappedPools: P[][] = [], greens: P[][] = [], fences: P[][] = [], trees: P[] = []
+  const streets: Array<{ line: P[]; halfM: number }> = [], roofs: P[][] = [], mappedPools: P[][] = [], greens: P[][] = [], commons: P[][] = [], fences: P[][] = [], trees: P[] = []
   for (const raw of input.elements) {
     const e = raw as Raw, t = e?.tags
     if (!t) continue
@@ -107,6 +107,8 @@ export function gardenPlots(input: GardenPlotInput): PlotElement[] {
     }
     const rings = e.type === 'relation' ? (e.members ?? []).filter((q) => q.role === 'outer').map((q) => clean(q.geometry)) : [g]
     for (const q of rings) if (q.length > 3) {
+      // What everybody walks in is nobody's garden, whoever owns the land.
+      if (/^(park|playground|pitch|nature_reserve|golf_course)$/.test(t['leisure'] ?? '') || /^(cemetery|recreation_ground)$/.test(t['landuse'] ?? '')) commons.push(ringOf(q))
       if (t['building'] && t['building'] !== 'no') roofs.push(ringOf(q))
       else if (t['leisure'] === 'swimming_pool') mappedPools.push(ringOf(q))
       else if (/^(park|garden|playground|pitch|nature_reserve|golf_course)$/.test(t['leisure'] ?? '') || /^(cemetery|orchard|vineyard|farmland|recreation_ground|forest|grass|allotments)$/.test(t['landuse'] ?? '') || /^(wood|scrub|grassland|heath|water|wetland)$/.test(t['natural'] ?? '') || t['amenity'] === 'parking') greens.push(ringOf(q))
@@ -142,6 +144,7 @@ export function gardenPlots(input: GardenPlotInput): PlotElement[] {
     if (r.length < 3) continue
     const area = Math.abs(areaOf(r)), plot: Plot = { id: q.id, r, area, built: [], kind: 'other', c: midOf(r) }
     plots.push(plot)
+    if (commons.some((g) => inside(plot.c, g))) continue
     if (area < PLOT_MIN_M2 || area > PLOT_MAX_M2 || (q.areaM2 ?? area) > PLOT_MAX_M2) continue
     const own = roofGrid.near(r).filter((i) => { const c = midOf(allRoofs[i]); return inside(c, r) || allRoofs[i].filter((p) => inside(p, r)).length > allRoofs[i].length / 2 })
     // The strip a street or a lane keeps is long and thin; nobody builds on it.

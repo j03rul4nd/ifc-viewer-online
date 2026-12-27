@@ -74,7 +74,7 @@ import type { LaneForm } from './lane-houses'
 import { stoneStyle, type StoneStyle } from './stone-front'
 import { housingPieces, markHousing, type HousingStyle } from './housing-estates'
 import { communityGardens } from './community-garden'
-import { markVillas, type VillaStyle } from './villas'
+import { markVillas, VILLA_TAG, type VillaStyle } from './villas'
 import { markGates, type GateGap, type GateStyle } from './gates'
 import { markYards, type YardStyle } from './housing-yards'
 import { readNames, readOperators, type NameBook, type Operators } from './underworld/names'
@@ -2119,11 +2119,15 @@ function safeAreaM2(
  * back to a constant would teach it that constant.
  */
 function collectHeightSamples(elements: ReadonlyArray<unknown>): HeightSample[] {
-  const out: HeightSample[] = []
+  const out: HeightSample[] = [], counted = new Set<string>()
   for (const raw of elements) {
     const el = raw as OverpassEl
     if (!el || typeof el !== 'object' || !el.tags || !el.geometry) continue
     const t = el.tags
+    // A house in volumes is one building, as tall as the house: its garage and its stair
+    // counted too, and what nobody measured in an estate came out one storey high.
+    const [of, role] = t[VILLA_TAG]?.split('|') ?? []
+    if (of !== undefined) { if (role !== 'main' || counted.has(of)) continue; counted.add(of) }
     const type = t['building'] ?? t['building:part']
     if (!type) continue
 
