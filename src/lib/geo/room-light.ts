@@ -13,6 +13,8 @@ import type { RoomLightReply } from '../../workers/room-light.worker'
 const BLOCKS = /^IFC(WALL|WALLSTANDARDCASE|SLAB|ROOF|COLUMN|BEAM|STAIRFLIGHT|COVERING|PLATE|DOOR|VEHICLE|FURNITURE|ELECTRICAPPLIANCE)$/i
 /** What lets light through and keeps the open air out. */
 const SHELL = /^IFC(WINDOW|CURTAINWALL|DOOR)$/i
+/** What is a floor whichever way its faces are cut up by colour. */
+const FLOORS = /^IFC(SLAB|ROOF)$/i
 const LAMPS = /^IFCLIGHTFIXTURE$/i
 /** What is lit from inside, and how strongly it glows beside a lamp. */
 const GLOWS: Array<[RegExp, number]> = [[LAMPS, 1], [/^IFCAUDIOVISUALAPPLIANCE$/i, 0.95], [/^IFCSIGN$/i, 0.5], [/^IFCELECTRICAPPLIANCE$/i, 0.6]]
@@ -78,19 +80,19 @@ export async function makeRoomVolume(model: RoomSource, matrixWorld: THREE.Matri
     const fine = Math.ceil(Math.max(long.x, long.z) / 0.3)
     for (let i = 0; i < fine; i++) { const k = (i + 0.5) / fine; lamps.push(along ? b.min.x + long.x * k : (b.min.x + b.max.x) / 2, b.min.y - 0.02, along ? (b.min.z + b.max.z) / 2 : b.min.z + long.z * k, -1) }
   }
-  room.min.x -= 5; room.min.z -= 5; room.max.x += 5; room.max.z += 5; room.min.y -= 6; room.max.y += 1.2
+  room.min.x -= 5; room.min.z -= 5; room.max.x += 5; room.max.z += 5; room.min.y -= house ? 3.6 : 6; room.max.y += house ? 3.6 : 1.2 // the head of a stair and of a lift stands over the last lamp
   const size = room.getSize(new THREE.Vector3())
   const cellM = Math.max(0.36, Math.cbrt((size.x * size.y * size.z) / (small ? CELLS_SMALL : CELLS_MAX)))
   const cells: [number, number, number] = [Math.ceil(size.x / cellM), Math.ceil(size.y / cellM), Math.ceil(size.z / cellM)]
 
   const tri: number[] = [], shell: number[] = []
   const pt = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]
-  const gather = async (which: RegExp, tri: number[]): Promise<void> => eachPart(model, Object.entries(byClass).filter(([c]) => which.test(c)).flatMap(([, x]) => x), (p, ix, m) => {
+  const gather = async (which: RegExp, tri: number[], flat = false): Promise<void> => eachPart(model, Object.entries(byClass).filter(([c]) => which.test(c)).flatMap(([, x]) => x), (p, ix, m) => {
     world.multiplyMatrices(matrixWorld, m).premultiply(turn)
     // What lies flat on a slab, tiles and paving, stops nothing the slab does not.
     let lo = Infinity, hi = -Infinity
     for (let i = 0; i < p.length; i += 3) { const y = v.set(p[i], p[i + 1], p[i + 2]).applyMatrix4(world).y; if (y < lo) lo = y; if (y > hi) hi = y }
-    if (hi - lo < 0.03) return
+    if (hi - lo < 0.03 !== flat) return
     const n = ix?.length ? ix.length : p.length / 3
     for (let i = 0; i < n; i += 3) {
       for (let k = 0; k < 3; k++) { const j = (ix?.length ? ix[i + k] : i + k) * 3; pt[k].set(p[j], p[j + 1], p[j + 2]).applyMatrix4(world) }
@@ -102,6 +104,8 @@ export async function makeRoomVolume(model: RoomSource, matrixWorld: THREE.Matri
   await gather(BLOCKS, tri)
   // A door shuts as a wall does, and says besides where the open air ends.
   if (house) await gather(SHELL, shell)
+  // A slab with one colour above and another below comes as faces that lie flat: without them the storeys are one shaft.
+  if (house) await gather(FLOORS, tri, true)
   if (stop()) return null
 
   // Colours that only lit things wear.

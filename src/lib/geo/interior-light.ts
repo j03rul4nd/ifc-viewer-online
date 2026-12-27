@@ -110,7 +110,7 @@ export function createInteriorLight(small = false): InteriorLight {
     void import('./room-light').then((k) => k.makeRoomVolume(m.source!, r.at, small, stop, house)).then((v) => {
       if (stop()) v?.dispose()
       else if (v) { r.volume = v; r.u.uRoomA.value = v.a; r.u.uRoomB.value = v.b; r.u.uRoomCells.value.set(v.cells.x, v.cells.y, v.cells.z, v.cellM) }
-    }).catch(() => { /* the even light stays */ })
+    }).catch((e) => { if (import.meta.env?.DEV) console.error('room light', e) /* the even light stays */ })
     return r
   }
 

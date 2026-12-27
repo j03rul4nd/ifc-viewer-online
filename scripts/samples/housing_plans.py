@@ -374,7 +374,7 @@ def roof_long(h, l, W, D, cores, CB, stair_y, ztop):
     for x in (10.0, 64.0): h.put('IfcFurniture', 'Clothes lines', l, f'lines/{int(x)}', lambda: H.clothes_lines(4.6, 1.8, int(x)), x=x, y=11.7, ptype='NOTDEFINED')
 
 
-GROUND = {'corridor': 689.45, 'core': 23.34, 'gallery': 8.0}
+GROUND = {'corridor': 689.45, 'core': 23.34, 'gallery': 3.85}
 
 
 
@@ -549,6 +549,7 @@ def core():
     h.lift(lv, ['0'] + [str(i) for i in range(1, UP + 1)], 7.14, 11.15, -PI / 2, -1.2, ztop + 1.3, 2, w=.8)
     hb = HB - .28; k = Kit().box('concrete', .02, .02, -.3, W - .02, .3, hb, 'bt').box('concrete', .02, D - .3, -.3, W - .02, D - .02, hb, 'bt').box('concrete', .02, .3, -.3, .3, D - .3, hb, 'btns').box('concrete', W - .3, .3, -.3, W - .02, D - .3, hb, 'btns')
     h.put('IfcWall', 'Basement walls', base, k, ptype='SOLIDWALL', mat='concrete'); h.put('IfcSlab', 'Basement slab', base, plate(floor(Kit(), ('concrete', 'concrete-2'), .3, .3, W - .3, D - .3, 3.0, 3.0, 0, (), .012), None, 'concrete', 'concrete', .02, .02, W - .02, D - .02, -.35, -.02), ptype='BASESLAB')
+    h.put('IfcWall', 'Lift pit', base, Kit().box('concrete', 7.15, 10.13, HB - 1.3, 9.2, 12.17, hb), ptype='SHEAR', mat='concrete')
     k = Kit(); n = 6
     for y0, y1, xx, face in ((.3, 8.3, 4.9, 1), (.3, 8.3, 7.1, -1), (14.0, D - .3, 4.9, 1), (14.0, D - .3, 7.1, -1)):
         d = (y1 - y0) / n; ho = [(y0 + j * d + d / 2 - .4, 0, y0 + j * d + d / 2 + .4, 2.05) for j in range(n)]; wall_y(k, 'concrete-2' if face > 0 else 'plaster', 'plaster' if face > 0 else 'concrete-2', 'door-steel', y0, y1, 0, hb, .1, ho, xx - (.1 if face > 0 else 0))
