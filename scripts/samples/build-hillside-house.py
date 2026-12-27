@@ -275,7 +275,7 @@ def walls_and_drain(m, put):
     P = [(-5.55, YW + .22, -.14), (-5.55, YA + .1, -.28), (-5.55, YB + .15, -.42), (-5.55, YB - .15, B - .38), (-5.55, YC + .15, B - .46), (-5.55, YC - .15, C - .38), (-5.55, YF + .1, C - .44), (-5.55, TY + .1, T1 - .9), (-5.55, TY - .42, T1 - .93)]
     put('IfcPipeSegment', 'Drain down beside the house, out at the garden', lv, Kit().tube('pipe', P, .08, 14), 'RIGIDSEGMENT', mat='pipe')
     put('IfcDistributionChamberElement', 'Inspection chamber of the drain', lv, Kit().box('concrete-2', -5.8, YW + .0, -.3, -5.3, YW + .5, .15, 't').box('steel-dark', -5.8, YW, .15, -5.3, YW + .5, .18), 'INSPECTIONCHAMBER')
-    k = Kit().box('concrete-2', XW, YA, -.45, XE, YW - .3, -.12).box('groove', XW, YA + .36, -.12, XE, YA + .46, -.117, 'b'); put('IfcSlab', 'Floor of the ventilated gap, with its gutter', lv, k, 'BASESLAB')
+    k = Kit().box('screed', XW, YA, -.75, XE, YW - .6, -.45, 't').box('screed', XW, YW - .6, -.65, XE, YW - .5, -.45, 't').box('concrete-2', XW, YA, -.45, XE, YW - .3, -.12).box('groove', XW, YA + .36, -.12, XE, YA + .46, -.117, 'b'); put('IfcSlab', 'Floor of the ventilated gap, with its gutter', lv, k, 'BASESLAB')
     put('IfcPlate', 'Grating over the gap', lv, turned(K.grating(BRIDGE[0] - XW, YW - .3 - YA), XW, YA, COURT).merge(K.grating(XE - BRIDGE[1], YW - .3 - YA), BRIDGE[1], YA, COURT), 'NOTDEFINED')
     put('IfcSlab', 'Stone bridge from the court to the front door', lv, Kit().soft('step', BRIDGE[0], YA, COURT - .16, BRIDGE[1], YW - .3, COURT, .006), 'FLOOR', mat='step')
     # The garden: stone in front, concrete behind
