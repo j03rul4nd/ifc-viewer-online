@@ -20,7 +20,7 @@
 
 import { demSourceFor, markDemSourceFailed } from './dem-sources'
 import * as THREE from 'three'
-import { WEB_MERCATOR_WORLD_M, cosLatScale, latLonToNormalized } from './geo-math'
+import { WEB_MERCATOR_WORLD_M, cosLatScale, latLonToNormalized, normalizedToLatLon } from './geo-math'
 import {
   terrainZoomFor, imageryZoomFor, hillshader, hypsometricColor,
   slopeColor, slopeFraction, occlusionFactor, contourFactor,
@@ -38,9 +38,9 @@ import { sampleField, samplePatchM, type GroundSamples, type PatchSamples } from
 import { curveAt, nearMeshSteps, nearSplit, refineSteps, type NearGround, type NearMesh } from './ground-near'
 import type { TerrainWorkerIn, TerrainWorkerOut, VectorDrape } from '../../workers/geo-terrain.worker'
 import { createTerrainDetailLayer, type TerrainDetailView } from './terrain-detail-layer'
-import { naturalGroundColor, natureLines } from './natural-ground'
-import { attachNature, createNatureUniforms, natureOffset, setNatureMontane, setNatureStyle } from './natural-ground-shader'
-import { isMontane } from './feature-variation'
+import { naturalGroundColor, natureLines, wildGround } from './natural-ground'
+import { TILE_NATURE, attachNature, createNatureUniforms, natureOffset, setNatureMontane, setNatureStyle } from './natural-ground-shader'
+import { isMontane, vegetationRegion } from './feature-variation'
 import { WATER_BED_DEPTH_M, WATER_EDGE_DEPTH_M } from './water-bed'
 import { mendBanks } from './bank-mend'
 import { attachShore, shoreWall, type ShoreEdge, type ShoreMap } from './shoreline'
@@ -326,6 +326,9 @@ async function vectorDrapeFor(provider: MapProvider | null): Promise<VectorDrape
   }
 }
 
+/** The patch whose country the far tiles show. */
+let wildOwner: object | null = null
+
 export async function buildTerrainPatch(
   placement: GeoPlacement,
   provider: MapProvider | null,
@@ -454,6 +457,12 @@ function assemblePatch(
   setNatureStyle(natureUniforms, vector?.styleId)
   setNatureMontane(natureUniforms, isMontane(anchorLat, anchorElevation))
   natureUniforms.uTownGround.value = isMontane(anchorLat, anchorElevation) ? 0 : 1
+  // A photograph has its own ground.
+  const wild = photo ? { show: 0, dry: 0 } : wildGround(vegetationRegion(anchorLat, normalizedToLatLon(centre.nx, centre.ny).lon, anchorElevation))
+  natureUniforms.uWildGround.value.set(wild.show, wild.dry)
+  // The far hills are the same country.
+  TILE_NATURE.uWildGround.value.copy(natureUniforms.uWildGround.value)
+  wildOwner = natureUniforms
   attachNature(material, natureUniforms, natureOffset(centre.nx, centre.ny))
   const levelWater = createLevelWaterUniforms()
   setLevelWater(levelWater, vector?.styleId)
@@ -1317,6 +1326,8 @@ function assemblePatch(
 
     dispose() {
       disposed = true
+      // The next patch may have set its own already.
+      if (wildOwner === natureUniforms) { TILE_NATURE.uWildGround.value.set(0, 0); wildOwner = null }
       drapeToken++
       group.removeFromParent()
       group.clear()

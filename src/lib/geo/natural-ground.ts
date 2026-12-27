@@ -109,6 +109,20 @@ export function snowCover(elevationM: number, slopeDeg: number, lines: NatureLin
   return byAltitude * holds
 }
 
+/**
+ * What open ground nobody mapped looks like outside a city, by the part of the world: how much
+ * of it shows, and how dry it is. Where that is not known (deserts, the tropics) nothing is said.
+ */
+export function wildGround(region: string): { show: number; dry: number } {
+  switch (region) {
+    case 'mediterranean': return { show: 1, dry: 0.85 }
+    case 'north-america': return { show: 0.9, dry: 0.5 }
+    case 'northern-europe': return { show: 0.9, dry: 0.15 }
+    case 'east-asia': return { show: 0.8, dry: 0.2 }
+    default: return { show: 0, dry: 0 }
+  }
+}
+
 // ── Mapped greenery on a mountain site ────────────────────────────────────────
 
 /**
