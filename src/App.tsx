@@ -1292,12 +1292,18 @@ export default function App() {
   // rule; see lib/ui/bottom-slot). Idempotent, so StrictMode's double mount is fine.
   useEffect(() => installBottomSlotRule(), [])
 
+  // A scene that tells a story is there to be looked at: an empty properties
+  // panel over a third of it helps nobody until something is picked.
+  const storyScene = !embedChrome.embed && !!bootedScene()?.doc.story
+  useEffect(() => { if (storyScene) useUIStore.setState({ sidebarExpanded: false }) }, [storyScene])
+
   // …and the properties open themselves on a pick (not saved as a preference:
   // the iframe shares storage with the visitor's own viewer).
+  const openOnPick = embedChrome.propertiesOnSelect || storyScene
   useEffect(() => {
-    if (!embedChrome.propertiesOnSelect || !selected) return
+    if (!openOnPick || !selected) return
     if (!useUIStore.getState().sidebarExpanded) useUIStore.setState({ sidebarExpanded: true })
-  }, [embedChrome.propertiesOnSelect, selected])
+  }, [openOnPick, selected])
 
   // …without covering what was picked: the panel floats over the right of
   // the canvas, so the view's centre moves into the rest (a lens shift, see

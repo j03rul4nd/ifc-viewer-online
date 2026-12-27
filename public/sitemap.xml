@@ -4674,7 +4674,7 @@
   <!-- organic-pages:start (scripts/seo/generate-organic-pages.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/ifc-sample-files/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
@@ -4685,7 +4685,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/archivos-ifc-de-ejemplo/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
@@ -4696,7 +4696,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/ifc-beispieldateien/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
@@ -4707,7 +4707,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/fichiers-ifc-exemples/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
@@ -4718,7 +4718,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/iso-19650-file-name-checker/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/iso-19650-file-name-checker/" />
@@ -4727,7 +4727,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/comprobador-nombres-iso-19650/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/iso-19650-file-name-checker/" />

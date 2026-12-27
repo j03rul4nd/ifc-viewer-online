@@ -1280,5 +1280,13 @@
     "neutral": "neutral",
     "cool": "cool",
     "reset": "Reset"
+  },
+  "tunnelDay": {
+    "chip": "Simulated day in the tunnel",
+    "night": "Night",
+    "normal": "Normal traffic",
+    "jam": "Traffic jam",
+    "smoke": "Smoke: tunnel closed",
+    "fans": "{{n}} of {{all}} fans running"
   }
 }

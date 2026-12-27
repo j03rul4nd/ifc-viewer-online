@@ -1280,5 +1280,13 @@
     "neutral": "neutra",
     "cool": "fria",
     "reset": "Repor"
+  },
+  "tunnelDay": {
+    "chip": "Dia simulado no túnel",
+    "night": "Noite",
+    "normal": "Trânsito normal",
+    "jam": "Congestionamento",
+    "smoke": "Fumo: túnel fechado",
+    "fans": "{{n}} de {{all}} ventiladores a funcionar"
   }
 }

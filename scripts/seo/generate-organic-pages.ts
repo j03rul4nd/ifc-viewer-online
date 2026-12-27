@@ -18,12 +18,13 @@ import { CSS as CORE_CSS } from './generate-core-landings'
 import { replaceSitemapBlock } from './sitemap-block'
 import { VALIDATOR_SLUG } from '../../src/lib/localized-landings'
 import { ELSEWHERE, FAULT_COPY, FAULTS, PAGE_LANGS, SAMPLE_COPY, SAMPLE_SLUG, SAMPLES, type PageLang } from './organic-pages/samples'
+import { PLACED, PLACED_COPY } from './organic-pages/placed'
 import { ISO_COPY, ISO_LANGS, ISO_SLUG, type IsoLang } from './organic-pages/iso-name'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const PUBLIC = join(ROOT, 'public')
 export const SITE = 'https://www.ifcvieweronline.eu'
-export const LASTMOD = '2026-12-23'
+export const LASTMOD = '2026-12-28'
 export const SAMPLE_DIR = 'samples/ifc'
 const HERO = 'demo-thumbs/sample-tower.jpg'
 const LOCALE: Record<PageLang, string> = { en: 'en_US', es: 'es_ES', de: 'de_DE', fr: 'fr_FR' }
@@ -37,7 +38,7 @@ const validator = (l: PageLang) => (l === 'en' ? '/ifc-validator/' : `/${l}/${VA
 export interface Facts { schema: string; bytes: number; storeys: number; objects: number }
 /** What the page says about a file, read from the file. */
 export function factsOf(file: string): Facts {
-  const path = join(PUBLIC, SAMPLE_DIR, file)
+  const path = file.startsWith('/') ? join(PUBLIC, file) : join(PUBLIC, SAMPLE_DIR, file)
   const text = readFileSync(path, 'latin1')
   const count = (type: string) => (text.match(new RegExp(`=\\s*${type}\\(`, 'g')) ?? []).length
   return {
@@ -57,6 +58,10 @@ const CSS = `${CORE_CSS}
     .files li { display: flex; flex-direction: column; background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: var(--r-media); overflow: hidden; }
     .files img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--lc-line); }
     .files .in { display: flex; flex-direction: column; flex: 1; padding: 18px 20px 20px; }
+    .files .more { margin-top: 12px; font-size: 14px; }
+    .files .more summary { cursor: pointer; padding: 6px 0; }
+    .files .more ul { list-style: none; display: grid; gap: 4px; margin-top: 4px; overflow-wrap: anywhere; }
+    .files .more li { display: block; background: none; border: 0; border-radius: 0; }
     .files h3 { font-size: 17px; font-weight: 650; margin-bottom: 6px; }
     .files p { font-size: 15px; color: var(--lc-text-2); margin-bottom: 14px; }
     .files dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 14px; color: var(--lc-text-2); margin: auto 0 16px; }
@@ -155,6 +160,21 @@ function alternates(slugs: Partial<Record<PageLang, string>>, tag = 'link', pad 
   return rows.map(([l, h]) => `${pad}<${tag} rel="alternate" hreflang="${l}" href="${h}" />`).join('\n')
 }
 
+function placedCards(l: PageLang): string {
+  const c = SAMPLE_COPY[l], m = PLACED_COPY[l]
+  return PLACED.map((p) => {
+    const facts = p.files.map(factsOf), sum = (k: 'bytes' | 'storeys' | 'objects') => facts.reduce((n, f) => n + f[k], 0), one = p.files.length === 1
+    const link = (f: string, text: string) => `<a href="${f}" download="${f.split('/').pop()}" data-cta="sample_download" aria-label="${esc(`${c.download}: ${f.split('/').pop()}`)}">${esc(text)}</a>`
+    return `
+          <li><img src="${p.img}" width="800" height="450" loading="lazy" decoding="async" alt="${esc(`${p.name[l]}, IFC`)}" />
+            <div class="in"><h3>${esc(p.name[l])}</h3><p>${esc(p.use[l])}${p.post ? ` <a href="${blog(l, p.post)}">${esc(m.read)}</a>` : ''}</p>
+            <dl><dt>${esc(c.schema)}</dt><dd>${[...new Set(facts.map((f) => f.schema))].join(', ')}</dd><dt>${esc(c.size)}</dt><dd>${sizeText(sum('bytes'), l)}${one ? '' : ` · ${esc(m.files(p.files.length))}`}</dd><dt>${esc(c.objects)}</dt><dd>${new Intl.NumberFormat(l).format(sum('objects'))}</dd></dl>
+            <div class="acts"><a class="btn" href="${app(l)}?scene=/scenes/${p.scene}.scene.json&amp;validate=0" data-cta="sample_open_map" aria-label="${esc(`${m.open}: ${p.name[l]}`)}">${esc(m.open)}</a>${one ? link(p.files[0], c.download) : ''}</div>${one ? '' : `
+            <details class="more"><summary>${esc(m.pick)}</summary><ul>${p.files.map((f) => `<li>${link(f, f.split('/').pop()!)}</li>`).join('')}</ul></details>`}</div>
+          </li>`
+  }).join('')
+}
+
 export function renderSamples(l: PageLang): string {
   const c = SAMPLE_COPY[l], url = `${SITE}/${SAMPLE_SLUG[l]}/`
   const facts = SAMPLES.map((s) => factsOf(s.file))
@@ -176,6 +196,9 @@ export function renderSamples(l: PageLang): string {
 ${section(c.listTitle, `<ul class="files">${cards}
         </ul>
         <p class="note">${esc(c.measured)}</p>`, c.listSub, 'files')}
+${section(PLACED_COPY[l].title, `<ul class="files">${placedCards(l)}
+        </ul>
+        <p class="note">${esc(PLACED_COPY[l].invented)} ${esc(c.measured)}</p>`, PLACED_COPY[l].sub, 'on-the-map')}
 ${section(FAULT_COPY[l].title, `<div class="table-wrap"><table class="facts"><tbody>${FAULTS.map((f) => `<tr><th scope="row"><a href="/${SAMPLE_DIR}/${f.file}" download="${f.file}" data-cta="sample_download">${esc(f.file)}</a></th><td>${esc(f.expect[l])}. <a href="${blog(l, f.post)}">${esc(FAULT_COPY[l].why)}</a></td></tr>`).join('')}</tbody></table></div>`, FAULT_COPY[l].sub)}
 ${section(c.whichTitle, `<div class="table-wrap"><table class="facts"><tbody>${c.which.map(([a, b]) => `<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table></div>`)}
 ${section(c.elseTitle, `<div class="table-wrap"><table class="facts"><tbody>${ELSEWHERE.map((e) => `<tr><th scope="row"><a href="${e.url}" rel="noopener">${esc(e.name)}</a></th><td>${esc(e.what[l])}</td></tr>`).join('')}</tbody></table></div>`, c.elseSub)}

@@ -31,6 +31,7 @@ import { localizeBindings } from '../lib/twin/localize'
 import { focusElements } from '../lib/scene-explore/focus'
 import { useLoadingStore } from '../stores/loadingStore'
 import { useSceneStore } from '../stores/sceneStore'
+import { useRootHeight } from '../hooks/useRootHeight'
 
 /** Quiet after the last load before a step may move the camera. */
 const SETTLE_MS = 1000
@@ -48,6 +49,8 @@ interface Props {
 
 export default function SceneStory({ viewerApiRef, story, cardOpen, cta, inApp }: Props) {
   const { t, i18n } = useTranslation(['viewer', 'common'])
+  // The tour of a tunnel stands in the same place, above this.
+  const heightRef = useRootHeight('--story-h', 8)
   const [index, setIndex] = useState(0)
   // On a phone inside the event page the visitor came to see the scene: the
   // tour starts folded (its button stays) instead of covering a third of it.
@@ -95,10 +98,12 @@ export default function SceneStory({ viewerApiRef, story, cardOpen, cta, inApp }
     }
   }
 
+  // The whole app has the file's pill at the foot of the canvas, and bars of its own on a phone.
+  const low = inApp ? 'bottom-[62px] max-md:bottom-[calc(var(--mobile-nav-clearance)+8px)]' : 'bottom-12 max-sm:bottom-[4.5rem]'
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} data-testid="scene-story-resume"
-        className="absolute z-[22] bottom-12 left-1/2 -translate-x-1/2 max-sm:bottom-[4.5rem] pointer-events-auto flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] backdrop-blur-[8px] shadow-lg text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)]">
+      <button ref={heightRef} type="button" onClick={() => setOpen(true)} data-testid="scene-story-resume"
+        className={`absolute z-[22] ${low} left-1/2 -translate-x-1/2 pointer-events-auto flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] backdrop-blur-[8px] shadow-lg text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)]`}>
         <span aria-hidden>▶</span>{t('explorer.story.resume')}
       </button>
     )
@@ -107,8 +112,8 @@ export default function SceneStory({ viewerApiRef, story, cardOpen, cta, inApp }
   const hiddenOnPhone = cardOpen ? 'max-sm:hidden' : ''
 
   return (
-    <section
-      className={`absolute z-[22] bottom-12 left-1/2 -translate-x-1/2 w-[min(460px,calc(100%-1rem))] max-sm:bottom-[4.5rem] ${hiddenOnPhone}
+    <section ref={heightRef}
+      className={`absolute z-[22] ${low} left-1/2 -translate-x-1/2 w-[min(460px,calc(100%-1rem))] ${hiddenOnPhone}
         pointer-events-auto rounded-[14px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_94%,transparent)] backdrop-blur-[10px] shadow-2xl text-[var(--text)]`}
       aria-label={t('explorer.story.label')} data-testid="scene-story">
       <div className="flex items-center gap-2 px-3.5 pt-3">
