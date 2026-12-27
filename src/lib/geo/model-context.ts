@@ -10,6 +10,7 @@
 import type * as THREE from 'three'
 import type { FacilityKind, ModelFootprint, Suppressed, SuppressionReason } from './context-suppression'
 import { DEFAULT_MARGIN_M, MOUTH_REACH_M } from './context-suppression'
+import { HAS_GROUNDS } from './model-courts'
 import type { FeatureKind, OsmFeature } from './osm-features'
 import type { ModelGround } from './model-ground'
 
@@ -34,6 +35,7 @@ export function modelFootprintsFor(
     // A parapet is no building: from about a storey up a model can be one.
     if (g.topM > 2) rings(g.above, { level: 'above', marginN: skirt })
     rings([...g.above, ...g.rings.map((r) => r.outer)], { level: 'street', marginN: 0.5 * mToN })
+    if (HAS_GROUNDS.has(kind)) rings(g.own ?? [], { level: 'street', marginN: 0.5 * mToN, courtsOnly: true })
   }
   if (UNDERGROUND.has(kind)) rings(g.below, { kind: 'tunnel', level: 'below', marginN: skirt, noRoads: kind !== 'tunnel' })
   if (g.mouths.length > 0) out.push({ ...base, polygon: [], marginN: 0, mouths: g.mouths.map(toNormalized), mouthReachN: MOUTH_REACH_M * mToN })

@@ -736,8 +736,8 @@ def tree(n=0, h=6.0, r=1.9):
     k.tube('bark', [(0, 0, 0), (.03, .02, z * .5), (.0, .05, z)], .1, 8)
     for i in range(6):
         a = i * PI / 3 + q.uniform(-.3, .3); e = (r * .55 * math.cos(a), r * .55 * math.sin(a), h * q.uniform(.6, .8)); k.tube('bark', [(0, .05, z), (e[0] * .5, e[1] * .5, (z + e[2]) / 2 + .1), e], .045, 5, caps=False)
-        leaves(k, e[0], e[1], e[2], r * .58, h * .15, 85, q, .25)
-    return leaves(k, 0, 0, h * .86, r * .7, h * .16, 120, q, .25)
+        leaves(k, e[0], e[1], e[2], r * .58, h * .15, 130, q, .18)
+    return leaves(k, 0, 0, h * .86, r * .7, h * .16, 190, q, .18)
 
 
 def hedge(L=2.0, h=1.1, w=.55, seed=1):

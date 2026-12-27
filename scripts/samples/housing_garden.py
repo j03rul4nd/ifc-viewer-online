@@ -341,7 +341,7 @@ def garden():
         n = max(1, round(L / 2)); [h.put('IfcGeographicElement', 'Hedge', lv, f'hedge/{(i + int(x)) % 3}', lambda: H.hedge(2.0, 1.1, .55, 11 + (i + int(x)) % 3), x=x + i * 2 * math.cos(yw), y=y + i * 2 * math.sin(yw), yaw=yw) for i in range(n)]
     # What lies under and between the pieces of each level, so that no gap shows the sky.
     for lv, a, b, c, d, holes in ((A, .1, 14.3, X - .1, E1 - .3, ()), (B, x0, E1 - .3, x1, E2 - .3, (POOL,)), (C, x0, E2 - .3, x1, 95.0, ())):
-        k = Kit().box('mulch', a, b, -.5, c, d, -.03, 'tb'); paving(k, ('mulch',), a, b, c, d, 8.0, -.03, [grow(ccw(smooth(q)), .2) for q in holes], 1, 0.0); h.put('IfcSlab', 'Ground of the level', lv, k, ptype='PAVING', mat='mulch')
+        k = Kit().box('pave-3', a, b, -.5, c, d, -.03, 'tb'); paving(k, ('pave-3',), a, b, c, d, 8.0, -.03, [grow(ccw(smooth(q)), .2) for q in holes], 1, 0.0); h.put('IfcSlab', 'Ground of the level', lv, k, ptype='PAVING', mat='pave-3')
     # Level 1: the street entrance on the west gap, a walk along the block and its private yards.
     walk(A, .1, 21.2, X - .1, 25.4, 1); walk(A, 34.6, 25.4, 39.0, E1 - .3, 2); walk(A, 25.0, 14.3, 31.2, 21.2, 5)
     for a, c, s in ((.1, 24.9, 3), (31.3, X - .1, 4)):

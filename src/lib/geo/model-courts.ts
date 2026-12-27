@@ -11,13 +11,10 @@
 //
 // PURE.
 
-import type { FacilityKind, ModelLevel } from './context-suppression'
+import type { FacilityKind } from './context-suppression'
 import type { OsmFeature } from './osm-features'
 
 /** Kinds that stand on a plot and may bring its grounds. One flat has none, and a road or a line of track no courts. */
-const HAS_GROUNDS: ReadonlySet<FacilityKind> = new Set(['building', 'unknown', 'mall', 'car-park', 'station', 'underground', 'ski-station'])
+export const HAS_GROUNDS: ReadonlySet<FacilityKind> = new Set(['building', 'unknown', 'mall', 'car-park', 'station', 'underground', 'ski-station'])
 
-/** True where this mapped court gives way to a model's own ground, if it lies inside it. */
-export function isCourtOnGround(feature: Pick<OsmFeature, 'kind' | 'style'>, model: { kind: FacilityKind; level?: ModelLevel }): boolean {
-  return feature.kind === 'road' && feature.style?.court === true && model.level === 'street' && HAS_GROUNDS.has(model.kind)
-}
+export const isCourt = (f: Pick<OsmFeature, 'kind' | 'style'>): boolean => f.kind === 'road' && f.style?.court === true

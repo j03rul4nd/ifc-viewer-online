@@ -25,7 +25,7 @@
 import { ringTester } from './pond-carve'
 import * as THREE from 'three'
 import type { FeatureKind, OsmFeature, LatLonPoint } from './osm-features'
-import { isCourtOnGround } from './model-courts'
+import { isCourt } from './model-courts'
 import { FILLS_HULL, sharedByCount } from './plan-share'
 
 /**
@@ -70,6 +70,8 @@ export interface ModelFootprint {
   level?: ModelLevel
   /** Under the ground this model is a station or a hall: it holds tracks and ways down, not the road tunnel beside it. */
   noRoads?: boolean
+  /** The model's own ground, terraces and all: only a mapped court gives way to it (model-courts). */
+  courtsOnly?: boolean
   /** Which model, for whoever has to say why something went. */
   modelId?: string
   /** Where the model comes up to the street, for the mapped mouth it replaces. */
@@ -506,7 +508,7 @@ export function explainSuppression(
       policy: { ...DEFAULT_POLICY[f.kind], ...overrides },
       riseM: f.riseM,
       level: f.level,
-      kind: f.kind,
+      courtsOnly: f.courtsOnly,
       noRoads: f.noRoads,
       modelId: f.modelId,
       infrastructure: DEFAULT_POLICY[f.kind] !== BUILDING_POLICY,
@@ -532,8 +534,8 @@ export function explainSuppression(
     let box: ReturnType<typeof boxOf> | null = null
     let ringN: Array<{ x: number; y: number }> | null = null
     for (const f of prepared) {
-      const court = !f.policy[feature.kind] && isCourtOnGround(feature, f)
-      if (!f.policy[feature.kind] && !court) continue
+      const court = f.courtsOnly === true
+      if (court ? !isCourt(feature) : !f.policy[feature.kind]) continue
       if (f.level && !clashes(f.level)) continue
       if (f.noRoads && feature.kind === 'road' && feature.functional !== 'pedestrian') continue
       const same: Suppressed = { why: f.infrastructure && feature.kind !== 'building' && !feature.point ? 'infrastructure' : 'same', modelId: f.modelId }
