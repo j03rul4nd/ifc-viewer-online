@@ -11,6 +11,7 @@
 //
 // PURE: metres round the building's centre in, skinned triangles out.
 
+import { deckBits } from './hall-roof'
 import { insetRing, mainAxis, type P2, type RGB } from './building-soup'
 import { within } from './parking-bays'
 import { SkinSoup, type Skin, type WindowSkin } from './skin-soup'
@@ -33,6 +34,10 @@ export interface BlockShape {
   roof: boolean
   /** Near enough for doors, planters and rails. */
   fine: boolean
+  /** A side where the building is cut open (host-section): nothing is hung there. */
+  cut?(a: P2, b: P2): boolean
+  /** Only what is over this height is there: the rest was taken out under it. */
+  fromM?: number
 }
 
 const DARK: RGB = [0.045, 0.048, 0.053], METAL: RGB = [0.42, 0.43, 0.44], STEEL: RGB = [0.20, 0.205, 0.21], PALE: RGB = [0.72, 0.71, 0.68]
@@ -125,12 +130,15 @@ export function mallBlock(m: BlockShape): SkinSoup {
   if (podium) { add(podium + 1.1, -0.4, louvres(STEEL, 0.3, 0.4)); add(m.topM, 0, windows(m.topM - podium - 1.1, mix(PALE, clad, 0.4), [0, 1, 1, 3][Math.floor(dice(s, 13) * 4)], 3.2), windows(m.topM - podium - 1.1, mix(PALE, clad, 0.4), 0, 3.2)) }
 
   const rings = new Map<number, P2[]>(), ringAt = (o: number): P2[] => { let r = rings.get(o); if (!r) rings.set(o, r = Math.abs(o) < 0.01 ? ring : insetRing(ring, -o)); return r }
-  zones.forEach((z, k) => {
-    const r = ringAt(z.out)
+  const gone = new Set(edges.flatMap((e, i) => (m.cut?.(e.a, e.b) ? [i] : []))), from = m.fromM ?? -Infinity
+  zones.forEach((zone, k) => {
+    if (zone.z1 <= from) return
+    const z = zone.z0 < from ? { ...zone, z0: from } : zone, r = ringAt(z.out)
     edges.forEach((e, i) => {
+      if (gone.has(i)) return
       const p = r[i], q = r[(i + 1) % r.length]
       // Below the ground the wall goes on to the foot, whatever it is over it.
-      if (k === 0 && !m.raised) out.wall(p, q, m.footM, 0, [0.30, 0.30, 0.29])
+      if (k === 0 && !m.raised && !m.fromM) out.wall(p, q, m.footM, 0, [0.30, 0.30, 0.29])
       if ((q.x - p.x) * e.u.x + (q.y - p.y) * e.u.y <= 0) return
       const skin = e.blocked || e.l < 0.9 && !e.front ? quiet : e.front ? z.front : z.side
       out.face(p, q, z.z0, z.z1, skin, e.u0, skin.kind === 'windows' ? e.u0 + e.l : undefined)
@@ -138,7 +146,7 @@ export function mallBlock(m: BlockShape): SkinSoup {
     })
     // The step to the next one: a ledge, or an underside.
     const next = zones[k + 1], inner = next ? next.out : -0.35, d = z.out - inner
-    if (Math.abs(d) > 0.02) ledge(out, r, ringAt(inner), z.z1, d > 0, next ? (d > 0 ? METAL : STEEL) : mix(clad, METAL, 0.4))
+    if (Math.abs(d) > 0.02) ledge(out, r, ringAt(inner), z.z1, d > 0, next ? (d > 0 ? METAL : STEEL) : mix(clad, METAL, 0.4), gone)
     // The back of what stands over the roof.
     if (!next && z.z1 > m.deckM) { const b = ringAt(inner); for (let i = 0; i < b.length; i++) out.wall(b[(i + 1) % b.length], b[i], m.deckM, z.z1, [0.42, 0.42, 0.41]) }
     if (k === 0 && m.raised && z.out > 0.02) ledge(out, r, ring, z.z0, false, STEEL)
@@ -147,12 +155,12 @@ export function mallBlock(m: BlockShape): SkinSoup {
 
   const fronts = edges.filter((e) => e.front && e.l > 6).sort((p, q) => q.street * Math.min(q.l, 40) - p.street * Math.min(p.l, 40))
   const lead = Math.max(0, ...zones.map((z) => z.out))
-  if (!m.raised && fronts.length) {
+  if (!m.raised && !m.fromM && fronts.length) {
     canopy(out, m, ring, edges, G, light)
     const corner = tower(out, m, edges, G, top, lead, way === 2 || way === 4 ? clads : { kind: 'fins', tone: PALE, p: 0.6, q: 0.22, seed: s + 3 }, light)
     fronts.slice(0, 3).forEach((e, i) => dress(out, m, e, i, { G, top, lead, light, clad, corner, way }))
   }
-  if (!m.raised) edges.forEach((e, i) => {
+  if (!m.raised && !m.fromM) edges.forEach((e, i) => {
     if (e.front || e.blocked) return
     storeFlank(out, { a: e.a, b: e.b, street: e.street, groundM: G, deckM: podium || m.deckM, topM: top, outM: Math.max(0, ...zones.slice(1).filter((z) => z.z0 < top).map((z) => z.out)), storeyM: STORE_STOREY_M, tone: quiet.tone, sign: SIGN_TONES[Math.floor(dice(s, 60 + i) * SIGN_TONES.length)], seed: s + i * 41, fine: m.fine })
   })
@@ -163,8 +171,9 @@ export function mallBlock(m: BlockShape): SkinSoup {
 }
 
 /** The level strip between two rings: seen from above, or from below. */
-function ledge(out: SkinSoup, a: ReadonlyArray<P2>, b: ReadonlyArray<P2>, z: number, up: boolean, t: RGB): void {
+function ledge(out: SkinSoup, a: ReadonlyArray<P2>, b: ReadonlyArray<P2>, z: number, up: boolean, t: RGB, skip?: ReadonlySet<number>): void {
   for (let i = 0; i < a.length; i++) {
+    if (skip?.has(i)) continue
     const j = (i + 1) % a.length, o = up ? [a[i], a[j], b[j], b[i]] : [a[i], a[j], b[j], b[i]]
     const v = o.map((p) => [p.x, p.y, z] as const)
     // Wide ring first and counter-clockwise it looks up; the other way round, down: both cases need the wide one outside.
@@ -323,6 +332,13 @@ function plant(out: SkinSoup, m: BlockShape, s: number, budget: number, d = deck
 /** Half the roofs of these stores are used: a garden with a deck, a pergola and hedges. The rest is plant. */
 function rooftop(out: SkinSoup, m: BlockShape, s: number): void {
   const d = deckOf(m), W = d.s1 - d.s0, D = d.t1 - d.t0, z = m.deckM, used = plant(out, m, s, W * D > 1500 ? 3 : 1, d)
+  garden(out, d, s, z, used)
+  if (m.fine) deckBits(out, d, used, z, s)
+}
+
+/** Somewhere to sit on the roof, in about half of them. */
+function garden(out: SkinSoup, d: ReturnType<typeof deckOf>, s: number, z: number, used: Array<[number, number, number, number]>): void {
+  const W = d.s1 - d.s0, D = d.t1 - d.t0
   if (W * D < 700 || dice(s, 80) < 0.45) return
   const free = (a: number, b: number, ha: number, hb: number): boolean => d.on(a, b, ha, hb) && !used.some(([x, y, p, q]) => Math.abs(x - a) < p + ha + 0.8 && Math.abs(y - b) < q + hb + 0.8)
   let best: [number, number, number, number] | null = null
@@ -332,6 +348,7 @@ function rooftop(out: SkinSoup, m: BlockShape, s: number): void {
   }
   if (!best) return
   const [a, b, ha, hb] = best
+  used.push(best)
   out.box(d.at(a, b), d.u, ha, hb, z, z + 0.14, DECKING)
   const lawn = dice(s, 83) < 0.5 ? -1 : 1
   out.box(d.at(a + lawn * ha * 0.45, b), d.u, ha * 0.42, hb * 0.62, z + 0.14, z + 0.32, STEEL, LEAF)

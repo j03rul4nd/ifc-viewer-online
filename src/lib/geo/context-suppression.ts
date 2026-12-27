@@ -229,6 +229,9 @@ const OVERLAP_FRACTION = 0.3
  */
 export const DWARFED_SHARE = 1 / 3
 
+/** A mapped shopping centre this many times the plan of a model of one is more than the model shows. */
+const HALL_PIECE_TIMES = 1.8
+
 /** Height sources that are evidence about the building rather than a guess. */
 const MEASURED_HEIGHT: ReadonlySet<string> = new Set(['osm', 'overture'])
 
@@ -498,6 +501,7 @@ export function explainSuppression(
       policy: { ...DEFAULT_POLICY[f.kind], ...overrides },
       riseM: f.riseM,
       level: f.level,
+      mall: f.kind === 'mall',
       noRoads: f.noRoads,
       modelId: f.modelId,
       infrastructure: DEFAULT_POLICY[f.kind] !== BUILDING_POLICY,
@@ -556,6 +560,9 @@ export function explainSuppression(
         if (p.x < f.minX || p.x > f.maxX || p.y < f.minY || p.y > f.maxY) continue
         if (f.holds(p.x, p.y)) inside++
       }
+      // The gallery of a shopping centre is a piece of the hall mapped round it: that one is opened (host-building).
+      if (f.mall && feature.kind === 'building' && (feature.style?.mall || feature.style?.use === 'retail') && f.area > 0 && polygonArea(projected) > f.area * HALL_PIECE_TIMES
+        && overlapArea(projected.map((p) => ({ x: p.x - f.centre.x, y: p.y - f.centre.y })), f.hullLocal) > f.area * 0.55) continue
       // A building several times the model's height is not the model, however
       // much of it stands in the model's plan — see DWARFED_SHARE.
       const dwarfed = feature.kind === 'building' && f.riseM !== undefined

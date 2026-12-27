@@ -36,6 +36,8 @@ export interface StoreStyle {
 const BLOCK_MIN_M = 21
 const BLOCK_MIN_LEVELS = 5
 const BLOCK_MIN_M2 = 300
+/** A pavilion of a centre is a small hall (retail-park). */
+const HALL_MIN_M2 = 45
 const SLIM = { minM: 11, maxM: 46, minM2: 25, maxM2: 520 }
 /** Shops counted round a building before its untagged neighbours pass for commerce, and how far, metres. */
 const BUSY = 5, BUSY_M = 85
@@ -90,7 +92,7 @@ export function markStores(features: ReadonlyArray<OsmFeature>, elements: Readon
   const picked: Array<{ f: OsmFeature; kind: 'block' | 'slim' | 'hall' | 'plain'; ring: P[]; form?: StreetForm }> = []
   for (const f of tall) {
     const ring = f.ring!.map(m)
-    if (f.height.heightM - f.height.minHeightM < 4 || Math.abs(area(ring)) < BLOCK_MIN_M2) continue
+    if (f.height.heightM - f.height.minHeightM < 3 || Math.abs(area(ring)) < (f.height.heightM < BLOCK_MIN_M ? HALL_MIN_M2 : BLOCK_MIN_M2)) continue
     if (f.height.heightM >= BLOCK_MIN_M || (f.height.basis === 'levels' && f.height.heightM >= BLOCK_MIN_LEVELS * 3.2)) picked.push({ f, kind: 'block', ring })
     else if (f.height.minHeightM < 0.5 && !f.style.decks && !f.style.openCanopy) picked.push({ f, kind: 'hall', ring })
   }

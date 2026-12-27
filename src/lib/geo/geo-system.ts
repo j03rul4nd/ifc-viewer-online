@@ -111,6 +111,7 @@ import { insideRing, ModelParts, modelGroundSteps, type ModelGround } from './mo
 import { drawnTopSteps, type PlanBox } from './drawn-top'
 import { buildModelGround, MODEL_ORDER, PAVING_M } from './model-ground-mesh'
 import { floorOf, INSIDE_CUT_M, openHosts, type FlatHost, type HostCut, type HostView, type Openable } from './host-building'
+import { planBox, shopFront } from './host-section'
 import { hiddenByModels, modelFootprintsFor, type HiddenByModel } from './model-context'
 import { endWaysAtModels } from './model-way-ends'
 import { drawnGroundM } from './ground-conform'
@@ -1784,17 +1785,18 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function openForFlats<T extends Openable>(buildings: T[], opts: LayerMeshOptions): T[] {
     if (flatHosts.length > 0) flatHostsCb?.(flatHosts = [])
     builtFloors = flatFloorsKey()
-    const flats = modelGrounds.filter((g) => facilityKinds[g.id] === 'flat')
+    const flats = modelGrounds.filter((g) => standsInside(g.id))
     if (!suppressContext || !geoRoot || flats.length === 0) { cutFlats(new Map()); return buildings }
     const root = geoRoot, v = new THREE.Vector3(), frame = groundFrameFor(opts), mToN = frame.mToN
     root.updateMatrixWorld(true)
     // Metres round the first flat: numbers with room in them for the clipper.
     const first = root.worldToLocal(v.set(flats[0].ground.box[0].x, 0, flats[0].ground.box[0].y)), ox = first.x, oy = first.y
     const inPlan = (nx: number, ny: number) => ({ x: (nx - ox) / mToN, y: (ny - oy) / mToN })
-    const plans = flats.map(({ id, ground }) => ({
-      modelId: id, floorY: floorOf(modelParts.find((m) => m.id === id)!.parts) ?? ground.minY, topY: topOf(id),
-      plan: ground.above.map((r) => r.map((c) => { const l = root.worldToLocal(v.set(c.x, 0, c.y)); return inPlan(l.x, l.y) })),
-    }))
+    const toPlan = (x: number, z: number) => { const l = root.worldToLocal(v.set(x, 0, z)); return inPlan(l.x, l.y) }
+    const plans = flats.map(({ id, ground }) => {
+      const parts = modelParts.find((m) => m.id === id)!.parts, plan = ground.above.map((r) => r.map((c) => toPlan(c.x, c.y))), gallery = facilityKinds[id] === 'mall'
+      return { modelId: id, floorY: floorOf(parts) ?? ground.minY, topY: topOf(id), plan, gallery, front: gallery ? null : shopFront(parts.parts, planBox(plan), toPlan) }
+    })
     const grounds = new Map<T, { ring: Array<{ x: number; y: number }>; holes: Array<Array<{ x: number; y: number }>>; groundM: number; baseY: number }>()
     const opened = openHosts(buildings, plans, hostView, (f, flat) => {
       let g = grounds.get(f)
@@ -1811,7 +1813,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }, (q) => { const n = normalizedToLatLon(q.x * mToN + ox, q.y * mToN + oy); return { lat: n.lat, lon: n.lon } })
     flatHosts = opened.hosts
     flatHostsCb?.(flatHosts)
-    cutFlats(new Map(hostView === 'inside' ? plans.filter((q) => flatHosts.some((h) => h.modelId === q.modelId)).map((q) => [q.modelId, q.floorY + INSIDE_CUT_M]) : []))
+    // A shop in a gallery is cut where the gallery is: one plan, not two.
+    cutFlats(new Map(hostView === 'inside' ? flatHosts.map((h) => [h.modelId, plans.find((q) => q.modelId === (h.within ?? h.modelId))!.floorY + INSIDE_CUT_M]) : []))
     return opened.features
   }
   // ── A flat cut over its floor, to look into its rooms: its file alone, never the city ──
@@ -1848,9 +1851,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     for (const p of modelParts.find((m) => m.id === id)?.parts.parts ?? []) for (let i = 1; i < p.tris.length; i += 3) if (p.tris[i] > top) top = p.tris[i]
     return top
   }
+  /** What can be a piece of a building that stands: a flat, a shop, the gallery of a centre. */
+  const standsInside = (id: string): boolean => facilityKinds[id] === 'flat' || facilityKinds[id] === 'mall'
   /** At what height the flats stand, to 5 cm: another one opens its building elsewhere. */
   function flatFloorsKey(): string {
-    return modelGrounds.filter((g) => facilityKinds[g.id] === 'flat').map((g) => `${g.id}:${Math.round(g.ground.minY * 20)}`).join('|')
+    return modelGrounds.filter((g) => standsInside(g.id)).map((g) => `${g.id}:${Math.round(g.ground.minY * 20)}`).join('|')
   }
   const facilityKindsAs = (next?: Readonly<Record<string, FacilityKind>>): boolean =>
     next === undefined || JSON.stringify(next) === JSON.stringify(facilityKinds)

@@ -58,6 +58,7 @@ import { atticFloor, setBack, terraceKit } from './roof-terrace'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import type { BuildingHeight } from './buildings'
 import type { HostCut } from './host-building'
+import { onCut, sectionFace, porchCeiling, walkRail } from './host-section'
 import type { FeatureStyle } from './osm-features'
 
 /**
@@ -458,7 +459,7 @@ function* buildingsGeometrySteps(
     const nearRoof = awayM < NEAR_ROOF_M
     const { minM, maxM } = frame.groundRangeM(ring2d)
     // A piece of an opened building stands on the ground of the whole of it.
-    const cut = b.host, sliced = cut !== undefined && cut.piece !== 'over'
+    const cut = b.host, sliced = cut !== undefined && cut.piece !== 'over' && cut.piece !== 'rest'
     const groundM = cut?.groundM ?? minM
     const skirtM = SKIRT_M + Math.max(0, maxM - minM)
     const baseM = groundM + b.height.minHeightM
@@ -498,6 +499,7 @@ function* buildingsGeometrySteps(
         colors.push(clamp1(s.col[i] * k), clamp1(s.col[i + 1] * k), clamp1(s.col[i + 2] * k))
       }
     }
+    const cutWays = cut?.openings?.map((r) => r.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return local(new THREE.Vector2(n.nx, n.ny)) }))
     /** The same with what each quad is clad in (store-skin-shader). */
     const pushSkins = (s: SkinSoup): void => {
       pushSoup(s)
@@ -615,7 +617,7 @@ function* buildingsGeometrySteps(
       attached = against / Math.max(1, round)
     }
     const mall = b.style?.mall === true && b.height.heightM <= MALL_MAX_M
-    const block = b.style?.store?.kind === 'block' && !!party && !neutral
+    const block = b.style?.store?.kind === 'block' && !!party && !neutral && !sliced
     const alpine = !!b.style?.alpine && !neutral && !b.pavilion
     const stone = neutral || alpine || sliced || cut ? undefined : b.style?.stone
     const own0 = b.pavilion || b.interior || mall || !!stone || alpine || !!b.style?.chinese || !!b.style?.masonry || !!b.style?.lane || !!b.style?.store && b.style.store.kind === 'block' || !!b.style?.stationHall || !!b.style?.decks
@@ -754,7 +756,7 @@ function* buildingsGeometrySteps(
       }
       // What stands over a street has an underside. Lit by the light off the ground,
       // which no lamp stands for: as if it looked up, and dark.
-      if (b.height.minHeightM >= 2.5 && !b.style?.openCanopy && !cut) {
+      if (b.height.minHeightM >= 2.5 && !b.style?.openCanopy && (!cut || cut.piece === 'over' && cut.openings)) {
         const under = tinted(roofBase * 0.5, wallTint)
         for (const [a, bIdx, c] of faces) pushTriangle(positions, normals, colors, capPoints[a], capPoints[c], capPoints[bIdx], baseZ, baseZ, baseZ, 0, 0, 1, under)
         if (kind > 0) padFacade()
@@ -1155,13 +1157,14 @@ function* buildingsGeometrySteps(
     }
 
     const isShared = (p: P2, q: P2): boolean => party!.isParty(bi, new THREE.Vector2(centroid.x + p.x * m2n, centroid.y + p.y * m2n), new THREE.Vector2(centroid.x + q.x * m2n, centroid.y + q.y * m2n))
-    if (b.style?.store && b.style.store.kind !== 'hall' && party && !neutral && roofShape === 'flat' && !b.interior && (block || (typ && awayM < NEAR_SIGNS_M))) {
-      const s = b.style.store, ringM = ring2d.map(local), raised = b.height.minHeightM > 0.5, deckM = b.height.heightM - Math.min(PARAPET_M, (topM - baseM) * 0.08)
+    if (b.style?.store && b.style.store.kind !== 'hall' && party && !neutral && roofShape === 'flat' && !b.interior && !sliced && (block || (typ && awayM < NEAR_SIGNS_M))) {
+      const s = b.style.store, ringM = ring2d.map(local), raised = b.height.minHeightM > 0.5 && !cutWays, deckM = b.height.heightM - Math.min(PARAPET_M, (topM - baseM) * 0.08)
       const street = streetSide(s.faces.map((f) => { const n = latLonToNormalized(f.lat, f.lon); return { ...local(new THREE.Vector2(n.nx, n.ny)), street: f.street } }))
       pushSkins(block ? mallBlock({
         ring: ringM, holes: holes2d.map((h) => h.map(local)), footM: raised ? b.height.minHeightM : -skirtM, deckM, topM: b.height.heightM, raised, seed: s.seed, street, blocked: isShared,
         ...(b.style.wallColor && wallTint ? { tone: wallTint } : {}),
         groundM: (p) => (frame.groundZ(centroid.x + p.x * m2n, centroid.y + p.y * m2n) - groundZ) / m2n, roof: !b.style.roofLots?.length, fine: awayM < NEAR_STORE_M,
+        ...(cutWays ? { cut: (p: P2, q: P2) => onCut(p, q, cutWays), ...(b.height.minHeightM > 0.5 ? { fromM: b.height.minHeightM } : {}) } : {}),
       }) : shopSigns({ quiet: s.quiet, ring: ringM, topM: b.height.heightM, deckM, seed: s.seed, street, blocked: isShared, fine: awayM < 240, outM: urban ? standsOut(seed) : 0 }))
     }
     if (stone && party && wallTint && awayM < STONE_M) {
@@ -1194,13 +1197,20 @@ function* buildingsGeometrySteps(
        pushSkins(mallForm({
         ...(hall ? { seed: hall.seed, street: streetSide(hall.faces.map((f) => { const n = latLonToNormalized(f.lat, f.lon); return { ...local(new THREE.Vector2(n.nx, n.ny)), street: f.street } })), doors, fine: awayM < NEAR_STORE_M } : {}),
         ring: ringM, holes: holes2d.map((h) => h.map(local)), deckM, topM: b.height.heightM,
-        roof: mall && !b.style.roofLots?.length,
+        roof: mall && !sliced && !b.style.roofLots?.length,
         blocked: isShared,
+        blockedTo: (p, q) => party!.topM(bi, new THREE.Vector2(centroid.x + p.x * m2n, centroid.y + p.y * m2n), new THREE.Vector2(centroid.x + q.x * m2n, centroid.y + q.y * m2n)),
         groundM: (p) => (frame.groundZ(centroid.x + p.x * m2n, centroid.y + p.y * m2n) - groundZ) / m2n,
        }))
       }
     }
 
+    // Where a hall was cut open over a shop, its floors show.
+    if (cut && cutWays) {
+      for (const r of [ring2d, ...holes2d]) pushSkins(sectionFace(r.map(local), cutWays, { from: b.height.minHeightM, to: b.height.heightM, footM: cut.footM, headM: cut.headM }))
+      if (cut.piece === 'over' && b.height.minHeightM > cut.headM + 2) pushSkins(porchCeiling(ring2d.map(local), cutWays, b.height.minHeightM))
+    }
+    if (cut?.rails) pushSkins(walkRail(cut.rails.map((r) => { const [p, q] = r.map((c) => { const n = latLonToNormalized(c.lat, c.lon); return local(new THREE.Vector2(n.nx, n.ny)) }); return [p, q] as const }), b.height.heightM))
     if (b.id) ranges.push({ id: b.id, start: rangeStart, end: positions.length / 3 })
     count++
     if (b.height.estimated) estimatedCount++
@@ -1406,7 +1416,7 @@ function jitterTone(t: [number, number, number], seed: string): [number, number,
  */
 export function partyWallIndex(
   footprints: ReadonlyArray<BuildingLike>, mToN: number,
-): { isParty(building: number, a: THREE.Vector2, b: THREE.Vector2): boolean } {
+): { isParty(building: number, a: THREE.Vector2, b: THREE.Vector2): boolean; /** How high the neighbour stands against it, metres: 0 without one, no end where the building was cut open. */ topM(building: number, a: THREE.Vector2, b: THREE.Vector2): number } {
   const CELL = 12
   type E = { owner: number; ax: number; ay: number; bx: number; by: number }
   // Two cells on one number only mean a few more edges to look at.
@@ -1429,11 +1439,14 @@ export function partyWallIndex(
       if (list) list.push(e); else grid.set(k, [e])
     }
   })
-  return {
-    isParty(building, a, b) {
+  const cuts = footprints.map((f) => f.host?.openings?.map((r) => r.map(toM)))
+  const topM = (building: number, a: THREE.Vector2, b: THREE.Vector2, first: boolean): number => {
+    let top = 0
       const ax = a.x / mToN, ay = a.y / mToN, bx = b.x / mToN, by = b.y / mToN
       const len = Math.hypot(bx - ax, by - ay)
-      if (len < 0.5) return false
+      if (len < 0.5) return 0
+      // A wall where the building was cut open has neither windows nor shops.
+      if (cuts[building] && onCut({ x: ax, y: ay }, { x: bx, y: by }, cuts[building])) return Infinity
       const ux = (bx - ax) / len, uy = (by - ay) / len
       const mx = (ax + bx) / 2, my = (ay + by) / 2
       const cx = Math.floor(mx / CELL), cy = Math.floor(my / CELL)
@@ -1441,6 +1454,8 @@ export function partyWallIndex(
       for (let gx = cx - reach; gx <= cx + reach; gx++) for (let gy = cy - reach; gy <= cy + reach; gy++) {
         for (const e of grid.get(cell(gx, gy)) ?? []) {
           if (e.owner === building || (footprints[building].host && footprints[e.owner].id === footprints[building].id)) continue
+          // A roof on posts hides no wall.
+          if (footprints[e.owner].style?.openCanopy) continue
           // Distance between the lines: what nearly every other wall fails at once.
           if (Math.abs((e.ax - ax) * -uy + (e.ay - ay) * ux) > 0.6) continue
           const el = Math.hypot(e.bx - e.ax, e.by - e.ay)
@@ -1450,12 +1465,12 @@ export function partyWallIndex(
           const t0 = (e.ax - ax) * ux + (e.ay - ay) * uy
           const t1 = (e.bx - ax) * ux + (e.by - ay) * uy
           const overlap = Math.min(len, Math.max(t0, t1)) - Math.max(0, Math.min(t0, t1))
-          if (overlap > len * 0.6) return true
+          if (overlap > len * 0.6) { top = Math.max(top, footprints[e.owner].height.heightM, 0.01); if (first) return top }
         }
       }
-      return false
-    },
+      return top
   }
+  return { isParty: (building, a, b) => topM(building, a, b, true) > 0, topM: (building, a, b) => topM(building, a, b, false) }
 }
 
 /**

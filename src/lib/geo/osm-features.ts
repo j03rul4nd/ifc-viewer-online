@@ -56,6 +56,7 @@ import { isMoat, moatBridges } from './moat-level'
 import { roundRings } from './ring-round'
 import { markBuildingKinds } from './building-kinds'
 import { markStores, type StoreStyle } from './mall-kinds'
+import { markRetailPark } from './retail-park'
 import type { StreetStyle } from './street-forms'
 import { inJapan, markSacred } from './japanese-precincts'
 import { markTown } from './japanese-town'
@@ -2710,6 +2711,7 @@ export function parseOsmFeatures(
   markHousing(out, elements)
   const standing = supersedeOutlinesWithParts(out)
   markBuildingKinds(standing, elements)
+  markRetailPark(standing, elements)
   raiseOverTracks(standing, elements)
   markStationFronts(standing, elements)
   const sacred = markSacred(standing, elements, { gravel: resolveFeatureStyle('road', { highway: 'pedestrian', area: 'yes', surface: 'gravel' }), tree: resolveFeatureStyle('tree', { natural: 'tree', leaf_type: 'broadleaved' }) })

@@ -63,3 +63,12 @@ describe('the height a model should stand at', () => {
     expect(proposeHeight(at([['Street', 9]], { kind: 'bridge', bottomM: 5 }))).toBeNull()
   })
 })
+
+describe('a unit whose file has not been read', () => {
+  it('is one unit when its name opens with its number, so the centre round it stays', () => {
+    for (const f of ['unit-b-03-electronics.ifc', 'Local 12.ifc', 'unit_4a_fit-out.ifc', 'lot 7.ifc']) expect(modelKind(null, null, f).kind, f).toBe('flat')
+  })
+  it('is not taken from a word that only looks like one', () => {
+    for (const f of ['unitary-school.ifc', 'air handling unit 3.ifc', 'local-road-plan.ifc', 'lottery-hall.ifc', 'unit.ifc']) expect(modelKind(null, null, f).kind, f).not.toBe('flat')
+  })
+})

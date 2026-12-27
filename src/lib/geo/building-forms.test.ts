@@ -1,3 +1,4 @@
+import { SKIN } from './store-skin-shader'
 import { describe, expect, it } from 'vitest'
 import { deckPlan, deckSpots, parkingDecks } from './parking-decks'
 import { entranceSides, freeStretches, mallForm } from './mall-form'
@@ -45,8 +46,10 @@ describe('mallForm', () => {
     expect(a.n.y * b.n.y).toBeLessThan(0)
   })
   it('has shops only along a street, clear of its way in and of what stands there', () => {
-    const plain = mallForm(m).pos.length
-    expect(mallForm({ ...m, street: () => 0, fine: true }).pos).toHaveLength(plain)
+    const plain = mallForm(m).pos.length, windows = (q: { fb: number[] }): number => q.fb.filter((v, i) => i % 4 === 0 && v === SKIN.display).length
+    // Its walls are clad all the same: what is missing is the shop windows.
+    expect(windows(mallForm({ ...m, street: () => 0, fine: true }))).toBe(windows(mallForm(m)))
+    expect(windows(mallForm({ ...m, street: () => 2, fine: true }))).toBeGreaterThan(windows(mallForm(m)) * 4)
     const s = mallForm({ ...m, street: () => 2, fine: true })
     expect(s.pos.length).toBeGreaterThan(plain)
     expect(s.fa).toHaveLength((s.pos.length / 3) * 4)
