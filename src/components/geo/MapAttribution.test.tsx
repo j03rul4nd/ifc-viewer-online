@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { MapAttribution, MapCreditsList, ATTRIBUTION_OPEN_MS, withSourceCredits } from './MapAttribution'
+import { MapAttribution, MapCreditsList, ATTRIBUTION_OPEN_MS, collapsedCredit, withSourceCredits } from './MapAttribution'
 
 describe('MapAttribution', () => {
   it('opens with the full credits and the licence link, as the guidelines ask', () => {
@@ -56,5 +56,12 @@ describe('withSourceCredits dedupe (T-354i)', () => {
       [{ attribution: '© OpenStreetMap contributors' }, { attribution: '© Overture Maps Foundation' }],
     )
     expect(list).toEqual(['Basemap © OpenStreetMap contributors', 'Relief: Mapzen', '© Overture Maps Foundation'])
+  })
+})
+
+describe('collapsedCredit', () => {
+  it("names Spain's cadastre while collapsed when its houses are drawn", () => {
+    expect(collapsedCredit(['© OpenStreetMap contributors', '© Dirección General del Catastro'])).toBe('© OSM · Catastro')
+    expect(collapsedCredit(['© OpenStreetMap contributors'])).toBe('© OpenStreetMap')
   })
 })
