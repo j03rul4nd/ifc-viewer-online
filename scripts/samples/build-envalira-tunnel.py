@@ -39,7 +39,8 @@ level = lambda s: TOP + GRADE * s
 sw = R.Sweep(axis, level)
 over = lambda s, y=0.0: ground(*axis.world(s, y)) - g0 - level(s)
 # The mouth: the first place where the hill covers the tube from wall to wall.
-S = next(s for s in range(30, 160) if min(over(s + 3, y) for y in (-4, 0, 4)) >= T.CROWN + 0.6)
+B = T.Bore(lanes=2, half=4.45, total=2850)              # as wide as the map draws the trunk road
+S = T.mouth_at(over, B, cover=0.6)
 END = S + args.length
 lat, lon = LAT + axis.o[1] / KY, LON + axis.o[0] / KX
 
@@ -55,12 +56,12 @@ m.taken = [o['s'] for o in NICHES + DOORS]
 
 # ── The open cut ──────────────────────────────────────────────────────────────
 wide = lambda s: 7.4 - 1.5 * max(0.0, min(1.0, s / (S - 6))) ** 0.8        # wall faces come closer to the road towards the mouth
-T.carriageway(m, sw, 0, S, cut, name='Approach carriageway')
+T.carriageway(m, sw, 0, S, cut, bore=B, name='Approach carriageway')
 for sg, name in ((-1, 'right'), (1, 'left')):
-    k = Kit(); lo, hi = (lambda s: -wide(s) - 0.1, lambda s: -T.HALF) if sg < 0 else (lambda s: T.HALF, lambda s: wide(s) + 0.1)
-    sw.strip(k, 'concrete', 0, S, *((-T.HALF - 0.65, -T.HALF) if sg < 0 else (T.HALF, T.HALF + 0.65)), z0=0.0 if sg > 0 else -0.09, z1=-0.09 if sg > 0 else 0.0)
-    sw.strip(k, 'walk', 0, S, *((lo, -T.HALF - 0.65) if sg < 0 else (T.HALF + 0.65, hi)), z0=0.05)
-    sw.strip(k, 'concrete', 0, S, *((-T.HALF - 0.652, -T.HALF - 0.65) if sg < 0 else (T.HALF + 0.65, T.HALF + 0.652)), z0=-0.09 if sg > 0 else 0.05, z1=0.05 if sg > 0 else -0.09)
+    k = Kit(); lo, hi = (lambda s: -wide(s) - 0.1, lambda s: -B.half) if sg < 0 else (lambda s: B.half, lambda s: wide(s) + 0.1)
+    sw.strip(k, 'concrete', 0, S, *((-B.half - 0.65, -B.half) if sg < 0 else (B.half, B.half + 0.65)), z0=0.0 if sg > 0 else -0.09, z1=-0.09 if sg > 0 else 0.0)
+    sw.strip(k, 'walk', 0, S, *((lo, -B.half - 0.65) if sg < 0 else (B.half + 0.65, hi)), z0=0.05)
+    sw.strip(k, 'concrete', 0, S, *((-B.half - 0.652, -B.half - 0.65) if sg < 0 else (B.half + 0.65, B.half + 0.652)), z0=-0.09 if sg > 0 else 0.05, z1=0.05 if sg > 0 else -0.09)
     m.add('IfcPavement', f'Verge and gutter, {name}', cut, k, mat='walk', ptype='RIGID')
     # The wall: from where the hill stands over the road to the headwall, its coping a little over the ground behind it.
     behind = lambda s, sg=sg: max(over(s, sg * (wide(s) + d)) for d in (0.7, 1.6, 2.6))
@@ -83,10 +84,10 @@ def _bars():
 
 m.shared('gully', lambda: Kit().box('galv', -0.4, -0.28, -0.02, 0.4, 0.28, 0.0, skip='b').merge(_bars()))
 for i, s in enumerate(range(8, S, 18)):
-    for sg in (-1, 1): x, y, z = sw.pt(s, sg * (T.HALF + 0.4), -0.05); m.add('IfcWasteTerminal', f'Gully {2 * i + (1 if sg < 0 else 2)}', cut, 'gully', x=x, y=y, z=z, yaw=axis.heading(s), ptype='GULLYSUMP')
+    for sg in (-1, 1): x, y, z = sw.pt(s, sg * (B.half + 0.4), -0.05); m.add('IfcWasteTerminal', f'Gully {2 * i + (1 if sg < 0 else 2)}', cut, 'gully', x=x, y=y, z=z, yaw=axis.heading(s), ptype='GULLYSUMP')
 m.shared('pole', R.snow_pole)
 for s in range(3, S - 3, 12):
-    for sg in (-1, 1): x, y, z = sw.pt(s, sg * (T.HALF + 1.0), 0.05); m.add('IfcSign', f'Snow pole {"right" if sg < 0 else "left"} {s}', cut, 'pole', x=x, y=y, z=z, ptype='MARKER')
+    for sg in (-1, 1): x, y, z = sw.pt(s, sg * (B.half + 1.0), 0.05); m.add('IfcSign', f'Snow pole {"right" if sg < 0 else "left"} {s}', cut, 'pole', x=x, y=y, z=z, ptype='MARKER')
 
 
 def post_sign(name, s, y, faces, turn=0.0, h=2.3):
@@ -110,9 +111,9 @@ post_sign('Speed limit 60 and no overtaking', 30, -6.35, [(R.round_sign('60'), 0
 
 # ── The mouth ─────────────────────────────────────────────────────────────────
 half = wide(S) + 1.6
-T.headwall(m, sw, S, mouth, over, half=half, name="TÚNEL D'ENVALIRA")
+T.headwall(m, sw, S, mouth, over, half=half, name="TÚNEL D'ENVALIRA", bore=B)
 m.shared('open', lambda: R.lane_signal('open')); m.shared('closed', lambda: R.lane_signal('closed'))
-for y, st in ((-1.75, 'open'), (1.75, 'closed')):
+for y, st in zip(B.lane_mid(), ('open', 'closed')):
     x, n, z = sw.pt(S - 0.32, y, 5.5); m.add('IfcSignal', f'Lane signal over the mouth, {"right" if y < 0 else "left"} lane', mouth, st, x=x, y=n, z=z, yaw=axis.heading(S) - math.pi / 2, ptype='VISUAL')
 k = Kit(); k.box('galv', -0.05, -3.4, 5.42, 0.05, 3.4, 5.5)
 x, n, z = sw.pt(S - 0.2, 0, 0); m.add('IfcMember', 'Bar of the signals over the mouth', mouth, k, mat='galv', x=x, y=n, z=z, yaw=axis.heading(S), ptype='MEMBER')
@@ -127,13 +128,13 @@ m.add('IfcMember', 'Frame of the height gauge', cut, G, mat='galv', x=x, y=n, z=
 sg = R.round_sign('4,3 m', 0.42, size=0.2); q = Kit(); q.merge(sg, 0, -0.2, 0.28, yaw=0); m.add('IfcSign', 'Clear height 4.3 m', cut, q, mat='red', x=x, y=n, z=z, yaw=h - math.pi / 2, ptype='PICTORAL')
 
 # ── The tube ──────────────────────────────────────────────────────────────────
-T.Tube(m, sw, S, END, tube, openings=NICHES + DOORS, layby=LAYBY)
-T.carriageway(m, sw, S, END, tube, name='Carriageway in the tunnel'); T.walkways(m, sw, S, END, tube, layby=LAYBY)
-T.fittings(m, sw, S, END, tube, layby=LAYBY)
-for i, o in enumerate(NICHES): T.niche(m, sw, o, tube, i + 1)
+T.Tube(m, sw, S, END, tube, openings=NICHES + DOORS, layby=LAYBY, bore=B)
+T.carriageway(m, sw, S, END, tube, bore=B, name='Carriageway in the tunnel'); T.walkways(m, sw, S, END, tube, layby=LAYBY, bore=B)
+T.fittings(m, sw, S, END, tube, layby=LAYBY, bore=B)
+for i, o in enumerate(NICHES): T.niche(m, sw, o, tube, i + 1, bore=B)
 for i, o in enumerate(DOORS): T.cross_passage(m, sw, o, tube, i + 1)
-T.end_wall(m, sw, END, tube)
-m.space('Tube', 'Tunnel tube', tube, 10.6 * args.length, T.CROWN); m.space('Lay-by', 'Emergency lay-by', tube, 3.0 * 32, 8.9) if LAYBY else None
+T.end_wall(m, sw, END, tube, bore=B)
+m.space('Tube', 'Tunnel tube', tube, 10.6 * args.length, B.crown); m.space('Lay-by', 'Emergency lay-by', tube, 3.0 * 32, 8.9) if LAYBY else None
 
 R.save_glyphs()
 print(f'mouth at {S} m, end at {END:.0f} m, origin {lat:.6f},{lon:.6f}, yaw {math.degrees(axis.yaw):.1f}')

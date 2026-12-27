@@ -83,11 +83,17 @@ def stations(a, b, step):
 
 
 class Sweep:
-    """Draws along an axis: (s, y, z) with z over the road's own level at s."""
-    def __init__(self, axis, level): self.axis, self.level = axis, level
+    """Draws along an axis: (s, y, z) with z over the road's own level at s.
+
+    `beside`: metres to the left, for the second tube of a pair. `skew`: (s, degrees): there the
+    hill meets the road at a slant, and what stands across it turns that much, straight again in 20 m.
+    """
+    def __init__(self, axis, level, beside=0.0, skew=None): self.axis, self.level, self.beside, self.skew = axis, level, beside, skew
 
     def pt(self, s, y, z=0.0):
-        x, n = self.axis.at(s, y); return x, n, self.level(s) + z
+        q = s
+        if self.skew: q = s + y * math.tan(math.radians(self.skew[1])) * max(0.0, 1.0 - abs(s - self.skew[0]) / 20.0)
+        x, n = self.axis.at(q, y + self.beside); return x, n, self.level(s) + z
 
     def strip(self, k, mat, a, b, y0, y1, z0=0.0, z1=None, step=5.0):
         """A ribbon seen from above: y0 the right edge, y1 the left. Edges may be functions of s."""
