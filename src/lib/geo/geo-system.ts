@@ -185,7 +185,7 @@ import {
 } from './district-blocks'
 import { FEATURE_KINDS, type OsmFeature, type FeatureKind } from './osm-features'
 import type { BuildingsRequest, BuildingsResponse, BuildingsWorkerMessage } from '../../workers/geo-buildings.worker'
-import { applyBuildingPatch, joinUpdates, LATE_KINDS, lateUpdateApplies, type CatastroUpdate } from './catastro-late'
+import { applyBuildingPatch, joinUpdates, LATE_KINDS, lateUpdateApplies, PLOT_KINDS, type CatastroUpdate } from './catastro-late'
 import type { CatastroStatus } from './catastro-source'
 import {
   composeGeoRootTransform, groundAnchorY, mapYawRad, normalizedToLatLon, northDirection, latLonToTile,
@@ -5313,11 +5313,13 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     } else dropLateCatastro()
     if (!ok || !osmCache) return
     setCatastroStatus(update.catastroStatus)
-    const kinds = new Set([...LATE_KINDS, ...update.upsert.map((f) => f.kind)])
+    // Gardens, pools and walls belong to other layers than the houses.
+    const gone = new Set(update.removed)
+    const plots = update.upsert.some((f) => !LATE_KINDS.has(f.kind)) || osmCache.features.some((f) => gone.has(f.id) && !LATE_KINDS.has(f.kind))
     const changed = update.upsert.length > 0 || update.removed.length > 0
     osmCache = {
       ...osmCache,
-      features: changed ? applyBuildingPatch(osmCache.features, update, kinds) : osmCache.features,
+      features: changed ? applyBuildingPatch(osmCache.features, update, PLOT_KINDS) : osmCache.features,
       counts: update.counts,
       overture: update.overture,
       sources: update.sources,
@@ -5325,8 +5327,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     provenanceSources = osmCache.sources
     if (!changed || !buildingsEnabled || !osmFeatures || !geoRoot) return
     osmFeatures = districtFeatures()
-    // Gardens, pools and walls belong to other layers than the houses: the district is drawn again, the standing one staying until then.
-    if (update.upsert.some((f) => !LATE_KINDS.has(f.kind))) { void requestRebuild(); return }
+    // With plots in it the district is drawn again, the standing one staying until then.
+    if (plots) { void requestRebuild(); return }
     patchBuildingsLayer(update)
   }
 

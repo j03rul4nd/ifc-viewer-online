@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { attachParts, catastroSource, parseCatastroBuildings, parseCatastroParts } from './catastro-buildings'
 import { applyFusionProvenance, fuseCatastro, type PseudoWay } from './catastro-fusion'
-import { applyBuildingPatch, diffBuildingFeatures, joinUpdates, lateUpdateApplies, type CatastroUpdate } from './catastro-late'
+import { applyBuildingPatch, diffBuildingFeatures, joinUpdates, lateUpdateApplies, PLOT_KINDS, type CatastroUpdate } from './catastro-late'
 import { parseOsmFeatures, type OsmFeature } from './osm-features'
 import { createProvenanceTable, osmSource, overtureSource } from './provenance'
 
@@ -130,5 +130,13 @@ describe('joinUpdates', () => {
     const out = joinUpdates(u([f('a'), f('b')], ['x', 'y']), u([f('b', 9), f('y')], ['a']))
     expect(out.upsert.map((v) => v.id)).toEqual(['b', 'y'])
     expect(out.removed).toEqual(['x', 'a'])
+  })
+})
+
+describe('applyBuildingPatch with plots', () => {
+  it('takes away a garden or a wall that is no longer there', () => {
+    const f = (id: string, kind: string) => ({ id, kind }) as unknown as OsmFeature
+    const out = applyBuildingPatch([f('h', 'building'), f('g', 'green'), f('w', 'barrier'), f('r', 'rail')], { upsert: [f('g2', 'green')], removed: ['g', 'w'] }, PLOT_KINDS)
+    expect(out.map((v) => v.id)).toEqual(['h', 'r', 'g2'])
   })
 })
