@@ -13,7 +13,8 @@
 
 import ClipperLib from 'clipper-lib'
 import { outlineRemainder } from './building-parts'
-import { SkinSoup, type RGB } from './skin-soup'
+import type { RGB } from './building-soup'
+import { SkinSoup } from './skin-soup'
 
 type P = { x: number; y: number }
 type Ringed = { ring: P[]; holes: P[][] }

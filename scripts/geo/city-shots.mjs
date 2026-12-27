@@ -113,7 +113,7 @@ try {
   if (ifc) await ctx.route('**/models/shot/model.ifc', (route) => route.fulfill({ status: 200, contentType: 'application/octet-stream', body: readFileSync(ifc) }))
   // --scene name: a scene of public/scenes with all its models, where they say they are.
   await page.goto(args.scene ? `${BASE}/?scene=/scenes/${args.scene}.scene.json&validate=0&ui=client` : `${BASE}/?model=${ifc ? '/models/shot/model.ifc' : '/models/barcelona-catalunya/fonts-bessones.ifc'}&map=${map}&validate=0&ui=client${args.query ? `&${args.query}` : ""}`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
-  if (!args.scene) await page.getByRole('button', { name: /^(enable map|activar mapa|activar el mapa)$/i }).first().click({ timeout: 120_000 })
+  await page.getByRole('button', { name: /^(enable map|activar mapa|activar el mapa)$/i }).first().click({ timeout: args.scene ? 240_000 : 120_000 })
   await page.waitForFunction(() => !!globalThis.__geoRelocate && !!globalThis.__geoSystem && !!globalThis.__geoStore.getState().placement, null, { timeout: args.scene ? 240_000 : 90_000 })
   console.log('gpu', await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'); const e = g?.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'none' }))
   await page.evaluate((show) => { document.body.classList.add('shots'); if (show) return; const v = globalThis.__ifcViewer; for (const id of Object.keys(globalThis.__geoStore.getState().georefByModel)) v.setModelVisible(id, false); globalThis.__geoSystem.setContextSuppression({ enabled: false }) }, !!args.model || !!ifc || !!args.scene)
