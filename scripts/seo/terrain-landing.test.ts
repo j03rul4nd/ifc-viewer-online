@@ -38,7 +38,14 @@ describe('terrain landing', () => {
       expect(CITIES[l].shots.length, l).toBe(CITY_SHOTS.length)
       for (const s of CITIES[l].shots) expect(s.alt.length > 20 && s.cap.length > 5, `${l}: ${s.cap}`).toBe(true)
     }
-    for (const s of CITY_SHOTS) if (s.live) expect(existsSync(join(PUBLIC, /model=([^&]+)/.exec(s.live)![1])), s.file).toBe(true)
+    for (const s of CITY_SHOTS) if (s.live) {
+      const scene = /scene=([^&]+)/.exec(s.live)?.[1]
+      const models = scene
+        ? (JSON.parse(readFileSync(join(PUBLIC, scene), 'utf8')) as { models: { url: string }[] }).models.map((m) => m.url)
+        : [/model=([^&]+)/.exec(s.live)![1]]
+      expect(models.length, s.file).toBeGreaterThan(0)
+      for (const m of models) expect(existsSync(join(PUBLIC, m)), `${s.file}: ${m}`).toBe(true)
+    }
   })
 
   it('the live scene opens a model that ships with the site', () => {
