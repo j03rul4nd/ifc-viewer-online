@@ -79,7 +79,7 @@ const PT: RealPlacesText = {
           'Os arquivos se encaixam sozinhos, porque têm a mesma conversão de mapa.',
           'Um botão por sistema: estrutura, pista, elétrica, ventilação, segurança e água. Um fica em cores e o resto se apaga.',
           'Você percorre a pista com a estaca na tela, lida do IfcAlignment do arquivo da pista. Se nenhum arquivo a traz, você vê os metros desde o emboque.',
-          'De fora, a montanha e o revestimento ficam transparentes e você vê os equipamentos no lugar.',
+          'De fora, a montanha se abre em corte, o revestimento fica transparente e você vê os equipamentos no lugar.',
         ],
         after: 'Também funciona com os seus arquivos. Se tudo neles é IfcBuildingElementProxy, o visualizador se guia pelo nome: um arquivo chamado ventilação vai para ventilação.',
       },

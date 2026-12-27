@@ -79,7 +79,7 @@ const FR: RealPlacesText = {
           'Les fichiers s’assemblent tout seuls, car ils partagent la même conversion cartographique.',
           'Un bouton par système : structure, chaussée, électricité, ventilation, sécurité et eau. L’un reste en couleur, les autres s’estompent.',
           'Vous parcourez la route avec le point kilométrique à l’écran, lu dans l’IfcAlignment du fichier de la chaussée. Si aucun fichier n’en contient, vous voyez les mètres depuis la tête du tunnel.',
-          'De l’extérieur, la montagne et le revêtement deviennent transparents et vous voyez les équipements à leur place.',
+          'De l’extérieur, la montagne s’ouvre en coupe, le revêtement devient transparent et vous voyez les équipements à leur place.',
         ],
         after: 'Cela marche aussi avec vos fichiers. Si tout y est en IfcBuildingElementProxy, la visionneuse se fie au nom : un fichier appelé ventilation va à la ventilation.',
       },

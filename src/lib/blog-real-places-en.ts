@@ -145,7 +145,7 @@ const EN: RealPlacesText = {
           'The files fall into place together, because they share one map conversion.',
           'A button for each system: structure, road, electrical, ventilation, safety and water. One stays in colour, the rest fades.',
           'You travel along the road with the station on screen, read from the IfcAlignment of the road file. If no file has one, you see metres from the mouth instead.',
-          'From outside, the mountain and the lining turn transparent, and you see the equipment in its place.',
+          'From outside, the mountain is cut open and the lining turns transparent, so you see the equipment in its place.',
         ],
         after: 'It works with your own files too. If everything in them is an IfcBuildingElementProxy, the viewer goes by the file name: a file called ventilation goes to ventilation.',
       },

@@ -79,7 +79,7 @@ const ES: RealPlacesText = {
           'Los archivos encajan solos, porque comparten la conversión de mapa.',
           'Un botón por sistema: estructura, carretera, electricidad, ventilación, seguridad y agua. Uno queda en color y el resto se atenúa.',
           'Recorres la carretera con el punto kilométrico en pantalla, leído del IfcAlignment del archivo de la carretera. Si ningún archivo lo trae, ves los metros desde la boca.',
-          'Desde fuera, la montaña y el revestimiento se vuelven transparentes y ves los equipos en su sitio.',
+          'Desde fuera, la montaña se abre en corte, el revestimiento se vuelve transparente y ves los equipos en su sitio.',
         ],
         after: 'Funciona también con tus archivos. Si todo en ellos es IfcBuildingElementProxy, el visor se guía por el nombre: un archivo llamado ventilación va a ventilación.',
       },

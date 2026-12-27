@@ -79,7 +79,7 @@ const CA: RealPlacesText = {
           'Els fitxers encaixen sols, perquè comparteixen la conversió de mapa.',
           'Un botó per sistema: estructura, carretera, electricitat, ventilació, seguretat i aigua. Un queda en color i la resta s’atenua.',
           'Recorres la carretera amb el punt quilomètric a la pantalla, llegit de l’IfcAlignment del fitxer de la carretera. Si cap fitxer no el porta, veus els metres des de la boca.',
-          'Des de fora, la muntanya i el revestiment es tornen transparents i veus els equips al seu lloc.',
+          'Des de fora, la muntanya s’obre en tall, el revestiment es torna transparent i veus els equips al seu lloc.',
         ],
         after: 'També funciona amb els teus fitxers. Si tot hi és IfcBuildingElementProxy, el visor es guia pel nom: un fitxer que es diu ventilació va a ventilació.',
       },

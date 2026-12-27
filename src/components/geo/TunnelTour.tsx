@@ -9,7 +9,7 @@ import type { ViewerAPI } from '../../lib/viewer'
 import { useGeoStore } from '../../stores/geoStore'
 import { useSceneStore } from '../../stores/sceneStore'
 import { axisLength, type TunnelAxis } from '../../lib/geo/tunnel-axis'
-import { SYSTEM_COLOUR, TUNNEL_SYSTEMS, alongTunnel, chainage, marks, systemOf, tourCamera, tourPaint, tradeOf, type TourView, type TunnelSystem } from '../../lib/geo/tunnel-tour'
+import { SYSTEM_COLOUR, TUNNEL_SYSTEMS, alongTunnel, chainage, marks, openSide, systemOf, tourCamera, tourPaint, tradeOf, type GroundAt, type TourView, type TunnelSystem } from '../../lib/geo/tunnel-tour'
 import type { SubsurfaceMode } from '../../lib/geo/subsurface'
 import { useGeoCtl } from './useGeoController'
 import { IconClose } from './icons'
@@ -74,8 +74,11 @@ function Tour({ axis, axes, onWhich, onClose, viewerApiRef, place }: { axis: Tun
   const live = useRef({ at, view, axis, total })
   live.current = { at, view, axis, total }
 
+  /** The hill beside the line: which side lies open, and how high it is there. */
+  const hill = useRef<{ side: 1 | -1; at: GroundAt } | null>(null)
+
   const go = useCallback((m: number, animate = false): void => {
-    const l = live.current, to = Math.max(0, Math.min(l.total, m)), c = tourCamera(l.axis.points, to, l.view)
+    const l = live.current, to = Math.max(0, Math.min(l.total, m)), c = tourCamera(l.axis.points, to, l.view, hill.current?.side, hill.current?.at)
     setAt(to)
     viewerApiRef.current?.setCameraLookAt(c.eye, c.target, animate)
   }, [viewerApiRef])
@@ -94,8 +97,17 @@ function Tour({ axis, axes, onWhich, onClose, viewerApiRef, place }: { axis: Tun
   }, [viewerApiRef, setSubsurfaceMode, getGeo])
 
   // From outside the mountain is in the way.
-  useEffect(() => { setSubsurfaceMode(view === 'open' ? 'xray' : 'surface') }, [view, setSubsurfaceMode])
-  useEffect(() => { go(live.current.at, true) }, [view, axis, go])
+  useEffect(() => { setSubsurfaceMode(view === 'open' ? 'cut' : 'surface') }, [view, setSubsurfaceMode])
+  useEffect(() => {
+    let over = false
+    void getGeo()?.then((geo) => {
+      if (over) return
+      const at: GroundAt = (x, z) => geo.groundHeightAt(x, z)
+      hill.current = { side: openSide(axis.points, at), at }
+      go(live.current.at, true)
+    })
+    return () => { over = true }
+  }, [view, axis, go, getGeo])
 
   const nameOf = useMemo(() => new Map(models.map((m) => [m.id, m.name])), [models])
   // Its files: those with its walls or its line, and those that only hang things in it.

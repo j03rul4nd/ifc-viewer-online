@@ -90,15 +90,28 @@ export function marks(lengthM: number, startPkM: number | null): Array<{ m: numb
 
 export type TourView = 'inside' | 'open'
 const EYE_M = 1.65, AHEAD_M = 14, SIDE_M = 24, UP_M = 15
+export type GroundAt = (x: number, z: number) => number | null
 
-/** Eye and target: on the right-hand lane looking ahead, or outside looking down at the place. */
-export function tourCamera(points: ReadonlyArray<AxisPoint>, m: number, view: TourView): { eye: AxisPoint; target: AxisPoint } {
+/** The side of the line where the hill is lower, 1 for the right: from there the cut lies open to the eye. */
+export function openSide(points: ReadonlyArray<AxisPoint>, groundAt: GroundAt): 1 | -1 {
+  let more = 0
+  for (let i = 0; i < 12; i++) {
+    const { p, dir } = atMetre(points, (axisLength(points) * (i + 0.5)) / 12)
+    const r = groundAt(p.x - dir.z * SIDE_M, p.z + dir.x * SIDE_M), l = groundAt(p.x + dir.z * SIDE_M, p.z - dir.x * SIDE_M)
+    if (r !== null && l !== null) more += r - l
+  }
+  return more > 0 ? -1 : 1
+}
+
+/** Eye and target: on the right-hand lane looking ahead, or beside the tunnel looking down into the open hill. */
+export function tourCamera(points: ReadonlyArray<AxisPoint>, m: number, view: TourView, side: 1 | -1 = 1, groundAt?: GroundAt): { eye: AxisPoint; target: AxisPoint } {
   const total = axisLength(points), here = atMetre(points, Math.min(m, total)), right = { x: -here.dir.z, z: here.dir.x }
   if (view === 'open') {
-    return {
-      eye: { x: here.p.x + right.x * SIDE_M - here.dir.x * 10, y: here.p.y + UP_M, z: here.p.z + right.z * SIDE_M - here.dir.z * 10 },
-      target: { x: here.p.x + here.dir.x * 6, y: here.p.y + 2.5, z: here.p.z + here.dir.z * 6 },
-    }
+    const x = here.p.x + right.x * SIDE_M * side - here.dir.x * 10, z = here.p.z + right.z * SIDE_M * side - here.dir.z * 10
+    const ground = groundAt?.(x, z) ?? null, least = here.p.y + UP_M
+    // Not with the grass at the eyes; deep in the hill one stays in the cut, near the tunnel.
+    const y = ground !== null && ground > least - 4 && ground < least + 14 ? ground + 4 : least
+    return { eye: { x, y, z }, target: { x: here.p.x + here.dir.x * 6, y: here.p.y + 2.5, z: here.p.z + here.dir.z * 6 } }
   }
   const lane = 1.5, ahead = atMetre(points, m + AHEAD_M)
   // At the end of the line one goes on looking the same way.

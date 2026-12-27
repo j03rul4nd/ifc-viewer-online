@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { alongTunnel, atMetre, chainage, marks, systemOf, tourCamera, tourPaint, tradeOf } from './tunnel-tour'
+import { alongTunnel, atMetre, chainage, marks, openSide, systemOf, tourCamera, tourPaint, tradeOf } from './tunnel-tour'
 
 const line = [{ x: 0, y: 0, z: 0 }, { x: 100, y: 2, z: 0 }, { x: 100, y: 2, z: 100 }]
 
@@ -51,5 +51,14 @@ describe('travelling a tunnel', () => {
     const e = tourCamera(line, 200, 'inside')
     expect(Math.hypot(e.target.x - e.eye.x, e.target.z - e.eye.z)).toBeGreaterThan(8)
     expect(tourCamera(line, 20, 'open').eye.y).toBeGreaterThan(10)
+  })
+  it('looks into the open hill from its lower side, over the ground there', () => {
+    // The hill climbs to +z, which is the right-hand side of a line along +x.
+    const hill = (_x: number, z: number): number => z
+    const straight = [{ x: 0, y: 0, z: 0 }, { x: 200, y: 0, z: 0 }]
+    expect(openSide(straight, hill)).toBe(-1)
+    expect(tourCamera(straight, 50, 'open', -1, hill).eye.z).toBeLessThan(0)
+    expect(tourCamera(straight, 50, 'open', 1, hill).eye.y).toBeCloseTo(28)
+    expect(tourCamera(straight, 50, 'open', 1, () => 200).eye.y).toBe(15)
   })
 })

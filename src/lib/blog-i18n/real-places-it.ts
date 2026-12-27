@@ -79,7 +79,7 @@ const IT: RealPlacesText = {
           'I file vanno a posto da soli, perché condividono la conversione cartografica.',
           'Un pulsante per impianto: struttura, strada, elettrico, ventilazione, sicurezza e acqua. Uno resta a colori, il resto si attenua.',
           'Percorri la strada con la progressiva sullo schermo, letta dall’IfcAlignment del file della strada. Se nessun file la contiene, vedi i metri dall’imbocco.',
-          'Dall’esterno la montagna e il rivestimento diventano trasparenti e vedi gli impianti al loro posto.',
+          'Dall’esterno la montagna si apre in sezione, il rivestimento diventa trasparente e vedi gli impianti al loro posto.',
         ],
         after: 'Funziona anche con i tuoi file. Se dentro è tutto IfcBuildingElementProxy, il visualizzatore guarda il nome: un file chiamato ventilazione va alla ventilazione.',
       },

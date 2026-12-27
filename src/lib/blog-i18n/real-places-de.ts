@@ -79,7 +79,7 @@ const DE: RealPlacesText = {
           'Die Dateien passen von selbst zusammen, weil sie dieselbe Kartenumrechnung haben.',
           'Ein Knopf je System: Tragwerk, Fahrbahn, Elektro, Lüftung, Sicherheit und Wasser. Eines bleibt farbig, der Rest wird blass.',
           'Sie fahren die Straße entlang und sehen die Stationierung, gelesen aus dem IfcAlignment der Straßendatei. Hat keine Datei eine, sehen Sie die Meter ab dem Portal.',
-          'Von außen werden Berg und Schale durchsichtig, und Sie sehen die Ausrüstung an ihrem Platz.',
+          'Von außen ist der Berg aufgeschnitten und die Schale durchsichtig, und Sie sehen die Ausrüstung an ihrem Platz.',
         ],
         after: 'Das geht auch mit Ihren Dateien. Ist darin alles ein IfcBuildingElementProxy, richtet sich der Viewer nach dem Dateinamen: Eine Datei namens Lüftung gehört zur Lüftung.',
       },
