@@ -644,7 +644,7 @@ def gallery():
             x = X0 + b * BAY; major = b % 2 == 0 or b == N
             if major: fins.box('concrete-paint-3', x - .08, 0, 0, x + .08, F, hh, 'bt')
             elif i or b > 1: boards.box('frost', x - .012, .16, .1, x + .012, F - .02, min(hh, 2.1)).box('alu', x - .02, .12, .05, x + .02, .16, 2.15).box('alu', x - .02, .12, 2.1, x + .02, F, 2.15).box('sign-y', x - .013, .5, 1.2, x + .013, .8, 1.3, 'nstb')
-        for a, b in ((0, .16), (X0 - .08, X0 + .08), (XE + 2.6, XE + 2.76), (W - .16, W)): fins.box('concrete-paint-3', a, 0, 0, b, F, hh, 'bt')
+        for a, b in ((.03, .16), (X0 - .08, X0 + .08), (XE + 2.6, XE + 2.76), (W - .16, W - .03)): fins.box('concrete-paint-3', a, 0, 0, b, F, hh, 'bt')
         h.put('IfcWall', 'Fins between balconies', l, fins, ptype='SHEAR'); h.put('IfcPlate', 'Boards between balconies, to break through', l, boards, ptype='SHEET', mat='frost') if boards.m else None
         if i:
             for a, L, key in ((.16, X0 - .24, 'a'), (XE + .08, 2.52, 'b'), (XE + 2.76, W - .16 - XE - 2.76, 'c')): h.put('IfcRailing', 'Balcony front', l, 'jpg' + key, lambda: H.guard(L, 1.12, 'solid'), x=a, y=0, ptype='GUARDRAIL')

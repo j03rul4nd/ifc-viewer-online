@@ -404,7 +404,7 @@ def garden():
     walk(C, x0, 66.0, x1, 69.4, 13); walk(C, 21.6, 69.4, 25.4, 92.6, 15); walk(C, 48.4, 69.4, 51.2, 92.6, 16); walk(C, 11.0, 92.6, x1, 95.0, 17)
     names = ('Turf and lines', 'Glass', 'Mesh and frame', 'Net', 'Lamps')
     for ci, (cx, cy) in enumerate(CT):
-        for nm, (cls, pt), i in zip(names, (('IfcSlab', 'PAVING'), ('IfcPlate', 'SHEET'), ('IfcRailing', 'FENCE'), ('IfcFurniture', 'NOTDEFINED'), ('IfcLightFixture', 'DIRECTIONSOURCE')), range(5)):
+        for nm, (cls, pt), i in zip(names, (('IfcSlab', 'PAVING'), ('IfcCurtainWall', 'NOTDEFINED'), ('IfcRailing', 'FENCE'), ('IfcFurniture', 'NOTDEFINED'), ('IfcLightFixture', 'DIRECTIONSOURCE')), range(5)):
             h.put(cls, f'Paddle court {ci + 1}: {nm.lower()}', C, f'court/{i}', lambda: paddle_court()[i], x=cx, y=cy, yaw=-.006, ptype=pt, props={'Length_m': 20.0, 'Width_m': 10.0} if i == 0 else None)
     walk(C, 25.4, 69.4, 48.4, 70.0, 18) ; walk(C, 25.4, 91.0, 48.4, 92.6, 19)
     lawn(C, 11.0, 69.6, 21.4, 92.4, 27); lawn(C, 51.4, 69.6, x1, 92.4, 28)

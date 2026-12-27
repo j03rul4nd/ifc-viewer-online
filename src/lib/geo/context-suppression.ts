@@ -26,6 +26,7 @@ import { ringTester } from './pond-carve'
 import * as THREE from 'three'
 import type { FeatureKind, OsmFeature, LatLonPoint } from './osm-features'
 import { isCourtOnGround } from './model-courts'
+import { FILLS_HULL, sharedByCount } from './plan-share'
 
 /**
  * What the model IS, which decides what it is entitled to replace.
@@ -487,15 +488,21 @@ export function explainSuppression(
       if (p.y > maxY) maxY = p.y
     }
     const centre = polygonCentre(poly)
+    const hullLocal = convexHull(poly.map((p) => ({ x: p.x - centre.x, y: p.y - centre.y })))
+    const holds = ringTester(poly), area = polygonArea(poly)
+    // An L, a U or a garden between houses: its hull and its middle speak for ground that is not its own.
+    const notched = area < polygonArea(hullLocal) * FILLS_HULL
     return {
       poly, minX, minY, maxX, maxY,
       // A long model's plan has thousands of corners: walked whole for every vertex, it held the page 16 s.
-      holds: ringTester(poly),
-      area: polygonArea(poly),
+      holds,
+      area,
       centre,
+      notchedLocal: notched ? poly.map((p) => ({ x: p.x - centre.x, y: p.y - centre.y })) : null,
+      centred: !notched || holds(centre.x, centre.y),
       // The clip window for the overlap test, hulled once and held about the
       // model's own centre so the clipper works on numbers with room in them.
-      hullLocal: convexHull(poly.map((p) => ({ x: p.x - centre.x, y: p.y - centre.y }))),
+      hullLocal,
       policy: { ...DEFAULT_POLICY[f.kind], ...overrides },
       riseM: f.riseM,
       level: f.level,
@@ -590,7 +597,7 @@ export function explainSuppression(
       if (ringArea > f.area * CONTAINMENT_AREA_RATIO) continue
 
       // Direction two: the model sits inside the mapped feature.
-      if (f.centre.x >= rMinX && f.centre.x <= rMaxX
+      if (f.centred && f.centre.x >= rMinX && f.centre.x <= rMaxX
         && f.centre.y >= rMinY && f.centre.y <= rMaxY
         && pointInPolygon(f.centre, projected)) {
         return same
@@ -603,8 +610,9 @@ export function explainSuppression(
       // every distant feature away.
       if (rMaxX < f.minX || rMinX > f.maxX || rMaxY < f.minY || rMinY > f.maxY) continue
       const ringLocal = projected.map((p) => ({ x: p.x - f.centre.x, y: p.y - f.centre.y }))
+      const enough = Math.min(ringArea, f.area) * OVERLAP_FRACTION
       const shared = overlapArea(ringLocal, f.hullLocal)
-      if (shared > 0 && shared >= Math.min(ringArea, f.area) * OVERLAP_FRACTION) return same
+      if (shared > 0 && shared >= enough && (!f.notchedLocal || sharedByCount(ringLocal, f.notchedLocal) >= enough)) return same
     }
     return null
   }
