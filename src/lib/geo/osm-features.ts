@@ -2164,12 +2164,18 @@ function stampDerived(out: OsmFeature[], from: number, s: () => number, cls: Pro
   for (let i = from; i < out.length; i++) if (!out[i]!.prov) out[i]!.prov = { s: i0, cls }
 }
 
+/** Put up for a season and taken down since: a terrace's stairs, a fair, a detour. */
+export const hasEnded = (t: Record<string, string> | undefined, today: string): boolean =>
+  t?.['temporary'] === 'yes' && /^\d{4}-\d\d-\d\d$/.test(t['end_date'] ?? '') && t['end_date']! < today
+
 export function parseOsmFeatures(
   json: unknown,
   opts?: ParseOptions,
 ): OsmFeature[] {
-  const elements = (json as { elements?: unknown })?.elements
-  if (!Array.isArray(elements)) return []
+  const all = (json as { elements?: unknown })?.elements
+  if (!Array.isArray(all)) return []
+  const today = new Date().toISOString().slice(0, 10)
+  const elements = all.filter((el) => !hasEnded((el as OverpassEl)?.tags, today))
 
   const out: OsmFeature[] = []
   const seenElements = new Set<string>()
