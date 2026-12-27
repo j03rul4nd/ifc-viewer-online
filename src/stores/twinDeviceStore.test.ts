@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushTwinPersistence, useTwinDeviceStore } from './twinDeviceStore'
 import type { Binding } from '../lib/twin/devices'
+import { REC_SEQ } from '../lib/twin/device-record'
+import { trainRecords, trainSource } from '../lib/trains/train-feed'
 
 const KEY = 'ifc-twin-devices:v1'
 const binding = (id: string): Binding => ({ id, name: id, sourceId: 's', deviceId: 'd', targets: [], rules: [], staleColor: null, staleAfterS: 0 })
@@ -36,5 +38,21 @@ describe('twin persistence', () => {
     useTwinDeviceStore.getState().addBindings([binding('a'), binding('b'), binding('c')])
     expect(useTwinDeviceStore.getState().bindings).toHaveLength(3)
     expect(useTwinDeviceStore.getState().version).toBe(before + 1)
+  })
+})
+
+describe('a source that changes its address', () => {
+  const store = () => useTwinDeviceStore.getState()
+  const train = (id: string, at: number, seq?: number) => ({ sourceId: 'map-trains', deviceId: id, at, props: [['odpt:fromStation', 'A'], ['odpt:railway', 'R'], ...(seq === undefined ? [] : [[REC_SEQ, seq]])].map(([field, value]) => ({ field: String(field), value })) })
+  it('forgets what the old address said: later live trains do not hide the recorded ones', () => {
+    store().replaceAll([trainSource('live', 'live')], [])
+    store().ingest('map-trains', [train('live', 1_798_000_000_000)] as never, 1)
+    store().upsertSource({ ...trainSource('live', 'live'), intervalS: 60 })
+    expect(store().readings.size).toBe(1)
+    store().upsertSource(trainSource('recorded', 'recorded'))
+    expect(store().readings.size).toBe(0)
+    expect(store().status['map-trains']).toBeUndefined()
+    store().ingest('map-trains', [train('old', 1_797_000_000_000, 30_000)] as never, 2)
+    expect(trainRecords(store().readings.values()).map((r) => r.id)).toEqual(['old'])
   })
 })

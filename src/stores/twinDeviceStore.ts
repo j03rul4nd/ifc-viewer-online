@@ -200,7 +200,10 @@ export const useTwinDeviceStore = create<TwinDeviceState>()(devtools((set, get) 
       set((s) => {
         const i = s.sources.findIndex((x) => x.id === src.id)
         const sources = i < 0 ? [...s.sources, src] : s.sources.map((x) => (x.id === src.id ? src : x))
-        return { sources, version: s.version + 1 }
+        if (i < 0 || s.sources[i].url === src.url) return { sources, version: s.version + 1 }
+        // Another address: what the old one said is not this one's, and its later dates would hide a recording.
+        const status = { ...s.status }; delete status[src.id]
+        return { sources, status, readings: new Map([...s.readings].filter(([, r]) => r.sourceId !== src.id)), version: s.version + 1 }
       })
       persist()
     },
