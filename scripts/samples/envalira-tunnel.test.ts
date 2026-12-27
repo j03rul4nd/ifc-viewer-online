@@ -9,6 +9,7 @@ import * as WebIFC from 'web-ifc'
 import { explainSuppression, type FacilityKind } from '../../src/lib/geo/context-suppression'
 import { modelFootprintsFor } from '../../src/lib/geo/model-context'
 import { insideRing, ModelParts, modelGroundSteps, type ModelGround } from '../../src/lib/geo/model-ground'
+import { outOfSight, tunnelSets } from '../../src/lib/geo/tunnel-set'
 import type { OsmFeature } from '../../src/lib/geo/osm-features'
 
 const read = (p: string): string => readFileSync(path.join(process.cwd(), 'public', p), 'utf8')
@@ -26,10 +27,8 @@ function height(x: number, y: number): number | null {
 
 interface Laid { ground: ModelGround; at: (e: number, n: number) => { x: number; y: number } }
 let api: WebIFC.IfcAPI
-function lay(file: string): Laid {
-  const ifc = read(file), o = file.includes('toll') ? { e: 0, n: 0, yaw: -1.0368 } : ORIGIN
-  const c = Math.cos(o.yaw), s = Math.sin(o.yaw), z0 = height(o.e, o.n)!
-  const parts = new ModelParts(), id = api.OpenModel(new Uint8Array(Buffer.from(ifc)))
+function partsOf(file: string): ModelParts {
+  const ifc = read(file), parts = new ModelParts(), id = api.OpenModel(new Uint8Array(Buffer.from(ifc)))
   api.StreamAllMeshes(id, (m) => {
     const cls = api.GetNameFromTypeCode(api.GetLineType(id, m.expressID)).toUpperCase()
     for (let i = 0; i < m.geometries.size(); i++) {
@@ -40,6 +39,11 @@ function lay(file: string): Laid {
     }
   })
   api.CloseModel(id)
+  return parts
+}
+function lay(file: string, parts = partsOf(file)): Laid {
+  const o = file.includes('toll') ? { e: 0, n: 0, yaw: -1.0368 } : ORIGIN
+  const c = Math.cos(o.yaw), s = Math.sin(o.yaw), z0 = height(o.e, o.n)!
   // The model's x along the road and z to its right, metres.
   const on = (x: number, z: number): number => { const h = height(o.e + x * c + z * s, o.n + x * s - z * c); return h === null ? 60 : h - z0 }
   for (const it = modelGroundSteps(parts, on, 0); ;) { const r = it.next(); if (r.done) return { ground: r.value!, at: (e, n) => ({ x: (e - o.e) * c + (n - o.n) * s, y: (e - o.e) * s - (n - o.n) * c }) } }
@@ -116,5 +120,28 @@ describe('the scene', () => {
   it('tells its tour in the ten languages, each step from a place of its own', () => {
     for (const s of scene.story.steps) for (const t of [s.title, s.text]) expect(Object.keys(t).sort()).toEqual(['ca', 'de', 'en', 'es', 'fr', 'it', 'ja', 'pt', 'th', 'zh'])
     expect(new Set(scene.story.steps.map((s: { camera: unknown }) => JSON.stringify(s.camera))).size).toBe(scene.story.steps.length)
+  })
+})
+
+describe('the same tunnel in six files', () => {
+  const TRADES = ['drainage', 'electrical', 'road', 'safety', 'structure', 'ventilation'], file = (t: string): string => `models/envalira/tunnel-${t}.ifc`
+  it('is one tunnel for the ground: one cutting, one tube, one line', () => {
+    const sets = tunnelSets(TRADES.map((t) => ({ id: t, kind: 'tunnel' as const, parts: partsOf(file(t)) })))
+    expect(sets.map((s) => s.ids)).toEqual([TRADES])
+    const all = lay('set', sets[0].parts)
+    expect(all.ground.rings.filter((r) => r.areaM2 > 50)).toHaveLength(1)
+    // The same ground is opened as for the one file.
+    for (const [e, n] of [[170, -217.5], [202.9, -246.4], [251.1, -278.2], [309.9, -314.4]]) expect(open(all, e, n)).toBe(open(tunnel, e, n))
+    expect(all.ground.boreLines).toHaveLength(1)
+    expect(axisLength(all.ground.boreLines![0])).toBeGreaterThan(405); expect(axisLength(all.ground.boreLines![0])).toBeLessThan(440)
+  })
+  it.each(['electrical', 'ventilation'])('digs nothing for the file of %s alone, and says nobody can see it', (t) => {
+    const g = lay(file(t)).ground
+    expect(g.rings.filter((r) => r.areaM2 > 20)).toHaveLength(0)
+    expect(outOfSight([g])).toBe(true)
+  })
+  it('has the line and its stationing in the file of the road', () => {
+    const road = read(file('road'))
+    expect(road).toContain('IFCALIGNMENT('); expect(road.match(/IFCREFERENT\(/g)!.length).toBe(22)
   })
 })
