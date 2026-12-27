@@ -111,7 +111,7 @@ const FR: LivingModelsText = {
       ],
       shots: [
         { alt: 'Intérieur du tunnel IFC la nuit, avec des luminaires sous la voûte et des capteurs verts', caption: 'Minuit dans le tunnel. Peu de trafic, air sain, éclairage réduit. Valeurs simulées.' },
-        { alt: 'Capteurs orange sur la paroi du tunnel, avec leur mesure en ppm qui flotte à côté', caption: 'Les capteurs pendant le bouchon, chacun avec sa mesure. Valeurs simulées sur des équipements inventés.' },
+        { alt: 'Capteurs sur la paroi du tunnel avec leur mesure à côté : 14 ppm en vert près de l’entrée, 26 ppm en orange plus loin', caption: 'Les capteurs pendant le bouchon, chacun avec sa mesure. Valeurs simulées sur des équipements inventés.' },
         { alt: 'Accélérateurs bleus sous la voûte du tunnel IFC, les signaux de voie orange annonçant un trafic lent', caption: 'Les ventilateurs en marche sont bleus. Valeurs simulées.' },
         { alt: 'Transformateur et tableaux du tunnel IFC dans leur local à côté du tube, la charge flottant au-dessus', caption: 'Le local du transformateur. La charge est la somme des luminaires, des ventilateurs et du reste. Valeurs simulées.' },
         { alt: 'Refuge du tunnel IFC avec les volets de désenfumage ouverts en orange et les panneaux de secours en vert', caption: 'Fumée dans le refuge : volets ouverts, voies fermées, panneaux allumés. Un schéma de l’idée, pas une étude incendie.' },

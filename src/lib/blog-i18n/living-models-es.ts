@@ -111,7 +111,7 @@ const ES: LivingModelsText = {
       ],
       shots: [
         { alt: 'Interior del túnel IFC de noche, con lámparas en la bóveda y los sensores en verde', caption: 'Medianoche en el túnel. Poco tráfico, aire bueno y la luz baja. Valores simulados.' },
-        { alt: 'Sensores en la pared del túnel en color ámbar, con su lectura en ppm flotando al lado', caption: 'Los sensores durante el atasco, cada uno con su lectura. Valores simulados en equipos inventados.' },
+        { alt: 'Sensores en la pared del túnel con su lectura al lado: 14 ppm en verde cerca de la boca y 26 ppm en ámbar más adentro', caption: 'Los sensores durante el atasco, cada uno con su lectura. Valores simulados en equipos inventados.' },
         { alt: 'Ventiladores azules bajo la bóveda del túnel IFC mientras las señales de carril ámbar avisan de tráfico lento', caption: 'Los ventiladores en marcha se ven azules. Valores simulados.' },
         { alt: 'Transformador y cuadros del túnel IFC en su sala junto al tubo, con la carga flotando encima', caption: 'La sala del transformador. La carga es la suma de lámparas, ventiladores y lo demás. Valores simulados.' },
         { alt: 'Apartadero del túnel IFC con las compuertas de humo abiertas en ámbar y los rótulos de emergencia en verde', caption: 'Humo en el apartadero: compuertas abiertas, carriles cerrados y rótulos encendidos. Un esquema de la idea, no un estudio de incendios.' },

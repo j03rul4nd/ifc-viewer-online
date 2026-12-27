@@ -199,7 +199,7 @@ const EN: LivingModelsText = {
       ],
       shots: [
         { alt: 'Inside the IFC tunnel at night, with lamps along the vault and the sensors green', caption: 'Midnight in the tunnel. Little traffic, good air, the lamps turned down. Simulated values.' },
-        { alt: 'Sensors on the tunnel wall coloured amber with their readings in ppm floating beside them', caption: 'The sensors during the jam, each with its reading. Simulated values on invented equipment.' },
+        { alt: 'Sensors on the tunnel wall with their readings floating beside them: 14 ppm in green near the mouth, 26 ppm in amber further in', caption: 'The sensors during the jam, each with its reading. Simulated values on invented equipment.' },
         { alt: 'Jet fans in blue under the vault of the IFC tunnel while amber lane signals show slow traffic', caption: 'The fans that run are blue. Simulated values.' },
         { alt: 'Transformer and switchboards of the IFC tunnel in their room beside the tube, with the load floating over them', caption: 'The transformer room. The load is the sum of lamps, fans and the rest. Simulated values.' },
         { alt: 'Lay-by of the IFC tunnel with open smoke dampers in amber and lit emergency signs in green', caption: 'Smoke in the lay-by: open dampers, closed lanes, lit signs. A sketch of the idea, not a fire study.' },

@@ -111,7 +111,7 @@ const IT: LivingModelsText = {
       ],
       shots: [
         { alt: 'Interno della galleria IFC di notte, con lampade sotto la volta e sensori verdi', caption: 'Mezzanotte in galleria. Poco traffico, aria buona, luce bassa. Valori simulati.' },
-        { alt: 'Sensori color ambra sulla parete della galleria, con la lettura in ppm che galleggia accanto', caption: 'I sensori durante la coda, ognuno con la sua lettura. Valori simulati su apparecchi inventati.' },
+        { alt: 'Sensori sulla parete della galleria con la lettura accanto: 14 ppm in verde vicino all’imbocco, 26 ppm in ambra più all’interno', caption: 'I sensori durante la coda, ognuno con la sua lettura. Valori simulati su apparecchi inventati.' },
         { alt: 'Ventilatori blu sotto la volta della galleria IFC mentre i segnali di corsia ambra indicano traffico lento', caption: 'I ventilatori in funzione sono blu. Valori simulati.' },
         { alt: 'Trasformatore e quadri della galleria IFC nella loro stanza accanto al tubo, con il carico che galleggia sopra', caption: 'La stanza del trasformatore. Il carico è la somma di lampade, ventilatori e resto. Valori simulati.' },
         { alt: 'Piazzola della galleria IFC con le serrande fumi aperte in ambra e i cartelli di emergenza accesi in verde', caption: 'Fumo nella piazzola: serrande aperte, corsie chiuse, cartelli accesi. Uno schema dell’idea, non uno studio antincendio.' },

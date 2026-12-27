@@ -111,7 +111,7 @@ const DE: LivingModelsText = {
       ],
       shots: [
         { alt: 'Innenansicht des IFC-Tunnels bei Nacht mit Leuchten am Gewölbe und grünen Sensoren', caption: 'Mitternacht im Tunnel. Wenig Verkehr, gute Luft, gedämpftes Licht. Simulierte Werte.' },
-        { alt: 'Gelb gefärbte Sensoren an der Tunnelwand, daneben schweben ihre Messwerte in ppm', caption: 'Die Sensoren im Stau, jeder mit seinem Messwert. Simulierte Werte an erfundenen Geräten.' },
+        { alt: 'Sensoren an der Tunnelwand mit ihren Messwerten: 14 ppm in Grün nahe dem Portal, 26 ppm in Gelb weiter innen', caption: 'Die Sensoren im Stau, jeder mit seinem Messwert. Simulierte Werte an erfundenen Geräten.' },
         { alt: 'Blaue Strahlventilatoren unter dem Gewölbe des IFC-Tunnels, gelbe Fahrstreifensignale zeigen langsamen Verkehr', caption: 'Laufende Ventilatoren sind blau. Simulierte Werte.' },
         { alt: 'Transformator und Schaltschränke des IFC-Tunnels in ihrem Raum neben der Röhre, darüber schwebt die Last', caption: 'Der Transformatorraum. Die Last ist die Summe aus Leuchten, Ventilatoren und dem Rest. Simulierte Werte.' },
         { alt: 'Nothaltebucht des IFC-Tunnels mit offenen Rauchklappen in Gelb und grün leuchtenden Notrufschildern', caption: 'Rauch in der Nothaltebucht: offene Klappen, gesperrte Fahrstreifen, leuchtende Schilder. Eine Skizze der Idee, kein Brandgutachten.' },

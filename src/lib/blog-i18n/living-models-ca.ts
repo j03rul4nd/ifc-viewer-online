@@ -111,7 +111,7 @@ const CA: LivingModelsText = {
       ],
       shots: [
         { alt: 'Interior del túnel IFC de nit, amb llums a la volta i els sensors en verd', caption: 'Mitjanit al túnel. Poc trànsit, aire bo i la llum baixa. Valors simulats.' },
-        { alt: 'Sensors de color ambre a la paret del túnel, amb la lectura en ppm flotant al costat', caption: 'Els sensors durant la cua, cadascun amb la seva lectura. Valors simulats en equips inventats.' },
+        { alt: 'Sensors a la paret del túnel amb la lectura al costat: 14 ppm en verd prop de la boca i 26 ppm en ambre més endins', caption: 'Els sensors durant la cua, cadascun amb la seva lectura. Valors simulats en equips inventats.' },
         { alt: 'Ventiladors blaus sota la volta del túnel IFC mentre els senyals de carril ambre avisen de trànsit lent', caption: 'Els ventiladors en marxa es veuen blaus. Valors simulats.' },
         { alt: 'Transformador i quadres del túnel IFC a la seva sala al costat del tub, amb la càrrega flotant a sobre', caption: 'La sala del transformador. La càrrega és la suma de llums, ventiladors i la resta. Valors simulats.' },
         { alt: 'Apartador del túnel IFC amb les comportes de fum obertes en ambre i els rètols d’emergència en verd', caption: 'Fum a l’apartador: comportes obertes, carrils tancats i rètols encesos. Un esquema de la idea, no un estudi d’incendis.' },
