@@ -111,6 +111,7 @@ import { drawnTopSteps, type PlanBox } from './drawn-top'
 import { buildModelGround, MODEL_ORDER, PAVING_M } from './model-ground-mesh'
 import { floorOf, INSIDE_CUT_M, openHosts, type FlatHost, type HostCut, type HostView, type Openable } from './host-building'
 import { hiddenByModels, modelFootprintsFor, type HiddenByModel } from './model-context'
+import { endWaysAtModels } from './model-way-ends'
 import { drawnGroundM } from './ground-conform'
 import { pickAnchorModel, satelliteOffset, satelliteYaw, shouldPlaceSatellite, sameOriginOffset } from './multi-placement'
 import { placementOverGround, liftAboveGround, absoluteGroundM, localDatumAt } from './vertical-frame'
@@ -3709,8 +3710,19 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     return true
   }
 
+  /** Mapped ways end where a file of a road, a bridge, a railway or a tunnel begins. */
+  function endedAtModels(all: ReadonlyArray<OsmFeature>): ReadonlyArray<OsmFeature> {
+    if (!geoRoot || !placement) return all
+    const v = new THREE.Vector3(), toN = (p: { x: number; y: number }): { x: number; y: number } => { const l = geoRoot!.worldToLocal(v.set(p.x, 0, p.y)); return { x: l.x, y: l.y } }
+    const works = modelGrounds.filter(({ id }) => ['road', 'tunnel', 'bridge', 'railway'].includes(facilityKinds[id] ?? facilityKind))
+    if (works.length === 0) return all
+    return endWaysAtModels(all, works.map(({ ground: g }) => ({ floor: g.rings.map((r) => r.outer.map(toN)), above: g.above.map((r) => r.map(toN)), below: g.below.map((r) => r.map(toN)) })),
+      (p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: n.nx, y: n.ny } }, metresToNormalized(placement.lat), keptFeatureIds)
+  }
+
   /** What the models leave of the map; what they take is told, with its reason. */
-  function standingBeside(all: ReadonlyArray<OsmFeature>): OsmFeature[] {
+  function standingBeside(asked: ReadonlyArray<OsmFeature>): OsmFeature[] {
+    const all = endedAtModels(asked)
     const { kept, hidden } = hiddenByModels(all, modelSuppression(), keptFeatureIds)
     standingAsked = all
     hiddenLast = hidden.map((h) => h.id).join()

@@ -30,11 +30,15 @@ export function modelFootprintsFor(
   }
   const skirt = DEFAULT_MARGIN_M * mToN
   if (ALIGNMENT.has(kind)) rings([...g.above, ...g.rings.map((r) => r.outer)], { marginN: skirt })
-  else if (kind !== 'tunnel') {
+  // A tunnel's own cutting and mouth, in the open: the mapped road ends there too (model-way-ends).
+  else if (kind === 'tunnel') rings([...g.above, ...g.rings.map((r) => r.outer)], { kind: 'road', level: 'street', marginN: 0.5 * mToN })
+  else {
     // A parapet is no building: from about a storey up a model can be one.
     if (g.topM > 2) rings(g.above, { level: 'above', marginN: skirt })
     rings([...g.above, ...g.rings.map((r) => r.outer)], { level: 'street', marginN: 0.5 * mToN })
   }
+  // No house stands on a carriageway: a mapped building there is the toll's or the station's own roof.
+  if (kind === 'road' || kind === 'tunnel') rings(g.rings.map((r) => r.outer), { kind: 'building', level: 'above', marginN: 0, riseM: undefined })
   if (UNDERGROUND.has(kind)) rings(g.below, { kind: 'tunnel', level: 'below', marginN: skirt, noRoads: kind !== 'tunnel' })
   if (g.mouths.length > 0) out.push({ ...base, polygon: [], marginN: 0, mouths: g.mouths.map(toNormalized), mouthReachN: MOUTH_REACH_M * mToN })
   return out

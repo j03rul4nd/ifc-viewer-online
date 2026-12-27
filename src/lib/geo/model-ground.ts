@@ -8,8 +8,8 @@
 //
 //   floor   its own surface is the street here (ground floor, paving): the
 //           mapped ground goes, or it would lie over the model's
-//   open    nothing of the model covers a stair, a ramp or a light well that
-//           comes up to the street: the ground is open here
+//   open    nothing of the model covers a stair, a ramp, a light well or a road
+//           in its cutting that comes up to the street: the ground is open here
 //   above   something of it stands over the ground
 //   below   something of it lies under the ground
 //
@@ -61,7 +61,12 @@ const RAMP = /^IFCRAMP/
 /** Drawn in a file, but nothing anyone stands on or under. */
 export const NO_MATTER = /^IFC(SITE|SPACE|OPENINGELEMENT|ANNOTATION|GRID|BUILDING|BUILDINGSTOREY|PROJECT|VIRTUALELEMENT|GEOGRAPHICELEMENT|SPATIALZONE)$/i
 
-const F_UP = 1, F_WAY = 2, F_RAMP = 4, F_SLAB = 8
+/** A carriageway: under the open sky it is its own ground, however deep it is cut. */
+const ROADBED = /^IFC(PAVEMENT|COURSE)$/
+/** A cutting this deep needs its own sides in the model; without them it is a road in a tunnel nobody drew. */
+const CUT_ALONE_M = 3
+
+const F_UP = 1, F_WAY = 2, F_RAMP = 4, F_SLAB = 8, F_ROAD = 16
 const CELL_M = 0.2
 const MAX_CELLS = 900_000
 
@@ -161,7 +166,7 @@ export class ModelGroundRaster {
   add(ifcClass: string, tris: ArrayLike<number>): void {
     const cls = ifcClass.toUpperCase()
     if (NO_MATTER.test(cls)) return
-    const kind = (CIRCULATION.test(cls) ? F_WAY : 0) | (RAMP.test(cls) ? F_RAMP : 0) | (/^IFC(SLAB|COVERING|PAVEMENT|COURSE|FOOTING|PLATE)$/.test(cls) ? F_SLAB : 0)
+    const kind = (CIRCULATION.test(cls) ? F_WAY : 0) | (RAMP.test(cls) ? F_RAMP : 0) | (/^IFC(SLAB|COVERING|PAVEMENT|COURSE|FOOTING|PLATE)$/.test(cls) ? F_SLAB : 0) | (ROADBED.test(cls) ? F_ROAD : 0)
     const { c, s, cell, w, h } = this
     for (let t = 0; t + 8 < tris.length; t += 9) {
       const x = [0, 3, 6].map((k) => (tris[t + k] * c + tris[t + k + 2] * s - this.u0) / cell)
@@ -304,6 +309,24 @@ export class ModelGroundRaster {
       // One opening, not one per flight: what lies between a flight and its wall is open too.
       const r = Math.max(1, Math.round(0.4 / cell))
       this.close(zone, r, (k) => !solid(k) && !(has(k) && depth(k) > -LEVEL_M))
+    }
+
+    // ── A road in its open cutting ──
+    // Followed from its paving over what lies beside it at the same level (verges, gutters, banks), never under a roof
+    // and never into the hill: there the highest thing under the ground is the back of the lining, not the road.
+    {
+      const seen = new Uint8Array(n)
+      for (let k = 0; k < n; k++) if (zone[k]) seen[k] = 1
+      const open = (k: number): boolean => has(k) && !!(flag[k] & F_UP) && !roofed[k] && depth(k) < LEVEL_M
+      const from: number[] = []
+      for (let k = 0; k < n; k++) if (flag[k] & F_ROAD && open(k) && depth(k) < -LEVEL_M) from.push(k)
+      for (const k of from) {
+        if (seen[k]) continue
+        const all = flood([k], (a, b) => open(b) && depth(b) < -LEVEL_M / 2 && Math.abs(hi[a] - hi[b]) <= Math.max(0.3, cell * 1.6), seen)
+        const deep = all.filter((q) => depth(q) < -CUT_ALONE_M)
+        const keep = deep.length === 0 || parapets(deep) >= 0.4 ? all : all.filter((q) => depth(q) >= -CUT_ALONE_M)
+        if (keep.length * m2 >= 4) for (const q of keep) zone[q] = 3
+      }
     }
 
     // ── Yards that let light down ──
