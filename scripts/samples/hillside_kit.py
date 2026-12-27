@@ -40,10 +40,11 @@ def panel(outline, holes, t, out, inn, rev):
 
 def dressed(outline, holes, t, seed=1, course=.22, block=.46):
     """The same wall faced with rough stone."""
+    from shapely.affinity import translate
     from shapely.geometry import Polygon, box
     from shapely.ops import unary_union
     k = panel(outline, holes, t, 'mortar', 'plaster-in', 'stone-b'); P = Polygon(outline); x0, z0, x1, z1 = P.bounds
-    cut = unary_union([box(x0 - 1, z0 - 1, x1 + 1, z1 + 1).difference(P), *[box(*h) for h in holes]])
+    cut = translate(unary_union([box(x0 - 1, z0 - 1, x1 + 1, z1 + 1).difference(P), *[box(*h) for h in holes]]), -x0)   # the stones count from the end of the wall
     return masonry(k, x1 - x0, lambda u: z0, lambda u: z1, lambda u, z, o: (x0 + u, -o, z), STONES, 'mortar', course, block, .03, seed, cut.buffer(0) if not cut.is_empty else None, back=False)
 
 

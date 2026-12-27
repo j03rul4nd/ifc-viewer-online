@@ -53,7 +53,7 @@ MORE = {
     'fill': ('Soil put back', 'Soil', (.45, .34, .23), 0), 'gravel-d': ('Drainage gravel', 'Stone', (.62, .61, .58), 0), 'gravel-b': ('Gravel bed', 'Stone', (.55, .54, .51), 0),
     'red': ('Soil taken out', 'Soil', (.80, .25, .16), 0), 'blue': ('Soil put back, marked', 'Soil', (.16, .42, .72), 0), 'blue-2': ('Drainage gravel, marked', 'Stone', (.42, .66, .86), 0), 'blue-3': ('Topsoil, marked', 'Soil', (.30, .58, .52), 0),
     'cane-1': ('Cane', 'Wood', (.76, .64, .42), 0), 'cane-2': ('Cane, light', 'Wood', (.82, .71, .50), 0), 'cane-3': ('Cane, dark', 'Wood', (.68, .55, .35), 0),
-    'red-glass': ('Soil taken out, seen through', 'Soil', (.80, .25, .16), .55), 'line': ('Contour line', 'Paint', (.96, .94, .86), 0), 'line-5': ('Contour line, every five metres', 'Paint', (1.0, .80, .25), 0), 'mark': ('Mark', 'Paint', (.86, .16, .12), 0),
+    'nothing': ('Nothing', 'Air', (1, 1, 1), 1.0), 'red-glass': ('Soil taken out, seen through', 'Soil', (.80, .25, .16), .55), 'line': ('Contour line', 'Paint', (.96, .94, .86), 0), 'line-5': ('Contour line, every five metres', 'Paint', (1.0, .80, .25), 0), 'mark': ('Mark', 'Paint', (.86, .16, .12), 0),
     'lime': ('Lime render', 'Render', (.90, .87, .79), 0), 'stone-a': ('Local slate, brown', 'Stone', (.56, .47, .37), 0), 'stone-b': ('Local slate, grey', 'Stone', (.49, .45, .39), 0), 'stone-c': ('Local slate, ochre', 'Stone', (.64, .54, .41), 0), 'stone-d': ('Local slate, dark', 'Stone', (.43, .37, .31), 0), 'mortar': ('Lime mortar', 'Mortar', (.60, .55, .46), 0),
     'cope': ('Limestone coping', 'Stone', (.80, .75, .65), 0), 'step': ('Limestone step', 'Stone', (.76, .71, .61), 0), 'step-2': ('Limestone riser', 'Stone', (.66, .61, .52), 0),
     'tile-a': ('Curved clay tile', 'Ceramic', (.72, .42, .29), 0), 'tile-b2': ('Curved clay tile, light', 'Ceramic', (.79, .51, .36), 0), 'tile-c': ('Curved clay tile, burnt', 'Ceramic', (.61, .34, .24), 0), 'tile-d': ('Edge of the clay tile', 'Ceramic', (.52, .29, .21), 0),
@@ -76,6 +76,7 @@ GY, T2 = -27.1, -5.6                                       # planted step under 
 PX, PY, PL, PW, PD = 3.0, -24.45, 5.0, 2.2, 1.25            # pool
 BLOCK = (-10.0, -31.0, 13.0, -1.0)                          # the piece of hillside in the files
 DEEP = -14.0
+OVER = .10                                                  # see excavation()
 DOWN = 14.0                                                 # see model()
 BRIDGE = (-1.6, .9)                                          # over the gap behind the house
 SOIL = .25                                                  # topsoil
@@ -151,12 +152,12 @@ fills = put_back(now, first)
 total = lambda rows, *k: sum(W.volume(q[1]) for q in rows if not k or q[2] in k)
 
 
-def model(key, title, facility='Stepped house'):
+def model(key, title, facility='Stepped house', over=0.0):
     # The map takes the height of a file at its origin, and never sinks a file whose origin lies under the ground:
     # so the origin is DOWN metres downhill, where the upper floor stands just over it, and the site is moved back.
     at = (LAT - DOWN * math.cos(YAW) / 111132, LON + DOWN * math.sin(YAW) / (111320 * math.cos(math.radians(LAT))))
-    h = housing_house.House(key, title, at, YAW, Z0, MORE, 'Hillside plot, Vallvidrera (invented use)', 31, 10.4, 12.0, 7)
-    m = h.m; m.facility.Name = facility; m.site.RefElevation = float(Z0)
+    h = housing_house.House(key, title, at, YAW, Z0 + over, MORE, 'Hillside plot, Vallvidrera (invented use)', 31, 10.4, 12.0, 7)
+    m = h.m; m.facility.Name = facility; m.site.RefElevation = float(Z0 + over)
     m.zero.RelativePlacement = m.AX(0, DOWN, 0)
     m.f.by_type('IfcProjectedCRS')[0].VerticalDatum = None
     return h, m
@@ -198,7 +199,8 @@ def layers(m, elements, name, rows):
 
 
 def excavation(path, title='The hillside and what is dug out of it for a house'):
-    h, m = model('hillside-excavation', title, 'Excavation')
+    # Its top is the hillside itself: ten centimetres higher, so that the grass of the map does not hide it.
+    h, m = model('hillside-excavation', title, 'Excavation', OVER)
     under = first.copy(); under.p = [(q, (p[0], p[1], p[2] - SOIL), t) for q, p, t in first.p]
     lv = m.site
     top = m.add('IfcGeotechnicalStratum', 'Topsoil', lv, W.shell(Kit(), [(q, p, u[1], t) for (q, p, t), u in zip(first.p, under.p)], 'turf', 'soil-top'), mat='soil-top', ptype='SOLID', desc='First layer, 0.25 m (assumed)')
@@ -213,7 +215,7 @@ def excavation(path, title='The hillside and what is dug out of it for a house')
         v = W.volume(pieces); L, Wd, D = size(pieces)
         qto(m, e, 'Qto_EarthworksCutBaseQuantities', {'Length': L, 'Width': Wd, 'Depth': D, 'UndisturbedVolume': v, 'LooseVolume': v * LOOSE})
         m.pset('IFCVO_Soil', [e], {'LooseFactor': LOOSE, 'FactorSource': 'US Army FM 5-434, table 1-1, loam', 'VolumeMeasured': 'Only what lies inside the ground'}, name)
-    done(m, path, {'Relief': 'ICGC, Model d\'Elevacions del Terreny 5 m, CC BY 4.0, as the map draws it', 'Invented': 'The excavation and the house it is for', 'Slopes': 'Temporary sides at 45 degrees; not calculated'})
+    done(m, path, {'Relief': 'ICGC, Model d\'Elevacions del Terreny 5 m, CC BY 4.0, as the map draws it', 'Invented': 'The excavation and the house it is for', 'Slopes': 'Temporary sides at 45 degrees; not calculated', 'Height': f'The whole file stands {OVER:.2f} m over the ground, only to be seen over the grass of the map'})
 
 
 # ── File two: the house ───────────────────────────────────────────────────────
@@ -430,7 +432,7 @@ def outside(m, put, on, lvC, lvD):
     """The court one arrives at, the steps down the side, the terrace with its pool, and what grows."""
     s = m.site; g = ground
     SE = ('sett-1', 'sett-2', 'sett-1', 'sett-3')
-    k = Kit().box('concrete-2', CX0, YW - .3, COURT - .3, CX1, CY + .35, COURT - .08, 't').box('screed', CX0, YW - .3, COURT - .08, CX1, CY + .35, COURT - .012); G_.paving(k, SE, CX0, YW - .3, CX1, CY + .35, .2, COURT, (), 3, .012, .14)
+    k = Kit().box('gravel', CX0, YW, COURT - .45, CX1, CY + .35, COURT - .3, 't').box('concrete-2', CX0, YW - .3, COURT - .3, CX1, CY + .35, COURT - .08, 't').box('screed', CX0, YW - .3, COURT - .08, CX1, CY + .35, COURT - .012); G_.paving(k, SE, CX0, YW - .3, CX1, CY + .35, .2, COURT, (), 3, .012, .14)
     # From the road: a ramp for the car, steps for people, a stone wall between
     y0, y1 = CY + .35, ROAD_Y; z = lambda x, y: COURT + (road(x) - COURT) * max(0, min(1, (y - y0) / (y1 - y0)))
     a, b = RAMP; n, q = 10, 8                                # one element with the court: paving that falls from the road and ends level
@@ -561,7 +563,7 @@ def plain(m, put, z):
 
 def marks(m, put, pieces, contours=True):
     """Contour lines a metre apart on the ground, and the drop under a house twelve metres deep."""
-    k = Kit(); up = .05
+    k = Kit(); up = .14
     if contours:
         for h in range(math.ceil(Z0 + DEEP), math.floor(Z0 + 8)):
             z = h - Z0; five = h % 5 == 0; w = .09 if five else .035
@@ -569,7 +571,7 @@ def marks(m, put, pieces, contours=True):
                 on = [(p, W.z_of(pl, p) - z) for p in poly]; cut_ = [tuple(a[0][i] + (b[0][i] - a[0][i]) * a[1] / (a[1] - b[1]) for i in (0, 1)) for a, b in zip(on, on[1:] + on[:1]) if (a[1] < 0) != (b[1] < 0)]
                 if len(cut_) == 2 and math.dist(*cut_) > .01: k.tube('line-5' if five else 'line', [(*cut_[0], z + up), (*cut_[1], z + up)], w, 5)
         put('IfcBuildingElementProxy', 'Contour lines, one metre apart', m.site, k, 'NOTDEFINED', mat='line')
-    hi, lo = ground(0, YA), ground(0, YF); k = Kit(); q = [(0, y, ground(0, y) + .12) for y in [BLOCK[1] + .2 + i * .5 for i in range(59)]]; k.tube('mark', q, .06, 6); put('IfcBuildingElementProxy', 'Line of the section', m.site, k, 'NOTDEFINED', mat='mark')
+    hi, lo = ground(0, YA), ground(0, YF); k = Kit(); q = [(0, y, ground(0, y) + .2) for y in [BLOCK[1] + .2 + i * .5 for i in range(59)]]; k.tube('mark', q, .06, 6); put('IfcBuildingElementProxy', 'Line of the section', m.site, k, 'NOTDEFINED', mat='mark')
     k = Kit().tube('mark', [(0, YA, hi), (0, YF, hi)], .06, 8).tube('mark', [(0, YF, hi), (0, YF, lo)], .1, 8); [k.lathe('mark', [(0, z - .2), (.2, z), (0, z + .2)], 12, 0, y) for y, z in ((YA, hi), (YF, hi), (YF, lo))]
     for a, b in ((XW, YF), (XE, YF)): k.tube('mark', [(a, b, hi), (a, b, ground(a, b))], .03, 6)
     k.tube('mark', [(XW, YF, hi), (XE, YF, hi), (XE, YA, hi), (XW, YA, hi), (XW, YF, hi)], .04, 6)
@@ -582,12 +584,14 @@ def body(m, name, pieces, mat, lift=0.0): return m.add('IfcBuildingElementProxy'
 def stage(name, path):
     """Pictures of the way there. Each file says so in its title: none of them is the finished house."""
     title = 'Picture for the article, not the finished house: ' + name
-    if name in ('walls', 'fill'): return house(path, True, False, dug, name == 'fill', title)
     h, m = model('hillside-' + name, title); put = Put(m); s = first.copy(); G = 'IfcGeotechnicalStratum'
     soil = lambda q, n: m.add(G, n, m.site, W.shell(Kit(), q.solid(DEEP), {'g': 'turf', 'c': 'soil-2', 'f': 'turf'}, 'soil', 'soil'), mat='soil', ptype='SOLID')
     x0, x1 = XW - .6, XE + .6
-    if name == 'slope': soil(s, 'The hillside'); marks(m, put, first.p)
-    if name == 'lift': soil(dug, 'The hillside after the dig'); [body(m, 'Soil taken out: ' + q[0], q[1], 'red', 9.0) for q in cuts]
+    if name not in ('slope', 'float'):                       # nothing one sees: it tells the map to open its ground over all of the block
+        m.add('IfcRamp', 'Opening for the map', m.site, W.shell(Kit(), [(q, p, (p[0], p[1], p[2] - .02), t) for q, p, t in first.p], 'nothing', 'nothing'), mat='nothing', ptype='NOTDEFINED')
+    if name in ('walls', 'fill'): left(m, True, name == 'fill'); walls_and_drain(m, put)
+    if name == 'slope': marks(m, put, first.p)
+    if name == 'lift': soil(dug, 'The hillside after the dig'); [body(m, 'Soil taken out: ' + q[0], q[1], 'red', 7.5) for q in cuts]
     if name == 'hole': soil(dug, 'The hillside after the dig')
     if name == 'float': plain(m, put, round((ground(0, YA) + ground(0, YF)) / 2, 1))
     if name == 'raise':

@@ -146,7 +146,7 @@ describe('the two files and their scene', () => {
   it('are IFC4X3, small, on the same place, and say that they are invented', () => {
     for (const f of [SOIL, HOUSE]) { expect(f).toMatch(/FILE_SCHEMA\(\('IFC4X3/); expect(f.length).toBeLessThan(6e6); expect(f).toContain('IFCVO_Provenance'); expect(f).toMatch(/invented/); expect(f).toContain('EPSG:25831') }
     const place = (f: string): string => /=IFCMAPCONVERSION\(#\d+,#\d+,(.*)\);/.exec(f)![1]
-    expect(place(SOIL)).toBe(place(HOUSE)); expect(Number(place(HOUSE).split(',')[2])).toBeCloseTo(relief.z0, 3)
+    expect(place(SOIL).split(',').slice(0, 2)).toEqual(place(HOUSE).split(',').slice(0, 2)); expect(Number(place(SOIL).split(',')[2]) - relief.z0).toBeCloseTo(0.1, 6); expect(Number(place(HOUSE).split(',')[2])).toBeCloseTo(relief.z0, 3)
     // The origin stands just over the ground: the map never sinks a file whose origin is under it.
     expect(-ground(0, -DOWN)).toBeGreaterThan(0.2); expect(-ground(0, -DOWN)).toBeLessThan(4)
   })
