@@ -46,7 +46,7 @@ import {
 import {
   DEFAULT_MARGIN_M,
   expandPolygon, pointInPolygon, withAttachedPartsRemoved,
-  explainSuppression, type FacilityKind, type SuppressionPolicy,
+  explainSuppression, isBuildingKind, type FacilityKind, type SuppressionPolicy,
 } from './context-suppression'
 import { createModelStaging, type ModelStaging } from './model-staging'
 import { createFacadeMaterial, createUnlitFacadeMaterial, currentLightTint, setFacadeGround, setFacadeLook, setFacadeSun } from './facade-shader'
@@ -116,6 +116,7 @@ import { insideRing, ModelParts, modelGroundSteps, type ModelGround } from './mo
 import { drawnTopSteps, type PlanBox } from './drawn-top'
 import { buildModelGround, MODEL_ORDER, PAVING_M } from './model-ground-mesh'
 import { floorOf, INSIDE_CUT_M, openHosts, type FlatHost, type HostCut, type HostView, type Openable } from './host-building'
+import { openBlocks } from './model-in-block'
 import { planBox, shopFront } from './host-section'
 import { hiddenByModels, modelFootprintsFor, type HiddenByModel } from './model-context'
 import { endWaysAtModels } from './model-way-ends'
@@ -185,7 +186,7 @@ import {
   ERROR_BACKOFF_MS, blockBounds, blockKey, blockRequest, blockToFetch, boxAround, createFollowState,
   doubledBuildings, inBox, mergeDistrict, touchLru, type BlockId,
 } from './district-blocks'
-import { FEATURE_KINDS, type OsmFeature, type FeatureKind } from './osm-features'
+import { FEATURE_KINDS, type LatLonPoint, type OsmFeature, type FeatureKind } from './osm-features'
 import type { BuildingsRequest, BuildingsResponse, BuildingsWorkerMessage } from '../../workers/geo-buildings.worker'
 import { applyBuildingPatch, joinUpdates, LATE_KINDS, lateUpdateApplies, PLOT_KINDS, type CatastroUpdate } from './catastro-late'
 import type { CatastroStatus } from './catastro-source'
@@ -662,6 +663,8 @@ export interface GeoSystemAPI {
     keep?: ReadonlyArray<string>
     /** For a file that is one flat of a building: whether the storeys over it are drawn. */
     hostView?: HostView
+    /** Cut a model's plot out of a mapped building far larger than it, such as a block drawn as one. True unless told. */
+    openBlocks?: boolean
   }): void
   /** The building each flat was found in, whenever a build has opened it. */
   onFlatHosts(cb: ((list: ReadonlyArray<FlatHost>) => void) | null): void
@@ -1388,6 +1391,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let suppressContext = true
   let facilityKind: FacilityKind = 'unknown'
   let suppressionOverrides: SuppressionPolicy | undefined
+  let openBlocksToo = true
   /** What each file is a model of, by model id; the active one's kind is for a host that cannot say. */
   let facilityKinds: Readonly<Record<string, FacilityKind>> = {}
   /** Mapped features the user asked back although a model stands in for them. */
@@ -1846,6 +1850,27 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // A shop in a gallery is cut where the gallery is: one plan, not two.
     cutFlats(new Map(hostView === 'inside' ? flatHosts.map((h) => [h.modelId, plans.find((q) => q.modelId === (h.within ?? h.modelId))!.floorY + INSIDE_CUT_M]) : []))
     return opened.features
+  }
+  /** The blocks the map has as one building, opened where a house of them is a model (model-in-block). */
+  function openForHouses<T extends Openable>(buildings: T[], opts: LayerMeshOptions): T[] {
+    if (!suppressContext || !openBlocksToo || !geoRoot) return buildings
+    const root = geoRoot, v = new THREE.Vector3(), mToN = groundFrameFor(opts).mToN
+    // A model that stands on a roof, or hangs over the street, is no house of the block.
+    const houses = modelGrounds.filter(({ id, ground }) => {
+      if (standsInside(id) || !isBuildingKind(facilityKinds[id] ?? facilityKind) || ground.topM <= 2 || ground.above.length === 0) return false
+      const x = ground.box.reduce((a, p) => a + p.x, 0) / ground.box.length, z = ground.box.reduce((a, p) => a + p.y, 0) / ground.box.length
+      return ground.minY - (api.groundHeightAt(x, z) ?? ground.minY) < 2.5
+    })
+    if (houses.length === 0) return buildings
+    root.updateMatrixWorld(true)
+    const first = root.worldToLocal(v.set(houses[0].ground.box[0].x, 0, houses[0].ground.box[0].y)), ox = first.x, oy = first.y
+    const inPlan = (nx: number, ny: number) => ({ x: (nx - ox) / mToN, y: (ny - oy) / mToN })
+    const plan = (r: ReadonlyArray<{ lat: number; lon: number }>) => r.map((q) => { const n = latLonToNormalized(q.lat, q.lon); return inPlan(n.nx, n.ny) })
+    return openBlocks(
+      buildings, houses.map(({ id, ground }) => ({ modelId: id, plan: ground.above.map((r) => r.map((c) => { const l = root.worldToLocal(v.set(c.x, 0, c.y)); return inPlan(l.x, l.y) })) })), keptFeatureIds,
+      (f) => ({ ring: plan(f.ring), holes: (f.holes ?? []).map(plan) }),
+      (q) => { const n = normalizedToLatLon(q.x * mToN + ox, q.y * mToN + oy); return { lat: n.lat, lon: n.lon } },
+    )
   }
   // ── A flat cut over its floor, to look into its rooms: its file alone, never the city ──
   let flatCuts = new Map<string, THREE.Plane>()
@@ -2584,6 +2609,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (next.kind !== undefined) facilityKind = next.kind
       if (next.kinds !== undefined) facilityKinds = next.kinds
       if (next.overrides !== undefined) suppressionOverrides = next.overrides
+      if (next.openBlocks !== undefined) openBlocksToo = next.openBlocks
       if (next.keep !== undefined) keptFeatureIds = new Set(next.keep)
       if (next.hostView !== undefined) hostView = next.hostView
       if (next.enabled !== undefined) drawModelGround()
@@ -4027,7 +4053,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       case 'building': {
         let footprints: Array<{
           id: string; ring: NonNullable<OsmFeature['ring']>; holes?: OsmFeature['holes']
-          height: OsmFeature['height']; style: OsmFeature['style']; isBuildingPart?: boolean; interior?: boolean; host?: HostCut; name?: string
+          height: OsmFeature['height']; style: OsmFeature['style']; isBuildingPart?: boolean; interior?: boolean; host?: HostCut; plots?: LatLonPoint[][]; name?: string
         }> = features
           // A raised station is drawn with its tracks (elevated-station), not as a block.
           .filter((f) => f.kind === 'building' && f.ring && !f.style.raisedStation)
@@ -4050,6 +4076,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         footprints = lowHouses(footprints)
         // Last: by now every one of them has the height it is drawn with.
         footprints = openForFlats(footprints, opts)
+        footprints = openForHouses(footprints, opts)
         // At 'detailed' the facades join the same sun as the ground and the
         // canopies; at 'simple' they stay unlit, which is cheaper and is the
         // right answer when the surroundings are only there for orientation.

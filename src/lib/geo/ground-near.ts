@@ -35,6 +35,8 @@ export interface NearGround {
   heights: Float32Array
   /** One per cell, by row: whether it is split. */
   split: Uint8Array
+  /** One per piece of a cell, (cols·n) per row: 1 where a correction reaches it or a piece beside it. */
+  reached?: Uint8Array
 }
 
 /** Pieces a patch's cell is split into, or 1 when it is fine enough as it is. */
@@ -56,6 +58,27 @@ export function curveAt(at: (index: number) => number, grid: number, gx: number,
   const p = (c: number, r: number): number => at(Math.min(grid, Math.max(0, r)) * (grid + 1) + Math.min(grid, Math.max(0, c)))
   const row = (r: number): number => curve(p(i - 1, r), p(i, r), p(i + 1, r), p(i + 2, r), x - i)
   return curve(row(j - 1), row(j), row(j + 1), row(j + 2), y - j)
+}
+
+/**
+ * `curveAt` for many points asked one after another, most of them in the same cell: its sixteen
+ * samples are kept. The same answer to the last bit. `state` is anything that changes when the
+ * field does.
+ */
+export function curveReader(at: (index: number) => number, grid: number): (gx: number, gy: number, state: number) => number {
+  const z = new Float64Array(16)
+  let ci = -1, cj = -1, was = NaN
+  const verts = grid + 1, last = (k: number): number => (k < 0 ? 0 : k > grid ? grid : k)
+  return (gx, gy, state) => {
+    const x = Math.min(grid, Math.max(0, gx)), y = Math.min(grid, Math.max(0, gy))
+    const i = Math.min(grid - 1, Math.floor(x)), j = Math.min(grid - 1, Math.floor(y))
+    if (i !== ci || j !== cj || state !== was) {
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) z[r * 4 + c] = at(last(j - 1 + r) * verts + last(i - 1 + c))
+      ci = i; cj = j; was = state
+    }
+    const u = x - i, v = y - j
+    return curve(curve(z[0], z[1], z[2], z[3], u), curve(z[4], z[5], z[6], z[7], u), curve(z[8], z[9], z[10], z[11], u), curve(z[12], z[13], z[14], z[15], u), v)
+  }
 }
 
 export interface NearOptions {
@@ -111,6 +134,13 @@ export function* refineSteps(o: NearOptions): Steps<NearGround | null> {
       }
     }
   }
+  yield
+  const reached = new Uint8Array((W - 1) * (H - 1))
+  for (let k = 0; k < touched.length; k++) if (touched[k]) {
+    const x = k % W, y = (k - x) / W
+    for (let b = Math.max(0, y - 2); b <= Math.min(H - 2, y + 1); b++) for (let a = Math.max(0, x - 2); a <= Math.min(W - 2, x + 1); a++) reached[b * (W - 1) + a] = 1
+  }
+  yield
   const split = new Uint8Array(cols * rows)
   let any = false
   const each = (cx: number, cy: number, f: (k: number, z: number) => void): void => {
@@ -166,7 +196,7 @@ export function* refineSteps(o: NearOptions): Steps<NearGround | null> {
       for (let c = 0; c < 3; c++) if (w[c] > 0) heights[at[c]] = Math.max(maxM - 0.5, heights[at[c]] - (over * w[c]) / sum)
     }
   }
-  return { col: o.col, row: o.row, cols, rows, n, heights, split }
+  return { col: o.col, row: o.row, cols, rows, n, heights, split, reached }
 }
 
 /** Height on the drawn triangles at a position in cells, or null outside the square. */
@@ -178,6 +208,14 @@ export function nearHeightM(near: NearGround, gx: number, gy: number, smooth = f
   const k = j * (w + 1) + i, z = near.heights
   const a = z[k], b = z[k + w + 1], c = z[k + w + 2], d = z[k + 1]
   return smooth ? (a * (1 - u) + d * u) * (1 - v) + (b * (1 - u) + c * u) * v : onCell(a, b, c, d, u, v)
+}
+
+/** Whether no correction comes near a position in cells: the drawn ground is then all there is to say. */
+export function untouched(near: NearGround, gx: number, gy: number): boolean {
+  const { reached, n } = near
+  if (!reached) return false
+  const x = Math.floor((gx - near.col) * n), y = Math.floor((gy - near.row) * n), w = near.cols * n
+  return x >= 0 && y >= 0 && x < w && y < near.rows * n && reached[y * w + x] === 0
 }
 
 export const isSplit = (near: NearGround, cx: number, cy: number): boolean => {

@@ -6,7 +6,7 @@
 
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
-import { deviceKey, sameReading, type Binding, type DeviceSource, type Reading } from '../lib/twin/devices'
+import { deviceKey, isDemoUrl, sameReading, type Binding, type DeviceSource, type Reading } from '../lib/twin/devices'
 
 const LS_KEY = 'ifc-twin-devices:v1'
 const SECRETS_KEY = 'ifc-twin-secrets:v1'
@@ -39,12 +39,12 @@ function ephemeralVisit(): boolean {
 }
 
 /**
- * Simulated sources (`sim:…`) are demos: they never outlive the page. Saved
+ * Simulated and recorded sources (`sim:…`, `rec:…`) are demos: they never outlive the page. Saved
  * once by an older version, they came back on every visit and raised their
  * alerts before anything was open.
  */
 function withoutDemos(p: Persisted): Persisted {
-  const sources = p.sources.filter((x) => !x.url.startsWith('sim:'))
+  const sources = p.sources.filter((x) => !isDemoUrl(x.url))
   const keep = new Set(sources.map((x) => x.id))
   return { v: 1, sources, bindings: p.bindings.filter((b) => keep.has(b.sourceId)) }
 }
@@ -105,7 +105,7 @@ if (typeof window !== 'undefined') {
   // tab's next save would put the old one back. An edit of its own comes first.
   window.addEventListener('storage', (e) => {
     if (e.key !== LS_KEY || !persistEnabled || saveTimer) return
-    const p = load(), demos = useTwinDeviceStore.getState().sources.filter((x) => x.url.startsWith('sim:')), keep = new Set(demos.map((x) => x.id))
+    const p = load(), demos = useTwinDeviceStore.getState().sources.filter((x) => isDemoUrl(x.url)), keep = new Set(demos.map((x) => x.id))
     useTwinDeviceStore.setState((s) => ({ sources: [...p.sources, ...demos], bindings: [...p.bindings, ...s.bindings.filter((b) => keep.has(b.sourceId))], version: s.version + 1 }))
   })
 }

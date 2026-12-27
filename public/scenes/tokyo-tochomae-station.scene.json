@@ -1,58 +1,1026 @@
 {
-  "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
-  "format": "ifc-viewer-scene",
-  "v": 1,
-  "meta": {
-    "title": "Tokyo · Tochōmae — the station under the street (demo)",
-    "description": "A demo IFC 4.3 model of Tochōmae station under its street in Nishi-Shinjuku: exits, passages, concourse with ticket gates, two island platforms, four tracks and the tunnels, in the 3D city with the ground cut open. Track lines, platform position and length and the order of the levels follow OpenStreetMap; every depth and all equipment are typical values.",
-    "license": "CC BY 4.0 (this scene document). Model positions © OpenStreetMap contributors (ODbL).",
-    "tags": [
-      "tokyo",
-      "station",
-      "underground",
-      "IFC 4.3",
-      "demo"
-    ],
-    "place": {
-      "name": "Tochōmae, Shinjuku, Tokyo",
-      "lat": 35.690606,
-      "lon": 139.692814
-    },
-    "createdAt": "2026-12-25T00:00:00Z",
-    "notes": [
-      "Demo model, not a survey and not the operator's. OpenStreetMap maps no depth: passages at -4.8 m, concourse at -9.4 m, platforms at -14.8 m and top of rail at -15.8 m are typical values.",
-      "The brown face under the street is drawn by the viewer where the section cuts the ground. Its layers are tones, not geology: no borehole or survey is behind them.",
-      "Platforms are as wide as the room between the mapped tracks; OpenStreetMap draws them as narrow strips."
-    ]
-  },
-  "models": [
-    {
-      "url": "/models/tokyo/tochomae-station.ifc",
-      "name": "tochomae-station.ifc"
-    },
-    {
-      "url": "/models/tokyo/tochomae-a4-entrance.ifc",
-      "name": "tochomae-a4-entrance.ifc"
-    }
+ "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+ "format": "ifc-viewer-scene",
+ "v": 1,
+ "meta": {
+  "title": "Tokyo · Tochōmae — the station under the street (demo)",
+  "description": "A demo IFC 4.3 model of Tochōmae station under its street in Nishi-Shinjuku: exits, passages, concourse with ticket gates, two island platforms, four tracks and the tunnels, in the 3D city with the ground cut open. Track lines, platform position and length and the order of the levels follow OpenStreetMap; every depth and all equipment are typical values.",
+  "license": "CC BY 4.0 (this scene document). Model positions © OpenStreetMap contributors (ODbL).",
+  "tags": [
+   "tokyo",
+   "station",
+   "underground",
+   "IFC 4.3",
+   "demo"
   ],
-  "view": {
-    "map": "terrain,buildings",
-    "finish": "file",
-    "rails": [
-      {
-        "ways": ["w662712692", "w834672577", "w831290450", "w834672578", "w831290452", "w831290454", "w831290453"],
-        "y": -15.8,
-        "carM": 16.6
+  "place": {
+   "name": "Tochōmae, Shinjuku, Tokyo",
+   "lat": 35.690606,
+   "lon": 139.692814
+  },
+  "createdAt": "2026-12-25T00:00:00Z",
+  "notes": [
+   "Demo model, not a survey and not the operator's. OpenStreetMap maps no depth: passages at -4.8 m, concourse at -9.4 m, platforms at -14.8 m and top of rail at -15.8 m are typical values.",
+   "The brown face under the street is drawn by the viewer where the section cuts the ground. Its layers are tones, not geology: no borehole or survey is behind them.",
+   "Platforms are as wide as the room between the mapped tracks; OpenStreetMap draws them as narrow strips.",
+   "Trains: Bureau of Transportation, Tokyo Metropolitan Government / Association for Open Data of Public Transportation (CC BY 4.0). The feed gives the station or the stretch; the place in between is worked out."
+  ]
+ },
+ "models": [
+  {
+   "url": "/models/tokyo/tochomae-station.ifc",
+   "name": "tochomae-station.ifc"
+  },
+  {
+   "url": "/models/tokyo/tochomae-a4-entrance.ifc",
+   "name": "tochomae-a4-entrance.ifc"
+  }
+ ],
+ "twin": {
+  "sources": [
+   {
+    "id": "map-trains",
+    "name": "Toei trains (ODPT, live)",
+    "url": "https://api-public.odpt.org/api/v4/odpt:Train?odpt:operator=odpt.Operator:Toei",
+    "intervalS": 30,
+    "enabled": true,
+    "mapping": {
+     "listPath": "",
+     "idField": "owl:sameAs",
+     "timeField": "dc:date"
+    }
+   },
+   {
+    "id": "map-platforms",
+    "name": "Tracks of the map (worked out from the trains)",
+    "url": "map:platforms",
+    "intervalS": 5,
+    "enabled": true,
+    "mapping": {
+     "listPath": "",
+     "idField": "id",
+     "timeField": "updated"
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "id": "still-train",
+    "name": "The model’s own train steps aside",
+    "names": {
+     "es": "El tren del modelo se aparta",
+     "ca": "El tren del model s’aparta",
+     "fr": "Le train du modèle s’efface",
+     "de": "Der Zug des Modells macht Platz",
+     "it": "Il treno del modello si fa da parte",
+     "pt": "O trem do modelo dá lugar",
+     "ja": "モデルの列車は隠れます",
+     "zh": "模型自带列车让位",
+     "th": "รถไฟของโมเดลหลีกทาง"
+    },
+    "sourceId": "map-platforms",
+    "deviceId": "w831290450",
+    "targets": [],
+    "query": {
+     "classes": [],
+     "storey": "",
+     "nameContains": "Train at platform 2"
+    },
+    "rules": [
+     {
+      "id": "aside",
+      "name": "Trains of the map are running",
+      "names": {
+       "es": "Circulan los trenes del mapa",
+       "ca": "Circulen els trens del mapa",
+       "fr": "Les trains de la carte circulent",
+       "de": "Die Züge der Karte fahren",
+       "it": "Circolano i treni della mappa",
+       "pt": "Os trens do mapa circulam",
+       "ja": "地図の列車が運行中",
+       "zh": "地图列车运行中",
+       "th": "รถไฟบนแผนที่กำลังวิ่ง"
+      },
+      "match": "all",
+      "filters": [],
+      "effect": {
+       "color": null,
+       "opacity": 1,
+       "hide": true
       }
+     }
     ],
-    "solar": "2026-05-20T10:30",
-    "section": {
-      "point": [96.7, 0, -48.83],
-      "normal": [0.1945, 0, 0.9809]
+    "staleColor": null,
+    "staleAfterS": 0
+   },
+   {
+    "id": "edge-1",
+    "name": "Platform 1 — tactile paving",
+    "names": {
+     "es": "Andén 1: pavimento táctil",
+     "ca": "Andana 1: paviment tàctil",
+     "fr": "Quai 1 : dalles podotactiles",
+     "de": "Bahnsteig 1: Leitstreifen",
+     "it": "Binario 1: pavimento tattile",
+     "pt": "Plataforma 1: piso tátil",
+     "ja": "1番線の点字ブロック",
+     "zh": "1 号站台盲道",
+     "th": "ชานชาลา 1: ทางเดินสัมผัส"
+    },
+    "sourceId": "map-platforms",
+    "deviceId": "w662712692",
+    "targets": [],
+    "query": {
+     "classes": [],
+     "storey": "",
+     "nameContains": "Platform 1, tactile paving"
+    },
+    "rules": [
+     {
+      "id": "standing",
+      "name": "A train stands here",
+      "names": {
+       "es": "Hay un tren parado",
+       "ca": "Hi ha un tren aturat",
+       "fr": "Un train est à quai",
+       "de": "Ein Zug steht hier",
+       "it": "C’è un treno fermo",
+       "pt": "Há um trem parado",
+       "ja": "列車が停車中",
+       "zh": "列车停靠中",
+       "th": "รถไฟจอดอยู่"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "state",
+        "op": "eq",
+        "value": "standing"
+       },
+       {
+        "field": "stop",
+        "op": "eq",
+        "value": "都庁前"
+       }
+      ],
+      "effect": {
+       "color": "#3fa866",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "coming",
+      "name": "A train is on its way here",
+      "names": {
+       "es": "Viene un tren",
+       "ca": "Ve un tren",
+       "fr": "Un train arrive",
+       "de": "Ein Zug kommt",
+       "it": "Sta arrivando un treno",
+       "pt": "Um trem está chegando",
+       "ja": "列車が接近中",
+       "zh": "列车即将进站",
+       "th": "รถไฟกำลังมา"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "state",
+        "op": "eq",
+        "value": "coming"
+       },
+       {
+        "field": "stop",
+        "op": "eq",
+        "value": "都庁前"
+       }
+      ],
+      "effect": {
+       "color": "#e9a23b",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 60
+   },
+   {
+    "id": "display-1",
+    "name": "Platform 1 — departure displays",
+    "names": {
+     "es": "Andén 1: pantallas de salidas",
+     "ca": "Andana 1: pantalles de sortides",
+     "fr": "Quai 1 : écrans des départs",
+     "de": "Bahnsteig 1: Abfahrtsanzeigen",
+     "it": "Binario 1: schermi delle partenze",
+     "pt": "Plataforma 1: painéis de partidas",
+     "ja": "1番線の発車案内",
+     "zh": "1 号站台发车屏",
+     "th": "ชานชาลา 1: จอแสดงเวลาออก"
+    },
+    "sourceId": "map-platforms",
+    "deviceId": "w662712692",
+    "targets": [],
+    "query": {
+     "classes": [],
+     "storey": "",
+     "nameContains": "Departure display, platform 1"
+    },
+    "rules": [
+     {
+      "id": "standing",
+      "name": "A train stands here",
+      "names": {
+       "es": "Hay un tren parado",
+       "ca": "Hi ha un tren aturat",
+       "fr": "Un train est à quai",
+       "de": "Ein Zug steht hier",
+       "it": "C’è un treno fermo",
+       "pt": "Há um trem parado",
+       "ja": "列車が停車中",
+       "zh": "列车停靠中",
+       "th": "รถไฟจอดอยู่"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "state",
+        "op": "eq",
+        "value": "standing"
+       },
+       {
+        "field": "stop",
+        "op": "eq",
+        "value": "都庁前"
+       }
+      ],
+      "effect": {
+       "color": "#3fa866",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "coming",
+      "name": "A train is on its way here",
+      "names": {
+       "es": "Viene un tren",
+       "ca": "Ve un tren",
+       "fr": "Un train arrive",
+       "de": "Ein Zug kommt",
+       "it": "Sta arrivando un treno",
+       "pt": "Um trem está chegando",
+       "ja": "列車が接近中",
+       "zh": "列车即将进站",
+       "th": "รถไฟกำลังมา"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "state",
+        "op": "eq",
+        "value": "coming"
+       },
+       {
+        "field": "stop",
+        "op": "eq",
+        "value": "都庁前"
+       }
+      ],
+      "effect": {
+       "color": "#e9a23b",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 60
+   },
+   {
+    "id": "edge-2",
+    "name": "Platform 2 — tactile paving",
+    "names": {
+     "es": "Andén 2: pavimento táctil",
+     "ca": "Andana 2: paviment tàctil",
+     "fr": "Quai 2 : dalles podotactiles",
+     "de": "Bahnsteig 2: Leitstreifen",
+     "it": "Binario 2: pavimento tattile",
+     "pt": "Plataforma 2: piso tátil",
+     "ja": "2番線の点字ブロック",
+     "zh": "2 号站台盲道",
+     "th": "ชานชาลา 2: ทางเดินสัมผัส"
+    },
+    "sourceId": "map-platforms",
+    "deviceId": "w831290450",
+    "targets": [],
+    "query": {
+     "classes": [],
+     "storey": "",
+     "nameContains": "Platform 2, tactile paving"
+    },
+    "rules": [
+     {
+      "id": "standing",
+      "name": "A train stands here",
+      "names": {
+       "es": "Hay un tren parado",
+       "ca": "Hi ha un tren aturat",
+       "fr": "Un train est à quai",
+       "de": "Ein Zug steht hier",
+       "it": "C’è un treno fermo",
+       "pt": "Há um trem parado",
+       "ja": "列車が停車中",
+       "zh": "列车停靠中",
+       "th": "รถไฟจอดอยู่"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "state",
+        "op": "eq",
+        "value": "standing"
+       },
+       {
+        "field": "stop",
+        "op": "eq",
+        "value": "都庁前"
+       }
+      ],
+      "effect": {
+       "color": "#3fa866",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "coming",
+      "name": "A train is on its way here",
+      "names": {
+       "es": "Viene un tren",
+       "ca": "Ve un tren",
+       "fr": "Un train arrive",
+       "de": "Ein Zug kommt",
+       "it": "Sta arrivando un treno",
+       "pt": "Um trem está chegando",
+       "ja": "列車が接近中",
+       "zh": "列车即将进站",
+       "th": "รถไฟกำลังมา"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "state",
+        "op": "eq",
+        "value": "coming"
+       },
+       {
+        "field": "stop",
+        "op": "eq",
+        "value": "都庁前"
+       }
+      ],
+      "effect": {
+       "color": "#e9a23b",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 60
+   },
+   {
+    "id": "display-2",
+    "name": "Platform 2 — departure displays",
+    "names": {
+     "es": "Andén 2: pantallas de salidas",
+     "ca": "Andana 2: pantalles de sortides",
+     "fr": "Quai 2 : écrans des départs",
+     "de": "Bahnsteig 2: Abfahrtsanzeigen",
+     "it": "Binario 2: schermi delle partenze",
+     "pt": "Plataforma 2: painéis de partidas",
+     "ja": "2番線の発車案内",
+     "zh": "2 号站台发车屏",
+     "th": "ชานชาลา 2: จอแสดงเวลาออก"
+    },
+    "sourceId": "map-platforms",
+    "deviceId": "w831290450",
+    "targets": [],
+    "query": {
+     "classes": [],
+     "storey": "",
+     "nameContains": "Departure display, platform 2"
+    },
+    "rules": [
+     {
+      "id": "standing",
+      "name": "A train stands here",
+      "names": {
+       "es": "Hay un tren parado",
+       "ca": "Hi ha un tren aturat",
+       "fr": "Un train est à quai",
+       "de": "Ein Zug steht hier",
+       "it": "C’è un treno fermo",
+       "pt": "Há um trem parado",
+       "ja": "列車が停車中",
+       "zh": "列车停靠中",
+       "th": "รถไฟจอดอยู่"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "state",
+        "op": "eq",
+        "value": "standing"
+       },
+       {
+        "field": "stop",
+        "op": "eq",
+        "value": "都庁前"
+       }
+      ],
+      "effect": {
+       "color": "#3fa866",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "coming",
+      "name": "A train is on its way here",
+      "names": {
+       "es": "Viene un tren",
+       "ca": "Ve un tren",
+       "fr": "Un train arrive",
+       "de": "Ein Zug kommt",
+       "it": "Sta arrivando un treno",
+       "pt": "Um trem está chegando",
+       "ja": "列車が接近中",
+       "zh": "列车即将进站",
+       "th": "รถไฟกำลังมา"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "state",
+        "op": "eq",
+        "value": "coming"
+       },
+       {
+        "field": "stop",
+        "op": "eq",
+        "value": "都庁前"
+       }
+      ],
+      "effect": {
+       "color": "#e9a23b",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 60
+   },
+   {
+    "id": "edge-3",
+    "name": "Platform 3 — tactile paving",
+    "names": {
+     "es": "Andén 3: pavimento táctil",
+     "ca": "Andana 3: paviment tàctil",
+     "fr": "Quai 3 : dalles podotactiles",
+     "de": "Bahnsteig 3: Leitstreifen",
+     "it": "Binario 3: pavimento tattile",
+     "pt": "Plataforma 3: piso tátil",
+     "ja": "3番線の点字ブロック",
+     "zh": "3 号站台盲道",
+     "th": "ชานชาลา 3: ทางเดินสัมผัส"
+    },
+    "sourceId": "map-platforms",
+    "deviceId": "w831290452",
+    "targets": [],
+    "query": {
+     "classes": [],
+     "storey": "",
+     "nameContains": "Platform 3, tactile paving"
+    },
+    "rules": [
+     {
+      "id": "standing",
+      "name": "A train stands here",
+      "names": {
+       "es": "Hay un tren parado",
+       "ca": "Hi ha un tren aturat",
+       "fr": "Un train est à quai",
+       "de": "Ein Zug steht hier",
+       "it": "C’è un treno fermo",
+       "pt": "Há um trem parado",
+       "ja": "列車が停車中",
+       "zh": "列车停靠中",
+       "th": "รถไฟจอดอยู่"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "state",
+        "op": "eq",
+        "value": "standing"
+       },
+       {
+        "field": "stop",
+        "op": "eq",
+        "value": "都庁前"
+       }
+      ],
+      "effect": {
+       "color": "#3fa866",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "coming",
+      "name": "A train is on its way here",
+      "names": {
+       "es": "Viene un tren",
+       "ca": "Ve un tren",
+       "fr": "Un train arrive",
+       "de": "Ein Zug kommt",
+       "it": "Sta arrivando un treno",
+       "pt": "Um trem está chegando",
+       "ja": "列車が接近中",
+       "zh": "列车即将进站",
+       "th": "รถไฟกำลังมา"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "state",
+        "op": "eq",
+        "value": "coming"
+       },
+       {
+        "field": "stop",
+        "op": "eq",
+        "value": "都庁前"
+       }
+      ],
+      "effect": {
+       "color": "#e9a23b",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 60
+   },
+   {
+    "id": "display-3",
+    "name": "Platform 3 — departure displays",
+    "names": {
+     "es": "Andén 3: pantallas de salidas",
+     "ca": "Andana 3: pantalles de sortides",
+     "fr": "Quai 3 : écrans des départs",
+     "de": "Bahnsteig 3: Abfahrtsanzeigen",
+     "it": "Binario 3: schermi delle partenze",
+     "pt": "Plataforma 3: painéis de partidas",
+     "ja": "3番線の発車案内",
+     "zh": "3 号站台发车屏",
+     "th": "ชานชาลา 3: จอแสดงเวลาออก"
+    },
+    "sourceId": "map-platforms",
+    "deviceId": "w831290452",
+    "targets": [],
+    "query": {
+     "classes": [],
+     "storey": "",
+     "nameContains": "Departure display, platform 3"
+    },
+    "rules": [
+     {
+      "id": "standing",
+      "name": "A train stands here",
+      "names": {
+       "es": "Hay un tren parado",
+       "ca": "Hi ha un tren aturat",
+       "fr": "Un train est à quai",
+       "de": "Ein Zug steht hier",
+       "it": "C’è un treno fermo",
+       "pt": "Há um trem parado",
+       "ja": "列車が停車中",
+       "zh": "列车停靠中",
+       "th": "รถไฟจอดอยู่"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "state",
+        "op": "eq",
+        "value": "standing"
+       },
+       {
+        "field": "stop",
+        "op": "eq",
+        "value": "都庁前"
+       }
+      ],
+      "effect": {
+       "color": "#3fa866",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "coming",
+      "name": "A train is on its way here",
+      "names": {
+       "es": "Viene un tren",
+       "ca": "Ve un tren",
+       "fr": "Un train arrive",
+       "de": "Ein Zug kommt",
+       "it": "Sta arrivando un treno",
+       "pt": "Um trem está chegando",
+       "ja": "列車が接近中",
+       "zh": "列车即将进站",
+       "th": "รถไฟกำลังมา"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "state",
+        "op": "eq",
+        "value": "coming"
+       },
+       {
+        "field": "stop",
+        "op": "eq",
+        "value": "都庁前"
+       }
+      ],
+      "effect": {
+       "color": "#e9a23b",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 60
+   },
+   {
+    "id": "edge-4",
+    "name": "Platform 4 — tactile paving",
+    "names": {
+     "es": "Andén 4: pavimento táctil",
+     "ca": "Andana 4: paviment tàctil",
+     "fr": "Quai 4 : dalles podotactiles",
+     "de": "Bahnsteig 4: Leitstreifen",
+     "it": "Binario 4: pavimento tattile",
+     "pt": "Plataforma 4: piso tátil",
+     "ja": "4番線の点字ブロック",
+     "zh": "4 号站台盲道",
+     "th": "ชานชาลา 4: ทางเดินสัมผัส"
+    },
+    "sourceId": "map-platforms",
+    "deviceId": "w831290454",
+    "targets": [],
+    "query": {
+     "classes": [],
+     "storey": "",
+     "nameContains": "Platform 4, tactile paving"
+    },
+    "rules": [
+     {
+      "id": "standing",
+      "name": "A train stands here",
+      "names": {
+       "es": "Hay un tren parado",
+       "ca": "Hi ha un tren aturat",
+       "fr": "Un train est à quai",
+       "de": "Ein Zug steht hier",
+       "it": "C’è un treno fermo",
+       "pt": "Há um trem parado",
+       "ja": "列車が停車中",
+       "zh": "列车停靠中",
+       "th": "รถไฟจอดอยู่"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "state",
+        "op": "eq",
+        "value": "standing"
+       },
+       {
+        "field": "stop",
+        "op": "eq",
+        "value": "都庁前"
+       }
+      ],
+      "effect": {
+       "color": "#3fa866",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "coming",
+      "name": "A train is on its way here",
+      "names": {
+       "es": "Viene un tren",
+       "ca": "Ve un tren",
+       "fr": "Un train arrive",
+       "de": "Ein Zug kommt",
+       "it": "Sta arrivando un treno",
+       "pt": "Um trem está chegando",
+       "ja": "列車が接近中",
+       "zh": "列车即将进站",
+       "th": "รถไฟกำลังมา"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "state",
+        "op": "eq",
+        "value": "coming"
+       },
+       {
+        "field": "stop",
+        "op": "eq",
+        "value": "都庁前"
+       }
+      ],
+      "effect": {
+       "color": "#e9a23b",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 60
+   },
+   {
+    "id": "display-4",
+    "name": "Platform 4 — departure displays",
+    "names": {
+     "es": "Andén 4: pantallas de salidas",
+     "ca": "Andana 4: pantalles de sortides",
+     "fr": "Quai 4 : écrans des départs",
+     "de": "Bahnsteig 4: Abfahrtsanzeigen",
+     "it": "Binario 4: schermi delle partenze",
+     "pt": "Plataforma 4: painéis de partidas",
+     "ja": "4番線の発車案内",
+     "zh": "4 号站台发车屏",
+     "th": "ชานชาลา 4: จอแสดงเวลาออก"
+    },
+    "sourceId": "map-platforms",
+    "deviceId": "w831290454",
+    "targets": [],
+    "query": {
+     "classes": [],
+     "storey": "",
+     "nameContains": "Departure display, platform 4"
+    },
+    "rules": [
+     {
+      "id": "standing",
+      "name": "A train stands here",
+      "names": {
+       "es": "Hay un tren parado",
+       "ca": "Hi ha un tren aturat",
+       "fr": "Un train est à quai",
+       "de": "Ein Zug steht hier",
+       "it": "C’è un treno fermo",
+       "pt": "Há um trem parado",
+       "ja": "列車が停車中",
+       "zh": "列车停靠中",
+       "th": "รถไฟจอดอยู่"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "state",
+        "op": "eq",
+        "value": "standing"
+       },
+       {
+        "field": "stop",
+        "op": "eq",
+        "value": "都庁前"
+       }
+      ],
+      "effect": {
+       "color": "#3fa866",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "coming",
+      "name": "A train is on its way here",
+      "names": {
+       "es": "Viene un tren",
+       "ca": "Ve un tren",
+       "fr": "Un train arrive",
+       "de": "Ein Zug kommt",
+       "it": "Sta arrivando un treno",
+       "pt": "Um trem está chegando",
+       "ja": "列車が接近中",
+       "zh": "列车即将进站",
+       "th": "รถไฟกำลังมา"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "state",
+        "op": "eq",
+        "value": "coming"
+       },
+       {
+        "field": "stop",
+        "op": "eq",
+        "value": "都庁前"
+       }
+      ],
+      "effect": {
+       "color": "#e9a23b",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 60
+   }
+  ]
+ },
+ "view": {
+  "map": "terrain,buildings",
+  "finish": "file",
+  "rails": [
+   {
+    "ways": [
+     "w662712692",
+     "w834672577",
+     "w831290450",
+     "w834672578",
+     "w831290452",
+     "w831290454",
+     "w831290453"
+    ],
+    "y": -15.8,
+    "carM": 16.6
+   }
+  ],
+  "solar": "2026-05-20T10:30",
+  "section": {
+   "point": [
+    96.7,
+    0,
+    -48.83
+   ],
+   "normal": [
+    0.1945,
+    0,
+    0.9809
+   ]
+  },
+  "camera": {
+   "position": [
+    135.05,
+    20,
+    -112.5
+   ],
+   "target": [
+    88.23,
+    -4,
+    -29.82
+   ]
+  }
+ },
+ "story": {
+  "steps": [
+   {
+    "title": {
+     "en": "A station under a street",
+     "es": "Una estación bajo una calle",
+     "ca": "Una estació sota un carrer",
+     "fr": "Une station sous une rue",
+     "de": "Ein Bahnhof unter einer Straße",
+     "it": "Una stazione sotto una strada",
+     "pt": "Uma estação sob uma rua",
+     "ja": "道路の下の駅",
+     "zh": "街道下的车站",
+     "th": "สถานีใต้ถนน"
+    },
+    "text": {
+     "en": "The ground of Nishi-Shinjuku is cut open. Under it stands an IFC 4.3 model of Tochōmae station: passages, concourse and two platforms. Its depths are typical values, not a survey.",
+     "es": "El suelo de Nishi-Shinjuku está abierto. Debajo hay un modelo IFC 4.3 de la estación Tochōmae: pasillos, vestíbulo y dos andenes. Las profundidades son valores habituales, no un levantamiento.",
+     "ca": "El terra de Nishi-Shinjuku és obert. A sota hi ha un model IFC 4.3 de l’estació Tochōmae: passadissos, vestíbul i dues andanes. Les fondàries són valors habituals, no un aixecament.",
+     "fr": "Le sol de Nishi-Shinjuku est ouvert. Dessous, un modèle IFC 4.3 de la station Tochōmae : couloirs, salle des billets et deux quais. Les profondeurs sont des valeurs courantes, pas un relevé.",
+     "de": "Der Boden von Nishi-Shinjuku ist aufgeschnitten. Darunter steht ein IFC-4.3-Modell des Bahnhofs Tochōmae: Gänge, Halle und zwei Bahnsteige. Die Tiefen sind übliche Werte, keine Vermessung.",
+     "it": "Il suolo di Nishi-Shinjuku è aperto. Sotto c’è un modello IFC 4.3 della stazione Tochōmae: corridoi, atrio e due banchine. Le profondità sono valori tipici, non un rilievo.",
+     "pt": "O solo de Nishi-Shinjuku está aberto. Embaixo há um modelo IFC 4.3 da estação Tochōmae: corredores, saguão e duas plataformas. As profundidades são valores típicos, não um levantamento.",
+     "ja": "西新宿の地面を切り開いています。下にあるのは都庁前駅のIFC 4.3モデルで、通路、コンコース、ホーム2面があります。深さは一般的な値で、測量値ではありません。",
+     "zh": "西新宿的地面被剖开。下面是都厅前站的 IFC 4.3 模型：通道、站厅和两座站台。深度为常见数值，并非测量结果。",
+     "th": "พื้นดินของนิชิชินจูกุถูกผ่าเปิด ด้านล่างคือโมเดล IFC 4.3 ของสถานีโทโชมาเอะ มีทางเดิน โถง และชานชาลาสองแห่ง ความลึกเป็นค่าทั่วไป ไม่ใช่การสำรวจ"
     },
     "camera": {
-      "position": [135.05, 20, -112.5],
-      "target": [88.23, -4, -29.82]
+     "position": [
+      135.05,
+      20,
+      -112.5
+     ],
+     "target": [
+      88.23,
+      -4,
+      -29.82
+     ]
     }
-  }
+   },
+   {
+    "title": {
+     "en": "Real trains at the platform",
+     "es": "Trenes de verdad en el andén",
+     "ca": "Trens de debò a l’andana",
+     "fr": "De vrais trains à quai",
+     "de": "Echte Züge am Bahnsteig",
+     "it": "Treni veri in banchina",
+     "pt": "Trens de verdade na plataforma",
+     "ja": "ホームに実際の列車",
+     "zh": "站台上的真实列车",
+     "th": "รถไฟจริงที่ชานชาลา"
+    },
+    "text": {
+     "en": "Toei publishes at which station each train is, or between which two. The map moves it in between. The note above always says whether you see live trains or a recording.",
+     "es": "Toei publica en qué estación está cada tren, o entre qué dos. El mapa lo mueve en el tramo. El aviso de arriba dice siempre si ves trenes en vivo o una grabación.",
+     "ca": "Toei publica a quina estació és cada tren, o entre quines dues. El mapa el mou pel tram. L’avís de dalt diu sempre si veus trens en viu o una gravació.",
+     "fr": "Toei publie la station où se trouve chaque train, ou les deux entre lesquelles il roule. La carte l’anime entre elles. La note en haut dit toujours si c’est en direct ou enregistré.",
+     "de": "Toei veröffentlicht, an welchem Bahnhof ein Zug steht oder zwischen welchen er fährt. Die Karte bewegt ihn dazwischen. Der Hinweis oben sagt immer, ob live oder aufgezeichnet.",
+     "it": "Toei pubblica in quale stazione si trova ogni treno, o tra quali due. La mappa lo muove nel tratto. L’avviso in alto dice sempre se è dal vivo o registrato.",
+     "pt": "A Toei publica em que estação está cada trem, ou entre quais duas. O mapa o move no trecho. O aviso acima diz sempre se é ao vivo ou gravação.",
+     "ja": "都営は各列車がどの駅にいるか、どの駅間にいるかを公開しています。その間の動きは地図が計算します。ライブか記録かは上の表示に必ず出ます。",
+     "zh": "都营公开每列车停在哪站或位于哪两站之间，区间内的移动由地图推算。上方提示始终说明是实时还是录制。",
+     "th": "Toei เผยแพร่ว่ารถไฟแต่ละขบวนอยู่สถานีใดหรืออยู่ระหว่างสองสถานีใด แผนที่ขยับรถไฟในช่วงนั้น ข้อความด้านบนบอกเสมอว่าเป็นสดหรือบันทึก"
+    },
+    "camera": {
+     "position": [
+      -30,
+      -12.4,
+      7.2
+     ],
+     "target": [
+      20,
+      -13.6,
+      1.8
+     ]
+    },
+    "binding": "edge-2"
+   },
+   {
+    "title": {
+     "en": "The station answers",
+     "es": "La estación responde",
+     "ca": "L’estació respon",
+     "fr": "La station répond",
+     "de": "Der Bahnhof antwortet",
+     "it": "La stazione risponde",
+     "pt": "A estação responde",
+     "ja": "駅が応える",
+     "zh": "车站作出回应",
+     "th": "สถานีตอบสนอง"
+    },
+    "text": {
+     "en": "Paving and displays are objects of the IFC. They turn amber when a train is on its way to that platform and green while it stands there.",
+     "es": "El pavimento y las pantallas son objetos del IFC. Se ponen ámbar cuando viene un tren a ese andén y verdes mientras está parado.",
+     "ca": "El paviment i les pantalles són objectes de l’IFC. Es posen ambre quan ve un tren a aquella andana i verds mentre hi és aturat.",
+     "fr": "Le dallage et les écrans sont des objets de l’IFC. Ils passent à l’orange quand un train arrive à ce quai et au vert tant qu’il y est arrêté.",
+     "de": "Leitstreifen und Anzeigen sind Objekte der IFC. Sie werden gelb, wenn ein Zug zu diesem Gleis kommt, und grün, solange er steht.",
+     "it": "Pavimento e schermi sono oggetti dell’IFC. Diventano ambra quando un treno arriva a quel binario e verdi mentre è fermo.",
+     "pt": "O piso e os painéis são objetos do IFC. Ficam âmbar quando um trem vem para aquela plataforma e verdes enquanto está parado.",
+     "ja": "点字ブロックと案内表示はIFCのオブジェクトです。列車が近づくと琥珀色、停車中は緑色になります。",
+     "zh": "盲道和显示屏都是 IFC 对象。列车驶来时变琥珀色，停靠时变绿色。",
+     "th": "ทางเดินสัมผัสและจอเป็นวัตถุใน IFC เปลี่ยนเป็นสีอำพันเมื่อรถไฟกำลังมา และเป็นสีเขียวขณะจอด"
+    },
+    "camera": {
+     "position": [
+      -30,
+      -12.4,
+      7.2
+     ],
+     "target": [
+      20,
+      -13.6,
+      1.8
+     ]
+    },
+    "binding": "display-2"
+   }
+  ]
+ }
 }

@@ -56,10 +56,10 @@ function TrainChoice({ live }: { live: boolean }) {
     const twin = useTwinDeviceStore.getState()
     twin.removeSource(TRAIN_SOURCE_ID)
     if (next === 'off') return
-    twin.upsertSource(trainSource(next, t(next === 'live' ? 'trains.sourceLive' : 'trains.sourceSimulated')))
+    twin.upsertSource(trainSource(next, t(next === 'live' ? 'trains.sourceLive' : next === 'recorded' ? 'trains.sourceRecorded' : 'trains.sourceSimulated')))
     if (!twin.active) twin.setActive(true)
   }
-  const modes: TrainMode[] = live || mode === 'live' ? ['off', 'live', 'simulated'] : ['off', 'simulated']
+  const modes: TrainMode[] = live || mode === 'live' || mode === 'recorded' ? ['off', 'live', 'recorded', 'simulated'] : ['off', 'simulated']
   return (
     <>
       <Caption>{t('trains.title')}</Caption>
