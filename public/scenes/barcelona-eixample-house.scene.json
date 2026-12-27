@@ -35,16 +35,28 @@
     "map": "terrain,buildings",
     "finish": "file",
     "solar": "2026-06-13T17:00",
+    "section": {
+      "point": [
+        0,
+        0,
+        -11.2
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ]
+    },
     "camera": {
       "position": [
-        -11,
-        9,
-        21
+        1,
+        12,
+        17
       ],
       "target": [
-        6,
-        9,
-        0
+        6.2,
+        10.3,
+        -11
       ]
     }
   }

@@ -183,7 +183,7 @@ vec3 roomLit( vec3 albedo, inout float alpha, vec3 world, vec3 n, vec3 eye, vec3
   vec3 lamp = uRoomTint.rgb * uRoomTint.a * uRoomSet.z;
   // Close to a lamp the light lies thick: a small halo on what holds it.
   float halo = house ? 0.0 : texture( uRoomB, at ).b;
-  vec3 lit = albedo * ( lamp * ( light * 0.74 + halo * 0.9 ) + ( house ? 0.10 * ( 1.0 - uRoomSet.w ) + 0.02 : 0.015 ) );
+  vec3 lit = albedo * ( lamp * ( light * 0.74 + halo * 0.9 ) + ( house ? 0.26 * ( 1.0 - uRoomSet.w ) + 0.02 : 0.015 ) );
   bool pane = alpha < 0.95;
   if ( pane ) lit *= 0.35;
   // Polished stone and glass: what glows over them comes back, soft and only at a flat angle.
