@@ -156,7 +156,7 @@ uniform vec4 uRoomCells;   // cells, metres of one
 uniform vec4 uRoomTint;    // colour of the light, how much
 uniform vec4 uRoomSet;     // light of a floor, height of the street, on, night
 uniform float uRoomGlow;
-uniform float uRoomHouse;  // 1: a house over the ground, its cells say how far indoors they lie
+uniform float uRoomHouse;  // 1: a house over the ground, its cells say how far indoors they lie; -1: the ground over it is cut open
 vec3 roomFace( vec3 at, vec3 n ) {
   vec4 a = texture( uRoomA, at ), b = texture( uRoomB, at );
   vec3 pos = vec3( a.r, a.b, b.r ), neg = vec3( a.g, a.a, b.g );
@@ -181,6 +181,8 @@ vec3 roomLit( vec3 albedo, inout float alpha, vec3 world, vec3 n, vec3 eye, vec3
   float near = texture( uRoomB, at + g * cell * 1.6 ).a, wide = texture( uRoomB, at + g * cell * 3.0 ).a;
   light *= mix( 0.45, 1.0, near ) * mix( 0.78, 1.0, wide );
   light = roomEye( light );
+  // With the hill cut away the back of a lining stands in the day: what no lamp reaches keeps the light of the scene.
+  if ( uRoomHouse < -0.5 && uRoomGlow <= 0.0 ) { inside *= smoothstep( 0.04, 0.2, light ); if ( inside <= 0.0 ) return was; }
   light = light * 1.45 / ( 1.0 + 0.45 * light );
   vec3 lamp = uRoomTint.rgb * uRoomTint.a * uRoomSet.z;
   // Close to a lamp the light lies thick: a small halo on what holds it.

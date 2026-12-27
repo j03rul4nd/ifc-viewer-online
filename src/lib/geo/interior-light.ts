@@ -79,7 +79,8 @@ function light(m: Lambert, u: Uniforms, glow: { value: number } | null): void {
 
 export interface InteriorLight {
   /** Called every few frames: model tiles bring materials of their own as they stream in. `glow` 0 by day, 1 by night. */
-  sweep(models: ReadonlyArray<InteriorModel>, groundAt: (x: number, z: number) => number | null, glow: number): void
+  /** `open`: the ground over the models is cut away, and the sky sees their outside. */
+  sweep(models: ReadonlyArray<InteriorModel>, groundAt: (x: number, z: number) => number | null, glow: number, open?: boolean): void
   /** What the visitor chose: on, how much, how warm. */
   set(s: InteriorSetting): void
   /** Is there a place with lamps on screen? Then its control is worth showing. */
@@ -134,7 +135,7 @@ export function createInteriorLight(small = false): InteriorLight {
   }
 
   return {
-    sweep(models, groundAt, glow) {
+    sweep(models, groundAt, glow, open = false) {
       night = glow
       even.value = (INTERIOR_DAY + (INTERIOR_NIGHT - INTERIOR_DAY) * night) * (setting.on ? setting.level : 0.12)
       const deep = models.filter((m) => isInterior(m.box, groundAt))
@@ -150,6 +151,7 @@ export function createInteriorLight(small = false): InteriorLight {
         const r = m.source ? rooms.get(m.object) ?? start(m) : null, v = r?.volume ?? null
         if (r && v) {
           lamps += v.lamps
+          r.u.uRoomHouse.value = open ? -1 : 0
           place(r, v, m, groundAt((m.box.min.x + m.box.max.x) / 2, (m.box.min.z + m.box.max.z) / 2) ?? 0)
         }
         materialsOf(m.object, (x) => {

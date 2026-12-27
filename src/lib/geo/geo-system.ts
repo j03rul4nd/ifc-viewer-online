@@ -13,6 +13,7 @@
 // statically from entry-path code.
 
 import { tunnelAxes, type TunnelAxis } from './tunnel-axis'
+import { tunnelSets } from './tunnel-set'
 import { isMontane, variate } from './feature-variation'
 import * as THREE from 'three'
 import { createBasemapEngine, type BasemapEngine } from './basemap-engine'
@@ -664,7 +665,7 @@ export interface GeoSystemAPI {
   /** What the models took off the map and why, after every build. */
   onHiddenByModels(cb: ((list: HiddenByModel[]) => void) | null): void
   /** How each model meets the street, whenever it has been measured again. */
-  onModelGrounds(cb: ((list: ReadonlyArray<{ id: string; ground: ModelGround }>) => void) | null): void
+  onModelGrounds(cb: ((list: ReadonlyArray<{ id: string; ids: string[]; ground: ModelGround }>) => void) | null): void
   /** Switch the surrounding facades between plain extrusions and storey bands. */
   setContextDetail(level: BuildingDetail): void
   /**
@@ -1494,7 +1495,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let projectedFootprints: SceneFootprint[] | null = null
   /** The geometry each model was last read with, and how it meets the drawn ground (model-ground). */
   let modelParts: Array<{ id: string; parts: ModelParts }> = []
-  let modelGrounds: Array<{ id: string; ground: ModelGround }> = []
+  /** One for each thing that stands in the ground: the files of one tunnel (`ids`) are one. */
+  let modelGrounds: Array<{ id: string; ids: string[]; kind: FacilityKind; ground: ModelGround }> = []
+  const groundOf = (id: string | null | undefined): ModelGround | undefined => modelGrounds.find((m) => m.ids.includes(id ?? ''))?.ground
   let modelGroundMesh: THREE.Group | null = null
   let modelGroundRun = 0
   let modelGroundTimer: ReturnType<typeof setTimeout> | null = null
@@ -1514,9 +1517,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   /** Every model against a ground: the one drawn, or the bare relief before a build. */
   function* measureGrounds(groundAt: (x: number, z: number) => number): Steps<typeof modelGrounds> {
     const out: typeof modelGrounds = []
-    for (const { id, parts } of modelParts) {
-      const ground = yield* modelGroundSteps(parts, groundAt, geoRoot?.position.y ?? 0, ['road', 'tunnel'].includes(facilityKinds[id] ?? facilityKind))
-      if (ground) out.push({ id, ground })
+    for (const { id, ids, kind, parts } of tunnelSets(modelParts.map(({ id, parts }) => ({ id, parts, kind: facilityKinds[id] ?? facilityKind })))) {
+      const ground = yield* modelGroundSteps(parts, groundAt, geoRoot?.position.y ?? 0, kind === 'road' || kind === 'tunnel')
+      if (ground) out.push({ id, ids, kind, ground })
     }
     return out
   }
@@ -1534,7 +1537,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     modelGroundsCb?.(out)
     return true
   }
-  let modelGroundsCb: ((list: ReadonlyArray<{ id: string; ground: ModelGround }>) => void) | null = null
+  let modelGroundsCb: ((list: ReadonlyArray<{ id: string; ids: string[]; ground: ModelGround }>) => void) | null = null
 
   function clearModelGround(): void {
     modelGroundMesh?.removeFromParent()
@@ -1759,8 +1762,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (modelGrounds.length > 0) {
       const v = new THREE.Vector3()
       const toN = (p: { x: number; y: number }): THREE.Vector2 => { const l = geoRoot!.worldToLocal(v.set(p.x, 0, p.y)); return new THREE.Vector2(l.x, l.y) }
-      return explainSuppression(modelGrounds.flatMap(({ id, ground }) => modelFootprintsFor(
-        ground, facilityKinds[id] ?? facilityKind, id, toN, metresToNormalized(placement!.lat),
+      return explainSuppression(modelGrounds.flatMap(({ id, kind, ground }) => modelFootprintsFor(
+        ground, kind, id, toN, metresToNormalized(placement!.lat),
       )), project, suppressionOverrides)
     }
     const polys = modelPlanPolygons()
@@ -2163,7 +2166,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         if (++interiorFrames >= SUBSURFACE_SWEEP_FRAMES) {
           interiorFrames = 0
           const glow = currentLight()?.windowGlow ?? 0
-          if (ctx.wantsInteriorLight?.()) interiorLight.sweep((ctx.getModelFragments?.() ?? []).filter((f) => f.object.visible).map((f) => ({ object: f.object, box: boxOf(f.model), source: f.model as RoomSource })), (x, z) => api.groundHeightAt(x, z), glow)
+          if (ctx.wantsInteriorLight?.()) interiorLight.sweep((ctx.getModelFragments?.() ?? []).filter((f) => f.object.visible).map((f) => ({ object: f.object, box: boxOf(f.model), source: f.model as RoomSource })), (x, z) => api.groundHeightAt(x, z), glow, subsurfaceMode === 'cut' || subsurfaceMode === 'xray')
           else interiorLight.clear()
           updateSectionGround(glow)
         }
@@ -2537,7 +2540,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     measureFit() {
-      const id = ctx.getActiveModelId?.(), g = (modelGrounds.find((m) => m.id === id) ?? (modelGrounds.length === 1 ? modelGrounds[0] : undefined))?.ground
+      const g = groundOf(ctx.getActiveModelId?.()) ?? (modelGrounds.length === 1 ? modelGrounds[0].ground : undefined)
       const zeroY = ctx.getModelOriginY?.()
       if (!g || !placement || !lastAnchor || zeroY === undefined || zeroY === null) return null
       const c = g.mouths[0] ?? { x: (g.box[0].x + g.box[2].x) / 2, y: (g.box[0].y + g.box[2].y) / 2 }
@@ -2695,7 +2698,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     getTunnelAxes() {
-      return tunnelAxes(modelGrounds.map(({ id, ground }) => ({ id, boreLines: ground.boreLines })))
+      return tunnelAxes(modelGrounds.map(({ id, ids, ground }) => ({ id, modelIds: ids, boreLines: ground.boreLines })))
     },
 
     tunnelRoadUnder({ x, y, z }) {
@@ -3749,7 +3752,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function endedAtModels(all: ReadonlyArray<OsmFeature>): ReadonlyArray<OsmFeature> {
     if (!geoRoot || !placement) return all
     const v = new THREE.Vector3(), toN = (p: { x: number; y: number }): { x: number; y: number } => { const l = geoRoot!.worldToLocal(v.set(p.x, 0, p.y)); return { x: l.x, y: l.y } }
-    const works = modelGrounds.filter(({ id }) => ['road', 'tunnel', 'bridge', 'railway'].includes(facilityKinds[id] ?? facilityKind))
+    const works = modelGrounds.filter(({ kind }) => ['road', 'tunnel', 'bridge', 'railway'].includes(kind))
     if (works.length === 0) return all
     return endWaysAtModels(all, works.map(({ ground: g }) => ({ floor: g.rings.map((r) => r.outer.map(toN)), above: g.above.map((r) => r.map(toN)), below: g.below.map((r) => r.map(toN)) })),
       (p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: n.nx, y: n.ny } }, metresToNormalized(placement.lat), keptFeatureIds)
@@ -5655,7 +5658,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   /** One measured model: its own box, turned as it is. Several: the box round them all. */
   function cutPlan(b: NonNullable<ReturnType<GeoSystemContext['getActiveModelBounds']>>, footprints: Array<Array<{ x: number; z: number }>> | null): CutPlan {
     // A second model without an opening of its own in the ground, a station beside its entrance, counts as well.
-    return modelGrounds.length === 1 && (footprints?.length ?? 1) <= 1 ? cutAround(modelGrounds[0].ground.box) : cutRect(b, footprints)
+    return modelGrounds.length === 1 && (footprints?.length ?? 1) <= modelGrounds[0].ids.length ? cutAround(modelGrounds[0].ground.box) : cutRect(b, footprints)
   }
 
   // ── The ground cut by a section plane (section-ground) ──
@@ -6257,8 +6260,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const light = currentLight()
     const finish = mapLook ? BUILDING_FINISHES[mapLook.finish] : null
     // A model under the street touches no ground to darken, and its floodlight would light the road.
-    const own = modelGrounds.find((m) => m.id === ctx.getActiveModelId?.())?.ground
-    const buried = !!own && own.topM < 2
+    const own = groundOf(ctx.getActiveModelId?.())
+    // Nor does a road in its cutting or a tunnel: the dark round its walls was drawn on the hill over it.
+    const works = modelGrounds.find((m) => m.ids.includes(ctx.getActiveModelId?.() ?? ''))?.kind
+    const buried = !!own && (own.topM < 2 || works === 'tunnel' || works === 'road')
     staging.update(
       ctx.getActiveModelBounds(), geoRoot.position.y,
       buried ? 0 : finish?.ao ?? BUILDING_FINISHES.natural.ao,
