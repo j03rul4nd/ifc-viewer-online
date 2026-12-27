@@ -7,6 +7,7 @@ import * as THREE from 'three'
 import { buildCourt, planCourt, type C, type CourtParts, type CourtPlan } from './court-gear'
 import { buildPlay, PLAY_GEAR, type PlayGear } from './play-gear'
 import { variate } from './feature-variation'
+import { buildGate } from './gates'
 import { localFrame, type StreetFurnitureOptions } from './street-furniture'
 import type { OsmFeature } from './osm-features'
 import type { Steps } from './steps'
@@ -104,7 +105,7 @@ function meshPicture(): THREE.DataTexture {
 
 export function* courtGearSteps(features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions): Steps<THREE.Group | null> {
   const isGear = (k: string | undefined): k is PlayGear => (PLAY_GEAR as ReadonlyArray<string>).includes(k ?? '')
-  if (!features.some((f) => (f.style.sport && f.ring) || (f.point && isGear(f.style.play)))) return null
+  if (!features.some((f) => (f.style.sport && f.ring) || (f.point && (isGear(f.style.play) || f.style.gate)))) return null
   const L = localFrame(opts), plans: CourtPlan[] = []
   for (const f of features) {
     if (!f.style.sport || !f.ring || f.ring.length < 4) continue
@@ -137,12 +138,24 @@ export function* courtGearSteps(features: ReadonlyArray<OsmFeature>, opts: Stree
     played.push({ id: f.id, kind })
     if (played.length % 12 === 0) yield
   }
-  if (drawn.length + played.length === 0) return null
+  let gates = 0
+  for (const f of features) {
+    const g = f.style.gate
+    if (!f.point || !g || gates >= 2 * MOST) continue
+    const at = L.toLocal(f.point), d = Math.hypot(at.x, at.y), yaw = ((90 - (f.style.directionDeg ?? 0)) * Math.PI) / 180, c = Math.cos(yaw), s = Math.sin(yaw), end = (k: number): number => L.groundM({ x: at.x + (c * k * g.wideM) / 2, y: at.y + (s * k * g.wideM) / 2 })
+    // On a slope it hangs from the higher side, as gates do.
+    const z = Math.max(end(-1), end(1), L.groundM(at))
+    if (d > REACH_M || !Number.isFinite(z) || L.excluded(at)) continue
+    buildGate(g, f.id, soup.parts(([x, y, h]) => [at.x + x * c - y * s, at.y + x * s + y * c, z + (h < 0 ? h * 3 : h)]), d < NEAR_M)
+    if (++gates % 24 === 0) yield
+  }
+  if (drawn.length + played.length + gates === 0) return null
   const group = L.group('osm-court-gear')
   for (const m of soup.meshes('osm-court')) group.add(m)
   group.userData.estimated = 'Outline, sport and kind of thing are the map\'s; the equipment is the usual one, by the rules of that sport, not surveyed.'
   group.userData.courts = drawn.map((p) => ({ id: p.id, kind: p.kind, longM: +p.long.toFixed(1), wideM: +p.wide.toFixed(1), lit: p.lit }))
   group.userData.play = played
+  group.userData.gates = gates
   return group
 }
 /** The paving of a court lies this much over the ground. */

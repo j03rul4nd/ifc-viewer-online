@@ -67,6 +67,7 @@ import type { LaneForm } from './lane-houses'
 import { stoneStyle, type StoneStyle } from './stone-front'
 import { housingPieces, markHousing, type HousingStyle } from './housing-estates'
 import { communityGardens } from './community-garden'
+import { markGates, type GateGap, type GateStyle } from './gates'
 import { markYards, type YardStyle } from './housing-yards'
 import { readNames, readOperators, type NameBook, type Operators } from './underworld/names'
 import { outlineRemainder, partitionBuildingPartsByOverlap } from './building-parts'
@@ -352,6 +353,9 @@ export interface FeatureStyle {
   housing?: HousingStyle
   /** For kind 'furniture': bicycle stands, bins, a washing line: see housing-yards. */
   yard?: YardStyle
+  /** For kind 'furniture': a gate, a lifting barrier, a height limit; for a fence, where it has one. See gates. */
+  gate?: GateStyle
+  gates?: GateGap[]
   /** A shopping centre or a department store, or a building of one: see mall-form. */
   mall?: boolean
   /** What an ordinary building of an East Asian city is, and which of its walls look at a street: see street-forms. An estimate. */
@@ -2680,6 +2684,9 @@ export function parseOsmFeatures(
   stampDerived(yards.typical, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
   stampDerived(yards.mapped, 0, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
   standing.push(...yards.mapped, ...yards.typical)
+  const gates = markGates(standing, elements)
+  stampDerived(gates, 0, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
+  standing.push(...gates)
   const gardens = communityGardens(standing, {
     lawn: resolveFeatureStyle('green', { landuse: 'grass' }), path: resolveFeatureStyle('road', { highway: 'footway', surface: 'paving_stones', width: '1.6' }), hedge: resolveFeatureStyle('barrier', { barrier: 'hedge' }),
     fence: resolveFeatureStyle('barrier', { barrier: 'fence' }), tree: resolveFeatureStyle('tree', { natural: 'tree', leaf_type: 'broadleaved' }), shower: resolveFeatureStyle('furniture', { amenity: 'shower' }),
@@ -3114,6 +3121,8 @@ export function buildFeaturesQuery(
     // Bicycle stands and the containers of the street: 485 of them in the middle of Barcelona.
     [`node["amenity"~"^(bicycle_parking|recycling|waste_disposal)$"](${b});way["amenity"="bicycle_parking"](${b});`,
       Math.round(maxElements * 0.1)],
+    // The gates in the fences below, and the barriers of private streets: 76 in the middle of Barcelona.
+    [`node["barrier"~"^(gate|sliding_gate|wicket_gate|lift_gate|swing_gate|height_restrictor)$"](${b});`, Math.round(maxElements * 0.03)],
     [
       `way["barrier"~"^(fence|wall|hedge|retaining_wall|guard_rail)$"](${b});`
       + `way["natural"="tree_row"](${b});`,

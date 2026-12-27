@@ -14,6 +14,7 @@ import { latLonToNormalized, metresToNormalized } from './geo-math'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import { runToEnd, type Steps } from './steps'
 import type { OsmFeature } from './osm-features'
+import { cutGaps } from './gates'
 
 type C = readonly [number, number, number]
 
@@ -76,10 +77,17 @@ export function* wallLayerSteps(features: ReadonlyArray<OsmFeature>, opts: Stree
   }
 
   let count = 0
-  for (const f of wanted) {
+  const known = new Set<string>()
+  /** A fence in the runs its gates leave of it. */
+  const runs = function* (): Generator<{ f: OsmFeature; raw: P[]; yard: boolean }> {
+    for (const f of wanted) {
+      const raw = f.ring!.map(L.toLocal), yard = f.kind !== 'barrier'
+      if (yard) raw.push(raw[0])
+      for (const run of f.style.gates && !yard ? cutGaps(raw, f.style.gates.map((g) => ({ ...L.toLocal(g.at), wideM: g.wideM }))) : [raw]) yield { f, raw: run, yard }
+    }
+  }
+  for (const { f, raw, yard } of runs()) {
     yield
-    const raw = f.ring!.map(L.toLocal), yard = f.kind !== 'barrier'
-    if (yard) raw.push(raw[0])
     const pts = wallLine(raw, 4)
     if (pts.length < 2) continue
     // An untagged fence in a park is a lawn edge; on the park's own boundary it is the perimeter railing.
@@ -148,6 +156,8 @@ export function* wallLayerSteps(features: ReadonlyArray<OsmFeature>, opts: Stree
       before = true
     }
     if (!drew) continue
+    if (known.has(f.id)) continue
+    known.add(f.id)
     count++
     const tall = top.map((z, i) => z - base[i]).sort((p, q) => p - q)
     info.push({ id: f.id, heightM: Math.round(tall[tall.length >> 1] * 10) / 10, estimated })

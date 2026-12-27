@@ -39,6 +39,21 @@ const nearestOn = (p: P, r: ReadonlyArray<P>): { at: P; d: number } => {
   return best
 }
 
+/** The shortest way from one outline to another; where they run alongside, the one furthest from `c`: the street's. */
+const closest = (a: ReadonlyArray<P>, b: ReadonlyArray<P>, c: P): { a: P; b: P; d: number } => {
+  const all: Array<{ a: P; b: P; d: number }> = [], fine = (r: ReadonlyArray<P>): P[] => r.flatMap((p, i) => { const q = r[(i + 1) % r.length], n = Math.max(1, Math.ceil(Math.hypot(q.x - p.x, q.y - p.y) / 1.5)); return Array.from({ length: n }, (_, k) => ({ x: p.x + ((q.x - p.x) * k) / n, y: p.y + ((q.y - p.y) * k) / n })) })
+  for (const p of fine(a)) { const q = nearestOn(p, b); all.push({ a: p, b: q.at, d: q.d }) }
+  for (const p of b) { const q = nearestOn(p, a); all.push({ a: q.at, b: p, d: q.d }) }
+  const least = Math.min(...all.map((l) => l.d)), off = (l: { a: P; b: P }): number => Math.hypot((l.a.x + l.b.x) / 2 - c.x, (l.a.y + l.b.y) / 2 - c.y)
+  return all.filter((l) => l.d < least + 0.5).reduce((s, l) => (off(l) > off(s) ? l : s))
+}
+const side = (a: P, b: P, p: P): number => (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)
+/** Whether a line goes across the stretch from a to b. */
+const cuts = (a: P, b: P, r: ReadonlyArray<P>): boolean => { for (let i = 1; i < r.length; i++) if (side(a, b, r[i - 1]) * side(a, b, r[i]) < 0 && side(r[i - 1], r[i], a) * side(r[i - 1], r[i], b) < 0) return true; return false }
+const nearOpen = (p: P, r: ReadonlyArray<P>): number => { let d = Infinity; for (let i = 1; i < r.length; i++) d = Math.min(d, nearestOn(p, [r[i - 1], r[i]]).d); return d }
+/** The way an outline runs at a point of it. */
+const along = (p: P, r: ReadonlyArray<P>): P => { let best = { d: Infinity, u: { x: 1, y: 0 } }; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length], l = Math.hypot(b.x - a.x, b.y - a.y), d = nearestOn(p, [a, b]).d; if (l > 0.01 && d < best.d) best = { d, u: { x: (b.x - a.x) / l, y: (b.y - a.y) / l } } } return best.u }
+
 export function communityGardens(features: ReadonlyArray<OsmFeature>, styles: GardenStyles): OsmFeature[] {
   const homes = features.filter((f) => f.kind === 'building' && f.style.housing?.family === 'comunidad' && f.ring)
   if (!homes.length) return []
@@ -46,17 +61,20 @@ export function communityGardens(features: ReadonlyArray<OsmFeature>, styles: Ga
   const m = (p: LatLonPoint): P => ({ x: (p.lon - o.lon) * kx, y: (p.lat - o.lat) * ky }), back = (p: P): LatLonPoint => ({ lat: o.lat + p.y / ky, lon: o.lon + p.x / kx })
   interface Shape { f: OsmFeature; r: P[]; x0: number; x1: number; y0: number; y1: number }
   const shape = (f: OsmFeature): Shape => { const r = f.ring!.map(m), xs = r.map((p) => p.x), ys = r.map((p) => p.y); return { f, r, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) } }
-  const walls: Shape[] = [], pools: Shape[] = [], courts: Shape[] = [], greens: Shape[] = [], ways: Shape[] = [], trees: P[] = []
+  const walls: Shape[] = [], pools: Shape[] = [], courts: Shape[] = [], greens: Shape[] = [], ways: Shape[] = [], fences: Shape[] = [], trees: P[] = []
   for (const f of features) {
     if (f.kind === 'tree' && f.point) { trees.push(m(f.point)); continue }
     if (!f.ring || f.ring.length < 2) continue
     if (f.kind === 'building') { if (!f.style.openCanopy) walls.push(shape(f)) }
     else if (f.style.infra?.kind === 'pool') pools.push(shape(f))
+    else if (f.kind === 'barrier') fences.push(shape(f))
     else if (f.kind === 'green') greens.push(shape(f))
     else if (f.kind === 'road' && f.vertical?.structure !== 'tunnel') { if (f.style.court) courts.push(shape(f)); else ways.push(shape(f)) }
   }
-  const homeRings = homes.map((f) => ({ f, r: f.ring!.map(m) })), used = new Set<string>()
+  const homeRings = homes.map((f) => ({ f, r: f.ring!.map(m) })), used = new Set<string>(), shut = new Set<string>()
   const near = (s: Shape, c: P, d: number): boolean => s.x1 > c.x - d && s.x0 < c.x + d && s.y1 > c.y - d && s.y0 < c.y + d
+
+  const door = (id: string, p: P, u: P, heightM: number, wideM = 1): OsmFeature => ({ id, kind: 'furniture', point: back(p), height: { heightM: 0, minHeightM: 0, estimated: true }, style: { roofShape: 'flat', roofHeightM: 0, directionDeg: ((Math.atan2(u.x, u.y) * 180) / Math.PI + 360) % 360, gate: { kind: 'leaf', wideM, cars: false, heightM, of: 'bars' } } })
 
   for (const pool of pools) {
     const id = pool.f.id
@@ -135,15 +153,29 @@ export function communityGardens(features: ReadonlyArray<OsmFeature>, styles: Ga
       const line = b === 0 ? deck : fromC(grow([toC(ring)], FENCE_OUT_M)[0] ?? []), pts: P[] = []
       if (line.length < 3) return
       for (let i = 0; i < line.length; i++) { const p = line[i], q = line[(i + 1) % line.length], n = Math.max(1, Math.round(Math.hypot(q.x - p.x, q.y - p.y) / 1.2)); for (let k = 0; k < n; k++) pts.push({ x: p.x + ((q.x - p.x) * k) / n, y: p.y + ((q.y - p.y) * k) / n }) }
-      const ok = pts.map((p) => inside(p, home) && !own.some((q) => inside(p, q.r) || nearestOn(p, q.r).d < 0.7) && (b > 0 || Math.hypot(p.x - gate.x, p.y - gate.y) > 1.0) && !basins.some((r, k) => k !== b && (inside(p, r) || nearestOn(p, r).d < FENCE_OUT_M - 0.3)))
+      const ok = pts.map((p) => inside(p, home) && !own.some((q) => inside(p, q.r) || nearestOn(p, q.r).d < 0.7) && !basins.some((r, k) => k !== b && (inside(p, r) || nearestOn(p, r).d < FENCE_OUT_M - 0.3)))
       let run: P[] = [], first = ok.indexOf(false), n = 0
       if (first < 0) { out.push(fence([...pts, pts[0]], n++)); return }
       for (let i = 1; i <= pts.length; i++) { const k = (first + i) % pts.length; if (ok[k]) run.push(pts[k]); else { if (run.length > 2) out.push(fence(run, n++)); run = [] } }
-      function fence(r: P[], k: number): OsmFeature { return { id: `garden-${id}-fence-${b}-${k}`, kind: 'barrier', ring: r.map(back), height: { heightM: 0, minHeightM: 0, estimated: true }, style: { ...styles.fence, barrierHeightM: 1.25 } } }
+      function fence(r: P[], k: number): OsmFeature { return { id: `garden-${id}-fence-${b}-${k}`, kind: 'barrier', ring: r.map(back), height: { heightM: 0, minHeightM: 0, estimated: true }, style: { ...styles.fence, barrierHeightM: 1.25, ...(b === 0 ? { gates: [{ at: back(gate), wideM: 1.16 }] } : {}) } } }
       first = 0
     })
+    out.push(door(`garden-${id}-gate`, gate, along(gate, deck), 1.25))
     const beside = { x: gate.x + (c.x - gate.x) * 0.14 + (gate.y - c.y) * 0.16, y: gate.y + (c.y - gate.y) * 0.14 + (c.x - gate.x) * 0.16 }
     if (!basins.some((r) => inside(beside, r) || nearestOn(beside, r).d < 1.2)) out.push({ id: `garden-${id}-shower`, kind: 'furniture', point: back(beside), height: { heightM: 0, minHeightM: 0, estimated: true }, style: { ...styles.shower } })
+
+    // ── What shuts it off from the street: railings from house to house, with a door ──
+    const about = homeRings.filter((h) => mine.includes(h) || home.some((p) => nearestOn(p, h.r).d < 9))
+    for (let i = 0; i < about.length; i++) for (let j = i + 1; j < about.length; j++) {
+      const key = `${about[i].f.id}+${about[j].f.id}`, l = closest(about[i].r, about[j].r, c), mid = { x: (l.a.x + l.b.x) / 2, y: (l.a.y + l.b.y) / 2 }
+      if (shut.has(key) || l.d < 2.4 || l.d > 26 || nearestOn(mid, home).d > 22) continue
+      // Somebody's way goes through, or a fence of the map is there: it is not ours to shut.
+      if (ways.some((w) => near(w, mid, l.d / 2 + 1) && cuts(l.a, l.b, w.r)) || fences.some((w) => near(w, mid, l.d / 2 + 4) && (cuts(l.a, l.b, w.r) || [0.2, 0.5, 0.8].some((k) => nearOpen({ x: l.a.x + (l.b.x - l.a.x) * k, y: l.a.y + (l.b.y - l.a.y) * k }, w.r) < 4)))) continue
+      if ([0.1, 0.3, 0.5, 0.7, 0.9].some((k) => { const p = { x: l.a.x + (l.b.x - l.a.x) * k, y: l.a.y + (l.b.y - l.a.y) * k }; return walls.some((w) => near(w, p, 1) && inside(p, w.r)) || basins.some((q) => nearestOn(p, q).d < 5) || own.some((q) => inside(p, q.r)) })) continue
+      shut.add(key)
+      const u = { x: (l.b.x - l.a.x) / l.d, y: (l.b.y - l.a.y) / l.d }
+      out.push({ id: `garden-${id}-rail-${i}-${j}`, kind: 'barrier', ring: [back(l.a), back(l.b)], height: { heightM: 0, minHeightM: 0, estimated: true }, style: { ...styles.fence, barrierHeightM: 2.1, gates: [{ at: back(mid), wideM: 1.36 }] } }, door(`garden-${id}-entry-${i}-${j}`, mid, u, 2.1, 1.2))
+    }
 
     // ── Trees on the lawn, a hedge here and there along it ──
     const e = boxOf(home), room: P[] = []

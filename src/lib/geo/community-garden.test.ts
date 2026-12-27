@@ -23,14 +23,20 @@ describe('the garden a community shares', () => {
   })
   it('keeps off the walls, the water and the court', () => {
     for (const f of garden(block())) for (const p of (f.ring ?? [f.point!]).map(m)) {
-      if (!f.id.includes('-path')) { expect(Math.abs(p.x), f.id).toBeLessThan(31); expect(Math.abs(p.y), f.id).toBeLessThan(31) }
+      if (!/-(path|rail|entry)/.test(f.id)) { expect(Math.abs(p.x), f.id).toBeLessThan(31); expect(Math.abs(p.y), f.id).toBeLessThan(31) }
       expect(p.x > -13.9 && p.x < 1.9 && p.y > -4.9 && p.y < 2.9, f.id).toBe(false)
       expect(p.x > 10.1 && p.x < 19.9 && p.y > -9.9 && p.y < 9.9, f.id).toBe(false)
     }
   })
-  it('leaves a gate in the fence', () => {
-    const ends = garden(block()).filter((f) => f.id.includes('-fence')).flatMap((f) => [m(f.ring![0]), m(f.ring![f.ring!.length - 1])])
-    expect(Math.min(...ends.flatMap((a, i) => ends.slice(i + 1).map((b) => Math.hypot(a.x - b.x, a.y - b.y))))).toBeGreaterThan(1)
+  it('hangs a gate in the fence of the pool', () => {
+    const g = garden(block()), gate = g.find((f) => f.id.endsWith('-gate'))!, fence = g.filter((f) => f.id.includes('-fence'))
+    expect(gate.style.gate).toMatchObject({ kind: 'leaf', cars: false }); expect(fence.some((f) => f.style.gates?.some((q) => q.at.lat === gate.point!.lat && q.at.lon === gate.point!.lon))).toBe(true)
+  })
+  it('shuts the corners between the houses with a railing and a door, unless a way or a fence is there', () => {
+    const rails = (fs: OsmFeature[]): number => garden(fs).filter((f) => f.id.includes('-rail')).length
+    expect(rails(block())).toBe(4); expect(garden(block()).filter((f) => f.id.includes('-entry'))).toHaveLength(4)
+    expect(rails(block([{ type: 'way', id: 20, tags: { highway: 'footway' }, geometry: [ll([-60, 30]), ll([-20, 30])] }]))).toBe(3)
+    expect(rails(block([{ type: 'way', id: 21, tags: { barrier: 'fence' }, geometry: [ll([45, 25]), ll([45, 35])] }]))).toBe(3)
   })
   it('makes none where the garden is mapped, nor round a public pool', () => {
     expect(garden(block([rect(9, -28, -28, 28, 28, { leisure: 'garden' })]))).toHaveLength(0)
