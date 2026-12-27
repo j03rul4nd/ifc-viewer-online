@@ -57,6 +57,7 @@ import { atticFloor, setBack, terraceKit } from './roof-terrace'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import type { BuildingHeight } from './buildings'
 import type { HostCut } from './host-building'
+import { onCut, sectionFace } from './host-section'
 import type { FeatureStyle } from './osm-features'
 
 /**
@@ -455,7 +456,7 @@ function* buildingsGeometrySteps(
     const nearRoof = awayM < NEAR_ROOF_M
     const { minM, maxM } = frame.groundRangeM(ring2d)
     // A piece of an opened building stands on the ground of the whole of it.
-    const cut = b.host, sliced = cut !== undefined && cut.piece !== 'over'
+    const cut = b.host, sliced = cut !== undefined && cut.piece !== 'over' && cut.piece !== 'rest'
     const groundM = cut?.groundM ?? minM
     const skirtM = SKIRT_M + Math.max(0, maxM - minM)
     const baseM = groundM + b.height.minHeightM
@@ -1183,13 +1184,18 @@ function* buildingsGeometrySteps(
        pushSkins(mallForm({
         ...(hall ? { seed: hall.seed, street: streetSide(hall.faces.map((f) => { const n = latLonToNormalized(f.lat, f.lon); return { ...local(new THREE.Vector2(n.nx, n.ny)), street: f.street } })), doors, fine: awayM < NEAR_STORE_M } : {}),
         ring: ringM, holes: holes2d.map((h) => h.map(local)), deckM, topM: b.height.heightM,
-        roof: mall && !b.style.roofLots?.length,
+        roof: mall && !sliced && !b.style.roofLots?.length,
         blocked: isShared,
         groundM: (p) => (frame.groundZ(centroid.x + p.x * m2n, centroid.y + p.y * m2n) - groundZ) / m2n,
        }))
       }
     }
 
+    // Where a hall was cut open over a shop, its floors show.
+    if (cut?.openings?.length) {
+      const ways = cut.openings.map((r) => r.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return local(new THREE.Vector2(n.nx, n.ny)) }))
+      for (const r of [ring2d, ...holes2d]) pushSkins(sectionFace(r.map(local), ways, { from: b.height.minHeightM, to: b.height.heightM, footM: cut.footM, headM: cut.headM }))
+    }
     if (b.id) ranges.push({ id: b.id, start: rangeStart, end: positions.length / 3 })
     count++
     if (b.height.estimated) estimatedCount++
@@ -1418,11 +1424,14 @@ export function partyWallIndex(
       if (list) list.push(e); else grid.set(k, [e])
     }
   })
+  const cuts = footprints.map((f) => f.host?.openings?.map((r) => r.map(toM)))
   return {
     isParty(building, a, b) {
       const ax = a.x / mToN, ay = a.y / mToN, bx = b.x / mToN, by = b.y / mToN
       const len = Math.hypot(bx - ax, by - ay)
       if (len < 0.5) return false
+      // A wall where the building was cut open has neither windows nor shops.
+      if (cuts[building] && onCut({ x: ax, y: ay }, { x: bx, y: by }, cuts[building])) return true
       const ux = (bx - ax) / len, uy = (by - ay) / len
       const mx = (ax + bx) / 2, my = (ay + by) / 2
       const cx = Math.floor(mx / CELL), cy = Math.floor(my / CELL)

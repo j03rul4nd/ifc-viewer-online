@@ -23,7 +23,7 @@ DATA;
 #16=IFCGEOMETRICREPRESENTATIONSUBCONTEXT('Body','Model',*,*,*,*,#14,$,.MODEL_VIEW.,$);
 #17=IFCPROJECT('2LtfvI9r9IpAxwpCdo20Ah',#5,'Shop unit B-01 - supermarket (demo)','Demo model by IFC Viewer Online. Building outlines around it: (c) OpenStreetMap contributors (ODbL). The unit, the shop, its name and every figure are invented. Not a real shop, not a survey.',$,'Fit-out of shop unit B-01','Demo',(#14),#10);
 #18=IFCPROJECTEDCRS('EPSG:25831','ETRS89 / UTM zone 31N','ETRS89',$,$,$,$);
-#19=IFCMAPCONVERSION(#14,#18,433068.545,4587994.831,14.,-0.991999,-0.126248,1.);
+#19=IFCMAPCONVERSION(#14,#18,433068.52,4587994.82,14.,-0.991996,-0.126273,1.);
 #20=IFCCOLOURRGB($,0.8,0.79,0.76);
 #21=IFCSURFACESTYLERENDERING(#20,0.,$,$,$,$,$,$,.NOTDEFINED.);
 #22=IFCSURFACESTYLE('Plasterboard lining, painted',.BOTH.,(#21));

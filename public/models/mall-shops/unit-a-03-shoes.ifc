@@ -23,7 +23,7 @@ DATA;
 #16=IFCGEOMETRICREPRESENTATIONSUBCONTEXT('Body','Model',*,*,*,*,#14,$,.MODEL_VIEW.,$);
 #17=IFCPROJECT('1LnmkN0qLOdvYAT75uAv9U',#5,'Shop unit A-03 - shoes (demo)','Demo model by IFC Viewer Online. Building outlines around it: (c) OpenStreetMap contributors (ODbL). The unit, the shop, its name and every figure are invented. Not a real shop, not a survey.',$,'Fit-out of shop unit A-03','Demo',(#14),#10);
 #18=IFCPROJECTEDCRS('EPSG:25831','ETRS89 / UTM zone 31N','ETRS89',$,$,$,$);
-#19=IFCMAPCONVERSION(#14,#18,433096.649,4587998.408,14.,-0.991998,-0.126252,1.);
+#19=IFCMAPCONVERSION(#14,#18,433096.594,4587998.394,14.,-0.991996,-0.126273,1.);
 #20=IFCCOLOURRGB($,0.8,0.79,0.76);
 #21=IFCSURFACESTYLERENDERING(#20,0.,$,$,$,$,$,$,.NOTDEFINED.);
 #22=IFCSURFACESTYLE('Plasterboard lining, painted',.BOTH.,(#21));

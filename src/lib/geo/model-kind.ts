@@ -55,6 +55,7 @@ const WORDS = {
   house: W('unifamiliar|unifamiliars|unifamiliares|single family|detached|einfamilienhaus|reihenhaus|villa|chalet|maison individuelle|casa aislada|casa pareada|townhouse|villetta', '戸建|一戸建て|别墅|บ้านเดี่ยว'),
   living: W('dormitori|dormitorio|habitacio|habitacion|bedroom|bany|bano|bathroom|cuina|cocina|kitchen|sala|salon|living|living room|chambre|cuisine|salle de bains?|schlafzimmer|kuche|bad|wohnzimmer|camera|cucina|bagno|soggiorno|quarto|cozinha|banheiro|casa de banho', '寝室|洋室|和室|浴室|キッチン|リビング|卧室|厨房|卫生间|客厅|ห้องนอน|ห้องครัว|ห้องน้ำ'),
   shop: W('shop|shops|store|local comercial|locals comercials|botiga|botigues|tienda|tiendas|boutique|magasin|laden|ladenlokal|negozio|negozi|loja|lojas|retail|food court', '店铺|商铺|店舗|ร้านค้า'),
+  unit: W('shop|shop unit|retail unit|store unit|local comercial|botiga|tienda|boutique|magasin|ladenlokal|negozio|loja', '店铺|商铺|店舗|ร้านค้า'),
 }
 type Word = keyof typeof WORDS
 
@@ -137,6 +138,9 @@ export function modelKind(tree: ReadonlyArray<KindNode> | null | undefined, grou
     if (title('flat')) return sure('flat', n !== null && n > 0 ? 0.9 : 0.75)
     if (n !== null && n > 0 && home) { reasons.push({ code: 'storeys', what: only[0] }); return sure('flat', 0.7) }
   }
+
+  // One shop, said by its name: it stands in a street or in a centre that stays, and its file may name the centre too.
+  if (only.length <= 2 && !said(r.titles, 'house') && !said(r.titles, 'parking') && said(r.titles, 'unit') && title('unit')) return sure('flat', 0.8)
 
   if (title('mall') || (r.rooms.length >= 8 && inside('shop', 0.4))) return sure('mall', 0.75)
   if (title('parking')) return sure('car-park', inside('parking', 0.4) ? 0.9 : 0.75)

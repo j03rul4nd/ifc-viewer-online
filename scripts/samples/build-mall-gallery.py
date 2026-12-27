@@ -125,8 +125,8 @@ def tree(k, x, y, z, H, r):
     tips = []
     for i in range(9): a, t = i * 2.4, .38 + .065 * i; p = (x + .01, y + .02, z + H * t); e = (x + math.cos(a) * (.85 - .06 * i), y + math.sin(a) * (.85 - .06 * i), z + H * t + .55); k.tube('oak-b', [p, e], .016, 5); tips += [e, tuple((p[j] + e[j] * 2) / 3 for j in range(3))]
     for tx, ty, tz in tips:
-        for i in range(16):
-            a, b, l = r.uniform(0, 6.28), r.uniform(-.5, 1.1), r.uniform(.13, .22); c, s = math.cos(a), math.sin(a); ox, oy, oz = tx + r.gauss(0, .15), ty + r.gauss(0, .15), tz + r.gauss(0, .13); q = [(ox, oy, oz), (ox + c * l * .5 - s * .045, oy + s * l * .5 + c * .045, oz + b * l * .5), (ox + c * l, oy + s * l, oz + b * l * .8), (ox + c * l * .5 + s * .045, oy + s * l * .5 - c * .045, oz + b * l * .5)]
+        for i in range(34):
+            a, b, l = r.uniform(0, 6.28), r.uniform(-.5, 1.1), r.uniform(.10, .19); c, s = math.cos(a), math.sin(a); ox, oy, oz = tx + r.gauss(0, .20), ty + r.gauss(0, .20), tz + r.gauss(0, .16); q = [(ox, oy, oz), (ox + c * l * .5 - s * .045, oy + s * l * .5 + c * .045, oz + b * l * .5), (ox + c * l, oy + s * l, oz + b * l * .8), (ox + c * l * .5 + s * .045, oy + s * l * .5 - c * .045, oz + b * l * .5)]
             mm = 'leaf' if r.random() < .6 else 'leaf-b'; k[mm].face(*q); k[mm].face(*q[::-1])
 
 

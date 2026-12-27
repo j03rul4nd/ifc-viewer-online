@@ -25,7 +25,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import mall_kit as K
-from ifc_model import Model, offset
+from ifc_model import Model, offset, utm
 from mesh_kit import Kit
 
 PI = math.pi
@@ -40,7 +40,7 @@ RATIO = {'restaurant': 1.5, 'cafe': 1.5, 'hairdresser': 2.0}
 POWER = {'supermarket': 160, 'restaurant': 280, 'cafe': 210, 'hairdresser': 140, 'electronics': 110, 'pharmacy': 75, 'optician': 80}   # W/m2, installed: a usual figure
 LOOK = {  # floor, walls, front frame, ceiling, its height, fascia, letters, font, front
     'clothes': ('oak', 'plaster', 'black', 'raft', 3.5, 'plaster-dark', 'brass', 's', 'portal'), 'shoes': ('terrazzo', 'plaster-warm', 'brass', 'slats', 3.4, 'walnut', 'sign-white', 'h', 'glass'),
-    'sport': ('screed', 'plaster-dark', 'anthracite', 'open', 3.7, 'c-orange', 'sign-white', 'h', 'open'), 'cafe': ('pattern', 'plaster-green', 'walnut', 'slats', 3.3, 'tile-green', 'c-ecru', 's', 'folding'),
+    'sport': ('screed', 'concrete', 'anthracite', 'open', 3.7, 'c-orange', 'sign-white', 'h', 'open'), 'cafe': ('pattern', 'plaster-green', 'walnut', 'slats', 3.3, 'tile-green', 'c-ecru', 's', 'folding'),
     'supermarket': ('pale', 'plaster', 'alu', 'open', 3.9, 'c-green', 'sign-white', 'h', 'wide'), 'pharmacy': ('pale', 'plaster', 'alu', 'grid', 3.0, 'white', 'sign-green', 'r', 'framed'),
     'optician': ('oak', 'plaster-blue', 'brass', 'grid', 3.0, 'plaster-blue', 'c-ecru', 'l', 'framed'), 'bookshop': ('oak', 'plaster-green', 'walnut', 'slats', 3.4, 'c-teal', 'c-ecru', 's', 'bay'),
     'electronics': ('porcelain', 'plaster', 'alu', 'raft', 3.6, 'sign-white', 'c-black', 'l', 'glass'), 'hairdresser': ('dark', 'plaster-red', 'black', 'open', 3.6, 'plaster-red', 'c-ecru', 'l', 'framed'),
@@ -105,7 +105,7 @@ class Shop:
     def ground(self):
         W, D = self.W, self.D
         self.put('IfcSlab', 'Screed', Kit().box('screed', 0, 0, -.09, W, D, -.012), ptype='FLOOR', one=True)
-        self.flooring(0, 0, W, self.back if self.boh else self.D, self.floor, 'Sales floor finish')
+        self.flooring(0, 0, W, D * .60 if self.u.trade == 'restaurant' else self.back if self.boh else D, self.floor, 'Sales floor finish')
         if self.boh: self.flooring(self.x0, self.back + .1, self.x1, self.y1, 'porcelain', 'Back of house finish')
         # The mat one steps on, in a frame, inside the door.
         a, b = self.door; k = Kit().box('rubber', a + .1, .45, .001, b - .1, 1.75, .006, 'b')
@@ -509,7 +509,7 @@ class Shop:
         self.put('IfcDoor', 'Kitchen door, swing', K.door(1.0, 2.1, 'steel', .5, .12, eye=True), pb + .7, ky + .06, ptype='DOOR', one=True, OverallHeight=2.1, OverallWidth=1.0)
         k = Kit().soft('steel', pa - .05, ky - .32, 1.02, pb + .05, ky + .45, 1.06, .008, 'x').box('steel', pa, ky + .05, 1.62, pb, ky + .35, 1.64); [k.lathe('c-white', [(.09, z), (.13, z + .012)], 18, pa + .3 + i * .42, ky + (.2 if z > 1.2 else -.12), 't') for i in range(int((pb - pa - .3) / .42)) for z in (1.06, 1.64)]
         self.put('IfcFurniture', 'Pass', k, ptype='DESK', one=True); [self.put('IfcLightFixture', 'Heat lamp over the pass', 'heat', pa + .5 + i * .8, ky + .0, 1.78, 0, 'POINTSOURCE', 0, lambda: K.pendant('bell', 'copper', 1.6)) for i in range(int((pb - pa - .4) / .8))]
-        self.flooring(x0, ky + .12, x1, self.y1, 'dark', 'Kitchen floor'); y = ky + .12
+        self.flooring(0, ky, W, self.y1, 'dark', 'Kitchen floor'); y = ky + .12
         L = min(5.6, W * .34); hx = x0 + 2.2 + L / 2; hy = self.y1 - 1.85
         for i, kind in enumerate(('hob', 'grill', 'hob', 'plain', 'grill', 'hob')[:int(L / .8)]): self.put('IfcElectricAppliance', f'Range, {kind}', 'range' + kind, x0 + 2.2 + (i + .5) * .8 + (L - int(L / .8) * .8) / 2, self.y1 - .02, 0, 0, 'ELECTRICCOOKER', 0, lambda kind=kind: K.cooking_range(.8, kind))
         self.put('IfcAirTerminal', 'Extraction hood', K.hood(L + .2, 1.25, H - 2.15), hx, self.y1 - .02, 2.05, 0, 'GRILLE', one=True)
@@ -601,11 +601,15 @@ def _mirror_table():
 
 def make(u, out, place=CENTRE, yaw=None, ground=GROUND, building='Shopping centre (demo)', site='La Maquinista, Barcelona', storey=None):
     """One file: the shop alone, standing where its unit is."""
+    own = None
     if yaw is None:                                                              # a unit of the demo gallery
-        yaw = YAW + u.turn; place = offset(*CENTRE, u.x * math.cos(YAW) - u.y * math.sin(YAW), u.x * math.sin(YAW) + u.y * math.cos(YAW))
+        own = yaw = YAW + u.turn; place = offset(*CENTRE, u.x * math.cos(YAW) - u.y * math.sin(YAW), u.x * math.sin(YAW) + u.y * math.cos(YAW))
     title = f'Shop unit {u.number} - {u.trade}'
     used = {k: v for k, v in K.MATS.items()}
     m = Model(f'mall-shop/{u.number}/{u.trade}', f'{title} (demo)', NOTE, place, yaw, ground, used, site, f'Shop {u.sign} (invented name), unit {u.number}', long_name=f'Fit-out of shop unit {u.number}')
+    if yaw is own:                                                               # on the gallery's own grid to the millimetre: latitudes are not
+        (e0, n0), (e1, n1) = utm(*CENTRE), utm(*offset(*CENTRE, 200 * math.cos(YAW), 200 * math.sin(YAW))); t = math.atan2(n1 - n0, e1 - e0); c = m.f.by_type('IfcMapConversion')[0]
+        c.Eastings, c.Northings = round(e0 + u.x * math.cos(t) - u.y * math.sin(t), 3), round(n0 + u.x * math.sin(t) + u.y * math.cos(t), 3); c.XAxisAbscissa, c.XAxisOrdinate = round(math.cos(t + u.turn), 6), round(math.sin(t + u.turn), 6)
     first = u.z > .5
     st = [m.storey(storey or ('First floor' if first else 'Ground floor'), u.z, f'Unit {u.number}')] + ([m.storey('First floor' if not first else 'Second floor', u.z + K.STOREY, f'Unit {u.number}, upper part')] if u.floors > 1 else [])
     s = Shop(m, u, st); s.up = K.STOREY; s.void = 0; s.build(); K.save_glyphs()

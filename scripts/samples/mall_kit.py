@@ -175,7 +175,9 @@ def rail_box(k, mat, w, d, z0, z1, t=.03):
 # ── Clothes and shoes ─────────────────────────────────────────────────────────
 def garment(k, x, y, z, mat, long=.74, wide=.23, t=.03):
     """One piece on its hanger, seen edge on along x: shoulders at z."""
-    k.prism(mat, [(y - wide, z - .07), (y - .06, z), (y + .06, z), (y + wide, z - .07), (y + wide * .93, z - long), (y - wide * .93, z - long)], 'x', x - t / 2, x + t / 2)
+    if long > .95: ring = [(.06, 0), (wide * .8, -.05), (wide * .72, -.42), (wide, -long), (-wide, -long), (-wide * .72, -.42), (-wide * .8, -.05), (-.06, 0)]     # a dress or a coat
+    else: half = [(.06, 0), (wide * .84, -.05), (wide * 1.04, -.60), (wide * .84, -.62), (wide * .74, -.20), (wide * .76, -long)]; ring = half + [(-p, q) for p, q in reversed(half)]     # sleeves down its sides
+    k.prism(mat, [(y + p, z + q) for p, q in ring], 'x', x - t / 2, x + t / 2)
     k.box('chrome', x - .0025, y - .0025, z, x + .0025, y + .0025, z + .085, 'bt')
 
 
