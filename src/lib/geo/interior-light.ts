@@ -23,7 +23,7 @@ export const INTERIOR_DAY = 0.3
 /** Less than this under the street is a basement or a stair, not a place with its own light. */
 const DEEP_M = 6
 
-export interface InteriorModel { object: THREE.Object3D; box: THREE.Box3; /** Where its lamps are read from. */ source?: RoomSource }
+export interface InteriorModel { object: THREE.Object3D; box: THREE.Box3; /** Where its lamps are read from. */ source?: RoomSource; /** Files that stand in one bore say the same here: the lamps of one light the others. */ bore?: string }
 type Lambert = THREE.MeshLambertMaterial
 interface Uniforms { uRoomHouse: { value: number }; uInterior: { value: number }; uRoomA: { value: THREE.Texture | null }; uRoomB: { value: THREE.Texture | null }; uRoomGrid: { value: THREE.Matrix4 }; uRoomCells: { value: THREE.Vector4 }; uRoomTint: { value: THREE.Vector4 }; uRoomSet: { value: THREE.Vector4 } }
 type Lit = Lambert['onBeforeCompile'] & { interior?: Uniforms }
@@ -77,6 +77,12 @@ function light(m: Lambert, u: Uniforms, glow: { value: number } | null): void {
   m.needsUpdate = true
 }
 
+/** The first answer that is one. */
+async function firstOf<T, R>(list: ReadonlyArray<T>, ask: (t: T) => Promise<R | null>): Promise<R | null> {
+  for (const t of list) { const r = await ask(t); if (r) return r }
+  return null
+}
+
 export interface InteriorLight {
   /** Called every few frames: model tiles bring materials of their own as they stream in. `glow` 0 by day, 1 by night. */
   /** `open`: the ground over the models is cut away, and the sky sees their outside. */
@@ -94,27 +100,43 @@ export interface InteriorLight {
 export function createInteriorLight(small = false): InteriorLight {
   const even = { value: 0 }
   let setting: InteriorSetting = DEFAULT_INTERIOR, told: ((n: number) => void) | null = null, said = -1, gone = false, night = 0
-  interface Room { u: Uniforms; volume: RoomVolume | null; glows: Map<string, { value: number }>; at: THREE.Matrix4 }
-  const rooms = new Map<THREE.Object3D, Room>()
+  interface Room { u: Uniforms; volume: RoomVolume | null; glows: Map<string, { value: number }>; at: THREE.Matrix4; /** Of which files, and how they stand to each other. */ of: string }
+  /** By the model, or by the bore its files share. */
+  const rooms = new Map<unknown, Room>()
   const uniforms = (): Uniforms => ({
     uRoomHouse: { value: 0 }, uInterior: even, uRoomA: { value: null }, uRoomB: { value: null }, uRoomGrid: { value: new THREE.Matrix4() }, uRoomCells: { value: new THREE.Vector4(1, 1, 1, 1) },
     uRoomTint: { value: new THREE.Vector4(1, 1, 1, 1) }, uRoomSet: { value: new THREE.Vector4(1, 0, 1, 0) },
   })
-  const bare = uniforms(), tint = new THREE.Color(), back = new THREE.Matrix4()
+  const bare = uniforms(), tint = new THREE.Color(), back = new THREE.Matrix4(), end = new THREE.Vector3()
   const say = (n: number): void => { if (n !== said) { said = n; told?.(n) } }
-  const drop = (o: THREE.Object3D): void => { rooms.get(o)?.volume?.dispose(); rooms.delete(o) }
+  /** Nothing of the room left on its materials. */
+  const out = (r: Room): void => { r.u.uRoomHouse.value = 0; r.u.uRoomSet.value.y = -1e6 }
+  const drop = (o: unknown): void => { rooms.get(o)?.volume?.dispose(); rooms.delete(o) }
 
-  const start = (m: InteriorModel, house = false): Room => {
-    const r: Room = { u: uniforms(), volume: null, glows: new Map(), at: m.object.matrixWorld.clone() }
-    rooms.set(m.object, r)
-    const stop = (): boolean => gone || rooms.get(m.object) !== r
-    void import('./room-light').then((k) => k.makeRoomVolume(m.source!, r.at, small, stop, house)).then((v) => {
-      if (stop()) v?.dispose()
-      else if (v) { r.volume = v; r.u.uRoomA.value = v.a; r.u.uRoomB.value = v.b; r.u.uRoomCells.value.set(v.cells.x, v.cells.y, v.cells.z, v.cellM) }
+  const relative = new THREE.Matrix4()
+  const signature = (ms: ReadonlyArray<InteriorModel>): string => ms.map((m) => `${m.object.uuid}:${relative.copy(ms[0].object.matrixWorld).invert().multiply(m.object.matrixWorld).elements.map((e) => Math.round(e * 100)).join()}`).join('|')
+  const start = (ms: ReadonlyArray<InteriorModel>, house = false): Room => {
+    const m = ms[0], key = m.bore ?? m.object, had = rooms.get(key)
+    // A file came or went: the materials keep the uniforms they were given, and what those say is worked out again.
+    const r: Room = { u: had?.u ?? uniforms(), volume: had?.volume ?? null, glows: had?.glows ?? new Map(), at: m.object.matrixWorld.clone(), of: signature(ms) }
+    rooms.set(key, r)
+    const stop = (): boolean => gone || rooms.get(key) !== r
+    const parts = ms.filter((q) => q.source).map((q) => ({ source: q.source!, at: q.object.matrixWorld.clone() }))
+    void import('./room-light').then(async (k) => (m.bore ? await k.makeBoreVolume(parts, stop) : null) ?? (stop() ? null : await firstOf(parts, (p) => k.makeRoomVolume(p.source, p.at, small, stop, house)))).then((v) => {
+      if (stop()) { v?.dispose(); return }
+      r.volume?.dispose(); r.volume = null
+      for (const [c, g] of r.glows) g.value = v?.glow.get(c) ?? 0
+      if (!v) out(r)
+      else { r.volume = v; r.u.uRoomA.value = v.a; r.u.uRoomB.value = v.b; r.u.uRoomCells.value.set(v.cells.x, v.cells.y, v.cells.z, v.cellM) }
     }).catch((e) => { if (import.meta.env?.DEV) console.error('room light', e) /* the even light stays */ })
     return r
   }
 
+  const openEnd = (v: RoomVolume, at: THREE.Vector3, m: InteriorModel, groundAt: (x: number, z: number) => number | null): boolean => {
+    at.applyMatrix4(back.copy(v.madeAt).invert()).applyMatrix4(m.object.matrixWorld)
+    const g = groundAt(at.x, at.z)
+    return g === null || g - at.y < 5
+  }
   const place = (r: Room, v: RoomVolume, m: InteriorModel, street: number): void => {
     lampTint(setting.kelvin, tint)
     r.u.uRoomTint.value.set(tint.r, tint.g, tint.b, setting.level)
@@ -123,7 +145,7 @@ export function createInteriorLight(small = false): InteriorLight {
   }
   /** Its volume says itself what is indoors, so the materials it shares with the garden beside it change nothing there. */
   const lightHouse = (m: InteriorModel): void => {
-    const r = rooms.get(m.object) ?? start(m, true), v = r.volume
+    const r = rooms.get(m.object) ?? start([m], true), v = r.volume
     if (!v) return
     place(r, v, m, setting.on ? 1e6 : -1e6)
     r.u.uRoomHouse.value = 1
@@ -138,25 +160,30 @@ export function createInteriorLight(small = false): InteriorLight {
     sweep(models, groundAt, glow, open = false) {
       night = glow
       even.value = (INTERIOR_DAY + (INTERIOR_NIGHT - INTERIOR_DAY) * night) * (setting.on ? setting.level : 0.12)
-      const deep = models.filter((m) => isInterior(m.box, groundAt))
-      for (const o of [...rooms.keys()]) if (!models.some((m) => m.object === o)) drop(o)
+      // The files of one bore are one place: lit together, judged together.
+      const units: InteriorModel[][] = []
+      for (const m of models) { const u = m.bore === undefined ? undefined : units.find((q) => q[0].bore === m.bore); if (u) u.push(m); else units.push([m]) }
+      const key = (u: ReadonlyArray<InteriorModel>): unknown => u[0].bore ?? u[0].object
+      const deepUnits = units.filter((u) => isInterior(u.length === 1 ? u[0].box : u.reduce((b, m) => b.union(m.box), new THREE.Box3()), groundAt)), deep = deepUnits.flat()
+      for (const o of [...rooms.keys()]) if (!units.some((u) => key(u) === o)) drop(o)
       // One house, the tallest: its volume is as large as a station's. A phone goes without.
-      const house = small ? null : houseOf(models, groundAt)
+      const house = small ? null : houseOf(models.filter((m) => m.bore === undefined), groundAt)
       if (deep.length === 0) { say(0); if (house) lightHouse(house); return }
-      // Models share materials of one colour: what stands on the street keeps its own.
+      // Models share materials of one colour: what stands on the street keeps its own. Lamps
+      // light a place and not a colour, so with them it may be shared.
       const above = new Set<THREE.Material>()
       for (const m of models) if (!deep.includes(m)) materialsOf(m.object, (x) => above.add(x))
       let lamps = 0
-      for (const m of deep) {
-        const r = m.source ? rooms.get(m.object) ?? start(m) : null, v = r?.volume ?? null
+      for (const u of deepUnits) {
+        const m = u[0], had = rooms.get(key(u)), r = u.some((q) => q.source) ? (had && (m.bore === undefined || had.of === signature(u)) ? had : start(u)) : null, v = r?.volume ?? null
         if (r && v) {
           lamps += v.lamps
-          r.u.uRoomHouse.value = open ? -1 : 0
-          place(r, v, m, groundAt((m.box.min.x + m.box.max.x) / 2, (m.box.min.z + m.box.max.z) / 2) ?? 0)
+          r.u.uRoomHouse.value = (open ? -1 : 1) * (v.ends ? 2 : open ? 1 : 0)
+          place(r, v, m, v.ends ? (openEnd(v, end.copy(v.ends[0]), m, groundAt) ? 1 : 0) + (openEnd(v, end.copy(v.ends[1]), m, groundAt) ? 2 : 0)
+            : groundAt((m.box.min.x + m.box.max.x) / 2, (m.box.min.z + m.box.max.z) / 2) ?? 0)
         }
-        materialsOf(m.object, (x) => {
-          if (above.has(x)) return
-          if (!r || !v) { light(x, bare, null); return }
+        for (const q of u) materialsOf(q.object, (x) => {
+          if (!r || !v) { if (!above.has(x)) light(x, bare, null); return }
           const k = colourKey(x.color), had = r.glows.get(k) ?? { value: v.glow.get(k) ?? 0 }
           r.glows.set(k, had)
           light(x, r.u, had)
@@ -169,7 +196,7 @@ export function createInteriorLight(small = false): InteriorLight {
     onLamps(cb) { told = cb; if (cb && said >= 0) cb(said) },
     rooms: () => [...rooms.values()].flatMap((r) => (r.volume ? [{ lamps: r.volume.lamps, ms: Math.round(r.volume.ms), cells: r.volume.cells.x * r.volume.cells.y * r.volume.cells.z }] : [])),
     // The patch stays, at nothing: another one may lie over it by now.
-    clear() { even.value = 0; for (const r of rooms.values()) r.u.uRoomSet.value.y = -1e6; say(0) },
+    clear() { even.value = 0; for (const r of rooms.values()) out(r); say(0) },
     dispose() { gone = true; for (const o of [...rooms.keys()]) drop(o) },
   }
 }
