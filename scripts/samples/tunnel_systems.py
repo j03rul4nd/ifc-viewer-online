@@ -97,8 +97,40 @@ class Federation:
                 s = m.E(cls, m.gid('system/' + name), m.OH, name, None, TRADES[t] if kind == 'USERDEFINED' else None); s.PredefinedType = kind
                 m.E('IfcRelAssignsToGroup', m.gid('in-system/' + name), m.OH, None, None, es, None, s)
                 m.E('IfcRelReferencedInSpatialStructure', m.gid('serves/' + name), m.OH, None, None, [s], m.facility)
+            standard(m, t)
             m.pset('IFCVO_Trade', [m.facility], {'Trade': TRADES[t], 'FileOf': len(TRADES), 'SameBoreAs': ', '.join(f'tunnel-{q}.ifc' for q in TRADES if q != t)}, 'trade')
             m.write(os.path.join(folder, f'tunnel-{t}.ifc'), provenance=provenance)
+
+
+def standard(m, trade):
+    """The property sets of the standard that these trades fill in, in its units, and which sensor
+    speaks to which controller and which fan and damper obey it: ports joined by IfcRelConnectsPorts.
+    The values are demo values, usual for such equipment; IFCVO_Demo on each element says so."""
+    if trade not in ('electrical', 'ventilation'): return
+    of = lambda cls, starts='': [e for e in m.by_class.get(cls, []) if e.Name.startswith(starts)]
+    E, units = m.E, m.f.by_type('IfcUnitAssignment')[0]
+    second = E('IfcSIUnit', UnitType='TIMEUNIT', Name='SECOND'); kg = E('IfcSIUnit', UnitType='MASSUNIT', Prefix='KILO', Name='GRAM'); cubic = next(u for u in units.Units if getattr(u, 'UnitType', '') == 'VOLUMEUNIT')
+    flow = E('IfcDerivedUnit', [E('IfcDerivedUnitElement', cubic, 1), E('IfcDerivedUnitElement', second, -1)], 'VOLUMETRICFLOWRATEUNIT')
+    units.Units = [*units.Units, second, kg, *(E('IfcSIUnit', UnitType=t, Name=n) for t, n in (('POWERUNIT', 'WATT'), ('ELECTRICVOLTAGEUNIT', 'VOLT'), ('FREQUENCYUNIT', 'HERTZ'))), flow]
+    W, V, HZ, Q, D = (lambda k: lambda v: E(k, float(v)))('IfcPowerMeasure'), (lambda v: E('IfcElectricVoltageMeasure', float(v))), (lambda v: E('IfcRotationalFrequencyMeasure', float(v))), (lambda v: E('IfcVolumetricFlowRateMeasure', float(v))), (lambda v: E('IfcPositiveLengthMeasure', float(v)))
+    lamp = lambda es, w, k: m.pset('Pset_LightFixtureTypeCommon', es, {'NumberOfSources': E('IfcCountMeasure', 1), 'TotalWattage': W(w)}, k)
+    if trade == 'electrical':
+        lamp(of('IfcLightFixture', 'Tunnel lamp'), 60, 'tunnel'); lamp(of('IfcLightFixture', 'Way-out lamp'), 3, 'way-out'); lamp(of('IfcLightFixture', 'Lamp of'), 36, 'room')
+        m.pset('Pset_TransformerTypeCommon', of('IfcTransformer'), {'PrimaryVoltage': V(20000), 'SecondaryVoltage': V(400), 'MaximumApparentPower': W(400000)}, 'all')
+        return
+    fans, dampers, sensors, plc = of('IfcFan'), of('IfcDamper'), of('IfcSensor'), of('IfcController')[0]
+    # 750 N from 1.04 m across: 23 cubic metres of air a second at 27 m/s.
+    m.pset('Pset_FanTypeCommon', fans, {'NominalAirFlowRate': Q(23), 'NominalRotationSpeed': HZ(24.5), 'NominalPowerRate': W(22000)}, 'all')
+    m.pset('Pset_FanOccurrence', fans, {'ImpellerDiameter': D(1.04)}, 'all')
+    m.pset('IFCVO_Control', fans, {'DataStatus': 'DEMO', 'StartsAt': 'Level 1 for fans 1 to 4, level 2 for 5 and 6, level 3 for the rest', 'FedFrom': 'Main switchboard 1, in tunnel-electrical.ifc'}, 'fans')
+    m.pset('IFCVO_Control', dampers, {'DataStatus': 'DEMO', 'OpensWhen': 'Smoke in the lay-by'}, 'dampers')
+    m.pset('IFCVO_Control', [plc], {'DataStatus': 'DEMO', 'Level1Ppm': 22, 'Level2Ppm': 38, 'Level3Ppm': 55, 'Notice': 'Invented limits of carbon monoxide: they belong to no tunnel and to no rule'}, 'controller')
+    def port(e, name, way):
+        p = E('IfcDistributionPort', m.gid(f'port/{e.Name}/{name}'), m.OH, name, None, None, m.at() if hasattr(m, 'at') else e.ObjectPlacement, None, way, 'CABLE', 'CONTROL'); ends.setdefault(e.id(), (e, []))[1].append(p); return p
+    ends = {}
+    for a, b in [(s, plc) for s in sensors] + [(plc, e) for e in fans + dampers]:
+        E('IfcRelConnectsPorts', m.gid(f'signal/{a.Name}/{b.Name}'), m.OH, f'{a.Name} to {b.Name}', None, port(a, f'to {b.Name}', 'SOURCE'), port(b, f'from {a.Name}', 'SINK'), None)
+    for e, ports in ends.values(): E('IfcRelNests', m.gid(f'ports/{e.Name}'), m.OH, None, None, e, ports)
 
 
 class _All:
@@ -162,6 +194,16 @@ def board(w=0.9, h=1.7, d=0.35):
         for i in range(6): k.box('dark', a + 0.09, -0.021, 0.25 + i * 0.045, b - 0.09, -0.018, 0.268 + i * 0.045)
         for i in range(3): k.box(('lamp-green', 'lamp-amber', 'lamp-red')[i], a + 0.12 + i * 0.07, -0.024, h - 0.2, a + 0.15 + i * 0.07, -0.018, h - 0.17)
     k['yellow'].face((-0.32, -0.0195, 1.18), (-0.14, -0.0195, 1.18), (-0.23, -0.0195, 1.34)); k['black'].face((-0.24, -0.021, 1.21), (-0.215, -0.021, 1.25), (-0.235, -0.021, 1.255), (-0.22, -0.021, 1.31), (-0.25, -0.021, 1.245), (-0.23, -0.021, 1.24)); return k
+
+
+def cabinet(w=0.6, h=0.9, d=0.26):
+    """Wall cabinet of the ventilation controller, its door to -y."""
+    k = Kit(); k.soft('door-grey', -w / 2, 0.0, 0.0, w / 2, d, h, 0.015, axis='z'); k.soft('steel', -w / 2 + 0.025, -0.016, 0.025, w / 2 - 0.025, 0.0, h - 0.025, 0.01, axis='y')
+    k.box('black', -0.17, -0.02, h - 0.3, 0.17, -0.016, h - 0.1); k.box('green-lit', -0.15, -0.022, h - 0.27, 0.02, -0.02, h - 0.24); k.box('green-lit', -0.15, -0.022, h - 0.21, 0.09, -0.02, h - 0.18)
+    for i in range(4): k.box(('lamp-green', 'lamp-green', 'lamp-amber', 'lamp-red')[i], -0.15 + i * 0.08, -0.022, h - 0.4, -0.12 + i * 0.08, -0.016, h - 0.37)
+    k.box('dark', w / 2 - 0.075, -0.034, 0.36, w / 2 - 0.05, -0.016, 0.48)
+    for x in (-0.18, -0.06, 0.06, 0.18): k.tube('cable', [(x, d / 2, h), (x, d / 2, h + 0.5)], 0.014, 6)
+    return k
 
 
 def transformer():
@@ -334,6 +376,9 @@ def extras(F, sw, S, END, cut, tube, B, over, niches, doors, layby, room):
     for j, d in enumerate(range(48, int(END - S) - 20, 90)):
         for q, (kind, name, t) in enumerate((('CO', 'Carbon monoxide sensor', 'COSENSOR'), ('NO2', 'Nitrogen dioxide sensor', 'GASSENSOR'), ('VIS', 'Visibility sensor', 'SMOKESENSOR'))): put('IfcSensor', f'{name} {j + 1}', 'sensor' + kind, S + d + q * 0.7, wall(1, 3.75, 0.02), 3.55, ptype=t)
         put('IfcSensor', f'Air speed sensor {j + 1}', 'wind', S + d + 4, 3.0, B.vault(3.0) - 0.01, ptype='WINDSENSOR')
+    F.shared('cabinet', cabinet); at = S + 54.0
+    while not free(at, 1, 0.5): at += 0.5
+    put('IfcController', 'Ventilation controller', 'cabinet', at, wall(1, 1.5, 0.28), 1.05, ptype='PROGRAMMABLE')
     if layby:
         w, h = 1.9, 0.62; y, z = -1.62, B.cz + 0.2 + B.radius + 1.35 - 0.5; L, a = 2.5, layby[0] + 1.2; n = int((layby[1] - layby[0] - 2.4) / L)
         F.shared('duct', duct); F.shared('damper', damper)

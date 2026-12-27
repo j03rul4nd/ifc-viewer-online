@@ -17,9 +17,9 @@ export const TUNNEL_DAY_URL = 'sim:tunnel-day'
 export const TUNNEL_DAY_S = 240
 
 /** The equipment, as numbered in the demo files (public/models/envalira). */
-export const FANS = 10, ZONES = 4, LAMPS = 183
+export const FANS = 10, ZONES = 4, LAMPS = 136
 const ZONE_M = 75, AREA_M2 = 62, DT_S = 5
-const FAN_KW = 22, LAMP_W = 60, REST_KW = 14, RATED_KVA = 400
+const FAN_KW = 22, LAMP_W = 60, REST_KW = 17, RATED_KVA = 400
 /** Steps of the controller, ppm of CO: start, more, all. Made up. */
 export const STEPS_PPM = [22, 38, 55] as const
 const FANS_AT = [0, 4, 6, 10] as const
