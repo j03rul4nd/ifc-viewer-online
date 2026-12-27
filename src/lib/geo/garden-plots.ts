@@ -301,7 +301,7 @@ export function gardenPlots(input: GardenPlotInput): PlotElement[] {
     const toWall = (p: P): number => { let d = 6; for (const j of roofGrid.near([{ x: p.x - 6, y: p.y - 6 }, { x: p.x + 6, y: p.y + 6 }])) d = Math.min(d, inside(p, allRoofs[j]) ? 0 : nearestOn(p, allRoofs[j]).d); return d }
     const spots: P[] = [], clear = (p: P): boolean => lawn.some((a) => inside(p, a.ring)) && !lawn.some((a) => a.holes.some((h) => inside(p, h))) && nearestOn(p, ring).d > 1.5 && toWall(p) > 2.4 && !mine.some((q) => inside(p, q.r) || nearestOn(p, q.r).d < 3) && !gates.some((g) => Math.hypot(g.at.x - p.x, g.at.y - p.y) < 3) && !trees.some((t) => Math.hypot(t.x - p.x, t.y - p.y) < 4)
     scatter(id, ring, Math.max(1, Math.min(8, Math.round(plot.area / (90 + 130 * dice(18))))), 3.6, clear, spots)
-    spots.forEach((p, k) => node(`tree-${k}`, p, treeTags(roll(`${id}#${k}`, 912), roll(`${id}#${k}`, 913), mine.length > 0, Math.min(0.5 + 0.2 * Math.sqrt(Math.max(0, spare)), 1.6 * toWall(p) - 0.4))))
+    spots.forEach((p, k) => node(`tree-${k}`, p, treeTags(roll(`${id}#${k}`, 912), roll(`${id}#${k}`, 913), mine.length > 0, Math.min(0.5 + 0.16 * Math.sqrt(Math.max(0, spare)), 1.6 * toWall(p) - 0.4))))
     // Shrubs along the floor of the house.
     lawn.slice(0, 2).forEach((a, q) => {
       let left = 2
@@ -342,7 +342,7 @@ function treeTags(kind: number, size: number, pool: boolean, roomM: number): Tag
     return { natural: 'tree', height: Math.max(2, (h0 + (h1 - h0) * size) * (0.4 + (0.6 * wide) / want)).toFixed(1), diameter_crown: wide.toFixed(1), ...(genus ? { genus } : {}) }
   }
   if (kind < (pool ? 0.18 : 0.08)) return t(3.5, 7.5, 2.6, 4, 'Phoenix')
-  if (kind < 0.42) return t(5.5, 11, 4, 7, 'Pinus')
+  if (kind < 0.42) return t(4.5, 8.5, 3.2, 5.6, 'Pinus')
   if (kind < 0.6) return t(4, 8, 1.1, 1.9, 'Cupressus')
   if (kind < 0.82) return t(2.8, 4.6, 2.4, 4, 'Olea')
   return t(2.4, 4.2, 2, 3.4)
