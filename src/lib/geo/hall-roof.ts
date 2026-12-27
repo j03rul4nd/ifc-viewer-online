@@ -130,4 +130,32 @@ export function hallPlant(out: SkinSoup, r: RoofPlan): void {
   if (r.fine) for (const b of [light.t + side * 21, light.t - side * 24]) for (let a = r.s[0] + 9; a < r.s[1] - 6; a += 14) if (free(a, b, 1.6)) { out.box(at(a, b), u, 0.85, 0.85, z, z + 0.42, KERB); out.box(at(a, b), u, 0.74, 0.74, z + 0.42, z + 0.56, GLASS_HIGH) }
 }
 
+type Deck = { u: P2; at(a: number, b: number): P2; on(a: number, b: number, ha: number, hb: number): boolean; s0: number; s1: number; t0: number; t1: number }
+
+/** The small things of a large flat roof, round what stands on it already: hatches, a duct on legs, and the slabs one walks on to reach them. */
+export function deckBits(out: SkinSoup, d: Deck, used: ReadonlyArray<readonly [number, number, number, number]>, z: number, seed: number): void {
+  const W = d.s1 - d.s0, D = d.t1 - d.t0, free = (a: number, b: number, ha: number, hb: number): boolean => d.on(a, b, ha, hb) && !used.some(([x, y, p, q]) => Math.abs(x - a) < p + ha + 0.6 && Math.abs(y - b) < q + hb + 0.6)
+  if (W * D < 1500) return
+  const v = { x: -d.u.y, y: d.u.x }, path = d.t0 + D * (0.3 + 0.4 * dice(seed, 140))
+  for (let a = d.s0 + 3; a < d.s1 - 3; a += 5) if (free(a, path, 2.5, 0.7)) out.quad(...strip(d.at, a - 2.5, path - 0.4, a + 2.5, path + 0.4, z + 0.03), PATH)
+  let made = 0
+  for (let a = d.s0 + 8; a < d.s1 - 6 && made < 28; a += 13) for (let b = d.t0 + 8; b < d.t1 - 6; b += 15) {
+    const x = a + (dice(seed, 150 + a) - 0.5) * 2, r = dice(seed + a, 160 + b)
+    if (r < 0.25 || Math.abs(b - path) < 2.4 || !free(x, b, 1.3, 1.3)) continue
+    made++
+    if (r < 0.8) { out.box(d.at(x, b), d.u, 0.85, 0.85, z, z + 0.42, KERB); out.box(d.at(x, b), d.u, 0.74, 0.74, z + 0.42, z + 0.56, GLASS_HIGH) } else { out.box(d.at(x, b), d.u, 0.45, 0.45, z, z + 1.1, DUCT); out.box(d.at(x, b), d.u, 0.62, 0.62, z + 1.18, z + 1.26, KERB) }
+  }
+  // The duct leaves a group of machines the long way and drops into the roof.
+  const from = used[1]
+  if (!from) return
+  for (const side of [-1, 1]) for (const L of [9, 6]) {
+    const a = from[0] + side * (from[2] + 0.7 + L), b = from[1]
+    if (!free(a, b, L, 0.8)) continue
+    out.box(d.at(a, b), d.u, L, 0.42, z + 0.6, z + 1.35, DUCT)
+    for (let k = -1; k <= 1; k += 0.5) out.box(d.at(a + k * (L - 0.4), b), v, 0.55, 0.05, z, z + 0.6, DARK)
+    out.box(d.at(a + side * (L - 0.45), b), d.u, 0.45, 0.42, z, z + 0.6, DUCT)
+    return
+  }
+}
+
 const strip = (at: RoofPlan['at'], a0: number, b0: number, a1: number, b1: number, z: number): [V, V, V, V] => [[a0, b0], [a1, b0], [a1, b1], [a0, b1]].map(([a, b]) => { const p = at(a, b); return [p.x, p.y, z] as const }) as unknown as [V, V, V, V]

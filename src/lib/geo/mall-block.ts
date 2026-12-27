@@ -11,6 +11,7 @@
 //
 // PURE: metres round the building's centre in, skinned triangles out.
 
+import { deckBits } from './hall-roof'
 import { insetRing, mainAxis, type P2, type RGB } from './building-soup'
 import { within } from './parking-bays'
 import { SkinSoup, type Skin, type WindowSkin } from './skin-soup'
@@ -331,6 +332,13 @@ function plant(out: SkinSoup, m: BlockShape, s: number, budget: number, d = deck
 /** Half the roofs of these stores are used: a garden with a deck, a pergola and hedges. The rest is plant. */
 function rooftop(out: SkinSoup, m: BlockShape, s: number): void {
   const d = deckOf(m), W = d.s1 - d.s0, D = d.t1 - d.t0, z = m.deckM, used = plant(out, m, s, W * D > 1500 ? 3 : 1, d)
+  garden(out, d, s, z, used)
+  if (m.fine) deckBits(out, d, used, z, s)
+}
+
+/** Somewhere to sit on the roof, in about half of them. */
+function garden(out: SkinSoup, d: ReturnType<typeof deckOf>, s: number, z: number, used: Array<[number, number, number, number]>): void {
+  const W = d.s1 - d.s0, D = d.t1 - d.t0
   if (W * D < 700 || dice(s, 80) < 0.45) return
   const free = (a: number, b: number, ha: number, hb: number): boolean => d.on(a, b, ha, hb) && !used.some(([x, y, p, q]) => Math.abs(x - a) < p + ha + 0.8 && Math.abs(y - b) < q + hb + 0.8)
   let best: [number, number, number, number] | null = null
@@ -340,6 +348,7 @@ function rooftop(out: SkinSoup, m: BlockShape, s: number): void {
   }
   if (!best) return
   const [a, b, ha, hb] = best
+  used.push(best)
   out.box(d.at(a, b), d.u, ha, hb, z, z + 0.14, DECKING)
   const lawn = dice(s, 83) < 0.5 ? -1 : 1
   out.box(d.at(a + lawn * ha * 0.45, b), d.u, ha * 0.42, hb * 0.62, z + 0.14, z + 0.32, STEEL, LEAF)
