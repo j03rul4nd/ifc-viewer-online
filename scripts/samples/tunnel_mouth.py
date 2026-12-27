@@ -195,7 +195,7 @@ def fittings(m, sw, a, b, where, dark=24.0, layby=None, bore=TWO):
         d = s - a; rows = (-2.9 - wide / 2, -1.5, 1.5, 2.9 + wide / 2) if d < 22 else (-1.9 - wide / 2, 1.9 + wide / 2)
         for y in rows: i += 1; put('IfcLightFixture', f'Tunnel lamp {i}', 'light', s, y, vault(y) - 0.03 - (0.12 if abs(y) > 2 else 0.05), ptype='DIRECTIONSOURCE')
         s += 1.75 if d < 22 else 2.6 if d < 45 else 4.5 if d < 80 else 9.0
-    for j, d in enumerate((38, 98, 158)):
+    for j, d in enumerate(range(38, max(159, int(b - a)), 60)):
         if a + d < b - dark:
             for y in (-1.25, 1.25): put('IfcFan', f'Jet fan {2 * j + (1 if y < 0 else 2)}', 'fan', a + d, y, vault(1.9) + 0.02, ptype='TUBEAXIAL', otype='Reversible jet fan', props={'DiameterMm': 1040, 'ThrustN': 750})
     # Trays of cables along both haunches
@@ -215,7 +215,7 @@ def fittings(m, sw, a, b, where, dark=24.0, layby=None, bore=TWO):
     k = Kit(); sw.bar(k, 'cable', a + 1, b - 1, [(0.03 * math.cos(t), vault(0) - 0.12 + 0.03 * math.sin(t)) for t in (0.8, 2.4, 3.9, 5.5)], step=10, caps=False)
     m.add('IfcCableSegment', 'Radiating cable for radio and telephones', where, k, mat='cable', ptype='CABLESEGMENT')
     # Signals of each lane: green over the lane you drive in, red over the other
-    for d in (62, 135):
+    for d in range(62, max(136, int(b - a)), 73):
         if a + d > b - dark: continue
         e = max(abs(c) for c in mids) + 0.7; k = Kit(); k.box('galv', -0.05, -e, 5.42, 0.05, e, 5.5)
         for y in (0.2 - e, e - 0.2): k.box('galv', -0.03, y - 0.03, 5.5, 0.03, y + 0.03, vault(y) - 0.02)
@@ -224,7 +224,7 @@ def fittings(m, sw, a, b, where, dark=24.0, layby=None, bore=TWO):
             mine = bore.oneway or i < bore.lanes / 2
             put('IfcSignal', f'Lane signal, lane {i + 1}, {d} m', 'open' if mine else 'closed', a + d, y, 4.72, turn=-math.pi / 2, ptype='VISUAL')
             put('IfcSignal', f'Lane signal back, lane {i + 1}, {d} m', 'closed' if mine else 'open', a + d + 0.36, y, 4.72, turn=math.pi / 2, ptype='VISUAL')
-    for j, d in enumerate((12, 72, 128)):
+    for j, d in enumerate((12, 72, 128, *range(188, int(b - a), 60))):
         if a + d < b - dark: put('IfcAudioVisualAppliance', f'Camera {j + 1}', 'camera', a + d, -3.6 - wide / 2, vault(3.6 + wide / 2) - 0.02, turn=0.35, ptype='CAMERA')
     # The way out, both ways, every 25 m on alternate sides
     s, i = a + 25, 0

@@ -1,0 +1,268 @@
+{
+  "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+  "format": "ifc-viewer-scene",
+  "v": 1,
+  "meta": {
+    "title": "A mountain tunnel in six IFC files (demo)",
+    "description": "One road tunnel as its trades hand it over: structure, road, electrical system, ventilation, safety and drainage, six IFC 4.3 files on one map conversion, in the real relief of a mountain pass.",
+    "license": "CC BY 4.0 (this scene document and its models). Roads, buildings and names: © OpenStreetMap contributors (ODbL).",
+    "tags": [
+      "tunnel",
+      "federated",
+      "MEP",
+      "infrastructure",
+      "andorra",
+      "IFC 4.3",
+      "demo"
+    ],
+    "place": {
+      "name": "Envalira, Encamp (Andorra)",
+      "lat": 42.547257,
+      "lon": 1.69878
+    },
+    "createdAt": "2026-12-27T00:00:00Z",
+    "notes": [
+      "The tunnel is invented, with typical dimensions. It is not the one that stands there and was not made from its drawings.",
+      "The line of the road, its lanes, the name and the clearance come from OpenStreetMap; the relief from the elevation data of the map.",
+      "The stationing starts at 0+000 where the model starts. It is not the stationing of the real road.",
+      "340 metres of the tube are modelled. Where they end there is a dark wall: the mapped tunnel is much longer."
+    ]
+  },
+  "models": [
+    {
+      "url": "/models/envalira/tunnel-structure.ifc",
+      "name": "tunnel-structure.ifc"
+    },
+    {
+      "url": "/models/envalira/tunnel-road.ifc",
+      "name": "tunnel-road.ifc"
+    },
+    {
+      "url": "/models/envalira/tunnel-electrical.ifc",
+      "name": "tunnel-electrical.ifc"
+    },
+    {
+      "url": "/models/envalira/tunnel-ventilation.ifc",
+      "name": "tunnel-ventilation.ifc"
+    },
+    {
+      "url": "/models/envalira/tunnel-safety.ifc",
+      "name": "tunnel-safety.ifc"
+    },
+    {
+      "url": "/models/envalira/tunnel-drainage.ifc",
+      "name": "tunnel-drainage.ifc"
+    }
+  ],
+  "view": {
+    "map": "terrain,buildings",
+    "finish": "file",
+    "solar": "2026-03-20T17:00",
+    "camera": {
+      "position": [
+        6.0,
+        9.3,
+        6.0
+      ],
+      "target": [
+        87.5,
+        5.1,
+        -7.6
+      ]
+    }
+  },
+  "story": {
+    "steps": [
+      {
+        "title": {
+          "en": "One tunnel, six files",
+          "es": "Un túnel, seis archivos",
+          "ca": "Un túnel, sis fitxers",
+          "fr": "Un tunnel, six fichiers",
+          "de": "Ein Tunnel, sechs Dateien",
+          "it": "Una galleria, sei file",
+          "pt": "Um túnel, seis ficheiros",
+          "ja": "一つのトンネル、六つのファイル",
+          "zh": "一条隧道，六个文件",
+          "th": "หนึ่งอุโมงค์ หกไฟล์"
+        },
+        "text": {
+          "en": "Structure, road, electrical system, ventilation, safety and drainage: each trade in its own IFC 4.3 file. They share the map conversion, so they stand together in the mountain. The tunnel is invented; the line of the road and the relief are real.",
+          "es": "Estructura, carretera, electricidad, ventilación, seguridad y drenaje: cada disciplina en su propio archivo IFC 4.3. Comparten la conversión al mapa y por eso encajan en la montaña. El túnel es inventado; el trazado de la carretera y el relieve son reales.",
+          "ca": "Estructura, carretera, electricitat, ventilació, seguretat i drenatge: cada disciplina en el seu fitxer IFC 4.3. Comparteixen la conversió al mapa i per això encaixen a la muntanya. El túnel és inventat; el traçat de la carretera i el relleu són reals.",
+          "fr": "Structure, chaussée, électricité, ventilation, sécurité et drainage : chaque lot dans son fichier IFC 4.3. Ils partagent la conversion vers la carte et se placent donc ensemble dans la montagne. Le tunnel est inventé ; le tracé de la route et le relief sont réels.",
+          "de": "Bauwerk, Fahrbahn, Elektro, Lüftung, Sicherheit und Entwässerung: jedes Gewerk in seiner eigenen IFC-4.3-Datei. Alle haben denselben Kartenbezug und stehen deshalb zusammen im Berg. Der Tunnel ist erfunden; Straßenverlauf und Gelände sind echt.",
+          "it": "Struttura, strada, impianto elettrico, ventilazione, sicurezza e drenaggio: ogni disciplina nel suo file IFC 4.3. Condividono la conversione cartografica e quindi stanno insieme nella montagna. La galleria è inventata; il tracciato della strada e il rilievo sono reali.",
+          "pt": "Estrutura, estrada, eletricidade, ventilação, segurança e drenagem: cada especialidade no seu ficheiro IFC 4.3. Partilham a conversão para o mapa e por isso ficam juntos na montanha. O túnel é inventado; o traçado da estrada e o relevo são reais.",
+          "ja": "構造、道路、電気、換気、防災、排水。分野ごとに一つの IFC 4.3 ファイルです。同じ地図変換を使うので、山の中で正しく重なります。トンネルは架空ですが、道路の線形と地形は実際のものです。",
+          "zh": "结构、道路、电气、通风、安全和排水：每个专业一个 IFC 4.3 文件。它们使用相同的地图转换，因此在山中准确对齐。隧道是虚构的；道路线形和地形是真实的。",
+          "th": "โครงสร้าง ถนน ไฟฟ้า ระบายอากาศ ความปลอดภัย และระบายน้ำ แต่ละงานอยู่ในไฟล์ IFC 4.3 ของตัวเอง ใช้การแปลงพิกัดแผนที่เดียวกันจึงเข้าที่พร้อมกันในภูเขา อุโมงค์สมมติขึ้น แต่แนวถนนและภูมิประเทศเป็นของจริง"
+        },
+        "camera": {
+          "position": [
+            6.0,
+            9.3,
+            6.0
+          ],
+          "target": [
+            87.5,
+            5.1,
+            -7.6
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Lamps of one file, walls of another",
+          "es": "Las luces de un archivo, los muros de otro",
+          "ca": "Els llums d'un fitxer, les parets d'un altre",
+          "fr": "Les lampes d'un fichier, les parois d'un autre",
+          "de": "Leuchten aus einer Datei, Wände aus einer anderen",
+          "it": "Le luci di un file, le pareti di un altro",
+          "pt": "As luzes de um ficheiro, as paredes de outro",
+          "ja": "あるファイルの照明が、別のファイルの壁を照らす",
+          "zh": "一个文件的灯，照亮另一个文件的墙",
+          "th": "ไฟจากไฟล์หนึ่ง ผนังจากอีกไฟล์"
+        },
+        "text": {
+          "en": "The lamps of the electrical file light the lining and the road. Switch a file off and see what depends on it.",
+          "es": "Las luces del archivo eléctrico iluminan el revestimiento y la carretera. Oculta un archivo y mira qué depende de él.",
+          "ca": "Els llums del fitxer elèctric il·luminen el revestiment i la carretera. Amaga un fitxer i mira què en depèn.",
+          "fr": "Les lampes du fichier électrique éclairent le revêtement et la chaussée. Masquez un fichier et voyez ce qui en dépend.",
+          "de": "Die Leuchten der Elektrodatei beleuchten Innenschale und Fahrbahn. Blenden Sie eine Datei aus und sehen Sie, was von ihr abhängt.",
+          "it": "Le luci del file elettrico illuminano il rivestimento e la strada. Nascondi un file e guarda che cosa ne dipende.",
+          "pt": "As luzes do ficheiro elétrico iluminam o revestimento e a estrada. Oculte um ficheiro e veja o que depende dele.",
+          "ja": "電気ファイルの照明が覆工と道路を照らします。ファイルを一つ非表示にして、何が変わるか見てください。",
+          "zh": "电气文件中的灯具照亮衬砌和路面。隐藏一个文件，看看哪些内容依赖它。",
+          "th": "ไฟจากไฟล์ไฟฟ้าส่องผนังและถนน ลองซ่อนไฟล์หนึ่งแล้วดูว่าอะไรขึ้นอยู่กับมัน"
+        },
+        "camera": {
+          "position": [
+            91.8,
+            3.8,
+            -6.9
+          ],
+          "target": [
+            145.1,
+            6.2,
+            -20.7
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Ventilation",
+          "es": "Ventilación",
+          "ca": "Ventilació",
+          "fr": "Ventilation",
+          "de": "Lüftung",
+          "it": "Ventilazione",
+          "pt": "Ventilação",
+          "ja": "換気",
+          "zh": "通风",
+          "th": "ระบายอากาศ"
+        },
+        "text": {
+          "en": "Jet fans with their hangers, sensors for gases, visibility and air speed, and a length of smoke duct over the lay-by.",
+          "es": "Ventiladores de chorro con sus anclajes, sensores de gases, visibilidad y velocidad del aire, y un tramo de conducto de humos sobre el apartadero.",
+          "ca": "Ventiladors de raig amb els seus ancoratges, sensors de gasos, visibilitat i velocitat de l'aire, i un tram de conducte de fums sobre l'apartador.",
+          "fr": "Accélérateurs avec leurs suspentes, capteurs de gaz, de visibilité et de vitesse d'air, et un tronçon de gaine de désenfumage au-dessus du garage.",
+          "de": "Strahlventilatoren mit Aufhängung, Sensoren für Gase, Sicht und Luftgeschwindigkeit und ein Stück Rauchabzugskanal über der Pannenbucht.",
+          "it": "Ventilatori a getto con i loro supporti, sensori di gas, visibilità e velocità dell'aria, e un tratto di condotto fumi sopra la piazzola.",
+          "pt": "Ventiladores de jato com as suas suspensões, sensores de gases, visibilidade e velocidade do ar, e um troço de conduta de fumos sobre a baia.",
+          "ja": "吊り金具付きのジェットファン、ガス・視界・風速のセンサー、非常駐車帯の上の排煙ダクト。",
+          "zh": "带吊架的射流风机，气体、能见度和风速传感器，以及紧急停车带上方的一段排烟风管。",
+          "th": "พัดลมเจ็ตพร้อมชุดแขวน เซนเซอร์ก๊าซ ทัศนวิสัย และความเร็วลม และท่อระบายควันเหนือที่จอดฉุกเฉิน"
+        },
+        "camera": {
+          "position": [
+            116.7,
+            5.2,
+            -14.6
+          ],
+          "target": [
+            124.4,
+            8.8,
+            -16.7
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Power",
+          "es": "Energía",
+          "ca": "Energia",
+          "fr": "Énergie",
+          "de": "Stromversorgung",
+          "it": "Alimentazione",
+          "pt": "Energia",
+          "ja": "受電",
+          "zh": "供电",
+          "th": "ไฟฟ้ากำลัง"
+        },
+        "text": {
+          "en": "A transformer and the main switchboards in a room beside the tube, with trays and conduits to every lamp.",
+          "es": "Un transformador y los cuadros principales en una sala junto al tubo, con bandejas y tubos hasta cada luminaria.",
+          "ca": "Un transformador i els quadres principals en una sala al costat del tub, amb safates i tubs fins a cada llum.",
+          "fr": "Un transformateur et les tableaux principaux dans un local à côté du tube, avec chemins de câbles et conduits jusqu'à chaque lampe.",
+          "de": "Ein Transformator und die Hauptverteiler in einem Raum neben der Röhre, mit Trassen und Rohren bis zu jeder Leuchte.",
+          "it": "Un trasformatore e i quadri principali in un locale accanto alla canna, con passerelle e tubi fino a ogni lampada.",
+          "pt": "Um transformador e os quadros principais numa sala ao lado do tubo, com calhas e tubos até cada luminária.",
+          "ja": "トンネル脇の部屋に変圧器と主配電盤。ケーブルラックと電線管が各照明まで届きます。",
+          "zh": "洞身旁的房间里有变压器和主配电柜，桥架和线管通到每盏灯。",
+          "th": "หม้อแปลงและตู้ไฟหลักในห้องข้างอุโมงค์ พร้อมรางและท่อร้อยสายไปยังไฟทุกดวง"
+        },
+        "camera": {
+          "position": [
+            152.9,
+            5.3,
+            -25.7
+          ],
+          "target": [
+            161.0,
+            5.4,
+            -19.7
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Safety",
+          "es": "Seguridad",
+          "ca": "Seguretat",
+          "fr": "Sécurité",
+          "de": "Sicherheit",
+          "it": "Sicurezza",
+          "pt": "Segurança",
+          "ja": "防災",
+          "zh": "安全",
+          "th": "ความปลอดภัย"
+        },
+        "text": {
+          "en": "Emergency points, fire main and hydrants, signs of the way out, cameras and loudspeakers. Each element carries its stationing along the tunnel.",
+          "es": "Puestos de emergencia, tubería contra incendios e hidrantes, señales de salida, cámaras y altavoces. Cada elemento lleva su punto kilométrico dentro del túnel.",
+          "ca": "Punts d'emergència, canonada contra incendis i hidrants, senyals de sortida, càmeres i altaveus. Cada element porta el seu punt quilomètric dins del túnel.",
+          "fr": "Postes de secours, conduite incendie et poteaux, signalisation d'évacuation, caméras et haut-parleurs. Chaque élément porte son point kilométrique dans le tunnel.",
+          "de": "Notrufnischen, Löschwasserleitung und Hydranten, Fluchtwegzeichen, Kameras und Lautsprecher. Jedes Element trägt seine Stationierung im Tunnel.",
+          "it": "Postazioni di emergenza, condotta antincendio e idranti, segnali di uscita, telecamere e altoparlanti. Ogni elemento porta la sua progressiva nella galleria.",
+          "pt": "Postos de emergência, conduta de incêndio e hidrantes, sinais de saída, câmaras e altifalantes. Cada elemento tem o seu ponto quilométrico no túnel.",
+          "ja": "非常用設備、消火管と消火栓、避難誘導標識、カメラ、スピーカー。各要素にトンネル内の距離程が付いています。",
+          "zh": "紧急求助点、消防管道和消火栓、疏散标志、摄像机和扬声器。每个构件都带有隧道内的桩号。",
+          "th": "จุดฉุกเฉิน ท่อดับเพลิงและหัวจ่ายน้ำ ป้ายทางออก กล้อง และลำโพง ทุกชิ้นมีระยะทางกำกับในอุโมงค์"
+        },
+        "camera": {
+          "position": [
+            163.7,
+            5.6,
+            -26.2
+          ],
+          "target": [
+            169.4,
+            5.8,
+            -34.5
+          ]
+        }
+      }
+    ]
+  }
+}

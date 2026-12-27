@@ -3,6 +3,7 @@
 headwall and the first 200 m of the tube with what hangs in it.
 
     python scripts/samples/build-envalira-tunnel.py [out.ifc] [--length 200]
+    python scripts/samples/build-envalira-tunnel.py --set [--length 340]      # six files, one for each trade
 
 WHAT IS MAPPED (OpenStreetMap, ODbL): the line of the road (w6176681, w6176755), its two
 lanes, its name and its clearance of 4.3 m. The relief is the one the map draws, read into
@@ -19,13 +20,14 @@ import os
 
 import road_kit as R
 import tunnel_mouth as T
+import tunnel_systems as Y
 from ifc_model import FACILITY, Model
 from mesh_kit import Kit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FACILITY['IfcFacility'] = ('IfcFacilityPartCommon', 'SEGMENT')
-a = argparse.ArgumentParser(); a.add_argument('out', nargs='?', default=os.path.join(HERE, '../../public/models/envalira/envalira-tunnel-demo.ifc')); a.add_argument('--length', type=float, default=200)
-args = a.parse_args()
+a = argparse.ArgumentParser(); a.add_argument('out', nargs='?', default=os.path.join(HERE, '../../public/models/envalira/envalira-tunnel-demo.ifc')); a.add_argument('--length', type=float); a.add_argument('--set', action='store_true')
+args = a.parse_args(); args.length = args.length or (340 if args.set else 200)
 
 LAT, LON, H = 42.549, 1.697, 0.0                       # the point the heights and the metres are from
 KX, KY = 111320 * math.cos(math.radians(LAT)), 111132.0
@@ -44,15 +46,17 @@ S = T.mouth_at(over, B, cover=0.6)
 END = S + args.length
 lat, lon = LAT + axis.o[1] / KY, LON + axis.o[0] / KX
 
-m = Model('envalira-tunnel', 'Mountain road tunnel, west mouth (demo)', 'Demo. Invented model on a mapped road: not the tunnel that stands there. Line, lanes and clearance from OpenStreetMap (ODbL); relief from the map.',
+NOTE, common = 'Demo. Invented model on a mapped road: not the tunnel that stands there. Line, lanes and clearance from OpenStreetMap (ODbL); relief from the map.', dict(
           place=(lat, lon), yaw=axis.yaw, ground=2043.4, materials=T.MATERIALS, site='Mountainside at the west mouth', facility='Road tunnel, west mouth', facility_class='IfcFacility')
+m = Y.Federation('envalira-tunnel', 'Mountain road tunnel', NOTE, sw, **common) if args.set else Model('envalira-tunnel', 'Mountain road tunnel, west mouth (demo)', NOTE, **common)
 m.facility.ObjectType = 'TUNNEL'
 cut, mouth, tube = m.storey('Open cut'), m.storey('Tunnel mouth'), m.storey('Tube')
 if args.length > 175: LAYBY = (S + 118, S + 150)
 else: LAYBY = None
-NICHES = [dict(s=S + d, side=sd, w=2.3, h=3, d=0.75) for d, sd in ((35, -1), (85, 1), (105, -1), (165, 1)) if S + d < END - 20]
-DOORS = [dict(s=S + d, side=1, w=2.6, h=4, d=0.35) for d in (56, 134) if S + d < END - 20]
-m.taken = [o['s'] for o in NICHES + DOORS]
+NICHES = [dict(s=S + d, side=sd, w=2.3, h=3, d=0.75) for d, sd in ((35, -1), (85, 1), (105, -1), (165, 1), (205, -1), (245, 1), (285, -1)) if S + d < END - 20]
+DOORS = [dict(s=S + d, side=1, w=2.6, h=4, d=0.35) for d in (56, 134, 226, 304) if S + d < END - 20]
+ROOM = dict(s=S + 74, side=-1, w=4.7, h=4, d=2.9)       # only in the set: the transformer room beside the tube
+m.taken = [o['s'] for o in NICHES + DOORS + [ROOM] * args.set]
 
 # ── The open cut ──────────────────────────────────────────────────────────────
 wide = lambda s: 7.4 - 1.5 * max(0.0, min(1.0, s / (S - 6))) ** 0.8        # wall faces come closer to the road towards the mouth
@@ -128,7 +132,7 @@ m.add('IfcMember', 'Frame of the height gauge', cut, G, mat='galv', x=x, y=n, z=
 sg = R.round_sign('4,3 m', 0.42, size=0.2); q = Kit(); q.merge(sg, 3.9, -0.2, 0.28, yaw=0); m.add('IfcSign', 'Clear height 4.3 m', cut, q, mat='red', x=x, y=n, z=z, yaw=h - math.pi / 2, ptype='PICTORAL')
 
 # ── The tube ──────────────────────────────────────────────────────────────────
-T.Tube(m, sw, S, END, tube, openings=NICHES + DOORS, layby=LAYBY, bore=B)
+T.Tube(m, sw, S, END, tube, openings=NICHES + DOORS + [ROOM] * args.set, layby=LAYBY, bore=B)
 T.carriageway(m, sw, S, END, tube, bore=B, name='Carriageway in the tunnel'); T.walkways(m, sw, S, END, tube, layby=LAYBY, bore=B)
 T.fittings(m, sw, S, END, tube, layby=LAYBY, bore=B)
 for i, o in enumerate(NICHES): T.niche(m, sw, o, tube, i + 1, bore=B)
@@ -136,6 +140,8 @@ for i, o in enumerate(DOORS): T.cross_passage(m, sw, o, tube, i + 1)
 T.end_wall(m, sw, END, tube, bore=B)
 m.space('Tube', 'Tunnel tube', tube, 10.6 * args.length, B.crown); m.space('Lay-by', 'Emergency lay-by', tube, 3.0 * 32, 8.9) if LAYBY else None
 
+if args.set: Y.extras(m, sw, S, END, cut, tube, B, over, NICHES, DOORS, LAYBY, ROOM); Y.alignment(m, sw, 0, END)
 R.save_glyphs()
 print(f'mouth at {S} m, end at {END:.0f} m, origin {lat:.6f},{lon:.6f}, yaw {math.degrees(axis.yaw):.1f}')
-m.write(args.out, provenance={'Mapped': 'OpenStreetMap w6176681 and w6176755 (ODbL): line of the road, two lanes, name, clearance 4.3 m', 'Invented': 'Mouth, walls, lining and equipment; usual sizes', 'Relief': 'Terrain tiles as the map draws them'})
+SOURCES = {'Mapped': 'OpenStreetMap w6176681 and w6176755 (ODbL): line of the road, two lanes, name, clearance 4.3 m', 'Invented': 'Mouth, walls, lining and equipment; usual sizes', 'Relief': 'Terrain tiles as the map draws them'}
+m.write(os.path.join(HERE, '../../public/models/envalira'), SOURCES) if args.set else m.write(args.out, provenance=SOURCES)
