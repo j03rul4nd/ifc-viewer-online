@@ -22,7 +22,7 @@ import * as THREE from 'three'
 import { canopyGeometry, trunkGeometry, TREE_PROPORTIONS } from './tree-geometry'
 import type { TreeShape } from './feature-variation'
 
-const SHAPES: TreeShape[] = ['broadleaf', 'needleleaf', 'columnar', 'palm']
+const SHAPES: TreeShape[] = ['broadleaf', 'needleleaf', 'columnar', 'palm', 'pine']
 
 function box(geo: THREE.BufferGeometry): THREE.Box3 {
   geo.computeBoundingBox()

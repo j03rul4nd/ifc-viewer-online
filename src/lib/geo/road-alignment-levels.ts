@@ -154,7 +154,8 @@ export function* alignLevels(ways: ReadonlyArray<AlignedWay>): Steps<void> {
   for (const run of joinWays(ways)) {
     const raised = run.some(({ way }) => ways[way].levelM.some((z, i) => !ways[way].fixed[i] && z - ways[way].groundM[i] > RAISED_M))
     if (!raised) {
-      for (const { way } of run) { const p = ways[way].points; grounded.add(keyOf(p[0])); grounded.add(keyOf(p[p.length - 1])) }
+      // Along its length as well as at its ends: a short street down from a bridge meets it there.
+      for (const { way } of run) for (const p of ways[way].points) grounded.add(keyOf(p))
       continue
     }
     let length = 0

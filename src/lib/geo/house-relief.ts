@@ -89,6 +89,10 @@ export interface ReliefWall {
   spare?: boolean
   /** Stretches of its foot where something else opens (wall-openings): no door there. */
   taken?: ReadonlyArray<readonly [number, number]>
+  /** Up to here a lower volume of the same house stands before it. */
+  hidM?: number
+  /** Not the house itself but its garage or its turret (villas): no front door. */
+  volume?: 'low' | 'top'
 }
 
 const mul = (c: RGB, k: number): RGB => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)]
@@ -132,10 +136,18 @@ export function reliefOf(kit: ReliefKit, w: ReliefWall): void {
   if (haus && storeys > 2) kit.box('fine', at(len / 2, 0.08), u, len + 0.16, 0.16, w.groundM + w.storeyM - 0.16, 0.16, pale)
 
   // ── The door, on the wall that looks at the street ──────────────────────────
-  const doorBay = house && w.front ? (bays <= 2 ? (h >>> 4) % bays : (h >>> 4) % 2 ? 0 : bays - 1) : -1
+  const doorBay = house && w.front && !w.volume ? (bays <= 2 ? (h >>> 4) % bays : (h >>> 4) % 2 ? 0 : bays - 1) : -1
   const canted = (gb || row) && w.front && bays >= 2 && ((h >>> 7) % 100) < (row ? 88 : 55), foot = w.footM ?? 0
   const gallery = eix && w.front && bays >= 3 && storeys >= 3 && ((h >>> 7) % 100) < 34 ? 1 : 0
-  const mid = Math.floor((bays - 1) / 2)
+  const mid = Math.floor((bays - 1) / 2), garage = w.volume === 'low' && w.front && !w.taken && len > 2.7 && len < 9 && w.u0 < 0.1 && (w.footM ?? 0) < 1
+  if (garage) {
+    // One wide leaf in ribs, in the tone of the shutters or white.
+    const wide = Math.min(len - 0.7, len > 6 ? 4.6 : 2.7), t: RGB = h % 3 === 0 ? [0.60, 0.59, 0.56] : h % 3 === 1 ? [0.20, 0.13, 0.08] : [0.33, 0.34, 0.35]
+    kit.lift(foot)
+    kit.box('bold', at(len / 2, 0.03), u, wide + 0.26, 0.1, 0, 2.34, pale)
+    for (let k = 0; k < 5; k++) kit.box('bold', at(len / 2, 0.06), u, wide, 0.12, 0.02 + k * 0.44, 0.42, mul(t, k % 2 ? 0.94 : 1))
+    kit.lift(0)
+  }
 
   for (let j = 0; j < bays; j++) {
     const c = (j + 0.5) * w.bayM - w.u0
@@ -199,7 +211,7 @@ export function reliefOf(kit: ReliefKit, w: ReliefWall): void {
     }
     const g0 = openingOf(w.style, false, w.groundM, w.bayM, w.windowM)
     // The ground floor of a house has windows like the rest; a taller one has shops, drawn.
-    if (house && !door && w.groundM <= 3.3 && c - g0.halfW > 0 && c + g0.halfW < len && !(canted && w.front)) sill(0, g0, c)
+    if (house && !door && !garage && !(w.hidM! > 0.5) && w.groundM <= 3.3 && c - g0.halfW > 0 && c + g0.halfW < len && !(canted && w.front)) sill(0, g0, c)
 
     for (let k = 0; k < storeys; k++) {
       const z = w.groundM + k * w.storeyM, o = openingOf(w.style, w.balconies, w.storeyM, w.bayM, w.windowM)

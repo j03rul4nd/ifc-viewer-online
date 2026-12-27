@@ -37,6 +37,14 @@ describe('the banks of a lake', () => {
     expect(count(all)).toBeLessThanOrEqual(MAX_REEDS)
     expect(all!.userData.illustrative).toBe(true)
   })
+  it('is not brought down by a way with a corner on the other side of the world', () => {
+    const lost = area('r', 'road', [[100, -40], [100, 5]], {}, 6)
+    lost.ring = [...lost.ring!, { lat: 0, lon: 0 }, { lat: -40, lon: 170 }, { lat: 60, lon: -120 }]
+    const t = performance.now(), all = buildLakeBanks([wood, lost], opts)
+    expect(count(all)).toBeGreaterThan(50)
+    expect(count(all)).toBeLessThan(count(buildLakeBanks([wood], opts)))
+    expect(performance.now() - t).toBeLessThan(1500)
+  })
   it('grows none by the sea nor at a built edge', () => {
     const sea = { edges: [{ a: { x: 0, y: 0 }, b: { x: 200, y: 0 }, sea: true }], ox: c.nx, oy: c.ny } as never
     expect(buildLakeBanks([wood], { ...opts, shoreLine: sea })).toBeNull()

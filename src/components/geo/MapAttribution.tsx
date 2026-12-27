@@ -63,6 +63,8 @@ export function collapsedCredit(attributions: readonly string[]): string {
     const name = a.match(AGENCIES)?.[0]
     if (name && !parts.includes(name)) parts.push(name)
   }
+  // Spain's cadastre: most houses of an estate, its plots and its pools.
+  if (attributions.some((a) => /General del Catastro/i.test(a))) parts.push('Catastro')
   return parts.length > 1 ? parts.join(' · ') : '© OpenStreetMap'
 }
 

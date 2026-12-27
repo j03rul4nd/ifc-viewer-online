@@ -12,6 +12,9 @@
 // share of sky. The ground and the roofs are kept apart, each spread under the edge
 // of the other, or the brightness of a roof would leak into the alley beside it.
 //
+// Beside it a second, coarse picture says how built up each place is: what nobody mapped is
+// yards and worn earth in a city, and dry grass among the houses of an estate or past the last one.
+//
 // The heights are as good as the map's: guessed ones give a guessed shade. Trees and
 // bridges are not in it (tree-contact and the sun's own shadows have them).
 
@@ -35,8 +38,47 @@ export interface Openness {
   sideM: number
   /** Ground, then roof, 0–255 per texel. */
   data: Uint8Array
+  /** How built up the ground is, `BUILT_TEXELS` a side, 255 = `BUILT_FULL` floors over every metre. */
+  built: Uint8Array
+  /** Past this nothing was loaded, metres: there the ground is as built up as here. */
+  reachM: number
   origin: { nx: number; ny: number }
   mToN: number
+}
+
+/** Side of the picture of how built up it is, texels. */
+export const BUILT_TEXELS = 96
+/** Floors over each square metre of ground that count as a city through and through. */
+export const BUILT_FULL = 1.5
+/** A place is as built up as what lies this near it, metres; and floors past this many add nothing. */
+const BUILT_ROUND_M = 40, BUILT_FLOORS = 10
+/** The district is loaded at least this far out, metres. */
+const LOADED_M = 450
+
+/** Floors over the ground round each place, from the grid of heights. */
+export function builtShare(h: Float32Array, n: number, sideM: number): { built: Uint8Array; reachM: number } {
+  const m = BUILT_TEXELS, sum = new Float32Array(m * m), own = n / m
+  let far = 0
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const z = h[j * n + i]
+    if (z <= 0) continue
+    sum[Math.floor(j / own) * m + Math.floor(i / own)] += Math.min(BUILT_FLOORS, Math.max(1, z / 3))
+    far = Math.max(far, Math.hypot(i + 0.5 - n / 2, j + 0.5 - n / 2))
+  }
+  const r = Math.max(1, Math.round((BUILT_ROUND_M * m) / sideM)), cell = own * own, out = new Uint8Array(m * m)
+  let a = sum, b = new Float32Array(m * m)
+  // Twice along each side: round enough, and no edge of the box shows.
+  for (let pass = 0; pass < 4; pass++) {
+    const step = pass % 2 ? m : 1, line = pass % 2 ? 1 : m, w = pass < 2 ? r : Math.max(1, r - 1)
+    for (let q = 0; q < m; q++) for (let k = 0; k < m; k++) {
+      let t = 0
+      for (let d = -w; d <= w; d++) t += a[q * line + Math.min(m - 1, Math.max(0, k + d)) * step]
+      b[q * line + k * step] = t / (2 * w + 1)
+    }
+    const was = a; a = b; b = pass === 0 ? new Float32Array(m * m) : was
+  }
+  for (let k = 0; k < m * m; k++) out[k] = Math.round(255 * Math.min(1, a[k] / cell / BUILT_FULL))
+  return { built: out, reachM: Math.min(sideM / 2 - 8, Math.max(LOADED_M, (far * sideM) / n - BUILT_ROUND_M)) }
 }
 
 /** Highest thing in every texel, metres over the ground. */
@@ -124,7 +166,7 @@ export function* opennessSteps(
     }
   }
   const o = latLonToNormalized(at.lat, at.lon)
-  return { texels: n, sideM: OPEN_HALF_M * 2, data, origin: { nx: o.nx, ny: o.ny }, mToN: 1 / (WEB_MERCATOR_WORLD_M * cosLatScale(at.lat)) }
+  return { texels: n, sideM: OPEN_HALF_M * 2, data, ...builtShare(h, n, OPEN_HALF_M * 2), origin: { nx: o.nx, ny: o.ny }, mToN: 1 / (WEB_MERCATOR_WORLD_M * cosLatScale(at.lat)) }
 }
 
 /** Share of sky at a point in metres east and north of the centre. */
@@ -143,6 +185,8 @@ export const OPEN_UNIFORMS = {
   uOpen: { value: none as THREE.Texture },
   uOpenOn: { value: 0 },
   uOpenM: { value: new THREE.Matrix4() },
+  uBuilt: { value: none as THREE.Texture },
+  uBuiltReach: { value: 0.5 },
 }
 const toPicture = new THREE.Matrix4(), inverse = new THREE.Matrix4()
 
@@ -154,6 +198,8 @@ export function opennessWanted(search = typeof window === 'undefined' ? '' : win
 export function setOpenness(o: Openness | null): void {
   if (OPEN_UNIFORMS.uOpen.value !== none) OPEN_UNIFORMS.uOpen.value.dispose()
   OPEN_UNIFORMS.uOpen.value = none
+  if (OPEN_UNIFORMS.uBuilt.value !== none) OPEN_UNIFORMS.uBuilt.value.dispose()
+  OPEN_UNIFORMS.uBuilt.value = none
   OPEN_UNIFORMS.uOpenOn.value = o ? 1 : 0
   if (!o) return
   const t = new THREE.DataTexture(o.data, o.texels, o.texels, THREE.RGFormat, THREE.UnsignedByteType)
@@ -161,6 +207,12 @@ export function setOpenness(o: Openness | null): void {
   t.unpackAlignment = 1
   t.needsUpdate = true
   OPEN_UNIFORMS.uOpen.value = t
+  const b = new THREE.DataTexture(o.built, BUILT_TEXELS, BUILT_TEXELS, THREE.RedFormat, THREE.UnsignedByteType)
+  b.minFilter = b.magFilter = THREE.LinearFilter
+  b.unpackAlignment = 1
+  b.needsUpdate = true
+  OPEN_UNIFORMS.uBuilt.value = b
+  OPEN_UNIFORMS.uBuiltReach.value = o.reachM / o.sideM
   const k = 1 / (o.mToN * o.sideM)
   toPicture.makeTranslation(0.5, 0.5, 0)
     .multiply(new THREE.Matrix4().makeScale(k, k, 1))
@@ -180,6 +232,14 @@ export const OPEN_PARS = /* glsl */ `
 uniform sampler2D uOpen;
 uniform float uOpenOn;
 uniform mat4 uOpenM;
+uniform sampler2D uBuilt;
+uniform float uBuiltReach;
+// How built up a place is, 1 a city; past what was loaded, as at its edge. 1 with no picture.
+float cityBuilt( vec3 where ) {
+	if ( uOpenOn < 0.5 ) return 1.0;
+	vec2 v = ( uOpenM * vec4( where, 1.0 ) ).xy - 0.5;
+	return texture2D( uBuilt, 0.5 + v * min( 1.0, uBuiltReach / max( length( v ), 1e-4 ) ) ).r;
+}
 vec2 cityOpen( vec3 where ) {
 	if ( uOpenOn < 0.5 ) return vec2( 1.0 );
 	vec2 uv = ( uOpenM * vec4( where, 1.0 ) ).xy;

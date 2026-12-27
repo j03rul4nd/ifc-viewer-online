@@ -65,7 +65,7 @@ export function markGates(features: ReadonlyArray<OsmFeature>, elements: Readonl
   }
   const out: OsmFeature[] = []
   nodes.forEach((n, i) => {
-    const kind = KIND[n.tags['barrier']], w = fence[i], r = road[i], cars = r?.f.style.roadClass === 'vehicular' || (kind !== 'leaf' && !r)
+    const kind = KIND[n.tags['barrier']], w = fence[i], r = road[i], cars = n.tags['motorcar'] === 'yes' || r?.f.style.roadClass === 'vehicular' || (kind !== 'leaf' && !r)
     // In the arch of a house it is the house's door; and with neither fence nor way nobody knows which way it lies.
     if ((!w && !r) || (!w && wall[i] < 0.8) || (kind !== 'leaf' && !r)) return
     const street = r?.f.widthM ?? (cars ? 5 : 2), said = num(n.tags['maxwidth'] ?? n.tags['width'])

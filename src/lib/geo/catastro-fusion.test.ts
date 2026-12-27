@@ -25,7 +25,7 @@ function osmElements(): unknown[] {
   }]
 }
 
-function run(opts: { overture?: PseudoWay[]; keep?: (r: ReadonlyArray<{ lat: number; lon: number }>) => boolean } = {}) {
+function run(opts: { elements?: unknown[]; overture?: PseudoWay[]; keep?: (r: ReadonlyArray<{ lat: number; lon: number }>) => boolean } = {}) {
   const table = createProvenanceTable()
   const now = '2026-11-29T00:00:00Z'
   const sources = {
@@ -33,7 +33,7 @@ function run(opts: { overture?: PseudoWay[]; keep?: (r: ReadonlyArray<{ lat: num
     catastro: table.indexOf(catastroSource(now)),
     overture: table.indexOf(overtureSource('2026-10', now)),
   }
-  const elements = osmElements()
+  const elements = opts.elements ?? osmElements()
   const fused = fuseCatastro({ elements, overture: opts.overture ?? [], catastro: catastro(), sources, keep: opts.keep })
   const features = parseOsmFeatures({ elements: [...elements, ...fused.extra] }, { bbox, table, base: 'osm-overpass' })
   applyFusionProvenance(features, fused.prov)
@@ -61,6 +61,12 @@ describe('Catastro fusion pipeline (fixture GML → parseOsmFeatures)', () => {
     expect(b.prov?.attrs?.use).toBe(sources.catastro)
     expect(b.prov?.cls).toBe('attribute-derived')
     expect((b.prov!.xf ?? 0) & Xf.Deduped).toBe(Xf.Deduped)
+  })
+
+  it('gives the height to the copy that is drawn when the map brings a way twice', () => {
+    const { features } = run({ elements: [...osmElements(), ...osmElements()] })
+    expect(features.filter((f) => f.id === 'w101')).toHaveLength(1)
+    expect(features.find((f) => f.id === 'w101')!.height.heightM).toBeCloseTo(24)
   })
 
   it('adds a Catastro-only building with its own source, and floors = 0 is not a height', () => {

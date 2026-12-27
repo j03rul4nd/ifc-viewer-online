@@ -154,7 +154,7 @@ export function typeOf(f: OsmFeature, invented = false): string {
     }
     case 'green': return s.sport ? 'court' : s.cover === 'forest' ? 'wood' : s.cover === 'park' ? 'park' : 'green'
     case 'sand': return 'beach'
-    case 'rock': return 'rock'
+    case 'rock': return f.waterCourse ? 'watercourse' : 'rock'
     case 'tree': return invented ? 'treeInvented' : f.id.includes('#') ? 'treeRow' : 'tree'
     case 'signal': return 'trafficLight'
     case 'pier': return BY_PIER[s.pierKind ?? ''] ?? 'pier'

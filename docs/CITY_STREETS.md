@@ -65,6 +65,45 @@ Two kinds of ground are not the street but take its level (`GroundPad` in `terra
   Its descent does not change: `sunk-ways` lays it out from the mouth. Alone in open country
   a ramp keeps its slopes.
 
+### Hillsides and low houses (2026-12)
+
+- **Houses from Spain's cadastre** (`catastro-source`). Asked for from the site outwards, two tiles
+  at a time, for up to 75 s; a tile that fails is left out and the rest goes on. The houses join
+  the scene as they come. Where they stand apart in gardens (`estateTiles`) the plots and the
+  open-air pools are asked for next, then the ring of houses round them, then theirs. A pass that
+  arrives while the district is being drawn waits for it to end.
+- **Plots** (`garden-plots`). Outlines and pools are the cadastre's. Walls, hedges, gates, drives,
+  beds and trees are typical ones, marked as estimated. Nothing in mapped parks, city blocks or fields.
+- **Houses in volumes** (`villas`). A lone house is drawn from its parts, each as high as its own
+  floors: tiles or a flat roof over the main one, a lower garage, a foot of stone on a slope. A
+  building the hill would cover is raised by what is missing to show it.
+- **Railway cuttings** (`rail-cutting`). A bridge whose street has a junction at its end cannot
+  climb, and a tunnel under a street has its mouth below it: there the track is down, 7.6 m under
+  the street, and comes up at 2 %. Where the elevation does not show it, the ground is dug to it
+  with a floor and earth banks. Never where streets or houses leave no room for banks, at level
+  crossings, or into a real hill (`tunnel-ground`).
+  Tracks side by side share one level. More than
+  three abreast are left to the elevation, which shows a cutting that wide. The shade of a
+  viaduct, mapped as a short tunnel, says nothing. Footbridges, motorways and viaducts in pieces
+  say nothing about the track under them.
+- **Out of a passage uphill** (`sunk-ways`). The ramp gains on the hill at 6 out of its 9 %, up to
+  17 % in all: at the grade of level ground it ran on up the slope between walls. Past the ramp
+  the road lies on its hillside, however steep that is (`vertical-network`).
+- **A bridge in line with its street** (`vertical-network`). Where it owes nothing to what is
+  below, the deck goes straight from bank to bank, and the street it comes down to keeps its level
+  (`road-alignment-levels`).
+- **Wings of a tunnel front** (`tunnel-portal`) end where the ground before them is as high as what
+  they hold, so none lies across the street beside the cutting.
+- **Dry streams** (`stream-bed`). A small stream with `intermittent=yes` is a bed of gravel that
+  swells and narrows, about a metre below the land, with stones and cane. A gully the elevation
+  already has is not dug again; streets and walls stay as they are.
+- **Open ground** (`natural-ground`, `city-openness`). How built up a place is (floors over the
+  ground, about 60 m round) decides what unmapped ground looks like: yards and worn earth in a
+  city, dry grass, earth and scrub in an estate and past the last house. By climate, and only
+  where that is known. Not on a photograph.
+- **Southern woods** (`feature-variation`). Conifers round the Mediterranean are pines; the ground
+  under them is needles and earth with scrub, and rough grass is straw. Lawns stay green.
+
 ## Every square metre once
 
 Squares, courts and car parks used to be sheets over the pavement, each with the tone
@@ -150,8 +189,8 @@ corner radius (6 m), the striped wedges, the taper where lanes end (3.5 m along 
 each one across, 18 m at most; 12 and 60 m on fast roads), the lane beside a slip road
 (11 for one, 120 m at most), the border course of a square, the colour of a court
 without a surveyed surface, the ground between buildings that nobody mapped, pavement width where nothing is mapped, the
-size and depth of a metro opening, the depth of tunnels and trenches, the riser of a
-stair. Meshes of estimated depth carry `userData.approximate`. A lift is drawn only
+size and depth of a metro opening, the depth of tunnels, trenches, railway
+cuttings and dry stream beds, what grows on open ground, the riser of a stair. Meshes of estimated depth carry `userData.approximate`. A lift is drawn only
 where one is mapped. The metro sign is generic: no operator's logo.
 
 ## Pictures of the hard places

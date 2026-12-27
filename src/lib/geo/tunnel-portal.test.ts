@@ -30,6 +30,17 @@ describe('a road through a mountain', () => {
     const z = solve([way('ground', row(-200, 0), 0), way('tunnel', row(0, 800), 20), way('tunnel', row(800, 2000), 100), way('ground', row(2000, 2200), 220)])
     expect(Math.max(...z[1], ...z[2])).toBeLessThan(101); expect(z[1][z[1].length - 1]).toBeCloseTo(z[2][0], 1)
   })
+  it('comes out of a passage under a railway with the hill behind it, not in a trench up the slope', () => {
+    const up = (x: number): number => 100 + 0.1 * Math.max(0, x)
+    const flat = (): number => 100
+    const buried = (h: (x: number) => number): number => {
+      const c = way('ground', row(10, 410), 21, h), z = solveSunkWays([way('ground', row(-300, 0), -10, h), way('tunnel', row(0, 10), 20, h), c], () => 100).elevationM[2]
+      return c.stationM.filter((_, i) => h(c.points[i].x) - z[i] > 0.05).length * 10
+    }
+    expect(buried(flat)).toBeGreaterThan(30); expect(buried(flat)).toBeLessThan(110)
+    // Three times as long at most, where it used to run to the end of the road.
+    expect(buried(up)).toBeLessThan(180)
+  })
   it('still dives under a square', () => {
     const flat = (x: number): number => 100 + 0 * x, z = solveSunkWays([way('ground', row(-200, 0), 0, flat), way('tunnel', row(0, 400), 20, flat), way('ground', row(400, 600), 60, flat)], () => 100).elevationM[1]
     expect(z[20]).toBeLessThan(94.5)
@@ -66,6 +77,20 @@ describe('the mouth of a vault', () => {
     const a = mouth(), b = mouth({ wayId: 'w2', at: { x: 5, y: 16 } })
     expect(vaultsBeside(a, [a, b])).toEqual({ left: 8, right: null }); expect(vaultsBeside(b, [a, b])).toEqual({ left: null, right: 8 })
     expect(frontKind(earth({ name: 'Túnel' }), 5, true)).toBe(frontKind(earth({ id: 'w2', name: 'Túnel' }), 5, true))
+  })
+  it('has wings only as long as there is a slope to hold: none runs out over the street beside the cutting', () => {
+    const name = Array.from({ length: 60 }, (_, i) => `T${i}`).find((n) => frontKind(earth({ name: n }), 5, false) === 'wall')!
+    /** How far to the side its walls go, with the land beside the cutting level from `edge` on, 7 m up. */
+    const reach = (edge: number): number => {
+      const sink = new StructureSink({ ...frame, groundZ: (_x: number, y: number) => 100 + 7 * Math.min(1, Math.max(0, Math.abs(y) - 6) / (edge - 6)) })
+      vaultPortal(sink, mouth(), earth({ name }), { left: null, right: null })
+      const v = sink.positions.toFloat32()
+      let far = 0
+      for (let i = 1; i < v.length; i += 3) far = Math.max(far, Math.abs(v[i]))
+      return far
+    }
+    expect(reach(12)).toBeLessThan(13.5)
+    expect(reach(40)).toBeGreaterThan(15)
   })
   it('has a lid that faces whoever drives in', () => {
     const l = mouthLid(mouth(), earth(), false, 100, 1), n = (l[4] - l[1]) * (l[8] - l[2]) - (l[5] - l[2]) * (l[7] - l[1])

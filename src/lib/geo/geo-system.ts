@@ -61,6 +61,7 @@ import type { SceneRails } from '../scene-doc/scene-rails'
 import type { InteriorSetting } from '../scene-doc/scene-interior'
 import type { RoomSource } from './room-light'
 import { tunnelGround } from './tunnel-ground'
+import { railCutGround } from './rail-cutting'
 import { buildInfraLayerSliced, damGround, infraGround, wallGround } from './infra-layer'
 import { buildWallLayerSliced } from './wall-mesh'
 import { moatBanks } from './moat-level'
@@ -76,7 +77,8 @@ import { buildBusStopsSliced } from './bus-stop-mesh'
 import { buildStandingBuses } from './bus-standing'
 import { buildMarinaBoatLayer, buildLakeBoatLayer } from './marina-boats'
 import { buildWaterfront } from './port-waterfront'
-import { buildLakeBanks } from './lake-banks'
+import { streamGullyGround } from './stream-bed'
+import { buildLakeBanks, buildStreamBeds } from './lake-banks'
 import { buildReservoirShores } from './reservoir-shore'
 import { buildContainerYards, buildCranes } from './port-cargo'
 import { yieldToMain, precompile, deviceBudget } from './render-scheduler'
@@ -160,7 +162,7 @@ import { orthoInfoForSite, orthoProvenanceSource, orthoRetryInMs } from './ortho
 import { seededTreeFeatures, type SeededTreePoint } from './tree-seeding'
 import { applyStreetGlow, setStreetGlow, setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
 import { AMBIENT_REDRAW_MS, QUIET_REDRAW_MS } from '../perf/render-governor'
-import { setNatureLight } from './natural-ground-shader'
+import { setNatureLight, wildPictures } from './natural-ground-shader'
 import { isPhotoMap, paintMapWater, settleMapWater } from './map-water'
 import { placeShore, setShore, shoreEdges, shoreMap, showShore } from './shoreline'
 import { createStars, type Stars } from './night-sky'
@@ -185,7 +187,7 @@ import {
 } from './district-blocks'
 import { FEATURE_KINDS, type OsmFeature, type FeatureKind } from './osm-features'
 import type { BuildingsRequest, BuildingsResponse, BuildingsWorkerMessage } from '../../workers/geo-buildings.worker'
-import { applyBuildingPatch, lateUpdateApplies, type CatastroUpdate } from './catastro-late'
+import { applyBuildingPatch, joinUpdates, LATE_KINDS, lateUpdateApplies, PLOT_KINDS, type CatastroUpdate } from './catastro-late'
 import type { CatastroStatus } from './catastro-source'
 import {
   composeGeoRootTransform, groundAnchorY, mapYawRad, normalizedToLatLon, northDirection, latLonToTile,
@@ -230,8 +232,8 @@ const MAP_MAX_POLAR_RAD = maxPolarFor('surface')
 const SUBSURFACE_SWEEP_FRAMES = 10
 /** Client-side ceiling on a building query, longer than the worker's own. */
 const BUILDINGS_TIMEOUT_MS = 120_000
-/** How long a worker is kept for its late Catastro pass (its own budget is 20 s). */
-const LATE_CATASTRO_WAIT_MS = 25_000
+/** How long a worker is kept for its next word on the Catastro (its own budget is 75 s, then 60 s for the plots). */
+const LATE_CATASTRO_WAIT_MS = 80_000
 /** The full city may wait in a public queue twice (city-source): longer than both waits. */
 const LATE_CITY_WAIT_MS = 220_000
 /** The BCN inventory's download budget is 60 s in the worker: wait a little longer (T-359c). */
@@ -1185,6 +1187,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let fullBuildRunning = false
   /** A late pass that landed while the district was being built: it goes in once that one stands. */
   let heldLate: CatastroUpdate | null = null
+  /** Gardens and pools arrived while the district was being drawn: it is drawn again once it stands. */
+  let plotsOwed = false
   let buildKickScheduled = false
   let buildDebounce: ReturnType<typeof setTimeout> | null = null
   /** Everyone waiting on the next build to land, resolved with its estimate. */
@@ -3383,6 +3387,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     buildGen++
     fullBuildPending = false
     heldLate = null
+    plotsOwed = false
     partialKeys.clear()
     if (buildDebounce !== null) { clearTimeout(buildDebounce); buildDebounce = null }
     const waiters = buildWaiters
@@ -3438,7 +3443,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         // Asked for in the same breath, so nobody waiting for a settled scene sees a gap.
         const late = heldLate
         heldLate = null
-        if (late) patchBuildingsLayer(late)
+        if (plotsOwed && full) {
+          plotsOwed = false
+          if (osmFeatures && geoRoot) { osmFeatures = districtFeatures(); void requestRebuild() }
+        } else if (late) patchBuildingsLayer(late)
       }
     } finally {
       buildRunning = false
@@ -4101,6 +4109,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           // How the light of the sky dies between them (city-openness).
           const open = !opennessWanted() ? null : await runSliced(opennessSteps(footprints, { lat: opts.anchorLat, lon: opts.anchorLon! }, deviceTier() === 'low' ? 384 : undefined), { alive })
           if (open === undefined) return undefined
+          wildPictures()
           setOpenness(open)
         }
         // Rooftop kit rides the SAME layer switch as the buildings, because it
@@ -4143,6 +4152,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         if (key === 'green' && opts.quality === 'detailed') {
           const reeds = buildLakeBanks(features, opts)
           if (reeds) group.add(reeds)
+        }
+        if (key === 'rock' && opts.quality === 'detailed') {
+          const beds = buildStreamBeds(features, opts)
+          if (beds) group.add(beds)
         }
         if (key === 'water' && built) {
           const frame = groundFrameFor(opts)
@@ -5306,20 +5319,33 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const ok = !!late && lateUpdateApplies(update, {
       requestId: late.id, requestKey: late.key, currentKey: current, mounted: geoRoot !== null,
     }) && osmCache?.key === late.key
-    dropLateCatastro()
+    // More of it is on the way: the worker stays, and is given time again.
+    if (ok && update.more) {
+      clearTimeout(late.timer)
+      late.timer = setTimeout(lateCatastroExpired, LATE_CATASTRO_WAIT_MS)
+    } else dropLateCatastro()
     if (!ok || !osmCache) return
     setCatastroStatus(update.catastroStatus)
+    // Gardens, pools and walls belong to other layers than the houses.
+    const gone = new Set(update.removed)
+    const plots = update.upsert.some((f) => !LATE_KINDS.has(f.kind)) || osmCache.features.some((f) => gone.has(f.id) && !LATE_KINDS.has(f.kind))
     const changed = update.upsert.length > 0 || update.removed.length > 0
     osmCache = {
       ...osmCache,
-      features: changed ? applyBuildingPatch(osmCache.features, update) : osmCache.features,
+      features: changed ? applyBuildingPatch(osmCache.features, update, PLOT_KINDS) : osmCache.features,
       counts: update.counts,
       overture: update.overture,
       sources: update.sources,
     }
     provenanceSources = osmCache.sources
     if (!changed || !buildingsEnabled || !osmFeatures || !geoRoot) return
+    // With plots in it the district is drawn again, the standing one staying until then. Never
+    // by stopping one half way: answers kept from an earlier visit come all at once, and each
+    // would start it afresh over bare ground.
+    if (plotsOwed) return
+    if (plots && fullBuildRunning && !fullBuildPending && buildDebounce === null) { plotsOwed = true; return }
     osmFeatures = districtFeatures()
+    if (plots) { void requestRebuild(); return }
     patchBuildingsLayer(update)
   }
 
@@ -5333,7 +5359,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function patchBuildingsLayer(update: CatastroUpdate): void {
     // A request now would stop the district half way and start all of it again:
     // the slower the cadastre or the machine, the more often. It waits instead.
-    if (fullBuildRunning && !fullBuildPending && buildDebounce === null) { heldLate = update; return }
+    if (fullBuildRunning && !fullBuildPending && buildDebounce === null) { heldLate = joinUpdates(heldLate, update); return }
     const prelude = lastPrelude
     if (!prelude || prelude.parkDetails || fullBuildPending || buildDebounce !== null) {
       void requestRebuild()
@@ -6418,15 +6444,21 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const works = infraGround(features, measured, anchorLat, placement?.lon ?? 0, step)
     // The earth over the first metres of a tunnel into a hill.
     const vaults = tunnelGround(features, filled, anchorLat, placement?.lon ?? 0, step)
+    // A railway's cutting, narrower than the elevation's grid.
+    const cutting = bareEarth ? railCutGround(features, filled, anchorLat, placement?.lon ?? 0, step) : null
+    // And the bed of a stream that is dry most days.
+    const gullies = bareEarth ? streamGullyGround(features, filled, anchorLat, placement?.lon ?? 0) : null
     // And over the tube of a model, where the relief has none.
     const hills = modelHills(t.anchorElevation)
-    const next = !shore && !streets && !sunkRoads?.fill && !moat && !sides && !works && !held && !vaults && !hills ? null : (nx: number, ny: number, h: number): number => {
+    const next = !shore && !streets && !sunkRoads?.fill && !moat && !sides && !works && !held && !vaults && !hills && !cutting && !gullies ? null : (nx: number, ny: number, h: number): number => {
       const bare = raised(nx, ny, h)
       // The streets last: a wall never tilts the asphalt at its foot.
       const propped = held ? held(nx, ny, bare) : bare, vaulted = vaults ? vaults(nx, ny, propped) : propped, whole = hills ? hills(nx, ny, vaulted) : vaulted
       const graded = streets ? streets(nx, ny, whole) : whole
       const shored = shore ? shore(nx, ny, graded) : graded
-      return works ? works(nx, ny, shored) : shored
+      const built = works ? works(nx, ny, shored) : shored
+      const sunk = gullies ? gullies(nx, ny, built) : built
+      return cutting ? cutting(nx, ny, sunk) : sunk
     }
     // Nothing to say, and nothing said before: spare the patch a re-bake.
     if (!next && correctedPatch !== t && !banks) return sunkRoads

@@ -14,6 +14,7 @@
 // a missing tree is not a bare street. The UI reports what was found and never
 // implies the absence of data means absence of the thing.
 
+import { DRY_BED_TONE, bedOutline, isDryCourse } from './stream-bed'
 import { playGearOf, type PlayGear } from './play-gear'
 import { toLinear } from './city-palette'
 import {
@@ -30,7 +31,7 @@ import {
 import { HEIGHT_SOURCE_TAG, OVERTURE_RELEASE_TAG } from './overture-footprints'
 import { catastroSource } from './catastro-buildings'
 import {
-  treeShape, greenTone, greenRoughness, bareTone, bareRoughness, type TreeShape,
+  buildingRegion, treeShape, greenTone, greenRoughness, bareTone, bareRoughness, type TreeShape,
 } from './feature-variation'
 
 /**
@@ -74,6 +75,7 @@ import type { LaneForm } from './lane-houses'
 import { stoneStyle, type StoneStyle } from './stone-front'
 import { housingPieces, markHousing, type HousingStyle } from './housing-estates'
 import { communityGardens } from './community-garden'
+import { markVillas, VILLA_TAG, type VillaStyle } from './villas'
 import { markGates, type GateGap, type GateStyle } from './gates'
 import { markYards, type YardStyle } from './housing-yards'
 import { readNames, readOperators, type NameBook, type Operators } from './underworld/names'
@@ -383,6 +385,8 @@ export interface FeatureStyle {
   timberRail?: true
   /** A garden of an old Japanese city: raked gravel or clipped shrubs (japan-gardens). */
   garden?: GardenStyle
+  /** A house on its own plot, or one volume of it (villas). */
+  villa?: VillaStyle
   /** What kind of graves a cemetery has (graves). */
   graves?: GraveStyle
   /** A wood of bamboo: stems, not crowns. */
@@ -2065,6 +2069,8 @@ export function provenanceOfTags(
 ): FeatureProvenance {
   const tags = t ?? {}
   const feed = tags[DATA_SOURCE_TAG]
+  // Nobody recorded it: a garden wall the viewer stood between two real plots (garden-plots).
+  if (feed === 'viewer') return { s: table.indexOf(viewerSource(retrievedAt)), cls: 'visual-only' }
   const s = feed === 'overture'
     ? table.indexOf(overtureSource(tags[OVERTURE_RELEASE_TAG], retrievedAt))
     : feed === 'catastro'
@@ -2114,11 +2120,15 @@ function safeAreaM2(
  * back to a constant would teach it that constant.
  */
 function collectHeightSamples(elements: ReadonlyArray<unknown>): HeightSample[] {
-  const out: HeightSample[] = []
+  const out: HeightSample[] = [], counted = new Set<string>()
   for (const raw of elements) {
     const el = raw as OverpassEl
     if (!el || typeof el !== 'object' || !el.tags || !el.geometry) continue
     const t = el.tags
+    // A house in volumes is one building, as tall as the house: its garage and its stair
+    // counted too, and what nobody measured in an estate came out one storey high.
+    const [of, role] = t[VILLA_TAG]?.split('|') ?? []
+    if (of !== undefined) { if (role !== 'main' || counted.has(of)) continue; counted.add(of) }
     const type = t['building'] ?? t['building:part']
     if (!type) continue
 
@@ -2473,7 +2483,8 @@ export function parseOsmFeatures(
       }
       out.push({
         id: `n${el.id}`, kind, point: { lat: el.lat!, lon: el.lon! },
-        height: treeHeight(el.tags), style, label: treeTaxon(el.tags),
+        // The species of a tree the viewer planted is nobody's.
+        height: treeHeight(el.tags), style, label: el.tags?.[DATA_SOURCE_TAG] === 'viewer' ? undefined : treeTaxon(el.tags),
       })
       continue
     }
@@ -2514,6 +2525,17 @@ export function parseOsmFeatures(
       // water material — treats it exactly like a lake and needs no new path.
       if (kind === 'water' && !closed && WATERWAY_LINEAR.has(el.tags?.['waterway'] ?? '')) {
         const widthM = waterwayWidth(el.tags)
+        // One that runs only after rain is a bed of stones, not a line of blue (stream-bed).
+        if (isDryCourse(el.tags)) {
+          const line = pts.map((q) => ({ lat: q.lat, lon: q.lon })), bed = bedOutline(line, widthM, `w${el.id}`)
+          if (bed) {
+            out.push({
+              id: `w${el.id}`, kind: 'rock', ring: bed, height, name: el.tags?.['name'],
+              style: { ...style, tone: DRY_BED_TONE, roughness: 0.9 }, waterCourse: { line, widthM },
+            })
+          } else drop(el, 'geometry', 'waterway-buffer-collapsed')
+          continue
+        }
         const ring = bufferWaterway(pts, widthM)
         if (ring) {
           out.push({
@@ -2748,6 +2770,8 @@ export function parseOsmFeatures(
   stampDerived(yards.mapped, 0, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
   standing.push(...yards.mapped, ...yards.typical)
   const gates = markGates(standing, elements)
+  // The gate of a garden the viewer laid is as much the viewer's as its wall.
+  stampDerived(gates.filter((f) => f.id.includes('#est')), 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
   stampDerived(gates, 0, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
   standing.push(...gates)
   const gardens = communityGardens(standing, {
@@ -2756,6 +2780,8 @@ export function parseOsmFeatures(
   })
   stampDerived(gardens, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
   standing.push(...gardens)
+  // Last: what the others made of a house comes first.
+  markVillas(standing, elements, buildingRegion)
   straightenMouths(standing)
   return standing
 }

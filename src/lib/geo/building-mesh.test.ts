@@ -6,7 +6,7 @@
 
 import { describe, it, expect } from 'vitest'
 import * as THREE from 'three'
-import { buildBuildingsGeometry, canopyPosts, fitStoreys, orientedFootprint } from './building-mesh'
+import { buildBuildingsGeometry, canopyPosts, fitStoreys, orientedFootprint, standingFloorM } from './building-mesh'
 import type { BuildingFootprint } from './buildings'
 
 /** Square footprint of `sizeM` metres, anchored near Barcelona. */
@@ -963,5 +963,26 @@ describe('blank walls', () => {
   it('do not depend on which way round a neighbour was drawn', () => {
     const b = house('b', 10, 20)
     expect(windowed([house('a', 0, 10), { ...b, ring: [...b.ring].reverse() }])(1, 0)).toEqual({ walls: 2, open: 1 })
+  })
+})
+
+describe('a building across a slope', () => {
+  it('stands on its lowest corner while the hill leaves a storey of it to see', () => {
+    expect(standingFloorM(100, 103, 8, false)).toBe(100)
+    expect(standingFloorM(100, 104, 3, false)).toBeCloseTo(103.6)
+    // What was measured is kept as far as it can be seen at all.
+    expect(standingFloorM(100, 104, 6, true)).toBe(100)
+    expect(standingFloorM(100, 104, 4, true)).toBeCloseTo(101)
+  })
+  it('is never closed over by the hill', async () => {
+    const { latLonToNormalized, metresToNormalized } = await import('./geo-math')
+    const low = { ...squareFootprint('low', 50, 3), height: { heightM: 3, minHeightM: 0, estimated: true, basis: 'guess' as const } }
+    const k = metresToNormalized(OPTS.anchorLat), o = latLonToNormalized(low.ring[0].lat, low.ring[0].lon)
+    // Four metres in fifty, climbing north.
+    const sampleGroundM = (_nx: number, ny: number): number => 100 + ((ny - o.ny) / k) * 0.08
+    const pos = buildBuildingsGeometry([low], { ...OPTS, anchorElevationM: 100, sampleGroundM, detail: 'detailed' })!.geometry.getAttribute('position')
+    let top = -Infinity
+    for (let i = 0; i < pos.count; i++) top = Math.max(top, pos.getZ(i) / k)
+    expect(top).toBeGreaterThan(4 + 2.4)
   })
 })
