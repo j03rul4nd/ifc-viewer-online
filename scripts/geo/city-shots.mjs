@@ -31,7 +31,8 @@ const DETAIL = String(args.detail ?? 'detailed')
 const { boxes, sites } = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'city-sites.json'), 'utf8'))
 const wanted = args.sites ? String(args.sites).split(',') : Object.keys(sites)
 const views = args.views ? String(args.views).split(',') : ['bird', 'mid', 'street']
-const W = 1280, H = 720
+// --size 1600x900: the picture; --labels off: no names on it (pages and articles).
+const [W, H] = String(args.size ?? '1280x720').split('x').map(Number)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const bodies = new Map()
@@ -182,9 +183,11 @@ try {
           if (said) console.log(variant ?? '', JSON.stringify(said))
           if (look) await page.evaluate((l) => globalThis.__geoLook(l), look)
           if (look || js) { await sleep(1300); await stable(page, 12_000); await sleep(500) }
+          if (args.labels === 'off') await page.evaluate(() => { let top = globalThis.__geoSystem.getContextRoot(); while (top.parent) top = top.parent; top.traverse((o) => { if (/^(screen-labels|label-spots)$/.test(o.name)) { o.visible = false; Object.defineProperty(o, 'visible', { get: () => false, set: () => {} }) } }) })
+          if (args.labels === 'off') await sleep(300)
           const file = join(OUT, `${[TAG, name, v, look, variant].filter(Boolean).join('-')}.jpg`)
           for (let go = 0; go < 3; go++) {
-            const picture = await page.screenshot({ path: file, type: 'jpeg', quality: 88 })
+            const picture = await page.screenshot({ path: file, type: 'jpeg', quality: args.size ? 95 : 88 })
             const glError = () => page.evaluate(() => [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0]?.getContext('webgl2')?.getError())
             if (picture.length > 9000) { if (args.verbose) console.log('gl error', await glError()); break }
             writeFileSync(file.replace('.jpg', '-blank.jpg'), picture)

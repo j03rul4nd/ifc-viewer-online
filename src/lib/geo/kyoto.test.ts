@@ -11,6 +11,7 @@ import { wallSpec } from './wall-plan'
 import { bridgeForm } from './bridge-form'
 import { solveStationLevels, stationPartsOf } from './station-levels'
 import { PASSAGE_PREFIX } from './station-passages'
+import { isWood } from './ski-context-layer'
 import { runToEnd } from './steps'
 
 const LAT = 35.005, LON = 135.77, K = 111_320 * Math.cos((LAT * Math.PI) / 180)
@@ -60,6 +61,10 @@ describe('lanes with something over them', () => {
   })
   it('leaves a covered way in another country as it was', () => {
     expect(parse([way({ highway: 'pedestrian', covered: 'yes' }, [[0, 0], [0, 80]], { lat: 41.4, lon: 2.17 })])[0].style.laneRoof).toBeUndefined()
+  })
+  it('a bamboo wood in the hills is not one of the mountain\'s woods: no firs in it', () => {
+    const [f] = parse([way({ landuse: 'forest', species: 'Phyllostachys edulis' }, box(0, 0, 60, 60))]).filter((q) => q.kind === 'green'), [plain] = parse([way({ landuse: 'forest' }, box(0, 0, 60, 60))]).filter((q) => q.kind === 'green')
+    expect(f.style.bamboo).toBe(true); expect(isWood(f)).toBe(false); expect(isWood(plain)).toBe(true)
   })
   it('a row of gateways climbs through a wood: typical trees beside it, none on its path or on a house', () => {
     const path = way({ highway: 'path', name: '千本鳥居' }, [[0, 0], [0, 60]]), trees = parse([path, way({ building: 'yes' }, box(6, 20, 10, 10))]).filter((q) => q.kind === 'tree')

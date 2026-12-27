@@ -709,13 +709,15 @@ function carriesRun(f: PisteField, ring: Pt[]): boolean {
   return m.on.some((v, k) => v !== 0 && insidePisteM(f, -m.half + ((k % m.n) + 0.5) * m.cell, -m.half + (Math.floor(k / m.n) + 0.5) * m.cell) > 0)
 }
 
-export const isWood = (f: OsmFeature): boolean => f.kind === 'green' && f.style.cover === 'forest' && !!f.ring && f.ring.length >= 3
+/** Ground with its own planting: stems of bamboo, rows of graves, the gravel of a dry garden. No crowns there. */
+const ownPlanting = (f: OsmFeature): boolean => !!f.style.bamboo || !!f.style.graves || f.style.garden?.kind === 'dry'
+export const isWood = (f: OsmFeature): boolean => f.kind === 'green' && f.style.cover === 'forest' && !!f.ring && f.ring.length >= 3 && !ownPlanting(f)
 
 /** Roads, houses, water and everything else a tree cannot stand on, in the district. */
 function occupied(features: ReadonlyArray<OsmFeature>, at: (g: { lat: number; lon: number }) => Pt): Mask {
   const m = mask(DISTRICT_HALF_M + 100, 2.5)
   for (const f of features) {
-    if (f.kind === 'green' || f.kind === 'tree') continue
+    if ((f.kind === 'green' && !ownPlanting(f)) || f.kind === 'tree') continue
     if (!f.ring || f.ring.length < 2) continue
     const ring = f.ring.map(at)
     // A way is its centreline and a width; an area is its outline.
