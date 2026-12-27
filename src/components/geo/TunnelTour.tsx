@@ -166,7 +166,7 @@ function Tour({ axis, axes, onWhich, onClose, viewerApiRef, place }: { axis: Tun
         {ticks.map((k) => <span key={k.m} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${(k.m / total) * 100}%` }}>{k.text}</span>)}
       </div>
       {systems.length > 1 && (
-        <div role="group" aria-label={t('tunnel.systems')} className="mt-2 flex gap-1 overflow-x-auto">
+        <div role="group" aria-label={t('tunnel.systems')} className="mt-2 flex gap-0.5 max-md:overflow-x-auto md:flex-wrap">
           <button type="button" aria-pressed={only === null} onClick={() => setOnly(null)} className={pill(only === null)}>{t('tunnel.all')}</button>
           {systems.map((s) => <button key={s} type="button" aria-pressed={only === s} onClick={() => setOnly(only === s ? null : s)} className={`${pill(only === s)} flex items-center gap-1.5`}><span aria-hidden className="w-2 h-2 rounded-full ring-1 ring-[var(--bg-surface)]" style={{ background: SYSTEM_COLOUR[s] }} />{t(`tunnel.${s}`)}<span className="tabular-nums opacity-70">{counts.get(s)}</span></button>)}
         </div>

@@ -133,7 +133,8 @@ const PALE = '#c3cad2', FAINT = '#8f98a3' // theme-allow-color: 3D materials
  */
 export function tourPaint(system: TunnelSystem | null, view: TourView, only: TunnelSystem | null): { color: string; opacity: number } | null {
   if (only === null) return view === 'open' && system === 'structure' ? { color: FAINT, opacity: 0.1 } : null
-  if (system === only) return only === 'structure' || only === 'road' ? null : { color: SYSTEM_COLOUR[only], opacity: 1 }
+  // Signs and signals say what they are with their own colours.
+  if (system === only) return only === 'structure' || only === 'road' || only === 'safety' ? null : { color: SYSTEM_COLOUR[only], opacity: 1 }
   if (view === 'inside') return system === 'structure' || system === 'road' ? null : { color: FAINT, opacity: 0.12 }
   return system === 'road' ? { color: PALE, opacity: 1 } : { color: FAINT, opacity: system === 'structure' ? 0.1 : 0.06 }
 }
