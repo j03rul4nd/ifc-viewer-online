@@ -169,7 +169,22 @@
     "authorization": "Autorisierung",
     "authorizationPlaceholder": "Von manchen Lieferspezifikationen gefordert",
     "blankKeeps": "Lassen Sie ein Feld leer, um zu behalten, was die Datei bereits enthielt.",
-    "schemaNote": "Das IFC-Schema wird nie geändert. Eine als IFC2x3 geöffnete Datei wird als IFC2x3 exportiert."
+    "schemaNote": "Das IFC-Schema wird nie geändert. Eine als IFC2x3 geöffnete Datei wird als IFC2x3 exportiert.",
+    "earth": {
+      "hint": "Alle sichtbaren Modelle, am echten Ort und in ihren Farben.",
+      "needsMap": "Schalte zuerst die Karte ein. Sie sagt der Datei, wo dein Modell steht.",
+      "pro": "Earth Pro (KMZ)",
+      "web": "Earth Web (GLB)",
+      "height": "Höhe",
+      "onGround": "Auf dem Gelände",
+      "overSea": "Über dem Meeresspiegel",
+      "placeIt": "Google Earth im Web lässt dich das Modell selbst platzieren. Norden ist schon oben. Nimm diese Position:",
+      "copy": "Kopieren",
+      "copied": "Position kopiert",
+      "noPlace": "Die Karte weiß nicht, wo dieses Modell steht. Prüfe seine Position auf der Karte.",
+      "dropped": "{{count}} kleines Teil wurde weggelassen, damit Google Earth die Datei öffnen kann.",
+      "dropped_other": "{{count}} kleine Teile wurden weggelassen, damit Google Earth die Datei öffnen kann."
+    }
   },
   "exportSettings": "Export-Einstellungen…",
   "menu": {

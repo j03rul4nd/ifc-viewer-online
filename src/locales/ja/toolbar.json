@@ -169,7 +169,22 @@
     "authorization": "承認",
     "authorizationPlaceholder": "一部の納品仕様で必須",
     "blankKeeps": "空欄にすると、ファイルが元々持っていた値がそのまま残ります。",
-    "schemaNote": "IFC スキーマは決して変更されません。IFC2x3 として開いたファイルは IFC2x3 として書き出されます。"
+    "schemaNote": "IFC スキーマは決して変更されません。IFC2x3 として開いたファイルは IFC2x3 として書き出されます。",
+    "earth": {
+      "hint": "表示中のすべてのモデルを、実際の位置と色のまま書き出します。",
+      "needsMap": "先に地図をオンにしてください。モデルの位置は地図から取得します。",
+      "pro": "Earth Pro (KMZ)",
+      "web": "Earth ウェブ版 (GLB)",
+      "height": "高さ",
+      "onGround": "地面の上",
+      "overSea": "海抜",
+      "placeIt": "ウェブ版 Google Earth では、モデルを自分で配置します。北はすでに上を向いています。この位置を使ってください：",
+      "copy": "コピー",
+      "copied": "位置をコピーしました",
+      "noPlace": "このモデルの位置が地図で分かりません。地図上の位置を確認してください。",
+      "dropped": "Google Earth で開けるように、小さな部品を {{count}} 個省きました。",
+      "dropped_other": "Google Earth で開けるように、小さな部品を {{count}} 個省きました。"
+    }
   },
   "exportSettings": "書き出し設定…",
   "menu": {
