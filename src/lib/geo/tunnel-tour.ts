@@ -149,5 +149,6 @@ export function tourPaint(system: TunnelSystem | null, view: TourView, only: Tun
   // Signs and signals say what they are with their own colours.
   if (system === only) return only === 'structure' || only === 'road' || only === 'safety' ? null : { color: SYSTEM_COLOUR[only], opacity: 1 }
   if (view === 'inside') return system === 'structure' || system === 'road' ? null : { color: FAINT, opacity: 0.12 }
-  return system === 'road' ? { color: PALE, opacity: 1 } : { color: FAINT, opacity: system === 'structure' ? 0.1 : 0.06 }
+  // The drains lie under the road: there it is a veil too.
+  return system === 'road' ? { color: PALE, opacity: only === 'water' ? 0.22 : 1 } : { color: FAINT, opacity: system === 'structure' ? 0.1 : 0.06 }
 }

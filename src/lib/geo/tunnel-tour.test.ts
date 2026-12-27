@@ -40,6 +40,7 @@ describe('travelling a tunnel', () => {
     expect(tourPaint('structure', 'open', null)!.opacity).toBeLessThan(0.2)
     expect(tourPaint('ventilation', 'open', 'ventilation')!.opacity).toBe(1)
     expect(tourPaint('road', 'open', 'ventilation')!.opacity).toBe(1)
+    expect(tourPaint('road', 'open', 'water')!.opacity).toBeLessThan(0.5)
     // Inside, a wall that is see-through leaves one in the sky.
     expect(tourPaint('structure', 'inside', 'electrical')).toBeNull()
     expect(tourPaint('water', 'inside', 'electrical')!.opacity).toBeLessThan(0.2)
