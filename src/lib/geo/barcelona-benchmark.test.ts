@@ -125,7 +125,9 @@ describe('Barcelona benchmark · the park', () => {
     // And five bus stops on the streets around, and the park's one mapped chimney (infra-tags).
     // And the stone rims of its seven basins, and a pool on a roof across the street (pool-kinds).
     // And the sign of a car park whose way in was not mapped (parking-access).
-    expect(count('furniture')).toBe(147)
+    // And the eleven gates mapped in the park's fence and round it (gates).
+    expect(count('furniture')).toBe(158)
+    expect(C.features.filter((f) => f.style.gate).length).toBe(11)
     const infra = C.features.filter((f) => f.style.infra)
     expect(infra.filter((f) => f.style.infra!.kind !== 'pool').map((f) => [f.id, f.style.infra!.kind])).toEqual([['n7258076346', 'chimney']])
     expect(infra.filter((f) => f.style.infra!.kind === 'pool').map((f) => f.id).sort()).toEqual([

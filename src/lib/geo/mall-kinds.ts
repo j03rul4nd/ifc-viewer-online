@@ -74,7 +74,7 @@ export function streetForm(use: string | undefined, m2: number, heightM: number,
 
 export function markStores(features: ReadonlyArray<OsmFeature>, elements: ReadonlyArray<unknown> = []): void {
   const homes = features.filter((f) => f.kind === 'building' && f.ring && f.ring.length >= 3)
-  const old = (f: OsmFeature): boolean => !!(f.style.chinese || f.style.masonry || f.style.lane)
+  const old = (f: OsmFeature): boolean => !!(f.style.chinese || f.style.masonry || f.style.lane || f.style.machiya)
   const at0 = homes[0]?.ring?.[0]
   if (!at0) return
   const asia = signCity(at0.lat, at0.lon), japan = houseCountry(at0.lat, at0.lon) === 'jp'

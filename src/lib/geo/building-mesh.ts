@@ -39,6 +39,7 @@ import { mallBlock } from './mall-block'
 import { shopSigns } from './shop-signs'
 import { streetSide } from './mall-kinds'
 import { sacredBuilding } from './japanese-halls'
+import { machiyaBuilding } from './machiya'
 import { standsOut, streetCut, streetRoof, streetTypology, streetWall, type StreetCut, type StreetSide } from './street-forms'
 import { boxOf, chineseBuilding } from './chinese-forms'
 import { MASONRY_TYPOLOGY, masonryFront } from './masonry-front'
@@ -145,6 +146,8 @@ const ROOF_SHADE_M = 300
 const NEAR_ROOF_M = 800
 /** Out to here a temple has its rails, brackets and rafters. */
 const NEAR_CARVED_M = 260
+/** …and of a street of wooden houses, of which there are hundreds. */
+const NEAR_LATTICE_M = 130
 /** Out to here a store has its doors and roof garden, and a narrow one its signs. */
 const NEAR_STORE_M = 380, NEAR_SIGNS_M = 640
 
@@ -508,6 +511,14 @@ function* buildingsGeometrySteps(
       // Its roofs are tiled per pixel (store-skin-shader).
       const cover = s.cover === 'tile' ? 1 : s.cover === 'copper' ? 2 : 3
       if (detailed && lit) for (let i = 0; i < kit.uv.length; i += 2) if (Number.isNaN(kit.uv[i])) { facA.push(0, 0, 0, 0); facB.push(0, 0, 0, 0); facC.push(0, 0, 0, 0) } else { facA.push(kit.uv[i], kit.uv[i + 1], 1, 1); facB.push(SKIN.roof, 0, cover, 0); facC.push(0, 0, 0, (s.seed % 250) / 8) }
+      if (b.id) ranges.push({ id: b.id, start: rangeStart, end: positions.length / 3 })
+      count++; estimatedCount++
+      return
+    }
+    if (b.style?.machiya && !neutral && detailed) {
+      const kit = machiyaBuilding(b.style.machiya, ring2d.map(local), skirtM, awayM < NEAR_LATTICE_M)
+      pushSoup(kit)
+      if (lit) for (let i = 0; i < kit.uv.length; i += 2) if (Number.isNaN(kit.uv[i])) { facA.push(0, 0, 0, 0); facB.push(0, 0, 0, 0); facC.push(0, 0, 0, 0) } else { facA.push(kit.uv[i], kit.uv[i + 1], 1, 1); facB.push(SKIN.roof, 0, 1, 0); facC.push(0, 0, 0, (b.style.machiya.seed % 250) / 8) }
       if (b.id) ranges.push({ id: b.id, start: rangeStart, end: positions.length / 3 })
       count++; estimatedCount++
       return

@@ -42,7 +42,7 @@ describe('a line with gaps', () => {
   })
   it('opens a closed fence at its first point on both sides', () => {
     const runs = cutGaps([{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 0 }], [{ x: 0, y: 0, wideM: 2 }])
-    expect(runs).toHaveLength(1); expect(runs[0][0].x).toBeCloseTo(1); expect(Math.hypot(runs[0].at(-1)!.x, runs[0].at(-1)!.y)).toBeCloseTo(1)
+    expect(runs).toHaveLength(1); expect(runs[0][0].x).toBeCloseTo(1); expect(Math.hypot(...runs[0].slice(-1).map((p) => [p.x, p.y])[0])).toBeCloseTo(1)
   })
   it('is left whole by a gate that is somewhere else', () => { expect(cutGaps(line, [{ x: 4, y: 8, wideM: 2 }])).toHaveLength(1) })
 })

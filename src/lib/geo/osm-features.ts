@@ -58,6 +58,8 @@ import { markBuildingKinds } from './building-kinds'
 import { markStores, type StoreStyle } from './mall-kinds'
 import type { StreetStyle } from './street-forms'
 import { markSacred } from './japanese-precincts'
+import { markTown } from './japanese-town'
+import type { MachiyaStyle } from './machiya'
 import type { SacredStyle } from './japanese-halls'
 import { markChinese } from './chinese-kinds'
 import type { ChineseForm } from './chinese-forms'
@@ -364,6 +366,8 @@ export interface FeatureStyle {
   store?: StoreStyle
   /** A building of a shrine or a temple in Japan, or a gateway or lantern of one: see japanese-halls. */
   sacred?: SacredStyle
+  /** A wooden town house of an old Japanese city (japanese-town, machiya). */
+  machiya?: MachiyaStyle
   /** `building:levels:underground`, counted. Their depth is not. */
   undergroundLevels?: number
   /** Outlines of the car parks on its roof. */
@@ -2670,6 +2674,7 @@ export function parseOsmFeatures(
     floor: { ...resolveFeatureStyle('road', { highway: 'pedestrian', area: 'yes', surface: 'paving_stones' }), tone: TEMPLE_FLOOR_TONE },
   })
   markChineseFabric(standing, elements)
+  markTown(standing, elements)
   stampDerived(temples, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
   standing.push(...temples)
   // After the two above: a temple hall, a stone office or a lane row is no store.
@@ -2990,6 +2995,9 @@ function treeHeight(tags: Record<string, string> | undefined): BuildingHeight {
 
 // ── Query ──────────────────────────────────────────────────────────────────────
 
+/** Buildings this near the middle of the box are asked for first, metres. */
+const NEAR_BUILDINGS_M = 400
+
 /**
  * One Overpass query covering every layer.
  *
@@ -3008,6 +3016,8 @@ export function buildFeaturesQuery(
   const wholeBox = `${bbox.south.toFixed(6)},${bbox.west.toFixed(6)},${bbox.north.toFixed(6)},${bbox.east.toFixed(6)}`
   const b = polygon ? `poly:"${polygon}"` : wholeBox
   const area = (sel: string): string => `way${sel}(${b});relation${sel}(${b});`
+
+  const middle = `around:${NEAR_BUILDINGS_M},${((bbox.south + bbox.north) / 2).toFixed(6)},${((bbox.west + bbox.east) / 2).toFixed(6)}`
 
   // Each GROUP gets its own result set and its own `out`, so each one gets its
   // own share of the budget.
@@ -3038,11 +3048,16 @@ export function buildFeaturesQuery(
     // `bridge=yes` highway is a highway and already arrives in the group above,
     // which is why this share could be cut to pay for the waterfront.
     [area('["man_made"="bridge"]'), Math.round(maxElements * 0.02)],
+    // What stands round the middle, before the rest of the box and whole: a list is cut by id,
+    // so in a dense centre it left empty plots in the very street one looks at. 2,350 of them
+    // within these metres in the middle of Kyoto, whose box holds 9,200.
+    ...(polygon ? [] : [[`way["building"](${middle});`, Math.round(maxElements * 0.42)] as [string, number]]),
     [
-      area('["building"]')
+      (polygon ? area('["building"]') : `(way["building"](${b}); - way["building"](${middle}););relation["building"](${b});`)
       + area('["man_made"~"^(arch|column|obelisk|chimney|campanile|lighthouse|water_tower|tower|storage_tank|silo|gasometer)$"]')
       + area('["historic"="monument"]'),
-      Math.round(maxElements * 0.45),
+      // As dense a town is still drawn whole as with one list of 0.45 for all of it.
+      Math.round(maxElements * (polygon ? 0.45 : 0.33)),
     ],
     // Ground cover: few polygons, huge area. A tight cap costs nothing visible.
     [

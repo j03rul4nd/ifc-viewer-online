@@ -28,7 +28,7 @@ describe('a road through a mountain', () => {
   })
   it('is one line though it is mapped in pieces', () => {
     const z = solve([way('ground', row(-200, 0), 0), way('tunnel', row(0, 800), 20), way('tunnel', row(800, 2000), 100), way('ground', row(2000, 2200), 220)])
-    expect(Math.max(...z[1], ...z[2])).toBeLessThan(101); expect(z[1].at(-1)).toBeCloseTo(z[2][0], 1)
+    expect(Math.max(...z[1], ...z[2])).toBeLessThan(101); expect(z[1][z[1].length - 1]).toBeCloseTo(z[2][0], 1)
   })
   it('still dives under a square', () => {
     const flat = (x: number): number => 100 + 0 * x, z = solveSunkWays([way('ground', row(-200, 0), 0, flat), way('tunnel', row(0, 400), 20, flat), way('ground', row(400, 600), 60, flat)], () => 100).elevationM[1]
@@ -43,7 +43,7 @@ const frame = { mToN: 1, detailed: true, z: (e: number) => e, roadZ: (e: number)
 
 describe('the mouth of a vault', () => {
   it('is an arch from foot to foot, and a wider one round it', () => {
-    const l = vaultLine(5, 6.6); expect(l[0]).toEqual([5, 0]); expect(l.at(-1)).toEqual([-5, 0]); expect(Math.max(...l.map((p) => p[1]))).toBeCloseTo(6.6)
+    const l = vaultLine(5, 6.6); expect(l[0]).toEqual([5, 0]); expect(l[l.length - 1]).toEqual([-5, 0]); expect(Math.max(...l.map((p) => p[1]))).toBeCloseTo(6.6)
     const o = around(l, 0.5); expect(o[0][0]).toBeCloseTo(5.5); expect(Math.max(...o.map((p) => p[1]))).toBeCloseTo(7.1, 1)
   })
   it('is built of finite numbers whatever its front, and nothing closes the way in', () => {

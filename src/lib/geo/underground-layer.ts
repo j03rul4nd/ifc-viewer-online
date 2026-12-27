@@ -34,7 +34,7 @@ import { solveStationLevels, stationLevelSteps, stationPartsOf, type StationMode
 import { levelTone, stationXraySteps, type DepthTag } from './station-xray'
 import { runToEnd, type Steps } from './steps'
 import { runSliced, type SliceOptions } from './render-scheduler'
-import type { SolvedProfile } from './vertical-network'
+import { sampleProfile, type SolvedProfile } from './vertical-network'
 import { VAULT_COVER_M, VAULT_FROM_M, vaultCrownM } from './earthworks'
 import { vaultLine } from './tunnel-portal'
 
@@ -344,7 +344,8 @@ function* undergroundSteps(features: ReadonlyArray<OsmFeature>, opts: Undergroun
     }
     // Metres under the ground at each point: as the streets were solved, or the usual of its kind.
     const solved = w.system === 'road' || w.system === 'rail' ? opts.vertical?.get(w.id) : undefined
-    const level = solved?.structure === 'tunnel' ? pts.map((p) => { const s = solved.sample(p.nx, p.ny); return s.groundM - s.elevationM }) : null
+    const sampler = solved?.structure === 'tunnel' ? sampleProfile(solved) : null
+    const level = sampler ? pts.map((p) => { const s = sampler.sample(p.nx, p.ny); return s.groundM - s.elevationM }) : null
     const depth = level?.every(Number.isFinite) ? level : depthProfile(w, stations, portals)
     const total = stations[stations.length - 1], deepest = Math.max(...depth), vault = level && total >= VAULT_FROM_M && deepest >= VAULT_COVER_M + 6
     const half = (w.widthM / 2) * mToN
