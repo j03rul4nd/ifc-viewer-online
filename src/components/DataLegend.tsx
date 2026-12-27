@@ -142,8 +142,8 @@ export default function DataLegend({ viewerApiRef }: { viewerApiRef: React.RefOb
   // (bottom-right), the floating tool rail (top-right), the breadcrumb (top-left),
   // and on the map its scale readout (bottom-left).
   const POS: Record<typeof extras.corner, string> = {
-    bl: mapReadout ? 'left-4 bottom-[76px] sm:bottom-12' : 'left-4 bottom-[76px] sm:bottom-4',
-    br: 'bottom-[132px] sm:bottom-[64px]',
+    bl: mapReadout ? 'left-4 bottom-[max(76px,var(--corner-tools))] sm:bottom-[max(48px,var(--corner-tools))]' : 'left-4 bottom-[76px] sm:bottom-4',
+    br: 'bottom-[132px] sm:bottom-[calc(64px+var(--corner-credit))]',
     tl: 'left-4 top-14',
     tr: 'right-16 top-3',
   }

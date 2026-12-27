@@ -81,8 +81,9 @@ export default function MovingTrains() {
   return (
     <div
       data-trains={!sim && status?.old ? 'recorded' : mode}
+      data-map-status=""
       role="status"
-      className="absolute z-20 left-1/2 -translate-x-1/2 top-3 max-w-[min(440px,calc(100%-24px))] pointer-events-none px-3 py-1.5 rounded-[9px] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border-strong)] shadow-lg text-center"
+      className="absolute z-20 left-1/2 -translate-x-1/2 top-[var(--top-status)] w-max max-w-[min(440px,calc(100%-24px))] pointer-events-none px-3 py-1.5 rounded-[9px] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border-strong)] shadow-lg text-center"
     >
       <div className="text-[12.5px] font-semibold text-[var(--text)] leading-snug">{sim ? t('trains.chipSimulated') : status?.old ? t('trains.chipRecorded', { time: tokyoTime(status.answerAt) }) : t('trains.chipLive')}</div>
       <div className="text-[10.5px] text-[var(--text-dim)] leading-snug">

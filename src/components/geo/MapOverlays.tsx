@@ -175,7 +175,7 @@ function MapStatusBar() {
   return (
     <div
       ref={anchor}
-      className="absolute bottom-2 left-2 z-20 flex items-center gap-2 px-2 py-1 rounded-[6px] text-[10px] leading-none tabular-nums text-[var(--text-dim)] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border)]"
+      className="absolute bottom-[var(--corner-scale)] left-2 z-20 flex items-center gap-2 px-2 py-1 rounded-[6px] text-[10px] leading-none tabular-nums text-[var(--text-dim)] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border)]"
       data-testid="geo-status-bar"
     >
       {bar && (

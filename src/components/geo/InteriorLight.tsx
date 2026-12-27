@@ -24,7 +24,7 @@ export default function InteriorLight() {
   const [open, setOpen] = useState(false)
   const id = useId()
   return (
-    <div className="absolute bottom-10 left-2 z-20 flex flex-col-reverse items-start gap-1.5" data-testid="interior-light">
+    <div className="absolute bottom-[var(--corner-tools)] left-2 z-20 flex flex-col-reverse items-start gap-1.5" data-testid="interior-light">
       <button
         type="button"
         aria-expanded={open}

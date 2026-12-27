@@ -80,6 +80,17 @@
   --under-mark: #f2c53d;
   --under-exit: #1d6b4a;
 
+  /* The bottom-left corner of the view, one step per tenant, measured from the bottom:
+     the map's scale, the floating loading chip, the map's own buttons. */
+  --corner-scale: 8px;
+  --corner-chip: calc(var(--mobile-nav-h) + var(--mobile-nav-margin) + 8px);
+  --corner-tools: 40px;
+  /* Top centre: what is simulated or live (lifts, trains), then the clock of the sun. */
+  --top-status: 12px;
+  --top-clock: 56px;
+  /* What the map's credit takes from the bottom-right corner. */
+  --corner-credit: 0px;
+
   /* Legacy aliases — keep, so nothing else has to change. */
   --bg: var(--bg-app);
   --surface: var(--bg-surface);
@@ -125,6 +136,23 @@
 
   --viewport-chrome-h: 48px;
   --viewport-chrome-clearance: calc(var(--viewport-chrome-h) + 20px);
+}
+
+:root:has([data-map-status]) { --top-clock: 66px; }
+@media (max-width: 767px) {
+  /* Below the phone's top bar, or below the seal of the guest's view: "simulated" must be read. */
+  :root { --top-status: calc(var(--mobile-top-ui) + 4px); --top-clock: calc(var(--mobile-top-ui) + 4px); }
+  :root[data-capture-pill] { --top-status: 90px; --top-clock: 90px; }
+  :root:has([data-map-status]) { --top-clock: calc(var(--mobile-top-ui) + 56px); }
+  :root[data-capture-pill]:has([data-map-status]) { --top-clock: 142px; }
+}
+:root[data-map-credit] { --corner-credit: 18px; }
+/* A guest's view has its capture pill there (ClientPresentationLayout): the rest stands
+   over it. Phone: the pill is 64 to 114 px up, and the scale fits below it. */
+:root[data-capture-pill] { --corner-chip: 122px; --corner-tools: 158px; }
+@media (min-width: 640px) {
+  :root[data-capture-pill] { --corner-chip: 62px; --corner-tools: 98px; }
+  :root[data-capture-pill="map"] { --corner-scale: 62px; --corner-chip: 90px; --corner-tools: 126px; }
 }
 
 /* ── Mobile floating pill nav glass ────────────────────────────────────────── */

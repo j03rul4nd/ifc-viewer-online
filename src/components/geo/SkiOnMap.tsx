@@ -100,7 +100,8 @@ export default function SkiOnMap({ viewerApiRef }: { viewerApiRef: React.RefObje
   return (
     <div
       data-ski-states={mode}
-      className="absolute z-20 left-1/2 -translate-x-1/2 top-3 max-w-[min(440px,calc(100%-24px))] pointer-events-none px-3 py-1.5 rounded-[9px] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border-strong)] shadow-lg text-center"
+      data-map-status=""
+      className="absolute z-20 left-1/2 -translate-x-1/2 top-[var(--top-status)] w-max max-w-[min(440px,calc(100%-24px))] pointer-events-none px-3 py-1.5 rounded-[9px] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border-strong)] shadow-lg text-center"
     >
       <div role="status" className="text-[12.5px] font-semibold text-[var(--text)] leading-snug">{mode === 'simulated' ? t('ski.states.chip') : t('ski.states.chipLive', { name })}</div>
       {note && (
