@@ -989,6 +989,12 @@
         "scheduled": "Opens later",
         "unknown": "Unknown"
       }
+    },
+    "snow": {
+      "chip": "Snow depth: measured",
+      "range": "{{range}} cm at {{n}} points · {{when}}",
+      "drawn": "White ground: drawn from {{n}} points",
+      "old": "No recent measurement · last {{when}}"
     }
   },
   "object": {

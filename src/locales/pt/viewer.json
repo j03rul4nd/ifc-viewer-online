@@ -515,6 +515,11 @@
           "text": "Sem isto, os problemas demoram horas a ser descobertos e custam trabalho perdido e deslocações. Com isto: 10 segundos e a sala exata. Cerca de 12 000 € por ano por escritório. Funciona no navegador sobre as plantas dos seus edifícios, sem instalar nada."
         }
       }
+    },
+    "measured": {
+      "now": "{{value}} · medido em {{when}}",
+      "old": "Sem medição recente · última: {{when}}",
+      "none": "Sem medição recente"
     }
   },
   "overlayHud": {

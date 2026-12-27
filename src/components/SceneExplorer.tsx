@@ -35,6 +35,7 @@ import { buildCatalog, buildGuidIndex, resolveLocs } from '../lib/twin/devices'
 import { flattenProperties } from '../lib/twin/flatten-props'
 import { bindingItems, modelItems } from '../lib/scene-explore/explore-items'
 import { localizeBindings } from '../lib/twin/localize'
+import { measuredWords } from '../lib/twin/label-text'
 import { isTopPose, orbitPose, topPose, zoomPose, type Pose } from '../lib/scene-explore/camera-moves'
 import { currentPose, focusBox, focusElements, stepCamera } from '../lib/scene-explore/focus'
 import { TwinLiveSection } from './TwinLiveSection'
@@ -249,7 +250,7 @@ function ExploreMenu({ viewerApiRef }: { viewerApiRef: React.MutableRefObject<Vi
   const now = timeAt ?? Date.now()
   // Names in the reader's language: a scene's bindings and rules may carry `names`.
   const lang = i18n.language || 'en'
-  const live = useMemo(() => bindingItems(localizeBindings(bindings, lang), readings, now), [bindings, lang, readings, now])
+  const live = useMemo(() => bindingItems(localizeBindings(bindings, lang), readings, now, measuredWords(t, lang)), [bindings, lang, readings, now, t])
   const modelRows = useMemo(() => modelItems(models), [models])
   if (live.length === 0 && modelRows.length < 2) return null
 
@@ -273,7 +274,7 @@ function ExploreMenu({ viewerApiRef }: { viewerApiRef: React.MutableRefObject<Vi
     const h = { x: b.size.x / 2, y: b.size.y / 2, z: b.size.z / 2 }
     focusBox(v, { min: { x: b.center.x - h.x, y: b.center.y - h.y, z: b.center.z - h.z }, max: { x: b.center.x + h.x, y: b.center.y + h.y, z: b.center.z + h.z } })
   }
-  const liveCount = live.filter((r) => r.state === 'live').length
+  const liveCount = live.filter((r) => r.state === 'live' && !r.measured).length
 
   return (
     <div ref={menuRef} className="relative pointer-events-auto">
@@ -300,10 +301,10 @@ function ExploreMenu({ viewerApiRef }: { viewerApiRef: React.MutableRefObject<Vi
                   <span className="flex-1 min-w-0">
                     <span className="block text-[12px] truncate">{r.name}</span>
                     <span className="block text-[10.5px] text-[var(--text-faint)] truncate">
-                      {r.state === 'live' ? (r.ruleName ?? t('explorer.state.live')) : t(`explorer.state.${r.state}`)}
+                      {r.measured && r.value !== null ? r.value : r.state === 'live' ? (r.ruleName ?? t('explorer.state.live')) : t(`explorer.state.${r.state}`)}
                     </span>
                   </span>
-                  {r.value !== null && <span className="shrink-0 font-mono tabular-nums text-[12px]">{r.value}</span>}
+                  {r.value !== null && !r.measured && <span className="shrink-0 font-mono tabular-nums text-[12px]">{r.value}</span>}
                 </button>
               ))}
             </>

@@ -6,9 +6,11 @@
 // selects and frames the elements.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useTwinDeviceStore, selectShownReadings } from '../stores/twinDeviceStore'
 import { useValidationStore } from '../stores/validationStore'
-import { bindingState, deviceKey, metricOf, resolveLocs, type Binding, type Reading } from '../lib/twin/devices'
+import { bindingState, deviceKey, resolveLocs, type Binding, type Reading } from '../lib/twin/devices'
+import { labelText, measuredWords, type MeasuredWords } from '../lib/twin/label-text'
 import { twinElements } from '../lib/twin/element-index'
 import type { ViewerAPI } from '../lib/viewer'
 import { useIsMobile } from '../hooks/useIsMobile'
@@ -17,18 +19,19 @@ import { focusElements } from '../lib/scene-explore/focus'
 
 interface Anchor { bindingId: string; modelId: string; firstId: number; ids: number[]; point: { x: number; y: number; z: number } }
 
-const fmt = (v: unknown): string => (typeof v === 'number' ? (Math.abs(v) >= 100 ? v.toFixed(0) : String(Math.round(v * 10) / 10)) : String(v ?? '—'))
-
 /** Text and dot colour of a label — one definition for the screen and for captures. */
-function labelLook(b: Binding, reading: Reading | undefined, now: number): { text: string; color: string | null } {
+function labelLook(b: Binding, reading: Reading | undefined, now: number, words: MeasuredWords): { text: string; color: string | null } {
   const st = bindingState(b, reading, now)
   return {
-    text: reading && b.label ? fmt(metricOf(reading, b.label.field)) : '—',
+    text: labelText(b, reading, now, words),
     color: st.kind === 'rule' ? st.rule.effect.color : b.staleColor,
   }
 }
 
 export function TwinLabels({ viewerApiRef }: { viewerApiRef: React.MutableRefObject<ViewerAPI | null> }) {
+  const { t, i18n } = useTranslation('viewer')
+  const words = measuredWords(t, i18n.language || 'en'), wordsRef = useRef(words)
+  wordsRef.current = words
   const active = useTwinDeviceStore((s) => s.active)
   const bindings = useTwinDeviceStore((s) => s.bindings)
   const readings = useTwinDeviceStore(selectShownReadings)
@@ -112,7 +115,7 @@ export function TwinLabels({ viewerApiRef }: { viewerApiRef: React.MutableRefObj
         const b = byBinding.get(a.bindingId)
         if (!b?.label) return
         const reading = shown.get(deviceKey(b.sourceId, b.deviceId))
-        candidates.push({ x: pts[i].x, y: pts[i].y, visible: pts[i].visible, ...labelLook(b, reading, at) })
+        candidates.push({ x: pts[i].x, y: pts[i].y, visible: pts[i].visible, ...labelLook(b, reading, at, wordsRef.current) })
       })
       // Same decluttering as on screen: a capture shows the labels that were readable.
       const keep = declutter(candidates, 2, k)
@@ -135,7 +138,7 @@ export function TwinLabels({ viewerApiRef }: { viewerApiRef: React.MutableRefObj
       {anchors.map((a) => {
         const b = byId.get(a.bindingId)
         if (!b?.label) return null
-        const look = labelLook(b, readings.get(deviceKey(b.sourceId, b.deviceId)), now)
+        const look = labelLook(b, readings.get(deviceKey(b.sourceId, b.deviceId)), now, words)
         return (
           <div key={a.bindingId} ref={(el) => { if (el) refs.current.set(a.bindingId, el); else refs.current.delete(a.bindingId) }}
             className="absolute left-0 top-0 will-change-transform" data-testid="twin-label">

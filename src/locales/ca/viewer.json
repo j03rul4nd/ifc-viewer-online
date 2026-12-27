@@ -515,6 +515,11 @@
           "text": "Sense això, els problemes triguen hores a descobrir-se i costen feina perduda i desplaçaments. Amb això: 10 segons i la sala exacta. Uns 12.000 € l'any per oficina. Funciona al navegador sobre els plànols dels teus edificis, sense instal·lar res."
         }
       }
+    },
+    "measured": {
+      "now": "{{value}} · mesurat el {{when}}",
+      "old": "Sense mesura recent · última: {{when}}",
+      "none": "Sense mesura recent"
     }
   },
   "overlayHud": {

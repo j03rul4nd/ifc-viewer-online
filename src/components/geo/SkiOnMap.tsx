@@ -16,6 +16,8 @@ import { useSkiStateStore } from '../../stores/skiStateStore'
 import { parseReadings } from '../../lib/twin/devices'
 import { STALE_MS, countStates, dayMinute, sameStates, setSimulatedSkiArea, simulateSkiDayHere, statesOf, type SkiStates } from '../../lib/ski/ski-states'
 import { SIM_SKI_DAY, SKI_LIFTS_SOURCE, SKI_RUNS_SOURCE, answerOf, skiModeOf } from '../../lib/ski/ski-source'
+import SnowNote from './SnowNote'
+import { SNOW_SOURCE_ID } from '../../lib/ski/measured-snow'
 import { useGeoCtl } from './useGeoController'
 import { useRootHeight } from '../../hooks/useRootHeight'
 
@@ -27,6 +29,7 @@ export default function SkiOnMap({ viewerApiRef }: { viewerApiRef: React.RefObje
   const { getGeo } = useGeoCtl()
   const models = useSceneStore((s) => s.models)
   const mode = useTwinDeviceStore((s) => skiModeOf(s.sources))
+  const snow = useTwinDeviceStore((s) => s.sources.some((x) => x.id === SNOW_SOURCE_ID && x.enabled))
   const name = useTwinDeviceStore((s) => s.sources.find((x) => x.id === SKI_LIFTS_SOURCE)?.name ?? '')
   const [note, setNote] = useState<{ time: string; open: number; all: number; wind: number } | null>(null)
   const lang = useRef(i18n.language)
@@ -98,13 +101,14 @@ export default function SkiOnMap({ viewerApiRef }: { viewerApiRef: React.RefObje
     }
   }, [mode, getGeo])
 
-  if (mode === 'off') return null
+  if (mode === 'off' && !snow) return null
   return (
-    <div
+    // What is simulated and what is measured never share a box.
+    <div ref={statusRef} className="absolute z-20 left-1/2 -translate-x-1/2 top-[var(--top-status)] w-max max-w-[min(620px,calc(100%-24px))] flex flex-wrap items-stretch justify-center gap-1.5 pointer-events-none">
+    {mode !== 'off' && <div
       data-ski-states={mode}
       data-map-status=""
-      ref={statusRef}
-      className="absolute z-20 left-1/2 -translate-x-1/2 top-[var(--top-status)] w-max max-w-[min(440px,calc(100%-24px))] pointer-events-none px-3 py-1.5 rounded-[9px] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border-strong)] shadow-lg text-center"
+      className="px-3 py-1.5 rounded-[9px] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border-strong)] shadow-lg text-center"
     >
       <div role="status" className="text-[12.5px] font-semibold text-[var(--text)] leading-snug">{mode === 'simulated' ? t('ski.states.chip') : t('ski.states.chipLive', { name })}</div>
       {note && (
@@ -112,6 +116,8 @@ export default function SkiOnMap({ viewerApiRef }: { viewerApiRef: React.RefObje
           {note.time ? t('ski.states.clock', note) : t('ski.states.none')}{note.wind > 0 && ` · ${t('ski.states.wind', { n: note.wind })}`}
         </div>
       )}
+    </div>}
+    <SnowNote drawn={0} />
     </div>
   )
 }

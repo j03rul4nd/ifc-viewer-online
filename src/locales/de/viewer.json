@@ -515,6 +515,11 @@
           "text": "Ohne das werden Probleme erst nach Stunden entdeckt und kosten verlorene Arbeit und Einsätze. Mit dem: 10 Sekunden und der genaue Raum. Rund 12.000 € pro Jahr und Büro. Läuft im Browser auf den Plänen Ihrer Gebäude, ohne Installation."
         }
       }
+    },
+    "measured": {
+      "now": "{{value}} · gemessen {{when}}",
+      "old": "Keine aktuelle Messung · letzte: {{when}}",
+      "none": "Keine aktuelle Messung"
     }
   },
   "overlayHud": {
