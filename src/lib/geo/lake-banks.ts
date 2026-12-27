@@ -153,7 +153,7 @@ export function buildStreamBeds(features: ReadonlyArray<OsmFeature>, opts: Layer
   const add = (mesh: THREE.InstancedMesh | null, shadow: boolean): void => { if (mesh) { mesh.renderOrder = 5; mesh.castShadow = shadow; mesh.receiveShadow = true; group.add(mesh) } }
   add(instanced('stream-stones', shape, thinned(stones, MAX_BED_STONES).map((r) => {
     const t = 0.72 + 0.5 * variate(`${r.x}`, 6)
-    return { x: r.x, y: r.y, z: at.groundZ(r.x, r.y) + r.size * 0.3 + 0.05, yaw: r.turn, sx: r.size, sz: r.size, tone: [0.40 * t, 0.365 * t, 0.305 * t] }
+    return { x: r.x, y: r.y, z: at.groundZ(r.x, r.y) + r.size * 0.3 + 0.12, yaw: r.turn, sx: r.size, sz: r.size, tone: [0.52 * t, 0.475 * t, 0.40 * t] }
   }), overWater(new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0, flatShading: true }))), false)
   add(instanced('stream-cane', caneShape(), thinned(cane, MAX_REEDS).map((r) => {
     const t = 0.85 + 0.35 * variate(`${r.x}`, 6)

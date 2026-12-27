@@ -153,7 +153,7 @@ export function bedDressing(line: ReadonlyArray<P>, widthM: number, key: string)
     if (v(1) < 0.62) {
       // More of them against the banks, where the water leaves them; one in a dozen is a boulder.
       const u = (v(2) < 0.5 ? -1 : 1) * Math.sqrt(v(3)) * 1.05 * half[i]
-      stones.push({ x: b.x + nx * u, y: b.y + ny * u, size: v(4) < 0.08 ? 0.45 + 0.35 * v(5) : 0.12 + 0.24 * v(5), turn: v(6) * 6.28 })
+      stones.push({ x: b.x + nx * u, y: b.y + ny * u, size: v(4) < 0.08 ? 0.5 + 0.4 * v(5) : 0.17 + 0.28 * v(5), turn: v(6) * 6.28 })
     }
     const patch = 0.5 + 0.30 * Math.sin(b.x * 0.09 + b.y * 0.13) + 0.20 * Math.sin(b.x * 0.23 - b.y * 0.17 + 1.7)
     if (patch < 0.46) for (const q of [-1, 1]) if (v(7 + q) < 0.75) {
