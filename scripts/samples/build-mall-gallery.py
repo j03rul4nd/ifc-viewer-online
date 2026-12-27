@@ -266,7 +266,7 @@ for i, (a, _, b, _) in enumerate(VOIDS):
     put('IfcRailing', 'Glass balustrade', k, 1, ptype='BALUSTRADE')
 
 # ── Up and down ───────────────────────────────────────────────────────────────
-esc, X = S.escalator(UP); m.shared('escalator', lambda: esc)
+esc, X = K.steady(lambda: S.escalator(UP)); m.shared('escalator', lambda: esc)
 for i, y in enumerate((-1.75, .15)): put('IfcTransportElement', 'Escalator', 'escalator', 1, V0 - .35, y, 0, ptype='ESCALATOR', desc='Up' if i else 'Down', props={'Rise_m': UP, 'Angle_deg': 30, 'StepWidth_m': 1.0, 'Speed_m_s': .5})
 LX, LY = BRIDGE[1] + 1.32, 0.0                       # the lift opens onto the bridge
 k = Kit(); w, H = 1.15, TOP - 1.2

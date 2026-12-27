@@ -100,6 +100,25 @@ CLOTH = ('c-navy', 'c-ecru', 'c-rust', 'c-olive', 'c-white', 'c-black', 'c-teal'
 PACK = ('c-red', 'c-yellow', 'c-green', 'c-orange', 'c-sky', 'c-white', 'c-navy', 'kraft', 'c-teal', 'c-ecru')
 
 
+def steady(build):
+    """Run a builder whose bars turn over in an upright plane, such as a handrail round its end: the bar keeps one side to the front instead of twisting where it stands on end."""
+    plain = Kit.tube
+
+    def tube(k, mat, path, r, n=8, flat=1.0, caps=True):
+        if len({round(p[1], 6) for p in path}) > 1 or len(path) < 3: return plain(k, mat, path, r, n, flat, caps)
+        m, rings = k[mat], []
+        for i, p in enumerate(path):
+            a, b = path[max(0, i - 1)], path[min(len(path) - 1, i + 1)]; dx, dz = b[0] - a[0], b[2] - a[2]; L = math.hypot(dx, dz) or 1; u = (-dz / L, dx / L); off = math.pi / n
+            rings.append([(p[0] + r * flat * math.sin(off + 2 * math.pi * j / n) * u[0], p[1] - r * math.cos(off + 2 * math.pi * j / n), p[2] + r * flat * math.sin(off + 2 * math.pi * j / n) * u[1]) for j in range(n)])
+        for A, B in zip(rings, rings[1:]):
+            for j in range(n): m.face(A[j], B[j], B[(j + 1) % n], A[(j + 1) % n])
+        if caps: m.face(*rings[0]); m.face(*rings[-1][::-1])
+        return k
+    Kit.tube = tube
+    try: return build()
+    finally: Kit.tube = plain
+
+
 # ── Shapes in general ─────────────────────────────────────────────────────────
 def wall_x(k, mat, x0, x1, y0, y1, z0, z1, holes=()):
     """A wall along x with openings (from, to, sill, head)."""
