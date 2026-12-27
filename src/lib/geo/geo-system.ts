@@ -1505,7 +1505,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function* measureGrounds(groundAt: (x: number, z: number) => number): Steps<typeof modelGrounds> {
     const out: typeof modelGrounds = []
     for (const { id, parts } of modelParts) {
-      const ground = yield* modelGroundSteps(parts, groundAt, geoRoot?.position.y ?? 0)
+      const ground = yield* modelGroundSteps(parts, groundAt, geoRoot?.position.y ?? 0, ['road', 'tunnel'].includes(facilityKinds[id] ?? facilityKind))
       if (ground) out.push({ id, ground })
     }
     return out
@@ -5576,7 +5576,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (subsurfaceMode === 'under') return
     const b = ctx.getActiveModelBounds()
     const footprints = ctx.getModelFootprints?.() ?? (ctx.getActiveModelFootprint?.() ? [ctx.getActiveModelFootprint!()!] : null)
-    const burial = b ? assessBurial(b, (x, z) => api.groundHeightAt(x, z)) : null
+    // A road that goes into its own tunnel, or lies on the ground, is seen where it is: it needs no line over it.
+    const plain = modelGrounds.length > 0 && modelGrounds.every(({ ground: g }) => g.rings.some((r) => (r.by === 'ramp' || r.by === 'floor') && r.areaM2 > 200))
+    const burial = b && !(plain && subsurfaceMode === 'surface') ? assessBurial(b, (x, z) => api.groundHeightAt(x, z)) : null
     if (b && burial?.buried) {
       const rings = footprints && footprints.length > 0 ? footprints : [[
         { x: b.center.x - b.size.x / 2, z: b.center.z - b.size.z / 2 },
@@ -6342,10 +6344,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const works = infraGround(features, measured, anchorLat, placement?.lon ?? 0, step)
     // The earth over the first metres of a tunnel into a hill.
     const vaults = tunnelGround(features, filled, anchorLat, placement?.lon ?? 0, step)
-    const next = !shore && !streets && !sunkRoads?.fill && !moat && !sides && !works && !held && !vaults ? null : (nx: number, ny: number, h: number): number => {
+    // And over the tube of a model, where the relief has none.
+    const hills = modelHills(t.anchorElevation)
+    const next = !shore && !streets && !sunkRoads?.fill && !moat && !sides && !works && !held && !vaults && !hills ? null : (nx: number, ny: number, h: number): number => {
       const bare = raised(nx, ny, h)
       // The streets last: a wall never tilts the asphalt at its foot.
-      const propped = held ? held(nx, ny, bare) : bare, whole = vaults ? vaults(nx, ny, propped) : propped
+      const propped = held ? held(nx, ny, bare) : bare, vaulted = vaults ? vaults(nx, ny, propped) : propped, whole = hills ? hills(nx, ny, vaulted) : vaulted
       const graded = streets ? streets(nx, ny, whole) : whole
       const shored = shore ? shore(nx, ny, graded) : graded
       return works ? works(nx, ny, shored) : shored
@@ -6356,6 +6360,23 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     else t.setGroundOverride(next)
     correctedPatch = next ? t : null
     return sunkRoads
+  }
+
+  /** The ground with the earth over the tubes of the models on it (model-ground, overBore). */
+  function modelHills(anchorElevationM: number): ((nx: number, ny: number, h: number) => number) | null {
+    const mine = suppressContext ? modelGrounds.flatMap(({ ground }) => ground.hillAt ?? []) : []
+    if (mine.length === 0 || !geoRoot || !placement) return null
+    geoRoot.updateMatrixWorld(true)
+    const root = geoRoot, v = new THREE.Vector3(), k = metresToNormalized(placement.lat) * terrainExaggeration, at = (nx: number, ny: number, z: number): THREE.Vector3 => root.localToWorld(v.set(nx, ny, z))
+    const y0 = at(0, 0, 0).y, perM = at(0, 0, k).y - y0
+    /** More than this is no earth laid on a tube, metres. */
+    const mostM = 9.5
+    return (nx, ny, h) => {
+      const { x, z } = at(nx, ny, 0)
+      let up = h
+      for (const f of mine) { const y = f(x, z); if (y !== null) up = Math.max(up, Math.min(h + mostM, (y - y0) / perM + anchorElevationM)) }
+      return up
+    }
   }
 
   /** Land beside the mapped water that the elevation has under its own (bank-mend). */

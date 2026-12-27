@@ -180,14 +180,14 @@ function edges(
     if (!inside({ x: m.x + n.x * 0.05, y: m.y + n.y * 0.05 })) n = { x: -n.x, y: -n.y }
     const ya = tops[i], yb = tops[(i + 1) % pts.length], street = (ya + yb) / 2 - PAVING_M
     const own = g.surfaceAt(m.x + n.x * 0.3, m.y + n.y * 0.3)
-    // A road that goes on into its own tunnel: the headwall or the back of the lining is a step farther off than a stair's wall.
-    let beside = g.surfaceAt(m.x - n.x * 0.35, m.y - n.y * 0.35)
-    if (road && own !== null) for (let q = 0.8; q < 2.6 && (beside === null || beside < own + 1); q += 0.45) { const y = g.surfaceAt(m.x - n.x * q, m.y - n.y * q); if (y !== null && y > own + 1) beside = y }
+    let beside = g.surfaceAt(m.x - n.x * 0.35, m.y - n.y * 0.35), closed = false
+    // Of a road the model draws the sides itself: a wall, or the front of its tunnel, a step farther off than a stair's.
+    if (road && own !== null) for (let q = 0.15; q < 2.7; q += 0.4) { const y = g.surfaceAt(m.x - n.x * q, m.y - n.y * q); if (y !== null && y > own + 1 && (!closed || y > beside!)) { beside = y; closed = true } }
     const solid = (off: number): boolean => g.solidAt(m.x + n.x * off, m.y + n.y * off)
     const held = solid(0.12) || solid(0.3) || solid(-0.1) || solid(-0.25)
     // Down to what the model has beside the opening, its roof as a rule. Only where it has nothing is
     // there earth to hold, all the way down: a wall there anywhere else hangs across the hall.
-    const deep = beside !== null ? Math.max(beside - 0.05, street - 1.5) : held ? street - 0.3 : own !== null ? own - 0.25 : g.minY
+    const deep = closed ? beside! - 0.05 : beside !== null ? Math.max(beside - 0.05, street - 1.5) : held ? street - 0.3 : own !== null ? own - 0.25 : g.minY
     const foot = Math.min(street - 0.15, deep)
     const A = (y: number): V3 => [a.x, y, a.y], B = (y: number): V3 => [b.x, y, b.y]
     const face = (p: V3, q: V3, r: V3, s: V3, to: Pt, tone: Tone, deep: Tone): void => {

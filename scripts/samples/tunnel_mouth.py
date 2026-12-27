@@ -13,12 +13,12 @@ MATERIALS = {
     'asphalt': ('Asphalt', 'Asphalt', (.17, .175, .185), 0), 'asphalt-old': ('Asphalt, worn wheel tracks', 'Asphalt', (.205, .21, .22), 0),
     'paint': ('Road paint, white', 'Paint', (.86, .86, .83), 0), 'paint-yellow': ('Road paint, yellow', 'Paint', (.86, .66, .1), 0),
     'concrete': ('Concrete, cast in place', 'Concrete', (.56, .555, .535), 0), 'concrete-dark': ('Concrete, damp', 'Concrete', (.4, .4, .385), 0),
-    'lining': ('Tunnel lining, sprayed and cast concrete', 'Concrete', (.47, .465, .45), 0), 'joint': ('Joint, sealed', 'Rubber', (.13, .13, .13), 0),
-    'panel': ('Wall panel, enamelled steel', 'Steel', (.83, .835, .8), 0), 'panel-line': ('Wall band, blue-grey', 'Paint', (.27, .39, .46), 0),
+    'lining': ('Tunnel lining, sprayed and cast concrete', 'Concrete', (.6, .595, .57), 0), 'joint': ('Joint, sealed', 'Rubber', (.13, .13, .13), 0),
+    'panel': ('Wall panel, enamelled steel', 'Steel', (.9, .9, .87), 0), 'panel-line': ('Wall band, blue-grey', 'Paint', (.27, .39, .46), 0),
     'kerb': ('Kerb, granite', 'Stone', (.62, .615, .6), 0), 'walk': ('Walkway, concrete', 'Concrete', (.5, .5, .485), 0),
-    'mortar': ('Mortar, in shade', 'Mortar', (.3, .285, .265), 0),
-    'stone-a': ('Granite, grey', 'Stone', (.55, .535, .51), 0), 'stone-b': ('Granite, warm', 'Stone', (.6, .55, .48), 0), 'stone-c': ('Schist, brown', 'Stone', (.48, .425, .365), 0),
-    'stone-d': ('Schist, dark', 'Stone', (.4, .385, .37), 0), 'stone-e': ('Granite, pale', 'Stone', (.67, .65, .61), 0),
+    'mortar': ('Mortar, in shade', 'Mortar', (.36, .345, .325), 0),
+    'stone-a': ('Granite, grey', 'Stone', (.56, .545, .52), 0), 'stone-b': ('Granite, warm', 'Stone', (.6, .565, .515), 0), 'stone-c': ('Schist, brown', 'Stone', (.52, .485, .44), 0),
+    'stone-d': ('Schist, dark', 'Stone', (.46, .45, .435), 0), 'stone-e': ('Granite, pale', 'Stone', (.64, .625, .595), 0),
     'coping': ('Coping, dressed granite', 'Stone', (.7, .69, .66), 0), 'galv': ('Steel, galvanised', 'Steel', (.6, .62, .64), 0), 'steel': ('Steel, painted grey', 'Steel', (.5, .53, .56), 0),
     'dark': ('Steel, black', 'Steel', (.1, .105, .115), 0), 'signal-box': ('Signal housing', 'Steel', (.055, .06, .065), 0), 'white': ('Paint, white', 'Paint', (.93, .935, .94), 0),
     'black': ('Paint, black', 'Paint', (.05, .05, .055), 0), 'red': ('Paint, signal red', 'Paint', (.72, .07, .06), 0), 'pole-red': ('Paint, pole red', 'Paint', (.78, .12, .08), 0),
@@ -311,7 +311,7 @@ def headwall(m, sw, s, where, over, half=None, name=None, stone=True, bore=TWO):
     m.add('IfcWall', 'Headwall of the tunnel mouth', where, k, mat='stone-a', ptype='SOLIDWALL', otype='Squared stone on concrete, dressed arch', props={'Variation': 'headwall'})
     if name:
         t = Kit(); w = sum(R.mesh_kit.glyph(c, 'm')['w'] for c in name) * 0.46 / 0.733
-        x0, y0, z0 = put(0, CROWN + 0.92, 0.12); t.text('dark', name, 0.42, font='m'); m.add('IfcSign', 'Name over the mouth', where, t, mat='dark', x=x0, y=y0, z=z0, yaw=sw.axis.heading(s) - math.pi / 2, ptype='PICTORAL', props={'Text': name})
+        x0, y0, z0 = put(0, CROWN + 0.92, 0.16); t.box('coping', -w / 2 - 0.35, 0.004, -0.16, w / 2 + 0.35, 0.12, 0.58); t.text('dark', name, 0.42, font='m'); m.add('IfcSign', 'Name over the mouth', where, t, mat='dark', x=x0, y=y0, z=z0, yaw=sw.axis.heading(s) - math.pi / 2, ptype='PICTORAL', props={'Text': name})
     return tops
 
 
