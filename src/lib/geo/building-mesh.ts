@@ -794,7 +794,7 @@ function* buildingsGeometrySteps(
           const ax = longestAxis(ring2d), mid = inscribed(attic.map((p) => [p.x, p.y] as const))
           if (mid.r > 1.9) { s.box(mid, ax, 1.6, 1.2, over, over + 2.3, w, lid); s.box(mid, ax, 1.75, 1.35, over + 2.3, over + 2.42, w, lid) }
           pushSoup(s)
-        } else if (housing && !b.isBuildingPart && (housing.family === 'bloc-es' || housing.family === 'danchi' || housing.family === 'platte') || housing && b.isBuildingPart && b.height.heightM > 15) {
+        } else if (housing && !b.isBuildingPart && (housing.family === 'bloc-es' || housing.family === 'comunidad' || housing.family === 'danchi' || housing.family === 'platte') || housing && b.isBuildingPart && b.height.heightM > 15) {
           const s = new Soup()
           housingRoof(s, housing!, ringM, housing!.doors.map(place), deckM, tinted(roofBase * 0.95, wallTint)[0], deck[0], nearFacade)
           pushSoup(s)

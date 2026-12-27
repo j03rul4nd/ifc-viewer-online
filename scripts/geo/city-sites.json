@@ -82,6 +82,9 @@
     "andorralavella": {"lat": 42.5075, "lon": 1.5218}
   },
   "sites": {
+    "pistas-lastablas": {"box": "lastablas", "lat": 40.50296, "lon": -3.6753, "heading": 20, "dist": {"bird": 120, "mid": 45, "street": 20}, "up": {"bird": 0.6, "mid": 0.4}, "what": "Madrid, Las Tablas: tennis and paddle courts side by side"},
+    "pistas-diagonalmar": {"box": "diagonalmar", "lat": 41.4075, "lon": 2.2120, "heading": 40, "dist": {"bird": 120, "mid": 50, "street": 24}, "up": {"bird": 0.6, "mid": 0.4}, "what": "Barcelona, Diagonal Mar: basketball, five-a-side, beach volleyball, table tennis and petanque"},
+    "comunidad-pequena": {"box": "lastablas", "lat": 40.50731, "lon": -3.66602, "heading": 20, "dist": {"bird": 150, "mid": 60, "street": 26}, "up": {"bird": 0.6, "mid": 0.4}, "what": "Madrid, Las Tablas: two paddle courts and the pool of a closed block"},
     "peaje-envalira": {"box": "envalira", "lat": 42.54902, "lon": 1.69714, "heading": 110, "dist": {"bird": 260, "mid": 110, "street": 38}, "up": {"bird": 0.5, "mid": 0.3}, "what": "Andorra, west mouth of the Envalira tunnel: toll booths at 2,000 m"},
     "peaje-cadi": {"box": "cadi", "lat": 42.34017, "lon": 1.83916, "heading": 190, "dist": {"bird": 260, "mid": 110, "street": 38}, "up": {"bird": 0.5, "mid": 0.3}, "what": "Túnel del Cadí, north side: toll"},
     "peaje-vallvidrera": {"box": "vallvidrera", "lat": 41.43724, "lon": 2.07535, "heading": 60, "dist": {"bird": 260, "mid": 110, "street": 38}, "up": {"bird": 0.5, "mid": 0.3}, "what": "Barcelona, Vallvidrera tunnels: toll plaza"},
