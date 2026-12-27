@@ -3094,15 +3094,20 @@ export function buildFeaturesQuery(
     // Nodes, and short ways: cheap next to the building budget, and in a city
     // that surveys them — Barcelona does — they are what a street is made of.
     [
-      `node["amenity"~"^(bench|waste_basket|drinking_water|shower|bicycle_parking|recycling|waste_disposal)$"](${b});way["amenity"="bicycle_parking"](${b});`
+      `node["amenity"~"^(bench|waste_basket|drinking_water|shower)$"](${b});`
       + `node["emergency"="lifeguard"](${b});`
       + `node["highway"="street_lamp"](${b});node["barrier"="bollard"](${b});`
-      + `node["tourism"="artwork"](${b});node["historic"="memorial"](${b});`
-      // Statues mapped by their plinth outline, and floors that are artwork.
-      + `way["tourism"="artwork"](${b});`
       + `node["playground"](${b});node["amenity"="shelter"](${b});`,
       Math.round(maxElements * 0.12),
     ],
+    // What a place is known by: statues, the ones mapped by their plinth, and floors that are
+    // artwork. On their own, for ways come last and anything common beside them pushes them out:
+    // 720 benches and bins left Plaça de Catalunya without its wind rose.
+    [`node["tourism"="artwork"](${b});node["historic"="memorial"](${b});way["tourism"="artwork"](${b});`,
+      Math.round(maxElements * 0.05)],
+    // Bicycle stands and the containers of the street: 485 of them in the middle of Barcelona.
+    [`node["amenity"~"^(bicycle_parking|recycling|waste_disposal)$"](${b});way["amenity"="bicycle_parking"](${b});`,
+      Math.round(maxElements * 0.1)],
     [
       `way["barrier"~"^(fence|wall|hedge|retaining_wall|guard_rail)$"](${b});`
       + `way["natural"="tree_row"](${b});`,

@@ -50,7 +50,7 @@ varying vec3 vAxisU;
 varying vec3 vAxisV;
 vec3 gFloor;
 vec2 gRipple;
-float gRough;
+float gRough; float gFar = 0.0;
 float poolHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 /** How deep the floor is there: flat, a slope in the middle third, flat; three steps at the shallow end. */
 float poolDepth(vec2 q) {
@@ -128,6 +128,10 @@ void poolWater(float t) {
   float path = at * (1.0 + 1.0 / down);
   gFloor = tile * exp(-vec3(0.44, 0.075, 0.040) * path) + vec3(0.004, 0.075, 0.105) * (1.0 - exp(-0.30 * path));
   gRough = 0.05 + 0.25 * smoothstep(0.06, 0.8, px);
+  // From afar its ripples are finer than a pixel, and the sun they scatter turned a whole basin
+  // white: there it is told by its colour.
+  gFar = smoothstep(0.05, 0.22, px);
+  gFloor = mix(gFloor, gFloor * vec3(0.42, 0.80, 0.92), gFar * 0.8);
   // A dark line at the edge: the wall mirrored, and what the coping shades.
   gFloor *= 0.70 + 0.30 * smoothstep(0.0, 0.16 + px, vPool.z);
   if (vEdge.z > 0.5) {
@@ -165,6 +169,7 @@ export function poolWaterMaterial(): THREE.MeshStandardMaterial {
       .replace('#include <map_fragment>', 'poolWater(uTime);\ndiffuseColor = vec4(gFloor, 1.0);')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize(normal - gRipple.x * normalize(vAxisU) - gRipple.y * normalize(vAxisV));')
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular *= 1.0 - 0.94 * gFar;\nreflectedLight.indirectSpecular *= 1.0 - 0.45 * gFar;')
       // After dark a pool is lit from inside.
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += gFloor * uPoolGlow * 1.3;')
   }
