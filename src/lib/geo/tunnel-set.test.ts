@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ModelParts, modelGroundSteps, type ModelGround } from './model-ground'
-import { outOfSight, tunnelSets, type SetMember } from './tunnel-set'
+import { outOfSight, tunnelSets, viewFor, type SetMember } from './tunnel-set'
 
 type P3 = [number, number, number]
 const quad = (a: P3, b: P3, c: P3, d: P3): number[] => [...a, ...b, ...c, ...a, ...c, ...d]
@@ -59,5 +59,18 @@ describe('a tunnel in several files', () => {
     const g = ground(STRUCTURE.parts)
     expect(g.boreLines).toHaveLength(1)
     expect(Math.abs(g.boreLines![0][3].z)).toBeLessThan(1); expect(g.boreLines![0][3].y).toBeCloseTo(0, 1)
+  })
+})
+
+describe('a file nobody can see', () => {
+  it('opens the hill, and closes it when the rest of the tunnel comes', () => {
+    expect(viewFor(true, { mode: 'surface', chosen: false, ours: false })).toBe('cut')
+    expect(viewFor(true, { mode: 'cut', chosen: false, ours: true })).toBeNull()
+    expect(viewFor(false, { mode: 'cut', chosen: false, ours: true })).toBe('surface')
+    expect(viewFor(false, { mode: 'surface', chosen: false, ours: false })).toBeNull()
+  })
+  it('leaves what somebody chose', () => {
+    expect(viewFor(true, { mode: 'surface', chosen: true, ours: false })).toBeNull()
+    expect(viewFor(false, { mode: 'cut', chosen: true, ours: false })).toBeNull()
   })
 })

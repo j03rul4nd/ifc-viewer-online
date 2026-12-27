@@ -13,6 +13,7 @@
 // both. Sections read the store and call these actions — nothing else.
 
 import type { SubsurfaceMode } from '../../lib/geo/subsurface'
+import { outOfSight, viewFor } from '../../lib/geo/tunnel-set'
 import { orthoOffsetPx } from '../../lib/geo/ortho-metadata'
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -303,7 +304,10 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     withGeo((geo) => geo.setTerrainExaggeration(clamped))
   }, [withGeo])
 
+  /** Nobody has chosen a view of the ground on this map yet; `ours`: the one shown was opened for a file nobody could see. */
+  const groundView = useRef({ chosen: false, ours: false })
   const setSubsurfaceMode = useCallback((mode: SubsurfaceMode): void => {
+    groundView.current = { chosen: true, ours: false }
     useGeoStore.getState().setSubsurfaceMode(mode)
     withGeo((geo) => geo.setSubsurfaceMode(mode))
   }, [withGeo])
@@ -549,6 +553,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
   // ── Enable / disable ─────────────────────────────────────────────────────────
   const enableWithPlacement = useCallback(async (placement: GeoPlacement, g: GeorefExtraction | null): Promise<void> => {
     const epoch = useGeoStore.getState().startEnable()
+    groundView.current = { chosen: useGeoStore.getState().subsurfaceMode !== 'surface', ours: false }
     try {
       const geoPromise = getGeo()
       if (!geoPromise) throw new Error('viewer not ready')
@@ -564,8 +569,18 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       geo.setUndergroundCallback((c) => useGeoStore.getState().setUndergroundCounts(c))
       geo.onFlatHosts((list) => useGeoStore.getState().setFlatHosts(list))
       geo.onHiddenByModels((list) => useGeoStore.getState().setHiddenByModels(list))
-      geo.onModelGrounds((list) => useGeoStore.getState().setModelDepths(Object.fromEntries(list.map((m) =>
-        [m.id, { topM: m.ground.topM, bottomM: m.ground.bottomM, mouths: m.ground.mouths }]))))
+      geo.onModelGrounds((list) => {
+        useGeoStore.getState().setModelDepths(Object.fromEntries(list.flatMap((m) =>
+          m.ids.map((id) => [id, { topM: m.ground.topM, bottomM: m.ground.bottomM, mouths: m.ground.mouths }]))))
+        // Only the fans of a tunnel, or its cables: the hill opens round them. After this measuring, not in it.
+        const hidden = outOfSight(list.map((m) => m.ground))
+        setTimeout(() => {
+          const st = useGeoStore.getState(), next = viewFor(hidden, { mode: st.subsurfaceMode, ...groundView.current })
+          if (!next || st.mapMode !== 'on') return
+          groundView.current.ours = next === 'cut'
+          st.setSubsurfaceMode(next); geo.setSubsurfaceMode(next)
+        }, 0)
+      })
       // Crash-loop guard: if iOS kills the page under this, the reload starts
       // in safe map mode instead of restoring the same heavy layers.
       const guard = armForMapEnable()

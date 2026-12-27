@@ -11,6 +11,7 @@
 // PURE: the triangles of the models in, sets out.
 
 import type { FacilityKind } from './context-suppression'
+import type { SubsurfaceMode } from './subsurface'
 import { ModelParts, type ModelGround } from './model-ground'
 
 export interface SetMember { id: string; kind: FacilityKind; parts: ModelParts }
@@ -96,4 +97,13 @@ export function tunnelSets(models: ReadonlyArray<SetMember>): TunnelSet[] {
  */
 export function outOfSight(grounds: ReadonlyArray<ModelGround>): boolean {
   return grounds.length > 0 && grounds.every((g) => g.mouths.length === 0 && !g.rings.some((r) => r.areaM2 > 20) && (g.buried ?? 0) > 0.75)
+}
+
+/** Who set the view of the ground: the visitor (or the scene), or this rule. */
+export interface GroundView { mode: SubsurfaceMode; chosen: boolean; ours: boolean }
+/** The view that lets one look in at what is out of sight, or null to leave it. What somebody chose stays. */
+export function viewFor(hidden: boolean, v: GroundView): SubsurfaceMode | null {
+  if (v.chosen) return null
+  if (hidden) return v.mode === 'surface' ? 'cut' : null
+  return v.ours && v.mode === 'cut' ? 'surface' : null
 }
