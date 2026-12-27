@@ -151,12 +151,12 @@ def corridor():
         for ci, c in enumerate(cores):
             core_walls(h, l, i, c, CB, A, B, D, hh, stair_y, lift_at[ci]); m.space(f'Landing {ci + 1}, {i}', 'Stair and lift landing', l, CB * 6 + 8, hh)
             h.put('IfcFurniture', 'Floor number', l, f'fn/{i}', lambda: H.floor_number(str(i) if i else 'B', .5), x=c + 2.52, y=9.44, z=1.35, ptype='NOTDEFINED')
-            h.fit(l, 'lamp', c + 1.3, 8.7, z=hh); h.fit(l, 'lamp', c + 3.4, 8.7, z=hh); h.fit(l, 'lamp', c + 2.4, 3.2, z=hh); h.fit(l, 'riser', c + .1, 8.6, PI / 2)
+            h.fit(l, 'lamp', c + 1.3, 8.7, z=hh); h.fit(l, 'lamp', c + 3.4, 8.7, z=hh); h.fit(l, 'lamp', c + 2.4, 3.2, z=hh); h.fit(l, 'riser', c + .12, 8.6, PI / 2)
             if i:                                           # the glazed end of the landing: somewhere to sit
-                h.put('IfcFurniture', 'Service cupboards', l, 'cup3', lambda: H.cupboards(4, .62), x=c + .09, y=2.0, yaw=PI / 2, ptype='NOTDEFINED')
+                h.put('IfcFurniture', 'Service cupboards', l, 'cup3', lambda: H.cupboards(4, .62), x=c + .12, y=2.0, yaw=PI / 2, ptype='NOTDEFINED')
                 h.fit(l, 'bench', c + 3.9, 2.9, PI / 2); h.put('IfcFurniture', 'Plant on the landing', l, f'cplant/{(i + ci) % 2}', lambda: H.corridor_plant((i + ci) % 2), x=c + 3.95, y=1.2, z=.004, ptype='NOTDEFINED')
                 if (i + ci) % 2: h.put('IfcFurniture', 'Plant on the landing', l, 'cplant/0', lambda: H.corridor_plant(0), x=c + .8, y=.95, z=.004, ptype='NOTDEFINED')
-                if (i + ci) % 3 == 0: h.fit(l, 'board', c + CB - .09, 4.8, -PI / 2)
+                if (i + ci) % 3 == 0: h.fit(l, 'board', c + CB - .12, 4.8, -PI / 2)
     # ── Stairs, lifts ──
     for ci, c in enumerate(cores):
         h.stair([base] + lv, [HB] + heights, (c + .12, stair_y, 0.0), name=f'Stair {ci + 1}')
@@ -262,7 +262,7 @@ def ground_rooms(h, l, xs, BAY, A, B, D, hh):
     for y in (9.9, 12.4): h.put('IfcFurniture', 'Bicycle stands', l, 'rack', H.bike_rack, x=x0 + 1.2, y=y, ptype='NOTDEFINED')
     for i in range(8):
         if i % 4 != 2: c = ('paint-a', 'paint-b', 'steel-dark')[i % 3]; h.put('IfcFurniture', 'Bicycle', l, 'bike/' + c, lambda: H.bicycle(c), x=x0 + 1.32 + (i % 4) * .75, y=9.95 + (i // 4) * 2.5, yaw=PI / 2, ptype='NOTDEFINED')
-    for i in range(3): h.put('IfcElectricDistributionBoard', 'Meters', l, 'cup3', lambda: H.cupboards(4, .62), x=x7 + 6.0, y=.45, yaw=PI, ptype='DISTRIBUTIONBOARD') if i == 0 else None
+    h.put('IfcElectricDistributionBoard', 'Meters', l, 'cup3', lambda: H.cupboards(4, .62), x=x7 + 6.0, y=.45, yaw=PI, ptype='DISTRIBUTIONBOARD')
     x0 = xs[3]                                              # common room to the street, passage to the garden
     h.put('IfcFurniture', 'Long table', l, 'long-table', lambda: Kit().soft('wood-a', -1.5, -.45, .7, 1.5, .45, .75, .02).box('steel-dark', -1.3, -.35, 0, -1.24, .35, .7).box('steel-dark', 1.24, -.35, 0, 1.3, .35, .7), x=x0 + 3.2, y=2.7, ptype='NOTDEFINED')
     for i in range(8): h.put('IfcFurniture', 'Chair', l, f'chair/{i % 2}', lambda: H.chair(('wood-c', 'paint-a')[i % 2]), x=x0 + 2.0 + (i % 4) * .8, y=1.95 if i < 4 else 3.45, yaw=PI if i < 4 else 0.0, ptype='CHAIR')
