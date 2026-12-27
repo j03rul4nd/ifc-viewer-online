@@ -25,6 +25,7 @@
 import { ringTester } from './pond-carve'
 import * as THREE from 'three'
 import type { FeatureKind, OsmFeature, LatLonPoint } from './osm-features'
+import { isCourtOnGround } from './model-courts'
 
 /**
  * What the model IS, which decides what it is entitled to replace.
@@ -498,6 +499,7 @@ export function explainSuppression(
       policy: { ...DEFAULT_POLICY[f.kind], ...overrides },
       riseM: f.riseM,
       level: f.level,
+      kind: f.kind,
       noRoads: f.noRoads,
       modelId: f.modelId,
       infrastructure: DEFAULT_POLICY[f.kind] !== BUILDING_POLICY,
@@ -523,7 +525,8 @@ export function explainSuppression(
     let box: ReturnType<typeof boxOf> | null = null
     let ringN: Array<{ x: number; y: number }> | null = null
     for (const f of prepared) {
-      if (!f.policy[feature.kind]) continue
+      const court = !f.policy[feature.kind] && isCourtOnGround(feature, f)
+      if (!f.policy[feature.kind] && !court) continue
       if (f.level && !clashes(f.level)) continue
       if (f.noRoads && feature.kind === 'road' && feature.functional !== 'pedestrian') continue
       const same: Suppressed = { why: f.infrastructure && feature.kind !== 'building' && !feature.point ? 'infrastructure' : 'same', modelId: f.modelId }
@@ -562,6 +565,7 @@ export function explainSuppression(
         && MEASURED_HEIGHT.has(feature.height?.source ?? '')
         && f.riseM < (feature.height.heightM - feature.height.minHeightM) * DWARFED_SHARE
       if (!dwarfed && inside / projected.length >= COVERAGE_FRACTION) return same
+      if (court) continue
       // A building:PART touching the plan is a piece of the structure the model
       // replaces. The Oriental Pearl is mapped as some sixty parts and no
       // outline; the ones at the feet of its raking legs only straddle the
