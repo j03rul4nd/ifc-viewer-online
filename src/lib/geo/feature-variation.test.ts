@@ -491,7 +491,8 @@ describe('materialTone — a surveyed material outranks a guessed palette', () =
   })
 })
 
-import { altitudeShape, clumpTone } from './feature-variation'
+import { altitudeShape, clumpTone, greenRoughness, regionalGreenTone, regionalShape } from './feature-variation'
+import { greenCover } from './osm-features'
 describe('altitudeShape / clumpTone (T-366)', () => {
   const share = (relief: number, north: number) => {
     let n = 0
@@ -509,5 +510,23 @@ describe('altitudeShape / clumpTone (T-366)', () => {
   it('shares one tone per 40 m stand', () => {
     expect(clumpTone(5, 5)).toEqual(clumpTone(30, 12))
     for (const v of clumpTone(123, 456)) expect(v).toBeGreaterThan(0.7)
+  })
+})
+
+describe('the south', () => {
+  it('has pines for conifers, and firs stay firs elsewhere', () => {
+    expect(regionalShape('needleleaf', 'mediterranean')).toBe('pine')
+    expect(regionalShape('needleleaf', 'montane')).toBe('needleleaf')
+    expect(regionalShape('needleleaf', 'northern-europe')).toBe('needleleaf')
+    expect(regionalShape('broadleaf', 'mediterranean')).toBe('broadleaf')
+  })
+  it('has dry ground under a wood and in a meadow, and green lawns', () => {
+    const warm = (tags: Record<string, string>, region: 'mediterranean' | 'northern-europe' = 'mediterranean') => {
+      const [r, g] = regionalGreenTone(greenTone(tags), greenCover(tags), greenRoughness(tags), region)
+      return r > g
+    }
+    for (const t of [{ natural: 'wood' }, { natural: 'scrub' }, { landuse: 'meadow' }, { natural: 'grassland' }]) expect(warm(t as unknown as Record<string, string>), JSON.stringify(t)).toBe(true)
+    for (const t of [{ landuse: 'grass' }, { leisure: 'park' }, { landuse: 'cemetery' }, { leisure: 'pitch' }, { landuse: 'allotments' }, { leisure: 'golf_course' }]) expect(warm(t as unknown as Record<string, string>), JSON.stringify(t)).toBe(false)
+    expect(warm({ natural: 'wood' }, 'northern-europe')).toBe(false)
   })
 })

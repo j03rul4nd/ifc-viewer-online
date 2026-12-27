@@ -61,6 +61,8 @@ export function frontKind(way: EarthWay | undefined, halfM: number, twin: boolea
 /** The slope the cut of a flute leans at, metres in per metre up, and how far a collar comes out. */
 const LEAN = 0.85, OUT_M = 3.2
 const THICK_M = 0.55
+/** A wing lower than this over the ground before it holds nothing, metres. */
+const ENDS_M = 0.8
 
 export function vaultPortal(sink: StructureSink, p: Portal, way: EarthWay | undefined, beside: Beside): void {
   const f = sink.frame, m = f.mToN, u = p.into, left: P2 = { x: -u.y, y: u.x }, back: P2 = { x: -u.x, y: -u.y }
@@ -220,11 +222,16 @@ export function vaultPortal(sink: StructureSink, p: Portal, way: EarthWay | unde
   /** A wall that holds the slope beside the front, going down with it. */
   function wing(v: number, high: number, long: number, from: number, level: boolean): void {
     if (long < 0.4) return
-    const k = Math.sign(v), parts = Math.max(1, Math.round(long / 2.2)), dir = (d: number): P2 => pt(v + k * d * (level ? 1 : 0.93), from - (level ? 0 : d * 0.36)), c = stone ? STONES[1] : CONCRETE
+    const k = Math.sign(v), all = Math.max(1, Math.round(long / 2.2)), whole = long, dir = (d: number): P2 => pt(v + k * d * (level ? 1 : 0.93), from - (level ? 0 : d * 0.36)), c = stone ? STONES[1] : CONCRETE
     // Down with the slope it holds, and never up again.
     const tops: number[] = []
-    for (let i = 0; i <= parts; i++) { const d = (long * i) / parts; tops.push(level ? high : Math.min(tops[i - 1] ?? high, Math.max(high - d * 0.62, Math.min(high, groundAt(dir(d)) + 0.55)))) }
+    for (let i = 0; i <= all; i++) { const d = (whole * i) / all; tops.push(level ? high : Math.min(tops[i - 1] ?? high, Math.max(high - d * 0.62, Math.min(high, groundAt(dir(d)) + 0.55)))) }
     const nx = level ? 0 : 0.36, nn = Math.hypot(1, nx), nor: P2 = { x: (back.x - left.x * k * nx) / nn, y: (back.y - left.y * k * nx) / nn }
+    // It ends where the ground before it is as high as what it holds: past there it was a kerb across a street.
+    let parts = all
+    if (!level) for (let i = 1; i <= all; i++) if (tops[i] - groundAt(at(dir((whole * i) / all), nor, 0.7)) < ENDS_M) { parts = i - (tops[i - 1] - groundAt(at(dir((whole * (i - 1)) / all), nor, 0.7)) < ENDS_M ? 1 : 0); break }
+    if (parts === 0) return
+    long = (whole * parts) / all
     for (let i = 0; i < parts; i++) {
       const d0 = (long * i) / parts, d1 = (long * (i + 1)) / parts, a = dir(d0), b = dir(d1), low0 = Math.min(foot, groundAt(a) - 0.6), low1 = Math.min(foot, groundAt(b) - 0.6), t0 = tops[i], t1 = tops[i + 1]
       if (!stone) sink.wall(a, b, z(low0), z(low1), z(t0), z(t1), nor, c, 0.86, 1)

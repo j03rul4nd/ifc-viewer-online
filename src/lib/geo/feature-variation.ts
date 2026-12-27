@@ -57,7 +57,7 @@ export function jitter(id: string, channel: number, base: number, amount: number
  * and a palm. Everything outside those lists falls back to the leaf type, so a
  * wrong guess is never worse than the old single-shape default.
  */
-export type TreeShape = 'broadleaf' | 'needleleaf' | 'columnar' | 'palm'
+export type TreeShape = 'broadleaf' | 'needleleaf' | 'columnar' | 'palm' | 'pine'
 
 // TYPE-ONLY, and it has to stay that way: osm-features imports this module for
 // its tone helpers, so a value import back would be a genuine cycle. Type
@@ -102,6 +102,8 @@ export function treeShape(tags: Record<string, string> | undefined): TreeShape {
 const FOLIAGE_BASE: Record<TreeShape, [number, number, number]> = {
   broadleaf: [0.29, 0.47, 0.24],
   needleleaf: [0.20, 0.36, 0.26],
+  // Aleppo and stone pine are a light olive green, never the blue of a spruce.
+  pine: [0.31, 0.41, 0.19],
   // Cypress and poplar read darker and greyer than a street lime.
   columnar: [0.22, 0.38, 0.22],
   // Palm fronds are yellower and lighter than temperate foliage.
@@ -259,7 +261,7 @@ const SPECIES_MIX: Record<string, ReadonlyArray<readonly [TreeShape, number]>> =
   // Pine and holm oak, with the cypress that punctuates them. The columnar
   // minority is small on purpose: cypress is planted in lines and beside
   // buildings far more than it grows through a wood.
-  'mediterranean:forest': [['needleleaf', 0.55], ['broadleaf', 0.35], ['columnar', 0.1]],
+  'mediterranean:forest': [['pine', 0.56], ['broadleaf', 0.34], ['columnar', 0.1]],
   // The box spans temperate deciduous and boreal alike, so an even hand is the
   // only defensible answer at this resolution.
   'northern-europe:forest': [['needleleaf', 0.5], ['broadleaf', 0.5]],
@@ -279,8 +281,16 @@ const SPECIES_MIX: Record<string, ReadonlyArray<readonly [TreeShape, number]>> =
   'montane:forest': [['needleleaf', 0.72], ['broadleaf', 0.28]],
   'montane:park': [['broadleaf', 0.7], ['needleleaf', 0.3]],
   'mediterranean:park': [
-    ['broadleaf', 0.6], ['columnar', 0.18], ['palm', 0.12], ['needleleaf', 0.1],
+    ['broadleaf', 0.6], ['columnar', 0.18], ['palm', 0.12], ['pine', 0.1],
   ],
+}
+
+/**
+ * A conifer round the Mediterranean is a pine: a bare stem under a loose rounded head, not the
+ * tiers of a fir. In its mountains, and everywhere else, the shape stays.
+ */
+export function regionalShape(shape: TreeShape, region: VegetationRegion): TreeShape {
+  return shape === 'needleleaf' && region === 'mediterranean' ? 'pine' : shape
 }
 
 /** Broadleaf-dominant, for every region and cover the table does not name. */
@@ -582,6 +592,22 @@ export function greenTone(tags: Record<string, string> | undefined): [number, nu
   if (landuse === 'allotments') return [0.165, 0.190, 0.080]
   // park / garden / grass / meadow / village_green
   return [0.122, 0.180, 0.068]
+}
+
+/**
+ * The same greenery where summers are dry: needles and ochre earth under the pines, grey-green
+ * scrub with bare ground between, grass that is straw most of the year. A lawn, a pitch, a
+ * cemetery or a field is watered or worked, and keeps its colour.
+ */
+export function regionalGreenTone(
+  tone: readonly [number, number, number], cover: GreenCover | undefined, roughness: number, region: VegetationRegion,
+): readonly [number, number, number] {
+  if (region !== 'mediterranean') return tone
+  if (cover === 'forest') return [0.172, 0.146, 0.080]
+  if (cover === 'shrub') return [0.215, 0.186, 0.098]
+  // Allotments are as rough as a meadow, and tended: their green is the brighter one.
+  if (cover === 'bare' && roughness >= 0.38 && roughness <= 0.56 && tone[0] < 0.14) return [0.300, 0.262, 0.128]
+  return tone
 }
 
 /**

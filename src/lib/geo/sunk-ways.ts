@@ -52,6 +52,8 @@ const SHOWN_CUT_M = 2
 const MOUTH_UNDER_M = 1.6
 /** And never less than this from the road to the street over the mouth, metres. */
 const LEAST_COVER_M = 4.8
+/** Share of its grade by which a ramp up a hillside gains on the hill. */
+const GAIN = 0.6
 /** Where the banks of a cutting are read, each side of the way, metres. */
 const FLANK_M = 16
 
@@ -274,13 +276,16 @@ export function solveSunkWays(
       if (m) m[s.at === 0 ? 0 : 1] = z
     }
     walk(s, f, rise / g + 40, (v) => {
-      const level = z + g * v.d
       const w = ways[v.w]
+      // Out of a passage into rising ground a road climbs with the hill, as steep as a ramp may be:
+      // at the grade of a level place it never caught up, and ran on between walls for ever.
+      const uphill = f === 'road' && v.d > 0 ? Math.min(z + max * v.d, w.groundM[v.i] - Math.max(0, rise - g * GAIN * v.d)) : -Infinity
+      const level = Math.max(z + g * v.d, uphill)
       if (level >= w.groundM[v.i] - 0.02) return v.d === 0
       for (const o of at.get(w.node[v.i]) ?? []) {
         if (!passable(o.w, f)) continue
         lower(o.w, o.i, level)
-        grade[o.w] = Math.max(grade[o.w], g)
+        grade[o.w] = Math.max(grade[o.w], v.d > 0 ? Math.min(max, Math.max(g, (level - z) / v.d)) : g)
       }
       return true
     })

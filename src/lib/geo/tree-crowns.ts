@@ -237,7 +237,7 @@ function skinAt(geo: THREE.BufferGeometry, heart: THREE.Vector3, dir: THREE.Vect
   return best
 }
 
-const SPRAYS: Record<TreeShape, number> = { broadleaf: 64, needleleaf: 58, columnar: 74, palm: 0 }
+const SPRAYS: Record<TreeShape, number> = { broadleaf: 64, needleleaf: 58, columnar: 74, palm: 0, pine: 64 }
 
 /**
  * One near tree in the unit frame of the whole tree: foot at 0, one tall, crown
@@ -271,7 +271,7 @@ export function nearTreeGeometry(shape: TreeShape): THREE.BufferGeometry {
 
   // ── Bark ──
   const heartZ = z0 + crownH * 0.42
-  if (shape === 'broadleaf') {
+  if (shape === 'broadleaf' || shape === 'pine') {
     limb(s, [[0, 0, -0.03, 1.45], [0.004, 0, 0.035, 1.05], [0.012, 0.006, z0 * 0.86, 0.80]], 7, z0)
     for (let i = 0; i < 5; i++) {
       const a = i * 2.4 + r() * 0.6, out = 0.40 + r() * 0.22, up = z0 + crownH * (0.42 + r() * 0.22)
@@ -341,7 +341,7 @@ const NEARNESS_GLSL = /* glsl */ `
 const LEAF_TONE = 'vec3(0.50, 0.57, 0.33)'
 
 /** What is left of the far crown inside a near one. Between a palm's fronds there is only sky. */
-const CORE: Record<TreeShape, number> = { broadleaf: 0.76, columnar: 0.66, needleleaf: 0.76, palm: 0 }
+const CORE: Record<TreeShape, number> = { broadleaf: 0.76, columnar: 0.66, needleleaf: 0.76, palm: 0, pine: 0.72 }
 
 /** The far crown, and the shade inside a near one. */
 export function createCrownMaterial(uniforms: CrownUniforms, shape: TreeShape = 'broadleaf'): THREE.MeshStandardMaterial {

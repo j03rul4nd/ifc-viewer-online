@@ -34,7 +34,7 @@ import { mastForm, mastSignal } from './mast-form'
 import { createTrackDetail, stonyBed, type SleeperAt } from './track-detail'
 import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './geo-math'
 import {
-  jitter, foliageColor, variate, altitudeShape, clumpTone, lushAccent, vegetationRegion, isMontane, coverSpeciesMix, speciesFor,
+  jitter, foliageColor, variate, altitudeShape, clumpTone, lushAccent, vegetationRegion, isMontane, coverSpeciesMix, speciesFor, regionalShape, regionalGreenTone,
   broadleafVariant,
   type TreeShape, type VegetationRegion, type BroadleafVariant,
 } from './feature-variation'
@@ -278,6 +278,12 @@ const LIFT_M: Record<SurfaceLayerKind, number> =
  */
 const SURFACE_RENDER_ORDER: Record<SurfaceLayerKind, number> =
   { green: 2, sand: 2.1, rock: 2.2, water: 3 }
+
+/** A layer's tone, with greenery as dry as its part of the world. */
+function greenOf(f: OsmFeature, layer: SurfaceLayerKind, opts: LayerMeshOptions, tone: readonly [number, number, number]): readonly [number, number, number] {
+  if (layer !== 'green' || opts.anchorLon === undefined || opts.quality !== 'detailed') return tone
+  return regionalGreenTone(tone, f.style.cover, f.style.roughness ?? 0.4, vegetationRegion(opts.anchorLat, opts.anchorLon, opts.anchorElevationM))
+}
 
 /**
  * Target edge length per layer, metres — how fine the subdivision goes in
@@ -549,7 +555,7 @@ function* buildSimpleSurface(
     // Ground cover is coloured by WHAT IT IS: a forest is much darker than a
     // lawn, shingle is not dune sand, and OSM already tells us. Painting them
     // all one colour per layer throws that away.
-    const tone = layer === 'water' ? null : (f.style.tone ?? FALLBACK_TONE[layer])
+    const tone = layer === 'water' ? null : greenOf(f, layer, opts, f.style.tone ?? FALLBACK_TONE[layer])
     // On a mountain site a mapped meadow or wood takes the open-ground colour
     // of where it lies, shifted by what it is, shaded and mottled (T-363).
     const montaneCover = montane && layer === 'green' ? (f.style.cover ?? 'bare') : null
@@ -1119,7 +1125,7 @@ function* buildDetailedSurface(
 
     const parkWater = isWater && isShanghai(opts.anchorLat, opts.anchorLon) &&
       !f.isSea && f.style.waterKind !== 'river' && areaM2 < 150000
-    const tint = isWater && f.style.waterBody ? WATER_TINT[f.style.waterBody] : null, base = f.style.tone ?? FALLBACK_TONE[layer]
+    const tint = isWater && f.style.waterBody ? WATER_TINT[f.style.waterBody] : null, base = greenOf(f, layer, opts, f.style.tone ?? FALLBACK_TONE[layer])
     const tone = parkWater ? [0.12, 0.29, 0.25] : tint ? base.map((c, i) => c * tint[i]) : base
     // Water uses the otherwise-unused roughness channel for shelter from wind.
     // STANDING WATER is calm: a pond or a small lake has no fetch for the wind
@@ -5085,6 +5091,7 @@ function* seededTrees(
   mToN: number,
   excludeAt: ((nx: number, ny: number) => boolean) | null | undefined,
   regionName: VegetationRegion,
+  focus: { nx: number; ny: number },
 ): Steps<PlacedTree[]> {
   const green = features.filter(
     (f) => f.kind === 'green' && f.ring && f.ring.length >= 3
@@ -5152,7 +5159,8 @@ function* seededTrees(
     for (const pt of r.ringM) { cx += pt.x; cy += pt.y }
     cx /= r.ringM.length
     cy /= r.ringM.length
-    const distanceM = Math.hypot(cx, cy)
+    // From the model, not from the first park of the list, where the metres are counted from.
+    const distanceM = Math.hypot(cx - (focus.nx - originX) / mToN, cy - (focus.ny - originY) / mToN)
     return {
       id: r.id,
       areaM2: ringArea(r.ringM),
@@ -5196,7 +5204,7 @@ function* seededTrees(
         // Untagged: the wood is a mixture, drawn per tree from the region's
         // mix. Tagged: the mapper already answered, for every tree in it.
         shape: region.tagged || !species
-          ? t.shape
+          ? regionalShape(t.shape, regionName)
           : speciesFor(t.id, species.cover, regionName),
         totalM: t.heightM, radiusM: t.radiusM,
       })
@@ -5528,7 +5536,7 @@ function* treeLayerSteps(
   })) : null
   const excludePlanting = (x:number,y:number) => !!opts.excludeAt?.(x,y) || !!parkKeepOut?.(x/mToN,y/mToN)
   yield
-  const grown = yield* seededTrees(features, mToN, excludePlanting, regionName)
+  const grown = yield* seededTrees(features, mToN, excludePlanting, regionName, latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0))
   // Presentation, mountain sites (T-366): species by altitude and aspect, so
   // conifer bands climb the slopes and the shaded side, broadleaf the valley.
   const showcaseLook = opts.quality === 'detailed' && !!opts.assets && frame.hasTerrain
