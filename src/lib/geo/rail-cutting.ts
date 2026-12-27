@@ -30,6 +30,8 @@ export interface CutWay {
   structure: StructureType
   points: ReadonlyArray<P>
   halfWidthM: number
+  /** A motorway or a slip road: it climbs on its own banks and others join it up there. */
+  banked?: boolean
 }
 
 /** From the rails to the street over them: the wires, the clearance and the deck, metres. */
@@ -108,7 +110,8 @@ function heldAt(end: P, from: P, at: ReadonlyMap<string, Array<{ w: CutWay; i: n
         if (!q) continue
         const d = hyp(q.x - p.x, q.y - p.y) || 1, dot = ((q.x - p.x) * u.x + (q.y - p.y) * u.y) / d
         // A street leaves sideways: it is at its own level, and so is this one.
-        if (dot > -0.8 && dot < 0.8) return true
+        // On another bridge, up on the bank of a motorway or at the head of a stair, that says nothing.
+        if (dot > -0.8 && dot < 0.8 && w.kind === 'street' && w.structure === 'ground' && !w.banked) return true
         if (dot >= straight) { straight = dot; on = { w, i, to } }
       }
     }
@@ -159,7 +162,8 @@ export function railCuttings(ways: ReadonlyArray<CutWay>, groundM: (x: number, y
   // ── What is known to be down ───────────────────────────────────────────────
   const seeds: Array<{ r: number; i: number; z: number; ground: number }> = []
   for (const w of ways) {
-    if (w.kind === 'rail' || w.structure !== 'bridge' || w.points.length < 2) continue
+    // A footbridge climbs by its stairs, whatever it is over.
+    if (w.kind !== 'street' || w.structure !== 'bridge' || w.banked || w.points.length < 2) continue
     const deck = along(w.points), total = deck[deck.length - 1].s, first = w.points[0], last = w.points[w.points.length - 1]
     if (total > LONG_DECK_M || total < 6) continue
     if (!heldAt(first, w.points[1], nodes, w) && !heldAt(last, w.points[w.points.length - 2], nodes, w)) continue
@@ -317,7 +321,7 @@ export function railCutGround(
     if (f.kind === 'building') { if ((f.height.minHeightM ?? 0) < 2 && !f.style.openCanopy) solid.push(f.ring.map(local)); continue }
     if ((f.kind !== 'road' && f.kind !== 'rail') || !f.vertical || f.widthM === undefined || f.style.crossing || f.style.accessKind) continue
     if (f.kind === 'rail' && (f.style.railKind === 'platform' || !HEAVY.has(f.style.railSystem ?? ''))) continue
-    ways.push({ kind: f.kind === 'rail' ? 'rail' : f.style.roadClass === 'vehicular' ? 'street' : 'walk', structure: f.vertical.structure, points: f.ring.map(local), halfWidthM: f.widthM / 2 })
+    ways.push({ kind: f.kind === 'rail' ? 'rail' : f.style.roadClass === 'vehicular' ? 'street' : 'walk', structure: f.vertical.structure, points: f.ring.map(local), halfWidthM: f.widthM / 2, banked: !!f.style.link || /^(motorway|trunk)/.test(f.style.highway ?? '') })
   }
   const cut = railCuttings(ways, (x, y) => measuredM(o.nx + x * k, o.ny + y * k), solid, cellM)
   return cut && ((nx, ny, h) => cut.at((nx - o.nx) / k, (ny - o.ny) / k, h))

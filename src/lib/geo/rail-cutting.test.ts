@@ -33,6 +33,16 @@ describe('a railway under street bridges', () => {
     expect(railCuttings([rail(-400, 400), street([[0, -12], [0, 12]], 'bridge'), street([[0, 12], [0, 300]]), street([[0, -12], [0, -300]])], flat)).toBeNull()
   })
 
+  it('learns nothing from a footbridge, a motorway or a bridge that others join', () => {
+    const walk = (points: Array<[number, number]>, structure: CutWay['structure'] = 'ground'): CutWay => ({ ...street(points, structure), kind: 'walk', halfWidthM: 1 })
+    // A station's footbridge, with its stairs to one side.
+    expect(railCuttings([rail(-400, 400), walk([[0, -12], [0, 12]], 'bridge'), walk([[0, 12], [15, 12]]), walk([[0, -12], [15, -12]])], flat)).toBeNull()
+    // The same shapes as a held street, up on the banks of a motorway.
+    expect(railCuttings([rail(-400, 400), ...heldBridge(0).map((w) => ({ ...w, banked: true }))], flat)).toBeNull()
+    // A viaduct in pieces: what meets it is a bridge as well.
+    expect(railCuttings([rail(-400, 400), street([[0, -12], [0, 12]], 'bridge'), street([[-60, 12], [0, 12], [60, 12]], 'bridge'), street([[-60, -12], [0, -12], [60, -12]], 'bridge')], flat)).toBeNull()
+  })
+
   it('is up again at a level crossing, or not dug', () => {
     const crossing: CutWay = street([[100, -30], [100, 0], [100, 30]])
     const track: CutWay = { ...rail(-400, 400), points: [{ x: -400, y: 0 }, { x: 100, y: 0 }, { x: 400, y: 0 }] }
