@@ -218,6 +218,89 @@ const DE: BuiltModelsText = {
       ],
       toolWhy: 'Öffnen Sie Ihren eigenen Umbau und suchen Sie nach DEMOLISH. Kostenlos, ohne Upload.',
     },
+    {
+      title: 'Aushub und Auffüllung in IFC: ein Haus am steilen Hang',
+      seoTitle: 'Haus am Hang: Aushub und Auffüllung in IFC',
+      seoDescription: 'Ein Haus am steilen Hang mit Aushub, Stützmauern und Auffüllungen in IFC 4.3. Jeden Abtrag in 3D auf dem echten Gelände ansehen und die Dateien laden.',
+      excerpt: 'Drei Geschosse, eine Mauer, die den Hang hält, zehn Abträge und acht Auffüllungen. Ein erfundenes Haus über Barcelona zeigt, wie Erdarbeiten in IFC stehen und wohin der Boden geht.',
+      heroAlt: 'Abgestuftes Haus mit Ziegeldächern an einem steilen Hang, im Hintergrund die Stadt Barcelona und das Meer',
+      keywords: ['haus am hang schnitt', 'aushub ifc', 'erdarbeiten bim', 'revit gelände aushub', 'stützmauer ifc', 'ifc gelände', 'IfcEarthworksCut', 'aushub volumen berechnen', 'auffüllung hinterfüllung'],
+      faqs: [
+        { q: 'Wie modelliere ich einen Aushub in IFC?', a: 'Mit IfcEarthworksCut in IFC 4.3. Der Aushub ist mit dem Boden verbunden, aus dem er kommt, meist einem IfcGeotechnicalStratum.' },
+        { q: 'Warum ist mein Aushubvolumen zu groß?', a: 'Oft, weil der Aushub ein einfacher Quader ist, der auch Luft über dem Hang enthält. Zählen Sie nur den Teil, der im Boden lag.' },
+        { q: 'Braucht Boden nach dem Ausheben mehr Platz?', a: 'Ja. Gewöhnlicher Boden wächst um etwa ein Viertel: Aus 100 Kubikmetern im Boden werden 125 auf dem Lkw. Ton und Fels wachsen stärker.' },
+        { q: 'Kann ich diese Mauern für mein Haus übernehmen?', a: 'Nein. Sie haben übliche Maße, und niemand hat sie berechnet. Ein echter Hang braucht ein Bodengutachten und einen Tragwerksplaner.' },
+      ],
+      refNotes: ['Was ein Abtrag ist, woraus er kommen und was ihn füllen kann.', 'Tabelle 1-1: wie stark Boden beim Lösen wächst und beim Verdichten schrumpft.', 'Das Gelände des Hangs, vom katalanischen Vermessungsinstitut (CC BY 4.0).', 'Straße, Gebäude und Namen rund um das Haus, von den Mitwirkenden (ODbL).'],
+      intro: ['In IFC 4.3 ist der Boden, den man wegnimmt, ein IfcEarthworksCut, und der Boden, den man wieder einbaut, ein IfcEarthworksFill. Jeder Abtrag gehört zu dem Boden, aus dem er kommt.', 'Dieses Haus zeigt, wie das zusammenpasst. Es steht an einem steilen Hang über Barcelona, auf dem Gelände der Karte. Das Haus ist erfunden, niemand plant es dort.'],
+      open: ['Sie können ', 'das Haus an seinem Hang öffnen', ' und die Dateien herunterladen, im Browser und ohne Konto.'],
+      takeaways: ['Ein Abtrag ist ein Loch mit einem Volumen, verbunden mit dem Boden, aus dem er kommt.', 'Derselbe Boden hat drei Volumen: im Boden, auf dem Lkw und verdichtet.', 'Drei kleine Stufen brauchen weniger Aushub an einer Stelle als eine große Plattform.', 'Legen Sie den Aushub in eine eigene Datei, dann wird nichts doppelt gezählt.'],
+      parts: [
+        {
+          h: 'Der Hang bestimmt das Haus',
+          p: ['Auf ebenem Grund wählt man eine Höhe und zeichnet den Rest. Am Hang kostet jede Höhe Boden. Liegt das Haus hoch, hängt die Talseite in der Luft. Liegt es tief, steckt die Bergseite in der Erde.', 'Hier fällt das Gelände unter einem zwölf Meter tiefen Haus um etwa sieben Meter. Also geht das Haus mit: drei Geschosse, jedes ein halbes Geschoss tiefer als das vorige. Man kommt oben mit dem Auto an, und das Wohnzimmer liegt unten, mit Terrasse und Aussicht.'],
+        },
+        {
+          h: 'Graben: zehn Abträge',
+          p: [['Der Standard sagt, was ein Abtrag ist: ', 'der Hohlraum in einem Stück Boden', ', den später ein Fundament oder wieder Boden füllen kann. In unserer Datei sind es zehn, jeder mit Typ und Volumen:']],
+          table: {
+            headers: ['Abtrag', 'Typ in IFC', 'Im Boden'],
+            rows: [
+              ['Oberboden', 'TOPSOILREMOVAL', '139 m³'],
+              ['Hinter der bergseitigen Mauer', 'BASE_EXCAVATION', '297 m³'],
+              ['Drei Stufen für die Geschosse', 'STEPEXCAVATION', '115 m³'],
+              ['Vorplatz und Treppe neben dem Haus', 'CUT', '50 m³'],
+              ['Gräben für die Mauern und Pool', 'TRENCH, EXCAVATION', '13 m³'],
+              ['Summe', '', '614 m³'],
+            ],
+          },
+          after: 'Fast die Hälfte liegt hinter der bergseitigen Mauer. Dieses Loch ist breiter als die Mauer selbst, denn dort müssen Menschen arbeiten, ohne dass Erde auf sie fällt. Der Plan des fertigen Hauses zeigt es nicht.',
+        },
+        {
+          h: 'Halten: Mauer, Dränage und Luftspalt',
+          p: ['Der Hang lehnt nicht am Haus, sondern an einer Stützmauer. Dahinter liegen Kies, ein Filtervlies und ein gelochtes Rohr, das das Wasser ableitet. Zwischen Mauer und Haus verläuft ein belüfteter Spalt. So bleiben die hinteren Räume trocken und haben ein Fenster.', 'Im Schnitt sieht man alles auf einmal. Jedes Teil ist ein Objekt, und Sie können jedes fragen, was es ist.'],
+        },
+        {
+          h: 'Auffüllen: was zurückkommt und was geht',
+          p: [['Boden ändert sein Volumen, wenn man ihn bewegt. Wir haben ', 'die Durchschnittswerte eines Handbuchs der US-Armee', ' für gewöhnlichen Boden verwendet: 1 Kubikmeter im Boden sind 1,25 auf dem Lkw und 0,9 nach dem Verdichten.']],
+          table: {
+            headers: ['Boden', 'Auf dem Lkw'],
+            rows: [
+              ['Alles, was ausgehoben wird', '767 m³'],
+              ['Was zurückkommt: hinter die Mauern, unter Vorplatz und Terrasse, Oberboden', '622 m³'],
+              ['Was endgültig abgefahren wird', '145 m³'],
+              ['Kies, der gekauft wird', '77 m³'],
+            ],
+          },
+          after: 'Die Lkw fahren also 145 Kubikmeter ab, nicht 614. Und die 614 müssen irgendwo am Hang warten, während die Mauern entstehen. Das ist eine Frage für die erste Besprechung, und das Modell ist ein guter Ort, um sie zu stellen.',
+        },
+        {
+          h: 'Zwei Dateien, und warum',
+          p: ['Das Haus ist eine IFC, der Aushub eine andere. Stünden die Abträge in derselben Datei wie das fertige Gelände, könnte ein Programm beim Addieren denselben Boden doppelt zählen.', ['Getrennt erzählen die Dateien die Geschichte auch in der richtigen Reihenfolge: Hang, Abträge, Haus. ', 'Öffnen Sie nur den Aushub', ', um jeden Abtrag in Rot zu sehen.']],
+        },
+        {
+          h: 'Prüfen Sie Ihre eigene Datei',
+          p: [['Brauchen Sie nur die Zahl, ', 'lässt sich ein Aushub auch aus dem Modell berechnen', ', ohne die Abträge zu zeichnen. Haben Sie welche, achten Sie auf Folgendes:']],
+          steps: [
+            { title: 'Hat jeder Abtrag seinen Boden?', body: 'Ein Abtrag allein ist nicht gültig. Er muss mit einer Bodenschicht oder einer Auffüllung verbunden sein.' },
+            { title: 'Ist Luft im Abtrag?', body: 'Sehen Sie ihn von der Seite an. Ragt er über den Hang hinaus, ist sein Volumen zu groß.' },
+            { title: 'Welches Volumen ist es?', body: 'Im Boden, gelöst oder verdichtet. IFC hat für jedes eine eigene Menge.' },
+            { title: 'Haben die Mauern eine Dränage?', body: 'Eine Stützmauer ohne Weg für das Wasser ist eine Frage wert.' },
+            { title: 'Reicht die Hinterfüllung bis zur Mauer?', body: 'Eine Lücke zwischen Füllung und Mauer heißt, dass etwas fehlt.' },
+          ],
+        },
+      ],
+      shots: [
+        { alt: 'Das fertige Haus vom Hang aus, mit Ziegeldächern, Pool und Terrasse', caption: 'Ziehen Sie die Kante: der Hang vorher und das Haus an seinem Platz.', before: { alt: 'Derselbe Hang ohne das Haus, mit Gras und Bäumen', labels: ['Vorher', 'Nachher'] } },
+        { alt: 'Der Hang vor dem Bau, jeder Abtrag rot auf dem Gelände eingezeichnet', caption: 'Der Hang mit seinen Abträgen, aus der Aushubdatei.' },
+        { alt: 'Schnitt durch Hang und Haus: drei Geschosse, die in Stufen hinabgehen, jedes auf seinem Abtrag', caption: 'Schnitt: drei Geschosse, je ein halbes Geschoss versetzt.' },
+        { alt: 'Schnitt hinter der bergseitigen Mauer: Kies, Dränage, Stützmauer und belüfteter Spalt neben dem Schlafzimmer', caption: 'Die Mauer hält den Hang. Das Haus steht daneben.' },
+      ],
+      honest: { title: 'Ein erfundenes Haus an einem echten Hang', text: 'Gelände, Straße und Nachbarn stammen aus der Karte. Haus, Garten und Aushub sind erfunden. Die Bodenschichten sind angenommen, denn es gab keine Bohrung. Mauern und Böschungen sind nicht berechnet.' },
+      limitsH: 'Was das Modell nicht kann',
+      limits: ['Es ist kein Rat für einen echten Hang. Der Boden entscheidet, und jemand muss ihn untersuchen.', 'Es zeigt weder den Bauablauf noch die Rampe für die Maschinen.', 'Das Gelände hat alle paar Meter einen Punkt. Ein echtes Bauvorhaben braucht eine Vermessung.'],
+      toolWhy: 'Öffnen Sie Ihr eigenes Haus und stellen Sie es an seinen Hang. Kostenlos, ohne Upload.',
+    },
   ],
 }
 

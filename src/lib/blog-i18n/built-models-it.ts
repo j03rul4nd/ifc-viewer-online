@@ -197,6 +197,89 @@ const IT: BuiltModelsText = {
       limits: ['Non ha date né attività. Ci sono gli stati, non il calendario.', 'Non conta i rifiuti per tipo, né lo spazio che occupano le macerie una volta rotte.', 'Non l’abbiamo verificato con le norme edilizie di Barcellona.'],
       toolWhy: 'Apri la tua ristrutturazione e cerca DEMOLISH. Gratis, senza caricare nulla.',
     },
+    {
+      title: 'Scavi e riporti in IFC: una casa su un pendio ripido',
+      seoTitle: 'Casa in pendenza: scavi e riporti in IFC',
+      seoDescription: 'Una casa su un pendio ripido con scavi, muri di sostegno e riporti, in IFC 4.3. Guarda ogni scavo in 3D sul rilievo reale e scarica i file.',
+      excerpt: 'Tre livelli, un muro che regge la collina, dieci scavi e otto riporti. Una casa inventata sopra Barcellona per vedere come si scrivono i movimenti terra in IFC e dove va la terra.',
+      heroAlt: 'Casa a gradoni con tetti di tegole che scende lungo un pendio ripido, con la città di Barcellona e il mare sullo sfondo',
+      keywords: ['scavi e riporti', 'movimento terra bim', 'casa in pendenza', 'scavo revit', 'muro di sostegno ifc', 'ifc terreno', 'IfcEarthworksCut', 'volume di scavo', 'sezione casa in pendenza'],
+      faqs: [
+        { q: 'Come si modella uno scavo in IFC?', a: 'Con IfcEarthworksCut, in IFC 4.3. Lo scavo è legato al terreno da cui è tolto, di solito un IfcGeotechnicalStratum.' },
+        { q: 'Perché il mio volume di scavo è troppo grande?', a: 'Spesso perché lo scavo è una semplice scatola che contiene anche aria sopra il pendio. Conta solo la parte che era dentro il terreno.' },
+        { q: 'La terra occupa più spazio una volta scavata?', a: 'Sì. La terra comune cresce di circa un quarto: 100 metri cubi nel terreno sono 125 sul camion. Argilla e roccia crescono di più.' },
+        { q: 'Posso usare questi muri per casa mia?', a: 'No. Hanno misure usuali e nessuno li ha calcolati. Un pendio vero richiede una relazione geologica e un ingegnere.' },
+      ],
+      refNotes: ['Che cos’è uno scavo, da che cosa si può togliere e che cosa lo può riempire.', 'Tabella 1-1: quanto cresce la terra quando si scava e quanto si riduce compattandola.', 'Il rilievo del pendio, dell’istituto cartografico della Catalogna (CC BY 4.0).', 'Strada, edifici e nomi intorno alla casa, dei suoi collaboratori (ODbL).'],
+      intro: ['In IFC 4.3 la terra che si toglie è un IfcEarthworksCut e quella che si rimette è un IfcEarthworksFill. Ogni scavo appartiene al terreno da cui esce.', 'Questa casa mostra come stanno insieme. Si trova su un pendio ripido sopra Barcellona, sul rilievo della mappa. La casa è inventata e nessuno la progetta lì.'],
+      open: ['Puoi ', 'aprire la casa sul suo pendio', ' nel browser e scaricare i file, senza account.'],
+      takeaways: ['Uno scavo è un vuoto con un volume, legato al terreno da cui esce.', 'La stessa terra ha tre volumi: nel terreno, sul camion e compattata.', 'Tre gradini piccoli chiedono meno scavo in un solo punto di una grande piattaforma.', 'Tieni lo scavo in un file a parte, così nulla viene contato due volte.'],
+      parts: [
+        {
+          h: 'Il pendio decide la casa',
+          p: ['Su un terreno piano scegli una quota e disegni il resto. Su un pendio ogni quota costa terra. Se la casa è alta, il lato a valle resta sospeso. Se è bassa, il lato a monte resta sepolto.', 'Qui il terreno scende di circa sette metri sotto una casa profonda dodici. Perciò la casa scende con lui: tre livelli, ognuno mezzo piano sotto il precedente. Si arriva in auto dall’alto, e il soggiorno è in basso, con la terrazza e la vista.'],
+        },
+        {
+          h: 'Scavare: dieci tagli',
+          p: [['Lo standard dice che cos’è uno scavo: ', 'il vuoto lasciato in un pezzo di terreno', ', che poi può essere riempito da una fondazione o da altra terra. Nel nostro file sono dieci, ognuno con il suo tipo e il suo volume:']],
+          table: {
+            headers: ['Scavo', 'Tipo in IFC', 'Nel terreno'],
+            rows: [
+              ['Terreno vegetale', 'TOPSOILREMOVAL', '139 m³'],
+              ['Dietro il muro a monte', 'BASE_EXCAVATION', '297 m³'],
+              ['Tre gradini per i livelli', 'STEPEXCAVATION', '115 m³'],
+              ['Cortile d’arrivo e scala accanto alla casa', 'CUT', '50 m³'],
+              ['Trincee dei muri e piscina', 'TRENCH, EXCAVATION', '13 m³'],
+              ['Totale', '', '614 m³'],
+            ],
+          },
+          after: 'Quasi la metà è dietro il muro a monte. Quel vuoto è più largo del muro stesso, perché lì deve lavorare qualcuno senza che la terra gli cada addosso. Il disegno della casa finita non lo mostra.',
+        },
+        {
+          h: 'Reggere: un muro, un drenaggio e un’intercapedine',
+          p: ['La collina non si appoggia alla casa. Si appoggia a un muro di sostegno. Dietro il muro ci sono ghiaia, un telo filtrante e un tubo forato che porta via l’acqua. Tra il muro e la casa corre un’intercapedine ventilata, così le stanze sul retro restano asciutte e hanno una finestra.', 'In una sezione si vede tutto insieme. Ogni pezzo è un oggetto, e puoi chiedere a ognuno che cos’è.'],
+        },
+        {
+          h: 'Riempire: che cosa torna e che cosa se ne va',
+          p: [['La terra cambia volume quando la sposti. Abbiamo usato ', 'i fattori medi di un manuale dell’esercito degli Stati Uniti', ' per la terra comune: 1 metro cubo nel terreno diventa 1,25 sul camion e 0,9 una volta compattato.']],
+          table: {
+            headers: ['Terra', 'Sul camion'],
+            rows: [
+              ['Tutto ciò che si scava', '767 m³'],
+              ['Ciò che torna: dietro i muri, sotto il cortile e la terrazza, terreno vegetale', '622 m³'],
+              ['Ciò che se ne va per sempre', '145 m³'],
+              ['Ghiaia da comprare', '77 m³'],
+            ],
+          },
+          after: 'I camion portano via 145 metri cubi, non 614. E i 614 devono aspettare da qualche parte sul pendio mentre si costruiscono i muri. È una domanda per la prima riunione, e il modello è un buon posto per farla.',
+        },
+        {
+          h: 'Due file, e perché',
+          p: ['La casa è un IFC e lo scavo è un altro. Se gli scavi fossero nello stesso file del terreno finito, un programma che somma i volumi potrebbe contare due volte la stessa terra.', ['Separati, i file raccontano anche la storia in ordine: il pendio, gli scavi, la casa. ', 'Apri solo lo scavo', ' per vedere ogni taglio in rosso.']],
+        },
+        {
+          h: 'Controlla il tuo file',
+          p: [['Se ti serve solo il numero, ', 'c’è un modo per calcolare uno scavo dal modello', ' senza disegnare i tagli. Se li hai, guarda queste cose:']],
+          steps: [
+            { title: 'Ogni scavo ha il suo terreno?', body: 'Uno scavo da solo non è valido. Deve essere legato a uno strato o a un riporto.' },
+            { title: 'C’è aria nello scavo?', body: 'Guardalo di lato. Se sporge sopra il pendio, il suo volume è troppo grande.' },
+            { title: 'Quale volume è?', body: 'Nel terreno, sciolto o compattato. IFC ha una quantità diversa per ognuno.' },
+            { title: 'I muri hanno un drenaggio?', body: 'Un muro di sostegno senza uscita per l’acqua è una domanda da fare.' },
+            { title: 'Il riporto arriva al muro?', body: 'Un vuoto tra il riporto e il muro significa che manca qualcosa.' },
+          ],
+        },
+      ],
+      shots: [
+        { alt: 'La casa finita vista dal pendio, con i tetti di tegole, la piscina e la terrazza', caption: 'Trascina il bordo: il pendio prima e la casa al suo posto.', before: { alt: 'Lo stesso pendio senza la casa, con erba e alberi', labels: ['Prima', 'Dopo'] } },
+        { alt: 'Il pendio prima della casa, con ogni scavo disegnato in rosso sul terreno', caption: 'Il pendio con i suoi scavi, dal file dello scavo.' },
+        { alt: 'Sezione del pendio e della casa: tre livelli che scendono a gradoni, ognuno sul suo scavo', caption: 'Sezione: tre livelli, sfalsati di mezzo piano.' },
+        { alt: 'Sezione dietro il muro a monte: ghiaia, drenaggio, muro di sostegno e intercapedine ventilata accanto alla camera', caption: 'Il muro regge la collina. La casa sta accanto.' },
+      ],
+      honest: { title: 'Una casa inventata su un pendio vero', text: 'Il rilievo, la strada e i vicini vengono dalla mappa. La casa, il giardino e lo scavo sono inventati. Gli strati del terreno sono ipotizzati, perché nessuno ha fatto un sondaggio. I muri e le scarpate del cantiere non sono calcolati.' },
+      limitsH: 'Che cosa non fa',
+      limits: ['Non è un consiglio per un pendio vero. Decide il terreno, e qualcuno deve studiarlo.', 'Non mostra l’ordine dei lavori né la rampa per le macchine.', 'Il rilievo ha un punto ogni pochi metri. Un cantiere vero richiede un rilievo del lotto.'],
+      toolWhy: 'Apri la tua casa e mettila sul suo pendio. Gratis, senza caricare nulla.',
+    },
   ],
 }
 

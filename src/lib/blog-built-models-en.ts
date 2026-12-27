@@ -12,7 +12,7 @@ import { buildModelPost, OSM, type Layout, type LivingWords } from './blog-livin
 // Structure here, words in a table; the translations are in blog-i18n/built-models-<lang>.ts.
 
 const DATE = '2026-12-28'
-export const BUILT_MODEL_SLUGS = ['ifc-bridge-model-example', 'ifc-renovation-existing-demolished-new'] as const
+export const BUILT_MODEL_SLUGS = ['ifc-bridge-model-example', 'ifc-renovation-existing-demolished-new', 'ifc-cut-and-fill-sloping-site'] as const
 export interface BuiltModelsText { lang?: string; category: string; posts: LivingWords[] }
 
 const DOCS = 'https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/'
@@ -52,6 +52,25 @@ const LAYOUT: readonly Layout[] = [
       OSM,
     ],
     related: ['compare-ifc-versions-what-changed', 'ifc-housing-stairs-common-areas', 'ifc-bridge-model-example'],
+  },
+  {
+    hero: 'hillside-house', scene: 'hillside-house', minutes: 7,
+    credit: 'IFC Viewer Online · © OpenStreetMap contributors (ODbL) · Relief: ICGC (CC BY 4.0)',
+    parts: [
+      {},
+      { shots: [1], links: [{ cite: 'cut' }] },
+      { shots: [2, 3] },
+      { links: [{ cite: 'soil' }] },
+      { links: [{ href: '/?scene=/scenes/hillside-excavation.scene.json&validate=0' }] },
+      { links: [{ to: 'volume-from-ifc-model-concrete-excavation' }] },
+    ],
+    refs: [
+      { id: 'cut', title: 'Earthworks Cuttings', source: 'buildingSMART, IFC 4.3', url: 'https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/concepts/Object_Composition/Element_Voiding/Earthworks_Cuttings/content.html' },
+      { id: 'soil', title: 'FM 5-434, Earthmoving Operations (2000)', source: 'US Army', url: 'https://vulcanhammer.net/wp-content/uploads/2017/01/fm5_434.pdf' },
+      { id: 'relief', title: 'Model d’Elevacions del Terreny', source: 'Institut Cartogràfic i Geològic de Catalunya', url: 'https://www.icgc.cat/en/Geoinformation-and-Maps/Data-and-products' },
+      OSM,
+    ],
+    related: ['volume-from-ifc-model-concrete-excavation', 'ifc-housing-stairs-common-areas', 'ifc-renovation-existing-demolished-new'],
   },
 ]
 
@@ -270,6 +289,89 @@ const EN: BuiltModelsText = {
         'We did not check it against the building rules of Barcelona.',
       ],
       toolWhy: 'Open your own renovation and search for DEMOLISH. Free, with nothing uploaded.',
+    },
+    {
+      title: 'Cut and Fill in IFC: A House on a Steep Slope',
+      seoTitle: 'IFC Cut and Fill: House on a Steep Slope',
+      seoDescription: 'A house on a steep hillside with its excavation, retaining walls and fill, in IFC 4.3. See each cut on the real relief in 3D and download the files.',
+      excerpt: 'Three floors, a wall that holds the hill, ten cuts and eight fills. A house over Barcelona, invented, to see how earthworks are written in IFC and where the soil goes.',
+      heroAlt: 'Stepped house with tiled roofs going down a steep hillside, with the city of Barcelona and the sea in the background',
+      keywords: ['ifc cut and fill', 'ifc earthworks', 'IfcEarthworksCut', 'IfcEarthworksFill', 'ifc retaining wall', 'ifc topography', 'sloping site house section', 'house on steep slope', 'excavation volume bim'],
+      faqs: [
+        { q: 'How do I model an excavation in IFC?', a: 'With IfcEarthworksCut, in IFC 4.3. The cut is joined to the ground it is taken from, usually an IfcGeotechnicalStratum.' },
+        { q: 'Why is my excavation volume too big?', a: 'Often because the cut is a plain box that also contains air above the slope. Count only the part that was inside the ground.' },
+        { q: 'Does soil take up more room once it is dug out?', a: 'Yes. Common earth grows by about a quarter: 100 cubic metres in the ground are 125 in the lorry. Clay and rock grow more.' },
+        { q: 'Can I use these walls for my own house?', a: 'No. They have usual sizes and nobody calculated them. A real slope needs a ground study and an engineer.' },
+      ],
+      refNotes: ['What a cut is, what it can be taken from, and what can fill it.', 'Table 1-1: how much soil grows when dug and shrinks when compacted.', 'The relief of the hillside, by the Catalan mapping institute (CC BY 4.0).', 'Road, buildings and names around the house, by its contributors (ODbL).'],
+      intro: ['In IFC 4.3, the soil you take away is an IfcEarthworksCut and the soil you put back is an IfcEarthworksFill. Each cut belongs to the ground it is taken from.', 'This house shows how they fit together. It stands on a steep hillside over Barcelona, on the relief of the map. The house is invented, and nobody plans it there.'],
+      open: ['You can ', 'open the house on its slope', ' in your browser and download the files, with no account.'],
+      takeaways: ['A cut is a hole with a volume, joined to the ground it comes from.', 'The same soil has three volumes: in the ground, in the lorry and compacted.', 'Three small steps need less digging in one place than one big platform.', 'Keep the excavation in its own file, so that nothing is counted twice.'],
+      parts: [
+        {
+          h: 'A slope decides the house',
+          p: ['On flat ground you choose a floor level and draw the rest. On a slope, every floor level costs soil. Put the house high and the lower side hangs in the air. Put it low and the upper side is buried.', 'Here the ground drops about seven metres under a house twelve metres deep. So the house goes down with it: three floors, each half a level below the last. You arrive by car at the top, and the living room is at the bottom, with the terrace and the view.'],
+        },
+        {
+          h: 'Dig: ten cuts',
+          p: [['The standard says what a cut is: ', 'the void left in a piece of ground', ', which can later be filled by a foundation or by soil. In our file there are ten, and each one has a type and a volume:']],
+          table: {
+            headers: ['Cut', 'Type in IFC', 'In the ground'],
+            rows: [
+              ['Topsoil', 'TOPSOILREMOVAL', '139 m³'],
+              ['Behind the uphill wall', 'BASE_EXCAVATION', '297 m³'],
+              ['Three steps for the floors', 'STEPEXCAVATION', '115 m³'],
+              ['Arrival court and steps beside the house', 'CUT', '50 m³'],
+              ['Trenches for the walls, and the pool', 'TRENCH, EXCAVATION', '13 m³'],
+              ['Total', '', '614 m³'],
+            ],
+          },
+          after: 'Almost half of it is behind the uphill wall. That hole is wider than the wall itself, because people have to work there and the soil must not fall on them. A drawing of the finished house does not show it.',
+        },
+        {
+          h: 'Hold: a wall, a drain and a gap',
+          p: ['The hill does not lean on the house. It leans on a retaining wall. Behind the wall there is gravel, a filter cloth and a pipe with holes that takes the water away. Between the wall and the house runs a ventilated gap, so the back rooms stay dry and have a window.', 'In a section you see all of it at once. Every piece is an object, so you can ask any of them what it is.'],
+        },
+        {
+          h: 'Fill: what goes back, and what leaves',
+          p: [['Soil changes its volume when you move it. We used ', 'the average factors of a US Army manual', ' for common earth: 1 cubic metre in the ground is 1.25 in the lorry and 0.9 once compacted.']],
+          table: {
+            headers: ['Soil', 'In the lorry'],
+            rows: [
+              ['All that is dug out', '767 m³'],
+              ['What comes back: behind the walls, under the court and the terrace, topsoil', '622 m³'],
+              ['What leaves for good', '145 m³'],
+              ['Gravel that is bought', '77 m³'],
+            ],
+          },
+          after: 'So the lorries carry 145 cubic metres away, not 614. And the 614 have to wait somewhere on a hillside while the walls are built. That is a question for the first meeting, and the model is a good place to ask it.',
+        },
+        {
+          h: 'Two files, and why',
+          p: ['The house is one IFC and the excavation is another. If the cuts were in the same file as the finished ground, a program that adds up volumes could count the same soil twice.', ['Separate files also tell the story in order: the hillside, then the cuts, then the house. ', 'Open the excavation alone', ' to see each cut in red.']],
+        },
+        {
+          h: 'Check your own file',
+          p: [['If you only need the number, ', 'there is a way to work out an excavation from the model', ' without drawing the cuts. If you have them, look at this:']],
+          steps: [
+            { title: 'Does every cut have its ground?', body: 'A cut on its own is not valid. It has to be joined to a stratum or to a fill.' },
+            { title: 'Is there air in the cut?', body: 'Look at it from the side. If it comes out above the slope, its volume is too big.' },
+            { title: 'Which volume is it?', body: 'In the ground, loose or compacted. IFC has a different quantity for each one.' },
+            { title: 'Do the walls have a drain?', body: 'A retaining wall with no way out for the water is a question to ask.' },
+            { title: 'Does the fill reach the wall?', body: 'A gap between the backfill and the wall means that something is missing.' },
+          ],
+        },
+      ],
+      shots: [
+        { alt: 'The finished house from the hillside, with its tiled roofs, the pool and the terrace', caption: 'Drag the edge: the hillside before, and the house at home.', before: { alt: 'The same hillside without the house, with grass and trees', labels: ['Before', 'After'] } },
+        { alt: 'The hillside before the house, with each cut drawn in red on the ground', caption: 'The hillside with its cuts, from the excavation file.' },
+        { alt: 'Section through the hill and the house: three floors that step down, each on its own cut', caption: 'Section: three floors, half a level apart.' },
+        { alt: 'Section behind the uphill wall: gravel, drain, retaining wall and the ventilated gap beside the bedroom', caption: 'The wall holds the hill. The house stands beside it.' },
+      ],
+      honest: { title: 'An invented house on a real slope', text: 'The relief, the road and the neighbours come from the map. The house, its garden and its excavation are invented. The layers of the ground are assumed, because no borehole was drilled. The walls and the slopes of the dig are not calculated.' },
+      limitsH: 'What it does not do',
+      limits: ['It is not advice for a real hillside. The ground decides, and somebody has to study it.', 'It does not show the order of the works or the ramp for the machines.', 'The relief has a point every few metres. A real job needs a survey of the plot.'],
+      toolWhy: 'Open your own house and put it on its slope. Free, with nothing uploaded.',
     },
   ],
 }

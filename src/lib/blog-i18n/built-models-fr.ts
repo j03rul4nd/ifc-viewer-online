@@ -218,6 +218,89 @@ const FR: BuiltModelsText = {
       ],
       toolWhy: 'Ouvrez votre propre rénovation et cherchez DEMOLISH. Gratuit, sans rien envoyer.',
     },
+    {
+      title: 'Déblai et remblai en IFC : une maison sur une forte pente',
+      seoTitle: 'Maison en pente : déblai et remblai en IFC',
+      seoDescription: 'Une maison sur une forte pente avec ses déblais, ses murs de soutènement et ses remblais, en IFC 4.3. À voir en 3D sur le relief réel et à télécharger.',
+      excerpt: 'Trois niveaux, un mur qui retient la colline, dix déblais et huit remblais. Une maison inventée au-dessus de Barcelone, pour voir comment le terrassement s’écrit en IFC et où va la terre.',
+      heroAlt: 'Maison en gradins aux toits de tuiles qui descend une forte pente, avec la ville de Barcelone et la mer au fond',
+      keywords: ['déblai remblai', 'terrassement ifc', 'maison en pente', 'terrain en pente revit', 'terrain ifc', 'mur de soutènement ifc', 'IfcEarthworksCut', 'coupe maison terrain en pente', 'volume de déblai'],
+      faqs: [
+        { q: 'Comment modéliser un terrassement en IFC ?', a: 'Avec IfcEarthworksCut, en IFC 4.3. Le déblai est relié au sol dont il provient, le plus souvent un IfcGeotechnicalStratum.' },
+        { q: 'Pourquoi mon volume de déblai est-il trop grand ?', a: 'Souvent parce que le déblai est une simple boîte qui contient aussi de l’air au-dessus de la pente. Ne comptez que la partie située dans le sol.' },
+        { q: 'La terre prend-elle plus de place une fois extraite ?', a: 'Oui. La terre commune gonfle d’environ un quart : 100 mètres cubes en place en font 125 dans le camion. L’argile et la roche gonflent davantage.' },
+        { q: 'Puis-je utiliser ces murs pour ma maison ?', a: 'Non. Ils ont des dimensions courantes et personne ne les a calculés. Une vraie pente demande une étude de sol et un ingénieur.' },
+      ],
+      refNotes: ['Ce qu’est un déblai, dans quoi il peut être pris et ce qui peut le combler.', 'Tableau 1-1 : combien la terre gonfle à l’extraction et se tasse au compactage.', 'Le relief de la colline, par l’institut cartographique de Catalogne (CC BY 4.0).', 'Route, bâtiments et noms autour de la maison, par ses contributeurs (ODbL).'],
+      intro: ['En IFC 4.3, la terre que l’on enlève est un IfcEarthworksCut et celle que l’on remet est un IfcEarthworksFill. Chaque déblai appartient au sol dont il est tiré.', 'Cette maison montre comment ils s’assemblent. Elle se trouve sur une forte pente au-dessus de Barcelone, sur le relief de la carte. Elle est inventée, et personne ne la projette là.'],
+      open: ['Vous pouvez ', 'ouvrir la maison sur sa pente', ' dans le navigateur et télécharger les fichiers, sans compte.'],
+      takeaways: ['Un déblai est un vide qui a un volume, relié au sol dont il vient.', 'La même terre a trois volumes : en place, dans le camion et compactée.', 'Trois petites marches demandent moins de déblai au même endroit qu’une grande plateforme.', 'Gardez le terrassement dans son propre fichier : rien ne sera compté deux fois.'],
+      parts: [
+        {
+          h: 'La pente décide de la maison',
+          p: ['Sur un terrain plat, on choisit un niveau et on dessine le reste. Sur une pente, chaque niveau coûte de la terre. Maison trop haute : le côté aval reste en l’air. Maison trop basse : le côté amont est enterré.', 'Ici, le sol descend d’environ sept mètres sous une maison de douze mètres de profondeur. La maison descend donc avec lui : trois niveaux, chacun un demi-étage plus bas que le précédent. On arrive en voiture par le haut, et le séjour est en bas, avec la terrasse et la vue.'],
+        },
+        {
+          h: 'Creuser : dix déblais',
+          p: [['La norme dit ce qu’est un déblai : ', 'le vide laissé dans un morceau de sol', ', que des fondations ou de la terre peuvent ensuite combler. Notre fichier en compte dix, chacun avec son type et son volume :']],
+          table: {
+            headers: ['Déblai', 'Type en IFC', 'En place'],
+            rows: [
+              ['Terre végétale', 'TOPSOILREMOVAL', '139 m³'],
+              ['Derrière le mur amont', 'BASE_EXCAVATION', '297 m³'],
+              ['Trois marches pour les niveaux', 'STEPEXCAVATION', '115 m³'],
+              ['Cour d’arrivée et escalier le long de la maison', 'CUT', '50 m³'],
+              ['Tranchées des murs et piscine', 'TRENCH, EXCAVATION', '13 m³'],
+              ['Total', '', '614 m³'],
+            ],
+          },
+          after: 'Près de la moitié se trouve derrière le mur amont. Ce trou est plus large que le mur lui-même : des gens doivent y travailler sans que la terre leur tombe dessus. Le plan de la maison finie ne le montre pas.',
+        },
+        {
+          h: 'Retenir : un mur, un drain et un vide',
+          p: ['La colline ne s’appuie pas sur la maison. Elle s’appuie sur un mur de soutènement. Derrière ce mur, il y a du gravier, un tissu filtrant et un tuyau percé qui évacue l’eau. Entre le mur et la maison court un vide ventilé : les pièces du fond restent sèches et ont une fenêtre.', 'Une coupe montre tout cela d’un coup. Chaque pièce est un objet, et vous pouvez demander à chacune ce qu’elle est.'],
+        },
+        {
+          h: 'Remblayer : ce qui revient et ce qui part',
+          p: [['La terre change de volume quand on la déplace. Nous avons utilisé ', 'les coefficients moyens d’un manuel de l’armée américaine', ' pour la terre commune : 1 mètre cube en place en fait 1,25 dans le camion et 0,9 une fois compacté.']],
+          table: {
+            headers: ['Terre', 'Dans le camion'],
+            rows: [
+              ['Tout ce qui est extrait', '767 m³'],
+              ['Ce qui revient : derrière les murs, sous la cour et la terrasse, terre végétale', '622 m³'],
+              ['Ce qui part pour de bon', '145 m³'],
+              ['Gravier acheté', '77 m³'],
+            ],
+          },
+          after: 'Les camions emportent donc 145 mètres cubes, pas 614. Et les 614 doivent attendre quelque part sur la pente pendant que l’on construit les murs. C’est une question pour la première réunion, et la maquette est un bon endroit pour la poser.',
+        },
+        {
+          h: 'Deux fichiers, et pourquoi',
+          p: ['La maison est un IFC et le terrassement en est un autre. Si les déblais se trouvaient dans le même fichier que le terrain fini, un logiciel qui additionne les volumes pourrait compter la même terre deux fois.', ['Séparés, les fichiers racontent aussi l’histoire dans l’ordre : la pente, les déblais, la maison. ', 'Ouvrez le terrassement seul', ' pour voir chaque déblai en rouge.']],
+        },
+        {
+          h: 'Vérifiez votre propre fichier',
+          p: [['Si vous n’avez besoin que du chiffre, ', 'il existe une façon de calculer un déblai à partir de la maquette', ' sans dessiner les vides. Si vous les avez, regardez ceci :']],
+          steps: [
+            { title: 'Chaque déblai a-t-il son sol ?', body: 'Un déblai isolé n’est pas valide. Il doit être relié à une couche de sol ou à un remblai.' },
+            { title: 'Y a-t-il de l’air dans le déblai ?', body: 'Regardez-le de côté. S’il dépasse au-dessus de la pente, son volume est trop grand.' },
+            { title: 'De quel volume s’agit-il ?', body: 'En place, foisonné ou compacté. L’IFC a une quantité différente pour chacun.' },
+            { title: 'Les murs ont-ils un drain ?', body: 'Un mur de soutènement sans issue pour l’eau est une question à poser.' },
+            { title: 'Le remblai touche-t-il le mur ?', body: 'Un vide entre le remblai et le mur signifie qu’il manque quelque chose.' },
+          ],
+        },
+      ],
+      shots: [
+        { alt: 'La maison finie vue depuis la pente, avec ses toits de tuiles, la piscine et la terrasse', caption: 'Faites glisser le bord : la pente avant, puis la maison à sa place.', before: { alt: 'La même pente sans la maison, avec de l’herbe et des arbres', labels: ['Avant', 'Après'] } },
+        { alt: 'La pente avant la maison, avec chaque déblai dessiné en rouge sur le sol', caption: 'La pente et ses déblais, tirés du fichier de terrassement.' },
+        { alt: 'Coupe de la colline et de la maison : trois niveaux qui descendent en gradins, chacun sur son déblai', caption: 'Coupe : trois niveaux, séparés d’un demi-étage.' },
+        { alt: 'Coupe derrière le mur amont : gravier, drain, mur de soutènement et vide ventilé à côté de la chambre', caption: 'Le mur retient la colline. La maison se tient à côté.' },
+      ],
+      honest: { title: 'Une maison inventée sur une vraie pente', text: 'Le relief, la route et les voisins viennent de la carte. La maison, son jardin et son terrassement sont inventés. Les couches du sol sont supposées, car aucun sondage n’a été fait. Les murs et les talus du chantier ne sont pas calculés.' },
+      limitsH: 'Ce qu’elle ne fait pas',
+      limits: ['Ce n’est pas un conseil pour une vraie pente. Le sol décide, et quelqu’un doit l’étudier.', 'Elle ne montre ni l’ordre des travaux ni la rampe des engins.', 'Le relief a un point tous les quelques mètres. Un vrai chantier demande un relevé du terrain.'],
+      toolWhy: 'Ouvrez votre propre maison et posez-la sur sa pente. Gratuit, sans rien envoyer.',
+    },
   ],
 }
 

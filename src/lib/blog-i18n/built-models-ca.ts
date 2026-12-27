@@ -218,6 +218,89 @@ const CA: BuiltModelsText = {
       ],
       toolWhy: 'Obre la teva pròpia reforma i busca DEMOLISH. Gratis i sense pujar res.',
     },
+    {
+      title: 'Desmunt i terraplè en IFC: una casa en un vessant dret',
+      seoTitle: 'Casa en pendent: desmunt i terraplè en IFC',
+      seoDescription: 'Una casa en un vessant dret amb la seva excavació, els murs i els reblerts, en IFC 4.3. Mira cada desmunt en 3D sobre el relleu real i descarrega els fitxers.',
+      excerpt: 'Tres plantes, un mur que aguanta la muntanya, deu excavacions i vuit reblerts. Una casa inventada sobre Barcelona per veure com s’escriu el moviment de terres en IFC i on va la terra.',
+      heroAlt: 'Casa esglaonada amb teulades de teula que baixa per un vessant dret, amb la ciutat de Barcelona i el mar al fons',
+      keywords: ['desmunt i terraplè', 'casa en pendent', 'moviment de terres bim', 'volum d’excavació', 'mur de contenció ifc', 'ifc terreny', 'IfcEarthworksCut', 'casa en vessant secció'],
+      faqs: [
+        { q: 'Com es modela una excavació en IFC?', a: 'Amb IfcEarthworksCut, en IFC 4.3. L’excavació va unida al terreny d’on es treu, normalment un IfcGeotechnicalStratum.' },
+        { q: 'Per què em surt massa volum d’excavació?', a: 'Sovint perquè l’excavació és una caixa que també conté aire per sobre del vessant. Compta només la part que era dins del terreny.' },
+        { q: 'La terra ocupa més quan es treu?', a: 'Sí. La terra comuna creix més o menys una quarta part: 100 metres cúbics al terreny són 125 al camió. L’argila i la roca creixen més.' },
+        { q: 'Puc fer servir aquests murs per a casa meva?', a: 'No. Tenen mides habituals i ningú no els ha calculat. Un vessant real necessita un estudi geotècnic i un tècnic.' },
+      ],
+      refNotes: ['Què és una excavació, d’on es pot treure i què la pot omplir.', 'Taula 1-1: quant creix la terra en excavar-la i quant s’encongeix en compactar-la.', 'El relleu del vessant, de l’Institut Cartogràfic i Geològic de Catalunya (CC BY 4.0).', 'Carretera, edificis i noms al voltant de la casa, dels seus col·laboradors (ODbL).'],
+      intro: ['En IFC 4.3, la terra que es treu és un IfcEarthworksCut i la que es torna a posar és un IfcEarthworksFill. Cada excavació pertany al terreny d’on surt.', 'Aquesta casa ensenya com encaixen. És en un vessant dret sobre Barcelona, damunt del relleu del mapa. La casa és inventada i ningú no la projecta allà.'],
+      open: ['Pots ', 'obrir la casa al seu vessant', ' al navegador i descarregar els fitxers, sense compte.'],
+      takeaways: ['Una excavació és un buit amb volum, unit al terreny d’on surt.', 'La mateixa terra té tres volums: al terreny, al camió i compactada.', 'Tres esglaons petits demanen menys excavació en un mateix punt que una gran plataforma.', 'Deixa l’excavació al seu propi fitxer i res no es comptarà dues vegades.'],
+      parts: [
+        {
+          h: 'El vessant decideix la casa',
+          p: ['En un terreny pla tries una cota i dibuixes la resta. En un vessant, cada cota costa terra. Si poses la casa alta, el costat de baix queda a l’aire. Si la poses baixa, el costat de dalt queda enterrat.', 'Aquí el terreny baixa uns set metres sota una casa de dotze metres de fons. Per això la casa baixa amb ell: tres plantes, cadascuna mig nivell per sota de l’anterior. S’hi arriba en cotxe per dalt i la sala és a baix, amb la terrassa i les vistes.'],
+        },
+        {
+          h: 'Excavar: deu talls',
+          p: [['L’estàndard diu què és una excavació: ', 'el buit que queda en un tros de terreny', ', que després pot omplir una fonamentació o més terra. Al nostre fitxer n’hi ha deu, cadascuna amb el seu tipus i el seu volum:']],
+          table: {
+            headers: ['Excavació', 'Tipus en IFC', 'Al terreny'],
+            rows: [
+              ['Terra vegetal', 'TOPSOILREMOVAL', '139 m³'],
+              ['Darrere del mur de dalt', 'BASE_EXCAVATION', '297 m³'],
+              ['Tres esglaons per a les plantes', 'STEPEXCAVATION', '115 m³'],
+              ['Pati d’arribada i escala al costat de la casa', 'CUT', '50 m³'],
+              ['Rases dels murs i piscina', 'TRENCH, EXCAVATION', '13 m³'],
+              ['Total', '', '614 m³'],
+            ],
+          },
+          after: 'Gairebé la meitat és darrere del mur de dalt. Aquest buit és més ample que el mateix mur, perquè hi ha de treballar gent i la terra no els pot caure a sobre. El plànol de la casa acabada no l’ensenya.',
+        },
+        {
+          h: 'Aguantar: un mur, un drenatge i una cambra',
+          p: ['La muntanya no es recolza en la casa. Es recolza en un mur de contenció. Darrere del mur hi ha grava, una làmina filtrant i un tub amb forats que s’emporta l’aigua. Entre el mur i la casa queda una cambra ventilada, i així les habitacions del darrere són seques i tenen finestra.', 'En una secció es veu tot alhora. Cada peça és un objecte, així que pots preguntar a qualsevol què és.'],
+        },
+        {
+          h: 'Omplir: el que torna i el que se’n va',
+          p: [['La terra canvia de volum quan la mous. Hem fet servir ', 'els factors mitjans d’un manual de l’exèrcit dels Estats Units', ' per a terra comuna: 1 metre cúbic al terreny són 1,25 al camió i 0,9 un cop compactat.']],
+          table: {
+            headers: ['Terra', 'Al camió'],
+            rows: [
+              ['Tot el que s’excava', '767 m³'],
+              ['El que torna: darrere dels murs, sota el pati i la terrassa, terra vegetal', '622 m³'],
+              ['El que se’n va per sempre', '145 m³'],
+              ['Grava que es compra', '77 m³'],
+            ],
+          },
+          after: 'Els camions s’emporten 145 metres cúbics, no 614. I els 614 han d’esperar en algun lloc del vessant mentre es fan els murs. És una pregunta per a la primera reunió, i el model és un bon lloc per fer-la.',
+        },
+        {
+          h: 'Dos fitxers, i per què',
+          p: ['La casa és un IFC i l’excavació n’és un altre. Si les excavacions fossin al mateix fitxer que el terreny acabat, un programa que suma volums podria comptar la mateixa terra dues vegades.', ['A més, per separat expliquen la història en ordre: el vessant, els talls i la casa. ', 'Obre només l’excavació', ' per veure cada tall en vermell.']],
+        },
+        {
+          h: 'Revisa el teu propi fitxer',
+          p: [['Si només necessites la xifra, ', 'hi ha una manera de calcular una excavació des del model', ' sense dibuixar els talls. Si els tens, mira això:']],
+          steps: [
+            { title: 'Cada excavació té el seu terreny?', body: 'Una excavació solta no és vàlida. Ha d’anar unida a un estrat o a un reblert.' },
+            { title: 'Hi ha aire a l’excavació?', body: 'Mira-la de costat. Si sobresurt per damunt del vessant, el volum és massa gran.' },
+            { title: 'Quin volum és?', body: 'Al terreny, solt o compactat. L’IFC té una quantitat diferent per a cadascun.' },
+            { title: 'Els murs tenen drenatge?', body: 'Un mur de contenció sense sortida per a l’aigua és una pregunta que cal fer.' },
+            { title: 'El reblert arriba al mur?', body: 'Un buit entre el reblert i el mur vol dir que falta alguna cosa.' },
+          ],
+        },
+      ],
+      shots: [
+        { alt: 'La casa acabada vista des del vessant, amb les teulades, la piscina i la terrassa', caption: 'Arrossega la vora: el vessant abans i la casa al seu lloc.', before: { alt: 'El mateix vessant sense la casa, amb herba i arbres', labels: ['Abans', 'Després'] } },
+        { alt: 'El vessant abans de la casa, amb cada excavació dibuixada en vermell sobre el terreny', caption: 'El vessant amb els seus talls, del fitxer d’excavació.' },
+        { alt: 'Secció del vessant i la casa: tres plantes que baixen en esglaons, cadascuna sobre la seva excavació', caption: 'Secció: tres plantes, amb mig nivell entre l’una i l’altra.' },
+        { alt: 'Secció darrere del mur de dalt: grava, drenatge, mur de contenció i cambra ventilada al costat del dormitori', caption: 'El mur aguanta la muntanya. La casa és al costat.' },
+      ],
+      honest: { title: 'Una casa inventada en un vessant real', text: 'El relleu, la carretera i els veïns surten del mapa. La casa, el jardí i l’excavació són inventats. Les capes del terreny són suposades, perquè ningú no ha fet cap sondeig. Els murs i els talussos de l’obra no estan calculats.' },
+      limitsH: 'El que no fa',
+      limits: ['No és un consell per a un vessant real. Mana el terreny, i algú l’ha d’estudiar.', 'No ensenya l’ordre de l’obra ni la rampa de les màquines.', 'El relleu té un punt cada pocs metres. Una obra real necessita un aixecament de la parcel·la.'],
+      toolWhy: 'Obre la teva pròpia casa i posa-la al seu vessant. Gratis i sense pujar res.',
+    },
   ],
 }
 

@@ -197,6 +197,89 @@ const PT: BuiltModelsText = {
       limits: ['Não tem datas nem tarefas. Os estados estão lá, o calendário não.', 'Não conta os resíduos por tipo, nem o espaço que o entulho ocupa depois de quebrado.', 'Não o conferimos com as normas de construção de Barcelona.'],
       toolWhy: 'Abra a sua própria reforma e procure DEMOLISH. Grátis, sem enviar nada.',
     },
+    {
+      title: 'Corte e aterro em IFC: uma casa em um terreno íngreme',
+      seoTitle: 'Casa em terreno inclinado: corte e aterro em IFC',
+      seoDescription: 'Uma casa em uma encosta íngreme com escavação, muros de arrimo e aterros, em IFC 4.3. Veja cada corte em 3D sobre o relevo real e baixe os arquivos.',
+      excerpt: 'Três níveis, um muro que segura o morro, dez cortes e oito aterros. Uma casa inventada acima de Barcelona para ver como a terraplenagem se escreve em IFC e para onde vai a terra.',
+      heroAlt: 'Casa escalonada com telhados de telha que desce uma encosta íngreme, com a cidade de Barcelona e o mar ao fundo',
+      keywords: ['corte e aterro', 'terraplenagem bim', 'casa em terreno inclinado', 'casa em declive corte', 'muro de arrimo ifc', 'ifc terreno', 'IfcEarthworksCut', 'volume de escavação', 'escavação revit'],
+      faqs: [
+        { q: 'Como modelar uma escavação em IFC?', a: 'Com IfcEarthworksCut, no IFC 4.3. O corte fica ligado ao terreno de onde sai, em geral um IfcGeotechnicalStratum.' },
+        { q: 'Por que o meu volume de escavação sai grande demais?', a: 'Muitas vezes porque o corte é uma caixa simples que também contém ar acima da encosta. Conte só a parte que estava dentro do terreno.' },
+        { q: 'A terra ocupa mais espaço depois de escavada?', a: 'Sim. A terra comum cresce cerca de um quarto: 100 metros cúbicos no terreno são 125 no caminhão. Argila e rocha crescem mais.' },
+        { q: 'Posso usar estes muros na minha casa?', a: 'Não. Eles têm medidas usuais e ninguém os calculou. Uma encosta real precisa de um estudo do solo e de um engenheiro.' },
+      ],
+      refNotes: ['O que é um corte, de onde pode ser tirado e o que pode preenchê-lo.', 'Tabela 1-1: quanto a terra cresce ao ser escavada e quanto encolhe ao ser compactada.', 'O relevo da encosta, do instituto cartográfico da Catalunha (CC BY 4.0).', 'Rua, prédios e nomes em volta da casa, dos seus colaboradores (ODbL).'],
+      intro: ['No IFC 4.3, a terra que sai é um IfcEarthworksCut e a terra que volta é um IfcEarthworksFill. Cada corte pertence ao terreno de onde é tirado.', 'Esta casa mostra como eles se encaixam. Ela fica em uma encosta íngreme acima de Barcelona, sobre o relevo do mapa. A casa é inventada, e ninguém a planeja ali.'],
+      open: ['Você pode ', 'abrir a casa na sua encosta', ' no navegador e baixar os arquivos, sem conta.'],
+      takeaways: ['Um corte é um vazio com volume, ligado ao terreno de onde sai.', 'A mesma terra tem três volumes: no terreno, no caminhão e compactada.', 'Três degraus pequenos pedem menos escavação em um só ponto do que uma grande plataforma.', 'Deixe a escavação no seu próprio arquivo, e nada será contado duas vezes.'],
+      parts: [
+        {
+          h: 'A encosta decide a casa',
+          p: ['Em um terreno plano, você escolhe um nível e desenha o resto. Em uma encosta, cada nível custa terra. Se a casa fica alta, o lado de baixo fica no ar. Se fica baixa, o lado de cima fica enterrado.', 'Aqui o terreno desce cerca de sete metros sob uma casa de doze metros de profundidade. Por isso a casa desce com ele: três níveis, cada um meio andar abaixo do anterior. Chega-se de carro por cima, e a sala fica embaixo, com a varanda e a vista.'],
+        },
+        {
+          h: 'Escavar: dez cortes',
+          p: [['O padrão diz o que é um corte: ', 'o vazio que fica em um pedaço de terreno', ', que depois pode ser preenchido por uma fundação ou por terra. No nosso arquivo são dez, cada um com o seu tipo e o seu volume:']],
+          table: {
+            headers: ['Corte', 'Tipo em IFC', 'No terreno'],
+            rows: [
+              ['Terra vegetal', 'TOPSOILREMOVAL', '139 m³'],
+              ['Atrás do muro de cima', 'BASE_EXCAVATION', '297 m³'],
+              ['Três degraus para os níveis', 'STEPEXCAVATION', '115 m³'],
+              ['Pátio de chegada e escada ao lado da casa', 'CUT', '50 m³'],
+              ['Valas dos muros e piscina', 'TRENCH, EXCAVATION', '13 m³'],
+              ['Total', '', '614 m³'],
+            ],
+          },
+          after: 'Quase metade está atrás do muro de cima. Esse vazio é mais largo que o próprio muro, porque ali precisa trabalhar gente sem que a terra caia em cima. A planta da casa pronta não mostra isso.',
+        },
+        {
+          h: 'Segurar: um muro, um dreno e um vão',
+          p: ['O morro não se apoia na casa. Ele se apoia em um muro de arrimo. Atrás do muro há brita, uma manta filtrante e um tubo furado que leva a água embora. Entre o muro e a casa corre um vão ventilado, e assim os quartos de trás ficam secos e têm janela.', 'Em um corte do modelo você vê tudo de uma vez. Cada peça é um objeto, e dá para perguntar a qualquer uma o que ela é.'],
+        },
+        {
+          h: 'Aterrar: o que volta e o que vai embora',
+          p: [['A terra muda de volume quando é movida. Usamos ', 'os fatores médios de um manual do exército dos Estados Unidos', ' para terra comum: 1 metro cúbico no terreno vira 1,25 no caminhão e 0,9 depois de compactado.']],
+          table: {
+            headers: ['Terra', 'No caminhão'],
+            rows: [
+              ['Tudo o que é escavado', '767 m³'],
+              ['O que volta: atrás dos muros, sob o pátio e a varanda, terra vegetal', '622 m³'],
+              ['O que vai embora de vez', '145 m³'],
+              ['Brita comprada', '77 m³'],
+            ],
+          },
+          after: 'Os caminhões levam 145 metros cúbicos, não 614. E os 614 precisam esperar em algum lugar da encosta enquanto os muros são feitos. É uma pergunta para a primeira reunião, e o modelo é um bom lugar para fazê-la.',
+        },
+        {
+          h: 'Dois arquivos, e por quê',
+          p: ['A casa é um IFC e a escavação é outro. Se os cortes estivessem no mesmo arquivo do terreno pronto, um programa que soma volumes poderia contar a mesma terra duas vezes.', ['Separados, os arquivos também contam a história em ordem: a encosta, os cortes, a casa. ', 'Abra só a escavação', ' para ver cada corte em vermelho.']],
+        },
+        {
+          h: 'Confira o seu próprio arquivo',
+          p: [['Se você só precisa do número, ', 'há um jeito de calcular uma escavação a partir do modelo', ' sem desenhar os cortes. Se você os tem, olhe isto:']],
+          steps: [
+            { title: 'Cada corte tem o seu terreno?', body: 'Um corte solto não é válido. Ele precisa estar ligado a uma camada de solo ou a um aterro.' },
+            { title: 'Há ar no corte?', body: 'Olhe de lado. Se ele passa acima da encosta, o volume está grande demais.' },
+            { title: 'Qual volume é?', body: 'No terreno, solto ou compactado. O IFC tem uma quantidade diferente para cada um.' },
+            { title: 'Os muros têm dreno?', body: 'Um muro de arrimo sem saída para a água é uma pergunta a fazer.' },
+            { title: 'O aterro chega até o muro?', body: 'Um vazio entre o aterro e o muro quer dizer que falta alguma coisa.' },
+          ],
+        },
+      ],
+      shots: [
+        { alt: 'A casa pronta vista da encosta, com os telhados, a piscina e a varanda', caption: 'Arraste a borda: a encosta antes e a casa no seu lugar.', before: { alt: 'A mesma encosta sem a casa, com grama e árvores', labels: ['Antes', 'Depois'] } },
+        { alt: 'A encosta antes da casa, com cada corte desenhado em vermelho no terreno', caption: 'A encosta com os seus cortes, do arquivo de escavação.' },
+        { alt: 'Corte da encosta e da casa: três níveis que descem em degraus, cada um sobre a sua escavação', caption: 'Corte: três níveis, com meio andar entre um e outro.' },
+        { alt: 'Corte atrás do muro de cima: brita, dreno, muro de arrimo e vão ventilado ao lado do quarto', caption: 'O muro segura o morro. A casa fica ao lado.' },
+      ],
+      honest: { title: 'Uma casa inventada em uma encosta real', text: 'O relevo, a rua e os vizinhos vêm do mapa. A casa, o jardim e a escavação são inventados. As camadas do solo são supostas, porque ninguém fez uma sondagem. Os muros e os taludes da obra não foram calculados.' },
+      limitsH: 'O que ela não faz',
+      limits: ['Não é um conselho para uma encosta real. Quem manda é o terreno, e alguém precisa estudá-lo.', 'Não mostra a ordem da obra nem a rampa das máquinas.', 'O relevo tem um ponto a cada poucos metros. Uma obra real precisa de um levantamento do lote.'],
+      toolWhy: 'Abra a sua própria casa e coloque-a na sua encosta. Grátis, sem enviar nada.',
+    },
   ],
 }
 

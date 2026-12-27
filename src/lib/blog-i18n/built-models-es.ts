@@ -218,6 +218,89 @@ const ES: BuiltModelsText = {
       ],
       toolWhy: 'Abre tu propia reforma y busca DEMOLISH. Gratis y sin subir nada.',
     },
+    {
+      title: 'Desmonte y terraplén en IFC: una casa en una ladera empinada',
+      seoTitle: 'Casa en pendiente: desmonte y terraplén en IFC',
+      seoDescription: 'Una casa en una ladera empinada con su excavación, sus muros y sus rellenos, en IFC 4.3. Mira cada desmonte en 3D sobre el relieve real y descarga los archivos.',
+      excerpt: 'Tres plantas, un muro que aguanta la montaña, diez excavaciones y ocho rellenos. Una casa inventada sobre Barcelona para ver cómo se escribe el movimiento de tierras en IFC y adónde va la tierra.',
+      heroAlt: 'Casa escalonada con tejados de teja que baja por una ladera empinada, con la ciudad de Barcelona y el mar al fondo',
+      keywords: ['desmonte y terraplen', 'casa en pendiente', 'movimiento de tierras bim', 'volumen de excavacion', 'muro de contencion ifc', 'ifc terreno', 'IfcEarthworksCut', 'casa en ladera seccion', 'excavacion revit'],
+      faqs: [
+        { q: '¿Cómo se modela una excavación en IFC?', a: 'Con IfcEarthworksCut, en IFC 4.3. La excavación va unida al terreno del que se saca, normalmente un IfcGeotechnicalStratum.' },
+        { q: '¿Por qué me sale demasiado volumen de excavación?', a: 'A menudo porque la excavación es una caja que también contiene aire por encima de la ladera. Cuenta solo la parte que estaba dentro del terreno.' },
+        { q: '¿La tierra ocupa más cuando se saca?', a: 'Sí. La tierra común crece más o menos una cuarta parte: 100 metros cúbicos en el terreno son 125 en el camión. La arcilla y la roca crecen más.' },
+        { q: '¿Puedo usar estos muros para mi casa?', a: 'No. Tienen medidas habituales y nadie los ha calculado. Una ladera real necesita un estudio geotécnico y un técnico.' },
+      ],
+      refNotes: ['Qué es una excavación, de qué se puede sacar y qué la puede rellenar.', 'Tabla 1-1: cuánto crece la tierra al excavarla y cuánto encoge al compactarla.', 'El relieve de la ladera, del instituto cartográfico de Cataluña (CC BY 4.0).', 'Carretera, edificios y nombres alrededor de la casa, de sus colaboradores (ODbL).'],
+      intro: ['En IFC 4.3, la tierra que se quita es un IfcEarthworksCut y la que se vuelve a poner es un IfcEarthworksFill. Cada excavación pertenece al terreno del que sale.', 'Esta casa enseña cómo encajan. Está en una ladera empinada sobre Barcelona, encima del relieve del mapa. La casa es inventada y nadie la proyecta allí.'],
+      open: ['Puedes ', 'abrir la casa en su ladera', ' en el navegador y descargar los archivos, sin cuenta.'],
+      takeaways: ['Una excavación es un hueco con volumen, unido al terreno del que sale.', 'La misma tierra tiene tres volúmenes: en el terreno, en el camión y compactada.', 'Tres escalones pequeños piden menos excavación en un mismo punto que una gran plataforma.', 'Deja la excavación en su propio archivo y nada se contará dos veces.'],
+      parts: [
+        {
+          h: 'La ladera decide la casa',
+          p: ['En un terreno llano eliges una cota y dibujas el resto. En una ladera, cada cota cuesta tierra. Si pones la casa alta, el lado de abajo queda en el aire. Si la pones baja, el lado de arriba queda enterrado.', 'Aquí el terreno baja unos siete metros bajo una casa de doce metros de fondo. Por eso la casa baja con él: tres plantas, cada una medio nivel por debajo de la anterior. Se llega en coche por arriba y el salón está abajo, con la terraza y las vistas.'],
+        },
+        {
+          h: 'Excavar: diez cortes',
+          p: [['El estándar dice qué es una excavación: ', 'el hueco que queda en un trozo de terreno', ', que después puede llenar una cimentación o más tierra. En nuestro archivo hay diez, cada una con su tipo y su volumen:']],
+          table: {
+            headers: ['Excavación', 'Tipo en IFC', 'En el terreno'],
+            rows: [
+              ['Tierra vegetal', 'TOPSOILREMOVAL', '139 m³'],
+              ['Detrás del muro de arriba', 'BASE_EXCAVATION', '297 m³'],
+              ['Tres escalones para las plantas', 'STEPEXCAVATION', '115 m³'],
+              ['Patio de llegada y escalera junto a la casa', 'CUT', '50 m³'],
+              ['Zanjas de los muros y piscina', 'TRENCH, EXCAVATION', '13 m³'],
+              ['Total', '', '614 m³'],
+            ],
+          },
+          after: 'Casi la mitad está detrás del muro de arriba. Ese hueco es más ancho que el propio muro, porque allí tiene que trabajar gente y la tierra no se les puede caer encima. El plano de la casa terminada no lo enseña.',
+        },
+        {
+          h: 'Aguantar: un muro, un drenaje y una cámara',
+          p: ['La montaña no se apoya en la casa. Se apoya en un muro de contención. Detrás del muro hay grava, una lámina filtrante y un tubo con agujeros que se lleva el agua. Entre el muro y la casa queda una cámara ventilada, y así las habitaciones de atrás están secas y tienen ventana.', 'En una sección se ve todo a la vez. Cada pieza es un objeto, así que puedes preguntarle a cualquiera qué es.'],
+        },
+        {
+          h: 'Rellenar: lo que vuelve y lo que se va',
+          p: [['La tierra cambia de volumen cuando la mueves. Hemos usado ', 'los factores medios de un manual del ejército de Estados Unidos', ' para tierra común: 1 metro cúbico en el terreno son 1,25 en el camión y 0,9 una vez compactado.']],
+          table: {
+            headers: ['Tierra', 'En el camión'],
+            rows: [
+              ['Todo lo que se excava', '767 m³'],
+              ['Lo que vuelve: detrás de los muros, bajo el patio y la terraza, tierra vegetal', '622 m³'],
+              ['Lo que se va para siempre', '145 m³'],
+              ['Grava que se compra', '77 m³'],
+            ],
+          },
+          after: 'Los camiones se llevan 145 metros cúbicos, no 614. Y los 614 tienen que esperar en algún sitio de la ladera mientras se hacen los muros. Es una pregunta para la primera reunión, y el modelo es un buen lugar para hacerla.',
+        },
+        {
+          h: 'Dos archivos, y por qué',
+          p: ['La casa es un IFC y la excavación es otro. Si las excavaciones estuvieran en el mismo archivo que el terreno terminado, un programa que suma volúmenes podría contar la misma tierra dos veces.', ['Además, por separado cuentan la historia en orden: la ladera, los cortes y la casa. ', 'Abre solo la excavación', ' para ver cada corte en rojo.']],
+        },
+        {
+          h: 'Revisa tu propio archivo',
+          p: [['Si solo necesitas la cifra, ', 'hay una forma de calcular una excavación desde el modelo', ' sin dibujar los cortes. Si los tienes, mira esto:']],
+          steps: [
+            { title: '¿Cada excavación tiene su terreno?', body: 'Una excavación suelta no es válida. Tiene que ir unida a un estrato o a un relleno.' },
+            { title: '¿Hay aire en la excavación?', body: 'Mírala de lado. Si sobresale por encima de la ladera, su volumen es demasiado grande.' },
+            { title: '¿Qué volumen es?', body: 'En el terreno, suelto o compactado. IFC tiene una cantidad distinta para cada uno.' },
+            { title: '¿Los muros tienen drenaje?', body: 'Un muro de contención sin salida para el agua es una pregunta que hay que hacer.' },
+            { title: '¿El relleno llega al muro?', body: 'Un hueco entre el relleno y el muro quiere decir que falta algo.' },
+          ],
+        },
+      ],
+      shots: [
+        { alt: 'La casa terminada vista desde la ladera, con sus tejados, la piscina y la terraza', caption: 'Arrastra el borde: la ladera antes y la casa en su sitio.', before: { alt: 'La misma ladera sin la casa, con hierba y árboles', labels: ['Antes', 'Después'] } },
+        { alt: 'La ladera antes de la casa, con cada excavación dibujada en rojo sobre el terreno', caption: 'La ladera con sus cortes, del archivo de excavación.' },
+        { alt: 'Sección de la ladera y la casa: tres plantas que bajan en escalones, cada una sobre su excavación', caption: 'Sección: tres plantas, con medio nivel entre una y otra.' },
+        { alt: 'Sección detrás del muro de arriba: grava, drenaje, muro de contención y cámara ventilada junto al dormitorio', caption: 'El muro aguanta la montaña. La casa está al lado.' },
+      ],
+      honest: { title: 'Una casa inventada en una ladera real', text: 'El relieve, la carretera y los vecinos salen del mapa. La casa, su jardín y su excavación son inventados. Las capas del terreno son supuestas, porque nadie ha hecho un sondeo. Los muros y los taludes de la obra no están calculados.' },
+      limitsH: 'Lo que no hace',
+      limits: ['No es un consejo para una ladera real. Manda el terreno, y alguien tiene que estudiarlo.', 'No enseña el orden de la obra ni la rampa de las máquinas.', 'El relieve tiene un punto cada pocos metros. Una obra real necesita un levantamiento de la parcela.'],
+      toolWhy: 'Abre tu propia casa y ponla en su ladera. Gratis y sin subir nada.',
+    },
   ],
 }
 
