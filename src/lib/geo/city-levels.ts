@@ -154,7 +154,7 @@ export function createCityLevels(): CityLevels {
 /** The lighter shapes of a crown, shared by every square of its species. */
 function levelsOf(mesh: THREE.InstancedMesh): Array<{ geometry: THREE.BufferGeometry; error: number }> {
   const full = { geometry: mesh.geometry, error: 0 }
-  const shape = /^osm-trees-(broadleaf|needleleaf|columnar|palm)$/.exec(mesh.name)?.[1] as TreeShape | undefined
+  const shape = /^osm-trees-(broadleaf|needleleaf|columnar|palm|pine)$/.exec(mesh.name)?.[1] as TreeShape | undefined
   // The unlit crown carries its shade in the vertices: it has one shape.
   if (!shape || mesh.geometry.getAttribute('color')) return [full]
   return [full, ...lightCanopies(shape)]

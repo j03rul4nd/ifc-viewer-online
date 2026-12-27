@@ -3,7 +3,7 @@ import { crownBase, crownRadiusFor, nearestTrees, nearTreeGeometry, shadeCrown, 
 import { canopyGeometry } from './tree-geometry'
 import type { TreeShape } from './feature-variation'
 
-const SHAPES: TreeShape[] = ['broadleaf', 'needleleaf', 'columnar', 'palm']
+const SHAPES: TreeShape[] = ['broadleaf', 'needleleaf', 'columnar', 'palm', 'pine']
 
 describe('near trees', () => {
   it.each(SHAPES)('builds %s inside the tree it stands for, for about 200 triangles', (shape) => {

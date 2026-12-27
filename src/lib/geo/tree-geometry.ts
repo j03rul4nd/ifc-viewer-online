@@ -248,6 +248,18 @@ function columnarCanopy(detail = 1): THREE.BufferGeometry {
 }
 
 /**
+ * Mediterranean pine: a loose head of separate cushions, wide and shallow, higher on one side,
+ * on a long bare stem. Its outline is what tells a southern wood from a northern one.
+ */
+function pineCanopy(detail = 2): THREE.BufferGeometry {
+  return lobedCrown(detail, [1, 1, 0.66], [
+    [0, 0, 0.10, 0.66], [0.46, 0.10, 0.16, 0.50], [-0.34, 0.36, 0.30, 0.46], [-0.26, -0.44, 0.02, 0.48],
+    [0.24, -0.42, 0.30, 0.42], [0.50, -0.24, -0.16, 0.38], [0.10, 0.52, -0.12, 0.42], [-0.54, 0.00, -0.06, 0.42],
+    [-0.08, 0.06, 0.58, 0.42],
+  ], 0.55)
+}
+
+/**
  * Palm: a radial burst of fronds. Nothing else in this set looks remotely like
  * one, and a coastal or Mediterranean site rendered with round green balls is
  * the kind of detail a client notices immediately.
@@ -278,6 +290,7 @@ const CANOPY_BUILDERS: Record<TreeShape, () => THREE.BufferGeometry> = {
   needleleaf: needleleafCanopy,
   columnar: columnarCanopy,
   palm: palmCanopy,
+  pine: pineCanopy,
 }
 
 /**
@@ -303,6 +316,9 @@ export function lightCanopies(shape: TreeShape): ReadonlyArray<LightCanopy> {
     made = shape === 'broadleaf' ? [
       { geometry: normalize(broadleafCanopy(1)), error: 0.07 },
       { geometry: normalize(broadleafCanopy(0)), error: 0.22 },
+    ] : shape === 'pine' ? [
+      { geometry: normalize(pineCanopy(1)), error: 0.12 },
+      { geometry: normalize(pineCanopy(0)), error: 0.28 },
     ] : shape === 'columnar' ? [{ geometry: normalize(columnarCanopy(0)), error: 0.19 }]
       : shape === 'needleleaf' ? [{ geometry: normalize(merge([
         cone(1.0, 0.52, 5, 0), cone(0.66, 0.48, 5, 0.28), cone(0.38, 0.40, 4, 0.62),
@@ -364,6 +380,8 @@ export const TREE_PROPORTIONS: Record<TreeShape, TreeProportions> = {
   // A fir's skirt reaches the ground-most branches but the trunk still shows.
   needleleaf: { trunk: 0.18, crown: 0.82, trunkRadius: 0.09, crownDrop: 0.08 },
   columnar:   { trunk: 0.20, crown: 0.55, trunkRadius: 0.10, crownDrop: 0.12 },
+  // Half of a pine is stem.
+  pine:       { trunk: 0.50, crown: 1.0,  trunkRadius: 0.09, crownDrop: 0.10 },
   // Fronds spring from the very top of the stem. Nothing overlaps.
   palm:       { trunk: 0.68, crown: 1.15, trunkRadius: 0.07, crownDrop: 0 },
 }
