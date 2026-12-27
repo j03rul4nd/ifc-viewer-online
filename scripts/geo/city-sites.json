@@ -83,6 +83,8 @@
   },
   "sites": {
     "peaje-envalira": {"box": "envalira", "lat": 42.54902, "lon": 1.69714, "heading": 110, "dist": {"bird": 260, "mid": 110, "street": 38}, "up": {"bird": 0.5, "mid": 0.3}, "what": "Andorra, west mouth of the Envalira tunnel: toll booths at 2,000 m"},
+    "tunel-envalira": {"box": "envalira", "lat": 42.546783, "lon": 1.699474, "heading": 133, "over": 3, "dist": {"bird": 260, "mid": 90, "street": 60}, "up": {"bird": 0.5, "mid": 0.25}, "what": "Andorra, west mouth of the Envalira tunnel: portal on the mountainside, from the approach", "street": {"lat": 42.546783, "lon": 1.699474, "heading": 133}},
+    "tunel-envalira-valle": {"box": "envalira", "lat": 42.548, "lon": 1.6982, "heading": 150, "over": 0, "dist": {"bird": 700, "mid": 420, "street": 40}, "up": {"bird": 0.45, "mid": 0.3}, "what": "Andorra, toll and tunnel mouth together, from the valley side"},
     "peaje-cadi": {"box": "cadi", "lat": 42.34017, "lon": 1.83916, "heading": 190, "dist": {"bird": 260, "mid": 110, "street": 38}, "up": {"bird": 0.5, "mid": 0.3}, "what": "Túnel del Cadí, north side: toll"},
     "peaje-vallvidrera": {"box": "vallvidrera", "lat": 41.43724, "lon": 2.07535, "heading": 60, "dist": {"bird": 260, "mid": 110, "street": 38}, "up": {"bird": 0.5, "mid": 0.3}, "what": "Barcelona, Vallvidrera tunnels: toll plaza"},
     "comunidad-diagonalmar": {"box": "diagonalmar", "lat": 41.4085, "lon": 2.2155, "heading": 40, "dist": {"bird": 260, "mid": 110, "street": 38}, "up": {"bird": 0.6, "mid": 0.4}, "what": "Barcelona, Diagonal Mar: towers with shared gardens and pools"},
