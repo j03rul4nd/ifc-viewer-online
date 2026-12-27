@@ -130,6 +130,8 @@ export function fuseCatastro(input: CatastroFusionInput): CatastroFusionResult {
     // priority Catastro floors > Overture holds.
     const own = t[HEIGHT_SOURCE_TAG] === undefined
     const id = `o:${elKey(el)}`
+    // One query can bring a way twice, and the scene is read from the first copy.
+    if (target.has(id)) continue
     candidates.push({
       id, source: 'osm', ring,
       heightM: own ? num(t['height']) : undefined,
