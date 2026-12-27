@@ -111,25 +111,18 @@ export function parsePanelAllowlist(raw: string | null | undefined): PanelId[] |
   return ALL_PANEL_IDS.filter((id) => entries.includes(id))
 }
 
-// ── Overflow cue ──────────────────────────────────────────────────────────────
+// ── What fits ─────────────────────────────────────────────────────────────────
 
-export interface OverflowEdges {
-  /** Content is scrolled past the top edge. */
-  top: boolean
-  /** Content continues below the bottom edge. */
-  bottom: boolean
-}
+/** The rail's own measures, as PanelRail draws them: 32px buttons, 4px gaps, 4px padding, 1px border. */
+const RAIL_BUTTON_PX = 32
+const RAIL_GAP_PX = 4
+const RAIL_FRAME_PX = 10
 
-/** Which edges of a scroller hide content (1px slack for subpixel layouts). */
-export function overflowEdges(m: { scrollTop: number; scrollHeight: number; clientHeight: number }): OverflowEdges {
-  if (m.scrollHeight <= m.clientHeight + 1) return { top: false, bottom: false }
-  return { top: m.scrollTop > 1, bottom: m.scrollTop + m.clientHeight < m.scrollHeight - 1 }
-}
-
-/** CSS mask that fades the clipped edges, or null when nothing is clipped. */
-export function overflowMask(e: OverflowEdges): string | null {
-  if (!e.top && !e.bottom) return null
-  const top = e.top ? 'transparent 0, #000 20px' : '#000 0'
-  const bottom = e.bottom ? '#000 calc(100% - 20px), transparent 100%' : '#000 100%'
-  return `linear-gradient(to bottom, ${top}, ${bottom})`
+/**
+ * How many tools the rail draws in `height` px; the rest go behind its "More
+ * tools" button, which takes a place of its own.
+ */
+export function railSlots(height: number, count: number): number {
+  const places = Math.floor((height - RAIL_FRAME_PX + RAIL_GAP_PX) / (RAIL_BUTTON_PX + RAIL_GAP_PX))
+  return places >= count ? count : Math.max(0, places - 1)
 }
