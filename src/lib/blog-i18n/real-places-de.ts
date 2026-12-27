@@ -72,6 +72,17 @@ const DE: RealPlacesText = {
         'Ist der Tunnel der Karte länger als Ihr Modell, geht er dahinter weiter.',
         'Die Leuchten des Modells beleuchten seine Auskleidung. Innen ist also kein schwarzes Loch.',
       ],
+      parts: {
+        h: 'Wenn der Tunnel in mehreren Dateien kommt',
+        p: ['Niemand übergibt einen Tunnel in einer einzigen Datei. Die Wände kommen aus einem Büro, die Fahrbahn aus einem anderen, Leuchten, Ventilatoren und Rohre aus drei weiteren. Also haben wir es auch so gemacht: ', 'Öffnen Sie den Tunnel in sechs IFC-Dateien', ', 340 Meter, alle mit derselben Kartenumrechnung.'],
+        list: [
+          'Die Dateien passen von selbst zusammen, weil sie dieselbe Kartenumrechnung haben.',
+          'Ein Knopf je System: Tragwerk, Fahrbahn, Elektro, Lüftung, Sicherheit und Wasser. Eines bleibt farbig, der Rest wird blass.',
+          'Sie fahren die Straße entlang und sehen die Stationierung, gelesen aus dem IfcAlignment der Straßendatei. Hat keine Datei eine, sehen Sie die Meter ab dem Portal.',
+          'Von außen werden Berg und Schale durchsichtig, und Sie sehen die Ausrüstung an ihrem Platz.',
+        ],
+        after: 'Das geht auch mit Ihren Dateien. Ist darin alles ein IfcBuildingElementProxy, richtet sich der Viewer nach dem Dateinamen: Eine Datei namens Lüftung gehört zur Lüftung.',
+      },
       honest: { title: 'Das ist nicht der echte Tunnel', text: 'Der Verlauf der Straße, ihre zwei Fahrstreifen und die lichte Höhe stammen aus OpenStreetMap. Portal, Mauern, Ausstattung und Mautstelle sind erfunden, mit üblichen Maßen. Nehmen Sie kein einziges Maß davon ab.' },
       limitsH: 'Was es nicht leistet',
       limits: [

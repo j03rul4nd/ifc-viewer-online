@@ -72,6 +72,17 @@ const CA: RealPlacesText = {
         'Si el túnel del mapa és més llarg que el teu model, continua per darrere.',
         'Els llums del model il·luminen el seu revestiment, i així l’interior no és un forat negre.',
       ],
+      parts: {
+        h: 'Quan el túnel arriba en diversos fitxers',
+        p: ['Ningú no lliura un túnel en un sol fitxer. Els murs vénen d’una oficina, la carretera d’una altra, i els llums, els ventiladors i les canonades de tres més. Així que també ho vam fer així: ', 'obre el túnel en sis fitxers IFC', ', 340 metres, tots amb la mateixa conversió de mapa.'],
+        list: [
+          'Els fitxers encaixen sols, perquè comparteixen la conversió de mapa.',
+          'Un botó per sistema: estructura, carretera, electricitat, ventilació, seguretat i aigua. Un queda en color i la resta s’atenua.',
+          'Recorres la carretera amb el punt quilomètric a la pantalla, llegit de l’IfcAlignment del fitxer de la carretera. Si cap fitxer no el porta, veus els metres des de la boca.',
+          'Des de fora, la muntanya i el revestiment es tornen transparents i veus els equips al seu lloc.',
+        ],
+        after: 'També funciona amb els teus fitxers. Si tot hi és IfcBuildingElementProxy, el visor es guia pel nom: un fitxer que es diu ventilació va a ventilació.',
+      },
       honest: { title: 'Aquest no és el túnel real', text: 'El traçat de la carretera, els dos carrils i el gàlib venen d’OpenStreetMap. La boca, els murs, els equips i el peatge són inventats, amb mides habituals. No en prenguis ni una sola mida.' },
       limitsH: 'El que no fa',
       limits: [

@@ -72,6 +72,17 @@ const PT: RealPlacesText = {
         'Se o túnel do mapa for mais longo que o seu modelo, ele continua por trás.',
         'As luminárias do modelo iluminam o revestimento, então o interior não é um buraco negro.',
       ],
+      parts: {
+        h: 'Quando o túnel chega em vários arquivos',
+        p: ['Ninguém entrega um túnel em um único arquivo. As paredes vêm de um escritório, a pista de outro, e as luzes, os ventiladores e as tubulações de outros três. Então também fizemos assim: ', 'abra o túnel em seis arquivos IFC', ', 340 metros, todos com a mesma conversão de mapa.'],
+        list: [
+          'Os arquivos se encaixam sozinhos, porque têm a mesma conversão de mapa.',
+          'Um botão por sistema: estrutura, pista, elétrica, ventilação, segurança e água. Um fica em cores e o resto se apaga.',
+          'Você percorre a pista com a estaca na tela, lida do IfcAlignment do arquivo da pista. Se nenhum arquivo a traz, você vê os metros desde o emboque.',
+          'De fora, a montanha e o revestimento ficam transparentes e você vê os equipamentos no lugar.',
+        ],
+        after: 'Também funciona com os seus arquivos. Se tudo neles é IfcBuildingElementProxy, o visualizador se guia pelo nome: um arquivo chamado ventilação vai para ventilação.',
+      },
       honest: { title: 'Este não é o túnel real', text: 'O traçado da rodovia, suas duas faixas e o gabarito vêm do OpenStreetMap. O emboque, os muros, os equipamentos e o pedágio são inventados, com medidas usuais. Não tire nenhuma medida deles.' },
       limitsH: 'O que ele não faz',
       limits: [

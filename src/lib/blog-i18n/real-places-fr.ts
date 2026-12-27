@@ -72,6 +72,17 @@ const FR: RealPlacesText = {
         'Si le tunnel de la carte est plus long que votre maquette, il continue derrière.',
         'Les luminaires de la maquette éclairent son revêtement : l’intérieur n’est pas un trou noir.',
       ],
+      parts: {
+        h: 'Quand le tunnel arrive en plusieurs fichiers',
+        p: ['Personne ne livre un tunnel en un seul fichier. Les parois viennent d’un bureau, la chaussée d’un autre, et l’éclairage, les ventilateurs et les conduites de trois autres. Nous l’avons donc fait aussi de cette façon : ', 'ouvrez le tunnel en six fichiers IFC', ', 340 mètres, tous avec la même conversion cartographique.'],
+        list: [
+          'Les fichiers s’assemblent tout seuls, car ils partagent la même conversion cartographique.',
+          'Un bouton par système : structure, chaussée, électricité, ventilation, sécurité et eau. L’un reste en couleur, les autres s’estompent.',
+          'Vous parcourez la route avec le point kilométrique à l’écran, lu dans l’IfcAlignment du fichier de la chaussée. Si aucun fichier n’en contient, vous voyez les mètres depuis la tête du tunnel.',
+          'De l’extérieur, la montagne et le revêtement deviennent transparents et vous voyez les équipements à leur place.',
+        ],
+        after: 'Cela marche aussi avec vos fichiers. Si tout y est en IfcBuildingElementProxy, la visionneuse se fie au nom : un fichier appelé ventilation va à la ventilation.',
+      },
       honest: { title: 'Ce n’est pas le vrai tunnel', text: 'Le tracé de la route, ses deux voies et son gabarit viennent d’OpenStreetMap. La tête, les murs, les équipements et le péage sont inventés, avec des dimensions courantes. N’en tirez aucune mesure.' },
       limitsH: 'Ce que l’outil ne fait pas',
       limits: [

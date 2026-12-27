@@ -72,6 +72,17 @@ const IT: RealPlacesText = {
         'Se la galleria della mappa è più lunga del tuo modello, continua dietro di esso.',
         'Le lampade del modello illuminano il suo rivestimento, quindi l’interno non è un buco nero.',
       ],
+      parts: {
+        h: 'Quando la galleria arriva in più file',
+        p: ['Nessuno consegna una galleria in un solo file. Le pareti arrivano da uno studio, la strada da un altro, e luci, ventilatori e tubazioni da altri tre. Quindi l’abbiamo fatta anche così: ', 'apri la galleria in sei file IFC', ', 340 metri, tutti con la stessa conversione cartografica.'],
+        list: [
+          'I file vanno a posto da soli, perché condividono la conversione cartografica.',
+          'Un pulsante per impianto: struttura, strada, elettrico, ventilazione, sicurezza e acqua. Uno resta a colori, il resto si attenua.',
+          'Percorri la strada con la progressiva sullo schermo, letta dall’IfcAlignment del file della strada. Se nessun file la contiene, vedi i metri dall’imbocco.',
+          'Dall’esterno la montagna e il rivestimento diventano trasparenti e vedi gli impianti al loro posto.',
+        ],
+        after: 'Funziona anche con i tuoi file. Se dentro è tutto IfcBuildingElementProxy, il visualizzatore guarda il nome: un file chiamato ventilazione va alla ventilazione.',
+      },
       honest: { title: 'Questa non è la galleria vera', text: 'Il tracciato della strada, le sue due corsie e la sua altezza libera vengono da OpenStreetMap. L’imbocco, i muri, gli impianti e il casello sono inventati, con misure abituali. Non ricavarne nemmeno una misura.' },
       limitsH: 'Che cosa non fa',
       limits: [

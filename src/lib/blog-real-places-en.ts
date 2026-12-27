@@ -16,6 +16,7 @@ const DATE = '2026-12-27'
 export const REAL_PLACE_SLUGS = ['ifc-road-tunnel-model-3d-map', 'ifc-shop-units-shopping-centre', 'ifc-housing-stairs-common-areas'] as const
 const SCENES = ['envalira-tunnel-toll', 'shopping-centre-shops', 'barcelona-eixample-house'] as const
 const OTHER_SCENES = ['madrid-community-garden', 'tokyo-gallery-block'] as const
+const PARTS_SCENE = 'envalira-tunnel-systems'
 const DOCS = 'https://standards.buildingsmart.org/IFC/DEV/IFC4_3/HTML/lexical/'
 
 /** Text with one link in it: before, link text, after. */
@@ -46,6 +47,8 @@ export interface PlaceWords {
   mapH: string
   map1: string
   mapList: string[]
+  /** The same thing handed over in several files, with a scene of its own. */
+  parts?: { h: string; p: Linked; list: string[]; after: string }
   honest: { title: string; text: string }
   limitsH: string
   limits: string[]
@@ -135,6 +138,17 @@ const EN: RealPlacesText = {
         'If the mapped tunnel is longer than your model, it goes on behind it.',
         'The lamps of the model light its lining, so the inside is not a black hole.',
       ],
+      parts: {
+        h: 'When the tunnel comes in several files',
+        p: ['Nobody hands over a tunnel in one file. The walls come from one office, the road from another, and the lamps, the fans and the pipes from three more. So we made it that way too: ', 'open the tunnel in six IFC files', ', 340 metres of it, all on the same map conversion.'],
+        list: [
+          'The files fall into place together, because they share one map conversion.',
+          'A button for each system: structure, road, electrical, ventilation, safety and water. One stays in colour, the rest fades.',
+          'You travel along the road with the station on screen, read from the IfcAlignment of the road file. If no file has one, you see metres from the mouth instead.',
+          'From outside, the mountain and the lining turn transparent, and you see the equipment in its place.',
+        ],
+        after: 'It works with your own files too. If everything in them is an IfcBuildingElementProxy, the viewer goes by the file name: a file called ventilation goes to ventilation.',
+      },
       honest: { title: 'This is not the real tunnel', text: 'The line of the road, its two lanes and its clearance come from OpenStreetMap. The portal, the walls, the equipment and the toll plaza are invented, with usual sizes. Do not take a single measurement from them.' },
       limitsH: 'What it does not do',
       limits: [
@@ -363,6 +377,12 @@ export function buildRealPlacePosts(t: RealPlacesText): BlogPost[] {
         { type: 'p', text: w.map1 },
         { type: 'ul', items: w.mapList },
         shot(2),
+        ...(w.parts ? [
+          { type: 'h2' as const, text: w.parts.h },
+          { type: 'p' as const, text: [w.parts.p[0], { text: w.parts.p[1], href: scene(PARTS_SCENE) }, w.parts.p[2]] as RichText },
+          { type: 'ul' as const, items: w.parts.list },
+          { type: 'p' as const, text: w.parts.after },
+        ] : []),
         { type: 'callout', variant: 'warning', title: w.honest.title, text: w.honest.text },
         { type: 'h2', text: w.limitsH },
         { type: 'ul', items: w.limits },
