@@ -99,6 +99,7 @@ import { dropWhere, findGores, laneDropTapers, type FoundGore, type GoreRoad, ty
 import { appendSheet, sceneDeckMergeSteps, type SceneDecks, type SheetDraw } from './deck-merge-scene'
 import type { DeckLevel, DeckSheet } from './deck-merge'
 import { runToEnd, type Steps } from './steps'
+import { mouthLid } from './tunnel-portal'
 import { sceneEarthworksSteps, sceneStreetBridges, sceneStreetBridgeSteps, type SceneEarthworks } from './street-earthworks'
 import { appendStreetBridge } from './bridge-body'
 import { isChineseBuilt } from './chinese-kinds'
@@ -108,7 +109,7 @@ import { CUT_FROM_M, CUT_WORTH_M, outsideCutsSteps } from './earthworks'
 import { groundForSolver, roadContextOf, sceneRoadContextSteps } from './scene-road-context'
 import {
   appendEarthworks, CAST_DEPTH, deckBay, isRampTop, lidMesh, LID_TOP_LIFT_M, platformBase, SLAB_M, structureMesh,
-  INTERIOR_ORDER, LID_LIFT_M, StructureSink, type DeckEdge,
+  INTERIOR_ORDER, LID_LIFT_M, StructureSink, vaultsBeside, type DeckEdge,
 } from './road-structures'
 import { isSeaCut } from './coastline'
 import { busPlanOptions, busPlansFor } from './bus-stop-mesh'
@@ -4442,6 +4443,10 @@ function* lidSteps(
   works: SceneEarthworks, opts: LayerMeshOptions, frame: GroundFrame, origin: { nx: number; ny: number },
 ): Steps<Float32Array> {
   const mToN = frame.mToN, out: number[] = []
+  for (const p of works.portals) if (p.vault) {
+    const b = vaultsBeside(p, works.portals)
+    out.push(...mouthLid(p, works.ways.find((w) => w.id === p.wayId), Math.min(b.left ?? Infinity, b.right ?? Infinity) < 40, frame.zAtElevationM(p.groundM) + (p.bedM - p.groundM) * mToN, mToN))
+  }
   for (const r of works.cuts) {
     yield
     // At the top of a ramp the lid comes down to the street: standing over it, it

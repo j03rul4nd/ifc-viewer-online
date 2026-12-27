@@ -22,6 +22,7 @@ import { GrowableArray } from './growable-array'
 import type { EarthWay, Earthworks, P2, Portal, Region, RegionVertex } from './earthworks'
 import { BANK_SHOULDER_M, betweenWays, onMouth, TRENCH_SHOULDER_M } from './earthworks'
 import type { Steps } from './steps'
+import { vaultPortal, type Beside } from './tunnel-portal'
 
 export type RGB = readonly [number, number, number]
 
@@ -479,7 +480,21 @@ export const boreShade = (d: number, length: number): number =>
  */
 const NO_SUN: readonly [number, number, number] = [0, 0, -1]
 
+/** Half the way to the vault at either side of this one, metres: the two bores of a motorway. */
+export function vaultsBeside(p: Portal, others: ReadonlyArray<Portal>): Beside {
+  const out: Beside = { left: null, right: null }
+  for (const o of others) {
+    if (o === p || !o.vault) continue
+    const dx = o.at.x - p.at.x, dy = o.at.y - p.at.y, lat = dy * p.into.x - dx * p.into.y, fwd = dx * p.into.x + dy * p.into.y
+    if (Math.abs(fwd) > 30 || Math.abs(lat) > 40 || Math.abs(lat) < 2 || o.into.x * p.into.x + o.into.y * p.into.y < 0.8) continue
+    const k = lat > 0 ? 'left' : 'right', half = Math.abs(lat) / 2
+    out[k] = Math.min(out[k] ?? Infinity, half)
+  }
+  return out
+}
+
 function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>, way: EarthWay | undefined): void {
+  if (p.vault) { vaultPortal(sink, p, way, vaultsBeside(p, others)); return }
   const f = sink.frame, m = f.mToN
   const side: P2 = { x: -p.into.y, y: p.into.x }
   const bed = f.z(p.bedM, p.groundM), top = bed + p.heightM * m
