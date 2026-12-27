@@ -1572,7 +1572,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (modelGroundTimer) clearTimeout(modelGroundTimer)
     modelGroundTimer = setTimeout(() => {
       modelGroundTimer = null
-      void computeModelGrounds().then((done) => {
+      // Beside the one the map hangs from, a model is put in its place after it was read: read it again there.
+      const strayed = readAt.some(({ object, at }) => { object.updateMatrixWorld(true); const e = object.matrixWorld.elements; return at.elements.some((v, i) => Math.abs(v - e[i]) > 0.002) })
+      void (strayed ? computeModelFootprints().then(() => true) : computeModelGrounds()).then((done) => {
         if (!done) return
         restage()
         if (subsurfaceMode === 'cut') applySubsurface()
@@ -1592,6 +1594,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }, 200)
   }
   let modelMoved = false
+  /** Where each model stood when its parts were read. */
+  let readAt: Array<{ object: THREE.Object3D; at: THREE.Matrix4 }> = []
   let refits = 0
   /** What the last build asked the models about, and what they took of it. */
   let standingAsked: ReadonlyArray<OsmFeature> = []
@@ -1604,17 +1608,18 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   async function computeModelFootprints(): Promise<void> {
     const frags = ctx.getModelFragments?.() ?? null
     const roots = ctx.getModelObjects?.()
-    if ((!frags || frags.length === 0) && (!roots || roots.length === 0)) { projectedFootprints = null; modelParts = []; modelGrounds = []; clearModelGround(); return }
+    if ((!frags || frags.length === 0) && (!roots || roots.length === 0)) { projectedFootprints = null; modelParts = []; readAt = []; modelGrounds = []; clearModelGround(); return }
     const run = ++footprintRun
     const t0 = performance.now()
     const out: SceneFootprint[] = []
     footprintReason = null
     if (frags && frags.length) {
-      const read: typeof modelParts = []
+      const read: typeof modelParts = [], stood: typeof readAt = []
       for (const f of frags) {
         // A model switched off describes nothing: what it replaced comes back.
         if (!f.object.visible) continue
         f.object.updateMatrixWorld(true)
+        stood.push({ object: f.object, at: f.object.matrixWorld.clone() })
         const parts = new ModelParts()
         const fp = await footprintFromFragments(f.model, f.object.matrixWorld, { onPart: (cls, p, i, m) => parts.add(cls, p, i, m.elements) })
         if (run !== footprintRun) return
@@ -1622,7 +1627,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         if (fp.footprint) { out.push(fp); if (fp.reason) footprintReason = fp.reason }
         else footprintReason = fp.reason ?? 'no footprint'
       }
-      modelParts = read
+      modelParts = read; readAt = stood
       await computeModelGrounds()
       if (run !== footprintRun) return
     } else {
@@ -6608,7 +6613,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // `.sampleGroundM(nx, ny)` is what a ground correction did at a point.
     ;(globalThis as Record<string, unknown>).__geoTerrain = () => terrain
     // Where each model opens the ground, and the ground it was measured against.
-    ;(globalThis as Record<string, unknown>).__modelGrounds = () => ({ grounds: modelGrounds, drawnGroundY, markers: markerObjs.length, mode: subsurfaceMode })
+    ;(globalThis as Record<string, unknown>).__modelGrounds = () => ({ grounds: modelGrounds, drawnGroundY, markers: markerObjs.length, mode: subsurfaceMode, models: ctx.getModelFragments?.() ?? [], light: ctx.keyLight })
     // Bench handle (scripts/geo/map-bench.mjs): read, force and hold the
     // flat map's quality mode — the governor would otherwise move it.
     ;(globalThis as Record<string, unknown>).__basemapQuality = {

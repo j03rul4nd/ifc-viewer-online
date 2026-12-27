@@ -125,7 +125,7 @@ for i in range(12): k.box('red' if i % 2 else 'white', -0.06, -3.6 + i * 0.6, -0
 for y in (-3.0, 0.0, 3.0): k.tube('galv', [(0, y, 0.09), (0, y, 1.16)], 0.012, 6)
 h = axis.heading(S - 14)
 m.add('IfcMember', 'Frame of the height gauge', cut, G, mat='galv', x=x, y=n, z=z, yaw=h, ptype='STRUT'); m.add('IfcMember', 'Height gauge, 4.3 m', cut, k, mat='white', x=x, y=n, z=z, yaw=h, ptype='MEMBER', props={'ClearHeightM': 4.3})
-sg = R.round_sign('4,3 m', 0.42, size=0.2); q = Kit(); q.merge(sg, 0, -0.2, 0.28, yaw=0); m.add('IfcSign', 'Clear height 4.3 m', cut, q, mat='red', x=x, y=n, z=z, yaw=h - math.pi / 2, ptype='PICTORAL')
+sg = R.round_sign('4,3 m', 0.42, size=0.2); q = Kit(); q.merge(sg, 3.9, -0.2, 0.28, yaw=0); m.add('IfcSign', 'Clear height 4.3 m', cut, q, mat='red', x=x, y=n, z=z, yaw=h - math.pi / 2, ptype='PICTORAL')
 
 # ── The tube ──────────────────────────────────────────────────────────────────
 T.Tube(m, sw, S, END, tube, openings=NICHES + DOORS, layby=LAYBY, bore=B)

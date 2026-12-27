@@ -466,7 +466,7 @@ export class ModelGroundRaster {
    * An ESTIMATE; it only says how high, and whoever asks never lowers the ground to it.
    */
   private overBore(bores: ReadonlyArray<{ cells: number[]; crownM: number }>, bore: Uint8Array, zone: Uint8Array): (x: number, z: number) => number | null {
-    const { w, cell, bed } = this, EARTH_M = 1, SIDE = 1 / 1.5, REACH_M = 15, BEHIND_M = 2.2
+    const { w, cell, bed } = this, EARTH_M = 1, SIDE = 1 / 1.5, REACH_M = 15, BEHIND_M = 3.5
     const at = (k: number): Pt => { const i = k % w; return { x: this.u0 + (i + 0.5) * cell, y: this.v0 + ((k - i) / w + 0.5) * cell } }
     let u0 = Infinity, v0 = Infinity, u1 = -Infinity, v1 = -Infinity
     for (const b of bores) for (const k of b.cells) { const p = at(k); u0 = Math.min(u0, p.x); u1 = Math.max(u1, p.x); v0 = Math.min(v0, p.y); v1 = Math.max(v1, p.y) }

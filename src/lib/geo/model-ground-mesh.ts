@@ -187,7 +187,7 @@ function edges(
     const held = solid(0.12) || solid(0.3) || solid(-0.1) || solid(-0.25)
     // Down to what the model has beside the opening, its roof as a rule. Only where it has nothing is
     // there earth to hold, all the way down: a wall there anywhere else hangs across the hall.
-    const deep = closed ? beside! - 0.05 : beside !== null ? Math.max(beside - 0.05, street - 1.5) : held ? street - 0.3 : own !== null ? own - 0.25 : g.minY
+    const deep = closed ? Math.max(beside! - 0.05, street - 0.15) : beside !== null ? Math.max(beside - 0.05, street - 1.5) : held ? street - 0.3 : own !== null ? own - 0.25 : g.minY
     const foot = Math.min(street - 0.15, deep)
     const A = (y: number): V3 => [a.x, y, a.y], B = (y: number): V3 => [b.x, y, b.y]
     const face = (p: V3, q: V3, r: V3, s: V3, to: Pt, tone: Tone, deep: Tone): void => {
