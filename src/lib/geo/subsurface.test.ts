@@ -112,6 +112,20 @@ describe('materials', () => {
     expect(m.depthWrite).toBe(true)
   })
 
+  it('x-ray holds a surface that paints its own alpha to its opacity, and lets go after', () => {
+    const m = new THREE.MeshStandardMaterial()
+    const saved = saveMaterial(m, 'xray')
+    applyMode(m, 'xray', null)
+    expect(m.defines).toMatchObject({ STANDARD: '', SEE_THROUGH: '' })
+    expect(THREE.ShaderChunk.opaque_fragment.match(/ifdef SEE_THROUGH/g)).toHaveLength(1)
+    restoreMaterial(m, saved)
+    expect(m.defines).toEqual({ STANDARD: '' })
+    // A hand-written shader has no `opacity` of its own.
+    const own = new THREE.ShaderMaterial()
+    applyMode(own, 'xray', null)
+    expect(own.defines).toEqual({})
+  })
+
   it('cut leaves a material that already clips alone', () => {
     const own = [new THREE.Plane()]
     const m = new THREE.MeshBasicMaterial()

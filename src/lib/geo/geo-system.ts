@@ -1693,11 +1693,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * Where the models really take the ground: what stands over it and what opens
    * it. Not their plan: a street, its trees and its lamps go on over a station.
    */
-  function standingPolygons(): Array<{ polygon: THREE.Vector2[]; riseM: number }> {
+  function standingPolygons(): Array<{ polygon: THREE.Vector2[]; riseM: number; bore: boolean }> {
     if (!geoRoot || modelGrounds.length === 0) return []
     const v = new THREE.Vector3()
     return modelGrounds.flatMap(({ ground: g }) => [...g.above, ...g.rings.map((r) => r.outer)].map((ring) => ({
-      riseM: g.topM, polygon: ring.map((p) => { const l = geoRoot!.worldToLocal(v.set(p.x, 0, p.y)); return new THREE.Vector2(l.x, l.y) }),
+      riseM: g.topM, bore: !!g.boreLines?.length, polygon: ring.map((p) => { const l = geoRoot!.worldToLocal(v.set(p.x, 0, p.y)); return new THREE.Vector2(l.x, l.y) }),
     })))
   }
   /** The same for the layers: the measured ground, or the plan while there is none. */
@@ -4178,8 +4178,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       case 'road': case 'rail': {
         // Roads keep clear of the loaded models as of OSM buildings; the
         // model's own OSM outline was suppressed, so its plan stands in.
+        // A road tunnel is no house to keep off: the street runs into it at its full width.
         const linearOpts = key === 'road' && suppressContext
-          ? { ...opts, solidFootprints: modelGrounds.length > 0 ? standingPolygons().filter((p) => p.riseM > 2.5).map((p) => p.polygon) : modelPlanPolygons(true) }
+          ? { ...opts, solidFootprints: modelGrounds.length > 0 ? standingPolygons().filter((p) => p.riseM > 2.5 && !p.bore).map((p) => p.polygon) : modelPlanPolygons(true) }
           : opts
         const built = await buildLinearLayerSliced(features, key, { ...linearOpts, joinStreets: streetSurfacesElsewhere }, { alive })
         if (built === undefined) return undefined
