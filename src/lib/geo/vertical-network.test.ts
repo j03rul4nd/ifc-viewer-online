@@ -659,3 +659,26 @@ describe('a bridge in line with its street', () => {
     expect(peak(over(3))).toBeGreaterThan(2)
   })
 })
+
+describe('a short street from a bridge to the avenue beside the railway', () => {
+  // The avenue goes on past the junction, which is one of its own vertices. The ground falls along the bridge.
+  const road = (w: VerticalWay): VerticalWay => ({ ...w, road: { halfWidthM: 3, link: false, rank: 4 } })
+  const ground = (_nx: number, ny: number): number => { const y = ny / M_TO_N; return Math.max(-20, Math.min(20, y)) * 0.05 - (Math.abs(y) < 11 ? 8 : 0) }
+  const solved = new Map(solveVerticalNetwork([
+    way('rail', [[-300, 0], [0, 0], [300, 0]], { railway: 'rail' }, 'railway'),
+    road(way('south', [[-200, -24], [0, -24], [200, -24]], { highway: 'residential' })),
+    road(way('up', [[0, -24], [0, -14]], { highway: 'residential' })),
+    road(way('deck', [[0, -14], [0, 14]], { highway: 'residential', bridge: 'yes', layer: '1' })),
+    road(way('down', [[0, 14], [0, 24]], { highway: 'residential' })),
+    road(way('north', [[-200, 24], [0, 24], [200, 24]], { highway: 'residential' })),
+  ], { mToN: M_TO_N, groundTrusted: () => true, groundM: ground }).map((p) => [p.wayId, p]))
+  it('leaves the avenue as level as it was', () => {
+    for (const id of ['south', 'north']) {
+      const p = solved.get(id)!
+      p.elevationM.forEach((e, i) => expect(Math.abs(e - p.groundM[i])).toBeLessThan(0.06))
+    }
+  })
+  it('and stands no higher than the streets at its two ends', () => {
+    expect(peak(solved.get('deck')!)).toBeLessThan(1.15)
+  })
+})
