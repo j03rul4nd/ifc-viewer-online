@@ -15,6 +15,7 @@ import type { SpatialNode } from '../../types'
 import { simulateSkiDayHere } from '../ski/ski-states'
 import { simulateTrainsHere } from '../trains/train-sim'
 import { PLATFORMS_URL, tracksHere } from '../trains/train-platforms'
+import { simulateTunnelDay, TUNNEL_DAY_URL } from './tunnel-day'
 import { buildCatalog, newTwinId, queryMatches, type Binding, type CatalogEntry, type DeviceSource, type TwinRule, type ElementRef } from './devices'
 
 export const SIM_HOME_URL = 'sim:home'
@@ -148,6 +149,8 @@ export const SIM_PRESETS: Record<string, (tMs: number) => unknown> = {
   'sim:trains': simulateTrainsHere,
   // Not a simulation: what the map works out from the trains it draws.
   [PLATFORMS_URL]: tracksHere,
+  // A road tunnel: air, fans, light, power (public/scenes/envalira-tunnel-day).
+  [TUNNEL_DAY_URL]: simulateTunnelDay,
   [SIM_ITOPS_URL]: (t) => simulateItOps(t),
   [SIM_HOME_URL]: simulateHome,
   [SIM_COMMUNITY_URL]: (t) => simulateCommunity(t),
