@@ -1,5 +1,10 @@
 {
   "boxes": {
+    "envalira": {"lat": 42.549, "lon": 1.6985},
+    "cadi": {"lat": 42.3395, "lon": 1.8395},
+    "vallvidrera": {"lat": 41.4378, "lon": 2.0752},
+    "diagonalmar": {"lat": 41.4085, "lon": 2.2155},
+    "lastablas": {"lat": 40.5075, "lon": -3.6695},
     "gotic": {"lat": 41.383, "lon": 2.1765},
     "chiangmai": {"lat": 18.7917, "lon": 98.9925},
     "avila": {"lat": 40.6568, "lon": -4.699},
@@ -77,6 +82,11 @@
     "andorralavella": {"lat": 42.5075, "lon": 1.5218}
   },
   "sites": {
+    "peaje-envalira": {"box": "envalira", "lat": 42.54902, "lon": 1.69714, "heading": 110, "dist": {"bird": 260, "mid": 110, "street": 38}, "up": {"bird": 0.5, "mid": 0.3}, "what": "Andorra, west mouth of the Envalira tunnel: toll booths at 2,000 m"},
+    "peaje-cadi": {"box": "cadi", "lat": 42.34017, "lon": 1.83916, "heading": 190, "dist": {"bird": 260, "mid": 110, "street": 38}, "up": {"bird": 0.5, "mid": 0.3}, "what": "Túnel del Cadí, north side: toll"},
+    "peaje-vallvidrera": {"box": "vallvidrera", "lat": 41.43724, "lon": 2.07535, "heading": 60, "dist": {"bird": 260, "mid": 110, "street": 38}, "up": {"bird": 0.5, "mid": 0.3}, "what": "Barcelona, Vallvidrera tunnels: toll plaza"},
+    "comunidad-diagonalmar": {"box": "diagonalmar", "lat": 41.4085, "lon": 2.2155, "heading": 40, "dist": {"bird": 260, "mid": 110, "street": 38}, "up": {"bird": 0.6, "mid": 0.4}, "what": "Barcelona, Diagonal Mar: towers with shared gardens and pools"},
+    "comunidad-lastablas": {"box": "lastablas", "lat": 40.5075, "lon": -3.6695, "heading": 20, "dist": {"bird": 260, "mid": 110, "street": 38}, "up": {"bird": 0.6, "mid": 0.4}, "what": "Madrid, Las Tablas: closed blocks round a shared garden, pool and padel court"},
     "gotic-piso": {"box": "gotic", "lat": 41.379735, "lon": 2.178775, "heading": 35, "dist": {"bird": 4.6, "mid": 11, "street": 14}, "over": 11.7, "up": {"bird": 2.9, "mid": 1.75}, "street": {"lat": 41.379671, "lon": 2.178778, "heading": 304}, "aim": 11, "what": "Barcelona, a lane of the Gothic Quarter: a third-floor flat inside its building"},
     "gotic-calle": {"box": "gotic", "lat": 41.3816, "lon": 2.17325, "heading": 40, "dist": {"bird": 160, "mid": 70, "street": 18}, "up": {"bird": 0.6, "mid": 0.45}, "what": "Barcelona, Gothic Quarter: narrow streets, party walls, patios"},
     "gotic-catedral": {"box": "gotic", "lat": 41.38415, "lon": 2.17626, "heading": 145, "dist": {"bird": 210, "mid": 100, "street": 48}, "up": {"bird": 0.6, "mid": 0.45}, "what": "Barcelona: the cathedral, its cloister and the old houses round it"},
