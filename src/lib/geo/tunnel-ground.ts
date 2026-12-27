@@ -10,7 +10,7 @@
 //
 // Its height is an ESTIMATE. PURE: metres in, metres out.
 
-import { VAULT_COVER_M, VAULT_FROM_M, vaultCrownM } from './earthworks'
+import { HILL_FROM_M, HILL_M, VAULT_COVER_M, VAULT_FROM_M, vaultCrownM } from './earthworks'
 import { latLonToNormalized, metresToNormalized } from './geo-math'
 import type { OsmFeature } from './osm-features'
 
@@ -22,7 +22,9 @@ const WHOLE_M = 44, GONE_M = 74
 /** More than this is not earth laid on a vault. */
 const MOST_M = 9.5
 
-export interface TunnelMound { path: ReadonlyArray<P & { s: number }>; halfM: number; topM: number; fromM: number }
+export interface TunnelMound { path: ReadonlyArray<P & { s: number }>; halfM: number; topM: number; fromM: number; spare?: ReadonlyArray<Spared> }
+/** A road in the open beside the bore: no earth is tipped on it. */
+interface Spared { a: P; b: P; halfM: number }
 
 const key = (p: { lat: number; lon: number }): string => `${p.lat.toFixed(7)},${p.lon.toFixed(7)}`
 
@@ -34,6 +36,19 @@ export function tunnelMounds(features: ReadonlyArray<OsmFeature>, toLocal: (p: {
   const open = new Set<string>()
   for (const f of ways) if (!bored(f)) for (const p of [f.ring![0], f.ring![f.ring!.length - 1]]) open.add(`${f.kind}${key(p)}`)
   const out: TunnelMound[] = []
+  const roads = ways.filter((f) => !bored(f)).map((f) => ({ line: f.ring!.map(toLocal), halfM: f.widthM! / 2 + 1.5 }))
+  const side = (a: P, b: P, c: P): number => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
+  const cross = (a: P, b: P, c: P, d: P): boolean => side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0
+  /** The other carriageway, still in the open where this one is already in: not what passes over the bore. */
+  const beside = (path: ReadonlyArray<P>, reach: number): Spared[] => {
+    const x0 = Math.min(...path.map((p) => p.x)) - reach, x1 = Math.max(...path.map((p) => p.x)) + reach, y0 = Math.min(...path.map((p) => p.y)) - reach, y1 = Math.max(...path.map((p) => p.y)) + reach, got: Spared[] = []
+    for (const { line, halfM } of roads) {
+      const near: Spared[] = []
+      for (let i = 1; i < line.length; i++) { const a = line[i - 1], b = line[i]; if (Math.max(a.x, b.x) >= x0 && Math.min(a.x, b.x) <= x1 && Math.max(a.y, b.y) >= y0 && Math.min(a.y, b.y) <= y1) near.push({ a, b, halfM }) }
+      if (near.length && !near.some((q) => path.some((p, i) => i > 0 && cross(path[i - 1], p, q.a, q.b)))) got.push(...near)
+    }
+    return got
+  }
   for (const f of ways) {
     if (!bored(f)) continue
     const line = f.ring!.map(toLocal), whole = line.reduce((s, p, i) => s + (i ? Math.hypot(p.x - line[i - 1].x, p.y - line[i - 1].y) : 0), 0)
@@ -47,9 +62,9 @@ export function tunnelMounds(features: ReadonlyArray<OsmFeature>, toLocal: (p: {
         for (let k = 1; k <= n && s < GONE_M; k++) { s += l / n; path.push({ x: r[i - 1].x + ((r[i].x - r[i - 1].x) * k) / n, y: r[i - 1].y + ((r[i].y - r[i - 1].y) * k) / n, s }) }
       }
       const g0 = groundM(r[0].x, r[0].y), hill = Math.max(...path.map((p) => groundM(p.x, p.y)))
-      if (!Number.isFinite(g0) || hill - g0 < VAULT_COVER_M) continue
+      if (!Number.isFinite(g0) || hill - g0 < HILL_FROM_M || (hill - g0 < VAULT_COVER_M && !line.some((p) => groundM(p.x, p.y) - g0 >= HILL_M))) continue
       const functional = f.kind === 'rail' ? 'railway' as const : 'road' as const, halfM = f.widthM! / 2 + 0.9
-      out.push({ path, halfM: halfM + 1.2, topM: g0 + vaultCrownM(halfM, functional) + EARTH_M, fromM: Math.max(2, cellM * 1.15) })
+      out.push({ path, halfM: halfM + 1.2, topM: g0 + vaultCrownM(halfM, functional) + EARTH_M, fromM: Math.max(2, cellM * 1.15), spare: beside(path, halfM + 1.2 + MOST_M / SIDE) })
     }
   }
   return out
@@ -70,7 +85,13 @@ export function overTunnels(mounds: ReadonlyArray<TunnelMound>): ((x: number, y:
       }
       if (ahead || s < m.fromM) continue
       const top = m.topM - Math.max(0, d - m.halfM) * SIDE - Math.max(0, s - WHOLE_M) * (MOST_M / (GONE_M - WHOLE_M))
-      up = Math.max(up, Math.min(top, h + MOST_M))
+      if (top <= up) continue
+      let clear = Infinity
+      for (const { a, b, halfM } of m.spare ?? []) {
+        const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)))
+        clear = Math.min(clear, Math.hypot(x - a.x - dx * t, y - a.y - dy * t) - halfM)
+      }
+      up = Math.max(up, Math.min(top, h + Math.min(MOST_M, Math.max(0, clear))))
     }
     return up
   }

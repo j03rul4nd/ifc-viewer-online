@@ -90,5 +90,10 @@ describe('the earth over a tunnel', () => {
     const over = overTunnels(tunnelMounds(fs, local, hill, 5))!
     expect(over(12, 0, hill(12))).toBeGreaterThan(107); expect(over(-5, 0, 100)).toBe(100); expect(over(2, 0, hill(2))).toBe(hill(2)); expect(over(12, 60, hill(12))).toBe(hill(12)); expect(over(300, 0, hill(300))).toBe(hill(300))
   })
+  it('tips nothing on the other carriageway, still in the open', () => {
+    const other = parseOsmFeatures({ elements: [line(1, {}, -100, 0), line(2, { tunnel: 'yes', layer: '-1' }, 0, 600), { type: 'way', id: 3, tags: { highway: 'trunk' }, geometry: [ll(-100, 14), ll(40, 14)] }, { type: 'way', id: 4, tags: { highway: 'trunk', tunnel: 'yes', layer: '-1' }, geometry: [ll(40, 14), ll(600, 14)] }] })
+    const over = overTunnels(tunnelMounds(other, local, hill, 5))!
+    expect(over(15, 14, hill(15))).toBe(hill(15)); expect(over(15, 0, hill(15))).toBeGreaterThan(hill(15) + 2)
+  })
   it('lays none under a street', () => { expect(tunnelMounds(fs, local, () => 100, 5)).toHaveLength(0) })
 })

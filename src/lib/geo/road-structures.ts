@@ -127,7 +127,7 @@ export class StructureSink {
     const order = cx * n[0] + cy * n[1] + cz * n[2] >= 0 ? [0, 1, 2] : [0, 2, 1]
     // An underside sees the ground, not the sun: the material lights it so.
     const under = lit === FROM_BELOW && this.frame.detailed
-    for (const i of order) this.put(p[i], z[i], under ? n : lit, c, shade[i], under ? -2 : panels?.[i])
+    for (const i of order) this.put(p[i], z[i], under ? n : lit, c, shade[i], under ? -2 : lit === LAMP_LIT && this.frame.detailed ? -3 : panels?.[i])
   }
 
   /** A vertical face from a to b. `n` is horizontal and points at the viewer. */
@@ -182,6 +182,8 @@ export class StructureSink {
 const UP: RGB = [0, 0, 1]
 /** The same, and known by identity: what is lit with THIS one looks down, and is lit by the ground. */
 export const FROM_BELOW: RGB = [0, 0, 1]
+/** Said instead of a direction: this face is lit by the lamps of its tunnel, at the shade it is given. */
+export const LAMP_LIT: RGB = [0, 0, -1]
 
 /** Road level beside a wall, scene z. */
 const roadZ = (f: StructureFrame, v: RegionVertex): number => f.roadZ(v.roadM, v.roadGroundM, v.x, v.y)
@@ -879,7 +881,10 @@ float castNoise( vec3 p ) {
     float w = max( 0.014, px );
     diffuseColor.rgb *= 1.0 - 0.42 * ( 0.014 / w ) * ( 1.0 - smoothstep( w * 0.6, w * 1.6, d ) );
   }
-}`)
+}
+vec3 lampLit = diffuseColor.rgb;`)
+      // Inside a tunnel its own lamps are the light, by day and by night, and not the sky.
+      .replace('#include <opaque_fragment>', 'if ( vPanel < -2.5 ) outgoingLight = lampLit * vec3( 0.62, 0.575, 0.5 );\n#include <opaque_fragment>')
       // What looks down gets back part of what falls on the ground beside it: of
       // the sky's light, and of the sun's where that is up. No shadow map there:
       // on the underside of a slab a metre thick it drew saw teeth.
@@ -899,7 +904,7 @@ if ( vPanel < -1.5 ) {
   reflectedLight.indirectDiffuse += back * BRDF_Lambert( material.diffuseColor );
 }`)
   }
-  m.customProgramCacheKey = () => 'cast-concrete-under-2'
+  m.customProgramCacheKey = () => 'cast-concrete-under-3'
   // The bed of a raised railway is broken stone (rail-viaduct).
   stonyBed(m, [BALLAST])
   return m

@@ -18,19 +18,18 @@
 
 import { variate } from './feature-variation'
 import type { EarthWay, P2, Portal } from './earthworks'
-import type { RGB, StructureSink } from './road-structures'
+import { LAMP_LIT, type RGB, type StructureSink } from './road-structures'
 
 export type FrontKind = 'stone' | 'wall' | 'flute' | 'collar'
 /** What stands beside it: half the way to the next bore, metres, or null. */
 export interface Beside { left: number | null; right: number | null }
 
 const UP: RGB = [0, 0, 1], DOWN: RGB = [0, 0, -1]
-/** The sun never gets in. */
-const NO_SUN: RGB = [0, 0, -1]
 const CONCRETE: RGB = [0.36, 0.348, 0.318], PALE: RGB = [0.48, 0.468, 0.43], DARK: RGB = [0.14, 0.14, 0.14], LINING: RGB = [0.30, 0.292, 0.27], PANEL: RGB = [0.60, 0.595, 0.56], VAULT: RGB = [0.34, 0.335, 0.315]
 const ASPHALT: RGB = [0.115, 0.118, 0.125], PAINT: RGB = [0.78, 0.77, 0.73], KERB: RGB = [0.44, 0.43, 0.41], STEEL: RGB = [0.46, 0.48, 0.5], TRAY: RGB = [0.2, 0.205, 0.21]
 const LAMP: RGB = [3.6, 3.3, 2.7], GREEN: RGB = [0.05, 1.5, 0.45], AMBER: RGB = [1.7, 0.75, 0.08], BLUE: RGB = [0.03, 0.12, 0.42], WHITE: RGB = [0.8, 0.8, 0.78], RED: RGB = [0.5, 0.04, 0.03]
-const STONES: ReadonlyArray<RGB> = [[0.30, 0.268, 0.215], [0.345, 0.312, 0.255], [0.26, 0.236, 0.196], [0.318, 0.296, 0.256]]
+/** Granite: greyer than the broken stone of a railway bed, which the material knows by its colour (stonyBed). */
+const STONES: ReadonlyArray<RGB> = [[0.30, 0.286, 0.26], [0.345, 0.326, 0.296], [0.255, 0.246, 0.226], [0.318, 0.302, 0.272]]
 
 const at = (p: P2, u: P2, k: number): P2 => ({ x: p.x + u.x * k, y: p.y + u.y * k })
 
@@ -82,11 +81,11 @@ export function vaultPortal(sink: StructureSink, p: Portal, way: EarthWay | unde
   const zs = p.bore.map((b) => f.z(b.bedM, b.groundM))
   const on = (i: number, v: number): P2 => at(p.bore[i], nrm[i], v)
   /** Between two sections: `a`, `b` their [left, up] at the near and the far one. */
-  const lay = (i: number, a: readonly [number, number], b: readonly [number, number], c: RGB, nor: readonly [number, number], k = 1, glow = false, t0 = 0, t1 = 1): void => {
+  const lay = (i: number, a: readonly [number, number], b: readonly [number, number], c: RGB, nor: readonly [number, number], k = 1, glow = false, t0 = 0, t1 = 1, tb = t0): void => {
     const w = nrm[i], N: RGB = [w.x * nor[0], w.y * nor[0], nor[1]], mix = (q: P2, r: P2, t: number): P2 => ({ x: q.x + (r.x - q.x) * t, y: q.y + (r.y - q.y) * t })
     const [a0, a1, b0, b1] = [on(i, a[0]), on(i + 1, a[0]), on(i, b[0]), on(i + 1, b[0])], zz = (t: number, h: number): number => zs[i] + (zs[i + 1] - zs[i]) * t + h * m
     const L0 = glow ? k : k * light(s[i] + (s[i + 1] - s[i]) * t0), L1 = glow ? k : k * light(s[i] + (s[i + 1] - s[i]) * t1)
-    sink.quad([mix(a0, a1, t0), mix(a0, a1, t1), mix(b0, b1, t1), mix(b0, b1, t0)], [zz(t0, a[1]), zz(t1, a[1]), zz(t1, b[1]), zz(t0, b[1])], N, c, [L0, L1, L1, L0], glow ? UP : NO_SUN)
+    sink.quad([mix(a0, a1, t0), mix(a0, a1, t1), mix(b0, b1, t1), mix(b0, b1, tb)], [zz(t0, a[1]), zz(t1, a[1]), zz(t1, b[1]), zz(tb, b[1])], N, c, [L0, L1, L1, L0], LAMP_LIT)
   }
   const edge = road ? Math.min(way?.halfWidthM ?? H, H - 0.75) : 0
   for (let i = 0; i + 1 < n; i++) {
@@ -97,14 +96,14 @@ export function vaultPortal(sink: StructureSink, p: Portal, way: EarthWay | unde
       const nor: [number, number] = [dh / l * (a[0] + b[0] > 0 ? -1 : 1) * Math.sign(dh * (a[0] + b[0]) || 1), -Math.abs(dv) / l], hm = (a[1] + b[1]) / 2
       // In at the foot, down at the crown.
       nor[0] = Math.abs(dh / l) * (a[0] + b[0] > 0 ? -1 : 1)
-      const start = i === 0 ? Math.max(0, begins(hm)) / s[1] : 0
-      if (i === 0 && start >= 1) continue
+      // A flute is cut back over the first section and more: along its slant, not in steps.
+      const from = (h: number): number => Math.max(0, Math.min(1, (begins(h) - s[i]) / (s[i + 1] - s[i]))), start = from(a[1]), startB = from(b[1])
+      if (start >= 1 && startB >= 1) continue
       const c = road && hm < 3.4 && hm > 0.9 ? PANEL : hm > 3.4 ? VAULT : LINING
       // A joint where one ring of the lining meets the next, every twelve metres.
-      lay(i, a, b, c, nor, hm > C * 0.8 ? 0.82 : 1, false, start, 1)
+      lay(i, a, b, c, nor, hm > C * 0.8 ? 0.82 : 1, false, start, 1, startB)
       if (Math.floor(mid / 12) !== Math.floor((mid - (s[i + 1] - s[i])) / 12)) lay(i, [a[0] * 0.997, a[1] - 0.01], [b[0] * 0.997, b[1] - 0.01], DARK, nor, 1.4, false, 0.46, 0.5)
     }
-    // A flute that is cut back over one section and more.
     lay(i, [H, 0.2], [-H, 0.2], road ? ASPHALT : DARK, [0, 1], 1.5)
     if (road) {
       for (const k of [1, -1] as const) {
@@ -126,24 +125,24 @@ export function vaultPortal(sink: StructureSink, p: Portal, way: EarthWay | unde
     if (here(26) || here(76) || here(126)) for (const k of [1, -1] as const) {
       lay(i, [k * (H - 0.06), 1], [k * (H - 0.06), 2.3], RED, [-k, 0], 1.6, false, 0.3, 0.55); lay(i, [k * (H - 0.5), 2.7], [k * (H - 0.5), 3.15], GREEN, [-k, 0], 1, true, 0.25, 0.6)
       const q = on(i, k * (H - 0.5)), r = on(i, k * (H - 0.05))
-      sink.quad([q, r, r, q], [zs[i] + 2.62 * m, zs[i] + 2.62 * m, zs[i] + 3.22 * m, zs[i] + 3.22 * m], [back.x, back.y, 0], GREEN, [1, 1, 1, 1], UP)
+      sink.quad([q, r, r, q], [zs[i] + 2.62 * m, zs[i] + 2.62 * m, zs[i] + 3.22 * m, zs[i] + 3.22 * m], [back.x, back.y, 0], GREEN, [1, 1, 1, 1], LAMP_LIT)
     }
     if ((here(52) || here(112)) && H > 3.8) for (const v of [1.05, -1.05]) fan(i, v)
     // Over each lane, open or shut.
-    if (here(9) || here(90)) { const g = Math.max(1, Math.round((2 * edge) / 3.6)); for (let j = 0; j < g; j++) { const v = edge * ((2 * j + 1) / g - 1), hh = C - 1.75 - Math.abs(v) * 0.18, q = on(i, v + 0.32), r = on(i, v - 0.32); sink.quad([q, r, r, q], [zs[i] + hh * m, zs[i] + hh * m, zs[i] + (hh + 0.64) * m, zs[i] + (hh + 0.64) * m], [back.x, back.y, 0], DARK, [0.5, 0.5, 0.5, 0.5], UP); const a = at(on(i, v + 0.09), back, 0.03), b = at(on(i, v - 0.09), back, 0.03); sink.quad([a, b, b, a], [zs[i] + (hh + 0.1) * m, zs[i] + (hh + 0.1) * m, zs[i] + (hh + 0.54) * m, zs[i] + (hh + 0.54) * m], [back.x, back.y, 0], GREEN, [1, 1, 1, 1], UP) } }
+    if (here(9) || here(90)) { const g = Math.max(1, Math.round((2 * edge) / 3.6)); for (let j = 0; j < g; j++) { const v = edge * ((2 * j + 1) / g - 1), hh = C - 1.75 - Math.abs(v) * 0.18, q = on(i, v + 0.32), r = on(i, v - 0.32); sink.quad([q, r, r, q], [zs[i] + hh * m, zs[i] + hh * m, zs[i] + (hh + 0.64) * m, zs[i] + (hh + 0.64) * m], [back.x, back.y, 0], DARK, [0.5, 0.5, 0.5, 0.5], LAMP_LIT); const a = at(on(i, v + 0.09), back, 0.03), b = at(on(i, v - 0.09), back, 0.03); sink.quad([a, b, b, a], [zs[i] + (hh + 0.1) * m, zs[i] + (hh + 0.1) * m, zs[i] + (hh + 0.54) * m, zs[i] + (hh + 0.54) * m], [back.x, back.y, 0], GREEN, [1, 1, 1, 1], LAMP_LIT) } }
   }
   function fan(i: number, v: number): void {
     const c = at(p.bore[i], nrm[i], v), h = C - 1.02, R = 0.46, L = 2.6, e = at(c, { x: nrm[i].y, y: -nrm[i].x }, L), k = 0.9
     const q = (o: P2, a: number, r = R): P2 => at(o, nrm[i], Math.cos(a) * r), hh = (a: number, r = R): number => zs[i] + (h + Math.sin(a) * r) * m
     for (let j = 0; j < 10; j++) {
       const a = (j / 10) * 2 * Math.PI, b = ((j + 1) / 10) * 2 * Math.PI, w = (a + b) / 2
-      sink.quad([q(c, a), q(e, a), q(e, b), q(c, b)], [hh(a), hh(a), hh(b), hh(b)], [nrm[i].x * Math.cos(w), nrm[i].y * Math.cos(w), Math.sin(w)], STEEL, [k, k, k, k], UP)
-      sink.tri([c, q(c, a, R * 0.82), q(c, b, R * 0.82)], [zs[i] + h * m, hh(a, R * 0.82), hh(b, R * 0.82)], [back.x, back.y, 0], DARK, [0.5, 0.5, 0.5], UP)
+      sink.quad([q(c, a), q(e, a), q(e, b), q(c, b)], [hh(a), hh(a), hh(b), hh(b)], [nrm[i].x * Math.cos(w), nrm[i].y * Math.cos(w), Math.sin(w)], STEEL, [k, k, k, k], LAMP_LIT)
+      sink.tri([c, q(c, a, R * 0.82), q(c, b, R * 0.82)], [zs[i] + h * m, hh(a, R * 0.82), hh(b, R * 0.82)], [back.x, back.y, 0], DARK, [0.5, 0.5, 0.5], LAMP_LIT)
     }
   }
   { // Its end, as far as it is built: what is beyond is dark.
     const i = n - 1, k = 0.3
-    for (let j = 0; j + 1 < line.length; j++) sink.tri([p.bore[i], on(i, line[j][0]), on(i, line[j + 1][0])], [zs[i], zs[i] + line[j][1] * m, zs[i] + line[j + 1][1] * m], [back.x, back.y, 0], DARK, [k, k, k], UP)
+    for (let j = 0; j + 1 < line.length; j++) sink.tri([p.bore[i], on(i, line[j][0]), on(i, line[j + 1][0])], [zs[i], zs[i] + line[j][1] * m, zs[i] + line[j + 1][1] * m], [back.x, back.y, 0], DARK, [k, k, k], LAMP_LIT)
   }
 
   // ── The front ──────────────────────────────────────────────────────────────
@@ -222,16 +221,25 @@ export function vaultPortal(sink: StructureSink, p: Portal, way: EarthWay | unde
   function wing(v: number, high: number, long: number, from: number, level: boolean): void {
     if (long < 0.4) return
     const k = Math.sign(v), parts = Math.max(1, Math.round(long / 2.2)), dir = (d: number): P2 => pt(v + k * d * (level ? 1 : 0.93), from - (level ? 0 : d * 0.36)), c = stone ? STONES[1] : CONCRETE
-    const crest = (d: number): number => (level ? high : Math.max(high - d * 0.62, Math.min(high, groundAt(dir(d)) + 0.55)))
+    // Down with the slope it holds, and never up again.
+    const tops: number[] = []
+    for (let i = 0; i <= parts; i++) { const d = (long * i) / parts; tops.push(level ? high : Math.min(tops[i - 1] ?? high, Math.max(high - d * 0.62, Math.min(high, groundAt(dir(d)) + 0.55)))) }
     const nx = level ? 0 : 0.36, nn = Math.hypot(1, nx), nor: P2 = { x: (back.x - left.x * k * nx) / nn, y: (back.y - left.y * k * nx) / nn }
     for (let i = 0; i < parts; i++) {
-      const d0 = (long * i) / parts, d1 = (long * (i + 1)) / parts, a = dir(d0), b = dir(d1), low0 = Math.min(foot, groundAt(a) - 0.6), low1 = Math.min(foot, groundAt(b) - 0.6), t0 = crest(d0), t1 = crest(d1)
-      sink.wall(a, b, z(low0), z(low1), z(t0), z(t1), nor, c, 0.86, 1)
+      const d0 = (long * i) / parts, d1 = (long * (i + 1)) / parts, a = dir(d0), b = dir(d1), low0 = Math.min(foot, groundAt(a) - 0.6), low1 = Math.min(foot, groundAt(b) - 0.6), t0 = tops[i], t1 = tops[i + 1]
+      if (!stone) sink.wall(a, b, z(low0), z(low1), z(t0), z(t1), nor, c, 0.86, 1)
+      // The courses lie on the whole wall: cut along its slope they leave its corners open.
+      else sink.wall(at(a, nor, -0.03), at(b, nor, -0.03), z(low0), z(low1), z(t0), z(t1), nor, STONES[3], 0.9, 1)
+      if (stone) for (let h = Math.min(low0, low1), row = 0; h < Math.max(t0, t1); h += 0.62, row++) {
+        const cut = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v)), g = 0.86 + 0.24 * variate(`${row}:${i}${k}`, 854), w = (row % 2) * 0.5, q = { x: a.x + (b.x - a.x) * (0.5 + w * 0.4), y: a.y + (b.y - a.y) * (0.5 + w * 0.4) }, lq = (low0 + low1) / 2, tq = t0 + (t1 - t0) * (0.5 + w * 0.4)
+        sink.quad([a, q, q, a], [z(cut(h, low0, t0)), z(cut(h, lq, tq)), z(cut(h + 0.62, lq, tq)), z(cut(h + 0.62, low0, t0))], [nor.x, nor.y, 0], STONES[(row + i) % 4], [g, g, g, g])
+        sink.quad([q, b, b, q], [z(cut(h, lq, tq)), z(cut(h, low1, t1)), z(cut(h + 0.62, low1, t1)), z(cut(h + 0.62, lq, tq))], [nor.x, nor.y, 0], STONES[(row * 3 + i + 1) % 4], [g, g, g, g])
+      }
       const a2 = at(a, nor, -0.45), b2 = at(b, nor, -0.45), a1 = at(a, nor, 0.1), b1 = at(b, nor, 0.1)
       sink.flat([a1, b1, b2, a2], [z(t0 + 0.2), z(t1 + 0.2), z(t1 + 0.2), z(t0 + 0.2)], stone ? STONES[1] : PALE); sink.wall(a1, b1, z(t0), z(t1), z(t0 + 0.2), z(t1 + 0.2), nor, stone ? STONES[3] : PALE)
       sink.wall(a2, b2, z(low0), z(low1), z(t0 + 0.2), z(t1 + 0.2), { x: -nor.x, y: -nor.y }, c)
     }
-    if (!level) { const e = dir(long); sink.wall(at(e, nor, 0.1), at(e, nor, -0.45), z(Math.min(foot, groundAt(e) - 0.6)), z(Math.min(foot, groundAt(e) - 0.6)), z(crest(long) + 0.2), z(crest(long) + 0.2), at({ x: 0, y: 0 }, left, k), c) }
+    if (!level) { const e = dir(long); sink.wall(at(e, nor, 0.1), at(e, nor, -0.45), z(Math.min(foot, groundAt(e) - 0.6)), z(Math.min(foot, groundAt(e) - 0.6)), z(tops[parts] + 0.2), z(tops[parts] + 0.2), at({ x: 0, y: 0 }, left, k), c) }
   }
   /** What a driver is told: the tunnel's own sign, and the lamp that shuts it. */
   function signs(): void {

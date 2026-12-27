@@ -82,12 +82,15 @@ const CAR_LINTEL_M = 0.3
 const CAR_SHOULDER_M = 0.3
 /** Shorter than this it is a passage; and what the hill has to stand over the road near the mouth, metres. */
 export const VAULT_FROM_M = 120, VAULT_COVER_M = 9
+/** …or this much near the mouth, and so much further in. */
+export const HILL_FROM_M = 6, HILL_M = 18
 /** The vault of a tunnel into a hillside, or null where it passes under a street. */
 function vaultOf(w: EarthWay, path: ReadonlyArray<{ x: number; y: number; bedM: number; groundM: number }>, whole: number): Portal['vault'] | null {
   if (w.carPark || whole < VAULT_FROM_M || (w.functional !== 'road' && w.functional !== 'railway')) return null
   let run = 0, cover = 0
   for (let i = 0; i < path.length && run < 90; i++) { if (i) run += Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y); cover = Math.max(cover, path[i].groundM - path[i].bedM) }
-  if (cover < VAULT_COVER_M) return null
+  // Where the slope begins gently, it is a hill all the same if it gets high further in.
+  if (cover < VAULT_COVER_M && !(cover >= HILL_FROM_M && path.some((p) => p.groundM - p.bedM >= HILL_M))) return null
   const halfM = w.halfWidthM + shoulderOf(w) + (w.functional === 'road' ? 0.35 : 0.2)
   return { halfM, crownM: vaultCrownM(halfM, w.functional) }
 }
