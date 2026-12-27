@@ -17,6 +17,7 @@ import { instanced, overWater, waterfrontFrame } from './port-waterfront'
 import { propCapScale } from './scene-budget'
 import { latLonToNormalized } from './geo-math'
 import { groundFrameFor, type LayerMeshOptions } from './osm-scene'
+import { bedDressing, dryCourses, type Loose } from './stream-bed'
 import type { GreenCover, OsmFeature } from './osm-features'
 
 type P = { x: number; y: number }
@@ -97,6 +98,68 @@ export function buildLakeBanks(features: ReadonlyArray<OsmFeature>, opts: LayerM
   const group = at.group('osm-lake-banks')
   mesh.renderOrder = 5
   group.add(mesh)
+  group.userData.illustrative = true
+  return group
+}
+
+/** Most stones in the dry beds of a district. */
+export const MAX_BED_STONES = Math.round(2400 * propCapScale())
+
+/** Every how many-th of a list to keep so that it fits: thinned all over, never cut at an end. */
+const thinned = <T>(all: T[], most: number): T[] => all.length <= most ? all : all.filter((_, i) => Math.floor((i * most) / all.length) !== Math.floor(((i + 1) * most) / all.length))
+
+/** A tuft of cane or rush, a metre high: blades from one foot, green below and straw at the tips. */
+export function caneShape(): THREE.BufferGeometry {
+  const pos: number[] = [], col: number[] = [], nor: number[] = []
+  for (let i = 0; i < 13; i++) {
+    const a = i * 2.39996, c = Math.cos(a), s = Math.sin(a), foot = 0.05 + 0.11 * ((i * 7) % 5) / 4, lean = 0.16 + 0.26 * ((i * 3) % 7) / 6, h = 0.62 + 0.38 * ((i * 5) % 6) / 5, w = 0.022
+    const at = (t: number, side: number): void => {
+      const out = foot + lean * t * t, k = 0.75 + 0.35 * t
+      pos.push(c * out - s * side * w * (1 - t * 0.6), s * out + c * side * w * (1 - t * 0.6), h * t * (1 - 0.12 * t))
+      col.push((0.115 + 0.25 * t) * k, (0.150 + 0.17 * t) * k, (0.060 + 0.08 * t) * k)
+      nor.push(c * 0.4, s * 0.4, 0.82)
+    }
+    at(0, -1); at(0, 1); at(0.6, 1); at(0, -1); at(0.6, 1); at(0.6, -1); at(0.6, -1); at(0.6, 1); at(1, 0)
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3))
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
+  return g
+}
+
+/** The stones and the cane of the streams that are dry most days (stream-bed). */
+export function buildStreamBeds(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions): THREE.Group | null {
+  const beds = dryCourses(features)
+  if (!beds.length) return null
+  const at = waterfrontFrame(opts), stones: Loose[] = [], cane: Loose[] = []
+  const ways = features.filter((f) => (f.kind === 'road' || f.kind === 'rail') && f.ring && f.ring.length >= 2 && (f.vertical?.structure ?? 'ground') === 'ground')
+    .map((f) => ({ line: f.ring!.map(at.toLocal), half: (f.widthM ?? 0) / 2 + 0.8 }))
+  const cells = new Set<number>(), cell = (x: number, y: number): number => (Math.floor(x / 2) + 4096) * 8192 + Math.floor(y / 2) + 4096
+  for (const { line, half } of ways) for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 1.5))
+    if (Math.min(Math.hypot(a.x, a.y), Math.hypot(b.x, b.y)) > REACH_M + 200) continue
+    for (let k = 0; k <= n; k++) for (let u = -half; u <= half; u += 1.5) for (let v = -half; v <= half; v += 1.5) cells.add(cell(a.x + ((b.x - a.x) * k) / n + u, a.y + ((b.y - a.y) * k) / n + v))
+  }
+  const free = (p: Loose): boolean => Math.hypot(p.x, p.y) < REACH_M && !cells.has(cell(p.x, p.y))
+  for (const f of beds) {
+    const d = bedDressing(f.waterCourse!.line.map(at.toLocal), f.waterCourse!.widthM, f.id)
+    stones.push(...d.stones.filter(free))
+    cane.push(...d.cane.filter(free))
+  }
+  const shape = new THREE.IcosahedronGeometry(1, 0)
+  shape.scale(1, 0.72, 0.62)
+  const group = at.group('osm-stream-beds')
+  const add = (mesh: THREE.InstancedMesh | null, shadow: boolean): void => { if (mesh) { mesh.renderOrder = 5; mesh.castShadow = shadow; mesh.receiveShadow = true; group.add(mesh) } }
+  add(instanced('stream-stones', shape, thinned(stones, MAX_BED_STONES).map((r) => {
+    const t = 0.72 + 0.5 * variate(`${r.x}`, 6)
+    return { x: r.x, y: r.y, z: at.groundZ(r.x, r.y) + r.size * 0.3 + 0.05, yaw: r.turn, sx: r.size, sz: r.size, tone: [0.40 * t, 0.365 * t, 0.305 * t] }
+  }), overWater(new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0, flatShading: true }))), false)
+  add(instanced('stream-cane', caneShape(), thinned(cane, MAX_REEDS).map((r) => {
+    const t = 0.85 + 0.35 * variate(`${r.x}`, 6)
+    return { x: r.x, y: r.y, z: at.groundZ(r.x, r.y) - 0.05, yaw: r.turn, sx: r.size, sz: r.size * 1.3, tone: [t * 1.06, t, t * 0.9] }
+  }), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, side: THREE.DoubleSide })), false)
+  if (!group.children.length) return null
   group.userData.illustrative = true
   return group
 }
