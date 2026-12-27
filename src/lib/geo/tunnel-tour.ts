@@ -29,14 +29,33 @@ const NAMES: ReadonlyArray<[TunnelSystem, RegExp]> = [
   ['structure', /struct|estruct|estrut|strutt|tragwerk|lining|revesti|portal|geotech|geotec|excav|構造|覆工|结构|โครงสร้าง/i],
 ]
 
-/** The system of a tunnel an element belongs to, from its class and, where that says nothing, from its file. */
-export function systemOf(ifcClass: string, fileName = ''): TunnelSystem | null {
+/** Things of the file that are not a piece of the tunnel: rooms, lines, types. */
+const NO_PIECE = /TYPE$|^IFC(SPACE|OPENING|SPATIALZONE|GRID|ANNOTATION|VIRTUAL|SITE|PROJECT|BUILDING$|BUILDINGSTOREY|FACILITY|ALIGNMENT|REFERENT|REL|PORT|DISTRIBUTIONPORT|DISTRIBUTIONSYSTEM|SYSTEM|BUILTSYSTEM|GROUP|ZONE|BRIDGE|RAILWAY$|ROAD$|ROADPART|TUNNEL)/
+
+const byClass = (ifcClass: string): TunnelSystem | null => {
   const c = ifcClass.toUpperCase()
-  const own = CLASSES.find(([, r]) => r.test(c))?.[0] ?? null
-  const file = NAMES.find(([, r]) => r.test(fileName.replace(/[_.-]+/g, ' ')))?.[0] ?? null
-  // A bracket or a plinth in the file of the fans is the fans' business.
-  if (file && file !== 'structure' && (own === null || own === 'structure')) return file
-  return own ?? file ?? (/^IFC(SPACE|OPENING|SPATIALZONE|GRID|ANNOTATION|VIRTUAL|SITE|PROJECT|BUILDING$|FACILITY)/.test(c) ? null : 'structure')
+  return NO_PIECE.test(c) ? null : CLASSES.find(([, r]) => r.test(c))?.[0] ?? null
+}
+
+/**
+ * The trade of a whole file, where it is one trade's: its name says so and its elements do
+ * not say otherwise. The bracket of a fan and the pipe of a hydrant then stay with theirs.
+ * "Road tunnel.ifc" with everything in it is nobody's, and goes class by class.
+ */
+export function tradeOf(classes: ReadonlyMap<string, number>, fileName: string): TunnelSystem | null {
+  const said = NAMES.find(([, r]) => r.test(fileName.replace(/[_.-]+/g, ' ')))?.[0]
+  if (!said) return null
+  const n = new Map<TunnelSystem, number>()
+  for (const [c, k] of classes) { const s = byClass(c); if (s && s !== 'structure') n.set(s, (n.get(s) ?? 0) + k) }
+  const most = [...n].sort((a, b) => b[1] - a[1])[0]
+  return !most || most[0] === said ? said : null
+}
+
+/** The system of a tunnel an element belongs to; `trade` is that of its file, if it is one trade's. */
+export function systemOf(ifcClass: string, trade: TunnelSystem | null = null): TunnelSystem | null {
+  if (NO_PIECE.test(ifcClass.toUpperCase())) return null
+  const own = byClass(ifcClass)
+  return trade && (trade !== 'structure' || own === null) ? trade : own ?? 'structure'
 }
 
 export interface Station { p: AxisPoint; /** The way one travels, level unit vector. */ dir: { x: number; z: number } }

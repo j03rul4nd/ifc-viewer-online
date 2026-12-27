@@ -1,23 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { alongTunnel, atMetre, chainage, marks, systemOf, tourCamera } from './tunnel-tour'
+import { alongTunnel, atMetre, chainage, marks, systemOf, tourCamera, tradeOf } from './tunnel-tour'
 
 const line = [{ x: 0, y: 0, z: 0 }, { x: 100, y: 2, z: 0 }, { x: 100, y: 2, z: 100 }]
 
 describe('travelling a tunnel', () => {
-  it('knows the system of an element by its class, and by its file when the class says nothing', () => {
-    expect(systemOf('IFCLIGHTFIXTURE')).toBe('electrical')
-    expect(systemOf('IfcCableCarrierSegment')).toBe('electrical')
-    expect(systemOf('IFCFAN')).toBe('ventilation')
-    expect(systemOf('IFCPIPESEGMENT')).toBe('water')
-    expect(systemOf('IFCSIGNAL')).toBe('safety')
-    expect(systemOf('IFCPAVEMENT')).toBe('road')
-    expect(systemOf('IFCWALL', 'tunnel-structure.ifc')).toBe('structure')
-    expect(systemOf('IFCBUILDINGELEMENTPROXY', 'T2_VENTILACION_r03.ifc')).toBe('ventilation')
-    expect(systemOf('IFCBUILDINGELEMENTPROXY', 'tunnel-electrical.ifc')).toBe('electrical')
-    // The bracket that carries a fan is in the fans' file.
-    expect(systemOf('IFCMEMBER', 'tunnel-ventilation.ifc')).toBe('ventilation')
-    expect(systemOf('IFCBUILDINGELEMENTPROXY', 'model.ifc')).toBe('structure')
-    expect(systemOf('IFCSPACE', 'model.ifc')).toBeNull()
+  it('knows the system of an element by its class', () => {
+    for (const [c, s] of [['IFCLIGHTFIXTURE', 'electrical'], ['IfcCableCarrierSegment', 'electrical'], ['IFCFAN', 'ventilation'], ['IFCPIPESEGMENT', 'water'], ['IFCSIGNAL', 'safety'], ['IFCPAVEMENT', 'road'], ['IFCWALL', 'structure'], ['IFCBUILDINGELEMENTPROXY', 'structure']]) expect(systemOf(c)).toBe(s)
+    for (const c of ['IFCSPACE', 'IFCPIPESEGMENTTYPE', 'IFCALIGNMENTSEGMENT', 'IFCREFERENT']) expect(systemOf(c)).toBeNull()
+  })
+  it('keeps the file of one trade together, and takes one with everything apart', () => {
+    const safety = tradeOf(new Map([['IFCSIGN', 41], ['IFCSIGNAL', 18], ['IFCPIPESEGMENT', 34], ['IFCMEMBER', 7]]), 'tunnel-safety.ifc')
+    expect(safety).toBe('safety')
+    expect(systemOf('IFCPIPESEGMENT', safety)).toBe('safety')
+    expect(tradeOf(new Map([['IFCBUILDINGELEMENTPROXY', 300]]), 'T2_VENTILACION_r03.ifc')).toBe('ventilation')
+    expect(tradeOf(new Map([['IFCLIGHTFIXTURE', 104], ['IFCPAVEMENT', 4], ['IFCWALL', 20]]), 'Road tunnel.ifc')).toBeNull()
+    // The lamps somebody left in the file of the walls are still lamps.
+    expect(systemOf('IFCLIGHTFIXTURE', 'structure')).toBe('electrical')
   })
   it('finds the place so many metres in, and stays on the line at both ends', () => {
     expect(atMetre(line, 50).p.x).toBeCloseTo(50, 0)

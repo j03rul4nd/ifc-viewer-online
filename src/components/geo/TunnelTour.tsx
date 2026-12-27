@@ -9,7 +9,7 @@ import type { ViewerAPI } from '../../lib/viewer'
 import { useGeoStore } from '../../stores/geoStore'
 import { useSceneStore } from '../../stores/sceneStore'
 import { axisLength, type TunnelAxis } from '../../lib/geo/tunnel-axis'
-import { TUNNEL_SYSTEMS, alongTunnel, chainage, marks, systemOf, tourCamera, type TourView, type TunnelSystem } from '../../lib/geo/tunnel-tour'
+import { TUNNEL_SYSTEMS, alongTunnel, chainage, marks, systemOf, tourCamera, tradeOf, type TourView, type TunnelSystem } from '../../lib/geo/tunnel-tour'
 import type { SubsurfaceMode } from '../../lib/geo/subsurface'
 import { useGeoCtl } from './useGeoController'
 import { IconClose } from './icons'
@@ -102,23 +102,25 @@ function Tour({ axis, axes, onWhich, onClose, viewerApiRef, place }: { axis: Tun
     const b = axis.modelIds.includes(id) ? null : viewerApiRef.current?.getModelBounds(id)
     return b === null || (!!b && alongTunnel(axis.points, b))
   })), [axis, models, viewerApiRef])
-  const counts = useMemo(() => {
-    const n = new Map<TunnelSystem, number>()
+  const { counts, trades } = useMemo(() => {
+    const n = new Map<TunnelSystem, number>(), trades = new Map<string, TunnelSystem | null>()
     for (const [id, classes] of viewerApiRef.current?.countClasses() ?? []) {
       if (!mine.has(id)) continue
-      for (const [c, k] of classes) { const s = systemOf(c, nameOf.get(id)); if (s) n.set(s, (n.get(s) ?? 0) + k) }
+      const trade = tradeOf(classes, nameOf.get(id) ?? '')
+      trades.set(id, trade)
+      for (const [c, k] of classes) { const s = systemOf(c, trade); if (s) n.set(s, (n.get(s) ?? 0) + k) }
     }
-    return n
+    return { counts: n, trades }
   }, [mine, nameOf, viewerApiRef])
 
   // Seen from outside with nothing chosen, the lining gives way to what it holds.
   useEffect(() => {
     const api = viewerApiRef.current
     if (!api) return
-    if (only) void api.setFocus((id, c) => mine.has(id) && systemOf(c, nameOf.get(id)) === only)
-    else if (view === 'open' && counts.size > 1) void api.setFocus((id, c) => !mine.has(id) || systemOf(c, nameOf.get(id)) !== 'structure')
+    if (only) void api.setFocus((id, c) => mine.has(id) && systemOf(c, trades.get(id)) === only)
+    else if (view === 'open' && counts.size > 1) void api.setFocus((id, c) => !mine.has(id) || systemOf(c, trades.get(id)) !== 'structure')
     else void api.setFocus(null)
-  }, [only, view, mine, nameOf, counts, viewerApiRef])
+  }, [only, view, mine, trades, counts, viewerApiRef])
 
   useEffect(() => {
     if (!plays) return
