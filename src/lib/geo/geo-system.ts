@@ -61,6 +61,7 @@ import type { SceneRails } from '../scene-doc/scene-rails'
 import type { InteriorSetting } from '../scene-doc/scene-interior'
 import type { RoomSource } from './room-light'
 import { tunnelGround } from './tunnel-ground'
+import { railCutGround } from './rail-cutting'
 import { buildInfraLayerSliced, damGround, infraGround, wallGround } from './infra-layer'
 import { buildWallLayerSliced } from './wall-mesh'
 import { moatBanks } from './moat-level'
@@ -76,7 +77,8 @@ import { buildBusStopsSliced } from './bus-stop-mesh'
 import { buildStandingBuses } from './bus-standing'
 import { buildMarinaBoatLayer, buildLakeBoatLayer } from './marina-boats'
 import { buildWaterfront } from './port-waterfront'
-import { buildLakeBanks } from './lake-banks'
+import { streamGullyGround } from './stream-bed'
+import { buildLakeBanks, buildStreamBeds } from './lake-banks'
 import { buildReservoirShores } from './reservoir-shore'
 import { buildContainerYards, buildCranes } from './port-cargo'
 import { yieldToMain, precompile, deviceBudget } from './render-scheduler'
@@ -160,7 +162,7 @@ import { orthoInfoForSite, orthoProvenanceSource, orthoRetryInMs } from './ortho
 import { seededTreeFeatures, type SeededTreePoint } from './tree-seeding'
 import { applyStreetGlow, setStreetGlow, setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
 import { AMBIENT_REDRAW_MS, QUIET_REDRAW_MS } from '../perf/render-governor'
-import { setNatureLight } from './natural-ground-shader'
+import { setNatureLight, wildPictures } from './natural-ground-shader'
 import { isPhotoMap, paintMapWater, settleMapWater } from './map-water'
 import { placeShore, setShore, shoreEdges, shoreMap, showShore } from './shoreline'
 import { createStars, type Stars } from './night-sky'
@@ -4107,6 +4109,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           // How the light of the sky dies between them (city-openness).
           const open = !opennessWanted() ? null : await runSliced(opennessSteps(footprints, { lat: opts.anchorLat, lon: opts.anchorLon! }, deviceTier() === 'low' ? 384 : undefined), { alive })
           if (open === undefined) return undefined
+          wildPictures()
           setOpenness(open)
         }
         // Rooftop kit rides the SAME layer switch as the buildings, because it
@@ -4149,6 +4152,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         if (key === 'green' && opts.quality === 'detailed') {
           const reeds = buildLakeBanks(features, opts)
           if (reeds) group.add(reeds)
+        }
+        if (key === 'rock' && opts.quality === 'detailed') {
+          const beds = buildStreamBeds(features, opts)
+          if (beds) group.add(beds)
         }
         if (key === 'water' && built) {
           const frame = groundFrameFor(opts)
@@ -6437,15 +6444,21 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const works = infraGround(features, measured, anchorLat, placement?.lon ?? 0, step)
     // The earth over the first metres of a tunnel into a hill.
     const vaults = tunnelGround(features, filled, anchorLat, placement?.lon ?? 0, step)
+    // A railway's cutting, narrower than the elevation's grid.
+    const cutting = bareEarth ? railCutGround(features, filled, anchorLat, placement?.lon ?? 0, step) : null
+    // And the bed of a stream that is dry most days.
+    const gullies = bareEarth ? streamGullyGround(features, filled, anchorLat, placement?.lon ?? 0) : null
     // And over the tube of a model, where the relief has none.
     const hills = modelHills(t.anchorElevation)
-    const next = !shore && !streets && !sunkRoads?.fill && !moat && !sides && !works && !held && !vaults && !hills ? null : (nx: number, ny: number, h: number): number => {
+    const next = !shore && !streets && !sunkRoads?.fill && !moat && !sides && !works && !held && !vaults && !hills && !cutting && !gullies ? null : (nx: number, ny: number, h: number): number => {
       const bare = raised(nx, ny, h)
       // The streets last: a wall never tilts the asphalt at its foot.
       const propped = held ? held(nx, ny, bare) : bare, vaulted = vaults ? vaults(nx, ny, propped) : propped, whole = hills ? hills(nx, ny, vaulted) : vaulted
       const graded = streets ? streets(nx, ny, whole) : whole
       const shored = shore ? shore(nx, ny, graded) : graded
-      return works ? works(nx, ny, shored) : shored
+      const built = works ? works(nx, ny, shored) : shored
+      const sunk = gullies ? gullies(nx, ny, built) : built
+      return cutting ? cutting(nx, ny, sunk) : sunk
     }
     // Nothing to say, and nothing said before: spare the patch a re-bake.
     if (!next && correctedPatch !== t && !banks) return sunkRoads

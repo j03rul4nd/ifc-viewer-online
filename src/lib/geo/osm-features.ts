@@ -14,6 +14,7 @@
 // a missing tree is not a bare street. The UI reports what was found and never
 // implies the absence of data means absence of the thing.
 
+import { DRY_BED_TONE, bedOutline, isDryCourse } from './stream-bed'
 import { playGearOf, type PlayGear } from './play-gear'
 import { toLinear } from './city-palette'
 import {
@@ -2524,6 +2525,17 @@ export function parseOsmFeatures(
       // water material — treats it exactly like a lake and needs no new path.
       if (kind === 'water' && !closed && WATERWAY_LINEAR.has(el.tags?.['waterway'] ?? '')) {
         const widthM = waterwayWidth(el.tags)
+        // One that runs only after rain is a bed of stones, not a line of blue (stream-bed).
+        if (isDryCourse(el.tags)) {
+          const line = pts.map((q) => ({ lat: q.lat, lon: q.lon })), bed = bedOutline(line, widthM, `w${el.id}`)
+          if (bed) {
+            out.push({
+              id: `w${el.id}`, kind: 'rock', ring: bed, height, name: el.tags?.['name'],
+              style: { ...style, tone: DRY_BED_TONE, roughness: 0.9 }, waterCourse: { line, widthM },
+            })
+          } else drop(el, 'geometry', 'waterway-buffer-collapsed')
+          continue
+        }
         const ring = bufferWaterway(pts, widthM)
         if (ring) {
           out.push({

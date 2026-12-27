@@ -12,6 +12,7 @@ import * as THREE from 'three'
 import type { MapStyleId } from './basemap/map-styles'
 import { getSceneMapStyle } from './basemap/map-styles'
 import { OPEN_PARS, OPEN_UNIFORMS } from './city-openness'
+import { surfaceTexture } from './surface-textures'
 import { SUN_SHADE, SUN_SHADE_PARS } from './sun-cascade'
 import { MOUNTAIN, MOUNTAIN_PARS } from './mountain-relief'
 import { FOREST, FOREST_PARS, readyForest } from './forest-shader'
@@ -40,6 +41,8 @@ export interface NatureUniforms {
   uNatureLoose: { value: number }
   /** 1 = a town: what nobody mapped is yards and worn earth, not meadow. */
   uTownGround: { value: number }
+  /** What grows on open ground nobody mapped, x how much of it shows, y how dry it is (natural-ground, wildGround). */
+  uWildGround: { value: THREE.Vector2 }
 }
 
 export function createNatureUniforms(metresPerUnit: number): NatureUniforms {
@@ -52,6 +55,7 @@ export function createNatureUniforms(metresPerUnit: number): NatureUniforms {
     uNatureMetres: { value: metresPerUnit },
     uNatureLoose: { value: 0 },
     uTownGround: { value: 0 },
+    uWildGround: { value: new THREE.Vector2(0, 0) },
   }
 }
 
@@ -121,6 +125,15 @@ export function setNatureLight(dir: THREE.Vector3 | null, key?: string, cool?: s
   if (cool) NATURE_LIGHT.uNatureCool.value.set(cool)
 }
 
+/** The grass and the scrub of the mapped meadows (surface-textures), made when wild ground is first drawn. */
+const blank = new THREE.DataTexture(new Uint8Array([128, 128, 128, 128]), 1, 1)
+blank.needsUpdate = true
+const WILD_PICTURES = { uWildGrass: { value: blank }, uWildScrub: { value: blank } }
+export function wildPictures(): void {
+  WILD_PICTURES.uWildGrass.value = surfaceTexture('grass')
+  WILD_PICTURES.uWildScrub.value = surfaceTexture('shrub')
+}
+
 /** Already wired: a material is never wrapped twice. */
 const ATTACHED = Symbol('nature')
 
@@ -136,7 +149,7 @@ export function attachNature(
   material.onBeforeCompile = (shader, renderer) => {
     prev.call(material, shader, renderer)
     readyForest()
-    Object.assign(shader.uniforms, u, NATURE_LIGHT, SUN_SHADE, OPEN_UNIFORMS, MOUNTAIN, FOREST, { uNatureOffset: uOffset })
+    Object.assign(shader.uniforms, u, NATURE_LIGHT, SUN_SHADE, OPEN_UNIFORMS, WILD_PICTURES, MOUNTAIN, FOREST, { uNatureOffset: uOffset })
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
 attribute vec3 aNature;
@@ -170,12 +183,53 @@ uniform vec3 uNatureGrass;
 uniform vec3 uNaturePark;
 uniform float uNatureLoose;
 uniform float uTownGround;
+uniform vec2 uWildGround;
+uniform sampler2D uWildGrass;
+uniform sampler2D uWildScrub;
 float natHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
 float natNoise( vec2 p ) {
 	vec2 i = floor( p ), f = fract( p );
 	f = f * f * ( 3.0 - 2.0 * f );
 	return mix( mix( natHash( i ), natHash( i + vec2( 1, 0 ) ), f.x ),
 	            mix( natHash( i + vec2( 0, 1 ) ), natHash( i + vec2( 1, 1 ) ), f.x ), f.y );
+}
+// A hash that a rounding does not turn over: with the other, compilers that sum the corners of a
+// cell in another order drew its edges as steps.
+float wildHash( vec2 p ) { vec3 h = fract( vec3( p.xyx ) * 0.1031 ); h += dot( h, h.yzx + 33.33 ); return fract( ( h.x + h.y ) * h.z ); }
+float wildNoise( vec2 p ) {
+	vec2 i = floor( p ), f = fract( p );
+	f = f * f * ( 3.0 - 2.0 * f );
+	return mix( mix( wildHash( i ), wildHash( i + vec2( 1, 0 ) ), f.x ), mix( wildHash( i + vec2( 0, 1 ) ), wildHash( i + vec2( 1, 1 ) ), f.x ), f.y );
+}
+// Open ground outside a city: dry grass, green where water stays, earth where it is trodden or washed.
+// Every scale goes before it is finer than a pixel.
+vec3 wildGround( vec2 m, float dry, float mpp ) {
+	float far = 1.0 - smoothstep( 2.0, 7.0, mpp ), mid = 1.0 - smoothstep( 0.5, 1.8, mpp );
+	// Each scale turned against the last, or the squares of the noise line up into bricks.
+	vec2 q = mat2( 0.80, 0.60, -0.60, 0.80 ) * m, r = mat2( 0.34, -0.94, 0.94, 0.34 ) * m;
+	float swell = wildNoise( m / 83.0 + 3.7 ), field = wildNoise( q / 27.0 + 11.3 ), clump = wildNoise( r / 8.3 + 5.9 ) * 0.6 + wildNoise( q / 3.7 + 1.9 ) * 0.4;
+	// The same grass and scrub as on a mapped meadow, from its own pictures.
+	// Gone before their repeats show as a weave from the air.
+	float tuft = mix( 0.5, texture2D( uWildScrub, q / 8.5 ).a, 1.0 - smoothstep( 0.16, 0.50, mpp ) );
+	vec4 g1 = texture2D( uWildGrass, m / 2.4 ), g2 = texture2D( uWildScrub, r / 5.1 );
+	float close = 1.0 - smoothstep( 0.05, 0.22, mpp ), blade = mix( 0.5, g1.a * 0.55 + g2.a * 0.45, close );
+	// The map has no light of its own to rake over them: the side of each tuft that looks north is darker.
+	float side = ( ( g1.g - 0.5 ) * 0.6 + ( g2.g - 0.5 ) ) * close;
+	float wet = swell * 0.55 + field * 0.30 + mix( 0.5, clump, far ) * 0.15;
+	vec3 straw = mix( vec3( 0.610, 0.492, 0.275 ), vec3( 0.500, 0.422, 0.240 ), clump );
+	vec3 green = mix( vec3( 0.235, 0.290, 0.105 ), vec3( 0.300, 0.330, 0.140 ), field );
+	vec3 earth = mix( vec3( 0.530, 0.375, 0.240 ), vec3( 0.610, 0.480, 0.340 ), clump );
+	float lush = smoothstep( mix( 0.20, 0.42, dry ), mix( 0.62, 0.84, dry ), wet );
+	vec3 c = mix( straw, green, lush );
+	// Bare in patches of a few metres, more of them where it is dry.
+	float bare = smoothstep( mix( 0.72, 0.54, dry ), 0.86, wildNoise( q / 11.0 + 8.8 ) * 0.62 + mix( 0.5, clump, far ) * 0.38 );
+	c = mix( c, earth, bare * 0.8 );
+	// Scrub in dark cushions, then the tussocks between them.
+	// Their edge is broken by the tussocks, or they are spots on a hide.
+	float bush = smoothstep( 0.55, 0.70, wildNoise( q / 2.9 + 4.4 ) * 0.42 + tuft * 0.22 + clump * 0.20 + field * 0.16 ) * ( 1.0 - bare );
+	c = mix( c, vec3( 0.170, 0.185, 0.080 ), bush * 0.70 * mid );
+	c *= 1.0 + ( field - 0.5 ) * 0.24 + ( swell - 0.5 ) * 0.16 + ( clump - 0.5 ) * 0.26 * far + ( tuft - 0.5 ) * 0.75 * ( 1.0 - 0.4 * bare ) + ( ( blade - 0.5 ) * 1.25 + side * 0.9 ) * ( 1.0 - 0.4 * bare );
+	return c;
 }
 float natNear( vec3 a, vec3 b, float lo, float hi ) { return 1.0 - smoothstep( lo, hi, distance( a, b ) ); }`)
       // The sun's shadows on the map itself: they used to stop where the paving did.
@@ -326,7 +380,7 @@ if ( uNatureOn > 0.5 ) {
 	}
 	diffuseColor.rgb = c;
 	diffuseColor.a = max( diffuseColor.a, isBg );
-} else if ( uTownGround > 0.5 ) {
+} else if ( uTownGround > 0.5 || uWildGround.x > 0.0 ) {
 	// The inside of a block, a yard, a school's ground: a mapped colour and
 	// nothing else, which beside laid paving was a sheet of grey card. Trodden
 	// earth and gravel at three scales, each gone before it is finer than a
@@ -339,7 +393,11 @@ if ( uNatureOn > 0.5 ) {
 		float n = ( natNoise( vNatureM / 19.0 ) - 0.5 ) * 0.17 + ( natNoise( vNatureM / 5.3 + 7.1 ) - 0.5 ) * 0.15 * ( 1.0 - smoothstep( 1.2, 3.0, mpp ) );
 		if ( mpp < 0.5 ) n += ( natNoise( vNatureM / 0.9 + 3.3 ) - 0.5 ) * 0.10 * ( 1.0 - smoothstep( 0.2, 0.5, mpp ) );
 		if ( mpp < 0.045 ) n += ( natHash( floor( vNatureM / 0.045 ) ) - 0.5 ) * 0.22 * ( 1.0 - smoothstep( 0.015, 0.045, mpp ) );
-		diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.99, 0.965, 0.92 ), vec3( 0.88, 0.89, 0.88 ), smoothstep( 0.35, 0.7, natNoise( vNatureM / 31.0 + 2.9 ) ) ) * ( 1.0 + n ), pale );
+		// Between the houses of an estate and past the last of them it is no yard but dry grass and earth.
+		// What the map has as works or as an airfield is bluish, and keeps its ground.
+		float wild = uWildGround.x > 0.0 ? uWildGround.x * ( 1.0 - smoothstep( 0.20, 0.62, cityBuilt( vNatW ) + ( wildNoise( vNatureM / 23.0 ) - 0.5 ) * 0.10 ) ) * ( 1.0 - smoothstep( 0.004, 0.016, g.b - g.g ) ) * ( 1.0 - smoothstep( 0.965, 0.988, min( g.r, g.b ) ) ) : 0.0;
+		vec3 town = diffuseColor.rgb * mix( vec3( 1.0 ), mix( vec3( 0.99, 0.965, 0.92 ), vec3( 0.88, 0.89, 0.88 ), smoothstep( 0.35, 0.7, natNoise( vNatureM / 31.0 + 2.9 ) ) ) * ( 1.0 + n ), pale * uTownGround );
+		diffuseColor.rgb = wild > 0.0 ? mix( town, wildGround( vNatureM, uWildGround.y, mpp ) * clamp( dot( g, vec3( 0.36 ) ), 0.82, 1.06 ), wild * pale ) : town;
 	}
 }
 #endif

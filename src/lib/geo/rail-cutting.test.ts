@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest'
+import { RAIL_UNDER_M, railCuttings, type CutWay } from './rail-cutting'
+
+const rail = (x0: number, x1: number, structure: CutWay['structure'] = 'ground'): CutWay =>
+  ({ kind: 'rail', structure, points: [{ x: x0, y: 0 }, { x: x1, y: 0 }], halfWidthM: 1.8 })
+const street = (points: Array<[number, number]>, structure: CutWay['structure'] = 'ground'): CutWay =>
+  ({ kind: 'street', structure, points: points.map(([x, y]) => ({ x, y })), halfWidthM: 3 })
+/** A bridge of 24 m whose street meets another at both ends. */
+const heldBridge = (x: number): CutWay[] => [
+  street([[x, -12], [x, 12]], 'bridge'), street([[x, 12], [x, 20]]), street([[x, -12], [x, -20]]),
+  street([[x - 60, 20], [x, 20], [x + 60, 20]]), street([[x - 60, -20], [x, -20], [x + 60, -20]]),
+]
+const flat = (): number => 100
+
+describe('a railway under street bridges', () => {
+  it('goes down where the street over it cannot climb', () => {
+    const cut = railCuttings([rail(-400, 400), ...heldBridge(0)], flat)!
+    expect(cut.at(0, 0, 100)).toBeCloseTo(100 - RAIL_UNDER_M, 1)
+    // Two banks of earth, and the streets beside them as they were.
+    expect(cut.at(40, 7, 100)).toBeGreaterThan(cut.at(40, 0, 100) + 1)
+    expect(cut.at(40, 17, 100)).toBe(100)
+    // The deck ends on the street.
+    expect(cut.at(0, 12, 100)).toBeGreaterThan(99.5)
+  })
+
+  it('comes up at the slope of a railway, and stays down between two bridges', () => {
+    const cut = railCuttings([rail(-600, 900), ...heldBridge(0), ...heldBridge(280)], flat)!
+    expect(100 - cut.at(140, 0, 100)).toBeGreaterThan(3.5)
+    expect(cut.at(-385, 0, 100)).toBeGreaterThan(99.8)
+  })
+
+  it('leaves the track alone where the street has room for its ramps', () => {
+    expect(railCuttings([rail(-400, 400), street([[0, -12], [0, 12]], 'bridge'), street([[0, 12], [0, 300]]), street([[0, -12], [0, -300]])], flat)).toBeNull()
+  })
+
+  it('is up again at a level crossing, or not dug', () => {
+    const crossing: CutWay = street([[100, -30], [100, 0], [100, 30]])
+    const track: CutWay = { ...rail(-400, 400), points: [{ x: -400, y: 0 }, { x: 100, y: 0 }, { x: 400, y: 0 }] }
+    const cut = railCuttings([track, crossing, ...heldBridge(0)], flat)!
+    expect(cut.at(100, 0, 100)).toBeGreaterThan(99.9)
+    expect(100 - cut.at(0, 0, 100)).toBeLessThan(4)
+  })
+
+  it('digs nothing where streets run along the track: there it has walls', () => {
+    expect(railCuttings([rail(-400, 400), ...heldBridge(0), street([[-400, 8], [400, 8]]), street([[-400, -8], [400, -8]])], flat)).toBeNull()
+  })
+
+  it('does not dig a cutting the elevation already shows', () => {
+    const valley = (_x: number, y: number): number => (Math.abs(y) < 6 ? 92.5 : 100)
+    expect(railCuttings([rail(-400, 400), ...heldBridge(0)], valley)).toBeNull()
+  })
+
+  it('leads level into a tunnel under a street, and leaves the street over it', () => {
+    const cut = railCuttings([rail(-400, 0), rail(0, 170, 'tunnel'), street([[12, -80], [12, 80]])], flat)!
+    expect(cut.at(-2, 0, 100)).toBeCloseTo(100 - RAIL_UNDER_M, 1)
+    expect(cut.at(12, 0, 100)).toBe(100)
+    expect(cut.at(3, 6, 100)).toBe(100)
+  })
+})

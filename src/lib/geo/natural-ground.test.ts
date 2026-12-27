@@ -46,3 +46,12 @@ describe('natural ground (T-363)', () => {
     expect(Math.abs(c.r - rock.r) + Math.abs(c.g - rock.g) + Math.abs(c.b - rock.b)).toBeLessThan(0.08)
   })
 })
+
+describe('open ground nobody mapped', () => {
+  it('is dry in the south, green in the north, and not guessed where it is not known', async () => {
+    const { wildGround } = await import('./natural-ground')
+    expect(wildGround('mediterranean').dry).toBeGreaterThan(wildGround('northern-europe').dry)
+    expect(wildGround('generic').show).toBe(0)
+    expect(wildGround('montane').show).toBe(0)
+  })
+})
