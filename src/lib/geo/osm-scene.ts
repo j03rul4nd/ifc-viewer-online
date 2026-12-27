@@ -1035,13 +1035,15 @@ function* buildDetailedSurface(
   const originX = first.nx
   const originY = first.ny
 
-  const positions: number[] = []
-  const normals: number[] = []
-  const colors: number[] = []
-  const surf: number[] = []
-  const rough: number[] = []
-  const shore: number[] = []
-  const indices: number[] = []
+  // Typed sinks, like the simple path's: copying six plain arrays into attributes at
+  // the end was four tenths of the layer, in one piece and with all of its garbage.
+  const positions = new GrowableArray('f32')
+  const normals = new GrowableArray('f32')
+  const colors = new GrowableArray('f32')
+  const surf = new GrowableArray('f32')
+  const rough = new GrowableArray('f32')
+  const shore = new GrowableArray('f32')
+  const indices: Uint32Array[] = []
   let vertexBase = 0
   let count = 0
   let dropped = 0
@@ -1176,9 +1178,10 @@ function* buildDetailedSurface(
       if (shoreDist) shore.push(shoreDist[i])
     }
 
-    for (const [a, b, c] of mesh.faces) {
-      indices.push(vertexBase + a, vertexBase + b, vertexBase + c)
-    }
+    const corners = new Uint32Array(mesh.faces.length * 3)
+    let at = 0
+    for (const [a, b, c] of mesh.faces) { corners[at++] = vertexBase + a; corners[at++] = vertexBase + b; corners[at++] = vertexBase + c }
+    indices.push(corners)
     vertexBase += mesh.points.length
     count++
   }
@@ -1187,13 +1190,18 @@ function* buildDetailedSurface(
   yield
 
   const geometry = new THREE.BufferGeometry()
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
-  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3))
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
-  geometry.setAttribute('aSurf', new THREE.Float32BufferAttribute(surf, 2))
-  geometry.setAttribute('aRough', new THREE.Float32BufferAttribute(rough, 1))
-  if (isWater) geometry.setAttribute('aShore', new THREE.Float32BufferAttribute(shore, 1))
-  geometry.setIndex(indices)
+  geometry.setAttribute('position', new THREE.BufferAttribute(yield* positions.toFloat32Steps(), 3))
+  geometry.setAttribute('normal', new THREE.BufferAttribute(yield* normals.toFloat32Steps(), 3))
+  geometry.setAttribute('color', new THREE.BufferAttribute(yield* colors.toFloat32Steps(), 3))
+  geometry.setAttribute('aSurf', new THREE.BufferAttribute(yield* surf.toFloat32Steps(), 2))
+  geometry.setAttribute('aRough', new THREE.BufferAttribute(yield* rough.toFloat32Steps(), 1))
+  if (isWater) geometry.setAttribute('aShore', new THREE.BufferAttribute(yield* shore.toFloat32Steps(), 1))
+  const length = indices.reduce((n, part) => n + part.length, 0)
+  const index = vertexBase > 65_535 ? new Uint32Array(length) : new Uint16Array(length)
+  let filled = 0
+  for (const part of indices) { index.set(part, filled); filled += part.length }
+  geometry.setIndex(new THREE.BufferAttribute(index, 1))
+  yield
   geometry.computeBoundingSphere()
 
   // Nudged toward the eye so the terrain it is draped on never wins the depth
