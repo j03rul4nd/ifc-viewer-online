@@ -160,6 +160,18 @@ export function villaFloorM(minM: number, maxM: number): number {
   return maxM - minM <= BURIED_M ? minM : Math.min(maxM - BURIED_M, minM + FOOT_MAX_M)
 }
 
+/** What shows of a volume over the ground behind it, and the step between two floors, metres. */
+const VOLUME_SHOWS_M = 2.2, STEP_M = 3
+/**
+ * The level of one volume of a house whose ground floor is at `floorM`. Where the hill would
+ * close over it the volume steps up with it, by whole storeys: a garage above the road behind
+ * the house, floors that still meet.
+ */
+export function volumeFloorM(floorM: number, highM: number, heightM: number): number {
+  const missing = highM + Math.min(VOLUME_SHOWS_M, heightM) - (floorM + heightM)
+  return missing > 0 ? floorM + Math.ceil(missing / STEP_M) * STEP_M : floorM
+}
+
 export interface FootEdge {
   a: P2; b: P2
   /** Outward. */

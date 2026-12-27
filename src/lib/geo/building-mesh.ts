@@ -48,7 +48,7 @@ import { LANE_TYPOLOGY, laneHouses } from './lane-houses'
 import { alpineRoof, alpineTypology } from './alpine-houses'
 import { houseCountry, houseRoof, houseTypology, roofCovering } from './house-families'
 import { housePlan, isPitchedForm } from './house-build'
-import { villaFloorM, villaFoot, villaRoof, villaTypology } from './villas'
+import { villaFloorM, villaFoot, volumeFloorM, villaRoof, villaTypology } from './villas'
 import { openingFinder, ringOpenings, wallPieces, type WallOpening } from './wall-openings'
 import { ReliefKit, realBalconies, reliefOf, type ReliefFamily } from './house-relief'
 import { streetBefore, type StreetFinder } from './house-streets'
@@ -475,7 +475,7 @@ function* buildingsGeometrySteps(
     const { minM, maxM } = frame.groundRangeM(villa?.all ? villa.all.flatMap((r) => r.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: n.nx, y: n.ny } })) : ring2d)
     // A piece of an opened building stands on the ground of the whole of it.
     const cut = b.host, sliced = cut !== undefined && cut.piece !== 'over' && cut.piece !== 'rest'
-    const groundM = cut?.groundM ?? (villa ? villaFloorM(minM, maxM)
+    const groundM = cut?.groundM ?? (villa ? volumeFloorM(villaFloorM(minM, maxM), villa.all ? frame.groundRangeM(ring2d).maxM : maxM, b.height.heightM)
       : b.isBuildingPart || b.interior || b.height.minHeightM > 0.5 ? minM : standingFloorM(minM, maxM, b.height.heightM, b.height.basis === 'height' && !b.height.estimated))
     const skirtM = SKIRT_M + Math.max(0, maxM - minM)
     const baseM = groundM + b.height.minHeightM

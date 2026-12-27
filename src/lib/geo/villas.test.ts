@@ -4,7 +4,7 @@ import type { CatastroBuilding } from './catastro-buildings'
 import { buildingRegion } from './feature-variation'
 import { houseRoof } from './house-families'
 import { parseOsmFeatures, type LatLonPoint } from './osm-features'
-import { houseVolumes, isLoneHouse, markVillas, villaFloorM, villaRoof, type VillaStyle } from './villas'
+import { houseVolumes, isLoneHouse, markVillas, villaFloorM, volumeFloorM, villaRoof, type VillaStyle } from './villas'
 
 const LAT = 41, LON = 1.5, kx = 111_320 * Math.cos((LAT * Math.PI) / 180)
 const box = (x: number, y: number, w: number, h: number): LatLonPoint[] => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]].map(([a, b]) => ({ lat: LAT + b / 111_132, lon: LON + a / kx }))
@@ -75,5 +75,14 @@ describe('villaFloorM', () => {
     expect(villaFloorM(100, 100.2)).toBe(100)
     expect(villaFloorM(100, 102)).toBeCloseTo(101.65)
     expect(villaFloorM(100, 108)).toBeCloseTo(103.3)
+  })
+})
+
+describe('volumeFloorM', () => {
+  it('leaves a volume with the house until the hill would cover it, then steps by storeys', () => {
+    expect(volumeFloorM(100, 100.5, 3)).toBe(100)
+    expect(volumeFloorM(103.3, 108, 6)).toBeCloseTo(106.3)
+    expect(volumeFloorM(103.3, 108, 3)).toBeCloseTo(109.3)
+    expect(volumeFloorM(103.3, 104, 3)).toBeCloseTo(103.3)
   })
 })
