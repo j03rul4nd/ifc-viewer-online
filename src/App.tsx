@@ -243,6 +243,7 @@ const MeshPanel = React.lazy(() => import('./components/MeshPanel'))
 // once used, and kept mounted while layers exist (it owns their sync).
 const VectorLayersPanel = React.lazy(() => import('./components/VectorLayersPanel'))
 const SceneExplorer = React.lazy(() => import('./components/SceneExplorer'))
+const SceneStory = React.lazy(() => import('./components/SceneStory'))
 const TwinDevicesPanel = React.lazy(() => import('./components/TwinDevicesPanel'))
 // The data legend overlay: lazy for the same reason, mounted only with data layers.
 const DataLegend = React.lazy(() => import('./components/DataLegend'))
@@ -1936,7 +1937,10 @@ export default function App() {
       const comparing = rc.active || rc.phase === 'reading'
       // Without its IFC there is nothing to validate: no panel, no queued run.
       const noIfc = lacksIfc(modelId)
-      if (embedChrome.openPanel && !isPhone && firstInScene && !comparing && !noIfc) {
+      // A scene is there to be looked at, and `?validate=0` asked for no checks: the
+      // drawer would cover half of the view with an empty list.
+      const onlyLooking = !urlParams.autoValidate || !!bootedScene()
+      if (embedChrome.openPanel && !isPhone && firstInScene && !comparing && !noIfc && !onlyLooking) {
         useIdsStore.getState().setPanelOpen(false) // bottom slot is exclusive with the IDS panel
         setValidationPanelOpen(true)
         trackValidationPanelOpened({ trigger: 'auto' })
@@ -6146,6 +6150,13 @@ export default function App() {
                   {exploreOn && sceneModels.length > 0 && tourMode !== 'playing' && (
                     <React.Suspense fallback={null}>
                       <SceneExplorer viewerApiRef={viewerApiRef} selected={selected} homePose={exploreHome} />
+                    </React.Suspense>
+                  )}
+                  {/* The whole app has its own panels, but a scene with steps still tells its story:
+                      whoever comes from an article sees what the place is about. */}
+                  {!exploreOn && !embedChrome.embed && !clientMode && sceneModels.length > 0 && tourMode !== 'playing' && bootedScene()?.doc.story && (
+                    <React.Suspense fallback={null}>
+                      <SceneStory viewerApiRef={viewerApiRef} story={bootedScene()!.doc.story!} cardOpen={false} inApp />
                     </React.Suspense>
                   )}
                   {(vectorLayersInUse || twinInUse) && (

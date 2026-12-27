@@ -16,6 +16,7 @@ import {
 import { PLATFORMS_URL, setTracksHere, trackRows } from '../../lib/trains/train-platforms'
 import type { TrainLayer, TrainStatus } from '../../lib/trains/train-layer'
 import { useGeoCtl } from './useGeoController'
+import { useRootHeight } from '../../hooks/useRootHeight'
 
 /** An answer older than this is not live, whatever its source: a rewind, a saved answer, a feed that stopped. */
 const OLD_MS = 120_000
@@ -35,6 +36,7 @@ function tellTracks(made: TrainLayer, mode: Exclude<TrainMode, 'off'>): void {
 }
 
 export default function MovingTrains() {
+  const statusRef = useRootHeight('--map-status-h')
   const { t } = useTranslation('geo')
   const { getGeo } = useGeoCtl()
   const mode = useTwinDeviceStore((s) => trainModeOf(s.sources))
@@ -100,6 +102,7 @@ export default function MovingTrains() {
     <div
       data-trains={recorded ? 'recorded' : mode}
       data-map-status=""
+      ref={statusRef}
       role="status"
       className="absolute z-20 left-1/2 -translate-x-1/2 top-[var(--top-status)] w-max max-w-[min(440px,calc(100%-24px))] pointer-events-none px-3 py-1.5 rounded-[9px] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border-strong)] shadow-lg text-center"
     >

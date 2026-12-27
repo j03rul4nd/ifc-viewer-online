@@ -21,7 +21,8 @@ const SITE = 'https://www.ifcvieweronline.eu'
 
 /** Text with one link in it: before, link text, after. */
 export type Linked = [string, string, string]
-interface Shot { alt: string; caption: string }
+/** `before`: the same view before, for the pictures the reader can compare. */
+export interface Shot { alt: string; caption: string; before?: { alt: string; labels: [string, string] } }
 export interface LivingPart {
   h: string
   p: ReadonlyArray<string | Linked>
@@ -53,16 +54,16 @@ export interface LivingWords {
 }
 export interface LivingModelsText { lang?: string; category: string; posts: [LivingWords, LivingWords] }
 
-type Target = { cite: string } | { href: string } | { to: string }
+export type Target = { cite: string } | { href: string } | { to: string }
 /** What does not change with the language: pictures after each part, and where its links go, in order. */
-interface Layout {
+export interface Layout {
   hero: string; scene: string; minutes: number
   credit: string
   parts: ReadonlyArray<{ shots?: number[]; links?: Target[] }>
   refs: ReadonlyArray<{ id: string; title: string; source: string; url: string }>
   related: string[]
 }
-const OSM = { id: 'osm', title: 'OpenStreetMap', source: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright' }
+export const OSM = { id: 'osm', title: 'OpenStreetMap', source: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright' }
 const LAYOUT: readonly [Layout, Layout] = [
   {
     hero: 'tunnel-at-work', scene: 'envalira-tunnel-day', minutes: 6,
@@ -87,7 +88,7 @@ const LAYOUT: readonly [Layout, Layout] = [
   },
 ]
 /** Posts whose Spanish version was written on its own, at an address of its own. */
-const WRITTEN_IN_SPANISH: Partial<Record<string, string>> = { 'utility-tunnel-ifc-mobile-lidar-inspection': 'inspeccion-tunel-ifc-lidar-movil', 'shanghai-railway-stations': 'estaciones-tren-shanghai-modelo-3d' }
+const WRITTEN_IN_SPANISH: Partial<Record<string, string>> = { 'shanghai-pedestrian-bridges': 'puentes-peatonales-3d-openstreetmap-shanghai', 'utility-tunnel-ifc-mobile-lidar-inspection': 'inspeccion-tunel-ifc-lidar-movil', 'shanghai-railway-stations': 'estaciones-tren-shanghai-modelo-3d' }
 
 const EN: LivingModelsText = {
   category: 'Digital twins',
@@ -304,50 +305,59 @@ const EN: LivingModelsText = {
   ],
 }
 
-export function buildLivingModelPosts(t: LivingModelsText): BlogPost[] {
-  return t.posts.map((w, i): BlogPost => {
-    const slug = LIVING_MODEL_SLUGS[i], L = LAYOUT[i], img = `blog/images/${L.hero}`
-    const linked = (l: string | Linked, to?: Target): RichText => typeof l === 'string' ? l : [l[0], { text: l[1], ...(to ?? { href: SITE }) }, l[2]]
-    const shot = (n: number): ContentBlock => ({
-      type: 'image', src: `${img}-${n + 1}.jpg`, width: 1600, height: 900,
-      srcSet: [{ src: `${img}-${n + 1}-800.jpg`, width: 800 }, { src: `${img}-${n + 1}.jpg`, width: 1600 }],
-      sizes: '(max-width: 860px) 100vw, 820px', alt: w.shots[n].alt, caption: w.shots[n].caption, credit: L.credit,
-    })
+export interface PostMeta { slug: string; date: string; lang?: string; category: string; categorySlug: string }
+
+/** One article about a model that can be opened: words from `w`, everything else from `L`. */
+export function buildModelPost(w: LivingWords, L: Layout, m: PostMeta): BlogPost {
+  const { slug, lang } = m, img = `blog/images/${L.hero}`
+  const linked = (l: string | Linked, to?: Target): RichText => typeof l === 'string' ? l : [l[0], { text: l[1], ...(to ?? { href: SITE }) }, l[2]]
+  const files = (name: string) => ({ src: `${name}.jpg`, srcSet: [{ src: `${name}-800.jpg`, width: 800 }, { src: `${name}.jpg`, width: 1600 }] })
+  const shot = (n: number): ContentBlock => {
+    const { before, ...words } = w.shots[n]
     return {
-      slug, ...(t.lang ? { lang: t.lang, translationKey: slug } : {}),
-      date: DATE, dateModified: DATE, author: 'IFC Viewer Team',
-      category: t.category, categorySlug: 'digital-twins',
-      title: w.title, seoTitle: w.seoTitle, seoDescription: w.seoDescription, excerpt: w.excerpt, readTimeMin: L.minutes,
-      heroImage: `${img}-1600x900.jpg`, heroAlt: w.heroAlt, heroCredit: L.credit,
-      heroImageVariants: [[1600, 900], [1200, 900], [1200, 1200]].map(([width, height]) => ({ src: `${img}-${width}x${height}.jpg`, width, height })),
-      keywords: w.keywords, faqs: w.faqs,
-      references: L.refs.map((r, k) => ({ ...r, note: w.refNotes[k] })),
-      content: [
-        { type: 'p', text: w.intro[0] },
-        { type: 'p', text: w.intro[1] },
-        { type: 'p', text: linked(w.open, { href: `${SITE}/?scene=/scenes/${L.scene}.scene.json` }) },
-        { type: 'takeaways', items: w.takeaways },
-        shot(0),
-        ...w.parts.flatMap((s, k): ContentBlock[] => {
-          const links = [...(L.parts[k]?.links ?? [])], text = (l: string | Linked): RichText => linked(l, typeof l === 'string' ? undefined : links.shift())
-          return [
-            { type: 'h2', text: s.h },
-            ...s.p.map((l): ContentBlock => ({ type: 'p', text: text(l) })),
-            ...(s.steps ? [{ type: 'steps' as const, items: s.steps }] : []),
-            ...(s.table ? [{ type: 'table' as const, headers: s.table.headers, rows: s.table.rows }] : []),
-            ...(s.list ? [{ type: 'ul' as const, items: s.list }] : []),
-            ...(s.after ? [{ type: 'p' as const, text: text(s.after) }] : []),
-            ...(L.parts[k]?.shots ?? []).map(shot),
-          ]
-        }),
-        { type: 'callout', variant: 'warning', title: w.honest.title, text: w.honest.text },
-        { type: 'h2', text: w.limitsH },
-        { type: 'ul', items: w.limits },
-        ...L.related.map((to) => ({ type: 'related' as const, to: (t.lang === 'es' && WRITTEN_IN_SPANISH[to]) || to })),
-        { type: 'tool', id: 'viewer', why: w.toolWhy },
-      ],
+      type: 'image', ...files(`${img}-${n + 1}`), width: 1600, height: 900,
+      sizes: '(max-width: 860px) 100vw, 820px', ...words, credit: L.credit,
+      ...(before ? { before: { ...files(`${img}-${n + 1}-before`), ...before } } : {}),
     }
-  })
+  }
+  return {
+    slug, ...(lang ? { lang, translationKey: slug } : {}),
+    date: m.date, dateModified: m.date, author: 'IFC Viewer Team',
+    category: m.category, categorySlug: m.categorySlug,
+    title: w.title, seoTitle: w.seoTitle, seoDescription: w.seoDescription, excerpt: w.excerpt, readTimeMin: L.minutes,
+    heroImage: `${img}-1600x900.jpg`, heroAlt: w.heroAlt, heroCredit: L.credit,
+    heroImageVariants: [[1600, 900], [1200, 900], [1200, 1200]].map(([width, height]) => ({ src: `${img}-${width}x${height}.jpg`, width, height })),
+    keywords: w.keywords, faqs: w.faqs,
+    references: L.refs.map((r, k) => ({ ...r, note: w.refNotes[k] })),
+    content: [
+      { type: 'p', text: w.intro[0] },
+      { type: 'p', text: w.intro[1] },
+      { type: 'p', text: linked(w.open, { href: `${SITE}/?scene=/scenes/${L.scene}.scene.json` }) },
+      { type: 'takeaways', items: w.takeaways },
+      shot(0),
+      ...w.parts.flatMap((s, k): ContentBlock[] => {
+        const links = [...(L.parts[k]?.links ?? [])], text = (l: string | Linked): RichText => linked(l, typeof l === 'string' ? undefined : links.shift())
+        return [
+          { type: 'h2', text: s.h },
+          ...s.p.map((l): ContentBlock => ({ type: 'p', text: text(l) })),
+          ...(s.steps ? [{ type: 'steps' as const, items: s.steps }] : []),
+          ...(s.table ? [{ type: 'table' as const, headers: s.table.headers, rows: s.table.rows }] : []),
+          ...(s.list ? [{ type: 'ul' as const, items: s.list }] : []),
+          ...(s.after ? [{ type: 'p' as const, text: text(s.after) }] : []),
+          ...(L.parts[k]?.shots ?? []).map(shot),
+        ]
+      }),
+      { type: 'callout', variant: 'warning', title: w.honest.title, text: w.honest.text },
+      { type: 'h2', text: w.limitsH },
+      { type: 'ul', items: w.limits },
+      ...L.related.map((to) => ({ type: 'related' as const, to: (lang === 'es' && WRITTEN_IN_SPANISH[to]) || to })),
+      { type: 'tool', id: 'viewer', why: w.toolWhy },
+    ],
+  }
+}
+
+export function buildLivingModelPosts(t: LivingModelsText): BlogPost[] {
+  return t.posts.map((w, i) => buildModelPost(w, LAYOUT[i], { slug: LIVING_MODEL_SLUGS[i], date: DATE, lang: t.lang, category: t.category, categorySlug: 'digital-twins' }))
 }
 
 export const LIVING_MODEL_POSTS_EN: BlogPost[] = buildLivingModelPosts(EN)

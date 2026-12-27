@@ -21,6 +21,7 @@ import { REALITY_POSTS_ZH } from './reality-capture-zh'
 import { PERFORMANCE_POSTS_ZH } from './performance-zh'
 import { REAL_PLACE_POSTS_ZH } from './real-places-zh'
 import { LIVING_MODEL_POSTS_ZH } from './living-models-zh'
+import { BUILT_MODEL_POSTS_ZH } from './built-models-zh'
 import { EXPORT_SYMPTOM_POSTS_ZH } from './export-symptoms-zh'
 
 export const BLOG_POSTS_ZH: BlogPost[] = [
@@ -22855,5 +22856,6 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
   ...PERFORMANCE_POSTS_ZH,
   ...REAL_PLACE_POSTS_ZH,
   ...LIVING_MODEL_POSTS_ZH,
+  ...BUILT_MODEL_POSTS_ZH,
   ...EXPORT_SYMPTOM_POSTS_ZH,
 ]

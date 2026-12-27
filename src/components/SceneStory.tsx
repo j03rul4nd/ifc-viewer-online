@@ -42,14 +42,16 @@ interface Props {
   cardOpen: boolean
   /** The last step's call to action (a demo that sells something). */
   cta?: { label: string; href: string }
+  /** In the whole app a phone has its own bars: the tour waits behind its button there. */
+  inApp?: boolean
 }
 
-export default function SceneStory({ viewerApiRef, story, cardOpen, cta }: Props) {
+export default function SceneStory({ viewerApiRef, story, cardOpen, cta, inApp }: Props) {
   const { t, i18n } = useTranslation(['viewer', 'common'])
   const [index, setIndex] = useState(0)
   // On a phone inside the event page the visitor came to see the scene: the
   // tour starts folded (its button stays) instead of covering a third of it.
-  const [open, setOpen] = useState(() => !(consentFromEventPage() && typeof window !== 'undefined' && window.matchMedia?.('(max-width: 640px)').matches))
+  const [open, setOpen] = useState(() => !((inApp || consentFromEventPage()) && typeof window !== 'undefined' && window.matchMedia?.('(max-width: 640px)').matches))
   const bindings = useTwinDeviceStore((s) => s.bindings)
   const readings = useTwinDeviceStore(selectShownReadings)
   const timeAt = useTwinDeviceStore((s) => s.timeAt)

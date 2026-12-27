@@ -1,0 +1,120 @@
+import type { BlogPost } from '../blog-posts'
+import { buildBuiltModelPosts, type BuiltModelsText } from '../blog-built-models-en'
+
+const IT: BuiltModelsText = {
+  lang: 'it',
+  category: 'Strumenti e confronti',
+  posts: [
+    {
+      title: 'Modello BIM di un ponte: una passerella a Kyoto da aprire e smontare',
+      seoTitle: 'Modello BIM di un ponte in IFC da scaricare',
+      seoDescription: 'Una passerella completa in IFC 4.3: pali, appoggi, travi, impalcato e parapetti. Aprila sul fiume Kamo nel browser, smontala e scaricala.',
+      excerpt: 'Kyoto annunciò qui una passerella e poi disse di no. Ne abbiamo disegnata un’altra, inventata, per vedere due cose: come si ordina un ponte in IFC e che cosa fa un ponte a una veduta.',
+      heroAlt: 'Modello IFC di una sottile passerella in acciaio sul fiume Kamo a Kyoto, con le colline dietro e tetti di tegole davanti',
+      keywords: ['modello bim ponte', 'ponti bim', 'ifc ponte', 'ifc 4.3 ponte', 'file ifc di esempio', 'IfcBridge', 'IfcBridgePart', 'passerella pedonale 3d', 'bim infrastrutture'],
+      faqs: [
+        { q: 'Quale versione di IFC serve per un ponte?', a: 'IFC 4.3. Contiene IfcBridge e le sue parti. I file IFC2x3 o IFC4 di solito tengono un ponte come edificio o come oggetti generici.' },
+        { q: 'Che differenza c’è tra IfcBridge e IfcBridgePart?', a: 'IfcBridge è l’opera intera. IfcBridgePart la divide: fondazioni, spalle, pile, sovrastruttura e impalcato. Travi, solette e parapetti appartengono a una parte.' },
+        { q: 'Dove posso scaricare un ponte IFC di esempio?', a: 'Qui: apri la scena e scarica il file, circa 4 MB. Anche buildingSMART pubblica ponti di esempio su GitHub.' },
+        { q: 'È il ponte previsto a Kyoto negli anni Novanta?', a: 'No. È un ponte inventato in un luogo pubblico e non copia quel progetto.' },
+      ],
+      refNotes: ['Come la città annunciò qui una passerella nel 1996 e la ritirò nel 1998.', 'I nomi che può avere una parte di ponte: spalla, impalcato, fondazione, pila, sovrastruttura e altri.', 'Fiume, sentieri, strade ed edifici, dei suoi collaboratori (ODbL).'],
+      intro: [
+        'Un modello di ponte in IFC è un IfcBridge diviso in parti: fondazioni, spalle, pile, sovrastruttura e impalcato. Ogni parte contiene le sue travi, i suoi appoggi, le solette e i parapetti.',
+        'Eccone uno completo, sul fiume Kamo a Kyoto. È inventato. Il fiume, le strade e le case intorno vengono dalla mappa.',
+      ],
+      open: ['Puoi ', 'aprire la passerella sul fiume', ' nel browser, senza account, e scaricare il file.'],
+      takeaways: [
+        'Un ponte non ha piani. Il suo albero va per parti, dalle fondazioni all’impalcato.',
+        'Più della metà del calcestruzzo sta nelle fondazioni, dove nessuno lo vedrà.',
+        'Il file risponde alle domande di quantità. La mappa risponde a quelle sul luogo.',
+        'Anche ciò che nessuno ha calcolato è scritto nel file.',
+      ],
+      parts: [
+        {
+          h: 'Il ponte a cui Kyoto disse di no',
+          p: [
+            ['Nel 1996 il sindaco di Kyoto annunciò una passerella in questo punto, ispirata al Pont des Arts di Parigi. Molti si opposero: alla copia, alla vista perduta sulle colline, a più gente nei vicoli stretti. Il piano ', 'fu ritirato nel 1998', '.'],
+            'Non prendiamo parte, e il nostro ponte non è quel progetto. Ma la domanda è buona. Che cosa farebbe un ponte a questa veduta? Un disegno su carta bianca non può rispondere. Un modello messo al suo posto almeno la mostra, e l’immagine qui sopra serve a questo: sposta il bordo.',
+          ],
+        },
+        {
+          h: 'Come si ordina un ponte in IFC',
+          p: [['Un edificio va per piani. Un ponte va per parti, e IFC 4.3 ', 'ha un elenco di nomi per loro', '. Il nostro ne usa cinque tipi in sette parti:']],
+          table: {
+            headers: ['Parte', 'Che cosa contiene', 'Elementi'],
+            rows: [
+              ['Fondazioni', '20 pali trivellati, 4 plinti e le loro armature', '64'],
+              ['Due spalle', 'Muri in pietra, scale, rampe ripiegate, parapetti e 2 appoggi ciascuna', '44'],
+              ['Due pile', 'Fusto, pulvino e 2 appoggi ciascuna', '8'],
+              ['Sovrastruttura', 'Due travi in acciaio a conci, traversi, mensole e giunti bullonati', '157'],
+              ['Impalcato', 'Tavole, parapetti, luci, panchine e giunti di dilatazione', '150'],
+            ],
+          },
+          after: 'Sono 423 elementi. Fai clic su uno qualsiasi e l’albero si apre sulla sua parte, così sai sempre dove sei.',
+        },
+        {
+          h: 'Dal palo al corrimano',
+          p: [
+            'Segui il peso di una persona verso il basso. Tavole, un traverso in acciaio, una trave, un appoggio in gomma, la pila, il plinto, i pali, il terreno. Ogni passo è un oggetto con la sua classe, e puoi fare clic su ciascuno.',
+            'Due cose meritano uno sguardo. La trave diventa più alta sopra le pile, da 0,65 a 1,15 metri, perché lì lavora di più. E non tocca mai la pietra: poggia su otto appoggi, quattro file da due, perché d’estate l’acciaio possa allungarsi.',
+          ],
+        },
+        {
+          h: 'Che cosa dicono le quantità',
+          p: ['Il file porta con sé le sue quantità, così nessuno deve misurare il modello a mano:'],
+          table: {
+            headers: ['Domanda', 'Risposta nel file'],
+            rows: [
+              ['Lunghezza e come si divide', '68 m: 18 + 32 + 18'],
+              ['Acciaio della struttura', '61,3 tonnellate'],
+              ['Calcestruzzo', '582,5 m³'],
+              ['Pali, tutti insieme', '252 m'],
+              ['Superficie dell’impalcato', '265 m²'],
+              ['Pendenza dell’impalcato e delle rampe', '1:20 e 1:12'],
+            ],
+          },
+          after: 'Guarda il calcestruzzo. In un ponte che sembra così leggero, 332 di quei metri cubi sono pali e plinti, sotto terra, dove nessuna immagine di progetto li mostra.',
+        },
+        {
+          h: 'Che cosa ti dice solo la mappa',
+          p: ['Niente di questo è nel file IFC. Appare quando il ponte è al suo posto:'],
+          list: [
+            'L’estremità ovest arriva in un piccolo parco, a pochi passi da Pontochō. Quel vicolo è stretto, e ci passerebbe più gente.',
+            'L’estremità est arriva accanto a una strada con un treno e un canale sotto. La mappa sa dove passano, non a che profondità. I nostri pali restano dalla parte del fiume.',
+            'Il sentiero lungo il fiume continua sotto il ponte, quindi qualcuno lo guarderà dal basso. Anche il lato inferiore è una facciata.',
+          ],
+        },
+        {
+          h: 'Controlla il file del tuo ponte',
+          p: [['Se il tuo ponte viene da un altro programma, guarda prima queste sei cose. Che cosa è cambiato nello standard è nella ', 'nostra guida a IFC 4.3', '.']],
+          steps: [
+            { title: 'La versione', body: 'IFC4X3 nell’intestazione. Nelle versioni precedenti IfcBridge non esiste.' },
+            { title: 'Le parti', body: 'IfcBridgePart con il suo tipo: PIER, DECK e così via. Una sola parte chiamata «Ponte» con tutto dentro non aiuta nessuno.' },
+            { title: 'Classi vere', body: 'Gli appoggi come IfcBearing, i pali come IfcPile. Se tutto è IfcBuildingElementProxy, non si può chiedere nessuna quantità per classe.' },
+            { title: 'Quantità', body: 'Lunghezze, volumi e pesi nel file, non solo in un foglio a parte.' },
+            { title: 'Il luogo', body: 'Una conversione cartografica con il codice giusto. Per Kyoto è EPSG:6674. Apri il file sulla mappa e guarda le due estremità.' },
+            { title: 'Che cosa manca', body: 'Di’ che cosa non è stato calcolato o rilevato. Il nostro ha un gruppo di proprietà solo per questo.' },
+          ],
+        },
+      ],
+      shots: [
+        { alt: 'Il fiume Kamo con la passerella in acciaio inventata da riva a riva', caption: 'Sposta il bordo: il fiume com’è oggi e con il nostro ponte inventato.', before: { alt: 'Il fiume Kamo tra Sanjō e Shijō, senza ponte', labels: ['Oggi', 'Con il ponte'] } },
+        { alt: 'Passerella IFC con un colore per parte: pali in marrone, spalle in giallo, pile in verde, travi in rosso e impalcato in blu, sopra un blocco di terreno', caption: 'Lo stesso file, un colore per ogni tipo di parte. In marrone le fondazioni, sotto terra.' },
+        { alt: 'Sezione del terreno in una pila della passerella: pali, plinto, fusto, appoggio, trave, impalcato e parapetto', caption: 'Sezione alla pila ovest. Le quote del terreno vengono dal rilievo; la lunghezza dei pali è ipotizzata.' },
+        { alt: 'La passerella IFC da sola, di profilo, con pali, pile, spalle e lampioni', caption: 'Il ponte intero di profilo, senza niente intorno.' },
+        { alt: 'La passerella dal sentiero lungo il Kamo, ad altezza d’occhio, con alberi sulla riva', caption: 'Dal sentiero del fiume, ad altezza di persona. È la veduta di cui si discusse.' },
+      ],
+      honest: { title: 'Un modello da guardare, non un progetto', text: 'Nessuno ha calcolato carichi, vibrazioni, piene o scalzamento, e non c’è stata un’indagine del terreno. Non abbiamo verificato nemmeno le norme giapponesi. Il file lo dice nel suo gruppo di proprietà. Non costruirci nulla.' },
+      limitsH: 'Che cosa non fa',
+      limits: [
+        'Non ha un tracciato. Il nostro visualizzatore elenca IfcAlignment ma non lo disegna: le forme sono solidi normali.',
+        'Non dice se il ponte sarebbe una buona idea. Mostra solo che cosa si vedrebbe.',
+        'La profondità del treno e del canale non è nella mappa, quindi il modello non può controllare la distanza.',
+      ],
+      toolWhy: 'Apri il tuo ponte, in IFC 4.3 o precedente. Gratis e senza caricare nulla.',
+    },
+  ],
+}
+
+export const BUILT_MODEL_POSTS_IT: BlogPost[] = buildBuiltModelPosts(IT)

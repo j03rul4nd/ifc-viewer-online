@@ -21,6 +21,7 @@ import { REALITY_POSTS_IT } from './reality-capture-it'
 import { PERFORMANCE_POSTS_IT } from './performance-it'
 import { REAL_PLACE_POSTS_IT } from './real-places-it'
 import { LIVING_MODEL_POSTS_IT } from './living-models-it'
+import { BUILT_MODEL_POSTS_IT } from './built-models-it'
 import { EXPORT_SYMPTOM_POSTS_IT } from './export-symptoms-it'
 
 export const BLOG_POSTS_IT: BlogPost[] = [
@@ -26678,5 +26679,6 @@ export const BLOG_POSTS_IT: BlogPost[] = [
   ...PERFORMANCE_POSTS_IT,
   ...REAL_PLACE_POSTS_IT,
   ...LIVING_MODEL_POSTS_IT,
+  ...BUILT_MODEL_POSTS_IT,
   ...EXPORT_SYMPTOM_POSTS_IT,
 ]
