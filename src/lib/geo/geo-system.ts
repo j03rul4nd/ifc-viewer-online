@@ -2163,7 +2163,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         if (++interiorFrames >= SUBSURFACE_SWEEP_FRAMES) {
           interiorFrames = 0
           const glow = currentLight()?.windowGlow ?? 0
-          if (ctx.wantsInteriorLight?.()) interiorLight.sweep((ctx.getModelFragments?.() ?? []).filter((f) => f.object.visible).map((f) => ({ object: f.object, box: boxOf(f.model), source: f.model as RoomSource })), (x, z) => api.groundHeightAt(x, z), glow)
+          if (ctx.wantsInteriorLight?.()) interiorLight.sweep((ctx.getModelFragments?.() ?? []).filter((f) => f.object.visible).map((f) => ({ object: f.object, box: boxOf(f.model), source: f.model as RoomSource })), (x, z) => api.groundHeightAt(x, z), glow, subsurfaceMode === 'cut' || subsurfaceMode === 'xray')
           else interiorLight.clear()
           updateSectionGround(glow)
         }
