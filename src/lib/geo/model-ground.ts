@@ -18,6 +18,7 @@
 // PURE: triangles and a ground height in, rings out. No scene, no materials.
 
 import { simplifyRing, traceRings, type Pt } from './footprint/project-footprint'
+import { axisLength, middleLine, type AxisPoint } from './tunnel-axis'
 
 export type GroundZone = 'floor' | 'open'
 export interface GroundRing {
@@ -57,6 +58,8 @@ export interface ModelGround {
   hillAt?(x: number, z: number): number | null
   /** World Y of the road inside a model's own tube, a couple of metres past its edges too. Null elsewhere. */
   boreRoadAt?(x: number, z: number): number | null
+  /** The middle of each road that goes through a tube of the model, its open approach too: see tunnel-axis. */
+  boreLines?: AxisPoint[][]
 }
 
 /** At most this far over the ground a surface still is the ground. */
@@ -461,6 +464,7 @@ export class ModelGroundRaster {
       solidAt: (x, z) => { const k = this.cellAt(x, z); return k >= 0 && solid(k) },
       ...(bores.length > 0 ? {
         hillAt: this.overBore(bores, bore, zone),
+        boreLines: this.roadLines(bore),
         // Its pavements and walls are not carriageway: the nearest of it within reach of an eye.
         boreRoadAt: (x: number, z: number) => {
           for (const r of [0, 1.2, 2.4]) for (let a = 0; a < (r ? 8 : 1); a++) {
@@ -471,6 +475,25 @@ export class ModelGroundRaster {
         },
       } : {}),
     }
+  }
+
+  /** The carriageway that goes into each tube, with what of it lies outside, as a line. */
+  private roadLines(bore: Uint8Array): AxisPoint[][] {
+    const { w, cell, bed } = this, n = w * this.h, seen = new Uint8Array(n), jump = Math.max(1, Math.round(0.8 / cell)), out: AxisPoint[][] = []
+    for (let k = 0; k < n; k++) {
+      if (seen[k] || !bore[k]) continue
+      seen[k] = 1
+      const run = [k], cells: AxisPoint[] = []
+      for (let q = 0; q < run.length; q++) {
+        const o = run[q], i = o % w, j = (o - i) / w
+        if (i % jump === 0 && j % jump === 0) { const p = this.world(this.u0 + (i + 0.5) * cell, this.v0 + (j + 0.5) * cell); cells.push({ x: p.x, y: bed[o], z: p.y }) }
+        // Over a joint of the paving, not down from a bridge.
+        for (const t of [1, -1, w, -w, 3, -3, 3 * w, -3 * w]) { const b = o + t; if (b >= 0 && b < n && !seen[b] && bed[b] < Infinity && Math.abs(bed[b] - bed[o]) < 0.5) { seen[b] = 1; run.push(b) } }
+      }
+      const line = middleLine(cells)
+      if (axisLength(line) > 15) out.push(line)
+    }
+    return out
   }
 
   /**

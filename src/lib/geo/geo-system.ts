@@ -12,6 +12,7 @@
 // This module is loaded via dynamic import (separate chunk) — never import it
 // statically from entry-path code.
 
+import { tunnelAxes, type TunnelAxis } from './tunnel-axis'
 import { isMontane, variate } from './feature-variation'
 import * as THREE from 'three'
 import { createBasemapEngine, type BasemapEngine } from './basemap-engine'
@@ -864,6 +865,8 @@ export interface GeoSystemAPI {
    * bottom. For the camera, which would otherwise be held up by nothing.
    */
   walkHeightAt(x: number, z: number): number | null
+  /** The line one drives through each tunnel of the open models, scene metres: see tunnel-axis.ts. */
+  getTunnelAxes(): TunnelAxis[]
   /** The road of a model's own tunnel under a point that is inside its tube; null anywhere else. */
   tunnelRoadUnder(p: { x: number; y: number; z: number }): number | null
   /**
@@ -2689,6 +2692,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       const local = geoRoot.worldToLocal(new THREE.Vector3(x, 0, z))
       const world = geoRoot.localToWorld(new THREE.Vector3(local.x, local.y, frame.groundZ(local.x, local.y)))
       return Number.isFinite(world.y) ? world.y : null
+    },
+
+    getTunnelAxes() {
+      return tunnelAxes(modelGrounds.map(({ id, ground }) => ({ id, boreLines: ground.boreLines })))
     },
 
     tunnelRoadUnder({ x, y, z }) {

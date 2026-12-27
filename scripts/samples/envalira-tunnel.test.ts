@@ -1,3 +1,4 @@
+import { axisLength } from '../../src/lib/geo/tunnel-axis'
 // The two files of the mountain pass (build-envalira-toll.py, build-envalira-tunnel.py), read the
 // way the app reads them and laid on the relief of the map: what they open, what they replace.
 import { readFileSync } from 'node:fs'
@@ -79,6 +80,10 @@ describe('the tunnel in its mountain', () => {
     const p = tunnel.at(251.1, -278.2), crown = tunnel.ground.hillAt!(p.x, p.y)!
     // An eye in the tube has the road under it, not the mountain; outside it there is no such road.
     expect(tunnel.ground.boreRoadAt!(p.x, p.y)).toBeLessThan(crown - 7)
+    // And the line one drives: the open cut and the tube, on the road.
+    expect(tunnel.ground.boreLines).toHaveLength(1)
+    const line = tunnel.ground.boreLines![0]
+    expect(axisLength(line)).toBeGreaterThan(270); expect(axisLength(line)).toBeLessThan(300)
     const out = tunnel.at(251.1 - 40, -278.2 + 40)
     expect(tunnel.ground.boreRoadAt!(out.x, out.y)).toBeNull()
     expect(height(251.1, -278.2)! - height(ORIGIN.e, ORIGIN.n)!).toBeGreaterThan(crown - 1)
