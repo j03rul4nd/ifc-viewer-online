@@ -42,7 +42,7 @@ export interface RoomVolume {
 }
 
 interface Definition { definition: { color: THREE.Color }; localIds: number[] }
-export type RoomSource = FragmentsGeometrySource & { getItemsMaterialDefinition?(ids: number[]): Promise<Definition[]> }
+export type RoomSource = FragmentsGeometrySource & { getItemsMaterialDefinition?(ids: number[]): Promise<Definition[]>; getItemsData?(ids: number[], config?: unknown): Promise<unknown[]> }
 
 export const colourKey = (c: { r: number; g: number; b: number }): string => [c.r, c.g, c.b].map((v) => Math.round(v * 255)).join(',')
 
@@ -56,10 +56,24 @@ async function eachPart(model: RoomSource, ids: number[], use: (p: ArrayLike<num
 /** One file or several that share a place: the lamps of one light the walls of another. */
 export interface RoomPart { source: RoomSource; at: THREE.Matrix4 }
 
-/** Colours only lit things wear. */
-async function glowOf(parts: ReadonlyArray<RoomPart>): Promise<Map<string, number>> {
+/** IFC2x3 has no class for a lamp: there it is a terminal, or a proxy, and only its name says so. */
+const LAMP_LIKE = /^IFC(FLOWTERMINAL|BUILDINGELEMENTPROXY)$/i
+const LAMP_NAME = /(^|[^a-z])(lamps?|lumin|light(ing)? ?fixture|tunnel ?lights?|downlight|leucht|lampada|lámpara|lampara|llumin|llum|fluoresc|armatur|projector|proyector|apparecchi[oa] illum)/i
+async function lampsOf(source: RoomSource): Promise<number[]> {
+  const all = Object.entries(await source.getItemsOfCategories([/.*/])), of = (re: RegExp): number[] => all.filter(([c]) => re.test(c)).flatMap(([, x]) => x)
+  const said = of(LAMPS), like = said.length ? [] : of(LAMP_LIKE)
+  if (like.length === 0 || !source.getItemsData) return said
+  const names = (await source.getItemsData(like, { attributesDefault: false, attributes: ['Name', 'ObjectType'] }).catch(() => [])) as Array<Record<string, { value?: unknown } | undefined>>
+  return like.filter((_, i) => LAMP_NAME.test(`${String(names[i]?.Name?.value ?? '')} ${String(names[i]?.ObjectType?.value ?? '')}`))
+}
+
+/** Colours only lit things wear. `lamps`: what is a lamp by its name. */
+async function glowOf(parts: ReadonlyArray<RoomPart>, lamps?: ReadonlySet<number>[]): Promise<Map<string, number>> {
   const glow = new Map<string, number>(), dull = new Set<string>()
-  for (const { source } of parts) if (source.getItemsMaterialDefinition) for (const [c, ids] of Object.entries(await source.getItemsOfCategories([/.*/]))) {
+  for (const [i, { source }] of parts.entries()) if (source.getItemsMaterialDefinition) for (const [c, ids] of Object.entries(await source.getItemsOfCategories([/.*/])).flatMap(([c, ids]): Array<[string, number[]]> => {
+    const named = LAMP_LIKE.test(c) ? lamps?.[i] : undefined
+    return named?.size ? [['IFCLIGHTFIXTURE', ids.filter((q) => named.has(q))], [c, ids.filter((q) => !named.has(q))]] : [[c, ids]]
+  })) {
     if (ids.length === 0) continue
     const g = GLOWS.find(([re]) => re.test(c))?.[1]
     for (const d of await source.getItemsMaterialDefinition(ids).catch(() => [] as Definition[])) {
@@ -75,8 +89,10 @@ async function glowOf(parts: ReadonlyArray<RoomPart>): Promise<Map<string, numbe
 /** The light of a long bore, read from the lamps of all its files. Null: not a bore, or no lamps. */
 export async function makeBoreVolume(parts: ReadonlyArray<RoomPart>, stop: () => boolean): Promise<RoomVolume | null> {
   const t0 = performance.now(), lamps: Array<{ x: number; y: number; z: number; long: number }> = [], world = new THREE.Matrix4(), v = new THREE.Vector3(), box = new THREE.Box3(), size = new THREE.Vector3()
+  const named: Set<number>[] = []
   for (const { source, at } of parts) {
-    const ids = Object.entries(await source.getItemsOfCategories([/.*/])).filter(([c]) => LAMPS.test(c)).flatMap(([, x]) => x)
+    const ids = await lampsOf(source)
+    named.push(new Set(ids))
     // A lamp comes in several parts, a colour each: they are one lamp.
     const seen = new Set<string>()
     await eachPart(source, ids, (p, _ix, m) => {
@@ -91,7 +107,7 @@ export async function makeBoreVolume(parts: ReadonlyArray<RoomPart>, stop: () =>
   }
   const made = boreLight(lamps)
   if (!made) return null
-  const glow = await glowOf(parts)
+  const glow = await glowOf(parts, named)
   if (stop()) return null
   const half = new Uint16Array(made.line.length)
   for (let i = 0; i < half.length; i++) half[i] = THREE.DataUtils.toHalfFloat(made.line[i])

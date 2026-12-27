@@ -109,4 +109,14 @@ describe('the files of one bore', () => {
     expect(light.rooms()).toHaveLength(0)
     expect(HOUSE(lining)).toBe(0)
   })
+
+  it('knows a lamp by its name where the file has no class for it, as in IFC2x3', async () => {
+    const old = { ...(file(rows) as object), getItemsOfCategories: async () => ({ IFCFLOWTERMINAL: rows.map((_, i) => i) }) }
+    for (const [name, lamps] of [['Luminaria LED:Túnel 120W', 82], ['Rociador:DN15', 0]] as const) {
+      const light = createInteriorLight(), m = new THREE.MeshLambertMaterial(), one = { ...model(m, -16, -8), bore: 't', source: { ...old, getItemsData: async (ids: number[]) => ids.map(() => ({ Name: { value: name } })) } as never }
+      light.sweep([one], street, 0)
+      for (let i = 0; i < 40 && light.rooms()[0]?.lamps !== lamps; i++) await new Promise((r) => setTimeout(r, 10))
+      expect(light.rooms()[0]?.lamps ?? 0).toBe(lamps)
+    }
+  })
 })
