@@ -183,11 +183,13 @@ function edges(
     let beside = g.surfaceAt(m.x - n.x * 0.35, m.y - n.y * 0.35), closed = false
     // Of a road the model draws the sides itself: a wall, or the front of its tunnel, a step farther off than a stair's.
     if (road) for (let q = -0.65; q < 2.7; q += 0.4) { const y = (g.peakAt ?? g.surfaceAt)(m.x - n.x * q, m.y - n.y * q); if (y !== null && y > (own !== null && q > 0 ? own + 1 : street - 1) && (!closed || y > beside!)) { beside = y; closed = true } }
+    // The model holds the ground there: anything of ours would hang before its wall, or across its mouth.
+    if (closed) continue
     const solid = (off: number): boolean => g.solidAt(m.x + n.x * off, m.y + n.y * off)
     const held = solid(0.12) || solid(0.3) || solid(-0.1) || solid(-0.25)
     // Down to what the model has beside the opening, its roof as a rule. Only where it has nothing is
     // there earth to hold, all the way down: a wall there anywhere else hangs across the hall.
-    const deep = closed ? Math.max(beside! - 0.05, street - 0.15) : beside !== null ? Math.max(beside - 0.05, street - 1.5) : held ? street - 0.3 : own !== null ? own - 0.25 : g.minY
+    const deep = beside !== null ? Math.max(beside - 0.05, street - 1.5) : held ? street - 0.3 : own !== null ? own - 0.25 : g.minY
     const foot = Math.min(street - 0.15, deep)
     const A = (y: number): V3 => [a.x, y, a.y], B = (y: number): V3 => [b.x, y, b.y]
     const face = (p: V3, q: V3, r: V3, s: V3, to: Pt, tone: Tone, deep: Tone): void => {
@@ -201,7 +203,7 @@ function edges(
     // From outside, on ground lower than the paving, the edge is a kerb.
     const back = { x: -n.x, y: -n.y }
     face(A(ya), B(yb), B(yb - PAVING_M - 0.3), A(ya - PAVING_M - 0.3), back, KERB, KERB)
-    if (closed || held || own === null || own > street - 0.5) continue
+    if (held || own === null || own > street - 0.5) continue
     // A kerb round the drop, its corners closed by running a width past each end.
     const w = KERB_W_M
     const p = (q: Pt, along: number, off: number, y: number): V3 => [q.x + d.x * along - n.x * off, y, q.y + d.y * along - n.y * off]
