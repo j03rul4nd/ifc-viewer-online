@@ -6607,6 +6607,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // The patch itself: `__geoTerrain().sampleMeasuredM(nx, ny)` against
     // `.sampleGroundM(nx, ny)` is what a ground correction did at a point.
     ;(globalThis as Record<string, unknown>).__geoTerrain = () => terrain
+    // Where each model opens the ground, and the ground it was measured against.
+    ;(globalThis as Record<string, unknown>).__modelGrounds = () => ({ grounds: modelGrounds, drawnGroundY, markers: markerObjs.length, mode: subsurfaceMode })
     // Bench handle (scripts/geo/map-bench.mjs): read, force and hold the
     // flat map's quality mode — the governor would otherwise move it.
     ;(globalThis as Record<string, unknown>).__basemapQuality = {

@@ -102,6 +102,19 @@ export function bakeRoomLight(input: RoomLightInput): RoomLight {
   // A wall on side q shows its other face, q ^ 1, to the cell.
   // What the walls give back spreads through the open cells, and dies away into tunnels.
   const step = [1, -1, nx, -nx, nxy, -nxy]
+  // A curved or a slanted wall is a stair of cells, and a step of it stands in the light of the cell in its
+  // corner: that is no shadow. Beside a wall a cell has at least what its lit neighbours have.
+  for (let pass = 0; pass < 2; pass++) for (const e of face) {
+    const more: number[] = []
+    for (let z = 1; z < nz - 1; z++) for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) {
+      const i = x + nx * y + nxy * z
+      if (solid[i]) continue
+      let wall = false, s = 0, w = 0
+      for (const d of step) { const j = i + d; if (solid[j]) wall = true; else if (e[j] > 0) { s += e[j]; w++ } }
+      if (wall && w > 1 && (s / w) * 0.9 > e[i]) more.push(i, (s / w) * 0.9)
+    }
+    for (let k = 0; k < more.length; k += 2) e[more[k]] = more[k + 1]
+  }
   let air = new Float32Array(n), next = new Float32Array(n)
   const open: number[] = []
   for (let z = 1; z < nz - 1; z++) for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) { const i = x + nx * y + nxy * z; if (!solid[i]) open.push(i) }

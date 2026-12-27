@@ -45,7 +45,7 @@ export interface ModelGround {
   /** Level the model has at a point, world Y: its highest surface at or under the street. */
   surfaceAt(x: number, z: number): number | null
   /** The highest thing the model has there, however far over the ground. */
-  peakAt(x: number, z: number): number | null
+  peakAt?(x: number, z: number): number | null
   /** The model has solid matter through the street level here: a wall, a parapet. */
   solidAt(x: number, z: number): boolean
   /**

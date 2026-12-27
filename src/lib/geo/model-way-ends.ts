@@ -31,6 +31,10 @@ export interface ModelReach {
 export const LAP_M = 0.4
 /** A remnant shorter than this is the edge of the model, not a road. */
 export const LEAST_M = 4
+/** So long inside a model, and out at both ends: it crosses it. */
+export const CROSSING_M = 25
+/** What is kept of a tunnel at its other mouth, metres. */
+export const FAR_MOUTH_M = 400
 
 /** Lengths along a line at which it goes in or out of any of the outlines, and whether it is in at its start. */
 function inside(line: ReadonlyArray<P2>, at: ReadonlyArray<number>, rings: ReadonlyArray<ReadonlyArray<P2>>): Array<[number, number]> {
@@ -113,13 +117,20 @@ export function endWaysAtModels(
     const total = at[at.length - 1]
     // Down there the model is its whole length, the open mouth of it included.
     const runs = inside(line, at, (under ? [...below, ...floor] : over ? [...above, ...floor] : floor).map(local))
+    // A bore that only runs over or under a part of the model, the way out to it for one, is a bore of its own.
+    if (under && runs.every(([a, b]) => a > LEAST_M && b < total - LEAST_M && b - a < CROSSING_M)) { out.push(f); continue }
     if (runs.length === 0) { out.push(f); continue }
     const left: Array<[number, number]> = []
     let s = 0
     for (const [a, b] of [...runs, [total, total] as [number, number]]) { if (a - s >= LEAST_M) left.push([s === 0 ? 0 : s - LAP_M, a === total ? total : a + LAP_M]); s = Math.max(s, b) }
     if (left.length === 0) { out.push(f); continue }
-    // The rest of a tunnel the model has the first stretch of goes on from where the model ends, down in the hill,
-    // and keeps its other mouth: a mouth is made only where a tunnel meets a way in the open.
+    // The rest of a tunnel that the model has the first stretch of. Its new end lies deep in the hill, and a loose
+    // end there would be taken for the edge of the map, where the road comes up to the ground: so only the stretch
+    // by its other mouth is kept, short enough that no road could climb from it to the top.
+    if (under && f.kind === 'road') left.forEach((l) => {
+      if (l[0] === 0 && l[1] < total) l[1] = Math.min(l[1], FAR_MOUTH_M)
+      else if (l[1] === total && l[0] > 0) l[0] = Math.max(l[0], total - FAR_MOUTH_M)
+    })
     left.forEach(([a, b], n) => {
       const ring: LatLonPoint[] = []
       const add = (q: number): void => {

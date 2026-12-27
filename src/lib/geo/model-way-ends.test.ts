@@ -36,11 +36,15 @@ describe('a mapped way that runs into a model of a road', () => {
 
 describe('a mapped tunnel whose mouth is a model', () => {
   const mouth = model({ floor: [rect(0, -8, 60, 8)], below: [rect(40, -8, 200, 8)] })
-  it('goes on in the hill from where the model ends, joined to no road in the open', () => {
+  it('keeps the other mouth of a long tunnel, and no loose end where the model stops in the hill', () => {
     const out = endWaysAtModels([way('w1', [[-100, 0], [50, 0]]), way('w2', [[50, 0], [2800, 0]], tunnel)], [mouth], project, 1)
     expect(ends(out)[0]).toEqual(['w1', -100, LAP_M])
     expect(out).toHaveLength(2)
-    expect(out[1].id).toBe('w2'); expect(ends(out)[1][1]).toBeGreaterThan(LAP_M + 10); expect(ends(out)[1][2]).toBeCloseTo(2800)
+    expect(out[1].id).toBe('w2'); expect(ends(out)[1][1]).toBeCloseTo(2400); expect(ends(out)[1][2]).toBeCloseTo(2800)
+  })
+  it('leaves a bore whole that only crosses a passage of the model', () => {
+    const across = way('w5', [[40, -300], [40, 300]], tunnel)
+    expect(endWaysAtModels([across], [{ floor: [], above: [], below: [[{ x: 0, y: -5 }, { x: 200, y: -5 }, { x: 200, y: 5 }, { x: 0, y: 5 }]] }], project, 1)).toEqual([across])
   })
   it('leaves the tunnel beside it, and the tracks of a railway beyond', () => {
     const beside = way('w3', [[-10, 40], [2800, 40]], tunnel), rail = way('w4', [[-300, 0], [2800, 0]], { ...tunnel, kind: 'rail' })
