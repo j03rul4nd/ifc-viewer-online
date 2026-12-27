@@ -322,6 +322,8 @@ export interface ProfileVertex {
   /** Where this vertex WANTS to be, metres. */
   targetM: number
   hard: boolean
+  /** Height it may change by since the vertex before where that is more than the grade allows, metres. */
+  climbM?: number
 }
 
 /**
@@ -365,14 +367,14 @@ export function lipschitzEnvelope(
       lower[i] = Math.max(lower[i], v.targetM)
     }
     if (i > 0) {
-      const d = Math.abs(v.stationM - vertices[i - 1].stationM) * g
+      const d = Math.max(v.climbM ?? 0, Math.abs(v.stationM - vertices[i - 1].stationM) * g)
       upper[i] = Math.min(upper[i], upper[i - 1] + d)
       lower[i] = Math.max(lower[i], lower[i - 1] - d)
     }
   }
   // Backward sweep: and upstream.
   for (let i = n - 2; i >= 0; i--) {
-    const d = Math.abs(vertices[i + 1].stationM - vertices[i].stationM) * g
+    const d = Math.max(vertices[i + 1].climbM ?? 0, Math.abs(vertices[i + 1].stationM - vertices[i].stationM) * g)
     upper[i] = Math.min(upper[i], upper[i + 1] + d)
     lower[i] = Math.max(lower[i], lower[i + 1] - d)
   }

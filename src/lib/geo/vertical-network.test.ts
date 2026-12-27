@@ -617,3 +617,45 @@ describe('clearance at the crossing itself, not only at the deck core', () => {
   })
 })
 
+
+describe('a road that climbs out of an underpass onto a hillside', () => {
+  // The street goes under a railway at x = 0, and a track leaves it up a slope of 20 % that eases to 17 %.
+  const hill = (nx: number): number => { const x = nx / M_TO_N - 20; return Math.max(0, Math.min(x, 100) * 0.2 + Math.max(0, x - 100) * 0.17) }
+  const ways = (surface: string): VerticalWay[] => [
+    way('rail', [[0, -200], [0, 0], [0, 200]], { railway: 'rail' }, 'railway'),
+    way('under', [[-8, 0], [8, 0]], { highway: surface, tunnel: 'yes', layer: '-1' }),
+    way('west', [[-200, 0], [-8, 0]], { highway: surface }),
+    way('up', [[8, 0], [30, 0]], { highway: surface }),
+    way('side', [[30, 0], [30, 120]], { highway: 'residential' }),
+    way('track', [[30, 0], [150, 0], [450, 0]], { highway: surface }),
+  ]
+  it.each(['track', 'residential'])('a %s is on the ground again soon, not in a trench all the way up', (kind) => {
+    const p = solve(ways(kind), hill).get('track')!
+    const deep = p.elevationM.map((e, i) => p.groundM[i] - e)
+    const last = p.stationM.filter((_, i) => deep[i] > 0.4).pop() ?? 0
+    expect(last).toBeLessThan(110)
+    expect(Math.max(...deep)).toBeLessThan(6)
+  })
+})
+
+describe('a bridge in line with its street', () => {
+  // A street that climbs 5 % crosses a railway in a cutting.
+  const over = (deep: number): SolvedProfile => solveVerticalNetwork([
+    way('rail', [[0, -200], [0, 0], [0, 200]], { railway: 'rail' }, 'railway'),
+    way('a', [[-150, 0], [-20, 0]], { highway: 'residential' }),
+    way('deck', [[-20, 0], [20, 0]], { highway: 'residential', bridge: 'yes', layer: '1' }),
+    way('b', [[20, 0], [150, 0]], { highway: 'residential' }),
+  ], {
+    mToN: M_TO_N, groundTrusted: () => true,
+    groundM: (nx) => { const x = nx / M_TO_N; return x * 0.05 - (Math.abs(x) < 15 ? deep : 0) },
+  }).find((p) => p.wayId === 'deck')!
+  it('goes from bank to bank and meets the street at both', () => {
+    const p = over(9), n = p.stationM.length - 1
+    expect(Math.abs(p.elevationM[0] + 1)).toBeLessThan(0.15)
+    expect(Math.abs(p.elevationM[n] - 1)).toBeLessThan(0.15)
+    p.stationM.forEach((s, i) => expect(Math.abs(p.elevationM[i] - (s - 20) * 0.05)).toBeLessThan(0.15))
+  })
+  it('still climbs where the railway leaves it no room', () => {
+    expect(peak(over(3))).toBeGreaterThan(2)
+  })
+})

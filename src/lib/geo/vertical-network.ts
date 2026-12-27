@@ -325,6 +325,10 @@ const BEND_EPSILON = 0.002
 
 /** Height of a deck that needs none: level with the street it carries, metres. */
 const LEVEL_DECK_M = 0.3
+/** The same for a deck in line with the streets at both its ends, metres. */
+const IN_LINE_M = 0.1
+/** What a road gains on a steep hillside as it comes out of the ground, metres per metre. */
+const HILL_GAIN = 0.05
 /** The ground has to fall this far under a span to count as holding it up, metres. */
 const DIP_M = 1.5
 /** A bridge no longer than this, over nothing mapped, has nothing to climb over, metres. */
@@ -678,6 +682,18 @@ export function* verticalNetworkSteps(
   nodeOf.forEach((all, k) => { for (const n of new Set(carriedAs[k] === 'bridge' ? tips(k) : all)) { const m = meets.get(n) ?? { bridges: 0, ground: 0 }; if (carriedAs[k] === 'bridge') m.bridges++; else if (carriedAs[k] === 'ground') m.ground++; meets.set(n, m) } })
   const bankToBank = (w: VerticalWay, k: number, lengthM: number): boolean => carriedAs[k] === 'bridge' && lengthM <= SHORT_BRIDGE_M && (w.tags.layer === 0 || (w.tags.layer === 1 && w.functional === 'pedestrian'))
     && tips(k)[0] !== tips(k)[1] && tips(k).every((n) => { const m = meets.get(n)!; return m.bridges === 1 && m.ground > 0 })
+  /** The straight deck between two banks where streets carry on, if it clears all it has to; else null. */
+  const bankLine = (k: number, ground: ReadonlyArray<number>, stationM: ReadonlyArray<number>, under: ReadonlyArray<LevelCrossing>): number[] | null => {
+    const n = ground.length, length = stationM[n - 1], a = ground[0] + IN_LINE_M, b = ground[n - 1] + IN_LINE_M
+    if (carriedAs[k] !== 'bridge' || !(length > 0) || Math.abs(b - a) > length * MAX_GRADE[sorted[k].functional] * 0.9) return null
+    if (tips(k)[0] === tips(k)[1] || !tips(k).every((t) => { const m = meets.get(t)!; return m.bridges === 1 && m.ground > 0 })) return null
+    const at = (s: number): number => a + ((b - a) * s) / length
+    if (ground.some((g, i) => g > at(stationM[i]) + 0.01)) return null
+    if (under.some((c) => at(c.stationM) < plannedUnder(c) + CROSSING_CLEARANCE_M[c.underFunctional])) return null
+    return stationM.map(at)
+  }
+  /** Decks in line with their streets: straight already, there is no crest to round off. */
+  const inLine = new Set<number>()
   /** Offsets found for bridge pieces that know what they cross. */
   const known = new Map<number, number>()
   const planWay = (w: VerticalWay, k: number): WayPlan => {
@@ -740,6 +756,10 @@ export function* verticalNetworkSteps(
     // A deck is LEVEL relative to its own datum, not draped: that is what
     // makes it read as a structure rather than as a road with a hill in it.
     const core = datumM + target.offsetM
+    // …unless its own street climbs over it. Owing nothing to what is below, it goes in one
+    // line from bank to bank: level with the upper bank it was a step at the lower one.
+    const line = clearance === LEVEL_DECK_M && target.confidence !== 'surveyed' ? bankLine(k, ground, densified.stationM, under) : null
+    if (line) inLine.add(k)
     for (let i = 0; i < n; i++) {
       // The ENDS are left soft on purpose. That is the whole mechanism: the
       // interior holds the deck height, the ends are free to be pulled toward
@@ -754,12 +774,12 @@ export function* verticalNetworkSteps(
       // approach's ground target while the exit ramp inherits the deck's, so
       // one side ramps correctly and the other leaves at deck height and
       // drops at twice the legal gradient.
-      targetM[i] = hard[i] ? core : ground[i]
+      targetM[i] = hard[i] ? (line ? line[i] : core) : ground[i]
       phase[i] = hard[i] ? 'core' : 'ramp'
     }
     // A two-point way has no interior at all. Pin both ends, or the structure
     // collapses to the ground and vanishes entirely.
-    if (n === 2) { hard[0] = true; hard[1] = true; targetM[0] = core; targetM[1] = core }
+    if (n === 2) { hard[0] = true; hard[1] = true; targetM[0] = line ? line[0] : core; targetM[1] = line ? line[1] : core }
 
     return { densified, ground, targetM, hard, phase, core, confidence: target.confidence }
   }
@@ -951,6 +971,15 @@ export function* verticalNetworkSteps(
       }
     }
 
+    // A road that leaves a ramp in the ground lies on its hillside again: held to the grade of a
+    // level place it stayed under a slope steeper than that, all the way up, between walls.
+    const fromBelow = verts.some((v, k) => v.hard && v.targetM < plans[owners[k][0].way].ground[owners[k][0].idx] - ON_STREET_M)
+    if (fromBelow) for (let v = 1; v < verts.length; v++) {
+      const b = owners[v][0], a = owners[v - 1][owners[v - 1].length - 1]
+      if (a.way !== b.way || carriedAs[b.way] !== 'ground') continue
+      const run = verts[v].stationM - verts[v - 1].stationM, rise = Math.abs(plans[b.way].ground[b.idx] - plans[b.way].ground[a.idx])
+      if (rise > run * grade * 0.5) verts[v] = { ...verts[v], climbM: rise + run * HILL_GAIN }
+    }
     grade = Math.max(grade, steepest)
     const { elevationM, relaxed } = lipschitzEnvelope(verts, grade)
     // The general envelope can relax conflicting hard seeds. An existing deck
@@ -1054,7 +1083,7 @@ export function* verticalNetworkSteps(
       nodeOf[w] = points.map((p, i) => {
         const key = `${Math.round(p.x / mToN / 0.2)}:${Math.round(p.y / mToN / 0.2)}`, here = byPlace.get(key) ?? []
         const low = Math.max(ground[i], crossingFloors.get(`${w}:${i}`) ?? -Infinity)
-        const fixed = still || attachmentSeeds.has(`${w}:${i}`), held = fixed || z[i] - ground[i] < SURFACE_TOLERANCE_M
+        const fixed = still || attachmentSeeds.has(`${w}:${i}`), held = fixed || inLine.has(w) || z[i] - ground[i] < SURFACE_TOLERANCE_M
         let id = here.find((k) => Math.abs(nodes[k].z - z[i]) < 0.02)
         if (id === undefined) {
           id = nodes.push({ z: z[i], low, held, fixed, high: Infinity, near: [] }) - 1
