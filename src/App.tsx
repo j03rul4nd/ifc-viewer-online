@@ -297,6 +297,7 @@ import { isShortTouch, useFoldWhenShort } from './hooks/useShortTouch'
 import { useValidationStore } from './stores/validationStore'
 import { useUIStore } from './stores/uiStore'
 import { canonicalIfcType } from './lib/url-params'
+import { holdLinkedCamera } from './lib/linked-camera'
 import { boundsAsFiled, isShifted, isUntouched, placementBeside, poseOf } from './lib/coordination-datum'
 import { useModelStore } from './stores/modelStore'
 import { useEditorStore } from './stores/editorStore'
@@ -5330,6 +5331,13 @@ export default function App() {
     if (urlParams.map) {
       const wanted = urlParams.map
       const bring = (): void => void (async () => {
+        const cam = urlParams.camera
+        const linked = cam ? holdLinkedCamera({
+          apply: () => { if (!cancelled) viewerApiRef.current?.setCameraLookAt(vec3(cam.position), vec3(cam.target), false) },
+          mapIsOn: () => useGeoStore.getState().mapMode === 'on',
+          onMapChange: (cb) => useGeoStore.subscribe(cb),
+          input: window,
+        }) : null
         try {
           await dispatchPanelCommand('sdk:site', {
             enabled:   wanted.enabled,
@@ -5354,11 +5362,9 @@ export default function App() {
             // is not a map that failed: a slow computer needs minutes for a city.
             working: () => { const g = useGeoStore.getState(); return g.mapMode === 'on' || g.mapMode === 'starting' || !g.consentGiven },
           })
-          // Enabling the map flies to an aerial view; an exact camera from the
-          // link or scene is what the sharer chose, so it lands after that.
-          const cam = urlParams.camera
-          if (cam && !cancelled) viewerApiRef.current?.setCameraLookAt(vec3(cam.position), vec3(cam.target), false)
+          linked?.settled()
         } catch (err: unknown) {
+          linked?.stop()
           const message = err instanceof Error ? err.message : String(err)
           if (message === MAP_CONSENT_DECLINED) {
             if (!cancelled) toast(tToasts('model.mapDeclined'), 'info')

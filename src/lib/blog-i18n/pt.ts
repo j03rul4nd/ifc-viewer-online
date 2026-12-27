@@ -20,6 +20,7 @@ import { productFilm } from '../blog-films'
 import { REALITY_POSTS_PT } from './reality-capture-pt'
 import { PERFORMANCE_POSTS_PT } from './performance-pt'
 import { REAL_PLACE_POSTS_PT } from './real-places-pt'
+import { LIVING_MODEL_POSTS_PT } from './living-models-pt'
 import { EXPORT_SYMPTOM_POSTS_PT } from './export-symptoms-pt'
 
 export const BLOG_POSTS_PT: BlogPost[] = [
@@ -26637,5 +26638,6 @@ export const BLOG_POSTS_PT: BlogPost[] = [
   ...REALITY_POSTS_PT,
   ...PERFORMANCE_POSTS_PT,
   ...REAL_PLACE_POSTS_PT,
+  ...LIVING_MODEL_POSTS_PT,
   ...EXPORT_SYMPTOM_POSTS_PT,
 ]
