@@ -1778,6 +1778,9 @@ ${footer(ui, root, appHome, langPath)}
 
 // ── Sitemap injection (EN + ES, each with both alternates) ─────────────────────
 
+/** When the text of the guides last changed. Move it with the text, never with the build. */
+export const FIX_LASTMOD = '2026-12-24'
+
 function sitemapEntries(bases: RuleBase[], lastmod: string): string {
   const alternates = (slug: string | null): string => {
     const lines = indexedLangs().map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${fixUrl(LANG_PATH[l], slug)}" />`)
@@ -2001,8 +2004,7 @@ export function generateFixPages(distDir: string): FixPagesResult {
   if (existsSync(sitemapPath)) {
     const xml = readFileSync(sitemapPath, 'utf-8')
     if (!xml.includes(`${SITE}/fix/`)) {
-      const lastmod = new Date().toISOString().slice(0, 10)
-      writeFileSync(sitemapPath, xml.replace('</urlset>', `${sitemapEntries(bases, lastmod)}\n\n</urlset>`))
+      writeFileSync(sitemapPath, xml.replace('</urlset>', `${sitemapEntries(bases, FIX_LASTMOD)}\n\n</urlset>`))
       result.sitemap = true
     }
   } else {
