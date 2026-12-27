@@ -369,7 +369,8 @@ describe('buildFeaturesQuery', () => {
     // Statues and memorials; bicycle stands and containers: nodes too, but for a plinth or two.
     // Gates and lifting barriers are nodes as well.
     // And the rides of a park: 128 lines in the largest measured, none in a city.
-    const wayTotal = caps.reduce((a, b) => a + b, 0) - 350 - 140 - 120 - 20 - 80 - 50 - 40 - 30 - 80 - 30 - 50 - 100 - 30
+    // The booths, islands and gantries of a toll: a dozen small things on a motorway, none in a city.
+    const wayTotal = caps.reduce((a, b) => a + b, 0) - 350 - 140 - 120 - 20 - 80 - 50 - 40 - 30 - 80 - 30 - 50 - 100 - 30 - 10
     // 0.1 of it is the railway's: next to a terminus the streets pushed its tracks out.
     // 0.42 is the buildings round the middle, asked for apart: only a centre as dense as Kyoto's
     // (2,350 of them within 400 m) fills it, and there it took the box from 4.3 to 5.1 MB.
