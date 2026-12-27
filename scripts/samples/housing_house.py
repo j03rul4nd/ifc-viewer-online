@@ -40,7 +40,7 @@ MATERIALS = {
 }
 CORRIDOR = {
     'pan-1': ('Ceramic panel', 'Ceramic', (.80, .75, .66), 0), 'pan-2': ('Ceramic panel, light', 'Ceramic', (.83, .78, .69), 0), 'pan-3': ('Ceramic panel, dark', 'Ceramic', (.76, .71, .62), 0), 'pan-4': ('Ceramic panel, earth', 'Ceramic', (.58, .40, .30), 0), 'pan-5': ('Ceramic panel, earth light', 'Ceramic', (.62, .44, .33), 0),
-    'brick-1': ('Base brick', 'Brick', (.40, .36, .33), 0), 'brick-2': ('Base brick, light', 'Brick', (.45, .41, .37), 0), 'backing': ('Backing of the panels', 'Render', (.22, .21, .20), 0), 'stucco-2': ('Brick of the stacks', 'Brick', (.60, .44, .35), 0),
+    'brick-1': ('Base stone', 'Stone', (.47, .43, .39), 0), 'brick-2': ('Base stone, light', 'Stone', (.51, .47, .43), 0), 'backing': ('Backing of the panels', 'Render', (.22, .21, .20), 0), 'stucco-2': ('Brick of the stacks', 'Brick', (.60, .44, .35), 0),
 }
 CORE = {
     'stucco': ('Lime render', 'Render', (.80, .66, .47), 0), 'stucco-1': ('Lime render, light', 'Render', (.82, .69, .50), 0), 'stucco-3': ('Lime render, dark', 'Render', (.77, .63, .44), 0), 'stucco-2': ('Stack render', 'Render', (.72, .60, .46), 0), 'joint': ('Drawn joint', 'Render', (.62, .49, .33), 0),
@@ -68,6 +68,15 @@ def flip(k, w):
     return o
 
 
+def snap(k):
+    """To the millimetre, without the slivers that leaves: a file a sixth smaller and nothing to see."""
+    o = Kit()
+    for mat, m in k.m.items():
+        q = o[mat]
+        for t in m.f: q.face(*[tuple(round(c, 3) for c in m.v[i]) for i in t])
+    return o
+
+
 class House:
     """A Model with the pieces of housing_kit at hand, and the parts every block has."""
 
@@ -77,7 +86,8 @@ class House:
         self.W, self.D, self.r, self.n = W, D, random.Random(seed), {}
 
     def put(self, cls, name, lv, shape, build=None, **k):
-        if build is not None: self.m.shared(shape, build)
+        if build is not None: self.m.shared(shape, lambda: snap(build()))
+        elif not isinstance(shape, str): shape = snap(shape)
         q = self.n[(lv.id(), name)] = self.n.get((lv.id(), name), 0) + 1
         return self.m.add(cls, f'{name}, {lv.Name.lower()}' + (f', {q}' if q > 1 else ''), lv, shape, **k)
 
@@ -92,8 +102,8 @@ class House:
 
     def flat(self, lv, name, x, y, w, d, yaw, beds, mirror, n, **k):
         """The inside of a flat, its room and its area."""
-        key = f'flat/{w:.2f}/{d:.2f}/{beds}/{mirror}/{n % 4}/{sorted(k.items())}'
-        self.put('IfcBuildingElementProxy', f'Partitions and furniture of {name}', lv, key, lambda: (lambda q: flip(q, w) if mirror else q)(H.flat_inside(w, d, beds, n % 4, **k)), x=x, y=y, yaw=yaw)
+        key = f'flat/{w:.2f}/{d:.2f}/{beds}/{mirror}/{n % 3}/{sorted(k.items())}'
+        self.put('IfcBuildingElementProxy', f'Partitions and furniture of {name}', lv, key, lambda: (lambda q: flip(q, w) if mirror else q)(H.flat_inside(w, d, beds, n % 3, **k)), x=x, y=y, yaw=yaw)
         self.m.space(name, f'Home with {beds} bedroom' + ('s' if beds > 1 else ''), lv, w * d, 2.6)
 
     # ── Stairs and lift ──

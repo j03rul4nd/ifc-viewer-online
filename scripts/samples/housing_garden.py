@@ -167,7 +167,7 @@ def paddle_court():
         for a, b in ((0, 2), (18, 20)): mesh(x, a, x, b, 3.0, 4.0)
         for a, b in ((2, 4), (16, 18)): mesh(x, a, x, b, 2.0, 3.0)
         for a, b in ((4, 6), (6, 8), (12, 14), (14, 16)): mesh(x, a, x, b, .06, 3.0); post(x, b, 3.0); post(x, a, 3.0)
-        mesh(x, 8.0, x, 12.0, 2.1, 3.0); post(x, 8.0, 3.0); post(x, 12.0, 3.0); post(x, 9.0, 2.1) if False else None
+        mesh(x, 8.0, x, 12.0, 2.1, 3.0); post(x, 8.0, 3.0); post(x, 12.0, 3.0)
     N = Kit()
     for x in (.0, W): N.soft('paint-dark', x - .04, L / 2 - .04, 0, x + .04, L / 2 + .04, 1.05, .01)
     n = 60                                                  # 0.88 m in the middle, 0.92 m at the posts
@@ -198,7 +198,7 @@ def play_tower():
     for i in range(6): k.box('wood-a', -.68, -.68 + i * .228, 1.17, .68, -.68 + i * .228 + .215, 1.2)
     for a, b in (((-.95, -.95), (.95, -.95)), ((.95, -.95), (.95, .95)), ((.95, .95), (-.95, .95)), ((-.95, .95), (-.95, -.95))): k['play-r'].face((*a, 2.3), (*b, 2.3), (0, 0, 3.05)); k['play-r'].face((*b, 2.29), (*a, 2.29), (0, 0, 3.03))
     k.box('hpl', -.6, .62, 1.3, .6, .645, 1.95).box('hpl', -.6, -.645, 1.3, .6, -.62, 1.95)
-    for i in range(3): k.lathe('play-y', [(.0, 0)], 3) if False else k.tube('play-y', [(-.35 + i * .35, .61, 1.62), (-.35 + i * .35, .66, 1.62)], .1, 16)
+    for i in range(3): k.tube('play-y', [(-.35 + i * .35, .61, 1.62), (-.35 + i * .35, .66, 1.62)], .1, 16)
     n = 12; f = lambda t: (.68 + 2.1 * t, 1.2 - 1.0 * (t if t < .85 else .85 + (t - .85) * .5) ** 1.05)       # the slide to +x
     for i in range(n):
         (x0, z0), (x1, z1) = f(i / n), f((i + 1) / n); k['steel'].face((x0, -.24, z0), (x1, -.24, z1), (x1, .24, z1), (x0, .24, z0)); k['steel-2'].face((x0, .24, z0 - .02), (x1, .24, z1 - .02), (x1, -.24, z1 - .02), (x0, -.24, z0 - .02))
@@ -284,7 +284,7 @@ def gatehouse():
         q = wall(Kit(), 'brick-g', 'plaster', 'frame', 0, L, 0, h, .16, ho, .02); H.clad(q, ('brick-g', 'brick-g2', 'brick-g'), 0, L, 0, h, .25, .07, ho, 0, .01, .5, 2)
         for a, b, c, d in ho: q.merge(H.window(c - a, d - b, 'frame', 0, 2, 'sill', .06, box=False), a, 0, b) if b > .1 else q.merge(H.door(.8, 2.05, 'door-steel', style='steel', frame='frame'), (a + c) / 2, 0)
         k.merge(q, x, y, 0, yaw)
-    k.box('coping', -.55, -.35, h, W + .3, D + .35, h + .2).box('gravel' if False else 'coping', -.45, -.25, h + .2, W + .2, D + .25, h + .22).box('light', .6, .6, h - .03, 2.2, .75, h - .001, 't').soft('wood-a', .25, .3, .7, .85, D - .3, .74, .01)
+    k.box('coping', -.55, -.35, h, W + .3, D + .35, h + .2).box('coping', -.45, -.25, h + .2, W + .2, D + .25, h + .22).box('light', .6, .6, h - .03, 2.2, .75, h - .001, 't').soft('wood-a', .25, .3, .7, .85, D - .3, .74, .01)
     return k.merge(H.chair('steel-dark'), 1.3, 1.2, 0, PI / 2)
 
 
@@ -347,7 +347,7 @@ def garden():
     for a, c, s in ((.1, 24.9, 3), (31.3, X - .1, 4)):
         hedge(A, a + .3, 20.8, c - a - .6); k = Kit(); n = round((c - a) / 6.65); w = (c - a) / n
         paving(k.box('kerb', a, 14.3, -.35, c, 20.4, -.006, 'b'), ('deck-1', 'deck-2'), a, 14.3, c, 17.2, .6, 0.0, (), s, .006); paving(k, ('grass-1', 'grass-2', 'grass-3'), a, 17.2, c, 20.4, 1.5, .01, (), s, 0); h.put('IfcSlab', 'Private yards of the ground floor', A, k, ptype='PAVING', mat='deck-1')
-        for i in range(n + 1): h.put('IfcRailing', 'Screen between yards', A, 'yard-screen', lambda: Kit().merge(slat_screen(4.4, 1.8)), x=a + min(max(i * w, .06), c - a - .06), y=14.35, yaw=PI / 2, ptype='FENCE' if False else 'NOTDEFINED')
+        for i in range(n + 1): h.put('IfcRailing', 'Screen between yards', A, 'yard-screen', lambda: Kit().merge(slat_screen(4.4, 1.8)), x=a + min(max(i * w, .06), c - a - .06), y=14.35, yaw=PI / 2, ptype='NOTDEFINED')
         for i in range(n):
             q = r.randint(0, 7)
             if r.random() < .75: h.put('IfcFurniture', 'Things in a yard', A, f'ythings/{q}', lambda: H.balcony_things(q, 3.6, 1.6), x=a + i * w + .8, y=14.9, ptype='NOTDEFINED')
@@ -365,10 +365,10 @@ def garden():
     edge(A, E1, Z1, Z2, ((x0, 14.0), (24.4, 34.4), (38.9, x1))); h.put('IfcStair', 'Garden steps', A, 'gsteps', lambda: steps(5, dz / 5, .36, 4.0), x=34.65, y=E1 - .3, ptype='STRAIGHT_RUN_STAIR', props={'Riser_mm': 160, 'Going_mm': 360})
     h.put('IfcRamp', 'Garden ramp', A, 'gramp', lambda: slope(10.2, dz, 1.6), x=14.1, y=E1 - .15, ptype='STRAIGHT_RUN_RAMP', props={'Slope_percent': 7.8, 'ClearWidth_m': 1.6}); walk(A, 10.95, E1 - .3, 14.05, E1 + 1.5, 6)
     # Level 2: pool inside its fence, playground to the west, gym and pergola to the east.
-    walk(B, x0, 35.1, 24.9, 37.0, 7); walk(B, 21.6, 37.0, 24.9, 63.6, 8); walk(B, 49.5, 34.6, 52.4, 63.6, 9); walk(B, 24.9, 61.3, 49.5, 63.6, 10); walk(B, 24.9, 33.45, 49.5, 34.0, 14) if False else None
+    walk(B, x0, 35.1, 24.9, 37.0, 7); walk(B, 21.6, 37.0, 24.9, 63.6, 8); walk(B, 49.5, 34.6, 52.4, 63.6, 9); walk(B, 24.9, 61.3, 49.5, 63.6, 10)
     k = Kit(); paving(k.box('kerb', fx0 - .3, 33.45, -.35, fx1 + .3, fy1 + .3, -.02, 'tb'), ('deck-1', 'deck-2', 'deck-1'), fx0 - .3, 33.45, fx1 + .3, fy1 + .3, .6, 0.0, [ring], 11, .006); h.put('IfcSlab', 'Paving round the pool', B, k, ptype='PAVING', mat='deck-1', props={'SlipClass': 'Class 3'})
     body, water = pool(); up = lambda q: Kit().merge(q, 0, 0, -Z2)
-    h.put('IfcTank', 'Shared pool', B, up(body), ptype='BASIN', mat='gres-1', props={'WaterAreaM2': 142, 'DepthMin_m': .55, 'DepthMax_m': 1.75, 'Fence_m': 1.2}); h.put('IfcFlowTreatmentDevice' if False else 'IfcVirtualElement' if False else 'IfcCovering', 'Pool water', B, up(water), ptype='TOPPING', mat='water')
+    h.put('IfcTank', 'Shared pool', B, up(body), ptype='BASIN', mat='gres-1', props={'WaterAreaM2': 142, 'DepthMin_m': .55, 'DepthMax_m': 1.75, 'Fence_m': 1.2}); h.put('IfcCovering', 'Pool water', B, up(water), ptype='TOPPING', mat='water')
     R = ccw(smooth(POOL))
     def on_edge(px, py): i = min(range(len(R)), key=lambda i: math.dist(R[i], (px, py))); a, b = R[i - 1], R[(i + 1) % len(R)]; t = math.atan2(b[1] - a[1], b[0] - a[0]); return R[i][0], R[i][1], t
     for px, py in ((28.3, 40.5), (45.4, 38.6), (45.6, 52.0), (37.0, 52.0)): x, y, t = on_edge(px, py); h.put('IfcStair', 'Pool ladder', B, 'ladder', ladder, x=x, y=y, z=.045, yaw=t, ptype='LADDER')
@@ -379,7 +379,7 @@ def garden():
     h.put('IfcFurniture', "Lifeguard's chair", B, 'guard-chair', lifeguard_chair, x=35.0, y=48.6, yaw=2.0, ptype='CHAIR')
     k = Kit().soft('plate', -.45, -.02, 0, .45, .02, 1.1, .02, 'y')      # the rules of the pool, as marks without words
     for i in range(4): k.tube('sign-b' if i % 2 else 'red', [(-.25 + (i % 2) * .5, -.021, .8 - (i // 2) * .45), (-.25 + (i % 2) * .5, -.024, .8 - (i // 2) * .45)], .15, 20)
-    h.put('IfcFurniture', 'Pool rules', B, k, x=38.4, y=fy0 + .12, z=.6 if False else .08, ptype='NOTDEFINED')
+    h.put('IfcFurniture', 'Pool rules', B, k, x=38.4, y=fy0 + .12, z=.08, ptype='NOTDEFINED')
     gate_x = 36.2
     for a, c, y in ((fx0, gate_x, fy0), (gate_x + 1.08, fx1, fy0), (fx0, fx1, fy1)): h.put('IfcRailing', 'Fence of the pool', B, f'fence/{round(c - a, 2)}', lambda: fence(c - a), x=a, y=y, ptype='FENCE', props={'Height_m': 1.2})
     for x in (fx0, fx1): h.put('IfcRailing', 'Fence of the pool', B, 'fence/side', lambda: fence(fy1 - fy0), x=x, y=fy0, yaw=PI / 2, ptype='FENCE')
@@ -414,7 +414,6 @@ def garden():
     for lv, pts in ((A, [(8, 25.7), (20, 25.7), (33.9, 26.0), (39.7, 26.0), (52, 25.7), (66, 25.7)]), (B, [(21.9, 42.0), (24.6, 50.0), (21.9, 58.0), (49.8, 40.0), (52.1, 48.0), (49.8, 57.0)]), (C, [(21.9, 71.0), (25.0, 80.0), (21.9, 89.0), (48.7, 72.0), (50.9, 88.0)])):
         for i, (x, y) in enumerate(pts): (h.put('IfcLightFixture', 'Lamp post', lv, 'post', H.lamp_post, x=x, y=y, ptype='POINTSOURCE') if i % 3 == 1 else h.put('IfcLightFixture', 'Path light', lv, 'plight', H.path_light, x=x, y=y, ptype='POINTSOURCE'))
     for lv, x, y in ((A, 33.6, 21.6), (B, 21.95, 49.0), (B, 52.0, 42.0), (C, 25.0, 68.9)): h.put('IfcFurniture', 'Litter bin', lv, 'litter', H.litter_bin, x=x, y=y, ptype='NOTDEFINED')
-    h.put('IfcFurniture', 'Bicycle stands', A, 'rack', H.bike_rack, x=41.0, y=26.4 - 1.6, ptype='NOTDEFINED') if False else None
     # ── The way in: gatehouse, foot gate, barrier for the ambulance and the movers; fence on the street lines ──
     h.put('IfcBuildingElementProxy', 'Gatehouse', A, 'gatehouse', gatehouse, x=1.6, y=26.2, ptype='NOTDEFINED'); m.space('Gatehouse', 'Cabin of the caretaker', A, 6.2, 2.5)
     h.put('IfcDoor', 'Vehicle barrier', A, 'barrier', barrier, x=.7, y=21.4, yaw=PI / 2, ptype='BOOM_BARRIER')

@@ -74,7 +74,7 @@ def corridor():
             loc = [(W - c, b, W - a, d) for a, b, c, d in rect] if mir else rect
             z0 = 0 if i else -LOW; k = wall(Kit(), 'backing', 'plaster-in', 'frame', 0, W, z0, z1, .28, loc, .05)
             pans = ('brick-1', 'brick-2', 'brick-1') if i == 0 else ('pan-1', 'pan-2', 'pan-1', 'pan-3')
-            clad(k, pans, 0, W, z0, z1, .5 if i == 0 else 1.2, .25 if i == 0 else .68, loc, 0.0, .01 if i == 0 else .014, .5 if i == 0 else 0, i + 3 * mir)
+            clad(k, pans, 0, W, z0, z1, .75 if i == 0 else 1.2, .3 if i == 0 else .68, loc, 0.0, .01 if i == 0 else .014, .5 if i == 0 else 0, i + 3 * mir)
             for a, b, c, d in loc:                          # a shadow gap turned into a frame round each opening
                 for p, q, u, v in ((a - .05, b - .05, a, d + .05), (c, b - .05, c + .05, d + .05), (a, d, c, d + .05), (a, b - .05, c, b)): k.box('frame', p, -.035, q, u, .06, v, 'n')
             band = Kit().box('slab-edge', 0, -.03, z1, W, .3, z1 + .28)
@@ -98,7 +98,7 @@ def corridor():
         for gx, nm, s in ((0, 'north-west', -1), (W, 'south-east', 1)):
             ho = [(.4, -1.12, 4.0, 1.36)] if (i == 0 and s > 0) else ([(A + .25, .9, B - .25, 2.4)] if i else [])
             loc = ho if s > 0 else [(D - c, b, D - a, d) for a, b, c, d in ho]
-            z0 = 0 if i else -LOW; k = wall(Kit(), 'backing', 'plaster-in', 'frame', 0, D, z0, z1, .28, loc, .05); clad(k, ('brick-1', 'brick-2', 'brick-1') if i == 0 else ('pan-4', 'pan-5', 'pan-4'), 0, D, z0, z1, .5 if i == 0 else 1.2, .25 if i == 0 else .68, loc, 0, .012, .5 if i == 0 else 0, i + 9)
+            z0 = 0 if i else -LOW; k = wall(Kit(), 'backing', 'plaster-in', 'frame', 0, D, z0, z1, .28, loc, .05); clad(k, ('brick-1', 'brick-2', 'brick-1') if i == 0 else ('pan-4', 'pan-5', 'pan-4'), 0, D, z0, z1, .75 if i == 0 else 1.2, .3 if i == 0 else .68, loc, 0, .012, .5 if i == 0 else 0, i + 9)
             k.box('slab-edge', 0, -.03, z1, D, .3, z1 + .28)
             h.put('IfcWall', f'Gable to the {nm}', l, k, x=gx, y=0 if s > 0 else D, yaw=PI / 2 * s, ptype='SOLIDWALL', props={'IsExternal': True, 'LoadBearing': True})
             if i: h.win(l, z=.9, w=1.1, h=1.5, leaves=1, blind=0, curtain='none', box=False, x=gx, y=A + .25 if s > 0 else B - .25, yaw=PI / 2 * s)
@@ -131,16 +131,18 @@ def corridor():
         h.put('IfcWall', 'Walls of the corridor', l, cor, ptype='PARTITIONING', mat='plaster')
         h.put('IfcWall', 'Party walls between homes', l, Kit_walls([(x if j else None) for j, x in enumerate(xs)], doors, xs, BAY, A, B, D, hh, cores, CB, i), ptype='SOLIDWALL', mat='plaster-in')
         # Floors and ceilings of what is shared.
-        fl = common_floor(.3, A, W - .3, B, (), .6, seed=i + 1)
+        fl = common_floor(.3, A, W - .3, B, (), .6, seed=min(i, 2 - i % 2) + 1)
         for c in cores:
-            common_floor_into(fl, c + .08, .33 if i else .1, c + CB - .08, A, i); common_floor_into(fl, c + .08, B, c + CB - .08, 9.6, i + 4, [(c + .1, stair_y + 1.1, c + 2.4, 9.7)]); floor(fl, TILES, c + .12, 9.46, c + 2.37, stair_y + 1.1, .4, .4, .004)
-        h.put('IfcCovering', 'Floor of the corridor and landings', l, fl, ptype='FLOORING')
+            common_floor_into(fl, c + .08, .33 if i else .1, c + CB - .08, A, i % 2); common_floor_into(fl, c + .08, B, c + CB - .08, 9.6, i % 2 + 4, [(c + .1, stair_y + 1.1, c + 2.4, 9.7)]); floor(fl, TILES, c + .12, 9.46, c + 2.37, stair_y + 1.1, .4, .4, .004)
+        h.put('IfcCovering', 'Floor of the corridor and landings', l, f'corridor-floor/{i % 2 if i else 9}', lambda: fl, ptype='FLOORING')
+        nums = Kit()
         for side in ('street', 'garden'):
             for d, name in doors[side]:
                 sty = 'panel'; q = dict(x=d, y=A, yaw=PI) if side == 'street' else dict(x=d, y=B, yaw=0.0)
-                h.put('IfcDoor', f'Door of home {name}', l, 'door/home', lambda: H.door(style=sty), ptype='DOOR', **q); h.put('IfcFurniture', f'Number and bell {name}', l, f'plate/{name}', lambda: H.door_plate(name), x=q['x'] + .4825 * math.cos(q['yaw']), y=q['y'], yaw=q['yaw'], ptype='NOTDEFINED')
+                h.put('IfcDoor', f'Door of home {name}', l, 'door/home', lambda: H.door(style=sty), ptype='DOOR', **q); h.put('IfcFurniture', f'Plate and bell {name}', l, 'plate/bell', lambda: H.door_plate(''), x=q['x'] + .4825 * math.cos(q['yaw']), y=q['y'], yaw=q['yaw'], ptype='NOTDEFINED'); nums.merge(H.door_number(Kit(), name), q['x'] + .4825 * math.cos(q['yaw']), q['y'], 0, q['yaw'])
                 if r.random() < .6: n = r.randint(0, 2); h.put('IfcFurniture', 'Doormat', l, f'mat/{n}', lambda: H.mat_door(n), z=.004, ptype='NOTDEFINED', **q)
                 if r.random() < .14: n = r.randint(0, 1); h.put('IfcFurniture', 'Plant by a door', l, f'cplant/{n}', lambda: H.corridor_plant(n), x=d + (.95 if side == 'garden' else -.95), y=(B - .22) if side == 'garden' else A + .22, z=.004, ptype='NOTDEFINED')
+        h.put('IfcFurniture', 'Numbers of the homes', l, nums, ptype='NOTDEFINED')
         for j in range(16): h.fit(l, 'lamp', 2.6 + j * 4.72, (A + B) / 2, z=hh)
         for j, x in enumerate((9.4, 34.2, 47.4, 66.6)): h.fit(l, 'exit' if j % 2 else 'exit-l', x, B, 0.0, 2.32)
         for x in (13.6, 45.0, 60.3): h.fit(l, 'ext', x, B, 0.0)
@@ -148,9 +150,8 @@ def corridor():
         m.space(f'Corridor {i}', 'Shared corridor', l, (W - .6) * (B - A), hh)
         for ci, c in enumerate(cores):
             core_walls(h, l, i, c, CB, A, B, D, hh, stair_y, lift_at[ci]); m.space(f'Landing {ci + 1}, {i}', 'Stair and lift landing', l, CB * 6 + 8, hh)
-            h.put('IfcSign' if False else 'IfcFurniture', 'Floor number', l, f'fn/{i}', lambda: H.floor_number(str(i) if i else 'B', .5), x=c + 2.52, y=9.44, z=1.35, ptype='NOTDEFINED')
+            h.put('IfcFurniture', 'Floor number', l, f'fn/{i}', lambda: H.floor_number(str(i) if i else 'B', .5), x=c + 2.52, y=9.44, z=1.35, ptype='NOTDEFINED')
             h.fit(l, 'lamp', c + 1.3, 8.7, z=hh); h.fit(l, 'lamp', c + 3.4, 8.7, z=hh); h.fit(l, 'lamp', c + 2.4, 3.2, z=hh); h.fit(l, 'riser', c + .1, 8.6, PI / 2)
-            h.put('IfcFurniture', 'Service cupboards', l, 'cup2', lambda: H.cupboards(3, .62), x=c + CB - .09, y=8.05 + 0, yaw=-PI / 2, ptype='NOTDEFINED') if False else None
             if i:                                           # the glazed end of the landing: somewhere to sit
                 h.put('IfcFurniture', 'Service cupboards', l, 'cup3', lambda: H.cupboards(4, .62), x=c + .09, y=2.0, yaw=PI / 2, ptype='NOTDEFINED')
                 h.fit(l, 'bench', c + 3.9, 2.9, PI / 2); h.put('IfcFurniture', 'Plant on the landing', l, f'cplant/{(i + ci) % 2}', lambda: H.corridor_plant((i + ci) % 2), x=c + 3.95, y=1.2, z=.004, ptype='NOTDEFINED')
@@ -220,7 +221,7 @@ def lobby(h, l, c, CB, A, ci, hh):
     h.put('IfcFurniture', 'Letterboxes', l, 'letters', lambda: H.letterboxes(10, 6), x=c + CB - .12, y=4.55, yaw=-PI / 2, ptype='NOTDEFINED')
     h.put('IfcFurniture', 'Parcel lockers', l, 'parcels', lambda: H.parcel_lockers(4), x=c + CB - .12, y=1.95, yaw=-PI / 2, ptype='NOTDEFINED')
     h.put('IfcCovering', 'Wall of oak battens', l, 'battens', lambda: H.slat_wall(3.0, 2.4), x=c + .12, y=1.0, yaw=PI / 2, ptype='CLADDING')
-    h.fit(l, 'bench', c + .55, 2.5, PI / 2); h.fit(l, 'mirror', c + .125, 5.15, PI / 2); h.fit(l, 'exit', c + 1.0, .36, PI, 2.42) if False else None
+    h.fit(l, 'bench', c + .55, 2.5, PI / 2); h.fit(l, 'mirror', c + .125, 5.15, PI / 2)
     h.put('IfcCovering', 'Entrance mat', l, 'entry-mat', lambda: Kit().box('felt', -1.1, 0, 0, 1.1, 1.5, .008, 'b'), x=c + 2.1, y=.4, z=.003, ptype='FLOORING')
     for y in (1.2, 2.6, 4.0, 5.4): h.fit(l, 'line', c + 1.75, y, z=hh)
     h.put('IfcFurniture', 'Plant in the lobby', l, 'cplant/1', lambda: H.corridor_plant(1), x=c + .5, y=.75, z=.004, ptype='NOTDEFINED')
@@ -256,7 +257,7 @@ def ground_rooms(h, l, xs, BAY, A, B, D, hh):
     h.put('IfcWall', 'Walls beside the ramp', l, k, ptype='SOLIDWALL', mat='plaster')
     for x, name, y, yaw in ((xs[7] + 1.6, 'Door to the bin room', A, PI), (xs[7] + 5.0, 'Door to the meters', A, PI), (xs[8] + 4.0, 'Door to the cleaning store', A, PI), (xs[2] + 3.0, 'Door to the bicycles', B, 0.0)): h.put('IfcDoor', name, l, 'door/service', lambda: H.door(.86, 2.05, 'door-steel', style='steel', frame='steel-dark'), x=x, y=y, yaw=yaw, ptype='DOOR')
     for x, y, yaw, nm in ((xs[3] + 3.5, A, PI, 'Door to the common room'), (xs[3] + 1.7, B, 0.0, 'Door to the garden passage')): h.put('IfcDoor', nm, l, 'door/glazed', lambda: H.door(1.65, 2.22, 'steel-dark', frame='steel-dark', glass=True, t=.1), x=x, y=y, yaw=yaw, ptype='DOOR')
-    for i, lid in enumerate(('can-y', 'can-b', 'can-g', 'can', 'can-y')): h.put('IfcWasteTerminal' if False else 'IfcFurniture', 'Wheelie bin', l, 'bin/' + lid, lambda: H.wheelie_bin(lid), x=x7 + .5 + i * .66, y=.85, yaw=PI, ptype='NOTDEFINED')
+    for i, lid in enumerate(('can-y', 'can-b', 'can-g', 'can', 'can-y')): h.put('IfcFurniture', 'Wheelie bin', l, 'bin/' + lid, lambda: H.wheelie_bin(lid), x=x7 + .5 + i * .66, y=.85, yaw=PI, ptype='NOTDEFINED')
     x0 = xs[2]
     for y in (9.9, 12.4): h.put('IfcFurniture', 'Bicycle stands', l, 'rack', H.bike_rack, x=x0 + 1.2, y=y, ptype='NOTDEFINED')
     for i in range(8):
@@ -373,7 +374,7 @@ def roof_long(h, l, W, D, cores, CB, stair_y, ztop):
     for x in (10.0, 64.0): h.put('IfcFurniture', 'Clothes lines', l, f'lines/{int(x)}', lambda: H.clothes_lines(4.6, 1.8, int(x)), x=x, y=11.7, ptype='NOTDEFINED')
 
 
-GROUND = {'corridor': 690.0, 'core': 25.0, 'gallery': 8.0}
+GROUND = {'corridor': 689.45, 'core': 25.0, 'gallery': 8.0}
 
 
 
@@ -532,7 +533,7 @@ def core():
         k.prism('mould', [(x, hh), (x + s * .16, hh), (x + s * .12, hh - .06), (x + s * .04, hh - .12), (x, hh - .16)], 'y', T, Y0)
     h.put('IfcCovering', 'Marble and mouldings of the entrance hall', l, k, ptype='CLADDING')
     h.put('IfcCovering', 'Hydraulic tiles of the entrance hall', l, hydraulic(4.95, T, 7.15, Y0 + .15), ptype='FLOORING')
-    h.put('IfcDoor', 'Street door', l, 'portal', lambda: H.portal(2.15, 3.25, '48' if False else '5', 'wood-b', .95), x=6.025, y=.12, ptype='DOOR'); h.put('IfcFurniture', 'Letterboxes', l, 'letters', lambda: H.letterboxes(6, 5, mat='wood-b'), x=7.13, y=3.4 + .15, yaw=-PI / 2, ptype='NOTDEFINED'); h.fit(l, 'mirror', 4.97, 3.45, PI / 2); h.put('IfcFurniture', 'Bench', l, 'fit/bench', H.bench, x=5.25, y=5.6, yaw=PI / 2, ptype='NOTDEFINED')
+    h.put('IfcDoor', 'Street door', l, 'portal', lambda: H.portal(2.15, 3.25, '5', 'wood-b', .95), x=6.025, y=.12, ptype='DOOR'); h.put('IfcFurniture', 'Letterboxes', l, 'letters', lambda: H.letterboxes(6, 5, mat='wood-b'), x=7.13, y=3.4 + .15, yaw=-PI / 2, ptype='NOTDEFINED'); h.fit(l, 'mirror', 4.97, 3.45, PI / 2); h.put('IfcFurniture', 'Bench', l, 'fit/bench', H.bench, x=5.25, y=5.6, yaw=PI / 2, ptype='NOTDEFINED')
     h.put('IfcFurniture', 'Parcel lockers', l, 'parcels3', lambda: H.parcel_lockers(3), x=7.13, y=5.75, yaw=-PI / 2, ptype='NOTDEFINED')
     for y in (1.6, 3.7, 5.8, 7.9): h.put('IfcLightFixture', 'Hall lantern', l, 'lantern', lambda: Kit().tube('iron', [(0, 0, 0), (0, 0, -.5)], .008, 5).lathe('light', [(0, -.86), (.13, -.8), (.15, -.65), (.09, -.52), (0, -.5)], 16).lathe('iron', [(.155, -.66), (.155, -.64)], 16), x=6.05, y=y, z=hh, ptype='POINTSOURCE')
     for x, yy in ((4.97, PI / 2), (7.1, -PI / 2)): h.put('IfcDoor', 'Door of a shared room', l, 'door/service', lambda: H.door(.86, 2.05, 'door-steel', style='steel', frame='steel-dark'), x=x, y=16.475, yaw=yy, ptype='DOOR')
@@ -544,7 +545,7 @@ def core():
     for x, y in ((2.4, 17), (6.0, 17), (9.6, 17), (2.4, 4), (9.6, 4)): h.fit(l, 'line', x - .6, y, z=hh)
     for n, long, ar in (('Entrance hall', 'Entrance hall', 19), ('Shop 1', 'Shop', 38), ('Shop 2', 'Shop', 38), ('Bicycles', 'Bicycle room', 36), ('Bins', 'Bin room', 37)): m.space(n, long, l, ar, hh)
     # ── Stair, lift, basement, roof ──
-    h.stair([base] + lv, [HB] + heights, (SX, SY, 0.0), steps={HB: 18, HG: 24, HS: 20}, going=.28 if False else .27, name='Stair', tread='marble', riser='marble-2')
+    h.stair([base] + lv, [HB] + heights, (SX, SY, 0.0), steps={HB: 18, HG: 24, HS: 20}, going=.27, name='Stair', tread='marble', riser='marble-2')
     h.lift(lv, ['0'] + [str(i) for i in range(1, UP + 1)], 7.14, 11.15, -PI / 2, -1.2, ztop + 1.3, 2, w=.8)
     hb = HB - .28; k = Kit().box('concrete', .02, .02, -.3, W - .02, .3, hb, 'bt').box('concrete', .02, D - .3, -.3, W - .02, D - .02, hb, 'bt').box('concrete', .02, .3, -.3, .3, D - .3, hb, 'btns').box('concrete', W - .3, .3, -.3, W - .02, D - .3, hb, 'btns')
     h.put('IfcWall', 'Basement walls', base, k, ptype='SOLIDWALL', mat='concrete'); h.put('IfcSlab', 'Basement slab', base, plate(floor(Kit(), ('concrete', 'concrete-2'), .3, .3, W - .3, D - .3, 3.0, 3.0, 0, (), .012), None, 'concrete', 'concrete', .02, .02, W - .02, D - .02, -.35, -.02), ptype='BASESLAB')
@@ -560,7 +561,7 @@ def core():
     m.space('Storage rooms', '24 storage rooms', base, 180, hb)
     k = Kit(); floor(k, ('roof-tile', 'roof-tile-2', 'roof-tile'), .15, .3, W - .15, D - .25, .28, .14, .02, [stair_h, lift_h] + wells, .006, .5); h.put('IfcCovering', 'Roof terrace of clay tiles', roof, k, ptype='ROOFING')
     k = Kit()
-    for L, x, y, yw in ((W, W, D, PI), (D - .3, W, .3, PI / 2), (D - .3, 0, D, -PI / 2)): q = wall(Kit(), 'party', 'party', None, 0, L, 0, 1.05, .2); q.box('coping' if False else 'clay', -.02, -.03, 1.05, L + .02, .23, 1.1); k.merge(q, x, y, 0, yw)
+    for L, x, y, yw in ((W, W, D, PI), (D - .3, W, .3, PI / 2), (D - .3, 0, D, -PI / 2)): q = wall(Kit(), 'party', 'party', None, 0, L, 0, 1.05, .2); q.box('clay', -.02, -.03, 1.05, L + .02, .23, 1.1); k.merge(q, x, y, 0, yw)
     for a, c, b, d in wells:
         for L, x, y, yw in ((b - a + .3, a - .15, c - .15, 0), (b - a + .3, b + .15, d + .15, PI), (d - c + .3, b + .15, c - .15, PI / 2), (d - c + .3, a - .15, d + .15, -PI / 2)): k.merge(wall(Kit(), 'party', 'well', None, 0, L, 0, 1.0, .15).box('clay', -.02, -.03, 1.0, L + .02, .18, 1.04), x, y, 0, yw)
     h.put('IfcWall', 'Parapets of the terrace and the wells', roof, k, ptype='PARAPET', mat='party')
@@ -674,7 +675,7 @@ def gallery():
         # ── The two ends: stairs open to the air, the lift hall ──
         ends = Kit()
         for x, s in ((0, -1), (W, 1)):
-            loc = [(.0 + 5.0, .0 if False else 1.12, 7.6, hh - .12)] if i else [(5.0, 1.12, 7.6, hh - .12)]
+            loc = [(.0 + 5.0, 1.12, 7.6, hh - .12)] if i else [(5.0, 1.12, 7.6, hh - .12)]
             loc = loc if s > 0 else [(D - c, b, D - a, d) for a, b, c, d in loc]; q = wall(Kit(), None, 'concrete-paint', 'concrete-paint', 0, D, 0, hh + .22, .14, loc, .0); clad(q, ('accent', 'accent-2', 'accent'), 0, D, 0, hh + .22, 1.68, 1.4, loc, 0, .006, 0, i)
             for a, b, c, d in loc: q.tube('alu', [(a, .07, b + .12), (c, .07, b + .12)], .022, 8)
             ends.merge(q, x, 0 if s > 0 else D, 0, PI / 2 * s)
@@ -684,7 +685,7 @@ def gallery():
         for x in (.14, XE + 2.95): wall(c, 'concrete-paint', 'concrete-paint', None, x, x + 2.3, 0, hh, .12, y=G - 4.32)
         wall(c, 'plaster-in', 'concrete', None, 3.0, X0 - .15, 0, hh, .15, y=6.05); wall_y(c, 'plaster-in', 'concrete-paint', 'alu', F + .18, G, 0, hh, .15, [(7.65, 0, 8.45, 2.1)], XE + 2.72)
         h.put('IfcWall', 'Walls of stairs and lift', l, c, ptype='SHEAR', mat='concrete-paint'); h.put('IfcDoor', 'Door of the storage room', l, 'door/store', lambda: H.door(.7, 2.0, 'door-steel', style='lines', frame='steel-dark', t=.1), x=XE + 2.87, y=8.05, yaw=PI / 2, ptype='DOOR')
-        h.put('IfcFurniture', 'Floor number', l, f'jf/{i}', lambda: H.floor_number(f'{i + 1}' + '階', .42), x=2.98, y=G - .55, z=1.35, yaw=-PI / 2, ptype='NOTDEFINED'); h.put('IfcFurniture', 'Floor number', l, f'jf/{i}', None, x=3.3 if False else XE + 2.88 - .17, y=G - .5, z=1.5, yaw=-PI / 2, ptype='NOTDEFINED')
+        h.put('IfcFurniture', 'Floor number', l, f'jf/{i}', lambda: H.floor_number(f'{i + 1}' + '階', .42), x=2.98, y=G - .55, z=1.35, yaw=-PI / 2, ptype='NOTDEFINED'); h.put('IfcFurniture', 'Floor number', l, f'jf/{i}', None, x=XE + 2.88 - .17, y=G - .5, z=1.5, yaw=-PI / 2, ptype='NOTDEFINED')
         for x, w in ((2.2, 'exit'), (XE - 2, 'exit-l'), (X0 + 5 * BAY, 'exit')): h.fit(l, w, x, G, PI, 2.24)
         for x in (X0 + .3, X0 + 5 * BAY + 2.6, XE - 2.6 + 2.0): h.fit(l, 'ext', x, G, PI)
         h.put('IfcFireSuppressionTerminal', 'Alarm and dry riser', l, 'fit/riser', H.dry_riser, x=5.3, y=G, yaw=PI, ptype='FIREHYDRANT'); h.fit(l, 'lamp', 1.3, G - .5, z=hh); h.fit(l, 'lamp', W - 1.3, G - .5, z=hh)
@@ -727,7 +728,7 @@ def gallery():
     for j in range(8): h.put('IfcSolarDevice', 'Solar modules', roof, 'pv4', lambda: H.solar_table(4), x=33.0 + (j % 4) * 5.0, y=2.0 + (j // 4) * 3.2, ptype='SOLARPANEL')
     for j in range(N): h.put('IfcChimney', 'Vent stack', roof, 'jvent', lambda: Kit().box('concrete-paint', -.4, -.3, 0, .4, .3, .5, 'b').lathe('galva', [(.1, .5), (.1, .75), (.17, .75), (.17, .85), (0, .95)], 12, -.18).lathe('galva', [(.1, .5), (.1, .75), (.17, .75), (.17, .85), (0, .95)], 12, .2), x=X0 + (j + .9) * BAY, y=8.9, ptype='NOTDEFINED')
     h.put('IfcAudioVisualAppliance', 'Aerial', roof, 'aerial', H.aerial, x=20.0, y=5.0, ptype='NOTDEFINED')
-    for s, x in ((-1, -.012), (1, W + .012)): h.put('IfcFurniture', 'Number of the block', lv[-2], 'block-number', lambda: Kit().text('plate', '3', 2.6, 0, 0, 0), x=x, y=2.6 if False else (3.0 if s > 0 else 3.0), z=.4, yaw=PI / 2 * s, ptype='NOTDEFINED')
+    for s, x in ((-1, -.012), (1, W + .012)): h.put('IfcFurniture', 'Number of the block', lv[-2], 'block-number', lambda: Kit().text('plate', '3', 2.6, 0, 0, 0), x=x, y=3.0 if s > 0 else 3.0, z=.4, yaw=PI / 2 * s, ptype='NOTDEFINED')
     h.write('gallery-block-tokyo.ifc')
 
 

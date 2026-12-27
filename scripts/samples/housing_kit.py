@@ -184,8 +184,8 @@ def split_unit():
     k = Kit().soft('plate', -.4, 0, .06, .4, .29, .64, .02, 'z')
     c = [(-.12 + .215 * math.cos(2 * PI * i / 22), .35 + .215 * math.sin(2 * PI * i / 22)) for i in range(22)]
     k['steel-dark'].face(*[(x, -.002, z) for x, z in c])
-    for r in (.21, .12): k.tube('plate-2', [(-.12 + r * math.cos(2 * PI * i / 14), -.012, .35 + r * math.sin(2 * PI * i / 14)) for i in range(15)], .005, 3, caps=False)
-    for a in range(4): k.tube('plate-2', [(-.12 + .21 * math.cos(a * PI / 4), -.012, .35 + .21 * math.sin(a * PI / 4)), (-.12 - .21 * math.cos(a * PI / 4), -.012, .35 - .21 * math.sin(a * PI / 4))], .004, 4)
+    for r in (.21, .12): k.tube('plate-2', [(-.12 + r * math.cos(2 * PI * i / 12), -.012, .35 + r * math.sin(2 * PI * i / 12)) for i in range(13)], .005, 3, caps=False)
+    for a in range(4): k.tube('plate-2', [(-.12 + .21 * math.cos(a * PI / 4), -.012, .35 + .21 * math.sin(a * PI / 4)), (-.12 - .21 * math.cos(a * PI / 4), -.012, .35 - .21 * math.sin(a * PI / 4))], .004, 3, caps=False)
     for x in (-.32, .32): k.box('rubber', x - .05, .02, 0, x + .05, .27, .06, 'b')
     return k.tube('plate-2', [(.4, .2, .2), (.47, .24, .2), (.47, .27, .5), (.47, .3, .9)], .022, 6)
 
@@ -249,7 +249,7 @@ def chair(mat='wood-a'):
 def pot(n=0):
     r = random.Random(40 + n); s = (.11, .14, .17, .12)[n % 4]; h = (.2, .26, .3, .22)[n % 4]
     k = Kit().lathe('clay' if n % 2 else 'plate-2', [(s * .72, 0), (s, h), (s, h + .02), (s * .88, h + .02), (s * .86, h - .02)], 14); k['soil'].face(*[(s * .86 * math.cos(2 * PI * i / 10), s * .86 * math.sin(2 * PI * i / 10), h - .02) for i in range(10)])
-    return leaves(k, 0, 0, h + .12 + n * .05, s * 1.6, .18 + n * .06, 34, r, .11)
+    return leaves(k, 0, 0, h + .12 + n * .05, s * 1.6, .18 + n * .06, 22, r, .13)
 
 
 def leaves(k, x, y, z, rx, rz, n, r, size=.12, mats=('leaf-a', 'leaf-b', 'leaf-c')):
@@ -408,9 +408,12 @@ def door(w=.825, h=2.05, mat='door-oak', frame='door-oak', style='panel', open_=
     return k
 
 
+def door_number(k, number): return k.text('ink', number, .055, .105, -.0088, 1.532) if number else k
+
+
 def door_plate(number, mat='steel'):
     """Number of the home and its bell, beside the door: origin at the edge of the lining."""
-    return Kit().soft(mat, .03, -.008, 1.5, .18, 0, 1.62, .008, 'y').text('ink', number, .055, .105, -.0088, 1.532).soft('plate', .06, -.014, 1.24, .14, 0, 1.36, .012, 'y').tube('steel', [(.1, -.013, 1.3), (.1, -.02, 1.3)], .015, 10)
+    return door_number(Kit().soft(mat, .03, -.008, 1.5, .18, 0, 1.62, .008, 'y'), number).soft('plate', .06, -.014, 1.24, .14, 0, 1.36, .012, 'y').tube('steel', [(.1, -.013, 1.3), (.1, -.02, 1.3)], .015, 10)
 
 
 def portal(w=2.6, h=2.6, number='12', frame='steel-dark', leaf=1.0):
@@ -571,7 +574,7 @@ def car(paint='car-a', kind=0):
     n = len(roof)
     for s in (1, -1): q = [P(i, s) for i in range(n)]; k['car-glass'].face(*(q if s > 0 else q[::-1]))
     for i in range(n - 1):
-        m = paint if roof[i][1] >= H - .11 and roof[i + 1][1] >= H - .11 else 'car-glass'; k[m].face(P(i, -1), P(i, 1), P(i + 1, 1), P(i + 1, -1)) if False else k[m].face(P(i, -1), P(i + 1, -1), P(i + 1, 1), P(i, 1)) if False else k[m].face(P(i + 1, -1), P(i, -1), P(i, 1), P(i + 1, 1))
+        m = paint if roof[i][1] >= H - .11 and roof[i + 1][1] >= H - .11 else 'car-glass'; k[m].face(P(i + 1, -1), P(i, -1), P(i, 1), P(i + 1, 1))
     for s in (1, -1): x = -a + 1.55; k.tube(paint, [(x, s * g, .95), (x - .02, s * t, H - .02)], .035, 6).tube(paint, [(a - 1.08, s * g, .93), (a - 1.9, s * t, H - .02)], .03, 6)
     for x in (-a + .78, a - .82):
         for s in (1, -1):
@@ -692,7 +695,7 @@ def flat_inside(w, d, beds=1, n=0, H=2.6, floor_mats=('oak-a', 'oak-b', 'oak-c')
     """The inside of a flat w x d: its door at the middle of y = 0 (`corner`: at its right end), windows on y = d. Walls, floors, kitchen, bathroom, some furniture."""
     k = Kit(); t = .1; r = random.Random(n); P = 'plaster-in'
     bw, bd = 1.75, 2.35; hall = w / 2 + .75               # bathroom left of the hall, kitchen right of it
-    floor(k, floor_mats, 0, 0, w, d, 1.25, .2, .012, [(0, 0, bw, bd)], .003, .5, n + 3); floor(k, ('bath-a', 'bath-b'), 0, 0, bw, bd, .3, .3, .012, (), .004)
+    floor(k, floor_mats, 0, 0, w, d, 1.8, .24, .012, [(0, 0, bw, bd)], .003, .5, n + 3); floor(k, ('bath-a', 'bath-b'), 0, 0, bw, bd, .3, .3, .012, (), .004)
     wall_y(k, 'bath-c', P, 'door-white', 0, bd, 0, H, t, [(1.4, 0, 2.15, 2.05)], bw); wall(k, 'bath-c', P, None, 0, bw + t, 0, H, t, y=bd)
     if beds == 1: sx = w * .52
     else: sx = w * (.36 if beds == 2 else .3)
