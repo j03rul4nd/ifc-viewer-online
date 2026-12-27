@@ -61,10 +61,11 @@ class Works:
         return {s: sum(len(v) for (c, t, _), v in groups.items() if t == s) for s in ('EXISTING', 'DEMOLISH', 'NEW', 'TEMPORARY', 'OTHER')}
 
     # ── Scenes ────────────────────────────────────────────────────────────────
-    def rules(self, view, never=(), quiet=(), prefix=''):
+    def rules(self, view, never=(), quiet=(), prefix='', through=()):
         """The twin of a scene that shows one of the three pictures: `before`, `works` or `after`.
 
         `never`: elements over the cut, hidden in all of them. `quiet`: demolished floors, a paler tone in the works.
+        `through`: new walls that would hide what goes, seen through in the works.
         The rule has no condition, so it holds as long as its source answers: the source is the built-in one, that
         needs no server, and nothing it says is shown.
         """
@@ -81,7 +82,9 @@ class Works:
         if view == 'works':
             pale = [e for e in quiet if e in rest]
             bind('demolish-floor', 'Demolished floor finish', pale, '#f3dc97')
-            for s, n in (('DEMOLISH', 'Demolished'), ('NEW', 'New'), ('TEMPORARY', 'Temporary'), ('EXISTING', 'Existing')): bind(s.lower(), n, [e for e in pick(lambda t, seen: t == s and view in seen) if e not in pale], COLOUR[s])
+            clear = [e for e in through if e in rest]
+            bind('new-through', 'New, seen through', clear, COLOUR['NEW'], .28)
+            for s, n in (('DEMOLISH', 'Demolished'), ('NEW', 'New'), ('TEMPORARY', 'Temporary'), ('EXISTING', 'Existing')): bind(s.lower(), n, [e for e in pick(lambda t, seen: t == s and view in seen) if e not in pale and e not in clear], COLOUR[s])
         return {'sources': [{'id': 'states', 'name': 'Fixed rules of this scene, not a live reading', 'url': 'sim:home', 'intervalS': 3600, 'enabled': True, 'mapping': {'listPath': 'devices', 'idField': 'id', 'timeField': ''}}], 'bindings': b}
 
 

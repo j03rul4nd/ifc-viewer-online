@@ -343,7 +343,7 @@ m.write(OUT, {'Outline': 'OpenStreetMap contributors, ODbL', 'Interior': 'Invent
 print(counts, totals, rooms, sep='\n')
 
 # ── Scenes: the same flat, the same camera, one picture each ──────────────────
-CAMERA = {'position': [9.6, 28.4, 6.8], 'target': [5.2, 11.4, -4.4]}
+CAMERA = {'position': [5.4, 23.6, 0.1], 'target': [5.4, 10.9, -4.6]}
 TEXT = {
     'before': ('before', f"The flat as it was: {len(rooms['BEFORE'])} rooms, three of them without a window, and seven partitions of hollow brick. Everything drawn here is EXISTING or DEMOLISH in the file."),
     'works': ('the works', f"What goes in yellow, what comes in red, what only stands during the works in blue, what stays in grey. {totals['PartitionRemoved_m2']:.0f} m2 of partition come down and {totals['PartitionBuilt_m2']:.0f} m2 go up."),
@@ -364,7 +364,7 @@ def scene(title, words, twin, story=None):
         },
         'models': [{'url': '/models/barcelona-flat/renovated-flat-three-states.ifc', 'name': 'renovated-flat-three-states.ifc'}],
         'twin': twin,
-        'view': {'map': 'terrain,buildings', 'finish': 'file', 'solar': '2026-06-13T11:30', 'camera': CAMERA},
+        'view': {'map': 'terrain,buildings', 'finish': 'file', 'solar': '2026-06-13T14:30', 'camera': CAMERA},
         **({'story': story} if story else {}),
     }
 

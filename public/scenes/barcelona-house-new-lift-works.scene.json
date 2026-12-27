@@ -50,6 +50,38 @@
     ],
     "bindings": [
       {
+        "id": "new-through",
+        "name": "New, seen through",
+        "sourceId": "states",
+        "deviceId": "meter",
+        "targets": [
+          { "globalId": "1oSyzxGIHLVQ2gFdXMYoxm", "label": "Walls of the lift shaft, ground floor" },
+          { "globalId": "0Ovd9ZaWHUhx25eRvrF5NC", "label": "Walls of the lift shaft, main floor" },
+          { "globalId": "04fWk$hRvG0Pp6MPVpHmV8", "label": "Walls of the lift shaft, floor 2" },
+          { "globalId": "10Ku8HcYLQwuxFmuQCULDL", "label": "Walls of the lift shaft, floor 3" },
+          { "globalId": "3NAmwP_pDKqOdm7oHISlk4", "label": "Walls of the lift shaft, floor 4" },
+          { "globalId": "0E9z3QlLXIjw2O7dew0MWp", "label": "Walls of the lift shaft, floor 5" },
+          { "globalId": "24CryE_QnKNQkAM4po3zou", "label": "Walls of the lift shaft, floor 6" },
+          { "globalId": "1VlVo5UMzMAviea3VLbc3s", "label": "Lift pit, basement: storage" },
+          { "globalId": "3e2SpD2mXOo9QsMriG5xXS", "label": "Lift overrun, roof" }
+        ],
+        "staleColor": null,
+        "staleAfterS": 0,
+        "rules": [
+          {
+            "id": "new-through-r",
+            "name": "New, seen through",
+            "match": "all",
+            "filters": [],
+            "effect": {
+              "color": "#d63a2c",
+              "opacity": 0.28,
+              "hide": false
+            }
+          }
+        ]
+      },
+      {
         "id": "demolish",
         "name": "Demolished",
         "sourceId": "states",
@@ -115,13 +147,6 @@
           { "globalId": "1fC_JOQg1VXfUKWhLOpusL", "label": "Steel frame round the cut in the slab, floor 5" },
           { "globalId": "33K1GqenfM$vT4W62S4TPd", "label": "Steel frame round the cut in the slab, floor 6" },
           { "globalId": "0Z1bbByobHVwkbFYk5NJXS", "label": "Steel frame round the cut in the slab, roof" },
-          { "globalId": "1oSyzxGIHLVQ2gFdXMYoxm", "label": "Walls of the lift shaft, ground floor" },
-          { "globalId": "0Ovd9ZaWHUhx25eRvrF5NC", "label": "Walls of the lift shaft, main floor" },
-          { "globalId": "04fWk$hRvG0Pp6MPVpHmV8", "label": "Walls of the lift shaft, floor 2" },
-          { "globalId": "10Ku8HcYLQwuxFmuQCULDL", "label": "Walls of the lift shaft, floor 3" },
-          { "globalId": "3NAmwP_pDKqOdm7oHISlk4", "label": "Walls of the lift shaft, floor 4" },
-          { "globalId": "0E9z3QlLXIjw2O7dew0MWp", "label": "Walls of the lift shaft, floor 5" },
-          { "globalId": "24CryE_QnKNQkAM4po3zou", "label": "Walls of the lift shaft, floor 6" },
           { "globalId": "2NtpEyBO1NJQY1K7V$cFhd", "label": "Lift door, ground floor" },
           { "globalId": "2nfQ9oMkTNZvG8xZ$SVUuq", "label": "Lift door, main floor" },
           { "globalId": "3U4YywXhzLn88sxrDzw$xM", "label": "Lift door, floor 2" },
@@ -130,9 +155,7 @@
           { "globalId": "2NYlD066XPKuRDdOHKY_LQ", "label": "Lift door, floor 5" },
           { "globalId": "27fIvHDw5HReUG3KclGDuZ", "label": "Lift door, floor 6" },
           { "globalId": "2qfZ6XznvGFvyRjD7F9_96", "label": "Lift cabin, floor 2" },
-          { "globalId": "07SRHsbTDUYxptxhGEA$Fp", "label": "Lift guides, ropes and counterweight, ground floor" },
-          { "globalId": "1VlVo5UMzMAviea3VLbc3s", "label": "Lift pit, basement: storage" },
-          { "globalId": "3e2SpD2mXOo9QsMriG5xXS", "label": "Lift overrun, roof" }
+          { "globalId": "07SRHsbTDUYxptxhGEA$Fp", "label": "Lift guides, ropes and counterweight, ground floor" }
         ],
         "staleColor": null,
         "staleAfterS": 0,
@@ -775,7 +798,7 @@
   "view": {
     "map": "terrain,buildings",
     "finish": "file",
-    "solar": "2026-06-13T11:30",
+    "solar": "2026-06-13T14:30",
     "section": {
       "point": [
         0,

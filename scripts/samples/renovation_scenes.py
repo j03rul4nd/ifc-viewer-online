@@ -24,6 +24,6 @@ def house_scenes(w, totals):
                 'notes': ['The building is invented. It stands on the outline of a real plot, taken from OpenStreetMap, and does not show what stands there.', 'The colours of demolished and new are ours: the rules change from country to country.', 'Sizes and times of the lift are demo values, not a rule.'],
             },
             'models': [{'url': '/models/housing/eixample-house-new-lift.ifc', 'name': 'eixample-house-new-lift.ifc'}],
-            'twin': w.rules(view),
-            'view': {'map': 'terrain,buildings', 'finish': 'file', 'solar': '2026-06-13T11:30', 'section': SECTION, 'camera': CAMERA},
+            'twin': w.rules(view, through=[e for e, (state, _) in w.of.items() if state == 'NEW' and e.is_a('IfcWall')]),
+            'view': {'map': 'terrain,buildings', 'finish': 'file', 'solar': '2026-06-13T14:30', 'section': SECTION, 'camera': CAMERA},
         })
