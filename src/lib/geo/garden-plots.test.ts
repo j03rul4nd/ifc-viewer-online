@@ -38,6 +38,18 @@ describe('gardenPlots', () => {
     expect(features.some((f) => f.style.infra?.kind === 'pool')).toBe(true)
   })
 
+  it('plants no tree in a wing of the house, nor within reach of a wall', () => {
+    // The house gives one outline; its other wing is only among the parts.
+    const input = row(), wing = box(4, 26, 13, 7), ring = input.buildings[0].ring
+    const l = gardenPlots({ ...input, pools: [], buildings: [{ ...input.buildings[0], parts: [{ id: 'a', buildingId: 'P0', ring, floorsAboveGround: 2 }, { id: 'b', buildingId: 'P0', ring: wing, floorsAboveGround: 1 }] }, input.buildings[1]] })
+    const boxes = [[5, 14, 15, 23], [4, 26, 17, 33], [25, 14, 35, 23]], trees = l.filter((e) => e.type === 'node' && e.tags['natural'] === 'tree')
+    expect(trees.length).toBeGreaterThan(2)
+    for (const e of trees) if (e.type === 'node') {
+      const [x, y] = xy(e)
+      for (const [x0, y0, x1, y1] of boxes) expect(Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)), e.id).toBeGreaterThan((Number(e.tags['diameter_crown']) / 2) * 1.25 - 0.1)
+    }
+  })
+
   it('shuts a shared edge once', () => {
     const along = (e: PlotElement): boolean => e.type === 'way' && !!e.tags['barrier'] && e.geometry.some((p, k) => { const [x0, y0] = xy(p), [x1, y1] = xy(e.geometry[k + 1] ?? p); return Math.abs(x0 - 20) < 0.3 && Math.abs(x1 - 20) < 0.3 && Math.abs(y1 - y0) > 10 })
     expect(gardenPlots(row()).filter(along)).toHaveLength(1)
