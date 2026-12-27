@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { FANS, JAM, SMOKE, STEPS_PPM, simulateTunnelDay, tunnelAnswer, tunnelMoment, TUNNEL_DAY_S } from './tunnel-day'
 
+import { parseReadings } from './devices'
+import { tunnelNoteOf } from './tunnel-note'
+
 const at = (h: number) => tunnelMoment(h * 3600), top = (h: number) => Math.max(...at(h).co)
 type Device = Record<string, unknown> & { id: string }
 const devices = (h: number) => new Map((tunnelAnswer(at(h), 'x') as { devices: Device[] }).devices.map((d) => [d.id, d]))
@@ -36,5 +39,13 @@ describe('a day in the tunnel', () => {
     expect(Math.abs(tunnelMoment(86_340).co[3] - tunnelMoment(0).co[3])).toBeLessThan(2)
     const a = simulateTunnelDay(TUNNEL_DAY_S * 1000 * 7 + 80_000) as { simulated: boolean; clock: string; devices: Device[] }
     expect(a.simulated).toBe(true); expect(a.clock).toBe('08:00'); expect(a.devices.every((d) => d.simulated === true)).toBe(true)
+  })
+  it('the note on screen says what the equipment on screen shows', () => {
+    for (const h of [2, 8.6, 15]) {
+      const list = parseReadings(tunnelAnswer(at(h), '2026-03-20T10:00:00Z'), { id: 'demo', mapping: { listPath: 'devices', idField: 'id', timeField: 'updated' } }, 0)
+      const note = tunnelNoteOf(list, 'demo')
+      expect(note).toEqual({ clock: devices(h).get('tunnel')!.clock, phase: at(h).phase, fans: at(h).fans })
+    }
+    expect(tunnelNoteOf([], 'demo')).toBeNull()
   })
 })
