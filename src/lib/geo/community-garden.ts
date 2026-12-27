@@ -90,14 +90,17 @@ export function communityGardens(features: ReadonlyArray<OsmFeature>, styles: Ga
     const basins = [pool, ...kin].map((q) => ccw(q.r.slice())), own = courts.filter((q) => near(q, c, 60) && nearestOn(c, q.r).d < 46 && q.f.style.sport)
 
     // ── What the lawn may cover ──
-    const reach = ROUND_POOL_M + 45
     let area = mix([...grow(basins.map(toC), ROUND_POOL_M), ...grow(own.map((q) => toC(ccw(q.r.slice()))), ROUND_COURT_M)], [], ClipperLib.ClipType.ctUnion)
-    const solid = grow(walls.filter((w) => near(w, c, reach)).map((w) => toC(ccw(w.r.slice()))), OFF_WALL_M)
+    // Only what touches it, and of a long street only the stretch that does: the cutting is what costs.
+    const xs = area.flat().map((p) => p.X / S), ys = area.flat().map((p) => p.Y / S), x0 = Math.min(...xs) - 6, x1 = Math.max(...xs) + 6, y0 = Math.min(...ys) - 6, y1 = Math.max(...ys) + 6
+    const by = (w: Shape): boolean => w.x1 > x0 && w.x0 < x1 && w.y1 > y0 && w.y0 < y1, close = walls.filter(by)
+    const nearby = (r: ReadonlyArray<P>): P[][] => { const o: P[][] = []; let run: P[] = []; for (let i = 1; i < r.length; i++) { const a = r[i - 1], b = r[i]; if (Math.max(a.x, b.x) > x0 && Math.min(a.x, b.x) < x1 && Math.max(a.y, b.y) > y0 && Math.min(a.y, b.y) < y1) { if (!run.length) run.push(a); run.push(b) } else if (run.length) { o.push(run); run = [] } } if (run.length) o.push(run); return o }
+    const solid = grow(close.map((w) => toC(ccw(w.r.slice()))), OFF_WALL_M)
     // The hole of a closed block is where its garden is: the wall goes round it.
-    const yards = grow(walls.filter((w) => near(w, c, reach)).flatMap((w) => (w.f.holes ?? []).map((h) => toC(ccw(h.map(m))))), -OFF_WALL_M)
+    const yards = grow(close.flatMap((w) => (w.f.holes ?? []).map((h) => toC(ccw(h.map(m))))), -OFF_WALL_M)
     const blocked = yards.length ? mix(solid, yards, ClipperLib.ClipType.ctDifference) : solid
-    const lanes = ways.filter((w) => near(w, c, reach)), closed = (r: ReadonlyArray<P>): boolean => r.length > 3 && Math.hypot(r[0].x - r[r.length - 1].x, r[0].y - r[r.length - 1].y) < 0.05
-    const roads = mix([...grow(lanes.filter((w) => !w.f.style.parking && !(w.f.style.roadClass === 'pedestrian' && closed(w.r))).map((w) => toC(w.r)), 5.5, true), ...grow(lanes.filter((w) => w.f.style.parking).map((w) => toC(ccw(w.r.slice()))), 0.6)], [], ClipperLib.ClipType.ctUnion)
+    const lanes = ways.filter(by), closed = (r: ReadonlyArray<P>): boolean => r.length > 3 && Math.hypot(r[0].x - r[r.length - 1].x, r[0].y - r[r.length - 1].y) < 0.05
+    const roads = mix([...grow(lanes.filter((w) => !w.f.style.parking && !(w.f.style.roadClass === 'pedestrian' && closed(w.r))).flatMap((w) => nearby(w.r)).map(toC), 5.5, true), ...grow(lanes.filter((w) => w.f.style.parking).map((w) => toC(ccw(w.r.slice()))), 0.6)], [], ClipperLib.ClipType.ctUnion)
     area = mix(area, [...blocked, ...roads], ClipperLib.ClipType.ctDifference)
     // Streets cut it in pieces: the garden is the piece the pool is in.
     const pieces = area.filter((r) => ClipperLib.Clipper.Orientation(r)).map(fromC), home = pieces.find((r) => inside(c, r))
@@ -129,6 +132,7 @@ export function communityGardens(features: ReadonlyArray<OsmFeature>, styles: Ga
       if (gap < 0) { const h = loop.length >> 1; lines.push(loop.slice(0, h + 1), [...loop.slice(h), loop[0]]) }
       else { for (let i = 1; i <= loop.length; i++) { const k = (gap + i) % loop.length; if (good[k]) run.push(loop[k]); else close() } close() }
     }
+    for (let i = 0; i < lines.length; i++) lines[i] = lines[i].filter((p, k, l) => k === 0 || k === l.length - 1 || Math.abs(side(l[k - 1], l[k + 1], p)) > 0.02)
     const onWalk = (p: P): P => loop.reduce((s, q, i) => (good[i] && Math.hypot(q.x - p.x, q.y - p.y) < Math.hypot(s.x - p.x, s.y - p.y) ? q : s), { x: 1e9, y: 1e9 })
     if (loop.length) {
       lines.push([out1(gate, c, -0.6), onWalk(gate)])
