@@ -68,16 +68,16 @@
           "th": "เริ่มจากความลาดชัน"
         },
         "text": {
-          "en": "The ground drops more than a storey for every floor of this house. The hillside, the road and the neighbours are those of the map in Vallvidrera, Barcelona. The house is invented: nobody plans it here.",
-          "es": "El terreno baja casi una planta por cada piso de esta casa. La ladera, la carretera y los vecinos son los del mapa en Vallvidrera, Barcelona. La casa es inventada: nadie la proyecta aquí.",
-          "ca": "El terreny baixa gairebé una planta per cada pis d'aquesta casa. El vessant, la carretera i els veïns són els del mapa a Vallvidrera, Barcelona. La casa és inventada: ningú no la projecta aquí.",
-          "fr": "Le terrain descend presque d'un étage à chaque niveau de cette maison. Le versant, la route et les voisins sont ceux de la carte à Vallvidrera, Barcelone. La maison est inventée : personne ne la projette ici.",
-          "de": "Das Gelände fällt mit jeder Ebene dieses Hauses um fast ein Geschoss. Hang, Straße und Nachbarn sind die der Karte in Vallvidrera, Barcelona. Das Haus ist erfunden: Niemand plant es hier.",
-          "it": "Il terreno scende quasi di un piano per ogni livello di questa casa. Il versante, la strada e i vicini sono quelli della mappa a Vallvidrera, Barcellona. La casa è inventata: nessuno la progetta qui.",
-          "pt": "O terreno desce quase um piso por cada nível desta casa. A encosta, a estrada e os vizinhos são os do mapa em Vallvidrera, Barcelona. A casa é inventada: ninguém a projeta aqui.",
-          "ja": "この家では、床が一段下がるごとに地面もほぼ一階分下がります。斜面、道路、近隣の建物はバルセロナ、バルビドレラの地図のものです。家は架空で、ここに計画はありません。",
-          "zh": "这栋房子每下一层，地面也几乎下降一层。山坡、道路和邻居来自巴塞罗那巴尔维德雷拉的地图。房子是虚构的，没有人在这里规划它。",
-          "th": "พื้นดินลดลงเกือบหนึ่งชั้นต่อทุกระดับของบ้านหลังนี้ เนินเขา ถนน และเพื่อนบ้านมาจากแผนที่ย่านบัลบิเดรรา บาร์เซโลนา ส่วนบ้านเป็นบ้านสมมติ ไม่มีใครวางแผนสร้างที่นี่"
+          "en": "The ground drops about seven metres under a house twelve metres deep. The hillside, the road and the neighbours are those of the map in Vallvidrera, Barcelona. The house is invented: nobody plans it here.",
+          "es": "El terreno baja unos siete metros bajo una casa de doce metros de fondo. La ladera, la carretera y los vecinos son los del mapa en Vallvidrera, Barcelona. La casa es inventada: nadie la proyecta aquí.",
+          "ca": "El terreny baixa uns set metres sota una casa de dotze metres de fondària. El vessant, la carretera i els veïns són els del mapa a Vallvidrera, Barcelona. La casa és inventada: ningú no la projecta aquí.",
+          "fr": "Le terrain descend d'environ sept mètres sous une maison de douze mètres de profondeur. Le versant, la route et les voisins sont ceux de la carte à Vallvidrera, Barcelone. La maison est inventée : personne ne la projette ici.",
+          "de": "Das Gelände fällt unter einem zwölf Meter tiefen Haus um etwa sieben Meter. Hang, Straße und Nachbarn sind die der Karte in Vallvidrera, Barcelona. Das Haus ist erfunden: Niemand plant es hier.",
+          "it": "Il terreno scende di circa sette metri sotto una casa profonda dodici metri. Il versante, la strada e i vicini sono quelli della mappa a Vallvidrera, Barcellona. La casa è inventata: nessuno la progetta qui.",
+          "pt": "O terreno desce cerca de sete metros sob uma casa com doze metros de profundidade. A encosta, a estrada e os vizinhos são os do mapa em Vallvidrera, Barcelona. A casa é inventada: ninguém a projeta aqui.",
+          "ja": "奥行き12メートルの家の下で、地面は約7メートル下がります。斜面、道路、近隣の建物はバルセロナ、バルビドレラの地図のものです。家は架空で、ここに計画はありません。",
+          "zh": "在这栋进深十二米的房子下面，地面下降约七米。山坡、道路和邻居来自巴塞罗那巴尔维德雷拉的地图。房子是虚构的，没有人在这里规划它。",
+          "th": "พื้นดินลดลงราวเจ็ดเมตรใต้บ้านที่ลึกสิบสองเมตร เนินเขา ถนน และเพื่อนบ้านมาจากแผนที่ย่านบัลบิเดรรา บาร์เซโลนา ส่วนบ้านเป็นบ้านสมมติ ไม่มีใครวางแผนสร้างที่นี่"
         },
         "camera": {
           "position": [
