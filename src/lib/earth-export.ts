@@ -102,7 +102,7 @@ export async function exportForEarth(
     m.object.updateWorldMatrix(true, false)
     const f = m.fragments as FragmentsLike | undefined
     // Terrain in the file is left out: Google Earth has its own.
-    parts.push(...(f?.getItemsGeometry && f.getLocalIds ? await partsFromFragments(THREE, f, m.object.matrixWorld) : partsFromObject(THREE, m.object)))
+    parts.push(...(f?.getItemsGeometry ? await partsFromFragments(THREE, f, m.object.matrixWorld) : partsFromObject(THREE, m.object)))
   }
   const release = (): null => { for (const p of parts) { p.geometry.dispose(); p.material.dispose() } return null }
   const box = new THREE.Box3()
