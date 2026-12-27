@@ -7,6 +7,7 @@
 import * as THREE from 'three'
 import type { FragmentsGeometrySource } from './footprint/scene-adapter'
 import type { RoomLightInput } from './room-light-bake'
+import { BORE_GLSL, BORE_PAD_M, boreLight } from './bore-light'
 import type { RoomLightReply } from '../../workers/room-light.worker'
 
 /** What stops light. Railings, signs and glass lifts do not. */
@@ -35,6 +36,8 @@ export interface RoomVolume {
   glow: Map<string, number>
   lamps: number
   ms: number
+  /** A long bore: `a` is the table of its rows of lamps (bore-light), and these are its ends, where the model stood. */
+  ends?: [THREE.Vector3, THREE.Vector3]
   dispose(): void
 }
 
@@ -47,6 +50,59 @@ async function eachPart(model: RoomSource, ids: number[], use: (p: ArrayLike<num
   for (let i = 0; i < ids.length; i += 120) {
     if (stop()) return
     for (const parts of await model.getItemsGeometry(ids.slice(i, i + 120))) for (const p of parts ?? []) if (p?.positions && p.positions.length >= 9) use(p.positions, p.indices, p.transform ?? new THREE.Matrix4())
+  }
+}
+
+/** One file or several that share a place: the lamps of one light the walls of another. */
+export interface RoomPart { source: RoomSource; at: THREE.Matrix4 }
+
+/** Colours only lit things wear. */
+async function glowOf(parts: ReadonlyArray<RoomPart>): Promise<Map<string, number>> {
+  const glow = new Map<string, number>(), dull = new Set<string>()
+  for (const { source } of parts) if (source.getItemsMaterialDefinition) for (const [c, ids] of Object.entries(await source.getItemsOfCategories([/.*/]))) {
+    if (ids.length === 0) continue
+    const g = GLOWS.find(([re]) => re.test(c))?.[1]
+    for (const d of await source.getItemsMaterialDefinition(ids).catch(() => [] as Definition[])) {
+      const k = colourKey(d.definition.color)
+      if (g === undefined) dull.add(k); else glow.set(k, Math.max(glow.get(k) ?? 0, g))
+    }
+  }
+  // A lamp's own bright colour stays lit wherever else it is used.
+  for (const k of dull) if ((glow.get(k) ?? 0) < 1 || Math.max(...k.split(',').map(Number)) < 200) glow.delete(k)
+  return glow
+}
+
+/** The light of a long bore, read from the lamps of all its files. Null: not a bore, or no lamps. */
+export async function makeBoreVolume(parts: ReadonlyArray<RoomPart>, stop: () => boolean): Promise<RoomVolume | null> {
+  const t0 = performance.now(), lamps: Array<{ x: number; y: number; z: number; long: number }> = [], world = new THREE.Matrix4(), v = new THREE.Vector3(), box = new THREE.Box3(), size = new THREE.Vector3()
+  for (const { source, at } of parts) {
+    const ids = Object.entries(await source.getItemsOfCategories([/.*/])).filter(([c]) => LAMPS.test(c)).flatMap(([, x]) => x)
+    // A lamp comes in several parts, a colour each: they are one lamp.
+    const seen = new Set<string>()
+    await eachPart(source, ids, (p, _ix, m) => {
+      world.multiplyMatrices(at, m); box.makeEmpty()
+      for (let i = 0; i < p.length; i += 3) box.expandByPoint(v.set(p[i], p[i + 1], p[i + 2]).applyMatrix4(world))
+      box.getSize(size); box.getCenter(v)
+      const k = `${Math.round(v.x * 2)}/${Math.round(v.z * 2)}`
+      if (seen.has(k)) return
+      seen.add(k); lamps.push({ x: v.x, y: box.min.y, z: v.z, long: Math.hypot(size.x, size.z) })
+    }, stop)
+    if (stop()) return null
+  }
+  const made = boreLight(lamps)
+  if (!made) return null
+  const glow = await glowOf(parts)
+  if (stop()) return null
+  const half = new Uint16Array(made.line.length)
+  for (let i = 0; i < half.length; i++) half[i] = THREE.DataUtils.toHalfFloat(made.line[i])
+  const a = new THREE.Data3DTexture(half, made.n, 1, 1)
+  a.format = THREE.RGBAFormat; a.type = THREE.HalfFloatType; a.minFilter = a.magFilter = THREE.LinearFilter; a.needsUpdate = true
+  const turn = new THREE.Matrix4().set(made.cos, 0, made.sin, 0, 0, 1, 0, 0, -made.sin, 0, made.cos, 0, 0, 0, 0, 1)
+  const toGrid = new THREE.Matrix4().makeScale(1 / made.size[0], 1 / made.size[1], 1 / made.size[2]).multiply(new THREE.Matrix4().makeTranslation(-made.min[0], -made.min[1], -made.min[2])).multiply(turn)
+  const end = (i: number): THREE.Vector3 => v.clone().set(made.min[0] + (i / (made.n - 1)) * made.size[0], made.min[1] + made.line[i * 4 + 1], made.min[2] + made.line[i * 4]).applyMatrix4(turn.clone().invert())
+  return {
+    a, b: a, toGrid, madeAt: parts[0].at.clone(), cells: new THREE.Vector3(...made.size), cellM: BORE_PAD_M, floor: 1, glow, lamps: lamps.length, ends: [end(0), end(made.n - 1)],
+    ms: performance.now() - t0, dispose() { a.dispose() },
   }
 }
 
@@ -108,18 +164,7 @@ export async function makeRoomVolume(model: RoomSource, matrixWorld: THREE.Matri
   if (house) await gather(FLOORS, tri, true)
   if (stop()) return null
 
-  // Colours that only lit things wear.
-  const glow = new Map<string, number>(), dull = new Set<string>()
-  if (model.getItemsMaterialDefinition) for (const [c, ids] of Object.entries(byClass)) {
-    if (ids.length === 0) continue
-    const g = GLOWS.find(([re]) => re.test(c))?.[1]
-    for (const d of await model.getItemsMaterialDefinition(ids).catch(() => [] as Definition[])) {
-      const k = colourKey(d.definition.color)
-      if (g === undefined) dull.add(k); else glow.set(k, Math.max(glow.get(k) ?? 0, g))
-    }
-  }
-  // A lamp's own bright colour stays lit wherever else it is used.
-  for (const k of dull) if ((glow.get(k) ?? 0) < 1 || Math.max(...k.split(',').map(Number)) < 200) glow.delete(k)
+  const glow = await glowOf([{ source: model, at: matrixWorld }])
 
   const input: RoomLightInput = { ...(house ? { shell: Float32Array.from(shell) } : {}), solids: Float32Array.from(tri), lamps: Float32Array.from(lamps), min: [room.min.x, room.min.y, room.min.z], cells, cellM }
   const reply = await new Promise<RoomLightReply | null>((done) => {
@@ -156,7 +201,7 @@ uniform vec4 uRoomCells;   // cells, metres of one
 uniform vec4 uRoomTint;    // colour of the light, how much
 uniform vec4 uRoomSet;     // light of a floor, height of the street, on, night
 uniform float uRoomGlow;
-uniform float uRoomHouse;  // 1: a house over the ground, its cells say how far indoors they lie; -1: the ground over it is cut open
+uniform float uRoomHouse;  // 1: a house over the ground, its cells say how far indoors they lie; -1: the ground over it is cut open; 2 and -2: the same of a bore (bore-light)
 vec3 roomFace( vec3 at, vec3 n ) {
   vec4 a = texture( uRoomA, at ), b = texture( uRoomB, at );
   vec3 pos = vec3( a.r, a.b, b.r ), neg = vec3( a.g, a.a, b.g );
@@ -165,7 +210,9 @@ vec3 roomFace( vec3 at, vec3 n ) {
 }
 // An eye gets used to the dark: dim halls keep their shapes.
 float roomEye( float e ) { return pow( max( e, 0.0 ), 0.5 ); }
+${BORE_GLSL}
 vec3 roomLit( vec3 albedo, inout float alpha, vec3 world, vec3 n, vec3 eye, vec3 was ) {
+  if ( abs( uRoomHouse ) > 1.5 ) return boreLit( albedo, alpha, world, n, eye, was, uRoomHouse < 0.0 );
   vec3 at = ( uRoomGrid * vec4( world, 1.0 ) ).xyz;
   vec3 edge = min( at, 1.0 - at ) * uRoomCells.xyz;
   float inside = clamp( min( edge.x, min( edge.y, edge.z ) ) * 0.5, 0.0, 1.0 ) * smoothstep( 0.4, 2.2, uRoomSet.y - world.y );

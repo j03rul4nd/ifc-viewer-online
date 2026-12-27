@@ -77,3 +77,36 @@ describe('interior light', () => {
     expect(light.rooms()).toEqual([])
   })
 })
+
+describe('the files of one bore', () => {
+  const HOUSE = (m: THREE.MeshLambertMaterial): number | undefined => compiled(m).uniforms.uRoomHouse?.value
+  /** A file with these lamps: x along the bore, z across. */
+  const file = (lamps: Array<[number, number]>) => {
+    const g = new THREE.BoxGeometry(1.5, 0.1, 0.3).toNonIndexed().getAttribute('position').array
+    return {
+      getItemsOfCategories: async () => (lamps.length ? { IFCLIGHTFIXTURE: lamps.map((_, i) => i) } : { IFCWALL: [0] }),
+      getItemsGeometry: async (ids: number[]) => ids.map((i) => [{ positions: g, transform: new THREE.Matrix4().makeTranslation(lamps[i][0], -10, lamps[i][1]) }]),
+    } as never
+  }
+  const rows = Array.from({ length: 41 }, (_, i) => [[i * 5, -1.5], [i * 5, 1.5]] as Array<[number, number]>).flat()
+  const part = (m: THREE.Material, lamps: Array<[number, number]>) => ({ ...model(m, -16, -8), source: file(lamps), bore: 'tunnel' })
+  const settle = async (light: ReturnType<typeof createInteriorLight>, n: number) => { for (let i = 0; i < 100 && light.rooms()[0]?.lamps !== n; i++) await new Promise((r) => setTimeout(r, 10)) }
+
+  it('light each other: the lamps of one the lining of the other, until they go', async () => {
+    const lining = new THREE.MeshLambertMaterial({ color: 0x808080 }), lamp = new THREE.MeshLambertMaterial({ color: 0xffffff })
+    const walls = part(lining, []), power = part(lamp, rows), light = createInteriorLight()
+    light.sweep([walls, power], street, 0)
+    await settle(light, 82)
+    light.sweep([walls, power], street, 0)
+    expect(light.rooms()).toHaveLength(1)
+    expect(HOUSE(lining)).toBe(2)
+    light.sweep([walls, power], street, 0, true)
+    expect(HOUSE(lining)).toBe(-2)
+    // The file with the lamps is hidden: the wall it lit goes dark, by itself.
+    light.sweep([walls], street, 0)
+    for (let i = 0; i < 100 && light.rooms().length; i++) await new Promise((r) => setTimeout(r, 10))
+    light.sweep([walls], street, 0)
+    expect(light.rooms()).toHaveLength(0)
+    expect(HOUSE(lining)).toBe(0)
+  })
+})

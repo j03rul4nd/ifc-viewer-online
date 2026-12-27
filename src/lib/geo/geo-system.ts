@@ -2169,7 +2169,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         if (++interiorFrames >= SUBSURFACE_SWEEP_FRAMES) {
           interiorFrames = 0
           const glow = currentLight()?.windowGlow ?? 0
-          if (ctx.wantsInteriorLight?.()) interiorLight.sweep((ctx.getModelFragments?.() ?? []).filter((f) => f.object.visible).map((f) => ({ object: f.object, box: boxOf(f.model), source: f.model as RoomSource })), (x, z) => api.groundHeightAt(x, z), glow, subsurfaceMode === 'cut' || subsurfaceMode === 'xray')
+          if (ctx.wantsInteriorLight?.()) interiorLight.sweep((ctx.getModelFragments?.() ?? []).filter((f) => f.object.visible).map((f) => ({ object: f.object, box: boxOf(f.model), source: f.model as RoomSource, bore: modelGrounds.find((g) => g.kind === 'tunnel' && g.ids.includes(f.id ?? ''))?.id })), (x, z) => api.groundHeightAt(x, z), glow, subsurfaceMode === 'cut' || subsurfaceMode === 'xray')
           else interiorLight.clear()
           updateSectionGround(glow)
         }
@@ -5630,7 +5630,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const footprints = ctx.getModelFootprints?.() ?? (ctx.getActiveModelFootprint?.() ? [ctx.getActiveModelFootprint!()!] : null)
     // A road that goes into its own tunnel, or lies on the ground, is seen where it is: it needs no line over it.
     const plain = modelGrounds.length > 0 && modelGrounds.every(({ ground: g }) => g.rings.some((r) => (r.by === 'ramp' || r.by === 'floor') && r.areaM2 > 200))
-    const burial = b && !(plain && subsurfaceMode === 'surface') ? assessBurial(b, (x, z) => api.groundHeightAt(x, z)) : null
+    // Nor does a tunnel with the ground open round it, and the bores of the map beside it wait to be asked for.
+    const bare = plain || (subsurfaceMode !== 'surface' && modelGrounds.length > 0 && modelGrounds.every(({ kind }) => kind === 'tunnel'))
+    const burial = b && !bare ? assessBurial(b, (x, z) => api.groundHeightAt(x, z)) : null
     if (b && burial?.buried) {
       const rings = footprints && footprints.length > 0 ? footprints : [[
         { x: b.center.x - b.size.x / 2, z: b.center.z - b.size.z / 2 },
@@ -5642,7 +5644,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (outline) { ctx.scene.add(outline); markerObjs.push(outline); outline.visible = mappedTunnels }
     }
     // Below ground, or with a buried model, what runs beside it is the point.
-    if (subsurfaceMode === 'surface' && !burial?.buried && !tracesAsked) return
+    if ((subsurfaceMode === 'surface' || bare) && !burial?.buried && !tracesAsked) return
     const frame = lastLayerOpts ? groundFrameFor(lastLayerOpts) : bareGroundFrame()
     if (osmFeatures && frame) {
       const taken = b ? takenBelow(cutPlan(b, footprints)) : null
