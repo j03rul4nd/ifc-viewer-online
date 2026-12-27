@@ -29,6 +29,8 @@ import { bedOf } from './road-context'
 
 /** Steepest a road is taken through a mountain from mouth to mouth. */
 const MOUNTAIN_GRADE = 0.055
+/** A bore this long, with this much hill over it within so many metres of its mouth, goes in level. */
+const HILL_BORE_M = 120, HILL_RISE_M = 18, HILL_WITHIN_M = 150
 /** Slab over a sunk way: what lies between the headroom and the street, metres. */
 export const ROOF_M = 0.9
 /** Grades of an approach: what is wanted, and the most a held one may take. */
@@ -150,12 +152,17 @@ export function solveSunkWays(
         if (!isDriven(w.functional)) { ends[e] = g0; continue }
         // The roof has to fit just INSIDE the mouth: into a hillside the road
         // goes in level, under a square it has to go down first.
-        let inside = -Infinity
+        let inside = -Infinity, hill = -Infinity
         for (let j = 0; j < n; j++) {
           const d = e === 0 ? w.stationM[j] : total - w.stationM[j]
           if (d <= 22) inside = Math.max(inside, w.groundM[j])
+          if (d <= HILL_WITHIN_M) hill = Math.max(hill, w.groundM[j])
         }
-        ends[e] = Math.min(g0, inside - need)
+        // Where a hill rises behind it, the earth is on the vault and not the road in the
+        // earth, however gently it begins: the relief gets the rest of it (tunnel-ground).
+        const intoHill = total >= HILL_BORE_M && hill - g0 >= HILL_RISE_M
+        ends[e] = intoHill ? g0 : Math.min(g0, inside - need)
+        if (intoHill) { seed(k, i, g0); continue }
         // Where the road outside was measured, the mouth goes with it, as far as
         // a vehicle still gets in.
         for (const o of at.get(w.node[i]) ?? []) {
