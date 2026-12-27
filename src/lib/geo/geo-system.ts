@@ -215,6 +215,8 @@ import {
   cutAround, inCut, levelPlane, type CutPlan,
 } from './subsurface'
 import { createInteriorLight } from './interior-light'
+import { createOpenLamps } from './open-lamps'
+import { FoundationDepth, foundationItems, type WorksSource } from './foundations'
 import type { UnderView } from './underworld/under-view'
 import { createSectionGround, crossings, heightAt, sheetOf, standingInGround, type CutFrame, type SectionedModel, type SheetSection } from './section-ground'
 import { nearestScreenPoint } from './point-pick'
@@ -673,7 +675,7 @@ export interface GeoSystemAPI {
   /** What the models took off the map and why, after every build. */
   onHiddenByModels(cb: ((list: HiddenByModel[]) => void) | null): void
   /** How each model meets the street, whenever it has been measured again. */
-  onModelGrounds(cb: ((list: ReadonlyArray<{ id: string; ids: string[]; ground: ModelGround }>) => void) | null): void
+  onModelGrounds(cb: ((list: ReadonlyArray<{ id: string; ids: string[]; ground: ModelGround; foundationM: number }>) => void) | null): void
   /** Switch the surrounding facades between plain extrusions and storey bands. */
   setContextDetail(level: BuildingDetail): void
   /**
@@ -1049,6 +1051,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let cityOut = false, namesOut = false
   /** Stations under the street have light of their own where the scene asks for it (interior-light). */
   const interiorLight = createInteriorLight(isLowMemoryDevice())
+  const openLamps = createOpenLamps()
+  /** Highest thing any model has over a point. */
+  const modelPeakAt = (x: number, z: number): number | null | undefined => {
+    if (modelGrounds.length === 0) return undefined
+    let top: number | null = null
+    for (const { ground } of modelGrounds) { const y = ground.peakAt?.(x, z) ?? null; if (y !== null && (top === null || y > top)) top = y }
+    return top
+  }
   let interiorFrames = 0
   /** A section plane shows the ground cut, not the sky under a sheet (section-ground). */
   const sectionGround = createSectionGround({ scene: ctx.scene, streetProfile, sections: sectionsInGround, focus: sectionFocus })
@@ -1546,10 +1556,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     drawModelGround(laidAt)
     // The line over a buried model waits for this: it may turn out to be a road that needs none.
     if (markerObjs.length > 0) buildMarkers()
-    modelGroundsCb?.(out)
+    tellGrounds()
     return true
   }
-  let modelGroundsCb: ((list: ReadonlyArray<{ id: string; ids: string[]; ground: ModelGround }>) => void) | null = null
+  /** `foundationM`: how much of its depth is only foundations. */
+  let modelGroundsCb: ((list: ReadonlyArray<{ id: string; ids: string[]; ground: ModelGround; foundationM: number }>) => void) | null = null
+  const tellGrounds = (): void => modelGroundsCb?.(modelGrounds.map((g) => ({ ...g, foundationM: Math.min(...g.ids.map((id) => foundationM.get(id) ?? 0)) })))
 
   /** IfcAlignment of a model, read once; null while it is being read. The axes are asked for again every little while. */
   const alignmentsRead = new WeakMap<object, ReadAlignment[] | null>()
@@ -1636,6 +1648,19 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let standingAsked: ReadonlyArray<OsmFeature> = []
   let hiddenLast = ''
   let footprintRun = 0
+  /** How far the foundations of each model go under the rest of it (foundations), and whether models are being read now. */
+  const foundationM = new Map<string, number>()
+  let readingModels = false
+  /** The box of a model from its lowest part that is not foundation: what says whether it is under the ground. */
+  function bodyBox(f: { id?: string; model: unknown }): THREE.Box3 {
+    const box = boxOf(f.model), lift = foundationM.get(f.id ?? '') ?? 0
+    return lift > 0 ? new THREE.Box3(box.min.clone().setY(Math.min(box.min.y + lift, box.max.y)), box.max) : box
+  }
+  /** The same for the active model, as the assessment asks for it. */
+  function bodyBounds(): ReturnType<GeoSystemContext['getActiveModelBounds']> {
+    const b = ctx.getActiveModelBounds(), lift = Math.min(foundationM.get(ctx.getActiveModelId?.() ?? '') ?? 0, b?.size.y ?? 0)
+    return b && lift > 0 ? { center: { x: b.center.x, y: b.center.y + lift / 2, z: b.center.z }, size: { x: b.size.x, y: b.size.y - lift, z: b.size.z } } : b
+  }
   /** The read of the models' plans that began with the map. */
   let footprintPass: Promise<void> = Promise.resolve()
   /** Why the projected footprint is missing (AABB fallback), for the report. */
@@ -1645,6 +1670,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const roots = ctx.getModelObjects?.()
     if ((!frags || frags.length === 0) && (!roots || roots.length === 0)) { projectedFootprints = null; modelParts = []; readAt = []; modelGrounds = []; clearModelGround(); return }
     const run = ++footprintRun
+    readingModels = true
+    try { await readFootprints(run, frags, roots) } finally { if (run === footprintRun) readingModels = false }
+  }
+  async function readFootprints(run: number, frags: ReturnType<NonNullable<typeof ctx.getModelFragments>>, roots: ReturnType<NonNullable<typeof ctx.getModelObjects>> | undefined): Promise<void> {
     const t0 = performance.now()
     const out: SceneFootprint[] = []
     footprintReason = null
@@ -1655,9 +1684,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         if (!f.object.visible) continue
         f.object.updateMatrixWorld(true)
         stood.push({ object: f.object, at: f.object.matrixWorld.clone() })
-        const parts = new ModelParts()
-        const fp = await footprintFromFragments(f.model, f.object.matrixWorld, { onPart: (cls, p, i, m) => parts.add(cls, p, i, m.elements) })
+        const parts = new ModelParts(), depth = new FoundationDepth(await foundationItems(f.model as WorksSource))
+        const fp = await footprintFromFragments(f.model, f.object.matrixWorld, {
+          onPart: (cls, p, i, m, id) => { parts.add(cls, p, i, m.elements); depth.add(cls, id, p, m.elements) }, onCut: () => depth.incomplete(),
+        })
         if (run !== footprintRun) return
+        foundationM.set(f.id ?? '', depth.liftM)
         read.push({ id: f.id ?? '', parts })
         if (fp.footprint) { out.push(fp); if (fp.reason) footprintReason = fp.reason }
         else footprintReason = fp.reason ?? 'no footprint'
@@ -2209,8 +2241,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         if (++interiorFrames >= SUBSURFACE_SWEEP_FRAMES) {
           interiorFrames = 0
           const glow = currentLight()?.windowGlow ?? 0
-          if (ctx.wantsInteriorLight?.()) interiorLight.sweep((ctx.getModelFragments?.() ?? []).filter((f) => f.object.visible).map((f) => ({ object: f.object, box: boxOf(f.model), source: f.model as RoomSource, bore: modelGrounds.find((g) => g.kind === 'tunnel' && g.ids.includes(f.id ?? ''))?.id })), (x, z) => api.groundHeightAt(x, z), glow, subsurfaceMode === 'cut' || subsurfaceMode === 'xray')
-          else interiorLight.clear()
+          if (ctx.wantsInteriorLight?.()) {
+            const shown = (ctx.getModelFragments?.() ?? []).filter((f) => f.object.visible)
+            // Not before it is known what of a model is only its piles: a light once laid stays on its materials.
+            interiorLight.sweep(shown.filter((f) => !readingModels || foundationM.has(f.id ?? '')).map((f) => ({ object: f.object, box: bodyBox(f), source: f.model as RoomSource, bore: modelGrounds.find((g) => g.kind === 'tunnel' && g.ids.includes(f.id ?? ''))?.id })), (x, z) => api.groundHeightAt(x, z), glow, subsurfaceMode === 'cut' || subsurfaceMode === 'xray')
+            openLamps.sweep(shown.map((f) => ({ object: f.object, source: f.model as RoomSource })), glow, modelPeakAt, modelGrounds)
+          } else { interiorLight.clear(); openLamps.clear() }
           updateSectionGround(glow)
         }
         if (trains) runTrains()
@@ -2276,6 +2312,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       teardownTerrain({ reseat: false })
       clearSubsurface()
       interiorLight.clear()
+      openLamps.clear()
       sectionGround.clear()
       clearMarkers()
       subsurfaceMode = 'surface'
@@ -2489,7 +2526,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     assessSubsurface() {
-      const b = ctx.getActiveModelBounds()
+      const b = bodyBounds()
       if (!b || !geoRoot) return null
       return assessBurial(b, (x, z) => api.groundHeightAt(x, z))
     },
@@ -2600,7 +2637,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
     onHiddenByModels(cb) { hiddenByModelCb = cb },
     onFlatHosts(cb) { flatHostsCb = cb },
-    onModelGrounds(cb) { modelGroundsCb = cb; if (cb && modelGrounds.length) cb(modelGrounds) },
+    onModelGrounds(cb) { modelGroundsCb = cb; if (modelGrounds.length) tellGrounds() },
 
     setContextSuppression(next) {
       const only = next.hostView !== undefined && next.hostView !== hostView && facilityKindsAs(next.kinds) && next.enabled === undefined && next.overrides === undefined
@@ -3191,6 +3228,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       trainsWanted = false
       dropTrains()
       interiorLight.dispose()
+      openLamps.dispose()
       setNetOffline(false)
       api.disable()
       both.dispose()
@@ -5625,7 +5663,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function buriedModel(): { name?: string; box: THREE.Box3; groundY: number } | null {
     for (const f of ctx.getModelFragments?.() ?? []) {
       if (!f.object.visible || f.object.parent?.visible === false) continue
-      const box = boxOf(f.model), g = api.groundHeightAt((box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2)
+      const box = bodyBox(f), g = api.groundHeightAt((box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2)
       if (g !== null && !box.isEmpty() && (g - box.min.y) / Math.max(box.max.y - box.min.y, 1e-3) > 0.6 && g - box.min.y > 3) return { box, groundY: g }
     }
     return null
@@ -5703,7 +5741,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const plain = modelGrounds.length > 0 && modelGrounds.every(({ ground: g }) => g.rings.some((r) => (r.by === 'ramp' || r.by === 'floor') && r.areaM2 > 200))
     // Nor does a tunnel with the ground open round it, and the bores of the map beside it wait to be asked for.
     const bare = plain || (subsurfaceMode !== 'surface' && modelGrounds.length > 0 && modelGrounds.every(({ kind }) => kind === 'tunnel'))
-    const burial = b && !bare ? assessBurial(b, (x, z) => api.groundHeightAt(x, z)) : null
+    const body = bodyBounds(), burial = body && !bare ? assessBurial(body, (x, z) => api.groundHeightAt(x, z)) : null
     if (b && burial?.buried) {
       const rings = footprints && footprints.length > 0 ? footprints : [[
         { x: b.center.x - b.size.x / 2, z: b.center.z - b.size.z / 2 },
