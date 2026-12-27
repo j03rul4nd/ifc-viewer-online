@@ -25,6 +25,7 @@ import { getNotifySettings, notifyAlert } from '../layers/alert-notify'
 import { toast } from '../../stores/toastStore'
 import i18n from '../../i18n/config'
 import { SIM_PRESETS } from './device-sim'
+import { isRecording, playRecording } from './device-record'
 import { twinElements } from './element-index'
 import { decodeGtfsRt } from '../layers/gtfs-rt-pb'
 import { isBsWfs, parseBsWfs } from '../layers/bswfs'
@@ -45,6 +46,10 @@ export async function fetchDeviceSource(
 ): Promise<FetchResult> {
   const sim = SIM_PRESETS[src.url]
   if (sim) return { ok: true, body: sim(Date.now()), freshness: null }
+  if (isRecording(src.url)) {
+    const body = await playRecording(src.url, Date.now())
+    return body === undefined ? { ok: false, errorKey: 'error.json' } : { ok: true, body, freshness: null }
+  }
   if (!/^https?:\/\//i.test(src.url)) return { ok: false, errorKey: 'error.url' }
   const headers: Record<string, string> = { Accept: 'application/json, application/x-protobuf;q=0.9, */*;q=0.5', ...(src.ngsi ? ngsiHeaders(src.ngsi) : {}), ...(secretHeaders ?? loadSecrets()[src.id] ?? {}) }
   const attempt = async (target: string): Promise<FetchResult> => {

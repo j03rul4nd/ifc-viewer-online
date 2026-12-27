@@ -35,6 +35,543 @@
       "name": "tochomae-a4-entrance.ifc"
     }
   ],
+  "twin": {
+    "sources": [
+      {
+        "id": "map-trains",
+        "name": "Toei trains (ODPT, live)",
+        "url": "https://api-public.odpt.org/api/v4/odpt:Train?odpt:operator=odpt.Operator:Toei",
+        "intervalS": 30,
+        "enabled": true,
+        "mapping": {
+          "listPath": "",
+          "idField": "owl:sameAs",
+          "timeField": "dc:date"
+        }
+      },
+      {
+        "id": "map-platforms",
+        "name": "Tracks of the map (worked out from the trains)",
+        "url": "map:platforms",
+        "intervalS": 5,
+        "enabled": true,
+        "mapping": {
+          "listPath": "",
+          "idField": "id",
+          "timeField": "updated"
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "id": "still-train",
+        "name": "The model’s own train steps aside",
+        "sourceId": "map-platforms",
+        "deviceId": "w831290450",
+        "targets": [],
+        "query": {
+          "classes": [],
+          "storey": "",
+          "nameContains": "Train at platform 2"
+        },
+        "rules": [
+          {
+            "id": "aside",
+            "name": "Trains of the feed are on the map",
+            "match": "all",
+            "filters": [],
+            "effect": {
+              "color": null,
+              "opacity": 1,
+              "hide": true
+            }
+          }
+        ],
+        "staleAfterS": 0,
+        "staleColor": null
+      },
+      {
+        "id": "edge-1",
+        "name": "Platform 1 — tactile paving",
+        "sourceId": "map-platforms",
+        "deviceId": "w662712692",
+        "targets": [],
+        "query": {
+          "classes": [],
+          "storey": "",
+          "nameContains": "Platform 1, tactile paving"
+        },
+        "rules": [
+          {
+            "id": "standing",
+            "name": "A train stands here",
+            "match": "all",
+            "filters": [
+              {
+                "field": "state",
+                "op": "eq",
+                "value": "standing"
+              },
+              {
+                "field": "stop",
+                "op": "eq",
+                "value": "都庁前"
+              }
+            ],
+            "effect": {
+              "color": "#3fa866",
+              "opacity": 1,
+              "hide": false
+            }
+          },
+          {
+            "id": "coming",
+            "name": "A train is on its way here",
+            "match": "all",
+            "filters": [
+              {
+                "field": "state",
+                "op": "eq",
+                "value": "coming"
+              },
+              {
+                "field": "stop",
+                "op": "eq",
+                "value": "都庁前"
+              }
+            ],
+            "effect": {
+              "color": "#e9a23b",
+              "opacity": 1,
+              "hide": false
+            }
+          }
+        ],
+        "staleAfterS": 60,
+        "staleColor": null
+      },
+      {
+        "id": "display-1",
+        "name": "Platform 1 — departure displays",
+        "sourceId": "map-platforms",
+        "deviceId": "w662712692",
+        "targets": [],
+        "query": {
+          "classes": [],
+          "storey": "",
+          "nameContains": "Departure display, platform 1"
+        },
+        "rules": [
+          {
+            "id": "standing",
+            "name": "A train stands here",
+            "match": "all",
+            "filters": [
+              {
+                "field": "state",
+                "op": "eq",
+                "value": "standing"
+              },
+              {
+                "field": "stop",
+                "op": "eq",
+                "value": "都庁前"
+              }
+            ],
+            "effect": {
+              "color": "#3fa866",
+              "opacity": 1,
+              "hide": false
+            }
+          },
+          {
+            "id": "coming",
+            "name": "A train is on its way here",
+            "match": "all",
+            "filters": [
+              {
+                "field": "state",
+                "op": "eq",
+                "value": "coming"
+              },
+              {
+                "field": "stop",
+                "op": "eq",
+                "value": "都庁前"
+              }
+            ],
+            "effect": {
+              "color": "#e9a23b",
+              "opacity": 1,
+              "hide": false
+            }
+          }
+        ],
+        "staleAfterS": 60,
+        "staleColor": null
+      },
+      {
+        "id": "edge-2",
+        "name": "Platform 2 — tactile paving",
+        "sourceId": "map-platforms",
+        "deviceId": "w831290450",
+        "targets": [],
+        "query": {
+          "classes": [],
+          "storey": "",
+          "nameContains": "Platform 2, tactile paving"
+        },
+        "rules": [
+          {
+            "id": "standing",
+            "name": "A train stands here",
+            "match": "all",
+            "filters": [
+              {
+                "field": "state",
+                "op": "eq",
+                "value": "standing"
+              },
+              {
+                "field": "stop",
+                "op": "eq",
+                "value": "都庁前"
+              }
+            ],
+            "effect": {
+              "color": "#3fa866",
+              "opacity": 1,
+              "hide": false
+            }
+          },
+          {
+            "id": "coming",
+            "name": "A train is on its way here",
+            "match": "all",
+            "filters": [
+              {
+                "field": "state",
+                "op": "eq",
+                "value": "coming"
+              },
+              {
+                "field": "stop",
+                "op": "eq",
+                "value": "都庁前"
+              }
+            ],
+            "effect": {
+              "color": "#e9a23b",
+              "opacity": 1,
+              "hide": false
+            }
+          }
+        ],
+        "staleAfterS": 60,
+        "staleColor": null
+      },
+      {
+        "id": "display-2",
+        "name": "Platform 2 — departure displays",
+        "sourceId": "map-platforms",
+        "deviceId": "w831290450",
+        "targets": [],
+        "query": {
+          "classes": [],
+          "storey": "",
+          "nameContains": "Departure display, platform 2"
+        },
+        "rules": [
+          {
+            "id": "standing",
+            "name": "A train stands here",
+            "match": "all",
+            "filters": [
+              {
+                "field": "state",
+                "op": "eq",
+                "value": "standing"
+              },
+              {
+                "field": "stop",
+                "op": "eq",
+                "value": "都庁前"
+              }
+            ],
+            "effect": {
+              "color": "#3fa866",
+              "opacity": 1,
+              "hide": false
+            }
+          },
+          {
+            "id": "coming",
+            "name": "A train is on its way here",
+            "match": "all",
+            "filters": [
+              {
+                "field": "state",
+                "op": "eq",
+                "value": "coming"
+              },
+              {
+                "field": "stop",
+                "op": "eq",
+                "value": "都庁前"
+              }
+            ],
+            "effect": {
+              "color": "#e9a23b",
+              "opacity": 1,
+              "hide": false
+            }
+          }
+        ],
+        "staleAfterS": 60,
+        "staleColor": null
+      },
+      {
+        "id": "edge-3",
+        "name": "Platform 3 — tactile paving",
+        "sourceId": "map-platforms",
+        "deviceId": "w831290452",
+        "targets": [],
+        "query": {
+          "classes": [],
+          "storey": "",
+          "nameContains": "Platform 3, tactile paving"
+        },
+        "rules": [
+          {
+            "id": "standing",
+            "name": "A train stands here",
+            "match": "all",
+            "filters": [
+              {
+                "field": "state",
+                "op": "eq",
+                "value": "standing"
+              },
+              {
+                "field": "stop",
+                "op": "eq",
+                "value": "都庁前"
+              }
+            ],
+            "effect": {
+              "color": "#3fa866",
+              "opacity": 1,
+              "hide": false
+            }
+          },
+          {
+            "id": "coming",
+            "name": "A train is on its way here",
+            "match": "all",
+            "filters": [
+              {
+                "field": "state",
+                "op": "eq",
+                "value": "coming"
+              },
+              {
+                "field": "stop",
+                "op": "eq",
+                "value": "都庁前"
+              }
+            ],
+            "effect": {
+              "color": "#e9a23b",
+              "opacity": 1,
+              "hide": false
+            }
+          }
+        ],
+        "staleAfterS": 60,
+        "staleColor": null
+      },
+      {
+        "id": "display-3",
+        "name": "Platform 3 — departure displays",
+        "sourceId": "map-platforms",
+        "deviceId": "w831290452",
+        "targets": [],
+        "query": {
+          "classes": [],
+          "storey": "",
+          "nameContains": "Departure display, platform 3"
+        },
+        "rules": [
+          {
+            "id": "standing",
+            "name": "A train stands here",
+            "match": "all",
+            "filters": [
+              {
+                "field": "state",
+                "op": "eq",
+                "value": "standing"
+              },
+              {
+                "field": "stop",
+                "op": "eq",
+                "value": "都庁前"
+              }
+            ],
+            "effect": {
+              "color": "#3fa866",
+              "opacity": 1,
+              "hide": false
+            }
+          },
+          {
+            "id": "coming",
+            "name": "A train is on its way here",
+            "match": "all",
+            "filters": [
+              {
+                "field": "state",
+                "op": "eq",
+                "value": "coming"
+              },
+              {
+                "field": "stop",
+                "op": "eq",
+                "value": "都庁前"
+              }
+            ],
+            "effect": {
+              "color": "#e9a23b",
+              "opacity": 1,
+              "hide": false
+            }
+          }
+        ],
+        "staleAfterS": 60,
+        "staleColor": null
+      },
+      {
+        "id": "edge-4",
+        "name": "Platform 4 — tactile paving",
+        "sourceId": "map-platforms",
+        "deviceId": "w831290454",
+        "targets": [],
+        "query": {
+          "classes": [],
+          "storey": "",
+          "nameContains": "Platform 4, tactile paving"
+        },
+        "rules": [
+          {
+            "id": "standing",
+            "name": "A train stands here",
+            "match": "all",
+            "filters": [
+              {
+                "field": "state",
+                "op": "eq",
+                "value": "standing"
+              },
+              {
+                "field": "stop",
+                "op": "eq",
+                "value": "都庁前"
+              }
+            ],
+            "effect": {
+              "color": "#3fa866",
+              "opacity": 1,
+              "hide": false
+            }
+          },
+          {
+            "id": "coming",
+            "name": "A train is on its way here",
+            "match": "all",
+            "filters": [
+              {
+                "field": "state",
+                "op": "eq",
+                "value": "coming"
+              },
+              {
+                "field": "stop",
+                "op": "eq",
+                "value": "都庁前"
+              }
+            ],
+            "effect": {
+              "color": "#e9a23b",
+              "opacity": 1,
+              "hide": false
+            }
+          }
+        ],
+        "staleAfterS": 60,
+        "staleColor": null
+      },
+      {
+        "id": "display-4",
+        "name": "Platform 4 — departure displays",
+        "sourceId": "map-platforms",
+        "deviceId": "w831290454",
+        "targets": [],
+        "query": {
+          "classes": [],
+          "storey": "",
+          "nameContains": "Departure display, platform 4"
+        },
+        "rules": [
+          {
+            "id": "standing",
+            "name": "A train stands here",
+            "match": "all",
+            "filters": [
+              {
+                "field": "state",
+                "op": "eq",
+                "value": "standing"
+              },
+              {
+                "field": "stop",
+                "op": "eq",
+                "value": "都庁前"
+              }
+            ],
+            "effect": {
+              "color": "#3fa866",
+              "opacity": 1,
+              "hide": false
+            }
+          },
+          {
+            "id": "coming",
+            "name": "A train is on its way here",
+            "match": "all",
+            "filters": [
+              {
+                "field": "state",
+                "op": "eq",
+                "value": "coming"
+              },
+              {
+                "field": "stop",
+                "op": "eq",
+                "value": "都庁前"
+              }
+            ],
+            "effect": {
+              "color": "#e9a23b",
+              "opacity": 1,
+              "hide": false
+            }
+          }
+        ],
+        "staleAfterS": 60,
+        "staleColor": null
+      }
+    ]
+  },
   "view": {
     "map": "terrain,buildings",
     "finish": "file",

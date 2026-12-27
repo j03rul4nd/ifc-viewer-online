@@ -11,14 +11,28 @@ import { fetchDeviceSource } from '../../lib/twin/device-runner'
 import { parseReadings } from '../../lib/twin/devices'
 import { setSimulatedLines, simulateTrainsHere } from '../../lib/trains/train-sim'
 import {
-  feedStations, trainModeOf, trainRecords, trainSource, TOEI_CREDIT, TOEI_STATIONS_URL, TRAIN_SOURCE_ID,
+  feedStations, trainModeOf, trainRecords, trainSource, type TrainMode, TOEI_CREDIT, TOEI_STATIONS_URL, TRAIN_SOURCE_ID,
 } from '../../lib/trains/train-feed'
+import { PLATFORMS_URL, setTracksHere, trackRows } from '../../lib/trains/train-platforms'
 import type { TrainLayer, TrainStatus } from '../../lib/trains/train-layer'
 import { useGeoCtl } from './useGeoController'
 
 /** An answer older than this is not live, whatever its source: a rewind, a saved answer, a feed that stopped. */
 const OLD_MS = 120_000
 const tokyoTime = (ms: number): string => new Date(ms + 9 * 3_600_000).toISOString().slice(0, 16).replace('T', ' ')
+
+/** Tells the elements bound to a track what it has on it, as soon as that changes. */
+let toldTracks = ''
+function tellTracks(made: TrainLayer, mode: Exclude<TrainMode, 'off'>): void {
+  const twin = useTwinDeviceStore.getState(), src = twin.sources.find((x) => x.url === PLATFORMS_URL && x.enabled)
+  if (!src) return
+  const now = Date.now(), rows = trackRows(made.places(), made.services().flatMap((s) => s.track.ways), mode, now)
+  setTracksHere(rows)
+  const sig = rows.map((r) => `${r.id}${r.state}${r.train}${r.stop}${r.basis}`).join('|')
+  if (sig === toldTracks) return
+  toldTracks = sig
+  twin.ingest(src.id, parseReadings(rows, src, now), now)
+}
 
 export default function MovingTrains() {
   const { t } = useTranslation('geo')
@@ -36,7 +50,7 @@ export default function MovingTrains() {
       if (!made || over) return
       layer = made
       if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__geoTrains = made
-      if (mode === 'live') {
+      if (mode !== 'simulated') {
         const src = { ...trainSource('live', ''), url: TOEI_STATIONS_URL }
         const r = await fetchDeviceSource(src, stop.signal)
         if (over) return
@@ -64,6 +78,7 @@ export default function MovingTrains() {
       tell()
       timer = window.setInterval(() => {
         const s = made.status()
+        tellTracks(made, mode)
         setStatus({ ...s, ready: made.services().length > 0, old: s.answerAt > 0 && Date.now() - s.answerAt > OLD_MS })
       }, 1000)
     })()
@@ -71,25 +86,29 @@ export default function MovingTrains() {
       over = true
       stop.abort(); off(); window.clearInterval(timer)
       layer?.onServices(null)
-      setSimulatedLines([]); setStatus(null)
+      setSimulatedLines([]); setTracksHere([]); setStatus(null)
       void getGeo()?.then((geo) => geo.setMovingTrains(false))
     }
   }, [mode, getGeo])
 
   if (mode === 'off') return null
-  const sim = mode === 'simulated'
+  const sim = mode === 'simulated', recorded = mode === 'recorded' || (!sim && status?.old === true)
+  // Nights in Tokyo have no trains; nobody has to wait for the morning.
+  const asleep = mode === 'live' && !!status?.ready && status.answerAt > 0 && status.drawn + status.below === 0
+  const play = (): void => useTwinDeviceStore.getState().upsertSource(trainSource('recorded', t('trains.sourceRecorded')))
   return (
     <div
-      data-trains={!sim && status?.old ? 'recorded' : mode}
+      data-trains={recorded ? 'recorded' : mode}
       data-map-status=""
       role="status"
       className="absolute z-20 left-1/2 -translate-x-1/2 top-[var(--top-status)] w-max max-w-[min(440px,calc(100%-24px))] pointer-events-none px-3 py-1.5 rounded-[9px] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border-strong)] shadow-lg text-center"
     >
-      <div className="text-[12.5px] font-semibold text-[var(--text)] leading-snug">{sim ? t('trains.chipSimulated') : status?.old ? t('trains.chipRecorded', { time: tokyoTime(status.answerAt) }) : t('trains.chipLive')}</div>
+      <div className="text-[12.5px] font-semibold text-[var(--text)] leading-snug">{sim ? t('trains.chipSimulated') : recorded ? (status?.answerAt ? t('trains.chipRecorded', { time: tokyoTime(status.answerAt) }) : t('trains.sourceRecorded')) : t('trains.chipLive')}</div>
       <div className="text-[10.5px] text-[var(--text-dim)] leading-snug">
         {!status?.ready ? t('trains.wait') : status.drawn === 0 && status.below > 0 ? t('trains.below', { n: status.below }) : sim ? t('trains.simulatedNote') : status.drawn === 0 ? t('trains.none') : t('trains.estimated')}
       </div>
       {!sim && !!status?.guessed && <div className="text-[10.5px] text-[var(--text-dim)] leading-snug">{t('trains.guessed', { n: status.guessed })}</div>}
+      {asleep && <button type="button" onClick={play} className="pointer-events-auto my-1 px-2.5 py-1 rounded-[7px] text-[11.5px] font-semibold text-[var(--accent)] border border-[var(--border-strong)] hover:bg-[var(--bg-hover)]">{t('trains.playRecorded')}</button>}
       {!sim && <div className="text-[9.5px] text-[var(--text-faint)] leading-snug">{TOEI_CREDIT}</div>}
     </div>
   )
