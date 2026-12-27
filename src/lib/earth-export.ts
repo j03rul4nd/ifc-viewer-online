@@ -45,7 +45,8 @@ export function sceneBearing(map: EarthMap, at: { x: number; y: number; z: numbe
 const xml = (s: string): string => s.replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c]!)
 const num = (v: number, d: number): string => { const s = v.toFixed(d); return s.includes('.') ? s.replace(/\.?0+$/, '') || '0' : s }
 
-/** COLLADA 1.4.1 of a group whose meshes hold their vertices in place: y up in, z up out. */
+/** COLLADA 1.4.1 of a group whose meshes hold their vertices in place: y up in, z up out.
+ *  Each material has a symbol of its own: Google Earth Pro paints pieces that share one black. */
 export function colladaOf(group: THREE_NS.Object3D): string {
   const effects: string[] = [], materials: string[] = [], geometries: string[] = [], nodes: string[] = []
   group.children.forEach((child, k) => {
@@ -64,8 +65,8 @@ export function colladaOf(group: THREE_NS.Object3D): string {
     materials.push(`<material id="m${k}"><instance_effect url="#e${k}"/></material>`)
     const source = (id: string, list: string[]): string => `<source id="${id}"><float_array id="${id}a" count="${list.length}">${list.join(' ')}</float_array><technique_common><accessor source="#${id}a" count="${list.length / 3}" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common></source>`
     geometries.push(`<geometry id="g${k}"><mesh>${source(`p${k}`, p)}${source(`n${k}`, n)}<vertices id="v${k}"><input semantic="POSITION" source="#p${k}"/><input semantic="NORMAL" source="#n${k}"/></vertices>`
-      + `<triangles material="s" count="${t.length / 3}"><input semantic="VERTEX" source="#v${k}" offset="0"/><p>${t.join(' ')}</p></triangles></mesh></geometry>`)
-    nodes.push(`<node id="o${k}"><instance_geometry url="#g${k}"><bind_material><technique_common><instance_material symbol="s" target="#m${k}"/></technique_common></bind_material></instance_geometry></node>`)
+      + `<triangles material="s${k}" count="${t.length / 3}"><input semantic="VERTEX" source="#v${k}" offset="0"/><p>${t.join(' ')}</p></triangles></mesh></geometry>`)
+    nodes.push(`<node id="o${k}"><instance_geometry url="#g${k}"><bind_material><technique_common><instance_material symbol="s${k}" target="#m${k}"/></technique_common></bind_material></instance_geometry></node>`)
   })
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset>`
     + `<library_effects>${effects.join('')}</library_effects><library_materials>${materials.join('')}</library_materials><library_geometries>${geometries.join('')}</library_geometries>`

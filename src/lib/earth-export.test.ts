@@ -81,6 +81,10 @@ describe('a model for Google Earth', () => {
     expect(dae).toContain('<color>0.7843 0.0784 0.0392 1</color>')
     expect(dae).toContain('<color>0.1176 0.2353 0.3529 1</color>')
     expect(dae.match(/<geometry /g)).toHaveLength(2)
+    // Google Earth Pro paints pieces that share a symbol black: seen with 7.3 on 27 December 2026.
+    const symbols = [...dae.matchAll(/<triangles material="([^"]+)"/g)].map((m) => m[1])
+    expect(new Set(symbols).size).toBe(2)
+    expect([...dae.matchAll(/symbol="([^"]+)"/g)].map((m) => m[1])).toEqual(symbols)
     // The plain GLB too: it used to be grey all over.
     const bytes = new Uint8Array(await (await exportAsGlb(freed, model)).arrayBuffer()), json = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + new DataView(bytes.buffer).getUint32(12, true))))
     expect(json.materials).toHaveLength(2)
