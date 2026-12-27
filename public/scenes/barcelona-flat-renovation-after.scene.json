@@ -1,0 +1,215 @@
+{
+  "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+  "format": "ifc-viewer-scene",
+  "v": 1,
+  "meta": {
+    "title": "Barcelona, Gothic Quarter: the renovation of a flat, after (demo)",
+    "description": "The flat as it will be: 7 rooms, a living room of 32 m2 with three old floors in it, and strips in the tiles where the partitions stood. One IFC 4.3 file holds the three pictures; each scene shows one of them, by the Status of the elements. The building it stands in is opened at the third floor.",
+    "license": "CC BY 4.0 (this scene document). Building outlines (c) OpenStreetMap contributors (ODbL).",
+    "tags": [
+      "barcelona",
+      "renovation",
+      "demolition",
+      "Status",
+      "IFC 4.3",
+      "demo"
+    ],
+    "place": {
+      "name": "Gothic Quarter, Barcelona",
+      "lat": 41.37973,
+      "lon": 2.17878
+    },
+    "createdAt": "2026-12-27T00:00:00Z",
+    "notes": [
+      "The flat is invented, before and after. It stands in the outline of a building from OpenStreetMap and shows nobody's home.",
+      "The colours of demolished and new are ours: the rules change from country to country.",
+      "The ceiling is lifted away to look inside."
+    ]
+  },
+  "models": [
+    {
+      "url": "/models/barcelona-flat/renovated-flat-three-states.ifc",
+      "name": "renovated-flat-three-states.ifc"
+    }
+  ],
+  "twin": {
+    "sources": [
+      {
+        "id": "states",
+        "name": "Fixed rules of this scene, not a live reading",
+        "url": "sim:home",
+        "intervalS": 3600,
+        "enabled": true,
+        "mapping": {
+          "listPath": "devices",
+          "idField": "id",
+          "timeField": ""
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "id": "cut",
+        "name": "Lifted away to look inside",
+        "sourceId": "states",
+        "deviceId": "meter",
+        "targets": [
+          { "globalId": "1sCndb2dvHj81ilJwvqdDY", "label": "Floor slab 4" },
+          { "globalId": "1HyqHWsTjTBAKTB_tmTweO", "label": "Pine beam, left bay 1" },
+          { "globalId": "21FezeO1vRbQsMyF6bvseZ", "label": "Pine beam, right bay 1" },
+          { "globalId": "3u5IMDcUDUnuRhJuB5xUuc", "label": "Pine beam, left bay 2" },
+          { "globalId": "1y7Jz90JTUTv2UjMoFC1fc", "label": "Pine beam, right bay 2" },
+          { "globalId": "1g5kzeo55J_gw6vQpoK$Vo", "label": "Pine beam, left bay 3" },
+          { "globalId": "0R_459tTfG9wlJdkMgLAqX", "label": "Pine beam, right bay 3" },
+          { "globalId": "0a5Ka4JBHHnfsK7C9uq4kv", "label": "Pine beam, left bay 4" },
+          { "globalId": "1xVmVEbv9HvQfNspWf0u60", "label": "Pine beam, right bay 4" },
+          { "globalId": "0BJ_EHQtfNJQlmHgzNmiJu", "label": "Pine beam, left bay 5" },
+          { "globalId": "1zCAsn6o9MROp7tmT3UvLR", "label": "Pine beam, right bay 5" },
+          { "globalId": "2rvszxlPHRs9RXIyh2almf", "label": "Pine beam, left bay 6" },
+          { "globalId": "1Q8SbRqb9Ufx4l5MeTNv1Q", "label": "Pine beam, right bay 6" },
+          { "globalId": "3txWyG7ITObBoQXm1SmOaL", "label": "Pine beam, left bay 7" },
+          { "globalId": "2mjs5S__1Rd9J8cP$pf8Ai", "label": "Pine beam, right bay 7" },
+          { "globalId": "3B0NzsXOfQlgYOVgeoQWaA", "label": "Pine beam, left bay 8" },
+          { "globalId": "30G3ap5xzQngR3O_ZdxGbd", "label": "Pine beam, right bay 8" },
+          { "globalId": "0JVfmJyxfMD8s0GoFiUrJC", "label": "Pine beam, left bay 9" },
+          { "globalId": "2101DtmM9HPOiQlsVcAeZG", "label": "Pine beam, right bay 9" },
+          { "globalId": "2hnRp8VlHJ6hEvRcguwrzW", "label": "Pine beam, left bay 10" },
+          { "globalId": "02VNYrbezST93hZIKudsgo", "label": "Pine beam, right bay 10" },
+          { "globalId": "2U3KjHzkPGMBh2nhBFB0Zx", "label": "Pine beam, left bay 11" },
+          { "globalId": "2EvM7ADXLT1QYNz746oALv", "label": "Pine beam, right bay 11" },
+          { "globalId": "0IXH_UbvLIBQWQ05HvG83U", "label": "Pine beam, left bay 12" },
+          { "globalId": "2YMP7zF7nUdAVsIn5qTIz0", "label": "Pine beam, right bay 12" },
+          { "globalId": "0olDScOyjVnO4nYTp2B6g2", "label": "Pine beam, left bay 13" },
+          { "globalId": "0VehYLB99SQgcbA6GTw9lM", "label": "Pine beam, right bay 13" },
+          { "globalId": "2oqJdPn61QSQFCCOIkTvfl", "label": "Brick vaults between the beams" },
+          { "globalId": "13_G8Q8dLQ8xxqBMNf$w5e", "label": "New lamp, living room" },
+          { "globalId": "1AutGefIbJWeyJ3zjc24Ib", "label": "New lamp, table" },
+          { "globalId": "1RjoKD_CXJY8nrU8wQQ0xC", "label": "New lamp, island 1" },
+          { "globalId": "3fZDh8pdDOjxA7r0l$IuCd", "label": "New lamp, island 2" },
+          { "globalId": "2yDepl44DHS8I8ZnZRxTD6", "label": "New lamp, bedroom 1" },
+          { "globalId": "2OfRtjqy5J1ficvkeAegvq", "label": "New lamp, bedroom 2" },
+          { "globalId": "2waeef3fTJOgy4MgznPAT8", "label": "New lamp, hall" },
+          { "globalId": "3Q0fVcplzSihQ2_SENDf4D", "label": "New lamp, passage" },
+          { "globalId": "0CWUj3zdjHpQcxNOwe6zFh", "label": "New lamp, bathroom" },
+          { "globalId": "2$Qki4sdnNN8CGCvjIxCaq", "label": "Old false ceiling, dining room" },
+          { "globalId": "30GnRUAYTLwPlcb6iIJh2X", "label": "Old false ceiling, inner bedroom" },
+          { "globalId": "1ZX7gPXunJzvXXM1uokEco", "label": "Old false ceiling, bathroom" },
+          { "globalId": "3_UhkuB45HYuqnjrqtnEUE", "label": "Old false ceiling, kitchen" },
+          { "globalId": "2vCHYDqiXIIhYf3H5SB4IZ", "label": "Old false ceiling, hall" }
+        ],
+        "staleColor": null,
+        "staleAfterS": 0,
+        "rules": [
+          {
+            "id": "cut-r",
+            "name": "Lifted away to look inside",
+            "match": "all",
+            "filters": [],
+            "effect": {
+              "color": null,
+              "opacity": 1.0,
+              "hide": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "hidden",
+        "name": "Not in this picture (after)",
+        "sourceId": "states",
+        "deviceId": "meter",
+        "targets": [
+          { "globalId": "3TeZeY4$9MyP2OWY0GI$GK", "label": "Bearing wall, piece cut out for the new passage" },
+          { "globalId": "0b2sIaK41Pwf7FdYXFZEhx", "label": "Bearing wall, piece cut out for the bathroom door" },
+          { "globalId": "3k1ZjW4EPPuxUdb0xtyfE$", "label": "Old partition, front room - alcove" },
+          { "globalId": "07pD_GJIPPYhwKhduFtazo", "label": "Old partition, alcove - hall" },
+          { "globalId": "3rKZLRIIDMOeefyiLa5iX1", "label": "Old partition, sitting room - front bedroom" },
+          { "globalId": "0bCF6yGTPRFwDBS8nhDiCn", "label": "Old partition, front rooms - dining room" },
+          { "globalId": "0kqELjbBTSSwags3iOxckl", "label": "Old partition, dining room - inner bedroom" },
+          { "globalId": "3jp6JRkC9SIP0j0h2x09LO", "label": "Old partition, dining room - bathroom and kitchen" },
+          { "globalId": "0iug_n7lvSuPjo$UCARwF0", "label": "Old partition, bathroom - kitchen" },
+          { "globalId": "1R1W$$lvjQJho48SESfmu$", "label": "Old door, alcove" },
+          { "globalId": "3YagBKCf9P7Pwmp65UJLPJ", "label": "Old door, hall - dining room" },
+          { "globalId": "0ZRhdvwxjJhgFmWbFqoNAp", "label": "Old door, sitting room" },
+          { "globalId": "0U7GTuI2nRPOrRCy4uCjbw", "label": "Old door, front bedroom" },
+          { "globalId": "3UKR_jZnbROwIqGfsR5Eil", "label": "Old door, inner bedroom" },
+          { "globalId": "3aPkwo_jjRiw9d0wdK_j5u", "label": "Old door, bathroom" },
+          { "globalId": "0NUliuyHHM481hqeN0CJsI", "label": "Old door, kitchen" },
+          { "globalId": "09R2RIn9zOx8ZaAC9mHTBf", "label": "Old balcony door 1" },
+          { "globalId": "2te_zyh$jJNhGviK_$O6ku", "label": "Old balcony door 2" },
+          { "globalId": "12D2MtlqbJ2fKM9n$5E5uh", "label": "Old balcony door 3" },
+          { "globalId": "0B8CkSIzzIn9gCMFHrsi$1", "label": "Old window to the light well 1" },
+          { "globalId": "25$t0qkbjU0PcFkj3sQVEj", "label": "Old window to the light well 2" },
+          { "globalId": "2GfdK9uJzM7AkaYW0MmBu4", "label": "Old floor, front room" },
+          { "globalId": "20Dj6ACwjR8eCf39fcjA1V", "label": "Old floor, alcove" },
+          { "globalId": "3TIvI7Zd9SpfW1ePjgY5W1", "label": "Old floor, part of the hall" },
+          { "globalId": "2Lak1v8JTKuQs$OFK7aDSH", "label": "Old floor, part of the dining room" },
+          { "globalId": "0AhwT9JhvOwetfVpB5Mrfr", "label": "Old floor, part of the inner bedroom" },
+          { "globalId": "30ie3PKujPqBLY_QGal0F3", "label": "Old floor, bathroom" },
+          { "globalId": "0qFlER5rvL5xVKnWiRk$KS", "label": "Old floor, kitchen" },
+          { "globalId": "0_1ZSbZ8PRm9xoWTyjwkXe", "label": "Old kitchen, brick counter and cupboards" },
+          { "globalId": "3XaNzIPzTLd9DukI3_s6dr", "label": "Old kitchen sink" },
+          { "globalId": "2IqoB$bv9SogoGawUEhfbf", "label": "Old gas hob" },
+          { "globalId": "1cO18ONFvQCBHabyYxyzkP", "label": "Old gas water heater" },
+          { "globalId": "2JKaYsfL5MAA8YKxqmEgop", "label": "Old kitchen wall tiles" },
+          { "globalId": "0jmN21hhjJG9m1r8JwLGtN", "label": "Old bathroom wall tiles" },
+          { "globalId": "0fFcn12lPUTxz4wD6odO0Z", "label": "Old bath" },
+          { "globalId": "1CwGbd$8XM9gHn3rZ5nyNl", "label": "Old toilet" },
+          { "globalId": "3Qz2cgMvPQgPQGoN28z2K2", "label": "Old washbasin" },
+          { "globalId": "1FwfmcLMvL28mAl3mWLueF", "label": "Sofa of the old home" },
+          { "globalId": "13IGtoCR5Q4eUOeXBNje$0", "label": "Sideboard of the old home" },
+          { "globalId": "3DyjrGOTLVdPcoWL5wx_hN", "label": "Bed of the old home" },
+          { "globalId": "1PVgeRetHQqw5K01JG0SlC", "label": "Single bed of the old home" },
+          { "globalId": "1c7I6CySTVyeXxoHKfo3b7", "label": "Big bed of the old home" },
+          { "globalId": "2MSjHtIzHMnfC9_GdCaiG9", "label": "Dining table and chairs of the old home" },
+          { "globalId": "1PnGya$XTOeB7hzo3xDW87", "label": "Wardrobe of the old home" },
+          { "globalId": "25edZJQunS5hLILkMaEepQ", "label": "Armchair of the old home" },
+          { "globalId": "0fGJQEgY1HaQJjVuEokmEo", "label": "Fridge of the old home" },
+          { "globalId": "3HmsK5AIDPggQDMSms6VEA", "label": "Coat stand and chest of the old home" },
+          { "globalId": "1E9_1gQdLTlfrEJX_uuBVK", "label": "Spreader under the beams, left" },
+          { "globalId": "2ngLNremHKyRaHZA9gIRw4", "label": "Sleeper plank, left" },
+          { "globalId": "1A0E9P9LPSMhkPycWVTFPs", "label": "Steel prop, left 1" },
+          { "globalId": "0_2MdIJKvS1fJ9RXzNvYQi", "label": "Steel prop, left 2" },
+          { "globalId": "0w1qukH0zItPpxQdgbp2t7", "label": "Steel prop, left 3" },
+          { "globalId": "0$XQeA1mrSePE52zgeSX22", "label": "Spreader under the beams, right" },
+          { "globalId": "36R1dwJ25RcuSe7LT4htpl", "label": "Sleeper plank, right" },
+          { "globalId": "0weeylVD5ImQ6FAmrvdbDA", "label": "Steel prop, right 1" },
+          { "globalId": "1Mw3weRHjHkx_sY9la33W7", "label": "Steel prop, right 2" },
+          { "globalId": "21uDDfVlfL4fts62stRsKz", "label": "Steel prop, right 3" }
+        ],
+        "staleColor": null,
+        "staleAfterS": 0,
+        "rules": [
+          {
+            "id": "hidden-r",
+            "name": "Not in this picture (after)",
+            "match": "all",
+            "filters": [],
+            "effect": {
+              "color": null,
+              "opacity": 1.0,
+              "hide": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "view": {
+    "map": "terrain,buildings",
+    "finish": "file",
+    "solar": "2026-06-13T11:30",
+    "camera": {
+      "position": [
+        9.6,
+        28.4,
+        6.8
+      ],
+      "target": [
+        5.2,
+        11.4,
+        -4.4
+      ]
+    }
+  }
+}

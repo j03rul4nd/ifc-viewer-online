@@ -1,0 +1,160 @@
+{
+  "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+  "format": "ifc-viewer-scene",
+  "v": 1,
+  "meta": {
+    "title": "Barcelona, Eixample: a lift where there was none, before the lift (demo)",
+    "description": "A house of the Eixample with a stair and no lift: beside each landing there is a box room. One IFC 4.3 file holds the three pictures; each scene shows one of them, by the Status of the elements.",
+    "license": "CC BY 4.0 (this scene document). Plot outlines (c) OpenStreetMap contributors (ODbL).",
+    "tags": [
+      "barcelona",
+      "renovation",
+      "lift",
+      "section",
+      "Status",
+      "IFC 4.3",
+      "demo"
+    ],
+    "place": {
+      "name": "Eixample, Barcelona",
+      "lat": 41.37759,
+      "lon": 2.15136
+    },
+    "createdAt": "2026-12-27T00:00:00Z",
+    "notes": [
+      "The building is invented. It stands on the outline of a real plot, taken from OpenStreetMap, and does not show what stands there.",
+      "The colours of demolished and new are ours: the rules change from country to country.",
+      "Sizes and times of the lift are demo values, not a rule."
+    ]
+  },
+  "models": [
+    {
+      "url": "/models/housing/eixample-house-new-lift.ifc",
+      "name": "eixample-house-new-lift.ifc"
+    }
+  ],
+  "twin": {
+    "sources": [
+      {
+        "id": "states",
+        "name": "Fixed rules of this scene, not a live reading",
+        "url": "sim:home",
+        "intervalS": 3600,
+        "enabled": true,
+        "mapping": {
+          "listPath": "devices",
+          "idField": "id",
+          "timeField": ""
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "id": "hidden",
+        "name": "Not in this picture (before)",
+        "sourceId": "states",
+        "deviceId": "meter",
+        "targets": [
+          { "globalId": "22lCUJNd1V6u9VVmkqz4lT", "label": "Steel frame round the cut in the slab, ground floor" },
+          { "globalId": "3FPTmZ4drOG8SyU1MlrGWd", "label": "Steel frame round the cut in the slab, main floor" },
+          { "globalId": "0ut71sUfjTuf7WoX_d462f", "label": "Steel frame round the cut in the slab, floor 2" },
+          { "globalId": "1M2mELRA1PDOLoPz2D2GQ1", "label": "Steel frame round the cut in the slab, floor 3" },
+          { "globalId": "0v4DFGl6rLix_G8z0UEu_W", "label": "Steel frame round the cut in the slab, floor 4" },
+          { "globalId": "1fC_JOQg1VXfUKWhLOpusL", "label": "Steel frame round the cut in the slab, floor 5" },
+          { "globalId": "33K1GqenfM$vT4W62S4TPd", "label": "Steel frame round the cut in the slab, floor 6" },
+          { "globalId": "0Z1bbByobHVwkbFYk5NJXS", "label": "Steel frame round the cut in the slab, roof" },
+          { "globalId": "1oSyzxGIHLVQ2gFdXMYoxm", "label": "Walls of the lift shaft, ground floor" },
+          { "globalId": "0PjyNhWP9U9uQkvCYstJ7x", "label": "Steel prop, ground floor" },
+          { "globalId": "3GGm23BxvMoRVG7eDpFz3N", "label": "Steel prop, ground floor, 2" },
+          { "globalId": "0RqRI0yGPO9u23u0pypHv0", "label": "Steel prop, ground floor, 3" },
+          { "globalId": "09fSQenDLN7BppubkSVXFn", "label": "Spreader over the props, ground floor" },
+          { "globalId": "0Ovd9ZaWHUhx25eRvrF5NC", "label": "Walls of the lift shaft, main floor" },
+          { "globalId": "2aM1rRRgfN8eOnFmPbqSGX", "label": "Steel prop, main floor" },
+          { "globalId": "2PU9xfzgDTc98aarXT3x_f", "label": "Steel prop, main floor, 2" },
+          { "globalId": "1dPhpiWAHUVQtWfmwE04Mv", "label": "Steel prop, main floor, 3" },
+          { "globalId": "3FjT8fi0nP0QeqGM56CELw", "label": "Spreader over the props, main floor" },
+          { "globalId": "04fWk$hRvG0Pp6MPVpHmV8", "label": "Walls of the lift shaft, floor 2" },
+          { "globalId": "0jnDiNQW1GPxu72VjZCubo", "label": "Steel prop, floor 2" },
+          { "globalId": "1QvAyuMezSoxVVPt$e5egy", "label": "Steel prop, floor 2, 2" },
+          { "globalId": "1nC_hoCq5P48$2dJqKRKtC", "label": "Steel prop, floor 2, 3" },
+          { "globalId": "0$EpIt8$XLnAGoyPdID1n9", "label": "Spreader over the props, floor 2" },
+          { "globalId": "10Ku8HcYLQwuxFmuQCULDL", "label": "Walls of the lift shaft, floor 3" },
+          { "globalId": "2NfqI3dv9Q0BsDNULKJXJ9", "label": "Steel prop, floor 3" },
+          { "globalId": "3dVXjEyFDLwui299OHLRDV", "label": "Steel prop, floor 3, 2" },
+          { "globalId": "1$V$XwORnRK9v1pxgnuSoL", "label": "Steel prop, floor 3, 3" },
+          { "globalId": "1y9m2WNYbR8x9D_sNpTaht", "label": "Spreader over the props, floor 3" },
+          { "globalId": "3NAmwP_pDKqOdm7oHISlk4", "label": "Walls of the lift shaft, floor 4" },
+          { "globalId": "1wlJNKYpfT9fYNmRFf7xHK", "label": "Steel prop, floor 4" },
+          { "globalId": "0rX8JJa7DI8QUF3Rh573t3", "label": "Steel prop, floor 4, 2" },
+          { "globalId": "0LX0Iz9UjUNfWPaUAvg4W2", "label": "Steel prop, floor 4, 3" },
+          { "globalId": "2gFPrniTXPQBj8$kzJ_lTx", "label": "Spreader over the props, floor 4" },
+          { "globalId": "0E9z3QlLXIjw2O7dew0MWp", "label": "Walls of the lift shaft, floor 5" },
+          { "globalId": "1efDsGTtPR5PRkkLysydLZ", "label": "Steel prop, floor 5" },
+          { "globalId": "3vNT_GV8vO3vgMkyeCs8L9", "label": "Steel prop, floor 5, 2" },
+          { "globalId": "38xRi2sOXUXfleGYezAcBM", "label": "Steel prop, floor 5, 3" },
+          { "globalId": "0sgCEH6AnGLA$G$jDz0Vaj", "label": "Spreader over the props, floor 5" },
+          { "globalId": "24CryE_QnKNQkAM4po3zou", "label": "Walls of the lift shaft, floor 6" },
+          { "globalId": "0NCdNjyEvHDACnXAWDBMYJ", "label": "Steel prop, floor 6" },
+          { "globalId": "2exN1VwrTU$97fDWeTFmYy", "label": "Steel prop, floor 6, 2" },
+          { "globalId": "3FqjRocwTGdPLtbH8i0QAk", "label": "Steel prop, floor 6, 3" },
+          { "globalId": "2XsFzlCjjKHO$AM$7Ml5Jz", "label": "Spreader over the props, floor 6" },
+          { "globalId": "2NtpEyBO1NJQY1K7V$cFhd", "label": "Lift door, ground floor" },
+          { "globalId": "2nfQ9oMkTNZvG8xZ$SVUuq", "label": "Lift door, main floor" },
+          { "globalId": "3U4YywXhzLn88sxrDzw$xM", "label": "Lift door, floor 2" },
+          { "globalId": "0djP_XpwzKcADHQV7X10Y4", "label": "Lift door, floor 3" },
+          { "globalId": "3sEKQJ29HPMBB$OxcB2l3N", "label": "Lift door, floor 4" },
+          { "globalId": "2NYlD066XPKuRDdOHKY_LQ", "label": "Lift door, floor 5" },
+          { "globalId": "27fIvHDw5HReUG3KclGDuZ", "label": "Lift door, floor 6" },
+          { "globalId": "2qfZ6XznvGFvyRjD7F9_96", "label": "Lift cabin, floor 2" },
+          { "globalId": "07SRHsbTDUYxptxhGEA$Fp", "label": "Lift guides, ropes and counterweight, ground floor" },
+          { "globalId": "1VlVo5UMzMAviea3VLbc3s", "label": "Lift pit, basement: storage" },
+          { "globalId": "3e2SpD2mXOo9QsMriG5xXS", "label": "Lift overrun, roof" }
+        ],
+        "staleColor": null,
+        "staleAfterS": 0,
+        "rules": [
+          {
+            "id": "hidden-r",
+            "name": "Not in this picture (before)",
+            "match": "all",
+            "filters": [],
+            "effect": {
+              "color": null,
+              "opacity": 1.0,
+              "hide": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "view": {
+    "map": "terrain,buildings",
+    "finish": "file",
+    "solar": "2026-06-13T11:30",
+    "section": {
+      "point": [
+        0,
+        0,
+        -11.15
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "camera": {
+      "position": [
+        6.0,
+        12.5,
+        16.0
+      ],
+      "target": [
+        6.0,
+        11.4,
+        -11.0
+      ]
+    }
+  }
+}
