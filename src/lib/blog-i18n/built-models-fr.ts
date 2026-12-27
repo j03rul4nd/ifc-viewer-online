@@ -114,6 +114,110 @@ const FR: BuiltModelsText = {
       ],
       toolWhy: 'Ouvrez votre propre pont, en IFC 4.3 ou plus ancien. Gratuit, sans rien envoyer.',
     },
+    {
+      title: 'Rénovation en IFC : existant, démoli et neuf en 3D',
+      seoTitle: 'Plan de démolition en IFC et en 3D',
+      seoDescription: 'Un seul fichier IFC avec ce qui reste, ce qui part et ce qui est neuf. Voyez en 3D la rénovation d’un appartement à Barcelone, dans son immeuble.',
+      excerpt: 'Un appartement du vieux Barcelone avant, pendant et après sa rénovation, dans un seul fichier IFC. Et un immeuble où les débarras deviennent un ascenseur.',
+      heroAlt: 'Appartement du vieux Barcelone vu d’en haut après rénovation, carreaux à motifs au sol, étages supérieurs retirés et immeubles voisins autour',
+      keywords: ['plan de démolition', 'rénovation ifc', 'ifc démolition', 'phases revit démolition', 'existant démoli neuf', 'bim rénovation', 'ascenseur immeuble ancien', 'maquette numérique rénovation'],
+      faqs: [
+        { q: 'Comment l’IFC marque-t-il un mur à démolir ?', a: 'Avec la propriété Status, dans le jeu commun de l’élément : Pset_WallCommon pour les murs. La valeur est DEMOLISH. Les autres sont EXISTING, NEW, TEMPORARY, OTHER, NOTKNOWN et UNSET.' },
+        { q: 'Un seul fichier IFC peut-il contenir l’avant et l’après ?', a: 'Oui. Tout est dans le fichier, chaque élément avec son statut, et la visionneuse montre ou cache ce qui correspond à chaque moment.' },
+        { q: 'Quelles couleurs pour le démoli et le neuf ?', a: 'Cela dépend du pays. Jaune pour ce qui part et rouge pour ce qui est neuf : c’est courant en Italie, en Allemagne et en Autriche. Vérifiez la règle du lieu où vous déposez le plan.' },
+        { q: 'Les pièces ont-elles aussi un statut ?', a: 'Pas dans le jeu standard. Nous avons dessiné les anciennes et les nouvelles pièces comme des espaces distincts, marqués dans un jeu de propriétés à nous.' },
+      ],
+      refNotes: ['Les valeurs possibles d’un élément selon la norme : à démolir, existant, neuf, temporaire et d’autres.', 'Revit exporte une phase du projet, la dernière par défaut.', 'Rues et bâtiments autour de l’appartement et de l’immeuble, par ses contributeurs (ODbL).'],
+      intro: [
+        'Un fichier IFC peut dire de chaque mur s’il reste, s’il part ou s’il est neuf. La propriété s’appelle Status et ses valeurs sont EXISTING, DEMOLISH et NEW.',
+        'Voici un appartement du vieux Barcelone avec tout cela dans un seul fichier, à l’intérieur de son immeuble, étages supérieurs retirés. L’appartement est inventé. La rue et les voisins viennent de la carte.',
+      ],
+      open: ['Vous pouvez ', 'ouvrir le chantier de l’appartement', ' dans le navigateur et télécharger le fichier, sans compte.'],
+      takeaways: [
+        'Une propriété, Status, distingue l’existant, le démoli, le neuf et le temporaire.',
+        'Le fichier garde les murs qui partent : vous pouvez mesurer la démolition.',
+        'Les étais sont aussi des objets : ils arrivent et repartent.',
+        'Si vos murs démolis manquent, regardez d’abord l’export.',
+      ],
+      parts: [
+        {
+          h: 'Quatre états, un fichier',
+          p: [['La norme prévoit ', 'une courte liste de valeurs', ' pour ce qui arrive à un élément. Dans notre appartement, tout objet qui joue un rôle dans les travaux en porte une :']],
+          table: {
+            headers: ['Status', 'Ce que c’est ici', 'Objets'],
+            rows: [
+              ['EXISTING', 'Murs porteurs, poutres, balcons, porte d’entrée', '55'],
+              ['DEMOLISH', '7 cloisons, 2 ouvertures dans le mur porteur, 7 portes, 5 fenêtres, sols, cuisine et bain', '43'],
+              ['NEW', '5 cloisons, une ouverture murée, une poutre en acier, 4 portes, 5 fenêtres, sols, luminaires, bain', '42'],
+              ['TEMPORARY', '6 étais en acier et 4 madriers, pendant l’ouverture du mur porteur', '10'],
+            ],
+          },
+          after: 'Sur l’image, le jaune part, le rouge est neuf, le bleu est temporaire et le gris reste. Ces couleurs sont les nôtres. Les règles des plans changent d’un pays à l’autre ; les valeurs du fichier, non.',
+        },
+        {
+          h: 'À quoi sert la rénovation',
+          p: [
+            'Avant, l’appartement compte neuf pièces, dont trois sans fenêtre : une alcôve, la salle à manger et une chambre. Ensemble, 30 mètres carrés où le jour n’entre jamais.',
+            'Après, il en compte sept. Le séjour et la cuisine forment un seul espace de 32 mètres carrés qui va jusqu’aux balcons. Ce qui était sombre fait maintenant partie du séjour ou d’une chambre, ou bien sert de dressing et de passage. Un tableau le dit, mais se placer au milieu du nouveau séjour est plus rapide.',
+          ],
+        },
+        {
+          h: 'Ce que le fichier permet de mesurer',
+          p: ['Les éléments qui partent sont toujours dans le fichier, avec leurs quantités. Les premières questions de l’entreprise ont donc une réponse :'],
+          table: {
+            headers: ['Question', 'Réponse du fichier'],
+            rows: [
+              ['Murs à démolir', '76,5 m², 8,4 m³ avant d’être cassés'],
+              ['Anciens revêtements à déposer', '81,7 m²'],
+              ['Murs neufs', '48,2 m²'],
+              ['Poutre au-dessus de la nouvelle ouverture', 'HEB 200, sur deux dés en béton'],
+              ['Étais à louer', '6'],
+            ],
+          },
+          after: 'Les étais sont ce que la plupart des plans oublient. Un mur porteur s’ouvre dans un ordre : les étais, puis la poutre, puis le trou. S’ils sont dans la maquette, quelqu’un y a pensé.',
+        },
+        {
+          h: 'Un ascenseur là où il n’y en avait pas',
+          p: [
+            ['Le second fichier est un immeuble de l’Eixample. À côté de chaque palier se trouvait un débarras, l’un au-dessus de l’autre. ', 'Dans cette scène, ils deviennent un ascenseur', '.'],
+            'Ce qui part est peu de chose, et très précis : sept portes, sept morceaux de mur et huit morceaux de plancher, 24,5 mètres carrés en tout. Ce qui arrive : une gaine, sept portes palières et une cabine qui monte de 19,65 mètres. Les 546 objets marqués comme existants restent en place.',
+          ],
+        },
+        {
+          h: 'Pourquoi vos murs démolis disparaissent',
+          p: [
+            ['Une surprise fréquente : le projet contient les anciens murs, l’IFC non. Beaucoup de logiciels exportent un seul moment du projet. Dans Revit, vous choisissez ', 'la phase à exporter', ', et par défaut c’est la dernière. À ce stade, les anciens murs ne sont plus là.'],
+            'Deux solutions. Exporter deux fichiers, un par phase, et les ouvrir ensemble. Ou écrire le statut sur chaque élément et exporter depuis une vue où tout est visible, si votre logiciel le permet.',
+          ],
+        },
+        {
+          h: 'Vérifiez votre propre fichier',
+          p: [['Avant d’envoyer une rénovation, ouvrez-la et regardez ces cinq points. Si vous avez deux fichiers au lieu d’un, ', 'comparez les deux versions', '.']],
+          steps: [
+            { title: 'Status existe-t-il ?', body: 'Cliquez sur un mur et regardez dans Pset_WallCommon. S’il n’est que dans une propriété de votre logiciel, les autres ne le trouveront pas.' },
+            { title: 'Y a-t-il du DEMOLISH ?', body: 'Cherchez la valeur. Aucun résultat dans une rénovation signifie que les anciens murs n’ont pas été exportés.' },
+            { title: 'Tout est-il NEW ?', body: 'Certains exports marquent tout le bâtiment comme neuf. Regardez un mur que vous savez ancien.' },
+            { title: 'L’ancien et le neuf se chevauchent-ils ?', body: 'Un mur neuf à la place d’un ancien, c’est normal. Deux murs neufs au même endroit, non.' },
+            { title: 'Les quantités sont-elles là ?', body: 'Sans surfaces ni volumes, il faut mesurer les gravats à la main.' },
+          ],
+        },
+      ],
+      shots: [
+        { alt: 'L’appartement après rénovation, vu d’en haut : grand séjour aux carreaux à motifs, deux chambres et une salle de bain', caption: 'Faites glisser le bord : l’appartement avant et après, du même endroit.', before: { alt: 'L’appartement avant rénovation, vu d’en haut, divisé en neuf petites pièces', labels: ['Avant', 'Après'] } },
+        { alt: 'Le chantier vu d’en haut : cloisons à démolir en jaune, murs neufs en rouge, étais en bleu et le reste en gris', caption: 'Le chantier. Le jaune part, le rouge est neuf, le bleu est temporaire, le gris reste.' },
+        { alt: 'Nouveau séjour avec poutres en bois, sol à motifs, îlot de cuisine et deux portes-fenêtres sur balcon', caption: 'Le nouveau séjour, vers les balcons.' },
+        { alt: 'Détail du chantier : étais et poutre en bleu sous un mur porteur gris, entre cloisons jaunes et murs neufs rouges', caption: 'Les étais bleus tiennent le mur porteur pendant qu’on l’ouvre.' },
+        { alt: 'Coupe d’un immeuble de l’Eixample avec son escalier et une nouvelle gaine d’ascenseur en rouge, du rez-de-chaussée au dernier étage', caption: 'La nouvelle gaine, à la place des débarras.' },
+      ],
+      honest: { title: 'Un appartement inventé, pas un projet', text: 'Personne n’habite cet appartement : nous l’avons dessiné dans le contour d’un bâtiment de la carte. La poutre et les étais n’ont pas été calculés, et les dimensions de l’ascenseur sont des valeurs de démonstration, pas une règle. C’est à un ingénieur de décider ce qui tient un mur.' },
+      limitsH: 'Ce qu’il ne fait pas',
+      limits: [
+        'Il n’a ni dates ni tâches. Les états y sont, pas le calendrier.',
+        'Il ne compte pas les déchets par type, ni la place que prennent les gravats une fois cassés.',
+        'Nous ne l’avons pas vérifié avec les règles de construction de Barcelone.',
+      ],
+      toolWhy: 'Ouvrez votre propre rénovation et cherchez DEMOLISH. Gratuit, sans rien envoyer.',
+    },
   ],
 }
 

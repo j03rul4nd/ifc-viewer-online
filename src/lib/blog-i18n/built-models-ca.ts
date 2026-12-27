@@ -114,6 +114,110 @@ const CA: BuiltModelsText = {
       ],
       toolWhy: 'Obre el teu propi pont, en IFC 4.3 o anterior. Gratis i sense pujar res.',
     },
+    {
+      title: 'Reforma en IFC: què es queda, què s’enderroca i què és nou, en 3D',
+      seoTitle: 'Plànol d’enderroc i obra nova en IFC i 3D',
+      seoDescription: 'Un sol fitxer IFC amb el que es queda, el que s’enderroca i el que és nou. Mira en 3D la reforma d’un pis de Barcelona, dins del seu edifici, i descarrega’l.',
+      excerpt: 'Un pis de Ciutat Vella abans, durant i després de la reforma, en un sol fitxer IFC. I una finca on els trasters es converteixen en ascensor.',
+      heroAlt: 'Pis de Ciutat Vella de Barcelona vist des de dalt després de la reforma, amb terres hidràulics, les plantes superiors retirades i les finques veïnes al voltant',
+      keywords: ['plànol enderroc', 'enderroc i obra nova', 'reforma pis barcelona', 'ifc reforma', 'ascensor en edifici existent', 'fases revit enderroc', 'ifc estat existent nou', 'bim rehabilitació', 'planta enderroc'],
+      faqs: [
+        { q: 'Com marca l’IFC un mur que s’ha d’enderrocar?', a: 'Amb la propietat Status, al conjunt comú de l’element: Pset_WallCommon en els murs. El valor és DEMOLISH. Els altres són EXISTING, NEW, TEMPORARY, OTHER, NOTKNOWN i UNSET.' },
+        { q: 'Pot un sol IFC portar l’abans i el després?', a: 'Sí. Tot és al fitxer, cada element amb el seu estat, i el visor mostra o amaga el que toca en cada moment.' },
+        { q: 'Quins colors faig servir per a l’enderroc i l’obra nova?', a: 'Depèn del país. Groc per al que es treu i vermell per al que és nou és habitual a Itàlia, Alemanya i Àustria. Consulta la norma del lloc on presentis el plànol.' },
+        { q: 'Les habitacions també tenen estat?', a: 'No en el conjunt estàndard. Vam dibuixar les habitacions velles i les noves com a espais diferents i les vam marcar en un conjunt de propietats nostre.' },
+      ],
+      refNotes: ['Els valors que pot tenir un element segons l’estàndard: enderrocar, existent, nou, temporal i altres.', 'Revit exporta una fase del projecte, l’última si no es diu res més.', 'Carrers i edificis al voltant del pis i de la finca, dels seus col·laboradors (ODbL).'],
+      intro: [
+        'Un fitxer IFC pot dir de cada mur si es queda, s’enderroca o és nou. La propietat es diu Status i els seus valors són EXISTING, DEMOLISH i NEW.',
+        'Aquí tens un pis de Ciutat Vella de Barcelona amb tot això en un sol fitxer, dins del seu edifici i amb les plantes de dalt retirades. El pis és inventat. El carrer i les finques veïnes surten del mapa.',
+      ],
+      open: ['Pots ', 'obrir l’obra del pis', ' al navegador i descarregar el fitxer, sense compte.'],
+      takeaways: [
+        'Una propietat, Status, separa l’existent, l’enderrocat, el nou i el temporal.',
+        'El fitxer conserva els murs que es treuen, així que pots mesurar l’enderroc.',
+        'Els puntals també són objectes: arriben i se’n van.',
+        'Si et falten els murs enderrocats, mira primer l’exportació.',
+      ],
+      parts: [
+        {
+          h: 'Quatre estats, un fitxer',
+          p: [['L’estàndard té ', 'una llista curta de valors', ' per al que li passa a un element. Al nostre pis, tot el que té un paper a l’obra en porta un:']],
+          table: {
+            headers: ['Status', 'Què és aquí', 'Objectes'],
+            rows: [
+              ['EXISTING', 'Murs de càrrega, bigues, balcons, porta d’entrada', '55'],
+              ['DEMOLISH', '7 envans, 2 obertures al mur de càrrega, 7 portes, 5 finestres, terres, cuina i bany', '43'],
+              ['NEW', '5 envans, una obertura tapiada, una biga d’acer, 4 portes, 5 finestres, terres, làmpades, bany', '42'],
+              ['TEMPORARY', '6 puntals d’acer i 4 taulons, mentre s’obre el mur de càrrega', '10'],
+            ],
+          },
+          after: 'A la imatge, el groc se’n va, el vermell és nou, el blau és temporal i el gris es queda. Aquests colors són nostres. Les normes dels plànols canvien d’un país a un altre; els valors del fitxer, no.',
+        },
+        {
+          h: 'Per a què serveix la reforma',
+          p: [
+            'Abans, el pis té nou estances i tres no tenen finestra: una alcova, el menjador i un dormitori. Juntes sumen 30 metres quadrats on mai no entra la llum del dia.',
+            'Després en té set. La sala i la cuina són un sol espai de 32 metres quadrats que arriba als balcons. El que era fosc ara forma part de la sala o d’un dormitori, o és un vestidor i un pas. Es pot llegir en una taula, però posar-se al mig de la sala nova és més ràpid.',
+          ],
+        },
+        {
+          h: 'El que el fitxer et deixa mesurar',
+          p: ['Els elements que es treuen continuen al fitxer, amb els seus amidaments. Així, les primeres preguntes de qui fa l’obra tenen resposta:'],
+          table: {
+            headers: ['Pregunta', 'Resposta al fitxer'],
+            rows: [
+              ['Murs que s’enderroquen', '76,5 m², 8,4 m³ abans de trencar-los'],
+              ['Acabats vells que es retiren', '81,7 m²'],
+              ['Murs nous', '48,2 m²'],
+              ['Biga sobre l’obertura nova', 'HEB 200, sobre dos daus de formigó'],
+              ['Puntals que cal llogar', '6'],
+            ],
+          },
+          after: 'Els puntals són el que gairebé tots els plànols obliden. Un mur de càrrega s’obre en un ordre: primer els puntals, després la biga i al final el forat. Si són al model, algú hi ha pensat.',
+        },
+        {
+          h: 'Un ascensor on no n’hi havia',
+          p: [
+            ['El segon fitxer és una finca de l’Eixample. Al costat de cada replà hi havia un traster, l’un sobre l’altre. ', 'En aquesta escena es converteixen en un ascensor', '.'],
+            'El que es treu és poc i molt exacte: set portes, set trossos de mur i vuit trossos de forjat, 24,5 metres quadrats en total. El que arriba és un forat, set portes de replà i una cabina que puja 19,65 metres. Els 546 objectes marcats com a existents es queden on són.',
+          ],
+        },
+        {
+          h: 'Per què desapareixen els teus murs enderrocats',
+          p: [
+            ['Una sorpresa habitual: el projecte té els murs vells i l’IFC no. Molts programes exporten un sol moment del projecte. A Revit tries ', 'la fase que s’exporta', ', i si no dius res és l’última. Aleshores, els murs vells ja no hi són.'],
+            'Hi ha dues sortides. Exportar dos fitxers, un per fase, i obrir-los junts. O escriure l’estat a cada element i exportar des d’una vista on es vegi tot, si el teu programa ho permet.',
+          ],
+        },
+        {
+          h: 'Revisa el teu propi fitxer',
+          p: [['Abans d’enviar una reforma, obre-la i mira aquestes cinc coses. Si tens dos fitxers en lloc d’un, ', 'compara les dues versions', '.']],
+          steps: [
+            { title: 'Existeix Status?', body: 'Clica un mur i mira a Pset_WallCommon. Si només és en una propietat del teu programa, els altres no la trobaran.' },
+            { title: 'Hi ha res en DEMOLISH?', body: 'Busca el valor. Zero resultats en una reforma vol dir que els murs vells no es van exportar.' },
+            { title: 'Tot és NEW?', body: 'Algunes exportacions marquen tot l’edifici com a nou. Mira un mur que sàpigues que és vell.' },
+            { title: 'Se solapen el vell i el nou?', body: 'Un mur nou al lloc d’un de vell és normal. Dos de nous al mateix lloc, no.' },
+            { title: 'Hi són els amidaments?', body: 'Sense àrees ni volums, la runa s’ha de mesurar a mà.' },
+          ],
+        },
+      ],
+      shots: [
+        { alt: 'El pis després de la reforma, vist des de dalt: sala gran amb terra hidràulic, dos dormitoris i un bany', caption: 'Arrossega la vora: el pis abans i després, des del mateix lloc.', before: { alt: 'El pis abans de la reforma, vist des de dalt, dividit en nou estances petites', labels: ['Abans', 'Després'] } },
+        { alt: 'L’obra del pis des de dalt: envans que s’enderroquen en groc, murs nous en vermell, puntals en blau i la resta en gris', caption: 'L’obra. El groc se’n va, el vermell és nou, el blau és temporal i el gris es queda.' },
+        { alt: 'Sala nova del pis amb bigues de fusta, terra hidràulic, illa de cuina i dos balcons', caption: 'La sala nova, cap als balcons.' },
+        { alt: 'Detall de l’obra: puntals i una biga en blau sota un mur de càrrega gris, entre envans grocs i murs nous vermells', caption: 'Els puntals blaus aguanten el mur de càrrega mentre s’obre.' },
+        { alt: 'Secció d’una finca de l’Eixample amb l’escala i un forat d’ascensor nou en vermell, de la planta baixa a l’últim pis', caption: 'El forat nou, on hi havia els trasters.' },
+      ],
+      honest: { title: 'Un pis inventat, no un projecte', text: 'En aquest pis no hi viu ningú: el vam dibuixar dins del contorn d’un edifici del mapa. Ningú no ha calculat la biga ni els puntals, i les mides de l’ascensor són de demostració, no una norma. El que aguanta un mur ho decideix un tècnic.' },
+      limitsH: 'El que no fa',
+      limits: [
+        'No porta dates ni tasques. Hi ha els estats, no el calendari.',
+        'No compta els residus per tipus ni el que ocupa la runa un cop trencada.',
+        'No l’hem comprovat amb la normativa d’edificació de Barcelona.',
+      ],
+      toolWhy: 'Obre la teva pròpia reforma i busca DEMOLISH. Gratis i sense pujar res.',
+    },
   ],
 }
 

@@ -114,6 +114,110 @@ const ES: BuiltModelsText = {
       ],
       toolWhy: 'Abre tu propio puente, en IFC 4.3 o anterior. Gratis y sin subir nada.',
     },
+    {
+      title: 'Reforma en IFC: qué se queda, qué se derriba y qué es nuevo, en 3D',
+      seoTitle: 'Plano de derribo y obra nueva en IFC y 3D',
+      seoDescription: 'Un solo archivo IFC con lo que se queda, lo que se derriba y lo nuevo. Mira en 3D la reforma de un piso de Barcelona, dentro de su edificio, y descárgalo.',
+      excerpt: 'Un piso del casco antiguo de Barcelona antes, durante y después de la reforma, en un solo archivo IFC. Y una finca donde los trasteros se convierten en ascensor.',
+      heroAlt: 'Piso del casco antiguo de Barcelona visto desde arriba tras la reforma, con suelos hidráulicos, las plantas superiores retiradas y las fincas vecinas alrededor',
+      keywords: ['plano demolicion', 'plano derribo y obra nueva', 'reforma piso barcelona', 'ifc reforma', 'ascensor en edificio existente', 'fases revit demolicion', 'ifc estado existente nuevo', 'bim rehabilitacion', 'planta demolicion'],
+      faqs: [
+        { q: '¿Cómo marca IFC un muro que se va a derribar?', a: 'Con la propiedad Status, en el conjunto común del elemento: Pset_WallCommon en los muros. El valor es DEMOLISH. Los demás son EXISTING, NEW, TEMPORARY, OTHER, NOTKNOWN y UNSET.' },
+        { q: '¿Puede un solo IFC llevar el antes y el después?', a: 'Sí. Todo está en el archivo, cada elemento con su estado, y el visor enseña u oculta lo que toca en cada momento.' },
+        { q: '¿Qué colores uso para lo derribado y lo nuevo?', a: 'Depende del país. Amarillo para lo que se quita y rojo para lo nuevo es habitual en Italia, Alemania y Austria. Consulta la norma del lugar donde presentes el plano.' },
+        { q: '¿Las habitaciones también tienen estado?', a: 'No en el conjunto estándar. Dibujamos las habitaciones viejas y las nuevas como espacios distintos y las marcamos en un conjunto de propiedades nuestro.' },
+      ],
+      refNotes: ['Los valores que puede tener un elemento según el estándar: demoler, existente, nuevo, temporal y otros.', 'Revit exporta una fase del proyecto, la última si no se dice otra cosa.', 'Calles y edificios alrededor del piso y de la finca, de sus colaboradores (ODbL).'],
+      intro: [
+        'Un archivo IFC puede decir de cada muro si se queda, se derriba o es nuevo. La propiedad se llama Status y sus valores son EXISTING, DEMOLISH y NEW.',
+        'Aquí tienes un piso del casco antiguo de Barcelona con todo eso en un solo archivo, dentro de su edificio y con las plantas de arriba retiradas. El piso es inventado. La calle y las fincas vecinas salen del mapa.',
+      ],
+      open: ['Puedes ', 'abrir la obra del piso', ' en el navegador y descargar el archivo, sin cuenta.'],
+      takeaways: [
+        'Una propiedad, Status, separa lo existente, lo derribado, lo nuevo y lo temporal.',
+        'El archivo conserva los muros que se quitan, así que puedes medir el derribo.',
+        'Los puntales también son objetos: llegan y se van.',
+        'Si te faltan los muros derribados, mira primero la exportación.',
+      ],
+      parts: [
+        {
+          h: 'Cuatro estados, un archivo',
+          p: [['El estándar tiene ', 'una lista corta de valores', ' para lo que le pasa a un elemento. En nuestro piso, todo lo que tiene un papel en la obra lleva uno:']],
+          table: {
+            headers: ['Status', 'Qué es aquí', 'Objetos'],
+            rows: [
+              ['EXISTING', 'Muros de carga, vigas, balcones, puerta de entrada', '55'],
+              ['DEMOLISH', '7 tabiques, 2 huecos en el muro de carga, 7 puertas, 5 ventanas, suelos, cocina y baño', '43'],
+              ['NEW', '5 tabiques, un hueco tapiado, una viga de acero, 4 puertas, 5 ventanas, suelos, lámparas, baño', '42'],
+              ['TEMPORARY', '6 puntales de acero y 4 tablones, mientras se abre el muro de carga', '10'],
+            ],
+          },
+          after: 'En la imagen, lo amarillo se va, lo rojo es nuevo, lo azul es temporal y lo gris se queda. Esos colores son nuestros. Las normas de los planos cambian de un país a otro; los valores del archivo, no.',
+        },
+        {
+          h: 'Para qué sirve la reforma',
+          p: [
+            'Antes, el piso tiene nueve estancias y tres no tienen ventana: una alcoba, el comedor y un dormitorio. Juntas suman 30 metros cuadrados donde nunca entra el día.',
+            'Después tiene siete. El salón y la cocina son un solo espacio de 32 metros cuadrados que llega a los balcones. Lo que era oscuro forma parte ahora del salón o de un dormitorio, o es un vestidor y un paso. Se puede leer en una tabla, pero ponerse en medio del salón nuevo es más rápido.',
+          ],
+        },
+        {
+          h: 'Lo que el archivo te deja medir',
+          p: ['Los elementos que se quitan siguen en el archivo, con sus mediciones. Así, las primeras preguntas de quien hace la obra tienen respuesta:'],
+          table: {
+            headers: ['Pregunta', 'Respuesta en el archivo'],
+            rows: [
+              ['Muros que se derriban', '76,5 m², 8,4 m³ antes de romperlos'],
+              ['Acabados viejos que se retiran', '81,7 m²'],
+              ['Muros nuevos', '48,2 m²'],
+              ['Viga sobre el hueco nuevo', 'HEB 200, sobre dos dados de hormigón'],
+              ['Puntales que hay que alquilar', '6'],
+            ],
+          },
+          after: 'Los puntales son lo que casi todos los planos olvidan. Un muro de carga se abre en un orden: primero los puntales, después la viga y al final el hueco. Si están en el modelo, alguien ha pensado en ello.',
+        },
+        {
+          h: 'Un ascensor donde no lo había',
+          p: [
+            ['El segundo archivo es una finca del Eixample. Junto a cada rellano había un trastero, uno encima de otro. ', 'En esta escena se convierten en un ascensor', '.'],
+            'Lo que se quita es poco y muy exacto: siete puertas, siete trozos de muro y ocho trozos de forjado, 24,5 metros cuadrados en total. Lo que llega es un hueco, siete puertas de rellano y una cabina que sube 19,65 metros. Los 546 objetos marcados como existentes se quedan donde están.',
+          ],
+        },
+        {
+          h: 'Por qué desaparecen tus muros derribados',
+          p: [
+            ['Una sorpresa habitual: el proyecto tiene los muros viejos y el IFC no. Muchos programas exportan un solo momento del proyecto. En Revit eliges ', 'la fase que se exporta', ', y si no dices nada es la última. Para entonces, los muros viejos ya no están.'],
+            'Hay dos salidas. Exportar dos archivos, uno por fase, y abrirlos juntos. O escribir el estado en cada elemento y exportar desde una vista donde se vea todo, si tu programa lo permite.',
+          ],
+        },
+        {
+          h: 'Revisa tu propio archivo',
+          p: [['Antes de enviar una reforma, ábrela y mira estas cinco cosas. Si tienes dos archivos en lugar de uno, ', 'compara las dos versiones', '.']],
+          steps: [
+            { title: '¿Existe Status?', body: 'Pulsa un muro y mira en Pset_WallCommon. Si solo está en una propiedad de tu programa, los demás no la encontrarán.' },
+            { title: '¿Hay algo en DEMOLISH?', body: 'Busca el valor. Cero resultados en una reforma quiere decir que los muros viejos no se exportaron.' },
+            { title: '¿Todo es NEW?', body: 'Algunas exportaciones marcan todo el edificio como nuevo. Mira un muro que sepas que es viejo.' },
+            { title: '¿Se pisan lo viejo y lo nuevo?', body: 'Un muro nuevo en el sitio de uno viejo es normal. Dos nuevos en el mismo sitio, no.' },
+            { title: '¿Están las mediciones?', body: 'Sin áreas ni volúmenes, el escombro hay que medirlo a mano.' },
+          ],
+        },
+      ],
+      shots: [
+        { alt: 'El piso tras la reforma, visto desde arriba: salón grande con suelo hidráulico, dos dormitorios y un baño', caption: 'Arrastra el borde: el piso antes y después, desde el mismo sitio.', before: { alt: 'El piso antes de la reforma, visto desde arriba, dividido en nueve estancias pequeñas', labels: ['Antes', 'Después'] } },
+        { alt: 'La obra del piso desde arriba: tabiques que se derriban en amarillo, muros nuevos en rojo, puntales en azul y el resto en gris', caption: 'La obra. Lo amarillo se va, lo rojo es nuevo, lo azul es temporal y lo gris se queda.' },
+        { alt: 'Salón nuevo del piso con vigas de madera, suelo hidráulico, isla de cocina y dos balcones', caption: 'El salón nuevo, hacia los balcones.' },
+        { alt: 'Detalle de la obra: puntales y una viga en azul bajo un muro de carga gris, entre tabiques amarillos y muros nuevos rojos', caption: 'Los puntales azules sujetan el muro de carga mientras se abre.' },
+        { alt: 'Corte de una finca del Eixample con su escalera y un hueco de ascensor nuevo en rojo, de la planta baja al último piso', caption: 'El hueco nuevo, donde estaban los trasteros.' },
+      ],
+      honest: { title: 'Un piso inventado, no un proyecto', text: 'En este piso no vive nadie: lo dibujamos dentro del contorno de un edificio del mapa. Nadie ha calculado la viga ni los puntales, y las medidas del ascensor son de demostración, no una norma. Lo que sujeta un muro lo decide un técnico.' },
+      limitsH: 'Lo que no hace',
+      limits: [
+        'No lleva fechas ni tareas. Están los estados, no el calendario.',
+        'No cuenta los residuos por tipo ni lo que ocupa el escombro una vez roto.',
+        'No lo hemos comprobado con la normativa de edificación de Barcelona.',
+      ],
+      toolWhy: 'Abre tu propia reforma y busca DEMOLISH. Gratis y sin subir nada.',
+    },
   ],
 }
 

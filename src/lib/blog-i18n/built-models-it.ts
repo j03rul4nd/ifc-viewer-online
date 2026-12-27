@@ -114,6 +114,89 @@ const IT: BuiltModelsText = {
       ],
       toolWhy: 'Apri il tuo ponte, in IFC 4.3 o precedente. Gratis e senza caricare nulla.',
     },
+    {
+      title: 'Ristrutturazione in IFC: esistente, demolito e nuovo in 3D',
+      seoTitle: 'Demolizioni e ricostruzioni in IFC e 3D',
+      seoDescription: 'Un solo file IFC con ciò che resta, ciò che si demolisce e ciò che è nuovo. Guarda in 3D la ristrutturazione di un appartamento a Barcellona e scaricalo.',
+      excerpt: 'Un appartamento del centro storico di Barcellona prima, durante e dopo i lavori, in un solo file IFC. E una casa dove i ripostigli diventano un ascensore.',
+      heroAlt: 'Appartamento nel centro storico di Barcellona visto dall’alto dopo i lavori, con cementine a motivi, piani superiori rimossi e case vicine intorno',
+      keywords: ['pianta demolizioni e ricostruzioni', 'demolizioni e ricostruzioni colori', 'giallo rosso demolizione costruzione', 'ristrutturazione ifc', 'bim ristrutturazione', 'fasi revit demolizione', 'ascensore in edificio esistente', 'ifc stato esistente nuovo'],
+      faqs: [
+        { q: 'Come si indica in IFC un muro da demolire?', a: 'Con la proprietà Status, nel gruppo comune dell’elemento: Pset_WallCommon per i muri. Il valore è DEMOLISH. Gli altri sono EXISTING, NEW, TEMPORARY, OTHER, NOTKNOWN e UNSET.' },
+        { q: 'Un solo file IFC può contenere il prima e il dopo?', a: 'Sì. Tutto è nel file, ogni elemento con il suo stato, e il visualizzatore mostra o nasconde ciò che appartiene a ogni momento.' },
+        { q: 'Quali colori si usano per demolizioni e costruzioni?', a: 'Dipende dal paese. In Italia, Germania e Austria sono comuni il giallo per ciò che si demolisce e il rosso per il nuovo. Controlla la regola del luogo in cui presenti la tavola.' },
+        { q: 'Anche i locali hanno uno stato?', a: 'Non nel gruppo standard. Abbiamo disegnato i locali vecchi e quelli nuovi come spazi distinti e li abbiamo segnati in un gruppo di proprietà nostro.' },
+      ],
+      refNotes: ['I valori che un elemento può avere secondo lo standard: da demolire, esistente, nuovo, temporaneo e altri.', 'Revit esporta una fase del progetto, l’ultima se non si indica altro.', 'Strade ed edifici intorno all’appartamento e alla casa, dei suoi collaboratori (ODbL).'],
+      intro: ['Un file IFC può dire di ogni muro se resta, se si demolisce o se è nuovo. La proprietà si chiama Status e i suoi valori sono EXISTING, DEMOLISH e NEW.', 'Ecco un appartamento nel centro storico di Barcellona con tutto questo in un solo file, dentro il suo edificio e con i piani superiori rimossi. L’appartamento è inventato. La strada e le case vicine vengono dalla mappa.'],
+      open: ['Puoi ', 'aprire il cantiere dell’appartamento', ' nel browser e scaricare il file, senza account.'],
+      takeaways: ['Una proprietà, Status, distingue esistente, demolito, nuovo e temporaneo.', 'Il file conserva i muri che se ne vanno, quindi puoi misurare la demolizione.', 'Anche i puntelli sono oggetti: arrivano e ripartono.', 'Se mancano i muri demoliti, guarda prima l’esportazione.'],
+      parts: [
+        {
+          h: 'Quattro stati, un file',
+          p: [['Lo standard ha ', 'un breve elenco di valori', ' per ciò che succede a un elemento. Nel nostro appartamento, ogni oggetto che ha un ruolo nei lavori ne porta uno:']],
+          table: {
+            headers: ['Status', 'Che cos’è qui', 'Oggetti'],
+            rows: [
+              ['EXISTING', 'Muri portanti, travi, balconi, porta d’ingresso', '55'],
+              ['DEMOLISH', '7 tramezzi, 2 aperture nel muro portante, 7 porte, 5 finestre, pavimenti, cucina e bagno', '43'],
+              ['NEW', '5 tramezzi, un’apertura murata, una trave in acciaio, 4 porte, 5 finestre, pavimenti, lampade, bagno', '42'],
+              ['TEMPORARY', '6 puntelli in acciaio e 4 tavoloni, mentre si apre il muro portante', '10'],
+            ],
+          },
+          after: 'Nell’immagine il giallo se ne va, il rosso è nuovo, il blu è temporaneo e il grigio resta. Questi colori sono nostri. Le regole delle tavole cambiano da un paese all’altro, i valori nel file no.',
+        },
+        {
+          h: 'A che cosa serve la ristrutturazione',
+          p: ['Prima l’appartamento ha nove locali, e tre sono senza finestra: un’alcova, la sala da pranzo e una camera. Insieme fanno 30 metri quadrati dove la luce del giorno non arriva mai.', 'Dopo ne ha sette. Soggiorno e cucina sono un unico spazio di 32 metri quadrati che arriva ai balconi. Ciò che era buio ora fa parte del soggiorno o di una camera, oppure è una cabina armadio e un passaggio. Si può leggere in una tabella, ma mettersi in mezzo al nuovo soggiorno è più rapido.'],
+        },
+        {
+          h: 'Che cosa si può misurare dal file',
+          p: ['Gli elementi che se ne vanno sono ancora nel file, con le loro quantità. Così le prime domande dell’impresa hanno una risposta:'],
+          table: {
+            headers: ['Domanda', 'Risposta nel file'],
+            rows: [
+              ['Muri da demolire', '76,5 m², 8,4 m³ prima di romperli'],
+              ['Vecchie finiture da rimuovere', '81,7 m²'],
+              ['Muri nuovi', '48,2 m²'],
+              ['Trave sopra la nuova apertura', 'HEB 200, su due dadi di calcestruzzo'],
+              ['Puntelli da noleggiare', '6'],
+            ],
+          },
+          after: 'I puntelli sono la parte che quasi tutte le tavole dimenticano. Un muro portante si apre in un ordine: prima i puntelli, poi la trave, infine il vano. Se sono nel modello, qualcuno ci ha pensato.',
+        },
+        {
+          h: 'Un ascensore dove non c’era',
+          p: [['Il secondo file è una casa dell’Eixample. Accanto a ogni pianerottolo c’era un ripostiglio, uno sopra l’altro. ', 'In questa scena diventano un ascensore', '.'], 'Ciò che si toglie è poco e molto preciso: sette porte, sette pezzi di muro e otto pezzi di solaio, 24,5 metri quadrati in tutto. Ciò che arriva è un vano, sette porte di piano e una cabina che sale di 19,65 metri. I 546 oggetti segnati come esistenti restano dove sono.'],
+        },
+        {
+          h: 'Perché i muri demoliti spariscono',
+          p: [['Una sorpresa frequente: il progetto ha i vecchi muri e l’IFC no. Molti programmi esportano un solo momento del progetto. In Revit scegli ', 'la fase da esportare', ', e se non dici nulla è l’ultima. A quel punto i vecchi muri non ci sono più.'], 'Le strade sono due. Esportare due file, uno per fase, e aprirli insieme. Oppure scrivere lo stato su ogni elemento ed esportare da una vista in cui si vede tutto, se il tuo programma lo permette.'],
+        },
+        {
+          h: 'Controlla il tuo file',
+          p: [['Prima di inviare una ristrutturazione, aprila e guarda queste cinque cose. Se hai due file invece di uno, ', 'confronta le due versioni', '.']],
+          steps: [
+            { title: 'Esiste Status?', body: 'Clicca un muro e guarda in Pset_WallCommon. Se è solo in una proprietà del tuo programma, gli altri non lo troveranno.' },
+            { title: 'C’è qualcosa in DEMOLISH?', body: 'Cerca il valore. Zero risultati in una ristrutturazione significa che i vecchi muri non sono stati esportati.' },
+            { title: 'È tutto NEW?', body: 'Alcune esportazioni segnano come nuovo l’intero edificio. Guarda un muro che sai essere vecchio.' },
+            { title: 'Vecchio e nuovo si sovrappongono?', body: 'Un muro nuovo al posto di uno vecchio è normale. Due nuovi nello stesso punto no.' },
+            { title: 'Ci sono le quantità?', body: 'Senza aree e volumi, le macerie vanno misurate a mano.' },
+          ],
+        },
+      ],
+      shots: [
+        { alt: 'L’appartamento dopo i lavori, visto dall’alto: ampio soggiorno con cementine, due camere e un bagno', caption: 'Trascina il bordo: l’appartamento prima e dopo, dallo stesso punto.', before: { alt: 'L’appartamento prima dei lavori, visto dall’alto, diviso in nove piccoli locali', labels: ['Prima', 'Dopo'] } },
+        { alt: 'Il cantiere visto dall’alto: tramezzi da demolire in giallo, muri nuovi in rosso, puntelli in blu e il resto in grigio', caption: 'Il cantiere. Il giallo se ne va, il rosso è nuovo, il blu è temporaneo, il grigio resta.' },
+        { alt: 'Nuovo soggiorno con travi in legno, cementine, isola cucina e due porte sui balconi', caption: 'Il nuovo soggiorno, verso i balconi.' },
+        { alt: 'Dettaglio del cantiere: puntelli e una trave in blu sotto un muro portante grigio, tra tramezzi gialli e muri nuovi rossi', caption: 'I puntelli blu reggono il muro portante mentre si apre.' },
+        { alt: 'Sezione di una casa dell’Eixample con la scala e un nuovo vano ascensore in rosso, dal piano terra all’ultimo', caption: 'Il nuovo vano, dove c’erano i ripostigli.' },
+      ],
+      honest: { title: 'Un appartamento inventato, non un progetto', text: 'In questo appartamento non vive nessuno: l’abbiamo disegnato dentro il contorno di un edificio della mappa. La trave e i puntelli non sono stati calcolati, e le misure dell’ascensore sono valori dimostrativi, non una regola. Che cosa regge un muro lo decide un ingegnere.' },
+      limitsH: 'Che cosa non fa',
+      limits: ['Non ha date né attività. Ci sono gli stati, non il calendario.', 'Non conta i rifiuti per tipo, né lo spazio che occupano le macerie una volta rotte.', 'Non l’abbiamo verificato con le norme edilizie di Barcellona.'],
+      toolWhy: 'Apri la tua ristrutturazione e cerca DEMOLISH. Gratis, senza caricare nulla.',
+    },
   ],
 }
 

@@ -12,7 +12,7 @@ import { buildModelPost, OSM, type Layout, type LivingWords } from './blog-livin
 // Structure here, words in a table; the translations are in blog-i18n/built-models-<lang>.ts.
 
 const DATE = '2026-12-28'
-export const BUILT_MODEL_SLUGS = ['ifc-bridge-model-example'] as const
+export const BUILT_MODEL_SLUGS = ['ifc-bridge-model-example', 'ifc-renovation-existing-demolished-new'] as const
 export interface BuiltModelsText { lang?: string; category: string; posts: LivingWords[] }
 
 const DOCS = 'https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/'
@@ -34,6 +34,24 @@ const LAYOUT: readonly Layout[] = [
       OSM,
     ],
     related: ['ifc-4-3-infrastructure-explained', 'ifc-road-tunnel-model-3d-map', 'shanghai-pedestrian-bridges'],
+  },
+  {
+    hero: 'flat-renovation', scene: 'barcelona-flat-renovation-works', minutes: 7,
+    credit: 'IFC Viewer Online · © OpenStreetMap contributors (ODbL)',
+    parts: [
+      { shots: [1], links: [{ cite: 'status' }] },
+      { shots: [2] },
+      { shots: [3] },
+      { shots: [4], links: [{ href: '/?scene=/scenes/barcelona-house-new-lift-works.scene.json&validate=0' }] },
+      { links: [{ cite: 'phase' }] },
+      { links: [{ to: 'compare-ifc-versions-what-changed' }] },
+    ],
+    refs: [
+      { id: 'status', title: 'PEnum_ElementStatus', source: 'buildingSMART, IFC 4.3', url: `${DOCS}PEnum_ElementStatus.htm` },
+      { id: 'phase', title: 'IFC Export Setup Options', source: 'Autodesk, Revit 2024 help', url: 'https://help.autodesk.com/cloudhelp/2024/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm' },
+      OSM,
+    ],
+    related: ['compare-ifc-versions-what-changed', 'ifc-housing-stairs-common-areas', 'ifc-bridge-model-example'],
   },
 ]
 
@@ -148,6 +166,110 @@ const EN: BuiltModelsText = {
         'The depth of the railway and the canal is not in the map, so the model cannot check the distance to them.',
       ],
       toolWhy: 'Open your own bridge, in IFC 4.3 or older. Free, with nothing uploaded.',
+    },
+    {
+      title: 'Renovation in IFC: Existing, Demolished and New in 3D',
+      seoTitle: 'IFC Renovation: Existing, Demolished, New',
+      seoDescription: 'One IFC file with what stays, what goes and what is new. See the renovation of a flat in Barcelona in 3D, in its own building, and download the file.',
+      excerpt: 'A flat in the old town of Barcelona, before, during and after its renovation, in a single IFC file. And a house where the box rooms become a lift.',
+      heroAlt: 'Flat in the old town of Barcelona seen from above after its renovation, with patterned tile floors, its upper storeys lifted away and its neighbours around it',
+      keywords: ['ifc renovation', 'ifc demolition', 'revit phases demolition', 'demolition plan', 'bim renovation', 'ifc status existing new demolish', 'Pset_WallCommon Status', 'elevator in existing building', 'ifc sample renovation'],
+      faqs: [
+        { q: 'How does IFC mark a wall that will be demolished?', a: 'With the property Status, in the common property set of the element: Pset_WallCommon for walls. The value is DEMOLISH. The others are EXISTING, NEW, TEMPORARY, OTHER, NOTKNOWN and UNSET.' },
+        { q: 'Can one IFC file hold the state before and after?', a: 'Yes. Everything is in the file, each element with its status, and the viewer shows or hides what belongs to each moment.' },
+        { q: 'Which colours should I use for demolished and new?', a: 'It depends on the country. Yellow for what goes and red for what is new is common in Italy, Germany and Austria. Check the rule where you will submit the plan.' },
+        { q: 'Do rooms have a status too?', a: 'Not in the standard set. We drew the old rooms and the new ones as separate spaces, and marked them in a property set of our own.' },
+      ],
+      refNotes: ['The values an element can have, from the standard: demolish, existing, new, temporary and others.', 'Revit exports one phase of the project, by default the last one.', 'Streets and buildings around the flat and the house, by its contributors (ODbL).'],
+      intro: [
+        'An IFC file can say of every wall whether it stays, goes or is new. The property is called Status, and its values are EXISTING, DEMOLISH and NEW.',
+        'Here is a flat in the old town of Barcelona with all of it in one file, inside its own building, with the floors above lifted away. The flat is invented. The street and the neighbours come from the map.',
+      ],
+      open: ['You can ', 'open the works in the flat', ' in your browser and download the file, with no account.'],
+      takeaways: [
+        'One property, Status, tells existing, demolished, new and temporary apart.',
+        'The file keeps the walls that go, so you can measure what will be taken down.',
+        'Temporary props are objects too: they arrive and leave.',
+        'If your demolished walls are missing, look at the export first.',
+      ],
+      parts: [
+        {
+          h: 'Four states, one file',
+          p: [['The standard has ', 'a short list of values', ' for what happens to an element. In our flat, every object with a job in the works has one:']],
+          table: {
+            headers: ['Status', 'What it is here', 'Objects'],
+            rows: [
+              ['EXISTING', 'Bearing walls, beams, balconies, the front door', '55'],
+              ['DEMOLISH', '7 partitions, 2 openings in the bearing wall, 7 doors, 5 windows, floors, kitchen and bath', '43'],
+              ['NEW', '5 partitions, a bricked-up opening, a steel beam, 4 doors, 5 windows, floors, lamps, bathroom', '42'],
+              ['TEMPORARY', '6 steel props and 4 planks, while the bearing wall is cut', '10'],
+            ],
+          },
+          after: 'In the picture, yellow goes, red is new, blue is temporary and grey stays. Those colours are ours. The rules for plans change from country to country, but the values in the file do not.',
+        },
+        {
+          h: 'What the renovation is for',
+          p: [
+            'Before, the flat has nine rooms, and three of them have no window: an alcove, the dining room and a bedroom. Together they are 30 square metres where nobody sees the day.',
+            'After, it has seven. Living room and kitchen are one space of 32 square metres that reaches the balconies. What was dark is now part of the living room or of a bedroom, or else a dressing room and a passage. You can read that in a table, but standing in the new living room is quicker.',
+          ],
+        },
+        {
+          h: 'What the file lets you measure',
+          p: ['The elements that go are still in the file, with their quantities. So the first questions of a builder have an answer:'],
+          table: {
+            headers: ['Question', 'Answer in the file'],
+            rows: [
+              ['Walls to take down', '76.5 m², 8.4 m³ before they are broken up'],
+              ['Old finishes to remove', '81.7 m²'],
+              ['New walls', '48.2 m²'],
+              ['Beam over the new opening', 'HEB 200, on two concrete padstones'],
+              ['Props to hire', '6'],
+            ],
+          },
+          after: 'The props are the part most drawings forget. A bearing wall is opened in an order: props first, then the beam, then the hole. If they are in the model, somebody has thought about it.',
+        },
+        {
+          h: 'A lift where there was none',
+          p: [
+            ['The second file is a house in the Eixample. Beside each landing there was a box room, one above another. ', 'In this scene they become a lift', '.'],
+            'What goes is little and very exact: seven doors, seven pieces of wall, and eight pieces of slab, 24.5 square metres in all. What comes is a shaft, seven landing doors and a cabin that climbs 19.65 metres. The 546 objects marked as existing stay where they are.',
+          ],
+        },
+        {
+          h: 'Why your demolished walls disappear',
+          p: [
+            ['A common surprise: the design has the old walls, and the IFC does not. Many programs export one moment of the project. In Revit you choose ', 'the phase to export', ', and by default it is the last one. By then, the old walls are gone.'],
+            'Two ways out. Export two files, one for each phase, and open them together. Or write the status on each element and export from a view where everything is visible, if your program allows it.',
+          ],
+        },
+        {
+          h: 'Check your own file',
+          p: [['Before you send a renovation, open it and look at these five things. If you have two files instead of one, ', 'compare the two versions', '.']],
+          steps: [
+            { title: 'Does Status exist?', body: 'Click a wall and look in Pset_WallCommon. If it is only in a property of your program, other people will not find it.' },
+            { title: 'Is anything DEMOLISH?', body: 'Search for the value. Zero results in a renovation means that the old walls were not exported.' },
+            { title: 'Is everything NEW?', body: 'Some exports mark the whole building as new. Look at a wall you know is old.' },
+            { title: 'Do old and new overlap?', body: 'A new wall in the place of an old one is normal. Two new ones in the same place are not.' },
+            { title: 'Are the quantities there?', body: 'Without areas and volumes, the rubble has to be measured by hand.' },
+          ],
+        },
+      ],
+      shots: [
+        { alt: 'The flat after its renovation, seen from above: large living room with patterned tiles, two bedrooms and a bathroom', caption: 'Drag the edge: the flat before and after, from the same place.', before: { alt: 'The flat before the renovation, seen from above, divided into nine small rooms', labels: ['Before', 'After'] } },
+        { alt: 'The works in the flat, seen from above: partitions to demolish in yellow, new walls in red, props in blue and the rest in grey', caption: 'The works. Yellow goes, red is new, blue is temporary, grey stays.' },
+        { alt: 'New living room of the flat with wooden beams, patterned tile floor, kitchen island and two balcony doors', caption: 'The new living room, towards the balconies.' },
+        { alt: 'Close view of the works: blue props and a beam under a grey bearing wall, between yellow partitions and new red walls', caption: 'Blue props hold the bearing wall while it is opened.' },
+        { alt: 'Section through an Eixample house with its stair and a new lift shaft in red from the ground floor to the top', caption: 'The new shaft, where the box rooms were.' },
+      ],
+      honest: { title: 'An invented flat, not a project', text: 'Nobody lives in this flat: we drew it inside the outline of a building on the map. The beams and props were not calculated, and the size of the lift is a demo value, not a rule. An engineer has to decide what holds a wall.' },
+      limitsH: 'What it does not do',
+      limits: [
+        'It has no dates or tasks. The states are there, the calendar is not.',
+        'It does not count waste by type, or the space rubble takes once it is broken.',
+        'We did not check it against the building rules of Barcelona.',
+      ],
+      toolWhy: 'Open your own renovation and search for DEMOLISH. Free, with nothing uploaded.',
     },
   ],
 }

@@ -114,6 +114,89 @@ const PT: BuiltModelsText = {
       ],
       toolWhy: 'Abra a sua própria ponte, em IFC 4.3 ou anterior. Grátis e sem enviar nada.',
     },
+    {
+      title: 'Reforma em IFC: existente, demolido e novo em 3D',
+      seoTitle: 'Planta de demolição e construção em IFC',
+      seoDescription: 'Um só arquivo IFC com o que fica, o que sai e o que é novo. Veja em 3D a reforma de um apartamento em Barcelona, dentro do seu prédio, e baixe o arquivo.',
+      excerpt: 'Um apartamento no centro antigo de Barcelona antes, durante e depois da reforma, em um só arquivo IFC. E um prédio onde os depósitos viram elevador.',
+      heroAlt: 'Apartamento no centro antigo de Barcelona visto de cima depois da reforma, com ladrilhos hidráulicos, andares superiores retirados e prédios vizinhos em volta',
+      keywords: ['planta de demolição', 'demolir e construir', 'reforma ifc', 'reforma de apartamento 3d', 'bim reforma', 'fases revit demolição', 'elevador em prédio existente', 'ifc existente novo demolir'],
+      faqs: [
+        { q: 'Como o IFC marca uma parede que será demolida?', a: 'Com a propriedade Status, no conjunto comum do elemento: Pset_WallCommon nas paredes. O valor é DEMOLISH. Os outros são EXISTING, NEW, TEMPORARY, OTHER, NOTKNOWN e UNSET.' },
+        { q: 'Um só arquivo IFC pode ter o antes e o depois?', a: 'Sim. Tudo está no arquivo, cada elemento com o seu estado, e o visualizador mostra ou esconde o que pertence a cada momento.' },
+        { q: 'Que cores uso para demolir e construir?', a: 'Depende do país. Amarelo para o que sai e vermelho para o que é novo é comum na Itália, na Alemanha e na Áustria. Consulte a regra do lugar onde vai apresentar a planta.' },
+        { q: 'Os cômodos também têm estado?', a: 'Não no conjunto padrão. Desenhamos os cômodos antigos e os novos como espaços separados e os marcamos em um conjunto de propriedades nosso.' },
+      ],
+      refNotes: ['Os valores que um elemento pode ter segundo o padrão: demolir, existente, novo, temporário e outros.', 'O Revit exporta uma fase do projeto, a última se nada for indicado.', 'Ruas e prédios em volta do apartamento e do prédio, dos seus colaboradores (ODbL).'],
+      intro: ['Um arquivo IFC pode dizer de cada parede se ela fica, sai ou é nova. A propriedade se chama Status e os seus valores são EXISTING, DEMOLISH e NEW.', 'Aqui está um apartamento no centro antigo de Barcelona com tudo isso em um só arquivo, dentro do seu prédio e com os andares de cima retirados. O apartamento é inventado. A rua e os vizinhos vêm do mapa.'],
+      open: ['Você pode ', 'abrir a obra do apartamento', ' no navegador e baixar o arquivo, sem conta.'],
+      takeaways: ['Uma propriedade, Status, separa o existente, o demolido, o novo e o temporário.', 'O arquivo guarda as paredes que saem, então dá para medir a demolição.', 'As escoras também são objetos: chegam e vão embora.', 'Se faltam as paredes demolidas, olhe primeiro a exportação.'],
+      parts: [
+        {
+          h: 'Quatro estados, um arquivo',
+          p: [['O padrão tem ', 'uma lista curta de valores', ' para o que acontece com um elemento. No nosso apartamento, todo objeto com um papel na obra leva um:']],
+          table: {
+            headers: ['Status', 'O que é aqui', 'Objetos'],
+            rows: [
+              ['EXISTING', 'Paredes estruturais, vigas, sacadas, porta de entrada', '55'],
+              ['DEMOLISH', '7 divisórias, 2 aberturas na parede estrutural, 7 portas, 5 janelas, pisos, cozinha e banheiro', '43'],
+              ['NEW', '5 divisórias, uma abertura fechada, uma viga de aço, 4 portas, 5 janelas, pisos, luminárias, banheiro', '42'],
+              ['TEMPORARY', '6 escoras de aço e 4 pranchas, enquanto se abre a parede estrutural', '10'],
+            ],
+          },
+          after: 'Na imagem, o amarelo sai, o vermelho é novo, o azul é temporário e o cinza fica. Essas cores são nossas. As regras das plantas mudam de um país para outro; os valores do arquivo, não.',
+        },
+        {
+          h: 'Para que serve a reforma',
+          p: ['Antes, o apartamento tem nove cômodos, e três não têm janela: uma alcova, a sala de jantar e um quarto. Juntos somam 30 metros quadrados onde a luz do dia nunca entra.', 'Depois tem sete. Sala e cozinha são um só espaço de 32 metros quadrados que chega às sacadas. O que era escuro agora faz parte da sala ou de um quarto, ou virou closet e passagem. Dá para ler isso em uma tabela, mas ficar no meio da sala nova é mais rápido.'],
+        },
+        {
+          h: 'O que o arquivo permite medir',
+          p: ['Os elementos que saem continuam no arquivo, com as suas quantidades. Assim, as primeiras perguntas de quem faz a obra têm resposta:'],
+          table: {
+            headers: ['Pergunta', 'Resposta no arquivo'],
+            rows: [
+              ['Paredes a demolir', '76,5 m², 8,4 m³ antes de quebrar'],
+              ['Revestimentos antigos a retirar', '81,7 m²'],
+              ['Paredes novas', '48,2 m²'],
+              ['Viga sobre a nova abertura', 'HEB 200, sobre dois apoios de concreto'],
+              ['Escoras a alugar', '6'],
+            ],
+          },
+          after: 'As escoras são a parte que quase toda planta esquece. Uma parede estrutural se abre em uma ordem: primeiro as escoras, depois a viga e por fim o vão. Se elas estão no modelo, alguém pensou nisso.',
+        },
+        {
+          h: 'Um elevador onde não havia',
+          p: [['O segundo arquivo é um prédio do Eixample. Ao lado de cada patamar havia um depósito, um em cima do outro. ', 'Nesta cena eles viram um elevador', '.'], 'O que sai é pouco e muito exato: sete portas, sete pedaços de parede e oito pedaços de laje, 24,5 metros quadrados no total. O que chega é uma caixa de elevador, sete portas de andar e uma cabine que sobe 19,65 metros. Os 546 objetos marcados como existentes ficam onde estão.'],
+        },
+        {
+          h: 'Por que as suas paredes demolidas somem',
+          p: [['Uma surpresa comum: o projeto tem as paredes antigas e o IFC não. Muitos programas exportam um só momento do projeto. No Revit você escolhe ', 'a fase a exportar', ', e se não disser nada é a última. A essa altura, as paredes antigas já não estão lá.'], 'Há duas saídas. Exportar dois arquivos, um por fase, e abri-los juntos. Ou escrever o estado em cada elemento e exportar de uma vista onde tudo aparece, se o seu programa permitir.'],
+        },
+        {
+          h: 'Confira o seu próprio arquivo',
+          p: [['Antes de enviar uma reforma, abra o arquivo e olhe estas cinco coisas. Se você tem dois arquivos em vez de um, ', 'compare as duas versões', '.']],
+          steps: [
+            { title: 'Existe Status?', body: 'Clique em uma parede e olhe em Pset_WallCommon. Se estiver só em uma propriedade do seu programa, os outros não vão encontrar.' },
+            { title: 'Há algo em DEMOLISH?', body: 'Procure o valor. Zero resultados em uma reforma quer dizer que as paredes antigas não foram exportadas.' },
+            { title: 'Tudo é NEW?', body: 'Algumas exportações marcam o prédio inteiro como novo. Olhe uma parede que você sabe que é antiga.' },
+            { title: 'O antigo e o novo se sobrepõem?', body: 'Uma parede nova no lugar de uma antiga é normal. Duas novas no mesmo lugar, não.' },
+            { title: 'As quantidades estão lá?', body: 'Sem áreas e volumes, o entulho precisa ser medido à mão.' },
+          ],
+        },
+      ],
+      shots: [
+        { alt: 'O apartamento depois da reforma, visto de cima: sala grande com ladrilhos hidráulicos, dois quartos e um banheiro', caption: 'Arraste a borda: o apartamento antes e depois, do mesmo lugar.', before: { alt: 'O apartamento antes da reforma, visto de cima, dividido em nove cômodos pequenos', labels: ['Antes', 'Depois'] } },
+        { alt: 'A obra vista de cima: divisórias a demolir em amarelo, paredes novas em vermelho, escoras em azul e o resto em cinza', caption: 'A obra. O amarelo sai, o vermelho é novo, o azul é temporário e o cinza fica.' },
+        { alt: 'Sala nova com vigas de madeira, ladrilhos hidráulicos, ilha de cozinha e duas portas para as sacadas', caption: 'A sala nova, em direção às sacadas.' },
+        { alt: 'Detalhe da obra: escoras e uma viga em azul sob uma parede estrutural cinza, entre divisórias amarelas e paredes novas vermelhas', caption: 'As escoras azuis seguram a parede estrutural enquanto ela é aberta.' },
+        { alt: 'Corte de um prédio do Eixample com a escada e uma nova caixa de elevador em vermelho, do térreo ao último andar', caption: 'A nova caixa do elevador, onde ficavam os depósitos.' },
+      ],
+      honest: { title: 'Um apartamento inventado, não um projeto', text: 'Ninguém mora neste apartamento: nós o desenhamos dentro do contorno de um prédio do mapa. A viga e as escoras não foram calculadas, e as medidas do elevador são valores de demonstração, não uma norma. Quem decide o que segura uma parede é um engenheiro.' },
+      limitsH: 'O que ele não faz',
+      limits: ['Não tem datas nem tarefas. Os estados estão lá, o calendário não.', 'Não conta os resíduos por tipo, nem o espaço que o entulho ocupa depois de quebrado.', 'Não o conferimos com as normas de construção de Barcelona.'],
+      toolWhy: 'Abra a sua própria reforma e procure DEMOLISH. Grátis, sem enviar nada.',
+    },
   ],
 }
 
