@@ -244,7 +244,7 @@ async function main() {
 
   const browser = CDP ? await chromium.connectOverCDP(CDP) : await chromium.launch({
     executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'],
+    headless: true, args: [...(process.platform === 'linux' ? ['--use-angle=vulkan', '--enable-features=Vulkan', '--disable-vulkan-surface'] : ['--use-angle=d3d11']), '--enable-gpu', '--ignore-gpu-blocklist'],
   })
   const ctx = CDP ? browser.contexts()[0] : await browser.newContext()
   const page = await ctx.newPage()
