@@ -23,7 +23,7 @@ def bind(id_, t, way, query, rules, n=None): return {'id': id_, **named(t, n), '
 B = [bind('still-train', ASIDE, WAY['2'], 'Train at platform 2', [{'id': 'aside', **named(MAP), 'match': 'all', 'filters': [], 'effect': {'color': None, 'opacity': 1, 'hide': True}}])]
 B[0]['staleAfterS'] = 0
 for n, w in WAY.items():
-    rules = [rule('standing', STANDS, '#3fa866', 'standing'), rule('coming', COMES, '#e9a23b', 'coming')]
+    rules = [rule('standing', STANDS, '#3fa866', 'standing'), rule('coming', COMES, '#ff5a00', 'coming')]
     B += [bind(f'edge-{n}', EDGE, w, f'Platform {n}, tactile paving', rules, n), bind(f'display-{n}', SHOW, w, f'Departure display, platform {n}', rules, n)]
 
 # The cut from close by: both levels of the station under the street, and the towers above.
@@ -55,16 +55,16 @@ STEPS = [
         'Toei เผยแพร่ว่ารถไฟแต่ละขบวนอยู่สถานีใดหรืออยู่ระหว่างสองสถานีใด แผนที่ขยับรถไฟในช่วงนั้น ข้อความด้านบนบอกเสมอว่าเป็นสดหรือบันทึก')),
     ('display-2', [-30, -12.4, -7.2], [20, -13.6, -1.8],
      tr('The station answers', 'La estación responde', 'L’estació respon', 'La station répond', 'Der Bahnhof antwortet', 'La stazione risponde', 'A estação responde', '駅が応える', '车站作出回应', 'สถานีตอบสนอง'),
-     tr('Paving and displays are objects of the IFC. They turn amber when a train is on its way to that platform and green while it stands there.',
-        'El pavimento y las pantallas son objetos del IFC. Se ponen ámbar cuando viene un tren a ese andén y verdes mientras está parado.',
-        'El paviment i les pantalles són objectes de l’IFC. Es posen ambre quan ve un tren a aquella andana i verds mentre hi és aturat.',
+     tr('Paving and displays are objects of the IFC. They turn orange when a train is on its way to that platform and green while it stands there.',
+        'El pavimento y las pantallas son objetos del IFC. Se ponen naranjas cuando viene un tren a ese andén y verdes mientras está parado.',
+        'El paviment i les pantalles són objectes de l’IFC. Es posen taronges quan ve un tren a aquella andana i verds mentre hi és aturat.',
         'Le dallage et les écrans sont des objets de l’IFC. Ils passent à l’orange quand un train arrive à ce quai et au vert tant qu’il y est arrêté.',
-        'Leitstreifen und Anzeigen sind Objekte der IFC. Sie werden gelb, wenn ein Zug zu diesem Gleis kommt, und grün, solange er steht.',
-        'Pavimento e schermi sono oggetti dell’IFC. Diventano ambra quando un treno arriva a quel binario e verdi mentre è fermo.',
-        'O piso e os painéis são objetos do IFC. Ficam âmbar quando um trem vem para aquela plataforma e verdes enquanto está parado.',
-        '点字ブロックと案内表示はIFCのオブジェクトです。列車が近づくと琥珀色、停車中は緑色になります。',
-        '盲道和显示屏都是 IFC 对象。列车驶来时变琥珀色，停靠时变绿色。',
-        'ทางเดินสัมผัสและจอเป็นวัตถุใน IFC เปลี่ยนเป็นสีอำพันเมื่อรถไฟกำลังมา และเป็นสีเขียวขณะจอด')),
+        'Leitstreifen und Anzeigen sind Objekte der IFC. Sie werden orange, wenn ein Zug zu diesem Gleis kommt, und grün, solange er steht.',
+        'Pavimento e schermi sono oggetti dell’IFC. Diventano arancioni quando un treno arriva a quel binario e verdi mentre è fermo.',
+        'O piso e os painéis são objetos do IFC. Ficam laranja quando um trem vem para aquela plataforma e verdes enquanto está parado.',
+        '点字ブロックと案内表示はIFCのオブジェクトです。列車が近づくとオレンジ色、停車中は緑色になります。',
+        '盲道和显示屏都是 IFC 对象。列车驶来时变橙色，停靠时变绿色。',
+        'ทางเดินสัมผัสและจอเป็นวัตถุใน IFC เปลี่ยนเป็นสีส้มเมื่อรถไฟกำลังมา และเป็นสีเขียวขณะจอด')),
 ]
 d = json.load(open(F, encoding='utf-8'))
 twin = {'sources': [

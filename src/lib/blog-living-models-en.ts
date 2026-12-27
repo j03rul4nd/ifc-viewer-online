@@ -265,7 +265,7 @@ const EN: LivingModelsText = {
           h: 'The station answers',
           p: ['A train that passes is nice to watch. It becomes useful when the building knows about it. So we joined the tactile paving and the departure displays of each platform to the track beside it.'],
           list: [
-            'Amber: a train is on its way to this platform.',
+            'Orange: a train is on its way to this platform.',
             'Green: a train is standing here.',
             'No colour: the track is free.',
           ],
@@ -289,7 +289,7 @@ const EN: LivingModelsText = {
       shots: [
         { alt: 'Shinjuku from the air, with the ground open over an IFC station and the towers around it', caption: 'The station under its street. Place and outlines from the map; rooms and depths are typical values.' },
         { alt: 'Platform of the IFC station with a subway train standing beside it', caption: 'At the platform. The train follows a real one; the station is our model.' },
-        { alt: 'Tactile paving and departure displays of the IFC platform coloured amber as a train approaches', caption: 'Amber: a train is on its way to this platform.' },
+        { alt: 'Tactile paving and departure displays of the IFC platform coloured orange as a train approaches', caption: 'Orange: a train is on its way to this platform.' },
         { alt: 'The same platform with paving and displays in green and a train standing at it', caption: 'Green: the train is here.' },
         { alt: 'The same station during the recorded morning, with the label that says so', caption: 'The recorded morning of 28 December 2026, with its label.' },
       ],

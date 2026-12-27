@@ -177,7 +177,7 @@ const ES: LivingModelsText = {
           h: 'La estación responde',
           p: ['Ver pasar un tren es agradable. Empieza a ser útil cuando el edificio se entera. Por eso unimos el pavimento táctil y las pantallas de salidas de cada andén a la vía de al lado.'],
           list: [
-            'Ámbar: viene un tren a este andén.',
+            'Naranja: viene un tren a este andén.',
             'Verde: hay un tren parado aquí.',
             'Sin color: la vía está libre.',
           ],
@@ -201,7 +201,7 @@ const ES: LivingModelsText = {
       shots: [
         { alt: 'Shinjuku desde el aire, con el suelo abierto sobre una estación IFC y las torres alrededor', caption: 'La estación bajo su calle. El lugar y los contornos salen del mapa; las salas y las profundidades son valores habituales.' },
         { alt: 'Andén de la estación IFC con un tren de metro parado al lado', caption: 'En el andén. El tren sigue a uno real; la estación es nuestro modelo.' },
-        { alt: 'Pavimento táctil y pantallas de salidas del andén IFC en ámbar mientras se acerca un tren', caption: 'Ámbar: viene un tren a este andén.' },
+        { alt: 'Pavimento táctil y pantallas de salidas del andén IFC en naranja mientras se acerca un tren', caption: 'Naranja: viene un tren a este andén.' },
         { alt: 'El mismo andén con el pavimento y las pantallas en verde y un tren parado', caption: 'Verde: el tren está aquí.' },
         { alt: 'La misma estación durante la mañana grabada, con el rótulo que lo dice', caption: 'La mañana grabada del 28 de diciembre de 2026, con su rótulo.' },
       ],

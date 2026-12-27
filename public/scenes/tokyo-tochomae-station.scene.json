@@ -197,7 +197,7 @@
        }
       ],
       "effect": {
-       "color": "#e9a23b",
+       "color": "#ff5a00",
        "opacity": 1,
        "hide": false
       }
@@ -290,7 +290,7 @@
        }
       ],
       "effect": {
-       "color": "#e9a23b",
+       "color": "#ff5a00",
        "opacity": 1,
        "hide": false
       }
@@ -383,7 +383,7 @@
        }
       ],
       "effect": {
-       "color": "#e9a23b",
+       "color": "#ff5a00",
        "opacity": 1,
        "hide": false
       }
@@ -476,7 +476,7 @@
        }
       ],
       "effect": {
-       "color": "#e9a23b",
+       "color": "#ff5a00",
        "opacity": 1,
        "hide": false
       }
@@ -569,7 +569,7 @@
        }
       ],
       "effect": {
-       "color": "#e9a23b",
+       "color": "#ff5a00",
        "opacity": 1,
        "hide": false
       }
@@ -662,7 +662,7 @@
        }
       ],
       "effect": {
-       "color": "#e9a23b",
+       "color": "#ff5a00",
        "opacity": 1,
        "hide": false
       }
@@ -755,7 +755,7 @@
        }
       ],
       "effect": {
-       "color": "#e9a23b",
+       "color": "#ff5a00",
        "opacity": 1,
        "hide": false
       }
@@ -848,7 +848,7 @@
        }
       ],
       "effect": {
-       "color": "#e9a23b",
+       "color": "#ff5a00",
        "opacity": 1,
        "hide": false
       }
@@ -996,16 +996,16 @@
      "th": "สถานีตอบสนอง"
     },
     "text": {
-     "en": "Paving and displays are objects of the IFC. They turn amber when a train is on its way to that platform and green while it stands there.",
-     "es": "El pavimento y las pantallas son objetos del IFC. Se ponen ámbar cuando viene un tren a ese andén y verdes mientras está parado.",
-     "ca": "El paviment i les pantalles són objectes de l’IFC. Es posen ambre quan ve un tren a aquella andana i verds mentre hi és aturat.",
+     "en": "Paving and displays are objects of the IFC. They turn orange when a train is on its way to that platform and green while it stands there.",
+     "es": "El pavimento y las pantallas son objetos del IFC. Se ponen naranjas cuando viene un tren a ese andén y verdes mientras está parado.",
+     "ca": "El paviment i les pantalles són objectes de l’IFC. Es posen taronges quan ve un tren a aquella andana i verds mentre hi és aturat.",
      "fr": "Le dallage et les écrans sont des objets de l’IFC. Ils passent à l’orange quand un train arrive à ce quai et au vert tant qu’il y est arrêté.",
-     "de": "Leitstreifen und Anzeigen sind Objekte der IFC. Sie werden gelb, wenn ein Zug zu diesem Gleis kommt, und grün, solange er steht.",
-     "it": "Pavimento e schermi sono oggetti dell’IFC. Diventano ambra quando un treno arriva a quel binario e verdi mentre è fermo.",
-     "pt": "O piso e os painéis são objetos do IFC. Ficam âmbar quando um trem vem para aquela plataforma e verdes enquanto está parado.",
-     "ja": "点字ブロックと案内表示はIFCのオブジェクトです。列車が近づくと琥珀色、停車中は緑色になります。",
-     "zh": "盲道和显示屏都是 IFC 对象。列车驶来时变琥珀色，停靠时变绿色。",
-     "th": "ทางเดินสัมผัสและจอเป็นวัตถุใน IFC เปลี่ยนเป็นสีอำพันเมื่อรถไฟกำลังมา และเป็นสีเขียวขณะจอด"
+     "de": "Leitstreifen und Anzeigen sind Objekte der IFC. Sie werden orange, wenn ein Zug zu diesem Gleis kommt, und grün, solange er steht.",
+     "it": "Pavimento e schermi sono oggetti dell’IFC. Diventano arancioni quando un treno arriva a quel binario e verdi mentre è fermo.",
+     "pt": "O piso e os painéis são objetos do IFC. Ficam laranja quando um trem vem para aquela plataforma e verdes enquanto está parado.",
+     "ja": "点字ブロックと案内表示はIFCのオブジェクトです。列車が近づくとオレンジ色、停車中は緑色になります。",
+     "zh": "盲道和显示屏都是 IFC 对象。列车驶来时变橙色，停靠时变绿色。",
+     "th": "ทางเดินสัมผัสและจอเป็นวัตถุใน IFC เปลี่ยนเป็นสีส้มเมื่อรถไฟกำลังมา และเป็นสีเขียวขณะจอด"
     },
     "camera": {
      "position": [

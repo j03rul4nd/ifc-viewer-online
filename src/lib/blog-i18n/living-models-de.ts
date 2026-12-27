@@ -177,7 +177,7 @@ const DE: LivingModelsText = {
           h: 'Der Bahnhof antwortet',
           p: ['Einem Zug zuzusehen ist nett. Nützlich wird es, wenn das Gebäude davon weiß. Deshalb haben wir Leitstreifen und Abfahrtsanzeigen jedes Bahnsteigs mit dem Gleis daneben verbunden.'],
           list: [
-            'Gelb: Ein Zug kommt zu diesem Bahnsteig.',
+            'Orange: Ein Zug kommt zu diesem Bahnsteig.',
             'Grün: Ein Zug steht hier.',
             'Ohne Farbe: Das Gleis ist frei.',
           ],
@@ -201,7 +201,7 @@ const DE: LivingModelsText = {
       shots: [
         { alt: 'Shinjuku aus der Luft, der Boden über einem IFC-Bahnhof geöffnet, Hochhäuser ringsum', caption: 'Der Bahnhof unter seiner Straße. Ort und Umrisse aus der Karte; Räume und Tiefen sind übliche Werte.' },
         { alt: 'Bahnsteig des IFC-Bahnhofs mit einer haltenden U-Bahn', caption: 'Am Bahnsteig. Der Zug folgt einem echten; der Bahnhof ist unser Modell.' },
-        { alt: 'Leitstreifen und Abfahrtsanzeigen des IFC-Bahnsteigs in Gelb, während ein Zug naht', caption: 'Gelb: Ein Zug kommt zu diesem Bahnsteig.' },
+        { alt: 'Leitstreifen und Abfahrtsanzeigen des IFC-Bahnsteigs in Orange, während ein Zug naht', caption: 'Orange: Ein Zug kommt zu diesem Bahnsteig.' },
         { alt: 'Derselbe Bahnsteig mit Leitstreifen und Anzeigen in Grün und einem stehenden Zug', caption: 'Grün: Der Zug ist da.' },
         { alt: 'Derselbe Bahnhof während des aufgezeichneten Morgens, mit der Anzeige, die das sagt', caption: 'Der aufgezeichnete Morgen des 28. Dezember 2026, mit seiner Anzeige.' },
       ],

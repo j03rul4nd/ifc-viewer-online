@@ -177,7 +177,7 @@ const CA: LivingModelsText = {
           h: 'L’estació respon',
           p: ['Veure passar un tren és agradable. Comença a ser útil quan l’edifici se n’assabenta. Per això vam unir el paviment tàctil i les pantalles de sortides de cada andana amb la via del costat.'],
           list: [
-            'Ambre: ve un tren a aquesta andana.',
+            'Taronja: ve un tren a aquesta andana.',
             'Verd: hi ha un tren aturat aquí.',
             'Sense color: la via és lliure.',
           ],
@@ -201,7 +201,7 @@ const CA: LivingModelsText = {
       shots: [
         { alt: 'Shinjuku des de l’aire, amb el terra obert sobre una estació IFC i les torres al voltant', caption: 'L’estació sota el seu carrer. El lloc i els contorns surten del mapa; les sales i les fondàries són valors habituals.' },
         { alt: 'Andana de l’estació IFC amb un tren de metro aturat al costat', caption: 'A l’andana. El tren segueix un de real; l’estació és el nostre model.' },
-        { alt: 'Paviment tàctil i pantalles de sortides de l’andana IFC en ambre mentre s’acosta un tren', caption: 'Ambre: ve un tren a aquesta andana.' },
+        { alt: 'Paviment tàctil i pantalles de sortides de l’andana IFC en taronja mentre s’acosta un tren', caption: 'Taronja: ve un tren a aquesta andana.' },
         { alt: 'La mateixa andana amb el paviment i les pantalles en verd i un tren aturat', caption: 'Verd: el tren és aquí.' },
         { alt: 'La mateixa estació durant el matí gravat, amb el rètol que ho diu', caption: 'El matí gravat del 28 de desembre de 2026, amb el seu rètol.' },
       ],

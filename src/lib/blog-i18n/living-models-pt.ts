@@ -177,7 +177,7 @@ const PT: LivingModelsText = {
           h: 'A estação responde',
           p: ['Ver um trem passar é agradável. Torna-se útil quando o edifício sabe disso. Por isso ligamos o piso tátil e os painéis de partidas de cada plataforma ao trilho ao lado.'],
           list: [
-            'Âmbar: um trem está vindo para esta plataforma.',
+            'Laranja: um trem está vindo para esta plataforma.',
             'Verde: há um trem parado aqui.',
             'Sem cor: o trilho está livre.',
           ],
@@ -201,7 +201,7 @@ const PT: LivingModelsText = {
       shots: [
         { alt: 'Shinjuku visto do alto, com o chão aberto sobre uma estação IFC e as torres em volta', caption: 'A estação sob a sua rua. Lugar e contornos do mapa; salas e profundidades são valores típicos.' },
         { alt: 'Plataforma da estação IFC com um trem do metrô parado ao lado', caption: 'Na plataforma. O trem segue um real; a estação é o nosso modelo.' },
-        { alt: 'Piso tátil e painéis de partidas da plataforma IFC em âmbar enquanto um trem se aproxima', caption: 'Âmbar: um trem está vindo para esta plataforma.' },
+        { alt: 'Piso tátil e painéis de partidas da plataforma IFC em laranja enquanto um trem se aproxima', caption: 'Laranja: um trem está vindo para esta plataforma.' },
         { alt: 'A mesma plataforma com piso e painéis em verde e um trem parado', caption: 'Verde: o trem está aqui.' },
         { alt: 'A mesma estação durante a manhã gravada, com o rótulo que diz isso', caption: 'A manhã gravada de 28 de dezembro de 2026, com o seu rótulo.' },
       ],

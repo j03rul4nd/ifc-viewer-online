@@ -177,7 +177,7 @@ const IT: LivingModelsText = {
           h: 'La stazione risponde',
           p: ['Vedere passare un treno è piacevole. Diventa utile quando l’edificio lo sa. Perciò abbiamo unito il pavimento tattile e gli schermi delle partenze di ogni banchina al binario accanto.'],
           list: [
-            'Ambra: sta arrivando un treno a questa banchina.',
+            'Arancione: sta arrivando un treno a questa banchina.',
             'Verde: c’è un treno fermo qui.',
             'Senza colore: il binario è libero.',
           ],
@@ -201,7 +201,7 @@ const IT: LivingModelsText = {
       shots: [
         { alt: 'Shinjuku dall’alto, con il suolo aperto sopra una stazione IFC e le torri intorno', caption: 'La stazione sotto la sua strada. Luogo e contorni dalla mappa; stanze e profondità sono valori tipici.' },
         { alt: 'Banchina della stazione IFC con un treno della metropolitana fermo accanto', caption: 'In banchina. Il treno segue uno vero; la stazione è il nostro modello.' },
-        { alt: 'Pavimento tattile e schermi delle partenze della banchina IFC in ambra mentre si avvicina un treno', caption: 'Ambra: sta arrivando un treno a questa banchina.' },
+        { alt: 'Pavimento tattile e schermi delle partenze della banchina IFC in arancione mentre si avvicina un treno', caption: 'Arancione: sta arrivando un treno a questa banchina.' },
         { alt: 'La stessa banchina con pavimento e schermi in verde e un treno fermo', caption: 'Verde: il treno è qui.' },
         { alt: 'La stessa stazione durante la mattina registrata, con l’etichetta che lo dice', caption: 'La mattina registrata del 28 dicembre 2026, con la sua etichetta.' },
       ],
