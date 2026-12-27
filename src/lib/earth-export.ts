@@ -45,14 +45,20 @@ export function sceneBearing(map: EarthMap, at: { x: number; y: number; z: numbe
 const xml = (s: string): string => s.replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c]!)
 const num = (v: number, d: number): string => { const s = v.toFixed(d); return s.includes('.') ? s.replace(/\.?0+$/, '') || '0' : s }
 
+/**
+ * A share of one that reads the same in any language: `7098e-4`. Google Earth Pro reads colours by the
+ * rules of the computer it runs on, and where the comma is the decimal sign 0.7098 was 0: all black.
+ */
+const plain = (v: number): string => { const n = Math.round(v * 1e4); return n % 1e4 === 0 ? String(n / 1e4) : `${n}e-4` }
+
 /** COLLADA 1.4.1 of a group whose meshes hold their vertices in place: y up in, z up out.
- *  Each material has a symbol of its own: Google Earth Pro paints pieces that share one black. */
+ *  Colours go without a decimal point: see `plain`. */
 export function colladaOf(group: THREE_NS.Object3D): string {
   const effects: string[] = [], materials: string[] = [], geometries: string[] = [], nodes: string[] = []
   group.children.forEach((child, k) => {
     const mesh = child as THREE_NS.Mesh, m = mesh.material as THREE_NS.MeshStandardMaterial, g = mesh.geometry
     const pos = g.getAttribute('position'), nrm = g.getAttribute('normal'), index = g.index!
-    const hex = m.color.getHex(), rgb = [hex >> 16 & 255, hex >> 8 & 255, hex & 255].map((c) => num(c / 255, 4)).join(' ')
+    const hex = m.color.getHex(), rgb = [hex >> 16 & 255, hex >> 8 & 255, hex & 255].map((c) => plain(c / 255)).join(' ')
     const p: string[] = [], n: string[] = [], t: string[] = []
     for (let i = 0; i < pos.count; i++) {
       p.push(num(pos.getX(i), 3), num(-pos.getZ(i), 3), num(pos.getY(i), 3))
@@ -60,7 +66,7 @@ export function colladaOf(group: THREE_NS.Object3D): string {
     }
     for (let i = 0; i < index.count; i++) t.push(String(index.getX(i)))
     effects.push(`<effect id="e${k}"><profile_COMMON><technique sid="common"><lambert><diffuse><color>${rgb} 1</color></diffuse>`
-      + (m.opacity < 1 ? `<transparent opaque="A_ONE"><color>1 1 1 1</color></transparent><transparency><float>${num(m.opacity, 3)}</float></transparency>` : '')
+      + (m.opacity < 1 ? `<transparent opaque="A_ONE"><color>1 1 1 1</color></transparent><transparency><float>${plain(m.opacity)}</float></transparency>` : '')
       + '</lambert></technique></profile_COMMON><extra><technique profile="GOOGLEEARTH"><double_sided>1</double_sided></technique></extra></effect>')
     materials.push(`<material id="m${k}"><instance_effect url="#e${k}"/></material>`)
     const source = (id: string, list: string[]): string => `<source id="${id}"><float_array id="${id}a" count="${list.length}">${list.join(' ')}</float_array><technique_common><accessor source="#${id}a" count="${list.length / 3}" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common></source>`

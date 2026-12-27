@@ -78,13 +78,13 @@ describe('a model for Google Earth', () => {
       getMaterials: async () => new Map([[50, { r: 200, g: 20, b: 10, a: 255 }], [51, { r: 30, g: 60, b: 90, a: 80 }]]),
     }
     const { dae } = await read((await exportForEarth([{ object: freed, fragments: model }], 'x', 'kmz', turned(0)))!.blob)
-    expect(dae).toContain('<color>0.7843 0.0784 0.0392 1</color>')
-    expect(dae).toContain('<color>0.1176 0.2353 0.3529 1</color>')
+    expect(dae).toContain('<color>7843e-4 784e-4 392e-4 1</color>')
+    expect(dae).toContain('<color>1176e-4 2353e-4 3529e-4 1</color>')
     expect(dae.match(/<geometry /g)).toHaveLength(2)
-    // Google Earth Pro paints pieces that share a symbol black: seen with 7.3 on 27 December 2026.
-    const symbols = [...dae.matchAll(/<triangles material="([^"]+)"/g)].map((m) => m[1])
-    expect(new Set(symbols).size).toBe(2)
-    expect([...dae.matchAll(/symbol="([^"]+)"/g)].map((m) => m[1])).toEqual(symbols)
+    // Where the comma is the decimal sign, Google Earth Pro read 0.7843 as 0 and painted all black
+    // (7.3 on Linux in Spanish, 27 December 2026): no colour and no opacity may have a point.
+    for (const [, v] of dae.matchAll(/<(?:color|float)>([^<]*)</g)) expect(v).not.toContain('.')
+    expect(dae).toMatch(/<transparency><float>\d+e-4<\/float>/)
     // The plain GLB too: it used to be grey all over.
     const bytes = new Uint8Array(await (await exportAsGlb(freed, model)).arrayBuffer()), json = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + new DataView(bytes.buffer).getUint32(12, true))))
     expect(json.materials).toHaveLength(2)
