@@ -62,6 +62,11 @@ describe('gardenPlots', () => {
     expect(of(l, 'P2', 'gate')).toHaveLength(0)
   })
 
+  it('fences nothing off in a public park', () => {
+    const input = row(), ring = box(-5, 4, 70, 40)
+    expect(gardenPlots({ ...input, pools: [], elements: [...input.elements, { type: 'way', id: 2, tags: { leisure: 'park' }, geometry: [...ring, ring[0]] }] })).toEqual([])
+  })
+
   it('leaves blocks of flats, fields and lone plots alone', () => {
     const e = row().elements
     expect(gardenPlots({ parcels: [{ id: 'A', ring: box(0, 6, 60, 60) }], buildings: [{ id: 'A', ring: box(5, 10, 40, 14), floorsAboveGround: 4 }], pools: [], elements: e })).toEqual([])

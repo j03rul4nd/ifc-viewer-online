@@ -283,6 +283,18 @@ export interface BuildingMeshOptions {
  * Build the merged geometry. Returns null when nothing survived — callers
  * should treat that as "no buildings here", not an error.
  */
+/** What shows of a building over the highest ground at its walls, metres: a storey, or what a measured one leaves. */
+const SHOWS_M = 2.6, SHOWS_MEASURED_M = 1
+
+/**
+ * The level a building stands on, elevation in metres. It is the lowest ground under its
+ * outline, unless the hill then closes over it: fifty metres of low building across a slope
+ * were a line in the grass. It is raised by no more than what is missing.
+ */
+export function standingFloorM(minM: number, maxM: number, heightM: number, measured: boolean): number {
+  return Math.max(minM, maxM + Math.min(heightM, measured ? SHOWS_MEASURED_M : SHOWS_M) - heightM)
+}
+
 export function buildBuildingsGeometry(
   footprints: ReadonlyArray<BuildingLike>,
   opts: BuildingMeshOptions,
@@ -463,7 +475,8 @@ function* buildingsGeometrySteps(
     const { minM, maxM } = frame.groundRangeM(villa?.all ? villa.all.flatMap((r) => r.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: n.nx, y: n.ny } })) : ring2d)
     // A piece of an opened building stands on the ground of the whole of it.
     const cut = b.host, sliced = cut !== undefined && cut.piece !== 'over' && cut.piece !== 'rest'
-    const groundM = cut?.groundM ?? (villa ? villaFloorM(minM, maxM) : minM)
+    const groundM = cut?.groundM ?? (villa ? villaFloorM(minM, maxM)
+      : b.isBuildingPart || b.interior || b.height.minHeightM > 0.5 ? minM : standingFloorM(minM, maxM, b.height.heightM, b.height.basis === 'height' && !b.height.estimated))
     const skirtM = SKIRT_M + Math.max(0, maxM - minM)
     const baseM = groundM + b.height.minHeightM
     const topM = groundM + b.height.heightM

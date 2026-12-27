@@ -38,6 +38,13 @@ describe('a house of the cadastre on the map', () => {
     expect(all.map((f) => f.height.heightM).sort()).toEqual([3, 6])
     for (const f of all) { expect(f.style.use).toBe('house'); expect(prov.has(f.id)).toBe(true); expect(f.style.villa).toMatchObject({ of: 'H', year: 1985, estimated: true }); expect(f.style.villa!.all).toHaveLength(2) }
   })
+  it('counts once, whole, in what the district teaches about heights', () => {
+    const sheds = { ...house, parts: [...house.parts!, part(box(20, 0, 4, 4), 1, 6), part(box(26, 0, 4, 4), 1, 7)] }
+    const many = Array.from({ length: 10 }, (_, i) => { const go = (r: LatLonPoint[]): LatLonPoint[] => r.map((p) => ({ lat: p.lat + i * 0.0004, lon: p.lon })); return { ...sheds, id: `H${i}`, ring: go(sheds.ring), parts: sheds.parts.map((p) => ({ ...p, buildingId: `H${i}`, ring: go(p.ring) })) } })
+    const r = box(200, 0, 40, 20), untold = { type: 'way', id: 9, tags: { building: 'yes' }, geometry: [...r, r[0]] }
+    const { extra } = fuseCatastro({ elements: [], overture: [], catastro: many, sources: { catastro: 1 } })
+    expect(parseOsmFeatures({ elements: [untold, ...extra] }).find((f) => f.id === 'w9')!.height.heightM).toBe(6)
+  })
   it('leaves a block of flats as it was', () => {
     const flats = fuseCatastro({ elements: [], overture: [], catastro: [{ ...house, numberOfBuildingUnits: 12 }], sources: { catastro: 1 } }).extra
     expect(flats).toHaveLength(1)
