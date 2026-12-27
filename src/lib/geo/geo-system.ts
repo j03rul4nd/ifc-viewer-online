@@ -185,7 +185,7 @@ import {
 } from './district-blocks'
 import { FEATURE_KINDS, type OsmFeature, type FeatureKind } from './osm-features'
 import type { BuildingsRequest, BuildingsResponse, BuildingsWorkerMessage } from '../../workers/geo-buildings.worker'
-import { applyBuildingPatch, lateUpdateApplies, type CatastroUpdate } from './catastro-late'
+import { applyBuildingPatch, joinUpdates, LATE_KINDS, lateUpdateApplies, type CatastroUpdate } from './catastro-late'
 import type { CatastroStatus } from './catastro-source'
 import {
   composeGeoRootTransform, groundAnchorY, mapYawRad, normalizedToLatLon, northDirection, latLonToTile,
@@ -230,8 +230,8 @@ const MAP_MAX_POLAR_RAD = maxPolarFor('surface')
 const SUBSURFACE_SWEEP_FRAMES = 10
 /** Client-side ceiling on a building query, longer than the worker's own. */
 const BUILDINGS_TIMEOUT_MS = 120_000
-/** How long a worker is kept for its late Catastro pass (its own budget is 20 s). */
-const LATE_CATASTRO_WAIT_MS = 25_000
+/** How long a worker is kept for its next word on the Catastro (its own budget is 75 s, then 60 s for the plots). */
+const LATE_CATASTRO_WAIT_MS = 80_000
 /** The full city may wait in a public queue twice (city-source): longer than both waits. */
 const LATE_CITY_WAIT_MS = 220_000
 /** The BCN inventory's download budget is 60 s in the worker: wait a little longer (T-359c). */
@@ -5306,13 +5306,18 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const ok = !!late && lateUpdateApplies(update, {
       requestId: late.id, requestKey: late.key, currentKey: current, mounted: geoRoot !== null,
     }) && osmCache?.key === late.key
-    dropLateCatastro()
+    // More of it is on the way: the worker stays, and is given time again.
+    if (ok && update.more) {
+      clearTimeout(late.timer)
+      late.timer = setTimeout(lateCatastroExpired, LATE_CATASTRO_WAIT_MS)
+    } else dropLateCatastro()
     if (!ok || !osmCache) return
     setCatastroStatus(update.catastroStatus)
+    const kinds = new Set([...LATE_KINDS, ...update.upsert.map((f) => f.kind)])
     const changed = update.upsert.length > 0 || update.removed.length > 0
     osmCache = {
       ...osmCache,
-      features: changed ? applyBuildingPatch(osmCache.features, update) : osmCache.features,
+      features: changed ? applyBuildingPatch(osmCache.features, update, kinds) : osmCache.features,
       counts: update.counts,
       overture: update.overture,
       sources: update.sources,
@@ -5320,6 +5325,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     provenanceSources = osmCache.sources
     if (!changed || !buildingsEnabled || !osmFeatures || !geoRoot) return
     osmFeatures = districtFeatures()
+    // Gardens, pools and walls belong to other layers than the houses: the district is drawn again, the standing one staying until then.
+    if (update.upsert.some((f) => !LATE_KINDS.has(f.kind))) { void requestRebuild(); return }
     patchBuildingsLayer(update)
   }
 
@@ -5333,7 +5340,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function patchBuildingsLayer(update: CatastroUpdate): void {
     // A request now would stop the district half way and start all of it again:
     // the slower the cadastre or the machine, the more often. It waits instead.
-    if (fullBuildRunning && !fullBuildPending && buildDebounce === null) { heldLate = update; return }
+    if (fullBuildRunning && !fullBuildPending && buildDebounce === null) { heldLate = joinUpdates(heldLate, update); return }
     const prelude = lastPrelude
     if (!prelude || prelude.parkDetails || fullBuildPending || buildDebounce !== null) {
       void requestRebuild()
