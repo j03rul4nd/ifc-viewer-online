@@ -2249,10 +2249,11 @@ export function parseOsmFeatures(
         const s = structureOf(`${tag}${el.id}`, el.tags, { lat: el.lat!, lon: el.lon! })
         if (s) structures.push(s)
       } else if (Array.isArray(el.geometry)) {
+        const across = el.geometry.filter((q): q is LatLonPoint => !!q && Number.isFinite(q.lat) && Number.isFinite(q.lon)).map((q) => ({ lat: q.lat, lon: q.lon }))
         el.geometry.forEach((q, i) => {
           if (!q || !Number.isFinite(q.lat)) return
           const s = structureOf(`${tag}${el.id}-${i}`, el.tags!, { lat: q.lat, lon: q.lon })
-          if (s) structures.push(s)
+          if (s) structures.push({ ...s, across })
         })
       }
       if (el.tags['waterway'] !== 'dam' || el.type === 'node') {
@@ -2755,7 +2756,7 @@ export function stitchWaterNetwork(
     height: { heightM: 0, minHeightM: 0, estimated: true },
     style: p.role === 'whitewater'
       ? { ...flowing, tone: [0.86, 0.91, 0.93] as [number, number, number], roughness: 0 }
-      : flowing,
+      : p.role === 'sill' ? { ...flowing, tone: [0.33, 0.32, 0.30] as [number, number, number], roughness: 0 } : flowing,
     label: p.structure ? STRUCTURE_LABEL[p.structure.kind] : undefined,
     name: p.structure?.name,
     waterJoin: { nodeKey: p.nodeKey, role: p.role, structure: p.structure },

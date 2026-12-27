@@ -66,6 +66,15 @@ describe('lanes with something over them', () => {
     const [f] = parse([way({ landuse: 'forest', species: 'Phyllostachys edulis' }, box(0, 0, 60, 60))]).filter((q) => q.kind === 'green'), [plain] = parse([way({ landuse: 'forest' }, box(0, 0, 60, 60))]).filter((q) => q.kind === 'green')
     expect(f.style.bamboo).toBe(true); expect(isWood(f)).toBe(false); expect(isWood(plain)).toBe(true)
   })
+  it('a weir mapped across a wide river is as long as its line, with a crest', () => {
+    const f = parse([way({ natural: 'water', water: 'river' }, box(-200, -70, 400, 140)), way({ waterway: 'river' }, [[-200, 0], [0, 0], [200, 0]]), way({ waterway: 'weir' }, [[-5, -68], [0, 0], [5, 68]])])
+    const joins = f.filter((q) => q.waterJoin?.structure), across = (q: OsmFeature): number => { const y = q.ring!.map((p) => (p.lat - LAT) * 111_132); return Math.max(...y) - Math.min(...y) }
+    expect(joins.map((q) => q.waterJoin!.role).sort()).toEqual(['sill', 'whitewater'])
+    for (const q of joins) expect(across(q)).toBeGreaterThan(130)
+    // The water falls to the side the river runs to.
+    const x = joins.find((q) => q.waterJoin!.role === 'whitewater')!.ring!.map((p) => (p.lon - LON) * K)
+    expect(Math.max(...x)).toBeGreaterThan(5)
+  })
   it('a row of gateways climbs through a wood: typical trees beside it, none on its path or on a house', () => {
     const path = way({ highway: 'path', name: '千本鳥居' }, [[0, 0], [0, 60]]), trees = parse([path, way({ building: 'yes' }, box(6, 20, 10, 10))]).filter((q) => q.kind === 'tree')
     expect(trees.length).toBeGreaterThan(30)
