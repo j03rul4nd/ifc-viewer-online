@@ -32,7 +32,7 @@ PI = math.pi
 OUT = os.path.join(HERE, '../../public/models/mall-shops')
 # The west end of the demo gallery: where the walk between the halls of La Maquinista meets hall 617195113.
 CENTRE = offset(41.4415, 2.1985, 4.35, -79.4)
-YAW, GROUND = math.radians(7.8), 14.0
+YAW, GROUND = math.radians(7.8), 16.7
 NOTE = ('Demo model by IFC Viewer Online. Building outlines around it: (c) OpenStreetMap contributors (ODbL). The unit, the shop, '
         'its name and every figure are invented. Not a real shop, not a survey.')
 # Square metres a person: Spanish code DB-SI 3 table 2.1 (ground floor sales 2, other floors 3; seated 1.5; hairdresser 2; stock 40; kitchen 10).
@@ -493,6 +493,17 @@ class Shop:
             for i in range(n):
                 y = 3.7 + i * 1.45; t = PI / 2 if side < 0 else -PI / 2
                 self.furn('Styling place', 'style', K.styling_station, x, y, t, ptype='TABLE'); self.furn('Styling chair', 'schair', lambda: K.salon_chair('uph-black'), x - side * 1.0, y, -t + PI + PI + (.3 if i % 2 else -.15), ptype='CHAIR')
+        if W > 7.4:                                                             # a double row in the middle, mirrors back to back, lamps over it
+            cx = (x0 + x1) / 2
+            for i in range(2):
+                y = 5.0 + i * 2.1
+                for s in (-1, 1): self.furn('Styling place, free-standing', 'style', K.styling_station, cx + s * .05, y, s * PI / 2, ptype='TABLE'); self.furn('Styling chair', 'schair', lambda: K.salon_chair('uph-black'), cx + s * 1.05, y, -s * PI / 2 + (.2 if i else -.3), ptype='CHAIR')
+                self.put('IfcLightFixture', 'Pendant over the mirrors', 'globe', cx, y, 2.55, 0, 'POINTSOURCE', 0, lambda: K.pendant('globe', 'brass', 1.7))
+        else:                                                                   # narrower: a table to mix colours at, with stools and lamps
+            cx, cy = (x0 + x1) / 2, 6.6; self.furn('Table to mix colours', 'mix', lambda: K.counter(2.4, .75, 1.0, 'walnut', 'terr-a', till=False, slats=True), cx, cy, PI / 2, ptype='TABLE')
+            k, q = Kit(), random.Random(31); [k.lathe(q.choice(('c-white', 'c-teal', 'c-ecru', 'c-black', 'c-rust')), [(.03, 1.0), (.03, 1.13), (.012, 1.15), (.012, 1.18)], 10, cx + q.uniform(-.25, .1), cy - 1.0 + i * .16, 't') for i in range(9)]; [k.lathe('c-white', [(.05, 1.0), (.085, 1.05), (.08, 1.05)], 16, cx + .12, cy + .55 + i * .22, 't') for i in range(3)]
+            self.put('IfcFurniture', 'Bottles and bowls', k, one=True)
+            for i in range(3): self.furn('Stool', 'stool', lambda: K.stool(.68, 'walnut'), cx + .72, cy - .8 + i * .8, 0, ptype='CHAIR'); self.put('IfcLightFixture', 'Pendant over the table', 'globe', cx, cy - .8 + i * .8, 2.35, 0, 'POINTSOURCE', 0, lambda: K.pendant('globe', 'brass', 1.7))
         w = min(3, int((self.staff_door[0] - x0 - .3) / .85))
         k = Kit(); nx, nz = int((w * .85 + .3) / .155), 10; [k.box('tile-green', i * .155 + .002, -.012, .02 + j * .155, i * .155 + .153, 0, .173 + j * .155, 'nb') for i in range(nx) for j in range(nz)]; self.put('IfcCovering', 'Tiles behind the basins', k, x0 + .02, y1, ptype='CLADDING', one=True)
         for i in range(w): self.furn('Wash place', 'wash', K.wash_unit, x0 + .6 + i * .85, y1 - .5, cls='IfcSanitaryTerminal', ptype='WASHHANDBASIN')
@@ -559,6 +570,13 @@ class Shop:
         for j, y in enumerate((4.9, 7.3)): self.furn('Trying-on bench', 'bench', lambda: K.try_bench(1.8, 'c-orange'), 2.9, y, PI / 2, ptype='SOFA'); self.furn('Clothes rail', f'rail{j}', lambda j=j: K.clothes_rail(1.3, 211 + j, long=.6), W - 3.0, y, PI / 2)
         self.furn('Running belt to try shoes', 'belt', K.treadmill, 3.0, 9.6, 0, cls='IfcElectricAppliance', ptype='NOTDEFINED'); self.furn('Rack of balls', 'balls', lambda: K.balls(1.3, 7), W - 3.0, 9.5, 0, ptype='SHELF')
         self.furn('Till counter', 'till', lambda: K.counter(2.4, .7, front='black', top='c-orange'), W * .5 - 2.6 if W < 10 else W * .5, y1 - .95, ptype='DESK')
+        k, n, sd = Kit(), 40, self.staff_door[0]                                # mountains painted on the back wall, three ranges one before the other
+        for q, (mat, base, amp, f) in enumerate((('c-sky', 2.75, .55, 1.1), ('c-teal', 2.0, .6, 1.7), ('c-navy', 1.2, .5, 2.6))):
+            top = lambda x: base + amp * (abs((x * f / 4 + q * .37) % 1 - .5) * 2 - .5) + amp * .45 * abs((x * f / 1.7 + q * .21) % 1 - .5)
+            for i in range(n):
+                a, b = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n; z = 2.2 if b > sd - .1 and a < sd + 1.1 else 0
+                if min(top(a), top(b)) > z + .02: y = y1 - .004 - q * .003; k.quad(mat, (a, y, z), (b, y, z), (b, y, top(b)), (a, y, top(a)))
+        self.put('IfcCovering', 'Mountains painted on the back wall', k, ptype='CLADDING', one=True)
         lv = 1; f = lambda *a, **q: self.furn(*a, level=1, **q)                  # above: tents, packs, clothes, cubicles, the wall
         for i in range(2): f('Tent', 'tent', K.tent, 2.3 + i * 0, 2.0 + i * 2.9, .4 - i * .7)
         for j, y in enumerate((2.2, 3.8, 5.4)): f('Clothes rail', f'rail{j % 2}', lambda j=j: K.clothes_rail(1.3, 211 + j % 2, long=.6), W - 2.6, y, .1 * j)

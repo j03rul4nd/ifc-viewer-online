@@ -457,7 +457,7 @@ def panel_light(a=.595):
 def pendant(kind='bell', mat='black', drop=1.2):
     k = Kit().tube('black', [(0, 0, .2), (0, 0, drop)], .004, 5)
     if kind == 'bell': k.lathe(mat, [(.17, 0), (.165, .02), (.13, .12), (.045, .19), (.03, .24)], 28).lathe('c-white', [(.03, .22), (.12, .11), (.158, .02), (.168, 0)], 28); oval(k, 'light', [(.0, .04), (.045, .07), (.05, .1), (.02, .15)], n=14)
-    elif kind == 'globe': oval(k, 'light', [(0, 0), (.09, .02), (.145, .09), (.145, .15), (.09, .22), (.03, .245)], n=22); k.lathe('brass', [(.035, .235), (.035, .29), (.01, .3)], 14)
+    elif kind == 'globe': oval(k, 'light', [(round(.148 * math.sin(math.pi * i / 10), 4), round(.123 - .123 * math.cos(math.pi * i / 10), 4)) for i in range(10)] + [(.03, .245)], n=24); k.lathe('brass', [(.035, .235), (.035, .29), (.01, .3)], 14)
     else: k.lathe(mat, [(.25, .06), (.25, .22), (.0, .23)], 32).lathe('light', [(0, .07), (.235, .068)][::-1], 32)
     return k
 
