@@ -57,7 +57,7 @@ import { roundRings } from './ring-round'
 import { markBuildingKinds } from './building-kinds'
 import { markStores, type StoreStyle } from './mall-kinds'
 import type { StreetStyle } from './street-forms'
-import { markSacred } from './japanese-precincts'
+import { inJapan, markSacred } from './japanese-precincts'
 import { markTown } from './japanese-town'
 import { markGraves, type GraveStyle } from './graves'
 import { markCastle } from './japanese-castle'
@@ -1289,6 +1289,26 @@ const WATER_LANDUSE = new Set(['reservoir', 'basin'])
  * `riverbank` (the area form) was handled; the line form is far more common.
  */
 const WATERWAY_LINEAR = new Set(['river', 'stream', 'canal', 'ditch', 'drain'])
+
+/**
+ * In Japan every named brook is a `river` (川): the Takase of Kyoto, six metres wide, was drawn
+ * twenty-two. One that is wide has its banks mapped as an area. The rest are as wide as a lane.
+ */
+const JAPAN_BROOK_M = 5
+function narrowJapaneseRivers(features: ReadonlyArray<OsmFeature>, elements: ReadonlyArray<{ type?: string; id?: number; tags?: Record<string, string> }>): void {
+  const lines = features.filter((f) => f.kind === 'water' && f.waterCourse && f.waterCourse.widthM === WATERWAY_DEFAULT_WIDTH['river'])
+  const first = lines[0]?.waterCourse!.line[0]
+  if (!first || !inJapan(first.lat, first.lon)) return
+  const plain = new Set(elements.filter((e) => e?.type === 'way' && e.tags?.['waterway'] === 'river' && !e.tags['width']).map((e) => `w${e.id}`))
+  const areas = features.filter((f) => f.kind === 'water' && !f.waterCourse && f.ring && f.ring.length > 3)
+  const within = (p: LatLonPoint, r: ReadonlyArray<LatLonPoint>): boolean => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i].lat > p.lat) !== (r[j].lat > p.lat) && p.lon < ((r[j].lon - r[i].lon) * (p.lat - r[i].lat)) / (r[j].lat - r[i].lat) + r[i].lon) c = !c; return c }
+  for (const f of lines) {
+    const line = f.waterCourse!.line
+    if (!plain.has(f.id) || [line[0], line[line.length >> 1], line[line.length - 1]].some((p) => areas.some((w) => within(p, w.ring!)))) continue
+    const ring = bufferWaterway(line, JAPAN_BROOK_M)
+    if (ring) { f.ring = ring; f.waterCourse = { line, widthM: JAPAN_BROOK_M } }
+  }
+}
 
 /**
  * Surface width of a watercourse, metres. An explicit `width` wins; otherwise a
@@ -2668,6 +2688,7 @@ export function parseOsmFeatures(
   const circling = out.filter((f) => f.kind === 'road' && f.style.roundabout && f.ring && f.widthM)
   for (const [i, line] of roundRings(circling.map((f) => f.ring!))) circling[i].ring = line
   endCoursesAtDams(out, bufferWaterway)
+  narrowJapaneseRivers(out, elements)
   out.push(...stitchWaterNetwork(out, structures))
   // The sea and the stitched network are assembled from mapped geometry.
   stampDerived(out, stampFrom, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')

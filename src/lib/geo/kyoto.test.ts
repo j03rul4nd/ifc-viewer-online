@@ -75,6 +75,14 @@ describe('lanes with something over them', () => {
     const x = joins.find((q) => q.waterJoin!.role === 'whitewater')!.ring!.map((p) => (p.lon - LON) * K)
     expect(Math.max(...x)).toBeGreaterThan(5)
   })
+  it('a brook that Japan calls a river is a lane wide; one with mapped banks keeps them', () => {
+    const line: Array<[number, number]> = [[-60, 0], [0, 0], [60, 0]]
+    expect(find(parse([way({ waterway: 'river', name: '高瀬川' }, line)]), { id: id - 1 }).waterCourse!.widthM).toBeLessThan(8)
+    const wide = way({ waterway: 'river' }, line)
+    expect(find(parse([way({ natural: 'water', water: 'river' }, box(-80, -50, 160, 100)), wide]), wide).waterCourse!.widthM).toBeGreaterThan(20)
+    const said = way({ waterway: 'river', width: '10' }, line)
+    expect(find(parse([said]), said).waterCourse!.widthM).toBe(10)
+  })
   it('a row of gateways climbs through a wood: typical trees beside it, none on its path or on a house', () => {
     const path = way({ highway: 'path', name: '千本鳥居' }, [[0, 0], [0, 60]]), trees = parse([path, way({ building: 'yes' }, box(6, 20, 10, 10))]).filter((q) => q.kind === 'tree')
     expect(trees.length).toBeGreaterThan(30)
