@@ -27,6 +27,8 @@ import { CROSSING_CLEARANCE_M, DEFAULT_TRENCH_DEPTH_M, DEFAULT_TUNNEL_DEPTH_M,
 import { CAR_ROOF_M, type CarParkWay } from './parking-access'
 import { bedOf } from './road-context'
 
+/** Steepest a road is taken through a mountain from mouth to mouth. */
+const MOUNTAIN_GRADE = 0.055
 /** Slab over a sunk way: what lies between the headroom and the street, metres. */
 export const ROOF_M = 0.9
 /** Grades of an approach: what is wanted, and the most a held one may take. */
@@ -315,7 +317,36 @@ export function solveSunkWays(
     if (w.carPark) return low - fitM(w) - 0.6 - CAR_STOREY_M * Math.max(0, -(w.layer ?? 0) - 1)
     return low - (isDriven(w.functional) ? DEFAULT_TUNNEL_DEPTH_M : CROSSING_CLEARANCE_M.pedestrian + ROOF_M)
   })
-  const boreZ = (k: number, i: number): number => Math.max(deepest[k][i], Math.min(highest[k][i], bed[k]))
+  // THROUGH A MOUNTAIN IT GOES FROM MOUTH TO MOUTH. What is over it says nothing of how high
+  // it runs: read from the hill, the road tunnel of Envalira lay a hundred metres over both
+  // its ends, and the road outside climbed a wall to reach it. An end that nothing meets is
+  // where the download stops, not the road: it comes out about there, as low as the ground is.
+  const straight = ways.map((w) => new Float64Array(w.points.length).fill(Infinity))
+  {
+    const near = ways.map((w) => w.points.map(() => ({ z: 0, by: 0 }))), loose: Array<{ k: number; i: number; z: number }> = []
+    for (let k = 0; k < ways.length; k++) {
+      const w = ways[k], n = w.points.length
+      if (w.structure !== 'tunnel' || w.carPark || !isDriven(w.functional) || n < 2) continue
+      for (const e of [0, 1] as const) {
+        const i = e === 0 ? 0 : n - 1, j = joins(k, i)
+        const m = mouths.get(k)?.[e] ?? NaN
+        if (Number.isFinite(m)) spread(k, i, Infinity, (o, p, d) => { const q = near[o][p], by = 1 / Math.max(0.5, d); q.z += m * by; q.by += by })
+        else if (!j.sunk && !j.open) loose.push({ k, i, z: w.groundM[i] - fitM(w) })
+      }
+    }
+    // …unless no road could climb to it: then it is the hill, cut by the edge of the map.
+    for (const { k, i, z } of loose) {
+      const q = near[k][i]
+      if (q.by > 0 && Math.abs(z - q.z / q.by) * q.by < MOUNTAIN_GRADE) spread(k, i, Infinity, (o, p, d) => { const r = near[o][p], by = 1 / Math.max(0.5, d); r.z += z * by; r.by += by })
+    }
+    for (const [k, list] of near.entries()) list.forEach((q, i) => { if (q.by > 0) straight[k][i] = q.z / q.by })
+    // Only a line with a mouth that is seen: of a metro cut at the edge nothing is known.
+    const seen = new Set<number>()
+    for (const [k, ends] of mouths) for (const e of [0, 1] as const) if (Number.isFinite(ends[e])) spread(k, e === 0 ? 0 : ways[k].points.length - 1, Infinity, (o) => { seen.add(o) })
+    for (let k = 0; k < ways.length; k++) if (!seen.has(k)) straight[k].fill(Infinity)
+  }
+  const bedAt = (k: number, i: number): number => Math.min(bed[k], straight[k][i])
+  const boreZ = (k: number, i: number): number => Math.max(deepest[k][i], Math.min(highest[k][i], bedAt(k, i)))
   // From the top down, so what passes under a bore finds it already in place.
   const order = ways.map((_, k) => k).sort((a, b) => (ways[b].layer ?? 0) - (ways[a].layer ?? 0) || a - b)
   for (const k of order) {
@@ -329,8 +360,8 @@ export function solveSunkWays(
       const need = over - fitM(w)
       let i = 0
       while (i < w.stationM.length - 1 && w.stationM[i + 1] < o.underStationM) i++
-      if (need >= bed[k]) continue
-      for (const at of [i, Math.min(i + 1, w.points.length - 1)]) spread(k, at, (bed[k] - need) / max + 1, (v, n, d) => {
+      if (need >= bedAt(k, i)) continue
+      for (const at of [i, Math.min(i + 1, w.points.length - 1)]) spread(k, at, (bedAt(k, i) - need) / max + 1, (v, n, d) => {
         highest[v][n] = Math.min(highest[v][n], need + max * d)
       })
     }

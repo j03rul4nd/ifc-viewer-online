@@ -57,6 +57,7 @@ import type { TrainLayer } from '../trains/train-layer'
 import type { SceneRails } from '../scene-doc/scene-rails'
 import type { InteriorSetting } from '../scene-doc/scene-interior'
 import type { RoomSource } from './room-light'
+import { tunnelGround } from './tunnel-ground'
 import { buildInfraLayerSliced, damGround, infraGround, wallGround } from './infra-layer'
 import { buildWallLayerSliced } from './wall-mesh'
 import { moatBanks } from './moat-level'
@@ -5534,7 +5535,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // In slices: a large interchange took over a second to solve in one piece.
     const run = ++undergroundRun, asked = osmFeatures
     if (undergroundParts?.of !== asked) undergroundParts = { of: asked, features: asked.filter((f) => !f.vertical?.carPark) }
-    void buildUndergroundLayerSliced(undergroundParts.features, { frame, skip, focus }, { alive: () => run === undergroundRun }).then((built) => {
+    void buildUndergroundLayerSliced(undergroundParts.features, { frame, skip, focus, vertical: lastLayerOpts?.vertical }, { alive: () => run === undergroundRun }).then((built) => {
       if (built === undefined) return
       if (run !== undergroundRun || !geoRoot || subsurfaceMode === 'surface') { if (built) disposeUndergroundLayer(built.object); return }
       showUnderground(built, frame, skip)
@@ -6339,10 +6340,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const step = t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M
     const held = wallGround(features, filled, anchorLat, placement?.lon ?? 0, step)
     const works = infraGround(features, measured, anchorLat, placement?.lon ?? 0, step)
-    const next = !shore && !streets && !sunkRoads?.fill && !moat && !sides && !works && !held ? null : (nx: number, ny: number, h: number): number => {
+    // The earth over the first metres of a tunnel into a hill.
+    const vaults = tunnelGround(features, filled, anchorLat, placement?.lon ?? 0, step)
+    const next = !shore && !streets && !sunkRoads?.fill && !moat && !sides && !works && !held && !vaults ? null : (nx: number, ny: number, h: number): number => {
       const bare = raised(nx, ny, h)
       // The streets last: a wall never tilts the asphalt at its foot.
-      const whole = held ? held(nx, ny, bare) : bare
+      const propped = held ? held(nx, ny, bare) : bare, whole = vaults ? vaults(nx, ny, propped) : propped
       const graded = streets ? streets(nx, ny, whole) : whole
       const shored = shore ? shore(nx, ny, graded) : graded
       return works ? works(nx, ny, shored) : shored

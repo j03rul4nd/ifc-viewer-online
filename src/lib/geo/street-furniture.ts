@@ -253,7 +253,7 @@ function* furniturePlanSteps(
     // where the plinth's inscription and the slide's ladder always are.
     if (kind === 'artwork' || kind === 'playground' || kind === 'shelter') {
       const slot: FurnitureSlot | null = kind === 'artwork' ? (f.style.artwork ?? null)
-        : kind === 'playground' ? (f.style.play ?? null) : 'pergola'
+        : kind === 'playground' ? (f.style.play === 'slide' || f.style.play === 'springy' || f.style.play === 'swing' ? f.style.play : null) : 'pergola'
       if (!slot) continue
       // Mapped in the middle of a lane, it stands on the walkway above or in the
       // hall below (Siam in Bangkok has both): on the asphalt it would only be wrong.

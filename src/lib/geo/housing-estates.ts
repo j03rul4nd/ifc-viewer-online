@@ -1,5 +1,6 @@
 // ─── housing-estates ──────────────────────────────────────────────────────────
-// Which way of living together a block of flats is: a slab of a Spanish polígono, a danchi,
+// Which way of living together a block of flats is: a slab of a Spanish polígono, the newer
+// flats round a garden and a pool they share, a danchi,
 // a German Zeile or Plattenbau, an estate of the twenties, a perimeter block with its
 // yards, a terrace of houses. They are told apart by what the map holds: the use, the
 // storeys, the shape and depth of the plan, the period where it is mapped, and what a
@@ -17,7 +18,7 @@ import { houseCountry } from './house-families'
 import { streetFinder, type StreetFinder } from './house-streets'
 import type { LatLonPoint, OsmFeature } from './osm-features'
 
-export type HousingFamily = 'bloc-es' | 'danchi' | /** The block of flats of a Japanese street (mall-kinds, streetForm). */ 'mansion' | 'platte' | 'zeile' | 'siedlung' | 'blockrand' | 'reihe'
+export type HousingFamily = 'bloc-es' | /** Flats of the last decades in Spain round a garden and a pool of their own. */ 'comunidad' | 'danchi' | /** The block of flats of a Japanese street (mall-kinds, streetForm). */ 'mansion' | 'platte' | 'zeile' | 'siedlung' | 'blockrand' | 'reihe'
 
 export interface HousingStyle {
   family: HousingFamily
@@ -69,7 +70,10 @@ export function housingCulture(lat: number, lon: number): HousingCulture | null 
 }
 
 /** Metres between two stairs of one slab. */
-export const STAIR_M: Record<HousingFamily, number> = { 'bloc-es': 16, danchi: 42, mansion: 60, platte: 14.4, zeile: 16.5, siedlung: 14, blockrand: 60, reihe: 6 }
+export const STAIR_M: Record<HousingFamily, number> = { 'bloc-es': 16, comunidad: 22, danchi: 42, mansion: 60, platte: 14.4, zeile: 16.5, siedlung: 14, blockrand: 60, reihe: 6 }
+
+/** From a building to the middle of the pool that is its own, metres: a garden's width. A tower stands further off, and counts twice that. */
+const SHARED_M = 36
 
 export interface PlanBox { u: P; long: number; deep: number; c: P; area: number }
 /** The narrowest box round some points, along one of the given directions. */
@@ -106,6 +110,8 @@ export interface HousingShape {
   year?: number
   /** The modern movement by name (`building:architecture`). */
   modern: boolean
+  /** A pool or a paddle court of its own is mapped beside it: nobody built those into a polígono. */
+  shares?: boolean
 }
 
 /** The family, or null for what is none of them: that keeps its street's own front. */
@@ -113,7 +119,9 @@ export function housingFamily(c: HousingCulture, h: HousingShape): HousingFamily
   const flats = h.use === 'apartments', vague = h.use === undefined || h.use === 'generic'
   const depth = h.slab.area / Math.max(1, h.slab.long), slab = h.even && h.slab.long >= 26 && depth <= 17 && h.slab.long >= h.slab.deep * 1.7, L = h.levels
   if (c === 'south') {
-    if (!flats && !(vague && (L ?? 0) >= 5)) return null
+    if (!flats && !(vague && ((L ?? 0) >= 5 || (h.shares && h.own.area >= 260 && h.own.area < 2400 && (L ?? 4) >= 3)))) return null
+    // The pool in its yard says when it was built better than its shape does.
+    if ((h.shares || (h.year ?? 0) >= 1990) && h.own.area >= 130 && (L ?? 4) >= 3 && (h.year ?? 9999) >= 1975) return 'comunidad'
     if (h.holes || h.hemmed || h.own.area < 130) return null
     // On its own ground: a slab, or a tower as wide as it is deep.
     if (slab && depth >= 6.5 && (L === undefined ? h.slab.long >= 42 && flats : L >= 4)) return 'bloc-es'
@@ -201,6 +209,22 @@ export function markHousing(features: ReadonlyArray<OsmFeature>, elements: Reado
     met.set(pair, n)
     if (n === 2) homes[find(at[a])].root = find(at[b])
   }
+  // Pools and paddle courts among the houses. A public one has a name, a fee or an open door, a hotel's is a hotel's.
+  const leisure: P[] = []
+  if (culture === 'south') for (const raw of elements) {
+    const e = raw as Raw & { geometry?: ReadonlyArray<LatLonPoint | null> }, t = e?.tags
+    if (!t || !e.geometry || e.geometry.length < 4) continue
+    const pool = t['leisure'] === 'swimming_pool', padel = t['leisure'] === 'pitch' && /padel|paddel|paddle|tennis/.test(t['sport'] ?? '')
+    if (!(pool || padel) || t['name'] || t['operator'] || t['fee'] === 'yes' || /^(yes|public|permissive)$/.test(t['access'] ?? '')) continue
+    const r = e.geometry.filter((p): p is LatLonPoint => !!p).map(m), a = Math.abs(areaOf(r))
+    if (a < (pool ? 28 : 120) || a > 620) continue
+    leisure.push({ x: r.reduce((s, p) => s + p.x, 0) / r.length, y: r.reduce((s, p) => s + p.y, 0) / r.length })
+  }
+  const besidePool = (r: ReadonlyArray<P>, b: PlanBox, reach: number): boolean => leisure.some((c) => {
+    if (Math.hypot(c.x - b.c.x, c.y - b.c.y) > b.long / 2 + reach + 4) return false
+    if (within(c, r)) return true
+    return r.some((p, i) => { const q = r[(i + 1) % r.length], dx = q.x - p.x, dy = q.y - p.y, k = Math.max(0, Math.min(1, ((c.x - p.x) * dx + (c.y - p.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p.x + dx * k - c.x, p.y + dy * k - c.y) < reach })
+  })
   const sets = new Map<number, number[]>()
   homes.forEach((_, i) => { const r = find(i), s = sets.get(r); if (s) s.push(i); else sets.set(r, [i]) })
 
@@ -263,6 +287,7 @@ export function markHousing(features: ReadonlyArray<OsmFeature>, elements: Reado
       const roof = h.t['roof:shape'], arch = `${h.t['building:architecture'] ?? ''} ${h.t['architect:style'] ?? ''}`
       const family = housingFamily(culture, {
         use: h.f.style.use, terrace: h.t['building'] === 'terrace', levels, own, slab: box, pieces: set.length, hemmed: tight, even, holes: !!h.f.holes?.length,
+        shares: leisure.length > 0 && besidePool(h.ring, own, (levels ?? 0) >= 9 && h.area < 900 ? 2 * SHARED_M : SHARED_M),
         pitched: roof !== undefined && roof !== 'flat', year: num((h.t['start_date'] ?? h.t['construction_date'])?.match(/\d{4}/)?.[0]), modern: /new_objectivity|modern(ism|e)|bauhaus/.test(arch),
       })
       if (!family) continue
