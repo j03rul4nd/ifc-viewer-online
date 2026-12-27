@@ -1,7 +1,7 @@
 """The scenes of the house that gets a lift: before, the works, after, cut through its stair and its shaft."""
 from renovation_kit import write_scene
 
-CAMERA = {'position': [6.0, 12.5, 16.0], 'target': [6.0, 11.4, -11.0]}
+CAMERA = {'position': [6.05, 10.9, 17.2], 'target': [6.05, 10.6, -11.15]}
 # The plane looks at the back half: it goes through the cabin, the shaft, the landings and both flights.
 SECTION = {'point': [0, 0, -11.15], 'normal': [0, 0, -1]}
 

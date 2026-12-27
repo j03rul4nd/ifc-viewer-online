@@ -343,7 +343,7 @@ m.write(OUT, {'Outline': 'OpenStreetMap contributors, ODbL', 'Interior': 'Invent
 print(counts, totals, rooms, sep='\n')
 
 # ── Scenes: the same flat, the same camera, one picture each ──────────────────
-CAMERA = {'position': [5.4, 23.6, 0.1], 'target': [5.4, 10.9, -4.6]}
+CAMERA = {'position': [5.6, 22.3, -2.0], 'target': [5.6, 10.9, -5.45]}
 TEXT = {
     'before': ('before', f"The flat as it was: {len(rooms['BEFORE'])} rooms, three of them without a window, and seven partitions of hollow brick. Everything drawn here is EXISTING or DEMOLISH in the file."),
     'works': ('the works', f"What goes in yellow, what comes in red, what only stands during the works in blue, what stays in grey. {totals['PartitionRemoved_m2']:.0f} m2 of partition come down and {totals['PartitionBuilt_m2']:.0f} m2 go up."),
