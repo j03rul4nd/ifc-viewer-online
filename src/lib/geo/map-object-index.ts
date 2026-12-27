@@ -90,6 +90,8 @@ const insideArea = (a: AreaShape, x: number, y: number): boolean => insideRing(x
 function worthPicking(f: OsmFeature): boolean {
   if (f.kind === 'green' || f.kind === 'sand' || f.kind === 'rock') return !!f.name || !!f.style.sport
   if (f.waterJoin) return !!f.waterJoin.structure
+  // The front of a shop is part of its building: that is what one presses.
+  if (f.style.furniture === 'shop_front') return false
   return !!f.ring?.length || (!!f.point && f.kind !== 'road')
 }
 
@@ -110,6 +112,7 @@ export function postSize(f: OsmFeature): { h: number; r: number } {
   if (f.kind === 'tree') return { h: Math.max(3, f.height.heightM), r: Math.max(1, f.style.crownRadiusM ?? 3) }
   if (f.kind === 'signal') return { h: 3.6, r: 0.5 }
   if (f.kind === 'pier') return { h: Math.max(10, f.height.heightM), r: 4 }
+  if (f.style.yard) return { h: 2, r: Math.max(0.8, Math.min(3, f.style.yard.lengthM / 2)) }
   switch (f.style.furniture) {
     case 'street_lamp': return { h: 7, r: 0.4 }
     case 'street_access': return { h: 2.6, r: 2.2 }

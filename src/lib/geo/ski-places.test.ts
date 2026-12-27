@@ -118,9 +118,17 @@ describe('what a resort changes in its village', () => {
     expect(parts.map((p) => p.id)).toEqual(['w5', 'w5:p1'])
     for (const p of parts) for (const v of p.ring!) expect(inside(v.lat, v.lon)).toBeLessThan(2)
     const all = (f: OsmFeature, winter: boolean) => alpineFeatures([f], winter, { ...knows, piste: inside })
-    expect(all(road(), true).length).toBe(2)
+    // Of the two halves only the one a plough can drive to is cleared, and with no street at all neither is.
+    const street = (east: number, id: string): OsmFeature => ({ kind: 'road', id, widthM: 6, ring: [ll(east, -60), ll(east, 60)], style: { highway: 'residential' } } as unknown as OsmFeature)
+    const left = (...more: OsmFeature[]): string[] => alpineFeatures([road(), ...more], true, { ...knows, piste: inside }).filter((f) => f.id.startsWith('w5')).map((f) => f.id)
+    expect(left(street(-101, 'w8'))).toEqual(['w5'])
+    expect(left(street(-101, 'w8'), street(101, 'w9'))).toEqual(['w5', 'w5:p1'])
+    expect(left()).toEqual([])
     expect(all(road(), false)).toEqual([road()])
     expect(all(road({ highway: 'residential' }), true).length).toBe(1)
+    // A bench on the slope is not there in winter; one beside it is.
+    const bench = (east: number): OsmFeature => ({ kind: 'furniture', id: 'n1', point: ll(east, 0), style: { furniture: 'bench' } } as unknown as OsmFeature)
+    expect([all(bench(0), true).length, all(bench(60), true).length, all(bench(0), false).length]).toEqual([0, 1, 1])
     // A riverside promenade guessed for a city has no place down a slope.
     expect(all({ ...road(), id: 'promenade-3' }, false)).toEqual([])
     expect(all(road({ bridge: { kind: 'yes' } }), true).length).toBe(1)

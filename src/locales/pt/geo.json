@@ -421,6 +421,24 @@
     "scenery": "Cenografia",
     "whatIsIt": "O que inclui?"
   },
+  "trains": {
+    "title": "Trens em movimento",
+    "off": "Não",
+    "live": "Toei (ao vivo)",
+    "simulated": "Simulados",
+    "sourceLive": "Trens da Toei (ODPT, ao vivo)",
+    "sourceSimulated": "Trens (simulados)",
+    "chipSimulated": "Trens simulados",
+    "simulatedNote": "Não são trens reais: posições e horários são inventados sobre os trilhos do mapa.",
+    "chipLive": "Trens da Toei, ao vivo",
+    "estimated": "A fonte só informa estações. A posição entre duas estações é estimada.",
+    "none": "Agora não há nenhum trem da fonte nestes trilhos.",
+    "chipRecorded": "Trens da Toei, gravação de {{time}} (Tóquio)",
+    "guessed": "Trens com plataforma presumida: {{n}}. A fonte só informa a estação.",
+    "below": "{{n}} em túnel aqui. “Descer sob a rua” mostra esses trens.",
+    "wait": "Procurando trilhos e estações…",
+    "hint": "Os trens percorrem os trilhos do OpenStreetMap. A Toei, em Tóquio, publica em que estação está cada trem: a posição entre estações é estimada. Nos outros lugares os trens são simulados, e a tela informa isso."
+  },
   "georef": {
     "found": "Georreferenciado: vai ficar no sítio certo.",
     "partial": "Parcialmente georreferenciado: verifique a posição quando o mapa estiver ligado.",
@@ -551,7 +569,11 @@
     "markersNote": "Contorno de um modelo enterrado, e linhas de metro e túneis desenhados no solo.",
     "level": "Ver de cima",
     "levelAll": "Todo o modelo",
-    "levelHint": "O modelo é cortado acima deste piso. A cidade à volta fica inteira."
+    "levelHint": "O modelo é cortado acima deste piso. A cidade à volta fica inteira.",
+    "under": "No subsolo",
+    "underHint": "A cidade se apaga e você vê o que passa por baixo: túneis, plataformas, escadas e saídas. Clique em um trem ou em uma estação.",
+    "keepMap": "Manter o mapa por cima (raios X)",
+    "keepMapNote": "O mapa transparente de antes: útil para um túnel longo sob um monte."
   },
   "dem": {
     "title": "Modelo de elevação",
@@ -906,14 +928,28 @@
       "bridge": "Ponte",
       "road": "Estrada",
       "railway": "Ferrovia",
-      "ski-station": "Estação de esqui"
+      "ski-station": "Estação de esqui",
+      "flat": "Um apartamento ou loja dentro de um edifício"
     },
     "why": {
       "same": "O modelo é isto mesmo.",
       "inside": "Está onde o modelo tem o chão, uma parede ou uma abertura.",
       "mouth": "O modelo também tem esta descida.",
       "infrastructure": "É a mesma via, túnel ou ponte que o modelo."
-    }
+    },
+    "storey": "Piso",
+    "storeyStreet": "Ao nível da rua",
+    "storeyN": "Piso {{n}} · cerca de {{m}} m",
+    "hostView": "Edifício",
+    "colours": "Cores",
+    "coloursType": "Por tipo",
+    "coloursFile": "Do ficheiro",
+    "hostInside": "Dentro",
+    "hostOpen": "Aberto",
+    "hostWhole": "Inteiro",
+    "hostFound": "O edifício do mapa mantém-se e abre-se à altura do apartamento: pavimento a {{m}} m do passeio.",
+    "storeyHint": "O rés do chão conta como 0. As outras alturas são estimadas.",
+    "hostMissing": "O apartamento não está dentro de nenhum edifício do mapa. Mova-o para o seu."
   },
   "ski": {
     "title": "Estância de esqui",
@@ -921,7 +957,36 @@
     "winter": "Solo de inverno",
     "illustrative": "Ilustrativo, não é a neve atual.",
     "overlay": "Preencher as pistas com a cor da dificuldade",
-    "hint": "As pistas e os teleféricos vêm do OpenStreetMap. Quando a largura de uma pista não está mapeada, desenha-se a típica da sua dificuldade. A altura dos pilares, a curva do cabo, a forma das estações, as balizas e as redes são estimativas. A neve segue a altitude, o declive e a orientação: não é um boletim de neve."
+    "hint": "As pistas e os teleféricos vêm do OpenStreetMap. Quando a largura de uma pista não está mapeada, desenha-se a típica da sua dificuldade. A altura dos pilares, a curva do cabo, a forma das estações, as balizas, as redes e os canhões de neve são estimativas. A neve segue a altitude, o declive e a orientação: não é um boletim de neve.",
+    "states": {
+      "chip": "Teleféricos e pistas: dia simulado",
+      "chipLive": "Teleféricos e pistas: {{name}}",
+      "clock": "{{time}} · {{open}} de {{all}} teleféricos em marcha",
+      "wind": "Vento: {{n}} teleféricos parados",
+      "none": "Sem resposta: agora não se sabe nada",
+      "at": "Resposta das {{time}}",
+      "choice": "O que fazem os teleféricos e as pistas",
+      "off": "Como no mapa",
+      "simulated": "Dia simulado",
+      "hint": "Um dia na estância em 24 segundos: abertura, paragem por causa do vento e fecho. É inventado e o mapa di-lo. Uma fonte real com a mesma forma (teleféricos e pistas com id, nome e estado) pode ocupar o seu lugar no gémeo. O que ninguém comunica aparece como desconhecido.",
+      "state": "Agora",
+      "basisSim": "simulado",
+      "basisFeed": "comunicado às {{time}}",
+      "lift": {
+        "open": "Em marcha",
+        "closed": "Parado: fechado",
+        "hold": "Parado: em espera",
+        "scheduled": "Parado: abre mais tarde",
+        "unknown": "Desconhecido"
+      },
+      "run": {
+        "open": "Aberta",
+        "closed": "Fechada",
+        "hold": "Fechada por agora",
+        "scheduled": "Abre mais tarde",
+        "unknown": "Desconhecido"
+      }
+    }
   },
   "object": {
     "card": "Objeto do mapa",
@@ -945,6 +1010,13 @@
       "tunnel": "em túnel",
       "covered": "coberto",
       "trench": "em trincheira"
+    },
+    "drawnAs": {
+      "label": "Desenhado como",
+      "zakkyo": "Edifício estreito, um negócio por piso",
+      "office": "Edifício de escritórios",
+      "flats": "Prédio de apartamentos",
+      "store": "Grande armazém"
     },
     "basis": {
       "osm": "registado no OSM",
@@ -976,6 +1048,10 @@
       "voltage": "Tensão",
       "rotor": "Diâmetro do rotor",
       "supports": "Altura dos apoios"
+    },
+    "guess": {
+      "platform": "Contorno, vias, números e cobertura: OpenStreetMap. Forma da cobertura, postes, luzes, placas, escadas e lugar dos bancos ou máquinas: uma estimativa.",
+      "concourse": "O mapa diz que fica sobre as vias. A altura a que começa e as colunas: uma estimativa."
     },
     "factTo": {
       "clearance": "Altura livre sobre {{name}}",
@@ -1073,6 +1149,10 @@
       "shelter": "Abrigo",
       "wayDown": "Descida ao subterrâneo",
       "garageDoor": "Entrada de garagem",
+      "loadingDock": "Cais de carga",
+      "bikeStand": "Estacionamento de bicicletas",
+      "bins": "Contentores de lixo",
+      "clothesLine": "Estendal",
       "fence": "Vedação",
       "wall": "Muro",
       "hedge": "Sebe",
@@ -1094,6 +1174,21 @@
       "transformer": "Transformador",
       "windTurbine": "Aerogerador",
       "solarField": "Campo solar",
+      "swimmingPool": "Piscina",
+      "rollerCoaster": "Montanha-russa",
+      "parkTrain": "Comboio do parque",
+      "logFlume": "Descida em troncos",
+      "tobogganRun": "Pista de trenós",
+      "waterSlide": "Escorrega aquático",
+      "rideStation": "Estação da atração",
+      "slideTower": "Torre de escorregas",
+      "bigWheel": "Roda gigante",
+      "carousel": "Carrossel",
+      "dropTower": "Torre de queda",
+      "swingRide": "Cadeiras voadoras",
+      "swingingShip": "Barco pirata de baloiço",
+      "bumperCars": "Carrinhos de choque",
+      "fairgroundRide": "Atração de feira",
       "mast": "Mastro",
       "waterTower": "Torre de água",
       "chimney": "Chaminé",
@@ -1113,7 +1208,53 @@
       "pavilion": "Pavilhão",
       "gallery": "Galeria coberta",
       "torii": "Torii",
-      "stoneLantern": "Lanterna de pedra"
+      "stoneLantern": "Lanterna de pedra",
+      "skiLift": "Teleférico de esqui",
+      "piste": "Pista de esqui"
     }
+  },
+  "under": {
+    "down": "Descer sob a rua",
+    "up": "Voltar à rua",
+    "street": "Rua",
+    "platforms": "Plataformas",
+    "depths": "Profundidade sob a rua",
+    "station": "Estação",
+    "model": "O seu modelo",
+    "unnamed": "Estação {{n}}, sem nome no mapa",
+    "estimated": "Profundidades estimadas: o OpenStreetMap não as tem.",
+    "fromModel": "Profundidades medidas no modelo.",
+    "lines": "Linhas",
+    "runTrains": "Colocar trens (simulados)",
+    "wait": "Olhando sob a rua…",
+    "empty": "Aqui não há nada mapeado no subsolo.",
+    "train": "Trem",
+    "trainGone": "Este trem saiu do mapa.",
+    "at": "Parado em",
+    "next": "Próxima parada",
+    "offMap": "fora deste mapa",
+    "number": "Trem",
+    "rails": "Trilhos",
+    "below": "≈ {{m}} m sob a rua",
+    "simulated": "Simulado.",
+    "recorded": "Gravação.",
+    "live": "Ao vivo.",
+    "reported": "A fonte diz que está parado aqui.",
+    "between": "O seu lugar entre duas estações é estimado.",
+    "guess": "A fonte diz a estação; a plataforma é uma suposição.",
+    "follow": "Seguir este trem",
+    "stop": "Deixar de seguir",
+    "go": "Ir para lá"
+  },
+  "interior": {
+    "title": "Luz interior",
+    "off": "apagada",
+    "lamps": "Luzes acesas",
+    "level": "Brilho",
+    "colour": "Cor",
+    "warm": "quente",
+    "neutral": "neutra",
+    "cool": "fria",
+    "reset": "Repor"
   }
 }

@@ -6,7 +6,8 @@ import { streetDirectionSteps } from './power-poles'
 import { turbineSize, prevailingWindDeg } from './wind-turbine'
 import { infraLayerSteps } from './infra-layer'
 import { runToEnd } from './steps'
-import { damSurfaceM, planDam, underDams } from './dam-plan'
+import { damFootprint, damSurfaceM, planDam, underDams } from './dam-plan'
+import { damSteps } from './dam-mesh'
 import { monumentGeometry, monumentShape } from './monument-shapes'
 import { planSolar, solarRow } from './solar-field'
 import { planYard } from './power-yard'
@@ -171,12 +172,59 @@ describe('a dam', () => {
     expect(mid.reachM).toBeGreaterThan(35)
     expect(mid.footM).toBeCloseTo(60, 0)
   })
+  it('is as wide as the road it carries, and stands under it when its line was drawn along a parapet', () => {
+    const y = crest[0].y, plan = (off: number) => planDam('w1', { dam: 'gravity' }, crest, false, { groundM: ground, wet, road: { pts: Array.from({ length: 12 }, (_, i) => ({ x: crest[0].x + ((crest[crest.length - 1].x - crest[0].x) * (i + 3)) / 18, y: y + off })), halfM: 3 } })!
+    for (const off of [0, -5]) {
+      const p = plan(off), s = p.stations[20]
+      expect(p.widthM).toBeCloseTo(12.4, 0)
+      expect(s.y + (s.ny * p.widthM) / 2).toBeCloseTo(y + off, 0)
+    }
+  })
+  it('cuts the relief only behind its own face', () => {
+    const p = planDam('w1', { dam: 'gravity' }, crest, false, { groundM: ground, wet })!
+    for (const q of damFootprint(p)) {
+      const s = p.stations.reduce((a, b) => (Math.hypot(b.x - q.x, b.y - q.y) < Math.hypot(a.x - q.x, a.y - q.y) ? b : a)), d = (q.x - s.x) * s.nx + (q.y - s.y) * s.ny
+      expect(d).toBeGreaterThan(0); expect(d).toBeLessThan(s.reachM - 1)
+    }
+  })
   it('keeps the ground inside its body, and the road on its crest', () => {
-    const p = planDam('w1', { dam: 'gravity' }, crest, false, { groundM: ground, wet })!, under = underDams([p], 2)!, mid = p.stations[Math.floor(p.stations.length / 2)]
+    const p = planDam('w1', { dam: 'gravity' }, crest, false, { groundM: ground, wet })!, under = underDams([p])!, mid = p.stations[Math.floor(p.stations.length / 2)]
     const at = (d: number): number => under(mid.x + mid.nx * d, mid.y + mid.ny * d, 101)
     expect(at(p.widthM / 2)).toBeCloseTo(p.crestM, 0)
     for (let d = p.widthM + 1; d < mid.reachM - 1; d += 2) expect(at(d)).toBeLessThan(damSurfaceM(p, mid, d))
     expect(under(500, 500, 12)).toBe(12)
+  })
+  /** The same valley as elevation tiles give it: the wall a ramp of 70 m, bulging over the crest. */
+  const smeared = (x: number, y: number): number => (Math.abs(x) > 90 ? 120 : y > 0 ? 100 : y > -70 ? Math.max(40, 104 + y * 0.92) : 40)
+  it('stands on the floor of the valley and not on the smear of itself', () => {
+    const p = planDam('w1', { dam: 'gravity' }, crest, false, { groundM: smeared, wet })!, mid = p.stations[Math.floor(p.stations.length / 2)], under = underDams([p])!
+    expect(mid.ny).toBeCloseTo(-1)
+    expect(mid.footM).toBeCloseTo(40, 0)
+    expect(p.clearM).toBeGreaterThan(55)
+    // Nothing left of the ramp before the foot, and the valley beyond untouched.
+    for (let d = mid.reachM + 1; d < mid.reachM + 8; d += 2) expect(under(mid.x, mid.y - d, smeared(0, mid.y - d))).toBeLessThan(43)
+    expect(under(0, -160, 40)).toBe(40)
+  })
+  it('keeps the lake on the side whose water is mapped when the smear stands higher than it', () => {
+    const p = planDam('w1', {}, crest, false, { groundM: (x, y) => (y < 0 && y > -45 ? 104 : smeared(x, y)), wet })!
+    expect(p.stations[20].ny).toBeCloseTo(-1); expect(p.heldM).toBe(100)
+  })
+  it('lets the floods over only where a river starts right under a gravity dam', () => {
+    const river = (x: number, y: number): boolean => wet(x, y) || (Math.abs(x) < 30 && y < -40)
+    const make = (dam: 'gravity' | 'arch' | 'buttress', w = river) => planDam('w1', { dam }, crest, false, { groundM: smeared, wet: w })!
+    expect(make('gravity').spill!.bays).toBeGreaterThanOrEqual(2)
+    expect(make('gravity', wet).spill).toBeUndefined()
+    expect(make('arch').spill).toBeUndefined()
+    expect(make('buttress').type).toBe('buttress')
+    expect(make('arch').stations[20].reachM).toBeLessThan(make('gravity').stations[20].reachM / 2 + 5)
+  })
+  it('builds every type without a bad number and within its triangles', () => {
+    for (const dam of ['gravity', 'arch', 'buttress', 'embankment'] as const) {
+      const plan = planDam('w1', { dam }, crest, false, { groundM: smeared, wet: (x, y) => wet(x, y) || (Math.abs(x) < 30 && y < -40) })!
+      const g = runToEnd(damSteps([plan], { anchorLat: 41, anchorLon: 1, anchorElevationM: 40, sampleGroundM: () => 40 } as never))!, mesh = g.children[0] as THREE.Mesh, p = mesh.geometry.getAttribute('position').array as Float32Array
+      expect(p.every(Number.isFinite)).toBe(true)
+      expect(mesh.geometry.getIndex()!.count / 3).toBeLessThan(9000)
+    }
   })
   it('is not drawn where neither the relief nor the water says which way it falls', () => {
     expect(planDam('w3', {}, crest, false, { groundM: () => 10, wet: () => false })).toBeNull()

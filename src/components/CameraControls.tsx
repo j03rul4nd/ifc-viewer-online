@@ -303,7 +303,7 @@ export default function CameraControls({ viewerApiRef, visible, onToggle }: Came
       // below the panels. Open, it is a popover the user just asked for and it
       // goes on top: at z-[8] it opened BEHIND the properties panel, which is
       // the same "present but showing nothing" failure in a new place.
-      className={`absolute bottom-[76px] sm:bottom-4 right-4 select-none ${visible ? 'z-[21]' : 'z-[8]'}`}
+      className={`absolute bottom-[76px] sm:bottom-[calc(16px+var(--corner-credit))] right-4 select-none ${visible ? 'z-[21]' : 'z-[8]'}`}
       style={{ pointerEvents: 'auto' }}
     >
       {visible ? (
@@ -457,7 +457,7 @@ export default function CameraControls({ viewerApiRef, visible, onToggle }: Came
         title={`${t(looking ? 'look.exit' : 'look.enter')} (L)`}
         aria-label={t('look.enter')}
         aria-pressed={looking}
-        className={`absolute bottom-[142px] sm:bottom-[52px] right-4 z-[8] flex items-center justify-center w-8 h-8 max-md:w-10 max-md:h-10 rounded-lg backdrop-blur-[14px] border transition-colors pointer-events-auto ${
+        className={`absolute bottom-[142px] sm:bottom-[calc(52px+var(--corner-credit))] right-4 z-[8] flex items-center justify-center w-8 h-8 max-md:w-10 max-md:h-10 rounded-lg backdrop-blur-[14px] border transition-colors pointer-events-auto ${
           looking
             ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-contrast)]'
             : 'bg-[color-mix(in_srgb,var(--bg-app)_82%,transparent)] border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'

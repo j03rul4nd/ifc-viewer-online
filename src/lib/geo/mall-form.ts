@@ -1,7 +1,8 @@
 // ─── mall-form ────────────────────────────────────────────────────────────────
 // WHAT MAKES A SHOPPING CENTRE LOOK LIKE ONE: a long blank box, one or two tall
 // glazed ways in with a canopy and a lit sign over them, a strip of skylight down
-// the middle of its roof, and the machines that cool it.
+// the middle of its roof, and the machines that cool it. Along the walls people
+// walk past, a ground floor of shops: windows, doors, boards and a canopy.
 //
 // The outline and the floors are the map's. Where the doors are, the skylight
 // and the plant are ESTIMATES: the doors go in the longest free walls, on
@@ -9,7 +10,8 @@
 //
 // PURE: metres round the building's centre in, triangles out.
 
-import { Soup, mainAxis, type P2, type RGB } from './building-soup'
+import { mainAxis, type P2, type RGB } from './building-soup'
+import { SkinSoup } from './skin-soup'
 import { within } from './parking-bays'
 
 const GLASS: RGB = [0.040, 0.055, 0.068]
@@ -33,6 +35,13 @@ export interface MallShape {
   blocked(a: P2, b: P2): boolean
   /** The street at a point, metres over the building's own ground. */
   groundM(p: P2): number
+  /** What a wall looks at: 0 nothing, 3 an avenue (mall-kinds). Without it, no shops. */
+  street?(a: P2, b: P2): number
+  seed?: number
+  /** Garages, docks and mapped shops with fronts of their own: nothing goes over them. */
+  doors?: ReadonlyArray<P2 & { r: number }>
+  /** Near enough for piers, doors and the canopy. */
+  fine?: boolean
 }
 
 interface Side { a: P2; b: P2; l: number; n: P2 }
@@ -50,14 +59,77 @@ export function entranceSides(m: Pick<MallShape, 'ring' | 'blocked'>): Side[] {
   return [first, second].filter((s): s is Side => !!s)
 }
 
-export function mallForm(m: MallShape): Soup {
-  const out = new Soup()
-  for (const s of entranceSides(m)) entrance(out, m, s)
+export function mallForm(m: MallShape): SkinSoup {
+  const out = new SkinSoup(), ways = entranceSides(m)
+  for (const s of ways) entrance(out, m, s)
+  if (m.street && m.topM > 4.6) shops(out, m, ways)
   if (m.roof) roof(out, m)
+  out.pad()
   return out
 }
 
-function entrance(out: Soup, m: MallShape, s: Side): void {
+/** Boards over the shops: quiet, and none of them somebody's. */
+const BOARDS: ReadonlyArray<RGB> = [[0.10, 0.105, 0.115], [0.50, 0.49, 0.46], [0.24, 0.20, 0.16], [0.32, 0.33, 0.34], [0.11, 0.16, 0.15], [0.20, 0.07, 0.06]]
+const PIER: RGB = [0.52, 0.51, 0.48], RISER: RGB = [0.20, 0.20, 0.195]
+/** A shop's share of the wall, metres, and how much of a street makes one worth its rent. */
+const SHOP_M = 7.5, STREET = 0.55
+
+/** The stretches of a wall from `from` to `to` that nothing in `cuts` takes. */
+export function freeStretches(from: number, to: number, cuts: ReadonlyArray<readonly [number, number]>): Array<[number, number]> {
+  const out: Array<[number, number]> = []
+  let at = from
+  for (const [a, b] of [...cuts].sort((p, q) => p[0] - q[0])) {
+    if (a > at) out.push([at, Math.min(a, to)])
+    at = Math.max(at, b)
+    if (at >= to) return out
+  }
+  if (to > at) out.push([at, to])
+  return out
+}
+
+/** A ground floor of shops along the walls that look at a street, each on the level of the pavement before it. */
+function shops(out: SkinSoup, m: MallShape, ways: ReadonlyArray<Side>): void {
+  m.ring.forEach((a, i) => {
+    const b = m.ring[(i + 1) % m.ring.length], l = Math.hypot(b.x - a.x, b.y - a.y)
+    if (l < 6 || m.blocked(a, b) || m.street!(a, b) < STREET) return
+    const u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }, n = { x: u.y, y: -u.x }
+    const at = (t: number, d: number): P2 => ({ x: a.x + u.x * t + n.x * d, y: a.y + u.y * t + n.y * d })
+    const cuts: Array<[number, number]> = []
+    if (ways.some((s) => s.a === a)) { const w = Math.min(14, l * 0.4) / 2 + 0.9; cuts.push([l / 2 - w, l / 2 + w]) }
+    for (const d of m.doors ?? []) {
+      const x = d.x - a.x, y = d.y - a.y, t = x * u.x + y * u.y
+      if (Math.abs(x * n.x + y * n.y) < 1.5 && t > -d.r && t < l + d.r) cuts.push([t - d.r, t + d.r])
+    }
+    for (const [from, to] of freeStretches(0.5, l - 0.5, cuts)) {
+      if (to - from < 3.6) continue
+      const count = Math.max(1, Math.round((to - from) / SHOP_M)), w = (to - from) / count
+      for (let k = 0; k < count; k++) shop(out, m, at, u, from + k * w, w, (m.seed ?? 0) + i * 31 + k, k === count - 1)
+    }
+  })
+}
+
+function shop(out: SkinSoup, m: MallShape, at: (t: number, d: number) => P2, u: P2, t: number, w: number, seed: number, last: boolean): void {
+  const g = [0, w / 2, w].map((x) => m.groundM(at(t + x, 0.8))), z = Math.max(...g) + 0.28, low = Math.min(...g) - 0.2
+  const sill = z + 0.32, head = Math.min(z + 3.7, m.topM - 0.9), top = Math.min(z + 4.75, m.topM - 0.2), c = t + w / 2, tone = BOARDS[(seed * 7 + (seed >> 3)) % BOARDS.length]
+  if (head - sill < 2) return
+  out.wall(at(t, 0.13), at(t + w, 0.13), low, sill, RISER)
+  out.face(at(t, 0.13), at(t + w, 0.13), sill, head, { kind: 'display', tone: MULLION, p: 2.4, seed })
+  out.box(at(c, 0.19), u, w / 2, 0.19, head, top, tone)
+  if (!m.fine) return
+  for (const e of last ? [0, w] : [0]) out.box(at(t + e, 0.24), u, 0.24, 0.24, low, top + 0.12, PIER)
+  // A plain lit strip where the name would be, and the canopy one walks under.
+  out.box(at(c, 0.4), u, Math.min(1.5, w * 0.22), 0.04, head + 0.42, head + 0.72, SIGN)
+  out.box(at(c, 1.05), u, w / 2, 0.95, head - 0.02, head + 0.12, CANOPY)
+  const [p, q, r, s] = [at(t, 0.1), at(t + w, 0.1), at(t + w, 2), at(t, 2)]
+  out.quad([p.x, p.y, head - 0.03], [q.x, q.y, head - 0.03], [r.x, r.y, head - 0.03], [s.x, s.y, head - 0.03], PIER)
+  // The door: two leaves of glass in a frame, down to the pavement, to one side of the window.
+  const d = c + (seed % 2 ? 1 : -1) * w * 0.24
+  out.face(at(d - 0.95, 0.16), at(d + 0.95, 0.16), z + 0.02, z + 2.45, { kind: 'display', tone: MULLION, p: 1.9, seed: seed + 57 })
+  for (const k of [-1, 0, 1]) out.box(at(d + k * 0.95, 0.22), u, 0.045, 0.05, z, z + 2.5, MULLION)
+  out.box(at(d, 0.22), u, 0.99, 0.05, z + 2.42, z + 2.52, MULLION)
+}
+
+function entrance(out: SkinSoup, m: MallShape, s: Side): void {
   const u = { x: (s.b.x - s.a.x) / s.l, y: (s.b.y - s.a.y) / s.l }
   const w = Math.min(14, s.l * 0.4), h = Math.min(m.topM - 0.6, 9.5), deep = 1.3, mid = s.l / 2
   if (h < 3.4) return
@@ -77,7 +149,9 @@ function entrance(out: Soup, m: MallShape, s: Side): void {
   for (let r = 1; r <= rows; r++) out.box(at(0, deep + 0.03), u, w / 2, 0.05, z0 + (h * r) / rows - 0.09, z0 + (h * r) / rows, MULLION)
   // Doors in the middle bays, a canopy over them, a band of light where the name would be.
   const d = Math.min(w * 0.42, 5.2)
+  // Through them one sees the hall, lit.
   out.box(at(0, deep + 0.05), u, d / 2, 0.05, z0, z0 + 2.4, DOOR)
+  out.face(at(-d / 2, deep + 0.11), at(d / 2, deep + 0.11), z0, z0 + 2.4, { kind: 'display', tone: MULLION, p: 9, seed: m.seed ?? 5 })
   for (let i = 0; i <= 4; i++) out.box(at(-d / 2 + (d * i) / 4, deep + 0.12), u, 0.035, 0.035, z0, z0 + 2.4, MULLION)
   const over = z0 + Math.min(3.1, h - 0.4)
   out.box(at(0, deep + 1.2), u, w / 2 + 0.6, 1.25, over, over + 0.22, CANOPY)
@@ -85,7 +159,7 @@ function entrance(out: Soup, m: MallShape, s: Side): void {
 }
 
 /** Skylight and plant, each only where the roof under it is there. */
-function roof(out: Soup, m: MallShape): void {
+function roof(out: SkinSoup, m: MallShape): void {
   const u = mainAxis(m.ring), n = { x: -u.y, y: u.x }, s = m.ring.map((p) => p.x * u.x + p.y * u.y), t = m.ring.map((p) => p.x * n.x + p.y * n.y)
   const s0 = Math.min(...s), s1 = Math.max(...s), t0 = Math.min(...t), t1 = Math.max(...t)
   if (t1 - t0 < 20 || s1 - s0 < 30) return

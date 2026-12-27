@@ -1429,6 +1429,13 @@ export default function App() {
   useEffect(() => {
     if (urlParams.hideFeatures.length) useGeoStore.getState().setSceneHidden(urlParams.hideFeatures)
   }, [urlParams.hideFeatures])
+  // `?rails=` (a scene's view.rails): tracks whose height its models know.
+  useEffect(() => {
+    if (urlParams.rails.length) useGeoStore.getState().setSceneRails(urlParams.rails)
+  }, [urlParams.rails])
+  useEffect(() => {
+    if (urlParams.interior) useGeoStore.getState().setInterior(urlParams.interior)
+  }, [urlParams.interior])
 
   // ── Scene document (`?scene=` / `#scene=`, scene-doc/) ──────────────────────
   // Its models, map, background and camera came in as URL parameters before
@@ -1664,22 +1671,36 @@ export default function App() {
     }, 400)
     return () => window.clearTimeout(timer)
   }, [loadsActive, urlParams])
+  // The link asks for the file's colours once; after that the switch of the map panel has them.
+  const fileColours = useGeoStore((s) => s.modelColours === 'file')
+  const fileColoursOn = useRef(false)
+  useEffect(() => { if (urlParams.finish === 'file') useGeoStore.getState().setModelColours('file') }, [urlParams])
   // `?grid=0` / `?finish=clay` (product pages): applied each time the loads
   // settle, so models added later by the SDK get the same treatment.
   useEffect(() => {
     if (loadsActive) return
-    if (urlParams.grid !== false && !urlParams.finish) return
+    if (urlParams.grid !== false && !urlParams.finish && !fileColours && !fileColoursOn.current) return
     if (useSceneStore.getState().models.length === 0) return
     const api = viewerApiRef.current
     if (!api) return
+    if (fileColoursOn.current && !fileColours) void api.setPresentationLook(null)
+    fileColoursOn.current = fileColours
     if (urlParams.finish === 'clay') {
       void api.setPresentationLook({ base: 'clay', baseColor: CLAY_FINISH, baseOpacity: 1, focusTypes: [], focusColor: null, hideGrid: urlParams.grid === false })
     } else if (urlParams.grid === false) {
       api.setGridVisible(false)
     }
+    if (fileColours) void api.setPresentationLook({ base: 'file', baseColor: CLAY_FINISH, baseOpacity: 1, focusTypes: [], focusColor: null, hideGrid: urlParams.grid === false })
     // Soft daylight: the default studio light's navy ground bounce turns every wall blue on a light page.
-    if (urlParams.finish) api.setLighting(LIGHTS.morning.light)
-  }, [loadsActive, urlParams])
+    else if (urlParams.finish && urlParams.finish !== 'file') api.setLighting(LIGHTS.morning.light)
+  }, [loadsActive, urlParams, fileColours])
+  // `?section=` (a scene's own cut): once, when the first loads settle. After that it is the section tool's.
+  const linkedCutRef = useRef(false)
+  useEffect(() => {
+    if (!urlParams.section || loadsActive || linkedCutRef.current || sceneModels.length === 0) return
+    linkedCutRef.current = true
+    viewerApiRef.current?.getSections().applyPlanes([{ point: vec3(urlParams.section.point), normal: vec3(urlParams.section.normal) }])
+  }, [loadsActive, sceneModels.length, urlParams])
   // Auto-frame (every embed, SDK 1.18): each time the loads settle with a
   // different set of models, frame them all from iso with a margin. The
   // loader's own fit puts the box edge to edge, head-on — a catalogue window
@@ -4569,7 +4590,7 @@ export default function App() {
               detail:       pick(cmd.detail, ['simple', 'detailed', 'showcase'] as const),
               terrainStyle: pick(cmd.terrainStyle, ['imagery', 'shaded', 'hypsometric', 'slope', 'ecosystem'] as const),
               exaggeration: typeof cmd.exaggeration === 'number' ? Math.min(3, Math.max(1, cmd.exaggeration)) : undefined,
-              subsurface:   pick(cmd.subsurface, ['surface', 'xray', 'cut'] as const),
+              subsurface:   pick(cmd.subsurface, ['surface', 'under', 'xray', 'cut'] as const),
               subsurfaceMarkers: typeof cmd.subsurfaceMarkers === 'boolean' ? cmd.subsurfaceMarkers : undefined,
             }, { unavailable: 'Map mode did not come up in time', subscriberTimeoutMs: 60_000, timeoutMs: 180_000 })
             return siteStateOut()

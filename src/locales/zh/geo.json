@@ -421,6 +421,24 @@
     "scenery": "布景",
     "whatIsIt": "包含哪些内容？"
   },
+  "trains": {
+    "title": "行驶中的列车",
+    "off": "关闭",
+    "live": "都营（实时）",
+    "simulated": "模拟",
+    "sourceLive": "都营列车（ODPT，实时）",
+    "sourceSimulated": "列车（模拟）",
+    "chipSimulated": "模拟列车",
+    "simulatedNote": "并非真实列车：位置和时间是在地图轨道上虚构的。",
+    "chipLive": "都营列车，实时",
+    "estimated": "数据源只给出车站，两站之间的位置为估算。",
+    "none": "目前这些轨道上没有数据源中的列车。",
+    "chipRecorded": "都营列车，{{time}}（东京时间）的记录",
+    "guessed": "站台为推测的列车：{{n}} 列。数据只给出车站。",
+    "below": "隧道内有 {{n}} 列。用“下到街道下面”可以看到。",
+    "wait": "正在查找轨道和车站…",
+    "hint": "列车沿 OpenStreetMap 中的轨道行驶。东京都营交通公布每列车所在的车站，站间位置为估算。其他地方的列车均为模拟，屏幕上会注明。"
+  },
   "georef": {
     "found": "已有地理参考，模型会落在正确位置。",
     "partial": "地理参考不完整，开启后请检查位置。",
@@ -551,7 +569,11 @@
     "markersNote": "在地面上绘制地下模型的轮廓以及地铁线路和隧道。",
     "level": "俯视楼层",
     "levelAll": "整个模型",
-    "levelHint": "模型在这一层以上被切开，周围的城市保持完整。"
+    "levelHint": "模型在这一层以上被切开，周围的城市保持完整。",
+    "under": "地下",
+    "underHint": "城市变暗，露出下面的隧道、站台、楼梯和出口。点选一列车或一个车站。",
+    "keepMap": "保留上方地图（透视）",
+    "keepMapNote": "以前的透明地图：适合查看山下的长隧道。"
   },
   "dem": {
     "title": "高程模型",
@@ -906,14 +928,28 @@
       "bridge": "桥梁",
       "road": "道路",
       "railway": "铁路",
-      "ski-station": "滑雪场站"
+      "ski-station": "滑雪场站",
+      "flat": "楼内的一套住宅或店铺"
     },
     "why": {
       "same": "模型就是这个对象。",
       "inside": "它位于模型的地面、墙体或开口处。",
       "mouth": "模型也有这个下行通道。",
       "infrastructure": "它与模型是同一条轨道、隧道或桥梁。"
-    }
+    },
+    "storey": "楼层",
+    "storeyStreet": "街道高度",
+    "storeyN": "地面层以上第{{n}}层 · 约{{m}} 米",
+    "hostView": "建筑",
+    "colours": "颜色",
+    "coloursType": "按类型",
+    "coloursFile": "文件中的颜色",
+    "hostInside": "室内",
+    "hostOpen": "打开",
+    "hostWhole": "完整",
+    "hostFound": "地图上的建筑会保留，并在这套住宅的高度打开：地面距人行道{{m}} 米。",
+    "storeyHint": "地面层算作0，其他楼层的高度为估算。",
+    "hostMissing": "这套住宅不在地图上的任何建筑内。请把它移到所属建筑。"
   },
   "ski": {
     "title": "滑雪场",
@@ -921,7 +957,36 @@
     "winter": "冬季地面",
     "illustrative": "仅为示意，并非当前积雪。",
     "overlay": "用难度颜色填充雪道",
-    "hint": "雪道和缆车来自 OpenStreetMap。没有标注宽度的雪道按其难度的常见宽度绘制。支架高度、缆绳下垂、站房外形、标杆和护网均为估计。积雪按海拔、坡度和朝向绘制，并非雪况报告。"
+    "hint": "雪道和缆车来自 OpenStreetMap。没有标注宽度的雪道按其难度的常见宽度绘制。支架高度、缆绳下垂、站房外形、标杆、护网和造雪机均为估计。积雪按海拔、坡度和朝向绘制，并非雪况报告。",
+    "states": {
+      "chip": "缆车与雪道：模拟的一天",
+      "chipLive": "缆车与雪道：{{name}}",
+      "clock": "{{time}} · {{all}} 条缆车中 {{open}} 条运行中",
+      "wind": "大风：{{n}} 条缆车暂停",
+      "none": "没有回应：目前状态未知",
+      "at": "{{time}} 的回应",
+      "choice": "缆车与雪道的状态",
+      "off": "按地图显示",
+      "simulated": "模拟的一天",
+      "hint": "用 24 秒演示滑雪场的一天：开放、因大风停运、关闭。内容为虚构，地图上也会注明。相同格式的真实数据源（带 id、名称和状态的缆车与雪道）可以在孪生中取代它。无人报告的一律显示为未知。",
+      "state": "现在",
+      "basisSim": "模拟",
+      "basisFeed": "{{time}} 报告",
+      "lift": {
+        "open": "运行中",
+        "closed": "停止：已关闭",
+        "hold": "停止：暂停中",
+        "scheduled": "停止：稍后开放",
+        "unknown": "未知"
+      },
+      "run": {
+        "open": "开放",
+        "closed": "关闭",
+        "hold": "暂时关闭",
+        "scheduled": "稍后开放",
+        "unknown": "未知"
+      }
+    }
   },
   "object": {
     "card": "地图对象",
@@ -945,6 +1010,13 @@
       "tunnel": "隧道内",
       "covered": "有顶盖",
       "trench": "路堑内"
+    },
+    "drawnAs": {
+      "label": "绘制为",
+      "zakkyo": "窄楼，每层一家商户",
+      "office": "办公楼",
+      "flats": "公寓楼",
+      "store": "百货商店"
     },
     "basis": {
       "osm": "OSM 标注",
@@ -976,6 +1048,10 @@
       "voltage": "电压",
       "rotor": "风轮直径",
       "supports": "杆塔高度"
+    },
+    "guess": {
+      "platform": "轮廓、轨道、站台编号和有无雨棚来自 OpenStreetMap。雨棚形状、立柱、灯具、标牌、楼梯以及长椅或售货机的位置均为估计。",
+      "concourse": "地图标明它位于轨道上方。其底部高度和立柱为估计。"
     },
     "factTo": {
       "clearance": "{{name}}上方净空",
@@ -1073,6 +1149,10 @@
       "shelter": "候车亭或凉亭",
       "wayDown": "地下入口",
       "garageDoor": "车库入口",
+      "loadingDock": "装卸货平台",
+      "bikeStand": "自行车停车处",
+      "bins": "垃圾与回收桶",
+      "clothesLine": "晾衣架",
       "fence": "围栏",
       "wall": "围墙",
       "hedge": "绿篱",
@@ -1094,6 +1174,21 @@
       "transformer": "变压器",
       "windTurbine": "风力发电机",
       "solarField": "太阳能电站",
+      "swimmingPool": "游泳池",
+      "rollerCoaster": "过山车",
+      "parkTrain": "园区小火车",
+      "logFlume": "激流勇进",
+      "tobogganRun": "滑道",
+      "waterSlide": "水滑梯",
+      "rideStation": "游乐设施站台",
+      "slideTower": "滑梯塔",
+      "bigWheel": "摩天轮",
+      "carousel": "旋转木马",
+      "dropTower": "跳楼机",
+      "swingRide": "飞椅",
+      "swingingShip": "海盗船",
+      "bumperCars": "碰碰车",
+      "fairgroundRide": "游乐设施",
       "mast": "天线塔",
       "waterTower": "水塔",
       "chimney": "烟囱",
@@ -1113,7 +1208,53 @@
       "pavilion": "亭子",
       "gallery": "廊",
       "torii": "鸟居",
-      "stoneLantern": "石灯笼"
+      "stoneLantern": "石灯笼",
+      "skiLift": "滑雪缆车",
+      "piste": "雪道"
     }
+  },
+  "under": {
+    "down": "下到街道下面",
+    "up": "回到街面",
+    "street": "街面",
+    "platforms": "站台",
+    "depths": "街面以下的深度",
+    "station": "车站",
+    "model": "你的模型",
+    "unnamed": "车站 {{n}}（地图上没有名称）",
+    "estimated": "深度为估算值：OpenStreetMap 没有深度数据。",
+    "fromModel": "深度取自模型。",
+    "lines": "线路",
+    "runTrains": "运行列车（模拟）",
+    "wait": "正在查看街道下面…",
+    "empty": "这里的地图上没有地下内容。",
+    "train": "列车",
+    "trainGone": "这列车已驶出地图。",
+    "at": "停靠",
+    "next": "下一站",
+    "offMap": "在此地图之外",
+    "number": "车次",
+    "rails": "轨道",
+    "below": "街面以下约 {{m}} 米",
+    "simulated": "模拟。",
+    "recorded": "记录。",
+    "live": "实时。",
+    "reported": "数据源显示它停在这里。",
+    "between": "两站之间的位置是估算的。",
+    "guess": "数据源只给出车站，站台是推测的。",
+    "follow": "跟随这列车",
+    "stop": "停止跟随",
+    "go": "前往"
+  },
+  "interior": {
+    "title": "室内灯光",
+    "off": "已关闭",
+    "lamps": "开灯",
+    "level": "亮度",
+    "colour": "颜色",
+    "warm": "暖色",
+    "neutral": "中性",
+    "cool": "冷色",
+    "reset": "恢复默认"
   }
 }

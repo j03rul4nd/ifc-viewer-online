@@ -466,7 +466,7 @@ const LAMP_POOLS_GLSL = /* glsl */ `
     return 0.42 + 1.75 * sum;
   }
 `
-const STREET_GLOW = { value: new THREE.Color(0, 0, 0) }
+export const STREET_GLOW = { value: new THREE.Color(0, 0, 0) }
 const LAMP = new THREE.Color()
 /** Lamplight that does not depend on the surface: tarmac is not lost beside paving. */
 const STREET_GLOW_GLSL = 'uStreetGlow * (0.23 + ALBEDO)'
@@ -714,6 +714,11 @@ export function createSurfaceMaterial(
           float along = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 3.0);
           vec3 into = mix(vec3(1.0), mix(vec3(0.76, 0.86, 0.92), vec3(1.05), along), fieldAt().inner);
           paint *= into;
+          #ifdef USE_COLOR
+            // The moat keeps its green and the reservoir its depth (water-kind); at the rim of what
+            // was fetched it is the map's own water again. A park lake of Shanghai (1.0) has a tone of its own.
+            if (vRough < 0.95) paint *= mix(vec3(1.0), clamp(vColor.rgb / vec3(0.052, 0.130, 0.160), 0.45, 2.0), fieldAt().inner * (1.0 - w.foam));
+          #endif
           #ifdef USE_FOG
             // Far off and low, water is the colour of the air over it.
             paint = mix(paint, fogColor * 0.92, 0.42 * along * fieldAt().inner);

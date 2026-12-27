@@ -46,6 +46,22 @@ describe('height prior learns only from real measurements', () => {
     const learned = buildHeightPrior([...both, ...counted])
     expect(learned.heightFor('office', 2000)).toBeCloseTo(88, 5)
   })
+  it('measures a storey without the storeys in the roof, and counts them once', () => {
+    const ring = (i: number) => [[0, 0], [0, 12], [9, 12], [9, 0], [0, 0]].map(([y, x]) => ({ lat: 52.45 + (y + i * 30) / 111_320, lon: 13.45 + x / 67_800 }))
+    const way = (i: number, tags: Record<string, string>) => ({ type: 'way', id: i + 1, tags, geometry: ring(i) })
+    const f = parseOsmFeatures({ elements: [
+      ...Array.from({ length: 12 }, (_, i) => way(i, { building: 'house', height: '11', 'building:levels': '2', 'roof:levels': '2', 'roof:shape': 'gabled' })),
+      way(20, { building: 'house', 'building:levels': '2', 'roof:levels': '1', 'roof:shape': 'gabled' }),
+    ] })
+    const own = f.find((x) => x.id === 'w21')!
+    // (11 - 2 roof storeys) / 2, not 11 / 2.
+    expect(own.height.heightM).toBeCloseTo(2 * ((11 - 2 * ROOF_LEVEL_M) / 2) + ROOF_LEVEL_M, 5)
+    expect(own.style.roofCounted).toBe(true)
+  })
+  it('takes no storey height from a building whose roof storeys leave less than a room', () => {
+    const own: HeightSample[] = Array.from({ length: 12 }, () => ({ type: 'house', areaM2: 70, heightM: 10.2, levels: 2, roofM: 2 * ROOF_LEVEL_M }))
+    expect(buildHeightPrior(own).storeyHeightFor('house') ?? 3.2).toBeCloseTo(3.2, 5)
+  })
   it('ignores heights flagged as estimated', () => {
     const els = Array.from({ length: 12 }, (_, i) => ({
       type: 'way', id: i + 1, tags: { building: 'yes', height: '60', 'note:height': 'estimated' },

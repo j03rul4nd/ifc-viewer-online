@@ -51,6 +51,8 @@ export interface HeightSample {
    * metres per storey, which is otherwise a constant we assume.
    */
   levels?: number | null
+  /** Of that height, what its counted roof storeys take, metres: a storey is measured without them. */
+  roofM?: number
   /**
    * True when `heightM` is NOT measured: the building states only a storey
    * count, carried in `levels`. The prior converts it with the storey height
@@ -130,10 +132,16 @@ export interface HeightPrior {
   readonly sampleCount: number
 }
 
+/** The lists only grow, so one is as it was while its length is: asked once a building, sorted once. */
+const medians = new WeakMap<number[], { n: number; value: number }>()
 function median(xs: number[]): number {
+  const had = medians.get(xs)
+  if (had?.n === xs.length) return had.value
   const s = [...xs].sort((a, b) => a - b)
   const mid = s.length >> 1
-  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2
+  const value = s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2
+  medians.set(xs, { n: xs.length, value })
+  return value
 }
 
 const bandOf = (areaM2: number): 'small' | 'large' =>
@@ -199,8 +207,10 @@ export function buildHeightPrior(samples: ReadonlyArray<HeightSample>): HeightPr
     // Only a building stating BOTH measures the local storey height.
     const levels = s.levels
     if (levels != null && Number.isFinite(levels) && levels > 0) {
-      const perStorey = s.heightM / levels
-      if (perStorey >= MIN_STOREY_M && perStorey <= MAX_STOREY_M) {
+      const perStorey = (s.heightM - (s.roofM ?? 0)) / levels
+      // Less than a room and its floor once the roof is off: its attics were counted with lower
+      // ceilings than ours, and how much lower nobody says. It measures nothing.
+      if (perStorey >= (s.roofM ? 2.7 : MIN_STOREY_M) && perStorey <= MAX_STOREY_M) {
         const list = storeyByType.get(type)
         if (list) list.push(perStorey)
         else storeyByType.set(type, [perStorey])

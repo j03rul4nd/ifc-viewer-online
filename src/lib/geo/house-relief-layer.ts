@@ -120,7 +120,7 @@ const KIT_VERTEX = /* glsl */ `
 function boxMaterial(): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ metalness: 0, roughness: 0.88 })
   m.name = 'house-kit'
-  m.customProgramCacheKey = () => 'house-kit-4'
+  m.customProgramCacheKey = () => 'house-kit-5'
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, FACADE_LOOK, OPEN_UNIFORMS)
     shader.vertexShader = shader.vertexShader
@@ -128,11 +128,16 @@ function boxMaterial(): THREE.MeshStandardMaterial {
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${KIT_VERTEX}`)
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${LOOK_PARS}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\nfloat kitDark = 1.0 - smoothstep(0.045, 0.06, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)));\n${KIT_GLASS}\n${LOOK_MAIN}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\nfloat kitDark = 1.0 - smoothstep(0.045, 0.06, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)));
+// Brighter than white is a fitting: opal by day, lit after dark.
+float kitLamp = step(1.01, diffuseColor.r);
+vec3 kitLight = diffuseColor.rgb;
+diffuseColor.rgb = min(diffuseColor.rgb, vec3(0.80));
+${KIT_GLASS}\n${LOOK_MAIN}`)
       // The panes of a gallery are the darkest boxes, and they are glass.
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.16, kitDark);')
       // After dark somebody is in behind them.
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uGlowColor * uWindowGlow * kitDark * 0.34;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uWindowGlow * (uGlowColor * kitDark * 0.34 + kitLight * kitLamp * 0.9);')
       .replace('#include <aomap_fragment>', LOOK_SKY)
   }
   return m

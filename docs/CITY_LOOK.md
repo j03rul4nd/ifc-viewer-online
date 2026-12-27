@@ -240,6 +240,34 @@ what stands out of the walls), at Detailed and Showcase:
 
 All of it is an ESTIMATE unless tagged. On a low device the walls keep their drawn balconies.
 
+## Blocks of flats (2026-12)
+
+`housing-estates` decides at parse time which family a block of flats is of; `housing-front` draws it;
+`housing-yards` lays out what lies between the blocks. Nothing is chosen by the name of a place.
+
+| Family | Read from |
+|---|---|
+| `bloc-es` | Mediterranean region; a slab (≥ 26 m, up to 17 m deep) or a tower of 9 storeys with nobody against its long sides |
+| `danchi` | Japan; `building=apartments`, ≥ 36 m long, 5.5 to 17 m deep, not hemmed in |
+| `zeile`, `platte` | Germany and its neighbours; a free slab of up to 5 storeys, or of 6 and more without a pitched roof |
+| `siedlung` | the same region; `start_date` 1919-1939, `building:architecture` of the modern movement, or a low chain of stairs |
+| `blockrand` | the same region; flats that share walls and have 4 storeys or more, or a closed court |
+| `reihe` | `building=terrace`, or four and more `building=house` that share walls in a line |
+
+- **Which side is which**: mapped entrances first, then the nearest way (for a danchi the north, where
+  its galleries are). Stairs one side, balconies the other, blank ends. A door stands where it is
+  mapped, else one to every stair (`STAIR_M`). A shop mapped at a door makes a ground floor of shops.
+- **One wall, one front**: `straightSpans` joins the edges an entrance or a neighbour splits. A garage or a
+  mapped shop (`wall-openings`) takes its bay; the way in moves to the next free one.
+- **Between the blocks**: mapped bicycle stands, containers and playgrounds go where they are mapped
+  (`observed`). Paths to the doors, hedges, bins, racks, washing lines and the trees of a lawn or a rear court are the viewer's own
+  (`visual-only`), and are left out where the mapped thing is near.
+- **Cost**: no draw call of their own. Bodies are copies in the kit of `house-relief`, within 330 m; from
+  further away the pattern in the facade shader (4: concrete panels, 5: plain render) is what is left.
+- A ground floor over 3.3 m is a shop front to the shader: that of a block of flats stays clear of it.
+- Guessed: heights of danchi without storeys (31 m if longer than 58 m, else 14.6 m, basis kept as a guess),
+  the trades, the blinds, the washing, which balconies were glazed in.
+
 ## Monuments
 
 `monumentShape(tags)` reads `man_made`, `historic` and `building`, never a name.
@@ -291,6 +319,33 @@ signs, screens) is drawn per pixel in the facades' one material by
 `store-skin-shader`: a quad says which with a negative `aFacB.x`. No textures and
 no draw calls of their own. Signs and screens carry flat shapes and colours only:
 never a letter, never the mark of a firm.
+
+The walls of a store no shop window looks out of are `store-flank`: stairs with a slit of
+windows, goods doors, grilles of the plant floors, ducts, a blank sign high up.
+
+## Ordinary buildings of an East Asian street (2026-12)
+
+In the sign cities (Japan, Korea, Taiwan, Hong Kong) `mall-kinds` (`streetForm`) says what each
+building without a front of its own is. Never by the name of a place: by use, footprint, height and
+by how much trade is mapped within about 125 m (shop buildings, and mapped shops at half each).
+
+| Form | Read from | Drawn by |
+|---|---|---|
+| `zakkyo`, a business a floor | generic or shop building of up to 520 m2 and 11 to 46 m where the street trades | `street-forms` |
+| `office` | `building=office` and its like; generic or shops of 46 m and more, or bigger than a zakkyo where the street trades | `street-forms` |
+| `flats` | `building=apartments` that is no danchi; generic of 10 to 46 m where nobody trades (Japan) | `housing-front`, family `mansion` |
+| house | small plot, height a guess, away from shops; and half of those among shops where the quarter is low | `house-relief`, with the door, frames and poles of `house-jp` |
+
+- **Which wall is which**: the best street gets the front and the way in, a wall with a neighbour
+  within 2.2 m that is tall enough is blank, the rest is a back with its machines and steel stair.
+- **The way in** of a zakkyo is cut out of the wall in an end bay no mapped shop has: a lobby 1.45 m
+  deep, or on about one in three an open stair up to the roof.
+- **Heights nobody gave** differ from plot to plot where the street trades. They stay guesses: the
+  panel says so, and says `drawn as` what, as an estimate.
+- **Light**: a box brighter than 1 in the kit is a fitting (`LAMP`), opal by day and lit after dark. The
+  warm wash of a street is measured from the foot of each wall, not from one level for the whole map.
+- **Cost**: bodies are copies of the kit within 330 m (a tower: up to 700 m), the smallest ones within 170 m. The band
+  pattern (6) and the window pattern (7) of the facade shader draw tiles, close up only.
 
 ## Chinese cities (2026-12)
 

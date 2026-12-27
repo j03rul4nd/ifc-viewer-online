@@ -11,10 +11,12 @@
 // industrial-* and dam-*.
 
 import { parseLengthM } from './buildings'
+import { poolTagsOf, type PoolTags } from './pool-plan'
+import { rideHeightM, rideTagsOf, type RideTags } from './ride-tags'
 
 export type InfraKind =
   | 'support' | 'line' | 'portal' | 'substation' | 'transformer' | 'turbine' | 'solar'
-  | 'dam' | 'mast' | 'water_tower' | 'chimney' | 'tank' | 'silo' | 'pipeline' | 'bund'
+  | 'dam' | 'mast' | 'water_tower' | 'chimney' | 'tank' | 'silo' | 'pipeline' | 'bund' | 'pool' | 'ride'
 
 /** How the arms carry the conductors. */
 export type TowerDesign = 'barrel' | 'danube' | 'one-level' | 'triangle' | 'delta' | 'h-frame' | 'pole'
@@ -44,6 +46,10 @@ export interface Infra {
   widthM?: number
   /** Dams: `gravity`, `arch`, `embankment`… */
   dam?: 'gravity' | 'arch' | 'embankment' | 'buttress'
+  /** Pools and ornamental basins: what their tags say (pool-plan). */
+  pool?: PoolTags
+  /** Rides of a park: a track, a slide, a wheel (ride-tags). */
+  ride?: RideTags
   /** Masts: a guyed lattice, a lattice tower, or a tube. */
   mast?: 'lattice' | 'guyed' | 'tube'
   /** Substations: the map has its own fence or wall on the same line. */
@@ -126,6 +132,9 @@ export function infraOf(tags: Record<string, string> | undefined, type: string):
     if ((power === 'generator' || power === 'plant') && source === 'solar' && !node
       && !t['building'] && !/roof/.test(`${t['location'] ?? ''} ${t['generator:place'] ?? ''}`) && !(parseFloat(t['layer'] ?? '0') > 0) && t['generator:solar:tracker'] !== 'dual') return { kind: 'solar' }
   }
+  if (!node) { const pool = poolTagsOf(t); if (pool) return { kind: 'pool', pool } }
+  const ride = rideTagsOf(t, type)
+  if (ride) return { kind: 'ride', ride, heightM: rideHeightM(t) }
   // A dam mapped as a barrage across a river is a weir with gates: water-crossings has the water of it.
   if (!node && (t['waterway'] === 'dam' || made === 'dam') && !hidden(t)) {
     const d = `${t['dam:type'] ?? ''} ${t['design'] ?? ''} ${t['embankment'] ?? ''} ${t['material'] ?? ''}`.toLowerCase()

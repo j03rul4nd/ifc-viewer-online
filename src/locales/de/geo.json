@@ -421,6 +421,24 @@
     "scenery": "Staffage",
     "whatIsIt": "Was ist enthalten?"
   },
+  "trains": {
+    "title": "Fahrende Züge",
+    "off": "Aus",
+    "live": "Toei (live)",
+    "simulated": "Simuliert",
+    "sourceLive": "Toei-Züge (ODPT, live)",
+    "sourceSimulated": "Züge (simuliert)",
+    "chipSimulated": "Simulierte Züge",
+    "simulatedNote": "Keine echten Züge: Positionen und Zeiten sind auf den kartierten Gleisen erfunden.",
+    "chipLive": "Toei-Züge, live",
+    "estimated": "Die Quelle nennt nur Stationen. Die Position dazwischen ist geschätzt.",
+    "none": "Zurzeit fährt kein Zug der Quelle auf diesen Gleisen.",
+    "chipRecorded": "Toei-Züge, Aufzeichnung vom {{time}} (Tokio)",
+    "guessed": "Züge mit vermutetem Bahnsteig: {{n}}. Die Quelle nennt nur den Bahnhof.",
+    "below": "{{n}} hier im Tunnel. „Unter die Straße gehen“ zeigt sie.",
+    "wait": "Gleise und Stationen werden gesucht…",
+    "hint": "Die Züge fahren auf den Gleisen aus OpenStreetMap. Toei in Tokio veröffentlicht, an welcher Station jeder Zug ist: die Position dazwischen ist geschätzt. Überall sonst sind die Züge simuliert, und das steht auf dem Bildschirm."
+  },
   "georef": {
     "found": "Georeferenziert – das Modell landet am richtigen Ort.",
     "partial": "Teilweise georeferenziert – prüfen Sie die Position, sobald die Karte an ist.",
@@ -551,7 +569,11 @@
     "markersNote": "Umriss eines unterirdischen Modells sowie U-Bahn-Linien und Tunnel auf dem Boden.",
     "level": "Von oben ansehen",
     "levelAll": "Ganzes Modell",
-    "levelHint": "Das Modell wird über diesem Geschoss geschnitten. Die Stadt ringsum bleibt ganz."
+    "levelHint": "Das Modell wird über diesem Geschoss geschnitten. Die Stadt ringsum bleibt ganz.",
+    "under": "Unter der Erde",
+    "underHint": "Die Stadt wird dunkel, und du siehst, was darunter liegt: Tunnel, Bahnsteige, Treppen und Ausgänge. Klick auf einen Zug oder eine Station.",
+    "keepMap": "Karte darüber behalten (Röntgen)",
+    "keepMapNote": "Die durchsichtige Karte von vorher: nützlich für einen langen Tunnel unter einem Hügel."
   },
   "dem": {
     "title": "Höhenmodell",
@@ -906,14 +928,28 @@
       "bridge": "Brücke",
       "road": "Straße",
       "railway": "Bahnstrecke",
-      "ski-station": "Skistation"
+      "ski-station": "Skistation",
+      "flat": "Wohnung oder Laden in einem Gebäude"
     },
     "why": {
       "same": "Das Modell ist genau dieses Objekt.",
       "inside": "Es steht, wo das Modell Boden, Wand oder Öffnung hat.",
       "mouth": "Das Modell hat diesen Abgang auch.",
       "infrastructure": "Es ist dasselbe Gleis, derselbe Tunnel oder dieselbe Brücke wie das Modell."
-    }
+    },
+    "storey": "Stockwerk",
+    "storeyStreet": "Auf Straßenhöhe",
+    "storeyN": "{{n}}. Stock · etwa {{m}} m",
+    "hostView": "Gebäude",
+    "colours": "Farben",
+    "coloursType": "Nach Typ",
+    "coloursFile": "Aus der Datei",
+    "hostInside": "Innen",
+    "hostOpen": "Offen",
+    "hostWhole": "Ganz",
+    "hostFound": "Das Gebäude der Karte bleibt stehen und wird auf Höhe der Wohnung geöffnet: Boden {{m}} m über dem Gehweg.",
+    "storeyHint": "Das Erdgeschoss zählt als 0. Die übrigen Höhen sind geschätzt.",
+    "hostMissing": "Die Wohnung liegt in keinem Gebäude der Karte. Verschiebe sie in ihres."
   },
   "ski": {
     "title": "Skigebiet",
@@ -921,7 +957,36 @@
     "winter": "Winterlandschaft",
     "illustrative": "Illustrativ, nicht die aktuelle Schneelage.",
     "overlay": "Pisten in der Farbe ihres Schwierigkeitsgrads füllen",
-    "hint": "Pisten und Lifte stammen aus OpenStreetMap. Ist die Breite einer Piste nicht erfasst, wird die typische Breite ihres Schwierigkeitsgrads gezeichnet. Stützenhöhen, Seildurchhang, Stationsformen, Markierungsstangen und Netze sind geschätzt. Der Schnee folgt Höhe, Neigung und Ausrichtung: Es ist kein Schneebericht."
+    "hint": "Pisten und Lifte stammen aus OpenStreetMap. Ist die Breite einer Piste nicht erfasst, wird die typische Breite ihres Schwierigkeitsgrads gezeichnet. Stützenhöhen, Seildurchhang, Stationsformen, Markierungsstangen, Netze und Schneeerzeuger sind geschätzt. Der Schnee folgt Höhe, Neigung und Ausrichtung: Es ist kein Schneebericht.",
+    "states": {
+      "chip": "Lifte und Pisten: simulierter Tag",
+      "chipLive": "Lifte und Pisten: {{name}}",
+      "clock": "{{time}} · {{open}} von {{all}} Liften in Betrieb",
+      "wind": "Wind: {{n}} Lifte angehalten",
+      "none": "Keine Antwort: zurzeit ist nichts bekannt",
+      "at": "Antwort von {{time}}",
+      "choice": "Was Lifte und Pisten gerade tun",
+      "off": "Wie kartiert",
+      "simulated": "Simulierter Tag",
+      "hint": "Ein Tag im Skigebiet in 24 Sekunden: Öffnung, Halt wegen Wind, Betriebsschluss. Er ist erfunden, und die Karte sagt es. Eine echte Quelle derselben Form (Lifte und Pisten mit ID, Name und Status) kann im Zwilling an seine Stelle treten. Was niemand meldet, erscheint als unbekannt.",
+      "state": "Jetzt",
+      "basisSim": "simuliert",
+      "basisFeed": "gemeldet um {{time}}",
+      "lift": {
+        "open": "In Betrieb",
+        "closed": "Steht: geschlossen",
+        "hold": "Steht: angehalten",
+        "scheduled": "Steht: öffnet später",
+        "unknown": "Unbekannt"
+      },
+      "run": {
+        "open": "Offen",
+        "closed": "Geschlossen",
+        "hold": "Vorläufig geschlossen",
+        "scheduled": "Öffnet später",
+        "unknown": "Unbekannt"
+      }
+    }
   },
   "object": {
     "card": "Objekt auf der Karte",
@@ -945,6 +1010,13 @@
       "tunnel": "im Tunnel",
       "covered": "überdeckt",
       "trench": "im Einschnitt"
+    },
+    "drawnAs": {
+      "label": "Gezeichnet als",
+      "zakkyo": "Schmales Haus, ein Geschäft je Etage",
+      "office": "Bürogebäude",
+      "flats": "Wohnblock",
+      "store": "Kaufhaus"
     },
     "basis": {
       "osm": "in OSM eingetragen",
@@ -976,6 +1048,10 @@
       "voltage": "Spannung",
       "rotor": "Rotordurchmesser",
       "supports": "Höhe der Masten"
+    },
+    "guess": {
+      "platform": "Umriss, Gleise, Nummern und Überdachung: OpenStreetMap. Dachform, Stützen, Lampen, Schilder, Treppen und Standort von Bänken oder Automaten: geschätzt.",
+      "concourse": "Laut Karte steht es über den Gleisen. Höhe der Unterkante und Stützen: geschätzt."
     },
     "factTo": {
       "clearance": "Lichte Höhe über {{name}}",
@@ -1073,6 +1149,10 @@
       "shelter": "Unterstand",
       "wayDown": "Abgang",
       "garageDoor": "Garageneinfahrt",
+      "loadingDock": "Laderampe",
+      "bikeStand": "Fahrradstellplatz",
+      "bins": "Müll- und Wertstofftonnen",
+      "clothesLine": "Wäscheleine",
       "fence": "Zaun",
       "wall": "Mauer",
       "hedge": "Hecke",
@@ -1094,6 +1174,21 @@
       "transformer": "Transformator",
       "windTurbine": "Windrad",
       "solarField": "Solarfeld",
+      "swimmingPool": "Schwimmbecken",
+      "rollerCoaster": "Achterbahn",
+      "parkTrain": "Parkbahn",
+      "logFlume": "Wildwasserbahn",
+      "tobogganRun": "Rodelbahn",
+      "waterSlide": "Wasserrutsche",
+      "rideStation": "Bahnhof der Fahrattraktion",
+      "slideTower": "Rutschenturm",
+      "bigWheel": "Riesenrad",
+      "carousel": "Karussell",
+      "dropTower": "Freifallturm",
+      "swingRide": "Kettenkarussell",
+      "swingingShip": "Schiffschaukel",
+      "bumperCars": "Autoscooter",
+      "fairgroundRide": "Fahrgeschäft",
       "mast": "Mast",
       "waterTower": "Wasserturm",
       "chimney": "Schornstein",
@@ -1113,7 +1208,53 @@
       "pavilion": "Pavillon",
       "gallery": "Überdachte Galerie",
       "torii": "Torii",
-      "stoneLantern": "Steinlaterne"
+      "stoneLantern": "Steinlaterne",
+      "skiLift": "Skilift",
+      "piste": "Skipiste"
     }
+  },
+  "under": {
+    "down": "Unter die Straße gehen",
+    "up": "Zurück zur Straße",
+    "street": "Straße",
+    "platforms": "Bahnsteige",
+    "depths": "Tiefe unter der Straße",
+    "station": "Station",
+    "model": "Dein Modell",
+    "unnamed": "Station {{n}}, ohne Namen in der Karte",
+    "estimated": "Tiefen sind geschätzt: OpenStreetMap kennt sie nicht.",
+    "fromModel": "Tiefen im Modell gemessen.",
+    "lines": "Linien",
+    "runTrains": "Züge fahren lassen (simuliert)",
+    "wait": "Blick unter die Straße…",
+    "empty": "Hier ist nichts unter der Erde kartiert.",
+    "train": "Zug",
+    "trainGone": "Dieser Zug hat die Karte verlassen.",
+    "at": "Steht in",
+    "next": "Nächster Halt",
+    "offMap": "außerhalb dieser Karte",
+    "number": "Zug",
+    "rails": "Gleise",
+    "below": "≈ {{m}} m unter der Straße",
+    "simulated": "Simuliert.",
+    "recorded": "Aufzeichnung.",
+    "live": "Live.",
+    "reported": "Laut Quelle steht er hier.",
+    "between": "Sein Ort zwischen zwei Stationen ist geschätzt.",
+    "guess": "Die Quelle nennt die Station; der Bahnsteig ist eine Annahme.",
+    "follow": "Diesem Zug folgen",
+    "stop": "Nicht mehr folgen",
+    "go": "Dorthin"
+  },
+  "interior": {
+    "title": "Innenlicht",
+    "off": "aus",
+    "lamps": "Lampen an",
+    "level": "Helligkeit",
+    "colour": "Farbe",
+    "warm": "warm",
+    "neutral": "neutral",
+    "cool": "kühl",
+    "reset": "Zurücksetzen"
   }
 }

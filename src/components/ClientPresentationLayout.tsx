@@ -17,6 +17,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import * as Icons from './Icons'
 import ClientHealthBadge from './ClientHealthBadge'
 import { CaptureToolbar } from './CaptureToolbar'
+import { useGeoStore } from '../stores/geoStore'
 import { useUIStore } from '../stores/uiStore'
 import { usePresentationStore } from '../stores/presentationStore'
 import { useValidationStore } from '../stores/validationStore'
@@ -98,6 +99,16 @@ export default function ClientPresentationLayout({ viewerApiRef, canExit = true 
   }, [tour, play, viewerApiRef, issues, generating, tTour])
 
   const playing = tourMode === 'playing'
+
+  // The capture pill takes the bottom-left corner: what the map and the loader keep
+  // there stands over it, one step each (index.css, `--corner-*`).
+  const onMap = useGeoStore((s) => s.mapMode === 'on')
+  const pill = hasModel && !playing
+  useEffect(() => {
+    if (!pill) return
+    document.documentElement.dataset.capturePill = onMap ? 'map' : 'plain'
+    return () => { delete document.documentElement.dataset.capturePill }
+  }, [pill, onMap])
   const canWalkthrough = (tour && tour.steps.length > 0) || issues.length > 0
 
   return (
@@ -177,19 +188,21 @@ export default function ClientPresentationLayout({ viewerApiRef, canExit = true 
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ type: 'spring', stiffness: 320, damping: 28, delay: 0.2 }}
-              className="absolute bottom-16 sm:bottom-4 left-1/2 -translate-x-1/2 z-[24] pointer-events-auto"
+              // Centred by its box, not by a translate: the entrance animation owns the transform.
+              // On a phone it fits between the capture pill and the camera button.
+              className="absolute bottom-[69px] sm:bottom-4 left-[120px] right-[62px] sm:left-[276px] md:left-0 md:right-0 flex justify-center z-[24] pointer-events-none"
             >
               <button
                 onClick={() => void handleWalkthrough()}
                 disabled={generating}
-                className="flex items-center gap-2 h-[40px] px-5 rounded-full bg-[var(--accent)] text-white text-[13px] font-semibold shadow-[0_8px_28px_rgba(0,0,0,0.45)] hover:brightness-110 active:scale-[0.98] disabled:opacity-60 transition-all whitespace-nowrap"
+                className="pointer-events-auto min-w-0 flex items-center gap-2 h-[40px] px-5 max-sm:px-3 rounded-full bg-[var(--accent)] text-white text-[13px] font-semibold shadow-[0_8px_28px_rgba(0,0,0,0.45)] hover:brightness-110 active:scale-[0.98] disabled:opacity-60 transition-all whitespace-nowrap"
               >
                 {generating ? (
                   <svg className="animate-spin" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M12 3a9 9 0 1 1-9 9" /></svg>
                 ) : (
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z" /></svg>
                 )}
-                {tour && tour.steps.length > 0 ? t('cta.tour') : t('cta.generateTour')}
+                <span className="truncate">{tour && tour.steps.length > 0 ? t('cta.tour') : t('cta.generateTour')}</span>
               </button>
             </motion.div>
           )}

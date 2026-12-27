@@ -71,7 +71,7 @@ const log = createLogger('Viewer')
 
 /** Scene dressing for one Cover Studio capture (see lib/cover/looks.ts). */
 export interface PresentationLook {
-  base: 'original' | 'clay' | 'ghost'
+  base: 'original' | 'clay' | 'ghost' | 'file'
   baseColor: string
   baseOpacity: number
   /** IFC types (e.g. 'IFCWALL') kept solid and painted focusColor. */
@@ -2969,8 +2969,15 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     unpaint: () => paintLook(null),
   })
 
+  /** `?finish=file`: the models show the colours of the file, not the palette by class. */
+  let fileColours = false, fileIsBase = false
+
   async function paintLook(look: PresentationLook | null): Promise<void> {
     spotlight = null
+    // Asked for by the page: it is what every other look goes back to.
+    if (look?.base === 'file') fileIsBase = true
+    if (!look && fileIsBase) look = { base: 'file', baseColor: '', baseOpacity: 1, focusTypes: [], focusColor: null, hideGrid: false }
+    fileColours = look?.base === 'file'
     if (!sectionPrevPlanes) hidePresentationGrid(!!look?.hideGrid)
     if (modelObjects.size === 0) return
     for (const [modelId, model] of modelObjects) {
@@ -2979,6 +2986,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       // would append one per item — see lookMaterial()).
       await model.resetHighlight(undefined)
       if (!look) { await paintPalette(model, typeMap); continue }
+      // The file's own colours are what is left when nothing is painted.
+      if (fileColours) continue
 
       const focus = new Set(look.focusTypes.map((t) => t.toUpperCase()))
       const focusIds: number[] = []
@@ -3003,11 +3012,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       }
     }
     // Every highlight was reset: a look owns the colours; without one the twin comes back.
-    twinSuppressed = !!look
+    twinSuppressed = !!look && !fileColours
     scheduleTwin(true)
     // A look is for a picture: the selection stays out of it until it is over.
     // Colour by discipline is not one: people keep working in it.
-    if (!look || look.modelColors) reassertSelection()
+    if (!look || look.modelColors || fileColours) reassertSelection()
     await fragmentsManager.core.update(true)
   }
 
@@ -3859,25 +3868,31 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // Shared by the section tool and Cover Studio, which must not stack patches:
   // the presentation cut wins while it is up, and the section tool's fill comes
   // back when it is lifted.
+  // theme-allow-color: the cut face of a wall in the 3D scene, as poché on a plan
+  const FLAT_CUT_FILL = '#3a3f47'
   let sectionPoche: string | null = null
   let presentationPoche: string | null = null
+  /** Models the map has cut to look into (geo/host-building). */
+  let mapPoche: string | null = null
   let appliedPoche: string | null = null
 
-  function patchPocheMaterial(mat: unknown, color: string, skipTransparent: boolean): void {
+  function patchPocheMaterial(mat: unknown, color: string, section: boolean): void {
     if (!(mat instanceof THREE.MeshLambertMaterial) || pochePatched.has(mat)) return
     // Glass seen through glass would show its own back faces filled.
-    if (skipTransparent && (mat.transparent || mat.opacity < 1)) return
+    if (section && (mat.transparent || mat.opacity < 1)) return
     const c = new THREE.Color(color)
     const fill = `vec4(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)}, 1.0)`
-    pochePatched.set(mat, { side: mat.side, onBeforeCompile: mat.onBeforeCompile, cacheKey: mat.customProgramCacheKey })
+    const { onBeforeCompile: before, customProgramCacheKey: beforeKey } = mat
+    pochePatched.set(mat, { side: mat.side, onBeforeCompile: before, cacheKey: beforeKey })
     mat.side = THREE.DoubleSide
-    mat.onBeforeCompile = (shader) => {
-      shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <dithering_fragment>',
-        `#include <dithering_fragment>\n  if (!gl_FrontFacing) gl_FragColor = ${fill};`,
-      )
+    // The section tool's tone goes in before the output is encoded, or it came
+    // out near black whatever was chosen. Cover Studio keeps the look it had.
+    const after = section ? '#include <opaque_fragment>' : '#include <dithering_fragment>'
+    mat.onBeforeCompile = (shader, renderer) => {
+      before.call(mat, shader, renderer)
+      shader.fragmentShader = shader.fragmentShader.replace(after, `${after}\n  if (!gl_FrontFacing) gl_FragColor = ${fill};`)
     }
-    const key = `poche-${color}`
+    const key = `${beforeKey.call(mat)}|poche-${color}-${section}`
     mat.customProgramCacheKey = () => key
     mat.needsUpdate = true
   }
@@ -3906,7 +3921,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   }
 
   function syncPoche(): void {
-    const want = presentationPoche ?? sectionPoche
+    const want = presentationPoche ?? sectionPoche ?? mapPoche
     if (want === appliedPoche) return
     clearPoche()
     if (want) applyPoche(want, presentationPoche === null)
@@ -4231,7 +4246,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       // Batched by palette entry (≤25 calls instead of one per element); shared
       // with setPresentationLook(null), which has to put exactly this back.
       setupStep = 'paint'
-      await paintPalette(model, modelTypeMap)
+      // `?finish=file` may have been asked for while this model was still loading.
+      if (!fileColours) await paintPalette(model, modelTypeMap)
       checkpoint()
       setupStep = 'frame'
 
@@ -5893,7 +5909,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (!typeMap) return
       const sub = new Map<number, string>()
       for (const id of ids) { const t = typeMap.get(id); if (t !== undefined) sub.set(id, t) }
-      await paintPalette(model, sub)
+      if (!fileColours) await paintPalette(model, sub)
       reassertSelection()
     },
 
@@ -6559,6 +6575,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           // Real plan footprints are projected from these (footprint/scene-adapter).
           getModelObjects: () => [...modelObjects.values()].map((m) => m.object),
           getModelFragments: () => [...modelObjects].map(([id, m]) => ({ id, model: m as unknown as import('./geo/footprint/scene-adapter').FragmentsGeometrySource, object: m.object })),
+          getSectionCuts: () => { const s = sectionSystem.getSnapshot(); return { cuts: s.active > 0 ? sectionSystem.getActivePlanes() : [], cap: s.poche ? s.pocheColor : null } },
+          wantsInteriorLight: () => fileColours,
+          fillCuts: (ids) => { mapPoche = ids ? FLAT_CUT_FILL : null; syncPoche() },
           // One budget for the model and the map (geo/map-with-model).
           getModelLoads: () => [...modelObjects].map(([id, m]) => ({ id, ...tileLoad(m.object) })),
           getEngineBytes: () => budget.gpuBytes,
@@ -6752,6 +6771,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           getLoadedModelIds: () => self.getLoadedModelIds(),
           getModelObject: (id) => self.getModelObject(id),
           onModelLoaded: (cb) => appBus.on('model:loaded', ({ modelId }) => cb(modelId)),
+          groundAt: (x, z) => (geoSystemInstance?.isActive() ? geoSystemInstance.groundHeightAt(x, z) : null),
         })
         return solarSystemInstance
       })

@@ -76,6 +76,8 @@ export function proposeHeight(o: {
   kind: FacilityKind
   stated: boolean
 }): HeightProposal | null {
+  // A flat stands at its own storey: whoever opened it says which (host-building).
+  if (o.kind === 'flat') return null
   // A deck, a cutting or a line is where its drawing says; no storey answers for it.
   if (o.kind === 'bridge' || o.kind === 'road' || o.kind === 'railway' || o.kind === 'tunnel') return null
   const street = streetStorey(onFileZero(o.levels, o.zeroY), o.zeroY)

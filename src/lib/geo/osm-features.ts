@@ -50,8 +50,12 @@ import { monumentShape, type MonumentShape } from './monument-shapes'
 import { SKI_REACH_M, skiQueryParts } from './ski-context'
 import { assembleMultipolygon, closableOuter } from './multipolygon'
 import { passageOpenings } from './building-passages'
+import { rampartQueryParts, readRamparts, type Rampart } from './city-wall-tags'
+import { isMoat, moatBridges } from './moat-level'
+import { roundRings } from './ring-round'
 import { markBuildingKinds } from './building-kinds'
 import { markStores, type StoreStyle } from './mall-kinds'
+import type { StreetStyle } from './street-forms'
 import { markSacred } from './japanese-precincts'
 import type { SacredStyle } from './japanese-halls'
 import { markChinese } from './chinese-kinds'
@@ -59,14 +63,20 @@ import type { ChineseForm } from './chinese-forms'
 import { markChineseFabric } from './chinese-fabric'
 import type { MasonryForm } from './masonry-front'
 import type { LaneForm } from './lane-houses'
+import { stoneStyle, type StoneStyle } from './stone-front'
+import { housingPieces, markHousing, type HousingStyle } from './housing-estates'
+import { markYards, type YardStyle } from './housing-yards'
+import { readNames, readOperators, type NameBook, type Operators } from './underworld/names'
 import { outlineRemainder, partitionBuildingPartsByOverlap } from './building-parts'
-import { outsetRing } from './plaza-paving'
 import { clearTracksUnderRoofs } from './station-roofs'
 import { markRaisedStations } from './station-form'
+import { namePlatforms, platformFacts, type PlatformFacts } from './platforms/platform-facts'
+import { markStrips } from './platforms/platform-strip'
+import { markPlatformStairs, type PlatformStair } from './platforms/platform-stairs'
+import { raiseOverTracks } from './platforms/over-tracks'
+import { markStationFronts, type StationFront } from './platforms/station-front'
 import { carryRaisedLines, isSheltered, railVertical, settlePlatformHeights, storeyOf } from './station-platforms'
 
-/** How far a partly-described outline is set back inside itself, metres. */
-const OUTLINE_INSET_M = 0.25
 import { shanghaiBridgeWidth } from './shanghai-bridges'
 import { riverfrontPromenades, waterfrontEdge } from './riverfront-promenade'
 import { sidewalkSides, type SidewalkSides } from './sidewalks'
@@ -81,11 +91,18 @@ import {
 import { describeMouths, isStationMouth } from './entrance-evidence'
 import { resolveStreetAccess, type StreetAccess } from './metro-entrance'
 import { readStationParts, type StationPart } from './station-levels'
+import { seatRamps, standSigns } from './parking-seat'
+import { loadingDocks } from './loading-docks'
+import { shopFronts, type ShopTrade } from './shop-fronts'
 import { parkingAccessFeatures, straightenMouths, resolveParkingAccess } from './parking-access'
 import { handrailSides, stairRampM } from './stair-flight'
 import { readBusStops, type BusIslandInfo, type BusStopInfo } from './bus-stops'
 import type { Infra } from './infra-tags'
-import { infraFeature, infraNodeParts, infraWayParts } from './infra-features'
+import type { HostCut } from './host-building'
+import { isDryBasin, waterBodyOf, type WaterBody } from './water-kind'
+import { clearOfDams, endCoursesAtDams } from './dam-course'
+import { rideHouses, rideParts } from './ride-tags'
+import { infraFeature, infraNodeParts, poolParts, infraWayParts } from './infra-features'
 
 export type FeatureKind =
   | 'building' | 'water' | 'green' | 'sand' | 'rock' | 'tree' | 'bridge' | 'road' | 'rail'
@@ -116,6 +133,8 @@ export type FurnitureKind =
   | 'street_access'
   // The door of a car park in a facade: see parking-access.
   | 'garage_door'
+  // The front of a mapped shop: see shop-fronts.
+  | 'shop_front'
   // A bus stop, and the long platform of a bus terminal: see bus-stops.
   | 'bus_stop' | 'bus_island'
 
@@ -160,6 +179,8 @@ export interface OsmFeature {
    * `parseOsmFeatures` always fills it.
    */
   prov?: FeatureProvenance
+  /** A piece of a building opened for the flat a model is of (host-building). */
+  host?: HostCut
   /**
    * WHERE THIS SITS VERTICALLY, read from the tags.
    *
@@ -214,6 +235,10 @@ export interface FeatureStyle {
   furniture?: FurnitureKind
   /** A power line, a turbine, a dam, a mast…: see infra-tags. Of the `furniture` kind. */
   infra?: Infra
+  /** A town wall, one of its towers or gates: see city-wall-tags. `ring` is its footprint, not its line. */
+  rampart?: Rampart
+  /** Water dug round a walled place: it lies between walls, under its streets (moat-level). */
+  moat?: boolean
   /**
    * The compass bearing an object FACES, degrees clockwise from north, from
    * OSM `direction` (numeric or a cardinal like `NE`). For a bench it is the
@@ -225,10 +250,19 @@ export interface FeatureStyle {
   /** Everything a station is made of under the street, in one feature that has
    *  no place of its own: the solver needs it whole — see station-levels. */
   stationParts?: StationPart[]
+  /** On the same feature: names in other languages, by the local one. */
+  names?: NameBook
+  operators?: Operators
   /** For furniture 'garage_door': which way it looks, its size, open to the public. */
   garageDoor?: { outDeg: number; widthM: number; heightM: number; open: boolean
     /** Not a car park but a way through the building, this long, metres: see building-passages. */
-    passageM?: number }
+    passageM?: number
+    /** Free-standing: a roofed way in with no pit before it, this deep, or only its sign: see parking-seat. */
+    form?: 'hood' | 'sign' | 'dock'; deepM?: number
+    /** Of a 'dock': how many doors for lorries stand side by side (loading-docks). */
+    bays?: number }
+  /** For furniture 'shop_front': the way into a mapped shop, in the wall nearest to it (shop-fronts). */
+  shopFront?: { outDeg: number; widthM: number; heightM: number; trade: ShopTrade; shut?: boolean }
   /** For furniture 'bus_stop': all its elements say, as one stop. */
   busStop?: BusStopInfo
   /** For furniture 'bus_island'. */
@@ -257,7 +291,7 @@ export interface FeatureStyle {
   /** A surface car park — paved, vehicular, and an area. */
   parking?: boolean
   /** What is said of its bays: how many, for whom, which way they lie (parking-bays). */
-  lot?: { capacity?: number; disabled?: number; orientation?: 'perpendicular' | 'diagonal' | 'parallel'; coaches?: boolean }
+  lot?: { capacity?: number; disabled?: number; orientation?: 'perpendicular' | 'diagonal' | 'parallel'; coaches?: boolean; /** Kept clear of snow all winter: no planted islands. */ cleared?: boolean }
   /** A hard court or a playground floor — paved, and an area. */
   court?: boolean
   /** The first `sport` of a pitch: what its lines are (court-lines). */
@@ -282,6 +316,8 @@ export interface FeatureStyle {
   stairRampM?: number
   /** Preserve basin semantics; a lake must never acquire invented fountain jets. */
   waterKind?: 'fountain' | 'pond' | 'lake' | 'river' | 'other'
+  /** What water it is, finer than `waterKind` (water-kind). */
+  waterBody?: WaterBody
   /** Flowing (river, canal), still (lake, pond, reservoir) or tidal (lagoon). */
   waterRegime?: WaterRegime
   /** '#rrggbb' from `building:colour` / `roof:colour`, when parseable. */
@@ -308,8 +344,16 @@ export interface FeatureStyle {
   /** A stone office of the treaty-port years, and a brick row of a lane quarter: see chinese-fabric. Estimates. */
   masonry?: MasonryForm
   lane?: LaneForm
+  /** A church or a palace of stone, and every part of one: see stone-front. */
+  stone?: StoneStyle
+  /** A block of flats or a terrace of a known way of building: see housing-estates. */
+  housing?: HousingStyle
+  /** For kind 'furniture': bicycle stands, bins, a washing line: see housing-yards. */
+  yard?: YardStyle
   /** A shopping centre or a department store, or a building of one: see mall-form. */
   mall?: boolean
+  /** What an ordinary building of an East Asian city is, and which of its walls look at a street: see street-forms. An estimate. */
+  street?: StreetStyle
   /** A tall store in a street, or a narrow building of shops with its signs: see mall-kinds. */
   store?: StoreStyle
   /** A building of a shrine or a temple in Japan, or a gateway or lantern of one: see japanese-halls. */
@@ -349,7 +393,15 @@ export interface FeatureStyle {
   railKind?: 'track' | 'platform'
   railGaugeM?: number
   railSystem?: string
+  /** The line's own colour, as mapped (`colour`). */
+  railColour?: string
+  /** A siding, a yard track or a crossover: no line of its own. */
+  railService?: boolean
+  /** Which way trains run on it, along its points: `railway:preferred_direction`, `oneway`. */
+  railRuns?: 1 | -1
   overheadWire?: boolean
+  /** A high-speed line, by its tag. */
+  railFast?: boolean
   platformHeightM?: number
   /** Its height is mapped, not worked out from its trains (station-platforms). */
   platformTagged?: boolean
@@ -357,6 +409,22 @@ export interface FeatureStyle {
   sheltered?: boolean
   /** The tracks a platform serves: it is as high as they are. */
   platformTracks?: string[]
+  /** Its numbers, its floor and what stands on it, as mapped, and the name of its station. */
+  platformFacts?: PlatformFacts
+  /** In detail it is drawn as a strip along its track (platforms/), and not as a slab. */
+  platformStrip?: boolean
+  /** The stairs and escalators mapped on it. */
+  platformStairs?: PlatformStair[]
+  /** A lift mapped on a platform, going up from it: that platform. */
+  platformLift?: string
+  /** Mapped over the tracks that run through its outline: it starts above their wires (platforms/over-tracks). */
+  overTracks?: boolean
+  /** A station on a list of monuments: nothing is made up on its roof. */
+  listed?: boolean
+  /** The ways into a station building, on its wall, and the name over them. */
+  stationFront?: StationFront
+  /** The platform as drawn, its edge kept clear of the trains; the mapped one is `ring`. */
+  clearRing?: LatLonPoint[]
   /** The storey over the street a track runs on, as mapped. */
   storey?: number
   /**
@@ -421,6 +489,8 @@ export interface FeatureStyle {
    * the roof's height, so it answers when `roof:height` does not.
    */
   roofAngleDeg?: number
+  /** `roof:levels` is stated, so a height made of storeys has the roof in it already. */
+  roofCounted?: boolean
   /** True when `roofHeightM` was stated (`roof:height` / `roof:levels`), not the placeholder. */
   roofHeightTagged?: boolean
   /**
@@ -829,6 +899,13 @@ function isElevated(t: Record<string, string>): boolean {
  */
 const ELEVATED_DECK_MIN_WIDTH_M: Record<string, number> = {
   footway: 5, path: 4, cycleway: 4, steps: 2.4, pedestrian: 6,
+}
+
+/** The way trains run on a track, when somebody mapped it. */
+function railRuns(t: Record<string, string>): { railRuns?: 1 | -1 } {
+  const way = t['railway:preferred_direction'], one = t['oneway']
+  if (way === 'forward' || one === 'yes') return { railRuns: 1 }
+  return way === 'backward' || one === '-1' ? { railRuns: -1 } : {}
 }
 
 /**
@@ -1448,7 +1525,10 @@ export function classifyFeature(tags: Record<string, string> | undefined): Featu
     WATERWAY_LINEAR.has(t['waterway'] ?? '') ||
     t['water'] !== undefined ||
     WATER_LANDUSE.has(t['landuse'] ?? '')
-  ) return 'water'
+  ) {
+    // Dry most of the year: what lies there is ground, and blue there was a lie.
+    if (!isDryBasin(t)) return 'water'
+  }
 
   // Bare ground before greenery: a dune tagged as part of a nature reserve is
   // still sand, and a golf bunker sits inside a green golf course.
@@ -1465,7 +1545,9 @@ export function classifyFeature(tags: Record<string, string> | undefined): Featu
   // grass material put a green rectangle on the beach at Salou.
   if (t['leisure'] === 'pitch' && ((t['surface'] ?? '') === 'sand' || /^beach_?volleyball|beach_soccer|beach_tennis/.test(t['sport'] ?? ''))) return 'sand'
   if (
-    GREEN_LEISURE.has(t['leisure'] ?? '') ||
+    // A protected area is a line of the law: it takes in whole valleys with their lakes, and as a
+    // lawn it covered them. What grows inside is mapped on its own.
+    (GREEN_LEISURE.has(t['leisure'] ?? '') && !(t['leisure'] === 'nature_reserve' && (t['boundary'] || t['type'] === 'boundary'))) ||
     GREEN_LANDUSE.has(t['landuse'] ?? '') ||
     GREEN_NATURAL.has(t['natural'] ?? '')
   ) return 'green'
@@ -1774,12 +1856,17 @@ export function resolveFeatureStyle(
       roofShape: 'flat', roofHeightM: 0,
       railKind: platform ? 'platform' : 'track',
       railSystem: t['railway'],
+      ...(!platform && /^#[0-9a-f]{6}$/i.test(t['colour'] ?? '') ? { railColour: t['colour'].toLowerCase() } : {}),
+      ...(!platform && t['service'] ? { railService: true } : {}),
+      ...(!platform ? railRuns(t) : {}),
       railGaugeM: /^(\d+)(;|$)/.test(t['gauge'] ?? '') ? Math.max(.5, Math.min(2, parseFloat(t['gauge']) / 1000)) : 1.435,
       gaugeTagged: /^(\d+)(;|$)/.test(t['gauge'] ?? '') || undefined,
       overheadWire: power === 'contact_line',
+      ...(!platform && t['highspeed'] === 'yes' ? { railFast: true } : {}),
       platformHeightM: platform ? (parseLengthM(t['height']) ?? .55) : undefined,
       ...(platform && parseLengthM(t['height']) ? { platformTagged: true } : {}),
       ...(platform && isSheltered(t) ? { sheltered: true } : {}),
+      ...(platform ? { platformFacts: platformFacts(t) } : {}),
       ...(!platform && storeyOf(t) ? { storey: storeyOf(t) } : {}),
 
       // `electrified=no` is a real, common answer and must not read as yes.
@@ -1789,6 +1876,7 @@ export function resolveFeatureStyle(
     }
   }
 
+  const stone = stoneStyle(t)
   const roofShape = parseRoofShape(t['roof:shape'])
   const roofLevels = parseFloat(t['roof:levels'] ?? '')
   // A counted attic gives the roof its height when nobody measured it.
@@ -1814,10 +1902,12 @@ export function resolveFeatureStyle(
     roofShape,
     roofTagged: (t['roof:shape'] ?? '') !== '',
     use: buildingUse(t),
+    ...(stone ? { stone } : {}),
     levels: parseLevels(t['building:levels']) ?? undefined,
     monument: monumentShape(t),
     roofHeightM: roofShape === 'flat' ? 0 : (tagged && tagged > 0 ? tagged : 3),
     roofHeightTagged: tagged !== null && tagged > 0,
+    ...(roofLevels > 0 ? { roofCounted: true } : {}),
   }
 }
 
@@ -1996,7 +2086,8 @@ function collectHeightSamples(elements: ReadonlyArray<unknown>): HeightSample[] 
     const areaM2 = safeAreaM2(el.geometry)
     if (areaM2 === null) continue
     if (surveyed !== null) {
-      out.push({ type, areaM2, heightM: surveyed, levels })
+      const roofLevels = parseLevels(t['roof:levels']) ?? 0
+      out.push({ type, areaM2, heightM: surveyed, levels, ...(roofLevels > 0 ? { roofM: roofLevels * ROOF_LEVEL_M } : {}) })
     } else if (levels !== null) {
       // Converted by the prior with the storey height it learns here.
       out.push({ type, areaM2, heightM: levels * DEFAULT_STOREY_HEIGHT_M, levels, fromLevels: true })
@@ -2053,7 +2144,13 @@ export function parseOsmFeatures(
   describeMouths(elements, streetAccess)
   // The same goes for the ways of a car park and the doors it has in facades.
   const parking = resolveParkingAccess(elements)
-  out.push(...parkingAccessFeatures(parking), ...passageOpenings(elements))
+  // A walled town: its walls are footprints of masonry, whichever way they were mapped, and
+  // the ones tagged as buildings too are not houses with windows.
+  const ramparts = readRamparts(elements), walls = new Map(ramparts.features.map((f) => [f.id, f]))
+  const levelBridges = new Set([...ramparts.moatBridges, ...moatBridges(elements)])
+  const isRampart = (el: { type?: string; id?: number }): boolean => ramparts.taken.has(`${el.type}:${el.id}`)
+  const unwalled = ramparts.taken.size ? elements.filter((el) => !isRampart(el as OverpassEl)) : elements
+  out.push(...parkingAccessFeatures(parking), ...passageOpenings(unwalled), ...shopFronts(unwalled))
   const pushAccess = (id: string, point: LatLonPoint, access: StreetAccess, tags?: Record<string, string>): void => {
     out.push({
       id, kind: 'furniture', point, height: { heightM: 1, minHeightM: 0, estimated: true },
@@ -2061,6 +2158,9 @@ export function parseOsmFeatures(
       name: tags?.['name'], label: access.kind === 'metro' ? 'Metro entrance' : access.kind === 'train' ? 'Station entrance' : undefined,
     })
   }
+
+  // The station a coaster runs through and the tower slides start from are mapped as buildings.
+  const rides = rideHouses(elements)
 
   // One bus stop is up to four elements, and this is the one that is drawn.
   const buses = readBusStops(elements)
@@ -2147,7 +2247,14 @@ export function parseOsmFeatures(
       continue
     }
 
-    const built = infraFeature(el)
+    if (isRampart(el)) {
+      const wall = walls.get(`${el.type === 'way' ? 'w' : 'r'}${el.id}`)
+      // With the towers it has at its corners, which are nobody's element.
+      if (wall) out.push(wall, ...ramparts.features.filter((f) => f.id.startsWith(`${wall.id}:`)))
+      else drop(el, 'accept', 'part-of-a-city-wall')
+      continue
+    }
+    const built = infraFeature(el, rides)
     if (built) { out.push(built.feature); if (built.alone) continue }
     const kind = classifyFeature(el.tags)
     if (!kind) {
@@ -2193,11 +2300,13 @@ export function parseOsmFeatures(
     }
 
     const style = resolveFeatureStyle(kind, el.tags)
+    if (kind === 'water') style.waterBody = waterBodyOf(el.tags ?? {}, el.type === 'way' ? safeAreaM2(el.geometry) : null)
     if (kind === 'bridge' || kind === 'rail') { const built = bridgeEvidence(el.tags); if (built) style.bridge = built }
     const height = resolveBuildingHeight(
       el.tags, heightPrior, safeAreaM2(el.geometry) ?? undefined,
     )
 
+    if (kind === 'water' && isMoat(el.tags)) style.moat = true
     if (style.accessKind === 'elevator' && el.type === 'node') {
       if (Number.isFinite(el.lat) && Number.isFinite(el.lon)) {
         out.push({id:`n${el.id}`,kind:'road',point:{lat:el.lat!,lon:el.lon!},height,style})
@@ -2395,7 +2504,7 @@ export function parseOsmFeatures(
           // How it is CARRIED, and what it is FOR — the two halves of the
           // vertical model. Carried alongside `kind` rather than replacing it,
           // so a way on a bridge is still a road everywhere downstream.
-          vertical: { ...railVertical(el.tags, readVerticalTags(el.tags)), ...(parking.ways.has(el.id) ? { carPark: parking.ways.get(el.id) } : {}) },
+          vertical: { ...railVertical(el.tags, readVerticalTags(el.tags)), ...(parking.ways.has(el.id) ? { carPark: parking.ways.get(el.id) } : {}), ...(levelBridges.has(el.id) ? { atGate: true } : {}) },
           functional: functionalType(kind, style.roadClass),
           // Named so a crossing reads "Nanpu Bridge" (water-crossings); a
           // metro tunnel is often named only by its line's ref.
@@ -2485,13 +2594,16 @@ export function parseOsmFeatures(
   markRaisedStations(out)
   carryRaisedLines(out)
   settlePlatformHeights(out)
+  namePlatforms(out, elements)
+  markStrips(out)
+  markPlatformStairs(out, elements)
 
   const stationParts = readStationParts(elements)
   // Lines alone need no solving; the x-ray view has them as features already.
   if (stationParts.some((p) => p.under && p.kind !== 'track')) {
     out.push({
       id: `stations-${stationParts[0].id}`, kind: 'furniture', height: { heightM: 0, minHeightM: 0, estimated: true },
-      style: { roofShape: 'flat', roofHeightM: 0, stationParts },
+      style: { roofShape: 'flat', roofHeightM: 0, stationParts, names: readNames(elements), operators: readOperators(elements) },
     })
   }
 
@@ -2522,12 +2634,16 @@ export function parseOsmFeatures(
     })
   }
 
+  const circling = out.filter((f) => f.kind === 'road' && f.style.roundabout && f.ring && f.widthM)
+  for (const [i, line] of roundRings(circling.map((f) => f.ring!))) circling[i].ring = line
+  endCoursesAtDams(out, bufferWaterway)
   out.push(...stitchWaterNetwork(out, structures))
   // The sea and the stitched network are assembled from mapped geometry.
   stampDerived(out, stampFrom, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
   stampFrom = out.length
   // The floor of a waterfront promenade, from its footways (riverfront-promenade).
-  out.push(...riverfrontPromenades(out, bufferWaterway))
+  const offDams = clearOfDams(out)
+  out.push(...riverfrontPromenades(out, bufferWaterway).filter((f) => !f.ring || offDams(f.ring)))
   out.push(...waterfrontEdge(out, {
     railing: resolveFeatureStyle('barrier', { barrier: 'handrail', height: '1.1' }),
     lamp: resolveFeatureStyle('furniture', { highway: 'street_lamp' }),
@@ -2535,8 +2651,12 @@ export function parseOsmFeatures(
   // Generated by the viewer for legibility, never data.
   stampDerived(out, stampFrom, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
 
+  placeStoneDoors(out, elements)
+  markHousing(out, elements)
   const standing = supersedeOutlinesWithParts(out)
   markBuildingKinds(standing, elements)
+  raiseOverTracks(standing, elements)
+  markStationFronts(standing, elements)
   const sacred = markSacred(standing, elements, { gravel: resolveFeatureStyle('road', { highway: 'pedestrian', area: 'yes', surface: 'gravel' }), tree: resolveFeatureStyle('tree', { natural: 'tree', leaf_type: 'broadleaved' }) })
   stampDerived(sacred.typical, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
   stampDerived(sacred.mapped, 0, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
@@ -2549,7 +2669,17 @@ export function parseOsmFeatures(
   stampDerived(temples, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
   standing.push(...temples)
   // After the two above: a temple hall, a stone office or a lane row is no store.
-  markStores(standing)
+  markStores(standing, elements)
+  seatRamps(standing)
+  standSigns(standing)
+  standing.push(...loadingDocks(standing, elements))
+  const yards = markYards(standing, elements, {
+    path: resolveFeatureStyle('road', { highway: 'footway', surface: 'paving_stones', width: '1.6' }), hedge: resolveFeatureStyle('barrier', { barrier: 'hedge' }),
+    tree: resolveFeatureStyle('tree', { natural: 'tree', leaf_type: 'broadleaved' }), play: (kind) => resolveFeatureStyle('furniture', { playground: kind }),
+  })
+  stampDerived(yards.typical, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
+  stampDerived(yards.mapped, 0, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
+  standing.push(...yards.mapped, ...yards.typical)
   straightenMouths(standing)
   return standing
 }
@@ -2610,6 +2740,17 @@ function isBuildingPartTag(tags: Record<string, string> | undefined): boolean {
   return part !== undefined && part !== 'no'
 }
 
+/** Main entrances mapped on the outline of a church or a palace. */
+function placeStoneDoors(features: ReadonlyArray<OsmFeature>, elements: ReadonlyArray<OverpassEl>): void {
+  const stones = features.filter((f) => f.kind === 'building' && f.style.stone && f.ring)
+  if (stones.length === 0) return
+  const doors = elements.filter((e) => e.type === 'node' && e.tags?.['entrance'] === 'main' && e.lat !== undefined && e.lon !== undefined)
+  for (const f of stones) {
+    const on = doors.filter((d) => [f.ring!, ...(f.holes ?? [])].some((r) => r.some((p) => Math.abs(p.lat - d.lat!) < 2e-6 && Math.abs(p.lon - d.lon!) < 2e-6)))
+    if (on.length) f.style = { ...f.style, stone: { ...f.style.stone!, doors: on.map((d) => ({ lat: d.lat!, lon: d.lon! })) } }
+  }
+}
+
 function supersedeOutlinesWithParts(features: OsmFeature[]): OsmFeature[] {
   const parts = features.filter((f) => f.kind === 'building' && f.isBuildingPart && f.ring)
   if (parts.length === 0) return features
@@ -2625,33 +2766,32 @@ function supersedeOutlinesWithParts(features: OsmFeature[]): OsmFeature[] {
       statedM: f.height.basis === 'levels' || f.height.basis === 'height' ? f.height.heightM : undefined,
     }))
 
-  const { supersededOutlines, cappedOutlines, restOutlines } = partitionBuildingPartsByOverlap(
+  const { supersededOutlines, cappedOutlines, restOutlines, partsOf } = partitionBuildingPartsByOverlap(
     outlines,
     parts.map((f) => ({ id: f.id, ring: plan(f.ring!), heightM: f.height.heightM })),
   )
+  // A tower of a cathedral is a cathedral: the part does not say so, its outline does.
+  const byId = new Map(features.map((f) => [f.id, f]))
+  for (const [id, list] of partsOf) {
+    const { stone, housing } = byId.get(id)?.style ?? {}
+    if (housing) {
+      const own = list.flatMap((p) => { const f = byId.get(p.id); return f && !f.style.openCanopy ? [f] : [] })
+      housingPieces(housing, own.map((f) => ({ ring: f.ring!, heightM: f.height.heightM }))).forEach((h, i) => { own[i].style = { ...own[i].style, housing: h } })
+    }
+    if (stone) for (const p of list) { const f = byId.get(p.id); if (f && !f.style.stone && !f.style.openCanopy) f.style = { ...f.style, stone } }
+  }
   if (supersededOutlines.size + cappedOutlines.size + restOutlines.size === 0) return features
   const D = 111_320, metres = (r: ReadonlyArray<LatLonPoint>) => r.map((p) => ({ x: p.lon * k * D, y: p.lat * D }))
   const degrees = (r: ReadonlyArray<{ x: number; y: number }>) => r.map((q) => ({ lat: q.y / D, lon: q.x / k / D }))
   return features.filter((f) => !supersededOutlines.has(f.id)).flatMap((f) => {
-    const described = restOutlines.get(f.id)
-    if (described) {
-      // Its parts say what THEY are; the rest of it is as high as it says it is.
-      const rest = outlineRemainder(metres(f.ring!), (f.holes ?? []).map(metres), described.map((p) => p.ring.map((q) => ({ x: q.x * D, y: q.y * D }))))
-      return rest.sort((a, b) => b.ring.length - a.ring.length)
-        .map((r, i) => ({ ...f, style: { ...f.style }, id: i ? `${f.id}~${i}` : f.id, ring: degrees(r.ring), holes: r.holes.length ? r.holes.map(degrees) : undefined }))
-    }
-    const cap = cappedOutlines.get(f.id)
-    if (cap === undefined) return f
-    // Partly described: kept for the area no part covers, but never in the
-    // same plane as a part — half a metre under the cap, and its walls
-    // set 25 cm inside its own outline, so where a part's wall runs along the
-    // outline the part's is the one you see.
-    const inset = outsetRing(plan(f.ring!), -OUTLINE_INSET_M / 111_320, (x, y) => ({ x, y }))
-      .map((q) => ({ lat: q.y, lon: q.x / k }))
-    return {
-      ...f, ring: inset,
-      height: { ...f.height, heightM: Math.max(2, Math.min(f.height.heightM, cap - 0.5)), minHeightM: 0, source: 'rule' as const },
-    }
+    const cap = cappedOutlines.get(f.id), described = restOutlines.get(f.id) ?? (cap === undefined ? undefined : partsOf.get(f.id))
+    if (!described) return f
+    // What no part covers, cut out of the outline: whole, its walls and balconies ran inside
+    // the parts' own. As high as it says it is, or capped where only its parts say anything.
+    const height = cap === undefined ? f.height : { ...f.height, heightM: Math.max(2, Math.min(f.height.heightM, cap)), minHeightM: 0, source: 'rule' as const }
+    const rest = outlineRemainder(metres(f.ring!), (f.holes ?? []).map(metres), described.map((p) => p.ring.map((q) => ({ x: q.x * D, y: q.y * D }))))
+    return rest.sort((a, b) => b.ring.length - a.ring.length)
+      .map((r, i) => ({ ...f, height, style: { ...f.style }, id: i ? `${f.id}~${i}` : f.id, ring: degrees(r.ring), holes: r.holes.length ? r.holes.map(degrees) : undefined }))
   })
 }
 
@@ -2900,6 +3040,8 @@ export function buildFeaturesQuery(
       + `node["waterway"~"^(waterfall|weir|dam|lock_gate|rapids)$"](${b});`
       + `way["waterway"~"^(weir|dam)$"](${b});`
       + area('["landuse"~"^(reservoir|basin)$"]')
+      // 44 in the densest holiday town measured, beside 700 of the rest.
+      + poolParts(b)
       + area('["leisure"~"^(park|garden|pitch|golf_course|nature_reserve|playground)$"]')
       + area('["landuse"~"^(grass|forest|meadow|village_green|recreation_ground|allotments|orchard|vineyard|cemetery)$"]')
       + area('["natural"~"^(wood|scrub|grassland|heath|wetland)$"]')
@@ -2952,7 +3094,7 @@ export function buildFeaturesQuery(
     // Nodes, and short ways: cheap next to the building budget, and in a city
     // that surveys them — Barcelona does — they are what a street is made of.
     [
-      `node["amenity"~"^(bench|waste_basket|drinking_water|shower)$"](${b});`
+      `node["amenity"~"^(bench|waste_basket|drinking_water|shower|bicycle_parking|recycling|waste_disposal)$"](${b});way["amenity"="bicycle_parking"](${b});`
       + `node["emergency"="lifeguard"](${b});`
       + `node["highway"="street_lamp"](${b});node["barrier"="bollard"](${b});`
       + `node["tourism"="artwork"](${b});node["historic"="memorial"](${b});`
@@ -2962,9 +3104,9 @@ export function buildFeaturesQuery(
       Math.round(maxElements * 0.12),
     ],
     [
-      `way["barrier"~"^(fence|wall|hedge|retaining_wall|guard_rail|city_wall)$"](${b});`
+      `way["barrier"~"^(fence|wall|hedge|retaining_wall|guard_rail)$"](${b});`
       + `way["natural"="tree_row"](${b});`,
-      Math.round(maxElements * 0.05),
+      Math.round(maxElements * 0.04),
     ],
     // Access must survive a dense street result cap. Duplicate ways are removed
     // by the parser; elevators were previously never requested at all.
@@ -2979,6 +3121,11 @@ export function buildFeaturesQuery(
     // Where a car park under the ground, or in a building, lets the cars in: 31
     // nodes in the densest box measured.
     [`node["amenity"="parking_entrance"](${b});`, Math.round(maxElements * 0.02)],
+    // Shops and places to eat, for the fronts of the ground floors (shop-fronts), and
+    // where big ones are loaded. More than these in a box is a centre that has them
+    // everywhere: the ones left out keep the painted fronts.
+    [`node["shop"](${b});node["amenity"~"^(restaurant|cafe|bar|pub|fast_food|ice_cream|pharmacy|bank|post_office|loading_dock)$"](${b});node["door"="loadingdock"](${b});`,
+      Math.round(maxElements * 0.08)],
     // Bus stops, whichever way they were mapped, and the platforms of terminals:
     // 137 elements in the densest box measured, between a hub and its avenues.
     [`node["highway"="bus_stop"](${b});way["highway"="bus_stop"](${b});`
@@ -2998,9 +3145,13 @@ export function buildFeaturesQuery(
       + area('["shop"~"^(mall|department_store)$"][!"building"]'),
       Math.round(maxElements * 0.03),
     ],
+    // The walls of a town and its gates, clear of the fences: a dozen where there are any.
+    [rampartQueryParts(b), Math.round(maxElements * 0.01)],
     // Power lines and their supports, substations, turbines, masts, pipes (infra-tags).
     // 75 ways and 117 nodes are the most in one box measured.
     [infraWayParts(b), Math.round(maxElements * 0.02)],
+    // Tracks, slides and wheels of a park (ride-tags): 128 in the largest measured.
+    [rideParts(b), Math.round(maxElements * 0.03)],
     [infraNodeParts(b), Math.round(maxElements * 0.08)],
   ]
 

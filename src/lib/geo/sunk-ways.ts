@@ -251,6 +251,9 @@ export function solveSunkWays(
       else if (h === 1) maybe = Math.min(maybe, v.d)
       return h !== 2
     })
+    // Of a car park it is known where its drive leaves the street (parking-seat).
+    const run = ways[s.way].carPark?.runM?.[s.at === 0 ? 0 : 1]
+    if (run) { sure = run; maybe = Infinity }
     const rise = s.ground - s.z
     // A split that is far enough away is where the lane starts to go down.
     const stop = Math.min(sure, rise / maybe <= (want + max) / 2 ? maybe : Infinity)

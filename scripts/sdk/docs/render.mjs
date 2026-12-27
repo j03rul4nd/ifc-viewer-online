@@ -147,7 +147,7 @@ ${h2('failures', t('rErrT'))}<p>${t('rErrB')}</p><p>${t('faqTimeoutA')}</p><p>${
 ${table([t('verColPath'), t('verColCache'), t('verColUse')], [['/sdk/ifc-viewer.es.js', 'verMoving'], [`/sdk/${VERSION}/ifc-viewer.es.js`, 'verPinned']].map(([p, k]) => [`<code>${p}</code>`, t(`${k}Cache`), t(`${k}Use`)]))}
 ${h2('compat', t('verCompatT'))}<p>${t('verCompatB')}</p>
 ${c.PINNED_SRI ? `${h2('integrity', t('verSriT'))}<p>${t('verSriB')} <a href="/sdk/versions.json">versions.json</a></p>${code(`<script type="module" src="${HOSTED_PINNED}"\n        integrity="${c.PINNED_SRI}" crossorigin="anonymous"></${'script'}>`, 'html')}` : ''}
-${h2('changelog', t('chgTitle'))}<ul class="log">${['chg122', 'chg121', 'chg120', 'chg119', 'chg118'].map((k) => `<li>${t(k).replace(/^([\d.]+) — /, '<b>$1</b><br>')}${k === 'chg118' ? ` ${t('chgEn14351')}` : ''}</li>`).join('')}</ul>`,
+${h2('changelog', t('chgTitle'))}<ul class="log">${['chg123', 'chg122', 'chg121', 'chg120', 'chg119', 'chg118'].map((k) => `<li>${t(k).replace(/^([\d.]+) — /, '<b>$1</b><br>')}${k === 'chg118' ? ` ${t('chgEn14351')}` : ''}</li>`).join('')}</ul>`,
         [['compat', 'verCompatT'], ...(c.PINNED_SRI ? [['integrity', 'verSriT']] : []), ['changelog', 'chgTitle']]],
     }
 

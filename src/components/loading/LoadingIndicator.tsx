@@ -56,12 +56,8 @@ export type LoadingIndicatorVariant = 'toolbar' | 'floating' | 'mobile'
 /** How long the calm "all loaded" state stays before the chip goes away. */
 const DONE_MS = 2500
 
-/**
- * Same clearance as the OPFS cache badge in App: above the mobile nav, 16 px on desktop.
- * On a phone the client view has its capture pill in that corner (64 to 112 px up), and
- * the chip lay on top of its first button: there it stands over the pill.
- */
-const FLOATING_PLACE = 'fixed left-4 z-[24] bottom-[calc(122px+env(safe-area-inset-bottom,0px))] sm:bottom-[max(calc(var(--mobile-nav-h)+var(--mobile-nav-margin)+env(safe-area-inset-bottom,0px)+8px),16px)]'
+/** Its step in the bottom-left corner: `--corner-chip` in index.css. */
+const FLOATING_PLACE = 'fixed left-4 z-[24] bottom-[calc(var(--corner-chip)+env(safe-area-inset-bottom,0px))]'
 
 export function LoadingIndicator({ variant }: { variant: LoadingIndicatorVariant }) {
   const { t } = useLoadingT()

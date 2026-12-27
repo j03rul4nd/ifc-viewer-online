@@ -19,7 +19,8 @@ const MAX_ROWS = 42
 export const STRIP_ASPECT = STRIP_W / ROW
 export const CHIP_ASPECT = CHIP_W / ROW
 
-export type PlateWords = { ref?: string; name?: string; glyph?: SignGlyph }
+/** `centred`: a station's name on its platforms and over its doors, with `sub` under it. */
+export type PlateWords = { ref?: string; name?: string; glyph?: SignGlyph; sub?: string; centred?: boolean }
 interface Cell { x: number; y: number; w: number }
 
 export class Plates {
@@ -34,7 +35,7 @@ export class Plates {
 
   /** Where these words are in the picture; null when it is full. */
   private cell(words: PlateWords, chip: boolean): Cell | null {
-    const id = `${chip}|${words.glyph ?? ''}|${words.ref ?? ''}|${words.name ?? ''}`
+    const id = `${chip}|${words.glyph ?? ''}|${words.ref ?? ''}|${words.name ?? ''}${words.centred ? `|${words.sub ?? ''}` : ''}`
     const had = this.cells.get(id)
     if (had) return had.cell
     const n = chip ? this.chips : this.strips, row = chip ? n : Math.floor(n / STRIPS)
@@ -115,6 +116,11 @@ function paint(cells: ReadonlyArray<{ cell: Cell; words: PlateWords; chip: boole
       g.fillStyle = '#f5c518'; g.fillRect(x, y, w, ROW)
       fit(words.ref ?? '', 50, w - 14, 20)
       g.fillStyle = '#10131a'; g.textAlign = 'center'; g.fillText(words.ref ?? '', x + w / 2, y + ROW / 2 + 3)
+    } else if (words.centred) {
+      g.fillStyle = '#ffffff'; g.textAlign = 'center'
+      fit(words.name ?? '', words.sub ? 34 : 42, w - 24, 14)
+      g.fillText(words.name ?? '', x + w / 2, y + (words.sub ? 24 : ROW / 2 + 2))
+      if (words.sub) { fit(words.sub, 18, w - 24, 10); g.fillText(words.sub, x + w / 2, y + 51) }
     } else {
       if (words.glyph) { glyph(g, words.glyph, left, y + 8, ROW - 16); left += ROW - 16 + 10 }
       if (words.ref) number(words.ref, 110)

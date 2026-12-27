@@ -348,7 +348,7 @@ if ( uNatureOn > 0.5 ) {
   material.customProgramCacheKey = () => `${prevKey}+nature`
   material.needsUpdate = true
   // Winter ground and pistes, only while a ski area is loaded.
-  attachSkiGround(material, { world: 'vNatW', before: 'outgoingLight *= natSun;', shadow: 'natSun' })
+  attachSkiGround(material, { world: 'vNatW', before: 'outgoingLight *= natSun;', shadow: 'natSun', shaped: true })
 }
 
 /**

@@ -95,8 +95,8 @@ export function buildPisteFurniture(o: FurnitureInput): BuiltFurniture {
   if (poles.length > 0) {
     const refs = [...new Set(poles.map((p) => o.pistes[p.piste].ref).filter((r): r is string => !!r && r.length <= 4))].slice(0, SHEET * SHEET - 1)
     const poleGeo = new THREE.CylinderGeometry(0.035, 0.045, POLE_M + 0.6, 5, 1, true).translate(0, (POLE_M - 0.6) / 2, 0)
-    const discGeo = new THREE.CircleGeometry(DISC_M, 14).translate(0, POLE_M - 0.1, 0.05)
-    const back = new THREE.CircleGeometry(DISC_M, 14).rotateY(Math.PI).translate(0, POLE_M - 0.1, 0.045)
+    const discGeo = new THREE.CircleGeometry(DISC_M, 22).translate(0, POLE_M - 0.1, 0.05)
+    const back = new THREE.CircleGeometry(DISC_M, 22).rotateY(Math.PI).translate(0, POLE_M - 0.1, 0.045)
     const cells = new Float32Array(poles.length * 2)
     const discMat = new THREE.MeshLambertMaterial({ color: '#ffffff' }) // theme-allow-color: tinted per disc
     const sheet = refs.length > 0 ? numberSheet(refs) : null
@@ -134,7 +134,7 @@ export function buildPisteFurniture(o: FurnitureInput): BuiltFurniture {
     poleMesh.name = 'ski-poles'; discs.name = 'ski-pole-discs'; backs.name = 'ski-pole-backs'
     for (const m of [poleMesh, discs, backs]) { m.computeBoundingSphere(); group.add(m); keep.push(m) }
     keep.push(poleGeo, discGeo, back, poleMat, discMat)
-    triangles += poles.length * (10 + 28)
+    triangles += poles.length * (10 + 44)
   }
 
   // Wands: orange, thinner, one side then the other.

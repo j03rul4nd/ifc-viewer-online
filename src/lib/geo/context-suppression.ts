@@ -37,6 +37,8 @@ import type { FeatureKind, OsmFeature, LatLonPoint } from './osm-features'
 export type FacilityKind = 'building' | 'bridge' | 'road' | 'railway' | 'tunnel' | 'unknown'
   // Buildings to IFC, and different things to a city (model-kind).
   | 'station' | 'metro-entrance' | 'car-park' | 'mall' | 'underground' | 'ski-station'
+  // One dwelling of a building that stands: it replaces nothing, its building is opened (host-building).
+  | 'flat'
 
 const BUILDING_POLICY: SuppressionPolicy = { building: true, tree: true, signal: true, furniture: true, barrier: true }
 
@@ -132,6 +134,7 @@ export const DEFAULT_POLICY: Record<FacilityKind, SuppressionPolicy> = {
   mall: BUILDING_POLICY,
   underground: BUILDING_POLICY,
   'ski-station': BUILDING_POLICY,
+  flat: {},
   bridge:   { bridge: true, road: true, rail: true, tree: true, signal: true, furniture: true },
   tunnel:   { bridge: true, road: true, rail: true },
   road:     { road: true, bridge: true, tree: true, signal: true, furniture: true },

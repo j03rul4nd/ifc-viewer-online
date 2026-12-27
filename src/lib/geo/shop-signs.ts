@@ -25,6 +25,8 @@ export interface SlimShape {
   blocked(a: P2, b: P2): boolean
   /** Near enough for brackets, window panels and the frame on the roof. */
   fine: boolean
+  /** How far the front's own ledges or balconies stand out: a panel hangs before them. */
+  outM?: number
 }
 
 const FRAME: RGB = [0.16, 0.165, 0.17], POLE: RGB = [0.36, 0.37, 0.38]
@@ -81,10 +83,10 @@ function front(out: SkinSoup, m: SlimShape, w: Wall, s: number, floors: number, 
   for (let i = 1; i < floors; i++) {
     if (dice(s + i, 18) > (lead ? 0.34 : 0.2) || w.l < 4) continue
     const wide = w.l * (0.28 + 0.4 * dice(s + i, 19)), t = 1.1 + wide / 2 + dice(s + i, 21) * Math.max(0, w.l - wide - 2.2), z = CLEAR_M + i * step
-    if (t + wide / 2 < w.l - 0.9) out.board(at(t, 0.1), w.u, wide / 2, 0.12, z + 0.1, z + Math.min(step * 0.42, 1.5), sign(30 + i), FRAME, null)
+    if (t + wide / 2 < w.l - 0.9) out.board(at(t, 0.1 + (m.outM ?? 0)), w.u, wide / 2, 0.12, z + 0.1, z + Math.min(step * 0.42, 1.5), sign(30 + i), FRAME, null)
   }
   // A tall banner down the free side of the wall.
-  if (w.l > 6 && floors > 3 && dice(s, 22) < 0.35) out.board(at(end ? w.l - 1.1 : 1.1, 0.14), w.u, 0.55, 0.16, CLEAR_M + step * 0.9, CLEAR_M + step * (floors - 0.6), sign(23), FRAME, null)
+  if (w.l > 6 && floors > 3 && dice(s, 22) < 0.35) out.board(at(end ? w.l - 1.1 : 1.1, 0.14 + (m.outM ?? 0)), w.u, 0.55, 0.16, CLEAR_M + step * 0.9, CLEAR_M + step * (floors - 0.6), sign(23), FRAME, null)
 }
 
 /** A board on a frame on the roof, along the street. */

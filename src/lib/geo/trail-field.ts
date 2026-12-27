@@ -86,6 +86,9 @@ export function softLine(pts: readonly Pt[], cutM = 1.6): Pt[] {
   return out
 }
 
+/** A direction as a byte: 256 to the turn. */
+const turnOf = (z: number, x: number): number => Math.round((Math.atan2(z, x) / (2 * Math.PI)) * 256) & 255
+
 export function buildTrailField(set: TrailSet, project: (lon: number, lat: number) => Pt, halfM: number, n: number): TrailField {
   const cell = (2 * halfM) / n, x0 = -halfM, z0 = -halfM
   const data = new Uint8Array(n * n * 4), best = new Map<number, number>()
@@ -98,7 +101,7 @@ export function buildTrailField(set: TrailSet, project: (lon: number, lat: numbe
     for (let k = 1; k < pts.length; k++) {
       const a = pts[k - 1], b = pts[k], dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz)
       if (len < 1e-3) continue
-      const ux = dx / len, uz = dz / len, angle = Math.round((Math.atan2(uz, ux) / (2 * Math.PI)) * 256) & 255
+      const ux = dx / len, uz = dz / len, angle = turnOf(uz, ux)
       const i0 = Math.max(0, Math.floor((Math.min(a.x, b.x) - TRAIL_REACH_M - x0) / cell)), i1 = Math.min(n - 1, Math.floor((Math.max(a.x, b.x) + TRAIL_REACH_M - x0) / cell))
       const j0 = Math.max(0, Math.floor((Math.min(a.z, b.z) - TRAIL_REACH_M - z0) / cell)), j1 = Math.min(n - 1, Math.floor((Math.max(a.z, b.z) + TRAIL_REACH_M - z0) / cell))
       // The line past its own end would run on over the grass.
@@ -113,8 +116,15 @@ export function buildTrailField(set: TrailSet, project: (lon: number, lat: numbe
         const at = j * n + q, had = best.get(at)
         if (had !== undefined && had <= d - bias) continue
         best.set(at, d - bias)
-        data[at * 4] = Math.round(Math.max(-1, Math.min(1, side / TRAIL_REACH_M)) * 127) + 128
-        data[at * 4 + 1] = angle
+        let off = side, way = angle
+        if (over > 0 && (along < 0 ? before : after) === Infinity) {
+          // Past a corner the leg does not go on: round its point, or every hairpin wore a bar across its tip.
+          const past = along < 0 ? along : along - len, ex = past * ux - side * uz, ez = past * uz + side * ux, s = side < 0 ? -1 : 1
+          off = s * d
+          way = turnOf(-s * ex, s * ez)
+        }
+        data[at * 4] = Math.round(Math.max(-1, Math.min(1, off / TRAIL_REACH_M)) * 127) + 128
+        data[at * 4 + 1] = way
         data[at * 4 + 2] = Math.floor((((walked + along) % TRAIL_LAP_M) + TRAIL_LAP_M) % TRAIL_LAP_M / TRAIL_LAP_M * 256) & 255
         data[at * 4 + 3] = cls
       }

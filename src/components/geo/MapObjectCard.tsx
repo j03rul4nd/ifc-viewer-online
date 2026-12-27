@@ -6,7 +6,7 @@
 // A small card over the canvas: beside the view on a desk, a low sheet on a
 // phone, so that what was pressed stays in sight under it.
 
-import React, { useEffect, useId, useRef, useState } from 'react'
+import React, { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGeoStore } from '../../stores/geoStore'
 import { useMapObjectStore } from '../../stores/mapObjectStore'
@@ -17,6 +17,8 @@ import type { ViewerAPI } from '../../lib/viewer'
 import { shareOrDownload } from '../../lib/share-file'
 import { frameSelected } from './map-object-frame'
 import { IconClose } from './icons'
+
+const SkiStateRow = lazy(() => import('./SkiOnMap').then((m) => ({ default: m.SkiStateRow })))
 
 type Viewer = React.RefObject<ViewerAPI | null>
 /** Metres around the selection the export offers; 0 is everything in memory. */
@@ -31,11 +33,13 @@ export function formatFact(f: Pick<ObjectFact, 'value' | 'unit' | 'basis'>, lang
   return `${rough ? '≈ ' : ''}${n}${unit}`
 }
 
-export function factsAsText(s: ObjectSelection, say: { type: string; fact: (f: ObjectFact) => string; basis: (f: ObjectFact) => string; gap: string[] }, lang: string): string {
+export function factsAsText(s: ObjectSelection, say: { type: string; fact: (f: ObjectFact) => string; basis: (f: ObjectFact) => string; drawn?: string; gap: string[]; guess?: string }, lang: string): string {
   const { info } = s
   return [
     info.name ? `${info.name} (${say.type})` : say.type,
     ...info.facts.map((f) => `${say.fact(f)}: ${formatFact(f, lang)} (${say.basis(f)})`),
+    ...(say.drawn ? [say.drawn] : []),
+    ...(say.guess ? [say.guess] : []),
     ...say.gap,
     info.url ? `${info.url}\n© OpenStreetMap contributors` : info.source,
   ].join('\n')
@@ -55,7 +59,7 @@ export function MapObjectCard({ viewerApiRef, canEdit }: { viewerApiRef: Viewer;
       aria-label={t('object.card')}
       data-testid="map-object-card"
       // A guest's view has its own buttons in that corner.
-      className={`absolute z-[23] left-2 ${canEdit ? 'bottom-10 max-h-[min(560px,calc(100%-5rem))]' : 'bottom-[112px] max-h-[min(560px,calc(100%-13rem))]'} w-[312px] max-md:left-2 max-md:right-2 max-md:w-auto max-md:bottom-[calc(var(--mobile-nav-clearance)+8px)] max-md:max-h-[38%] flex flex-col overflow-hidden rounded-[12px] border border-[var(--border-strong)] bg-[color-mix(in_srgb,var(--bg-surface)_96%,transparent)] backdrop-blur-[10px] shadow-2xl text-[var(--text)] pointer-events-auto`}
+      className={`absolute z-[23] left-2 ${canEdit ? 'bottom-10 max-h-[min(560px,calc(100%-5rem))]' : 'bottom-[max(112px,var(--corner-tools))] max-h-[min(560px,calc(100%-13rem))]'} w-[312px] max-md:left-2 max-md:right-2 max-md:w-auto max-md:bottom-[calc(var(--mobile-nav-clearance)+8px)] max-md:max-h-[38%] flex flex-col overflow-hidden rounded-[12px] border border-[var(--border-strong)] bg-[color-mix(in_srgb,var(--bg-surface)_96%,transparent)] backdrop-blur-[10px] shadow-2xl text-[var(--text)] pointer-events-auto`}
     >
       {selection
         ? <MapObjectBody key={selection.info.id} selection={selection} viewerApiRef={viewerApiRef} canEdit={canEdit} onClose={() => { void close(viewerApiRef) }} />
@@ -107,6 +111,7 @@ export function MapObjectBody({ selection, viewerApiRef, canEdit, onClose }: {
 
   const type = t(typeKey(info.type))
   const basisOf = (f: ObjectFact): string => (f.basis === 'dataset' ? f.source ?? info.source : t(`object.basis.${f.basis}`))
+  const drawn = info.drawnAs ? { label: t('object.drawnAs.label'), value: t(`object.drawnAs.${info.drawnAs}`), basis: t('object.basis.typical') } : null
   const factOf = (f: ObjectFact): string => (f.to && (f.key === 'clearance' || f.key === 'headroom') ? t(`object.factTo.${f.key}`, { name: f.to }) : t(`object.fact.${f.key}`))
   const lang = i18n.language
   const metres = (m: number, basis: ModelGap['basis'] = 'shape'): string => formatFact({ value: Math.abs(m), unit: 'm', basis }, lang)
@@ -123,7 +128,7 @@ export function MapObjectBody({ selection, viewerApiRef, canEdit, onClose }: {
   }
   const other = (entry: StackEntry): void => { void withObjects((o) => { void o.select(entry.id).then((s) => { if (s) useMapObjectStore.getState().set(s, true) }) }) }
   const copy = (): void => {
-    const text = factsAsText(selection, { type, fact: factOf, basis: basisOf, gap: gapLines.map((g) => `${g.label}: ${g.value}`) }, lang)
+    const text = factsAsText(selection, { type, fact: factOf, basis: basisOf, drawn: drawn ? `${drawn.label}: ${drawn.value} (${drawn.basis})` : undefined, gap: gapLines.map((g) => `${g.label}: ${g.value}`), guess: info.guess && t(`object.guess.${info.guess}`) }, lang)
     void navigator.clipboard?.writeText(text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) }).catch(() => { /* clipboard blocked: the card still says it */ })
   }
   const save = (radiusM: number): void => {
@@ -155,9 +160,12 @@ export function MapObjectBody({ selection, viewerApiRef, canEdit, onClose }: {
       </header>
 
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-1.5">
+        {(info.type === 'skiLift' || info.type === 'piste') && <Suspense fallback={null}><SkiStateRow id={info.id} type={info.type} /></Suspense>}
         <dl className={FACTS}>
           {info.facts.map((f) => <FactRow key={f.key} label={factOf(f)} value={formatFact(f, lang)} basis={basisOf(f)} rough={isEstimate(f.basis)} />)}
+          {drawn && <FactRow label={drawn.label} value={drawn.value} basis={drawn.basis} rough />}
         </dl>
+        {info.guess && <p className="mt-1 text-[10.5px] max-md:text-[12px] text-[var(--text-dim)] leading-snug" data-testid="map-object-guess">{t(`object.guess.${info.guess}`)}</p>}
 
         {gapLines.length > 0 && (
           <div className="mt-1.5 pt-1.5 border-t border-[var(--border)]" data-testid="map-object-gap">

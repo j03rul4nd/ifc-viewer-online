@@ -421,6 +421,24 @@
     "scenery": "Scenery",
     "whatIsIt": "What does this include?"
   },
+  "trains": {
+    "title": "Moving trains",
+    "off": "Off",
+    "live": "Toei (live)",
+    "simulated": "Simulated",
+    "sourceLive": "Toei trains (ODPT, live)",
+    "sourceSimulated": "Trains (simulated)",
+    "chipSimulated": "Simulated trains",
+    "simulatedNote": "Not real trains: positions and times are made up on the mapped tracks.",
+    "chipLive": "Toei trains, live",
+    "estimated": "A feed gives only stations. The place between two stations is estimated.",
+    "none": "No train of the feed is on these tracks now.",
+    "chipRecorded": "Toei trains, recording of {{time}} (Tokyo)",
+    "guessed": "Trains whose platform is a guess: {{n}}. The feed names only the station.",
+    "below": "{{n}} in tunnels here. “Go down under the street” shows them.",
+    "wait": "Looking for tracks and stations…",
+    "hint": "Trains run along the tracks mapped in OpenStreetMap. Toei, in Tokyo, publishes where its trains are, by station: the position in between is estimated. Everywhere else the trains are simulated, and the screen says so."
+  },
   "georef": {
     "found": "Georeferenced — it will land in place.",
     "partial": "Partly georeferenced — check the position once it is on.",
@@ -551,7 +569,11 @@
     "markersNote": "Outline of a buried model, and metro lines and tunnels drawn on the ground.",
     "level": "Look down on",
     "levelAll": "Whole model",
-    "levelHint": "The model is cut above this storey. The city around it stays whole."
+    "levelHint": "The model is cut above this storey. The city around it stays whole.",
+    "under": "Underground",
+    "underHint": "The city goes dark and you see what runs under it: tunnels, platforms, stairs and exits. Press a train or a station.",
+    "keepMap": "Keep the map over it (x-ray)",
+    "keepMapNote": "The see-through map of before: useful for a long tunnel under a hill."
   },
   "dem": {
     "title": "Elevation model",
@@ -906,14 +928,28 @@
       "bridge": "Bridge",
       "road": "Road",
       "railway": "Railway",
-      "ski-station": "Ski station"
+      "ski-station": "Ski station",
+      "flat": "A flat or shop inside a building"
     },
     "why": {
       "same": "The model is this same thing.",
       "inside": "It stands where the model has its floor, a wall or an opening.",
       "mouth": "The model has this way down too.",
       "infrastructure": "It is the same track, tunnel or bridge as the model."
-    }
+    },
+    "storey": "Floor",
+    "storeyStreet": "At street level",
+    "storeyN": "Floor {{n}} · about {{m}} m",
+    "hostView": "Building",
+    "colours": "Colours",
+    "coloursType": "By type",
+    "coloursFile": "From the file",
+    "hostInside": "Inside",
+    "hostOpen": "Open",
+    "hostWhole": "Whole",
+    "hostFound": "The mapped building stays and is opened at the height of the flat: its floor is {{m}} m above the pavement.",
+    "storeyHint": "The ground floor counts as 0. The heights of the others are estimates.",
+    "hostMissing": "The flat is not inside any building on the map. Move it to its own."
   },
   "ski": {
     "title": "Ski area",
@@ -921,7 +957,36 @@
     "winter": "Winter ground",
     "illustrative": "Illustrative, not the current snow.",
     "overlay": "Fill pistes with their grade colour",
-    "hint": "Pistes and lifts come from OpenStreetMap. Where a piste has no mapped width, a typical one for its grade is drawn. Pylon heights, cable sag, station shapes, marker poles and nets are estimates. The snow follows altitude, slope and aspect: it is not a snow report."
+    "hint": "Pistes and lifts come from OpenStreetMap. Where a piste has no mapped width, a typical one for its grade is drawn. Pylon heights, cable sag, station shapes, marker poles, nets and snow guns are estimates. The snow follows altitude, slope and aspect: it is not a snow report.",
+    "states": {
+      "chip": "Lifts and pistes: simulated day",
+      "chipLive": "Lifts and pistes: {{name}}",
+      "clock": "{{time}} · {{open}} of {{all}} lifts running",
+      "wind": "Wind: {{n}} lifts on hold",
+      "none": "No answer: nothing is known now",
+      "at": "Answer of {{time}}",
+      "choice": "What lifts and pistes are doing",
+      "off": "As mapped",
+      "simulated": "Simulated day",
+      "hint": "A day at the resort in 24 seconds: opening, a stop because of wind, closing. It is invented and says so on the map. A real source of the same shape (lifts and runs with id, name and status) can take its place in the twin. What nobody reports is shown as unknown.",
+      "state": "Now",
+      "basisSim": "simulated",
+      "basisFeed": "reported at {{time}}",
+      "lift": {
+        "open": "Running",
+        "closed": "Stopped: closed",
+        "hold": "Stopped: on hold",
+        "scheduled": "Stopped: opens later",
+        "unknown": "Unknown"
+      },
+      "run": {
+        "open": "Open",
+        "closed": "Closed",
+        "hold": "Closed for now",
+        "scheduled": "Opens later",
+        "unknown": "Unknown"
+      }
+    }
   },
   "object": {
     "card": "Object on the map",
@@ -945,6 +1010,13 @@
       "tunnel": "in a tunnel",
       "covered": "covered",
       "trench": "in a cutting"
+    },
+    "drawnAs": {
+      "label": "Drawn as",
+      "zakkyo": "Narrow building, a business on each floor",
+      "office": "Office building",
+      "flats": "Block of flats",
+      "store": "Department store"
     },
     "basis": {
       "osm": "mapped in OSM",
@@ -976,6 +1048,10 @@
       "voltage": "Voltage",
       "rotor": "Rotor diameter",
       "supports": "Height of its supports"
+    },
+    "guess": {
+      "platform": "Outline, tracks, numbers and shelter: OpenStreetMap. Roof shape, posts, lamps, signs, stairs and where benches or machines stand: an estimate.",
+      "concourse": "The map says it stands over the tracks. How high it starts and its columns: an estimate."
     },
     "factTo": {
       "clearance": "Clearance over {{name}}",
@@ -1073,6 +1149,10 @@
       "shelter": "Shelter",
       "wayDown": "Way down",
       "garageDoor": "Garage entrance",
+      "loadingDock": "Loading dock",
+      "bikeStand": "Bicycle parking",
+      "bins": "Bins and containers",
+      "clothesLine": "Clothes line",
       "fence": "Fence",
       "wall": "Wall",
       "hedge": "Hedge",
@@ -1094,6 +1174,21 @@
       "transformer": "Transformer",
       "windTurbine": "Wind turbine",
       "solarField": "Solar field",
+      "swimmingPool": "Swimming pool",
+      "rollerCoaster": "Roller coaster",
+      "parkTrain": "Park train",
+      "logFlume": "Log flume",
+      "tobogganRun": "Toboggan run",
+      "waterSlide": "Water slide",
+      "rideStation": "Ride station",
+      "slideTower": "Slide tower",
+      "bigWheel": "Big wheel",
+      "carousel": "Carousel",
+      "dropTower": "Drop tower",
+      "swingRide": "Swing ride",
+      "swingingShip": "Swinging ship",
+      "bumperCars": "Bumper cars",
+      "fairgroundRide": "Fairground ride",
       "mast": "Mast",
       "waterTower": "Water tower",
       "chimney": "Chimney",
@@ -1113,7 +1208,53 @@
       "pavilion": "Pavilion",
       "gallery": "Covered gallery",
       "torii": "Torii",
-      "stoneLantern": "Stone lantern"
+      "stoneLantern": "Stone lantern",
+      "skiLift": "Ski lift",
+      "piste": "Piste"
     }
+  },
+  "under": {
+    "down": "Go down under the street",
+    "up": "Back up to the street",
+    "street": "Street",
+    "platforms": "Platforms",
+    "depths": "Depth below the street",
+    "station": "Station",
+    "model": "Your model",
+    "unnamed": "Station {{n}}, no name mapped",
+    "estimated": "Depths are estimated: OpenStreetMap does not map them.",
+    "fromModel": "Depths measured in the model.",
+    "lines": "Lines",
+    "runTrains": "Run trains (simulated)",
+    "wait": "Looking under the street…",
+    "empty": "Nothing is mapped under the ground here.",
+    "train": "Train",
+    "trainGone": "This train has left the map.",
+    "at": "Standing at",
+    "next": "Next stop",
+    "offMap": "off this map",
+    "number": "Train",
+    "rails": "Rails",
+    "below": "≈ {{m}} m below the street",
+    "simulated": "Simulated.",
+    "recorded": "Recording.",
+    "live": "Live.",
+    "reported": "The feed says it stands here.",
+    "between": "Its place between two stations is estimated.",
+    "guess": "The feed names the station; the platform is a guess.",
+    "follow": "Follow this train",
+    "stop": "Stop following",
+    "go": "Go there"
+  },
+  "interior": {
+    "title": "Interior light",
+    "off": "off",
+    "lamps": "Lamps on",
+    "level": "Brightness",
+    "colour": "Colour",
+    "warm": "warm",
+    "neutral": "neutral",
+    "cool": "cool",
+    "reset": "Reset"
   }
 }

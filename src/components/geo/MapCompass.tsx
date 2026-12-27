@@ -55,7 +55,7 @@ export default function MapCompass({ viewerApiRef }: { viewerApiRef: MutableRefO
   return (
     <div
       role="group" aria-label={t('compass.label')} data-testid="map-compass"
-      className="absolute bottom-[188px] sm:bottom-[88px] right-4 z-[8] flex flex-col gap-1.5 select-none pointer-events-auto"
+      className="absolute bottom-[188px] sm:bottom-[calc(88px+var(--corner-credit))] right-4 z-[8] flex flex-col gap-1.5 select-none pointer-events-auto"
     >
       <button type="button" className={`${button} text-[11px] font-semibold`} title={tilt} aria-label={tilt}
         onClick={(e) => { viewerApiRef.current?.tiltMap(view !== 'above'); letGo(e) }}>

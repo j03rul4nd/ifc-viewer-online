@@ -82,7 +82,15 @@ export function MapAttribution({ attributions }: { attributions: readonly string
     return () => { clearTimeout(timer); window.removeEventListener('pointerdown', onPointer, true) }
   }, [open])
 
-  if (attributions.length === 0) return null
+  // The camera buttons of that corner stand over the credit, not under it (index.css).
+  const credited = attributions.length > 0
+  useEffect(() => {
+    if (!credited) return
+    document.documentElement.dataset.mapCredit = ''
+    return () => { delete document.documentElement.dataset.mapCredit }
+  }, [credited])
+
+  if (!credited) return null
   return (
     <div
       className="absolute bottom-2 right-2 z-20 pointer-events-auto flex items-end justify-end max-w-[60%]"
