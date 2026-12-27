@@ -109,7 +109,7 @@ import { CUT_FROM_M, CUT_WORTH_M, outsideCutsSteps } from './earthworks'
 import { groundForSolver, roadContextOf, sceneRoadContextSteps } from './scene-road-context'
 import {
   appendEarthworks, CAST_DEPTH, deckBay, isRampTop, lidMesh, LID_TOP_LIFT_M, platformBase, SLAB_M, structureMesh,
-  INTERIOR_ORDER, LID_LIFT_M, StructureSink, vaultsBeside, type DeckEdge,
+  INTERIOR_ORDER, LID_LIFT_M, StructureSink, timberRail, vaultsBeside, type DeckEdge,
 } from './road-structures'
 import { isSeaCut } from './coastline'
 import { busPlanOptions, busPlansFor } from './bus-stop-mesh'
@@ -2539,7 +2539,11 @@ export function* linearLayerSteps(
         for (const [q0, q1] of railingOutsideElevators(
           new THREE.Vector3(a.x, a.y, structuralZ(a.x, a.y) + lift),
           new THREE.Vector3(b.x, b.y, structuralZ(b.x, b.y) + lift), liftCentres, 1.9 * mToN)) {
-          structures.handrail(toLocal(q0), toLocal(q1), q0.z, q1.z, HANDRAIL_H_M)
+          const a0 = toLocal(q0), b0 = toLocal(q1)
+          if (deckEdgeOf(featureById.get(id)) === 'timber') {
+            const l = Math.hypot(b0.x - a0.x, b0.y - a0.y) || 1, k = (mid.x - a0.x) * -(b0.y - a0.y) + (mid.y - a0.y) * (b0.x - a0.x) > 0 ? -1 : 1
+            timberRail(structures, a0, b0, q0.z, q1.z, { x: (-(b0.y - a0.y) / l) * k, y: ((b0.x - a0.x) / l) * k })
+          } else structures.handrail(a0, b0, q0.z, q1.z, HANDRAIL_H_M)
         }
       }
       return
@@ -5098,7 +5102,7 @@ function* seededTrees(
   )
 
   // Bamboo is stems, not crowns (japan-lanes-mesh), and rows of graves leave no room for a wood.
-  const regions: Array<SeedRegion & { tagged: boolean }> = green.filter((f) => !f.style.bamboo && !f.style.graves).map((f) => ({
+  const regions: Array<SeedRegion & { tagged: boolean }> = green.filter((f) => !f.style.bamboo && !f.style.graves && f.style.garden?.kind !== 'dry').map((f) => ({
     id: f.id,
     ringM: f.ring!.map(toMetres),
     cover: f.style.cover!,

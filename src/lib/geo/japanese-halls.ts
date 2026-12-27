@@ -16,7 +16,7 @@ import type { P2, RGB } from './building-soup'
 import { wings } from './japanese-wings'
 import { basin, finials, Kit, lantern, place, roof, slopeAt, TONE, torii, type P3, type RoofKind, type RoofSpec, type ToriiSpec } from './japanese-kit'
 
-export type SacredForm = 'hall' | 'shrine' | 'hokora' | 'gate' | 'towergate' | 'pagoda' | 'belfry' | 'basin' | 'pavilion' | 'corridor' | 'torii' | 'lantern' | 'wings' | 'figure'
+export type SacredForm = 'hall' | 'shrine' | 'hokora' | 'gate' | 'towergate' | 'pagoda' | 'belfry' | 'basin' | 'pavilion' | 'corridor' | 'torii' | 'lantern' | 'wings' | 'figure' | 'yagura' | 'kura'
 
 export interface SacredStyle {
   form: SacredForm
@@ -252,6 +252,36 @@ function hokora(s: SacredStyle, w: number, d: number): Kit {
 }
 
 /** Posts in rows with a way through the middle, walls in the outer bays, a roof over it. */
+/** A tower of a castle, or its granary: thick white plaster to the eaves, slits for windows, storeys that step in. */
+function keep(s: SacredStyle, w: number, d: number, heightM: number | null, skirt: number, fine: boolean): Kit {
+  const out = new Kit(), p = paintOf(s), n = s.form === 'kura' ? 1 : Math.max(2, Math.min(5, s.storeys ?? 2)), small = Math.min(w, d), white: RGB = [0.66, 0.65, 0.61], pitch = 0.62
+  const own = n * 3.6 + small * 0.5 * pitch + 0.8, k = heightM ? clamp(heightM / own, 0.6, 1.8) : 1, e = clamp(small * 0.1, 0.55, 1.4)
+  let hx = w / 2, hy = d / 2, z = 0.35
+  out.box({ x: 0, y: 0 }, { x: 1, y: 0 }, hx + 0.25, hy + 0.25, -skirt, z, TONE.stone, TONE.stone)
+  for (let i = 0; i < n; i++) {
+    const top = z + 3.5 * k * (i ? 0.92 : 1.08)
+    out.beam(0, 0, hx, hy, z, top, white)
+    // Boards against the rain up to a man's height, as on the lowest floor of many.
+    if (i === 0 && s.form === 'kura') for (const q of [-1, 1]) { out.beam(0, q * hy, hx + 0.02, 0.05, z, z + 1.3, TONE.board); out.beam(q * hx, 0, 0.05, hy + 0.02, z, z + 1.3, TONE.board) }
+    const zw = z + (top - z) * 0.46, hw = (top - z) * 0.30
+    const slits = (half: number, at: (t: number, o: number) => [number, number], along: boolean): void => {
+      const m = Math.max(1, Math.round((half * 2) / 3.4))
+      for (let j = 0; j < m; j++) {
+        const t = -half + ((j + 0.5) * 2 * half) / m, [x, y] = at(t, 0.02), g = s.form === 'kura' ? 0.36 : 0.62
+        out.beam(x, y, along ? g : 0.05, along ? 0.05 : g, zw, zw + hw, TONE.inside)
+        if (fine) { for (const b of [-0.5, 0, 0.5]) { const [bx, by] = at(t + b * g, 0.06); out.beam(bx, by, along ? 0.07 : 0.05, along ? 0.05 : 0.07, zw, zw + hw, white) } const [fx, fy] = at(t, 0.05); out.beam(fx, fy, along ? g + 0.14 : 0.07, along ? 0.07 : g + 0.14, zw - 0.12, zw, white) }
+      }
+    }
+    for (const q of [-1, 1]) { slits(hx - 0.7, (t, o) => [t, q * (hy + o)], true); slits(hy - 0.7, (t, o) => [q * (hx + o), t], false) }
+    if (s.form === 'kura' && i === 0) out.beam(0, -hy - 0.06, 0.9, 0.12, z, z + 2.3, TONE.timberDark)
+    const last = i === n - 1, inn = last ? 0 : clamp(small * 0.09, 0.7, 1.6)
+    const soft = { ...p, under: white, edge: white, gable: white }
+    cap(out, soft, last ? (s.form === 'kura' ? 'gable' : 'irimoya') : 'skirt', hx + e, hy + e, hx, hy, top, last ? pitch : 0.5, fine, last ? 0.42 : Math.min(0.9, (inn + e) / (small / 2 + e)))
+    z = top + (last ? 0 : 0.35 * k); hx -= inn; hy -= inn
+  }
+  return out
+}
+
 function gate(s: SacredStyle, w: number, d: number, heightM: number | null, skirt: number, fine: boolean): Kit {
   const out = new Kit(), p = paintOf(s), two = s.form === 'towergate', w2 = w / 2, d2 = d / 2, small = Math.min(w, d)
   const e = clamp(small * 0.17, 0.5, 3), wa = w2 - e, wb = d2 - e, pitch = 0.74, top = two ? 0 : Math.min(w2, d2) * pitch
@@ -392,6 +422,7 @@ export function sacredBuilding(s: SacredStyle, ring: ReadonlyArray<P2>, heightM:
   switch (s.form) {
     case 'torii': k = torii(s.torii ?? { span: Math.max(w, d), kind: 'myojin', paint: 'stone' }); break
     case 'lantern': k = lantern(heightM ?? 2.2); break
+    case 'yagura': case 'kura': k = keep(s, w, d, heightM, skirtM, fine); break
     case 'figure': k = greatBuddha(s.figure?.of ?? 'buddha', heightM ?? 11, w, d, s.figure?.bronze ?? true, skirtM, fine); break
     case 'hokora': k = hokora(s, w, d); break
     case 'gate': case 'towergate': k = gate(s, w, d, heightM, skirtM, fine); break

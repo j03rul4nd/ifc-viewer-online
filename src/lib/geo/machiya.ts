@@ -201,9 +201,6 @@ function warrior(s: MachiyaStyle, w: number, d: number, skirt: number, fine: boo
   return k
 }
 
-/** Its eaves over the street, metres: what a tagged or guessed height is replaced by. */
-export const MACHIYA_TOP_M = 8
-
 /** One house where its outline is. `ring` runs counter-clockwise, metres. */
 export function machiyaBuilding(s: MachiyaStyle, ring: ReadonlyArray<P2>, skirtM: number, fine: boolean): Kit {
   const f = (s.frontDeg * Math.PI) / 180, box = sacredBox(ring, { x: Math.sin(f), y: Math.cos(f) })

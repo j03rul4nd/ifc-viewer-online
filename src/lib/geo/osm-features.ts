@@ -60,6 +60,8 @@ import type { StreetStyle } from './street-forms'
 import { markSacred } from './japanese-precincts'
 import { markTown } from './japanese-town'
 import { markGraves, type GraveStyle } from './graves'
+import { markCastle } from './japanese-castle'
+import { markGardens, type GardenStyle } from './japan-gardens'
 import { markJapanLanes, type LaneRoof } from './japan-lanes'
 import type { MachiyaStyle } from './machiya'
 import type { SacredStyle } from './japanese-halls'
@@ -372,6 +374,12 @@ export interface FeatureStyle {
   machiya?: MachiyaStyle
   /** What stands over a lane (japan-lanes): an arcade, a canopy, rows of gateways. */
   laneRoof?: LaneRoof
+  /** A wall under a little tiled roof, as round the temples and old houses of Japan: of plaster, of dark boards, or of earth with a rank's white lines. */
+  roofedWall?: 'plaster' | 'lined' | 'boards'
+  /** A bridge with the wooden balustrade of an old Japanese one. */
+  timberRail?: true
+  /** A garden of an old Japanese city: raked gravel or clipped shrubs (japan-gardens). */
+  garden?: GardenStyle
   /** What kind of graves a cemetery has (graves). */
   graves?: GraveStyle
   /** A wood of bamboo: stems, not crowns. */
@@ -2686,8 +2694,10 @@ export function parseOsmFeatures(
     floor: { ...resolveFeatureStyle('road', { highway: 'pedestrian', area: 'yes', surface: 'paving_stones' }), tone: TEMPLE_FLOOR_TONE },
   })
   markChineseFabric(standing, elements)
+  markCastle(standing, elements)
   markTown(standing, elements)
   markJapanLanes(standing, elements)
+  markGardens(standing, elements)
   stampDerived(temples, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
   standing.push(...temples)
   // After the two above: a temple hall, a stone office or a lane row is no store.

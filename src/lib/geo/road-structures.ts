@@ -625,7 +625,7 @@ function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>, w
 export const SLAB_M = 0.42
 
 /** What stands at the edge of a deck: cast barrier, railing on a kerb, or a steel rail on posts. */
-export type DeckEdge = 'jersey' | 'railing' | 'guard'
+export type DeckEdge = 'jersey' | 'railing' | 'guard' | 'timber'
 
 /** The profile of a cast barrier, metres in from its outer face and up: a tyre climbs the foot of it and comes back. */
 const JERSEY: ReadonlyArray<readonly [number, number]> = [[0, 0.92], [0.17, 0.92], [0.24, 0.32], [0.42, 0.09], [0.42, 0]]
@@ -669,10 +669,29 @@ export function guardRail(sink: StructureSink, a: P2, b: P2, za: number, zb: num
   }
 }
 
+export const HINOKI: RGB = [0.40, 0.255, 0.145], HINOKI_DARK: RGB = [0.27, 0.165, 0.095]
+
+/** The balustrade of an old wooden bridge: square posts with their caps, a round-shouldered rail and two under it. */
+export function timberRail(sink: StructureSink, a: P2, b: P2, za: number, zb: number, n: P2): void {
+  const m = sink.frame.mToN, l = Math.hypot(b.x - a.x, b.y - a.y)
+  if (l < 0.05) return
+  const p = shift(a, n, -0.16), q = shift(b, n, -0.16), u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }
+  sink.beam(p, q, za - 0.02 * m, zb - 0.02 * m, 0.2, 0.34, HINOKI_DARK)
+  sink.beam(p, q, za + 0.92 * m, zb + 0.92 * m, 0.16, 0.2, HINOKI)
+  for (const h of [0.36, 0.64]) sink.beam(p, q, za + h * m, zb + h * m, 0.1, 0.09, HINOKI)
+  const k = Math.max(1, Math.round(l / 1.9))
+  for (let i = 0; i < k; i++) {
+    const t = (i + 0.5) / k, c = { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t }, z = za + (zb - za) * t
+    sink.beam({ x: c.x - u.x * 0.09, y: c.y - u.y * 0.09 }, { x: c.x + u.x * 0.09, y: c.y + u.y * 0.09 }, z, z, 1.24, 0.18, HINOKI)
+    sink.beam({ x: c.x - u.x * 0.12, y: c.y - u.y * 0.12 }, { x: c.x + u.x * 0.12, y: c.y + u.y * 0.12 }, z + 1.24 * m, z + 1.24 * m, 0.05, 0.24, HINOKI_DARK)
+  }
+}
+
 /** What stands at the edge of a deck, from its outer line inwards. */
 export function deckEdge(sink: StructureSink, kind: DeckEdge, a: P2, b: P2, za: number, zb: number, n: P2): void {
   const m = sink.frame.mToN
   if (kind === 'jersey') { jersey(sink, shift(a, n, 0.05), shift(b, n, 0.05), za - 0.02 * m, zb - 0.02 * m, n); return }
+  if (kind === 'timber') { timberRail(sink, a, b, za, zb, n); return }
   // The kerb both others stand on.
   const kerb = kind === 'railing' ? 0.24 : 0.16
   sink.beam(shift(a, n, -0.16), shift(b, n, -0.16), za - 0.02 * m, zb - 0.02 * m, kerb, 0.4, COPING)

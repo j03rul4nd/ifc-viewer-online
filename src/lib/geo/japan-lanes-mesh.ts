@@ -124,7 +124,12 @@ function shops(solid: Kit, st: ReadonlyArray<Station>, wallOf: (i: number, side:
     face(0.04, 0.96, -0.02, 2.15, 2.95, [1.05, 0.93, 0.70]); face(0.04, 0.96, -0.02, 0, 2.15, [0.50, 0.39, 0.26])
     if (fine) {
       const kind = Math.floor(r(9) * 3)
-      if (kind === 0) for (let row = 0; row < 3; row++) for (let k = 0; k < 6; k++) { const c = GOODS[(h + row * 5 + k * 3) % GOODS.length], t = 0.09 + k * 0.145; face(t, t + 0.115, -0.08, 0.95 + row * 0.55, 1.28 + row * 0.55 + 0.08 * ((k + row) % 2), c) }
+      if (kind === 0) for (let row = 0; row < 4; row++) {
+        // Shelves that stand out from the wall, full of boxes and jars of many sizes.
+        const z = 0.55 + row * 0.48
+        solid.bar(p(0.07, -0.17, z), p(0.93, -0.17, z), 0.34, 0.04, [0.34, 0.24, 0.15])
+        for (let k = 0; k < 9; k++) { const g = (h + row * 5 + k * 3) >>> 0, t = 0.08 + k * 0.094, tall = 0.13 + 0.05 * (g % 4), c = GOODS[g % GOODS.length], v = 0.75 + 0.12 * (g % 5); if (g % 7) solid.bar(p(t, -0.2, z + 0.02 + tall / 2), p(t + 0.05 + 0.012 * (g % 3), -0.2, z + 0.02 + tall / 2), 0.2, tall, [c[0] * v, c[1] * v, c[2] * v]) }
+      }
       else if (kind === 1) { const c = BANNER[(h >>> 5) % BANNER.length]; for (let k = 0; k < 4; k++) face(0.12 + k * 0.195, 0.29 + k * 0.195, -0.42, 1.95, 2.85, c); face(0.10, 0.92, -0.05, 0.1, 1.9, [0.62, 0.50, 0.34]) }
       else for (let k = 0; k < 3; k++) { const t = 0.10 + k * 0.29; face(t, t + 0.23, -0.06, 0.15, 2.05, [0.74, 0.64, 0.48]); face(t + 0.05, t + 0.18, -0.09, 0.35, 1.25 + 0.3 * r(12 + k), GOODS[(h + k) % GOODS.length]) }
       if (kind !== 1 && r(14) < 0.75) { solid.bar(p(0.1, -0.55, 0.36), p(0.66, -0.55, 0.36), 0.62, 0.72, [0.26, 0.18, 0.11]); for (let k = 0; k < 4; k++) solid.bar(p(0.12 + k * 0.135, -0.55, 0.78), p(0.225 + k * 0.135, -0.55, 0.78), 0.5, 0.12, GOODS[(h + k * 2) % GOODS.length]) }

@@ -137,6 +137,28 @@ export function* wallLayerSteps(features: ReadonlyArray<OsmFeature>, opts: Stree
           quad([[Ra.x, Ra.y, ha - 0.01, a.s, 0], [Rb.x, Rb.y, hb - 0.01, b.s, 0], [Rb.x, Rb.y, hb + z0, b.s, z0], [Ra.x, Ra.y, ha + z0, a.s, z0]], [dy, -dx, 0], c, WALL.plain, 1)
           quad([[Lb.x, Lb.y, hb - 0.01, b.s, 0], [La.x, La.y, ha - 0.01, a.s, 0], [La.x, La.y, ha + z0, a.s, z0], [Lb.x, Lb.y, hb + z0, b.s, z0]], [-dy, dx, 0], c, WALL.plain, 1)
         }
+        if (spec.tiles) {
+          // The foot of rough stone, the white lines, and tiles down both sides from a ridge.
+          const { overM, riseM, footM, lines } = spec.tiles, slab = (o: number, s: 1 | -1, lo: number, hi: number, c: C, p: number, fromTop: boolean): void => {
+            const [p0, p1] = [at(a, o * s), at(b, o * s)], z = fromTop ? [ha, hb] : [base[i - 1], base[i]], n: C = s > 0 ? [-dy, dx, 0] : [dy, -dx, 0]
+            const v = [[p0.x, p0.y, z[0] + lo, a.s, 0], [p1.x, p1.y, z[1] + lo, b.s, 0], [p1.x, p1.y, z[1] + hi, b.s, hi - lo], [p0.x, p0.y, z[0] + hi, a.s, hi - lo]] as const
+            quad(s > 0 ? [v[1], v[0], v[3], v[2]] : v, n, c, p, 1)
+          }
+          for (const s of [1, -1] as const) {
+            slab(t + 0.05, s, -FOOT_M, footM, [0.34, 0.33, 0.30], WALL.stone, false)
+            for (let k = 0; k < lines; k++) slab(t + 0.012, s, -0.34 - k * 0.25, -0.27 - k * 0.25, [0.66, 0.64, 0.58], WALL.plain, true)
+            const [e0, e1, r0, r1] = [at(a, (t + overM) * s), at(b, (t + overM) * s), at(a, 0.06 * s), at(b, 0.06 * s)], q = Math.hypot(riseM, t + overM), nx = (s * riseM) / q, up: C = [-dy * nx, dx * nx, (t + overM) / q], TILE: C = [0.135, 0.143, 0.156]
+            const v = [[e0.x, e0.y, ha - 0.02, a.s, 0], [e1.x, e1.y, hb - 0.02, b.s, 0], [r1.x, r1.y, hb + riseM, b.s, q], [r0.x, r0.y, ha + riseM, a.s, q]] as const
+            quad(s > 0 ? [v[1], v[0], v[3], v[2]] : v, up, TILE, WALL.sheet, q)
+            slab(t + overM, s, -0.09, 0.0, [0.10, 0.106, 0.116], WALL.plain, true)
+            slab(0.075, s, riseM - 0.02, riseM + 0.12, [0.095, 0.10, 0.11], WALL.plain, true)
+            const [w0, w1] = [at(a, t * s), at(b, t * s)], u = [[w0.x, w0.y, ha - 0.09, a.s, 0], [w1.x, w1.y, hb - 0.09, b.s, 0], [e1.x, e1.y, hb - 0.09, b.s, 1], [e0.x, e0.y, ha - 0.09, a.s, 1]] as const
+            quad(s > 0 ? u : [u[1], u[0], u[3], u[2]], [0, 0, -1], [0.24, 0.18, 0.12], WALL.plain, 1)
+          }
+          const R = [at(a, -0.075), at(b, -0.075), at(b, 0.075), at(a, 0.075)]
+          quad([[R[0].x, R[0].y, ha + riseM + 0.12, a.s, 0], [R[1].x, R[1].y, hb + riseM + 0.12, b.s, 0], [R[2].x, R[2].y, hb + riseM + 0.12, b.s, 0.15], [R[3].x, R[3].y, ha + riseM + 0.12, a.s, 0.15]], [0, 0, 1], [0.095, 0.10, 0.11], WALL.plain, 1)
+          for (const [p, z, n, on] of [[a, ha, [-dx, -dy, 0], !before], [b, hb, [dx, dy, 0], !pts[i + 1]]] as const) if (on) { const l = at(p, t + overM), r = at(p, -t - overM); quad([[l.x, l.y, z - 0.09, 0, 0], [r.x, r.y, z - 0.09, 0, 0], [p.x, p.y, z + riseM, 0, 0], [p.x, p.y, z + riseM, 0, 0]], n as unknown as C, [0.5, 0.48, 0.43], WALL.plain, 1) }
+        }
         // Its ends are not open.
         const end = (p: P, q: P, z: number, hi: number, n: C): void => quad([[p.x, p.y, z, 0, 0], [q.x, q.y, z, spec.thickM, 0], [q.x, q.y, hi, spec.thickM, h], [p.x, p.y, hi, 0, h]], n, tone, pat === WALL.leaves || pat === WALL.stone ? pat : WALL.plain, h)
         if (!before) end(la, ra, za, ha + z0, [-dx, -dy, 0])

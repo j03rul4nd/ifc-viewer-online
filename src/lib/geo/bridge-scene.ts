@@ -37,6 +37,7 @@ export function waterTest(features: ReadonlyArray<OsmFeature>, local: (ring: Rea
 
 /** What keeps traffic on a deck of this class. */
 export function deckEdgeOf(f: OsmFeature | undefined): DeckEdge {
+  if (f?.style.timberRail) return 'timber'
   if (f?.kind !== 'road') return 'railing'
   const cls = f.style.highway
   if (cls === 'motorway' || cls === 'trunk' || cls === 'motorway_junction') return 'jersey'

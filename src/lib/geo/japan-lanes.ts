@@ -10,6 +10,8 @@
 // PURE: features and raw elements in, styles set.
 
 import { hashId } from './feature-variation'
+import { castleGrounds, within } from './japanese-castle'
+import { isOldTown } from './japanese-town'
 import { inJapan } from './japanese-precincts'
 import type { LatLonPoint, OsmFeature } from './osm-features'
 
@@ -24,6 +26,8 @@ export interface LaneRoof {
   kerb?: 1 | -1
 }
 
+const TIMBER_BRIDGES = new Set(['Q11561923'])
+const offLine = (p: LatLonPoint, a: LatLonPoint, b: LatLonPoint, k: number): number => { const x = (p.lon - a.lon) * k, y = p.lat - a.lat, dx = (b.lon - a.lon) * k, dy = b.lat - a.lat, t = Math.max(0, Math.min(1, (x * dx + y * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - dx * t, y - dy * t) * 111_320 }
 const lengthM = (r: ReadonlyArray<LatLonPoint>): number => { const k = Math.cos((r[0].lat * Math.PI) / 180); let s = 0; for (let i = 1; i < r.length; i++) s += Math.hypot((r[i].lon - r[i - 1].lon) * k, r[i].lat - r[i - 1].lat) * 111_320; return s }
 const isBamboo = (t: Tags): boolean => /bamb[uo]|phyllostachys|竹林/i.test([t['species'], t['genus'], t['taxon'], t['taxon:en'], t['trees'], t['wood'], t['produce'], t['name']].filter(Boolean).join(' '))
 
@@ -40,6 +44,29 @@ export function markJapanLanes(features: ReadonlyArray<OsmFeature>, elements: Re
   }
   const k = Math.cos((o.lat * Math.PI) / 180), near = (a: LatLonPoint, b: LatLonPoint): number => Math.hypot((a.lon - b.lon) * k, a.lat - b.lat) * 111_320
   const roads = features.filter((f) => f.kind === 'road' && f.style.roadClass === 'vehicular' && f.ring && f.ring.length > 1)
+  // Bridges with a balustrade of wood: the one over the Oi at Arashiyama is known for it (its number in
+  // Wikidata), the footbridges of the old cities have one as a rule.
+  if (japan && isOldTown(o.lat, o.lon)) {
+    const decks: LatLonPoint[] = [], up = features.filter((f) => f.kind === 'road' && f.ring && f.ring.length > 1 && f.vertical?.structure === 'bridge')
+    for (const f of up) { const t = tags.get(f.id.replace(/~\d+$/, '')); if (t && (TIMBER_BRIDGES.has(t['bridge:wikidata'] ?? '') || /渡月/.test(t['bridge:name'] ?? '') || t['material'] === 'wood' || (/^(footway|path|pedestrian)$/.test(t['highway'] ?? '') && t['footway'] !== 'sidewalk' && lengthM(f.ring!) < 160 && t['surface'] !== 'metal'))) { f.style = { ...f.style, timberRail: true, bridge: { ...f.style.bridge, timber: true } }; if (t['highway'] !== 'footway') decks.push(...f.ring!) } }
+    for (const f of up) if (!f.style.timberRail && f.style.roadClass === 'pedestrian' && decks.length > 1 && f.ring!.every((p) => decks.some((a, i) => i > 0 && offLine(p, decks[i - 1], a, k) < 11))) f.style = { ...f.style, timberRail: true, bridge: { ...f.style.bridge, timber: true } }
+  }
+  // A wall that holds the bank of an old city is of stone.
+  if (japan && isOldTown(o.lat, o.lon)) for (const f of features) if (f.style.barrier === 'retaining_wall' && !f.style.wallType) f.style = { ...f.style, wallType: 'stone' }
+  // The walls of a temple, of a court or a castle, and of the old houses near them. A wall whose stuff
+  // is mapped stays what it is; the others are the usual one of such a place.
+  if (japan) {
+    const forts = castleGrounds(elements)
+    const holy: Array<{ p: LatLonPoint; r: number; lined: boolean }> = [], town = isOldTown(o.lat, o.lon)
+    for (const f of features) if (f.kind === 'building' && f.ring && f.style.sacred && !/^(torii|lantern|hokora)$/.test(f.style.sacred.form)) { const big = lengthM([...f.ring, f.ring[0]]); if (big > 26) holy.push({ p: f.ring[0], r: 34 + big * 0.35, lined: big > 110 }) }
+    for (const f of features) {
+      if (f.style.barrier !== 'wall' || f.style.wallType || !f.ring || f.ring.length < 2 || lengthM(f.ring) < 5) continue
+      const mid = f.ring[f.ring.length >> 1], by = holy.filter((h) => near(h.p, mid) < h.r)
+      if (by.length) f.style = { ...f.style, roofedWall: by.some((h) => h.lined) && hashId(f.id) % 3 ? 'lined' : 'plaster' }
+      else if (features.length && forts.some((r) => within(mid, r))) f.style = { ...f.style, roofedWall: 'plaster' }
+      else if (town) f.style = { ...f.style, roofedWall: hashId(f.id) % 5 < 2 ? 'boards' : 'plaster' }
+    }
+  }
   for (const f of features) {
     const t = tags.get(f.id.replace(/~\d+$/, '').replace(/^(r\d+)-\d+$/, '$1'))
     if (!t) continue
