@@ -4,7 +4,7 @@
  *
  *   node scripts/geo/city-shots.mjs --url http://localhost:3397 --osm <dir> --out <dir> --tag before
  *     [--sites glories,espanya] [--views bird,mid,street] [--detail simple|detailed|showcase]
- *     [--ifc file.ifc [--own-place | --ifc-at lat,lon[,degrees[,lift]]]] [--subsurface xray|cut]
+ *     [--scene name-in-public/scenes] [--ifc file.ifc[,second.ifc] [--own-place | --ifc-at lat,lon[,degrees[,lift]]]] [--subsurface xray|cut]
  *     [--query "pack=0" (added to the address)]
  *     [--look daylight | --looks daylight,night] [--theme light|dark] [--model] [--terrain on|off] [--headed]
  *
@@ -39,7 +39,7 @@ const bodies = new Map()
 function answerFor(lat, lon) {
   for (const [name, b] of Object.entries(boxes)) {
     // --slack 3: a model of its own place stands a street away from the box's middle; --ifc-at the same.
-    const slack = Number(args.slack ?? (args['ifc-at'] ? 6 : 1))
+    const slack = Number(args.slack ?? (args['ifc-at'] ? 6 : args.scene ? 3 : 1))
     if (Math.abs(b.lat - lat) > 0.0004 * slack || Math.abs(b.lon - lon) > 0.0006 * slack) continue
     const f = join(OSM, `${name}.json`)
     if (!existsSync(f)) return null
@@ -111,12 +111,15 @@ try {
   // --ifc: a file from disk instead of the usual model, and shown. It lands on the box's own
   // point; with --own-place it stays where its own georeference says (the box must be there).
   const ifc = args.ifc ? String(args.ifc) : null
-  if (ifc) await ctx.route('**/models/shot/model.ifc', (route) => route.fulfill({ status: 200, contentType: 'application/octet-stream', body: readFileSync(ifc) }))
-  await page.goto(`${BASE}/?model=${ifc ? '/models/shot/model.ifc' : '/models/barcelona-catalunya/fonts-bessones.ifc'}&map=${map}&validate=0&ui=client${args.query ? `&${args.query}` : ""}`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
-  await page.getByRole('button', { name: /^(enable map|activar mapa|activar el mapa)$/i }).first().click({ timeout: 120_000 })
-  await page.waitForFunction(() => !!globalThis.__geoRelocate && !!globalThis.__geoSystem && !!globalThis.__geoStore.getState().placement, null, { timeout: 90_000 })
+  // Several files, comma between them: each stays where it says it is (--own-place).
+  const files = ifc ? ifc.split(',') : []
+  for (const [i, f] of files.entries()) await ctx.route(`**/models/shot/model${i || ''}.ifc`, (route) => route.fulfill({ status: 200, contentType: 'application/octet-stream', body: readFileSync(f) }))
+  // --scene name: a scene of public/scenes with all its models, where they say they are.
+  await page.goto(args.scene ? `${BASE}/?scene=/scenes/${args.scene}.scene.json&validate=0&ui=client` : `${BASE}/?model=${ifc ? files.map((_, i) => `/models/shot/model${i || ''}.ifc`).join(',') : '/models/barcelona-catalunya/fonts-bessones.ifc'}&map=${map}&validate=0&ui=client${args.query ? `&${args.query}` : ""}`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
+  await page.getByRole('button', { name: /^(enable map|activar mapa|activar el mapa)$/i }).first().click({ timeout: args.scene ? 240_000 : 120_000 })
+  await page.waitForFunction(() => !!globalThis.__geoRelocate && !!globalThis.__geoSystem && !!globalThis.__geoStore.getState().placement, null, { timeout: args.scene ? 240_000 : 90_000 })
   console.log('gpu', await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'); const e = g?.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'none' }))
-  await page.evaluate((show) => { document.body.classList.add('shots'); if (show) return; const v = globalThis.__ifcViewer; for (const id of Object.keys(globalThis.__geoStore.getState().georefByModel)) v.setModelVisible(id, false); globalThis.__geoSystem.setContextSuppression({ enabled: false }) }, !!args.model || !!ifc)
+  await page.evaluate((show) => { document.body.classList.add('shots'); if (show) return; const v = globalThis.__ifcViewer; for (const id of Object.keys(globalThis.__geoStore.getState().georefByModel)) v.setModelVisible(id, false); globalThis.__geoSystem.setContextSuppression({ enabled: false }) }, !!args.model || !!ifc || !!args.scene)
   if (args.look) await page.evaluate((l) => globalThis.__geoLook(l), String(args.look))
   // --looks a,b: every view once per look, without building the city again.
   // --js file: page code run before each picture, given the look; an array of names in `variants` shoots each.
@@ -128,7 +131,7 @@ try {
     const site = sites[name]
     try {
       if (site.box !== box) {
-        if (!args['own-place']) {
+        if (!args['own-place'] && !args.scene) {
           const [lat, lon, rotationDeg, heightOffsetM] = args['ifc-at'] ? String(args['ifc-at']).split(',').map(Number) : [boxes[site.box].lat, boxes[site.box].lon]
           await page.evaluate(([lat, lon, more]) => {
             const st = globalThis.__geoStore
@@ -137,7 +140,7 @@ try {
           }, [lat, lon, { ...(rotationDeg ? { rotationDeg } : {}), ...(heightOffsetM ? { heightOffsetM } : {}) }])
         }
         // A move switches it on again, and the hidden model took a whole shopping centre with it.
-        if (!args.model && !ifc) await page.evaluate(() => globalThis.__geoSystem.setContextSuppression({ enabled: false }))
+        if (!args.model && !ifc && !args.scene) await page.evaluate(() => globalThis.__geoSystem.setContextSuppression({ enabled: false }))
         await ready(page); box = site.box
         if (args.subsurface) await page.evaluate((m) => globalThis.__geoSystem.setSubsurfaceMode(m), String(args.subsurface))
         console.log(site.box, await stable(page), await page.evaluate(() => globalThis.__geoStore.getState().contextDetail))

@@ -161,7 +161,9 @@ vec3 roomLit( vec3 albedo, inout float alpha, vec3 world, vec3 n, vec3 eye, vec3
   float inside = clamp( min( edge.x, min( edge.y, edge.z ) ) * 0.5, 0.0, 1.0 ) * smoothstep( 0.4, 2.2, uRoomSet.y - world.y );
   if ( inside <= 0.0 ) return was;
   vec3 g = normalize( mat3( uRoomGrid ) * n * uRoomCells.xyz ), cell = 1.0 / uRoomCells.xyz;
-  float light = dot( roomFace( at + g * cell * 0.9, g ), g * g ) / uRoomSet.x;
+  // On a curved or a slanted wall the next cell may be the wall's own: then the one after it.
+  float free = smoothstep( 0.15, 0.75, texture( uRoomB, at + g * cell * 0.9 ).a );
+  float light = dot( mix( roomFace( at + g * cell * 2.0, g ), roomFace( at + g * cell * 0.9, g ), free ), g * g ) / uRoomSet.x;
   // A corner is where the open cells run out.
   float near = texture( uRoomB, at + g * cell * 1.6 ).a, wide = texture( uRoomB, at + g * cell * 3.0 ).a;
   light *= mix( 0.45, 1.0, near ) * mix( 0.78, 1.0, wide );

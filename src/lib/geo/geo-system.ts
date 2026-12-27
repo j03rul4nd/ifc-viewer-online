@@ -112,6 +112,7 @@ import { drawnTopSteps, type PlanBox } from './drawn-top'
 import { buildModelGround, MODEL_ORDER, PAVING_M } from './model-ground-mesh'
 import { floorOf, INSIDE_CUT_M, openHosts, type FlatHost, type HostCut, type HostView, type Openable } from './host-building'
 import { hiddenByModels, modelFootprintsFor, type HiddenByModel } from './model-context'
+import { endWaysAtModels } from './model-way-ends'
 import { drawnGroundM } from './ground-conform'
 import { pickAnchorModel, satelliteOffset, satelliteYaw, shouldPlaceSatellite, sameOriginOffset } from './multi-placement'
 import { placementOverGround, liftAboveGround, absoluteGroundM, localDatumAt } from './vertical-frame'
@@ -1504,7 +1505,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function* measureGrounds(groundAt: (x: number, z: number) => number): Steps<typeof modelGrounds> {
     const out: typeof modelGrounds = []
     for (const { id, parts } of modelParts) {
-      const ground = yield* modelGroundSteps(parts, groundAt, geoRoot?.position.y ?? 0)
+      const ground = yield* modelGroundSteps(parts, groundAt, geoRoot?.position.y ?? 0, ['road', 'tunnel'].includes(facilityKinds[id] ?? facilityKind))
       if (ground) out.push({ id, ground })
     }
     return out
@@ -1518,6 +1519,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const laidAt = await runSliced(laidNearOpenings(), { alive })
     if (!alive()) return false
     drawModelGround(laidAt)
+    // The line over a buried model waits for this: it may turn out to be a road that needs none.
+    if (markerObjs.length > 0) buildMarkers()
     modelGroundsCb?.(out)
     return true
   }
@@ -1569,7 +1572,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (modelGroundTimer) clearTimeout(modelGroundTimer)
     modelGroundTimer = setTimeout(() => {
       modelGroundTimer = null
-      void computeModelGrounds().then((done) => {
+      // Beside the one the map hangs from, a model is put in its place after it was read: read it again there.
+      const strayed = readAt.some(({ object, at }) => { object.updateMatrixWorld(true); const e = object.matrixWorld.elements; return at.elements.some((v, i) => Math.abs(v - e[i]) > 0.002) })
+      void (strayed ? computeModelFootprints().then(() => true) : computeModelGrounds()).then((done) => {
         if (!done) return
         restage()
         if (subsurfaceMode === 'cut') applySubsurface()
@@ -1589,6 +1594,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }, 200)
   }
   let modelMoved = false
+  /** Where each model stood when its parts were read. */
+  let readAt: Array<{ object: THREE.Object3D; at: THREE.Matrix4 }> = []
   let refits = 0
   /** What the last build asked the models about, and what they took of it. */
   let standingAsked: ReadonlyArray<OsmFeature> = []
@@ -1601,17 +1608,18 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   async function computeModelFootprints(): Promise<void> {
     const frags = ctx.getModelFragments?.() ?? null
     const roots = ctx.getModelObjects?.()
-    if ((!frags || frags.length === 0) && (!roots || roots.length === 0)) { projectedFootprints = null; modelParts = []; modelGrounds = []; clearModelGround(); return }
+    if ((!frags || frags.length === 0) && (!roots || roots.length === 0)) { projectedFootprints = null; modelParts = []; readAt = []; modelGrounds = []; clearModelGround(); return }
     const run = ++footprintRun
     const t0 = performance.now()
     const out: SceneFootprint[] = []
     footprintReason = null
     if (frags && frags.length) {
-      const read: typeof modelParts = []
+      const read: typeof modelParts = [], stood: typeof readAt = []
       for (const f of frags) {
         // A model switched off describes nothing: what it replaced comes back.
         if (!f.object.visible) continue
         f.object.updateMatrixWorld(true)
+        stood.push({ object: f.object, at: f.object.matrixWorld.clone() })
         const parts = new ModelParts()
         const fp = await footprintFromFragments(f.model, f.object.matrixWorld, { onPart: (cls, p, i, m) => parts.add(cls, p, i, m.elements) })
         if (run !== footprintRun) return
@@ -1619,7 +1627,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         if (fp.footprint) { out.push(fp); if (fp.reason) footprintReason = fp.reason }
         else footprintReason = fp.reason ?? 'no footprint'
       }
-      modelParts = read
+      modelParts = read; readAt = stood
       await computeModelGrounds()
       if (run !== footprintRun) return
     } else {
@@ -3710,8 +3718,19 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     return true
   }
 
+  /** Mapped ways end where a file of a road, a bridge, a railway or a tunnel begins. */
+  function endedAtModels(all: ReadonlyArray<OsmFeature>): ReadonlyArray<OsmFeature> {
+    if (!geoRoot || !placement) return all
+    const v = new THREE.Vector3(), toN = (p: { x: number; y: number }): { x: number; y: number } => { const l = geoRoot!.worldToLocal(v.set(p.x, 0, p.y)); return { x: l.x, y: l.y } }
+    const works = modelGrounds.filter(({ id }) => ['road', 'tunnel', 'bridge', 'railway'].includes(facilityKinds[id] ?? facilityKind))
+    if (works.length === 0) return all
+    return endWaysAtModels(all, works.map(({ ground: g }) => ({ floor: g.rings.map((r) => r.outer.map(toN)), above: g.above.map((r) => r.map(toN)), below: g.below.map((r) => r.map(toN)) })),
+      (p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: n.nx, y: n.ny } }, metresToNormalized(placement.lat), keptFeatureIds)
+  }
+
   /** What the models leave of the map; what they take is told, with its reason. */
-  function standingBeside(all: ReadonlyArray<OsmFeature>): OsmFeature[] {
+  function standingBeside(asked: ReadonlyArray<OsmFeature>): OsmFeature[] {
+    const all = endedAtModels(asked)
     const { kept, hidden } = hiddenByModels(all, modelSuppression(), keptFeatureIds)
     standingAsked = all
     hiddenLast = hidden.map((h) => h.id).join()
@@ -5564,7 +5583,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (subsurfaceMode === 'under') return
     const b = ctx.getActiveModelBounds()
     const footprints = ctx.getModelFootprints?.() ?? (ctx.getActiveModelFootprint?.() ? [ctx.getActiveModelFootprint!()!] : null)
-    const burial = b ? assessBurial(b, (x, z) => api.groundHeightAt(x, z)) : null
+    // A road that goes into its own tunnel, or lies on the ground, is seen where it is: it needs no line over it.
+    const plain = modelGrounds.length > 0 && modelGrounds.every(({ ground: g }) => g.rings.some((r) => (r.by === 'ramp' || r.by === 'floor') && r.areaM2 > 200))
+    const burial = b && !(plain && subsurfaceMode === 'surface') ? assessBurial(b, (x, z) => api.groundHeightAt(x, z)) : null
     if (b && burial?.buried) {
       const rings = footprints && footprints.length > 0 ? footprints : [[
         { x: b.center.x - b.size.x / 2, z: b.center.z - b.size.z / 2 },
@@ -6330,10 +6351,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const works = infraGround(features, measured, anchorLat, placement?.lon ?? 0, step)
     // The earth over the first metres of a tunnel into a hill.
     const vaults = tunnelGround(features, filled, anchorLat, placement?.lon ?? 0, step)
-    const next = !shore && !streets && !sunkRoads?.fill && !moat && !sides && !works && !held && !vaults ? null : (nx: number, ny: number, h: number): number => {
+    // And over the tube of a model, where the relief has none.
+    const hills = modelHills(t.anchorElevation)
+    const next = !shore && !streets && !sunkRoads?.fill && !moat && !sides && !works && !held && !vaults && !hills ? null : (nx: number, ny: number, h: number): number => {
       const bare = raised(nx, ny, h)
       // The streets last: a wall never tilts the asphalt at its foot.
-      const propped = held ? held(nx, ny, bare) : bare, whole = vaults ? vaults(nx, ny, propped) : propped
+      const propped = held ? held(nx, ny, bare) : bare, vaulted = vaults ? vaults(nx, ny, propped) : propped, whole = hills ? hills(nx, ny, vaulted) : vaulted
       const graded = streets ? streets(nx, ny, whole) : whole
       const shored = shore ? shore(nx, ny, graded) : graded
       return works ? works(nx, ny, shored) : shored
@@ -6344,6 +6367,23 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     else t.setGroundOverride(next)
     correctedPatch = next ? t : null
     return sunkRoads
+  }
+
+  /** The ground with the earth over the tubes of the models on it (model-ground, overBore). */
+  function modelHills(anchorElevationM: number): ((nx: number, ny: number, h: number) => number) | null {
+    const mine = suppressContext ? modelGrounds.flatMap(({ ground }) => ground.hillAt ?? []) : []
+    if (mine.length === 0 || !geoRoot || !placement) return null
+    geoRoot.updateMatrixWorld(true)
+    const root = geoRoot, v = new THREE.Vector3(), k = metresToNormalized(placement.lat) * terrainExaggeration, at = (nx: number, ny: number, z: number): THREE.Vector3 => root.localToWorld(v.set(nx, ny, z))
+    const y0 = at(0, 0, 0).y, perM = at(0, 0, k).y - y0
+    /** More than this is no earth laid on a tube, metres. */
+    const mostM = 9.5
+    return (nx, ny, h) => {
+      const { x, z } = at(nx, ny, 0)
+      let up = h
+      for (const f of mine) { const y = f(x, z); if (y !== null) up = Math.max(up, Math.min(h + mostM, (y - y0) / perM + anchorElevationM)) }
+      return up
+    }
   }
 
   /** Land beside the mapped water that the elevation has under its own (bank-mend). */
@@ -6572,6 +6612,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // The patch itself: `__geoTerrain().sampleMeasuredM(nx, ny)` against
     // `.sampleGroundM(nx, ny)` is what a ground correction did at a point.
     ;(globalThis as Record<string, unknown>).__geoTerrain = () => terrain
+    // Where each model opens the ground, and the ground it was measured against.
+    ;(globalThis as Record<string, unknown>).__modelGrounds = () => ({ grounds: modelGrounds, drawnGroundY, markers: markerObjs.length, mode: subsurfaceMode, models: ctx.getModelFragments?.() ?? [], light: ctx.keyLight })
     // Bench handle (scripts/geo/map-bench.mjs): read, force and hold the
     // flat map's quality mode — the governor would otherwise move it.
     ;(globalThis as Record<string, unknown>).__basemapQuality = {
