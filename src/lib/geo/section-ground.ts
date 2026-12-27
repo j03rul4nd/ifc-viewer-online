@@ -72,6 +72,27 @@ export function crossings(position: THREE.BufferAttribute | THREE.InterleavedBuf
   return out
 }
 
+/** Layers of ground a file brings with it: they are the earth, not something standing in it. */
+const STRATA = /^IFC(GEOTECHNICALSTRATUM|SOLIDSTRATUM|VOIDSTRATUM|WATERSTRATUM|GEOMODEL|GEOSLICE)$/
+
+export interface SectionedModel {
+  getItemsByVisibility(visible: boolean): Promise<number[]>
+  getItemsOfCategories(categories: RegExp[]): Promise<Record<string, number[]>>
+}
+
+/**
+ * What of a model is asked for its section; undefined for all of it. A stratum has a
+ * floor and a top like a room: taken for one, the earth under the house was left out,
+ * whole or in strips where the plane ran along the edges of its triangles.
+ */
+export async function standingInGround(model: SectionedModel): Promise<number[] | undefined> {
+  const [hidden, found] = await Promise.all([model.getItemsByVisibility(false), model.getItemsOfCategories([STRATA])])
+  const strata = new Set(Object.values(found).flat())
+  if (hidden.length === 0 && strata.size === 0) return undefined
+  const shown = await model.getItemsByVisibility(true)
+  return strata.size > 0 ? shown.filter((id) => !strata.has(id)) : shown
+}
+
 /**
  * The engine's section of a model, laid on the sheet. The engine fills every
  * outline by itself, so a tunnel cut across came out as a solid disc: an outline

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { createSectionGround, crossings, cutFrame, earthFace, earthGrid, heightAt, sheetOf, toneAt, type SheetSection } from './section-ground'
+import { createSectionGround, crossings, cutFrame, earthFace, earthGrid, heightAt, sheetOf, standingInGround, toneAt, type SheetSection } from './section-ground'
 
 const cut = { point: new THREE.Vector3(0, 0, 0), normal: new THREE.Vector3(0, 0, 1) }
 const frame = cutFrame(cut, { x: 0, z: 0 })!
@@ -35,6 +35,22 @@ describe('cut face of the ground', () => {
 
   it('fills under a slab that covers nothing', () => {
     expect(earthAt([rects([-10, -2, 10, -1], [30, -9, 31, -8])], 0, -5)).toBe(true)
+  })
+
+  it('takes a stratum of the file for earth, not for a room', async () => {
+    const house = rects([-5, -3, 5, -2.8], [-5, -3, -4.8, 2], [4.8, -3, 5, 2], [-5, 2, 5, 2.2], [4.8, -8, 5, -3])
+    // The section of a layer of ground whose top and side are of two colours: its outline, filled by nobody.
+    const soil: SheetSection = { edges: rects([-12, -12, 12, -3.1]).edges, fills: new Float32Array() }
+    expect(earthAt([house, soil], 0, -6)).toBe(false)
+    expect(earthAt([house], 0, -6)).toBe(true)
+    expect(earthAt([house], 0, -1)).toBe(false)
+    const model = (hidden: number[], strata: number[]) => ({
+      getItemsByVisibility: async (v: boolean) => v ? [1, 2, 3, 4].filter((i) => !hidden.includes(i)) : hidden,
+      getItemsOfCategories: async ([is]: RegExp[]): Promise<Record<string, number[]>> => is.test('IFCGEOTECHNICALSTRATUM') && !is.test('IFCWALL') && !is.test('IFCEARTHWORKSFILL') ? { IFCGEOTECHNICALSTRATUM: strata } : {},
+    })
+    expect(await standingInGround(model([], []))).toBeUndefined()
+    expect(await standingInGround(model([2], []))).toEqual([1, 3, 4])
+    expect(await standingInGround(model([2], [4]))).toEqual([1, 3])
   })
 
   it('ends at the street line and at a flat bottom', () => {
