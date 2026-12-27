@@ -67,6 +67,8 @@ export interface CatastroFetchOptions {
   cacheOnly?: boolean
   /** Called after each tile that brought buildings; the argument gives all of them so far. */
   onProgress?: (soFar: () => CatastroBuilding[]) => void
+  /** These tiles instead of the ones of the box. */
+  tiles?: Bbox[]
 }
 
 async function getText(url: string, signal: AbortSignal, f: typeof fetch): Promise<string> {
@@ -158,7 +160,7 @@ export async function fetchCatastroWithOutcome(bbox: Bbox, opts: CatastroFetchOp
   const buildings: CatastroBuilding[][] = []
   const parts: CatastroPart[][] = []
   const all = (): CatastroBuilding[] => attachParts(dedupeById(buildings), dedupeById(parts))
-  const r = await eachTile<TileData>(catastroTiles(bbox), opts, {
+  const r = await eachTile<TileData>(opts.tiles ?? catastroTiles(bbox), opts, {
     cached: (tile) => readTile(catastroTileKey(tile)),
     ask: async (tile, signal) => {
       // Building and BuildingPart of one tile together.
@@ -186,8 +188,8 @@ export interface CatastroPlots { parcels: CatastroParcel[]; pools: CatastroPool[
  * The tiles where houses stand in gardens: several small, low buildings on ground
  * that is mostly free. A city block has no garden to draw, and is not asked for.
  */
-export function estateTiles(bbox: Bbox, buildings: ReadonlyArray<CatastroBuilding>): Bbox[] {
-  return catastroTiles(bbox).filter((t) => {
+export function estateTiles(tiles: Bbox[], buildings: ReadonlyArray<CatastroBuilding>): Bbox[] {
+  return tiles.filter((t) => {
     const kx = 111_320 * Math.cos(((t[1] + t[3]) / 2) * Math.PI / 180), ky = 111_132
     let houses = 0, built = 0
     for (const b of buildings) {
@@ -202,6 +204,27 @@ export function estateTiles(bbox: Bbox, buildings: ReadonlyArray<CatastroBuildin
     return houses >= 6 && built < 0.35 * (t[2] - t[0]) * kx * (t[3] - t[1]) * ky
   })
 }
+
+/**
+ * The ring of tiles round the ones of `bbox`, on the same grid. An estate goes on
+ * for a kilometre and OpenStreetMap often has none of its houses; asked for last.
+ */
+export function ringTiles(bbox: Bbox, halfM: number): Bbox[] {
+  const inner = catastroTiles(bbox), [t] = inner
+  if (!t) return []
+  const dx = t[2] - t[0], dy = t[3] - t[1], cx = (bbox[0] + bbox[2]) / 2, cy = (bbox[1] + bbox[3]) / 2
+  const kx = 111_320 * Math.cos(cy * Math.PI / 180), ky = 111_132, out: Bbox[] = []
+  const nx = Math.ceil(halfM / (dx * kx)) + 1, ny = Math.ceil(halfM / (dy * ky)) + 1
+  for (let j = -ny; j <= ny; j++) for (let i = -nx; i <= nx; i++) {
+    const w = t[0] + i * dx, s = t[1] + j * dy, mx = w + dx / 2, my = s + dy / 2
+    if (Math.abs(mx - cx) * kx > halfM || Math.abs(my - cy) * ky > halfM) continue
+    if (inner.some((v) => mx > v[0] && mx < v[2] && my > v[1] && my < v[3])) continue
+    out.push([w, s, w + dx, s + dy])
+  }
+  const far = (v: Bbox): number => Math.hypot(((v[0] + v[2]) / 2 - cx) * kx, ((v[1] + v[3]) / 2 - cy) * ky)
+  return out.sort((a, b) => far(a) - far(b)).slice(0, RING_MAX_TILES)
+}
+const RING_MAX_TILES = 16
 
 /** Plots and pools of the given tiles. Never throws: what does not come is not drawn. */
 export async function fetchCatastroPlots(tiles: Bbox[], opts: CatastroFetchOptions): Promise<CatastroPlots> {
