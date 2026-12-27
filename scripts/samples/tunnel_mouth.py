@@ -10,7 +10,7 @@ import road_kit as R
 from mesh_kit import Kit
 
 MATERIALS = {
-    'asphalt': ('Asphalt', 'Asphalt', (.17, .175, .185), 0), 'asphalt-old': ('Asphalt, worn wheel tracks', 'Asphalt', (.205, .21, .22), 0),
+    'asphalt': ('Asphalt', 'Asphalt', (.31, .315, .32), 0), 'asphalt-old': ('Asphalt, worn wheel tracks', 'Asphalt', (.35, .355, .36), 0),
     'paint': ('Road paint, white', 'Paint', (.86, .86, .83), 0), 'paint-yellow': ('Road paint, yellow', 'Paint', (.86, .66, .1), 0),
     'concrete': ('Concrete, cast in place', 'Concrete', (.56, .555, .535), 0), 'concrete-dark': ('Concrete, damp', 'Concrete', (.4, .4, .385), 0),
     'lining': ('Tunnel lining, sprayed and cast concrete', 'Concrete', (.6, .595, .57), 0), 'joint': ('Joint, sealed', 'Rubber', (.13, .13, .13), 0),

@@ -76,7 +76,7 @@ MAT = {**T.MATERIALS, 'booth': ('Sandwich panel, light grey', 'Steel', (.8, .81,
        'coat': ('Jacket, high visibility', 'Textile', (.88, .72, .1), 0), 'lens-off': ('Signal lens, off', 'Glass', (.22, .05, .05), 0), 'grate': ('Grating', 'Steel', (.42, .44, .46), 0), 'slab': ('Concrete slab', 'Concrete', (.6, .595, .575), 0),
        'glass-dark': ('Window, dark behind', 'Glass', (.12, .15, .18), 0), 'beam': ('Steel, painted white', 'Steel', (.82, .83, .83), 0)}
 m = Model('envalira-toll', 'Mountain toll plaza (demo)', 'Demo. Invented model on mapped lanes: not the toll that stands there. Lanes, directions, means of payment and clearance from OpenStreetMap (ODbL); relief from the map.',
-          place=(LAT, LON), yaw=math.atan2(UY, UX), ground=2030.0, materials=MAT, site='Toll before the tunnel', facility='Toll road, 2,000 m', facility_class='IfcRoad')
+          place=(LAT, LON), yaw=math.atan2(UY, UX), ground=2040.0, materials=MAT, site='Toll before the tunnel', facility='Toll road, 2,000 m', facility_class='IfcRoad')
 road, plaza, roof = m.storey('Carriageways'), m.storey('Toll plaza'), m.storey('Canopy')
 plaza.PredefinedType = roof.PredefinedType = 'TOLLPLAZA'; road.PredefinedType = 'CARRIAGEWAY'
 P = lambda x, y, z=0.0: (x, y, level(x) + z)

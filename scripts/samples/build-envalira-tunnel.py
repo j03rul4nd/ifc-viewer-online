@@ -45,7 +45,7 @@ END = S + args.length
 lat, lon = LAT + axis.o[1] / KY, LON + axis.o[0] / KX
 
 m = Model('envalira-tunnel', 'Mountain road tunnel, west mouth (demo)', 'Demo. Invented model on a mapped road: not the tunnel that stands there. Line, lanes and clearance from OpenStreetMap (ODbL); relief from the map.',
-          place=(lat, lon), yaw=axis.yaw, ground=2030.0, materials=T.MATERIALS, site='Mountainside at the west mouth', facility='Road tunnel, west mouth', facility_class='IfcFacility')
+          place=(lat, lon), yaw=axis.yaw, ground=2043.4, materials=T.MATERIALS, site='Mountainside at the west mouth', facility='Road tunnel, west mouth', facility_class='IfcFacility')
 m.facility.ObjectType = 'TUNNEL'
 cut, mouth, tube = m.storey('Open cut'), m.storey('Tunnel mouth'), m.storey('Tube')
 if args.length > 175: LAYBY = (S + 118, S + 150)

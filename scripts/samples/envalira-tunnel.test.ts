@@ -97,3 +97,15 @@ describe('the two files', () => {
     for (const f of Object.values(ifc)) { const ids = [...f.matchAll(/=IFC\w+\('([0-9A-Za-z_$]{22})',#/g)].map((m) => m[1]); expect(ids.length).toBeGreaterThan(300); expect(new Set(ids).size).toBe(ids.length) }
   })
 })
+
+describe('the scene', () => {
+  const scene = JSON.parse(read('scenes/envalira-tunnel-toll.scene.json'))
+  it('opens both files and says what is invented', () => {
+    expect(scene.models.map((m: { url: string }) => m.url)).toEqual(['/models/envalira/envalira-toll-demo.ifc', '/models/envalira/envalira-tunnel-demo.ifc'])
+    expect(scene.meta.notes[0]).toMatch(/invented/); expect(scene.meta.license).toMatch(/OpenStreetMap/)
+  })
+  it('tells its tour in the ten languages, each step from a place of its own', () => {
+    for (const s of scene.story.steps) for (const t of [s.title, s.text]) expect(Object.keys(t).sort()).toEqual(['ca', 'de', 'en', 'es', 'fr', 'it', 'ja', 'pt', 'th', 'zh'])
+    expect(new Set(scene.story.steps.map((s: { camera: unknown }) => JSON.stringify(s.camera))).size).toBe(scene.story.steps.length)
+  })
+})

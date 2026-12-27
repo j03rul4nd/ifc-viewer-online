@@ -36,9 +36,11 @@ describe('a mapped way that runs into a model of a road', () => {
 
 describe('a mapped tunnel whose mouth is a model', () => {
   const mouth = model({ floor: [rect(0, -8, 60, 8)], below: [rect(40, -8, 200, 8)] })
-  it('leaves no second mouth where the model ends in the hill', () => {
+  it('goes on in the hill from where the model ends, joined to no road in the open', () => {
     const out = endWaysAtModels([way('w1', [[-100, 0], [50, 0]]), way('w2', [[50, 0], [2800, 0]], tunnel)], [mouth], project, 1)
-    expect(ends(out)).toEqual([['w1', -100, LAP_M]])
+    expect(ends(out)[0]).toEqual(['w1', -100, LAP_M])
+    expect(out).toHaveLength(2)
+    expect(out[1].id).toBe('w2'); expect(ends(out)[1][1]).toBeGreaterThan(LAP_M + 10); expect(ends(out)[1][2]).toBeCloseTo(2800)
   })
   it('leaves the tunnel beside it, and the tracks of a railway beyond', () => {
     const beside = way('w3', [[-10, 40], [2800, 40]], tunnel), rail = way('w4', [[-300, 0], [2800, 0]], { ...tunnel, kind: 'rail' })

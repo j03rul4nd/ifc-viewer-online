@@ -1519,6 +1519,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const laidAt = await runSliced(laidNearOpenings(), { alive })
     if (!alive()) return false
     drawModelGround(laidAt)
+    // The line over a buried model waits for this: it may turn out to be a road that needs none.
+    if (markerObjs.length > 0) buildMarkers()
     modelGroundsCb?.(out)
     return true
   }

@@ -182,7 +182,7 @@ function edges(
     const own = g.surfaceAt(m.x + n.x * 0.3, m.y + n.y * 0.3)
     let beside = g.surfaceAt(m.x - n.x * 0.35, m.y - n.y * 0.35), closed = false
     // Of a road the model draws the sides itself: a wall, or the front of its tunnel, a step farther off than a stair's.
-    if (road && own !== null) for (let q = 0.15; q < 2.7; q += 0.4) { const y = g.surfaceAt(m.x - n.x * q, m.y - n.y * q); if (y !== null && y > own + 1 && (!closed || y > beside!)) { beside = y; closed = true } }
+    if (road) for (let q = -0.65; q < 2.7; q += 0.4) { const y = g.peakAt(m.x - n.x * q, m.y - n.y * q); if (y !== null && y > (own !== null && q > 0 ? own + 1 : street - 1) && (!closed || y > beside!)) { beside = y; closed = true } }
     const solid = (off: number): boolean => g.solidAt(m.x + n.x * off, m.y + n.y * off)
     const held = solid(0.12) || solid(0.3) || solid(-0.1) || solid(-0.25)
     // Down to what the model has beside the opening, its roof as a rule. Only where it has nothing is

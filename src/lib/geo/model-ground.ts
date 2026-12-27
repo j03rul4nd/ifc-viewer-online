@@ -44,6 +44,8 @@ export interface ModelGround {
   box: Pt[]
   /** Level the model has at a point, world Y: its highest surface at or under the street. */
   surfaceAt(x: number, z: number): number | null
+  /** The highest thing the model has there, however far over the ground. */
+  peakAt(x: number, z: number): number | null
   /** The model has solid matter through the street level here: a wall, a parapet. */
   solidAt(x: number, z: number): boolean
   /**
@@ -449,6 +451,7 @@ export class ModelGroundRaster {
       below: this.trace(buried).filter((r) => area(r.outer) > 0.5).map((r) => r.outer),
       topM: this.topM, bottomM: this.bottomM, minY: this.minY,
       box: ([[u0, v0], [u1, v0], [u1, v1], [u0, v1]] as const).map(([a, b]) => this.world(this.u0 + a * cell, this.v0 + b * cell)),
+      peakAt: (x, z) => { const k = this.cellAt(x, z); return k >= 0 && this.peak[k] > -Infinity ? this.peak[k] : null },
       surfaceAt: (x, z) => { const k = this.cellAt(x, z); return k >= 0 && has(k) ? hi[k] : null },
       solidAt: (x, z) => { const k = this.cellAt(x, z); return k >= 0 && solid(k) },
       ...(bores.length > 0 ? { hillAt: this.overBore(bores, bore, zone) } : {}),

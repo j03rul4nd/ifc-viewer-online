@@ -118,13 +118,8 @@ export function endWaysAtModels(
     let s = 0
     for (const [a, b] of [...runs, [total, total] as [number, number]]) { if (a - s >= LEAST_M) left.push([s === 0 ? 0 : s - LAP_M, a === total ? total : a + LAP_M]); s = Math.max(s, b) }
     if (left.length === 0) { out.push(f); continue }
-    // The rest of a tunnel the model has the first stretch of: cut deep in the hill, its end is no mouth, and the
-    // map would come up to the ground there with one. The model's own dark end stands for it.
-    if (under && f.kind === 'road') for (let i = left.length - 1; i >= 0; i--) {
-      const [a, b] = left[i], ends = [...(a > 0 ? [a + LAP_M] : []), ...(b < total ? [b - LAP_M] : [])]
-      if (ends.some((q) => below.some((r) => holds(local(r), pointAt(line, at, q + (q > b - 1 ? 0.6 : -0.6)))))) left.splice(i, 1)
-    }
-    if (left.length === 0) continue
+    // The rest of a tunnel the model has the first stretch of goes on from where the model ends, down in the hill,
+    // and keeps its other mouth: a mouth is made only where a tunnel meets a way in the open.
     left.forEach(([a, b], n) => {
       const ring: LatLonPoint[] = []
       const add = (q: number): void => {
