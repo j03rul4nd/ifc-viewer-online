@@ -88,6 +88,8 @@ export interface BuildingLike {
   interior?: boolean
   /** One piece of a building opened for the flat a model is of (host-building). */
   host?: HostCut
+  /** Plots cut out of it (model-in-block): party walls stand along them. */
+  plots?: ReadonlyArray<ReadonlyArray<{ lat: number; lon: number }>>
   /**
    * A building standing inside a park — a pavilion, a greenhouse, the wings
    * of a monumental fountain. It is not part of the street fabric, so it gets
@@ -1468,7 +1470,7 @@ export function partyWallIndex(
       if (list) list.push(e); else grid.set(k, [e])
     }
   })
-  const cuts = footprints.map((f) => f.host?.openings?.map((r) => r.map(toM)))
+  const cuts = footprints.map((f) => (f.host?.openings ?? f.plots)?.map((r) => r.map(toM)))
   const topM = (building: number, a: THREE.Vector2, b: THREE.Vector2, first: boolean): number => {
     let top = 0
       const ax = a.x / mToN, ay = a.y / mToN, bx = b.x / mToN, by = b.y / mToN
