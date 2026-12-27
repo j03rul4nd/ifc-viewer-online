@@ -109,7 +109,7 @@ function Tour({ axis, axes, onWhich, onClose, viewerApiRef, place }: { axis: Tun
     return () => { over = true }
   }, [view, axis, go, getGeo])
 
-  const nameOf = useMemo(() => new Map(models.map((m) => [m.id, m.name])), [models])
+  const nameOf = useMemo(() => new Map(models.map((m) => [m.id, m.fileName])), [models])
   // Its files: those with its walls or its line, and those that only hang things in it.
   const mine = useMemo(() => new Set(models.map((m) => m.id).filter((id) => {
     const b = axis.modelIds.includes(id) ? null : viewerApiRef.current?.getModelBounds(id)
