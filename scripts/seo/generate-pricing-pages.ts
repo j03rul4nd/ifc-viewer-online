@@ -30,7 +30,7 @@ import { PAGE_COPY, type CardPlan } from './pricing/pricing-page-copy'
 import { DETAIL_COPY } from './pricing/plan-detail-copy'
 import { MODELS_CHECKED, MODELS_WITH_ERRORS, STORY } from './pricing/pricing-story-copy'
 import { FUNNEL_COPY } from './pricing/funnel-copy'
-import { FILM_CSS, FILM_H, FILM_SCRIPT, filmFigure, type FilmPlan } from './pricing/plan-films'
+import { DOOR_SCRIPT, doorFigure, FILM_CSS, FILM_H, FILM_SCRIPT, filmFigure, type FilmPlan } from './pricing/plan-films'
 import { FEATURE_ORDER, FEATURE_PLAN, WORKSPACE_COPY } from './pricing/workspace-features-copy'
 import { withSiteHeader } from './landing-chrome'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
@@ -309,7 +309,7 @@ function hero(lang: PricingLang): string {
       <p class="lead">${esc(fill(s.lead, storyVars(lang)))}</p>
       <p class="hero-acts"><a class="btn btn-main" href="${home}" data-cta="hero_check" hreflang="${lang}">${esc(s.cta)}</a>
         <a class="btn btn-quiet" href="#plans" data-cta="hero_plans">${esc(s.toPlans)}</a></p>
-    </section>`
+    </section>${doorFigure(ROOT, lang)}`
 }
 
 /**
@@ -512,7 +512,7 @@ ${notify(lang)}
   </footer>
 
   <script type="application/json" id="pricing-i18n">${jsonEsc(JSON.stringify(i18n))}</script>
-  <script>${FILM_SCRIPT}${SCRIPT.replace('__LANG__', lang)}${BUY_ONLINE ? BUY_SCRIPT : ''}</script>
+  <script>${FILM_SCRIPT}${DOOR_SCRIPT}${SCRIPT.replace('__LANG__', lang)}${BUY_ONLINE ? BUY_SCRIPT : ''}</script>
 </body>
 </html>
 `).replace('data-sn-open', 'data-sn-open data-cta="header_open"')
@@ -966,12 +966,12 @@ var LANG='__LANG__';
 var T=JSON.parse(document.getElementById('pricing-i18n').textContent);
 // Story clip: 4:5 cut on phones, plays only while on screen; poster only when
 // the visitor prefers reduced motion or the browser lacks IntersectionObserver.
-(function(){var v=document.querySelector('video[data-clip]');if(!v)return;
+[].forEach.call(document.querySelectorAll('video[data-clip]'),function(v){
   var tall=window.matchMedia('(max-width:600px)').matches;if(tall)v.poster=v.getAttribute('data-tall-poster');
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
   var src=v.getAttribute(tall?'data-tall':'data-wide');
-  new IntersectionObserver(function(es){es.forEach(function(e){
-    if(e.isIntersecting){if(!v.getAttribute('src'))v.src=src;var p=v.play();if(p&&p.catch)p.catch(function(){})}else if(v.getAttribute('src'))v.pause()})},{threshold:.35}).observe(v)})();
+  new IntersectionObserver(function(es){es.forEach(function(e){if(v.dataset.done){if(!e.isIntersecting)v.pause();return}
+    if(e.isIntersecting){if(!v.getAttribute('src'))v.src=src;var p=v.play();if(p&&p.catch)p.catch(function(){})}else if(v.getAttribute('src'))v.pause()})},{threshold:.35}).observe(v)});
 var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
 // One id per page view, in memory only (no cookie, no storage): the distinct id
 // and PostHog's session id, a UUIDv7 so the events group into one session.

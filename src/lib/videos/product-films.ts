@@ -3,10 +3,22 @@
 // blog (one block per film) and by scripts/video/product-films.mjs, which
 // registers them in the manifest. Keep it free of imports: Node loads it as is.
 
-export type FilmId = 'film-shanghai' | 'film-wukang' | 'film-pro' | 'film-project' | 'film-report' | 'film-tour' | 'film-repair' | 'film-compare' | 'film-scan' | 'film-trades'
+export type FilmId = 'film-door' | 'film-shanghai' | 'film-wukang' | 'film-pro' | 'film-project' | 'film-report' | 'film-tour' | 'film-repair' | 'film-compare' | 'film-scan' | 'film-trades'
 export type FilmLang = 'en' | 'es' | 'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' | 'th'
 
 export const PRODUCT_FILMS: Record<FilmId, Record<FilmLang, { title: string; line: string }>> = {
+  'film-door': {
+    en: { title: 'The door and the column', line: 'Three teams draw the same building, each on their own. A column lands in front of a door, and somebody sees it while it is still a drawing.' },
+    es: { title: 'La puerta y el pilar', line: 'Tres equipos dibujan el mismo edificio, cada uno por su lado. Un pilar cae delante de una puerta, y alguien lo ve cuando todavía es un dibujo.' },
+    de: { title: 'Die Tür und die Stütze', line: 'Drei Teams zeichnen dasselbe Gebäude, jedes für sich. Eine Stütze landet vor einer Tür, und jemand sieht es, solange es noch eine Zeichnung ist.' },
+    fr: { title: 'La porte et le poteau', line: 'Trois équipes dessinent le même bâtiment, chacune de son côté. Un poteau tombe devant une porte, et quelqu’un le voit tant que ce n’est qu’un dessin.' },
+    pt: { title: 'A porta e o pilar', line: 'Três equipas desenham o mesmo edifício, cada uma por si. Um pilar cai em frente a uma porta, e alguém vê-o quando ainda é um desenho.' },
+    it: { title: 'La porta e il pilastro', line: 'Tre squadre disegnano lo stesso edificio, ognuna per conto suo. Un pilastro finisce davanti a una porta, e qualcuno lo vede quando è ancora un disegno.' },
+    ca: { title: 'La porta i el pilar', line: 'Tres equips dibuixen el mateix edifici, cadascun pel seu compte. Un pilar cau davant d’una porta, i algú ho veu quan encara és un dibuix.' },
+    zh: { title: '门和柱子', line: '三个团队各自画同一栋楼。一根柱子落在了门的正前方，而在它还只是图纸的时候，就有人看到了。' },
+    ja: { title: 'ドアと柱', line: '3 つのチームが同じ建物を別々に描きます。柱がドアの真正面に来てしまいましたが、まだ図面のうちに誰かが気づきます。' },
+    th: { title: 'ประตูกับเสา', line: 'สามทีมเขียนแบบอาคารเดียวกันโดยต่างคนต่างทำ เสาต้นหนึ่งมาตั้งอยู่หน้าประตู และมีคนเห็นตั้งแต่ยังเป็นแค่แบบ' },
+  },
   'film-shanghai': {
     en: { title: 'Three towers on the map of Shanghai', line: 'Drop three IFC files. Each lands on its real place, gets checked, compared across versions and opened floor by floor.' },
     es: { title: 'Tres torres sobre el mapa de Shanghái', line: 'Suelta tres archivos IFC. Cada uno cae en su sitio real, se corrige, se compara entre versiones y se abre planta a planta.' },

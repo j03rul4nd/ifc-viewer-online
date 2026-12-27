@@ -26,7 +26,7 @@ export function videosPath(lang: string): string {
 /** The clip shown big: on the home and at the top of the page. */
 export const FEATURED = 'launch'
 /** Known clips first, in this order; any other manifest id follows in manifest order. */
-export const ORDER = ['launch', 'launch-wow', 'film-shanghai', 'film-wukang', 'film-report', 'film-pro', 'film-project', 'film-tour', 'film-repair', 'film-compare', 'film-scan', 'film-trades', 'wow-federation', 'wow-city', 'wow-terrain', 'cde-how-it-works', 'cde-supplier-reception', 'cde-client-updates', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
+export const ORDER = ['launch', 'launch-wow', 'film-door', 'film-shanghai', 'film-wukang', 'film-report', 'film-pro', 'film-project', 'film-tour', 'film-repair', 'film-compare', 'film-scan', 'film-trades', 'wow-federation', 'wow-city', 'wow-terrain', 'cde-how-it-works', 'cde-supplier-reception', 'cde-client-updates', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
   'persona-bim-coordinator', 'persona-contractor', 'persona-mep-engineer', 'persona-studio-owner', 'persona-asset-owner',
   'ad-health', 'ad-clash', 'ad-bcf', 'ad-ids', 'ad-mep', 'ad-bridge', 'ad-files', 'ad-search', 'ad-roles', 'ad-tender', 'ad-brand']
 
@@ -101,6 +101,7 @@ export function clipHref(id: string, lang: string): string {
   if (id === 'ifc-bcf-issue-back-to-view') return `${l === 'en' ? '' : `/${l}`}/blog/shared-bcf-issues-small-teams/`
   if (id === 'ifc-steel-profile-row-to-pieces') return `${l === 'en' ? '' : `/${l}`}/blog/steel-tonnage-from-ifc-model/`
   if (id === 'film-wukang') return `${l === 'en' ? '' : `/${l}`}/blog/ifc-quantity-takeoff-online/`
+  if (id === 'film-door') return pricingPath(l as PricingLang)
   if (id === 'film-pro') return `${pricingPath(l as PricingLang)}pro/`
   if (id === 'film-report') return `${pricingPath(l as PricingLang)}report/`
   if (id === 'film-project') return `${pricingPath(l as PricingLang)}project/`
