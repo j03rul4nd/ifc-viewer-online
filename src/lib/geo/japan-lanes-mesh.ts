@@ -160,7 +160,7 @@ export function bambooGeometry(fine: boolean): THREE.BufferGeometry {
     const f = i / (twigs - 1), t = 0.46 + 0.53 * f, a = i * 2.4, out = (0.072 + 0.03 * Math.sin(i * 1.7) ** 2) * (1.15 - 0.75 * Math.abs(f - 0.42)), X = x(t)
     for (let j = 0; j < per; j++) {
       // Each twig holds a fan of leaves that hang from it: long, narrow, their tips down.
-      const s = per === 1 ? 0 : j / (per - 1) - 0.5, b = a + s * 1.9, from = out * (0.18 + 0.5 * ((j * 3) % 5) / 5), l = fine ? 0.052 : 0.078, w = fine ? 0.0105 : 0.019, c = Math.cos(b), d = Math.sin(b), z = t + 0.012 * Math.cos(j * 2.1) + from * 0.16
+      const s = j / (per - 1) - 0.5, b = a + s * 1.9, from = out * (0.18 + 0.5 * ((j * 3) % 5) / 5), l = fine ? 0.052 : 0.078, w = fine ? 0.0105 : 0.019, c = Math.cos(b), d = Math.sin(b), z = t + 0.012 * Math.cos(j * 2.1) + from * 0.16
       const p = (r: number, v: number, u: number): P3 => [X + Math.cos(a) * from + c * r - d * v, Math.sin(a) * from + d * r + c * v, z + u], g = 0.70 + 0.5 * (((i * 7 + j * 3) % 6) / 5), tone: RGB = [0.128 * g, 0.215 * g, 0.048 * g]
       k.leaf(p(0, 0, 0.004), p(l * 0.45, -w, 0.003), p(l, 0, -l * 0.42), p(l * 0.45, w, 0.003), tone)
     }

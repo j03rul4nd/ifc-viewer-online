@@ -19,7 +19,7 @@ const at = (x: number, y: number, o = { lat: LAT, lon: LON }) => ({ lat: o.lat +
 let id = 1
 const way = (tags: Tags, pts: ReadonlyArray<readonly [number, number]>, o?: { lat: number; lon: number }) => ({ type: 'way', id: id++, tags, geometry: pts.map(([x, y]) => at(x, y, o)) })
 const box = (x: number, y: number, w: number, d: number): Array<readonly [number, number]> => [[x, y], [x + w, y], [x + w, y + d], [x, y + d], [x, y]]
-const parse = (elements: unknown[]): OsmFeature[] => parseOsmFeatures({ elements } as never, new Date('2026-12-27'))
+const parse = (elements: unknown[]): OsmFeature[] => parseOsmFeatures({ elements })
 const opts = (lat = LAT, lon = LON) => ({ anchorLat: lat, anchorLon: lon, anchorElevationM: 50, quality: 'detailed', detail: 'detailed', sampleGroundM: () => 50, exaggeration: 1 }) as never
 const finite = (a: ArrayLike<number>): boolean => { for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) return false; return true }
 const find = (l: OsmFeature[], e: { id: number }): OsmFeature => l.find((f) => f.id === `w${e.id}`)!
