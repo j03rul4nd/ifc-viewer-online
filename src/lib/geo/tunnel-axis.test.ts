@@ -22,6 +22,11 @@ describe('tunnel-axis', () => {
     expect(axes[0]).toMatchObject({ modelIds: ['structure', 'road', 'fans'], startPkM: 1200 })
     expect(axes[0].points).toHaveLength(51)
   })
+  it('takes the part of a long road that goes with the tunnel, at its own station', () => {
+    const road = line(501, (s) => ({ x: s, y: 0, z: 0 })), [a] = tunnelAxes([{ id: 'a', boreLines: [road.slice(200, 250)], alignments: [{ points: road, startPkM: 5000 }] }])
+    expect(a.points[0].x).toBeCloseTo(700, -1); expect(a.startPkM).toBeCloseTo(5000 + a.points[0].x)
+    expect(axisLength(a.points)).toBeLessThan(410)
+  })
   it('keeps twin tubes apart, and says no stationing nobody gave', () => {
     const axes = tunnelAxes([{ id: 'a', boreLines: [straight, straight.map((p) => ({ ...p, z: 18 }))] }])
     expect(axes.map((a) => a.id)).toEqual(['a', 'a#2'])
