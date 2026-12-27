@@ -87,10 +87,10 @@ export interface Kept { line: ReadonlyArray<P>; halfM: number }
 export function streamGullies(beds: ReadonlyArray<Bed>, groundM: (x: number, y: number) => number, kept: ReadonlyArray<Kept> = []): ((x: number, y: number, h: number) => number) | null {
   const CELL = 16, spread = GULLY_M * GULLY_RUN + 3
   interface Seg { a: P; b: P; half: number; da: number; db: number }
-  const cells = new Map<string, { beds: Seg[]; kept: Seg[] }>()
+  const cells = new Map<number, { beds: Seg[]; kept: Seg[] }>(), key = (i: number, j: number): number => (i + 32768) * 65536 + j + 32768
   const put = (s: Seg, by: number, what: 'beds' | 'kept'): void => {
     for (let i = Math.floor((Math.min(s.a.x, s.b.x) - by) / CELL); i <= Math.floor((Math.max(s.a.x, s.b.x) + by) / CELL); i++) for (let j = Math.floor((Math.min(s.a.y, s.b.y) - by) / CELL); j <= Math.floor((Math.max(s.a.y, s.b.y) + by) / CELL); j++) {
-      const k = `${i}:${j}`, c = cells.get(k)
+      const k = key(i, j), c = cells.get(k)
       if (c) c[what].push(s); else if (what === 'beds') cells.set(k, { beds: [s], kept: [] })
     }
   }
@@ -112,13 +112,13 @@ export function streamGullies(beds: ReadonlyArray<Bed>, groundM: (x: number, y: 
     return { d: hyp(x - a.x - dx * t, y - a.y - dy * t), t }
   }
   return (x, y, h) => {
-    const c = cells.get(`${Math.floor(x / CELL)}:${Math.floor(y / CELL)}`)
+    const c = cells.get(key(Math.floor(x / CELL), Math.floor(y / CELL)))
     if (!c) return h
     let dig = 0
     for (const s of c.beds) { const { d, t } = near(x, y, s); dig = Math.max(dig, s.da + (s.db - s.da) * t - Math.max(0, d - s.half) / GULLY_RUN) }
-    if (dig <= 0) return h
-    for (const s of c.kept) dig = Math.min(dig, Math.max(0, near(x, y, s).d - s.half - ROOM_M) / GULLY_RUN)
-    return h - dig
+    // The streets and walls that hold the ground up: none is left to ask once nothing is dug.
+    for (let i = 0; i < c.kept.length && dig > 0; i++) { const s = c.kept[i]; dig = Math.min(dig, Math.max(0, near(x, y, s).d - s.half - ROOM_M) / GULLY_RUN) }
+    return dig > 0 ? h - dig : h
   }
 }
 

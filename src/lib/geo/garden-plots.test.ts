@@ -41,7 +41,7 @@ describe('gardenPlots', () => {
   it('plants no tree in a wing of the house, nor within reach of a wall', () => {
     // The house gives one outline; its other wing is only among the parts.
     const input = row(), wing = box(4, 26, 13, 7), ring = input.buildings[0].ring
-    const l = gardenPlots({ ...input, pools: [], buildings: [{ ...input.buildings[0], parts: [{ id: 'a', buildingId: 'P0', ring, floorsAboveGround: 2 }, { id: 'b', buildingId: 'P0', ring: wing, floorsAboveGround: 1 }] }, input.buildings[1]] })
+    const l = gardenPlots({ ...input, pools: [], buildings: [{ ...input.buildings[0], parts: [{ ring, floorsAboveGround: 2 }, { ring: wing, floorsAboveGround: 1 }] }, input.buildings[1]] })
     const boxes = [[5, 14, 15, 23], [4, 26, 17, 33], [25, 14, 35, 23]], trees = l.filter((e) => e.type === 'node' && e.tags['natural'] === 'tree')
     expect(trees.length).toBeGreaterThan(2)
     for (const e of trees) if (e.type === 'node') {

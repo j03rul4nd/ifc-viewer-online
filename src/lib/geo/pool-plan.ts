@@ -299,17 +299,23 @@ export function poolLevelM(plan: Pick<PoolPlan, 'ring' | 'outer'>, groundM: (x: 
 /** The ground held under pools and their decks. Null: none. `spacingM`: of the drawn ground's grid. */
 export function underPools(pools: ReadonlyArray<{ plan: PoolPlan; levelM: number }>, spacingM: number): ((x: number, y: number, h: number) => number) | null {
   if (pools.length === 0) return null
-  const CELL = 48, cells = new Map<string, number[]>()
+  // Asked at every vertex of the ground and of all that lies on it: a number for a key, and the box before the outline.
+  const CELL = 24, cells = new Map<number, number[]>(), key = (i: number, j: number): number => (i + 32768) * 65536 + j + 32768, box: number[] = []
   const grown = pools.map(({ plan }) => { const o = outwards(plan.outer); return plan.outer.map((p, i) => ({ x: p.x + o[i].x * spacingM, y: p.y + o[i].y * spacingM })) })
   const tests = grown.map(ringTester), deck = pools.map(({ plan }) => ringTester(plan.outer))
   grown.forEach((g, k) => {
-    const xs = g.map((p) => p.x), ys = g.map((p) => p.y)
-    for (let i = Math.floor(Math.min(...xs) / CELL); i <= Math.floor(Math.max(...xs) / CELL); i++) for (let j = Math.floor(Math.min(...ys) / CELL); j <= Math.floor(Math.max(...ys) / CELL); j++) { const c = `${i},${j}`, l = cells.get(c); if (l) l.push(k); else cells.set(c, [k]) }
+    // The deck with it: grown, a tight inner corner can leave a little of that outside.
+    const xs = [...g, ...pools[k].plan.outer].map((p) => p.x), ys = [...g, ...pools[k].plan.outer].map((p) => p.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys)
+    box.push(x0, x1, y0, y1)
+    for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(y0 / CELL); j <= Math.floor(y1 / CELL); j++) { const c = key(i, j), l = cells.get(c); if (l) l.push(k); else cells.set(c, [k]) }
   })
   // The ground of an island, a little in from its edge, is as it was.
   const isles = pools.map(({ plan }) => plan.holes.map((h) => { const o = outwards(h); return ringTester(h.map((p, i) => ({ x: p.x - o[i].x * spacingM, y: p.y - o[i].y * spacingM }))) }))
   return (x, y, h) => {
-    for (const k of cells.get(`${Math.floor(x / CELL)},${Math.floor(y / CELL)}`) ?? []) {
+    const list = cells.get(key(Math.floor(x / CELL), Math.floor(y / CELL)))
+    if (list) for (const k of list) {
+      const o = k * 4
+      if (x < box[o] || x > box[o + 1] || y < box[o + 2] || y > box[o + 3]) continue
       if (isles[k].some((on) => on(x, y))) continue
       if (deck[k](x, y)) h = Math.min(h, pools[k].levelM - 0.5)
       else if (tests[k](x, y)) h = Math.min(h, pools[k].levelM - 0.1)
