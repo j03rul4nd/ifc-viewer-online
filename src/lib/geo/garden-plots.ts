@@ -119,7 +119,10 @@ export function gardenPlots(input: GardenPlotInput): PlotElement[] {
 
   // ── The pools: real outlines, where nobody had mapped one ──
   const pools: Array<{ id: string; r: P[]; c: P; plot?: Plot }> = []
-  const houses = input.buildings.filter((b) => b.ring.length >= 3).map((b) => ({ r: ringOf(b.ring), floors: b.floorsAboveGround ?? 1, homes: b.numberOfBuildingUnits ?? 1 })), roofGrid = new Grid(40), allRoofs = [...houses.map((h) => h.r), ...roofs]
+  const houses = input.buildings.filter((b) => b.ring.length >= 3).map((b) => ({ r: ringOf(b.ring), floors: b.floorsAboveGround ?? 1, homes: b.numberOfBuildingUnits ?? 1 })), roofGrid = new Grid(40)
+  // A house in several outlines gives one of them as its own: the rest of it is known by its parts.
+  const wings = input.buildings.flatMap((b, i) => (b.ring.length < 3 ? [] : (b.parts ?? []).filter((q) => q.ring.length >= 3).map((q) => ringOf(q.ring)).filter((r) => !inside(midOf(r), ringOf(input.buildings[i].ring)))))
+  const allRoofs = [...houses.map((h) => h.r), ...roofs, ...wings]
   allRoofs.forEach((r, i) => roofGrid.add(i, r))
   for (const q of input.pools) {
     const r = ringOf(q.ring)
@@ -148,7 +151,7 @@ export function gardenPlots(input: GardenPlotInput): PlotElement[] {
     const union = mix(own.map((i) => toC(allRoofs[i])), [], ClipType.ctUnion).filter((p) => Clipper.Orientation(p)), built = union.reduce((s, p) => s + Math.abs(Clipper.Area(p)), 0) / S / S
     const wet = pools.some((q) => inside(q.c, r)), floors = own.reduce((s, i) => Math.max(s, houses[i]?.floors ?? 1), 1)
     // A house in a row fills most of its plot, and has its yard behind.
-    const row = area < ROW_MAX_M2 && area - built > 9 && own.reduce((n, i) => n + (houses[i]?.homes ?? 1), 0) <= 3
+    const row = area < ROW_MAX_M2 && area - built > 9 && own.reduce((n, i) => n + (houses[i]?.homes ?? 0), 0) <= 3
     if (built > HOUSE_MAX_M2 || built / area > (row ? ROW_BUILT_MAX : BUILT_MAX) || floors > FLOORS_MAX || (!wet && (built / area < BUILT_MIN || built < 24)) || built < 8) continue
     plot.kind = 'house'
     plot.built = union.map(fromC)
@@ -294,9 +297,11 @@ export function gardenPlots(input: GardenPlotInput): PlotElement[] {
 
     // ── What grows ──
     const spare = Math.abs(areaOf(ring)) - plot.built.reduce((n, r) => n + Math.abs(areaOf(r)), 0)
-    const spots: P[] = [], clear = (p: P): boolean => lawn.some((a) => inside(p, a.ring)) && !lawn.some((a) => a.holes.some((h) => inside(p, h))) && nearestOn(p, ring).d > 1.5 && !plot.built.some((r) => inside(p, r) || nearestOn(p, r).d < 2.6) && !mine.some((q) => inside(p, q.r) || nearestOn(p, q.r).d < 3) && !gates.some((g) => Math.hypot(g.at.x - p.x, g.at.y - p.y) < 3) && !trees.some((t) => Math.hypot(t.x - p.x, t.y - p.y) < 4)
+    /** To the nearest wall, next door's too, as far as a crown reaches. */
+    const toWall = (p: P): number => { let d = 6; for (const j of roofGrid.near([{ x: p.x - 6, y: p.y - 6 }, { x: p.x + 6, y: p.y + 6 }])) d = Math.min(d, inside(p, allRoofs[j]) ? 0 : nearestOn(p, allRoofs[j]).d); return d }
+    const spots: P[] = [], clear = (p: P): boolean => lawn.some((a) => inside(p, a.ring)) && !lawn.some((a) => a.holes.some((h) => inside(p, h))) && nearestOn(p, ring).d > 1.5 && toWall(p) > 2.4 && !mine.some((q) => inside(p, q.r) || nearestOn(p, q.r).d < 3) && !gates.some((g) => Math.hypot(g.at.x - p.x, g.at.y - p.y) < 3) && !trees.some((t) => Math.hypot(t.x - p.x, t.y - p.y) < 4)
     scatter(id, ring, Math.max(1, Math.min(8, Math.round(plot.area / (90 + 130 * dice(18))))), 3.6, clear, spots)
-    spots.forEach((p, k) => node(`tree-${k}`, p, treeTags(roll(`${id}#${k}`, 912) * Math.min(1, spare / 160), roll(`${id}#${k}`, 913), mine.length > 0)))
+    spots.forEach((p, k) => node(`tree-${k}`, p, treeTags(roll(`${id}#${k}`, 912), roll(`${id}#${k}`, 913), mine.length > 0, Math.min(0.5 + 0.2 * Math.sqrt(Math.max(0, spare)), 1.6 * toWall(p) - 0.4))))
     // Shrubs along the floor of the house.
     lawn.slice(0, 2).forEach((a, q) => {
       let left = 2
@@ -329,8 +334,13 @@ function scatter(id: string, ring: ReadonlyArray<P>, want: number, apart: number
 }
 
 /** Pines first, then olive and fruit trees, a cypress, a palm by the pool. */
-function treeTags(kind: number, size: number, pool: boolean): Tags {
-  const t = (h0: number, h1: number, d0: number, d1: number, genus?: string): Tags => ({ natural: 'tree', height: (h0 + (h1 - h0) * size).toFixed(1), diameter_crown: (d0 + (d1 - d0) * size).toFixed(1), ...(genus ? { genus } : {}) })
+/** `roomM`: the widest crown there is place for. It is drawn up to a quarter wider (osm-scene), and that is counted. */
+function treeTags(kind: number, size: number, pool: boolean, roomM: number): Tags {
+  const t = (h0: number, h1: number, d0: number, d1: number, genus?: string): Tags => {
+    const want = d0 + (d1 - d0) * size, wide = Math.min(want, roomM)
+    // A tree kept small is kept low too.
+    return { natural: 'tree', height: Math.max(2, (h0 + (h1 - h0) * size) * (0.4 + (0.6 * wide) / want)).toFixed(1), diameter_crown: wide.toFixed(1), ...(genus ? { genus } : {}) }
+  }
   if (kind < (pool ? 0.18 : 0.08)) return t(3.5, 7.5, 2.6, 4, 'Phoenix')
   if (kind < 0.42) return t(5.5, 11, 4, 7, 'Pinus')
   if (kind < 0.6) return t(4, 8, 1.1, 1.9, 'Cupressus')
