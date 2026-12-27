@@ -59,6 +59,8 @@ import { markStores, type StoreStyle } from './mall-kinds'
 import type { StreetStyle } from './street-forms'
 import { markSacred } from './japanese-precincts'
 import { markTown } from './japanese-town'
+import { markGraves, type GraveStyle } from './graves'
+import { markJapanLanes, type LaneRoof } from './japan-lanes'
 import type { MachiyaStyle } from './machiya'
 import type { SacredStyle } from './japanese-halls'
 import { markChinese } from './chinese-kinds'
@@ -368,6 +370,12 @@ export interface FeatureStyle {
   sacred?: SacredStyle
   /** A wooden town house of an old Japanese city (japanese-town, machiya). */
   machiya?: MachiyaStyle
+  /** What stands over a lane (japan-lanes): an arcade, a canopy, rows of gateways. */
+  laneRoof?: LaneRoof
+  /** What kind of graves a cemetery has (graves). */
+  graves?: GraveStyle
+  /** A wood of bamboo: stems, not crowns. */
+  bamboo?: true
   /** `building:levels:underground`, counted. Their depth is not. */
   undergroundLevels?: number
   /** Outlines of the car parks on its roof. */
@@ -1556,6 +1564,8 @@ export function classifyFeature(tags: Record<string, string> | undefined): Featu
     // lawn it covered them. What grows inside is mapped on its own.
     (GREEN_LEISURE.has(t['leisure'] ?? '') && !(t['leisure'] === 'nature_reserve' && (t['boundary'] || t['type'] === 'boundary'))) ||
     GREEN_LANDUSE.has(t['landuse'] ?? '') ||
+    // The graves round a church or a temple: a cemetery with another name.
+    t['amenity'] === 'grave_yard' ||
     GREEN_NATURAL.has(t['natural'] ?? '')
   ) return 'green'
 
@@ -2649,6 +2659,8 @@ export function parseOsmFeatures(
   // The sea and the stitched network are assembled from mapped geometry.
   stampDerived(out, stampFrom, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
   stampFrom = out.length
+  // Before the promenades: a path between graves is none.
+  markGraves(out, elements)
   // The floor of a waterfront promenade, from its footways (riverfront-promenade).
   const offDams = clearOfDams(out)
   out.push(...riverfrontPromenades(out, bufferWaterway).filter((f) => !f.ring || offDams(f.ring)))
@@ -2675,6 +2687,7 @@ export function parseOsmFeatures(
   })
   markChineseFabric(standing, elements)
   markTown(standing, elements)
+  markJapanLanes(standing, elements)
   stampDerived(temples, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
   standing.push(...temples)
   // After the two above: a temple hall, a stone office or a lane row is no store.

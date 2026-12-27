@@ -5097,7 +5097,8 @@ function* seededTrees(
     green.map((f) => [f.id, { cover: f.style.cover!, tagged: f.style.coverShape !== undefined }]),
   )
 
-  const regions: Array<SeedRegion & { tagged: boolean }> = green.map((f) => ({
+  // Bamboo is stems, not crowns (japan-lanes-mesh), and rows of graves leave no room for a wood.
+  const regions: Array<SeedRegion & { tagged: boolean }> = green.filter((f) => !f.style.bamboo && !f.style.graves).map((f) => ({
     id: f.id,
     ringM: f.ring!.map(toMetres),
     cover: f.style.cover!,

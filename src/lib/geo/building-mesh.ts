@@ -505,7 +505,7 @@ function* buildingsGeometrySteps(
     }
     if (b.style?.sacred && !neutral) {
       // The way in is on the level of the ground before it, not of the lowest corner.
-      const s = b.style.sacred, standing = s.form === 'torii' || s.form === 'lantern'
+      const s = b.style.sacred, standing = s.form === 'torii' || s.form === 'lantern' || s.form === 'figure'
       const kit = sacredBuilding(s, ring2d.map(local), b.height.estimated && !standing ? null : b.height.heightM, skirtM, detailed && awayM < NEAR_CARVED_M, holes2d.map((h) => h.map(local)))
       pushSoup(kit)
       // Its roofs are tiled per pixel (store-skin-shader).
@@ -1162,7 +1162,7 @@ function* buildingsGeometrySteps(
         ring: ringM, holes: holes2d.map((h) => h.map(local)), footM: raised ? b.height.minHeightM : -skirtM, deckM, topM: b.height.heightM, raised, seed: s.seed, street, blocked: isShared,
         ...(b.style.wallColor && wallTint ? { tone: wallTint } : {}),
         groundM: (p) => (frame.groundZ(centroid.x + p.x * m2n, centroid.y + p.y * m2n) - groundZ) / m2n, roof: !b.style.roofLots?.length, fine: awayM < NEAR_STORE_M,
-      }) : shopSigns({ ring: ringM, topM: b.height.heightM, deckM, seed: s.seed, street, blocked: isShared, fine: awayM < 240, outM: urban ? standsOut(seed) : 0 }))
+      }) : shopSigns({ quiet: s.quiet, ring: ringM, topM: b.height.heightM, deckM, seed: s.seed, street, blocked: isShared, fine: awayM < 240, outM: urban ? standsOut(seed) : 0 }))
     }
     if (stone && party && wallTint && awayM < STONE_M) {
       const ringM = ring2d.map(local), beside = besides(bi)

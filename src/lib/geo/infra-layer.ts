@@ -23,6 +23,8 @@ import { groundFrameFor } from './osm-scene'
 import { latLonToNormalized, metresToNormalized } from './geo-math'
 import { rideSteps } from './ride-layer'
 import { courtGearSteps } from './court-gear-mesh'
+import { japanLaneSteps } from './japan-lanes-mesh'
+import { graveSteps } from './graves-mesh'
 import type { Steps } from './steps'
 
 /** The ground as the works of the district leave it, normalized plane and metres; null where there are none. */
@@ -58,7 +60,7 @@ export function wallGround(
 }
 
 export function* infraLayerSteps(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions): Steps<THREE.Object3D[]> {
-  const out: Array<THREE.Object3D | null> = [yield* courtGearSteps(features, opts)]
+  const out: Array<THREE.Object3D | null> = [yield* courtGearSteps(features, opts), yield* japanLaneSteps(features, opts), yield* graveSteps(features, opts)]
   if (features.some((f) => f.style.infra)) {
     out.push(yield* powerLineSteps(features, opts, yardTester(features, localFrame(opts).toLocal)))
     yield

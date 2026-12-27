@@ -11,11 +11,12 @@
 //
 // PURE: metres round the outline's middle in, triangles out.
 
+import { greatBuddha, type GreatFigure } from './great-buddha'
 import type { P2, RGB } from './building-soup'
 import { wings } from './japanese-wings'
 import { basin, finials, Kit, lantern, place, roof, slopeAt, TONE, torii, type P3, type RoofKind, type RoofSpec, type ToriiSpec } from './japanese-kit'
 
-export type SacredForm = 'hall' | 'shrine' | 'hokora' | 'gate' | 'towergate' | 'pagoda' | 'belfry' | 'basin' | 'pavilion' | 'corridor' | 'torii' | 'lantern' | 'wings'
+export type SacredForm = 'hall' | 'shrine' | 'hokora' | 'gate' | 'towergate' | 'pagoda' | 'belfry' | 'basin' | 'pavilion' | 'corridor' | 'torii' | 'lantern' | 'wings' | 'figure'
 
 export interface SacredStyle {
   form: SacredForm
@@ -30,6 +31,8 @@ export interface SacredStyle {
   /** A gable was mapped: no hips. */
   gabled?: boolean
   torii?: ToriiSpec
+  /** The great seated figure of a temple (great-buddha). */
+  figure?: { of: GreatFigure; bronze: boolean }
   /** Everything but the outline and the mapped tags is typical for its kind. */
   estimated: true
 }
@@ -389,6 +392,7 @@ export function sacredBuilding(s: SacredStyle, ring: ReadonlyArray<P2>, heightM:
   switch (s.form) {
     case 'torii': k = torii(s.torii ?? { span: Math.max(w, d), kind: 'myojin', paint: 'stone' }); break
     case 'lantern': k = lantern(heightM ?? 2.2); break
+    case 'figure': k = greatBuddha(s.figure?.of ?? 'buddha', heightM ?? 11, w, d, s.figure?.bronze ?? true, skirtM, fine); break
     case 'hokora': k = hokora(s, w, d); break
     case 'gate': case 'towergate': k = gate(s, w, d, heightM, skirtM, fine); break
     case 'pagoda': k = pagoda(s, Math.min(w, d), heightM, skirtM, fine); break

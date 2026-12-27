@@ -19,6 +19,7 @@
 
 import { hashId, variate } from './feature-variation'
 import { houseCountry } from './house-families'
+import { isOldTown } from './japanese-town'
 import type { LatLonPoint, OsmFeature } from './osm-features'
 import type { StreetForm } from './street-forms'
 
@@ -27,6 +28,8 @@ export interface StoreStyle {
   seed: number
   /** Middle of each wall and how much of a street it looks at: 0 none, 1 a lane, up to 3 an avenue or a square. */
   faces: ReadonlyArray<{ lat: number; lon: number; street: number; /** A neighbour stands a step away. */ gap?: boolean }>
+  /** Its signs are few and dull: an old centre with rules for them. */
+  quiet?: boolean
 }
 
 /** A mall from this height up is a block in a street, not a hall. Its floors are 4 to 5 m. */
@@ -114,6 +117,7 @@ export function markStores(features: ReadonlyArray<OsmFeature>, elements: Readon
   }
   if (!picked.length) return
 
+  const quiet = isOldTown(picked[0].f.ring![0].lat, picked[0].f.ring![0].lon)
   const streets = new Map<string, Seg[]>(), walls = new Map<string, P[][]>(), rise = new Map<P[], number>()
   const put = <T>(g: Map<string, T[]>, k: string, v: T): void => { const l = g.get(k); if (l) l.push(v); else g.set(k, [v]) }
   for (const f of features) {
@@ -163,7 +167,7 @@ export function markStores(features: ReadonlyArray<OsmFeature>, elements: Readon
       }
       return { lat: (g.lat + h.lat) / 2, lon: (g.lon + h.lon) / 2, street: Math.round(street * 100) / 100, ...(gap && form ? { gap } : {}) }
     })
-    if (kind !== 'plain') f.style.store = { kind, seed: hashId(`${f.id}#store`) % 9973, faces }
+    if (kind !== 'plain') f.style.store = { kind, seed: hashId(`${f.id}#store`) % 9973, faces, ...(quiet ? { quiet } : {}) }
     if (!form) continue
     f.style.street = { form, faces }
     if (form !== 'flats') continue
