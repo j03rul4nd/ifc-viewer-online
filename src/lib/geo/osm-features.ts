@@ -149,7 +149,7 @@ export type FurnitureKind =
   | 'bus_stop' | 'bus_island'
 
 /** What an artwork node is, as far as its silhouette goes. */
-export type ArtworkKind = 'statue' | 'bust' | 'sculpture'
+export type ArtworkKind = 'statue' | 'bust' | 'sculpture' | 'rock'
 /** The play equipment worth modelling; the rest of `playground=*` is skipped. */
 export type PlayKind = 'slide' | 'springy' | 'swing' | PlayGear
 
@@ -1379,6 +1379,8 @@ export function artworkKindOf(t: Record<string, string>): ArtworkKind | undefine
   const memorial = (t['memorial'] ?? '').toLowerCase()
   if (type === 'bust' || memorial === 'bust') return 'bust'
   if (type === 'statue' || memorial === 'statue') return 'statue'
+  // A stone with no artist is a stone: the gardens of Kyoto have theirs mapped one by one.
+  if (type === 'stone' && !t['artist_name'] && !isModernSculpture(t)) return 'rock'
   if (t['tourism'] === 'artwork' && /^(sculpture|stone|relief)$/.test(type)) {
     return isModernSculpture(t) || !t['name'] ? 'sculpture' : 'statue'
   }
@@ -2627,7 +2629,7 @@ export function parseOsmFeatures(
 
   const stationParts = readStationParts(elements)
   // A row of exits along a street has a passage under it, mapped or not; a river ends it.
-  stationParts.push(...typicalPassages(stationParts, elements.filter((e) => /^(river|canal)$/.test(e.tags?.waterway ?? '') && e.geometry).map((e) => e.geometry!)))
+  stationParts.push(...typicalPassages(stationParts, elements.filter((e) => /^(river|canal)$/.test(e?.tags?.waterway ?? '') && e.geometry).map((e) => e.geometry!)))
   // Lines alone need no solving; the x-ray view has them as features already.
   if (stationParts.some((p) => p.under && p.kind !== 'track')) {
     out.push({

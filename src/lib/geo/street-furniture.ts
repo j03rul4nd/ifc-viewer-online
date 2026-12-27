@@ -252,7 +252,7 @@ function* furniturePlanSteps(
     // — a statue is never nudged — and turn to face the nearest path, which is
     // where the plinth's inscription and the slide's ladder always are.
     if (kind === 'artwork' || kind === 'playground' || kind === 'shelter') {
-      const slot: FurnitureSlot | null = kind === 'artwork' ? (f.style.artwork ?? null)
+      const slot: FurnitureSlot | null = kind === 'artwork' ? (f.style.artwork === 'rock' ? null : f.style.artwork ?? null)
         : kind === 'playground' ? (f.style.play === 'slide' || f.style.play === 'springy' || f.style.play === 'swing' ? f.style.play : null) : 'pergola'
       if (!slot) continue
       // Mapped in the middle of a lane, it stands on the walkway above or in the

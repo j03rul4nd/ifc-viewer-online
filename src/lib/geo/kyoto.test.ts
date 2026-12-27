@@ -128,6 +128,14 @@ describe('temples, castles and gardens', () => {
     expect(find(f, wall).style.roofedWall).toBeTruthy(); expect(find(f, brick).style.roofedWall).toBeUndefined()
     expect(wallSpec(find(f, wall).style, 'w').tiles).toBeTruthy(); expect(wallSpec(find(f, brick).style, 'w').tiles).toBeUndefined()
   })
+  it('draws a stone with no artist as a stone, and lays the gravel round the ones the map has', () => {
+    const rock = (x: number, y: number, more: Tags = {}) => ({ type: 'node', id: id++, ...at(x, y), tags: { tourism: 'artwork', artwork_type: 'stone', natural: 'stone', ...more } })
+    const f = parse([way({ leisure: 'garden', surface: 'gravel' }, box(0, 0, 24, 12)), rock(6, 6), rock(7, 6.5), rock(60, 0), rock(80, 0, { artist_name: 'A', material: 'steel' })])
+    expect(f.filter((q) => q.style.artwork === 'rock')).toHaveLength(3)
+    const p = (runToEnd(japanGardenSteps(f, opts()))!.children[0] as THREE.Mesh).geometry.getAttribute('position').array
+    let alone = 0; for (let i = 0; i < p.length; i += 3) if (Math.hypot(p[i] - 60, p[i + 1]) < 1.5) alone++
+    expect(alone).toBeGreaterThan(30)
+  })
   it('rakes the gravel of a garden mapped as gravel, inside its outline', () => {
     const g = way({ leisure: 'garden', surface: 'gravel' }, box(0, 0, 24, 12)), f = parse([g])
     expect(find(f, g).style.garden?.kind).toBe('dry')

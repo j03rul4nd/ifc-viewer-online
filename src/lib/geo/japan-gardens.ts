@@ -5,6 +5,7 @@
 // stones and a lantern. Where the stones lie is TYPICAL, from the garden's id, and said to be.
 
 import * as THREE from 'three'
+import { applyGroundDepthNudge } from './ground-depth-nudge'
 import type { P2, RGB } from './building-soup'
 import { hashId } from './feature-variation'
 import { Kit, lantern, TONE, type P3 } from './japanese-kit'
@@ -36,7 +37,7 @@ export function markGardens(features: ReadonlyArray<OsmFeature>, elements: Reado
   }
 }
 
-const REACH_M = 420, NEAR_M = 230, MOST = 150
+const REACH_M = 700, NEAR_M = 230, MOST = 150
 const GRAVEL: RGB = [0.50, 0.485, 0.445], FURROW: RGB = [0.355, 0.34, 0.31], MOSS: RGB = [0.115, 0.175, 0.045], ROCKS: ReadonlyArray<RGB> = [[0.19, 0.185, 0.175], [0.25, 0.235, 0.21], [0.155, 0.165, 0.165]]
 const inRing = (p: P2, r: ReadonlyArray<P2>): boolean => { let hit = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i].y > p.y !== r[j].y > p.y && p.x < ((r[j].x - r[i].x) * (p.y - r[i].y)) / (r[j].y - r[i].y) + r[i].x) hit = !hit; return hit }
 const toEdge = (p: P2, r: ReadonlyArray<P2>): number => { let d = Infinity; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[j], dx = r[i].x - a.x, dy = r[i].y - a.y, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1))); d = Math.min(d, Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t)) } return d }
@@ -50,7 +51,7 @@ function mound(k: Kit, x: number, y: number, z: number, rx: number, ry: number, 
   for (let i = 0; i < n; i++) k.tri(at(i, 3), at(i + 1, 3), [x, y, z + h * 1.02], [0, 0, 1], tone)
 }
 
-function garden(k: Kit, r: P2[], g: GardenStyle, ground: (p: P2) => number, free: (p: P2) => boolean, fine: boolean): void {
+function garden(k: Kit, r: P2[], g: GardenStyle, ground: (p: P2) => number, free: (p: P2) => boolean, fine: boolean, mapped: ReadonlyArray<P2> = []): void {
   const x0 = Math.min(...r.map((p) => p.x)), x1 = Math.max(...r.map((p) => p.x)), y0 = Math.min(...r.map((p) => p.y)), y1 = Math.max(...r.map((p) => p.y))
   let u: P2 = { x: 1, y: 0 }, long = 0, twice = 0
   for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const l = Math.hypot(r[i].x - r[j].x, r[i].y - r[j].y); twice += r[j].x * r[i].y - r[i].x * r[j].y; if (l > long) { long = l; u = { x: (r[i].x - r[j].x) / l, y: (r[i].y - r[j].y) / l } } }
@@ -63,15 +64,17 @@ function garden(k: Kit, r: P2[], g: GardenStyle, ground: (p: P2) => number, free
     zs.sort((a, b) => a - b)
     // On the highest of it, with a wall under the low side; on a real slope there is none.
     const z = zs[zs.length - 1] + 0.05, deep = z - zs[0] + 0.3
-    if (deep > 1.7) { garden(k, r, { ...g, kind: 'planted' }, ground, free, fine); return }
+    if (deep > 1.7) { garden(k, r, { ...g, kind: 'planted' }, ground, free, fine, mapped); return }
     const flat = THREE.ShapeUtils.triangulateShape(r.map((p) => new THREE.Vector2(p.x, p.y)), [])
     for (const [a, b, c] of flat) { const q = [r[a], r[b], r[c]].map((p): P3 => [p.x, p.y, z]), up = (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0]) > 0; k.tri(q[0], up ? q[1] : q[2], up ? q[2] : q[1], [0, 0, 1], GRAVEL) }
     for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; if (Math.hypot(b.x - a.x, b.y - a.y) > 0.2) k.bar([a.x, a.y, z + 0.08 - deep / 2], [b.x, b.y, z + 0.08 - deep / 2], 0.22, deep, TONE.stoneDark) }
     const islands: Array<{ p: P2; rad: number }> = [], n = Math.max(1, Math.min(7, Math.round(m2 / 55)))
-    for (let i = 0; i < n; i++) { const p = spot(i, 1.5); if (!p || islands.some((o) => Math.hypot(o.p.x - p.x, o.p.y - p.y) < o.rad + 2.2)) continue; islands.push({ p, rad: 0.75 + 0.7 * roll(i, 5) }) }
+    // Its stones are often in the map, one by one: then those are the islands, each group on its moss.
+    for (const p of mapped) { const o = islands.find((q) => Math.hypot(q.p.x - p.x, q.p.y - p.y) < 2.4); if (o) o.rad = Math.max(o.rad, Math.hypot(o.p.x - p.x, o.p.y - p.y) + 0.6); else islands.push({ p, rad: 0.95 }) }
+    if (!mapped.length) for (let i = 0; i < n; i++) { const p = spot(i, 1.5); if (!p || islands.some((o) => Math.hypot(o.p.x - p.x, o.p.y - p.y) < o.rad + 2.2)) continue; islands.push({ p, rad: 0.75 + 0.7 * roll(i, 5) }) }
     islands.forEach(({ p, rad }, i) => {
       mound(k, p.x, p.y, z, rad, rad * 0.75, 0.16, roll(i, 3) * 6, g.seed + i, 0.05, MOSS, 10)
-      const many = 1 + Math.floor(roll(i, 13) * 3)
+      const many = mapped.length ? 0 : 1 + Math.floor(roll(i, 13) * 3)
       for (let j = 0; j < many; j++) { const a = j * 2.3 + roll(i, 6) * 6, d = j ? rad * 0.5 : 0, s = (j ? 0.24 : 0.42) * (0.8 + 0.7 * roll(i * 5 + j, 4)); mound(k, p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, z + 0.08, s, s * 0.7, s * (j ? 1.1 : 1.9), a, g.seed + i * 9 + j, 0.24, tone(i + j), 7) }
       // Raked round it, ring after ring.
       if (fine) for (let q = 1; q <= 4; q++) for (let s = 0; s < 22; s++) { const e = (t: number): P3 => { const a = (t / 22) * 2 * Math.PI, w = rad + q * 0.17; return [p.x + Math.cos(a) * w, p.y + Math.sin(a) * w * 0.86, z + 0.012] }, a = e(s), b = e(s + 1); if (inRing({ x: a[0], y: a[1] }, r) && inRing({ x: b[0], y: b[1] }, r)) strip(k, a, b, 0.045) }
@@ -107,13 +110,16 @@ function garden(k: Kit, r: P2[], g: GardenStyle, ground: (p: P2) => number, free
 function strip(k: Kit, a: P3, b: P3, w: number): void { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = (-(b[1] - a[1]) / l) * w / 2, y = ((b[0] - a[0]) / l) * w / 2; k.quad([a[0] - x, a[1] - y, a[2]], [b[0] - x, b[1] - y, b[2]], [b[0] + x, b[1] + y, b[2]], [a[0] + x, a[1] + y, a[2]], FURROW) }
 
 export function* japanGardenSteps(features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions): Steps<THREE.Group | null> {
-  const all = features.filter((f) => f.style.garden && f.ring)
-  if (!all.length) return null
+  const all = features.filter((f) => f.style.garden && f.ring), stones = features.filter((f) => f.style.artwork === 'rock' && f.point)
+  if (!all.length && !stones.length) return null
   const L = localFrame(opts), k = new Kit()
   const list = all.map((f) => { const r = f.ring!.map(L.toLocal); if (r.length > 3 && Math.hypot(r[0].x - r[r.length - 1].x, r[0].y - r[r.length - 1].y) < 0.05) r.pop(); return { f, r, d: Math.min(...r.map((p) => Math.hypot(p.x, p.y))) } }).filter((q) => q.d < REACH_M && q.r.length > 2).sort((a, b) => a.d - b.d).slice(0, MOST)
-  if (!list.length) return null
   const solid = features.filter((f) => (f.kind === 'building' || f.kind === 'water') && f.ring && f.ring.length > 2).map((f) => { const r = f.ring!.map(L.toLocal); return { r, x0: Math.min(...r.map((p) => p.x)), x1: Math.max(...r.map((p) => p.x)), y0: Math.min(...r.map((p) => p.y)), y1: Math.max(...r.map((p) => p.y)) } })
   const ways = features.filter((f) => f.kind === 'road' && f.widthM !== undefined && f.ring && f.ring.length > 1).map((f) => ({ r: f.ring!.map(L.toLocal), half: f.widthM! / 2 + 0.6 }))
+  yield
+  const rocks = stones.map((f) => L.toLocal(f.point!)).filter((p) => Math.hypot(p.x, p.y) < REACH_M && !L.excluded(p) && Number.isFinite(L.groundM(p))).slice(0, 600)
+  // Upright, lying or low, as they are set in threes; the map says where, not how big.
+  rocks.forEach((p, i) => { const q = (hashId(stones[i].id) % 997) / 997, s = 0.34 + 0.30 * q; mound(k, p.x, p.y, L.groundM(p) - 0.05, s, s * 0.72, (i % 3 === 0 ? 1.9 : i % 3 === 1 ? 1.1 : 0.75) * s + 0.25, q * 6.3, i + 7, 0.22, ROCKS[i % 3], 9) })
   yield
   let dry = 0
   for (const { f, r, d } of list) {
@@ -122,14 +128,14 @@ export function* japanGardenSteps(features: ReadonlyArray<OsmFeature>, opts: Str
     const free = (p: P2): boolean => !L.excluded(p) && !by.some((s) => inRing(p, s.r)) && !near.some((w) => { for (let i = 1; i < w.r.length; i++) { const a = w.r[i - 1], dx = w.r[i].x - a.x, dy = w.r[i].y - a.y, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1))); if (Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t) < w.half) return true } return false })
     if (r.some((p) => !Number.isFinite(L.groundM(p)) || L.excluded(p))) continue
     if (f.style.garden!.kind === 'dry') dry++
-    garden(k, r, f.style.garden!, L.groundM, free, d < NEAR_M)
+    garden(k, r, f.style.garden!, L.groundM, free, d < NEAR_M, rocks.filter((p) => inRing(p, r)))
     yield
   }
   if (!k.pos.length) return null
   const geo = new THREE.BufferGeometry(), group = L.group('osm-japan-gardens')
   geo.setAttribute('position', new THREE.Float32BufferAttribute(k.pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(k.nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(k.col, 3))
   geo.computeBoundingSphere()
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 })); mesh.name = 'osm-japan-garden'; mesh.userData.standsUp = true; group.add(mesh)
+  const mesh = new THREE.Mesh(geo, applyGroundDepthNudge(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 }))); mesh.name = 'osm-japan-garden'; mesh.userData.standsUp = true; group.add(mesh)
   group.userData.estimated = 'The outline is the map\'s; the gravel, stones and shrubs are the usual ones of such a garden, not surveyed.'
   group.userData.gardens = list.length; group.userData.dry = dry
   return group

@@ -9,7 +9,7 @@ import { localFrame, type StreetFurnitureOptions } from './street-furniture'
 import type { OsmFeature } from './osm-features'
 import type { Steps } from './steps'
 
-const REACH_M = 800, NEAR_M = 170, MOST = 11_000, MOST_FINE = 1500
+const REACH_M = 800, NEAR_M = 170, MOST = 20_000, MOST_FINE = 1500
 // Of a middling grey: each stone's own tone multiplies it.
 const G: RGB = [0.80, 0.79, 0.77], PALE: RGB = [0.95, 0.94, 0.91], DEEP: RGB = [0.42, 0.42, 0.42]
 /** Granites, from pale to nearly black, and the marbles of the west. */
