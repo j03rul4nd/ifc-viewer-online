@@ -99,7 +99,7 @@ import {
 
 import { describeMouths, isStationMouth } from './entrance-evidence'
 import { resolveStreetAccess, type StreetAccess } from './metro-entrance'
-import { typicalPassages } from './station-passages'
+import { withPassages } from './station-passages'
 import { readStationParts, type StationPart } from './station-levels'
 import { seatRamps, standSigns } from './parking-seat'
 import { loadingDocks } from './loading-docks'
@@ -2627,9 +2627,8 @@ export function parseOsmFeatures(
   markStrips(out)
   markPlatformStairs(out, elements)
 
-  const stationParts = readStationParts(elements)
   // A row of exits along a street has a passage under it, mapped or not; a river ends it.
-  stationParts.push(...typicalPassages(stationParts, elements.filter((e) => /^(river|canal)$/.test(e?.tags?.waterway ?? '') && e.geometry).map((e) => e.geometry!)))
+  const stationParts = withPassages(readStationParts(elements), elements.filter((e) => /^(river|canal)$/.test(e?.tags?.waterway ?? '') && e.geometry).map((e) => e.geometry!))
   // Lines alone need no solving; the x-ray view has them as features already.
   if (stationParts.some((p) => p.under && p.kind !== 'track')) {
     out.push({

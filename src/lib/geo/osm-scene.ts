@@ -5090,7 +5090,11 @@ function* seededTrees(
   const realTrees = buildPointKeepOut(features
     .filter((f) => f.kind === 'tree' && f.point && !f.id.startsWith(SEEDED_TREE_PREFIX))
     .map((f) => toMetres(f.point!)))
-  const blocked = (x: number, y: number): boolean => clearance(x, y) || realTrees(x, y)
+  // Bamboo is stems, not crowns (japan-lanes-mesh), and rows of graves leave no room for a wood:
+  // neither for their own trees nor for those of a larger wood mapped over them.
+  const bare = (f: OsmFeature): boolean => !!f.style.bamboo || !!f.style.graves || f.style.garden?.kind === 'dry'
+  const kept = buildKeepOut(features.filter((f) => bare(f) && f.ring).map((f) => f.ring!.map(toMetres)))
+  const blocked = (x: number, y: number): boolean => clearance(x, y) || realTrees(x, y) || kept(x, y)
 
   /**
    * What each polygon grows, kept beside the seed regions rather than inside
@@ -5101,8 +5105,7 @@ function* seededTrees(
     green.map((f) => [f.id, { cover: f.style.cover!, tagged: f.style.coverShape !== undefined }]),
   )
 
-  // Bamboo is stems, not crowns (japan-lanes-mesh), and rows of graves leave no room for a wood.
-  const regions: Array<SeedRegion & { tagged: boolean }> = green.filter((f) => !f.style.bamboo && !f.style.graves && f.style.garden?.kind !== 'dry').map((f) => ({
+  const regions: Array<SeedRegion & { tagged: boolean }> = green.filter((f) => !bare(f)).map((f) => ({
     id: f.id,
     ringM: f.ring!.map(toMetres),
     cover: f.style.cover!,

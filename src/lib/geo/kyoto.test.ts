@@ -146,11 +146,14 @@ describe('temples, castles and gardens', () => {
 
 describe('a row of metro exits', () => {
   const exit = (x: number, y: number) => ({ type: 'node', id: id++, ...at(x, y), tags: { railway: 'subway_entrance' } })
-  const below = way({ railway: 'platform', layer: '-2', tunnel: 'yes' }, box(100, -4, 120, 8))
+  const below = way({ railway: 'platform', layer: '-1', tunnel: 'yes' }, box(100, -4, 120, 8))
   it('has a passage under it, one storey down, unless one is mapped', () => {
     const row = [exit(0, 12), exit(90, -12), exit(170, 12), exit(290, -11), exit(380, 12)], parts = stationPartsOf(parse([below, ...row])), made = parts.filter((p) => p.id.startsWith(PASSAGE_PREFIX))
     expect(made.filter((p) => p.widthM! > 5)).toHaveLength(1); expect(made).toHaveLength(6); expect(made.every((p) => p.levels.length === 0)).toBe(true)
     const solved = solveStationLevels(parts).parts.find((p) => p.part.id === made[0].id)!
+    // The platform the map calls the first layer down lies under it.
+    const deep = solveStationLevels(parts).parts.find((p) => p.part.kind === 'platform')!
+    expect(deep.depthM[0]).toBeGreaterThan(solved.depthM[0] + 3)
     expect(solved.order).toBe('typical'); expect(Math.min(...solved.depthM)).toBeGreaterThan(2)
     const corridor = way({ highway: 'corridor', level: '-1', tunnel: 'yes' }, [[0, 0], [380, 0]])
     expect(stationPartsOf(parse([below, ...row, corridor])).some((p) => p.id.startsWith(PASSAGE_PREFIX))).toBe(false)

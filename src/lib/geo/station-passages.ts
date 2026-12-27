@@ -74,3 +74,19 @@ export function typicalPassages(parts: ReadonlyArray<StationPart>, water: Readon
   }
   return out
 }
+
+/**
+ * The parts of the stations with their typical passages. A platform mapped as the first layer down,
+ * with a passage over it, is the second: `layer` is an order, and nobody had mapped what is above.
+ */
+export function withPassages(parts: ReadonlyArray<StationPart>, water: ReadonlyArray<ReadonlyArray<LatLonPoint>>): StationPart[] {
+  const made = typicalPassages(parts, water)
+  if (!made.length) return [...parts]
+  const lines = made.filter((p) => p.widthM === WIDTH_M).map((p) => p.points)
+  const under = (p: StationPart): boolean => p.points.some((q) => lines.some((l) => {
+    const a = l[0], b = l[l.length - 1], kx = 111_320 * Math.cos((a.lat * Math.PI) / 180), ky = 111_132
+    const ux = (b.lon - a.lon) * kx, uy = (b.lat - a.lat) * ky, len = Math.hypot(ux, uy), x = (q.lon - a.lon) * kx, y = (q.lat - a.lat) * ky, s = (x * ux + y * uy) / len
+    return s > -10 && s < len + 10 && Math.abs((x * uy - y * ux) / len) < 18
+  }))
+  return [...parts.map((p) => p.kind === 'platform' && p.layer === -1 && !p.levels.length && under(p) ? { ...p, layer: -2 } : p), ...made]
+}
