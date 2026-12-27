@@ -86,6 +86,8 @@ const LAYOUT: readonly [Layout, Layout] = [
     related: ['tokyo-transit-digital-twin-odpt', 'shanghai-railway-stations', 'urban-digital-twin-live-examples'],
   },
 ]
+/** Posts whose Spanish version was written on its own, at an address of its own. */
+const WRITTEN_IN_SPANISH: Partial<Record<string, string>> = { 'utility-tunnel-ifc-mobile-lidar-inspection': 'inspeccion-tunel-ifc-lidar-movil', 'shanghai-railway-stations': 'estaciones-tren-shanghai-modelo-3d' }
 
 const EN: LivingModelsText = {
   category: 'Digital twins',
@@ -341,7 +343,7 @@ export function buildLivingModelPosts(t: LivingModelsText): BlogPost[] {
         { type: 'callout', variant: 'warning', title: w.honest.title, text: w.honest.text },
         { type: 'h2', text: w.limitsH },
         { type: 'ul', items: w.limits },
-        ...L.related.map((to) => ({ type: 'related' as const, to })),
+        ...L.related.map((to) => ({ type: 'related' as const, to: (t.lang === 'es' && WRITTEN_IN_SPANISH[to]) || to })),
         { type: 'tool', id: 'viewer', why: w.toolWhy },
       ],
     }

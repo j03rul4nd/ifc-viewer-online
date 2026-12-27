@@ -69,8 +69,10 @@ describe('blog hub discovery', () => {
       'ifc-road-tunnel-model-3d-map',
       'ifc-shop-units-shopping-centre',
       'ifc-housing-stairs-common-areas',
+      'tunnel-bim-model-ventilation-systems',
+      'ifc-station-live-trains-tokyo',
     ]))
-    expect(results).toHaveLength(40)
+    expect(results).toHaveLength(42)
   })
 
   it('filters by category and sorts short reads first', () => {
