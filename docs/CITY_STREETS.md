@@ -67,6 +67,16 @@ Two kinds of ground are not the street but take its level (`GroundPad` in `terra
 
 ### Hillsides and low houses (2026-12)
 
+- **Houses from Spain's cadastre** (`catastro-source`). Asked for from the site outwards, two tiles
+  at a time, for up to 75 s; a tile that fails is left out and the rest goes on. The houses join
+  the scene as they come. Where they stand apart in gardens (`estateTiles`) the plots and the
+  open-air pools are asked for next, then the ring of houses round them, then theirs. A pass that
+  arrives while the district is being drawn waits for it to end.
+- **Plots** (`garden-plots`). Outlines and pools are the cadastre's. Walls, hedges, gates, drives,
+  beds and trees are typical ones, marked as estimated. Nothing in mapped parks, city blocks or fields.
+- **Houses in volumes** (`villas`). A lone house is drawn from its parts, each as high as its own
+  floors: tiles or a flat roof over the main one, a lower garage, a foot of stone on a slope. A
+  building the hill would cover is raised by what is missing to show it.
 - **Railway cuttings** (`rail-cutting`). A bridge whose street has a junction at its end cannot
   climb, and a tunnel under a street has its mouth below it: there the track is down, 7.6 m under
   the street, and comes up at 2 %. Where the elevation does not show it, the ground is dug to it
