@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { attachParts, catastroSource, parseCatastroBuildings, parseCatastroParts } from './catastro-buildings'
 import { applyFusionProvenance, fuseCatastro, type PseudoWay } from './catastro-fusion'
-import { applyBuildingPatch, diffBuildingFeatures, lateUpdateApplies } from './catastro-late'
+import { applyBuildingPatch, diffBuildingFeatures, joinUpdates, lateUpdateApplies, type CatastroUpdate } from './catastro-late'
 import { parseOsmFeatures, type OsmFeature } from './osm-features'
 import { createProvenanceTable, osmSource, overtureSource } from './provenance'
 
@@ -120,5 +120,15 @@ describe('late pass carries the BCN inventory trees (T-359c)', () => {
     const out = applyBuildingPatch(first, patch)
     expect(out.map((f) => f.id).sort()).toEqual(['bcn-1', 'bcn-2', 'osm-2', 'r1'])
     expect(applyBuildingPatch(out, patch)).toEqual(out)
+  })
+})
+
+describe('joinUpdates', () => {
+  it('keeps both, and the later word on a building', () => {
+    const f = (id: string, h = 3) => ({ id, kind: 'building', height: { heightM: h } }) as unknown as OsmFeature
+    const u = (upsert: OsmFeature[], removed: string[]) => ({ type: 'catastro-update', id: '1', upsert, removed, sources: [], counts: {}, overture: 0, catastro: { added: 0, fused: 0 } }) as unknown as CatastroUpdate
+    const out = joinUpdates(u([f('a'), f('b')], ['x', 'y']), u([f('b', 9), f('y')], ['a']))
+    expect(out.upsert.map((v) => v.id)).toEqual(['b', 'y'])
+    expect(out.removed).toEqual(['x', 'a'])
   })
 })

@@ -28,6 +28,20 @@ export interface CatastroUpdate {
   bcnTrees?: { added: number; deduped: number }
   /** How Catastro ended (T-361), so a silent miss is named in the panel. */
   catastroStatus?: CatastroStatus
+  /** Another update of the same request follows: the cadastre is still answering. */
+  more?: boolean
+}
+
+/** Two updates that arrived one after the other, as one: the later word on a building counts. */
+export function joinUpdates(first: CatastroUpdate | null, next: CatastroUpdate): CatastroUpdate {
+  if (!first) return next
+  const again = new Set(next.upsert.map((f) => f.id)), gone = new Set(next.removed)
+  return {
+    ...next,
+    upsert: [...first.upsert.filter((f) => !again.has(f.id) && !gone.has(f.id)), ...next.upsert],
+    removed: [...first.removed.filter((id) => !again.has(id) && !gone.has(id)), ...next.removed],
+    bcnTrees: next.bcnTrees ?? first.bcnTrees,
+  }
 }
 
 /**
@@ -35,6 +49,8 @@ export interface CatastroUpdate {
  * Barcelona inventory trees (and the OSM trees they replace as duplicates).
  */
 export const LATE_KINDS: ReadonlySet<FeatureKind> = new Set<FeatureKind>(['building', 'tree'])
+/** With the plots come gardens, pools, walls and hedges too. */
+export const PLOT_KINDS: ReadonlySet<FeatureKind> = new Set<FeatureKind>(['building', 'tree', 'green', 'water', 'barrier', 'road', 'furniture'])
 
 /** What changed among the buildings between two parses of the same area. */
 export function diffBuildingFeatures(

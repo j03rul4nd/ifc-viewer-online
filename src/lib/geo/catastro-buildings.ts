@@ -14,6 +14,7 @@ import type { LatLonPoint } from './osm-features'
 import type { ProvenanceSource } from './provenance'
 
 export const CATASTRO_WFS_BU = 'https://ovc.catastro.meh.es/INSPIRE/wfsBU.aspx'
+export const CATASTRO_WFS_CP = 'https://ovc.catastro.meh.es/INSPIRE/wfsCP.aspx'
 export const CATASTRO_ATTRIBUTION = '© Dirección General del Catastro'
 /** Largest tile side the service answers comfortably, metres. */
 export const CATASTRO_TILE_M = 300
@@ -34,6 +35,8 @@ export interface CatastroBuilding {
   /** Construction date `YYYY-MM-DD` from `beginning`. */
   dateOfConstruction?: string
   numberOfBuildingUnits?: number
+  /** Its volumes, when it has more than one: a house of two floors with a garage of one. */
+  parts?: CatastroPart[]
 }
 
 export interface CatastroPart {
@@ -96,8 +99,7 @@ export function catastroTiles(bbox: Bbox, tileM = CATASTRO_TILE_M, maxTiles = CA
       tiles.push([w + i * dx, s + j * dy, w + (i + 1) * dx, s + (j + 1) * dy])
     }
   }
-  if (tiles.length <= maxTiles) return tiles
-  // Keep the tiles nearest the centre: the site is there.
+  // Nearest the centre first, and only so many: the site is there, and a slow service may not reach the rest.
   const cx = (w + e) / 2
   const cy = (s + n) / 2
   return tiles
@@ -108,10 +110,11 @@ export function catastroTiles(bbox: Bbox, tileM = CATASTRO_TILE_M, maxTiles = CA
 }
 
 /** GetFeature URL for one tile. EPSG::4326 ⇒ bbox in lat,lon order. */
-export function catastroGetFeatureUrl(tile: Bbox, typeName: 'BU:Building' | 'BU:BuildingPart'): string {
+export type CatastroType = 'BU:Building' | 'BU:BuildingPart' | 'BU:OtherConstruction' | 'CP:CadastralParcel'
+export function catastroGetFeatureUrl(tile: Bbox, typeName: CatastroType): string {
   const f = (v: number) => v.toFixed(6)
   const bbox = `${f(tile[1])},${f(tile[0])},${f(tile[3])},${f(tile[2])}`
-  return `${CATASTRO_WFS_BU}?service=wfs&version=2.0.0&request=GetFeature`
+  return `${typeName.startsWith('CP') ? CATASTRO_WFS_CP : CATASTRO_WFS_BU}?service=wfs&version=2.0.0&request=GetFeature`
     + `&typeNames=${typeName}&srsName=EPSG::4326&bbox=${bbox}`
 }
 
@@ -225,6 +228,26 @@ export function parseCatastroParts(gml: string): CatastroPart[] {
   return out
 }
 
+/** The outline of a plot, as the cadastre has it. */
+export interface CatastroParcel { id: string; ring: LatLonPoint[]; areaM2?: number }
+/** An open-air pool, as the cadastre has it. */
+export interface CatastroPool { id: string; ring: LatLonPoint[] }
+
+export function parseCatastroParcels(gml: string): CatastroParcel[] {
+  return elements(gml, 'CadastralParcel').flatMap((f) => {
+    const id = text(f, 'localId'), ring = exteriorRing(f), area = Number(text(f, 'areaValue'))
+    return id && ring ? [{ id, ring, areaM2: area > 0 ? area : undefined }] : []
+  })
+}
+
+export function parseCatastroPools(gml: string): CatastroPool[] {
+  return elements(gml, 'OtherConstruction').flatMap((f) => {
+    const id = localId(f), ring = exteriorRing(f)
+    const kind = useCode(text(f, 'constructionNature') ?? attrOf(elements(f, 'constructionNature')[0] ?? '', 'xlink:href'))
+    return id && ring && kind === 'openAirPool' ? [{ id, ring }] : []
+  })
+}
+
 /** Give each building the max floors over its parts (0/unknown parts ignored). */
 export function attachParts(buildings: CatastroBuilding[], parts: ReadonlyArray<CatastroPart>): CatastroBuilding[] {
   const above = new Map<string, number>()
@@ -233,8 +256,11 @@ export function attachParts(buildings: CatastroBuilding[], parts: ReadonlyArray<
     if (p.floorsAboveGround) above.set(p.buildingId, Math.max(above.get(p.buildingId) ?? 0, p.floorsAboveGround))
     if (p.floorsBelowGround) below.set(p.buildingId, Math.max(below.get(p.buildingId) ?? 0, p.floorsBelowGround))
   }
+  const volumes = new Map<string, CatastroPart[]>()
+  for (const p of parts) { const l = volumes.get(p.buildingId); if (l) l.push(p); else volumes.set(p.buildingId, [p]) }
   return buildings.map((b) => ({
     ...b,
+    parts: (volumes.get(b.id)?.length ?? 0) > 1 ? volumes.get(b.id) : undefined,
     floorsAboveGround: above.get(b.id) ?? b.floorsAboveGround,
     floorsBelowGround: below.get(b.id) ?? b.floorsBelowGround,
   }))
