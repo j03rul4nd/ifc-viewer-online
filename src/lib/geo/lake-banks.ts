@@ -47,6 +47,17 @@ export function shoreReeds(a: P, b: P, share: number, key: string): Reed[] {
   return out
 }
 
+/** The stretch of a → b inside the square of side 2 · reach round the model, as fractions of it. */
+function withinReach(a: P, b: P, reach: number): [number, number] {
+  let from = 0, to = 1
+  for (const [p, d] of [[a.x, b.x - a.x], [a.y, b.y - a.y]]) {
+    if (d === 0) { if (Math.abs(p) > reach) return [1, 0]; continue }
+    const s = (-reach - p) / d, t = (reach - p) / d
+    from = Math.max(from, Math.min(s, t)); to = Math.min(to, Math.max(s, t))
+  }
+  return [from, to]
+}
+
 export function buildLakeBanks(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions): THREE.Group | null {
   if (!opts.shoreLine) return null
   const at = waterfrontFrame(opts)
@@ -58,16 +69,6 @@ export function buildLakeBanks(features: ReadonlyArray<OsmFeature>, opts: LayerM
   })
   if (greens.length === 0) return null
   const over = (x: number, y: number) => greens.filter((g) => x >= g.x0 && x <= g.x1 && y >= g.y0 && y <= g.y1 && g.on(x, y))
-  // Ways and decks, as points every two metres: nobody wades to a jetty.
-  const kept = new Set<number>(), cell = (x: number, y: number): number => (Math.floor(x / 3) + 4096) * 8192 + Math.floor(y / 3) + 4096
-  for (const f of features) {
-    if (!f.ring || (f.kind !== 'road' && f.kind !== 'pier' && f.kind !== 'bridge')) continue
-    const r = f.ring.map(at.toLocal), half = Math.max(1.5, (f.widthM ?? 2) / 2 + 1)
-    for (let i = 1; i < r.length; i++) {
-      const a = r[i - 1], b = r[i], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 2))
-      for (let k = 0; k <= n; k++) for (let u = -half; u <= half; u += 2) for (let v = -half; v <= half; v += 2) kept.add(cell(a.x + ((b.x - a.x) * k) / n + u, a.y + ((b.y - a.y) * k) / n + v))
-    }
-  }
   const reeds: Reed[] = []
   opts.shoreLine.edges.forEach((e, i) => {
     if (e.sea) return
@@ -84,6 +85,24 @@ export function buildLakeBanks(features: ReadonlyArray<OsmFeature>, opts: LayerM
     for (let x = g.x0; x < g.x1; x += step) for (let y = g.y0; y < g.y1; y += step) {
       const key = `marsh${Math.round(x * 10)}:${Math.round(y * 10)}`, p = { x: x + variate(key, 1) * step, y: y + variate(key, 2) * step }
       if (variate(key, 3) < 0.6 && Math.hypot(p.x, p.y) < REACH_M && g.on(p.x, p.y)) reeds.push({ ...p, size: 0.6 + 0.6 * variate(key, 4), turn: variate(key, 5) * 6.28 })
+    }
+  }
+  if (reeds.length === 0) return null
+  // Ways and decks, as points every two metres: nobody wades to a jetty. Only where a reed can
+  // be: a way with a corner on the far side of the world filled a set with its cells, and the
+  // error took every lawn of the scene with it.
+  const kept = new Set<number>(), cell = (x: number, y: number): number => (Math.floor(x / 3) + 4096) * 8192 + Math.floor(y / 3) + 4096
+  for (const f of features) {
+    if (!f.ring || (f.kind !== 'road' && f.kind !== 'pier' && f.kind !== 'bridge')) continue
+    const r = f.ring.map(at.toLocal), half = Math.min(60, Math.max(1.5, (f.widthM ?? 2) / 2 + 1)), reach = REACH_M + half + 6
+    for (let i = 1; i < r.length; i++) {
+      const [from, to] = withinReach(r[i - 1], r[i], reach)
+      if (!(from < to)) continue
+      const a = r[i - 1], b = r[i], n = Math.max(1, Math.ceil((Math.hypot(b.x - a.x, b.y - a.y) * (to - from)) / 2))
+      for (let k = 0; k <= n; k++) {
+        const t = from + ((to - from) * k) / n, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t
+        for (let u = -half; u <= half; u += 2) for (let v = -half; v <= half; v += 2) kept.add(cell(x + u, y + v))
+      }
     }
   }
   const free = reeds.filter((r) => !kept.has(cell(r.x, r.y))), keep = Math.min(1, MAX_REEDS / Math.max(1, free.length))

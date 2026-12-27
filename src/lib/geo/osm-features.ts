@@ -30,7 +30,7 @@ import {
 import { HEIGHT_SOURCE_TAG, OVERTURE_RELEASE_TAG } from './overture-footprints'
 import { catastroSource } from './catastro-buildings'
 import {
-  treeShape, greenTone, greenRoughness, bareTone, bareRoughness, type TreeShape,
+  buildingRegion, treeShape, greenTone, greenRoughness, bareTone, bareRoughness, type TreeShape,
 } from './feature-variation'
 
 /**
@@ -74,6 +74,7 @@ import type { LaneForm } from './lane-houses'
 import { stoneStyle, type StoneStyle } from './stone-front'
 import { housingPieces, markHousing, type HousingStyle } from './housing-estates'
 import { communityGardens } from './community-garden'
+import { markVillas, type VillaStyle } from './villas'
 import { markGates, type GateGap, type GateStyle } from './gates'
 import { markYards, type YardStyle } from './housing-yards'
 import { readNames, readOperators, type NameBook, type Operators } from './underworld/names'
@@ -383,6 +384,8 @@ export interface FeatureStyle {
   timberRail?: true
   /** A garden of an old Japanese city: raked gravel or clipped shrubs (japan-gardens). */
   garden?: GardenStyle
+  /** A house on its own plot, or one volume of it (villas). */
+  villa?: VillaStyle
   /** What kind of graves a cemetery has (graves). */
   graves?: GraveStyle
   /** A wood of bamboo: stems, not crowns. */
@@ -2761,6 +2764,8 @@ export function parseOsmFeatures(
   })
   stampDerived(gardens, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
   standing.push(...gardens)
+  // Last: what the others made of a house comes first.
+  markVillas(standing, elements, buildingRegion)
   straightenMouths(standing)
   return standing
 }

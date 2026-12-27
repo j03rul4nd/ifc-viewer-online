@@ -17,10 +17,11 @@
 
 import { DATA_SOURCE_TAG } from './buildings'
 import { conflateBuildings, type BuildingCandidate, type SourceIndex } from './building-conflation'
-import type { CatastroBuilding } from './catastro-buildings'
+import { CATASTRO_STOREY_M, type CatastroBuilding } from './catastro-buildings'
 import type { LatLonPoint, OsmFeature } from './osm-features'
 import { HEIGHT_SOURCE_TAG, OVERTURE_RELEASE_TAG } from './overture-footprints'
 import type { FeatureProvenance } from './provenance'
+import { houseVolumes, isLoneHouse, VILLA_TAG, type HouseVolume } from './villas'
 
 /** The Overpass-way shape every injected footprint takes (see the worker). */
 export interface PseudoWay {
@@ -172,12 +173,19 @@ export function fuseCatastro(input: CatastroFusionInput): CatastroFusionResult {
 
     let tags: Record<string, string>
     let key: string
+    let volumes: HouseVolume[] | null = null
     if (g.id.startsWith('c:')) {
       const b = catastroById.get(g.id)!
       if (input.keep && !input.keep(b.ring)) continue
       const wayId = `cat-${b.id}`
       tags = { building: buildingTagForUse(b.currentUse), [DATA_SOURCE_TAG]: 'catastro' }
-      extra.push({ type: 'way', id: wayId, tags, geometry: b.ring })
+      // One house with a garden is no block of flats, and its garage is not as high as itself.
+      if (isLoneHouse(b)) {
+        volumes = houseVolumes(b)
+        tags['building'] = 'house'
+        tags[VILLA_TAG] = `${b.id}|main`
+      }
+      if (!volumes || volumes.length === 1) extra.push({ type: 'way', id: wayId, tags, geometry: volumes?.[0].ring ?? b.ring })
       key = `w${wayId}`
       catastroOnly++
     } else {
@@ -207,6 +215,13 @@ export function fuseCatastro(input: CatastroFusionInput): CatastroFusionResult {
     const p: FeatureProvenance = { s: g.prov.s, cls: g.prov.cls, attrs: { ...a } }
     if (g.prov.xf) p.xf = g.prov.xf
     prov.set(key, p)
+    // Its volumes instead of its outline, each as high as its own floors.
+    if (volumes && volumes.length > 1) volumes.forEach((v, i) => {
+      const own: Record<string, string> = { ...tags, 'building:part': 'house', height: fmt(v.floors * CATASTRO_STOREY_M), [HEIGHT_SOURCE_TAG]: 'catastro', 'building:levels': String(v.floors), [VILLA_TAG]: `${cat.slice(2)}|${v.role}` }
+      delete own['building']
+      extra.push({ type: 'way', id: `${key.slice(1)}#v${i}`, tags: own, geometry: v.ring })
+      prov.set(`${key}#v${i}`, { ...p, attrs: { ...p.attrs } })
+    })
   }
 
   for (const [id, w] of overtureById) if (!dropped.has(id)) extra.unshift(w)

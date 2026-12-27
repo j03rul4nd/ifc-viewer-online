@@ -42,6 +42,14 @@ describe('the garden a community shares', () => {
     expect(garden(block([rect(9, -28, -28, 28, 28, { leisure: 'garden' })]))).toHaveLength(0)
     expect(garden(block([], { access: 'yes', name: 'Piscina municipal' }))).toHaveLength(0)
   })
+  it('sends no path out of the world where there is no room to walk round the water', () => {
+    const fs = parseOsmFeatures({ elements: [
+      rect(1, -45, 7, 45, 20, home), rect(2, -45, -22, 45, -9, home), rect(3, -31, -9, -18, 7, home), rect(4, 6, -9, 19, 7, home),
+      rect(5, -14, -5, 2, 3, { leisure: 'swimming_pool' }), { type: 'way', id: 7, tags: { highway: 'residential' }, geometry: [ll([-80, 55]), ll([80, 55])] },
+    ] })
+    expect(garden(fs).length).toBeGreaterThan(0)
+    for (const f of garden(fs)) for (const p of (f.ring ?? [f.point!]).map(m)) expect(Math.hypot(p.x, p.y), f.id).toBeLessThan(200)
+  })
   it('is the same twice', () => { expect(garden(block())).toEqual(garden(block())) })
 })
 

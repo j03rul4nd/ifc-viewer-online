@@ -134,7 +134,8 @@ export function communityGardens(features: ReadonlyArray<OsmFeature>, styles: Ga
     }
     for (let i = 0; i < lines.length; i++) lines[i] = lines[i].filter((p, k, l) => k === 0 || k === l.length - 1 || Math.abs(side(l[k - 1], l[k + 1], p)) > 0.02)
     const onWalk = (p: P): P => loop.reduce((s, q, i) => (good[i] && Math.hypot(q.x - p.x, q.y - p.y) < Math.hypot(s.x - p.x, s.y - p.y) ? q : s), { x: 1e9, y: 1e9 })
-    if (loop.length) {
+    // With no room to walk round it there is nowhere for a way to go.
+    if (good.includes(true)) {
       lines.push([out1(gate, c, -0.6), onWalk(gate)])
       for (const d of doors.slice(0, 6)) { const w = onWalk(d); if (w.x < 1e8 && Math.hypot(w.x - d.x, w.y - d.y) < 38 && free(d, w)) lines.push([d, w]) }
       for (const q of own) { const w = onWalk(midOf(q.r)); if (w.x > 1e8) continue; const e = nearestOn(w, q.r).at; if (free(w, e)) lines.push([w, e]) }

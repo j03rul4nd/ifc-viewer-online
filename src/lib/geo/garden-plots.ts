@@ -17,7 +17,7 @@
 import ClipperLib, { type Path, type Paths } from 'clipper-lib'
 import { DATA_SOURCE_TAG } from './buildings'
 import type { PseudoWay } from './catastro-fusion'
-import { variate } from './feature-variation'
+import { GARDEN_TAG, roll, type GardenGround } from './feature-variation'
 import { roadWidth, type LatLonPoint } from './osm-features'
 
 type P = { x: number; y: number }
@@ -39,7 +39,7 @@ export interface GardenPlotInput {
 }
 
 /** What a plot of houses is: metres, square metres, shares. */
-const PLOT_MIN_M2 = 110, PLOT_MAX_M2 = 3600, HOUSE_MAX_M2 = 480, BUILT_MIN = 0.02, BUILT_MAX = 0.56, FLOORS_MAX = 4
+const PLOT_MIN_M2 = 55, PLOT_MAX_M2 = 3600, HOUSE_MAX_M2 = 480, BUILT_MIN = 0.02, BUILT_MAX = 0.56, ROW_BUILT_MAX = 0.88, ROW_MAX_M2 = 420, FLOORS_MAX = 4
 /** An unbuilt plot belongs to the estate when this many houses stand within this far, metres. */
 const KIN = 2, KIN_M = 45
 export const MAX_GARDEN_PLOTS = 700
@@ -119,7 +119,7 @@ export function gardenPlots(input: GardenPlotInput): PlotElement[] {
 
   // ── The pools: real outlines, where nobody had mapped one ──
   const pools: Array<{ id: string; r: P[]; c: P; plot?: Plot }> = []
-  const houses = input.buildings.filter((b) => b.ring.length >= 3).map((b) => ({ r: ringOf(b.ring), floors: b.floorsAboveGround ?? 1 })), roofGrid = new Grid(40), allRoofs = [...houses.map((h) => h.r), ...roofs]
+  const houses = input.buildings.filter((b) => b.ring.length >= 3).map((b) => ({ r: ringOf(b.ring), floors: b.floorsAboveGround ?? 1, homes: b.numberOfBuildingUnits ?? 1 })), roofGrid = new Grid(40), allRoofs = [...houses.map((h) => h.r), ...roofs]
   allRoofs.forEach((r, i) => roofGrid.add(i, r))
   for (const q of input.pools) {
     const r = ringOf(q.ring)
@@ -144,10 +144,12 @@ export function gardenPlots(input: GardenPlotInput): PlotElement[] {
     // The strip a street or a lane keeps is long and thin; nobody builds on it.
     let round = 0
     for (let i = 0; i < r.length; i++) round += Math.hypot(r[i].x - r[(i + 1) % r.length].x, r[i].y - r[(i + 1) % r.length].y)
-    if (!own.length) { if ((4 * Math.PI * area) / (round * round) > 0.32 && area > 160) plot.kind = 'empty'; continue }
+    if (!own.length) { if ((4 * Math.PI * area) / (round * round) > 0.32 && area > 70) plot.kind = 'empty'; continue }
     const union = mix(own.map((i) => toC(allRoofs[i])), [], ClipType.ctUnion).filter((p) => Clipper.Orientation(p)), built = union.reduce((s, p) => s + Math.abs(Clipper.Area(p)), 0) / S / S
-    const floors = own.reduce((s, i) => Math.max(s, houses[i]?.floors ?? 1), 1)
-    if (built > HOUSE_MAX_M2 || built / area < BUILT_MIN || built / area > BUILT_MAX || floors > FLOORS_MAX || built < 24) continue
+    const wet = pools.some((q) => inside(q.c, r)), floors = own.reduce((s, i) => Math.max(s, houses[i]?.floors ?? 1), 1)
+    // A house in a row fills most of its plot, and has its yard behind.
+    const row = area < ROW_MAX_M2 && area - built > 9 && own.reduce((n, i) => n + (houses[i]?.homes ?? 1), 0) <= 3
+    if (built > HOUSE_MAX_M2 || built / area > (row ? ROW_BUILT_MAX : BUILT_MAX) || floors > FLOORS_MAX || (!wet && (built / area < BUILT_MIN || built < 24)) || built < 8) continue
     plot.kind = 'house'
     plot.built = union.map(fromC)
   }
@@ -167,15 +169,17 @@ export function gardenPlots(input: GardenPlotInput): PlotElement[] {
   const rank = new Map(order.map((i, k) => [i, k]))
 
   for (const i of order) {
-    const plot = plots[i], id = plot.id, dice = (ch: number): number => variate(id, 900 + ch), house = plot.kind === 'house'
+    const plot = plots[i], id = plot.id, dice = (ch: number): number => roll(id, 900 + ch), house = plot.kind === 'house'
     const way = (name: string, line: ReadonlyArray<P>, tags: Tags, shut = false): void => { out.push({ type: 'way', id: `plot-${id}-${name}#est`, tags: { ...tags, [DATA_SOURCE_TAG]: 'viewer' }, geometry: (shut ? [...line, line[0]] : line).map(back) }) }
     const node = (name: string, p: P, tags: Tags): void => { out.push({ type: 'node', id: `plot-${id}-${name}#est`, tags: { ...tags, [DATA_SOURCE_TAG]: 'viewer' }, ...back(p) }) }
     // The map's street may lie a step into the plot: the street stays, the plot gives way.
     const lanes = streetGrid.near(plot.r).map((k) => segs[k]), cut = lanes.length ? mix([toC(plot.r)], lanes.flatMap((s) => grow([toC([s.a, s.b])], s.halfM + OFF_KERB_M, true)), ClipType.ctDifference) : [toC(plot.r)]
     const pieces = cut.filter((p) => Clipper.Orientation(p)).sort((a, b) => Math.abs(Clipper.Area(b)) - Math.abs(Clipper.Area(a)))
     if (!pieces.length) continue
-    const ring = ccw(fromC(Clipper.CleanPolygon(pieces[0], 0.12 * S)))
-    if (ring.length < 3 || Math.abs(areaOf(ring)) < plot.area * 0.5) continue
+    const tidy = Clipper.CleanPolygons([pieces[0]], 0.12 * S)[0]
+    if (!tidy || tidy.length < 3) continue
+    const ring = ccw(fromC(tidy))
+    if (Math.abs(areaOf(ring)) < plot.area * 0.5) continue
     const mine = pools.filter((q) => q.plot === plot)
 
     // ── What is on the other side of its edge ──
@@ -208,7 +212,7 @@ export function gardenPlots(input: GardenPlotInput): PlotElement[] {
       way('rough', ring, dice(1) < 0.55 ? { natural: 'scrub' } : { natural: 'grassland' }, true)
       const want = Math.min(12, Math.round(plot.area / (70 + 90 * dice(2)))), room: P[] = []
       scatter(id, ring, want, 3.2, (p) => nearestOn(p, ring).d > 1.2, room)
-      room.forEach((p, k) => { const s = variate(`${id}#${k}`, 911); node(`tree-${k}`, p, { natural: 'tree', genus: 'Pinus', height: (4 + 6 * s).toFixed(1), diameter_crown: (2.6 + 3.4 * s).toFixed(1) }) })
+      room.forEach((p, k) => { const s = roll(`${id}#${k}`, 911); node(`tree-${k}`, p, { natural: 'tree', genus: 'Pinus', height: (4 + 6 * s).toFixed(1), diameter_crown: (2.6 + 3.4 * s).toFixed(1) }) })
       if (dice(3) < 0.4) runs((b) => b.what === 'street' && free(b)).forEach((l, k) => way(`mesh-${k}`, thin(l), { barrier: 'fence', fence_type: 'chain_link', height: '1.6' }))
       continue
     }
@@ -256,8 +260,13 @@ export function gardenPlots(input: GardenPlotInput): PlotElement[] {
 
     // ── The garden: watered lawn, dry grass or planted ground ──
     const lawn = areas(mix([toC(ring)], [...paved.filter((p) => Clipper.Orientation(p)), ...decks], ClipType.ctDifference), 6)
-    const kind = dice(9), cover: Tags = mine.length && kind < 0.7 || kind < 0.4 ? { landuse: 'grass' } : kind < 0.85 ? { natural: 'grassland' } : { landuse: 'meadow' }
-    lawn.slice(0, 5).forEach((a, k) => area(`garden-${k}`, a, cover))
+    const kind = dice(9), main: GardenGround = mine.length ? (kind < 0.6 ? 'watered' : kind < 0.85 ? 'lawn' : 'dry') : kind < 0.22 ? 'watered' : kind < 0.55 ? 'lawn' : kind < 0.85 ? 'dry' : 'planted'
+    const ground = (g: GardenGround): Tags => ({ landuse: g === 'dry' ? 'meadow' : 'grass', [GARDEN_TAG]: g })
+    // A corner in gravel or bark, away from the street, and beds along the edge: what a lawn leaves over.
+    const beds = dice(19) < 0.62 ? mix(mix([toC(ring)], grow([toC(ring)], -(0.9 + 0.7 * dice(20))), ClipType.ctDifference), [...paved, ...decks, ...gates.map((g) => toC([{ x: g.at.x - 3, y: g.at.y - 3 }, { x: g.at.x + 3, y: g.at.y - 3 }, { x: g.at.x + 3, y: g.at.y + 3 }, { x: g.at.x - 3, y: g.at.y + 3 }]))], ClipType.ctDifference) : []
+    const along = areas(beds, 5).filter((a) => !a.holes.length).slice(0, 3)
+    lawn.slice(0, 5).forEach((a, k) => area(`garden-${k}`, a, ground(main)))
+    along.forEach((a, k) => area(`bed-${k}`, a, ground(dice(21) < 0.6 ? 'planted' : 'mulch')))
 
     // ── The street side ──
     const off = (l: ReadonlyArray<P>, d: number): P[] => l.map((p, k) => { const a = l[Math.max(0, k - 1)], b = l[Math.min(l.length - 1, k + 1)], w = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { x: p.x - ((b.y - a.y) / w) * d, y: p.y + ((b.x - a.x) / w) * d } })
@@ -284,17 +293,18 @@ export function gardenPlots(input: GardenPlotInput): PlotElement[] {
     })
 
     // ── What grows ──
-    const spots: P[] = [], clear = (p: P): boolean => lawn.some((a) => inside(p, a.ring)) && nearestOn(p, ring).d > 1.5 && !plot.built.some((r) => nearestOn(p, r).d < 2.6) && !mine.some((q) => nearestOn(p, q.r).d < 3) && !gates.some((g) => Math.hypot(g.at.x - p.x, g.at.y - p.y) < 3) && !trees.some((t) => Math.hypot(t.x - p.x, t.y - p.y) < 4)
+    const spare = Math.abs(areaOf(ring)) - plot.built.reduce((n, r) => n + Math.abs(areaOf(r)), 0)
+    const spots: P[] = [], clear = (p: P): boolean => lawn.some((a) => inside(p, a.ring)) && !lawn.some((a) => a.holes.some((h) => inside(p, h))) && nearestOn(p, ring).d > 1.5 && !plot.built.some((r) => inside(p, r) || nearestOn(p, r).d < 2.6) && !mine.some((q) => inside(p, q.r) || nearestOn(p, q.r).d < 3) && !gates.some((g) => Math.hypot(g.at.x - p.x, g.at.y - p.y) < 3) && !trees.some((t) => Math.hypot(t.x - p.x, t.y - p.y) < 4)
     scatter(id, ring, Math.max(1, Math.min(8, Math.round(plot.area / (90 + 130 * dice(18))))), 3.6, clear, spots)
-    spots.forEach((p, k) => node(`tree-${k}`, p, treeTags(variate(`${id}#${k}`, 912), variate(`${id}#${k}`, 913), mine.length > 0)))
+    spots.forEach((p, k) => node(`tree-${k}`, p, treeTags(roll(`${id}#${k}`, 912) * Math.min(1, spare / 160), roll(`${id}#${k}`, 913), mine.length > 0)))
     // Shrubs along the floor of the house.
     lawn.slice(0, 2).forEach((a, q) => {
       let left = 2
       for (let k = 0; k < a.ring.length && left > 0; k++) {
         const p = a.ring[k], n = a.ring[(k + 1) % a.ring.length], l = Math.hypot(n.x - p.x, n.y - p.y), c = { x: (p.x + n.x) / 2, y: (p.y + n.y) / 2 }
-        if (l < 2.6 || nearestOn(c, ring).d < 1.6 || variate(`${id}#${q}:${k}`, 914) > 0.5) continue
+        if (l < 2.6 || nearestOn(c, ring).d < 1.6 || roll(`${id}#${q}:${k}`, 914) > 0.5) continue
         const half = Math.min(l / 2 - 0.5, 2.2), u = { x: (n.x - p.x) / l, y: (n.y - p.y) / l }, e = { x: c.x - u.y * 0.6, y: c.y + u.x * 0.6 }
-        way(`shrubs-${q}-${k}`, [{ x: e.x - u.x * half, y: e.y - u.y * half }, { x: e.x + u.x * half, y: e.y + u.y * half }], { barrier: 'hedge', height: (0.55 + 0.5 * variate(`${id}#${k}`, 915)).toFixed(2) })
+        way(`shrubs-${q}-${k}`, [{ x: e.x - u.x * half, y: e.y - u.y * half }, { x: e.x + u.x * half, y: e.y + u.y * half }], { barrier: 'hedge', height: (0.55 + 0.5 * roll(`${id}#${k}`, 915)).toFixed(2) })
         left--
       }
     })
@@ -313,7 +323,7 @@ function areas(paths: Paths, least: number): Array<{ ring: P[]; holes: P[][] }> 
 function scatter(id: string, ring: ReadonlyArray<P>, want: number, apart: number, ok: (p: P) => boolean, into: P[]): void {
   const xs = ring.map((p) => p.x), ys = ring.map((p) => p.y), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0
   for (let k = 0; k < want * 7 && into.length < want; k++) {
-    const p = { x: x0 + w * variate(`${id}#${k}`, 921), y: y0 + h * variate(`${id}#${k}`, 922) }
+    const p = { x: x0 + w * roll(`${id}#${k}`, 921), y: y0 + h * roll(`${id}#${k}`, 922) }
     if (inside(p, ring) && ok(p) && !into.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < apart)) into.push(p)
   }
 }
