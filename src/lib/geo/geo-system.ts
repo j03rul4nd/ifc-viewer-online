@@ -215,6 +215,7 @@ import {
   cutAround, inCut, levelPlane, type CutPlan,
 } from './subsurface'
 import { createInteriorLight } from './interior-light'
+import { createOpenLamps } from './open-lamps'
 import type { UnderView } from './underworld/under-view'
 import { createSectionGround, crossings, heightAt, sheetOf, type CutFrame, type SheetSection } from './section-ground'
 import { nearestScreenPoint } from './point-pick'
@@ -1049,6 +1050,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let cityOut = false, namesOut = false
   /** Stations under the street have light of their own where the scene asks for it (interior-light). */
   const interiorLight = createInteriorLight(isLowMemoryDevice())
+  const openLamps = createOpenLamps()
+  /** Highest thing any model has over a point. */
+  const modelPeakAt = (x: number, z: number): number | null | undefined => {
+    if (modelGrounds.length === 0) return undefined
+    let top: number | null = null
+    for (const { ground } of modelGrounds) { const y = ground.peakAt?.(x, z) ?? null; if (y !== null && (top === null || y > top)) top = y }
+    return top
+  }
   let interiorFrames = 0
   /** A section plane shows the ground cut, not the sky under a sheet (section-ground). */
   const sectionGround = createSectionGround({ scene: ctx.scene, streetProfile, sections: sectionsInGround, focus: sectionFocus })
@@ -2209,8 +2218,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         if (++interiorFrames >= SUBSURFACE_SWEEP_FRAMES) {
           interiorFrames = 0
           const glow = currentLight()?.windowGlow ?? 0
-          if (ctx.wantsInteriorLight?.()) interiorLight.sweep((ctx.getModelFragments?.() ?? []).filter((f) => f.object.visible).map((f) => ({ object: f.object, box: boxOf(f.model), source: f.model as RoomSource, bore: modelGrounds.find((g) => g.kind === 'tunnel' && g.ids.includes(f.id ?? ''))?.id })), (x, z) => api.groundHeightAt(x, z), glow, subsurfaceMode === 'cut' || subsurfaceMode === 'xray')
-          else interiorLight.clear()
+          if (ctx.wantsInteriorLight?.()) {
+            const shown = (ctx.getModelFragments?.() ?? []).filter((f) => f.object.visible)
+            interiorLight.sweep(shown.map((f) => ({ object: f.object, box: boxOf(f.model), source: f.model as RoomSource, bore: modelGrounds.find((g) => g.kind === 'tunnel' && g.ids.includes(f.id ?? ''))?.id })), (x, z) => api.groundHeightAt(x, z), glow, subsurfaceMode === 'cut' || subsurfaceMode === 'xray')
+            openLamps.sweep(shown.map((f) => ({ object: f.object, source: f.model as RoomSource })), glow, modelPeakAt, modelGrounds)
+          } else { interiorLight.clear(); openLamps.clear() }
           updateSectionGround(glow)
         }
         if (trains) runTrains()
@@ -2276,6 +2288,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       teardownTerrain({ reseat: false })
       clearSubsurface()
       interiorLight.clear()
+      openLamps.clear()
       sectionGround.clear()
       clearMarkers()
       subsurfaceMode = 'surface'
@@ -3191,6 +3204,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       trainsWanted = false
       dropTrains()
       interiorLight.dispose()
+      openLamps.dispose()
       setNetOffline(false)
       api.disable()
       both.dispose()
