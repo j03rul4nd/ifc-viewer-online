@@ -144,7 +144,8 @@ export function openHall(q: SectionAsk): SectionPiece[] {
   lay('rest', q.minM, q.topM, outlineRemainder(q.ring, q.holes, [last]), [last])
   // Under it, or the floor of the walk before it: never the street's own ground.
   const under = inside(q.ring, q.holes, last), n = q.front
-  lay('under', q.minM, Math.max(q.footM, q.minM + 0.06), under, [])
+  // Never over the shop's own floor, which a file draws better than the map does.
+  lay('under', Math.min(q.minM, q.footM - 0.3), q.footM, under, [])
   if (n && q.footM - q.minM > 1.2 && !onStreet) {
     // Before the shop window, where the floor ends in the air.
     const ahead = Math.max(...q.box.map((p) => p.x * n.x + p.y * n.y)) + 0.5

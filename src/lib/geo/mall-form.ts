@@ -163,7 +163,7 @@ function entrance(out: SkinSoup, m: MallShape, s: Side): void {
   const at = (t: number, d: number): P2 => ({ x: s.a.x + u.x * (mid + t) + s.n.x * d, y: s.a.y + u.y * (mid + t) + s.n.y * d })
   const z0 = m.groundM(at(0, deep)) + 0.28, top = z0 + h, foot = Math.min(z0, m.groundM(at(-w / 2, deep)), m.groundM(at(w / 2, deep))) - 0.2
   // A centre the streets were read for has a way in of its own.
-  if (m.street && hallGate(out, { at, u, w, h, z0, foot, seed: m.seed ?? 0, fine: !!m.fine })) return
+  if (m.street && hallGate(out, { at, u, w, h, z0, foot, seed: m.seed ?? 0, fine: !!m.fine, street: m.street(s.a, s.b) })) return
   const v = (p: P2, z: number): [number, number, number] => [p.x, p.y, z]
   const bays = Math.max(3, Math.round(w / 2.4)), rows = Math.max(2, Math.round(h / 2.6))
   // The glass box, darker below where one looks into the hall.

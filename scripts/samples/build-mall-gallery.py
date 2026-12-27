@@ -176,6 +176,9 @@ SKY = (V0 - .6, -EDGE - .3, V1 + .6, EDGE + .3)
 
 # ── Structure ─────────────────────────────────────────────────────────────────
 put('IfcSlab', 'Ground slab', slab('concrete', -.42, -.09, []), 0, ptype='BASESLAB', one=True)
+# The ground falls half a metre along the hall: the walls go down on a beam, so that no side of it hangs in the air.
+k = Kit(); [k.box('concrete', x0, y0, -1.3, x1, y1, -.09) for x0, y0, x1, y1 in ((0, SO - T, L, SO - T + .4), (0, NO + T - .4, L, NO + T), (0, SO - T + .4, .4, NO + T - .4), (L - .4, SO - T + .4, L, NO + T - .4))]
+put('IfcFooting', 'Ground beam', k, 0, ptype='STRIP_FOOTING', one=True)
 put('IfcSlab', 'First floor slab', slab('concrete', CLEAR - UP, CLEAR - UP + SLAB, VOIDS + [STAIR]), 1, ptype='FLOOR', one=True)
 put('IfcSlab', 'Roof slab', slab('concrete', CLEAR + UP - TOP, CLEAR + UP - TOP + .30, [SKY]), 2, ptype='ROOF', one=True)
 put('IfcCovering', 'Roof insulation and membrane', slab('deck', CLEAR + UP - TOP + .30, 0, [SKY]), 2, ptype='ROOFING', one=True)

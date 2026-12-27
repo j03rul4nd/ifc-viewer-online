@@ -38,7 +38,7 @@ const bodies = new Map()
 function answerFor(lat, lon) {
   for (const [name, b] of Object.entries(boxes)) {
     // --slack 3: a model of its own place stands a street away from the box's middle; --ifc-at the same.
-    const slack = Number(args.slack ?? (args['ifc-at'] ? 6 : 1))
+    const slack = Number(args.slack ?? (args['ifc-at'] ? 6 : args.scene ? 3 : 1))
     if (Math.abs(b.lat - lat) > 0.0004 * slack || Math.abs(b.lon - lon) > 0.0006 * slack) continue
     const f = join(OSM, `${name}.json`)
     if (!existsSync(f)) return null

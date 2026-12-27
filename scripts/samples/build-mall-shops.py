@@ -32,7 +32,7 @@ PI = math.pi
 OUT = os.path.join(HERE, '../../public/models/mall-shops')
 # The west end of the demo gallery: where the walk between the halls of La Maquinista meets hall 617195113.
 CENTRE = offset(41.4415, 2.1985, 4.35, -79.4)
-YAW, GROUND = math.radians(7.8), 16.7
+YAW, GROUND = math.radians(7.8), 17.0
 NOTE = ('Demo model by IFC Viewer Online. Building outlines around it: (c) OpenStreetMap contributors (ODbL). The unit, the shop, '
         'its name and every figure are invented. Not a real shop, not a survey.')
 # Square metres a person: Spanish code DB-SI 3 table 2.1 (ground floor sales 2, other floors 3; seated 1.5; hairdresser 2; stock 40; kitchen 10).

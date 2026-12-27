@@ -19,11 +19,16 @@ export interface Gate {
   w: number; h: number; z0: number; foot: number
   seed: number
   fine: boolean
+  /** What it looks at, 0 to 3 (mall-kinds): a lane has no room for what stands out far. */
+  street: number
 }
+
+/** A street this wide has room for a drum or a porch. */
+const ROOM = 0.9
 
 /** Draw the centre's own way in; false leaves it to the glass box. */
 export function hallGate(out: SkinSoup, g: Gate): boolean {
-  const kind = Math.floor(dice(g.seed, 21) * 4)
+  const pick = Math.floor(dice(g.seed, 21) * 4), kind = pick > 1 && g.street < ROOM ? pick - 2 : pick
   if (kind === 0 || g.h < 5 || g.w < 8) return false
   if (kind === 1) portal(out, g); else if (kind === 2) drum(out, g); else porch(out, g)
   return true
