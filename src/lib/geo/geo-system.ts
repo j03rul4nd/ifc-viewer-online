@@ -14,6 +14,7 @@
 
 import { tunnelAxes, type TunnelAxis } from './tunnel-axis'
 import { tunnelSets } from './tunnel-set'
+import { readAlignments, type AlignmentSource, type ReadAlignment } from './alignment-read'
 import { isMontane, variate } from './feature-variation'
 import * as THREE from 'three'
 import { createBasemapEngine, type BasemapEngine } from './basemap-engine'
@@ -1539,6 +1540,16 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   }
   let modelGroundsCb: ((list: ReadonlyArray<{ id: string; ids: string[]; ground: ModelGround }>) => void) | null = null
 
+  /** IfcAlignment of a model, read once; null while it is being read. The axes are asked for again every little while. */
+  const alignmentsRead = new WeakMap<object, ReadAlignment[] | null>()
+  function saidLines(model: object): ReadAlignment[] | null {
+    const had = alignmentsRead.get(model)
+    if (had !== undefined) return had
+    alignmentsRead.set(model, null)
+    void readAlignments(model as AlignmentSource).catch(() => []).then((l) => { alignmentsRead.set(model, l) })
+    return null
+  }
+
   function clearModelGround(): void {
     modelGroundMesh?.removeFromParent()
     modelGroundMesh?.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose() } })
@@ -2698,7 +2709,13 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     getTunnelAxes() {
-      return tunnelAxes(modelGrounds.map(({ id, ids, ground }) => ({ id, modelIds: ids, boreLines: ground.boreLines })))
+      const files = ctx.getModelFragments?.() ?? [], at = new THREE.Vector3()
+      return tunnelAxes(modelGrounds.map(({ id, ids, ground }) => ({
+        id, modelIds: ids, boreLines: ground.boreLines,
+        alignments: files.filter((f) => ids.includes(f.id ?? '')).flatMap((f) => (saidLines(f.model) ?? []).map((a) => ({
+          startPkM: a.startPkM, points: a.points.map((p) => { at.set(p.x, p.y, p.z).applyMatrix4(f.object.matrixWorld); return { x: at.x, y: at.y, z: at.z } }),
+        }))),
+      })))
     },
 
     tunnelRoadUnder({ x, y, z }) {

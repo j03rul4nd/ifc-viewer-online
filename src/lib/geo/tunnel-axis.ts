@@ -57,6 +57,17 @@ const together = (a: ReadonlyArray<AxisPoint>, b: ReadonlyArray<AxisPoint>): boo
   return s.filter((p) => offAxis(l, p.x, p.z) < SAME_M).length > s.length * 0.7
 }
 
+/** The part of a long alignment that goes with a bore: the tube and this much road before and after it, metres. */
+const ROAD_M = 100
+function along(a: { points: ReadonlyArray<AxisPoint>; startPkM: number | null }, bore: ReadonlyArray<AxisPoint>): { points: AxisPoint[]; startPkM: number | null } {
+  const at: number[] = [0]
+  for (let i = 1; i < a.points.length; i++) at.push(at[i - 1] + axisLength([a.points[i - 1], a.points[i]]))
+  const on = at.filter((_, i) => offAxis(bore, a.points[i].x, a.points[i].z) < SAME_M)
+  if (on.length === 0) return { points: [...a.points], startPkM: a.startPkM }
+  const i0 = at.findIndex((s) => s >= on[0] - ROAD_M), end = on[on.length - 1] + ROAD_M
+  return { points: a.points.filter((_, i) => i >= i0 && at[i] <= end), startPkM: a.startPkM === null ? null : a.startPkM + at[i0] }
+}
+
 /** One axis for each bore of the open models. */
 export function tunnelAxes(models: ReadonlyArray<TunnelAxisModel>): TunnelAxis[] {
   const out: Array<TunnelAxis & { said: boolean }> = []
@@ -72,7 +83,10 @@ export function tunnelAxes(models: ReadonlyArray<TunnelAxisModel>): TunnelAxis[]
   }
   const bores = models.flatMap((m) => m.boreLines ?? [])
   // An alignment also runs outside: it is a tunnel's when it goes through one, or when the shapes know of none.
-  for (const m of models) for (const a of m.alignments ?? []) if (bores.length === 0 || bores.some((b) => together(a.points, b))) put(m, a.points, a.startPkM, true)
+  for (const m of models) for (const a of m.alignments ?? []) {
+    if (bores.length === 0) { put(m, a.points, a.startPkM, true); continue }
+    for (const b of bores) if (together(a.points, b)) { const c = along(a, b); put(m, c.points, c.startPkM, true) }
+  }
   for (const m of models) for (const b of m.boreLines ?? []) put(m, b, null, false)
   const seen = new Map<string, number>()
   return out.map(({ said: _said, ...o }) => {
