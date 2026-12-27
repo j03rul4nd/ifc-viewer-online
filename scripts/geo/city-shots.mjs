@@ -5,7 +5,7 @@
  *   node scripts/geo/city-shots.mjs --url http://localhost:3397 --osm <dir> --out <dir> --tag before
  *     [--sites glories,espanya] [--views bird,mid,street] [--detail simple|detailed|showcase]
  *     [--scene name-in-public/scenes] [--ifc file.ifc[,second.ifc] [--own-place | --ifc-at lat,lon[,degrees[,lift]]]] [--subsurface xray|cut]
- *     [--query "pack=0" (added to the address)]
+ *     [--query "pack=0" (added to the address)] [--catastro <dir>] [--places more-sites.json]
  *     [--look daylight | --looks daylight,night] [--theme light|dark] [--model] [--terrain on|off] [--headed]
  *
  * Every Overpass request is answered from `<osm>/<box>.json` (one download per
@@ -29,6 +29,8 @@ const OSM = String(args.osm ?? '.')
 const TAG = String(args.tag ?? 'shot')
 const DETAIL = String(args.detail ?? 'detailed')
 const { boxes, sites } = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'city-sites.json'), 'utf8'))
+// --places: more sites of the same shape, for a place that does not belong in the repository.
+if (args.places) { const more = JSON.parse(readFileSync(String(args.places), 'utf8')); Object.assign(boxes, more.boxes); Object.assign(sites, more.sites) }
 const wanted = args.sites ? String(args.sites).split(',') : Object.keys(sites)
 const views = args.views ? String(args.views).split(',') : ['bird', 'mid', 'street']
 // --size 1600x900: the picture; --labels off: no names on it (pages and articles).
@@ -49,6 +51,19 @@ function answerFor(lat, lon) {
   return null
 }
 async function serveSaved(ctx) {
+  // --catastro: Spain's cadastre from disk; what is not there yet is asked for once, one at a time, and kept.
+  if (args.catastro) {
+    const dir = String(args.catastro); mkdirSync(dir, { recursive: true })
+    let turn = Promise.resolve()
+    await ctx.route(/ovc\.catastro\.meh\.es/, async (route) => {
+      const u = new URL(route.request().url()), f = join(dir, `${u.searchParams.get('typeNames')}_${u.searchParams.get('bbox')}`.replace(/[^\w.,-]/g, '-') + '.xml')
+      if (!existsSync(f)) await (turn = turn.then(async () => {
+        const r = await fetch(u, { signal: AbortSignal.timeout(60_000) }), body = Buffer.from(await r.arrayBuffer())
+        if (r.ok && body.length > 200) writeFileSync(f, body)
+      }).catch(() => {}))
+      await route.fulfill(existsSync(f) ? { status: 200, contentType: 'application/x-unknown', headers: { 'access-control-allow-origin': '*' }, body: readFileSync(f) } : { status: 503, headers: { 'access-control-allow-origin': '*' }, body: '' }).catch(() => {})
+    })
+  }
   await ctx.route(/overpass|api\.openstreetmap\.org\/api\/0\.6\/map/, async (route) => {
     const q = decodeURIComponent(route.request().postData() ?? route.request().url()).replace(/\+/g, ' ')
     const m = q.match(/\((-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)\)/)
