@@ -10,6 +10,8 @@
 //
 // PURE: metres round the building's centre in, triangles out.
 
+import { hallGate } from './hall-gate'
+import { hallLight, hallPlant } from './hall-roof'
 import { hallWalls } from './hall-wall'
 import { mainAxis, type P2, type RGB } from './building-soup'
 import { SkinSoup } from './skin-soup'
@@ -21,8 +23,6 @@ const MULLION: RGB = [0.45, 0.46, 0.47]
 const CANOPY: RGB = [0.10, 0.105, 0.115]
 const SIGN: RGB = [0.66, 0.66, 0.63]
 const DOOR: RGB = [0.02, 0.022, 0.026]
-const PLANT: RGB = [0.35, 0.36, 0.36]
-const PLANT_DARK: RGB = [0.09, 0.095, 0.10]
 
 export interface MallShape {
   ring: ReadonlyArray<P2>
@@ -162,6 +162,8 @@ function entrance(out: SkinSoup, m: MallShape, s: Side): void {
   if (h < 3.4) return
   const at = (t: number, d: number): P2 => ({ x: s.a.x + u.x * (mid + t) + s.n.x * d, y: s.a.y + u.y * (mid + t) + s.n.y * d })
   const z0 = m.groundM(at(0, deep)) + 0.28, top = z0 + h, foot = Math.min(z0, m.groundM(at(-w / 2, deep)), m.groundM(at(w / 2, deep))) - 0.2
+  // A centre the streets were read for has a way in of its own.
+  if (m.street && hallGate(out, { at, u, w, h, z0, foot, seed: m.seed ?? 0, fine: !!m.fine })) return
   const v = (p: P2, z: number): [number, number, number] => [p.x, p.y, z]
   const bays = Math.max(3, Math.round(w / 2.4)), rows = Math.max(2, Math.round(h / 2.6))
   // The glass box, darker below where one looks into the hall.
@@ -195,7 +197,6 @@ function roof(out: SkinSoup, m: MallShape): void {
     const p = at(a + i, b + j)
     return within(p, m.ring) && !m.holes.some((h) => within(p, h))
   })
-  const z = m.deckM, half = 2.6, rise = 1.5
   // The line down the building with the longest run of roof under it.
   let best = { t: 0, from: 0, to: 0 }
   for (let k = 1; k < 8; k++) {
@@ -211,32 +212,8 @@ function roof(out: SkinSoup, m: MallShape): void {
       }
     }
   }
-  const run = Math.min(90, (best.to - best.from) * 0.72), mid = (best.from + best.to) / 2
-  if (run > 14) {
-    const parts = Math.max(3, Math.round(run / 3))
-    for (let i = 0; i < parts; i++) {
-      const a = mid - run / 2 + (run * i) / parts, b = a + run / parts - 0.16
-      for (const k of [1, -1]) {
-        const e0 = at(a, best.t + k * half), e1 = at(b, best.t + k * half), r0 = at(a, best.t), r1 = at(b, best.t)
-        const [p, q, x, y] = k > 0 ? [e1, e0, r0, r1] : [e0, e1, r1, r0]
-        out.quad([p.x, p.y, z + 0.5], [q.x, q.y, z + 0.5], [x.x, x.y, z + 0.5 + rise], [y.x, y.y, z + 0.5 + rise], GLASS, GLASS_HIGH)
-      }
-    }
-    out.box(at(mid, best.t), u, run / 2 + 0.2, half + 0.15, z, z + 0.5, MULLION, PLANT_DARK)
-    for (const e of [-1, 1]) {
-      const c = at(mid + (e * run) / 2, best.t), l = at(mid + (e * run) / 2, best.t - half * e), r = at(mid + (e * run) / 2, best.t + half * e)
-      out.tri([l.x, l.y, z + 0.5], [r.x, r.y, z + 0.5], [c.x, c.y, z + 0.5 + rise], [u.x * e, u.y * e, 0], GLASS_HIGH)
-    }
-  }
-  // Rows of coolers beside it, on the side with more room.
-  const side = best.t - t0 > t1 - best.t ? -1 : 1
-  let made = 0
-  for (let row = 0; row < 2; row++) for (let a = mid - run / 2; a < mid + run / 2 && made < 10; a += 7.5) {
-    const b = best.t + side * (half + 5 + row * 5.5)
-    if ((Math.round(a / 7.5) + row) % 3 === 0 || !on(a, b, 2.6)) continue
-    made++
-    const c = at(a, b)
-    out.box(c, u, 2.3, 1.1, z + 0.25, z + 2.1, PLANT, PLANT_DARK)
-    for (const k of [-1.1, 1.1]) out.box(at(a + k, b), u, 0.7, 0.7, z + 2.1, z + 2.32, PLANT_DARK)
-  }
+  const long = Math.min(90, (best.to - best.from) * 0.72), mid = (best.from + best.to) / 2
+  const plan = { u, at, on, light: { t: best.t, mid, run: long > 14 ? long : 0 }, s: [s0, s1] as const, t: [t0, t1] as const, z: m.deckM, seed: m.seed ?? 0, fine: !!m.fine }
+  hallLight(out, plan)
+  hallPlant(out, plan)
 }

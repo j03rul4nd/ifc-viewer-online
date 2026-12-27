@@ -69,7 +69,7 @@ export function hallWalls(out: SkinSoup, m: MallShape, shops: (s: Side) => boole
 function climbers(out: SkinSoup, at: (t: number, d: number) => P2, u: P2, t: number, half: number, foot: number, top: number, seed: number): void {
   const tall = (top - foot) * 0.88, wires = Math.max(3, Math.round(half / 0.45))
   for (let j = 0; j <= wires; j++) out.box(at(t - half + (2 * half * j) / wires, 0.10), u, 0.008, 0.008, foot, foot + tall, STEEL)
-  for (let j = 0; j < 320; j++) {
+  for (let j = 0; j < 290; j++) {
     const a = dice(seed, 200 + j), b = dice(seed, 1300 + j), h = b * Math.sqrt(b), x = (a * 2 - 1) * half
     // Each plant has its own height: some have reached the top, others have not.
     const plant = (a * 6) % 1, reach = 0.35 + 0.65 * dice(seed, 400 + Math.floor(a * 6))

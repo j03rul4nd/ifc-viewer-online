@@ -60,3 +60,30 @@ describe('a hall of shops', () => {
     for (let i = 0; i < s.pos.length; i += 3) { expect(Math.abs(s.pos[i])).toBeLessThan(33.5); expect(s.pos[i + 2]).toBeLessThan(10.3) }
   })
 })
+
+describe('the roof and the way in of a centre', () => {
+  const ring = [{ x: -50, y: -30 }, { x: 50, y: -30 }, { x: 50, y: 30 }, { x: -50, y: 30 }]
+  const form = (seed: number, fine = true) => mallForm({ seed, ring, holes: [], deckM: 9, topM: 10, roof: true, fine, blocked: () => false, groundM: () => 0, street: () => 0 })
+
+  it('are not the same in every centre, and are the same twice in one', () => {
+    const sizes = [...Array(12).keys()].map((s) => form(s).pos.length)
+    expect(new Set(sizes).size).toBeGreaterThan(8)
+    expect(form(4).pos).toEqual(form(4).pos)
+  })
+  it('stay light enough for a district, and lighter from afar', () => {
+    for (let s = 0; s < 24; s++) {
+      const near = form(s), far = form(s, false)
+      expect(near.pos.length / 9).toBeLessThan(14_000)
+      expect(far.pos.length / 9).toBeLessThan(near.pos.length / 9 * 0.6)
+      expect(near.pos.every(Number.isFinite)).toBe(true)
+      expect(near.fa.length).toBe((near.pos.length / 3) * 4)
+    }
+  })
+  it('stand on the roof: nothing over the edge of it above the wall', () => {
+    for (let s = 0; s < 24; s++) {
+      const { pos } = form(s)
+      // The way in may stand higher than the wall it is in, and sticks out of it.
+      for (let i = 0; i < pos.length; i += 3) if (pos[i + 2] > 10.9 && Math.abs(pos[i + 1]) < 30) expect(Math.abs(pos[i])).toBeLessThan(50)
+    }
+  })
+})
