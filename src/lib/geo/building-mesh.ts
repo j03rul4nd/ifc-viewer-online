@@ -57,7 +57,7 @@ import { atticFloor, setBack, terraceKit } from './roof-terrace'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import type { BuildingHeight } from './buildings'
 import type { HostCut } from './host-building'
-import { onCut, sectionFace } from './host-section'
+import { onCut, sectionFace, porchCeiling, walkRail } from './host-section'
 import type { FeatureStyle } from './osm-features'
 
 /**
@@ -496,6 +496,7 @@ function* buildingsGeometrySteps(
         colors.push(clamp1(s.col[i] * k), clamp1(s.col[i + 1] * k), clamp1(s.col[i + 2] * k))
       }
     }
+    const cutWays = cut?.openings?.map((r) => r.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return local(new THREE.Vector2(n.nx, n.ny)) }))
     /** The same with what each quad is clad in (store-skin-shader). */
     const pushSkins = (s: SkinSoup): void => {
       pushSoup(s)
@@ -605,7 +606,7 @@ function* buildingsGeometrySteps(
       attached = against / Math.max(1, round)
     }
     const mall = b.style?.mall === true && b.height.heightM <= MALL_MAX_M
-    const block = b.style?.store?.kind === 'block' && !!party && !neutral
+    const block = b.style?.store?.kind === 'block' && !!party && !neutral && !sliced
     const alpine = !!b.style?.alpine && !neutral && !b.pavilion
     const stone = neutral || alpine || sliced || cut ? undefined : b.style?.stone
     const own0 = b.pavilion || b.interior || mall || !!stone || alpine || !!b.style?.chinese || !!b.style?.masonry || !!b.style?.lane || !!b.style?.store && b.style.store.kind === 'block' || !!b.style?.stationHall || !!b.style?.decks
@@ -744,7 +745,7 @@ function* buildingsGeometrySteps(
       }
       // What stands over a street has an underside. Lit by the light off the ground,
       // which no lamp stands for: as if it looked up, and dark.
-      if (b.height.minHeightM >= 2.5 && !b.style?.openCanopy && !cut) {
+      if (b.height.minHeightM >= 2.5 && !b.style?.openCanopy && (!cut || cut.piece === 'over' && cut.openings)) {
         const under = tinted(roofBase * 0.5, wallTint)
         for (const [a, bIdx, c] of faces) pushTriangle(positions, normals, colors, capPoints[a], capPoints[c], capPoints[bIdx], baseZ, baseZ, baseZ, 0, 0, 1, under)
         if (kind > 0) padFacade()
@@ -1145,13 +1146,14 @@ function* buildingsGeometrySteps(
     }
 
     const isShared = (p: P2, q: P2): boolean => party!.isParty(bi, new THREE.Vector2(centroid.x + p.x * m2n, centroid.y + p.y * m2n), new THREE.Vector2(centroid.x + q.x * m2n, centroid.y + q.y * m2n))
-    if (b.style?.store && b.style.store.kind !== 'hall' && party && !neutral && roofShape === 'flat' && !b.interior && (block || (typ && awayM < NEAR_SIGNS_M))) {
-      const s = b.style.store, ringM = ring2d.map(local), raised = b.height.minHeightM > 0.5, deckM = b.height.heightM - Math.min(PARAPET_M, (topM - baseM) * 0.08)
+    if (b.style?.store && b.style.store.kind !== 'hall' && party && !neutral && roofShape === 'flat' && !b.interior && !sliced && (block || (typ && awayM < NEAR_SIGNS_M))) {
+      const s = b.style.store, ringM = ring2d.map(local), raised = b.height.minHeightM > 0.5 && !cutWays, deckM = b.height.heightM - Math.min(PARAPET_M, (topM - baseM) * 0.08)
       const street = streetSide(s.faces.map((f) => { const n = latLonToNormalized(f.lat, f.lon); return { ...local(new THREE.Vector2(n.nx, n.ny)), street: f.street } }))
       pushSkins(block ? mallBlock({
         ring: ringM, holes: holes2d.map((h) => h.map(local)), footM: raised ? b.height.minHeightM : -skirtM, deckM, topM: b.height.heightM, raised, seed: s.seed, street, blocked: isShared,
         ...(b.style.wallColor && wallTint ? { tone: wallTint } : {}),
         groundM: (p) => (frame.groundZ(centroid.x + p.x * m2n, centroid.y + p.y * m2n) - groundZ) / m2n, roof: !b.style.roofLots?.length, fine: awayM < NEAR_STORE_M,
+        ...(cutWays ? { cut: (p: P2, q: P2) => onCut(p, q, cutWays), ...(b.height.minHeightM > 0.5 ? { fromM: b.height.minHeightM } : {}) } : {}),
       }) : shopSigns({ ring: ringM, topM: b.height.heightM, deckM, seed: s.seed, street, blocked: isShared, fine: awayM < 240, outM: urban ? standsOut(seed) : 0 }))
     }
     if (stone && party && wallTint && awayM < STONE_M) {
@@ -1192,10 +1194,11 @@ function* buildingsGeometrySteps(
     }
 
     // Where a hall was cut open over a shop, its floors show.
-    if (cut?.openings?.length) {
-      const ways = cut.openings.map((r) => r.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return local(new THREE.Vector2(n.nx, n.ny)) }))
-      for (const r of [ring2d, ...holes2d]) pushSkins(sectionFace(r.map(local), ways, { from: b.height.minHeightM, to: b.height.heightM, footM: cut.footM, headM: cut.headM }))
+    if (cut && cutWays) {
+      for (const r of [ring2d, ...holes2d]) pushSkins(sectionFace(r.map(local), cutWays, { from: b.height.minHeightM, to: b.height.heightM, footM: cut.footM, headM: cut.headM }))
+      if (cut.piece === 'over' && b.height.minHeightM > cut.headM + 2) pushSkins(porchCeiling(ring2d.map(local), cutWays, b.height.minHeightM))
     }
+    if (cut?.rails) pushSkins(walkRail(cut.rails.map((r) => { const [p, q] = r.map((c) => { const n = latLonToNormalized(c.lat, c.lon); return local(new THREE.Vector2(n.nx, n.ny)) }); return [p, q] as const }), b.height.heightM))
     if (b.id) ranges.push({ id: b.id, start: rangeStart, end: positions.length / 3 })
     count++
     if (b.height.estimated) estimatedCount++

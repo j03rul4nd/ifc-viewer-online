@@ -18,6 +18,8 @@ import type { LatLonPoint, OsmFeature } from './osm-features'
 export type Pavilion = 'kiosk' | 'pavilion' | 'shed'
 /** Below this a stall, above it a building one walks into; above the second, a hall with an entrance of its own. */
 const KIOSK_M2 = 45, SHED_M2 = 600
+/** Shops under one roof on this much ground, and no higher than this, are a centre or a market. */
+const CENTRE_M2 = 2500, LOW_M = 21
 
 const areaOf = (ring: ReadonlyArray<LatLonPoint>): number => {
   const o = ring[0], kx = 111_320 * Math.cos((o.lat * Math.PI) / 180), ky = 111_132
@@ -37,6 +39,8 @@ export function markRetailPark(features: ReadonlyArray<OsmFeature>, elements: Re
   const tags = new Map<string, Record<string, string>>()
   for (const raw of elements) { const e = raw as RawElement; if (e?.tags?.['building'] && e.type !== 'node') tags.set(`${e.type === 'relation' ? 'r' : 'w'}${e.id}`, e.tags) }
   for (const f of features) {
+    // A shop building of a quarter of a hectare is a centre whether or not somebody tagged it so.
+    if (f.kind === 'building' && f.ring && f.style.use === 'retail' && !f.isBuildingPart && !f.style.mall && !f.style.decks && !f.style.openCanopy && !f.style.monument && f.height.heightM - f.height.minHeightM < LOW_M && areaOf(f.ring) > CENTRE_M2) f.style.mall = true
     if (f.kind !== 'building' || !f.ring || f.ring.length < 3 || f.height.basis !== 'guess' || (f.height.minHeightM ?? 0) > 0.5) continue
     const s = f.style, t = tags.get(f.id.replace(/~\d+$/, '').replace(/^(r\d+)-\d+$/, '$1'))
     if (!t || s.mall || s.decks || s.openCanopy || s.monument || s.stationHall || f.isBuildingPart || SPOKEN.some((k) => t[k])) continue

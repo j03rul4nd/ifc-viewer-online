@@ -25,7 +25,10 @@ export const WALK_M = 4.5
 const STOREY = [3.2, 6] as const
 /** Beyond this many metres of steps the well would be larger than what it is for. */
 const STEPS_M = 8
-const STEP_M = 2.4
+const STEP_M = 1.8
+/** With more than this over a shop on the street, a well to the sky would split the building: it is opened two floors up. */
+const TALL_M = 12
+const PORCH_M = 7.5
 
 const areaOf = (r: ReadonlyArray<P>): number => {
   let a = 0
@@ -103,6 +106,8 @@ export interface SectionPiece extends Ringed {
   to: number
   /** Outlines of the cut this piece stands round: its walls along them are sections, not fronts. */
   openings: P[][]
+  /** Edges of a walk over a drop, where somebody would put a rail. */
+  rails?: Array<[P, P]>
 }
 
 export interface SectionAsk {
@@ -118,11 +123,17 @@ export interface SectionAsk {
   headM: number
   /** All that is over the shop stays. */
   whole?: boolean
+  /** Opened to the sky however high it is: to look down into the shop. */
+  sky?: boolean
 }
 
 /** Take a well out of a hall, over one shop of it. */
 export function openHall(q: SectionAsk): SectionPiece[] {
-  const storey = Math.min(STOREY[1], Math.max(STOREY[0], q.headM - q.footM)), over = q.topM - q.headM
+  const storey = Math.min(STOREY[1], Math.max(STOREY[0], q.headM - q.footM)), all = q.topM - q.headM
+  // A shop on the street is seen from the street: what stands two floors over it hides nothing.
+  const strip = q.front ? stretch(q.box, q.front, WALK_M) : null, size = Math.abs(areaOf(q.box))
+  const onStreet = strip !== null && inside(q.ring, q.holes, strip).reduce((a, r) => a + netArea(r), 0) - inside(q.ring, q.holes, q.box).reduce((a, r) => a + netArea(r), 0) < (Math.abs(areaOf(strip)) - size) * 0.4
+  const porch = onStreet && all > TALL_M && !q.sky && !q.whole, over = porch ? PORCH_M : all
   // Less than a floor of it is the thickness of the roof.
   const floors = q.whole || over < 1.2 ? 0 : Math.min(6, Math.max(1, Math.ceil(over / storey - 0.35)))
   const step = floors === 0 ? 0 : Math.min(STEP_M, STEPS_M / floors)
@@ -132,13 +143,26 @@ export function openHall(q: SectionAsk): SectionPiece[] {
   const lay = (piece: SectionPiece['piece'], from: number, to: number, list: Ringed[], openings: P[][]): void => { if (to - from > 0.03) for (const r of list) out.push({ piece, from, to, ...r, openings }) }
   lay('rest', q.minM, q.topM, outlineRemainder(q.ring, q.holes, [last]), [last])
   // Under it, or the floor of the walk before it: never the street's own ground.
-  lay('under', q.minM, Math.max(q.footM, q.minM + 0.06), inside(q.ring, q.holes, last), [])
+  const under = inside(q.ring, q.holes, last), n = q.front
+  lay('under', q.minM, Math.max(q.footM, q.minM + 0.06), under, [])
+  if (n && q.footM - q.minM > 1.2 && !onStreet) {
+    // Before the shop window, where the floor ends in the air.
+    const ahead = Math.max(...q.box.map((p) => p.x * n.x + p.y * n.y)) + 0.5
+    for (const p of out) if (p.piece === 'under') p.rails = p.ring.map((a, i): [P, P] => [a, p.ring[(i + 1) % p.ring.length]]).filter(([a, b]) => ((a.x + b.x) * n.x + (a.y + b.y) * n.y) / 2 > ahead && Math.hypot(a.x - b.x, a.y - b.y) > 0.6 && !within({ x: (a.x + b.x) / 2 + n.x * 0.4, y: (a.y + b.y) / 2 + n.y * 0.4 }, q.ring))
+  }
   if (q.whole) lay('over', q.headM, q.topM, inside(q.ring, q.holes, base), [last])
+  if (porch) lay('over', q.headM + over, q.topM, inside(q.ring, q.holes, last), [last])
   for (let k = 1; k <= floors; k++) {
     const to = q.headM + (k - 1) * (over / floors)
     for (const r of inside(q.ring, q.holes, at(k))) lay('beside', q.footM, to, outlineRemainder(r.ring, r.holes, [at(k - 1)]), [at(k - 1), at(k)])
   }
   return out
+}
+
+function within(p: P, ring: ReadonlyArray<P>): boolean {
+  let odd = false
+  ring.forEach((q, i) => { const r = ring[(i + 1) % ring.length]; if ((q.y > p.y) !== (r.y > p.y) && p.x < ((r.x - q.x) * (p.y - q.y)) / (r.y - q.y) + q.x) odd = !odd })
+  return odd
 }
 
 /** A box drawn out towards `n`. */
@@ -180,6 +204,44 @@ export function sectionFace(ring: ReadonlyArray<P>, cuts: ReadonlyArray<Readonly
     for (const h of levels) out.box(on(l / 2, 0.07), u, l / 2, 0.07, h - 0.36, h, FLOOR)
     out.box(on(l / 2, 0.07), u, l / 2, 0.09, Math.max(z.from, z.to - 0.42), z.to + 0.05, COPING)
   })
+  out.pad()
+  return out
+}
+
+const STEEL: RGB = [0.20, 0.205, 0.21], WOOD: RGB = [0.30, 0.19, 0.11], LAMP: RGB = [0.92, 0.88, 0.78]
+
+/** A rail of thin bars along the edge of a walk, `z` its floor. */
+export function walkRail(lines: ReadonlyArray<readonly [P, P]>, z: number): SkinSoup {
+  const out = new SkinSoup()
+  for (const [a, b] of lines) {
+    const l = Math.hypot(b.x - a.x, b.y - a.y), u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }
+    const on = (t: number): P => ({ x: a.x + u.x * t - u.y * 0.12, y: a.y + u.y * t + u.x * 0.12 })
+    out.box(on(l / 2), u, l / 2, 0.035, z + 1.04, z + 1.09, WOOD)
+    out.box(on(l / 2), u, l / 2, 0.02, z + 0.08, z + 0.11, STEEL)
+    const posts = Math.max(1, Math.round(l / 1.6)), bars = Math.max(1, Math.round(l / 0.12))
+    for (let k = 0; k <= posts; k++) out.box(on(Math.min(l - 0.03, Math.max(0.03, (l * k) / posts))), u, 0.025, 0.03, z, z + 1.05, STEEL)
+    for (let k = 1; k < bars; k++) out.box(on((l * k) / bars), u, 0.007, 0.007, z + 0.1, z + 1.05, STEEL)
+  }
+  out.pad()
+  return out
+}
+
+/** The underside of what was left standing over an opening: beams, and lamps between them that light the way in. */
+export function porchCeiling(ring: ReadonlyArray<P>, cuts: ReadonlyArray<ReadonlyArray<P>>, z: number): SkinSoup {
+  const out = new SkinSoup(), box = cuts[cuts.length - 1]
+  if (!box || box.length !== 4) return out
+  const [a, b, , d] = box, w = Math.hypot(b.x - a.x, b.y - a.y), h = Math.hypot(d.x - a.x, d.y - a.y), u = { x: (b.x - a.x) / w, y: (b.y - a.y) / w }, v = { x: (d.x - a.x) / h, y: (d.y - a.y) / h }
+  const nx = Math.max(2, Math.round(w / 3.4)), ny = Math.max(2, Math.round(h / 3.4)), on = (s: number, t: number): P => ({ x: a.x + u.x * s + v.x * t, y: a.y + u.y * s + v.y * t })
+  const has = (p: P): boolean => within(p, ring)
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+    const s = (w * (i + 0.5)) / nx, t = (h * (j + 0.5)) / ny
+    if (!has(on(s, t)) || !has(on(s - 1.2, t)) || !has(on(s + 1.2, t))) continue
+    out.box(on(s, t), u, 1.05, 0.11, z - 0.16, z - 0.06, STEEL)
+    // A lamp shows as a strip along its sides: what lies flat has no light of its own in the walls' material.
+    const lit = { kind: 'band' as const, tone: LAMP, ink: LAMP }
+    out.face(on(s - 1.05, t - 0.115), on(s + 1.05, t - 0.115), z - 0.24, z - 0.1, lit); out.face(on(s + 1.05, t + 0.115), on(s - 1.05, t + 0.115), z - 0.24, z - 0.1, lit)
+    if (i > 0 && has(on(s - w / nx / 2, t - h / ny / 2 + 0.1)) && has(on(s - w / nx / 2, t + h / ny / 2 - 0.1))) out.box(on(s - w / nx / 2, t), v, h / ny / 2, 0.14, z - 0.42, z, FLOOR)
+  }
   out.pad()
   return out
 }

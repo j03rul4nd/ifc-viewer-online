@@ -28,7 +28,7 @@ describe('shops made to the measure of their unit', () => {
     // A front, a floor, light, sprinklers, a way out at the back, rooms with their areas.
     for (const cls of ['IFCCOVERING', 'IFCLIGHTFIXTURE', 'IFCFIRESUPPRESSIONTERMINAL', 'IFCSENSOR', 'IFCDUCTSEGMENT', 'IFCSIGN', 'IFCSPACE', 'IFCDOOR']) expect(count(text, cls), cls).toBeGreaterThan(0)
     expect(text).toMatch(/Back door to the service corridor/)
-    expect(text).toMatch(/Till|till|Checkout|Reception|ounter|Host/)
+    expect(text).toMatch(/Till|till|Checkout|Reception|ounter|Host|desk|help bar/)
     expect(text).toMatch(/invented/)
     const p = props(text, 'IFCVO_ShopUnit')
     expect(p).toMatchObject({ DataStatus: 'DEMO', UnitNumber: unit })

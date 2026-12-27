@@ -38,6 +38,8 @@ export interface HostCut {
   headM: number
   /** Outlines of what was cut out: a wall along one is a section through the building, not a front. */
   openings?: LatLonPoint[][]
+  /** Edges of its top where a walk ends in the air. */
+  rails?: Array<[LatLonPoint, LatLonPoint]>
 }
 
 /** What is asked of a building to open it. */
@@ -164,11 +166,11 @@ export function openHosts<T extends Openable>(
         const back = (r: P[]): LatLonPoint[] => r.map(toLatLon), shop = planBox(plan), topOf = flat.gallery ? topM : headM
         // A guess of a height gives way to a file that says how high its storey is.
         const roofM = height.estimated && !flat.gallery ? Math.max(height.heightM, headM + 0.6) : height.heightM
-        for (const p of openHall({ ring, holes, box: shop, front: flat.gallery ? null : flat.front, minM: height.minHeightM, topM: roofM, footM, headM: topOf, whole: view === 'whole' && !flat.gallery })) {
+        for (const p of openHall({ ring, holes, box: shop, front: flat.gallery ? null : flat.front, minM: height.minHeightM, topM: roofM, footM, headM: topOf, whole: view === 'whole' && !flat.gallery, sky: view === 'inside' })) {
           next.push({
             ...f, ring: back(p.ring), holes: p.holes.map(back), height: { ...height, minHeightM: p.from, heightM: p.to },
             style: p.piece === 'rest' || p.piece === 'over' ? f.style : { ...f.style, roofShape: 'flat' as const, roofTagged: true, roofHeightM: 0 },
-            host: { piece: p.piece, groundM, footM, headM: topOf, openings: [...(f.host?.openings ?? []), ...p.openings.map(back)] },
+            host: { piece: p.piece, groundM, footM, headM: topOf, openings: [...(f.host?.openings ?? []), ...p.openings.map(back)], ...(p.rails?.length ? { rails: p.rails.map(([a, b]): [LatLonPoint, LatLonPoint] => [toLatLon(a), toLatLon(b)]) } : {}) },
           })
         }
         if (!main || h.share > main.share) main = { share: h.share, host: { modelId: flat.modelId, id: f.id, name: f.name, heightM: height.heightM, estimated: height.estimated, basis: height.basis, footM, headM: topOf } }

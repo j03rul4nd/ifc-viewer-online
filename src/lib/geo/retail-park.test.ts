@@ -49,7 +49,7 @@ describe('a hall of shops', () => {
     const s = new SkinSoup(); hallWalls(s, shape(3), () => false, []); s.pad()
     expect(s.fa.length).toBe((s.pos.length / 3) * 4)
     // Doors, grilles and gutters: more than four plain sides, and not a fortune.
-    expect(s.pos.length / 9).toBeGreaterThan(80); expect(s.pos.length / 9).toBeLessThan(3000)
+    expect(s.pos.length / 9).toBeGreaterThan(80); expect(s.pos.length / 9).toBeLessThan(5000)
   })
   it('hangs nothing where a neighbour stands', () => {
     const s = new SkinSoup(); hallWalls(s, { ...shape(3), blocked: () => true }, () => false, [])

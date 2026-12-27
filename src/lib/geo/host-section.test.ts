@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { onCut, openHall, planBox, sectionFace, shopFront, WALK_M, widen, netArea } from './host-section'
+import { onCut, openHall, planBox, sectionFace, shopFront, WALK_M, widen, netArea, porchCeiling, walkRail } from './host-section'
 import { openHosts, type FlatOnMap, type HostView } from './host-building'
 import { createSuppressor } from './context-suppression'
 import { modelKind, type KindNode } from './model-kind'
@@ -113,5 +113,32 @@ describe('what a model of a shop or a gallery is', () => {
     expect(draws(rect(5, 5, 115, 75))).toBe(false)
     // A block of flats is not opened for one: it goes, as ever.
     expect(draws(rect(20, 10, 70, 60), hall(rect(0, 0, 120, 80), 12, false, {}))).toBe(false)
+  })
+})
+
+describe('a shop with a building over it, or over the street', () => {
+  const box = (x0: number, y0: number, x1: number, y1: number) => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }]
+  const hall = { ring: box(0, 0, 80, 60), holes: [], front: { x: 0, y: -1 } }
+
+  it('keeps the upper storeys of a tall centre over a shop on the street, and gives it a porch', () => {
+    const got = openHall({ ...hall, box: box(30, 0, 44, 16), minM: 0, topM: 38, footM: 0, headM: 4.9 })
+    const over = got.filter((p) => p.piece === 'over')
+    expect(over).toHaveLength(1)
+    expect(over[0].to).toBe(38)
+    expect(over[0].from).toBeGreaterThan(4.9 + 5)
+    expect(porchCeiling(over[0].ring, over[0].openings, over[0].from).pos.length).toBeGreaterThan(0)
+  })
+  it('opens it to the sky for a look inside, and when nothing much is over it', () => {
+    expect(openHall({ ...hall, box: box(30, 0, 44, 16), minM: 0, topM: 38, footM: 0, headM: 4.9, sky: true }).some((p) => p.piece === 'over')).toBe(false)
+    expect(openHall({ ...hall, box: box(30, 0, 44, 16), minM: 0, topM: 12, footM: 0, headM: 4.9 }).some((p) => p.piece === 'over')).toBe(false)
+  })
+  it('puts a rail where the walk before an upper shop ends in the air, and nowhere else', () => {
+    const up = openHall({ ...hall, box: box(30, 4.6, 44, 18), minM: 0, topM: 9.5, footM: 4.7, headM: 8.9 })
+    const rails = up.flatMap((p) => p.rails ?? [])
+    expect(rails).toHaveLength(1)
+    expect(Math.max(...rails[0].map((p) => p.y))).toBeLessThan(0.2)
+    expect(walkRail(rails, 4.7).pos.length).toBeGreaterThan(300)
+    // On the ground, and deep in the hall, there is no drop.
+    for (const q of [{ box: box(30, 4.6, 44, 18), footM: 0, headM: 4.9 }, { box: box(30, 30, 44, 44), footM: 4.7, headM: 8.9 }]) expect(openHall({ ...hall, ...q, minM: 0, topM: 9.5 }).flatMap((p) => p.rails ?? [])).toHaveLength(0)
   })
 })

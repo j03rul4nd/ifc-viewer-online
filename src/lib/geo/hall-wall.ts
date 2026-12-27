@@ -65,6 +65,23 @@ export function hallWalls(out: SkinSoup, m: MallShape, shops: (s: Side) => boole
   })
 }
 
+/** What grows on a wall: wires, and tufts of leaves that thin out as they go up and to the sides. */
+function climbers(out: SkinSoup, at: (t: number, d: number) => P2, u: P2, t: number, half: number, foot: number, top: number, seed: number): void {
+  const tall = (top - foot) * 0.88, wires = Math.max(3, Math.round(half / 0.45))
+  for (let j = 0; j <= wires; j++) out.box(at(t - half + (2 * half * j) / wires, 0.10), u, 0.008, 0.008, foot, foot + tall, STEEL)
+  for (let j = 0; j < 320; j++) {
+    const a = dice(seed, 200 + j), b = dice(seed, 1300 + j), h = b * Math.sqrt(b), x = (a * 2 - 1) * half
+    // Each plant has its own height: some have reached the top, others have not.
+    const plant = (a * 6) % 1, reach = 0.35 + 0.65 * dice(seed, 400 + Math.floor(a * 6))
+    if (h > reach * (0.55 + 0.45 * Math.sin(Math.PI * plant))) continue
+    // A tuft: a leaf shape of five corners that hangs, turned a little each way.
+    const r = 0.10 + 0.13 * dice(seed, 500 + j), turn = dice(seed, 600 + j) * 6.28, d = 0.13 + 0.14 * dice(seed, 700 + j) * (1 - 0.5 * h), z = foot + 0.05 + h * tall
+    const leaf = mix(LEAF, [0.19, 0.25, 0.08], dice(seed, 800 + j)), lean = (dice(seed, 900 + j) - 0.5) * 0.16
+    const v = [0, 1, 2, 3, 4].map((q) => { const w = turn + (q * 6.28) / 5, e = r * (q === 0 ? 1.45 : 1), s = Math.cos(w) * e, t0 = Math.sin(w) * e, g = at(t + x + s, d + (s / r) * lean * 0.5 + 0.03 * Math.cos(w * 2)); return [g.x, g.y, z + t0] as const })
+    out.quad(v[0], v[1], v[2], v[3], leaf); out.tri(v[0], v[3], v[4], [out.nor[out.nor.length - 3], out.nor[out.nor.length - 2], out.nor[out.nor.length - 1]], mix(leaf, LEAF, 0.4))
+  }
+}
+
 function back(out: SkinSoup, m: MallShape, at: (t: number, d: number) => P2, u: P2, l: number, foot: number, top: number, seed: number): void {
   const free = (t: number, r: number): boolean => t > r && t < l - r && !(m.doors ?? []).some((d) => Math.hypot(at(t, 0).x - d.x, at(t, 0).y - d.y) < d.r + r)
   const bay = 5.5 + dice(seed, 1) * 3, count = Math.max(1, Math.floor(l / bay)), w = l / count
@@ -87,7 +104,7 @@ function back(out: SkinSoup, m: MallShape, at: (t: number, d: number) => P2, u: 
       out.box(at(t, 0.14), u, hw + 0.08, 0.09, foot + 0.72, foot + 0.88 + h, STEEL); out.wall(at(t - hw, 0.24), at(t + hw, 0.24), foot + 0.8, foot + 0.8 + h, tone, mix(tone, [0.8, 0.8, 0.78], 0.25))
     } else if (r < 0.72) {
       // Climbers on wires.
-      for (let j = 0; j < 9; j++) { const x = t - w * 0.36 + (w * 0.72 * j) / 8, h = (top - foot) * (0.35 + 0.5 * dice(seed, 60 + k * 9 + j)); out.box(at(x, 0.16), u, w * 0.055, 0.07 + 0.05 * dice(seed, 90 + j), foot - 0.35, foot + h, mix(LEAF, [0.16, 0.22, 0.09], dice(seed, 70 + j)), LEAF) }
+      climbers(out, at, u, t, w * 0.36, foot, top, seed * 3 + k)
     }
   }
   if (l > 14 && dice(seed, 3) < 0.4) for (let t = 1; t < l - 1; t += 2.4) if (free(t, 0.5) && free(t + 2.4, 0.5)) { const z = m.groundM(at(t, 1)); out.box(at(t, 0.55), u, 0.04, 0.04, z, z + 0.5, RAIL); out.box(at(t + 1.2, 0.55), u, 1.2, 0.035, z + 0.38, z + 0.5, RAIL) }
