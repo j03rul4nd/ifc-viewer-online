@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { alongTunnel, atMetre, chainage, marks, systemOf, tourCamera, tradeOf } from './tunnel-tour'
+import { alongTunnel, atMetre, chainage, marks, systemOf, tourCamera, tourPaint, tradeOf } from './tunnel-tour'
 
 const line = [{ x: 0, y: 0, z: 0 }, { x: 100, y: 2, z: 0 }, { x: 100, y: 2, z: 100 }]
 
 describe('travelling a tunnel', () => {
   it('knows the system of an element by its class', () => {
     for (const [c, s] of [['IFCLIGHTFIXTURE', 'electrical'], ['IfcCableCarrierSegment', 'electrical'], ['IFCFAN', 'ventilation'], ['IFCPIPESEGMENT', 'water'], ['IFCSIGNAL', 'safety'], ['IFCPAVEMENT', 'road'], ['IFCWALL', 'structure'], ['IFCBUILDINGELEMENTPROXY', 'structure']]) expect(systemOf(c)).toBe(s)
-    for (const c of ['IFCSPACE', 'IFCPIPESEGMENTTYPE', 'IFCALIGNMENTSEGMENT', 'IFCREFERENT']) expect(systemOf(c)).toBeNull()
+    for (const c of ['IFCSPACE', 'IFCPIPESEGMENTTYPE', 'IFCALIGNMENTSEGMENT', 'IFCREFERENT', 'IFCMATERIALLAYER', 'IFCPROPERTYSET']) expect(systemOf(c)).toBeNull()
   })
   it('keeps the file of one trade together, and takes one with everything apart', () => {
     const safety = tradeOf(new Map([['IFCSIGN', 41], ['IFCSIGNAL', 18], ['IFCPIPESEGMENT', 34], ['IFCMEMBER', 7]]), 'tunnel-safety.ifc')
@@ -34,6 +34,15 @@ describe('travelling a tunnel', () => {
     expect(alongTunnel(line, { center: { x: 50, z: 50 }, size: { x: 110, z: 110 } })).toBe(true)
     expect(alongTunnel(line, { center: { x: 30, z: 2 }, size: { x: 20, z: 10 } })).toBe(true)
     expect(alongTunnel(line, { center: { x: 20, z: 80 }, size: { x: 30, z: 30 } })).toBe(false)
+  })
+  it('paints one system strongly and leaves something to see it against', () => {
+    expect(tourPaint('ventilation', 'open', null)).toBeNull()
+    expect(tourPaint('structure', 'open', null)!.opacity).toBeLessThan(0.2)
+    expect(tourPaint('ventilation', 'open', 'ventilation')!.opacity).toBe(1)
+    expect(tourPaint('road', 'open', 'ventilation')!.opacity).toBe(1)
+    // Inside, a wall that is see-through leaves one in the sky.
+    expect(tourPaint('structure', 'inside', 'electrical')).toBeNull()
+    expect(tourPaint('water', 'inside', 'electrical')!.opacity).toBeLessThan(0.2)
   })
   it('looks ahead from the right-hand lane, also at the end', () => {
     const c = tourCamera(line, 20, 'inside')

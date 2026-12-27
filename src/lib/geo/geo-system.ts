@@ -609,6 +609,8 @@ export interface GeoSystemAPI {
    */
   setSubsurfaceMarkers(on: boolean): void
   setUndergroundCallback(cb: ((counts: UndergroundCounts | null) => void) | null): void
+  /** The mapped tunnels at their estimated depth and their traces on the ground: hidden while one looks closely at a tunnel of one's own. */
+  setMappedTunnels(shown: boolean): void
   /**
    * Toggle surrounding OpenStreetMap buildings, extruded onto the ground.
    * Resolves once the fetch settles; failures leave the map usable and are
@@ -1048,6 +1050,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   // OSM tunnels and metro at estimated depth (underground-layer.ts), built for
   // the feature set it was made from and rebuilt when that changes.
   let undergroundLayer: THREE.Object3D | null = null
+  let mappedTunnels = true
   /** The build under way; a newer one, or leaving the view, abandons it. */
   let undergroundRun = 0
   /** What went into it, kept: a station is solved once per set of features. */
@@ -2437,6 +2440,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
     setUndergroundCallback(cb) {
       undergroundCb = cb
+    },
+
+    setMappedTunnels(shown) {
+      mappedTunnels = shown
+      if (undergroundLayer) undergroundLayer.visible = shown
+      for (const o of markerObjs) o.visible = shown
     },
 
     assessSubsurface() {
@@ -5594,6 +5603,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (floors) undergroundLayer.add(floors)
     // In an open pit a sign stands where it is; through a see-through ground it shows over all.
     if (subsurfaceMode === 'cut') undergroundLayer.traverse((o) => { if ((o as THREE.Sprite).isSprite) (o as THREE.Sprite).material.depthTest = true })
+    undergroundLayer.visible = mappedTunnels
     geoRoot.add(undergroundLayer)
     undergroundCb?.(built ? { ...built.counts, levels: levelKeys(built.stations) } : null)
   }
@@ -5629,7 +5639,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         { x: b.center.x - b.size.x / 2, z: b.center.z + b.size.z / 2 },
       ]]
       const outline = buildSurfaceOutline(rings, (x, z) => api.groundHeightAt(x, z), geoRoot.position.y)
-      if (outline) { ctx.scene.add(outline); markerObjs.push(outline) }
+      if (outline) { ctx.scene.add(outline); markerObjs.push(outline); outline.visible = mappedTunnels }
     }
     // Below ground, or with a buried model, what runs beside it is the point.
     if (subsurfaceMode === 'surface' && !burial?.buried && !tracesAsked) return
@@ -5645,7 +5655,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           }
         : undefined
       const traces = buildUndergroundTraces(osmFeatures, { frame, skip })
-      if (traces) { geoRoot.add(traces); markerObjs.push(traces) }
+      if (traces) { geoRoot.add(traces); markerObjs.push(traces); traces.visible = mappedTunnels }
     }
   }
 

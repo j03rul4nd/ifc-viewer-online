@@ -9,7 +9,7 @@ import type { ViewerAPI } from '../../lib/viewer'
 import { useGeoStore } from '../../stores/geoStore'
 import { useSceneStore } from '../../stores/sceneStore'
 import { axisLength, type TunnelAxis } from '../../lib/geo/tunnel-axis'
-import { TUNNEL_SYSTEMS, alongTunnel, chainage, marks, systemOf, tourCamera, tradeOf, type TourView, type TunnelSystem } from '../../lib/geo/tunnel-tour'
+import { SYSTEM_COLOUR, TUNNEL_SYSTEMS, alongTunnel, chainage, marks, systemOf, tourCamera, tourPaint, tradeOf, type TourView, type TunnelSystem } from '../../lib/geo/tunnel-tour'
 import type { SubsurfaceMode } from '../../lib/geo/subsurface'
 import { useGeoCtl } from './useGeoController'
 import { IconClose } from './icons'
@@ -20,7 +20,7 @@ const AXIS_EVERY_MS = 1500
 
 const box = 'pointer-events-auto rounded-[12px] border border-[var(--border-strong)] bg-[color-mix(in_srgb,var(--bg-surface)_95%,transparent)] text-[var(--text)] shadow-xl'
 const press = 'transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
-const pill = (on: boolean): string => `${press} h-8 max-md:h-11 px-3 rounded-[8px] text-[12.5px] font-medium whitespace-nowrap ${on ? 'bg-[var(--accent)] text-[var(--accent-contrast)]' : 'text-[var(--text)] hover:bg-[var(--surface-hover)]'}`
+const pill = (on: boolean): string => `${press} h-8 max-md:h-11 px-2.5 rounded-[8px] text-[12.5px] font-medium whitespace-nowrap ${on ? 'bg-[var(--accent)] text-[var(--accent-contrast)]' : 'text-[var(--text)] hover:bg-[var(--surface-hover)]'}`
 
 /** The tunnels of the open models. They change when a file is opened, hidden or moved, and the map says so late. */
 function useAxes(): TunnelAxis[] {
@@ -81,19 +81,20 @@ function Tour({ axis, axes, onWhich, onClose, viewerApiRef, place }: { axis: Tun
   }, [viewerApiRef])
 
   // What was on screen before comes back when the travel ends.
-  const { setSubsurfaceMode } = ctl
+  const { setSubsurfaceMode, getGeo } = ctl
   useEffect(() => {
     const api = viewerApiRef.current, was = api?.getCameraViewpoint() ?? null, ground: SubsurfaceMode = useGeoStore.getState().subsurfaceMode
+    void getGeo()?.then((geo) => geo.setMappedTunnels(false))
     return () => {
+      void getGeo()?.then((geo) => geo.setMappedTunnels(true))
       void api?.setFocus(null)
       setSubsurfaceMode(ground)
       if (was) api?.setCameraLookAt(was.position, was.target, true)
     }
-  }, [viewerApiRef, setSubsurfaceMode])
+  }, [viewerApiRef, setSubsurfaceMode, getGeo])
 
-  // From outside, or with one system alone, the mountain is in the way.
-  const through = view === 'open' || only !== null
-  useEffect(() => { setSubsurfaceMode(through ? 'xray' : 'surface') }, [through, setSubsurfaceMode])
+  // From outside the mountain is in the way.
+  useEffect(() => { setSubsurfaceMode(view === 'open' ? 'xray' : 'surface') }, [view, setSubsurfaceMode])
   useEffect(() => { go(live.current.at, true) }, [view, axis, go])
 
   const nameOf = useMemo(() => new Map(models.map((m) => [m.id, m.name])), [models])
@@ -113,13 +114,9 @@ function Tour({ axis, axes, onWhich, onClose, viewerApiRef, place }: { axis: Tun
     return { counts: n, trades }
   }, [mine, nameOf, viewerApiRef])
 
-  // Seen from outside with nothing chosen, the lining gives way to what it holds.
   useEffect(() => {
-    const api = viewerApiRef.current
-    if (!api) return
-    if (only) void api.setFocus((id, c) => mine.has(id) && systemOf(c, trades.get(id)) === only)
-    else if (view === 'open' && counts.size > 1) void api.setFocus((id, c) => !mine.has(id) || systemOf(c, trades.get(id)) !== 'structure')
-    else void api.setFocus(null)
+    const plain = only === null && (view === 'inside' || counts.size < 2)
+    void viewerApiRef.current?.setFocus(plain ? null : (id, c) => (mine.has(id) ? tourPaint(systemOf(c, trades.get(id)), view, only) : null))
   }, [only, view, mine, trades, counts, viewerApiRef])
 
   useEffect(() => {
@@ -141,7 +138,7 @@ function Tour({ axis, axes, onWhich, onClose, viewerApiRef, place }: { axis: Tun
   const ticks = useMemo(() => marks(total, axis.startPkM), [total, axis])
   const systems = TUNNEL_SYSTEMS.filter((s) => counts.has(s))
   return (
-    <section aria-label={t('tunnel.title')} data-testid="tunnel-tour" className={`${box} ${place} w-[min(640px,calc(100%-112px))] max-md:w-[calc(100%-16px)] px-3 py-2.5`}>
+    <section aria-label={t('tunnel.title')} data-testid="tunnel-tour" className={`${box} ${place} w-[min(720px,calc(100%-112px))] max-md:w-[calc(100%-16px)] px-3 py-2.5`}>
       <div className="flex items-center gap-2">
         <button
           type="button" aria-label={t(plays ? 'tunnel.stop' : 'tunnel.play')} title={t(plays ? 'tunnel.stop' : 'tunnel.play')}
@@ -171,7 +168,7 @@ function Tour({ axis, axes, onWhich, onClose, viewerApiRef, place }: { axis: Tun
       {systems.length > 1 && (
         <div role="group" aria-label={t('tunnel.systems')} className="mt-2 flex gap-1 overflow-x-auto">
           <button type="button" aria-pressed={only === null} onClick={() => setOnly(null)} className={pill(only === null)}>{t('tunnel.all')}</button>
-          {systems.map((s) => <button key={s} type="button" aria-pressed={only === s} onClick={() => setOnly(only === s ? null : s)} className={pill(only === s)}>{t(`tunnel.${s}`)} <span className="tabular-nums opacity-70">{counts.get(s)}</span></button>)}
+          {systems.map((s) => <button key={s} type="button" aria-pressed={only === s} onClick={() => setOnly(only === s ? null : s)} className={`${pill(only === s)} flex items-center gap-1.5`}><span aria-hidden className="w-2 h-2 rounded-full ring-1 ring-[var(--bg-surface)]" style={{ background: SYSTEM_COLOUR[s] }} />{t(`tunnel.${s}`)}<span className="tabular-nums opacity-70">{counts.get(s)}</span></button>)}
         </div>
       )}
       {!said && <p className="mt-1.5 text-[11px] leading-snug text-[var(--text-dim)]">{t('tunnel.noPk')}</p>}

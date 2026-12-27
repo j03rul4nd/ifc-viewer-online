@@ -53,9 +53,9 @@ export function tradeOf(classes: ReadonlyMap<string, number>, fileName: string):
 
 /** The system of a tunnel an element belongs to; `trade` is that of its file, if it is one trade's. */
 export function systemOf(ifcClass: string, trade: TunnelSystem | null = null): TunnelSystem | null {
-  if (NO_PIECE.test(ifcClass.toUpperCase())) return null
-  const own = byClass(ifcClass)
-  return trade && (trade !== 'structure' || own === null) ? trade : own ?? 'structure'
+  // Materials, properties and the like are also classes of a file: only what can stand in a tunnel counts.
+  const own = byClass(ifcClass) ?? (/^IFC(BUILDINGELEMENTPROXY|BUILTELEMENT|CIVILELEMENT|ELEMENT|PROXY|DISCRETEACCESSORY|FASTENER|MECHANICALFASTENER|FURNITURE|FLOW\w+|DISTRIBUTION(CONTROL|FLOW)?ELEMENT)$/.test(ifcClass.toUpperCase()) ? 'structure' : null)
+  return own && trade && (trade !== 'structure' || byClass(ifcClass) === null) ? trade : own
 }
 
 export interface Station { p: AxisPoint; /** The way one travels, level unit vector. */ dir: { x: number; z: number } }
@@ -118,4 +118,22 @@ export function alongTunnel(points: ReadonlyArray<AxisPoint>, box: { center: { x
   if (offAxis(points, c.x, c.z) < 25) return true
   const inside = points.filter((p) => Math.abs(p.x - c.x) <= s.x / 2 + 5 && Math.abs(p.z - c.z) <= s.z / 2 + 5)
   return inside.length > points.length * 0.3
+}
+
+/** One strong colour for each system, told apart also by lightness. */
+export const SYSTEM_COLOUR: Record<TunnelSystem, string> = { // theme-allow-color: 3D materials, the same in both themes
+  structure: '#8d97a3', road: '#4b5563', electrical: '#e08600', ventilation: '#0a6fd1', safety: '#d1242f', water: '#0b8f8a',
+}
+const PALE = '#c3cad2', FAINT = '#8f98a3' // theme-allow-color: 3D materials
+
+/**
+ * How a piece is painted. From inside, the walls and the road keep their own look and the other
+ * systems step back; from outside the lining is a veil, and the road stays as what the rest hangs over.
+ * null: its own colours.
+ */
+export function tourPaint(system: TunnelSystem | null, view: TourView, only: TunnelSystem | null): { color: string; opacity: number } | null {
+  if (only === null) return view === 'open' && system === 'structure' ? { color: FAINT, opacity: 0.1 } : null
+  if (system === only) return only === 'structure' || only === 'road' ? null : { color: SYSTEM_COLOUR[only], opacity: 1 }
+  if (view === 'inside') return system === 'structure' || system === 'road' ? null : { color: FAINT, opacity: 0.12 }
+  return system === 'road' ? { color: PALE, opacity: 1 } : { color: FAINT, opacity: system === 'structure' ? 0.1 : 0.06 }
 }
