@@ -4,6 +4,7 @@ import { readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { modelKind } from '../../src/lib/geo/model-kind'
+import { parseSceneDoc } from '../../src/lib/scene-doc/scene-doc'
 
 const at = (p: string): string => path.join(process.cwd(), 'public', p)
 const read = (n: string): string => readFileSync(at(`models/housing/${n}.ifc`), 'utf8')
@@ -70,5 +71,20 @@ describe('the garden four blocks share', () => {
   it('stands in the same frame as the block beside it', () => {
     const conv = (s: string): string => s.match(/=IFCMAPCONVERSION\([^,]*,[^,]*,(.*)\)/)![1]
     expect(conv(ifc)).toBe(conv(files['community-block-las-tablas']))
+  })
+})
+
+describe.each([
+  ['madrid-community-garden', ['community-block-las-tablas.ifc', 'community-garden-las-tablas.ifc']],
+  ['barcelona-eixample-house', ['eixample-house-party-walls.ifc']],
+  ['tokyo-gallery-block', ['gallery-block-tokyo.ifc']],
+])('the scene %s', (name, models) => {
+  const text = readFileSync(at(`scenes/${name}.scene.json`), 'utf8'), raw = JSON.parse(text), scene = parseSceneDoc(text)
+  it('opens our files in their own colours and says that they are invented', () => {
+    expect(scene).toMatchObject({ ok: true, warnings: [] })
+    expect(raw.models.map((m: { url: string }) => m.url)).toEqual(models.map((m) => `/models/housing/${m}`))
+    expect(raw.view.finish).toBe('file')
+    expect(JSON.stringify(raw.meta)).toMatch(/invented/)
+    expect(raw.meta.license).toContain('OpenStreetMap')
   })
 })

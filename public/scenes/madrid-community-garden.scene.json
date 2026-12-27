@@ -1,0 +1,56 @@
+{
+  "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+  "format": "ifc-viewer-scene",
+  "v": 1,
+  "meta": {
+    "title": "Madrid · Las Tablas — a block of flats and the garden it shares (demo)",
+    "description": "Two demo IFC 4.3 models on one plot: a block of flats with an inside corridor, two stairs with lifts, lobby, basement car park and roof, and the shared garden with pool, paddle courts, playground, pergola, gatehouse and fence. Both are invented; the outline of the block, the pool and the two courts are where OpenStreetMap has them.",
+    "license": "CC BY 4.0 (this scene document). Plot outlines © OpenStreetMap contributors (ODbL).",
+    "tags": [
+      "madrid",
+      "housing",
+      "garden",
+      "pool",
+      "IFC 4.3",
+      "demo"
+    ],
+    "place": {
+      "name": "Las Tablas, Madrid",
+      "lat": 40.50708,
+      "lon": -3.66642
+    },
+    "createdAt": "2026-12-27T00:00:00Z",
+    "notes": [
+      "The building is invented. It stands on the outline of a real block, taken from OpenStreetMap, and does not show that block.",
+      "Stairs, doors, corridors, pool depths and fences have usual sizes for Spain. They are not a check against the building code.",
+      "The levels of the garden follow the ground of the map, which is a public height model and not a survey."
+    ]
+  },
+  "models": [
+    {
+      "url": "/models/housing/community-block-las-tablas.ifc",
+      "name": "community-block-las-tablas.ifc"
+    },
+    {
+      "url": "/models/housing/community-garden-las-tablas.ifc",
+      "name": "community-garden-las-tablas.ifc"
+    }
+  ],
+  "view": {
+    "map": "terrain,buildings",
+    "finish": "file",
+    "solar": "2026-06-13T10:30",
+    "camera": {
+      "position": [
+        70,
+        20,
+        -101
+      ],
+      "target": [
+        33,
+        0,
+        -41
+      ]
+    }
+  }
+}
