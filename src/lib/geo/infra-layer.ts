@@ -22,6 +22,7 @@ import { heldWalls } from './wall-mesh'
 import { groundFrameFor } from './osm-scene'
 import { latLonToNormalized, metresToNormalized } from './geo-math'
 import { rideSteps } from './ride-layer'
+import { tollPlazaSteps } from './toll-plaza-mesh'
 import type { Steps } from './steps'
 
 /** The ground as the works of the district leave it, normalized plane and metres; null where there are none. */
@@ -68,6 +69,7 @@ export function* infraLayerSteps(features: ReadonlyArray<OsmFeature>, opts: Laye
     out.push(yield* bundSteps(features, opts))
     out.push(yield* windTurbineSteps(features, opts))
     out.push(yield* solarFieldSteps(features, opts))
+    out.push(yield* tollPlazaSteps(features, opts))
     // On the flat map there is no fall for a dam to stand in.
     if (opts.sampleSurveyM) {
       const o = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0), k = groundFrameFor(opts).mToN

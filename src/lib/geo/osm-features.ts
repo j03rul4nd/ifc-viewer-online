@@ -103,6 +103,7 @@ import { isDryBasin, waterBodyOf, type WaterBody } from './water-kind'
 import { clearOfDams, endCoursesAtDams } from './dam-course'
 import { rideHouses, rideParts } from './ride-tags'
 import { infraFeature, infraNodeParts, poolParts, infraWayParts } from './infra-features'
+import { tollParts, tollPlazas } from './toll-plaza'
 
 export type FeatureKind =
   | 'building' | 'water' | 'green' | 'sand' | 'rock' | 'tree' | 'bridge' | 'road' | 'rail'
@@ -2673,6 +2674,9 @@ export function parseOsmFeatures(
   seatRamps(standing)
   standSigns(standing)
   standing.push(...loadingDocks(standing, elements))
+  const tolls = tollPlazas(standing, elements, resolveFeatureStyle('road', { highway: 'service', area: 'yes', surface: 'asphalt' }))
+  stampDerived(tolls, 0, () => table.indexOf(osmSource(base, retrievedAt)), 'procedural')
+  standing.push(...tolls)
   const yards = markYards(standing, elements, {
     path: resolveFeatureStyle('road', { highway: 'footway', surface: 'paving_stones', width: '1.6' }), hedge: resolveFeatureStyle('barrier', { barrier: 'hedge' }),
     tree: resolveFeatureStyle('tree', { natural: 'tree', leaf_type: 'broadleaved' }), play: (kind) => resolveFeatureStyle('furniture', { playground: kind }),
@@ -3158,6 +3162,8 @@ export function buildFeaturesQuery(
     // Tracks, slides and wheels of a park (ride-tags): 128 in the largest measured.
     [rideParts(b), Math.round(maxElements * 0.03)],
     [infraNodeParts(b), Math.round(maxElements * 0.08)],
+    // Booths and gantries of tolls: 12 nodes in the most crowded box measured (toll-plaza).
+    [tollParts(b), Math.round(maxElements * 0.01)],
   ]
 
   // Pistes and lifts of a ski area, from a whole valley side (ski-context). In a

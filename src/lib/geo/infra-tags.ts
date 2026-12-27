@@ -13,10 +13,11 @@
 import { parseLengthM } from './buildings'
 import { poolTagsOf, type PoolTags } from './pool-plan'
 import { rideHeightM, rideTagsOf, type RideTags } from './ride-tags'
+import type { TollPlan } from './toll-plaza'
 
 export type InfraKind =
   | 'support' | 'line' | 'portal' | 'substation' | 'transformer' | 'turbine' | 'solar'
-  | 'dam' | 'mast' | 'water_tower' | 'chimney' | 'tank' | 'silo' | 'pipeline' | 'bund' | 'pool' | 'ride'
+  | 'dam' | 'mast' | 'water_tower' | 'chimney' | 'tank' | 'silo' | 'pipeline' | 'bund' | 'pool' | 'ride' | 'toll'
 
 /** How the arms carry the conductors. */
 export type TowerDesign = 'barrel' | 'danube' | 'one-level' | 'triangle' | 'delta' | 'h-frame' | 'pole'
@@ -50,6 +51,8 @@ export interface Infra {
   pool?: PoolTags
   /** Rides of a park: a track, a slide, a wheel (ride-tags). */
   ride?: RideTags
+  /** A toll on the road: what stands on it (toll-plaza). */
+  toll?: TollPlan
   /** Masts: a guyed lattice, a lattice tower, or a tube. */
   mast?: 'lattice' | 'guyed' | 'tube'
   /** Substations: the map has its own fence or wall on the same line. */
