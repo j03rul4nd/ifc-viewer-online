@@ -134,7 +134,7 @@ import { parkingLotSteps } from './parking-lots'
 import { courtLines } from './court-lines'
 import { conformSteps, drawnGroundM } from './ground-conform'
 import { drapeSteps } from './ground-drape'
-import type { PatchSamples } from './ground-samples'
+import { samplePatchM, type PatchSamples } from './ground-samples'
 import { buildHydroNetwork, solveWaterLevels, nodeKey, type HydroStructure, type LL } from './hydro-network'
 import { levelAlongFn } from './level-along'
 import {
@@ -1057,7 +1057,9 @@ function* buildDetailedSurface(
 
   /** Ground height in metres at a point given in layer-local metres. */
   const groundAt = (mx: number, my: number): number =>
-    frame.groundM(originX + mx * mToN, originY + my * mToN)
+    // What lies on the drawn ground takes its slope from it: the exact levels of
+    // the streets and pools beside it are a hundred times the work.
+    grid ? samplePatchM(grid, originX + mx * mToN, originY + my * mToN) : frame.groundM(originX + mx * mToN, originY + my * mToN)
 
   // PASS 1 — triangulate EVERY feature before a single vertex of budget is spent.
   //

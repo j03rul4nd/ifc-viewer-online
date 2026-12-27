@@ -43,7 +43,9 @@ export interface HostCut {
 }
 
 /** What is asked of a building to open it. */
-export type Openable = Pick<OsmFeature, 'id' | 'height' | 'style'> & { name?: string; ring: LatLonPoint[]; holes?: LatLonPoint[][]; host?: HostCut }
+export type Openable = Pick<OsmFeature, 'id' | 'height' | 'style'> & { name?: string; ring: LatLonPoint[]; holes?: LatLonPoint[][]; host?: HostCut
+  /** Plots cut out of it, for a house that a model shows (model-in-block): party walls stand along them. */
+  plots?: LatLonPoint[][] }
 
 /** One flat as the map sees it. */
 export interface FlatOnMap {
