@@ -441,7 +441,7 @@ export function renderPricingPage(lang: PricingLang): string {
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'WebPage', '@id': url, url, name: c.meta.title, description: c.meta.description, isPartOf: { '@id': `${SITE}/` }, inLanguage: lang },
-      { '@type': 'Product', name: 'IFC Viewer Online', url, brand: { '@type': 'Brand', name: 'IFC Viewer Online' }, offers: offers(lang) },
+      { '@type': 'Product', name: 'IFC Viewer Online', url, description: c.meta.description, image: `${SITE}/og-image${lang === 'en' ? '' : `-${lang}`}.png`, brand: { '@type': 'Brand', name: 'IFC Viewer Online' }, offers: offers(lang) },
       { '@type': 'FAQPage', mainEntity: faqItems(lang).map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ],
   }
