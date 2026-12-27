@@ -55,6 +55,8 @@ const CROWDED = 0.3
 /** Less than this is no cutting, metres. */
 const WORTH_M = 1.5
 const STEP_M = 5
+/** Tracks this near each other share one floor: there is no room for a bank between them, metres. */
+const SIDE_M = 9
 /** Looked at so far inside a mouth for the street it goes under; a hill higher than this is a hill. */
 const INSIDE_M = 25, HILL_WITHIN_M = 150, HILL_RISE_M = 18, HILL_BORE_M = 120
 
@@ -251,6 +253,35 @@ export function railCuttings(ways: ReadonlyArray<CutWay>, groundM: (x: number, y
       bed[r][i] = Math.min(bed[r][i], level)
       return true
     })
+  }
+
+  // ── Side by side ───────────────────────────────────────────────────────────
+  // The tracks of a yard lie on one floor. Each dug by itself, one went down and the next did not,
+  // and the bank between them came up through the ballast of both.
+  const spots = new Map<string, Array<{ r: number; i: number }>>(), todo: Array<{ r: number; i: number }> = []
+  const spot = (x: number, y: number): string => `${Math.floor(x / SIDE_M)}:${Math.floor(y / SIDE_M)}`
+  const level = line.map((l) => l.map((p) => groundM(p.x, p.y)))
+  line.forEach((l, r) => l.forEach((p, i) => {
+    const k = spot(p.x, p.y), at = spots.get(k)
+    if (at) at.push({ r, i }); else spots.set(k, [{ r, i }])
+    if (bed[r][i] < level[r][i]) todo.push({ r, i })
+  }))
+  const lower = (r: number, i: number, z: number): void => {
+    if (crossing[r][i] || z > bed[r][i] - 0.02 || z > level[r][i] - 0.05) return
+    bed[r][i] = z
+    todo.push({ r, i })
+  }
+  // Levels only go down, by two centimetres or more, so this ends.
+  for (let n = 0; n < todo.length; n++) {
+    const { r, i } = todo[n], l = line[r], p = l[i], z = bed[r][i], a = l[Math.max(0, i - 1)], b = l[Math.min(l.length - 1, i + 1)], len = hyp(b.x - a.x, b.y - a.y) || 1
+    for (const j of [i - 1, i + 1]) if (l[j]) lower(r, j, z + STEEPEST * Math.abs(l[j].s - p.s))
+    if (i === 0 || i === l.length - 1) for (const e of ends.get(key(p)) ?? []) lower(e.r, e.i, z)
+    const cx = Math.floor(p.x / SIDE_M), cy = Math.floor(p.y / SIDE_M)
+    for (let x = cx - 1; x <= cx + 1; x++) for (let y = cy - 1; y <= cy + 1; y++) for (const q of spots.get(`${x}:${y}`) ?? []) {
+      if (q.r === r) continue
+      const o = line[q.r][q.i], dx = o.x - p.x, dy = o.y - p.y
+      if (dx * dx + dy * dy < SIDE_M * SIDE_M) lower(q.r, q.i, z + STEEPEST * Math.abs(dx * (b.x - a.x) + dy * (b.y - a.y)) / len)
+    }
   }
 
   const lines: Array<{ path: Array<P & { z: number }>; halfM: number; bored: boolean; shut: [boolean, boolean] }> = []

@@ -29,6 +29,18 @@ describe('a railway under street bridges', () => {
     expect(cut.at(-385, 0, 100)).toBeGreaterThan(99.8)
   })
 
+  it('takes the tracks of a yard down together, whichever of them the bridge is known by', () => {
+    const shift = (w: CutWay, y: number, x0 = -400, x1 = 400): CutWay => ({ ...w, points: [{ x: x0, y }, { x: x1, y }] })
+    // The bridge is over the first; the others run beside it, one of them in two pieces.
+    const yard = [rail(-400, 400), shift(rail(0, 0), 4.5), shift(rail(0, 0), 9, -400, 60), shift(rail(0, 0), 9, 60, 400)]
+    const cut = railCuttings([...yard, street([[0, -3], [0, 3]], 'bridge'), street([[0, 3], [0, 14]]), street([[0, -3], [0, -14]]), street([[-60, 14], [0, 14], [60, 14]]), street([[-60, -14], [0, -14], [60, -14]])], flat)!
+    for (const x of [40, 90, 200]) {
+      const across = [-1.5, 0, 2.2, 4.5, 6.8, 9, 10.5].map((y) => cut.at(x, y, 100))
+      expect(Math.max(...across) - Math.min(...across), `at ${x} m`).toBeLessThan(0.15)
+      expect(across[0]).toBeLessThan(98)
+    }
+  })
+
   it('leaves the track alone where the street has room for its ramps', () => {
     expect(railCuttings([rail(-400, 400), street([[0, -12], [0, 12]], 'bridge'), street([[0, 12], [0, 300]]), street([[0, -12], [0, -300]])], flat)).toBeNull()
   })

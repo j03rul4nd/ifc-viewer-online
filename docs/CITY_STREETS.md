@@ -81,7 +81,8 @@ Two kinds of ground are not the street but take its level (`GroundPad` in `terra
   climb, and a tunnel under a street has its mouth below it: there the track is down, 7.6 m under
   the street, and comes up at 2 %. Where the elevation does not show it, the ground is dug to it
   with a floor and earth banks. Never where streets or houses leave no room for banks, at level
-  crossings, or into a real hill (`tunnel-ground`). Footbridges, motorways and viaducts in pieces
+  crossings, or into a real hill (`tunnel-ground`).
+  Tracks side by side share one level, as a yard does. Footbridges, motorways and viaducts in pieces
   say nothing about the track under them.
 - **Out of a passage uphill** (`sunk-ways`). The ramp gains on the hill at 6 out of its 9 %, up to
   17 % in all: at the grade of level ground it ran on up the slope between walls. Past the ramp
