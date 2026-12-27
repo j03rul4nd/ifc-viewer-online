@@ -1185,6 +1185,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let fullBuildRunning = false
   /** A late pass that landed while the district was being built: it goes in once that one stands. */
   let heldLate: CatastroUpdate | null = null
+  /** Gardens and pools arrived while the district was being drawn: it is drawn again once it stands. */
+  let plotsOwed = false
   let buildKickScheduled = false
   let buildDebounce: ReturnType<typeof setTimeout> | null = null
   /** Everyone waiting on the next build to land, resolved with its estimate. */
@@ -3383,6 +3385,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     buildGen++
     fullBuildPending = false
     heldLate = null
+    plotsOwed = false
     partialKeys.clear()
     if (buildDebounce !== null) { clearTimeout(buildDebounce); buildDebounce = null }
     const waiters = buildWaiters
@@ -3438,7 +3441,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         // Asked for in the same breath, so nobody waiting for a settled scene sees a gap.
         const late = heldLate
         heldLate = null
-        if (late) patchBuildingsLayer(late)
+        if (plotsOwed && full) {
+          plotsOwed = false
+          if (osmFeatures && geoRoot) { osmFeatures = districtFeatures(); void requestRebuild() }
+        } else if (late) patchBuildingsLayer(late)
       }
     } finally {
       buildRunning = false
@@ -5326,8 +5332,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }
     provenanceSources = osmCache.sources
     if (!changed || !buildingsEnabled || !osmFeatures || !geoRoot) return
+    // With plots in it the district is drawn again, the standing one staying until then. Never
+    // by stopping one half way: answers kept from an earlier visit come all at once, and each
+    // would start it afresh over bare ground.
+    if (plotsOwed) return
+    if (plots && fullBuildRunning && !fullBuildPending && buildDebounce === null) { plotsOwed = true; return }
     osmFeatures = districtFeatures()
-    // With plots in it the district is drawn again, the standing one staying until then.
     if (plots) { void requestRebuild(); return }
     patchBuildingsLayer(update)
   }

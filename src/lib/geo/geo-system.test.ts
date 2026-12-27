@@ -792,6 +792,49 @@ describe('geo-system · OSM feature cache', () => {
     geo.dispose()
   })
 
+  it('houses, gardens and more houses all at once leave the first district to end, and then draw one more', async () => {
+    const f = makeFixture()
+    const house = (id: string, north: number) => ({
+      id, kind: 'building', height: { heightM: 12, minHeightM: 0, estimated: false }, style: { roofShape: 'flat', roofHeightM: 0 },
+      ring: [[0, 0], [1, 0], [1, 1], [0, 1]].map(([a, b]) => ({ lat: 41.3871 + north + a * 1e-4, lon: 2.1734 + b * 1e-4 })),
+    })
+    let late: (() => void) | null = null
+    ;(globalThis as { Worker: unknown }).Worker = class {
+      onmessage: ((e: MessageEvent<unknown>) => void) | null = null
+      onerror = null
+      terminate(): void { /* no-op */ }
+      postMessage(msg: { id: string }): void {
+        const say = (data: object): void => this.onmessage?.({ data: { id: msg.id, truncated: false, sources: [], ...data } } as MessageEvent<unknown>)
+        const part = (upsert: object[], more: boolean): void => say({ type: 'catastro-update', upsert, removed: [], counts: { building: 2 }, overture: 0, catastro: { added: 1, fused: 0 }, more })
+        late = () => {
+          part([house('w2', 0.001)], true)
+          part([{ ...house('g1', 0.005), kind: 'green' }], true)
+          part([house('w3', 0.006)], true)
+          part([{ ...house('g2', 0.007), kind: 'green' }], false)
+        }
+        queueMicrotask(() => say({ type: 'done', features: [house('w1', 0), ...['green', 'rock', 'pier'].map((kind, k) => ({ ...house(`w${k + 5}`, 0.002 + k * 0.001), kind }))], counts: { building: 1 }, catastroPending: true, catastroStatus: 'pending' }))
+      }
+    }
+    const geo = createGeoSystem(f.ctx)
+    const seen: number[] = []
+    geo.setSceneReportCallback((r) => {
+      if (r.phase !== 'building') return
+      seen.push(r.progress)
+      if (r.progress > 0 && late) { const go = late; late = null; go() }
+    })
+    await geo.enable(PLACEMENT, PROVIDER)
+    geo.setContextSuppression({ enabled: false })
+    await geo.setBuildings(true)
+    await geo.settled()
+    // The district ran to its end before anything began again.
+    const again = seen.findIndex((p, i) => i > 0 && p < seen[i - 1])
+    expect(again).toBeGreaterThan(1)
+    expect(seen[again - 1]).toBe(1)
+    expect(seen.filter((p, k) => k > 0 && p < seen[k - 1])).toHaveLength(1)
+    expect((await geo.getOsmContext())?.features.map((x) => x.id)).toEqual(expect.arrayContaining(['w1', 'w2', 'g1', 'w3', 'g2']))
+    geo.dispose()
+  })
+
   // On a busy evening the full answer takes 40 s and more: the scene is drawn
   // from what answers at once, and completed when the rest arrives.
   it('draws the first city at once and completes it with the full answer', async () => {
