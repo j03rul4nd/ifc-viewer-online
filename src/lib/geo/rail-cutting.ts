@@ -180,8 +180,26 @@ export function railCuttings(ways: ReadonlyArray<CutWay>, groundM: (x: number, y
     })
   }
   const mouths: Array<{ r: number; i: number; path: P[] }> = []
+  // The dark under a viaduct is mapped as a tunnel too, one for each deck. What is over it stands
+  // on piers, and the track runs on where it was.
+  const underDecks = (bore: CutWay): boolean => {
+    const x0 = Math.min(...bore.points.map((p) => p.x)), x1 = Math.max(...bore.points.map((p) => p.x)), y0 = Math.min(...bore.points.map((p) => p.y)), y1 = Math.max(...bore.points.map((p) => p.y))
+    let deck = false
+    for (const w of ways) {
+      if (w.kind === 'rail' || w.structure === 'tunnel') continue
+      for (let i = 1; i < w.points.length; i++) {
+        const a = w.points[i - 1], b = w.points[i]
+        if (Math.max(a.x, b.x) < x0 || Math.min(a.x, b.x) > x1 || Math.max(a.y, b.y) < y0 || Math.min(a.y, b.y) > y1) continue
+        if (!bore.points.some((p, k) => k > 0 && crossAt(bore.points[k - 1], p, a, b) !== null)) continue
+        if (w.structure !== 'bridge') return false
+        deck = true
+      }
+    }
+    return deck
+  }
   for (const w of ways) {
     if (w.kind !== 'rail' || w.structure !== 'tunnel' || w.points.length < 2) continue
+    if (along(w.points).at(-1)!.s < HILL_BORE_M && underDecks(w)) continue
     for (const bore of [along(w.points), along([...w.points].reverse())]) {
       const total = bore[bore.length - 1].s
       for (const e of ends.get(key(bore[0])) ?? []) {

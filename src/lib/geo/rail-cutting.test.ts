@@ -72,6 +72,13 @@ describe('a railway under street bridges', () => {
     expect(railCuttings([rail(-400, 400), ...heldBridge(0)], valley)).toBeNull()
   })
 
+  it('stays up under a viaduct, whose shade is mapped as a tunnel', () => {
+    const line = [rail(-400, -12), rail(-12, 12, 'tunnel'), rail(12, 400)]
+    expect(railCuttings([...line, street([[0, -80], [0, 80]], 'bridge')], flat)).toBeNull()
+    // A street on the ground over the same piece says the opposite.
+    expect(railCuttings([...line, street([[0, -80], [0, 80]])], flat)).not.toBeNull()
+  })
+
   it('leads level into a tunnel under a street, and leaves the street over it', () => {
     const cut = railCuttings([rail(-400, 0), rail(0, 170, 'tunnel'), street([[12, -80], [12, 80]])], flat)!
     expect(cut.at(-2, 0, 100)).toBeCloseTo(100 - RAIL_UNDER_M, 1)
