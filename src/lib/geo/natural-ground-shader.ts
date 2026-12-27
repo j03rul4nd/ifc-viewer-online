@@ -219,16 +219,16 @@ vec3 wildGround( vec2 m, float dry, float mpp ) {
 	vec3 straw = mix( vec3( 0.610, 0.492, 0.275 ), vec3( 0.500, 0.422, 0.240 ), clump );
 	vec3 green = mix( vec3( 0.235, 0.290, 0.105 ), vec3( 0.300, 0.330, 0.140 ), field );
 	vec3 earth = mix( vec3( 0.530, 0.375, 0.240 ), vec3( 0.610, 0.480, 0.340 ), clump );
-	float lush = smoothstep( mix( 0.20, 0.50, dry ), mix( 0.62, 0.92, dry ), wet );
+	float lush = smoothstep( mix( 0.20, 0.42, dry ), mix( 0.62, 0.84, dry ), wet );
 	vec3 c = mix( straw, green, lush );
 	// Bare in patches of a few metres, more of them where it is dry.
 	float bare = smoothstep( mix( 0.72, 0.54, dry ), 0.86, wildNoise( q / 11.0 + 8.8 ) * 0.62 + mix( 0.5, clump, far ) * 0.38 );
 	c = mix( c, earth, bare * 0.8 );
 	// Scrub in dark cushions, then the tussocks between them.
 	// Their edge is broken by the tussocks, or they are spots on a hide.
-	float bush = smoothstep( 0.56, 0.70, tuft * 0.46 + clump * 0.34 + field * 0.20 ) * ( 1.0 - bare );
+	float bush = smoothstep( 0.55, 0.70, wildNoise( q / 2.9 + 4.4 ) * 0.42 + tuft * 0.22 + clump * 0.20 + field * 0.16 ) * ( 1.0 - bare );
 	c = mix( c, vec3( 0.170, 0.185, 0.080 ), bush * 0.70 * mid );
-	c *= 1.0 + ( clump - 0.5 ) * 0.20 * far + ( tuft - 0.5 ) * 0.75 * ( 1.0 - 0.4 * bare ) + ( ( blade - 0.5 ) * 1.25 + side * 0.9 ) * ( 1.0 - 0.4 * bare );
+	c *= 1.0 + ( field - 0.5 ) * 0.24 + ( swell - 0.5 ) * 0.16 + ( clump - 0.5 ) * 0.26 * far + ( tuft - 0.5 ) * 0.75 * ( 1.0 - 0.4 * bare ) + ( ( blade - 0.5 ) * 1.25 + side * 0.9 ) * ( 1.0 - 0.4 * bare );
 	return c;
 }
 float natNear( vec3 a, vec3 b, float lo, float hi ) { return 1.0 - smoothstep( lo, hi, distance( a, b ) ); }`)
