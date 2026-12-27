@@ -303,6 +303,22 @@ export interface MaterialState {
   clipIntersection: boolean
 }
 
+/**
+ * The ground, the streets and the water paint their own alpha in their shaders, so
+ * their opacity alone did nothing: a tunnel stayed behind solid snow. The last step
+ * of every built-in material holds them to it, in x-ray only.
+ */
+const SEE_THROUGH = '#ifdef SEE_THROUGH\ndiffuseColor.a = min( diffuseColor.a, opacity );\n#endif\n'
+type Defined = THREE.Material & { defines?: Record<string, unknown> }
+
+function holdOpacity(m: THREE.Material): void {
+  // A hand-written shader has no such step, nor a uniform by that name.
+  if ((m as THREE.ShaderMaterial).isShaderMaterial) return
+  const chunks = THREE.ShaderChunk as Record<string, string>
+  if (!chunks.opaque_fragment.includes('SEE_THROUGH')) chunks.opaque_fragment = SEE_THROUGH + chunks.opaque_fragment
+  ;(m as Defined).defines = { ...(m as Defined).defines, SEE_THROUGH: '' }
+}
+
 export function saveMaterial(m: THREE.Material, mode: SubsurfaceMode): MaterialState {
   return {
     mode,
@@ -319,6 +335,8 @@ export function restoreMaterial(m: THREE.Material, s: MaterialState): void {
     m.transparent = s.transparent
     m.opacity = s.opacity
     m.depthWrite = s.depthWrite
+    const defines = (m as Defined).defines
+    if (defines) delete defines.SEE_THROUGH
   } else if (s.mode === 'cut') {
     m.clippingPlanes = s.clippingPlanes
     m.clipIntersection = s.clipIntersection
@@ -339,6 +357,7 @@ export function applyMode(m: THREE.Material, mode: SubsurfaceMode, planes: THREE
   if (mode === 'xray') {
     m.transparent = true
     m.opacity = m.opacity * XRAY_OPACITY
+    holdOpacity(m)
     m.depthWrite = false
     m.needsUpdate = true
     return true
