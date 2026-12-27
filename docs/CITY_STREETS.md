@@ -71,9 +71,14 @@ Two kinds of ground are not the street but take its level (`GroundPad` in `terra
   climb, and a tunnel under a street has its mouth below it: there the track is down, 7.6 m under
   the street, and comes up at 2 %. Where the elevation does not show it, the ground is dug to it
   with a floor and earth banks. Never where streets or houses leave no room for banks, at level
-  crossings, or into a real hill (`tunnel-ground`).
+  crossings, or into a real hill (`tunnel-ground`). Footbridges, motorways and viaducts in pieces
+  say nothing about the track under them.
 - **Out of a passage uphill** (`sunk-ways`). The ramp gains on the hill at 6 out of its 9 %, up to
-  17 % in all: at the grade of level ground it ran on up the slope between walls.
+  17 % in all: at the grade of level ground it ran on up the slope between walls. Past the ramp
+  the road lies on its hillside, however steep that is (`vertical-network`).
+- **A bridge in line with its street** (`vertical-network`). Where it owes nothing to what is
+  below, the deck goes straight from bank to bank, and the street it comes down to keeps its level
+  (`road-alignment-levels`).
 - **Wings of a tunnel front** (`tunnel-portal`) end where the ground before them is as high as what
   they hold, so none lies across the street beside the cutting.
 - **Dry streams** (`stream-bed`). A small stream with `intermittent=yes` is a bed of gravel that
