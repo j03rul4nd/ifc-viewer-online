@@ -82,6 +82,7 @@ const FR: RealPlacesText = {
           'De l’extérieur, la montagne s’ouvre en coupe, le revêtement devient transparent et vous voyez les équipements à leur place.',
         ],
         after: 'Cela marche aussi avec vos fichiers. Si tout y est en IfcBuildingElementProxy, la visionneuse se fie au nom : un fichier appelé ventilation va à la ventilation.',
+        shot: { alt: 'Un tunnel routier en IFC vu de l’extérieur dans sa montagne en coupe, câbles, chemins de câbles et luminaires en orange, revêtement transparent', caption: 'Le système électrique seul : chemins de câbles, câbles, boîtiers et luminaires, au-dessus de la chaussée d’un autre fichier.' },
       },
       honest: { title: 'Ce n’est pas le vrai tunnel', text: 'Le tracé de la route, ses deux voies et son gabarit viennent d’OpenStreetMap. La tête, les murs, les équipements et le péage sont inventés, avec des dimensions courantes. N’en tirez aucune mesure.' },
       limitsH: 'Ce que l’outil ne fait pas',

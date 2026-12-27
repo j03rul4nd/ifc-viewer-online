@@ -82,6 +82,7 @@ const ES: RealPlacesText = {
           'Desde fuera, la montaña se abre en corte, el revestimiento se vuelve transparente y ves los equipos en su sitio.',
         ],
         after: 'Funciona también con tus archivos. Si todo en ellos es IfcBuildingElementProxy, el visor se guía por el nombre: un archivo llamado ventilación va a ventilación.',
+        shot: { alt: 'Un túnel de carretera en IFC visto desde fuera, con la montaña en corte, los cables, bandejas y lámparas en naranja y el revestimiento transparente', caption: 'Solo el sistema eléctrico: bandejas, cables, cajas y lámparas, sobre la carretera de otro archivo.' },
       },
       honest: { title: 'Este no es el túnel real', text: 'El trazado de la carretera, sus dos carriles y su gálibo vienen de OpenStreetMap. La boca, los muros, los equipos y el peaje son inventados, con medidas habituales. No tomes ni una sola medida de ellos.' },
       limitsH: 'Lo que no hace',

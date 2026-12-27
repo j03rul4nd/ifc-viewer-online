@@ -82,6 +82,7 @@ const CA: RealPlacesText = {
           'Des de fora, la muntanya s’obre en tall, el revestiment es torna transparent i veus els equips al seu lloc.',
         ],
         after: 'També funciona amb els teus fitxers. Si tot hi és IfcBuildingElementProxy, el visor es guia pel nom: un fitxer que es diu ventilació va a ventilació.',
+        shot: { alt: 'Un túnel de carretera en IFC vist des de fora, amb la muntanya en tall, els cables, safates i llums en taronja i el revestiment transparent', caption: 'Només el sistema elèctric: safates, cables, caixes i llums, sobre la carretera d’un altre fitxer.' },
       },
       honest: { title: 'Aquest no és el túnel real', text: 'El traçat de la carretera, els dos carrils i el gàlib venen d’OpenStreetMap. La boca, els murs, els equips i el peatge són inventats, amb mides habituals. No en prenguis ni una sola mida.' },
       limitsH: 'El que no fa',

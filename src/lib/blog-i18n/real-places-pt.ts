@@ -82,6 +82,7 @@ const PT: RealPlacesText = {
           'De fora, a montanha se abre em corte, o revestimento fica transparente e você vê os equipamentos no lugar.',
         ],
         after: 'Também funciona com os seus arquivos. Se tudo neles é IfcBuildingElementProxy, o visualizador se guia pelo nome: um arquivo chamado ventilação vai para ventilação.',
+        shot: { alt: 'Um túnel rodoviário em IFC visto de fora na montanha em corte, com cabos, eletrocalhas e luminárias em laranja e o revestimento transparente', caption: 'Só o sistema elétrico: eletrocalhas, cabos, caixas e luminárias, sobre a pista de outro arquivo.' },
       },
       honest: { title: 'Este não é o túnel real', text: 'O traçado da rodovia, suas duas faixas e o gabarito vêm do OpenStreetMap. O emboque, os muros, os equipamentos e o pedágio são inventados, com medidas usuais. Não tire nenhuma medida deles.' },
       limitsH: 'O que ele não faz',

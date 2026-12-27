@@ -82,6 +82,7 @@ const DE: RealPlacesText = {
           'Von außen ist der Berg aufgeschnitten und die Schale durchsichtig, und Sie sehen die Ausrüstung an ihrem Platz.',
         ],
         after: 'Das geht auch mit Ihren Dateien. Ist darin alles ein IfcBuildingElementProxy, richtet sich der Viewer nach dem Dateinamen: Eine Datei namens Lüftung gehört zur Lüftung.',
+        shot: { alt: 'Ein Straßentunnel in IFC von außen im aufgeschnittenen Berg, Kabel, Trassen und Leuchten in Orange, die Schale durchsichtig', caption: 'Nur die Elektrik: Trassen, Kabel, Dosen und Leuchten, über der Fahrbahn aus einer anderen Datei.' },
       },
       honest: { title: 'Das ist nicht der echte Tunnel', text: 'Der Verlauf der Straße, ihre zwei Fahrstreifen und die lichte Höhe stammen aus OpenStreetMap. Portal, Mauern, Ausstattung und Mautstelle sind erfunden, mit üblichen Maßen. Nehmen Sie kein einziges Maß davon ab.' },
       limitsH: 'Was es nicht leistet',

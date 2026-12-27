@@ -48,7 +48,7 @@ export interface PlaceWords {
   map1: string
   mapList: string[]
   /** The same thing handed over in several files, with a scene of its own. */
-  parts?: { h: string; p: Linked; list: string[]; after: string }
+  parts?: { h: string; p: Linked; list: string[]; after: string; shot: Shot }
   honest: { title: string; text: string }
   limitsH: string
   limits: string[]
@@ -148,6 +148,7 @@ const EN: RealPlacesText = {
           'From outside, the mountain is cut open and the lining turns transparent, so you see the equipment in its place.',
         ],
         after: 'It works with your own files too. If everything in them is an IfcBuildingElementProxy, the viewer goes by the file name: a file called ventilation goes to ventilation.',
+        shot: { alt: 'A road tunnel in IFC seen from outside in its cut-open mountain, with the cables, trays and lamps in orange and the lining transparent', caption: 'Only the electrical system: trays, cables, boxes and lamps, over the road of another file.' },
       },
       honest: { title: 'This is not the real tunnel', text: 'The line of the road, its two lanes and its clearance come from OpenStreetMap. The portal, the walls, the equipment and the toll plaza are invented, with usual sizes. Do not take a single measurement from them.' },
       limitsH: 'What it does not do',
@@ -340,10 +341,10 @@ export function buildRealPlacePosts(t: RealPlacesText): BlogPost[] {
   const scene = (name: string): string => `https://www.ifcvieweronline.eu/?scene=/scenes/${name}.scene.json`
   return t.posts.map((w, i): BlogPost => {
     const slug = REAL_PLACE_SLUGS[i], img = `blog/images/${HERO[i]}`
-    const shot = (n: number): BlogPost['content'][number] => ({
+    const shot = (n: number, s: Shot = w.shots[n]): BlogPost['content'][number] => ({
       type: 'image', src: `${img}-${n + 1}.jpg`, width: 1600, height: 900,
       srcSet: [{ src: `${img}-${n + 1}-800.jpg`, width: 800 }, { src: `${img}-${n + 1}.jpg`, width: 1600 }],
-      sizes: '(max-width: 860px) 100vw, 820px', alt: w.shots[n].alt, caption: w.shots[n].caption, credit: CREDIT,
+      sizes: '(max-width: 860px) 100vw, 820px', alt: s.alt, caption: s.caption, credit: CREDIT,
     })
     return {
       slug, ...(t.lang ? { lang: t.lang, translationKey: slug } : {}),
@@ -380,6 +381,7 @@ export function buildRealPlacePosts(t: RealPlacesText): BlogPost[] {
         ...(w.parts ? [
           { type: 'h2' as const, text: w.parts.h },
           { type: 'p' as const, text: [w.parts.p[0], { text: w.parts.p[1], href: scene(PARTS_SCENE) }, w.parts.p[2]] as RichText },
+          shot(3, w.parts.shot),
           { type: 'ul' as const, items: w.parts.list },
           { type: 'p' as const, text: w.parts.after },
         ] : []),

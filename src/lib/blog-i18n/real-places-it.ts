@@ -82,6 +82,7 @@ const IT: RealPlacesText = {
           'Dall’esterno la montagna si apre in sezione, il rivestimento diventa trasparente e vedi gli impianti al loro posto.',
         ],
         after: 'Funziona anche con i tuoi file. Se dentro è tutto IfcBuildingElementProxy, il visualizzatore guarda il nome: un file chiamato ventilazione va alla ventilazione.',
+        shot: { alt: 'Una galleria stradale in IFC vista dall’esterno nella montagna in sezione, con cavi, passerelle e lampade in arancione e il rivestimento trasparente', caption: 'Solo l’impianto elettrico: passerelle, cavi, scatole e lampade, sopra la strada di un altro file.' },
       },
       honest: { title: 'Questa non è la galleria vera', text: 'Il tracciato della strada, le sue due corsie e la sua altezza libera vengono da OpenStreetMap. L’imbocco, i muri, gli impianti e il casello sono inventati, con misure abituali. Non ricavarne nemmeno una misura.' },
       limitsH: 'Che cosa non fa',
