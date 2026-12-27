@@ -89,10 +89,12 @@ export class Plates {
 function paint(cells: ReadonlyArray<{ cell: Cell; words: PlateWords; chip: boolean }>, height: number): THREE.CanvasTexture | null {
   if (typeof document === 'undefined') return null
   const cv = document.createElement('canvas')
-  cv.width = PX; cv.height = height * SCALE
+  // Read from the pavement a plate fills the view: twice as fine, unless a whole centre of them makes the sheet too large.
+  const fine = height * SCALE * 2 <= PX * 2 ? 2 : 1
+  cv.width = PX * fine; cv.height = height * SCALE * fine
   const g = cv.getContext('2d')
   if (!g) return null
-  g.scale(SCALE, SCALE)
+  g.scale(SCALE * fine, SCALE * fine)
   g.fillStyle = '#0b2a6b'; g.fillRect(0, 0, W, height)
   g.textBaseline = 'middle'
   const font = (px: number): string => `700 ${px}px system-ui, "Noto Sans CJK JP", "Noto Sans Thai", sans-serif`
