@@ -603,8 +603,10 @@ export function regionalGreenTone(
   tone: readonly [number, number, number], cover: GreenCover | undefined, roughness: number, region: VegetationRegion,
 ): readonly [number, number, number] {
   if (region !== 'mediterranean') return tone
-  if (cover === 'forest') return [0.172, 0.146, 0.080]
-  if (cover === 'shrub') return [0.215, 0.186, 0.098]
+  // Holm oak, mastic and heather close most of the ground under southern pines: from the air a
+  // wood is dark olive, not a savanna. The earth shows between them.
+  if (cover === 'forest') return [0.132, 0.121, 0.058]
+  if (cover === 'shrub') return [0.190, 0.172, 0.084]
   // Allotments are as rough as a meadow, and tended: their green is the brighter one.
   if (cover === 'bare' && roughness >= 0.38 && roughness <= 0.56 && tone[0] < 0.14) return [0.300, 0.262, 0.128]
   return tone

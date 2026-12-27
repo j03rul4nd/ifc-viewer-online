@@ -274,8 +274,8 @@ Surface grassSurface(sampler2D grassMap, sampler2D shrubMap, vec2 p, float rough
     slope += detailSlope(b, 1.15) * bushy;
     // Where the ground between is dry earth and needles, the scrub stands on it in dark cushions.
     float arid = bushy * smoothstep(1.02, 1.12, tone.r / max(tone.g, 1e-3));
-    float cushion = smoothstep(0.41, 0.56, fbm(p * 0.31 + 7.0, 3) * 0.75 + meadow * 0.25);
-    albedo = mix(albedo, vec3(0.105, 0.128, 0.052) * (0.8 + 0.5 * wear), arid * cushion * 0.85);
+    float cushion = smoothstep(0.34, 0.52, fbm(p * 0.31 + 7.0, 3) * 0.75 + meadow * 0.25);
+    albedo = mix(albedo, vec3(0.082, 0.112, 0.044) * (0.8 + 0.5 * wear), arid * cushion * 0.88);
     // Shade collects under a shrub canopy the way it never does in turf.
     albedo *= 1.0 - bushy * 0.22 * (1.0 - b.a);
   }
