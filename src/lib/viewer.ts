@@ -2950,12 +2950,15 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     getBounds: () => { const b = combinedModelsBox(); return b.isEmpty() ? null : b },
     getModelRoots: () => [...modelObjects.values()].map((m) => m.object),
     hasGround: () => sceneTuneLocked,   // the map is on
+    ownColours: () => fileColours,
     loadEnvironment: () => loadDefaultHdri(),
     loadTexture: loadTextureDefault,
     async paint() {
       hidePresentationGrid(true)
       for (const [modelId, model] of modelObjects) {
         await model.resetHighlight(undefined)
+        // The page asked for the colours of the file: the look brings its light and leaves them.
+        if (fileColours) continue
         const groups = groupByPreset(typeMapByModel.get(modelId) ?? new Map<number, string>())
         for (const [key, ids] of groups) {
           const p = PBR_PRESETS[key]

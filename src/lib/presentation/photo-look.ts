@@ -80,6 +80,8 @@ export interface PhotoLookHost {
   unpaint(): Promise<void>
   /** True while something else is the ground, such as the map: it carries its own shadows. */
   hasGround?(): boolean
+  /** True while the models wear the colours of their files: one that is near a preset by chance is no preset. */
+  ownColours?(): boolean
   /** Equirectangular HDR texture; injected so tests never touch the network. */
   loadEnvironment(): Promise<THREE.Texture>
   /** Texture loader for the triplanar concrete/timber maps; omitted = flat PBR. */
@@ -251,7 +253,7 @@ export function createPhotoLook(host: PhotoLookHost): PhotoLook {
     pbr = createPbrSwap(host.loadTexture)
     try { await pbr.loadTextures() } catch (err) { console.warn('[PhotoLook] textures unavailable, flat PBR:', err) }
     if (!saved) { pbr.dispose(); pbr = null; return }
-    pbr.install(scene, () => host.getModelRoots())
+    pbr.install(scene, () => (host.ownColours?.() ? [] : host.getModelRoots()))
   }
 
   async function disable(): Promise<void> {
