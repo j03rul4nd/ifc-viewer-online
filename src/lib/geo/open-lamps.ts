@@ -27,7 +27,7 @@ export interface OpenLampModel { object: THREE.Object3D; source?: RoomSource }
 export type PeakAt = (x: number, z: number) => number | null | undefined
 
 /** A piece of a long lamp, metres, and its share of a post's light: they stand close together. */
-const PIECE_M = 1.5, PIECE_POWER = 0.3
+const PIECE_M = 1.5, PIECE_POWER = 0.08
 /** This much of the model over a lamp is its own shade or a handrail, more is a roof. */
 const COVER_M = 0.7
 /** What a lamp stands over when nothing of the model is under it. */
@@ -83,7 +83,7 @@ export function lampMap(lamps: ReadonlyArray<OpenLamp>): LampMap | null {
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
       const d2 = ((i + 0.5) * cell + x0 - l.x) ** 2 + ((j + 0.5) * cell + z0 - l.z) ** 2, edge = 1 - d2 / (r * r)
       if (edge <= 0) continue
-      const e = l.power * Math.pow((up * up) / (up * up + d2), 1.5) * Math.min(1, edge * 2), o = (j * w + i) * 4
+      const e = l.power * Math.pow((up * up) / (up * up + d2), 2.5) * Math.min(1, edge * 2), o = (j * w + i) * 4
       data[o] += e; data[o + 1] += e * (l.y - baseY); data[o + 2] += e * (l.floorY - baseY); data[o + 3] = 1
     }
   }
@@ -108,8 +108,8 @@ vec3 openLamps( vec3 albedo, vec3 world, vec3 n ) {
   // The floor stops it: nothing under it is lit, nor what stands higher than the lamp.
   float here = smoothstep( foot - 0.5, foot - 0.1, world.y ) * ( 1.0 - smoothstep( top + 0.3, top + 1.0, world.y ) );
   float face = n.y > 0.0 ? 0.45 + 0.55 * n.y : 0.45 * ( 1.0 + n.y );
-  vec3 lit = ( 0.03 + albedo ) * l.r / ( 1.0 + 0.4 * l.r ) * face * 6.0;
-  return uStreetGlow * here * ( lit + albedo * uLampGlow * 26.0 );
+  vec3 lit = ( 0.03 + albedo ) * l.r / ( 1.0 + 0.4 * l.r ) * face * 18.0;
+  return uStreetGlow * here * ( lit + albedo * uLampGlow * 40.0 );
 }`
 
 /** Nothing the shader could not have: a lamp map of one dark pixel. */
