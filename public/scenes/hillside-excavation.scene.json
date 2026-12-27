@@ -1,0 +1,55 @@
+{
+  "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+  "format": "ifc-viewer-scene",
+  "v": 1,
+  "meta": {
+    "title": "What is dug out for a house on a slope (demo)",
+    "description": "The hillside before the house, as two layers of ground in IFC 4.3, and in red each cut taken from it. Every cut holds only soil that was there, with its volume in the ground and in the lorry.",
+    "license": "CC BY 4.0 (this scene document and its models). Relief: © Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0. Roads, buildings and names: © OpenStreetMap contributors (ODbL).",
+    "tags": [
+      "house",
+      "slope",
+      "cut and fill",
+      "earthworks",
+      "retaining wall",
+      "barcelona",
+      "IFC 4.3",
+      "demo"
+    ],
+    "place": {
+      "name": "Vallvidrera, Barcelona",
+      "lat": 41.4124,
+      "lon": 2.1066
+    },
+    "createdAt": "2026-12-27T00:00:00Z",
+    "notes": [
+      "The house, its walls, its garden and its excavation are invented. No house stands there and none is planned.",
+      "The shape of the ground is the relief of the map. Its two layers are assumed: no borehole was drilled.",
+      "Walls and temporary slopes have usual sizes and are not calculated. This is not advice about a real hillside.",
+      "Loose volumes use the factor 1.25 for common earth from US Army FM 5-434 (2000), table 1-1."
+    ]
+  },
+  "models": [
+    {
+      "url": "/models/hillside-house/hillside-excavation.ifc",
+      "name": "hillside-excavation.ifc"
+    }
+  ],
+  "view": {
+    "map": "terrain,buildings",
+    "finish": "file",
+    "solar": "2026-04-20T16:30",
+    "camera": {
+      "position": [
+        -22,
+        14,
+        28
+      ],
+      "target": [
+        1,
+        -1,
+        0
+      ]
+    }
+  }
+}

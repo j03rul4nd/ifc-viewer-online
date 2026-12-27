@@ -216,7 +216,7 @@ import {
 } from './subsurface'
 import { createInteriorLight } from './interior-light'
 import type { UnderView } from './underworld/under-view'
-import { createSectionGround, crossings, heightAt, sheetOf, type CutFrame, type SheetSection } from './section-ground'
+import { createSectionGround, crossings, heightAt, sheetOf, standingInGround, type CutFrame, type SectionedModel, type SheetSection } from './section-ground'
 import { nearestScreenPoint } from './point-pick'
 import { buildBasementFloors } from './basement-floors'
 import { buildUndergroundLayerSliced, buildUndergroundTraces, disposeUndergroundLayer, levelKeys, type UndergroundCounts, type UndergroundLayer } from './underground-layer'
@@ -5833,10 +5833,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (g === null || box.min.y > g - 0.5) continue
       m.object.updateWorldMatrix(true, false)
       const matrix = m.object.matrixWorld.clone()
-      const model = m.model as unknown as { getSection(p: THREE.Plane, ids?: number[]): Promise<{ buffer: Float32Array; index: number; fillsIndices: number[] }>; getItemsByVisibility(v: boolean): Promise<number[]> }
+      const model = m.model as unknown as SectionedModel & { getSection(p: THREE.Plane, ids?: number[]): Promise<{ buffer: Float32Array; index: number; fillsIndices: number[] }> }
       try {
-        const hidden = await model.getItemsByVisibility(false)
-        const ids = hidden.length > 0 ? await model.getItemsByVisibility(true) : undefined
+        const ids = await standingInGround(model)
         out.push(sheetOf(await model.getSection(plane.clone().applyMatrix4(matrix.clone().invert()), ids), matrix, f))
       } catch (err) { log.warn('section of a model for the ground:', err) }
     }
