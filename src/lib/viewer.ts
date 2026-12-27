@@ -2957,6 +2957,13 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     return !(typeof mem === 'number' && mem < 4)
   }
   let photoFovWas: number | null = null
+  /** The photo look's material of each class. */
+  const paintPresets = async (model: FRAGS.FragmentsModel, types: ReadonlyMap<number, string>): Promise<void> => {
+    for (const [key, ids] of groupByPreset(types)) {
+      const p = PBR_PRESETS[key]
+      if (ids.length) await model.highlight(ids, lookMaterial(p.color, p.opacity))
+    }
+  }
   const photoLook = createPhotoLook({
     renderer: world.renderer!.three,
     scene: world.scene.three,
@@ -2972,14 +2979,12 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       for (const [modelId, model] of modelObjects) {
         await model.resetHighlight(undefined)
         // The page asked for the colours of the file: the look brings its light and leaves them.
-        if (fileColours) continue
-        const groups = groupByPreset(typeMapByModel.get(modelId) ?? new Map<number, string>())
-        for (const [key, ids] of groups) {
-          const p = PBR_PRESETS[key]
-          if (ids.length) await model.highlight(ids, lookMaterial(p.color, p.opacity))
-        }
+        if (!fileColours) await paintPresets(model, typeMapByModel.get(modelId) ?? new Map<number, string>())
       }
-      twinSuppressed = true
+      // Live data says something about the piece: its colour stays over the look's.
+      twinSuppressed = false
+      scheduleTwin(true)
+      await twinQueue
       await fragmentsManager.core.update(true)
       photoLook.refresh()
     },
@@ -3105,6 +3110,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       try {
         const cleared = [...before.keys()].filter((id) => !after.has(id))
         if (cleared.length && !overlayActive && !twinSuppressed) await model.resetHighlight(cleared)
+        if (cleared.length && photoLook.active && !fileColours && !overlayActive && !twinSuppressed) {
+          const types = typeMapByModel.get(modelId)
+          if (types) await paintPresets(model, new Map(cleared.filter((id) => types.has(id)).map((id) => [id, types.get(id)!])))
+        }
         const byKey = new Map<string, number[]>()
         for (const [id, key] of after) {
           if (before.get(id) === key) continue
