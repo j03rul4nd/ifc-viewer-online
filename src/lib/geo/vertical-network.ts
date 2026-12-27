@@ -327,6 +327,8 @@ const BEND_EPSILON = 0.002
 const LEVEL_DECK_M = 0.3
 /** The ground has to fall this far under a span to count as holding it up, metres. */
 const DIP_M = 1.5
+/** A bridge no longer than this, over nothing mapped, has nothing to climb over, metres. */
+const SHORT_BRIDGE_M = 32
 /** A cover this long is one bridge deck or one building, metres. */
 const SHORT_COVER_M = 60
 /** What lies between a street and the top of the bank it runs through, metres. */
@@ -665,6 +667,17 @@ export function* verticalNetworkSteps(
   }
 
   // ── 4. Per-way plans ────────────────────────────────────────────────────────
+  /**
+   * A short bridge between two ways on the ground, over nothing the map has: a ditch, a moat, a
+   * brook. It runs from bank to bank. With the default clearance the twelve metres into Nijo
+   * castle climbed four, over a path that is level.
+   */
+  const meets = new Map<number, { bridges: number; ground: number }>()
+  const tips = (k: number): number[] => [nodeOf[k][0], nodeOf[k][nodeOf[k].length - 1]]
+  // Ways are cut where they meet or not: any station of a way on the ground may be where the bridge lands.
+  nodeOf.forEach((all, k) => { for (const n of new Set(carriedAs[k] === 'bridge' ? tips(k) : all)) { const m = meets.get(n) ?? { bridges: 0, ground: 0 }; if (carriedAs[k] === 'bridge') m.bridges++; else if (carriedAs[k] === 'ground') m.ground++; meets.set(n, m) } })
+  const bankToBank = (w: VerticalWay, k: number, lengthM: number): boolean => carriedAs[k] === 'bridge' && lengthM <= SHORT_BRIDGE_M && (w.tags.layer === 0 || (w.tags.layer === 1 && w.functional === 'pedestrian'))
+    && tips(k)[0] !== tips(k)[1] && tips(k).every((n) => { const m = meets.get(n)!; return m.bridges === 1 && m.ground > 0 })
   /** Offsets found for bridge pieces that know what they cross. */
   const known = new Map<number, number>()
   const planWay = (w: VerticalWay, k: number): WayPlan => {
@@ -714,6 +727,7 @@ export function* verticalNetworkSteps(
       const mid = [...ground].sort((a, b) => a - b)[n >> 2]
       const fall = Math.min(ground[0], ground[n - 1]) - mid
       if (fall >= DIP_M) clearance = Math.max(LEVEL_DECK_M, CROSSING_CLEARANCE_M.water - fall)
+      else if (bankToBank(w, k, densified.stationM[n - 1])) clearance = LEVEL_DECK_M
     }
     const target = resolveStructureElevationM(w.tags, w.functional, {
       crossingClearanceM: clearance,

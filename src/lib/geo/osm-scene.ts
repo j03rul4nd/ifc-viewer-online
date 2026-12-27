@@ -1351,8 +1351,22 @@ function outlineDeckM(
       n++
     }
   }
-  if (n < OUTLINE_MIN_STATIONS) return null
-  return { elevationM: elevSum / n, groundM: groundSum / n }
+  if (n >= OUTLINE_MIN_STATIONS) return { elevationM: elevSum / n, groundM: groundSum / n }
+  // A short bridge over a moat has no level stretch at all: its way runs from bank to bank, and
+  // the outline is the deck of it. Without this the deck hung five metres over its own path.
+  let best: { elevationM: number; groundM: number } | null = null, most = 1
+  for (const profile of vertical.values()) {
+    if (profile.structure !== 'bridge') continue
+    let e = 0, g = 0, k = 0
+    for (let i = 0; i < profile.points.length; i++) {
+      const q = profile.points[i]
+      if (q.x < minX || q.x > maxX || q.y < minY || q.y > maxY || !pointInRing(q.x, q.y, poly)) continue
+      e += profile.elevationM[i]; g += profile.groundM[i]; k++
+    }
+    // Most of the way is on it: one that only brushes the edge is another bridge.
+    if (k > most && k * 2 > profile.points.length) { most = k; best = { elevationM: e / k, groundM: g / k } }
+  }
+  return best
 }
 
 /** How far under the ways it carries a bridge outline is drawn, metres. */

@@ -48,7 +48,7 @@ export function markJapanLanes(features: ReadonlyArray<OsmFeature>, elements: Re
   // Wikidata), the footbridges of the old cities have one as a rule.
   if (japan && isOldTown(o.lat, o.lon)) {
     const decks: LatLonPoint[] = [], up = features.filter((f) => f.kind === 'road' && f.ring && f.ring.length > 1 && f.vertical?.structure === 'bridge')
-    for (const f of up) { const t = tags.get(f.id.replace(/~\d+$/, '')); if (t && (TIMBER_BRIDGES.has(t['bridge:wikidata'] ?? '') || /渡月/.test(t['bridge:name'] ?? '') || t['material'] === 'wood' || (/^(footway|path|pedestrian)$/.test(t['highway'] ?? '') && t['footway'] !== 'sidewalk' && lengthM(f.ring!) < 160 && t['surface'] !== 'metal'))) { f.style = { ...f.style, timberRail: true, bridge: { ...f.style.bridge, timber: true } }; if (t['highway'] !== 'footway') decks.push(...f.ring!) } }
+    for (const f of up) { const t = tags.get(f.id.replace(/~\d+$/, '')); if (t && (TIMBER_BRIDGES.has(t['bridge:wikidata'] ?? '') || /渡月/.test(t['bridge:name'] ?? '') || t['material'] === 'wood' || (/^(footway|path|pedestrian)$/.test(t['highway'] ?? '') && t['footway'] !== 'sidewalk' && lengthM(f.ring!) < 160 && !/^(metal|asphalt|concrete|paved|paving_stones|sett|stone)/.test(t['surface'] ?? '')))) { f.style = { ...f.style, timberRail: true, bridge: { ...f.style.bridge, timber: true } }; if (t['highway'] !== 'footway') decks.push(...f.ring!) } }
     for (const f of up) if (!f.style.timberRail && f.style.roadClass === 'pedestrian' && decks.length > 1 && f.ring!.every((p) => decks.some((a, i) => i > 0 && offLine(p, decks[i - 1], a, k) < 11))) f.style = { ...f.style, timberRail: true, bridge: { ...f.style.bridge, timber: true } }
   }
   // A wall that holds the bank of an old city is of stone.
