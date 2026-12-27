@@ -61,7 +61,7 @@ class Works:
         return {s: sum(len(v) for (c, t, _), v in groups.items() if t == s) for s in ('EXISTING', 'DEMOLISH', 'NEW', 'TEMPORARY', 'OTHER')}
 
     # ── Scenes ────────────────────────────────────────────────────────────────
-    def rules(self, view, never=(), quiet=()):
+    def rules(self, view, never=(), quiet=(), prefix=''):
         """The twin of a scene that shows one of the three pictures: `before`, `works` or `after`.
 
         `never`: elements over the cut, hidden in all of them. `quiet`: demolished floors, a paler tone in the works.
@@ -73,6 +73,7 @@ class Works:
         b = []
 
         def bind(key, name, els, colour=None, opacity=1.0, hide=False):
+            key = prefix + key
             if els: b.append({'id': key, 'name': name, 'sourceId': 'states', 'deviceId': 'meter', 'targets': [{'globalId': e.GlobalId, 'label': e.Name} for e in els], 'staleColor': None, 'staleAfterS': 0,
                               'rules': [{'id': key + '-r', 'name': name, 'match': 'all', 'filters': [], 'effect': {'color': colour, 'opacity': opacity, 'hide': hide}}]})
         bind('cut', 'Lifted away to look inside', list(never), hide=True)
@@ -82,6 +83,16 @@ class Works:
             bind('demolish-floor', 'Demolished floor finish', pale, '#f3dc97')
             for s, n in (('DEMOLISH', 'Demolished'), ('NEW', 'New'), ('TEMPORARY', 'Temporary'), ('EXISTING', 'Existing')): bind(s.lower(), n, [e for e in pick(lambda t, seen: t == s and view in seen) if e not in pale], COLOUR[s])
         return {'sources': [{'id': 'states', 'name': 'Fixed rules of this scene, not a live reading', 'url': 'sim:home', 'intervalS': 3600, 'enabled': True, 'mapping': {'listPath': 'devices', 'idField': 'id', 'timeField': ''}}], 'bindings': b}
+
+
+def one_scene(w, views, **k):
+    """The three pictures in ONE scene, for a tour whose steps say which rules hold: `show`, ids of the twin's bindings.
+    NOT READ BY THE VIEWER YET (scene-story.ts, SceneStory.tsx): without it every rule holds at once. `views`: (view, title, text, camera)."""
+    twin, steps = {'sources': w.rules('works')['sources'], 'bindings': []}, []
+    for view, title, text, camera in views:
+        mine = w.rules(view, prefix=view + '-', **{a: f(view) for a, f in k.items()})['bindings']; twin['bindings'] += mine
+        steps.append({'title': title, 'text': text, 'camera': camera, 'show': [b['id'] for b in mine]})
+    return twin, {'steps': steps}
 
 
 def write_scene(name, doc):

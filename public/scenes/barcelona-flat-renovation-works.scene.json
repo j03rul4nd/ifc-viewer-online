@@ -100,7 +100,8 @@
           { "globalId": "38B0ck515KZOxFId3NLU3k", "label": "New floor, dressing room" },
           { "globalId": "2xbzdU9ePOrQzN74hjyHnS", "label": "New floor, passage" },
           { "globalId": "1vSbWBQ55KBwCl1Xo_ebRT", "label": "New floor, bathroom" },
-          { "globalId": "3yjc5$DqHSzQAmP3RMRc8Q", "label": "New floor, bedroom 2" }
+          { "globalId": "3yjc5$DqHSzQAmP3RMRc8Q", "label": "New floor, bedroom 2" },
+          { "globalId": "0Au$o5PG5IwgjbaliiZQjl", "label": "New oak thresholds" }
         ],
         "staleColor": null,
         "staleAfterS": 0,
@@ -174,7 +175,8 @@
           { "globalId": "2Lak1v8JTKuQs$OFK7aDSH", "label": "Old floor, part of the dining room" },
           { "globalId": "0AhwT9JhvOwetfVpB5Mrfr", "label": "Old floor, part of the inner bedroom" },
           { "globalId": "30ie3PKujPqBLY_QGal0F3", "label": "Old floor, bathroom" },
-          { "globalId": "0qFlER5rvL5xVKnWiRk$KS", "label": "Old floor, kitchen" }
+          { "globalId": "0qFlER5rvL5xVKnWiRk$KS", "label": "Old floor, kitchen" },
+          { "globalId": "3W3VqCP75UJAsBCfZ4oS6o", "label": "Old stone thresholds" }
         ],
         "staleColor": null,
         "staleAfterS": 0,
@@ -271,6 +273,7 @@
           { "globalId": "1jEWfhZkbQQQM2Cv0CL2Uo", "label": "New steel beam over the passage, HEB 200" },
           { "globalId": "3GUX0plpTGEeqSNJEpzxVk", "label": "New concrete padstones of the steel beam" },
           { "globalId": "3pYYlOqRPLn9YJzeqmniDc", "label": "New precast lintel over the bathroom door" },
+          { "globalId": "2UTd5KaWjKIw0oJVRDiQv9", "label": "New oak lining of the passage" },
           { "globalId": "3R0RDov0DRsvW5jYRgauhk", "label": "New partition, bedroom - dressing room" },
           { "globalId": "3KSYbuN8XRhREwCWr717Y3", "label": "New partition, dressing room - passage" },
           { "globalId": "0Gl2KJrXPOWgUksFRKINWs", "label": "New partition, dressing room - hall" },
@@ -358,7 +361,8 @@
           { "globalId": "1bBo6uTSfTGPdBkYJn7OYd", "label": "Hydraulic tiles kept, front bedroom" },
           { "globalId": "2wipUVU_zHYgMvoITrddB$", "label": "Hydraulic tiles kept, dining room" },
           { "globalId": "3d5qotWHrGtwc6dtY9SYWr", "label": "Hydraulic tiles kept, inner bedroom" },
-          { "globalId": "3uT3FbO4jOFPhWevoOV8yz", "label": "Hydraulic tiles kept, hall" }
+          { "globalId": "3uT3FbO4jOFPhWevoOV8yz", "label": "Hydraulic tiles kept, hall" },
+          { "globalId": "0tV9lCfZ1GvPOZ3Kuj4_TQ", "label": "Stone threshold of the entrance" }
         ],
         "staleColor": null,
         "staleAfterS": 0,

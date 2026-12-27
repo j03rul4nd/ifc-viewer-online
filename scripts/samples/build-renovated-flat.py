@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The renovation of a third-floor flat in Barcelona's Gothic Quarter, its three states in one IFC4X3 file.
 
-    python scripts/samples/build-renovated-flat.py [out.ifc]     (needs ifcopenshell >= 0.8)
+    python scripts/samples/build-renovated-flat.py [out.ifc | --story]     (needs ifcopenshell >= 0.8)
 
 Every element says in the standard set of its class whether it stays (EXISTING), goes (DEMOLISH), comes (NEW)
 or only stands during the works (TEMPORARY). Furniture that people carry in and out is OTHER. Two complete homes
@@ -24,10 +24,10 @@ import flat_shapes as F
 from flat_shapes import D0, D1, FLOOR, H, MID, TH, TOP, left, right, wall_y
 from ifc_model import Model
 from mesh_kit import Kit
-from renovation_kit import Works, volume, write_scene
+from renovation_kit import Works, one_scene, volume, write_scene
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '../../public/models/barcelona-flat/renovated-flat-three-states.ifc')
+OUT = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] != '--story' else os.path.join(HERE, '../../public/models/barcelona-flat/renovated-flat-three-states.ifc')
 NOTE = ('Demo model by IFC Viewer Online. Outline and number of storeys of the building: (c) OpenStreetMap contributors (ODbL). The flat before and after, '
         'its rooms, finishes, heights and the works are invented. Not a survey, not a structural design and not anybody\'s home.')
 MORE = {
@@ -108,6 +108,12 @@ k = Kit()
 for a, b in ((4.37, 4.62), (5.52, 5.77)): k.box('concrete', MID + .02, a, 2.25, MID + TH - .02, b, 2.35)
 put('IfcBeam', 'New concrete padstones of the steel beam', k, 'NEW', 'LINTEL', 'concrete')
 put('IfcBeam', 'New precast lintel over the bathroom door', Kit().box('concrete', MID + .02, 6.80, 2.08, MID + TH - .02, 7.88, 2.20), 'NEW', 'LINTEL', 'concrete')
+
+k = Kit()                                                 # the passage is lined in oak, a finger proud of the plaster
+for y0, y1, z0, z1 in ((PASSAGE[0], PASSAGE[0] + .025, 0, 2.35), (PASSAGE[1] - .025, PASSAGE[1], 0, 2.35), (PASSAGE[0] + .025, PASSAGE[1] - .025, 2.325, 2.35)): k.box('oak-b', MID - .015, y0, z0, MID + TH + .015, y1, z1)
+for x in (MID - .02, MID + TH):
+    for y0, y1, z0, z1 in ((PASSAGE[0] - .06, PASSAGE[0], 0, 2.41), (PASSAGE[1], PASSAGE[1] + .06, 0, 2.41), (PASSAGE[0], PASSAGE[1], 2.35, 2.41)): k.box('oak-b', x, y0, z0, x + .02, y1, z1)
+put('IfcCovering', 'New oak lining of the passage', k, 'NEW', 'CLADDING', 'oak-b')
 
 # ── New partitions: two boards a side on studs, open at the top where the ceiling is lifted ──
 
@@ -217,6 +223,14 @@ for x0, y0, x1, y1 in ((7.25, D0, 7.35, 3.30), (MID + TH, 3.30, R(3.3), 3.40), (
     if x1 - x0 < .2 or y1 - y0 < .2:
         for u in (0, 1): (k.box('brass', x0 + u * (x1 - x0) - .002, y0, -.01, x0 + u * (x1 - x0) + .002, y1, .001) if x1 - x0 < y1 - y0 else k.box('brass', x0, y0 + u * (y1 - y0) - .002, -.01, x1, y0 + u * (y1 - y0) + .002, .001))
 w.measure(put('IfcCovering', 'New strips in the tiles where the old partitions stood', k, 'NEW', 'FLOORING', 'patch'), 'Qto_CoveringBaseQuantities', NetArea=a, GrossArea=a, Width=.02)
+
+new_doors = [(MID, DOOR_KEPT[0], MID + TH, DOOR_KEPT[1]), (MID, BATH_WAY[0], MID + TH, BATH_WAY[1]), (2.92, 5.0, 3.02, 5.72), (8.95, 5.66, 9.77, 5.78)]
+old_doors = [(MID, OLD_WAY[0], MID + TH, OLD_WAY[1]), (1.15, 2.95, 2.95, 3.05), (5.00, 3.30, 5.72, 3.40), (8.35, 3.30, 9.07, 3.40), (7.95, 5.62, 8.05, 6.34), (4.72, 6.72, 5.37, 6.82), (6.75, 6.72, 7.47, 6.82)]
+for name, state, spots, mat, z, where in (('New oak thresholds', 'NEW', new_doors, 'oak-b', .003, NEW_FLOORS), ('Old stone thresholds', 'DEMOLISH', old_doors, 'stone-bal', -.001, OLD_FLOORS)):
+    k = Kit(); a = 0.0
+    for x0, y0, x1, y1 in spots: k.box(mat, x0, y0, -.0195, x1, y1, z); a += (x1 - x0) * (y1 - y0)
+    where.append(w.measure(put('IfcCovering', name, k, state, 'FLOORING', mat), 'Qto_CoveringBaseQuantities', NetArea=a, GrossArea=a, Width=.02))
+put('IfcCovering', 'Stone threshold of the entrance', Kit().box('stone-bal', F.DOOR[0], D1, -.0195, F.DOOR[1], D1 + .28, .001), 'EXISTING', 'FLOORING', 'stone-bal')
 
 # ── Suspended ceilings of the old rooms ───────────────────────────────────────
 for name, (x0, y0, x1, y1) in {'dining room': (MID + TH, 3.40, 7.95, 6.72), 'inner bedroom': (8.05, 3.40, R(5), 6.72), 'bathroom': (MID + TH, 6.82, 6.15, D1), 'kitchen': (6.25, 6.82, R(7.7), D1), 'hall': (L_(7), 5.72, MID, D1)}.items():
@@ -337,22 +351,28 @@ TEXT = {
 }
 
 
-def scenes():
+def scene(title, words, twin, story=None):
+    return {
+        'meta': {
+            'title': f'Barcelona, Gothic Quarter: the renovation of a flat{title} (demo)',
+            'description': words + ' The building it stands in is opened at the third floor.',
+            'license': 'CC BY 4.0 (this scene document). Building outlines (c) OpenStreetMap contributors (ODbL).',
+            'tags': ['barcelona', 'renovation', 'demolition', 'Status', 'IFC 4.3', 'demo'],
+            'place': {'name': 'Gothic Quarter, Barcelona', 'lat': 41.37973, 'lon': 2.17878},
+            'createdAt': '2026-12-27T00:00:00Z',
+            'notes': ["The flat is invented, before and after. It stands in the outline of a building from OpenStreetMap and shows nobody's home.", 'The colours of demolished and new are ours: the rules change from country to country.', 'The ceiling is lifted away to look inside.'],
+        },
+        'models': [{'url': '/models/barcelona-flat/renovated-flat-three-states.ifc', 'name': 'renovated-flat-three-states.ifc'}],
+        'twin': twin,
+        'view': {'map': 'terrain,buildings', 'finish': 'file', 'solar': '2026-06-13T11:30', 'camera': CAMERA},
+        **({'story': story} if story else {}),
+    }
+
+
+never = lambda view: LIFTED + (NEW_FLOORS if view == 'works' else [])
+if len(sys.argv) < 2 or sys.argv[1] == '--story':
     for view, (title, text) in TEXT.items():
-        write_scene(f'barcelona-flat-renovation-{view}', {
-            'meta': {
-                'title': f'Barcelona, Gothic Quarter: the renovation of a flat, {title} (demo)',
-                'description': text + ' One IFC 4.3 file holds the three pictures; each scene shows one of them, by the Status of the elements. The building it stands in is opened at the third floor.',
-                'license': 'CC BY 4.0 (this scene document). Building outlines (c) OpenStreetMap contributors (ODbL).',
-                'tags': ['barcelona', 'renovation', 'demolition', 'Status', 'IFC 4.3', 'demo'],
-                'place': {'name': 'Gothic Quarter, Barcelona', 'lat': 41.37973, 'lon': 2.17878},
-                'createdAt': '2026-12-27T00:00:00Z',
-                'notes': ['The flat is invented, before and after. It stands in the outline of a building from OpenStreetMap and shows nobody\'s home.', 'The colours of demolished and new are ours: the rules change from country to country.', 'The ceiling is lifted away to look inside.'],
-            },
-            'models': [{'url': '/models/barcelona-flat/renovated-flat-three-states.ifc', 'name': 'renovated-flat-three-states.ifc'}],
-            'twin': w.rules(view, never=LIFTED + (NEW_FLOORS if view == 'works' else []), quiet=OLD_FLOORS),
-            'view': {'map': 'terrain,buildings', 'finish': 'file', 'solar': '2026-06-13T11:30', 'camera': CAMERA},
-        })
-
-
-if len(sys.argv) < 2: scenes()
+        write_scene(f'barcelona-flat-renovation-{view}', scene(', ' + title, text + ' One IFC 4.3 file holds the three pictures; each scene shows one of them, by the Status of the elements.', w.rules(view, never(view), OLD_FLOORS)))
+    if sys.argv[1:] == ['--story']:                       # all three in one scene: needs a viewer that reads `show` in a step
+        twin, story = one_scene(w, [(v, {'en': 'Today', 'es': 'Hoy'} if v == 'before' else {'en': 'The works', 'es': 'La obra'} if v == 'works' else {'en': 'After', 'es': 'Después'}, TEXT[v][1], CAMERA) for v in TEXT], never=never, quiet=lambda v: OLD_FLOORS)
+        write_scene('barcelona-flat-renovation', scene('', 'A flat before, during and after its works, from one IFC 4.3 file.', twin, story))

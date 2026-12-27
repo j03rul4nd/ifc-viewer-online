@@ -50,7 +50,7 @@ def wall_x(k, mat, x0, x1, y0, y1, holes=(), z1=TOP, z0=0.0):
     """A wall along x with openings (x from, x to, sill, head)."""
     pen = x0
     for a, b, lo, hi in sorted(holes):
-        k.box(mat, pen, y0, z0, a, y1, z1)
+        if a > pen: k.box(mat, pen, y0, z0, a, y1, z1)
         if lo > z0: k.box(mat, a, y0, z0, b, y1, lo)
         if hi < z1: k.box(mat, a, y0, hi, b, y1, z1)
         pen = b
@@ -60,7 +60,7 @@ def wall_x(k, mat, x0, x1, y0, y1, holes=(), z1=TOP, z0=0.0):
 def wall_y(k, mat, y0, y1, x0, x1, holes=(), z1=TOP, z0=0.0):
     pen = y0
     for a, b, lo, hi in sorted(holes):
-        k.box(mat, x0, pen, z0, x1, a, z1)
+        if a > pen: k.box(mat, x0, pen, z0, x1, a, z1)
         if lo > z0: k.box(mat, x0, a, z0, x1, b, lo)
         if hi < z1: k.box(mat, x0, a, hi, x1, b, z1)
         pen = b
