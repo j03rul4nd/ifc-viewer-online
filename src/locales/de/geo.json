@@ -1213,6 +1213,27 @@
       "piste": "Skipiste"
     }
   },
+  "tunnel": {
+    "title": "Tunnel",
+    "enter": "Durch den Tunnel fahren",
+    "play": "Losfahren",
+    "stop": "Anhalten",
+    "view": "Ansicht",
+    "inside": "Innen",
+    "open": "Durchsichtig",
+    "place": "Stelle im Tunnel",
+    "which": "Tunnel",
+    "bore": "Tunnel {{n}} · {{m}} m",
+    "systems": "Systeme",
+    "all": "Alle",
+    "structure": "Tragwerk",
+    "road": "Fahrbahn",
+    "electrical": "Elektro",
+    "ventilation": "Lüftung",
+    "safety": "Sicherheit",
+    "water": "Wasser",
+    "noPk": "Meter ab dem ersten Portal. Die Dateien nennen keine Stationierung."
+  },
   "under": {
     "down": "Unter die Straße gehen",
     "up": "Zurück zur Straße",

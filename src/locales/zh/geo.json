@@ -1213,6 +1213,27 @@
       "piste": "雪道"
     }
   },
+  "tunnel": {
+    "title": "隧道",
+    "enter": "穿行隧道",
+    "play": "开始行驶",
+    "stop": "停止",
+    "view": "视图",
+    "inside": "洞内",
+    "open": "透视",
+    "place": "隧道内位置",
+    "which": "隧道",
+    "bore": "隧道 {{n}} · {{m}} 米",
+    "systems": "系统",
+    "all": "全部",
+    "structure": "结构",
+    "road": "路面",
+    "electrical": "电气",
+    "ventilation": "通风",
+    "safety": "安全",
+    "water": "排水",
+    "noPk": "从第一个洞口算起的米数。文件中没有里程桩号。"
+  },
   "under": {
     "down": "下到街道下面",
     "up": "回到街面",

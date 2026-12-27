@@ -444,6 +444,14 @@ export interface ViewerAPI {
    */
   setSpotlight(groups: ReadonlyArray<{ modelId: string; ids: number[] }> | null): Promise<void>
   /**
+   * Keep in their colours what `keep` picks, by model and class, and fade the rest to a
+   * trace: one system of a tunnel or of a building among the others. null puts back
+   * the colours that were there.
+   */
+  setFocus(keep: ((modelId: string, ifcClass: string) => boolean) | null): Promise<void>
+  /** How many elements of each class every open model has. */
+  countClasses(): Map<string, Map<string, number>>
+  /**
    * Cut the scene with one plane for a capture, and paint the cut solids in
    * `poche` (the architectural section fill). Keeps the side the normal points
    * TOWARD: normal (0,-1,0) through y=h keeps everything below h — a plan cut.
@@ -2940,7 +2948,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   let spotQueue: Promise<void> = Promise.resolve()
   // theme-allow-color: 3D materials, the same in both themes
   const SPOT_COLOR = '#d6402b', SPOT_REST = '#8f949c', SPOT_REST_OPACITY = 0.16
-  const SPOT_MAT = lookMaterial(SPOT_COLOR), SPOT_REST_MAT = lookMaterial(SPOT_REST, SPOT_REST_OPACITY)
+  const SPOT_MAT = lookMaterial(SPOT_COLOR), SPOT_REST_MAT = lookMaterial(SPOT_REST, SPOT_REST_OPACITY), FOCUS_REST_MAT = lookMaterial(SPOT_REST, 0.09)
 
   // ─── Photo look (T-408) ───────────────────────────────────────────────
   const photoLookAllowed = (): boolean => {
@@ -5120,6 +5128,25 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       reassertSelection()
     },
 
+    setFocus(keep) {
+      spotQueue = spotQueue.catch(() => undefined).then(async () => {
+        if (!keep) { await paintLook(null); return }
+        await paintLook(fileIsBase ? null : { base: 'original', baseColor: '', baseOpacity: 1, focusTypes: [], focusColor: null })
+        for (const [modelId, model] of modelObjects) {
+          const rest = [...typeMapByModel.get(modelId) ?? new Map<number, string>()].filter(([, type]) => !keep(modelId, type)).map(([id]) => id)
+          if (rest.length) await model.highlight(rest, FOCUS_REST_MAT)
+        }
+        await fragmentsManager.core.update(true)
+      })
+      return spotQueue
+    },
+    countClasses() {
+      return new Map([...typeMapByModel].filter(([id]) => modelObjects.has(id)).map(([id, types]) => {
+        const n = new Map<string, number>()
+        for (const type of types.values()) n.set(type, (n.get(type) ?? 0) + 1)
+        return [id, n]
+      }))
+    },
     setSpotlight(groups) {
       // One at a time: two quick steps must not mix their colours.
       spotQueue = spotQueue.catch(() => undefined).then(async () => {

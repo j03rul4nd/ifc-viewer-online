@@ -1213,6 +1213,27 @@
       "piste": "Piste"
     }
   },
+  "tunnel": {
+    "title": "Tunnel",
+    "enter": "Travel the tunnel",
+    "play": "Drive through",
+    "stop": "Stop",
+    "view": "View",
+    "inside": "Inside",
+    "open": "See-through",
+    "place": "Place along the tunnel",
+    "which": "Tunnel",
+    "bore": "Tunnel {{n}} · {{m}} m",
+    "systems": "Systems",
+    "all": "All",
+    "structure": "Structure",
+    "road": "Road",
+    "electrical": "Electrical",
+    "ventilation": "Ventilation",
+    "safety": "Safety",
+    "water": "Water",
+    "noPk": "Metres from the first mouth. The files give no chainage."
+  },
   "under": {
     "down": "Go down under the street",
     "up": "Back up to the street",

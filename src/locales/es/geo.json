@@ -1213,6 +1213,27 @@
       "piste": "Pista de esquí"
     }
   },
+  "tunnel": {
+    "title": "Túnel",
+    "enter": "Recorrer el túnel",
+    "play": "Avanzar por el túnel",
+    "stop": "Parar",
+    "view": "Vista",
+    "inside": "Por dentro",
+    "open": "Transparente",
+    "place": "Lugar a lo largo del túnel",
+    "which": "Túnel",
+    "bore": "Túnel {{n}} · {{m}} m",
+    "systems": "Sistemas",
+    "all": "Todo",
+    "structure": "Estructura",
+    "road": "Carretera",
+    "electrical": "Electricidad",
+    "ventilation": "Ventilación",
+    "safety": "Seguridad",
+    "water": "Agua",
+    "noPk": "Metros desde la primera boca. Los archivos no indican el punto kilométrico."
+  },
   "under": {
     "down": "Bajar bajo la calle",
     "up": "Volver a la calle",
