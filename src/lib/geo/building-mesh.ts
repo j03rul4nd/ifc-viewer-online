@@ -1188,6 +1188,7 @@ function* buildingsGeometrySteps(
         ring: ringM, holes: holes2d.map((h) => h.map(local)), deckM, topM: b.height.heightM,
         roof: mall && !sliced && !b.style.roofLots?.length,
         blocked: isShared,
+        blockedTo: (p, q) => party!.topM(bi, new THREE.Vector2(centroid.x + p.x * m2n, centroid.y + p.y * m2n), new THREE.Vector2(centroid.x + q.x * m2n, centroid.y + q.y * m2n)),
         groundM: (p) => (frame.groundZ(centroid.x + p.x * m2n, centroid.y + p.y * m2n) - groundZ) / m2n,
        }))
       }
@@ -1404,7 +1405,7 @@ function jitterTone(t: [number, number, number], seed: string): [number, number,
  */
 export function partyWallIndex(
   footprints: ReadonlyArray<BuildingLike>, mToN: number,
-): { isParty(building: number, a: THREE.Vector2, b: THREE.Vector2): boolean } {
+): { isParty(building: number, a: THREE.Vector2, b: THREE.Vector2): boolean; /** How high the neighbour stands against it, metres: 0 without one, no end where the building was cut open. */ topM(building: number, a: THREE.Vector2, b: THREE.Vector2): number } {
   const CELL = 12
   type E = { owner: number; ax: number; ay: number; bx: number; by: number }
   // Two cells on one number only mean a few more edges to look at.
@@ -1428,13 +1429,13 @@ export function partyWallIndex(
     }
   })
   const cuts = footprints.map((f) => f.host?.openings?.map((r) => r.map(toM)))
-  return {
-    isParty(building, a, b) {
+  const topM = (building: number, a: THREE.Vector2, b: THREE.Vector2, first: boolean): number => {
+    let top = 0
       const ax = a.x / mToN, ay = a.y / mToN, bx = b.x / mToN, by = b.y / mToN
       const len = Math.hypot(bx - ax, by - ay)
-      if (len < 0.5) return false
+      if (len < 0.5) return 0
       // A wall where the building was cut open has neither windows nor shops.
-      if (cuts[building] && onCut({ x: ax, y: ay }, { x: bx, y: by }, cuts[building])) return true
+      if (cuts[building] && onCut({ x: ax, y: ay }, { x: bx, y: by }, cuts[building])) return Infinity
       const ux = (bx - ax) / len, uy = (by - ay) / len
       const mx = (ax + bx) / 2, my = (ay + by) / 2
       const cx = Math.floor(mx / CELL), cy = Math.floor(my / CELL)
@@ -1442,6 +1443,8 @@ export function partyWallIndex(
       for (let gx = cx - reach; gx <= cx + reach; gx++) for (let gy = cy - reach; gy <= cy + reach; gy++) {
         for (const e of grid.get(cell(gx, gy)) ?? []) {
           if (e.owner === building || (footprints[building].host && footprints[e.owner].id === footprints[building].id)) continue
+          // A roof on posts hides no wall.
+          if (footprints[e.owner].style?.openCanopy) continue
           // Distance between the lines: what nearly every other wall fails at once.
           if (Math.abs((e.ax - ax) * -uy + (e.ay - ay) * ux) > 0.6) continue
           const el = Math.hypot(e.bx - e.ax, e.by - e.ay)
@@ -1451,12 +1454,12 @@ export function partyWallIndex(
           const t0 = (e.ax - ax) * ux + (e.ay - ay) * uy
           const t1 = (e.bx - ax) * ux + (e.by - ay) * uy
           const overlap = Math.min(len, Math.max(t0, t1)) - Math.max(0, Math.min(t0, t1))
-          if (overlap > len * 0.6) return true
+          if (overlap > len * 0.6) { top = Math.max(top, footprints[e.owner].height.heightM, 0.01); if (first) return top }
         }
       }
-      return false
-    },
+      return top
   }
+  return { isParty: (building, a, b) => topM(building, a, b, true) > 0, topM: (building, a, b) => topM(building, a, b, false) }
 }
 
 /**

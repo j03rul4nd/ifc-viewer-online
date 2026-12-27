@@ -1,4 +1,7 @@
+import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
+import { partyWallIndex, type BuildingLike } from './building-mesh'
+import { latLonToNormalized, metresToNormalized } from './geo-math'
 import { hallCladding, hallWalls } from './hall-wall'
 import { mallForm, shopWidths, type MallShape } from './mall-form'
 import type { OsmFeature } from './osm-features'
@@ -55,6 +58,11 @@ describe('a hall of shops', () => {
     const s = new SkinSoup(); hallWalls(s, { ...shape(3), blocked: () => true }, () => false, [])
     expect(s.pos).toHaveLength(0)
   })
+  it('is clad over a lower neighbour, from its roof up', () => {
+    const s = new SkinSoup(); hallWalls(s, { ...shape(3), blocked: () => true, blockedTo: () => 4 }, () => false, [])
+    expect(s.pos.length).toBeGreaterThan(0)
+    for (let i = 2; i < s.pos.length; i += 3) expect(s.pos[i]).toBeGreaterThan(3.7)
+  })
   it('stays within its roof and near its walls', () => {
     const s = mallForm(shape(8))
     for (let i = 0; i < s.pos.length; i += 3) { expect(Math.abs(s.pos[i])).toBeLessThan(33.5); expect(s.pos[i + 2]).toBeLessThan(10.3) }
@@ -85,5 +93,21 @@ describe('the roof and the way in of a centre', () => {
       // The way in may stand higher than the wall it is in, and sticks out of it.
       for (let i = 0; i < pos.length; i += 3) if (pos[i + 2] > 10.9 && Math.abs(pos[i + 1]) < 30) expect(Math.abs(pos[i])).toBeLessThan(50)
     }
+  })
+})
+
+describe('what stands against a wall', () => {
+  const box = (x0: number, x1: number, h: number, style = {}): BuildingLike => ({ ring: [[x0, 0], [x1, 0], [x1, 20], [x0, 20]].map(([x, y]) => ({ lat: 41 + y / 111_132, lon: 2 + x / 84_000 })), height: { heightM: h, minHeightM: 0, basis: 'height', estimated: false }, style: { roofShape: 'flat', ...style } }) as unknown as BuildingLike
+  const wall = (list: BuildingLike[]): number => {
+    const k = metresToNormalized(41), [a, b] = [list[0].ring[1], list[0].ring[2]].map((p) => { const n = latLonToNormalized(p.lat, p.lon); return new THREE.Vector2(n.nx, n.ny) })
+    const party = partyWallIndex(list, k)
+    expect(party.isParty(0, a, b)).toBe(party.topM(0, a, b) > 0)
+    return party.topM(0, a, b)
+  }
+  it('tells how high a neighbour goes, and that a roof on posts is none', () => {
+    expect(wall([box(0, 20, 12)])).toBe(0)
+    expect(wall([box(0, 20, 12), box(20, 40, 5)])).toBe(5)
+    expect(wall([box(0, 20, 12), box(20, 40, 5), box(20, 30, 8)])).toBe(8)
+    expect(wall([box(0, 20, 12), box(20, 40, 5, { openCanopy: true })])).toBe(0)
   })
 })

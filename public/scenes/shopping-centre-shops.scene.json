@@ -85,16 +85,8 @@
     "finish": "file",
     "solar": "2026-05-14T12:00",
     "camera": {
-      "position": [
-        60,
-        40,
-        50
-      ],
-      "target": [
-        0,
-        3,
-        0
-      ]
+      "position": [-37, 30, 2],
+      "target": [22, 3, -2]
     }
   }
 }

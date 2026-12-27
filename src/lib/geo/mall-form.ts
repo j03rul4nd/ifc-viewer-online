@@ -34,6 +34,8 @@ export interface MallShape {
   roof: boolean
   /** Does something stand against this side? */
   blocked(a: P2, b: P2): boolean
+  /** How high what stands against it goes: over that the wall is seen. */
+  blockedTo?(a: P2, b: P2): number
   /** The street at a point, metres over the building's own ground. */
   groundM(p: P2): number
   /** What a wall looks at: 0 nothing, 3 an avenue (mall-kinds). Without it, no shops. */

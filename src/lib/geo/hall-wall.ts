@@ -42,8 +42,16 @@ export function hallWalls(out: SkinSoup, m: MallShape, shops: (s: Side) => boole
   const seed = m.seed ?? 0, c = hallCladding(seed)
   m.ring.forEach((a, i) => {
     const b = m.ring[(i + 1) % m.ring.length], l = Math.hypot(b.x - a.x, b.y - a.y)
-    if (l < 1.2 || m.blocked(a, b)) return
+    if (l < 1.2) return
+    const shared = m.blocked(a, b), over = shared ? m.blockedTo?.(a, b) ?? Infinity : 0
+    if (shared && m.topM - over < 1.2) return
     const u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }, n = { x: u.y, y: -u.x }, at = (t: number, d: number): P2 => ({ x: a.x + u.x * t + n.x * d, y: a.y + u.y * t + n.y * d })
+    if (shared) {
+      // Over a lower neighbour: the same cladding, and nothing one could walk up to.
+      out.face(at(0, 0.06), at(l, 0.06), Math.max(0, over - 0.2), m.topM - 0.02, { ...c.body, seed: seed + i })
+      out.box(at(l / 2, 0.06), u, l / 2, 0.07, m.topM - 0.18, m.topM + 0.01, mix(c.body.tone, STEEL, 0.6))
+      return
+    }
     const g = [0, l / 2, l].map((t) => m.groundM(at(t, 0.8))), low = Math.min(...g) - 0.25, foot = Math.max(...g) + c.plinthM, trade = shops({ a, b, l })
     if (m.topM - foot < 1.6) return
     const top = m.topM - 0.02
