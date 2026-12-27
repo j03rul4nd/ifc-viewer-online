@@ -9,6 +9,8 @@ import { japanLaneSteps } from './japan-lanes-mesh'
 import { machiyaBuilding } from './machiya'
 import { wallSpec } from './wall-plan'
 import { bridgeForm } from './bridge-form'
+import { solveStationLevels, stationPartsOf } from './station-levels'
+import { PASSAGE_PREFIX } from './station-passages'
 import { runToEnd } from './steps'
 
 const LAT = 35.005, LON = 135.77, K = 111_320 * Math.cos((LAT * Math.PI) / 180)
@@ -131,6 +133,23 @@ describe('temples, castles and gardens', () => {
     expect(find(f, g).style.garden?.kind).toBe('dry')
     const p = (runToEnd(japanGardenSteps(f, opts()))!.children[0] as THREE.Mesh).geometry.getAttribute('position').array
     expect(finite(p)).toBe(true); for (let i = 0; i < p.length; i += 3) { expect(p[i]).toBeGreaterThan(-0.3); expect(p[i]).toBeLessThan(24.3) }
+  })
+})
+
+describe('a row of metro exits', () => {
+  const exit = (x: number, y: number) => ({ type: 'node', id: id++, ...at(x, y), tags: { railway: 'subway_entrance' } })
+  const below = way({ railway: 'platform', layer: '-2', tunnel: 'yes' }, box(100, -4, 120, 8))
+  it('has a passage under it, one storey down, unless one is mapped', () => {
+    const row = [exit(0, 12), exit(90, -12), exit(170, 12), exit(290, -11), exit(380, 12)], parts = stationPartsOf(parse([below, ...row])), made = parts.filter((p) => p.id.startsWith(PASSAGE_PREFIX))
+    expect(made.filter((p) => p.widthM! > 5)).toHaveLength(1); expect(made).toHaveLength(6); expect(made.every((p) => p.levels.length === 0)).toBe(true)
+    const solved = solveStationLevels(parts).parts.find((p) => p.part.id === made[0].id)!
+    expect(solved.order).toBe('typical'); expect(Math.min(...solved.depthM)).toBeGreaterThan(2)
+    const corridor = way({ highway: 'corridor', level: '-1', tunnel: 'yes' }, [[0, 0], [380, 0]])
+    expect(stationPartsOf(parse([below, ...row, corridor])).some((p) => p.id.startsWith(PASSAGE_PREFIX))).toBe(false)
+  })
+  it('is not made of the exits round one crossing, nor of a few far apart', () => {
+    expect(stationPartsOf(parse([below, exit(20, 20), exit(0, 0), exit(40, 0), exit(0, 40), exit(40, 40)])).some((p) => p.id.startsWith(PASSAGE_PREFIX))).toBe(false)
+    expect(stationPartsOf(parse([below, exit(800, 0), exit(0, 0), exit(200, 0), exit(400, 0), exit(600, 0)])).some((p) => p.id.startsWith(PASSAGE_PREFIX))).toBe(false)
   })
 })
 

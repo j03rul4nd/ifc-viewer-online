@@ -371,7 +371,9 @@ describe('buildFeaturesQuery', () => {
     // And the rides of a park: 128 lines in the largest measured, none in a city.
     const wayTotal = caps.reduce((a, b) => a + b, 0) - 350 - 140 - 120 - 20 - 80 - 50 - 40 - 30 - 80 - 30 - 50 - 100 - 30
     // 0.1 of it is the railway's: next to a terminus the streets pushed its tracks out.
-    expect(wayTotal).toBeLessThanOrEqual(1000 * 1.5)
+    // 0.42 is the buildings round the middle, asked for apart: only a centre as dense as Kyoto's
+    // (2,350 of them within 400 m) fills it, and there it took the box from 4.3 to 5.1 MB.
+    expect(wayTotal).toBeLessThanOrEqual(1000 * 1.8)
     expect(q).toContain('way["railway"](')
   })
 
