@@ -1213,6 +1213,27 @@
       "piste": "Pista d’esquí"
     }
   },
+  "tunnel": {
+    "title": "Túnel",
+    "enter": "Recórrer el túnel",
+    "play": "Avançar pel túnel",
+    "stop": "Aturar",
+    "view": "Vista",
+    "inside": "Per dins",
+    "open": "En tall",
+    "place": "Lloc al llarg del túnel",
+    "which": "Túnel",
+    "bore": "Túnel {{n}} · {{m}} m",
+    "systems": "Sistemes",
+    "all": "Tot",
+    "structure": "Estructura",
+    "road": "Carretera",
+    "electrical": "Electricitat",
+    "ventilation": "Ventilació",
+    "safety": "Seguretat",
+    "water": "Aigua",
+    "noPk": "Metres des de la primera boca. Els arxius no indiquen el punt quilomètric."
+  },
   "under": {
     "down": "Baixa sota el carrer",
     "up": "Torna al carrer",

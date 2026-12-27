@@ -7,7 +7,7 @@ export { TERRAIN_SLUG as SLUGS } from '../../../src/lib/terrain-landing-paths'
 
 export const SITE = 'https://www.ifcvieweronline.eu'
 export const LANGS: Lang[] = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th']
-export const LASTMOD = '2026-12-07'
+export const LASTMOD = '2026-12-25'
 
 export const IMAGE_DIR = 'images/gis/'
 

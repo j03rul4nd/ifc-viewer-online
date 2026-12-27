@@ -444,6 +444,14 @@ export interface ViewerAPI {
    */
   setSpotlight(groups: ReadonlyArray<{ modelId: string; ids: number[] }> | null): Promise<void>
   /**
+   * Paint by model and class: a colour for what `paint` answers one for, its own colours for
+   * null. One system of a tunnel or of a building stands out and the others step back.
+   * null puts back the colours that were there.
+   */
+  setFocus(paint: ((modelId: string, ifcClass: string) => { color: string; opacity: number } | null) | null): Promise<void>
+  /** How many elements of each class every open model has. */
+  countClasses(): Map<string, Map<string, number>>
+  /**
    * Cut the scene with one plane for a capture, and paint the cut solids in
    * `poche` (the architectural section fill). Keeps the side the normal points
    * TOWARD: normal (0,-1,0) through y=h keeps everything below h — a plan cut.
@@ -2270,7 +2278,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const keepAboveGround = (): void => {
     const cam = world.camera.three
     if ((cam as THREE.PerspectiveCamera).isPerspectiveCamera !== true) return
-    const ground = travelGroundAt(cam.position.x, cam.position.z)
+    // In a model's own tunnel the floor is its road, not the mountain over it.
+    const road = geoSystemInstance?.isActive() ? geoSystemInstance.tunnelRoadUnder(cam.position) : null
+    const ground = road ?? travelGroundAt(cam.position.x, cam.position.z)
     if (ground === null) return
     const short = ground + FLOOR_M - cam.position.y
     if (short < 0.005) { underground = false; return }
@@ -2314,8 +2324,12 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     void ctrls.moveTo(end.x, end.y, end.z, true)
     cam.position.y += short
   }
-  const inModelFootprint = (p: THREE.Vector3): boolean =>
-    p.x > sceneExtent.min.x && p.x < sceneExtent.max.x && p.z > sceneExtent.min.z && p.z < sceneExtent.max.z
+  // Asked only under the ground. Of the models where they stand now: in a scene
+  // of several files they are moved to their places after they were framed.
+  const inModelFootprint = (p: THREE.Vector3): boolean => {
+    const b = combinedModelsBox()
+    return !b.isEmpty() && p.x > b.min.x && p.x < b.max.x && p.z > b.min.z && p.z < b.max.z
+  }
   world.camera.controls.addEventListener('update', keepAboveGround)
 
   const mapDrag = createMapDragging()
@@ -2950,12 +2964,15 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     getBounds: () => { const b = combinedModelsBox(); return b.isEmpty() ? null : b },
     getModelRoots: () => [...modelObjects.values()].map((m) => m.object),
     hasGround: () => sceneTuneLocked,   // the map is on
+    ownColours: () => fileColours,
     loadEnvironment: () => loadDefaultHdri(),
     loadTexture: loadTextureDefault,
     async paint() {
       hidePresentationGrid(true)
       for (const [modelId, model] of modelObjects) {
         await model.resetHighlight(undefined)
+        // The page asked for the colours of the file: the look brings its light and leaves them.
+        if (fileColours) continue
         const groups = groupByPreset(typeMapByModel.get(modelId) ?? new Map<number, string>())
         for (const [key, ids] of groups) {
           const p = PBR_PRESETS[key]
@@ -5111,6 +5128,32 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       reassertSelection()
     },
 
+    setFocus(paint) {
+      spotQueue = spotQueue.catch(() => undefined).then(async () => {
+        if (!paint) { await paintLook(null); return }
+        await paintLook(fileIsBase ? null : { base: 'original', baseColor: '', baseOpacity: 1, focusTypes: [], focusColor: null })
+        for (const [modelId, model] of modelObjects) {
+          const groups = new Map<string, { ids: number[]; color: string; opacity: number }>(), answers = new Map<string, { color: string; opacity: number } | null>()
+          for (const [id, type] of typeMapByModel.get(modelId) ?? []) {
+            let a = answers.get(type)
+            if (a === undefined) answers.set(type, a = paint(modelId, type))
+            if (!a) continue
+            const key = `${a.color}:${a.opacity}`, g = groups.get(key)
+            if (g) g.ids.push(id); else groups.set(key, { ids: [id], ...a })
+          }
+          for (const g of groups.values()) await model.highlight(g.ids, lookMaterial(g.color, g.opacity))
+        }
+        await fragmentsManager.core.update(true)
+      })
+      return spotQueue
+    },
+    countClasses() {
+      return new Map([...typeMapByModel].filter(([id]) => modelObjects.has(id)).map(([id, types]) => {
+        const n = new Map<string, number>()
+        for (const type of types.values()) n.set(type, (n.get(type) ?? 0) + 1)
+        return [id, n]
+      }))
+    },
     setSpotlight(groups) {
       // One at a time: two quick steps must not mix their colours.
       spotQueue = spotQueue.catch(() => undefined).then(async () => {
@@ -6565,6 +6608,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           // Read through the lazy instance rather than importing the solar
           // module: map mode must not drag the sun-study chunk in with it.
           isSolarActive: () => solarSystemInstance?.isActive() ?? false,
+          onSkyDrawn: () => solarSystemInstance?.syncSky(),
           // Not `recording`: the replay buffer holds that one all the time, and
           // the person at the page would see names cut by every panel.
           isCapturing: () => shotSession !== null,

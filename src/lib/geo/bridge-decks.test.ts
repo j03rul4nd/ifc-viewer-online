@@ -69,6 +69,19 @@ describe('the form of a real bridge', () => {
     expect(heights.length).toBeGreaterThan(0)
     expect(Math.min(...heights)).toBeGreaterThan(15)
   })
+  it('the outline of a short bridge over a moat lies on its own path, not metres over it', () => {
+    const la = 35.0129, lo = 135.7511, at = (x: number, y: number) => ({ lat: la + y / 111_132, lon: lo + x / 91_180 })
+    const s = site({ elements: [
+      { type: 'way', id: 1, tags: { highway: 'path', bridge: 'yes' }, geometry: [at(20, 0), at(8, 0)] },
+      { type: 'way', id: 2, tags: { highway: 'path' }, geometry: [at(60, 0), at(20, 0)] },
+      { type: 'way', id: 3, tags: { highway: 'path' }, geometry: [at(8, 0), at(-40, 0)] },
+      { type: 'way', id: 4, tags: { man_made: 'bridge', layer: '1', 'bridge:structure': 'beam' }, geometry: [at(20.3, 7), at(20.3, -8), at(7.7, -8), at(7.7, 7), at(20.3, 7)] },
+    ] } as never, la, lo), o = buildBridgeLayer(s.features, s.opts)!.object, f = groundFrameFor(s.opts), up: number[] = []
+    o.updateMatrixWorld(true)
+    o.traverse((q) => { const p = (q as THREE.Mesh).isMesh ? (q as THREE.Mesh).geometry.getAttribute('position') : null; for (let i = 0; p && i < p.count; i++) up.push((p.getZ(i) + q.matrixWorld.elements[14]) / s.mToN - f.groundZ(p.getX(i) + q.matrixWorld.elements[12], p.getY(i) + q.matrixWorld.elements[13]) / s.mToN) })
+    expect(up.length).toBeGreaterThan(0)
+    expect(Math.max(...up)).toBeLessThan(2.5)
+  })
   it('one mapped as hung has cables over the whole width of its decks', () => {
     const [g] = SITES.rotterdam.plan.spans
     expect(g.kind).toBe('suspension')

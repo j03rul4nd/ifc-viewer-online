@@ -19,6 +19,7 @@
 
 import { hashId, variate } from './feature-variation'
 import { houseCountry } from './house-families'
+import { isOldTown } from './japanese-town'
 import type { LatLonPoint, OsmFeature } from './osm-features'
 import type { StreetForm } from './street-forms'
 
@@ -27,12 +28,16 @@ export interface StoreStyle {
   seed: number
   /** Middle of each wall and how much of a street it looks at: 0 none, 1 a lane, up to 3 an avenue or a square. */
   faces: ReadonlyArray<{ lat: number; lon: number; street: number; /** A neighbour stands a step away. */ gap?: boolean }>
+  /** Its signs are few and dull: an old centre with rules for them. */
+  quiet?: boolean
 }
 
 /** A mall from this height up is a block in a street, not a hall. Its floors are 4 to 5 m. */
 const BLOCK_MIN_M = 21
 const BLOCK_MIN_LEVELS = 5
 const BLOCK_MIN_M2 = 300
+/** A pavilion of a centre is a small hall (retail-park). */
+const HALL_MIN_M2 = 45
 const SLIM = { minM: 11, maxM: 46, minM2: 25, maxM2: 520 }
 /** Shops counted round a building before its untagged neighbours pass for commerce, and how far, metres. */
 const BUSY = 5, BUSY_M = 85
@@ -74,7 +79,7 @@ export function streetForm(use: string | undefined, m2: number, heightM: number,
 
 export function markStores(features: ReadonlyArray<OsmFeature>, elements: ReadonlyArray<unknown> = []): void {
   const homes = features.filter((f) => f.kind === 'building' && f.ring && f.ring.length >= 3)
-  const old = (f: OsmFeature): boolean => !!(f.style.chinese || f.style.masonry || f.style.lane)
+  const old = (f: OsmFeature): boolean => !!(f.style.chinese || f.style.masonry || f.style.lane || f.style.machiya)
   const at0 = homes[0]?.ring?.[0]
   if (!at0) return
   const asia = signCity(at0.lat, at0.lon), japan = houseCountry(at0.lat, at0.lon) === 'jp'
@@ -87,7 +92,7 @@ export function markStores(features: ReadonlyArray<OsmFeature>, elements: Readon
   const picked: Array<{ f: OsmFeature; kind: 'block' | 'slim' | 'hall' | 'plain'; ring: P[]; form?: StreetForm }> = []
   for (const f of tall) {
     const ring = f.ring!.map(m)
-    if (f.height.heightM - f.height.minHeightM < 4 || Math.abs(area(ring)) < BLOCK_MIN_M2) continue
+    if (f.height.heightM - f.height.minHeightM < 3 || Math.abs(area(ring)) < (f.height.heightM < BLOCK_MIN_M ? HALL_MIN_M2 : BLOCK_MIN_M2)) continue
     if (f.height.heightM >= BLOCK_MIN_M || (f.height.basis === 'levels' && f.height.heightM >= BLOCK_MIN_LEVELS * 3.2)) picked.push({ f, kind: 'block', ring })
     else if (f.height.minHeightM < 0.5 && !f.style.decks && !f.style.openCanopy) picked.push({ f, kind: 'hall', ring })
   }
@@ -114,6 +119,7 @@ export function markStores(features: ReadonlyArray<OsmFeature>, elements: Readon
   }
   if (!picked.length) return
 
+  const quiet = isOldTown(picked[0].f.ring![0].lat, picked[0].f.ring![0].lon)
   const streets = new Map<string, Seg[]>(), walls = new Map<string, P[][]>(), rise = new Map<P[], number>()
   const put = <T>(g: Map<string, T[]>, k: string, v: T): void => { const l = g.get(k); if (l) l.push(v); else g.set(k, [v]) }
   for (const f of features) {
@@ -163,7 +169,7 @@ export function markStores(features: ReadonlyArray<OsmFeature>, elements: Readon
       }
       return { lat: (g.lat + h.lat) / 2, lon: (g.lon + h.lon) / 2, street: Math.round(street * 100) / 100, ...(gap && form ? { gap } : {}) }
     })
-    if (kind !== 'plain') f.style.store = { kind, seed: hashId(`${f.id}#store`) % 9973, faces }
+    if (kind !== 'plain') f.style.store = { kind, seed: hashId(`${f.id}#store`) % 9973, faces, ...(quiet ? { quiet } : {}) }
     if (!form) continue
     f.style.street = { form, faces }
     if (form !== 'flats') continue

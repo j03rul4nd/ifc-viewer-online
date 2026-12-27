@@ -23,6 +23,8 @@ export interface PoolTags {
   sport?: boolean
   /** Not for the public. */
   closed?: boolean
+  /** For the public: it has a fee, a keeper or an open door. */
+  open?: boolean
   /** Deepest, metres, when tagged. */
   depthM?: number
   /** On top of a building, by its own tags. */
@@ -44,6 +46,7 @@ export function poolTagsOf(t: Record<string, string>): PoolTags | null {
     use: /wave/.test(kind) ? 'wave' : /lazy/.test(kind) ? 'lazy' : /kid|wad|paddl|toddler|child|splash/.test(kind) || (depthM ?? 9) <= 0.6 ? 'kids' : /spa|hot_?tub|plunge|jacuzzi|whirl/.test(kind) ? 'spa' : undefined,
     sport: /(^|;)\s*swimming/.test(t['sport'] ?? '') || undefined,
     closed: /^(private|no|residents?)$/.test(t['access'] ?? '') || undefined,
+    open: t['fee'] === 'yes' || !!t['operator'] || /^(yes|public|permissive)$/.test(t['access'] ?? '') || undefined,
     depthM,
     roof: layer >= 1 || /roof/.test(t['location'] ?? '') || undefined,
   }

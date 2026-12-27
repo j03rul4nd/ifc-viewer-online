@@ -14,6 +14,7 @@
 // a missing tree is not a bare street. The UI reports what was found and never
 // implies the absence of data means absence of the thing.
 
+import { playGearOf, type PlayGear } from './play-gear'
 import { toLinear } from './city-palette'
 import {
   resolveBuildingHeight, parseLengthM, parseLevels, approximateAreaM2,
@@ -55,8 +56,15 @@ import { isMoat, moatBridges } from './moat-level'
 import { roundRings } from './ring-round'
 import { markBuildingKinds } from './building-kinds'
 import { markStores, type StoreStyle } from './mall-kinds'
+import { markRetailPark } from './retail-park'
 import type { StreetStyle } from './street-forms'
-import { markSacred } from './japanese-precincts'
+import { inJapan, markSacred } from './japanese-precincts'
+import { markTown } from './japanese-town'
+import { markGraves, type GraveStyle } from './graves'
+import { markCastle } from './japanese-castle'
+import { markGardens, type GardenStyle } from './japan-gardens'
+import { gatewayGrove, markJapanLanes, type LaneRoof } from './japan-lanes'
+import type { MachiyaStyle } from './machiya'
 import type { SacredStyle } from './japanese-halls'
 import { markChinese } from './chinese-kinds'
 import type { ChineseForm } from './chinese-forms'
@@ -65,6 +73,8 @@ import type { MasonryForm } from './masonry-front'
 import type { LaneForm } from './lane-houses'
 import { stoneStyle, type StoneStyle } from './stone-front'
 import { housingPieces, markHousing, type HousingStyle } from './housing-estates'
+import { communityGardens } from './community-garden'
+import { markGates, type GateGap, type GateStyle } from './gates'
 import { markYards, type YardStyle } from './housing-yards'
 import { readNames, readOperators, type NameBook, type Operators } from './underworld/names'
 import { outlineRemainder, partitionBuildingPartsByOverlap } from './building-parts'
@@ -90,6 +100,7 @@ import {
 
 import { describeMouths, isStationMouth } from './entrance-evidence'
 import { resolveStreetAccess, type StreetAccess } from './metro-entrance'
+import { withPassages } from './station-passages'
 import { readStationParts, type StationPart } from './station-levels'
 import { seatRamps, standSigns } from './parking-seat'
 import { loadingDocks } from './loading-docks'
@@ -103,6 +114,7 @@ import { isDryBasin, waterBodyOf, type WaterBody } from './water-kind'
 import { clearOfDams, endCoursesAtDams } from './dam-course'
 import { rideHouses, rideParts } from './ride-tags'
 import { infraFeature, infraNodeParts, poolParts, infraWayParts } from './infra-features'
+import { tollParts, tollPlazas } from './toll-plaza'
 
 export type FeatureKind =
   | 'building' | 'water' | 'green' | 'sand' | 'rock' | 'tree' | 'bridge' | 'road' | 'rail'
@@ -139,9 +151,9 @@ export type FurnitureKind =
   | 'bus_stop' | 'bus_island'
 
 /** What an artwork node is, as far as its silhouette goes. */
-export type ArtworkKind = 'statue' | 'bust' | 'sculpture'
+export type ArtworkKind = 'statue' | 'bust' | 'sculpture' | 'rock'
 /** The play equipment worth modelling; the rest of `playground=*` is skipped. */
-export type PlayKind = 'slide' | 'springy' | 'swing'
+export type PlayKind = 'slide' | 'springy' | 'swing' | PlayGear
 
 /** A linear barrier: what fences a park, walls a garden, lines a motorway. */
 export type BarrierKind =
@@ -350,6 +362,9 @@ export interface FeatureStyle {
   housing?: HousingStyle
   /** For kind 'furniture': bicycle stands, bins, a washing line: see housing-yards. */
   yard?: YardStyle
+  /** For kind 'furniture': a gate, a lifting barrier, a height limit; for a fence, where it has one. See gates. */
+  gate?: GateStyle
+  gates?: GateGap[]
   /** A shopping centre or a department store, or a building of one: see mall-form. */
   mall?: boolean
   /** What an ordinary building of an East Asian city is, and which of its walls look at a street: see street-forms. An estimate. */
@@ -358,6 +373,20 @@ export interface FeatureStyle {
   store?: StoreStyle
   /** A building of a shrine or a temple in Japan, or a gateway or lantern of one: see japanese-halls. */
   sacred?: SacredStyle
+  /** A wooden town house of an old Japanese city (japanese-town, machiya). */
+  machiya?: MachiyaStyle
+  /** What stands over a lane (japan-lanes): an arcade, a canopy, rows of gateways. */
+  laneRoof?: LaneRoof
+  /** A wall under a little tiled roof, as round the temples and old houses of Japan: of plaster, of dark boards, or of earth with a rank's white lines. */
+  roofedWall?: 'plaster' | 'lined' | 'boards'
+  /** A bridge with the wooden balustrade of an old Japanese one. */
+  timberRail?: true
+  /** A garden of an old Japanese city: raked gravel or clipped shrubs (japan-gardens). */
+  garden?: GardenStyle
+  /** What kind of graves a cemetery has (graves). */
+  graves?: GraveStyle
+  /** A wood of bamboo: stems, not crowns. */
+  bamboo?: true
   /** `building:levels:underground`, counted. Their depth is not. */
   undergroundLevels?: number
   /** Outlines of the car parks on its roof. */
@@ -1264,6 +1293,26 @@ const WATER_LANDUSE = new Set(['reservoir', 'basin'])
 const WATERWAY_LINEAR = new Set(['river', 'stream', 'canal', 'ditch', 'drain'])
 
 /**
+ * In Japan every named brook is a `river` (川): the Takase of Kyoto, six metres wide, was drawn
+ * twenty-two. One that is wide has its banks mapped as an area. The rest are as wide as a lane.
+ */
+const JAPAN_BROOK_M = 5
+function narrowJapaneseRivers(features: ReadonlyArray<OsmFeature>, elements: ReadonlyArray<{ type?: string; id?: number; tags?: Record<string, string> }>): void {
+  const lines = features.filter((f) => f.kind === 'water' && f.waterCourse && f.waterCourse.widthM === WATERWAY_DEFAULT_WIDTH['river'])
+  const first = lines[0]?.waterCourse!.line[0]
+  if (!first || !inJapan(first.lat, first.lon)) return
+  const plain = new Set(elements.filter((e) => e?.type === 'way' && e.tags?.['waterway'] === 'river' && !e.tags['width']).map((e) => `w${e.id}`))
+  const areas = features.filter((f) => f.kind === 'water' && !f.waterCourse && f.ring && f.ring.length > 3)
+  const within = (p: LatLonPoint, r: ReadonlyArray<LatLonPoint>): boolean => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i].lat > p.lat) !== (r[j].lat > p.lat) && p.lon < ((r[j].lon - r[i].lon) * (p.lat - r[i].lat)) / (r[j].lat - r[i].lat) + r[i].lon) c = !c; return c }
+  for (const f of lines) {
+    const line = f.waterCourse!.line
+    if (!plain.has(f.id) || [line[0], line[line.length >> 1], line[line.length - 1]].some((p) => areas.some((w) => within(p, w.ring!)))) continue
+    const ring = bufferWaterway(line, JAPAN_BROOK_M)
+    if (ring) { f.ring = ring; f.waterCourse = { line, widthM: JAPAN_BROOK_M } }
+  }
+}
+
+/**
  * Surface width of a watercourse, metres. An explicit `width` wins; otherwise a
  * per-class default that is honest about scale — a stream is not a river, and
  * drawing both 20 m wide would put a canal through somebody's garden.
@@ -1352,6 +1401,8 @@ export function artworkKindOf(t: Record<string, string>): ArtworkKind | undefine
   const memorial = (t['memorial'] ?? '').toLowerCase()
   if (type === 'bust' || memorial === 'bust') return 'bust'
   if (type === 'statue' || memorial === 'statue') return 'statue'
+  // A stone with no artist is a stone: the gardens of Kyoto have theirs mapped one by one.
+  if (type === 'stone' && !t['artist_name'] && !isModernSculpture(t)) return 'rock'
   if (t['tourism'] === 'artwork' && /^(sculpture|stone|relief)$/.test(type)) {
     return isModernSculpture(t) || !t['name'] ? 'sculpture' : 'statue'
   }
@@ -1377,10 +1428,7 @@ function isModernSculpture(t: Record<string, string>): boolean {
 
 export function playKindOf(t: Record<string, string>): PlayKind | undefined {
   const p = (t['playground'] ?? '').toLowerCase()
-  if (p === 'slide' || p === 'structure' || p === 'climbingframe') return 'slide'
-  if (p === 'springy' || p === 'seesaw') return 'springy'
-  if (p === 'swing' || p === 'basketswing') return 'swing'
-  return undefined
+  return p === 'slide' || p === 'springy' || p === 'swing' ? p : playGearOf(p)
 }
 
 /**
@@ -1549,6 +1597,8 @@ export function classifyFeature(tags: Record<string, string> | undefined): Featu
     // lawn it covered them. What grows inside is mapped on its own.
     (GREEN_LEISURE.has(t['leisure'] ?? '') && !(t['leisure'] === 'nature_reserve' && (t['boundary'] || t['type'] === 'boundary'))) ||
     GREEN_LANDUSE.has(t['landuse'] ?? '') ||
+    // The graves round a church or a temple: a cemetery with another name.
+    t['amenity'] === 'grave_yard' ||
     GREEN_NATURAL.has(t['natural'] ?? '')
   ) return 'green'
 
@@ -1773,6 +1823,7 @@ export function resolveFeatureStyle(
       cover,
       wetland: t['natural'] === 'wetland' ? true : undefined,
       sport: t['leisure'] === 'pitch' ? t['sport']?.split(';')[0].toLowerCase() : undefined,
+      lit: t['leisure'] !== 'pitch' || !t['lit'] ? undefined : t['lit'] !== 'no',
       coverShape: coverTreeShape(cover, t),
     }
   }
@@ -1840,7 +1891,7 @@ export function resolveFeatureStyle(
       sidewalkWay: t['footway'] === 'sidewalk' || t['footway'] === 'traffic_island' || undefined,
       highway: t['highway']?.replace(/_link$/, ''),
       link: t['highway']?.endsWith('_link') || undefined,
-      lit: t['lit'] === 'yes' || t['lit'] === '24/7' || undefined,
+      lit: t['lit'] === 'yes' || t['lit'] === '24/7' || (t['lit'] === 'no' && t['leisure'] === 'pitch' ? false : undefined),
       signed: t['destination'] !== undefined || t['destination:lanes'] !== undefined || t['destination:ref'] !== undefined || undefined,
       turnLanesBackward: t['turn:lanes:backward'],
       laneTags: pickLaneTags(t),
@@ -2220,10 +2271,11 @@ export function parseOsmFeatures(
         const s = structureOf(`${tag}${el.id}`, el.tags, { lat: el.lat!, lon: el.lon! })
         if (s) structures.push(s)
       } else if (Array.isArray(el.geometry)) {
+        const across = el.geometry.filter((q): q is LatLonPoint => !!q && Number.isFinite(q.lat) && Number.isFinite(q.lon)).map((q) => ({ lat: q.lat, lon: q.lon }))
         el.geometry.forEach((q, i) => {
           if (!q || !Number.isFinite(q.lat)) return
           const s = structureOf(`${tag}${el.id}-${i}`, el.tags!, { lat: q.lat, lon: q.lon })
-          if (s) structures.push(s)
+          if (s) structures.push({ ...s, across })
         })
       }
       if (el.tags['waterway'] !== 'dam' || el.type === 'node') {
@@ -2598,7 +2650,8 @@ export function parseOsmFeatures(
   markStrips(out)
   markPlatformStairs(out, elements)
 
-  const stationParts = readStationParts(elements)
+  // A row of exits along a street has a passage under it, mapped or not; a river ends it.
+  const stationParts = withPassages(readStationParts(elements), elements.filter((e) => /^(river|canal)$/.test(e?.tags?.waterway ?? '') && e.geometry).map((e) => e.geometry!))
   // Lines alone need no solving; the x-ray view has them as features already.
   if (stationParts.some((p) => p.under && p.kind !== 'track')) {
     out.push({
@@ -2637,10 +2690,13 @@ export function parseOsmFeatures(
   const circling = out.filter((f) => f.kind === 'road' && f.style.roundabout && f.ring && f.widthM)
   for (const [i, line] of roundRings(circling.map((f) => f.ring!))) circling[i].ring = line
   endCoursesAtDams(out, bufferWaterway)
+  narrowJapaneseRivers(out, elements)
   out.push(...stitchWaterNetwork(out, structures))
   // The sea and the stitched network are assembled from mapped geometry.
   stampDerived(out, stampFrom, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
   stampFrom = out.length
+  // Before the promenades: a path between graves is none.
+  markGraves(out, elements)
   // The floor of a waterfront promenade, from its footways (riverfront-promenade).
   const offDams = clearOfDams(out)
   out.push(...riverfrontPromenades(out, bufferWaterway).filter((f) => !f.ring || offDams(f.ring)))
@@ -2655,6 +2711,7 @@ export function parseOsmFeatures(
   markHousing(out, elements)
   const standing = supersedeOutlinesWithParts(out)
   markBuildingKinds(standing, elements)
+  markRetailPark(standing, elements)
   raiseOverTracks(standing, elements)
   markStationFronts(standing, elements)
   const sacred = markSacred(standing, elements, { gravel: resolveFeatureStyle('road', { highway: 'pedestrian', area: 'yes', surface: 'gravel' }), tree: resolveFeatureStyle('tree', { natural: 'tree', leaf_type: 'broadleaved' }) })
@@ -2666,6 +2723,13 @@ export function parseOsmFeatures(
     floor: { ...resolveFeatureStyle('road', { highway: 'pedestrian', area: 'yes', surface: 'paving_stones' }), tone: TEMPLE_FLOOR_TONE },
   })
   markChineseFabric(standing, elements)
+  markCastle(standing, elements)
+  markTown(standing, elements)
+  markJapanLanes(standing, elements)
+  const grove = gatewayGrove(standing, resolveFeatureStyle('tree', { natural: 'tree', leaf_type: 'broadleaved' }))
+  stampDerived(grove, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
+  standing.push(...grove)
+  markGardens(standing, elements)
   stampDerived(temples, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
   standing.push(...temples)
   // After the two above: a temple hall, a stone office or a lane row is no store.
@@ -2673,6 +2737,9 @@ export function parseOsmFeatures(
   seatRamps(standing)
   standSigns(standing)
   standing.push(...loadingDocks(standing, elements))
+  const tolls = tollPlazas(standing, elements, resolveFeatureStyle('road', { highway: 'service', area: 'yes', surface: 'asphalt' }))
+  stampDerived(tolls, 0, () => table.indexOf(osmSource(base, retrievedAt)), 'procedural')
+  standing.push(...tolls)
   const yards = markYards(standing, elements, {
     path: resolveFeatureStyle('road', { highway: 'footway', surface: 'paving_stones', width: '1.6' }), hedge: resolveFeatureStyle('barrier', { barrier: 'hedge' }),
     tree: resolveFeatureStyle('tree', { natural: 'tree', leaf_type: 'broadleaved' }), play: (kind) => resolveFeatureStyle('furniture', { playground: kind }),
@@ -2680,6 +2747,15 @@ export function parseOsmFeatures(
   stampDerived(yards.typical, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
   stampDerived(yards.mapped, 0, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
   standing.push(...yards.mapped, ...yards.typical)
+  const gates = markGates(standing, elements)
+  stampDerived(gates, 0, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
+  standing.push(...gates)
+  const gardens = communityGardens(standing, {
+    lawn: resolveFeatureStyle('green', { landuse: 'grass' }), path: resolveFeatureStyle('road', { highway: 'footway', surface: 'paving_stones', width: '1.6' }), hedge: resolveFeatureStyle('barrier', { barrier: 'hedge' }),
+    fence: resolveFeatureStyle('barrier', { barrier: 'fence' }), tree: resolveFeatureStyle('tree', { natural: 'tree', leaf_type: 'broadleaved' }), shower: resolveFeatureStyle('furniture', { amenity: 'shower' }),
+  })
+  stampDerived(gardens, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
+  standing.push(...gardens)
   straightenMouths(standing)
   return standing
 }
@@ -2707,7 +2783,7 @@ export function stitchWaterNetwork(
     height: { heightM: 0, minHeightM: 0, estimated: true },
     style: p.role === 'whitewater'
       ? { ...flowing, tone: [0.86, 0.91, 0.93] as [number, number, number], roughness: 0 }
-      : flowing,
+      : p.role === 'sill' ? { ...flowing, tone: [0.33, 0.32, 0.30] as [number, number, number], roughness: 0 } : flowing,
     label: p.structure ? STRUCTURE_LABEL[p.structure.kind] : undefined,
     name: p.structure?.name,
     waterJoin: { nodeKey: p.nodeKey, role: p.role, structure: p.structure },
@@ -2977,6 +3053,9 @@ function treeHeight(tags: Record<string, string> | undefined): BuildingHeight {
 
 // ── Query ──────────────────────────────────────────────────────────────────────
 
+/** Buildings this near the middle of the box are asked for first, metres. */
+const NEAR_BUILDINGS_M = 400
+
 /**
  * One Overpass query covering every layer.
  *
@@ -2995,6 +3074,8 @@ export function buildFeaturesQuery(
   const wholeBox = `${bbox.south.toFixed(6)},${bbox.west.toFixed(6)},${bbox.north.toFixed(6)},${bbox.east.toFixed(6)}`
   const b = polygon ? `poly:"${polygon}"` : wholeBox
   const area = (sel: string): string => `way${sel}(${b});relation${sel}(${b});`
+
+  const middle = `around:${NEAR_BUILDINGS_M},${((bbox.south + bbox.north) / 2).toFixed(6)},${((bbox.west + bbox.east) / 2).toFixed(6)}`
 
   // Each GROUP gets its own result set and its own `out`, so each one gets its
   // own share of the budget.
@@ -3025,11 +3106,16 @@ export function buildFeaturesQuery(
     // `bridge=yes` highway is a highway and already arrives in the group above,
     // which is why this share could be cut to pay for the waterfront.
     [area('["man_made"="bridge"]'), Math.round(maxElements * 0.02)],
+    // What stands round the middle, before the rest of the box and whole: a list is cut by id,
+    // so in a dense centre it left empty plots in the very street one looks at. 2,350 of them
+    // within these metres in the middle of Kyoto, whose box holds 9,200.
+    ...(polygon ? [] : [[`way["building"](${middle});`, Math.round(maxElements * 0.42)] as [string, number]]),
     [
-      area('["building"]')
+      (polygon ? area('["building"]') : `(way["building"](${b}); - way["building"](${middle}););relation["building"](${b});`)
       + area('["man_made"~"^(arch|column|obelisk|chimney|campanile|lighthouse|water_tower|tower|storage_tank|silo|gasometer)$"]')
       + area('["historic"="monument"]'),
-      Math.round(maxElements * 0.45),
+      // As dense a town is still drawn whole as with one list of 0.45 for all of it.
+      Math.round(maxElements * (polygon ? 0.45 : 0.33)),
     ],
     // Ground cover: few polygons, huge area. A tight cap costs nothing visible.
     [
@@ -3108,6 +3194,8 @@ export function buildFeaturesQuery(
     // Bicycle stands and the containers of the street: 485 of them in the middle of Barcelona.
     [`node["amenity"~"^(bicycle_parking|recycling|waste_disposal)$"](${b});way["amenity"="bicycle_parking"](${b});`,
       Math.round(maxElements * 0.1)],
+    // The gates in the fences below, and the barriers of private streets: 76 in the middle of Barcelona.
+    [`node["barrier"~"^(gate|sliding_gate|wicket_gate|lift_gate|swing_gate|height_restrictor)$"](${b});`, Math.round(maxElements * 0.03)],
     [
       `way["barrier"~"^(fence|wall|hedge|retaining_wall|guard_rail)$"](${b});`
       + `way["natural"="tree_row"](${b});`,
@@ -3158,6 +3246,8 @@ export function buildFeaturesQuery(
     // Tracks, slides and wheels of a park (ride-tags): 128 in the largest measured.
     [rideParts(b), Math.round(maxElements * 0.03)],
     [infraNodeParts(b), Math.round(maxElements * 0.08)],
+    // Booths and gantries of tolls: 12 nodes in the most crowded box measured (toll-plaza).
+    [tollParts(b), Math.round(maxElements * 0.01)],
   ]
 
   // Pistes and lifts of a ski area, from a whole valley side (ski-context). In a

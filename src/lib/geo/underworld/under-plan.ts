@@ -46,6 +46,8 @@ const TUBE_SIDES = 14, TUBE_OPEN = 0.62
 /** Room over a platform, and from the bed to the platform. */
 export const ROOM_M = 4.3, PLATFORM_OVER_RAIL_M = 1
 const PASSAGE_WALL_M = 1.3
+/** A passage this wide is one people walk along, not a way to a stair; and its lamps, metres apart. */
+const MAIN_PASSAGE_M = 4.5, LAMP_STEP_M = 6
 /** How high the city above stands on its sheet: the feet of the buildings, no more. */
 const CITY_FEET_M = 6
 /** Loops round a station every ten metres down: depth told without a number. */
@@ -415,6 +417,21 @@ export function* underPlanSteps(input: UnderInput): Steps<UnderPlan> {
       const pts = s.line.map(toLocal)
       if (pts.some((p) => skip(p.x, p.y))) continue
       if (s.part.area) wide.push(path(pts)); else wide.push(...widened(pts, (s.part.widthM ?? WIDTH.corridor) / 2))
+      // A long passage is read by what runs along it: the yellow line underfoot, and its lamps overhead.
+      if (s.part.area || (s.part.widthM ?? 0) < MAIN_PASSAGE_M) continue
+      let next = LAMP_STEP_M / 2, at = 0
+      for (let i = 1; i < pts.length; i++) {
+        const p = pts[i - 1], q = pts[i], len = Math.hypot(q.x - p.x, q.y - p.y)
+        if (len < 0.05) continue
+        const ux = (q.x - p.x) / len, uy = (q.y - p.y) / len, c = (u: number, v: number, h: number): T3 => [p.x + ux * u - uy * v, p.y + uy * u + ux * v, z + h]
+        solid.quad([c(0, -0.15, 0.02), c(len, -0.15, 0.02), c(len, 0.15, 0.02), c(0, 0.15, 0.02)], TONE.edge, KIND.plain, z, -1, [0, len, len, 0], [0, 0, 1, 1])
+        for (; next < at + len; next += LAMP_STEP_M) for (const v of [-1, 1]) {
+          const u = next - at, o = v * s.part.widthM! * 0.26, h = 2.9
+          solid.quad([c(u - 1.2, o + 0.1, h), c(u + 1.2, o + 0.1, h), c(u + 1.2, o - 0.1, h), c(u - 1.2, o - 0.1, h)], TONE.lamp, KIND.lamp, z, -1, [0, 1, 1, 0], [0, 0, 1, 1])
+          solid.quad([c(u - 1.2, o - 0.1, h + 0.06), c(u + 1.2, o - 0.1, h + 0.06), c(u + 1.2, o + 0.1, h + 0.06), c(u - 1.2, o + 0.1, h + 0.06)], TONE.lamp, KIND.lamp, z, -1, [0, 1, 1, 0], [0, 0, 1, 1])
+        }
+        at += len
+      }
     }
     for (const r of union(wide)) {
       for (const f of triangles(r.outer, r.holes)) for (const p of f) glass.vert([p.x, p.y, z], [0, 0, 1], TONE.floor, 2, z, -1, 0, 0.2)

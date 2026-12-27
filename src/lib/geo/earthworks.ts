@@ -41,6 +41,7 @@ export interface EarthWay {
   sunk?: boolean
   /** Which layer draws it. Every way counts for what crosses it. */
   drawn: boolean
+  name?: string
   carPark?: CarParkWay
   /** Its fill and its sides are deck-merge's: one outline with the decks it meets. */
   decked?: boolean
@@ -68,6 +69,8 @@ const WALL_STEP_M = 4
 export const BORE_LENGTH_M = 24
 /** How far in a long bore is drawn: far enough for its lamps to run off into the dark, metres. */
 const BORE_DEEP_M = 60
+/** …and of a vault with its lamps on, which is looked into from outside. */
+const VAULT_DEEP_M = 150
 /** Least headroom drawn at a mouth: lower, and it reads as a drain, metres. */
 const MIN_MOUTH_M = 3
 /** What stays between the opening and the street above it, metres. */
@@ -77,6 +80,22 @@ export const LINTEL_M = 0.5
 const CAR_LINTEL_M = 0.3
 /** Room between a car park's ramp and its wall: the kerb a tyre scrapes, metres. */
 const CAR_SHOULDER_M = 0.3
+/** Shorter than this it is a passage; and what the hill has to stand over the road near the mouth, metres. */
+export const VAULT_FROM_M = 120, VAULT_COVER_M = 9
+/** …or this much near the mouth, and so much further in. */
+export const HILL_FROM_M = 6, HILL_M = 18
+/** The vault of a tunnel into a hillside, or null where it passes under a street. */
+function vaultOf(w: EarthWay, path: ReadonlyArray<{ x: number; y: number; bedM: number; groundM: number }>, whole: number): Portal['vault'] | null {
+  if (w.carPark || whole < VAULT_FROM_M || (w.functional !== 'road' && w.functional !== 'railway')) return null
+  let run = 0, cover = 0
+  for (let i = 0; i < path.length && run < 90; i++) { if (i) run += Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y); cover = Math.max(cover, path[i].groundM - path[i].bedM) }
+  // Where the slope begins gently, it is a hill all the same if it gets high further in.
+  if (cover < VAULT_COVER_M && !(cover >= HILL_FROM_M && path.some((p) => p.groundM - p.bedM >= HILL_M))) return null
+  const halfM = w.halfWidthM + shoulderOf(w) + (w.functional === 'road' ? 0.35 : 0.2)
+  return { halfM, crownM: vaultCrownM(halfM, w.functional) }
+}
+/** A wider road has a higher vault; under the wires of a railway it is as high at least. */
+export const vaultCrownM = (halfM: number, f: FunctionalType): number => Math.max(f === 'railway' ? 7 : 6.2, Math.min(8.4, 2.6 + 0.8 * halfM))
 const shoulderOf = (w: EarthWay): number => (w.carPark ? CAR_SHOULDER_M : TRENCH_SHOULDER_M)
 const leastMouthM = (w: EarthWay): number => (w.carPark ? w.carPark.headroomM - 0.2 : MIN_MOUTH_M)
 
@@ -101,6 +120,8 @@ export interface Portal {
   bore: Array<P2 & { bedM: number; groundM: number }>
   /** The bore comes out again at its end: nothing to close it with. */
   through: boolean
+  /** It goes into a hillside: a vault with a front of its own, not a box under a street (tunnel-portal). */
+  vault?: { crownM: number; halfM: number }
 }
 
 export interface RegionVertex extends P2 {
@@ -317,7 +338,7 @@ function alignMouths(portals: Portal[]): void {
     for (let i = 0; i < row.length; i++) for (const o of [...left]) {
       const p = row[i], dx = o.at.x - p.at.x, dy = o.at.y - p.at.y
       const lat = Math.abs(dy * p.into.x - dx * p.into.y), fwd = Math.abs(dx * p.into.x + dy * p.into.y)
-      if (o.into.x * p.into.x + o.into.y * p.into.y < 0.97 || lat < 1 || lat - p.halfWidthM - o.halfWidthM > 2.5 || fwd > MAX_SKEW * lat) continue
+      if (o.vault || p.vault || o.into.x * p.into.x + o.into.y * p.into.y < 0.97 || lat < 1 || lat - p.halfWidthM - o.halfWidthM > 2.5 || fwd > MAX_SKEW * lat) continue
       left.delete(o)
       row.push(o)
     }
@@ -641,7 +662,8 @@ export function* planEarthworksSteps(
     let run = 0
     // Each mouth of a tunnel has half of it: two bores in one place would fight.
     const whole = path.reduce((s, c, i) => s + (i ? Math.hypot(c.x - path[i - 1].x, c.y - path[i - 1].y) : 0), 0)
-    const reach = through ? 2 * BORE_LENGTH_M : Math.min(BORE_DEEP_M, Math.max(BORE_LENGTH_M, whole / 2))
+    const hill = vaultOf(w, path, whole)
+    const reach = through && !hill ? 2 * BORE_LENGTH_M : Math.min(hill ? VAULT_DEEP_M : BORE_DEEP_M, Math.max(BORE_LENGTH_M, whole / 2))
     for (let i = 1; i < path.length && run < reach; i++) {
       const a = path[i - 1], b = path[i], d = Math.hypot(b.x - a.x, b.y - a.y)
       if (d < 0.05) continue
@@ -659,7 +681,7 @@ export function* planEarthworksSteps(
       wayId: w.id, skew: 0, at: { x: p.x, y: p.y }, into: { x: (q.x - p.x) / l, y: (q.y - p.y) / l },
       halfWidthM: w.halfWidthM + shoulderOf(w),
       heightM: Math.min(w.carPark?.headroomM ?? CROSSING_CLEARANCE_M[w.functional], Math.max(leastMouthM(w), cover - (w.carPark ? CAR_LINTEL_M : LINTEL_M))),
-      bedM: p.bedM, groundM: p.groundM, bore, through,
+      bedM: p.bedM, groundM: p.groundM, bore, through: through && !hill, ...(hill ? { vault: hill } : {}),
     })
   }
 

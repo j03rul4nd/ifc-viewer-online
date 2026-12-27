@@ -118,8 +118,46 @@ describe('how a model meets the street', () => {
     expect(has(g, 10, 5)).toBeNull()
     expect(insideRing((([x, , z]) => ({ x, y: z }))(at(10, 0, 5)), g.above[0])).toBe(true)
   })
+  it('has the outline of a garden in terraces, though little of it is level with the street', () => {
+    // The street falls three metres along the plot; the garden does it in two steps.
+    const g = look([['IFCSLAB', box(0, 0, 30, 20, -1.3, -0.5)], ['IFCSLAB', box(30, 0, 60, 20, -2.8, -2)]], (x, z) => -3 * ((x * Math.cos(TURN) + z * Math.sin(TURN)) / 60))
+    const inOwn = (x: number, z: number): boolean => { const [X, , Z] = at(x, 0, z); return g.own!.some((r) => insideRing({ x: X, y: Z }, r)) }
+    for (const x of [18, 28, 45, 58]) expect(inOwn(x, 10), `${x}`).toBe(true)
+    expect(inOwn(70, 10)).toBe(false)
+  })
   it('opens for a ramp and says so', () => {
     const g = look([['IFCSLAB', box(-20, -6, 20, 6, -4, -3.4)], ...roof(-0.6), ['IFCRAMP', box(10.2, 1.2, 18.8, 3.8, -3.7, -3.4, 0, -0.3)]])
     expect(has(g, 15, 2.5)).toBe('ramp')
+  })
+})
+
+describe('a road that goes into a hill', () => {
+  /** Flat, then a slope of one in two from x 20: at x 60 it is 20 m up. */
+  const slope = (wx: number, wz: number): number => Math.max(0, (wx * Math.cos(TURN) + wz * Math.sin(TURN) - 20) * 0.5)
+  /** Carriageway at 0.2 from x 0 to 90, walls beside its cutting up to `mouth`, a tube of 7 m from there on. */
+  const tunnel = (mouth: number, paving = 'IFCPAVEMENT'): Array<[string, T]> => [
+    [paving, box(0, -5, 90, 5, -0.4, 0.2)],
+    ['IFCWALL', box(0, -6, mouth, -5, -0.6, 1, Math.max(1, (mouth - 20) / 2 + 1))], ['IFCWALL', box(0, 5, mouth, 6, -0.6, 1, Math.max(1, (mouth - 20) / 2 + 1))],
+    ['IFCWALL', box(mouth, -6, 90, -5, -0.6, 7)], ['IFCWALL', box(mouth, 5, 90, 6, -0.6, 7)], ['IFCWALL', box(mouth, -6, 90, 6, 6.5, 7)],
+  ]
+  it('opens the hill over its cutting, however deep, and not over its tube', () => {
+    const g = look(tunnel(38), slope)
+    for (const x of [24, 30, 37]) expect(has(g, x, 0)).not.toBeNull()
+    for (const x of [40, 60, 80]) expect(has(g, x, 0)).toBeNull()
+  })
+  it('takes no notice of what stands on the road', () => {
+    const g = look([...tunnel(38), ['IFCSIGN', box(30, 3, 30.4, 3.4, 0.2, 3)]], slope)
+    expect(has(g, 30.2, 3.2)).not.toBeNull()
+  })
+  it('says how high the earth is over a tube that stands out of the slope, from behind its front', () => {
+    const g = look(tunnel(24), slope), hill = (x: number, z: number): number | null => { const [X, , Z] = at(x, 0, z); return g.hillAt!(X, Z) }
+    // The crown is at 7: a metre of earth on it, falling at both sides.
+    expect(hill(30, 0)).toBeCloseTo(8, 0)
+    expect(hill(30, 12)!).toBeLessThan(5.5); expect(hill(30, 12)!).toBeGreaterThan(2)
+    expect(hill(22, 0)).toBeNull(); expect(hill(24.8, 0)).toBeNull()
+    expect(has(g, 26, 0)).toBeNull()
+  })
+  it('puts no earth on the roof of a toll, nor on a bridge', () => {
+    expect(look(tunnel(20), () => 0).hillAt).toBeUndefined()
   })
 })

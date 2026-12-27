@@ -1,0 +1,50 @@
+{
+  "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+  "format": "ifc-viewer-scene",
+  "v": 1,
+  "meta": {
+    "title": "Tokyo · Takashimadaira — a housing block with open galleries (demo)",
+    "description": "A demo IFC 4.3 model of a housing block of eleven floors: every home opens on a gallery in the open air, with a stair at each end and a lift, and has a balcony to the south. It is invented; it stands on the outline of a real block taken from OpenStreetMap.",
+    "license": "CC BY 4.0 (this scene document). Plot outlines © OpenStreetMap contributors (ODbL).",
+    "tags": [
+      "tokyo",
+      "housing",
+      "gallery",
+      "IFC 4.3",
+      "demo"
+    ],
+    "place": {
+      "name": "Takashimadaira, Itabashi, Tokyo",
+      "lat": 35.78813,
+      "lon": 139.65748
+    },
+    "createdAt": "2026-12-27T00:00:00Z",
+    "notes": [
+      "The building is invented. It stands on the outline of a real block, taken from OpenStreetMap, and does not show that block.",
+      "Sizes of stairs, galleries and balconies are usual ones for this kind of block, not measurements."
+    ]
+  },
+  "models": [
+    {
+      "url": "/models/housing/gallery-block-tokyo.ifc",
+      "name": "gallery-block-tokyo.ifc"
+    }
+  ],
+  "view": {
+    "map": "terrain,buildings",
+    "finish": "file",
+    "solar": "2026-06-13T15:30",
+    "camera": {
+      "position": [
+        -24,
+        26,
+        40
+      ],
+      "target": [
+        34,
+        13,
+        -4
+      ]
+    }
+  }
+}

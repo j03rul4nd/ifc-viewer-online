@@ -107,9 +107,12 @@ describe('a name is whole or it is not there', () => {
     layer.setRegion('r', [name('place', 'East', 60, 0), name('place', 'West', -60, 0)])
     run(layer, lookingDown45(), SETTLED, true, [new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0)])
     expect(layer.debug().placed.map((k) => k.split('|')[1])).toEqual(['West'])
-    const shader = { fragmentShader: 'a\n#include <clipping_planes_fragment>\nb' }
+    const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.sprite.vertexShader, fragmentShader: 'a\n#include <clipping_planes_fragment>\nb' }
     shown(layer)[0].material.onBeforeCompile(shader as never, null as never)
     expect(shader.fragmentShader).not.toContain('clipping')
+    // On whole pixels: the lines of three.js that this replaces are still the ones there.
+    expect(shader.vertexShader).toContain('uLabelView;')
+    expect(shader.vertexShader).toContain('floor( at - lens + 0.5 )')
   })
 })
 

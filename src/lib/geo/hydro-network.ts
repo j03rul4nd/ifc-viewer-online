@@ -28,6 +28,8 @@ export interface LL { lat: number; lon: number }
 export type HydroStructureKind = 'waterfall' | 'weir' | 'dam' | 'lock_gate' | 'rapids'
 
 export interface HydroStructure {
+  /** The line it was mapped with across the water, when it was a line and not a point. */
+  across?: LL[]
   id: string
   kind: HydroStructureKind
   at: LL
@@ -344,12 +346,12 @@ export interface JoinPatch {
   id: string
   ring: LL[]
   nodeKey: string
-  role: 'junction' | 'mouth' | 'whitewater'
+  role: 'junction' | 'mouth' | 'whitewater' | 'sill'
   structure?: HydroStructure
 }
 
 export function joinPatches(net: HydroNetwork): JoinPatch[] {
-  const out: JoinPatch[] = []
+  const out: JoinPatch[] = [], acrossDone = new Set<string>()
   for (const n of net.nodes.values()) {
     if (n.kind === 'confluence' || n.kind === 'bifurcation' || n.kind === 'junction') {
       out.push({ id: `hj-${n.key}`, ring: disc(n.at, n.widthM * 0.55, 16), nodeKey: n.key, role: 'junction' })
@@ -365,6 +367,18 @@ export function joinPatches(net: HydroNetwork): JoinPatch[] {
   for (const e of net.edges) {
     for (const { vertex, s } of e.structures) {
       const a = e.line[Math.max(0, vertex - 1)], b = e.line[Math.min(e.line.length - 1, vertex + 1)]
+      // Mapped as a line it is as long as its line, from bank to bank, and not as wide as the river is guessed to be.
+      if (s.across && s.kind !== 'dam') {
+        const key = s.id.replace(/-\d+$/, '')
+        if (acrossDone.has(key)) continue
+        const strips = acrossStrips(s.across, a, b, Math.max(3, Math.min(12, s.dropM * 3)))
+        if (strips) {
+          acrossDone.add(key)
+          out.push({ id: `hw-${key}`, ring: strips.white, nodeKey: nodeKey(e.line[vertex]), role: 'whitewater', structure: s },
+            { id: `hs-${key}`, ring: strips.sill, nodeKey: nodeKey(e.line[vertex]), role: 'sill', structure: s })
+          continue
+        }
+      }
       out.push({
         id: `hw-${s.id}`, ring: band(e.line[vertex], a, b, e.widthM * 1.05, Math.max(2, Math.min(12, s.dropM * 0.8))),
         nodeKey: nodeKey(e.line[vertex]), role: 'whitewater', structure: s,
@@ -403,6 +417,31 @@ function flare(a: LL, b: LL, widthM: number, spread: number): LL[] {
     lon: b.lon + (dx * along - dy * side) / kx,
   })
   return [p(-back, h0), p(reach, h1), p(reach, -h1), p(-back, -h0)]
+}
+
+/**
+ * A weir along its own line: the crest it falls over, and the white water below it, whose far edge
+ * is torn. `a` to `b` is the way the river runs. Null for a line too short to say anything.
+ */
+function acrossStrips(line: ReadonlyArray<LL>, a: LL, b: LL, reachM: number): { sill: LL[]; white: LL[] } | null {
+  const { kx, ky } = frame(line[0]), m = line.map((p) => ({ x: (p.lon - line[0].lon) * kx, y: (p.lat - line[0].lat) * ky }))
+  const back = (x: number, y: number): LL => ({ lat: line[0].lat + y / ky, lon: line[0].lon + x / kx })
+  const flow = { x: (b.lon - a.lon) * kx, y: (b.lat - a.lat) * ky }, end = m[m.length - 1]
+  if (Math.hypot(end.x, end.y) < 6 || Math.hypot(end.x, end.y) > 900) return null
+  // Which side of the line the water falls to: one side for all of it.
+  const side = end.x * flow.y - end.y * flow.x > 0 ? 1 : -1
+  const crest: LL[] = [], upper: LL[] = [], lower: LL[] = []
+  let k = 0
+  for (let i = 1; i < m.length; i++) {
+    const p = m[i - 1], q = m[i], l = Math.hypot(q.x - p.x, q.y - p.y)
+    if (l < 0.01) continue
+    const nx = (-(q.y - p.y) / l) * side, ny = ((q.x - p.x) / l) * side, n = Math.max(1, Math.round(l / 2.5))
+    for (let j = i === 1 ? 0 : 1; j <= n; j++) {
+      const x = p.x + ((q.x - p.x) * j) / n, y = p.y + ((q.y - p.y) * j) / n, u = Math.abs(Math.sin(++k * 12.9898) * 43758.5453) % 1
+      crest.push(back(x - nx * 0.9, y - ny * 0.9)); upper.push(back(x, y)); lower.push(back(x + nx * reachM * (0.45 + 0.55 * u), y + ny * reachM * (0.45 + 0.55 * u)))
+    }
+  }
+  return { sill: [...crest, ...upper.slice().reverse()], white: [...upper, ...lower.reverse()] }
 }
 
 /** A rectangle across the course at `c`, `lengthM` long along the flow. */

@@ -13,6 +13,7 @@
 // Scene convention (repo-wide): x = east, y = up, z = −north, metres.
 
 import * as THREE from 'three'
+import { crispScale, crispTexture } from '../geo/crisp-text'
 import type { SkiPoi, SkiPoiKind } from './ski-data'
 
 export interface PoisProjection {
@@ -129,7 +130,9 @@ export function iconLabelSprite(text: string, kind: SkiPoiKind | 'snow_park', co
   const H = 40; const R = 15
   ctx.font = font
   const w = Math.ceil(ctx.measureText(text).width) + H + 14
-  canvas.width = w; canvas.height = H
+  const k = crispScale(LABEL_SCREEN_H, H)
+  canvas.width = Math.round(w * k); canvas.height = Math.round(H * k)
+  ctx.scale(k, k)
   ctx.fillStyle = 'rgba(255,255,255,0.9)' // theme-allow-color: 3D scene material
   ctx.beginPath(); ctx.roundRect?.(0, 0, w, H, 8); if (!ctx.roundRect) ctx.rect(0, 0, w, H); ctx.fill()
   ctx.fillStyle = color
@@ -137,8 +140,7 @@ export function iconLabelSprite(text: string, kind: SkiPoiKind | 'snow_park', co
   if (kind !== 'snow_park') drawIcon(ctx, kind, H / 2, H / 2, R)
   ctx.font = font; ctx.fillStyle = '#1d1f22'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left' // theme-allow-color: 3D scene material
   ctx.fillText(text, H + 4, H / 2 + 1)
-  const tex = new THREE.CanvasTexture(canvas)
-  tex.colorSpace = THREE.SRGBColorSpace
+  const tex = crispTexture(canvas)
   const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, sizeAttenuation: false, fog: false })
   const s = new THREE.Sprite(mat)
   s.scale.set(LABEL_SCREEN_H * (w / H), LABEL_SCREEN_H, 1)

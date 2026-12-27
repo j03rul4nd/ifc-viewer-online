@@ -32,6 +32,10 @@ const FACES: Record<HousingFamily, FacadeTypology> = {
     palette: [[0.82, 0.78, 0.69], [0.78, 0.74, 0.66], [0.84, 0.81, 0.75], [0.76, 0.68, 0.57], [0.74, 0.73, 0.70]],
     roofTones: [[0.60, 0.40, 0.31], [0.60, 0.58, 0.54], [0.56, 0.42, 0.34]], shutterTone: [0.70, 0.68, 0.62], groundFloorM: 3.2, storeyM: 2.75, bayM: 2.65, windowWidthM: 1.35, balconyProbability: 1, rhythms: [PANELS],
   },
+  comunidad: {
+    palette: [[0.62, 0.37, 0.28], [0.84, 0.82, 0.77], [0.74, 0.62, 0.48], [0.55, 0.34, 0.27], [0.80, 0.78, 0.73], [0.70, 0.48, 0.36], [0.66, 0.65, 0.63]],
+    roofTones: FLAT_ROOF, shutterTone: [0.72, 0.71, 0.68], groundFloorM: 3.2, storeyM: 2.9, bayM: 2.8, windowWidthM: 1.5, balconyProbability: 1, rhythms: [RENDER],
+  },
   danchi: {
     palette: [[0.86, 0.84, 0.78], [0.82, 0.80, 0.75], [0.88, 0.87, 0.84], [0.80, 0.75, 0.67]],
     roofTones: FLAT_ROOF, shutterTone: NO_LEAF, groundFloorM: 3.0, storeyM: 2.7, bayM: 2.9, windowWidthM: 1.6, balconyProbability: 1, rhythms: [2],
@@ -77,6 +81,8 @@ export function housingSide(h: HousingStyle, n: P2, lenM: number, street: boolea
   const k = n.x * h.face.x + n.y * h.face.y
   // Balconies to the street; behind them the gallery with the doors, where it is wide enough for one.
   if (h.family === 'mansion') return k > 0.72 ? 'living' : k < -0.72 && lenM > 7 ? 'entry' : k < -0.72 || lenM > 8 || (street && lenM > 4.5) ? 'court' : 'gable'
+  // All round: these have rooms on every side, the garden's as good as the street's.
+  if (h.family === 'comunidad') return h.piece || lenM < 5.4 ? 'gable' : k > 0.72 ? 'entry' : 'living'
   if (h.piece) return k > 0.72 ? 'entry' : 'gable'
   if (k > 0.72) return 'entry'
   if (k < -0.72 || h.tower) return 'living'
@@ -131,6 +137,7 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
   if (f !== 'blockrand') course(0.04, 0.02, 0.1, -1.2, (f === 'siedlung' ? 0.85 : 0.55) + 1.2, f === 'siedlung' ? BRICK : low)
   if (w.flatRoof) kit.box('bold', at(len / 2, 0.04), u, len + 0.16, 0.18, w.wallTopM - 0.13, 0.15, flats ? CONCRETE : pale)
   if (h.piece) { if (side === 'entry' && bay > 0) shaft(len / 2); return }
+  if (f === 'comunidad' && side === 'gable') { bands(); return }
   if (side === 'gable') { gable(); return }
   if (bay <= 0) return
 
@@ -149,6 +156,7 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
   }
   if (f === 'blockrand') { if (side === 'entry') street(); else yard(); return }
   if (f === 'reihe') { if (side === 'entry') houses(); else gardens(); return }
+  if (f === 'comunidad') { community(); return }
   if (gallery) { galleries(); return }
   if (f === 'mansion' && side === 'court') { back(); return }
   if (side === 'living') living(); else back()
@@ -206,6 +214,48 @@ export function housingFront(kit: ReliefKit, w: ReliefWall, h: HousingStyle, sid
       if (k === storeys - 1 && !es) for (let j = 0; j < bays; j++) if (whole(j) && (f === 'siedlung' ? j % 4 === 1 && whole(j + 1) : j % every === 1)) kit.box('bold', at(f === 'siedlung' ? mid(j) + bay / 2 : mid(j), deep / 2), u, (f === 'siedlung' ? 2 * bay - 0.2 : wide) + 0.2, deep + 0.1, z + w.storeyM - 0.14, 0.14, f === 'siedlung' ? WHITE : pale)
     }
     // Ground floor: windows behind bars in the south, plain ones elsewhere.
+    for (let j = 0; j < bays; j++) if (whole(j)) ground(mid(j), j)
+  }
+
+  /** Where each floor lies: a pale edge of the slab, on one building in three none. */
+  function bands(): void {
+    if (all % 3 === 0) return
+    for (let k = 0; k <= storeys; k++) { const z = floorZ(k); if (z < top + 0.3) kit.box('fine', at(len / 2, 0.03), u, len + 0.06, 0.09, z - 0.17, 0.17, mix(pale, WHITE, 0.45)) }
+  }
+
+  /**
+   * Flats with a terrace each, two bays of terrace and two of windows, the same on all the
+   * building: what differs from one to the next is what its people did with it.
+   */
+  function community(): void {
+    const kind = all % 100, rail: Railing = kind < 45 ? GLASS : kind < 75 ? SOLID : IRON, edge = mix(pale, WHITE, 0.45), dye = AWNINGS[4 - ((all >>> 5) % 3 === 0 ? 1 : 0)], deep = 1.55, panel = mix(w.wall, [0.16, 0.15, 0.15], 0.62)
+    const every = 4, turn = (all >>> 3) % 2 ? 0 : 1, terrace = (j: number): boolean => (j + turn) % every < 2
+    bands()
+    for (let k = 0; k < storeys; k++) {
+      const z = floorZ(k)
+      if (z + pane.sill + 2 * pane.halfH > top + 0.4) break
+      for (let j = 0; j < bays; j++) {
+        if (!whole(j)) continue
+        const c = mid(j), v = roll(k, j)
+        if (!terrace(j) || shafts.has(j)) {
+          // A darker panel joins the two windows of a pair into one band.
+          if (!shafts.has(j) && !terrace(j + 1) && whole(j + 1) && j + 1 < bays && !shafts.has(j + 1)) { const span = bay - 2 * win.halfW; if (span > 0.3) kit.box('fine', at(c + bay / 2, 0.02), u, span - 0.02, 0.07, z + win.sill, 2 * win.halfH, panel) }
+          if (!shafts.has(j)) sash(c, z, v)
+          continue
+        }
+        if ((j + turn) % every === 1 && whole(j - 1) && terrace(j - 1) && !shafts.has(j - 1)) continue
+        const two = (j + turn) % every === 0 && j + 1 < bays && whole(j + 1) && !shafts.has(j + 1), m = two ? c + bay / 2 : c, wd = two ? 2 * bay - 0.3 : bay - 0.35
+        kit.balcony(at(m, 0), u, wd, deep, z, 1.05, rail === SOLID ? edge : mix(edge, METAL, 0.25), rail)
+        // A wall between this terrace and the next flat's window, from slab to slab.
+        for (const q of [-1, 1]) kit.box('bold', at(m + q * (wd / 2 + 0.05), deep / 2), u, 0.1, deep, z - 0.12, w.storeyM, edge)
+        if (k === storeys - 1) kit.box('bold', at(m, deep / 2), u, wd + 0.2, deep + 0.06, z + w.storeyM - 0.16, 0.16, edge)
+        for (const q of two ? [-1, 1] : [0]) blind(m + q * bay / 2, z, v + q * 31, 0.05)
+        if (w.spare) continue
+        if (v < 300) { const drop = [0.5, 0.95, 1.4][v % 3]; kit.box('bold', at(m, deep + 0.05 + drop * 0.1), u, wd - 0.12, 0.03, z + w.storeyM - 0.2 - drop, drop, dye); kit.box('fine', at(m, deep + 0.03), u, wd - 0.05, 0.12, z + w.storeyM - 0.3, 0.13, mul(dye, 0.75)) }
+        else if (v < 520) plants(m, deep - 0.2, z + 0.1, wd * 0.6, v)
+        if (v % 7 < 3) { const x = m + (v % 2 ? 0.7 : -0.7); kit.box('fine', at(x, 0.85), u, 0.95, 0.6, z + 0.7, 0.05, v % 3 ? WHITE : [0.26, 0.16, 0.10]); kit.box('fine', at(x, 0.85), u, 0.08, 0.08, z, 0.7, METAL); for (const q of [-0.72, 0.72]) { kit.box('fine', at(x + q, 0.85), u, 0.42, 0.42, z + 0.42, 0.05, DARK); kit.box('fine', at(x + q * 1.27, 0.85), u, 0.04, 0.42, z + 0.42, 0.42, DARK) } }
+      }
+    }
     for (let j = 0; j < bays; j++) if (whole(j)) ground(mid(j), j)
   }
 

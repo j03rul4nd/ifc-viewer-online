@@ -70,6 +70,19 @@ function makeHost() {
 }
 
 describe('createPhotoLook', () => {
+  it('leaves a model in the colours of its file, near a preset or not', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { host, scene, mesh } = makeHost()
+    const own = new THREE.MeshLambertMaterial({ color: PBR_PRESETS.concrete.color }); mesh.material = own
+    let file = false; host.ownColours = () => file
+    const look = createPhotoLook(host); await look.enable()
+    const drawn = (): THREE.Material => { scene.onBeforeRender({} as never, scene, {} as never, {} as never, {} as never, {} as never); const m = mesh.material as THREE.Material; scene.onAfterRender({} as never, scene, {} as never, {} as never, {} as never, {} as never); return m }
+    expect(drawn()).not.toBe(own)
+    file = true
+    expect(drawn()).toBe(own)
+    await look.disable(); warn.mockRestore()
+  })
+
   it('applies, then restores every setting it touched', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const { host, renderer, scene, sun, mesh, fill } = makeHost()

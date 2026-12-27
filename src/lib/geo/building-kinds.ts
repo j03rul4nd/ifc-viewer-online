@@ -7,7 +7,7 @@
 
 import type { LatLonPoint, OsmFeature } from './osm-features'
 
-interface RawElement { type: string; id: number; tags?: Record<string, string>; geometry?: ReadonlyArray<LatLonPoint | null>; members?: ReadonlyArray<{ role: string; geometry?: ReadonlyArray<LatLonPoint | null> }> }
+export interface RawElement { type: string; id: number; tags?: Record<string, string>; geometry?: ReadonlyArray<LatLonPoint | null>; members?: ReadonlyArray<{ role: string; geometry?: ReadonlyArray<LatLonPoint | null> }> }
 
 /** Smaller than this it is a shop, a kiosk or a lift in the centre's grounds, m². */
 const MALL_MIN_M2 = 600
@@ -40,7 +40,7 @@ export function isDeckBuilding(t: Record<string, string>): boolean {
 export const isMallTag = (t: Record<string, string>): boolean => t['shop'] === 'mall' || t['shop'] === 'department_store'
 
 /** Every ring of ways and relations with their tags, outlines only. */
-function* areas(elements: ReadonlyArray<unknown>, want: (t: Record<string, string>) => boolean): Generator<{ el: RawElement; ring: LatLonPoint[] }> {
+export function* areas(elements: ReadonlyArray<unknown>, want: (t: Record<string, string>) => boolean): Generator<{ el: RawElement; ring: LatLonPoint[] }> {
   for (const raw of elements) {
     const el = raw as RawElement
     if (!el?.tags || el.type === 'node' || !want(el.tags)) continue
@@ -51,7 +51,7 @@ function* areas(elements: ReadonlyArray<unknown>, want: (t: Record<string, strin
   }
 }
 
-function inside(p: LatLonPoint, ring: ReadonlyArray<LatLonPoint>): boolean {
+export function insideRing(p: LatLonPoint, ring: ReadonlyArray<LatLonPoint>): boolean {
   let hit = false
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const a = ring[i], b = ring[j]
@@ -102,15 +102,15 @@ export function markBuildingKinds(features: ReadonlyArray<OsmFeature>, elements:
     }
     if (t['building'] === 'train_station' && m2 >= STATION_MIN_M2) f.style.stationHall = true
     if (m2 >= DECKS_MIN_M2 && (f.height.minHeightM ?? 0) < 0.5) {
-      const area = isDeckBuilding(t) ? { el: { tags: t } } : decks.find((d) => inside(c, d.ring))
+      const area = isDeckBuilding(t) ? { el: { tags: t } } : decks.find((d) => insideRing(c, d.ring))
       if (area) { f.style.decks = { levels: count(t['building:levels']) ?? count(t['parking:levels']) ?? count(area.el.tags?.['building:levels']) ?? count(area.el.tags?.['levels']) }; guessed(f, DECKS_GUESS * 2.9); continue }
     }
-    if (m2 >= MALL_MIN_M2 && (isMallTag(t) || malls.some((m) => m.el.tags !== t && inside(c, m.ring) && (!t['building'] || /^(yes|retail|commercial|supermarket|mall)$/.test(t['building']))))) {
+    if (m2 >= MALL_MIN_M2 && (isMallTag(t) || malls.some((m) => m.el.tags !== t && insideRing(c, m.ring) && (!t['building'] || /^(yes|retail|commercial|supermarket|mall)$/.test(t['building']))))) {
       f.style.mall = true
       guessed(f, MALL_GUESS_M)
       if (f.style.use === undefined || f.style.use === 'generic') f.style.use = 'retail'
     }
     // Its cars are on the roof: the lines go on the highest flat roof under them.
-    for (const r of roofs) if (m2 >= 300 && inside(middle(r.ring), f.ring)) (f.style.roofLots ??= []).push(r.ring)
+    for (const r of roofs) if (m2 >= 300 && insideRing(middle(r.ring), f.ring)) (f.style.roofLots ??= []).push(r.ring)
   }
 }

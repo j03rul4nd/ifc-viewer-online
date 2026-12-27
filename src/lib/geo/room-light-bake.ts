@@ -10,7 +10,11 @@
 //
 // PURE: no three.js. Runs in a worker (room-light.worker).
 
+import { markIndoors } from './room-indoors'
+
 export interface RoomLightInput {
+  /** A house over the ground: its windows and doors. Then the third byte of `b` says how far indoors a cell lies (room-indoors). */
+  shell?: Float32Array
   /** Triangles of what blocks light, nine numbers each, metres in the grid's own axes. */
   solids: Float32Array
   /** Lamps as points: x, y, z, share of one lamp's light. Below 0 the point only glows: a long lamp seen in a floor is a line. */
@@ -102,6 +106,19 @@ export function bakeRoomLight(input: RoomLightInput): RoomLight {
   // A wall on side q shows its other face, q ^ 1, to the cell.
   // What the walls give back spreads through the open cells, and dies away into tunnels.
   const step = [1, -1, nx, -nx, nxy, -nxy]
+  // A curved or a slanted wall is a stair of cells, and a step of it stands in the light of the cell in its
+  // corner: that is no shadow. Beside a wall a cell has at least what its lit neighbours have.
+  for (let pass = 0; pass < 2; pass++) for (const e of face) {
+    const more: number[] = []
+    for (let z = 1; z < nz - 1; z++) for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) {
+      const i = x + nx * y + nxy * z
+      if (solid[i]) continue
+      let wall = false, s = 0, w = 0
+      for (const d of step) { const j = i + d; if (solid[j]) wall = true; else if (e[j] > 0) { s += e[j]; w++ } }
+      if (wall && w > 1 && (s / w) * 0.9 > e[i]) more.push(i, (s / w) * 0.9)
+    }
+    for (let k = 0; k < more.length; k += 2) e[more[k]] = more[k + 1]
+  }
   let air = new Float32Array(n), next = new Float32Array(n)
   const open: number[] = []
   for (let z = 1; z < nz - 1; z++) for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) { const i = x + nx * y + nxy * z; if (!solid[i]) open.push(i) }
@@ -153,6 +170,12 @@ export function bakeRoomLight(input: RoomLightInput): RoomLight {
     b[i * 4 + 2] = Math.min(255, Math.round(255 * Math.min(1, glow[i])))
     for (let q = 0; q < 4; q++) a[i * 4 + q] = byte(sum[q][i])
     b[i * 4] = byte(sum[4][i]); b[i * 4 + 1] = byte(sum[5][i]); b[i * 4 + 3] = solid[i] ? 0 : 255
+  }
+  if (input.shell) {
+    const shell = new Uint8Array(n)
+    markSolids(input.shell, min, cells, cellM, shell)
+    const inside = markIndoors(solid, shell, cells, cellM)
+    for (let i = 0; i < n; i++) b[i * 4 + 2] = inside[i]
   }
   return { a, b, scale: top, ms: performance.now() - t0 }
 }

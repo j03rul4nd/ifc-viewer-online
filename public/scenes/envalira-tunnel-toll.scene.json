@@ -1,0 +1,213 @@
+{
+  "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+  "format": "ifc-viewer-scene",
+  "v": 1,
+  "meta": {
+    "title": "A mountain tunnel and its toll on the 3D map (demo)",
+    "description": "Two demo IFC 4.3 models on the real relief of a mountain pass: a six-lane toll plaza and 287 metres of road that go through a cutting and a portal into a lined tunnel. The mapped road meets them at both ends, the ground opens over the cutting and closes over the tube.",
+    "license": "CC BY 4.0 (this scene document and its two models). Roads, buildings and names: © OpenStreetMap contributors (ODbL).",
+    "tags": [
+      "tunnel",
+      "toll",
+      "road",
+      "infrastructure",
+      "andorra",
+      "IFC 4.3",
+      "demo"
+    ],
+    "place": {
+      "name": "Envalira, Encamp (Andorra)",
+      "lat": 42.549,
+      "lon": 1.697
+    },
+    "createdAt": "2026-12-27T00:00:00Z",
+    "notes": [
+      "Both models are invented, with typical dimensions. They are not the toll nor the tunnel that stand there and were not made from their drawings.",
+      "The line of the road, the lanes and their directions, the kinds of payment and the clearance come from OpenStreetMap; the relief from the elevation data of the map.",
+      "Only the first 200 metres of the tube are modelled. Where they end there is a dark wall: the mapped tunnel is much longer."
+    ]
+  },
+  "models": [
+    {
+      "url": "/models/envalira/envalira-toll-demo.ifc",
+      "name": "envalira-toll-demo.ifc"
+    },
+    {
+      "url": "/models/envalira/envalira-tunnel-demo.ifc",
+      "name": "envalira-tunnel-demo.ifc"
+    }
+  ],
+  "view": {
+    "map": "terrain,buildings",
+    "finish": "file",
+    "solar": "2026-03-20T17:00",
+    "camera": {
+      "position": [
+        -223.3,
+        92.9,
+        -11.7
+      ],
+      "target": [
+        110.6,
+        1.6,
+        -78.2
+      ]
+    }
+  },
+  "story": {
+    "steps": [
+      {
+        "title": {
+          "en": "One road, two models",
+          "es": "Una carretera, dos modelos",
+          "ca": "Una carretera, dos models",
+          "fr": "Une route, deux modèles",
+          "de": "Eine Straße, zwei Modelle",
+          "it": "Una strada, due modelli",
+          "pt": "Uma estrada, dois modelos",
+          "ja": "一本の道路、二つのモデル",
+          "zh": "一条道路，两个模型",
+          "th": "ถนนหนึ่งเส้น สองโมเดล"
+        },
+        "text": {
+          "en": "A toll plaza and the mouth of a tunnel, two IFC 4.3 files, on the real mountain. The mapped road runs up to each model and goes on behind it. Both models are invented; the place, the lanes and the relief are not.",
+          "es": "Un peaje y la boca de un túnel, dos archivos IFC 4.3, sobre la montaña real. La carretera del mapa llega a cada modelo y sigue detrás. Los dos modelos son inventados; el lugar, los carriles y el relieve, no.",
+          "ca": "Un peatge i la boca d'un túnel, dos fitxers IFC 4.3, sobre la muntanya real. La carretera del mapa arriba a cada model i continua al darrere. Els dos models són inventats; el lloc, els carrils i el relleu, no.",
+          "fr": "Un péage et l'entrée d'un tunnel, deux fichiers IFC 4.3, sur la vraie montagne. La route de la carte arrive à chaque modèle et continue derrière. Les deux modèles sont inventés ; le lieu, les voies et le relief, non.",
+          "de": "Eine Mautstelle und ein Tunnelportal, zwei IFC-4.3-Dateien, am echten Berg. Die Straße der Karte reicht bis an jedes Modell und geht dahinter weiter. Beide Modelle sind erfunden; Ort, Fahrspuren und Gelände nicht.",
+          "it": "Un casello e l'imbocco di una galleria, due file IFC 4.3, sulla montagna vera. La strada della mappa arriva a ogni modello e prosegue dietro. I due modelli sono inventati; il luogo, le corsie e il rilievo no.",
+          "pt": "Uma portagem e a boca de um túnel, dois ficheiros IFC 4.3, na montanha real. A estrada do mapa chega a cada modelo e continua atrás dele. Os dois modelos são inventados; o lugar, as faixas e o relevo não.",
+          "ja": "料金所とトンネルの坑口、二つの IFC 4.3 ファイルを実際の山に置いています。地図の道路は各モデルまで続き、その先へ延びます。モデルは架空ですが、場所、車線、地形は実際のものです。",
+          "zh": "收费站和隧道洞口，两个 IFC 4.3 文件，放在真实的山上。地图上的道路接到每个模型，并在其后继续。两个模型是虚构的；地点、车道和地形是真实的。",
+          "th": "ด่านเก็บเงินและปากอุโมงค์ ไฟล์ IFC 4.3 สองไฟล์ บนภูเขาจริง ถนนบนแผนที่มาถึงแต่ละโมเดลและไปต่อด้านหลัง โมเดลทั้งสองสมมติขึ้น แต่สถานที่ ช่องจราจร และภูมิประเทศเป็นของจริง"
+        },
+        "camera": {
+          "position": [
+            -223.3,
+            92.9,
+            -11.7
+          ],
+          "target": [
+            110.6,
+            1.6,
+            -78.2
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Six lanes, three each way",
+          "es": "Seis carriles, tres por sentido",
+          "ca": "Sis carrils, tres per sentit",
+          "fr": "Six voies, trois par sens",
+          "de": "Sechs Spuren, drei je Richtung",
+          "it": "Sei corsie, tre per senso",
+          "pt": "Seis faixas, três por sentido",
+          "ja": "6 車線、片側 3 車線ずつ",
+          "zh": "六条车道，每个方向三条",
+          "th": "หกช่องจราจร ฝั่งละสามช่อง"
+        },
+        "text": {
+          "en": "Islands, booths, barriers, signals and a height gauge. The mapped toll house gives way to the model; the office beside it stays.",
+          "es": "Isletas, cabinas, barreras, semáforos y un gálibo. La caseta del mapa deja su sitio al modelo; la oficina de al lado se queda.",
+          "ca": "Illetes, cabines, barreres, semàfors i un gàlib. La caseta del mapa deixa el lloc al model; l'oficina del costat es queda.",
+          "fr": "Îlots, cabines, barrières, feux et un gabarit. Le péage de la carte laisse sa place au modèle ; le bureau d'à côté reste.",
+          "de": "Inseln, Kabinen, Schranken, Signale und eine Höhenkontrolle. Das Mauthaus der Karte macht dem Modell Platz; das Büro daneben bleibt.",
+          "it": "Isole, cabine, barriere, semafori e una sagoma limite. Il casello della mappa lascia il posto al modello; l'ufficio accanto resta.",
+          "pt": "Ilhas, cabines, barreiras, sinais e um limitador de altura. A portagem do mapa dá lugar ao modelo; o escritório ao lado fica.",
+          "ja": "アイランド、ブース、遮断機、信号、高さ制限バー。地図の料金所はモデルに置き換わり、隣の事務所は残ります。",
+          "zh": "收费岛、收费亭、栏杆、信号灯和限高架。地图上的收费站让位给模型；旁边的办公楼保留。",
+          "th": "เกาะ ตู้เก็บเงิน ไม้กั้น สัญญาณไฟ และคานจำกัดความสูง ด่านบนแผนที่หลีกให้โมเดล ส่วนสำนักงานข้างๆ ยังอยู่"
+        },
+        "camera": {
+          "position": [
+            -30.0,
+            1.5,
+            -92.6
+          ],
+          "target": [
+            -10.7,
+            2.4,
+            -87.0
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Into the mountain",
+          "es": "Hacia dentro de la montaña",
+          "ca": "Cap a dins de la muntanya",
+          "fr": "Dans la montagne",
+          "de": "In den Berg hinein",
+          "it": "Dentro la montagna",
+          "pt": "Para dentro da montanha",
+          "ja": "山の中へ",
+          "zh": "驶入山体",
+          "th": "เข้าสู่ภูเขา"
+        },
+        "text": {
+          "en": "The ground of the map opens over the cutting of the model and closes over its tube.",
+          "es": "El terreno del mapa se abre sobre la trinchera del modelo y se cierra sobre su tubo.",
+          "ca": "El terreny del mapa s'obre sobre la trinxera del model i es tanca sobre el seu tub.",
+          "fr": "Le terrain de la carte s'ouvre au-dessus de la tranchée du modèle et se referme sur son tube.",
+          "de": "Das Gelände der Karte öffnet sich über dem Einschnitt des Modells und schließt sich über seiner Röhre.",
+          "it": "Il terreno della mappa si apre sopra la trincea del modello e si chiude sopra la sua canna.",
+          "pt": "O terreno do mapa abre-se sobre a trincheira do modelo e fecha-se sobre o seu tubo.",
+          "ja": "地図の地面は、モデルの切土の上で開き、トンネル本体の上で閉じます。",
+          "zh": "地图的地面在模型的路堑处打开，在隧道洞身上方闭合。",
+          "th": "พื้นดินของแผนที่เปิดเหนือร่องถนนของโมเดล และปิดเหนือตัวอุโมงค์"
+        },
+        "camera": {
+          "position": [
+            288.4,
+            6.6,
+            -57.9
+          ],
+          "target": [
+            319.7,
+            9.8,
+            -66.0
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Inside",
+          "es": "Dentro",
+          "ca": "A dins",
+          "fr": "À l'intérieur",
+          "de": "Innen",
+          "it": "All'interno",
+          "pt": "No interior",
+          "ja": "内部",
+          "zh": "隧道内部",
+          "th": "ภายใน"
+        },
+        "text": {
+          "en": "Two hundred metres of lining with lamps, fans, niches, a lay-by and a cross-passage. Click any part: each is an IFC element with its class and properties.",
+          "es": "Doscientos metros de revestimiento con luces, ventiladores, nichos, un apartadero y una galería de evacuación. Haz clic en cualquier parte: cada una es un elemento IFC con su clase y sus propiedades.",
+          "ca": "Dos-cents metres de revestiment amb llums, ventiladors, nínxols, un apartador i una galeria d'evacuació. Fes clic a qualsevol part: cadascuna és un element IFC amb la seva classe i les seves propietats.",
+          "fr": "Deux cents mètres de revêtement avec éclairage, ventilateurs, niches, un garage et une galerie d'évacuation. Cliquez sur une pièce : chacune est un élément IFC avec sa classe et ses propriétés.",
+          "de": "Zweihundert Meter Innenschale mit Leuchten, Ventilatoren, Nischen, einer Pannenbucht und einem Querschlag. Klicken Sie ein Teil an: Jedes ist ein IFC-Element mit Klasse und Eigenschaften.",
+          "it": "Duecento metri di rivestimento con luci, ventilatori, nicchie, una piazzola e un bypass. Fai clic su una parte: ognuna è un elemento IFC con la sua classe e le sue proprietà.",
+          "pt": "Duzentos metros de revestimento com luzes, ventiladores, nichos, uma baia de paragem e uma galeria de evacuação. Clique em qualquer parte: cada uma é um elemento IFC com a sua classe e as suas propriedades.",
+          "ja": "照明、換気ファン、非常用設備、非常駐車帯、避難連絡坑を備えた 200 m の覆工。どの部分もクリックできます。一つ一つがクラスとプロパティを持つ IFC 要素です。",
+          "zh": "两百米衬砌，配有灯具、风机、设备洞室、紧急停车带和横通道。点击任意部分：每一个都是带类别和属性的 IFC 构件。",
+          "th": "ผนังอุโมงค์สองร้อยเมตร พร้อมไฟ พัดลม ช่องอุปกรณ์ ที่จอดฉุกเฉิน และทางหนีภัย คลิกส่วนใดก็ได้ ทุกชิ้นเป็นองค์ประกอบ IFC ที่มีคลาสและคุณสมบัติ"
+        },
+        "camera": {
+          "position": [
+            321.2,
+            7.1,
+            -64.2
+          ],
+          "target": [
+            375.4,
+            9.4,
+            -78.2
+          ]
+        }
+      }
+    ]
+  }
+}

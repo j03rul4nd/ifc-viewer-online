@@ -99,6 +99,7 @@ import { dropWhere, findGores, laneDropTapers, type FoundGore, type GoreRoad, ty
 import { appendSheet, sceneDeckMergeSteps, type SceneDecks, type SheetDraw } from './deck-merge-scene'
 import type { DeckLevel, DeckSheet } from './deck-merge'
 import { runToEnd, type Steps } from './steps'
+import { mouthLid } from './tunnel-portal'
 import { sceneEarthworksSteps, sceneStreetBridges, sceneStreetBridgeSteps, type SceneEarthworks } from './street-earthworks'
 import { appendStreetBridge } from './bridge-body'
 import { isChineseBuilt } from './chinese-kinds'
@@ -108,7 +109,7 @@ import { CUT_FROM_M, CUT_WORTH_M, outsideCutsSteps } from './earthworks'
 import { groundForSolver, roadContextOf, sceneRoadContextSteps } from './scene-road-context'
 import {
   appendEarthworks, CAST_DEPTH, deckBay, isRampTop, lidMesh, LID_TOP_LIFT_M, platformBase, SLAB_M, structureMesh,
-  INTERIOR_ORDER, LID_LIFT_M, StructureSink, type DeckEdge,
+  INTERIOR_ORDER, LID_LIFT_M, StructureSink, timberRail, vaultsBeside, type DeckEdge,
 } from './road-structures'
 import { isSeaCut } from './coastline'
 import { busPlanOptions, busPlansFor } from './bus-stop-mesh'
@@ -1350,8 +1351,22 @@ function outlineDeckM(
       n++
     }
   }
-  if (n < OUTLINE_MIN_STATIONS) return null
-  return { elevationM: elevSum / n, groundM: groundSum / n }
+  if (n >= OUTLINE_MIN_STATIONS) return { elevationM: elevSum / n, groundM: groundSum / n }
+  // A short bridge over a moat has no level stretch at all: its way runs from bank to bank, and
+  // the outline is the deck of it. Without this the deck hung five metres over its own path.
+  let best: { elevationM: number; groundM: number } | null = null, most = 1
+  for (const profile of vertical.values()) {
+    if (profile.structure !== 'bridge') continue
+    let e = 0, g = 0, k = 0
+    for (let i = 0; i < profile.points.length; i++) {
+      const q = profile.points[i]
+      if (q.x < minX || q.x > maxX || q.y < minY || q.y > maxY || !pointInRing(q.x, q.y, poly)) continue
+      e += profile.elevationM[i]; g += profile.groundM[i]; k++
+    }
+    // Most of the way is on it: one that only brushes the edge is another bridge.
+    if (k > most && k * 2 > profile.points.length) { most = k; best = { elevationM: e / k, groundM: g / k } }
+  }
+  return best
 }
 
 /** How far under the ways it carries a bridge outline is drawn, metres. */
@@ -2538,7 +2553,11 @@ export function* linearLayerSteps(
         for (const [q0, q1] of railingOutsideElevators(
           new THREE.Vector3(a.x, a.y, structuralZ(a.x, a.y) + lift),
           new THREE.Vector3(b.x, b.y, structuralZ(b.x, b.y) + lift), liftCentres, 1.9 * mToN)) {
-          structures.handrail(toLocal(q0), toLocal(q1), q0.z, q1.z, HANDRAIL_H_M)
+          const a0 = toLocal(q0), b0 = toLocal(q1)
+          if (deckEdgeOf(featureById.get(id)) === 'timber') {
+            const l = Math.hypot(b0.x - a0.x, b0.y - a0.y) || 1, k = (mid.x - a0.x) * -(b0.y - a0.y) + (mid.y - a0.y) * (b0.x - a0.x) > 0 ? -1 : 1
+            timberRail(structures, a0, b0, q0.z, q1.z, { x: (-(b0.y - a0.y) / l) * k, y: ((b0.x - a0.x) / l) * k })
+          } else structures.handrail(a0, b0, q0.z, q1.z, HANDRAIL_H_M)
         }
       }
       return
@@ -4442,6 +4461,10 @@ function* lidSteps(
   works: SceneEarthworks, opts: LayerMeshOptions, frame: GroundFrame, origin: { nx: number; ny: number },
 ): Steps<Float32Array> {
   const mToN = frame.mToN, out: number[] = []
+  for (const p of works.portals) if (p.vault) {
+    const b = vaultsBeside(p, works.portals)
+    out.push(...mouthLid(p, works.ways.find((w) => w.id === p.wayId), Math.min(b.left ?? Infinity, b.right ?? Infinity) < 40, frame.zAtElevationM(p.groundM) + (p.bedM - p.groundM) * mToN, mToN))
+  }
   for (const r of works.cuts) {
     yield
     // At the top of a ramp the lid comes down to the street: standing over it, it
@@ -5081,7 +5104,11 @@ function* seededTrees(
   const realTrees = buildPointKeepOut(features
     .filter((f) => f.kind === 'tree' && f.point && !f.id.startsWith(SEEDED_TREE_PREFIX))
     .map((f) => toMetres(f.point!)))
-  const blocked = (x: number, y: number): boolean => clearance(x, y) || realTrees(x, y)
+  // Bamboo is stems, not crowns (japan-lanes-mesh), and rows of graves leave no room for a wood:
+  // neither for their own trees nor for those of a larger wood mapped over them.
+  const bare = (f: OsmFeature): boolean => !!f.style.bamboo || !!f.style.graves || f.style.garden?.kind === 'dry'
+  const kept = buildKeepOut(features.filter((f) => bare(f) && f.ring).map((f) => f.ring!.map(toMetres)))
+  const blocked = (x: number, y: number): boolean => clearance(x, y) || realTrees(x, y) || kept(x, y)
 
   /**
    * What each polygon grows, kept beside the seed regions rather than inside
@@ -5092,7 +5119,7 @@ function* seededTrees(
     green.map((f) => [f.id, { cover: f.style.cover!, tagged: f.style.coverShape !== undefined }]),
   )
 
-  const regions: Array<SeedRegion & { tagged: boolean }> = green.map((f) => ({
+  const regions: Array<SeedRegion & { tagged: boolean }> = green.filter((f) => !bare(f)).map((f) => ({
     id: f.id,
     ringM: f.ring!.map(toMetres),
     cover: f.style.cover!,

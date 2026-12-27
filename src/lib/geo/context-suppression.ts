@@ -25,6 +25,8 @@
 import { ringTester } from './pond-carve'
 import * as THREE from 'three'
 import type { FeatureKind, OsmFeature, LatLonPoint } from './osm-features'
+import { isCourt } from './model-courts'
+import { FILLS_HULL, sharedByCount } from './plan-share'
 
 /**
  * What the model IS, which decides what it is entitled to replace.
@@ -68,6 +70,8 @@ export interface ModelFootprint {
   level?: ModelLevel
   /** Under the ground this model is a station or a hall: it holds tracks and ways down, not the road tunnel beside it. */
   noRoads?: boolean
+  /** The model's own ground, terraces and all: only a mapped court gives way to it (model-courts). */
+  courtsOnly?: boolean
   /** Which model, for whoever has to say why something went. */
   modelId?: string
   /** Where the model comes up to the street, for the mapped mouth it replaces. */
@@ -228,6 +232,9 @@ const OVERLAP_FRACTION = 0.3
  * against its block and a low annexe against its neighbour all clear it.
  */
 export const DWARFED_SHARE = 1 / 3
+
+/** A mapped shopping centre this many times the plan of a model of one is more than the model shows. */
+const HALL_PIECE_TIMES = 1.8
 
 /** Height sources that are evidence about the building rather than a guess. */
 const MEASURED_HEIGHT: ReadonlySet<string> = new Set(['osm', 'overture'])
@@ -486,18 +493,26 @@ export function explainSuppression(
       if (p.y > maxY) maxY = p.y
     }
     const centre = polygonCentre(poly)
+    const hullLocal = convexHull(poly.map((p) => ({ x: p.x - centre.x, y: p.y - centre.y })))
+    const holds = ringTester(poly), area = polygonArea(poly)
+    // An L, a U or a garden between houses: its hull and its middle speak for ground that is not its own.
+    const notched = area < polygonArea(hullLocal) * FILLS_HULL
     return {
       poly, minX, minY, maxX, maxY,
       // A long model's plan has thousands of corners: walked whole for every vertex, it held the page 16 s.
-      holds: ringTester(poly),
-      area: polygonArea(poly),
+      holds,
+      area,
       centre,
+      notchedLocal: notched ? poly.map((p) => ({ x: p.x - centre.x, y: p.y - centre.y })) : null,
+      centred: !notched || holds(centre.x, centre.y),
       // The clip window for the overlap test, hulled once and held about the
       // model's own centre so the clipper works on numbers with room in them.
-      hullLocal: convexHull(poly.map((p) => ({ x: p.x - centre.x, y: p.y - centre.y }))),
+      hullLocal,
       policy: { ...DEFAULT_POLICY[f.kind], ...overrides },
       riseM: f.riseM,
       level: f.level,
+      mall: f.kind === 'mall',
+      courtsOnly: f.courtsOnly,
       noRoads: f.noRoads,
       modelId: f.modelId,
       infrastructure: DEFAULT_POLICY[f.kind] !== BUILDING_POLICY,
@@ -523,7 +538,8 @@ export function explainSuppression(
     let box: ReturnType<typeof boxOf> | null = null
     let ringN: Array<{ x: number; y: number }> | null = null
     for (const f of prepared) {
-      if (!f.policy[feature.kind]) continue
+      const court = f.courtsOnly === true
+      if (court ? !isCourt(feature) : !f.policy[feature.kind]) continue
       if (f.level && !clashes(f.level)) continue
       if (f.noRoads && feature.kind === 'road' && feature.functional !== 'pedestrian') continue
       const same: Suppressed = { why: f.infrastructure && feature.kind !== 'building' && !feature.point ? 'infrastructure' : 'same', modelId: f.modelId }
@@ -556,12 +572,16 @@ export function explainSuppression(
         if (p.x < f.minX || p.x > f.maxX || p.y < f.minY || p.y > f.maxY) continue
         if (f.holds(p.x, p.y)) inside++
       }
+      // The gallery of a shopping centre is a piece of the hall mapped round it: that one is opened (host-building).
+      if (f.mall && feature.kind === 'building' && (feature.style?.mall || feature.style?.use === 'retail') && f.area > 0 && polygonArea(projected) > f.area * HALL_PIECE_TIMES
+        && overlapArea(projected.map((p) => ({ x: p.x - f.centre.x, y: p.y - f.centre.y })), f.hullLocal) > f.area * 0.55) continue
       // A building several times the model's height is not the model, however
       // much of it stands in the model's plan — see DWARFED_SHARE.
       const dwarfed = feature.kind === 'building' && f.riseM !== undefined
         && MEASURED_HEIGHT.has(feature.height?.source ?? '')
         && f.riseM < (feature.height.heightM - feature.height.minHeightM) * DWARFED_SHARE
       if (!dwarfed && inside / projected.length >= COVERAGE_FRACTION) return same
+      if (court) continue
       // A building:PART touching the plan is a piece of the structure the model
       // replaces. The Oriental Pearl is mapped as some sixty parts and no
       // outline; the ones at the feet of its raking legs only straddle the
@@ -586,7 +606,7 @@ export function explainSuppression(
       if (ringArea > f.area * CONTAINMENT_AREA_RATIO) continue
 
       // Direction two: the model sits inside the mapped feature.
-      if (f.centre.x >= rMinX && f.centre.x <= rMaxX
+      if (f.centred && f.centre.x >= rMinX && f.centre.x <= rMaxX
         && f.centre.y >= rMinY && f.centre.y <= rMaxY
         && pointInPolygon(f.centre, projected)) {
         return same
@@ -599,8 +619,9 @@ export function explainSuppression(
       // every distant feature away.
       if (rMaxX < f.minX || rMinX > f.maxX || rMaxY < f.minY || rMinY > f.maxY) continue
       const ringLocal = projected.map((p) => ({ x: p.x - f.centre.x, y: p.y - f.centre.y }))
+      const enough = Math.min(ringArea, f.area) * OVERLAP_FRACTION
       const shared = overlapArea(ringLocal, f.hullLocal)
-      if (shared > 0 && shared >= Math.min(ringArea, f.area) * OVERLAP_FRACTION) return same
+      if (shared > 0 && shared >= enough && (!f.notchedLocal || sharedByCount(ringLocal, f.notchedLocal) >= enough)) return same
     }
     return null
   }

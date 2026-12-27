@@ -13,6 +13,7 @@
 // PURE: outlines in metres and heights in, features out.
 
 import { outlineRemainder } from './building-parts'
+import { openHall, planBox } from './host-section'
 import type { ModelParts } from './model-ground'
 import type { LatLonPoint, OsmFeature } from './osm-features'
 
@@ -28,12 +29,17 @@ export const INSIDE_CUT_M = 1.5
 
 /** How one piece of an opened building is drawn (building-mesh). */
 export interface HostCut {
-  piece: 'under' | 'beside' | 'over'
+  /** `rest` is a hall as it was, but for the well over its shop (host-section). */
+  piece: 'under' | 'beside' | 'over' | 'rest'
   /** Ground of the whole building, elevation in metres: a piece has other corners, and another ground. */
   groundM: number
   /** Foot and head of the flat's storey over that ground. */
   footM: number
   headM: number
+  /** Outlines of what was cut out: a wall along one is a section through the building, not a front. */
+  openings?: LatLonPoint[][]
+  /** Edges of its top where a walk ends in the air. */
+  rails?: Array<[LatLonPoint, LatLonPoint]>
 }
 
 /** What is asked of a building to open it. */
@@ -44,6 +50,10 @@ export interface FlatOnMap {
   modelId: string
   /** Outlines of what it covers, metres in the plane of the map. */
   plan: ReadonlyArray<ReadonlyArray<P>>
+  /** Which way its shop window looks, where it has one. */
+  front?: P | null
+  /** The shared part of a centre: it stands in a hall that stays, and never opens a house. */
+  gallery?: boolean
 }
 
 export interface FlatHost {
@@ -57,6 +67,8 @@ export interface FlatHost {
   basis?: 'height' | 'levels' | 'guess'
   footM: number
   headM: number
+  /** It stands in another file of the same building, a shop in its gallery: that one opened it. */
+  within?: string
 }
 
 /** Under this much of a flat a mapped building only touches it: the wall two houses share. */
@@ -65,6 +77,10 @@ const TOUCH_SHARE = 0.18
 const HELD_SHARE = 0.55
 /** A storey is not lower than this, nor a flat of two higher. */
 const STOREY_M = [2, 9] as const
+/** A hall is this large at the least, and this many times what stands in it. */
+const HALL_M2 = 900, HALL_TIMES = 1.8
+/** A shop this much inside the plan of a gallery stands in it. */
+const NESTED_SHARE = 0.8
 /** The cut stops short of the flat, or the two walls would lie in one plane. */
 const CLEAR_M = 0.03
 /** Between the floor people walk on and the building under it. */
@@ -98,6 +114,10 @@ export function floorOf(model: ModelParts): number | null {
   return low + (k + 1) * BIN
 }
 
+/** A shopping centre, a market, a large store: opened over the shop alone, never storey by storey. */
+export const isHall = (f: Pick<OsmFeature, 'style'>, areaM2: number, guestM2: number): boolean =>
+  (f.style.mall === true || f.style.use === 'retail' || f.style.store !== undefined) && areaM2 > HALL_M2 && areaM2 > guestM2 * HALL_TIMES
+
 /**
  * Open every building a flat stands in.
  *
@@ -111,13 +131,17 @@ export function openHosts<T extends Openable>(
 ): { features: T[]; hosts: FlatHost[] } {
   if (flats.length === 0) return { features: features as T[], hosts: [] }
   let out = features as T[]
-  const hosts: FlatHost[] = []
-  for (const flat of flats) {
+  const hosts: FlatHost[] = [], galleries: Array<{ box: P[]; host: FlatHost }> = []
+  const sizeOf = (f: FlatOnMap): number => f.plan.reduce((a, r) => a + (r.length >= 3 ? areaOf(r) : 0), 0)
+  // The largest first: the gallery before its shops.
+  for (const flat of [...flats].sort((a, b) => sizeOf(b) - sizeOf(a))) {
     const plan = flat.plan.filter((r) => r.length >= 3), size = plan.reduce((a, r) => a + areaOf(r), 0)
     if (size < 4) continue
+    const round = galleries.find((g) => size - outlineRemainder(plan[0], [], [g.box]).reduce((a, r) => a + areaOf(r.ring), 0) > size * NESTED_SHARE)
+    if (round) { hosts.push({ ...round.host, modelId: flat.modelId, within: round.host.modelId }); continue }
     const box = [Infinity, Infinity, -Infinity, -Infinity]
     for (const r of plan) for (const p of r) { box[0] = Math.min(box[0], p.x); box[1] = Math.min(box[1], p.y); box[2] = Math.max(box[2], p.x); box[3] = Math.max(box[3], p.y) }
-    const held = new Map<T, { share: number; f: ReturnType<typeof frameOf> }>()
+    const held = new Map<T, { share: number; hall: boolean; f: ReturnType<typeof frameOf> }>()
     for (const f of out) {
       if (f.ring.length < 3) continue
       const fr = frameOf(f, flat)
@@ -125,7 +149,8 @@ export function openHosts<T extends Openable>(
       const whole = areaOf(fr.ring) - fr.holes.reduce((a, h) => a + areaOf(h), 0)
       const left = outlineRemainder(fr.ring, fr.holes, plan).reduce((a, r) => a + areaOf(r.ring) - r.holes.reduce((b, h) => b + areaOf(h), 0), 0)
       const share = (whole - left) / size
-      if (share > TOUCH_SHARE) held.set(f, { share, f: fr })
+      const hall = f.host?.piece === 'rest' || (!f.host && isHall(f, whole, size))
+      if (share > TOUCH_SHARE && (hall || !flat.gallery)) held.set(f, { share, hall, f: fr })
     }
     if ([...held.values()].reduce((a, h) => a + h.share, 0) < HELD_SHARE) continue
     const next: T[] = []
@@ -137,6 +162,20 @@ export function openHosts<T extends Openable>(
       const footM = floorM - UNDER_FLOOR_M, headM = footM + Math.min(STOREY_M[1], Math.max(STOREY_M[0], topM - footM))
       // Under this volume altogether, or over a piece another flat has cut off: nothing here to open.
       if (headM <= height.minHeightM || (f.host && footM >= height.heightM - 0.3)) { next.push(f); continue }
+      if (h.hall) {
+        const back = (r: P[]): LatLonPoint[] => r.map(toLatLon), shop = planBox(plan), topOf = flat.gallery ? topM : headM
+        // A guess of a height gives way to a file that says how high its storey is.
+        const roofM = height.estimated && !flat.gallery ? Math.max(height.heightM, headM + 0.6) : height.heightM
+        for (const p of openHall({ ring, holes, box: shop, front: flat.gallery ? null : flat.front, minM: height.minHeightM, topM: roofM, footM, headM: topOf, whole: view === 'whole' && !flat.gallery, sky: view === 'inside' })) {
+          next.push({
+            ...f, ring: back(p.ring), holes: p.holes.map(back), height: { ...height, minHeightM: p.from, heightM: p.to },
+            style: p.piece === 'rest' || p.piece === 'over' ? f.style : { ...f.style, roofShape: 'flat' as const, roofTagged: true, roofHeightM: 0 },
+            host: { piece: p.piece, groundM, footM, headM: topOf, openings: [...(f.host?.openings ?? []), ...p.openings.map(back)], ...(p.rails?.length ? { rails: p.rails.map(([a, b]): [LatLonPoint, LatLonPoint] => [toLatLon(a), toLatLon(b)]) } : {}) },
+          })
+        }
+        if (!main || h.share > main.share) main = { share: h.share, host: { modelId: flat.modelId, id: f.id, name: f.name, heightM: height.heightM, estimated: height.estimated, basis: height.basis, footM, headM: topOf } }
+        continue
+      }
       // A ground floor has nothing under it; the one over an archway stands on the arch.
       const foot = footM < height.minHeightM + 0.8 ? height.minHeightM : footM
       const cut = (piece: HostCut['piece'], from: number, to: number, more: Partial<Openable> = {}): void => {
@@ -153,7 +192,7 @@ export function openHosts<T extends Openable>(
         main = { share: h.share, host: { modelId: flat.modelId, id: f.id, name: f.name, heightM: height.heightM, estimated: height.estimated, basis: height.basis, footM, headM } }
       }
     }
-    if (main) { hosts.push(main.host); out = next }
+    if (main) { hosts.push(main.host); out = next; if (flat.gallery) galleries.push({ box: planBox(plan), host: main.host }) }
   }
   return { features: out, hosts }
 }

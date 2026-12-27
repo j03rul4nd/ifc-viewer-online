@@ -34,6 +34,7 @@ import { WORKSPACE_POSTS_EN } from './blog-workspace-en.ts'
 import { GIS_SEARCH_POSTS_EN } from './blog-gis-search-en.ts'
 import { REALITY_POSTS_EN } from './blog-reality-capture-en.ts'
 import { PERFORMANCE_POSTS_EN } from './blog-performance-en.ts'
+import { REAL_PLACE_POSTS_EN } from './blog-real-places-en.ts'
 import { EXPORT_SYMPTOM_POSTS_EN } from './blog-export-symptoms-en.ts'
 
 // ─── Blog posts ───────────────────────────────────────────────────────────────
@@ -447,6 +448,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
   ...WORKSPACE_POSTS_EN,
   ...REALITY_POSTS_EN,
   ...PERFORMANCE_POSTS_EN,
+  ...REAL_PLACE_POSTS_EN,
   ...FALSE_POSITIVES_POSTS_EN,
   ...MCP_TOOLS_POSTS_EN,
   ...LEAD_POSTS_EN,

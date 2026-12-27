@@ -34,6 +34,8 @@ const SACRED = /^(shrine|temple|pagoda)$/
 const LOOSE = /^(yes|roof|gatehouse|gate|hall|religious|civic|public)$/
 export const isTorii = (t: Tags): boolean => t['man_made'] === 'torii' || (t['man_made'] === 'ceremonial_gate' && (t['ceremonial_gate'] ?? 'torii') === 'torii')
 const isStoneLamp = (t: Tags): boolean => t['historic'] === 'toro' || (t['man_made'] === 'lamp' && t['material'] === 'stone')
+/** A great seated figure in the open, at least two storeys high: the map says its height. */
+const isFigure = (t: Tags): boolean => (t['artwork_type'] === 'statue' || t['memorial'] === 'statue' || t['man_made'] === 'statue' || t['building'] === 'statue') && (num(t['height']) ?? 0) >= 5 && /観音|大仏|如来|菩薩|buddha|daibutsu|kann?on|kwan|bodhisatt/i.test(`${t['name'] ?? ''} ${t['name:en'] ?? ''} ${t['subject'] ?? ''}`)
 const isWayside = (t: Tags): boolean => t['historic'] === 'wayside_shrine' && FAITH.test(t['religion'] ?? '')
 const isGrounds = (t: Tags): boolean => !t['building'] && FAITH.test(t['religion'] ?? '') && (t['amenity'] === 'place_of_worship' || t['landuse'] === 'religious')
 
@@ -78,7 +80,7 @@ export function markSacred(features: ReadonlyArray<OsmFeature>, elements: Readon
   const m = (p: LatLonPoint): P => ({ x: (p.lon - at0.lon) * kx, y: (p.lat - at0.lat) * ky })
   const back = (p: P): LatLonPoint => ({ lat: at0.lat + p.y / ky, lon: at0.lon + p.x / kx })
 
-  const tags = new Map<string, Tags>(), seen = new Set<string>(), grounds: Grounds[] = [], gates: Array<{ id: string; t: Tags; a?: P; b?: P; at: P }> = [], lamps: Array<{ id: string; at: P }> = [], wayside: Array<{ id: string; t: Tags; at: P; ring?: P[] }> = [], taps: P[] = [], shrines: Array<{ at: P; faith: 'shinto' | 'buddhist' }> = []
+  const tags = new Map<string, Tags>(), seen = new Set<string>(), grounds: Grounds[] = [], gates: Array<{ id: string; t: Tags; a?: P; b?: P; at: P }> = [], lamps: Array<{ id: string; at: P }> = [], figures: Figure[] = [], wayside: Array<{ id: string; t: Tags; at: P; ring?: P[] }> = [], taps: P[] = [], shrines: Array<{ at: P; faith: 'shinto' | 'buddhist' }> = []
   for (const raw of elements) {
     const el = raw as Raw, t = el?.tags
     if (!t || !el.type) continue
@@ -95,6 +97,7 @@ export function markSacred(features: ReadonlyArray<OsmFeature>, elements: Readon
       gates.push({ id, t, at: box.c, a: { x: box.c.x - u.x * l, y: box.c.y - u.y * l }, b: { x: box.c.x + u.x * l, y: box.c.y + u.y * l } })
     } else if (isTorii(t)) gates.push({ id, t, at, ...(pts.length > 1 ? { a: pts[0], b: pts.reduce((p, q) => (dist(q, pts[0]) > dist(p, pts[0]) ? q : p)) } : {}) })
     else if (isStoneLamp(t)) lamps.push({ id, at })
+    else if (isFigure(t)) figures.push({ id, t, at: pts.length > 3 ? sacredBox(pts.slice(0, -1), { x: 0, y: -1 }).c : at, ring: pts.length > 3 ? pts.slice(0, -1) : [] })
     else if (isWayside(t) && !t['building']) wayside.push({ id, t, at, ...(pts.length > 3 ? { ring: pts.slice(0, -1) } : {}) })
     else if (t['man_made'] === 'water_tap' || t['amenity'] === 'drinking_water') taps.push(at)
     else if (isGrounds(t)) { if (pts.length > 3) grounds.push({ id, ring: pts, faith }); else shrines.push({ at, faith }) }
@@ -121,7 +124,7 @@ export function markSacred(features: ReadonlyArray<OsmFeature>, elements: Readon
     if (m2 > (SACRED.test(b) ? 25_000 : 7000)) continue
     items.push({ f, t, ring, c, m2, w: box.w, d: box.d, fill: box.fill, grounds: here, faith: religion === 'shinto' || religion === 'buddhist' ? (here?.faith ?? religion) as 'shinto' | 'buddhist' : here?.faith ?? shrines.filter((s) => dist(s.at, c) < 60).sort((p, q) => dist(p.at, c) - dist(q.at, c))[0]?.faith ?? (b === 'shrine' ? 'shinto' : 'buddhist') })
   }
-  if (!items.length && !gates.length && !wayside.length) return { mapped: [], typical: [] }
+  if (!items.length && !gates.length && !wayside.length && !figures.length) return { mapped: [], typical: [] }
 
   // Ways people come by, near anything of ours.
   const near = [...items.map((i) => i.c), ...gates.map((g) => g.at), ...wayside.map((w) => w.at)]
@@ -177,7 +180,7 @@ export function markSacred(features: ReadonlyArray<OsmFeature>, elements: Readon
     // Nobody measured it: its size says more than the houses round it (a hall's own rule is in japanese-halls).
     if (known === null) f.height = { ...f.height, heightM: typicalHeightM(s, it.w, it.d), minHeightM: 0, basis: 'levels', estimated: true, source: 'rule' }
   }
-  const put = standing({ gates, lamps, wayside, shrines, items, paths, back, lookOf, grounds })
+  const put = standing({ gates, lamps, wayside, figures, shrines, items, paths, back, lookOf, grounds })
   // A gateway mapped as a building is that building, in its true form.
   const homes = new Map(features.filter((f) => f.kind === 'building').map((f) => [f.id, f]))
   const mapped = put.filter((f) => { const own = homes.get(f.id); if (own) Object.assign(own, { ring: f.ring, holes: undefined, height: f.height, style: f.style, label: f.label }); return !own && !f.id.endsWith('#est') })
@@ -262,7 +265,8 @@ function frontOf(it: Item, items: Item[], entries: ReadonlyArray<Entry>, paths: 
   return bearing(sides.reduce((p, q) => (q.score > p.score + 1e-6 ? q : p)).f)
 }
 
-interface Rest { gates: Array<{ id: string; t: Tags; a?: P; b?: P; at: P }>; lamps: Array<{ id: string; at: P }>; wayside: Array<{ id: string; t: Tags; at: P; ring?: P[] }>; shrines: Array<{ at: P; faith: 'shinto' | 'buddhist' }>; items: Item[]; paths: Path[]; back(p: P): LatLonPoint; lookOf(g: Grounds | undefined, id: string, faith: 'shinto' | 'buddhist'): Pick<SacredStyle, 'paint' | 'cover'>; grounds: Grounds[] }
+interface Figure { id: string; t: Tags; at: P; ring: P[] }
+interface Rest { figures: Figure[]; gates: Array<{ id: string; t: Tags; a?: P; b?: P; at: P }>; lamps: Array<{ id: string; at: P }>; wayside: Array<{ id: string; t: Tags; at: P; ring?: P[] }>; shrines: Array<{ at: P; faith: 'shinto' | 'buddhist' }>; items: Item[]; paths: Path[]; back(p: P): LatLonPoint; lookOf(g: Grounds | undefined, id: string, faith: 'shinto' | 'buddhist'): Pick<SacredStyle, 'paint' | 'cover'>; grounds: Grounds[] }
 
 /** The way nearest to a point: its direction there, and how far. */
 function pathAt(at: P, paths: Path[]): { dir: P; off: number } | null {
@@ -316,6 +320,11 @@ function standing(r: Rest): OsmFeature[] {
     const way = pathAt(w.at, r.paths), side = way && way.off < 14 ? way.dir : { x: 1, y: 0 }, n = { x: -side.y, y: side.x }, road = nearestPoint(w.at, r.paths), f = road && (road.x - w.at.x) * n.x + (road.y - w.at.y) * n.y < 0 ? { x: -n.x, y: -n.y } : n
     const size = w.ring ? Math.max(0.8, Math.min(3, Math.sqrt(areaOf(w.ring)))) : 0.95, faith = w.t['religion'] === 'shinto' ? 'shinto' : 'buddhist'
     put(w.id, w.at, f, size, size, 1.4 + size * 0.7, { form: 'hokora', faith, ...r.lookOf(homeOf(w.at), w.id, faith) }, 'Wayside shrine', w.t['name'])
+  }
+  for (const g of r.figures) {
+    const deg = num(g.t['direction']), way = nearestPoint(g.at, r.paths), a = deg !== undefined ? (deg * Math.PI) / 180 : way ? Math.atan2(way.x - g.at.x, way.y - g.at.y) : Math.PI, f = { x: Math.sin(a), y: Math.cos(a) }, h = num(g.t['height'])!
+    const box = g.ring.length ? sacredBox(g.ring, f) : null, said = `${g.t['name'] ?? ''} ${g.t['name:en'] ?? ''} ${g.t['subject'] ?? ''}`
+    put(g.id, g.at, f, box ? Math.max(box.w, h * 0.5) : h * 0.72, box ? Math.max(box.d, h * 0.45) : h * 0.62, h, { form: 'figure', faith: 'buddhist', paint: 'timber', cover: 'tile', figure: { of: /観音|菩薩|kann?on|kwan|bodhisatt/i.test(said) ? 'kannon' : 'buddha', bronze: !/concrete|stone|granite|marble/.test(g.t['material'] ?? '') } }, 'Great statue', g.t['name'])
   }
   // A court before a great hall has its two lanterns: only inside its own grounds.
   for (const i of halls) {

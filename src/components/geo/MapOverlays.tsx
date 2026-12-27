@@ -13,6 +13,7 @@ import { useGeoCtl } from './useGeoController'
 import { MapAttribution } from './MapAttribution'
 import { useMapObjectStore } from '../../stores/mapObjectStore'
 import type { ViewerAPI } from '../../lib/viewer'
+import { useSceneStore } from '../../stores/sceneStore'
 import { useTwinDeviceStore } from '../../stores/twinDeviceStore'
 import { GoUnder } from './GoUnder'
 import { trainModeOf } from '../../lib/trains/train-feed'
@@ -20,6 +21,7 @@ import { trainModeOf } from '../../lib/trains/train-feed'
 const InteriorLight = lazy(() => import('./InteriorLight'))
 const MovingTrains = lazy(() => import('./MovingTrains'))
 const UndergroundView = lazy(() => import('./UndergroundView'))
+const TunnelTour = lazy(() => import('./TunnelTour'))
 
 const SkiOnMap = lazy(() => import('./SkiOnMap'))
 
@@ -34,6 +36,7 @@ export function MapOverlays({ viewerApiRef }: { viewerApiRef: React.RefObject<Vi
   const trains = useTwinDeviceStore((s) => trainModeOf(s.sources) !== 'off')
 
   const under = useGeoStore((s) => s.subsurfaceMode === 'under')
+  const tunnel = useHasTunnel(mapMode === 'on')
   const lamps = useGeoStore((s) => s.interiorLamps > 0)
 
   if (mapMode !== 'on') return null
@@ -42,6 +45,7 @@ export function MapOverlays({ viewerApiRef }: { viewerApiRef: React.RefObject<Vi
       {ski && <Suspense fallback={null}><SkiOnMap viewerApiRef={viewerApiRef} /></Suspense>}
       {trains && <Suspense fallback={null}><MovingTrains /></Suspense>}
       <GoUnder />
+      {tunnel && !under && <Suspense fallback={null}><TunnelTour viewerApiRef={viewerApiRef} /></Suspense>}
       {under && <Suspense fallback={null}><UndergroundView /></Suspense>}
       {lamps && <Suspense fallback={null}><InteriorLight /></Suspense>}
       <MapStatusBar />
@@ -51,6 +55,22 @@ export function MapOverlays({ viewerApiRef }: { viewerApiRef: React.RefObject<Vi
       {hover && hover.name !== pressed && <HoverTip hover={hover} />}
     </>
   )
+}
+
+/** Whether an open model has a tunnel: known once its ground has been worked out, a while after it is on the map. */
+function useHasTunnel(on: boolean): boolean {
+  const { getGeo } = useGeoCtl()
+  const models = useSceneStore((s) => s.models.length)
+  const [has, setHas] = useState(false)
+  useEffect(() => {
+    if (!on || models === 0) { setHas(false); return }
+    let over = false
+    const look = (): void => { void getGeo()?.then((geo) => { if (!over) setHas(geo.getTunnelAxes().length > 0) }) }
+    look()
+    const timer = window.setInterval(look, 2500)
+    return () => { over = true; window.clearInterval(timer) }
+  }, [on, models, getGeo])
+  return has
 }
 
 /** Beside the pointer. The pointer is told in window pixels, and the view starts after the model tree and under the bar. */

@@ -1213,6 +1213,27 @@
       "piste": "スキーコース"
     }
   },
+  "tunnel": {
+    "title": "トンネル",
+    "enter": "トンネルを走る",
+    "play": "走り出す",
+    "stop": "止める",
+    "view": "表示",
+    "inside": "内部",
+    "open": "断面",
+    "place": "トンネル内の位置",
+    "which": "トンネル",
+    "bore": "トンネル {{n}} · {{m}} m",
+    "systems": "設備",
+    "all": "すべて",
+    "structure": "構造",
+    "road": "道路",
+    "electrical": "電気",
+    "ventilation": "換気",
+    "safety": "防災",
+    "water": "排水",
+    "noPk": "最初の坑口からの距離です。ファイルに測点の情報はありません。"
+  },
   "under": {
     "down": "地下に降りる",
     "up": "地上に戻る",

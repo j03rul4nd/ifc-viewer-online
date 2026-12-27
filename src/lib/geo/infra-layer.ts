@@ -22,6 +22,11 @@ import { heldWalls } from './wall-mesh'
 import { groundFrameFor } from './osm-scene'
 import { latLonToNormalized, metresToNormalized } from './geo-math'
 import { rideSteps } from './ride-layer'
+import { tollPlazaSteps } from './toll-plaza-mesh'
+import { courtGearSteps } from './court-gear-mesh'
+import { japanGardenSteps } from './japan-gardens'
+import { japanLaneSteps } from './japan-lanes-mesh'
+import { graveSteps } from './graves-mesh'
 import type { Steps } from './steps'
 
 /** The ground as the works of the district leave it, normalized plane and metres; null where there are none. */
@@ -57,7 +62,7 @@ export function wallGround(
 }
 
 export function* infraLayerSteps(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions): Steps<THREE.Object3D[]> {
-  const out: Array<THREE.Object3D | null> = []
+  const out: Array<THREE.Object3D | null> = [yield* courtGearSteps(features, opts), yield* japanLaneSteps(features, opts), yield* graveSteps(features, opts), yield* japanGardenSteps(features, opts)]
   if (features.some((f) => f.style.infra)) {
     out.push(yield* powerLineSteps(features, opts, yardTester(features, localFrame(opts).toLocal)))
     yield
@@ -68,6 +73,7 @@ export function* infraLayerSteps(features: ReadonlyArray<OsmFeature>, opts: Laye
     out.push(yield* bundSteps(features, opts))
     out.push(yield* windTurbineSteps(features, opts))
     out.push(yield* solarFieldSteps(features, opts))
+    out.push(yield* tollPlazaSteps(features, opts))
     // On the flat map there is no fall for a dam to stand in.
     if (opts.sampleSurveyM) {
       const o = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0), k = groundFrameFor(opts).mToN

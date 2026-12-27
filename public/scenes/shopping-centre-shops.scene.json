@@ -1,0 +1,92 @@
+{
+  "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+  "format": "ifc-viewer-scene",
+  "v": 1,
+  "meta": {
+    "title": "Shops in a shopping centre — each unit its own IFC, in place on the 3D map (demo)",
+    "description": "A demo gallery on two levels and twelve shops, each a file of its own made to the measure of its unit, standing in the hall mapped at La Maquinista, Barcelona. The rest of the centre stays as OpenStreetMap has it and is opened only where the gallery is.",
+    "license": "CC BY 4.0 (this scene document). Buildings and streets: © OpenStreetMap contributors (ODbL).",
+    "tags": [
+      "shopping centre",
+      "retail",
+      "fit-out",
+      "IFC 4.3",
+      "barcelona",
+      "demo"
+    ],
+    "place": {
+      "name": "La Maquinista, Barcelona",
+      "lat": 41.440815,
+      "lon": 2.198837
+    },
+    "createdAt": "2026-12-27T00:00:00Z",
+    "notes": [
+      "The gallery, the shops, their names and all their figures are INVENTED. The real centre does not look like this inside and has no such shops.",
+      "What is mapped: the outline of the hall, the walks and the streets round it (OpenStreetMap). The gallery takes its length and direction from that outline.",
+      "Areas, power and occupancy are demo values; the people per square metre follow the ratios written in each file."
+    ]
+  },
+  "models": [
+    {
+      "url": "/models/mall-shops/mall-gallery.ifc",
+      "name": "mall-gallery.ifc"
+    },
+    {
+      "url": "/models/mall-shops/unit-a-01-restaurant.ifc",
+      "name": "unit-a-01-restaurant.ifc"
+    },
+    {
+      "url": "/models/mall-shops/unit-a-02-bookshop.ifc",
+      "name": "unit-a-02-bookshop.ifc"
+    },
+    {
+      "url": "/models/mall-shops/unit-a-03-shoes.ifc",
+      "name": "unit-a-03-shoes.ifc"
+    },
+    {
+      "url": "/models/mall-shops/unit-a-04-clothes.ifc",
+      "name": "unit-a-04-clothes.ifc"
+    },
+    {
+      "url": "/models/mall-shops/unit-b-01-supermarket.ifc",
+      "name": "unit-b-01-supermarket.ifc"
+    },
+    {
+      "url": "/models/mall-shops/unit-b-02-pharmacy.ifc",
+      "name": "unit-b-02-pharmacy.ifc"
+    },
+    {
+      "url": "/models/mall-shops/unit-b-03-electronics.ifc",
+      "name": "unit-b-03-electronics.ifc"
+    },
+    {
+      "url": "/models/mall-shops/unit-b-04-cafe.ifc",
+      "name": "unit-b-04-cafe.ifc"
+    },
+    {
+      "url": "/models/mall-shops/unit-b-05-sport.ifc",
+      "name": "unit-b-05-sport.ifc"
+    },
+    {
+      "url": "/models/mall-shops/unit-b-06-clothes.ifc",
+      "name": "unit-b-06-clothes.ifc"
+    },
+    {
+      "url": "/models/mall-shops/unit-b-07-hairdresser.ifc",
+      "name": "unit-b-07-hairdresser.ifc"
+    },
+    {
+      "url": "/models/mall-shops/unit-b-08-optician.ifc",
+      "name": "unit-b-08-optician.ifc"
+    }
+  ],
+  "view": {
+    "map": "terrain,buildings",
+    "finish": "file",
+    "solar": "2026-05-14T12:00",
+    "camera": {
+      "position": [82.7, 19, 28.2],
+      "target": [35.9, 4, 1.6]
+    }
+  }
+}

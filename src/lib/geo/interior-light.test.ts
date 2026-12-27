@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { createInteriorLight, INTERIOR_DAY, INTERIOR_NIGHT } from './interior-light'
+import { createInteriorLight, houseOf, INTERIOR_DAY, INTERIOR_NIGHT } from './interior-light'
 
 const model = (material: THREE.Material, minY: number, maxY: number) => {
   const object = new THREE.Group()
@@ -36,6 +36,14 @@ describe('interior light', () => {
     expect(lit(only)).toBeCloseTo(INTERIOR_NIGHT)
   })
 
+  it('takes the tallest house for its lamps, and neither a garden, a station nor a file that cannot be read', () => {
+    const m = new THREE.MeshLambertMaterial(), source = {} as never
+    const block = { ...model(m, -3, 19), source }, garden = { ...model(m, -2, 4), source }, station = { ...model(m, -18, 4), source }
+    expect(houseOf([garden, block, station], street)).toBe(block)
+    expect(houseOf([garden, station, model(m, 0, 40)], street)).toBeNull()
+    expect(houseOf([block], () => null)).toBeNull()
+  })
+
   it('does nothing where the map has no ground', () => {
     const m = new THREE.MeshLambertMaterial()
     createInteriorLight().sweep([model(m, -18, 4)], () => null, 1)
@@ -67,5 +75,48 @@ describe('interior light', () => {
     light.sweep([model(new THREE.MeshLambertMaterial(), -18, 4)], street, 0)
     expect(said).toEqual([0])
     expect(light.rooms()).toEqual([])
+  })
+})
+
+describe('the files of one bore', () => {
+  const HOUSE = (m: THREE.MeshLambertMaterial): number | undefined => compiled(m).uniforms.uRoomHouse?.value
+  /** A file with these lamps: x along the bore, z across. */
+  const file = (lamps: Array<[number, number]>) => {
+    const g = new THREE.BoxGeometry(1.5, 0.1, 0.3).toNonIndexed().getAttribute('position').array
+    return {
+      getItemsOfCategories: async () => (lamps.length ? { IFCLIGHTFIXTURE: lamps.map((_, i) => i) } : { IFCWALL: [0] }),
+      getItemsGeometry: async (ids: number[]) => ids.map((i) => [{ positions: g, transform: new THREE.Matrix4().makeTranslation(lamps[i][0], -10, lamps[i][1]) }]),
+    } as never
+  }
+  const rows = Array.from({ length: 41 }, (_, i) => [[i * 5, -1.5], [i * 5, 1.5]] as Array<[number, number]>).flat()
+  const part = (m: THREE.Material, lamps: Array<[number, number]>) => ({ ...model(m, -16, -8), source: file(lamps), bore: 'tunnel' })
+  const settle = async (light: ReturnType<typeof createInteriorLight>, n: number) => { for (let i = 0; i < 100 && light.rooms()[0]?.lamps !== n; i++) await new Promise((r) => setTimeout(r, 10)) }
+
+  it('light each other: the lamps of one the lining of the other, until they go', async () => {
+    const lining = new THREE.MeshLambertMaterial({ color: 0x808080 }), lamp = new THREE.MeshLambertMaterial({ color: 0xffffff })
+    const walls = part(lining, []), power = part(lamp, rows), light = createInteriorLight()
+    light.sweep([walls, power], street, 0)
+    await settle(light, 82)
+    light.sweep([walls, power], street, 0)
+    expect(light.rooms()).toHaveLength(1)
+    expect(HOUSE(lining)).toBe(2)
+    light.sweep([walls, power], street, 0, true)
+    expect(HOUSE(lining)).toBe(-2)
+    // The file with the lamps is hidden: the wall it lit goes dark, by itself.
+    light.sweep([walls], street, 0)
+    for (let i = 0; i < 100 && light.rooms().length; i++) await new Promise((r) => setTimeout(r, 10))
+    light.sweep([walls], street, 0)
+    expect(light.rooms()).toHaveLength(0)
+    expect(HOUSE(lining)).toBe(0)
+  })
+
+  it('knows a lamp by its name where the file has no class for it, as in IFC2x3', async () => {
+    const old = { ...(file(rows) as object), getItemsOfCategories: async () => ({ IFCFLOWTERMINAL: rows.map((_, i) => i) }) }
+    for (const [name, lamps] of [['Luminaria LED:Túnel 120W', 82], ['Rociador:DN15', 0]] as const) {
+      const light = createInteriorLight(), m = new THREE.MeshLambertMaterial(), one = { ...model(m, -16, -8), bore: 't', source: { ...old, getItemsData: async (ids: number[]) => ids.map(() => ({ Name: { value: name } })) } as never }
+      light.sweep([one], street, 0)
+      for (let i = 0; i < 40 && light.rooms()[0]?.lamps !== lamps; i++) await new Promise((r) => setTimeout(r, 10))
+      expect(light.rooms()[0]?.lamps ?? 0).toBe(lamps)
+    }
   })
 })

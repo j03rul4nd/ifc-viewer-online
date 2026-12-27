@@ -27,6 +27,8 @@ export interface WallSpec {
   /** Real posts, metres apart, as wide as this and this much higher than the wall. Railings and mesh have theirs in the shader. */
   posts?: { everyM: number; wideM: number; overM: number; tone: C }
   merlons?: boolean
+  /** A ridge of tiles along it, how far it hangs over each face and how high it rises; a stone foot; and white lines along the plaster. */
+  tiles?: { overM: number; riseM: number; footM: number; lines: number }
   glass?: boolean
   /** The height is nobody's: the usual one of the kind. */
   estimated: boolean
@@ -39,7 +41,7 @@ const IRON: C = [0.11, 0.13, 0.12], GALVA: C = [0.40, 0.42, 0.43], COPING: C = [
 /** Metres, where the map gives none. */
 export const USUAL_HEIGHT_M: Record<string, number> = { fence: 1.6, wall: 2.0, hedge: 1.3, retaining_wall: 1.2, guard_rail: 0.75, city_wall: 6, handrail: 1.0 }
 
-export function wallSpec(style: Pick<FeatureStyle, 'barrier' | 'barrierHeightM' | 'fenceType' | 'wallType'>, id: string, usualM?: number): WallSpec {
+export function wallSpec(style: Pick<FeatureStyle, 'barrier' | 'barrierHeightM' | 'fenceType' | 'wallType' | 'roofedWall'>, id: string, usualM?: number): WallSpec {
   const kind = style.barrier ?? 'fence', said = `${style.fenceType ?? ''} ${style.wallType ?? ''}`.toLowerCase()
   const estimated = style.barrierHeightM === undefined, h = (own: number): number => style.barrierHeightM ?? usualM ?? own
   const own = USUAL_HEIGHT_M[kind] ?? 1.5
@@ -57,6 +59,10 @@ export function wallSpec(style: Pick<FeatureStyle, 'barrier' | 'barrierHeightM' 
     if (/wood|panel|paling|picket|bamboo|wattle/.test(said) && !/railing/.test(said)) return { pattern: 'boards', tone: TIMBER, thickM: 0.06, heightM: tall, posts: { everyM: 2.4, wideM: 0.1, overM: 0.05, tone: TIMBER }, estimated }
     if (/concrete/.test(said)) return { pattern: 'precast', tone: CONCRETE, thickM: 0.14, heightM: tall, coping: { ...cope, overM: 0.02 }, estimated }
     return { pattern: 'railing', tone: IRON, thickM: 0.04, heightM: tall, estimated }
+  }
+  if (style.roofedWall && kind === 'wall') {
+    const boards = style.roofedWall === 'boards', lined = style.roofedWall === 'lined', tall = h(boards ? 1.9 : 2.3)
+    return { pattern: boards ? 'boards' : 'plain', tone: boards ? [0.115, 0.080, 0.055] : lined ? [0.50, 0.36, 0.19] : variate(id, 7) < 0.6 ? [0.62, 0.60, 0.54] : [0.52, 0.40, 0.23], thickM: boards ? 0.22 : 0.62, heightM: tall, tiles: { overM: boards ? 0.26 : 0.36, riseM: boards ? 0.24 : 0.36, footM: 0.38, lines: lined ? 5 : 0 }, estimated }
   }
   // Walls. What it is made of: its tags, else the usual one.
   if (/noise|acoustic|sound/.test(said)) {

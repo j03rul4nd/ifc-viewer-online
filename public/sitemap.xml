@@ -4350,7 +4350,7 @@
   <!-- terrain-landing:start (scripts/seo/generate-terrain-landing.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/ifc-on-3d-terrain/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
@@ -4365,6 +4365,15 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-seafront-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/oriental-pearl-tower-ifc-model-lujiazui-shanghai-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/senso-ji-temple-asakusa-tokyo-3d-map-golden-hour.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hirafu-niseko-ski-lifts-pistes-winter-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-night-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/road-tunnel-toll-plaza-ifc-model-mountain-pass-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
@@ -4373,7 +4382,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
@@ -4388,6 +4397,15 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-seafront-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/oriental-pearl-tower-ifc-model-lujiazui-shanghai-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/senso-ji-temple-asakusa-tokyo-3d-map-golden-hour.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hirafu-niseko-ski-lifts-pistes-winter-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-night-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/road-tunnel-toll-plaza-ifc-model-mountain-pass-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
@@ -4396,7 +4414,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
@@ -4411,6 +4429,15 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-seafront-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/oriental-pearl-tower-ifc-model-lujiazui-shanghai-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/senso-ji-temple-asakusa-tokyo-3d-map-golden-hour.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hirafu-niseko-ski-lifts-pistes-winter-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-night-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/road-tunnel-toll-plaza-ifc-model-mountain-pass-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
@@ -4419,7 +4446,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
@@ -4434,6 +4461,15 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-seafront-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/oriental-pearl-tower-ifc-model-lujiazui-shanghai-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/senso-ji-temple-asakusa-tokyo-3d-map-golden-hour.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hirafu-niseko-ski-lifts-pistes-winter-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-night-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/road-tunnel-toll-plaza-ifc-model-mountain-pass-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
@@ -4442,7 +4478,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
@@ -4457,6 +4493,15 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-seafront-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/oriental-pearl-tower-ifc-model-lujiazui-shanghai-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/senso-ji-temple-asakusa-tokyo-3d-map-golden-hour.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hirafu-niseko-ski-lifts-pistes-winter-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-night-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/road-tunnel-toll-plaza-ifc-model-mountain-pass-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
@@ -4465,7 +4510,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
@@ -4480,6 +4525,15 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-seafront-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/oriental-pearl-tower-ifc-model-lujiazui-shanghai-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/senso-ji-temple-asakusa-tokyo-3d-map-golden-hour.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hirafu-niseko-ski-lifts-pistes-winter-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-night-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/road-tunnel-toll-plaza-ifc-model-mountain-pass-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
@@ -4488,7 +4542,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
@@ -4503,6 +4557,15 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-seafront-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/oriental-pearl-tower-ifc-model-lujiazui-shanghai-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/senso-ji-temple-asakusa-tokyo-3d-map-golden-hour.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hirafu-niseko-ski-lifts-pistes-winter-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-night-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/road-tunnel-toll-plaza-ifc-model-mountain-pass-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
@@ -4511,7 +4574,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
@@ -4526,6 +4589,15 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-seafront-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/oriental-pearl-tower-ifc-model-lujiazui-shanghai-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/senso-ji-temple-asakusa-tokyo-3d-map-golden-hour.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hirafu-niseko-ski-lifts-pistes-winter-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-night-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/road-tunnel-toll-plaza-ifc-model-mountain-pass-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
@@ -4534,7 +4606,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
@@ -4549,6 +4621,15 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-seafront-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/oriental-pearl-tower-ifc-model-lujiazui-shanghai-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/senso-ji-temple-asakusa-tokyo-3d-map-golden-hour.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hirafu-niseko-ski-lifts-pistes-winter-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-night-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/road-tunnel-toll-plaza-ifc-model-mountain-pass-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
@@ -4557,7 +4638,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
@@ -4572,6 +4653,15 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-seafront-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/oriental-pearl-tower-ifc-model-lujiazui-shanghai-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/senso-ji-temple-asakusa-tokyo-3d-map-golden-hour.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hirafu-niseko-ski-lifts-pistes-winter-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/hotel-vela-ifc-model-barcelona-night-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/road-tunnel-toll-plaza-ifc-model-mountain-pass-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>

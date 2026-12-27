@@ -27,8 +27,11 @@ export interface SlimShape {
   fine: boolean
   /** How far the front's own ledges or balconies stand out: a panel hangs before them. */
   outM?: number
+  /** An old centre with rules for its signs: few, small and dull. */
+  quiet?: boolean
 }
 
+const QUIET_TONES: ReadonlyArray<RGB> = [[0.66, 0.63, 0.56], [0.58, 0.54, 0.46], [0.20, 0.135, 0.09], [0.13, 0.13, 0.135], [0.10, 0.12, 0.17], [0.26, 0.09, 0.07]]
 const FRAME: RGB = [0.16, 0.165, 0.17], POLE: RGB = [0.36, 0.37, 0.38]
 /** Under this nobody could walk; a lane's lorries pass under the signs. */
 const CLEAR_M = 3.4
@@ -43,17 +46,17 @@ export function shopSigns(m: SlimShape): SkinSoup {
     return { a, b, l, u, n: { x: u.y, y: -u.x }, street: l < 2.4 || m.blocked(a, b) ? 0 : m.street(a, b) }
   }).filter((w) => w.street > 0.7).sort((p, q) => q.street * Math.min(q.l, 14) - p.street * Math.min(p.l, 14))
   // A quiet lane keeps some of its houses without any.
-  if (!walls.length || (walls[0].street < 1.2 && dice(s, 1) < 0.35)) return out
+  if (!walls.length || (walls[0].street < 1.2 && dice(s, 1) < 0.35) || (m.quiet && dice(s, 4) < 0.72)) return out
   const floors = Math.max(1, Math.round((m.topM - CLEAR_M - 0.9) / 3.4))
   walls.slice(0, dice(s, 2) < 0.6 ? 2 : 1).forEach((w, k) => front(out, m, w, s + k * 57, floors, k === 0))
-  if (m.fine && m.topM > 16 && dice(s, 3) < 0.22) billboard(out, m, walls[0], s)
+  if (m.fine && !m.quiet && m.topM > 16 && dice(s, 3) < 0.22) billboard(out, m, walls[0], s)
   out.pad()
   return out
 }
 
 function front(out: SkinSoup, m: SlimShape, w: Wall, s: number, floors: number, lead: boolean): void {
   const at = (t: number, o: number): P2 => ({ x: w.a.x + w.u.x * t + w.n.x * o, y: w.a.y + w.u.y * t + w.n.y * o })
-  const tone = (k: number): RGB => SIGN_TONES[Math.floor(dice(s, k) * SIGN_TONES.length)]
+  const tones = m.quiet ? QUIET_TONES : SIGN_TONES, tone = (k: number): RGB => tones[Math.floor(dice(s, k) * tones.length)]
   const sign = (k: number): Skin => ({ kind: 'sign', tone: tone(k), seed: s + k * 7 })
   const step = (m.topM - CLEAR_M - 0.9) / floors
   // THE COLUMN: at the end of the wall, square to it, read from along the street.

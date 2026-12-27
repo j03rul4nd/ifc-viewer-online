@@ -1213,6 +1213,27 @@
       "piste": "Pista da sci"
     }
   },
+  "tunnel": {
+    "title": "Galleria",
+    "enter": "Percorri la galleria",
+    "play": "Avanza nella galleria",
+    "stop": "Ferma",
+    "view": "Vista",
+    "inside": "Dentro",
+    "open": "In sezione",
+    "place": "Punto lungo la galleria",
+    "which": "Galleria",
+    "bore": "Galleria {{n}} · {{m}} m",
+    "systems": "Impianti",
+    "all": "Tutto",
+    "structure": "Struttura",
+    "road": "Strada",
+    "electrical": "Elettrico",
+    "ventilation": "Ventilazione",
+    "safety": "Sicurezza",
+    "water": "Acqua",
+    "noPk": "Metri dal primo imbocco. I file non riportano la progressiva."
+  },
   "under": {
     "down": "Scendi sotto la strada",
     "up": "Torna in strada",

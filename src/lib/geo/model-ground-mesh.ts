@@ -129,7 +129,7 @@ export function buildModelGround(
         const up = (t[1].x - t[0].x) * (t[2].y - t[0].y) - (t[1].y - t[0].y) * (t[2].x - t[0].x) < 0
         for (const p of up ? t : [t[0], t[2], t[1]]) lid.push(p.x - o[0], lidAt(p.x, p.y, step * 1.1) - o[1], p.y - o[2])
       }
-      for (const ring of [r.outer, ...r.holes]) edges(g, ring, (p) => insideRing(p, r.outer) && !r.holes.some((h) => insideRing(p, h)), topAt, edge)
+      for (const ring of [r.outer, ...r.holes]) edges(g, ring, (p) => insideRing(p, r.outer) && !r.holes.some((h) => insideRing(p, h)), topAt, edge, r.by === 'ramp')
     }
     if (opens) surround(g, groundAt, earth)
   }
@@ -153,7 +153,7 @@ export function buildModelGround(
 
 /** The edge of one opening: its lining, and a kerb where nothing of the model holds it. */
 function edges(
-  g: ModelGround, ring: ReadonlyArray<Pt>, inside: (p: Pt) => boolean, topAt: (x: number, z: number) => number, out: Soup,
+  g: ModelGround, ring: ReadonlyArray<Pt>, inside: (p: Pt) => boolean, topAt: (x: number, z: number) => number, out: Soup, road = false,
 ): void {
   const pts = walked(ring, 1)
   const dir = pts.map((a, i) => { const b = pts[(i + 1) % pts.length], l = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { x: (b.x - a.x) / l, y: (b.y - a.y) / l, l } })
@@ -179,7 +179,12 @@ function edges(
     const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
     if (!inside({ x: m.x + n.x * 0.05, y: m.y + n.y * 0.05 })) n = { x: -n.x, y: -n.y }
     const ya = tops[i], yb = tops[(i + 1) % pts.length], street = (ya + yb) / 2 - PAVING_M
-    const own = g.surfaceAt(m.x + n.x * 0.3, m.y + n.y * 0.3), beside = g.surfaceAt(m.x - n.x * 0.35, m.y - n.y * 0.35)
+    const own = g.surfaceAt(m.x + n.x * 0.3, m.y + n.y * 0.3)
+    let beside = g.surfaceAt(m.x - n.x * 0.35, m.y - n.y * 0.35), closed = false
+    // Of a road the model draws the sides itself: a wall, or the front of its tunnel, a step farther off than a stair's.
+    if (road) for (let q = -0.65; q < 2.7; q += 0.4) { const y = (g.peakAt ?? g.surfaceAt)(m.x - n.x * q, m.y - n.y * q); if (y !== null && y > (own !== null && q > 0 ? own + 1 : street - 1) && (!closed || y > beside!)) { beside = y; closed = true } }
+    // The model holds the ground there: anything of ours would hang before its wall, or across its mouth.
+    if (closed) continue
     const solid = (off: number): boolean => g.solidAt(m.x + n.x * off, m.y + n.y * off)
     const held = solid(0.12) || solid(0.3) || solid(-0.1) || solid(-0.25)
     // Down to what the model has beside the opening, its roof as a rule. Only where it has nothing is

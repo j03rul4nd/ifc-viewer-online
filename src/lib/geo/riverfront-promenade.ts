@@ -60,6 +60,12 @@ function isOpenWater(f: OsmFeature): boolean {
     && (f.isSea === true || !!f.waterCourse || f.style.waterRegime === 'flowing')
 }
 
+function within(p: LatLonPoint, r: ReadonlyArray<LatLonPoint>): boolean {
+  let hit = false
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i].lat > p.lat !== r[j].lat > p.lat && p.lon < ((r[j].lon - r[i].lon) * (p.lat - r[i].lat)) / (r[j].lat - r[i].lat) + r[i].lon) hit = !hit
+  return hit
+}
+
 /**
  * The footways that pave a waterfront: pedestrian, at ground level, near open
  * water and not tagged with an unpaved surface.
@@ -67,12 +73,15 @@ function isOpenWater(f: OsmFeature): boolean {
 export function promenadeFootways(features: ReadonlyArray<OsmFeature>): OsmFeature[] {
   const water = features.filter(isOpenWater)
   if (water.length === 0) return []
+  const yards = features.filter((f) => f.style.graves && f.ring).map((f) => f.ring!)
   return features.filter((f) => {
     if (f.kind !== 'road' || f.widthM === undefined || !f.ring || f.ring.length < 2) return false
     if (f.style.roadClass !== 'pedestrian' || f.style.crossing) return false
     if (f.vertical && f.vertical.structure !== 'ground') return false
     if (f.style.surface && UNPAVED.has(f.style.surface)) return false
     const mid = f.ring[Math.floor(f.ring.length / 2)]
+    // Past a stream in a cemetery people walk between the graves, not on a terrace.
+    if (yards.some((r) => within(mid, r))) return false
     return water.some((w) => distanceToRingM(mid, w.ring!) <= PROMENADE_REACH_M)
   })
 }

@@ -33,6 +33,10 @@ type Tags = Record<string, string>
 interface Raw { type?: string; id?: number; tags?: Tags; lat?: number; lon?: number; geometry?: ReadonlyArray<LatLonPoint | null> }
 export interface YardStyles { path: FeatureStyle; hedge: FeatureStyle; tree: FeatureStyle; play(kind: string): FeatureStyle }
 
+/** What a playground of this size has in it, by the value of `playground=*`. */
+const LARGE = [['structure', 'swing', 'seesaw', 'springy'], ['structure', 'basketswing', 'springy', 'roundabout', 'playhouse'], ['climbing_net', 'swing', 'slide', 'sandpit'], ['structure', 'horizontal_bar', 'balancebeam', 'springy', 'basketswing']]
+const MIDDLE = [['structure', 'springy'], ['slide', 'seesaw', 'springy'], ['climbingframe', 'springy', 'springy'], ['playhouse', 'swing']], SMALL = [['springy'], ['playhouse'], ['sandpit'], ['seesaw']]
+
 const inRing = (p: P, r: ReadonlyArray<P>): boolean => { let hit = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i].y > p.y !== r[j].y > p.y && p.x < ((r[j].x - r[i].x) * (p.y - r[i].y)) / (r[j].y - r[i].y) + r[i].x) hit = !hit; return hit }
 const CELL = 40
 
@@ -184,8 +188,8 @@ export function markYards(features: ReadonlyArray<OsmFeature>, elements: Readonl
     let r = Infinity
     for (let i = 0; i < g.ring.length; i++) { const a = g.ring[i], b = g.ring[(i + 1) % g.ring.length], ex = b.x - a.x, ey = b.y - a.y, t = Math.max(0, Math.min(1, ((c.x - a.x) * ex + (c.y - a.y) * ey) / (ex * ex + ey * ey || 1))); r = Math.min(r, Math.hypot(a.x + ex * t - c.x, a.y + ey * t - c.y)) }
     if (!inRing(c, g.ring) || r < 2.5) continue
-    const turn = variate(g.id, 511) * Math.PI * 2, kinds = r > 7 ? ['slide', 'swing', 'springy', 'springy'] : r > 4 ? ['slide', 'springy'] : ['springy']
-    kinds.forEach((k, i) => { const w = turn + (i * Math.PI * 2) / kinds.length, d = kinds.length > 1 ? Math.min(r * 0.58, 5.5) : 0; typical.push({ id: `yard-${g.id}-play-${i}`, kind: 'furniture', point: back({ x: c.x + Math.cos(w) * d, y: c.y + Math.sin(w) * d }), height: none, style: styles.play(k) }) })
+    const turn = variate(g.id, 511) * Math.PI * 2, sets = r > 7 ? LARGE : r > 4.2 ? MIDDLE : SMALL, kinds = sets[Math.floor(variate(g.id, 512) * sets.length)]
+    kinds.forEach((k, i) => { const w = turn + (i * Math.PI * 2) / kinds.length, d = kinds.length > 1 ? Math.min(r * 0.6, r > 7 ? 7.5 : 4.2) : 0; typical.push({ id: `yard-${g.id}-play-${i}`, kind: 'furniture', point: back({ x: c.x + Math.cos(w) * d, y: c.y + Math.sin(w) * d }), height: none, style: styles.play(k) }) })
   }
   return { mapped, typical }
 }

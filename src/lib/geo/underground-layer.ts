@@ -34,6 +34,9 @@ import { solveStationLevels, stationLevelSteps, stationPartsOf, type StationMode
 import { levelTone, stationXraySteps, type DepthTag } from './station-xray'
 import { runToEnd, type Steps } from './steps'
 import { runSliced, type SliceOptions } from './render-scheduler'
+import { sampleProfile, type SolvedProfile } from './vertical-network'
+import { VAULT_COVER_M, VAULT_FROM_M, vaultCrownM } from './earthworks'
+import { vaultLine } from './tunnel-portal'
 
 export type UndergroundSystem = 'road' | 'metro' | 'rail' | 'platform'
 
@@ -65,6 +68,8 @@ const TUBE_HEIGHT_M: Record<UndergroundSystem, number> = { road: 6, rail: 6.5, m
  * there (sunk-ways). From zero, the tube came up through the street.
  */
 export const PORTAL_DEPTH_M: Record<UndergroundSystem, number> = { road: 5.9, rail: 6.9, metro: 6.9, platform: 0 }
+/** Between two ribs of a vault, metres. */
+const RIB_M = 18
 /** Kerb-high walls: with a lid on, a tunnel hides whatever runs under it. */
 const ROAD_WALL_M = 1.2
 
@@ -174,6 +179,11 @@ export interface UndergroundLayerOptions {
   skip?: (nx: number, ny: number) => boolean
   /** Where the project is: the stations nearest to it get their depths written. */
   focus?: { nx: number; ny: number }
+  /**
+   * The levels the streets were given (vertical-network). A road or a railway into a hill runs
+   * from mouth to mouth: so many metres under the ground, it went up the mountain and down again.
+   */
+  vertical?: ReadonlyMap<string, SolvedProfile> | null
 }
 
 export interface UndergroundLayer {
@@ -332,7 +342,12 @@ function* undergroundSteps(features: ReadonlyArray<OsmFeature>, opts: Undergroun
     for (let i = 1; i < pts.length; i++) {
       stations.push(stations[i - 1] + Math.hypot(pts[i].nx - pts[i - 1].nx, pts[i].ny - pts[i - 1].ny) / mToN)
     }
-    const depth = depthProfile(w, stations, portals)
+    // Metres under the ground at each point: as the streets were solved, or the usual of its kind.
+    const solved = w.system === 'road' || w.system === 'rail' ? opts.vertical?.get(w.id) : undefined
+    const sampler = solved?.structure === 'tunnel' ? sampleProfile(solved) : null
+    const level = sampler ? pts.map((p) => { const s = sampler.sample(p.nx, p.ny); return s.groundM - s.elevationM }) : null
+    const depth = level?.every(Number.isFinite) ? level : depthProfile(w, stations, portals)
+    const total = stations[stations.length - 1], deepest = Math.max(...depth), vault = level && total >= VAULT_FROM_M && deepest >= VAULT_COVER_M + 6
     const half = (w.widthM / 2) * mToN
     const h = TUBE_HEIGHT_M[w.system] * mToN
     const col = TONE[w.system]
@@ -361,6 +376,14 @@ function* undergroundSteps(features: ReadonlyArray<OsmFeature>, opts: Undergroun
           const at = (t: number, side: number): number[] => [a.nx + dx * t + px * 0.03 * side, a.ny + dy * t + py * 0.03 * side, za + (zb - za) * t + up]
           const t0 = (k + 0.2) / steps, t1 = (k + 0.6) / steps
           quad(at(t0, 1), at(t0, -1), at(t1, -1), at(t1, 1), LINE_WHITE)
+        }
+        // Through a hill, the ribs of its vault: a tube, and what is in it still seen.
+        if (vault) {
+          const line = vaultLine(w.widthM / 2 + 0.6, vaultCrownM(w.widthM / 2 + 0.6, 'road'), 8), ribs = Math.max(1, Math.round(len / (RIB_M * mToN)))
+          for (let k = 0; k < ribs; k++) for (let j = 0; j + 1 < line.length; j++) {
+            const at = (t: number, [v, up]: readonly [number, number]): number[] => [a.nx + dx * t + (-dy / len) * v * mToN, a.ny + dy * t + (dx / len) * v * mToN, za + (zb - za) * t + up * mToN], t0 = (k + 0.5) / ribs, t1 = t0 + (0.7 * mToN) / len
+            quad(at(t0, line[j]), at(t0, line[j + 1]), at(t1, line[j + 1]), at(t1, line[j]), hi)
+          }
         }
         drawn = true
         continue

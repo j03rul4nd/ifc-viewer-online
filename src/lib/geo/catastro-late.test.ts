@@ -52,8 +52,10 @@ describe('late Catastro pass', () => {
   it('sends only the buildings it changed, and the patch lands the second pass exactly', () => {
     const { first, second } = twoPasses()
     const patch = diffBuildingFeatures(first, second)
-    expect(patch.upsert.every((f) => f.kind === 'building')).toBe(true)
-    expect(ids(patch.upsert).sort()).toEqual(['w101', 'wcat-0000001XX0000X'])
+    // With its storeys known a house may get the typical trees of its yard: they come along.
+    const yard = (f: OsmFeature): boolean => f.kind === 'tree' && f.id.startsWith('yard-w101-') && f.height.estimated === true
+    expect(patch.upsert.every((f) => f.kind === 'building' || yard(f))).toBe(true)
+    expect(ids(patch.upsert.filter((f) => !yard(f))).sort()).toEqual(['w101', 'wcat-0000001XX0000X'])
     const out = applyBuildingPatch(first, patch)
     expect(ids(out).sort()).toEqual(ids(second).sort())
     expect(out.find((f) => f.id === 'w101')!.height.source).toBe('catastro')
