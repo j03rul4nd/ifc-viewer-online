@@ -7,6 +7,7 @@
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { PRODUCT_FILMS, type FilmId } from '../../../src/lib/videos/product-films'
+import { SOON } from '../../../src/lib/videos/videos-page'
 import type { PricingLang } from '../../../src/lib/pricing/pricing-paths'
 
 export type FilmPlan = 'report' | 'pro' | 'project'
@@ -41,20 +42,16 @@ export const FILM_H: Record<PricingLang, string> = {
 
 /** The film under the title of the price page: "The door and the column". Its loop has no sound and no words, and goes round alone while it is seen; the film, with its sound, only when somebody asks for it. */
 export const DOOR = { loop: '/media/pricing/door-loop.mp4', tall: '/media/pricing/door-loop-tall.mp4', poster: '/media/pricing/door-loop.jpg', tallPoster: '/media/pricing/door-loop-tall.jpg' }
-const DOOR_COPY: Record<PricingLang, { play: string; soon: string }> = {
-  en: { play: 'Watch with sound', soon: 'The screens are from the new version, coming soon.' }, es: { play: 'Ver con sonido', soon: 'Las pantallas son de la versión nueva, que llega pronto.' },
-  de: { play: 'Mit Ton ansehen', soon: 'Die Bildschirme zeigen die neue Version, die bald kommt.' }, fr: { play: 'Regarder avec le son', soon: 'Les écrans sont ceux de la nouvelle version, qui arrive bientôt.' },
-  pt: { play: 'Ver com som', soon: 'Os ecrãs são da nova versão, que chega em breve.' }, it: { play: 'Guarda con l’audio', soon: 'Le schermate sono della nuova versione, in arrivo a breve.' },
-  ca: { play: 'Mira’l amb so', soon: 'Les pantalles són de la versió nova, que arriba aviat.' }, zh: { play: '有声观看', soon: '画面来自即将推出的新版本。' },
-  ja: { play: '音声付きで見る', soon: '画面は近日公開の新しいバージョンのものです。' }, th: { play: 'ดูแบบมีเสียง', soon: 'หน้าจอในวิดีโอเป็นเวอร์ชันใหม่ที่จะเปิดเร็ว ๆ นี้' },
+const PLAY: Record<PricingLang, string> = {
+  en: 'Watch with sound', es: 'Ver con sonido', de: 'Mit Ton ansehen', fr: 'Regarder avec le son', pt: 'Ver com som', it: 'Guarda con l’audio', ca: 'Mira’l amb so', zh: '有声观看', ja: '音声付きで見る', th: 'ดูแบบมีเสียง',
 }
 /** Nothing while a file is missing, so the page can be made before the film. */
 export function doorFigure(root: string, lang: PricingLang): string {
   const at = `/media/launch/${lang}/film-door`, has = (p: string) => existsSync(path.join(root, 'public', p))
   if (![DOOR.loop, DOOR.poster, DOOR.tall, DOOR.tallPoster, `${at}.mp4`, `${at}-vertical.mp4`].every(has)) return ''
-  const { title, line } = PRODUCT_FILMS['film-door'][lang], c = DOOR_COPY[lang]
+  const { title, line } = PRODUCT_FILMS['film-door'][lang]
   return `
-    <figure class="wrap door"><div class="door-in"><video muted loop playsinline preload="none" width="1920" height="1080" poster="${DOOR.poster}" data-clip data-wide="${DOOR.loop}" data-tall="${DOOR.tall}" data-tall-poster="${DOOR.tallPoster}" data-film="${at}.mp4" data-film-tall="${at}-vertical.mp4" aria-label="${esc(title)}. ${esc(line)}"></video><button type="button" class="door-play" data-cta="door_film"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M8 5.6v12.8a.8.8 0 0 0 1.2.7l10.4-6.4a.8.8 0 0 0 0-1.4L9.2 4.9A.8.8 0 0 0 8 5.6z"/></svg>${esc(c.play)}</button></div><figcaption>${esc(line)} <span>${esc(c.soon)}</span></figcaption></figure>`
+    <figure class="wrap door"><div class="door-in"><video muted loop playsinline preload="none" width="1920" height="1080" poster="${DOOR.poster}" data-clip data-wide="${DOOR.loop}" data-tall="${DOOR.tall}" data-tall-poster="${DOOR.tallPoster}" data-film="${at}.mp4" data-film-tall="${at}-vertical.mp4" aria-label="${esc(title)}. ${esc(line)}"></video><button type="button" class="door-play" data-cta="door_film"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M8 5.6v12.8a.8.8 0 0 0 1.2.7l10.4-6.4a.8.8 0 0 0 0-1.4L9.2 4.9A.8.8 0 0 0 8 5.6z"/></svg>${esc(PLAY[lang])}</button></div><figcaption>${esc(line)} <span>${esc(SOON[lang])}</span></figcaption></figure>`
 }
 /** Before the script that starts the loops: pressing puts the film where the loop was. */
 export const DOOR_SCRIPT = `(function(){var b=document.querySelector('.door-play');if(!b)return;b.addEventListener('click',function(){var v=b.parentNode.querySelector('video'),t=matchMedia('(max-width:600px)').matches;v.dataset.done='1';v.removeAttribute('data-clip');v.muted=false;v.loop=false;v.controls=true;v.src=v.getAttribute(t?'data-film-tall':'data-film');b.remove();v.focus();var p=v.play();if(p&&p.catch)p.catch(function(){})})})();`

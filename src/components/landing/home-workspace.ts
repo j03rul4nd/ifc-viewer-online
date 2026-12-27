@@ -13,7 +13,7 @@
 import manifest from '../../../public/media/launch/manifest.json'
 import type { HomeLang } from './home-copy'
 import { PRODUCT_FILMS } from '../../lib/videos/product-films'
-import { VIDEOS_COPY, videosPath } from '../../lib/videos/videos-page'
+import { SOON, VIDEOS_COPY, videosPath } from '../../lib/videos/videos-page'
 
 interface ClipEntry { id: string; lang: string; orientation: string; width: number; height: number; duration: number; src: string; poster: string }
 const CLIPS = (manifest as { videos: ClipEntry[] }).videos
@@ -27,6 +27,7 @@ export function clipFor(id: string, l: HomeLang): Clip | null {
   return v ? { src: v.src, poster: v.poster, width: v.width, height: v.height, duration: v.duration, lang: v.lang } : null
 }
 
+export { SOON }
 /** The film of the section: the newest that is there. And up to three short ones under it, each with one question. */
 export const BIG = ['ws-week', 'film-door', 'launch'] as const
 export const SHORT = ['ws-behind', 'ws-changed', 'ws-client'] as const
@@ -35,12 +36,6 @@ export interface Short { id: string; title: string; line: string; wide: Clip; ta
 export function shorts(l: HomeLang): Short[] {
   return SHORT.flatMap((id) => { const wide = clipFor(id, l), up = CLIPS.find((v) => v.id === id && v.lang === wide?.lang && v.orientation === 'vertical'); return wide ? [{ id, ...PRODUCT_FILMS[id][l], wide, tall: up && { ...up } }] : [] })
 }
-/** Beside films whose screens are not public yet. */
-export const SOON: Record<HomeLang, string> = {
-  en: 'The screens are from the new version, coming soon.', es: 'Las pantallas son de la versión nueva, que llega pronto.', ca: 'Les pantalles són de la versió nova, que arriba aviat.', de: 'Die Bildschirme zeigen die neue Version, die bald kommt.', fr: 'Les écrans sont ceux de la nouvelle version, qui arrive bientôt.',
-  it: 'Le schermate sono della nuova versione, in arrivo a breve.', pt: 'Os ecrãs são da nova versão, que chega em breve.', ja: '画面は近日公開の新しいバージョンのものです。', zh: '画面来自即将推出的新版本。', th: 'หน้าจอในวิดีโอเป็นเวอร์ชันใหม่ที่จะเปิดเร็ว ๆ นี้',
-}
-
 export interface WorkspaceCopy {
   label: string
   title: string

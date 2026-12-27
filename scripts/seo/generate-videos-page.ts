@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 import { applyChrome } from './landing-chrome'
 import { CSS as CORE_CSS } from './generate-core-landings'
 import {
-  FEATURED, MANIFEST_DATE, VIDEOS_COPY, VIDEO_LANGS, allClips, clipHref, clipLine, mbLabel, secsLabel, videosPath,
+  FEATURED, MANIFEST_DATE, SOON, VIDEOS_COPY, VIDEO_LANGS, allClips, clipHref, clipLine, isNewScreen, mbLabel, secsLabel, videosPath,
   type VideoClip, type VideoLang,
 } from '../../src/lib/videos/videos-page'
 
@@ -72,7 +72,7 @@ function figure(c: VideoClip, l: VideoLang, featured: boolean): string {
           ${videoTag(c, c.title)}
           <figcaption>
             <${h}>${esc(c.title)}<span class="len">${esc(secsLabel(c.landscape.duration, l))}</span></${h}>
-            <p>${esc(clipLine(c.id, l))}</p>
+            <p>${esc(clipLine(c.id, l))}${isNewScreen(c.id) ? ` ${esc(SOON[l])}` : ''}</p>
             ${links(c, l)}
           </figcaption>
         </figure>`
