@@ -62,7 +62,7 @@ import { markTown } from './japanese-town'
 import { markGraves, type GraveStyle } from './graves'
 import { markCastle } from './japanese-castle'
 import { markGardens, type GardenStyle } from './japan-gardens'
-import { markJapanLanes, type LaneRoof } from './japan-lanes'
+import { gatewayGrove, markJapanLanes, type LaneRoof } from './japan-lanes'
 import type { MachiyaStyle } from './machiya'
 import type { SacredStyle } from './japanese-halls'
 import { markChinese } from './chinese-kinds'
@@ -2701,6 +2701,9 @@ export function parseOsmFeatures(
   markCastle(standing, elements)
   markTown(standing, elements)
   markJapanLanes(standing, elements)
+  const grove = gatewayGrove(standing, resolveFeatureStyle('tree', { natural: 'tree', leaf_type: 'broadleaved' }))
+  stampDerived(grove, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
+  standing.push(...grove)
   markGardens(standing, elements)
   stampDerived(temples, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
   standing.push(...temples)

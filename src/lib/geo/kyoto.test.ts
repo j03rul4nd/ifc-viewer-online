@@ -61,6 +61,15 @@ describe('lanes with something over them', () => {
   it('leaves a covered way in another country as it was', () => {
     expect(parse([way({ highway: 'pedestrian', covered: 'yes' }, [[0, 0], [0, 80]], { lat: 41.4, lon: 2.17 })])[0].style.laneRoof).toBeUndefined()
   })
+  it('a row of gateways climbs through a wood: typical trees beside it, none on its path or on a house', () => {
+    const path = way({ highway: 'path', name: '千本鳥居' }, [[0, 0], [0, 60]]), trees = parse([path, way({ building: 'yes' }, box(6, 20, 10, 10))]).filter((q) => q.kind === 'tree')
+    expect(trees.length).toBeGreaterThan(30)
+    for (const q of trees) {
+      const x = (q.point!.lon - LON) * K, y = (q.point!.lat - LAT) * 111_132
+      expect(q.id).toContain('#est-grove'); expect(q.height.estimated).toBe(true); expect(Math.abs(x)).toBeGreaterThan(2)
+      expect(x > 5 && x < 17 && y > 19 && y < 31).toBe(false)
+    }
+  })
   it('knows a path under gateways from a tunnel, and an alley under houses from an underpass', () => {
     const shrine = { type: 'node', id: id++, lat: at(10, 10).lat, lon: at(10, 10).lon, tags: { man_made: 'torii', religion: 'shinto' } }
     const rows = way({ highway: 'path', tunnel: 'yes' }, [[0, 0], [0, 40]]), far = way({ highway: 'path', tunnel: 'yes' }, [[600, 0], [600, 40]]), alley = way({ highway: 'path', layer: '-1' }, [[50, 0], [80, 0]]), under = way({ highway: 'footway', layer: '-1', tunnel: 'yes' }, [[50, 90], [200, 90]])

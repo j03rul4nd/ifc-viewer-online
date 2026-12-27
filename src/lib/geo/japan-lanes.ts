@@ -94,3 +94,42 @@ export function markJapanLanes(features: ReadonlyArray<OsmFeature>, elements: Re
     }
   }
 }
+
+/**
+ * The rows of gateways climb through the shrine's wood, and that wood is hardly ever mapped: the
+ * grounds are, as one religious area. Trees on both sides, off every path and house. TYPICAL.
+ */
+export function gatewayGrove(features: ReadonlyArray<OsmFeature>, style: OsmFeature['style']): OsmFeature[] {
+  const rows = features.filter((f) => f.style.laneRoof?.kind === 'gateways' && f.ring)
+  if (!rows.length) return []
+  const o = rows[0].ring![0], kx = Math.cos((o.lat * Math.PI) / 180) * 111_320, m = (p: LatLonPoint): { x: number; y: number } => ({ x: (p.lon - o.lon) * kx, y: (p.lat - o.lat) * 111_132 })
+  const near = (r: ReadonlyArray<{ x: number; y: number }>): boolean => r.some((p) => Math.hypot(p.x, p.y) < 400)
+  const ways = features.filter((f) => f.kind === 'road' && f.ring && f.widthM !== undefined).map((f) => ({ r: f.ring!.map(m), half: f.widthM! / 2 })).filter((w) => near(w.r))
+  const solid = features.filter((f) => (f.kind === 'building' || f.kind === 'water' || (f.kind === 'road' && f.widthM === undefined)) && f.ring && f.ring.length > 3).map((f) => f.ring!.map(m)).filter(near)
+  const off = (p: { x: number; y: number }, r: ReadonlyArray<{ x: number; y: number }>): number => {
+    let best = Infinity
+    for (let i = 1; i < r.length; i++) {
+      const a = r[i - 1], dx = r[i].x - a.x, dy = r[i].y - a.y, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)))
+      best = Math.min(best, Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t))
+    }
+    return best
+  }
+  const inside = (p: { x: number; y: number }, r: ReadonlyArray<{ x: number; y: number }>): boolean => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i].y > p.y) !== (r[j].y > p.y) && p.x < ((r[j].x - r[i].x) * (p.y - r[i].y)) / (r[j].y - r[i].y) + r[i].x) c = !c; return c }
+  const grown = features.filter((f) => f.kind === 'tree' && f.point).map((f) => m(f.point!)).filter((p) => Math.hypot(p.x, p.y) < 400), out: OsmFeature[] = []
+  for (const f of rows) {
+    const r = f.ring!.map(m)
+    for (let i = 1; i < r.length; i++) {
+      const a = r[i - 1], l = Math.hypot(r[i].x - a.x, r[i].y - a.y), ux = (r[i].x - a.x) / (l || 1), uy = (r[i].y - a.y) / (l || 1)
+      for (let s = 2; s < l; s += 5) for (const lane of [-22, -15.5, -9.5, -5, 5, 9.5, 15.5, 22]) {
+        const k = (hashId(`${f.id}#${i}:${s}:${lane}`) % 997) / 997, q = (k * 37) % 1, u = s + (k - 0.5) * 4, v = lane + (q - 0.5) * 3, p = { x: a.x + ux * u - uy * v, y: a.y + uy * u + ux * v }
+        if (out.length >= 420 || (Math.abs(lane) > 6 && q < 0.18)) continue
+        if (ways.some((w) => off(p, w.r) < w.half + 1.5) || solid.some((h) => inside(p, h) || off(p, [...h, h[0]]) < 3) || grown.some((g) => Math.hypot(g.x - p.x, g.y - p.y) < 3.6)) continue
+        grown.push(p)
+        // Cedars and evergreen oaks, about one to one: both tall, their crowns meet over the path.
+        const tall = q > 0.5
+        out.push({ id: `${f.id}#est-grove-${i}-${s}-${lane}`, kind: 'tree', point: { lat: o.lat + p.y / 111_132, lon: o.lon + p.x / kx }, height: { heightM: tall ? 15 + 7 * k : 10 + 5 * k, minHeightM: 0, estimated: true }, style: { ...style, ...(tall ? { treeShape: 'needleleaf' as const } : {}), crownRadiusM: tall ? 2.3 + k : 3.2 + 1.4 * k } })
+      }
+    }
+  }
+  return out
+}

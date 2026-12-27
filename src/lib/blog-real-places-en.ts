@@ -37,7 +37,8 @@ export interface PlaceWords {
   modelH: string
   /** Text with one citation: the cited words are the middle ones. */
   model1: Linked
-  table: { headers: string[]; rows: string[][] }
+  /** Labels only: classes and counts are the same in every language, see COUNTS. */
+  table: { headers: string[]; rows: string[] }
   shots: [Shot, Shot, Shot]
   placeH: string
   place1: string
@@ -102,14 +103,14 @@ const EN: RealPlacesText = {
       table: {
         headers: ['What you see', 'Its class in IFC 4.3', 'In our file'],
         rows: [
-          ['Lamps along the vault', 'IfcLightFixture', '104'],
-          ['Signs, delineators and lane markers', 'IfcSign', '76'],
-          ['Traffic lights and lane signals', 'IfcSignal', '10'],
-          ['Jet fans, with their thrust', 'IfcFan', '6'],
-          ['Retaining walls, headwall and lining', 'IfcWall', '26'],
-          ['Road surface, outside and in the tube', 'IfcPavement', '4'],
-          ['Gully gratings along the kerb', 'IfcWasteTerminal', '10'],
-          ['The tube and the lay-by, as spaces', 'IfcSpace', '2'],
+          'Lamps along the vault',
+          'Signs, delineators and lane markers',
+          'Traffic lights and lane signals',
+          'Jet fans, with their thrust',
+          'Retaining walls, headwall and lining',
+          'Road surface, outside and in the tube',
+          'Gully gratings along the kerb',
+          'The tube and the lay-by, as spaces',
         ],
       },
       shots: [
@@ -173,13 +174,13 @@ const EN: RealPlacesText = {
       table: {
         headers: ['In the supermarket', 'Its IFC class', 'How many'],
         rows: [
-          ['Shelves, tills and counters', 'IfcFurniture', '70'],
-          ['Lamps', 'IfcLightFixture', '54'],
-          ['Sprinklers and extinguishers', 'IfcFireSuppressionTerminal', '36'],
-          ['Fridges and other machines', 'IfcElectricAppliance', '22'],
-          ['Signs', 'IfcSign', '8'],
-          ['Detectors', 'IfcSensor', '6'],
-          ['Sales area, store room and the rest', 'IfcSpace', '3'],
+          'Shelves, tills and counters',
+          'Lamps',
+          'Sprinklers and extinguishers',
+          'Fridges and other machines',
+          'Signs',
+          'Detectors',
+          'Sales area, store room and the rest',
         ],
       },
       shots: [
@@ -242,13 +243,13 @@ const EN: RealPlacesText = {
       table: {
         headers: ['Shared part', 'IFC class', 'Barcelona', 'Madrid', 'Tokyo'],
         rows: [
-          ['Runs of steps', 'IfcStairFlight', '16', '28', '44'],
-          ['Rails and handrails', 'IfcRailing', '58', '145', '238'],
-          ['Lifts', 'IfcTransportElement', '2', '4', '2'],
-          ['Lamps', 'IfcLightFixture', '36', '201', '123'],
-          ['Extinguishers and hoses', 'IfcFireSuppressionTerminal', '4', '32', '44'],
-          ['Rooms, flats and shared spaces', 'IfcSpace', '37', '113', '132'],
-          ['Meters by the door', 'IfcFlowMeter', '—', '—', '119'],
+          'Runs of steps',
+          'Rails and handrails',
+          'Lifts',
+          'Lamps',
+          'Extinguishers and hoses',
+          'Rooms, flats and shared spaces',
+          'Meters by the door',
         ],
       },
       shots: [
@@ -284,6 +285,38 @@ const EN: RealPlacesText = {
     },
   ],
 }
+
+/** Class and number of objects of each row, read from the files. */
+const COUNTS: ReadonlyArray<ReadonlyArray<ReadonlyArray<string>>> = [
+  [
+    ['IfcLightFixture', '104'],
+    ['IfcSign', '76'],
+    ['IfcSignal', '10'],
+    ['IfcFan', '6'],
+    ['IfcWall', '26'],
+    ['IfcPavement', '4'],
+    ['IfcWasteTerminal', '10'],
+    ['IfcSpace', '2'],
+  ],
+  [
+    ['IfcFurniture', '70'],
+    ['IfcLightFixture', '54'],
+    ['IfcFireSuppressionTerminal', '36'],
+    ['IfcElectricAppliance', '22'],
+    ['IfcSign', '8'],
+    ['IfcSensor', '6'],
+    ['IfcSpace', '3'],
+  ],
+  [
+    ['IfcStairFlight', '16', '28', '44'],
+    ['IfcRailing', '58', '145', '238'],
+    ['IfcTransportElement', '2', '4', '2'],
+    ['IfcLightFixture', '36', '201', '123'],
+    ['IfcFireSuppressionTerminal', '4', '32', '44'],
+    ['IfcSpace', '37', '113', '132'],
+    ['IfcFlowMeter', '—', '—', '119'],
+  ],
+]
 
 const HERO: ReadonlyArray<string> = ['real-place-tunnel', 'real-place-shops', 'real-place-housing']
 const CREDIT = 'IFC Viewer Online · © OpenStreetMap contributors (ODbL)'
@@ -321,7 +354,7 @@ export function buildRealPlacePosts(t: RealPlacesText): BlogPost[] {
         shot(0),
         { type: 'h2', text: w.modelH },
         { type: 'p', text: [w.model1[0], { text: w.model1[1], cite: 'ifc' }, w.model1[2]] },
-        { type: 'table', headers: w.table.headers, rows: w.table.rows },
+        { type: 'table', headers: w.table.headers, rows: w.table.rows.map((r, k) => [r, ...COUNTS[i][k]]) },
         shot(1),
         { type: 'h2', text: w.placeH },
         { type: 'p', text: w.place1 },
