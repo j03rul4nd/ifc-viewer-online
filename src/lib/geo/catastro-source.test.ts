@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { catastroOutcome, estateTiles, fetchCatastroPlots, fetchCatastroWithOutcome } from './catastro-source'
+import { catastroTiles } from './catastro-buildings'
+import { catastroOutcome, estateTiles, fetchCatastroPlots, fetchCatastroWithOutcome, ringTiles } from './catastro-source'
 
 const gml = readFileSync(join(__dirname, '__fixtures__', 'catastro-bu-small.gml'), 'utf8')
 // A small box: a single tile, so each case makes one pair of requests.
@@ -95,7 +96,16 @@ describe('a slow cadastre over several tiles', () => {
     expect(plots.parcels).toMatchObject([{ id: 'P1', areaM2: 640 }])
     expect(plots.pools.map((p) => p.id)).toEqual(['B1'])
     const house = (i: number, m: number) => { const lat = 41.3903, lon = 2.1902 + i * 0.0001, d = m / 111_132, e = m / 83_500; return { id: `${i}`, floorsAboveGround: 2, ring: [{ lat, lon }, { lat: lat + d, lon }, { lat: lat + d, lon: lon + e }, { lat, lon: lon + e }] } }
-    expect(estateTiles(box, [0, 1, 2, 3, 4, 5, 6].map((i) => house(i, 10)))).toHaveLength(1)
-    expect(estateTiles(box, [0, 1, 2, 3, 4, 5, 6].map((i) => house(i, 60)))).toHaveLength(0)
+    expect(estateTiles([box], [0, 1, 2, 3, 4, 5, 6].map((i) => house(i, 10)))).toHaveLength(1)
+    expect(estateTiles([box], [0, 1, 2, 3, 4, 5, 6].map((i) => house(i, 60)))).toHaveLength(0)
+  })
+
+  it('goes on round them on the same grid, without asking for a tile twice', () => {
+    const half = 450 / 111_132, wide450: [number, number, number, number] = [2.19 - 450 / 83_530, 41.39 - half, 2.19 + 450 / 83_530, 41.39 + half]
+    const inner = catastroTiles(wide450), ring = ringTiles(wide450, 700)
+    expect(inner).toHaveLength(9)
+    expect(ring).toHaveLength(16)
+    const at = (t: number[]) => `${Math.round((t[0] - wide450[0]) / (inner[0][2] - inner[0][0]))},${Math.round((t[1] - wide450[1]) / (inner[0][3] - inner[0][1]))}`
+    expect(new Set([...inner, ...ring].map(at)).size).toBe(25)
   })
 })
