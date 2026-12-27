@@ -53,6 +53,8 @@ export interface ModelGround {
    * there at least, so that no lining stands out of the slope. Null elsewhere. See overBore.
    */
   hillAt?(x: number, z: number): number | null
+  /** World Y of the road inside a model's own tube, a couple of metres past its edges too. Null elsewhere. */
+  boreRoadAt?(x: number, z: number): number | null
 }
 
 /** At most this far over the ground a surface still is the ground. */
@@ -454,7 +456,17 @@ export class ModelGroundRaster {
       peakAt: (x, z) => { const k = this.cellAt(x, z); return k >= 0 && this.peak[k] > -Infinity ? this.peak[k] : null },
       surfaceAt: (x, z) => { const k = this.cellAt(x, z); return k >= 0 && has(k) ? hi[k] : null },
       solidAt: (x, z) => { const k = this.cellAt(x, z); return k >= 0 && solid(k) },
-      ...(bores.length > 0 ? { hillAt: this.overBore(bores, bore, zone) } : {}),
+      ...(bores.length > 0 ? {
+        hillAt: this.overBore(bores, bore, zone),
+        // Its pavements and walls are not carriageway: the nearest of it within reach of an eye.
+        boreRoadAt: (x: number, z: number) => {
+          for (const r of [0, 1.2, 2.4]) for (let a = 0; a < (r ? 8 : 1); a++) {
+            const k = this.cellAt(x + r * Math.cos((a * Math.PI) / 4), z + r * Math.sin((a * Math.PI) / 4))
+            if (k >= 0 && bore[k]) return bed[k]
+          }
+          return null
+        },
+      } : {}),
     }
   }
 

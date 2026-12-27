@@ -23,6 +23,8 @@ const log = createLogger('SolarSystem')
 const DEG = Math.PI / 180
 /** Fill light is dimmed (not killed) while the sun rules the scene. */
 const FILL_DIMMED = 0.05
+/** From this sun altitude the map's painted day sky is truer than the study's dome, degrees. */
+const MAP_SKY_FROM_DEG = 10
 const HEMI_DAY = 0.35
 const HEMI_NIGHT = 0.12
 const HEMI_NIGHT_MOON = 0.18
@@ -75,6 +77,8 @@ export interface SolarSystemAPI {
    * Only honoured while the study is active.
    */
   setSky(enabled: boolean): void
+  /** Look again at whose sky shows: the map's own by day, the study's dome otherwise. */
+  syncSky(): void
   getSunInfo(): SkyPosition | null
   getMoonInfo(): MoonState | null
   dispose(): void
@@ -244,6 +248,7 @@ export function createSolarSystem(ctx: SolarSystemContext): SolarSystemAPI {
         sky.position.set(bounds.center.x, bounds.center.y, bounds.center.z)
       }
 
+      syncSky()
       updateCatcher(bounds)
     },
 
@@ -251,8 +256,6 @@ export function createSolarSystem(ctx: SolarSystemContext): SolarSystemAPI {
       if (!active) return
       if (enabled && !sky) {
         skySnapshot = { background: ctx.scene.background, fog: ctx.scene.fog }
-        ctx.scene.background = null
-        ctx.scene.fog = null // dark fog against a bright sky reads as smog
         sky = new Sky()
         const u = sky.material.uniforms
         u['turbidity'].value = 4
@@ -260,11 +263,14 @@ export function createSolarSystem(ctx: SolarSystemContext): SolarSystemAPI {
         u['mieCoefficient'].value = 0.005
         u['mieDirectionalG'].value = 0.8
         ctx.scene.add(sky)
+        syncSky()
         if (lastState) api.setState(lastState) // position the sun in the dome
       } else if (!enabled && sky) {
         teardownSky()
       }
     },
+
+    syncSky() { syncSky() },
 
     setQuality(q) {
       const size = QUALITY_MAP_SIZE[q]
@@ -331,6 +337,24 @@ export function createSolarSystem(ctx: SolarSystemContext): SolarSystemAPI {
       bounds.center.y - bounds.size.y / 2 - 0.01,
       bounds.center.z,
     )
+  }
+
+  /**
+   * With the map on, its sky has clouds, haze and the horizon the land fades
+   * into: by day it stays, and the study's dome would only paint it white.
+   * With a low sun or none the dome shows, whose colours follow the hour.
+   */
+  function syncSky(): void {
+    if (!sky || !skySnapshot) return
+    // Whoever drew behind us since is newer than what was kept.
+    if (ctx.scene.background) skySnapshot.background = ctx.scene.background
+    if (ctx.scene.fog) skySnapshot.fog = ctx.scene.fog
+    const own = skySnapshot.background
+    const maps = own instanceof THREE.Texture && own.mapping === THREE.EquirectangularReflectionMapping
+      && (sunInfo?.altitudeDeg ?? 90) > MAP_SKY_FROM_DEG
+    sky.visible = !maps
+    ctx.scene.background = maps ? own : null
+    ctx.scene.fog = maps ? skySnapshot.fog : null // dark fog against a bright sky reads as smog
   }
 
   function teardownSky(): void {

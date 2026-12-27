@@ -426,6 +426,8 @@ export interface GeoSystemContext {
    * real solar position beats a cartographic one, and the user asked for it.
    */
   isSolarActive?: () => boolean
+  /** The map has just put its own sky behind the scene. */
+  onSkyDrawn?: () => void
   /** True while frames are drawn for a clip or a report picture, at a size of their own. */
   isCapturing?: () => boolean
   /** Id of the active model: the one a manual placement belongs to. */
@@ -859,6 +861,8 @@ export interface GeoSystemAPI {
    * bottom. For the camera, which would otherwise be held up by nothing.
    */
   walkHeightAt(x: number, z: number): number | null
+  /** The road of a model's own tunnel under a point that is inside its tube; null anywhere else. */
+  tunnelRoadUnder(p: { x: number; y: number; z: number }): number | null
   /**
    * Show the ground open over sunk roads (it is by default), or closed. Closed
    * while something is drawn ON the relief everywhere, like flood water, which
@@ -2677,6 +2681,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       const local = geoRoot.worldToLocal(new THREE.Vector3(x, 0, z))
       const world = geoRoot.localToWorld(new THREE.Vector3(local.x, local.y, frame.groundZ(local.x, local.y)))
       return Number.isFinite(world.y) ? world.y : null
+    },
+
+    tunnelRoadUnder({ x, y, z }) {
+      for (const { ground: g } of modelGrounds) {
+        const road = g.boreRoadAt?.(x, z) ?? null
+        if (road !== null && y > road - 1.5 && y < road + 8) return road
+      }
+      return null
     },
 
     walkHeightAt(x, z) {
@@ -4708,7 +4720,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const light = currentLight()
     if (!light || !engine) return
     if (!skyShadersReady()) return
-    const sun = sunNow()
+    // Under a sun study its lamp stands where the sun is: the glow belongs there.
+    const lamp = ctx.isSolarActive?.() && ctx.keyLight ? ctx.keyLight.position.clone().sub(ctx.keyLight.target.position).normalize() : null
+    const sun = lamp && lamp.y > 0.1
+      ? { az: (Math.atan2(lamp.x, -lamp.z) * 180) / Math.PI, alt: (Math.asin(lamp.y) * 180) / Math.PI }
+      : sunNow()
     const px = buildSkyDomePixels({
       zenith: light.sky.zenith, horizon: light.sky.horizon, haze: light.fog,
       sunHigh: light.sky.sunHigh, sunLow: light.sky.sunLow,
@@ -4728,6 +4744,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     skyBackdrop?.dispose()
     skyBackdrop = tex
     ctx.scene.background = tex
+    ctx.onSkyDrawn?.()
   }
 
   /**
