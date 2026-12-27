@@ -76,16 +76,17 @@ export function* drapeSteps(
       const m = [look(f[0], f[1]), look(f[1], f[2]), look(f[2], f[0])]
       if (m[0] < 0 && m[1] < 0 && m[2] < 0) {
         const [a, b, c] = f.map((i) => pts[i])
+        const l = [Math.hypot(b.x - a.x, b.y - a.y), Math.hypot(c.x - b.x, c.y - b.y), Math.hypot(a.x - c.x, a.y - c.y)]
+        const e = l[0] >= l[1] && l[0] >= l[2] ? 0 : l[1] >= l[2] ? 1 : 2
+        // Too small to split whatever its middle says: nothing to ask.
+        if (l[e] <= o.sample) continue
         // The middle alone misses a crease that crosses near a corner.
-        let off = 0
         for (const [u, v] of INSIDE) {
           const w = 1 - u - v
-          off = Math.max(off, Math.abs(o.heightM(a.x * u + b.x * v + c.x * w, a.y * u + b.y * v + c.y * w) - (h[f[0]] * u + h[f[1]] * v + h[f[2]] * w)))
-        }
-        if (off > o.toleranceM) {
-          const l = [Math.hypot(b.x - a.x, b.y - a.y), Math.hypot(c.x - b.x, c.y - b.y), Math.hypot(a.x - c.x, a.y - c.y)]
-          const e = l[0] >= l[1] && l[0] >= l[2] ? 0 : l[1] >= l[2] ? 1 : 2
-          if (l[e] > o.sample) m[e] = split(f[e], f[(e + 1) % 3], 0.5)
+          if (Math.abs(o.heightM(a.x * u + b.x * v + c.x * w, a.y * u + b.y * v + c.y * w) - (h[f[0]] * u + h[f[1]] * v + h[f[2]] * w)) > o.toleranceM) {
+            split(f[e], f[(e + 1) % 3], 0.5)
+            break
+          }
         }
       }
     }

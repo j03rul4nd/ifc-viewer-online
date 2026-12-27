@@ -35,7 +35,7 @@ import type { GeoPlacement, MapProvider, TerrainStyle, TerrainLook } from './geo
 import { latticeSurfaceN, type CoarseDem } from './coarse-dem'
 import { runToEnd, type Steps } from './steps'
 import { sampleField, samplePatchM, type GroundSamples, type PatchSamples } from './ground-samples'
-import { curveAt, nearMeshSteps, nearSplit, refineSteps, type NearGround, type NearMesh } from './ground-near'
+import { curveReader, nearMeshSteps, nearSplit, refineSteps, untouched, type NearGround, type NearMesh } from './ground-near'
 import type { TerrainWorkerIn, TerrainWorkerOut, VectorDrape } from '../../workers/geo-terrain.worker'
 import { createTerrainDetailLayer, type TerrainDetailView } from './terrain-detail-layer'
 import { naturalGroundColor, natureLines, wildGround } from './natural-ground'
@@ -526,6 +526,8 @@ function assemblePatch(
   let exaggeration = 1
   let look: TerrainLook = { ...DEFAULT_TERRAIN_LOOK }
   let groundOverride: GroundCorrection | null = null
+  /** The correction `samples.near` was made with. */
+  let nearOf: GroundCorrection | null = null
   let groundUnder: GroundUnder | null = null
 
   // The two things the rim needs per vertex: how much of the relief survives,
@@ -774,6 +776,9 @@ function assemblePatch(
   /** The heights with the banks of the mapped water put right. */
   let mended: Float32Array | null = null
   let mendedKey = ''
+  /** `measuredAt` read on curves, and a number that changes with what it reads. */
+  const smoothMeasured = curveReader(measuredAt, grid)
+  let fieldVersion = 0
 
   /** A field of the grid read between its vertices, at one of the finer ones. */
   function onGrid(k: number, g: NearGround = samples.near!): { a: number; b: number; c: number; d: number; u: number; v: number } {
@@ -839,6 +844,7 @@ function assemblePatch(
     if (!made.near) return
     const { ground: g, plan, normals, geometry: fine, index } = made.near
     samples.near = g
+    nearOf = groundOverride
     const fineMesh = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(fine, mesh.material)
     fineMesh.position.copy(mesh.position)
     fineMesh.scale.copy(mesh.scale)
@@ -1157,6 +1163,8 @@ function assemblePatch(
       // On a graded street, the street: its level itself and not the triangles
       // under it, which are wider than a wall between two of them.
       if (!samples.near || !groundOverride) return drawn
+      // Nor is there anything to ask where the correction did not reach.
+      if (nearOf === groundOverride && untouched(samples.near, ((nx - centre.nx) / patchSize + 0.5) * grid, (0.5 - (ny - centre.ny) / patchSize) * grid)) return drawn
       const m = this.sampleMeasuredM(nx, ny), level = groundOverride(nx, ny, m)
       return level === m ? drawn : level
     },
@@ -1176,6 +1184,7 @@ function assemblePatch(
       const had = mended !== null
       const x0 = centre.nx - patchSize / 2, y0 = centre.ny + patchSize / 2, step = patchSize / grid
       const at = <T>(f: (nx: number, ny: number) => T) => (idx: number): T => f(x0 + (idx % verts) * step, y0 - Math.floor(idx / verts) * step)
+      fieldVersion++
       mended = water && mendBanks({ heights, verts, spacingM, levelAt: at(water.levelAt), lowAt: at(water.lowAt) })
       return had || mended !== null
     },
@@ -1183,7 +1192,7 @@ function assemblePatch(
     sampleMeasuredM(nx, ny) {
       // The same curves the finer cells are drawn on: 14 m apart, straight lines
       // between the samples made a crease of every one.
-      return curveAt(measuredAt, grid, ((nx - centre.nx) / patchSize + 0.5) * grid, (0.5 - (ny - centre.ny) / patchSize) * grid)
+      return smoothMeasured(((nx - centre.nx) / patchSize + 0.5) * grid, (0.5 - (ny - centre.ny) / patchSize) * grid, fieldVersion * 2 + look.detail)
     },
 
     async redrape(provider) {

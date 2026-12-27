@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { curveAt, isSplit, nearHeightM, nearMesh, nearSplit, refineGround, type NearGround } from './ground-near'
+import { curveAt, curveReader, isSplit, nearHeightM, nearMesh, nearSplit, refineGround, untouched, type NearGround } from './ground-near'
 import { conformToGround, drawnGroundM } from './ground-conform'
 import type { PatchSamples } from './ground-samples'
 
@@ -80,5 +80,27 @@ describe('ground-near', () => {
 
   it('splits a wide grid more than a fine one', () => {
     expect([nearSplit(14.3), nearSplit(6.5), nearSplit(3.4), nearSplit(14.3, 7)]).toEqual([4, 2, 1, 2])
+  })
+})
+
+describe('asked many times (curveReader, untouched)', () => {
+  it('says what curveAt says, to the last bit, and follows its field', () => {
+    const field = Array.from({ length: 81 }, (_, k) => Math.sin(k * 1.7) * 20 + k), read = curveReader((k) => field[k], 8)
+    let s = 3
+    const r = (): number => (s = (s * 16807) % 2147483647) / 2147483647
+    for (let k = 0; k < 4000; k++) { const x = r() * 10 - 1, y = r() * 10 - 1; expect(read(x, y, 1)).toBe(curveAt((i) => field[i], 8, x, y)) }
+    field[40] += 5
+    expect(read(4.2, 4.1, 2)).toBe(curveAt((i) => field[i], 8, 4.2, 4.1))
+  })
+
+  it('knows where no correction reaches', () => {
+    const grid = 12, flat = new Float32Array((grid + 1) ** 2).fill(50)
+    // A pit of a cell and a half in the middle.
+    const near = refineGround({ grid, drawn: flat, measured: () => 50, correct: (x, y, m) => (Math.hypot(x - 6, y - 6) < 1.5 ? m - 3 : m), col: 0, row: 0, cols: grid, rows: grid, n: 4 })!
+    expect(untouched(near, 6, 6)).toBe(false)
+    expect(untouched(near, 2, 2)).toBe(true)
+    // Every place the pit reaches is known, and the edge of it with a margin.
+    for (let a = 0; a < 6.283; a += 0.1) expect(untouched(near, 6 + Math.cos(a) * 1.55, 6 + Math.sin(a) * 1.55)).toBe(false)
+    expect(untouched(near, -1, 4)).toBe(false)
   })
 })
