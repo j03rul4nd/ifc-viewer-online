@@ -15,6 +15,7 @@
 // PURE and worker-safe: outlines in, map elements out; metres round the first plot.
 
 import ClipperLib, { type Path, type Paths } from 'clipper-lib'
+import type { HouseRecord } from './villas'
 import { DATA_SOURCE_TAG } from './buildings'
 import type { PseudoWay } from './catastro-fusion'
 import { GARDEN_TAG, roll, type GardenGround } from './feature-variation'
@@ -32,7 +33,7 @@ export interface GardenPlotInput {
   parcels: ReadonlyArray<{ id: string; ring: ReadonlyArray<LatLonPoint>; areaM2?: number }>
   pools: ReadonlyArray<{ id: string; ring: ReadonlyArray<LatLonPoint> }>
   elements: ReadonlyArray<unknown>
-  buildings: ReadonlyArray<{ id: string; ring: ReadonlyArray<LatLonPoint>; floorsAboveGround?: number }>
+  buildings: ReadonlyArray<HouseRecord>
   /** The nearest to here are done first. */
   centre?: LatLonPoint
   maxPlots?: number
