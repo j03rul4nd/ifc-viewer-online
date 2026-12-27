@@ -38,6 +38,16 @@ def panel(outline, holes, t, out, inn, rev):
     return k
 
 
+def no_slivers(k, h=2e-4):
+    """Without the triangles thinner than the grid of the points: they have no side to face, and a renderer gives them any."""
+    for me in k.m.values():
+        def height(f):
+            a, b, c = (me.v[i] for i in f); L = max(math.dist(a, b), math.dist(b, c), math.dist(c, a)); u, w = ([q[i] - a[i] for i in range(3)] for q in (b, c))
+            return math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / L if L else 0
+        me.f = [f for f in me.f if height(f) > h]
+    return k
+
+
 def dressed(outline, holes, t, seed=1, course=.22, block=.46):
     """The same wall faced with rough stone."""
     from shapely.affinity import translate

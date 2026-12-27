@@ -238,7 +238,7 @@ class Put:
 
     def __call__(self, cls, name, lv, shape, ptype=None, **k):
         q = self.n[name] = self.n.get(name, 0) + 1
-        if isinstance(shape, Kit): shape = housing_house.snap(shape)
+        if isinstance(shape, Kit): shape = K.no_slivers(housing_house.snap(shape))
         return self.m.add(cls, name + (f', {q}' if q > 1 else ''), lv, shape, ptype=ptype, **k)
 
     def opening(self, wall, filler, w, h):
