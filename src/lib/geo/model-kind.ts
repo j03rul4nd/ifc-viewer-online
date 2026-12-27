@@ -58,6 +58,8 @@ const WORDS = {
   unit: W('shop|shop unit|retail unit|store unit|local comercial|botiga|tienda|boutique|magasin|ladenlokal|negozio|loja', '店铺|商铺|店舗|ร้านค้า'),
 }
 type Word = keyof typeof WORDS
+/** «unit b 03», «local 12», «lot 4a»: how a centre numbers what it lets. */
+const UNIT_NUMBER = /^(?:unit|local|lot|lokal|locale|tienda|botiga) (?:[a-z] ?)?\d{1,4}[a-z]?(?= |$)/
 
 interface Read { titles: string[]; storeys: string[]; rooms: string[]; elements: Map<string, number> }
 function read(nodes: ReadonlyArray<KindNode> | null | undefined, out: Read): Read {
@@ -141,6 +143,10 @@ export function modelKind(tree: ReadonlyArray<KindNode> | null | undefined, grou
 
   // One shop, said by its name: it stands in a street or in a centre that stays, and its file may name the centre too.
   if (only.length <= 2 && !said(r.titles, 'house') && !said(r.titles, 'parking') && said(r.titles, 'unit') && title('unit')) return sure('flat', 0.8)
+
+  // Nothing read of the file yet: a name that opens with the number of a unit is one unit, and what stands round it stays.
+  const numbered = r.titles.length === 1 && fileName && only.length === 0 ? UNIT_NUMBER.exec(r.titles[0]) : null
+  if (numbered) { reasons.push({ code: 'name', what: numbered[0].trim() }); return sure('flat', 0.6) }
 
   if (title('mall') || (r.rooms.length >= 8 && inside('shop', 0.4))) return sure('mall', 0.75)
   if (title('parking')) return sure('car-park', inside('parking', 0.4) ? 0.9 : 0.75)
