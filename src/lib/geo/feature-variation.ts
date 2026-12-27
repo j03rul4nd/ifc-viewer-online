@@ -32,6 +32,17 @@ export function variate(id: string, channel: number): number {
   return h / 4294967296
 }
 
+/**
+ * {@link variate} with the last bits stirred through: two channels a digit apart give two
+ * unrelated answers. In the plain hash they differ by less than a hundredth, which nobody sees
+ * between houses and everybody sees between the two coordinates of one tree.
+ */
+export function roll(id: string, channel: number): number {
+  let h = hashId(`${id}#${channel}`)
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35)
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
+}
+
 /** Symmetric jitter: `base` scaled by 1 ± amount, deterministic per feature. */
 export function jitter(id: string, channel: number, base: number, amount: number): number {
   return base * (1 + (variate(id, channel) * 2 - 1) * amount)
