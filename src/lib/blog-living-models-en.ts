@@ -88,7 +88,7 @@ const LAYOUT: readonly [Layout, Layout] = [
   },
 ]
 /** Posts whose Spanish version was written on its own, at an address of its own. */
-const WRITTEN_IN_SPANISH: Partial<Record<string, string>> = { 'shanghai-pedestrian-bridges': 'puentes-peatonales-3d-openstreetmap-shanghai', 'utility-tunnel-ifc-mobile-lidar-inspection': 'inspeccion-tunel-ifc-lidar-movil', 'shanghai-railway-stations': 'estaciones-tren-shanghai-modelo-3d' }
+const WRITTEN_IN_SPANISH: Partial<Record<string, string>> = { 'view-ifc-on-3d-map-online': 'ver-ifc-mapa-3d-online', 'shanghai-pedestrian-bridges': 'puentes-peatonales-3d-openstreetmap-shanghai', 'utility-tunnel-ifc-mobile-lidar-inspection': 'inspeccion-tunel-ifc-lidar-movil', 'shanghai-railway-stations': 'estaciones-tren-shanghai-modelo-3d' }
 
 const EN: LivingModelsText = {
   category: 'Digital twins',
@@ -311,6 +311,7 @@ export interface PostMeta { slug: string; date: string; lang?: string; category:
 export function buildModelPost(w: LivingWords, L: Layout, m: PostMeta): BlogPost {
   const { slug, lang } = m, img = `blog/images/${L.hero}`
   const linked = (l: string | Linked, to?: Target): RichText => typeof l === 'string' ? l : [l[0], { text: l[1], ...(to ?? { href: SITE }) }, l[2]]
+  const home = (to: string): string => (lang === 'es' && WRITTEN_IN_SPANISH[to]) || to
   const files = (name: string) => ({ src: `${name}.jpg`, srcSet: [{ src: `${name}-800.jpg`, width: 800 }, { src: `${name}.jpg`, width: 1600 }] })
   const shot = (n: number): ContentBlock => {
     const { before, ...words } = w.shots[n]
@@ -336,7 +337,7 @@ export function buildModelPost(w: LivingWords, L: Layout, m: PostMeta): BlogPost
       { type: 'takeaways', items: w.takeaways },
       shot(0),
       ...w.parts.flatMap((s, k): ContentBlock[] => {
-        const links = [...(L.parts[k]?.links ?? [])], text = (l: string | Linked): RichText => linked(l, typeof l === 'string' ? undefined : links.shift())
+        const links = [...(L.parts[k]?.links ?? [])], text = (l: string | Linked): RichText => { const at = typeof l === 'string' ? undefined : links.shift(); return linked(l, at && 'to' in at && at.to ? { ...at, to: home(at.to) } : at) }
         return [
           { type: 'h2', text: s.h },
           ...s.p.map((l): ContentBlock => ({ type: 'p', text: text(l) })),
@@ -350,7 +351,7 @@ export function buildModelPost(w: LivingWords, L: Layout, m: PostMeta): BlogPost
       { type: 'callout', variant: 'warning', title: w.honest.title, text: w.honest.text },
       { type: 'h2', text: w.limitsH },
       { type: 'ul', items: w.limits },
-      ...L.related.map((to) => ({ type: 'related' as const, to: (lang === 'es' && WRITTEN_IN_SPANISH[to]) || to })),
+      ...L.related.map((to) => ({ type: 'related' as const, to: home(to) })),
       { type: 'tool', id: 'viewer', why: w.toolWhy },
     ],
   }

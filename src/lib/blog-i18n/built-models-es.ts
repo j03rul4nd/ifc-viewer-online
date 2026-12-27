@@ -301,6 +301,77 @@ const ES: BuiltModelsText = {
       limits: ['No es un consejo para una ladera real. Manda el terreno, y alguien tiene que estudiarlo.', 'No enseña el orden de la obra ni la rampa de las máquinas.', 'El relieve tiene un punto cada pocos metros. Una obra real necesita un levantamiento de la parcela.'],
       toolWhy: 'Abre tu propia casa y ponla en su ladera. Gratis y sin subir nada.',
     },
+    {
+      title: 'De IFC a Google Earth: KMZ o GLB, y en su sitio',
+      seoTitle: 'IFC a Google Earth: exportar a KMZ o GLB',
+      seoDescription: 'Google Earth no abre IFC. Exporta tu modelo a KMZ para Earth Pro o a GLB para la web, gratis en el navegador, en su sitio y con el norte bien puesto.',
+      excerpt: 'Google Earth no abre ningún IFC. Un archivo sirve para Earth Pro y otro para la web. Cómo hacer los dos en el navegador, y los tres errores que dejan un edificio en el aire.',
+      heroAlt: 'Modelo IFC de una casa escalonada en su ladera, con calles y edificios de Barcelona alrededor',
+      keywords: ['ifc a google earth', 'pasar ifc a google earth', 'ifc a kmz', 'ifc a kml', 'convertir ifc a kml', 'revit a google earth', 'archicad a google earth', 'importar glb google earth', 'modelo 3d kmz'],
+      faqs: [
+        { q: '¿Google Earth puede abrir un archivo IFC?', a: 'No. Google Earth Pro lee un KMZ con un modelo COLLADA dentro. Google Earth en la web lee un GLB. Antes hay que convertir el IFC.' },
+        { q: '¿Por qué mi modelo flota o queda bajo tierra?', a: 'Porque una altura sobre el mar se leyó como altura sobre el terreno, o al revés. Exporta primero sobre el terreno y cámbialo solo si necesitas la cota exacta.' },
+        { q: '¿Por qué mi modelo sale negro en Google Earth Pro?', a: 'En nuestra prueba, Earth Pro en español leyó un color como 0.7098 como si fuera cero, porque en español los decimales van con coma. Nuestro KMZ escribe los colores sin punto decimal.' },
+        { q: '¿Se conservan las propiedades del IFC?', a: 'No. El KMZ y el GLB llevan formas y colores. Guarda el IFC como original.' },
+      ],
+      refNotes: ['Qué archivos 3D admite Google Earth en la web, y sus límites. Leído el 28 de diciembre de 2026.', 'Cómo coloca un KML un modelo: posición, altura y giro.', 'Calles, edificios y nombres alrededor de la casa, de sus colaboradores (ODbL).'],
+      intro: ['Google Earth no abre archivos IFC. Para Google Earth Pro, el programa de escritorio, necesitas un KMZ. Para Google Earth en la web, un GLB.', 'Puedes hacer los dos en el navegador, gratis y sin subir el modelo. Lo difícil no es el formato. Es el sitio: posición, altura y norte.'],
+      open: ['Para practicar, ', 'abre esta casa en una ladera', ' y expórtala. En una pendiente se ven todos los errores a la vez.'],
+      takeaways: ['Earth Pro lee KMZ. Earth en la web lee GLB.', 'Activa el mapa antes de exportar: le dice al archivo dónde está el modelo.', 'Empieza con la altura «Sobre el terreno».', 'Viajan las formas y los colores. Las clases y las propiedades, no.'],
+      parts: [
+        {
+          h: 'Qué archivo para qué Google Earth',
+          p: ['Hay dos programas con el mismo nombre, y no leen los mismos archivos.'],
+          table: {
+            headers: ['', 'Google Earth Pro', 'Google Earth en la web'],
+            rows: [
+              ['Archivo', 'KMZ, con un modelo COLLADA', 'GLB'],
+              ['Sitio', 'Escrito en el archivo', 'Lo colocas a mano'],
+              ['Norte', 'Escrito en el archivo', 'Ya girado en nuestro GLB'],
+              ['Para enviarlo', 'Un archivo por correo', 'Compartes el proyecto'],
+            ],
+          },
+          after: ['En la web, los modelos 3D son todavía una función experimental. ', 'La página de ayuda de Google', ' dice que GLB es el único formato que admite, que no acepta texturas enlazadas ni animaciones y que los metales pueden verse mal. Un proyecto con modelos 3D tampoco se puede exportar a KML ni a KMZ.'],
+        },
+        {
+          h: 'De IFC a KMZ o GLB, paso a paso',
+          p: ['Los pasos son los mismos para un modelo de Revit, Archicad, Tekla o cualquier programa que guarde IFC:'],
+          steps: [
+            { title: 'Abre el IFC y activa el mapa', body: 'Si el archivo tiene coordenadas, el modelo va a su sitio. Si no las tiene, busca la dirección y coloca allí el modelo.' },
+            { title: 'Compáralo con lo que lo rodea', body: 'Las calles y los vecinos deben encajar con el modelo. Es más fácil corregirlo aquí que después.' },
+            { title: 'Abre Exportar y busca Google Earth', body: 'Elige «Earth Pro (KMZ)» o «Earth web (GLB)». Todos los modelos visibles van en un solo archivo, así que oculta lo que no quieras enviar.' },
+            { title: 'Para Earth Pro, abre el KMZ', body: 'Basta con un doble clic. El programa vuela hasta el modelo.' },
+            { title: 'Para la web, importa el GLB', body: 'En un proyecto, elige Archivo y luego Importar archivo. Después coloca el modelo con las coordenadas que te da nuestra ventana. Hay un botón para copiarlas.' },
+          ],
+        },
+        {
+          h: 'Primer error: la altura',
+          p: [['Un KML puede contar la altura de dos maneras: ', 'desde el terreno o desde el mar', '. Si tu planta baja está a 120 metros sobre el mar y el programa cuenta desde el terreno, el edificio queda colgado a 120 metros. Al revés, queda enterrado.'], 'Por eso ponemos los modelos sobre el terreno si no dices otra cosa. La opción «Sobre el nivel del mar» sirve para una cota medida. Aun así, el relieve de Google Earth puede diferir del tuyo en algunos metros, y un modelo correcto puede verse un poco alto o un poco bajo.'],
+        },
+        {
+          h: 'Segundo error: el norte',
+          p: ['Muchos modelos se dibujan rectos en el papel, no hacia el norte. Si se pierde el giro, el edificio acaba atravesando la calle.', 'Hay una versión más pequeña del mismo error. Las cuadrículas de los mapas no miran exactamente al norte: la diferencia puede ser de uno o dos grados. En un edificio de 100 metros, dos grados mueven el extremo tres metros y medio. Nuestra exportación mide el giro en el mapa, así que incluye los dos.'],
+        },
+        {
+          h: 'Tercer error: el tamaño y el peso',
+          p: ['Si el modelo sale mil veces más pequeño, algún programa leyó milímetros como si fueran metros. Nuestros archivos van en metros. Google propone una prueba para un modelo que no ves: subir su escala al 1000 %.', 'El peso también cuenta. Un hospital con todas sus tuberías es demasiado para un globo terráqueo. Paramos en un millón de triángulos y dejamos fuera primero las piezas más pequeñas. La ventana te dice cuántas. Para decidirlo tú, oculta tuberías y muebles antes de exportar.'],
+        },
+        {
+          h: 'Qué se pierde, y cuándo el globo se queda corto',
+          p: ['En Google Earth, un muro es una forma con un color. Ya no sabe que es un muro, en qué planta está ni cuánto resiste al fuego. Para enseñar dónde está un proyecto, basta. Para trabajar en él, no.', ['Para eso, conserva el IFC y ', 'míralo en un mapa 3D', ' que siga leyendo sus datos. Puedes hacer clic en un muro, cortar el terreno o mover el sol.']],
+        },
+      ],
+      shots: [
+        { alt: 'La casa de la ladera en su sitio en el mapa 3D, junto a su calle', caption: 'El modelo en su sitio, antes de exportar. La casa es inventada; la ladera es real.' },
+        { alt: 'La misma casa apoyada en la pendiente, a su altura', caption: 'Arrastra el borde: la misma casa con la altura equivocada y con la correcta.', before: { alt: 'La casa colgada en el aire sobre la pendiente por una altura equivocada', labels: ['Altura equivocada', 'Sobre el terreno'] } },
+        { alt: 'La casa desde arriba, orientada al norte y alineada con su calle', caption: 'Arrastra el borde: con el giro perdido y con el giro bien puesto.', before: { alt: 'La casa desde arriba, girada y atravesada en la pendiente', labels: ['Giro perdido', 'Norte correcto'] } },
+        { alt: 'Sección de la casa en el mapa, con sus habitaciones, sus muros y el terreno detrás', caption: 'Con el IFC todavía puedes cortar la casa y preguntar a cada pieza qué es.' },
+      ],
+      honest: { title: 'Qué hemos probado', text: 'Abrimos nuestro KMZ en Google Earth Pro 7.3 y el modelo salió en su sitio y con sus colores. No hemos comprobado paso a paso la importación del GLB en la web: Google la describe como experimental y puede cambiar. Las imágenes son de nuestro mapa, no de Google Earth. No tenemos relación con Google.' },
+      limitsH: 'Qué no hace la exportación',
+      limits: ['No lleva texturas: cada pieza tiene su color liso.', 'Deja fuera el terreno guardado como IfcSite, porque Google Earth ya tiene el suyo.', 'No hace un KML solo con el contorno del edificio.'],
+      toolWhy: 'Abre tu IFC, activa el mapa y guarda el KMZ. Gratis y sin subir nada.',
+    },
   ],
 }
 

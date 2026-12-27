@@ -301,6 +301,77 @@ const CA: BuiltModelsText = {
       limits: ['No és un consell per a un vessant real. Mana el terreny, i algú l’ha d’estudiar.', 'No ensenya l’ordre de l’obra ni la rampa de les màquines.', 'El relleu té un punt cada pocs metres. Una obra real necessita un aixecament de la parcel·la.'],
       toolWhy: 'Obre la teva pròpia casa i posa-la al seu vessant. Gratis i sense pujar res.',
     },
+    {
+      title: 'D’IFC a Google Earth: KMZ o GLB, i al seu lloc',
+      seoTitle: 'IFC a Google Earth: exportar a KMZ o GLB',
+      seoDescription: 'Google Earth no obre IFC. Exporta el model a KMZ per a Earth Pro o a GLB per al web, gratis al navegador, al seu lloc i amb el nord ben posat.',
+      excerpt: 'Google Earth no obre cap IFC. Un fitxer serveix per a Earth Pro i un altre per al web. Com fer-los tots dos al navegador, i els tres errors que deixen un edifici a l’aire.',
+      heroAlt: 'Model IFC d’una casa esglaonada al seu vessant, amb carrers i edificis de Barcelona al voltant',
+      keywords: ['ifc a google earth', 'passar ifc a google earth', 'ifc a kmz', 'ifc a kml', 'convertir ifc a kml', 'revit a google earth', 'archicad a google earth', 'importar glb google earth', 'model 3d kmz'],
+      faqs: [
+        { q: 'Google Earth pot obrir un fitxer IFC?', a: 'No. Google Earth Pro llegeix un KMZ amb un model COLLADA a dins. Google Earth al web llegeix un GLB. Abans cal convertir l’IFC.' },
+        { q: 'Per què el meu model flota o queda sota terra?', a: 'Perquè una alçada sobre el mar es va llegir com a alçada sobre el terreny, o al revés. Exporta primer sobre el terreny i canvia-ho només si necessites la cota exacta.' },
+        { q: 'Per què el meu model surt negre a Google Earth Pro?', a: 'En la nostra prova, Earth Pro en espanyol va llegir un color com 0.7098 com si fos zero, perquè en espanyol els decimals van amb coma. El nostre KMZ escriu els colors sense punt decimal.' },
+        { q: 'Es conserven les propietats de l’IFC?', a: 'No. El KMZ i el GLB porten formes i colors. Guarda l’IFC com a original.' },
+      ],
+      refNotes: ['Quins fitxers 3D admet Google Earth al web, i els seus límits. Llegit el 28 de desembre de 2026.', 'Com col·loca un KML un model: posició, alçada i gir.', 'Carrers, edificis i noms al voltant de la casa, dels seus col·laboradors (ODbL).'],
+      intro: ['Google Earth no obre fitxers IFC. Per a Google Earth Pro, el programa d’escriptori, necessites un KMZ. Per a Google Earth al web, un GLB.', 'Pots fer-los tots dos al navegador, gratis i sense pujar el model. El difícil no és el format. És el lloc: posició, alçada i nord.'],
+      open: ['Per practicar, ', 'obre aquesta casa en un vessant', ' i exporta-la. En un pendent es veuen tots els errors alhora.'],
+      takeaways: ['Earth Pro llegeix KMZ. Earth al web llegeix GLB.', 'Activa el mapa abans d’exportar: diu al fitxer on és el model.', 'Comença amb l’alçada «Sobre el terreny».', 'Viatgen les formes i els colors. Les classes i les propietats, no.'],
+      parts: [
+        {
+          h: 'Quin fitxer per a quin Google Earth',
+          p: ['Hi ha dos programes amb el mateix nom, i no llegeixen els mateixos fitxers.'],
+          table: {
+            headers: ['', 'Google Earth Pro', 'Google Earth al web'],
+            rows: [
+              ['Fitxer', 'KMZ, amb un model COLLADA', 'GLB'],
+              ['Lloc', 'Escrit al fitxer', 'El col·loques a mà'],
+              ['Nord', 'Escrit al fitxer', 'Ja girat al nostre GLB'],
+              ['Per enviar-lo', 'Un fitxer per correu', 'Comparteixes el projecte'],
+            ],
+          },
+          after: ['Al web, els models 3D encara són una funció experimental. ', 'La pàgina d’ajuda de Google', ' diu que GLB és l’únic format que admet, que no accepta textures enllaçades ni animacions i que els metalls es poden veure malament. Un projecte amb models 3D tampoc no es pot exportar a KML ni a KMZ.'],
+        },
+        {
+          h: 'D’IFC a KMZ o GLB, pas a pas',
+          p: ['Els passos són els mateixos per a un model de Revit, Archicad, Tekla o qualsevol programa que desi IFC:'],
+          steps: [
+            { title: 'Obre l’IFC i activa el mapa', body: 'Si el fitxer té coordenades, el model va al seu lloc. Si no en té, busca l’adreça i col·loca-hi el model.' },
+            { title: 'Compara’l amb el que l’envolta', body: 'Els carrers i els veïns han d’encaixar amb el model. És més fàcil corregir-ho aquí que després.' },
+            { title: 'Obre Exporta i busca Google Earth', body: 'Tria «Earth Pro (KMZ)» o «Earth web (GLB)». Tots els models visibles van en un sol fitxer, així que amaga el que no vulguis enviar.' },
+            { title: 'Per a Earth Pro, obre el KMZ', body: 'N’hi ha prou amb un doble clic. El programa vola fins al model.' },
+            { title: 'Per al web, importa el GLB', body: 'En un projecte, tria Fitxer i després Importa un fitxer. Després col·loca el model amb les coordenades que et dona la nostra finestra. Hi ha un botó per copiar-les.' },
+          ],
+        },
+        {
+          h: 'Primer error: l’alçada',
+          p: [['Un KML pot comptar l’alçada de dues maneres: ', 'des del terreny o des del mar', '. Si la teva planta baixa és a 120 metres sobre el mar i el programa compta des del terreny, l’edifici queda penjat a 120 metres. Al revés, queda enterrat.'], 'Per això posem els models sobre el terreny si no dius una altra cosa. L’opció «Sobre el nivell del mar» serveix per a una cota mesurada. Tot i així, el relleu de Google Earth pot diferir del teu en alguns metres, i un model correcte es pot veure una mica alt o una mica baix.'],
+        },
+        {
+          h: 'Segon error: el nord',
+          p: ['Molts models es dibuixen rectes al paper, no cap al nord. Si es perd el gir, l’edifici acaba travessant el carrer.', 'Hi ha una versió més petita del mateix error. Les quadrícules dels mapes no miren exactament al nord: la diferència pot ser d’un o dos graus. En un edifici de 100 metres, dos graus mouen l’extrem tres metres i mig. La nostra exportació mesura el gir al mapa, així que inclou tots dos.'],
+        },
+        {
+          h: 'Tercer error: la mida i el pes',
+          p: ['Si el model surt mil vegades més petit, algun programa va llegir mil·límetres com si fossin metres. Els nostres fitxers van en metres. Google proposa una prova per a un model que no veus: apujar-ne l’escala al 1000 %.', 'El pes també compta. Un hospital amb totes les canonades és massa per a un globus terraqüi. Parem en un milió de triangles i deixem fora primer les peces més petites. La finestra et diu quantes. Per decidir-ho tu, amaga canonades i mobles abans d’exportar.'],
+        },
+        {
+          h: 'Què es perd, i quan el globus es queda curt',
+          p: ['A Google Earth, un mur és una forma amb un color. Ja no sap que és un mur, a quina planta és ni quant resisteix al foc. Per ensenyar on és un projecte, n’hi ha prou. Per treballar-hi, no.', ['Per a això, conserva l’IFC i ', 'mira’l en un mapa 3D', ' que encara en llegeixi les dades. Pots fer clic en un mur, tallar el terreny o moure el sol.']],
+        },
+      ],
+      shots: [
+        { alt: 'La casa del vessant al seu lloc al mapa 3D, al costat del seu carrer', caption: 'El model al seu lloc, abans d’exportar. La casa és inventada; el vessant és real.' },
+        { alt: 'La mateixa casa recolzada al pendent, a la seva alçada', caption: 'Arrossega la vora: la mateixa casa amb l’alçada equivocada i amb la correcta.', before: { alt: 'La casa penjada a l’aire sobre el pendent per una alçada equivocada', labels: ['Alçada equivocada', 'Sobre el terreny'] } },
+        { alt: 'La casa des de dalt, orientada al nord i alineada amb el seu carrer', caption: 'Arrossega la vora: amb el gir perdut i amb el gir ben posat.', before: { alt: 'La casa des de dalt, girada i travessada al pendent', labels: ['Gir perdut', 'Nord correcte'] } },
+        { alt: 'Secció de la casa al mapa, amb les habitacions, els murs i el terreny al darrere', caption: 'Amb l’IFC encara pots tallar la casa i preguntar a cada peça què és.' },
+      ],
+      honest: { title: 'Què hem provat', text: 'Vam obrir el nostre KMZ a Google Earth Pro 7.3 i el model va sortir al seu lloc i amb els seus colors. No hem comprovat pas a pas la importació del GLB al web: Google la descriu com a experimental i pot canviar. Les imatges són del nostre mapa, no de Google Earth. No tenim cap relació amb Google.' },
+      limitsH: 'Què no fa l’exportació',
+      limits: ['No porta textures: cada peça té el seu color llis.', 'Deixa fora el terreny desat com a IfcSite, perquè Google Earth ja té el seu.', 'No fa un KML només amb el contorn de l’edifici.'],
+      toolWhy: 'Obre el teu IFC, activa el mapa i desa el KMZ. Gratis i sense pujar res.',
+    },
   ],
 }
 
