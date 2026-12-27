@@ -23,6 +23,7 @@
 
 import * as THREE from 'three'
 import { QUIET_REDRAW_MS } from '../../perf/render-governor'
+import { LENS_SHIFT } from '../../perf/still-image'
 import { createSpotProbes } from './label-spots'
 import type { LabelLayer, Props } from './map-styles'
 
@@ -261,6 +262,28 @@ export function settleAnswer(inView: boolean | null, against: number, answer: bo
 }
 
 /** The sprite material of a name: always whole, whatever stands in front of it. */
+/** Size of the picture being drawn, device pixels; set by the label about to be drawn. */
+const LABEL_VIEW = { value: new THREE.Vector2(1, 1) }
+/** 1 while the view is still: only then do names stand on whole pixels, or they would creep as the camera moves. */
+const LABEL_STILL = { value: 0 }
+/** A name along its street is turned: its picture is painted this much finer, so that its letters stay firm. */
+const TURNED_DETAIL = 2
+
+/**
+ * A level name lands on whole device pixels, one texel each: between two pixels every
+ * letter was spread over both. The corner of the plate is what is rounded.
+ */
+const WHOLE_PIXELS = /* glsl */`
+	gl_Position = projectionMatrix * mvPosition;
+	if ( uLabelStill > 0.5 && abs( rotation ) < 1e-4 ) {
+		vec4 corner = modelViewMatrix[ 3 ];
+		corner.xy -= center * scale;
+		corner = projectionMatrix * corner;
+		vec2 at = ( corner.xy / corner.w * 0.5 + 0.5 ) * uLabelView, lens = uLensShift * 0.5 * uLabelView;
+		gl_Position.xy += ( floor( at - lens + 0.5 ) - at ) * 2.0 / uLabelView * gl_Position.w;
+	}
+`
+
 export function labelMaterial(map: THREE.Texture | null): THREE.SpriteMaterial {
   const mat = new THREE.SpriteMaterial({
     map, transparent: true, depthTest: false, depthWrite: false, sizeAttenuation: false, opacity: 0,
@@ -272,6 +295,10 @@ export function labelMaterial(map: THREE.Texture | null): THREE.SpriteMaterial {
   // Nor through a section plane, which would slice them pixel by pixel.
   mat.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <clipping_planes_fragment>', '')
+    Object.assign(shader.uniforms, { uLabelView: LABEL_VIEW, uLabelStill: LABEL_STILL, uLensShift: LENS_SHIFT })
+    shader.vertexShader = shader.vertexShader
+      .replace('uniform vec2 center;', 'uniform vec2 center;\nuniform vec2 uLabelView;\nuniform float uLabelStill;\nuniform vec2 uLensShift;')
+      .replace('gl_Position = projectionMatrix * mvPosition;', WHOLE_PIXELS)
   }
   mat.customProgramCacheKey = () => 'screen-label'
   return mat
@@ -324,7 +351,8 @@ function drawLabelTexture(c: ScreenLabelCandidate, dpr: number, family: string):
   const canvas = document.createElement('canvas')
   const g = canvas.getContext('2d')
   if (!g) return null
-  const l = c.layer
+  const l = c.layer, turned = !!c.along
+  if (turned) dpr *= TURNED_DETAIL
   const text = textOf(c)
   const size = measureLabel(g, c, family)
   const { w: wCss, h: hCss } = size
@@ -357,9 +385,10 @@ function drawLabelTexture(c: ScreenLabelCandidate, dpr: number, family: string):
   g.fillText(text, x, hCss / 2)
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
-  tex.minFilter = THREE.LinearFilter
-  tex.generateMipmaps = false
-  return { ...size, tex }
+  tex.minFilter = turned ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter
+  tex.generateMipmaps = turned
+  // As wide as its picture is, to the pixel, also at densities such as 1.25.
+  return { ...size, w: canvas.width / dpr, h: canvas.height / dpr, tex }
 }
 
 export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, sans-serif"): ScreenLabelLayer {
@@ -426,6 +455,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
     s.renderOrder = RENDER_ORDER
     s.raycast = () => {}
     s.frustumCulled = false
+    s.onBeforeRender = (r) => { r.getCurrentViewport(viewportNow); LABEL_VIEW.value.set(viewportNow.z, viewportNow.w) }
     e.sprite = s
     e.w = drawn.w
     e.h = drawn.h
@@ -443,6 +473,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
     e.sprite = null
   }
 
+  const viewportNow = new THREE.Vector4()
   let ruler: CanvasRenderingContext2D | null = null
   /** Its size, measured once; false where there is nothing to measure with. */
   function ensureSize(e: Entry): boolean {
@@ -592,6 +623,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
 
       // 1. The candidates of what is on screen, deduplicated by place.
       const live = new Map<string, ScreenLabelCandidate>()
+      LABEL_STILL.value = viewMoving ? 0 : 1
       if (!settled) for (const key of visibleRegions) {
         const list = regions.get(key)
         if (!list) continue

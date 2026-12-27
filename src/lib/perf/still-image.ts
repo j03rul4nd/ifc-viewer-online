@@ -246,6 +246,13 @@ export class StillImage {
 const clip = new THREE.Matrix4()
 
 /**
+ * How far the lens is moved right now, in clip units. Text painted pixel for pixel
+ * (the names of the map) takes it back out: averaged over the still picture, the
+ * same half pixel that smooths an edge smears a letter.
+ */
+export const LENS_SHIFT: { value: THREE.Vector2 } = { value: new THREE.Vector2() }
+
+/**
  * Move the picture by a fraction of a pixel, and hand back how to undo it bit for
  * bit: the viewer tells a moving camera by comparing this very matrix. Done on the
  * matrix and not with setViewOffset, which a floating panel already uses and which
@@ -257,7 +264,9 @@ export function jitterLens(camera: THREE.Camera, by: { x: number; y: number }, w
   clip.makeTranslation((2 * by.x) / width, (2 * by.y) / height, 0)
   camera.projectionMatrix.premultiply(clip)
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  LENS_SHIFT.value.set((2 * by.x) / width, (2 * by.y) / height)
   return () => {
+    LENS_SHIFT.value.set(0, 0)
     camera.projectionMatrix.copy(projection)
     camera.projectionMatrixInverse.copy(inverse)
   }
