@@ -37,5 +37,5 @@ export const WORDS = {
 }
 /** The second where the name and the address come in. */
 /** Films whose last picture still says something below: the name goes above it, without darkening it. */
-export const END_ON_TOP = ['door']
+export const END_ON_TOP = ['door', 'ws-behind', 'ws-changed', 'ws-client']
 export const END = { door: 36.3, 'ws-behind': 13.3, 'ws-changed': 13.5, 'ws-client': 13.4 }

@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-19",
-  "updated": "2026-12-25",
+  "updated": "2026-12-28",
   "note": "Built by npm run video (scripts/video). Do not edit by hand.",
   "videos": [
     {
@@ -7401,6 +7401,34 @@
       "bytes": 1414940,
       "src": "/media/launch/zh/workflow-vertical.mp4",
       "poster": "/media/launch/zh/workflow-vertical.jpg"
+    },
+    {
+      "id": "film-door",
+      "kind": "film",
+      "title": "La puerta y el pilar",
+      "lang": "es",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 38.7,
+      "bytes": 13429404,
+      "src": "/media/launch/es/film-door.mp4",
+      "poster": "/media/launch/es/film-door.jpg",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "film-door",
+      "kind": "film",
+      "title": "La puerta y el pilar",
+      "lang": "es",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1350,
+      "duration": 38.7,
+      "bytes": 9567127,
+      "src": "/media/launch/es/film-door-vertical.mp4",
+      "poster": "/media/launch/es/film-door-vertical.jpg",
+      "date": "2026-12-28"
     }
   ]
 }
