@@ -24,6 +24,7 @@ const UndergroundView = lazy(() => import('./UndergroundView'))
 const TunnelTour = lazy(() => import('./TunnelTour'))
 
 const SkiOnMap = lazy(() => import('./SkiOnMap'))
+const TunnelDayNote = lazy(() => import('./TunnelDayNote'))
 
 export function MapOverlays({ viewerApiRef }: { viewerApiRef: React.RefObject<ViewerAPI | null> }) {
   const mapMode = useGeoStore((s) => s.mapMode)
@@ -35,6 +36,8 @@ export function MapOverlays({ viewerApiRef }: { viewerApiRef: React.RefObject<Vi
   const ski = useGeoStore((s) => !!s.sceneReport?.ski)
   const trains = useTwinDeviceStore((s) => trainModeOf(s.sources) !== 'off')
 
+  const tunnelDay = useTwinDeviceStore((s) => s.sources.some((x) => x.enabled && x.url === 'sim:tunnel-day'))
+
   const under = useGeoStore((s) => s.subsurfaceMode === 'under')
   const tunnel = useHasTunnel(mapMode === 'on')
   const lamps = useGeoStore((s) => s.interiorLamps > 0)
@@ -44,6 +47,7 @@ export function MapOverlays({ viewerApiRef }: { viewerApiRef: React.RefObject<Vi
     <>
       {ski && <Suspense fallback={null}><SkiOnMap viewerApiRef={viewerApiRef} /></Suspense>}
       {trains && <Suspense fallback={null}><MovingTrains /></Suspense>}
+      {tunnelDay && <Suspense fallback={null}><TunnelDayNote /></Suspense>}
       <GoUnder />
       {tunnel && !under && <Suspense fallback={null}><TunnelTour viewerApiRef={viewerApiRef} /></Suspense>}
       {under && <Suspense fallback={null}><UndergroundView /></Suspense>}

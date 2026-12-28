@@ -3,6 +3,7 @@ import math
 import random
 
 import housing_kit as H
+from renovation_kit import Works
 from housing_house import CORE, CORRIDOR, GALLERY, House, flip, plot
 from housing_kit import cells, clad, floor, plate, wall, wall_y
 from mesh_kit import Kit
@@ -429,10 +430,12 @@ def shop(w, h, n=0):
     return k
 
 
-def core():
+def core(lift_works=False):
+    """`lift_works`: the same house as it was without its lift, the works that put it in, and the house after them, in one file."""
     place, yaw = plot(41.3751, 2.1491, (180.71, 272.67), (189.21, 264.13))
     W, D, HG, HS, UP, HB = 12.05, 22.3, 3.9, 3.15, 6, 2.9
-    h = House('housing-core', 'House between party walls (demo)', place, yaw, GROUND['core'], CORE, 'A plot of the Eixample, Barcelona', 31, W, D, 5); m, r = h.m, h.r
+    h = House(*(('housing-core-lift', 'A lift put into a house between party walls (demo)') if lift_works else ('housing-core', 'House between party walls (demo)')), place, yaw, GROUND['core'], CORE, 'A plot of the Eixample, Barcelona', 31, W, D, 5); m, r = h.m, h.r
+    if lift_works: h.works = Works(m)
     Y0, Y1 = 8.4, 13.9; T = .35; heights = [HG] + [HS] * UP; ztop = HG + UP * HS
     base = m.storey('Basement: storage', -HB); lv = [m.storey('Ground floor', 0.0)] + [m.storey('Main floor' if i == 1 else f'Floor {i}', HG + (i - 1) * HS) for i in range(1, UP + 1)]; roof = m.storey('Roof', ztop)
     LAND, SX, SY = 1.1, 2.6, Y0 + .15; stair_h = (SX, SY + LAND, SX + 2.25, Y1 - .15); lift_h = (7.35, 10.25, 9.05, 12.05); wells = [(.15, Y0 + .15, 2.45, Y1 - .15), (9.35, Y0 + .15, W - .15, Y1 - .15)]
@@ -440,6 +443,7 @@ def core():
     for i, l in enumerate(lv + [roof]):
         ho = [stair_h, lift_h] + (wells if i else [])
         h.put('IfcSlab', 'Roof slab' if l is roof else 'Floor slab', l, plate(Kit(), 'screed', 'ceil', 'party', .02, .02, W - .02, D - .02, -.28, -.006, ho), ptype='ROOF' if l is roof else 'FLOOR', props={'Thickness_m': .28})
+        if lift_works: cut_slab(h, l, lift_h)
     # ── Party walls: blind, and seen only over a lower neighbour ──
     for x, nm, yy in ((0, 'left', -PI / 2), (W, 'right', PI / 2)):
         for i, l in enumerate(lv):
@@ -498,8 +502,9 @@ def core():
         wall(k, 'plaster-in', 'plaster', 'plaster', .15, W - .15, 0, hh, .15, front, Y0, ends=False); wall(k, 'plaster', 'plaster-in', 'plaster', .15, W - .15, 0, hh, .15, back + (wd if i else []), Y1 - .15, ends=False)
         wall_y(k, 'well', 'plaster', 'plaster', Y0 + .15, Y1 - .15, 0, hh, .15, [(Y1 - 1.15, 1.2, Y1 - .35, 2.3)] if i else [], SX - .15); wall_y(k, 'plaster', 'well', None, Y0 + .15, Y1 - .15, 0, hh, .15, x=9.2)
         wall_y(k, 'plaster', 'plaster', None, SY + LAND, Y1 - .15, 0, hh, .1, x=SX + 2.25)
-        wall_y(k, 'plaster', 'concrete', 'steel', Y0 + .15, Y1 - .15, 0, hh, .14, [(11.15 - .57, 0, 11.15 + .57, 2.22)], 7.15); wall(k, 'plaster', 'concrete', None, 7.29, 9.2, 0, hh, .12, y=10.13); wall(k, 'concrete', 'plaster', None, 7.29, 9.2, 0, hh, .12, y=12.05)
-        h.put('IfcWall', 'Walls of stair, lift and wells', l, k, ptype='SOLIDWALL', mat='plaster')
+        wall_y(k, 'plaster', 'concrete', 'steel', Y0 + .15, Y1 - .15, 0, hh, .14, [(11.15 - .57, 0, 11.15 + .57, 2.22)], 7.15); shaft = Kit() if lift_works else k; wall(shaft, 'plaster', 'concrete', None, 7.29, 9.2, 0, hh, .12, y=10.13); wall(shaft, 'concrete', 'plaster', None, 7.29, 9.2, 0, hh, .12, y=12.05)
+        h.put('IfcWall', 'Walls of stair and wells' if lift_works else 'Walls of stair, lift and wells', l, k, ptype='SOLIDWALL', mat='plaster')
+        if lift_works: open_shaft(h, l, shaft, hh)
         if i:
             for a, b0, b, d in wd:
                 for y, yy in ((Y0 + .15, PI), (Y1 - .15, 0.0)): h.win(l, z=b0, w=.7, h=1.0, x=b if yy else a, y=y, yaw=yy, leaves=1, blind=0, curtain='none', box=False)
@@ -546,10 +551,10 @@ def core():
     for n, long, ar in (('Entrance hall', 'Entrance hall', 19), ('Shop 1', 'Shop', 38), ('Shop 2', 'Shop', 38), ('Bicycles', 'Bicycle room', 36), ('Bins', 'Bin room', 37)): m.space(n, long, l, ar, hh)
     # ── Stair, lift, basement, roof ──
     h.stair([base] + lv, [HB] + heights, (SX, SY, 0.0), steps={HB: 18, HG: 24, HS: 20}, going=.27, name='Stair', tread='marble', riser='marble-2')
-    h.lift(lv, ['0'] + [str(i) for i in range(1, UP + 1)], 7.14, 11.15, -PI / 2, -1.2, ztop + 1.3, 2, w=.8)
+    h.state = 'NEW'; h.lift(lv, ['0'] + [str(i) for i in range(1, UP + 1)], 7.14, 11.15, -PI / 2, -1.2, ztop + 1.3, 2, w=.8); h.state = 'EXISTING'
     hb = HB - .28; k = Kit().box('concrete', .02, .02, -.3, W - .02, .3, hb, 'bt').box('concrete', .02, D - .3, -.3, W - .02, D - .02, hb, 'bt').box('concrete', .02, .3, -.3, .3, D - .3, hb, 'btns').box('concrete', W - .3, .3, -.3, W - .02, D - .3, hb, 'btns')
     h.put('IfcWall', 'Basement walls', base, k, ptype='SOLIDWALL', mat='concrete'); h.put('IfcSlab', 'Basement slab', base, plate(floor(Kit(), ('concrete', 'concrete-2'), .3, .3, W - .3, D - .3, 3.0, 3.0, 0, (), .012), None, 'concrete', 'concrete', .02, .02, W - .02, D - .02, -.35, -.02), ptype='BASESLAB')
-    h.put('IfcWall', 'Lift pit', base, Kit().box('concrete', 7.15, 10.13, HB - 1.3, 9.2, 12.17, hb), ptype='SHEAR', mat='concrete')
+    h.state = 'NEW'; h.put('IfcWall', 'Lift pit', base, Kit().box('concrete', 7.15, 10.13, HB - 1.3, 9.2, 12.17, hb), ptype='SHEAR', mat='concrete'); h.state = 'EXISTING'
     k = Kit(); n = 6
     for y0, y1, xx, face in ((.3, 8.3, 4.9, 1), (.3, 8.3, 7.1, -1), (14.0, D - .3, 4.9, 1), (14.0, D - .3, 7.1, -1)):
         d = (y1 - y0) / n; ho = [(y0 + j * d + d / 2 - .4, 0, y0 + j * d + d / 2 + .4, 2.05) for j in range(n)]; wall_y(k, 'concrete-2' if face > 0 else 'plaster', 'plaster' if face > 0 else 'concrete-2', 'door-steel', y0, y1, 0, hb, .1, ho, xx - (.1 if face > 0 else 0))
@@ -567,12 +572,66 @@ def core():
         for L, x, y, yw in ((b - a + .3, a - .15, c - .15, 0), (b - a + .3, b + .15, d + .15, PI), (d - c + .3, b + .15, c - .15, PI / 2), (d - c + .3, a - .15, d + .15, -PI / 2)): k.merge(wall(Kit(), 'party', 'well', None, 0, L, 0, 1.0, .15).box('clay', -.02, -.03, 1.0, L + .02, .18, 1.04), x, y, 0, yw)
     h.put('IfcWall', 'Parapets of the terrace and the wells', roof, k, ptype='PARAPET', mat='party')
     stair_head(h, roof, SX - .14, SY + LAND - 1.15, SX + 2.42, Y1 - .02, ('s', 1.75), 2.6, ('stucco-1', 'stucco', 'stucco'), True)
-    h.put('IfcWall', 'Lift overrun', roof, Kit().box('stucco', 7.2, 10.1, 0, 9.2, 12.2, 1.7, 'b').box('clay', 7.14, 10.04, 1.7, 9.26, 12.26, 1.76), ptype='SHEAR', mat='stucco')
+    h.state = 'NEW'; h.put('IfcWall', 'Lift overrun', roof, Kit().box('stucco', 7.2, 10.1, 0, 9.2, 12.2, 1.7, 'b').box('clay', 7.14, 10.04, 1.7, 9.26, 12.26, 1.76), ptype='SHEAR', mat='stucco'); h.state = 'EXISTING'
     for x, y, n in ((3.0, 5.0, 3), (9.2, 5.4, 2), (3.4, 18.4, 2), (9.0, 18.0, 3)): h.put('IfcChimney', 'Vent stack', roof, f'shunt/{n}', lambda: H.shunt(n, 1.5), x=x, y=y, z=.02, yaw=PI / 2, ptype='NOTDEFINED')
     for x, y in ((4.8, 3.4), (4.4, 16.6), (4.4, 19.6)): h.put('IfcFurniture', 'Clothes lines', roof, f'lines/{int(y)}', lambda: H.clothes_lines(3.6, 1.8, int(y)), x=x, y=y, z=.02, ptype='NOTDEFINED')
     h.put('IfcAudioVisualAppliance', 'Aerial', roof, 'aerial', H.aerial, x=9.9, y=7.4, z=.02, ptype='NOTDEFINED'); [h.put('IfcSolarDevice', 'Solar modules', roof, 'pv2', lambda: H.solar_table(2), x=9.0, y=y, z=.02, ptype='SOLARPANEL') for y in (1.2, 14.6)]
     h.put('IfcFurniture', 'Terrace corner', roof, 'terrace-corner', lambda: Kit().merge(H.balcony_things(1, 3, 1.4)).merge(H.corridor_plant(0), 3.2, .4), x=.7, y=.9, z=.02, ptype='NOTDEFINED')
+    if lift_works: return finish_lift(h, lv, UP, HG, HS)
     h.write('eixample-house-party-walls.ifc')
+
+
+# ── Barcelona, the lift ───────────────────────────────────────────────────────
+
+
+LIFT_WAY, BOX_DOOR = (10.58, 11.72, 2.22), (10.80, 11.50, 2.0)      # from, to, head: what the lift needs in the wall, and the old door there
+
+
+def cut_slab(h, l, hole):
+    """The piece of floor that goes, and the steel that frames the edge it leaves."""
+    a, c, b, d = hole; t = .274; area = (b - a) * (d - c)
+    h.state = 'DEMOLISH'; e = h.put('IfcSlab', 'Piece of slab cut out for the lift', l, plate(Kit(), 'tile-1', 'ceil', 'party', a, c, b, d, -.28, -.006), ptype='FLOOR'); h.works.measure(e, 'Qto_SlabBaseQuantities', NetArea=area, NetVolume=area * t, Width=t)
+    k = Kit()
+    for x0, y0, x1, y1 in ((a, c, b, c + .012), (a, d - .012, b, d), (a, c + .012, a + .012, d - .012), (b - .012, c + .012, b, d - .012)): k.box('steel-dark', x0, y0, -.28, x1, y1, -.002)
+    for x0, y0, x1, y1 in ((a, c + .012, b, c + .09), (a, d - .09, b, d - .012)): k.box('steel-dark', x0, y0, -.28, x1, y1, -.268)
+    h.state = 'NEW'; h.put('IfcBeam', 'Steel frame round the cut in the slab', l, k, ptype='EDGEBEAM', mat='steel-dark'); h.state = 'EXISTING'
+
+
+def open_shaft(h, l, shaft, hh):
+    """One storey of the shaft: the old box room with its door, the wall opened for the lift, two new walls, props under the floor above."""
+    (a, b, z), (p, q, zd) = LIFT_WAY, BOX_DOOR; t = .14; k = Kit()
+    for y0, y1, z0, z1 in ((a, p, 0, z), (q, b, 0, z), (p, q, zd, z)): k.box('plaster', 7.15, y0, z0, 7.29, y1, z1)
+    area = (b - a) * z - (q - p) * zd
+    h.state = 'DEMOLISH'; h.works.measure(h.put('IfcWall', 'Piece of wall cut out for the lift door', l, k, ptype='SOLIDWALL', mat='plaster'), 'Qto_WallBaseQuantities', NetSideArea=area, NetVolume=area * t, Width=t)
+    h.put('IfcDoor', 'Old door of the box room', l, 'door/box', lambda: H.door(.66, 1.95, 'door-oak', t=.14), x=7.15, y=(p + q) / 2, yaw=-PI / 2, ptype='DOOR')
+    k = Kit()
+    for i in range(4): k.box('wood-a', 8.75, 10.35, .5 + i * .5, 9.18, 11.95, .53 + i * .5)
+    for y in (10.35, 11.13, 11.92): k.box('wood-b', 8.75, y, 0, 8.79, y + .03, 2.05)
+    h.put('IfcFurniture', 'Old shelves of the box room', l, k, ptype='NOTDEFINED')
+    area = 2 * 1.91 * hh
+    h.state = 'NEW'; h.works.measure(h.put('IfcWall', 'Walls of the lift shaft', l, shaft, ptype='SHEAR', mat='concrete'), 'Qto_WallBaseQuantities', NetSideArea=area, NetVolume=area * .12, Width=.12, Height=hh)
+    def prop():
+        k = Kit().box('steel-dark', -.07, -.07, 0, .07, .07, .008).tube('awn-a', [(0, 0, .008), (0, 0, 1.6)], .03, 12).lathe('steel', [(.042, 1.55), (.042, 1.68), (.03, 1.69)], 12, 0, 0, 't').tube('steel', [(0, 0, 1.65), (0, 0, hh - .108)], .024, 12)
+        return k.box('steel-dark', -.07, -.07, hh - .108, .07, .07, hh - .10).tube('steel', [(-.1, 0, 1.6), (.1, 0, 1.6)], .008, 6)
+    h.state = 'TEMPORARY'
+    for y in (10.15, 11.15, 12.15): h.put('IfcMember', 'Steel prop', l, f'prop/{hh:.2f}', prop, x=6.75, y=y, ptype='POST')
+    h.put('IfcMember', 'Spreader over the props', l, 'spreader', lambda: Kit().soft('wood-a', -.075, 0, -.10, .075, 2.6, -.002, .006, 'y'), x=6.75, y=9.85, z=hh, ptype='MEMBER'); h.state = 'EXISTING'
+    s = h.m.space(f'Box room {l.Name.lower()}', 'Box room beside the landing (before)', l, 1.9 * 5.2, hh); h.m.pset('IFCVO_RoomState', [s], {'State': 'BEFORE', 'Use': 'Storage'}, s.Name)
+
+
+def finish_lift(h, lv, UP, HG, HS):
+    m, w = h.m, h.works; rise = HG + (UP - 1) * HS; speed = 1.0
+    cabin = next(e for e in m.everything if e.Name.startswith('Lift cabin'))
+    E = m.E; w.own[cabin] = {'CapacityPeople': E('IfcCountMeasure', 6), 'CapacityWeight': E('IfcMassMeasure', 450.0), 'FireExit': E('IfcBoolean', False)}
+    size = {'ClearWidth': 1.04, 'ClearDepth': 1.34, 'ClearHeight': 2.15}
+    m.pset('Pset_TransportElementElevator', [cabin], {**{k: E('IfcPositiveLengthMeasure', v) for k, v in size.items()}, 'FireFightingLift': False}, 'cabin')
+    m.pset('IFCVO_LiftTravel', [cabin], {'DataStatus': 'DEMO', 'Stops': len(lv), 'Rise_m': round(rise, 2), 'Speed_m_per_s': speed, 'EndToEnd_s': round(rise / speed + 2), 'Notice': 'Demo values, not those of a product or of a rule'}, 'cabin')
+    counts = w.close()
+    totals = {'SlabCut_m2': round(w.total('DEMOLISH', 'NetArea', 'IfcSlab'), 2), 'SlabRubble_m3': round(w.total('DEMOLISH', 'NetVolume', 'IfcSlab'), 2), 'WallRubble_m3': round(w.total('DEMOLISH', 'NetVolume', 'IfcWall'), 2), 'ShaftWalls_m2': round(w.total('NEW', 'NetSideArea', 'IfcWall'), 2), 'Stops': len(lv)}
+    m.pset('IFCVO_RenovationTotals', [m.facility], {**totals, 'Notice': 'Added up from the quantities of the elements; rubble as it stands, before it swells in the skip'}, 'totals')
+    h.write('eixample-house-new-lift.ifc'); print(counts, totals, sep='\n')
+    from renovation_scenes import house_scenes
+    house_scenes(w, totals)
 
 
 # ── Tokyo ─────────────────────────────────────────────────────────────────────

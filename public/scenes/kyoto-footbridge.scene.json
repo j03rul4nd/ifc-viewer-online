@@ -1,0 +1,286 @@
+{
+  "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+  "format": "ifc-viewer-scene",
+  "v": 1,
+  "meta": {
+    "title": "A footbridge over the Kamo River, Kyoto (demo)",
+    "description": "A demo IFC 4.3 model of a steel footbridge between the Sanjō and Shijō bridges: piles, piers with cutwaters, bearings, haunched girders, boards, railings and lanterns, in seven bridge parts, on the 3D map of Kyoto. The bridge is invented; the river, the banks and the streets are mapped.",
+    "license": "CC BY 4.0 (this scene document and its model). River, streets, buildings and names: © OpenStreetMap contributors (ODbL).",
+    "tags": [
+      "bridge",
+      "footbridge",
+      "river",
+      "kyoto",
+      "infrastructure",
+      "IFC 4.3",
+      "demo"
+    ],
+    "place": {
+      "name": "Kamo River, Kyoto",
+      "lat": 35.0063,
+      "lon": 135.77172
+    },
+    "createdAt": "2026-12-27T00:00:00Z",
+    "notes": [
+      "The bridge is invented. It is not the design that Kyoto announced and withdrew in the 1990s, nor any built bridge.",
+      "Spans, sections, piles, ramps and lamps are typical sizes. No load, vibration, flood clearance, scour or ground was checked.",
+      "The levels of the file come from the laser survey of GSI Japan (DEM5A): the banks at 38.4 m and the water near 34 m. The map draws a smoother 10 m relief, where the river lies only a little under the streets, so it hides the lower part of the piers.",
+      "OpenStreetMap gives the order of the railway and the canal under the east bank, not their depth."
+    ]
+  },
+  "models": [
+    {
+      "url": "/models/kyoto-footbridge/kyoto-footbridge.ifc",
+      "name": "kyoto-footbridge.ifc"
+    }
+  ],
+  "view": {
+    "map": "terrain,buildings",
+    "finish": "file",
+    "solar": "2026-04-05T16:00",
+    "camera": {
+      "position": [
+        -30,
+        13,
+        58
+      ],
+      "target": [
+        6,
+        1,
+        -6
+      ]
+    }
+  },
+  "story": {
+    "steps": [
+      {
+        "title": {
+          "en": "A bridge that is not there",
+          "es": "Un puente que no está",
+          "ca": "Un pont que no hi és",
+          "fr": "Un pont qui n’existe pas",
+          "de": "Eine Brücke, die es nicht gibt",
+          "it": "Un ponte che non c’è",
+          "pt": "Uma ponte que não existe",
+          "ja": "そこにない橋",
+          "zh": "一座并不存在的桥",
+          "th": "สะพานที่ไม่มีอยู่จริง"
+        },
+        "text": {
+          "en": "The Kamo River between Sanjō and Shijō. In the 1990s Kyoto announced a footbridge here and withdrew it. This one is invented, and it is not that design. The river, the streets and the houses are mapped.",
+          "es": "El río Kamo entre Sanjō y Shijō. En los años noventa Kioto anunció aquí una pasarela y la retiró. Esta es inventada y no es aquel diseño. El río, las calles y las casas son los del mapa.",
+          "ca": "El riu Kamo entre Sanjō i Shijō. Als anys noranta Kyoto hi va anunciar una passarel·la i la va retirar. Aquesta és inventada i no és aquell disseny. El riu, els carrers i les cases són els del mapa.",
+          "fr": "La rivière Kamo entre Sanjō et Shijō. Dans les années 1990, Kyoto y annonça une passerelle, puis y renonça. Celle-ci est inventée et n’est pas ce projet. La rivière, les rues et les maisons viennent de la carte.",
+          "de": "Der Fluss Kamo zwischen Sanjō und Shijō. In den 1990er-Jahren kündigte Kyoto hier einen Steg an und zog ihn zurück. Dieser ist erfunden und nicht jener Entwurf. Fluss, Straßen und Häuser stammen aus der Karte.",
+          "it": "Il fiume Kamo fra Sanjō e Shijō. Negli anni Novanta Kyoto annunciò qui una passerella e poi la ritirò. Questa è inventata e non è quel progetto. Fiume, strade e case sono quelli della mappa.",
+          "pt": "O rio Kamo entre Sanjō e Shijō. Nos anos 1990, Quioto anunciou aqui uma ponte pedonal e retirou-a. Esta é inventada e não é esse projeto. O rio, as ruas e as casas são os do mapa.",
+          "ja": "三条と四条の間の鴨川です。1990 年代、京都市はここに歩道橋を計画し、撤回しました。この橋は架空のもので、当時の案ではありません。川、道路、家並みは地図のものです。",
+          "zh": "三条与四条之间的鸭川。20 世纪 90 年代，京都曾宣布在此修建步行桥，后来撤回。这座桥是虚构的，并非当年的方案。河流、街道和房屋来自地图。",
+          "th": "แม่น้ำคาโมะระหว่างซันโจและชิโจ ในทศวรรษ 1990 เกียวโตเคยประกาศสร้างสะพานคนเดินที่นี่แล้วยกเลิกไป สะพานนี้สมมติขึ้นและไม่ใช่แบบนั้น ส่วนแม่น้ำ ถนน และบ้านเรือนมาจากแผนที่"
+        },
+        "camera": {
+          "position": [
+            -30,
+            13,
+            58
+          ],
+          "target": [
+            6,
+            1,
+            -6
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "From the pier to the handrail",
+          "es": "De la pila al pasamanos",
+          "ca": "De la pila al passamà",
+          "fr": "De la pile à la main courante",
+          "de": "Vom Pfeiler bis zum Handlauf",
+          "it": "Dal pilone al corrimano",
+          "pt": "Do pilar ao corrimão",
+          "ja": "橋脚から手すりまで",
+          "zh": "从桥墩到扶手",
+          "th": "จากตอม่อถึงราวจับ"
+        },
+        "text": {
+          "en": "Stone cutwaters, rubber bearings, a girder that grows deeper over its support, brackets, boards and railing. Click any part to read its class, its quantities and the bridge part it belongs to.",
+          "es": "Tajamares de piedra, apoyos de goma, una viga más alta sobre su apoyo, ménsulas, tablas y barandilla. Haz clic en cualquier pieza para leer su clase, sus mediciones y la parte del puente a la que pertenece.",
+          "ca": "Tallamars de pedra, suports de goma, una biga més alta sobre el suport, mènsules, taulons i barana. Fes clic a qualsevol peça per llegir-ne la classe, els amidaments i la part del pont a què pertany.",
+          "fr": "Avant-becs en pierre, appuis en caoutchouc, une poutre plus haute sur son appui, consoles, planches et garde-corps. Cliquez sur une pièce pour lire sa classe, ses quantités et la partie du pont à laquelle elle appartient.",
+          "de": "Steinerne Vorköpfe, Gummilager, ein Träger, der über der Stütze höher wird, Konsolen, Bohlen und Geländer. Klicken Sie ein Teil an: Klasse, Mengen und Brückenteil werden angezeigt.",
+          "it": "Rostri in pietra, appoggi in gomma, una trave più alta sull’appoggio, mensole, tavole e parapetto. Fai clic su un pezzo per leggerne la classe, le quantità e la parte di ponte a cui appartiene.",
+          "pt": "Talha-mares de pedra, apoios de borracha, uma viga mais alta sobre o apoio, consolas, tábuas e guarda-corpo. Clique em qualquer peça para ler a classe, as quantidades e a parte da ponte a que pertence.",
+          "ja": "石の水切り、ゴム支承、支点の上で高くなる桁、ブラケット、床板、高欄。どの部材もクリックすると、クラス、数量、属する橋の部位を読めます。",
+          "zh": "石砌分水尖、橡胶支座、在支点处加高的主梁、托架、木板和栏杆。点击任意构件，可查看其类别、工程量以及所属的桥梁部位。",
+          "th": "สันตัดน้ำหิน แบริ่งยาง คานที่ลึกขึ้นเหนือจุดรองรับ แขนยื่น แผ่นไม้ และราวกันตก คลิกชิ้นส่วนใดก็ได้เพื่ออ่านคลาส ปริมาณ และส่วนของสะพานที่ชิ้นนั้นสังกัด"
+        },
+        "camera": {
+          "position": [
+            4,
+            1.2,
+            13
+          ],
+          "target": [
+            16,
+            1.2,
+            0
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "It lands in a small park",
+          "es": "Llega a un parque pequeño",
+          "ca": "Arriba a un parc petit",
+          "fr": "Elle arrive dans un petit parc",
+          "de": "Sie endet in einem kleinen Park",
+          "it": "Arriva in un piccolo parco",
+          "pt": "Chega a um pequeno parque",
+          "ja": "小さな公園に降りる",
+          "zh": "落在一座小公园里",
+          "th": "ลงสู่สวนเล็กๆ"
+        },
+        "text": {
+          "en": "Ten steps of granite, or a folded ramp of 1 in 12. Pontochō is just behind. How many more people would walk through that narrow lane was one of the questions of the 1990s.",
+          "es": "Diez escalones de granito o una rampa doblada de 1 en 12. Pontochō queda justo detrás. Cuánta gente más pasaría por esa calle estrecha fue una de las preguntas de los años noventa.",
+          "ca": "Deu graons de granit o una rampa plegada d’1 en 12. Pontochō queda just al darrere. Quanta gent més passaria per aquell carrer estret va ser una de les preguntes dels anys noranta.",
+          "fr": "Dix marches de granit, ou une rampe repliée à 1 pour 12. Pontochō est juste derrière. Combien de passants de plus dans cette ruelle : c’était l’une des questions des années 1990.",
+          "de": "Zehn Granitstufen oder eine gefaltete Rampe von 1:12. Pontochō liegt gleich dahinter. Wie viele Menschen mehr durch die enge Gasse gingen, war eine der Fragen der 1990er-Jahre.",
+          "it": "Dieci gradini di granito, o una rampa ripiegata di 1 su 12. Pontochō è subito dietro. Quante persone in più sarebbero passate in quel vicolo fu una delle domande degli anni Novanta.",
+          "pt": "Dez degraus de granito ou uma rampa dobrada de 1 para 12. Pontochō fica logo atrás. Quantas pessoas mais passariam por essa rua estreita foi uma das perguntas dos anos 1990.",
+          "ja": "御影石の階段が十段、または 12 分の 1 の折り返しスロープ。すぐ後ろは先斗町です。あの細い路地の人通りがどれだけ増えるのかも、1990 年代の論点の一つでした。",
+          "zh": "十级花岗岩台阶，或一条 1:12 的折返坡道。后面就是先斗町。那条窄巷会多走多少人，也是 90 年代的问题之一。",
+          "th": "บันไดหินแกรนิตสิบขั้น หรือทางลาดพับ 1 ต่อ 12 พอนโตโชอยู่ด้านหลังนี้เอง จะมีคนเดินผ่านตรอกแคบนั้นเพิ่มขึ้นเท่าใด เป็นคำถามหนึ่งในทศวรรษ 1990"
+        },
+        "camera": {
+          "position": [
+            -52,
+            6,
+            -17
+          ],
+          "target": [
+            -34,
+            1,
+            2
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "What lies under the east bank",
+          "es": "Qué hay bajo la orilla este",
+          "ca": "Què hi ha sota la riba est",
+          "fr": "Ce qu’il y a sous la rive est",
+          "de": "Was unter dem Ostufer liegt",
+          "it": "Che cosa c’è sotto la riva est",
+          "pt": "O que há sob a margem leste",
+          "ja": "東岸の下にあるもの",
+          "zh": "东岸之下",
+          "th": "ใต้ฝั่งตะวันออกมีอะไร"
+        },
+        "text": {
+          "en": "OpenStreetMap has a railway and a canal under this street, without their depth. The piles stop on the river side of both. Turn on the X-ray view of the map to see them together.",
+          "es": "OpenStreetMap tiene un ferrocarril y un canal bajo esta calle, sin su profundidad. Los pilotes se quedan en el lado del río. Activa la vista de rayos X del mapa para verlos juntos.",
+          "ca": "OpenStreetMap té un ferrocarril i un canal sota aquest carrer, sense la fondària. Els pilons es queden al costat del riu. Activa la vista de raigs X del mapa per veure’ls junts.",
+          "fr": "OpenStreetMap indique une voie ferrée et un canal sous cette rue, sans leur profondeur. Les pieux restent du côté de la rivière. Activez la vue rayons X de la carte pour les voir ensemble.",
+          "de": "OpenStreetMap kennt unter dieser Straße eine Bahn und einen Kanal, aber nicht ihre Tiefe. Die Pfähle bleiben auf der Flussseite. In der Röntgenansicht der Karte sieht man beides zusammen.",
+          "it": "OpenStreetMap ha una ferrovia e un canale sotto questa strada, senza la profondità. I pali restano dal lato del fiume. Attiva la vista a raggi X della mappa per vederli insieme.",
+          "pt": "O OpenStreetMap tem uma linha férrea e um canal sob esta rua, sem a profundidade. As estacas ficam do lado do rio. Ative a vista de raios X do mapa para os ver juntos.",
+          "ja": "OpenStreetMap では、この通りの下に鉄道と疏水があります。深さは載っていません。杭はどちらよりも川側に収まります。地図の X 線表示で一緒に見られます。",
+          "zh": "OpenStreetMap 标出这条街下有铁路和运河，但没有深度。桩基都在靠河一侧。打开地图的 X 光视图可以一起查看。",
+          "th": "OpenStreetMap มีทางรถไฟและคลองใต้ถนนสายนี้ แต่ไม่บอกความลึก เสาเข็มอยู่ฝั่งแม่น้ำของทั้งสอง เปิดมุมมองเอกซเรย์ของแผนที่เพื่อดูพร้อมกัน"
+        },
+        "camera": {
+          "position": [
+            52,
+            5,
+            14
+          ],
+          "target": [
+            37,
+            1,
+            3
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "What it does to the view",
+          "es": "Qué le hace a la vista",
+          "ca": "Què li fa a la vista",
+          "fr": "Ce qu’elle fait au paysage",
+          "de": "Was sie mit dem Blick macht",
+          "it": "Che cosa fa alla vista",
+          "pt": "O que faz à vista",
+          "ja": "眺めはどう変わるか",
+          "zh": "它如何改变景观",
+          "th": "ภาพที่เห็นเปลี่ยนไปอย่างไร"
+        },
+        "text": {
+          "en": "From the river path, at the height of a person’s eyes. This was the hard question, and a model can only show it, not answer it. Hide the model to compare.",
+          "es": "Desde el paseo del río, a la altura de los ojos. Esta era la pregunta difícil, y un modelo solo puede mostrarla, no responderla. Oculta el modelo para comparar.",
+          "ca": "Des del camí del riu, a l’altura dels ulls. Aquesta era la pregunta difícil, i un model només pot mostrar-la, no respondre-la. Amaga el model per comparar.",
+          "fr": "Depuis le chemin de la rivière, à hauteur d’yeux. C’était la question difficile : un modèle peut la montrer, pas y répondre. Masquez le modèle pour comparer.",
+          "de": "Vom Uferweg aus, in Augenhöhe. Das war die schwierige Frage, und ein Modell kann sie nur zeigen, nicht beantworten. Blenden Sie das Modell aus, um zu vergleichen.",
+          "it": "Dal sentiero lungo il fiume, all’altezza degli occhi. Era la domanda difficile: un modello può solo mostrarla, non rispondere. Nascondi il modello per confrontare.",
+          "pt": "Do caminho do rio, à altura dos olhos. Era a pergunta difícil, e um modelo só a pode mostrar, não responder. Oculte o modelo para comparar.",
+          "ja": "川沿いの道から、目の高さで。これが難しい問いでした。モデルは見せることはできても、答えることはできません。モデルを隠して見比べてください。",
+          "zh": "站在河边小路上，以人眼的高度观看。这是最难的问题，模型只能呈现，不能回答。隐藏模型即可对比。",
+          "th": "จากทางเดินริมน้ำในระดับสายตา นี่คือคำถามที่ยาก โมเดลแสดงให้เห็นได้ แต่ตอบแทนไม่ได้ ซ่อนโมเดลเพื่อเปรียบเทียบ"
+        },
+        "camera": {
+          "position": [
+            -22.5,
+            1.5,
+            40
+          ],
+          "target": [
+            -6,
+            1.9,
+            -4
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Across, over the water",
+          "es": "Cruzar sobre el agua",
+          "ca": "Travessar sobre l’aigua",
+          "fr": "Traverser au-dessus de l’eau",
+          "de": "Hinüber, über das Wasser",
+          "it": "Attraversare sull’acqua",
+          "pt": "Atravessar sobre a água",
+          "ja": "水の上を渡る",
+          "zh": "从水上走过",
+          "th": "ข้ามเหนือผืนน้ำ"
+        },
+        "text": {
+          "en": "Boards, benches over the piers and eight lanterns. No load, vibration or flood was calculated: this is a model to look at, not a design.",
+          "es": "Tablas, bancos sobre las pilas y ocho faroles. No se calcularon cargas, vibración ni crecidas: es un modelo para mirar, no un proyecto.",
+          "ca": "Taulons, bancs sobre les piles i vuit fanals. No s’han calculat càrregues, vibració ni crescudes: és un model per mirar, no un projecte.",
+          "fr": "Des planches, des bancs au-dessus des piles et huit lanternes. Ni charges, ni vibrations, ni crues n’ont été calculées : c’est un modèle à regarder, pas un projet.",
+          "de": "Bohlen, Bänke über den Pfeilern und acht Laternen. Lasten, Schwingungen und Hochwasser wurden nicht berechnet: ein Modell zum Ansehen, kein Entwurf.",
+          "it": "Tavole, panchine sopra i piloni e otto lanterne. Carichi, vibrazioni e piene non sono stati calcolati: è un modello da guardare, non un progetto.",
+          "pt": "Tábuas, bancos sobre os pilares e oito lanternas. Cargas, vibração e cheias não foram calculadas: é um modelo para ver, não um projeto.",
+          "ja": "床板、橋脚の上のベンチ、八つの灯籠。荷重、振動、洪水は計算していません。見るためのモデルで、設計ではありません。",
+          "zh": "木板、桥墩上方的长椅和八盏灯笼。未计算荷载、振动或洪水：这是供观看的模型，不是设计。",
+          "th": "แผ่นไม้ ม้านั่งเหนือตอม่อ และโคมแปดดวง ไม่ได้คำนวณน้ำหนักบรรทุก การสั่นสะเทือน หรือน้ำท่วม นี่คือโมเดลสำหรับดู ไม่ใช่แบบก่อสร้าง"
+        },
+        "camera": {
+          "position": [
+            -31,
+            3.3,
+            -0.6
+          ],
+          "target": [
+            0,
+            2.7,
+            0.2
+          ]
+        }
+      }
+    ]
+  }
+}

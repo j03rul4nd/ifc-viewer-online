@@ -1,0 +1,249 @@
+{
+  "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+  "format": "ifc-viewer-scene",
+  "v": 1,
+  "meta": {
+    "title": "A stepped house on a steep slope (demo)",
+    "description": "A demo IFC 4.3 house on the real relief of a hillside over Barcelona: three floors half a level apart, the walls that hold the hill, the drain behind them, and every fill with its volume. The ground of the map gives way to it.",
+    "license": "CC BY 4.0 (this scene document and its models). Relief: © Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0. Roads, buildings and names: © OpenStreetMap contributors (ODbL).",
+    "tags": [
+      "house",
+      "slope",
+      "cut and fill",
+      "earthworks",
+      "retaining wall",
+      "barcelona",
+      "IFC 4.3",
+      "demo"
+    ],
+    "place": {
+      "name": "Vallvidrera, Barcelona",
+      "lat": 41.4124,
+      "lon": 2.1066
+    },
+    "createdAt": "2026-12-27T00:00:00Z",
+    "notes": [
+      "The house, its walls, its garden and its excavation are invented. No house stands there and none is planned.",
+      "The shape of the ground is the relief of the map. Its two layers are assumed: no borehole was drilled.",
+      "Walls and temporary slopes have usual sizes and are not calculated. This is not advice about a real hillside.",
+      "Loose volumes use the factor 1.25 for common earth from US Army FM 5-434 (2000), table 1-1."
+    ]
+  },
+  "models": [
+    {
+      "url": "/models/hillside-house/hillside-house.ifc",
+      "name": "hillside-house.ifc"
+    }
+  ],
+  "view": {
+    "map": "terrain,buildings",
+    "finish": "file",
+    "solar": "2026-04-20T16:30",
+    "camera": {
+      "position": [
+        -22,
+        10,
+        28
+      ],
+      "target": [
+        1,
+        -1,
+        0
+      ]
+    }
+  },
+  "story": {
+    "steps": [
+      {
+        "title": {
+          "en": "The slope comes first",
+          "es": "Primero, la pendiente",
+          "ca": "Primer, el pendent",
+          "fr": "D'abord, la pente",
+          "de": "Zuerst der Hang",
+          "it": "Prima la pendenza",
+          "pt": "Primeiro, a encosta",
+          "ja": "まず斜面を見る",
+          "zh": "先看坡度",
+          "th": "เริ่มจากความลาดชัน"
+        },
+        "text": {
+          "en": "The ground drops about seven metres under a house twelve metres deep. The hillside, the road and the neighbours are those of the map in Vallvidrera, Barcelona. The house is invented: nobody plans it here.",
+          "es": "El terreno baja unos siete metros bajo una casa de doce metros de fondo. La ladera, la carretera y los vecinos son los del mapa en Vallvidrera, Barcelona. La casa es inventada: nadie la proyecta aquí.",
+          "ca": "El terreny baixa uns set metres sota una casa de dotze metres de fondària. El vessant, la carretera i els veïns són els del mapa a Vallvidrera, Barcelona. La casa és inventada: ningú no la projecta aquí.",
+          "fr": "Le terrain descend d'environ sept mètres sous une maison de douze mètres de profondeur. Le versant, la route et les voisins sont ceux de la carte à Vallvidrera, Barcelone. La maison est inventée : personne ne la projette ici.",
+          "de": "Das Gelände fällt unter einem zwölf Meter tiefen Haus um etwa sieben Meter. Hang, Straße und Nachbarn sind die der Karte in Vallvidrera, Barcelona. Das Haus ist erfunden: Niemand plant es hier.",
+          "it": "Il terreno scende di circa sette metri sotto una casa profonda dodici metri. Il versante, la strada e i vicini sono quelli della mappa a Vallvidrera, Barcellona. La casa è inventata: nessuno la progetta qui.",
+          "pt": "O terreno desce cerca de sete metros sob uma casa com doze metros de profundidade. A encosta, a estrada e os vizinhos são os do mapa em Vallvidrera, Barcelona. A casa é inventada: ninguém a projeta aqui.",
+          "ja": "奥行き12メートルの家の下で、地面は約7メートル下がります。斜面、道路、近隣の建物はバルセロナ、バルビドレラの地図のものです。家は架空で、ここに計画はありません。",
+          "zh": "在这栋进深十二米的房子下面，地面下降约七米。山坡、道路和邻居来自巴塞罗那巴尔维德雷拉的地图。房子是虚构的，没有人在这里规划它。",
+          "th": "พื้นดินลดลงราวเจ็ดเมตรใต้บ้านที่ลึกสิบสองเมตร เนินเขา ถนน และเพื่อนบ้านมาจากแผนที่ย่านบัลบิเดรรา บาร์เซโลนา ส่วนบ้านเป็นบ้านสมมติ ไม่มีใครวางแผนสร้างที่นี่"
+        },
+        "camera": {
+          "position": [
+            30,
+            5,
+            16
+          ],
+          "target": [
+            0,
+            -2,
+            1
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Dig: three steps into the hill",
+          "es": "Excavar: tres escalones en la ladera",
+          "ca": "Excavar: tres esglaons al vessant",
+          "fr": "Creuser : trois marches dans le versant",
+          "de": "Graben: drei Stufen in den Hang",
+          "it": "Scavare: tre gradoni nel versante",
+          "pt": "Escavar: três degraus na encosta",
+          "ja": "掘る：斜面に三つの段",
+          "zh": "开挖：在山坡上挖三级台阶",
+          "th": "ขุด: สามขั้นบันไดเข้าไปในเนิน"
+        },
+        "text": {
+          "en": "Three floors, each half a level under the last, so no part of the hole is very deep. In the excavation file each hole is an IfcEarthworksCut joined to the ground it is taken from, and holds only soil, never air.",
+          "es": "Tres pisos, cada uno medio nivel por debajo del anterior, para que el hueco no sea muy hondo en ningún punto. En el archivo de la excavación cada hueco es un IfcEarthworksCut unido al terreno del que sale, y contiene solo tierra, nunca aire.",
+          "ca": "Tres pisos, cadascun mig nivell per sota de l'anterior, perquè el forat no sigui gaire fondo enlloc. Al fitxer de l'excavació cada forat és un IfcEarthworksCut unit al terreny d'on surt, i només conté terra, mai aire.",
+          "fr": "Trois niveaux, chacun un demi-étage sous le précédent, pour que la fouille ne soit très profonde nulle part. Dans le fichier de l'excavation, chaque fouille est un IfcEarthworksCut lié au terrain dont elle est tirée et ne contient que de la terre, jamais d'air.",
+          "de": "Drei Ebenen, jede ein halbes Geschoss unter der vorigen, damit die Grube nirgends sehr tief wird. In der Datei des Aushubs ist jede Grube ein IfcEarthworksCut, verbunden mit dem Boden, aus dem sie kommt, und enthält nur Erde, nie Luft.",
+          "it": "Tre piani, ognuno mezzo livello sotto il precedente, così lo scavo non è mai molto profondo. Nel file dello scavo ogni vuoto è un IfcEarthworksCut legato al terreno da cui è tolto e contiene solo terra, mai aria.",
+          "pt": "Três pisos, cada um meio nível abaixo do anterior, para que a escavação não seja muito funda em ponto nenhum. No ficheiro da escavação cada vazio é um IfcEarthworksCut ligado ao terreno de onde sai e contém só terra, nunca ar.",
+          "ja": "三つの床を半階ずつ下げ、どこも深く掘りすぎないようにしています。掘削のファイルでは、各掘削が IfcEarthworksCut として元の地盤に結び付き、土だけを含み、空気は含みません。",
+          "zh": "三层楼面，每层比上一层低半层，这样任何地方都不必挖得很深。在开挖文件中，每个坑都是一个 IfcEarthworksCut，与它所挖的地层相连，只包含土，不包含空气。",
+          "th": "สามชั้น แต่ละชั้นต่ำกว่าชั้นก่อนครึ่งระดับ จึงไม่มีจุดใดต้องขุดลึกมาก ในไฟล์งานขุด หลุมแต่ละหลุมเป็น IfcEarthworksCut ที่เชื่อมกับชั้นดินที่ถูกขุดออก และมีแต่ดิน ไม่มีอากาศ"
+        },
+        "camera": {
+          "position": [
+            -14,
+            3,
+            32
+          ],
+          "target": [
+            0,
+            -2,
+            1
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Hold: a wall, and a gap behind the house",
+          "es": "Sostener: un muro y un hueco tras la casa",
+          "ca": "Aguantar: un mur i un buit darrere la casa",
+          "fr": "Retenir : un mur et un vide derrière la maison",
+          "de": "Halten: eine Wand und ein Spalt hinter dem Haus",
+          "it": "Sostenere: un muro e un vuoto dietro la casa",
+          "pt": "Suster: um muro e um vazio atrás da casa",
+          "ja": "支える：擁壁と家の後ろのすき間",
+          "zh": "支挡：一道墙和屋后的空隙",
+          "th": "ค้ำยัน: กำแพงและช่องว่างหลังบ้าน"
+        },
+        "text": {
+          "en": "The hill leans on a retaining wall, not on the house. Behind it lie gravel, a filter cloth and a perforated drain; between wall and house runs a ventilated gap under a grating. Usual sizes, not calculated.",
+          "es": "La ladera se apoya en un muro de contención, no en la casa. Detrás hay grava, un geotextil y un tubo de drenaje; entre el muro y la casa queda una cámara ventilada bajo una rejilla. Medidas habituales, sin calcular.",
+          "ca": "El vessant es recolza en un mur de contenció, no en la casa. Al darrere hi ha grava, un geotèxtil i un tub de drenatge; entre el mur i la casa queda una cambra ventilada sota una reixa. Mides habituals, sense calcular.",
+          "fr": "Le versant s'appuie sur un mur de soutènement, pas sur la maison. Derrière lui, du gravier, un géotextile et un drain ; entre le mur et la maison, un vide ventilé sous un caillebotis. Dimensions courantes, non calculées.",
+          "de": "Der Hang lehnt sich an eine Stützwand, nicht an das Haus. Dahinter liegen Kies, ein Filtervlies und ein Dränrohr; zwischen Wand und Haus ein belüfteter Spalt unter einem Gitterrost. Übliche Maße, nicht berechnet.",
+          "it": "Il versante si appoggia a un muro di sostegno, non alla casa. Dietro ci sono ghiaia, un geotessile e un tubo drenante; tra muro e casa un'intercapedine ventilata sotto una griglia. Misure usuali, non calcolate.",
+          "pt": "A encosta apoia-se num muro de suporte, não na casa. Atrás há brita, um geotêxtil e um tubo de drenagem; entre o muro e a casa fica uma caixa ventilada sob uma grelha. Medidas habituais, não calculadas.",
+          "ja": "斜面を受けるのは家ではなく擁壁です。背面には砂利、透水シート、有孔排水管があり、擁壁と家の間には格子ぶたの下に換気用のすき間があります。寸法は一般的な値で、構造計算はしていません。",
+          "zh": "山坡压在挡土墙上，而不是压在房子上。墙后是碎石、滤布和多孔排水管；墙与房子之间有一道格栅覆盖的通风空隙。尺寸为常用值，未经计算。",
+          "th": "เนินเขาพิงกำแพงกันดิน ไม่ได้พิงตัวบ้าน ด้านหลังมีกรวด ผ้ากรอง และท่อระบายน้ำเจาะรู ระหว่างกำแพงกับบ้านมีช่องระบายอากาศใต้ตะแกรง ขนาดเป็นค่าทั่วไป ไม่ได้คำนวณ"
+        },
+        "camera": {
+          "position": [
+            9.5,
+            8,
+            -13
+          ],
+          "target": [
+            -1,
+            2.5,
+            -4
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Fill: what goes back",
+          "es": "Rellenar: lo que vuelve",
+          "ca": "Omplir: el que torna",
+          "fr": "Remblayer : ce qui revient",
+          "de": "Füllen: was zurückkommt",
+          "it": "Riempire: ciò che ritorna",
+          "pt": "Aterrar: o que volta",
+          "ja": "埋め戻す：戻ってくる土",
+          "zh": "回填：运回来的土",
+          "th": "ถม: ดินที่กลับคืนมา"
+        },
+        "text": {
+          "en": "Part of the soil comes back: behind the walls, under the court and under this terrace. Each fill is an IfcEarthworksFill with its compacted and its loose volume. The rest leaves in lorries, and takes more room there than it did in the ground.",
+          "es": "Parte de la tierra vuelve: detrás de los muros, bajo el patio y bajo esta terraza. Cada relleno es un IfcEarthworksFill con su volumen compactado y suelto. El resto se va en camiones, y allí ocupa más que en el terreno.",
+          "ca": "Part de la terra torna: darrere els murs, sota el pati i sota aquesta terrassa. Cada rebliment és un IfcEarthworksFill amb el seu volum compactat i solt. La resta se'n va en camions, i allà ocupa més que al terreny.",
+          "fr": "Une partie de la terre revient : derrière les murs, sous la cour et sous cette terrasse. Chaque remblai est un IfcEarthworksFill avec son volume compacté et foisonné. Le reste part en camion, où il prend plus de place que dans le sol.",
+          "de": "Ein Teil der Erde kommt zurück: hinter die Wände, unter den Hof und unter diese Terrasse. Jede Füllung ist ein IfcEarthworksFill mit verdichtetem und losem Volumen. Der Rest fährt im Lkw ab und braucht dort mehr Platz als im Boden.",
+          "it": "Parte della terra ritorna: dietro i muri, sotto il cortile e sotto questa terrazza. Ogni riempimento è un IfcEarthworksFill con il volume compattato e quello sciolto. Il resto parte sui camion, dove occupa più spazio che nel terreno.",
+          "pt": "Parte da terra volta: atrás dos muros, sob o pátio e sob este terraço. Cada aterro é um IfcEarthworksFill com o volume compactado e o volume solto. O resto sai em camiões, onde ocupa mais espaço do que no terreno.",
+          "ja": "土の一部は擁壁の裏、中庭の下、このテラスの下に戻ります。埋め戻しはそれぞれ IfcEarthworksFill で、締固め後とほぐした状態の体積を持ちます。残りはトラックで運び出され、地中にあった時より大きな体積になります。",
+          "zh": "一部分土会回来：填在墙后、院子下和这个露台下。每处回填都是一个 IfcEarthworksFill，带有压实体积和松散体积。其余的土由卡车运走，在车上占的空间比在地里更大。",
+          "th": "ดินบางส่วนกลับมาอยู่หลังกำแพง ใต้ลานจอด และใต้ระเบียงนี้ ดินถมแต่ละส่วนเป็น IfcEarthworksFill ที่มีปริมาตรบดอัดและปริมาตรหลวม ส่วนที่เหลือขนออกด้วยรถบรรทุก และกินที่มากกว่าตอนอยู่ในดิน"
+        },
+        "camera": {
+          "position": [
+            -12,
+            -0.5,
+            19
+          ],
+          "target": [
+            2,
+            -4.5,
+            8
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "The house at home",
+          "es": "La casa en su sitio",
+          "ca": "La casa al seu lloc",
+          "fr": "La maison chez elle",
+          "de": "Das Haus an seinem Platz",
+          "it": "La casa al suo posto",
+          "pt": "A casa no seu lugar",
+          "ja": "斜面になじんだ家",
+          "zh": "安家于山坡",
+          "th": "บ้านที่เข้ากับเนินเขา"
+        },
+        "text": {
+          "en": "Finished, the hillside runs past the house as it did before, and the city lies below. Pick any wall, window or fill to read what it is, or draw a section through the hill to see all of it at once.",
+          "es": "Terminada, la ladera pasa junto a la casa como antes y la ciudad queda abajo. Elige un muro, una ventana o un relleno para leer qué es, o corta la ladera con una sección para verlo todo a la vez.",
+          "ca": "Acabada, el vessant passa vora la casa com abans i la ciutat queda a sota. Tria un mur, una finestra o un rebliment per llegir què és, o talla el vessant amb una secció per veure-ho tot alhora.",
+          "fr": "Une fois terminée, le versant longe la maison comme avant et la ville s'étend en bas. Choisissez un mur, une fenêtre ou un remblai pour lire ce que c'est, ou coupez le versant pour tout voir d'un coup.",
+          "de": "Fertig gebaut zieht der Hang am Haus vorbei wie zuvor, und unten liegt die Stadt. Wählen Sie eine Wand, ein Fenster oder eine Füllung aus, um zu lesen, was es ist, oder schneiden Sie den Hang, um alles auf einmal zu sehen.",
+          "it": "A lavori finiti il versante scorre accanto alla casa come prima e la città sta sotto. Scegli un muro, una finestra o un riempimento per leggere che cos'è, oppure taglia il versante con una sezione per vedere tutto insieme.",
+          "pt": "Terminada, a encosta passa ao lado da casa como antes e a cidade fica em baixo. Escolha um muro, uma janela ou um aterro para ler o que é, ou corte a encosta com uma secção para ver tudo de uma vez.",
+          "ja": "完成後も斜面は以前と同じように家のそばを通り、街は眼下に広がります。壁、窓、埋め戻しを選ぶと内容を読めます。斜面を断面で切れば、すべてを一度に見られます。",
+          "zh": "建成后，山坡像从前一样从房子旁边经过，城市就在下方。点选任意墙、窗或回填即可查看它是什么，也可以剖切山坡，一次看清全部。",
+          "th": "เมื่อสร้างเสร็จ เนินเขาทอดผ่านข้างบ้านเหมือนเดิม และเมืองอยู่เบื้องล่าง เลือกกำแพง หน้าต่าง หรือดินถมเพื่ออ่านว่าคืออะไร หรือตัดเนินเขาเป็นรูปตัดเพื่อดูทั้งหมดพร้อมกัน"
+        },
+        "camera": {
+          "position": [
+            6,
+            13,
+            -23
+          ],
+          "target": [
+            -2,
+            -2,
+            6
+          ]
+        }
+      }
+    ]
+  }
+}

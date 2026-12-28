@@ -60,6 +60,8 @@ export interface ModelGround {
   boreRoadAt?(x: number, z: number): number | null
   /** The middle of each road that goes through a tube of the model, its open approach too: see tunnel-axis. */
   boreLines?: AxisPoint[][]
+  /** It brings the ground it stands on: layers of earth, or what was put back and dug out. */
+  earth?: boolean
   /** Share of its plan that is wholly under the ground, 0 to 1. */
   buried?: number
 }
@@ -87,7 +89,13 @@ const ROADBED_LOOSE = /^IFC(SLAB|BUILDINGELEMENTPROXY|CIVILELEMENT|PLATE)$/
 /** Under this much over the carriageway nobody has a tube, metres; and so much hill makes it a tunnel and not a canopy. */
 const BORE_CLEAR_M = 4, BORE_HILL_M = 3
 
-const F_UP = 1, F_WAY = 2, F_RAMP = 4, F_SLAB = 8, F_ROAD = 16
+/** Ground a file brings with it, with what is dug out of it. Beside a road or a tunnel a fill is only a part of the works. */
+const STRATUM = /^IFC(GEOTECHNICALSTRATUM|SOLIDSTRATUM|VOIDSTRATUM|GEOMODEL|GEOSLICE)$/
+const EARTHWORKS = /^IFC(EARTHWORKSFILL|EARTHWORKSCUT|REINFORCEDSOIL)$/
+/** At its edge the relief of the map stays where it lies this much over the file's, for this far in: a rim that runs out under the grass. */
+const RIM_UNDER_M = 0.2, RIM_M = 1.5
+
+const F_UP = 1, F_WAY = 2, F_RAMP = 4, F_SLAB = 8, F_ROAD = 16, F_EARTH = 32
 const CELL_M = 0.2
 const MAX_CELLS = 900_000
 
@@ -119,6 +127,9 @@ export function drawingAngle(tris: ArrayLike<number>): number {
  * The model from above. Feed it triangles (`add`), then ask (`finish`).
  * `bounds` in world metres; `angle` from `drawingAngle`.
  */
+/** Ground left standing within an opening is no smaller than this. */
+const ISLAND_M2 = 4
+
 export class ModelGroundRaster {
   private readonly c: number
   private readonly s: number
@@ -140,6 +151,8 @@ export class ModelGroundRaster {
   private readonly peak: Float32Array
   private readonly bed: Float32Array
   private readonly ground: Float32Array
+  /** Top of the earth the model brings; null while there is none. */
+  private earth: Float32Array | null = null
   /** Where the drawing really has edges, to put the traced outline back on them. */
   private readonly us = new Set<number>()
   private readonly vs = new Set<number>()
@@ -198,6 +211,8 @@ export class ModelGroundRaster {
     const cls = ifcClass.toUpperCase()
     if (NO_MATTER.test(cls)) return
     const kind = (CIRCULATION.test(cls) ? F_WAY : 0) | (RAMP.test(cls) ? F_RAMP : 0) | (/^IFC(SLAB|COVERING|PAVEMENT|COURSE|FOOTING|PLATE)$/.test(cls) ? F_SLAB : 0) | (this.roadbed.test(cls) ? F_ROAD : 0)
+      | (STRATUM.test(cls) || (!this.works && EARTHWORKS.test(cls)) ? F_EARTH : 0)
+    if (kind & F_EARTH) this.earth ??= new Float32Array(this.w * this.h).fill(-Infinity)
     const { c, s, cell, w, h } = this
     for (let t = 0; t + 8 < tris.length; t += 9) {
       const x = [0, 3, 6].map((k) => (tris[t + k] * c + tris[t + k + 2] * s - this.u0) / cell)
@@ -252,6 +267,7 @@ export class ModelGroundRaster {
     if (y < this.low[k]) this.low[k] = y
     if (y > this.peak[k]) this.peak[k] = y
     if (f & F_ROAD && f & F_UP && y < this.bed[k]) this.bed[k] = y
+    if (f & F_EARTH && y > this.earth![k]) this.earth![k] = y
     if (d <= LEVEL_M) {
       // Two faces of one level: the one that faces up is the one that is seen.
       if (y > this.hi[k] + 0.004 || (y > this.hi[k] - 0.004 && f & F_UP)) { this.hi[k] = y; this.flag[k] = f }
@@ -442,6 +458,30 @@ export class ModelGroundRaster {
       }
       this.close(zone, 1, (k) => solid(k), 1)
     }
+    // ── The earth it brings ──
+    // Level by level as above, a slope is found nowhere: a hillside of the file kept the grass and the trees of the map on it.
+    let brings = false
+    if (this.earth) {
+      const top = this.earth, seen = new Uint8Array(n), rim = Math.round(RIM_M / cell)
+      for (let k = 0; k < n; k++) {
+        if (seen[k] || top[k] === -Infinity) continue
+        const plot = flood([k], (_, b) => top[b] > -Infinity, seen)
+        // Its top is the ground here, and not a layer far under a street: the rest of it may be dug.
+        if (plot.length * m2 < 4 || plot.filter((q) => Math.abs(top[q] - ground[q]) <= LEVEL_M).length < plot.length * 0.35) continue
+        brings = true
+        // In from its edge, while it lies under the map, the map stays.
+        const under = new Uint8Array(n), low = (q: number): boolean => top[q] - ground[q] < -RIM_UNDER_M
+        let ring = plot.filter((q) => low(q) && around.some((d) => top[q + d] === -Infinity))
+        for (const q of ring) under[q] = 1
+        for (let i = 1; i < rim && ring.length > 0; i++) {
+          const next: number[] = []
+          for (const q of ring) for (const d of around) if (!under[q + d] && top[q + d] > -Infinity && low(q + d)) { under[q + d] = 1; next.push(q + d) }
+          ring = next
+        }
+        // Where the file stands higher as well: dig it there, or hide what was dug, and the grass of the map lay in the hole.
+        for (const q of plot) if (!zone[q] && !under[q] && !bore[q]) zone[q] = 1
+      }
+    }
     // Walls and parapets that hold an opening or a floor go with it.
     const reach = Math.round(0.6 / cell)
     for (let pass = 0; pass < reach; pass++) {
@@ -453,7 +493,9 @@ export class ModelGroundRaster {
 
     const rings: GroundRing[] = []
     // Side by side they are one hole in the ground: traced together, told apart by what is most of it.
-    for (const { outer, holes } of this.trace((k) => zone[k] !== 0)) {
+    for (const { outer, holes: left } of this.trace((k) => zone[k] !== 0)) {
+      // A bed or a sofa on a floor is no island of ground: it stood in the room as a pillar of hillside.
+      const holes = left.filter((q) => Math.abs(area(q)) >= ISLAND_M2)
       const areaM2 = area(outer) - holes.reduce((a, q) => a + Math.abs(area(q)), 0)
       if (areaM2 < 0.6) continue
       const count = [0, 0, 0, 0, 0]
@@ -484,6 +526,7 @@ export class ModelGroundRaster {
       peakAt: (x, z) => { const k = this.cellAt(x, z); return k >= 0 && this.peak[k] > -Infinity ? this.peak[k] : null },
       surfaceAt: (x, z) => { const k = this.cellAt(x, z); return k >= 0 && has(k) ? hi[k] : null },
       solidAt: (x, z) => { const k = this.cellAt(x, z); return k >= 0 && solid(k) },
+      ...(brings ? { earth: true } : {}),
       ...(bores.length > 0 ? {
         hillAt: this.overBore(bores, bore, zone),
         boreLines: this.roadLines(bore),
@@ -668,15 +711,32 @@ export class ModelGroundRaster {
   }
 }
 
+/**
+ * The corners of a ring of cell sides. One at a time: a slit a cell wide folds onto itself, and
+ * taking all the points in line at once took its ends as well, and left a slant across the ring.
+ */
+function corners(ring: ReadonlyArray<Pt>): Pt[] {
+  const line = (a: Pt, b: Pt, c: Pt): boolean => (a.x === b.x && b.x === c.x) || (a.y === b.y && b.y === c.y)
+  const out: Pt[] = []
+  for (const q of ring) {
+    while (out.length > 1 && line(out[out.length - 2], out[out.length - 1], q)) out.pop()
+    if (out.length === 0 || out[out.length - 1].x !== q.x || out[out.length - 1].y !== q.y) out.push(q)
+  }
+  for (let on = true; on && out.length > 3;) {
+    const n = out.length, last = out[n - 1]
+    on = true
+    if ((last.x === out[0].x && last.y === out[0].y) || line(out[n - 2], last, out[0])) out.pop()
+    else if (line(last, out[0], out[1])) out.shift()
+    else on = false
+  }
+  return out
+}
+
 /** A ring of cell sides with its jogs of a cell or two straightened: the longer side keeps its line. */
 export function squared(ring: ReadonlyArray<Pt>, jog = 2): Pt[] {
   let p = ring.map((q) => ({ ...q }))
   for (let guard = 0; guard < 4000; guard++) {
-    p = p.filter((q, i) => { const o = p[(i + p.length - 1) % p.length]; return q.x !== o.x || q.y !== o.y })
-    p = p.filter((q, i) => {
-      const o = p[(i + p.length - 1) % p.length], n = p[(i + 1) % p.length]
-      return !((o.x === q.x && q.x === n.x) || (o.y === q.y && q.y === n.y))
-    })
+    p = corners(p)
     const n = p.length
     if (n <= 4) break
     let best = -1, len = jog + 0.01

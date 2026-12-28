@@ -59,7 +59,7 @@ export interface RoomPart { source: RoomSource; at: THREE.Matrix4 }
 /** IFC2x3 has no class for a lamp: there it is a terminal, or a proxy, and only its name says so. */
 const LAMP_LIKE = /^IFC(FLOWTERMINAL|BUILDINGELEMENTPROXY)$/i
 const LAMP_NAME = /(^|[^a-z])(lamps?|lumin|light(ing)? ?fixture|tunnel ?lights?|downlight|leucht|lampada|lámpara|lampara|llumin|llum|fluoresc|armatur|projector|proyector|apparecchi[oa] illum)/i
-async function lampsOf(source: RoomSource): Promise<number[]> {
+export async function lampsOf(source: RoomSource): Promise<number[]> {
   const all = Object.entries(await source.getItemsOfCategories([/.*/])), of = (re: RegExp): number[] => all.filter(([c]) => re.test(c)).flatMap(([, x]) => x)
   const said = of(LAMPS), like = said.length ? [] : of(LAMP_LIKE)
   if (like.length === 0 || !source.getItemsData) return said
@@ -68,7 +68,7 @@ async function lampsOf(source: RoomSource): Promise<number[]> {
 }
 
 /** Colours only lit things wear. `lamps`: what is a lamp by its name. */
-async function glowOf(parts: ReadonlyArray<RoomPart>, lamps?: ReadonlySet<number>[]): Promise<Map<string, number>> {
+export async function glowOf(parts: ReadonlyArray<RoomPart>, lamps?: ReadonlySet<number>[]): Promise<Map<string, number>> {
   const glow = new Map<string, number>(), dull = new Set<string>()
   for (const [i, { source }] of parts.entries()) if (source.getItemsMaterialDefinition) for (const [c, ids] of Object.entries(await source.getItemsOfCategories([/.*/])).flatMap(([c, ids]): Array<[string, number[]]> => {
     const named = LAMP_LIKE.test(c) ? lamps?.[i] : undefined

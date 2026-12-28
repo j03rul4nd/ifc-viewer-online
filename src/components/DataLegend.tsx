@@ -30,10 +30,11 @@ import { useGeoStore } from '../stores/geoStore'
 import type { LayerStyle } from '../lib/layers/style-groups'
 import { iconDataUrl } from '../lib/layers/vector-assets'
 import type { ViewerAPI } from '../lib/viewer'
-import { useTwinDeviceStore, selectShownReadings } from '../stores/twinDeviceStore'
+import { useTwinDeviceStore, selectBindings, selectShownReadings } from '../stores/twinDeviceStore'
 import { useLaneStore, selectOverlayReservePx } from '../stores/laneStore'
 import { twinLegendLayer, TWIN_LEGEND_ID } from '../lib/twin/twin-legend'
 import { localizeBindings } from '../lib/twin/localize'
+import { useRootHeight } from '../hooks/useRootHeight'
 
 type T = (k: string, o?: Record<string, unknown>) => string
 
@@ -57,7 +58,7 @@ export default function DataLegend({ viewerApiRef }: { viewerApiRef: React.RefOb
   const shown = layers.filter((l) => l.visible && l.status === 'ready' && l.data && !excluded[l.id])
   // The operational twin explains its colours here too (a block like a layer's).
   const twinActive = useTwinDeviceStore((s) => s.active)
-  const twinBindings = useTwinDeviceStore((s) => s.bindings)
+  const twinBindings = useTwinDeviceStore(selectBindings)
   const twinReadings = useTwinDeviceStore(selectShownReadings)
   const twinTimeAt = useTwinDeviceStore((s) => s.timeAt)
   const twinPresent = twinActive && twinBindings.length > 0
@@ -135,6 +136,9 @@ export default function DataLegend({ viewerApiRef }: { viewerApiRef: React.RefOb
   // An open content panel reaches the bottom now; the 'br' corner moves left of it.
   const reserve = useLaneStore(selectOverlayReservePx)
 
+  // What else lives in that corner (the lamps of a model) stands above the legend.
+  const sayHeight = useRootHeight('--legend-bl-h', 14), heightRef = extras.corner === 'bl' ? sayHeight : undefined
+
   // No visible data, no legend, no chip: nothing to explain.
   if (shown.length === 0 && !twin && hiddenCount === 0) return null
 
@@ -153,7 +157,7 @@ export default function DataLegend({ viewerApiRef }: { viewerApiRef: React.RefOb
 
   if (!open) {
     return (
-      <button type="button" className={`${pos} flex items-center gap-1.5 px-2.5 py-1.5 max-md:py-2 rounded-full text-[11px] font-medium
+      <button ref={heightRef} type="button" className={`${pos} flex items-center gap-1.5 px-2.5 py-1.5 max-md:py-2 rounded-full text-[11px] font-medium
         bg-[color-mix(in_srgb,var(--bg-surface)_72%,transparent)] text-[var(--text-dim)] hover:text-[var(--text)] border border-[color-mix(in_srgb,var(--text-primary)_10%,transparent)] backdrop-blur-md shadow-lg`}
         style={posStyle}
         onClick={() => useVectorLayerStore.getState().setLegendOpen(true)}
@@ -169,7 +173,7 @@ export default function DataLegend({ viewerApiRef }: { viewerApiRef: React.RefOb
 
   const anyClickable = model.some((l) => !l.folded && !l.scale && l.rows.length > 0)
   return (
-    <div className={`${pos} w-[224px] max-w-[calc(100%-32px)] max-h-[min(46vh,calc(100%-120px))] flex flex-col rounded-[10px]
+    <div ref={heightRef} className={`${pos} w-[224px] max-w-[calc(100%-32px)] max-h-[min(46vh,calc(100%-120px))] flex flex-col rounded-[10px]
       bg-[color-mix(in_srgb,var(--bg-surface)_82%,transparent)] border border-[color-mix(in_srgb,var(--text-primary)_10%,transparent)] backdrop-blur-md shadow-xl text-[var(--text)]`}
       style={posStyle} role="region" aria-label={t('legend.title')} data-testid="data-legend">
       <div className="shrink-0 flex items-center gap-1.5 pl-2.5 pr-1 pt-1.5 pb-1">

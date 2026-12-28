@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { fillStoryText, parseStory, pickText } from './scene-story'
+import { fillStoryText, parseStory, pickText, restingBindings } from './scene-story'
 import { validateSceneDoc } from './scene-doc'
 
 const SCENES = join(dirname(fileURLToPath(import.meta.url)), '../../../public/scenes')
@@ -82,5 +82,17 @@ describe('scene story', () => {
         for (const lang of LANGS.filter((l) => l !== 'en')) expect(item.names?.[lang], `${item.name} → ${lang}`).toBeTruthy()
       }
     }
+  })
+})
+
+describe('a step that shows some bindings', () => {
+  it('lets rest what other steps show, and never what no step names', () => {
+    const warnings: string[] = []
+    const { steps } = parseStory({ steps: [{ title: 'Before', text: 'x', show: ['a', 'b'] }, { title: 'After', text: 'x', show: ['b', 'c', 'lost'] }, { title: 'All', text: 'x' }] }, new Set(['a', 'b', 'c', 'always']), warnings)!
+    expect(steps[1].show).toEqual(['b', 'c'])
+    expect(warnings).toHaveLength(1)
+    expect(restingBindings(steps, 0)).toEqual(['c'])
+    expect(restingBindings(steps, 1)).toEqual(['a'])
+    expect(restingBindings(steps, 2)).toEqual([])
   })
 })

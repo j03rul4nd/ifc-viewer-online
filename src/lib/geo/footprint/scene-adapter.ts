@@ -35,7 +35,9 @@ export interface SceneFootprintOptions {
   yieldFn?: () => Promise<void>
   now?: () => number
   /** Every part as it is read, with its world transform: one read for whoever else needs the geometry. */
-  onPart?: (ifcClass: string, positions: ArrayLike<number>, indices: ArrayLike<number> | null | undefined, world: THREE.Matrix4) => void
+  onPart?: (ifcClass: string, positions: ArrayLike<number>, indices: ArrayLike<number> | null | undefined, world: THREE.Matrix4, localId: number) => void
+  /** The model was too big to read whole: parts are missing, and nothing can be said of the rest. */
+  onCut?: () => void
 }
 
 export interface SceneFootprint {
@@ -272,11 +274,12 @@ export async function footprintFromFragments(
     let verts = 0
     const tmp = new THREE.Matrix4()
     for (const [cat, ids] of pick) {
-      for (let b = 0; b < ids.length && verts < cap * 4; b += 150) {
+      for (let b = 0; b < ids.length; b += 150) {
+        if (verts >= cap * 4) { options.onCut?.(); break }
         if (options.signal?.aborted) throw new DOMException('aborted', 'AbortError')
         let geo: Awaited<ReturnType<FragmentsGeometrySource['getItemsGeometry']>> = []
         try { geo = await model.getItemsGeometry(ids.slice(b, b + 150)) } catch { continue }
-        for (const parts of geo) for (const p of parts ?? []) {
+        for (const [k, parts] of geo.entries()) for (const p of parts ?? []) {
           if (!p?.positions || p.positions.length < 9) continue
           const g = new THREE.BufferGeometry()
           g.setAttribute('position', new THREE.BufferAttribute(p.positions instanceof Float32Array ? p.positions : Float32Array.from(p.positions), 3))
@@ -286,7 +289,7 @@ export async function footprintFromFragments(
           tmp.copy(p.transform ?? new THREE.Matrix4())
           if (matrixWorld) tmp.premultiply(matrixWorld)
           mesh.matrix.copy(tmp)
-          options.onPart?.(cat, p.positions, p.indices, tmp)
+          options.onPart?.(cat, p.positions, p.indices, tmp, ids[b + k])
           mesh.userData.ifcClass = cat.toUpperCase()
           group.add(mesh)
           disposables.push(g)

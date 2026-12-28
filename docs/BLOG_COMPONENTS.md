@@ -339,11 +339,17 @@ All editorial blocks share one vocabulary, drawn from the landing/blog tokens so
 Shared CSS lives in `src/components/blog/editorial.css`; control copy in
 `src/lib/blog-editorial-copy.ts`, keyed by the **article** language (en/es/de/fr).
 
+## Before and after
+
+`{ type: 'image', …, before: { src, alt, labels: ['Before', 'After'] } }` puts a second picture under the
+first and lets the reader drag the edge between them (`BeforeAfter.tsx`). It is a real `<input type="range">`,
+so arrow keys, touch and screen readers work. Both pictures must share camera, light and size, and the one in
+`src` is the state the article is about: it is the one feeds, image search and the markdown copy show last.
+
 ## Considered and not built
 
 | Idea | Why not (yet) |
 |---|---|
-| Before/after image slider (still) | No post has paired before/after images. Build it with the first post that does. |
 | Interactive charts library | `bars` covers the only chartable data in the corpus; no dependency needed. |
 | Accordion / tabs block | Hiding article prose behind tabs hurts scanning and in-page search; `<details>` in steps/records covers the real need. |
 | Calculator | The obvious one (upload time) is answered by a static `bars`. Built for the first genuinely parametric question: `flood-hazard` (depth × speed → hazard). |

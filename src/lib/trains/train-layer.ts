@@ -21,7 +21,7 @@ const GONE_MS = 100_000
 // theme-allow-color: the paint of a train in the 3D scene whose line has no colour
 const PLAIN = '#7d8894'
 
-interface Moving { motion: TrainMotion; service: Service; seen: number; colour: THREE.Color; number: string; guess: boolean; /** The station it was last said to stand at. */ stood: string | null; /** As last drawn. */ now?: { cars: P3[]; u: number; v: number; reported: boolean } }
+interface Moving { delayS: number | null; motion: TrainMotion; service: Service; seen: number; colour: THREE.Color; number: string; guess: boolean; /** The station it was last said to stand at. */ stood: string | null; /** As last drawn. */ now?: { cars: P3[]; u: number; v: number; reported: boolean } }
 
 export interface TrainStatus {
   /** Trains with a car on the map. */
@@ -49,6 +49,10 @@ export interface TrainPlace {
   /** Standing where its source put it; any other place is worked out. */
   reported: boolean
   guess: boolean
+  /** Seconds late, when its source says. */
+  delayS: number | null
+  /** The mapped ways of its track. */
+  ways: ReadonlyArray<string>
 }
 
 export interface TrainLayer {
@@ -122,13 +126,14 @@ export function createTrainLayer(opts: { weak?: boolean } = {}): TrainLayer {
         let t = trains.get(r.id)
         if (!t || t.service !== at.service) {
           const leaves = !!t && t.stood === r.from && 'from' in at
-          t = { motion: new TrainMotion(), service: at.service, seen: now, colour: new THREE.Color(at.service.colour ?? PLAIN), number: r.number, guess: false, stood: null }
+          t = { delayS: null, motion: new TrainMotion(), service: at.service, seen: now, colour: new THREE.Color(at.service.colour ?? PLAIN), number: r.number, guess: false, stood: null }
           trains.set(r.id, t)
           // Another track than was guessed, but it starts from the same station.
           if (leaves && 'from' in at) t.motion.report({ at: at.from }, now)
         }
         t.seen = now
         t.stood = r.to ? null : r.from
+        t.delayS = r.delayS ?? null
         t.guess = 'guess' in at && at.guess === true
         t.motion.report('at' in at ? { at: at.at } : { from: at.from, to: at.to }, now)
       }
@@ -162,7 +167,7 @@ export function createTrainLayer(opts: { weak?: boolean } = {}): TrainLayer {
       if (!t.now) return []
       const { service, now } = t, standing = now.v === 0
       const stop = standing ? service.stops.reduce((a, b) => (Math.abs(b.u - now.u) < Math.abs(a.u - now.u) ? b : a)) : service.stops.find((s) => s.u > now.u + 1)
-      return [{ id, number: t.number, line: service.line, colour: service.colour ?? null, cars: now.cars, speed: now.v, stop: stop?.name ?? '', standing, reported: now.reported, guess: t.guess }]
+      return [{ id, number: t.number, line: service.line, colour: service.colour ?? null, cars: now.cars, speed: now.v, stop: stop?.name ?? '', standing, reported: now.reported, guess: t.guess, delayS: t.delayS, ways: service.track.ways }]
     }),
     setNight: (k) => meshes.setNight(k),
     setClock(ms) { held = ms },

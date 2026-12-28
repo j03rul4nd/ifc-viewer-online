@@ -8,9 +8,19 @@ import {
   waterwayWidth, bufferWaterway,
   FEATURE_KINDS, MIN_AREA_M2,
   roadClass, ROAD_CLASS_ROUGHNESS, ROAD_CLASS_KERB_M, buildingUse,
-  isBelowSurface, monumentShape, artworkKindOf,
+  isBelowSurface, monumentShape, artworkKindOf, hasEnded,
   type OsmFeature,
 } from './osm-features'
+
+describe('hasEnded', () => {
+  it('is what was put up for a season and is gone, and nothing else', () => {
+    expect(hasEnded({ temporary: 'yes', end_date: '2026-11-23' }, '2026-12-27')).toBe(true)
+    expect(hasEnded({ temporary: 'yes', end_date: '2027-02-01' }, '2026-12-27')).toBe(false)
+    expect(hasEnded({ temporary: 'yes', end_date: '2026' }, '2026-12-27')).toBe(false)
+    expect(hasEnded({ end_date: '2020-01-01' }, '2026-12-27')).toBe(false)
+    expect(hasEnded(undefined, '2026-12-27')).toBe(false)
+  })
+})
 
 describe('classifyFeature', () => {
   it('recognises each layer from its canonical tags', () => {

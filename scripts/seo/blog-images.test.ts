@@ -33,6 +33,7 @@ function referencedImages(post: BlogPost): string[] {
       const lang = post.lang ?? 'en'
       local(localizedSrc(block.src, block.localized, lang))
       for (const s of block.srcSet ?? []) local(localizedSrc(s.src, block.localized, lang))
+      for (const s of block.before ? [block.before, ...(block.before.srcSet ?? [])] : []) local(s.src)
     } else if (block.type === 'tool-demo' || block.type === 'spatial-demo' || block.type === 'video') {
       local(shotSrc(block.poster, post.lang ?? 'en'))
     }
