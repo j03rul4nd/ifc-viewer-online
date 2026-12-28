@@ -123,8 +123,8 @@ import { hiddenByModels, modelFootprintsFor, type HiddenByModel } from './model-
 import { roomForModels } from './model-room'
 import { endWaysAtModels } from './model-way-ends'
 import { drawnGroundM } from './ground-conform'
-import { pickAnchorModel, satelliteOffset, satelliteYaw, shouldPlaceSatellite, sameOriginOffset } from './multi-placement'
-import { placementOverGround, liftAboveGround, absoluteGroundM, localDatumAt } from './vertical-frame'
+import { heldFloors, pickAnchorModel, satelliteOffset, satelliteYaw, shouldPlaceSatellite, sameOriginOffset, type BoundsLike, type ScenePoint, type SeatedModel } from './multi-placement'
+import { placementOverGround, liftAboveGround, absoluteGroundM, localDatumAt, DEM_AGREEMENT_M } from './vertical-frame'
 import { demSourceFor, type DemSourceId } from './dem-sources'
 import { sampleElevation } from './elevation'
 import { distanceM } from './model-sites'
@@ -6522,6 +6522,18 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         return g + (sp.source === 'ifc' ? liftAboveGround(sp.heightOffsetM, groundM, localDatumAt(sp.lat, sp.lon)).liftM : sp.heightOffsetM)
       }
       : (): number => groundY + anchor.heightOffsetM
+    // How a model goes into the rule of heldFloors, moved by `o`. A height is only
+    // read where the model stands on its own origin, which is what it is stated for.
+    type Placed = NonNullable<typeof satellites>[number]
+    const seat = (s: Placed, o: ScenePoint, floorY?: number): SeatedModel => {
+      const b: BoundsLike = s.bounds, x = b.center.x + o.x, z = b.center.z + o.z, from = s.origin?.y ?? s.originY ?? null, floor = groundAnchorY(b.center.y - b.size.y / 2, from)
+      return {
+        modelId: s.modelId, minX: x - b.size.x / 2, maxX: x + b.size.x / 2, minZ: z - b.size.z / 2, maxZ: z + b.size.z / 2,
+        statedM: from === floor && s.placement.source === 'ifc' && s.placement.heightOffsetM ? s.placement.heightOffsetM : null, floorY: floorY ?? floor + o.y,
+      }
+    }
+    const seated: SeatedModel[] = [], offsets = new Map<string, ScenePoint>()
+    if (anchorSat) { const a = seat(anchorSat, { x: 0, y: 0, z: 0 }, groundY + anchor.heightOffsetM); seated.push(anchor.source === 'ifc' ? a : { ...a, statedM: null }) }
     for (const s of satellites) {
       // The anchor is excluded HERE, by identity, rather than by the host
       // guessing which model that is. The host does not know: the map picks its
@@ -6529,12 +6541,23 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (!shouldPlaceSatellite(s.modelId, anchorModelId, s.placement)) continue
       // Files of the anchor's own project move with it, exactly.
       if (anchorSat?.georefKey && s.georefKey === anchorSat.georefKey && anchorSat.pivot && s.pivot) {
-        ctx.setModelOffset(s.modelId, sameOriginOffset(anchorSat.pivot, s.pivot))
+        const o = sameOriginOffset(anchorSat.pivot, s.pivot)
+        ctx.setModelOffset(s.modelId, o)
+        seated.push(seat(s, o))
         continue
       }
-      ctx.setModelOffset(s.modelId, satelliteOffset(frame, s.placement, s.bounds, {
+      const o = satelliteOffset(frame, s.placement, s.bounds, {
         originY: s.origin?.y ?? s.originY ?? null, origin: s.origin ?? null, floorAt,
-      }))
+      })
+      offsets.set(s.modelId, o)
+      seated.push(seat(s, o))
+    }
+    // Parts of one work keep the heights their files give each other. On the flat
+    // map they already stand level.
+    const held = t ? heldFloors(seated, DEM_AGREEMENT_M) : null
+    for (const m of seated) {
+      const o = offsets.get(m.modelId), y = held?.get(m.modelId)
+      if (o) ctx.setModelOffset(m.modelId, y === undefined ? o : { ...o, y: o.y + y - m.floorY })
     }
   }
 

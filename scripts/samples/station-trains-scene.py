@@ -27,7 +27,8 @@ for n, w in WAY.items():
     B += [bind(f'edge-{n}', EDGE, w, f'Platform {n}, tactile paving', rules, n), bind(f'display-{n}', SHOW, w, f'Departure display, platform {n}', rules, n)]
 
 # The cut from close by: both levels of the station under the street, and the towers above.
-OPEN = [-14, 1, -64], [-18, -6, -26]
+# Scene heights are 0.55 m under the station's own levels: the map starts at the entrance A4, whose file stands there.
+OPEN = [-14, 0.45, -64], [-18, -6.55, -26]
 STEPS = [
     (None, OPEN[0], OPEN[1],
      tr('A station under a street', 'Una estación bajo una calle', 'Una estació sota un carrer', 'Une station sous une rue', 'Ein Bahnhof unter einer Straße', 'Una stazione sotto una strada', 'Uma estação sob uma rua', '道路の下の駅', '街道下的车站', 'สถานีใต้ถนน'),
@@ -41,7 +42,7 @@ STEPS = [
         '西新宿の地面を切り開いています。下にあるのは都庁前駅のIFC 4.3モデルで、通路、コンコース、ホーム2面があります。深さは一般的な値で、測量値ではありません。',
         '西新宿的地面被剖开。下面是都厅前站的 IFC 4.3 模型：通道、站厅和两座站台。深度为常见数值，并非测量结果。',
         'พื้นดินของนิชิชินจูกุถูกผ่าเปิด ด้านล่างคือโมเดล IFC 4.3 ของสถานีโทโชมาเอะ มีทางเดิน โถง และชานชาลาสองแห่ง ความลึกเป็นค่าทั่วไป ไม่ใช่การสำรวจ')),
-    ('edge-2', [-30, -12.4, -7.2], [20, -13.6, -1.8],
+    ('edge-2', [-30, -12.95, -7.2], [20, -14.15, -1.8],
      tr('Real trains at the platform', 'Trenes de verdad en el andén', 'Trens de debò a l’andana', 'De vrais trains à quai', 'Echte Züge am Bahnsteig', 'Treni veri in banchina', 'Trens de verdade na plataforma', 'ホームに実際の列車', '站台上的真实列车', 'รถไฟจริงที่ชานชาลา'),
      tr('Toei publishes at which station each train is, or between which two. The map moves it in between. The note above always says whether you see live trains or a recording.',
         'Toei publica en qué estación está cada tren, o entre qué dos. El mapa lo mueve en el tramo. El aviso de arriba dice siempre si ves trenes en vivo o una grabación.',
@@ -53,7 +54,7 @@ STEPS = [
         '都営は各列車がどの駅にいるか、どの駅間にいるかを公開しています。その間の動きは地図が計算します。ライブか記録かは上の表示に必ず出ます。',
         '都营公开每列车停在哪站或位于哪两站之间，区间内的移动由地图推算。上方提示始终说明是实时还是录制。',
         'Toei เผยแพร่ว่ารถไฟแต่ละขบวนอยู่สถานีใดหรืออยู่ระหว่างสองสถานีใด แผนที่ขยับรถไฟในช่วงนั้น ข้อความด้านบนบอกเสมอว่าเป็นสดหรือบันทึก')),
-    ('display-2', [-30, -12.4, -7.2], [20, -13.6, -1.8],
+    ('display-2', [-30, -12.95, -7.2], [20, -14.15, -1.8],
      tr('The station answers', 'La estación responde', 'L’estació respon', 'La station répond', 'Der Bahnhof antwortet', 'La stazione risponde', 'A estação responde', '駅が応える', '车站作出回应', 'สถานีตอบสนอง'),
      tr('Paving and displays are objects of the IFC. They turn orange when a train is on its way to that platform and green while it stands there.',
         'El pavimento y las pantallas son objetos del IFC. Se ponen naranjas cuando viene un tren a ese andén y verdes mientras está parado.',

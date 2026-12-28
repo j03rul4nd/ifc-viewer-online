@@ -5,7 +5,7 @@
  *   node scripts/geo/city-shots.mjs --url http://localhost:3397 --osm <dir> --out <dir> --tag before
  *     [--sites glories,espanya] [--views bird,mid,street] [--detail simple|detailed|showcase]
  *     [--scene name-in-public/scenes] [--ifc file.ifc[,second.ifc] [--own-place | --ifc-at lat,lon[,degrees[,lift]]]] [--subsurface xray|cut]
- *     [--query "pack=0" (added to the address)] [--catastro <dir>] [--places more-sites.json]
+ *     [--query "pack=0" (added to the address)] [--without dem5a_png (requests that fail on purpose)] [--catastro <dir>] [--places more-sites.json]
  *     [--look daylight | --looks daylight,night] [--theme light|dark] [--model] [--terrain on|off] [--headed]
  *
  * Every Overpass request is answered from `<osm>/<box>.json` (one download per
@@ -51,6 +51,8 @@ function answerFor(lat, lon) {
   return null
 }
 async function serveSaved(ctx) {
+  // --without: requests that fail on purpose, to compare with and without a source (part of its address).
+  if (args.without) await ctx.route(new RegExp(String(args.without)), (route) => route.abort())
   // --catastro: Spain's cadastre from disk; what is not there yet is asked for once, one at a time, and kept.
   if (args.catastro) {
     const dir = String(args.catastro); mkdirSync(dir, { recursive: true })
