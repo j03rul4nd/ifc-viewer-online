@@ -24,9 +24,19 @@ export function videosPath(lang: string): string {
 }
 
 /** The clip shown big: on the home and at the top of the page. */
-export const FEATURED = 'launch'
+export const FEATURED: string = ['ws-week', 'film-door', 'launch'].find((id) => (manifest as unknown as { videos: { id: string }[] }).videos.some((v) => v.id === id)) ?? 'launch'
+/** Beside films whose screens are not public yet. */
+export const SOON: Record<VideoLang, string> = {
+  en: 'The screens are from the new version, coming soon.', es: 'Las pantallas son de la versión nueva, que llega pronto.', ca: 'Les pantalles són de la versió nova, que arriba aviat.', de: 'Die Bildschirme zeigen die neue Version, die bald kommt.', fr: 'Les écrans sont ceux de la nouvelle version, qui arrive bientôt.',
+  it: 'Le schermate sono della nuova versione, in arrivo a breve.', pt: 'Os ecrãs são da nova versão, que chega em breve.', ja: '画面は近日公開の新しいバージョンのものです。', zh: '画面来自即将推出的新版本。', th: 'หน้าจอในวิดีโอเป็นเวอร์ชันใหม่ที่จะเปิดเร็ว ๆ นี้',
+}
+/** Films of the workspace as it was: each one leaves the page when one that takes its place is in. Their files stay, for the articles that use them. */
+export const REPLACED: Record<string, readonly string[]> = {
+  launch: ['ws-week', 'film-door'], 'cde-client-updates': ['ws-client'], 'cde-supplier-reception': ['ws-arrive'], gate: ['ws-arrive'],
+  ...Object.fromEntries(['cde-how-it-works', 'files', 'ad-files', 'workflow', 'roles', 'ad-roles', 'search', 'ad-search', 'tender', 'ad-tender', 'brand', 'ad-brand', 'persona-studio-owner'].map((id) => [id, ['ws-week']])),
+}
 /** Known clips first, in this order; any other manifest id follows in manifest order. */
-export const ORDER = ['launch', 'launch-wow', 'film-shanghai', 'film-wukang', 'film-report', 'film-pro', 'film-project', 'film-tour', 'film-repair', 'film-compare', 'film-scan', 'film-trades', 'wow-federation', 'wow-city', 'wow-terrain', 'cde-how-it-works', 'cde-supplier-reception', 'cde-client-updates', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
+export const ORDER = ['ws-week', 'film-door', 'ws-behind', 'ws-changed', 'ws-client', 'ws-who', 'ws-paper', 'ws-arrive', 'ws-choose', 'launch', 'launch-wow', 'film-shanghai', 'film-wukang', 'film-report', 'film-pro', 'film-project', 'film-tour', 'film-repair', 'film-compare', 'film-scan', 'film-trades', 'wow-federation', 'wow-city', 'wow-terrain', 'cde-how-it-works', 'cde-supplier-reception', 'cde-client-updates', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
   'persona-bim-coordinator', 'persona-contractor', 'persona-mep-engineer', 'persona-studio-owner', 'persona-asset-owner',
   'ad-health', 'ad-clash', 'ad-bcf', 'ad-ids', 'ad-mep', 'ad-bridge', 'ad-files', 'ad-search', 'ad-roles', 'ad-tender', 'ad-brand']
 
@@ -53,6 +63,11 @@ const TITLES: Partial<Record<VideoLang, Record<string, string>>> = {
   th: { 'launch-wow': 'จากโฟลเดอร์ไฟล์สู่ฉาก 3 มิติแบบสด', 'wow-federation': 'สามสาขางานและงานสแกนพื้นที่ รวมกัน', 'wow-city': 'ฝาแฝดเมืองแบบสดจากข้อมูลเปิด', 'wow-terrain': 'อาคารของคุณบนภูมิประเทศจริง' },
 }
 
+/** The first of these that is recorded; the last one if none is. */
+export const firstClip = (...ids: string[]): string => ids.find((id) => M.videos.some((v) => v.id === id)) ?? ids[ids.length - 1]
+/** Its screens are of the version that is not public yet. */
+export const isNewScreen = (id: string): boolean => id === 'film-door' || id.startsWith('ws-')
+
 /** One clip in the page's language when recorded, else English; null when it has no landscape cut. */
 export function videoClip(id: string, lang: string): VideoClip | null {
   const l = asVideoLang(lang)
@@ -65,7 +80,7 @@ export function videoClip(id: string, lang: string): VideoClip | null {
 
 /** Every clip id in page order. */
 export function clipIds(): string[] {
-  const seen = [...new Set(M.videos.map((v) => v.id))]
+  const every = new Set(M.videos.map((v) => v.id)), seen = [...every].filter((id) => !REPLACED[id]?.some((x) => every.has(x)))
   return [...ORDER.filter((id) => seen.includes(id)), ...seen.filter((id) => !ORDER.includes(id))]
 }
 
@@ -101,6 +116,7 @@ export function clipHref(id: string, lang: string): string {
   if (id === 'ifc-bcf-issue-back-to-view') return `${l === 'en' ? '' : `/${l}`}/blog/shared-bcf-issues-small-teams/`
   if (id === 'ifc-steel-profile-row-to-pieces') return `${l === 'en' ? '' : `/${l}`}/blog/steel-tonnage-from-ifc-model/`
   if (id === 'film-wukang') return `${l === 'en' ? '' : `/${l}`}/blog/ifc-quantity-takeoff-online/`
+  if (id === 'film-door' || id.startsWith('ws-')) return pricingPath(l as PricingLang)
   if (id === 'film-pro') return `${pricingPath(l as PricingLang)}pro/`
   if (id === 'film-report') return `${pricingPath(l as PricingLang)}report/`
   if (id === 'film-project') return `${pricingPath(l as PricingLang)}project/`

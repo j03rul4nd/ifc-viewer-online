@@ -1,0 +1,57 @@
+// The few words that go on the films that anybody understands, in the ten languages, with their seconds.
+// A line is only put where no screen of the product is seen: there the product already says it. `|` cuts a line in two.
+export const LANGS = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th']
+export const ADDRESS = 'ifcvieweronline.eu'
+/** Under the name, at the end of a film. */
+export const FREE = {
+  en: 'Free to look. No account.', es: 'Mirar es gratis. Sin cuenta.', de: 'Ansehen kostenlos. Ohne Konto.', fr: 'Regarder est gratuit. Sans compte.', pt: 'Ver é grátis. Sem conta.',
+  it: 'Guardare è gratis. Senza account.', ca: 'Mirar és gratis. Sense compte.', zh: '免费查看，无需账户。', ja: '見るだけなら無料。登録も不要。', th: 'เปิดดูฟรี ไม่ต้องมีบัญชี',
+}
+/** Under the name in the films of the workspace, which is not free. */
+export const PLACE = {
+  en: 'Your projects, in one place.', es: 'Tus proyectos, en un solo sitio.', de: 'Ihre Projekte an einem Ort.', fr: 'Vos projets, au même endroit.', pt: 'Os seus projetos num só lugar.', it: 'I tuoi progetti in un solo posto.', ca: 'Els teus projectes, en un sol lloc.', zh: '您的所有项目，集中在一处。', ja: 'プロジェクトを、ひとつの場所に。', th: 'ทุกโครงการของคุณ อยู่ในที่เดียว',
+}
+/** [from, to, words in each language] */
+export const WORDS = {
+  door: [
+    [0.6, 3.9, { en: 'A building is drawn|by many people.', es: 'Un edificio lo dibuja|mucha gente.', de: 'Ein Gebäude zeichnen|viele Menschen.', fr: 'Un bâtiment est dessiné|par beaucoup de monde.', pt: 'Um edifício é desenhado|por muita gente.', it: 'Un edificio lo disegnano|in tanti.', ca: 'Un edifici el dibuixa|molta gent.', zh: '一栋楼，|由许多人一起画。', ja: '建物は、|大勢の人が描きます。', th: 'อาคารหนึ่งหลัง|มีคนช่วยกันเขียนแบบหลายคน' }],
+    [5.2, 8.0, { en: 'Each one on their own.', es: 'Cada uno por su lado.', de: 'Jeder für sich.', fr: 'Chacun de son côté.', pt: 'Cada um por seu lado.', it: 'Ognuno per conto suo.', ca: 'Cadascú pel seu cantó.', zh: '各画各的。', ja: 'それぞれ、別々に。', th: 'ต่างคนต่างเขียน' }],
+    [11.9, 15.2, { en: 'And nobody sees this|until it is built.', es: 'Y esto no lo ve nadie|hasta que está construido.', de: 'Und das sieht niemand,|bis es gebaut ist.', fr: 'Et personne ne voit ça|avant que ce soit construit.', pt: 'E ninguém vê isto|até estar construído.', it: 'E questo non lo vede nessuno|finché non è costruito.', ca: 'I això no ho veu ningú|fins que està construït.', zh: '这样的问题，|往往建好了才有人发现。', ja: 'これに気づくのは、|建ってからです。', th: 'แล้วไม่มีใครเห็นแบบนี้|จนกว่าจะสร้างเสร็จ' }],
+    [29.3, 31.6, { en: 'Seen while it is still a drawing.', es: 'Visto cuando aún es un dibujo.', de: 'Gesehen, solange es noch ein Plan ist.', fr: 'Vu quand ce n’est encore qu’un dessin.', pt: 'Visto enquanto ainda é um desenho.', it: 'Visto quando è ancora un disegno.', ca: 'Vist quan encara és un dibuix.', zh: '还在图纸上，就看到了。', ja: 'まだ図面のうちに、見つかる。', th: 'เห็นตั้งแต่ยังเป็นแค่แบบ' }],
+  ],
+  // Seconds of the film. Lowest 16 % quiet in all of them; the stair knock is at 2.3, the name comes when she of the door is inside.
+  pro: [
+    [0.4, 2.1, { en: 'What does not fit?', es: '¿Qué no encaja?', de: 'Was passt hier nicht?', fr: 'Qu’est-ce qui cloche ?', pt: 'O que não encaixa?', it: 'Che cosa non torna?', ca: 'Què no encaixa?', zh: '哪里不对劲？', ja: 'どこがおかしい？', th: 'ตรงไหนไม่ลงตัว' }],
+    [13.2, 15.2, { en: 'It was already|in the drawing.', es: 'Ya estaba|en el dibujo.', de: 'Es stand schon|im Plan.', fr: 'C’était déjà|dans le dessin.', pt: 'Já estava|no desenho.', it: 'Era già|nel disegno.', ca: 'Ja era|al dibuix.', zh: '其实图纸上，|早就有了。', ja: '図面の中に、|もうありました。', th: 'มันอยู่ในแบบ|ตั้งแต่แรกแล้ว' }],
+    [23.7, 26.7, { en: 'Solved before|it was built.', es: 'Resuelto antes|de construirlo.', de: 'Gelöst, bevor|gebaut wurde.', fr: 'Résolu avant|de construire.', pt: 'Resolvido antes|de construir.', it: 'Risolto prima|di costruire.', ca: 'Resolt abans|de construir-ho.', zh: '动工之前，|就解决了。', ja: '建てる前に、|解決しました。', th: 'แก้เสร็จ|ก่อนลงมือสร้าง' }],
+  ],
+  // Seconds of the film. The three lines of the product come in from 1.5 s, above, and answer the question. Lowest 16 % quiet in both.
+  project: [
+    [0.3, 2.9, { en: 'What is waiting for me today?', es: '¿Qué me espera hoy?', de: 'Was wartet heute auf mich?', fr: 'Qu’est-ce qui m’attend aujourd’hui ?', pt: 'O que me espera hoje?', it: 'Che cosa mi aspetta oggi?', ca: 'Què m’espera avui?', zh: '今天有什么在等我？', ja: '今日、私を待っているのは？', th: 'วันนี้มีอะไรรอฉันอยู่' }],
+    [12.0, 14.0, { en: 'From the list|to the place.', es: 'De la lista|al sitio.', de: 'Von der Liste|an den Ort.', fr: 'De la liste|au bon endroit.', pt: 'Da lista|ao local.', it: 'Dalla lista|al posto giusto.', ca: 'De la llista|al lloc.', zh: '从清单，|直接到现场。', ja: '一覧から、|その場所へ。', th: 'จากรายการ|ไปถึงจุดนั้นเลย' }],
+  ],
+  // Seconds of the film. Lowest 16 % quiet in both.
+  free: [
+    [0.2, 2.0, { en: 'Can I see my home?', es: '¿Puedo ver mi casa?', de: 'Kann ich mein Zuhause sehen?', fr: 'Je peux voir mon logement ?', pt: 'Posso ver a minha casa?', it: 'Posso vedere casa mia?', ca: 'Puc veure casa meva?', zh: '能看看我的家吗？', ja: '私の家、見られますか？', th: 'ขอดูบ้านของฉันได้ไหม' }],
+    [10.6, 13.4, { en: 'Will the sofa fit?', es: '¿Cabrá el sofá?', de: 'Passt das Sofa hinein?', fr: 'Le canapé va-t-il passer ?', pt: 'Será que o sofá cabe?', it: 'Ci starà il divano?', ca: 'Hi cabrà el sofà?', zh: '沙发放得下吗？', ja: 'ソファは入る？', th: 'โซฟาจะวางได้ไหม' }],
+  ],
+  // Seconds of its board.
+  'ws-behind': [
+    [0.3, 3, { en: 'What was behind this wall?', es: '¿Qué había detrás de esta pared?', de: 'Was war hinter dieser Wand?', fr: 'Qu’y avait-il derrière ce mur ?', pt: 'O que havia atrás desta parede?', it: 'Cosa c’era dietro questa parete?', ca: 'Què hi havia darrere d’aquesta paret?', zh: '这面墙后面原来有什么？', ja: 'この壁の裏には何があった？', th: 'หลังผนังนี้มีอะไรอยู่' }],
+    [7.2, 9.8, { en: 'The photo stays|on its wall.', es: 'La foto se queda|en su pared.', de: 'Das Foto bleibt|an seiner Wand.', fr: 'La photo reste|sur son mur.', pt: 'A fotografia fica|na sua parede.', it: 'La foto resta|sulla sua parete.', ca: 'La foto es queda|a la seva paret.', zh: '照片，|一直留在这面墙上。', ja: '写真は、|その壁に残っています。', th: 'รูปอยู่คู่กับ|ผนังของมันเสมอ' }],
+  ],
+  // Seconds of its board.
+  'ws-changed': [
+    [0.3, 2.9, { en: 'What have they changed?', es: '¿Qué han cambiado?', de: 'Was wurde geändert?', fr: 'Qu’ont-ils changé ?', pt: 'O que mudaram?', it: 'Che cosa hanno cambiato?', ca: 'Què han canviat?', zh: '他们改了什么？', ja: 'どこが変わった？', th: 'เขาเปลี่ยนอะไรไปบ้าง' }],
+    [5.7, 8.2, { en: 'See only|what changed.', es: 'Ve solo|lo que ha cambiado.', de: 'Sehen Sie nur,|was sich geändert hat.', fr: 'Ne voyez que|ce qui a changé.', pt: 'Veja só|o que mudou.', it: 'Vedi solo|ciò che è cambiato.', ca: 'Veu només|el que ha canviat.', zh: '只看|改动的地方。', ja: '変わったところだけが、|見えます。', th: 'เห็นเฉพาะ|ส่วนที่เปลี่ยน' }],
+  ],
+  // Seconds of its board.
+  'ws-client': [
+    [0.3, 2.6, { en: 'How is my building going?', es: '¿Cómo va mi edificio?', de: 'Wie steht es um mein Gebäude?', fr: 'Où en est mon bâtiment ?', pt: 'Como vai o meu edifício?', it: 'Come va il mio edificio?', ca: 'Com va el meu edifici?', zh: '我的楼进展如何？', ja: '私の建物、どうなっていますか？', th: 'อาคารของฉันไปถึงไหนแล้ว' }],
+    [10.9, 13, { en: 'One page.|No account, no program.', es: 'Una página.|Sin cuenta y sin programas.', de: 'Eine Seite.|Ohne Konto, ohne Programm.', fr: 'Une page.|Sans compte ni logiciel.', pt: 'Uma página.|Sem conta e sem programas.', it: 'Una pagina.|Senza account e senza programmi.', ca: 'Una pàgina.|Sense compte i sense programes.', zh: '一个页面。|无需账户，无需软件。', ja: '1ページだけ。|登録もソフトも不要です。', th: 'แค่หน้าเดียว|ไม่ต้องมีบัญชี ไม่ต้องลงโปรแกรม' }],
+  ],
+}
+/** The second where the name and the address come in. */
+/** Films whose last picture still says something below: the name goes above it, without darkening it. */
+export const END_ON_TOP = ['door', 'pro', 'project', 'free', 'ws-behind', 'ws-changed', 'ws-client']
+export const END = { door: 36.3, pro: 28, project: 27.9, free: 19.6, 'ws-behind': 13.3, 'ws-changed': 12.1, 'ws-client': 13.4 }

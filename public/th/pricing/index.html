@@ -319,6 +319,12 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
 .langs span{margin-right:16px;color:var(--text)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 #workspace .clip{margin:24px 0 0}#workspace video{width:100%;height:auto;border-radius:10px;border:1px solid var(--line,rgba(127,127,127,.25))}.ws-feats{list-style:none;padding:0;margin:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}.ws-feats li{border:1px solid var(--line,rgba(127,127,127,.25));border-radius:10px;padding:14px 16px}.ws-feats h3{margin:6px 0 4px;font-size:15px}.ws-feats p{margin:0;font-size:14px;opacity:.85}.ws-plan{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.04em}
+.door{margin-top:32px;margin-bottom:8px}.door-in{position:relative;border-radius:16px;overflow:hidden;background:#14121f}
+.door video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.door-play{position:absolute;left:20px;bottom:20px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border:0;border-radius:999px;background:rgba(255,253,248,.94);color:#1c1b16;font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
+.door-play:hover{background:#fff}.door-play:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.door figcaption{font-size:14px;color:var(--text-2);line-height:1.5;margin-top:12px;max-width:68ch}.door figcaption span{color:var(--text-3)}
+@media (max-width:600px){.door video{aspect-ratio:4/5}.door-play{left:14px;bottom:14px}}
 .pfilm video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#14121f}
 .pfilm.tall video{aspect-ratio:9/16;max-height:82vh;margin:0 auto}
 .pfilm figcaption{font-size:14px;color:var(--text-2);padding:12px 16px;line-height:1.5}
@@ -548,6 +554,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <p class="hero-acts"><a class="btn btn-main" href="/th/" data-cta="hero_check" hreflang="th">ตรวจโมเดลของคุณฟรี</a>
         <a class="btn btn-quiet" href="#plans" data-cta="hero_plans">ดูแผน</a></p>
     </section>
+    <figure class="wrap door"><div class="door-in"><video muted loop playsinline preload="none" width="1920" height="1080" poster="/media/pricing/door-loop.jpg" data-clip data-wide="/media/pricing/door-loop.mp4" data-tall="/media/pricing/door-loop-tall.mp4" data-tall-poster="/media/pricing/door-loop-tall.jpg" data-film="/media/launch/th/film-door.mp4" data-film-tall="/media/launch/th/film-door-vertical.mp4" aria-label="ประตูกับเสา. สามทีมเขียนแบบอาคารเดียวกันโดยต่างคนต่างทำ เสาต้นหนึ่งมาตั้งอยู่หน้าประตู และมีคนเห็นตั้งแต่ยังเป็นแค่แบบ"></video><button type="button" class="door-play" data-cta="door_film"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M8 5.6v12.8a.8.8 0 0 0 1.2.7l10.4-6.4a.8.8 0 0 0 0-1.4L9.2 4.9A.8.8 0 0 0 8 5.6z"/></svg>ดูแบบมีเสียง</button></div><figcaption>สามทีมเขียนแบบอาคารเดียวกันโดยต่างคนต่างทำ เสาต้นหนึ่งมาตั้งอยู่หน้าประตู และมีคนเห็นตั้งแต่ยังเป็นแค่แบบ <span>หน้าจอในวิดีโอเป็นเวอร์ชันใหม่ที่จะเปิดเร็ว ๆ นี้</span></figcaption></figure>
 <div data-block="plans">
 
     <section class="sec plans wrap" id="plans" aria-labelledby="plans-h">
@@ -773,17 +780,17 @@ footer.sf.sf{--m:.24px;font-size:15px}
   </footer>
 
   <script type="application/json" id="pricing-i18n">{"saving":"กำลังบันทึก…","ok":"คุณอยู่ในรายชื่อแล้ว เราจะเขียนถึงคุณครั้งเดียวเมื่อเปิด","err":"บันทึกไม่สำเร็จ ลองอีกครั้งในอีกสักครู่","twOk":"จองแล้ว เราจะเขียนถึงคุณในมกราคม 2027 ก่อนเรียกเก็บเงินใดๆ"}</script>
-  <script>(function(){if(!matchMedia('(max-width: 639px)').matches)return;[].forEach.call(document.querySelectorAll('video.film[data-tall]'),function(v){v.poster=v.dataset.tallPoster;v.src=v.dataset.tall;v.width=1080;v.height=1920;v.parentNode.classList.add('tall')})})();(function(){
+  <script>(function(){if(!matchMedia('(max-width: 639px)').matches)return;[].forEach.call(document.querySelectorAll('video.film[data-tall]'),function(v){v.poster=v.dataset.tallPoster;v.src=v.dataset.tall;v.width=1080;v.height=1920;v.parentNode.classList.add('tall')})})();(function(){var b=document.querySelector('.door-play');if(!b)return;b.addEventListener('click',function(){var v=b.parentNode.querySelector('video'),t=matchMedia('(max-width:600px)').matches;v.dataset.done='1';v.removeAttribute('data-clip');v.muted=false;v.loop=false;v.controls=true;v.src=v.getAttribute(t?'data-film-tall':'data-film');b.remove();v.focus();var p=v.play();if(p&&p.catch)p.catch(function(){})})})();(function(){
 var LANG='th';
 var T=JSON.parse(document.getElementById('pricing-i18n').textContent);
 // Story clip: 4:5 cut on phones, plays only while on screen; poster only when
 // the visitor prefers reduced motion or the browser lacks IntersectionObserver.
-(function(){var v=document.querySelector('video[data-clip]');if(!v)return;
+[].forEach.call(document.querySelectorAll('video[data-clip]'),function(v){
   var tall=window.matchMedia('(max-width:600px)').matches;if(tall)v.poster=v.getAttribute('data-tall-poster');
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
   var src=v.getAttribute(tall?'data-tall':'data-wide');
-  new IntersectionObserver(function(es){es.forEach(function(e){
-    if(e.isIntersecting){if(!v.getAttribute('src'))v.src=src;var p=v.play();if(p&&p.catch)p.catch(function(){})}else if(v.getAttribute('src'))v.pause()})},{threshold:.35}).observe(v)})();
+  new IntersectionObserver(function(es){es.forEach(function(e){if(v.dataset.done){if(!e.isIntersecting)v.pause();return}
+    if(e.isIntersecting){if(!v.getAttribute('src'))v.src=src;var p=v.play();if(p&&p.catch)p.catch(function(){})}else if(v.getAttribute('src'))v.pause()})},{threshold:.35}).observe(v)});
 var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
 // One id per page view, in memory only (no cookie, no storage): the distinct id
 // and PostHog's session id, a UUIDv7 so the events group into one session.
