@@ -139,9 +139,23 @@ it('makes the picture again when something came right before its reference, howe
     for (let i = 0; i < samples; i++, t += 16) expect(draw()).toBe('sample')
     gate.wake(t)
     t += ACTIVE_MS + 200
-    expect(draw()).toBe('reference')
+    // Into the mean, held inside what this drawing shows; no reference until the news is in it.
+    expect(draw()).toBe('sample')
     t += 16
     expect(draw()).toBe('sample')
     expect(sampler.wantsMore).toBe(true)
   }
+})
+
+it('takes no reference while parts keep arriving, and takes it once they stop', () => {
+  const s = new StillSampler(4)
+  for (let i = 0; i < 40; i++) {
+    s.begin(change)
+    const step = s.end()
+    expect(step.kind).toBe('sample')
+    if (i > 0) expect(step).toMatchObject({ clamp: true, show: true })
+  }
+  const after = Array.from({ length: 4 }, () => { s.begin(quiet); return s.end().kind })
+  expect(after).toContain('reference')
+  expect(after.at(-1)).toBe('hold')
 })
