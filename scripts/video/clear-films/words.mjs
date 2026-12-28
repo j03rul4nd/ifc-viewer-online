@@ -22,13 +22,16 @@ export const WORDS = {
   // Seconds of the film. Lowest 16 % quiet in all of them; the stair knock is at 2.3, the name comes when she of the door is inside.
   pro: [
     [0.4, 2.1, { en: 'What does not fit?', es: '¿Qué no encaja?', de: 'Was passt hier nicht?', fr: 'Qu’est-ce qui cloche ?', pt: 'O que não encaixa?', it: 'Che cosa non torna?', ca: 'Què no encaixa?', zh: '哪里不对劲？', ja: 'どこがおかしい？', th: 'ตรงไหนไม่ลงตัว' }],
-    [13.2, 15.2, { en: 'It was already|in the drawing.', es: 'Ya estaba|en el dibujo.', de: 'Es stand schon|im Plan.', fr: 'C’était déjà|dans le dessin.', pt: 'Já estava|no desenho.', it: 'Era già|nel disegno.', ca: 'Ja era|al dibuix.', zh: '其实图纸上，|早就有了。', ja: '図面の中に、|もうありました。', th: 'มันอยู่ในแบบ|ตั้งแต่แรกแล้ว' }],
-    [23.7, 26.7, { en: 'Solved before|it was built.', es: 'Resuelto antes|de construirlo.', de: 'Gelöst, bevor|gebaut wurde.', fr: 'Résolu avant|de construire.', pt: 'Resolvido antes|de construir.', it: 'Risolto prima|di costruire.', ca: 'Resolt abans|de construir-ho.', zh: '动工之前，|就解决了。', ja: '建てる前に、|解決しました。', th: 'แก้เสร็จ|ก่อนลงมือสร้าง' }],
+    [13.2, 15.2, { en: 'It was already|on the plans.', es: 'Ya estaba|en el plano.', de: 'Es stand schon|im Plan.', fr: 'C’était déjà|sur le plan.', pt: 'Já estava|no projeto.', it: 'Era già|nel progetto.', ca: 'Ja era|al plànol.', zh: '其实图纸上，|早就有了。', ja: '図面の中に、|もうありました。', th: 'มันอยู่ในแบบ|ตั้งแต่แรกแล้ว' }],
+    [18.3, 20.3, { en: 'Everyone fixes|their own part.', es: 'Cada uno|corrige lo suyo.', de: 'Alle korrigieren|ihren eigenen Teil.', fr: 'Chacun corrige|sa partie.', pt: 'Cada um corrige|a sua parte.', it: 'Ognuno corregge|la sua parte.', ca: 'Cadascú corregeix|la seva part.', zh: '各人修改|自己的部分。', ja: '直すのは、|それぞれの担当者。', th: 'แต่ละคนแก้|ส่วนของตัวเอง' }],
+    [23.7, 26.7, { en: 'Seen before|it was built.', es: 'Visto antes|de construirlo.', de: 'Gesehen, bevor|gebaut wurde.', fr: 'Vu avant|de construire.', pt: 'Visto antes|de construir.', it: 'Visto prima|di costruire.', ca: 'Vist abans|de construir-ho.', zh: '动工之前，|就看到了。', ja: '建てる前に、|気づきました。', th: 'เห็นก่อน|ลงมือสร้าง' }],
   ],
   // Seconds of the film. The three lines of the product come in from 1.5 s, above, and answer the question. Lowest 16 % quiet in both.
   project: [
     [0.3, 2.9, { en: 'What is waiting for me today?', es: '¿Qué me espera hoy?', de: 'Was wartet heute auf mich?', fr: 'Qu’est-ce qui m’attend aujourd’hui ?', pt: 'O que me espera hoje?', it: 'Che cosa mi aspetta oggi?', ca: 'Què m’espera avui?', zh: '今天有什么在等我？', ja: '今日、私を待っているのは？', th: 'วันนี้มีอะไรรอฉันอยู่' }],
     [12.0, 14.0, { en: 'From the list|to the place.', es: 'De la lista|al sitio.', de: 'Von der Liste|an den Ort.', fr: 'De la liste|au bon endroit.', pt: 'Da lista|ao local.', it: 'Dalla lista|al posto giusto.', ca: 'De la llista|al lloc.', zh: '从清单，|直接到现场。', ja: '一覧から、|その場所へ。', th: 'จากรายการ|ไปถึงจุดนั้นเลย' }],
+    [14.6, 17.6, { en: 'John changes it|on his plan.', es: 'Jorge lo cambia|en su plano.', de: 'Jonas ändert es|in seinem Plan.', fr: 'Jonas le change|sur son plan.', pt: 'João muda isso|no seu projeto.', it: 'Jonas lo cambia|nel suo progetto.', ca: 'Jordi ho canvia|al seu plànol.', zh: 'Jonas 在自己的|图纸上修改。', ja: 'Jonasが自分の|図面を直します。', th: 'Jonas แก้|ในแบบของเขา' }],
+    [23.4, 25.6, { en: 'The others do|their part.', es: 'Los demás,|lo suyo.', de: 'Die anderen machen|ihren Teil.', fr: 'Les autres font|leur part.', pt: 'Os outros fazem|a sua parte.', it: 'Gli altri fanno|la loro parte.', ca: 'Els altres,|la seva part.', zh: '其他人也做好|自己的部分。', ja: 'ほかの人も、|自分の分を。', th: 'คนอื่นก็ทำ|ส่วนของตัวเอง' }],
   ],
   // Seconds of the film. Lowest 16 % quiet in both.
   free: [
@@ -56,4 +59,4 @@ export const WORDS = {
 /** The second where the name and the address come in. */
 /** Films whose last picture still says something below: the name goes above it, without darkening it. */
 export const END_ON_TOP = ['door', 'pro', 'project', 'free', 'ws-behind', 'ws-changed', 'ws-client']
-export const END = { door: 36.3, pro: 28, project: 27.9, free: 19.6, 'ws-behind': 13.3, 'ws-changed': 12.3, 'ws-client': 13.4 }
+export const END = { door: 36.3, pro: 28, project: 29.7, free: 19.6, 'ws-behind': 13.3, 'ws-changed': 12.3, 'ws-client': 13.4 }
