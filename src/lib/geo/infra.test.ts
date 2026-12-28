@@ -143,6 +143,15 @@ it('builds everything there is in one pass', () => {
   expect(bad).toBe(0)
 })
 
+it('keeps what is seen from kilometres away at the simple level, and leaves out the rest', () => {
+  const json = line({ voltage: '220000', cables: '6' }) as { elements: unknown[] }
+  json.elements.push({ type: 'node', id: 50, ...at(0, 200), tags: { power: 'generator', 'generator:source': 'wind' } },
+    { type: 'way', id: 51, tags: { leisure: 'swimming_pool' }, geometry: [at(300, 0), at(310, 0), at(310, 6), at(300, 6), at(300, 0)] })
+  const all = parseOsmFeatures(json), names = (quality: string) => (runToEnd(infraLayerSteps(all, { anchorLat: LAT, anchorLon: LON, quality } as never)) as THREE.Object3D[]).map((o) => o.name)
+  expect(names('simple')).toEqual(['osm-power-lines', 'osm-wind-turbines'])
+  expect(names('detailed').length).toBeGreaterThan(2)
+})
+
 describe('a dam', () => {
   /** A valley running south: a lake at 100 m north of y = 0, the river at 60 m south of it. */
   const ground = (x: number, y: number): number => (Math.abs(x) > 90 ? 120 : y > 0 ? 100 : Math.max(60, 100 + y * 1.1))

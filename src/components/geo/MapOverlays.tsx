@@ -17,6 +17,7 @@ import { useSceneStore } from '../../stores/sceneStore'
 import { useTwinDeviceStore } from '../../stores/twinDeviceStore'
 import { GoUnder } from './GoUnder'
 import { trainModeOf } from '../../lib/trains/train-feed'
+import { SNOW_SOURCE_ID } from '../../lib/ski/measured-snow'
 
 const InteriorLight = lazy(() => import('./InteriorLight'))
 const MovingTrains = lazy(() => import('./MovingTrains'))
@@ -33,7 +34,9 @@ export function MapOverlays({ viewerApiRef }: { viewerApiRef: React.RefObject<Vi
   // What is selected has its card: naming it again beside the pointer covers what is being looked at.
   const pressed = useMapObjectStore((s) => (s.selection ?? s.hidden)?.info.name)
 
-  const ski = useGeoStore((s) => !!s.sceneReport?.ski)
+  // Snow depths measured whiten the first relief, before the map has said that people ski here.
+  const snowSource = useTwinDeviceStore((s) => s.sources.some((x) => x.id === SNOW_SOURCE_ID && x.enabled))
+  const ski = useGeoStore((s) => !!s.sceneReport?.ski) || snowSource
   const trains = useTwinDeviceStore((s) => trainModeOf(s.sources) !== 'off')
 
   const tunnelDay = useTwinDeviceStore((s) => s.sources.some((x) => x.enabled && x.url === 'sim:tunnel-day'))

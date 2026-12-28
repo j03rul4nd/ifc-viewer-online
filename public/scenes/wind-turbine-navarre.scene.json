@@ -1,0 +1,403 @@
+{
+  "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+  "format": "ifc-viewer-scene",
+  "v": 1,
+  "meta": {
+    "title": "A modern wind turbine beside the old ones, Sierra del Perdón, Navarre (demo)",
+    "description": "A demo IFC 4.3 model of a wind turbine of the size sold today (hub 118 m, rotor 163 m, 6.8 MW) on a ridge with 40 mapped turbines of the 500 and 600 kW class: footing, anchor bolts, tower with its inside, nacelle with its machines, rotor, crane pad and track. The turbine is invented; the ridge, the road and the old turbines are mapped.",
+    "license": "CC BY 4.0 (this scene document and its models). Old turbines, road, stream and names: © OpenStreetMap contributors (ODbL). Relief: Instituto Geográfico Nacional, CC BY 4.0.",
+    "tags": [
+      "wind turbine",
+      "wind power",
+      "energy",
+      "navarre",
+      "infrastructure",
+      "IFC 4.3",
+      "demo"
+    ],
+    "place": {
+      "name": "Sierra del Perdón, Navarre",
+      "lat": 42.73833,
+      "lon": -1.75564
+    },
+    "createdAt": "2026-12-28T00:00:00Z",
+    "notes": [
+      "The new turbine is invented. It is not a project, nobody plans it here, it copies no maker, and it is not for building.",
+      "Hub, rotor and rated power are of the size of turbines sold today. Footing, tower, machine room, pad and track are assumptions: no wind, load, soil, distance or grid was checked.",
+      "The old turbines are drawn by the map. OpenStreetMap gives their power and not their size, so the map estimates it: hub 35 m and rotor 43 m for 500 kW. Only those near the model are drawn.",
+      "All turbines stand still and look to 240 degrees because the map has no wind data here."
+    ]
+  },
+  "models": [
+    {
+      "url": "/models/wind-turbine/wind-turbine-navarre.ifc",
+      "name": "wind-turbine-navarre.ifc"
+    },
+    {
+      "url": "/models/wind-turbine/wind-turbine-person.ifc",
+      "name": "wind-turbine-person.ifc"
+    }
+  ],
+  "view": {
+    "map": "terrain,buildings",
+    "finish": "file",
+    "solar": "2026-02-10T17:15",
+    "camera": {
+      "position": [
+        -190,
+        62,
+        250
+      ],
+      "target": [
+        16,
+        52,
+        -24
+      ]
+    }
+  },
+  "twin": {
+    "sources": [
+      {
+        "id": "states",
+        "name": "Fixed rules of this scene, not a live reading",
+        "url": "sim:home",
+        "intervalS": 3600,
+        "enabled": true,
+        "mapping": {
+          "listPath": "devices",
+          "idField": "id",
+          "timeField": ""
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "id": "today",
+        "name": "Not there today",
+        "names": {
+          "es": "Hoy no está",
+          "ca": "Avui no hi és",
+          "fr": "Absente aujourd’hui",
+          "de": "Heute nicht da",
+          "it": "Oggi non c’è",
+          "pt": "Hoje não está lá",
+          "ja": "今はここにない",
+          "zh": "今天并不存在",
+          "th": "วันนี้ยังไม่มีอยู่"
+        },
+        "sourceId": "states",
+        "deviceId": "meter",
+        "targets": [],
+        "query": {
+          "classes": [
+            "Ifc*"
+          ],
+          "storey": "",
+          "nameContains": ""
+        },
+        "staleColor": null,
+        "staleAfterS": 0,
+        "rules": [
+          {
+            "id": "today-r",
+            "name": "Not there today",
+            "names": {
+              "es": "Hoy no está",
+              "ca": "Avui no hi és",
+              "fr": "Absente aujourd’hui",
+              "de": "Heute nicht da",
+              "it": "Oggi non c’è",
+              "pt": "Hoje não está lá",
+              "ja": "今はここにない",
+              "zh": "今天并不存在",
+              "th": "วันนี้ยังไม่มีอยู่"
+            },
+            "match": "all",
+            "filters": [],
+            "effect": {
+              "color": null,
+              "opacity": 1.0,
+              "hide": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "story": {
+    "steps": [
+      {
+        "title": {
+          "en": "The ridge today",
+          "es": "La sierra hoy",
+          "ca": "La serra avui",
+          "fr": "La crête aujourd’hui",
+          "de": "Der Höhenzug heute",
+          "it": "Il crinale oggi",
+          "pt": "A serra hoje",
+          "ja": "今の尾根",
+          "zh": "今天的山脊",
+          "th": "สันเขาในวันนี้"
+        },
+        "text": {
+          "en": "The Sierra del Perdón, in Navarre. OpenStreetMap has 40 wind turbines on this ridge, of 500 and 600 kW. The map draws the ones near here at an estimated size: hub at 35 m, rotor of 43 m.",
+          "es": "La sierra del Perdón, en Navarra. OpenStreetMap tiene 40 aerogeneradores en esta sierra, de 500 y 600 kW. El mapa dibuja los más cercanos con un tamaño estimado: buje a 35 m y rotor de 43 m.",
+          "ca": "La serra del Perdó, a Navarra. OpenStreetMap té 40 aerogeneradors en aquesta serra, de 500 i 600 kW. El mapa dibuixa els més propers amb una mida estimada: boixa a 35 m i rotor de 43 m.",
+          "fr": "La Sierra del Perdón, en Navarre. OpenStreetMap compte 40 éoliennes sur cette crête, de 500 et 600 kW. La carte dessine les plus proches à une taille estimée : moyeu à 35 m, rotor de 43 m.",
+          "de": "Die Sierra del Perdón in Navarra. OpenStreetMap führt auf diesem Höhenzug 40 Windräder mit 500 und 600 kW. Die Karte zeichnet die nächsten in geschätzter Größe: Nabe auf 35 m, Rotor 43 m.",
+          "it": "La Sierra del Perdón, in Navarra. OpenStreetMap ha 40 turbine eoliche su questo crinale, da 500 e 600 kW. La mappa disegna le più vicine con una dimensione stimata: mozzo a 35 m, rotore di 43 m.",
+          "pt": "A Sierra del Perdón, em Navarra. O OpenStreetMap tem 40 aerogeradores nesta serra, de 500 e 600 kW. O mapa desenha os mais próximos com um tamanho estimado: cubo a 35 m e rotor de 43 m.",
+          "ja": "スペイン・ナバラ州のペルドン山地。OpenStreetMapには、この尾根に500 kWと600 kWの風車が40基登録されています。地図は近くの風車を推定の大きさで描きます。ハブ高さ35 m、ローター直径43 mです。",
+          "zh": "西班牙纳瓦拉的佩尔东山。OpenStreetMap 在这条山脊上标有 40 台风力发电机，功率为 500 和 600 千瓦。地图按估算尺寸绘制附近的几台：轮毂高 35 米，叶轮直径 43 米。",
+          "th": "เทือกเขาเปร์ดอนในแคว้นนาวาร์รา ประเทศสเปน OpenStreetMap มีกังหันลม 40 ต้นบนสันเขานี้ ขนาด 500 และ 600 กิโลวัตต์ แผนที่วาดต้นที่อยู่ใกล้ด้วยขนาดโดยประมาณ คือดุมสูง 35 เมตร โรเตอร์กว้าง 43 เมตร"
+        },
+        "camera": {
+          "position": [
+            -190,
+            62,
+            250
+          ],
+          "target": [
+            16,
+            52,
+            -24
+          ]
+        },
+        "show": [
+          "today"
+        ]
+      },
+      {
+        "title": {
+          "en": "One of today’s size",
+          "es": "Uno del tamaño de hoy",
+          "ca": "Un de la mida d’avui",
+          "fr": "Une éolienne d’aujourd’hui",
+          "de": "Eines in heutiger Größe",
+          "it": "Una delle dimensioni di oggi",
+          "pt": "Um do tamanho de hoje",
+          "ja": "現在の大きさの風車",
+          "zh": "一台当今尺寸的风机",
+          "th": "กังหันขนาดปัจจุบันหนึ่งต้น"
+        },
+        "text": {
+          "en": "Same view, with one turbine of the size sold today: hub at 118 m, rotor of 163 m, blade tip at 199.5 m, 6.8 MW. It is invented. Nobody plans it here. The blades stand still, because this scene has no wind data.",
+          "es": "La misma vista, con un aerogenerador del tamaño que se vende hoy: buje a 118 m, rotor de 163 m, punta de pala a 199,5 m, 6,8 MW. Es inventado. Nadie lo planea aquí. Las palas están quietas porque esta escena no tiene datos de viento.",
+          "ca": "La mateixa vista, amb un aerogenerador de la mida que es ven avui: boixa a 118 m, rotor de 163 m, punta de pala a 199,5 m, 6,8 MW. És inventat. Ningú no el planeja aquí. Les pales estan quietes perquè aquesta escena no té dades de vent.",
+          "fr": "La même vue, avec une éolienne de la taille vendue aujourd’hui : moyeu à 118 m, rotor de 163 m, bout de pale à 199,5 m, 6,8 MW. Elle est inventée. Personne ne la prévoit ici. Les pales sont immobiles, car cette scène n’a pas de données de vent.",
+          "de": "Derselbe Blick mit einem Windrad in der Größe, die heute verkauft wird: Nabe auf 118 m, Rotor 163 m, Blattspitze auf 199,5 m, 6,8 MW. Es ist erfunden. Niemand plant es hier. Die Blätter stehen still, denn diese Szene hat keine Winddaten.",
+          "it": "La stessa vista, con una turbina delle dimensioni vendute oggi: mozzo a 118 m, rotore di 163 m, punta della pala a 199,5 m, 6,8 MW. È inventata. Nessuno la progetta qui. Le pale sono ferme perché questa scena non ha dati sul vento.",
+          "pt": "A mesma vista, com um aerogerador do tamanho que se vende hoje: cubo a 118 m, rotor de 163 m, ponta da pá a 199,5 m, 6,8 MW. É inventado. Ninguém o planeja aqui. As pás estão paradas porque esta cena não tem dados de vento.",
+          "ja": "同じ視点に、現在販売されている大きさの風車を1基置きました。ハブ高さ118 m、ローター直径163 m、翼の先端199.5 m、6.8 MWです。架空のもので、ここに計画はありません。この場面には風のデータがないため、翼は止まっています。",
+          "zh": "同一视角，加上一台当今在售尺寸的风机：轮毂高 118 米，叶轮直径 163 米，叶尖高 199.5 米，6.8 兆瓦。它是虚构的，这里没有任何建设计划。叶片静止不动，因为这个场景没有风的数据。",
+          "th": "มุมมองเดิม แต่มีกังหันขนาดที่ขายกันในปัจจุบันเพิ่มหนึ่งต้น ดุมสูง 118 เมตร โรเตอร์กว้าง 163 เมตร ปลายใบสูง 199.5 เมตร กำลัง 6.8 เมกะวัตต์ เป็นกังหันสมมติ ไม่มีใครวางแผนจะสร้างที่นี่ ใบพัดหยุดนิ่งเพราะฉากนี้ไม่มีข้อมูลลม"
+        },
+        "camera": {
+          "position": [
+            -190,
+            62,
+            250
+          ],
+          "target": [
+            16,
+            52,
+            -24
+          ]
+        },
+        "show": []
+      },
+      {
+        "title": {
+          "en": "The machine room at the top",
+          "es": "La sala de máquinas, arriba",
+          "ca": "La sala de màquines, a dalt",
+          "fr": "La salle des machines, tout en haut",
+          "de": "Der Maschinenraum ganz oben",
+          "it": "La sala macchine, in alto",
+          "pt": "A sala de máquinas, no alto",
+          "ja": "頂上の機械室",
+          "zh": "塔顶的机舱",
+          "th": "ห้องเครื่องบนยอดเสา"
+        },
+        "text": {
+          "en": "One side of the nacelle is cut away. The rotor turns the main shaft, the gearbox raises the speed and the generator makes the electricity. The transformer brings it to 30 kV. On the roof: the cooler, a wind vane, an anemometer and two red lights for aircraft. Sizes and layout are assumed.",
+          "es": "La góndola está cortada por un lado. El rotor mueve el eje principal, la multiplicadora sube la velocidad y el generador produce la electricidad. El transformador la lleva a 30 kV. En el techo: el radiador, una veleta, un anemómetro y dos luces rojas para los aviones. Medidas y disposición son supuestas.",
+          "ca": "La gòndola està tallada per un costat. El rotor mou l’eix principal, la multiplicadora puja la velocitat i el generador produeix l’electricitat. El transformador la porta a 30 kV. Al sostre: el radiador, un penell, un anemòmetre i dos llums vermells per als avions. Mides i disposició són suposades.",
+          "fr": "Un côté de la nacelle est coupé. Le rotor entraîne l’arbre principal, le multiplicateur augmente la vitesse et la génératrice produit l’électricité. Le transformateur la porte à 30 kV. Sur le toit : le radiateur, une girouette, un anémomètre et deux feux rouges pour les avions. Dimensions et disposition sont supposées.",
+          "de": "Eine Seite der Gondel ist weggeschnitten. Der Rotor dreht die Hauptwelle, das Getriebe erhöht die Drehzahl, der Generator erzeugt den Strom. Der Transformator bringt ihn auf 30 kV. Auf dem Dach: der Kühler, eine Windfahne, ein Anemometer und zwei rote Lichter für Flugzeuge. Maße und Anordnung sind angenommen.",
+          "it": "Un lato della navicella è tagliato. Il rotore muove l’albero principale, il moltiplicatore aumenta la velocità e il generatore produce l’elettricità. Il trasformatore la porta a 30 kV. Sul tetto: il radiatore, una banderuola, un anemometro e due luci rosse per gli aerei. Misure e disposizione sono ipotizzate.",
+          "pt": "Um lado da nacele está cortado. O rotor move o eixo principal, a multiplicadora aumenta a velocidade e o gerador produz a eletricidade. O transformador a leva a 30 kV. No teto: o radiador, um cata-vento, um anemômetro e duas luzes vermelhas para os aviões. Medidas e disposição são supostas.",
+          "ja": "ナセルの片側を切り開いています。ローターが主軸を回し、増速機が回転を上げ、発電機が電気をつくります。変圧器が30 kVに上げます。屋根には冷却器、風向計、風速計、航空機向けの赤い灯火が2つあります。寸法と配置は仮定です。",
+          "zh": "机舱的一侧被剖开。叶轮带动主轴，齿轮箱提高转速，发电机发电，变压器把电压升到 30 千伏。舱顶有散热器、风向标、风速计和两盏给飞机看的红灯。尺寸和布置均为假设。",
+          "th": "ห้องเครื่องถูกตัดออกด้านหนึ่ง โรเตอร์หมุนเพลาหลัก ชุดเกียร์เพิ่มความเร็วรอบ แล้วเครื่องกำเนิดไฟฟ้าผลิตไฟฟ้า หม้อแปลงเพิ่มแรงดันเป็น 30 กิโลโวลต์ บนหลังคามีหม้อระบายความร้อน ศรลม เครื่องวัดความเร็วลม และไฟแดงเตือนเครื่องบินสองดวง ขนาดและการจัดวางเป็นค่าสมมติ"
+        },
+        "camera": {
+          "position": [
+            7.4,
+            121.6,
+            14.6
+          ],
+          "target": [
+            2.2,
+            116.4,
+            -1.2
+          ]
+        },
+        "show": [],
+        "section": {
+          "point": [
+            0.69,
+            118.0,
+            1.1951
+          ],
+          "normal": [
+            -0.5,
+            0.0,
+            -0.866
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "Inside the tower",
+          "es": "Dentro de la torre",
+          "ca": "Dins de la torre",
+          "fr": "Dans la tour",
+          "de": "Im Turm",
+          "it": "Dentro la torre",
+          "pt": "Dentro da torre",
+          "ja": "塔の中",
+          "zh": "塔筒内部",
+          "th": "ภายในเสา"
+        },
+        "text": {
+          "en": "The tower is a steel tube 4.3 m wide at the foot, cut open here. At the entry stand the switchgear and the control cabinet. A ladder and a small lift go up 113 m, past platforms at each bolted joint. The cables come down on the other side.",
+          "es": "La torre es un tubo de acero de 4,3 m de ancho al pie, aquí abierto. En la entrada están las celdas eléctricas y el armario de control. Una escalera y un pequeño ascensor suben 113 m y pasan por una plataforma en cada junta atornillada. Los cables bajan por el otro lado.",
+          "ca": "La torre és un tub d’acer de 4,3 m d’ample al peu, aquí obert. A l’entrada hi ha les cel·les elèctriques i l’armari de control. Una escala i un petit ascensor pugen 113 m i passen per una plataforma a cada junta cargolada. Els cables baixen per l’altre costat.",
+          "fr": "La tour est un tube d’acier de 4,3 m de large au pied, ouvert ici. À l’entrée se trouvent les cellules électriques et l’armoire de commande. Une échelle et un petit ascenseur montent 113 m, avec une plateforme à chaque joint boulonné. Les câbles descendent de l’autre côté.",
+          "de": "Der Turm ist ein Stahlrohr, am Fuß 4,3 m breit, hier aufgeschnitten. Am Eingang stehen die Schaltanlage und der Steuerschrank. Eine Leiter und ein kleiner Aufzug führen 113 m hinauf, vorbei an einer Plattform je Schraubstoß. Die Kabel kommen auf der anderen Seite herunter.",
+          "it": "La torre è un tubo d’acciaio largo 4,3 m alla base, qui aperto. All’ingresso ci sono i quadri elettrici e l’armadio di controllo. Una scala e un piccolo ascensore salgono 113 m, con una piattaforma a ogni giunto bullonato. I cavi scendono dall’altro lato.",
+          "pt": "A torre é um tubo de aço de 4,3 m de largura no pé, aqui aberto. Na entrada estão os painéis elétricos e o armário de controle. Uma escada e um pequeno elevador sobem 113 m e passam por uma plataforma em cada junta parafusada. Os cabos descem do outro lado.",
+          "ja": "塔は根元の幅が4.3 mの鋼管で、ここでは切り開いています。入口には開閉装置と制御盤があります。はしごと小さなリフトが113 m上まで続き、ボルト継手ごとに足場があります。ケーブルは反対側を下りてきます。",
+          "zh": "塔筒是一根钢管，底部宽 4.3 米，这里被剖开。入口处有开关柜和控制柜。爬梯和小型升降机向上 113 米，每个螺栓连接处都有平台。电缆从另一侧下来。",
+          "th": "เสาเป็นท่อเหล็กกว้าง 4.3 เมตรที่โคน ในภาพนี้ถูกผ่าออก ที่ทางเข้ามีตู้สวิตช์เกียร์และตู้ควบคุม บันไดลิงและลิฟต์เล็กขึ้นไป 113 เมตร ผ่านชานพักทุกรอยต่อที่ขันสลักเกลียว สายไฟลงมาอีกด้านหนึ่ง"
+        },
+        "camera": {
+          "position": [
+            9.6,
+            4.4,
+            3.6
+          ],
+          "target": [
+            0,
+            1.9,
+            0
+          ]
+        },
+        "show": [],
+        "section": {
+          "point": [
+            0.5826,
+            0.0,
+            0.2121
+          ],
+          "normal": [
+            -0.9397,
+            0.0,
+            -0.342
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "What stays under the grass",
+          "es": "Lo que queda bajo la hierba",
+          "ca": "El que queda sota l’herba",
+          "fr": "Ce qui reste sous l’herbe",
+          "de": "Was unter dem Gras bleibt",
+          "it": "Ciò che resta sotto l’erba",
+          "pt": "O que fica sob a grama",
+          "ja": "草の下に残るもの",
+          "zh": "草地下面的部分",
+          "th": "สิ่งที่อยู่ใต้ผืนหญ้า"
+        },
+        "text": {
+          "en": "The ground is cut too. A round footing of concrete, 24 m wide and 3.45 m high, holds the tower with 128 anchor bolts: 582 m³ in this model. Only some of the steel bars are drawn. The size is an assumption, not a calculation: a real footing depends on the soil.",
+          "es": "También se corta el terreno. Una zapata redonda de hormigón, de 24 m de ancho y 3,45 m de alto, sujeta la torre con 128 pernos de anclaje: 582 m³ en este modelo. Solo se dibujan algunas barras de acero. La medida es supuesta, no calculada: una zapata real depende del suelo.",
+          "ca": "També es talla el terreny. Una sabata rodona de formigó, de 24 m d’ample i 3,45 m d’alt, subjecta la torre amb 128 perns d’ancoratge: 582 m³ en aquest model. Només es dibuixen algunes barres d’acer. La mida és suposada, no calculada: una sabata real depèn del sòl.",
+          "fr": "Le terrain est coupé lui aussi. Une semelle ronde en béton, de 24 m de large et 3,45 m de haut, tient la tour avec 128 boulons d’ancrage : 582 m³ dans ce modèle. Seules quelques barres d’acier sont dessinées. La taille est supposée, pas calculée : une vraie semelle dépend du sol.",
+          "de": "Auch der Boden ist aufgeschnitten. Ein rundes Fundament aus Beton, 24 m breit und 3,45 m hoch, hält den Turm mit 128 Ankerbolzen: 582 m³ in diesem Modell. Nur ein Teil der Stahlstäbe ist gezeichnet. Die Größe ist angenommen, nicht berechnet: Ein echtes Fundament hängt vom Boden ab.",
+          "it": "Anche il terreno è tagliato. Un plinto rotondo di calcestruzzo, largo 24 m e alto 3,45 m, tiene la torre con 128 tirafondi: 582 m³ in questo modello. Sono disegnate solo alcune barre d’acciaio. La misura è ipotizzata, non calcolata: un plinto reale dipende dal suolo.",
+          "pt": "O terreno também está cortado. Uma sapata redonda de concreto, de 24 m de largura e 3,45 m de altura, segura a torre com 128 chumbadores: 582 m³ neste modelo. Só algumas barras de aço estão desenhadas. A medida é suposta, não calculada: uma sapata real depende do solo.",
+          "ja": "地面も切り開いています。幅24 m、高さ3.45 mの円形のコンクリート基礎が、128本のアンカーボルトで塔を支えます。このモデルでは582 m³です。鉄筋は一部だけ描いています。大きさは仮定で、計算したものではありません。実際の基礎は地盤で決まります。",
+          "zh": "地面也被剖开。一个宽 24 米、高 3.45 米的圆形混凝土基础，用 128 根锚栓固定塔筒，在本模型中为 582 立方米。钢筋只画出一部分。尺寸是假设，并非计算结果：真实的基础取决于地基土。",
+          "th": "พื้นดินก็ถูกผ่าด้วย ฐานรากคอนกรีตทรงกลมกว้าง 24 เมตร สูง 3.45 เมตร ยึดเสาด้วยสลักสมอ 128 ตัว ในแบบจำลองนี้มีปริมาตร 582 ลูกบาศก์เมตร เหล็กเสริมวาดไว้เพียงบางเส้น ขนาดเป็นค่าสมมติ ไม่ได้มาจากการคำนวณ ฐานรากจริงขึ้นอยู่กับสภาพดิน"
+        },
+        "camera": {
+          "position": [
+            21,
+            3.0,
+            9
+          ],
+          "target": [
+            0,
+            -3.2,
+            0
+          ]
+        },
+        "show": [],
+        "section": {
+          "point": [
+            0.5826,
+            0.0,
+            0.2121
+          ],
+          "normal": [
+            -0.9397,
+            0.0,
+            -0.342
+          ]
+        }
+      },
+      {
+        "title": {
+          "en": "From 1 km",
+          "es": "Desde 1 km",
+          "ca": "Des d’1 km",
+          "fr": "À 1 km",
+          "de": "Aus 1 km",
+          "it": "Da 1 km",
+          "pt": "De 1 km",
+          "ja": "1 kmから",
+          "zh": "一公里外",
+          "th": "จากระยะ 1 กิโลเมตร"
+        },
+        "text": {
+          "en": "From here the new turbine is about 11 degrees high and an old one about 3. From 5 km the new one would still be 2.3 degrees, more than four times the width of the full moon. The map draws only the old turbines within about 700 m of the model, not all 40.",
+          "es": "Desde aquí el nuevo mide unos 11 grados de alto y uno antiguo unos 3. A 5 km el nuevo mediría aún 2,3 grados, más de cuatro veces el ancho de la luna llena. El mapa solo dibuja los antiguos que están a menos de unos 700 m del modelo, no los 40.",
+          "ca": "Des d’aquí el nou fa uns 11 graus d’alt i un d’antic uns 3. A 5 km el nou encara faria 2,3 graus, més de quatre vegades l’amplada de la lluna plena. El mapa només dibuixa els antics que són a menys d’uns 700 m del model, no els 40.",
+          "fr": "D’ici, la nouvelle éolienne mesure environ 11 degrés de haut et une ancienne environ 3. À 5 km, la nouvelle mesurerait encore 2,3 degrés, plus de quatre fois la largeur de la pleine lune. La carte ne dessine que les anciennes situées à moins de 700 m environ du modèle, pas les 40.",
+          "de": "Von hier ist das neue Windrad etwa 11 Grad hoch, ein altes etwa 3. Aus 5 km wären es beim neuen noch 2,3 Grad, mehr als viermal so viel, wie der Vollmond breit ist. Die Karte zeichnet nur die alten im Umkreis von rund 700 m um das Modell, nicht alle 40.",
+          "it": "Da qui la nuova turbina è alta circa 11 gradi e una vecchia circa 3. Da 5 km la nuova misurerebbe ancora 2,3 gradi, più di quattro volte la larghezza della luna piena. La mappa disegna solo le vecchie entro circa 700 m dal modello, non tutte e 40.",
+          "pt": "Daqui o novo tem uns 11 graus de altura e um antigo uns 3. A 5 km o novo ainda teria 2,3 graus, mais de quatro vezes a largura da lua cheia. O mapa só desenha os antigos a menos de uns 700 m do modelo, não os 40.",
+          "ja": "ここから見ると、新しい風車の高さは約11度、古い風車は約3度です。5 km離れても新しい風車は2.3度あり、満月の幅の4倍を超えます。地図が描くのはモデルから約700 m以内の古い風車だけで、40基すべてではありません。",
+          "zh": "从这里看，新风机约高 11 度，旧风机约 3 度。到了 5 公里外，新风机仍有 2.3 度，超过满月宽度的四倍。地图只画出模型周围约 700 米内的旧风机，并非全部 40 台。",
+          "th": "จากตรงนี้กังหันใหม่สูงราว 11 องศา ต้นเก่าสูงราว 3 องศา ถ้าอยู่ห่าง 5 กิโลเมตร ต้นใหม่ก็ยังสูง 2.3 องศา มากกว่าสี่เท่าของความกว้างพระจันทร์เต็มดวง แผนที่วาดเฉพาะกังหันเก่าที่อยู่ในระยะราว 700 เมตรจากแบบจำลอง ไม่ใช่ทั้ง 40 ต้น"
+        },
+        "camera": {
+          "position": [
+            -420,
+            -126,
+            907
+          ],
+          "target": [
+            0,
+            75,
+            0
+          ]
+        },
+        "show": []
+      }
+    ]
+  }
+}
