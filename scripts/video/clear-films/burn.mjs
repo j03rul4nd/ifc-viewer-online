@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { ADDRESS, END, FREE, PLACE, WORDS } from './words.mjs'
+import { ADDRESS, END, END_ON_TOP, FREE, PLACE, WORDS } from './words.mjs'
 
 const [film, input, output, lang, shape = 'wide', sound = '-', crf = '23'] = process.argv.slice(2)
 if (!WORDS[film] || !FREE[lang]) throw new Error('burn.mjs <film> <in.mp4> <out.mp4> <lang> [wide|tall] [sound.wav] [crf]')
@@ -26,6 +26,7 @@ body{font-family:G,'Noto Sans CJK SC','Noto Sans CJK JP','Noto Sans Thai',sans-s
 p{position:absolute;left:0;right:0;bottom:${(shape === 'tall' ? 96 : 72) * u}px;text-align:center;font-weight:600;font-size:${(shape === 'tall' ? 64 : 68) * u}px;line-height:${lang === 'th' ? 1.42 : 1.16};letter-spacing:${/zh|ja|th/.test(lang) ? 0 : '-.02em'};text-wrap:balance;padding:0 6%;text-shadow:0 1px ${18 * u}px rgba(14,12,24,.45)}
 i{position:absolute;right:${22 * u}px;bottom:${16 * u}px;font:500 ${17 * u}px G;font-style:normal;color:rgba(255,253,248,.82);text-shadow:0 0 ${6 * u}px rgba(14,12,24,.7)}
 .end p{bottom:auto;top:50%;transform:translateY(-50%);font-size:${(shape === 'tall' ? 76 : 88) * u}px}.end .shade{inset:0;height:auto;background:rgba(14,12,24,.62)}
+.end.top p{top:${shape === 'tall' ? 8 : 7}%;transform:none;font-size:${(shape === 'tall' ? 84 : 84) * u}px}.end.top .shade{inset:0 0 auto 0;height:${shape === 'tall' ? 46 : 58}%;background:linear-gradient(to bottom,rgba(14,12,24,.86),rgba(14,12,24,.7) 45%,rgba(14,12,24,0))}
 .end small{display:block;font-weight:500;font-size:.42em;letter-spacing:0;margin-top:.7em;opacity:.92;line-height:1.5}`
 const picture = (name, body, cls = '', shade = true) => {
   const html = join(dir, `${name}.html`), png = join(dir, `${name}.png`)
@@ -34,7 +35,7 @@ const picture = (name, body, cls = '', shade = true) => {
   return png
 }
 const lines = WORDS[film].map(([a, b, t], i) => ({ a, b, png: picture(`w${i}`, `<p>${t[lang].split('|').map(esc).join('<br>')}</p>`) }))
-if (END[film] !== undefined) lines.push({ a: END[film], b: Infinity, png: picture('end', `<p>IFC Viewer Online<small>${ADDRESS}<br>${esc((film.startsWith('ws-') ? PLACE : FREE)[lang])}</small></p>`, 'end') })
+if (END[film] !== undefined) lines.push({ a: END[film], b: Infinity, png: picture('end', `<p>IFC Viewer Online<small>${ADDRESS}<br>${esc((film.startsWith('ws-') ? PLACE : FREE)[lang])}</small></p>`, END_ON_TOP.includes(film) ? 'end top' : 'end') })
 // The city around comes from OpenStreetMap: its credit is on the whole film.
 lines.push({ a: 0, b: 1e4, png: picture('credit', '<i>© OpenStreetMap contributors</i>', '', false) })
 // Each picture only exists while it is read: five of them laid on every frame made it ten times slower.
