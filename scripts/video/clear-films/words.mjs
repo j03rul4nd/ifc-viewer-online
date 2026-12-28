@@ -19,21 +19,21 @@ export const WORDS = {
     [11.9, 15.2, { en: 'And nobody sees this|until it is built.', es: 'Y esto no lo ve nadie|hasta que está construido.', de: 'Und das sieht niemand,|bis es gebaut ist.', fr: 'Et personne ne voit ça|avant que ce soit construit.', pt: 'E ninguém vê isto|até estar construído.', it: 'E questo non lo vede nessuno|finché non è costruito.', ca: 'I això no ho veu ningú|fins que està construït.', zh: '这样的问题，|往往建好了才有人发现。', ja: 'これに気づくのは、|建ってからです。', th: 'แล้วไม่มีใครเห็นแบบนี้|จนกว่าจะสร้างเสร็จ' }],
     [29.3, 31.6, { en: 'Seen while it is still a drawing.', es: 'Visto cuando aún es un dibujo.', de: 'Gesehen, solange es noch ein Plan ist.', fr: 'Vu quand ce n’est encore qu’un dessin.', pt: 'Visto enquanto ainda é um desenho.', it: 'Visto quando è ancora un disegno.', ca: 'Vist quan encara és un dibuix.', zh: '还在图纸上，就看到了。', ja: 'まだ図面のうちに、見つかる。', th: 'เห็นตั้งแต่ยังเป็นแค่แบบ' }],
   ],
-  // Seconds of the sketch: put them right with the final cut.
+  // Seconds of its board.
   'ws-behind': [
-    [0.5, 3.0, { en: 'What was behind this wall?', es: '¿Qué había detrás de esta pared?', de: 'Was war hinter dieser Wand?', fr: 'Qu’y avait-il derrière ce mur ?', pt: 'O que havia atrás desta parede?', it: 'Cosa c’era dietro questa parete?', ca: 'Què hi havia darrere d’aquesta paret?', zh: '这面墙后面原来有什么？', ja: 'この壁の裏には何があった？', th: 'หลังผนังนี้มีอะไรอยู่' }],
-    [10.4, 12.4, { en: 'The photo stays|on its wall.', es: 'La foto se queda|en su pared.', de: 'Das Foto bleibt|an seiner Wand.', fr: 'La photo reste|sur son mur.', pt: 'A fotografia fica|na sua parede.', it: 'La foto resta|sulla sua parete.', ca: 'La foto es queda|a la seva paret.', zh: '照片，|一直留在这面墙上。', ja: '写真は、|その壁に残っています。', th: 'รูปอยู่คู่กับ|ผนังของมันเสมอ' }],
+    [0.3, 3, { en: 'What was behind this wall?', es: '¿Qué había detrás de esta pared?', de: 'Was war hinter dieser Wand?', fr: 'Qu’y avait-il derrière ce mur ?', pt: 'O que havia atrás desta parede?', it: 'Cosa c’era dietro questa parete?', ca: 'Què hi havia darrere d’aquesta paret?', zh: '这面墙后面原来有什么？', ja: 'この壁の裏には何があった？', th: 'หลังผนังนี้มีอะไรอยู่' }],
+    [7.2, 9.8, { en: 'The photo stays|on its wall.', es: 'La foto se queda|en su pared.', de: 'Das Foto bleibt|an seiner Wand.', fr: 'La photo reste|sur son mur.', pt: 'A fotografia fica|na sua parede.', it: 'La foto resta|sulla sua parete.', ca: 'La foto es queda|a la seva paret.', zh: '照片，|一直留在这面墙上。', ja: '写真は、|その壁に残っています。', th: 'รูปอยู่คู่กับ|ผนังของมันเสมอ' }],
   ],
-  // Seconds of the sketch: put them right with the final cut.
+  // Seconds of its board.
   'ws-changed': [
-    [0.5, 3.0, { en: 'What have they changed?', es: '¿Qué han cambiado?', de: 'Was wurde geändert?', fr: 'Qu’ont-ils changé ?', pt: 'O que mudaram?', it: 'Che cosa hanno cambiato?', ca: 'Què han canviat?', zh: '他们改了什么？', ja: 'どこが変わった？', th: 'เขาเปลี่ยนอะไรไปบ้าง' }],
-    [10.4, 12.4, { en: 'See only|what changed.', es: 'Ve solo|lo que ha cambiado.', de: 'Sehen Sie nur,|was sich geändert hat.', fr: 'Ne voyez que|ce qui a changé.', pt: 'Veja só|o que mudou.', it: 'Vedi solo|ciò che è cambiato.', ca: 'Veu només|el que ha canviat.', zh: '只看|改动的地方。', ja: '変わったところだけが、|見えます。', th: 'เห็นเฉพาะ|ส่วนที่เปลี่ยน' }],
+    [0.3, 2.9, { en: 'What have they changed?', es: '¿Qué han cambiado?', de: 'Was wurde geändert?', fr: 'Qu’ont-ils changé ?', pt: 'O que mudaram?', it: 'Che cosa hanno cambiato?', ca: 'Què han canviat?', zh: '他们改了什么？', ja: 'どこが変わった？', th: 'เขาเปลี่ยนอะไรไปบ้าง' }],
+    [7, 9.4, { en: 'See only|what changed.', es: 'Ve solo|lo que ha cambiado.', de: 'Sehen Sie nur,|was sich geändert hat.', fr: 'Ne voyez que|ce qui a changé.', pt: 'Veja só|o que mudou.', it: 'Vedi solo|ciò che è cambiato.', ca: 'Veu només|el que ha canviat.', zh: '只看|改动的地方。', ja: '変わったところだけが、|見えます。', th: 'เห็นเฉพาะ|ส่วนที่เปลี่ยน' }],
   ],
-  // Seconds of the sketch: put them right with the final cut.
+  // Seconds of its board.
   'ws-client': [
-    [0.5, 3.0, { en: 'How is my building going?', es: '¿Cómo va mi edificio?', de: 'Wie steht es um mein Gebäude?', fr: 'Où en est mon bâtiment ?', pt: 'Como vai o meu edifício?', it: 'Come va il mio edificio?', ca: 'Com va el meu edifici?', zh: '我的楼进展如何？', ja: '私の建物、どうなっていますか？', th: 'อาคารของฉันไปถึงไหนแล้ว' }],
-    [10.4, 12.4, { en: 'A link.|No account, no program.', es: 'Un enlace.|Sin cuenta y sin programas.', de: 'Ein Link.|Ohne Konto, ohne Programm.', fr: 'Un lien.|Sans compte ni logiciel.', pt: 'Uma ligação.|Sem conta e sem programas.', it: 'Un link.|Senza account e senza programmi.', ca: 'Un enllaç.|Sense compte i sense programes.', zh: '一个链接。|无需账户，无需软件。', ja: 'リンクひとつ。|登録もソフトも不要です。', th: 'แค่ลิงก์เดียว|ไม่ต้องมีบัญชี ไม่ต้องลงโปรแกรม' }],
+    [0.3, 2.6, { en: 'How is my building going?', es: '¿Cómo va mi edificio?', de: 'Wie steht es um mein Gebäude?', fr: 'Où en est mon bâtiment ?', pt: 'Como vai o meu edifício?', it: 'Come va il mio edificio?', ca: 'Com va el meu edifici?', zh: '我的楼进展如何？', ja: '私の建物、どうなっていますか？', th: 'อาคารของฉันไปถึงไหนแล้ว' }],
+    [10.9, 13, { en: 'One page.|No account, no program.', es: 'Una página.|Sin cuenta y sin programas.', de: 'Eine Seite.|Ohne Konto, ohne Programm.', fr: 'Une page.|Sans compte ni logiciel.', pt: 'Uma página.|Sem conta e sem programas.', it: 'Una pagina.|Senza account e senza programmi.', ca: 'Una pàgina.|Sense compte i sense programes.', zh: '一个页面。|无需账户，无需软件。', ja: '1ページだけ。|登録もソフトも不要です。', th: 'แค่หน้าเดียว|ไม่ต้องมีบัญชี ไม่ต้องลงโปรแกรม' }],
   ],
 }
 /** The second where the name and the address come in. */
-export const END = { door: 35.6, 'ws-behind': 12.8, 'ws-changed': 12.8, 'ws-client': 12.8 }
+export const END = { door: 35.6, 'ws-behind': 13.3, 'ws-changed': 13.5, 'ws-client': 13.4 }
