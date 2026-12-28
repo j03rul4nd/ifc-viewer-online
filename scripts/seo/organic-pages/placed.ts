@@ -23,6 +23,13 @@ export const PLACED: Placed[] = [
       es: 'Estructura, carretera, ventilación, electricidad, seguridad y drenaje. Para probar varias disciplinas y sistemas conectados.',
       de: 'Bauwerk, Straße, Lüftung, Elektro, Sicherheit und Entwässerung. Zum Testen mehrerer Gewerke und verbundener Systeme.',
       fr: 'Structure, route, ventilation, électricité, sécurité et drainage. Pour tester plusieurs lots et des systèmes reliés.' } },
+  { files: ['/models/wind-turbine/wind-turbine-navarre.ifc', '/models/wind-turbine/wind-turbine-old-size.ifc'], scene: 'wind-turbine-navarre', post: 'wind-turbine-ifc-model', img: hero('wind-turbine'),
+    name: { en: 'Wind turbine on a ridge', es: 'Aerogenerador en una sierra', de: 'Windrad auf einem Bergrücken', fr: 'Éolienne sur une crête' },
+    use: {
+      en: 'A turbine 199.5 m high, from the footing to the machine room, and a small one from the 1990s. For testing sections and tall models.',
+      es: 'Un aerogenerador de 199,5 m, de la zapata a la sala de máquinas, y uno pequeño de los años noventa. Para probar cortes y modelos muy altos.',
+      de: 'Ein 199,5 m hohes Windrad, vom Fundament bis zum Maschinenhaus, und ein kleines aus den 1990er-Jahren. Zum Testen von Schnitten und sehr hohen Modellen.',
+      fr: 'Une éolienne de 199,5 m, de la fondation à la nacelle, et une petite des années 1990. Pour tester les coupes et les maquettes très hautes.' } },
   { files: ['/models/ski/reinswald-gondola-station.ifc', '/models/ski/reinswald-snow-gauge-top.ifc'], scene: 'reinswald-gondola', post: '3d-ski-map-measured-snow-gondola', img: hero('snow-gondola'),
     name: { en: 'Gondola station in the snow', es: 'Estación de telecabina en la nieve', de: 'Gondelbahnstation im Schnee', fr: 'Gare de télécabine dans la neige' },
     use: {
