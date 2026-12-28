@@ -42,7 +42,7 @@ const PT: SnowGondolaText = {
             ['Topo do teleférico de cadeiras Sattele', '2.460 m', '40 cm', '25 cm', '27 dez. 2026, 07:54'],
           ],
         },
-        after: 'Você verá os números de hoje, não estes. A parte azul da escala é a altura da neve, e a data está sempre ao lado.',
+        after: 'Ao abrir a cena, você recebe a medição mais recente, então seus números podem ser outros. A parte azul da escala é a altura da neve, e a data está sempre ao lado.',
       },
       {
         h: 'Por que a data importa mais que o número',

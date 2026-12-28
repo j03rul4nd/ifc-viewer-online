@@ -42,7 +42,7 @@ const IT: SnowGondolaText = {
             ['Arrivo della seggiovia Sattele', '2.460 m', '40 cm', '25 cm', '27 dic 2026, 07:54'],
           ],
         },
-        after: 'Tu vedrai i numeri di oggi, non questi. La parte blu della scala è l’altezza della neve, e la data è sempre accanto.',
+        after: 'Quando la apri ricevi l’ultima misura, quindi i tuoi numeri possono essere diversi. La parte blu della scala è l’altezza della neve, e la data è sempre accanto.',
       },
       {
         h: 'Perché la data conta più del numero',

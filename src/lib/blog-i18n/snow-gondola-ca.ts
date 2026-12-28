@@ -42,7 +42,7 @@ const CA: SnowGondolaText = {
             ['Final del telecadira Sattele', '2.460 m', '40 cm', '25 cm', '27 des. 2026, 07:54'],
           ],
         },
-        after: 'Tu veuràs els números d’avui, no aquests. La part blava de l’escala és el gruix, i la data sempre és al costat.',
+        after: 'En obrir-la reps la mesura més recent, així que els teus números poden ser uns altres. La part blava de l’escala és el gruix, i la data sempre és al costat.',
       },
       {
         h: 'Per què la data importa més que el número',

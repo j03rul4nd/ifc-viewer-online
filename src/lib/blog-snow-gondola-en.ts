@@ -77,7 +77,7 @@ const EN: SnowGondolaText = {
             ['Top of the Sattele chairlift', '2,460 m', '40 cm', '25 cm', '27 Dec 2026, 07:54'],
           ],
         },
-        after: 'You will see today’s numbers, not these. The blue part of the scale is the depth, and the date is always beside it.',
+        after: 'When you open it you get the latest measurement, so your numbers can differ. The blue part of the scale is the depth, and the date is always beside it.',
       },
       {
         h: 'Why the date matters more than the number',

@@ -42,7 +42,7 @@ const ES: SnowGondolaText = {
             ['Final del telesilla Sattele', '2460 m', '40 cm', '25 cm', '27 dic 2026, 07:54'],
           ],
         },
-        after: 'Tú verás los números de hoy, no estos. La parte azul de la escala es el espesor, y la fecha está siempre al lado.',
+        after: 'Al abrirla recibes la última medición, así que tus números pueden ser otros. La parte azul de la escala es el espesor, y la fecha está siempre al lado.',
       },
       {
         h: 'Por qué la fecha importa más que el número',

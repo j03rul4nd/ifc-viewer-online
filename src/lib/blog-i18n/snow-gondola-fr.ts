@@ -42,7 +42,7 @@ const FR: SnowGondolaText = {
             ['Arrivée du télésiège Sattele', '2 460 m', '40 cm', '25 cm', '27 déc. 2026, 07:54'],
           ],
         },
-        after: 'Vous verrez les chiffres du jour, pas ceux-ci. La partie bleue de l’échelle est la hauteur de neige, et la date est toujours à côté.',
+        after: 'À l’ouverture, vous recevez la dernière mesure : vos chiffres peuvent donc être différents. La partie bleue de l’échelle est la hauteur de neige, et la date est toujours à côté.',
       },
       {
         h: 'Pourquoi la date compte plus que le chiffre',

@@ -42,7 +42,7 @@ const DE: SnowGondolaText = {
             ['Bergstation des Sessellifts Sattele', '2.460 m', '40 cm', '25 cm', '27.12.2026, 07:54'],
           ],
         },
-        after: 'Sie sehen die Zahlen von heute, nicht diese. Der blaue Teil der Skala ist die Schneehöhe, und das Datum steht immer daneben.',
+        after: 'Beim Öffnen erhalten Sie die neueste Messung, Ihre Zahlen können also andere sein. Der blaue Teil der Skala ist die Schneehöhe, und das Datum steht immer daneben.',
       },
       {
         h: 'Warum das Datum wichtiger ist als die Zahl',
