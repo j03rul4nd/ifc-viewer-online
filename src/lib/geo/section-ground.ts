@@ -14,6 +14,7 @@
 // Vertical planes only. Nothing is built, kept or asked of a model without one.
 
 import * as THREE from 'three'
+import { lidMesh } from './road-structures'
 
 export interface Cut { point: THREE.Vector3; normal: THREE.Vector3 }
 
@@ -370,12 +371,39 @@ function earthMaterial(): THREE.MeshBasicMaterial {
   return m
 }
 
+/** Past the earth, towards the side that stays. */
+const FRINGE_IN = 0.02
+
+/**
+ * The lid over an opening hides the ground from above. Cut open, one looks in under it, and the
+ * ground showed as a band across the rooms: this closes the slit, from the lid down to the ground,
+ * as unseen as the lid itself.
+ */
+export function lidFringe(f: CutFrame, lids: readonly number[], topAt: (s: number) => number): THREE.Mesh | null {
+  const pos: number[] = []
+  const at = (s: number, y: number): [number, number, number] => [f.origin.x + f.along.x * s + f.normal.x * FRINGE_IN, y, f.origin.z + f.along.z * s + f.normal.z * FRINGE_IN]
+  for (let i = 0; i + 3 < lids.length; i += 4) {
+    const [a, ya, b, yb] = lids.slice(i, i + 4)
+    if (Math.abs(b - a) < 1e-4) continue
+    const A = at(a, ya + 0.01), B = at(b, yb + 0.01), C = at(b, Math.min(topAt(b), yb) - 0.12), D = at(a, Math.min(topAt(a), ya) - 0.12)
+    pos.push(...A, ...B, ...C, ...A, ...C, ...D)
+  }
+  if (pos.length === 0) return null
+  // As the lid, with its bias: or the edge of the ground, which has one too, comes out before it.
+  const m = lidMesh(new Float32Array(pos), { x: 0, y: 0 })!
+  ;(m.material as THREE.Material).side = THREE.DoubleSide
+  m.name = 'section-lid'
+  return m
+}
+
 export interface SectionGroundDeps {
   scene: THREE.Scene
   /** Drawn height of the street along the plane, world metres. */
   streetProfile(f: CutFrame): (s: number) => number
   /** Sections of the models that lie in the ground, on that sheet. */
   sections(f: CutFrame): Promise<SheetSection[]>
+  /** Where the lids over the openings of the ground cross the plane (crossings). */
+  lids?(f: CutFrame): number[]
   /** Where to centre the sheet, and the lowest point of the models. */
   focus(): { x: number; z: number; low: number }
 }
@@ -416,6 +444,8 @@ export function createSectionGround(deps: SectionGroundDeps): SectionGround {
       const top = deps.streetProfile(f)
       const earth = new THREE.Mesh(earthFace(f, earthGrid(sections, top), top, at.low - DEPTH_M), earthMaterial())
       next.add(earth)
+      const fringe = lidFringe(f, deps.lids?.(f) ?? [], top)
+      if (fringe) next.add(fringe)
       if (cap) for (const c of sections) next.add(...capOf(f, c, cap))
     }
     next.traverse((o) => {

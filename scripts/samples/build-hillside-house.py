@@ -504,10 +504,26 @@ def outside(m, put, on, lvC, lvD):
     put('IfcGeographicElement', 'Olive tree', s, 'olive1', 'VEGETATION', x=-5.85, y=-3.2, z=COURT + .5)
 
 
+RIM = 1.0
+
+
+def rounded(s):
+    """The last metre of the block falls away under the grass of the map: a relief drawn a little lower there met a cut face."""
+    s = s.copy()
+    for a, b, c in ((-1, 0, BLOCK[0] + RIM), (1, 0, RIM - BLOCK[2]), (0, -1, BLOCK[1] + RIM)):
+        n = []
+        for q, p, t in s.p:
+            out, stay = W.split(q, (a, b, c))
+            if stay: n.append((stay, p, t))
+            if out: n.append((out, (p[0] - 1.2 * a, p[1] - 1.2 * b, p[2] - 1.2 * c), t))
+        s.p = n
+    return s
+
+
 def left(m, coloured=False, fill_too=True, surface=None, name='The hillside after the dig'):
     """The ground that stays, and what was put back on it, with its volumes."""
     s = m.site
-    k = W.shell(Kit(), (surface or dug).solid(DEEP), {'g': 'turf', 'c': 'soil-2', 'f': 'turf'}, 'soil', 'soil')
+    k = W.shell(Kit(), rounded(surface or dug).solid(DEEP), {'g': 'turf', 'c': 'soil-2', 'f': 'turf'}, 'soil', 'soil')
     e = m.add('IfcGeotechnicalStratum', name, m.site, k, mat='soil', ptype='SOLID')
     if fill_too:
         m.pset('IFCVO_Soil', [e], {'Quantities': 'None here: what was taken out is measured in hillside-excavation.ifc'}, 'stays')

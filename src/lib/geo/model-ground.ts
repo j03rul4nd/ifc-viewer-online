@@ -119,6 +119,9 @@ export function drawingAngle(tris: ArrayLike<number>): number {
  * The model from above. Feed it triangles (`add`), then ask (`finish`).
  * `bounds` in world metres; `angle` from `drawingAngle`.
  */
+/** Ground left standing within an opening is no smaller than this. */
+const ISLAND_M2 = 4
+
 export class ModelGroundRaster {
   private readonly c: number
   private readonly s: number
@@ -453,7 +456,9 @@ export class ModelGroundRaster {
 
     const rings: GroundRing[] = []
     // Side by side they are one hole in the ground: traced together, told apart by what is most of it.
-    for (const { outer, holes } of this.trace((k) => zone[k] !== 0)) {
+    for (const { outer, holes: left } of this.trace((k) => zone[k] !== 0)) {
+      // A bed or a sofa on a floor is no island of ground: it stood in the room as a pillar of hillside.
+      const holes = left.filter((q) => Math.abs(area(q)) >= ISLAND_M2)
       const areaM2 = area(outer) - holes.reduce((a, q) => a + Math.abs(area(q)), 0)
       if (areaM2 < 0.6) continue
       const count = [0, 0, 0, 0, 0]

@@ -1061,7 +1061,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   }
   let interiorFrames = 0
   /** A section plane shows the ground cut, not the sky under a sheet (section-ground). */
-  const sectionGround = createSectionGround({ scene: ctx.scene, streetProfile, sections: sectionsInGround, focus: sectionFocus })
+  const sectionGround = createSectionGround({ scene: ctx.scene, streetProfile, sections: sectionsInGround, lids: lidsAcross, focus: sectionFocus })
   let pitMesh: THREE.Mesh | null = null
   // OSM tunnels and metro at estimated depth (underground-layer.ts), built for
   // the feature set it was made from and rebuilt when that changes.
@@ -5796,7 +5796,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     let meshes = 0
     for (const o of geoRoot.children) if (o.visible) { meshes += o.id; for (const c of o.children) meshes += c.id }
     const p = geoRoot.position
-    const key = [terrain ? 1 : 0, terrainExaggeration, p.x.toFixed(2), p.y.toFixed(2), p.z.toFixed(2), geoRoot.rotation.y.toFixed(4), meshes, ...models.map((f) => `${f.id}:${round(boxOf(f.model))}`)].join()
+    const key = [terrain ? 1 : 0, terrainExaggeration, p.x.toFixed(2), p.y.toFixed(2), p.z.toFixed(2), geoRoot.rotation.y.toFixed(4), meshes, modelGroundMesh?.id ?? 0, ...models.map((f) => `${f.id}:${round(boxOf(f.model))}`)].join()
     const v = (q: { x: number; y: number; z: number }): THREE.Vector3 => new THREE.Vector3(q.x, q.y, q.z)
     const cuts = asked.cuts.map((c) => ({ point: v(c.point), normal: v(c.normal).normalize() }))
     sectionGround.update(cuts, key, { glow, cap: asked.cap })
@@ -5807,7 +5807,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function holdBehind(cuts: ReadonlyArray<{ point: THREE.Vector3; normal: THREE.Vector3 }>): void {
     modelGroundMesh?.traverse((o) => {
       const m = (o as THREE.Mesh).material as THREE.Material | undefined
-      if (!m || o.name !== 'model-ground-earth' || (cuts.length === 0 && !m.clippingPlanes)) return
+      if (!m || (o.name !== 'model-ground-earth' && o.name !== 'model-ground-hill') || (cuts.length === 0 && !m.clippingPlanes)) return
       if ((m.clippingPlanes?.length ?? 0) !== cuts.length) m.needsUpdate = true
       m.clippingPlanes = cuts.length === 0 ? null : cuts.map((c) => new THREE.Plane().setFromNormalAndCoplanarPoint(c.normal, c.point.clone().addScaledVector(c.normal, 0.06)))
     })
@@ -5859,6 +5859,18 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       known.set(s, top)
       return top
     }
+  }
+
+  /** The lids over the models' openings, where they cross a plane. */
+  function lidsAcross(f: CutFrame): number[] {
+    const out: number[] = []
+    modelGroundMesh?.traverse((o) => {
+      const mesh = o as THREE.Mesh
+      if (!mesh.isMesh || mesh.name !== `${GROUND_LID}-model`) return
+      mesh.updateWorldMatrix(true, false)
+      for (const v of crossings(mesh.geometry.attributes.position, mesh.geometry.index, mesh.matrixWorld, f)) out.push(v)
+    })
+    return out
   }
 
   /** Only the models that go under the street: the others need no hole and are not asked. */
