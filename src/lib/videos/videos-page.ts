@@ -66,7 +66,7 @@ const TITLES: Partial<Record<VideoLang, Record<string, string>>> = {
 /** The first of these that is recorded; the last one if none is. */
 export const firstClip = (...ids: string[]): string => ids.find((id) => M.videos.some((v) => v.id === id)) ?? ids[ids.length - 1]
 /** Its screens are of the version that is not public yet. */
-export const isNewScreen = (id: string): boolean => id === 'film-door' || id.startsWith('ws-')
+export const isNewScreen = (id: string): boolean => id === 'film-door' || id === 'film-pro' || id.startsWith('ws-')
 
 /** One clip in the page's language when recorded, else English; null when it has no landscape cut. */
 export function videoClip(id: string, lang: string): VideoClip | null {
