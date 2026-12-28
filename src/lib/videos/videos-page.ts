@@ -32,11 +32,12 @@ export const SOON: Record<VideoLang, string> = {
 }
 /** Films of the workspace as it was: each one leaves the page when one that takes its place is in. Their files stay, for the articles that use them. */
 export const REPLACED: Record<string, readonly string[]> = {
-  launch: ['ws-week', 'film-door'], 'cde-client-updates': ['ws-client'], 'cde-supplier-reception': ['ws-arrive'], gate: ['ws-arrive'], roles: ['ws-who', 'ws-week'], 'ad-roles': ['ws-who', 'ws-week'],
-  ...Object.fromEntries(['cde-how-it-works', 'files', 'ad-files', 'workflow', 'search', 'ad-search', 'tender', 'ad-tender', 'brand', 'ad-brand', 'persona-studio-owner'].map((id) => [id, ['ws-week']])),
+  launch: ['ws-week', 'film-door'], 'cde-client-updates': ['ws-client'], 'cde-supplier-reception': ['ws-supplier'], gate: ['ws-arrive'], roles: ['ws-who', 'ws-week'], 'ad-roles': ['ws-who', 'ws-week'],
+  search: ['ws-find', 'ws-week'], 'ad-search': ['ws-find', 'ws-week'],
+  ...Object.fromEntries(['cde-how-it-works', 'files', 'ad-files', 'workflow', 'tender', 'ad-tender', 'brand', 'ad-brand', 'persona-studio-owner'].map((id) => [id, ['ws-week']])),
 }
 /** Known clips first, in this order; any other manifest id follows in manifest order. */
-export const ORDER = ['ws-week', 'film-door', 'ws-behind', 'ws-changed', 'ws-client', 'ws-who', 'ws-paper', 'ws-arrive', 'ws-choose', 'launch', 'launch-wow', 'film-shanghai', 'film-wukang', 'film-report', 'film-pro', 'film-project', 'film-tour', 'film-repair', 'film-compare', 'film-scan', 'film-trades', 'wow-federation', 'wow-city', 'wow-terrain', 'cde-how-it-works', 'cde-supplier-reception', 'cde-client-updates', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
+export const ORDER = ['ws-week', 'film-door', 'ws-behind', 'ws-changed', 'ws-client', 'ws-who', 'ws-paper', 'ws-arrive', 'ws-supplier', 'ws-find', 'ws-choose', 'launch', 'launch-wow', 'film-shanghai', 'film-wukang', 'film-report', 'film-pro', 'film-project', 'film-tour', 'film-repair', 'film-compare', 'film-scan', 'film-trades', 'wow-federation', 'wow-city', 'wow-terrain', 'cde-how-it-works', 'cde-supplier-reception', 'cde-client-updates', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
   'persona-bim-coordinator', 'persona-contractor', 'persona-mep-engineer', 'persona-studio-owner', 'persona-asset-owner',
   'ad-health', 'ad-clash', 'ad-bcf', 'ad-ids', 'ad-mep', 'ad-bridge', 'ad-files', 'ad-search', 'ad-roles', 'ad-tender', 'ad-brand']
 
