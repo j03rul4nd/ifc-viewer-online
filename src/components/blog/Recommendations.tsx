@@ -1,8 +1,10 @@
 import React from 'react'
 import * as Icons from '../Icons'
 import { Modal } from '../Modal'
-import { getBlogPost, getBlogPostsByLang, listedPosts, type BlogPost } from '../../lib/blog-posts'
-import { postSections, relatedPosts, type RelatedPost } from '../../lib/blog-related'
+import type { BlogCard } from '../../lib/blog-card'
+import { getArticle, getBlogCard, getListedCards, loadArticle } from '../../lib/blog-library'
+import type { BlogPost } from '../../lib/blog-posts'
+import { postSections, relatedPosts, type PostSection, type RelatedPost } from '../../lib/blog-related'
 import { toolById, toolCopy, toolHref, toolsForPost, type BlogTool } from '../../lib/blog-tools'
 import { editorialCopy, type EditorialCopy } from '../../lib/blog-editorial-copy'
 import './editorial.css'
@@ -96,10 +98,17 @@ const btnGhost = 'ed-focus inline-flex min-h-[40px] items-center gap-1.5 rounded
 
 // ── ArticlePeek ─────────────────────────────────────────────────────────────
 
-export function ArticlePeek({ post, focusSection, onClose }: { post: BlogPost; focusSection?: string; onClose: () => void }) {
+export function ArticlePeek({ post, focusSection, onClose }: { post: BlogCard; focusSection?: string; onClose: () => void }) {
   const nav = useNav()
   const copy = editorialCopy(nav.lang)
-  const sections = postSections(post, nav.slugify)
+  // The summary is in the card; the sections come with the article. Without them the look is shorter.
+  const [article, setArticle] = React.useState(() => getArticle(post.slug, nav.lang))
+  React.useEffect(() => {
+    let alive = true
+    loadArticle(post.slug, nav.lang).then(() => { if (alive) setArticle(getArticle(post.slug, nav.lang)) }, () => {})
+    return () => { alive = false }
+  }, [post.slug, nav.lang])
+  const sections = article ? postSections(article, nav.slugify) : []
   return (
     <Modal
       open
@@ -146,20 +155,19 @@ export function ArticlePeek({ post, focusSection, onClose }: { post: BlogPost; f
 }
 
 function usePeek() {
-  const [peek, setPeek] = React.useState<{ post: BlogPost; section?: string } | null>(null)
+  const [peek, setPeek] = React.useState<{ post: BlogCard; section?: string } | null>(null)
   const node = peek ? <ArticlePeek post={peek.post} focusSection={peek.section} onClose={() => setPeek(null)} /> : null
-  return { open: (post: BlogPost, section?: string) => setPeek({ post, section }), node }
+  return { open: (post: BlogCard, section?: string) => setPeek({ post, section }), node }
 }
 
 // ── RelatedPoint (inline) ───────────────────────────────────────────────────
 
-export function RelatedPoint({ to, section, why }: { to: string; section?: string; why?: string }) {
+export function RelatedPoint({ to, target, why }: { to: string; target?: PostSection; why?: string }) {
   const nav = useNav()
   const copy = editorialCopy(nav.lang)
-  const post = getBlogPost(to, nav.lang)
+  const post = getBlogCard(to, nav.lang)
   const { open, node } = usePeek()
   if (!post) return null
-  const target = section ? postSections(post, nav.slugify).find((s) => s.title === section || s.id === section) : undefined
 
   return (
     <aside
@@ -246,7 +254,7 @@ export function ContinueReading({ post }: { post: BlogPost }) {
     return () => io.disconnect()
   }, [post.slug])
 
-  const recs = React.useMemo(() => relatedPosts(post, listedPosts(getBlogPostsByLang(nav.lang)), 5, read), [post, nav.lang, read])
+  const recs = React.useMemo(() => relatedPosts(post, getListedCards(nav.lang), 5, read), [post, nav.lang, read])
   const tools = React.useMemo(() => toolsForPost(post, 3), [post])
   const [next, ...more] = recs
   if (!next && tools.length === 0) return null

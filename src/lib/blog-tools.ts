@@ -6,7 +6,7 @@
 // Used by the `tool` block (author picks one) and by the end-of-article
 // recommendations (matched from the post's keywords, title and category).
 
-import type { BlogPost } from './blog-posts'
+import type { PostSummary } from './blog-card'
 
 export type ToolId = 'viewer' | 'validator' | 'guid-fixer' | 'fix-guides' | 'embed' | 'sdk' | 'handbook' | 'bim-handbook' | 'sketch'
 
@@ -190,7 +190,7 @@ export function toolHref(tool: BlogTool, lang: string): string {
 }
 
 /** Tools whose terms appear in the post's keywords, title or category. */
-export function toolsForPost(post: BlogPost, limit = 3): BlogTool[] {
+export function toolsForPost(post: PostSummary, limit = 3): BlogTool[] {
   const hay = [post.title, post.category, ...(post.keywords ?? [])].join(' ').toLowerCase()
   return BLOG_TOOLS
     .map((t) => ({ t, hits: t.terms.filter((term) => hay.includes(term)).length }))
