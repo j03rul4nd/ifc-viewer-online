@@ -227,7 +227,7 @@ export async function buildSnapshot(
 ): Promise<ModelSnapshot> {
   let unreadable = 0
   const gathered = await gatherIdsElements(api, modelId, GATHER_ALL, {
-    ...hooks,
+    ...hooks, noQuantities: true,
     onUnreadable: () => { unreadable++; hooks.onUnreadable?.() },
   })
   // psetTypes are only used by dataType checks, which match leniently without
