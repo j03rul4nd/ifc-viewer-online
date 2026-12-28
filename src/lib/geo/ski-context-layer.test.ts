@@ -5,12 +5,31 @@ import { extractSkiContext } from './ski-context'
 import { createSkiMapLayer, dockPoint, withAlpineRoofs } from './ski-context-layer'
 import { latLonToNormalized, metresToNormalized } from './geo-math'
 import type { OsmFeature } from './osm-features'
+import { skiGroundActive } from '../ski/ski-ground-shader'
 import type { LayerMeshOptions } from './osm-scene'
 
 const run = <T,>(steps: Generator<unknown, T>): T => { for (;;) { const r = steps.next(); if (r.done) return r.value } }
 const at = { lat: 42.5765, lon: 1.6675 }
 
 describe('ski area on the map', () => {
+  it('lies white on the relief before the area is built, and gives it back', () => {
+    const layer = createSkiMapLayer(), root = new THREE.Group(), c = latLonToNormalized(at.lat, at.lon)
+    const opts = { anchorLat: at.lat, anchorElevationM: 1800, sampleGroundM: (_: number, ny: number) => 1800 + ((ny - c.ny) / metresToNormalized(at.lat)) / 3 } as unknown as LayerMeshOptions
+    const white = (measured: boolean): void => run(layer.whitenSteps(opts, at, root, measured) as Generator<unknown, void>)
+    // Nothing known of the place: the ground stays as the map has it.
+    white(false); expect(skiGroundActive()).toBe(false)
+    white(true); expect(skiGroundActive()).toBe(true)
+    // The answer of the map: no ski area here after all.
+    run(layer.prepareSteps(null, at) as Generator<unknown, void>); layer.commit(root)
+    expect(skiGroundActive()).toBe(false); expect(root.children).toHaveLength(0)
+    run(layer.prepareSteps(extractSkiContext(soldeu)!, at) as Generator<unknown, void>)
+    white(false); expect(skiGroundActive()).toBe(true); expect(root.children).toHaveLength(1)
+    run(layer.buildSteps(opts, [], true) as Generator<unknown, void>); layer.commit(root)
+    expect(root.children.map((o) => o.name)).toEqual(['ski-context'])
+    white(true); expect(root.children).toHaveLength(1)
+    layer.clear(); expect(skiGroundActive()).toBe(false); expect(root.children).toHaveLength(0)
+  })
+
   it('builds, clears its pistes of trees and gives everything back', () => {
     const layer = createSkiMapLayer()
     const ski = extractSkiContext(soldeu)!

@@ -1289,6 +1289,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let buildingsMesh: THREE.Object3D | null = null
   /** The district's own layers are on screen; until then the far city's cells draw it. */
   let districtShown = false
+  /** The scene brings snow depths measured here. */
+  let snowMeasured = false
   /** A built scene about to take the cells' place. */
   let handover: ScenePrelude | null = null
   /** The relief being fetched, settled either way when it is here or has failed. */
@@ -2481,6 +2483,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       engine.setHole(computeHolePlanes())
       // The ground under the model just changed: the pit walls follow it.
       applySubsurface()
+      void whitenEarly()
       // The ground buildings stand on just changed — re-extrude from cache.
       await reseatBuildings()
     },
@@ -2996,7 +2999,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       skiStated = states !== null
       skiLayer.setStates(states)
     },
-    setMeasuredSnow(knots) { showSnowDepth(knots) },
+    setMeasuredSnow(knots) { snowMeasured = !!knots && knots.length > 0; showSnowDepth(knots); void whitenEarly() },
     setLiftWheels(wheels) {
       if (!geoRoot || !osmFeatures) return
       geoRoot.updateWorldMatrix(true, false)
@@ -3572,6 +3575,16 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * next begins. Returns the estimated building heights, or null when a newer
    * request superseded it.
    */
+  /** A mountain under snow is white from its first relief on, and not green until its district is built. */
+  async function whitenEarly(opts?: LayerMeshOptions): Promise<void> {
+    const ground = terrain, p = placement, root = geoRoot
+    if (districtShown || !ground || !p || !root || ctx.scene.getObjectByName('ski-ground')) return
+    const o = opts ?? { anchorLat: p.lat, anchorLon: p.lon, anchorElevationM: ground.anchorElevation, exaggeration: terrainExaggeration, sampleGroundM: (nx: number, ny: number) => ground.sampleGroundM(nx, ny) } as LayerMeshOptions
+    await runSliced(skiLayer.whitenSteps(o, p, root, snowMeasured), { alive: () => !districtShown && terrain === ground && geoRoot === root })
+      .catch((err: unknown) => log.warn('early snow failed:', errorMessage(err)))
+    if (!districtShown && skiLayer.mountain && cityLod) skiLayer.snowOn(cityLod.group)
+  }
+
   async function buildScene(gen: number, only: ReadonlyArray<LayerKey> | null): Promise<number | null> {
     const started = performance.now()
     if (!geoRoot || !placement || !osmFeatures) {
@@ -3623,6 +3636,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     } else {
       prelude = lastPrelude
     }
+    if (full && !districtShown) { await whitenEarly(prelude.opts); if (!alive()) return null }
     emitReport('building', 0)
 
     // The detailed materials' shared maps, in slices, before any layer asks for
