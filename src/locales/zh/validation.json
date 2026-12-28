@@ -743,7 +743,7 @@
     "noSystem": "{{cls}} 未分配到任何 IfcSystem。",
     "proxy": "代理构件未转换为合适的 IFC 类型（模型中 {{pct}}% 的构件是代理）。请从源软件重新导出，或将族转换为有类型的 IFC 构件。",
     "oldSchema": "文件使用 {{schema}} 架构。建议升级到 IFC4 或 IFC4X3 以使用全部功能。",
-    "orphanOpening": "IfcOpeningElement 未通过 IfcRelVoidsElement 连接到任何宿主构件：孤立的洞口会在查看器和导出器中造成几何错误。",
+    "orphanOpening": "{{cls}} 未通过 IfcRelVoidsElement 连接到任何宿主构件：孤立的洞口会在查看器和导出器中造成几何错误。",
     "spaceArea": "IfcSpace 没有 NetFloorArea 数量，能耗分析、房间面积表和工程量计算需要该信息。",
     "noPort": "{{cls}} 没有 IfcDistributionPort 连接：孤立的机电管段不参与流量和能耗计算。",
     "sameElevation": "IfcBuildingStorey 与同一建筑中的另一楼层标高相同（{{elev}} m）：重复标高说明楼层设置有误。",

@@ -743,7 +743,7 @@
     "noSystem": "{{cls}} ist keinem IfcSystem zugeordnet.",
     "proxy": "Proxy-Element ohne passenden IFC-Typ ({{pct}} % der Modellelemente sind Proxys). Exportieren Sie erneut aus der Ursprungssoftware oder wandeln Sie Familien in typisierte IFC-Elemente um.",
     "oldSchema": "Die Datei nutzt das Schema {{schema}}. Ein Wechsel zu IFC4 oder IFC4X3 bietet den vollen Funktionsumfang.",
-    "orphanOpening": "IfcOpeningElement ist über IfcRelVoidsElement mit keinem Wirtselement verbunden: Verwaiste Öffnungen führen zu Geometriefehlern in Viewern und Exportern.",
+    "orphanOpening": "{{cls}} ist über IfcRelVoidsElement mit keinem Wirtselement verbunden: Verwaiste Öffnungen führen zu Geometriefehlern in Viewern und Exportern.",
     "spaceArea": "IfcSpace hat keine Menge NetFloorArea, die für Energieanalysen, Raumbücher und Mengenermittlung nötig ist.",
     "noPort": "{{cls}} hat keine IfcDistributionPort-Verbindung: Isolierte Segmente fehlen in Strömungs- und Energieberechnungen.",
     "sameElevation": "IfcBuildingStorey hat dieselbe Höhe {{elev}} m wie ein anderes Geschoss im Gebäude: Doppelte Höhen weisen auf eine falsch eingerichtete Ebene hin.",

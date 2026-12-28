@@ -77,7 +77,7 @@ import {
   IFCQUANTITYCOUNT,
   IFCRELASSOCIATESCLASSIFICATION,
   IFCRELASSIGNSTOGROUP,
-  IFCSYSTEM,
+  IFCMATERIALLAYERSET,
   IFCMATERIALLAYERSETUSAGE,
   IFCFLOWFITTING,
   IFCFLOWTERMINAL,
@@ -86,6 +86,7 @@ import {
   IFCFLOWTREATMENTDEVICE,
   IFCFLOWSTORAGEDEVICE,
   IFCBUILDINGELEMENTPROXY,
+  IFCBUILDINGELEMENTPART,
   IFCOPENINGELEMENT,
   IFCRELVOIDSELEMENT,
   IFCPROPERTYENUMERATEDVALUE,
@@ -96,6 +97,7 @@ import {
   IFCORGANIZATION,
   IFCFACILITY,
   IFCFACILITYPART,
+  IFCFACILITYPARTCOMMON,
   IFCROAD,
   IFCROADPART,
   IFCBRIDGE,
@@ -111,9 +113,6 @@ import {
   IFCNAVIGATIONELEMENT,
   IFCCONVEYORSEGMENT,
   IFCLIQUIDTERMINAL,
-  IFCDISTRIBUTIONSYSTEM,
-  IFCDISTRIBUTIONCIRCUIT,
-  IFCBUILDINGSYSTEM,
   IFCMAPCONVERSION,
   IFCPIPEFITTING,
   IFCDUCTFITTING,
@@ -140,7 +139,11 @@ import {
 import { cobieSheetFor, type CobieSheet } from '../lib/cobie/cobie-mapping'
 import { suggestStoreyForZ, type StoreyLevel } from '../lib/autofix/storey'
 import { rulePsetBooleanAsText, ruleEmptyPset } from './validator-optional-rules'
-import { ruleNoGeometry } from './validator-no-geometry'
+import { ruleNoGeometry, drawableElementTypes } from './validator-no-geometry'
+import {
+  BUILDING_LEVEL_TYPES, COMPONENT_TYPES, FACILITY_OR_PART_TYPES, FACILITY_PART_TYPES, FACILITY_TYPES,
+  NEVER_CONTAINED_TYPES, SITE_LEVEL_TYPES, SYSTEM_GROUP_TYPES,
+} from './validator-classes'
 import { handleProbe, type ProbeMessage } from './probes'
 import { handleElementsProbe, type ElementsProbeMessage } from './probes/elements'
 import type { CobieRow, CobieExtractResult } from '../lib/worker-schemas'
@@ -202,11 +205,7 @@ interface IfcPSet {
 
 // IFC4x3 infrastructure facilities and their parts. They are spatial structure
 // elements on the same footing as IfcBuilding / IfcBuildingStorey.
-const INFRA_SPATIAL_TYPES = [
-  IFCFACILITY, IFCFACILITYPART,
-  IFCROAD, IFCROADPART, IFCBRIDGE, IFCBRIDGEPART,
-  IFCRAILWAY, IFCRAILWAYPART, IFCMARINEFACILITY, IFCMARINEPART,
-]
+const INFRA_SPATIAL_TYPES = [...FACILITY_TYPES, ...FACILITY_PART_TYPES]
 
 const SPATIAL_TYPES = new Set([IFCPROJECT, IFCSITE, IFCBUILDING, IFCBUILDINGSTOREY, IFCSPACE, ...INFRA_SPATIAL_TYPES])
 
@@ -247,16 +246,6 @@ const BUILDING_ONLY_TYPES = new Set([
   IFCCOVERING, IFCFURNISHINGELEMENT,
 ])
 
-// Distribution networks (drainage, water, power) run through the site and past
-// its facilities, so the site is a right container for them even when the model
-// has a road or a bridge (issue #1087).
-const SITE_NETWORK_TYPES = new Set([
-  IFCFLOWSEGMENT, IFCFLOWFITTING, IFCFLOWTERMINAL, IFCFLOWCONTROLLER,
-  IFCPIPESEGMENT, IFCPIPEFITTING, IFCDUCTSEGMENT, IFCDUCTFITTING,
-  IFCDISTRIBUTIONCHAMBERELEMENT, IFCCABLESEGMENT, IFCCABLECARRIERSEGMENT,
-  IFCLIQUIDTERMINAL,
-])
-
 // IFC class name map (type hash → string used in messages and path)
 const TYPE_NAME: Record<number, string> = {
   [IFCPROJECT]: 'IfcProject',
@@ -267,6 +256,7 @@ const TYPE_NAME: Record<number, string> = {
   [IFCZONE]: 'IfcZone',
   [IFCFACILITY]: 'IfcFacility',
   [IFCFACILITYPART]: 'IfcFacilityPart',
+  [IFCFACILITYPARTCOMMON]: 'IfcFacilityPartCommon',
   [IFCROAD]: 'IfcRoad',
   [IFCROADPART]: 'IfcRoadPart',
   [IFCBRIDGE]: 'IfcBridge',
@@ -1045,6 +1035,21 @@ function selfOrTypeIn(set: Set<number>, id: number, idx: SpatialIndex): boolean 
   return t !== undefined && set.has(t)
 }
 
+/** True when something below `root` in the aggregation tree, at any depth, passes `test`. */
+function anyDescendant(root: number, idx: SpatialIndex, test: (id: number) => boolean): boolean {
+  const seen = new Set([root])
+  const queue = [root]
+  for (let id = queue.pop(); id !== undefined; id = queue.pop()) {
+    for (const child of idx.aggChildren.get(id) ?? []) {
+      if (seen.has(child)) continue
+      if (test(child)) return true
+      seen.add(child)
+      queue.push(child)
+    }
+  }
+  return false
+}
+
 /** Pset names an occurrence carries, including those inherited from its type. */
 function inheritedPsetNames(own: Map<number, Set<string>>, id: number, idx: SpatialIndex): Set<string> {
   const out = new Set(own.get(id) ?? [])
@@ -1175,6 +1180,7 @@ async function ruleOrphanElement(
   const issues: ValidationIssue[] = []
   let finder: StoreyFinder | null | undefined // built on the first orphan only
   for (const typeId of CONTAINMENT_ELEMENT_TYPES) {
+    if (NEVER_CONTAINED_TYPES.has(typeId)) continue
     const ids = api.GetLineIDsWithType(modelId, typeId)
     for (let i = 0; i < ids.size(); i++) {
       const id = ids.get(i)
@@ -1245,13 +1251,13 @@ async function ruleWrongContainer(
   // Containment in IfcSite is schema-valid in every IFC version (issue #697).
   // What is worth saying depends on what else the model has:
   //  - an infrastructure facility (IfcRoad, IfcBridge…): elements loose on the
-  //    site probably belong to it → info. Not for pipes, chambers, cables: a
-  //    network belongs to the site as much as to the road (issue #1087);
+  //    site probably belong to it → info. Not for what is at home on the site
+  //    anyway (SITE_LEVEL_TYPES: networks, terrain, trees; issue #1087);
   //  - a building, in IFC2x3/IFC4: building-only classes (walls, doors…) loose
   //    on the site → warning. Pipes, railings, foundations, landscape stay quiet;
   //  - neither (civil, drainage-only, landscape models): nothing to say.
   const facilities: number[] = []
-  for (const t of [IFCFACILITY, IFCROAD, IFCBRIDGE, IFCRAILWAY, IFCMARINEFACILITY]) {
+  for (const t of FACILITY_TYPES) {
     const ids = api.GetLineIDsWithType(modelId, t)
     for (let i = 0; i < ids.size(); i++) facilities.push(ids.get(i))
   }
@@ -1263,7 +1269,17 @@ async function ruleWrongContainer(
     ? `${TYPE_NAME[idx.entityTypes.get(facilities[0]) ?? 0] ?? 'IfcFacility'} "${idx.names.get(facilities[0]) || `#${facilities[0]}`}"`
     : ''
 
+  // An assembly is what it is made of: a manhole of chambers and pipes is network.
+  const atHomeOnSite = (id: number, typeId: number, seen = new Set<number>()): boolean => {
+    if (SITE_LEVEL_TYPES.has(typeId)) return true
+    const parts = idx.aggChildren.get(id) ?? []
+    if (typeId !== IFCELEMENTASSEMBLY || parts.length === 0 || seen.has(id)) return false
+    seen.add(id)
+    return parts.every((p) => atHomeOnSite(p, api.GetLineType(modelId, p) as number, seen))
+  }
+
   for (const typeId of CONTAINMENT_ELEMENT_TYPES) {
+    if (NEVER_CONTAINED_TYPES.has(typeId)) continue
     const ids = api.GetLineIDsWithType(modelId, typeId)
     for (let i = 0; i < ids.size(); i++) {
       const id = ids.get(i)
@@ -1275,7 +1291,7 @@ async function ruleWrongContainer(
       if (checkBuildingOnly && BUILDING_ONLY_TYPES.has(typeId)) {
         severity = 'warning'
         message = 'Element is directly contained in IfcSite while the model has a building — consider placing it in a Building or Storey'
-      } else if (facilities.length > 0 && !SITE_NETWORK_TYPES.has(typeId)) {
+      } else if (facilities.length > 0 && !atHomeOnSite(id, typeId)) {
         severity = 'info'
         message = `Element is directly contained in IfcSite while the model has ${facilityLabel} — consider placing it in that facility or one of its parts`
       } else continue
@@ -1383,13 +1399,13 @@ async function ruleSpatialHierarchy(
   api: IfcAPI,
   modelId: number,
   idx: SpatialIndex,
-  schema: string | null = null,
 ): Promise<ValidationIssue[]> {
   const issues: ValidationIssue[] = []
   // IFC4+ lets an IfcSite be decomposed into sub-sites, and external spaces sit
   // on the site. IFC4x3 adds facilities (IfcRoad, IfcBridge…) and their parts,
-  // which may host buildings and spaces.
-  const infra = isIfc4x3(schema) ? INFRA_SPATIAL_TYPES : []
+  // which may host buildings and spaces. Not asked of the schema name: a file
+  // that has them (IFC4X2 bridges) is judged by them, any other has none.
+  const infra = INFRA_SPATIAL_TYPES
 
   const check = (
     typeId: number,
@@ -1431,18 +1447,16 @@ async function ruleSpatialHierarchy(
   check(IFCBUILDINGSTOREY,[IFCBUILDING, IFCBUILDINGSTOREY, ...infra], 'IfcBuildingStorey must be under IfcBuilding.')
   check(IFCSPACE,         [IFCBUILDINGSTOREY, IFCSPACE, IFCSITE, IFCBUILDING, ...infra], 'IfcSpace must be under a Site, Building, Storey or another IfcSpace.')
 
-  if (infra.length > 0) {
-    const facilityTypes = [IFCFACILITY, IFCROAD, IFCBRIDGE, IFCRAILWAY, IFCMARINEFACILITY]
-    for (const t of facilityTypes) {
-      check(t, [IFCPROJECT, IFCSITE, ...facilityTypes],
-        `${TYPE_NAME[t]} must be under IfcSite (or IfcProject / another facility).`)
-    }
-    // The standard asks only for a spatial parent (IfcSpatialStructureElement
-    // WR41) and leaves open which facility a part may sit in: a road part on a
-    // bridge deck is common. A part outside any facility is still broken.
-    for (const t of [IFCFACILITYPART, IFCROADPART, IFCBRIDGEPART, IFCRAILWAYPART, IFCMARINEPART]) {
-      check(t, INFRA_SPATIAL_TYPES, `${TYPE_NAME[t]} must be part of a facility (or of another facility part).`)
-    }
+  // The standard asks only for a spatial parent (IfcSpatialStructureElement
+  // WR41) and leaves open which one: a railway in a station building (IfcBuilding
+  // is itself a facility) or on a bridge deck, a road part on a bridge. A part
+  // outside any facility is still broken.
+  for (const t of FACILITY_TYPES) {
+    check(t, [IFCPROJECT, IFCSITE, ...FACILITY_OR_PART_TYPES],
+      `${TYPE_NAME[t]} must be under IfcSite (or IfcProject / another facility).`)
+  }
+  for (const t of FACILITY_PART_TYPES) {
+    check(t, [...FACILITY_OR_PART_TYPES], `${TYPE_NAME[t]} must be part of a facility (or of another facility part).`)
   }
 
   return issues
@@ -1640,6 +1654,9 @@ const MATERIAL_ELEMENT_TYPES = [
   IFCROOF, IFCFOOTING, IFCPILE, IFCMEMBER, IFCPLATE,
 ]
 
+/** Parts whose material stands for the whole. */
+const MATERIAL_PART_TYPES = new Set([...MATERIAL_ELEMENT_TYPES, IFCBUILDINGELEMENTPART])
+
 async function ruleMissingMaterial(
   api: IfcAPI,
   modelId: number,
@@ -1662,6 +1679,10 @@ async function ruleMissingMaterial(
     for (let i = 0; i < ids.size(); i++) {
       const id = ids.get(i)
       if (selfOrTypeIn(hasMaterial, id, idx)) continue
+      // A roof made of slabs is the sum of its parts: the material is on them.
+      // Only parts that are elements themselves: rebar with its steel says
+      // nothing about the wall it is in.
+      if (anyDescendant(id, idx, (p) => selfOrTypeIn(hasMaterial, p, idx) && MATERIAL_PART_TYPES.has(api.GetLineType(modelId, p) as number))) continue
       try {
         const ent = getLine<IfcBaseEntity>(api, modelId, id)
         issues.push({
@@ -1689,6 +1710,7 @@ async function ruleElementInBuilding(
 ): Promise<ValidationIssue[]> {
   const issues: ValidationIssue[] = []
   for (const typeId of ELEMENT_TYPES) {
+    if (BUILDING_LEVEL_TYPES.has(typeId)) continue
     const ids = api.GetLineIDsWithType(modelId, typeId)
     for (let i = 0; i < ids.size(); i++) {
       const id          = ids.get(i)
@@ -1697,8 +1719,7 @@ async function ruleElementInBuilding(
       if (idx.entityTypes.get(containerId) === IFCBUILDING) {
         // A building without storeys can only hold its elements directly;
         // RULE_MISSING_STOREY already reports that once.
-        const hasStorey = (idx.aggChildren.get(containerId) ?? [])
-          .some((c) => idx.entityTypes.get(c) === IFCBUILDINGSTOREY)
+        const hasStorey = anyDescendant(containerId, idx, (c) => idx.entityTypes.get(c) === IFCBUILDINGSTOREY)
         if (!hasStorey) continue
         try {
           const ent = getLine<IfcBaseEntity>(api, modelId, id)
@@ -1951,8 +1972,8 @@ async function ruleMissingStorey(
   const buildingIds = api.GetLineIDsWithType(modelId, IFCBUILDING)
   for (let i = 0; i < buildingIds.size(); i++) {
     const bid = buildingIds.get(i)
-    const children = idx.aggChildren.get(bid) ?? []
-    const hasStorey = children.some((cid) => idx.entityTypes.get(cid) === IFCBUILDINGSTOREY)
+    // At any depth: a building complex has its storeys in its part buildings.
+    const hasStorey = anyDescendant(bid, idx, (cid) => idx.entityTypes.get(cid) === IFCBUILDINGSTOREY)
     if (!hasStorey) {
       try {
         const ent = getLine<IfcBaseEntity>(api, modelId, bid)
@@ -1978,11 +1999,9 @@ async function ruleEmptyStorey(
   const storeyIds = api.GetLineIDsWithType(modelId, IFCBUILDINGSTOREY)
   for (let i = 0; i < storeyIds.size(); i++) {
     const sid = storeyIds.get(i)
-    const elemCount = (idx.containerElements.get(sid) ?? []).length
-    const spaceCount = (idx.aggChildren.get(sid) ?? []).filter(
-      (cid) => idx.entityTypes.get(cid) === IFCSPACE,
-    ).length
-    if (elemCount === 0 && spaceCount === 0) {
+    // A split storey has them in its partial storeys.
+    const filled = (id: number): boolean => (idx.containerElements.get(id) ?? []).length > 0
+    if (!filled(sid) && !anyDescendant(sid, idx, (id) => filled(id) || idx.entityTypes.get(id) === IFCSPACE)) {
       try {
         const ent = getLine<IfcBaseEntity>(api, modelId, sid)
         issues.push({
@@ -2054,7 +2073,11 @@ async function ruleStoreyElevationMissing(
   api: IfcAPI,
   modelId: number,
   idx: SpatialIndex,
+  schema: string | null,
 ): Promise<ValidationIssue[]> {
+  // IFC 4.3 deprecates IfcBuildingStorey.Elevation ("shall no longer be used"):
+  // the height is in the placement, and leaving the attribute out is correct.
+  if (isIfc4x3(schema)) return []
   const issues: ValidationIssue[] = []
   const storeyIds = api.GetLineIDsWithType(modelId, IFCBUILDINGSTOREY)
   for (let i = 0; i < storeyIds.size(); i++) {
@@ -2171,8 +2194,6 @@ async function ruleIso19650Filename(
 // ── Sprint V4 rules ───────────────────────────────────────────────────────────
 
 // MEP flow element types (all subtypes of IfcDistributionFlowElement)
-const SYSTEM_GROUP_TYPES = new Set([IFCSYSTEM, IFCDISTRIBUTIONSYSTEM, IFCDISTRIBUTIONCIRCUIT, IFCBUILDINGSYSTEM])
-
 const MEP_ELEMENT_TYPES = [
   IFCFLOWSEGMENT, IFCPIPESEGMENT, IFCDUCTSEGMENT,
   IFCFLOWFITTING, IFCFLOWTERMINAL, IFCFLOWCONTROLLER,
@@ -2227,8 +2248,19 @@ async function ruleMissingClassification(
       // If caller restricts classification systems, check the source name
       if (allowedSystems.length > 0) {
         try {
-          const classRef = getLine<{ Name?: MaybeString }>(api, modelId, rel.RelatingClassification.value)
-          const sysName = getStr(classRef.Name).toLowerCase()
+          // The system's name is on the IfcClassification at the end of the
+          // ReferencedSource chain; the reference itself is named after the
+          // class ("External walls"). Any of them may carry it.
+          let sysName = ''
+          let at: number | null = rel.RelatingClassification.value
+          for (let depth = 0; at !== null && depth < 32; depth++) {
+            // A broken link ends the chain; what was read so far still decides.
+            try {
+              const c: { Name?: MaybeString; ReferencedSource?: MaybeRef } = getLine(api, modelId, at)
+              sysName += `${getStr(c.Name).toLowerCase()}\n`
+              at = getRefId(c.ReferencedSource)
+            } catch { skipCorrupt(); at = null }
+          }
           if (!allowedSystems.some((s) => sysName.includes(s.toLowerCase()))) continue
         } catch { skipCorrupt() /* skip */ }
       }
@@ -2383,7 +2415,7 @@ async function ruleLodMaterialLayerMissing(
   if (lodLevel < 300) return []
   const issues: ValidationIssue[] = []
 
-  // Build set of elements associated with a MaterialLayerSetUsage
+  // Build set of elements and types associated with layers (set or usage)
   const layeredIds = new Set<number>()
   const matRelIds = api.GetLineIDsWithType(modelId, IFCRELASSOCIATESMATERIAL)
   for (let i = 0; i < matRelIds.size(); i++) {
@@ -2392,7 +2424,9 @@ async function ruleLodMaterialLayerMissing(
       const rel = getLine<IfcRelAssocMat>(api, modelId, matRelIds.get(i))
       if (!rel.RelatingMaterial || !rel.RelatedObjects) continue
       const matLine = getLine<{ type: number }>(api, modelId, rel.RelatingMaterial.value)
-      if (matLine.type !== IFCMATERIALLAYERSETUSAGE) continue
+      // The layers sit on the wall type as an IfcMaterialLayerSet; the usage on
+      // the occurrence only adds how they are laid out.
+      if (matLine.type !== IFCMATERIALLAYERSETUSAGE && matLine.type !== IFCMATERIALLAYERSET) continue
       for (const ref of rel.RelatedObjects) {
         if (ref?.value != null) layeredIds.add(ref.value)
       }
@@ -2403,7 +2437,7 @@ async function ruleLodMaterialLayerMissing(
     const ids = api.GetLineIDsWithType(modelId, typeId)
     for (let i = 0; i < ids.size(); i++) {
       const id = ids.get(i)
-      if (layeredIds.has(id)) continue
+      if (selfOrTypeIn(layeredIds, id, idx)) continue
       try {
         const ent = getLine<IfcBaseEntity>(api, modelId, id)
         const className = TYPE_NAME[typeId] ?? ifcClassNameFromCode(typeId) ?? 'IfcElement'
@@ -2438,7 +2472,7 @@ async function ruleMepSystemMissing(
       // Check that the group is an IfcSystem
       const grp = getLine<{ type: number }>(api, modelId, rel.RelatingGroup.value)
       // IfcSystem and its subtypes: IFC4 exporters write IfcDistributionSystem,
-      // IFC4x3 adds IfcDistributionCircuit. Matching IfcSystem alone flagged
+      // IFC4x3 adds IfcBuiltSystem. Matching IfcSystem alone flagged
       // every element of a correctly systemised IFC4 MEP model.
       if (!SYSTEM_GROUP_TYPES.has(grp.type)) continue
       systemCount++
@@ -2661,6 +2695,13 @@ async function ruleCoordinateOffset(
 const PROXY_OVERUSE_THRESHOLD = 0.05  // 5% of total physical elements
 const PROXY_ABSOLUTE_MIN      = 5     // ignore files with only 1-4 proxies
 
+/** Elements with a shape of their own, proxies included; no openings, assemblies or components (rebar, bolts). */
+function countPhysicalElements(api: IfcAPI, modelId: number): number {
+  let n = 0
+  for (const typeId of drawableElementTypes()) if (!COMPONENT_TYPES.has(typeId)) n += api.GetLineIDsWithType(modelId, typeId).size()
+  return n
+}
+
 async function ruleProxyOveruse(
   api: IfcAPI,
   modelId: number,
@@ -2672,12 +2713,10 @@ async function ruleProxyOveruse(
 
   if (proxyCount < PROXY_ABSOLUTE_MIN) return []
 
-  // Count total physical elements to compute percentage.
-  // Iterate ELEMENT_TYPES which excludes proxies, then add proxyCount.
-  let totalPhysical = proxyCount
-  for (const typeId of ELEMENT_TYPES) {
-    totalPhysical += api.GetLineIDsWithType(modelId, typeId).size()
-  }
+  // Every physical class counts, not only the building ones: in a road model
+  // the kerbs and courses are the elements, and leaving them out made five
+  // proxies among hundreds read as 100 %.
+  const totalPhysical = countPhysicalElements(api, modelId)
 
   if (totalPhysical === 0 || proxyCount / totalPhysical < thresholdFrac) return []
 
@@ -2789,7 +2828,7 @@ async function ruleInvalidIfcVersion(
 // A typical architectural IFC4 file is 20-80 KB/element. Files at >500 KB/el
 // are almost always candidates for re-export with simplified geometry.
 //
-// We only count typed physical elements (from ELEMENT_TYPES) to avoid flagging
+// We only count physical elements (every class with a shape of its own) to avoid flagging
 // small models that are predominantly spatial structure (sites, buildings, storeys).
 // Minimum: ANOMALY_MIN_ELEMENTS prevents false positives on tiny test files.
 
@@ -2802,10 +2841,7 @@ async function ruleFileSizeAnomaly(
   fileBytes: number,
   thresholdBytes: number = FILE_SIZE_BYTES_PER_ELEMENT_THRESHOLD,
 ): Promise<ValidationIssue[]> {
-  let elementCount = 0
-  for (const typeId of ELEMENT_TYPES) {
-    elementCount += api.GetLineIDsWithType(modelId, typeId).size()
-  }
+  const elementCount = countPhysicalElements(api, modelId)
 
   if (elementCount < ANOMALY_MIN_ELEMENTS) return []
 
@@ -2842,25 +2878,28 @@ async function ruleOpeningWithoutHost(
   }
 
   const issues: ValidationIssue[] = []
-  const openingIds = api.GetLineIDsWithType(modelId, IFCOPENINGELEMENT)
-  for (let i = 0; i < openingIds.size(); i++) {
-    const id = openingIds.get(i)
-    if (hostedIds.has(id)) continue
-    try {
-      const ent = getLine<IfcBaseEntity>(api, modelId, id)
-      issues.push({
-        id: newIssueId(),
-        ruleId: 'RULE_OPENING_WITHOUT_HOST',
-        severity: 'warning',
-        expressId: id,
-        globalId: getStr(ent.GlobalId),
-        ifcClass: 'IfcOpeningElement',
-        elementName: getStr(ent.Name) || '(unnamed)',
-        message: 'IfcOpeningElement is not connected to any host element via IfcRelVoidsElement — orphan openings cause geometry errors in viewers and exporters.',
-        path: getSpatialPath(id, idx),
-        autoFixable: false,
-      })
-    } catch { skipCorrupt() /* corrupt entity */ }
+  // A cut in the ground is an opening too: it is nowhere if it is taken from nothing.
+  for (const [typeId, ifcClass] of [[IFCOPENINGELEMENT, 'IfcOpeningElement'], [IFCEARTHWORKSCUT, 'IfcEarthworksCut']] as const) {
+    const openingIds = api.GetLineIDsWithType(modelId, typeId)
+    for (let i = 0; i < openingIds.size(); i++) {
+      const id = openingIds.get(i)
+      if (hostedIds.has(id)) continue
+      try {
+        const ent = getLine<IfcBaseEntity>(api, modelId, id)
+        issues.push({
+          id: newIssueId(),
+          ruleId: 'RULE_OPENING_WITHOUT_HOST',
+          severity: 'warning',
+          expressId: id,
+          globalId: getStr(ent.GlobalId),
+          ifcClass,
+          elementName: getStr(ent.Name) || '(unnamed)',
+          message: `${ifcClass} is not connected to any host element via IfcRelVoidsElement — orphan openings cause geometry errors in viewers and exporters.`,
+          path: getSpatialPath(id, idx),
+          autoFixable: false,
+        })
+      } catch { skipCorrupt() /* corrupt entity */ }
+    }
   }
   return issues
 }
@@ -3315,7 +3354,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       await runRule('RULE_INVALID_GUID_FORMAT', () => ruleInvalidGuidFormat(api!, modelId, idx))
 
     if (rules.RULE_SPATIAL_HIERARCHY)
-      await runRule('RULE_SPATIAL_HIERARCHY', () => ruleSpatialHierarchy(api!, modelId, idx, fileSchema))
+      await runRule('RULE_SPATIAL_HIERARCHY', () => ruleSpatialHierarchy(api!, modelId, idx))
 
     if (rules.RULE_CIRCULAR_REFERENCE)
       await runRule('RULE_CIRCULAR_REFERENCE', () => ruleCircularReference(api!, modelId, idx))
@@ -3365,7 +3404,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       await runRule('RULE_PROJECT_LONGNAME_MISSING', () => ruleProjectLongNameMissing(api!, modelId))
 
     if (rules.RULE_STOREY_ELEVATION_MISSING)
-      await runRule('RULE_STOREY_ELEVATION_MISSING', () => ruleStoreyElevationMissing(api!, modelId, idx))
+      await runRule('RULE_STOREY_ELEVATION_MISSING', () => ruleStoreyElevationMissing(api!, modelId, idx, fileSchema))
 
     if (rules.RULE_ISO19650_PROJECT_INFO)
       await runRule('RULE_ISO19650_PROJECT_INFO', () => ruleIso19650ProjectInfo(api!, modelId))
