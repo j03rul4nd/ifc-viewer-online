@@ -24,7 +24,7 @@
     "notes": [
       "The bridge is invented. It is not the design that Kyoto announced and withdrew in the 1990s, nor any built bridge.",
       "Spans, sections, piles, ramps and lamps are typical sizes. No load, vibration, flood clearance, scour or ground was checked.",
-      "The levels of the file come from the laser survey of GSI Japan (DEM5A): the banks at 38.4 m and the water near 34 m. The map draws a smoother 10 m relief, where the river lies only a little under the streets, so it hides the lower part of the piers.",
+      "The levels of the file come from the laser survey of GSI Japan (DEM5A): the banks at 38.4 m and the water near 34 m. The map draws its ground from the same survey, on a wider grid.",
       "OpenStreetMap gives the order of the railway and the canal under the east bank, not their depth."
     ]
   },
@@ -257,16 +257,16 @@
           "th": "ข้ามเหนือผืนน้ำ"
         },
         "text": {
-          "en": "Boards, benches over the piers and eight lanterns. No load, vibration or flood was calculated: this is a model to look at, not a design.",
-          "es": "Tablas, bancos sobre las pilas y ocho faroles. No se calcularon cargas, vibración ni crecidas: es un modelo para mirar, no un proyecto.",
-          "ca": "Taulons, bancs sobre les piles i vuit fanals. No s’han calculat càrregues, vibració ni crescudes: és un model per mirar, no un projecte.",
-          "fr": "Des planches, des bancs au-dessus des piles et huit lanternes. Ni charges, ni vibrations, ni crues n’ont été calculées : c’est un modèle à regarder, pas un projet.",
-          "de": "Bohlen, Bänke über den Pfeilern und acht Laternen. Lasten, Schwingungen und Hochwasser wurden nicht berechnet: ein Modell zum Ansehen, kein Entwurf.",
-          "it": "Tavole, panchine sopra i piloni e otto lanterne. Carichi, vibrazioni e piene non sono stati calcolati: è un modello da guardare, non un progetto.",
-          "pt": "Tábuas, bancos sobre os pilares e oito lanternas. Cargas, vibração e cheias não foram calculadas: é um modelo para ver, não um projeto.",
-          "ja": "床板、橋脚の上のベンチ、八つの灯籠。荷重、振動、洪水は計算していません。見るためのモデルで、設計ではありません。",
-          "zh": "木板、桥墩上方的长椅和八盏灯笼。未计算荷载、振动或洪水：这是供观看的模型，不是设计。",
-          "th": "แผ่นไม้ ม้านั่งเหนือตอม่อ และโคมแปดดวง ไม่ได้คำนวณน้ำหนักบรรทุก การสั่นสะเทือน หรือน้ำท่วม นี่คือโมเดลสำหรับดู ไม่ใช่แบบก่อสร้าง"
+          "en": "Boards, benches over the piers and eight lanterns, lit when the map is at night. No load, vibration or flood was calculated: this is a model to look at, not a design.",
+          "es": "Tablas, bancos sobre las pilas y ocho faroles, encendidos cuando en el mapa es de noche. No se calcularon cargas, vibración ni crecidas: es un modelo para mirar, no un proyecto.",
+          "ca": "Taulons, bancs sobre les piles i vuit fanals, encesos quan al mapa és de nit. No s’han calculat càrregues, vibració ni crescudes: és un model per mirar, no un projecte.",
+          "fr": "Des planches, des bancs au-dessus des piles et huit lanternes, allumées quand il fait nuit sur la carte. Ni charges, ni vibrations, ni crues n’ont été calculées : c’est un modèle à regarder, pas un projet.",
+          "de": "Bohlen, Bänke über den Pfeilern und acht Laternen, die leuchten, wenn auf der Karte Nacht ist. Lasten, Schwingungen und Hochwasser wurden nicht berechnet: ein Modell zum Ansehen, kein Entwurf.",
+          "it": "Tavole, panchine sopra i piloni e otto lanterne, accese quando sulla mappa è notte. Carichi, vibrazioni e piene non sono stati calcolati: è un modello da guardare, non un progetto.",
+          "pt": "Tábuas, bancos sobre os pilares e oito lanternas, acesas quando é noite no mapa. Cargas, vibração e cheias não foram calculadas: é um modelo para ver, não um projeto.",
+          "ja": "床板、橋脚の上のベンチ、八つの灯籠。地図を夜にすると灯籠がともります。荷重、振動、洪水は計算していません。見るためのモデルで、設計ではありません。",
+          "zh": "木板、桥墩上方的长椅和八盏灯笼，地图切换到夜晚时会亮起。未计算荷载、振动或洪水：这是供观看的模型，不是设计。",
+          "th": "แผ่นไม้ ม้านั่งเหนือตอม่อ และโคมแปดดวงที่จะสว่างเมื่อแผนที่เป็นเวลากลางคืน ไม่ได้คำนวณน้ำหนักบรรทุก การสั่นสะเทือน หรือน้ำท่วม นี่คือโมเดลสำหรับดู ไม่ใช่แบบก่อสร้าง"
         },
         "camera": {
           "position": [

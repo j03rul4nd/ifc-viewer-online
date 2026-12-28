@@ -296,6 +296,19 @@ export function orbitDistance(o: {
   return o.now > wanted / PIVOT_SLACK && o.now < wanted * PIVOT_SLACK ? o.now : wanted
 }
 
+/** A section plane: what lies behind it, against its normal, is not drawn. */
+export interface Cut { point: Vec; normal: Vec }
+
+/**
+ * The lowest a camera may stand at a point of the ground. Where a section has cut
+ * the ground away there is none: one goes down in front of the cut, as far as the
+ * models do, to look at it straight.
+ */
+export function openGround(ground: number, x: number, z: number, cuts: ReadonlyArray<Cut>, modelsBottom: number): number {
+  const gone = cuts.some((c) => (x - c.point.x) * c.normal.x + (ground - c.point.y) * c.normal.y + (z - c.point.z) * c.normal.z < 0)
+  return gone && modelsBottom < ground ? modelsBottom : ground
+}
+
 /**
  * The polar angle nearest to `polar` at which a camera going round `target`
  * clears the ground, or null when no angle does.

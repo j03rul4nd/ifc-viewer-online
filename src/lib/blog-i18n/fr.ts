@@ -11537,7 +11537,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         id: "gsi",
-        title: "Liste des tuiles (tuiles d'altitude DEM10B)",
+        title: "Liste des tuiles (tuiles d'altitude DEM5A, DEM10B)",
         source: "Geospatial Information Authority of Japan",
         url: "https://maps.gsi.go.jp/development/ichiran.html",
         note: "Le terrain sur lequel reposent les maquettes au Japon.",
@@ -11651,7 +11651,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Les deux maquettes sont géoréférencées en JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) et reposent sur les tuiles d'altitude de 10 m de la GSI",
+          "Les deux maquettes sont géoréférencées en JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) et reposent sur les tuiles d'altitude de la GSI (laser à 5 m autour du modèle, 10 m plus loin)",
           { cite: "gsi" },
           ". Le nord de la grille du système de coordonnées planes diffère du nord géographique d'environ 0,08° ici. C'est peu, et la visionneuse le corrige quand même, de sorte que les maquettes sont orientées comme la carte.",
         ],
@@ -11686,7 +11686,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           "Un train est soit à une station, soit entre deux. L'enseigne s'allume donc pour un train à Tochōmae ou qui vient d'en partir.",
           "Les bus Toei ne sont pas suivis par GPS. Chacun est placé à l'arrêt qu'il a franchi en dernier ; le poteau s'allume donc pendant 10 minutes après le passage d'un bus.",
           "L'état des lignes ne signale que les retards de 15 minutes ou plus, et son texte est en japonais.",
-          "Le terrain de 10 m indique environ 3 m de plus que l'altitude relevée à Tochōmae, et environ 2 m de plus à Waseda. Les maquettes reposent sur la surface du terrain plutôt qu'à leurs altitudes relevées.",
+          "Autour des maquettes, le terrain vient du relevé laser à 5 m et se trouve à moins de 0,2 m de l'altitude déclarée par chaque fichier. Plus loin, c'est le modèle à 10 m, qui indiquait 2 à 3 m de trop à ces deux endroits.",
           "Les maquettes sont des reconstitutions illustratives, pas les documents des opérateurs.",
         ],
       },

@@ -80,9 +80,12 @@ function boxBlur(a: Float32Array, W: number, r: number): void {
  *    (unless `easeSource` is false: then the source's samples stay bit-exact
  *    and the whole seam correction lives on the filling side — the mosaic).
  *
+ * With `shiftFar: false` the far fill keeps its own heights: for two models of
+ * one survey office, on one datum, where neither is off as a whole.
+ *
  * Returns the mean offset (source − fill along the seam), metres.
  */
-export function blendWithFill(g: Float32Array, fill: Float32Array, W: number, band: number, opts: { easeSource?: boolean } = {}): number {
+export function blendWithFill(g: Float32Array, fill: Float32Array, W: number, band: number, opts: { easeSource?: boolean; shiftFar?: boolean } = {}): number {
   const easeSource = opts.easeSource !== false
   const N = W * W
   const isHole = new Uint8Array(N)
@@ -116,7 +119,7 @@ export function blendWithFill(g: Float32Array, fill: Float32Array, W: number, ba
     const local = m[k] > 1e-6 ? rm[k] / m[k] : offset
     if (isHole[k]) {
       const t = Math.min(1, dToSource[k] / band)
-      g[k] = fill[k] + local * (1 - t) + offset * t
+      g[k] = fill[k] + local * (1 - t) + (opts.shiftFar === false ? 0 : offset * t)
     } else if (easeSource && dToHole[k] < inner) {
       const w = dToHole[k] / inner
       g[k] = g[k] * w + (fill[k] + local) * (1 - w)

@@ -105,6 +105,9 @@ export const ICGC_MET5_SOURCE: DemSource = {
  *
  * Encoding: v = R·2¹⁶ + G·2⁸ + B, hundredths of a metre, two's complement over
  * 24 bits; 2²³ (0x800000) = no data, which is the sea here.
+ *
+ * Round the site its 5 m laser tiles (DEM5A, same office, encoding and terms) take
+ * the place of these where they exist: gsi-laser.
  */
 export const GSI_DEM10B_SOURCE: DemSource = {
   id: 'gsi-dem10b',
@@ -126,7 +129,7 @@ export const GSI_DEM10B_SOURCE: DemSource = {
     return (v < 0x800000 ? v : v - 0x1000000) * 0.01
   },
   bareEarth: true,
-  attribution: 'Terrain: 標高タイル DEM10B — 国土地理院 (Geospatial Information Authority of Japan)',
+  attribution: 'Terrain: 標高タイル DEM5A, DEM10B — 国土地理院 (Geospatial Information Authority of Japan)',
 }
 
 /**
