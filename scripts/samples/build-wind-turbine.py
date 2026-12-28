@@ -248,7 +248,7 @@ m.pset('Pset_ElectricGeneratorTypeCommon', [gen], {'MaximumPowerOutput': V('IfcP
 FL = t.NZ0 + .545
 nput('IfcTransformer', 'Converter', t.cabinets(3.4, 2.0, .6, 5), x=0, y=0, ptype='FREQUENCY').ObjectPlacement = E('IfcLocalPlacement', NACELLE.ObjectPlacement, m.AX(*(lambda x, y: (x * math.cos(FACE) - y * math.sin(FACE), x * math.sin(FACE) + y * math.cos(FACE)))(-9.75, 1.42), FL, FACE))
 at = lambda x, y: (x * math.cos(FACE) - y * math.sin(FACE), x * math.sin(FACE) + y * math.cos(FACE))
-x, y = at(-6.1, -1.60); trafo = add('IfcTransformer', 'Transformer to 30 kV', NACELLE, t.transformer(), x=x, y=y, z=FL, yaw=FACE, ptype='VOLTAGE')
+x, y = at(-9.1, -1.42); trafo = add('IfcTransformer', 'Transformer to 30 kV', NACELLE, t.transformer(), x=x, y=y, z=FL, yaw=FACE, ptype='VOLTAGE')
 m.pset('Pset_TransformerTypeCommon', [trafo], {'SecondaryVoltage': V('IfcElectricVoltageMeasure', 30000.0), 'PrimaryVoltage': V('IfcElectricVoltageMeasure', 690.0), 'MaximumApparentPower': V('IfcPowerMeasure', 7.6e6)}, 'transformer')
 x, y = at(-2.9, 1.75); add('IfcUnitaryControlElement', 'Control cabinet in the nacelle', NACELLE, t.control_cabinet(), x=x, y=y, z=FL, yaw=FACE, ptype='CONTROLPANEL')
 nput('IfcHeatExchanger', 'Cooler on the roof', t.cooler(), ptype='USERDEFINED', otype='RADIATOR')

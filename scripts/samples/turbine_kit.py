@@ -351,8 +351,8 @@ def bedplate():
 
 
 def bed_floor():
-    s = box(-9.9, -2.02, 3.0, 2.02).difference(box(-9.6, -1.5, 3.3, 1.5)); k = plate(Kit(), 'deck', s, NZ0 + .52, NZ0 + .545, side='steel')
-    k.merge(plate(Kit(), 'deck', box(-9.9, -1.5, -9.62, 1.5), NZ0 + .52, NZ0 + .545, side='steel')); return k
+    """Decks beside the machines and across the bay behind the generator, where the transformer stands."""
+    return plate(Kit(), 'deck', box(-9.9, -2.02, 3.0, 2.02).difference(box(-6.3, -1.5, 3.3, 1.5)), NZ0 + .52, NZ0 + .545, side='steel')
 
 
 # The drive train, round the shaft: x along it, 0 at the middle of the rotor.
