@@ -18,6 +18,7 @@ import { ngsiEntities, ngsiRecord, type NgsiConfig } from './ngsi'
 import { flattenProperties, type FlatProp } from './flatten-props'
 import { testFilter, type Filter } from '../layers/style-groups'
 import { isGelfs, gelfsRecords } from '../layers/records'
+import { measuringRecords } from '../ski/measured-snow'
 import type { SpatialNode } from '../../types'
 
 // ── Sources & readings ─────────────────────────────────────────────────────────
@@ -116,6 +117,10 @@ export function parseReadings(
       return { sourceId: source.id, deviceId: String(record.id), props: flattenProperties(record), at: parseTime(record.observedAt) ?? receivedAt }
     })
   }
+  // Measured snow: the points say who they are, and their clocks are Italy's (measured-snow).
+  // One without a date is as old as can be, not as new as its answer.
+  const snow = listPath ? null : measuringRecords(body)
+  if (snow) return snow.map((p) => ({ sourceId: source.id, deviceId: p.id, props: flattenProperties(p), at: parseTime(p.measured_at) ?? 0 }))
   // Known shapes whose answer lies deeper than a rule can reach get the same
   // summary their data layer gets: a GELFS charging location becomes
   // "state: available, ports_available: 2" (records.ts) instead of a status
@@ -204,8 +209,14 @@ export interface Binding {
   staleAfterS: number
   /** Extra targets chosen by query, on top of `targets`. */
   query?: TargetQuery | null
-  /** Floating label over the elements with this metric's value (null = none). */
-  label?: { field: string } | null
+  /**
+   * Floating label over the elements with this metric's value (null = none). `unit` follows the
+   * number. `measured`: a value somebody took at a time; the label says so and when, on the clock
+   * of that time zone, and once it is stale it gives the date and no longer the value.
+   */
+  label?: { field: string; unit?: string; measured?: string } | null
+  /** One piece of what another binding shows (a centimetre of a scale): it paints, and no list or legend names it. */
+  part?: boolean
   /** Metric holding an image URL (camera snapshot) shown in the inspector (null = none). */
   media?: { field: string } | null
 }

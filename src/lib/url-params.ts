@@ -210,6 +210,8 @@ export interface AppUrlParams {
    * Default: the palette by class, studio light.
    */
   finish?: 'clay' | 'daylight' | 'file'
+  /** `?anchor=first` — with several located models, the map stands on the first of the link, not on the last to attach. */
+  anchor?: 'first'
   /**
    * `?camera=px,py,pz,tx,ty,tz` — open on this exact camera (scene metres, Y
    * up: eye then orbit target), once the models are in. Wins over `view`.
@@ -507,6 +509,7 @@ export function parseAppUrlParams(search?: string): AppUrlParams {
     turntable: parseTurntable(p.get('turntable')),
     grid: parseBool(p.get('grid')),
     finish: parseFinish(p.get('finish')),
+    anchor: p.get('anchor') === 'first' ? 'first' : undefined,
     camera: parseCamera(p.get('camera')),
     section: parseSection(p.get('section')),
     hideFeatures: (p.get('hide') ?? '').split(',').map((x) => x.trim()).filter((x) => /^[nwr]\d{1,15}$/.test(x)).slice(0, 200),

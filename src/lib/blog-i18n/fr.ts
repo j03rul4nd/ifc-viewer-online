@@ -24,6 +24,7 @@ import { PERFORMANCE_POSTS_FR } from './performance-fr'
 import { REAL_PLACE_POSTS_FR } from './real-places-fr'
 import { LIVING_MODEL_POSTS_FR } from './living-models-fr'
 import { BUILT_MODEL_POSTS_FR } from './built-models-fr'
+import { SNOW_GONDOLA_POST_FR } from './snow-gondola-fr'
 import { EXPORT_SYMPTOM_POSTS_FR } from './export-symptoms-fr'
 
 export const BLOG_POSTS_FR_PACK: BlogPost[] = [
@@ -26698,5 +26699,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
   ...REAL_PLACE_POSTS_FR,
   ...LIVING_MODEL_POSTS_FR,
   ...BUILT_MODEL_POSTS_FR,
+  SNOW_GONDOLA_POST_FR,
   ...EXPORT_SYMPTOM_POSTS_FR,
 ]

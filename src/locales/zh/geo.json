@@ -989,6 +989,12 @@
         "scheduled": "稍后开放",
         "unknown": "未知"
       }
+    },
+    "snow": {
+      "chip": "积雪深度：实测",
+      "range": "{{n}} 个测点 {{range}} 厘米 · {{when}}",
+      "drawn": "雪地：根据 {{n}} 个测点绘制",
+      "old": "近期无测量 · 最近一次 {{when}}"
     }
   },
   "object": {

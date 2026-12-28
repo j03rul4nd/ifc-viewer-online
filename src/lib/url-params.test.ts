@@ -614,6 +614,11 @@ describe('grid and finish (v1.20)', () => {
     expect(parseAppUrlParams('?embed=1&finish=Daylight').finish).toBe('daylight')
     expect(parseAppUrlParams('?embed=1&finish=neon').finish).toBeUndefined()
   })
+
+  it('reads anchor=first, ignores anything else', () => {
+    expect(parseAppUrlParams('?model=/a.ifc,/b.ifc&map=terrain&anchor=first').anchor).toBe('first')
+    expect(parseAppUrlParams('?model=/a.ifc&map=terrain&anchor=last').anchor).toBeUndefined()
+  })
 })
 
 describe('turntable (v1.15)', () => {

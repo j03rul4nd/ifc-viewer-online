@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'fs'
 import path from 'path'
 import { HOME_LANGS } from './home-copy'
 import { STORY } from './home-story'
-import { WORKSPACE_COPY, clipFor, seeAll } from './home-workspace'
+import { SHORT, WORKSPACE_COPY, clipFor, seeAll } from './home-workspace'
 import { videosPath } from '../../lib/videos/videos-page'
 import { storySectionsHtml, workspaceHtml } from '../../../scripts/seo/home-story-html'
 
@@ -45,7 +45,7 @@ describe('home workspace section', () => {
 
   it('plays the page language when recorded, else English, and every file exists', () => {
     for (const l of HOME_LANGS) {
-      for (const id of ['launch']) {
+      for (const id of ['launch', ...SHORT, 'film-door', 'ws-week'].filter((x) => clipFor(x, 'en'))) {
         const v = clipFor(id, l)
         expect(v, `${id} ${l}`).not.toBeNull()
         const recorded = existsSync(path.join(ROOT, 'public/media/launch', l, `${id}.mp4`))

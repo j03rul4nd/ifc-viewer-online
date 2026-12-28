@@ -12,7 +12,8 @@
 
 import manifest from '../../../public/media/launch/manifest.json'
 import type { HomeLang } from './home-copy'
-import { VIDEOS_COPY, videosPath } from '../../lib/videos/videos-page'
+import { PRODUCT_FILMS } from '../../lib/videos/product-films'
+import { SOON, VIDEOS_COPY, videosPath } from '../../lib/videos/videos-page'
 
 interface ClipEntry { id: string; lang: string; orientation: string; width: number; height: number; duration: number; src: string; poster: string }
 const CLIPS = (manifest as { videos: ClipEntry[] }).videos
@@ -26,6 +27,15 @@ export function clipFor(id: string, l: HomeLang): Clip | null {
   return v ? { src: v.src, poster: v.poster, width: v.width, height: v.height, duration: v.duration, lang: v.lang } : null
 }
 
+export { SOON }
+/** The film of the section: the newest that is there. And up to three short ones under it, each with one question. */
+export const BIG = ['ws-week', 'film-door', 'launch'] as const
+export const SHORT = ['ws-behind', 'ws-changed', 'ws-client'] as const
+export const bigFilm = (l: HomeLang): Clip | null => BIG.map((id) => clipFor(id, l)).find(Boolean) ?? null
+export interface Short { id: string; title: string; line: string; wide: Clip; tall?: Clip }
+export function shorts(l: HomeLang): Short[] {
+  return SHORT.flatMap((id) => { const wide = clipFor(id, l), up = CLIPS.find((v) => v.id === id && v.lang === wide?.lang && v.orientation === 'vertical'); return wide ? [{ id, ...PRODUCT_FILMS[id][l], wide, tall: up && { ...up } }] : [] })
+}
 export interface WorkspaceCopy {
   label: string
   title: string
@@ -123,8 +133,8 @@ export const WORKSPACE_COPY: Record<HomeLang, WorkspaceCopy> = {
 
 /** Film button text with its length filled in. */
 export function filmLabel(l: HomeLang): string {
-  const film = clipFor('launch', l)
-  return WORKSPACE_COPY[l].film.replace('{s}', String(Math.round(film?.duration ?? 80)))
+  const v = bigFilm(l), c = WORKSPACE_COPY[l], long = c.film.replace('{s}', String(Math.round(v?.duration ?? 0)))
+  return v?.src.endsWith('/launch.mp4') ? long : `${c.play} ${long.slice(long.lastIndexOf('('))}` // the new ones are a story, not a tour
 }
 
 /** The button under the film: every clip on its own page. */
