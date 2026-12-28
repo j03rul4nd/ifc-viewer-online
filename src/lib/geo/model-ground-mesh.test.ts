@@ -78,6 +78,25 @@ describe('the street opened at a model', () => {
     }
     expect(p.reduce((m, v) => Math.max(m, v.x), 0)).toBeGreaterThan(300)
   })
+  it('leaves the mouth of a tunnel free of the hillside drawn again', () => {
+    // A road at 40 m goes into a hill at x = 9; the ground climbs over the tube, 8 m high, within 12 m.
+    const hill = (x: number): number => 40 + Math.max(0, Math.min(x - 9, 60)) * 0.9
+    const tunnel: ModelGround = {
+      ...stair, rings: [{ zone: 'open', by: 'ramp', outer: rect(0, 0, 9, 9), holes: [], areaM2: 81 }], box: rect(-5, -3, 60, 12) as ModelGround['box'],
+      boreRoadAt: (x, z) => (x > 9 && x < 60 && z > -2 && z < 11 ? 40 : null), peakAt: (x, z) => (x > 9 && x < 60 && z > 0 && z < 9 ? 48 : null),
+    }
+    const at = (...g: ModelGround[]): THREE.Vector3[] => points(buildModelGround(g, hill, false)!.object.children.find((c) => c.name === 'model-ground-hill') as THREE.Mesh)
+    const inside = (p: THREE.Vector3[]): number => p.filter((v) => v.x > 10 && v.x < 58 && v.z > 0.5 && v.z < 8.5 && v.y < 47.9).length
+    expect(inside(at({ ...tunnel, boreRoadAt: undefined }))).toBeGreaterThan(20)
+    expect(inside(at(tunnel))).toBe(0)
+    // Nor does the hill round the next file, a toll with a dip of its own, stand in it.
+    const toll: ModelGround = { ...stair, rings: [{ zone: 'open', by: 'ramp', outer: rect(-30, 0, -21, 6), holes: [], areaM2: 54 }], box: rect(-35, -3, 12, 9) as ModelGround['box'] }
+    expect(inside(at(toll))).toBeGreaterThan(20)
+    expect(inside(at(toll, tunnel))).toBe(0)
+    // Over the vault and at both sides the hill is still there.
+    expect(at(tunnel).some((v) => v.x > 25 && v.x < 55 && v.z > 1 && v.z < 8 && v.y > 48)).toBe(true)
+    expect(at(tunnel).some((v) => v.x > 12 && v.x < 18 && v.z > 14)).toBe(true)
+  })
   it('hides the hillside from a room under it too: a second lid below the ground, facing down', () => {
     const hill = (x: number): number => 40 - x * 0.4
     const all = buildModelGround([stair], hill, false)!.object.children as THREE.Mesh[]
