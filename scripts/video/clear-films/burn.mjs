@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { ADDRESS, END, FREE, WORDS } from './words.mjs'
+import { ADDRESS, END, FREE, PLACE, WORDS } from './words.mjs'
 
 const [film, input, output, lang, shape = 'wide', sound = '-', crf = '23'] = process.argv.slice(2)
 if (!WORDS[film] || !FREE[lang]) throw new Error('burn.mjs <film> <in.mp4> <out.mp4> <lang> [wide|tall] [sound.wav] [crf]')
@@ -34,7 +34,7 @@ const picture = (name, body, cls = '', shade = true) => {
   return png
 }
 const lines = WORDS[film].map(([a, b, t], i) => ({ a, b, png: picture(`w${i}`, `<p>${t[lang].split('|').map(esc).join('<br>')}</p>`) }))
-if (END[film] !== undefined) lines.push({ a: END[film], b: Infinity, png: picture('end', `<p>IFC Viewer Online<small>${ADDRESS}<br>${esc(FREE[lang])}</small></p>`, 'end') })
+if (END[film] !== undefined) lines.push({ a: END[film], b: Infinity, png: picture('end', `<p>IFC Viewer Online<small>${ADDRESS}<br>${esc((film.startsWith('ws-') ? PLACE : FREE)[lang])}</small></p>`, 'end') })
 // The city around comes from OpenStreetMap: its credit is on the whole film.
 lines.push({ a: 0, b: 1e4, png: picture('credit', '<i>© OpenStreetMap contributors</i>', '', false) })
 // Each picture only exists while it is read: five of them laid on every frame made it ten times slower.
