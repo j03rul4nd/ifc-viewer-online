@@ -989,6 +989,12 @@
         "scheduled": "Ouvre plus tard",
         "unknown": "Inconnu"
       }
+    },
+    "snow": {
+      "chip": "Hauteur de neige : mesurée",
+      "range": "{{range}} cm en {{n}} points · {{when}}",
+      "drawn": "Sol enneigé : dessiné à partir de {{n}} points",
+      "old": "Pas de mesure récente · dernière : {{when}}"
     }
   },
   "object": {

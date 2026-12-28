@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { attachSkiGround, attachSnowCap, showSkiGround, skiGroundActive, type SkiGroundData } from './ski-ground-shader'
+import { attachSkiGround, attachSnowCap, showSkiGround, showSnowDepth, SKI_GROUND, skiGroundActive, type SkiGroundData } from './ski-ground-shader'
 
 const data: SkiGroundData = {
   field: { w: 1, h: 1, cell: 1, x0: 0, z0: 0, dist: new Float32Array(2), cls: new Uint8Array(1), covered: 0 },
@@ -33,6 +33,27 @@ describe('winter ground in the map materials', () => {
     showSkiGround(null)
     expect(compile(m, plain)).toBe(plain)
     expect(m.defines).not.toHaveProperty('SKI_GROUND')
+  })
+
+  it('has the code and the line it had until somebody measured the snow, and again after', () => {
+    const m = new THREE.MeshBasicMaterial()
+    attachSkiGround(m, wiring)
+    showSkiGround(data)
+    expect(m.defines).not.toHaveProperty('SKI_DEEP')
+    expect(SKI_GROUND.uSkiLine.value).toBe(1500)
+    showSnowDepth([{ altM: 970, cm: 0 }, { altM: 1570, cm: 30 }])
+    expect(m.defines).toHaveProperty('SKI_DEEP')
+    expect(SKI_GROUND.uSkiLine.value).toBe(970)
+    expect(SKI_GROUND.uSkiDeep.value.map((v) => v.y)).toEqual([0, 30, 30, 30])
+    // The ground is built again: the measured line stays. A flat map has no heights and keeps its own.
+    showSkiGround({ ...data, snowLineM: 1400 })
+    expect(SKI_GROUND.uSkiLine.value).toBe(970)
+    showSkiGround({ ...data, snowLineM: -1e4 })
+    expect(SKI_GROUND.uSkiLine.value).toBe(-1e4)
+    showSkiGround(data)
+    showSnowDepth(null)
+    expect(m.defines).not.toHaveProperty('SKI_DEEP')
+    expect(SKI_GROUND.uSkiLine.value).toBe(1500)
   })
 
   it('declares its functions also where a wrapper has split main', () => {

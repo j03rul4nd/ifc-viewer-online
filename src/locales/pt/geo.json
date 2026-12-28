@@ -989,6 +989,12 @@
         "scheduled": "Abre mais tarde",
         "unknown": "Desconhecido"
       }
+    },
+    "snow": {
+      "chip": "Altura da neve: medida",
+      "range": "{{range}} cm em {{n}} pontos · {{when}}",
+      "drawn": "Solo nevado: desenhado a partir de {{n}} pontos",
+      "old": "Sem medição recente · última: {{when}}"
     }
   },
   "object": {

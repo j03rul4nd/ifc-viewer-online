@@ -86,7 +86,7 @@ const home = (l) => (l === 'en' ? '/' : `/${l}/`)
  * pages-routes.test.ts reads them out of src/ and fails when one is missing here.
  */
 export const APP_PARAMS = [
-  'accent', 'analysis', 'analytics', 'asbuilt', 'autoframe', 'bg', 'billing', 'bimo3d', 'by', 'camera', 'compare',
+  'accent', 'analysis', 'analytics', 'anchor', 'asbuilt', 'autoframe', 'bg', 'billing', 'bimo3d', 'by', 'camera', 'compare',
   'controls', 'demo', 'drawings', 'embed', 'explore', 'file', 'fill', 'find', 'finish', 'flood', 'frag', 'governor',
   'grid', 'hide', 'home', 'interior', 'internal', 'invite', 'isolate', 'lang', 'layers', 'levels', 'lite', 'look', 'map', 'mapshare', 'tiles', 'model', 'moon', 'mountains',
   'name', 'openness', 'origin', 'panel', 'panels', 'preview', 'rail', 'rails', 'ref', 'rule', 'scan', 'scene', 'section', 'select', 'shared',

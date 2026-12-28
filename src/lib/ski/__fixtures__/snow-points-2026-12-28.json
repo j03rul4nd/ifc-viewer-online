@@ -1,0 +1,182 @@
+{
+ "TotalResults": 85,
+ "TotalPages": 1,
+ "CurrentPage": 1,
+ "PreviousPage": null,
+ "NextPage": null,
+ "Seed": null,
+ "Items": [
+  {
+   "Id": "0800905DB9362FFAA0DD46FCA1494BA2",
+   "Shortname": "Talstation Kabinenbahn Skigebiet Reinswald",
+   "SnowHeight": "30",
+   "newSnowHeight": "20",
+   "Temperature": "4",
+   "LastSnowDate": "2026-12-25T00:00:00",
+   "LastUpdate": "2026-12-27T07:54:40.563",
+   "GpsInfo": [
+    {
+     "Default": null,
+     "Gpstype": "position",
+     "Altitude": 1570.0,
+     "Geometry": null,
+     "Latitude": 46.68830108642578,
+     "Longitude": 11.42020034790039,
+     "AltitudeUnitofMeasure": "m"
+    }
+   ],
+   "LicenseInfo": {
+    "Author": "",
+    "License": "CC0",
+    "ClosedData": false,
+    "LicenseHolder": "https://www.lts.it"
+   }
+  },
+  {
+   "Id": "116107F2300B9524375385F18FB10F8A",
+   "Shortname": "Bergstation Pichlberg Kabinenbahn Skigebiet Reinswald",
+   "SnowHeight": "40",
+   "newSnowHeight": "25",
+   "Temperature": "4",
+   "LastSnowDate": "2026-12-25T00:00:00",
+   "LastUpdate": "2026-12-27T07:54:31.887",
+   "GpsInfo": [
+    {
+     "Default": null,
+     "Gpstype": "position",
+     "Altitude": 2130.0,
+     "Geometry": null,
+     "Latitude": 46.695499420166016,
+     "Longitude": 11.440500259399414,
+     "AltitudeUnitofMeasure": "m"
+    }
+   ],
+   "LicenseInfo": {
+    "Author": "",
+    "License": "CC0",
+    "ClosedData": false,
+    "LicenseHolder": "https://www.lts.it"
+   }
+  },
+  {
+   "Id": "1FCB5F5E010D5FC9A51290C37C2A5CDB",
+   "Shortname": "Bergstation Sessellift Sattele Skigebiet Reinswald",
+   "SnowHeight": "40",
+   "newSnowHeight": "25",
+   "Temperature": "2.2",
+   "LastSnowDate": "2026-12-25T00:00:00",
+   "LastUpdate": "2026-12-27T07:54:24.933",
+   "GpsInfo": [
+    {
+     "Default": null,
+     "Gpstype": "position",
+     "Altitude": 2460.0,
+     "Geometry": null,
+     "Latitude": 46.700599670410156,
+     "Longitude": 11.455699920654297,
+     "AltitudeUnitofMeasure": "m"
+    }
+   ],
+   "LicenseInfo": {
+    "Author": "",
+    "License": "CC0",
+    "ClosedData": false,
+    "LicenseHolder": "https://www.lts.it"
+   }
+  },
+  {
+   "Id": "30199039B91DBAE7B652BECE0C6391C1",
+   "Shortname": "Mittelstation",
+   "SnowHeight": "80",
+   "newSnowHeight": "0",
+   "Temperature": "0 °",
+   "LastSnowDate": "0001-01-01T00:00:00",
+   "LastUpdate": "2022-03-04T00:05:09.75",
+   "GpsInfo": [
+    {
+     "Default": null,
+     "Gpstype": "position",
+     "Altitude": 2002.0,
+     "Geometry": null,
+     "Latitude": 46.74586,
+     "Longitude": 11.954069,
+     "AltitudeUnitofMeasure": "m"
+    }
+   ],
+   "LicenseInfo": {
+    "Author": "",
+    "License": "CC0",
+    "ClosedData": false,
+    "LicenseHolder": "https://www.lts.it"
+   }
+  },
+  {
+   "Id": "50281D75D87D1F433A44ED3F15A14CD0",
+   "Shortname": "Jochgrimm",
+   "SnowHeight": "10",
+   "newSnowHeight": "0",
+   "Temperature": "0 °",
+   "LastSnowDate": "0001-01-01T00:00:00",
+   "LastUpdate": "2017-12-18T09:05:01",
+   "GpsInfo": [
+    {
+     "Default": null,
+     "Gpstype": "position",
+     "Altitude": 2000.0,
+     "Geometry": null,
+     "Latitude": 46.346854,
+     "Longitude": 11.453365,
+     "AltitudeUnitofMeasure": "m"
+    }
+   ],
+   "LicenseInfo": {
+    "Author": "",
+    "License": "CC0",
+    "ClosedData": false,
+    "LicenseHolder": "https://www.lts.it"
+   }
+  },
+  {
+   "Id": "60886E2DA1F5BF6920996258DC5801F6",
+   "Shortname": "Pustertal Kiens",
+   "SnowHeight": null,
+   "newSnowHeight": null,
+   "Temperature": "-2",
+   "LastSnowDate": null,
+   "LastUpdate": "2026-12-15T00:02:51.25",
+   "GpsInfo": [
+    {
+     "Default": null,
+     "Gpstype": "position",
+     "Altitude": 796.0,
+     "Geometry": null,
+     "Latitude": 46.80590057373047,
+     "Longitude": 11.837800025939941,
+     "AltitudeUnitofMeasure": "m"
+    }
+   ],
+   "LicenseInfo": {
+    "Author": "",
+    "License": "CC0",
+    "ClosedData": false,
+    "LicenseHolder": "https://www.lts.it"
+   }
+  },
+  {
+   "Id": "AEDD9C645F744648873E6EEFF61E9E8D",
+   "Shortname": "Bergstation",
+   "SnowHeight": "45",
+   "newSnowHeight": "20",
+   "Temperature": null,
+   "LastSnowDate": "2026-12-22T00:00:00",
+   "LastUpdate": "2026-12-22T16:12:04.81",
+   "GpsInfo": null,
+   "LicenseInfo": {
+    "Author": "",
+    "License": "CC0",
+    "ClosedData": false,
+    "LicenseHolder": "https://www.lts.it"
+   }
+  }
+ ]
+}

@@ -1,0 +1,3047 @@
+{
+ "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+ "format": "ifc-viewer-scene",
+ "v": 1,
+ "meta": {
+  "title": "Reinswald — a gondola station at work, with measured snow (demo)",
+  "description": "A demo IFC 4.3 gondola station where the mapped gondola of Reinswald (Sarntal, South Tyrol) starts, on the 3D map of its mountain. The mapped rope runs onto the model’s drive wheel, a simulated day opens and closes the lifts, and two IFC snow gauges show the depth people measured there, with its date.",
+  "license": "CC BY 4.0 (this scene document). Lifts, pistes and buildings: © OpenStreetMap contributors (ODbL). Snow depth: Open Data Hub South Tyrol / LTS (CC0).",
+  "tags": [
+   "ski",
+   "south tyrol",
+   "gondola",
+   "IFC 4.3",
+   "digital twin",
+   "snow depth",
+   "measured",
+   "simulated",
+   "demo"
+  ],
+  "place": {
+   "name": "Reinswald (San Martino), Sarntal, South Tyrol (Italy)",
+   "lat": 46.6881946,
+   "lon": 11.420581
+  },
+  "createdAt": "2026-12-28T00:00:00Z",
+  "notes": [
+   "SIMULATED: the states of lifts and pistes, a day in 24 seconds. They are not the resort’s and never were.",
+   "MEASURED: the snow depths, published for three points by the Open Data Hub South Tyrol (CC0). They are asked for when the scene opens; one older than 48 hours is not shown as current.",
+   "The white of the ground is drawn from those three points: straight lines between their heights, and 5 cm less for every 100 m below the lowest, which is an assumption.",
+   "The station and the gauges are invented, with typical dimensions. They are not the ones that stand there and were not made from any drawing of the operator.",
+   "Where the lift starts, its direction, name and cabin size come from OpenStreetMap; tower heights and sag are estimates of the map."
+  ]
+ },
+ "models": [
+  {
+   "url": "/models/ski/reinswald-gondola-station.ifc",
+   "name": "reinswald-gondola-station.ifc"
+  },
+  {
+   "url": "/models/ski/reinswald-snow-gauge-top.ifc",
+   "name": "reinswald-snow-gauge-top.ifc"
+  }
+ ],
+ "twin": {
+  "sources": [
+   {
+    "id": "map-ski-lifts",
+    "name": "Lifts and pistes (simulated day)",
+    "url": "sim:ski-day",
+    "intervalS": 5,
+    "enabled": true,
+    "mapping": {
+     "listPath": "lifts",
+     "idField": "id",
+     "timeField": "updatedAt"
+    }
+   },
+   {
+    "id": "map-ski-runs",
+    "name": "Lifts and pistes (simulated day)",
+    "url": "sim:ski-day",
+    "intervalS": 5,
+    "enabled": true,
+    "mapping": {
+     "listPath": "runs",
+     "idField": "id",
+     "timeField": "updatedAt"
+    }
+   },
+   {
+    "id": "map-snow",
+    "name": "Snow depth, measured (Open Data Hub South Tyrol)",
+    "url": "https://tourism.opendatahub.com/v1/Weather/Measuringpoint?idlist=0800905DB9362FFAA0DD46FCA1494BA2,116107F2300B9524375385F18FB10F8A,1FCB5F5E010D5FC9A51290C37C2A5CDB&fields=Id,Shortname,SnowHeight,newSnowHeight,Temperature,LastSnowDate,LastUpdate,GpsInfo,LicenseInfo",
+    "intervalS": 900,
+    "enabled": true,
+    "mapping": {
+     "listPath": "",
+     "idField": "id",
+     "timeField": "measured_at"
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "id": "station-lamps",
+    "name": "Gondola: lights of the station",
+    "names": {
+     "es": "Telecabina: luces de la estación",
+     "ca": "Telecabina: llums de l’estació",
+     "fr": "Télécabine : lampes de la gare",
+     "de": "Gondelbahn: Lampen der Station",
+     "it": "Cabinovia: luci della stazione",
+     "pt": "Telecabina: luzes da estação",
+     "ja": "ゴンドラ：駅舎のランプ",
+     "zh": "缆车：车站指示灯",
+     "th": "กระเช้า: ไฟของสถานี"
+    },
+    "sourceId": "map-ski-lifts",
+    "deviceId": "w28167475",
+    "targets": [
+     {
+      "globalId": "10oIR7kBHN8PJWRbry_oEs",
+      "label": "Gate light 1"
+     },
+     {
+      "globalId": "3ROJD7vF9NeegIlAFzhahX",
+      "label": "Gate light 2"
+     },
+     {
+      "globalId": "0lfUJct5DQswjRqOckuwvO",
+      "label": "Gate light 3"
+     },
+     {
+      "globalId": "2bsNIdxBLHuARSxawfrzfE",
+      "label": "Gate light 4"
+     },
+     {
+      "globalId": "3eVBFFHZHTJAUOLSjnQc_V",
+      "label": "Gate light 5"
+     },
+     {
+      "globalId": "1Pkv76apnQyBVB8SHPihQE",
+      "label": "Lift state light strip, slope side"
+     },
+     {
+      "globalId": "125XfcDY5Ssw11EF6nRCdp",
+      "label": "Lift state light strip, village side"
+     },
+     {
+      "globalId": "1ydmObq_fNE90vXNVMJt7W",
+      "label": "Lift state light, slope side"
+     },
+     {
+      "globalId": "0D372kFMvSzBQNR4XiTPnB",
+      "label": "Lift state light, village side"
+     }
+    ],
+    "rules": [
+     {
+      "id": "running",
+      "name": "Running (simulated)",
+      "names": {
+       "es": "En marcha (simulado)",
+       "ca": "En marxa (simulat)",
+       "fr": "En marche (simulé)",
+       "de": "In Betrieb (simuliert)",
+       "it": "In funzione (simulato)",
+       "pt": "Em marcha (simulado)",
+       "ja": "運転中（シミュレーション）",
+       "zh": "运行中（模拟）",
+       "th": "กำลังทำงาน (จำลอง)"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "status",
+        "op": "eq",
+        "value": "open"
+       }
+      ],
+      "effect": {
+       "color": "#35c26a",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "held",
+      "name": "Stopped by wind (simulated)",
+      "names": {
+       "es": "Parado por viento (simulado)",
+       "ca": "Aturat pel vent (simulat)",
+       "fr": "Arrêté par le vent (simulé)",
+       "de": "Wegen Wind angehalten (simuliert)",
+       "it": "Fermo per vento (simulato)",
+       "pt": "Parado pelo vento (simulado)",
+       "ja": "強風で停止中（シミュレーション）",
+       "zh": "因大风停运（模拟）",
+       "th": "หยุดเพราะลม (จำลอง)"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "status",
+        "op": "eq",
+        "value": "hold"
+       }
+      ],
+      "effect": {
+       "color": "#ff5a00",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "closed",
+      "name": "Closed (simulated)",
+      "names": {
+       "es": "Cerrado (simulado)",
+       "ca": "Tancat (simulat)",
+       "fr": "Fermé (simulé)",
+       "de": "Geschlossen (simuliert)",
+       "it": "Chiuso (simulato)",
+       "pt": "Fechado (simulado)",
+       "ja": "営業時間外（シミュレーション）",
+       "zh": "已关闭（模拟）",
+       "th": "ปิด (จำลอง)"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "status",
+        "op": "eq",
+        "value": "closed"
+       }
+      ],
+      "effect": {
+       "color": "#e0392b",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": "#8a9097",
+    "staleAfterS": 900
+   },
+   {
+    "id": "state-board",
+    "name": "Gondola: board over the gates",
+    "names": {
+     "es": "Telecabina: panel sobre los tornos",
+     "ca": "Telecabina: panell sobre els torns",
+     "fr": "Télécabine : panneau au-dessus des portillons",
+     "de": "Gondelbahn: Tafel über den Drehkreuzen",
+     "it": "Cabinovia: tabellone sopra i tornelli",
+     "pt": "Telecabina: painel sobre as catracas",
+     "ja": "ゴンドラ：改札上の表示板",
+     "zh": "缆车：闸机上方显示屏",
+     "th": "กระเช้า: ป้ายเหนือประตูหมุน"
+    },
+    "sourceId": "map-ski-lifts",
+    "deviceId": "w28167475",
+    "targets": [
+     {
+      "globalId": "37CNzG80bLyfJLJ2rD5CIf",
+      "label": "State board over the gates"
+     }
+    ],
+    "rules": [
+     {
+      "id": "running",
+      "name": "Running (simulated)",
+      "names": {
+       "es": "En marcha (simulado)",
+       "ca": "En marxa (simulat)",
+       "fr": "En marche (simulé)",
+       "de": "In Betrieb (simuliert)",
+       "it": "In funzione (simulato)",
+       "pt": "Em marcha (simulado)",
+       "ja": "運転中（シミュレーション）",
+       "zh": "运行中（模拟）",
+       "th": "กำลังทำงาน (จำลอง)"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "status",
+        "op": "eq",
+        "value": "open"
+       }
+      ],
+      "effect": {
+       "color": "#35c26a",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "held",
+      "name": "Stopped by wind (simulated)",
+      "names": {
+       "es": "Parado por viento (simulado)",
+       "ca": "Aturat pel vent (simulat)",
+       "fr": "Arrêté par le vent (simulé)",
+       "de": "Wegen Wind angehalten (simuliert)",
+       "it": "Fermo per vento (simulato)",
+       "pt": "Parado pelo vento (simulado)",
+       "ja": "強風で停止中（シミュレーション）",
+       "zh": "因大风停运（模拟）",
+       "th": "หยุดเพราะลม (จำลอง)"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "status",
+        "op": "eq",
+        "value": "hold"
+       }
+      ],
+      "effect": {
+       "color": "#ff5a00",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "closed",
+      "name": "Closed (simulated)",
+      "names": {
+       "es": "Cerrado (simulado)",
+       "ca": "Tancat (simulat)",
+       "fr": "Fermé (simulé)",
+       "de": "Geschlossen (simuliert)",
+       "it": "Chiuso (simulato)",
+       "pt": "Fechado (simulado)",
+       "ja": "営業時間外（シミュレーション）",
+       "zh": "已关闭（模拟）",
+       "th": "ปิด (จำลอง)"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "status",
+        "op": "eq",
+        "value": "closed"
+       }
+      ],
+      "effect": {
+       "color": "#e0392b",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": "#8a9097",
+    "staleAfterS": 900
+   },
+   {
+    "id": "wind",
+    "name": "Wind stop of the gondola",
+    "names": {
+     "es": "Parada por viento del telecabina",
+     "ca": "Aturada per vent del telecabina",
+     "fr": "Arrêt de la télécabine par vent",
+     "de": "Windstopp der Gondelbahn",
+     "it": "Fermo vento della cabinovia",
+     "pt": "Parada por vento da telecabina",
+     "ja": "ゴンドラの強風停止",
+     "zh": "缆车大风停运",
+     "th": "กระเช้าหยุดเพราะลม"
+    },
+    "sourceId": "map-ski-lifts",
+    "deviceId": "w28167475",
+    "targets": [
+     {
+      "globalId": "2kVqfF0JjOIhuPBYkaWcSd",
+      "label": "Wind sensor on the roof"
+     }
+    ],
+    "rules": [
+     {
+      "id": "held",
+      "name": "Stopped by wind (simulated)",
+      "names": {
+       "es": "Parado por viento (simulado)",
+       "ca": "Aturat pel vent (simulat)",
+       "fr": "Arrêté par le vent (simulé)",
+       "de": "Wegen Wind angehalten (simuliert)",
+       "it": "Fermo per vento (simulato)",
+       "pt": "Parado pelo vento (simulado)",
+       "ja": "強風で停止中（シミュレーション）",
+       "zh": "因大风停运（模拟）",
+       "th": "หยุดเพราะลม (จำลอง)"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "status",
+        "op": "eq",
+        "value": "hold"
+       }
+      ],
+      "effect": {
+       "color": "#ff5a00",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 900
+   },
+   {
+    "id": "snow-valley",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "0k7bZrLBXUnAn27xCRonHJ",
+      "label": "Snow depth sensor, valley"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 0
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": "#8a9097",
+    "staleAfterS": 172800,
+    "label": {
+     "field": "depth_cm",
+     "unit": "cm",
+     "measured": "Europe/Rome"
+    }
+   },
+   {
+    "id": "snow-valley-10",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "17umyfGwTOohQc1ci_z4tL",
+      "label": "Snow scale valley, 0-10 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 5
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-valley-20",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "3cLzGEoLXPsvXbcBS9h7$n",
+      "label": "Snow scale valley, 10-20 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 15
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-valley-30",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "0YB7MaIv5S7es2n3jZxEsC",
+      "label": "Snow scale valley, 20-30 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 25
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-valley-40",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "1bWWSy8xnHVf8$BPKMpIAR",
+      "label": "Snow scale valley, 30-40 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 35
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-valley-50",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "2OO$RMXifQkBSB6IQE1t_z",
+      "label": "Snow scale valley, 40-50 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 45
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-valley-60",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "1Xl9WxSxrJXvy2u55sP3O8",
+      "label": "Snow scale valley, 50-60 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 55
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-valley-70",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "2vp4Gd6vLVv8$tdMoa_4hM",
+      "label": "Snow scale valley, 60-70 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 65
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-valley-80",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "1bgq9MUPHT9uco6VbpZxD1",
+      "label": "Snow scale valley, 70-80 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 75
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-valley-90",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "38gcHWVyfMM82gvnnE1ETk",
+      "label": "Snow scale valley, 80-90 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 85
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-valley-100",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "1Sqz4cJKLOLhY9lpqjkjCx",
+      "label": "Snow scale valley, 90-100 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 95
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-valley-110",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "2$1Tunp2TSOgUQuSL4LL2c",
+      "label": "Snow scale valley, 100-110 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 105
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-valley-120",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "0PMa5$DFDNoAoYVHDDOSpc",
+      "label": "Snow scale valley, 110-120 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 115
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-valley-130",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "1Qc0QxxTzJI8HNL2QqsXKt",
+      "label": "Snow scale valley, 120-130 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 125
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-valley-140",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "2J_0QoVdzOsA3YDNjtwTwK",
+      "label": "Snow scale valley, 130-140 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 135
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-valley-150",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "3E5dINHCnSwwhV$ug277JJ",
+      "label": "Snow scale valley, 140-150 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 145
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-valley-160",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "2wUHKzGsfPZBrDLIIilU5n",
+      "label": "Snow scale valley, 150-160 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 155
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-valley-170",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "3JJ$FiGfPNQeYCLOfOQ$hw",
+      "label": "Snow scale valley, 160-170 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 165
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-valley-180",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "0QLfga291Kkx7RouKspf6K",
+      "label": "Snow scale valley, 170-180 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 175
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-valley-190",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "0sOGh8_35GIf3uc9w1bP4L",
+      "label": "Snow scale valley, 180-190 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 185
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-valley-200",
+    "name": "Snow at the valley station",
+    "names": {
+     "es": "Nieve en la estación inferior",
+     "ca": "Neu a l’estació inferior",
+     "fr": "Neige à la gare aval",
+     "de": "Schnee an der Talstation",
+     "it": "Neve alla stazione a valle",
+     "pt": "Neve na estação de baixo",
+     "ja": "山麓駅の積雪",
+     "zh": "山下站积雪",
+     "th": "หิมะที่สถานีล่าง"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "0800905DB9362FFAA0DD46FCA1494BA2",
+    "targets": [
+     {
+      "globalId": "2y_WAA985VWwEwu$ii2y06",
+      "label": "Snow scale valley, 190-200 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 195
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "1U4hPi5EvLKAiM0a6Ueuyi",
+      "label": "Snow depth sensor, top"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 0
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": "#8a9097",
+    "staleAfterS": 172800,
+    "label": {
+     "field": "depth_cm",
+     "unit": "cm",
+     "measured": "Europe/Rome"
+    }
+   },
+   {
+    "id": "snow-top-10",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "0n5EJKM0zJFwqEzZNQgHyi",
+      "label": "Snow scale top, 0-10 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 5
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top-20",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "3WEMLg5BXNY9EnOgIhiPdy",
+      "label": "Snow scale top, 10-20 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 15
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top-30",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "3KvaU5FHnKDxO8L9s8piZG",
+      "label": "Snow scale top, 20-30 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 25
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top-40",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "0AbDzbEdnNtx$u3nznxafO",
+      "label": "Snow scale top, 30-40 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 35
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top-50",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "35J_VrJvvJkvDaq$23R$Rw",
+      "label": "Snow scale top, 40-50 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 45
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top-60",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "2mJI7SKzHTB9A786QaHAFC",
+      "label": "Snow scale top, 50-60 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 55
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top-70",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "38vzouvkXQIO3$Y36BEU_E",
+      "label": "Snow scale top, 60-70 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 65
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top-80",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "3LkjHs8EHOMPkkhzkmeQNy",
+      "label": "Snow scale top, 70-80 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 75
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top-90",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "3UjGkP0WXVM8F1uJLnsgSo",
+      "label": "Snow scale top, 80-90 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 85
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top-100",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "1Q0Qdt9jDSRRY2V5jzAzHq",
+      "label": "Snow scale top, 90-100 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 95
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top-110",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "0VYDhcODTLWwjL8G0wJrxL",
+      "label": "Snow scale top, 100-110 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 105
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top-120",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "3v2mVXL81MPuMdTd$MDaI0",
+      "label": "Snow scale top, 110-120 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 115
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top-130",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "24FfL_Py5MQOzVU4TVcHY_",
+      "label": "Snow scale top, 120-130 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 125
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top-140",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "1whKcSx81KTwwTNOdne7yy",
+      "label": "Snow scale top, 130-140 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 135
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top-150",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "2zIpfGewfUFBET7HM5V3LK",
+      "label": "Snow scale top, 140-150 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 145
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top-160",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "1qMlHlvwzLwQFLNuCRkzHU",
+      "label": "Snow scale top, 150-160 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 155
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top-170",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "0c5Lv$Of1QJAyjkOE8hwG_",
+      "label": "Snow scale top, 160-170 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 165
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top-180",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "0WE_RA5VzGivhlj5kRMPj0",
+      "label": "Snow scale top, 170-180 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 175
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top-190",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "2DYVnbuv9MMh35qGtgSF2$",
+      "label": "Snow scale top, 180-190 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 185
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   },
+   {
+    "id": "snow-top-200",
+    "name": "Snow at the top of the gondola",
+    "names": {
+     "es": "Nieve en lo alto del telecabina",
+     "ca": "Neu a dalt del telecabina",
+     "fr": "Neige en haut de la télécabine",
+     "de": "Schnee an der Bergstation",
+     "it": "Neve alla stazione a monte",
+     "pt": "Neve no topo da telecabina",
+     "ja": "山頂駅の積雪",
+     "zh": "山上站积雪",
+     "th": "หิมะที่สถานีบน"
+    },
+    "sourceId": "map-snow",
+    "deviceId": "116107F2300B9524375385F18FB10F8A",
+    "targets": [
+     {
+      "globalId": "3AU7rnmBrLJeg0VRl30IfG",
+      "label": "Snow scale top, 190-200 cm"
+     }
+    ],
+    "rules": [
+     {
+      "id": "measured",
+      "name": "Measured snow depth",
+      "names": {
+       "es": "Espesor de nieve medido",
+       "ca": "Gruix de neu mesurat",
+       "fr": "Hauteur de neige mesurée",
+       "de": "Gemessene Schneehöhe",
+       "it": "Altezza neve misurata",
+       "pt": "Altura da neve medida",
+       "ja": "積雪深（計測値）",
+       "zh": "实测积雪深度",
+       "th": "ความหนาหิมะที่วัดได้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "depth_cm",
+        "op": "gte",
+        "value": 195
+       }
+      ],
+      "effect": {
+       "color": "#1478ff",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 172800,
+    "part": true
+   }
+  ]
+ },
+ "view": {
+  "map": "terrain,buildings",
+  "finish": "file",
+  "anchor": "first",
+  "solar": "2026-12-28T11:30",
+  "camera": {
+   "position": [
+    50.02,
+    17.15,
+    -24.1
+   ],
+   "target": [
+    6,
+    4.28,
+    2
+   ]
+  }
+ },
+ "story": {
+  "steps": [
+   {
+    "title": {
+     "en": "A gondola station at work",
+     "es": "Una estación de telecabina en marcha",
+     "ca": "Una estació de telecabina en marxa",
+     "fr": "Une gare de télécabine en marche",
+     "de": "Eine Gondelstation im Betrieb",
+     "it": "Una stazione di cabinovia al lavoro",
+     "pt": "Uma estação de telecabina em funcionamento",
+     "ja": "動くゴンドラ駅",
+     "zh": "运行中的缆车站",
+     "th": "สถานีกระเช้าที่กำลังทำงาน"
+    },
+    "text": {
+     "en": "This IFC 4.3 station stands where OpenStreetMap maps the gondola of Reinswald, in South Tyrol. The building is invented. The day is simulated: lifts open, wind stops two, everything closes.",
+     "es": "Esta estación IFC 4.3 está donde OpenStreetMap sitúa el telecabina de Reinswald, en Tirol del Sur. El edificio es inventado. El día es simulado: abren los remontes, el viento para dos y todo cierra.",
+     "ca": "Aquesta estació IFC 4.3 és on OpenStreetMap situa el telecabina de Reinswald, al Tirol del Sud. L’edifici és inventat. El dia és simulat: obren els remuntadors, el vent n’atura dos i tot tanca.",
+     "fr": "Cette gare IFC 4.3 se trouve là où OpenStreetMap place la télécabine de Reinswald, dans le Tyrol du Sud. Le bâtiment est inventé. La journée est simulée : les remontées ouvrent, le vent en arrête deux, tout ferme.",
+     "de": "Diese IFC-4.3-Station steht dort, wo OpenStreetMap die Gondelbahn Reinswald in Südtirol verzeichnet. Das Gebäude ist erfunden. Der Tag ist simuliert: Die Lifte öffnen, der Wind hält zwei an, alles schließt.",
+     "it": "Questa stazione IFC 4.3 sorge dove OpenStreetMap colloca la cabinovia di Reinswald (San Martino), in Alto Adige. L’edificio è inventato. La giornata è simulata: gli impianti aprono, il vento ne ferma due, tutto chiude.",
+     "pt": "Esta estação IFC 4.3 fica onde o OpenStreetMap situa a telecabina de Reinswald, no Tirol do Sul. O edifício é inventado. O dia é simulado: os teleféricos abrem, o vento para dois e tudo fecha.",
+     "ja": "このIFC 4.3の駅は、OpenStreetMapに載っている南チロル・ラインスヴァルトのゴンドラの位置に建っています。建物は架空です。一日の動きはシミュレーションで、リフトが動き出し、風で2基が止まり、最後にすべて閉まります。",
+     "zh": "这座 IFC 4.3 车站位于 OpenStreetMap 标注的南蒂罗尔 Reinswald 缆车处。建筑是虚构的。一天的运行是模拟的：缆车开放，大风使两条停运，最后全部关闭。",
+     "th": "สถานี IFC 4.3 นี้ตั้งอยู่ตรงที่ OpenStreetMap ระบุกระเช้า Reinswald ในเซาท์ทีโรล ตัวอาคารเป็นการสมมติ วันทำการเป็นการจำลอง: ลิฟต์เปิด ลมทำให้หยุดสองสาย แล้วทุกอย่างปิด"
+    },
+    "camera": {
+     "position": [
+      50.02,
+      17.15,
+      -24.1
+     ],
+     "target": [
+      6,
+      4.28,
+      2
+     ]
+    }
+   },
+   {
+    "title": {
+     "en": "Inside the hall",
+     "es": "Dentro de la estación",
+     "ca": "Dins de l’estació",
+     "fr": "Dans la gare",
+     "de": "In der Halle",
+     "it": "Dentro la stazione",
+     "pt": "Dentro da estação",
+     "ja": "駅の中",
+     "zh": "站厅内部",
+     "th": "ภายในโถงสถานี"
+    },
+    "text": {
+     "en": "Turnstiles, deck, motor, control room: each is an object of the IFC with its own data. Click the motor to read its power and its next inspection. Those are demo values.",
+     "es": "Tornos, andén, motor, sala de control: cada cosa es un objeto del IFC con sus datos. Pulsa el motor para ver su potencia y su próxima inspección. Son valores de demostración.",
+     "ca": "Torns, andana, motor, sala de control: cada cosa és un objecte de l’IFC amb les seves dades. Prem el motor per veure’n la potència i la propera inspecció. Són valors de demostració.",
+     "fr": "Portillons, quai, moteur, salle de commande : chacun est un objet de l’IFC avec ses données. Cliquez sur le moteur pour voir sa puissance et sa prochaine inspection. Ce sont des valeurs de démonstration.",
+     "de": "Drehkreuze, Plattform, Motor, Leitstand: Jedes ist ein Objekt der IFC mit eigenen Daten. Klicken Sie auf den Motor für Leistung und nächste Prüfung. Das sind Demowerte.",
+     "it": "Tornelli, banchina, motore, sala di controllo: ognuno è un oggetto dell’IFC con i suoi dati. Clicca sul motore per vederne la potenza e la prossima ispezione. Sono valori dimostrativi.",
+     "pt": "Catracas, plataforma, motor, sala de controle: cada um é um objeto do IFC com seus dados. Clique no motor para ver a potência e a próxima inspeção. São valores de demonstração.",
+     "ja": "改札、乗り場、モーター、運転室。どれもデータを持つIFCのオブジェクトです。モーターをクリックすると出力と次回点検日が見られます。値はデモ用です。",
+     "zh": "闸机、站台、电机、控制室，都是带有各自数据的 IFC 对象。点击电机可查看功率和下次检修日期。这些是演示数值。",
+     "th": "ประตูหมุน ชานชาลา มอเตอร์ ห้องควบคุม ล้วนเป็นวัตถุใน IFC ที่มีข้อมูลของตัวเอง คลิกมอเตอร์เพื่อดูกำลังและกำหนดตรวจครั้งต่อไป เป็นค่าสาธิต"
+    },
+    "camera": {
+     "position": [
+      -8,
+      5.42,
+      3.52
+     ],
+     "target": [
+      8,
+      6.1,
+      -1.01
+     ]
+    },
+    "binding": "state-board"
+   },
+   {
+    "title": {
+     "en": "The rope of the map, the wheel of the model",
+     "es": "El cable del mapa, la polea del modelo",
+     "ca": "El cable del mapa, la politja del model",
+     "fr": "Le câble de la carte, la poulie du modèle",
+     "de": "Das Seil der Karte, die Scheibe des Modells",
+     "it": "La fune della mappa, la puleggia del modello",
+     "pt": "O cabo do mapa, a polia do modelo",
+     "ja": "地図のロープ、モデルの滑車",
+     "zh": "地图的钢索，模型的驱动轮",
+     "th": "สายเคเบิลของแผนที่ ล้อขับของโมเดล"
+    },
+    "text": {
+     "en": "The mapped line runs onto the model’s own drive wheel, and the cabins of the map turn round it. The lights show the state of the lift: green running, orange stopped by wind, red closed. Simulated.",
+     "es": "La línea del mapa llega hasta la polea motriz del modelo y las cabinas del mapa giran en ella. Las luces dicen el estado: verde en marcha, naranja parado por viento, rojo cerrado. Es simulado.",
+     "ca": "La línia del mapa arriba fins a la politja motriu del model i les cabines del mapa hi giren. Els llums diuen l’estat: verd en marxa, taronja aturat pel vent, vermell tancat. És simulat.",
+     "fr": "La ligne de la carte arrive sur la poulie motrice du modèle et les cabines de la carte en font le tour. Les lampes disent l’état : vert en marche, orange arrêté par le vent, rouge fermé. C’est simulé.",
+     "de": "Die Linie der Karte läuft auf die Antriebsscheibe des Modells, und die Kabinen der Karte fahren um sie herum. Die Lampen zeigen den Zustand: grün in Betrieb, orange wegen Wind angehalten, rot geschlossen. Simuliert.",
+     "it": "La linea della mappa arriva sulla puleggia motrice del modello e le cabine della mappa le girano attorno. Le luci dicono lo stato: verde in funzione, arancione fermo per vento, rosso chiuso. È simulato.",
+     "pt": "A linha do mapa chega à polia motriz do modelo e as cabines do mapa giram nela. As luzes dizem o estado: verde em marcha, laranja parado pelo vento, vermelho fechado. É simulado.",
+     "ja": "地図上の路線がモデルの駆動滑車につながり、地図のゴンドラがそこを回ります。ランプは状態を示します。緑は運転中、オレンジは強風で停止、赤は営業時間外。シミュレーションです。",
+     "zh": "地图上的线路接到模型自己的驱动轮上，地图中的车厢绕它转弯。灯光显示状态：绿色运行，橙色因风停运，红色关闭。均为模拟。",
+     "th": "เส้นทางบนแผนที่วิ่งเข้าล้อขับของโมเดล และกระเช้าของแผนที่เลี้ยวรอบล้อนั้น ไฟบอกสถานะ: เขียวทำงาน ส้มหยุดเพราะลม แดงปิด เป็นการจำลอง"
+    },
+    "camera": {
+     "position": [
+      37.01,
+      10.15,
+      6.96
+     ],
+     "target": [
+      8,
+      7.3,
+      -0.81
+     ]
+    },
+    "binding": "station-lamps"
+   },
+   {
+    "title": {
+     "en": "Snow somebody measured",
+     "es": "Nieve que alguien ha medido",
+     "ca": "Neu que algú ha mesurat",
+     "fr": "De la neige mesurée",
+     "de": "Schnee, den jemand gemessen hat",
+     "it": "Neve che qualcuno ha misurato",
+     "pt": "Neve que alguém mediu",
+     "ja": "実際に計測された雪",
+     "zh": "有人实测的积雪",
+     "th": "หิมะที่มีคนวัดจริง"
+    },
+    "text": {
+     "en": "The blue part of the scale is the depth published for the valley station, with its date. It comes from the Open Data Hub South Tyrol. After 48 hours it no longer counts as current.",
+     "es": "La parte azul de la escala es el espesor publicado para la estación inferior, con su fecha. Viene del Open Data Hub de Tirol del Sur. Pasadas 48 horas deja de contar como actual.",
+     "ca": "La part blava de l’escala és el gruix publicat per a l’estació inferior, amb la data. Ve de l’Open Data Hub del Tirol del Sud. Passades 48 hores deixa de comptar com a actual.",
+     "fr": "La partie bleue de l’échelle est la hauteur publiée pour la gare aval, avec sa date. Elle vient de l’Open Data Hub du Tyrol du Sud. Au-delà de 48 heures, elle ne compte plus comme actuelle.",
+     "de": "Der blaue Teil der Skala ist die für die Talstation veröffentlichte Schneehöhe mit Datum. Sie kommt vom Open Data Hub Südtirol. Nach 48 Stunden gilt sie nicht mehr als aktuell.",
+     "it": "La parte blu della scala è l’altezza pubblicata per la stazione a valle, con la data. Viene dall’Open Data Hub Alto Adige. Dopo 48 ore non vale più come attuale.",
+     "pt": "A parte azul da escala é a altura publicada para a estação de baixo, com a data. Vem do Open Data Hub do Tirol do Sul. Depois de 48 horas deixa de valer como atual.",
+     "ja": "目盛りの青い部分が、山麓駅について公表された積雪深です。日付も付いています。出典は南チロルのOpen Data Hub。48時間を過ぎると現在の値としては扱いません。",
+     "zh": "标尺的蓝色部分是山下站公布的积雪深度，并附日期。数据来自南蒂罗尔 Open Data Hub。超过 48 小时便不再视为当前数据。",
+     "th": "ส่วนสีน้ำเงินของสเกลคือความหนาหิมะที่ประกาศสำหรับสถานีล่างพร้อมวันที่ มาจาก Open Data Hub เซาท์ทีโรล เกิน 48 ชั่วโมงจะไม่ถือเป็นค่าปัจจุบัน"
+    },
+    "camera": {
+     "position": [
+      28.8,
+      5.9,
+      10.0
+     ],
+     "target": [
+      22.2,
+      4.0,
+      7.6
+     ]
+    },
+    "binding": "snow-valley"
+   },
+   {
+    "title": {
+     "en": "The ride up",
+     "es": "La subida",
+     "ca": "La pujada",
+     "fr": "La montée",
+     "de": "Die Fahrt nach oben",
+     "it": "La salita",
+     "pt": "A subida",
+     "ja": "山頂へ",
+     "zh": "上山途中",
+     "th": "ขึ้นสู่ยอด"
+    },
+    "text": {
+     "en": "From 1,570 to 2,130 metres, as mapped. The towers stand where OpenStreetMap has them; their heights and the sag of the rope are estimated.",
+     "es": "De 1.570 a 2.130 metros, según el mapa. Las torres están donde las tiene OpenStreetMap; su altura y la curva del cable son estimadas.",
+     "ca": "De 1.570 a 2.130 metres, segons el mapa. Les torres són on les té OpenStreetMap; l’alçada i la corba del cable són estimades.",
+     "fr": "De 1 570 à 2 130 mètres, d’après la carte. Les pylônes sont là où OpenStreetMap les place ; leur hauteur et la flèche du câble sont estimées.",
+     "de": "Von 1.570 auf 2.130 Meter, laut Karte. Die Stützen stehen, wo OpenStreetMap sie verzeichnet; ihre Höhe und der Seildurchhang sind geschätzt.",
+     "it": "Da 1.570 a 2.130 metri, secondo la mappa. I piloni sono dove li ha OpenStreetMap; la loro altezza e la freccia della fune sono stimate.",
+     "pt": "De 1.570 a 2.130 metros, segundo o mapa. As torres estão onde o OpenStreetMap as tem; a altura delas e a curva do cabo são estimadas.",
+     "ja": "地図によれば標高1,570 mから2,130 mまで。支柱の位置はOpenStreetMapのとおりで、高さとロープのたるみは推定です。",
+     "zh": "按地图标注，从海拔 1,570 米升至 2,130 米。支架位置来自 OpenStreetMap；高度和钢索垂度为估算。",
+     "th": "จากความสูง 1,570 ถึง 2,130 เมตรตามแผนที่ เสาอยู่ตรงที่ OpenStreetMap ระบุ ส่วนความสูงของเสาและการหย่อนของเคเบิลเป็นค่าประมาณ"
+    },
+    "camera": {
+     "position": [
+      1100.39,
+      415.57,
+      26.61
+     ],
+     "target": [
+      1500.54,
+      501.52,
+      -6.95
+     ]
+    }
+   },
+   {
+    "title": {
+     "en": "The same gauge at the top",
+     "es": "La misma escala, arriba",
+     "ca": "La mateixa escala, a dalt",
+     "fr": "La même échelle, en haut",
+     "de": "Dieselbe Skala oben",
+     "it": "La stessa scala, in cima",
+     "pt": "A mesma escala, no topo",
+     "ja": "山頂にも同じ目盛り",
+     "zh": "山顶的同款标尺",
+     "th": "สเกลเดียวกันที่ยอด"
+    },
+    "text": {
+     "en": "A second IFC file stands beside the top station and reads its own measuring point. Compare the two blue columns.",
+     "es": "Un segundo archivo IFC está junto a la estación superior y lee su propio punto de medida. Compara las dos columnas azules.",
+     "ca": "Un segon fitxer IFC és al costat de l’estació superior i llegeix el seu propi punt de mesura. Compara les dues columnes blaves.",
+     "fr": "Un second fichier IFC se trouve près de la gare amont et lit son propre point de mesure. Comparez les deux colonnes bleues.",
+     "de": "Eine zweite IFC-Datei steht neben der Bergstation und liest ihren eigenen Messpunkt. Vergleichen Sie die beiden blauen Säulen.",
+     "it": "Un secondo file IFC sta accanto alla stazione a monte e legge il suo punto di misura. Confronta le due colonne blu.",
+     "pt": "Um segundo arquivo IFC fica ao lado da estação de cima e lê o seu próprio ponto de medição. Compare as duas colunas azuis.",
+     "ja": "山頂駅のそばにはもう一つのIFCファイルがあり、別の計測点の値を読みます。二つの青い柱を比べてください。",
+     "zh": "第二个 IFC 文件立在山上站旁，读取它自己的测点。比较两根蓝色标柱。",
+     "th": "ไฟล์ IFC ที่สองอยู่ข้างสถานีบนและอ่านจุดวัดของตัวเอง ลองเทียบแถบสีน้ำเงินทั้งสอง"
+    },
+    "camera": {
+     "position": [
+      1783.11,
+      567.59,
+      22.23
+     ],
+     "target": [
+      1792.01,
+      569.02,
+      16.31
+     ]
+    },
+    "binding": "snow-top"
+   },
+   {
+    "title": {
+     "en": "The whole mountain",
+     "es": "Toda la montaña",
+     "ca": "Tota la muntanya",
+     "fr": "Toute la montagne",
+     "de": "Der ganze Berg",
+     "it": "Tutta la montagna",
+     "pt": "A montanha inteira",
+     "ja": "山の全体",
+     "zh": "整座山",
+     "th": "ทั้งภูเขา"
+    },
+    "text": {
+     "en": "Every mapped lift and run, coloured by grade as in Europe. While there is a recent measurement, the white of the ground is drawn from three measured points. It is a drawing, not a survey.",
+     "es": "Todos los remontes y pistas del mapa, con el color de su dificultad como en Europa. Mientras hay una medición reciente, el blanco del suelo se dibuja a partir de tres puntos medidos. Es un dibujo, no un levantamiento.",
+     "ca": "Tots els remuntadors i pistes del mapa, amb el color de la dificultat com a Europa. Mentre hi ha una mesura recent, el blanc del terra es dibuixa a partir de tres punts mesurats. És un dibuix, no un aixecament.",
+     "fr": "Toutes les remontées et pistes de la carte, colorées selon la difficulté comme en Europe. Tant qu’il y a une mesure récente, le blanc du sol est dessiné à partir de trois points mesurés. C’est un dessin, pas un relevé.",
+     "de": "Alle kartierten Lifte und Pisten, nach Schwierigkeit gefärbt wie in Europa. Solange es eine aktuelle Messung gibt, wird das Weiß des Bodens aus drei Messpunkten gezeichnet. Eine Zeichnung, keine Vermessung.",
+     "it": "Tutti gli impianti e le piste della mappa, colorati per difficoltà come in Europa. Finché c’è una misura recente, il bianco del suolo è disegnato da tre punti misurati. È un disegno, non un rilievo.",
+     "pt": "Todos os teleféricos e pistas do mapa, com a cor da dificuldade como na Europa. Enquanto há uma medição recente, o branco do solo é desenhado a partir de três pontos medidos. É um desenho, não um levantamento.",
+     "ja": "地図にあるすべてのリフトとコースを、ヨーロッパ式の難度の色で表示しています。最近の計測がある間、地面の白さは3つの計測点から描かれます。図であり、測量ではありません。",
+     "zh": "地图上的全部缆车和雪道，按欧洲难度着色。有近期测量时，地面的白色根据三个测点绘制。这是示意图，不是测绘。",
+     "th": "ลิฟต์และทางสกีทั้งหมดบนแผนที่ ใช้สีตามระดับความยากแบบยุโรป เมื่อมีการวัดล่าสุด สีขาวของพื้นจะวาดจากจุดวัดสามจุด เป็นภาพวาด ไม่ใช่การสำรวจ"
+    },
+    "camera": {
+     "position": [
+      -1039.65,
+      900,
+      -168.47
+     ],
+     "target": [
+      1164.52,
+      250,
+      -71.44
+     ]
+    }
+   }
+  ]
+ }
+}

@@ -989,6 +989,12 @@
         "scheduled": "Öffnet später",
         "unknown": "Unbekannt"
       }
+    },
+    "snow": {
+      "chip": "Schneehöhe: gemessen",
+      "range": "{{range}} cm an {{n}} Punkten · {{when}}",
+      "drawn": "Schneedecke: aus {{n}} Punkten gezeichnet",
+      "old": "Keine aktuelle Messung · letzte: {{when}}"
     }
   },
   "object": {

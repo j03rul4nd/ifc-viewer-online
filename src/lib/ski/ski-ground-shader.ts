@@ -12,6 +12,7 @@
 //
 // ILLUSTRATIVE: where the snow lies is a rule, not a measurement of today's snow.
 
+import { SNOW_KNOTS } from './measured-snow'
 import * as THREE from 'three'
 import type { Steps } from '../geo/steps'
 import { MOUNTAIN, MOUNTAIN_PARS } from '../geo/mountain-relief'
@@ -46,6 +47,8 @@ export const SKI_GROUND = {
   uSkiSnow: { value: 1 },
   /** Elevation from which snow lies, metres. */
   uSkiLine: { value: 1500 },
+  /** Depth of the snow by height, x metres above the sea and y centimetres, from what was measured; only with SKI_DEEP. */
+  uSkiDeep: { value: Array.from({ length: SNOW_KNOTS }, () => new THREE.Vector2()) },
   /** Elevation at which woods give way to dwarf pine, turf and stones, metres; far above everything = not here. */
   uSkiTrees: { value: 1e5 },
   /** 0..1: it is night, and the masts of the lit runs are on. */
@@ -99,6 +102,14 @@ uniform float uSkiTrees;
 uniform float uSkiOverlay;
 #ifdef SKI_STATES
 uniform sampler2D uSkiStates;
+#endif
+#ifdef SKI_DEEP
+uniform vec2 uSkiDeep[ ${SNOW_KNOTS} ];
+float skiDeep( float up ) {
+	float cm = uSkiDeep[ 0 ].y;
+	for ( int i = 1; i < ${SNOW_KNOTS}; i ++ ) cm = mix( cm, uSkiDeep[ i ].y, clamp( ( up - uSkiDeep[ i - 1 ].x ) / max( 1.0, uSkiDeep[ i ].x - uSkiDeep[ i - 1 ].x ), 0.0, 1.0 ) );
+	return cm;
+}
 #endif
 uniform float uSkiLamp;
 uniform vec3 uSkiSun;
@@ -181,6 +192,11 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 	float tufts = mpp < 3.0 ? ( skiNoise( m / 2.3 ) - 0.5 ) * ( 1.0 - smoothstep( 0.8, 3.0, mpp ) ) : 0.0;
 	float line = uSkiLine + dot( n.xz, noon ) * 250.0 + ( broad - 0.5 ) * 90.0 + ( mid - 0.5 ) * 80.0 + tufts * 70.0 + form.b * 90.0;
 	float snow = uSkiSnow * smoothstep( -34.0, 34.0, q.z - line );
+	#ifdef SKI_DEEP
+	// Measured depth: what it does not bury shows. Turf takes little, ribs and what the wind sweeps take more, and the sun eats a share.
+	float cm = skiDeep( q.z ) * ( 1.0 - 0.3 * dot( n.xz, noon ) );
+	snow *= smoothstep( -5.0, 8.0, cm - ( 3.0 + 13.0 * mid + 9.0 * broad + 24.0 * clamp( form.b, 0.0, 1.0 ) + 16.0 * tufts ) );
+	#endif
 	// Wind-carved surface: long low drifts, and a fine grain close by. Off the pistes only.
 	float drift = 1.0 - smoothstep( 1.5, 9.0, mpp );
 	float grain = 1.0 - smoothstep( 0.10, 0.9, mpp );
@@ -369,8 +385,10 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 			} else if ( said.g >= most ) {
 				vec2 g = m / cell; g.x += 0.5 * mod( floor( g.y ), 2.0 );
 				float dot_ = 1.0 - smoothstep( 0.25 - soft, 0.25 + soft, length( fract( g ) - 0.5 ) );
-				c = mix( c, vec3( 0.23, 0.25, 0.28 ), dot_ * in_ * 0.75 );
-				marked = max( marked * 0.35, dot_ * in_ * 0.75 );
+				// From the run itself a dot is metres wide and was taken for a hole or a shadow: there it is a breath.
+				float ink = dot_ * in_ * mix( 0.14, 0.75, smoothstep( 0.12, 1.2, mpp ) );
+				c = mix( c, vec3( 0.23, 0.25, 0.28 ), ink );
+				marked = max( marked * 0.35, ink );
 			} else marked = max( marked, in_ * mix( 0.16, mix( 0.62, 0.26, black_ ), smoothstep( 0.4, 3.0, mpp ) ) );
 			if ( said.r < most ) c = mix( c, mark.rgb * mix( 0.8, 1.05, skiLit( n, sunny ).g ), said.g >= most ? edge * seen * 0.35 : marked );
 			else c = mix( c, mark.rgb * mix( 0.8, 1.05, skiLit( n, sunny ).g ), edge );
@@ -422,6 +440,8 @@ function mark(m: THREE.Material): void {
   else delete defines.SKI_GROUND
   if (active && stated) defines.SKI_STATES = ''
   else delete defines.SKI_STATES
+  if (active && deep) defines.SKI_DEEP = ''
+  else delete defines.SKI_DEEP
   m.defines = defines
   m.needsUpdate = true
 }
@@ -546,7 +566,8 @@ export function showSkiGround(data: SkiGroundData | null): void {
     SKI_GROUND.uSkiFieldAt.value.set(f.x0, f.z0, 1 / (f.w * f.cell), 1 / (f.h * f.cell))
     SKI_GROUND.uSkiReliefAt.value.set(r.minX, r.minZ, 1 / (r.maxX - r.minX), 1 / (r.maxZ - r.minZ))
     SKI_GROUND.uSkiTexel.value.set(f.w, f.h)
-    SKI_GROUND.uSkiLine.value = data.snowLineM
+    ruledLine = data.snowLineM
+    placeSnowLine()
     SKI_GROUND.uSkiTrees.value = data.treeLineM ?? 1e5
     setSkiColors(data.colors, data.snows)
   }
@@ -561,6 +582,21 @@ export function showPisteStates(t: THREE.Texture | null): void {
   if (stated === (t !== null)) return
   stated = t !== null
   if (active) for (const m of known) mark(m)
+}
+
+/** Where the snow lies by rule, for a ground whose snow nobody measured. */
+let ruledLine = 1500
+let deep: ReadonlyArray<{ altM: number; cm: number }> | null = null
+// A flat map has no heights: its line is far below everything and stays there.
+const placeSnowLine = (): void => { SKI_GROUND.uSkiLine.value = deep && ruledLine > -1000 ? deep[0].altM : ruledLine }
+
+/** Depth by height as measured (measured-snow `snowByHeight`), or null: the rule again, with the very code it had. */
+export function showSnowDepth(knots: ReadonlyArray<{ altM: number; cm: number }> | null): void {
+  const was = deep !== null
+  deep = knots && knots.length > 0 ? knots : null
+  if (deep) { const k = deep; SKI_GROUND.uSkiDeep.value.forEach((v, i) => { const p = k[Math.min(i, k.length - 1)]; v.set(p.altM, p.cm) }) }
+  placeSnowLine()
+  if (was !== (deep !== null) && active) for (const m of known) mark(m)
 }
 
 /** What the snow of a run is like, in the order the shader knows. */
