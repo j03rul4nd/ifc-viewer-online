@@ -7,17 +7,17 @@
 //   • while the twin has a source of lift and piste states, its answers go to the map, and
 //     a note says what is being looked at. A simulated day says so for as long as it runs
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ViewerAPI } from '../../lib/viewer'
-import { useTwinDeviceStore } from '../../stores/twinDeviceStore'
+import { selectShownReadings, useTwinDeviceStore } from '../../stores/twinDeviceStore'
 import { useSceneStore } from '../../stores/sceneStore'
 import { useSkiStateStore } from '../../stores/skiStateStore'
 import { parseReadings } from '../../lib/twin/devices'
 import { STALE_MS, countStates, dayMinute, sameStates, setSimulatedSkiArea, simulateSkiDayHere, statesOf, type SkiStates } from '../../lib/ski/ski-states'
 import { SIM_SKI_DAY, SKI_LIFTS_SOURCE, SKI_RUNS_SOURCE, answerOf, skiModeOf } from '../../lib/ski/ski-source'
 import SnowNote from './SnowNote'
-import { SNOW_SOURCE_ID } from '../../lib/ski/measured-snow'
+import { SNOW_SOURCE_ID, snowByHeight, snowPoints } from '../../lib/ski/measured-snow'
 import { useGeoCtl } from './useGeoController'
 import { useRootHeight } from '../../hooks/useRootHeight'
 
@@ -101,6 +101,19 @@ export default function SkiOnMap({ viewerApiRef }: { viewerApiRef: React.RefObje
     }
   }, [mode, getGeo])
 
+  // The white of the ground follows the depths measured, for as long as they are those of now.
+  const readings = useTwinDeviceStore(selectShownReadings), at = useTwinDeviceStore((s) => s.timeAt)
+  const [hour, setHour] = useState(0)
+  useEffect(() => { if (!snow) return; const t = window.setInterval(() => setHour((h) => h + 1), 600_000); return () => window.clearInterval(t) }, [snow])
+  const depths = useMemo(() => (snow ? snowPoints(readings.values(), at ?? Date.now()).fresh.filter((p) => p.altM !== null) : []), [snow, readings, at, hour])
+  const knotsKey = JSON.stringify(snowByHeight(depths))
+  useEffect(() => {
+    let over = false
+    void getGeo()?.then((geo) => { if (!over) geo.setMeasuredSnow(JSON.parse(knotsKey) as ReturnType<typeof snowByHeight>) })
+    return () => { over = true }
+  }, [knotsKey, getGeo])
+  useEffect(() => () => { void getGeo()?.then((geo) => geo.setMeasuredSnow(null)) }, [getGeo])
+
   if (mode === 'off' && !snow) return null
   return (
     // What is simulated and what is measured never share a box.
@@ -117,7 +130,7 @@ export default function SkiOnMap({ viewerApiRef }: { viewerApiRef: React.RefObje
         </div>
       )}
     </div>}
-    <SnowNote drawn={0} />
+    <SnowNote drawn={knotsKey === 'null' ? 0 : depths.length} />
     </div>
   )
 }

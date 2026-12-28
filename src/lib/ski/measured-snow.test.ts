@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { isFresh, isSnowUrl, italianTime, measuringRecords, SNOW_MAX_AGE_S, SNOW_SOURCE_ID, snowDay, snowPoints, snowUrl, snowWhen } from './measured-snow'
+import { isFresh, isSnowUrl, italianTime, measuringRecords, SNOW_KNOTS, SNOW_MAX_AGE_S, SNOW_SOURCE_ID, snowByHeight, snowDay, snowPoints, snowUrl, snowWhen } from './measured-snow'
 import { deviceKey, parseReadings, type Binding } from '../twin/devices'
 import { labelText, measuredWords } from '../twin/label-text'
 import { bindingItems } from '../scene-explore/explore-items'
@@ -52,6 +52,17 @@ describe('measured snow', () => {
     const [undated] = parseReadings([{ ...answer.Items[0], LastUpdate: null }], source, NOW)
     expect(undated.at).toBe(0)
     expect(snowPoints([undated], NOW).fresh).toEqual([])
+  })
+  it('makes a depth for every height out of the points, and a snow line under the lowest', () => {
+    const { fresh } = snowPoints(read(), NOW)
+    // 30 cm at 1,570 m thin out at 5 cm for every 100 m: nothing at 970 m.
+    expect(snowByHeight(fresh)).toEqual([{ altM: 970, cm: 0 }, { altM: 1570, cm: 30 }, { altM: 2130, cm: 40 }, { altM: 2460, cm: 40 }])
+    // Bare below, deep above: the line is where the last bare point stands, and a steep loss is kept.
+    expect(snowByHeight([{ altM: 1000, depthCm: 0 }, { altM: 2000, depthCm: 80 }])).toEqual([{ altM: 1000, cm: 0 }, { altM: 2000, cm: 80 }])
+    expect(snowByHeight([{ altM: 1000, depthCm: 20 }, { altM: 1500, depthCm: 120 }])![0]).toEqual({ altM: 900, cm: 0 })
+    expect(snowByHeight([{ altM: 1500, depthCm: 30 }])).toBeNull()
+    expect(snowByHeight([{ altM: 1500, depthCm: 30 }, { altM: null, depthCm: 80 }])).toBeNull()
+    expect(snowByHeight([1, 2, 3, 4, 5, 6].map((i) => ({ altM: i * 400, depthCm: i * 10 })))!.length).toBeLessThanOrEqual(SNOW_KNOTS)
   })
   it('writes day and hour of the place, whatever the clock of the reader', () => {
     const at = Date.parse('2026-12-27T06:54:40Z')

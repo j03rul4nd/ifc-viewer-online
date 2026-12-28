@@ -104,6 +104,26 @@ export function snowPoints(readings: Iterable<Reading>, now: number): { fresh: S
   return { fresh: fresh.sort((a, b) => (a.altM ?? 0) - (b.altM ?? 0)), newestAt }
 }
 
+/** Centimetres of snow lost for every 100 m down below the lowest point measured, where the points say less. A typical figure, not a measurement. */
+const LOST_PER_100_M = 5
+/** How many heights the ground is told of. */
+export const SNOW_KNOTS = 4
+
+/**
+ * Depth by height out of the points measured: straight lines between them, the highest one's above
+ * all of them, and below the lowest it thins out down to nothing. That first height is the snow line.
+ * Null with fewer than two heights: one point says nothing of a slope.
+ */
+export function snowByHeight(points: ReadonlyArray<Pick<SnowPoint, 'altM' | 'depthCm'>>): Array<{ altM: number; cm: number }> | null {
+  const at = new Map<number, number[]>()
+  for (const p of points) if (p.altM !== null) at.set(p.altM, [...(at.get(p.altM) ?? []), Math.max(0, p.depthCm)])
+  const all = [...at].map(([altM, l]) => ({ altM, cm: l.reduce((a, b) => a + b, 0) / l.length })).sort((a, b) => a.altM - b.altM)
+  if (all.length < 2) return null
+  const keep = all.length < SNOW_KNOTS ? all : Array.from({ length: SNOW_KNOTS - 1 }, (_, i) => all[Math.round((i * (all.length - 1)) / (SNOW_KNOTS - 2))])
+  const [a, b] = keep, lost = Math.max(LOST_PER_100_M, ((b.cm - a.cm) / (b.altM - a.altM)) * 100) / 100
+  return a.cm > 0 ? [{ altM: a.altM - a.cm / lost, cm: 0 }, ...keep] : keep
+}
+
 /** Day and hour in Italy, in the reader's language. The source gives milliseconds; nobody measured that well. */
 export const snowWhen = (at: number, lang: string): string =>
   new Intl.DateTimeFormat(lang, { timeZone: SNOW_ZONE, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(at)

@@ -201,6 +201,7 @@ import type { Hydrology, OsmContext } from './osm-hydro'
 import type { SkiContext } from './ski-context'
 import { aimMountains, mountainsShown, placeMountains, showMountains } from './mountain-relief'
 import { createSkiMapLayer, isWood, type SkiSceneStats } from './ski-context-layer'
+import { showSnowDepth } from '../ski/ski-ground-shader'
 import { findWaterCrossings, type WaterCrossing } from './water-crossings'
 import { waterExposureAt, type WaterExposure } from './water-exposure'
 import { buildCurrentParticles, setLiveCurrent } from './current-particles'
@@ -857,6 +858,8 @@ export interface GeoSystemAPI {
   getSkiThings(): { lifts: SimLift[]; pistes: SkiThing[] }
   /** What each of them is doing: seen in the motion, on signs over them and on the runs. Null = as mapped. */
   setSkiStates(states: SkiStates | null): void
+  /** Snow depth by height as somebody measured it (measured-snow `snowByHeight`): the white of the ground follows it. Null = the rule of height, slope and side. */
+  setMeasuredSnow(knots: ReadonlyArray<{ altM: number; cm: number }> | null): void
   /** Drive wheels found in the user's models, scene points: the rope of the lift that ends there goes onto them. */
   setLiftWheels(wheels: ReadonlyArray<{ x: number; y: number; z: number }>): void
   /** Scene build progress and results, for the panel. Null to clear. */
@@ -2992,6 +2995,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       skiStated = states !== null
       skiLayer.setStates(states)
     },
+    setMeasuredSnow(knots) { showSnowDepth(knots) },
     setLiftWheels(wheels) {
       if (!geoRoot || !osmFeatures) return
       geoRoot.updateWorldMatrix(true, false)
