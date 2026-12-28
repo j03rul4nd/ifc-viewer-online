@@ -36,13 +36,13 @@ const LAYOUT: readonly Layout[] = [
     related: ['ifc-4-3-infrastructure-explained', 'ifc-road-tunnel-model-3d-map', 'shanghai-pedestrian-bridges'],
   },
   {
-    hero: 'flat-renovation', scene: 'barcelona-flat-renovation-works', minutes: 7,
-    credit: 'IFC Viewer Online · © OpenStreetMap contributors (ODbL)',
+    hero: 'flat-renovation', scene: 'barcelona-flat-renovation', minutes: 7,
+    credit: 'IFC Viewer Online · © OpenStreetMap contributors (ODbL) · Buildings: Dirección General del Catastro',
     parts: [
       { shots: [1], links: [{ cite: 'status' }] },
       { shots: [2] },
       { shots: [3] },
-      { shots: [4], links: [{ href: '/?scene=/scenes/barcelona-house-new-lift-works.scene.json&validate=0' }] },
+      { shots: [4], links: [{ href: '/?scene=/scenes/barcelona-house-new-lift.scene.json&validate=0' }] },
       { links: [{ cite: 'phase' }] },
       { links: [{ to: 'compare-ifc-versions-what-changed' }] },
     ],
@@ -55,7 +55,7 @@ const LAYOUT: readonly Layout[] = [
   },
   {
     hero: 'hillside-house', scene: 'hillside-house', minutes: 7,
-    credit: 'IFC Viewer Online · © OpenStreetMap contributors (ODbL) · Relief: ICGC (CC BY 4.0)',
+    credit: 'IFC Viewer Online · © OpenStreetMap contributors (ODbL) · Relief: ICGC (CC BY 4.0) · Buildings: Dirección General del Catastro',
     parts: [
       {},
       { shots: [1], links: [{ cite: 'cut' }] },
@@ -74,7 +74,7 @@ const LAYOUT: readonly Layout[] = [
   },
   {
     hero: 'ifc-google-earth', scene: 'hillside-house', minutes: 6,
-    credit: 'IFC Viewer Online · © OpenStreetMap contributors (ODbL) · Relief: ICGC (CC BY 4.0)',
+    credit: 'IFC Viewer Online · © OpenStreetMap contributors (ODbL) · Relief: ICGC (CC BY 4.0) · Buildings: Dirección General del Catastro',
     parts: [
       { links: [{ cite: 'import' }] },
       {},
@@ -366,7 +366,7 @@ const EN: BuiltModelsText = {
         },
         {
           h: 'Two files, and why',
-          p: ['The house is one IFC and the excavation is another. If the cuts were in the same file as the finished ground, a program that adds up volumes could count the same soil twice.', ['Separate files also tell the story in order: the hillside, then the cuts, then the house. ', 'Open the excavation alone', ' to see each cut in red.']],
+          p: ['The house is one IFC and the excavation is another. If the cuts were in the same file as the finished ground, a program that adds up volumes could count the same soil twice.', ['Separate files also tell the story in order: the hillside, then the cuts, then the house. ', 'Open the excavation alone', ' and take out the cuts, step by step.']],
         },
         {
           h: 'Check your own file',
@@ -382,7 +382,7 @@ const EN: BuiltModelsText = {
       ],
       shots: [
         { alt: 'The finished house from the hillside, with its tiled roofs, the pool and the terrace', caption: 'Drag the edge: the hillside before, and the house at home.', before: { alt: 'The same hillside without the house, with grass and trees', labels: ['Before', 'After'] } },
-        { alt: 'The hillside before the house, with each cut drawn in red on the ground', caption: 'The hillside with its cuts, from the excavation file.' },
+        { alt: 'The same hillside once it is dug: three steps for the floors and a wide hole behind the uphill wall', caption: 'Drag the edge: what is dug, one colour for each kind of cut, and what is left.', before: { alt: 'The hillside before the house, with each cut in its colour: red behind the wall, orange for the floors, yellow for the court', labels: ['To dig', 'Dug'] } },
         { alt: 'Section through the hill and the house: three floors that step down, each on its own cut', caption: 'Section: three floors, half a level apart.' },
         { alt: 'Section behind the uphill wall: gravel, drain, retaining wall and the ventilated gap beside the bedroom', caption: 'The wall holds the hill. The house stands beside it.' },
       ],

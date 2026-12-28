@@ -166,6 +166,17 @@
       {
         "id": "demolish-floor",
         "name": "Demolished floor finish",
+        "names": {
+          "es": "Suelo que se quita",
+          "ca": "Paviment que es treu",
+          "fr": "Sol déposé",
+          "de": "Bodenbelag, entfällt",
+          "it": "Pavimento rimosso",
+          "pt": "Piso retirado",
+          "ja": "撤去する床",
+          "zh": "拆除的地面",
+          "th": "พื้นที่รื้อออก"
+        },
         "sourceId": "states",
         "deviceId": "meter",
         "targets": [
@@ -184,6 +195,17 @@
           {
             "id": "demolish-floor-r",
             "name": "Demolished floor finish",
+            "names": {
+              "es": "Suelo que se quita",
+              "ca": "Paviment que es treu",
+              "fr": "Sol déposé",
+              "de": "Bodenbelag, entfällt",
+              "it": "Pavimento rimosso",
+              "pt": "Piso retirado",
+              "ja": "撤去する床",
+              "zh": "拆除的地面",
+              "th": "พื้นที่รื้อออก"
+            },
             "match": "all",
             "filters": [],
             "effect": {
@@ -197,6 +219,17 @@
       {
         "id": "demolish",
         "name": "Demolished",
+        "names": {
+          "es": "Se derriba",
+          "ca": "S’enderroca",
+          "fr": "Démoli",
+          "de": "Abbruch",
+          "it": "Demolito",
+          "pt": "Demolido",
+          "ja": "撤去",
+          "zh": "拆除",
+          "th": "รื้อถอน"
+        },
         "sourceId": "states",
         "deviceId": "meter",
         "targets": [
@@ -237,6 +270,17 @@
           {
             "id": "demolish-r",
             "name": "Demolished",
+            "names": {
+              "es": "Se derriba",
+              "ca": "S’enderroca",
+              "fr": "Démoli",
+              "de": "Abbruch",
+              "it": "Demolito",
+              "pt": "Demolido",
+              "ja": "撤去",
+              "zh": "拆除",
+              "th": "รื้อถอน"
+            },
             "match": "all",
             "filters": [],
             "effect": {
@@ -250,6 +294,17 @@
       {
         "id": "new",
         "name": "New",
+        "names": {
+          "es": "Nuevo",
+          "ca": "Nou",
+          "fr": "Neuf",
+          "de": "Neu",
+          "it": "Nuovo",
+          "pt": "Novo",
+          "ja": "新設",
+          "zh": "新建",
+          "th": "สร้างใหม่"
+        },
         "sourceId": "states",
         "deviceId": "meter",
         "targets": [
@@ -287,6 +342,17 @@
           {
             "id": "new-r",
             "name": "New",
+            "names": {
+              "es": "Nuevo",
+              "ca": "Nou",
+              "fr": "Neuf",
+              "de": "Neu",
+              "it": "Nuovo",
+              "pt": "Novo",
+              "ja": "新設",
+              "zh": "新建",
+              "th": "สร้างใหม่"
+            },
             "match": "all",
             "filters": [],
             "effect": {
@@ -300,6 +366,17 @@
       {
         "id": "temporary",
         "name": "Temporary",
+        "names": {
+          "es": "Provisional",
+          "ca": "Provisional",
+          "fr": "Provisoire",
+          "de": "Temporär",
+          "it": "Provvisorio",
+          "pt": "Provisório",
+          "ja": "仮設",
+          "zh": "临时",
+          "th": "ชั่วคราว"
+        },
         "sourceId": "states",
         "deviceId": "meter",
         "targets": [
@@ -320,6 +397,17 @@
           {
             "id": "temporary-r",
             "name": "Temporary",
+            "names": {
+              "es": "Provisional",
+              "ca": "Provisional",
+              "fr": "Provisoire",
+              "de": "Temporär",
+              "it": "Provvisorio",
+              "pt": "Provisório",
+              "ja": "仮設",
+              "zh": "临时",
+              "th": "ชั่วคราว"
+            },
             "match": "all",
             "filters": [],
             "effect": {
@@ -333,6 +421,17 @@
       {
         "id": "existing",
         "name": "Existing",
+        "names": {
+          "es": "Se queda",
+          "ca": "Es queda",
+          "fr": "Conservé",
+          "de": "Bestand",
+          "it": "Resta",
+          "pt": "Fica",
+          "ja": "既存",
+          "zh": "保留",
+          "th": "คงไว้"
+        },
         "sourceId": "states",
         "deviceId": "meter",
         "targets": [
@@ -370,6 +469,17 @@
           {
             "id": "existing-r",
             "name": "Existing",
+            "names": {
+              "es": "Se queda",
+              "ca": "Es queda",
+              "fr": "Conservé",
+              "de": "Bestand",
+              "it": "Resta",
+              "pt": "Fica",
+              "ja": "既存",
+              "zh": "保留",
+              "th": "คงไว้"
+            },
             "match": "all",
             "filters": [],
             "effect": {

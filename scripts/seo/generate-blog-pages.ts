@@ -619,7 +619,7 @@ function renderFallbackBlock(block: ContentBlock, prefix: string): string {
     case 'pull-quote':
       return `<blockquote><p>${esc(block.text)}</p>${block.cite ? `<cite>${esc(block.cite)}</cite>` : ''}</blockquote>`
     case 'ebook-cta':
-      return `<aside><h2>${esc(block.headline ?? 'Free IFC delivery handbook')}</h2>${block.body ? `<p>${esc(block.body)}</p>` : ''}<p><a href="/${prefix}ebook/${block.book ? `${encodeURIComponent(block.book)}/` : ''}">${esc(block.cta ?? 'Get the free handbook')}</a></p></aside>`
+      return `<aside><h2>${esc(block.headline ?? 'Free IFC delivery handbook')}</h2>${block.body ? `<p>${esc(block.body)}</p>` : ''}<p><a href="/ebook/${block.book === 'bim-information' ? 'bim-information-management/' : ''}">${esc(block.cta ?? 'Get the free handbook')}</a></p></aside>`
     case 'table':
       return `<figure><table><thead><tr>${block.headers.map((header) => `<th>${esc(header)}</th>`).join('')}</tr></thead><tbody>${block.rows.map((row) => `<tr>${row.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure>`
   }

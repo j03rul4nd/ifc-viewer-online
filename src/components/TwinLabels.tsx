@@ -7,7 +7,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useTwinDeviceStore, selectShownReadings } from '../stores/twinDeviceStore'
+import { useTwinDeviceStore, selectBindings, selectShownReadings } from '../stores/twinDeviceStore'
 import { useValidationStore } from '../stores/validationStore'
 import { bindingState, deviceKey, resolveLocs, type Binding, type Reading } from '../lib/twin/devices'
 import { labelText, measuredWords, type MeasuredWords } from '../lib/twin/label-text'
@@ -33,7 +33,7 @@ export function TwinLabels({ viewerApiRef }: { viewerApiRef: React.MutableRefObj
   const words = measuredWords((k, o) => String(t(k as never, (o ?? {}) as never)), i18n.language || 'en'), wordsRef = useRef(words)
   wordsRef.current = words
   const active = useTwinDeviceStore((s) => s.active)
-  const bindings = useTwinDeviceStore((s) => s.bindings)
+  const bindings = useTwinDeviceStore(selectBindings)
   const readings = useTwinDeviceStore(selectShownReadings)
   const timeAt = useTwinDeviceStore((s) => s.timeAt)
   const trees = useValidationStore((s) => s.spatialTrees)

@@ -30,7 +30,7 @@ export const PLACED: Placed[] = [
       es: 'Andenes, escaleras, ascensores y una boca en la calle. La escena añade los trenes.',
       de: 'Bahnsteige, Treppen, Aufzüge und ein Zugang an der Straße. Die Szene ergänzt die Züge.',
       fr: 'Quais, escaliers, ascenseurs et une bouche dans la rue. La scène ajoute les trains.' } },
-  { files: ['/models/barcelona-flat/renovated-flat-three-states.ifc'], scene: 'barcelona-flat-renovation-works', post: 'ifc-renovation-existing-demolished-new', img: hero('flat-renovation'),
+  { files: ['/models/barcelona-flat/renovated-flat-three-states.ifc'], scene: 'barcelona-flat-renovation', post: 'ifc-renovation-existing-demolished-new', img: hero('flat-renovation'),
     name: { en: 'Flat under renovation in Barcelona', es: 'Reforma de un piso en Barcelona', de: 'Wohnungsumbau in Barcelona', fr: 'Appartement en rénovation à Barcelone' },
     use: {
       en: 'Existing, demolished, new and temporary in one file. For testing the Status property and filters.',

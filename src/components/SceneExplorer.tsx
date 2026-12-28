@@ -25,7 +25,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ViewerAPI, IFCItemData } from '../lib/viewer'
 import type { SelectedInfo } from '../types'
-import { useTwinDeviceStore, selectShownReadings } from '../stores/twinDeviceStore'
+import { useTwinDeviceStore, selectBindings, selectShownReadings } from '../stores/twinDeviceStore'
 import { useValidationStore } from '../stores/validationStore'
 import { useSceneStore } from '../stores/sceneStore'
 import { useVectorLayerStore } from '../stores/vectorLayerStore'
@@ -237,12 +237,12 @@ function NavDock({ viewerApiRef, onHome }: { viewerApiRef: React.MutableRefObjec
 // ── Explore: the twin's live points and the scene's models ───────────────────
 
 function ExploreMenu({ viewerApiRef }: { viewerApiRef: React.MutableRefObject<ViewerAPI | null> }) {
-  const { t, i18n } = useTranslation('viewer')
+  const { t, i18n } = useTranslation(['viewer', 'layers'])
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const close = React.useCallback(() => setOpen(false), [])
   useDismiss(menuRef, open, close)
-  const bindings = useTwinDeviceStore((s) => s.bindings)
+  const bindings = useTwinDeviceStore(selectBindings)
   const readings = useTwinDeviceStore(selectShownReadings)
   const timeAt = useTwinDeviceStore((s) => s.timeAt)
   const models = useSceneStore((s) => s.models)
@@ -250,9 +250,13 @@ function ExploreMenu({ viewerApiRef }: { viewerApiRef: React.MutableRefObject<Vi
   const now = timeAt ?? Date.now()
   // Names in the reader's language: a scene's bindings and rules may carry `names`.
   const lang = i18n.language || 'en'
-  const live = useMemo(() => bindingItems(localizeBindings(bindings, lang), readings, now, measuredWords((k, o) => String(t(k as never, (o ?? {}) as never)), lang)), [bindings, lang, readings, now, t])
+  // Two groups: what comes from data, and colours that only say what each piece is.
+  const [live, key] = useMemo(() => {
+    const rows = bindingItems(localizeBindings(bindings, lang), readings, now, measuredWords((k, o) => String(t(k as never, (o ?? {}) as never)), lang))
+    return [rows.filter((r) => !r.fixed), rows.filter((r) => r.fixed && r.color)]
+  }, [bindings, lang, readings, now, t])
   const modelRows = useMemo(() => modelItems(models), [models])
-  if (live.length === 0 && modelRows.length < 2) return null
+  if (live.length + key.length === 0 && modelRows.length < 2) return null
 
   const goToBinding = async (id: string): Promise<void> => {
     const v = viewerApiRef.current
@@ -291,24 +295,24 @@ function ExploreMenu({ viewerApiRef }: { viewerApiRef: React.MutableRefObject<Vi
       {open && (
         <div className="absolute left-0 top-full mt-1.5 w-[300px] max-w-[calc(100vw-1rem)] max-h-[min(420px,calc(100vh-4rem))] overflow-y-auto overscroll-contain rounded-[11px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_97%,transparent)] shadow-2xl p-1.5 z-[24]"
           data-testid="scene-explore-list">
-          {live.length > 0 && (
-            <>
-              <div className="px-2 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)]">{t('explorer.live')}</div>
-              {live.map((r) => (
+          {[{ title: t('explorer.live'), rows: live }, { title: t('layers:legend.title'), rows: key }].map(({ title, rows }) => rows.length > 0 && (
+            <React.Fragment key={title}>
+              <div className="px-2 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)]">{title}</div>
+              {rows.map((r) => (
                 <button key={r.id} type="button" onClick={() => void goToBinding(r.id)}
                   className="w-full flex items-center gap-2 px-2 py-1.5 max-md:py-2.5 rounded-[8px] text-left hover:bg-[var(--bg-hover)]">
                   <span className="w-2.5 h-2.5 rounded-full shrink-0 border border-[var(--border-strong)]" style={{ background: r.color ?? 'transparent' }} aria-hidden />
                   <span className="flex-1 min-w-0">
                     <span className="block text-[12px] truncate">{r.name}</span>
                     <span className="block text-[10.5px] text-[var(--text-faint)] truncate">
-                      {r.measured && r.value !== null ? r.value : r.state === 'live' ? (r.ruleName ?? t('explorer.state.live')) : t(`explorer.state.${r.state}`)}
+                      {r.fixed ? null : r.measured && r.value !== null ? r.value : r.state === 'live' ? (r.ruleName ?? t('explorer.state.live')) : t(`explorer.state.${r.state}`)}
                     </span>
                   </span>
                   {r.value !== null && !r.measured && <span className="shrink-0 font-mono tabular-nums text-[12px]">{r.value}</span>}
                 </button>
               ))}
-            </>
-          )}
+            </React.Fragment>
+          ))}
           {modelRows.length > 0 && (
             <>
               <div className="px-2 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)]">{t('explorer.models')}</div>

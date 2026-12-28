@@ -53,6 +53,39 @@ describe('the street opened at a model', () => {
       expect(v.y).toBeGreaterThan(kerbed(v.x))
     }
   })
+  it('lies close to a steep hillside, and over its brow', () => {
+    // 45 degrees, then level: the lid used to hang a metre over the slope, with the sky in the gap.
+    const hill = (x: number): number => 40 + Math.min(x, 4.3), v = new THREE.Vector3()
+    const p = points(buildModelGround([stair], hill, false)!.object.children.find((c) => c.name === `${GROUND_LID}-model`) as THREE.Mesh)
+    for (let i = 0; i < p.length; i += 3) for (const [s, t] of [[0, 0], [1, 0], [0, 1], [0.5, 0], [0, 0.5], [0.5, 0.5], [0.34, 0.33]]) {
+      v.copy(p[i]).multiplyScalar(1 - s - t).addScaledVector(p[i + 1], s).addScaledVector(p[i + 2], t)
+      expect(v.y).toBeGreaterThan(hill(v.x) + PAVING_M)
+      if (v.x < 2.5 || v.x > 6) expect(v.y).toBeLessThan(hill(v.x) + PAVING_M + 0.05)
+    }
+  })
+  it('draws the hillside again behind an opening in a slope, under itself, and not in a flat street', () => {
+    const named = (h: (x: number) => number): THREE.Mesh | undefined => buildModelGround([stair], h, false)!.object.children.find((c) => c.name === 'model-ground-hill') as THREE.Mesh | undefined
+    expect(named(() => 40)).toBeUndefined()
+    const hill = (x: number): number => 40 - x * 0.4, p = points(named(hill)!)
+    const under = (v: THREE.Vector3): number => hill(v.x) - v.y, near = p.filter((v) => Math.abs(v.x - 4.5) < 40 && Math.abs(v.z - 1.5) < 8)
+    expect(near.length).toBeGreaterThan(300)
+    for (const v of near) expect(under(v)).toBeCloseTo(0.25, 2)
+    expect(p.length / 3).toBeLessThan(30_000)
+    for (let i = 0; i < p.length; i += 3) {
+      expect(new THREE.Vector3().crossVectors(p[i + 1].clone().sub(p[i]), p[i + 2].clone().sub(p[i])).y).toBeGreaterThan(0)
+      const x = (p[i].x + p[i + 1].x + p[i + 2].x) / 3, z = (p[i].z + p[i + 1].z + p[i + 2].z) / 3
+      expect(x > 0.01 && x < 8.99 && z > 0.01 && z < 2.99).toBe(false)
+    }
+    expect(p.reduce((m, v) => Math.max(m, v.x), 0)).toBeGreaterThan(300)
+  })
+  it('hides the hillside from a room under it too: a second lid below the ground, facing down', () => {
+    const hill = (x: number): number => 40 - x * 0.4
+    const all = buildModelGround([stair], hill, false)!.object.children as THREE.Mesh[]
+    const [over, under] = ['model', 'under'].map((n) => points(all.find((c) => c.name === `${GROUND_LID}-${n}`)!))
+    expect(under.length).toBe(over.length)
+    for (const v of under) expect(hill(v.x) - v.y).toBeCloseTo(0.12, 3)
+    for (let i = 0; i < under.length; i += 3) expect(new THREE.Vector3().crossVectors(under[i + 1].clone().sub(under[i]), under[i + 2].clone().sub(under[i])).y).toBeLessThan(0)
+  })
   it('lines the edge from the paving down, with no gap to the lid', () => {
     const tops = points(mesh('model-ground-edge'))
     for (const x of [0, 4.5, 9]) expect(tops.some((v) => Math.abs(v.x - x) < 0.6 && Math.abs(v.y - (ground(v.x) + PAVING_M)) < 0.03)).toBe(true)
@@ -62,6 +95,16 @@ describe('the street opened at a model', () => {
     const roofed = buildModelGround([{ ...stair, surfaceAt: (x, z) => (x > 0 && x < 9 && z > 0 && z < 3 ? 34 + x * 0.6 : 39) }], ground, false)!
     const low = Math.min(...points(roofed.object.children.find((c) => c.name === 'model-ground-edge') as THREE.Mesh).map((v) => v.y))
     expect(low).toBeGreaterThan(38.4)
+  })
+  it('keeps the earth behind the model under the water where a river runs past it', () => {
+    // Street at 40, bed at 34 from x = 14 on, water at 36.
+    const river = buildModelGround([stair], (x) => (x < 14 ? 40 : 34), false)!
+    const p = points(river.object.children.find((c) => c.name === 'model-ground-earth') as THREE.Mesh), v = new THREE.Vector3()
+    for (let i = 0; i < p.length; i += 3) for (const [s, k] of [[0, 0], [1, 0], [0, 1], [0.5, 0], [0, 0.5], [0.5, 0.5], [0.33, 0.33]]) {
+      v.copy(p[i]).multiplyScalar(1 - s - k).addScaledVector(p[i + 1], s).addScaledVector(p[i + 2], k)
+      if (v.x > 14) expect(v.y).toBeLessThan(36)
+    }
+    expect(Math.max(...p.map((q) => q.y))).toBeCloseTo(39.7, 5)
   })
   it('builds nothing for a model that never meets the street', () => {
     expect(buildModelGround([{ ...stair, rings: [] }], ground, false)).toBeNull()

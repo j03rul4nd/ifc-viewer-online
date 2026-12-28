@@ -276,7 +276,7 @@ const CA: BuiltModelsText = {
         },
         {
           h: 'Dos fitxers, i per què',
-          p: ['La casa és un IFC i l’excavació n’és un altre. Si les excavacions fossin al mateix fitxer que el terreny acabat, un programa que suma volums podria comptar la mateixa terra dues vegades.', ['A més, per separat expliquen la història en ordre: el vessant, els talls i la casa. ', 'Obre només l’excavació', ' per veure cada tall en vermell.']],
+          p: ['La casa és un IFC i l’excavació n’és un altre. Si les excavacions fossin al mateix fitxer que el terreny acabat, un programa que suma volums podria comptar la mateixa terra dues vegades.', ['A més, per separat expliquen la història en ordre: el vessant, els talls i la casa. ', 'Obre només l’excavació', ' i treu els talls, pas a pas.']],
         },
         {
           h: 'Revisa el teu propi fitxer',
@@ -292,7 +292,7 @@ const CA: BuiltModelsText = {
       ],
       shots: [
         { alt: 'La casa acabada vista des del vessant, amb les teulades, la piscina i la terrassa', caption: 'Arrossega la vora: el vessant abans i la casa al seu lloc.', before: { alt: 'El mateix vessant sense la casa, amb herba i arbres', labels: ['Abans', 'Després'] } },
-        { alt: 'El vessant abans de la casa, amb cada excavació dibuixada en vermell sobre el terreny', caption: 'El vessant amb els seus talls, del fitxer d’excavació.' },
+        { alt: 'El mateix vessant ja excavat: tres graons per a les plantes i un forat ample darrere del mur de dalt', caption: 'Arrossega la vora: el que s’excava, un color per a cada tipus de tall, i el que queda.', before: { alt: 'El vessant abans de la casa, amb cada tall del seu color: vermell darrere del mur, taronja a les plantes, groc al pati', labels: ['Per excavar', 'Excavat'] } },
         { alt: 'Secció del vessant i la casa: tres plantes que baixen en esglaons, cadascuna sobre la seva excavació', caption: 'Secció: tres plantes, amb mig nivell entre l’una i l’altra.' },
         { alt: 'Secció darrere del mur de dalt: grava, drenatge, mur de contenció i cambra ventilada al costat del dormitori', caption: 'El mur aguanta la muntanya. La casa és al costat.' },
       ],

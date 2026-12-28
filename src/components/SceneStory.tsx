@@ -22,7 +22,7 @@ import { consentFromEventPage } from '../lib/url-params'
 import { useTranslation } from 'react-i18next'
 import type { ViewerAPI } from '../lib/viewer'
 import type { SceneStory as Story } from '../lib/scene-doc/scene-story'
-import { fillStoryText, pickText } from '../lib/scene-doc/scene-story'
+import { fillStoryText, pickText, restingBindings } from '../lib/scene-doc/scene-story'
 import { useTwinDeviceStore, selectShownReadings } from '../stores/twinDeviceStore'
 import { useValidationStore } from '../stores/validationStore'
 import { buildCatalog, buildGuidIndex, resolveLocs } from '../lib/twin/devices'
@@ -72,6 +72,9 @@ export default function SceneStory({ viewerApiRef, story, cardOpen, cta, inApp }
   const simulated = useTwinDeviceStore((s) => s.sources.some((x) => x.id === sourceId && x.url.startsWith('sim:')))
   const freshness = simulated ? t('explorer.story.simulated') : t('explorer.story.now')
   const saidByRule = simulated && item?.state === 'live' && !!item.ruleName?.toLowerCase().includes(freshness.toLowerCase())
+
+  // A step may show some bindings and let others rest: before, the works, after.
+  useEffect(() => { useTwinDeviceStore.getState().setResting(restingBindings(steps, index)) }, [steps, index])
 
   const loadsActive = useLoadingStore((s) => s.summary.managedActive > 0)
   const hasModels = useSceneStore((s) => s.models.length > 0)

@@ -1752,6 +1752,8 @@ export default function App() {
         if (twin) {
           setTwinPersistence(false)
           useTwinDeviceStore.getState().replaceAll(twin.sources, twin.bindings)
+          // A tour whose steps show their own bindings starts at its first, also when nobody opens it.
+          if (doc.story?.steps[0]?.show) useTwinDeviceStore.getState().setResting((await import('./lib/scene-doc/scene-story')).restingBindings(doc.story.steps, 0))
         }
       })()
     }

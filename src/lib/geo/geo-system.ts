@@ -119,6 +119,7 @@ import { floorOf, INSIDE_CUT_M, openHosts, type FlatHost, type HostCut, type Hos
 import { openBlocks } from './model-in-block'
 import { planBox, shopFront } from './host-section'
 import { hiddenByModels, modelFootprintsFor, type HiddenByModel } from './model-context'
+import { roomForModels } from './model-room'
 import { endWaysAtModels } from './model-way-ends'
 import { drawnGroundM } from './ground-conform'
 import { pickAnchorModel, satelliteOffset, satelliteYaw, shouldPlaceSatellite, sameOriginOffset } from './multi-placement'
@@ -219,7 +220,7 @@ import { createInteriorLight } from './interior-light'
 import { createOpenLamps } from './open-lamps'
 import { FoundationDepth, foundationItems, type WorksSource } from './foundations'
 import type { UnderView } from './underworld/under-view'
-import { createSectionGround, crossings, heightAt, sheetOf, standingInGround, type CutFrame, type SectionedModel, type SheetSection } from './section-ground'
+import { createSectionGround, crossings, heightAt, putInGround, sheetOf, standingInGround, type CutFrame, type SectionedModel, type SheetSection } from './section-ground'
 import { nearestScreenPoint } from './point-pick'
 import { buildBasementFloors } from './basement-floors'
 import { buildUndergroundLayerSliced, buildUndergroundTraces, disposeUndergroundLayer, levelKeys, type UndergroundCounts, type UndergroundLayer } from './underground-layer'
@@ -1064,7 +1065,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   }
   let interiorFrames = 0
   /** A section plane shows the ground cut, not the sky under a sheet (section-ground). */
-  const sectionGround = createSectionGround({ scene: ctx.scene, streetProfile, sections: sectionsInGround, focus: sectionFocus })
+  const sectionGround = createSectionGround({ scene: ctx.scene, streetProfile, sections: sectionsInGround, lids: lidsAcross, focus: sectionFocus })
   let pitMesh: THREE.Mesh | null = null
   // OSM tunnels and metro at estimated depth (underground-layer.ts), built for
   // the feature set it was made from and rebuilt when that changes.
@@ -4950,6 +4951,23 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * what budget (city-cells). It is part of the Buildings layer — off with it —
    * and it leaves the district's own box to the district.
    */
+  /** Before the district is there, the quick city leaves the models their place (model-room). Asked again once a second. */
+  let quickRoom: { at: number; boxes: ReturnType<typeof roomForModels> } = { at: -Infinity, boxes: [] }
+  function roomInQuickCity(): ReturnType<typeof roomForModels> {
+    const now = performance.now()
+    if (now - quickRoom.at < 1000) return quickRoom.boxes
+    let boxes: ReturnType<typeof roomForModels> = []
+    if (suppressContext && geoRoot && placement) {
+      const v = new THREE.Vector3()
+      // What rises over the ground: a station under the street takes no house away.
+      const plans = modelGrounds.length > 0
+        ? modelGrounds.flatMap(({ ground }) => ground.above.map((r) => r.map((c) => { const l = geoRoot!.worldToLocal(v.set(c.x, 0, c.y)); return { x: l.x, y: l.y } })))
+        : readingModels ? null : modelPlanPolygons()
+      boxes = plans ? roomForModels(plans, metresToNormalized(placement.lat), quickRoom.boxes) : quickRoom.boxes
+    }
+    quickRoom = { at: now, boxes }
+    return boxes
+  }
   let ownedFrom: { prelude: ScenePrelude | null; boxes: string } = { prelude: null, boxes: '' }
   function updateCity(focusNx: number, focusNy: number, distanceM: number): void {
     if (!cityLod || !geoRoot || !placement) return
@@ -4974,7 +4992,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const boxes = districtHere ? drawnBoxes().map((b) => {
       const sw = latLonToNormalized(b.south, b.west), ne = latLonToNormalized(b.north, b.east)
       return { minNx: Math.min(sw.nx, ne.nx), maxNx: Math.max(sw.nx, ne.nx), minNy: Math.min(sw.ny, ne.ny), maxNy: Math.max(sw.ny, ne.ny) }
-    }) : []
+    }) : roomInQuickCity()
     if (districtHere && autoDetail) {
       // Only blocks already drawn (no hole while their rebuild runs), in a
       // stable order (setExclude compares by value and resets on change).
@@ -4999,9 +5017,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       ownedFrom = { prelude: drawn, boxes: boxesKey }
       cityLod.setOwnedStreets(drawn && districtHere ? ownedStreets(drawn.features, drawn.opts.vertical ?? null, boxes) : [])
     }
+    // Its first cells wait for the plans of the models: built before, they would stand over them.
+    const early = readingModels && !districtHere && modelGrounds.length === 0
+    if (early) quickRoom.at = -Infinity
     const frame = bareGroundFrame()
     cityLod.update(
-      on ? { focusNx, focusNy, distanceM, metresPerUnit: geoRoot.scale.x } : null,
+      on && !early ? { focusNx, focusNy, distanceM, metresPerUnit: geoRoot.scale.x } : null,
       frame ? {
         key: frame,
         samples: () => terrain && {
@@ -5800,7 +5821,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     let meshes = 0
     for (const o of geoRoot.children) if (o.visible) { meshes += o.id; for (const c of o.children) meshes += c.id }
     const p = geoRoot.position
-    const key = [terrain ? 1 : 0, terrainExaggeration, p.x.toFixed(2), p.y.toFixed(2), p.z.toFixed(2), geoRoot.rotation.y.toFixed(4), meshes, ...models.map((f) => `${f.id}:${round(boxOf(f.model))}`)].join()
+    const key = [terrain ? 1 : 0, terrainExaggeration, p.x.toFixed(2), p.y.toFixed(2), p.z.toFixed(2), geoRoot.rotation.y.toFixed(4), meshes, modelGroundMesh?.id ?? 0, ...models.map((f) => `${f.id}:${round(boxOf(f.model))}`)].join()
     const v = (q: { x: number; y: number; z: number }): THREE.Vector3 => new THREE.Vector3(q.x, q.y, q.z)
     const cuts = asked.cuts.map((c) => ({ point: v(c.point), normal: v(c.normal).normalize() }))
     sectionGround.update(cuts, key, { glow, cap: asked.cap })
@@ -5811,7 +5832,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function holdBehind(cuts: ReadonlyArray<{ point: THREE.Vector3; normal: THREE.Vector3 }>): void {
     modelGroundMesh?.traverse((o) => {
       const m = (o as THREE.Mesh).material as THREE.Material | undefined
-      if (!m || o.name !== 'model-ground-earth' || (cuts.length === 0 && !m.clippingPlanes)) return
+      if (!m || (o.name !== 'model-ground-earth' && o.name !== 'model-ground-hill') || (cuts.length === 0 && !m.clippingPlanes)) return
       if ((m.clippingPlanes?.length ?? 0) !== cuts.length) m.needsUpdate = true
       m.clippingPlanes = cuts.length === 0 ? null : cuts.map((c) => new THREE.Plane().setFromNormalAndCoplanarPoint(c.normal, c.point.clone().addScaledVector(c.normal, 0.06)))
     })
@@ -5865,6 +5886,18 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }
   }
 
+  /** The lids over the models' openings, where they cross a plane. */
+  function lidsAcross(f: CutFrame): number[] {
+    const out: number[] = []
+    modelGroundMesh?.traverse((o) => {
+      const mesh = o as THREE.Mesh
+      if (!mesh.isMesh || mesh.name !== `${GROUND_LID}-model`) return
+      mesh.updateWorldMatrix(true, false)
+      for (const v of crossings(mesh.geometry.attributes.position, mesh.geometry.index, mesh.matrixWorld, f)) out.push(v)
+    })
+    return out
+  }
+
   /** Only the models that go under the street: the others need no hole and are not asked. */
   async function sectionsInGround(f: CutFrame): Promise<SheetSection[]> {
     const out: SheetSection[] = [], plane = new THREE.Plane().setFromNormalAndCoplanarPoint(f.normal, f.origin)
@@ -5877,8 +5910,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       const matrix = m.object.matrixWorld.clone()
       const model = m.model as unknown as SectionedModel & { getSection(p: THREE.Plane, ids?: number[]): Promise<{ buffer: Float32Array; index: number; fillsIndices: number[] }> }
       try {
-        const ids = await standingInGround(model)
-        out.push(sheetOf(await model.getSection(plane.clone().applyMatrix4(matrix.clone().invert()), ids), matrix, f))
+        const ids = await standingInGround(model), local = plane.clone().applyMatrix4(matrix.clone().invert())
+        out.push(sheetOf(await model.getSection(local, ids), matrix, f))
+        for (const part of await putInGround(model)) out.push({ ...sheetOf(await model.getSection(local, part.ids), matrix, f), colour: part.colour })
       } catch (err) { log.warn('section of a model for the ground:', err) }
     }
     return out

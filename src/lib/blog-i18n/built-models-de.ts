@@ -276,7 +276,7 @@ const DE: BuiltModelsText = {
         },
         {
           h: 'Zwei Dateien, und warum',
-          p: ['Das Haus ist eine IFC, der Aushub eine andere. Stünden die Abträge in derselben Datei wie das fertige Gelände, könnte ein Programm beim Addieren denselben Boden doppelt zählen.', ['Getrennt erzählen die Dateien die Geschichte auch in der richtigen Reihenfolge: Hang, Abträge, Haus. ', 'Öffnen Sie nur den Aushub', ', um jeden Abtrag in Rot zu sehen.']],
+          p: ['Das Haus ist eine IFC, der Aushub eine andere. Stünden die Abträge in derselben Datei wie das fertige Gelände, könnte ein Programm beim Addieren denselben Boden doppelt zählen.', ['Getrennt erzählen die Dateien die Geschichte auch in der richtigen Reihenfolge: Hang, Abträge, Haus. ', 'Öffnen Sie nur den Aushub', ' und nehmen Sie die Abträge Schritt für Schritt heraus.']],
         },
         {
           h: 'Prüfen Sie Ihre eigene Datei',
@@ -292,7 +292,7 @@ const DE: BuiltModelsText = {
       ],
       shots: [
         { alt: 'Das fertige Haus vom Hang aus, mit Ziegeldächern, Pool und Terrasse', caption: 'Ziehen Sie die Kante: der Hang vorher und das Haus an seinem Platz.', before: { alt: 'Derselbe Hang ohne das Haus, mit Gras und Bäumen', labels: ['Vorher', 'Nachher'] } },
-        { alt: 'Der Hang vor dem Bau, jeder Abtrag rot auf dem Gelände eingezeichnet', caption: 'Der Hang mit seinen Abträgen, aus der Aushubdatei.' },
+        { alt: 'Derselbe Hang nach dem Aushub: drei Stufen für die Geschosse und eine breite Grube hinter der bergseitigen Wand', caption: 'Ziehen Sie den Rand: was ausgehoben wird, eine Farbe je Art, und was bleibt.', before: { alt: 'Der Hang vor dem Bau, jeder Abtrag in seiner Farbe: Rot hinter der Wand, Orange für die Geschosse, Gelb für den Hof', labels: ['Aushub', 'Ausgehoben'] } },
         { alt: 'Schnitt durch Hang und Haus: drei Geschosse, die in Stufen hinabgehen, jedes auf seinem Abtrag', caption: 'Schnitt: drei Geschosse, je ein halbes Geschoss versetzt.' },
         { alt: 'Schnitt hinter der bergseitigen Mauer: Kies, Dränage, Stützmauer und belüfteter Spalt neben dem Schlafzimmer', caption: 'Die Mauer hält den Hang. Das Haus steht daneben.' },
       ],

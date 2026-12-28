@@ -29,6 +29,17 @@ def volume(k):
     return abs(v) / 6
 
 
+LANGS = ('es', 'ca', 'fr', 'de', 'it', 'pt', 'ja', 'zh', 'th')
+NAMES_OF = {k: dict(zip(LANGS, v)) for k, v in {
+    'Demolished floor finish': ('Suelo que se quita', 'Paviment que es treu', 'Sol déposé', 'Bodenbelag, entfällt', 'Pavimento rimosso', 'Piso retirado', '撤去する床', '拆除的地面', 'พื้นที่รื้อออก'),
+    'Demolished': ('Se derriba', 'S’enderroca', 'Démoli', 'Abbruch', 'Demolito', 'Demolido', '撤去', '拆除', 'รื้อถอน'),
+    'New': ('Nuevo', 'Nou', 'Neuf', 'Neu', 'Nuovo', 'Novo', '新設', '新建', 'สร้างใหม่'),
+    'New, seen through': ('Nuevo, visto a través', 'Nou, vist a través', 'Neuf, en transparence', 'Neu, durchsichtig', 'Nuovo, in trasparenza', 'Novo, em transparência', '新設（透過表示）', '新建（透视）', 'สร้างใหม่ (มองทะลุ)'),
+    'Temporary': ('Provisional', 'Provisional', 'Provisoire', 'Temporär', 'Provvisorio', 'Provisório', '仮設', '临时', 'ชั่วคราว'),
+    'Existing': ('Se queda', 'Es queda', 'Conservé', 'Bestand', 'Resta', 'Fica', '既存', '保留', 'คงไว้'),
+}.items()}
+
+
 class Works:
     """The states of a Model's elements. Call `mark` on each; `close` writes the sets and gives the counts."""
 
@@ -75,8 +86,9 @@ class Works:
 
         def bind(key, name, els, colour=None, opacity=1.0, hide=False):
             key = prefix + key
-            if els: b.append({'id': key, 'name': name, 'sourceId': 'states', 'deviceId': 'meter', 'targets': [{'globalId': e.GlobalId, 'label': e.Name} for e in els], 'staleColor': None, 'staleAfterS': 0,
-                              'rules': [{'id': key + '-r', 'name': name, 'match': 'all', 'filters': [], 'effect': {'color': colour, 'opacity': opacity, 'hide': hide}}]})
+            names = {'names': NAMES_OF[name]} if name in NAMES_OF else {}
+            if els: b.append({'id': key, 'name': name, **names, 'sourceId': 'states', 'deviceId': 'meter', 'targets': [{'globalId': e.GlobalId, 'label': e.Name} for e in els], 'staleColor': None, 'staleAfterS': 0,
+                              'rules': [{'id': key + '-r', 'name': name, **names, 'match': 'all', 'filters': [], 'effect': {'color': colour, 'opacity': opacity, 'hide': hide}}]})
         bind('cut', 'Lifted away to look inside', list(never), hide=True)
         bind('hidden', f'Not in this picture ({view})', pick(lambda s, seen: view not in seen), hide=True)
         if view == 'works':
@@ -89,12 +101,13 @@ class Works:
 
 
 def one_scene(w, views, **k):
-    """The three pictures in ONE scene, for a tour whose steps say which rules hold: `show`, ids of the twin's bindings.
-    NOT READ BY THE VIEWER YET (scene-story.ts, SceneStory.tsx): without it every rule holds at once. `views`: (view, title, text, camera)."""
-    twin, steps = {'sources': w.rules('works')['sources'], 'bindings': []}, []
+    """The three pictures in ONE scene: a tour whose steps say which rules hold (`show`, ids of the twin's bindings).
+    `views`: (view, title, text, camera), in the order of the tour; a view may come back in a later step."""
+    twin, steps, ids = {'sources': w.rules('works')['sources'], 'bindings': []}, [], {}
     for view, title, text, camera in views:
-        mine = w.rules(view, prefix=view + '-', **{a: f(view) for a, f in k.items()})['bindings']; twin['bindings'] += mine
-        steps.append({'title': title, 'text': text, 'camera': camera, 'show': [b['id'] for b in mine]})
+        if view not in ids:
+            mine = w.rules(view, prefix=view + '-', **{a: f(view) for a, f in k.items()})['bindings']; twin['bindings'] += mine; ids[view] = [b['id'] for b in mine]
+        steps.append({'title': title, 'text': text, 'camera': camera, 'show': ids[view]})
     return twin, {'steps': steps}
 
 

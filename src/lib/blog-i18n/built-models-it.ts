@@ -255,7 +255,7 @@ const IT: BuiltModelsText = {
         },
         {
           h: 'Due file, e perché',
-          p: ['La casa è un IFC e lo scavo è un altro. Se gli scavi fossero nello stesso file del terreno finito, un programma che somma i volumi potrebbe contare due volte la stessa terra.', ['Separati, i file raccontano anche la storia in ordine: il pendio, gli scavi, la casa. ', 'Apri solo lo scavo', ' per vedere ogni taglio in rosso.']],
+          p: ['La casa è un IFC e lo scavo è un altro. Se gli scavi fossero nello stesso file del terreno finito, un programma che somma i volumi potrebbe contare due volte la stessa terra.', ['Separati, i file raccontano anche la storia in ordine: il pendio, gli scavi, la casa. ', 'Apri solo lo scavo', ' e togli gli scavi, passo dopo passo.']],
         },
         {
           h: 'Controlla il tuo file',
@@ -271,7 +271,7 @@ const IT: BuiltModelsText = {
       ],
       shots: [
         { alt: 'La casa finita vista dal pendio, con i tetti di tegole, la piscina e la terrazza', caption: 'Trascina il bordo: il pendio prima e la casa al suo posto.', before: { alt: 'Lo stesso pendio senza la casa, con erba e alberi', labels: ['Prima', 'Dopo'] } },
-        { alt: 'Il pendio prima della casa, con ogni scavo disegnato in rosso sul terreno', caption: 'Il pendio con i suoi scavi, dal file dello scavo.' },
+        { alt: 'Lo stesso pendio già scavato: tre gradoni per i piani e uno scavo largo dietro il muro a monte', caption: 'Trascina il bordo: ciò che si scava, un colore per ogni tipo di scavo, e ciò che resta.', before: { alt: 'Il pendio prima della casa, ogni scavo del suo colore: rosso dietro il muro, arancione per i piani, giallo per la corte', labels: ['Da scavare', 'Scavato'] } },
         { alt: 'Sezione del pendio e della casa: tre livelli che scendono a gradoni, ognuno sul suo scavo', caption: 'Sezione: tre livelli, sfalsati di mezzo piano.' },
         { alt: 'Sezione dietro il muro a monte: ghiaia, drenaggio, muro di sostegno e intercapedine ventilata accanto alla camera', caption: 'Il muro regge la collina. La casa sta accanto.' },
       ],
