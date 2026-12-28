@@ -135,7 +135,7 @@ export const SAMPLE_COPY: Record<PageLang, SampleCopy> = {
     lead: 'Each file is small, made for one kind of test, and free to use in your own software, course or tutorial. Open it in the browser to see what is inside, then download it.',
     heroAlt: 'Residential tower sample IFC file open in IFC Viewer Online', heroCap: 'The largest sample, a tower with 18 storeys.',
     open: 'Open in 3D', download: 'Download', all: 'Go to the list', schema: 'Schema', size: 'Size', storeys: 'Storeys', objects: 'Objects with geometry', measured: 'Read from the files themselves.',
-    listTitle: 'The files', listSub: 'All of them are IFC4. For IFC2x3 and IFC 4.3, see the other collections below.',
+    listTitle: 'The files', listSub: 'All of them are IFC4. For IFC 4.3, see the larger models further down; for IFC2x3, the other collections.',
     whichTitle: 'Which one do you need?', which: [
       ['You are writing an importer', 'Start with Hello World. When it works, try the tower.'],
       ['You are testing clash detection or federation', 'Load the three pavilion files together.'],
@@ -157,7 +157,7 @@ export const SAMPLE_COPY: Record<PageLang, SampleCopy> = {
     lead: 'Cada archivo es pequeño, sirve para un tipo de prueba y puedes usarlo en tu programa, tu curso o tu tutorial. Ábrelo en el navegador para ver qué lleva dentro y luego descárgalo.',
     heroAlt: 'Archivo IFC de ejemplo de una torre abierto en IFC Viewer Online', heroCap: 'El ejemplo más grande, una torre de 18 niveles.',
     open: 'Abrir en 3D', download: 'Descargar', all: 'Ir a la lista', schema: 'Esquema', size: 'Tamaño', storeys: 'Niveles', objects: 'Objetos con geometría', measured: 'Datos leídos de los propios archivos.',
-    listTitle: 'Los archivos', listSub: 'Todos son IFC4. Si buscas IFC2x3 o IFC 4.3, mira las otras colecciones más abajo.',
+    listTitle: 'Los archivos', listSub: 'Todos son IFC4. Si buscas IFC 4.3, mira los modelos más grandes, más abajo; para IFC2x3, las otras colecciones.',
     whichTitle: '¿Cuál necesitas?', which: [
       ['Estás programando un importador', 'Empieza por Hola mundo. Cuando funcione, prueba con la torre.'],
       ['Pruebas colisiones o federación', 'Carga juntos los tres archivos del pabellón.'],
@@ -179,7 +179,7 @@ export const SAMPLE_COPY: Record<PageLang, SampleCopy> = {
     lead: 'Jede Datei ist klein, für eine Art von Test gemacht und frei nutzbar in Ihrer Software, Ihrem Kurs oder Ihrer Anleitung. Öffnen Sie sie im Browser, sehen Sie sich den Inhalt an und laden Sie sie dann herunter.',
     heroAlt: 'IFC-Beispieldatei eines Turms, geöffnet in IFC Viewer Online', heroCap: 'Das größte Beispiel, ein Turm mit 18 Geschossen.',
     open: 'In 3D öffnen', download: 'Herunterladen', all: 'Zur Liste', schema: 'Schema', size: 'Größe', storeys: 'Geschosse', objects: 'Objekte mit Geometrie', measured: 'Aus den Dateien selbst ausgelesen.',
-    listTitle: 'Die Dateien', listSub: 'Alle sind IFC4. Für IFC2x3 und IFC 4.3 finden Sie weiter unten andere Sammlungen.',
+    listTitle: 'Die Dateien', listSub: 'Alle sind IFC4. IFC 4.3 finden Sie bei den größeren Modellen weiter unten, IFC2x3 in den anderen Sammlungen.',
     whichTitle: 'Welche brauchen Sie?', which: [
       ['Sie programmieren einen Import', 'Beginnen Sie mit Hallo Welt. Wenn das klappt, nehmen Sie den Turm.'],
       ['Sie testen Kollisionsprüfung oder Koordination', 'Laden Sie die drei Pavillon-Dateien zusammen.'],
@@ -201,7 +201,7 @@ export const SAMPLE_COPY: Record<PageLang, SampleCopy> = {
     lead: 'Chaque fichier est léger, conçu pour un type de test et libre d’utilisation dans votre logiciel, votre cours ou votre tutoriel. Ouvrez-le dans le navigateur pour voir son contenu, puis téléchargez-le.',
     heroAlt: 'Fichier IFC exemple d’une tour ouvert dans IFC Viewer Online', heroCap: 'Le plus grand exemple, une tour de 18 niveaux.',
     open: 'Ouvrir en 3D', download: 'Télécharger', all: 'Aller à la liste', schema: 'Schéma', size: 'Taille', storeys: 'Niveaux', objects: 'Objets avec géométrie', measured: 'Données lues dans les fichiers eux-mêmes.',
-    listTitle: 'Les fichiers', listSub: 'Tous sont en IFC4. Pour IFC2x3 et IFC 4.3, voyez les autres collections plus bas.',
+    listTitle: 'Les fichiers', listSub: 'Tous sont en IFC4. Pour IFC 4.3, voyez les maquettes plus grandes, plus bas ; pour IFC2x3, les autres collections.',
     whichTitle: 'Lequel vous faut-il ?', which: [
       ['Vous programmez un import', 'Commencez par Hello World. Quand il passe, essayez la tour.'],
       ['Vous testez les conflits ou la fédération', 'Chargez ensemble les trois fichiers du pavillon.'],

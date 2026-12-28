@@ -426,6 +426,9 @@
     "off": "オフ",
     "live": "都営（リアルタイム）",
     "simulated": "シミュレーション",
+    "recorded": "朝の記録",
+    "sourceRecorded": "都営の列車（朝の記録）",
+    "playRecorded": "朝の記録を再生",
     "sourceLive": "都営の列車（ODPT、リアルタイム）",
     "sourceSimulated": "列車（シミュレーション）",
     "chipSimulated": "シミュレーションの列車",
@@ -1277,5 +1280,13 @@
     "neutral": "中間",
     "cool": "寒色",
     "reset": "元に戻す"
+  },
+  "tunnelDay": {
+    "chip": "トンネルの一日（シミュレーション）",
+    "night": "夜間",
+    "normal": "通常の交通",
+    "jam": "渋滞",
+    "smoke": "煙：通行止め",
+    "fans": "ファン {{all}} 台中 {{n}} 台が運転中"
   }
 }

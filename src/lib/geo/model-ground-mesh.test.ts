@@ -96,6 +96,16 @@ describe('the street opened at a model', () => {
     const low = Math.min(...points(roofed.object.children.find((c) => c.name === 'model-ground-edge') as THREE.Mesh).map((v) => v.y))
     expect(low).toBeGreaterThan(38.4)
   })
+  it('keeps the earth behind the model under the water where a river runs past it', () => {
+    // Street at 40, bed at 34 from x = 14 on, water at 36.
+    const river = buildModelGround([stair], (x) => (x < 14 ? 40 : 34), false)!
+    const p = points(river.object.children.find((c) => c.name === 'model-ground-earth') as THREE.Mesh), v = new THREE.Vector3()
+    for (let i = 0; i < p.length; i += 3) for (const [s, k] of [[0, 0], [1, 0], [0, 1], [0.5, 0], [0, 0.5], [0.5, 0.5], [0.33, 0.33]]) {
+      v.copy(p[i]).multiplyScalar(1 - s - k).addScaledVector(p[i + 1], s).addScaledVector(p[i + 2], k)
+      if (v.x > 14) expect(v.y).toBeLessThan(36)
+    }
+    expect(Math.max(...p.map((q) => q.y))).toBeCloseTo(39.7, 5)
+  })
   it('builds nothing for a model that never meets the street', () => {
     expect(buildModelGround([{ ...stair, rings: [] }], ground, false)).toBeNull()
   })

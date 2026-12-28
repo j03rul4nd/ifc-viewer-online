@@ -330,6 +330,10 @@ interface SpatialIndex {
   nestParent: Map<number, number>
   /** host expressId → its nested IfcReferent (stations along an alignment) */
   nestedReferents: Map<number, number[]>
+  /** Ground → the cuts taken from it (IfcRelVoidsElement). An IfcEarthworksCut may be contained in nothing,
+   *  yet it is an object with a volume that people look for: the tree lists it after its ground, and not as a
+   *  part of it: hidden or counted with the ground it would hide the hole or lose its volume. */
+  earthCuts: Map<number, number[]>
   /** element expressId → structures it is referenced in (IfcRelReferencedInSpatialStructure) */
   referenced: Map<number, number[]>
   /** occurrence expressId → its IfcTypeObject (IfcRelDefinesByType) */
@@ -354,6 +358,7 @@ function buildSpatialIndex(api: IfcAPI, modelId: number): SpatialIndex {
     containerElements: new Map(),
     nestParent:       new Map(),
     nestedReferents:  new Map(),
+    earthCuts:        new Map(),
     referenced:       new Map(),
     typeOf:           new Map(),
     typePsetNames:    new Map(),
@@ -423,6 +428,21 @@ function buildSpatialIndex(api: IfcAPI, modelId: number): SpatialIndex {
         else idx.nestedReferents.set(hostId, [child])
       }
     } catch { skipCorrupt() /* corrupt IfcRelNests — skip */ }
+  }
+
+  // ── IfcRelVoidsElement, only of IfcEarthworksCut ─────────────────────
+  if (api.GetLineIDsWithType(modelId, IFCEARTHWORKSCUT).size() > 0) {
+    const voidIds = api.GetLineIDsWithType(modelId, IFCRELVOIDSELEMENT)
+    for (let i = 0; i < voidIds.size(); i++) {
+      try {
+        const rel = getLine<{ RelatingBuildingElement?: unknown; RelatedOpeningElement?: unknown }>(api, modelId, voidIds.get(i))
+        const host = getRefId(rel.RelatingBuildingElement as never), cut = getRefId(rel.RelatedOpeningElement as never)
+        if (host === null || cut === null || idx.contained.has(cut) || idx.aggParent.has(cut) || api.GetLineType(modelId, cut) !== IFCEARTHWORKSCUT) continue
+        const list = idx.earthCuts.get(host)
+        if (list) list.push(cut)
+        else idx.earthCuts.set(host, [cut])
+      } catch { skipCorrupt() /* corrupt IfcRelVoidsElement — skip */ }
+    }
   }
 
   // ── IfcRelReferencedInSpatialStructure ───────────────────────────────
@@ -588,7 +608,7 @@ function buildNode(
   const referentsOf = (id: number): number[] => idx.nestedReferents.get(id) ?? []
   const rawContained = [
     ...referentsOf(expressId),
-    ...(idx.containerElements.get(expressId) ?? []).flatMap((id) => [id, ...referentsOf(id)]),
+    ...(idx.containerElements.get(expressId) ?? []).flatMap((id) => [id, ...referentsOf(id), ...(idx.earthCuts.get(id) ?? [])]),
   ]
   const toElement = (elemId: number): SpatialElement => {
     try {

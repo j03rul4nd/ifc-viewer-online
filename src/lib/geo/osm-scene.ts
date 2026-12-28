@@ -78,6 +78,7 @@ import {
   mitredBorders, roadNetworkSteps, trimPolyline,
   type NetworkWay, type RoadNetwork, type RoadRibbon, type RoadSpan,
 } from './road-network'
+import { bankGround } from './bank-paving'
 import { buildFootprintIndex, clearCentreline, type FootprintIndex, reachTo } from './road-clearance'
 import { pavementRings, type PavementSide } from './street-pavement'
 import {
@@ -134,7 +135,7 @@ import { parkingLotSteps } from './parking-lots'
 import { courtLines } from './court-lines'
 import { conformSteps, drawnGroundM } from './ground-conform'
 import { drapeSteps } from './ground-drape'
-import type { PatchSamples } from './ground-samples'
+import { samplePatchM, type PatchSamples } from './ground-samples'
 import { buildHydroNetwork, solveWaterLevels, nodeKey, type HydroStructure, type LL } from './hydro-network'
 import { levelAlongFn } from './level-along'
 import {
@@ -1057,7 +1058,9 @@ function* buildDetailedSurface(
 
   /** Ground height in metres at a point given in layer-local metres. */
   const groundAt = (mx: number, my: number): number =>
-    frame.groundM(originX + mx * mToN, originY + my * mToN)
+    // What lies on the drawn ground takes its slope from it: the exact levels of
+    // the streets and pools beside it are a hundred times the work.
+    grid ? samplePatchM(grid, originX + mx * mToN, originY + my * mToN) : frame.groundM(originX + mx * mToN, originY + my * mToN)
 
   // PASS 1 — triangulate EVERY feature before a single vertex of budget is spent.
   //
@@ -3247,7 +3250,7 @@ export function* linearLayerSteps(
       if (!tri) { dropped++; continue }
       const deck = bridges.list.length > 0 && nearBridge(polygon.outer)
       const draped = frame.hasTerrain || deck
-        ? yield* drapeSteps(tri.points, tri.faces, { heightM: deck ? streetM : localGroundM, toleranceM: DRAPE_TOLERANCE_M, sample: groundSampleM })
+        ? yield* drapeSteps(tri.points, tri.faces, { heightM: deck ? streetM : bankGround(localGroundM, waterEdge, polygon.outer), toleranceM: DRAPE_TOLERANCE_M, sample: groundSampleM })
         : null
       const faces = draped?.faces ?? tri.faces
       const at = (draped?.points ?? tri.points).map((p, i) => {
@@ -3508,6 +3511,7 @@ export function* linearLayerSteps(
     yield
     const surfaces = yield* (opts.joinStreets ?? streetSurfaceSteps)({ spans, caps, patches: [...flat.map((g) => g.outline), ...tapers, ...missing, ...tracks, ...terminalAprons(features, (p) => toLocal(projectRing([p])[0]))], pavement, walks, walkCaps, overPavement, soft, floors })
     streetSoft = soft
+    if (frame.hasTerrain) waterEdge = metric(yield* localRings(features.filter((f) => f.ring && !f.isSea && f.kind === 'water')))
     streetLooks = looks
     for (const c of surfaces.carriageway) {
       const look = looks.get(c.key)
@@ -3520,6 +3524,8 @@ export function* linearLayerSteps(
     return surfaces
   }
   let streetSoft: P2[][] = []
+  /** The mapped water, to know which paving ends at it. */
+  let waterEdge = buildFootprintIndex([], 50)
   const floorLooks = new Map<string, FloorLook>()
   let gores: FoundGore[] = []
   let drops: LaneDrop[] = []

@@ -146,6 +146,9 @@ export const DEFAULT_POLICY: Record<FacilityKind, SuppressionPolicy> = {
   unknown:  BUILDING_POLICY,
 }
 
+/** A kind that stands on a plot, as a house does: not the piece of a network, nor a flat of a building. */
+export const isBuildingKind = (kind: FacilityKind): boolean => DEFAULT_POLICY[kind] === BUILDING_POLICY
+
 /** Default skirt beyond the model outline, metres. */
 export const DEFAULT_MARGIN_M = 2
 

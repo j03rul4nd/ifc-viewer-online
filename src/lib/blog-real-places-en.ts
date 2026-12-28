@@ -14,6 +14,12 @@ import type { BlogPost, RichText } from './blog-posts'
 
 const DATE = '2026-12-27'
 export const REAL_PLACE_SLUGS = ['ifc-road-tunnel-model-3d-map', 'ifc-shop-units-shopping-centre', 'ifc-housing-stairs-common-areas'] as const
+/** Later articles that go on where each of these stops. */
+const NEWER: Partial<Record<string, readonly string[]>> = {
+  'ifc-road-tunnel-model-3d-map': ['tunnel-bim-model-ventilation-systems', 'ifc-bridge-model-example'],
+  'ifc-shop-units-shopping-centre': ['ifc-station-live-trains-tokyo'],
+  'ifc-housing-stairs-common-areas': ['ifc-renovation-existing-demolished-new', 'ifc-cut-and-fill-sloping-site'],
+}
 const SCENES = ['envalira-tunnel-toll', 'shopping-centre-shops', 'barcelona-eixample-house'] as const
 const OTHER_SCENES = ['madrid-community-garden', 'tokyo-gallery-block'] as const
 const PARTS_SCENE = 'envalira-tunnel-systems'
@@ -390,6 +396,7 @@ export function buildRealPlacePosts(t: RealPlacesText): BlogPost[] {
         { type: 'ul', items: w.limits },
         { type: 'p', text: link(w.more, t.lang === 'es' ? 'ver-ifc-mapa-3d-online' : 'view-ifc-on-3d-map-online') },
         ...REAL_PLACE_SLUGS.filter((s) => s !== slug).map((to) => ({ type: 'related' as const, to })),
+        ...(NEWER[slug] ?? []).map((to) => ({ type: 'related' as const, to })),
         { type: 'tool', id: 'viewer', why: w.toolWhy },
       ],
     }

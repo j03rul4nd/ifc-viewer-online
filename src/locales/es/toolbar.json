@@ -27,6 +27,7 @@
   "section": "Sección",
   "clippingPlanes": "Planos de corte — secciones",
   "plans": "Planos",
+  "moreTools": "Más herramientas",
   "drawings": "Planos técnicos",
   "floorPlanViews": "Vistas de planta — secciones por planta",
   "export": "Exportar",
@@ -162,7 +163,22 @@
     "authorization": "Autorización",
     "authorizationPlaceholder": "La exigen algunos pliegos de entrega",
     "blankKeeps": "Deja un campo en blanco para conservar lo que el archivo ya traía.",
-    "schemaNote": "El esquema IFC nunca se cambia. Un archivo abierto como IFC2x3 se exporta como IFC2x3."
+    "schemaNote": "El esquema IFC nunca se cambia. Un archivo abierto como IFC2x3 se exporta como IFC2x3.",
+    "earth": {
+      "hint": "Todos los modelos visibles, en su lugar real y con sus colores.",
+      "needsMap": "Activa antes el mapa. Le dice al archivo dónde está tu modelo.",
+      "pro": "Earth Pro (KMZ)",
+      "web": "Earth web (GLB)",
+      "height": "Altura",
+      "onGround": "Sobre el terreno",
+      "overSea": "Sobre el nivel del mar",
+      "placeIt": "Google Earth en la web te pide colocar el modelo. El norte ya está arriba. Usa esta posición:",
+      "copy": "Copiar",
+      "copied": "Posición copiada",
+      "noPlace": "El mapa no sabe dónde está este modelo. Revisa su posición en el mapa.",
+      "dropped": "Se ha dejado fuera {{count}} pieza pequeña para que Google Earth pueda abrirlo.",
+      "dropped_other": "Se han dejado fuera {{count}} piezas pequeñas para que Google Earth pueda abrirlo."
+    }
   },
   "exportSettings": "Ajustes de exportación…",
   "menu": {

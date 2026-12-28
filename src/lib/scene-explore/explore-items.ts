@@ -20,6 +20,8 @@ export interface BindingItem {
   state: 'live' | 'stale' | 'nodata'
   /** Name of the rule matched, e.g. "Doors open — boarding". */
   ruleName: string | null
+  /** Painted by a rule that asks nothing and shows no value: a key of the scene's colours, never counted as live. */
+  fixed?: boolean
 }
 
 export interface ModelItem {
@@ -43,7 +45,7 @@ export function bindingItems(bindings: readonly Binding[], readings: ReadonlyMap
     const reading = readings.get(deviceKey(b.sourceId, b.deviceId))
     const st = bindingState(b, reading, now)
     const value = reading && b.label?.field ? formatMetric(metricOf(reading, b.label.field)) : null
-    if (st.kind === 'rule') return { kind: 'binding', id: b.id, name: b.name, value, color: st.rule.effect.color, state: 'live', ruleName: st.rule.name }
+    if (st.kind === 'rule') return { kind: 'binding', id: b.id, name: b.name, value, color: st.rule.effect.color, state: 'live', ruleName: st.rule.name, ...(b.rules.length === 1 && !st.rule.filters.length && !b.label?.field && !b.staleAfterS ? { fixed: true } : {}) }
     if (st.kind === 'none') return { kind: 'binding', id: b.id, name: b.name, value, color: null, state: 'live', ruleName: null }
     return { kind: 'binding', id: b.id, name: b.name, value: st.kind === 'stale' ? value : null, color: b.staleColor, state: st.kind, ruleName: null }
   })

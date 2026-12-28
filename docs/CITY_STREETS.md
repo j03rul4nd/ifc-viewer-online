@@ -65,6 +65,23 @@ Two kinds of ground are not the street but take its level (`GroundPad` in `terra
   Its descent does not change: `sunk-ways` lays it out from the mouth. Alone in open country
   a ramp keeps its slopes.
 
+### A model that is one house of a block (2026-12)
+
+Mappers draw a block, a campus or a row of houses as one building. A model of one house of it lies
+wholly inside, and an outline over six times the model's plan is never taken away for it
+(`context-suppression`), so the model was hidden. `model-in-block` cuts its plot out: the rest of
+the building stands, with blank party walls along the cut (`plots` of a building). Strips thinner
+than 3 m left between the model and the street go too. Not for a model on a roof (foot over 2.5 m
+above the ground), nor for a flat, a shop or a network. `setContextSuppression({ openBlocks: false })`
+turns it off, and a building in `keep` stays whole.
+
+### What the ground is asked (2026-12)
+
+Laying streets on a hillside asks the ground's height some millions of times. `untouched`
+(`ground-near`) answers at once where no correction reaches; `curveReader` keeps the sixteen samples
+of a cell; `drapeSteps` asks nothing about faces too small to split. The scene is the same, triangle
+for triangle; the road layer of a dense estate takes 11 s of work instead of 25, the greens 3 instead of 13.
+
 ### Hillsides and low houses (2026-12)
 
 - **Houses from Spain's cadastre** (`catastro-source`). Asked for from the site outwards, two tiles

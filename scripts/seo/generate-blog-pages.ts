@@ -427,6 +427,7 @@ function postImages(post: BlogPost): SearchImage[] {
         width: block.width,
         height: block.height,
       })
+      if (block.before) add({ url: mediaUrl(block.before.src), caption: block.before.alt, credit: block.credit, license: block.license, width: block.width, height: block.height })
     } else if (block.type === 'tool-demo' || block.type === 'spatial-demo' || block.type === 'sketch-demo') {
       // A live demo shows its poster until the reader starts it — for a
       // crawler, the poster is the picture of the demo. The twin posts'
@@ -576,7 +577,8 @@ function renderFallbackBlock(block: ContentBlock, prefix: string): string {
     case 'image': {
       const width = block.width ? ` width="${block.width}"` : ''
       const height = block.height ? ` height="${block.height}"` : ''
-      return `<figure><img src="${esc(mediaUrl(localizedSrc(block.src, block.localized, langOf(prefix))))}" alt="${esc(block.alt)}"${width}${height} loading="lazy" decoding="async" />${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure>`
+      const before = block.before ? `<figure><img src="${esc(mediaUrl(block.before.src))}" alt="${esc(block.before.alt)}"${width}${height} loading="lazy" decoding="async" /><figcaption>${esc(block.before.labels[0])}</figcaption></figure>` : ''
+      return `${before}<figure><img src="${esc(mediaUrl(localizedSrc(block.src, block.localized, langOf(prefix))))}" alt="${esc(block.alt)}"${width}${height} loading="lazy" decoding="async" />${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure>`
     }
     case 'spatial-demo':
       return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(shotSrc(block.poster, langOf(prefix))))}" alt="${esc(block.posterAlt)}" width="800" height="450" loading="lazy" decoding="async" /><figcaption>${esc(block.readyLabel ?? block.title)}</figcaption></figure></section>`
@@ -617,7 +619,7 @@ function renderFallbackBlock(block: ContentBlock, prefix: string): string {
     case 'pull-quote':
       return `<blockquote><p>${esc(block.text)}</p>${block.cite ? `<cite>${esc(block.cite)}</cite>` : ''}</blockquote>`
     case 'ebook-cta':
-      return `<aside><h2>${esc(block.headline ?? 'Free IFC delivery handbook')}</h2>${block.body ? `<p>${esc(block.body)}</p>` : ''}<p><a href="/${prefix}ebook/${block.book ? `${encodeURIComponent(block.book)}/` : ''}">${esc(block.cta ?? 'Get the free handbook')}</a></p></aside>`
+      return `<aside><h2>${esc(block.headline ?? 'Free IFC delivery handbook')}</h2>${block.body ? `<p>${esc(block.body)}</p>` : ''}<p><a href="/ebook/${block.book === 'bim-information' ? 'bim-information-management/' : ''}">${esc(block.cta ?? 'Get the free handbook')}</a></p></aside>`
     case 'table':
       return `<figure><table><thead><tr>${block.headers.map((header) => `<th>${esc(header)}</th>`).join('')}</tr></thead><tbody>${block.rows.map((row) => `<tr>${row.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure>`
   }

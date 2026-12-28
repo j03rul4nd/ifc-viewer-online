@@ -276,7 +276,10 @@ function surround(g: ModelGround, groundAt: (x: number, z: number) => number, ou
   const floor = g.minY - 0.4
   const pts = walked(box, 4)
   for (let i = 0; i < pts.length; i++) {
-    const a = pts[i], b = pts[(i + 1) % pts.length], ya = Math.max(floor, groundAt(a.x, a.y) - 0.3), yb = Math.max(floor, groundAt(b.x, b.y) - 0.3)
+    const a = pts[i], b = pts[(i + 1) % pts.length]
+    let ya = Math.max(floor, groundAt(a.x, a.y) - 0.3), yb = Math.max(floor, groundAt(b.x, b.y) - 0.3)
+    // The bank of a river is a step, not a slope: earth laid from one to the other stood out of the water.
+    if (Math.abs(ya - yb) > 1) ya = yb = Math.min(ya, yb)
     const p: V3 = [a.x, ya, a.y], q: V3 = [b.x, yb, b.y], r: V3 = [b.x, floor, b.y], s: V3 = [a.x, floor, a.y]
     const nx = (b.y - a.y), nz = -(b.x - a.x), inward = nx * (c.x - a.x) + nz * (c.y - a.y) > 0
     if (inward) out.quad(p, q, r, s, EARTH); else out.quad(q, p, s, r, EARTH)

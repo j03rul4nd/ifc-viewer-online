@@ -6,7 +6,7 @@
 
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
-import { deviceKey, sameReading, type Binding, type DeviceSource, type Reading } from '../lib/twin/devices'
+import { deviceKey, isDemoUrl, sameReading, type Binding, type DeviceSource, type Reading } from '../lib/twin/devices'
 
 const LS_KEY = 'ifc-twin-devices:v1'
 const SECRETS_KEY = 'ifc-twin-secrets:v1'
@@ -39,12 +39,12 @@ function ephemeralVisit(): boolean {
 }
 
 /**
- * Simulated sources (`sim:…`) are demos: they never outlive the page. Saved
+ * Simulated and recorded sources (`sim:…`, `rec:…`) are demos: they never outlive the page. Saved
  * once by an older version, they came back on every visit and raised their
  * alerts before anything was open.
  */
 function withoutDemos(p: Persisted): Persisted {
-  const sources = p.sources.filter((x) => !x.url.startsWith('sim:'))
+  const sources = p.sources.filter((x) => !isDemoUrl(x.url))
   const keep = new Set(sources.map((x) => x.id))
   return { v: 1, sources, bindings: p.bindings.filter((b) => keep.has(b.sourceId)) }
 }
@@ -105,7 +105,7 @@ if (typeof window !== 'undefined') {
   // tab's next save would put the old one back. An edit of its own comes first.
   window.addEventListener('storage', (e) => {
     if (e.key !== LS_KEY || !persistEnabled || saveTimer) return
-    const p = load(), demos = useTwinDeviceStore.getState().sources.filter((x) => x.url.startsWith('sim:')), keep = new Set(demos.map((x) => x.id))
+    const p = load(), demos = useTwinDeviceStore.getState().sources.filter((x) => isDemoUrl(x.url)), keep = new Set(demos.map((x) => x.id))
     useTwinDeviceStore.setState((s) => ({ sources: [...p.sources, ...demos], bindings: [...p.bindings, ...s.bindings.filter((b) => keep.has(b.sourceId))], version: s.version + 1 }))
   })
 }
@@ -161,7 +161,20 @@ interface TwinDeviceState {
   setHistorySpan: (span: { from: number; to: number } | null) => void
   setRetentionH: (h: number) => void
   setAlerting: (keys: string[]) => void
+  /** Bindings that rest for now: the step of a tour shows others. Kept and shared as they were. */
+  resting: ReadonlySet<string>
+  setResting: (ids: readonly string[]) => void
 }
+
+/** The bindings in force: all but those a tour lets rest. The same list until one of the two changes. */
+export const selectBindings = (() => {
+  let of: Binding[] | null = null, without: ReadonlySet<string> | null = null, list: Binding[] = []
+  return (s: Pick<TwinDeviceState, 'bindings' | 'resting'>): Binding[] => {
+    if (!s.resting.size) return s.bindings
+    if (of !== s.bindings || without !== s.resting) { of = s.bindings; without = s.resting; list = s.bindings.filter((b) => !s.resting.has(b.id)) }
+    return list
+  }
+})()
 
 const RETENTION_KEY = 'ifc-twin-retention:v1'
 const initialRetention = (() => { try { const v = Number(localStorage.getItem(RETENTION_KEY)); return Number.isFinite(v) && localStorage.getItem(RETENTION_KEY) !== null ? v : 24 } catch { return 24 } })()
@@ -183,6 +196,12 @@ export const useTwinDeviceStore = create<TwinDeviceState>()(devtools((set, get) 
     historySpan: null,
     retentionH: initialRetention,
     alerting: [],
+    resting: new Set<string>(),
+    setResting: (ids) => {
+      const was = get().resting
+      if (ids.length === was.size && ids.every((id) => was.has(id))) return
+      set((s) => ({ resting: new Set(ids), version: s.version + 1 }))
+    },
 
     setTimeAt: (timeAt) => set((s) => ({ timeAt, past: timeAt === null ? null : s.past, version: s.version + 1 })),
     setPast: (past) => set((s) => ({ past, version: s.version + 1 })),
@@ -200,7 +219,10 @@ export const useTwinDeviceStore = create<TwinDeviceState>()(devtools((set, get) 
       set((s) => {
         const i = s.sources.findIndex((x) => x.id === src.id)
         const sources = i < 0 ? [...s.sources, src] : s.sources.map((x) => (x.id === src.id ? src : x))
-        return { sources, version: s.version + 1 }
+        if (i < 0 || s.sources[i].url === src.url) return { sources, version: s.version + 1 }
+        // Another address: what the old one said is not this one's, and its later dates would hide a recording.
+        const status = { ...s.status }; delete status[src.id]
+        return { sources, status, readings: new Map([...s.readings].filter(([, r]) => r.sourceId !== src.id)), version: s.version + 1 }
       })
       persist()
     },
@@ -246,7 +268,7 @@ export const useTwinDeviceStore = create<TwinDeviceState>()(devtools((set, get) 
       persist()
     },
     replaceAll: (sources, bindings) => {
-      set((s) => ({ sources, bindings, readings: new Map(), status: {}, version: s.version + 1 }))
+      set((s) => ({ sources, bindings, readings: new Map(), status: {}, resting: new Set(), version: s.version + 1 }))
       persist()
     },
 

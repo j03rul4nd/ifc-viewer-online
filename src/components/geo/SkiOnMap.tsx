@@ -17,10 +17,12 @@ import { parseReadings } from '../../lib/twin/devices'
 import { STALE_MS, countStates, dayMinute, sameStates, setSimulatedSkiArea, simulateSkiDayHere, statesOf, type SkiStates } from '../../lib/ski/ski-states'
 import { SIM_SKI_DAY, SKI_LIFTS_SOURCE, SKI_RUNS_SOURCE, answerOf, skiModeOf } from '../../lib/ski/ski-source'
 import { useGeoCtl } from './useGeoController'
+import { useRootHeight } from '../../hooks/useRootHeight'
 
 const clockOf = (minute: number): string => `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(Math.floor(minute % 60)).padStart(2, '0')}`
 
 export default function SkiOnMap({ viewerApiRef }: { viewerApiRef: React.RefObject<ViewerAPI | null> }) {
+  const statusRef = useRootHeight('--map-status-h')
   const { t, i18n } = useTranslation('geo')
   const { getGeo } = useGeoCtl()
   const models = useSceneStore((s) => s.models)
@@ -101,6 +103,7 @@ export default function SkiOnMap({ viewerApiRef }: { viewerApiRef: React.RefObje
     <div
       data-ski-states={mode}
       data-map-status=""
+      ref={statusRef}
       className="absolute z-20 left-1/2 -translate-x-1/2 top-[var(--top-status)] w-max max-w-[min(440px,calc(100%-24px))] pointer-events-none px-3 py-1.5 rounded-[9px] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border-strong)] shadow-lg text-center"
     >
       <div role="status" className="text-[12.5px] font-semibold text-[var(--text)] leading-snug">{mode === 'simulated' ? t('ski.states.chip') : t('ski.states.chipLive', { name })}</div>

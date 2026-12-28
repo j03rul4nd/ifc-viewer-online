@@ -426,6 +426,9 @@
     "off": "No",
     "live": "Toei (dal vivo)",
     "simulated": "Simulati",
+    "recorded": "Mattina registrata",
+    "sourceRecorded": "Treni Toei (mattina registrata)",
+    "playRecorded": "Guarda una mattina registrata",
     "sourceLive": "Treni Toei (ODPT, dal vivo)",
     "sourceSimulated": "Treni (simulati)",
     "chipSimulated": "Treni simulati",
@@ -1277,5 +1280,13 @@
     "neutral": "neutra",
     "cool": "fredda",
     "reset": "Ripristina"
+  },
+  "tunnelDay": {
+    "chip": "Giornata simulata nella galleria",
+    "night": "Notte",
+    "normal": "Traffico normale",
+    "jam": "Coda",
+    "smoke": "Fumo: galleria chiusa",
+    "fans": "{{n}} ventilatori su {{all}} in funzione"
   }
 }
