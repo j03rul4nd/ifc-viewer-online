@@ -83,11 +83,12 @@ describe('the soil, measured again', () => {
   it('counts no soil twice and no air: hillside, less what stays, is what the cuts hold', () => {
     const cuts = of(whole, 'IFCEARTHWORKSCUT'), stays = house.filter((p) => p.name === 'The hillside after the dig'); let sum = 0, off = 0, n = 0
     expect(stays).toHaveLength(1)
-    for (let x = BLOCK.x0 + 0.257; x < BLOCK.x1; x += 0.5) for (let y = BLOCK.y0 + 0.263; y < BLOCK.y1; y += 0.5) {
+    // The last metre of the block falls away on three sides, and nothing is dug there.
+    for (let x = BLOCK.x0 + 1.257; x < BLOCK.x1 - 1; x += 0.5) for (let y = BLOCK.y0 + 1.263; y < BLOCK.y1; y += 0.5) {
       const taken = ground(x, y) - DEEP - column(stays, x, y); sum += taken * 0.25; n++
       off = Math.max(off, Math.abs(taken - column(cuts, x, y)))
     }
-    expect(n).toBe(46 * 60); expect(off).toBeLessThan(0.02)
+    expect(n).toBe(42 * 58); expect(off).toBeLessThan(0.02)
     const total = cuts.reduce((a, c) => a + volume(c.tris), 0)
     expect(Math.abs(sum / total - 1)).toBeLessThan(0.02)
   })
@@ -130,9 +131,12 @@ describe('the house on it', () => {
     // The court dug into the slope, the roof terrace and the steps beside the house too.
     for (const [x, y] of [[-6, -5], [-3, -5], [1, -4], [-4, -10], [-6.2, -10], [-6.2, -12]]) { expect(ground(x, y)).toBeGreaterThan(1); expect(open(x, y), `${x}, ${y}`).toBe(true) }
   })
-  it('meets the hillside of the map along its four sides', () => {
-    const top = house.filter((p) => /hillside after|Topsoil put back|Backfill beside/.test(p.name)), deep = (x: number, y: number): number => column(top, x, y) + DEEP
-    for (const [x, y] of [[-9.7, -5.1], [-9.7, -15.1], [-9.7, -28.1], [12.6, -12.1], [12.6, -25.1], [0.2, -30.6], [6.1, -30.6], [-5.1, -30.6]]) expect(Math.abs(deep(x, y) - ground(x, y)), `${x}, ${y}`).toBeLessThan(0.05)
+  it('meets the hillside of the map along its four sides, and goes under it at the edge of the block', () => {
+    const top = house.filter((p) => /hillside after|Topsoil put back|Backfill beside/.test(p.name)), over = (x: number, y: number): number => column(top, x, y) + DEEP - ground(x, y)
+    for (const [x, y] of [[-8.9, -5.1], [-8.9, -15.1], [-8.9, -27.1], [11.9, -12.1], [11.9, -25.1], [0.2, -29.9], [6.1, -29.9], [-5.1, -29.9]]) expect(Math.abs(over(x, y)), `${x}, ${y}`).toBeLessThan(0.05)
+    // A relief drawn up to a metre lower there showed the cut face of the block.
+    for (const [x, y] of [[-9.95, -5.1], [-9.95, -15.1], [12.95, -12.1], [0.2, -30.95]]) { expect(over(x, y), `${x}, ${y}`).toBeLessThan(-1); expect(over(x, y)).toBeGreaterThan(-1.3) }
+    for (const [x, y] of [[-9.6, -5.1], [-9.6, -15.1], [-9.6, -26.1], [12.6, -12.1], [0.2, -30.6]]) expect(laid.rings.some((r) => insideRing({ x, y: -y }, r.outer) && !r.holes.some((h) => insideRing({ x, y: -y }, h))), `${x}, ${y} open`).toBe(false)
   })
 })
 /** Does the lowest of it reach the ground, dug or put back? */
