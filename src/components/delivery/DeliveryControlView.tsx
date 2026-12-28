@@ -16,7 +16,7 @@ import { packageFromHash, packageId } from '../../lib/delivery/package'
 import { readDeliveryPrefill } from '../../lib/delivery/prefill'
 import { runSubmissionCheck, type CheckPhase } from '../../lib/delivery/run-check'
 import {
-  buildReportHtml, buildSummaryHtml, parseReportText, shortHash, summaryToCsv, verifyReport,
+  buildReportHtml, buildSummaryHtml, parseReportText, sealReportHtml, shortHash, summaryToCsv, verifyReport,
   submissionId, type Decision, type ReportIntegrity, type ReportStrings, type SubmissionReport,
 } from '../../lib/delivery/submission'
 import { getRuleLabel, type ValidationIssue } from '../../types'
@@ -206,7 +206,7 @@ export default function DeliveryControlView() {
         const r = parseReportText(text)
         if (!r) { toast(t('check.notIfc', { name: f.name }), 'error'); continue }
         // Keyed by the file's own bytes: an edited copy keeps the original's fingerprint field.
-        reports.push({ key: `report:${await sha256Hex(text)}`, name: r.file.name, status: 'done', report: r, fromReport: true, integrity: await verifyReport(r) })
+        reports.push({ key: `report:${await sha256Hex(text)}`, name: r.file.name, status: 'done', report: r, fromReport: true, integrity: await verifyReport(r, text) })
       } else {
         toast(t('check.notIfc', { name: f.name }), 'error')
       }
@@ -328,7 +328,7 @@ export default function DeliveryControlView() {
 
   const downloadReport = (r: Row, format: 'html' | 'json'): void => {
     const rep = r.report!
-    if (format === 'html') downloadText(buildReportHtml(rep, reportStrings(rep), lang), `${stemOf(rep.file.name)}.delivery-report.html`, 'text/html')
+    if (format === 'html') void sealReportHtml(buildReportHtml(rep, reportStrings(rep), lang)).then((h) => downloadText(h, `${stemOf(rep.file.name)}.delivery-report.html`, 'text/html'))
     else downloadText(JSON.stringify(rep, null, 2), `${stemOf(rep.file.name)}.delivery-report.json`, 'application/json')
     trackSubmissionReportDownloaded({ format, scope: 'single', pass: rep.verdict === 'pass' })
   }
@@ -554,7 +554,7 @@ export default function DeliveryControlView() {
                               {rep && (
                                 <p className={`m-0 text-[11.5px] text-[var(--text-faint)] tabular-nums ${r.fromReport || otherPkg ? 'break-words' : 'truncate'}`}>
                                   {shortHash(rep.file.sha256)}
-                                  {r.fromReport && <> · {t('check.fromReport')} · <span className={r.integrity === 'intact' ? 'text-[var(--ok)]' : 'text-[var(--danger)]'}>{t(r.integrity === 'intact' ? 'check.intact' : 'check.edited')}</span></>}
+                                  {r.fromReport && <> · {t('check.fromReport')} · <span className={r.integrity === 'intact' ? 'text-[var(--ok)]' : r.integrity === 'page-unknown' ? 'text-[var(--warn)]' : 'text-[var(--danger)]'}>{t(r.integrity === 'intact' ? 'check.intact' : r.integrity === 'page-unknown' ? 'check.pageOld' : r.integrity === 'page-edited' ? 'check.pageEdited' : 'check.edited')}</span></>}
                                   {r.fromReport && ifcHashes.has(rep.file.sha256) && <> · {t('check.hashMatch')}</>}
                                   {otherPkg && <> · <span className="text-[var(--warn)]">{t('check.otherPackage', { title: rep.package.title })}</span></>}
                                 </p>

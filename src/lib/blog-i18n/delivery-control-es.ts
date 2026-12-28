@@ -79,7 +79,7 @@ const T: DeliveryControlText = {
     honest1: 'Todo lo anterior es gratis y se ejecuta en tu navegador. Está limitado a propósito:',
     honestList: [
       'Las decisiones se guardan en este navegador. Otro coordinador en otro equipo no las ve salvo que le envíes la exportación.',
-      'Un informe demuestra que no se editó y qué archivo describe. No demuestra quién ejecutó la revisión.',
+      'Un informe muestra los cambios hechos a mano y dice qué archivo describe. No demuestra quién ejecutó la revisión, y alguien con conocimientos técnicos podría fabricar otro: cuando importe, suelta tú el IFC y el resultado se vuelve a calcular.',
       'No hay bandeja de entrada: los archivos siguen llegando por correo o por una carpeta compartida.',
     ],
     demoTitle: 'Pruébalo con datos de ejemplo',
@@ -269,7 +269,7 @@ const T: DeliveryControlText = {
     faqs: [
       { q: '¿Qué es la huella del informe?', a: 'El SHA-256 del contenido del informe. Si alguien cambia un resultado, una puntuación o una fecha del informe, la huella deja de coincidir y la página indica que el informe se editó después de la revisión.' },
       { q: '¿Cómo sabe el cliente que el informe es de su archivo?', a: 'El informe incluye el SHA-256 del IFC. Cuando el cliente suelta juntos el informe y el IFC, la página confirma si son el mismo archivo.' },
-      { q: '¿El informe demuestra quién ejecutó la revisión?', a: 'No. Demuestra que el informe no se editó y qué archivo describe. Un certificado alojado y firmado por nuestro servidor, que además demostraría cuándo y dónde se ejecutó, está en acceso anticipado.' },
+      { q: '¿El informe demuestra quién ejecutó la revisión?', a: 'No. Muestra si el informe se cambió a mano y qué archivo describe. Un certificado alojado y firmado por nuestro servidor, que además demostraría cuándo y dónde se ejecutó, está en acceso anticipado.' },
       { q: '¿Es el informe una certificación oficial?', a: 'No. Es una comprobación automática contra los requisitos que tú fijas. Así lo indica el propio informe.' },
     ],
     intro1: 'Todo consultor BIM ha enviado alguna vez a un cliente la captura de un panel en verde. Y todo cliente ha aprendido que una captura demuestra muy poco: puede ser otro archivo, una revisión anterior o un número más bonito escrito a mano.',
@@ -312,7 +312,7 @@ const T: DeliveryControlText = {
     verifySteps: [
       { title: 'Abre la página de control de entregas', body: 'Con el mismo paquete de requisitos: tú le envías el archivo del paquete, o ya lo tiene porque lo redactó él.' },
       { title: 'Suelta juntos el informe y el IFC', body: 'En la pestaña de revisión. Ambos se quedan en su ordenador.' },
-      { title: 'Lee las dos líneas', body: '«Informe sin editar» significa que la huella coincide. «Mismo archivo que el informe» significa que el hash del IFC coincide. Si el informe se hizo para otro paquete, la página también lo indica.' },
+      { title: 'Lee las dos líneas', body: '«No se han encontrado cambios en el informe» significa que la huella coincide. «Mismo archivo que el informe» significa que el hash del IFC coincide. Si el informe se hizo para otro paquete, la página también lo indica.' },
     ],
     shotVerified: {
       alt: 'Vista del receptor con un informe soltado marcado como sin editar y como el mismo archivo que el IFC',
@@ -321,7 +321,7 @@ const T: DeliveryControlText = {
     limitsH: 'Qué demuestra y qué no',
     limits1: 'Sé preciso con tu cliente en esto; exagerar es la forma más rápida de perder la confianza que estás construyendo.',
     limitsList: [
-      'Demuestra que el informe no se modificó después de la revisión y qué archivo describe.',
+      'Muestra si el informe se cambió a mano después de la revisión y qué archivo describe. Alguien con conocimientos técnicos podría fabricar otro, así que, cuando importe, haz tú la revisión del IFC.',
       'Demuestra qué requisitos se aplicaron, porque están dentro del informe.',
       'No demuestra quién ejecutó la revisión ni en qué ordenador. Un emisor decidido podría ejecutarla, no gustarle el resultado, cambiar el modelo y volver a ejecutarla; el informe final seguiría siendo honesto sobre el archivo final.',
       'No es una certificación oficial, y el informe lo dice.',

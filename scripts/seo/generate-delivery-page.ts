@@ -25,7 +25,7 @@ export const DELIVERY_OUTCOME = 'Know which subcontractor models meet your requi
 export const DELIVERY_FAQ: { q: string; a: string }[] = [
   { q: 'Do subcontractors need an account?', a: 'No. They open the link, drop their IFC and see pass or fail per requirement in their browser. The file is not uploaded.' },
   { q: 'What can the requirements include?', a: 'An IDS file, a minimum Health Score with a rule profile, and an ISO 19650 file name convention. Any combination.' },
-  { q: 'How do I know a report was not edited?', a: 'Each report carries a fingerprint and the SHA-256 of the IFC. Drop the report (and the IFC) in /delivery/ with the same requirements and it shows whether anything changed.' },
+  { q: 'How do I know a report was not edited?', a: 'Each report carries a fingerprint and the SHA-256 of the IFC. Drop the report (and the IFC) in /delivery/ with the same requirements and it shows any change made by hand.' },
 ]
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const jsonEsc = (s: string): string => s.replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')

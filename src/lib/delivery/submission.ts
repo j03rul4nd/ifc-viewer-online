@@ -4,10 +4,12 @@
 // fingerprint, plus the CSV / HTML renderings the receiver and the supplier
 // download. No React, no stores, no `t` — the caller resolves strings.
 //
-// The fingerprint is a sha-256 of the report's canonical JSON. It does not
-// prove who made the report (that is the hosted, signed certificate); it proves
-// the report was not edited after the check, and the file hash ties it to the
-// exact IFC bytes — anyone can recompute both in /delivery/.
+// The fingerprint is a sha-256 of the report's canonical JSON, and the page that
+// a person reads carries one of itself, so a change made by hand in either is
+// found. There is no secret in them: whoever can write a program can make
+// another report with its fingerprints, and they do not say who made it (that is
+// the hosted, signed certificate). The file hash ties it to the exact IFC bytes;
+// anyone can recompute all of them in /delivery/.
 
 import { calculateQualityScore } from '../quality-score'
 import { canonicalJson, sha256Hex } from '../certify/canonical'
@@ -154,14 +156,38 @@ export async function buildSubmissionReport(input: SubmissionInput): Promise<Sub
 
 // ── Reading reports back (receiver side) ──────────────────────────────────────
 
-export type ReportIntegrity = 'intact' | 'edited'
-
-/** Re-hash a report: anything edited after the check no longer matches. */
-export async function verifyReport(r: SubmissionReport): Promise<ReportIntegrity> {
-  return (await fingerprintReport(r)) === r.fingerprint ? 'intact' : 'edited'
-}
+export type ReportIntegrity =
+  | 'intact'
+  /** Its data were changed after the check. */
+  | 'edited'
+  /** Its data are the ones of the check, and what the page says is not what it said. */
+  | 'page-edited'
+  /** A page made before pages carried a fingerprint of their own: only its data could be compared. */
+  | 'page-unknown'
 
 const REPORT_SCRIPT_ID = 'ifc-delivery-report'
+const PAGE_HASH = 'data-page'
+
+/** All that a person can see or run, without the data: sending it by mail may change the ends of the lines, and nothing else. */
+const pageOf = (html: string): string => html.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim()
+  .replace(new RegExp(`<script[^>]*id="${REPORT_SCRIPT_ID}"[^>]*>[\\s\\S]*?</script>`), '')
+
+/** The page ready to be sent: with the fingerprint of what it says. */
+export async function sealReportHtml(html: string): Promise<string> {
+  const hash = await sha256Hex(pageOf(html))
+  return html.replace(`id="${REPORT_SCRIPT_ID}"`, () => `id="${REPORT_SCRIPT_ID}" ${PAGE_HASH}="${hash}"`)
+}
+
+/** Re-hash a report, and the page it came in (`file`, as it was received): anything changed by hand no longer matches. */
+export async function verifyReport(r: SubmissionReport, file?: string): Promise<ReportIntegrity> {
+  if ((await fingerprintReport(r)) !== r.fingerprint) return 'edited'
+  if (!file || !file.replace(/^\uFEFF/, '').trimStart().startsWith('<')) return 'intact'
+  const had = file.match(new RegExp(`<script[^>]*id="${REPORT_SCRIPT_ID}"[^>]*\\b${PAGE_HASH}="([0-9a-f]{64})"`))?.[1]
+  if (had) return (await sha256Hex(pageOf(file))) === had ? 'intact' : 'page-edited'
+  // An older page: the colour of its result is compared, and the rest is said not to have been.
+  const shown = file.match(/<div class="verdict ([a-z]+)">/)?.[1]
+  return shown === r.verdict ? 'page-unknown' : 'page-edited'
+}
 
 function isReport(raw: unknown): raw is SubmissionReport {
   if (!raw || typeof raw !== 'object') return false

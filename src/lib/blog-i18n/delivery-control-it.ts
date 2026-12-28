@@ -79,7 +79,7 @@ const T: DeliveryControlText = {
     honest1: 'Tutto quanto sopra è gratuito e gira nel tuo browser. È volutamente limitato:',
     honestList: [
       'Le decisioni restano in questo browser. Un altro coordinatore su un’altra macchina non le vede, a meno che tu non invii l’esportazione.',
-      'Un report dimostra che non è stato modificato e a quale file si riferisce. Non dimostra chi ha eseguito la verifica.',
+      'Un report mostra le modifiche fatte a mano e dice a quale file si riferisce. Non dimostra chi ha eseguito la verifica, e chi ha le competenze tecniche potrebbe crearne un altro: quando conta, trascina tu l’IFC e il risultato viene ricalcolato.',
       'Non c’è una casella di ricezione: i file continuano ad arrivarti per email o in una cartella condivisa.',
     ],
     demoTitle: 'Provalo con dati di esempio',
@@ -269,7 +269,7 @@ const T: DeliveryControlText = {
     faqs: [
       { q: 'Che cos’è l’impronta del report?', a: 'Lo SHA-256 del contenuto del report. Se qualcuno cambia un risultato, un punteggio o una data nel report, l’impronta non corrisponde più e la pagina segnala che il report è stato modificato dopo la verifica.' },
       { q: 'Come sa il cliente che il report riguarda il suo file?', a: 'Il report contiene lo SHA-256 dell’IFC. Quando il cliente trascina insieme il report e l’IFC, la pagina conferma se si tratta dello stesso file.' },
-      { q: 'Il report dimostra chi ha eseguito la verifica?', a: 'No. Dimostra che il report non è stato modificato e a quale file si riferisce. Un certificato online firmato dal nostro server, che dimostrerebbe anche quando e dove è stata eseguita, è in accesso anticipato.' },
+      { q: 'Il report dimostra chi ha eseguito la verifica?', a: 'No. Mostra se il report è stato modificato a mano e a quale file si riferisce. Un certificato online firmato dal nostro server, che dimostrerebbe anche quando e dove è stata eseguita, è in accesso anticipato.' },
       { q: 'Il report è una certificazione ufficiale?', a: 'No. È una verifica automatica rispetto ai requisiti che hai impostato. Lo dice il report stesso.' },
     ],
     intro1: 'Ogni consulente BIM ha inviato almeno una volta a un cliente lo screenshot di una dashboard verde. Ogni cliente ha imparato che uno screenshot prova ben poco: potrebbe essere un altro file, una revisione precedente o un numero più bello scritto a mano.',
@@ -312,7 +312,7 @@ const T: DeliveryControlText = {
     verifySteps: [
       { title: 'Apre la pagina di controllo delle consegne', body: 'Con lo stesso pacchetto di requisiti: tu gli invii il file del pacchetto, oppure lo ha già perché l’ha scritto lui.' },
       { title: 'Trascina insieme il report e l’IFC', body: 'Nella scheda di verifica. Entrambi restano sul suo computer.' },
-      { title: 'Legge le due righe', body: '«Report non modificato» significa che l’impronta corrisponde. «Stesso file del report» significa che l’hash dell’IFC corrisponde. Se il report è stato creato per un altro pacchetto, la pagina lo segnala.' },
+      { title: 'Legge le due righe', body: '«Nessuna modifica trovata nel report» significa che l’impronta corrisponde. «Stesso file del report» significa che l’hash dell’IFC corrisponde. Se il report è stato creato per un altro pacchetto, la pagina lo segnala.' },
     ],
     shotVerified: {
       alt: 'Vista di chi riceve con un report trascinato, indicato come non modificato e come stesso file dell’IFC',
@@ -321,7 +321,7 @@ const T: DeliveryControlText = {
     limitsH: 'Che cosa dimostra e che cosa no',
     limits1: 'Sii preciso con il cliente su questo punto; promettere troppo è il modo più rapido per perdere la fiducia che stai costruendo.',
     limitsList: [
-      'Dimostra che il report non è stato modificato dopo la verifica e a quale file si riferisce.',
+      'Mostra se il report è stato modificato a mano dopo la verifica e a quale file si riferisce. Chi ha le competenze tecniche potrebbe crearne un altro: quando conta, esegui tu la verifica dell’IFC.',
       'Dimostra quali requisiti sono stati applicati, perché sono dentro il report.',
       'Non dimostra chi ha eseguito la verifica né su quale computer. Un mittente determinato potrebbe eseguirla, non gradire il risultato, modificare il modello ed eseguirla di nuovo; il report finale resterebbe comunque onesto rispetto al file finale.',
       'Non è una certificazione ufficiale, e il report lo dichiara.',

@@ -78,7 +78,7 @@ const T: DeliveryControlText = {
     honest1: "Tout ce qui précède est gratuit et s’exécute dans votre navigateur. C’est volontairement limité :",
     honestList: [
       "Les décisions sont conservées dans ce navigateur. Un autre coordinateur sur une autre machine ne les voit pas, sauf si vous lui envoyez l’export.",
-      "Un rapport prouve qu’il n’a pas été modifié et quel fichier il décrit. Il ne prouve pas qui a lancé le contrôle.",
+      "Un rapport montre les modifications faites à la main et indique quel fichier il décrit. Il ne prouve pas qui a lancé le contrôle, et une personne ayant les connaissances techniques pourrait en fabriquer un autre : quand c’est important, déposez vous-même l’IFC et le résultat est recalculé.",
       "Il n’y a pas de boîte de réception : les fichiers vous parviennent toujours par e-mail ou par un dossier partagé.",
     ],
     demoTitle: "Essayez avec des données d’exemple",
@@ -268,7 +268,7 @@ const T: DeliveryControlText = {
     faqs: [
       { q: "Qu’est-ce que l’empreinte du rapport ?", a: "Le SHA-256 du contenu du rapport. Si quelqu’un modifie un résultat, un score ou une date dans le rapport, l’empreinte ne correspond plus et la page indique que le rapport a été modifié après le contrôle." },
       { q: "Comment le client sait-il que le rapport concerne son fichier ?", a: "Le rapport contient le SHA-256 de l’IFC. Quand le client dépose ensemble le rapport et l’IFC, la page confirme s’il s’agit bien du même fichier." },
-      { q: "Le rapport prouve-t-il qui a lancé le contrôle ?", a: "Non. Il prouve que le rapport n’a pas été modifié et quel fichier il décrit. Un certificat hébergé et signé par notre serveur, qui prouverait aussi quand et où le contrôle a été lancé, est en accès anticipé." },
+      { q: "Le rapport prouve-t-il qui a lancé le contrôle ?", a: "Non. Il montre si le rapport a été modifié à la main et quel fichier il décrit. Un certificat hébergé et signé par notre serveur, qui prouverait aussi quand et où le contrôle a été lancé, est en accès anticipé." },
       { q: "Le rapport est-il une certification officielle ?", a: "Non. C’est un contrôle automatique par rapport aux exigences que vous avez fixées. Le rapport le précise lui-même." },
     ],
     intro1: "Tout consultant BIM a déjà envoyé à un client la capture d’un tableau de bord vert. Tout client a appris qu’une capture prouve très peu : ce peut être un autre fichier, une révision plus ancienne ou un meilleur chiffre saisi à la main.",
@@ -311,7 +311,7 @@ const T: DeliveryControlText = {
     verifySteps: [
       { title: "Ouvrir la page de contrôle des livraisons", body: "Avec le même paquet d’exigences : vous lui envoyez le fichier du paquet, ou il l’a déjà parce que c’est lui qui l’a écrit." },
       { title: "Déposer ensemble le rapport et l’IFC", body: "Dans l’onglet de contrôle. Les deux restent sur son ordinateur." },
-      { title: "Lire les deux lignes", body: "« Rapport non modifié » signifie que l’empreinte correspond. « Même fichier que le rapport » signifie que le hachage de l’IFC correspond. Si le rapport a été établi pour un autre paquet, la page l’indique aussi." },
+      { title: "Lire les deux lignes", body: "« Aucune modification trouvée dans le rapport » signifie que l’empreinte correspond. « Même fichier que le rapport » signifie que le hachage de l’IFC correspond. Si le rapport a été établi pour un autre paquet, la page l’indique aussi." },
     ],
     shotVerified: {
       alt: "Vue du récepteur montrant un rapport déposé marqué comme non modifié et comme correspondant au même fichier que l’IFC",
@@ -320,7 +320,7 @@ const T: DeliveryControlText = {
     limitsH: "Ce que cela prouve et ce que cela ne prouve pas",
     limits1: "Soyez précis avec votre client sur ce point ; promettre trop est le moyen le plus rapide de perdre la confiance que vous construisez.",
     limitsList: [
-      "Cela prouve que le rapport n’a pas été modifié après le contrôle, et quel fichier il décrit.",
+      "Cela montre si le rapport a été modifié à la main après le contrôle, et quel fichier il décrit. Une personne ayant les connaissances techniques pourrait en fabriquer un autre : quand c’est important, contrôlez vous-même l’IFC.",
       "Cela prouve quelles exigences ont été appliquées, puisqu’elles figurent dans le rapport.",
       "Cela ne prouve pas qui a lancé le contrôle ni sur quel ordinateur. Un émetteur déterminé pourrait le lancer, ne pas aimer le résultat, modifier la maquette et relancer ; le rapport final resterait honnête sur le fichier final.",
       "Ce n’est pas une certification officielle, et le rapport le dit.",

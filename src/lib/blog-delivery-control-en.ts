@@ -483,7 +483,7 @@ const EN: DeliveryControlText = {
     honest1: 'Everything above is free and runs in your browser. It is deliberately limited:',
     honestList: [
       'Decisions are kept in this browser. Another coordinator on another machine does not see them unless you send the export.',
-      'A report proves it was not edited and which file it describes. It does not prove who ran the check.',
+      'A report shows changes made by hand and says which file it describes. It does not prove who ran the check, and somebody with the technical skill could build another one: when it matters, drop the IFC yourself and the result is worked out again.',
       'There is no inbox: files still reach you by email or a shared folder.',
     ],
     demoTitle: 'Try it with sample data',
@@ -673,7 +673,7 @@ const EN: DeliveryControlText = {
     faqs: [
       { q: 'What is the report fingerprint?', a: 'The SHA-256 of the report\'s content. If anyone changes a result, a score or a date in the report, the fingerprint no longer matches and the page says the report was edited after the check.' },
       { q: 'How does the client know the report is about their file?', a: 'The report carries the SHA-256 of the IFC. When the client drops the report and the IFC together, the page confirms whether they are the same file.' },
-      { q: 'Does the report prove who ran the check?', a: 'No. It proves the report was not edited and which file it describes. A hosted certificate signed by our server, which would also prove when and where it was run, is in early access.' },
+      { q: 'Does the report prove who ran the check?', a: 'No. It shows whether the report was changed by hand and which file it describes. A hosted certificate signed by our server, which would also prove when and where it was run, is in early access.' },
       { q: 'Is the report an official certification?', a: 'No. It is an automatic check against the requirements you set. It says so on the report itself.' },
     ],
     intro1: 'Every BIM consultant has sent a client a screenshot of a green dashboard. Every client has learned that a screenshot proves very little: it might be another file, an older revision, or a nicer number typed in.',
@@ -716,7 +716,7 @@ const EN: DeliveryControlText = {
     verifySteps: [
       { title: 'Open the delivery control page', body: 'With the same requirements package: you send them the package file, or they already have it because they wrote it.' },
       { title: 'Drop the report and the IFC together', body: 'On the check tab. Both stay on their computer.' },
-      { title: 'Read the two lines', body: '"Report not edited" means the fingerprint matches. "Same file as the report" means the IFC hash matches. If the report was made for another package, the page says that too.' },
+      { title: 'Read the two lines', body: '"No changes found in the report" means the fingerprint matches. "Same file as the report" means the IFC hash matches. If the report was made for another package, the page says that too.' },
     ],
     shotVerified: {
       alt: 'Receiver view showing a dropped report marked as not edited and as the same file as the IFC',
@@ -725,7 +725,7 @@ const EN: DeliveryControlText = {
     limitsH: 'What it proves and what it does not',
     limits1: 'Be precise with your client about this; overclaiming is the fastest way to lose the trust you are building.',
     limitsList: [
-      'It proves the report was not changed after the check, and which file it describes.',
+      'It shows whether the report was changed by hand after the check, and which file it describes. Somebody with the technical skill could build another report, so when it matters run the check on the IFC yourself.',
       'It proves which requirements were applied, because they are inside the report.',
       'It does not prove who ran the check or on which computer. A determined sender could run it, dislike the result, change the model and run it again; the final report would still be honest about the final file.',
       'It is not an official certification, and the report says so.',
