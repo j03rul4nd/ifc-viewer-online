@@ -255,7 +255,7 @@ const PT: BuiltModelsText = {
         },
         {
           h: 'Dois arquivos, e por quê',
-          p: ['A casa é um IFC e a escavação é outro. Se os cortes estivessem no mesmo arquivo do terreno pronto, um programa que soma volumes poderia contar a mesma terra duas vezes.', ['Separados, os arquivos também contam a história em ordem: a encosta, os cortes, a casa. ', 'Abra só a escavação', ' para ver cada corte em vermelho.']],
+          p: ['A casa é um IFC e a escavação é outro. Se os cortes estivessem no mesmo arquivo do terreno pronto, um programa que soma volumes poderia contar a mesma terra duas vezes.', ['Separados, os arquivos também contam a história em ordem: a encosta, os cortes, a casa. ', 'Abra só a escavação', ' e retire os cortes, passo a passo.']],
         },
         {
           h: 'Confira o seu próprio arquivo',
@@ -271,7 +271,7 @@ const PT: BuiltModelsText = {
       ],
       shots: [
         { alt: 'A casa pronta vista da encosta, com os telhados, a piscina e a varanda', caption: 'Arraste a borda: a encosta antes e a casa no seu lugar.', before: { alt: 'A mesma encosta sem a casa, com grama e árvores', labels: ['Antes', 'Depois'] } },
-        { alt: 'A encosta antes da casa, com cada corte desenhado em vermelho no terreno', caption: 'A encosta com os seus cortes, do arquivo de escavação.' },
+        { alt: 'A mesma encosta já escavada: três degraus para os andares e uma cava larga atrás do muro de cima', caption: 'Arraste a borda: o que se escava, uma cor para cada tipo de corte, e o que fica.', before: { alt: 'A encosta antes da casa, cada corte na sua cor: vermelho atrás do muro, laranja nos andares, amarelo no pátio', labels: ['A escavar', 'Escavado'] } },
         { alt: 'Corte da encosta e da casa: três níveis que descem em degraus, cada um sobre a sua escavação', caption: 'Corte: três níveis, com meio andar entre um e outro.' },
         { alt: 'Corte atrás do muro de cima: brita, dreno, muro de arrimo e vão ventilado ao lado do quarto', caption: 'O muro segura o morro. A casa fica ao lado.' },
       ],

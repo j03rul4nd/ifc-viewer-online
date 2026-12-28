@@ -276,7 +276,7 @@ const ES: BuiltModelsText = {
         },
         {
           h: 'Dos archivos, y por qué',
-          p: ['La casa es un IFC y la excavación es otro. Si las excavaciones estuvieran en el mismo archivo que el terreno terminado, un programa que suma volúmenes podría contar la misma tierra dos veces.', ['Además, por separado cuentan la historia en orden: la ladera, los cortes y la casa. ', 'Abre solo la excavación', ' para ver cada corte en rojo.']],
+          p: ['La casa es un IFC y la excavación es otro. Si las excavaciones estuvieran en el mismo archivo que el terreno terminado, un programa que suma volúmenes podría contar la misma tierra dos veces.', ['Además, por separado cuentan la historia en orden: la ladera, los cortes y la casa. ', 'Abre solo la excavación', ' y quita los cortes, paso a paso.']],
         },
         {
           h: 'Revisa tu propio archivo',
@@ -292,7 +292,7 @@ const ES: BuiltModelsText = {
       ],
       shots: [
         { alt: 'La casa terminada vista desde la ladera, con sus tejados, la piscina y la terraza', caption: 'Arrastra el borde: la ladera antes y la casa en su sitio.', before: { alt: 'La misma ladera sin la casa, con hierba y árboles', labels: ['Antes', 'Después'] } },
-        { alt: 'La ladera antes de la casa, con cada excavación dibujada en rojo sobre el terreno', caption: 'La ladera con sus cortes, del archivo de excavación.' },
+        { alt: 'La misma ladera ya excavada: tres escalones para las plantas y un hueco ancho detrás del muro de arriba', caption: 'Arrastra el borde: lo que se excava, un color para cada tipo de corte, y lo que queda.', before: { alt: 'La ladera antes de la casa, con cada corte de su color: rojo detrás del muro, naranja en las plantas, amarillo en el patio', labels: ['Por excavar', 'Excavado'] } },
         { alt: 'Sección de la ladera y la casa: tres plantas que bajan en escalones, cada una sobre su excavación', caption: 'Sección: tres plantas, con medio nivel entre una y otra.' },
         { alt: 'Sección detrás del muro de arriba: grava, drenaje, muro de contención y cámara ventilada junto al dormitorio', caption: 'El muro aguanta la montaña. La casa está al lado.' },
       ],

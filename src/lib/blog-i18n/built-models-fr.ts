@@ -276,7 +276,7 @@ const FR: BuiltModelsText = {
         },
         {
           h: 'Deux fichiers, et pourquoi',
-          p: ['La maison est un IFC et le terrassement en est un autre. Si les déblais se trouvaient dans le même fichier que le terrain fini, un logiciel qui additionne les volumes pourrait compter la même terre deux fois.', ['Séparés, les fichiers racontent aussi l’histoire dans l’ordre : la pente, les déblais, la maison. ', 'Ouvrez le terrassement seul', ' pour voir chaque déblai en rouge.']],
+          p: ['La maison est un IFC et le terrassement en est un autre. Si les déblais se trouvaient dans le même fichier que le terrain fini, un logiciel qui additionne les volumes pourrait compter la même terre deux fois.', ['Séparés, les fichiers racontent aussi l’histoire dans l’ordre : la pente, les déblais, la maison. ', 'Ouvrez le terrassement seul', ' et retirez les déblais, pas à pas.']],
         },
         {
           h: 'Vérifiez votre propre fichier',
@@ -292,7 +292,7 @@ const FR: BuiltModelsText = {
       ],
       shots: [
         { alt: 'La maison finie vue depuis la pente, avec ses toits de tuiles, la piscine et la terrasse', caption: 'Faites glisser le bord : la pente avant, puis la maison à sa place.', before: { alt: 'La même pente sans la maison, avec de l’herbe et des arbres', labels: ['Avant', 'Après'] } },
-        { alt: 'La pente avant la maison, avec chaque déblai dessiné en rouge sur le sol', caption: 'La pente et ses déblais, tirés du fichier de terrassement.' },
+        { alt: 'La même pente une fois creusée : trois gradins pour les niveaux et une large fouille derrière le mur amont', caption: 'Faites glisser le bord : ce qu’on creuse, une couleur par type de déblai, et ce qui reste.', before: { alt: 'La pente avant la maison, chaque déblai dans sa couleur : rouge derrière le mur, orange pour les niveaux, jaune pour la cour', labels: ['À creuser', 'Creusé'] } },
         { alt: 'Coupe de la colline et de la maison : trois niveaux qui descendent en gradins, chacun sur son déblai', caption: 'Coupe : trois niveaux, séparés d’un demi-étage.' },
         { alt: 'Coupe derrière le mur amont : gravier, drain, mur de soutènement et vide ventilé à côté de la chambre', caption: 'Le mur retient la colline. La maison se tient à côté.' },
       ],
