@@ -989,6 +989,12 @@
         "scheduled": "オープン前",
         "unknown": "不明"
       }
+    },
+    "snow": {
+      "chip": "積雪深：計測値",
+      "range": "{{range}} cm・{{n}}地点 · {{when}}",
+      "drawn": "雪面：{{n}}地点の値から描画",
+      "old": "最近の計測なし · 最終 {{when}}"
     }
   },
   "object": {

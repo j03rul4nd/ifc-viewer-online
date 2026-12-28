@@ -57,6 +57,12 @@ export interface SceneView {
   camera?: SceneCamera
   /** `?finish=` grammar: `file` shows the colours written in the IFC. */
   finish?: string
+  /**
+   * `?anchor=first`: the map stands on the first model of the list. Without it, it stands on the one that
+   * attached last, which may or may not have been moved beside the first by then: a scene of several located
+   * models that keeps its own cameras needs this.
+   */
+  anchor?: 'first'
   /** One section cut: a point on the plane and the direction of the side that stays. */
   section?: { point: [number, number, number]; normal: [number, number, number] }
   /**
@@ -226,6 +232,9 @@ export function validateSceneDoc(input: unknown): SceneValidation {
     if (rails.length === 0 || rails.length < list.length) warnings.push('view.rails: each entry needs ways like "w123" and y, the top of the rails; invalid ones ignored.')
   }
 
+  if (viewIn.anchor === 'first') view.anchor = 'first'
+  else if (viewIn.anchor !== undefined) warnings.push('view.anchor: only "first" is known; ignored.')
+
   if (viewIn.interior !== undefined) {
     const light = cleanInterior(viewIn.interior)
     if (light) view.interior = light
@@ -268,6 +277,7 @@ export function sceneToQuery(doc: SceneDoc): URLSearchParams {
   if (v.camera) q.set('camera', [...v.camera.position, ...v.camera.target].map((n) => +n.toFixed(3)).join(','))
   else if (v.view) q.set('view', v.view)
   if (v.finish) q.set('finish', v.finish)
+  if (v.map && v.anchor) q.set('anchor', v.anchor)
   if (v.section) q.set('section', [...v.section.point, ...v.section.normal].map((n) => +n.toFixed(4)).join(','))
   if (v.map && v.hide?.length) q.set('hide', v.hide.join(','))
   if (v.map && v.interior) q.set('interior', interiorToParam(v.interior))

@@ -60,7 +60,7 @@ export function TwinLiveSection({ globalId: given, modelId, expressId }: {
               </span>
             </div>
             {reading && binding.media && <TwinMedia value={reading.props.find((p) => p.field === binding.media!.field)?.value} />}
-            {reading && <ReadingTable reading={reading} until={now} />}
+            {reading && <ReadingTable reading={reading} until={now} zone={binding.label?.measured} />}
           </div>
         )
       })}
@@ -69,7 +69,7 @@ export function TwinLiveSection({ globalId: given, modelId, expressId }: {
 }
 
 /** The reading's metrics; numeric ones get a sparkline of their recorded history. */
-function ReadingTable({ reading, until }: { reading: Reading; until: number }) {
+function ReadingTable({ reading, until, zone }: { reading: Reading; until: number; /** Measured by somebody, on the clock of this zone: the day matters. */ zone?: string }) {
   const { t } = useTranslation('layers', { keyPrefix: 'devices' })
   const frames = useSourceFrames(reading.sourceId, reading.at)
   const rows = reading.props.filter((p) => !p.joined && !(typeof p.value === 'string' && p.value.startsWith('data:'))).slice(0, 12)
@@ -100,7 +100,7 @@ function ReadingTable({ reading, until }: { reading: Reading; until: number }) {
                   })}
                   <tr>
                     <td className="pr-2 text-[var(--text-faint)]">{t('readAt')}</td>
-                    <td className="text-[var(--text-dim)]" colSpan={2}>{new Date(reading.at).toLocaleTimeString()}</td>
+                    <td className="text-[var(--text-dim)]" colSpan={2}>{!zone ? new Date(reading.at).toLocaleTimeString() : reading.at > 0 ? new Date(reading.at).toLocaleString(undefined, { timeZone: zone, dateStyle: 'medium', timeStyle: 'short' }) : '—'}</td>
                   </tr>
                 </tbody>
               </table>

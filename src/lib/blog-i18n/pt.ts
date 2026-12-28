@@ -22,6 +22,7 @@ import { PERFORMANCE_POSTS_PT } from './performance-pt'
 import { REAL_PLACE_POSTS_PT } from './real-places-pt'
 import { LIVING_MODEL_POSTS_PT } from './living-models-pt'
 import { BUILT_MODEL_POSTS_PT } from './built-models-pt'
+import { SNOW_GONDOLA_POST_PT } from './snow-gondola-pt'
 import { EXPORT_SYMPTOM_POSTS_PT } from './export-symptoms-pt'
 
 export const BLOG_POSTS_PT: BlogPost[] = [
@@ -26641,5 +26642,6 @@ export const BLOG_POSTS_PT: BlogPost[] = [
   ...REAL_PLACE_POSTS_PT,
   ...LIVING_MODEL_POSTS_PT,
   ...BUILT_MODEL_POSTS_PT,
+  SNOW_GONDOLA_POST_PT,
   ...EXPORT_SYMPTOM_POSTS_PT,
 ]

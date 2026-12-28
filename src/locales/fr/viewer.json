@@ -441,7 +441,8 @@
       "close": "Fermer la visite",
       "finish": "Explorer librement",
       "resume": "Visite guidée",
-      "now": "En direct"
+      "now": "En direct",
+      "simulated": "Simulé"
     },
     "itops": {
       "label": "Votre bureau, en direct",
@@ -515,6 +516,11 @@
           "text": "Sans cela, les problèmes mettent des heures à être découverts et coûtent du travail perdu et des déplacements. Avec : 10 secondes et la salle exacte. Environ 12 000 € par an et par bureau. Ça tourne dans le navigateur sur les plans de vos bâtiments, sans rien installer."
         }
       }
+    },
+    "measured": {
+      "now": "{{value}} · mesuré le {{when}}",
+      "old": "Pas de mesure récente · dernière : {{when}}",
+      "none": "Pas de mesure récente"
     }
   },
   "overlayHud": {

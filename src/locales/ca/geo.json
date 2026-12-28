@@ -989,6 +989,12 @@
         "scheduled": "Obre més tard",
         "unknown": "Es desconeix"
       }
+    },
+    "snow": {
+      "chip": "Gruix de neu: mesurat",
+      "range": "{{range}} cm en {{n}} punts · {{when}}",
+      "drawn": "Terra nevat: dibuixat a partir de {{n}} punts",
+      "old": "Sense mesura recent · última: {{when}}"
     }
   },
   "object": {

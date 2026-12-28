@@ -441,7 +441,8 @@
       "close": "Chiudi la visita",
       "finish": "Esplora da solo",
       "resume": "Visita guidata",
-      "now": "In diretta ora"
+      "now": "In diretta ora",
+      "simulated": "Simulato"
     },
     "itops": {
       "label": "Il tuo ufficio, live",
@@ -515,6 +516,11 @@
           "text": "Senza, i problemi si scoprono dopo ore e costano lavoro perso e uscite. Con questo: 10 secondi e la stanza esatta. Circa 12.000 € l'anno per ufficio. Funziona nel browser sulle planimetrie dei tuoi edifici, senza installare nulla."
         }
       }
+    },
+    "measured": {
+      "now": "{{value}} · misurato il {{when}}",
+      "old": "Nessuna misura recente · ultima: {{when}}",
+      "none": "Nessuna misura recente"
     }
   },
   "overlayHud": {

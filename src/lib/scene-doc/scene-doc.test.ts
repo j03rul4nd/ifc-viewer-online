@@ -48,6 +48,17 @@ describe('scene document · validation', () => {
     expect(parseSceneDoc('{not json').ok).toBe(false)
   })
 
+  it('says on which model the map stands, and refuses what it does not know', () => {
+    const v = validateSceneDoc({ ...SCENE, view: { ...SCENE.view, anchor: 'first' } })
+    if (!v.ok) throw new Error('not a scene')
+    expect(sceneToQuery(v.doc).get('anchor')).toBe('first')
+    const bad = validateSceneDoc({ ...SCENE, view: { ...SCENE.view, anchor: 'biggest' } })
+    if (!bad.ok) throw new Error('not a scene')
+    expect(bad.doc.view.anchor).toBeUndefined()
+    expect(bad.warnings.join(' ')).toMatch(/view\.anchor/)
+    expect(sceneToQuery(bad.doc).has('anchor')).toBe(false)
+  })
+
   it('drops a broken part with a warning that names its path, and keeps the rest', () => {
     const v = validateSceneDoc({
       ...SCENE,

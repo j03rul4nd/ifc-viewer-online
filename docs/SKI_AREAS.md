@@ -14,7 +14,7 @@ its runs and draws its lifts with the same code.
 | Marker poles, nets | colour and number of the run | where each one stands |
 | Snow guns | nothing | that a groomed run under the tree line has them, how many and where; never drawn at work |
 | Banks of a mountain river | the river's outline, the relief | how steep a bank is: a rise the relief's grid is too wide to know |
-| Snow | nothing | a rule of altitude, slope and aspect: **illustrative, not the current snow** |
+| Snow | nothing | a rule of altitude, slope and aspect: **illustrative, not the current snow**; with a measured source, see *Measured snow* |
 | Roofs of the village | shape when tagged | a pitched roof on small buildings with no shape mapped |
 | Station buildings | outline, height when tagged | without a height, as high as the rope that goes in |
 | Rivers and lakes in winter | their outline | ice on standing water, snowy banks on running water |
@@ -183,3 +183,30 @@ rope: `setLiftWheels` gives its middle, and the rope stays level as far as the m
 `zermatt*`, `nevada*`,
 `hirafu*`, `annupuri*`, `moiwa*` and `yotei*`;
 `scripts/geo/ski-twin-shots.mjs` for the twin; `scripts/geo/ski-film.mjs` for a scene file with states, at a fixed time step.
+
+## Measured snow
+
+`measured-snow.ts` reads the measuring points of the Open Data Hub South Tyrol (CC0, no key,
+browsers allowed). A scene carries a twin source with the id `map-snow` and that address
+(`snowUrl(ids)`); there is no switch for it on the map.
+
+- **Asked once in 15 minutes** at most: the runner has that floor for these addresses, and the
+  answer is kept in the tab, so a page opened again does not ask again.
+- **48 hours.** People read these points by hand, once a day at best, and some have not been read
+  for years. An older value is never shown as today's: the label gives the date and no figure.
+- `LastUpdate` has no zone. It is the clock of Italy, and only day and hour are printed.
+- A label says *measured* when its binding has `label.measured` (the time zone). The box on the
+  map is another one than that of the simulated day: the two words never share one.
+
+**The white of the ground** follows it from two points of different height on
+(`snowByHeight`, `showSnowDepth`): straight lines between the points, 5 cm less for every 100 m
+below the lowest (an assumption, a typical figure), nothing above the highest. Where that gets to
+zero is the snow line, and thin snow lets ribs, stones and turf show. It is a drawing made from
+those points and the box says from how many. It is compiled in only then (`SKI_DEEP`): without a
+source the shader is the one it was, letter by letter. Groomed runs stay white: snow is made on them.
+
+The demo is `public/scenes/reinswald-gondola.scene.json`, written by
+`scripts/samples/reinswald-scene.py`. Its station comes from `build-ski-base-station.py
+reinswald`, the gauge from `snow_gauge.py`; the heights they stand at were read from the drawn
+ground and are in `reinswald-ground.json`. A second gauge at the top is a file of its own, more
+than 25 m from the end of the lift: closer, a model takes the place of the mapped station.

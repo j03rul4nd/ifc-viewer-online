@@ -236,7 +236,9 @@ vec3 roomLit( vec3 albedo, inout float alpha, vec3 world, vec3 n, vec3 eye, vec3
   vec3 g = normalize( mat3( uRoomGrid ) * n * uRoomCells.xyz ), cell = 1.0 / uRoomCells.xyz;
   bool house = uRoomHouse > 0.5;
   // A cell and a half off the face: past the wall it belongs to, in the air it looks into.
-  if ( house ) { inside *= texture( uRoomB, at + g * cell * 1.5 ).b; if ( inside <= 0.004 ) return was; }
+  // Towards a wide mouth or a window the day takes over; by night there is none, and the lamps reach out as far as they shine.
+  float open = 0.0;
+  if ( house ) { float deep = texture( uRoomB, at + g * cell * 1.5 ).b; open = inside * ( 1.0 - deep ) * uRoomSet.w; inside *= deep; if ( inside + open <= 0.004 ) return was; }
   // On a curved or a slanted wall the next cell may be the wall's own: then the one after it.
   float free = smoothstep( 0.15, 0.75, texture( uRoomB, at + g * cell * 0.9 ).a );
   float light = dot( mix( roomFace( at + g * cell * 2.0, g ), roomFace( at + g * cell * 0.9, g ), free ), g * g ) / uRoomSet.x;
@@ -277,7 +279,7 @@ vec3 roomLit( vec3 albedo, inout float alpha, vec3 world, vec3 n, vec3 eye, vec3
     if ( pane ) alpha = clamp( alpha + f * 0.5, 0.0, 1.0 );
   }
   if ( uRoomGlow > 0.0 ) lit = mix( lit, albedo * mix( vec3( 1.0 ), uRoomTint.rgb, 0.6 ) * ( 0.2 + ( uRoomGlow > 0.99 ? 3.2 : 0.75 ) * min( uRoomTint.a, 1.25 ) * uRoomSet.z ), uRoomGlow );
-  return mix( was, lit, inside );
+  return mix( was, lit, inside ) + lit * open;
 }`
 
 /** 2700 K to 6500 K as a colour about as bright as white. */
