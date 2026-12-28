@@ -183,7 +183,7 @@ describe('its scene', () => {
     const [today, next, room, tower, foot] = doc.story.steps
     expect(today.camera).toEqual(next.camera); expect(doc.view.camera).toEqual(today.camera)
     expect(today.show).toEqual(['today']); for (const s of [next, room, tower, foot]) expect(s.show).toEqual([])
-    expect(doc.story.steps.map((s: { section?: object }) => !!s.section)).toEqual([false, false, true, true, true, false, false])
+    expect(doc.story.steps.map((s: { section?: object }) => !!s.section)).toEqual([false, false, true, true, true, false])
     // The camera is on the side that is taken away.
     for (const s of [room, tower, foot]) expect(s.section.normal.reduce((a: number, n: number, i: number) => a + n * (s.camera.position[i] - s.section.point[i]), 0)).toBeLessThan(-1)
   })
