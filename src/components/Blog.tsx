@@ -855,7 +855,7 @@ const JOURNEY_ICONS: Record<string, typeof Icons.Check> = {
  */
 function Finder({ posts, topics, lang, copy, read, onOpenTopic, onNavigate }: {
   posts: BlogCard[]
-  topics: Topic[]
+  topics: Topic<BlogCard>[]
   lang: string
   copy: BlogHubCopy
   read: Set<string>
@@ -924,7 +924,7 @@ function Finder({ posts, topics, lang, copy, read, onOpenTopic, onNavigate }: {
 
 /** "Explore topic: Validation" — the way on to a topic's own page. */
 function TopicLink({ topic, lang, copy, from, onOpenTopic }: {
-  topic: Topic
+  topic: Topic<BlogCard>
   lang: string
   copy: BlogHubCopy
   from: BlogSurface
@@ -1421,8 +1421,8 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
 const HUB_CARDS = 9
 
 function TopicHubView({ topic, topics, lang, copy, read, inbound, onOpenTopic, onNavigateToPost }: {
-  topic: Topic
-  topics: Topic[]
+  topic: Topic<BlogCard>
+  topics: Topic<BlogCard>[]
   lang: string
   copy: BlogHubCopy
   read: Set<string>
