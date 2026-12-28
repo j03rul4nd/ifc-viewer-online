@@ -38,7 +38,7 @@ export interface DeviceMapping {
 export interface DeviceSource {
   id: string
   name: string
-  /** http(s) URL, ws(s):// stream, or `sim:<preset>` for the built-in simulator. */
+  /** http(s) URL, ws(s):// stream, `sim:<preset>` for the built-in simulator, `map:<what>` for what the map works out, or `rec:<path>` for a recording. */
   url: string
   intervalS: number
   mapping: DeviceMapping
@@ -211,6 +211,9 @@ export interface Binding {
 }
 
 let seq = 0
+/** Made here or played again, not asked of anybody: it is not kept from one visit to the next. */
+export const isDemoUrl = (url: string): boolean => /^(sim|rec|map):/.test(url)
+
 export const newTwinId = (prefix: string): string => `${prefix}${Date.now().toString(36)}${(seq++).toString(36)}`
 
 export function ruleMatches(props: FlatProp[], r: TwinRule): boolean {

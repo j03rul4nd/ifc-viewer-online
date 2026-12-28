@@ -1,0 +1,19 @@
+kind,name,type,volume_in_place_m3,volume_loose_m3
+cut,Topsoil stripped,TOPSOILREMOVAL,138.840,173.550
+cut,Cut for the arrival court and its way in,CUT,45.929,57.412
+cut,Cut for the steps beside the house,CUT,3.807,4.759
+cut,Excavation for the uphill wall,BASE_EXCAVATION,296.656,370.820
+cut,Step for the upper floor,STEPEXCAVATION,62.885,78.606
+cut,Step for the middle floor,STEPEXCAVATION,28.708,35.885
+cut,Step for the living floor,STEPEXCAVATION,23.708,29.635
+cut,Trenches for the ends of the uphill wall,TRENCH,6.580,8.226
+cut,Trenches for the garden walls,TRENCH,5.204,6.505
+cut,Cut for the pool,EXCAVATION,1.426,1.782
+fill,Gravel bed under the floors,SUBGRADEBED,47.590,55.680
+fill,Drainage gravel behind the uphill wall,BACKFILL,18.480,21.622
+fill,Backfill behind the uphill wall,BACKFILL,138.044,191.728
+fill,Fill under the arrival court,EMBANKMENT,35.147,48.815
+fill,Fill under the terrace,BACKFILL,80.123,111.282
+fill,Fill behind the lower garden wall,BACKFILL,39.300,54.583
+fill,Backfill beside the house and the walls,BACKFILL,93.957,130.495
+fill,Topsoil put back,SLOPEFILL,61.047,84.788

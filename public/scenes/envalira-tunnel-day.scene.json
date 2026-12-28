@@ -1,0 +1,2548 @@
+{
+ "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+ "format": "ifc-viewer-scene",
+ "v": 1,
+ "meta": {
+  "title": "A road tunnel at work: air, fans, light and power (simulated day)",
+  "description": "The six IFC 4.3 files of a demo tunnel joined to a simulated day: sensors, jet fans, dampers, lamps, lane signals and the transformer change with it, element by element.",
+  "license": "CC BY 4.0 (this scene document and its models). Roads, buildings and names: © OpenStreetMap contributors (ODbL).",
+  "tags": [
+   "tunnel",
+   "digital twin",
+   "ventilation",
+   "sensors",
+   "IFC 4.3",
+   "demo"
+  ],
+  "place": {
+   "name": "Envalira, Encamp (Andorra)",
+   "lat": 42.547257,
+   "lon": 1.69878
+  },
+  "createdAt": "2026-12-27T00:00:00Z",
+  "notes": [
+   "The day is simulated: traffic, emissions, limits and loads are invented and belong to no tunnel and to no rule.",
+   "The tunnel is invented, with typical dimensions. It is not the one that stands there and was not made from its drawings.",
+   "The line of the road, its lanes, the name and the clearance come from OpenStreetMap; the relief from the elevation data of the map.",
+   "The stationing starts at 0+000 where the model starts. It is not the stationing of the real road.",
+   "340 metres of the tube are modelled. Where they end there is a dark wall: the mapped tunnel is much longer."
+  ]
+ },
+ "models": [
+  {
+   "url": "/models/envalira/tunnel-structure.ifc",
+   "name": "tunnel-structure.ifc"
+  },
+  {
+   "url": "/models/envalira/tunnel-road.ifc",
+   "name": "tunnel-road.ifc"
+  },
+  {
+   "url": "/models/envalira/tunnel-electrical.ifc",
+   "name": "tunnel-electrical.ifc"
+  },
+  {
+   "url": "/models/envalira/tunnel-ventilation.ifc",
+   "name": "tunnel-ventilation.ifc"
+  },
+  {
+   "url": "/models/envalira/tunnel-safety.ifc",
+   "name": "tunnel-safety.ifc"
+  },
+  {
+   "url": "/models/envalira/tunnel-drainage.ifc",
+   "name": "tunnel-drainage.ifc"
+  }
+ ],
+ "twin": {
+  "sources": [
+   {
+    "id": "tunnel-day",
+    "name": "A day in the tunnel (simulated)",
+    "url": "sim:tunnel-day",
+    "intervalS": 1,
+    "enabled": true,
+    "mapping": {
+     "listPath": "devices",
+     "idField": "id",
+     "timeField": "updated"
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "id": "fans-1",
+    "name": "Jet fans 1–4",
+    "names": {
+     "es": "Ventiladores 1–4",
+     "ca": "Ventiladors 1–4",
+     "fr": "Accélérateurs 1–4",
+     "de": "Strahlventilatoren 1–4",
+     "it": "Ventilatori 1–4",
+     "pt": "Ventiladores 1–4",
+     "ja": "ジェットファン 1–4",
+     "zh": "射流风机 1–4",
+     "th": "พัดลมเจ็ต 1–4"
+    },
+    "sourceId": "tunnel-day",
+    "deviceId": "fan-1",
+    "targets": [
+     {
+      "globalId": "2dlyuDtM5Ua8XFcIx0GbDT",
+      "label": "Jet fan 1"
+     },
+     {
+      "globalId": "1kZvMW3k9L486lAUpDJfQy",
+      "label": "Jet fan 2"
+     },
+     {
+      "globalId": "0UNFDZcKvQev3MyYwUCHiS",
+      "label": "Jet fan 3"
+     },
+     {
+      "globalId": "0IyNkYjanSqQtGYg3ppAQD",
+      "label": "Jet fan 4"
+     }
+    ],
+    "rules": [
+     {
+      "id": "on",
+      "name": "Running",
+      "names": {
+       "es": "En marcha",
+       "ca": "En marxa",
+       "fr": "En marche",
+       "de": "In Betrieb",
+       "it": "In funzione",
+       "pt": "Em funcionamento",
+       "ja": "運転中",
+       "zh": "运行中",
+       "th": "กำลังทำงาน"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "running",
+        "op": "isTrue"
+       }
+      ],
+      "effect": {
+       "color": "#2f9fd0",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "off",
+      "name": "Stopped",
+      "names": {
+       "es": "Parado",
+       "ca": "Aturat",
+       "fr": "À l’arrêt",
+       "de": "Aus",
+       "it": "Fermo",
+       "pt": "Parado",
+       "ja": "停止",
+       "zh": "停止",
+       "th": "หยุด"
+      },
+      "match": "all",
+      "filters": [],
+      "effect": {
+       "color": "#8f979c",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 0
+   },
+   {
+    "id": "fans-5",
+    "name": "Jet fans 5–6",
+    "names": {
+     "es": "Ventiladores 5–6",
+     "ca": "Ventiladors 5–6",
+     "fr": "Accélérateurs 5–6",
+     "de": "Strahlventilatoren 5–6",
+     "it": "Ventilatori 5–6",
+     "pt": "Ventiladores 5–6",
+     "ja": "ジェットファン 5–6",
+     "zh": "射流风机 5–6",
+     "th": "พัดลมเจ็ต 5–6"
+    },
+    "sourceId": "tunnel-day",
+    "deviceId": "fan-5",
+    "targets": [
+     {
+      "globalId": "1_RwH$eabVoPRPhpBZcbeZ",
+      "label": "Jet fan 5"
+     },
+     {
+      "globalId": "0WlG7cxaHUvAMiRZRutylK",
+      "label": "Jet fan 6"
+     }
+    ],
+    "rules": [
+     {
+      "id": "on",
+      "name": "Running",
+      "names": {
+       "es": "En marcha",
+       "ca": "En marxa",
+       "fr": "En marche",
+       "de": "In Betrieb",
+       "it": "In funzione",
+       "pt": "Em funcionamento",
+       "ja": "運転中",
+       "zh": "运行中",
+       "th": "กำลังทำงาน"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "running",
+        "op": "isTrue"
+       }
+      ],
+      "effect": {
+       "color": "#2f9fd0",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "off",
+      "name": "Stopped",
+      "names": {
+       "es": "Parado",
+       "ca": "Aturat",
+       "fr": "À l’arrêt",
+       "de": "Aus",
+       "it": "Fermo",
+       "pt": "Parado",
+       "ja": "停止",
+       "zh": "停止",
+       "th": "หยุด"
+      },
+      "match": "all",
+      "filters": [],
+      "effect": {
+       "color": "#8f979c",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 0
+   },
+   {
+    "id": "fans-7",
+    "name": "Jet fans 7–10",
+    "names": {
+     "es": "Ventiladores 7–10",
+     "ca": "Ventiladors 7–10",
+     "fr": "Accélérateurs 7–10",
+     "de": "Strahlventilatoren 7–10",
+     "it": "Ventilatori 7–10",
+     "pt": "Ventiladores 7–10",
+     "ja": "ジェットファン 7–10",
+     "zh": "射流风机 7–10",
+     "th": "พัดลมเจ็ต 7–10"
+    },
+    "sourceId": "tunnel-day",
+    "deviceId": "fan-7",
+    "targets": [
+     {
+      "globalId": "1ODl6pUIfPj86pMmwr_Mbp",
+      "label": "Jet fan 10"
+     },
+     {
+      "globalId": "1UOm72_mHOLBkhS6XkjDXe",
+      "label": "Jet fan 7"
+     },
+     {
+      "globalId": "0EQ5J71MjGDuNMXCzVlVK4",
+      "label": "Jet fan 8"
+     },
+     {
+      "globalId": "3VzBvkKCHTogwLiPrrZgOP",
+      "label": "Jet fan 9"
+     }
+    ],
+    "rules": [
+     {
+      "id": "on",
+      "name": "Running",
+      "names": {
+       "es": "En marcha",
+       "ca": "En marxa",
+       "fr": "En marche",
+       "de": "In Betrieb",
+       "it": "In funzione",
+       "pt": "Em funcionamento",
+       "ja": "運転中",
+       "zh": "运行中",
+       "th": "กำลังทำงาน"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "running",
+        "op": "isTrue"
+       }
+      ],
+      "effect": {
+       "color": "#2f9fd0",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "off",
+      "name": "Stopped",
+      "names": {
+       "es": "Parado",
+       "ca": "Aturat",
+       "fr": "À l’arrêt",
+       "de": "Aus",
+       "it": "Fermo",
+       "pt": "Parado",
+       "ja": "停止",
+       "zh": "停止",
+       "th": "หยุด"
+      },
+      "match": "all",
+      "filters": [],
+      "effect": {
+       "color": "#8f979c",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 0
+   },
+   {
+    "id": "co-1",
+    "name": "Carbon monoxide 1",
+    "names": {
+     "es": "Monóxido de carbono 1",
+     "ca": "Monòxid de carboni 1",
+     "fr": "Monoxyde de carbone 1",
+     "de": "Kohlenmonoxid 1",
+     "it": "Monossido di carbonio 1",
+     "pt": "Monóxido de carbono 1",
+     "ja": "一酸化炭素 1",
+     "zh": "一氧化碳 1",
+     "th": "คาร์บอนมอนอกไซด์ 1"
+    },
+    "sourceId": "tunnel-day",
+    "deviceId": "co-1",
+    "targets": [
+     {
+      "globalId": "2HEuVuGv9UqBGjkyUo_B7Y",
+      "label": "Carbon monoxide sensor 1"
+     }
+    ],
+    "rules": [
+     {
+      "id": "bad",
+      "name": "Bad air",
+      "names": {
+       "es": "Aire malo",
+       "ca": "Aire dolent",
+       "fr": "Air vicié",
+       "de": "Schlechte Luft",
+       "it": "Aria viziata",
+       "pt": "Ar ruim",
+       "ja": "空気が悪い",
+       "zh": "空气污浊",
+       "th": "อากาศเสีย"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "ppm",
+        "op": "gte",
+        "value": 38
+       }
+      ],
+      "effect": {
+       "color": "#d64545",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "fair",
+      "name": "Getting worse",
+      "names": {
+       "es": "Empeora",
+       "ca": "Empitjora",
+       "fr": "Se dégrade",
+       "de": "Wird schlechter",
+       "it": "Peggiora",
+       "pt": "Piora",
+       "ja": "悪化中",
+       "zh": "正在变差",
+       "th": "เริ่มแย่ลง"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "ppm",
+        "op": "gte",
+        "value": 22
+       }
+      ],
+      "effect": {
+       "color": "#e9a23b",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "good",
+      "name": "Good air",
+      "names": {
+       "es": "Aire bueno",
+       "ca": "Aire bo",
+       "fr": "Air sain",
+       "de": "Gute Luft",
+       "it": "Aria buona",
+       "pt": "Ar bom",
+       "ja": "空気は良好",
+       "zh": "空气良好",
+       "th": "อากาศดี"
+      },
+      "match": "all",
+      "filters": [],
+      "effect": {
+       "color": "#3fa866",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 0,
+    "label": {
+     "field": "label"
+    }
+   },
+   {
+    "id": "visibility-1",
+    "name": "Visibility 1",
+    "names": {
+     "es": "Visibilidad 1",
+     "ca": "Visibilitat 1",
+     "fr": "Visibilité 1",
+     "de": "Sichttrübung 1",
+     "it": "Visibilità 1",
+     "pt": "Visibilidade 1",
+     "ja": "視程 1",
+     "zh": "能见度 1",
+     "th": "ทัศนวิสัย 1"
+    },
+    "sourceId": "tunnel-day",
+    "deviceId": "visibility-1",
+    "targets": [
+     {
+      "globalId": "3gnnXTMPfSTf44HsPXK1sq",
+      "label": "Visibility sensor 1"
+     }
+    ],
+    "rules": [
+     {
+      "id": "smoke",
+      "name": "Smoke",
+      "names": {
+       "es": "Humo",
+       "ca": "Fum",
+       "fr": "Fumée",
+       "de": "Rauch",
+       "it": "Fumo",
+       "pt": "Fumaça",
+       "ja": "煙",
+       "zh": "烟雾",
+       "th": "ควัน"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "pct",
+        "op": "lt",
+        "value": 90
+       }
+      ],
+      "effect": {
+       "color": "#d64545",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "clear",
+      "name": "Clear",
+      "names": {
+       "es": "Se ve bien",
+       "ca": "Es veu bé",
+       "fr": "Visibilité nette",
+       "de": "Klare Sicht",
+       "it": "Visibilità buona",
+       "pt": "Boa visibilidade",
+       "ja": "見通し良好",
+       "zh": "能见度好",
+       "th": "มองเห็นชัด"
+      },
+      "match": "all",
+      "filters": [],
+      "effect": {
+       "color": "#3fa866",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 0
+   },
+   {
+    "id": "co-2",
+    "name": "Carbon monoxide 2",
+    "names": {
+     "es": "Monóxido de carbono 2",
+     "ca": "Monòxid de carboni 2",
+     "fr": "Monoxyde de carbone 2",
+     "de": "Kohlenmonoxid 2",
+     "it": "Monossido di carbonio 2",
+     "pt": "Monóxido de carbono 2",
+     "ja": "一酸化炭素 2",
+     "zh": "一氧化碳 2",
+     "th": "คาร์บอนมอนอกไซด์ 2"
+    },
+    "sourceId": "tunnel-day",
+    "deviceId": "co-2",
+    "targets": [
+     {
+      "globalId": "0P5RfSPWfSXP7gEZh7JzT6",
+      "label": "Carbon monoxide sensor 2"
+     }
+    ],
+    "rules": [
+     {
+      "id": "bad",
+      "name": "Bad air",
+      "names": {
+       "es": "Aire malo",
+       "ca": "Aire dolent",
+       "fr": "Air vicié",
+       "de": "Schlechte Luft",
+       "it": "Aria viziata",
+       "pt": "Ar ruim",
+       "ja": "空気が悪い",
+       "zh": "空气污浊",
+       "th": "อากาศเสีย"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "ppm",
+        "op": "gte",
+        "value": 38
+       }
+      ],
+      "effect": {
+       "color": "#d64545",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "fair",
+      "name": "Getting worse",
+      "names": {
+       "es": "Empeora",
+       "ca": "Empitjora",
+       "fr": "Se dégrade",
+       "de": "Wird schlechter",
+       "it": "Peggiora",
+       "pt": "Piora",
+       "ja": "悪化中",
+       "zh": "正在变差",
+       "th": "เริ่มแย่ลง"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "ppm",
+        "op": "gte",
+        "value": 22
+       }
+      ],
+      "effect": {
+       "color": "#e9a23b",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "good",
+      "name": "Good air",
+      "names": {
+       "es": "Aire bueno",
+       "ca": "Aire bo",
+       "fr": "Air sain",
+       "de": "Gute Luft",
+       "it": "Aria buona",
+       "pt": "Ar bom",
+       "ja": "空気は良好",
+       "zh": "空气良好",
+       "th": "อากาศดี"
+      },
+      "match": "all",
+      "filters": [],
+      "effect": {
+       "color": "#3fa866",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 0,
+    "label": {
+     "field": "label"
+    }
+   },
+   {
+    "id": "visibility-2",
+    "name": "Visibility 2",
+    "names": {
+     "es": "Visibilidad 2",
+     "ca": "Visibilitat 2",
+     "fr": "Visibilité 2",
+     "de": "Sichttrübung 2",
+     "it": "Visibilità 2",
+     "pt": "Visibilidade 2",
+     "ja": "視程 2",
+     "zh": "能见度 2",
+     "th": "ทัศนวิสัย 2"
+    },
+    "sourceId": "tunnel-day",
+    "deviceId": "visibility-2",
+    "targets": [
+     {
+      "globalId": "2$6dKk5ifSdvYHTz7YBxoM",
+      "label": "Visibility sensor 2"
+     }
+    ],
+    "rules": [
+     {
+      "id": "smoke",
+      "name": "Smoke",
+      "names": {
+       "es": "Humo",
+       "ca": "Fum",
+       "fr": "Fumée",
+       "de": "Rauch",
+       "it": "Fumo",
+       "pt": "Fumaça",
+       "ja": "煙",
+       "zh": "烟雾",
+       "th": "ควัน"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "pct",
+        "op": "lt",
+        "value": 90
+       }
+      ],
+      "effect": {
+       "color": "#d64545",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "clear",
+      "name": "Clear",
+      "names": {
+       "es": "Se ve bien",
+       "ca": "Es veu bé",
+       "fr": "Visibilité nette",
+       "de": "Klare Sicht",
+       "it": "Visibilità buona",
+       "pt": "Boa visibilidade",
+       "ja": "見通し良好",
+       "zh": "能见度好",
+       "th": "มองเห็นชัด"
+      },
+      "match": "all",
+      "filters": [],
+      "effect": {
+       "color": "#3fa866",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 0
+   },
+   {
+    "id": "co-3",
+    "name": "Carbon monoxide 3",
+    "names": {
+     "es": "Monóxido de carbono 3",
+     "ca": "Monòxid de carboni 3",
+     "fr": "Monoxyde de carbone 3",
+     "de": "Kohlenmonoxid 3",
+     "it": "Monossido di carbonio 3",
+     "pt": "Monóxido de carbono 3",
+     "ja": "一酸化炭素 3",
+     "zh": "一氧化碳 3",
+     "th": "คาร์บอนมอนอกไซด์ 3"
+    },
+    "sourceId": "tunnel-day",
+    "deviceId": "co-3",
+    "targets": [
+     {
+      "globalId": "3mgVPCT_TIXhxfpY7y3800",
+      "label": "Carbon monoxide sensor 3"
+     }
+    ],
+    "rules": [
+     {
+      "id": "bad",
+      "name": "Bad air",
+      "names": {
+       "es": "Aire malo",
+       "ca": "Aire dolent",
+       "fr": "Air vicié",
+       "de": "Schlechte Luft",
+       "it": "Aria viziata",
+       "pt": "Ar ruim",
+       "ja": "空気が悪い",
+       "zh": "空气污浊",
+       "th": "อากาศเสีย"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "ppm",
+        "op": "gte",
+        "value": 38
+       }
+      ],
+      "effect": {
+       "color": "#d64545",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "fair",
+      "name": "Getting worse",
+      "names": {
+       "es": "Empeora",
+       "ca": "Empitjora",
+       "fr": "Se dégrade",
+       "de": "Wird schlechter",
+       "it": "Peggiora",
+       "pt": "Piora",
+       "ja": "悪化中",
+       "zh": "正在变差",
+       "th": "เริ่มแย่ลง"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "ppm",
+        "op": "gte",
+        "value": 22
+       }
+      ],
+      "effect": {
+       "color": "#e9a23b",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "good",
+      "name": "Good air",
+      "names": {
+       "es": "Aire bueno",
+       "ca": "Aire bo",
+       "fr": "Air sain",
+       "de": "Gute Luft",
+       "it": "Aria buona",
+       "pt": "Ar bom",
+       "ja": "空気は良好",
+       "zh": "空气良好",
+       "th": "อากาศดี"
+      },
+      "match": "all",
+      "filters": [],
+      "effect": {
+       "color": "#3fa866",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 0,
+    "label": {
+     "field": "label"
+    }
+   },
+   {
+    "id": "visibility-3",
+    "name": "Visibility 3",
+    "names": {
+     "es": "Visibilidad 3",
+     "ca": "Visibilitat 3",
+     "fr": "Visibilité 3",
+     "de": "Sichttrübung 3",
+     "it": "Visibilità 3",
+     "pt": "Visibilidade 3",
+     "ja": "視程 3",
+     "zh": "能见度 3",
+     "th": "ทัศนวิสัย 3"
+    },
+    "sourceId": "tunnel-day",
+    "deviceId": "visibility-3",
+    "targets": [
+     {
+      "globalId": "0O1pAgf45QFxNyTzZYpUFo",
+      "label": "Visibility sensor 3"
+     }
+    ],
+    "rules": [
+     {
+      "id": "smoke",
+      "name": "Smoke",
+      "names": {
+       "es": "Humo",
+       "ca": "Fum",
+       "fr": "Fumée",
+       "de": "Rauch",
+       "it": "Fumo",
+       "pt": "Fumaça",
+       "ja": "煙",
+       "zh": "烟雾",
+       "th": "ควัน"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "pct",
+        "op": "lt",
+        "value": 90
+       }
+      ],
+      "effect": {
+       "color": "#d64545",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "clear",
+      "name": "Clear",
+      "names": {
+       "es": "Se ve bien",
+       "ca": "Es veu bé",
+       "fr": "Visibilité nette",
+       "de": "Klare Sicht",
+       "it": "Visibilità buona",
+       "pt": "Boa visibilidade",
+       "ja": "見通し良好",
+       "zh": "能见度好",
+       "th": "มองเห็นชัด"
+      },
+      "match": "all",
+      "filters": [],
+      "effect": {
+       "color": "#3fa866",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 0
+   },
+   {
+    "id": "co-4",
+    "name": "Carbon monoxide 4",
+    "names": {
+     "es": "Monóxido de carbono 4",
+     "ca": "Monòxid de carboni 4",
+     "fr": "Monoxyde de carbone 4",
+     "de": "Kohlenmonoxid 4",
+     "it": "Monossido di carbonio 4",
+     "pt": "Monóxido de carbono 4",
+     "ja": "一酸化炭素 4",
+     "zh": "一氧化碳 4",
+     "th": "คาร์บอนมอนอกไซด์ 4"
+    },
+    "sourceId": "tunnel-day",
+    "deviceId": "co-4",
+    "targets": [
+     {
+      "globalId": "11GXmNvB1U8BaN8YkzbsVk",
+      "label": "Carbon monoxide sensor 4"
+     }
+    ],
+    "rules": [
+     {
+      "id": "bad",
+      "name": "Bad air",
+      "names": {
+       "es": "Aire malo",
+       "ca": "Aire dolent",
+       "fr": "Air vicié",
+       "de": "Schlechte Luft",
+       "it": "Aria viziata",
+       "pt": "Ar ruim",
+       "ja": "空気が悪い",
+       "zh": "空气污浊",
+       "th": "อากาศเสีย"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "ppm",
+        "op": "gte",
+        "value": 38
+       }
+      ],
+      "effect": {
+       "color": "#d64545",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "fair",
+      "name": "Getting worse",
+      "names": {
+       "es": "Empeora",
+       "ca": "Empitjora",
+       "fr": "Se dégrade",
+       "de": "Wird schlechter",
+       "it": "Peggiora",
+       "pt": "Piora",
+       "ja": "悪化中",
+       "zh": "正在变差",
+       "th": "เริ่มแย่ลง"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "ppm",
+        "op": "gte",
+        "value": 22
+       }
+      ],
+      "effect": {
+       "color": "#e9a23b",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "good",
+      "name": "Good air",
+      "names": {
+       "es": "Aire bueno",
+       "ca": "Aire bo",
+       "fr": "Air sain",
+       "de": "Gute Luft",
+       "it": "Aria buona",
+       "pt": "Ar bom",
+       "ja": "空気は良好",
+       "zh": "空气良好",
+       "th": "อากาศดี"
+      },
+      "match": "all",
+      "filters": [],
+      "effect": {
+       "color": "#3fa866",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 0,
+    "label": {
+     "field": "label"
+    }
+   },
+   {
+    "id": "visibility-4",
+    "name": "Visibility 4",
+    "names": {
+     "es": "Visibilidad 4",
+     "ca": "Visibilitat 4",
+     "fr": "Visibilité 4",
+     "de": "Sichttrübung 4",
+     "it": "Visibilità 4",
+     "pt": "Visibilidade 4",
+     "ja": "視程 4",
+     "zh": "能见度 4",
+     "th": "ทัศนวิสัย 4"
+    },
+    "sourceId": "tunnel-day",
+    "deviceId": "visibility-4",
+    "targets": [
+     {
+      "globalId": "3tyswXmy9MNu0cA_4grEL6",
+      "label": "Visibility sensor 4"
+     }
+    ],
+    "rules": [
+     {
+      "id": "smoke",
+      "name": "Smoke",
+      "names": {
+       "es": "Humo",
+       "ca": "Fum",
+       "fr": "Fumée",
+       "de": "Rauch",
+       "it": "Fumo",
+       "pt": "Fumaça",
+       "ja": "煙",
+       "zh": "烟雾",
+       "th": "ควัน"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "pct",
+        "op": "lt",
+        "value": 90
+       }
+      ],
+      "effect": {
+       "color": "#d64545",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "clear",
+      "name": "Clear",
+      "names": {
+       "es": "Se ve bien",
+       "ca": "Es veu bé",
+       "fr": "Visibilité nette",
+       "de": "Klare Sicht",
+       "it": "Visibilità buona",
+       "pt": "Boa visibilidade",
+       "ja": "見通し良好",
+       "zh": "能见度好",
+       "th": "มองเห็นชัด"
+      },
+      "match": "all",
+      "filters": [],
+      "effect": {
+       "color": "#3fa866",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 0
+   },
+   {
+    "id": "air",
+    "name": "Air speed",
+    "names": {
+     "es": "Velocidad del aire",
+     "ca": "Velocitat de l’aire",
+     "fr": "Vitesse de l’air",
+     "de": "Luftgeschwindigkeit",
+     "it": "Velocità dell’aria",
+     "pt": "Velocidade do ar",
+     "ja": "風速",
+     "zh": "风速",
+     "th": "ความเร็วลม"
+    },
+    "sourceId": "tunnel-day",
+    "deviceId": "air-2",
+    "targets": [
+     {
+      "globalId": "3q5xh12CHQWgVUFVSOFN0z",
+      "label": "Air speed sensor 2"
+     }
+    ],
+    "rules": [
+     {
+      "id": "on",
+      "name": "Running",
+      "names": {
+       "es": "En marcha",
+       "ca": "En marxa",
+       "fr": "En marche",
+       "de": "In Betrieb",
+       "it": "In funzione",
+       "pt": "Em funcionamento",
+       "ja": "運転中",
+       "zh": "运行中",
+       "th": "กำลังทำงาน"
+      },
+      "match": "all",
+      "filters": [],
+      "effect": {
+       "color": "#2f9fd0",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 0,
+    "label": {
+     "field": "label"
+    }
+   },
+   {
+    "id": "smoke-way",
+    "name": "Smoke dampers and duct",
+    "names": {
+     "es": "Compuertas y conducto de humo",
+     "ca": "Comportes i conducte de fum",
+     "fr": "Volets et gaine de désenfumage",
+     "de": "Rauchklappen und Rauchkanal",
+     "it": "Serrande e condotta fumi",
+     "pt": "Comportas e duto de fumaça",
+     "ja": "排煙ダンパーとダクト",
+     "zh": "排烟阀与风道",
+     "th": "แดมเปอร์และท่อระบายควัน"
+    },
+    "sourceId": "tunnel-day",
+    "deviceId": "damper-1",
+    "targets": [
+     {
+      "globalId": "2jTr4Lk$LKYRWEOkMb5I$z",
+      "label": "Smoke damper 1"
+     },
+     {
+      "globalId": "03ufGIVhPMLfJMqog6Ziu1",
+      "label": "Smoke damper 2"
+     },
+     {
+      "globalId": "3Hn03ENCXSpRsJENaNsofA",
+      "label": "Smoke damper 3"
+     },
+     {
+      "globalId": "3DYqFZhmbV2fVmXnfPjWxc",
+      "label": "Smoke damper 4"
+     },
+     {
+      "globalId": "2LrdvFHZXUygRcj2DITWB6",
+      "label": "Smoke duct 1"
+     },
+     {
+      "globalId": "19a5eCKWTJ4wzFoD9jgai9",
+      "label": "Smoke duct 10"
+     },
+     {
+      "globalId": "2$AGex4pnJeeCNM1599upR",
+      "label": "Smoke duct 11"
+     },
+     {
+      "globalId": "3yaYL4N35VVgZsUbCj5f0L",
+      "label": "Smoke duct 2"
+     },
+     {
+      "globalId": "2d7bu60f1IA9dQ9pmUYR0R",
+      "label": "Smoke duct 3"
+     },
+     {
+      "globalId": "2ZcjizZWPIk8vGzcyGOlSw",
+      "label": "Smoke duct 4"
+     },
+     {
+      "globalId": "3ugCl2Ju9L0h3q7paWrtYF",
+      "label": "Smoke duct 5"
+     },
+     {
+      "globalId": "1MZqg9oy5LGw3n6Ydysz3d",
+      "label": "Smoke duct 6"
+     },
+     {
+      "globalId": "2ro3B9QbLKUPNA56JFmMbv",
+      "label": "Smoke duct 7"
+     },
+     {
+      "globalId": "3LUeIEj9XR_gmOZ0cTqjiD",
+      "label": "Smoke duct 8"
+     },
+     {
+      "globalId": "3B5$mIX35SwQn2L8ecDXa5",
+      "label": "Smoke duct 9"
+     }
+    ],
+    "rules": [
+     {
+      "id": "open",
+      "name": "Open",
+      "names": {
+       "es": "Abierto",
+       "ca": "Obert",
+       "fr": "Ouvert",
+       "de": "Offen",
+       "it": "Aperto",
+       "pt": "Aberto",
+       "ja": "開",
+       "zh": "开启",
+       "th": "เปิด"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "open",
+        "op": "isTrue"
+       }
+      ],
+      "effect": {
+       "color": "#e9a23b",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "shut",
+      "name": "Closed",
+      "names": {
+       "es": "Cerrado",
+       "ca": "Tancat",
+       "fr": "Fermé",
+       "de": "Geschlossen",
+       "it": "Chiuso",
+       "pt": "Fechado",
+       "ja": "閉",
+       "zh": "关闭",
+       "th": "ปิด"
+      },
+      "match": "all",
+      "filters": [],
+      "effect": {
+       "color": "#a9aeb1",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 0
+   },
+   {
+    "id": "lamps-mouth",
+    "name": "Lamps near the mouth",
+    "names": {
+     "es": "Lámparas junto a la boca",
+     "ca": "Llums prop de la boca",
+     "fr": "Luminaires près de l’entrée",
+     "de": "Leuchten am Portal",
+     "it": "Lampade presso l’imbocco",
+     "pt": "Luminárias junto à boca",
+     "ja": "坑口付近の照明",
+     "zh": "洞口附近灯具",
+     "th": "โคมไฟใกล้ปากอุโมงค์"
+    },
+    "sourceId": "tunnel-day",
+    "deviceId": "lamps-mouth",
+    "targets": [
+     {
+      "globalId": "2rddGE9j1JtvHQmJ0VwB3j",
+      "label": "Tunnel lamp 1"
+     },
+     {
+      "globalId": "2$Czid3WXR7R$7SiFnaBOk",
+      "label": "Tunnel lamp 10"
+     },
+     {
+      "globalId": "3jF3HQ$fLMtBV6GHAKwudD",
+      "label": "Tunnel lamp 11"
+     },
+     {
+      "globalId": "0iAzJDG7nPBfxZc7cdGYct",
+      "label": "Tunnel lamp 12"
+     },
+     {
+      "globalId": "30SgiydrfQzusZUojtKq5Z",
+      "label": "Tunnel lamp 13"
+     },
+     {
+      "globalId": "1JSRS6wyPMMhEhogv_LF3R",
+      "label": "Tunnel lamp 14"
+     },
+     {
+      "globalId": "0G$j3xPJjTrBqEl25Cv4_8",
+      "label": "Tunnel lamp 15"
+     },
+     {
+      "globalId": "2ADfV4sbLPVRVdIL2qYhYj",
+      "label": "Tunnel lamp 16"
+     },
+     {
+      "globalId": "0CLksXGVDNBBsP8aRrKCzV",
+      "label": "Tunnel lamp 17"
+     },
+     {
+      "globalId": "1pOiwS_ITMbfBPHk2SGL4E",
+      "label": "Tunnel lamp 18"
+     },
+     {
+      "globalId": "0zIA_KxR1QYfbnbuaPb$yK",
+      "label": "Tunnel lamp 19"
+     },
+     {
+      "globalId": "3mAKjyxtDPr8CXbmjbuSFu",
+      "label": "Tunnel lamp 2"
+     },
+     {
+      "globalId": "11BMuA4WfO29hoQNBeK433",
+      "label": "Tunnel lamp 20"
+     },
+     {
+      "globalId": "1bWimwNQnRYQ1kg3ouJk7G",
+      "label": "Tunnel lamp 21"
+     },
+     {
+      "globalId": "1P3ovzXLbSUehPYQdl$aFO",
+      "label": "Tunnel lamp 22"
+     },
+     {
+      "globalId": "08MocKkdXUlfilRI10Lk33",
+      "label": "Tunnel lamp 23"
+     },
+     {
+      "globalId": "3xwhKu4hfPwR78vn1Ao8br",
+      "label": "Tunnel lamp 24"
+     },
+     {
+      "globalId": "003MB1DffR8goGAUDPPsX3",
+      "label": "Tunnel lamp 25"
+     },
+     {
+      "globalId": "209kF35SbP_8pQHUhxWEDe",
+      "label": "Tunnel lamp 26"
+     },
+     {
+      "globalId": "2rDXwyAFfHig3rp3FkhGQu",
+      "label": "Tunnel lamp 27"
+     },
+     {
+      "globalId": "2iKAs2ci1S3fi16rAoQH6L",
+      "label": "Tunnel lamp 28"
+     },
+     {
+      "globalId": "3opEvlwWrH0RhfabVdypzH",
+      "label": "Tunnel lamp 29"
+     },
+     {
+      "globalId": "1DCDRaaSDJTB3OzP9WHPXC",
+      "label": "Tunnel lamp 3"
+     },
+     {
+      "globalId": "0wwhOl$njQp9_a03R0fmjp",
+      "label": "Tunnel lamp 30"
+     },
+     {
+      "globalId": "3t3Ubp6Y9SjvFrUCAhWST7",
+      "label": "Tunnel lamp 31"
+     },
+     {
+      "globalId": "0VqONc0VDJWuN7zSPCtd0B",
+      "label": "Tunnel lamp 32"
+     },
+     {
+      "globalId": "2n7S$39HbL1QnHIG9hKerQ",
+      "label": "Tunnel lamp 33"
+     },
+     {
+      "globalId": "12ERDqkXzO7x$XSmkJmzTx",
+      "label": "Tunnel lamp 34"
+     },
+     {
+      "globalId": "16iGsO1rzUEQdEiE8zWXhH",
+      "label": "Tunnel lamp 35"
+     },
+     {
+      "globalId": "2wiPBfOtrIv9uuqZu4Pyk3",
+      "label": "Tunnel lamp 36"
+     },
+     {
+      "globalId": "1yQMB9nHDOnfNdxEnmEtIj",
+      "label": "Tunnel lamp 37"
+     },
+     {
+      "globalId": "3UBWnjk1zIP81MC$0HVoL5",
+      "label": "Tunnel lamp 38"
+     },
+     {
+      "globalId": "2NwpY9X5XTQBkK79$iDbpP",
+      "label": "Tunnel lamp 39"
+     },
+     {
+      "globalId": "0Fvm8zuw1VnvyODt6Lu8Gc",
+      "label": "Tunnel lamp 4"
+     },
+     {
+      "globalId": "1EBaSj6rPO8PdkmmZAKnfS",
+      "label": "Tunnel lamp 40"
+     },
+     {
+      "globalId": "1c5VKvgb9HDB2mS$nQlDWF",
+      "label": "Tunnel lamp 41"
+     },
+     {
+      "globalId": "2sMDLYorLKI8o1SrTfPPX6",
+      "label": "Tunnel lamp 42"
+     },
+     {
+      "globalId": "1ejjLu90vSPPSVWL2x2HSL",
+      "label": "Tunnel lamp 43"
+     },
+     {
+      "globalId": "1N64cN_U9LIwGzv9APGB2M",
+      "label": "Tunnel lamp 44"
+     },
+     {
+      "globalId": "3cYa9bJjDMywJKyAIuO2wi",
+      "label": "Tunnel lamp 45"
+     },
+     {
+      "globalId": "1yXOixpBDR1hwv8oj861Rv",
+      "label": "Tunnel lamp 46"
+     },
+     {
+      "globalId": "3pkZJtYGTIs9LoIPlHu5Vx",
+      "label": "Tunnel lamp 47"
+     },
+     {
+      "globalId": "0qTxQvQGvUruiF1S4b_ECP",
+      "label": "Tunnel lamp 48"
+     },
+     {
+      "globalId": "2S4Ogsbc9O_uPGCc0GGwNt",
+      "label": "Tunnel lamp 49"
+     },
+     {
+      "globalId": "3Wp15dQkvGE9qCSt42qe2C",
+      "label": "Tunnel lamp 5"
+     },
+     {
+      "globalId": "0tFyTJgVrU2h4MqPczkiN4",
+      "label": "Tunnel lamp 50"
+     },
+     {
+      "globalId": "1E$POWRL9VUOUfSxD5nrQA",
+      "label": "Tunnel lamp 51"
+     },
+     {
+      "globalId": "0qWnxsGmPTBBAq10_vQgkf",
+      "label": "Tunnel lamp 52"
+     },
+     {
+      "globalId": "03vWjlVE9QL9eF5_O4SGwK",
+      "label": "Tunnel lamp 53"
+     },
+     {
+      "globalId": "1pJsopaarOKB31kIj2EyM7",
+      "label": "Tunnel lamp 54"
+     },
+     {
+      "globalId": "27VEX9p$bPwfZIug8xCJMD",
+      "label": "Tunnel lamp 55"
+     },
+     {
+      "globalId": "3PjlM5FMHRse6YTfXdDN3T",
+      "label": "Tunnel lamp 56"
+     },
+     {
+      "globalId": "29wUyJ339Uvex_Ol8RDo48",
+      "label": "Tunnel lamp 57"
+     },
+     {
+      "globalId": "0l$TR2bWPGqeYBb7YIoORJ",
+      "label": "Tunnel lamp 58"
+     },
+     {
+      "globalId": "0uKPkjE3XOrO12MxnniWYv",
+      "label": "Tunnel lamp 59"
+     },
+     {
+      "globalId": "2CHWRtHzjQQhFL8GNnImjq",
+      "label": "Tunnel lamp 6"
+     },
+     {
+      "globalId": "1Dt44CkvfPpuWpvjuBZGNY",
+      "label": "Tunnel lamp 60"
+     },
+     {
+      "globalId": "0UIH7xPjbItwuUIvcj_7w7",
+      "label": "Tunnel lamp 61"
+     },
+     {
+      "globalId": "0xR6YYBX1LmA3Sx6g7GQuf",
+      "label": "Tunnel lamp 62"
+     },
+     {
+      "globalId": "1EliVHOQjTcBn0yr__Gqwz",
+      "label": "Tunnel lamp 63"
+     },
+     {
+      "globalId": "05PTx7NHDKBQ9CUfVWvw7_",
+      "label": "Tunnel lamp 64"
+     },
+     {
+      "globalId": "29LeR8L_5NjR9YoaMbUF4z",
+      "label": "Tunnel lamp 65"
+     },
+     {
+      "globalId": "1tsG__IE9LT9VxJvSvgkoO",
+      "label": "Tunnel lamp 66"
+     },
+     {
+      "globalId": "3JdKOrJQ1I$eRKCmeQ2bfp",
+      "label": "Tunnel lamp 67"
+     },
+     {
+      "globalId": "0R8hyW_0LN_PkC$uBItK$S",
+      "label": "Tunnel lamp 68"
+     },
+     {
+      "globalId": "2wV2jdpRvSFwFjM9RU4y8d",
+      "label": "Tunnel lamp 69"
+     },
+     {
+      "globalId": "0JxNK5dY5LfQ8ttdZLim68",
+      "label": "Tunnel lamp 7"
+     },
+     {
+      "globalId": "2zeFZh2nfIWAKZbSwjkPpN",
+      "label": "Tunnel lamp 70"
+     },
+     {
+      "globalId": "3hsAJHErrGYg95t6QrDMy8",
+      "label": "Tunnel lamp 71"
+     },
+     {
+      "globalId": "30OpOnW5jTLv9qXNi6xGj7",
+      "label": "Tunnel lamp 72"
+     },
+     {
+      "globalId": "3WiNG3ulfVtwJHW5sj0dVU",
+      "label": "Tunnel lamp 73"
+     },
+     {
+      "globalId": "2GNHV8IG1MauR1WIgQh_2y",
+      "label": "Tunnel lamp 74"
+     },
+     {
+      "globalId": "3htL3Fq49Vue7RM_bii57r",
+      "label": "Tunnel lamp 8"
+     },
+     {
+      "globalId": "1ZMvSdFHvS_gQB7PMMglvB",
+      "label": "Tunnel lamp 9"
+     }
+    ],
+    "rules": [
+     {
+      "id": "full",
+      "name": "Full light",
+      "names": {
+       "es": "Luz completa",
+       "ca": "Llum completa",
+       "fr": "Plein éclairage",
+       "de": "Volles Licht",
+       "it": "Luce piena",
+       "pt": "Luz total",
+       "ja": "全灯",
+       "zh": "全亮",
+       "th": "สว่างเต็มที่"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "pct",
+        "op": "gte",
+        "value": 80
+       }
+      ],
+      "effect": {
+       "color": "#fff4cf",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "part",
+      "name": "Reduced light",
+      "names": {
+       "es": "Luz reducida",
+       "ca": "Llum reduïda",
+       "fr": "Éclairage réduit",
+       "de": "Reduziertes Licht",
+       "it": "Luce ridotta",
+       "pt": "Luz reduzida",
+       "ja": "減光",
+       "zh": "减光",
+       "th": "ลดแสง"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "pct",
+        "op": "gte",
+        "value": 45
+       }
+      ],
+      "effect": {
+       "color": "#d9c98f",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "low",
+      "name": "Night light",
+      "names": {
+       "es": "Luz de noche",
+       "ca": "Llum de nit",
+       "fr": "Éclairage de nuit",
+       "de": "Nachtlicht",
+       "it": "Luce notturna",
+       "pt": "Luz noturna",
+       "ja": "夜間照明",
+       "zh": "夜间照明",
+       "th": "แสงกลางคืน"
+      },
+      "match": "all",
+      "filters": [],
+      "effect": {
+       "color": "#8d7f57",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 0
+   },
+   {
+    "id": "lamps-inside",
+    "name": "Lamps further in",
+    "names": {
+     "es": "Lámparas del interior",
+     "ca": "Llums de l’interior",
+     "fr": "Luminaires intérieurs",
+     "de": "Leuchten im Inneren",
+     "it": "Lampade interne",
+     "pt": "Luminárias do interior",
+     "ja": "坑内の照明",
+     "zh": "洞内灯具",
+     "th": "โคมไฟด้านใน"
+    },
+    "sourceId": "tunnel-day",
+    "deviceId": "lamps-inside",
+    "targets": [
+     {
+      "globalId": "2lxEK45I5O5gRsWrGzt8dy",
+      "label": "Tunnel lamp 100"
+     },
+     {
+      "globalId": "1iI7yAU91U$xJdovvYkYy1",
+      "label": "Tunnel lamp 101"
+     },
+     {
+      "globalId": "2Fx1HLIxnKy9LHif7U2pEc",
+      "label": "Tunnel lamp 102"
+     },
+     {
+      "globalId": "3A_3o7b1LTx9g32I2YS0jA",
+      "label": "Tunnel lamp 103"
+     },
+     {
+      "globalId": "0ORub9GgrJAxCuNADGsN1Z",
+      "label": "Tunnel lamp 104"
+     },
+     {
+      "globalId": "3Tm4NOmzvP6u4CEQdMFZRB",
+      "label": "Tunnel lamp 105"
+     },
+     {
+      "globalId": "2bcNSanmXKL9IU7XsZ24cB",
+      "label": "Tunnel lamp 106"
+     },
+     {
+      "globalId": "3KrK9HlNXLSeofHppRyU1P",
+      "label": "Tunnel lamp 107"
+     },
+     {
+      "globalId": "3ycm50UNXMzf20WBeNTG1b",
+      "label": "Tunnel lamp 108"
+     },
+     {
+      "globalId": "0usvOw_PPMXhdT9J7TKw8Z",
+      "label": "Tunnel lamp 109"
+     },
+     {
+      "globalId": "1KbVKo2KLVNw47EnCJBV8O",
+      "label": "Tunnel lamp 110"
+     },
+     {
+      "globalId": "3Ya5r29Z1U0vUCem9$kL9D",
+      "label": "Tunnel lamp 111"
+     },
+     {
+      "globalId": "156Gf5EpDNqAHXGrwg259e",
+      "label": "Tunnel lamp 112"
+     },
+     {
+      "globalId": "0Wko7ocNHJm9OJV9j_Ztvq",
+      "label": "Tunnel lamp 113"
+     },
+     {
+      "globalId": "147KcRXhDGlx5hSEKVT9fT",
+      "label": "Tunnel lamp 114"
+     },
+     {
+      "globalId": "3bUibMfh9NfO1XbFnt8BsO",
+      "label": "Tunnel lamp 115"
+     },
+     {
+      "globalId": "36oXDEdDjLrRWfSEM5eIyV",
+      "label": "Tunnel lamp 116"
+     },
+     {
+      "globalId": "1g9TrfSa9QLxyYazB$FoVf",
+      "label": "Tunnel lamp 117"
+     },
+     {
+      "globalId": "3xtfeNfTrLRu9jWKBfrvsb",
+      "label": "Tunnel lamp 118"
+     },
+     {
+      "globalId": "2dXO65hhbTI9FpkUXbT5le",
+      "label": "Tunnel lamp 119"
+     },
+     {
+      "globalId": "1uPZAChU5KjuwXxwmZGGkZ",
+      "label": "Tunnel lamp 120"
+     },
+     {
+      "globalId": "0ryg684BXHZB8v$U$_$UWI",
+      "label": "Tunnel lamp 121"
+     },
+     {
+      "globalId": "0DXxRNPa1VjvfJaajtBqwO",
+      "label": "Tunnel lamp 122"
+     },
+     {
+      "globalId": "3ddazRvH1Ts9OHs7PJpnu0",
+      "label": "Tunnel lamp 123"
+     },
+     {
+      "globalId": "1lVA$xJ45U9hpVf$lszEwL",
+      "label": "Tunnel lamp 124"
+     },
+     {
+      "globalId": "1OgynO$w5IRxL_XfG96yiS",
+      "label": "Tunnel lamp 125"
+     },
+     {
+      "globalId": "2wcSMEgGzSPw90ExgK7VID",
+      "label": "Tunnel lamp 126"
+     },
+     {
+      "globalId": "1Zkw6$KR9N7gGez7Ec8ETO",
+      "label": "Tunnel lamp 127"
+     },
+     {
+      "globalId": "2XqAXsiIfMtOI$dZRE7QjF",
+      "label": "Tunnel lamp 128"
+     },
+     {
+      "globalId": "3AHZDT$t1TquMf2Z3xvitb",
+      "label": "Tunnel lamp 129"
+     },
+     {
+      "globalId": "3yjLkeqDPIMAXvliWSimrB",
+      "label": "Tunnel lamp 130"
+     },
+     {
+      "globalId": "1VQqPuiGjKfAh3sPj5QIxe",
+      "label": "Tunnel lamp 131"
+     },
+     {
+      "globalId": "2G8UNJpIrIhQdK6JScouLV",
+      "label": "Tunnel lamp 132"
+     },
+     {
+      "globalId": "3czEstor9SUuwrsQTk6aSS",
+      "label": "Tunnel lamp 133"
+     },
+     {
+      "globalId": "1lXOf8dNnHzeQnnXQvRTbf",
+      "label": "Tunnel lamp 134"
+     },
+     {
+      "globalId": "02XVtv8fHIshCCU_R_zQ4K",
+      "label": "Tunnel lamp 135"
+     },
+     {
+      "globalId": "1gmbuiN$vJm8ECWGmlxIVA",
+      "label": "Tunnel lamp 136"
+     },
+     {
+      "globalId": "3LUGhnqT9QreXEotfERQuc",
+      "label": "Tunnel lamp 75"
+     },
+     {
+      "globalId": "0BMiyySXvHrREbgnVHenxC",
+      "label": "Tunnel lamp 76"
+     },
+     {
+      "globalId": "3WmY6a8s9P4g6qb5w34zLf",
+      "label": "Tunnel lamp 77"
+     },
+     {
+      "globalId": "227WiL_9jMGwbxRfNM$Rfl",
+      "label": "Tunnel lamp 78"
+     },
+     {
+      "globalId": "23yZjYz$fMIe_0o_Lzxem6",
+      "label": "Tunnel lamp 79"
+     },
+     {
+      "globalId": "3YG4YoqoDPmAUAnudLYDf6",
+      "label": "Tunnel lamp 80"
+     },
+     {
+      "globalId": "0uvBmu2V9NcR$RwQ5jzbG3",
+      "label": "Tunnel lamp 81"
+     },
+     {
+      "globalId": "0ddDIIp2bTH9ExBC3x$37v",
+      "label": "Tunnel lamp 82"
+     },
+     {
+      "globalId": "2BO40YQXLOYe79qZH36hee",
+      "label": "Tunnel lamp 83"
+     },
+     {
+      "globalId": "28H4aDSF5MRvejuvIdeocK",
+      "label": "Tunnel lamp 84"
+     },
+     {
+      "globalId": "2_sQeiCmzHlw2gE32aBonh",
+      "label": "Tunnel lamp 85"
+     },
+     {
+      "globalId": "1_Aq8LLNDVAADlwQ819Hot",
+      "label": "Tunnel lamp 86"
+     },
+     {
+      "globalId": "0nXc$kzjzQYe4JXLHEdoMw",
+      "label": "Tunnel lamp 87"
+     },
+     {
+      "globalId": "0Q5DD1oITMZuYu4pyssdBJ",
+      "label": "Tunnel lamp 88"
+     },
+     {
+      "globalId": "0tdjjZB3LHg8WNMXHeE6BV",
+      "label": "Tunnel lamp 89"
+     },
+     {
+      "globalId": "2zlFyrdl9RuQAfF7uHG1yV",
+      "label": "Tunnel lamp 90"
+     },
+     {
+      "globalId": "0CCCQT_7bSyQhlvk_TK24F",
+      "label": "Tunnel lamp 91"
+     },
+     {
+      "globalId": "1Xsx15niLHUuhy2RSEk2bY",
+      "label": "Tunnel lamp 92"
+     },
+     {
+      "globalId": "0XZgN0ffXKUxIBr1tRJZZO",
+      "label": "Tunnel lamp 93"
+     },
+     {
+      "globalId": "1pZXA0WSXGXO8MK_pcARfz",
+      "label": "Tunnel lamp 94"
+     },
+     {
+      "globalId": "2$vtyCJhPRPxLYYuMbuBGd",
+      "label": "Tunnel lamp 95"
+     },
+     {
+      "globalId": "3wGXjuATbVB9pmUEUEPRWv",
+      "label": "Tunnel lamp 96"
+     },
+     {
+      "globalId": "1glrWo5i9K4vbotT9VJUvt",
+      "label": "Tunnel lamp 97"
+     },
+     {
+      "globalId": "3acPRLfA1QDOlfQsKAthT7",
+      "label": "Tunnel lamp 98"
+     },
+     {
+      "globalId": "1LPBBsxl5LIetx7rM6FJz4",
+      "label": "Tunnel lamp 99"
+     }
+    ],
+    "rules": [
+     {
+      "id": "full",
+      "name": "Full light",
+      "names": {
+       "es": "Luz completa",
+       "ca": "Llum completa",
+       "fr": "Plein éclairage",
+       "de": "Volles Licht",
+       "it": "Luce piena",
+       "pt": "Luz total",
+       "ja": "全灯",
+       "zh": "全亮",
+       "th": "สว่างเต็มที่"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "pct",
+        "op": "gte",
+        "value": 80
+       }
+      ],
+      "effect": {
+       "color": "#fff4cf",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "part",
+      "name": "Reduced light",
+      "names": {
+       "es": "Luz reducida",
+       "ca": "Llum reduïda",
+       "fr": "Éclairage réduit",
+       "de": "Reduziertes Licht",
+       "it": "Luce ridotta",
+       "pt": "Luz reduzida",
+       "ja": "減光",
+       "zh": "减光",
+       "th": "ลดแสง"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "pct",
+        "op": "gte",
+        "value": 45
+       }
+      ],
+      "effect": {
+       "color": "#d9c98f",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "low",
+      "name": "Night light",
+      "names": {
+       "es": "Luz de noche",
+       "ca": "Llum de nit",
+       "fr": "Éclairage de nuit",
+       "de": "Nachtlicht",
+       "it": "Luce notturna",
+       "pt": "Luz noturna",
+       "ja": "夜間照明",
+       "zh": "夜间照明",
+       "th": "แสงกลางคืน"
+      },
+      "match": "all",
+      "filters": [],
+      "effect": {
+       "color": "#8d7f57",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 0
+   },
+   {
+    "id": "transformer",
+    "name": "Transformer",
+    "names": {
+     "es": "Transformador",
+     "ca": "Transformador",
+     "fr": "Transformateur",
+     "de": "Transformator",
+     "it": "Trasformatore",
+     "pt": "Transformador",
+     "ja": "変圧器",
+     "zh": "变压器",
+     "th": "หม้อแปลง"
+    },
+    "sourceId": "tunnel-day",
+    "deviceId": "transformer",
+    "targets": [
+     {
+      "globalId": "0iU_gceBjN9w8fQMulWIzj",
+      "label": "Transformer, 20 kV / 400 V"
+     }
+    ],
+    "rules": [
+     {
+      "id": "heavy",
+      "name": "Fans running",
+      "names": {
+       "es": "Con ventiladores",
+       "ca": "Amb ventiladors",
+       "fr": "Ventilateurs en marche",
+       "de": "Mit Ventilatoren",
+       "it": "Con ventilatori",
+       "pt": "Com ventiladores",
+       "ja": "換気運転中",
+       "zh": "风机运行",
+       "th": "พัดลมทำงาน"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "load_pct",
+        "op": "gte",
+        "value": 25
+       }
+      ],
+      "effect": {
+       "color": "#e9a23b",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "light",
+      "name": "Light load",
+      "names": {
+       "es": "Poca carga",
+       "ca": "Poca càrrega",
+       "fr": "Faible charge",
+       "de": "Geringe Last",
+       "it": "Carico basso",
+       "pt": "Carga baixa",
+       "ja": "軽負荷",
+       "zh": "低负荷",
+       "th": "โหลดน้อย"
+      },
+      "match": "all",
+      "filters": [],
+      "effect": {
+       "color": "#3fa866",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 0,
+    "label": {
+     "field": "label"
+    }
+   },
+   {
+    "id": "lanes",
+    "name": "Lane signals",
+    "names": {
+     "es": "Señales de carril",
+     "ca": "Senyals de carril",
+     "fr": "Signaux de voie",
+     "de": "Fahrstreifensignale",
+     "it": "Segnali di corsia",
+     "pt": "Sinais de faixa",
+     "ja": "車線信号",
+     "zh": "车道信号",
+     "th": "สัญญาณช่องจราจร"
+    },
+    "sourceId": "tunnel-day",
+    "deviceId": "lanes",
+    "targets": [
+     {
+      "globalId": "1i_2RyK7bQSRNPOxDjGJoi",
+      "label": "Lane signal back, lane 1, 135 m"
+     },
+     {
+      "globalId": "3Fn12KTUTJ4g5cL4g$BsfZ",
+      "label": "Lane signal back, lane 1, 208 m"
+     },
+     {
+      "globalId": "2Ps77lDbTL0esLzDYXwVBf",
+      "label": "Lane signal back, lane 1, 281 m"
+     },
+     {
+      "globalId": "3uGz76nAHOW9sew3CGrbp8",
+      "label": "Lane signal back, lane 1, 62 m"
+     },
+     {
+      "globalId": "0po4s6NjDUa99JCSv8rifb",
+      "label": "Lane signal back, lane 2, 135 m"
+     },
+     {
+      "globalId": "2VnncrnBrG98Kz4APPXNFo",
+      "label": "Lane signal back, lane 2, 208 m"
+     },
+     {
+      "globalId": "2PwbJHAsnJ2O59SgQLm$PN",
+      "label": "Lane signal back, lane 2, 281 m"
+     },
+     {
+      "globalId": "03hrq78APJg8bGQJb$kkp_",
+      "label": "Lane signal back, lane 2, 62 m"
+     },
+     {
+      "globalId": "1o8ePM93rGIeKTA3htJNJi",
+      "label": "Lane signal over the mouth, left lane"
+     },
+     {
+      "globalId": "0sIw6HelTPtAdHgYZkT$qp",
+      "label": "Lane signal over the mouth, right lane"
+     },
+     {
+      "globalId": "2s$u8mNYnTzAdpDN1q341z",
+      "label": "Lane signal, lane 1, 135 m"
+     },
+     {
+      "globalId": "3nPCuJwzbKQBwaC4dorBvU",
+      "label": "Lane signal, lane 1, 208 m"
+     },
+     {
+      "globalId": "1oDucyY65MbBQDClfhuWli",
+      "label": "Lane signal, lane 1, 281 m"
+     },
+     {
+      "globalId": "3D7NpTDg1UkuACSmGBWgFr",
+      "label": "Lane signal, lane 1, 62 m"
+     },
+     {
+      "globalId": "1nI2fL_DzIruNC$n5ZOU_B",
+      "label": "Lane signal, lane 2, 135 m"
+     },
+     {
+      "globalId": "1TualDJXjQ6OJjE1gQI$mH",
+      "label": "Lane signal, lane 2, 208 m"
+     },
+     {
+      "globalId": "0XgZHk43XT$PclOxlwdJVz",
+      "label": "Lane signal, lane 2, 281 m"
+     },
+     {
+      "globalId": "0AtS7osDLNCgwAKzKU2QgB",
+      "label": "Lane signal, lane 2, 62 m"
+     }
+    ],
+    "rules": [
+     {
+      "id": "shut",
+      "name": "Closed",
+      "names": {
+       "es": "Cerrado",
+       "ca": "Tancat",
+       "fr": "Fermé",
+       "de": "Geschlossen",
+       "it": "Chiuso",
+       "pt": "Fechado",
+       "ja": "閉",
+       "zh": "关闭",
+       "th": "ปิด"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "state",
+        "op": "eq",
+        "value": "closed"
+       }
+      ],
+      "effect": {
+       "color": "#d64545",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "slow",
+      "name": "Slow traffic",
+      "names": {
+       "es": "Tráfico lento",
+       "ca": "Trànsit lent",
+       "fr": "Circulation lente",
+       "de": "Zähfließend",
+       "it": "Traffico lento",
+       "pt": "Trânsito lento",
+       "ja": "渋滞",
+       "zh": "车流缓慢",
+       "th": "รถติด"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "state",
+        "op": "eq",
+        "value": "slow"
+       }
+      ],
+      "effect": {
+       "color": "#e9a23b",
+       "opacity": 1,
+       "hide": false
+      }
+     },
+     {
+      "id": "open",
+      "name": "Open",
+      "names": {
+       "es": "Abierto",
+       "ca": "Obert",
+       "fr": "Ouvert",
+       "de": "Offen",
+       "it": "Aperto",
+       "pt": "Aberto",
+       "ja": "開",
+       "zh": "开启",
+       "th": "เปิด"
+      },
+      "match": "all",
+      "filters": [],
+      "effect": {
+       "color": "#3fa866",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 0
+   },
+   {
+    "id": "way-out",
+    "name": "Signs of the emergency points",
+    "names": {
+     "es": "Rótulos de los puestos de emergencia",
+     "ca": "Rètols dels punts d’emergència",
+     "fr": "Panneaux des postes de secours",
+     "de": "Schilder der Notrufnischen",
+     "it": "Cartelli dei punti di emergenza",
+     "pt": "Placas dos pontos de emergência",
+     "ja": "非常設備の表示灯",
+     "zh": "应急点标志",
+     "th": "ป้ายจุดฉุกเฉิน"
+    },
+    "sourceId": "tunnel-day",
+    "deviceId": "way-out",
+    "targets": [
+     {
+      "globalId": "0ErEmBE_DH$8cCcB0e1k5c",
+      "label": "Emergency point 1: lit sign"
+     },
+     {
+      "globalId": "3_mNl$dC1R3xWrzU5NjMV7",
+      "label": "Emergency point 2: lit sign"
+     },
+     {
+      "globalId": "0nrnF51ynIBObQeyUxHk6M",
+      "label": "Emergency point 3: lit sign"
+     },
+     {
+      "globalId": "0PfVW0VZjLGekaOuyY3L7T",
+      "label": "Emergency point 4: lit sign"
+     },
+     {
+      "globalId": "2vYoeTHMjV5gHrZ9eoKqWq",
+      "label": "Emergency point 5: lit sign"
+     },
+     {
+      "globalId": "3wOCYi4o1PphMcA8OfyE74",
+      "label": "Emergency point 6: lit sign"
+     },
+     {
+      "globalId": "13bfbhGvLOfwKgDgiOy1_Z",
+      "label": "Emergency point 7: lit sign"
+     }
+    ],
+    "rules": [
+     {
+      "id": "follow",
+      "name": "This way out",
+      "names": {
+       "es": "Salida por aquí",
+       "ca": "Sortida per aquí",
+       "fr": "Sortie par ici",
+       "de": "Hier hinaus",
+       "it": "Uscita di qua",
+       "pt": "Saída por aqui",
+       "ja": "避難方向",
+       "zh": "由此疏散",
+       "th": "ทางออกทางนี้"
+      },
+      "match": "all",
+      "filters": [
+       {
+        "field": "state",
+        "op": "eq",
+        "value": "follow"
+       }
+      ],
+      "effect": {
+       "color": "#35e07a",
+       "opacity": 1,
+       "hide": false
+      }
+     }
+    ],
+    "staleColor": null,
+    "staleAfterS": 0
+   }
+  ]
+ },
+ "view": {
+  "map": "terrain,buildings",
+  "finish": "file",
+  "solar": "2026-03-20T17:00",
+  "camera": {
+   "position": [
+    116.7,
+    5.2,
+    -14.6
+   ],
+   "target": [
+    150,
+    7.4,
+    -22.4
+   ]
+  }
+ },
+ "story": {
+  "steps": [
+   {
+    "title": {
+     "en": "A machine inside a mountain",
+     "es": "Una máquina dentro de una montaña",
+     "ca": "Una màquina dins d’una muntanya",
+     "fr": "Une machine dans la montagne",
+     "de": "Eine Maschine im Berg",
+     "it": "Una macchina dentro la montagna",
+     "pt": "Uma máquina dentro da montanha",
+     "ja": "山の中の機械",
+     "zh": "山中的机器",
+     "th": "เครื่องจักรในภูเขา"
+    },
+    "text": {
+     "en": "Six IFC files, one simulated day in four minutes. Traffic fouls the air, sensors notice, fans start, lamps follow the daylight. Tunnel and values are invented.",
+     "es": "Seis archivos IFC y un día simulado en cuatro minutos. El tráfico ensucia el aire, los sensores lo notan, arrancan los ventiladores y las lámparas siguen la luz del día. El túnel y los valores son inventados.",
+     "ca": "Sis fitxers IFC i un dia simulat en quatre minuts. El trànsit embruta l’aire, els sensors ho noten, arrenquen els ventiladors i els llums segueixen la llum del dia. El túnel i els valors són inventats.",
+     "fr": "Six fichiers IFC et une journée simulée en quatre minutes. Le trafic vicie l’air, les capteurs le signalent, les ventilateurs démarrent et l’éclairage suit le jour. Le tunnel et les valeurs sont inventés.",
+     "de": "Sechs IFC-Dateien und ein simulierter Tag in vier Minuten. Der Verkehr verschlechtert die Luft, Sensoren melden es, Ventilatoren laufen an, die Leuchten folgen dem Tageslicht. Tunnel und Werte sind erfunden.",
+     "it": "Sei file IFC e una giornata simulata in quattro minuti. Il traffico vizia l’aria, i sensori lo rilevano, partono i ventilatori e le lampade seguono la luce del giorno. Tunnel e valori sono inventati.",
+     "pt": "Seis arquivos IFC e um dia simulado em quatro minutos. O tráfego piora o ar, os sensores percebem, os ventiladores ligam e as luminárias seguem a luz do dia. O túnel e os valores são inventados.",
+     "ja": "六つのIFCファイルと、4分で進む模擬の一日。車で空気が悪くなり、センサーが検知し、ファンが動き、照明は外の明るさに従います。トンネルも数値も架空です。",
+     "zh": "六个 IFC 文件，四分钟演完模拟的一天。车流使空气变差，传感器发现，风机启动，灯光随日光变化。隧道和数值均为虚构。",
+     "th": "ไฟล์ IFC หกไฟล์กับหนึ่งวันจำลองในสี่นาที รถทำให้อากาศแย่ เซนเซอร์ตรวจพบ พัดลมทำงาน และไฟปรับตามแสงวัน อุโมงค์และค่าทั้งหมดสมมติขึ้น"
+    },
+    "camera": {
+     "position": [
+      116.7,
+      5.2,
+      -14.6
+     ],
+     "target": [
+      150,
+      7.4,
+      -22.4
+     ]
+    }
+   },
+   {
+    "title": {
+     "en": "What the air says",
+     "es": "Lo que dice el aire",
+     "ca": "El que diu l’aire",
+     "fr": "Ce que dit l’air",
+     "de": "Was die Luft sagt",
+     "it": "Che cosa dice l’aria",
+     "pt": "O que o ar diz",
+     "ja": "空気の状態",
+     "zh": "空气的状态",
+     "th": "อากาศบอกอะไร"
+    },
+    "text": {
+     "en": "Each sensor is an IfcSensor with its own reading. The further in, the worse the air: watch it at eight in the morning.",
+     "es": "Cada sensor es un IfcSensor con su propia lectura. Cuanto más adentro, peor aire: míralo a las ocho de la mañana.",
+     "ca": "Cada sensor és un IfcSensor amb la seva lectura. Com més endins, pitjor aire: mira-ho a les vuit del matí.",
+     "fr": "Chaque capteur est un IfcSensor avec sa mesure. Plus on avance, plus l’air est vicié : regardez à huit heures du matin.",
+     "de": "Jeder Sensor ist ein IfcSensor mit eigenem Messwert. Je tiefer, desto schlechter die Luft: um acht Uhr morgens hinsehen.",
+     "it": "Ogni sensore è un IfcSensor con la sua lettura. Più si va dentro, peggiore è l’aria: guardala alle otto del mattino.",
+     "pt": "Cada sensor é um IfcSensor com a sua leitura. Quanto mais para dentro, pior o ar: veja às oito da manhã.",
+     "ja": "各センサーはIfcSensorで、それぞれ値を持ちます。奥ほど空気は悪くなります。朝8時に注目してください。",
+     "zh": "每个传感器都是带读数的 IfcSensor。越往里空气越差：请看早上八点。",
+     "th": "เซนเซอร์แต่ละตัวคือ IfcSensor ที่มีค่าของตัวเอง ยิ่งลึกอากาศยิ่งแย่ ลองดูตอนแปดโมงเช้า"
+    },
+    "camera": {
+     "position": [
+      128,
+      5.4,
+      -17.4
+     ],
+     "target": [
+      140,
+      8.2,
+      -20.3
+     ]
+    },
+    "binding": "co-4"
+   },
+   {
+    "title": {
+     "en": "The fans answer",
+     "es": "Responden los ventiladores",
+     "ca": "Responen els ventiladors",
+     "fr": "Les ventilateurs répondent",
+     "de": "Die Ventilatoren antworten",
+     "it": "I ventilatori rispondono",
+     "pt": "Os ventiladores respondem",
+     "ja": "ファンが応える",
+     "zh": "风机响应",
+     "th": "พัดลมตอบสนอง"
+    },
+    "text": {
+     "en": "Four start first, then six, then ten. They turn blue while they run, and the air speed rises with them.",
+     "es": "Primero arrancan cuatro, luego seis y luego diez. En marcha se ven azules, y con ellos sube la velocidad del aire.",
+     "ca": "Primer n’arrenquen quatre, després sis i després deu. En marxa es veuen blaus, i amb ells puja la velocitat de l’aire.",
+     "fr": "Quatre démarrent d’abord, puis six, puis dix. Ils passent au bleu en marche et la vitesse de l’air augmente.",
+     "de": "Zuerst laufen vier an, dann sechs, dann zehn. Im Betrieb sind sie blau, und die Luftgeschwindigkeit steigt mit.",
+     "it": "Prima ne partono quattro, poi sei, poi dieci. In funzione diventano blu e con loro cresce la velocità dell’aria.",
+     "pt": "Primeiro ligam quatro, depois seis, depois dez. Ficam azuis em funcionamento e a velocidade do ar sobe com eles.",
+     "ja": "まず4台、次に6台、そして10台。運転中は青くなり、風速も上がります。",
+     "zh": "先启动四台，再六台，再十台。运行时变为蓝色，风速随之上升。",
+     "th": "เริ่มสี่ตัว แล้วหก แล้วสิบ ขณะทำงานเป็นสีน้ำเงิน และความเร็วลมเพิ่มตาม"
+    },
+    "camera": {
+     "position": [
+      116.7,
+      5.2,
+      -14.6
+     ],
+     "target": [
+      124.4,
+      8.8,
+      -16.7
+     ]
+    },
+    "binding": "fans-1"
+   },
+   {
+    "title": {
+     "en": "Who pays for the air",
+     "es": "De dónde sale la energía",
+     "ca": "D’on surt l’energia",
+     "fr": "D’où vient l’énergie",
+     "de": "Woher die Energie kommt",
+     "it": "Da dove viene l’energia",
+     "pt": "De onde vem a energia",
+     "ja": "電気はどこから",
+     "zh": "电从哪里来",
+     "th": "พลังงานมาจากไหน"
+    },
+    "text": {
+     "en": "Lamps and fans hang from one transformer. Its load is a sum: so many lamps, so many fans, so many watts.",
+     "es": "Lámparas y ventiladores cuelgan de un transformador. Su carga es una suma: tantas lámparas, tantos ventiladores, tantos vatios.",
+     "ca": "Llums i ventiladors pengen d’un transformador. La seva càrrega és una suma: tants llums, tants ventiladors, tants watts.",
+     "fr": "Éclairage et ventilateurs dépendent d’un transformateur. Sa charge est une somme : tant de lampes, tant de ventilateurs, tant de watts.",
+     "de": "Leuchten und Ventilatoren hängen an einem Transformator. Seine Last ist eine Summe: so viele Leuchten, so viele Ventilatoren, so viele Watt.",
+     "it": "Lampade e ventilatori dipendono da un trasformatore. Il suo carico è una somma: tante lampade, tanti ventilatori, tanti watt.",
+     "pt": "Luminárias e ventiladores dependem de um transformador. A carga é uma soma: tantas lâmpadas, tantos ventiladores, tantos watts.",
+     "ja": "照明とファンは一台の変圧器につながります。負荷は台数とワット数の合計です。",
+     "zh": "灯具和风机都接在一台变压器上。负荷就是灯数、风机数和瓦数之和。",
+     "th": "ไฟและพัดลมต่อกับหม้อแปลงตัวเดียว โหลดคือผลรวมของจำนวนไฟ พัดลม และวัตต์"
+    },
+    "camera": {
+     "position": [
+      152.9,
+      5.3,
+      -25.7
+     ],
+     "target": [
+      161.0,
+      5.4,
+      -19.7
+     ]
+    },
+    "binding": "transformer"
+   },
+   {
+    "title": {
+     "en": "Half past two: smoke",
+     "es": "Las dos y media: humo",
+     "ca": "Dos quarts de tres: fum",
+     "fr": "14 h 30 : de la fumée",
+     "de": "14:30 Uhr: Rauch",
+     "it": "Le due e mezza: fumo",
+     "pt": "Duas e meia: fumaça",
+     "ja": "14時30分、煙",
+     "zh": "两点半：冒烟",
+     "th": "บ่ายสองครึ่ง: ควัน"
+    },
+    "text": {
+     "en": "A van stops at the lay-by. Dampers open, all fans run, the lanes close and the signs of the emergency points light up. A sketch of the idea, not a fire study.",
+     "es": "Una furgoneta se para en el apartadero. Se abren las compuertas, corren todos los ventiladores, se cierran los carriles y se encienden los rótulos de emergencia. Es un esquema de la idea, no un estudio de incendios.",
+     "ca": "Una furgoneta s’atura a l’apartador. S’obren les comportes, corren tots els ventiladors, es tanquen els carrils i s’encenen els rètols d’emergència. És un esquema de la idea, no un estudi d’incendis.",
+     "fr": "Une camionnette s’arrête au refuge. Les volets s’ouvrent, tous les ventilateurs tournent, les voies ferment et les panneaux de secours s’allument. Un schéma de l’idée, pas une étude incendie.",
+     "de": "Ein Transporter hält in der Nothaltebucht. Klappen öffnen, alle Ventilatoren laufen, die Fahrstreifen werden gesperrt, die Notrufschilder leuchten. Eine Skizze der Idee, kein Brandgutachten.",
+     "it": "Un furgone si ferma nella piazzola. Si aprono le serrande, girano tutti i ventilatori, le corsie chiudono e si accendono i cartelli di emergenza. È uno schema dell’idea, non uno studio antincendio.",
+     "pt": "Uma van para no recuo. As comportas abrem, todos os ventiladores ligam, as faixas fecham e as placas de emergência acendem. É um esquema da ideia, não um estudo de incêndio.",
+     "ja": "非常駐車帯に車が停止。ダンパーが開き、全ファンが動き、車線は閉鎖、非常設備の表示が光ります。考え方の図解であり、火災の検討ではありません。",
+     "zh": "一辆面包车停在紧急停车带。排烟阀开启，全部风机运行，车道关闭，应急标志亮起。这是示意，不是消防研究。",
+     "th": "รถตู้หยุดที่ช่องจอดฉุกเฉิน แดมเปอร์เปิด พัดลมทุกตัวทำงาน ช่องจราจรปิด และป้ายฉุกเฉินสว่าง เป็นภาพแนวคิด ไม่ใช่การศึกษาด้านอัคคีภัย"
+    },
+    "camera": {
+     "position": [
+      186,
+      5.2,
+      -36.5
+     ],
+     "target": [
+      212,
+      7.6,
+      -48
+     ]
+    },
+    "binding": "smoke-way"
+   }
+  ]
+ }
+}

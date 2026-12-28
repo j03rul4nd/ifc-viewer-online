@@ -170,7 +170,22 @@
     "authorization": "授权",
     "authorizationPlaceholder": "部分交付规范会要求填写",
     "blankKeeps": "留空某一项即可保留文件原有的内容。",
-    "schemaNote": "IFC 模式版本永远不会被更改。以 IFC2x3 打开的文件仍导出为 IFC2x3。"
+    "schemaNote": "IFC 模式版本永远不会被更改。以 IFC2x3 打开的文件仍导出为 IFC2x3。",
+    "earth": {
+      "hint": "所有可见模型，保持真实位置和颜色。",
+      "needsMap": "请先打开地图。文件需要从地图得知模型的位置。",
+      "pro": "Earth Pro (KMZ)",
+      "web": "Earth 网页版 (GLB)",
+      "height": "高度",
+      "onGround": "在地面上",
+      "overSea": "海拔高度",
+      "placeIt": "网页版 Google Earth 需要您自己放置模型。北方已经朝上。请使用此位置：",
+      "copy": "复制",
+      "copied": "位置已复制",
+      "noPlace": "地图无法确定此模型的位置。请检查它在地图上的位置。",
+      "dropped": "为了让 Google Earth 能够打开，省略了 {{count}} 个小部件。",
+      "dropped_other": "为了让 Google Earth 能够打开，省略了 {{count}} 个小部件。"
+    }
   },
   "exportSettings": "导出设置…",
   "menu": {

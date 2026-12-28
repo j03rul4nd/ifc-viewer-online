@@ -138,13 +138,12 @@
   --viewport-chrome-clearance: calc(var(--viewport-chrome-h) + 20px);
 }
 
-:root:has([data-map-status]) { --top-clock: 66px; }
+:root:has([data-map-status]) { --top-clock: calc(var(--top-status) + var(--map-status-h, 48px) + 6px); }
 @media (max-width: 767px) {
   /* Below the phone's top bar, or below the seal of the guest's view: "simulated" must be read. */
   :root { --top-status: calc(var(--mobile-top-ui) + 4px); --top-clock: calc(var(--mobile-top-ui) + 4px); }
   :root[data-capture-pill] { --top-status: 90px; --top-clock: 90px; }
-  :root:has([data-map-status]) { --top-clock: calc(var(--mobile-top-ui) + 56px); }
-  :root[data-capture-pill]:has([data-map-status]) { --top-clock: 142px; }
+  :root:has([data-map-status]), :root[data-capture-pill]:has([data-map-status]) { --top-clock: calc(var(--top-status) + var(--map-status-h, 48px) + 6px); }
 }
 :root[data-map-credit] { --corner-credit: 18px; }
 /* A guest's view has its capture pill there (ClientPresentationLayout): the rest stands

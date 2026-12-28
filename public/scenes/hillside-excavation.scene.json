@@ -1,0 +1,529 @@
+{
+  "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+  "format": "ifc-viewer-scene",
+  "v": 1,
+  "meta": {
+    "title": "What is dug out for a house on a slope (demo)",
+    "description": "The hillside before the house, as two layers of ground in IFC 4.3, and in red each cut taken from it. Every cut holds only soil that was there, with its volume in the ground and in the lorry.",
+    "license": "CC BY 4.0 (this scene document and its models). Relief: © Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0. Roads, buildings and names: © OpenStreetMap contributors (ODbL).",
+    "tags": [
+      "house",
+      "slope",
+      "cut and fill",
+      "earthworks",
+      "retaining wall",
+      "barcelona",
+      "IFC 4.3",
+      "demo"
+    ],
+    "place": {
+      "name": "Vallvidrera, Barcelona",
+      "lat": 41.4124,
+      "lon": 2.1066
+    },
+    "createdAt": "2026-12-27T00:00:00Z",
+    "notes": [
+      "The house, its walls, its garden and its excavation are invented. No house stands there and none is planned.",
+      "The shape of the ground is the relief of the map. Its two layers are assumed: no borehole was drilled.",
+      "Walls and temporary slopes have usual sizes and are not calculated. This is not advice about a real hillside.",
+      "Loose volumes use the factor 1.25 for common earth from US Army FM 5-434 (2000), table 1-1."
+    ]
+  },
+  "models": [
+    {
+      "url": "/models/hillside-house/hillside-excavation.ifc",
+      "name": "hillside-excavation.ifc"
+    }
+  ],
+  "twin": {
+    "sources": [
+      {
+        "id": "states",
+        "name": "Fixed rules of this scene, not a live reading",
+        "url": "sim:home",
+        "intervalS": 3600,
+        "enabled": true,
+        "mapping": {
+          "listPath": "devices",
+          "idField": "id",
+          "timeField": ""
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "id": "hill-under",
+        "name": "Not in this step",
+        "sourceId": "states",
+        "deviceId": "meter",
+        "targets": [
+          { "globalId": "2mS$pHnxLMRRlUsNxUH0gS", "label": "Excavation for the uphill wall" },
+          { "globalId": "0TBTeVwErVYRFtRYrOLKPX", "label": "Step for the upper floor" },
+          { "globalId": "0q_4qZRrbTwwV3V5CE$Blp", "label": "Step for the middle floor" },
+          { "globalId": "3nrRiI8uTJzh6OwMmVmdgX", "label": "Step for the living floor" },
+          { "globalId": "0nd6RLVhPQ0wmBDTXg29vR", "label": "Cut for the arrival court and its way in" },
+          { "globalId": "2pD_k1hyTSZvEHcWe$8i4T", "label": "Cut for the steps beside the house" },
+          { "globalId": "1RDVFsMfrQVvGCUVlmGTqm", "label": "Trenches for the ends of the uphill wall" },
+          { "globalId": "3kBKVAIwzP_uYDuSdzZh_r", "label": "Trenches for the garden walls" },
+          { "globalId": "3pF$97BRjJgANxyRtS1sao", "label": "Cut for the pool" }
+        ],
+        "staleColor": null,
+        "staleAfterS": 0,
+        "rules": [
+          {
+            "id": "hill-under-r",
+            "name": "Not in this step",
+            "match": "all",
+            "filters": [],
+            "effect": {
+              "color": null,
+              "opacity": 1.0,
+              "hide": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "hill-top",
+        "name": "Topsoil, 139 m³",
+        "names": {
+          "es": "Tierra vegetal, 139 m³",
+          "ca": "Terra vegetal, 139 m³",
+          "fr": "Terre végétale, 139 m³",
+          "de": "Oberboden, 139 m³",
+          "it": "Terreno vegetale, 139 m³",
+          "pt": "Terra vegetal, 139 m³",
+          "ja": "表土、139 m³",
+          "zh": "表土，139 m³",
+          "th": "หน้าดิน 139 ลบ.ม."
+        },
+        "sourceId": "states",
+        "deviceId": "meter",
+        "targets": [
+          { "globalId": "0X9JP8txzGYAfvg$XG5Zcd", "label": "Topsoil stripped" }
+        ],
+        "staleColor": null,
+        "staleAfterS": 0,
+        "rules": [
+          {
+            "id": "hill-top-r",
+            "name": "Topsoil, 139 m³",
+            "names": {
+              "es": "Tierra vegetal, 139 m³",
+              "ca": "Terra vegetal, 139 m³",
+              "fr": "Terre végétale, 139 m³",
+              "de": "Oberboden, 139 m³",
+              "it": "Terreno vegetale, 139 m³",
+              "pt": "Terra vegetal, 139 m³",
+              "ja": "表土、139 m³",
+              "zh": "表土，139 m³",
+              "th": "หน้าดิน 139 ลบ.ม."
+            },
+            "match": "all",
+            "filters": [],
+            "effect": {
+              "color": "#7f9150",
+              "opacity": 1.0,
+              "hide": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "top-away",
+        "name": "Not in this step",
+        "sourceId": "states",
+        "deviceId": "meter",
+        "targets": [
+          { "globalId": "0X9JP8txzGYAfvg$XG5Zcd", "label": "Topsoil stripped" }
+        ],
+        "staleColor": null,
+        "staleAfterS": 0,
+        "rules": [
+          {
+            "id": "top-away-r",
+            "name": "Not in this step",
+            "match": "all",
+            "filters": [],
+            "effect": {
+              "color": null,
+              "opacity": 1.0,
+              "hide": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "cut-wall",
+        "name": "Behind the uphill wall, 297 m³",
+        "names": {
+          "es": "Detrás del muro de arriba, 297 m³",
+          "ca": "Darrere del mur de dalt, 297 m³",
+          "fr": "Derrière le mur amont, 297 m³",
+          "de": "Hinter der bergseitigen Wand, 297 m³",
+          "it": "Dietro il muro a monte, 297 m³",
+          "pt": "Atrás do muro de cima, 297 m³",
+          "ja": "山側の壁の裏、297 m³",
+          "zh": "上坡挡墙后方，297 m³",
+          "th": "หลังกำแพงด้านบน 297 ลบ.ม."
+        },
+        "sourceId": "states",
+        "deviceId": "meter",
+        "targets": [
+          { "globalId": "2mS$pHnxLMRRlUsNxUH0gS", "label": "Excavation for the uphill wall" }
+        ],
+        "staleColor": null,
+        "staleAfterS": 0,
+        "rules": [
+          {
+            "id": "cut-wall-r",
+            "name": "Behind the uphill wall, 297 m³",
+            "names": {
+              "es": "Detrás del muro de arriba, 297 m³",
+              "ca": "Darrere del mur de dalt, 297 m³",
+              "fr": "Derrière le mur amont, 297 m³",
+              "de": "Hinter der bergseitigen Wand, 297 m³",
+              "it": "Dietro il muro a monte, 297 m³",
+              "pt": "Atrás do muro de cima, 297 m³",
+              "ja": "山側の壁の裏、297 m³",
+              "zh": "上坡挡墙后方，297 m³",
+              "th": "หลังกำแพงด้านบน 297 ลบ.ม."
+            },
+            "match": "all",
+            "filters": [],
+            "effect": {
+              "color": "#d1352b",
+              "opacity": 1.0,
+              "hide": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "cut-steps",
+        "name": "Three steps for the floors, 115 m³",
+        "names": {
+          "es": "Tres escalones para las plantas, 115 m³",
+          "ca": "Tres graons per a les plantes, 115 m³",
+          "fr": "Trois gradins pour les niveaux, 115 m³",
+          "de": "Drei Stufen für die Geschosse, 115 m³",
+          "it": "Tre gradoni per i piani, 115 m³",
+          "pt": "Três degraus para os andares, 115 m³",
+          "ja": "各階のための三つの段、115 m³",
+          "zh": "三层楼的三级台阶，115 m³",
+          "th": "สามขั้นสำหรับแต่ละชั้น 115 ลบ.ม."
+        },
+        "sourceId": "states",
+        "deviceId": "meter",
+        "targets": [
+          { "globalId": "0TBTeVwErVYRFtRYrOLKPX", "label": "Step for the upper floor" },
+          { "globalId": "0q_4qZRrbTwwV3V5CE$Blp", "label": "Step for the middle floor" },
+          { "globalId": "3nrRiI8uTJzh6OwMmVmdgX", "label": "Step for the living floor" }
+        ],
+        "staleColor": null,
+        "staleAfterS": 0,
+        "rules": [
+          {
+            "id": "cut-steps-r",
+            "name": "Three steps for the floors, 115 m³",
+            "names": {
+              "es": "Tres escalones para las plantas, 115 m³",
+              "ca": "Tres graons per a les plantes, 115 m³",
+              "fr": "Trois gradins pour les niveaux, 115 m³",
+              "de": "Drei Stufen für die Geschosse, 115 m³",
+              "it": "Tre gradoni per i piani, 115 m³",
+              "pt": "Três degraus para os andares, 115 m³",
+              "ja": "各階のための三つの段、115 m³",
+              "zh": "三层楼的三级台阶，115 m³",
+              "th": "สามขั้นสำหรับแต่ละชั้น 115 ลบ.ม."
+            },
+            "match": "all",
+            "filters": [],
+            "effect": {
+              "color": "#ee7f2d",
+              "opacity": 1.0,
+              "hide": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "cut-court",
+        "name": "Arrival court and side steps, 50 m³",
+        "names": {
+          "es": "Patio de llegada y escalera lateral, 50 m³",
+          "ca": "Pati d’arribada i escala lateral, 50 m³",
+          "fr": "Cour d’arrivée et marches latérales, 50 m³",
+          "de": "Ankunftshof und seitliche Treppe, 50 m³",
+          "it": "Corte d’arrivo e gradini laterali, 50 m³",
+          "pt": "Pátio de chegada e escada lateral, 50 m³",
+          "ja": "到着の前庭と脇の階段、50 m³",
+          "zh": "入口庭院和侧面台阶，50 m³",
+          "th": "ลานทางเข้าและบันไดข้าง 50 ลบ.ม."
+        },
+        "sourceId": "states",
+        "deviceId": "meter",
+        "targets": [
+          { "globalId": "0nd6RLVhPQ0wmBDTXg29vR", "label": "Cut for the arrival court and its way in" },
+          { "globalId": "2pD_k1hyTSZvEHcWe$8i4T", "label": "Cut for the steps beside the house" }
+        ],
+        "staleColor": null,
+        "staleAfterS": 0,
+        "rules": [
+          {
+            "id": "cut-court-r",
+            "name": "Arrival court and side steps, 50 m³",
+            "names": {
+              "es": "Patio de llegada y escalera lateral, 50 m³",
+              "ca": "Pati d’arribada i escala lateral, 50 m³",
+              "fr": "Cour d’arrivée et marches latérales, 50 m³",
+              "de": "Ankunftshof und seitliche Treppe, 50 m³",
+              "it": "Corte d’arrivo e gradini laterali, 50 m³",
+              "pt": "Pátio de chegada e escada lateral, 50 m³",
+              "ja": "到着の前庭と脇の階段、50 m³",
+              "zh": "入口庭院和侧面台阶，50 m³",
+              "th": "ลานทางเข้าและบันไดข้าง 50 ลบ.ม."
+            },
+            "match": "all",
+            "filters": [],
+            "effect": {
+              "color": "#f2c230",
+              "opacity": 1.0,
+              "hide": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "cut-trench",
+        "name": "Trenches and pool, 13 m³",
+        "names": {
+          "es": "Zanjas y piscina, 13 m³",
+          "ca": "Rases i piscina, 13 m³",
+          "fr": "Tranchées et piscine, 13 m³",
+          "de": "Gräben und Becken, 13 m³",
+          "it": "Trincee e piscina, 13 m³",
+          "pt": "Valas e piscina, 13 m³",
+          "ja": "溝とプール、13 m³",
+          "zh": "沟槽和泳池，13 m³",
+          "th": "ร่องและสระ 13 ลบ.ม."
+        },
+        "sourceId": "states",
+        "deviceId": "meter",
+        "targets": [
+          { "globalId": "1RDVFsMfrQVvGCUVlmGTqm", "label": "Trenches for the ends of the uphill wall" },
+          { "globalId": "3kBKVAIwzP_uYDuSdzZh_r", "label": "Trenches for the garden walls" },
+          { "globalId": "3pF$97BRjJgANxyRtS1sao", "label": "Cut for the pool" }
+        ],
+        "staleColor": null,
+        "staleAfterS": 0,
+        "rules": [
+          {
+            "id": "cut-trench-r",
+            "name": "Trenches and pool, 13 m³",
+            "names": {
+              "es": "Zanjas y piscina, 13 m³",
+              "ca": "Rases i piscina, 13 m³",
+              "fr": "Tranchées et piscine, 13 m³",
+              "de": "Gräben und Becken, 13 m³",
+              "it": "Trincee e piscina, 13 m³",
+              "pt": "Valas e piscina, 13 m³",
+              "ja": "溝とプール、13 m³",
+              "zh": "沟槽和泳池，13 m³",
+              "th": "ร่องและสระ 13 ลบ.ม."
+            },
+            "match": "all",
+            "filters": [],
+            "effect": {
+              "color": "#a03a8c",
+              "opacity": 1.0,
+              "hide": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "cuts-away",
+        "name": "Not in this step",
+        "sourceId": "states",
+        "deviceId": "meter",
+        "targets": [
+          { "globalId": "2mS$pHnxLMRRlUsNxUH0gS", "label": "Excavation for the uphill wall" },
+          { "globalId": "0TBTeVwErVYRFtRYrOLKPX", "label": "Step for the upper floor" },
+          { "globalId": "0q_4qZRrbTwwV3V5CE$Blp", "label": "Step for the middle floor" },
+          { "globalId": "3nrRiI8uTJzh6OwMmVmdgX", "label": "Step for the living floor" },
+          { "globalId": "0nd6RLVhPQ0wmBDTXg29vR", "label": "Cut for the arrival court and its way in" },
+          { "globalId": "2pD_k1hyTSZvEHcWe$8i4T", "label": "Cut for the steps beside the house" },
+          { "globalId": "1RDVFsMfrQVvGCUVlmGTqm", "label": "Trenches for the ends of the uphill wall" },
+          { "globalId": "3kBKVAIwzP_uYDuSdzZh_r", "label": "Trenches for the garden walls" },
+          { "globalId": "3pF$97BRjJgANxyRtS1sao", "label": "Cut for the pool" }
+        ],
+        "staleColor": null,
+        "staleAfterS": 0,
+        "rules": [
+          {
+            "id": "cuts-away-r",
+            "name": "Not in this step",
+            "match": "all",
+            "filters": [],
+            "effect": {
+              "color": null,
+              "opacity": 1.0,
+              "hide": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "view": {
+    "map": "terrain,buildings",
+    "finish": "file",
+    "solar": "2026-04-20T16:30",
+    "camera": {
+      "position": [
+        -16,
+        23,
+        31
+      ],
+      "target": [
+        2,
+        -10,
+        7
+      ]
+    }
+  },
+  "story": {
+    "steps": [
+      {
+        "title": {
+          "en": "The hillside",
+          "es": "La ladera",
+          "ca": "El vessant",
+          "fr": "Le versant",
+          "de": "Der Hang",
+          "it": "Il pendio",
+          "pt": "A encosta",
+          "ja": "もとの斜面",
+          "zh": "原来的山坡",
+          "th": "ไหล่เขา"
+        },
+        "text": {
+          "en": "The plot as it is, on the relief of the map. The green layer is topsoil. It comes off first and is kept apart, because the garden needs it back. Press Next to dig.",
+          "es": "La parcela como está, sobre el relieve del mapa. La capa verde es tierra vegetal. Se quita primero y se guarda aparte, porque el jardín la necesitará. Pulsa Siguiente para excavar.",
+          "ca": "La parcel·la com és, sobre el relleu del mapa. La capa verda és terra vegetal. Es treu primer i es guarda a part, perquè el jardí la necessitarà. Prem Següent per excavar.",
+          "fr": "Le terrain tel qu’il est, sur le relief de la carte. La couche verte est la terre végétale. On l’enlève d’abord et on la garde à part, car le jardin en aura besoin. Appuyez sur Suivant pour creuser.",
+          "de": "Das Grundstück, wie es ist, auf dem Relief der Karte. Die grüne Schicht ist Oberboden. Er wird zuerst abgetragen und getrennt gelagert, denn der Garten braucht ihn wieder. Mit „Weiter“ wird gegraben.",
+          "it": "Il lotto com’è, sul rilievo della mappa. Lo strato verde è terreno vegetale. Si toglie per primo e si tiene da parte, perché servirà al giardino. Premi Avanti per scavare.",
+          "pt": "O terreno como está, sobre o relevo do mapa. A camada verde é terra vegetal. Ela sai primeiro e fica guardada à parte, porque o jardim vai precisar dela. Toque em Próximo para escavar.",
+          "ja": "地図の地形にのった現状の敷地です。緑の層は表土です。庭に戻すため、最初にはぎ取って別に保管します。「次へ」で掘削が始まります。",
+          "zh": "地图地形上的现状地块。绿色层是表土。表土最先剥离并单独存放，因为以后花园要用。点“下一步”开始开挖。",
+          "th": "ที่ดินตามสภาพเดิมบนภูมิประเทศของแผนที่ ชั้นสีเขียวคือหน้าดิน ซึ่งลอกออกก่อนและเก็บแยกไว้ เพราะสวนต้องใช้อีก กดถัดไปเพื่อเริ่มขุด"
+        },
+        "camera": {
+          "position": [
+            -16,
+            23,
+            31
+          ],
+          "target": [
+            2,
+            -10,
+            7
+          ]
+        },
+        "show": [
+          "hill-under",
+          "hill-top"
+        ]
+      },
+      {
+        "title": {
+          "en": "Nine cuts",
+          "es": "Nueve cortes",
+          "ca": "Nou talls",
+          "fr": "Neuf déblais",
+          "de": "Neun Aushübe",
+          "it": "Nove scavi",
+          "pt": "Nove cortes",
+          "ja": "九つの掘削",
+          "zh": "九处开挖",
+          "th": "ขุดเก้าจุด"
+        },
+        "text": {
+          "en": "Under the topsoil, each piece of ground to dig is an object with its volume. Red is behind the uphill wall, 297 m³: almost half of everything. Orange is for the three floors, yellow for the court, purple for trenches and pool.",
+          "es": "Bajo la tierra vegetal, cada trozo de suelo que se excava es un objeto con su volumen. El rojo está detrás del muro de arriba, 297 m³: casi la mitad de todo. El naranja es de las tres plantas, el amarillo del patio y el morado de zanjas y piscina.",
+          "ca": "Sota la terra vegetal, cada tros de terreny que s’excava és un objecte amb el seu volum. El vermell és darrere del mur de dalt, 297 m³: gairebé la meitat de tot. El taronja és de les tres plantes, el groc del pati i el lila de rases i piscina.",
+          "fr": "Sous la terre végétale, chaque volume à creuser est un objet avec sa quantité. Le rouge est derrière le mur amont, 297 m³ : presque la moitié du total. L’orange est pour les trois niveaux, le jaune pour la cour, le violet pour les tranchées et la piscine.",
+          "de": "Unter dem Oberboden ist jeder Aushub ein Objekt mit seinem Volumen. Rot liegt hinter der bergseitigen Wand, 297 m³: fast die Hälfte von allem. Orange ist für die drei Geschosse, Gelb für den Hof, Violett für Gräben und Becken.",
+          "it": "Sotto il terreno vegetale, ogni pezzo da scavare è un oggetto con il suo volume. Il rosso è dietro il muro a monte, 297 m³: quasi la metà di tutto. L’arancione è dei tre piani, il giallo della corte, il viola di trincee e piscina.",
+          "pt": "Sob a terra vegetal, cada pedaço a escavar é um objeto com seu volume. O vermelho fica atrás do muro de cima, 297 m³: quase metade de tudo. O laranja é dos três andares, o amarelo do pátio e o roxo das valas e da piscina.",
+          "ja": "表土の下では、掘る部分がそれぞれ体積を持つオブジェクトです。赤は山側の壁の裏で 297 m³、全体のほぼ半分です。オレンジは三つの階、黄色は前庭、紫は溝とプールです。",
+          "zh": "表土之下，每一处要挖的土都是带体积的对象。红色在上坡挡墙后方，297 m³，几乎占总量一半。橙色对应三层楼，黄色是庭院，紫色是沟槽和泳池。",
+          "th": "ใต้หน้าดิน ดินแต่ละส่วนที่ต้องขุดเป็นวัตถุที่มีปริมาตรของตัวเอง สีแดงอยู่หลังกำแพงด้านบน 297 ลบ.ม. เกือบครึ่งของทั้งหมด สีส้มสำหรับสามชั้น สีเหลืองคือลาน สีม่วงคือร่องและสระ"
+        },
+        "camera": {
+          "position": [
+            -16,
+            23,
+            31
+          ],
+          "target": [
+            2,
+            -10,
+            7
+          ]
+        },
+        "show": [
+          "top-away",
+          "cut-wall",
+          "cut-steps",
+          "cut-court",
+          "cut-trench"
+        ]
+      },
+      {
+        "title": {
+          "en": "What is left",
+          "es": "Lo que queda",
+          "ca": "El que queda",
+          "fr": "Ce qui reste",
+          "de": "Was übrig bleibt",
+          "it": "Quello che resta",
+          "pt": "O que fica",
+          "ja": "掘ったあと",
+          "zh": "挖完之后",
+          "th": "สิ่งที่เหลือ"
+        },
+        "text": {
+          "en": "614 m³ later, the hillside has the shape of the house: three steps, and a hole at the back that is wider than its wall, so that people can work there. The slopes are usual ones and nobody calculated them.",
+          "es": "614 m³ después, la ladera tiene la forma de la casa: tres escalones y un hueco detrás más ancho que su muro, para poder trabajar allí. Los taludes son los habituales y nadie los ha calculado.",
+          "ca": "614 m³ després, el vessant té la forma de la casa: tres graons i un forat al darrere més ample que el seu mur, per poder-hi treballar. Els talussos són els habituals i ningú no els ha calculat.",
+          "fr": "614 m³ plus tard, le versant a la forme de la maison : trois gradins et, à l’arrière, une fouille plus large que son mur, pour pouvoir y travailler. Les talus sont courants et personne ne les a calculés.",
+          "de": "614 m³ später hat der Hang die Form des Hauses: drei Stufen und hinten eine Grube, breiter als ihre Wand, damit man dort arbeiten kann. Die Böschungen sind üblich, aber nicht berechnet.",
+          "it": "614 m³ dopo, il pendio ha la forma della casa: tre gradoni e dietro uno scavo più largo del suo muro, per poterci lavorare. Le scarpate sono quelle usuali e nessuno le ha calcolate.",
+          "pt": "614 m³ depois, a encosta tem a forma da casa: três degraus e, atrás, uma cava mais larga que o muro, para se poder trabalhar ali. Os taludes são os usuais e ninguém os calculou.",
+          "ja": "614 m³ を掘ると、斜面は家の形になります。三つの段と、作業のため壁より広く掘った奥の穴です。法面は一般的な勾配で、計算はしていません。",
+          "zh": "挖去 614 m³ 后，山坡呈现出房子的形状：三级台阶，以及后方一个比挡墙更宽的坑，便于施工。边坡取常用坡度，未经计算。",
+          "th": "ขุดไป 614 ลบ.ม. ไหล่เขาก็มีรูปร่างของบ้าน คือสามขั้น และหลุมด้านหลังที่กว้างกว่ากำแพงเพื่อให้คนทำงานได้ ความลาดเป็นค่าทั่วไป ไม่มีใครคำนวณ"
+        },
+        "camera": {
+          "position": [
+            -16,
+            23,
+            31
+          ],
+          "target": [
+            2,
+            -10,
+            7
+          ]
+        },
+        "show": [
+          "top-away",
+          "cuts-away"
+        ]
+      }
+    ]
+  }
+}

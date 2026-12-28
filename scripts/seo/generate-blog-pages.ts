@@ -427,6 +427,7 @@ function postImages(post: BlogPost): SearchImage[] {
         width: block.width,
         height: block.height,
       })
+      if (block.before) add({ url: mediaUrl(block.before.src), caption: block.before.alt, credit: block.credit, license: block.license, width: block.width, height: block.height })
     } else if (block.type === 'tool-demo' || block.type === 'spatial-demo' || block.type === 'sketch-demo') {
       // A live demo shows its poster until the reader starts it — for a
       // crawler, the poster is the picture of the demo. The twin posts'
@@ -576,7 +577,8 @@ function renderFallbackBlock(block: ContentBlock, prefix: string): string {
     case 'image': {
       const width = block.width ? ` width="${block.width}"` : ''
       const height = block.height ? ` height="${block.height}"` : ''
-      return `<figure><img src="${esc(mediaUrl(localizedSrc(block.src, block.localized, langOf(prefix))))}" alt="${esc(block.alt)}"${width}${height} loading="lazy" decoding="async" />${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure>`
+      const before = block.before ? `<figure><img src="${esc(mediaUrl(block.before.src))}" alt="${esc(block.before.alt)}"${width}${height} loading="lazy" decoding="async" /><figcaption>${esc(block.before.labels[0])}</figcaption></figure>` : ''
+      return `${before}<figure><img src="${esc(mediaUrl(localizedSrc(block.src, block.localized, langOf(prefix))))}" alt="${esc(block.alt)}"${width}${height} loading="lazy" decoding="async" />${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure>`
     }
     case 'spatial-demo':
       return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(shotSrc(block.poster, langOf(prefix))))}" alt="${esc(block.posterAlt)}" width="800" height="450" loading="lazy" decoding="async" /><figcaption>${esc(block.readyLabel ?? block.title)}</figcaption></figure></section>`

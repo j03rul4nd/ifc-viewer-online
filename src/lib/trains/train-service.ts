@@ -171,6 +171,8 @@ export interface TrainRecord {
   number: string
   /** When the feed made it, ms. */
   at: number
+  /** Seconds late, when it says. */
+  delayS?: number | null
 }
 
 /**

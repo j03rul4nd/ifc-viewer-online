@@ -11,6 +11,7 @@
 // Everything runs in the visitor's browser; nothing is uploaded.
 
 import type * as THREE_NS from 'three'
+import { partColours } from './part-colours'
 
 type Three = typeof THREE_NS
 
@@ -30,6 +31,8 @@ export interface ArOptions {
   maxTriangles?: number
   /** Multiplier to metres, when the scene is not already in metres. Default 1. */
   unitScale?: number
+  /** Leave the model where its vertices are, instead of standing it on the origin. */
+  keepPlace?: boolean
   /** Keep IfcSite geometry (terrain). Default false: the building stands on the real floor. */
   includeSite?: boolean
 }
@@ -144,6 +147,7 @@ export interface FragmentsLike {
     positions?: Float32Array | Float64Array
     normals?: Int16Array | Float32Array
     indices?: Uint8Array | Uint16Array | Uint32Array
+    sampleId?: number
   }>>>
   getItemsOfCategories?(categories: RegExp[]): Promise<Record<string, number[]>>
   getItemsByVisibility?(visible: boolean): Promise<number[]>
@@ -171,8 +175,18 @@ export async function partsFromFragments(THREE: Three, model: FragmentsLike, pla
   }
   if (!ids.length) throw new Error('The model has nothing visible to place in AR')
 
+  const colourOf = await partColours(model), made = new Map<string, THREE_NS.MeshStandardMaterial>()
+  /** Its own material, one for each colour; null when the model only knows the colours of the item. */
+  const ownOf = (part: { sampleId?: number }): THREE_NS.MeshStandardMaterial | null => {
+    const c = colourOf?.(part)
+    if (!c) return null
+    const key = `${c.r},${c.g},${c.b},${c.a}`
+    let m = made.get(key)
+    if (!m) made.set(key, m = arMaterial(THREE, new THREE.Color().setRGB(c.r / 255, c.g / 255, c.b / 255, THREE.SRGBColorSpace), c.a / 255, c.a < 255))
+    return m
+  }
   let groups: Array<{ material: THREE_NS.MeshStandardMaterial; ids: number[] }> = []
-  if (model.getItemsMaterialDefinition) {
+  if (!colourOf && model.getItemsMaterialDefinition) {
     try {
       const defs = await model.getItemsMaterialDefinition(ids)
       const wanted = new Set(ids)
@@ -201,7 +215,8 @@ export async function partsFromFragments(THREE: Three, model: FragmentsLike, pla
         const m = new THREE.Matrix4()
         if (part.transform) m.copy(part.transform)
         if (placement) m.premultiply(placement)
-        out.push({ geometry: normalise(THREE, src, m), material: g.material, materialKey: key })
+        const own = ownOf(part)
+        out.push({ geometry: normalise(THREE, src, m), material: own ?? g.material, materialKey: own ? materialKeyOf(own) : key })
         src.dispose()
       }
     }
@@ -252,10 +267,10 @@ export async function buildArGroup(THREE: Three, parts: ArPart[], opts: ArOption
   const scale = opts.unitScale && opts.unitScale > 0 ? opts.unitScale : 1
   const box = new THREE.Box3()
   for (const c of group.children) { const g = (c as THREE_NS.Mesh).geometry; g.computeBoundingBox(); box.union(g.boundingBox!) }
-  const cx = (box.min.x + box.max.x) / 2
-  const cz = (box.min.z + box.max.z) / 2
+  const cx = opts.keepPlace ? 0 : (box.min.x + box.max.x) / 2
+  const cz = opts.keepPlace ? 0 : (box.min.z + box.max.z) / 2
   // Baked into the vertices: some AR viewers ignore node transforms on load.
-  const m = new THREE.Matrix4().makeScale(scale, scale, scale).multiply(new THREE.Matrix4().makeTranslation(-cx, -box.min.y, -cz))
+  const m = new THREE.Matrix4().makeScale(scale, scale, scale).multiply(new THREE.Matrix4().makeTranslation(-cx, opts.keepPlace ? 0 : -box.min.y, -cz))
   for (const c of group.children) { const g = (c as THREE_NS.Mesh).geometry; g.applyMatrix4(m); g.computeBoundingBox(); g.computeBoundingSphere() }
   ok = true
   return { group, stats: { meshes: group.children.length, triangles, droppedParts: parts.length - kept.size } }

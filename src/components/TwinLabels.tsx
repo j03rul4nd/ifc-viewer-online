@@ -6,7 +6,7 @@
 // selects and frames the elements.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useTwinDeviceStore, selectShownReadings } from '../stores/twinDeviceStore'
+import { useTwinDeviceStore, selectBindings, selectShownReadings } from '../stores/twinDeviceStore'
 import { useValidationStore } from '../stores/validationStore'
 import { bindingState, deviceKey, metricOf, resolveLocs, type Binding, type Reading } from '../lib/twin/devices'
 import { twinElements } from '../lib/twin/element-index'
@@ -30,7 +30,7 @@ function labelLook(b: Binding, reading: Reading | undefined, now: number): { tex
 
 export function TwinLabels({ viewerApiRef }: { viewerApiRef: React.MutableRefObject<ViewerAPI | null> }) {
   const active = useTwinDeviceStore((s) => s.active)
-  const bindings = useTwinDeviceStore((s) => s.bindings)
+  const bindings = useTwinDeviceStore(selectBindings)
   const readings = useTwinDeviceStore(selectShownReadings)
   const timeAt = useTwinDeviceStore((s) => s.timeAt)
   const trees = useValidationStore((s) => s.spatialTrees)

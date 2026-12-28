@@ -426,6 +426,9 @@
     "off": "Aus",
     "live": "Toei (live)",
     "simulated": "Simuliert",
+    "recorded": "Aufgezeichneter Morgen",
+    "sourceRecorded": "Toei-Züge (aufgezeichneter Morgen)",
+    "playRecorded": "Aufgezeichneten Morgen abspielen",
     "sourceLive": "Toei-Züge (ODPT, live)",
     "sourceSimulated": "Züge (simuliert)",
     "chipSimulated": "Simulierte Züge",
@@ -1277,5 +1280,13 @@
     "neutral": "neutral",
     "cool": "kühl",
     "reset": "Zurücksetzen"
+  },
+  "tunnelDay": {
+    "chip": "Simulierter Tag im Tunnel",
+    "night": "Nacht",
+    "normal": "Normaler Verkehr",
+    "jam": "Stau",
+    "smoke": "Rauch: Tunnel gesperrt",
+    "fans": "{{n}} von {{all}} Ventilatoren laufen"
   }
 }

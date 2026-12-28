@@ -170,7 +170,22 @@
     "authorization": "Autorització",
     "authorizationPlaceholder": "L'exigeixen alguns plecs de lliurament",
     "blankKeeps": "Deixa un camp en blanc per conservar el que el fitxer ja portava.",
-    "schemaNote": "L'esquema IFC no es canvia mai. Un fitxer obert com a IFC2x3 s'exporta com a IFC2x3."
+    "schemaNote": "L'esquema IFC no es canvia mai. Un fitxer obert com a IFC2x3 s'exporta com a IFC2x3.",
+    "earth": {
+      "hint": "Tots els models visibles, al seu lloc real i amb els seus colors.",
+      "needsMap": "Activa abans el mapa. Diu al fitxer on és el teu model.",
+      "pro": "Earth Pro (KMZ)",
+      "web": "Earth web (GLB)",
+      "height": "Alçada",
+      "onGround": "Sobre el terreny",
+      "overSea": "Sobre el nivell del mar",
+      "placeIt": "Google Earth al web et demana que col·loquis el model. El nord ja és a dalt. Fes servir aquesta posició:",
+      "copy": "Copia",
+      "copied": "Posició copiada",
+      "noPlace": "El mapa no sap on és aquest model. Revisa'n la posició al mapa.",
+      "dropped": "S'ha deixat fora {{count}} peça petita perquè Google Earth el pugui obrir.",
+      "dropped_other": "S'han deixat fora {{count}} peces petites perquè Google Earth el pugui obrir."
+    }
   },
   "exportSettings": "Configuració d'exportació…",
   "menu": {

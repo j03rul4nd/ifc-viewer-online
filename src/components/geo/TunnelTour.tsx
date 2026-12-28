@@ -48,7 +48,7 @@ export default function TunnelTour({ viewerApiRef }: { viewerApiRef: React.RefOb
   const [open, setOpen] = useState(false), [which, setWhich] = useState(0)
   const axis = axes[Math.min(which, axes.length - 1)]
   if (!axis) return null
-  const place = 'absolute z-[21] left-1/2 -translate-x-1/2 bottom-[62px] max-md:bottom-[calc(var(--mobile-nav-clearance)+8px)]'
+  const place = 'absolute z-[21] left-1/2 -translate-x-1/2 bottom-[calc(62px+var(--story-h,0px))] max-md:bottom-[calc(var(--mobile-nav-clearance)+8px+var(--story-h,0px))]'
   if (!open) {
     return (
       <button type="button" data-testid="tunnel-enter" onClick={() => setOpen(true)} className={`${box} ${press} ${place} h-10 max-md:h-11 px-4 flex items-center gap-2 text-[13px] font-semibold hover:bg-[var(--surface-hover)]`}>

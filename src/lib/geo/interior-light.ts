@@ -26,7 +26,7 @@ const DEEP_M = 6
 export interface InteriorModel { object: THREE.Object3D; box: THREE.Box3; /** Where its lamps are read from. */ source?: RoomSource; /** Files that stand in one bore say the same here: the lamps of one light the others. */ bore?: string }
 type Lambert = THREE.MeshLambertMaterial
 interface Uniforms { uRoomHouse: { value: number }; uInterior: { value: number }; uRoomA: { value: THREE.Texture | null }; uRoomB: { value: THREE.Texture | null }; uRoomGrid: { value: THREE.Matrix4 }; uRoomCells: { value: THREE.Vector4 }; uRoomTint: { value: THREE.Vector4 }; uRoomSet: { value: THREE.Vector4 } }
-type Lit = Lambert['onBeforeCompile'] & { interior?: Uniforms }
+type Lit = Lambert['onBeforeCompile'] & { interior?: Uniforms; /** The lamps of the open air lie under it (open-lamps). */ openLamps?: true }
 
 export function isInterior(box: THREE.Box3, groundAt: (x: number, z: number) => number | null): boolean {
   const g = groundAt((box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2)
@@ -71,6 +71,7 @@ function light(m: Lambert, u: Uniforms, glow: { value: number } | null): void {
   vec3 roomN = inverseTransformDirection( normal, viewMatrix );
   totalEmissiveRadiance += diffuseColor.rgb * uInterior * ( 0.68 + 0.1 * abs( roomN.x ) + ( roomN.y > 0.0 ? 0.32 : 0.28 ) * roomN.y );`)
   }
+  if ((base as Lit).openLamps) (patch as Lit).openLamps = true
   patch.interior = u; patch.room = glow; patch.under = base; patch.keyUnder = key
   m.onBeforeCompile = patch
   m.customProgramCacheKey = () => `${key.call(m)}|interior${glow ? '-room' : ''}`

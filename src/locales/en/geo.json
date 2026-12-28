@@ -426,6 +426,9 @@
     "off": "Off",
     "live": "Toei (live)",
     "simulated": "Simulated",
+    "recorded": "Recorded morning",
+    "sourceRecorded": "Toei trains (recorded morning)",
+    "playRecorded": "Play a recorded morning",
     "sourceLive": "Toei trains (ODPT, live)",
     "sourceSimulated": "Trains (simulated)",
     "chipSimulated": "Simulated trains",
@@ -1277,5 +1280,13 @@
     "neutral": "neutral",
     "cool": "cool",
     "reset": "Reset"
+  },
+  "tunnelDay": {
+    "chip": "Simulated day in the tunnel",
+    "night": "Night",
+    "normal": "Normal traffic",
+    "jam": "Traffic jam",
+    "smoke": "Smoke: tunnel closed",
+    "fans": "{{n}} of {{all}} fans running"
   }
 }
