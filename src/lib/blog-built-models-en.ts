@@ -37,7 +37,7 @@ const LAYOUT: readonly Layout[] = [
   },
   {
     hero: 'flat-renovation', scene: 'barcelona-flat-renovation', minutes: 7,
-    credit: 'IFC Viewer Online · © OpenStreetMap contributors (ODbL)',
+    credit: 'IFC Viewer Online · © OpenStreetMap contributors (ODbL) · Buildings: Dirección General del Catastro',
     parts: [
       { shots: [1], links: [{ cite: 'status' }] },
       { shots: [2] },
@@ -55,7 +55,7 @@ const LAYOUT: readonly Layout[] = [
   },
   {
     hero: 'hillside-house', scene: 'hillside-house', minutes: 7,
-    credit: 'IFC Viewer Online · © OpenStreetMap contributors (ODbL) · Relief: ICGC (CC BY 4.0)',
+    credit: 'IFC Viewer Online · © OpenStreetMap contributors (ODbL) · Relief: ICGC (CC BY 4.0) · Buildings: Dirección General del Catastro',
     parts: [
       {},
       { shots: [1], links: [{ cite: 'cut' }] },
@@ -74,7 +74,7 @@ const LAYOUT: readonly Layout[] = [
   },
   {
     hero: 'ifc-google-earth', scene: 'hillside-house', minutes: 6,
-    credit: 'IFC Viewer Online · © OpenStreetMap contributors (ODbL) · Relief: ICGC (CC BY 4.0)',
+    credit: 'IFC Viewer Online · © OpenStreetMap contributors (ODbL) · Relief: ICGC (CC BY 4.0) · Buildings: Dirección General del Catastro',
     parts: [
       { links: [{ cite: 'import' }] },
       {},
