@@ -314,7 +314,7 @@ export default function DeliveryControlView() {
       docTitle: k('docTitle'), from: k('from'), verdictPass: k('verdictPass'), verdictFail: k('verdictFail'),
       requirement: k('requirement'), result: k('result'), scoreLine: k('scoreLine'), idsLine: k('idsLine'),
       idsError: k('idsError'), namingLine: k('namingLine'), namingPass: k('namingPass'), namingFail: k('namingFail'),
-      failingSpecs: k('failingSpecs'), noneFound: k('noneFound'), fixHeading: k('fixHeading'), noFixes: k('noFixes'), elements: k('elements'),
+      failingSpecs: k('failingSpecs'), failsOf: k('failsOf'), noneFound: k('noneFound'), fixHeading: k('fixHeading'), improveHeading: k('improveHeading'), noFixes: k('noFixes'), elements: k('elements'),
       file: k('file'), fileHash: k('fileHash'), checked: k('checked'), fingerprint: k('fingerprint'),
       verifyNote: k('verifyNote'), disclaimer: k('disclaimer'),
       namingIssues: (r.naming?.issues ?? []).map((i) => issueText(ti, i)),
@@ -556,7 +556,7 @@ export default function DeliveryControlView() {
                               {rep && (
                                 <p className={`m-0 text-[11.5px] text-[var(--text-faint)] tabular-nums ${r.fromReport || otherPkg ? 'break-words' : 'truncate'}`}>
                                   {shortHash(rep.file.sha256)}
-                                  {r.fromReport && <> · {t('check.fromReport')} · <span className={r.integrity === 'intact' ? 'text-[var(--ok)]' : r.integrity === 'page-unknown' ? 'text-[var(--warn)]' : 'text-[var(--danger)]'}>{t(r.integrity === 'intact' ? 'check.intact' : r.integrity === 'page-unknown' ? 'check.pageOld' : r.integrity === 'page-edited' ? 'check.pageEdited' : 'check.edited')}</span></>}
+                                  {r.fromReport && <> · {t('check.fromReport')} · <span className={r.integrity === 'intact' ? 'text-[var(--ok)]' : r.integrity === 'page-unknown' ? 'text-[var(--warn)]' : 'text-[var(--danger)]'}>{t(r.integrity === 'intact' ? 'check.intact' : r.integrity === 'page-unknown' ? 'check.pageOld' : r.integrity === 'page-edited' ? 'check.pageEdited' : 'check.edited')}</span>{r.integrity === 'page-edited' && <> · {t('check.pageEditedReal')}</>}</>}
                                   {r.fromReport && ifcHashes.has(rep.file.sha256) && <> · {t('check.hashMatch')}</>}
                                   {otherPkg && <> · <span className="text-[var(--warn)]">{t('check.otherPackage', { title: rep.package.title })}</span></>}
                                 </p>
