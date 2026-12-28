@@ -67,7 +67,7 @@ export function GateBadge({ report, pkgId }: { report: SubmissionReport; pkgId: 
     return () => { cancelled = true; window.removeEventListener(GATE_EVENT, on) }
   }, [pkgId, report])
   if (!outcome) return null
-  return <span data-testid="gate-badge" className={`rounded-full border px-2 py-0.5 text-[11.5px] font-medium whitespace-nowrap ${OUTCOME_TONE[outcome]}`} title={t('gate.heading')}>{t(`gate.outcome.${outcome}`)}</span>
+  return <span data-testid="gate-badge" className={`max-w-full rounded-[11px] border px-2 py-0.5 text-[11.5px] font-medium leading-[1.35] [overflow-wrap:anywhere] ${OUTCOME_TONE[outcome]}`} title={t('gate.heading')}>{t(`gate.outcome.${outcome}`)}</span>
 }
 
 export default function GatePanel({ report, pkgId, lang }: { report: SubmissionReport; pkgId: string; lang: string }) {

@@ -654,7 +654,8 @@ export default function DeliveryControlView() {
                                   </div>
                                 )}
                               </div>
-                              <div>
+                              {/* Turned down by the file name or the requirements alone: what to correct is said above, and “no rule found problems” under a red result would contradict it. */}
+                              {(rep.fixes.length > 0 || rep.verdict === 'pass') && <div>
                                 <p className="m-0 mb-1 font-medium">{t('check.fixes')}</p>
                                 {rep.fixes.length === 0 ? <p className="m-0 text-[var(--text-faint)]">{t('check.noFixes')}</p> : (
                                   <ol className="m-0 pl-5 flex flex-col gap-1.5">
@@ -667,7 +668,7 @@ export default function DeliveryControlView() {
                                     ))}
                                   </ol>
                                 )}
-                              </div>
+                              </div>}
                               <div className="flex flex-wrap gap-1.5">
                                 <button type="button" className={btn} onClick={() => downloadReport(r, 'html')}>{t('check.export.report')}</button>
                                 <button type="button" className={btn} onClick={() => downloadReport(r, 'json')}>{t('check.export.json')}</button>

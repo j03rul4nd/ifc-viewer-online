@@ -170,6 +170,9 @@ describe('submission check results', () => {
     const bad = buildReportHtml({ ...r, verdict: 'fail', ids, fixes }, said('es'), 'es'), good = buildReportHtml({ ...r, verdict: 'pass', ids: undefined, fixes }, said('es'), 'es')
     expect(bad).toContain('puertas: requisitos cumplidos, 0 de 1'); expect(bad).toContain('La puerta dice cuánto aguanta al fuego — sin cumplir: 3 de 14'); expect(bad).not.toContain('3/14'); expect(bad).toContain('Qué corregir')
     expect(good).toContain('Lo que aún se puede mejorar'); expect(good).not.toContain('Qué corregir')
+    // Turned down by its requirements alone: "no rule found problems" under a red result would contradict it.
+    const only = buildReportHtml({ ...r, verdict: 'fail', ids, fixes: [] }, said('es'), 'es'), clean = buildReportHtml({ ...r, verdict: 'pass', ids: undefined, fixes: [] }, said('es'), 'es')
+    expect(only).not.toContain('Ninguna regla encontró problemas'); expect(only).not.toContain('Qué corregir'); expect(only).toContain('sin cumplir: 3 de 14'); expect(clean).toContain('Ninguna regla encontró problemas')
     for (const l of ['en', 'es', 'ca', 'fr', 'de', 'it', 'pt', 'ja', 'zh', 'th']) { const t = buildReportHtml({ ...r, verdict: 'fail', ids, fixes }, said(l), l); expect(t.split('<script')[0]).not.toMatch(/undefined|\{(failed|total|passed|name)\}/); expect(said(l).improveHeading).toBeTruthy() }
   })
 
