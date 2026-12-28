@@ -28,6 +28,7 @@ import {
 import { ICON_IDS, PRIMITIVES, guessIcon, type PointSymbol } from '../lib/layers/symbology'
 import { addAssetFile, iconDataUrl, listAssets } from '../lib/layers/vector-assets'
 import { toast } from '../stores/toastStore'
+import { PipeLook, PitLook } from './PipeLook'
 
 type T = (k: string, o?: Record<string, unknown>) => string
 
@@ -406,6 +407,7 @@ function LookEditor({ style, kinds, schema, onChange, t }: {
               {schema.map((s) => <option key={s.field} value={s.field}>{s.field}</option>)}
             </select>
           </label>
+          <PitLook point={style.point} schema={schema} t={t} onChange={(point) => onChange({ ...style, point })} />
         </fieldset>
       )}
       {kinds.line > 0 && (
@@ -444,6 +446,7 @@ function LookEditor({ style, kinds, schema, onChange, t }: {
               </>
             )}
           </label>
+          <PipeLook line={style.line} schema={schema} t={t} onChange={(line) => onChange({ ...style, line })} />
         </fieldset>
       )}
       {kinds.polygon > 0 && (

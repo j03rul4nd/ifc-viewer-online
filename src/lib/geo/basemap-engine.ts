@@ -49,6 +49,7 @@ import { createTileLiftQueue } from './basemap/tile-lift-queue'
 import { createReliefBoundsPlugin, displaceTileScene, type TileRelief } from './basemap/tile-displace'
 import { gatedFetch, isNetOffline } from './net-gate'
 import { fromFragment, viaFragment } from './tile-template'
+import { FAR_GROUND_ORDER } from './road-structures'
 
 const log = createLogger('Basemap')
 
@@ -180,7 +181,7 @@ export function createBasemapEngine(): BasemapEngine {
 
   // ── Ground underlay ───────────────────────────────────────────────────────
   // The whole 1×1 mercator world as one plane in the map's own land colour,
-  // drawn before any tile and never writing depth. Until the first tiles
+  // drawn before any tile, any model and any opening, and never writing depth. Until the first tiles
   // arrive — and wherever one is still on its way — the ground reads as
   // "map, not yet detailed" instead of the black sky showing through holes.
   // One quad: it costs nothing, and its precision does not matter because it
@@ -190,7 +191,7 @@ export function createBasemapEngine(): BasemapEngine {
     new THREE.MeshBasicMaterial({ color: 0xf1f0ec, depthWrite: false }),
   )
   underlay.name = 'basemap-underlay'
-  underlay.renderOrder = -10
+  underlay.renderOrder = FAR_GROUND_ORDER
   underlay.frustumCulled = false
   // Not a pick target: measuring or selecting must never land on a stand-in.
   underlay.raycast = () => {}

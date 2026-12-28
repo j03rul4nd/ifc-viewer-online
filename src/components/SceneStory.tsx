@@ -22,7 +22,7 @@ import { consentFromEventPage } from '../lib/url-params'
 import { useTranslation } from 'react-i18next'
 import type { ViewerAPI } from '../lib/viewer'
 import type { SceneStory as Story } from '../lib/scene-doc/scene-story'
-import { fillStoryText, pickText, restingBindings, stepCuts } from '../lib/scene-doc/scene-story'
+import { fillStoryText, pickText, restingBindings, stepCuts, stepGround } from '../lib/scene-doc/scene-story'
 import { useTwinDeviceStore, selectShownReadings } from '../stores/twinDeviceStore'
 import { useValidationStore } from '../stores/validationStore'
 import { buildCatalog, buildGuidIndex, resolveLocs } from '../lib/twin/devices'
@@ -32,6 +32,7 @@ import { measuredWords } from '../lib/twin/label-text'
 import { focusElements } from '../lib/scene-explore/focus'
 import { useLoadingStore } from '../stores/loadingStore'
 import { useSceneStore } from '../stores/sceneStore'
+import { useGeoStore } from '../stores/geoStore'
 import { useRootHeight } from '../hooks/useRootHeight'
 
 /** Quiet after the last load before a step may move the camera. */
@@ -93,6 +94,11 @@ export default function SceneStory({ viewerApiRef, story, cardOpen, cta, inApp }
     if (!v) return
     const cuts = stepCuts(steps, i)
     if (cuts) v.getSections().applyPlanes(cuts)
+    const ground = stepGround(steps, i)
+    if (ground && useGeoStore.getState().mapMode === 'on') {
+      useGeoStore.getState().setSubsurfaceMode(ground)
+      void v.getGeo().then((geo) => geo.setSubsurfaceMode(ground))
+    }
     if (next.camera) {
       const [px, py, pz] = next.camera.position
       const [tx, ty, tz] = next.camera.target

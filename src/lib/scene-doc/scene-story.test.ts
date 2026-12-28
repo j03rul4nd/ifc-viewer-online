@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { fillStoryText, parseStory, pickText, restingBindings, stepCuts } from './scene-story'
+import { fillStoryText, parseStory, pickText, restingBindings, stepCuts, stepGround } from './scene-story'
 import { validateSceneDoc } from './scene-doc'
 
 const SCENES = join(dirname(fileURLToPath(import.meta.url)), '../../../public/scenes')
@@ -107,5 +107,14 @@ describe('a step that cuts the scene', () => {
     expect(stepCuts(steps, 0)).toEqual([])
     expect(stepCuts(steps, 1)).toEqual([{ point: { x: 0, y: 1, z: 0 }, normal: { x: 0, y: 0, z: -1 } }])
     expect(stepCuts([steps[0]], 0)).toBeNull()
+  })
+
+  it('shows the ground as each step says, and whole in the steps that say nothing', () => {
+    const warnings: string[] = []
+    const say = (ground?: string) => ({ title: 'a', text: 'b', ...(ground ? { ground } : {}) })
+    const steps = parseStory({ steps: [say(), say('xray'), say('glass')] }, new Set(), warnings)!.steps
+    expect(steps.map((_, i) => stepGround(steps, i))).toEqual(['surface', 'xray', 'surface'])
+    expect(stepGround([steps[0]], 0)).toBeNull()
+    expect(warnings).toHaveLength(1)
   })
 })

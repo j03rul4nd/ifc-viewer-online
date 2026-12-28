@@ -18,6 +18,7 @@
 import { norm } from '../twin/twin-index'
 import type { FlatProp } from '../twin/flatten-props'
 import type { PointSymbol, Symbology } from './symbology'
+import type { ShaftStyle, TubeStyle } from './pipes'
 
 // ── Conditions ─────────────────────────────────────────────────────────────────
 
@@ -40,6 +41,8 @@ export interface PointStyle {
   size: number
   /** Field shown as a text label next to the symbol when close enough; null = none. */
   labelField: string | null
+  /** Drawn as the pit it is, by its own fields (pipes.ts), where they say enough. */
+  shaft?: ShaftStyle
 }
 
 export interface LineStyle {
@@ -57,6 +60,8 @@ export interface LineStyle {
   flow?: boolean
   /** Chevron speed, metres per second of animation (0 = still). */
   flowSpeed?: number
+  /** Drawn as the pipe it is, by the width and levels of its own fields (pipes.ts). */
+  tube?: TubeStyle
 }
 
 export interface AreaStyle {
@@ -168,6 +173,35 @@ export function defaultLayerStyle(color: string): LayerStyle {
     zoom: { ...DEFAULT_ZOOM },
     aggregate: { ...NO_AGGREGATION },
   }
+}
+
+type Loose<T> = T extends unknown[] ? T : T extends object ? { [K in keyof T]?: Loose<T[K]> } : T
+
+/**
+ * A style somebody wrote by hand, in a scene or a link, made whole: what it does
+ * not say is the default. Half a style used to stop the page.
+ */
+export function completeStyle(given: Loose<LayerStyle> | null | undefined, color: string): LayerStyle {
+  const base = defaultLayerStyle(color), g = given ?? {}
+  const group = (s: Loose<GroupStyle> | undefined, c: string): GroupStyle => {
+    const d = defaultGroupStyle(c)
+    return { point: { ...d.point, ...s?.point } as PointStyle, line: { ...d.line, ...s?.line } as LineStyle, area: { ...d.area, ...s?.area } as AreaStyle }
+  }
+  const groups = Array.isArray(g.groups) ? (g.groups as Loose<StyleGroup>[]).filter((x) => x && typeof x === 'object') : []
+  return {
+    groups: groups.map((x, i) => ({
+      id: x.id ?? `g${i}`, name: x.name ?? `${i + 1}`, match: x.match === 'any' ? 'any' : 'all',
+      filters: Array.isArray(x.filters) ? x.filters as Filter[] : [], style: group(x.style, color), visible: x.visible ?? true,
+    })),
+    fallback: { ...group(g.fallback, color), visible: g.fallback?.visible ?? true },
+    zoom: { ...base.zoom, ...g.zoom },
+    aggregate: { ...base.aggregate, ...g.aggregate } as Aggregation,
+  }
+}
+
+/** True when some of the layer is drawn as pipes or pits: things that lie under the street. */
+export function drawsUnderground(style: LayerStyle): boolean {
+  return [style.fallback, ...style.groups.filter((g) => g.visible).map((g) => g.style)].some((s) => !!s.line.tube || !!s.point.shaft)
 }
 
 let seq = 0
