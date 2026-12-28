@@ -441,7 +441,8 @@
       "close": "Tour schließen",
       "finish": "Selbst erkunden",
       "resume": "Geführte Tour",
-      "now": "Jetzt live"
+      "now": "Jetzt live",
+      "simulated": "Simuliert"
     },
     "itops": {
       "label": "Ihr Büro, live",

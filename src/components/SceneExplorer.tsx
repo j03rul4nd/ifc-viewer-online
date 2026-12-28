@@ -250,7 +250,7 @@ function ExploreMenu({ viewerApiRef }: { viewerApiRef: React.MutableRefObject<Vi
   const now = timeAt ?? Date.now()
   // Names in the reader's language: a scene's bindings and rules may carry `names`.
   const lang = i18n.language || 'en'
-  const live = useMemo(() => bindingItems(localizeBindings(bindings, lang), readings, now, measuredWords(t, lang)), [bindings, lang, readings, now, t])
+  const live = useMemo(() => bindingItems(localizeBindings(bindings, lang), readings, now, measuredWords((k, o) => String(t(k as never, (o ?? {}) as never)), lang)), [bindings, lang, readings, now, t])
   const modelRows = useMemo(() => modelItems(models), [models])
   if (live.length === 0 && modelRows.length < 2) return null
 

@@ -441,7 +441,8 @@
       "close": "Tancar el recorregut",
       "finish": "Explora pel teu compte",
       "resume": "Recorregut guiat",
-      "now": "En viu ara"
+      "now": "En viu ara",
+      "simulated": "Simulat"
     },
     "itops": {
       "label": "La teva oficina, en directe",

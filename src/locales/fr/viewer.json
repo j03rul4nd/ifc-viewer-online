@@ -441,7 +441,8 @@
       "close": "Fermer la visite",
       "finish": "Explorer librement",
       "resume": "Visite guidée",
-      "now": "En direct"
+      "now": "En direct",
+      "simulated": "Simulé"
     },
     "itops": {
       "label": "Votre bureau, en direct",

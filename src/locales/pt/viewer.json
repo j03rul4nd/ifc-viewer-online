@@ -441,7 +441,8 @@
       "close": "Fechar o tour",
       "finish": "Explorar por conta própria",
       "resume": "Tour guiado",
-      "now": "Ao vivo agora"
+      "now": "Ao vivo agora",
+      "simulated": "Simulado"
     },
     "itops": {
       "label": "O seu escritório, ao vivo",

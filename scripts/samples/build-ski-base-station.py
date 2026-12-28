@@ -30,7 +30,7 @@ PLACES = {
     'tarter': {'file': 'base-station-demo.ifc', 'at': (42.57851, 1.646087, 42.5686127, 1.642872), 'zone': 31, 'ground': 1705.0, 'ns': '0b8f3f1a-52c4-4b0e-8d57-3f1f0a9d5211',
                'way': 'w52110420', 'ref': 'T2', 'name': 'TC10 Tarter', 'axis': 'Axis of lift T2, TC10 Tarter', 'lift': 'lift T2', 'sign': 'TC10 TARTER', 'long': 'Gondola base station, El Tarter', 'site': 'El Tarter, ski base', 'cabin': 10, 'span': 26.96},
     'reinswald': {'file': 'reinswald-gondola-station.ifc', 'at': (46.6881946, 11.420581, 46.6886615, 11.4218846), 'zone': 32, 'ground': 1566.0, 'ns': '6f1f2f0e-3a51-4d53-9b1c-9d1d6f0a7c42',
-                  'way': 'w28167475', 'ref': None, 'name': 'Reinswald', 'axis': 'Axis of the gondola Reinswald', 'lift': 'the gondola', 'sign': 'REINSWALD', 'rise': 1.4, 'long': 'Gondola valley station, Reinswald', 'site': 'Reinswald, valley station of the gondola', 'cabin': 6, 'span': 112.26},
+                  'way': 'w28167475', 'ref': None, 'name': 'Reinswald', 'axis': 'Axis of the gondola Reinswald', 'lift': 'the gondola', 'sign': 'REINSWALD', 'rise': 1.2, 'clear': 0.82, 'long': 'Gondola valley station, Reinswald', 'site': 'Reinswald, valley station of the gondola', 'cabin': 6, 'span': 112.26},
 }
 ARGS = sys.argv[1:]
 KEY = ARGS.pop(0) if ARGS and ARGS[0] in PLACES else 'tarter'
@@ -135,7 +135,7 @@ MAT = {
     'larch-dark': ('Larch battens, charred', 'Wood', (0.215, 0.170, 0.135), 0),
     'glulam': ('Glued laminated spruce', 'Wood', (0.66, 0.53, 0.38), 0),
     'roof': ('Standing-seam zinc, graphite', 'Zinc', (0.235, 0.250, 0.265), 0),
-    'glass': ('Insulating glass', 'Glass', (0.33, 0.41, 0.45), 0.58),
+    'glass': ('Insulating glass', 'Glass', (0.33, 0.41, 0.45), PLACE.get('clear', 0.58)),
     'steel': ('Galvanised steel', 'Steel', (0.62, 0.65, 0.67), 0),
     'dark': ('Painted steel, graphite', 'Steel', (0.14, 0.16, 0.18), 0),
     'red': ('Painted steel, machine red', 'Steel', (0.52, 0.13, 0.10), 0),

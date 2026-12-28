@@ -37,7 +37,7 @@ const ORDER: Record<BindingItem['state'], number> = { live: 0, stale: 1, nodata:
 
 /** The twin's bindings as rows: live ones first, then stale, then waiting; by name within each. */
 export function bindingItems(bindings: readonly Binding[], readings: ReadonlyMap<string, Reading>, now: number, words?: MeasuredWords): BindingItem[] {
-  const rows = bindings.map((b): BindingItem => {
+  const rows = bindings.filter((b) => !b.part).map((b): BindingItem => {
     const reading = readings.get(deviceKey(b.sourceId, b.deviceId))
     const st = bindingState(b, reading, now)
     const value = reading && b.label?.field ? labelText(b, reading, now, words) : null

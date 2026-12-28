@@ -31,6 +31,7 @@ export function twinLegendLayer(
   bindings: Binding[], readings: Map<string, Reading>, now: number,
   str: TwinLegendStrings, folded: boolean,
 ): LegendLayer | null {
+  bindings = bindings.filter((b) => !b.part)
   const hides = new Set(bindings.flatMap((b) => b.rules.filter((r) => r.effect.hide).map((r) => r.name)))
   const summary = stateSummary(bindings, readings, now, { stale: str.stale, nodata: str.nodata, none: '' })
   const rows: LegendRow[] = summary

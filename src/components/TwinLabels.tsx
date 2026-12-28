@@ -30,7 +30,7 @@ function labelLook(b: Binding, reading: Reading | undefined, now: number, words:
 
 export function TwinLabels({ viewerApiRef }: { viewerApiRef: React.MutableRefObject<ViewerAPI | null> }) {
   const { t, i18n } = useTranslation('viewer')
-  const words = measuredWords(t, i18n.language || 'en'), wordsRef = useRef(words)
+  const words = measuredWords((k, o) => String(t(k as never, (o ?? {}) as never)), i18n.language || 'en'), wordsRef = useRef(words)
   wordsRef.current = words
   const active = useTwinDeviceStore((s) => s.active)
   const bindings = useTwinDeviceStore((s) => s.bindings)
@@ -47,6 +47,15 @@ export function TwinLabels({ viewerApiRef }: { viewerApiRef: React.MutableRefObj
   const labelled = useMemo(() => bindings.filter((b) => b.label?.field), [bindings])
   // Re-anchor only when what is labelled, or the loaded models, change.
   const anchorKey = useMemo(() => JSON.stringify(labelled.map((b) => [b.id, b.targets.map((t) => t.globalId), b.query ?? null])), [labelled])
+
+  // The map stands every model where its own file says, after it was loaded: the labels go with it.
+  const [moved, setMoved] = useState(0)
+  useEffect(() => {
+    if (!active || labelled.length === 0) return
+    let timer = 0
+    const off = viewerApiRef.current?.onModelTransformChange?.(() => { window.clearTimeout(timer); timer = window.setTimeout(() => setMoved((n) => n + 1), 150) })
+    return () => { window.clearTimeout(timer); off?.() }
+  }, [active, labelled.length, viewerApiRef])
 
   useEffect(() => {
     let cancelled = false
@@ -71,7 +80,7 @@ export function TwinLabels({ viewerApiRef }: { viewerApiRef: React.MutableRefObj
     })()
     return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [anchorKey, trees, active])
+  }, [anchorKey, trees, active, moved])
 
   // Follow the camera: project every frame, write positions straight to the DOM.
   useEffect(() => {

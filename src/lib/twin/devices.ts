@@ -215,6 +215,8 @@ export interface Binding {
    * of that time zone, and once it is stale it gives the date and no longer the value.
    */
   label?: { field: string; unit?: string; measured?: string } | null
+  /** One piece of what another binding shows (a centimetre of a scale): it paints, and no list or legend names it. */
+  part?: boolean
   /** Metric holding an image URL (camera snapshot) shown in the inspector (null = none). */
   media?: { field: string } | null
 }

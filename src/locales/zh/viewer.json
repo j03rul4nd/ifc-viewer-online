@@ -441,7 +441,8 @@
       "close": "关闭导览",
       "finish": "自行探索",
       "resume": "导览",
-      "now": "实时"
+      "now": "实时",
+      "simulated": "模拟"
     },
     "itops": {
       "label": "你的办公室,实时",

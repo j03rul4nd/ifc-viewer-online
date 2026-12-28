@@ -5341,6 +5341,10 @@ export default function App() {
     if (urlParams.map) {
       const wanted = urlParams.map
       const bring = (): void => void (async () => {
+        // The last file to attach is the active one, and the map stands on the active one. The first is the one
+        // no other step moves, so a scene's own cameras land in the same place every time.
+        const first = urlParams.anchor === 'first' ? useSceneStore.getState().models[0]?.id : undefined
+        if (first) handleSetActiveModel(first)
         const cam = urlParams.camera
         const linked = cam ? holdLinkedCamera({
           apply: () => { if (!cancelled) viewerApiRef.current?.setCameraLookAt(vec3(cam.position), vec3(cam.target), false) },

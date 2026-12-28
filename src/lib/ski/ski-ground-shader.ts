@@ -385,8 +385,10 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 			} else if ( said.g >= most ) {
 				vec2 g = m / cell; g.x += 0.5 * mod( floor( g.y ), 2.0 );
 				float dot_ = 1.0 - smoothstep( 0.25 - soft, 0.25 + soft, length( fract( g ) - 0.5 ) );
-				c = mix( c, vec3( 0.23, 0.25, 0.28 ), dot_ * in_ * 0.75 );
-				marked = max( marked * 0.35, dot_ * in_ * 0.75 );
+				// From the run itself a dot is metres wide and was taken for a hole or a shadow: there it is a breath.
+				float ink = dot_ * in_ * mix( 0.14, 0.75, smoothstep( 0.12, 1.2, mpp ) );
+				c = mix( c, vec3( 0.23, 0.25, 0.28 ), ink );
+				marked = max( marked * 0.35, ink );
 			} else marked = max( marked, in_ * mix( 0.16, mix( 0.62, 0.26, black_ ), smoothstep( 0.4, 3.0, mpp ) ) );
 			if ( said.r < most ) c = mix( c, mark.rgb * mix( 0.8, 1.05, skiLit( n, sunny ).g ), said.g >= most ? edge * seen * 0.35 : marked );
 			else c = mix( c, mark.rgb * mix( 0.8, 1.05, skiLit( n, sunny ).g ), edge );

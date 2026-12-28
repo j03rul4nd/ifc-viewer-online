@@ -441,7 +441,8 @@
       "close": "Cerrar el recorrido",
       "finish": "Explorar por tu cuenta",
       "resume": "Recorrido guiado",
-      "now": "En vivo ahora"
+      "now": "En vivo ahora",
+      "simulated": "Simulado"
     },
     "itops": {
       "label": "Tu oficina, en vivo",

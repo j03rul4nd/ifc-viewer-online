@@ -62,11 +62,16 @@ export default function SceneStory({ viewerApiRef, story, cardOpen, cta, inApp }
   const trees = useValidationStore((s) => s.spatialTrees)
   const now = timeAt ?? Date.now()
   const lang = i18n.language || 'en'
-  const items = useMemo(() => bindingItems(localizeBindings(bindings, lang), readings, now, measuredWords(t, lang)), [bindings, lang, readings, now, t])
+  const items = useMemo(() => bindingItems(localizeBindings(bindings, lang), readings, now, measuredWords((k, o) => String(t(k as never, (o ?? {}) as never)), lang)), [bindings, lang, readings, now, t])
 
   const steps = story.steps
   const step = steps[Math.min(index, steps.length - 1)]
   const item = step.binding ? items.find((it) => it.id === step.binding) ?? null : null
+  // A simulated state moves, and it is not live: it says so, once.
+  const sourceId = item ? bindings.find((b) => b.id === item.id)?.sourceId : undefined
+  const simulated = useTwinDeviceStore((s) => s.sources.some((x) => x.id === sourceId && x.url.startsWith('sim:')))
+  const freshness = simulated ? t('explorer.story.simulated') : t('explorer.story.now')
+  const saidByRule = simulated && item?.state === 'live' && !!item.ruleName?.toLowerCase().includes(freshness.toLowerCase())
 
   const loadsActive = useLoadingStore((s) => s.summary.managedActive > 0)
   const hasModels = useSceneStore((s) => s.models.length > 0)
@@ -133,9 +138,9 @@ export default function SceneStory({ viewerApiRef, story, cardOpen, cta, inApp }
           <div className="mt-2 inline-flex items-center gap-2 h-7 px-2.5 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)] border border-[var(--border)] text-[11.5px]" data-testid="scene-story-live">
             <span className={`w-2 h-2 rounded-full ${item.state === 'live' && !item.measured ? 'animate-pulse' : ''}`} style={{ background: item.state === 'live' ? (item.color ?? '#3fa866') : '#a09e98' }} aria-hidden />
             {/* A measurement tells its own date, and it is not "live". */}
-            {!item.measured && <span className="text-[var(--text-faint)]">{item.state === 'live' ? t('explorer.story.now') : t(`explorer.state.${item.state}`)}</span>}
+            {!item.measured && !saidByRule && <span className="text-[var(--text-faint)]">{item.state === 'live' ? freshness : t(`explorer.state.${item.state}`)}</span>}
             {item.value !== null && <span className="font-mono tabular-nums text-[var(--text)]">{item.value}</span>}
-            {item.state === 'live' && item.ruleName && <span className="text-[var(--text-dim)] truncate max-w-[180px]">· {item.ruleName}</span>}
+            {item.state === 'live' && item.ruleName && <span className="text-[var(--text-dim)] truncate max-w-[180px]">{saidByRule && item.value === null ? '' : '· '}{item.ruleName}</span>}
           </div>
         )}
       </div>
