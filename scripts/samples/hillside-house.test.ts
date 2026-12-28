@@ -65,12 +65,18 @@ const count = (f: string, cls: string): number => (f.match(new RegExp(`=${cls}\\
 const of = (list: Part[], cls: string): Part[] => list.filter((p) => p.cls === cls)
 
 let soil: Part[], whole: Part[], house: Part[], laid: ModelGround
+/** What the map does with its ground under these parts, with its relief `off` metres over the file's. */
+function measured(list: Part[], off: (x: number, y: number) => number = () => 0): ModelGround {
+  const all = new ModelParts(), one = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+  for (const p of list) { const v: number[] = []; for (let i = 0; i < p.tris.length; i += 3) v.push(p.tris[i], p.tris[i + 2], -p.tris[i + 1]); all.add(p.cls, v, Uint32Array.from({ length: v.length / 3 }, (_, i) => i), one) }
+  const at = (x: number, y: number): number => ground(Math.min(16.9, Math.max(-13.9, x)), Math.min(2.9, Math.max(-32.9, y))) + off(x, y)
+  for (const it_ = modelGroundSteps(all, (x, z) => at(x, -z), 0); ;) { const r = it_.next(); if (r.done) return r.value! }
+}
+const opened = (g: ModelGround, x: number, y: number): boolean => g.rings.some((r) => insideRing({ x, y: -y }, r.outer) && !r.holes.some((h) => insideRing({ x, y: -y }, h)))
 beforeAll(async () => {
   api = new WebIFC.IfcAPI(); api.SetWasmPath(`${process.cwd()}/node_modules/web-ifc/`, true); await api.Init()
   soil = parts(SOIL); whole = parts(SOIL, false); house = parts(HOUSE)
-  const all = new ModelParts(), one = new Float64Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
-  for (const p of house) { const v: number[] = []; for (let i = 0; i < p.tris.length; i += 3) v.push(p.tris[i], p.tris[i + 2], -p.tris[i + 1]); all.add(p.cls, v, Uint32Array.from({ length: v.length / 3 }, (_, i) => i), one as unknown as number[]) }
-  for (const it_ = modelGroundSteps(all, (x, z) => ground(Math.min(16.9, Math.max(-13.9, x)), Math.min(2.9, Math.max(-32.9, -z))), 0); ;) { const r = it_.next(); if (r.done) { laid = r.value!; break } }
+  laid = measured(house)
 }, 120_000)
 
 describe('the soil, measured again', () => {
@@ -137,6 +143,30 @@ describe('the house on it', () => {
     // A relief drawn up to a metre lower there showed the cut face of the block.
     for (const [x, y] of [[-9.95, -5.1], [-9.95, -15.1], [12.95, -12.1], [0.2, -30.95]]) { expect(over(x, y), `${x}, ${y}`).toBeLessThan(-1); expect(over(x, y)).toBeGreaterThan(-1.3) }
     for (const [x, y] of [[-9.6, -5.1], [-9.6, -15.1], [-9.6, -26.1], [12.6, -12.1], [0.2, -30.6]]) expect(laid.rings.some((r) => insideRing({ x, y: -y }, r.outer) && !r.holes.some((h) => insideRing({ x, y: -y }, h))), `${x}, ${y} open`).toBe(false)
+  })
+})
+describe('the map gives way to the ground a file brings', () => {
+  /** Points of the block, half a metre in from its edge, where the map goes on over the file. */
+  const kept = (g: ModelGround): string[] => { const out: string[] = []; for (let x = BLOCK.x0 + 0.5; x < BLOCK.x1; x += 0.7) for (let y = BLOCK.y0 + 0.5; y < BLOCK.y1 - 0.4; y += 0.7) if (!opened(g, x, y)) out.push(`${x.toFixed(1)}, ${y.toFixed(1)}`); return out }
+  it('over the whole block of the excavation, cuts in it or out of it, steep as it is', () => {
+    for (const list of [soil, soil.filter((p) => p.cls !== 'IFCEARTHWORKSCUT')]) {
+      const g = measured(list)
+      expect(g.earth).toBe(true); expect(kept(g)).toEqual([])
+      expect(opened(g, BLOCK.x0 - 0.5, -15)).toBe(false); expect(opened(g, 0, BLOCK.y0 - 0.5)).toBe(false)
+    }
+  })
+  it('also where its relief lies a little over the file, or bends another way', () => {
+    // The file stands 0.10 m up. Under the map by 0.15 m all over, then in waves of 0.6 m, as between two reliefs.
+    expect(kept(measured(soil, () => 0.25))).toEqual([])
+    const g = measured(soil, (x, y) => 0.1 + 0.6 * Math.sin(x / 5) * Math.sin(y / 6)), left = kept(g).map((q) => q.split(', ').map(Number))
+    // At the rim it may stay, no further in than a metre and a half.
+    for (const [x, y] of left) expect(Math.min(x - BLOCK.x0, BLOCK.x1 - x, y - BLOCK.y0, BLOCK.y1 - y), `${x}, ${y}`).toBeLessThan(1.8)
+  })
+  it('not to a layer far under a street, nor to the fill beside a tunnel', () => {
+    expect(measured(soil, () => 6).earth).toBeUndefined()
+    const flat = (cls: string): ModelParts => { const m = new ModelParts(); m.add(cls, [0, 0, 0, 20, 0, 0, 20, 0, 20, 0, 0, 20], [0, 2, 1, 0, 3, 2], [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); return m }
+    const run = (cls: string, road: boolean): ModelGround => { for (const s of [modelGroundSteps(flat(cls), (x) => x * 0.6 - 6, 0, road)]) for (;;) { const r = s.next(); if (r.done) return r.value! } throw new Error() }
+    expect(run('IFCEARTHWORKSFILL', true).earth).toBeUndefined()
   })
 })
 /** Does the lowest of it reach the ground, dug or put back? */

@@ -156,7 +156,8 @@ export function buildModelGround(
       }
       for (const ring of [r.outer, ...r.holes]) edges(g, ring, (p) => insideRing(p, r.outer) && !r.holes.some((h) => insideRing(p, h)), topAt, edge, r.by === 'ramp')
     }
-    if (opens) { surround(g, groundAt, earth); beyond(g, groundAt, hill) }
+    if (opens) surround(g, groundAt, earth)
+    if (opens || g.earth) beyond(g, groundAt, hill)
   }
   const group = new THREE.Group()
   group.name = 'model-ground'

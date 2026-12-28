@@ -218,7 +218,7 @@ import { createInteriorLight } from './interior-light'
 import { createOpenLamps } from './open-lamps'
 import { FoundationDepth, foundationItems, type WorksSource } from './foundations'
 import type { UnderView } from './underworld/under-view'
-import { createSectionGround, crossings, heightAt, sheetOf, standingInGround, type CutFrame, type SectionedModel, type SheetSection } from './section-ground'
+import { createSectionGround, crossings, heightAt, putInGround, sheetOf, standingInGround, type CutFrame, type SectionedModel, type SheetSection } from './section-ground'
 import { nearestScreenPoint } from './point-pick'
 import { buildBasementFloors } from './basement-floors'
 import { buildUndergroundLayerSliced, buildUndergroundTraces, disposeUndergroundLayer, levelKeys, type UndergroundCounts, type UndergroundLayer } from './underground-layer'
@@ -5885,8 +5885,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       const matrix = m.object.matrixWorld.clone()
       const model = m.model as unknown as SectionedModel & { getSection(p: THREE.Plane, ids?: number[]): Promise<{ buffer: Float32Array; index: number; fillsIndices: number[] }> }
       try {
-        const ids = await standingInGround(model)
-        out.push(sheetOf(await model.getSection(plane.clone().applyMatrix4(matrix.clone().invert()), ids), matrix, f))
+        const ids = await standingInGround(model), local = plane.clone().applyMatrix4(matrix.clone().invert())
+        out.push(sheetOf(await model.getSection(local, ids), matrix, f))
+        for (const part of await putInGround(model)) out.push({ ...sheetOf(await model.getSection(local, part.ids), matrix, f), colour: part.colour })
       } catch (err) { log.warn('section of a model for the ground:', err) }
     }
     return out

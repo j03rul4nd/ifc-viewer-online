@@ -71,6 +71,10 @@ describe('how a model meets the street', () => {
     expect(squared(jogged)).toHaveLength(4)
     const ell = [[0, 0], [40, 0], [40, 10], [15, 10], [15, 20], [0, 20]].map(([x, y]) => ({ x, y }))
     expect(squared(ell)).toEqual(ell)
+    // The outline of a garden with a slit a cell wide in its upper side: one side of it came out slanted, from the slit to the far corner.
+    const slit = [[7, 3], [66, 3], [66, 4], [65, 4], [65, 8], [66, 8], [66, 10], [67, 10], [67, 3], [114, 3], [114, 149], [7, 149]].map(([x, y]) => ({ x, y })), sides = squared(slit)
+    for (const [i, q] of sides.entries()) { const o = sides[(i + 1) % sides.length]; expect(o.x === q.x || o.y === q.y, JSON.stringify(sides)).toBe(true) }
+    expect(Math.abs(area(sides))).toBeGreaterThan(107 * 146 * 0.99)
   })
   it('does not open a second flight that stays inside', () => {
     const g = look([...station, ['IFCSTAIR', stairs(-15, -8, -4, -2, -3, -6)]])
