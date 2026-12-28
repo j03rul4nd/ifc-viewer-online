@@ -478,7 +478,8 @@ export class ModelGroundRaster {
           for (const q of ring) for (const d of around) if (!under[q + d] && top[q + d] > -Infinity && low(q + d)) { under[q + d] = 1; next.push(q + d) }
           ring = next
         }
-        for (const q of plot) if (!zone[q] && !under[q] && !bore[q] && top[q] - ground[q] <= LEVEL_M) zone[q] = 1
+        // Where the file stands higher as well: dig it there, or hide what was dug, and the grass of the map lay in the hole.
+        for (const q of plot) if (!zone[q] && !under[q] && !bore[q]) zone[q] = 1
       }
     }
     // Walls and parapets that hold an opening or a floor go with it.

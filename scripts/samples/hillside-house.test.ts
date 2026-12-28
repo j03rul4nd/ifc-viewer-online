@@ -3,8 +3,10 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import * as THREE from 'three'
 import * as WebIFC from 'web-ifc'
 import { insideRing, ModelParts, modelGroundSteps, type ModelGround } from '../../src/lib/geo/model-ground'
+import { buildModelGround } from '../../src/lib/geo/model-ground-mesh'
 
 const read = (p: string): string => readFileSync(path.join(process.cwd(), p), 'utf8')
 const SOIL = read('public/models/hillside-house/hillside-excavation.ifc'), HOUSE = read('public/models/hillside-house/hillside-house.ifc')
@@ -159,8 +161,24 @@ describe('the map gives way to the ground a file brings', () => {
     // The file stands 0.10 m up. Under the map by 0.15 m all over, then in waves of 0.6 m, as between two reliefs.
     expect(kept(measured(soil, () => 0.25))).toEqual([])
     const g = measured(soil, (x, y) => 0.1 + 0.6 * Math.sin(x / 5) * Math.sin(y / 6)), left = kept(g).map((q) => q.split(', ').map(Number))
+    // And over a brow the relief of the map cuts off by a metre: the hole under it has no grass.
+    expect(kept(measured(soil, (x, y) => (y > -12 && y < -5 ? -1.2 : 0)))).toEqual([])
     // At the rim it may stay, no further in than a metre and a half.
     for (const [x, y] of left) expect(Math.min(x - BLOCK.x0, BLOCK.x1 - x, y - BLOCK.y0, BLOCK.y1 - y), `${x}, ${y}`).toBeLessThan(1.8)
+  })
+  it('and ends in earth, no higher than the lower of the two grounds', () => {
+    for (const [name, off] of [['file 0.1 over', 0], ['map 0.1 over', 0.2], ['map 0.4 over', 0.5]] as const) {
+      const map = (x: number, y: number): number => ground(Math.min(16.9, Math.max(-13.9, x)), Math.min(2.9, Math.max(-32.9, y))) + off, file = (x: number, y: number): number => ground(x, y) + 0.1
+      const edge = buildModelGround([measured(soil, () => off)], (x, z) => map(x, -z), false)!.object.children.find((c) => c.name === 'model-ground-edge') as THREE.Mesh, p = edge.geometry.attributes.position, c = edge.geometry.attributes.color
+      expect(p.count).toBeGreaterThan(200); let over = -9
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i) + edge.position.x, y = -(p.getZ(i) + edge.position.z), z = p.getY(i) + edge.position.y
+        if (x < BLOCK.x0 || x > BLOCK.x1 || y < BLOCK.y0 || y > BLOCK.y1) continue
+        over = Math.max(over, z - Math.max(Math.min(map(x, y), file(x, y)), map(x, y) - 0.25))
+        expect(c.getX(i)).toBeGreaterThan(c.getZ(i) * 1.5)
+      }
+      expect(over, name).toBeLessThan(0.12); expect(over, name).toBeGreaterThan(-0.2)
+    }
   })
   it('not to a layer far under a street, nor to the fill beside a tunnel', () => {
     expect(measured(soil, () => 6).earth).toBeUndefined()
