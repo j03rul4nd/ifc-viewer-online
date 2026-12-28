@@ -165,7 +165,7 @@ function hash32(text: string, seed: number): number {
  * A GlobalId derived from what it is for, so exporting the same edits twice
  * gives the same file. Never one that is already in use.
  */
-function newGuid(seed: string, used: Set<string>): string {
+export function newGuid(seed: string, used: Set<string>): string {
   for (let n = 0; ; n++) {
     let bits = 0n
     for (let k = 1; k <= 4; k++) bits = (bits << 32n) | BigInt(hash32(`${n}|${seed}`, Math.imul(k, 0x9e3779b9)))
@@ -563,15 +563,17 @@ class Writer {
   private writeRels(replaced: Map<number, Map<number, number>>): void {
     if (replaced.size === 0) return
     for (const rel of this.ix.rels) {
+      // A set that another edit of this export deletes gets no new relation: it would point at nothing.
+      const own = rel.sets.filter((s) => !this.deleted.has(s))
       const groups = new Map<string, { sets: number[]; elements: number[] }>()
       for (const el of new Set(rel.elements)) {
-        const sets = rel.sets.map((s) => replaced.get(el)?.get(s) ?? s)
+        const sets = own.map((s) => replaced.get(el)?.get(s) ?? s)
         const key = sets.join()
         const group = groups.get(key)
         if (group) group.elements.push(el)
         else groups.set(key, { sets, elements: [el] })
       }
-      const before = rel.sets.join()
+      const before = own.join()
       if ([...groups.keys()].every((k) => k === before)) continue
 
       const args = rawArgs(this.api, this.modelId, rel.id)
