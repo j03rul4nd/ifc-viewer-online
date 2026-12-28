@@ -7,6 +7,7 @@
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { PRODUCT_FILMS, type FilmId } from '../../../src/lib/videos/product-films'
+import { SOON } from '../../../src/lib/videos/videos-page'
 import type { PricingLang } from '../../../src/lib/pricing/pricing-paths'
 
 export type FilmPlan = 'report' | 'pro' | 'project'
@@ -39,7 +40,29 @@ export const FILM_H: Record<PricingLang, string> = {
   ja: '各プランを 20 秒で', th: 'แต่ละแพ็กเกจ ใน 20 วินาที',
 }
 
+/** The film under the title of the price page: "The door and the column". Its loop has no sound and no words, and goes round alone while it is seen; the film, with its sound, only when somebody asks for it. */
+export const DOOR = { loop: '/media/pricing/door-loop.mp4', tall: '/media/pricing/door-loop-tall.mp4', poster: '/media/pricing/door-loop.jpg', tallPoster: '/media/pricing/door-loop-tall.jpg' }
+const PLAY: Record<PricingLang, string> = {
+  en: 'Watch with sound', es: 'Ver con sonido', de: 'Mit Ton ansehen', fr: 'Regarder avec le son', pt: 'Ver com som', it: 'Guarda con l’audio', ca: 'Mira’l amb so', zh: '有声观看', ja: '音声付きで見る', th: 'ดูแบบมีเสียง',
+}
+/** Nothing while a file is missing, so the page can be made before the film. */
+export function doorFigure(root: string, lang: PricingLang): string {
+  const at = `/media/launch/${lang}/film-door`, has = (p: string) => existsSync(path.join(root, 'public', p))
+  if (![DOOR.loop, DOOR.poster, DOOR.tall, DOOR.tallPoster, `${at}.mp4`, `${at}-vertical.mp4`].every(has)) return ''
+  const { title, line } = PRODUCT_FILMS['film-door'][lang]
+  return `
+    <figure class="wrap door"><div class="door-in"><video muted loop playsinline preload="none" width="1920" height="1080" poster="${DOOR.poster}" data-clip data-wide="${DOOR.loop}" data-tall="${DOOR.tall}" data-tall-poster="${DOOR.tallPoster}" data-film="${at}.mp4" data-film-tall="${at}-vertical.mp4" aria-label="${esc(title)}. ${esc(line)}"></video><button type="button" class="door-play" data-cta="door_film"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M8 5.6v12.8a.8.8 0 0 0 1.2.7l10.4-6.4a.8.8 0 0 0 0-1.4L9.2 4.9A.8.8 0 0 0 8 5.6z"/></svg>${esc(PLAY[lang])}</button></div><figcaption>${esc(line)} <span>${esc(SOON[lang])}</span></figcaption></figure>`
+}
+/** Before the script that starts the loops: pressing puts the film where the loop was. */
+export const DOOR_SCRIPT = `(function(){var b=document.querySelector('.door-play');if(!b)return;b.addEventListener('click',function(){var v=b.parentNode.querySelector('video'),t=matchMedia('(max-width:600px)').matches;v.dataset.done='1';v.removeAttribute('data-clip');v.muted=false;v.loop=false;v.controls=true;v.src=v.getAttribute(t?'data-film-tall':'data-film');b.remove();v.focus();var p=v.play();if(p&&p.catch)p.catch(function(){})})})();`
+
 export const FILM_CSS = `
+.door{margin-top:32px;margin-bottom:8px}.door-in{position:relative;border-radius:16px;overflow:hidden;background:#14121f}
+.door video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.door-play{position:absolute;left:20px;bottom:20px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border:0;border-radius:999px;background:rgba(255,253,248,.94);color:#1c1b16;font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
+.door-play:hover{background:#fff}.door-play:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.door figcaption{font-size:14px;color:var(--text-2);line-height:1.5;margin-top:12px;max-width:68ch}.door figcaption span{color:var(--text-3)}
+@media (max-width:600px){.door video{aspect-ratio:4/5}.door-play{left:14px;bottom:14px}}
 .pfilm video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#14121f}
 .pfilm.tall video{aspect-ratio:9/16;max-height:82vh;margin:0 auto}
 .pfilm figcaption{font-size:14px;color:var(--text-2);padding:12px 16px;line-height:1.5}

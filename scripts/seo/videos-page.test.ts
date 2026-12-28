@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { LANGS, SITEMAP_START, render, sitemapBlock, updateLlms, updateSitemap } from './generate-videos-page'
 import { SLUGS } from './core-landings/pages'
 import {
-  FEATURED, LANDING_PATHS, VIDEOS_COPY, allClips, clipHref, clipIds, clipLine, videoClip, videosPath,
+  FEATURED, REPLACED, LANDING_PATHS, VIDEOS_COPY, allClips, clipHref, clipIds, clipLine, videoClip, videosPath,
 } from '../../src/lib/videos/videos-page'
 import { EVERY_BLOG_POST } from '../../src/lib/blog-i18n'
 import manifest from '../../public/media/launch/manifest.json'
@@ -39,7 +39,9 @@ describe('videos page', () => {
   })
 
   it('is driven by the manifest: every clip id shows, film first, every file exists', () => {
-    const ids = [...new Set((manifest as { videos: { id: string }[] }).videos.map((v) => v.id))]
+    const every = [...new Set((manifest as { videos: { id: string }[] }).videos.map((v) => v.id))]
+    // An older film leaves the page only when one that takes its place is there.
+    const ids = every.filter((id) => !REPLACED[id]?.some((by) => every.includes(by)))
     expect(clipIds().sort()).toEqual(ids.sort())
     expect(clipIds()[0]).toBe(FEATURED)
     for (const l of LANGS) {
