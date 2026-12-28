@@ -850,6 +850,8 @@ export function* appendEarthworks(sink: StructureSink, works: Earthworks): Steps
 
 /** Drawn before everything else, so the lid can close over what is inside. */
 export const INTERIOR_ORDER = -20
+/** The far ground of the map, one plane the size of the world: its depth is not to be trusted, so everything is drawn over it. */
+export const FAR_GROUND_ORDER = INTERIOR_ORDER - 1
 export const LID_ORDER = -18
 /** The lid's name, for whoever has to close the ground again. */
 export const GROUND_LID = 'osm-ground-openings'

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import * as THREE from 'three'
 import { jitterLens, jitterOf, StillSampler, stillSamplesFor, STILL_SAMPLES, STILL_MAX_PIXELS } from './still-image'
+import { ACTIVE_MS, FrameGate } from './render-governor'
 
 const quiet = { still: true, changed: false, lively: false }
 const water = { still: true, changed: false, lively: true }
@@ -126,4 +127,35 @@ describe('jitterLens', () => {
       expect([...cam.projectionMatrix.elements, ...cam.projectionMatrixInverse.elements]).toEqual(before)
     }
   })
+})
+
+// A pipe of a model arrived between the last sample and the reference, after a frame slower than a wake:
+// both later drawings agreed on it, so the old picture, without the pipe, stayed on screen in its shape.
+it('makes the picture again when something came right before its reference, however slow that frame was', () => {
+  for (const samples of [STILL_SAMPLES, stillSamplesFor(2e6, false, false, 500e6)]) {
+    const gate = new FrameGate(0), sampler = new StillSampler(samples)
+    let t = 10_000
+    const draw = () => { expect(gate.shouldRender(t, false, 0)).toBe(true); sampler.begin({ still: true, changed: gate.news, lively: false }); return sampler.end().kind }
+    for (let i = 0; i < samples; i++, t += 16) expect(draw()).toBe('sample')
+    gate.wake(t)
+    t += ACTIVE_MS + 200
+    // Into the mean, held inside what this drawing shows; no reference until the news is in it.
+    expect(draw()).toBe('sample')
+    t += 16
+    expect(draw()).toBe('sample')
+    expect(sampler.wantsMore).toBe(true)
+  }
+})
+
+it('takes no reference while parts keep arriving, and takes it once they stop', () => {
+  const s = new StillSampler(4)
+  for (let i = 0; i < 40; i++) {
+    s.begin(change)
+    const step = s.end()
+    expect(step.kind).toBe('sample')
+    if (i > 0) expect(step).toMatchObject({ clamp: true, show: true })
+  }
+  const after = Array.from({ length: 4 }, () => { s.begin(quiet); return s.end().kind })
+  expect(after).toContain('reference')
+  expect(after[after.length - 1]).toBe('hold')
 })

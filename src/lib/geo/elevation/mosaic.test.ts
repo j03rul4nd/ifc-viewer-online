@@ -16,6 +16,12 @@ describe('mosaicChain', () => {
     expect(ids(42.70, 0.79)).toEqual(['mapterhorn', 'ign-mdt', 'terrarium'])
     expect(ids(42.58, 1.652)).toEqual(['mapterhorn', 'ign-mdt', 'terrarium'])
   })
+  it('Delft and Eindhoven: the Dutch survey, then Terrarium; not where the tiles were measured wrong', () => {
+    expect(ids(52.0115, 4.359)).toEqual(['mapterhorn-nl', 'terrarium'])
+    expect(ids(51.44, 5.48)).toEqual(['mapterhorn-nl', 'terrarium'])
+    expect(ids(52.28, 5.92)).toEqual(['terrarium']) // Apeldoorn: roofs and trees
+    expect(ids(51.48, 4.66)).toEqual(['terrarium']) // the border: Belgian datum
+  })
   it('Madrid: IGN, then Terrarium', () => {
     expect(ids(40.42, -3.70)).toEqual(['ign-mdt', 'terrarium'])
   })

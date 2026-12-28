@@ -940,6 +940,8 @@ export interface ViewerAPI {
    * the geo system.
    */
   mapGroundAt(x: number, z: number): number | null
+  /** Scene height of a level over the datum on the map's relief as drawn. Null without relief. */
+  mapLevelY(elevationM: number): number | null
   /**
    * The map's own lat/lon ↔ scene pairing (geo-system getAnchor): what data
    * layers project through while the map is on. Null when the map is off.
@@ -1426,8 +1428,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     if (!governorReady) return
     cameraMoving = false
     gesture.pause()
-    wakeRenderer()
-    // Resting changes nothing in the picture: it may start to sharpen.
+    // Resting changes nothing in the picture: it may start to sharpen. A tile that
+    // came with the last move keeps its own news.
+    frameGate.wake(performance.now(), ACTIVE_MS, false)
     wokenAt = -Infinity
   }
   {
@@ -1511,7 +1514,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (moved) remade = false
       const settled = !remade && now - lastMoveFrame > REMAKE_MS
       if (settled) remade = true
-      const announced = renderer.needsUpdate || now - wokenAt < ACTIVE_MS || (busy && every > 0) || settled
+      const announced = renderer.needsUpdate || frameGate.news || now - wokenAt < ACTIVE_MS || (busy && every > 0) || settled
       busy = every <= 0
       if (import.meta.env.DEV) drawn++
       if (moved && !shotSession) {
@@ -6967,6 +6970,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
     mapGroundAt(x, z) {
       return geoSystemInstance?.groundAtWorld(x, z) ?? null
+    },
+
+    mapLevelY(elevationM) {
+      return geoSystemInstance?.reliefYOfElevation(elevationM) ?? null
     },
 
     mapAnchor() {

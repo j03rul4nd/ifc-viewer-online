@@ -272,7 +272,15 @@
       "name": "Helsinki · Estaciones meteorológicas (FMI)",
       "hint": "Temperatura, viento, humedad y lluvia cada 10 min · sin clave"
     },
-    "privacy": "Cada fuente se lee directamente de su servidor (indicado en la tarjeta), que ve tu dirección IP y, en la mayoría, la zona alrededor del emplazamiento. No se envía nada del modelo."
+    "privacy": "Cada fuente se lee directamente de su servidor (indicado en la tarjeta), que ve tu dirección IP y, en la mayoría, la zona alrededor del emplazamiento. No se envía nada del modelo.",
+    "rioned-pipes": {
+      "name": "Alcantarillado de los Países Bajos",
+      "hint": "Tubos con su diámetro y su cota, del registro nacional · 400 m alrededor · datos fijos"
+    },
+    "rioned-manholes": {
+      "name": "Pozos de los Países Bajos",
+      "hint": "Ancho, profundidad y cota de la tapa · 400 m alrededor · datos fijos"
+    }
   },
   "live": {
     "toggle": "Actualización en vivo",
@@ -358,7 +366,19 @@
     "offset": "Separar",
     "offsetHint": "Desplaza cada línea a la derecha de su sentido, para que las calles de doble sentido muestren los dos.",
     "flow": "Animar flujo",
-    "flowSpeed": "Velocidad del flujo"
+    "flowSpeed": "Velocidad del flujo",
+    "asPipe": "Dibujar como tubos",
+    "asPipeHint": "Necesita la cota del fondo del tubo, en metros sobre el nivel de referencia del país. Las líneas sin cota se quedan planas.",
+    "diameter": "Diámetro",
+    "levelStart": "Cota inicial",
+    "levelEnd": "Cota final",
+    "unit": "Unidad",
+    "noField": "No está en los datos",
+    "asPit": "Dibujar como pozos",
+    "asPitHint": "Necesita la cota de la tapa, en metros sobre el nivel de referencia del país. Los puntos sin cota conservan su símbolo.",
+    "pitWidth": "Ancho",
+    "pitDepth": "Profundidad",
+    "pitTop": "Cota de la tapa"
   },
   "zoom": {
     "detail": "Símbolo completo + texto hasta",
@@ -953,5 +973,12 @@
     "crsHint": "El archivo no dice qué sistema de coordenadas usa. Escribe su código EPSG, por ejemplo 25830 para casi toda España o 25831 para Cataluña.",
     "crsApply": "Colocar",
     "truncated": "{{name}}: se muestran {{shown}} de {{total}} elementos, para que el navegador no se sature."
+  },
+  "sewer": {
+    "mixed": "Residual y lluvia juntas",
+    "foul": "Agua residual",
+    "rain": "Lluvia",
+    "pressure": "Tubo a presión",
+    "ground": "Agua del terreno"
   }
 }

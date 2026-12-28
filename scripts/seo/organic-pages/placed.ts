@@ -23,6 +23,13 @@ export const PLACED: Placed[] = [
       es: 'Estructura, carretera, ventilación, electricidad, seguridad y drenaje. Para probar varias disciplinas y sistemas conectados.',
       de: 'Bauwerk, Straße, Lüftung, Elektro, Sicherheit und Entwässerung. Zum Testen mehrerer Gewerke und verbundener Systeme.',
       fr: 'Structure, route, ventilation, électricité, sécurité et drainage. Pour tester plusieurs lots et des systèmes reliés.' } },
+  { files: ['/models/canal-house/canal-house-drains.ifc'], scene: 'delft-canal-house', post: 'house-drains-sewer-level-ifc-wfs', img: hero('canal-house'),
+    name: { en: 'House with its drains', es: 'Casa con sus desagües', de: 'Haus mit seinen Abflüssen', fr: 'Maison avec ses évacuations' },
+    use: {
+      en: 'A brick house with a basement, a pump and three drain systems, over the real sewer of its street. For testing pipes, slopes and levels.',
+      es: 'Una casa de ladrillo con sótano, bomba y tres sistemas de desagüe, sobre el alcantarillado real de su calle. Para probar tuberías, pendientes y cotas.',
+      de: 'Ein Backsteinhaus mit Keller, Pumpe und drei Abflusssystemen, über dem echten Kanal seiner Straße. Zum Testen von Rohren, Gefälle und Höhen.',
+      fr: 'Une maison en brique avec cave, pompe et trois réseaux d’évacuation, au-dessus du vrai égout de sa rue. Pour tester tuyaux, pentes et niveaux.' } },
   { files: ['/models/wind-turbine/wind-turbine-navarre.ifc', '/models/wind-turbine/wind-turbine-old-size.ifc'], scene: 'wind-turbine-navarre', post: 'wind-turbine-ifc-model', img: hero('wind-turbine'),
     name: { en: 'Wind turbine on a ridge', es: 'Aerogenerador en una sierra', de: 'Windrad auf einem Bergrücken', fr: 'Éolienne sur une crête' },
     use: {

@@ -8,7 +8,7 @@
 /** [west, south, east, north] in degrees (EPSG:4326). */
 export type Bbox4326 = [number, number, number, number]
 
-export type VerticalDatum = 'EGM2008' | 'EGM96' | 'REDNAP' | 'unknown'
+export type VerticalDatum = 'EGM2008' | 'EGM96' | 'REDNAP' | 'NAP' | 'unknown'
 export type SurfaceKind = 'DSM' | 'DTM' | 'mixed'
 export type ProviderTier = 'free' | 'paid'
 /** How the user must read a value: a survey's own, derived from a DEM, or a simulation. */

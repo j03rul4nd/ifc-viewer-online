@@ -272,7 +272,15 @@
       "name": "Hèlsinki · Estacions meteorològiques (FMI)",
       "hint": "Temperatura, vent, humitat i pluja cada 10 min · sense clau"
     },
-    "privacy": "Cada font es llegeix directament del seu servidor (indicat a la targeta), que veu la teva adreça IP i, en la majoria, la zona al voltant de l'emplaçament. No s'envia res del model."
+    "privacy": "Cada font es llegeix directament del seu servidor (indicat a la targeta), que veu la teva adreça IP i, en la majoria, la zona al voltant de l'emplaçament. No s'envia res del model.",
+    "rioned-pipes": {
+      "name": "Clavegueram dels Països Baixos",
+      "hint": "Tubs amb el diàmetre i la cota, del registre nacional · 400 m al voltant · dades fixes"
+    },
+    "rioned-manholes": {
+      "name": "Pous dels Països Baixos",
+      "hint": "Amplada, profunditat i cota de la tapa · 400 m al voltant · dades fixes"
+    }
   },
   "live": {
     "toggle": "Actualització en directe",
@@ -358,7 +366,19 @@
     "offset": "Separar",
     "offsetHint": "Desplaça cada línia a la dreta del seu sentit, perquè els carrers de doble sentit en mostrin tots dos.",
     "flow": "Animar flux",
-    "flowSpeed": "Velocitat del flux"
+    "flowSpeed": "Velocitat del flux",
+    "asPipe": "Dibuixa com a tubs",
+    "asPipeHint": "Necessita la cota del fons del tub, en metres sobre el nivell de referència del país. Les línies sense cota es queden planes.",
+    "diameter": "Diàmetre",
+    "levelStart": "Cota inicial",
+    "levelEnd": "Cota final",
+    "unit": "Unitat",
+    "noField": "No és a les dades",
+    "asPit": "Dibuixa com a pous",
+    "asPitHint": "Necessita la cota de la tapa, en metres sobre el nivell de referència del país. Els punts sense cota conserven el símbol.",
+    "pitWidth": "Amplada",
+    "pitDepth": "Profunditat",
+    "pitTop": "Cota de la tapa"
   },
   "zoom": {
     "detail": "Símbol complet + text fins a",
@@ -953,5 +973,12 @@
     "crsHint": "El fitxer no diu quin sistema de coordenades fa servir. Escriu-ne el codi EPSG, per exemple 25831 per a Catalunya.",
     "crsApply": "Col·loca",
     "truncated": "{{name}}: es mostren {{shown}} de {{total}} elements, perquè el navegador no se saturi."
+  },
+  "sewer": {
+    "mixed": "Residual i pluja juntes",
+    "foul": "Aigua residual",
+    "rain": "Pluja",
+    "pressure": "Tub a pressió",
+    "ground": "Aigua del terreny"
   }
 }
