@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { createSectionGround, crossings, cutFrame, earthFace, earthGrid, heightAt, lidFringe, sheetOf, standingInGround, toneAt, type SheetSection } from './section-ground'
+import { createSectionGround, crossings, cutFrame, earthFace, earthGrid, heightAt, lidFringe, putInGround, sheetOf, standingInGround, toneAt, type SheetSection } from './section-ground'
 
 const cut = { point: new THREE.Vector3(0, 0, 0), normal: new THREE.Vector3(0, 0, 1) }
 const frame = cutFrame(cut, { x: 0, z: 0 })!
@@ -51,6 +51,34 @@ describe('cut face of the ground', () => {
     expect(await standingInGround(model([], []))).toBeUndefined()
     expect(await standingInGround(model([2], []))).toEqual([1, 3, 4])
     expect(await standingInGround(model([2], [4]))).toEqual([1, 3])
+  })
+
+  it('tells the gravel, the pipe and the earth behind a wall apart, each in its colour', async () => {
+    const colours: Record<number, { r: number; g: number; b: number }> = { 90: { r: 115, g: 87, b: 59 }, 91: { r: 158, g: 156, b: 148 }, 92: { r: 199, g: 117, b: 46 }, 93: { r: 51, g: 33, b: 20 }, 94: { r: 1, g: 2, b: 3 } }
+    const model = (fills: number[], hidden: number[] = []) => ({
+      getItemsByVisibility: async (v: boolean) => v ? [1, 2, 3, 4].filter((i) => !hidden.includes(i)) : hidden,
+      getItemsOfCategories: async ([is]: RegExp[]): Promise<Record<string, number[]>> => is.test('IFCEARTHWORKSFILL') ? { IFCEARTHWORKSFILL: fills } : is.test('IFCPIPESEGMENT') ? { IFCPIPESEGMENT: [3] } : {},
+      getGlobalTranformsIdsOfItems: async (ids: number[]) => ids.map((i) => i + 500),
+      getGlobalTransforms: async (ids: number[]) => new Map(ids.map((i) => [i, { itemId: i - 500 }])),
+      // The wall is 4, and the pipe has its holes in a second colour.
+      getSamples: async () => new Map([[1, 504, 94], [2, 503, 92], [3, 503, 93], [4, 502, 91], [5, 501, 90]].map(([k, item, material]) => [k, { item, material }])),
+      getMaterials: async (ids: number[]) => new Map(ids.map((i) => [i, colours[i]])),
+    })
+    const said = async (m: ReturnType<typeof model>): Promise<Array<[string, number[]]>> => (await putInGround(m)).map((p) => [p.colour.getHexString(), p.ids])
+    // The pipe last, over the gravel it lies in, and once.
+    expect(await said(model([1, 2]))).toEqual([['73573b', [1]], ['9e9c94', [2]], ['c7752e', [3]]])
+    expect(await said(model([1, 2], [1]))).toEqual([['9e9c94', [2]], ['c7752e', [3]]])
+    expect(await said(model([]))).toEqual([])
+    const grey = new THREE.Color('#9e9c94')
+    // Drawn over the one tone of the model, and never taken for a floor or a roof of a room.
+    const scene = new THREE.Scene(), wall = rects([-1, -5, 0, 0]), gravel = { ...rects([0, -5, 1, 0]), colour: grey }
+    const g = createSectionGround({ scene, streetProfile: () => flat, sections: async () => [wall, gravel], focus: () => ({ x: 0, z: 0, low: -5 }) })
+    for (let i = 0; i < 3; i++) g.update([cut], 'a', { glow: 0, cap: '#554c44' })
+    await new Promise((r) => setTimeout(r, 0))
+    const caps: THREE.Mesh[] = []; scene.traverse((o) => { if (o.name === 'section-part' || o.name === 'section-cap') caps.push(o as THREE.Mesh) })
+    expect(caps.map((m) => m.name)).toEqual(['section-cap', 'section-part'])
+    expect(caps[1].renderOrder).toBeGreaterThan(caps[0].renderOrder)
+    expect((caps[1].material as THREE.MeshBasicMaterial).color.getHex()).toBe(grey.getHex())
   })
 
   it('closes the slit between the lid of an opening and the ground, and no more', () => {
