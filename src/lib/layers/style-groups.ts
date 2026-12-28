@@ -199,6 +199,11 @@ export function completeStyle(given: Loose<LayerStyle> | null | undefined, color
   }
 }
 
+/** True when some of the layer is drawn as pipes or pits: things that lie under the street. */
+export function drawsUnderground(style: LayerStyle): boolean {
+  return [style.fallback, ...style.groups.filter((g) => g.visible).map((g) => g.style)].some((s) => !!s.line.tube || !!s.point.shaft)
+}
+
 let seq = 0
 export const newGroupId = (): string => `g${Date.now().toString(36)}${(seq++).toString(36)}`
 

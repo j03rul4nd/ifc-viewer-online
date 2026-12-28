@@ -24,6 +24,7 @@ import { LIVING_MODEL_POSTS_PT } from './living-models-pt'
 import { BUILT_MODEL_POSTS_PT } from './built-models-pt'
 import { SNOW_GONDOLA_POST_PT } from './snow-gondola-pt'
 import { WIND_TURBINE_POST_PT } from './wind-turbine-pt'
+import { CANAL_HOUSE_POST_PT } from './canal-house-pt'
 import { EXPORT_SYMPTOM_POSTS_PT } from './export-symptoms-pt'
 
 export const BLOG_POSTS_PT: BlogPost[] = [
@@ -26645,5 +26646,6 @@ export const BLOG_POSTS_PT: BlogPost[] = [
   ...BUILT_MODEL_POSTS_PT,
   SNOW_GONDOLA_POST_PT,
   WIND_TURBINE_POST_PT,
+  CANAL_HOUSE_POST_PT,
   ...EXPORT_SYMPTOM_POSTS_PT,
 ]

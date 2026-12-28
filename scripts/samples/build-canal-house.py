@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import housing_kit as H
 import mesh_kit
 from housing_kit import PI, clad, floor, plate, wall, wall_y
+from flat_shapes import bed, sofa
 from ifc_model import Model, offset
 from mesh_kit import Kit
 
@@ -57,6 +58,7 @@ MAT = {
     'oak-a': ('Oak board', 'Wood', (.66, .50, .33), 0), 'oak-b': ('Oak board, dark', 'Wood', (.58, .43, .28), 0), 'oak-c': ('Oak board, light', 'Wood', (.72, .56, .38), 0), 'concrete': ('Watertight concrete', 'Concrete', (.60, .60, .58), 0),
     'tile-a': ('Floor tile, grey', 'Ceramic', (.62, .63, .62), 0), 'tile-b': ('Floor tile, light grey', 'Ceramic', (.70, .71, .69), 0), 'delft': ('Wall tile, white', 'Ceramic', (.90, .92, .92), 0), 'delft-b': ('Wall tile, blue', 'Ceramic', (.36, .50, .70), 0),
     'white': ('Sanitary ware', 'Ceramic', (.95, .95, .94), 0), 'chrome': ('Chrome', 'Steel', (.78, .80, .82), 0), 'unit': ('Kitchen unit', 'Wood', (.24, .32, .38), 0), 'top': ('Worktop', 'Stone', (.86, .85, .81), 0), 'plate': ('White enamel', 'Steel', (.90, .90, .89), 0), 'plate-2': ('Grey enamel', 'Steel', (.70, .71, .72), 0), 'car-glass': ('Dark glass', 'Glass', (.10, .12, .14), 0),
+    'sofa': ('Sofa, blue grey', 'Textile', (.36, .45, .52), 0), 'cushion': ('Cushion, ochre', 'Textile', (.80, .60, .28), 0), 'rug': ('Wool, warm grey', 'Textile', (.72, .66, .58), 0), 'bed': ('Bed linen', 'Textile', (.93, .92, .89), 0), 'door-old': ('Furniture oak', 'Wood', (.55, .41, .27), 0),
     'waste': ('Waste pipe, falls by itself', 'PVC', (.20, .62, .36), 0), 'pumped': ('Waste pipe of the basement', 'PVC', (.86, .33, .20), 0), 'press': ('Pressure pipe', 'PE', (.90, .55, .12), 0), 'rain': ('Rainwater pipe', 'PVC', (.18, .46, .82), 0),
     'pit': ('Pit, polyethylene', 'PE', (.24, .25, .27), 0), 'pump': ('Pump', 'Cast iron', (.13, .32, .55), 0), 'valve': ('Valve', 'Brass', (.78, .62, .25), 0), 'zinc': ('Zinc', 'Zinc', (.60, .63, .65), 0), 'cable': ('Cable', 'Copper', (.12, .12, .12), 0),
 }
@@ -235,6 +237,29 @@ k = Kit().lathe('chrome', [(.09, ZB + .001), (.09, ZB + .004)], 24, .2, 4.4, 't'
 for i in range(5): k.box('car-glass', .2 - .06, 4.4 - .052 + i * .023, ZB + .0045, .2 + .06, 4.4 - .044 + i * .023, ZB + .005, 'b')
 FD = put('IfcWasteTerminal', 'Floor drain, basement', B, k, 'FLOORWASTE')
 
+# Furniture, for the size of the rooms
+def thing(name, lv, k, x=0.0, y=0.0, z=0.0, yaw=0.0): return put('IfcFurniture', name, lv, Kit().merge(k, x, y, z, yaw), None)
+
+
+k = Kit(); sofa(k, 0, 0); thing('Sofa', G, k, IN[2] - .05, 1.55, 0, PI / 2)
+thing('Rug', G, Kit().box('rug', .15, 1.7, .001, 1.75, 3.6, .012, 'b')); k = Kit().soft('door-old', .55, 2.25, .34, 1.25, 3.1, .38, .01)
+for a in (.6, 1.17):
+    for b in (2.3, 3.02): k.box('door-old', a, b, 0, a + .035, b + .035, .34)
+thing('Low table', G, k)
+k = Kit().soft('door-old', .2, 8.0, .72, 1.0, 9.8, .76, .01)
+for a in (.24, .92):
+    for b in (8.05, 9.7): k.box('door-old', a, b, 0, a + .045, b + .045, .72)
+thing('Table', G, k)
+for i, (a, b, t) in enumerate(((-.05, 8.5, PI / 2), (-.05, 9.3, PI / 2), (1.25, 8.5, -PI / 2), (1.25, 9.3, -PI / 2))): thing(f'Chair {i + 1}', G, H.chair('door-old'), a, b, 0, t)
+thing('Double bed', F1, bed(0, 0, 1.6, 2.05), IN[2] - .10, .95, Z1, PI / 2); thing('Bed', F1, bed(0, 0, .95, 2.05), IN[2] - .10, 8.2, Z1, PI / 2)
+thing('Wardrobe', F1, Kit().soft('wood-white', 1.35, 3.55, Z1, 2.75, 4.12, Z1 + 2.15, .01))
+k = Kit()
+for j in range(4): k.box('steel', 1.75, 4.55 + j * 0, ZB + .3 + j * .5, 2.85, 5.0, ZB + .33 + j * .5)
+for a in (1.76, 2.81):
+    for b in (4.56, 4.96): k.box('steel', a, b, ZB, a + .03, b + .03, ZB + 1.9)
+for i, (a, z, c) in enumerate(((1.85, .33, 'unit'), (2.3, .33, 'rug'), (1.9, .83, 'cushion'), (2.35, .83, 'unit'), (2.05, 1.33, 'rug'))): k.soft(c, a, 4.6, ZB + z, a + .38, 4.93, ZB + z + .28, .01)
+thing('Shelf with boxes', B, k)
+
 # ── Drains ────────────────────────────────────────────────────────────────────
 GRAV, PUMPED, RAIN = [T_G, S_G, T_1, S_1, B_1, D_1, K_G], [D_B, T_B, S_B, W_B, FD], []
 E = m.E
@@ -361,6 +386,20 @@ def step(title, text, eye, to, ground=None, cut=None):
     return s
 
 
+TOUR = [                                                                # title and text of each step, in the ten languages of the site
+    ({"en": "A house by a canal", "es": "Una casa junto a un canal", "ca": "Una casa al costat d’un canal", "fr": "Une maison au bord d’un canal", "de": "Ein Haus an einer Gracht", "it": "Una casa su un canale", "pt": "Uma casa junto a um canal", "ja": "運河沿いの家", "zh": "运河边的房子", "th": "บ้านริมคลอง"},
+     {"en": "A narrow brick house with a basement, as an IFC 4.3 file, on a car park in Delft. The house is invented. The sewer under the street is real.", "es": "Una casa estrecha de ladrillo con sótano, en un archivo IFC 4.3, sobre un aparcamiento de Delft. La casa es inventada. El alcantarillado de la calle es real.", "ca": "Una casa estreta de maó amb soterrani, en un fitxer IFC 4.3, sobre un aparcament de Delft. La casa és inventada. El clavegueram del carrer és real.", "fr": "Une maison étroite en brique avec sous-sol, dans un fichier IFC 4.3, sur un parking de Delft. La maison est inventée. L’égout de la rue est réel.", "de": "Ein schmales Backsteinhaus mit Keller als IFC-4.3-Datei, auf einem Parkplatz in Delft. Das Haus ist erfunden. Der Kanal unter der Straße ist echt.", "it": "Una casa stretta in mattoni con cantina, in un file IFC 4.3, su un parcheggio di Delft. La casa è inventata. La fognatura della strada è reale.", "pt": "Uma casa estreita de tijolo com cave, num ficheiro IFC 4.3, num parque de estacionamento de Delft. A casa é inventada. O esgoto da rua é real.", "ja": "地下室のある細長いれんが造りの家。IFC 4.3のファイルを、デルフトの駐車場に置きました。家は架空ですが、道路の下水道は本物です。", "zh": "一栋带地下室的窄砖房，IFC 4.3 文件，放在代尔夫特的一处停车场上。房子是虚构的，街道下的下水道是真实的。", "th": "บ้านอิฐหลังแคบมีชั้นใต้ดิน เป็นไฟล์ IFC 4.3 วางบนลานจอดรถในเดลฟต์ ตัวบ้านสมมติขึ้น แต่ท่อระบายน้ำใต้ถนนเป็นของจริง"}),
+    ({"en": "The real sewer under the street", "es": "El alcantarillado real bajo la calle", "ca": "El clavegueram real sota el carrer", "fr": "Le vrai égout sous la rue", "de": "Der echte Kanal unter der Straße", "it": "La vera fognatura sotto la strada", "pt": "O esgoto real sob a rua", "ja": "道路の下の本物の下水道", "zh": "街道下真实的下水道", "th": "ท่อระบายน้ำจริงใต้ถนน"},
+     {"en": "The ground turns to glass. Pipes and manholes come from the Dutch register of urban water when the scene opens, each with its own width and level.", "es": "El suelo se vuelve cristal. Los tubos y los pozos llegan del registro holandés de aguas urbanas al abrir la escena, cada uno con su ancho y su cota.", "ca": "El terra es torna vidre. Els tubs i els pous arriben del registre holandès d’aigües urbanes en obrir l’escena, cadascun amb la seva amplada i la seva cota.", "fr": "Le sol devient du verre. Tuyaux et regards arrivent du registre néerlandais des eaux urbaines à l’ouverture de la scène, chacun avec sa largeur et sa cote.", "de": "Der Boden wird zu Glas. Rohre und Schächte kommen beim Öffnen der Szene aus dem niederländischen Register, jedes mit seiner Breite und Höhe.", "it": "Il suolo diventa vetro. Tubi e pozzetti arrivano dal registro olandese delle acque urbane all’apertura della scena, ognuno con la sua larghezza e la sua quota.", "pt": "O chão torna-se vidro. Os tubos e as caixas chegam do registo neerlandês de águas urbanas ao abrir a cena, cada um com a sua largura e a sua cota.", "ja": "地面がガラスになります。管とマンホールは、シーンを開くときにオランダの都市水道台帳から届きます。どれも自分の幅と高さを持っています。", "zh": "地面变成玻璃。打开场景时，管道和检查井从荷兰城市水务登记库读取，各有自己的宽度和标高。", "th": "พื้นดินกลายเป็นกระจก ท่อและบ่อพักมาจากทะเบียนน้ำในเมืองของเนเธอร์แลนด์เมื่อเปิดฉาก แต่ละชิ้นมีความกว้างและระดับของตัวเอง"}),
+    ({"en": "The ground floor drains by itself", "es": "La planta baja desagua sola", "ca": "La planta baixa desguassa sola", "fr": "Le rez-de-chaussée s’écoule seul", "de": "Das Erdgeschoss entwässert von selbst", "it": "Il piano terra scarica da solo", "pt": "O rés do chão escoa sozinho", "ja": "1階は自然に流れる", "zh": "一层可以自流排水", "th": "ชั้นล่างระบายน้ำได้เอง"},
+     {"en": "The green pipe falls one centimetre per metre and reaches the street 49 cm above the top of the sewer. It needs no pump.", "es": "El tubo verde baja un centímetro por metro y llega a la calle 49 cm por encima del colector. No necesita bomba.", "ca": "El tub verd baixa un centímetre per metre i arriba al carrer 49 cm per sobre del col·lector. No li cal bomba.", "fr": "Le tuyau vert descend d’un centimètre par mètre et arrive dans la rue 49 cm au-dessus de l’égout. Pas besoin de pompe.", "de": "Das grüne Rohr fällt einen Zentimeter pro Meter und kommt 49 cm über dem Scheitel des Kanals an. Es braucht keine Pumpe.", "it": "Il tubo verde scende di un centimetro al metro e arriva in strada 49 cm sopra la fognatura. Non serve una pompa.", "pt": "O tubo verde desce um centímetro por metro e chega à rua 49 cm acima do coletor. Não precisa de bomba.", "ja": "緑の管は1メートルごとに1センチ下がり、下水管の上端より49 cm高い位置で道路に届きます。ポンプは要りません。", "zh": "绿色管道每米下降一厘米，到达街道时比下水道顶部高 49 厘米。不需要水泵。", "th": "ท่อสีเขียวลาดลงหนึ่งเซนติเมตรต่อเมตร ไปถึงถนนที่ระดับสูงกว่าหลังท่อสาธารณะ 49 ซม. ไม่ต้องใช้ปั๊ม"}),
+    ({"en": "The basement lies too low", "es": "El sótano está demasiado bajo", "ca": "El soterrani és massa avall", "fr": "Le sous-sol est trop bas", "de": "Der Keller liegt zu tief", "it": "La cantina è troppo in basso", "pt": "A cave está demasiado baixa", "ja": "地下室は低すぎる", "zh": "地下室太低", "th": "ชั้นใต้ดินอยู่ต่ำเกินไป"},
+     {"en": "Its drain, in red, ends 1.11 m below the bottom of the sewer. The water gathers in a pit, and a pump first lifts it above the level of the street.", "es": "Su desagüe, en rojo, acaba 1,11 m por debajo del fondo del colector. El agua se junta en un pozo y una bomba la sube primero por encima del nivel de la calle.", "ca": "El seu desguàs, en vermell, acaba 1,11 m per sota del fons del col·lector. L’aigua s’ajunta en un pou i una bomba la puja primer per sobre del nivell del carrer.", "fr": "Son évacuation, en rouge, finit 1,11 m sous le fond de l’égout. L’eau se rassemble dans une fosse, et une pompe la remonte d’abord au-dessus du niveau de la rue.", "de": "Sein Abfluss, in Rot, endet 1,11 m unter der Sohle des Kanals. Das Wasser sammelt sich in einem Schacht, und eine Pumpe hebt es erst über die Höhe der Straße.", "it": "Il suo scarico, in rosso, finisce 1,11 m sotto il fondo della fognatura. L’acqua si raccoglie in un pozzetto e una pompa la solleva prima sopra il livello della strada.", "pt": "O seu esgoto, a vermelho, acaba 1,11 m abaixo do fundo do coletor. A água junta-se num poço e uma bomba eleva-a primeiro acima do nível da rua.", "ja": "赤い排水管の終点は、下水管の底より1.11 m低い位置です。水はピットに集まり、ポンプがまず道路より高い所まで持ち上げます。", "zh": "红色排水管的末端比下水道管底低 1.11 米。水先汇集到集水坑，再由水泵提升到高于街道的位置。", "th": "ท่อสีแดงสิ้นสุดต่ำกว่าก้นท่อสาธารณะ 1.11 ม. น้ำรวมลงในบ่อ แล้วปั๊มยกขึ้นให้สูงกว่าระดับถนนก่อน"}),
+    ({"en": "Rain stays apart", "es": "La lluvia va aparte", "ca": "La pluja va a part", "fr": "La pluie reste à part", "de": "Regen bleibt getrennt", "it": "La pioggia va a parte", "pt": "A chuva vai à parte", "ja": "雨水は別に", "zh": "雨水单独走", "th": "น้ำฝนแยกต่างหาก"},
+     {"en": "Blue is rain. The register shows a single sewer in this street, so both pipes end in it. Kept apart, they are ready for the day it gets a second one.", "es": "Lo azul es lluvia. El registro muestra un solo colector en esta calle, así que los dos tubos acaban en él. Separados, están listos para el día en que haya otro.", "ca": "El blau és pluja. El registre mostra un sol col·lector en aquest carrer, i els dos tubs hi acaben. Separats, estan a punt per al dia que n’hi hagi un altre.", "fr": "Le bleu, c’est la pluie. Le registre montre un seul égout dans cette rue : les deux tuyaux y finissent. Séparés, ils sont prêts pour le jour où il y en aura un second.", "de": "Blau ist Regen. Das Register zeigt in dieser Straße nur einen Kanal, also enden beide Rohre darin. Getrennt sind sie bereit, falls ein zweiter kommt.", "it": "Il blu è pioggia. Il registro mostra una sola fognatura in questa strada, quindi i due tubi finiscono lì. Separati, sono pronti per il giorno in cui ce ne sarà una seconda.", "pt": "O azul é chuva. O registo mostra um só coletor nesta rua, por isso os dois tubos acabam nele. Separados, estão prontos para o dia em que houver outro.", "ja": "青は雨水です。台帳によるとこの通りの下水管は1本だけなので、2本ともそこに入ります。分けておけば、雨水管ができた日にすぐつなげます。", "zh": "蓝色是雨水。登记库显示这条街只有一条下水道，所以两根管都接入其中。分开布置，将来有第二条时就能直接改接。", "th": "สีน้ำเงินคือน้ำฝน ทะเบียนแสดงท่อสาธารณะเพียงเส้นเดียวในถนนนี้ ทั้งสองท่อจึงไปลงที่เดียวกัน เมื่อแยกไว้ก็พร้อมสำหรับวันที่มีเส้นที่สอง"}),
+    ({"en": "Ask the whole district", "es": "Pregunta a todo el barrio", "ca": "Pregunta a tot el barri", "fr": "Interrogez tout le quartier", "de": "Frag das ganze Viertel", "it": "Interroga tutto il quartiere", "pt": "Pergunte a todo o bairro", "ja": "町全体に聞いてみる", "zh": "查看整个街区", "th": "ดูได้ทั้งย่าน"},
+     {"en": "Click a pipe or a manhole to read its size, level and material. Not every town writes the levels down: Delft does for nearly all, Utrecht and Leiden for none we saw.", "es": "Pulsa un tubo o un pozo y lee su medida, su cota y su material. No todas las ciudades apuntan las cotas: Delft casi todas; en Utrecht y Leiden no vimos ninguna.", "ca": "Prem un tub o un pou i llegeix-ne la mida, la cota i el material. No totes les ciutats apunten les cotes: Delft gairebé totes; a Utrecht i Leiden no en vam veure cap.", "fr": "Cliquez sur un tuyau ou un regard pour lire sa taille, sa cote et son matériau. Toutes les villes ne notent pas les cotes : Delft presque toutes, Utrecht et Leyde aucune de celles que nous avons vues.", "de": "Klick auf ein Rohr oder einen Schacht und lies Größe, Höhe und Material. Nicht jede Stadt trägt die Höhen ein: Delft fast alle, in Utrecht und Leiden sahen wir keine.", "it": "Clicca un tubo o un pozzetto per leggere misura, quota e materiale. Non tutte le città scrivono le quote: Delft quasi tutte, a Utrecht e Leida non ne abbiamo viste.", "pt": "Clique num tubo ou numa caixa para ler a medida, a cota e o material. Nem todas as cidades registam as cotas: Delft quase todas; em Utrecht e Leiden não vimos nenhuma.", "ja": "管やマンホールをクリックすると、大きさ、高さ、材質が読めます。高さをすべての町が書いているわけではありません。デルフトはほぼ全部、ユトレヒトとライデンでは見つかりませんでした。", "zh": "点击管道或检查井，查看尺寸、标高和材料。并非每个城市都填写标高：代尔夫特几乎全有，乌得勒支和莱顿我们一个也没看到。", "th": "คลิกท่อหรือบ่อพักเพื่ออ่านขนาด ระดับ และวัสดุ ไม่ใช่ทุกเมืองจะบันทึกระดับไว้ เดลฟต์มีเกือบทั้งหมด ส่วนอูเทรคต์และไลเดนเราไม่พบเลย"}),
+]
 HALF = ((1.30, 0, 0), (1, 0, 0))                                         # the house cut along its depth, over the pit
 SCENE = {
     'meta': {'title': 'A house by a canal and the sewer of its street (demo)', 'description': 'An IFC of a house with a basement and all its drains, over the real public sewers of Delft with their pipes and pits at their own levels.',
@@ -371,12 +410,12 @@ SCENE = {
     'layers': [layer('Public sewers', 'BeheerLeiding', KINDS, '#8a8f98'), layer('Manholes', 'BeheerPut', (), '#59616b')],
     'view': {'map': 'terrain,buildings', 'finish': 'file', 'solar': '2026-06-13T11:30', 'camera': {'position': at(9.5, -9.5, 1.9), 'target': at(-.4, 0, 3.4)}},
     'story': {'steps': [
-        step('A house by a canal', 'x', (9.5, -9.5, 1.9), (-.4, 0, 3.4)),
-        step('What lies under the street', 'x', (-13, -23, 9), (2.5, -3, 0), 'xray'),
-        step('The ground floor drains by itself', 'x', (-18, -.8, 2.6), (2.6, -.8, .2), 'xray', HALF),
-        step('The basement lies under the sewer', 'x', (-5.2, 1.2, -2.7), (1.6, 1.9, -2.35), 'xray', HALF),
-        step('Rain on its own', 'x', (9.5, -6.5, 2.6), (1.2, -3, -.9), 'cut'),
-        step('Ask the whole district', 'x', (-45, -48, 34), (4, 4, -4), 'xray')]}}
+        step(*TOUR[0], (9.5, -9.5, 1.9), (-.4, 0, 3.4)),
+        step(*TOUR[1], (-13, -23, 9), (2.5, -3, 0), 'xray'),
+        step(*TOUR[2], (-18, -.8, 2.6), (2.6, -.8, .2), 'xray', HALF),
+        step(*TOUR[3], (-6.2, 1.2, -3.2), (1.6, 1.9, -2.95), 'xray', HALF),
+        step(*TOUR[4], (9.5, -6.5, 2.6), (1.2, -3, -.9), 'cut'),
+        step(*TOUR[5], (-45, -48, 34), (4, 4, -4), 'xray')]}}
 
 
 if __name__ == '__main__':

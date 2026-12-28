@@ -272,7 +272,15 @@
       "name": "Helsinki · Weather stations (FMI)",
       "hint": "Temperature, wind, humidity and rain every 10 min · no key"
     },
-    "privacy": "Each source is read directly from its server (shown on the card), which sees your IP address and, for most, the area around the site. Nothing about the model is sent."
+    "privacy": "Each source is read directly from its server (shown on the card), which sees your IP address and, for most, the area around the site. Nothing about the model is sent.",
+    "rioned-pipes": {
+      "name": "Sewers of the Netherlands",
+      "hint": "Pipes with their diameter and level, from the national register · 400 m around the site · static"
+    },
+    "rioned-manholes": {
+      "name": "Manholes of the Netherlands",
+      "hint": "Width, depth and level of the cover · 400 m around the site · static"
+    }
   },
   "live": {
     "toggle": "Live refresh",
@@ -965,5 +973,12 @@
     "crsHint": "The file does not say which coordinate system it uses. Enter its EPSG code, for example 25831 for Catalonia or 25830 for most of Spain.",
     "crsApply": "Place it",
     "truncated": "{{name}}: showing {{shown}} of {{total}} features, so the browser keeps up."
+  },
+  "sewer": {
+    "mixed": "Waste and rain together",
+    "foul": "Waste water",
+    "rain": "Rain",
+    "pressure": "Pressure pipe",
+    "ground": "Ground water"
   }
 }

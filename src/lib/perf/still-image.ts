@@ -72,7 +72,9 @@ export class StillSampler {
     else if (this.stale) {
       this.stale = false
       // From the picture on screen, not from nothing: starting over would blink.
-      if (this.taken > CARRY) { this.taken = CARRY; this.held = false }
+      // With a giant model the whole picture is only CARRY samples: half of it is kept.
+      const carry = Math.min(CARRY, this.samples >> 1)
+      if (this.taken > carry) { this.taken = carry; this.held = false }
       this.clamp = true
     }
     if (input.changed || input.lively) this.clamp = true

@@ -272,7 +272,15 @@
       "name": "Helsínquia · Estações meteorológicas (FMI)",
       "hint": "Temperatura, vento, humidade e chuva a cada 10 min · sem chave"
     },
-    "privacy": "Cada fonte é lida diretamente do seu servidor (indicado no cartão), que vê o seu endereço IP e, na maioria, a zona à volta do local. Nada do modelo é enviado."
+    "privacy": "Cada fonte é lida diretamente do seu servidor (indicado no cartão), que vê o seu endereço IP e, na maioria, a zona à volta do local. Nada do modelo é enviado.",
+    "rioned-pipes": {
+      "name": "Esgotos dos Países Baixos",
+      "hint": "Tubos com diâmetro e cota, do registo nacional · 400 m em redor · dados fixos"
+    },
+    "rioned-manholes": {
+      "name": "Caixas de visita dos Países Baixos",
+      "hint": "Largura, profundidade e cota da tampa · 400 m em redor · dados fixos"
+    }
   },
   "live": {
     "toggle": "Atualização em tempo real",
@@ -965,5 +973,12 @@
     "crsHint": "O arquivo não informa o sistema de coordenadas. Digite o código EPSG, por exemplo 31983 para São Paulo.",
     "crsApply": "Posicionar",
     "truncated": "{{name}}: exibindo {{shown}} de {{total}} elementos, para não sobrecarregar o navegador."
+  },
+  "sewer": {
+    "mixed": "Esgoto e chuva juntos",
+    "foul": "Esgoto",
+    "rain": "Chuva",
+    "pressure": "Tubo sob pressão",
+    "ground": "Água do terreno"
   }
 }

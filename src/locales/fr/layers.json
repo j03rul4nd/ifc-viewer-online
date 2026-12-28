@@ -272,7 +272,15 @@
       "name": "Helsinki · Stations météo (FMI)",
       "hint": "Température, vent, humidité et pluie toutes les 10 min · sans clé"
     },
-    "privacy": "Chaque source est lue directement sur son serveur (indiqué sur la carte), qui voit votre adresse IP et, pour la plupart, la zone autour du site. Rien du modèle n'est envoyé."
+    "privacy": "Chaque source est lue directement sur son serveur (indiqué sur la carte), qui voit votre adresse IP et, pour la plupart, la zone autour du site. Rien du modèle n'est envoyé.",
+    "rioned-pipes": {
+      "name": "Égouts des Pays-Bas",
+      "hint": "Tuyaux avec leur diamètre et leur cote, du registre national · 400 m autour du site · données fixes"
+    },
+    "rioned-manholes": {
+      "name": "Regards des Pays-Bas",
+      "hint": "Largeur, profondeur et cote du tampon · 400 m autour du site · données fixes"
+    }
   },
   "live": {
     "toggle": "Mise à jour en direct",
@@ -965,5 +973,12 @@
     "crsHint": "Le fichier n'indique pas son système de coordonnées. Saisissez son code EPSG, par exemple 2154 pour la France métropolitaine.",
     "crsApply": "Placer",
     "truncated": "{{name}} : {{shown}} entités affichées sur {{total}}, pour ménager le navigateur."
+  },
+  "sewer": {
+    "mixed": "Eaux usées et pluie ensemble",
+    "foul": "Eaux usées",
+    "rain": "Pluie",
+    "pressure": "Tuyau sous pression",
+    "ground": "Eau du sol"
   }
 }

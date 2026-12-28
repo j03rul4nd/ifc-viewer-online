@@ -1,11 +1,15 @@
 // ─── GoUnder ──────────────────────────────────────────────────────────────────
 // The button on the map's right edge that takes one below the street and back.
-// Only where something lies there: a mapped railway in a tunnel, or a model.
+// Only where something lies there: a mapped railway in a tunnel, a model, or the
+// pipes of a data layer. Those are spread under the whole district, so for them the
+// ground turns to glass and one stays above.
 
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { useGeoStore } from '../../stores/geoStore'
+import { useVectorLayerStore } from '../../stores/vectorLayerStore'
+import { drawsUnderground } from '../../lib/layers/style-groups'
 import { useRailReserve } from '../../hooks/useRailReserve'
 import { useGeoCtl } from './useGeoController'
 
@@ -26,14 +30,15 @@ export function GoUnder() {
     void getGeo()?.then((geo) => { if (!over) setSome(geo.hasUnderground()) })
     return () => { over = true }
   }, [tracks, getGeo])
-  const show = on && (some || buried || mode === 'under')
+  const pipes = useVectorLayerStore((s) => s.layers.some((l) => l.visible && l.status === 'ready' && drawsUnderground(l.layerStyle)))
+  const show = on && (some || buried || pipes || mode === 'under' || mode === 'xray')
   useRailReserve('under', show ? 202 : null)
   if (!show) return null
-  const down = mode === 'under', label = t(down ? 'under.up' : 'under.down')
+  const down = mode === 'under' || mode === 'xray', label = t(down ? 'under.up' : 'under.down')
   return (
     <button
       type="button" data-testid="go-under" aria-label={label} title={label} aria-pressed={down}
-      onClick={(e) => { ctl.setSubsurfaceMode(down ? 'surface' : 'under'); if (e.detail > 0) e.currentTarget.blur() }}
+      onClick={(e) => { ctl.setSubsurfaceMode(down ? 'surface' : pipes ? 'xray' : 'under'); if (e.detail > 0) e.currentTarget.blur() }}
       className={`${round} absolute right-4 z-[8] bottom-[280px] sm:bottom-[164px] ${down ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-contrast)]' : 'bg-[color-mix(in_srgb,var(--bg-app)_82%,transparent)] border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'}`}
     >
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

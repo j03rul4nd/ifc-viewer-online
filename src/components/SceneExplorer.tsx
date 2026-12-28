@@ -45,6 +45,7 @@ import { useItOpsStory } from '../lib/twin/itops-story'
 import { bootedScene } from '../lib/scene-doc/scene-boot'
 import { ifcClassLabel } from '../lib/scene-explore/ifc-class-label'
 import { useMapObjectStore } from '../stores/mapObjectStore'
+import { FieldValue } from './FieldValue'
 
 /** The card of a thing of the map. Lazy: it comes with the map's own code, which a scene without one never loads. */
 const MapObjectBody = React.lazy(() => import('./geo/MapObjectCard').then((m) => ({ default: m.MapObjectBody })))
@@ -516,7 +517,7 @@ function FeatureCard({ onClose }: { onClose: () => void }) {
         <h3 className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)] mb-0.5">{tv('explorer.attributes')}</h3>
         {rows.length === 0
           ? <p className="text-[12px] text-[var(--text-faint)] py-2">{t('selected.noProps')}</p>
-          : <dl>{rows.slice(0, 200).map((r) => <Row key={r.path} label={r.path}>{r.display}</Row>)}</dl>}
+          : <dl>{rows.slice(0, 200).map((r) => <Row key={r.path} label={r.path}><FieldValue text={r.display} /></Row>)}</dl>}
         {layer.attribution && <p className="mt-2 text-[10px] text-[var(--text-faint)]">{layer.attribution}</p>}
       </div>
     </>

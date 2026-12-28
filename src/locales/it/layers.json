@@ -272,7 +272,15 @@
       "name": "Helsinki · Stazioni meteo (FMI)",
       "hint": "Temperatura, vento, umidità e pioggia ogni 10 min · senza chiave"
     },
-    "privacy": "Ogni fonte viene letta direttamente dal suo server (indicato nella scheda), che vede il tuo indirizzo IP e, per la maggior parte, la zona intorno al sito. Nulla del modello viene inviato."
+    "privacy": "Ogni fonte viene letta direttamente dal suo server (indicato nella scheda), che vede il tuo indirizzo IP e, per la maggior parte, la zona intorno al sito. Nulla del modello viene inviato.",
+    "rioned-pipes": {
+      "name": "Fognature dei Paesi Bassi",
+      "hint": "Tubi con diametro e quota, dal registro nazionale · 400 m intorno al sito · dati fissi"
+    },
+    "rioned-manholes": {
+      "name": "Pozzetti dei Paesi Bassi",
+      "hint": "Larghezza, profondità e quota del chiusino · 400 m intorno al sito · dati fissi"
+    }
   },
   "live": {
     "toggle": "Aggiornamento in tempo reale",
@@ -965,5 +973,12 @@
     "crsHint": "Il file non indica il sistema di coordinate. Inserisci il codice EPSG, per esempio 25832 o 25833 per l'Italia.",
     "crsApply": "Posiziona",
     "truncated": "{{name}}: mostrati {{shown}} elementi su {{total}}, per non sovraccaricare il browser."
+  },
+  "sewer": {
+    "mixed": "Acque nere e pioggia insieme",
+    "foul": "Acque nere",
+    "rain": "Pioggia",
+    "pressure": "Tubo in pressione",
+    "ground": "Acqua del terreno"
   }
 }

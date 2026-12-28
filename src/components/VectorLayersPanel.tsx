@@ -40,6 +40,7 @@ import type { ViewerAPI } from '../lib/viewer'
 import { useSceneStore } from '../stores/sceneStore'
 import { placementFromExtraction } from '../lib/geo/placement'
 import type { AnchorPairing } from '../lib/layers/layer-anchor'
+import { FieldValue } from './FieldValue'
 
 interface Props {
   viewerApiRef: React.RefObject<ViewerAPI | null>
@@ -569,7 +570,7 @@ function SelectedFeature() {
             {rows.slice(0, 200).map((r) => (
               <React.Fragment key={r.path}>
                 <dt className="font-mono text-[var(--text-faint)] truncate" title={r.path}>{r.path}</dt>
-                <dd className="text-[var(--text)] break-words">{r.display}</dd>
+                <dd className="text-[var(--text)] break-words"><FieldValue text={r.display} /></dd>
               </React.Fragment>
             ))}
           </dl>
