@@ -66,7 +66,7 @@ const PATTERNS: [key: string, re: RegExp][] = [
   ['noSystem', /^(?<cls>\w+) is not assigned to any IfcSystem\.$/],
   ['proxy', /^Proxy element not converted to a proper IFC type \((?<pct>[\d.]+)% of model elements are proxies\)\./],
   ['oldSchema', /^File uses (?<schema>.+) schema\. Consider upgrading\b/],
-  ['orphanOpening', /^IfcOpeningElement is not connected to any host element\b/],
+  ['orphanOpening', /^(?<cls>\w+) is not connected to any host element\b/],
   ['spaceArea', /^IfcSpace has no NetFloorArea quantity\b/],
   ['noPort', /^(?<cls>\w+) has no IfcDistributionPort connection\b/],
   ['sameElevation', /^IfcBuildingStorey shares elevation (?<elev>\S+) m with another storey\b/],

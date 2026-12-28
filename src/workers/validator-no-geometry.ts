@@ -13,16 +13,17 @@
 
 import {
   IFCEARTHWORKSCUT, IFCEDGEFEATURE, IFCCHAMFEREDGEFEATURE, IFCROUNDEDEDGEFEATURE,
-  IFCELEMENT, IFCELEMENTASSEMBLY, IFCFASTENER, IFCMECHANICALFASTENER, IFCFEATUREELEMENT, IFCFEATUREELEMENTADDITION,
+  IFCELEMENTASSEMBLY, IFCFASTENER, IFCMECHANICALFASTENER, IFCFEATUREELEMENT, IFCFEATUREELEMENTADDITION,
   IFCFEATUREELEMENTSUBTRACTION, IFCOPENINGELEMENT, IFCOPENINGSTANDARDCASE,
   IFCPROJECTIONELEMENT, IFCRELNESTS, IFCSURFACEFEATURE, IFCVIRTUALELEMENT, IFCVOIDINGFEATURE,
   IFCMAPPEDITEM, IFCGEOMETRICSET, IFCGEOMETRICCURVESET,
-  IFCSHAPEREPRESENTATION, InheritanceDef,
+  IFCSHAPEREPRESENTATION,
   type IfcAPI,
 } from 'web-ifc'
 import type { ValidationIssue } from '../types'
 import { ifcClassNameFromCode } from '../lib/ifc-type-names'
 import { NO_SHAPE_AT_ALL } from '../lib/quality-score'
+import { ALL_ELEMENT_TYPES } from './validator-classes'
 
 /** Raw STEP argument: a reference is { type: 5, value: id }; a list is an array; $ is null. */
 type Arg = { type?: number; value?: unknown } | Arg[] | null | undefined
@@ -57,19 +58,6 @@ const refs = (a: Arg): number[] =>
   Array.isArray(a) ? a.map(ref).filter((n): n is number => n !== null) : []
 const text = (a: Arg): string =>
   a && !Array.isArray(a) && typeof a.value === 'string' ? a.value.trim().toLowerCase() : ''
-
-let elementTypes: Set<number> | null = null
-/**
- * Every IfcElement subtype of IFC2x3, IFC4 and IFC4.3. Asking the file for each of
- * these is much cheaper than GetAllTypesOfModel, which tries every IFC class.
- */
-function allElementTypes(): Set<number> {
-  if (!elementTypes) {
-    elementTypes = new Set([IFCELEMENT])
-    for (const schema of Object.values(InheritanceDef as Record<string, Record<number, number[]>>)) for (const t of schema[IFCELEMENT] ?? []) elementTypes.add(t)
-  }
-  return elementTypes
-}
 
 /**
  * Whether a product has a 3D shape in the file, whatever any engine makes of it.
@@ -118,7 +106,7 @@ export function shapeReader(api: IfcAPI, modelId: number): (id: number) => boole
 
 /** Element classes whose own shape a visitor expects to see; fasteners only when asked. */
 export function drawableElementTypes({ fasteners = false } = {}): number[] {
-  return [...allElementTypes()].filter((t) => !NOT_EXPECTED.has(t) && (fasteners || !FASTENERS.has(t)))
+  return [...ALL_ELEMENT_TYPES].filter((t) => !NOT_EXPECTED.has(t) && (fasteners || !FASTENERS.has(t)))
 }
 
 export interface NoGeometryContext {
@@ -135,7 +123,8 @@ export function ruleNoGeometry(api: IfcAPI, modelId: number, ctx: NoGeometryCont
   const missing: { id: number; type: number }[] = []
   let expected = 0
   let unreadable = 0
-  for (const typeID of allElementTypes()) {
+  // Asking the file for each class is much cheaper than GetAllTypesOfModel, which tries every IFC class.
+  for (const typeID of ALL_ELEMENT_TYPES) {
     const ids = api.GetLineIDsWithType(modelId, typeID)
     const expects = !NOT_EXPECTED.has(typeID) && !FASTENERS.has(typeID)
     for (let i = 0; i < ids.size(); i++) {

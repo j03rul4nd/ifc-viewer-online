@@ -112,7 +112,7 @@ describe('issue messages on screen', () => {
   })
   it('still finds its fixed sentences in the validator', () => {
     const worker = readFileSync('src/workers/validator.worker.ts', 'utf8')
-    for (const k of ['noName', 'noType', 'directInBuilding', 'emptyStorey', 'headerDescription', 'headerAuthor', 'headerResponsible', 'projectLongName', 'storeyElevation', 'orphanOpening', 'spaceArea', 'orphan', 'alignmentContained', 'siteNotBuilding', 'noProject', 'noBuilding', 'noStorey', 'schemaUnknown', 'siteParent', 'buildingParent', 'storeyParent', 'spaceParent']) expect(worker, k).toContain(SAMPLES[k])
+    for (const k of ['noName', 'noType', 'directInBuilding', 'emptyStorey', 'headerDescription', 'headerAuthor', 'headerResponsible', 'projectLongName', 'storeyElevation', 'spaceArea', 'orphan', 'alignmentContained', 'siteNotBuilding', 'noProject', 'noBuilding', 'noStorey', 'schemaUnknown', 'siteParent', 'buildingParent', 'storeyParent', 'spaceParent']) expect(worker, k).toContain(SAMPLES[k])
   })
 })
 
