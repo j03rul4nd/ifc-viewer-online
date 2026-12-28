@@ -62,7 +62,7 @@ import type { InteriorSetting } from '../scene-doc/scene-interior'
 import type { RoomSource } from './room-light'
 import { tunnelGround } from './tunnel-ground'
 import { railCutGround } from './rail-cutting'
-import { buildInfraLayerSliced, damGround, infraGround, wallGround } from './infra-layer'
+import { buildInfraLayerSliced, damGround, infraGround, isLargeWork, wallGround } from './infra-layer'
 import { buildWallLayerSliced } from './wall-mesh'
 import { moatBanks } from './moat-level'
 import { buildCityWallsSliced } from './city-wall-mesh'
@@ -3420,8 +3420,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (!layerVisibility[key]) continue
       // Mapped benches, lamps, fountains, bins and bollards: detail levels only,
       // like the fences and hedges of the barrier layer, which keeps its town walls.
-      // At 'simple' the surroundings are orientation, not a street to stand in.
-      if (key === 'furniture' && surfaceQuality() !== 'detailed') continue
+      // At 'simple' the surroundings are orientation, not a street to stand in:
+      // of this layer only what is seen from kilometres away stays.
+      if (key === 'furniture' && surfaceQuality() !== 'detailed' && !osmFeatures?.some(isLargeWork)) continue
       out.add(key)
     }
     return out
@@ -4295,6 +4296,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         return { objects: built ? [built.object] : [] }
       }
       case 'furniture': {
+        if (surfaceQuality() !== 'detailed') {
+          const large = await buildInfraLayerSliced(features, { ...opts, excludeAt: s.exclusion }, { alive })
+          return large && { objects: large }
+        }
         const built = await buildFurnitureLayerSliced(features, streetOpts, { alive })
         if (built === undefined) return undefined
         // Metro entrances, underpass stairs and street lifts (metro-entrance).
