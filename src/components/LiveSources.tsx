@@ -22,6 +22,8 @@ import {
   previewTable, attachJoin, layerRows,
 } from '../lib/layers/vector-runner'
 import { inferSchema } from '../lib/twin/flatten-props'
+import { lookUnder } from '../lib/layers/look-under'
+import { drawsUnderground } from '../lib/layers/style-groups'
 import { toast } from '../stores/toastStore'
 import { hostsIn } from '../lib/privacy/external-data'
 
@@ -65,7 +67,11 @@ export function PresetSources() {
           try {
             const r = await trackWait(hostLabel(p.url), addPreset(p, t(`presets.${p.id}.name` as never), undefined, (k) => t(k as never)))
             if (!r.ok) toast(t(r.errorKey as never), 'error')
-            else setTimeout(() => void frameVectorLayer(r.id), 300)
+            else {
+              setTimeout(() => void frameVectorLayer(r.id), 300)
+              const layer = useVectorLayerStore.getState().layers.find((l) => l.id === r.id)
+              if (layer && drawsUnderground(layer.layerStyle)) lookUnder()
+            }
           } finally { setBusy(null) }
         }}>
         {busy === p.id ? '…' : t('presets.connect')}

@@ -10,6 +10,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { useGeoStore } from '../../stores/geoStore'
 import { useVectorLayerStore } from '../../stores/vectorLayerStore'
 import { drawsUnderground } from '../../lib/layers/style-groups'
+import { onLookUnder } from '../../lib/layers/look-under'
 import { useRailReserve } from '../../hooks/useRailReserve'
 import { useGeoCtl } from './useGeoController'
 
@@ -31,6 +32,7 @@ export function GoUnder() {
     return () => { over = true }
   }, [tracks, getGeo])
   const pipes = useVectorLayerStore((s) => s.layers.some((l) => l.visible && l.status === 'ready' && drawsUnderground(l.layerStyle)))
+  useEffect(() => onLookUnder(() => { if (on && mode === 'surface') ctl.setSubsurfaceMode('xray') }), [on, mode, ctl])
   const show = on && (some || buried || pipes || mode === 'under' || mode === 'xray')
   useRailReserve('under', show ? 202 : null)
   if (!show) return null

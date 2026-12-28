@@ -5,6 +5,7 @@ import React from 'react'
 import type { FieldSchema } from '../lib/twin/flatten-props'
 import type { LineStyle, PointStyle } from '../lib/layers/style-groups'
 import { guessShaft, guessTube, type FieldSample } from '../lib/layers/pipes'
+import { lookUnder } from '../lib/layers/look-under'
 
 type T = (k: string, o?: Record<string, unknown>) => string
 const row = 'flex items-center gap-1.5 text-[10px] text-[var(--text-dim)]'
@@ -47,7 +48,11 @@ export function PipeLook({ line, schema, onChange, t }: { line: LineStyle; schem
   return (
     <>
       <label className={row} title={t('look.asPipeHint')}>
-        <input type="checkbox" checked={!!tube} onChange={(e) => onChange({ ...line, tube: e.target.checked ? guessTube(fields) : undefined })} />
+        <input type="checkbox" checked={!!tube} onChange={(e) => {
+          const tube = e.target.checked ? guessTube(fields) : undefined
+          onChange({ ...line, tube })
+          if (tube?.startField || tube?.endField) lookUnder()
+        }} />
         {t('look.asPipe')}
       </label>
       {tube && (
@@ -70,7 +75,11 @@ export function PitLook({ point, schema, onChange, t }: { point: PointStyle; sch
   return (
     <>
       <label className={row} title={t('look.asPitHint')}>
-        <input type="checkbox" checked={!!shaft} onChange={(e) => onChange({ ...point, shaft: e.target.checked ? guessShaft(fields) : undefined })} />
+        <input type="checkbox" checked={!!shaft} onChange={(e) => {
+          const shaft = e.target.checked ? guessShaft(fields) : undefined
+          onChange({ ...point, shaft })
+          if (shaft?.topField || shaft?.depthField) lookUnder()
+        }} />
         {t('look.asPit')}
       </label>
       {shaft && (
