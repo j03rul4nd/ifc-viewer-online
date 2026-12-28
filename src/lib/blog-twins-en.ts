@@ -304,7 +304,7 @@ export const TWIN_POSTS_EN: BlogPost[] = [
     references: [
       { id: 'odpt', title: 'Public Transportation Open Data Center', source: 'ODPT', url: 'https://developer.odpt.org/', note: 'Toei trains, line information and bus GTFS-Realtime, CC BY 4.0.' },
       { id: 'gtfs-rt', title: 'GTFS Realtime reference', source: 'MobilityData', url: 'https://gtfs.org/documentation/realtime/reference/', note: 'The protobuf schema of the bus feed.' },
-      { id: 'gsi', title: 'Tile list (DEM10B elevation tiles)', source: 'Geospatial Information Authority of Japan', url: 'https://maps.gsi.go.jp/development/ichiran.html', note: 'The terrain the models stand on in Japan.' },
+      { id: 'gsi', title: 'Tile list (DEM5A, DEM10B elevation tiles)', source: 'Geospatial Information Authority of Japan', url: 'https://maps.gsi.go.jp/development/ichiran.html', note: 'The terrain the models stand on in Japan.' },
     ],
     content: [
       { type: 'p', text: 'Tokyo runs one of the densest transit networks in the world, and much of its live data is open. ODPT, the Public Transportation Open Data Center, publishes Toei\'s trains, the status of its lines and the positions of its buses on an endpoint that needs no key.' },
@@ -354,7 +354,7 @@ export const TWIN_POSTS_EN: BlogPost[] = [
       { type: 'p', text: 'The Arakawa line, today the Tokyo Sakura Tram, is the last of Toei\'s streetcar lines. The model of its Waseda terminus is an IFC 4.3 railway model with rails, platforms, canopies and departure screens. The tram binding reads the same train feed as Tochōmae and lights the platform edges when a tram\'s position is Waseda. The status binding colours the screens\' LED matrices.' },
 
       { type: 'h2', text: "Getting Tokyo's coordinates right" },
-      { type: 'p', text: ['Both models are georeferenced in JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) and stand on the GSI\'s 10 m elevation tiles', { cite: 'gsi' }, '. The plane coordinate system\'s grid north differs from true north by about 0.08° here. That is small, and the viewer takes it out anyway, so the models face the same way as the map.'] },
+      { type: 'p', text: ['Both models are georeferenced in JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) and stand on the GSI\'s elevation tiles (5 m laser survey round the model, 10 m further out)', { cite: 'gsi' }, '. The plane coordinate system\'s grid north differs from true north by about 0.08° here. That is small, and the viewer takes it out anyway, so the models face the same way as the map.'] },
       { type: 'p', text: 'Measured against OpenStreetMap, with both projected exactly as the basemap draws them:' },
       {
         type: 'table',
@@ -374,7 +374,7 @@ export const TWIN_POSTS_EN: BlogPost[] = [
         'A train is either at a station or between two. The sign therefore lights up for a train at Tochōmae or one that has just left it.',
         'Toei buses are not tracked by GPS. Each one is placed at the stop it last passed, so the pole lights up for 10 minutes after a bus has passed.',
         'Line status only reports delays of 15 minutes or more, and its text is in Japanese.',
-        'The 10 m terrain reads about 3 m above the surveyed height at Tochōmae, and about 2 m above it at Waseda. The models stand on the terrain\'s surface rather than at their surveyed heights.',
+        'Round the models the terrain is the 5 m laser survey, less than 0.2 m from the height each file states. Further out it is the 10 m model, which read 2 to 3 m too high at these two places.',
         'The models are illustrative reconstructions, not the operators\' records.',
       ] },
       { type: 'callout', variant: 'warning', title: 'Keys stay out of public pages', text: "This scene uses ODPT's public, keyless endpoint. Data that needs a developer key must not go into a page anyone can read the source of. That case needs a small server of your own." },

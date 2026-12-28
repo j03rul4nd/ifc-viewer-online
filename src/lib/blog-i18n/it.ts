@@ -11458,7 +11458,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         id: "gsi",
-        title: "Elenco dei tile (tile di elevazione DEM10B)",
+        title: "Elenco dei tile (tile di elevazione DEM5A, DEM10B)",
         source: "Geospatial Information Authority of Japan",
         url: "https://maps.gsi.go.jp/development/ichiran.html",
         note: "Il terreno su cui poggiano i modelli in Giappone.",
@@ -11572,7 +11572,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Entrambi i modelli sono georeferenziati in JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) e poggiano sulle tile di elevazione a 10 m del GSI",
+          "Entrambi i modelli sono georeferenziati in JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) e poggiano sulle tile di elevazione del GSI (laser a 5 m attorno al modello, 10 m più lontano)",
           { cite: "gsi" },
           ". Qui il nord di griglia del sistema di coordinate piane differisce dal nord geografico di circa 0,08°. È poco, e il viewer lo elimina comunque, così i modelli sono orientati come la mappa.",
         ],
@@ -11611,7 +11611,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           "Un treno è o in una stazione o tra due. Il cartello quindi si illumina per un treno a Tochōmae o per uno che ne è appena partito.",
           "Gli autobus Toei non sono tracciati via GPS. Ciascuno è collocato alla fermata che ha superato per ultima, quindi il palo si illumina per 10 minuti dopo il passaggio di un autobus.",
           "Lo stato della linea segnala solo ritardi di 15 minuti o più, e il suo testo è in giapponese.",
-          "Il terreno a 10 m risulta circa 3 m sopra la quota rilevata a Tochōmae, e circa 2 m sopra a Waseda. I modelli poggiano sulla superficie del terreno anziché alle loro quote rilevate.",
+          "Attorno ai modelli il terreno viene dal rilievo laser a 5 m e dista meno di 0,2 m dalla quota dichiarata da ciascun file. Più lontano è il modello a 10 m, che in questi due punti segnava da 2 a 3 m in più.",
           "I modelli sono ricostruzioni illustrative, non i registri degli operatori.",
         ],
       },

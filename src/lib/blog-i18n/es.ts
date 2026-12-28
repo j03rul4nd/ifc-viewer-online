@@ -11490,7 +11490,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         id: "gsi",
-        title: "Lista de teselas (teselas de elevación DEM10B)",
+        title: "Lista de teselas (teselas de elevación DEM5A, DEM10B)",
         source: "Geospatial Information Authority of Japan",
         url: "https://maps.gsi.go.jp/development/ichiran.html",
         note: "El terreno sobre el que se apoyan los modelos en Japón.",
@@ -11604,7 +11604,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Ambos modelos están georreferenciados en JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) y se apoyan en las teselas de elevación de 10 m del GSI",
+          "Ambos modelos están georreferenciados en JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) y se apoyan en las teselas de elevación del GSI (láser de 5 m alrededor del modelo, 10 m más lejos)",
           { cite: "gsi" },
           ". El norte de cuadrícula del sistema de coordenadas planas difiere aquí del norte verdadero en unos 0,08°. Es poco, y aun así el visor lo compensa, de modo que los modelos miran en la misma dirección que el mapa.",
         ],
@@ -11639,7 +11639,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           "Un tren está en una estación o entre dos. Por eso el letrero se ilumina cuando hay un tren en Tochōmae o acaba de salir de ella.",
           "Los autobuses de Toei no se rastrean por GPS. Cada uno se sitúa en la última parada que ha pasado, de modo que el poste se ilumina durante 10 minutos después de que haya pasado un autobús.",
           "El estado de la línea solo informa de retrasos de 15 minutos o más, y su texto está en japonés.",
-          "El terreno de 10 m marca unos 3 m por encima de la altura topografiada en Tochōmae y unos 2 m por encima en Waseda. Los modelos se apoyan en la superficie del terreno y no a sus alturas topografiadas.",
+          "Junto a los modelos, el terreno sale del levantamiento láser de 5 m y queda a menos de 0,2 m de la altura que declara cada archivo. Más lejos es el modelo de 10 m, que en estos dos puntos marcaba entre 2 y 3 m de más.",
           "Los modelos son reconstrucciones ilustrativas, no registros de los operadores.",
         ],
       },

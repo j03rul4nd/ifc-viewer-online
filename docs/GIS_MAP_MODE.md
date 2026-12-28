@@ -1140,8 +1140,9 @@ nothing here has been looked at on a phone.
 `geo-system.applyPlacement`/`placeSatellites`.
 
 - **Elevation source by site.** `dem-sources.ts` picks the ICGC *Model d'Elevacions
-  del Terreny 5 m* inside Catalonia, GSI DEM10B inside Japan (six boxes that leave
-  out Korea and Vladivostok), and the global terrarium mosaic elsewhere. ICGC and
+  del Terreny 5 m* inside Catalonia, GSI inside Japan (DEM5A, the 5 m laser survey, round
+  the site and DEM10B further out, `gsi-laser.ts`; six boxes that leave out Korea and
+  Vladivostok), and the global terrarium mosaic elsewhere. ICGC and
   GSI are bare earth, so the lower-envelope opening (meant to strip buildings from a
   surface model) is skipped for them. Measured over Pl. Catalunya, the ICGC model
   agreed with the stated `OrthogonalHeight` of eight surveyed IFCs within

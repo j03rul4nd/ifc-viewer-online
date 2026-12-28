@@ -11483,7 +11483,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       },
       {
         id: "gsi",
-        title: "Lista de tiles (tiles de elevação DEM10B)",
+        title: "Lista de tiles (tiles de elevação DEM5A, DEM10B)",
         source: "Geospatial Information Authority of Japan",
         url: "https://maps.gsi.go.jp/development/ichiran.html",
         note: "O terreno sobre o qual os modelos ficam no Japão.",
@@ -11597,7 +11597,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Os dois modelos estão georreferenciados em JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) e ficam sobre os tiles de elevação de 10 m do GSI",
+          "Os dois modelos estão georreferenciados em JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) e ficam sobre os tiles de elevação do GSI (laser de 5 m ao redor do modelo, 10 m mais longe)",
           { cite: "gsi" },
           ". O norte da quadrícula do sistema de coordenadas planas difere do norte verdadeiro em cerca de 0,08° aqui. É pouco, e o visualizador o elimina mesmo assim, para que os modelos fiquem voltados para o mesmo lado que o mapa.",
         ],
@@ -11636,7 +11636,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
           "Um trem está em uma estação ou entre duas. Por isso a placa acende para um trem em Tochōmae ou que acabou de sair dela.",
           "Os ônibus da Toei não são rastreados por GPS. Cada um é posicionado na parada pela qual passou por último, então o poste acende por 10 minutos depois que um ônibus passou.",
           "O estado da linha só informa atrasos de 15 minutos ou mais, e o texto vem em japonês.",
-          "O terreno de 10 m fica cerca de 3 m acima da altura levantada em campo em Tochōmae e cerca de 2 m acima dela em Waseda. Os modelos ficam sobre a superfície do terreno, e não nas alturas levantadas em campo.",
+          "Ao redor dos modelos, o terreno vem do levantamento a laser de 5 m e fica a menos de 0,2 m da altura declarada em cada arquivo. Mais longe é o modelo de 10 m, que nesses dois pontos marcava de 2 a 3 m a mais.",
           "Os modelos são reconstruções ilustrativas, não registros das operadoras.",
         ],
       },
