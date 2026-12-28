@@ -43,7 +43,7 @@ export const WORDS = {
   // Seconds of its board.
   'ws-changed': [
     [0.3, 2.9, { en: 'What have they changed?', es: '¿Qué han cambiado?', de: 'Was wurde geändert?', fr: 'Qu’ont-ils changé ?', pt: 'O que mudaram?', it: 'Che cosa hanno cambiato?', ca: 'Què han canviat?', zh: '他们改了什么？', ja: 'どこが変わった？', th: 'เขาเปลี่ยนอะไรไปบ้าง' }],
-    [7, 9.4, { en: 'See only|what changed.', es: 'Ve solo|lo que ha cambiado.', de: 'Sehen Sie nur,|was sich geändert hat.', fr: 'Ne voyez que|ce qui a changé.', pt: 'Veja só|o que mudou.', it: 'Vedi solo|ciò che è cambiato.', ca: 'Veu només|el que ha canviat.', zh: '只看|改动的地方。', ja: '変わったところだけが、|見えます。', th: 'เห็นเฉพาะ|ส่วนที่เปลี่ยน' }],
+    [5.7, 8.2, { en: 'See only|what changed.', es: 'Ve solo|lo que ha cambiado.', de: 'Sehen Sie nur,|was sich geändert hat.', fr: 'Ne voyez que|ce qui a changé.', pt: 'Veja só|o que mudou.', it: 'Vedi solo|ciò che è cambiato.', ca: 'Veu només|el que ha canviat.', zh: '只看|改动的地方。', ja: '変わったところだけが、|見えます。', th: 'เห็นเฉพาะ|ส่วนที่เปลี่ยน' }],
   ],
   // Seconds of its board.
   'ws-client': [
@@ -54,4 +54,4 @@ export const WORDS = {
 /** The second where the name and the address come in. */
 /** Films whose last picture still says something below: the name goes above it, without darkening it. */
 export const END_ON_TOP = ['door', 'pro', 'project', 'free', 'ws-behind', 'ws-changed', 'ws-client']
-export const END = { door: 36.3, pro: 28, project: 27.9, free: 19.6, 'ws-behind': 13.3, 'ws-changed': 13.5, 'ws-client': 13.4 }
+export const END = { door: 36.3, pro: 28, project: 27.9, free: 19.6, 'ws-behind': 13.3, 'ws-changed': 11.9, 'ws-client': 13.4 }
