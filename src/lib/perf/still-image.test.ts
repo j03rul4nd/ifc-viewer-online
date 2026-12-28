@@ -157,5 +157,5 @@ it('takes no reference while parts keep arriving, and takes it once they stop', 
   }
   const after = Array.from({ length: 4 }, () => { s.begin(quiet); return s.end().kind })
   expect(after).toContain('reference')
-  expect(after.at(-1)).toBe('hold')
+  expect(after[after.length - 1]).toBe('hold')
 })
