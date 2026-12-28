@@ -119,6 +119,7 @@ import { floorOf, INSIDE_CUT_M, openHosts, type FlatHost, type HostCut, type Hos
 import { openBlocks } from './model-in-block'
 import { planBox, shopFront } from './host-section'
 import { hiddenByModels, modelFootprintsFor, type HiddenByModel } from './model-context'
+import { roomForModels } from './model-room'
 import { endWaysAtModels } from './model-way-ends'
 import { drawnGroundM } from './ground-conform'
 import { pickAnchorModel, satelliteOffset, satelliteYaw, shouldPlaceSatellite, sameOriginOffset } from './multi-placement'
@@ -4946,6 +4947,23 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * what budget (city-cells). It is part of the Buildings layer — off with it —
    * and it leaves the district's own box to the district.
    */
+  /** Before the district is there, the quick city leaves the models their place (model-room). Asked again once a second. */
+  let quickRoom: { at: number; boxes: ReturnType<typeof roomForModels> } = { at: -Infinity, boxes: [] }
+  function roomInQuickCity(): ReturnType<typeof roomForModels> {
+    const now = performance.now()
+    if (now - quickRoom.at < 1000) return quickRoom.boxes
+    let boxes: ReturnType<typeof roomForModels> = []
+    if (suppressContext && geoRoot && placement) {
+      const v = new THREE.Vector3()
+      // What rises over the ground: a station under the street takes no house away.
+      const plans = modelGrounds.length > 0
+        ? modelGrounds.flatMap(({ ground }) => ground.above.map((r) => r.map((c) => { const l = geoRoot!.worldToLocal(v.set(c.x, 0, c.y)); return { x: l.x, y: l.y } })))
+        : readingModels ? null : modelPlanPolygons()
+      boxes = plans ? roomForModels(plans, metresToNormalized(placement.lat), quickRoom.boxes) : quickRoom.boxes
+    }
+    quickRoom = { at: now, boxes }
+    return boxes
+  }
   let ownedFrom: { prelude: ScenePrelude | null; boxes: string } = { prelude: null, boxes: '' }
   function updateCity(focusNx: number, focusNy: number, distanceM: number): void {
     if (!cityLod || !geoRoot || !placement) return
@@ -4970,7 +4988,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const boxes = districtHere ? drawnBoxes().map((b) => {
       const sw = latLonToNormalized(b.south, b.west), ne = latLonToNormalized(b.north, b.east)
       return { minNx: Math.min(sw.nx, ne.nx), maxNx: Math.max(sw.nx, ne.nx), minNy: Math.min(sw.ny, ne.ny), maxNy: Math.max(sw.ny, ne.ny) }
-    }) : []
+    }) : roomInQuickCity()
     if (districtHere && autoDetail) {
       // Only blocks already drawn (no hole while their rebuild runs), in a
       // stable order (setExclude compares by value and resets on change).
@@ -4995,9 +5013,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       ownedFrom = { prelude: drawn, boxes: boxesKey }
       cityLod.setOwnedStreets(drawn && districtHere ? ownedStreets(drawn.features, drawn.opts.vertical ?? null, boxes) : [])
     }
+    // Its first cells wait for the plans of the models: built before, they would stand over them.
+    const early = readingModels && !districtHere && modelGrounds.length === 0
+    if (early) quickRoom.at = -Infinity
     const frame = bareGroundFrame()
     cityLod.update(
-      on ? { focusNx, focusNy, distanceM, metresPerUnit: geoRoot.scale.x } : null,
+      on && !early ? { focusNx, focusNy, distanceM, metresPerUnit: geoRoot.scale.x } : null,
       frame ? {
         key: frame,
         samples: () => terrain && {
