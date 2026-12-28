@@ -247,6 +247,16 @@ const BUILDING_ONLY_TYPES = new Set([
   IFCCOVERING, IFCFURNISHINGELEMENT,
 ])
 
+// Distribution networks (drainage, water, power) run through the site and past
+// its facilities, so the site is a right container for them even when the model
+// has a road or a bridge (issue #1087).
+const SITE_NETWORK_TYPES = new Set([
+  IFCFLOWSEGMENT, IFCFLOWFITTING, IFCFLOWTERMINAL, IFCFLOWCONTROLLER,
+  IFCPIPESEGMENT, IFCPIPEFITTING, IFCDUCTSEGMENT, IFCDUCTFITTING,
+  IFCDISTRIBUTIONCHAMBERELEMENT, IFCCABLESEGMENT, IFCCABLECARRIERSEGMENT,
+  IFCLIQUIDTERMINAL,
+])
+
 // IFC class name map (type hash → string used in messages and path)
 const TYPE_NAME: Record<number, string> = {
   [IFCPROJECT]: 'IfcProject',
@@ -1235,7 +1245,8 @@ async function ruleWrongContainer(
   // Containment in IfcSite is schema-valid in every IFC version (issue #697).
   // What is worth saying depends on what else the model has:
   //  - an infrastructure facility (IfcRoad, IfcBridge…): elements loose on the
-  //    site probably belong to it → info;
+  //    site probably belong to it → info. Not for pipes, chambers, cables: a
+  //    network belongs to the site as much as to the road (issue #1087);
   //  - a building, in IFC2x3/IFC4: building-only classes (walls, doors…) loose
   //    on the site → warning. Pipes, railings, foundations, landscape stay quiet;
   //  - neither (civil, drainage-only, landscape models): nothing to say.
@@ -1264,7 +1275,7 @@ async function ruleWrongContainer(
       if (checkBuildingOnly && BUILDING_ONLY_TYPES.has(typeId)) {
         severity = 'warning'
         message = 'Element is directly contained in IfcSite while the model has a building — consider placing it in a Building or Storey'
-      } else if (facilities.length > 0) {
+      } else if (facilities.length > 0 && !SITE_NETWORK_TYPES.has(typeId)) {
         severity = 'info'
         message = `Element is directly contained in IfcSite while the model has ${facilityLabel} — consider placing it in that facility or one of its parts`
       } else continue

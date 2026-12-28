@@ -76,16 +76,18 @@ describe('RULE_WRONG_CONTAINER / schema rules on IFC 4.3', () => {
     expect(of(issues, 'RULE_INVALID_IFC_VERSION').filter((i) => i.severity !== 'info' || /Unrecognised/.test(i.message))).toEqual([])
   }, 60000)
 
-  it('with an IfcRoad in the model, pipes loose on the site get an info hint naming the road', async () => {
+  it('with an IfcRoad in the model, a kerb loose on the site gets an info hint naming the road; the drainage does not (issue #1087)', async () => {
     const issues = await validate(ifc('IFC4X3_ADD2', [
       PROJECT, SITE, AGG_SITE, PIPE,
+      `#11=IFCKERB('1bbbbbbbbbbbbbbbbbbbbb',$,'K',$,$,$,$,$,$);`,
+      `#12=IFCPIPEFITTING('1ccccccccccccccccccccc',$,'F',$,$,$,$,$,$);`,
+      `#13=IFCDISTRIBUTIONCHAMBERELEMENT('1ddddddddddddddddddddd',$,'M',$,$,$,$,$,$);`,
       `#4=IFCROAD('0YvctVUKr0kugbFTf53O9O',$,'Main road',$,$,$,$,$,.ELEMENT.,$);`,
       `#5=IFCRELAGGREGATES('0YvctVUKr0kugbFTf53O9P',$,$,$,#2,(#4));`,
-      `#20=IFCRELCONTAINEDINSPATIALSTRUCTURE('2aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#10),#2);`,
+      `#20=IFCRELCONTAINEDINSPATIALSTRUCTURE('2aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#10,#11,#12,#13),#2);`,
     ]))
     const wc = of(issues, 'RULE_WRONG_CONTAINER')
-    expect(wc).toHaveLength(1)
-    expect(wc[0].severity).toBe('info')
+    expect(wc.map((i) => [i.expressId, i.severity])).toEqual([[11, 'info']])
     expect(wc[0].message).toContain('IfcRoad "Main road"')
     expect(of(issues, 'RULE_SPATIAL_HIERARCHY')).toEqual([])
   }, 60000)
