@@ -358,7 +358,19 @@
     "offset": "Separar",
     "offsetHint": "Desloca cada linha para a direita do seu sentido, para ver os dois sentidos das ruas.",
     "flow": "Animar fluxo",
-    "flowSpeed": "Velocidade do fluxo"
+    "flowSpeed": "Velocidade do fluxo",
+    "asPipe": "Desenhar como tubos",
+    "asPipeHint": "Precisa da cota do fundo do tubo, em metros sobre o nível de referência do país. As linhas sem cota ficam planas.",
+    "diameter": "Diâmetro",
+    "levelStart": "Cota inicial",
+    "levelEnd": "Cota final",
+    "unit": "Unidade",
+    "noField": "Não está nos dados",
+    "asPit": "Desenhar como caixas de visita",
+    "asPitHint": "Precisa da cota da tampa, em metros sobre o nível de referência do país. Os pontos sem cota mantêm o seu símbolo.",
+    "pitWidth": "Largura",
+    "pitDepth": "Profundidade",
+    "pitTop": "Cota da tampa"
   },
   "zoom": {
     "detail": "Símbolo completo + texto até",

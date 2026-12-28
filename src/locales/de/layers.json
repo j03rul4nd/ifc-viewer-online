@@ -358,7 +358,19 @@
     "offset": "Trennen",
     "offsetHint": "Verschiebt jede Linie nach rechts in Fahrtrichtung, damit beide Richtungen sichtbar sind.",
     "flow": "Fluss animieren",
-    "flowSpeed": "Flussgeschwindigkeit"
+    "flowSpeed": "Flussgeschwindigkeit",
+    "asPipe": "Als Rohre zeichnen",
+    "asPipeHint": "Braucht die Sohlhöhe des Rohrs in Metern über dem Höhennull des Landes. Linien ohne Höhe bleiben flach.",
+    "diameter": "Durchmesser",
+    "levelStart": "Sohle, Anfang",
+    "levelEnd": "Sohle, Ende",
+    "unit": "Einheit",
+    "noField": "Nicht in den Daten",
+    "asPit": "Als Schächte zeichnen",
+    "asPitHint": "Braucht die Deckelhöhe in Metern über dem Höhennull des Landes. Punkte ohne Höhe behalten ihr Symbol.",
+    "pitWidth": "Breite",
+    "pitDepth": "Tiefe",
+    "pitTop": "Deckelhöhe"
   },
   "zoom": {
     "detail": "Volles Symbol + Text bis",

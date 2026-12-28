@@ -1,0 +1,385 @@
+{
+  "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+  "format": "ifc-viewer-scene",
+  "v": 1,
+  "meta": {
+    "title": "A house by a canal and the sewer of its street (demo)",
+    "description": "An IFC of a house with a basement and all its drains, over the real public sewers of Delft with their pipes and pits at their own levels.",
+    "license": "CC BY 4.0 (this scene document and its model). Sewers: Stedelijk Water, Stichting RIONED / PDOK (CC0). Buildings, streets and names: © OpenStreetMap contributors (ODbL).",
+    "tags": [
+      "sewer",
+      "WFS",
+      "drainage",
+      "basement",
+      "IFC4X3",
+      "demo"
+    ],
+    "place": {
+      "name": "Voorstraat, Delft",
+      "lat": 52.013819,
+      "lon": 4.356124
+    },
+    "createdAt": "2026-12-28T00:00:00Z",
+    "notes": [
+      "The house and its drains are invented. None stands there and none is planned.",
+      "The sewers are asked to the public register when the scene opens. Sizes and levels are as the municipality wrote them; a pipe without levels is drawn flat on the street.",
+      "Usual sizes, not calculated: this is not a drainage design."
+    ]
+  },
+  "models": [
+    {
+      "url": "/models/canal-house/canal-house-drains.ifc",
+      "name": "canal-house-drains.ifc"
+    }
+  ],
+  "layers": [
+    {
+      "name": "Public sewers",
+      "source": {
+        "type": "url",
+        "url": "https://service.pdok.nl/rioned/beheerstedelijkwater/wfs/v1_0?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326&count=1000&bbox=52.0112,4.3535,52.0162,4.3600,urn:ogc:def:crs:EPSG::4326&typeNames=beheerstedelijkwater:BeheerLeiding",
+        "format": "geojson"
+      },
+      "fetchUrl": "https://service.pdok.nl/rioned/beheerstedelijkwater/wfs/v1_0?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326&count=1000&bbox=52.0112,4.3535,52.0162,4.3600,urn:ogc:def:crs:EPSG::4326&typeNames=beheerstedelijkwater:BeheerLeiding",
+      "heightMode": "relative",
+      "visible": true,
+      "layerStyle": {
+        "groups": [
+          {
+            "id": "GemengdRiool",
+            "name": "Waste and rain together",
+            "match": "all",
+            "filters": [
+              {
+                "field": "type",
+                "op": "contains",
+                "value": "GemengdRiool"
+              }
+            ],
+            "style": {
+              "point": {
+                "symbol": {
+                  "kind": "primitive",
+                  "shape": "cylinder"
+                },
+                "color": "#b4562c",
+                "size": 1,
+                "shaft": {
+                  "widthField": "breedtePut",
+                  "depthField": "hoogtePut",
+                  "unitM": 0.001,
+                  "topField": "maaiveldhoogte"
+                }
+              },
+              "line": {
+                "color": "#b4562c",
+                "widthM": 0.5,
+                "tube": {
+                  "widthField": "breedteLeiding",
+                  "heightField": "hoogteLeiding",
+                  "unitM": 0.001,
+                  "startField": "bobBeginpuntLeiding",
+                  "endField": "bobEindpuntLeiding"
+                }
+              }
+            }
+          },
+          {
+            "id": "Hemelwaterriool",
+            "name": "Rain only",
+            "match": "all",
+            "filters": [
+              {
+                "field": "type",
+                "op": "contains",
+                "value": "Hemelwaterriool"
+              }
+            ],
+            "style": {
+              "point": {
+                "symbol": {
+                  "kind": "primitive",
+                  "shape": "cylinder"
+                },
+                "color": "#2f7fe0",
+                "size": 1,
+                "shaft": {
+                  "widthField": "breedtePut",
+                  "depthField": "hoogtePut",
+                  "unitM": 0.001,
+                  "topField": "maaiveldhoogte"
+                }
+              },
+              "line": {
+                "color": "#2f7fe0",
+                "widthM": 0.5,
+                "tube": {
+                  "widthField": "breedteLeiding",
+                  "heightField": "hoogteLeiding",
+                  "unitM": 0.001,
+                  "startField": "bobBeginpuntLeiding",
+                  "endField": "bobEindpuntLeiding"
+                }
+              }
+            }
+          },
+          {
+            "id": "Drain",
+            "name": "Drain of the ground water",
+            "match": "all",
+            "filters": [
+              {
+                "field": "type",
+                "op": "contains",
+                "value": "Drain"
+              }
+            ],
+            "style": {
+              "point": {
+                "symbol": {
+                  "kind": "primitive",
+                  "shape": "cylinder"
+                },
+                "color": "#2aa06a",
+                "size": 1,
+                "shaft": {
+                  "widthField": "breedtePut",
+                  "depthField": "hoogtePut",
+                  "unitM": 0.001,
+                  "topField": "maaiveldhoogte"
+                }
+              },
+              "line": {
+                "color": "#2aa06a",
+                "widthM": 0.5,
+                "tube": {
+                  "widthField": "breedteLeiding",
+                  "heightField": "hoogteLeiding",
+                  "unitM": 0.001,
+                  "startField": "bobBeginpuntLeiding",
+                  "endField": "bobEindpuntLeiding"
+                }
+              }
+            }
+          }
+        ],
+        "fallback": {
+          "point": {
+            "symbol": {
+              "kind": "primitive",
+              "shape": "cylinder"
+            },
+            "color": "#8a8f98",
+            "size": 1,
+            "shaft": {
+              "widthField": "breedtePut",
+              "depthField": "hoogtePut",
+              "unitM": 0.001,
+              "topField": "maaiveldhoogte"
+            }
+          },
+          "line": {
+            "color": "#8a8f98",
+            "widthM": 0.5,
+            "tube": {
+              "widthField": "breedteLeiding",
+              "heightField": "hoogteLeiding",
+              "unitM": 0.001,
+              "startField": "bobBeginpuntLeiding",
+              "endField": "bobEindpuntLeiding"
+            }
+          }
+        }
+      },
+      "attribution": "Stedelijk Water, Stichting RIONED / PDOK (CC0)"
+    },
+    {
+      "name": "Manholes",
+      "source": {
+        "type": "url",
+        "url": "https://service.pdok.nl/rioned/beheerstedelijkwater/wfs/v1_0?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326&count=1000&bbox=52.0112,4.3535,52.0162,4.3600,urn:ogc:def:crs:EPSG::4326&typeNames=beheerstedelijkwater:BeheerPut",
+        "format": "geojson"
+      },
+      "fetchUrl": "https://service.pdok.nl/rioned/beheerstedelijkwater/wfs/v1_0?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326&count=1000&bbox=52.0112,4.3535,52.0162,4.3600,urn:ogc:def:crs:EPSG::4326&typeNames=beheerstedelijkwater:BeheerPut",
+      "heightMode": "relative",
+      "visible": true,
+      "layerStyle": {
+        "groups": [],
+        "fallback": {
+          "point": {
+            "symbol": {
+              "kind": "primitive",
+              "shape": "cylinder"
+            },
+            "color": "#59616b",
+            "size": 1,
+            "shaft": {
+              "widthField": "breedtePut",
+              "depthField": "hoogtePut",
+              "unitM": 0.001,
+              "topField": "maaiveldhoogte"
+            }
+          },
+          "line": {
+            "color": "#59616b",
+            "widthM": 0.5,
+            "tube": {
+              "widthField": "breedteLeiding",
+              "heightField": "hoogteLeiding",
+              "unitM": 0.001,
+              "startField": "bobBeginpuntLeiding",
+              "endField": "bobEindpuntLeiding"
+            }
+          }
+        }
+      },
+      "attribution": "Stedelijk Water, Stichting RIONED / PDOK (CC0)"
+    }
+  ],
+  "view": {
+    "map": "terrain,buildings",
+    "finish": "file",
+    "solar": "2026-06-13T11:30",
+    "camera": {
+      "position": [
+        9.5,
+        1.9,
+        9.5
+      ],
+      "target": [
+        -0.4,
+        3.4,
+        0
+      ]
+    }
+  },
+  "story": {
+    "steps": [
+      {
+        "title": "A house by a canal",
+        "text": "x",
+        "camera": {
+          "position": [
+            9.5,
+            1.9,
+            9.5
+          ],
+          "target": [
+            -0.4,
+            3.4,
+            0
+          ]
+        }
+      },
+      {
+        "title": "What lies under the street",
+        "text": "x",
+        "camera": {
+          "position": [
+            -13,
+            9,
+            23
+          ],
+          "target": [
+            2.5,
+            0,
+            3
+          ]
+        },
+        "ground": "xray"
+      },
+      {
+        "title": "The ground floor drains by itself",
+        "text": "x",
+        "camera": {
+          "position": [
+            -18,
+            2.6,
+            0.8
+          ],
+          "target": [
+            2.6,
+            0.2,
+            0.8
+          ]
+        },
+        "ground": "xray",
+        "section": {
+          "point": [
+            1.3,
+            0,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "title": "The basement lies under the sewer",
+        "text": "x",
+        "camera": {
+          "position": [
+            -5.2,
+            -2.7,
+            -1.2
+          ],
+          "target": [
+            1.6,
+            -2.35,
+            -1.9
+          ]
+        },
+        "ground": "xray",
+        "section": {
+          "point": [
+            1.3,
+            0,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "title": "Rain on its own",
+        "text": "x",
+        "camera": {
+          "position": [
+            9.5,
+            2.6,
+            6.5
+          ],
+          "target": [
+            1.2,
+            -0.9,
+            3
+          ]
+        },
+        "ground": "cut"
+      },
+      {
+        "title": "Ask the whole district",
+        "text": "x",
+        "camera": {
+          "position": [
+            -45,
+            34,
+            48
+          ],
+          "target": [
+            4,
+            -4,
+            -4
+          ]
+        },
+        "ground": "xray"
+      }
+    ]
+  }
+}

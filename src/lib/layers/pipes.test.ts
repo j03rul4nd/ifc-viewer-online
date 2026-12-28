@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import { flattenProperties } from '../twin/flatten-props'
-import { invertLine, shaftGeometry, shaftOf, tubeGeometry, tubeOf, type TubeStyle } from './pipes'
+import { invertLine, shaftGeometry, shaftOf, tubeGeometry, tubeOf, type TubeStyle, guessShaft, guessTube, guessUnitM } from './pipes'
 import { buildVectorLayer, DEFAULT_STYLE } from './vector-mesh'
 import type { ProjectedFeature } from './geojson'
 
@@ -93,5 +93,20 @@ describe('a layer of pipes', () => {
   it('is all ribbons where the ground has no level of its own (the flat map)', () => {
     const { stats } = buildVectorLayer({ ...base, features: [f('a')], tubes: [{ widthM: 0.5, heightM: 0.5, startM: -2, endM: -2 }] })
     expect(stats).toMatchObject({ pipes: 0, ribbons: 1 })
+  })
+})
+
+describe('which field is which', () => {
+  const f = (field: string, ...values: number[]) => ({ field, numeric: values.length > 0, values })
+  it('knows the names of the Dutch, German and English registers', () => {
+    expect(guessTube([f('type'), f('lengte', 30), f('breedteLeiding', 400), f('bobBeginpuntLeiding', -1.7), f('bobEindpuntLeiding', -1.45)]))
+      .toEqual({ widthField: 'breedteLeiding', heightField: null, unitM: 0.001, startField: 'bobBeginpuntLeiding', endField: 'bobEindpuntLeiding' })
+    expect(guessTube([f('Nennweite', 300), f('Sohle_oben', 45.2), f('Sohle_unten', 44.9)])).toMatchObject({ widthField: 'Nennweite', startField: 'Sohle_oben', endField: 'Sohle_unten' })
+    expect(guessTube([f('DIAMETER', 0.3, 0.45), f('INVERT_UP', 12), f('INVERT_DOWN', 11.6)])).toMatchObject({ widthField: 'DIAMETER', unitM: 1, startField: 'INVERT_UP', endField: 'INVERT_DOWN' })
+    expect(guessShaft([f('breedtePut', 800), f('hoogtePut', 2070), f('maaiveldhoogte', 0.34)])).toEqual({ widthField: 'breedtePut', depthField: 'hoogtePut', unitM: 0.001, topField: 'maaiveldhoogte' })
+  })
+  it('leaves empty what it does not find', () => {
+    expect(guessTube([f('name'), f('speed', 50)])).toMatchObject({ widthField: null, startField: null, endField: null })
+    expect(guessUnitM([])).toBe(0.001)
   })
 })

@@ -175,6 +175,30 @@ export function defaultLayerStyle(color: string): LayerStyle {
   }
 }
 
+type Loose<T> = T extends unknown[] ? T : T extends object ? { [K in keyof T]?: Loose<T[K]> } : T
+
+/**
+ * A style somebody wrote by hand, in a scene or a link, made whole: what it does
+ * not say is the default. Half a style used to stop the page.
+ */
+export function completeStyle(given: Loose<LayerStyle> | null | undefined, color: string): LayerStyle {
+  const base = defaultLayerStyle(color), g = given ?? {}
+  const group = (s: Loose<GroupStyle> | undefined, c: string): GroupStyle => {
+    const d = defaultGroupStyle(c)
+    return { point: { ...d.point, ...s?.point } as PointStyle, line: { ...d.line, ...s?.line } as LineStyle, area: { ...d.area, ...s?.area } as AreaStyle }
+  }
+  const groups = Array.isArray(g.groups) ? (g.groups as Loose<StyleGroup>[]).filter((x) => x && typeof x === 'object') : []
+  return {
+    groups: groups.map((x, i) => ({
+      id: x.id ?? `g${i}`, name: x.name ?? `${i + 1}`, match: x.match === 'any' ? 'any' : 'all',
+      filters: Array.isArray(x.filters) ? x.filters as Filter[] : [], style: group(x.style, color), visible: x.visible ?? true,
+    })),
+    fallback: { ...group(g.fallback, color), visible: g.fallback?.visible ?? true },
+    zoom: { ...base.zoom, ...g.zoom },
+    aggregate: { ...base.aggregate, ...g.aggregate } as Aggregation,
+  }
+}
+
 let seq = 0
 export const newGroupId = (): string => `g${Date.now().toString(36)}${(seq++).toString(36)}`
 

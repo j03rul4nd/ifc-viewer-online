@@ -358,7 +358,19 @@
     "offset": "Separar",
     "offsetHint": "Desplaça cada línia a la dreta del seu sentit, perquè els carrers de doble sentit en mostrin tots dos.",
     "flow": "Animar flux",
-    "flowSpeed": "Velocitat del flux"
+    "flowSpeed": "Velocitat del flux",
+    "asPipe": "Dibuixa com a tubs",
+    "asPipeHint": "Necessita la cota del fons del tub, en metres sobre el nivell de referència del país. Les línies sense cota es queden planes.",
+    "diameter": "Diàmetre",
+    "levelStart": "Cota inicial",
+    "levelEnd": "Cota final",
+    "unit": "Unitat",
+    "noField": "No és a les dades",
+    "asPit": "Dibuixa com a pous",
+    "asPitHint": "Necessita la cota de la tapa, en metres sobre el nivell de referència del país. Els punts sense cota conserven el símbol.",
+    "pitWidth": "Amplada",
+    "pitDepth": "Profunditat",
+    "pitTop": "Cota de la tapa"
   },
   "zoom": {
     "detail": "Símbol complet + text fins a",

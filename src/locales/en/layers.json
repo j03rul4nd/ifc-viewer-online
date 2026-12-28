@@ -358,7 +358,19 @@
     "offset": "Separate",
     "offsetHint": "Shift each line to the right of its direction, so two-way streets show both directions.",
     "flow": "Animate flow",
-    "flowSpeed": "Flow speed"
+    "flowSpeed": "Flow speed",
+    "asPipe": "Draw as pipes",
+    "asPipeHint": "Needs the level of the bottom of the pipe, in metres over the national datum. Lines without it stay flat.",
+    "diameter": "Diameter",
+    "levelStart": "Level, start",
+    "levelEnd": "Level, end",
+    "unit": "Unit",
+    "noField": "Not in the data",
+    "asPit": "Draw as pits",
+    "asPitHint": "Needs the level of the cover, in metres over the national datum. Points without it keep their symbol.",
+    "pitWidth": "Width",
+    "pitDepth": "Depth",
+    "pitTop": "Cover level"
   },
   "zoom": {
     "detail": "Full symbol + label up to",

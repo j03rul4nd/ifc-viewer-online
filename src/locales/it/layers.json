@@ -358,7 +358,19 @@
     "offset": "Separa",
     "offsetHint": "Sposta ogni linea a destra del suo senso, così le strade a doppio senso mostrano entrambi.",
     "flow": "Anima flusso",
-    "flowSpeed": "Velocità del flusso"
+    "flowSpeed": "Velocità del flusso",
+    "asPipe": "Disegna come tubi",
+    "asPipeHint": "Serve la quota del fondo del tubo, in metri sul livello di riferimento nazionale. Le linee senza quota restano piatte.",
+    "diameter": "Diametro",
+    "levelStart": "Quota iniziale",
+    "levelEnd": "Quota finale",
+    "unit": "Unità",
+    "noField": "Non è nei dati",
+    "asPit": "Disegna come pozzetti",
+    "asPitHint": "Serve la quota del chiusino, in metri sul livello di riferimento nazionale. I punti senza quota tengono il loro simbolo.",
+    "pitWidth": "Larghezza",
+    "pitDepth": "Profondità",
+    "pitTop": "Quota chiusino"
   },
   "zoom": {
     "detail": "Simbolo completo + testo fino a",

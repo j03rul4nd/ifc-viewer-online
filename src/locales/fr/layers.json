@@ -358,7 +358,19 @@
     "offset": "Séparer",
     "offsetHint": "Décale chaque ligne à droite de son sens, pour voir les deux sens des rues à double sens.",
     "flow": "Animer le flux",
-    "flowSpeed": "Vitesse du flux"
+    "flowSpeed": "Vitesse du flux",
+    "asPipe": "Dessiner en tuyaux",
+    "asPipeHint": "Il faut la cote du fond du tuyau, en mètres dans le système altimétrique national. Les lignes sans cote restent à plat.",
+    "diameter": "Diamètre",
+    "levelStart": "Cote de départ",
+    "levelEnd": "Cote d’arrivée",
+    "unit": "Unité",
+    "noField": "Absent des données",
+    "asPit": "Dessiner en regards",
+    "asPitHint": "Il faut la cote du tampon, en mètres dans le système altimétrique national. Les points sans cote gardent leur symbole.",
+    "pitWidth": "Largeur",
+    "pitDepth": "Profondeur",
+    "pitTop": "Cote du tampon"
   },
   "zoom": {
     "detail": "Symbole complet + texte jusqu’à",

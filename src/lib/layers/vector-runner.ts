@@ -42,7 +42,7 @@ import type { DataSource } from './connectors'
 import type { VectorLayerSystemAPI } from './vector-layer-system'
 import { singleSymbology, type Symbology } from './symbology'
 import {
-  defaultLayerStyle, fromSymbology, resolveStyle, type LayerStyle, type ResolvedStyle,
+  completeStyle, defaultLayerStyle, fromSymbology, resolveStyle, type LayerStyle, type ResolvedStyle,
 } from './style-groups'
 import { flattenProperties, type FlatProp } from '../twin/flatten-props'
 import { shaftOf, tubeOf, type Shaft, type Tube } from './pipes'
@@ -911,8 +911,8 @@ function addParsed(
     heightMode: saved?.heightMode ?? defaultHeightMode(data, anchor),
     symbology: saved?.symbology ?? singleSymbology(style.color, Math.max(2, style.pointRadiusM * 2)),
     // Layers saved before groups existed come back with their rules as groups.
-    layerStyle: saved?.layerStyle
-      ?? (saved?.symbology ? fromSymbology(saved.symbology, defaultLayerStyle(style.color)) : initialLayerStyle(data, style.color)),
+    layerStyle: saved?.layerStyle ? completeStyle(saved.layerStyle, style.color)
+      : (saved?.symbology ? fromSymbology(saved.symbology, defaultLayerStyle(style.color)) : initialLayerStyle(data, style.color)),
     live: saved?.live,
     history: saved?.history,
     alerts: saved?.alerts,

@@ -358,7 +358,19 @@
     "offset": "分离",
     "offsetHint": "将每条线移到其行驶方向的右侧，使双向道路两个方向都可见。",
     "flow": "流动动画",
-    "flowSpeed": "流动速度"
+    "flowSpeed": "流动速度",
+    "asPipe": "画成管道",
+    "asPipeHint": "需要管底标高（以该国高程基准起算，单位为米）。没有标高的线保持平面显示。",
+    "diameter": "直径",
+    "levelStart": "起点标高",
+    "levelEnd": "终点标高",
+    "unit": "单位",
+    "noField": "数据中没有",
+    "asPit": "画成检查井",
+    "asPitHint": "需要井盖标高（以该国高程基准起算，单位为米）。没有标高的点保留原符号。",
+    "pitWidth": "宽度",
+    "pitDepth": "深度",
+    "pitTop": "井盖标高"
   },
   "zoom": {
     "detail": "完整符号 + 标注直到",

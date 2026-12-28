@@ -90,6 +90,39 @@ export function tubeOf(row: FlatProp[], s: TubeStyle): Tube | null {
   }
 }
 
+// ── Which field is which ───────────────────────────────────────────────────────
+
+/** A field of the layer with some of its values, as the editor lists them. */
+export interface FieldSample { field: string; numeric: boolean; values: readonly number[] }
+
+const WIDTH = /(diam|breedte|width|largeur|breite|ancho|anch|larghezza|largura|nennweite|\bdn\b|^dn|^ø)/i
+const LEVEL = /(invert|\bbob|sohle|sohlh|radier|solera|rasante|cota|scorrimento|soleira|level|z_|niv)/i
+const START = /(begin|start|from|von|ober|amont|upstream|\bup|_us|inicio|inici|_ini|monte|montante|1$)/i
+const END = /(eind|end|_to|bis|unt|aval|down|_ds|fin|valle|jusante|2$)/i
+const DEPTH = /(depth|hoogte|diepte|tiefe|profond|profun|hauteur)/i
+const TOP = /(maaiveld|cover|rim|ground|deckel|gel[aä]nde|tampon|tapa|terreno|terrain|top)/i
+
+/** Diameters are written in millimetres nearly everywhere: only small numbers are metres. */
+export function guessUnitM(values: readonly number[]): number {
+  const v = values.filter((x) => x > 0).sort((a, b) => a - b)
+  return !v.length || v[v.length >> 1] > 12 ? 0.001 : 1
+}
+
+/** A first proposal from the names of the fields, in the languages registers are written in. The person decides. */
+export function guessTube(fields: readonly FieldSample[]): TubeStyle {
+  const n = fields.filter((f) => f.numeric), w = n.find((f) => WIDTH.test(f.field)), level = n.filter((f) => LEVEL.test(f.field) && f !== w)
+  return {
+    widthField: w?.field ?? null, heightField: null, unitM: guessUnitM(w?.values ?? []),
+    startField: level.find((f) => START.test(f.field))?.field ?? level[0]?.field ?? null,
+    endField: level.find((f) => END.test(f.field) && !START.test(f.field))?.field ?? null,
+  }
+}
+
+export function guessShaft(fields: readonly FieldSample[]): ShaftStyle {
+  const n = fields.filter((f) => f.numeric), w = n.find((f) => WIDTH.test(f.field)), d = n.find((f) => DEPTH.test(f.field) && f !== w)
+  return { widthField: w?.field ?? null, depthField: d?.field ?? null, unitM: guessUnitM(d?.values ?? w?.values ?? []), topField: n.find((f) => TOP.test(f.field) && f !== w && f !== d)?.field ?? null }
+}
+
 /** The invert along the line: its parts run on from one another, and the fall is even over the whole length. */
 export function invertLine(parts: ReadonlyArray<ReadonlyArray<PipePoint>>, y0: number, y1: number): PipePoint[][] {
   let total = 0

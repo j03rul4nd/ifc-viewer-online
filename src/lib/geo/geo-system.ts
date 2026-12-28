@@ -213,7 +213,7 @@ import { carvePonds, pondLevelM, ringTester } from './pond-carve'
 import { riverBanks } from './river-bank'
 import { fetchMarine, marineAt, type MarineNow } from './marine-feed'
 import {
-  applyMode as applySubsurfaceMode, assessBurial, buildPitWalls, cutPlanes, cutRect, maxPolarFor,
+  applyMode as applySubsurfaceMode, assessBurial, buildPitWalls, cutPlanes, cutRect, maxPolarFor, xrayDepthOf, xrayRole, XRAY_BODY_ORDER,
   buildSurfaceOutline, pitMaterial, restoreMaterial, saveMaterial, type BurialAssessment, type MaterialState, type SubsurfaceMode,
   cutAround, inCut, levelPlane, type CutPlan,
 } from './subsurface'
@@ -5657,8 +5657,13 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
   // ── Subsurface view ────────────────────────────────────────────────────────
 
+  /** The buildings seen through, each with the shape that keeps its far walls out. */
+  const xraySkins = new Map<THREE.Mesh, { depth: THREE.Mesh; order: number; of: THREE.Material | THREE.Material[] }>()
+
   /** Put every surface the view touched back, and take the pit away. */
   function clearSubsurface(): void {
+    for (const [mesh, s] of xraySkins) { mesh.renderOrder = s.order; s.depth.removeFromParent() }
+    xraySkins.clear()
     for (const [m, st] of subsurfaceSaved) restoreMaterial(m, st)
     subsurfaceSaved = new Map()
     subsurfacePlanes = null
@@ -5690,16 +5695,35 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     sweepLevelCut()
     if (subsurfaceMode === 'under') { sweepUnder(); return }
     if (osmFeatures && osmFeatures !== undergroundFor) buildUnderground()
-    geoRoot.traverse((obj) => {
-      if (obj === pitMesh) return
-      const mat = (obj as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined
-      if (!mat) return
-      for (const m of Array.isArray(mat) ? mat : [mat]) {
-        if (subsurfaceSaved.has(m) || m.userData.subsurfaceOwned) continue
-        const st = saveMaterial(m, subsurfaceMode)
-        if (applySubsurfaceMode(m, subsurfaceMode, subsurfacePlanes)) subsurfaceSaved.set(m, st)
+    const names: string[] = [], xray = subsurfaceMode === 'xray', bodies: THREE.Mesh[] = []
+    const visit = (obj: THREE.Object3D): void => {
+      if (obj === pitMesh || obj.userData.subsurfaceOwned) return
+      if (obj !== geoRoot) names.push(obj.name)
+      const mesh = obj as THREE.Mesh, mat = mesh.material as THREE.Material | THREE.Material[] | undefined
+      if (mat) {
+        const role = xray ? xrayRole(names) : 'ground'
+        for (const m of Array.isArray(mat) ? mat : [mat]) {
+          if (subsurfaceSaved.has(m) || m.userData.subsurfaceOwned) continue
+          const st = saveMaterial(m, subsurfaceMode)
+          if (applySubsurfaceMode(m, subsurfaceMode, subsurfacePlanes, role)) subsurfaceSaved.set(m, st)
+        }
+        if (role === 'body' && mesh.isMesh && !(mesh as THREE.InstancedMesh).isInstancedMesh) bodies.push(mesh)
       }
-    })
+      for (const c of obj.children) visit(c)
+      if (obj !== geoRoot) names.pop()
+    }
+    visit(geoRoot)
+    // A district laid again leaves its old buildings behind.
+    for (const [mesh, s] of xraySkins) { let up: THREE.Object3D | null = mesh; while (up && up !== geoRoot) up = up.parent; if (!up) { s.depth.removeFromParent(); xraySkins.delete(mesh) } }
+    for (const mesh of bodies) {
+      const had = xraySkins.get(mesh)
+      if (had && had.depth.geometry === mesh.geometry && had.of === mesh.material) continue
+      if (had) had.depth.removeFromParent()
+      const depth = xrayDepthOf(mesh)
+      xraySkins.set(mesh, { depth, order: had?.order ?? mesh.renderOrder, of: mesh.material })
+      mesh.renderOrder = XRAY_BODY_ORDER
+      mesh.add(depth)
+    }
   }
 
   /** The view below the street, made the first time somebody goes down. */
