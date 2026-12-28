@@ -56,6 +56,7 @@ import {
 } from './map-look'
 import type { SimLift, SkiStates, SkiThing } from '../ski/ski-states'
 import { buildVehicleLayer } from './props-scene'
+import { isTrainTunnel } from './station-levels'
 import type { TrainLayer } from '../trains/train-layer'
 import type { SceneRails } from '../scene-doc/scene-rails'
 import type { InteriorSetting } from '../scene-doc/scene-interior'
@@ -1194,6 +1195,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let sceneRails: ReadonlyArray<SceneRails> = []
   /** The city whose rails they run on. */
   let trainsOn: ScenePrelude | null = null
+  /** The first district is being built, and a station of the scene says how high its rails are: its trains need nothing else of it. */
+  let railsFirst: ScenePrelude | null = null, trainsFirst = false
   /** Prop groups, disposed with the rest but not part of layerObjects. */
   const propObjects: THREE.Object3D[] = []
   // ── Scene build scheduling (see "Scene build pipeline" below) ────────────────
@@ -2363,6 +2366,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       cityLod = null
       trains?.group.removeFromParent()
       trainsOn = null
+      railsFirst = null
       engine.dispose()
       if (geoRoot) {
         geoRoot.removeFromParent()
@@ -3637,7 +3641,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     } else {
       prelude = lastPrelude
     }
-    if (full && !districtShown) { await whitenEarly(prelude.opts); if (!alive()) return null }
+    if (full && !districtShown) {
+      railsFirst = prelude
+      await whitenEarly(prelude.opts)
+      if (!alive()) return null
+    }
     emitReport('building', 0)
 
     // The detailed materials' shared maps, in slices, before any layer asks for
@@ -5366,6 +5374,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     cancelBuilds()
     clearScene()
     lastPrelude = null
+    railsFirst = null
     layerStats = new Map()
     emitReport()
   }
@@ -5578,6 +5587,13 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
   // ── Moving trains ──────────────────────────────────────────────────────────
 
+  function setTrainScene(city: ScenePrelude, features: OsmFeature[], under: boolean, depths?: NonNullable<ReturnType<UnderView['depths']>>): void {
+    if (!trains || !geoRoot) return
+    const { mToN } = groundFrameFor(city.opts), root = geoRoot
+    root.updateMatrixWorld()
+    trains.setScene(features, city.opts, under, sceneRails.map((r) => ({ ways: r.ways, carM: r.carM, z: root.worldToLocal(new THREE.Vector3(root.position.x, r.y, root.position.z)).z / mToN })), depths)
+  }
+
   /** One frame of them: on the rails of the last city that was finished. */
   function runTrains(): void {
     if (!trains || !geoRoot) return
@@ -5585,11 +5601,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // Below, they run in the tunnels that are drawn, and so wait for them.
     const depths = subsurfaceMode === 'under' ? underView?.depths() ?? null : null
     const waits = subsurfaceMode === 'under' && !depths && trainsOn === lastPrelude
-    if (lastPrelude?.verticalSolved && !waits && (lastPrelude !== trainsOn || under !== trainsUnder || depths !== trainsDepths || (sceneRails.length > 0 && trainsBaseY !== geoRoot.position.y))) {
-      trainsOn = lastPrelude; trainsUnder = under; trainsDepths = depths; trainsBaseY = geoRoot.position.y
-      const { mToN } = groundFrameFor(lastPrelude.opts), root = geoRoot
-      root.updateMatrixWorld()
-      trains.setScene(trainFeatures(lastPrelude.features), lastPrelude.opts, under, sceneRails.map((r) => ({ ways: r.ways, carM: r.carM, z: root.worldToLocal(new THREE.Vector3(root.position.x, r.y, root.position.z)).z / mToN })), depths ?? undefined)
+    if (districtShown || lastPrelude) railsFirst = null
+    if (railsFirst && sceneRails.length > 0 && subsurfaceMode !== 'under' && (trainsOn !== railsFirst || trainsBaseY !== geoRoot.position.y)) {
+      trainsOn = railsFirst; trainsFirst = true; trainsBaseY = geoRoot.position.y
+      setTrainScene(railsFirst, trainFeatures(railsFirst.features.filter(isTrainTunnel)), under)
+    }
+    if (lastPrelude?.verticalSolved && !waits && (lastPrelude !== trainsOn || trainsFirst || under !== trainsUnder || depths !== trainsDepths || (sceneRails.length > 0 && trainsBaseY !== geoRoot.position.y))) {
+      trainsOn = lastPrelude; trainsFirst = false; trainsUnder = under; trainsDepths = depths; trainsBaseY = geoRoot.position.y
+      setTrainScene(lastPrelude, trainFeatures(lastPrelude.features), under, depths ?? undefined)
       showParkedTrains(false)
     }
     const root = cityOut && underView ? underView.root : geoRoot

@@ -257,6 +257,14 @@ export function stationPartsOf(features: ReadonlyArray<OsmFeature>): StationPart
   return [...out.values()]
 }
 
+/**
+ * What of a map the trains of a station need before the city is built. With its
+ * platforms the tunnels too, although they are not seen: they say which track
+ * goes to which station, and without them a train stands at the wrong platform.
+ */
+export const isTrainTunnel = (f: OsmFeature): boolean =>
+  f.style.railKind === 'platform' || !!f.style.stationParts || (f.kind === 'rail' && f.vertical?.structure === 'tunnel')
+
 // ── Solving ───────────────────────────────────────────────────────────────────
 
 type V = { x: number; y: number }
