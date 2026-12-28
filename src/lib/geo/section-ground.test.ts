@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { createSectionGround, crossings, cutFrame, earthFace, earthGrid, heightAt, sheetOf, standingInGround, toneAt, type SheetSection } from './section-ground'
+import { createSectionGround, crossings, cutFrame, earthFace, earthGrid, heightAt, lidFringe, sheetOf, standingInGround, toneAt, type SheetSection } from './section-ground'
 
 const cut = { point: new THREE.Vector3(0, 0, 0), normal: new THREE.Vector3(0, 0, 1) }
 const frame = cutFrame(cut, { x: 0, z: 0 })!
@@ -51,6 +51,23 @@ describe('cut face of the ground', () => {
     expect(await standingInGround(model([], []))).toBeUndefined()
     expect(await standingInGround(model([2], []))).toEqual([1, 3, 4])
     expect(await standingInGround(model([2], [4]))).toEqual([1, 3])
+  })
+
+  it('closes the slit between the lid of an opening and the ground, and no more', () => {
+    const slope = (s: number): number => s * 0.8
+    // A lid 0.1 over the ground, from s = -2 to 4, cut by the plane.
+    const lid = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-2, -1.5, -3, 4, 3.3, -3, 1, 0.9, 3], 3))
+    const m = lidFringe(frame, crossings(lid.attributes.position as THREE.BufferAttribute, null, new THREE.Matrix4(), frame), slope)!
+    const p = m.geometry.attributes.position
+    expect(p.count).toBe(6)
+    for (let i = 0; i < p.count; i++) {
+      const over = p.getY(i) - slope((p.getX(i) - frame.origin.x) * frame.along.x)
+      expect(over).toBeGreaterThan(-0.15)
+      expect(over).toBeLessThan(0.15)
+      expect(p.getZ(i)).toBeGreaterThan(0)
+    }
+    expect((m.material as THREE.Material).colorWrite).toBe(false)
+    expect(lidFringe(frame, [], slope)).toBeNull()
   })
 
   it('ends at the street line and at a flat bottom', () => {

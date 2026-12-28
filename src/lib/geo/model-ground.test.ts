@@ -94,6 +94,15 @@ describe('how a model meets the street', () => {
     expect(has(g, 5, 10)).toBe('well')
     expect(g.above.length).toBeGreaterThan(0)
   })
+  it('leaves no pillar of ground where a table stands, and keeps a yard', () => {
+    const terrace = (...more: Array<[string, T]>): ModelGround => look([['IFCSLAB', box(0, 0, 14, 10, -0.3, 0)], ['IFCWALL', box(0, 0, 0.3, 10, 0, 1)], ...more])
+    const g = terrace(['IFCFURNITURE', box(4, 3, 6, 4, 0, 0.7)])
+    expect(g.rings.flatMap((r) => r.holes)).toHaveLength(0)
+    expect(has(g, 5, 3.5)).toBe('floor')
+    const yard = look([['IFCSLAB', box(0, 0, 14, 3, -0.3, 0)], ['IFCSLAB', box(0, 7, 14, 10, -0.3, 0)], ['IFCSLAB', box(0, 3, 4, 7, -0.3, 0)], ['IFCSLAB', box(9, 3, 14, 7, -0.3, 0)]])
+    expect(has(yard, 6.5, 5)).toBeNull()
+    expect(has(yard, 2, 5)).toBe('floor')
+  })
   it('leaves the paving over the roof of a hall just under it: the stairs say where the street is', () => {
     const g = look([...station.slice(0, 1), ...roof(-0.3), ['IFCSTAIR', stairs(18.6, 10.4, 1.2, 3.8, 0.35, -6)]])
     expect(has(g, 15, 2.5)).toBe('stairs')
