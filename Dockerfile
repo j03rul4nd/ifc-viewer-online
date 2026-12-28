@@ -24,8 +24,9 @@ RUN npm ci
 COPY . .
 # Same steps as `npm run build`, but the Vite pass gets a 12 GB heap: the
 # bundle sits right at the 6 GB of the npm script and the GitHub runner
-# (16 GB) intermittently died with "JavaScript heap out of memory".
-RUN npm run build:sdk && npm run build:embed && npx tsc -b  && node --max-old-space-size=12288 node_modules/vite/bin/vite.js build --base=/
+# (16 GB) intermittently died with "JavaScript heap out of memory". The type
+# check needs its own limit too (the same as in package.json).
+RUN npm run build:sdk && npm run build:embed && npm run build:track && node --max-old-space-size=8192 node_modules/typescript/bin/tsc -b && node --max-old-space-size=12288 node_modules/vite/bin/vite.js build --base=/
 
 # ── Stage 2: serve with nginx ────────────────────────────────────────────────
 FROM nginx:1.27-alpine AS runtime
