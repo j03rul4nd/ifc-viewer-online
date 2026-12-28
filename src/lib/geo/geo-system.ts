@@ -1640,7 +1640,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         if (!osmFeatures || !suppressContext || refits >= 2 || buildRunning || fullBuildPending) return
         const now = hiddenByModels(standingAsked, modelSuppression(), keptFeatureIds).hidden
         if (now.map((h) => h.id).join() === hiddenLast) {
-          if (flatFloorsKey() !== builtFloors) { refits++; void requestPartial(['building']) }
+          const again: LayerKey[] = flatFloorsKey() !== builtFloors ? ['building'] : []
+          // The trees the viewer planted are not in that list: they kept standing on a plot found to be the file's own.
+          const own = takenPolygons().map((r) => ringTester(r))
+          if (seededTreePoints.some((q) => { const n = latLonToNormalized(q.lat, q.lon); return own.some((inside) => inside(n.nx, n.ny)) })) again.push('tree')
+          if (again.length > 0) { refits++; void requestPartial(again) }
           return
         }
         refits++

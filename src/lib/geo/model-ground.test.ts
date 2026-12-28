@@ -162,6 +162,16 @@ describe('a road that goes into a hill', () => {
     const g = look([...tunnel(38), ['IFCSIGN', box(30, 3, 30.4, 3.4, 0.2, 3)]], slope)
     expect(has(g, 30.2, 3.2)).not.toBeNull()
   })
+  it('takes the hillside of a file for the ground when it lies a little under the slope of the map, and a layer under a level street not', () => {
+    const layer = (y0: number, y1: number): Array<[string, T]> => [['IFCGEOTECHNICALSTRATUM', box(-10, -6, 10, 6, -12, y0, y1)]]
+    const [ux, , uz] = at(1, 0, 0), slope = (x: number, z: number): number => (x * ux + z * uz) * 0.4
+    // 0.8 m under the relief all over, which falls 8 m across the plot.
+    expect(look(layer(-4.8, 3.2), slope).earth).toBe(true)
+    expect(has(look(layer(-4.8, 3.2), slope), 0, 0)).toBe('floor')
+    expect(look(layer(-0.8, -0.8)).earth).toBeUndefined()
+    // Far under the slope it is a layer there too.
+    expect(look(layer(-7, 1), slope).earth).toBeUndefined()
+  })
   it('says how high the earth is over a tube that stands out of the slope, from behind its front', () => {
     const g = look(tunnel(24), slope), hill = (x: number, z: number): number | null => { const [X, , Z] = at(x, 0, z); return g.hillAt!(X, Z) }
     // The crown is at 7: a metre of earth on it, falling at both sides.
