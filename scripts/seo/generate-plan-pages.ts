@@ -23,6 +23,7 @@ import { PAGE_CSS, esc, eur, CLOCK, LOGO, SUN, MOON } from './generate-pricing-p
 import { withSiteHeader } from './landing-chrome'
 import { replaceSitemapBlock } from './sitemap-block'
 import { FILM_CSS, FILM_SCRIPT, filmFigure } from './pricing/plan-films'
+import { SOON, isNewScreen } from '../../src/lib/videos/videos-page'
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..')
 const SITE = 'https://www.ifcvieweronline.eu'
@@ -53,7 +54,7 @@ export const FEATURE_MEDIA: Record<DetailPlan, Media[]> = {
 export const PLAN_CLIPS: Record<DetailPlan, string[]> = {
   report: [],
   pro: ['files', 'workflow', 'tender', 'brand', 'search'],
-  project: ['gate', 'roles', 'workflow', 'tender'],
+  project: ['ws-who', 'gate', 'workflow', 'tender'],
 }
 const CLIPS_H: Record<PricingLang, string> = {
   en: 'See it in the app', es: 'Míralo en la aplicación', de: 'So sieht es in der App aus', fr: 'Voir dans l’application', pt: 'Veja na aplicação',
@@ -66,7 +67,7 @@ function launchClips(lang: PricingLang, plan: DetailPlan): string {
     const pick = (l: string) => LAUNCH.find((v) => v.id === id && v.lang === l && v.orientation === 'horizontal')
     const v = pick(lang) ?? pick('en')
     if (!v) return ''
-    return `<figure class="frame lclip"><video controls muted playsinline preload="none" width="1920" height="1080" poster="${v.poster}" aria-label="${esc(v.title)}"><source src="${v.src}" type="video/mp4" /></video><figcaption>${esc(v.title)}</figcaption></figure>`
+    return `<figure class="frame lclip"><video controls muted playsinline preload="none" width="1920" height="1080" poster="${v.poster}" aria-label="${esc(v.title)}"><source src="${v.src}" type="video/mp4" /></video><figcaption>${esc(v.title)}${isNewScreen(id) ? ` ${esc(SOON[lang])}` : ''}</figcaption></figure>`
   }).join('')
   if (!items) return ''
   return `

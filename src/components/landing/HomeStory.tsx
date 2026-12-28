@@ -321,7 +321,7 @@ export function WorkspaceSection({ lang }: { lang: string }) {
       </div>
       {/* One alone goes beside its words, under the large film; two or three, in columns. */}
       {few.length > 0 && (
-        <ul className={`max-w-[1200px] mx-auto list-none p-0 mt-10 mb-0 grid gap-8 ${few.length === 3 ? 'md:grid-cols-3 md:gap-6' : few.length === 2 ? 'md:grid-cols-2 md:gap-6' : ''}`}>
+        <ul className={`max-w-[1200px] mx-auto list-none p-0 mt-10 mb-0 grid gap-8 ${few.length === 3 ? 'md:grid-cols-3 md:gap-6' : few.length > 1 ? 'md:grid-cols-2 md:gap-6' : ''}`}>
           {few.map((x) => (
             <li key={x.id} className={few.length === 1 ? 'grid gap-4 items-center lg:grid-cols-12 lg:gap-12' : undefined}>
               <div className={few.length === 1 ? 'lg:col-span-7 lg:order-2' : undefined}><Loop source={x.wide} tall={x.tall} alt={`${x.title} ${x.line}`} lang={lang} /></div>
