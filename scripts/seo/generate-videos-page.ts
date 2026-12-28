@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 import { applyChrome } from './landing-chrome'
 import { CSS as CORE_CSS } from './generate-core-landings'
 import {
-  FEATURED, MANIFEST_DATE, SOON, VIDEOS_COPY, VIDEO_LANGS, allClips, clipHref, clipLine, isNewScreen, mbLabel, secsLabel, videosPath,
+  FEATURED, MANIFEST_DATE, SOON, VIDEOS_COPY, VIDEO_LANGS, allClips, clipHref, clipLine, isNewScreen, mbLabel, secsLabel, shapeOf, videosPath,
   type VideoClip, type VideoLang,
 } from '../../src/lib/videos/videos-page'
 
@@ -59,7 +59,7 @@ function videoTag(c: VideoClip, label: string): string {
 function links(c: VideoClip, l: VideoLang): string {
   const t = VIDEOS_COPY[l]
   const vert = c.vertical
-    ? `\n            <a href="${c.vertical.src}" download data-cut="vertical">${esc(t.vertical.replace('{mb}', mbLabel(c.vertical.bytes)))}</a>`
+    ? `\n            <a href="${c.vertical.src}" download data-cut="vertical">${esc(t.vertical.replace('{shape}', shapeOf(c.vertical)).replace('{mb}', mbLabel(c.vertical.bytes)))}</a>`
     : ''
   return `<p class="more">
             <a href="${clipHref(c.id, l)}">${esc(t.more)}</a>${vert}

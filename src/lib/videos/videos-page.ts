@@ -150,7 +150,7 @@ export interface VideosCopy {
   allSub: string
   /** Link under each clip to its landing or guide. */
   more: string
-  /** Link to the 9:16 file. `{mb}` = size in MB. */
+  /** Link to the upright file. `{shape}` = 9:16 or 4:5, `{mb}` = size in MB. */
   vertical: string
   /** Length after each title. `{s}` = seconds. */
   secs: string
@@ -176,7 +176,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: 'Every clip',
     allSub: 'Each one has a vertical cut for social media.',
     more: 'Read more',
-    vertical: 'Vertical cut, 9:16 ({mb} MB)',
+    vertical: 'Vertical cut, {shape} ({mb} MB)',
     secs: '{s} s',
     bottomH: 'The viewer stays free',
     bottomP: 'Open an IFC file in the browser, with no account. The workspace is in early access, and billing opens in January 2027.',
@@ -232,7 +232,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: 'Todos los vídeos',
     allSub: 'Cada uno tiene una versión vertical para redes sociales.',
     more: 'Más información',
-    vertical: 'Versión vertical, 9:16 ({mb} MB)',
+    vertical: 'Versión vertical, {shape} ({mb} MB)',
     secs: '{s} s',
     bottomH: 'El visor sigue gratis',
     bottomP: 'Abre un IFC en el navegador, sin cuenta. El espacio de trabajo está en acceso anticipado y el cobro empieza en enero de 2027.',
@@ -288,7 +288,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: 'Alle Clips',
     allSub: 'Jeder hat eine Hochformat-Fassung für soziale Medien.',
     more: 'Mehr dazu',
-    vertical: 'Hochformat, 9:16 ({mb} MB)',
+    vertical: 'Hochformat, {shape} ({mb} MB)',
     secs: '{s} s',
     bottomH: 'Der Viewer bleibt kostenlos',
     bottomP: 'IFC-Dateien im Browser öffnen, ohne Konto. Der Arbeitsbereich ist im Early Access, abgerechnet wird ab Januar 2027.',
@@ -344,7 +344,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: 'Toutes les vidéos',
     allSub: 'Chacune a une version verticale pour les réseaux sociaux.',
     more: 'En savoir plus',
-    vertical: 'Version verticale, 9:16 ({mb} Mo)',
+    vertical: 'Version verticale, {shape} ({mb} Mo)',
     secs: '{s} s',
     bottomH: 'La visionneuse reste gratuite',
     bottomP: 'Ouvrez un IFC dans le navigateur, sans compte. L’espace de travail est en accès anticipé, la facturation ouvre en janvier 2027.',
@@ -400,7 +400,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: 'Todos os vídeos',
     allSub: 'Cada um tem uma versão vertical para redes sociais.',
     more: 'Saber mais',
-    vertical: 'Versão vertical, 9:16 ({mb} MB)',
+    vertical: 'Versão vertical, {shape} ({mb} MB)',
     secs: '{s} s',
     bottomH: 'O visualizador continua grátis',
     bottomP: 'Abra um IFC no navegador, sem conta. O espaço de trabalho está em acesso antecipado e a faturação abre em janeiro de 2027.',
@@ -456,7 +456,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: 'Tutti i video',
     allSub: 'Ognuno ha una versione verticale per i social.',
     more: 'Scopri di più',
-    vertical: 'Versione verticale, 9:16 ({mb} MB)',
+    vertical: 'Versione verticale, {shape} ({mb} MB)',
     secs: '{s} s',
     bottomH: 'Il visualizzatore resta gratuito',
     bottomP: 'Apri un IFC nel browser, senza account. Lo spazio di lavoro è in accesso anticipato e la fatturazione parte a gennaio 2027.',
@@ -512,7 +512,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: 'Tots els vídeos',
     allSub: 'Cadascun té una versió vertical per a xarxes socials.',
     more: 'Més informació',
-    vertical: 'Versió vertical, 9:16 ({mb} MB)',
+    vertical: 'Versió vertical, {shape} ({mb} MB)',
     secs: '{s} s',
     bottomH: 'El visor continua gratuït',
     bottomP: 'Obre un IFC al navegador, sense compte. L’espai de treball és en accés anticipat i el cobrament comença el gener del 2027.',
@@ -568,7 +568,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: '全部视频',
     allSub: '每段都有用于社交媒体的竖版。',
     more: '了解更多',
-    vertical: '竖版 9:16({mb} MB)',
+    vertical: '竖版 {shape}({mb} MB)',
     secs: '{s} 秒',
     bottomH: '查看器依旧免费',
     bottomP: '在浏览器中打开 IFC 文件,无需账户。工作区处于抢先体验阶段,2027 年 1 月开始收费。',
@@ -624,7 +624,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: 'すべての動画',
     allSub: 'どの動画にも SNS 用の縦型版があります。',
     more: '詳しく見る',
-    vertical: '縦型 9:16({mb} MB)',
+    vertical: '縦型 {shape}({mb} MB)',
     secs: '{s} 秒',
     bottomH: 'ビューアーは無料のまま',
     bottomP: 'アカウントなしでブラウザーで IFC を開けます。ワークスペースはアーリーアクセス中で、課金は2027年1月に始まります。',
@@ -680,7 +680,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: 'ทุกคลิป',
     allSub: 'ทุกคลิปมีเวอร์ชันแนวตั้งสำหรับโซเชียลมีเดีย',
     more: 'อ่านเพิ่มเติม',
-    vertical: 'แนวตั้ง 9:16 ({mb} MB)',
+    vertical: 'แนวตั้ง {shape} ({mb} MB)',
     secs: '{s} วินาที',
     bottomH: 'ตัวดูยังฟรี',
     bottomP: 'เปิดไฟล์ IFC ในเบราว์เซอร์ ไม่ต้องมีบัญชี พื้นที่ทำงานอยู่ในช่วงทดลองใช้ก่อน และจะเริ่มเรียกเก็บเงินในเดือนมกราคม 2027',
@@ -733,4 +733,6 @@ export const clipLine = (id: string, lang: string): string => {
   return c.lines[id] ?? c.fallback
 }
 export const secsLabel = (s: number, lang: string): string => VIDEOS_COPY[asVideoLang(lang)].secs.replace('{s}', String(Math.round(s)))
+/** What the upright file is, by its own size. */
+export const shapeOf = (v: Pick<Cut, 'width' | 'height'>): string => (v.height / v.width < 1.3 ? '4:5' : '9:16')
 export const mbLabel = (bytes: number): string => (bytes / 1e6).toFixed(1)
