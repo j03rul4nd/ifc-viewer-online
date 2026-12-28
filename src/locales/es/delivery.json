@@ -99,6 +99,7 @@
     "intact": "No se han encontrado cambios en el informe",
     "pageEdited": "Han cambiado la página: su resultado de verdad es el que ves aquí",
     "pageOld": "Resultado sin cambios. La página es de una versión anterior y no se ha podido comparar: fíate del resultado que ves aquí",
+    "noResult": "Sin resultado fiable",
     "edited": "Informe editado después de la comprobación",
     "hashMatch": "Mismo archivo que el informe",
     "details": "Detalles",

@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { fingerprintReport, parseReportText, sealReportHtml, verifyReport, type ReportIntegrity } from './submission'
+import { buildSummaryHtml, fingerprintReport, parseReportText, sealReportHtml, summaryToCsv, verifyReport, type ReportIntegrity } from './submission'
 
 const page = (n: string): string => readFileSync(join(__dirname, 'fixtures', `report-${n}.html`), 'utf8')
 const says = (html: string): Promise<ReportIntegrity> => verifyReport(parseReportText(html)!, html)
@@ -50,4 +50,13 @@ it('the data alone (.json) have no page to compare', async () => {
   // Written down so that nobody promises more: with a new fingerprint, no check of ours finds it.
   const made = { ...other, fingerprint: await fingerprintReport(other) }
   expect(await verifyReport(made, JSON.stringify(made))).toBe('intact')
+})
+
+it('the list for the meeting does not give as good a result whose data were changed', () => {
+  const report = parseReportText(page('hidden-data-changed'))!; expect(report.verdict).toBe('pass')
+  const row = { report, decision: 'open' as const, integrity: 'edited' as const }
+  const words = { title: 'T', packageLine: 'P', counts: 'C', cols: ['a', 'b', 'c', 'd', 'e', 'f'] as [string, string, string, string, string, string], pass: 'MEETS', fail: 'FAILS', edited: 'NOTHING', decisions: { accepted: '', rejected: '', open: '' }, disclaimer: '' }
+  const html = buildSummaryHtml([row], words); expect(html).toContain('NOTHING'); expect(html).not.toContain('MEETS')
+  expect(buildSummaryHtml([{ ...row, integrity: 'intact' }], words)).toContain('MEETS')
+  expect(summaryToCsv([row]).split('\r\n')[1].split(',')[1]).toBe('edited')
 })

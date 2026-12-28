@@ -99,6 +99,7 @@
     "intact": "No changes found in the report",
     "pageEdited": "The page was changed: its real result is the one shown here",
     "pageOld": "Result with no changes. The page is from an earlier version and could not be compared: go by the result shown here",
+    "noResult": "No result to rely on",
     "edited": "Report edited after the check",
     "hashMatch": "Same file as the report",
     "details": "Details",
