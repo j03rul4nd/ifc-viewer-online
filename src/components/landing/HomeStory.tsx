@@ -319,13 +319,16 @@ export function WorkspaceSection({ lang }: { lang: string }) {
           {film && film.lang !== l && <p className="text-[13px] text-[var(--text-dim)] mt-2 mb-0">{c.inEnglish}</p>}
         </div>
       </div>
+      {/* One alone goes beside its words, under the large film; two or three, in columns. */}
       {few.length > 0 && (
-        <ul className="max-w-[1200px] mx-auto list-none p-0 mt-10 mb-0 grid gap-8 md:grid-cols-3 md:gap-6">
+        <ul className={`max-w-[1200px] mx-auto list-none p-0 mt-10 mb-0 grid gap-8 ${few.length === 3 ? 'md:grid-cols-3 md:gap-6' : few.length === 2 ? 'md:grid-cols-2 md:gap-6' : ''}`}>
           {few.map((x) => (
-            <li key={x.id}>
-              <Loop source={x.wide} tall={x.tall} alt={`${x.title} ${x.line}`} lang={lang} />
-              <h3 className="text-[17px] font-semibold leading-[1.3] mt-4 mb-1">{x.title}</h3>
-              <p className="text-[15px] text-[var(--text-dim)] leading-[1.55] m-0">{x.line}</p>
+            <li key={x.id} className={few.length === 1 ? 'grid gap-4 items-center lg:grid-cols-12 lg:gap-12' : undefined}>
+              <div className={few.length === 1 ? 'lg:col-span-7 lg:order-2' : undefined}><Loop source={x.wide} tall={x.tall} alt={`${x.title} ${x.line}`} lang={lang} /></div>
+              <div className={few.length === 1 ? 'lg:col-span-5' : undefined}>
+                <h3 className={few.length === 1 ? 'text-[20px] sm:text-[22px] font-semibold leading-[1.25] m-0 mb-2' : 'text-[17px] font-semibold leading-[1.3] mt-4 mb-1'}>{x.title}</h3>
+                <p className="text-[15px] text-[var(--text-dim)] leading-[1.55] m-0">{x.line}</p>
+              </div>
             </li>
           ))}
         </ul>
