@@ -23,6 +23,13 @@ export const PLACED: Placed[] = [
       es: 'Estructura, carretera, ventilación, electricidad, seguridad y drenaje. Para probar varias disciplinas y sistemas conectados.',
       de: 'Bauwerk, Straße, Lüftung, Elektro, Sicherheit und Entwässerung. Zum Testen mehrerer Gewerke und verbundener Systeme.',
       fr: 'Structure, route, ventilation, électricité, sécurité et drainage. Pour tester plusieurs lots et des systèmes reliés.' } },
+  { files: ['/models/ski/reinswald-gondola-station.ifc', '/models/ski/reinswald-snow-gauge-top.ifc'], scene: 'reinswald-gondola', post: '3d-ski-map-measured-snow-gondola', img: hero('snow-gondola'),
+    name: { en: 'Gondola station in the snow', es: 'Estación de telecabina en la nieve', de: 'Gondelbahnstation im Schnee', fr: 'Gare de télécabine dans la neige' },
+    use: {
+      en: 'A lift station with its motor, gates and lights, and two snow gauges. For testing sensors and their readings.',
+      es: 'Una estación con su motor, tornos y luces, y dos medidores de nieve. Para probar sensores y sus lecturas.',
+      de: 'Eine Station mit Motor, Drehkreuzen und Leuchten, dazu zwei Schneepegel. Zum Testen von Sensoren und ihren Messwerten.',
+      fr: 'Une gare avec son moteur, ses tourniquets et ses feux, et deux perches à neige. Pour tester des capteurs et leurs relevés.' } },
   { files: ['/models/tokyo/tochomae-station.ifc', '/models/tokyo/tochomae-a4-entrance.ifc'], scene: 'tokyo-tochomae-station', post: 'ifc-station-live-trains-tokyo', img: hero('station-live-trains'),
     name: { en: 'Metro station in Tokyo', es: 'Estación de metro en Tokio', de: 'U-Bahn-Station in Tokio', fr: 'Station de métro à Tokyo' },
     use: {

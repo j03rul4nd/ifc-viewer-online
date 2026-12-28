@@ -71,8 +71,9 @@ describe('blog hub discovery', () => {
       'ifc-housing-stairs-common-areas',
       'tunnel-bim-model-ventilation-systems',
       'ifc-station-live-trains-tokyo',
+      '3d-ski-map-measured-snow-gondola',
     ]))
-    expect(results).toHaveLength(42)
+    expect(results).toHaveLength(43)
   })
 
   it('filters by category and sorts short reads first', () => {

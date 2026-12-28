@@ -37,6 +37,7 @@ import { PERFORMANCE_POSTS_EN } from './blog-performance-en.ts'
 import { REAL_PLACE_POSTS_EN } from './blog-real-places-en.ts'
 import { LIVING_MODEL_POSTS_EN } from './blog-living-models-en.ts'
 import { BUILT_MODEL_POSTS_EN } from './blog-built-models-en.ts'
+import { SNOW_GONDOLA_POST_EN } from './blog-snow-gondola-en.ts'
 import { EXPORT_SYMPTOM_POSTS_EN } from './blog-export-symptoms-en.ts'
 
 // ─── Blog posts ───────────────────────────────────────────────────────────────
@@ -459,6 +460,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
   ...REAL_PLACE_POSTS_EN,
   ...LIVING_MODEL_POSTS_EN,
   ...BUILT_MODEL_POSTS_EN,
+  SNOW_GONDOLA_POST_EN,
   ...FALSE_POSITIVES_POSTS_EN,
   ...MCP_TOOLS_POSTS_EN,
   ...LEAD_POSTS_EN,
