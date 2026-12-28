@@ -507,29 +507,31 @@ def outside(m, put, on, lvC, lvD):
 RIM = 1.0
 
 
-def rounded(s):
-    """The last metre of the block falls away under the grass of the map: a relief drawn a little lower there met a cut face."""
-    s = s.copy()
+def rounded(pieces):
+    """The last metre of the block falls away under the grass of the map: a relief drawn a little lower there met a cut face.
+    What stays and what is put back on it fall alike, so no volume changes. Pieces as in the kit: outline, one or two planes, tag."""
     for a, b, c in ((-1, 0, BLOCK[0] + RIM), (1, 0, RIM - BLOCK[2]), (0, -1, BLOCK[1] + RIM)):
         n = []
-        for q, p, t in s.p:
+        for q, *planes, t in pieces:
             out, stay = W.split(q, (a, b, c))
-            if stay: n.append((stay, p, t))
-            if out: n.append((out, (p[0] - 1.2 * a, p[1] - 1.2 * b, p[2] - 1.2 * c), t))
-        s.p = n
-    return s
+            if stay: n.append((stay, *planes, t))
+            if out: n.append((out, *((p[0] - 1.2 * a, p[1] - 1.2 * b, p[2] - 1.2 * c) for p in planes), t))
+        pieces = n
+    return pieces
 
 
 def left(m, coloured=False, fill_too=True, surface=None, name='The hillside after the dig'):
     """The ground that stays, and what was put back on it, with its volumes."""
     s = m.site
-    k = W.shell(Kit(), rounded(surface or dug).solid(DEEP), {'g': 'turf', 'c': 'soil-2', 'f': 'turf'}, 'soil', 'soil')
+    lies = (surface or dug).copy(); lies.p = rounded(lies.p)
+    k = W.shell(Kit(), lies.solid(DEEP), {'g': 'turf', 'c': 'soil-2', 'f': 'turf'}, 'soil', 'soil')
     e = m.add('IfcGeotechnicalStratum', name, m.site, k, mat='soil', ptype='SOLID')
     if fill_too:
         m.pset('IFCVO_Soil', [e], {'Quantities': 'None here: what was taken out is measured in hillside-excavation.ifc'}, 'stays')
     if not fill_too: return
     tone = {'fill': 'blue', 'gravel-d': 'blue-2', 'gravel-b': 'blue-2', 'soil-top': 'blue-3'}
     for name, pieces, kind, mat, note in fills:
+        pieces = rounded(pieces)
         c = tone[mat] if coloured else mat
         e = m.add('IfcEarthworksFill', name, s, W.shell(Kit(), pieces, c if coloured or mat != 'soil-top' else 'turf', c), mat=mat, ptype=kind, desc=note)
         v = W.volume(pieces); L, Wd, D = size(pieces)
