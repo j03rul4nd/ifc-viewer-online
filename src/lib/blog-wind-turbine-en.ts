@@ -42,7 +42,7 @@ const EN: WindTurbineText = {
   category: 'Tools & comparisons',
   post: {
     title: 'Wind Turbine in IFC: 40 Old Towers and One New',
-    seoTitle: 'Wind Turbine IFC Model: Open One and Look Inside',
+    seoTitle: 'Wind Turbine IFC Model You Can Open and Cut',
     seoDescription: 'A wind turbine IFC model on a real ridge, beside the ones from the 1990s. See which IFC classes to use, cut it open and compare the sizes.',
     excerpt: 'On a ridge in Navarre stand 40 wind turbines from the 1990s. We put one of today’s size beside them, as an IFC file you can open, cut and look into.',
     heroAlt: 'A large modern wind turbine on a ridge in warm evening light, with a row of much smaller ones from the 1990s behind it',
