@@ -22,7 +22,7 @@ import { consentFromEventPage } from '../lib/url-params'
 import { useTranslation } from 'react-i18next'
 import type { ViewerAPI } from '../lib/viewer'
 import type { SceneStory as Story } from '../lib/scene-doc/scene-story'
-import { fillStoryText, pickText, restingBindings } from '../lib/scene-doc/scene-story'
+import { fillStoryText, pickText, restingBindings, stepCuts } from '../lib/scene-doc/scene-story'
 import { useTwinDeviceStore, selectShownReadings } from '../stores/twinDeviceStore'
 import { useValidationStore } from '../stores/validationStore'
 import { buildCatalog, buildGuidIndex, resolveLocs } from '../lib/twin/devices'
@@ -85,6 +85,8 @@ export default function SceneStory({ viewerApiRef, story, cardOpen, cta, inApp }
     setIndex(i)
     const v = viewerApiRef.current
     if (!v) return
+    const cuts = stepCuts(steps, i)
+    if (cuts) v.getSections().applyPlanes(cuts)
     if (next.camera) {
       const [px, py, pz] = next.camera.position
       const [tx, ty, tz] = next.camera.target
