@@ -206,7 +206,8 @@ function fixDuplicateNames(f: StepFile, report: AutoFixReport): void {
 }
 
 // Classes the validator's containment rules look at (IfcElement occurrences,
-// incl. MEP and IFC 4.3 infrastructure).
+// incl. MEP and IFC 4.3 infrastructure). Not IfcEarthworksCut: the standard
+// forbids containing it (IfcFeatureElement.NotContained).
 const CONTAINABLE = new Set([
   ...ELEMENT_CLASSES,
   'IFCWALL', 'IFCWALLSTANDARDCASE', 'IFCSLAB', 'IFCSLABSTANDARDCASE', 'IFCBEAM', 'IFCBEAMSTANDARDCASE',
@@ -215,8 +216,19 @@ const CONTAINABLE = new Set([
   'IFCFLOWTREATMENTDEVICE', 'IFCFLOWSTORAGEDEVICE',
   'IFCPIPESEGMENT', 'IFCPIPEFITTING', 'IFCDUCTSEGMENT', 'IFCDUCTFITTING', 'IFCDISTRIBUTIONCHAMBERELEMENT',
   'IFCCABLESEGMENT', 'IFCCABLECARRIERSEGMENT', 'IFCCOURSE', 'IFCPAVEMENT', 'IFCKERB',
-  'IFCEARTHWORKSFILL', 'IFCEARTHWORKSCUT', 'IFCREINFORCEDSOIL', 'IFCSIGN', 'IFCSIGNAL', 'IFCRAIL',
+  'IFCEARTHWORKSFILL', 'IFCREINFORCEDSOIL', 'IFCSIGN', 'IFCSIGNAL', 'IFCRAIL',
   'IFCTRACKELEMENT', 'IFCBEARING', 'IFCCIVILELEMENT', 'IFCGEOGRAPHICELEMENT', 'IFCELEMENTASSEMBLY',
+])
+
+// Fine directly in the building, so not moved to its storey: networks cross
+// storeys and foundations sit below them. validator-schema-coverage.test.ts
+// checks this against BUILDING_LEVEL_TYPES, which needs web-ifc.
+const BUILDING_LEVEL = new Set([
+  'IFCFOOTING', 'IFCPILE',
+  'IFCFLOWSEGMENT', 'IFCFLOWTERMINAL', 'IFCFLOWFITTING', 'IFCFLOWCONTROLLER', 'IFCFLOWMOVINGDEVICE',
+  'IFCFLOWTREATMENTDEVICE', 'IFCFLOWSTORAGEDEVICE',
+  'IFCPIPESEGMENT', 'IFCPIPEFITTING', 'IFCDUCTSEGMENT', 'IFCDUCTFITTING', 'IFCDISTRIBUTIONCHAMBERELEMENT',
+  'IFCCABLESEGMENT', 'IFCCABLECARRIERSEGMENT',
 ])
 
 const refsOf = (v: StepValue | undefined): number[] =>
@@ -275,7 +287,10 @@ function fixContainment(f: StepFile, guid: () => string, report: AutoFixReport):
     if (onlyStorey.length !== 1) continue
     const rel = relFor.get(b.id)
     if (!rel) continue
-    const movable = refsOf(rel.args[4]).filter((id) => CONTAINABLE.has(f.entities.get(id)?.type ?? ''))
+    const movable = refsOf(rel.args[4]).filter((id) => {
+      const type = f.entities.get(id)?.type ?? ''
+      return CONTAINABLE.has(type) && !BUILDING_LEVEL.has(type)
+    })
     if (movable.length === 0) continue
     removals.set(rel.id, new Set(movable))
     for (const id of movable) add(onlyStorey[0], id)
