@@ -898,7 +898,7 @@ export const RULE_METADATA: Record<string, RuleMetadata> = {
   RULE_STOREY_ELEVATION_ORDER: {
     id: 'RULE_STOREY_ELEVATION_ORDER', label: 'Storey elevation out of order',
     description: 'IfcBuildingStorey elevation values are not in ascending order within the building',
-    category: 'spatial', standard: 'IFC best practice', defaultSeverity: 'warning', autoFixable: false,
+    category: 'spatial', standard: 'IFC best practice', defaultSeverity: 'info', autoFixable: false,
   },
   RULE_NO_GEOMETRY: {
     id: 'RULE_NO_GEOMETRY', label: 'Element without 3D shape',

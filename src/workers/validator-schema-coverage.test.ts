@@ -297,6 +297,102 @@ describe('valid models are not reported', () => {
 
 // ── The automatic fix follows the same groups ─────────────────────────────────
 
+// ── Second round: what the standard lets a file say in more than one way ──────
+
+describe('each way the standard has of saying it is read', () => {
+  const HOUSE = [...SITE, spatial(6, 'IFCBUILDING'), agg(7, 2, 6),
+    `#8=IFCBUILDINGSTOREY(${guid(8)},$,'L',$,$,$,$,$,.ELEMENT.,0.);`, agg(9, 6, 8)]
+  const storey = (id: number, elevation: string, part = 'ELEMENT') => `#${id}=IFCBUILDINGSTOREY(${guid(id)},$,'L${id}',$,$,$,$,$,.${part}.,${elevation});`
+  const pset = (id: number, name: string) => [`#${id}=IFCPROPERTYSINGLEVALUE('A',$,IFCLABEL('x'),$);`, `#${id + 1}=IFCPROPERTYSET(${guid(id + 1)},$,'${name}',$,(#${id}));`]
+  const SPACE = `#13=IFCSPACE(${guid(13)},$,'101',$,$,$,$,'Room',.ELEMENT.,$,$);`
+  const AREA = ["#40=IFCQUANTITYAREA('NetFloorArea',$,$,12.,$);", `#41=IFCELEMENTQUANTITY(${guid(41)},$,'Qto',$,$,(#40));`]
+  const ids = (issues: ValidationIssue[], rule: string) => of(issues, rule).map((i) => i.expressId).sort((a, b) => a - b)
+
+  it('a type is asked for only where the schema has a type class', async () => {
+    const classes = ['IFCROOF', 'IFCSTAIR', 'IFCFOOTING', 'IFCPILE', 'IFCWALL', 'IFCWALLSTANDARDCASE', 'IFCDOOR', 'IFCWINDOW', 'IFCSLAB', 'IFCFURNISHINGELEMENT']
+    const lines = [...HOUSE, ...classes.map((c, i) => el(10 + i, c)), contain(30, 8, ...classes.map((_, i) => 10 + i))]
+    const asked = async (schema: string) => ids(await validate(schema, lines), 'RULE_MISSING_TYPE').map((id) => classes[id - 10])
+    expect(await asked('IFC2X3')).toEqual(classes.slice(4))
+    expect(await asked('IFC4')).toEqual(classes)
+    expect(await asked('IFC4X3_ADD2')).toEqual(classes)
+  })
+
+  it('a covering linked to what it covers needs no container; a loose one, or one on a loose wall, does', async () => {
+    const lines = [...HOUSE, SPACE, agg(14, 8, 13), el(10, 'IFCWALL'), el(11, 'IFCWALL'), contain(20, 8, 10),
+      ...[21, 22, 23, 24].map((id) => el(id, 'IFCCOVERING')),
+      `#31=IFCRELCOVERSBLDGELEMENTS(${guid(31)},$,$,$,#10,(#21));`,
+      `#32=IFCRELCOVERSSPACES(${guid(32)},$,$,$,#13,(#22));`,
+      `#33=IFCRELCOVERSBLDGELEMENTS(${guid(33)},$,$,$,#11,(#23));`]
+    for (const schema of ['IFC2X3', 'IFC4', 'IFC4X3_ADD2']) {
+      expect(ids(await validate(schema, lines), 'RULE_ORPHAN_ELEMENT'), schema).toEqual([11, 23, 24])
+    }
+  })
+
+  it('every coordinate operation georeferences the model', async () => {
+    const far = [`#1=IFCPROJECT(${guid(1)},$,'P',$,$,$,$,(#60),$);`, ...HOUSE.slice(1),
+      '#50=IFCCARTESIANPOINT((500000.,4600000.,0.));', '#51=IFCAXIS2PLACEMENT3D(#50,$,$);', '#52=IFCLOCALPLACEMENT($,#51);',
+      '#53=IFCCARTESIANPOINT((0.,0.));', '#54=IFCAXIS2PLACEMENT2D(#53,$);', '#55=IFCRECTANGLEPROFILEDEF(.AREA.,$,#54,1.,1.);',
+      '#56=IFCDIRECTION((0.,0.,1.));', '#57=IFCCARTESIANPOINT((0.,0.,0.));', '#58=IFCAXIS2PLACEMENT3D(#57,$,$);',
+      '#59=IFCEXTRUDEDAREASOLID(#55,#58,#56,3.);', "#60=IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-5,#58,$);",
+      "#61=IFCSHAPEREPRESENTATION(#60,'Body','SweptSolid',(#59));", '#62=IFCPRODUCTDEFINITIONSHAPE($,$,(#61));',
+      `#10=IFCWALL(${guid(10)},$,'W',$,$,#52,#62,$,$);`, contain(20, 8, 10), "#63=IFCPROJECTEDCRS('EPSG:25831',$,$,$,$,$,$);"]
+    const severity = async (...more: string[]) => of(await validate('IFC4X3_ADD2', [...far, ...more]), 'RULE_COORDINATE_OFFSET').map((i) => i.severity)
+    expect(await severity()).toEqual(['warning'])
+    expect(await severity('#64=IFCMAPCONVERSION(#60,#63,0.,0.,0.,$,$,$);')).toEqual(['info'])
+    expect(await severity('#64=IFCMAPCONVERSIONSCALED(#60,#63,0.,0.,0.,$,$,$,1.,1.,1.);')).toEqual(['info'])
+    expect(await severity('#64=IFCRIGIDOPERATION(#60,#63,IFCLENGTHMEASURE(0.),IFCLENGTHMEASURE(0.),$);')).toEqual(['info'])
+  })
+
+  it('several property sets in one relation (IfcPropertySetDefinitionSet)', async () => {
+    const wall = [...HOUSE, el(10, 'IFCWALL'), contain(20, 8, 10), ...pset(30, 'Pset_WallCommon'), ...pset(32, 'Pset_Other')]
+    const asked = async (what: string) => ids(await validate('IFC4', [...wall, `#36=IFCRELDEFINESBYPROPERTIES(${guid(36)},$,$,$,(#10),${what});`],
+      { RULE_MISSING_PROPERTY_SET: true, requiredPsets: { IfcWall: ['Pset_WallCommon'] } }), 'RULE_MISSING_PROPERTY_SET')
+    expect(await asked('IFCPROPERTYSETDEFINITIONSET((#33,#31))')).toEqual([])
+    expect(await asked('IFCPROPERTYSETDEFINITIONSET((#31))')).toEqual([])
+    expect(await asked('(#33,#31)')).toEqual([])
+    expect(await asked('(#33)')).toEqual([10])
+    expect(await asked('#31')).toEqual([])
+    expect(await asked('IFCPROPERTYSETDEFINITIONSET((#33))')).toEqual([10])
+  })
+
+  it('an empty value inside such a set is still found', async () => {
+    const issues = await validate('IFC4', [...HOUSE, el(10, 'IFCWALL'), contain(20, 8, 10), ...pset(30, 'Pset_A'),
+      "#32=IFCPROPERTYSINGLEVALUE('Gone',$,$,$);", `#33=IFCPROPERTYSET(${guid(33)},$,'Pset_B',$,(#32));`,
+      `#36=IFCRELDEFINESBYPROPERTIES(${guid(36)},$,$,$,(#10),IFCPROPERTYSETDEFINITIONSET((#31,#33)));`])
+    expect(of(issues, 'RULE_EMPTY_PROPERTY_VALUE')).toHaveLength(1)
+  })
+
+  it('the area of a space: with other sets, on its type, or missing', async () => {
+    const room = [...HOUSE, SPACE, agg(14, 8, 13), ...AREA, ...pset(30, 'Pset_Other')]
+    const asked = async (...more: string[]) => ids(await validate('IFC4', [...room, ...more]), 'RULE_SPACE_AREA_MISSING')
+    expect(await asked(`#42=IFCRELDEFINESBYPROPERTIES(${guid(42)},$,$,$,(#13),IFCPROPERTYSETDEFINITIONSET((#31,#41)));`)).toEqual([])
+    expect(await asked(`#43=IFCSPACETYPE(${guid(43)},$,'T',$,$,(#41),$,$,$,.INTERNAL.,$);`, `#44=IFCRELDEFINESBYTYPE(${guid(44)},$,$,$,(#13),#43);`)).toEqual([])
+    expect(await asked()).toEqual([13])
+  })
+
+  it('quantities of a wall given on its type', async () => {
+    const wall = [...HOUSE, el(10, 'IFCWALL'), el(11, 'IFCWALL'), contain(20, 8, 10, 11), ...AREA,
+      `#43=IFCWALLTYPE(${guid(43)},$,'T',$,$,(#41),$,$,$,.STANDARD.);`, `#44=IFCRELDEFINESBYTYPE(${guid(44)},$,$,$,(#10),#43);`]
+    expect(ids(await validate('IFC4', wall, { lodLevel: 300 }), 'RULE_LOD_QUANTITY_MISSING')).toEqual([11])
+  })
+
+  it('pipes of a unit that is in a system as a whole', async () => {
+    const lines = [...HOUSE, el(10, 'IFCELEMENTASSEMBLY'), el(11, 'IFCPIPESEGMENT'), el(12, 'IFCPIPESEGMENT'), agg(13, 10, 11), contain(20, 8, 10, 12),
+      `#30=IFCDISTRIBUTIONSYSTEM(${guid(30)},$,'D',$,$,$,.DRAINAGE.);`, `#31=IFCRELASSIGNSTOGROUP(${guid(31)},$,$,$,(#10),$,#30);`]
+    expect(ids(await validate('IFC4', lines), 'RULE_MEP_SYSTEM_MISSING')).toEqual([12])
+  })
+
+  it('storeys: no order in the standard, so a note; partial ones may share a height; heights are in metres', async () => {
+    const units = [`#1=IFCPROJECT(${guid(1)},$,'P',$,$,$,$,$,#71);`, '#70=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);', '#71=IFCUNITASSIGNMENT((#70));', ...SITE.slice(1), spatial(6, 'IFCBUILDING'), agg(7, 2, 6)]
+    const topFirst = await validate('IFC4', [...units, storey(8, '3500.'), storey(10, '0.'), agg(9, 6, 8, 10)])
+    expect(of(topFirst, 'RULE_STOREY_ELEVATION_ORDER').map((i) => [i.severity, /\((\S+) m\)/.exec(i.message)?.[1]])).toEqual([['info', '0.000']])
+    const same = await validate('IFC4', [...units, storey(8, '3500.'), storey(10, '3500.'), agg(9, 6, 8, 10)])
+    expect(of(same, 'RULE_STOREY_ELEVATION_DUPLICATE').map((i) => /elevation (\S+) m/.exec(i.message)?.[1])).toEqual(['3.500', '3.500'])
+    const wings = await validate('IFC4', [...units, storey(8, '3500.', 'PARTIAL'), storey(10, '3500.', 'PARTIAL'), agg(9, 6, 8, 10)])
+    expect(of(wings, 'RULE_STOREY_ELEVATION_DUPLICATE')).toEqual([])
+  })
+})
+
 describe('auto-fix does not move what is in the right place', () => {
   it('leaves cuts uncontained, and networks and foundations in the building', async () => {
     const { autoFixIfc } = await import('../lib/autofix/fixes')

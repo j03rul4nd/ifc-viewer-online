@@ -6,9 +6,10 @@
 
 import {
   InheritanceDef,
-  IFCBUILDING, IFCDISTRIBUTIONELEMENT, IFCEARTHWORKSCUT, IFCELEMENT, IFCELEMENTCOMPONENT, IFCFACILITY,
+  IFCBUILDING, IFCCOORDINATEOPERATION, IFCDISTRIBUTIONELEMENT, IFCEARTHWORKSCUT, IFCELEMENT, IFCELEMENTCOMPONENT, IFCFACILITY,
   IFCFACILITYPART, IFCFOOTING, IFCFURNISHINGELEMENT, IFCGEOGRAPHICELEMENT, IFCPILE,
-  IFCSIGNAL, IFCSTRUCTURALANALYSISMODEL, IFCSYSTEM, IFCZONE,
+  IFCRELASSIGNSTOGROUP, IFCSIGNAL, IFCSTRUCTURALANALYSISMODEL, IFCSYSTEM, IFCTYPEOBJECT, IFCZONE,
+  type IfcAPI,
 } from 'web-ifc'
 
 /** The class and every subtype of it, over IFC2x3, IFC4 and IFC4.3. */
@@ -61,3 +62,22 @@ export const FACILITY_OR_PART_TYPES: readonly number[] = [...FACILITY_TYPES, ...
 
 /** IfcSystem and its subtypes, less the two that do not group a network. */
 export const SYSTEM_GROUP_TYPES: ReadonlySet<number> = without(subtypesOf(IFCSYSTEM), IFCZONE, IFCSTRUCTURALANALYSISMODEL)
+
+/** Ways to put a thing in a group: IfcRelAssignsToGroup, and by factor. */
+export const GROUP_ASSIGNMENT_TYPES: ReadonlySet<number> = subtypesOf(IFCRELASSIGNSTOGROUP)
+
+/** Ways to place a model on the map: IfcMapConversion, scaled (4.3), IfcRigidOperation (4.3). */
+export const COORDINATE_OPERATION_TYPES: ReadonlySet<number> = subtypesOf(IFCCOORDINATEOPERATION)
+
+/**
+ * Whether the file's schema has a type class for this element class. IFC2x3 has
+ * no IfcRoofType, IfcStairType, IfcFootingType or IfcPileType, so nobody can be
+ * asked for one there. Its doors and windows are typed with IfcDoorStyle and
+ * IfcWindowStyle.
+ */
+export function hasTypeClass(api: IfcAPI, schema: string | null, elementType: number): boolean {
+  const key = schema?.startsWith('IFC2X') ? '1' : schema?.startsWith('IFC4X3') ? '3' : '2'
+  const types = (InheritanceDef as Record<string, Record<number, number[]>>)[key]?.[IFCTYPEOBJECT] ?? []
+  const name = api.GetNameFromTypeCode(elementType).toUpperCase().replace(/STANDARDCASE$/, '')
+  return ['TYPE', 'STYLE'].some((end) => types.includes(api.GetTypeCodeFromName(name + end)))
+}

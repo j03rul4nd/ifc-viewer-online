@@ -165,7 +165,7 @@ function hash32(text: string, seed: number): number {
  * A GlobalId derived from what it is for, so exporting the same edits twice
  * gives the same file. Never one that is already in use.
  */
-function newGuid(seed: string, used: Set<string>): string {
+export function newGuid(seed: string, used: Set<string>): string {
   for (let n = 0; ; n++) {
     let bits = 0n
     for (let k = 1; k <= 4; k++) bits = (bits << 32n) | BigInt(hash32(`${n}|${seed}`, Math.imul(k, 0x9e3779b9)))

@@ -136,6 +136,28 @@ describe('RULE_EMPTY_PSET + DELETE', () => {
     expect(text).toMatch(/#40=IFCRELDEFINESBYPROPERTIES\([^;]*#31[^;]*;/)
   })
 
+  it('a set written IFCPROPERTYSETDEFINITIONSET((…)): each empty pset goes and nothing points at it', () => {
+    const empty = (id: number) => `#${id}=IFCPROPERTYSET('2aaaaaaaaaaaaaaaaaaa${id}',$,'Pset_${id}',$,());`
+    const full = (id: number) => `#${id}=IFCPROPERTYSET('2bbbbbbbbbbbbbbbbbbb${id}',$,'Pset_${id}',$,(#20));`
+    const rest = (...sets: string[]) => file('IFC4', ["#20=IFCPROPERTYSINGLEVALUE('Reference',$,IFCLABEL('x'),$);", ...sets,
+      "#40=IFCRELDEFINESBYPROPERTIES('3aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#10,#11),IFCPROPERTYSETDEFINITIONSET((#30,#31,#32,#33)));"])
+    for (const [text0, kept] of [
+      [rest(empty(30), full(31), empty(32), full(33)), [31, 33]],
+      [rest(full(30), full(31), empty(32), empty(33)), [30, 31]],
+      [rest(empty(30), empty(31), empty(32), empty(33)), []],
+    ] as [string, number[]][]) {
+      const issues = withModel(text0, (id) => ruleEmptyPset(api, id))
+      expect(issues.every((i) => i.relIds?.[0] === 40 && i.autoFixable)).toBe(true)
+      const { text, skipped } = exportWith(text0, planFixes(issues))
+      expect(skipped).toBe(0)
+      expect(lineIds(text, IFCPROPERTYSET).sort()).toEqual(kept)
+      const given = [...text.matchAll(/IFCRELDEFINESBYPROPERTIES\('([^']+)',\$,\$,\$,\(#10,#11\),#(\d+)\)/g)]
+      expect(given.map((m) => Number(m[2])).sort()).toEqual(kept)
+      expect(new Set(given.map((m) => m[1])).size).toBe(kept.length)
+      expect(lineIds(text, IFCRELDEFINESBYPROPERTIES)).toHaveLength(kept.length)
+    }
+  })
+
   it('a pset a type object lists in HasPropertySets is report-only (no dangling ref)', () => {
     const ON_TYPE = file('IFC4', [
       "#30=IFCPROPERTYSET('2aaaaaaaaaaaaaaaaaaaaa',$,'Pset_Empty',$,());",
