@@ -31,7 +31,7 @@ export const SOON: Record<VideoLang, string> = {
   it: 'Le schermate sono della nuova versione, in arrivo a breve.', pt: 'Os ecrãs são da nova versão, que chega em breve.', ja: '画面は近日公開の新しいバージョンのものです。', zh: '画面来自即将推出的新版本。', th: 'หน้าจอในวิดีโอเป็นเวอร์ชันใหม่ที่จะเปิดเร็ว ๆ นี้',
 }
 /** Films of the workspace as it was: each one leaves the page when one that takes its place is in. Their files stay, for the articles that use them. */
-const REPLACED: Record<string, readonly string[]> = {
+export const REPLACED: Record<string, readonly string[]> = {
   launch: ['ws-week', 'film-door'], 'cde-client-updates': ['ws-client'], 'cde-supplier-reception': ['ws-arrive'], gate: ['ws-arrive'],
   ...Object.fromEntries(['cde-how-it-works', 'files', 'ad-files', 'workflow', 'roles', 'ad-roles', 'search', 'ad-search', 'tender', 'ad-tender', 'brand', 'ad-brand', 'persona-studio-owner'].map((id) => [id, ['ws-week']])),
 }
