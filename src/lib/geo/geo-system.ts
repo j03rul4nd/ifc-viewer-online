@@ -903,6 +903,8 @@ export interface GeoSystemAPI {
    * stands for the flood's coast. Null when the map is off.
    */
   sceneYOfElevation(elevationM: number): number | null
+  /** The same on the relief AS DRAWN, its exaggeration included. Null on the flat map, which stands at no level. */
+  reliefYOfElevation(elevationM: number): number | null
   /** The ground under the map: relief on or off, its exaggeration and the DEM it came from. Null when off. */
   getTerrainInfo(): { relief: boolean; exaggeration: number; source: DemSourceId | null } | null
   /**
@@ -3106,6 +3108,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // The inverse of vertical-frame.absoluteGroundM at ×1: the relief is the
       // plane plus (E − E_anchor); on the flat map the anchor is at 0 m.
       return geoRoot.position.y + (elevationM - (terrain?.anchorElevation ?? 0))
+    },
+
+    reliefYOfElevation(elevationM: number) {
+      if (!geoRoot || !placement || !terrain) return null
+      return geoRoot.position.y + (elevationM - terrain.anchorElevation) * (terrainExaggeration > 0 ? terrainExaggeration : 1)
     },
 
     getTerrainInfo() {

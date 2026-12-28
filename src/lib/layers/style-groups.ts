@@ -18,6 +18,7 @@
 import { norm } from '../twin/twin-index'
 import type { FlatProp } from '../twin/flatten-props'
 import type { PointSymbol, Symbology } from './symbology'
+import type { ShaftStyle, TubeStyle } from './pipes'
 
 // ── Conditions ─────────────────────────────────────────────────────────────────
 
@@ -40,6 +41,8 @@ export interface PointStyle {
   size: number
   /** Field shown as a text label next to the symbol when close enough; null = none. */
   labelField: string | null
+  /** Drawn as the pit it is, by its own fields (pipes.ts), where they say enough. */
+  shaft?: ShaftStyle
 }
 
 export interface LineStyle {
@@ -57,6 +60,8 @@ export interface LineStyle {
   flow?: boolean
   /** Chevron speed, metres per second of animation (0 = still). */
   flowSpeed?: number
+  /** Drawn as the pipe it is, by the width and levels of its own fields (pipes.ts). */
+  tube?: TubeStyle
 }
 
 export interface AreaStyle {

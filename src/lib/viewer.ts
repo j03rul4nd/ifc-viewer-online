@@ -940,6 +940,8 @@ export interface ViewerAPI {
    * the geo system.
    */
   mapGroundAt(x: number, z: number): number | null
+  /** Scene height of a level over the datum on the map's relief as drawn. Null without relief. */
+  mapLevelY(elevationM: number): number | null
   /**
    * The map's own lat/lon ↔ scene pairing (geo-system getAnchor): what data
    * layers project through while the map is on. Null when the map is off.
@@ -6967,6 +6969,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
     mapGroundAt(x, z) {
       return geoSystemInstance?.groundAtWorld(x, z) ?? null
+    },
+
+    mapLevelY(elevationM) {
+      return geoSystemInstance?.reliefYOfElevation(elevationM) ?? null
     },
 
     mapAnchor() {

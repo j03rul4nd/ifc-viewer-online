@@ -115,6 +115,7 @@ export default function VectorLayersPanel({ viewerApiRef, onClose }: Props) {
     },
     getModelBounds: () => viewerApiRef.current?.getModelBounds() ?? null,
     mapGroundAt: (x, z) => viewerApiRef.current?.mapGroundAt(x, z) ?? null,
+    mapLevelY: (m) => viewerApiRef.current?.mapLevelY(m) ?? null,
     getMapAnchor: () => viewerApiRef.current?.mapAnchor() ?? null,
     getGeorefAnchor: () => georefPairing(viewerApiRef.current),
   }), [viewerApiRef])

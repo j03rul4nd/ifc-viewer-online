@@ -28,6 +28,7 @@ import type { Aggregation, AreaStyle, LineStyle, PointStyle, ResolvedStyle, Zoom
 import { buildPointLodGroup, updatePointLod, type PointInput } from './point-lod'
 import { buildHexMesh, buildHeatPlane } from './aggregate-mesh'
 import type { PlanSample } from './aggregate'
+import { invertLine, shaftGeometry, tubeGeometry, type Shaft, type Tube } from './pipes'
 
 export interface VectorStyle {
   /** CSS colour. */
@@ -78,6 +79,12 @@ export interface BuildInput {
   labels?: Array<string | null>
   /** Extrusion per feature from the group's heightField, metres (NaN = none). */
   heights?: number[]
+  /** The pipe each line feature is (pipes.tubeOf); null = a ribbon. */
+  tubes?: Array<Tube | null>
+  /** The pit each point feature is (pipes.shaftOf); null = its symbol. */
+  shafts?: Array<Shaft | null>
+  /** Scene height of a level over the national datum. Absent where the ground has none: no pipes then. */
+  levelY?: (levelM: number) => number
   /** Zoom bands for points; absent = always full detail. */
   zoom?: ZoomBands
   /** Far-away summary of the layer's points, and the value each feature adds. */
@@ -88,7 +95,7 @@ export interface BuildInput {
 export interface BuiltLayer {
   group: THREE.Group
   bounds: THREE.Box3
-  stats: { ribbons: number; fills: number; volumes: number; points: number; triangles: number }
+  stats: { ribbons: number; pipes: number; fills: number; volumes: number; points: number; triangles: number }
 }
 
 /** Ribbons float this far above what they rest on, against z-fighting. */
@@ -127,23 +134,29 @@ export function buildVectorLayer(input: BuildInput): BuiltLayer {
 
   // One set of builders per colour/opacity: categorised layers draw each group
   // in its own material without a per-vertex colour attribute.
-  interface Builders { ribbon: GeometryBuilder; outline: GeometryBuilder; fill: GeometryBuilder; volume: GeometryBuilder; color: string; opacity: number; fillOpacity: number }
+  interface Builders { ribbon: GeometryBuilder; pipe: GeometryBuilder; axis: number[]; outline: GeometryBuilder; fill: GeometryBuilder; volume: GeometryBuilder; color: string; opacity: number; fillOpacity: number }
   const byKey = new Map<string, Builders>()
   const buildersFor = (color: string, opacity: number, fillOpacity: number): Builders => {
     const key = `${color}|${opacity}|${fillOpacity}`
     let b = byKey.get(key)
     if (!b) {
-      b = { ribbon: new GeometryBuilder(), outline: new GeometryBuilder(), fill: new GeometryBuilder(), volume: new GeometryBuilder(), color, opacity, fillOpacity }
+      b = { ribbon: new GeometryBuilder(), pipe: new GeometryBuilder(), axis: [], outline: new GeometryBuilder(), fill: new GeometryBuilder(), volume: new GeometryBuilder(), color, opacity, fillOpacity }
       byKey.set(key, b)
     }
     return b
   }
   /** Flow chevrons, one mesh per animation speed. */
   const flowBuilders = new Map<number, GeometryBuilder>()
+  const flowBuilder = (speed: number, feature: number): GeometryBuilder => {
+    let fb = flowBuilders.get(speed)
+    if (!fb) { fb = new GeometryBuilder(); flowBuilders.set(speed, fb) }
+    fb.current = feature
+    return fb
+  }
   /** Points grouped by what they look like. */
   const pointGroups = new Map<string, { style: PointStyle; points: PointInput[] }>()
   const samples: PlanSample[] = []
-  const stats = { ribbons: 0, fills: 0, volumes: 0, points: 0, triangles: 0 }
+  const stats = { ribbons: 0, pipes: 0, fills: 0, volumes: 0, points: 0, triangles: 0 }
 
   for (let fi = 0; fi < features.length; fi++) {
     const f = features[fi]
@@ -151,6 +164,16 @@ export function buildVectorLayer(input: BuildInput): BuiltLayer {
     if (!look) continue // a group hid it
     if (f.type === 'point') {
       const ps = look.point
+      const shaft = input.levelY ? input.shafts?.[fi] : null
+      if (shaft) {
+        const b = buildersFor(ps.color, 1, 0)
+        b.pipe.current = fi
+        for (const p of f.lists[0] ?? []) {
+          addPart(b.pipe, shaftGeometry(p.x, p.z, input.levelY!(shaft.topM), input.levelY!(shaft.topM - shaft.depthM), shaft.widthM))
+        }
+        stats.pipes++
+        continue
+      }
       const key = `${ps.symbol.kind}:${JSON.stringify(ps.symbol)}:${ps.color}:${ps.size}`
       let g = pointGroups.get(key)
       if (!g) { g = { style: ps, points: [] }; pointGroups.set(key, g) }
@@ -166,15 +189,28 @@ export function buildVectorLayer(input: BuildInput): BuiltLayer {
       const b = buildersFor(look.line.color, look.line.opacity, 0)
       b.ribbon.current = fi
       const ls = look.line
+      const tube = input.levelY ? input.tubes?.[fi] : null
+      if (tube) {
+        b.pipe.current = fi
+        const y0 = input.levelY!(tube.startM), y1 = input.levelY!(tube.endM)
+        for (const line of invertLine(f.lists, y0, y1)) {
+          addPart(b.pipe, tubeGeometry(line, tube.widthM, tube.heightM))
+          for (let i = 1; i < line.length; i++) for (const p of [line[i - 1], line[i]]) b.axis.push(p.x, p.y + tube.heightM / 2, p.z)
+          if (ls.flow && y0 !== y1) {
+            // Along the crown, the way the water runs: from the higher invert to the lower.
+            const down = (y0 > y1 ? line : [...line].reverse()).map((p) => ({ ...p, y: p.y + tube.heightM + 0.02 }))
+            addRibbon(flowBuilder(ls.flowSpeed ?? 8, fi), down, tube.widthM * 0.7, false, Math.max(2, tube.widthM * 5))
+          }
+        }
+        stats.pipes++
+        continue
+      }
       for (const part of f.lists) {
         const draped = (drape ? densify(part, step, ground) : part).map((p) => ({ x: p.x, y: yOf(p) + LIFT_M, z: p.z }))
         const line = ls.offsetM ? offsetLine(draped, ls.offsetM) : draped
         addRibbon(b.ribbon, line, ls.widthM, false)
         if (ls.flow) {
-          const speed = ls.flowSpeed ?? 8
-          let fb = flowBuilders.get(speed)
-          if (!fb) { fb = new GeometryBuilder(); flowBuilders.set(speed, fb) }
-          fb.current = fi
+          const fb = flowBuilder(ls.flowSpeed ?? 8, fi)
           // Chevrons ride a hair above the ribbon, at ~60 % of its width.
           addRibbon(fb, line.map((p) => ({ ...p, y: p.y + 0.05 })), ls.widthM * 0.62, false, FLOW_PATTERN_M)
         }
@@ -246,6 +282,17 @@ export function buildVectorLayer(input: BuildInput): BuiltLayer {
       color, side: THREE.DoubleSide, transparent: b.opacity < 1, opacity: b.opacity,
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     }), 'vector-ribbons')
+    meshOf(b.pipe, new THREE.MeshStandardMaterial({
+      color, side: THREE.DoubleSide, transparent: b.opacity < 1, opacity: b.opacity, roughness: 0.55, metalness: 0,
+    }), 'vector-pipes')
+    if (b.axis.length) {
+      // A pipe of 30 cm is less than a pixel from across the district: its axis keeps one.
+      const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(b.axis, 3))
+      const axis = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color, transparent: b.opacity < 1, opacity: b.opacity }))
+      axis.name = 'vector-pipe-axis'
+      axis.raycast = () => { /* the pipe itself is picked */ }
+      group.add(axis)
+    }
     meshOf(b.outline, new THREE.MeshBasicMaterial({
       color, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     }), 'vector-outlines')
@@ -363,6 +410,8 @@ export function disposeVectorLayer(group: THREE.Object3D): void {
     if (sprite.isSprite) { sprite.material.dispose(); return }
     const pts = o as THREE.Points
     if (pts.isPoints) { pts.geometry.dispose(); (pts.material as THREE.Material).dispose(); return }
+    const line = o as THREE.LineSegments
+    if (line.isLineSegments) { line.geometry.dispose(); (line.material as THREE.Material).dispose(); return }
     const mesh = o as THREE.Mesh
     if (!mesh.isMesh) return
     mesh.geometry.dispose()
@@ -402,6 +451,13 @@ class GeometryBuilder {
     g.userData.faceFeature = Int32Array.from(this.tri)
     return g
   }
+}
+
+function addPart(b: GeometryBuilder, g: { pos: number[]; idx: number[] }): void {
+  const o = b.vertexCount
+  for (const v of g.pos) b.pos.push(v)
+  for (const i of g.idx) b.idx.push(o + i)
+  b.tag()
 }
 
 /** Split segments longer than `step` (plan distance) so draping follows terrain. */

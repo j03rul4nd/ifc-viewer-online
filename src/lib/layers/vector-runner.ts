@@ -45,6 +45,7 @@ import {
   defaultLayerStyle, fromSymbology, resolveStyle, type LayerStyle, type ResolvedStyle,
 } from './style-groups'
 import { flattenProperties, type FlatProp } from '../twin/flatten-props'
+import { shaftOf, tubeOf, type Shaft, type Tube } from './pipes'
 import { assetsVersion, onAssetsChange, restoreAssets } from './vector-assets'
 import { evaluateAlerts, memorySnapshot, memoryFromSnapshot, type AlertMemory, type MemorySnapshot } from './alerts'
 import { isTmbUrl, withTmbKeys, withoutTmbKeys, tmbErrorKey, getTmbKeys, setTmbKeys } from './tmb'
@@ -108,6 +109,8 @@ export interface VectorHost {
   mapGroundAt(x: number, z: number): number | null
   /** The map's own lat/lon ↔ scene pairing while it is on (geo-system getAnchor). */
   getMapAnchor?(): AnchorPairing | null
+  /** Scene height of a level over the national datum on the map's relief; null without relief. */
+  mapLevelY?(levelM: number): number | null
   /** A loaded model's own georeference as a pairing, for when the map is off. */
   getGeorefAnchor?(): AnchorPairing | null
 }
@@ -214,12 +217,16 @@ async function sync(): Promise<void> {
   const groundKey = `${geo.mapAlignment}|${geo.mapMode}|${geo.terrainStatus}|${geo.terrainExaggeration}`
   const ground = (x: number, z: number): number => h.mapGroundAt(x, z) ?? anchor.scene.y
 
+  // Pipes are drawn at their own levels: on the map's relief, or by an anchor that knows its elevation.
+  const levelY = h.mapLevelY?.(0) != null ? (m: number): number => h.mapLevelY!(m) ?? 0
+    : anchor.elevationM !== null ? (m: number): number => anchor.scene.y + m - anchor.elevationM! : undefined
+
   for (const layer0 of layers) {
     // While rewinding, a recorded layer is drawn from its past.
     const shown = displayData(layer0)
     const layer = shown === layer0.data ? layer0 : { ...layer0, data: shown }
     if (layer.status !== 'ready' || !layer.data) continue
-    const key = `${anchorKey(anchor)}|${groundKey}|${layer.heightMode}|${JSON.stringify(layer.style)}|${JSON.stringify(layer.layerStyle)}|${assetsVersion()}`
+    const key = `${anchorKey(anchor)}|${groundKey}|${layer.heightMode}|${JSON.stringify(layer.style)}|${JSON.stringify(layer.layerStyle)}|${assetsVersion()}|${levelY?.(0).toFixed(2)}`
     const prev = built.get(layer.id)
     if (prev && prev.data === layer.data && prev.key === key) {
       if (prev.visible !== layer.visible) { system.setVisible(layer.id, layer.visible); prev.visible = layer.visible }
@@ -246,7 +253,7 @@ async function sync(): Promise<void> {
     }
     const stats = system.render(layer.id, {
       features, style: layer.style, heightMode: layer.heightMode, anchorY: anchor.scene.y, ground,
-      styles: per.styles, labels: per.labels, heights: per.heights,
+      styles: per.styles, labels: per.labels, heights: per.heights, tubes: per.tubes, shafts: per.shafts, levelY,
       zoom: layer.layerStyle.zoom, aggregate: layer.layerStyle.aggregate, aggValues: per.aggValues,
     }, layer.visible, tween)
     built.set(layer.id, { data: layer.data, key, visible: layer.visible })
@@ -312,7 +319,10 @@ async function sync(): Promise<void> {
     else {
       const feature = projectLayer(selLayer.data, anchor, selLayer.heightMode)[sel.featureIndex]
       const st = selLayer.style
-      const own = resolveStyle(layerRows(selLayer.data)[sel.featureIndex] ?? [], selLayer.layerStyle)
+      const ownRow = layerRows(selLayer.data)[sel.featureIndex] ?? []
+      const own = resolveStyle(ownRow, selLayer.layerStyle)
+      const pipe = own.line.tube ? tubeOf(ownRow, own.line.tube) : null
+      const pit = own.point.shaft ? shaftOf(ownRow, own.point.shaft) : null
       const white: ResolvedStyle = {
         ...own, visible: true,
         point: { ...own.point, color: '#ffffff', size: own.point.size * 1.25, labelField: null },
@@ -322,6 +332,9 @@ async function sync(): Promise<void> {
       system.setHighlight(feature ? {
         features: [feature],
         styles: [white],
+        // A little wider all round than the pipe it marks.
+        tubes: [pipe && { widthM: pipe.widthM + 0.08, heightM: pipe.heightM + 0.08, startM: pipe.startM - 0.04, endM: pipe.endM - 0.04 }],
+        shafts: [pit && { widthM: pit.widthM + 0.08, depthM: pit.depthM + 0.08, topM: pit.topM + 0.04 }], levelY,
         style: { ...st, color: '#ffffff', opacity: Math.min(0.6, st.opacity + 0.2), widthM: st.widthM * 1.6, pointRadiusM: st.pointRadiusM * 1.5 },
         heightMode: selLayer.heightMode, anchorY: anchor.scene.y, ground,
       } : null)
@@ -1374,13 +1387,15 @@ export function layerDistanceKm(layer: VectorLayer): number | null {
 
 /** Group style, label, extrusion and aggregate value for every feature. */
 function perFeature(rows: FlatProp[][], ls: LayerStyle): {
-  styles: Array<ResolvedStyle | null>; labels: Array<string | null>; heights: number[]; aggValues: number[]
+  styles: Array<ResolvedStyle | null>; labels: Array<string | null>; heights: number[]; tubes: Array<Tube | null>; shafts: Array<Shaft | null>; aggValues: number[]
 } {
   const pick = (r: FlatProp[], field: string | null): FlatProp | undefined =>
     field ? r.find((p) => p.field === field && p.value !== null && !p.joined) : undefined
   const styles: Array<ResolvedStyle | null> = []
   const labels: Array<string | null> = []
   const heights: number[] = []
+  const tubes: Array<Tube | null> = []
+  const shafts: Array<Shaft | null> = []
   const aggValues: number[] = []
   for (const r of rows) {
     const st = resolveStyle(r, ls)
@@ -1388,10 +1403,12 @@ function perFeature(rows: FlatProp[][], ls: LayerStyle): {
     labels.push(pick(r, st.point.labelField)?.display ?? null)
     const h = pick(r, st.area.heightField)
     heights.push(h ? Number(h.value) : NaN)
+    tubes.push(st.line.tube ? tubeOf(r, st.line.tube) : null)
+    shafts.push(st.point.shaft ? shaftOf(r, st.point.shaft) : null)
     const v = pick(r, ls.aggregate.field)
     aggValues.push(v ? Number(v.value) : NaN)
   }
-  return { styles, labels, heights, aggValues }
+  return { styles, labels, heights, tubes, shafts, aggValues }
 }
 
 // ── Live layers ────────────────────────────────────────────────────────────────
@@ -1577,7 +1594,7 @@ export async function addPreset(
     const caps = await loadWfsCapabilities(p.url, signal)
     if (!caps.ok) return caps
     const r = await addWfsLayer(p.url, caps.caps, p.typeName ?? caps.caps.featureTypes[0].name, p.radiusM ?? 500, 5000, signal)
-    if (r.ok) useVectorLayerStore.getState().update(r.id, { name, attribution: p.license })
+    if (r.ok) useVectorLayerStore.getState().update(r.id, { name, attribution: p.license, ...(p.layerStyle ? { layerStyle: p.layerStyle(t) } : {}) })
     return r
   }
   const r = await addFeedLayer(p.url, {

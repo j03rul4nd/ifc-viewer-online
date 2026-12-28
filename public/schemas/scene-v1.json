@@ -381,9 +381,22 @@
           "type": "object",
           "description": "The light inside the scene's models under the ground, from their own lamps (IfcLightFixture).",
           "properties": {
-            "on": { "type": "boolean", "description": "Lamps on. Default true." },
-            "level": { "type": "number", "minimum": 0.3, "maximum": 1.8, "description": "Brightness, 1 as worked out." },
-            "kelvin": { "type": "number", "minimum": 2700, "maximum": 6500, "description": "Colour of the light in kelvin: low is warm, high is cool. Default 4200." }
+            "on": {
+              "type": "boolean",
+              "description": "Lamps on. Default true."
+            },
+            "level": {
+              "type": "number",
+              "minimum": 0.3,
+              "maximum": 1.8,
+              "description": "Brightness, 1 as worked out."
+            },
+            "kelvin": {
+              "type": "number",
+              "minimum": 2700,
+              "maximum": 6500,
+              "description": "Colour of the light in kelvin: low is warm, high is cool. Default 4200."
+            }
           }
         },
         "rails": {
@@ -576,6 +589,16 @@
                     "maxItems": 3
                   }
                 }
+              },
+              "ground": {
+                "type": "string",
+                "enum": [
+                  "surface",
+                  "under",
+                  "xray",
+                  "cut"
+                ],
+                "description": "How the ground of the map is drawn during this step: seen through, dug open round the model, or from below. In a tour that has any, the steps without one show it whole."
               }
             }
           }
