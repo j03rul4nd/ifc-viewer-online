@@ -44,6 +44,8 @@ export const WORDS = {
   'ws-changed': [
     [0.3, 2.9, { en: 'What have they changed?', es: '¿Qué han cambiado?', de: 'Was wurde geändert?', fr: 'Qu’ont-ils changé ?', pt: 'O que mudaram?', it: 'Che cosa hanno cambiato?', ca: 'Què han canviat?', zh: '他们改了什么？', ja: 'どこが変わった？', th: 'เขาเปลี่ยนอะไรไปบ้าง' }],
     [5.7, 8.2, { en: 'See only|what changed.', es: 'Ve solo|lo que ha cambiado.', de: 'Sehen Sie nur,|was sich geändert hat.', fr: 'Ne voyez que|ce qui a changé.', pt: 'Veja só|o que mudou.', it: 'Vedi solo|ciò che è cambiato.', ca: 'Veu només|el que ha canviat.', zh: '只看|改动的地方。', ja: '変わったところだけが、|見えます。', th: 'เห็นเฉพาะ|ส่วนที่เปลี่ยน' }],
+    // Without this line nobody knew whether the blue thing was the mistake or its repair.
+    [8.9, 10.9, { en: 'Now this door|hits a column.', es: 'Ahora esta puerta|choca con un pilar.', de: 'Diese Tür stößt jetzt|an eine Säule.', fr: 'Maintenant, cette porte|bute sur un poteau.', pt: 'Agora esta porta|bate num pilar.', it: 'Ora questa porta|sbatte contro un pilastro.', ca: 'Ara aquesta porta|topa amb un pilar.', zh: '现在，这扇门|会撞到柱子。', ja: 'このドアは今、|柱に当たります。', th: 'ตอนนี้ประตูบานนี้|ชนกับเสา' }],
   ],
   // Seconds of its board.
   'ws-client': [
