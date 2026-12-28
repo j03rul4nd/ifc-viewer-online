@@ -23,6 +23,7 @@ import { REAL_PLACE_POSTS_CA } from './real-places-ca'
 import { LIVING_MODEL_POSTS_CA } from './living-models-ca'
 import { BUILT_MODEL_POSTS_CA } from './built-models-ca'
 import { SNOW_GONDOLA_POST_CA } from './snow-gondola-ca'
+import { WIND_TURBINE_POST_CA } from './wind-turbine-ca'
 import { EXPORT_SYMPTOM_POSTS_CA } from './export-symptoms-ca'
 
 export const BLOG_POSTS_CA: BlogPost[] = [
@@ -26638,5 +26639,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   ...LIVING_MODEL_POSTS_CA,
   ...BUILT_MODEL_POSTS_CA,
   SNOW_GONDOLA_POST_CA,
+  WIND_TURBINE_POST_CA,
   ...EXPORT_SYMPTOM_POSTS_CA,
 ]

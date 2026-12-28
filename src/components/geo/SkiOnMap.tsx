@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import type { ViewerAPI } from '../../lib/viewer'
 import { selectShownReadings, useTwinDeviceStore } from '../../stores/twinDeviceStore'
 import { useSceneStore } from '../../stores/sceneStore'
+import { useGeoStore } from '../../stores/geoStore'
 import { useSkiStateStore } from '../../stores/skiStateStore'
 import { parseReadings } from '../../lib/twin/devices'
 import { STALE_MS, countStates, dayMinute, sameStates, setSimulatedSkiArea, simulateSkiDayHere, statesOf, type SkiStates } from '../../lib/ski/ski-states'
@@ -36,7 +37,9 @@ export default function SkiOnMap({ viewerApiRef }: { viewerApiRef: React.RefObje
   lang.current = i18n.language
 
   // The wheels, and where they are now: the map moves under the model while it settles.
+  const area = useGeoStore((s) => !!s.sceneReport?.ski)
   useEffect(() => {
+    if (!area) return
     let over = false, timer = 0, busy = false
     void (async () => {
       const viewer = viewerApiRef.current, geo = await getGeo()
@@ -56,7 +59,7 @@ export default function SkiOnMap({ viewerApiRef }: { viewerApiRef: React.RefObje
       void look()
     })()
     return () => { over = true; window.clearInterval(timer) }
-  }, [models, getGeo, viewerApiRef])
+  }, [area, models, getGeo, viewerApiRef])
 
   useEffect(() => {
     if (mode === 'off') return
@@ -114,11 +117,13 @@ export default function SkiOnMap({ viewerApiRef }: { viewerApiRef: React.RefObje
   }, [knotsKey, getGeo])
   useEffect(() => () => { void getGeo()?.then((geo) => geo.setMeasuredSnow(null)) }, [getGeo])
 
-  if (mode === 'off' && !snow) return null
+  // Before the map has the lifts there is nothing to say of their day.
+  const day = mode !== 'off' && area
+  if (!day && !snow) return null
   return (
     // What is simulated and what is measured never share a box.
     <div ref={statusRef} className="absolute z-20 left-1/2 -translate-x-1/2 top-[var(--top-status)] w-max max-w-[min(620px,calc(100%-24px))] flex flex-wrap items-stretch justify-center gap-1.5 pointer-events-none">
-    {mode !== 'off' && <div
+    {day && <div
       data-ski-states={mode}
       data-map-status=""
       className="px-3 py-1.5 rounded-[9px] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border-strong)] shadow-lg text-center"

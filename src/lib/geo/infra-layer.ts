@@ -61,7 +61,12 @@ export function wallGround(
   return held && ((nx, ny, h) => held((nx - o.nx) / k, (ny - o.ny) / k, h))
 }
 
-export function* infraLayerSteps(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions): Steps<THREE.Object3D[]> {
+const LARGE: ReadonlySet<string> = new Set(['turbine', 'dam', 'line', 'support', 'mast', 'water_tower', 'chimney', 'tank', 'silo'])
+/** Works seen from kilometres away: as much of the place as its houses, and drawn at every level of detail. */
+export const isLargeWork = (f: OsmFeature): boolean => !!f.style.infra && LARGE.has(f.style.infra.kind)
+
+export function* infraLayerSteps(all: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions): Steps<THREE.Object3D[]> {
+  const simple = opts.quality === 'simple', features = simple ? all.filter(isLargeWork) : all
   const out: Array<THREE.Object3D | null> = [yield* courtGearSteps(features, opts), yield* japanLaneSteps(features, opts), yield* graveSteps(features, opts), yield* japanGardenSteps(features, opts)]
   if (features.some((f) => f.style.infra)) {
     out.push(yield* powerLineSteps(features, opts, yardTester(features, localFrame(opts).toLocal)))

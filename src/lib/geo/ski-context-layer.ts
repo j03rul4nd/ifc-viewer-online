@@ -82,6 +82,8 @@ export interface SkiMapLayer {
   buildSteps(opts: LayerMeshOptions, plans: ReadonlyArray<ReadonlyArray<{ x: number; y: number }>>, hasRelief: boolean): Steps<void>
   /** Put what was built in the scene, in place of what stood. */
   commit(root: THREE.Object3D): void
+  /** The snow on the relief alone, before the district is built: with the area known, or by the depths measured here. Nothing once the area stands. */
+  whitenSteps(opts: LayerMeshOptions, at: { lat: number; lon: number }, root: THREE.Object3D, measured: boolean): Steps<void>
   /** Winter on or off by hand; null = on when there is a ski area. */
   setWinter(on: boolean | null): void
   setOverlay(share: number): void
@@ -157,6 +159,22 @@ export function createSkiMapLayer(): SkiMapLayer {
   let below = false
   let next: Built | null = null
   let shown: Built | null = null
+  /** The snow lies already and the area does not stand yet. */
+  let early: { frame: THREE.Object3D; elevation: Built['elevation']; bare: boolean } | null = null
+  const layOut = (o: THREE.Object3D, a: typeof anchor): void => {
+    o.position.set(a.nx, a.ny, 0)
+    o.scale.setScalar(a.mToN)
+    // Metres with y up into the map's plane with z up.
+    o.quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)
+  }
+  const endEarly = (): void => { early?.frame.removeFromParent(); early = null }
+  const snowLineFor = (ski: SkiContext, metresAt: (p: Pt) => number, hasRelief: boolean): number => {
+    // On the flat map there is no altitude to go by: the whole resort is under snow.
+    if (!hasRelief) return -1e4
+    const ends = ski.lifts.flatMap((l) => [l.line[0], l.line[l.line.length - 1]]).map(([lon, lat]) => metresAt(project(lon, lat)))
+    return ends.length === 0 ? winterSnowLineM(site.lat, site.lon)
+      : deepSnow(site.lat, site.lon) > 0 ? Math.min(illustrativeSnowLineM(ends), winterSnowLineM(site.lat, site.lon)) : illustrativeSnowLineM(ends)
+  }
   let prepareMs = 0
   let states: SkiStates | null = null, plates: StatePlates | null = null, pressable: OsmFeature[] | null = null
   let wheels: Array<Pt & { y: number }> = []
@@ -378,13 +396,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       }) : null
       if (veg) { group.add(veg.built.group); veg.setWinter(winter()); veg.update(0, 0, 700) }
 
-      const ends = ski.lifts.flatMap((l) => [l.line[0], l.line[l.line.length - 1]]).map(([lon, lat]) => {
-        const p = project(lon, lat)
-        return (groundAt(p.x, p.z) ?? 0) / k + elevation.offset
-      })
-      // On the flat map there is no altitude to go by: the whole resort is under snow.
-      const snowLineM = !hasRelief ? -1e4 : ends.length === 0 ? winterSnowLineM(site.lat, site.lon)
-        : deepSnow(site.lat, site.lon) > 0 ? Math.min(illustrativeSnowLineM(ends), winterSnowLineM(site.lat, site.lon)) : illustrativeSnowLineM(ends)
+      const snowLineM = snowLineFor(ski, (p) => (groundAt(p.x, p.z) ?? 0) / k + elevation.offset, hasRelief)
       // What rides the ropes is moved by its vertex shader, which the shadow pass does not know of.
       group.traverse((o) => { o.receiveShadow = /ski-hut/.test(o.name); if (/stations|pylon|hut-houses|gun-/.test(o.name)) o.castShadow = true })
       const spots: PlateSpot[] = []
@@ -427,15 +439,42 @@ export function createSkiMapLayer(): SkiMapLayer {
       }
     },
 
+    *whitenSteps(opts, at, root, measured) {
+      const ski = data, bare = !painted()
+      if (shown || (early && early.bare === bare) || (bare && !(measured && !ski && !asked && winterAsked !== false))) return
+      const n = latLonToNormalized(at.lat, at.lon), a = bare ? { nx: n.nx, ny: n.ny, mToN: metresToNormalized(at.lat) } : anchor
+      const frame = groundFrameFor(opts), k = opts.exaggeration && opts.exaggeration > 0 ? opts.exaggeration : 1
+      const elevation = { scale: 1 / k, offset: opts.anchorElevationM ?? 0 }
+      const groundAt = (x: number, z: number): number | null => {
+        const y = frame.groundZ(a.nx + x * a.mToN, a.ny - z * a.mToN) / a.mToN
+        return Number.isFinite(y) ? y : null
+      }
+      const reliefBox: FieldBox = { minX: -RELIEF_HALF_M, minZ: -RELIEF_HALF_M, maxX: RELIEF_HALF_M, maxZ: RELIEF_HALF_M }
+      // Coarse: it is on screen for as long as the district takes.
+      const relief = yield* skiReliefSteps({ box: reliefBox, cellM: 60, groundAt, woods: bare ? [] : woods })
+      // The area may have been built, or taken away, between two slices.
+      if (shown || data !== ski) return
+      const f: PisteField = bare || !field ? { w: 2, h: 2, cell: 2 * FIELD_HALF_M, x0: -2 * FIELD_HALF_M, z0: -2 * FIELD_HALF_M, dist: new Float32Array(8).fill(-32), cls: new Uint8Array(4), covered: 0 } : field
+      endEarly()
+      early = { frame: new THREE.Object3D(), elevation, bare }
+      layOut(early.frame, a)
+      root.add(early.frame)
+      if (bare) SKI_GROUND.uSkiSnow.value = 1
+      else applyWinter()
+      showSkiGround({
+        field: f, packed: bare ? undefined : packed, relief: relief.data, rw: relief.w, rh: relief.h, reliefBox, colors: bare ? [null] : colors, snows: bare ? [0] : snows,
+        snowLineM: bare || !ski ? 1e5 : snowLineFor(ski, (p) => (groundAt(p.x, p.z) ?? 0) / k + elevation.offset, true), trails: bare ? null : trails,
+      })
+      layer.place()
+    },
+
     commit(root) {
       if (!next) { if (!data) layer.clear(); return }
       shown?.dispose()
       shown = next; next = null
       const g = shown.group
-      g.position.set(anchor.nx, anchor.ny, 0)
-      g.scale.setScalar(anchor.mToN)
-      // Metres with y up into the map's plane with z up.
-      g.quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)
+      endEarly()
+      layOut(g, anchor)
       root.add(g)
       showSkiGround(painted() ? shown.ground : null)
       applyWinter()
@@ -492,10 +531,11 @@ export function createSkiMapLayer(): SkiMapLayer {
     },
 
     place() {
-      if (!shown?.group.parent) return
-      shown.group.updateWorldMatrix(true, false)
+      const on = shown?.group ?? early?.frame
+      if (!on?.parent) return
+      on.updateWorldMatrix(true, false)
       // World y back to metres over the plane is the group's own y.
-      placeSkiGround(shown.group.matrixWorld, shown.elevation)
+      placeSkiGround(on.matrixWorld, (shown ?? early)!.elevation)
     },
 
     snowOn(object) {
@@ -594,6 +634,7 @@ export function createSkiMapLayer(): SkiMapLayer {
 
     clear() {
       next?.dispose(); next = null
+      if (early) { endEarly(); showSkiGround(null) }
       if (!shown) return
       shown.dispose(); shown = null
       applyStates()
