@@ -1629,8 +1629,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     modelGroundTimer = setTimeout(() => {
       modelGroundTimer = null
       // Beside the one the map hangs from, a model is put in its place after it was read: read it again there.
-      const strayed = readAt.some(({ object, at }) => { object.updateMatrixWorld(true); const e = object.matrixWorld.elements; return at.elements.some((v, i) => Math.abs(v - e[i]) > 0.002) })
-      void (strayed ? computeModelFootprints().then(() => true) : computeModelGrounds()).then((done) => {
+      void (strayed() ? computeModelFootprints().then(() => true) : computeModelGrounds()).then((done) => {
         if (!done) return
         restage()
         if (subsurfaceMode === 'cut') applySubsurface()
@@ -1649,6 +1648,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       }).catch((err: unknown) => log.warn('model ground failed:', errorMessage(err)))
     }, 200)
   }
+  const strayed = (): boolean => readAt.some(({ object, at }) => {
+    object.updateMatrixWorld(true)
+    const e = object.matrixWorld.elements
+    return at.elements.some((v, i) => Math.abs(v - e[i]) > 0.002)
+  })
   let modelMoved = false
   /** Where each model stood when its parts were read. */
   let readAt: Array<{ object: THREE.Object3D; at: THREE.Matrix4 }> = []
@@ -1681,6 +1685,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const run = ++footprintRun
     readingModels = true
     try { await readFootprints(run, frags, roots) } finally { if (run === footprintRun) readingModels = false }
+    // Put in its place while it was being read: again now, beside the build of the city, not after
+    // it. Until then the relief runs through the rooms of a model under the ground.
+    if (run === footprintRun && strayed()) scheduleModelGround(true)
   }
   async function readFootprints(run: number, frags: ReturnType<NonNullable<typeof ctx.getModelFragments>>, roots: ReturnType<NonNullable<typeof ctx.getModelObjects>> | undefined): Promise<void> {
     const t0 = performance.now()
