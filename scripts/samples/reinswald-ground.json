@@ -1,0 +1,24 @@
+{
+ "gauge": [
+  23.0,
+  -8.0,
+  1.35
+ ],
+ "gauge_z": 2.52,
+ "valley_point": [
+  "Talstation Kabinenbahn Skigebiet Reinswald",
+  "0800905DB9362FFAA0DD46FCA1494BA2",
+  1570
+ ],
+ "top": {
+  "lat": 46.6954781,
+  "lon": 11.4414838,
+  "yaw": -1.09,
+  "z": 2131.0,
+  "point": [
+   "Bergstation Pichlberg Kabinenbahn Skigebiet Reinswald",
+   "116107F2300B9524375385F18FB10F8A",
+   2130
+  ]
+ }
+}

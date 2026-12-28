@@ -71,6 +71,7 @@ class Model:
         self.site = E('IfcSite', self.gid('site'), self.OH, site, None, None, self.zero, None, None, 'ELEMENT', None, None, float(ground))
         self.agg(self.project, [self.site])
         self.facilities = []
+        self.own_words = False                                              # True: a type of a kind of its own says which (the schema asks for it)
         self.facility_note = note
         self.facility = self.add_facility(facility, facility_class, note)
 
@@ -169,6 +170,7 @@ class Model:
         for (cls, pre, name), els in kinds.items():
             try: kind = self.E(cls + 'Type', self.gid(f'type/{cls}/{pre}/{name}'), self.OH, name)
             except Exception: continue                                       # a class without a type (IfcRoof has one, IfcEarthworksCut not)
+            if self.own_words and els[0].ObjectType and hasattr(kind, 'ElementType'): kind.ElementType = els[0].ObjectType
             for a, v in (('PredefinedType', pre or 'NOTDEFINED'), ('OperationType', 'NOTDEFINED'), ('PartitioningType', 'NOTDEFINED'), ('AssemblyPlace', 'NOTDEFINED')):
                 if hasattr(kind, a):
                     try: setattr(kind, a, v)

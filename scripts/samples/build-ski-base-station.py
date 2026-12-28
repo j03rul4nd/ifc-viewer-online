@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Base station of a gondola at El Tarter (Andorra), as IFC4X3.
+"""Base station of a gondola, as IFC4X3: at El Tarter (Andorra) or Reinswald (South Tyrol).
 
-    python scripts/samples/build-ski-base-station.py [out.ifc]     (needs ifcopenshell >= 0.8)
+    python scripts/samples/build-ski-base-station.py [tarter|reinswald] [out.ifc]     (needs ifcopenshell >= 0.8)
 
-WHAT IS MAPPED (OpenStreetMap, ODbL): where the lift w52110420 starts, which way
-it leaves, its name, and that its cabins take ten.
+WHAT IS MAPPED (OpenStreetMap, ODbL): where the lift starts (PLACES), which way
+it leaves, its name, and how many its cabins take.
 
 WHAT IS NOT: everything else. The building is ours and invented: it is NOT the
 station that stands there, and no drawing or photograph of that one was used.
@@ -25,21 +25,29 @@ import uuid
 import ifcopenshell
 import ifcopenshell.guid
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), '../../public/models/ski/base-station-demo.ifc')
+# ── Place: the first two points of the mapped lift ───────────────────────────
+PLACES = {
+    'tarter': {'file': 'base-station-demo.ifc', 'at': (42.57851, 1.646087, 42.5686127, 1.642872), 'zone': 31, 'ground': 1705.0, 'ns': '0b8f3f1a-52c4-4b0e-8d57-3f1f0a9d5211',
+               'way': 'w52110420', 'ref': 'T2', 'name': 'TC10 Tarter', 'axis': 'Axis of lift T2, TC10 Tarter', 'lift': 'lift T2', 'sign': 'TC10 TARTER', 'long': 'Gondola base station, El Tarter', 'site': 'El Tarter, ski base', 'cabin': 10, 'span': 26.96},
+    'reinswald': {'file': 'reinswald-gondola-station.ifc', 'at': (46.6881946, 11.420581, 46.6886615, 11.4218846), 'zone': 32, 'ground': 1566.0, 'ns': '6f1f2f0e-3a51-4d53-9b1c-9d1d6f0a7c42',
+                  'way': 'w28167475', 'ref': None, 'name': 'Reinswald', 'axis': 'Axis of the gondola Reinswald', 'lift': 'the gondola', 'sign': 'REINSWALD', 'rise': 1.4, 'long': 'Gondola valley station, Reinswald', 'site': 'Reinswald, valley station of the gondola', 'cabin': 6, 'span': 112.26},
+}
+ARGS = sys.argv[1:]
+KEY = ARGS.pop(0) if ARGS and ARGS[0] in PLACES else 'tarter'
+PLACE = PLACES[KEY]
+OUT = ARGS[0] if ARGS else os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../public/models/ski', PLACE['file'])
+LAT0, LON0, LAT1, LON1 = PLACE['at']
+RAISED = PLACE.get('rise', 0)                       # of the deck and all on it over the ground under the wheel: on a slope the front must clear it
+H0 = PLACE['ground']                                # rounded down; the map sets the building on its own relief
 
-# ── Place: the first two points of w52110420 ──────────────────────────────────
-LAT0, LON0, LAT1, LON1 = 42.57851, 1.646087, 42.5686127, 1.642872
-H0 = 1705.0                                         # rounded down; the map sets the building on its own relief
 
-
-def utm31(lat, lon):
-    """ETRS89 / UTM 31N, to the millimetre (Krueger series)."""
+def utm(lat, lon):
+    """ETRS89 / UTM of the zone, to the millimetre (Krueger series)."""
     a, fl, k0 = 6378137.0, 1 / 298.257222101, 0.9996
     n = fl / (2 - fl)
     A = a / (1 + n) * (1 + n ** 2 / 4 + n ** 4 / 64)
     al = (n / 2 - 2 * n ** 2 / 3 + 5 * n ** 3 / 16, 13 * n ** 2 / 48 - 3 * n ** 3 / 5, 61 * n ** 3 / 240)
-    p, dl = math.radians(lat), math.radians(lon - 3)
+    p, dl = math.radians(lat), math.radians(lon - (PLACE['zone'] * 6 - 183))
     s = 2 * math.sqrt(n) / (1 + n)
     t = math.sinh(math.atanh(math.sin(p)) - s * math.atanh(s * math.sin(p)))
     xi, eta = math.atan2(t, math.cos(dl)), math.atanh(math.sin(dl) / math.sqrt(1 + t * t))
@@ -48,8 +56,8 @@ def utm31(lat, lon):
     return 500000 + k0 * A * e, k0 * A * m
 
 
-E0, N0 = utm31(LAT0, LON0)
-_e, _n = utm31(LAT1, LON1)
+E0, N0 = utm(LAT0, LON0)
+_e, _n = utm(LAT1, LON1)
 _l = math.hypot(_e - E0, _n - N0)
 XA, XO = (_e - E0) / _l, (_n - N0) / _l             # the line's direction on the grid
 
@@ -62,7 +70,7 @@ def dms(v):
 LAT, LON = dms(LAT0), dms(LON0)
 
 f = ifcopenshell.file(schema='IFC4X3_ADD2')
-NS = uuid.UUID('0b8f3f1a-52c4-4b0e-8d57-3f1f0a9d5211')
+NS = uuid.UUID(PLACE['ns'])
 _used = {}
 
 
@@ -115,8 +123,8 @@ BODY = E('IfcGeometricRepresentationSubContext', 'Body', 'Model', ParentContext=
 NOTE = ('Demo model by IFC Viewer Online. Start, direction, name and cabin size of the lift: (c) OpenStreetMap contributors (ODbL). '
         'The building is invented and is not the station that stands there: every dimension and asset value is typical. '
         'Not made from, checked against or approved by the operator.')
-PROJECT = E('IfcProject', gid('project'), OH, 'Gondola base station (demo)', NOTE, None, 'Gondola base station, El Tarter', 'Demo', [CTX], units)
-CRS = E('IfcProjectedCRS', 'EPSG:25831', 'ETRS89 / UTM zone 31N', 'ETRS89', None)
+PROJECT = E('IfcProject', gid('project'), OH, 'Gondola base station (demo)', NOTE, None, PLACE['long'], 'Demo', [CTX], units)
+CRS = E('IfcProjectedCRS', f"EPSG:{25800 + PLACE['zone']}", f"ETRS89 / UTM zone {PLACE['zone']}N", 'ETRS89', None)
 E('IfcMapConversion', CTX, CRS, round(E0, 3), round(N0, 3), H0, round(XA, 9), round(XO, 9), 1.0)
 
 # ── Materials ─────────────────────────────────────────────────────────────────
@@ -242,8 +250,8 @@ def agg(parent, kids, key):
     E('IfcRelAggregates', gid('agg/' + key), OH, None, None, parent, kids)
 
 
-SITE = E('IfcSite', gid('site'), OH, 'El Tarter, ski base', None, None, ZERO, None, None, 'ELEMENT', LAT, LON, H0)
-STATION = E('IfcBuilding', gid('station'), OH, 'Gondola base station (demo)', NOTE, None, E('IfcLocalPlacement', ZERO, AX()), None, None, 'ELEMENT')
+SITE = E('IfcSite', gid('site'), OH, PLACE['site'], None, None, ZERO, None, None, 'ELEMENT', LAT, LON, H0)
+STATION = E('IfcBuilding', gid('station'), OH, 'Gondola base station (demo)', NOTE, None, E('IfcLocalPlacement', ZERO, AX(0, 0, RAISED) if RAISED else AX()), None, None, 'ELEMENT')
 agg(PROJECT, [SITE], 'site')
 agg(SITE, [STATION], 'facilities')
 
@@ -256,6 +264,7 @@ def storey(name, z, desc):
 FLOOR, ROPE, R = 1.5, 5.4, 3.1                      # deck, rope, half the way between the two ropes
 XB, XF, W = -13.0, 17.0, 8.6                        # back and front of the hall, half its width
 PORCH = -15.6
+DEEP = -5.0 if not RAISED else -6.4                  # underside of the plinth
 RISE, EAVE, OVER = 10.0, 6.6, 9.6                   # underside of the roof: middle, edge, half its width
 S0 = storey('Deck', FLOOR, 'Where cabins are boarded; the snow under the drive wheel is 0')
 agg(STATION, [S0], 'storeys')
@@ -279,24 +288,58 @@ def along(mat, pts, y0, y1): return side(mat, tuple(pts), y0, y1)
 
 
 # ── Ground works, deck, ways up ───────────────────────────────────────────────
-add('IfcFooting', 'Plinth', S0, [box('concrete', XB, -W, -5.0, XF, W, FLOOR - 0.04), box('concrete', PORCH, -10.7, -5.0, XB, W, FLOOR - 0.04)], 'concrete', ptype='STRIP_FOOTING')
+add('IfcFooting', 'Plinth', S0, [box('concrete', XB, -W, DEEP, XF, W, FLOOR - 0.04), box('concrete', PORCH, -10.7, DEEP, XB, W, FLOOR - 0.04)], 'concrete', ptype='STRIP_FOOTING')
 add('IfcCovering', 'Cabin lane floor', S0, [box('floor', XB, -4.5, FLOOR - 0.04, XF, 4.5, FLOOR)], 'floor', ptype='FLOORING')
 add('IfcCovering', 'Deck boards', S0, [box('larch', XB, s * 4.62 if s > 0 else -W, FLOOR - 0.04, XF, W if s > 0 else -4.62, FLOOR) for s in (-1, 1)], 'larch', ptype='FLOORING')
 add('IfcCovering', 'Edge marking', S0, [box('yellow', -3.0, min(s * 4.5, s * 4.62), FLOOR - 0.04, XF, max(s * 4.5, s * 4.62), FLOOR + 0.02) for s in (-1, 1)] +
     [box('yellow', XF - 0.12, -4.5, FLOOR, XF, 4.5, FLOOR + 0.02)], 'yellow', ptype='FLOORING')
-STEPS = [(PORCH - 0.32 * i, FLOOR - 0.15 * i) for i in range(15)]
-for s, nm in ((1, 'main'),):
-    prof = [(PORCH, FLOOR - 0.04)]
-    for i in range(14): prof += [(round(PORCH - 0.32 * i, 3), round(FLOOR - 0.15 * (i + 1), 3)), (round(PORCH - 0.32 * (i + 1), 3), round(FLOOR - 0.15 * (i + 1), 3))]
-    prof += [(prof[-1][0], -4.6), (PORCH, -4.6)]
-    add('IfcStairFlight', 'Stair from the snow front', S0, [along('concrete', prof, -4.2, 4.2)], 'concrete', ptype='STRAIGHT', NumberOfRisers=14, NumberOfTreads=13, RiserHeight=0.15, TreadLength=0.32)
-for y in (-4.35, 0.0, 4.35):
-    a, b = STEPS[0], STEPS[14]
-    add('IfcRailing', f'Stair handrail {y:+.0f}', S0, [along('steel', ((a[0], a[1] + 0.92), (a[0], a[1] + 0.98), (b[0], b[1] + 0.98), (b[0], b[1] + 0.92)), y - 0.03, y + 0.03)] +
-        [box('steel', STEPS[i][0] - 0.16 - 0.025, y - 0.025, STEPS[i][1] - 0.6, STEPS[i][0] - 0.16 + 0.025, y + 0.025, STEPS[i][1] + 0.9) for i in (0, 4, 8, 12)], 'steel', ptype='HANDRAIL')
-add('IfcRampFlight', 'Ramp, 6 %', S0, [along('concrete', ((XB, FLOOR), (XB + 25, 0.0), (XB + 25, -4.6), (XB, -4.6)), -10.7, -9.05)], 'concrete', ptype='STRAIGHT')
-add('IfcRailing', 'Ramp handrail', S0, [along('steel', ((XB, FLOOR + 0.92), (XB, FLOOR + 0.98), (XB + 25, 0.98), (XB + 25, 0.92)), -10.66, -10.6)] +
-    [box('steel', XB + i * 2.5 - 0.025, -10.655, FLOOR - 0.06 * i * 2.5 - 0.2, XB + i * 2.5 + 0.025, -10.605, FLOOR - 0.06 * i * 2.5 + 0.93) for i in range(11)], 'steel', ptype='HANDRAIL')
+if not RAISED:
+    STEPS = [(PORCH - 0.32 * i, FLOOR - 0.15 * i) for i in range(15)]
+    for s, nm in ((1, 'main'),):
+        prof = [(PORCH, FLOOR - 0.04)]
+        for i in range(14): prof += [(round(PORCH - 0.32 * i, 3), round(FLOOR - 0.15 * (i + 1), 3)), (round(PORCH - 0.32 * (i + 1), 3), round(FLOOR - 0.15 * (i + 1), 3))]
+        prof += [(prof[-1][0], -4.6), (PORCH, -4.6)]
+        add('IfcStairFlight', 'Stair from the snow front', S0, [along('concrete', prof, -4.2, 4.2)], 'concrete', ptype='STRAIGHT', NumberOfRisers=14, NumberOfTreads=13, RiserHeight=0.15, TreadLength=0.32)
+    for y in (-4.35, 0.0, 4.35):
+        a, b = STEPS[0], STEPS[14]
+        add('IfcRailing', f'Stair handrail {y:+.0f}', S0, [along('steel', ((a[0], a[1] + 0.92), (a[0], a[1] + 0.98), (b[0], b[1] + 0.98), (b[0], b[1] + 0.92)), y - 0.03, y + 0.03)] +
+            [box('steel', STEPS[i][0] - 0.16 - 0.025, y - 0.025, STEPS[i][1] - 0.6, STEPS[i][0] - 0.16 + 0.025, y + 0.025, STEPS[i][1] + 0.9) for i in (0, 4, 8, 12)], 'steel', ptype='HANDRAIL')
+    add('IfcRampFlight', 'Ramp, 6 %', S0, [along('concrete', ((XB, FLOOR), (XB + 25, 0.0), (XB + 25, -4.6), (XB, -4.6)), -10.7, -9.05)], 'concrete', ptype='STRAIGHT')
+    add('IfcRailing', 'Ramp handrail', S0, [along('steel', ((XB, FLOOR + 0.92), (XB, FLOOR + 0.98), (XB + 25, 0.98), (XB + 25, 0.92)), -10.66, -10.6)] +
+        [box('steel', XB + i * 2.5 - 0.025, -10.655, FLOOR - 0.06 * i * 2.5 - 0.2, XB + i * 2.5 + 0.025, -10.605, FLOOR - 0.06 * i * 2.5 + 0.93) for i in range(11)], 'steel', ptype='HANDRAIL')
+else:
+    # On a slope: two flights against the wall down to the village, and a level way on to the snow at the front.
+    N, RISER, TREAD = 19, 0.162, 0.30
+    X1, X2, X3, Y0, Y1 = PORCH, PORCH - 2.3, PORCH - 4.8, 2.0, 2.0 - 18 * 0.30
+    MID = FLOOR - N * RISER; LOW = MID - N * RISER
+    add('IfcSlab', 'Stair landing, top', S0, [box('concrete', X2, Y0, DEEP, X1, 4.2, FLOOR)], 'concrete', ptype='LANDING')
+    add('IfcSlab', 'Stair landing, middle', S0, [box('concrete', X3, Y1 - 2.3, DEEP, X1, Y1, MID)], 'concrete', ptype='LANDING')
+    for nm, x0, x1, y0, way, z0 in (('upper', X2, X1, Y0, -1, FLOOR), ('lower', X3, X2 - 0.2, Y1, 1, MID)):
+        prof = [(round(y0, 3), round(z0 - RISER, 3))]
+        for i in range(1, N - 1): prof += [(round(y0 + way * TREAD * i, 3), round(z0 - RISER * i, 3)), (round(y0 + way * TREAD * i, 3), round(z0 - RISER * (i + 1), 3))]
+        prof += [(round(y0 + way * TREAD * (N - 1), 3), round(z0 - RISER * (N - 1), 3)), (round(y0 + way * TREAD * (N - 1), 3), DEEP), (round(y0, 3), DEEP)]
+        add('IfcStairFlight', f'Stair from the village, {nm} flight', S0, [cross('concrete', tuple(prof), x0, x1)], 'concrete', ptype='STRAIGHT', NumberOfRisers=N, NumberOfTreads=N - 1, RiserHeight=RISER, TreadLength=TREAD)
+        end = (y0 + way * TREAD * (N - 1), z0 - RISER * (N - 1))
+        for side_, x in (('outer', x0 + 0.06), ('inner', x1 - 0.06)):
+            if (nm, side_) == ('upper', 'inner'): continue
+            add('IfcRailing', f'Stair handrail, {nm} flight, {side_}', S0, [cross('steel', ((y0, z0 + 0.92), (y0, z0 + 0.98), (end[0], end[1] + 0.98), (end[0], end[1] + 0.92)), x - 0.03, x + 0.03)] +
+                [box('steel', x - 0.025, y0 + way * TREAD * (i + 0.5) - 0.025, z0 - RISER * (i + 1) - 0.05, x + 0.025, y0 + way * TREAD * (i + 0.5) + 0.025, z0 - RISER * (i + 0.5) + 0.93) for i in (0, 5, 11, 17)], 'steel', ptype='HANDRAIL')
+    def guard(name, x0, y0, x1, y1, z, posts):
+        """A rail with glass between two points along x or y."""
+        t = 0.03
+        items = [box('steel', min(x0, x1) - t, min(y0, y1) - t, z + 1.0, max(x0, x1) + t, max(y0, y1) + t, z + 1.06),
+                 box('glass', *((x0 - 0.01, min(y0, y1) + 0.05) if x0 == x1 else (min(x0, x1) + 0.05, y0 - 0.01)), z + 0.1, *((x0 + 0.01, max(y0, y1) - 0.05) if x0 == x1 else (max(x0, x1) - 0.05, y0 + 0.01)), z + 0.98)]
+        for i in range(posts + 1):
+            x, y = x0 + (x1 - x0) * i / posts, y0 + (y1 - y0) * i / posts
+            items.append(box('steel', x - 0.025, y - 0.025, z, x + 0.025, y + 0.025, z + 1.0))
+        add('IfcRailing', name, S0, items, 'steel', ptype='GUARDRAIL')
+    guard('Guard rail, top landing, village side', X2 + 0.06, Y0, X2 + 0.06, 4.2, FLOOR, 2)
+    guard('Guard rail, top landing, end', X2 + 0.06, 4.14, X1, 4.14, FLOOR, 2)
+    guard('Guard rail over the stair', X1 + 0.04, -4.4, X1 + 0.04, Y0, FLOOR, 5)
+    guard('Guard rail, middle landing, village side', X3 + 0.06, Y1 - 2.24, X3 + 0.06, Y1, MID, 2)
+    guard('Guard rail, middle landing, end', X3 + 0.06, Y1 - 2.24, X1, Y1 - 2.24, MID, 4)
+    add('IfcSlab', 'Level way to the snow', S0, [box('concrete', XB, -10.7, DEEP, XF + 1.4, -9.05, FLOOR)], 'concrete', ptype='FLOOR')
+    guard('Guard rail of the level way', XB, -10.62, XF - 1.0, -10.62, FLOOR, 12)
 add('IfcRailing', 'Porch guard rail', S0, [box('steel', PORCH, s * 0 + a, FLOOR + 1.0, PORCH + 0.06, b, FLOOR + 1.06) for s, a, b in ((0, -10.7, -4.4), (0, 4.4, W))] +
     [box('glass', PORCH + 0.02, a, FLOOR + 0.1, PORCH + 0.04, b, FLOOR + 0.98) for a, b in ((-10.6, -4.5), (4.5, W - 0.1))] +
     [box('steel', PORCH, -10.7, FLOOR + 1.0, XB, -10.64, FLOOR + 1.06), box('steel', PORCH, W - 0.06, FLOOR + 1.0, XB, W, FLOOR + 1.06)], 'steel', ptype='GUARDRAIL')
@@ -413,7 +456,7 @@ for i, x in enumerate((a + b) / 2 for a, b in zip(RIBS, RIBS[1:])):
 # ── Signs: the mapped name in a dot font, no operator marks ───────────────────
 FONT = {'A': '0E11111F111111', 'B': '1E11111E11111E', 'C': '0E11101010110E', 'D': '1E11111111111E', 'E': '1F10101E10101F', 'F': '1F10101E101010', 'G': '0E11101711110F',
         'H': '1111111F111111', 'I': '0E04040404040E', 'K': '11121418141211', 'L': '1010101010101F', 'M': '111B1515111111', 'N': '11191513111111', 'O': '0E11111111110E',
-        'P': '1E11111E101010', 'R': '1E11111E141211', 'S': '0F10100E01011E', 'T': '1F040404040404', 'U': '1111111111110E', 'V': '11111111110A04', 'X': '11110A040A1111',
+        'P': '1E11111E101010', 'R': '1E11111E141211', 'S': '0F10100E01011E', 'T': '1F040404040404', 'U': '1111111111110E', 'V': '11111111110A04', 'W': '1111111515150A', 'X': '11110A040A1111',
         'Y': '11110A04040404', '0': '0E11131519110E', '1': '040C040404040E', '2': '0E11010204081F', '3': '1F02040201110E', '4': '02060A121F0202', '6': '0608101E11110E',
         '-': '0000001F000000', '>': '10080402040810', '<': '01020408040201', ' ': '00000000000000', '/': '01010204081010'}
 
@@ -452,12 +495,64 @@ def board(name, s, x, y, z, yaw, h, sub=None):
     add('IfcSign', name, S0, items, 'sign', x, y, z, yaw, 'PICTORAL', desc=f'Reads "{s}". The name is the one mapped in OpenStreetMap; no mark of the operator.')
 
 
-board('Lift name, village side', 'TC10 TARTER', XB - 0.22, -1.2, FLOOR + 4.35, -math.pi / 2, 0.62, 'DEMO MODEL')
-board('Lift name, slope side', 'TC10 TARTER', XF + 0.2, -4.4, 7.72, math.pi / 2, 0.46)
+if not RAISED: board('Lift name, village side', PLACE['sign'], XB - 0.22, -1.2, FLOOR + 4.35, -math.pi / 2, 0.62, 'DEMO MODEL')
+if not RAISED: board('Lift name, slope side', PLACE['sign'], XF + 0.2, -4.4, 7.72, math.pi / 2, 0.46)
+
+# ── Reinswald only: what the twin of its scene reads and paints ───────────────
+MEASURED = []
+if KEY == 'reinswald':
+    import json
+    import snow_gauge as G
+    GROUND = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reinswald-ground.json')))
+    for k, (name, cat, rgb, tr) in G.MATERIALS.items():
+        STYLE[k] = E('IfcSurfaceStyle', name, 'BOTH', [E('IfcSurfaceStyleShading', E('IfcColourRgb', None, *rgb), float(tr))])
+        MATERIAL[k] = E('IfcMaterial', name, None, cat)
+
+    def mesh(cls, name, kit, x, y, z, yaw, ptype, otype, desc):
+        """A part made of triangles (mesh_kit), as `add` puts one made of solids."""
+        items = []
+        for m, me in sorted(kit.m.items()):
+            t = E('IfcTriangulatedFaceSet', E('IfcCartesianPointList3D', me.v), None, None, [tuple(i + 1 for i in q) for q in me.f])
+            items.append(styled(t, m))
+        e = add(cls, name, S0, items, max(kit.m, key=lambda m: len(kit.m[m].f)), x, y, z, yaw, ptype, otype, desc)
+        e.Representation.Representations[0].RepresentationType = 'Tessellation'
+        return e
+
+    GX0, GY0, GYAW = GROUND['gauge']
+    for cls, name, kit, ptype, otype, desc in G.gauge('valley'):
+        e = mesh(cls, name, kit, GX0, GY0, GROUND['gauge_z'], GYAW, ptype, otype, desc)
+        if cls == 'IfcSensor': MEASURED.append(e)
+
+    # Wind: cups and a vane over the front of the roof. What it stops in the scene is a simulated day.
+    from mesh_kit import Kit
+    top = under(0) + 0.24
+    k = Kit().lathe('gauge-steel', [(0.04, 0.0), (0.03, 2.1)], 14, 0, 0, 't').lathe('gauge-dark', [(0.16, 0.0), (0.16, 0.05), (0.05, 0.12)], 16, 0, 0, 't')
+    k.tube('gauge-steel', [(-0.45, 0, 1.75), (0.45, 0, 1.75)], 0.018, 8).lathe('gauge-dark', [(0.035, 1.75), (0.035, 2.0)], 12, -0.45, 0, 't').lathe('gauge-dark', [(0.035, 1.75), (0.035, 1.98)], 12, 0.45, 0, 't')
+    for i in range(3):
+        a = 2 * math.pi * i / 3 + 0.4; c, s = math.cos(a), math.sin(a)
+        k.tube('gauge-steel', [(-0.45, 0, 2.02), (-0.45 + 0.2 * c, 0.2 * s, 2.02)], 0.008, 6).lathe('gauge-dark', [(0.01, 1.965), (0.05, 1.985), (0.06, 2.02), (0.05, 2.055), (0.01, 2.075)], 12, -0.45 + 0.22 * c, 0.22 * s)
+    k.prism('gauge-red', [(0.10, 2.0), (0.38, 2.0), (0.30, 2.16), (0.10, 2.16)], 'y', -0.006, 0.006).tube('gauge-dark', [(0.38, 0, 2.04), (0.80, 0, 2.04)], 0.012, 6)
+    WIND = mesh('IfcSensor', 'Wind sensor on the roof', k, XF - 1.2, 0.0, top, 0.0, 'WINDSENSOR', None, 'Cups and vane. In the scene it lights when the simulated day holds the lift for wind: it measures nothing')
+
+    for side_, x, y, z, yaw, h, sub in (('village side', XB - 0.22, -1.2, FLOOR + 4.35, -math.pi / 2, 0.62, 'DEMO MODEL'), ('slope side', XF + 0.2, -4.4, 7.72, math.pi / 2, 0.46, None)):
+        wide = 0.80 * h * len(PLACE['sign']) + 0.5
+        k = Kit().soft('sign', -wide / 2, 0, -h * (1.35 if sub else 0.8), wide / 2, 0.08, h * 0.8, 0.02, axis='y').text('text', PLACE['sign'], h, 0, -0.012, -h / 2)
+        if sub: k.text('text', sub, h * 0.36, 0, -0.012, -h * 1.08)
+        mesh('IfcSign', f'Lift name, {side_}', k, x, y, z, yaw, 'PICTORAL', None, f'Reads "{PLACE["sign"]}". The name is the one mapped in OpenStreetMap; no mark of the operator.')
+    LAMPS += [add('IfcSignal', f'Gate light {i + 1}', S0, [box('lamp', GX - 0.16, -2.4 + i * 0.96 - 0.16, FLOOR + 1.06, GX + 0.02, -2.4 + i * 0.96 + 0.16, FLOOR + 1.15)], 'lamp', ptype='VISUAL', desc='Green while the lift takes people') for i in range(5)]
+    # Light where people walk, on every column and over the porch; the ones of the roof hang too high for it.
+    for i, x in enumerate(RIBS):
+        for s, nm in ((-1, 'right'), (1, 'left')):
+            add('IfcLightFixture', f'Wall light {i + 1} {nm}', S0, [box('text', x - 0.3, min(s * 7.88, s * 8.0), FLOOR + 2.98, x + 0.3, max(s * 7.88, s * 8.0), FLOOR + 3.06), box('dark', x - 0.32, min(s * 7.86, s * 8.14), FLOOR + 3.06, x + 0.32, max(s * 7.86, s * 8.14), FLOOR + 3.12)], 'text', ptype='DIRECTIONSOURCE')
+    for i, y in enumerate((-6.5, -2.2, 2.2, 6.5)):
+        add('IfcLightFixture', f'Porch light {i + 1}', S0, [box('text', XB - 0.55, y - 0.4, FLOOR + 3.0, XB - 0.43, y + 0.4, FLOOR + 3.05), box('dark', XB - 0.57, y - 0.42, FLOOR + 3.05, XB - 0.12, y + 0.42, FLOOR + 3.11)], 'text', ptype='DIRECTIONSOURCE')
+    # The board says in words what its colour is: a state of the simulated day.
+    b = Kit().text('text', 'LIFT', 0.30, 0, 0, 0.12).text('text', 'SIMULATED DAY', 0.13, 0, 0, -0.17)
+    mesh('IfcSign', 'Words on the state board', b, GX - 0.125, 0.0, FLOOR + 3.22, -math.pi / 2, 'PICTORAL', None, 'Reads "LIFT, SIMULATED DAY": the colour of the board is the state of the lift in the scene')
 
 # ── The line itself, and the rooms ────────────────────────────────────────────
-AXIS = E('IfcAlignment', gid('axis'), OH, 'Axis of lift T2, TC10 Tarter', 'First span, from the drive wheel to the first mapped tower: OpenStreetMap w52110420', None, E('IfcLocalPlacement', SITE.ObjectPlacement, AX()),
-         E('IfcProductDefinitionShape', None, None, [E('IfcShapeRepresentation', CTX, 'Axis', 'Curve3D', [E('IfcPolyline', [P(0, 0, ROPE), P(26.96, 0, ROPE + 3.0)])])]), 'USERDEFINED')
+AXIS = E('IfcAlignment', gid('axis'), OH, PLACE['axis'], f"First span, from the drive wheel to the first mapped tower: OpenStreetMap {PLACE['way']}", None, E('IfcLocalPlacement', SITE.ObjectPlacement, AX(0, 0, RAISED) if RAISED else AX()),
+         E('IfcProductDefinitionShape', None, None, [E('IfcShapeRepresentation', CTX, 'Axis', 'Curve3D', [E('IfcPolyline', [P(0, 0, ROPE), P(PLACE['span'], 0, ROPE + 3.0)])])]), 'USERDEFINED')
 E('IfcRelContainedInSpatialStructure', gid('in/axis'), OH, None, None, [AXIS], SITE)
 
 
@@ -493,19 +588,34 @@ def pset(name, objs, props, key=None):
 
 
 DEMO = 'Demo value, not from the operator'
-pset('IFCVO_Provenance', everything, {'DataStatus': 'DEMO', 'PlanPosition': 'Start and direction of the lift mapped in OpenStreetMap (ODbL), w52110420; the building is invented',
+pset('IFCVO_Provenance', everything, {'DataStatus': 'DEMO', 'PlanPosition': f"Start and direction of the lift mapped in OpenStreetMap (ODbL), {PLACE['way']}; the building is invented",
                                       'Dimensions': 'Typical of a gondola with one rope', 'OperatorDrawingUsed': False, 'Notice': 'Not a survey and not the real station: do not take dimensions off this model'})
-pset('IFCVO_Lift', [WHEEL, STATION], {'DataStatus': 'DEMO', 'OsmWay': 'w52110420', 'OsmRef': 'T2', 'OsmName': 'TC10 Tarter', 'End': 'first', 'CabinPlaces': 10, 'RopeHeightOverSnow_m': ROPE, 'RopeGauge_m': 2 * R,
+pset('IFCVO_Lift', [WHEEL, STATION], {'DataStatus': 'DEMO', 'OsmWay': PLACE['way'], **({'OsmRef': PLACE['ref']} if PLACE['ref'] else {}), 'OsmName': PLACE['name'], 'End': 'first', 'CabinPlaces': PLACE['cabin'], 'RopeHeightOverSnow_m': ROPE, 'RopeGauge_m': 2 * R,
                                       'RopeSpeed_mps': 6.0, 'Note': 'Name, number and cabin size mapped in OpenStreetMap; heights and speed typical'})
 for key, objs, props in (('motor', [MOTOR], {'RatedPower_kW': 520.0, 'Condition': 'Good (demo)', 'NextInspection': '2027-05-10 (demo)'}),
                          ('gear', [GEAR], {'Condition': 'Good (demo)', 'OilChange': '2027-05-10 (demo)'}),
                          ('wheel', [WHEEL], {'Diameter_m': 2 * R, 'LinerWear_pct': 18.0, 'NextInspection': '2027-05-10 (demo)'}),
-                         ('gate', GATES, {'Condition': 'Good (demo)', 'PassesPerHour': 900}), ('lamp', LAMPS, {'StateFrom': 'The state of lift T2 in the connected source'})):
+                         ('gate', GATES, {'Condition': 'Good (demo)', 'PassesPerHour': 900}), ('lamp', LAMPS, {'StateFrom': f"The state of {PLACE['lift']} in the connected source"})):
     pset('IFCVO_AssetDemo', objs, {'DataStatus': DEMO, **props}, key)
 pset('Pset_WallCommon', [e for e in by_class['IfcWall'] if 'Control' not in e.Name], {'IsExternal': E('IfcBoolean', True), 'LoadBearing': E('IfcBoolean', False), 'Reference': E('IfcIdentifier', 'DEMO')})
 pset('Pset_ColumnCommon', by_class['IfcColumn'], {'LoadBearing': E('IfcBoolean', True), 'Reference': E('IfcIdentifier', 'DEMO')})
 pset('Pset_BeamCommon', by_class['IfcBeam'], {'LoadBearing': E('IfcBoolean', True), 'Reference': E('IfcIdentifier', 'DEMO')})
 pset('Pset_RoofCommon', by_class['IfcRoof'], {'IsExternal': E('IfcBoolean', True), 'Reference': E('IfcIdentifier', 'DEMO')})
+
+if KEY == 'reinswald':
+    I, L = (lambda c, v: E(c, v)), (lambda v: E('IfcLabel', v))
+    REF = lambda v: {'Reference': I('IfcIdentifier', v), 'Status': L('NEW')}
+    for name, props in G.psets(E, 'valley', *GROUND['valley_point']): pset(name, MEASURED, props, 'valley')
+    pset('Pset_ElectricMotorTypeCommon', [MOTOR], {**REF('M-01'), 'MaximumPowerOutput': I('IfcPowerMeasure', 520000.0), 'ElectricMotorEfficiency': I('IfcPositiveRatioMeasure', 0.96), 'StartCurrentFactor': 1.5,
+                                                   'MotorEnclosureType': L('TOTALLYENCLOSEDFANCOOLED'), 'FrameSize': L('IEC 400'), 'IsGuarded': True, 'HasPartWinding': False})
+    pset('Pset_ElectricalDeviceCommon', [MOTOR], {'RatedVoltage': I('IfcElectricVoltageMeasure', 690.0), 'NominalFrequencyRange': I('IfcFrequencyMeasure', 50.0), 'PowerFactor': I('IfcNormalisedRatioMeasure', 0.88), 'NumberOfPoles': I('IfcCountMeasure', 4),
+                                                  'HasProtectiveEarth': True, 'IP_Code': L('IP55'), 'Power': I('IfcPowerMeasure', 520000.0)})
+    pset('Pset_TransportElementCommon', [WHEEL], {**REF('W-01'), 'FireExit': False})
+    pset('Pset_SensorTypeCommon', [WIND], REF('WIND-01'), 'wind')
+    pset('Pset_SensorTypeWindSensor', [WIND], {'WindSensorType': L('CUP'), 'SetPointSpeed': I('IfcLinearVelocityMeasure', 16.7), 'DataCollectionType': L('NOTKNOWN')})
+    pset('Pset_DoorCommon', GATES, {**REF('GATE'), 'IsExternal': False, 'FireExit': False, 'HasDrive': True, 'SelfClosing': True, 'HandicapAccessible': False})
+    pset('Pset_DoorTypeTurnstile', GATES, {'IsBidirectional': False, 'TurnstileType': L('THREEPOLEROTARYBRAKE'), 'NarrowChannelWidth': I('IfcPositiveLengthMeasure', 0.7)})
+    pset('Pset_AudioVisualApplianceTypeCommon', by_class['IfcAudioVisualAppliance'], REF('SCREEN'))
 
 # A type for every kind of part: what repeats is one product, and a schedule can count it.
 kinds = {}
@@ -513,10 +623,11 @@ for e in everything:
     if e.is_a() != 'IfcRoof': kinds.setdefault((e.is_a(), e.PredefinedType, re.sub(r'[\s,]*(\b[\d.]+\b[\s,]*)+', ' ', e.Name).strip()), []).append(e)
 for (cls, predefined, name), els in kinds.items():
     kind = E(cls + 'Type', gid(f'type/{cls}/{predefined}/{name}'), OH, name, PredefinedType=predefined or 'NOTDEFINED',
+             **({'ElementType': els[0].ObjectType} if KEY != 'tarter' and els[0].ObjectType else {}), **({'PartitioningType': 'NOTDEFINED'} if KEY != 'tarter' and cls == 'IfcWindow' else {}),
              **{'IfcDoor': {'OperationType': 'NOTDEFINED'}, 'IfcFurniture': {'AssemblyPlace': 'NOTDEFINED'}}.get(cls, {}))
     E('IfcRelDefinesByType', gid(f'rel/type/{cls}/{predefined}/{name}'), OH, None, None, els, kind)
 
-f.header.file_name.name = 'base-station-demo.ifc'
+f.header.file_name.name = PLACE['file']
 f.header.file_name.time_stamp = '2026-12-25T00:00:00'
 f.header.file_description.description = ('ViewDefinition [DesignTransferView]',)
 f.write(OUT)
