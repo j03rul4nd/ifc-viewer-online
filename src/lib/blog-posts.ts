@@ -102,7 +102,8 @@ export type ContentBlock =
    * `section` = the target h2's exact text (deep-links to it and quotes its
    * opening line); `why` = one sentence on why it's worth the detour.
    */
-  | { type: 'related'; to: string; section?: string; why?: string }
+  /** `target` is written by the build (blog-card.ts): the section's words, for a page that does not have the other article. */
+  | { type: 'related'; to: string; section?: string; why?: string; target?: { id: string; title: string; lead: string } }
   /** A tool on this site that does what the paragraph describes (see lib/blog-tools.ts). */
   | { type: 'tool'; id: 'viewer' | 'validator' | 'guid-fixer' | 'fix-guides' | 'embed' | 'sdk' | 'handbook' | 'bim-handbook' | 'sketch'; why?: string }
   /**

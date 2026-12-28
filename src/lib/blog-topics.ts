@@ -11,8 +11,7 @@
 // language: a hub with one article is a thin page that competes with the
 // article itself.
 
-import type { BlogPost } from './blog-posts'
-import { linkedSlugs } from './blog-related'
+import { linkedSlugs, type AnyPost } from './blog-related'
 
 export const MIN_TOPIC_POSTS = 3
 
@@ -287,17 +286,17 @@ const TOPIC_COPY: Record<string, Record<string, TopicCopy>> = {
   },
 }
 
-export interface Topic {
+export interface Topic<P extends AnyPost = AnyPost> {
   slug: string
   /** Short label (the category name), for chips and breadcrumbs. */
   label: string
   copy: TopicCopy
-  posts: BlogPost[]
+  posts: P[]
 }
 
-export function topicsFor(posts: BlogPost[], lang: string): Topic[] {
+export function topicsFor<P extends AnyPost>(posts: P[], lang: string): Topic<P>[] {
   const copy = TOPIC_COPY[lang] ?? {}
-  const bySlug = new Map<string, BlogPost[]>()
+  const bySlug = new Map<string, P[]>()
   for (const p of posts) {
     if ((p.lang ?? 'en') !== lang) continue
     bySlug.set(p.categorySlug, [...(bySlug.get(p.categorySlug) ?? []), p])
@@ -308,7 +307,7 @@ export function topicsFor(posts: BlogPost[], lang: string): Topic[] {
     .sort((a, b) => b.posts.length - a.posts.length)
 }
 
-export function topicBySlug(posts: BlogPost[], lang: string, slug: string): Topic | undefined {
+export function topicBySlug<P extends AnyPost>(posts: P[], lang: string, slug: string): Topic<P> | undefined {
   return topicsFor(posts, lang).find((t) => t.slug === slug)
 }
 
@@ -318,7 +317,7 @@ export function topicBySlug(posts: BlogPost[], lang: string, slug: string): Topi
  * should start; that's a better signal than recency, and honest without
  * page-view data.
  */
-export function inboundLinks(posts: BlogPost[]): Map<string, number> {
+export function inboundLinks(posts: AnyPost[]): Map<string, number> {
   const counts = new Map<string, number>()
   for (const p of posts) {
     for (const slug of linkedSlugs(p)) counts.set(slug, (counts.get(slug) ?? 0) + 1)
@@ -327,7 +326,7 @@ export function inboundLinks(posts: BlogPost[]): Map<string, number> {
 }
 
 /** Most-linked posts first; ties go to the newer one. */
-export function foundationalPosts(posts: BlogPost[], limit: number, pool: BlogPost[] = posts): BlogPost[] {
+export function foundationalPosts<P extends AnyPost>(posts: P[], limit: number, pool: AnyPost[] = posts): P[] {
   const inbound = inboundLinks(pool)
   return [...posts]
     .sort((a, b) => (inbound.get(b.slug) ?? 0) - (inbound.get(a.slug) ?? 0) || b.date.localeCompare(a.date))
@@ -344,7 +343,7 @@ const UPDATE_GAP_DAYS = 14
 
 export type Freshness = 'new' | 'updated' | null
 
-export function freshness(post: BlogPost, today: Date): Freshness {
+export function freshness(post: AnyPost, today: Date): Freshness {
   const published = Date.parse(post.date)
   const modified = post.dateModified ? Date.parse(post.dateModified) : NaN
   if (today.getTime() - published <= NEW_DAYS * DAY) return 'new'
@@ -353,11 +352,11 @@ export function freshness(post: BlogPost, today: Date): Freshness {
 }
 
 /** The date that matters to a returning reader: last update, else publication. */
-export function lastTouched(post: BlogPost): string {
+export function lastTouched(post: AnyPost): string {
   return post.dateModified && post.dateModified > post.date ? post.dateModified : post.date
 }
 
 /** Newest activity first — new posts and meaningful updates together. */
-export function whatsNew(posts: BlogPost[], limit: number): BlogPost[] {
+export function whatsNew<P extends AnyPost>(posts: P[], limit: number): P[] {
   return [...posts].sort((a, b) => lastTouched(b).localeCompare(lastTouched(a))).slice(0, limit)
 }

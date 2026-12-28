@@ -1,4 +1,4 @@
-import type { BlogPost } from './blog-posts'
+import type { PostSummary } from './blog-card'
 
 export type BlogSort = 'newest' | 'shortest' | 'title'
 
@@ -754,7 +754,7 @@ const STOP_WORDS = new Set([
   'como', 'cual', 'el', 'en', 'la', 'mi', 'para', 'por', 'puedo', 'que', 'un', 'una', 'y',
 ])
 
-function searchablePost(post: BlogPost): string {
+function searchablePost(post: PostSummary): string {
   return normaliseBlogSearch([
     post.slug,
     post.translationKey ?? '',
@@ -766,7 +766,7 @@ function searchablePost(post: BlogPost): string {
   ].join(' '))
 }
 
-export function blogPostMatchesQuery(post: BlogPost, query: string): boolean {
+export function blogPostMatchesQuery(post: PostSummary, query: string): boolean {
   const normalized = normaliseBlogSearch(query)
   if (!normalized) return true
   // Letters of any script, with their combining marks: Thai vowels and tone
@@ -782,13 +782,13 @@ export function blogPostMatchesQuery(post: BlogPost, query: string): boolean {
   return tokens.every((token) => haystack.includes(token))
 }
 
-export function blogPostMatchesJourney(post: BlogPost, journey?: BlogJourney): boolean {
+export function blogPostMatchesJourney(post: PostSummary, journey?: BlogJourney): boolean {
   if (!journey) return true
   const haystack = searchablePost(post)
   return journey.terms.some((term) => haystack.includes(normaliseBlogSearch(term)))
 }
 
-export function sortBlogPosts(posts: BlogPost[], sort: BlogSort): BlogPost[] {
+export function sortBlogPosts<P extends PostSummary>(posts: P[], sort: BlogSort): P[] {
   return [...posts].sort((a, b) => {
     if (sort === 'shortest') return a.readTimeMin - b.readTimeMin || b.date.localeCompare(a.date)
     if (sort === 'title') return a.title.localeCompare(b.title)
@@ -796,10 +796,10 @@ export function sortBlogPosts(posts: BlogPost[], sort: BlogSort): BlogPost[] {
   })
 }
 
-export function filterBlogPosts(
-  posts: BlogPost[],
+export function filterBlogPosts<P extends PostSummary>(
+  posts: P[],
   options: { query?: string; category?: string; journey?: BlogJourney; sort?: BlogSort },
-): BlogPost[] {
+): P[] {
   const { query = '', category = 'all', journey, sort = 'newest' } = options
   const found = sortBlogPosts(posts.filter((post) => (
     (category === 'all' || post.categorySlug === category)
@@ -808,7 +808,7 @@ export function filterBlogPosts(
   )), sort)
   if (!normaliseBlogSearch(query)) return found
   // An article about the searched term comes before one that only mentions it.
-  const inTitle = (post: BlogPost) => blogPostMatchesQuery({ ...post, excerpt: '', keywords: [], category: '', categorySlug: '' }, query)
+  const inTitle = (post: P) => blogPostMatchesQuery({ ...post, excerpt: '', keywords: [], category: '', categorySlug: '' }, query)
   const titled = new Set(found.filter(inTitle))
   return [...titled, ...found.filter((post) => !titled.has(post))]
 }

@@ -26,6 +26,7 @@ import { installScrollOnNavigate } from './lib/nav/scrollOnNavigate'
 import { installKeyboardInset } from './lib/keyboard-inset'
 import { lighten } from './lib/utils'
 import { needsApp } from './lib/reader-handoff'
+import { loadCards, readArticleOfPage } from './lib/blog-library'
 import './index.css'
 
 const params = parseAppUrlParams()
@@ -140,7 +141,9 @@ if (leaveRetiredPost()) {
   captureAttribution({ ref: params.ref ?? parseInvitePath() })
   captureEntryReferrer()
 
-  ReactDOM.createRoot(document.getElementById('root')!).render(
+  // The served page stays on screen meanwhile; the list only if its cards come.
+  readArticleOfPage()
+  void loadCards(routeOfBlogPath(relPath()).lang).catch(() => {}).then(() => ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <MotionConfig reducedMotion="user">
         <ErrorBoundary>
@@ -149,5 +152,5 @@ if (leaveRetiredPost()) {
       </MotionConfig>
       <SessionWhenQuiet />
     </React.StrictMode>,
-  )
+  ))
 }
