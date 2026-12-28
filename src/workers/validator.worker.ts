@@ -131,6 +131,7 @@ import {
   IFCCIVILELEMENT,
   IFCGEOGRAPHICELEMENT,
   IFCELEMENTASSEMBLY,
+  IFCCABLESEGMENTTYPE, IFCCABLECARRIERSEGMENTTYPE,
   IFCRELNESTS, IFCRELCOVERSBLDGELEMENTS, IFCRELCOVERSSPACES,
   IFCRELREFERENCEDINSPATIALSTRUCTURE,
 } from 'web-ifc'
@@ -321,8 +322,8 @@ interface SpatialIndex {
   containerElements: Map<number, number[]>
   /** child expressId → host expressId (from IfcRelNests: ports, nested fittings) */
   nestParent: Map<number, number>
-  /** covering expressId → the element or space it covers (IfcRelCoversBldgElements, IfcRelCoversSpaces) */
-  coverHost: Map<number, number>
+  /** covering expressId → the elements and spaces it covers (IfcRelCoversBldgElements, IfcRelCoversSpaces) */
+  coverHosts: Map<number, number[]>
   /** host expressId → its nested IfcReferent (stations along an alignment) */
   nestedReferents: Map<number, number[]>
   /** Ground → the cuts taken from it (IfcRelVoidsElement). An IfcEarthworksCut may be contained in nothing,
@@ -352,7 +353,7 @@ function buildSpatialIndex(api: IfcAPI, modelId: number): SpatialIndex {
     contained:        new Map(),
     containerElements: new Map(),
     nestParent:       new Map(),
-    coverHost:        new Map(),
+    coverHosts:       new Map(),
     nestedReferents:  new Map(),
     earthCuts:        new Map(),
     referenced:       new Map(),
@@ -437,7 +438,7 @@ function buildSpatialIndex(api: IfcAPI, modelId: number): SpatialIndex {
         if (hostId === null) continue
         for (const r of rel.RelatedCoverings ?? []) {
           const covering = getRefId(r)
-          if (covering !== null && !idx.coverHost.has(covering)) idx.coverHost.set(covering, hostId)
+          if (covering !== null) idx.coverHosts.set(covering, [...(idx.coverHosts.get(covering) ?? []), hostId])
         }
       } catch { skipCorrupt() /* corrupt covering relation — skip */ }
     }
@@ -1087,15 +1088,20 @@ function inheritedPsetNames(own: Map<number, Set<string>>, id: number, idx: Spat
  * of what it covers: IfcCovering needs no containment of its own then.
  * undefined when the chain never reaches a spatial element.
  */
-function effectiveContainer(id: number, idx: SpatialIndex): number | undefined {
-  const seen = new Set<number>()
+function effectiveContainer(id: number, idx: SpatialIndex, seen = new Set<number>()): number | undefined {
   let cur: number | undefined = id
   while (cur !== undefined && !seen.has(cur)) {
     seen.add(cur)
     const c = idx.contained.get(cur)
     if (c !== undefined) return c
     if (cur !== id && SPATIAL_TYPES.has(idx.entityTypes.get(cur) ?? 0)) return cur
-    cur = idx.aggParent.get(cur) ?? idx.nestParent.get(cur) ?? idx.coverHost.get(cur)
+    for (const host of idx.coverHosts.get(cur) ?? []) {
+      // A space places its coverings only when it is itself in the building.
+      if (idx.entityTypes.get(host) === IFCSPACE) { if (idx.aggParent.has(host)) return host; continue }
+      const place = effectiveContainer(host, idx, seen)
+      if (place !== undefined) return place
+    }
+    cur = idx.aggParent.get(cur) ?? idx.nestParent.get(cur)
   }
   return undefined
 }
@@ -1272,7 +1278,7 @@ async function ruleWrongContainer(
   // What is worth saying depends on what else the model has:
   //  - an infrastructure facility (IfcRoad, IfcBridge…): elements loose on the
   //    site probably belong to it → info. Not for what is at home on the site
-  //    anyway (SITE_LEVEL_TYPES: networks, terrain, trees; issue #1087);
+  //    anyway (SITE_LEVEL_TYPES: networks, terrain, trees; issue 1087);
   //  - a building, in IFC2x3/IFC4: building-only classes (walls, doors…) loose
   //    on the site → warning. Pipes, railings, foundations, landscape stay quiet;
   //  - neither (civil, drainage-only, landscape models): nothing to say.
@@ -1431,6 +1437,7 @@ async function ruleSpatialHierarchy(
     typeId: number,
     allowedParentTypes: number[],
     message: string,
+    severityUnder: (parentType: number) => 'error' | 'warning' = () => 'error',
   ): void => {
     const ids = api.GetLineIDsWithType(modelId, typeId)
     for (let i = 0; i < ids.size(); i++) {
@@ -1444,7 +1451,7 @@ async function ruleSpatialHierarchy(
           issues.push({
             id: newIssueId(),
             ruleId: 'RULE_SPATIAL_HIERARCHY',
-            severity: 'error',
+            severity: severityUnder(parentType),
             expressId: id,
             globalId: getStr(ent.GlobalId),
             ifcClass: TYPE_NAME[typeId] ?? ifcClassNameFromCode(typeId) ?? '',
@@ -1461,9 +1468,11 @@ async function ruleSpatialHierarchy(
   check(IFCSITE,          [IFCPROJECT, IFCSITE], 'IfcSite must be under IfcProject (or a parent IfcSite).')
   // IfcSite is optional: with no site in the model, a building directly under
   // the project is the normal root (all buildingSMART IFC 4.3 sample models do
-  // this). Only a model that has a site and skips it is inconsistent.
+  // this). A model that has a site and skips it is odd, but no rule of the
+  // standard forbids it: a warning.
   const hasSite = api.GetLineIDsWithType(modelId, IFCSITE).size() > 0
-  check(IFCBUILDING,      [IFCSITE, IFCBUILDING, ...infra, ...(hasSite ? [] : [IFCPROJECT])], 'IfcBuilding must be under IfcSite, not directly under IfcProject.')
+  check(IFCBUILDING,      [IFCSITE, IFCBUILDING, ...infra, ...(hasSite ? [] : [IFCPROJECT])], 'IfcBuilding must be under IfcSite, not directly under IfcProject.',
+    (parent) => (parent === IFCPROJECT ? 'warning' : 'error'))
   check(IFCBUILDINGSTOREY,[IFCBUILDING, IFCBUILDINGSTOREY, ...infra], 'IfcBuildingStorey must be under IfcBuilding.')
   check(IFCSPACE,         [IFCBUILDINGSTOREY, IFCSPACE, IFCSITE, IFCBUILDING, ...infra], 'IfcSpace must be under a Site, Building, Storey or another IfcSpace.')
 
@@ -3025,14 +3034,8 @@ async function ruleUnitConsistency(
           // Imperial units are valid IFC: IfcConversionBasedUnit carries the
           // factor to metres and compliant tools apply it (US civil exports use
           // feet). The real defect is a missing or unusable factor.
-          let factor: number | null = null
-          try {
-            const cf = getLine<{ ValueComponent?: { value?: unknown } | null; UnitComponent?: IfcRefValue | null }>(
-              api, modelId, getRefId((unit as unknown as { ConversionFactor?: MaybeRef }).ConversionFactor ?? null) ?? -1,
-            )
-            const v = Number(cf.ValueComponent?.value)
-            if (Number.isFinite(v) && v > 0 && getRefId(cf.UnitComponent ?? null) !== null) factor = v
-          } catch { factor = null }
+          const si = unitFactor(api, modelId, unit)
+          const factor = si !== null && si > 0 ? Number(si.toPrecision(10)) : null
           const isImperial = ['FOOT', 'FEET', 'INCH', 'YARD', 'MILE'].some((imp) => unitName.toUpperCase().includes(imp))
           if (factor === null) {
             issues.push({
@@ -3065,18 +3068,20 @@ async function ruleSpaceAreaMissing(
 ): Promise<ValidationIssue[]> {
   const issues: ValidationIssue[] = []
 
+  const isNetFloorArea = (qRef: IfcRefValue | null, depth = 0): boolean => {
+    const qId = getRefId(qRef)
+    if (!qId || depth > 5) return false
+    try {
+      const qty = getLine<{ type: number; Name?: MaybeString; HasQuantities?: (IfcRefValue | null)[] | null }>(api, modelId, qId)
+      // IfcPhysicalComplexQuantity: quantities grouped under one name.
+      if (qty.HasQuantities) return qty.HasQuantities.some((q) => isNetFloorArea(q, depth + 1))
+      return qty.type === IFCQUANTITYAREA && getStr(qty.Name) === 'NetFloorArea'
+    } catch { return false }
+  }
   const hasNetFloorArea = (definition: number): boolean => {
     try {
-      const def = getLine<{ type: number; Quantities?: (IfcRefValue | null)[] }>(api, modelId, definition)
-      if (def.type !== IFCELEMENTQUANTITY || !Array.isArray(def.Quantities)) return false
-      return def.Quantities.some((qRef) => {
-        const qId = getRefId(qRef)
-        if (!qId) return false
-        try {
-          const qty = getLine<{ type: number; Name?: MaybeString }>(api, modelId, qId)
-          return qty.type === IFCQUANTITYAREA && getStr(qty.Name) === 'NetFloorArea'
-        } catch { return false }
-      })
+      const def = getLine<{ type: number; Quantities?: (IfcRefValue | null)[] | null }>(api, modelId, definition)
+      return def.type === IFCELEMENTQUANTITY && (def.Quantities ?? []).some((q) => isNetFloorArea(q))
     } catch { skipCorrupt(); return false }
   }
 
@@ -3126,14 +3131,24 @@ async function ruleConnectedMep(
   // broken — see ifc-ports.ts, where the fix lives so it can be tested.
   const connectedIds = collectPortedElements(api, modelId)
 
-  const MEP_SEGMENT_TYPES = [IFCPIPESEGMENT, IFCDUCTSEGMENT, IFCFLOWSEGMENT]
+  // IFC2x3 has one class, IfcFlowSegment, for pipes, ducts and cables: its type
+  // tells them apart, and this rule is about what carries a flow.
+  const isCable = (id: number): boolean => {
+    const typeObj = idx.typeOf.get(id)
+    const cls = typeObj === undefined ? 0 : api.GetLineType(modelId, typeObj) as number
+    return cls === IFCCABLESEGMENTTYPE || cls === IFCCABLECARRIERSEGMENTTYPE
+  }
+  const segments: { typeId: number; id: number }[] = []
+  for (const typeId of [IFCPIPESEGMENT, IFCDUCTSEGMENT, IFCFLOWSEGMENT]) {
+    const ids = api.GetLineIDsWithType(modelId, typeId)
+    for (let i = 0; i < ids.size(); i++) if (!isCable(ids.get(i))) segments.push({ typeId, id: ids.get(i) })
+  }
   // No ports in the whole model: the exporter does not write connectivity
   // (Civil 3D gravity networks, most architectural exports). Say it once;
   // per-segment issues only make sense when some segments are connected and
   // these ones were missed.
   if (connectedIds.size === 0) {
-    let n = 0
-    for (const typeId of MEP_SEGMENT_TYPES) n += api.GetLineIDsWithType(modelId, typeId).size()
+    const n = segments.length
     if (n === 0) return issues
     return [{
       id: newIssueId(), ruleId: 'RULE_CONNECTED_MEP', severity: 'info',
@@ -3142,28 +3157,24 @@ async function ruleConnectedMep(
       path: [], autoFixable: false,
     }]
   }
-  for (const typeId of MEP_SEGMENT_TYPES) {
-    const ids = api.GetLineIDsWithType(modelId, typeId)
-    for (let i = 0; i < ids.size(); i++) {
-      const id = ids.get(i)
-      if (connectedIds.has(id)) continue
-      try {
-        const ent = getLine<IfcBaseEntity>(api, modelId, id)
-        const className = TYPE_NAME[typeId] ?? ifcClassNameFromCode(typeId) ?? 'IfcFlowSegment'
-        issues.push({
-          id: newIssueId(),
-          ruleId: 'RULE_CONNECTED_MEP',
-          severity: 'warning',
-          expressId: id,
-          globalId: getStr(ent.GlobalId) || null,
-          ifcClass: className,
-          elementName: getStr(ent.Name) || `#${id}`,
-          message: `${className} has no IfcDistributionPort connection — isolated MEP segments are excluded from system flow and energy calculations.`,
-          path: getSpatialPath(id, idx),
-          autoFixable: false,
-        })
-      } catch { continue }
-    }
+  for (const { typeId, id } of segments) {
+    if (connectedIds.has(id)) continue
+    try {
+      const ent = getLine<IfcBaseEntity>(api, modelId, id)
+      const className = TYPE_NAME[typeId] ?? ifcClassNameFromCode(typeId) ?? 'IfcFlowSegment'
+      issues.push({
+        id: newIssueId(),
+        ruleId: 'RULE_CONNECTED_MEP',
+        severity: 'warning',
+        expressId: id,
+        globalId: getStr(ent.GlobalId) || null,
+        ifcClass: className,
+        elementName: getStr(ent.Name) || `#${id}`,
+        message: `${className} has no IfcDistributionPort connection — isolated MEP segments are excluded from system flow and energy calculations.`,
+        path: getSpatialPath(id, idx),
+        autoFixable: false,
+      })
+    } catch { continue }
   }
   return issues
 }
@@ -3602,7 +3613,7 @@ function getNum(val: MaybeNum): number | null {
 }
 
 import type { TakeoffResult, TakeoffGroup, TakeoffQuantity } from '../types'
-import { quantityInSi, readDeclaredUnits } from './ifc-units'
+import { quantityInSi, readDeclaredUnits, unitFactor } from './ifc-units'
 
 async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
   const { id, buffer } = msg

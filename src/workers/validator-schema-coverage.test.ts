@@ -319,12 +319,16 @@ describe('each way the standard has of saying it is read', () => {
 
   it('a covering linked to what it covers needs no container; a loose one, or one on a loose wall, does', async () => {
     const lines = [...HOUSE, SPACE, agg(14, 8, 13), el(10, 'IFCWALL'), el(11, 'IFCWALL'), contain(20, 8, 10),
+      // 15: a space that is part of nothing. 25 covers it alone; 26 covers it and the placed space.
+      SPACE.replace(/13/g, '15'), el(25, 'IFCCOVERING'), el(26, 'IFCCOVERING'),
+      `#35=IFCRELCOVERSSPACES(${guid(35)},$,$,$,#15,(#25,#26));`, `#36=IFCRELCOVERSBLDGELEMENTS(${guid(36)},$,$,$,#11,(#26));`,
+      `#37=IFCRELCOVERSSPACES(${guid(37)},$,$,$,#13,(#26));`,
       ...[21, 22, 23, 24].map((id) => el(id, 'IFCCOVERING')),
       `#31=IFCRELCOVERSBLDGELEMENTS(${guid(31)},$,$,$,#10,(#21));`,
       `#32=IFCRELCOVERSSPACES(${guid(32)},$,$,$,#13,(#22));`,
       `#33=IFCRELCOVERSBLDGELEMENTS(${guid(33)},$,$,$,#11,(#23));`]
     for (const schema of ['IFC2X3', 'IFC4', 'IFC4X3_ADD2']) {
-      expect(ids(await validate(schema, lines), 'RULE_ORPHAN_ELEMENT'), schema).toEqual([11, 23, 24])
+      expect(ids(await validate(schema, lines), 'RULE_ORPHAN_ELEMENT'), schema).toEqual([11, 23, 24, 25])
     }
   })
 
@@ -370,6 +374,40 @@ describe('each way the standard has of saying it is read', () => {
     expect(await asked()).toEqual([13])
   })
 
+  it('the area of a space inside a group of quantities', async () => {
+    const room = (name: string) => [...HOUSE, SPACE, agg(14, 8, 13), `#40=IFCQUANTITYAREA('${name}',$,$,12.,$);`, "#39=IFCPHYSICALCOMPLEXQUANTITY('Areas',$,(#40),'floor',$,$);",
+      `#41=IFCELEMENTQUANTITY(${guid(41)},$,'Qto',$,$,(#39));`, `#42=IFCRELDEFINESBYPROPERTIES(${guid(42)},$,$,$,(#13),#41);`]
+    expect(ids(await validate('IFC4', room('NetFloorArea')), 'RULE_SPACE_AREA_MISSING')).toEqual([])
+    expect(ids(await validate('IFC4', room('GrossFloorArea')), 'RULE_SPACE_AREA_MISSING')).toEqual([13])
+  })
+
+  it('an IFC2x3 value replaced by IfcRelOverridesProperties is not read twice', async () => {
+    const issues = await validate('IFC2X3', [...HOUSE, el(10, 'IFCWALL'), contain(20, 8, 10),
+      "#30=IFCPROPERTYSINGLEVALUE('FireRating',$,$,$);", `#31=IFCPROPERTYSET(${guid(31)},$,'P',$,(#30));`, "#32=IFCPROPERTYSINGLEVALUE('FireRating',$,IFCLABEL('EI60'),$);",
+      `#36=IFCRELOVERRIDESPROPERTIES(${guid(36)},$,$,$,(#10),#31,(#32));`])
+    expect(of(issues, 'RULE_EMPTY_PROPERTY_VALUE')).toEqual([])
+  })
+
+  it('IFC2x3 cables are not pipes without a port', async () => {
+    const lines = [...HOUSE, ...[10, 11, 12].map((id) => el(id, 'IFCFLOWSEGMENT')), contain(20, 8, 10, 11, 12),
+      `#30=IFCDISTRIBUTIONPORT(${guid(30)},$,'p',$,$,$,$,$);`, `#31=IFCRELCONNECTSPORTTOELEMENT(${guid(31)},$,$,$,#30,#10);`,
+      `#40=IFCCABLESEGMENTTYPE(${guid(40)},$,'C',$,$,$,$,$,$,.CABLESEGMENT.);`, `#41=IFCRELDEFINESBYTYPE(${guid(41)},$,$,$,(#11),#40);`]
+    expect(ids(await validate('IFC2X3', lines), 'RULE_CONNECTED_MEP')).toEqual([12])
+  })
+
+  it('a foot given in millimetres is still 0.3048 m', async () => {
+    const issues = await validate('IFC4', [`#1=IFCPROJECT(${guid(1)},$,'P',$,$,$,$,$,#71);`, ...HOUSE.slice(1), '#70=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);',
+      '#71=IFCUNITASSIGNMENT((#74));', '#72=IFCMEASUREWITHUNIT(IFCLENGTHMEASURE(304.8),#70);', '#73=IFCDIMENSIONALEXPONENTS(1,0,0,0,0,0,0);', "#74=IFCCONVERSIONBASEDUNIT(#73,.LENGTHUNIT.,'FOOT',#72);"])
+    expect(of(issues, 'RULE_UNIT_CONSISTENCY').map((i) => [i.severity, /1 unit = (\S+) m/.exec(i.message)?.[1]])).toEqual([['info', '0.3048']])
+  })
+
+  it('a building beside the site is odd, not an error; under a space it is one', async () => {
+    const under = async (parent: number) => of(await validate('IFC4', [...SITE, `#13=IFCSPACE(${guid(13)},$,'x',$,$,$,$,$,.ELEMENT.,$,$);`, agg(14, 2, 13), spatial(6, 'IFCBUILDING'), agg(7, parent, 6)]), 'RULE_SPATIAL_HIERARCHY').map((i) => i.severity)
+    expect(await under(1)).toEqual(['warning'])
+    expect(await under(13)).toEqual(['error'])
+    expect(await under(2)).toEqual([])
+  })
+
   it('quantities of a wall given on its type', async () => {
     const wall = [...HOUSE, el(10, 'IFCWALL'), el(11, 'IFCWALL'), contain(20, 8, 10, 11), ...AREA,
       `#43=IFCWALLTYPE(${guid(43)},$,'T',$,$,(#41),$,$,$,.STANDARD.);`, `#44=IFCRELDEFINESBYTYPE(${guid(44)},$,$,$,(#10),#43);`]
@@ -407,5 +445,17 @@ describe('auto-fix does not move what is in the right place', () => {
     ].join('\n')
     const { report } = autoFixIfc(src, { fixMissingType: false, fixDuplicateName: false })
     expect(report.containment).toEqual({ contained: 0, moved: 1, leftAmbiguous: 0 })
+  })
+
+  it('leaves a covering with the wall or the space it covers', async () => {
+    const { autoFixIfc } = await import('../lib/autofix/fixes')
+    const src = [
+      'ISO-10303-21;', 'HEADER;', "FILE_DESCRIPTION((''),'2;1');", "FILE_NAME('t.ifc','2026-01-01T00:00:00',(''),(''),'','','');", "FILE_SCHEMA(('IFC4'));", 'ENDSEC;', 'DATA;', ...STOREY,
+      el(900, 'IFCWALL'), contain(901, 8, 900), ...[902, 903, 904].map((id) => el(id, 'IFCCOVERING')),
+      `#905=IFCRELCOVERSBLDGELEMENTS(${guid(905)},$,$,$,#900,(#902));`,
+      `#906=IFCSPACE(${guid(906)},$,'loose',$,$,$,$,$,.ELEMENT.,$,$);`, `#907=IFCRELCOVERSSPACES(${guid(907)},$,$,$,#906,(#903));`, 'ENDSEC;', 'END-ISO-10303-21;',
+    ].join('\n')
+    const { report } = autoFixIfc(src, { fixMissingType: false, fixDuplicateName: false })
+    expect(report.containment).toEqual({ contained: 2, moved: 0, leftAmbiguous: 0 }) // 903 and 904
   })
 })

@@ -8,7 +8,7 @@
 // A reader that takes `value` for one id loses all of those sets and reports data
 // that is in the file as missing. So nobody reads the attribute by hand: this
 // file does.
-import { IFCRELDEFINESBYPROPERTIES, IFCRELOVERRIDESPROPERTIES, type IfcAPI } from 'web-ifc'
+import { IFCRELDEFINESBYPROPERTIES, type IfcAPI } from 'web-ifc'
 
 /** Express ids in RelatingPropertyDefinition, typed or raw: none, one or several. */
 export function definitionIdsOf(attribute: unknown): number[] {
@@ -32,17 +32,16 @@ export interface PropertyAssignment {
 
 /** Every (definition, objects) pair of the model. `onUnreadable` hears of each relation that cannot be read. */
 export function* propertyAssignments(api: IfcAPI, modelId: number, onUnreadable?: () => void): Generator<PropertyAssignment> {
-  // IfcRelOverridesProperties: the IFC2x3 subtype, which web-ifc lists apart.
-  for (const relType of [IFCRELDEFINESBYPROPERTIES, IFCRELOVERRIDESPROPERTIES]) {
-    const ids = api.GetLineIDsWithType(modelId, relType)
-    for (let i = 0; i < ids.size(); i++) {
-      let definitions: number[], objects: number[]
-      try {
-        const rel = api.GetLine(modelId, ids.get(i), false) as { RelatingPropertyDefinition?: unknown; RelatedObjects?: ({ value?: unknown } | null)[] | null }
-        definitions = definitionsOf(api, modelId, ids.get(i), rel)
-        objects = (rel.RelatedObjects ?? []).map((r) => r?.value).filter((id): id is number => typeof id === 'number')
-      } catch { onUnreadable?.(); continue }
-      for (const definition of definitions) yield { definition, objects }
-    }
+  // Not IfcRelOverridesProperties (IFC2x3): it names a set the object already has
+  // and replaces values in it, so reading it here would count quantities twice.
+  const ids = api.GetLineIDsWithType(modelId, IFCRELDEFINESBYPROPERTIES)
+  for (let i = 0; i < ids.size(); i++) {
+    let definitions: number[], objects: number[]
+    try {
+      const rel = api.GetLine(modelId, ids.get(i), false) as { RelatingPropertyDefinition?: unknown; RelatedObjects?: ({ value?: unknown } | null)[] | null }
+      definitions = definitionsOf(api, modelId, ids.get(i), rel)
+      objects = (rel.RelatedObjects ?? []).map((r) => r?.value).filter((id): id is number => typeof id === 'number')
+    } catch { onUnreadable?.(); continue }
+    for (const definition of definitions) yield { definition, objects }
   }
 }

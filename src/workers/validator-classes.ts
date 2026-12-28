@@ -1,6 +1,6 @@
 // ─── IFC class groups the validator rules share ───────────────────────────────
 // Derived from the schema (web-ifc's InheritanceDef), never typed out by hand.
-// Issues #697 and #1087 were the same mistake twice: a rule kept its own list of
+// Issues 697 and 1087 were the same mistake twice: a rule kept its own list of
 // classes, the list was short, and valid models got a warning. A rule that must
 // treat a family of classes alike takes the family from here.
 

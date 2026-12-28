@@ -563,15 +563,17 @@ class Writer {
   private writeRels(replaced: Map<number, Map<number, number>>): void {
     if (replaced.size === 0) return
     for (const rel of this.ix.rels) {
+      // A set that another edit of this export deletes gets no new relation: it would point at nothing.
+      const own = rel.sets.filter((s) => !this.deleted.has(s))
       const groups = new Map<string, { sets: number[]; elements: number[] }>()
       for (const el of new Set(rel.elements)) {
-        const sets = rel.sets.map((s) => replaced.get(el)?.get(s) ?? s)
+        const sets = own.map((s) => replaced.get(el)?.get(s) ?? s)
         const key = sets.join()
         const group = groups.get(key)
         if (group) group.elements.push(el)
         else groups.set(key, { sets, elements: [el] })
       }
-      const before = rel.sets.join()
+      const before = own.join()
       if ([...groups.keys()].every((k) => k === before)) continue
 
       const args = rawArgs(this.api, this.modelId, rel.id)
