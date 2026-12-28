@@ -62,7 +62,7 @@ const EN: WindTurbineText = {
     takeaways: [
       'IFC 4.3 has no class for a wind turbine. You build it from general classes and say what each part is.',
       'Three turbines of today’s size have as much rated power as the 40 old ones.',
-      'From 3.3 kilometres the new one looks as tall as an old one from 1 kilometre.',
+      'From 3.4 kilometres the new one looks as tall as an old one from 1 kilometre.',
       'Most of what holds it up is under the grass: a footing 24 metres wide.',
     ],
     parts: [
@@ -137,7 +137,7 @@ const EN: WindTurbineText = {
         h: 'Do it with your own turbine',
         p: ['The same works with the model of a manufacturer or with your own:'],
         steps: [
-          { title: 'Export it as IFC', body: 'IFC 4.3 is best if you want facilities and earthworks. Older versions open too.' },
+          { title: 'Export it as IFC', body: 'IFC 4.3 is best if you also model earthworks and other civil works. Older versions open too.' },
           { title: 'Give it its place', body: 'With coordinates in the file it lands on its ridge, on the height of the ground.' },
           { title: 'Look at it from where people live', body: 'Go to the nearest village on the map and turn around.' },
         ],
