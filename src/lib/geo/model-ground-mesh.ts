@@ -31,6 +31,8 @@ const LINING: Tone = [0.5, 0.49, 0.47]
 const KERB: Tone = [0.56, 0.545, 0.515]
 const EARTH: Tone = [0.12, 0.1, 0.085]
 const HILL: Tone = [0.3, 0.27, 0.15]
+/** The side of the map's ground where it ends at the ground of a file: earth, and no kerb on a hillside. */
+const SOIL: Tone = [0.36, 0.27, 0.18]
 /**
  * The hillside is drawn again round an opening: close by in small triangles just under itself, and
  * out to the other side of a valley in large ones, deeper, or they would come out through it.
@@ -154,7 +156,7 @@ export function buildModelGround(
         for (const p of over) lid.push(p.x - o[0], lidAt(p.x, p.y, step * 1.1) - o[1], p.y - o[2])
         for (const p of [over[0], over[2], over[1]]) under.push(p.x - o[0], groundAt(p.x, p.y) - UNDER_LID_M - o[1], p.y - o[2])
       }
-      for (const ring of [r.outer, ...r.holes]) edges(g, ring, (p) => insideRing(p, r.outer) && !r.holes.some((h) => insideRing(p, h)), topAt, edge, r.by === 'ramp')
+      for (const ring of [r.outer, ...r.holes]) edges(g, ring, (p) => insideRing(p, r.outer) && !r.holes.some((h) => insideRing(p, h)), g.earth ? groundAt : topAt, edge, r.by === 'ramp')
     }
     if (opens) surround(g, groundAt, earth)
     if (opens || g.earth) beyond(g, groundAt, hill)
@@ -186,7 +188,7 @@ export function buildModelGround(
 function edges(
   g: ModelGround, ring: ReadonlyArray<Pt>, inside: (p: Pt) => boolean, topAt: (x: number, z: number) => number, out: Soup, road = false,
 ): void {
-  const pts = walked(ring, 1)
+  const pts = walked(ring, 1), lining = g.earth ? SOIL : LINING, kerb = g.earth ? SOIL : KERB
   const dir = pts.map((a, i) => { const b = pts[(i + 1) % pts.length], l = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { x: (b.x - a.x) / l, y: (b.y - a.y) / l, l } })
   // Outwards, a hand's breadth, whichever way the ring runs.
   const probe = dir.findIndex((d) => d.l > 0.1)
@@ -199,7 +201,13 @@ function edges(
     return topAt(q.x + (e.y + f.y) * s, q.y - (e.x + f.x) * s)
   }
   // The paving beside it is what the edge has to meet, not what is over the hole.
-  const tops = pts.map((_, j) => beyond(j, 0.06))
+  const tops = pts.map((q, j) => {
+    const map = beyond(j, 0.06)
+    if (!g.earth) return map
+    // No higher than the lower of the two grounds, nor than the hillside drawn again behind it: over either it was a strip on the grass.
+    const e = dir[(j + pts.length - 1) % pts.length], f = dir[j], s = -0.15 * Math.sign(side)
+    return Math.min(map, Math.max(map - HILL_AGAIN[0].under, g.surfaceAt(q.x + (e.y + f.y) * s, q.y - (e.x + f.x) * s) ?? -Infinity))
+  })
   // A kerb is laid level across, clear of the paving under all of its width.
   const rim = pts.map((_, j) => Math.max(tops[j], beyond(j, KERB_W_M / 2), beyond(j, KERB_W_M)) + 0.05)
   for (let i = 0; i < pts.length; i++) {
@@ -230,11 +238,11 @@ function edges(
     }
     const dark = 1 - 0.55 * Math.min(1, (street - foot) / 7)
     const L = (q: Pt, along: number, y: number): V3 => [q.x + d.x * along - n.x * BEHIND_M, y, q.y + d.y * along - n.y * BEHIND_M]
-    face(L(a, -BEHIND_M, ya), L(b, BEHIND_M, yb), L(b, BEHIND_M, foot), L(a, -BEHIND_M, foot), n, LINING, LINING.map((v) => v * dark) as Tone)
+    face(L(a, -BEHIND_M, ya), L(b, BEHIND_M, yb), L(b, BEHIND_M, foot), L(a, -BEHIND_M, foot), n, lining, lining.map((v) => v * dark) as Tone)
     // From outside, on ground lower than the paving, the edge is a kerb.
     const back = { x: -n.x, y: -n.y }
-    face(A(ya), B(yb), B(yb - PAVING_M - 0.3), A(ya - PAVING_M - 0.3), back, KERB, KERB)
-    if (held || own === null || own > street - 0.5) continue
+    face(A(ya), B(yb), B(yb - PAVING_M - 0.3), A(ya - PAVING_M - 0.3), back, kerb, kerb)
+    if (g.earth || held || own === null || own > street - 0.5) continue
     // A kerb round the drop, its corners closed by running a width past each end.
     const w = KERB_W_M
     const p = (q: Pt, along: number, off: number, y: number): V3 => [q.x + d.x * along - n.x * off, y, q.y + d.y * along - n.y * off]
@@ -257,7 +265,7 @@ function edges(
 function beyond(g: ModelGround, groundAt: (x: number, z: number) => number, out: Soup): void {
   const c = { x: (g.box[0].x + g.box[2].x) / 2, y: (g.box[0].y + g.box[2].y) / 2 }
   const near = g.box.map((p) => groundAt(p.x, p.y))
-  if (Math.max(...near) - Math.min(...near) < HILL_FALL_M) return
+  if (!g.earth && Math.max(...near) - Math.min(...near) < HILL_FALL_M) return
   let holes = g.rings.map((r) => r.outer)
   for (const { reach, step, under } of HILL_AGAIN) {
     const wide = g.box.map((p) => { const l = Math.hypot(p.x - c.x, p.y - c.y) || 1, k = 1 + reach / l; return { x: c.x + (p.x - c.x) * k, y: c.y + (p.y - c.y) * k } })
