@@ -36,13 +36,13 @@ const LAYOUT: readonly Layout[] = [
     related: ['ifc-4-3-infrastructure-explained', 'ifc-road-tunnel-model-3d-map', 'shanghai-pedestrian-bridges'],
   },
   {
-    hero: 'flat-renovation', scene: 'barcelona-flat-renovation-works', minutes: 7,
+    hero: 'flat-renovation', scene: 'barcelona-flat-renovation', minutes: 7,
     credit: 'IFC Viewer Online · © OpenStreetMap contributors (ODbL)',
     parts: [
       { shots: [1], links: [{ cite: 'status' }] },
       { shots: [2] },
       { shots: [3] },
-      { shots: [4], links: [{ href: '/?scene=/scenes/barcelona-house-new-lift-works.scene.json&validate=0' }] },
+      { shots: [4], links: [{ href: '/?scene=/scenes/barcelona-house-new-lift.scene.json&validate=0' }] },
       { links: [{ cite: 'phase' }] },
       { links: [{ to: 'compare-ifc-versions-what-changed' }] },
     ],

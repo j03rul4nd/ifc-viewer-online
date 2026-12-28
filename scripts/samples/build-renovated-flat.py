@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The renovation of a third-floor flat in Barcelona's Gothic Quarter, its three states in one IFC4X3 file.
 
-    python scripts/samples/build-renovated-flat.py [out.ifc | --story]     (needs ifcopenshell >= 0.8)
+    python scripts/samples/build-renovated-flat.py [out.ifc]     (needs ifcopenshell >= 0.8)
 
 Every element says in the standard set of its class whether it stays (EXISTING), goes (DEMOLISH), comes (NEW)
 or only stands during the works (TEMPORARY). Furniture that people carry in and out is OTHER. Two complete homes
@@ -24,10 +24,10 @@ import flat_shapes as F
 from flat_shapes import D0, D1, FLOOR, H, MID, TH, TOP, left, right, wall_y
 from ifc_model import Model
 from mesh_kit import Kit
-from renovation_kit import Works, one_scene, volume, write_scene
+from renovation_kit import LANGS, Works, one_scene, volume, write_scene
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] != '--story' else os.path.join(HERE, '../../public/models/barcelona-flat/renovated-flat-three-states.ifc')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '../../public/models/barcelona-flat/renovated-flat-three-states.ifc')
 NOTE = ('Demo model by IFC Viewer Online. Outline and number of storeys of the building: (c) OpenStreetMap contributors (ODbL). The flat before and after, '
         'its rooms, finishes, heights and the works are invented. Not a survey, not a structural design and not anybody\'s home.')
 MORE = {
@@ -369,10 +369,59 @@ def scene(title, words, twin, story=None):
     }
 
 
+B4, AF, LIV = len(rooms['BEFORE']), len(rooms['AFTER']), round(rooms['AFTER']['Living room and kitchen'])
+OFF, UP = round(totals['PartitionRemoved_m2']), round(totals['PartitionBuilt_m2'])
+OPENING = {'position': [6.3, 18.0, 0.2], 'target': [4.7, 11.0, -5.4]}
+STORY = [
+    ('before', ('Today', 'Hoy', 'Avui', 'Aujourd’hui', 'Heute', 'Oggi', 'Hoje', '現在', '现在', 'วันนี้'), (
+        f'A flat between party walls with {B4} small rooms, three of them without a window. The ceiling is lifted away to look inside. Press Next to start the works.',
+        f'Un piso entre medianeras con {B4} habitaciones pequeñas, tres de ellas sin ventana. El techo está levantado para mirar dentro. Pulsa Siguiente para empezar la obra.',
+        f'Un pis entre mitgeres amb {B4} habitacions petites, tres sense finestra. El sostre està aixecat per mirar a dins. Prem Següent per començar l’obra.',
+        f'Un appartement entre murs mitoyens avec {B4} petites pièces, dont trois sans fenêtre. Le plafond est retiré pour voir l’intérieur. Appuyez sur Suivant pour commencer les travaux.',
+        f'Eine Wohnung zwischen Brandwänden mit {B4} kleinen Räumen, drei davon ohne Fenster. Die Decke ist abgehoben, damit man hineinsieht. Mit „Weiter“ beginnt der Umbau.',
+        f'Un appartamento tra muri comuni con {B4} stanze piccole, tre senza finestra. Il soffitto è tolto per guardare dentro. Premi Avanti per iniziare i lavori.',
+        f'Um apartamento entre paredes-meias com {B4} cômodos pequenos, três deles sem janela. O teto foi retirado para ver por dentro. Toque em Próximo para começar a obra.',
+        f'両隣と壁を共有する住戸。小さな部屋が {B4} 室あり、うち三室に窓がありません。中が見えるように天井を外しています。「次へ」で工事が始まります。',
+        f'一套夹在共用墙之间的公寓，有 {B4} 个小房间，其中三个没有窗。为了看清室内，天花板已移开。点“下一步”开始施工。',
+        f'ห้องชุดระหว่างกำแพงร่วม มีห้องเล็ก {B4} ห้อง สามห้องไม่มีหน้าต่าง ยกฝ้าเพดานออกเพื่อให้มองเห็นข้างใน กดถัดไปเพื่อเริ่มงานก่อสร้าง'), CAMERA),
+    ('works', ('The works', 'La obra', 'L’obra', 'Les travaux', 'Der Umbau', 'I lavori', 'A obra', '工事中', '施工', 'ระหว่างก่อสร้าง'), (
+        f'Yellow goes, red is new, blue only stands during the works, grey stays. {OFF} m² of partitions come down and {UP} m² go up. Each colour is read from the Status in the IFC.',
+        f'Lo amarillo se quita, lo rojo es nuevo, lo azul solo está durante la obra y lo gris se queda. Se derriban {OFF} m² de tabiques y se levantan {UP} m². Cada color sale del Status del IFC.',
+        f'El groc es treu, el vermell és nou, el blau només hi és durant l’obra i el gris es queda. S’enderroquen {OFF} m² d’envans i se n’aixequen {UP} m². Cada color surt de l’Status de l’IFC.',
+        f'Le jaune part, le rouge est neuf, le bleu ne sert que pendant les travaux, le gris reste. {OFF} m² de cloisons tombent et {UP} m² sont montés. Chaque couleur vient du Status de l’IFC.',
+        f'Gelb kommt weg, Rot ist neu, Blau steht nur während des Umbaus, Grau bleibt. {OFF} m² Trennwände fallen, {UP} m² kommen dazu. Jede Farbe wird aus dem Status im IFC gelesen.',
+        f'Il giallo va via, il rosso è nuovo, il blu c’è solo durante i lavori, il grigio resta. Si abbattono {OFF} m² di tramezzi e se ne costruiscono {UP} m². Ogni colore viene dallo Status dell’IFC.',
+        f'O amarelo sai, o vermelho é novo, o azul só fica durante a obra e o cinza permanece. Caem {OFF} m² de divisórias e sobem {UP} m². Cada cor vem do Status no IFC.',
+        f'黄色は撤去、赤は新設、青は工事中だけの仮設、灰色は残る部分です。間仕切りを {OFF} m² 撤去し、{UP} m² を新設します。色はすべて IFC の Status から読み取っています。',
+        f'黄色拆除，红色新建，蓝色只在施工期间存在，灰色保留。拆掉 {OFF} m² 隔墙，新砌 {UP} m²。每种颜色都读自 IFC 的 Status。',
+        f'สีเหลืองรื้อออก สีแดงสร้างใหม่ สีน้ำเงินมีเฉพาะระหว่างงาน สีเทาคงไว้ รื้อผนังกั้น {OFF} ตร.ม. และสร้างใหม่ {UP} ตร.ม. ทุกสีอ่านจาก Status ใน IFC'), CAMERA),
+    ('works', ('What holds the wall', 'Qué aguanta el muro', 'Què aguanta el mur', 'Ce qui tient le mur', 'Was die Wand hält', 'Che cosa regge il muro', 'O que segura a parede', '壁を支えるもの', '什么撑住这面墙', 'อะไรค้ำผนังไว้'), (
+        'The grey wall carries the floors above, and a wide opening is cut in it. Blue props hold it until the new steel beam is in place. The beam is not calculated: this is a demo.',
+        'El muro gris sostiene las plantas de arriba, y en él se abre un hueco ancho. Los puntales azules lo aguantan hasta que está la viga de acero nueva. La viga no está calculada: es una demo.',
+        'El mur gris aguanta les plantes de dalt, i s’hi obre un forat ample. Els puntals blaus el sostenen fins que hi ha la biga d’acer nova. La biga no està calculada: és una demo.',
+        'Le mur gris porte les étages, et on y ouvre une large baie. Les étais bleus le tiennent jusqu’à la pose de la poutre en acier. La poutre n’est pas calculée : c’est une démo.',
+        'Die graue Wand trägt die Geschosse darüber, und in sie wird eine breite Öffnung geschnitten. Blaue Stützen halten sie, bis der neue Stahlträger sitzt. Er ist nicht berechnet: Das ist eine Demo.',
+        'Il muro grigio regge i piani superiori, e vi si apre un varco largo. I puntelli blu lo tengono finché non c’è la nuova trave in acciaio. La trave non è calcolata: è una demo.',
+        'A parede cinza sustenta os andares de cima, e nela se abre um vão largo. As escoras azuis a seguram até a nova viga de aço estar no lugar. A viga não foi calculada: é uma demo.',
+        '灰色の壁は上の階を支えており、そこに広い開口を設けます。新しい鉄骨梁が入るまで、青い支柱が支えます。梁は構造計算をしていないデモです。',
+        '灰色的墙承托上面的楼层，要在上面开一个宽洞口。新钢梁就位之前，由蓝色支柱撑住。钢梁未经计算，这只是演示。',
+        'ผนังสีเทารับน้ำหนักชั้นบน และจะเจาะช่องกว้างในผนังนี้ เสาค้ำสีน้ำเงินรับไว้จนกว่าคานเหล็กใหม่จะเข้าที่ คานนี้ไม่ได้คำนวณ เป็นเพียงตัวอย่าง'), OPENING),
+    ('after', ('After', 'Después', 'Després', 'Après', 'Danach', 'Dopo', 'Depois', '完成後', '完工后', 'หลังเสร็จ'), (
+        f'{AF} rooms, and a living room of {LIV} m² where several rooms stood. The old tiles stay, with plain strips where the partitions were.',
+        f'{AF} estancias y un salón de {LIV} m² donde había varias habitaciones. Las baldosas antiguas se quedan, con tiras lisas donde estaban los tabiques.',
+        f'{AF} estances i una sala de {LIV} m² on hi havia diverses habitacions. Les rajoles antigues es queden, amb tires llises on hi havia els envans.',
+        f'{AF} pièces et un séjour de {LIV} m² là où il y en avait plusieurs. Les anciens carreaux restent, avec des bandes unies à la place des cloisons.',
+        f'{AF} Räume und ein Wohnraum von {LIV} m², wo vorher mehrere Zimmer waren. Die alten Fliesen bleiben, mit glatten Streifen anstelle der Trennwände.',
+        f'{AF} ambienti e un soggiorno di {LIV} m² dove c’erano più stanze. Le vecchie piastrelle restano, con strisce lisce al posto dei tramezzi.',
+        f'{AF} cômodos e uma sala de {LIV} m² onde havia vários quartos. Os ladrilhos antigos ficam, com faixas lisas onde estavam as divisórias.',
+        f'{AF} 室になり、複数の部屋があった場所に {LIV} m² の居間ができます。古いタイルは残し、間仕切りの跡は無地の帯にします。',
+        f'{AF} 个房间，原来的几间房变成 {LIV} m² 的客厅。旧花砖保留，原隔墙处是素色条带。',
+        f'{AF} ห้อง และห้องนั่งเล่น {LIV} ตร.ม. ตรงที่เคยเป็นหลายห้อง กระเบื้องเก่ายังอยู่ มีแถบเรียบตรงที่เคยเป็นผนังกั้น'), CAMERA),
+]
 never = lambda view: LIFTED + (NEW_FLOORS if view == 'works' else [])
-if len(sys.argv) < 2 or sys.argv[1] == '--story':
+if len(sys.argv) < 2:
     for view, (title, text) in TEXT.items():
         write_scene(f'barcelona-flat-renovation-{view}', scene(', ' + title, text + ' One IFC 4.3 file holds the three pictures; each scene shows one of them, by the Status of the elements.', w.rules(view, never(view), OLD_FLOORS)))
-    if sys.argv[1:] == ['--story']:                       # all three in one scene: needs a viewer that reads `show` in a step
-        twin, story = one_scene(w, [(v, {'en': 'Today', 'es': 'Hoy'} if v == 'before' else {'en': 'The works', 'es': 'La obra'} if v == 'works' else {'en': 'After', 'es': 'Después'}, TEXT[v][1], CAMERA) for v in TEXT], never=never, quiet=lambda v: OLD_FLOORS)
-        write_scene('barcelona-flat-renovation', scene('', 'A flat before, during and after its works, from one IFC 4.3 file.', twin, story))
+    # All three in one scene, for the tour: each step shows its own.
+    twin, story = one_scene(w, [(view, dict(zip(('en', *LANGS), title)), dict(zip(('en', *LANGS), words)), camera) for view, title, words, camera in STORY], never=never, quiet=lambda v: OLD_FLOORS)
+    write_scene('barcelona-flat-renovation', scene('', 'A flat before, during and after its works, from one IFC 4.3 file.', twin, story))

@@ -8,7 +8,7 @@
 // the last word, a hidden tab does not ask, failures back off ×2 up to 5 min,
 // and a source without CORS can go through the USER's proxy (never ours).
 
-import { useTwinDeviceStore, loadSecrets } from '../../stores/twinDeviceStore'
+import { useTwinDeviceStore, loadSecrets, selectBindings } from '../../stores/twinDeviceStore'
 import { useValidationStore } from '../../stores/validationStore'
 import { httpFreshness, plannedDelayMs, type Freshness } from '../layers/feeds'
 import { nextDelayMs } from '../layers/live-feed'
@@ -406,7 +406,7 @@ export function startTwinRunner(getViewer: () => ViewerAPI | null): () => void {
       const s = store.getState()
       const shown = s.past ?? s.readings
       const now = s.timeAt ?? Date.now()
-      void viewer.setTwinPaint(s.active && s.bindings.length ? planPaint(s.bindings, shown, guidIndex, now, catalog) : null)
+      void viewer.setTwinPaint(s.active && s.bindings.length ? planPaint(selectBindings(s), shown, guidIndex, now, catalog) : null)
     }, 50)
   }
 

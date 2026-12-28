@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushTwinPersistence, useTwinDeviceStore } from './twinDeviceStore'
+import { flushTwinPersistence, selectBindings, useTwinDeviceStore } from './twinDeviceStore'
 import type { Binding } from '../lib/twin/devices'
 import { REC_SEQ } from '../lib/twin/device-record'
 import { trainRecords, trainSource } from '../lib/trains/train-feed'
@@ -54,5 +54,19 @@ describe('a source that changes its address', () => {
     expect(store().status['map-trains']).toBeUndefined()
     store().ingest('map-trains', [train('old', 1_797_000_000_000, 30_000)] as never, 2)
     expect(trainRecords(store().readings.values()).map((r) => r.id)).toEqual(['old'])
+  })
+})
+
+describe('bindings that rest', () => {
+  it('are out of force, not out of the scene, and the list is the same while nothing changes', () => {
+    const store = () => useTwinDeviceStore.getState()
+    store().replaceAll([source], [binding('a'), binding('b')])
+    expect(selectBindings(store())).toBe(store().bindings)
+    store().setResting(['b'])
+    expect(selectBindings(store()).map((b) => b.id)).toEqual(['a'])
+    expect(selectBindings(store())).toBe(selectBindings(store()))
+    expect(store().bindings).toHaveLength(2)
+    store().setResting([])
+    expect(selectBindings(store())).toHaveLength(2)
   })
 })

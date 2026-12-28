@@ -30,7 +30,7 @@ import { useGeoStore } from '../stores/geoStore'
 import type { LayerStyle } from '../lib/layers/style-groups'
 import { iconDataUrl } from '../lib/layers/vector-assets'
 import type { ViewerAPI } from '../lib/viewer'
-import { useTwinDeviceStore, selectShownReadings } from '../stores/twinDeviceStore'
+import { useTwinDeviceStore, selectBindings, selectShownReadings } from '../stores/twinDeviceStore'
 import { useLaneStore, selectOverlayReservePx } from '../stores/laneStore'
 import { twinLegendLayer, TWIN_LEGEND_ID } from '../lib/twin/twin-legend'
 import { localizeBindings } from '../lib/twin/localize'
@@ -58,7 +58,7 @@ export default function DataLegend({ viewerApiRef }: { viewerApiRef: React.RefOb
   const shown = layers.filter((l) => l.visible && l.status === 'ready' && l.data && !excluded[l.id])
   // The operational twin explains its colours here too (a block like a layer's).
   const twinActive = useTwinDeviceStore((s) => s.active)
-  const twinBindings = useTwinDeviceStore((s) => s.bindings)
+  const twinBindings = useTwinDeviceStore(selectBindings)
   const twinReadings = useTwinDeviceStore(selectShownReadings)
   const twinTimeAt = useTwinDeviceStore((s) => s.timeAt)
   const twinPresent = twinActive && twinBindings.length > 0

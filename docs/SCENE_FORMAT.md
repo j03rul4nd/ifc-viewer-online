@@ -153,6 +153,7 @@ articles and kiosks, wherever the scene explorer runs.
   - The viewer picks the reader's language, then its base language, then English.
 - **`binding`:** the step frames that binding's elements and shows its live value and state. `{value}` in the text quotes the value, or an ellipsis until it arrives.
 - **`camera`:** scene coordinates, as in `view.camera`. When present, it wins over `binding` for where the camera goes.
+- **`show`:** ids of the bindings in force during the step. A binding that another step shows and this one does not rests until its turn; a binding no step names always holds. One file with what was, the works and what will be can show each in turn: see `public/scenes/barcelona-flat-renovation.scene.json`.
 
 **Behaviour:**
 - The tour never takes over:

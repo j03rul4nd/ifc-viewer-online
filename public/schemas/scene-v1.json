@@ -543,6 +543,13 @@
               "binding": {
                 "type": "string",
                 "description": "Id of a twin binding: the step frames its elements and {value} quotes its live value."
+              },
+              "show": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Ids of the twin bindings in force during this step. Bindings that another step shows and this one does not rest; bindings that no step names always hold."
               }
             }
           }
