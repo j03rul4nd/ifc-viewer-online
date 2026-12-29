@@ -6,7 +6,6 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { useBrandPaper } from '../../brand/useBrandPaper'
 import { watch } from '../../../../../lib/covers/covers'
-import { downloadFile } from '../../../../../lib/share-file'
 import { localDate } from '../../../../../lib/site/local-date'
 import { useDecisions } from '../../../../../lib/workspace/decide/log'
 import { issuesBlocked, useIssues } from '../../../../../lib/workspace/issues/store'
@@ -20,13 +19,13 @@ import { howItGoes, noticed } from '../../../../../lib/workspace/round-send/one-
 import { personKey } from '../../../../../lib/workspace/round-send/person'
 import type { NowRead } from '../../../../../lib/workspace/round-send/project-minutes'
 import { counts, isLate, isOpen } from '../../../../../lib/workspace/work/work-all'
-import { printHtml } from '../../../../delivery/download'
-import { Fold, inputClass, Primary, Quiet, Skeleton, Toggle } from '../../../ui'
+import { Fold, inputClass, Quiet, Skeleton, Toggle } from '../../../ui'
 import { useAll } from '../../all-work/data'
 import Failed from '../Failed'
 import { paperHtml } from '../minutes'
 import { useR } from '../strings'
 import { chainText } from '../words'
+import PageOut from './PageOut'
 import { useS } from './strings'
 import { readNow } from './ProjectMinutes'
 import { wordOf } from './word'
@@ -71,8 +70,8 @@ function usePictures(project: Project, chosen: readonly Seen[]): { pictures: Rec
 
 export default function OnePage({ project }: { project: Project }) {
   const { s, tr, lang } = useS(), r = useR(), issues = useIssues(), log = useDecisions(project.id), blind = !!issues && issuesBlocked(), all = useAll(), { entries, extras, today } = all, word = useMemo(() => wordOf(lang), [lang])
-  const [now, setNow] = useState<ReadonlyMap<string, NowRead> | null>(null), [broken, setBroken] = useState(false), box = `client|${project.id}|${lang}`, [kept, setKept] = useState<Kept>(() => ({ ...NONE, ...draft<Partial<Kept>>(box) })), [said, setSaid] = useState(''), [wrong, setWrong] = useState(false), [others, setOthers] = useState(false), [writing, setWriting] = useState(false)
-  const set = (c: Partial<Kept>): void => { setSaid(''); setKept((k) => { const v = { ...k, ...c }; keepDraft(box, v); return v }) }
+  const [now, setNow] = useState<ReadonlyMap<string, NowRead> | null>(null), [broken, setBroken] = useState(false), box = `client|${project.id}|${lang}`, [kept, setKept] = useState<Kept>(() => ({ ...NONE, ...draft<Partial<Kept>>(box) })), [others, setOthers] = useState(false), [writing, setWriting] = useState(false)
+  const set = (c: Partial<Kept>): void => { setKept((k) => { const v = { ...k, ...c }; keepDraft(box, v); return v }) }
   useEffect(() => {
     if (!issues || log === 'loading') return
     let live = true
@@ -109,22 +108,15 @@ export default function OnePage({ project }: { project: Project }) {
     const blocks = clientBlocks({ project: project.name, client: project.client, today: localDate(), how, own: kept.own, parts, seen, chosen, pictures, asks, cost }, tr, lang, word)
     return { html: paperHtml(blocks, project.name, look.brand, lang), text: textOf(blocks, lang) }
   }, [now, project, JSON.stringify([how, asks, Object.keys(pictures)]), kept.own, parts, seen, chosen, cost, tr, lang, word, look.brand]) // eslint-disable-line react-hooks/exhaustive-deps
-  const copy = async (): Promise<void> => { if (!paper) return; try { await navigator.clipboard.writeText(paper.text); setWrong(false); setSaid(s('Copied')) } catch { setSaid(''); setWrong(true) } }
-  const ready = !!paper && !making, old = !!kept.own.trim() && !!now && kept.of !== versions, rule = howText(how, tr)
+  const old = !!kept.own.trim() && !!now && kept.of !== versions, rule = howText(how, tr)
   const put = (key: string, on: boolean): void => { const l = chosen.map((x) => x.key); set({ seen: on ? [...l, key].slice(-MOST) : l.filter((k) => k !== key) }) }
   const row = (x: Seen): ReactNode => { const on = chosen.some((c) => c.key === x.key); return <li key={x.key}><label className="flex items-start gap-2.5 min-h-[44px] sm:min-h-0 py-1.5 cursor-pointer text-[13.5px]"><input type="checkbox" checked={on} disabled={!on && chosen.length >= MOST} onChange={(e) => put(x.key, e.target.checked)} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" /><span className="min-w-0 [overflow-wrap:anywhere]">{seenTitle(x, tr, lang, word)}<span className="block text-[12.5px] text-[var(--text-dim)]">{seenText(x, tr, lang)}</span></span></label></li> }
   const more = seen.filter((x) => !chosen.some((c) => c.key === x.key))
 
   return (
     <div data-testid="client-page">
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <Primary className={tap} disabled={!ready} onClick={() => paper && printHtml(paper.html)}>{s('Print or save as PDF')}</Primary>
-        <Quiet className={tap} disabled={!ready} onClick={() => { if (!paper) return; downloadFile(new Blob([paper.html], { type: 'text/html' }), `${project.name.replace(/[\\/:*?"<>|]+/g, ' ').trim()} ${localDate()}.html`); setSaid(s('Saved: one file that opens on any phone.')) }}>{s('Save as a file')}</Quiet>
-        <Quiet className={tap} disabled={!paper} onClick={() => void copy()}>{s('Copy text')}</Quiet>
-        <span role="status" className="text-[13px] text-[var(--text-dim)]">{paper && making ? s('Making the pictures') : said}</span>
-      </div>
+      <PageOut name={project.name} paper={paper} making={making} />
       {look.line}
-      {wrong && <Failed className="mb-3 text-[13px]">{s('It could not be copied. Select the text and copy it.')}</Failed>}
       {broken && <Failed className="mb-3 text-[13px]">{s('It could not be made. Close other tabs and open this page again.')}</Failed>}
       {!paper ? !broken && <Skeleton rows={6} /> : (
         <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_300px] items-start">
