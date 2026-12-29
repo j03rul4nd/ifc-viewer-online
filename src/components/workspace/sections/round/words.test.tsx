@@ -7,9 +7,10 @@ import { reasonText } from './words'
 
 vi.mock('react-i18next', () => { const t = (k: string, p?: Record<string, unknown>) => (p && 'dir' in p ? `${k} ${p.mm} mm ${p.dir}` : k), i18n = { language: 'es' }; return { useTranslation: () => ({ t, i18n }) } })
 const moved = { summary: { key: 'moved_mm', params: { mm: 200, dir: 'E' } } } as unknown as RevisionChange
-it('a move goes the same way in the changes and in who it affects; the free comparison keeps its words', () => {
+it('of a move the round says how much, and which way only up or down; the free comparison keeps its words', () => {
   const Round = () => <>{useRoundText().phrase(moved)}</>, Free = () => <>{useRevisionText().phrase(moved)}</>
-  expect(renderToStaticMarkup(<Round />)).toBe('rc.summary.moved_mm 20 cm hacia la derecha del plano')
+  expect(renderToStaticMarkup(<Round />)).toBe('rc.summary.moved_mm_nodir 20 cm ')
+  const Lift = () => <>{useRoundText().phrase({ summary: { key: 'moved_mm', params: { mm: 200, dir: 'up' } } } as unknown as RevisionChange)}</>; expect(renderToStaticMarkup(<Lift />)).toBe('rc.summary.moved_mm 20 cm hacia arriba, en altura')
   expect(renderToStaticMarkup(<Free />)).toBe('rc.summary.moved_mm 200 mm rc.dir.E')
 })
 it('an option that was put away is said by its name, with when and why', () => {

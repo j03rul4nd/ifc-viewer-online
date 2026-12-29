@@ -137,8 +137,8 @@ describe('what a decision says', () => {
     const lost = (k: number, had: string) => ({ x: pipe(k), e: wall, had, has: 'cross', moved: 0.2, way: 2, at: [0, 0, 0] })
     const run = { sides: [{ deliveryId: 'v2', stream: 'A', label: 'v2' }, { deliveryId: 'x', stream: 'P', label: 'v1' }], clashes, causes: [cause], total: 3, affected: [{ d: 0, from: { deliveryId: 'v1', label: 'v1', fileName: 'a' }, items: [lost(0, 'hole'), lost(1, 'hole'), lost(2, 'none')], total: 3, counts: [], changed: 1 }] }
     const of = (l: number[], o = {}) => item({ about: 'cause', cause: 0, size: l.length, fresh: l.length, proof: { kind: 'clash', clash: 0 }, storeys: ['L1'], prints: l.map((k) => ({ k: 'clash', kind: 'hard', a: { s: 'A', g: 'w', n: '', c: '' }, b: { s: 'P', g: `p${k}`, n: '', c: '' } })) as never, ...o }), i = input({ clashes: run as never })
-    expect(forWhoGetsIt(of(ks), i, 'en')).toBe('New in v2. 2 pipes no longer go through their hole in “Corridor wall”. Pipe 2 now crosses “Corridor wall”. “Corridor wall” has moved 20 cm towards the right of the plan. The deepest of them overlaps 10.8 cm.')
-    expect(behindIt(of(ks), i, 'en').why).toBe('“Corridor wall” has moved 20 cm towards the right of the plan.')
+    expect(forWhoGetsIt(of(ks), i, 'en')).toBe('New in v2. 2 pipes no longer go through their hole in “Corridor wall”. Pipe 2 now crosses “Corridor wall”. “Corridor wall” has moved 20 cm. The deepest of them overlaps 10.8 cm.')
+    expect(behindIt(of(ks), i, 'en').why).toBe('“Corridor wall” has moved 20 cm.')
     expect(forWhoGetsIt(of([2]), i, 'en')).not.toContain('hole')
     // A wall with many pipes may only be missing its holes: that is said before anybody decides.
     const hub = (m: object): string => maybeText(of(ks), input({ clashes: { ...run, causes: [{ ...cause, ...m }] } as never }), 'en')
