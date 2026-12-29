@@ -5,6 +5,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { MapPin, Pencil, TriangleAlert } from 'lucide-react'
 import { fmtBytes } from '../../../lib/workspace/cde/model'
 import { olderSaid } from '../../../lib/evidence/spots'
+import { draft, keepDraft } from '../../../lib/workspace/keep/draft'
 import type { Datum } from '../../../lib/workspace/papers/items'
 import type { Found } from '../../../lib/workspace/papers/note'
 import { sayLabel, sayMessage, sayPaper, type NoteSaid, type Tint } from '../../../lib/workspace/papers/order'
@@ -36,27 +37,36 @@ const OwnBlock = page(() => import('../theirs/OwnBlock'))
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]', link = `text-left text-[var(--accent-text)] hover:underline underline-offset-2 rounded-[6px] [overflow-wrap:anywhere] min-h-[44px] sm:min-h-[28px] ${ring}`
 const num = (s: string): number | null => { const t = s.trim().replace(/\s/g, ''), a = /[.,]\d{1,2}$/.exec(t), n = Number(a ? `${t.slice(0, a.index).replace(/[.,]/g, '')}.${t.slice(a.index + 1)}` : t.replace(/[.,](?=\d{3}(\D|$))/g, '')); return t && Number.isFinite(n) ? n : null }
 
-function Write({ x, onSay, onEnd }: { x: Paper; onSay: (set: Partial<NoteSaid>) => Promise<boolean>; onEnd: () => void }) {
-  const y = useY(), d = x.i.data, [supplier, setS] = useState(d.supplier?.v ?? ''), [number, setN] = useState(d.number?.v ?? ''), [day, setD] = useState(d.day?.v ?? ''), [total, setT] = useState(d.total ? new Intl.NumberFormat(wsLocale(), { useGrouping: false, minimumFractionDigits: 2 }).format(d.total.v) : ''), [cur, setC] = useState(d.money || 'EUR')
+/** What each box said when it was opened, and what it says now. */
+type Boxes = Record<'supplier' | 'number' | 'day' | 'total' | 'cur', string>
+interface Half { was: Boxes; now: Boxes }
+const halfKey = (project: string, id: string): string => `note|${project}|${id}`
+const same = (a: Boxes, b: Boxes): boolean => (Object.keys(a) as Array<keyof Boxes>).every((k) => a[k].trim() === b[k].trim())
+
+export function Write({ x, half, onSay, onEnd }: { x: Paper; half: string; onSay: (set: Partial<NoteSaid>) => Promise<boolean>; onEnd: () => void }) {
+  // What it said when it was opened stays: another tab may write another box meanwhile, and what is compared with that would erase it.
+  const y = useY(), d = x.i.data, [{ was, now }, setAll] = useState<Half>(() => { const w: Boxes = { supplier: d.supplier?.v ?? '', number: d.number?.v ?? '', day: d.day?.v ?? '', total: d.total ? new Intl.NumberFormat(wsLocale(), { useGrouping: false, minimumFractionDigits: 2 }).format(d.total.v) : '', cur: d.money || 'EUR' }; return draft<Half>(half) ?? { was: w, now: w } })
+  const put = (k: keyof Boxes, v: string): void => { const next = { was, now: { ...now, [k]: v } }; keepDraft(half, same(was, next.now) ? null : next); setAll(next) }, { supplier, number, day, total, cur } = now, end = (): void => { keepDraft(half, null); onEnd() }
   const keep = (): void => {
-    const t = total.trim() ? num(total) : null, set: Partial<NoteSaid> = {}
-    // Only what was changed is said: the rest goes on being what the paper says.
-    if (supplier.trim() !== (d.supplier?.v ?? '')) set.supplier = supplier.trim(); if (number.trim() !== (d.number?.v ?? '')) set.number = number.trim(); if (day !== (d.day?.v ?? '')) set.day = day
-    if (t !== (d.total?.v ?? null)) set.total = t; if (t !== null && cur !== d.money) set.money = cur
-    if (!Object.keys(set).length) { onEnd(); return } void onSay(set).then((ok) => { if (ok) onEnd() })
+    const set: Partial<NoteSaid> = {}, other = (k: keyof Boxes): boolean => now[k].trim() !== was[k].trim()
+    // Only what was changed is said: the rest goes on being what the paper says, or what somebody else wrote.
+    if (other('supplier')) set.supplier = supplier.trim(); if (other('number')) set.number = number.trim(); if (other('day')) set.day = day
+    if (other('total')) set.total = total.trim() ? num(total) : null; if (total.trim() && (other('cur') || (other('total') && cur !== d.money))) set.money = cur
+    if (!Object.keys(set).length) { end(); return } void onSay(set).then((ok) => { if (ok) end() })
   }
   return (
     <form className="space-y-3" data-testid="note-write" onSubmit={(e) => { e.preventDefault(); if (!total.trim() || num(total) !== null) keep() }}>
-      <TextField label={y('Supplier')} value={supplier} onChange={setS} autoFocus maxLength={120} /><TextField label={y('Number')} value={number} onChange={setN} maxLength={60} /><DayField label={y('Date')} value={day} onChange={setD} />
-      <div className="flex gap-2"><TextField label={y('Total, with its taxes')} value={total} onChange={setT} inputMode="decimal" check={(v) => (v.trim() && num(v) === null ? y('Write only the number, like 1250.50') : '')} /><TextField label={y('Currency')} value={cur} onChange={(v) => setC(v.toUpperCase().slice(0, 4))} className="w-[84px]" /></div>
-      <div className="flex gap-2"><Primary type="submit">{y('Keep it')}</Primary><Quiet onClick={onEnd}>{y('Cancel')}</Quiet></div>
+      <TextField label={y('Supplier')} value={supplier} onChange={(v) => put('supplier', v)} autoFocus maxLength={120} /><TextField label={y('Number')} value={number} onChange={(v) => put('number', v)} maxLength={60} /><DayField label={y('Date')} value={day} onChange={(v) => put('day', v)} />
+      <div className="flex gap-2"><TextField label={y('Total, with its taxes')} value={total} onChange={(v) => put('total', v)} inputMode="decimal" check={(v) => (v.trim() && num(v) === null ? y('Write only the number, like 1250.50') : '')} /><TextField label={y('Currency')} value={cur} onChange={(v) => put('cur', v.toUpperCase().slice(0, 4))} className="w-[84px]" /></div>
+      <div className="flex gap-2"><Primary type="submit">{y('Keep it')}</Primary><Quiet onClick={end}>{y('Cancel')}</Quiet></div>
     </form>)
 }
 
 interface Props { project: Project; m: Model; x: Paper; acts: Acts; onFrom: (f: Found<unknown>) => void; onOpen: (id: string) => void; onAttach: () => void; onNewLabel: (ids: string[], name: string, tint: Tint) => void }
 export default function Side({ project, m, x, acts, onFrom, onOpen, onAttach, onNewLabel }: Props) {
-  const y = useY(), { p, i, k, at, newest } = x, d = i.data, [writing, setWriting] = useState(false), scan = k?.note?.is === 'scan', isNote = k?.note?.is === 'note', any = !!(d.supplier || d.number || d.day || d.total), me = loadPerson(), { on: together, people, me: mine } = useTogether(), older = olderSaid(p), before = older ? m.by.get(older) : undefined, talk = m.order.talk(p.id)
-  useEffect(() => setWriting(false), [p.id])
+  const y = useY(), { p, i, k, at, newest } = x, d = i.data, half = halfKey(project.id, p.id), [writing, setWriting] = useState(() => draft(half) !== null), scan = k?.note?.is === 'scan', isNote = k?.note?.is === 'note', any = !!(d.supplier || d.number || d.day || d.total), me = loadPerson(), { on: together, people, me: mine } = useTogether(), older = olderSaid(p), before = older ? m.by.get(older) : undefined, talk = m.order.talk(p.id)
+  // What was left half written is here again, open.
+  useEffect(() => setWriting(draft(half) !== null), [half])
   const say = (set: Partial<NoteSaid>): Promise<boolean> => acts.tell(sayPaper([p.id], set), y('What {{name}} says is changed.', { name: i.name }))
   const row = (name: string, v: Datum<string | number> | undefined, text: string): React.ReactNode => (
     <div className="flex items-baseline gap-2 py-[5px]"><dt className="w-[78px] shrink-0 text-[12px] text-[var(--text-dim)]">{name}</dt>
@@ -68,7 +78,7 @@ export default function Side({ project, m, x, acts, onFrom, onOpen, onAttach, on
     <div className="space-y-5 p-4 text-[13px]" data-testid="paper-side">
       <section>
         <div className="flex items-center justify-between">{head(isNote ? y('Delivery note') : y('Its data'))}{(any || !scan) && !writing && <button type="button" onClick={() => setWriting(true)} aria-label={y('Write its data')} title={y('Write its data')} className={`grid h-[44px] w-[44px] sm:h-[28px] sm:w-[28px] place-items-center rounded-[6px] text-[var(--text-dim)] hover:text-[var(--text)] ${ring}`}><Pencil aria-hidden size={14} /></button>}</div>
-        {writing ? <Write x={x} onSay={say} onEnd={() => setWriting(false)} /> : any || isNote ? <dl className="m-0">{row(y('Supplier'), d.supplier, d.supplier?.v ?? '')}{row(y('Number'), d.number, d.number?.v ?? '')}{row(y('Date'), d.day, d.day ? longDay(d.day.v) : '')}{row(y('Total'), d.total, d.total ? money(d.total.v, d.money) : '')}</dl>
+        {writing ? <Write key={p.id} x={x} half={half} onSay={say} onEnd={() => setWriting(false)} /> : any || isNote ? <dl className="m-0">{row(y('Supplier'), d.supplier, d.supplier?.v ?? '')}{row(y('Number'), d.number, d.number?.v ?? '')}{row(y('Date'), d.day, d.day ? longDay(d.day.v) : '')}{row(y('Total'), d.total, d.total ? money(d.total.v, d.money) : '')}</dl>
           : scan ? <div><p>{y('This is a picture: write it.')}</p><p className="mt-0.5 text-[12px] text-[var(--text-dim)]">{y('It has no letters inside, so nothing is proposed.')}</p><div className="mt-2"><Quiet onClick={() => setWriting(true)}>{y('Write its data')}</Quiet></div></div>
             : <p className="text-[var(--text-dim)]">{k?.face.why ? y('It could not be opened, so nothing is read from it. You can write it.') : k ? y('It is not a delivery note, so nothing is read from it. You can write it.') : y('It is being read…')}</p>}
       </section>

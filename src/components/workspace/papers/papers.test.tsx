@@ -55,6 +55,11 @@ it('several are deleted at once and Undo brings all of them back', async () => {
   const faces = [...document.querySelectorAll<HTMLElement>('[data-face-of]')]; await click(faces[0], { ctrlKey: true }); await click(faces[1], { ctrlKey: true }); await click(word('Delete')); await click([...document.querySelectorAll<HTMLElement>('[role="dialog"] button')].find((b) => b.textContent === 'Delete')!); await rest(20)
   expect((await evidenceOf(id)).papers).toHaveLength(1); await click(word('Undo')); await rest(20); expect((await evidenceOf(id)).papers).toHaveLength(3); expect(names()).toContain('Hers.txt')
 })
+it('something else done after deleting does not take away the way back of it: one Undo after another', async () => {
+  const faces = [...document.querySelectorAll<HTMLElement>('[data-face-of]')]; await click(faces[0], { ctrlKey: true }); await click(word('Delete')); await click([...document.querySelectorAll<HTMLElement>('[role="dialog"] button')].find((b) => b.textContent === 'Delete the file')!); await rest(20)
+  expect((await evidenceOf(id)).papers).toHaveLength(2); const left = names()[0]; await f2(left); await type($('[data-testid="name-edit"] input'), 'Later', 'Enter'); expect(names().join()).toContain('Later')
+  await click(word('Undo')); await rest(20); expect(names().join()).not.toContain('Later'); expect(said()).toContain('deleted'); await click(word('Undo')); await rest(20); expect((await evidenceOf(id)).papers).toHaveLength(3)
+})
 it('with every paper deleted there is no list, and Undo is still there', async () => {
   const faces = [...document.querySelectorAll<HTMLElement>('[data-face-of]')]; await click(faces[0], { ctrlKey: true }); await click(faces[2], { shiftKey: true }); await click(word('Delete')); await click([...document.querySelectorAll<HTMLElement>('[role="dialog"] button')].find((b) => b.textContent === 'Delete')!); await rest(20)
   expect((await evidenceOf(id)).papers).toHaveLength(0); await click(word('Undo')); await rest(20); expect((await evidenceOf(id)).papers).toHaveLength(3); expect(names()).toContain('Hers.txt')

@@ -6,6 +6,7 @@ import { useMap } from '../../../../lib/evidence/store'
 import type { Proof } from '../../../../lib/evidence/types'
 import { useIssues } from '../../../../lib/workspace/issues/store'
 import type { Project } from '../../../../lib/workspace/projects/model'
+import { bytesHere, goesText } from '../../attach/goes'
 import Places from '../../attach/Places'
 import { useF } from '../../attach/strings'
 import { usesOf } from '../../attach/where'
@@ -30,7 +31,7 @@ export default function DeletePhoto({ p, project, onDrop }: { p: Proof; project:
   return (
     <section ref={box} data-testid="delete-photo" aria-label={t('Delete the photo')} className="scroll-mb-[calc(80px+env(safe-area-inset-bottom))] md:scroll-mb-4 mt-4 max-w-[720px] text-[14px]">
       {uses.length > 0 && <><p className="font-medium">{t('This photo is used here:')}</p><Places project={project} at={uses} /></>}
-      <p className={uses.length ? 'mt-2' : ''}>{t('It goes from this browser with its original. You can undo it until you leave this page.')}{uses.some((w) => /^(issue|task)\|/.test(w.key) && w.to) && ` ${t('The issues and tasks that have it lose it too, and will say that it was deleted.')}`}</p>
+      <p className={uses.length ? 'mt-2' : ''}>{goesText(f, bytesHere(p))}{uses.some((w) => /^(issue|task)\|/.test(w.key) && w.to) && ` ${t('The issues and tasks that have it lose it too, and will say that it was deleted.')}`}</p>
       <div className="mt-2 flex flex-wrap gap-3"><Quiet className="!h-[44px] sm:!h-[34px] !text-[var(--danger)]" onClick={onDrop}>{t('Delete the photo')}</Quiet><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => setSure(false)}>{t('Leave it')}</Quiet></div>
     </section>
   )

@@ -38,12 +38,13 @@ import { useModel, type Paper } from './model'
 import Rail, { DRAG, type Place as Shelf } from './Rail'
 import Search from './Search'
 import Notice from './Notice'
+import { bytesHere, goesText } from '../attach/goes'
 import Press from './Press'
 import { savePapers } from './save'
 import { useY } from './strings'
 import { groupName, sortName, wayName } from './words'
 
-const Reader = page(() => import('./Reader')), Attach = page(() => import('../attach/Place')), Names = page(() => import('./Names'))
+const GoneFiles = page(() => import('../attach/GoneFiles')), Reader = page(() => import('./Reader')), Attach = page(() => import('../attach/Place')), Names = page(() => import('./Names'))
 const STEP = 120, ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]', TAP = '!h-[44px] sm:!h-[34px]', icon = `grid h-[44px] w-[34px] sm:h-[28px] sm:w-[28px] shrink-0 place-items-center rounded-[6px] text-[var(--text-dim)] hover:text-[var(--text)] ${ring}`
 /** How this person likes to see them. It says nothing of the job. */
 const SEEN = 'ifc-ws-papers-seen'
@@ -55,7 +56,7 @@ const urlFor = (id: string | null): string => { const q = new URLSearchParams(lo
 export default function Papers({ project }: { project: Project }) {
   const y = useY(), f = useF(), m = useModel(project), acts = useActs(project.id), me = loadPerson(), issues = useIssues(), going = useBringing(project.id, null), input = useRef<HTMLInputElement>(null), host = useRef<HTMLDivElement>(null), grid = useRef<HTMLDivElement>(null)
   const [like, setLike] = useState(liked), [at, setAt] = useState<Shelf>(null), [wanted, setFilter] = useState<Filter>(EMPTY), filter = useDeferredValue(wanted), [n, setN] = useState(STEP), [ticked, setTicked] = useState<ReadonlySet<string>>(new Set()), [choosing, setChoosing] = useState(false), [open, setOpen] = useState<string | null>(docInUrl), [over, setOver] = useState(false)
-  const [placing, setPlacing] = useState<readonly Proof[] | null>(null), [gone, setGone] = useState<readonly Paper[] | null>(null), [ordering, setOrdering] = useState<readonly Paper[] | null>(null), last = useRef<string | null>(null), pushed = useRef(false), [asked] = useState(docInUrl)
+  const [placing, setPlacing] = useState<readonly Proof[] | null>(null), [gone, setGone] = useState<readonly Paper[] | null>(null), [bin, setBin] = useState(false), [ordering, setOrdering] = useState<readonly Paper[] | null>(null), last = useRef<string | null>(null), pushed = useRef(false), [asked] = useState(docInUrl)
   const prefer = (x: Partial<Liked>): void => setLike((l) => { const v = { ...l, ...x }; try { localStorage.setItem(SEEN, JSON.stringify(v)) } catch { /* only for this time */ } return v })
   useEffect(() => () => forget(project.id, null), [project.id])
   useEffect(() => { const back = (): void => { setOpen(docInUrl()); pushed.current = false }; addEventListener('popstate', back); return () => removeEventListener('popstate', back) }, [])
@@ -111,13 +112,13 @@ export default function Papers({ project }: { project: Project }) {
   const place = (l: readonly Proof[], spots: Spot[], text: string): Promise<boolean> => acts.act(attach().then((q) => q.linkToAll(project.id, me, l.map((p) => p.id), spots)).then((id) => (id === null ? null : { text: l.length > 1 ? f('{{n}} documents are now in: {{place}}', { n: fmtInt(l.length), place: text }) : f('{{name}} is now in: {{place}}', { name: m.by.get(l[0].id)?.i.name ?? l[0].name, place: text }), ...(id ? { undo: () => unsay(project.id, id) } : {}) })))
   const see = async (p: Proof, how: 'tab' | 'save'): Promise<void> => { const is = how === 'tab' ? await openFile(p) : await downloadFile({ ...p, name: m.by.get(p.id)?.i.name ?? p.name }); if (is === 'gone') acts.wrong(f('The file itself is not in this browser: only what is written of it.')); else if (is === 'saved' && how === 'tab') acts.say({ text: f('It cannot be seen in a browser, so it was downloaded: {{name}}.', { name: p.name }) }) }
   const drop = async (l: readonly Paper[]): Promise<void> => {
-    const { removeFile } = await import('../attach/remove'), undo: Array<() => Promise<boolean>> = [], tied = new Set(m.papers.flatMap((p) => { const o = olderSaid(p); return o ? [o, p.id] : [] })), free = (x: Paper): boolean => !x.at.length && !tied.has(x.p.id) && !(issues ?? []).some((i) => i.site?.proof === x.p.id); let failed = 0
+    const { removeFile } = await import('../attach/remove'), undo: Array<() => Promise<boolean>> = [], tied = new Set(m.papers.flatMap((p) => { const o = olderSaid(p); return o ? [o, p.id] : [] })), free = (x: Paper): boolean => !x.at.length && !tied.has(x.p.id) && !(issues ?? []).some((i) => i.site?.proof === x.p.id); let failed = 0, bare = 0
     // One that is on something writes in its issues and tasks, and one with versions in the others, so those go one by one. The rest do not touch each other.
-    const one = async (x: Paper): Promise<void> => { const back = await removeFile(project, x.p, me, f, issues ?? []).catch(() => null); if (back) undo.push(back); else failed++ }, loose = l.filter(free)
+    const one = async (x: Paper): Promise<void> => { const back = await removeFile(project, x.p, me, f, issues ?? []).catch(() => null); if (!back) { failed++; return } undo.push(back.back); if (!back.kept) bare++ }, loose = l.filter(free)
     for (const x of l) if (!free(x)) await one(x)
     const first = undo.length; for (let i = 0; i < loose.length; i += 8) await Promise.all(loose.slice(i, i + 8).map(one))
     if (!undo.length) { acts.wrong(f('It could not be saved, and nothing changed. Try again.')); return }
-    setTicked(new Set()); acts.say({ text: [undo.length === 1 ? f('{{name}} is deleted.', { name: l[0].i.name }) : y('{{n}} papers deleted.', { n: fmtInt(undo.length) }), failed > 0 && y('{{n}} could not be deleted.', { n: fmtInt(failed) })].filter(Boolean).join(' '), undo: async () => { let ok = true; for (const u of undo.slice(0, first)) ok = (await u()) && ok; for (let i = first; i < undo.length; i += 8) ok = (await Promise.all(undo.slice(i, i + 8).map((u) => u()))).every(Boolean) && ok; return ok } })
+    setTicked(new Set()); acts.say({ text: [undo.length === 1 ? f('{{name}} is deleted.', { name: l[0].i.name }) : y('{{n}} papers deleted.', { n: fmtInt(undo.length) }), failed > 0 && y('{{n}} could not be deleted.', { n: fmtInt(failed) }), bare > 0 && f('There was no room for a copy: you can undo it until you leave this page.')].filter(Boolean).join(' '), undo: async () => { let ok = true; for (const u of undo.slice(0, first)) ok = (await u()) && ok; for (let i = first; i < undo.length; i += 8) ok = (await Promise.all(undo.slice(i, i + 8).map((u) => u()))).every(Boolean) && ok; return ok } })
   }
   const move = (ids: readonly string[], folder: string): void => { const l = ids.filter((id) => m.by.has(id) && m.by.get(id)!.i.folder !== folder), to = m.order.folders.find((q) => q.id === folder)?.name; if (l.length) void acts.tell(sayPaper(l, { folder }), to ? (l.length > 1 ? y('{{n}} papers are now in {{folder}}.', { n: fmtInt(l.length), folder: to }) : y('{{name}} is now in {{folder}}.', { name: m.by.get(l[0])!.i.name, folder: to })) : y('{{n}} out of their folder.', { n: fmtInt(l.length) })) }
   const label = (ids: string[], id: string, on: boolean): void => { const name = names.get(id) ?? ''; void acts.tell(sayLabel(ids, id, on), on ? y('{{label}}: put on {{n}}.', { label: name, n: fmtInt(ids.length) }) : y('{{label}}: taken off {{n}}.', { label: name, n: fmtInt(ids.length) })) }
@@ -147,14 +148,14 @@ export default function Papers({ project }: { project: Project }) {
       onDragOver={(e) => { if (e.dataTransfer.types.includes('Files') && !e.dataTransfer.types.includes(DRAG)) { e.preventDefault(); e.stopPropagation(); setOver(true) } }} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false) }}
       onDrop={(e) => { if (!e.dataTransfer.files.length || e.dataTransfer.types.includes(DRAG)) return; e.preventDefault(); e.stopPropagation(); setOver(false); sort(grab(e.dataTransfer)) }}>
       <input ref={input} type="file" multiple className="sr-only" tabIndex={-1} aria-hidden data-testid="documents-input" onChange={(e) => { const l = [...(e.target.files ?? [])]; e.target.value = ''; sort({ plain: l, entries: [] }) }} />
-      {!m.list.length && !going ? <Empty title={f('No documents yet')} body={f('Contracts, delivery notes, lists, certificates: any file. Drop it here and attach it to what it explains.')} action={<Primary onClick={() => input.current?.click()}><Paperclip aria-hidden size={14} />{f('Add files')}</Primary>} /> : <>
+      {!m.list.length && !going ? <Empty title={f('No documents yet')} body={f('Contracts, delivery notes, lists, certificates: any file. Drop it here and attach it to what it explains.')} action={<><Primary onClick={() => input.current?.click()}><Paperclip aria-hidden size={14} />{f('Add files')}</Primary><Quiet onClick={() => setBin(true)}>{f('Deleted files')}</Quiet></>} /> : <>
         <div className="mb-3 flex flex-wrap items-start gap-2 max-[359px]:gap-1">
           <Primary className={TAP} onClick={() => input.current?.click()}><Paperclip aria-hidden size={14} className="max-[359px]:hidden" />{f('Add files')}</Primary>
           <Search list={m.list.map((x) => x.i)} order={m.order} f={wanted} onF={setFilter} shown={shown.length} of={m.list.length} onKeep={(name) => void acts.tell([{ id: newRow('paperfilter'), kind: 'paperfilter', set: { name, filter: wrote(filter) } }], y('The filter {{name}} is kept.', { name }))} onDrop={(id, name) => void acts.tell([{ id, kind: 'paperfilter', set: { gone: true } }], y('The filter {{name}} is forgotten.', { name }))} />
           <Track aria-label={y('How they are seen')} role="group">{([[false, LayoutGrid, y('With their faces')], [true, List, y('In a list')]] as const).map(([row, I, name]) => <button key={String(row)} type="button" data-on={like.row === row} aria-pressed={like.row === row} aria-label={name} title={name} onClick={() => prefer({ row })} className={part(like.row === row)}><I aria-hidden size={16} /></button>)}</Track>
           <Pop label={y('More of the papers')} width={260} align="end" button={({ toggle, ref: b, open: on }) => <button ref={b} type="button" aria-label={y('More of the papers')} aria-expanded={on} onClick={toggle} className={`grid h-[44px] w-[44px] sm:h-[34px] sm:w-[34px] place-items-center rounded-[8px] bg-[var(--soft)] text-[var(--text-dim)] hover:text-[var(--text)] ${ring}`}><MoreHorizontal aria-hidden size={16} /></button>}>{(done) => <div className="py-1">
             <p className="px-3 pt-1 text-[12px] text-[var(--text-dim)]">{y('Which go first')}</p>{SORTS.map((s) => <MenuItem key={s} checked={like.sort === s} onClick={() => { done(); prefer({ sort: s }) }}>{sortName(y, s)}</MenuItem>)}
-            <div className="my-1 border-t border-[var(--hair)]" /><MenuItem onClick={() => { done(); setChoosing(true) }}>{f('Choose several')}</MenuItem><MenuItem onClick={() => { done(); setOrdering(shown) }}>{y('Put the names in order')}</MenuItem></div>}</Pop>
+            <div className="my-1 border-t border-[var(--hair)]" /><MenuItem onClick={() => { done(); setChoosing(true) }}>{f('Choose several')}</MenuItem><MenuItem onClick={() => { done(); setOrdering(shown) }}>{y('Put the names in order')}</MenuItem><MenuItem onClick={() => { done(); setBin(true) }}>{f('Deleted files')}</MenuItem></div>}</Pop>
         </div>
         <div role="status" className="text-[13px]">
           {going?.busy && <p className="mb-2 text-[var(--text-dim)]">{f('Keeping them: {{n}} of {{of}}', { n: Math.min(going.done + 1, going.of), of: going.of })}</p>}
@@ -189,8 +190,9 @@ export default function Papers({ project }: { project: Project }) {
       {ordering && <Suspense fallback={null}><Names list={ordering.map((x) => x.i)} all={m.list.map((x) => x.i)} acts={acts} onClose={() => setOrdering(null)} /></Suspense>}
       {/* Out of the list: with the last paper deleted there is no list, and this is the only way back. */}
       {!looked && notice}
+      {bin && <Suspense fallback={null}><GoneFiles project={project.id} onClose={() => setBin(false)} /></Suspense>}
       {gone && <Dialog title={gone.length === 1 ? f('Delete {{name}}?', { name: gone[0].i.name }) : y('Delete {{n}} papers?', { n: fmtInt(gone.length) })} onClose={() => setGone(null)} footer={<><Quiet onClick={() => setGone(null)}>{f('Cancel')}</Quiet><Danger onClick={() => { const l = gone; setGone(null); if (open && l.some((x) => x.p.id === open)) close(); void drop(l) }}>{gone.length === 1 ? f('Delete the file') : y('Delete')}</Danger></>}>
-        <p className="text-[13px]">{f('You can undo it until you leave this page. After that it does not come back. If you only want it out of one place, take it off there.')}</p>
+        <p className="text-[13px]">{goesText(f, Math.max(...gone.map((x) => bytesHere(x.p))))} {f('If you only want it out of one place, take it off there.')}</p>
         {gone.length === 1 && gone[0].at.length > 0 && <><p className="mt-3 text-[13px] font-medium">{f('These are left without it:')}</p><Places project={project} at={gone[0].at} /></>}
         {gone.length > 1 && gone.some((x) => x.at.length) && <p className="mt-2 text-[13px]">{y('{{n}} of them are attached to something, and that is left without them.', { n: fmtInt(gone.filter((x) => x.at.length).length) })}</p>}
       </Dialog>}

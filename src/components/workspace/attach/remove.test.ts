@@ -23,7 +23,7 @@ it('before a photo goes, all that uses it is said, each one with its address', a
   expect(at.map((w) => [w.text, w.to])).toEqual([['Incidencia 2: Cristal rayado', `issues/${g[0]}`], ['Tarea 1: Medir el hueco', 'work/1'], ['Incidencia 1: Marco roto', `issues/${g[1]}`]])
 })
 it('afterwards the issues and the task say it, signed and dated, and undone nothing is left of it', async () => {
-  const back = await removeFile(project, await one(), 'Omar', f, (await storedIssues())!); expect((await evidenceOf('p1')).proofs).toEqual([])
+  const back = (await removeFile(project, await one(), 'Omar', f, (await storedIssues())!))?.back; expect((await evidenceOf('p1')).proofs).toEqual([])
   const said = (await storedIssues())!.sort((a, b) => a.n - b.n).map((i) => i.comments.map((c) => `${c.by}: ${c.text}`)), text = 'Omar: Se borró del proyecto la foto «marco.jpg», que estaba aquí.'
   expect(said).toEqual([[text], [text], []]); expect(loadWork()![0].events.filter((e) => e.what === 'comment').map((e) => e.body)).toEqual([text.slice(6)])
   expect(await back!()).toBe(true); expect((await one()).name).toBe('marco.jpg')
@@ -35,7 +35,7 @@ it('a task that is not here any more is said with the name it had', async () => 
 it('the picture that an issue made of the photo goes with it, and comes back with it', async () => {
   const { getPictures } = await import('../../../lib/workspace/issues/store'), url = 'data:image/jpeg;base64,AAAA', view = (guid: string) => ({ guid, at: '2026-12-01T10:00:00.000Z', by: 'Omar' }) as never
   await changeIssues((l) => ({ issues: l.map((i) => (i.n === 1 ? { ...i, site: { proof: 'a', view: 'v1' }, viewpoints: [view('v0'), view('v1'), view('v2')] } : i)), pictures: { v0: url, v1: url, v2: url } }))
-  const its = async () => (await storedIssues())!.find((i) => i.n === 1)!, was = await its(), back = await removeFile(project, await one(), 'Omar', f, (await storedIssues())!)
+  const its = async () => (await storedIssues())!.find((i) => i.n === 1)!, was = await its(), back = (await removeFile(project, await one(), 'Omar', f, (await storedIssues())!))?.back
   expect((await its()).viewpoints.map((v) => v.guid)).toEqual(['v0', 'v2']); expect((await its()).site).toEqual({ proof: 'a' }); expect(Object.keys(await getPictures(['v0', 'v1', 'v2'])).sort()).toEqual(['v0', 'v2'])
   expect(await back!()).toBe(true); expect((await its()).viewpoints).toEqual(was.viewpoints); expect((await its()).site).toEqual(was.site); expect(await getPictures(['v1'])).toEqual({ v1: url })
 })

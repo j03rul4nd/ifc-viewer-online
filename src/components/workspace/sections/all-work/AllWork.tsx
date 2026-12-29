@@ -12,6 +12,7 @@ import WhatItDoes from '../../../covers/WhatItDoes'
 import ExampleHere, { useNoExample } from '../../first/ExampleHere'
 import More from '../../clean/More'
 import { useCame, useGone } from './gone'
+import { useGoneFiles } from '../../attach/GoneFiles'
 import { endHalf, half } from './half'
 import { draft } from '../../../../lib/workspace/keep/draft'
 import { useTx } from '../../i18n'
@@ -103,7 +104,7 @@ export default function AllWork() {
   const inScope = useMemo(() => all.entries.filter((e) => issueIn(e) && (!filter.project || e.projectId === filter.project)), [all.entries, filter.project])
   // Left half written: the window says it when it opens, and here is where it opens from on a phone.
   const [dropped, setDropped] = useState(0), left = useMemo(() => (making ? null : half()), [making, dropped]) // eslint-disable-line react-hooks/exhaustive-deps
-  const gone = useGone(), undoable = useCame(), allIssues = all.issues.length, [bin, setBin] = useState(false)
+  const gone = useGone(), goneToo = useGoneFiles(), nGone = (gone?.length ?? 0) + (goneToo?.length ?? 0), undoable = useCame(), allIssues = all.issues.length, [bin, setBin] = useState(false)
   const [doing, setDoing] = useState<Doing | null>(null), issueN = useMemo(() => list.filter((e) => issueIn(e)).length, [list])
   const lanes = useLanes(), { t: th } = useTh(), quickAccess = useQuickAccess(), [pinning, setPinning] = useState(false), here = writePlace({ open: null, these: [], view, whose: true }, at, '').replace(/^.*?workspace\//, ''), pinned = quickAccess.favKeys.has(`view:${here}`)
   const setView = (v: View): void => { try { localStorage.setItem(VIEW_KEY, v) } catch { /* private mode */ } go({ view: v, tab: 'work' }) }
@@ -127,7 +128,7 @@ export default function AllWork() {
           {issueN > 0 && <MenuItem onClick={go2(() => setDoing('paper'))}>{a('Report of the issues (PDF)')}</MenuItem>}
           {list.length > 0 && <MenuItem onClick={go2(() => setDoing('csv'))}>{a('Download this list for Excel (CSV)')}</MenuItem>}
           <MenuItem onClick={go2(() => (pinned ? quickAccess.toggle({ kind: 'view', id: here, label: '' }) : setPinning(true)))}>{pinned ? th('Take this view out of the menu') : th('Keep this view in the menu')}</MenuItem>
-          {!!gone?.length && <MenuItem onClick={go2(() => setBin(true))}>{a('Deleted')} ({gone.length})</MenuItem>}
+          {nGone > 0 && <MenuItem onClick={go2(() => setBin(true))}>{a('Deleted')} ({nGone})</MenuItem>}
         </> }}</More>}
         <span className={keys ? '' : 'max-sm:hidden'}><Primary onClick={() => setMaking(true)}><Plus aria-hidden size={16} />{a('New')}</Primary></span></>} />
       {/* The line is here from the first moment: it is the way everything is written. */}
