@@ -21,6 +21,8 @@ import { addItem, goalProgress, isOverdue, listProgress, newId, removeItem, setG
 import { loadOwnTemplates, loadRuns, saveOwnTemplates, saveRuns, STORE_EVENT } from '../../../lib/workspace-workflows/store'
 import { REGISTER_EVENT } from '../../../lib/tender/register-store'
 import ClientTemplates from './ClientTemplates'
+import { useRoundOn } from './round/on'
+import { useW } from '../clean/strings'
 
 const TABS = [{ id: 'runs', label: 'Workflows' }, { id: 'clients', label: 'Client templates' }, { id: 'checklists', label: 'Checklists & goals' }] as const
 type TabId = typeof TABS[number]['id']
@@ -98,7 +100,7 @@ function RunCard({ run, signals, onChange, onRemove, onSave }: { run: WorkflowRu
   )
 }
 
-function WorkflowsTab({ go }: { go: SectionProps['actions']['go'] }) {
+function WorkflowsTab({ go, own_ }: { go: SectionProps['actions']['go']; own_: boolean }) {
   const tx = useTx()
   const signals = useSignals()
   const [runs, setRunsState] = useState<WorkflowRun[]>(() => loadRuns())
@@ -152,10 +154,10 @@ function WorkflowsTab({ go }: { go: SectionProps['actions']['go'] }) {
           })}
         </div>
       </section>
-      <Panel className="p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+      {!own_ && <Panel className="p-4 flex flex-col sm:flex-row sm:items-center gap-3">
         <p className="flex-1 m-0 text-[13px] text-[var(--text-dim)]">{tx('Doing the same check every time? Automations run it on their own when a version or delivery arrives.')}</p>
         <Quiet onClick={() => go('automations')}>{tx('See automations')}</Quiet>
-      </Panel>
+      </Panel>}
       {saving && (
         <Dialog title={tx('Save as my template')} onClose={() => setSaving(null)}
           footer={<><Quiet onClick={() => setSaving(null)}>{tx('Cancel')}</Quiet><Primary disabled={!name.trim()} onClick={() => { setOwn([...own, templateFromRun(saving, name)]); setSaving(null) }}>{tx('Save')}</Primary></>}>
@@ -319,13 +321,13 @@ function ChecklistsTab({ data }: { data: SectionProps['data'] }) {
 }
 
 export default function Workflows({ data, actions }: SectionProps) {
-  const tx = useTx()
+  const tx = useTx(), round = useRoundOn(), w = useW()
   const [tab, setTab] = useSubTab<TabId>('workflows', TABS)
   return (
     <>
-      <Head title={tx('Workflows')} sub={tx('Typical jobs step by step, with the next action one click away. Checklists and goals for you and the team. Kept in this browser.')} />
+      <Head title={tx('Workflows')} sub={round ? w('The usual jobs, step by step.') : tx('Typical jobs step by step, with the next action one click away. Checklists and goals for you and the team. Kept in this browser.')} />
       <Tabs tabs={TABS} value={tab} onChange={setTab} label={tx('Workflows')} />
-      {tab === 'runs' ? <WorkflowsTab go={actions.go} /> : tab === 'clients' ? <ClientTemplates onStarted={() => setTab('runs')} /> : <ChecklistsTab data={data} />}
+      {tab === 'runs' ? <WorkflowsTab go={actions.go} own_={!!data.own} /> : tab === 'clients' ? <ClientTemplates onStarted={() => setTab('runs')} /> : <ChecklistsTab data={data} />}
     </>
   )
 }

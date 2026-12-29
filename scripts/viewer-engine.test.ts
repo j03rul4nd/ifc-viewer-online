@@ -4,7 +4,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
-import { opensWithoutViewer } from '../src/lib/plain-home'
+import { opensWithoutViewer, opensWorkspace } from '../src/lib/plain-home'
 
 const SRC = path.resolve(__dirname, '../src')
 
@@ -52,5 +52,11 @@ describe('the 3D engine loads apart from the app', () => {
     const at = (url: string): boolean => opensWithoutViewer(new URL(url, 'https://x.test'))
     for (const u of ['/', '/es/', '/ja/', '/?utm_source=a&utm_medium=b', '/?ref=joel', '/#features']) expect(at(u), u).toBe(true)
     for (const u of ['/?model=a.ifc', '/?embed=1', '/?scene=x', '/?frag=x', '/?utm_source=a&model=b.ifc', '/#scene=x', '/#r=x', '/#report=x', '/workspace', '/account', '/xx/', '/es/blog/']) expect(at(u), u).toBe(false)
+  })
+
+  it('the workspace opens without it, unless its address names something to see', () => {
+    const at = (url: string): boolean => opensWorkspace(new URL(url, 'https://x.test'))
+    for (const u of ['/workspace', '/workspace/', '/workspace/work?preview=pricing&round=1&site=1&lang=es', '/workspace/round/p_1/d_1/review?round=1', '/workspace#top']) expect(at(u), u).toBe(true)
+    for (const u of ['/', '/workspaces', '/es/workspace', '/?together=p_1', '/workspace?model=a.ifc', '/workspace?round=1&embed=1', '/workspace?scene=x', '/workspace?frag=x', '/workspace?scan=a.laz', '/workspace#scene=x', '/workspace#r=x']) expect(at(u), u).toBe(false)
   })
 })

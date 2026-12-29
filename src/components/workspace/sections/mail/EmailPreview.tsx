@@ -7,7 +7,7 @@ import type { Mx } from './model'
 export function EmailPreview({ html, mx }: { html: (theme: 'light' | 'dark') => string; mx: Mx }) {
   const [device, setDevice] = useState<'desktop' | 'phone'>('desktop')
   const [theme, setTheme] = useState<'light' | 'dark'>('light')
-  const seg = (on: boolean) => `inline-flex items-center gap-1.5 h-[30px] px-2.5 text-[12px] rounded-[6px] ${on ? 'bg-[var(--surface-2)] text-[var(--text)]' : 'text-[var(--text-faint)]'}`
+  const seg = (on: boolean) => `inline-flex items-center gap-1.5 h-[30px] px-2.5 text-[12px] rounded-[6px] ${on ? 'bg-[var(--chosen,var(--surface-2))] text-[var(--text)]' : 'text-[var(--text-faint)]'}`
   return (
     <div className="min-w-0">
       <div className="flex flex-wrap gap-2 mb-2">

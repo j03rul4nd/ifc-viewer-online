@@ -73,6 +73,13 @@ export interface SdkSiteCommand {
   placeAt?: { lat: number; lon: number }
   /** App only: open the own-source form with this address filled in. Nothing is saved until the user does. */
   customSource?: string
+  /** App only (a saved scene): where the active model stands, for this session. Nothing that is saved changes. */
+  placement?: { lat: number; lon: number; rotationDeg: number; heightOffsetM: number }
+  /** App only (a saved scene): how loud the surroundings are, and the fine tuning of the look. */
+  tone?: 'natural' | 'neutral'
+  tuning?: { exposure?: number; glow?: number }
+  /** App only (a saved scene): the light over the relief as it was, after the look, that puts the one of today. */
+  relief?: Partial<import('./geo/geo-types').TerrainLook>
   /** Art direction (map-look MAP_LOOKS id): the map comes up in this look. */
   look?: string
   /** Once the scene is built, play a time-of-day transition to this look. */

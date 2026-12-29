@@ -11,10 +11,10 @@
   },
   "peaks": {
     "open": "Identificar cimas en una foto",
-    "heic": "Las fotos HEIC aún no son compatibles. Exporta la foto como JPEG (Compartir → Guardar como JPEG, o Cámara → Formatos → Más compatible) y vuelve a intentarlo.",
-    "noGps": "Esta foto no tiene posición GPS. Hazla con la ubicación activada, en JPEG.",
+    "cannotOpen": "Esta foto no se pudo abrir. Puede estar dañada: cópiala otra vez desde el teléfono.",
+    "noGps": "Esta foto no tiene posición GPS. Hazla con la ubicación activada.",
     "noSky": "No se encuentra una línea de cielo clara en esta foto.",
-    "pick": "Elige una foto de montaña (JPEG con GPS)",
+    "pick": "Elige una foto de montaña (con GPS)",
     "working": "Leyendo el horizonte…",
     "labels": "Nombres de cimas",
     "fit": "Ajuste",

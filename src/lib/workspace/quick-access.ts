@@ -3,7 +3,7 @@
 // browser only (localStorage, `ifc-ws-quick:*`): nothing goes to a server.
 // Pure functions over an injectable Storage so they are testable without a DOM.
 
-export type QuickKind = 'section' | 'project' | 'file'
+export type QuickKind = 'section' | 'project' | 'file' | /** A page as somebody left it, with its filter: `id` is its path. */ 'view'
 
 /** What a quick-access entry points at. `key` is `<kind>:<id>`. */
 export interface QuickRef {
@@ -54,7 +54,7 @@ function write(s: Store | null, key: string, value: unknown): void {
 
 const valid = (e: unknown): e is QuickEntry => {
   const x = e as QuickEntry
-  return !!x && typeof x.id === 'string' && typeof x.label === 'string' && (x.kind === 'section' || x.kind === 'project' || x.kind === 'file')
+  return !!x && typeof x.id === 'string' && typeof x.label === 'string' && (x.kind === 'section' || x.kind === 'project' || x.kind === 'file' || x.kind === 'view')
 }
 
 /** Notes a visit: moves it to the front of the recents and counts it. */
@@ -102,6 +102,15 @@ export function toggleFavourite(ref: QuickRef, now = Date.now(), s: Store | null
   if (favs.some((f) => f.key === key)) { write(s, K_FAVS, favs.filter((f) => f.key !== key)); return false }
   write(s, K_FAVS, [...favs, { ...ref, key, at: now, count: 0 }].slice(-MAX_FAVS))
   return true
+}
+
+/** Takes out what does not exist any more, as if it had never been opened. */
+export function forgetVisits(keys: readonly string[], s: Store | null = defaultStore()): void {
+  const out = new Set(keys), has = (l: readonly { key: string }[]): boolean => l.some((e) => out.has(e.key))
+  const rec = read<QuickEntry[]>(s, K_RECENT, []), favs = read<QuickEntry[]>(s, K_FAVS, []), counts = read<Record<string, QuickEntry>>(s, K_COUNTS, {})
+  if (has(rec)) write(s, K_RECENT, rec.filter((e) => !out.has(e.key)))
+  if (has(favs)) write(s, K_FAVS, favs.filter((e) => !out.has(e.key)))
+  if (keys.some((k) => k in counts)) write(s, K_COUNTS, Object.fromEntries(Object.entries(counts).filter(([k]) => !out.has(k))))
 }
 
 /** Favourites first (pinned), then the rest without repeating them. */

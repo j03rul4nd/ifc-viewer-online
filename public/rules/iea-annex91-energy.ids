@@ -1,0 +1,1332 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ids xmlns="http://standards.buildingsmart.org/IDS" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://standards.buildingsmart.org/IDS http://standards.buildingsmart.org/IDS/1.0/ids.xsd">
+    <!-- Created with the IDS4ALL Converter developed by Simon Fischer, Harald Urban, Konstantin Höbart, and Christian Schranz of TU Wien Research Unit Digital Building Process (https://www.tuwien.at/en/cee/ibb/zdb). -->
+	<info>
+        <title>IDS for Building Performance Simulation</title>
+        <version>1.0</version>
+        <description>IEA EBC Annex 91 Project</description>
+        <author>simon.fischer@tuwien.ac.at</author>
+        <date>2025-12-16</date>
+    </info>
+    <specifications>
+        <specification name="Specification 1: IFCPROJECT" ifcVersion="IFC4">
+            <applicability minOccurs="1" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCPROJECT</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>Name</simpleValue>
+                    </name>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>LongName</simpleValue>
+                    </name>
+                </attribute>
+            </requirements>
+        </specification>
+        <specification name="Specification 2: IFCSITE" ifcVersion="IFC4">
+            <applicability minOccurs="1" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCSITE</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>Name</simpleValue>
+                    </name>
+                </attribute>
+                <attribute cardinality="prohibited">
+                    <name>
+                        <simpleValue>Name</simpleValue>
+                    </name>
+                    <value>
+                        <simpleValue>Default</simpleValue>
+                    </value>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>RefLatitude</simpleValue>
+                    </name>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>RefLongitude</simpleValue>
+                    </name>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>RefElevation</simpleValue>
+                    </name>
+                </attribute>
+            </requirements>
+        </specification>
+        <specification name="Specification 3: IFCGEOMETRICREPRESENTATIONCONTEXT" ifcVersion="IFC4">
+            <applicability minOccurs="1" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCGEOMETRICREPRESENTATIONCONTEXT</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>TrueNorth</simpleValue>
+                    </name>
+                </attribute>
+            </requirements>
+        </specification>
+        <specification name="Specification 4: IFCBUILDING" ifcVersion="IFC4">
+            <applicability minOccurs="1" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCBUILDING</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>Name</simpleValue>
+                    </name>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>LongName</simpleValue>
+                    </name>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>BuildingAddress</simpleValue>
+                    </name>
+                </attribute>
+                <property dataType="IFCLABEL" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_BuildingCommon</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>YearOfConstruction</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+        <specification name="Specification 5: IFCBUILDING IFCBUILDINGSTOREY" ifcVersion="IFC4">
+            <applicability minOccurs="1" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <xs:restriction base="xs:string">
+                            <xs:enumeration value="IFCBUILDING" />
+                            <xs:enumeration value="IFCBUILDINGSTOREY" />
+                        </xs:restriction>
+                    </name>
+                </entity>
+                <attribute>
+                    <name>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value="Elevation.*" />
+                        </xs:restriction>
+                    </name>
+                </attribute>
+            </applicability>
+            <requirements />
+        </specification>
+        <specification name="Specification 6: IFCBUILDINGSTOREY" ifcVersion="IFC4">
+            <applicability minOccurs="1" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCBUILDINGSTOREY</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>Name</simpleValue>
+                    </name>
+                </attribute>
+            </requirements>
+        </specification>
+        <specification name="Specification 7: IFCBEAM" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCBEAM</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCTHERMALTRANSMITTANCEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_BeamCommon</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ThermalTransmittance</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCVOLUMEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_BeamBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetVolume</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCDURATION" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ServiceLife</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ServiceLifeDuration</simpleValue>
+                    </baseName>
+                </property>
+                <material cardinality="required">
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value=".*" />
+                        </xs:restriction>
+                    </value>
+                </material>
+            </requirements>
+        </specification>
+        <specification name="Specification 8: IFCBUILDINGELEMENTPROXY" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCBUILDINGELEMENTPROXY</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCTHERMALTRANSMITTANCEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_BuildingElementProxyCommon</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ThermalTransmittance</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCVOLUMEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_BuildingElementProxyQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetVolume</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCDURATION" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ServiceLife</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ServiceLifeDuration</simpleValue>
+                    </baseName>
+                </property>
+                <material cardinality="required">
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value=".*" />
+                        </xs:restriction>
+                    </value>
+                </material>
+            </requirements>
+        </specification>
+        <specification name="Specification 9: IFCCHIMNEY" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCCHIMNEY</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCTHERMALTRANSMITTANCEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ChimneyCommon</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ThermalTransmittance</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+        <specification name="Specification 10: IFCCOLUMN" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCCOLUMN</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCTHERMALTRANSMITTANCEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ColumnCommon</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ThermalTransmittance</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCVOLUMEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_ColumnBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetVolume</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCDURATION" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ServiceLife</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ServiceLifeDuration</simpleValue>
+                    </baseName>
+                </property>
+                <material cardinality="required">
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value=".*" />
+                        </xs:restriction>
+                    </value>
+                </material>
+            </requirements>
+        </specification>
+        <specification name="Specification 11: IFCCOVERING" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCCOVERING</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCTHERMALTRANSMITTANCEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_CoveringCommon</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ThermalTransmittance</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCAREAMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_CoveringBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetArea</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+        <specification name="Specification 12: IFCCURTAINWALL" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCCURTAINWALL</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCTHERMALTRANSMITTANCEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_CurtainWallCommon</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ThermalTransmittance</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCDURATION" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ServiceLife</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ServiceLifeDuration</simpleValue>
+                    </baseName>
+                </property>
+                <material cardinality="required">
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value=".*" />
+                        </xs:restriction>
+                    </value>
+                </material>
+            </requirements>
+        </specification>
+        <specification name="Specification 13: IFCDOOR" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCDOOR</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>Name</simpleValue>
+                    </name>
+                </attribute>
+                <property dataType="IFCTHERMALTRANSMITTANCEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_DoorCommon</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ThermalTransmittance</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCDURATION" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ServiceLife</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ServiceLifeDuration</simpleValue>
+                    </baseName>
+                </property>
+                <material cardinality="required">
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value=".*" />
+                        </xs:restriction>
+                    </value>
+                </material>
+            </requirements>
+        </specification>
+        <specification name="Specification 14: IFCFOOTING" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCFOOTING</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCVOLUMEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_FootingBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetVolume</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCDURATION" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ServiceLife</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ServiceLifeDuration</simpleValue>
+                    </baseName>
+                </property>
+                <material cardinality="required">
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value=".*" />
+                        </xs:restriction>
+                    </value>
+                </material>
+            </requirements>
+        </specification>
+        <specification name="Specification 15: IFCMATERIAL" ifcVersion="IFC4">
+            <applicability minOccurs="1" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCMATERIAL</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCMASSDENSITYMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_MaterialCommon</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>MassDensity</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+        <specification name="Specification 16: IFCMATERIALLAYER" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCMATERIALLAYER</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>LayerThickness</simpleValue>
+                    </name>
+                </attribute>
+            </requirements>
+        </specification>
+        <specification name="Specification 17: IFCMEMBER" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCMEMBER</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCTHERMALTRANSMITTANCEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_MemberCommon</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ThermalTransmittance</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCVOLUMEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_MemberBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetVolume</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCDURATION" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ServiceLife</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ServiceLifeDuration</simpleValue>
+                    </baseName>
+                </property>
+                <material cardinality="required">
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value=".*" />
+                        </xs:restriction>
+                    </value>
+                </material>
+            </requirements>
+        </specification>
+        <specification name="Specification 18: IFCPLATE" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCPLATE</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCTHERMALTRANSMITTANCEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_PlateCommon</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ThermalTransmittance</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCAREAMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_PlateBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetArea</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCVOLUMEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_PlateBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetVolume</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCDURATION" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ServiceLife</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ServiceLifeDuration</simpleValue>
+                    </baseName>
+                </property>
+                <material cardinality="required">
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value=".*" />
+                        </xs:restriction>
+                    </value>
+                </material>
+            </requirements>
+        </specification>
+        <specification name="Specification 19: IFCRAMP" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCRAMP</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCAREAMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_RampFlightBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetArea</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+        <specification name="Specification 20: IFCRAMPFLIGHT" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCRAMPFLIGHT</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCVOLUMEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_RampFlightBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetVolume</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+        <specification name="Specification 21: IFCRELSPACEBOUNDARY2NDLEVEL IFCRELSPACEBOUNDARY" ifcVersion="IFC4">
+            <applicability minOccurs="1" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <xs:restriction base="xs:string">
+                            <xs:enumeration value="IFCRELSPACEBOUNDARY2NDLEVEL" />
+                            <xs:enumeration value="IFCRELSPACEBOUNDARY" />
+                        </xs:restriction>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements />
+        </specification>
+        <specification name="Specification 22: IFCRELSPACEBOUNDARY" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCRELSPACEBOUNDARY</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>Name</simpleValue>
+                    </name>
+                    <value>
+                        <simpleValue>2ndLevel</simpleValue>
+                    </value>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>Description</simpleValue>
+                    </name>
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:enumeration value="2a" />
+                            <xs:enumeration value="2b" />
+                        </xs:restriction>
+                    </value>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>RelatingSpace</simpleValue>
+                    </name>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>ConnectionGeometry</simpleValue>
+                    </name>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>PhysicalOrVirtualBoundary</simpleValue>
+                    </name>
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:enumeration value="PHYSICAL" />
+                            <xs:enumeration value="VIRTUAL" />
+                        </xs:restriction>
+                    </value>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>InternalOrExternalBoundary</simpleValue>
+                    </name>
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:enumeration value="EXTERNAL" />
+                            <xs:enumeration value="EXTERNAL_EARTH" />
+                            <xs:enumeration value="EXTERNAL_FIRE" />
+                            <xs:enumeration value="EXTERNAL_WATER" />
+                            <xs:enumeration value="INTERNAL" />
+                        </xs:restriction>
+                    </value>
+                </attribute>
+            </requirements>
+        </specification>
+        <specification name="Specification 23: IFCRELSPACEBOUNDARY2NDLEVEL" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCRELSPACEBOUNDARY2NDLEVEL</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>Description</simpleValue>
+                    </name>
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:enumeration value="2a" />
+                            <xs:enumeration value="2b" />
+                        </xs:restriction>
+                    </value>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>RelatingSpace</simpleValue>
+                    </name>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>ConnectionGeometry</simpleValue>
+                    </name>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>PhysicalOrVirtualBoundary</simpleValue>
+                    </name>
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:enumeration value="PHYSICAL" />
+                            <xs:enumeration value="VIRTUAL" />
+                        </xs:restriction>
+                    </value>
+                </attribute>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>InternalOrExternalBoundary</simpleValue>
+                    </name>
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:enumeration value="EXTERNAL" />
+                            <xs:enumeration value="EXTERNAL_EARTH" />
+                            <xs:enumeration value="EXTERNAL_FIRE" />
+                            <xs:enumeration value="EXTERNAL_WATER" />
+                            <xs:enumeration value="INTERNAL" />
+                        </xs:restriction>
+                    </value>
+                </attribute>
+            </requirements>
+        </specification>
+        <specification name="Specification 24: IFCRELSPACEBOUNDARY2NDLEVEL" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCRELSPACEBOUNDARY2NDLEVEL</simpleValue>
+                    </name>
+                </entity>
+                <attribute>
+                    <name>
+                        <simpleValue>CorrespondingBoundary</simpleValue>
+                    </name>
+                </attribute>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>Description</simpleValue>
+                    </name>
+                    <value>
+                        <simpleValue>2a</simpleValue>
+                    </value>
+                </attribute>
+            </requirements>
+        </specification>
+        <specification name="Specification 25: IFCRELSPACEBOUNDARY2NDLEVEL" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCRELSPACEBOUNDARY2NDLEVEL</simpleValue>
+                    </name>
+                </entity>
+                <attribute>
+                    <name>
+                        <simpleValue>PhysicalOrVirtualBoundary</simpleValue>
+                    </name>
+                    <value>
+                        <simpleValue>PHYSICAL</simpleValue>
+                    </value>
+                </attribute>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>RelatedBuildingElement</simpleValue>
+                    </name>
+                </attribute>
+            </requirements>
+        </specification>
+        <specification name="Specification 26: IFCRELSPACEBOUNDARY" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCRELSPACEBOUNDARY</simpleValue>
+                    </name>
+                </entity>
+                <attribute>
+                    <name>
+                        <simpleValue>PhysicalOrVirtualBoundary</simpleValue>
+                    </name>
+                    <value>
+                        <simpleValue>PHYSICAL</simpleValue>
+                    </value>
+                </attribute>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>RelatedBuildingElement</simpleValue>
+                    </name>
+                </attribute>
+            </requirements>
+        </specification>
+        <specification name="Specification 27: IFCROOF" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCROOF</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>Name</simpleValue>
+                    </name>
+                </attribute>
+                <property dataType="IFCTHERMALTRANSMITTANCEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_RoofCommon</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ThermalTransmittance</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCAREAMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_RoofBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetArea</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCDURATION" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ServiceLife</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ServiceLifeDuration</simpleValue>
+                    </baseName>
+                </property>
+                <material cardinality="required">
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value=".*" />
+                        </xs:restriction>
+                    </value>
+                </material>
+            </requirements>
+        </specification>
+        <specification name="Specification 28: IFCSENSOR" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCSENSOR</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <partOf relation="IFCRELCONTAINEDINSPATIALSTRUCTURE" cardinality="required">
+                    <entity>
+                        <name>
+                            <simpleValue>IFCSPACE</simpleValue>
+                        </name>
+                    </entity>
+                </partOf>
+            </requirements>
+        </specification>
+        <specification name="Specification 29: IFCSHADINGDEVICE" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCSHADINGDEVICE</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <entity>
+                    <name>
+                        <simpleValue>IFCSHADINGDEVICE</simpleValue>
+                    </name>
+                    <predefinedType>
+                        <xs:restriction base="xs:string">
+                            <xs:enumeration value="AWNING" />
+                            <xs:enumeration value="JALOUSIE" />
+                            <xs:enumeration value="SHUTTER" />
+                            <xs:enumeration value="USERDEFINED" />
+                            <xs:enumeration value="NOTDEFINED" />
+                        </xs:restriction>
+                    </predefinedType>
+                </entity>
+                <property dataType="IFCTHERMALTRANSMITTANCEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ShadingDeviceCommon</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ThermalTransmittance</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+        <specification name="Specification 30: IFCSLAB" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCSLAB</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>Name</simpleValue>
+                    </name>
+                </attribute>
+                <property dataType="IFCTHERMALTRANSMITTANCEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_SlabCommon</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ThermalTransmittance</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCAREAMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_SlabBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetArea</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCVOLUMEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_SlabBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetVolume</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCDURATION" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ServiceLife</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ServiceLifeDuration</simpleValue>
+                    </baseName>
+                </property>
+                <material cardinality="required">
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value=".*" />
+                        </xs:restriction>
+                    </value>
+                </material>
+            </requirements>
+        </specification>
+        <specification name="Specification 31: IFCSPACE" ifcVersion="IFC4">
+            <applicability minOccurs="1" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCSPACE</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <partOf relation="IFCRELASSIGNSTOGROUP" cardinality="required">
+                    <entity>
+                        <name>
+                            <simpleValue>IFCZONE</simpleValue>
+                        </name>
+                    </entity>
+                </partOf>
+                <attribute cardinality="required">
+                    <name>
+                        <simpleValue>Name</simpleValue>
+                    </name>
+                </attribute>
+                <property dataType="IFCVOLUMEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_SpaceBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>GrossVolume</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCAREAMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_SpaceBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>GrossFloorArea</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCLABEL" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_SpaceOccupancyRequirements</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>OccupancyType</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCVOLUMETRICFLOWRATEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_AirSideSystemInformation</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>Ventilation</simpleValue>
+                    </baseName>
+                    <value>
+                        <xs:restriction base="xs:double">
+                            <xs:minExclusive value="0.0" fixed="false" />
+                        </xs:restriction>
+                    </value>
+                </property>
+                <property dataType="IFCVOLUMEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_SpaceBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetVolume</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+        <specification name="Specification 32: IFCSTAIRFLIGHT" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCSTAIRFLIGHT</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCVOLUMEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_StairFlightBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetVolume</simpleValue>
+                    </baseName>
+                </property>
+            </requirements>
+        </specification>
+        <specification name="Specification 33: IFCWALL" ifcVersion="IFC4">
+            <applicability minOccurs="1" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCWALL</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <entity>
+                    <name>
+                        <simpleValue>IFCWALL</simpleValue>
+                    </name>
+                    <predefinedType>
+                        <xs:restriction base="xs:string">
+                            <xs:enumeration value="ELEMENTEDWALL" />
+                            <xs:enumeration value="MOVABLE" />
+                            <xs:enumeration value="PARAPET" />
+                            <xs:enumeration value="PARTITIONING" />
+                            <xs:enumeration value="PLUMBINGWALL" />
+                            <xs:enumeration value="POLYGONAL" />
+                            <xs:enumeration value="SHEAR" />
+                            <xs:enumeration value="SOLIDWALL" />
+                            <xs:enumeration value="STANDARD" />
+                            <xs:enumeration value="USERDEFINED" />
+                            <xs:enumeration value="NOTDEFINED" />
+                        </xs:restriction>
+                    </predefinedType>
+                </entity>
+                <property dataType="IFCBOOLEAN" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_WallCommon</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>IsExternal</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCTHERMALTRANSMITTANCEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_WallCommon</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ThermalTransmittance</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCVOLUMEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Qto_WallBaseQuantities</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>NetVolume</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCDURATION" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ServiceLife</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ServiceLifeDuration</simpleValue>
+                    </baseName>
+                </property>
+                <material cardinality="required">
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value=".*" />
+                        </xs:restriction>
+                    </value>
+                </material>
+            </requirements>
+        </specification>
+        <specification name="Specification 34: IFCWINDOW" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCWINDOW</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <entity>
+                    <name>
+                        <simpleValue>IFCWINDOW</simpleValue>
+                    </name>
+                    <predefinedType>
+                        <xs:restriction base="xs:string">
+                            <xs:enumeration value="LIGHTDOME" />
+                            <xs:enumeration value="SKYLIGHT" />
+                            <xs:enumeration value="WINDOW" />
+                            <xs:enumeration value="USERDEFINED" />
+                            <xs:enumeration value="NOTDEFINED" />
+                        </xs:restriction>
+                    </predefinedType>
+                </entity>
+                <property dataType="IFCDURATION" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ServiceLife</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ServiceLifeDuration</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCTHERMALTRANSMITTANCEMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_WindowCommon</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ThermalTransmittance</simpleValue>
+                    </baseName>
+                </property>
+                <property dataType="IFCNORMALISEDRATIOMEASURE" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_DoorWindowGlazingType</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>SolarHeatGainTransmittance</simpleValue>
+                    </baseName>
+                </property>
+                <material cardinality="required">
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value=".*" />
+                        </xs:restriction>
+                    </value>
+                </material>
+            </requirements>
+        </specification>
+        <specification name="Specification 35: IFCSTAIR" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCSTAIR</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCDURATION" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ServiceLife</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ServiceLifeDuration</simpleValue>
+                    </baseName>
+                </property>
+                <material cardinality="required">
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value=".*" />
+                        </xs:restriction>
+                    </value>
+                </material>
+            </requirements>
+        </specification>
+        <specification name="Specification 36: IFCRAILING" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCRAILING</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCDURATION" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ServiceLife</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ServiceLifeDuration</simpleValue>
+                    </baseName>
+                </property>
+                <material cardinality="required">
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value=".*" />
+                        </xs:restriction>
+                    </value>
+                </material>
+            </requirements>
+        </specification>
+        <specification name="Specification 37: IFCSYSTEMFURNITUREELEMENT" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCSYSTEMFURNITUREELEMENT</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCDURATION" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ServiceLife</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ServiceLifeDuration</simpleValue>
+                    </baseName>
+                </property>
+                <material cardinality="required">
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value=".*" />
+                        </xs:restriction>
+                    </value>
+                </material>
+            </requirements>
+        </specification>
+        <specification name="Specification 38: IFCAIRTERMINAL" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCAIRTERMINAL</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCDURATION" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ServiceLife</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ServiceLifeDuration</simpleValue>
+                    </baseName>
+                </property>
+                <material cardinality="required">
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value=".*" />
+                        </xs:restriction>
+                    </value>
+                </material>
+            </requirements>
+        </specification>
+        <specification name="Specification 39: IFCLIGHTFIXTURE" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCLIGHTFIXTURE</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCDURATION" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ServiceLife</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ServiceLifeDuration</simpleValue>
+                    </baseName>
+                </property>
+                <material cardinality="required">
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value=".*" />
+                        </xs:restriction>
+                    </value>
+                </material>
+            </requirements>
+        </specification>
+        <specification name="Specification 40: IFCFLOWTERMINAL" ifcVersion="IFC4">
+            <applicability minOccurs="0" maxOccurs="unbounded">
+                <entity>
+                    <name>
+                        <simpleValue>IFCFLOWTERMINAL</simpleValue>
+                    </name>
+                </entity>
+            </applicability>
+            <requirements>
+                <property dataType="IFCDURATION" cardinality="required">
+                    <propertySet>
+                        <simpleValue>Pset_ServiceLife</simpleValue>
+                    </propertySet>
+                    <baseName>
+                        <simpleValue>ServiceLifeDuration</simpleValue>
+                    </baseName>
+                </property>
+                <material cardinality="required">
+                    <value>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value=".*" />
+                        </xs:restriction>
+                    </value>
+                </material>
+            </requirements>
+        </specification>
+    </specifications>
+</ids>

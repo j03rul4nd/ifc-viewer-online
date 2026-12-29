@@ -21,7 +21,9 @@
 import { IfcAPI } from 'web-ifc'
 import { checkSpec, summarizeResults } from '../lib/ids/ids-engine'
 import { listedCount, MAX_LISTED_FAILURES, setStoreys } from '../lib/ids/ids-failures'
+import { needsStorey } from '../lib/ids/ids-except'
 import { gatherIdsElements, resolveStoreyNames } from '../lib/ids/ids-gather'
+import { acrossVersions, cannotTell } from '../lib/ids/ids-other-version'
 import { profileModel } from '../lib/ids/ids-author'
 import type { IdsErrorCode, IdsPhase, IdsSpecResult } from '../lib/ids/ids-types'
 import { parseIdsInMsg, type IdsCheckMsg, type IdsOutMsg } from '../lib/worker-schemas'
@@ -69,7 +71,8 @@ function classifyError(err: unknown): IdsErrorCode {
 }
 
 async function runCheck(msg: IdsCheckMsg): Promise<void> {
-  const { id, doc } = msg
+  const { id } = msg
+  const doc = msg.options?.anyVersion ? { ...msg.doc, specifications: msg.doc.specifications.map(acrossVersions) } : msg.doc
   const progress = makeProgressPoster(id)
   let api: IfcAPI | null = null
   let modelId = -1
@@ -126,6 +129,14 @@ async function runCheck(msg: IdsCheckMsg): Promise<void> {
       return
     }
 
+    // An exception by storey needs the storey of each thing before checking.
+    if (doc.specifications.some((s) => needsStorey(s.except))) {
+      const names = await resolveStoreyNames(api, modelId, elements.map((e) => e.expressId), {
+        yieldNow: tick, throwIfCancelled: () => throwIfCancelled(id),
+      })
+      for (const e of elements) e.storey = names.get(e.expressId) ?? null
+    }
+
     // Check phase: per-spec, yielding on a time budget so cancel stays responsive
     // even with many specs (one pathological spec is covered by the runner's
     // 2 s hard-terminate).
@@ -141,7 +152,7 @@ async function runCheck(msg: IdsCheckMsg): Promise<void> {
       }
       const spec = checkSpec(doc.specifications[i], elements, { modelSchema, moreLimit })
       moreLimit -= listedCount(spec) - spec.failures.length
-      specs.push(spec)
+      specs.push(msg.options?.anyVersion && cannotTell(doc.specifications[i], modelSchema) ? { ...spec, status: 'na', skippedReason: 'ifcVersion', applicableCount: 0, passedCount: 0, failedCount: 0, failures: [], more: undefined } : spec)
       progress('check', 75 + ((i + 1) / totalSpecs) * 25)
     }
 
@@ -190,12 +201,13 @@ self.onmessage = (e: MessageEvent<unknown>): void => {
     cancelledRuns.add(msg.id)
     return
   }
-  // One check per worker lifetime (the runner spawns one worker per job). A
-  // second check-ids is answered rather than dropped: this worker will never run
-  // it, and a silent return would leave that caller waiting out its 120 s
-  // watchdog and then blaming a timeout.
+  // One check at a time. In the browser each job has its own worker; in Node (the
+  // MCP server, the program that checks what arrives) the same one is asked again
+  // and again. A second one while the first runs is answered rather than dropped:
+  // a silent return would leave that caller waiting out its 120 s watchdog and
+  // then blaming a timeout.
   if (checkStarted) {
-    post({ type: 'error', id: msg.id, code: 'unknown', message: 'This IDS worker already ran a check — spawn a new worker per check' })
+    post({ type: 'error', id: msg.id, code: 'unknown', message: 'This IDS worker is already running a check' })
     return
   }
   checkStarted = true
@@ -207,7 +219,7 @@ self.onmessage = (e: MessageEvent<unknown>): void => {
     try {
       post({ type: 'error', id: msg.id, code: classifyError(err), message: err instanceof Error ? err.message : String(err) })
     } catch { /* postMessage itself is gone — the runner's watchdog is the last resort */ }
-  })
+  }).finally(() => { checkStarted = false })
 }
 
 export {}

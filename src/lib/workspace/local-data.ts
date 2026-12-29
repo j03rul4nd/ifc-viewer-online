@@ -5,8 +5,12 @@
 import { allIssues } from './issues/store'
 import { loadProjects } from './projects/store'
 import { localCdeStore } from './cde/store'
+import { SITE_DBS } from '../site/site-copy'
 
-const DATABASES = ['ifc-workspace-projects', 'ifc-workspace-issues', 'ifc-workspace-cde']
+/** All that is deleted, and all that has to be in the full copy or say why it is not (./projects/copy/whole.test.ts). */
+export const DATABASES = ['ifc-workspace-projects', 'ifc-workspace-issues', 'ifc-workspace-cde', 'ifc-workspace-rounds', 'ifc-workspace-round-clash', 'ifc-workspace-decisions', 'ifc-workspace-doing', 'ifc-workspace-folders', 'ifc-workspace-evidence', 'ifc-workspace-places', 'ifc-covers', 'ifc-workspace-cuts', 'ifc-workspace-bcf']
+/** Not in the copy, because it can be made or read again, or was deleted (the test says why of each one), but it says things of the projects: it goes with the rest. */
+export const MADE_AGAIN = ['ifc-workspace-shared', 'ifc-scene-reach', 'ifc-compare-pictures', 'ifc-workspace-bin', 'ifc-workspace-build', 'ifc-workspace-outbox', 'ifc-workspace-faces', 'ifc-workspace-rule-answers']
 const KEYS = /^(ifc:workspace-|ifc-ws-|ifc:client-pages:)/
 
 export interface LocalData { projects: number; deliveries: number; issues: number; files: number; bytes: number; any: boolean }
@@ -37,8 +41,8 @@ const drop = (name: string): Promise<boolean> => new Promise((res) => {
  * Deletes it all. False = something is still here (another tab has it open):
  * say so, never "done". Reload afterwards: screens keep what they had read.
  */
-export async function eraseLocalData(): Promise<boolean> {
-  const gone = typeof indexedDB === 'undefined' ? [true] : await Promise.all(DATABASES.map(drop))
+export async function eraseLocalData(/** Also the incidents, reports and inspections made in the viewer. */ site = false): Promise<boolean> {
+  const gone = typeof indexedDB === 'undefined' ? [true] : await Promise.all([...DATABASES, ...MADE_AGAIN, ...(site ? SITE_DBS : [])].map(drop))
   if (gone.includes(false)) return false
   try { for (const k of ours()) localStorage.removeItem(k) } catch { return false }
   return ours().length === 0

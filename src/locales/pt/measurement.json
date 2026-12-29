@@ -5,7 +5,7 @@
     "measurements_other": "{{count}} medições",
     "emptyShort": "Ainda não há medições",
     "empty": "Escolha uma ferramenta acima e clique no modelo. Os pontos encaixam em vértices, pontos médios e arestas.",
-    "shortcutHint": "M abre este painel · 1–5 trocam de ferramenta",
+    "shortcutHint": "M abre este painel · 1–6 trocam de ferramenta",
     "settings": "Unidades e encaixe",
     "close": "Fechar"
   },

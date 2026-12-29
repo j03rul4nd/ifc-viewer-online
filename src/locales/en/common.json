@@ -374,6 +374,7 @@
   },
   "externalData": {
     "title": "This link brings data from other servers",
+    "titleMine": "This scene brings data from other servers",
     "body": {
       "layers": "To show its data layers, data will be requested from these servers:",
       "layersUrl": "To show its data layers, its configuration will be read from this server, and then the servers that configuration lists:",

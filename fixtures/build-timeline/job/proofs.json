@@ -1,0 +1,71 @@
+[
+ {
+  "id": "s1",
+  "kind": "scan",
+  "name": "nave 2027-03-12.e57"
+ },
+ {
+  "id": "s2",
+  "kind": "scan",
+  "name": "escaneo.laz",
+  "said": "2027-04-20"
+ },
+ {
+  "id": "p1",
+  "kind": "photo",
+  "name": "IMG_1.jpg",
+  "file": "2027-03-05T09:10:00"
+ },
+ {
+  "id": "p2",
+  "kind": "photo",
+  "name": "IMG_2.jpg",
+  "file": "2027-03-05T17:40:00"
+ },
+ {
+  "id": "p3",
+  "kind": "photo",
+  "name": "IMG_3.jpg",
+  "file": "2027-03-12T23:59:30"
+ },
+ {
+  "id": "p4",
+  "kind": "photo",
+  "name": "IMG_20270319_101500.jpg"
+ },
+ {
+  "id": "p5",
+  "kind": "photo",
+  "name": "IMG_5.jpg",
+  "file": "2026-01-01T00:00:10",
+  "said": "2027-03-30"
+ },
+ {
+  "id": "p6",
+  "kind": "photo",
+  "name": "IMG_6.jpg",
+  "file": "2027-04-07T08:00:00"
+ },
+ {
+  "id": "p7",
+  "kind": "photo",
+  "name": "IMG_7.jpg",
+  "file": "2027-05-02T12:00:00"
+ },
+ {
+  "id": "p8",
+  "kind": "photo",
+  "name": "IMG_8.jpg",
+  "file": "2027-06-10T12:00:00"
+ },
+ {
+  "id": "v1",
+  "kind": "video",
+  "name": "VID_20270407_120000.mp4"
+ },
+ {
+  "id": "p0",
+  "kind": "photo",
+  "name": "WhatsApp.jpg"
+ }
+]

@@ -8,6 +8,8 @@ export interface RunnerResult {
   outcome: 'validated'
   score: number
   failed_specs: number
+  /** By name: "2 requirements fail" cannot be fixed by anybody. */
+  failed_spec_names: string[]
   issues: number
   errors: number
   engine: string
@@ -23,7 +25,7 @@ export function apiRuleId(ruleId: string): string | null {
   return RULE_ID.test(id) ? id : null
 }
 
-export function summarize(result: ValidationResult, healthScore: number, failedSpecs: number, engine: string): RunnerResult {
+export function summarize(result: ValidationResult, healthScore: number, failedSpecs: number, engine: string, failedNames: readonly string[] = []): RunnerResult {
   const byRule = new Map<string, { count: number; severity: 'error' | 'warning' | 'info'; guids: Set<string> }>()
   for (const issue of result.issues) {
     const id = apiRuleId(issue.ruleId)
@@ -42,6 +44,7 @@ export function summarize(result: ValidationResult, healthScore: number, failedS
     outcome: 'validated',
     score: Math.max(0, Math.min(100, Math.round(healthScore))),
     failed_specs: Math.max(0, failedSpecs),
+    failed_spec_names: [...new Set(failedNames.map((n) => n.trim().slice(0, 300)).filter(Boolean))].slice(0, 200),
     issues: result.stats.total,
     errors: result.stats.errors,
     engine: engine.slice(0, 40),

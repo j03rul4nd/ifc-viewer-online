@@ -172,7 +172,8 @@ export default function OpenCde() {
   }
   const bringIn = () => run(async () => {
     const got = await downloadDocuments(client, picked)
-    let s = (await localCdeStore.load()) ?? { nodes: {} }
+    const was = (await localCdeStore.load()) ?? { nodes: {} }
+    let s = was
     const [s1, folder] = ensurePath(s, null, ['OpenCDE', new URL(saved!.server).hostname])
     s = s1
     for (const g of got) {
@@ -180,7 +181,7 @@ export default function OpenCde() {
       s = s2
       await localCdeStore.putBlob(id, g.blob)
     }
-    await localCdeStore.save(s); setCde(s); setPicked([]); markSync('documents')
+    setCde(await localCdeStore.save(s, was)); setPicked([]); markSync('documents')
     return tx('{{count}} documents added to Files.', { count: got.length })
   })
 

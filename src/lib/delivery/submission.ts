@@ -4,10 +4,12 @@
 // fingerprint, plus the CSV / HTML renderings the receiver and the supplier
 // download. No React, no stores, no `t` — the caller resolves strings.
 //
-// The fingerprint is a sha-256 of the report's canonical JSON. It does not
-// prove who made the report (that is the hosted, signed certificate); it proves
-// the report was not edited after the check, and the file hash ties it to the
-// exact IFC bytes — anyone can recompute both in /delivery/.
+// The fingerprint is a sha-256 of the report's canonical JSON, and the page that
+// a person reads carries one of itself, so a change made by hand in either is
+// found. There is no secret in them: whoever can write a program can make
+// another report with its fingerprints, and they do not say who made it (that is
+// the hosted, signed certificate). The file hash ties it to the exact IFC bytes;
+// anyone can recompute all of them in /delivery/.
 
 import { calculateQualityScore } from '../quality-score'
 import { canonicalJson, sha256Hex } from '../certify/canonical'
@@ -154,14 +156,38 @@ export async function buildSubmissionReport(input: SubmissionInput): Promise<Sub
 
 // ── Reading reports back (receiver side) ──────────────────────────────────────
 
-export type ReportIntegrity = 'intact' | 'edited'
-
-/** Re-hash a report: anything edited after the check no longer matches. */
-export async function verifyReport(r: SubmissionReport): Promise<ReportIntegrity> {
-  return (await fingerprintReport(r)) === r.fingerprint ? 'intact' : 'edited'
-}
+export type ReportIntegrity =
+  | 'intact'
+  /** Its data were changed after the check. */
+  | 'edited'
+  /** Its data are the ones of the check, and what the page says is not what it said. */
+  | 'page-edited'
+  /** A page made before pages carried a fingerprint of their own: only its data could be compared. */
+  | 'page-unknown'
 
 const REPORT_SCRIPT_ID = 'ifc-delivery-report'
+const PAGE_HASH = 'data-page'
+
+/** All that a person can see or run, without the data: sending it by mail may change the ends of the lines, and nothing else. */
+const pageOf = (html: string): string => html.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim()
+  .replace(new RegExp(`<script[^>]*id="${REPORT_SCRIPT_ID}"[^>]*>[\\s\\S]*?</script>`), '')
+
+/** The page ready to be sent: with the fingerprint of what it says. */
+export async function sealReportHtml(html: string): Promise<string> {
+  const hash = await sha256Hex(pageOf(html))
+  return html.replace(`id="${REPORT_SCRIPT_ID}"`, () => `id="${REPORT_SCRIPT_ID}" ${PAGE_HASH}="${hash}"`)
+}
+
+/** Re-hash a report, and the page it came in (`file`, as it was received): anything changed by hand no longer matches. */
+export async function verifyReport(r: SubmissionReport, file?: string): Promise<ReportIntegrity> {
+  if ((await fingerprintReport(r)) !== r.fingerprint) return 'edited'
+  if (!file || !file.replace(/^\uFEFF/, '').trimStart().startsWith('<')) return 'intact'
+  const had = file.match(new RegExp(`<script[^>]*id="${REPORT_SCRIPT_ID}"[^>]*\\b${PAGE_HASH}="([0-9a-f]{64})"`))?.[1]
+  if (had) return (await sha256Hex(pageOf(file))) === had ? 'intact' : 'page-edited'
+  // An older page: the colour of its result is compared, and the rest is said not to have been.
+  const shown = file.match(/<div class="verdict ([a-z]+)">/)?.[1]
+  return shown === r.verdict ? 'page-unknown' : 'page-edited'
+}
 
 function isReport(raw: unknown): raw is SubmissionReport {
   if (!raw || typeof raw !== 'object') return false
@@ -225,7 +251,7 @@ export function summaryToCsv(rows: SummaryRow[]): string {
   const lines = [SUMMARY_CSV_HEADER.join(',')]
   for (const { report: r, decision, integrity } of rows) {
     lines.push([
-      r.file.name, r.verdict, decision,
+      r.file.name, integrity === 'edited' ? 'edited' : r.verdict, decision,
       r.score?.value ?? '', r.score?.min ?? '',
       r.ids ? r.ids.passed : '', r.ids ? r.ids.total : '',
       r.naming ? r.naming.state : '',
@@ -257,9 +283,13 @@ export interface ReportStrings {
   namingPass: string
   namingFail: string
   failingSpecs: string
+  /** How many of them do not meet it, out of how many it is about. */
+  failsOf: string
   /** A required spec that applies to nothing in the model. */
   noneFound: string
   fixHeading: string
+  /** The same list when it passes: nothing there stops the delivery. */
+  improveHeading: string
   noFixes: string
   elements: string
   file: string
@@ -302,9 +332,9 @@ export function buildReportHtml(r: SubmissionReport, s: ReportStrings, lang = 'e
     rows.push(`<tr class="${r.score.state}"><td>${stateMark(r.score.state)}</td><td>${escapeHtml(fill(s.scoreLine, { value: r.score.value ?? '—', min: r.score.min }))}</td></tr>`)
   }
   if (r.ids) {
-    const txt = r.ids.error ? s.idsError : fill(s.idsLine, { name: r.ids.name ?? 'IDS', passed: r.ids.passed, total: r.ids.total })
+    const txt = r.ids.error ? s.idsError : fill(s.idsLine, { name: (r.ids.name ?? 'IDS').replace(/\.(ids|xml)$/i, ''), passed: r.ids.passed, total: r.ids.total })
     const failing = r.ids.failing.length
-      ? `<div class="sub">${escapeHtml(s.failingSpecs)}<ul>${r.ids.failing.slice(0, 20).map((f) => `<li>${escapeHtml(f.name)} — ${f.applicable === 0 ? escapeHtml(s.noneFound) : `${f.failed}/${f.applicable}`}</li>`).join('')}</ul></div>`
+      ? `<div class="sub">${escapeHtml(s.failingSpecs)}<ul>${r.ids.failing.slice(0, 20).map((f) => `<li>${escapeHtml(f.name)} — ${f.applicable === 0 ? escapeHtml(s.noneFound) : escapeHtml(fill(s.failsOf, { failed: f.failed, total: f.applicable }))}</li>`).join('')}</ul></div>`
       : ''
     rows.push(`<tr class="${r.ids.state}"><td>${stateMark(r.ids.state)}</td><td>${escapeHtml(txt)}${failing}</td></tr>`)
   }
@@ -336,7 +366,7 @@ footer{margin-top:20px;font-size:11.5px;color:${P.faint};border-top:1px solid ${
 <div class="muted">${escapeHtml(s.docTitle)}${r.package.issuer ? ` · ${escapeHtml(fill(s.from, { issuer: r.package.issuer }))}` : ''}</div>
 <div class="verdict ${r.verdict}">${escapeHtml(r.verdict === 'pass' ? s.verdictPass : s.verdictFail)}</div>
 <table><tbody>${rows.join('')}</tbody></table>
-<h2>${escapeHtml(s.fixHeading)}</h2>${fixes}
+${r.fixes.length || r.verdict === 'pass' ? `<h2>${escapeHtml(r.verdict === 'pass' && r.fixes.length ? s.improveHeading : s.fixHeading)}</h2>${fixes}` : ''}
 <dl><dt>${escapeHtml(s.file)}</dt><dd>${escapeHtml(r.file.name)}</dd><dt>${escapeHtml(s.fileHash)}</dt><dd>${r.file.sha256}</dd>
 <dt>${escapeHtml(s.checked)}</dt><dd>${escapeHtml(r.checkedAt)} · ${escapeHtml(r.app)}</dd><dt>${escapeHtml(s.fingerprint)}</dt><dd>${r.fingerprint}</dd></dl>
 <footer><p>${escapeHtml(s.verifyNote)}</p><p>${escapeHtml(s.disclaimer)}</p></footer>
@@ -354,14 +384,16 @@ export interface SummaryStrings {
   cols: [string, string, string, string, string, string]
   pass: string
   fail: string
+  /** Said instead of a result when the data of the report were changed by hand. */
+  edited: string
   decisions: Record<Decision, string>
   disclaimer: string
 }
 
 /** The receiver's table as a printable page (print to PDF). */
 export function buildSummaryHtml(rows: SummaryRow[], s: SummaryStrings, lang = 'en'): string {
-  const body = rows.map(({ report: r, decision }) => `<tr class="${r.verdict}"><td>${escapeHtml(r.file.name)}<div class="h">${shortHash(r.file.sha256)}</div></td>`
-    + `<td class="v">${escapeHtml(r.verdict === 'pass' ? s.pass : s.fail)}</td>`
+  const body = rows.map(({ report: r, decision, integrity }) => `<tr class="${integrity === 'edited' ? 'fail' : r.verdict}"><td>${escapeHtml(r.file.name)}<div class="h">${shortHash(r.file.sha256)}</div></td>`
+    + `<td class="v">${escapeHtml(integrity === 'edited' ? s.edited : r.verdict === 'pass' ? s.pass : s.fail)}</td>`
     + `<td>${r.score ? `${r.score.value ?? '—'} / ${r.score.min}` : '—'}</td>`
     + `<td>${r.ids ? `${r.ids.passed}/${r.ids.total}` : '—'}</td>`
     + `<td>${r.naming ? (r.naming.state === 'pass' ? '✔' : '✘') : '—'}</td>`

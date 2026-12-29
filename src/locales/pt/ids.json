@@ -116,6 +116,8 @@
   },
   "truncation": "A mostrar os primeiros 200 — mais {{count}} elemento com falha; exporte para a lista completa.",
   "truncation_other": "A mostrar os primeiros 200 — mais {{count}} elementos com falha; exporte para a lista completa.",
+  "leftOut": "{{count}} elemento fora devido a uma exceção",
+  "leftOut_other": "{{count}} elementos fora devido a uma exceção",
   "truncationLimit": "A mostrar os primeiros 200. Falham {{total}} elementos; a exportação lista {{listed}}.",
   "diff": {
     "scoreUp": "Pontuação {{prev}} → {{curr}} (+{{delta}})",

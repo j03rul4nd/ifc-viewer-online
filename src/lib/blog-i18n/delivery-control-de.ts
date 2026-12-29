@@ -78,7 +78,7 @@ const T: DeliveryControlText = {
     honest1: 'Alles oben Genannte ist kostenlos und läuft in Ihrem Browser. Der Umfang ist bewusst begrenzt:',
     honestList: [
       'Entscheidungen bleiben in diesem Browser. Ein anderer Koordinator auf einem anderen Rechner sieht sie nur, wenn Sie den Export schicken.',
-      'Ein Bericht belegt, dass er nicht verändert wurde und welche Datei er beschreibt. Er belegt nicht, wer die Prüfung durchgeführt hat.',
+      'Ein Bericht zeigt Änderungen von Hand und nennt die Datei, die er beschreibt. Er belegt nicht, wer die Prüfung durchgeführt hat, und jemand mit technischem Wissen könnte einen anderen erstellen: Wenn es darauf ankommt, legen Sie die IFC-Datei selbst ab, dann wird das Ergebnis neu berechnet.',
       'Es gibt keinen Posteingang: Die Dateien erreichen Sie weiterhin per E-Mail oder über einen gemeinsamen Ordner.',
     ],
     demoTitle: 'Mit Beispieldaten ausprobieren',
@@ -268,7 +268,7 @@ const T: DeliveryControlText = {
     faqs: [
       { q: 'Was ist der Fingerprint des Berichts?', a: 'Der SHA-256 des Berichtsinhalts. Ändert jemand ein Ergebnis, einen Score oder ein Datum im Bericht, stimmt der Fingerprint nicht mehr, und die Seite meldet, dass der Bericht nach der Prüfung bearbeitet wurde.' },
       { q: 'Woher weiß der Auftraggeber, dass der Bericht zu seiner Datei gehört?', a: 'Der Bericht enthält den SHA-256 der IFC-Datei. Legt der Auftraggeber Bericht und IFC-Datei gemeinsam ab, bestätigt die Seite, ob es dieselbe Datei ist.' },
-      { q: 'Belegt der Bericht, wer die Prüfung durchgeführt hat?', a: 'Nein. Er belegt, dass der Bericht nicht bearbeitet wurde und welche Datei er beschreibt. Ein gehostetes, von unserem Server signiertes Zertifikat, das auch belegen würde, wann und wo geprüft wurde, ist im Early Access.' },
+      { q: 'Belegt der Bericht, wer die Prüfung durchgeführt hat?', a: 'Nein. Er zeigt, ob der Bericht von Hand geändert wurde und welche Datei er beschreibt. Ein gehostetes, von unserem Server signiertes Zertifikat, das auch belegen würde, wann und wo geprüft wurde, ist im Early Access.' },
       { q: 'Ist der Bericht eine offizielle Zertifizierung?', a: 'Nein. Er ist eine automatische Prüfung gegen die von Ihnen festgelegten Anforderungen. Das steht auch im Bericht selbst.' },
     ],
     intro1: 'Jeder BIM-Berater hat einem Auftraggeber schon einmal den Screenshot eines grünen Dashboards geschickt. Jeder Auftraggeber hat gelernt, dass ein Screenshot sehr wenig beweist: Es kann eine andere Datei sein, eine ältere Revision oder eine schönere, eingetippte Zahl.',
@@ -311,7 +311,7 @@ const T: DeliveryControlText = {
     verifySteps: [
       { title: 'Die Seite zur Lieferkontrolle öffnen', body: 'Mit demselben Anforderungspaket: Sie schicken ihm die Paketdatei, oder er hat sie schon, weil er sie selbst geschrieben hat.' },
       { title: 'Bericht und IFC-Datei gemeinsam ablegen', body: 'Auf dem Tab der Prüfung. Beide bleiben auf seinem Rechner.' },
-      { title: 'Die zwei Zeilen lesen', body: '„Bericht unverändert“ bedeutet, dass der Fingerprint stimmt. „Dieselbe Datei wie im Bericht“ bedeutet, dass der Hash der IFC-Datei stimmt. Wurde der Bericht für ein anderes Paket erstellt, sagt das die Seite ebenfalls.' },
+      { title: 'Die zwei Zeilen lesen', body: '„Keine Änderungen im Bericht gefunden“ bedeutet, dass der Fingerprint stimmt. „Dieselbe Datei wie im Bericht“ bedeutet, dass der Hash der IFC-Datei stimmt. Wurde der Bericht für ein anderes Paket erstellt, sagt das die Seite ebenfalls.' },
     ],
     shotVerified: {
       alt: 'Ansicht des Empfängers mit einem abgelegten Bericht, der als unverändert und als dieselbe Datei wie die IFC-Datei markiert ist',
@@ -320,7 +320,7 @@ const T: DeliveryControlText = {
     limitsH: 'Was er belegt und was nicht',
     limits1: 'Seien Sie hier gegenüber Ihrem Auftraggeber präzise; Übertreibung ist der schnellste Weg, das aufgebaute Vertrauen zu verlieren.',
     limitsList: [
-      'Er belegt, dass der Bericht nach der Prüfung nicht geändert wurde und welche Datei er beschreibt.',
+      'Er zeigt, ob der Bericht nach der Prüfung von Hand geändert wurde und welche Datei er beschreibt. Jemand mit technischem Wissen könnte einen anderen erstellen: Wenn es darauf ankommt, prüfen Sie die IFC-Datei selbst.',
       'Er belegt, welche Anforderungen angewendet wurden, denn sie stehen im Bericht.',
       'Er belegt nicht, wer die Prüfung auf welchem Rechner durchgeführt hat. Ein entschlossener Absender könnte sie ausführen, das Ergebnis nicht mögen, das Modell ändern und erneut prüfen; der endgültige Bericht wäre trotzdem ehrlich über die endgültige Datei.',
       'Er ist keine offizielle Zertifizierung, und der Bericht sagt das auch.',

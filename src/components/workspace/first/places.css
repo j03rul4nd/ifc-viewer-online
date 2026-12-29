@@ -1,0 +1,9 @@
+/* A place full with the example, behind the first step of whoever has nothing.
+   It arrives a line at a time, says once where one looks, and stays still. */
+@keyframes f-come { from { opacity: 0; transform: translateY(6px); } }
+@keyframes f-look { 35%, 65% { background-color: var(--soft); } }
+.f-place { -webkit-mask-image: linear-gradient(to bottom, var(--text) 30%, transparent 96%); mask-image: linear-gradient(to bottom, var(--text) 30%, transparent 96%); opacity: .86; transition: opacity 160ms; }
+[data-f-whole]:hover .f-place { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .f-line { animation: f-come 260ms cubic-bezier(.2, .7, .2, 1) backwards, f-look 900ms ease-in-out; animation-delay: calc(var(--i, 0) * 45ms), calc(700ms + var(--i, 0) * 520ms); }
+}

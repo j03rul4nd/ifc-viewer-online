@@ -5,7 +5,7 @@
     "measurements_other": "{{count}} 条测量",
     "emptyShort": "尚无测量",
     "empty": "在上方选择工具，然后点击模型。点会捕捉到顶点、边中点和边。",
-    "shortcutHint": "M 打开此面板 · 1–5 切换工具",
+    "shortcutHint": "M 打开此面板 · 1–6 切换工具",
     "settings": "单位与捕捉",
     "close": "关闭"
   },

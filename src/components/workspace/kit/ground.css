@@ -1,0 +1,39 @@
+/* The ground of the workspace with the round on. Apart from kit.css because the
+   first instant (Shell.tsx) needs it before the rest arrives, and because the
+   meeting on a big screen has the ground and not the sizes. */
+
+/* The ground is a grey with no colour in it, a little darker than what is on it.
+   Darker means touched: what is pointed at and what is chosen go the same way. */
+[data-theme="light"] :is([data-kit], [data-ground]) {
+  --bg: #f4f4f4; --surface: #ffffff; --surface-2: #e9e9ea; --border: #dcdcde; --border-strong: #c6c6c9; --border-control: #8a8a8d;
+  --text: #1b1b1d; --text-dim: #4a4a4d; --text-faint: #5f5f63; --hint: #5f5f63;
+  --bg-app: #f4f4f4; --bg-surface: #ffffff; --bg-surface-raised: #e9e9ea; --bg-hover: #e9e9ea; --border-subtle: #dcdcde;
+  --text-primary: #1b1b1d; --text-secondary: #4a4a4d; --text-tertiary: #5f5f63;
+  --thumb: #ffffff; --thumb-line: rgba(0, 0, 0, .1);
+  --float: 0 0 0 .5px rgba(0, 0, 0, .12), 0 2px 6px rgba(0, 0, 0, .06), 0 12px 32px rgba(0, 0, 0, .14);
+  --float-far: 0 0 0 .5px rgba(0, 0, 0, .12), 0 24px 64px rgba(0, 0, 0, .22);
+  --overlay: rgba(0, 0, 0, .28);
+}
+[data-theme="dark"] :is([data-kit], [data-ground]) {
+  --bg: #141415; --surface: #1f1f21; --surface-2: #2c2c2f; --border: #333336; --border-strong: #48484c; --border-control: #818186;
+  --text: #ededef; --text-dim: #b0b0b5; --text-faint: #9d9da3; --hint: #9d9da3;
+  --bg-app: #141415; --bg-surface: #1f1f21; --bg-surface-raised: #2c2c2f; --bg-hover: #2c2c2f; --border-subtle: #333336;
+  --text-primary: #ededef; --text-secondary: #b0b0b5; --text-tertiary: #9d9da3;
+  --thumb: #48484c; --thumb-line: rgba(255, 255, 255, .08);
+  --float: 0 0 0 .5px rgba(255, 255, 255, .16), 0 12px 32px rgba(0, 0, 0, .5);
+  --float-far: 0 0 0 .5px rgba(255, 255, 255, .16), 0 24px 64px rgba(0, 0, 0, .6);
+  --overlay: rgba(0, 0, 0, .55);
+}
+:is([data-kit], [data-ground]) {
+  --soft: color-mix(in srgb, var(--text) 6%, transparent);
+  --soft-2: color-mix(in srgb, var(--text) 11%, transparent);
+  --soft-3: color-mix(in srgb, var(--text) 16%, transparent);
+  --hair: color-mix(in srgb, var(--text) 12%, transparent);
+  /* A row: pointed at, and chosen. The same two everywhere, and neither is a colour nor a bar at the side. */
+  --point: color-mix(in srgb, var(--text) 3.5%, transparent);
+  --chosen: color-mix(in srgb, var(--text) 6%, transparent);
+  --least: 10px; /* The smallest letter: the initials of a person. */
+  -webkit-tap-highlight-color: transparent;
+}
+/* On black the same step is seen less. */
+[data-theme="dark"] :is([data-kit], [data-ground]) { --chosen: color-mix(in srgb, var(--text) 9%, transparent); --point: color-mix(in srgb, var(--text) 5%, transparent); }

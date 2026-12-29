@@ -8,6 +8,10 @@ import { MoreHorizontal, Play, Trash2, Upload, FolderOpen, Copy } from 'lucide-r
 import { showsSamples } from '../sample-data'
 import type { SectionProps } from '../registry'
 import { Head, Primary, Quiet, Dialog, Field, inputClass, notifyNav, NAV_EVENT } from '../ui'
+import { FunctionPicture } from '../../covers/WhatItDoes'
+import { useOnlyInThis } from '../together/here-yet'
+import { useRoundOn } from './round/on'
+import { useW } from '../clean/strings'
 import { Pop, MenuItem } from '../Pop'
 import { dayText } from '../dates'
 import { useTx, type Tx } from '../i18n'
@@ -43,7 +47,7 @@ function contentText(tx: Tx, s: FileScene, cde: CdeState | null): string {
 }
 
 export default function Scenes({ actions, data }: SectionProps) {
-  const tx = useTx()
+  const tx = useTx(), round = useRoundOn(), w = useW()
   const sample = showsSamples(data)
   const { scenes, save, remove } = useScenes(sample)
   const work = useWork({ sample })
@@ -91,27 +95,36 @@ export default function Scenes({ actions, data }: SectionProps) {
     const [next, ids] = addPaths(state, null, ok.map((f) => ({ path: f.name, size: f.size })), ME)
     try {
       await Promise.all(ids.map((id, i) => localCdeStore.putBlob(id, ok[i])))
-      await localCdeStore.save(next)
-      setCde(next)
-      make(ok[0].name.replace(/\.[^.]+$/, ''), ids, next)
+      const saved = await localCdeStore.save(next, state)
+      setCde(saved)
+      make(ok[0].name.replace(/\.[^.]+$/, ''), ids, saved)
     } catch { setNote({ text: tx('There is no room left on this device for these files.') }) }
   }
 
   const current = url.id ? scenes.find((s) => s.id === url.id) : undefined
+  // A scene does not go with its project: nobody else of the company has it.
+  const onlyHere = useOnlyInThis()
   const project = (s: FileScene) => data.projects.find((p) => p.id === s.projectId)?.name
   return (
     <div onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setOver(true) } }} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false) }}
       onDrop={(e) => { e.preventDefault(); setOver(false); void take([...e.dataTransfer.files]) }} className="relative">
-      <Head title={tx('Scenes')} sub={tx('Models, scans and data, framed to show something. Open one to look around, or present it as it is.')} action={<>
+      <Head title={tx('Scenes')} help="scenes" sub={round ? undefined : tx('Models, scans and data, framed to show something. Open one to look around, or present it as it is.')} action={round && scenes.length === 0 ? undefined : <>
         <Quiet onClick={() => setCreating(true)}><FolderOpen aria-hidden size={15} />{tx('From Files')}</Quiet>
         <Primary onClick={() => file.current?.click()}><Upload aria-hidden size={15} />{tx('Open a model or scan')}</Primary></>} />
       <input ref={file} type="file" multiple hidden accept=".ifc,.las,.laz,.ply,.xyz,.e57,.geojson,.kml,.gpx" onChange={(e) => { void take([...(e.target.files ?? [])]); e.target.value = '' }} />
       {note && <div role="status" className="mb-4 flex items-center gap-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[13px]"><span className="flex-1 min-w-0">{note.text}</span>{note.undo && <Quiet onClick={() => { note.undo?.(); setNote(null) }}>{tx('Undo')}</Quiet>}</div>}
 
-      {scenes.length === 0 ? (
+      {scenes.length === 0 && round ? (
+        <div data-tour="scene-list" className="rounded-[12px] border border-dashed border-[var(--border-control)] px-6 py-10 sm:text-center">
+          <span className="block sm:mx-auto mb-5 max-w-[320px]"><FunctionPicture id="scenes" small className="rounded-[8px] border border-[var(--border-subtle)]" /></span>
+          <p className="text-[15px] font-semibold">{tx('Drop a model or a scan here')}</p>
+          <p className="mt-1.5 text-[15px] text-[var(--text-dim)]">{w('Save the views that matter and show them to your client.')}</p>
+          <div className="mt-4 flex flex-wrap sm:justify-center gap-2"><Primary className="!h-[44px] sm:!h-[34px]" onClick={() => file.current?.click()}><Upload aria-hidden size={15} />{tx('Open a model or scan')}</Primary><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => setCreating(true)}><FolderOpen aria-hidden size={15} />{tx('From Files')}</Quiet></div>
+        </div>
+      ) : scenes.length === 0 ? (
         <button type="button" onClick={() => file.current?.click()} data-tour="scene-list" className="w-full rounded-[12px] border border-dashed border-[var(--border-control)] px-6 py-16 text-left sm:text-center hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">
-          <span className="block text-[17px] font-semibold">{tx('Drop a model or a scan here')}</span>
-          <span className="block mt-1.5 mx-auto max-w-[52ch] text-[13.5px] text-[var(--text-dim)]">{tx('It opens in seconds and stays on this device. Save the views that matter and you have something to present.')}</span>
+          <span className="block text-[15px] font-semibold">{tx('Drop a model or a scan here')}</span>
+          <span className="block mt-1.5 mx-auto max-w-[52ch] text-[13px] text-[var(--text-dim)]">{tx('It opens in seconds and stays on this device. Save the views that matter and you have something to present.')}</span>
         </button>
       ) : (
         <ul data-tour="scene-list" data-testid="scene-list" className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
@@ -124,13 +137,13 @@ export default function Scenes({ actions, data }: SectionProps) {
               <li key={s.id} className="grid grid-cols-1 sm:grid-cols-[minmax(220px,300px)_minmax(0,1fr)] gap-x-5 gap-y-3 py-5">
                 <button type="button" onClick={() => open(s)} aria-label={tx('Open {{name}}', { name: s.name })} className="block rounded-[8px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
                   {views.length ? <ViewThumb view={views[0]} className="rounded-[8px] ring-1 ring-[var(--border)]" />
-                    : <span className="aspect-[16/10] grid place-items-center rounded-[8px] ring-1 ring-[var(--border)] bg-[var(--surface-2)] px-4 text-center text-[12.5px] text-[var(--text-dim)]">{tx('No saved views yet')}</span>}
+                    : <span className="aspect-[16/10] grid place-items-center rounded-[8px] ring-1 ring-[var(--border)] bg-[var(--surface-2)] px-4 text-center text-[13px] text-[var(--text-dim)]">{tx('No saved views yet')}</span>}
                 </button>
                 <div className="min-w-0 flex flex-col">
                   <div className="flex items-start gap-2">
                     <div className="flex-1 min-w-0">
-                      <h2 className="text-[16px] font-semibold leading-snug [overflow-wrap:anywhere]"><button type="button" onClick={() => open(s)} className="text-left hover:underline underline-offset-2">{s.name}</button></h2>
-                      <p className="mt-1 text-[13px] text-[var(--text-dim)]">{[project(s), contentText(tx, s, cde), dayText(s.updated ?? s.created)].filter(Boolean).join(' · ')}</p>
+                      <h2 className="text-[15px] font-semibold leading-snug [overflow-wrap:anywhere]"><button type="button" onClick={() => open(s)} className="text-left hover:underline underline-offset-2">{s.name}</button></h2>
+                      <p className="mt-1 text-[13px] text-[var(--text-dim)]">{[project(s), contentText(tx, s, cde), dayText(s.updated ?? s.created), !s.sample && onlyHere].filter(Boolean).join(' · ')}</p>
                       {on.length > 0 && s.overrides && <p className="mt-0.5 text-[13px] text-[var(--text-dim)]">{tx('Live data')}: {on.map((r) => r.name.split(' — ')[0].split(' (')[0]).join(', ')}</p>}
                     </div>
                     {people.length > 0 && <span className="pt-0.5"><Avatars ids={people} /></span>}
@@ -145,13 +158,13 @@ export default function Scenes({ actions, data }: SectionProps) {
                   <div className="mt-auto pt-3 flex flex-wrap items-center gap-2">
                     <Quiet onClick={() => open(s)}>{tx('Open')}</Quiet>
                     {views.length > 0 && <Quiet onClick={() => open(s, views[0].id, true)}><Play aria-hidden size={13} />{tx('Present')}</Quiet>}
-                    <Pop label={s.name} width={210} button={({ toggle, ref, open: o }) => <button ref={ref} type="button" onClick={toggle} aria-expanded={o} aria-label={tx('Options for {{name}}', { name: s.name })} className="w-[38px] h-[38px] sm:w-[32px] sm:h-[32px] grid place-items-center rounded-[8px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><MoreHorizontal aria-hidden size={17} /></button>}>
+                    <Pop label={s.name} width={210} button={({ toggle, ref, open: o }) => <button ref={ref} type="button" onClick={toggle} aria-expanded={o} aria-label={tx('Options for {{name}}', { name: s.name })} className="w-[38px] h-[38px] sm:w-[34px] sm:h-[34px] grid place-items-center rounded-[8px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><MoreHorizontal aria-hidden size={17} /></button>}>
                       {(done) => <div className="py-1">
                         <MenuItem icon={<Copy size={15} />} onClick={() => { done(); save({ ...s, id: `${s.id}-${Date.now().toString(36)}`, name: tx('{{name}} (copy)', { name: s.name }), sample: undefined, created: new Date().toISOString(), updated: new Date().toISOString() }) }}>{tx('Duplicate')}</MenuItem>
                         <MenuItem icon={<Trash2 size={15} />} danger onClick={() => { done(); const undo = remove(s); setNote({ text: tx('“{{name}}” removed. Its files stay in Files.', { name: s.name }), undo }) }}>{tx('Remove')}</MenuItem>
                       </div>}
                     </Pop>
-                    <span className="ml-auto text-[12.5px] text-[var(--text-dim)]">{[review && reviewText(tx, review), tasks > 0 && tx('{{count}} open tasks', { count: tasks })].filter(Boolean).join(' · ')}</span>
+                    <span className="ml-auto text-[13px] text-[var(--text-dim)]">{[review && reviewText(tx, review), tasks > 0 && tx('{{count}} open tasks', { count: tasks })].filter(Boolean).join(' · ')}</span>
                   </div>
                 </div>
               </li>
@@ -159,7 +172,7 @@ export default function Scenes({ actions, data }: SectionProps) {
           })}
         </ul>
       )}
-      {over && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-[12px] border-2 border-dashed border-[var(--accent)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] text-[17px] font-semibold">{tx('Drop to open as a scene')}</div>}
+      {over && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-[12px] border-2 border-dashed border-[var(--accent)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] text-[15px] font-semibold">{tx('Drop to open as a scene')}</div>}
       {creating && <NewScene cde={cde} onClose={() => setCreating(false)} onCreate={(name, ids, more) => { setCreating(false); if (cde) make(name, ids, cde, more) }} />}
       {current && (cde || !current.fileIds.length) && (
         <Studio key={current.id} scene={current} cde={cde} store={localCdeStore} work={work} owner={data.account.org} initialView={url.view} present={url.present}

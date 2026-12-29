@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
 import AdminMiddleware from './AdminMiddleware'
+import AdminTrials from './AdminTrials'
 import AdminFinance from './AdminFinance'
 import {
   getAdminOverview, listAdminUsers, getAdminUser, patchAdminUser, deleteAdminUser,
@@ -42,7 +43,7 @@ interface AdminViewProps {
   theme?: 'dark' | 'light'
 }
 
-type Tab = 'overview' | 'users' | 'orgs' | 'workspaces' | 'plans' | 'audit' | 'middleware' | 'finance'
+type Tab = 'overview' | 'users' | 'orgs' | 'workspaces' | 'plans' | 'audit' | 'middleware' | 'finance' | 'trials'
 type Gate = 'loading' | 'ok' | 'denied' | 'offline'
 interface AuditFilter { targetType?: string; targetId?: string }
 
@@ -137,6 +138,7 @@ export default function AdminView({ onBack, authorized, theme = 'dark' }: AdminV
 
   const tabs: { id: Tab; label: string }[] = [
     { id: 'finance', label: 'Finanzas' },
+    { id: 'trials', label: 'Pruebas' },
     { id: 'middleware', label: 'Middleware' },
     { id: 'overview', label: t('admin.tabOverview') },
     { id: 'users', label: t('admin.tabUsers') },
@@ -188,6 +190,7 @@ export default function AdminView({ onBack, authorized, theme = 'dark' }: AdminV
         {tab === 'workspaces' && <WorkspacesTab {...shared} />}
         {tab === 'plans' && <PlansTab {...shared} reloadPlans={reloadPlans} />}
         {tab === 'finance' && getToken && <AdminFinance token={getToken} />}
+        {tab === 'trials' && getToken && <AdminTrials token={getToken} />}
         {tab === 'middleware' && getToken && <AdminMiddleware token={getToken} />}
         {tab === 'audit' && <AuditTab call={call} card={card} ghost={ghost} filter={auditFilter} setFilter={setAuditFilter} />}
       </div>

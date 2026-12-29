@@ -47,6 +47,10 @@ export interface GeoFingerprint {
   m?: [number, number, number]
   /** Unit local X axis of the element placement (mesh frame): orientation, for rotations. Optional. */
   x?: [number, number, number]
+  /** Centre of the volume from the corner `m`, metres: what moves when only something inside does. Optional (older snapshots). */
+  w?: [number, number, number]
+  /** Of `v`, the m³ that the file draws again in the same place: the same shape twice in one element. Absent when there is none, and in older snapshots. */
+  t?: number
 }
 
 export interface ModelSnapshot {
@@ -66,6 +70,10 @@ export interface ModelSnapshot {
   /** Entities the gather could not read (partial snapshot when > 0). */
   unreadable: number
   elements: SnapElement[]
+  /** Where on Earth the file says it is, as one text to compare; '' = it does not say. Optional (older snapshots). */
+  place?: string
+  /** Metres in one length unit of the file. Optional: only of the ones read for a round. */
+  unit?: number
 }
 
 // ── Diff output ──────────────────────────────────────────────────────────────

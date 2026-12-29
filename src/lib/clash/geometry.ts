@@ -307,6 +307,14 @@ export function bvhDistance(A: ItemBvh, B: ItemBvh, limit: number): { distance: 
   return point ? { distance: best, point } : null
 }
 
+/** The place of the surface of `tris` that is nearest to `p`. */
+export function nearestOn(tris: ArrayLike<number>, p: ArrayLike<number>): V3 | null {
+  let best = Infinity, got: V3 | null = null
+  const out: V3 = [0, 0, 0]
+  for (let t = 0; t + 8 < tris.length; t += 9) { const d = closestOnTri(p, 0, tris, t, out); if (d < best) { best = d; got = [out[0], out[1], out[2]] } }
+  return got
+}
+
 /** Is point (x,y,z) inside the closed mesh of `B`? Ray parity along +X. */
 export function pointInside(B: ItemBvh, x: number, y: number, z: number): boolean {
   if (!B.order.length) return false

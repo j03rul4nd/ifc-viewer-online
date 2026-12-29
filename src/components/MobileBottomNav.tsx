@@ -38,8 +38,12 @@ interface MobileBottomNavProps {
   onOpenCompare?: () => void
   /** Back to the landing — the floating Home button is desktop-only. */
   onGoHome?: () => void
+  /** Where that goes, when it is not the front page. */
+  homeName?: string
   /** Show "Suggest" in More: App decides with lib/feedback-gate. */
   canSuggest?: boolean
+  /** False where the page has no place for the tree. */
+  hasTree?: boolean
   viewerApiRef: React.MutableRefObject<ViewerAPI | null>
   /**
    * The tool catalogue, the same list the desktop rail draws.
@@ -245,7 +249,7 @@ function SheetBtn({
           <span className="absolute -top-[2px] -right-[2px] w-2 h-2 rounded-full" style={{ background: 'var(--accent)' }} />
         )}
       </span>
-      <span className="text-[10px] font-medium leading-none whitespace-nowrap">{label}</span>
+      <span className="max-w-full overflow-hidden text-ellipsis px-1 py-[2px] -my-[2px] text-[10px] font-medium leading-none whitespace-nowrap">{label}</span>
     </button>
   )
 }
@@ -262,7 +266,7 @@ export default function MobileBottomNav({
   tools,
   visible, selected, canIsolate,
   onOpenSidebarTab, onReset, onUpload, onIsolate,
-  onOpenDemoGallery, onOpenExportModal, onOpenHelp, onOpenCompare, onGoHome, canSuggest = false,
+  onOpenDemoGallery, onOpenExportModal, onOpenHelp, onOpenCompare, onGoHome, homeName, canSuggest = false, hasTree = true,
 }: MobileBottomNavProps) {
   const { t }        = useTranslation('toolbar')
   const { t: tComm } = useTranslation('common')
@@ -444,8 +448,8 @@ export default function MobileBottomNav({
             <SheetBtn icon={<Icons.Isolate size={22} />} label={t('isolate')}
               active={canIsolate && !!selected} disabled={!canIsolate}
               onClick={() => { closeSheet(); onIsolate() }} />
-            <SheetBtn icon={TreeSVG(22)} label={t('tree')}
-              onClick={() => { useUIStore.getState().setTreeVisible(!useUIStore.getState().treeVisible); closeSheet() }} />
+            {hasTree && <SheetBtn icon={TreeSVG(22)} label={t('tree')}
+              onClick={() => { useUIStore.getState().setTreeVisible(!useUIStore.getState().treeVisible); closeSheet() }} />}
             <SheetBtn icon={<Icons.Replay size={22} />} label={tTour('entry')}
               onClick={() => { usePresentationStore.getState().setRecording(true); closeSheet() }} />
           </div>
@@ -462,7 +466,7 @@ export default function MobileBottomNav({
               active={diffs.length > 0} badge={diffs.length > 0 ? diffs.length : undefined}
               onClick={() => { closeSheet(); onOpenExportModal() }} />
             {onGoHome && (
-              <SheetBtn icon={<Icons.Chevron size={20} className="rotate-180" />} label={tComm('actions.home')}
+              <SheetBtn icon={<Icons.Chevron size={20} className="rotate-180" />} label={homeName ?? tComm('actions.home')}
                 onClick={() => { closeSheet(); onGoHome() }} />
             )}
             {canSuggest && (

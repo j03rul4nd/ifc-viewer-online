@@ -8,6 +8,9 @@ import type { SectionId } from './registry'
 export const ACTIONS = ['read', 'comment', 'issue.create', 'issue.edit', 'version.upload', 'version.move', 'version.publish', 'version.review', 'standard.edit', 'audit.read', 'reception.manage', 'automations.manage', 'value.read', 'webhooks.manage', 'middleware.manage', 'members.manage', 'billing'] as const
 export type Action = (typeof ACTIONS)[number]
 
+/** What is left when a company only reads (its plan or its trial ended). */
+export const READS: readonly Action[] = ['read', 'audit.read', 'value.read', 'billing']
+
 export const ROLES = ['owner', 'admin', 'editor', 'reviewer', 'viewer', 'guest'] as const
 export type Role = (typeof ROLES)[number]
 export const PAID_ROLES: readonly Role[] = ['owner', 'admin', 'editor']

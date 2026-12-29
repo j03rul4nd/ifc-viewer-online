@@ -3,12 +3,14 @@
 // approve it and only then is it published.
 
 import { openWorkspace } from './MyChecklist'
+import { isSiteOn } from '../../../lib/evidence/flag'
 import { singleKeys } from '../../../lib/workspace/single-keys'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Columns3, Link2, List, Search, X } from 'lucide-react'
 import { showsSamples } from '../sample-data'
 import type { SectionProps } from '../registry'
-import { Head, inputClass, notifyNav, NAV_EVENT, Primary, Quiet } from '../ui'
+import { page } from '../page'
+import { Head, inputClass, notifyNav, NAV_EVENT, Primary, Quiet, Skeleton } from '../ui'
 import { Pop, MenuItem } from '../Pop'
 import { dayText } from '../dates'
 import { rich, useTx, type Tx } from '../i18n'
@@ -22,6 +24,8 @@ import { tasksCsv } from '../../../lib/workspace/work/csv'
 import { useProjects } from '../../../lib/workspace/projects/store'
 import { saveBlob } from './issues/shared'
 import { useJ } from './projects/strings'
+import { useRoundOn } from './round/on'
+import { optionsOf } from './round/options/path'
 
 const BASE = `${import.meta.env.BASE_URL ?? '/'}workspace/work`
 const VIEW_KEY = 'ifc:workspace-work-view'
@@ -34,7 +38,20 @@ const projectOf = (i: WorkItem, projects: ReadonlyArray<{ id: string; name: stri
   return id ? projects.find((p) => p.id === id)?.name ?? '' : ''
 }
 
-export default function Work({ data, actions }: SectionProps) {
+const AllWork = page(() => import('./all-work/AllWork')), Figures = page(() => import('../figures/FiguresPage'))
+/** The graphs of all of it have their own address (docs/FIGURES.md). */
+const inFigures = (): boolean => isSiteOn() && typeof location !== 'undefined' && /\/workspace\/work\/figures\/?$/.test(location.pathname)
+function RoundWork() {
+  const [graphs, set] = useState(inFigures)
+  useEffect(() => { const on = (): void => { if (/\/workspace\/work(\/|$)/.test(location.pathname)) set(inFigures()) }; on(); addEventListener('popstate', on); addEventListener(NAV_EVENT, on); return () => { removeEventListener('popstate', on); removeEventListener(NAV_EVENT, on) } }, [])
+  return <Suspense fallback={<Skeleton rows={6} />}>{graphs ? <Figures /> : <AllWork />}</Suspense>
+}
+/** With La Ronda on, one list of everything (docs/ONE_WORK_LIST.md). */
+export default function Work(p: SectionProps) {
+  return useRoundOn() ? <RoundWork /> : <Tasks {...p} />
+}
+
+function Tasks({ data, actions }: SectionProps) {
   const tx = useTx(), j = useJ(), projects = useProjects()
   // Asked once, so tasks and their history carry a name instead of "Me".
   const [me, setMe] = usePerson(), [askName] = useState(() => ownPeople() && !me)
@@ -110,14 +127,14 @@ export default function Work({ data, actions }: SectionProps) {
       <Head title={tx('Tasks')} sub={tx('What each person has to do or approve, next to the file or view it is about.')} action={
         <div role="group" aria-label={tx('View')} className="inline-flex rounded-[8px] border border-[var(--border)] overflow-hidden">
           {([[false, tx('List'), List], [true, tx('Board'), Columns3]] as const).map(([b, label, I]) => (
-            <button key={label} type="button" aria-pressed={board === b} onClick={() => setLayout(b)} className={`h-[38px] sm:h-[32px] px-3 inline-flex items-center gap-1.5 text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)] ${board === b ? 'bg-[var(--surface-2)] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`}><I aria-hidden size={15} />{label}</button>))}
+            <button key={label} type="button" aria-pressed={board === b} onClick={() => setLayout(b)} className={`h-[38px] sm:h-[32px] px-3 inline-flex items-center gap-1.5 text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)] ${board === b ? 'bg-[var(--chosen,var(--surface-2))] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`}><I aria-hidden size={15} />{label}</button>))}
         </div>} />
       {askName && <div className="mb-4 max-w-[320px]"><PersonField me={me} setMe={setMe} /></div>}
       <div data-tour="work-add"><QuickAdd work={work} inputRef={add} /></div>
       <div className="mt-5 flex flex-wrap items-center gap-x-1 gap-y-2" data-tour="work-filter">
         {presets.map((p) => { const on = p.mine ? toApprove : !toApprove && q.trim() === p.q; return (
           <button key={p.q} type="button" aria-pressed={on} onClick={() => { setToApprove(!!p.mine); if (!p.mine) setQ(p.q); setAt(-1); setSel([]) }}
-            className={`h-[40px] sm:h-[32px] px-2.5 rounded-[8px] text-[13px] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${on ? 'bg-[var(--surface-2)] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`}>{p.label}{p.n > 0 && <span className={`ml-1.5 tabular-nums ${'warn' in p && p.warn ? 'text-[var(--danger)]' : 'text-[var(--text-dim)]'}`}>{p.n}</span>}</button>) })}
+            className={`h-[40px] sm:h-[32px] px-2.5 rounded-[8px] text-[13px] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${on ? 'bg-[var(--chosen,var(--surface-2))] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`}>{p.label}{p.n > 0 && <span className={`ml-1.5 tabular-nums ${'warn' in p && p.warn ? 'text-[var(--danger)]' : 'text-[var(--text-dim)]'}`}>{p.n}</span>}</button>) })}
         <label className="relative w-full sm:w-auto sm:flex-1 sm:min-w-[220px] sm:max-w-[360px] sm:ml-auto">
           <Search aria-hidden size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" />
           <input ref={find} value={toApprove ? '' : q} onFocus={() => setToApprove(false)} onChange={(e) => { setToApprove(false); setQ(e.target.value); setAt(-1) }} aria-label={tx('Filter tasks')} placeholder="is:late assignee:@me project:obra label:mep" spellCheck={false} className={`${inputClass} !pl-8`} />
@@ -183,6 +200,8 @@ function Board({ rows, work }: { rows: WorkItem[]; work: WorkStore }) {
   const projects = useProjects()
   const tx = useTx()
   const [drag, setDrag] = useState<number | null>(null)
+  // A file dropped on a column is a new version, not a card.
+  const round = useRoundOn()
   const [over, setOver] = useState<WorkState | null>(null)
   return (
     <div className="flex gap-4 overflow-x-auto snap-x pb-2 lg:grid lg:grid-cols-4">
@@ -191,7 +210,7 @@ function Board({ rows, work }: { rows: WorkItem[]; work: WorkStore }) {
         return (
           <section key={s} aria-label={stateText(tx, s)} className="shrink-0 w-[270px] lg:w-auto snap-start min-w-0"
             onDragOver={(e) => { if (drag) { e.preventDefault(); setOver(s) } }} onDragLeave={() => setOver((o) => (o === s ? null : o))}
-            onDrop={(e) => { e.preventDefault(); if (drag) work.commit((x) => setState(x, drag, s, work.me)); setDrag(null); setOver(null) }}>
+            onDrop={(e) => { if (round && !drag) return; e.preventDefault(); if (drag) work.commit((x) => setState(x, drag, s, work.me)); setDrag(null); setOver(null) }}>
             <h2 className="flex items-center gap-2 pb-2 border-b border-[var(--border)] text-[13px] font-medium"><StateIcon item={{ state: s, kind: 'task' }} size={15} />{stateText(tx, s)}<span className="tabular-nums font-normal text-[var(--text-dim)]">{col.length || ''}</span></h2>
             <ul className={`mt-2 min-h-[120px] space-y-2 rounded-[8px] ${over === s ? 'outline outline-2 outline-dashed outline-[var(--accent)]' : ''}`}>
               {col.map((i) => (
@@ -211,7 +230,7 @@ function Board({ rows, work }: { rows: WorkItem[]; work: WorkStore }) {
 }
 
 function eventText(tx: Tx, e: WorkEvent): string {
-  const who = actorName(e.who), to = e.to ? actorName(e.to) : ''
+  const who = actorName(e.who, e.at), to = e.to ? actorName(e.to, e.at) : ''
   switch (e.what) {
     case 'created': return tx('{{who}} created it', { who })
     case 'assigned': return e.to === e.who ? tx('{{who}} took it', { who }) : tx('{{who}} assigned {{to}}', { who, to })
@@ -235,6 +254,8 @@ function Detail({ item, work, data, actions }: { item: WorkItem; work: WorkStore
     if (l.type === 'scene' || l.type === 'view') { actions.go('scenes'); history.replaceState(null, '', `${BASE.replace(/work$/, 'scenes')}/${l.type === 'view' ? l.parent : l.id}${l.type === 'view' ? `?view=${l.id}` : ''}`); notifyNav() }
     else if (l.type === 'project') actions.openProject(l.id)
     else if (l.type === 'file') openWorkspace(`files/${encodeURIComponent(l.id)}`)
+    else if (l.type === 'rules') openWorkspace('rules/library')
+    else if (l.type === 'options') openWorkspace(optionsOf(l.parent ?? '', l.id))
     else actions.go('pages')
   }
   const label = 'block mb-1 text-[12px] text-[var(--text-dim)]'
@@ -245,14 +266,14 @@ function Detail({ item, work, data, actions }: { item: WorkItem; work: WorkStore
         <div className="min-w-0">
           <textarea key={item.n} defaultValue={item.title} rows={1} aria-label={tx('Title')} maxLength={200} onBlur={(e) => { const title = e.target.value.replace(/\s+/g, ' ').trim(); if (title && title !== item.title) work.commit((x) => patchWork(x, item.n, { title })) }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
             className="block w-full -mx-2 px-2 py-1 rounded-[8px] bg-transparent text-[22px] leading-tight font-semibold tracking-[-0.015em] resize-none [field-sizing:content] hover:bg-[var(--surface-2)] focus:bg-[var(--surface-2)] focus:outline focus:outline-2 focus:outline-[var(--accent)]" />
-          <p className="mt-1 text-[13px] text-[var(--text-dim)]"><span className="tabular-nums">#{item.n}</span> · {tx('{{who}} created it', { who: actorName(item.author) })} · {dayText(item.created)}</p>
+          <p className="mt-1 text-[13px] text-[var(--text-dim)]"><span className="tabular-nums">#{item.n}</span> · {tx('{{who}} created it', { who: actorName(item.author, item.created) })} · {dayText(item.created)}</p>
           {item.body && <p className="mt-4 max-w-[68ch] text-[14px] leading-relaxed whitespace-pre-wrap">{item.body}</p>}
           {item.links.length > 0 && <ul className="mt-4 space-y-1">{item.links.map((l) => <li key={l.id}><button type="button" onClick={() => openLink(l)} className="inline-flex items-center gap-2 min-h-[36px] text-[13.5px] text-[var(--accent-text)] hover:underline underline-offset-2 text-left [overflow-wrap:anywhere]"><Link2 aria-hidden size={15} className="shrink-0" />{l.label}</button></li>)}</ul>}
           {item.checklist.length > 0 && <ul className="mt-4 space-y-1">{item.checklist.map((c, i) => (
             <li key={i}><label className="inline-flex items-start gap-2.5 py-1 text-[14px] cursor-pointer"><input type="checkbox" checked={c.done} onChange={() => work.commit((x) => patchWork(x, item.n, { checklist: item.checklist.map((y, j) => (j === i ? { ...y, done: !y.done } : y)) }))} className="mt-[3px] w-4 h-4 accent-[var(--accent)]" /><span className={c.done ? 'line-through text-[var(--text-dim)]' : ''}>{c.text}</span></label></li>))}</ul>}
           {item.kind === 'review' && <div className="mt-5"><ReviewBox item={item} work={work} /></div>}
           <ol className="mt-6 space-y-3 border-t border-[var(--border)] pt-5">
-            {item.events.slice(1).map((e, i) => e.body ? (
+            {item.events.slice(1).filter((e) => !e.does || e.body).map((e, i) => e.body ? (
               <li key={i} className="flex gap-3"><Avatar id={e.who} size={28} /><div className="min-w-0 flex-1"><p className="text-[12.5px] text-[var(--text-dim)]"><span className="font-medium text-[var(--text)]">{e.what === 'comment' ? personOf(e.who).name : eventText(tx, e)}</span> · {dayText(e.at)}</p><p className="mt-0.5 max-w-[68ch] text-[14px] leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{e.body}</p></div></li>
             ) : <li key={i} className="pl-[40px] text-[12.5px] text-[var(--text-dim)]">{eventText(tx, e)} · {dayText(e.at)}</li>)}
           </ol>

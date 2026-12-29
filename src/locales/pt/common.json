@@ -373,6 +373,7 @@
   },
   "externalData": {
     "title": "Este link traz dados de outros servidores",
+    "titleMine": "Esta cena traz dados de outros servidores",
     "body": {
       "layers": "Para mostrar as suas camadas de dados, serão pedidos dados a estes servidores:",
       "layersUrl": "Para mostrar as suas camadas de dados, a sua configuração será lida neste servidor e, depois, nos servidores que essa configuração indicar:",

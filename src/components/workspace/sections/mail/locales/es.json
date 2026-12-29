@@ -302,7 +302,7 @@
  "This person unsubscribed and gets no more updates.": "Esta persona se dio de baja y no recibe más novedades.",
  "Your plan does not include client updates.": "Tu plan no incluye los correos a clientes.",
  "Your role cannot write to clients. Ask an admin.": "Tu rol no puede escribir a clientes. Pídeselo a un administrador.",
- "Client updates are switched off on the server for now.": "Los correos a clientes están apagados en el servidor por ahora.",
+ "Client updates are switched off on the server for now.": "Por ahora el servidor no envía correos a clientes.",
  "No connection. Try again: nobody gets it twice.": "Sin conexión. Inténtalo de nuevo: nadie lo recibe dos veces.",
  "It did not work ({{error}}). Try again: nobody gets it twice.": "No ha funcionado ({{error}}). Inténtalo de nuevo: nadie lo recibe dos veces.",
  "Write to your clients, see what arrived and keep their consent on record.": "Escribe a tus clientes, mira qué ha llegado y guarda su consentimiento.",

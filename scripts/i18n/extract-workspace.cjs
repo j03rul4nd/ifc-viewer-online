@@ -123,6 +123,7 @@ const ONE = {
   '{{count}} models': '{{count}} model',
   '{{count}} scans': '{{count}} scan',
   '{{count}} map layers': '{{count}} map layer',
+  '{{count}} open': '{{count}} open',
   '{{count}} open tasks': '{{count}} open task',
   '{{count}} projects': '{{count}} project',
   '{{count}} tasks without an owner': '{{count}} task without an owner',

@@ -16,8 +16,31 @@ export interface EntitlementResponse {
   orgId: string | null
   orgRole: string | null
   /** The active company's own plan (Project is the company's). Absent on older Workers. */
-  org?: { id: string; plan: StoredPlan; status: 'active' | 'past_due' | 'canceled'; seats: number } | null
+  org?: {
+    id: string; plan: StoredPlan; status: 'active' | 'past_due' | 'canceled'; seats: number
+    /** Heavy files a month for the whole company. */
+    cloudMonth?: number
+    /** Set when the company only sees and downloads what it has, and until when. */
+    readUntil?: string | null
+    trial?: TrialInfo | null
+  } | null
 }
+/** A free trial: `asked`, its three questions are waiting; `paused`, nobody answered them in a week. */
+export interface TrialInfo { state: 'running' | 'asked' | 'paused' | 'ended'; endsAt: string; asksAt: string; dueAt: string }
+
+/**
+ * The plan somebody works with: their company's when it has one, or else their own.
+ * `plan` in the answer is only the person's: whoever reads that one alone shuts out
+ * a company that pays.
+ */
+export function planInUse(e: EntitlementResponse): { plan: StoredPlan; planStatus: 'active' | 'past_due' | 'canceled' } {
+  const c = e.org
+  if (c && c.plan !== 'free' && (c.status !== 'canceled' || c.readUntil)) return { plan: c.plan, planStatus: c.readUntil ? 'active' : c.status }
+  if (e.plan !== 'free' || !c) return { plan: e.plan, planStatus: e.planStatus }
+  return { plan: 'free', planStatus: c.status }
+}
+/** What a screen needs to know of the company besides its plan. */
+export const companyIs = (e: EntitlementResponse): { readUntil: string | null; trial: TrialInfo | null } | null => (e.org ? { readUntil: e.org.readUntil ?? null, trial: e.org.trial ?? null } : null)
 
 export interface ApiKeySummary {
   id: string

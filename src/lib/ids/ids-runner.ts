@@ -33,6 +33,8 @@ export interface IdsRunOptions {
   profile?: boolean
   /** Keep every failure for the exports (IdsSpecResult.more), not only the first 200 of each spec. */
   fullList?: boolean
+  /** Find the classes of a rule also by the name they have in other versions of IFC. */
+  anyVersion?: boolean
 }
 
 export interface IdsRunOutput { doc: IdsDocument; result: IdsResult; elements?: IdsElement[]; profile?: ModelProfile }
@@ -160,7 +162,7 @@ export async function runIds(
       }
 
       armWatchdog()
-      worker.postMessage({ type: 'check-ids', id, buffer, doc, ...(options.returnElements || options.profile || options.fullList ? { options: { ...(options.fullList ? { fullList: true } : {}), ...(options.returnElements ? { returnElements: true } : {}), ...(options.profile ? { profile: true } : {}) } } : {}) }, [buffer])
+      worker.postMessage({ type: 'check-ids', id, buffer, doc, ...(options.returnElements || options.profile || options.fullList || options.anyVersion ? { options: { ...(options.anyVersion ? { anyVersion: true } : {}), ...(options.fullList ? { fullList: true } : {}), ...(options.returnElements ? { returnElements: true } : {}), ...(options.profile ? { profile: true } : {}) } } : {}) }, [buffer])
     })
     return { doc, result, elements, profile }
   } finally {

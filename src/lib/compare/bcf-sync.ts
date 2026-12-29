@@ -13,7 +13,7 @@
 // Pure: returns patches and topics; the caller applies them to bcfStore.
 
 import { strToU8, zipSync } from 'fflate'
-import type { BcfComment, BcfTopic, BcfViewpoint, CameraViewpoint } from '../../types'
+import type { BcfComment, BcfExportVersion, BcfTopic, BcfViewpoint, CameraViewpoint } from '../../types'
 import type { ElementDiff, SetDiff } from './types'
 import type { ChangeKind, RevisionChange, RevisionDiff } from './revision-types'
 import { buildBcfTextEntries } from '../bcf'
@@ -269,14 +269,15 @@ export function buildRevisionChangeTopics(
  * Add `<Coloring>` to a viewpoint file written by bcf.ts (which only writes
  * the selection). Schema order inside <Components>: Selection, Visibility, Coloring.
  */
-export function addViewpointColoring(bcfv: string, color: string, guids: readonly string[]): string {
+export function addViewpointColoring(bcfv: string, color: string, guids: readonly string[], version: BcfExportVersion = '3.0'): string {
   if (!guids.length || !bcfv.includes('</Components>')) return bcfv
   const comps = guids.map((g) => `<Component IfcGuid="${g}" />`).join('\n          ')
+  // 2.1 has the components straight under the colour.
   const block = `  <Coloring>
       <Color Color="${color}">
-        <Components>
+        ${version === '2.1' ? comps : `<Components>
           ${comps}
-        </Components>
+        </Components>`}
       </Color>
     </Coloring>
   </Components>`
@@ -284,7 +285,7 @@ export function addViewpointColoring(bcfv: string, color: string, guids: readonl
 }
 
 /**
- * The .bcfzip (BCF 3.0) of a revision diff: one topic per change with its
+ * The .bcfzip (BCF 3.0, or 2.1 when asked) of a revision diff: one topic per change with its
  * selection, kind colour, camera and PNG snapshot. Built in memory — nothing
  * leaves the browser.
  */
@@ -293,17 +294,18 @@ export function revisionChangesToBcfZip(
   text: RevisionBcfText,
   captures: Readonly<Record<string, RevisionChangeCapture | undefined>> = {},
   now: Date = new Date(),
+  version: BcfExportVersion = '3.0',
 ): { bytes: Uint8Array; topics: BcfTopic[] } {
   const topics = buildRevisionChangeTopics(diff, text, captures, now)
   const kindOf = new Map(topics.map((t) => [t.guid, t.labels![1] as ChangeKind]))
   const entries: Record<string, Uint8Array> = {}
-  for (const [path, xml] of Object.entries(buildBcfTextEntries(topics, '3.0'))) {
+  for (const [path, xml] of Object.entries(buildBcfTextEntries(topics, version))) {
     let out = xml
     const m = /^([^/]+)\/viewpoint_(\d+)\.bcfv$/.exec(path)
     if (m) {
       const t = topics.find((x) => x.guid === m[1])!
       const vp = t.viewpoints[Number(m[2])]
-      out = addViewpointColoring(xml, CHANGE_KIND_BCF_COLOR[kindOf.get(t.guid) ?? 'unchanged'], vp.componentGuids ?? [])
+      out = addViewpointColoring(xml, CHANGE_KIND_BCF_COLOR[kindOf.get(t.guid) ?? 'unchanged'], vp.componentGuids ?? [], version)
     }
     entries[path] = strToU8(out)
   }

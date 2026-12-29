@@ -152,7 +152,7 @@ export default function Studio({ lang, facts, canSend, sendPlanName, onQueue, Pr
       </div>
       <div className="min-w-0">
         <div role="group" aria-label={t('html')} className="inline-flex border border-[var(--border)] rounded-[8px] p-0.5 mb-2">
-          {(['html', 'text'] as const).map((v) => <button key={v} aria-pressed={view === v} onClick={() => setView(v)} className={`h-[30px] px-2.5 text-[12px] rounded-[6px] ${view === v ? 'bg-[var(--surface-2)] text-[var(--text)]' : 'text-[var(--text-faint)]'}`}>{v === 'html' ? t('html') : t('text')}</button>)}
+          {(['html', 'text'] as const).map((v) => <button key={v} aria-pressed={view === v} onClick={() => setView(v)} className={`h-[30px] px-2.5 text-[12px] rounded-[6px] ${view === v ? 'bg-[var(--chosen,var(--surface-2))] text-[var(--text)]' : 'text-[var(--text-faint)]'}`}>{v === 'html' ? t('html') : t('text')}</button>)}
         </div>
         {view === 'html'
           ? <Preview html={(theme) => render(theme).html} />

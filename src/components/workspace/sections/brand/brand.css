@@ -1,0 +1,15 @@
+/* What a filled piece needs with a colour that is not ours: it keeps the one of
+   the company, and a line round it when that is not told apart from the ground. */
+[data-brand] .bg-\[var\(--accent\)\]:not(:disabled) { background-color: var(--brand-fill); box-shadow: inset 0 0 0 1px var(--brand-edge); }
+[data-brand] .bg-\[var\(--accent\)\].text-white { color: var(--accent-contrast); } /* theme-allow-color: the class it corrects */
+[data-brand] [data-kit] :is(input[type="checkbox"], input[type="radio"]):not(.sr-only):is(:checked, :indeterminate) { background-color: var(--brand-fill); border-color: var(--brand-edge); }
+/* The sign inside a tick is a white picture: with a light colour it is the same one, in black. */
+[data-brand="dark"] [data-kit] input[type="checkbox"]:not(.sr-only):checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.4l2.6 2.6L12 5.4'/%3E%3C/svg%3E"); }
+[data-brand="dark"] [data-kit] input[type="checkbox"]:not(.sr-only):indeterminate { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' stroke='%23111' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4.5 8h7'/%3E%3C/svg%3E"); }
+[data-brand="dark"] [data-kit] input[type="radio"]:not(.sr-only):checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='3' fill='%23111'/%3E%3C/svg%3E"); }
+/* A red of the company beside a serious problem: the problem keeps its colour and also has a sign and a line.
+   A piece that is only shown ([data-piece]) says it by itself, whatever the page has now. */
+:is(:root[data-brand-near="danger"] [data-kit] :not([data-piece] *), [data-piece][data-brand-near="danger"] *):is([role="alert"]:not(.flex), [role="alert"].flex > div > p:first-child)::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-inline-end: 6px; vertical-align: -2px; background: var(--danger); -webkit-mask: var(--brand-stop) center / contain no-repeat; mask: var(--brand-stop) center / contain no-repeat; --brand-stop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2 14.5 13.5H1.5Z M8 6.5v3 M8 11.6v.1'/%3E%3C/svg%3E"); }
+:root[data-brand-near="danger"] [data-kit] [data-danger] { box-shadow: inset 0 0 0 1px var(--danger); }
+/* And a link that has not a colour of its own has its line. */
+:is(:root[data-brand-lines] :not([data-piece] *), [data-piece][data-brand-lines] *):is(a, button).text-\[var\(--accent-text\)\] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }

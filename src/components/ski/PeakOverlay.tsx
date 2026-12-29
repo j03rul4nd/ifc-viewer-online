@@ -12,6 +12,7 @@ import {
   labelPeaks, overpassPeaksQuery, parseOverpassPeaks, parsePeaksGeoJson, readExifGps, segmentSky,
   type ExifGps, type Peak,
 } from '../../lib/ski/photo-peaks'
+import { acceptFor, drawable, isHeicFile } from '../../lib/photos/heic'
 import { fetchOverpassWithMirrors } from '../../lib/geo/buildings'
 
 /** The `ski` namespace loads lazily, so its keys are not in the typed resources. */
@@ -70,16 +71,19 @@ export function PeakOverlay({ onClose }: { onClose?: () => void }) {
     abort.current?.abort()
     const ac = new AbortController(); abort.current = ac
     setMatch(null); setNudge(0); setMessage('')
-    const bytes = new Uint8Array(await file.slice(0, 256 * 1024).arrayBuffer())
+    // An iPhone photo may keep its data at the end.
+    const bytes = new Uint8Array(await (await isHeicFile(file) ? file : file.slice(0, 256 * 1024)).arrayBuffer())
     const exif = readExifGps(bytes)
     if (!exif.ok) {
       setPhase('error')
-      setMessage(exif.reason === 'heic'
-        ? t('peaks.heic', 'HEIC photos are not supported yet. Export the photo as JPEG (Share → Save as JPEG, or set Camera → Formats → Most Compatible) and try again.')
-        : t('peaks.noGps', 'This photo has no GPS position. Take it with location enabled, as a JPEG.'))
+      setMessage(t('peaks.noGps', 'This photo has no GPS position. Take it with location enabled.'))
       return
     }
-    const url = URL.createObjectURL(file)
+    setPhase('working')
+    const seen = await drawable(file).catch(() => null)
+    if (ac.signal.aborted) return
+    if (!seen) { setPhase('error'); setMessage(t('peaks.cannotOpen', 'This photo could not be opened. It may be damaged: copy it again from the phone.')); return }
+    const url = URL.createObjectURL(seen)
     setPhotoUrl(url); setGps(exif.gps); setPhase('working')
     try {
       const [m, sky, list] = await Promise.all([
@@ -114,8 +118,8 @@ export function PeakOverlay({ onClose }: { onClose?: () => void }) {
     <div className="flex flex-col gap-2 p-3 text-sm" data-testid="peak-overlay">
       <div className="flex items-center gap-2">
         <label className="cursor-pointer rounded border px-2 py-1">
-          {t('peaks.pick', 'Choose a mountain photo (JPEG with GPS)')}
-          <input type="file" accept="image/jpeg,image/heic,image/*" className="hidden"
+          {t('peaks.pick', 'Choose a mountain photo (with GPS)')}
+          <input type="file" accept={acceptFor('files')} className="hidden"
             onChange={(e) => { const f = e.target.files?.[0]; if (f) void onFile(f) }} />
         </label>
         {phase === 'working' && <span>{t('peaks.working', 'Reading the horizon…')}</span>}

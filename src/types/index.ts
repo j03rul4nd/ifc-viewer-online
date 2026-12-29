@@ -1,6 +1,6 @@
 import type { ProxyTarget } from '../lib/autofix/proxy'
 
-export type Route = 'landing' | 'viewer' | 'report' | 'blog' | 'privacy' | 'terms' | 'verify' | 'welcome' | 'ebook' | 'msp' | 'twin' | 'sketch' | 'signin' | 'signup' | 'connect' | 'account' | 'dashboard' | 'admin' | 'feedbackAdmin' | 'call' | 'workspace' | 'plans' | 'deliver' | 'unsubscribe' | 'delivery' | 'billingReturn'
+export type Route = 'landing' | 'viewer' | 'report' | 'blog' | 'privacy' | 'terms' | 'verify' | 'welcome' | 'ebook' | 'msp' | 'twin' | 'sketch' | 'signin' | 'signup' | 'connect' | 'account' | 'dashboard' | 'admin' | 'feedbackAdmin' | 'call' | 'workspace' | 'plans' | 'deliver' | 'clientPage' | 'unsubscribe' | 'delivery' | 'billingReturn'
 export type ViewerStyle = 'shaded' | 'blueprint' | 'xray'
 export type LoadPhase = 'reading' | 'parsing' | 'uploading' | 'done'
 
@@ -1752,6 +1752,11 @@ export interface BcfViewpoint {
   fieldOfView?:      number
   aspectRatio?:      number
   componentGuids?:   string[]
+  /**
+   * What is seen in it (BCF <Visibility>): everything but `except`, or with
+   * `all` false nothing but them. Absent = nothing was hidden.
+   */
+  seen?:             { all: boolean; except: string[] }
   /**
    * Section planes in force when the viewpoint was taken. Absent = not
    * recorded (older captures): opening it leaves the current cuts alone.

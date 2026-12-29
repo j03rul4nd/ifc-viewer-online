@@ -17,7 +17,9 @@
     "rate": "Zu viele Sendungen hintereinander. Versuchen Sie es in einer Minute erneut.",
     "upload": "Upload fehlgeschlagen. Erneut versuchen.",
     "network": "Server nicht erreichbar. Erneut versuchen.",
-    "failed": "Diese Datei konnte nicht gesendet werden."
+    "failed": "Diese Datei konnte nicht gesendet werden.",
+    "month": "Ihr Unternehmen hat diesen Monat bereits {{limit}} große Dateien umgewandelt. Ab dem {{date}} zählt es neu.",
+    "account": "Der Tarif Ihres Unternehmens konnte nicht gelesen werden. Versuchen Sie es in einer Minute erneut."
   },
   "convertResult": {
     "signIn": "Melden Sie sich an, um diese Datei zu konvertieren.",
@@ -42,7 +44,8 @@
   "quota": {
     "left": "Noch {{left}} von {{limit}} Sendungen",
     "none": "Keine Sendungen mehr",
-    "paused": "Senden ist pausiert"
+    "paused": "Senden ist pausiert",
+    "company": "Ihr Unternehmen: {{used}} von {{limit}} großen Dateien diesen Monat"
   },
   "list": {
     "title": "Meine Lieferungen",

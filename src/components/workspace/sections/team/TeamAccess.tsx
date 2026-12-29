@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { paidApi, type ApiRole } from '../../../../lib/cloud/paid-client'
 import { usePaidQuery } from '../../../../hooks/usePaidQuery'
+import { useTellSource } from '../../Connected'
 import { SoonBanner } from '../../Soon'
 import type { SectionProps } from '../../registry'
 import { DataList, Dialog, Field, Head, Panel, Primary, Quiet, SectionLabel, Tabs, fmtInt, inputClass, type Column } from '../../ui'
@@ -47,6 +48,7 @@ export default function TeamAccess({ data }: SectionProps) {
   const q = usePaidQuery(() => paidApi.members(), { members: [], seats: { paid: SEATS, used: 0 } })
   const versions = usePaidQuery(() => paidApi.versions(), { versions: [] })
   const live = q.source === 'live'
+  useTellSource(q.source, q.error)
   useEffect(() => {
     if (live) setPeople(q.data.members.map((m) => ({ id: m.user_id, name: m.user_id, email: '', roleId: FROM_API[m.role] ?? 'client', lastActive: m.since.slice(0, 10), overrides: {} })))
   }, [live, q.data])
@@ -68,7 +70,7 @@ export default function TeamAccess({ data }: SectionProps) {
       if (!was) continue
       if (seatOf(was, roles) !== seatOf(p, roles)) void paidApi.setRole(p.id, seatOf(p, roles) as ApiRole).then((r) => { report(r); q.reload() })
       const vis = visibleProjects(p, projects), wasVis = visibleProjects(was, projects)
-      if (JSON.stringify(vis) !== JSON.stringify(wasVis)) void paidApi.setMemberProjects(p.id, vis ?? []).then(report)
+      if (JSON.stringify(vis) !== JSON.stringify(wasVis)) void paidApi.setMemberProjects(p.id, vis ?? []).then((r) => { report(r); if (!r.ok) q.reload() })
     }
   }
   const apply = (r: { people: Person[]; refused?: Refusal }) => {

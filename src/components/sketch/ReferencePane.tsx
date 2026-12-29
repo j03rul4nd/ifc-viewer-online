@@ -10,6 +10,7 @@ import { captureViewAsReference, paletteFrom, placeReference, togglePin } from '
 import ReferenceBoard from './ReferenceBoard'
 import { activePage, forgetImage, newId, patchPlaced, removePlaced, setBackground } from '../../lib/sketch/document'
 import { fitOrtho, PAPER } from '../../lib/sketch/renderer'
+import { acceptFor, isHeicName } from '../../lib/photos/heic'
 import { deleteImage, readImageFile, saveImage } from '../../lib/sketch/storage'
 import type { PlacedImage, ReferenceImage } from '../../lib/sketch/types'
 import { useSketchStore } from '../../stores/sketchStore'
@@ -49,7 +50,7 @@ function StudioImages({ tx }: { tx: Tx }) {
   const add = useCallback(async (files: Iterable<File>) => {
     const s = useSketchStore.getState()
     for (const file of files) {
-      if (!file.type.startsWith('image/')) continue
+      if (!file.type.startsWith('image/') && !isHeicName(file)) continue
       const image = await readImageFile(file, newId())
       if (!image) { s.flash(tx('refs.tooMany')); continue }
       s.set({ saveFailed: !(await saveImage(image)) })
@@ -110,7 +111,7 @@ export function ImageList({ tx, images, placed, onAdd, onPlace, onDelete, onBack
         <button type="button" onClick={() => fileRef.current?.click()} className="flex-1 min-w-0 h-10 rounded-lg text-[12px] font-medium truncate" style={{ background: 'var(--sk-active)', color: 'var(--sk-on-active)' }}>{tx('refs.add')}</button>
         <button type="button" onClick={() => cameraRef.current?.click()} className="flex-1 min-w-0 h-10 rounded-lg text-[12px] font-medium truncate" style={{ background: 'var(--sk-soft)' }}>{tx('refs.camera')}</button>
         {onCapture && <button type="button" onClick={onCapture} className="flex-1 min-w-0 h-10 rounded-lg text-[12px] font-medium truncate" style={{ background: 'var(--sk-soft)' }}>{tx('refs.capture')}</button>}
-        <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={pick} />
+        <input ref={fileRef} type="file" accept={acceptFor('gallery')} multiple hidden onChange={pick} />
         <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={pick} />
       </div>
       {images.length === 0 && <p className="m-auto max-w-[240px] px-3 text-center text-[12px]" style={{ color: 'var(--sk-dim)' }}>{tx('refs.empty')}</p>}

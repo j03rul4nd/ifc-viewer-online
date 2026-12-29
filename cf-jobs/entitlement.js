@@ -41,7 +41,10 @@ const FREE = { paid: false, until: null, company: null }
 export function readEntitlement(body, now) {
   if (!body || typeof body !== 'object' || typeof body.plan !== 'string') return null
   const org = body.org
-  if (INCLUDES_PRO.includes(org?.plan) && COMPANY_LIVE.includes(org.status)) {
+  // A trial that ended or waits for its answers, or a plan that stopped, is still named
+  // while the company may read its things: `cloudMonth` 0 says that it converts nothing.
+  const converts = org?.cloudMonth === undefined || org.cloudMonth > 0
+  if (INCLUDES_PRO.includes(org?.plan) && COMPANY_LIVE.includes(org.status) && converts) {
     const shared = COMPANY_ALLOWANCE.includes(org.plan) && typeof org.id === 'string' && org.id !== ''
     return { paid: true, until: null, company: shared ? org.id : null }
   }

@@ -1,0 +1,4 @@
+/* A project with nothing to draw yet: its letters on a quiet tone of its own, always the same one. The tone says nothing, it only tells one from another. */
+.cover-sign { --tone: 95; background: color-mix(in oklab, var(--surface-2) 86%, oklch(0.62 0.09 var(--tone))); color: color-mix(in oklab, var(--text) 78%, oklch(0.62 0.09 var(--tone))); }
+/* theme-allow-color: a sheet of paper is white in both themes */
+.cover-sheet { background: #fff; }

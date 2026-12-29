@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { newId } from '../../lib/sketch/document'
 import { SKETCH_CHANNEL, type HandoffMessage } from '../../lib/sketch/handoff'
+import { isHeicName } from '../../lib/photos/heic'
 import { loadImages, readImageFile, saveImage } from '../../lib/sketch/storage'
 import type { ReferenceImage } from '../../lib/sketch/types'
 import { ImageList } from './ReferencePane'
@@ -30,7 +31,7 @@ export default function ReferenceWindow({ tx }: { tx: Tx }) {
 
   const add = useCallback(async (files: Iterable<File>) => {
     for (const file of files) {
-      const image = file.type.startsWith('image/') ? await readImageFile(file, newId()) : null
+      const image = file.type.startsWith('image/') || isHeicName(file) ? await readImageFile(file, newId()) : null
       if (image && (await saveImage(image))) setImages((list) => [...list, image])
     }
     channel.current?.postMessage({ type: 'images-changed' } satisfies HandoffMessage)

@@ -5,7 +5,7 @@
     "measurements_other": "{{count}} measurements",
     "emptyShort": "Nothing measured yet",
     "empty": "Pick a tool above and click on the model. Points snap to vertices, edge midpoints and edges.",
-    "shortcutHint": "M opens this panel · 1–5 switch tools",
+    "shortcutHint": "M opens this panel · 1–6 switch tools",
     "settings": "Units and snapping",
     "close": "Close"
   },

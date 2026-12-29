@@ -48,9 +48,11 @@ export interface LidarSuggestionProps {
   surfaceOk: boolean
   /** Another dialog is open: do not stack on it. */
   otherModalOpen?: boolean
+  /** Come from a project of the workspace: it stays as its small button until somebody presses it. */
+  waits?: boolean
 }
 
-export default function LidarSuggestion({ surfaceOk, otherModalOpen = false }: LidarSuggestionProps) {
+export default function LidarSuggestion({ surfaceOk, otherModalOpen = false, waits = false }: LidarSuggestionProps) {
   const { t } = useTranslation('lidar')
   const activeModelId = useModelStore((s) => s.activeModelId)
   const fileName = useModelStore((s) => (s.activeModelId ? s.models[s.activeModelId]?.modelInfo.fileName : null) ?? null)
@@ -75,7 +77,7 @@ export default function LidarSuggestion({ surfaceOk, otherModalOpen = false }: L
   // Unprompted: decide once per (project, offer) appearance.
   useEffect(() => {
     if (!offer) { setOpen(false); return }
-    if (shouldOffer({ surface: surfaceGate(surfaceOk), project, hasOffer: true, otherModalOpen, hasClouds: cloudCount > 0 })) {
+    if (!waits && shouldOffer({ surface: surfaceGate(surfaceOk), project, hasOffer: true, otherModalOpen, hasClouds: cloudCount > 0 })) {
       markShown(project)
       setOpen(true)
     }

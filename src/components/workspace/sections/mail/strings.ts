@@ -3,6 +3,7 @@
 // English text; mail.test.ts keeps the nine languages complete.
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { own } from '../../../../lib/workspace/theirs/words'
 import type { Mx } from './model'
 import es from './locales/es.json'
 import ca from './locales/ca.json'
@@ -20,7 +21,7 @@ const fill = (text: string, vars?: Record<string, unknown>) => (vars ? text.repl
 
 export function mxFor(lang: string): Mx {
   const dict = MX_LOCALES[lang.split('-')[0]]
-  return (text, vars) => fill(dict?.[text] ?? text, vars)
+  return (text, vars) => fill(own(lang, text, dict?.[text] ?? text), vars)
 }
 
 export function useMx(): { mx: Mx; lang: string } {

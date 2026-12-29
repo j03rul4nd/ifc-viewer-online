@@ -17,7 +17,9 @@
     "rate": "Demasiados envíos seguidos. Inténtalo en un minuto.",
     "upload": "La subida falló. Inténtalo de nuevo.",
     "network": "No se pudo conectar con el servidor. Inténtalo de nuevo.",
-    "failed": "No se pudo enviar este archivo."
+    "failed": "No se pudo enviar este archivo.",
+    "month": "Tu empresa ya ha convertido {{limit}} archivos pesados este mes. La cuenta empieza de nuevo el {{date}}.",
+    "account": "No hemos podido leer el plan de tu empresa. Inténtalo en un minuto."
   },
   "convertResult": {
     "signIn": "Inicia sesión para convertir este archivo.",
@@ -42,7 +44,8 @@
   "quota": {
     "left": "Te quedan {{left}} de {{limit}} envíos",
     "none": "No te quedan envíos",
-    "paused": "El envío está en pausa"
+    "paused": "El envío está en pausa",
+    "company": "Tu empresa: {{used}} de {{limit}} archivos pesados este mes"
   },
   "list": {
     "title": "Mis entregables",

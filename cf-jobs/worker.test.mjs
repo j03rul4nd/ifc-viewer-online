@@ -1140,3 +1140,12 @@ test('the people of one company are one customer, and accounts never paid do not
   now += 6 * 60_000
   for (const u of ['user_c1', 'user_c2', 'user_n1', 'user_n2', 'user_c1']) assert.equal((await quotaOf(u)).plan, 'free', u)
 })
+
+test('a trial that ended, or waits for its answers, converts nothing: it only reads its things', async () => {
+  const org = { id: 'org_x', plan: 'reception', status: 'active' }
+  deps.verify = async (token) => ({ sub: token, email: `${token}@example.com`, org_id: 'org_x' })
+  paidApi({ ...PRO, plan: 'free', planStatus: 'none', org: { ...org, cloudMonth: 150 } })
+  assert.equal((await quotaOf('user_t1')).plan, 'pro')
+  paidApi({ ...PRO, plan: 'free', planStatus: 'none', org: { ...org, cloudMonth: 0 } })
+  assert.equal((await quotaOf('user_t2')).plan, 'free')
+})

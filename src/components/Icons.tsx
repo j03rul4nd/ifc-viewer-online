@@ -31,6 +31,7 @@ export const Code = (p: IconProps) => <Icon {...p}><path d="M8 6l-6 6 6 6M16 6l6
 export const Check = (p: IconProps) => <Icon {...p} d="M5 13l4 4L19 7" />
 export const X = (p: IconProps) => <Icon {...p} d="M6 6l12 12M6 18L18 6" />
 export const Search = (p: IconProps) => <Icon {...p}><circle cx="11" cy="11" r="7" /><path d="M21 21l-5-5" /></Icon>
+export const Sun = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></Icon>
 export const Info = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></Icon>
 export const Warn = (p: IconProps) => <Icon {...p}><path d="M12 3L2 20h20L12 3z" /><path d="M12 10v4M12 17h.01" /></Icon>
 export const ErrorIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M15 9l-6 6M9 9l6 6" /></Icon>

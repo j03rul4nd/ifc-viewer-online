@@ -5,7 +5,7 @@
     "measurements_other": "{{count}} mesures",
     "emptyShort": "Encara no hi ha mesures",
     "empty": "Tria una eina i clica al model. Els punts s'enganxen a vèrtexs, punts mitjans i arestes.",
-    "shortcutHint": "M obre aquest tauler · 1–5 canvien d'eina",
+    "shortcutHint": "M obre aquest tauler · 1–6 canvien d'eina",
     "settings": "Unitats i enganxament",
     "close": "Tanca"
   },

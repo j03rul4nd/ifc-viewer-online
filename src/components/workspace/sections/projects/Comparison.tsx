@@ -6,10 +6,12 @@ import { issueMessage } from '../../../../lib/issue-message'
 import { useEffect, useState } from 'react'
 import { Banner, DataList, Dialog, Field, Panel, Quiet, inputClass, fmtInt, scoreColor } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
-import { getRuleLabel } from '../../../../types'
-import { diffIssues, ruleChanges, groupOf, isRequirement, ownName, ruleName, type IssueDiff, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
+import { ABSENT, diffIssues, ruleChanges, groupOf, isRequirement, ownName, type IssueDiff, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
 import { getIssues } from '../../../../lib/workspace/projects/store'
 import { useJ } from './strings'
+import { useRoundOn } from '../round/on'
+import { useRuleTitle } from '../round/plain-rule'
+import { own } from '../../../../lib/workspace/theirs/words'
 
 const SHOWN = 100
 export const signed = (n: number): string => (n > 0 ? `+${fmtInt(n)}` : n < 0 ? `−${fmtInt(-n)}` : '±0')
@@ -18,17 +20,17 @@ export const signed = (n: number): string => (n > 0 ? `+${fmtInt(n)}` : n < 0 ? 
 const specific = (i: StoredIssue): boolean => isRequirement(i.r) || /["\d]/.test(i.m)
 
 export function IssueRows({ rows, max = SHOWN, oneRule = false }: { rows: StoredIssue[]; max?: number; /** Under its own rule: no need to name it on every line. */ oneRule?: boolean }) {
-  const j = useJ(), { t } = useTranslation('validation', { useSuspense: false })
+  const j = useJ(), round = useRoundOn(), ruleTitle = useRuleTitle(), { t, i18n } = useTranslation('validation', { useSuspense: false })
   // What is wrong with each one. The same for all of them: said once, above.
-  const said = rows.slice(0, max).map((i) => issueMessage(i.m, t)), all = oneRule && rows.length > 1 && rows.every((i) => i.m === rows[0].m)
+  const said = rows.slice(0, max).map((i) => (i.m === ABSENT ? j('At least one is required, and the model has none.') : issueMessage(i.m, t, (k, s) => own(i18n.language ?? 'en', k, s)))), all = oneRule && rows.length > 1 && rows.every((i) => i.m === rows[0].m)
   return (
     <>
     {all && said[0] && <p className="py-1 text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{said[0]}</p>}
-    <ul className="m-0 p-0 list-none text-[12.5px] max-h-[320px] overflow-y-auto">
+    <ul className={`m-0 p-0 list-none text-[12.5px] ${round ? '' : 'max-h-[320px] overflow-y-auto'}`}>
       {rows.slice(0, max).map((i, k) => (
         <li key={k} className="py-1.5 border-b border-[var(--border)] last:border-b-0 min-w-0 [overflow-wrap:anywhere]">
           <span className="font-medium">{i.g ? (groupOf(i) ? j('Elements ({{n}})', { n: fmtInt(groupOf(i)) }) : ownName(i) || i.c) : j('Whole file')}</span>
-          {!oneRule && <span className="text-[var(--text-dim)]"> · {ruleName(i.r, wsLocale())}</span>}
+          {!oneRule && <span className="text-[var(--text-dim)]"> · {ruleTitle(i.r)}</span>}
           {!all && said[k] && (oneRule || specific(i)) && <span className="block text-[var(--text-dim)]">{said[k]}</span>}
           {i.g && <span className="block font-mono text-[12px] text-[var(--text-faint)]">{groupOf(i) || ownName(i) ? `${i.c} · ${i.g}` : i.g}</span>}
         </li>
@@ -40,7 +42,7 @@ export function IssueRows({ rows, max = SHOWN, oneRule = false }: { rows: Stored
 }
 
 export default function Comparison({ project, from, to, onClose }: { project: Project; from: string; to: string; onClose: () => void }) {
-  const j = useJ(), tx = useTx()
+  const j = useJ(), tx = useTx(), round = useRoundOn(), ruleTitle = useRuleTitle()
   const [ids, setIds] = useState({ from, to })
   const a = project.deliveries.find((d) => d.id === ids.from)!, b = project.deliveries.find((d) => d.id === ids.to)!
   const [diff, setDiff] = useState<IssueDiff | null | 'loading'>('loading')
@@ -63,7 +65,7 @@ export default function Comparison({ project, from, to, onClose }: { project: Pr
     <Dialog size="lg" title={j('What changed: {{from}} → {{to}}', { from: a.label, to: b.label })} onClose={onClose} footer={<Quiet onClick={onClose}>{tx('Close')}</Quiet>}>
       {project.deliveries.length > 2 && <div className="grid grid-cols-2 gap-3 mb-4">{pick('from')}{pick('to')}</div>}
       {a.checkKey !== b.checkKey && <Banner tone="warn" title={j('These two were checked with different requirements, so their scores do not compare directly.')} />}
-      <div className="grid grid-cols-3 gap-3 mb-5">
+      <div className={`grid grid-cols-3 mb-5 ${round ? 'gap-2 [&>*]:!px-2 sm:gap-3 sm:[&>*]:!px-3' : 'gap-3'}`}>
         <Panel className="p-3"><p className="text-[12px] text-[var(--text-dim)]">{tx('Score')}</p>
           <p className="text-[20px] font-semibold tabular-nums"><span style={{ color: scoreColor(b.score) }}>{b.score}</span> <span className="text-[13px] font-normal" style={{ color: delta < 0 ? 'var(--danger)' : 'var(--text-dim)' }}>{signed(delta)}</span></p></Panel>
         <Panel className="p-3"><p className="text-[12px] text-[var(--text-dim)]">{j('New ones')}</p><p className="text-[20px] font-semibold tabular-nums">{diff && diff !== 'loading' ? fmtInt(diff.added.length) : fmtInt(rules.reduce((n, r) => n + Math.max(0, r.after - r.before), 0))}</p></Panel>
@@ -71,7 +73,7 @@ export default function Comparison({ project, from, to, onClose }: { project: Pr
       </div>
       {rules.length > 0 && (
         <div className="mb-5">
-          <DataList rows={rules} rowKey={(r) => r.rule} primaryHeader={j('Rule')} primary={(r) => <span className="font-medium">{getRuleLabel(r.rule, wsLocale())}</span>}
+          <DataList rows={rules} rowKey={(r) => r.rule} primaryHeader={j('Rule')} primary={(r) => <span className="font-medium">{ruleTitle(r.rule)}</span>}
             columns={[
               { key: 'a', header: a.label, cell: (r) => <span className="tabular-nums text-[var(--text-dim)]">{fmtInt(r.before)}</span> },
               { key: 'b', header: b.label, cell: (r) => <span className="tabular-nums">{fmtInt(r.after)}</span> },

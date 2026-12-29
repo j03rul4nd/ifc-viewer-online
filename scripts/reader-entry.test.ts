@@ -3,7 +3,9 @@
 // import() is what every reader of an article downloads.
 import { describe, expect, it, beforeAll } from 'vitest'
 import { build, type Metafile } from 'esbuild'
-import { READER_VENDOR } from './seo/reader-vendor'
+import { readdirSync } from 'node:fs'
+import path from 'node:path'
+import { READER_VENDOR, iconFile, workspaceIcons } from './seo/reader-vendor'
 import { assetTags, withAssets } from './seo/reader-assets'
 import { needsApp } from '../src/lib/reader-handoff'
 import { blogUrlBase, isBlogPath, routeOfBlogPath } from '../src/lib/blog-route'
@@ -43,6 +45,15 @@ describe('the blog bundle', () => {
   it('only brings the packages kept in vendor-core', () => {
     const extra = Object.keys(from).filter((f) => { const p = /.*node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(f)?.[1]; return p && !READER_VENDOR.includes(p) })
     expect(extra.map(why)).toEqual([])
+  })
+})
+
+describe('the icons', () => {
+  it('the ones that only the workspace draws are told by their file, and one that somebody else uses is not among them', () => {
+    expect(['CalendarDays', 'Clock3', 'X', 'FileUp', 'Table2'].map(iconFile)).toEqual(['calendar-days', 'clock-3', 'x', 'file-up', 'table-2'])
+    const l = workspaceIcons(path.resolve(__dirname, '../src')), files = new Set(readdirSync(path.resolve(__dirname, '../node_modules/lucide-react/dist/esm/icons')))
+    expect(l.size).toBeGreaterThan(20); expect(l.has('x')).toBe(false)
+    expect([...l].filter((x) => files.has(`${x}.js`)).length).toBeGreaterThan(l.size * 0.9)
   })
 })
 

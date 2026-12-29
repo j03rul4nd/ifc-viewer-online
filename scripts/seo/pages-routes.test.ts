@@ -274,10 +274,23 @@ describe('the 404 page', () => {
       'kind', // /twin-builder, /billing
       'open', 'utm_source', // /msp-global
       'prefill', 'score', // /delivery
-      'present', 'project', 'q', 'step', 'tab', // /workspace, /dashboard
+      'present', 'project', 'q', 'share', 'step', 'tab', // /workspace, /dashboard
       'r', // /call
       'redirect_url', // /sign-in, /sign-up
       'service', // a word of the command search
+      'door', // /workspace: what is behind its switch
+      'make', // /workspace/settings: how the company works, from its first question
+      'as', 'ask', 'line', // /workspace/figures: what is asked, and how graphs side by side are laid
+      'join', 'report', 'stack', 'walk', 'with', // /workspace: the site, floor by floor
+      'several', // /workspace: several versions or models compared
+      'at', 'fits', 'floor', 'photo', 'room', 'spot', 'wall', // /workspace: the site
+      'round', 'these', 'to', // /workspace: a round, and what a message or a comparison points to
+      'about', 'backup', 'came', 'd', 'day', 'doc', 'mine', 'on', 'paper', 'see', 'sheets', 'span', 'steps', 'thing', 'who', 'write', // /workspace: work, hours, days, documents and helps
+      'country', 'source', // /workspace: the published rules
+      'list', 'of', 'in', // /workspace: the list of the options, and where one was in it
+      'made', // /workspace: the made-up job of the timeline, only while developing
+      'c', // /workspace/go: whose company a link is of
+      't', 'joined', // /workspace: an invitation
     ]
     const names = new Set<string>()
     // git finds the files: reading all of src/ took half a minute on a cold disk.

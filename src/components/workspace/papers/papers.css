@@ -1,0 +1,35 @@
+/* The colours that a label, a folder or a paper can have, readable on both
+   grounds: `tint` for a mark or a word, `tint-soft` behind that word. */
+[data-tint] { --tint: var(--text-dim); --tint-soft: color-mix(in srgb, var(--tint) 14%, transparent); }
+[data-theme="light"] [data-tint="blue"] { --tint: #1d5cb8; } [data-theme="dark"] [data-tint="blue"] { --tint: #82b4ff; }
+[data-theme="light"] [data-tint="teal"] { --tint: #00696a; } [data-theme="dark"] [data-tint="teal"] { --tint: #55cac3; }
+[data-theme="light"] [data-tint="green"] { --tint: #2c6a1f; } [data-theme="dark"] [data-tint="green"] { --tint: #8fd07c; }
+[data-theme="light"] [data-tint="amber"] { --tint: #7d5700; } [data-theme="dark"] [data-tint="amber"] { --tint: #e8b84a; }
+[data-theme="light"] [data-tint="orange"] { --tint: #a34310; } [data-theme="dark"] [data-tint="orange"] { --tint: #f79d68; }
+[data-theme="light"] [data-tint="red"] { --tint: #b02a4c; } [data-theme="dark"] [data-tint="red"] { --tint: #ff8ba3; }
+[data-theme="light"] [data-tint="violet"] { --tint: #6a3fb5; } [data-theme="dark"] [data-tint="violet"] { --tint: #c3a2ff; }
+
+/* A sheet of paper is white by day and by night, and at night a little less.
+   What is found in it, and the place where something was read, are marked on it. */
+:root {
+  --pp-paper: #ffffff; --pp-ink: #1b1b1d; --pp-ink-2: #5f5f63; --pp-head: #f0f0f1; --pp-line: #dcdcde;
+  --pp-hit: rgba(255, 201, 40, .45); --pp-hit-on: rgba(255, 140, 0, .6); --pp-hit-edge: rgba(180, 90, 0, .9);
+  --pp-from: #00696a; --pp-from-soft: rgba(0, 140, 140, .16); --pp-chosen: rgba(0, 110, 200, .3);
+}
+.pp-sheet { background: var(--pp-paper); color: var(--pp-ink); }
+.pp-ink-2 { color: var(--pp-ink-2); }
+.pp-head { background: var(--pp-head); }
+.pp-line { border-color: var(--pp-line); }
+[data-theme="dark"] .pp-sheet { filter: brightness(.9); }
+.pp-hit { background: var(--pp-hit); border-radius: 2px; }
+.pp-hit-on { background: var(--pp-hit-on); outline: 2px solid var(--pp-hit-edge); }
+.pp-from { outline: 2px solid var(--pp-from); outline-offset: 3px; background: var(--pp-from-soft); border-radius: 2px; }
+
+/* The words over the picture of a page: they are not seen, and they are chosen. */
+.pp-text { position: absolute; top: 0; left: 0; overflow: clip; line-height: 1; text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; }
+[data-main-rotation="90"].pp-text { transform: rotate(90deg) translateY(-100%); }
+[data-main-rotation="180"].pp-text { transform: rotate(180deg) translate(-100%, -100%); }
+[data-main-rotation="270"].pp-text { transform: rotate(270deg) translateX(-100%); }
+.pp-text :is(span, br) { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
+.pp-text ::selection { background: var(--pp-chosen); }
+.pp-box { position: fixed; z-index: 40; pointer-events: none; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 4px; }

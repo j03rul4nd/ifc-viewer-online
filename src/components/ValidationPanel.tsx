@@ -98,6 +98,7 @@ import { useLaneStore, selectDrawerReservePx } from '../stores/laneStore'
 import { DrawerResizeGrip } from './DrawerResizeGrip'
 import { AutoFixOffer } from './honey/AutoFixOffer'
 import CertifiedSendOffer from './honey/CertifiedSendOffer'
+import { isRoundOn } from '../lib/workspace/round/flag'
 import type { SendSurface } from '../lib/honey/events'
 
 // ── Profile i18n ────────────────────────────────────────────────────────────
@@ -518,6 +519,7 @@ interface GroupHeaderRowProps {
 function GroupHeaderRow({
   groupKey, groupIssues, isOpen, onToggle, groupBy, language,
 }: GroupHeaderRowProps) {
+  const { t } = useTranslation('validation')
   const label  = groupBy === 'rule' ? getRuleLabel(groupKey, language) : groupKey
   const meta   = groupBy === 'rule' ? RULE_METADATA[groupKey] : undefined
   const std    = meta?.standard
@@ -561,9 +563,9 @@ function GroupHeaderRow({
 
       {/* Per-severity counts inside the group */}
       <div className="flex items-center gap-1 shrink-0">
-        {eCount > 0 && <span className="text-[9px] font-mono text-[var(--danger)]">{eCount}E</span>}
-        {wCount > 0 && <span className="text-[9px] font-mono" style={{ color: 'var(--warning)' }}>{wCount}W</span>}
-        {iCount > 0 && <span className="text-[9px] font-mono" style={{ color: 'var(--info)' }}>{iCount}I</span>}
+        {eCount > 0 && <span role="img" title={t('results.errors', { count: eCount })} aria-label={t('results.errors', { count: eCount })} className="text-[9px] font-mono text-[var(--danger)]">{eCount}E</span>}
+        {wCount > 0 && <span role="img" title={t('results.warnings', { count: wCount })} aria-label={t('results.warnings', { count: wCount })} className="text-[9px] font-mono" style={{ color: 'var(--warning)' }}>{wCount}W</span>}
+        {iCount > 0 && <span role="img" title={t('results.info', { count: iCount })} aria-label={t('results.info', { count: iCount })} className="text-[9px] font-mono" style={{ color: 'var(--info)' }}>{iCount}I</span>}
       </div>
 
       {/* Total count */}
@@ -1771,6 +1773,8 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
 
   const { t, i18n } = useTranslation('validation')
   const { t: tBar } = useTranslation('toolbar')
+  /** Who comes from the workspace reads words: "142W 6I" says nothing to somebody new. */
+  const tally = (count: number, key: 'errors' | 'warnings' | 'info', letter: string): string => (isRoundOn() ? t(`results.${key}`, { count }) : `${count}${letter}`)
   const isMobile = useIsMobile()
   const [search, setSearch]             = useState('')
   const [modelFilter, setModelFilter]   = useState<string | null>(null)
@@ -2523,6 +2527,9 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
     const snapshot = viewer?.takeSnapshot?.() ?? undefined
     const [topic]  = issuesToBcfTopics([issue], snapshot)
     if (!topic) return
+    // The picture is of this camera: with it the view can be gone back to, and BCF 3.0 asks for one.
+    const cam = viewer?.getCameraViewpoint?.(), [view] = topic.viewpoints
+    if (cam && view) topic.viewpoints = [{ ...view, cameraPosition: cam.position, cameraDirection: cam.direction, ...(cam.up ? { cameraUp: cam.up } : {}), fieldOfView: cam.fovDeg, aspectRatio: cam.aspect }]
     useBcfStore.getState().addTopics([topic])
     setActivePanel('bcf')
     toast(t('bcf.addedToBcf'), 'success')
@@ -2764,13 +2771,13 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
           <div className="flex items-center gap-2">
             <MiniBarChart errors={stats.errors} warnings={stats.warnings} info={stats.info} />
             {stats.errors > 0 && (
-              <span className="text-[11px] text-[var(--danger)] font-mono">{stats.errors}E</span>
+              <span className="text-[11px] text-[var(--danger)] font-mono">{tally(stats.errors, 'errors', 'E')}</span>
             )}
             {stats.warnings > 0 && (
-              <span className="text-[11px] font-mono" style={{ color: 'var(--warning)' }}>{stats.warnings}W</span>
+              <span className="text-[11px] font-mono" style={{ color: 'var(--warning)' }}>{tally(stats.warnings, 'warnings', 'W')}</span>
             )}
             {stats.info > 0 && (
-              <span className="text-[11px] font-mono" style={{ color: 'var(--info)' }}>{stats.info}I</span>
+              <span className="text-[11px] font-mono" style={{ color: 'var(--info)' }}>{tally(stats.info, 'info', 'I')}</span>
             )}
             {stats.errors === 0 && stats.warnings === 0 && stats.info === 0 && (
               <span className="text-[11px] text-[var(--ok)] font-mono">✓ {t('results.noIssues')}</span>
@@ -2825,13 +2832,13 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
         {stats && (
           <div className="flex items-center gap-1.5 text-[11px] font-mono min-w-0">
             {stats.errors > 0 && (
-              <span className="text-[var(--danger)] shrink-0">{stats.errors}E</span>
+              <span className="text-[var(--danger)] shrink-0">{tally(stats.errors, 'errors', 'E')}</span>
             )}
             {stats.warnings > 0 && (
-              <span style={{ color: 'var(--warning)' }} className="shrink-0">{stats.warnings}W</span>
+              <span style={{ color: 'var(--warning)' }} className="shrink-0">{tally(stats.warnings, 'warnings', 'W')}</span>
             )}
             {stats.info > 0 && (
-              <span style={{ color: 'var(--info)' }} className="shrink-0">{stats.info}I</span>
+              <span style={{ color: 'var(--info)' }} className="shrink-0">{tally(stats.info, 'info', 'I')}</span>
             )}
             {stats.total === 0 && (
               <span className="text-[var(--ok)] shrink-0">✓</span>

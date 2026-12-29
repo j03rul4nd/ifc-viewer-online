@@ -8,6 +8,7 @@
 // studio opens.
 
 import { loadOutbox } from '../../lib/sketch'
+import { acceptFor } from '../../lib/photos/heic'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -222,7 +223,7 @@ export default function ClipStudio() {
         <button type="button" className="studio-btn" disabled={!!job} onClick={() => fileRef.current?.click()}>
           <Icons.Upload size={14} aria-hidden="true" /> {t('studio.importMedia')}
         </button>
-        <input ref={fileRef} type="file" accept="video/*,image/*" multiple hidden onChange={(e) => { void onFiles(e.target.files); e.target.value = '' }} />
+        <input ref={fileRef} type="file" accept={acceptFor('gallery', ['video/*'])} multiple hidden onChange={(e) => { void onFiles(e.target.files); e.target.value = '' }} />
         <button
           type="button" className="studio-btn" disabled={!!job}
           onClick={() => {

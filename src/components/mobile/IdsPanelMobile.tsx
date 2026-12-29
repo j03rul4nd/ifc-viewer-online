@@ -552,7 +552,7 @@ function SpecCard({
   const color = spec.status === 'pass' ? 'var(--ok)' : spec.status === 'fail' ? 'var(--danger)' : 'var(--text-faint)'
   const icon = spec.status === 'pass' ? '✓' : spec.status === 'fail' ? '✗' : '–'
   const fraction = spec.status === 'na'
-    ? (spec.skippedReason === 'ifcVersion' ? t('status.skipped') : t('status.na'))
+    ? (spec.skippedReason ? t('status.skipped') : t('status.na'))
     : t('status.fraction', { passed: spec.passedCount, applicable: spec.applicableCount })
   const expandable = spec.failures.length > 0 || !!spec.description
   const visFailures = matches(spec.name) ? spec.failures : spec.failures.filter((f) => matches(f.name) || matches(f.ifcClass))
@@ -573,6 +573,7 @@ function SpecCard({
           <span className="block text-[13.5px] font-medium text-[var(--text)] leading-snug">{spec.name}</span>
           <span className="flex items-center gap-2 mt-1 flex-wrap">
             <span className="text-[11px] font-mono" style={{ color }}>{fraction}</span>
+            {!!spec.leftOut && <span className="text-[11px] text-[var(--text-dim)]">{t('leftOut', { count: spec.leftOut })}</span>}
             {facets.map((k) => <FacetChip key={k} kind={k} />)}
           </span>
         </span>

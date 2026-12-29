@@ -17,7 +17,9 @@
     "rate": "Trop d'envois d'affilée. Réessayez dans une minute.",
     "upload": "Le téléversement a échoué. Réessayez.",
     "network": "Impossible de joindre le serveur. Réessayez.",
-    "failed": "Impossible d'envoyer ce fichier."
+    "failed": "Impossible d'envoyer ce fichier.",
+    "month": "Votre entreprise a déjà converti {{limit}} fichiers lourds ce mois-ci. Le compteur repart le {{date}}.",
+    "account": "Nous n’avons pas pu lire l’offre de votre entreprise. Réessayez dans une minute."
   },
   "convertResult": {
     "signIn": "Connectez-vous pour convertir ce fichier.",
@@ -42,7 +44,8 @@
   "quota": {
     "left": "{{left}} envois restants sur {{limit}}",
     "none": "Plus aucun envoi",
-    "paused": "L'envoi est en pause"
+    "paused": "L'envoi est en pause",
+    "company": "Votre entreprise : {{used}} fichiers lourds sur {{limit}} ce mois-ci"
   },
   "list": {
     "title": "Mes livrables",

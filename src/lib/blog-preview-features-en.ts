@@ -284,7 +284,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
           ['Automatic update to the client from your domain', 'No', 'Preview (Reception plan)'],
         ],
       },
-      { type: 'p', text: ['The Project plan will be one price per company, with all its projects, and your 15 suppliers pay nothing. The planned price is on the ', { text: 'pricing page', href: `${SITE}/pricing/?role=receive` }, '. ', { cite: 'ivo-pricing' }] },
+      { type: 'p', text: ['The Project plan will be one price per company, with all its projects, and your suppliers pay nothing. The planned price is on the ', { text: 'pricing page', href: `${SITE}/pricing/?role=receive` }, '. ', { cite: 'ivo-pricing' }] },
       { type: 'h2', text: 'Do you receive IFC files from other companies on a project?' },
       { type: 'p', text: ['We are running pilots with a few contractors and developers: we set up the link with your requirements and your naming convention, and each week we send you the report by supplier. If that fits, ', { text: 'talk to us', href: `${SITE}/for-contractors/` }, ' for 20 minutes about how you receive models today. Or start now, for free, by ', { text: 'checking a model in the validator', href: `${SITE}/ifc-validator/` }, '.'] },
       { type: 'related', to: 'iso19650-ifc-checklist', why: 'The checklist to give suppliers along with the link.' },

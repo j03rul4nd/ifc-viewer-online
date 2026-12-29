@@ -17,7 +17,9 @@
     "rate": "Too many sends in a row. Try again in a minute.",
     "upload": "Upload failed. Try again.",
     "network": "Could not reach the server. Try again.",
-    "failed": "Could not send this file."
+    "failed": "Could not send this file.",
+    "month": "Your company has already converted {{limit}} heavy files this month. The count starts again on {{date}}.",
+    "account": "We could not read your company’s plan. Try again in a minute."
   },
   "convertResult": {
     "signIn": "Sign in to convert this file.",
@@ -42,7 +44,8 @@
   "quota": {
     "left": "{{left}} of {{limit}} sends left",
     "none": "No sends left",
-    "paused": "Sending is paused"
+    "paused": "Sending is paused",
+    "company": "Your company: {{used}} of {{limit}} heavy files this month"
   },
   "list": {
     "title": "My deliverables",

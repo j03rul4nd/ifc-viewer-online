@@ -8,6 +8,7 @@
 // useEntitlement() hook built on it) and call the injected callbacks.
 
 import type { StoredPlan } from '../lib/plans/entitlements'
+import type { TrialInfo } from '../lib/cloud/account-client'
 import { create } from 'zustand'
 import { rememberAccount } from '../lib/site-nav/account-hint'
 import { isViewerFrame } from '../lib/url-params'
@@ -32,6 +33,8 @@ interface CloudAccountState {
   createdAt?: number | null
   /** Clerk publicMetadata cache — instant, no network (PATTERNS §1.1). */
   planCache: PlanCache | null
+  /** What the server last said of the company besides its plan: only reading, or in a free trial. */
+  company: { readUntil: string | null; trial: TrialInfo | null } | null
   /** Session JWT getter, injected by the bridge. */
   getToken: (() => Promise<string | null>) | null
   /** Injected by the bridge. */
@@ -93,6 +96,7 @@ export const useCloudAccountStore = create<CloudAccountState>()((set) => ({
   email: null,
   createdAt: null,
   planCache: null,
+  company: null,
   getToken: null,
   signOut: null,
   accountModalOpen: false,

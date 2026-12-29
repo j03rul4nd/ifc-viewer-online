@@ -7,6 +7,7 @@ import { IfcAPI } from 'web-ifc'
 import { runClashTests } from '../lib/clash/engine'
 import { scanInput, summarizeScan, testable, type ClashEvidence, type ScanElement } from '../lib/quality-gate/clash-scan'
 import { defaultUnresolvedAxes } from '../lib/ifc-placement-axes'
+import { cutElements } from '../lib/ifc-cut-shapes'
 
 // Single-threaded WASM (nested pthreads fail inside a worker) — same as snapshot.worker.
 ;((): void => {
@@ -41,6 +42,7 @@ async function run(msg: ClashScanIn): Promise<void> {
     post({ type: 'progress', id, pct: 15 })
 
     const elements: ScanElement[] = []
+    const cut = cutElements(api, modelId)
     const local = new Map<number, { verts: Float32Array; idx: Uint32Array }>()
     let floats = 0
     let tooBig = false
@@ -53,7 +55,7 @@ async function run(msg: ClashScanIn): Promise<void> {
       let n = 0
       for (let g = 0; g < mesh.geometries.size(); g++) {
         const pg = mesh.geometries.get(g)
-        let geo = local.get(pg.geometryExpressID)
+        let geo = cut.has(mesh.expressID) ? undefined : local.get(pg.geometryExpressID)
         if (!geo) {
           try {
             const gg = api.GetGeometry(modelId, pg.geometryExpressID)
@@ -63,7 +65,7 @@ async function run(msg: ClashScanIn): Promise<void> {
             }
             gg.delete()
           } catch { continue }
-          local.set(pg.geometryExpressID, geo)
+          if (!cut.has(mesh.expressID)) local.set(pg.geometryExpressID, geo)
         }
         const m = pg.flatTransformation
         const out: number[] = []

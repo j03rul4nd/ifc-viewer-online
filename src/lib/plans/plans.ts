@@ -29,7 +29,7 @@ export const PLAN_DEFS: PlanDef[] = [
     key: 'reception', name: 'Project', audience: 'Studios that deliver with a team, and whoever receives models',
     promise: 'Only what complies reaches me, and I know which supplier delivers well.',
     monthlyEur: PRICES.project.monthly, yearlyEur: PRICES.project.yearly, unit: 'company', fromEur: PRICES.project.monthly,
-    quotas: { storageGb: 50, maxFileMb: 3072, apiCallsMonth: 2000, cloudCreditsMonth: 100, aiCreditsMonth: 200, suppliers: 15 },
+    quotas: { storageGb: 50, maxFileMb: 3072, apiCallsMonth: 2000, cloudCreditsMonth: 100, aiCreditsMonth: 200, suppliers: null },
     includes: ['quality_gate', 'house_standard', 'cde_connector', 'client_portal', 'iso_states', 'team_issues', 'roi_report', 'audit_log', 'public_record', 'notify_chat', 'white_label', 'webhooks', 'clash_coordination', 'team_roles', 'saved_requirements', 'delivery_inbox', 'accept_reject', 'supplier_record', 'portfolio', 'sealed_register', 'cde_export', 'closeout_report'],
     extends: 'pro',
   },

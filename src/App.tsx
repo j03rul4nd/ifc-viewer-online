@@ -4,6 +4,9 @@ import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMe
 import { useTheme } from './theme'
 import { setOfferSurface, type OfferSurface } from './lib/honey/offer-gate'
 import VersionBanner from './components/honey/VersionBanner'
+import AppCompare, { compareOrAdd, comparePair, compareScene } from './components/compare/any/AppCompare'
+import AppMine from './components/open-mine/AppMine'
+import { isQuiet } from './lib/open-mine/state'
 import { useTranslation } from 'react-i18next'
 import { useFederationOpenStore } from './stores/federationOpenStore'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -47,6 +50,7 @@ import CameraControls from './components/CameraControls'
 import MapCompass from './components/geo/MapCompass'
 import WalkHud from './components/WalkHud'
 import ModelInfoPanel from './components/ModelInfoPanel'
+import { VALIDATION_PROFILES } from './types'
 import ScenePanel from './components/ScenePanel'
 import MeasurementPanel from './components/MeasurementPanel'
 import SectionPanel from './components/SectionPanel'
@@ -59,7 +63,12 @@ import { MobileElementCard } from './components/mobile/MobileElementCard'
 import SharedReportView, { decodeReportHash } from './components/SharedReportView'
 import VerifyCertificateView from './components/VerifyCertificateView'
 import WelcomeView from './components/WelcomeView'
+import type { Placing } from './lib/evidence/fit'
+import { hasProjects, togetherIn } from './lib/workspace/together-url'
 import { isPricingPreview } from './lib/pricing/pricing-preview'
+import { isOwnWorkspace, isTrusted, isWorkspaceOpen } from './lib/pricing/door'
+import { opensWorkspace } from './lib/plain-home'
+import WorkspaceShell from './components/workspace/Shell'
 import DashboardView from './components/dashboard/DashboardView'
 import AdminView from './components/dashboard/AdminView'
 import { isAccountEnabled, isConnectOpen, openFeatureRequest, useCloudAccountStore } from './stores/cloudAccountStore'
@@ -119,14 +128,27 @@ function isSkiDemoScene(): boolean {
 const LazyTwinBuilderView = React.lazy(() => import('./components/twin-builder/TwinBuilderView'))
 // /sketch — draw in 3D with a pen, references beside the drawing.
 const LazySketchStudio = React.lazy(() => import('./components/sketch/SketchStudio'))
+/** A file dropped before the workspace has arrived waits for it. Its first piece, small. */
+const holdDropped = (): void => { void import('./components/workspace/sections/round/early').then((m) => m.holdFirst()).catch(() => undefined) }
 // Paid-workspace design on sample data — team-only (pricing preview gate).
 const LazyWorkspacePreview = React.lazy(() =>
-  // Its translations travel with the route: start both downloads together.
-  Promise.all([import('./components/workspace/WorkspacePreview'), i18n.loadNamespaces('workspace')]).then(([m]) => m))
+  // Its translations travel with the route: start both downloads together. Drawn once what a browser that died had taken is back.
+  Promise.all([import('./components/workspace/WorkspacePreview').then((m) => m.recover().then(() => m)), i18n.loadNamespaces('workspace')]).then(([m]) => m))
+// Who may come in: the team with its preview, or a company with its plan (lib/pricing/door).
+const LazyWorkspaceDoor = React.lazy(() => { holdDropped(); return Promise.all([import('./components/workspace/Door'), i18n.loadNamespaces('workspace')]).then(([m]) => m) })
+// Straight to the workspace, by somebody who is let in: its three first pieces are asked for
+// at once, and not each one when the one before has been drawn. Whoever is not known waits for the door.
+if (typeof window !== 'undefined' && opensWorkspace(window.location) && isWorkspaceOpen()) {
+  void import('./components/workspace/Door').catch(() => undefined)
+  if (!isOwnWorkspace() || isTrusted()) void import('./components/workspace/ahead').then((m) => m.bringAhead(window.location.pathname)).catch(() => undefined)
+}
 // Hidden plan landings (/plans/*) — same pricing-preview gate as the workspace.
 // The supplier's upload page (/deliver#t=…): dark until the paid backend is live.
 const LazySupplierUploadPage = React.lazy(() =>
   Promise.all([import('./components/workspace/sections/reception/SupplierUploadPage'), i18n.loadNamespaces('workspace')]).then(([m]) => m))
+// The page a studio publishes for its client (/client-page#t=…): dark too.
+const LazyClientPage = React.lazy(() =>
+  Promise.all([import('./components/workspace/sections/company/ClientPagePublic'), i18n.loadNamespaces('workspace')]).then(([m]) => m))
 // Where the unsubscribe link of every client e-mail leads. Always reachable.
 const LazyUnsubscribePage = React.lazy(() => import('./components/workspace/sections/mail/UnsubscribePage'))
 // Every way back from Stripe (T-490): own chunk, own `billing` namespace.
@@ -138,7 +160,7 @@ import DemoGallery from './components/DemoGallery'
 import MobileBottomNav from './components/MobileBottomNav'
 import AddSheet from './components/mobile/AddSheet'
 import { useAddMediaStore } from './stores/addMediaStore'
-import { readSharedFiles } from './lib/addmedia/share-target'
+import { readSharedFiles, sharedArePhotos } from './lib/addmedia/share-target'
 import DualScreenPane, { DualScreenOffer } from './components/dual/DualScreenPane'
 import { useDualLayout } from './hooks/useDualLayout'
 import { useDualScreenStore } from './stores/dualScreenStore'
@@ -150,7 +172,7 @@ import { ebookByRoute } from './lib/ebook'
 import TermsOfUse from './components/legal/TermsOfUse'
 import EmbedModal from './components/EmbedModal'
 import IdsModal from './components/IdsModal'
-import { isHeavyConvert } from './lib/loading/device-profile'
+import { HEAVY_CONVERT_BYTES, isHeavyConvert } from './lib/loading/device-profile'
 import { useLargeFileDoors } from './components/pricing/useLargeFileDoors'
 import { fetchSharedFrag, fragParam, isFileFault, isIfcName, largeConvertEnabled, largeOfferDecision } from './lib/honey/large-frag'
 import PerfStruggleNotice from './components/pricing/PerfStruggleNotice'
@@ -344,8 +366,14 @@ import type { GeoPlacement } from './lib/geo/geo-types'
 import { useTwinDeviceStore, setTwinPersistence } from './stores/twinDeviceStore'
 import { bootedScene, sceneBootFailure } from './lib/scene-doc/scene-boot'
 import { TwinLabels } from './components/TwinLabels'
+import type { AcrossModels } from './lib/embed-viewpoint'
+import type { Film } from './lib/build/film'
+import type { Change, Stand } from './lib/build/scene'
+import type { Ask as PhotoAsk } from './lib/photo-stand/scene'
+import type { Second } from './lib/build/second'
 import type { Route, ViewerStyle, SelectedInfo, ViewerHandle, ModelInfo, Category, CameraPreset, BcfViewpoint, ValidationResult } from './types'
 import * as Icons from './components/Icons'
+import { isRoundOn } from './lib/workspace/round/flag'
 import { useSeo } from './seo'
 import i18n from './i18n/config'
 import {
@@ -398,6 +426,8 @@ import { LIGHTS } from './lib/cover/lighting'
 import { installScrollOnNavigate } from './lib/nav/scrollOnNavigate'
 import SharedByBar from './components/SharedByBar'
 import { patientTimeout } from './lib/patient-timeout'
+/** One for all: with an import for each message, two that come together may run in another order. */
+let photoStand: Promise<typeof import('./lib/photo-stand/scene')> | null = null
 export type { ModelTreeHandle, RevealOutcome }
 
 /**
@@ -841,6 +871,8 @@ export default function App() {
       if (scanLinkStandsAlone(urlParams)) return 'viewer'
       // A model converted on the server (T-399): `/?frag=<shareId>`.
       if (fragParam(window.location.search)) return 'viewer'
+      // All the models of a project (`/?together=<id>`), with the workspace on.
+      if (togetherIn(window.location.search)) return 'viewer'
       // A place scene (`?scene=grandvalira`) is map + terrain + data, no model.
       if (isSkiDemoScene()) return 'viewer'
       const base = import.meta.env.BASE_URL ?? '/'
@@ -858,10 +890,11 @@ export default function App() {
       if (rel === '/msp-global' || rel === '/msp-global/') return 'msp'
       if (rel === '/twin-builder' || rel === '/twin-builder/') return 'twin'
       if (rel === '/sketch' || rel === '/sketch/') return 'sketch'
-      if ((rel === '/workspace' || rel.startsWith('/workspace/')) && isPricingPreview()) return 'workspace'
+      if ((rel === '/workspace' || rel.startsWith('/workspace/')) && isWorkspaceOpen()) return 'workspace'
       if (rel === '/unsubscribe' || rel === '/unsubscribe/') return 'unsubscribe'
       if (isAccountEnabled() && (isBillingReturnPath(rel) || isBillingBuyPath(rel))) return 'billingReturn'
       if ((rel === '/deliver' || rel === '/deliver/') && import.meta.env.VITE_FEATURE_SUPPLIER_UPLOAD === 'true') return 'deliver'
+      if ((rel === '/client-page' || rel === '/client-page/') && import.meta.env.VITE_FEATURE_CLIENT_PAGES === 'true') return 'clientPage'
       if ((rel === '/plans' || rel.startsWith('/plans/')) && isPricingPreview()) return 'plans'
       if (isConnectOpen() && (rel === '/connect' || rel === '/connect/')) return 'connect'
       // Dedicated auth pages (F2) — only exist when accounts are enabled.
@@ -973,7 +1006,7 @@ export default function App() {
         setRoute('verify')
       } else if (rel === '/welcome' || rel.startsWith('/welcome/')) {
         setRoute('welcome')
-      } else if ((rel === '/workspace' || rel.startsWith('/workspace/')) && isPricingPreview()) {
+      } else if ((rel === '/workspace' || rel.startsWith('/workspace/')) && isWorkspaceOpen()) {
         setRoute('workspace')
       } else if ((rel === '/plans' || rel.startsWith('/plans/')) && isPricingPreview()) {
         setRoute('plans')
@@ -1169,6 +1202,10 @@ export default function App() {
   // PostHog flag `revision-compare` (false → the general entry opens the classic tools; links unaffected).
   const [rcFlag, setRcFlag] = useState(isRevisionCompareEnabled)
   useEffect(() => onRevisionCompareFlag(setRcFlag), [])
+  const rcFlagRef = useRef(rcFlag); rcFlagRef.current = rcFlag
+  // Comparing what is on screen (components/compare/any): over the scene, without touching it.
+  const fromSceneRef = useRef({ get viewer() { return viewerApiRef.current }, openClassic: () => { setCompareEntry('ui'); setShowCompareModal(true) } })
+  const openCompareRef = useRef(() => { if (rcFlagRef.current) compareScene(fromSceneRef.current); else setShowCompareModal(true) })
   const eirEditorOpen = useEirStore((s) => s.editorOpen)
   const [showHelp,   setShowHelp]             = useState(false)
   const [ctxMenu,    setCtxMenu]              = useState<SceneContextMenuPayload | null>(null)
@@ -1287,11 +1324,13 @@ export default function App() {
   // A scene that tells a story is there to be looked at: an empty properties
   // panel over a third of it helps nobody until something is picked.
   const storyScene = !embedChrome.embed && !!bootedScene()?.doc.story
-  useEffect(() => { if (storyScene) useUIStore.setState({ sidebarExpanded: false }) }, [storyScene])
+  // The same for a project opened whole: it covered a quarter of the building to say that nothing is selected.
+  const [wholeProject] = useState(() => !embedChrome.embed && !!togetherIn(window.location.search)), clearAtFirst = storyScene || wholeProject
+  useEffect(() => { if (clearAtFirst) useUIStore.setState({ sidebarExpanded: false }) }, [clearAtFirst])
 
   // …and the properties open themselves on a pick (not saved as a preference:
   // the iframe shares storage with the visitor's own viewer).
-  const openOnPick = embedChrome.propertiesOnSelect || storyScene
+  const openOnPick = embedChrome.propertiesOnSelect || clearAtFirst
   useEffect(() => {
     if (!openOnPick || !selected) return
     if (!useUIStore.getState().sidebarExpanded) useUIStore.setState({ sidebarExpanded: true })
@@ -1327,13 +1366,14 @@ export default function App() {
   // The rail's vocabulary. Icons live here rather than in the hook so the hook
   // imports no JSX and stays testable as plain logic.
   const railIcons = useMemo(() => ({
-    properties:  <Icons.Sliders size={15} />,
+    // Two pictures said something else to who came from the workspace: settings, and AI.
+    properties:  isRoundOn() ? <Icons.Info size={15} /> : <Icons.Sliders size={15} />,
     scene:       <Icons.Layers size={15} />,
     measurement: <Icons.Ruler size={15} />,
     section:     <Icons.Isolate size={15} />,
     plans:       <Icons.FileIfc size={15} />,
     map:         <Icons.Globe size={15} />,
-    solar:       <Icons.Sparkles size={15} />,
+    solar:       isRoundOn() ? <Icons.Sun size={15} /> : <Icons.Sparkles size={15} />,
     flood:       <Icons.CloudRain size={15} />,
     pointcloud:  <Icons.PointCloud size={15} />,
     mesh:        <Icons.Mesh size={15} />,
@@ -1549,6 +1589,18 @@ export default function App() {
     clearScene,
   } = useSceneStore()
 
+  // Models put where a project says (lib/place-model), in metres of the project:
+  // how they fall on the scene is only known with the others in it.
+  const anyPlacedRef = useRef(false)
+  const placeModelRef = useRef(async (id: string | null, p: Placing | null): Promise<void> => {
+    if (p) anyPlacedRef.current = true
+    if (!anyPlacedRef.current) return
+    const { placeAll } = await import('./lib/place-model'), api = viewerApiRef.current, scene = useSceneStore.getState(), ids = scene.models.map((m) => m.id)
+    if (!api || (id && !ids.includes(id))) return
+    for (const [who, t] of placeAll(api, ids, id && p ? { id, p } : undefined)) { scene.setModelTransform(who, t); scene.setPlacedByHand(who, true) }
+  })
+  useEffect(() => { void placeModelRef.current(null, null) }, [sceneModels.length])
+
   // A model reopened from a saved federation (.ifcfed.json) gets its saved
   // state back. Registered here, not in a panel, so it works from an empty
   // scene. Not an undo step: it is the starting state, not an edit.
@@ -1559,6 +1611,8 @@ export default function App() {
       scene.setModelTransform(id, a.transform)
       viewerApiRef.current?.setModelTransform(a.transform, id)
     }
+    // Only from a project of this browser: a file that comes from outside does not say this.
+    if (a.placing && togetherIn(window.location.search)) void placeModelRef.current(id, a.placing)
     if (a.placedByHand) scene.setPlacedByHand(id, true)
     useFederationStore.getState().setOpacity(id, a.opacity)
     if (!a.visible) {
@@ -1717,6 +1771,9 @@ export default function App() {
     // one model at a time.
     const timer = window.setTimeout(() => {
       autoFramedRef.current = ids
+      // The view that they saved with the models of a project says from where.
+      const saved = togetherIn(window.location.search)?.projectId
+      if (saved && useFederationStore.getState().views.some((v) => v.camera && v.id.startsWith(`pj:${saved}:`))) return
       viewerApiRef.current?.setCameraPreset(urlParams.view ?? 'iso', { fill: urlParams.fill ?? 0.8 })
     }, 400)
     return () => window.clearTimeout(timer)
@@ -1937,10 +1994,12 @@ export default function App() {
       const comparing = rc.active || rc.phase === 'reading'
       // Without its IFC there is nothing to validate: no panel, no queued run.
       const noIfc = lacksIfc(modelId)
+      // Come from the workspace to see the models together: they were checked there.
+      const together = !!togetherIn(window.location.search) || isQuiet()
       // A scene is there to be looked at, and `?validate=0` asked for no checks: the
       // drawer would cover half of the view with an empty list.
       const onlyLooking = !urlParams.autoValidate || !!bootedScene()
-      if (embedChrome.openPanel && !isPhone && firstInScene && !comparing && !noIfc && !onlyLooking) {
+      if (embedChrome.openPanel && !isPhone && firstInScene && !comparing && !noIfc && !together && !onlyLooking) {
         useIdsStore.getState().setPanelOpen(false) // bottom slot is exclusive with the IDS panel
         setValidationPanelOpen(true)
         trackValidationPanelOpened({ trigger: 'auto' })
@@ -2171,6 +2230,10 @@ export default function App() {
       const ids = [...pendingAutoValidateRef.current].filter((id) => inScene.has(id) && modelRegistry.get(id))
       pendingAutoValidateRef.current.clear()
       if (ids.length === 0) return
+      // Opened together from the workspace, that checked them when they came:
+      // reading them all again is what the scene would wait for when they are
+      // big. The Validate button does it for whoever wants it.
+      if (togetherIn(window.location.search) && ids.reduce((n, id) => n + (modelRegistry.get(id)?.ifcBuffer.byteLength ?? 0), 0) > HEAVY_CONVERT_BYTES) return
       // Through the queue, one at a time (validation is a single global run).
       // A failure reaches an embedding host as `validation-failed`; the app
       // itself already toasted it.
@@ -2784,8 +2847,10 @@ export default function App() {
     const skippedSuffix = plan.unsupported.length > 0
       ? ` · ${tToolbar('drop.skipped', { count: plan.unsupported.length })}` : ''
     if (plan.ifc.length > 0) {
-      setUploadInitial(plan.ifc)
-      setShowUpload(true)
+      const upload = (): void => { setUploadInitial(plan.ifc); setShowUpload(true) }
+      // On a scene that has another version of it: compare or add?
+      if (interactive && rcFlagRef.current && plannedCount(plan) === 1 && !showUploadRef.current && !togetherIn(window.location.search)) compareOrAdd(fromSceneRef.current, plan.ifc, upload)
+      else upload()
     }
     if (plan.ids) {
       // With IFCs in the same drop the IDS checks them by itself once they
@@ -2895,7 +2960,14 @@ export default function App() {
     return useAddMediaStore.subscribe((st, prev) => { if (st.pending !== prev.pending && st.pending.length > 0) drain() })
   }, [routeDroppedFiles])
   useEffect(() => {
-    void readSharedFiles().then((files) => { if (files.length > 0) useAddMediaStore.getState().request(files) })
+    // The workspace has this page behind it, and takes them itself.
+    if (/\/workspace(\/|$)/.test(window.location.pathname)) return
+    void (async () => {
+      // Photos shared from the gallery, for who has projects: the workspace asks which one they are from.
+      if (hasProjects() && await sharedArePhotos()) { window.location.replace(`${import.meta.env.BASE_URL ?? '/'}workspace${window.location.search}`); return }
+      const files = await readSharedFiles()
+      if (files.length > 0) useAddMediaStore.getState().request(files)
+    })()
   }, [])
   /**
    * A short, quiet confirmation once a dropped scan has fully landed: its name
@@ -3385,6 +3457,7 @@ export default function App() {
     else if (path.startsWith('/sign-in')) setRoute('signin')
     else if (path.startsWith('/sign-up')) setRoute('signup')
     else if (path.startsWith('/account')) setRoute('account')
+    else if (path.startsWith('/workspace') && isWorkspaceOpen()) setRoute('workspace')
     else setRoute('landing')
   }, [])
 
@@ -3600,8 +3673,8 @@ export default function App() {
   // ── Load model from raw IFC bytes handed in by a host app (SDK path) ───────
   // The bytes stay the registry's copy once committed (no File wrap, no extra
   // read); failures and cancels reach the host as model-error via the hooks.
-  const loadModelFromBytes = useCallback(async (name: string, bytes: Uint8Array, requestId?: string): Promise<void> => {
-    await loadBytes(name, bytes, { requestId })
+  const loadModelFromBytes = useCallback(async (name: string, bytes: Uint8Array, requestId?: string, frame?: false): Promise<void> => {
+    await loadBytes(name, bytes, { requestId, frame })
   }, [loadBytes])
 
   // ── Open a server-converted .frag (`/?frag=<shareId>`, T-399) ─────────────
@@ -3624,6 +3697,12 @@ export default function App() {
   useEffect(() => {
     if (urlLoadStartedRef.current) return
     urlLoadStartedRef.current = true
+
+    // The host's rules, before any file arrives.
+    if (urlParams.profile) {
+      const want = urlParams.profile === 'none' ? null : VALIDATION_PROFILES.find((p) => p.id === urlParams.profile)?.id
+      if (want !== undefined) useValidationStore.getState().setActiveProfile(want, false)
+    }
 
     // Apply a host-requested UI language if it's one we support.
     const supported = (i18n.options.supportedLngs || []) as string[]
@@ -3662,7 +3741,8 @@ export default function App() {
     if (urlParams.modelUrls.length === 0) {
       // Embed with no model → drop straight onto an upload prompt so the host
       // user can pick a file.
-      if (urlParams.embed) setShowUpload(true)
+      // The workspace hands the file over by message: asking for one in the meantime would cover it.
+      if (urlParams.embed && !urlParams.expect) setShowUpload(true)
       return
     }
 
@@ -3745,7 +3825,8 @@ export default function App() {
             bytes = new Uint8Array(v.buffer, v.byteOffset, v.byteLength)
           }
           const name = typeof msg.name === 'string' ? msg.name : 'model.ifc'
-          if (bytes && bytes.byteLength > 0) void loadModelFromBytes(name, bytes, requestId)
+          // `frame: false`: it lands without moving the camera (a second version beside the one on screen).
+          if (bytes && bytes.byteLength > 0) void loadModelFromBytes(name, bytes, requestId, msg.frame === false ? false : undefined)
           else if (requestId) emitEmbedEvent('model-error', { message: 'Empty or invalid bytes', requestId })
           break
         }
@@ -3986,7 +4067,8 @@ export default function App() {
           break
         }
         case 'ifcviewer:screenshot':
-          void respond(() => viewerApiRef.current?.takeSnapshot() ?? '')
+          // `paper`: a picture to print or send, light whatever the page is, once the scene is whole.
+          void respond(async () => (typeof msg.paper === 'string' && viewerApiRef.current ? (await import('./lib/embed-viewpoint')).takeOnPaper(viewerApiRef.current, msg.paper, Array.isArray(msg.models) ? msg.models.filter((m): m is string => typeof m === 'string') : []) : viewerApiRef.current?.takeSnapshot() ?? ''))
           break
         case 'ifcviewer:get-stats':
           void respond(() => {
@@ -4134,7 +4216,8 @@ export default function App() {
               throw new Error('Provide bytes (ArrayBuffer) or url')
             }
             if (!canLoadKind('pointcloud')) throw new Error('Point clouds are not enabled in this build')
-            const outcome = await submitPointClouds([{ source }], { origin: 'sdk', requestId })[0].settled
+            // `frame: false`: a host that puts it somewhere else at once does not want the camera to go after it.
+            const outcome = await submitPointClouds([{ source }], { origin: 'sdk', requestId, ...(msg.frame === false ? { frame: false } : {}) })[0].settled
             if (outcome.status === 'loaded') return { cloudId: outcome.resultId }
             // In words, in the viewer's language — what the host always
             // received (a cancel too: the runner's own "Loading was cancelled").
@@ -4524,8 +4607,37 @@ export default function App() {
         case 'ifcviewer:set-viewpoint':
           void respond(async () => {
             const v = viewerRef.current, api = viewerApiRef.current, vp = msg.viewpoint as BcfViewpoint | undefined
+            // `across` instead of a viewpoint: the same elements in two versions of a model (the version round).
+            const across = msg.across as AcrossModels | undefined
+            if (v && api && across && Array.isArray(across.models)) return (await import('./lib/embed-viewpoint')).showAcross(v, api, across)
             if (!v || !api || !vp || typeof vp !== 'object') throw new Error('No viewpoint')
+            // `lens`: the picture has to cover what the one next to it covers (the photos of a site).
+            if (msg.lens && typeof vp.fieldOfView === 'number') api.setLens(vp.fieldOfView)
             return (await import('./lib/embed-viewpoint')).showViewpoint(v, api, vp)
+          })
+          break
+        case 'ifcviewer:build':
+          // How it gets built (the bar of days of the workspace): `stand` once, then only what changes.
+          if (msg.stand) void respond(async () => {
+            const v = viewerApiRef.current
+            if (!v) throw new Error('No viewer')
+            return (await import('./lib/build/scene')).stand(v, msg.stand as Stand, (type, body) => emitEmbedEvent(type, body))
+          })
+          // A scan that somebody laid on a floor: how far it has to go from where the viewer puts it.
+          else if (msg.scan) void respond(async () => { const m = await import('./lib/build/scan-place'), a = msg.scan as { cloudId: string; lay?: import('./lib/build/scan-place').ScanLay }; return a.lay ? m.scanOffset(a.cloudId, a.lay) : m.knowsItsPlace(a.cloudId) })
+          // The plan beside the 3D, or the 3D of another plan; and what the page asks of it.
+          else if (msg.ask) void respond(async () => { const v = viewerApiRef.current; if (!v) throw new Error('No viewer'); const m = await import('./lib/build/second'), a = msg.ask as { second?: Second | null; alone?: boolean; paper?: string; facts?: string[]; middles?: number[]; pick?: [number, number] }; if ('second' in a) m.second(v, a.second ?? null, a); return a.facts ? m.planFacts(v, a.facts) : a.middles ? m.middlesOf(a.middles) : a.pick ? m.pickPlan(v, ...a.pick) : null })
+          else if (msg.film === 'stop') void import('./lib/build/film').then((m) => { m.stopFilm(); void respond(() => null) })
+          else if (msg.film) void respond(async () => { const v = viewerApiRef.current; if (!v) throw new Error('No viewer'); return (await import('./lib/build/film')).film(v, msg.film as Film, (share) => emitEmbedEvent('build-progress', { share })) })
+          else void import('./lib/build/scene').then((m) => { const v = viewerApiRef.current; if (v) m.change(v, msg.change as Change); void respond(() => null) })
+          break
+        case 'ifcviewer:photos':
+          // The photos of one place, standing in the model (the workspace).
+          void respond(async () => {
+            const v = viewerApiRef.current, m = await (photoStand ??= import('./lib/photo-stand/scene'))
+            if (!v) throw new Error('No viewer')
+            if (msg.gone) { m.gone(v); return null }
+            return m.photos(v, msg.ask as PhotoAsk, (id) => emitEmbedEvent('photo-pressed', { id }))
           })
           break
         case 'ifcviewer:look-at': {
@@ -4568,6 +4680,26 @@ export default function App() {
             if (!isGisEnabled()) throw new Error('Map mode is not available in this build')
             if (!useSceneStore.getState().models.length) throw new Error('Load a model first — map mode places the model on the map')
             const pick = <T,>(v: unknown, ok: readonly T[]): T | undefined => ok.includes(v as T) ? v as T : undefined
+            // Of several models, the one whose place the map takes. Without it, the active one, as always.
+            if (typeof cmd.model === 'string' && useSceneStore.getState().models.some((m) => m.id === cmd.model)) handleSetActiveModel(cmd.model)
+            // `stay`: the host page is showing something, and the map comes under it without moving the view.
+            const kept = cmd.stay === true ? (await import('./lib/build/keep-shot')).keepShot(viewerApiRef.current) : null
+            let stays = false, early = 0, soon: (() => Promise<number>) | null = null
+            const aside = kept && cmd.buildings === true ? await import('./lib/build/clear-shot') : null
+            const clear = async (once: boolean): Promise<number> => {
+              const v = viewerApiRef.current; if (!v || !aside || useGeoStore.getState().mapMode !== 'on') return 0
+              return aside.clearTheJob(v, await v.getGeo(), useSceneStore.getState().models.map((m) => m.id), (more) => {
+                const g = useGeoStore.getState(); g.setSceneHidden([...g.sceneHidden, ...more])
+                return [...g.hiddenFeatures.map((h) => h.id), ...useGeoStore.getState().sceneHidden]
+              }, () => useGeoStore.getState().mapMode !== 'on', once)
+            }
+            // The far city comes first, in blocks without names: it waits until what stands on the job is known.
+            const far = async (on: boolean): Promise<void> => { if (aside) (await viewerApiRef.current?.getGeo())?.setAutoDetail(on && useGeoStore.getState().autoDetail) }
+            if (kept && aside) { await far(false); soon = aside.whileItComes(() => clear(true), kept.free) }
+            const off = kept && useGeoStore.subscribe((s, was) => { if (s.mapMode === 'on' && was.mapMode !== 'on') kept.hold() })
+            // It comes up as it is asked for: buildings remembered from another day would start, stop and start again.
+            if (kept && useGeoStore.getState().mapMode === 'off') useGeoStore.setState({ buildingsEnabled: cmd.buildings === true })
+            try {
             await dispatchPanelCommand('sdk:site', {
               enabled:      typeof cmd.enabled === 'boolean' ? cmd.enabled : true,
               terrain:      typeof cmd.terrain === 'boolean' ? cmd.terrain : undefined,
@@ -4580,7 +4712,10 @@ export default function App() {
               subsurface:   pick(cmd.subsurface, ['surface', 'under', 'xray', 'cut'] as const),
               subsurfaceMarkers: typeof cmd.subsurfaceMarkers === 'boolean' ? cmd.subsurfaceMarkers : undefined,
             }, { unavailable: 'Map mode did not come up in time', subscriberTimeoutMs: 60_000, timeoutMs: 180_000 })
-            return siteStateOut()
+            } finally { off?.(); early = await soon?.() ?? 0; stays = kept?.back() ?? false; if (!stays) await far(true) }
+            // The neighbours are up: if one of them hides the job, look from where it is seen; if one stands on it, it is not drawn.
+            const setAside = early + (stays ? await clear(false) : 0); await far(true)
+            return { ...siteStateOut(), ...(setAside ? { setAside } : {}) }
           })
           break
         }
@@ -5217,6 +5352,16 @@ export default function App() {
           })
           break
         }
+        case 'ifcviewer:place-model': {
+          // Where somebody said that a model of the project goes, in metres of the project. The file is not touched.
+          void respond(async () => {
+            const { readPlacing } = await import('./lib/place-model'), p = readPlacing(msg.placing), modelId = typeof msg.modelId === 'string' ? msg.modelId : ''
+            if (!p || !modelId) throw new Error('Nothing to place')
+            await placeModelRef.current(modelId, p)
+            return null
+          })
+          break
+        }
         case 'ifcviewer:remove-model': {
           const modelId = typeof msg.modelId === 'string' ? msg.modelId : null
           if (modelId) void handleRemoveModel(modelId)
@@ -5301,6 +5446,18 @@ export default function App() {
       toast(tToasts('model.scanLoadFailed', { message: 'Point clouds are not available in this build' }), 'error')
     }
   }
+  // `/?together=<id>`: read from this browser, once the hooks of the loader are there.
+  const togetherRef = useRef(false)
+  /** The project it was opened from: that is where one goes back to, and not the front page. */
+  const [cameFrom, setCameFrom] = useState<{ name: string; href: string } | null>(null)
+  useEffect(() => {
+    const at = togetherRef.current ? null : togetherIn(window.location.search)
+    if (!at) return
+    togetherRef.current = true
+    void import('./lib/workspace/open-together').then((m) => { setCameFrom(m.homeOf(at.projectId)); return m.openTogether(at.projectId, at.only, at.set) }).catch(() => 'none' as const).then(async (r) => {
+      if (r === 'none') { const { goneText } = await import('./components/workspace/sections/site/gone'); toast(goneText(i18n.language), 'error') }
+    })
+  }, [])
   useEffect(() => {
     if (route === 'viewer' && scanLinkStandsAlone(urlParams, !!fragParam(window.location.search))) loadUrlScans()
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -5405,7 +5562,7 @@ export default function App() {
     openEmbed: () => setShowEmbedModal(true),
     openShareScene: () => setShowSceneModal(true),
     openIds: () => setShowIdsModal(true),
-    openCompare: () => setShowCompareModal(true),
+    openCompare: () => openCompareRef.current(),
     openHelp: () => setShowHelp(true),
     openSketch: () => { window.open('/sketch/', '_blank', 'noopener') },
     validate: () => { if (validation.canRun || validation.needsIfc) void validation.runAll(undefined, true) },
@@ -5609,7 +5766,7 @@ export default function App() {
       onFrame={(id) => viewerRef.current?.frameCategory(id)}
       onSelectElement={(id, modelId) => viewerApiRef.current?.selectElement(id, modelId)}
       onFrameElement={handleFrameElement}
-      onRevealInTree={handleRevealInTree}
+      onRevealInTree={effectiveChrome.showTree ? handleRevealInTree : undefined}
       viewerApiRef={viewerApiRef}
       mobileOpen={docked ? false : mobileSidebarOpen}
       onMobileClose={() => setMobileSidebarOpen(false)}
@@ -5657,6 +5814,9 @@ export default function App() {
           <motion.div key="deliver" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} data-route-scroller className="absolute inset-0 overflow-y-auto">
             <React.Suspense fallback={null}><LazySupplierUploadPage /></React.Suspense>
           </motion.div>
+        )}
+        {route === 'clientPage' && (
+          <div key="clientPage" data-route-scroller className="absolute inset-0 overflow-y-auto"><React.Suspense fallback={null}><LazyClientPage /></React.Suspense></div>
         )}
         {route === 'verify' && (
           <motion.div
@@ -5889,8 +6049,8 @@ export default function App() {
             transition={{ duration: 0.25 }}
             data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
-            <React.Suspense fallback={null}>
-              <LazyWorkspacePreview onNavigateHome={handleNavigateToLanding} />
+            <React.Suspense fallback={<WorkspaceShell />}>
+              <LazyWorkspaceDoor onNavigateHome={handleNavigateToLanding}><LazyWorkspacePreview onNavigateHome={handleNavigateToLanding} /></LazyWorkspaceDoor>
             </React.Suspense>
           </motion.div>
         )}
@@ -5982,6 +6142,8 @@ export default function App() {
                     <Toolbar
                       compact={!!dualLayout}
                       canSuggest={feedbackSurfaceOk}
+                      hasTree={effectiveChrome.showTree}
+                      named={!!urlParams.expect && sceneModels.length < 2}
                       fileName={displayName}
                       elementCount={displayCount}
                       // Models already in the scene stay usable while others load;
@@ -5999,7 +6161,7 @@ export default function App() {
                       onOpenEmbed={() => setShowEmbedModal(true)}
                       onOpenScene={() => setShowSceneModal(true)}
                       onOpenIds={() => setShowIdsModal(true)}
-                      onOpenCompare={() => setShowCompareModal(true)}
+                      onOpenCompare={() => openCompareRef.current()}
                       onOpenHelp={() => setShowHelp(true)}
                       onOpenSearch={() => useSearchStore.getState().setOpen(true)}
                       variant={effectiveChrome.toolbarVariant}
@@ -6108,6 +6270,13 @@ export default function App() {
                   {/* First load into an empty scene: the multiphase progress
                       card, centred and non-modal (renders nothing otherwise). */}
                   {!clientMode && !revisionBusy && <FirstLoadCard />}
+                  {!clientMode && !embedChrome.embed && (
+                    <AppMine
+                      api={viewerApiRef} busy={showUpload || revisionBusy || tourMode === 'playing'} onOpenIfc={() => setShowUpload(true)}
+                      hidden={hidden} isolated={isolated} element={isolatedElement} elementModel={isolatedElementModel} other={findingIsolated}
+                      setHidden={setHidden} setIsolated={setIsolated} setElement={setIsolatedElement} setElementModel={setIsolatedElementModel}
+                    />
+                  )}
 
                   {mobileSidebarOpen && (
                     <div
@@ -6200,6 +6369,7 @@ export default function App() {
                         isFromCache={activeFromCache}
                         qualityScore={activeModelResult?.qualityScore}
                         gpuBackend={gpuBackend}
+                        named={!!urlParams.expect && sceneModels.length < 2}
                       />
                     ) : null
                   })()}
@@ -6300,7 +6470,7 @@ export default function App() {
                   {/* Official LiDAR offer for IFCs located in Spain (ICGC / PNOA). */}
                   {isPointCloudEnabled() && !clientMode && activeModelId && (
                     <React.Suspense fallback={null}>
-                      <LidarSuggestion surfaceOk={largeFileDoorOkRef.current} otherModalOpen={largeFileDoors.isOpen} />
+                      <LidarSuggestion surfaceOk={largeFileDoorOkRef.current} otherModalOpen={largeFileDoors.isOpen} waits={!!togetherIn(window.location.search)} />
                     </React.Suspense>
                   )}
                   {/* Same treatment as scans: an imported model is legitimate
@@ -6410,11 +6580,11 @@ export default function App() {
 
                   {effectiveChrome.showHome && (
                     <button
-                      onClick={handleNavigateToLanding}
+                      onClick={cameFrom ? () => window.location.assign(cameFrom.href) : handleNavigateToLanding}
                       className="max-md:hidden absolute top-3 left-3 z-[9] h-[30px] min-w-[30px] px-3 bg-[color-mix(in_srgb,var(--bg-surface)_82%,transparent)] backdrop-blur-[14px] border border-[var(--border)] rounded-lg text-[var(--text-dim)] text-[12px] font-medium flex items-center gap-1.5 hover:text-[var(--text)] transition-colors"
                     >
                       <Icons.Chevron size={12} className="rotate-180" />
-                      <span className="hidden xs:inline">{tCommon('actions.home')}</span>
+                      <span className="hidden xs:inline max-w-[220px] truncate">{cameFrom ? cameFrom.name : tCommon('actions.home')}</span>
                     </button>
                   )}
 
@@ -6498,6 +6668,7 @@ export default function App() {
                   {!embedChrome.embed && tourMode !== 'playing' && !clientMode && (
                   <MobileBottomNav
                     canSuggest={feedbackSurfaceOk}
+                    hasTree={effectiveChrome.showTree}
                     // Properties is excluded: the bottom nav already has its
                     // own tab for it, and the rail item toggles the desktop
                     // column's flag, which is not what a phone shows.
@@ -6511,8 +6682,9 @@ export default function App() {
                     onIsolate={handleIsolate}
                     onOpenDemoGallery={openDemoGallery}
                     onOpenExportModal={() => setShowExportModal(true)}
-                    onOpenCompare={() => setShowCompareModal(true)}
-                    onGoHome={effectiveChrome.showHome ? handleNavigateToLanding : undefined}
+                    onOpenCompare={() => openCompareRef.current()}
+                    onGoHome={effectiveChrome.showHome ? (cameFrom ? () => window.location.assign(cameFrom.href) : handleNavigateToLanding) : undefined}
+                    homeName={cameFrom?.name}
                     onOpenHelp={() => setShowHelp(true)}
                     viewerApiRef={viewerApiRef}
                   />
@@ -6598,9 +6770,12 @@ export default function App() {
 
       <VersionBanner
         surface={{ ...versionOfferSurface, modalOpen: showCompareModal }}
-        enabled={rcFlag}
+        enabled={rcFlag && !togetherIn(window.location.search)}
         onOpenCompare={() => { setCompareEntry('ui'); setCompareFromBanner(true); setShowCompareModal(true) }}
+        onCompare={(base, head) => comparePair(fromSceneRef.current, base, head)}
       />
+      {/* The workspace has its own, in round/Shell. */}
+      {route === 'viewer' && <AppCompare />}
 
       {/* ── Version comparison (sets of IFCs, IDS across versions, BCF sync) ── */}
       {showCompareModal && (

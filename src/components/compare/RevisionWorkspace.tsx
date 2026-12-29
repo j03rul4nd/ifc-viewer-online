@@ -28,6 +28,7 @@ import type { RevisionDiff } from '../../lib/compare/revision-types'
 import { useUIStore } from '../../stores/uiStore'
 import RevisionExports from './RevisionExports'
 import RevisionReportOffer from '../honey/RevisionReportOffer'
+import { hasProjects } from '../../lib/workspace/together-url'
 import { HelpButton, RevisionTourHost, TourOffer } from './RevisionHelp'
 
 function useNarrow(): boolean {
@@ -539,7 +540,7 @@ export default function RevisionWorkspace({ viewerApiRef, onClose: closeNow, onB
   const exportsNode = revisionExportSlot.render?.({ rows, reviews }) ?? (
     <>
       <RevisionExports viewerApiRef={viewerApiRef} rows={rows} reviews={reviews} onDone={() => { void repaint() }} />
-      <RevisionReportOffer />
+      {!hasProjects() && <RevisionReportOffer />}
     </>
   )
 

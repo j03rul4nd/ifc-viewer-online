@@ -4,7 +4,7 @@
 // there is no list to keep and nobody made up in it.
 
 import type { Person, WorkItem } from '../../../lib/workspace/work/model'
-import { loadPerson } from '../../../lib/workspace/projects/gate'
+import { loadPerson, personAt } from '../../../lib/workspace/projects/gate'
 import { ME, MEMBERS } from '../sections/team/sample'
 
 export const PEOPLE: Person[] = MEMBERS.map((m) => ({ id: m.id, name: m.name, initials: m.initials, title: m.title, guest: m.role === 'guest' }))
@@ -21,14 +21,15 @@ export function initials(name: string): string {
   return ((w[0]?.[0] ?? '?') + (w.length > 1 ? w[w.length - 1][0] : w[0]?.[1] ?? '')).toUpperCase()
 }
 
-export function personOf(id: string): Person {
-  if (own !== null && id === ME) { const name = loadPerson() || own; return { id, name, initials: initials(name) } }
+/** `at`: when it was done. On one computer "me" has been more than one person. */
+export function personOf(id: string, at?: string): Person {
+  if (own !== null && id === ME) { const name = (at ? personAt(at) : loadPerson()) || own; return { id, name, initials: initials(name) } }
   // A task given to somebody of the sample before having work of their own keeps saying who it was.
   return PEOPLE.find((p) => p.id === id) ?? { id, name: id, initials: initials(id) }
 }
 
 /** The name as the subject of a sentence: "Me created it" is not one. */
-export const actorName = (id: string): string => (own !== null && id === ME && !loadPerson() ? third : personOf(id).name)
+export const actorName = (id: string, at?: string): string => (own !== null && id === ME && !loadPerson() ? third : personOf(id, at).name)
 
 export function rosterOf(sample: boolean, items: readonly WorkItem[], names: readonly string[]): Person[] {
   if (sample) return PEOPLE

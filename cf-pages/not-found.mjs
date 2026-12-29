@@ -88,11 +88,12 @@ const home = (l) => (l === 'en' ? '/' : `/${l}/`)
  */
 export const APP_PARAMS = [
   'accent', 'analysis', 'analytics', 'anchor', 'asbuilt', 'autoframe', 'bg', 'billing', 'bimo3d', 'by', 'camera',
-  'compare', 'controls', 'demo', 'drawings', 'embed', 'explore', 'file', 'fill', 'find', 'finish', 'flood', 'frag',
-  'go', 'governor', 'grid', 'guest', 'hide', 'home', 'interior', 'internal', 'invite', 'isolate', 'lang', 'layers',
-  'levels', 'lite', 'look', 'map', 'mapshare', 'model', 'moon', 'mountains', 'name', 'openness', 'origin', 'panel',
-  'panels', 'preview', 'rail', 'rails', 'ref', 'rule', 'scan', 'scene', 'section', 'select', 'shared', 'tiles',
-  'sidebar', 'site', 'solar', 'split', 'src', 'stats', 'steel', 'theme', 'toolbar', 'tools', 'tour', 'tree',
+  'compare', 'controls', 'demo', 'drawings', 'embed', 'expect', 'explore', 'file', 'fill', 'find', 'finish',
+  'flood', 'frag', 'go', 'governor', 'grid', 'guest', 'hide', 'home', 'interior', 'internal', 'invite', 'isolate',
+  'lang', 'layers', 'levels', 'lite', 'look', 'map', 'mapshare', 'model', 'moon', 'mountains', 'name', 'only',
+  'openness', 'origin', 'panel', 'panels', 'preview', 'profile', 'rail', 'rails', 'ref', 'rule', 'scan', 'scene',
+  'section', 'select', 'set', 'shared', 'sidebar', 'site', 'solar', 'split', 'src', 'stats', 'steel', 'theme',
+  'tiles', 'together', 'toolbar', 'tools', 'tour', 'tree',
   'turntable', 'twin', 'ui', 'url', 'validate', 'view', 'wheel',
 ]
 

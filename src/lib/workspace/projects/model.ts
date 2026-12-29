@@ -5,6 +5,9 @@
 // projects`, so the screen, the tests and a server store share the rules.
 
 import { getRuleLabel, type ValidationIssue } from '../../../types'
+import { readPrices } from '../round/cost'
+import type { PriceList } from '../round/cost-types'
+import { backWith, isOption, lineOf, lineParts, official, officialOf, readLines, type Line } from './lines'
 
 /** What every delivery of a project is checked against. */
 export type ProjectCheck =
@@ -32,9 +35,62 @@ export interface Delivery {
   ids?: IdsOutcome
   /** Key of the check it ran with: two deliveries compare fairly only when it matches. */
   checkKey: string
+  /** The name of the rules it was checked with. Absent in a profile, whose key says it, and in the ones checked before it was kept. */
+  rules?: string
+  /** When it was checked, if it was again after it arrived (../round/recheck). */
+  checked?: string
+  /** What it said when it was checked with other rules, the last one at the end: a check takes the place of another, and never erases it. */
+  was?: PastCheck[]
   note?: string
   /** The file in Files (lib/workspace/cde), while it is kept on this device. */
   fileId?: string
+  /**
+   * Discipline of a project that has several ('S', 'M'…): each one is its own
+   * chain of versions. Absent in the project's own chain, which is every
+   * delivery saved before La Ronda (lib/workspace/round).
+   */
+  stream?: string
+  /** Version it was made from, when it is not the one before it: a chosen option. */
+  from?: string
+  /** Rules that did not run to the end: no problems of theirs does not mean fixed. */
+  notRun?: string[]
+  /** Discipline its elements point to, for a name that does not say it (round/facts). */
+  trade?: string
+  /** GlobalId of its IfcProject: how the next version of the same model is recognised. */
+  gid?: string
+  /** The version before it is another one now (../round/separate) and the two were not compared yet: newIssues and fixedIssues say nothing. */
+  recount?: true
+}
+
+/** All that a check says of a version, and nothing of the version itself. */
+const CHECKED = ['checkKey', 'rules', 'score', 'total', 'errors', 'warnings', 'byRule', 'ids', 'notRun', 'newIssues', 'fixedIssues', 'recount', 'checked'] as const
+export type PastCheck = Pick<Delivery, (typeof CHECKED)[number]>
+
+/** What moving versions to another project changed, to take them back and to finish it when it was cut short (../round/separate). */
+export interface Split {
+  /** Projects they left and went to. The same one: they went to another discipline of it. */
+  from: string
+  to: string
+  /** The discipline they went to, when it is another one. */
+  trade?: string
+  /** The project was made for them: taking them back takes it away. */
+  made?: true
+  at: string
+  /** The versions that moved, in order. */
+  ids: string[]
+  /** The deliveries each project had, in order, and when it was last changed. */
+  before: { from: string[]; to: string[] }
+  updated: { from: string; to: string }
+  /** Every version whose label, count or version before may have changed, as it was. */
+  was: Record<string, Pick<Delivery, 'label' | 'newIssues' | 'fixedIssues' | 'recount' | 'stream'>>
+  /** The options made from the versions that moved, that went with them: what each one was called and what it is called there. */
+  options?: Array<[string, string]>
+  /** Names of the two projects then: their folders in Files. */
+  names: [string, string]
+  /** What goes with them and does not say of which version it is: issues, tasks and scenes. */
+  issues?: string[]; work?: number[]; scenes?: string[]
+  /** The versions are in their place and something else is not yet. */
+  todo?: true
 }
 
 /** What the project does with its issues when a delivery arrives (../issues/follow-up). */
@@ -67,7 +123,17 @@ export interface Project {
   created: string
   updated: string
   archived?: boolean
+  /** Made by the app to try it (../example): said wherever it appears, and no file of the person goes into it. */
+  example?: true
   onDelivery?: FollowUp
+  /** What the person pays for each kind of element: for the cost of a version (../round/cost). */
+  prices?: PriceList
+  /** The last versions that came here from another project. */
+  split?: Split
+  /** Versions that came back here, while the rest follows them. */
+  unsplit?: Split
+  /** Options being tried and parts of the building, by their chain (./lines). */
+  lines?: Line[]
   deliveries: Delivery[]
 }
 
@@ -77,7 +143,7 @@ export const MAX_DELIVERIES = 100
 export const MAX_STORED_ISSUES = 20_000
 
 /** One issue as stored: short keys, there can be thousands. */
-export interface StoredIssue { r: string; s: 'error' | 'warning' | 'info'; g: string | null; c: string; n: string; m: string }
+export interface StoredIssue { r: string; s: 'error' | 'warning' | 'info'; g: string | null; c: string; n: string; m: string; /** The value it has, when an IDS asks for another. Not in the ones checked before it was kept. */ v?: string; /** And what it asks for: of what, and which value when it says one. */ q?: [string, string] }
 
 /** The element's own name: the validator writes a stand-in, in English, when there is none or when one line speaks for many. */
 export const ownName = (i: Pick<StoredIssue, 'n'>): string => (/^\((empty|unnamed|\d+ elements)\)$/.test(i.n) ? '' : i.n)
@@ -94,14 +160,28 @@ export const toStored = (i: ValidationIssue): StoredIssue => ({ r: i.ruleId, s: 
 // from the score and its counts, which are only about the rules.
 
 const REQ = 'ids:'
+/** What is written of a requirement that has to have at least one, when the model has none: it is of no element. */
+export const ABSENT = 'specRequiredButAbsent'
 export const isRequirement = (rule: string): boolean => rule.startsWith(REQ)
 /** A failing specification's own name, or the label of a rule. */
 export const ruleName = (rule: string, locale: string): string => (isRequirement(rule) ? rule.slice(REQ.length) : getRuleLabel(rule, locale))
 
-interface FailedSpec { name: string; failures: ReadonlyArray<{ expressId: number; ifcClass: string; name: string; globalId?: string | null; reasons: ReadonlyArray<{ code: string }> }> }
+interface FailedSpec { name: string; failures: ReadonlyArray<{ expressId: number; ifcClass: string; name: string; globalId?: string | null; reasons: ReadonlyArray<{ code: string; found?: string; params?: Record<string, string | number> }> }> }
+const askedOf = (r?: { code: string; params?: Record<string, string | number> }): Pick<StoredIssue, 'q'> => (r?.params?.what ? { q: [String(r.params.what).slice(0, 200), r.code === 'wrongValue' ? String(r.params.expected ?? '').slice(0, 300) : ''] } : {})
+/** Below what a round keeps (MAX_ITEMS), so the rules of the project always have room too. */
+const MAX_REQUIRED = 15_000
+/** How many of each fit, so that a rule that fails everywhere does not push out the ones after it. */
+export function shareOut(counts: readonly number[], max: number): number {
+  let left = max, share = 0
+  const sorted = [...counts].sort((a, b) => a - b)
+  for (let i = 0; i < sorted.length; i++) { share = Math.floor(left / (sorted.length - i)); if (sorted[i] > share) return share; left -= sorted[i] }
+  return max
+}
 /** An element without a name comes as its STEP number, which changes on every export: left out. */
-export const fromSpecs = (specs: readonly FailedSpec[], className: (upper: string) => string | undefined = () => undefined, max = 10_000): StoredIssue[] =>
-  specs.flatMap((s) => s.failures.map((f): StoredIssue => ({ r: REQ + s.name, s: 'error', g: f.globalId || null, c: className(f.ifcClass) ?? f.ifcClass, n: /^#\d+$/.test(f.name) ? '' : f.name, m: f.reasons.map((x) => x.code).join(' ') }))).slice(0, max)
+export const fromSpecs = (specs: readonly FailedSpec[], className: (upper: string) => string | undefined = () => undefined, max = MAX_REQUIRED): StoredIssue[] => {
+  const most = shareOut(specs.map((s) => s.failures.length), max)
+  return specs.flatMap((s) => s.failures.slice(0, most).map((f): StoredIssue => ({ r: REQ + s.name, s: 'error', g: f.globalId || null, c: className(f.ifcClass) ?? f.ifcClass, n: /^#\d+$/.test(f.name) ? '' : f.name, m: f.reasons.map((x) => x.code).join(' '), ...((v) => (v ? { v } : {}))(f.reasons.flatMap((x) => x.found ?? []).join(' · ').slice(0, 300)), ...askedOf(f.reasons[0]) })))
+}
 
 /** Everything a delivery fails, with how many: the IDS first, then the rules by size. */
 export function failing(d: Pick<Delivery, 'byRule' | 'ids'>): Array<[string, number]> {
@@ -109,6 +189,8 @@ export function failing(d: Pick<Delivery, 'byRule' | 'ids'>): Array<[string, num
   for (const s of d.ids?.failing ?? []) specs.set(REQ + s.name, (specs.get(REQ + s.name) ?? 0) + Math.max(1, s.failed))
   return [...specs, ...Object.entries(d.byRule).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])]
 }
+/** All the problems of a version: what the check found, and what its own requirements ask for and is not there. `total` is only the first, and the review of a version counts both. */
+export const problemsIn = (d: Pick<Delivery, 'total' | 'ids'>): number => d.total + (d.ids?.failing ?? []).reduce((n, s) => n + Math.max(1, s.failed), 0)
 /** How many times it fails one thing. Null when the delivery does not say. */
 export function failCount(d: Pick<Delivery, 'byRule' | 'ids'>, rule: string): number | null {
   if (!isRequirement(rule)) return d.byRule[rule] ?? 0
@@ -167,19 +249,50 @@ export function checkKey(c: ProjectCheck): string {
   return `ids:${c.xml.length}:${h.toString(36)}`
 }
 
+// ── Which rules a version was checked with ────────────────────────────────────
+
+/** The rules of the project may have changed since: then what the version says is not an answer to them. */
+export const withRulesOfNow = (p: Pick<Project, 'check'>, d: Pick<Delivery, 'checkKey'>): boolean => d.checkKey === checkKey(p.check)
+/** Its rules, for a screen to name them: a profile by its id, a set by its name. Null: they were not kept. */
+export function rulesUsed(p: Pick<Project, 'check'>, d: Pick<Delivery, 'checkKey' | 'rules'>): { profile: string } | { name: string } | null {
+  if (d.checkKey.startsWith('profile:')) return { profile: d.checkKey.slice(8) }
+  if (d.rules) return { name: d.rules }
+  return p.check.kind === 'ids' && withRulesOfNow(p, d) ? { name: p.check.name } : null
+}
+/** The version with another check in the place of the one it had, which stays behind it. What is new and what is fixed is not known until it is compared again. */
+export function withCheck(d: Delivery, f: CheckedFile, at: string, first: boolean): Delivery {
+  const past = Object.fromEntries(CHECKED.flatMap((k) => (d[k] === undefined ? [] : [[k, d[k]]]))) as unknown as PastCheck, rest = without(d)
+  return {
+    ...rest, checkKey: f.checkKey, ...(f.rules ? { rules: f.rules } : {}), score: f.score, total: f.total, errors: f.errors, warnings: f.warnings, byRule: f.byRule,
+    ...(f.ids ? { ids: f.ids } : {}), ...(f.notRun?.length ? { notRun: f.notRun } : {}), checked: at, newIssues: first ? f.total : 0, fixedIssues: 0, ...(first ? {} : { recount: true as const }), was: [...(d.was ?? []), past],
+  }
+}
+/** The one it had before, back in its place. */
+export function withoutCheck(d: Delivery): Delivery {
+  const past = d.was?.[d.was.length - 1]
+  if (!past) return d
+  const left = d.was!.slice(0, -1), { was: _, ...rest } = without(d)
+  return { ...rest, ...past, ...(left.length ? { was: left } : {}) }
+}
+const without = (d: Delivery): Omit<Delivery, keyof PastCheck> => { const x: Partial<Delivery> = { ...d }; for (const k of CHECKED) delete x[k]; return x as Omit<Delivery, keyof PastCheck> }
+/** Where the problems of an earlier check are kept, next to the ones of now, that are under the id of the version. */
+export const pastFindings = (deliveryId: string, key: string): string => `${deliveryId}~${key}`
+/** Every list of problems that is of this version. */
+export const findingsKeys = (d: Pick<Delivery, 'id' | 'was'>): string[] => [d.id, ...new Set((d.was ?? []).map((w) => pastFindings(d.id, w.checkKey)))]
+
 let seq = 0
-const newId = (p: string): string => `${p}_${Date.now().toString(36)}${(seq++).toString(36)}${Math.random().toString(36).slice(2, 6)}`
+export const newId = (p: string): string => `${p}_${Date.now().toString(36)}${(seq++).toString(36)}${Math.random().toString(36).slice(2, 6)}`
 const clean = (s: string, max: number): string => s.trim().replace(/\s+/g, ' ').slice(0, max)
 const clampScore = (n: number | null): number | null => (n === null || !Number.isFinite(n) || n <= 0 ? null : Math.min(100, Math.round(n)))
 
-export interface ProjectInput { name: string; client?: string; discipline?: string; check: ProjectCheck; minScore?: number | null; onDelivery?: FollowUp | null }
+export interface ProjectInput { name: string; client?: string; discipline?: string; check: ProjectCheck; minScore?: number | null; onDelivery?: FollowUp | null; example?: true }
 
 export function createProject(list: readonly Project[], input: ProjectInput, now = new Date().toISOString()): [Project[], Project | null] {
   const name = clean(input.name, 120)
   if (name.length < 2 || list.length >= MAX_PROJECTS) return [[...list], null]
   const p: Project = {
     id: newId('p'), name, client: clean(input.client ?? '', 120), discipline: clean(input.discipline ?? '', 60),
-    check: input.check, minScore: clampScore(input.minScore ?? null), created: now, updated: now, deliveries: [],
+    check: input.check, minScore: clampScore(input.minScore ?? null), created: now, updated: now, ...(input.example ? { example: true as const } : {}), deliveries: [],
   }
   return [[p, ...list], p]
 }
@@ -201,27 +314,50 @@ export function updateProject(list: readonly Project[], id: string, input: Parti
 }
 
 export const setArchived = (list: readonly Project[], id: string, archived: boolean): Project[] => patch(list, id, (p) => ({ ...p, archived: archived || undefined }))
+/** Null, or a list with nothing in it that can be read, takes the prices away. */
+export const setPrices = (list: readonly Project[], id: string, prices: PriceList | null, now = new Date().toISOString()): Project[] => patch(list, id, (p) => ({ ...p, updated: now, prices: (prices && readPrices({ ...prices, updated: now })) ?? undefined }))
 export const removeProject = (list: readonly Project[], id: string): Project[] => list.filter((p) => p.id !== id)
 
-export const latest = (p: Project): Delivery | undefined => p.deliveries[p.deliveries.length - 1]
-export const previous = (p: Project, id: string): Delivery | undefined => p.deliveries[p.deliveries.findIndex((d) => d.id === id) - 1]
-
-/** v1, v2… never reused: deleting v2 does not make the next one v2 again. */
-export function nextLabel(p: Project): string {
-  const n = p.deliveries.reduce((m, d) => Math.max(m, Number(/^v(\d+)$/.exec(d.label)?.[1] ?? 0)), 0)
-  return `v${n + 1}`
+/** The last one that counts: an option being tried never is. */
+export const latest = (p: Project): Delivery | undefined => p.deliveries.filter((d) => !isOption(streamOf(d))).slice(-1)[0]
+/** The chain of versions a delivery is in; '' is the project's own. */
+export const streamOf = (d: Pick<Delivery, 'stream'>): string => d.stream ?? ''
+export const inStream = (p: Project, stream: string): Delivery[] => p.deliveries.filter((d) => streamOf(d) === stream)
+export const latestIn = (p: Project, stream: string): Delivery | undefined => inStream(p, stream).slice(-1)[0]
+/** What the next version of a chain is compared with: its last one; for an option that starts, the current version. */
+export const beforeNext = (p: Project, stream: string): Delivery | undefined => latestIn(p, stream) ?? (isOption(stream) ? latestIn(p, officialOf(stream)) : undefined)
+/** The version before it, in its own chain: a structure is never compared with a façade. The first of an option is measured against the version it was made from. */
+export function previous(p: Project, id: string): Delivery | undefined {
+  const d = p.deliveries.find((x) => x.id === id)
+  if (!d) return undefined
+  const chain = inStream(p, streamOf(d)), i = chain.indexOf(d)
+  if (i === 0 && isOption(streamOf(d))) { const from = lineOf(p, streamOf(d))?.from; return p.deliveries.find((x) => x.id === from) }
+  return chain[i - 1]
 }
 
-/** The delivery that already holds these exact bytes, checked the same way. */
-export const sameFile = (p: Project, sha256: string): Delivery | undefined => p.deliveries.find((d) => d.sha256 === sha256 && d.checkKey === checkKey(p.check))
+/** v1, v2… never reused: deleting v2 does not make the next one v2 again. Those of option A are A1, A2… */
+export function nextLabel(p: Project, stream = ''): string {
+  const l = lineParts(stream), head = l?.kind === 'option' ? l.tag : 'v'
+  const n = inStream(p, stream).reduce((m, d) => Math.max(m, d.label.startsWith(head) ? Number(/^\d+$/.exec(d.label.slice(head.length))?.[0] ?? 0) : 0), 0)
+  return `${head}${n + 1}`
+}
+
+/** The delivery that already holds these exact bytes, checked the same way. A chosen option is there twice: the version it became is the one to name. */
+export function sameFile(p: Project, sha256: string): Delivery | undefined {
+  const same = p.deliveries.filter((d) => d.sha256 === sha256 && d.checkKey === checkKey(p.check))
+  return same.find((d) => !isOption(streamOf(d))) ?? same[0]
+}
 
 export interface CheckedFile {
   fileName: string; size: number; sha256: string
   score: number; total: number; errors: number; warnings: number; byRule: Record<string, number>
   ids?: IdsOutcome
-  /** Key of the check that really ran, taken before it started. */
-  checkKey: string
+  /** Key of the check that really ran, taken before it started, and its name when it is a set of rules. */
+  checkKey: string; rules?: string
   fileId?: string; note?: string
+  stream?: string; gid?: string; trade?: string; notRun?: string[]; from?: string
+  /** Of the delivery it will be, when something of it was saved before. */
+  id?: string
 }
 
 /** Adds a checked file as the next delivery. `diff` is against the delivery before it, when there is one. */
@@ -229,28 +365,32 @@ export function addDelivery(list: readonly Project[], id: string, f: CheckedFile
   const p = list.find((x) => x.id === id)
   if (!p || p.deliveries.length >= MAX_DELIVERIES) return [[...list], null]
   const d: Delivery = {
-    id: newId('d'), label: nextLabel(p), at, fileName: f.fileName, size: f.size, sha256: f.sha256,
+    id: f.id ?? newId('d'), label: nextLabel(p, f.stream), at, fileName: f.fileName, size: f.size, sha256: f.sha256,
     score: f.score, total: f.total, errors: f.errors, warnings: f.warnings, byRule: f.byRule,
     newIssues: diff ? diff.added.length : f.total, fixedIssues: diff ? diff.fixed.length : 0,
-    checkKey: f.checkKey, ...(f.ids ? { ids: f.ids } : {}), ...(f.fileId ? { fileId: f.fileId } : {}), ...(f.note?.trim() ? { note: clean(f.note, 500) } : {}),
+    checkKey: f.checkKey, ...(f.rules ? { rules: f.rules } : {}), ...(f.ids ? { ids: f.ids } : {}), ...(f.fileId ? { fileId: f.fileId } : {}), ...(f.note?.trim() ? { note: clean(f.note, 500) } : {}),
+    ...(f.stream ? { stream: f.stream } : {}), ...(f.gid ? { gid: f.gid } : {}), ...(f.trade ? { trade: f.trade } : {}), ...(f.from ? { from: f.from } : {}), ...(f.notRun?.length ? { notRun: f.notRun } : {}),
   }
   return [patch(list, id, (x) => ({ ...x, updated: at, deliveries: [...x.deliveries, d] })), d]
 }
 
+/** The last one of its chain that was a chosen option takes the choice with it: the option is studied again. */
 export const removeDelivery = (list: readonly Project[], id: string, deliveryId: string): Project[] =>
-  patch(list, id, (p) => ({ ...p, deliveries: p.deliveries.filter((d) => d.id !== deliveryId) }))
+  patch(backWith(list, id, deliveryId), id, (p) => ({ ...p, deliveries: p.deliveries.filter((d) => d.id !== deliveryId) }))
 
 export const setDeliveryNote = (list: readonly Project[], id: string, deliveryId: string, note: string): Project[] =>
   patch(list, id, (p) => ({ ...p, deliveries: p.deliveries.map((d) => (d.id === deliveryId ? { ...d, note: clean(note, 500) || undefined } : d)) }))
 
 export type Verdict = 'meets' | 'below' | 'unset'
 
-/** Does a delivery meet what the project asks for? 'unset' when it asks for nothing. */
+/** Does a delivery meet what the project asks for? 'unset' when it asks for nothing, or for nothing that is in it. */
 export function verdict(p: Project, d: Delivery): Verdict {
   const ids = p.check.kind === 'ids' && d.ids
   if (p.minScore === null && !ids) return 'unset'
   if (p.minScore !== null && d.score < p.minScore) return 'below'
-  return ids && ids.failed > 0 ? 'below' : 'meets'
+  if (ids && ids.failed > 0) return 'below'
+  // Its rules found nothing to look at: that is not meeting them.
+  return ids && ids.total > 0 && !ids.passed ? 'unset' : 'meets'
 }
 
 /** Points lost against the delivery before it; 0 when it did not drop or they are not comparable. */
@@ -264,9 +404,12 @@ export function activity(list: readonly Project[], since: string): { checked: nu
   let checked = 0, stopped = 0, met = 0, fixed = 0, projects = 0
   for (const p of list) {
     let any = false
-    p.deliveries.forEach((d) => {
+    // An option counts when it is chosen, as the version it became.
+    official(p).forEach((d) => {
       if (d.at < since) return
-      any = true; checked++; fixed += d.fixedIssues
+      any = true
+      checked++
+      fixed += d.fixedIssues
       const v = verdict(p, d)
       if (v === 'below') stopped++
       else if (v === 'meets') met++
@@ -289,6 +432,14 @@ export function monthsOfCost(list: readonly Project[], max: number, now = new Da
 const str = (v: unknown): v is string => typeof v === 'string'
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 
+const strs = (v: unknown): v is string[] => Array.isArray(v) && v.every(str)
+/** Half a record would take back half of a move: then there is none. */
+export function readSplit(v: unknown): Split | undefined {
+  const s = v as Split
+  if (!s || typeof s !== 'object' || ![s.from, s.to, s.at, s.updated?.from, s.updated?.to].every(str) || ![s.ids, s.before?.from, s.before?.to, s.names].every(strs) || !s.ids.length || s.names.length !== 2 || !s.was || typeof s.was !== 'object') return undefined
+  return Object.values(s.was).every((w) => !!w && str(w.label) && num(w.newIssues) && num(w.fixedIssues)) && [s.issues, s.scenes, s.work].every((l) => l === undefined || Array.isArray(l)) ? s : undefined
+}
+
 function readDelivery(v: unknown): Delivery | null {
   const d = v as Delivery
   if (!d || typeof d !== 'object' || ![d.id, d.label, d.at, d.fileName, d.sha256, d.checkKey].every(str)) return null
@@ -305,6 +456,6 @@ export function readProjects(v: unknown): Project[] {
     const p = x as Project
     if (!p || typeof p !== 'object' || ![p.id, p.name, p.client, p.discipline, p.created, p.updated].every(str) || !Array.isArray(p.deliveries)) return []
     const check: ProjectCheck = p.check?.kind === 'ids' && str(p.check.xml) && str(p.check.name) ? { kind: 'ids', name: p.check.name, xml: p.check.xml, ...(str(p.check.set?.id) && num(p.check.set?.version) ? { set: { id: p.check.set.id, version: p.check.set.version } } : {}) } : { kind: 'profile', id: p.check?.kind === 'profile' && str(p.check.id) ? p.check.id : 'basic' }
-    return [{ ...p, check, onDelivery: readFollowUp(p.onDelivery) ?? undefined, minScore: num(p.minScore) ? p.minScore : null, deliveries: p.deliveries.flatMap((d) => readDelivery(d) ?? []) }]
+    return [{ ...p, check, onDelivery: readFollowUp(p.onDelivery) ?? undefined, ...(p.prices === undefined ? {} : { prices: readPrices(p.prices) ?? undefined }), ...(p.split === undefined ? {} : { split: readSplit(p.split) }), ...(p.lines === undefined ? {} : { lines: readLines(p.lines) }), ...(p.unsplit === undefined ? {} : { unsplit: readSplit(p.unsplit) }), minScore: num(p.minScore) ? p.minScore : null, deliveries: p.deliveries.flatMap((d) => readDelivery(d) ?? []) }]
   })
 }

@@ -320,7 +320,7 @@ export default function ReceptionWorkspace({ actions }: SectionProps) {
       {tab === 'suppliers' && (
         <>
           <div className="flex items-center justify-between gap-3 mb-3">
-            <p className="text-[12.5px] text-[var(--text-dim)]">{rx('{{n}} of 15 suppliers in this project', { n: pSuppliers.length })}</p>
+            <p className="text-[12.5px] text-[var(--text-dim)]">{rx('Suppliers in this project: {{n}}', { n: pSuppliers.length })}</p>
             <Primary onClick={() => setOpen({ kind: 'invite' })} disabled={pSuppliers.length >= 15}>{rx('Invite a supplier')}</Primary>
           </div>
           {pSuppliers.length === 0 ? (

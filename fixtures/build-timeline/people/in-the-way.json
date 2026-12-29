@@ -1,0 +1,248 @@
+{
+ "things": [
+  {
+   "id": "w1",
+   "kind": "problem",
+   "title": "Plates not here",
+   "who": [
+    "Marta"
+   ],
+   "model": "structure",
+   "pieces": [
+    "Forjado 1"
+   ],
+   "guids": [
+    "0orxGwwEF$ZUV33gzy8nnt"
+   ]
+  },
+  {
+   "id": "w2",
+   "kind": "problem",
+   "title": "Two columns moved",
+   "who": [
+    "Ana"
+   ],
+   "model": "structure",
+   "pieces": [
+    "Pilar 0.0",
+    "Pilar 0.3"
+   ],
+   "guids": [
+    "1SSYKteasp_V5v_HrXCBVA",
+    "1pAIE4I3af8Tq51D0xft3X"
+   ]
+  },
+  {
+   "id": "w3",
+   "kind": "question",
+   "title": "Which joint?",
+   "who": [
+    "Bruno"
+   ],
+   "model": "structure",
+   "pieces": [
+    "Forjado 1"
+   ],
+   "guids": [
+    "0orxGwwEF$ZUV33gzy8nnt"
+   ]
+  },
+  {
+   "id": "w4",
+   "kind": "question",
+   "title": "Who closes the core?",
+   "who": [],
+   "model": "structure",
+   "tasks": [
+    "Núcleo"
+   ],
+   "guids": []
+  },
+  {
+   "id": "x1",
+   "kind": "problem",
+   "title": "Closed already",
+   "who": [
+    "Marta"
+   ],
+   "model": "structure",
+   "pieces": [
+    "Muro 0"
+   ],
+   "closed": true,
+   "guids": [
+    "2MohZdvZHDk$Nvqvm0Ax1t"
+   ]
+  },
+  {
+   "id": "x2",
+   "kind": "problem",
+   "title": "The tank",
+   "who": [
+    "Marta"
+   ],
+   "model": "structure",
+   "pieces": [
+    "Depósito"
+   ],
+   "guids": [
+    "0qBBJBA32duTTVB0oGY8$U"
+   ]
+  },
+  {
+   "id": "x3",
+   "kind": "problem",
+   "title": "Facade wall",
+   "who": [
+    "Marta"
+   ],
+   "model": "architecture",
+   "pieces": [
+    "Muro 0"
+   ],
+   "guids": [
+    "1lMxE8cWuc1kMWcosk$SHB"
+   ]
+  },
+  {
+   "id": "x4",
+   "kind": "problem",
+   "title": "Column of the first floor",
+   "who": [
+    "Ana"
+   ],
+   "model": "structure",
+   "pieces": [
+    "Pilar 1.0"
+   ],
+   "guids": [
+    "0uVu3QmMhMlp4OpugduJE$"
+   ]
+  },
+  {
+   "id": "x5",
+   "kind": "task",
+   "title": "Order the formwork",
+   "who": [
+    "Ana"
+   ],
+   "model": "structure",
+   "pieces": [
+    "Pilar 0.1"
+   ],
+   "guids": [
+    "33YTPI8tg59jkqAEf0CrE5"
+   ]
+  },
+  {
+   "id": "x6",
+   "kind": "question",
+   "title": "Which colour?",
+   "who": [
+    "Ana"
+   ],
+   "model": "architecture",
+   "tasks": [
+    "Núcleo"
+   ],
+   "guids": []
+  },
+  {
+   "id": "x7",
+   "kind": "problem",
+   "title": "Gone piece",
+   "who": [
+    "Ana"
+   ],
+   "model": "structure",
+   "guids": [
+    "0000000000000000000000"
+   ]
+  }
+ ],
+ "on": [
+  {
+   "day": "2027-03-15",
+   "days": 14,
+   "list": [
+    {
+     "day": "2027-03-15",
+     "in": 0,
+     "pieces": [
+      "Pilar 0.0",
+      "Pilar 0.3"
+     ],
+     "open": [
+      "w2"
+     ],
+     "who": [
+      "Ana"
+     ]
+    },
+    {
+     "day": "2027-03-15",
+     "in": 0,
+     "pieces": [
+      "Muro 0",
+      "Muro 1",
+      "Muro 2",
+      "Muro 3"
+     ],
+     "open": [
+      "w4"
+     ],
+     "who": []
+    },
+    {
+     "day": "2027-03-22",
+     "in": 7,
+     "pieces": [
+      "Forjado 1"
+     ],
+     "open": [
+      "w1",
+      "w3"
+     ],
+     "who": [
+      "Bruno",
+      "Marta"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2027-03-16",
+   "days": 14,
+   "list": [
+    {
+     "day": "2027-03-22",
+     "in": 6,
+     "pieces": [
+      "Forjado 1"
+     ],
+     "open": [
+      "w1",
+      "w3"
+     ],
+     "who": [
+      "Bruno",
+      "Marta"
+     ]
+    },
+    {
+     "day": "2027-03-29",
+     "in": 13,
+     "pieces": [
+      "Pilar 1.0"
+     ],
+     "open": [
+      "x4"
+     ],
+     "who": [
+      "Ana"
+     ]
+    }
+   ]
+  }
+ ]
+}

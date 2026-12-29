@@ -5,7 +5,7 @@
     "measurements_other": "{{count}} mesures",
     "emptyShort": "Aucune mesure pour l'instant",
     "empty": "Choisissez un outil ci-dessus et cliquez sur le modèle. Les points s'accrochent aux sommets, aux milieux d'arêtes et aux arêtes.",
-    "shortcutHint": "M ouvre ce panneau · 1–5 changent d'outil",
+    "shortcutHint": "M ouvre ce panneau · 1–6 changent d'outil",
     "settings": "Unités et accrochage",
     "close": "Fermer"
   },

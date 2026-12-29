@@ -373,6 +373,7 @@
   },
   "externalData": {
     "title": "Questo link porta dati da altri server",
+    "titleMine": "Questa scena porta dati da altri server",
     "body": {
       "layers": "Per mostrare i suoi livelli di dati verranno richiesti dati a questi server:",
       "layersUrl": "Per mostrare i suoi livelli di dati verrà letta la sua configurazione su questo server, e poi sui server che quella configurazione indica:",

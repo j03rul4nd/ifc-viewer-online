@@ -6,7 +6,7 @@ import { Field, SettingGroup, SettingRow, Toggle, inputClass } from '../../ui'
 import { useTeamTx } from '../team/i18n'
 import { updateProject, type FollowUp, type Project } from '../../../../lib/workspace/projects/model'
 import { changeProjects } from '../../../../lib/workspace/projects/store'
-import { people } from '../../../../lib/workspace/issues/model'
+import { everybody } from '../all-work/names'
 import { useIssues } from '../../../../lib/workspace/issues/store'
 import type { Done } from '../../../../lib/workspace/issues/follow-up'
 import { AssigneeField } from '../issues/shared'
@@ -26,7 +26,7 @@ export function doneText(j: Jt, d: Done): string {
 export default function FollowUpSettings({ project }: { project: Project }) {
   const j = useJ(), tt = useTeamTx()
   const f = project.onDelivery ?? OFF
-  const names = people(useIssues() ?? [])
+  const names = everybody(useIssues() ?? [])
   const [who, setWho] = useState(f.assignee), [days, setDays] = useState(f.days === null ? '' : String(f.days))
   const [failed, setFailed] = useState(false)
   // Turned off, the model forgets who and when: so does the form.
@@ -42,7 +42,7 @@ export default function FollowUpSettings({ project }: { project: Project }) {
       {f.open !== 'none' && (
         <div className="px-4 sm:px-5 py-4 grid gap-3 sm:grid-cols-2">
           <AssigneeField value={who} people={names} tt={tt} onChange={setWho} commit={() => set({ assignee: who })} />
-          <Field label={j('Days to fix it')} hint={j('Leave it empty for no date.')}>
+          <Field help="fix-days" label={j('Days to fix it')} hint={j('Leave it empty for no date.')}>
             <input className={`${inputClass} tabular-nums`} inputMode="numeric" value={days} maxLength={3} onChange={(e) => setDays(e.target.value.replace(/\D/g, ''))} onBlur={() => set({ days: days ? Number(days) : null })} />
           </Field>
         </div>

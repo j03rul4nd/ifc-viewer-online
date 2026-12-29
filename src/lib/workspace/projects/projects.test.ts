@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { activity, addDelivery, checkKey, createProject, diffIssues, latest, nextLabel, readProjects, removeDelivery, ruleChanges, sameFile, scoreDrop, storable, updateProject, verdict, type CheckedFile, type Project, type StoredIssue, monthsOfCost } from './model'
+import { ABSENT, activity, addDelivery, checkKey, createProject, diffIssues, latest, nextLabel, problemsIn, readProjects, removeDelivery, ruleChanges, sameFile, scoreDrop, storable, updateProject, verdict, type CheckedFile, type Delivery, type Project, type StoredIssue, monthsOfCost } from './model'
 import { changeProjects, keepFile, keptFile, loadProjects } from './store'
 import { memoryCdeStore } from '../cde/store'
 import { hashFile, NotIfcError } from './check'
 import { DICT, LANGS, projT } from '../../../components/workspace/sections/projects/strings'
+import { DICT as ROUND } from '../../../components/workspace/sections/round/strings'
 import { mergeProjects, makeBackup, readBackup, restoreBackup } from './backup'
 import { deliveryReportHtml } from '../../../components/workspace/sections/projects/report'
 import { historyCsv } from '../../../components/workspace/sections/projects/RealProjects'
@@ -154,6 +155,23 @@ describe('delivery report', () => {
     expect(html).toContain('<td>Missing &lt;A&gt;!</td>'); expect(html).toContain('<td>Missing B!</td>')
     expect(html).toContain('<p class="muted">No author!</p>')
   })
+  it('with rules of its own it is about them, and the general score says what it measures', () => {
+    const check = { kind: 'ids', name: 'Junta', xml: '<ids/>' } as const, failing = [{ name: 'Rooms', failed: 1 }, { name: 'Fire', failed: 4 }], text = (d: Parameters<typeof file>[0], round = true, issues: Parameters<typeof deliveryReportHtml>[0]['issues'] = null): string => {
+      let [l, id] = make(); l = updateProject(l, id, { check, minScore: null }); ;[l] = addDelivery(l, id, file(d), null)
+      return deliveryReportHtml({ round, project: l[0], d: l[0].deliveries[0], issues, brand: { studio: '' }, j, lang: 'en' })
+    }
+    const mine = { score: 91, checkKey: checkKey(check), rules: 'Junta', ids: { passed: 5, failed: 2, total: 8, failing } }
+    const now = text(mine, true, [issue({ r: 'ids:Rooms', g: null, c: '', m: ABSENT })])
+    expect(now).toContain('2 of 8 rules are not met'); expect(now).toContain('Checked with “Junta”'); expect(now).toContain('1 rule found nothing to look at')
+    expect(now).toContain('At least one is required, and the model has none.'); expect(now).not.toContain(ABSENT)
+    expect(now).toContain('Health Score 91 of 100: it measures general faults'); expect(now).not.toContain('<div class="big">')
+    // Checked with other rules: nothing is said of the ones of now, and never that it meets them.
+    const old = text({ score: 91, checkKey: 'profile:quality' })
+    expect(old).toContain('Not checked yet with “Junta”'); expect(old).toContain('Checked with “Quality review”'); expect(old).not.toMatch(/Meets the|<div class="big">/)
+    expect(text({ checkKey: 'ids:1:a', rules: 'Older' })).toContain('Checked with “Older”')
+    // With rounds off, the report is the one it was.
+    expect(text(mine, false)).toContain('<div class="big">91</div>')
+  })
   it('does not name requirements the delivery was not checked with', () => {
     let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null); ;[l] = addDelivery(l, id, file({ checkKey: 'ids:1:a' }), null)
     const html = deliveryReportHtml({ project: l[0], d: l[0].deliveries[1], issues: null, brand: { studio: '' }, j, lang: 'en' })
@@ -162,9 +180,9 @@ describe('delivery report', () => {
 })
 
 describe('words', () => {
-  it('every text has nine translations with the same values in it', () => {
-    const params = (s: string) => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort().join()
-    for (const [en, row] of Object.entries(DICT)) {
+  it.each([['projects', DICT], ['round', ROUND]] as const)('every text has nine translations with the same values in it: %s', (_, dict) => {
+    const params = (s: string) => [...new Set([...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]))].sort().join()
+    for (const [en, row] of Object.entries(dict)) {
       expect(row, en).toHaveLength(LANGS.length)
       for (const t of row) { expect(t.trim(), en).not.toBe(''); expect(params(t), en).toBe(params(en)) }
     }
@@ -174,7 +192,7 @@ describe('words', () => {
     // The extractor does not read these folders, so a key can go when another screen stops using it.
     const { readdirSync, readFileSync } = await import('node:fs')
     const en = JSON.parse(readFileSync('src/locales/en/workspace.json', 'utf8')) as Record<string, string>
-    for (const dir of ['projects', 'certificates', 'quality', 'data', 'pro', 'issues'].map((d) => `src/components/workspace/sections/${d}`)) {
+    for (const dir of ['projects', 'certificates', 'quality', 'data', 'pro', 'issues', 'round'].map((d) => `src/components/workspace/sections/${d}`)) {
       for (const f of readdirSync(dir).filter((x) => x.endsWith('.tsx'))) {
         for (const m of readFileSync(`${dir}/${f}`, 'utf8').matchAll(/\btx\('([^']+)'/g)) expect(m[1] in en || `${m[1]}_other` in en, `${f}: ${m[1]}`).toBe(true)
       }
@@ -190,8 +208,31 @@ describe('words', () => {
       for (const m of code.matchAll(/\bj\('([^']+)'/g)) expect(DICT, `${f}: ${m[1]}`).toHaveProperty([m[1]])
     }
   })
+  it('every text of the round is there, and none is left over', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs')
+    const dir = 'src/components/workspace/sections/round', used = new Set<string>()
+    for (const f of (readdirSync(dir, { recursive: true }) as string[]).filter((x) => /\.tsx?$/.test(x) && !x.includes('.test.') && !/strings\.ts$/.test(x))) {
+      const code = readFileSync(`${dir}/${f}`, 'utf8')
+      // In its folders too: there "r" is this sheet only for who takes it from here.
+      if (f.includes('/') && !/\b(useR|Rt|roundT)\b/.test(code)) continue
+      for (const m of code.matchAll(/\br\((?:[^'()]*\? )?'([^']+)'(?:\s*:\s*'([^']+)')?/g)) for (const x of [m[1], m[2]]) if (x) used.add(x)
+      for (const m of code.matchAll(/\b[ASMEPFCL]: '([^']+)'/g)) used.add(m[1])
+    }
+    // The rest of the workspace says a few of them too.
+    for (const f of ['Connected', 'Door', 'WorkspacePreview', 'PlanComparison', ...['BillingLive', 'BillingNone', 'Overview', 'Privacy', 'Support'].map((x) => `sections/${x}`)]) for (const m of readFileSync(`src/components/workspace/${f}.tsx`, 'utf8').matchAll(/\br\((?:[^'()]*\? )?'([^']+)'(?:\s*:\s*'([^']+)')?/g)) for (const x of [m[1], m[2]]) if (x) used.add(x)
+    expect([...used].filter((k) => !ROUND[k])).toEqual([])
+    expect(Object.keys(ROUND).filter((k) => !used.has(k))).toEqual([])
+  })
   it('the CSV cannot run a formula', () => {
     let [l, id] = make(); ;[l] = addDelivery(l, id, file({ fileName: '=1+1.ifc' }), null)
     expect(historyCsv(l[0], ['a'])).toContain("'=1+1.ifc")
   })
+})
+
+it('the problems of a version are the ones of the check and the ones of its own requirements', () => {
+  // As the version of the exam: 27 of the check and 12 of the requirements, that its review counts as 39.
+  expect(problemsIn({ total: 27, ids: { passed: 1, failed: 2, total: 3, failing: [{ name: 'Walls', failed: 10 }, { name: 'Slabs', failed: 2 }] } } as unknown as Delivery)).toBe(39)
+  // A requirement that found nothing to look at is one.
+  expect(problemsIn({ total: 1, ids: { passed: 0, failed: 1, total: 1, failing: [{ name: 'Lifts', failed: 0 }] } } as unknown as Delivery)).toBe(2)
+  expect(problemsIn({ total: 4 } as Delivery)).toBe(4)
 })

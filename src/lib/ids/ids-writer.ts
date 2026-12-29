@@ -7,6 +7,7 @@
 import type {
   IdsCardinality, IdsDocument, IdsFacet, IdsRequirement, IdsSpecification, IdsValue,
 } from './ids-types'
+import { exceptComment } from './ids-except'
 
 const esc = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -67,7 +68,7 @@ function specXml(s: IdsSpecification): string {
   return `    <ids:specification ${attrs.join(' ')}>
       <ids:applicability${occurs}>
 ${app}      </ids:applicability>
-${reqs ? `      <ids:requirements>\n${reqs}      </ids:requirements>\n` : ''}    </ids:specification>
+${reqs ? `      <ids:requirements>\n${reqs}      </ids:requirements>\n` : ''}${s.except?.length ? `      ${exceptComment(s.except)}\n` : ''}    </ids:specification>
 `
 }
 

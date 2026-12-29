@@ -51,6 +51,19 @@ describe('as-built pipeline on a synthetic scene', { timeout: 30_000 }, () => {
     expect(withCams.contributions.some((c) => c.ruleId === 'AB_ELEMENT_MISSING')).toBe(true)
   })
 
+  it('a column of which only a part was scanned is not missing: nobody looked at the rest', () => {
+    const col = scene.find((g) => g.id === 14)!, xs = col.positions.filter((_, i) => i % 3 === 0), zs = col.positions.filter((_, i) => i % 3 === 2)
+    const x0 = Math.min(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), seen: number[] = []
+    // One face, and of it from the floor up to a height: between 0 and all of that face.
+    for (const part of [0.3, 0.5, 0.7, 0.9]) {
+      const own = fakeCapture([col])[0]; seen.length = 0
+      for (let i = 0; i < own.length; i += 3) if (Math.abs(own[i] - x0) < 0.02 && own[i + 2] < z0 + (z1 - z0) * part) seen.push(own[i], own[i + 1], own[i + 2])
+      const r = runAsBuilt({ ...base, cloud: [...fakeCapture(scene.filter((g) => g.id !== 14)), new Float32Array(seen)] })
+      expect(r.counts.missing).toBe(0)
+      expect(r.contributions.some((c) => c.ruleId === 'AB_ELEMENT_MISSING')).toBe(false)
+    }
+  })
+
   it('reports an unmodelled object as a cluster', () => {
     const extra = boxGeometry(99, 'X', [3, 3, 0], [3.4, 3.4, 1])
     const r = runAsBuilt({ ...base, cloud: fakeCapture([...scene, extra]) })

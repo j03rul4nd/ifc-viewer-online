@@ -108,6 +108,7 @@ export function toIdsJson(result: IdsResult, meta: IdsReportMeta = {}): string {
       applicableCount: s.applicableCount,
       passedCount: s.passedCount,
       failedCount: s.failedCount,
+      ...(s.leftOut ? { leftOutCount: s.leftOut } : {}),
       unsupportedFacets: s.unsupported,
       // Fewer than failedCount only beyond the limit of a check (ids-failures.ts).
       listedCount: listedCount(s),
@@ -153,7 +154,7 @@ export function toIdsCsv(result: IdsResult, options: IdsReportOptions = {}): str
   if (unreadable > 0) push(x.csvModel, '', '', '', '', '', '', x.csvUnreadable(unreadable), '')
   for (const s of result.specs) {
     const status = x.csvStatus[s.status]
-    const skipped = s.skippedReason ? x.csvOtherSchema : ''
+    const skipped = s.skippedReason === 'unread' ? x.notRead : s.skippedReason ? x.csvOtherSchema : s.leftOut ? x.leftOut(String(s.leftOut)) : ''
     if (s.failures.length === 0) {
       push(s.name, status, skipped, '', '', '', '', '', '')
       continue
@@ -283,7 +284,7 @@ export function toIdsHtml(result: IdsResult, meta: IdsReportMeta & IdsReportOpti
 
   const section = (s: IdsSpecResult, i: number): string => {
     const frac = s.status === 'na'
-      ? (s.skippedReason === 'ifcVersion' ? x.otherSchema : x.noApplicable)
+      ? (s.skippedReason === 'unread' ? x.notRead : s.skippedReason ? x.otherSchema : x.noApplicable)
       : s.status === 'pass' ? x.checkedElements(n(s.applicableCount))
         : s.applicableCount > 0 ? x.failsOf(n(s.failedCount), n(s.applicableCount)) : ''
     const listed = listedCount(s)
@@ -292,6 +293,7 @@ export function toIdsHtml(result: IdsResult, meta: IdsReportMeta & IdsReportOpti
     return `<section class="spec ${s.status}" id="r${i + 1}"><h3>${esc(s.name)}</h3>`
       + (frac ? `<p class="frac">${esc(frac)}</p>` : '')
       + (s.description ? `<p class="desc">${esc(s.description)}</p>` : '')
+      + (s.leftOut ? `<p class="note">${esc(x.leftOut(n(s.leftOut)))}</p>` : '')
       + (s.unsupported.length ? `<p class="note">${esc(`${x.facetsSkipped}: ${s.unsupported.join(', ')}`)}</p>` : '')
       + (s.failures.length ? failureTable(s, x, lang) : '')
       + (hidden > 0 ? `<p class="note screen">${esc(x.more(n(hidden)))}</p>` : '')

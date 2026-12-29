@@ -1,4 +1,4 @@
-// Shortcuts of one letter (c, j, k, x, v, /) can be turned off: with dictation
+// Shortcuts of one letter (c, j, k, x, v, y, /) can be turned off: with dictation
 // software a spoken word types them one by one (WCAG 2.1.4). On by default.
 
 const KEY = 'ifc-ws-single-keys'

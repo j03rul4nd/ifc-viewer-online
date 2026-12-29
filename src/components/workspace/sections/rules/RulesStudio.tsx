@@ -5,34 +5,54 @@
 // or the server's when the workspace is live; a sample one until there is any. The free EIR editor and IDS checks
 // in the viewer stay free; this is the authoring and governance layer.
 
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { keepReading, readingNow, worth, type Reading } from './reading'
+import { Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import What from '../../what/What'
+import { wsLocale } from '../../i18n'
+import { dataOfRule } from '../../../../lib/workspace/what/about'
+import { dataSentence } from '../../../../lib/workspace/what/words'
 import { usePaidDataSource } from '../../../../hooks/usePaidQuery'
-import { loadLibrary, saveSet, type Synced, type SyncMap } from './library-sync'
+import { useTeamLibrary } from './team-library'
 import type { SectionProps } from '../../registry'
 import type { EirRule, EirSeverity, NumericOperator } from '../../../../lib/eir/eir-types'
-import { Head, Panel, Primary, Quiet, Banner, Dot, Tabs, Dialog, Danger, inputClass, Field, useSubTab } from '../../ui'
+import { Head, Panel, Primary, Quiet, Banner, Dot, Tabs, Dialog, Danger, inputClass, Field, Skeleton, useSubTab } from '../../ui'
 import {
   SAMPLE_ELEMENTS, SAMPLE_MODEL_NAME, ENTITIES, SEVERITIES, RULE_KINDS, type RuleKind, ruleOfKind, DEFAULT_RULE, DEFAULT_TESTS,
   previewRule, withEntity, putRule, editRules, newSet, ruleIdsXml, runTests, type RuleTest, type Expectation, coverage, prettyClass, TEMPLATES, templateScore,
   SAMPLE_LIBRARY, type RuleSet, latest, approved, diffRules, submitForReview, approveLatest, addComment,
-  exportSetIds, importIds, newId, outcomeFor,
+  exportSetIds, IdsFileError, importIdsFile, newId, outcomeFor,
 } from './rules-lib'
+import { useWhy } from '../../Connected'
+import { useAccess } from '../../roles'
+import { mayRules, useTogether } from '../../../../lib/workspace/live/together'
+import { useTranslation } from 'react-i18next'
 import { useR } from './rules-i18n'
+import { useB } from './models/strings'
 import { modelElements, type ModelElements } from './model-elements'
 import { useModelStore } from '../../../../stores/modelStore'
 import type { IdsElement } from '../../../../lib/ids/ids-types'
 import { AdvancedTab, LibraryExtras } from './AdvancedRules'
-import { changeRuleSets, projectsUsing, useRuleSets } from '../../../../lib/workspace/rules/store'
+import { draft, keepDraft } from '../../../../lib/workspace/keep/draft'
+import { sayer } from '../../../../lib/ids/ids-say'
+import { isWhole, specOf } from './whole-rule'
+import { page } from '../../page'
+import { isRoundOn } from '../../../../lib/workspace/round/flag'
+import { changeRuleSets, loadRuleSets as ownSets, projectsUsing, useRuleSets } from '../../../../lib/workspace/rules/store'
 import { useProjects } from '../../../../lib/workspace/projects/store'
+import { idsWrongText } from '../projects/ids-words'
 import { useJ } from '../projects/strings'
-import { latest as lastDelivery } from '../../../../lib/workspace/projects/model'
+import { useW } from '../../clean/strings'
+import { latest as lastDelivery, streamOf } from '../../../../lib/workspace/projects/model'
+import { newest } from '../../../../lib/workspace/projects/lines'
+import { chainName } from '../projects/chain-name'
 import { localCdeStore } from '../../../../lib/workspace/cde/store'
 import { loadPerson, savePerson } from '../../../../lib/workspace/projects/gate'
 import { localDate } from '../../../../lib/site/local-date'
 
 const TABS = [
+  { id: 'ask', label: 'What your client asks' },
   { id: 'editor', label: 'Editor' }, { id: 'advanced', label: 'Geometry and relations' }, { id: 'tests', label: 'Tests' }, { id: 'coverage', label: 'Coverage' },
-  { id: 'templates', label: 'Templates' }, { id: 'library', label: 'Library' },
+  { id: 'models', label: 'By models' }, { id: 'templates', label: 'Templates' }, { id: 'library', label: 'Library' },
 ] as const
 type Tab = (typeof TABS)[number]['id']
 
@@ -48,102 +68,114 @@ function download(name: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+const ByModels = page(() => import('./models/ByModels'))
+const AskTab = page(() => import('./AskTab'))
+const SetsTab = page(() => import('./SetsTab').then((m) => ({ default: m.SetsTab })))
+const JoinDialog = page(() => import('./JoinDialog'))
+/** With their own projects open: the new way in, and without what only runs on the sample building. */
+const ROUND_TABS = (['ask', 'library', 'models', 'coverage'] as const).map((id) => TABS.find((t) => t.id === id)!)
+const PLAIN_TABS = TABS.filter((t) => t.id !== 'ask' && t.id !== 'models')
+
+type From = NonNullable<ModelElements['from']>
+/** The model the rules were tried on last. Going to another page and coming back is not starting again; after a reload it is read from Files, if it came from there. */
+let tried: ModelElements | null = null
+const TRIED = 'rules-model'
+
 export default function RulesStudio(_: SectionProps) {
-  const r = useR()
-  const [tab, setTab] = useSubTab<Tab>('rules', TABS)
+  const r = useR(), { t: byModels } = useB()
+  // Who has rules comes for them; who has none, or arrives from a suggestion, to say what is asked.
+  const [round] = useState(isRoundOn), [roundTabs] = useState(() => (ownSets().length > 0 && !/[?&](source|country|find|project)=/.test(location.search) ? [ROUND_TABS[1], ROUND_TABS[0], ...ROUND_TABS.slice(2)] : ROUND_TABS)), w = useW()
+  const [tab, setTab] = useSubTab<Tab>('rules', round ? roundTabs : PLAIN_TABS)
   const [rule, setRule] = useState<EirRule>(DEFAULT_RULE)
-  const live = usePaidDataSource() !== 'sample'
-  // Preview: the sample library. Workspace (local/cloud): the server's, empty until loaded.
-  const [held, setHeld] = useState<RuleSet[]>(live ? [] : SAMPLE_LIBRARY)
+  // The server may not keep rules yet: then they live in this browser, as without an account. Kept only on the screen they would be lost.
+  const [off, setOff] = useState(false)
+  const live = usePaidDataSource() !== 'sample' && !off, why = useWhy()
+  const [syncMsg, setSyncMsg] = useState<string | null>(null)
+  const { can } = useAccess(); useTogether(); const mayWrite = !live || (mayRules() && can('standard.edit'))
+  const team = useTeamLibrary({
+    live, may: mayWrite, copyName: (name) => r('{{name}} (yours)', { name }),
+    onOff: (early) => { if (early.length) changeRuleSets((l) => [...l, ...early.filter((x) => !l.some((y) => y.id === x.id))]); setOff(true) },
+    onLoadError: (e) => { if (!isRoundOn()) setSyncMsg(r('Could not load the library ({{error}}). Nothing was changed.', { error: why(e.code) })) },
+    tell: (t) => setSyncMsg(t.kind === 'refused' ? [t.copy === t.name ? r('The company did not take “{{name}}” ({{error}}). It stays on this computer.', { name: t.name, error: why(t.code) }) : t.code === 'forbidden' ? r('Not saved: your role cannot change the rules of the company. “{{name}}” is as it was.', { name: t.name }) : r('Not saved ({{error}}). “{{name}}” is as it was.', { name: t.name, error: why(t.code) }), t.copy && t.copy !== t.name && r('What you wrote is in “{{name}}”, on this computer.', { name: t.copy })].filter(Boolean).join(' ') : t.kind === 'saved' ? r('Saved in the workspace.') : t.kind === 'joined' ? r('Saved, together with what somebody else changed in “{{name}}”.', { name: t.name }) : r('Not saved ({{error}}). Your change is still on screen; try again.', { error: why(t.code) })),
+  })
+  // Preview: the sample library. With their own projects open, what is theirs, even if it is nothing yet.
+  const [sample, setSample] = useState<RuleSet[]>(SAMPLE_LIBRARY)
   const own = useRuleSets()
-  const mine = !live && own.length > 0
-  const library = mine ? own : held
-  const [openSet, setOpenSet] = useState<string | undefined>(undefined)
+  const mine = !live && (off || own.length > 0 || isRoundOn())
+  const library = live ? team.sets : mine ? own : sample
+  const [openSet, setOpenSet] = useState<string | undefined>(() => (isRoundOn() && new URLSearchParams(location.search).get('set')) || undefined)
   const [person, setPersonState] = useState(loadPerson)
   const setPerson = (s: string) => { setPersonState(s); savePerson(s) }
   const real = live || mine
   const me = real ? person.trim() : SAMPLE_ME
   const day = () => real ? localDate() : SAMPLE_DAY
-  const [sync, setSync] = useState<SyncMap>({})
-  const [syncMsg, setSyncMsg] = useState<string | null>(null)
-  const [conflict, setConflict] = useState<{ mine: RuleSet; theirs: RuleSet; synced: Synced } | null>(null)
-  const before = useRef<RuleSet[] | null>(null)
-  useEffect(() => {
-    if (!live) return
-    void loadLibrary().then((res) => {
-      if (!res.ok) { setSyncMsg(r('Could not load the library ({{error}}). Nothing was changed.', { error: res.error.code })); return }
-      before.current = res.sets
-      setHeld(res.sets); setSync(res.sync)
-    })
-  }, [live]) // eslint-disable-line react-hooks/exhaustive-deps
-  // Save every set that changed, one request each, with the version the screen loaded.
-  useEffect(() => {
-    if (!live || before.current === null) return
-    const prev = before.current
-    before.current = library
-    for (const set of library) {
-      if (prev.includes(set)) continue
-      void saveSet(set, sync[set.id]).then((res) => {
-        if (res.ok) { setSync((m) => ({ ...m, [set.id]: res.synced })); setSyncMsg(r('Saved in the workspace.')); return }
-        if ('conflict' in res) { setConflict({ mine: set, theirs: res.conflict, synced: res.synced }); return }
-        setSyncMsg(r('Not saved ({{error}}). Your change is still on screen; try again.', { error: res.error.code }))
-      })
-    }
-  }, [library]) // eslint-disable-line react-hooks/exhaustive-deps
   const toOwn = (f: (l: RuleSet[]) => RuleSet[]): boolean => {
     const ok = changeRuleSets(f)
     setSyncMsg(ok ? null : r('Not saved: this browser has no storage left.'))
     return ok
   }
-  const setLibrary = (f: (l: RuleSet[]) => RuleSet[]) => { if (mine) toOwn(f); else setHeld(f) }
+  const setLibrary = (f: (l: RuleSet[]) => RuleSet[]) => { if (live) team.change(f); else if (mine) toOwn(f); else setSample(f) }
   /** A new set is the person's own: it goes to their library, never into the sample. */
   const addSet = (s: RuleSet): boolean => {
-    const ok = live ? (setHeld((l) => [...l, s]), true) : toOwn((l) => [...l, s])
+    const ok = live ? (team.change((l) => [...l, s]), true) : toOwn((l) => [...l, s])
     if (ok) setOpenSet(s.id)
     return ok
   }
   const author = () => real ? me : person.trim()
   const today = () => localDate()
-  const keepTheirs = () => {
-    if (!conflict) return
-    before.current = library.map((x) => (x.id === conflict.mine.id ? conflict.theirs : x))
-    setHeld(before.current); setSync((m) => ({ ...m, [conflict.mine.id]: conflict.synced })); setConflict(null)
-  }
-  const keepMine = () => {
-    if (!conflict) return
-    const c = conflict
-    setConflict(null)
-    void saveSet(c.mine, c.synced).then((res) => {
-      if (res.ok) { setSync((m) => ({ ...m, [c.mine.id]: res.synced })); setSyncMsg(r('Saved in the workspace.')) }
-      else if ('conflict' in res) setConflict({ mine: c.mine, theirs: res.conflict, synced: res.synced })
-      else setSyncMsg(r('Not saved ({{error}}). Your change is still on screen; try again.', { error: res.error.code }))
-    })
-  }
   const useInEditor = (x: EirRule) => { setRule({ ...x, id: 'draft' }); setTab('editor') }
   /** From the library the rule keeps its id, so saving replaces it instead of adding a second one. */
   const editInPlace = (x: EirRule, set: string) => { setRule(x); setOpenSet(set); setTab('editor') }
   // Tests and Coverage: the sample in the preview; in the workspace, a model the person opens.
-  const [model, setModel] = useState<ModelElements | null>(null)
+  const [model, putModel] = useState<ModelElements | null>(() => (round ? tried : null)), [back, setBack] = useState<{ from: From; pct: number; /** Big: it waits. */ blob?: Blob } | null>(null)
+  // One opened by hand while the one of before is being read is the one they want.
+  const opened = useRef(false)
+  const setModel = (m: ModelElements): void => { opened.current = true; putModel(m); setBack(null); if (round) { tried = m; keepDraft(TRIED, m.from ?? null) } }
+  const readAgain = async (from: From, b: Blob): Promise<void> => {
+    setBack({ from, pct: 0 })
+    const m = await modelElements(from.name, await b.arrayBuffer(), library.flatMap((s) => latest(s).rules), (pct) => { if (!opened.current) setBack({ from, pct: Math.round(pct) }) }).catch(() => null)
+    if (opened.current) return
+    if (m) { tried = { ...m, from }; putModel(tried) } else keepDraft(TRIED, null)
+    setBack(null)
+  }
+  // What it said of a delivery comes back with it. A big one waits to be asked for: reading it takes the memory of this computer.
+  useEffect(() => {
+    const from = round && !tried ? draft<From>(TRIED) : null
+    if (from) void localCdeStore.getBlob(from.fileId).catch(() => null).then((b) => { if (opened.current) return; if (!b) keepDraft(TRIED, null); else if (b.size > 100e6) setBack({ from, pct: 0, blob: b }); else void readAgain(from, b) })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const [dropped, setDropped] = useState<File | null>(null), [given, setGiven] = useState<File | null>(null)
+  // What the client sent can be dropped on any part of Rules: it is never a photo of the site.
+  // Nor beside it, or over the menu: the listener is of the document, before the one of the page (round/Shell.tsx) and after the boxes that take it themselves.
+  const takeDoc = useRef<(e: DragEvent) => void>(() => {})
+  takeDoc.current = (e) => { const f = e.dataTransfer?.files[0]; if (e.defaultPrevented || !f || !/\.(pdf|docx|xlsx|xlsm|csv|ids|xml)$/i.test(f.name)) return; e.preventDefault(); setGiven(f); setTab('ask') }
+  useEffect(() => { if (!round) return; const on = (e: DragEvent): void => takeDoc.current(e); document.addEventListener('drop', on); return () => document.removeEventListener('drop', on) }, [round])
+  // A document half gone through is one press away from their rules too.
+  const [half, setHalf] = useState<Reading | null>(null)
+  useEffect(() => { if (!round || tab !== 'library') return; let alive = true; void readingNow().then((x) => { if (alive) setHalf(x && worth(x) ? x : null) }); return () => { alive = false } }, [round, tab])
+  const describe = useDescribe()
   const elements = model?.elements ?? SAMPLE_ELEMENTS
   const modelName = model?.name ?? SAMPLE_MODEL_NAME
+  const bar = <ModelBar model={model} rules={[rule, ...library.flatMap((s) => latest(s).rules)]} onModel={setModel} file={dropped} small={isRoundOn()} />
 
   return (
-    <>
-      <Head title={r('Rules')} sub={r('Write your own rules as a sentence, test them, see what they cover and govern them as a company. Every rule is IDS 1.0, so it runs in any checker.')} />
-      {mine ? <p className="text-[12.5px] text-[var(--text-dim)] mb-3">{r('Your library is saved in this browser. Nothing is uploaded.')}</p> : !live && (
+    <div className={round ? 'min-h-[calc(100dvh-140px)]' : undefined}>
+      <Head title={r('Rules')} help="rules" sub={isRoundOn() ? r('Check your model before your client does.') : r('Write your own rules as a sentence, test them, see what they cover and govern them as a company. Every rule is IDS 1.0, so it runs in any checker.')} />
+      {isRoundOn() ? null : mine ? <p className="text-[12.5px] text-[var(--text-dim)] mb-3">{r('Your library is saved in this browser. Nothing is uploaded.')}</p> : !live && (
         <Banner tone="info" title={r('Sample library · Pro and Project plans')}>
           {r('Create a set, import an IDS or adopt a template, and yours takes its place. Checking against your rules stays free in the viewer.')}
         </Banner>
       )}
+      {live && team.failed && isRoundOn() && <Banner tone="warn" title={r('We cannot reach the rules of your company')} action={<Quiet onClick={team.again}>{r('Try again')}</Quiet>}>{r('What you write now stays in this browser, and it is sent when the connection comes back.')}</Banner>}
       {syncMsg && <p role="status" className="text-[12.5px] text-[var(--text-dim)] mb-2">{syncMsg}</p>}
-      {conflict && (
-        <Banner tone="warn" title={r('Someone else saved “{{name}}” while you were editing it', { name: conflict.mine.name })}>
-          <p className="text-[12.5px]">{r('Yours: v{{a}} · Theirs: v{{b}}. Nothing was overwritten. Choose which one stays.', { a: latest(conflict.mine).version, b: latest(conflict.theirs).version })}</p>
-          <div className="flex gap-2 mt-2"><Primary onClick={keepTheirs}>{r('Keep theirs')}</Primary><Quiet onClick={keepMine}>{r('Keep mine')}</Quiet></div>
-        </Banner>
-      )}
-      <Tabs tabs={TABS.map((t) => ({ id: t.id, label: t.id === 'library' ? `${r('Library')} · Project` : r(t.label) }))} value={tab} onChange={setTab} label={r('Rules')} />
-      {tab !== 'advanced' && tab !== 'templates' && <ModelBar model={model} rules={[rule, ...library.flatMap((s) => latest(s).rules)]} onModel={setModel} />}
+      {team.doubt && <Suspense fallback={null}><JoinDialog key={team.doubt.mine.id} d={team.doubt} describe={describe} onDone={team.settle} /></Suspense>}
+      {/* Those run on the sample building and on no model of the person: with their own projects open they are not offered. */}
+      {/* With no rules yet there is one thing to do, and nothing to choose between. */}
+      {(!round || library.length > 0 || tab !== 'ask') && <Tabs tabs={(round ? roundTabs : PLAIN_TABS).map((t) => ({ id: t.id, label: t.id === 'models' ? byModels('By models') : t.id !== 'library' ? r(t.label) : isRoundOn() ? r('My rules') : `${r('Library')} · Project` }))} value={tab} onChange={setTab} label={r('Rules')} />}
+      {tab === 'coverage' && round && !model && <p className="mb-3 text-[15px]">{w('Choose one of your models, and you will see what no rule checks.')}</p>}
+      {tab !== 'advanced' && tab !== 'templates' && tab !== 'ask' && tab !== 'models' && !(isRoundOn() && tab === 'library') && bar}
+      {back && <div className="mb-3 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{back.blob ? <Quiet className="!h-auto min-h-[44px] sm:min-h-[34px] py-1.5 max-w-full text-left" onClick={() => void readAgain(back.from, back.blob!)}>{r('Try them again on {{name}}', { name: back.from.name })}</Quiet> : <p role="status">{back.from.name}: {r('Reading the model… {{pct}}%', { pct: back.pct })}</p>}</div>}
+      {tab === 'ask' && <Suspense fallback={<Skeleton rows={6} />}><AskTab model={model} bar={bar} given={given} onModelFile={setDropped} addSet={addSet} author={author} onLibrary={() => setTab('library')} library={library} describe={describe} onSet={(id) => { setOpenSet(id); setTab('library') }} /></Suspense>}
+      {tab === 'models' && <Suspense fallback={<Skeleton rows={6} />}><ByModels library={library} describe={describe} onSet={(id) => { setOpenSet(id); setTab('library') }} onNew={() => setTab('ask')} /></Suspense>}
       {tab === 'editor' && <Editor rule={rule} setRule={setRule} library={library} start={openSet} elements={elements} modelName={modelName} canOpenNew={!real}
         onSave={(id) => {
           const kept = { ...rule, id: rule.id === 'draft' ? newId() : rule.id } as EirRule
@@ -152,13 +184,15 @@ export default function RulesStudio(_: SectionProps) {
           setRule(kept)
           return true
         }} />}
-      {tab === 'advanced' && <AdvancedTab />}
+      {tab === 'advanced' && !isRoundOn() && <AdvancedTab />}
       {tab === 'tests' && <TestsTab key={modelName} rule={rule} elements={elements} />}
-      {tab === 'coverage' && <CoverageTab key={library[0]?.id} library={library} elements={elements} modelName={modelName} />}
+      {tab === 'coverage' && (!round || model) && <CoverageTab key={library[0]?.id} library={library} elements={elements} modelName={modelName} />}
       {tab === 'templates' && <TemplatesTab onUse={useInEditor} onAdopt={(t) => { if (addSet(newSet(t.profile.name, t.discipline, author(), today(), r('From the template {{name}}.', { name: t.standard }), t.profile.rules))) setTab('library') }} />}
-      {tab === 'library' && <LibraryTab library={library} setLibrary={setLibrary} addSet={addSet} open={openSet} setOpen={setOpenSet} onEdit={editInPlace}
+      {tab === 'library' && round && half && <Quiet className="mb-3 !h-auto min-h-[44px] sm:min-h-[34px] py-1.5 max-w-full text-left [overflow-wrap:anywhere]" onClick={() => void keepReading({ ...half, left: false }).then(() => setTab('ask'))}>{r('Go on with {{name}}', { name: half.doc?.name ?? w('What they usually ask') })}</Quiet>}
+      {tab === 'library' && isRoundOn() && <Suspense fallback={<Skeleton rows={5} />}><SetsTab library={library} setLibrary={setLibrary} addSet={addSet} open={openSet} setOpen={setOpenSet} describe={describe} person={person} setPerson={setPerson} model={model} bar={bar} unknown={live && team.failed} shared={live && !team.failed} {...(live ? { there: team.there, may: mayWrite } : {})} onAsk={() => setTab('ask')} /></Suspense>}
+      {tab === 'library' && !isRoundOn() && <LibraryTab library={library} setLibrary={setLibrary} addSet={addSet} open={openSet} setOpen={setOpenSet} onEdit={editInPlace}
         me={me} day={day} author={author} person={person} setPerson={setPerson} mine={mine} real={real} model={model} />}
-    </>
+    </div>
   )
 }
 
@@ -285,8 +319,8 @@ function Stat({ label, value, color }: { label: string; value: number; color?: s
 // ── Tests: "this element must pass / fail / not apply" ───────────────────────
 
 /** Which model the rules run on: the sample, the viewer's open model or a file. Read in this browser. */
-function ModelBar({ model, rules, onModel }: { model: ModelElements | null; rules: EirRule[]; onModel: (m: ModelElements) => void }) {
-  const r = useR()
+function ModelBar({ model, rules, onModel, file, small }: { model: ModelElements | null; rules: EirRule[]; onModel: (m: ModelElements) => void; file?: File | null; /** Among other buttons: no sentence. */ small?: boolean }) {
+  const r = useR(), w = useW()
   const [busy, setBusy] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -295,29 +329,31 @@ function ModelBar({ model, rules, onModel }: { model: ModelElements | null; rule
   const viewer = entry && entry.ifcBuffer.byteLength > 0 ? { name: entry.modelInfo.fileName, buffer: entry.ifcBuffer } : null
   // The newest delivery of each project whose file is still in Files: the model the rules are for.
   const projects = useProjects(), j = useJ()
-  const delivered = projects.flatMap((p) => { const d = p.archived ? undefined : lastDelivery(p); return d?.fileId ? [{ id: d.fileId, label: `${p.name} · ${d.label}`, name: d.fileName }] : [] })
+  // One for each discipline, by its name: the structure of a hospital is not the hospital.
+  const delivered = projects.flatMap((p) => { const l = p.archived ? [] : isRoundOn() ? newest(p) : [lastDelivery(p)]; return l.flatMap((d) => { const what = d && l.length > 1 ? `${p.name} · ${chainName(j, p, streamOf(d))} · ${d.label}` : d && `${p.name} · ${d.label}`; return d?.fileId && what ? [{ id: d.fileId, label: what, name: isRoundOn() ? what : d.fileName, projectId: p.id, deliveryId: d.id }] : [] }) })
   const fromFiles = async (id: string) => {
     const d = delivered.find((x) => x.id === id), b = d && await localCdeStore.getBlob(d.id).catch(() => null)
-    if (d && b) await read(d.name, await b.arrayBuffer())
+    if (d && b) await read(d.name, await b.arrayBuffer(), { fileId: d.id, name: d.name, projectId: d.projectId, deliveryId: d.deliveryId })
     else setError(j('That file is no longer in Files.'))
   }
-  const read = async (name: string, buffer: ArrayBuffer) => {
+  const read = async (name: string, buffer: ArrayBuffer, from?: From) => {
     setBusy(0); setError(null)
-    try { onModel(await modelElements(name, buffer, rules, (pct) => setBusy(Math.round(pct)))) }
+    try { const m = await modelElements(name, buffer, rules, (pct) => setBusy(Math.round(pct))); onModel(from ? { ...m, from } : m) }
     catch (e) { setError(r('Could not read this IFC ({{error}}).', { error: (e as { code?: string }).code ?? 'unknown' })) }
     finally { setBusy(null) }
   }
+  useEffect(() => { if (file) void file.arrayBuffer().then((b) => read(file.name, b)) }, [file]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="flex flex-wrap items-center gap-2 mb-3 text-[12.5px]">
-      <span className="text-[var(--text-dim)]">{model ? r('Model: {{name}} · {{n}} elements', { name: model.name, n: model.elements.length }) : r('Rules run on the sample model until you open one of yours. Nothing leaves your browser.')}</span>
+    <div className={`flex flex-wrap items-center gap-2 text-[12.5px] ${small ? '' : 'mb-3'}`}>
+      {!small && <span className="text-[var(--text-dim)]">{model ? r('Model: {{name}} · {{n}} elements', { name: model.name, n: model.elements.length }) : r('Rules run on the sample model until you open one of yours. Nothing leaves your browser.')}</span>}
       {viewer && <Quiet disabled={busy !== null} onClick={() => void read(viewer.name, viewer.buffer)}>{r('Use the model open in the viewer ({{name}})', { name: viewer.name })}</Quiet>}
       {delivered.length > 0 && (
-        <select className={`${inputClass} !w-auto max-w-full`} aria-label={j('Use a delivery')} disabled={busy !== null} value="" onChange={(e) => void fromFiles(e.target.value)}>
-          <option value="">{j('Use a delivery')}</option>
+        <select className={`${inputClass} !w-auto max-w-full`} aria-label={small ? w('Check one of your models…') : j('Use a delivery')} disabled={busy !== null} value="" onChange={(e) => void fromFiles(e.target.value)}>
+          <option value="">{small ? w('Check one of your models…') : j('Use a delivery')}</option>
           {delivered.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}
         </select>
       )}
-      <Quiet disabled={busy !== null} onClick={() => input.current?.click()}>{r('Open an IFC…')}</Quiet>
+      <Quiet disabled={busy !== null} onClick={() => input.current?.click()}>{small && !delivered.length ? model ? r('Another model') : r('Try on my model') : r('Open an IFC…')}</Quiet>
       <input ref={input} type="file" accept=".ifc" className="sr-only" aria-label={r('Open an IFC…')} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void f.arrayBuffer().then((b) => read(f.name, b)) }} />
       {busy !== null && <span role="status" className="text-[var(--text-faint)]">{r('Reading the model… {{pct}}%', { pct: busy })}</span>}
       {error && <span role="alert" className="text-[var(--danger)]">{error}</span>}
@@ -375,6 +411,7 @@ function TestsTab({ rule, elements }: { rule: EirRule; elements: IdsElement[] })
 
 function CoverageTab({ library, elements, modelName }: { library: RuleSet[]; elements: IdsElement[]; modelName: string }) {
   const r = useR()
+  const describe = useDescribe()
   const sources = [...library.map((s) => ({ id: s.id, name: s.name, rules: latest(s).rules })), ...TEMPLATES.map((t) => ({ id: t.id, name: t.profile.name, rules: t.profile.rules }))]
   const [src, setSrc] = useState(sources[0].id)
   const chosen = sources.find((s) => s.id === src) ?? sources[0]
@@ -407,7 +444,21 @@ function CoverageTab({ library, elements, modelName }: { library: RuleSet[]; ele
   )
 }
 
-function describe(rule: EirRule): string {
+/** With their own projects open, and for what came whole from a client, a rule is told as a sentence. */
+function useDescribe(): (rule: EirRule) => string {
+  const { i18n } = useTranslation()
+  return useMemo(() => {
+    const say = sayer(i18n.language), round = isRoundOn()
+    return (rule) => {
+      const spec = round || isWhole(rule) ? specOf(rule.severity === 'ignored' ? { ...rule, severity: 'info' } : rule) : null
+      if (!spec) return describeShort(rule)
+      const s = say(spec)
+      return `${s.who} → ${[...s.must, ...(round && s.least ? [s.least] : [])].join(' · ')}`
+    }
+  }, [i18n.language])
+}
+
+function describeShort(rule: EirRule): string {
   const x = rule as EirRule & { pset?: string; property?: string; system?: string }
   const y = rule as EirRule & { values?: string[]; operator?: string; value?: unknown; pattern?: string }
   const must = y.values ? ` = ${y.values.join(' / ')}` : y.operator ? ` ${y.operator} ${String(y.value)}` : y.pattern ? ` ~ ${y.pattern}` : ''
@@ -419,6 +470,7 @@ function describe(rule: EirRule): string {
 
 function TemplatesTab({ onUse, onAdopt }: { onUse: (r: EirRule) => void; onAdopt: (t: (typeof TEMPLATES)[number]) => void }) {
   const r = useR()
+  const describe = useDescribe()
   return (
     <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
       {TEMPLATES.map((t) => {
@@ -452,7 +504,9 @@ interface LibraryProps {
 
 function LibraryTab({ library, setLibrary, addSet, open, setOpen, onEdit, me, day, author, person, setPerson, mine, real, model }: LibraryProps) {
   const r = useR()
+  const describe = useDescribe()
   const projects = useProjects()
+  const j = useJ()
   const [alone, setAlone] = useState(false)
   const [gone, setGone] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
@@ -467,10 +521,10 @@ function LibraryTab({ library, setLibrary, addSet, open, setOpen, onEdit, me, da
   async function onImport(f: File | undefined) {
     if (!f) return
     try {
-      const { set, warnings } = importIds(await f.text(), author(), localDate())
+      const { set, warnings } = await importIdsFile(f, author(), localDate())
       if (!addSet(set)) return
       setMsg({ ok: true, text: warnings.length ? r('Imported as a draft. {{n}} parts could not be turned into rules.', { n: warnings.length }) : r('Imported as a draft.') })
-    } catch { setMsg({ ok: false, text: r('This file is not a valid IDS 1.0.') }) }
+    } catch (e) { setMsg({ ok: false, text: idsWrongText(j, e instanceof IdsFileError ? e.wrong : { why: 'unknown' }) }) }
   }
 
   const tools = (
@@ -532,7 +586,7 @@ function LibraryTab({ library, setLibrary, addSet, open, setOpen, onEdit, me, da
           <p className="text-[12.5px] mt-3 italic text-[var(--text-dim)]">“{r(cur.note)}”</p>
           {cur.rules.length === 0 && <p className="mt-3 text-[12.5px] text-[var(--text-dim)]">{r('This set has no rules yet. Write one in the editor or start from a template.')}</p>}
           <ul className="mt-3 divide-y divide-[var(--border)] text-[12.5px]">
-            {cur.rules.map((x) => <li key={x.id} className="py-1.5 flex items-center gap-2"><Dot color={SEV_COLOR[x.severity]} /><span className="min-w-0 [overflow-wrap:anywhere]">{describe(x)}</span><button className="ml-auto text-[12px] text-[var(--text-faint)] hover:text-[var(--text)] shrink-0" onClick={() => onEdit(x, s.id)}>{r('Edit')}</button>{real && <button aria-label={`${r('Remove')}: ${describe(x)}`} className="text-[12px] text-[var(--text-faint)] hover:text-[var(--danger)] shrink-0" onClick={() => update(editRules(s, me, day(), (l) => l.filter((y) => y.id !== x.id), r('Rule removed.')))}>{r('Remove')}</button>}</li>)}
+            {cur.rules.map((x) => <li key={x.id} className="py-1.5 flex items-center gap-2"><Dot color={SEV_COLOR[x.severity]} /><span className="min-w-0 [overflow-wrap:anywhere]">{describe(x)}{((d) => d && dataSentence(wsLocale(), d.name) && <What of={d} mark={d.name} />)(dataOfRule(x))}</span><span className="ml-auto" />{!isWhole(x) && <button className="text-[12px] text-[var(--text-faint)] hover:text-[var(--text)] shrink-0" onClick={() => onEdit(x, s.id)}>{r('Edit')}</button>}{real && <button aria-label={`${r('Remove')}: ${describe(x)}`} className="text-[12px] text-[var(--text-faint)] hover:text-[var(--danger)] shrink-0" onClick={() => update(editRules(s, me, day(), (l) => l.filter((y) => y.id !== x.id), r('Rule removed.')))}>{r('Remove')}</button>}</li>)}
           </ul>
         </Panel>
 
@@ -540,7 +594,7 @@ function LibraryTab({ library, setLibrary, addSet, open, setOpen, onEdit, me, da
           <Panel className="p-4">
             <p className="text-[13px] font-semibold">{r('Used in projects')}</p>
             {used.length === 0 ? <p className="mt-1 text-[12.5px] text-[var(--text-dim)]">{ok ? r('None yet. In a project, choose it under “Checked against”.') : r('Approve a version first.')}</p>
-              : <ul className="mt-2 text-[12.5px] space-y-1">{used.map((u) => <li key={u.project.id} className="flex gap-2"><span className="min-w-0 [overflow-wrap:anywhere]">{u.project.name}</span><span className="ml-auto shrink-0" style={{ color: ok && u.version < ok.version ? 'var(--warn)' : 'var(--text-dim)' }}>v{u.version}</span></li>)}</ul>}
+              : <ul className="mt-2 text-[12.5px] space-y-1">{used.map((u) => <li key={u.project.id} className="flex gap-2"><span className="min-w-0 [overflow-wrap:anywhere]"><What of={{ kind: 'project', project: u.project }}>{u.project.name}</What></span><span className="ml-auto shrink-0" style={{ color: ok && u.version < ok.version ? 'var(--warn)' : 'var(--text-dim)' }}>v{u.version}</span></li>)}</ul>}
           </Panel>
         )}
 
@@ -563,7 +617,7 @@ function LibraryTab({ library, setLibrary, addSet, open, setOpen, onEdit, me, da
           </Panel>
         )}
 
-        <LibraryExtras key={s.id} set={s} issuer={real ? person.trim() : 'Constructora Norte'} model={model} />
+        <LibraryExtras key={s.id} set={s} issuer={real ? person.trim() : 'Constructora Norte'} own={real} model={model} />
         <Panel className="p-4">
           <p className="text-[13px] font-semibold">{r('Comments')}</p>
           <ul className="mt-2 space-y-2">

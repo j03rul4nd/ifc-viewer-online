@@ -5,7 +5,7 @@
     "measurements_other": "{{count}} Messungen",
     "emptyShort": "Noch nichts gemessen",
     "empty": "Wählen Sie oben ein Werkzeug und klicken Sie ins Modell. Punkte rasten an Eckpunkten, Kantenmitten und Kanten ein.",
-    "shortcutHint": "M öffnet dieses Panel · 1–5 wechseln das Werkzeug",
+    "shortcutHint": "M öffnet dieses Panel · 1–6 wechseln das Werkzeug",
     "settings": "Einheiten und Fang",
     "close": "Schließen"
   },

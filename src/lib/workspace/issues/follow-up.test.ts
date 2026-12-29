@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { failCount, failing, fromSpecs, readFollowUp, ruleName, readProjects, updateProject, type Delivery, type FollowUp, type Project, type StoredIssue } from '../projects/model'
+import { failCount, failing, fromSpecs, shareOut, readFollowUp, ruleName, readProjects, updateProject, type Delivery, type FollowUp, type Project, type StoredIssue } from '../projects/model'
+import { standsFor } from '../round/types'
 import { followUp } from './follow-up'
 import type { Issue } from './model'
 
@@ -93,5 +94,19 @@ describe('when a delivery arrives', () => {
     expect(b.issues.map((i) => i.status)).toEqual(['open', 'resolved'])
     // Fifty are listed at most: one that is not there may still fail.
     expect(failCount({ byRule: {}, ids: { ...ids({ name: 'x', failed: 1 }), failed: 60 } }, 'ids:y')).toBeNull()
+  })
+})
+
+describe('the room for what an IDS asked for', () => {
+  it('is shared: one rule that fails everywhere does not push out the next ones', () => {
+    expect(shareOut([9121, 9121, 10], 15_000)).toBe(7495)
+    expect(shareOut([5, 7], 100)).toBe(100)
+    const many = (name: string, n: number) => ({ name, failures: Array.from({ length: n }, (_, i) => ({ expressId: i, ifcClass: 'IFCWALL', name: 'w', globalId: `${name}${i}`, reasons: [{ code: 'x' }] })) })
+    const out = fromSpecs([many('a', 50), many('b', 3)], undefined, 20)
+    expect([out.filter((x) => x.r === 'ids:a').length, out.filter((x) => x.r === 'ids:b').length]).toEqual([17, 3])
+  })
+  it('and the line for the rest counts all of them', () => {
+    expect(standsFor({ why: 'list-cut', el: null, m: '', count: { before: null, after: 8921 } })).toBe(8921)
+    expect(standsFor({ why: undefined, el: null, m: 'x', count: { before: null, after: 4 } })).toBe(1)
   })
 })

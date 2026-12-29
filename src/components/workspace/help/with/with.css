@@ -1,0 +1,10 @@
+/* The ring around what has to be pressed, and the hand that shows it. Nothing here takes a press: the page is used as always. */
+.with-ring { position: fixed; pointer-events: none; border-radius: 10px; box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px color-mix(in srgb, var(--accent) 24%, transparent); }
+.with-hand { position: fixed; pointer-events: none; color: var(--text); filter: drop-shadow(0 1px 2px var(--overlay)); }
+@media (prefers-reduced-motion: no-preference) {
+  .with-ring { animation: with-ring 1.8s ease-in-out infinite; }
+  .with-hand { animation: with-hand 2.4s cubic-bezier(.2, 0, 0, 1) infinite; }
+}
+@keyframes with-ring { 50% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 11px color-mix(in srgb, var(--accent) 12%, transparent); } }
+/* It comes, it presses, it lets go. */
+@keyframes with-hand { 0% { transform: translate(34px, 30px); opacity: 0; } 35%, 48% { transform: none; opacity: 1; } 56% { transform: scale(.86); } 64%, 88% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
