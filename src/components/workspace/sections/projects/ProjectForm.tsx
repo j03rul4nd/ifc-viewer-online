@@ -12,7 +12,7 @@ import { Suggestions } from '../../Suggestions'
 import CheckField from './CheckField'
 import { useJ, type Jt } from './strings'
 
-export interface FormState { name: string; client: string; discipline: string; check: ProjectCheck; min: string }
+export interface FormState { name: string; client: string; discipline: string; check: ProjectCheck; min: string; /** The project it starts like, and what of it is not wanted (./Like). */ like?: string; off?: string[] }
 export const blankForm = (): FormState => ({ name: '', client: '', discipline: '', check: { kind: 'profile', id: 'quality' }, min: '' })
 export const minOf = (s: string): number | null => { const n = Number(s.replace(',', '.')); return s.trim() && Number.isFinite(n) ? n : null }
 

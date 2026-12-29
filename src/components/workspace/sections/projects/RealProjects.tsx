@@ -13,9 +13,9 @@ import {
 import { useTx, wsLocale } from '../../i18n'
 import type { CdeFile } from '../../../../lib/workspace/cde/model'
 import { localCdeStore } from '../../../../lib/workspace/cde/store'
-import { createProject, inStream, latest, previous, problemsIn, removeProject, scoreDrop, setArchived, streamOf, updateProject, verdict, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
+import { createProject, inStream, latest, previous, problemsIn, removeProject, scoreDrop, setArchived, setPrices, streamOf, updateProject, verdict, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { draft, keepDraft } from '../../../../lib/workspace/keep/draft'
-import { changeProjects, dropIssues, keptFile } from '../../../../lib/workspace/projects/store'
+import { changeProjects, dropIssues, keptFile, useProjects } from '../../../../lib/workspace/projects/store'
 import { loadPerson, publishedIn, useGateLog } from '../../../../lib/workspace/projects/gate'
 import { csvCell } from '../../../../lib/meeting/minutes'
 import { excelText } from '../../../../lib/evidence/excel'
@@ -32,6 +32,8 @@ import { newerRules, ruleSetCheck } from '../../../../lib/workspace/rules/store'
 import { useAllRules } from '../../../../lib/workspace/rules/company'
 import { usePaidLive } from '../../../../hooks/usePaidQuery'
 import FollowUpSettings from './FollowUpSettings'
+import Like, { wantedOf } from './Like'
+import { addAll, newTasks } from '../../../../lib/workspace/projects/like'
 import ProjectForm, { blankForm, checkName, minOf, type FormState } from './ProjectForm'
 import { useIssues } from '../../../../lib/workspace/issues/store'
 import { countedIn, isOpen, isOverdue } from '../../../../lib/workspace/issues/model'
@@ -77,7 +79,7 @@ const NO_MARKS: Marks = new Map()
 const compared = (p: Project, d: Delivery): boolean => { const b = previous(p, d.id); return !!b && !d.recount && (d.newIssues > 0 || d.fixedIssues > 0 || d.total === b.total) }
 
 export function NewProject({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
-  const tx = useTx(), j = useJ(), round = useRoundOn()
+  const tx = useTx(), j = useJ(), round = useRoundOn(), projects = useProjects(), work = useWork({ sample: false })
   const [f, put] = useState<FormState>(() => ({ ...blankForm(), ...draft<Partial<FormState>>('new-project') }))
   // Closed by mistake, what was written is there when it is opened again.
   const setF = (x: FormState): void => { put(x); keepDraft('new-project', x.name.trim() ? x : null) }
@@ -85,7 +87,14 @@ export function NewProject({ onClose, onCreated }: { onClose: () => void; onCrea
   const [failed, setFailed] = useState(false)
   const create = (): void => {
     let id = ''
-    const ok = changeProjects((l) => { const [next, p] = createProject(l, { ...f, minScore: minOf(f.min) }); id = p?.id ?? ''; return next })
+    const like = round ? wantedOf(f, projects, work.items) : null
+    const ok = changeProjects((l) => {
+      const [next, p] = createProject(l, { ...f, minScore: minOf(f.min) })
+      id = p?.id ?? ''
+      return p && like ? setPrices(updateProject(next, p.id, { onDelivery: like.follow }), p.id, like.prices) : next
+    })
+    // All of it or nothing: a project without the tasks that were on the screen would look whole.
+    if (ok && id && like?.tasks.length && !work.commit((l) => addAll(l, newTasks(like.tasks, id, work.me, work.today)))) { changeProjects((l) => removeProject(l, id)); setFailed(true); return }
     // Something to keep: ask the browser not to clear it when space runs short.
     if (ok && id) { keepDraft('new-project', null); requestPersistence(); onCreated(id) } else setFailed(true)
   }
@@ -93,7 +102,7 @@ export function NewProject({ onClose, onCreated }: { onClose: () => void; onCrea
     <Dialog title={tx('New project')} onClose={onClose} footer={<><Quiet onClick={leave}>{tx('Cancel')}</Quiet><Primary disabled={f.name.trim().length < 2} onClick={create}>{j('Create project')}</Primary></>}>
       {failed && <p role="alert" className="mb-3 text-[12.5px] text-[var(--danger)]">{j('Not saved: this browser has no storage left. Delete an old project or free some space.')}</p>}
       {/* Enter in a field creates it. In the one with a list, it chooses from the list. */}
-      <div onKeyDown={round ? (e) => { if (e.key !== 'Enter' || e.nativeEvent.isComposing || !(e.target as HTMLElement).matches('input:not([list]):not([type=file]):not([role=combobox])') || f.name.trim().length < 2) return; e.preventDefault(); create() } : undefined}><ProjectForm value={f} onChange={setF} brief /></div>
+      <div onKeyDown={round ? (e) => { if (e.key !== 'Enter' || e.nativeEvent.isComposing || !(e.target as HTMLElement).matches('input:not([list]):not([type=file]):not([role=combobox])') || f.name.trim().length < 2) return; e.preventDefault(); create() } : undefined}>{round && <Like value={f} onChange={setF} projects={projects} items={work.items} today={work.today} />}<ProjectForm value={f} onChange={setF} brief /></div>
     </Dialog>
   )
 }
