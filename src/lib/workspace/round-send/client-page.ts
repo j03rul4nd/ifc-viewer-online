@@ -92,11 +92,11 @@ export interface ClientPage {
 /** `amount` null: nothing of it could be worked out. */
 export interface CostSaid { amount: string | null; /** Something is left out of it. */ part: boolean }
 
-/** Closed in these days, the last one first: what can be told to the client as solved. */
+/** Finished in these days, the last one first: what can be told to the client as solved. The review leaves "solved" what the new version confirms, and the list "closed": both are finished, as in `round/going.ts`. */
 export const SOLVED_DAYS = 14
 export function solvedOf(issues: ReadonlyArray<Pick<Issue, 'guid' | 'title' | 'status' | 'projectId' | 'events'>>, project: string, now: number): Array<{ key: string; title: string; at: string }> {
   return issues.flatMap((i) => {
-    const at = i.projectId === project && i.status === 'closed' ? i.events.filter((e) => e.what === 'status').pop()?.at : undefined
+    const at = i.projectId === project && (i.status === 'closed' || i.status === 'resolved') ? i.events.filter((e) => e.what === 'status').pop()?.at : undefined
     return at && now - Date.parse(at) < SOLVED_DAYS * 864e5 ? [{ key: i.guid, title: i.title, at }] : []
   }).sort((a, b) => (a.at < b.at ? 1 : -1))
 }

@@ -19,10 +19,10 @@ describe('the page for the client', () => {
     const t = says({ how: howItGoes({ ...FACTS, unread: true, undecided: 2 }) }); expect(t).toContain('It is not known yet how it goes.'); expect(t).toContain('We are still looking at 2 things'); expect(t).not.toContain('goes well')
     expect(says({ how: howItGoes({ ...FACTS, seriousLate: 1, undecided: 4 }) })).toMatch(/There is a problem\.\n1 important thing is late\.\n/)
   })
-  it('what was solved goes only when somebody ticks it, and only what is closed, of this project and of these days', () => {
+  it('what was solved goes only when somebody ticks it, and only what is finished, of this project and of these days', () => {
     expect(says()).not.toMatch(/found and solved/i); expect(says({ solved: ['The duct crosses the column'] })).toMatch(/found and solved\n+- The duct crosses the column/i)
     const one = (guid: string, status: string, at: string, projectId = 'p') => ({ guid, title: guid, status, projectId, events: [{ what: 'status', at, by: 'Ana' }] }) as never
-    expect(solvedOf([one('a', 'closed', '2026-12-20T10:00:00Z'), one('b', 'closed', '2026-12-26T10:00:00Z'), one('open', 'open', '2026-12-26T10:00:00Z'), one('looks fixed', 'resolved', '2026-12-26T10:00:00Z'), one('old', 'closed', '2026-11-26T10:00:00Z'), one('other', 'closed', '2026-12-26T10:00:00Z', 'q')], 'p', Date.parse('2026-12-27T10:00:00Z')).map((x) => x.key)).toEqual(['b', 'a'])
+    expect(solvedOf([one('a', 'closed', '2026-12-20T10:00:00Z'), one('b', 'closed', '2026-12-26T10:00:00Z'), one('open', 'open', '2026-12-26T10:00:00Z'), one('by the review', 'resolved', '2026-12-25T10:00:00Z'), one('old', 'closed', '2026-11-26T10:00:00Z'), one('other', 'closed', '2026-12-26T10:00:00Z', 'q')], 'p', Date.parse('2026-12-27T10:00:00Z')).map((x) => x.key)).toEqual(['b', 'by the review', 'a'])
   })
   it('what somebody wrote instead is what goes, alone', () => { const t = says({ own: 'We finish in March.' }); expect(t).toContain('We finish in March.'); expect(t).not.toContain('goes well') })
   it('three changes at the most, by what is noticed, and how many more there are is told to who sends it, not to the client', () => {

@@ -152,12 +152,12 @@ export default function OnePage({ project }: { project: Project }) {
             <Part title={s('What you need from them')}>
               {!project.client && <p className="text-[13px] text-[var(--text-dim)]">{s('This project has no client written yet. What you give to them would be here.')}</p>}
               <ul>{given.map((e) => <li key={e.key}><label className="flex items-start gap-2.5 min-h-[44px] sm:min-h-0 py-1.5 cursor-pointer text-[13.5px]"><input type="checkbox" checked={!kept.off.includes(e.key)} onChange={(x) => set({ off: x.target.checked ? kept.off.filter((k) => k !== e.key) : [...kept.off, e.key] })} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" /><span className="min-w-0 [overflow-wrap:anywhere]">{e.title}</span></label></li>)}
-                {kept.asks.map((a, k) => <Line key={`${k}|${a.text}`} text={a.text} onOff={() => set({ asks: kept.asks.filter((_, n) => n !== k) })} />)}</ul>
+                {kept.asks.map((a, k) => <Line key={`${k}|${a.text}`} text={a.due ? `${a.text} · ${day(a.due, lang)}` : a.text} onOff={() => set({ asks: kept.asks.filter((_, n) => n !== k) })} />)}</ul>
               <AddAsk key={kept.asks.length} box={`${box}|ask`} label={s('What you need from them')} hint={s('Choose the colour of the façade')} by={s('Before')} onAdd={(a) => set({ asks: [...kept.asks, a] })} />
             </Part>
             <Part title={s('What comes next')}>
               {ends && <label className="flex items-start gap-2.5 min-h-[44px] sm:min-h-0 py-1.5 cursor-pointer text-[13px]"><input type="checkbox" checked={kept.goal} onChange={(e) => set({ goal: e.target.checked })} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" /><span className="min-w-0">{s('Say the day it ends: {{day}}', { day: day(ends, lang) })}</span></label>}
-              <ul>{kept.next.map((a, k) => <Line key={`${k}|${a.text}`} text={a.text} onOff={() => set({ next: kept.next.filter((_, n) => n !== k) })} />)}</ul>
+              <ul>{kept.next.map((a, k) => <Line key={`${k}|${a.text}`} text={a.due ? `${day(a.due, lang)}: ${a.text}` : a.text} onOff={() => set({ next: kept.next.filter((_, n) => n !== k) })} />)}</ul>
               <AddAsk key={kept.next.length} box={`${box}|next`} label={s('What comes next')} hint={s('The windows go in')} by={s('Day')} onAdd={(a) => set({ next: [...kept.next, a] })} />
             </Part>
             {solved.length > 0 && <Part title={s('What has been solved')}>
