@@ -138,7 +138,9 @@ describe('the rules', () => {
     expect(reviewOf(look({ round: round(many(2)), issues: [issue('S2')] }))).toEqual([])
     expect(reviewOf(look({ round: round(many(2)), issues: [issue('S3')] }))[0].done).toMatchObject({ what: 'assign' })
     expect(reviewOf(look({ round: round(many(3)), issues: [issue('S2')] }))[0].prints).toHaveLength(1)
-    expect(reviewOf(look({ round: round(many(2)), issues: [patchIssue(issue('S2'), { status: 'closed' }, 'x')] }))[0].size).toBe(2)
+    // Marked as done before this version came, it is asked again; after, it is seen as done, and only the rest is asked.
+    const shut = (at: string, n = 2) => reviewOf(look({ round: round(many(n)), issues: [patchIssue(issue('S2'), { status: 'closed' }, 'x', at)!] })).map((x) => [x.size, x.done?.what])
+    expect([shut('2026-12-02T12:00:00.000Z'), shut('2026-12-06T00:00:00.000Z'), shut('2026-12-06T00:00:00.000Z', 3)]).toEqual([[[2, undefined]], [[2, 'close']], [[1, undefined]]])
   })
   it('what could not be told goes last, and never looks like an empty list', () => {
     const items = [...many(2, 0, 'unknown', { old: true, why: 'not-run' }), ...many(1, 9, 'new', { rule: TYPE }), { ...item('', 'unknown', { rule: 'RULE_X', el: null, m: '', why: 'list-cut' }), count: { before: 0, after: 300 } }]
@@ -233,9 +235,21 @@ describe('the clashes', () => {
     expect(all.map((x) => x.propose)).toEqual(['assign', 'assign', 'accept'])
   })
   it('its issue was marked as done and the clash is there: it is asked, and it says who marked it', () => {
-    const r = run([clash(1), clash(2)]), made = newIssue({ title: 'x', projectId: 'p', assignee: 'Ana', clash: { cause: 'c', pairs: pairsOf(r, r.causes[0]).slice(0, 1), versions: { S: 'S3' } } as never }, 3, 'Marta'), shut = patchIssue(made!, { status: 'closed' }, 'Ana')
+    const r = run([clash(1), clash(2)]), made = newIssue({ title: 'x', projectId: 'p', assignee: 'Ana', clash: { cause: 'c', pairs: pairsOf(r, r.causes[0]).slice(0, 1), versions: { S: 'S3' } } as never }, 3, 'Marta'), shut = patchIssue(made!, { status: 'closed' }, 'Ana', '2026-12-02T10:00:00.000Z')
     const [x] = reviewOf(look({ clashes: r, issues: [shut] })); expect([x.size, x.shut]).toEqual([2, { guid: made!.guid, n: 3, by: 'Ana' }])
     expect(reviewOf(look({ clashes: r, issues: [] }))[0].shut).toBeUndefined()
+  })
+  it('marked as done after the file came: finishing something never leaves more to decide, and the next version asks again', () => {
+    const r = run([clash(1), clash(2)], [[0], [1]]), made = newIssue({ title: 'x', projectId: 'p', assignee: 'Ana', clash: { cause: 'c', pairs: pairsOf(r, r.causes[0]), versions: { S: 'S3' } } as never }, 3, 'Marta', '2026-12-04T00:00:00.000Z')!, shut = patchIssue(made, { status: 'closed' }, 'Ana', '2026-12-05T00:00:00.000Z')!
+    const of = (issues: Issue[], o: Partial<ReviewInput> = {}) => { const { items, checked, held } = lookOver(look({ clashes: r, issues, ...o })); return [items.map((x) => [x.id, x.done?.what, x.shut?.n]), checked.clashes.assigned, checked.clashes.told ?? 0, held.length] }
+    expect(of([made])).toEqual([[['cause:c0', 'assign', undefined], ['cause:c1', undefined, undefined]], 1, 0, 1])
+    expect(of([shut])).toEqual([[['cause:c0', 'close', undefined], ['cause:c1', undefined, undefined]], 0, 1, 0])
+    // Another file, and it is still there: it is asked, with who marked it.
+    const v4 = { ...dl('S', 4), at: '2026-12-06T00:00:00.000Z' }
+    expect(of([shut], { project: { ...P, deliveries: [...P.deliveries, v4] } as Project, delivery: v4, round: round([], { id: 'S4', fromId: 'S3' }) })[0]).toEqual([['cause:c0', undefined, 3], ['cause:c1', undefined, undefined]])
+    // The same with what is missing in the file.
+    const bad = { ...newIssue({ title: 'y', projectId: 'p', assignee: 'Ana' }, 4, 'Marta', '2026-12-04T00:00:00.000Z')!, origin: { deliveryId: 'S3', checkKey: 'k', rule: NAME, stream: 'S' }, elements: [{ g: 'g0', n: 'g0', c: 'IfcBeam' }] } as unknown as Issue, data = (l: Issue[]) => reviewOf(look({ round: round(many(1)), issues: l })).map((x) => [x.done?.what, x.done?.by])
+    expect([data([bad]), data([patchIssue(bad, { status: 'closed' }, 'Ana', '2026-12-05T00:00:00.000Z')!])]).toEqual([[['assign', 'Marta']], [['close', 'Ana']]])
   })
   it('one that is in an issue is not asked about', () => {
     const issue = newIssue({ title: 'x', projectId: 'p', clash: { cause: 'c', pairs: ['A|w1~S|b1'], versions: { A: 'A1', S: 'S2' } } }, 1, 'Ana', '2026-12-02T00:00:00.000Z')!

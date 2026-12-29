@@ -38,11 +38,11 @@ export default function End({ aside, label, tally, any, checked, gaps, w, search
   const { s } = useS(), { left: open, later, decided } = tally
   // Clashes nobody has looked for can bring more decisions: it is not said that it is over.
   const blind = gaps.some((g) => g.do === 'search')
-  const { problems: p, clashes: c } = checked, still = checked.still, /** Also what was put off in the review of another discipline. */ put = p.later + c.later
+  const { problems: p, clashes: c } = checked, still = checked.still, /** Also what was put off in the review of another discipline. */ put = p.later + c.later, told = (p.told ?? 0) + (c.told ?? 0)
   const title = open ? w.n('{{n}} decision is left/{{n}} decisions are left', open) : later ? w.n('Nothing left to decide now; {{n}} waits for later/Nothing left to decide now; {{n}} wait for later', later)
     : decided ? (blind ? w.t('What was checked is decided') : put ? w.t('There is nothing left to decide now') : w.t('Everything in {{label}} is decided', { label })) : checked.sure ? w.t('There is nothing to decide') : w.t('Nothing to decide in what was checked')
   const seen = [(p.now > (p.data ?? 0) || !p.data) && w.n('{{n}} problem/{{n}} problems', p.now - (p.data ?? 0)), !!p.data && w.n('{{n}} missing piece of information/{{n}} missing pieces of information', p.data), c.state !== 'not-searched' && !c.unseen && w.n('{{n}} clash/{{n}} clashes', c.now)].filter(Boolean).join(' · ')
-  const how = [p.accepted + c.accepted > 0 && w.n('{{n}} accepted/{{n}} accepted', p.accepted + c.accepted), put > 0 && w.n('{{n}} for later/{{n}} for later', put), p.assigned + c.assigned > 0 && w.n('{{n}} with somebody/{{n}} with somebody', p.assigned + c.assigned)].filter(Boolean).join(' · ')
+  const how = [p.accepted + c.accepted > 0 && w.n('{{n}} accepted/{{n}} accepted', p.accepted + c.accepted), put > 0 && w.n('{{n}} for later/{{n}} for later', put), p.assigned + c.assigned > 0 && w.n('{{n}} with somebody/{{n}} with somebody', p.assigned + c.assigned), told > 0 && w.n('{{n}} marked as done/{{n}} marked as done', told)].filter(Boolean).join(' · ')
   return (
     <div data-testid="review-end" className="max-w-[62ch]">
       <h2 tabIndex={-1} data-review-title className="text-[26px] sm:text-[32px] leading-[1.15] font-semibold tracking-[-0.02em] outline-none [text-wrap:balance]">{title}</h2>

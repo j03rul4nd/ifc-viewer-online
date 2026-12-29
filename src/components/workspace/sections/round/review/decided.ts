@@ -21,7 +21,7 @@ const signed = (by = ''): string => (/[\p{L}\p{N}]/u.test(by) ? by : '')
 const apart = (who: string): string => (/[\u0590-\u08ff]/.test(who) ? `\u2068${who}\u2069` : who)
 export const byText = (i: ReviewItem, input: ReviewInput): string => (i.done?.what === 'assign' && givenTo(i, input) ? '' : signed(i.done?.by))
 export const whatText = (what: ReviewItem['actions'][number], who: string, w: Words): string => ({ assign: who ? w.t('Assigned to {{who}}', { who: apart(who) }) : w.t('Assigned'), accept: w.t('Accepted'), later: w.t('Left for later'), close: w.t('Closed'), reopen: w.t('Opened again'), keep: w.t('Left as it was') })[what]
-export const doneText = (i: ReviewItem, input: ReviewInput, w: Words): string => (i.done ? whatText(i.done.what, givenTo(i, input), w) : '')
+export const doneText = (i: ReviewItem, input: ReviewInput, w: Words): string => (!i.done ? '' : i.done.what === 'close' && i.about !== 'issue' ? w.t('Marked as done: the next version confirms it') : whatText(i.done.what, givenTo(i, input), w))
 /** Until when it waits. '' of what is not for later. */
 export const untilText = (line: Pick<Decision, 'what' | 'day'> | undefined, w: Words): string => (line?.what !== 'later' ? '' : line.day ? w.t('until {{day}}', { day: dayText(line.day, w.lang) }) : w.t('until the next version'))
 /** The hour of what was decided today, and the day of the rest. */

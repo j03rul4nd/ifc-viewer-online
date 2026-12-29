@@ -212,7 +212,7 @@ export interface ReviewItem {
   gone?: number
   /** Of them, the ones that were there before this version and nobody has decided about. */
   old?: number
-  /** An issue about these same clashes was marked as done, and they are still there. */
+  /** An issue about these same clashes was marked as done before this version came, and they are still there. */
   shut?: { guid: string; n: number; by: string }
   /** Of the same cause and not in this list: somebody settled them. */
   settled?: number
