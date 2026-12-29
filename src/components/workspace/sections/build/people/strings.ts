@@ -14,6 +14,7 @@ const SHEET = `
 Issues|Incidencias|Incidències|Problèmes|Issues|Problemi|Ocorrências|課題|问题|ประเด็น
 Stages|Etapas|Etapes|Étapes|Etappen|Fasi|Etapas|段階|阶段|ช่วงงาน
 Photos of the ground|Fotos del terreno|Fotos del terreny|Photos du terrain|Fotos vom Gelände|Foto del terreno|Fotos do terreno|土地の写真|地面照片|ภาพถ่ายพื้นที่
+Maps with days|Mapas con fecha|Mapes amb data|Cartes datées|Karten mit Datum|Mappe con data|Mapas com data|日付のある地図|带日期的地图|แผนที่ที่มีวันที่
 Notes and tasks|Notas y tareas|Notes i tasques|Notes et tâches|Notizen und Aufgaben|Note e attività|Notas e tarefas|メモと作業|备注和任务|บันทึกและงาน
 Task|Tarea|Tasca|Tâche|Aufgabe|Attività|Tarefa|作業|任务|งาน
 A review|Revisión|Revisió|Relecture|Prüfung|Revisione|Revisão|レビュー|复核|การตรวจทาน

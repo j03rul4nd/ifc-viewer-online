@@ -20,6 +20,7 @@ import { allowStreets } from '../site/streets-ok'
 import { whichAt } from './which'
 import Door, { type Dropped } from './Door'
 import Kept from './Kept'
+import MapDay from './MapDay'
 import Put, { type Putting } from './Put'
 import { useO } from './strings'
 import type { Trial } from './trial'
@@ -49,7 +50,7 @@ export default function OwnPage({ project }: { project: Project }) {
   const [two, setTwo] = useState<Two | null>(null), facing = two && days.includes(two.a) && days.includes(two.b) && !trial ? two : null
   // Each side is the ground whole as it was that day, and not only what was flown on it.
   const split = useMemo(() => { if (!facing) return null; const on = o.drawings.filter((d) => d.on), side = (d: string): Sheet[] => asOf(on, d).flatMap((x) => o.sheets.find((s) => s.id === x.id) ?? []); return { left: side(facing.a), right: side(facing.b), at: facing.at } }, [facing, o.drawings, o.sheets])
-  useEffect(() => { if (o.ready && day && !days.includes(day)) setDay('') }, [o.ready, day, days]); useEffect(() => { asked.current++; setHere(null) }, [o.sheets])
+  useEffect(() => { if (o.ready && day && !days.includes(day) && !o.dated.length) setDay('') }, [o.ready, day, days, o.dated]); useEffect(() => { asked.current++; setHere(null) }, [o.sheets])
   const which = (p: { x: number; y: number }): void => { const n = ++asked.current; void whichAt(o.sheets, p).then((id) => { if (n === asked.current) setHere({ ...p, id }) }) }
   const keep = (x: Trial, name: string, rest: boolean): Promise<boolean> => {
     const text = t('{{name}} is on the map', { name })
@@ -75,9 +76,10 @@ export default function OwnPage({ project }: { project: Project }) {
           <div className="min-w-0 grid gap-7"><Door at={o.heart} epsg={o.epsg} trial={trial} dropped={dropped} onTaken={() => setDropped(null)} onTrial={setTrial} onKeep={keep} onLoose={(l) => setPut({ id: null, proof: '', page: 1, pins: [], ...l })} onPress={() => { if (trial?.as === 'drawing') setPut({ id: null, name: trial.name, file: trial.file, proof: '', page: 1, look: trial.look, lost: false, pins: [] }) }} />
             <div className="max-lg:hidden"><Kept o={o} onAgain={(d) => void again(d)} onSee={(d) => { const s = o.sheets.find((x) => x.id === d.id); if (s) setGo(aim(s)) }} /></div></div>
           <section aria-label={t('The map')} className="min-w-0 lg:sticky lg:top-4">
-            <PlanView plan={plan} frame={frame} base={o.base} onBase={(b) => void o.setBase(b)} own={o.own} sheets={split ? NO_SHEETS : sheets} split={split} lands={lands} maps={maps} roam={3000} pin={here ?? (o.spoken ? HERE : null)} onPress={photos && !split ? which : undefined} go={go} marks={[]} chosen={null} wall={null} lit={NOBODY} onPhoto={nothing} onSpot={nothing} onWall={nothing} placing={false} onPlace={nothing} className="h-[46dvh] lg:h-[calc(100dvh-232px)] lg:min-h-[420px]" />
+            <PlanView plan={plan} frame={frame} base={o.base} onBase={(b) => void o.setBase(b)} own={o.then} sheets={split ? NO_SHEETS : sheets} split={split} lands={lands} maps={maps} roam={3000} pin={here ?? (o.spoken ? HERE : null)} onPress={photos && !split ? which : undefined} go={go} marks={[]} chosen={null} wall={null} lit={NOBODY} onPhoto={nothing} onSpot={nothing} onWall={nothing} placing={false} onPlace={nothing} className="h-[46dvh] lg:h-[calc(100dvh-232px)] lg:min-h-[420px]" />
+            {o.dated.length > 0 && !split && <MapDay dated={o.dated} day={day} onDay={setDay} />}
             {(days.length > 0 || photos) && <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
-              {facing ? <TwoDays days={days} two={facing} lang={lang} onChange={setTwo} /> : <>{days.length > 0 && <label className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">{t('Day of the ground')}<select data-testid="own-day" value={day} onChange={(e) => setDay(e.target.value)} className={`${inputClass} !w-auto max-w-full`}><option value="">{t('All of them, as in the list')}</option>{days.map((d) => <option key={d} value={d}>{shortText(d, lang)}</option>)}</select></label>}
+              {facing ? <TwoDays days={days} two={facing} lang={lang} onChange={setTwo} /> : <>{days.length > 0 && !o.dated.length && <label className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">{t('Day of the ground')}<select data-testid="own-day" value={day} onChange={(e) => setDay(e.target.value)} className={`${inputClass} !w-auto max-w-full`}><option value="">{t('All of them, as in the list')}</option>{days.map((d) => <option key={d} value={d}>{shortText(d, lang)}</option>)}</select></label>}
               {days.length > 0 && !trial && <Quiet onClick={() => { setDay(''); setHere(null); setTwo({ a: days[0], b: days[days.length - 1], at: 0.5 }) }}>{t('Compare two days')}</Quiet>}
               {photos && <p role="status" data-testid="own-here" className="min-w-0 text-[var(--text-dim)] [overflow-wrap:anywhere]">{!here ? t('Press the map to know which photo is seen there.') : !under ? t('None of the photos has anything here.') : under.day ? t('Here it is {{name}}, of {{day}}.', { name: under.name, day: shortText(under.day, lang) }) : t('Here it is {{name}}. Nobody has said its day.', { name: under.name })}</p>}</>}
             </div>}

@@ -21,7 +21,11 @@ import { NOTHING, type Here, type Pin, type Theirs, type UseTheirs } from '../la
 import { isSiteOn } from '../../../../../lib/evidence/flag'
 import { openWorkspace } from '../../MyChecklist'
 import { ownPath } from '../../site/path'
-import { groundLane } from './ground'
+import { besideOf } from '../../../../../lib/evidence/own/said'
+import { datedOf } from '../../../../../lib/evidence/own/then'
+import { allGrounds } from '../../../../../lib/evidence/own-ground'
+import { useMap } from '../../../../../lib/evidence/store'
+import { groundLane, mapsLane } from './ground'
 import { issueLane, notesLane, openIn, pinsOf, stagesLane, type Drawing } from './lines'
 import Rest, { openText, piecesText } from './Rest'
 import { Rows } from './Rows'
@@ -59,7 +63,8 @@ const usePeopleOn: UseTheirs = (here: Here): Theirs => {
   const week = useCallback((monday: string): void => setOpen({ k: 'list', title: t('Open that week'), keys: openIn(issues, monday, all.today) }), [setOpen, issues, all.today, t])
   const shift = useCallback((e: Entry, from: string, to: string): void => { void act([[e, { start: from, due: to }]]) }, [act])
   const ground = useMemo(() => (first && isSiteOn() && places !== 'loading' ? groundLane(p, places.rows, first, last, (x) => openWorkspace(ownPath(projectId, x))) : null), [p, places, first, last, projectId])
-  const lanes = useMemo(() => (first ? [issueLane(draw, issues, first, last, week), stagesLane(draw, stages, mine, looks ? undefined : shift), notesLane(draw, work, first, last), ground].flatMap((l) => l ?? []) : []), [draw, issues, stages, mine, work, first, last, week, shift, looks, ground])
+  const map = useMap(projectId), maps = useMemo(() => (first && isSiteOn() && places !== 'loading' && map && map !== 'loading' ? mapsLane(p, datedOf(allGrounds(map.own), besideOf(places.rows), map.base?.id ?? null), first, last, (x) => openWorkspace(ownPath(projectId, x))) : null), [p, places, map, first, last, projectId])
+  const lanes = useMemo(() => (first ? [issueLane(draw, issues, first, last, week), stagesLane(draw, stages, mine, looks ? undefined : shift), notesLane(draw, work, first, last), ground, maps].flatMap((l) => l ?? []) : []), [draw, issues, stages, mine, work, first, last, week, shift, looks, ground, maps])
   const pins = useMemo((): Pin[] => (day ? pinsOf(draw, issues, work, day, has) : []), [draw, issues, work, day, has])
   const faces = useFaces(here)
 

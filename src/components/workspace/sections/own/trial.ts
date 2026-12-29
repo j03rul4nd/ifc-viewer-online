@@ -2,6 +2,7 @@
 
 import { bringThings, type NotBrought } from '../../../../lib/evidence/own/bring'
 import { kindOf, lookAt, seatFrom, type Look, type NoLook, type Seat } from '../../../../lib/evidence/own/drawing'
+import { shortTimes } from '../../../../lib/evidence/own/times'
 import type { Item, What } from '../../../../lib/evidence/own/what'
 import { hideKeys, tryGround, type NoGround, type OwnGround } from '../../../../lib/evidence/own-ground'
 import { readLand, type NoLand } from '../../../../lib/evidence/land'
@@ -26,7 +27,7 @@ export const sourceOf = (w: What): Source => ({ source: [w.credit, w.host].filte
 export async function tryMap(w: What, item: Item, at: World): Promise<Trial | NoGround> {
   const template = item.template!, r = await tryGround({ template, levels: item.levels }, at); if (typeof r === 'string') return r
   const name = (item.title || w.title || w.host).slice(0, 80)
-  return { as: 'map', name, item, clear: /transparent=true/i.test(template) && await lets(r.picture), keyed: hideKeys(template).keys.length > 0, s: sourceOf(w), ground: { name, url: template, attribution: (w.credit || w.host).slice(0, 200), maxZoom: r.maxZoom, side: r.side, ...(item.levels ? { levels: item.levels } : {}) } }
+  return { as: 'map', name, item, clear: /transparent=true/i.test(template) && await lets(r.picture), keyed: hideKeys(template).keys.length > 0, s: sourceOf(w), ground: { name, url: template, attribution: (w.credit || w.host).slice(0, 200), maxZoom: r.maxZoom, side: r.side, ...(item.levels ? { levels: item.levels } : {}), ...(item.timed && item.said ? { times: shortTimes(item.said) } : {}) } }
 }
 export async function tryThings(w: What, item: Item, at: World, radius: number): Promise<Trial | NotBrought> {
   const r = await bringThings(w, item, at, radius); if (typeof r === 'string') return r

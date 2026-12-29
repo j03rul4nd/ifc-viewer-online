@@ -17,7 +17,7 @@ export type ServiceKind = 'wms' | 'wmts' | 'tiles' | 'arcgis' | 'wfs' | 'ogcapi'
 export interface Item {
   id: string; title: string; reach: Reach
   /** Of a picture: its address by tiles. With `{time}` in `timed` where a moment goes. */
-  template?: string; levels?: string[]; timed?: string; times?: Times
+  template?: string; levels?: string[]; timed?: string; times?: Times; /** As the server wrote them. */ said?: string
   /** Of data: where its things are asked for. */
   href?: string
 }
@@ -77,7 +77,7 @@ export function readWms(xml: string, from: string, at: World): What | null {
     if (name) {
       if (![...own].some((c) => SQUARES.test(c))) { others++; own.forEach((c) => systems.add(c)) } else {
         const template = `${base(from)}SERVICE=WMS&VERSION=${old ? '1.1.1' : '1.3.0'}&REQUEST=GetMap&LAYERS=${encodeURIComponent(name)}&STYLES=&${old ? 'SRS' : 'CRS'}=${crs(own)}&BBOX=${BBOX_TOKEN}&WIDTH=512&HEIGHT=512&FORMAT=${encodeURIComponent(format)}&TRANSPARENT=TRUE`, times = time ? readTimes(time) : null
-        items.push({ id: name, title: short(one(e, 'Title') || name), reach: reachOf(box, at), template, ...(times ? { times, timed: `${template}&TIME={time}` } : {}) })
+        items.push({ id: name, title: short(one(e, 'Title') || name), reach: reachOf(box, at), template, ...(times ? { times, said: time, timed: `${template}&TIME={time}` } : {}) })
       }
     }
     for (const c of kids(e, 'Layer')) walk(c, { box, crs: own, time })

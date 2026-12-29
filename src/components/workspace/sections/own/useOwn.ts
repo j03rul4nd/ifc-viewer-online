@@ -7,7 +7,8 @@ import { buildingOf, type Plan } from '../../../../lib/evidence/plan'
 import { frameAt, type Frame } from '../../../../lib/evidence/frame'
 import { usedTexts } from '../../../../lib/evidence/level-refs'
 import { allGrounds, hideKeys, keepKeys, shareGround, sharedGrounds, type OwnGround } from '../../../../lib/evidence/own-ground'
-import { broughtId, placeSaid, PLACE_ID, type BroughtSaid, type Drawing } from '../../../../lib/evidence/own/said'
+import { besideOf, broughtId, placeSaid, PLACE_ID, type BroughtSaid, type Drawing } from '../../../../lib/evidence/own/said'
+import { asThen, datedOf } from '../../../../lib/evidence/own/then'
 import { keepDocument } from '../../../../lib/evidence/paper'
 import { tellRows, untellRows, usePlaces } from '../../../../lib/evidence/rows'
 import { dayIn } from '../../../../lib/evidence/revisions'
@@ -35,7 +36,7 @@ export function useOwn(project: Project, day = '') {
   const frame: Frame | null = useMemo(() => known ?? (spoken && frameAt(spoken.lat, spoken.lon, 0, { x: 0, y: 0 }, null)), [known, spoken])
   const plan = useMemo((): Plan => { if (!known) return blank(NEAR); const l = site.floors.map((f) => site.planOf(f)).filter((p) => p.lines.length); return l.length ? l.reduce((a, b) => (b.of.length > a.of.length ? b : a)) : blank(NEAR) }, [known, site])
   const box = useMemo(() => buildingOf(plan), [plan]), heart: World | null = useMemo(() => (frame && box ? frame.toWorld({ x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2 }) : null), [frame, box])
-  const own = useMemo(() => allGrounds(map === 'loading' ? [] : map?.own), [map]), land = useMemo(() => (map === 'loading' ? [] : map?.land ?? []), [map]), brought = useBrought(rows ?? undefined, own, frame, day), lands = useLands(land, frame, plan.origin, box)
+  const own = useMemo(() => allGrounds(map === 'loading' ? [] : map?.own), [map]), land = useMemo(() => (map === 'loading' ? [] : map?.land ?? []), [map]), beside = useMemo(() => besideOf(rows ?? []), [rows]), dated = useMemo(() => datedOf(own, beside, map === 'loading' ? null : map?.base?.id ?? null), [own, beside, map]), then = useMemo(() => asThen(own, dated, day), [own, dated, day]), brought = useBrought(rows ?? undefined, then, frame, day), lands = useLands(land, frame, plan.origin, box)
   const [last, setLast] = useState<{ text: string; undo: Undo | null } | null>(null), [failed, setFailed] = useState(false)
   const done = useCallback((ok: boolean, text: string, undo: Undo | null): boolean => { setFailed(!ok); if (ok && text) setLast({ text, undo }); return ok }, [])
   const remap = (what: (m: SiteMap) => Partial<SiteMap>): Promise<boolean> => setMap(project.id, what), by = loadPerson(), next = Date.now()
@@ -44,7 +45,7 @@ export function useOwn(project: Project, day = '') {
 
   return {
     ready: rows !== null && map !== 'loading' && (site.whole || !!frame), reading: site.reading, frame, /** Its place is only what somebody wrote. */ spoken: known ? null : spoken, /** Its model is not on the map, and there is one. */ adrift: !known && site.versions.length > 0, plan, box, heart, epsg: useMemo(() => { for (const m of site.models.raw.values()) if (typeof m === 'object' && m.geo?.epsgCode) return m.geo.epsgCode; return null }, [site.models]),
-    base: map === 'loading' ? null : map?.base ?? null, own, land, lands: lands.lands, badLands: lands.bad, ...brought, last, setLast, failed, setFailed, tell,
+    base: map === 'loading' ? null : map?.base ?? null, own, /** Only to be drawn: with the day that is looked at. */ then, dated, land, lands: lands.lands, badLands: lands.bad, ...brought, last, setLast, failed, setFailed, tell,
     setBase: (base: SiteMap['base']) => remap((m) => { const g = own.find((x) => x.id === base?.id); return { base, ...(g && !m.own?.some((x) => x.id === g.id) ? { own: [...(m.own ?? []), g] } : {}) } }).then((ok) => done(ok, '', null)),
     sayPlace: (at: World, text: string) => tell(PLACE_ID, { of: 'place', at, gone: false }, text),
 

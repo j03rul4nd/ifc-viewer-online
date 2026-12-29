@@ -8,6 +8,7 @@
 
 import { fetchTimeout } from './own-net'
 import { levelled } from './ground'
+import { asTime } from './own/times'
 import { groundSource, type GroundSource } from './ground-paint'
 import { resolveProvider } from '../geo/providers'
 import { expandTileTemplate } from '../geo/tile-template'
@@ -25,6 +26,10 @@ export interface OwnGround {
   levels?: string[]
   /** Pixels of the side of a tile. */
   side: number
+  /** The days it has, as its server wrote them when it was brought (./own/times). */
+  times?: string
+  /** Never kept: the moment that is looked at, in ms. */
+  then?: number
   at: string
   by: string
 }
@@ -72,8 +77,8 @@ export function withKeys(url: string, keys: readonly string[] | undefined = all(
 }
 /** As the rest of the app asks for a source. Null: its keys are not here. */
 export function ownProvider(g: OwnGround): (MapProvider & { levels?: string[] }) | null {
-  const url = withKeys(g.url)
-  return url && /^https:\/\//i.test(url) ? { id: g.id, kind: 'custom', urlTemplate: url, attribution: g.attribution || g.name, maxZoom: g.maxZoom, tileDimension: g.side, ...(g.levels ? { levels: g.levels } : {}), requiresTermsNotice: false, homepage: '', lastReviewed: '' } : null
+  const plain = withKeys(g.url), url = plain && g.then !== undefined ? `${plain}&TIME=${asTime(g.then)}` : plain
+  return url && /^https:\/\//i.test(url) ? { id: g.then === undefined ? g.id : `${g.id}@${g.then}`, kind: 'custom', urlTemplate: url, attribution: g.attribution || g.name, maxZoom: g.maxZoom, tileDimension: g.side, ...(g.levels ? { levels: g.levels } : {}), requiresTermsNotice: false, homepage: '', lastReviewed: '' } : null
 }
 
 const SHARED = 'ifc-ws-own-grounds'
