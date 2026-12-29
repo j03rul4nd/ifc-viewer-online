@@ -283,9 +283,13 @@ export interface ReportStrings {
   namingPass: string
   namingFail: string
   failingSpecs: string
+  /** How many of them do not meet it, out of how many it is about. */
+  failsOf: string
   /** A required spec that applies to nothing in the model. */
   noneFound: string
   fixHeading: string
+  /** The same list when it passes: nothing there stops the delivery. */
+  improveHeading: string
   noFixes: string
   elements: string
   file: string
@@ -328,9 +332,9 @@ export function buildReportHtml(r: SubmissionReport, s: ReportStrings, lang = 'e
     rows.push(`<tr class="${r.score.state}"><td>${stateMark(r.score.state)}</td><td>${escapeHtml(fill(s.scoreLine, { value: r.score.value ?? '—', min: r.score.min }))}</td></tr>`)
   }
   if (r.ids) {
-    const txt = r.ids.error ? s.idsError : fill(s.idsLine, { name: r.ids.name ?? 'IDS', passed: r.ids.passed, total: r.ids.total })
+    const txt = r.ids.error ? s.idsError : fill(s.idsLine, { name: (r.ids.name ?? 'IDS').replace(/\.(ids|xml)$/i, ''), passed: r.ids.passed, total: r.ids.total })
     const failing = r.ids.failing.length
-      ? `<div class="sub">${escapeHtml(s.failingSpecs)}<ul>${r.ids.failing.slice(0, 20).map((f) => `<li>${escapeHtml(f.name)} — ${f.applicable === 0 ? escapeHtml(s.noneFound) : `${f.failed}/${f.applicable}`}</li>`).join('')}</ul></div>`
+      ? `<div class="sub">${escapeHtml(s.failingSpecs)}<ul>${r.ids.failing.slice(0, 20).map((f) => `<li>${escapeHtml(f.name)} — ${f.applicable === 0 ? escapeHtml(s.noneFound) : escapeHtml(fill(s.failsOf, { failed: f.failed, total: f.applicable }))}</li>`).join('')}</ul></div>`
       : ''
     rows.push(`<tr class="${r.ids.state}"><td>${stateMark(r.ids.state)}</td><td>${escapeHtml(txt)}${failing}</td></tr>`)
   }
@@ -362,7 +366,7 @@ footer{margin-top:20px;font-size:11.5px;color:${P.faint};border-top:1px solid ${
 <div class="muted">${escapeHtml(s.docTitle)}${r.package.issuer ? ` · ${escapeHtml(fill(s.from, { issuer: r.package.issuer }))}` : ''}</div>
 <div class="verdict ${r.verdict}">${escapeHtml(r.verdict === 'pass' ? s.verdictPass : s.verdictFail)}</div>
 <table><tbody>${rows.join('')}</tbody></table>
-<h2>${escapeHtml(s.fixHeading)}</h2>${fixes}
+<h2>${escapeHtml(r.verdict === 'pass' && r.fixes.length ? s.improveHeading : s.fixHeading)}</h2>${fixes}
 <dl><dt>${escapeHtml(s.file)}</dt><dd>${escapeHtml(r.file.name)}</dd><dt>${escapeHtml(s.fileHash)}</dt><dd>${r.file.sha256}</dd>
 <dt>${escapeHtml(s.checked)}</dt><dd>${escapeHtml(r.checkedAt)} · ${escapeHtml(r.app)}</dd><dt>${escapeHtml(s.fingerprint)}</dt><dd>${r.fingerprint}</dd></dl>
 <footer><p>${escapeHtml(s.verifyNote)}</p><p>${escapeHtml(s.disclaimer)}</p></footer>

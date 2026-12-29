@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
   buildDeliveryUrl, packageFileName, packageFromHash, packageId, packageToJson, parsePackageText,
@@ -148,8 +149,8 @@ describe('submission check results', () => {
     const strings: ReportStrings = {
       docTitle: 'Delivery check', from: 'Requested by {issuer}', verdictPass: 'Meets', verdictFail: 'Does not meet',
       requirement: 'R', result: 'Res', scoreLine: 'Health Score {value} (min {min})', idsLine: '{name}: {passed}/{total}',
-      idsError: 'IDS could not run', namingLine: 'Name {name}', namingPass: 'ok', namingFail: 'ko', failingSpecs: 'Failing', noneFound: 'none found',
-      fixHeading: 'Fix', noFixes: 'None', elements: '{count} elements', file: 'File', fileHash: 'SHA-256', checked: 'Checked',
+      idsError: 'IDS could not run', namingLine: 'Name {name}', namingPass: 'ok', namingFail: 'ko', failingSpecs: 'Failing', failsOf: 'not met: {failed} of {total}', noneFound: 'none found',
+      fixHeading: 'Fix', improveHeading: 'Could be better', noFixes: 'None', elements: '{count} elements', file: 'File', fileHash: 'SHA-256', checked: 'Checked',
       fingerprint: 'Fingerprint', verifyNote: 'v', disclaimer: 'd', namingIssues: [], fixText: {},
     }
     const html = buildReportHtml(r, strings)
@@ -159,6 +160,17 @@ describe('submission check results', () => {
     expect(parseReportText(JSON.stringify(r))).toEqual(r)
     expect(parseReportText('{"kind":"other"}')).toBeNull()
     expect(parseReportText('<html></html>')).toBeNull()
+  })
+
+  it('says how many do not meet it in words, and does not tell to correct what passes', async () => {
+    const said = (l: string): ReportStrings => { const d = JSON.parse(readFileSync(`src/locales/${l}/delivery.json`, 'utf8')).report; return { ...d, namingIssues: [], fixText: {} } }
+    const fixes = [{ ruleId: 'RULE_MISSING_MATERIAL', severity: 'warning' as const, count: 2 }]
+    const ids = { state: 'fail' as const, name: 'puertas.ids', passed: 0, failed: 1, na: 0, total: 1, failing: [{ name: 'La puerta dice cuánto aguanta al fuego', failed: 3, applicable: 14 }] }
+    const r = await buildSubmissionReport(input())
+    const bad = buildReportHtml({ ...r, verdict: 'fail', ids, fixes }, said('es'), 'es'), good = buildReportHtml({ ...r, verdict: 'pass', ids: null, fixes }, said('es'), 'es')
+    expect(bad).toContain('puertas: requisitos cumplidos, 0 de 1'); expect(bad).toContain('La puerta dice cuánto aguanta al fuego — sin cumplir: 3 de 14'); expect(bad).not.toContain('3/14'); expect(bad).toContain('Qué corregir')
+    expect(good).toContain('Lo que aún se puede mejorar'); expect(good).not.toContain('Qué corregir')
+    for (const l of ['en', 'es', 'ca', 'fr', 'de', 'it', 'pt', 'ja', 'zh', 'th']) { const t = buildReportHtml({ ...r, verdict: 'fail', ids, fixes }, said(l), l); expect(t.split('<script')[0]).not.toMatch(/undefined|\{(failed|total|passed|name)\}/); expect(said(l).improveHeading).toBeTruthy() }
   })
 
   it('writes a spreadsheet-safe summary CSV', async () => {
