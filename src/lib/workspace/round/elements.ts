@@ -20,7 +20,8 @@ const FEW_IDS = 0.5
 const FRAME = /^IFC(PROJECT|SITE|BUILDING|BUILDINGSTOREY|SPACE|FACILITY|FACILITYPART|BRIDGE|ROAD|RAILWAY|MARINEFACILITY|ZONE|OPENINGELEMENT|OPENINGSTANDARDCASE)$/i
 const OPENING = /^IFCOPENING(ELEMENT|STANDARDCASE)$/i
 /** Without a shape of their own: the storey is a frame, and an opening is measured in the wall it cuts. */
-const SHAPELESS = /^IFC(PROJECT|SITE|BUILDING|BUILDINGSTOREY|FACILITY|FACILITYPART|BRIDGE|ROAD|RAILWAY|MARINEFACILITY|ZONE|OPENINGELEMENT|OPENINGSTANDARDCASE)$/i
+// A port is where two pipes meet and not a thing: with them, no model of services was ever compared whole.
+const SHAPELESS = /^IFC(PROJECT|SITE|BUILDING|BUILDINGSTOREY|(FACILITY|BRIDGE|ROAD|RAILWAY|MARINE)(PART)?|MARINEFACILITY|ZONE|EXTERNALSPATIAL\w*|OPENINGELEMENT|OPENINGSTANDARDCASE|VIRTUALELEMENT|PORT|DISTRIBUTIONPORT)$/i
 
 interface Index { by: Map<string, SnapElement>; times: Map<string, number>; byStep: Map<number, SnapElement>; noId: number; repeated: number }
 function indexOf(s: ModelSnapshot): Index {

@@ -187,6 +187,9 @@ describe('what cannot be known is said', () => {
     const odd = { ...b, elements: b.elements.map((e, i) => (e.globalId === WALL ? { ...e, geo: undefined } : e.name === 'Tunnel Floor' ? { ...e, geo: { ...e.geo!, h: 'other' } } : i === b.elements.length - 1 ? { ...e, globalId: null } : e)) as ModelSnapshot['elements'] }
     expect(round(side([], a), side([], odd)).model.notCompared).toMatchObject({ noGeometry: 1, meshOnly: 1, noIdentity: 1 })
     expect(round(side([], a), side([], b)).model.notCompared).toEqual({ noIdentity: 0, unreadable: 0, noGeometry: 0, meshOnly: 0 })
+    // Where two pipes meet is not a thing: it never has a shape, and nothing is missing.
+    const port = (s: ModelSnapshot): ModelSnapshot => ({ ...s, elements: [...s.elements, { ...s.elements.find((e) => e.globalId === WALL)!, globalId: '1PortBetweenTwoPipes00', expressId: 99_999, ifcClass: 'IFCDISTRIBUTIONPORT', geo: undefined }] })
+    expect(round(side([], port(a)), side([], port(b))).model.notCompared.noGeometry).toBe(0)
   })
 })
 
