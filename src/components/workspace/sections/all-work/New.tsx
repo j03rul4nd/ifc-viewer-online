@@ -5,6 +5,7 @@ import { everyText } from './Every'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CalendarDays, ChevronRight, FolderClosed, Paperclip, UserPlus, UserRound, X } from 'lucide-react'
 import AboutOf from '../issues/AboutOf'
+import { AskName, Lacks } from '../issues/shared'
 import { usePaidLive } from '../../../../hooks/usePaidQuery'
 import { dayUsually, notExample, onlyProject, projectUsually, whoUsually } from '../../../../lib/workspace/suggest/history'
 import { counted } from '../../../../lib/workspace/suggest/memory'
@@ -59,9 +60,12 @@ export default function New({ all, project, kind: first = 'task', onClose, onMad
   const given = new Set<Part['kind']>([...(set.who ? ['who' as const] : []), ...(set.due ? ['day' as const] : []), ...(set.project ? ['project' as const] : [])]), over = (k: Part['kind']): boolean => !given.has(k) && u.wrote.has(k), example = !!all.projects.find((p) => p.id === at)?.example
   const list = useMemo(() => counted(notExample(all.entries, all.projects, example ? at : '')), [all.entries, all.projects, example, at]), like = { projectId: at, kind, title, labels: said.labels }, key = [at, kind, title, said.labels.join()].join('|')
   const usual = useMemo(() => ({ who: whoUsually(list, like, all.today), day: dayUsually(list, like, all.today), project: projectUsually(list, title, all.today) }), [list, key, all.today]) // eslint-disable-line react-hooks/exhaustive-deps
+  // A problem keeps a name that others read: given to me with no name, it would be of nobody.
+  const [tried, setTried] = useState(false), nameless = kind === 'problem' && whose.includes(ME) && !all.me
   const make = async (): Promise<void> => {
     if (!title || busy) return
     if (files.length && !at) { setHomeless(true); return }
+    if (nameless) { setTried(true); return }
     setBusy(true); setBad(false)
     const done = await write(all, { kind, title, text, who: whose, due: day, projectId: at, labels: said.labels, high: said.high, hours: said.hours, start, every: said.every?.every, more: kind === 'task' && job ? job : {}, ...(kind === 'problem' && its.at === at && its.models.length ? { about: { models: its.models } } : {}) }).catch(() => null)
     setBusy(false)
@@ -82,6 +86,7 @@ export default function New({ all, project, kind: first = 'task', onClose, onMad
         {(said.labels.length > 0 || said.high || said.hours || said.every || start || (!set.due && part?.made)) && title && <p aria-live="polite" className="!mt-1.5 text-[12px] text-[var(--text-dim)]">{[`“${title}”`, said.labels.map((l) => `#${l}`).join(' '), said.high && a('Urgent'), (start || (!set.due && part?.made)) && partDays({ day, start, made: set.due ? undefined : part?.made }), said.hours && a('It takes {{n}}', { n: hoursText(ht, said.hours) }), said.every && everyText(a, said.every.every)].filter(Boolean).join(' · ')}</p>}
         <div className="grid sm:grid-cols-2 gap-x-3 gap-y-4">
           <div><p className="mb-1 text-[12px] text-[var(--text-dim)]">{a('Who')}</p><WhoPick wide value={whose} onChange={(v) => { setWho(v); setSet({ ...set, who: true }) }} all={all} single={kind === 'problem'} hand label={a('Who')} about={like} />
+            {kind === 'problem' && whose.includes(ME) && <AskName me={all.me} setMe={all.setMe} className="mt-2">{tried && nameless && <p className="mt-1 text-[12px]"><Lacks>{a('Write your name here: it says who wrote this.')}</Lacks></p>}</AskName>}
             {!whose.length && !over('who') && usual.who.length > 0 && <p className="mt-2 flex flex-wrap items-center gap-1.5"><Usually />{usual.who.map((h) => <Hint key={h.value} icon={UserRound} text={all.name(h.value)} n={h.n} of={h.of} onClick={() => { setWho([h.value]); setSet({ ...set, who: true }) }} />)}</p>}</div>
           <div><p className="mb-1 text-[12px] text-[var(--text-dim)]">{a('Day')}</p><DayPick wide value={day} onChange={(v) => { setDue(v); setFrom(undefined); setSet({ ...set, due: true }) }} all={all} label={a('Day')} />
             {!day && !over('day') && usual.day && <p className="mt-2 flex flex-wrap items-center gap-1.5"><Usually /><Hint icon={CalendarDays} text={dayText(usual.day.value)} n={usual.day.n} of={usual.day.of} days={usual.day.days} onClick={() => { setDue(usual.day!.value); setSet({ ...set, due: true }) }} /></p>}</div>

@@ -175,6 +175,8 @@ What is wrong|Qué falla|Què falla|Ce qui ne va pas|Was nicht stimmt|Che cosa n
 What you want to know|Qué quieres saber|Què vols saber|Ce que vous voulez savoir|Was Sie wissen möchten|Che cosa vuoi sapere|O que quer saber|知りたいこと|你想知道什么|สิ่งที่อยากรู้
 What has to be done|Qué hay que hacer|Què cal fer|Ce qu’il faut faire|Was zu tun ist|Che cosa c’è da fare|O que é preciso fazer|やること|要做什么|สิ่งที่ต้องทำ
 Cancel|Cancelar|Cancel·la|Annuler|Abbrechen|Annulla|Cancelar|やめる|取消|ยกเลิก
+Your name|Tu nombre|El teu nom|Votre nom|Ihr Name|Il tuo nome|Seu nome|お名前|您的姓名|ชื่อของคุณ
+Write your name here: it says who wrote this.|Escribe aquí tu nombre: así queda quién lo ha escrito.|Escriu aquí el teu nom: així queda qui ho ha escrit.|Écrivez votre nom ici : on saura qui l’a écrit.|Schreiben Sie hier Ihren Namen: So ist klar, wer es geschrieben hat.|Scrivi qui il tuo nome: così resta chi l’ha scritto.|Escreva aqui o seu nome: assim fica quem o escreveu.|ここに名前を入力してください。だれが書いたかが残ります。|请在这里填写您的名字：这样能看出是谁写的。|เขียนชื่อของคุณที่นี่ เพื่อให้รู้ว่าใครเป็นคนเขียน
 Save|Guardar|Desa|Enregistrer|Speichern|Salva|Guardar|保存|保存|บันทึก
 Urgent|Urgente|Urgent|Urgent|Dringend|Urgente|Urgente|急ぎ|紧急|ด่วน
 Who|Quién|Qui|Qui|Wer|Chi|Quem|担当|谁|ใคร

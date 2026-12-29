@@ -29,7 +29,7 @@ import { shortDay } from '../dates'
 import { Skeleton } from '../ui'
 import { useRoundOn } from './round/on'
 import { roundFromPath } from './round/view'
-import { isDaysView, isDoneView, isSitePath } from './site/path'
+import { isDaysView, isDoneView, isOwnView, isSitePath } from './site/path'
 import { isPhotoMapPath } from './site/photo-map/path'
 import { isDayPath } from './day/path'
 import { optionsFromPath } from './round/options/path'
@@ -37,7 +37,7 @@ import { compareFromPath } from './round/history/place'
 import { useExampleRun } from './round/example-run'
 
 const RoundPage = page(() => import('./round/RoundPage'))
-const SitePage = page(() => import('./site/SitePage')), DonePage = page(() => import('./site/DonePage')), BuildPage = page(() => import('./build/BuildPage'), true)
+const SitePage = page(() => import('./site/SitePage')), DonePage = page(() => import('./site/DonePage')), BuildPage = page(() => import('./build/BuildPage'), true), OwnPage = page(() => import('./own/OwnPage'), true)
 const PhotoMapPage = page(() => import('./site/photo-map/PhotoMapPage'))
 const DayPage = page(() => import('./day/DayPage'))
 const OptionsPage = page(() => import('./round/options/OptionsPage'))
@@ -53,7 +53,7 @@ const PROFILES = ['Health Score only', 'ISO 19650 basics', 'IDS CatSalut', 'EIR 
 const BASE = `${import.meta.env.BASE_URL ?? '/'}workspace/projects`
 
 /** What decides which page is drawn: photos and what is built share the address, and only its end tells them apart. */
-export const pageAsked = (): string => `${location.pathname}${isDoneView() ? '|built' : isDaysView() ? '|days' : ''}`
+export const pageAsked = (): string => `${location.pathname}${isDoneView() ? '|built' : isDaysView() ? '|days' : isOwnView() ? '|own' : ''}`
 function projectFromPath(): string | null {
   if (typeof location === 'undefined') return null
   return location.pathname.split('/workspace/projects/')[1]?.split('/')[0] || ((roundFromPath(location.pathname) ?? compareFromPath(location.pathname))?.projectId ?? null)
@@ -274,7 +274,7 @@ export default function Projects(props: SectionProps) {
   )
   if (rounds && mine && optionsFromPath(location.pathname)) return <>{back}<Suspense fallback={<Skeleton rows={5} />}><OptionsPage key={`${mine.id}|options`} project={mine} /></Suspense></>
   if (rounds && mine && isDayPath(location.pathname)) return <Suspense fallback={<Skeleton rows={5} />}><DayPage key={`${mine.id}|day`} project={mine} /></Suspense>
-  if (mine && isSitePath(location.pathname)) return <Suspense fallback={<Skeleton rows={5} />}>{isDaysView() ? <BuildPage key={`${mine.id}|days`} project={mine} /> : isDoneView() ? <DonePage key={`${mine.id}|built`} project={mine} /> : <SitePage key={mine.id} project={mine} />}</Suspense>
+  if (mine && isSitePath(location.pathname)) return <Suspense fallback={<Skeleton rows={5} />}>{isDaysView() ? <BuildPage key={`${mine.id}|days`} project={mine} /> : isOwnView() ? <OwnPage key={`${mine.id}|own`} project={mine} /> : isDoneView() ? <DonePage key={`${mine.id}|built`} project={mine} /> : <SitePage key={mine.id} project={mine} />}</Suspense>
   if (mine) return <>{back}<RealDetail key={mine.id} project={mine} onBack={() => setOpen(null)} /></>
   const project = data.projects.find((p) => p.id === open)
   if (project) return <><SampleDetail {...props} project={project} onBack={() => setOpen(null)} onNew={() => setNewOpen(true)} />{dialog}</>

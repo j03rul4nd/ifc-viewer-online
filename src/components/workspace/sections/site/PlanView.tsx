@@ -15,6 +15,9 @@ import { pressAt } from '../../../../lib/evidence/place'
 import type { Placement } from '../../../../lib/drawing/types'
 import type { ConnectorType } from '../../../../lib/evidence/connectors'
 import { sourceOf, type OwnGround } from '../../../../lib/evidence/own-ground'
+import type { GroundSource } from '../../../../lib/evidence/ground-paint'
+import type { Cut } from '../../../../lib/evidence/own/said'
+import type { OnPlan } from '../../../../lib/evidence/own/seat'
 import { useSceneTheme } from '../round/viewer/scene'
 import AxisOn, { type AxisDrawn } from './AxisOn'
 import Ground, { type GroundState } from './Ground'
@@ -29,7 +32,9 @@ interface View { cx: number; cy: number; /** Pixels in a metre. */ k: number }
 /** Middle and size of what is looked at, in metres. */
 export interface Seen { cx: number; cy: number; w: number; h: number }
 /** Something laid on the plan: a picture, or lines when there is none. In widths of the sheet, from its top left corner. */
-export interface Sheet { id: string; url: string | null; ink: boolean; tall: number; lines: Float32Array; placement: Placement; opacity: number }
+export interface Sheet { id: string; url: string | null; ink: boolean; tall: number; lines: Float32Array; placement: Placement; opacity: number; /** It brings its own corners (../own): it may lean, and be of other steps in each direction. */ seat?: OnPlan; /** What is not seen of each side, in parts of it. */ cut?: Cut | null }
+/** A map over the ground. */
+export interface OverMap { id: string; source: GroundSource; opacity: number }
 /** Pressing says a point; near a corner it goes to the corner (`pressAt`). */
 export interface Pick { points: readonly PlanPoint[]; onPick: (p: PlanPoint, /** Metres that it can be off. */ doubt: number) => void; label: string; /** The points go round something. */ ring?: boolean; /** They go one after another. */ line?: true; /** Exactly where it is pressed: nobody walks along the corners of the walls. */ loose?: true; /** The stairs can be pressed too. */ joins?: true }
 /** A stair, an escalator, a lift: where it stops on this floor. `pale`: only proposed by the file. */
@@ -44,10 +49,10 @@ export interface Placing { deg: number | null; at: PlanPoint }
 const EDGE_PX = 40
 
 const NO_AXES: readonly AxisDrawn[] = [], GO_M = 60
-const NO_SHEETS: readonly Sheet[] = [], NO_LANDS: readonly LandOn[] = [], NO_PLACES: readonly Place[] = []
+const NO_SHEETS: readonly Sheet[] = [], NO_LANDS: readonly LandOn[] = [], NO_MAPS: readonly OverMap[] = [], NO_PLACES: readonly Place[] = []
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]'
 
-export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, had = null, onPlace, walking = false, onWalk, frame = null, base = null, onBase, own, onOwn, onOwnGone, sheets = NO_SHEETS, lands = NO_LANDS, split = null, pick = null, places = NO_PLACES, room = null, onRoom, joins = NO_JOINS, join = null, onJoin, track = null, over, full = false, seen, bare = false, axes = NO_AXES, axis = null, onPress, pin = null, go = null, className = '' }: {
+export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, had = null, onPlace, walking = false, onWalk, frame = null, base = null, onBase, own, onBring, onOwnGone, maps = NO_MAPS, onMap, roam = 0, sheets = NO_SHEETS, lands = NO_LANDS, split = null, pick = null, places = NO_PLACES, room = null, onRoom, joins = NO_JOINS, join = null, onJoin, track = null, over, full = false, seen, bare = false, axes = NO_AXES, axis = null, onPress, pin = null, go = null, className = '' }: {
   plan: Plan; marks: readonly Mark[]; chosen: string | null
   /** GlobalId of the wall whose photos are asked for. */ wall: string | null
   /** What the chosen photo has in sight. */ lit: ReadonlySet<string>
@@ -61,8 +66,9 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   /** The walk that is open. */ track?: Track | null
   /** Roads and tracks with their numbers, and the one that is written. */ axes?: readonly AxisDrawn[]; axis?: string | null; /** Any press that asks for something. */ onPress?: (p: PlanPoint) => void; /** The place that was pressed or asked for. */ pin?: PlanPoint | null; /** The plan goes there: a new one each time. */ go?: (PlanPoint & { /** Metres that are seen from side to side. */ wide?: number }) | null
   /** What joins this floor with others, and the one that is asked for. */ joins?: readonly JoinMark[]; join?: string | null; onJoin?: (id: string) => void
+  /** Maps drawn over the ground, the lowest first, and how each one goes. */ maps?: readonly OverMap[]; onMap?: (id: string, s: GroundState) => void; /** Metres that one can go away from what is drawn. */ roam?: number
   sheets?: readonly Sheet[]; /** Two sheets, one on each side of a line: `at` goes from 0, the left, to 1. */ split?: { left: Sheet | null; right: Sheet | null; at: number } | null; /** Data with a place of its own. */ lands?: readonly LandOn[]; pick?: Pick | null; /** What else can go over the plan: goes under the grounds. */ over?: React.ReactNode; /** There is something over it. */ full?: boolean; /** What is on the screen now, for whoever wants to print it. */ seen?: React.MutableRefObject<Seen | null>; /** Of something that has no metres: no scale. */ bare?: boolean
-  /** Where the project is in the world, and what goes under it. */ frame?: Frame | null; base?: SiteMap['base']; onBase?: (b: SiteMap['base']) => void; /** Grounds of the person. */ own?: readonly OwnGround[]; onOwn?: (g: OwnGround) => Promise<boolean>; onOwnGone?: (g: OwnGround) => void
+  /** Where the project is in the world, and what goes under it. */ frame?: Frame | null; base?: SiteMap['base']; onBase?: (b: SiteMap['base']) => void; /** Grounds of the person. */ own?: readonly OwnGround[]; /** The door by which one of theirs comes in. */ onBring?: () => void; onOwnGone?: (g: OwnGround) => void
   className?: string
 }) {
   const { t } = useS(), box = useRef<HTMLDivElement>(null), [size, setSize] = useState({ w: 0, h: 0 }), [view, setView] = useState<View | null>(null), [draft, setDraft] = useState<Placing | null>(null), [way, setWay] = useState<PlanPoint[]>([]), [pen, setPen] = useState<PlanPoint | null>(null), /** Where the keys are. */ [eye, setEye] = useState<PlanPoint | null>(null)
@@ -76,7 +82,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   const drawing = !!pick?.joins, ways = track?.ways, around = track?.outside ? AROUND_M : 0
   /** Only some pillars are drawn, and the photos are around: it opens on the photos too. */
   const around0 = useMemo(() => { const b = buildingOf(plan), out = b ? marks.filter((m) => m.at.x < b.x0 || m.at.x > b.x1 || m.at.y < b.y0 || m.at.y > b.y1).length : 0; return out * 2 > marks.length ? marks.reduce((a, m) => ({ x0: Math.min(a.x0, m.at.x), y0: Math.min(a.y0, m.at.y), x1: Math.max(a.x1, m.at.x), y1: Math.max(a.y1, m.at.y) }), b!) : null }, [plan, marks]), wide0 = around0 ? [around0.x0, around0.y0, around0.x1, around0.y1].join() : ''
-  const whole = useMemo(() => { const b = buildingOf(plan); if (!b || !ways) return fit(around0 ?? b); if (drawing) return fit({ x0: b.x0 - around, y0: b.y0 - around, x1: b.x1 + around, y1: b.y1 + around }); return fit(ways.flat().reduce((a, [x, y]) => ({ x0: Math.min(a.x0, x - EDGE_M), y0: Math.min(a.y0, y - EDGE_M), x1: Math.max(a.x1, x + EDGE_M), y1: Math.max(a.y1, y + EDGE_M) }), b)) }, [plan, size, drawing, around, drawing ? !!ways : ways, wide0]), least = (useMemo(() => fit(bounds), [bounds, size])?.k ?? 1) * (base || lands.length ? 0.01 : 0.5) // eslint-disable-line react-hooks/exhaustive-deps
+  const whole = useMemo(() => { const b = buildingOf(plan); if (!b || !ways) return fit(around0 ?? b); if (drawing) return fit({ x0: b.x0 - around, y0: b.y0 - around, x1: b.x1 + around, y1: b.y1 + around }); return fit(ways.flat().reduce((a, [x, y]) => ({ x0: Math.min(a.x0, x - EDGE_M), y0: Math.min(a.y0, y - EDGE_M), x1: Math.max(a.x1, x + EDGE_M), y1: Math.max(a.y1, y + EDGE_M) }), b)) }, [plan, size, drawing, around, drawing ? !!ways : ways, wide0]), least = (useMemo(() => fit(bounds), [bounds, size])?.k ?? 1) * (base || lands.length || maps.length || roam ? 0.01 : 0.5) // eslint-disable-line react-hooks/exhaustive-deps
   // Another floor of the same building keeps the place; the first time it is seen whole.
   const v = view ?? whole
   const X = (x: number): number => (x - v!.cx) * v!.k + size.w / 2, Y = (y: number): number => size.h / 2 - (y - v!.cy) * v!.k
@@ -88,7 +94,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   const went = useRef<PlanPoint | null>(null)
   useEffect(() => { if (!go || !size.w || went.current === go) return; went.current = go; setView((o) => ({ cx: go.x, cy: go.y, k: Math.max(o?.k ?? 0, size.w / (go.wide ?? GO_M)) })) }, [go, size])
 
-  const busy = placing || walking || !!pick, dark = useSceneTheme() === 'dark', source = useMemo(() => { return base && frame ? sourceOf(base.id, own, dark) : null }, [base, own, frame, dark]), [ground, setGround] = useState<GroundState>('coming') // eslint-disable-line react-hooks/exhaustive-deps
+  const busy = placing || walking || !!pick, dark = useSceneTheme() === 'dark', source = useMemo(() => { return base && frame ? sourceOf(base.id, own, dark) : null }, [base, own, frame, dark]), [ground, setGround] = useState<GroundState>('coming'), /** What is under the sheets is dark: a photo of the ground is not, whatever the theme. */ night = dark && !bare && (!source || !!source.vector) // eslint-disable-line react-hooks/exhaustive-deps
   const middle = useMemo(() => { const b = buildingOf(plan); return b ? { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 } : { x: 0, y: 0 } }, [plan]), bar = v && scaleBar(v.k)
   if (seen) seen.current = v && size.w ? { cx: v.cx, cy: v.cy, w: size.w / v.k, h: size.h / v.k } : null
   // The lines never move inside the picture: only its matrix does.
@@ -137,7 +143,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
     if (walking) { const q = back(p.x, p.y); setWay((w) => (w.length && Math.hypot(w[w.length - 1].x - q.x, w[w.length - 1].y - q.y) * v!.k < 3 ? w : [...w, q])); return }
     if (placing) setDraft((d) => d && { ...d, deg: Math.hypot(dx, dy) > 12 ? (Math.atan2(dx, -dy) / RAD + 360) % 360 : null })
     // Seen whole, a finger scrolls the page; closer, it moves the plan. It never goes out of sight.
-    else if (view || e.pointerType !== 'touch') { const b = bounds, n = (x: number, a: number, z: number): number => Math.max(a, Math.min(z, x)), cx = s.view.cx - dx / s.view.k, cy = s.view.cy + dy / s.view.k; setView({ ...s.view, cx: b ? n(cx, b.x0, b.x1) : cx, cy: b ? n(cy, b.y0, b.y1) : cy }) }
+    else if (view || e.pointerType !== 'touch') { const b = bounds, n = (x: number, a: number, z: number): number => Math.max(a, Math.min(z, x)), cx = s.view.cx - dx / s.view.k, cy = s.view.cy + dy / s.view.k; setView({ ...s.view, cx: b ? n(cx, b.x0 - roam, b.x1 + roam) : cx, cy: b ? n(cy, b.y0 - roam, b.y1 + roam) : cy }) }
   }
   const up = (e: React.PointerEvent): void => {
     const s = start.current; if (!hands.current.delete(e.pointerId) || !s) return
@@ -177,20 +183,21 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
     <div ref={box} data-testid="site-plan" tabIndex={0} role="group" aria-label={pick ? pick.label : walking ? t('Plan of {{floor}}. The arrows move the pen, Space leaves a corner there and Enter ends the walk.', { floor: plan.storey.name || '–' }) : placing ? t('Plan of {{floor}}. The arrows move the photo, Shift and the arrows turn it, Enter leaves it there.', { floor: plan.storey.name || '–' }) : t('Plan of {{floor}}. The arrows move the mark, with Shift little by little, and Enter shows the photos of the wall under it.', { floor: plan.storey.name || '–' })} onKeyDown={keys} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       className={`relative overflow-hidden ${busy || view ? 'touch-none' : 'touch-pan-y'} select-none rounded-[10px] bg-[var(--surface)] border border-[var(--border)] ${busy ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'} ${ring} ${className}`}>
       {v && source && <Ground key={source.id} frame={frame!} source={source} opacity={base!.opacity} dark={dark} lang={wsLocale()} cx={v.cx} cy={v.cy} k={v.k} w={size.w} h={size.h} onState={setGround} />}
+      {v && frame && maps.map((m) => <Ground key={m.id} frame={frame} source={m.source} opacity={m.opacity} dark={dark} lang={wsLocale()} cx={v.cx} cy={v.cy} k={v.k} w={size.w} h={size.h} onState={(s) => onMap?.(m.id, s)} />)}
       {v && (
         <svg width={size.w} height={size.h} className="absolute inset-0 block">
           <defs><radialGradient id="site-fade" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={CONE * 1.35}><stop offset="0" stopColor="var(--accent)" stopOpacity=".55" /><stop offset="1" stopColor="var(--accent)" stopOpacity="0" /></radialGradient></defs>
-          <g transform={matrix} aria-hidden data-testid="site-sheets">{sheets.map((s) => <SheetOn key={s.id} s={s} dark={dark && !bare} origin={plan.origin} />)}</g>
+          <g transform={matrix} aria-hidden data-testid="site-sheets">{sheets.map((s) => <SheetOn key={s.id} s={s} dark={night} origin={plan.origin} />)}</g>
           {split && <g aria-hidden data-testid="site-split">
             <defs><clipPath id="site-split-l"><rect width={size.w * split.at} height={size.h} /></clipPath><clipPath id="site-split-r"><rect x={size.w * split.at} width={size.w * (1 - split.at)} height={size.h} /></clipPath></defs>
-            {([['l', split.left], ['r', split.right]] as const).map(([side, s]) => s && <g key={side} clipPath={`url(#site-split-${side})`}><g transform={matrix}><SheetOn s={{ ...s, opacity: 1 }} dark={dark && !bare} origin={plan.origin} /></g></g>)}
+            {([['l', split.left], ['r', split.right]] as const).map(([side, s]) => s && <g key={side} clipPath={`url(#site-split-${side})`}><g transform={matrix}><SheetOn s={{ ...s, opacity: 1 }} dark={night} origin={plan.origin} /></g></g>)}
             <path d={`M${size.w * split.at} 0V${size.h}`} stroke="var(--accent)" strokeWidth={2} />
           </g>}
           {!bare && <g transform={matrix} fill="none" strokeLinejoin="round" aria-hidden data-testid="site-land-drawn">{lands.map((l) => <g key={l.id}>
-            {source && <path d={l.areas + l.lines} stroke="var(--surface)" strokeWidth={5} vectorEffect="non-scaling-stroke" opacity={0.75} />}
+            {(source || maps.length > 0) && <path d={l.areas + l.lines} stroke="var(--surface)" strokeWidth={5} vectorEffect="non-scaling-stroke" opacity={0.75} />}
             <path d={l.areas} fill="var(--info)" fillOpacity={0.05} fillRule="evenodd" stroke="var(--info)" strokeWidth={1.8} vectorEffect="non-scaling-stroke" /><path d={l.lines} stroke="var(--info)" strokeWidth={2.4} vectorEffect="non-scaling-stroke" /></g>)}</g>}
           <g transform={matrix} fill="none" strokeLinecap="round" aria-hidden opacity={split ? 0.18 : 1}>
-            {(source || sheets.length > 0) && !bare && <path d={drawn.thick + drawn.glass} stroke="var(--surface)" strokeWidth={5} vectorEffect="non-scaling-stroke" opacity={0.8} />}
+            {(source || maps.length > 0 || sheets.length > 0) && !bare && <path d={drawn.thick + drawn.glass} stroke="var(--surface)" strokeWidth={5} vectorEffect="non-scaling-stroke" opacity={0.8} />}
             <path d={drawn.thin} stroke={source ? 'var(--text-dim)' : 'var(--text-faint)'} strokeWidth={0.7} vectorEffect="non-scaling-stroke" opacity={0.6} />
             <path d={drawn.glass} stroke="var(--text-dim)" strokeWidth={0.8} vectorEffect="non-scaling-stroke" />
             <path d={drawn.thick} stroke="var(--text)" strokeWidth={1.3} vectorEffect="non-scaling-stroke" />
@@ -250,10 +257,10 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
           {draft && <g aria-hidden>{draft.deg !== null && <path d={cone(X(draft.at.x), Y(draft.at.y), draft.deg, 65, CONE * 1.6)} fill="var(--accent)" fillOpacity={0.3} stroke="var(--accent)" strokeWidth={1.5} />}<circle cx={X(draft.at.x)} cy={Y(draft.at.y)} r={8} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} /></g>}
         </svg>
       )}
-      {onBase && (!busy || (pick && !pick.ring)) && <GroundPick frame={frame} at={pick && v ? { x: v.cx, y: v.cy } : middle} base={base} state={ground} over={over} full={full} own={own} onOwn={onOwn} onOwnGone={onOwnGone} onBase={(b) => { if (b && !base && !view && whole) setView({ ...whole, k: whole.k / 3 }); onBase(b) }} />}
+      {onBase && (!busy || (pick && !pick.ring)) && <GroundPick frame={frame} at={pick && v ? { x: v.cx, y: v.cy } : middle} base={base} state={ground} over={over} full={full} own={own} onBring={onBring} onOwnGone={onOwnGone} onBase={(b) => { if (b && !base && !view && whole) setView({ ...whole, k: whole.k / 3 }); onBase(b) }} />}
       {bar && !bare && <div className="absolute left-2.5 bottom-2.5 max-w-[calc(100%-70px)] flex flex-col items-start gap-1 pointer-events-none">
         <div data-testid="site-scale" className="rounded-[5px] bg-[var(--surface)] px-1.5 pt-0.5 pb-1 text-[11.5px] tabular-nums"><span className="block">{bar.metres >= 1000 ? `${(bar.metres / 1000).toLocaleString(wsLocale())} km` : bar.metres >= 1 ? `${bar.metres} m` : `${Math.round(bar.metres * 100)} cm`}</span><span aria-hidden className="block h-[5px] border-x border-b border-[var(--text)]" style={{ width: bar.px }} /></div>
-        {source && <p data-testid="site-credit" className="rounded-[5px] bg-[var(--surface)] px-1.5 py-0.5 text-[11.5px] leading-snug text-[var(--text-dim)]">{source.attribution}</p>}
+        {(source || maps.length > 0) && <p data-testid="site-credit" className="rounded-[5px] bg-[var(--surface)] px-1.5 py-0.5 text-[11.5px] leading-snug text-[var(--text-dim)]">{[...new Set([source?.attribution, ...maps.map((m) => m.source.attribution)].filter(Boolean))].join(' · ')}</p>}
       </div>}
       <div className="absolute right-2.5 bottom-2.5 flex flex-col rounded-[8px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
         {([[t('Closer'), Plus, () => zoom(1.4)], [t('Farther'), Minus, () => zoom(1 / 1.4)], [t('See all of it'), Maximize2, all]] as const).map(([label, Icon, run]) => <button key={label} type="button" onClick={run} aria-label={label} title={label} className={`w-11 h-11 sm:w-9 sm:h-9 grid place-items-center text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] ${ring}`}><Icon size={16} aria-hidden /></button>)}
@@ -272,11 +279,12 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
 
 export function SheetOn({ s, dark, origin }: { s: Sheet; dark: boolean; origin: readonly [number, number] }) {
   // Drawn a thousand wide: some browsers round a picture one unit wide.
-  const { placement: p } = s, c = (Math.cos(p.rotation) * p.scale) / 1000, n = (Math.sin(p.rotation) * p.scale) / 1000
+  const H = 1000 * s.tall, q = s.seat, u = s.cut, { placement: p } = s, c = (Math.cos(p.rotation) * p.scale) / 1000, n = (Math.sin(p.rotation) * p.scale) / 1000
   const d = useMemo(() => { if (s.url) return ''; let out = ''; for (let i = 0; i < s.lines.length; i += 4) out += `M${(s.lines[i] * 1000).toFixed(2)} ${(-s.lines[i + 1] * 1000).toFixed(2)}L${(s.lines[i + 2] * 1000).toFixed(2)} ${(-s.lines[i + 3] * 1000).toFixed(2)}`; return out }, [s.url, s.lines])
+  const drawn = s.url ? <image href={s.url} width={1000} height={1000 * s.tall} preserveAspectRatio="none" /> : <path d={d} fill="none" stroke="var(--warning)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
   return (
-    <g data-sheet={s.id} transform={`matrix(${c} ${n} ${n} ${-c} ${p.x - origin[0]} ${p.y - origin[1]})`} opacity={s.opacity} style={s.ink ? (dark ? { mixBlendMode: 'screen', filter: 'invert(1)' } : { mixBlendMode: 'multiply' }) : undefined}>
-      {s.url ? <image href={s.url} width={1000} height={1000 * s.tall} preserveAspectRatio="none" /> : <path d={d} fill="none" stroke="var(--warning)" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
+    <g data-sheet={s.id} transform={q ? `matrix(${q.a.x / 1000} ${q.a.y / 1000} ${q.d.x / H} ${q.d.y / H} ${q.o.x - origin[0]} ${q.o.y - origin[1]})` : `matrix(${c} ${n} ${n} ${-c} ${p.x - origin[0]} ${p.y - origin[1]})`} opacity={s.opacity} style={s.ink ? (dark ? { mixBlendMode: 'screen', filter: 'invert(1) hue-rotate(180deg)' } : { mixBlendMode: 'multiply' }) : undefined}>
+      {u ? <svg x={u[0] * 1000} y={u[1] * H} width={(1 - u[0] - u[2]) * 1000} height={(1 - u[1] - u[3]) * H} viewBox={`${u[0] * 1000} ${u[1] * H} ${(1 - u[0] - u[2]) * 1000} ${(1 - u[1] - u[3]) * H}`} preserveAspectRatio="none" overflow="hidden">{drawn}</svg> : drawn}
     </g>
   )
 }

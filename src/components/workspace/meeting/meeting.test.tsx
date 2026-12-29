@@ -29,7 +29,8 @@ const until = async (f: () => boolean): Promise<void> => { for (let n = 0; n < 2
 const press = async (name: RegExp): Promise<void> => { const find = (): HTMLElement | undefined => [...document.querySelectorAll<HTMLElement>('button')].find((b) => name.test(b.getAttribute('aria-label') ?? b.textContent ?? '')); await until(() => !!find()); await act(async () => { find()!.click() }) }
 const key = async (k: string, at: Element = document.body): Promise<void> => { await act(async () => { at.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })) }) }
 const part = (h: string): string => [...document.querySelectorAll('section')].find((s) => s.querySelector('h2')?.textContent === h)?.textContent ?? ''
-const now = new Date(), iso = (ms: number): string => new Date(now.getTime() + ms).toISOString(), HOUR = 3_600_000
+// At noon of today: half an hour more must not be tomorrow because somebody tests at half past eleven at night.
+const now = new Date(new Date().setHours(12, 0, 0, 0)), iso = (ms: number): string => new Date(now.getTime() + ms).toISOString(), HOUR = 3_600_000
 /** Marta has something late, Pau finished one and does another, and nobody has the last one. */
 function seed(): void {
   let l: WorkItem[] = []; const add = (t: string, who: string[], o: object = {}): number => { const [next, i] = createWork(l, { title: t, author: 'm1', assignees: who, ...o }, iso(-90 * HOUR + l.length * 1000)); l = next; return i.n }
@@ -40,11 +41,12 @@ function seed(): void {
 const DECIDED = `Decided on ${new Intl.DateTimeFormat('en', { weekday: 'long', day: 'numeric', month: 'long' }).format(now)}`
 const past = (...at: string[]): void => localStorage.setItem('ifc:workspace-meetings:v1', JSON.stringify({ past: { '': at } }))
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now })
   await installBrowser({ validator: async () => undefined, ids: async () => undefined }); clearDbs(); localStorage.clear(); sessionStorage.clear(); written = []; on.live = false; localStorage.setItem('ifc:workspace-person', 'Nuria')
   const [all, p] = createProject([], { name: 'Hospital', check: { kind: 'profile', id: 'quality' } }), [two] = createProject(all, { name: 'Aula', check: { kind: 'profile', id: 'quality' } }); P = p!.id; changeProjects(() => two); history.replaceState(null, '', '/workspace/meeting')
   vi.stubGlobal('ClipboardItem', undefined); Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => { written.push(t) } } })
 })
-afterEach(() => { act(() => root?.unmount()); root = null; document.body.innerHTML = ''; vi.unstubAllGlobals() })
+afterEach(() => { vi.useRealTimers(); act(() => root?.unmount()); root = null; document.body.innerHTML = ''; vi.unstubAllGlobals() })
 const open = async (): Promise<void> => { await show(createElement(MeetingPage)); await until(() => /How we are|nothing to talk/.test(page())) }
 
 const type = async (text: string): Promise<void> => { const box = document.querySelector<HTMLInputElement>('form input')!; await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(box, text); box.dispatchEvent(new Event('input', { bubbles: true })) }) }
@@ -74,7 +76,6 @@ describe('what is decided in it', () => {
   })
 })
 describe('two in one day', () => {
-  afterEach(() => { vi.useRealTimers() })
   const later = (min: number): void => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(now.getTime() + min * 60_000) }
   it('closed, the next one counts from there though it is twenty minutes later, and its clock begins at zero', async () => {
     past(iso(-26 * HOUR)); seed(); await open(); expect(part('Finished')).toMatch(/Stairs/); await toEnd(); later(10); await press(/Copy the summary and finish/); await until(() => /Copied/.test(page()))

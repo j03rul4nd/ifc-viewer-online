@@ -67,6 +67,9 @@ async function picture(b: Blob, svg: boolean): Promise<{ url: string; tall: numb
   } finally { URL.revokeObjectURL(src) }
 }
 
+/** Of a file that is only being looked at: it is not kept. */
+export const paperFrom = (b: Blob, name: string, page: number): Promise<Paper | NoPaper> => read(b, name, page)
+
 const cutPaper = (c: Omit<KeptCut, 'look'>): Paper => ({ url: URL.createObjectURL(c.png), ink: true, tall: c.tall, pages: c.facts.floors.length, lines: new Float32Array(0), mm: null, metres: c.facts.wide, scan: { ...c.facts, walls: c.walls, ground: c.ground } })
 /** A scan that is kept is read once for each of its floors: what was drawn stays. */
 async function readKept(id: string, name: string, page: number): Promise<Paper | NoPaper> {

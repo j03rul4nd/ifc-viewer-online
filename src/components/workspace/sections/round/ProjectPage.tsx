@@ -79,7 +79,7 @@ import { lastTaken } from '../../../../lib/workspace/round-send/copied'
 import { asksOf, ORDER, settledLate, togetherOf, whyOf } from './today'
 import { roundPath } from './view'
 import { isSiteOn } from '../../../../lib/evidence/flag'
-import { donePath, fitsPath } from '../site/path'
+import { donePath, ownPath, fitsPath } from '../site/path'
 import { buildT } from '../build/strings'
 import DayLink from '../day/DayLink'
 import { outText } from '../site/seat-words'
@@ -249,6 +249,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
     !has && tasks.length > lateTasks && { id: 'tasks', name: `${tx('Tasks')} ${fmtInt(tasks.length)}`, onOpen: () => open('tasks') },
     files && { id: 'files', name: '', own: <Hint id="files" project={project} side="below"><button type="button" onClick={() => openWorkspace(files.to)} className={small}>{tx('Files')}</button></Hint> },
     siteOn && has && { id: 'done', name: site('What is built'), onOpen: () => openWorkspace(donePath(project.id)) },
+    siteOn && { id: 'maps', name: seen('Maps and drawings'), testId: 'project-maps', onOpen: () => openWorkspace(ownPath(project.id)) },
     has && { id: 'report', name: k('Report for the client'), testId: 'project-report', onOpen: () => open('minutes') },
     // Without a model there is nothing to say of how it is now: what was done is in the last days.
     siteOn && !has && { id: 'report', name: k('Report for the client'), testId: 'project-report', onOpen: () => openWorkspace(reportPath(project.id, lastSeven())) },

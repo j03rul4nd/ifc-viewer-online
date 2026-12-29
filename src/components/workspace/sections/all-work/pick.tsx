@@ -14,7 +14,8 @@ import { addDays, alike, deliveryIn, isLate, issueIn, ME, whoKnows, type Col, ty
 import { dueText as dayText } from '../../dates'
 import { wsLocale } from '../../i18n'
 import { MenuItem, Pop } from '../../Pop'
-import { inputClass } from '../../ui'
+import { loadPerson, savePerson } from '../../../../lib/workspace/projects/gate'
+import { inputClass, Primary, Quiet } from '../../ui'
 import { Avatars, PeopleList } from '../../work/People'
 import Sign from '../../signs/Sign'
 import { ofWork } from '../../signs/signs'
@@ -68,7 +69,7 @@ export function Finish({ e, all, onOpen, done: is = e.col === 'done', size = 18 
 export type About = Like & { rule?: string }
 /** Whose it is. It says why somebody is first, or how much each one has. */
 export function WhoPick({ value, onChange, all, about, single, hand, wide, label, empty, exclude }: { value: readonly string[]; onChange: (ids: string[]) => void; all: All; about?: About; single?: boolean; /** work/People: a name is who has it from now on. */ hand?: boolean; wide?: boolean; label: string; empty?: string; exclude?: string[] }) {
-  const a = useA()
+  const a = useA(), [mine, setMine] = useState(false)
   const names = value.map(all.name).join(', ')
   return (
     <Pop label={label} width={300} align={wide ? 'start' : 'end'} button={({ toggle, ref, open }) => (
@@ -76,8 +77,20 @@ export function WhoPick({ value, onChange, all, about, single, hand, wide, label
         {value.length ? <Avatars ids={[...value]} size={wide ? 22 : 24} max={3} /> : <UserPlus aria-hidden size={16} className="text-[var(--text-dim)]" />}
         {wide && <span className="flex-1 min-w-0 truncate">{names || empty || a('Nobody yet')}</span>}
       </button>)}>
-      {(close) => <Persons value={value} all={all} about={about} exclude={exclude} hand={hand && !single} onDone={close} onChange={(ids) => { if (single) { close(); onChange(ids.filter((x) => !value.includes(x)).slice(-1)) } else onChange(ids) }} />}
+      {(close) => (mine ? <WhoAmI onName={(name) => { setMine(false); close(); onChange([name]) }} onLeave={() => { setMine(false); close() }} />
+        : <Persons value={value} all={all} about={about} exclude={exclude} hand={hand && !single} onDone={close} onChange={(ids) => { if (!single) { onChange(ids); return } const one = ids.filter((x) => !value.includes(x)).slice(-1); if (one[0] === ME && !(all.now.current ?? all).me) { setMine(true); return } close(); onChange(one) }} />)}
     </Pop>
+  )
+}
+
+/** A problem keeps the name of whoever has it, as a text that others read: "Me" with no name would leave it with nobody. */
+function WhoAmI({ onName, onLeave }: { onName: (name: string) => void; onLeave: () => void }) {
+  const a = useA(), [name, setName] = useState(''), keep = (): void => { savePerson(name); const said = loadPerson(); if (said) onName(said) }
+  return (
+    <div data-testid="who-am-i" className="p-3">
+      <label className="block text-[13px]">{a('Your name')}<input autoFocus autoComplete="name" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.stopPropagation(); if (name.trim()) keep() } }} className={`${inputClass} mt-1`} /></label>
+      <div className="mt-3 flex justify-end gap-2"><Quiet onClick={onLeave}>{a('Cancel')}</Quiet><Primary disabled={!name.trim()} onClick={keep}>{a('Save')}</Primary></div>
+    </div>
   )
 }
 

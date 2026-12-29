@@ -9,10 +9,10 @@ import type { Plan } from '../../../../lib/evidence/plan'
 import type { Place } from '../../../../lib/evidence/rooms'
 import { cone, CONE, gather, GLASS, landNames, layTiles, STRUCTURE, writeNames } from './draw'
 import type { LandOn } from './Lands'
-import type { Mark, Seen, Sheet } from './PlanView'
+import type { Mark, OverMap, Seen, Sheet } from './PlanView'
 
 export interface Print {
-  plan: Plan; marks: readonly Mark[]; places: readonly Place[]; room: string | null; wall: string | null; sheets: readonly Sheet[]; lands: readonly LandOn[]
+  plan: Plan; marks: readonly Mark[]; places: readonly Place[]; room: string | null; wall: string | null; sheets: readonly Sheet[]; lands: readonly LandOn[]; /** Over the ground, the lowest first. */ maps?: readonly OverMap[]
   seen: Seen; frame: Frame | null; source: GroundSource | null; opacity: number; paper: Page['name']; lang: string
   title: string; under: string; date: string
   /** Under the plan, each in its own lines. The scale is known when the page is made. */
@@ -33,22 +33,25 @@ export async function printPlan(p: Print): Promise<Printed> {
   let missing = 0, came = false
   c.fillStyle = '#fff'; c.fillRect(0, 0, map.width, map.height)
 
-  if (p.source && p.frame) {
-    const tiles = tilesFor(p.frame, { x0: cx - w / 2 / k, x1: cx + w / 2 / k, y0: cy - h / 2 / k, y1: cy + h / 2 / k }, k, p.source), pics = new Map<string, Picture>(), rest = [...tiles]
+  for (const under of p.frame ? [...(p.source ? [{ source: p.source, opacity: p.opacity }] : []), ...(p.maps ?? [])] : []) {
+    const tiles = tilesFor(p.frame!, { x0: cx - w / 2 / k, x1: cx + w / 2 / k, y0: cy - h / 2 / k, y1: cy + h / 2 / k }, k, under.source), pics = new Map<string, Picture>(), rest = [...tiles]
     // Six at a time: it is somebody else's server.
-    await Promise.all(Array.from({ length: 6 }, async () => { for (let t = rest.pop(); t; t = rest.pop()) { const pic = await pictureOf(p.source!, t, dpr, p.lang); if (pic) { pics.set(t.key, pic); came = true } else missing++ } }))
+    await Promise.all(Array.from({ length: 6 }, async () => { for (let t = rest.pop(); t; t = rest.pop()) { const pic = await pictureOf(under.source, t, dpr, p.lang); if (pic) { pics.set(t.key, pic); came = true } else missing++ } }))
     const [ground, g] = sheetOf(map.width, map.height), names = layTiles(g, tiles, (t) => { const pic = pics.get(t.key); return pic ? { pic, more: 0 } : null }, look)
-    c.globalAlpha = p.opacity; c.drawImage(ground, 0, 0); c.globalAlpha = Math.min(1, p.opacity + 0.2); writeNames(c, names, dpr, w, h, false, false); c.globalAlpha = 1
+    c.globalAlpha = under.opacity; c.drawImage(ground, 0, 0); c.globalAlpha = Math.min(1, under.opacity + 0.2); writeNames(c, names, dpr, w, h, false, false); c.globalAlpha = 1
     for (const { image } of pics.values()) if (image instanceof ImageBitmap) image.close()
   }
   const [ox, oy] = p.plan.origin
   for (const s of p.sheets) {
     const pic = s.url ? await loaded(s.url) : null; if (s.url && !pic) { missing++; continue }
     const q = s.placement, a = (Math.cos(q.rotation) * q.scale) / 1000, n = (Math.sin(q.rotation) * q.scale) / 1000
-    plain(); c.transform(k, 0, 0, -k, X(0), Y(0)); c.transform(a, n, n, -a, q.x, q.y); c.globalAlpha = s.opacity
+    const H = 1000 * s.tall, z = s.seat, u = s.cut
+    c.save(); plain(); c.transform(k, 0, 0, -k, X(0), Y(0)); if (z) c.transform(z.a.x / 1000, z.a.y / 1000, z.d.x / H, z.d.y / H, z.o.x, z.o.y); else c.transform(a, n, n, -a, q.x, q.y)
+    if (u) { c.beginPath(); c.rect(u[0] * 1000, u[1] * H, (1 - u[0] - u[2]) * 1000, (1 - u[1] - u[3]) * H); c.clip() }
+    c.globalAlpha = s.opacity
     if (pic) { c.globalCompositeOperation = s.ink ? 'multiply' : 'source-over'; c.drawImage(pic, 0, 0, 1000, 1000 * s.tall); c.globalCompositeOperation = 'source-over' }
     else { c.beginPath(); for (let i = 0; i < s.lines.length; i += 4) { c.moveTo(s.lines[i] * 1000, -s.lines[i + 1] * 1000); c.lineTo(s.lines[i + 2] * 1000, -s.lines[i + 3] * 1000) } plain(); c.strokeStyle = '#b45309'; c.lineWidth = 1; c.stroke() }
-    c.globalAlpha = 1
+    c.restore(); c.globalAlpha = 1
   }
 
   c.lineJoin = 'round'
