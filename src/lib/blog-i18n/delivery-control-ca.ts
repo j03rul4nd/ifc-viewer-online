@@ -79,7 +79,7 @@ const T: DeliveryControlText = {
     honest1: 'Tot l’anterior és gratuït i s’executa al teu navegador. Està limitat a propòsit:',
     honestList: [
       'Les decisions es guarden en aquest navegador. Un altre coordinador en una altra màquina no les veu si no li envies l’exportació.',
-      'Un informe demostra que no s’ha editat i quin fitxer descriu. No demostra qui va executar la comprovació.',
+      'Un informe mostra els canvis fets a mà i diu quin fitxer descriu. No demostra qui va executar la comprovació, i algú amb coneixements tècnics en podria fabricar un altre: quan sigui important, deixa anar tu l’IFC i el resultat es torna a calcular.',
       'No hi ha safata d’entrada: els fitxers segueixen arribant per correu o per una carpeta compartida.',
     ],
     demoTitle: 'Prova-ho amb dades d’exemple',
@@ -269,7 +269,7 @@ const T: DeliveryControlText = {
     faqs: [
       { q: 'Què és l’empremta de l’informe?', a: 'El SHA-256 del contingut de l’informe. Si algú canvia un resultat, una puntuació o una data a l’informe, l’empremta ja no coincideix i la pàgina indica que l’informe s’ha editat després de la comprovació.' },
       { q: 'Com sap el client que l’informe és del seu fitxer?', a: 'L’informe porta el SHA-256 de l’IFC. Quan el client deixa anar l’informe i l’IFC junts, la pàgina confirma si són el mateix fitxer.' },
-      { q: 'L’informe demostra qui va executar la comprovació?', a: 'No. Demostra que l’informe no s’ha editat i quin fitxer descriu. Un certificat allotjat i signat pel nostre servidor, que també demostraria quan i on es va executar, és en accés anticipat.' },
+      { q: 'L’informe demostra qui va executar la comprovació?', a: 'No. Mostra si l’informe s’ha canviat a mà i quin fitxer descriu. Un certificat allotjat i signat pel nostre servidor, que també demostraria quan i on es va executar, és en accés anticipat.' },
       { q: 'L’informe és una certificació oficial?', a: 'No. És una comprovació automàtica amb els requisits que has definit. Ho diu a l’informe mateix.' },
     ],
     intro1: 'Tots els consultors BIM han enviat alguna vegada a un client una captura d’un tauler en verd. Tots els clients han après que una captura demostra molt poc: pot ser un altre fitxer, una revisió anterior o un número més bonic escrit a mà.',
@@ -312,7 +312,7 @@ const T: DeliveryControlText = {
     verifySteps: [
       { title: 'Obre la pàgina de control de lliuraments', body: 'Amb el mateix paquet de requisits: tu li envies el fitxer del paquet, o ja el té perquè l’ha escrit ell.' },
       { title: 'Deixa anar l’informe i l’IFC junts', body: 'A la pestanya de comprovació. Tots dos es queden a l’ordinador del client.' },
-      { title: 'Llegeix les dues línies', body: '«Informe sense editar» vol dir que l’empremta coincideix. «El mateix fitxer que l’informe» vol dir que el hash de l’IFC coincideix. Si l’informe es va fer per a un altre paquet, la pàgina també ho indica.' },
+      { title: 'Llegeix les dues línies', body: '«No s’han trobat canvis a l’informe» vol dir que l’empremta coincideix. «El mateix fitxer que l’informe» vol dir que el hash de l’IFC coincideix. Si l’informe es va fer per a un altre paquet, la pàgina també ho indica.' },
     ],
     shotVerified: {
       alt: 'Vista de qui rep amb un informe deixat anar marcat com a sense editar i com al mateix fitxer que l’IFC',
@@ -321,7 +321,7 @@ const T: DeliveryControlText = {
     limitsH: 'Què demostra i què no',
     limits1: 'Sigues precís amb el client sobre això; exagerar és la manera més ràpida de perdre la confiança que estàs construint.',
     limitsList: [
-      'Demostra que l’informe no s’ha canviat després de la comprovació, i quin fitxer descriu.',
+      'Mostra si l’informe s’ha canviat a mà després de la comprovació, i quin fitxer descriu. Algú amb coneixements tècnics en podria fabricar un altre: quan sigui important, fes tu la comprovació de l’IFC.',
       'Demostra quins requisits es van aplicar, perquè són dins de l’informe.',
       'No demostra qui va executar la comprovació ni en quin ordinador. Un remitent decidit podria executar-la, no agradar-li el resultat, canviar el model i tornar-la a executar; l’informe final seguiria sent honest sobre el fitxer final.',
       'No és una certificació oficial, i l’informe ho diu.',
