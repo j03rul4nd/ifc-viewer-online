@@ -1332,11 +1332,13 @@ export default function App() {
   // A scene that tells a story is there to be looked at: an empty properties
   // panel over a third of it helps nobody until something is picked.
   const storyScene = !embedChrome.embed && !!bootedScene()?.doc.story
-  useEffect(() => { if (storyScene) useUIStore.setState({ sidebarExpanded: false }) }, [storyScene])
+  // The same for a project opened whole: it covered a quarter of the building to say that nothing is selected.
+  const [wholeProject] = useState(() => !embedChrome.embed && !!togetherIn(window.location.search)), clearAtFirst = storyScene || wholeProject
+  useEffect(() => { if (clearAtFirst) useUIStore.setState({ sidebarExpanded: false }) }, [clearAtFirst])
 
   // …and the properties open themselves on a pick (not saved as a preference:
   // the iframe shares storage with the visitor's own viewer).
-  const openOnPick = embedChrome.propertiesOnSelect || storyScene
+  const openOnPick = embedChrome.propertiesOnSelect || clearAtFirst
   useEffect(() => {
     if (!openOnPick || !selected) return
     if (!useUIStore.getState().sidebarExpanded) useUIStore.setState({ sidebarExpanded: true })
