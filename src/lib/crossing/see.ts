@@ -165,6 +165,15 @@ function air(l: Look): number {
   return (1.6 * l.open + 0.4 * (1 - Math.min(1, (4 * (l.whole[0] - l.alone[0])) / least))) * sat(least, ENOUGH * l.of)
 }
 
+/** Degrees over (or under) the air from which a way round is seen as one. */
+const OVER = 18
+/** Air that goes sideways, seen level: what goes round is a line in front of the other, as if it still went across it. 1 when level, 0 from high enough. */
+function level(p: V3, g: Gap): number {
+  if (Math.abs(g.to[1] - g.from[1]) > 0.5 * g.d) return 0
+  const d = sub(p, g.from.map((c, k) => (c + g.to[k]) / 2) as unknown as V3), up = (Math.atan2(Math.abs(d[1]), Math.hypot(d[0], d[2])) * 180) / Math.PI
+  return Math.max(0, 1 - up / OVER)
+}
+
 /**
  * The best place to look from. `from`: degrees of the side to prefer (the one
  * outside the building); `r`: metres around the point that have to fit; `free`:
@@ -184,7 +193,7 @@ export function choose(a: Tris, b: Tris, at: V3, o: Lens & { from: number; r: nu
   type Try = Choice & { score: number; turn: number; up: readonly [number, number] }
   const list: Try[] = [], test = (turn: number, up: readonly [number, number], reach: readonly [number, number]): void => {
     const az = ((o.from + turn) * Math.PI) / 180, el = (up[0] * Math.PI) / 180, d = back * reach[0], p: V3 = [t[0] + d * Math.cos(el) * Math.cos(az), t[1] + d * Math.sin(el), t[2] + d * Math.cos(el) * Math.sin(az)]
-    const look = lookFrom(na, nb, { p, t }, at, { ...o, veil, w: 56 }), cost = 0.35 * (Math.abs(turn) / 90) + up[1] + reach[1] - (fa?.length && fb?.length ? 1.5 * air(lookFrom(fa, fb, { p, t }, at, { fovDeg: o.fovDeg, aspect: o.aspect, w: 96, gap: o.free!.gap })) : 0)
+    const look = lookFrom(na, nb, { p, t }, at, { ...o, veil, w: 56 }), cost = 0.35 * (Math.abs(turn) / 90) + up[1] + reach[1] - (fa?.length && fb?.length ? 1.5 * air(lookFrom(fa, fb, { p, t }, at, { fovDeg: o.fovDeg, aspect: o.aspect, w: 96, gap: o.free!.gap })) - 2 * level(p, o.free!.gap) : 0)
     for (const how of ['solid', 0, 1] as const) list.push({ p, t, how, look, turn, up, share: shown(look, how).map((x) => x / look.of) as [number, number], score: mark(look, how) - cost })
   }
   for (const turn of turns) for (const up of UP) test(turn, up, FAR[0])

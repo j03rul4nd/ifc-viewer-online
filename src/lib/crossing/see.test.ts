@@ -84,6 +84,14 @@ it('mended: a thin pipe that nothing hides is not taken for a hidden one, and wh
   const behind = lookFrom(stairs, box([-1.6, 0.9, -1.6], [-0.4, 0.94, -1.56]), from, at, { ...lens, w: 160 })
   expect(howFrom(behind)).toBe(0)
 })
+it('the same in a real building, a duct along a post that reaches the ceiling: never level, from any side and in any window', () => {
+  const join = (...l: Tris[]): Tris => new Float32Array(l.flatMap((x) => [...x])), y0 = 6.3, y1 = 6.58
+  const post = box([8.45, 3.9, -9.05], [8.75, 7.1, -8.75]), was = box([5.6, y0, -9.15], [14.3, y1, -8.75]), at: V3 = [8.6, 6.44, -8.9]
+  const now = join(box([5.6, y0, -9.15], [7.95, y1, -8.75]), box([7.55, y0, -9.15], [7.95, y1, -7.45]), box([7.55, y0, -7.85], [9.85, y1, -7.45]), box([9.45, y0, -9.15], [9.85, y1, -7.45]), box([9.45, y0, -9.15], [14.3, y1, -8.75])), gap = gapOf(now, post)!
+  expect(gap.d).toBeCloseTo(0.5, 4)
+  const over = [0.7, 0.8, 1.5].flatMap((aspect) => [0, 40, 80, 120, 160, 200, 240, 280, 320].map((from) => { const c = choose(was, post, at, { ...lens, fovDeg: 45, r: 2.56, aspect, from, free: { a: now, b: post, gap } })!; return Math.round((Math.atan2(c.p[1] - y1, Math.hypot(c.p[0] - at[0], c.p[2] - at[2])) * 180) / Math.PI) }))
+  expect(Math.min(...over), over.join(' ')).toBeGreaterThanOrEqual(15)
+})
 it('mended by going round, with the side as the nearest: from high enough to see the way round, not level with it', () => {
   const join = (...l: Tris[]): Tris => new Float32Array(l.flatMap((x) => [...x]))
   const post = box([-0.15, 0, -0.15], [0.15, 3, 0.15]), was = box([-4, 2.2, -0.2], [4, 2.6, 0.2]), at: V3 = [0, 2.4, 0]
