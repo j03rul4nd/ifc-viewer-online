@@ -9,6 +9,8 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 const P = 'p1', issue = { to: 'issue' as const, id: 'i-9', name: 'Damp' }, file = (name: string, body = name): File => new File([body], name)
 let box: HTMLElement, root: Root
 const rest = async (): Promise<void> => { for (let i = 0; i < 8; i++) await act(async () => { await new Promise((r) => setTimeout(r, 15)) }) }
+/** In a computer with a lot to do it takes longer than a fixed rest. */
+const until = async (what: string): Promise<void> => { for (let i = 0; i < 40 && !box.querySelector(what); i++) await rest(); expect(box.querySelector(what), what).toBeTruthy() }
 const show = async (): Promise<void> => { await act(async () => root.render(<div data-attach-host><p id="far">x</p><Attached projectId={P} spot={issue} /></div>)); await rest() }
 const names = (): string[] => [...box.querySelectorAll('[data-testid="attached-file"] .min-w-0 > button.after\\:absolute')].map((b) => b.textContent ?? '')
 const press = async (text: string | RegExp): Promise<void> => { const b = [...box.querySelectorAll('button')].find((x) => (typeof text === 'string' ? x.textContent === text : text.test(x.textContent ?? ''))); expect(b, String(text)).toBeTruthy(); await act(async () => { b!.click() }); await rest() }
@@ -66,7 +68,7 @@ describe('the files of one place', () => {
   it('two of the same name: nothing is supposed, what tells them apart is said, and whoever knows says which one is newer', async () => {
     localStorage.clear(); const a = await attachFiles(P, [file('albaran.pdf', 'sent in the morning, and corrected')], issue, 'M'), b = await attachFiles(P, [file('albaran.pdf', 'sent before')], issue, 'M'), { noteCame } = await import('../../../lib/workspace/pass/came'), { olderSaid } = await import('../../../lib/evidence/spots')
     // Kept the other way round of how they came.
-    noteCame(a.ids, { at: '2026-12-27T11:20:00.000Z', from: 'u2' }); noteCame(b.ids, { at: '2026-12-27T08:05:00.000Z', from: 'u2' }); await show()
+    noteCame(a.ids, { at: '2026-12-27T11:20:00.000Z', from: 'u2' }); noteCame(b.ids, { at: '2026-12-27T08:05:00.000Z', from: 'u2' }); await show(); await until('[data-testid="attached-same"]')
     const asked = box.querySelector('[data-testid="attached-same"]')!, rows = [...asked.querySelectorAll('li')].map((x) => x.textContent ?? '')
     expect(asked.textContent).toContain('Two have the same name'); expect(rows.map((x) => /It came on/.test(x))).toEqual([true, true]); expect(rows[0]).toContain('11 B'); expect(rows[1]).toContain('34 B')
     await act(async () => { asked.querySelectorAll<HTMLButtonElement>('li button')[1].click() }); await rest(); await press('Yes, it is')

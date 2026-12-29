@@ -13,7 +13,7 @@ let F: typeof import('../../../../lib/workspace/bcf/test-file'), B: typeof impor
 beforeAll(async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true }); await installBrowser({ validator: async () => undefined, ids: async () => undefined }); vi.stubEnv('VITE_FEATURE_SITE', '1')
   F = await import('../../../../lib/workspace/bcf/test-file'); B = await import('../../../../lib/workspace/bcf/bring'); I = await import('../../../../lib/workspace/issues/store'); W = await import('../../../../lib/workspace/issues/bcf-file'); P = await import('../../../../lib/workspace/issues/papers'); D = await import('./BcfDialogs'); C = await import('./ChangedBy')
-})
+}, 60_000)
 let root: Root | null = null
 beforeEach(() => clearDbs())
 afterEach(() => { act(() => root?.unmount()); root = null; document.body.innerHTML = '' })
