@@ -12,7 +12,7 @@ import { normalizeFileName } from '../../compare/pairing'
 import { fileStem, isRevision, isStatusLike, ISO_TYPE_CODES } from '../../requirements/iso-naming'
 import { beforeNext, inStream, latest, latestIn, nextLabel, sameFile, streamOf, type Delivery, type Project } from '../projects/model'
 import { lineOf, lineParts, nameHint, newOption, newPart, officialOf, officialStreams, openOptions, optionsOf, tradeOf } from '../projects/lines'
-import { codesOf, codeTrade, otherModel, related } from './model-name'
+import { codesOf, codeTrade, otherModel, related, SERVICES } from './model-name'
 import type { FileFacts, IntakeCandidate, IntakeProposal, IntakeReason, Shared } from './types'
 
 /** Share of the sampled elements that must be in the version before to call it the same model. */
@@ -119,7 +119,9 @@ export function suggestName(f: Pick<FileFacts, 'fileName' | 'projectName'>): str
 // ── Chains ────────────────────────────────────────────────────────────────────
 
 /** Short forms that detectDiscipline does not know. Read as "no discipline", a structure would go on top of the architecture. */
-const SHORT: ReadonlyArray<[RegExp, string]> = [[/^(arc|arq)$/i, 'A'], [/^(est|estr|str)$/i, 'S'], [/^(ele|elc)$/i, 'E'], [/^(fon|san)$/i, 'P'], [/^mec$/i, 'M']]
+const SHORT: ReadonlyArray<[RegExp, string]> = [[/^(arc|arq)$/i, 'A'], [/^(est|estr|str)$/i, 'S'], [/^(ele|elc)$/i, 'E'], [/^(fon|san)$/i, 'P'], [/^mec$/i, 'M'],
+  // All the services in one file, as MEP: it is not the next version of the architecture.
+  [SERVICES, 'M']]
 /** Without its "option C" or "tower A": that letter is of the option or of the tower, and not of a discipline. */
 function withoutLetter(fileName: string): string {
   const h = nameHint(fileName); if (!h?.tag || !/[\s][a-z]$/i.test(h.text)) return fileName
@@ -128,7 +130,7 @@ function withoutLetter(fileName: string): string {
 function declared(name: string): string {
   const fileName = withoutLetter(name), d = detectDiscipline(fileName)
   if (d !== 'X') return d
-  const all = fileStem(fileName).split(/[-_.\s]+/).filter(Boolean), dumb = (w: string): boolean => SUFFIX(w) || /^(?:ifc\w{0,4}|\d+)$/i.test(w)
+  const all = fileStem(fileName).replace(/l·l/gi, 'll').split(/[-_.\s]+/).filter(Boolean), dumb = (w: string): boolean => SUFFIX(w) || /^(?:ifc\w{0,4}|\d+)$/i.test(w)
   // Not the first word: that one is the building. Unless the rest names none: arc_ifc4.
   for (const w of all.length > 1 && all.slice(1).every(dumb) ? all : all.slice(1)) { for (const [re, x] of SHORT) if (re.test(w)) return x; const c = codeTrade(w); if (c) return c }
   return 'X'

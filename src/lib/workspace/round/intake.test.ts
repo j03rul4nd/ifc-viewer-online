@@ -24,6 +24,17 @@ describe('names', () => {
     expect(containerCode('BCN-IVO-ZZ-XX-M3-A-0002-P01.ifc')).not.toBe(c)
     for (const x of ['Hospital_ARQ_v03.ifc', 'casa.ifc', 'a-b-c-d-e-f.ifc']) expect(containerCode(x)).toBeNull()
   })
+  it('the services in one file are a discipline of their own, and never the next architecture', () => {
+    const of = (fileName: string): string => disciplineOf({ fileName })
+    expect(['Biblioteca-Instalaciones.ifc', 'Biblioteca_Instal·lacions.ifc', 'Library Services.ifc', 'Bibliothek_TGA.ifc', 'Biblioteca-Impianti-v2.ifc', 'Biblioteca-MEP.ifc'].map(of)).toEqual(['M', 'M', 'M', 'M', 'M', 'M'])
+    // The trade that is named wins, and the building is still the building.
+    expect(['Biblioteca-Instalaciones-Electricas.ifc', 'Biblioteca-Instalaciones-Fontaneria.ifc', 'Instalaciones-Arquitectura.ifc'].map(of)).toEqual(['E', 'P', 'A'])
+    const p = make('Biblioteca', [['Biblioteca-Arquitectura.ifc']])
+    expect(chainFor(p, of('Biblioteca-Instalaciones.ifc'), 'Biblioteca-Instalaciones.ifc')).toEqual({ stream: 'M', isNew: true })
+    // Beside the air conditioning, it is another model and not its next version.
+    const q = make('Biblioteca', [['Biblioteca-Climatizacion.ifc']])
+    expect(chainFor(q, 'M', 'Biblioteca-Instalaciones.ifc').isNew).toBe(true)
+  })
   it('a short word at the start is a discipline only when nothing else names the building', () => {
     const of = (fileName: string): string => disciplineOf({ fileName })
     // The letter of an option or of a tower is not a discipline.
@@ -214,7 +225,9 @@ describe('where it goes', () => {
     expect(proposeIntake([p], file('Torre_2.ifc', { projectGid: 'P' })).kind).toBe('ask')
     expect(proposeIntake([p], file('Torre_1_rev2.ifc', { projectGid: 'P' })).kind).toBe('sure')
     const q = make('Nave', [['Nave_ARQ_v1.ifc', { gid: 'Q' }]])
-    expect(proposeIntake([q], file('Nave_INST_v1.ifc', { projectGid: 'Q' })).kind).toBe('ask')
+    expect(proposeIntake([q], file('Nave_COCINA_v1.ifc', { projectGid: 'Q' })).kind).toBe('ask')
+    // A trade that is known goes to a chain of its own, and never on top of the other one.
+    for (const [w, d] of [['EST', 'S'], ['INST', 'M'], ['MEP', 'M']]) expect(picked(proposeIntake([q], file(`Nave_${w}_v1.ifc`, { projectGid: 'Q' }))).slice(0, 4)).toEqual(['sure', q.id, d, true])
   })
   it('a project id alone, from a template, is not enough', () => {
     const p = make('Torre', [['Torre_ARQ_v1.ifc', { gid: 'P' }]])

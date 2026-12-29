@@ -13,6 +13,8 @@ const DELIVERY = /(?<![\p{L}\d])(phase|fase|etapa|stage|entrega|entrega?da|lliur
 const TOOL = /^(?:rvt|revit|ac|archicad|tekla|allplan|ifc|r)?(?:20)?\d{2}$|^(?:rvt|revit|archicad|tekla|allplan|vectorworks|ifc|ifc\d.*|2x3|4x3|cv\d.*|rv\d.*)$/i
 const NOISE = /^(?:copy|copia|kopie|copie|final|def|definitivo|new|nuevo|nueva|old|model|modelo|modell|modèle|modello|export|exported|ok)$/i
 
+/** All the services in one model: it is not the architecture, nor only the air conditioning. */
+export const SERVICES = /^(?:mep|mepf|tga|inst|instal\p{L}*|services|impiant\p{L}*|haustechnik)$/iu
 /** Different ways to write one discipline are one word. Heating and ventilation are not: those are two models. */
 const TRADES: ReadonlyArray<[RegExp, string]> = [
   [/^(?:arq|arqui\w*|arch|archi\w*|arc|ark)$/i, '@A'],
@@ -20,6 +22,7 @@ const TRADES: ReadonlyArray<[RegExp, string]> = [
   [/^(?:ele|elc|elec\w*|el[eé]c\w*|elek\w*|elt|elett\w*)$/i, '@E'],
   [/^(?:hvac|mec|mec[aá]n\w*|mech\w*|clima|climatiz\w*)$/i, '@M'],
   [/^(?:plumb\w*|fon|fontaner\w*|san|sanea\w*|sanit\w*)$/i, '@P'],
+  [SERVICES, '@I'],
 ]
 /** Codes offices use for a model, and the discipline it is of. */
 const CODES: Readonly<Record<string, string>> = {
@@ -31,7 +34,7 @@ export const codeTrade = (word: string): string => CODES[word.toUpperCase()] ?? 
 
 /** The words that name the model: without its delivery, status, date, program, or what a download adds. */
 export function modelWords(fileName: string): string[] {
-  const bare = fileStem(fileName).normalize('NFC').replace(/\(\d+\)/g, ' ').replace(DATE, ' ').replace(DELIVERY, ' ')
+  const bare = fileStem(fileName).normalize('NFC').replace(/l·l/gi, 'll').replace(/\(\d+\)/g, ' ').replace(DATE, ' ').replace(DELIVERY, ' ')
   const out = bare.split(/[^\p{L}\p{M}\p{N}]+/u).filter((t) => t && !isRevision(t.toUpperCase()) && !isStatusLike(t.toUpperCase()) && !TOOL.test(t) && !NOISE.test(t))
   return [...new Set(out.map((t) => TRADES.find(([re]) => re.test(t))?.[1] ?? t.toUpperCase()))]
 }
