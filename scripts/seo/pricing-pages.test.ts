@@ -170,6 +170,9 @@ describe('pricing page HTML', () => {
     const html = renderPricingPage(lang)
     const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1])
     const product = ld['@graph'].find((g: { '@type': string }) => g['@type'] === 'Product')
+    // Search Console rejects a Product without an image.
+    expect(product.image).toMatch(/^https:\/\/www\.ifcvieweronline\.eu\/.+\.(png|jpg|webp)$/)
+    expect(product.description).toBeTruthy()
     const byName = Object.fromEntries(product.offers.map((o: { name: string; price: string; availability: string }) => [o.name, o]))
     expect(byName[c.names.free]).toMatchObject({ price: '0', priceCurrency: 'EUR', availability: 'https://schema.org/InStock' })
     const paid: [string, number][] = [[c.names.report, 19], [c.names.pro, 29], [c.names.project, 149], [c.names.organization, 490], [c.names.api, 99], [c.names.enterprise, 12000]]

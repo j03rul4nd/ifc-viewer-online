@@ -7,31 +7,39 @@
 //   • while the twin has a source of lift and piste states, its answers go to the map, and
 //     a note says what is being looked at. A simulated day says so for as long as it runs
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ViewerAPI } from '../../lib/viewer'
-import { useTwinDeviceStore } from '../../stores/twinDeviceStore'
+import { selectShownReadings, useTwinDeviceStore } from '../../stores/twinDeviceStore'
 import { useSceneStore } from '../../stores/sceneStore'
+import { useGeoStore } from '../../stores/geoStore'
 import { useSkiStateStore } from '../../stores/skiStateStore'
 import { parseReadings } from '../../lib/twin/devices'
 import { STALE_MS, countStates, dayMinute, sameStates, setSimulatedSkiArea, simulateSkiDayHere, statesOf, type SkiStates } from '../../lib/ski/ski-states'
 import { SIM_SKI_DAY, SKI_LIFTS_SOURCE, SKI_RUNS_SOURCE, answerOf, skiModeOf } from '../../lib/ski/ski-source'
+import SnowNote from './SnowNote'
+import { SNOW_SOURCE_ID, snowByHeight, snowPoints } from '../../lib/ski/measured-snow'
 import { useGeoCtl } from './useGeoController'
+import { useRootHeight } from '../../hooks/useRootHeight'
 
 const clockOf = (minute: number): string => `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(Math.floor(minute % 60)).padStart(2, '0')}`
 
 export default function SkiOnMap({ viewerApiRef }: { viewerApiRef: React.RefObject<ViewerAPI | null> }) {
+  const statusRef = useRootHeight('--map-status-h')
   const { t, i18n } = useTranslation('geo')
   const { getGeo } = useGeoCtl()
   const models = useSceneStore((s) => s.models)
   const mode = useTwinDeviceStore((s) => skiModeOf(s.sources))
+  const snow = useTwinDeviceStore((s) => s.sources.some((x) => x.id === SNOW_SOURCE_ID && x.enabled))
   const name = useTwinDeviceStore((s) => s.sources.find((x) => x.id === SKI_LIFTS_SOURCE)?.name ?? '')
   const [note, setNote] = useState<{ time: string; open: number; all: number; wind: number } | null>(null)
   const lang = useRef(i18n.language)
   lang.current = i18n.language
 
   // The wheels, and where they are now: the map moves under the model while it settles.
+  const area = useGeoStore((s) => !!s.sceneReport?.ski)
   useEffect(() => {
+    if (!area) return
     let over = false, timer = 0, busy = false
     void (async () => {
       const viewer = viewerApiRef.current, geo = await getGeo()
@@ -51,7 +59,7 @@ export default function SkiOnMap({ viewerApiRef }: { viewerApiRef: React.RefObje
       void look()
     })()
     return () => { over = true; window.clearInterval(timer) }
-  }, [models, getGeo, viewerApiRef])
+  }, [area, models, getGeo, viewerApiRef])
 
   useEffect(() => {
     if (mode === 'off') return
@@ -96,12 +104,29 @@ export default function SkiOnMap({ viewerApiRef }: { viewerApiRef: React.RefObje
     }
   }, [mode, getGeo])
 
-  if (mode === 'off') return null
+  // The white of the ground follows the depths measured, for as long as they are those of now.
+  const readings = useTwinDeviceStore(selectShownReadings), at = useTwinDeviceStore((s) => s.timeAt)
+  const [hour, setHour] = useState(0)
+  useEffect(() => { if (!snow) return; const t = window.setInterval(() => setHour((h) => h + 1), 600_000); return () => window.clearInterval(t) }, [snow])
+  const depths = useMemo(() => (snow ? snowPoints(readings.values(), at ?? Date.now()).fresh.filter((p) => p.altM !== null) : []), [snow, readings, at, hour])
+  const knotsKey = JSON.stringify(snowByHeight(depths))
+  useEffect(() => {
+    let over = false
+    void getGeo()?.then((geo) => { if (!over) geo.setMeasuredSnow(JSON.parse(knotsKey) as ReturnType<typeof snowByHeight>) })
+    return () => { over = true }
+  }, [knotsKey, getGeo])
+  useEffect(() => () => { void getGeo()?.then((geo) => geo.setMeasuredSnow(null)) }, [getGeo])
+
+  // Before the map has the lifts there is nothing to say of their day.
+  const day = mode !== 'off' && area
+  if (!day && !snow) return null
   return (
-    <div
+    // What is simulated and what is measured never share a box.
+    <div ref={statusRef} className="absolute z-20 left-1/2 -translate-x-1/2 top-[var(--top-status)] w-max max-w-[min(620px,calc(100%-24px))] flex flex-wrap items-stretch justify-center gap-1.5 pointer-events-none">
+    {day && <div
       data-ski-states={mode}
       data-map-status=""
-      className="absolute z-20 left-1/2 -translate-x-1/2 top-[var(--top-status)] w-max max-w-[min(440px,calc(100%-24px))] pointer-events-none px-3 py-1.5 rounded-[9px] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border-strong)] shadow-lg text-center"
+      className="px-3 py-1.5 rounded-[9px] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border-strong)] shadow-lg text-center"
     >
       <div role="status" className="text-[12.5px] font-semibold text-[var(--text)] leading-snug">{mode === 'simulated' ? t('ski.states.chip') : t('ski.states.chipLive', { name })}</div>
       {note && (
@@ -109,6 +134,8 @@ export default function SkiOnMap({ viewerApiRef }: { viewerApiRef: React.RefObje
           {note.time ? t('ski.states.clock', note) : t('ski.states.none')}{note.wind > 0 && ` · ${t('ski.states.wind', { n: note.wind })}`}
         </div>
       )}
+    </div>}
+    <SnowNote drawn={knotsKey === 'null' ? 0 : depths.length} />
     </div>
   )
 }

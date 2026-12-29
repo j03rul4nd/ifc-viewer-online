@@ -14,6 +14,7 @@ import BimoMascot                  from './mascot/BimoMascot'
 import TableOfContents, { extractHeadings, slugify } from './blog/TableOfContents'
 import CodeBlock                   from './blog/CodeBlock'
 import { BlogVideo }               from './blog/BlogVideo'
+import { BeforeAfter } from './blog/BeforeAfter'
 import ArticleTools                 from './blog/ArticleTools'
 import SiteFooter from './site-header/SiteFooter'
 import { articleToolsCopy } from '../lib/article-tools-copy'
@@ -346,6 +347,7 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
       const src = asset(localizedSrc(block.src, block.localized, lang))
       const srcSet = block.srcSet?.map((item) => `${asset(localizedSrc(item.src, block.localized, lang))} ${item.width}w`).join(', ')
       const ui = editorialCopy(lang)
+      if (block.before) return <BeforeAfter after={block} before={block.before} />
       return (
         <AnnotatedImage
           annotations={block.annotations}

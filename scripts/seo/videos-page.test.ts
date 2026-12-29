@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { LANGS, SITEMAP_START, render, sitemapBlock, updateLlms, updateSitemap } from './generate-videos-page'
 import { SLUGS } from './core-landings/pages'
 import {
-  FEATURED, LANDING_PATHS, VIDEOS_COPY, allClips, clipHref, clipIds, clipLine, videoClip, videosPath,
+  FEATURED, REPLACED, LANDING_PATHS, VIDEOS_COPY, allClips, clipHref, clipIds, clipLine, videoClip, videosPath,
 } from '../../src/lib/videos/videos-page'
 import { EVERY_BLOG_POST } from '../../src/lib/blog-i18n'
 import manifest from '../../public/media/launch/manifest.json'
@@ -39,7 +39,9 @@ describe('videos page', () => {
   })
 
   it('is driven by the manifest: every clip id shows, film first, every file exists', () => {
-    const ids = [...new Set((manifest as { videos: { id: string }[] }).videos.map((v) => v.id))]
+    const every = [...new Set((manifest as { videos: { id: string }[] }).videos.map((v) => v.id))]
+    // An older film leaves the page only when one that takes its place is there.
+    const ids = every.filter((id) => !REPLACED[id]?.some((by) => every.includes(by)))
     expect(clipIds().sort()).toEqual(ids.sort())
     expect(clipIds()[0]).toBe(FEATURED)
     for (const l of LANGS) {
@@ -50,7 +52,11 @@ describe('videos page', () => {
         expect(html, `${l} ${c.id}`).toContain(`data-clip="${c.id}"`)
         // Some ads are landscape only (the phone layout has no clash tool): no 9:16 link then.
         for (const f of [c.landscape.src, c.landscape.poster, ...(c.vertical ? [c.vertical.src] : [])]) expect(existsSync(join(PUBLIC, f)), f).toBe(true)
-        if (c.vertical) expect(html).toContain(`href="${c.vertical.src}" download`)
+        if (c.vertical) {
+          const link = html.slice(html.indexOf(`href="${c.vertical.src}" download`)).split('</a>')[0]
+          expect(link, `${l} ${c.id}`).toContain(c.vertical.width === 1080 && c.vertical.height === 1350 ? '4:5' : '9:16')
+          expect(link).not.toContain('{')
+        }
         expect(html).toContain(`href="${clipHref(c.id, l)}"`)
         expect(html).toContain(`"@id": "https://www.ifcvieweronline.eu${videosPath(l)}#${c.id}"`)
       }
@@ -96,6 +102,7 @@ describe('videos page', () => {
       }
       expect(Object.keys(c.lines).sort(), l).toEqual(Object.keys(VIDEOS_COPY.en.lines).sort())
       expect(c.vertical, l).toContain('{mb}')
+      expect(c.vertical, l).toContain('{shape}')
       expect(c.secs, l).toContain('{s}')
       expect(c.title.length, l).toBeLessThanOrEqual(60)
       expect(c.desc.length, l).toBeLessThanOrEqual(160)

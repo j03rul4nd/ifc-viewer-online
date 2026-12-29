@@ -42,7 +42,7 @@
       "isPartOf": {
         "@id": "https://www.ifcvieweronline.eu/"
       },
-      "dateModified": "2026-12-23"
+      "dateModified": "2026-12-28"
     },
     {
       "@type": "Dataset",
@@ -257,6 +257,10 @@
     .files li { display: flex; flex-direction: column; background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: var(--r-media); overflow: hidden; }
     .files img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--lc-line); }
     .files .in { display: flex; flex-direction: column; flex: 1; padding: 18px 20px 20px; }
+    .files .more { margin-top: 12px; font-size: 14px; }
+    .files .more summary { cursor: pointer; padding: 6px 0; }
+    .files .more ul { list-style: none; display: grid; gap: 4px; margin-top: 4px; overflow-wrap: anywhere; }
+    .files .more li { display: block; background: none; border: 0; border-radius: 0; }
     .files h3 { font-size: 17px; font-weight: 650; margin-bottom: 6px; }
     .files p { font-size: 15px; color: var(--lc-text-2); margin-bottom: 14px; }
     .files dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 14px; color: var(--lc-text-2); margin: auto 0 16px; }
@@ -557,7 +561,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="section" id="files">
       <div class="container">
         <h2>Los archivos</h2>
-        <p class="sub">Todos son IFC4. Si buscas IFC2x3 o IFC 4.3, mira las otras colecciones más abajo.</p>
+        <p class="sub">Todos son IFC4. Si buscas IFC 4.3, mira los modelos más grandes, más abajo; para IFC2x3, las otras colecciones.</p>
         <ul class="files">
           <li><img src="/demo-thumbs/sample-hello.jpg" width="640" height="400" loading="lazy" decoding="async" alt="Hola mundo, IFC" />
             <div class="in"><h3>Hola mundo</h3><p>El más pequeño. Ábrelo en un editor de texto para leerlo, o úsalo en la primera prueba de un parser.</p>
@@ -611,6 +615,72 @@ footer.sf.sf{--m:.24px;font-size:15px}
           </li>
         </ul>
         <p class="note">Datos leídos de los propios archivos.</p>
+      </div>
+    </section>
+    <section class="section" id="on-the-map">
+      <div class="container">
+        <h2>Modelos más grandes, cada uno en su sitio del mapa</h2>
+        <p class="sub">Puentes, túneles, estaciones y edificios que se abren sobre un mapa 3D, con su terreno y sus calles alrededor.</p>
+        <ul class="files">
+          <li><img src="/blog/images/kyoto-footbridge-800x450.jpg" width="800" height="450" loading="lazy" decoding="async" alt="Pasarela en Kioto, IFC" />
+            <div class="in"><h3>Pasarela en Kioto</h3><p>IfcBridge con sus partes, de los pilotes al pasamanos. Para probar puentes en IFC 4.3. <a href="/es/blog/ifc-bridge-model-example/">Leer el artículo</a></p>
+            <dl><dt>Esquema</dt><dd>IFC4X3_ADD2</dd><dt>Tamaño</dt><dd>4,1 MB</dd><dt>Objetos con geometría</dt><dd>419</dd></dl>
+            <div class="acts"><a class="btn" href="/es/?scene=/scenes/kyoto-footbridge.scene.json&amp;validate=0" data-cta="sample_open_map" aria-label="Abrir en el mapa: Pasarela en Kioto">Abrir en el mapa</a><a href="/models/kyoto-footbridge/kyoto-footbridge.ifc" download="kyoto-footbridge.ifc" data-cta="sample_download" aria-label="Descargar: kyoto-footbridge.ifc">Descargar</a></div></div>
+          </li>
+          <li><img src="/blog/images/tunnel-at-work-800x450.jpg" width="800" height="450" loading="lazy" decoding="async" alt="Túnel de carretera en seis archivos, IFC" />
+            <div class="in"><h3>Túnel de carretera en seis archivos</h3><p>Estructura, carretera, ventilación, electricidad, seguridad y drenaje. Para probar varias disciplinas y sistemas conectados. <a href="/es/blog/tunnel-bim-model-ventilation-systems/">Leer el artículo</a></p>
+            <dl><dt>Esquema</dt><dd>IFC4X3_ADD2</dd><dt>Tamaño</dt><dd>4,9 MB · 6 archivos</dd><dt>Objetos con geometría</dt><dd>908</dd></dl>
+            <div class="acts"><a class="btn" href="/es/?scene=/scenes/envalira-tunnel-day.scene.json&amp;validate=0" data-cta="sample_open_map" aria-label="Abrir en el mapa: Túnel de carretera en seis archivos">Abrir en el mapa</a></div>
+            <details class="more"><summary>Archivos para descargar</summary><ul><li><a href="/models/envalira/tunnel-structure.ifc" download="tunnel-structure.ifc" data-cta="sample_download" aria-label="Descargar: tunnel-structure.ifc">tunnel-structure.ifc</a></li><li><a href="/models/envalira/tunnel-road.ifc" download="tunnel-road.ifc" data-cta="sample_download" aria-label="Descargar: tunnel-road.ifc">tunnel-road.ifc</a></li><li><a href="/models/envalira/tunnel-ventilation.ifc" download="tunnel-ventilation.ifc" data-cta="sample_download" aria-label="Descargar: tunnel-ventilation.ifc">tunnel-ventilation.ifc</a></li><li><a href="/models/envalira/tunnel-electrical.ifc" download="tunnel-electrical.ifc" data-cta="sample_download" aria-label="Descargar: tunnel-electrical.ifc">tunnel-electrical.ifc</a></li><li><a href="/models/envalira/tunnel-safety.ifc" download="tunnel-safety.ifc" data-cta="sample_download" aria-label="Descargar: tunnel-safety.ifc">tunnel-safety.ifc</a></li><li><a href="/models/envalira/tunnel-drainage.ifc" download="tunnel-drainage.ifc" data-cta="sample_download" aria-label="Descargar: tunnel-drainage.ifc">tunnel-drainage.ifc</a></li></ul></details></div>
+          </li>
+          <li><img src="/blog/images/wind-turbine-800x450.jpg" width="800" height="450" loading="lazy" decoding="async" alt="Aerogenerador en una sierra, IFC" />
+            <div class="in"><h3>Aerogenerador en una sierra</h3><p>Un aerogenerador de 199,5 m, de la zapata a la sala de máquinas, y uno pequeño de los años noventa. Para probar cortes y modelos muy altos. <a href="/es/blog/wind-turbine-ifc-model/">Leer el artículo</a></p>
+            <dl><dt>Esquema</dt><dd>IFC4X3_ADD2</dd><dt>Tamaño</dt><dd>4,1 MB · 2 archivos</dd><dt>Objetos con geometría</dt><dd>242</dd></dl>
+            <div class="acts"><a class="btn" href="/es/?scene=/scenes/wind-turbine-navarre.scene.json&amp;validate=0" data-cta="sample_open_map" aria-label="Abrir en el mapa: Aerogenerador en una sierra">Abrir en el mapa</a></div>
+            <details class="more"><summary>Archivos para descargar</summary><ul><li><a href="/models/wind-turbine/wind-turbine-navarre.ifc" download="wind-turbine-navarre.ifc" data-cta="sample_download" aria-label="Descargar: wind-turbine-navarre.ifc">wind-turbine-navarre.ifc</a></li><li><a href="/models/wind-turbine/wind-turbine-old-size.ifc" download="wind-turbine-old-size.ifc" data-cta="sample_download" aria-label="Descargar: wind-turbine-old-size.ifc">wind-turbine-old-size.ifc</a></li></ul></details></div>
+          </li>
+          <li><img src="/blog/images/snow-gondola-800x450.jpg" width="800" height="450" loading="lazy" decoding="async" alt="Estación de telecabina en la nieve, IFC" />
+            <div class="in"><h3>Estación de telecabina en la nieve</h3><p>Una estación con su motor, tornos y luces, y dos medidores de nieve. Para probar sensores y sus lecturas. <a href="/es/blog/3d-ski-map-measured-snow-gondola/">Leer el artículo</a></p>
+            <dl><dt>Esquema</dt><dd>IFC4X3_ADD2</dd><dt>Tamaño</dt><dd>509 KB · 2 archivos</dd><dt>Objetos con geometría</dt><dd>245</dd></dl>
+            <div class="acts"><a class="btn" href="/es/?scene=/scenes/reinswald-gondola.scene.json&amp;validate=0" data-cta="sample_open_map" aria-label="Abrir en el mapa: Estación de telecabina en la nieve">Abrir en el mapa</a></div>
+            <details class="more"><summary>Archivos para descargar</summary><ul><li><a href="/models/ski/reinswald-gondola-station.ifc" download="reinswald-gondola-station.ifc" data-cta="sample_download" aria-label="Descargar: reinswald-gondola-station.ifc">reinswald-gondola-station.ifc</a></li><li><a href="/models/ski/reinswald-snow-gauge-top.ifc" download="reinswald-snow-gauge-top.ifc" data-cta="sample_download" aria-label="Descargar: reinswald-snow-gauge-top.ifc">reinswald-snow-gauge-top.ifc</a></li></ul></details></div>
+          </li>
+          <li><img src="/blog/images/station-live-trains-800x450.jpg" width="800" height="450" loading="lazy" decoding="async" alt="Estación de metro en Tokio, IFC" />
+            <div class="in"><h3>Estación de metro en Tokio</h3><p>Andenes, escaleras, ascensores y una boca en la calle. La escena añade los trenes. <a href="/es/blog/ifc-station-live-trains-tokyo/">Leer el artículo</a></p>
+            <dl><dt>Esquema</dt><dd>IFC4X3_ADD2</dd><dt>Tamaño</dt><dd>9,9 MB · 2 archivos</dd><dt>Objetos con geometría</dt><dd>1404</dd></dl>
+            <div class="acts"><a class="btn" href="/es/?scene=/scenes/tokyo-tochomae-station.scene.json&amp;validate=0" data-cta="sample_open_map" aria-label="Abrir en el mapa: Estación de metro en Tokio">Abrir en el mapa</a></div>
+            <details class="more"><summary>Archivos para descargar</summary><ul><li><a href="/models/tokyo/tochomae-station.ifc" download="tochomae-station.ifc" data-cta="sample_download" aria-label="Descargar: tochomae-station.ifc">tochomae-station.ifc</a></li><li><a href="/models/tokyo/tochomae-a4-entrance.ifc" download="tochomae-a4-entrance.ifc" data-cta="sample_download" aria-label="Descargar: tochomae-a4-entrance.ifc">tochomae-a4-entrance.ifc</a></li></ul></details></div>
+          </li>
+          <li><img src="/blog/images/flat-renovation-800x450.jpg" width="800" height="450" loading="lazy" decoding="async" alt="Reforma de un piso en Barcelona, IFC" />
+            <div class="in"><h3>Reforma de un piso en Barcelona</h3><p>Existente, derribado, nuevo y temporal en un solo archivo. Para probar la propiedad Status y los filtros. <a href="/es/blog/ifc-renovation-existing-demolished-new/">Leer el artículo</a></p>
+            <dl><dt>Esquema</dt><dd>IFC4X3_ADD2</dd><dt>Tamaño</dt><dd>1,8 MB</dd><dt>Objetos con geometría</dt><dd>187</dd></dl>
+            <div class="acts"><a class="btn" href="/es/?scene=/scenes/barcelona-flat-renovation.scene.json&amp;validate=0" data-cta="sample_open_map" aria-label="Abrir en el mapa: Reforma de un piso en Barcelona">Abrir en el mapa</a><a href="/models/barcelona-flat/renovated-flat-three-states.ifc" download="renovated-flat-three-states.ifc" data-cta="sample_download" aria-label="Descargar: renovated-flat-three-states.ifc">Descargar</a></div></div>
+          </li>
+          <li><img src="/blog/images/hillside-house-800x450.jpg" width="800" height="450" loading="lazy" decoding="async" alt="Casa en una ladera empinada, IFC" />
+            <div class="in"><h3>Casa en una ladera empinada</h3><p>Una casa, sus muros de contención y su excavación. Para probar IfcEarthworksCut, IfcEarthworksFill y volúmenes. <a href="/es/blog/ifc-cut-and-fill-sloping-site/">Leer el artículo</a></p>
+            <dl><dt>Esquema</dt><dd>IFC4X3_ADD2</dd><dt>Tamaño</dt><dd>6 MB · 2 archivos</dd><dt>Objetos con geometría</dt><dd>179</dd></dl>
+            <div class="acts"><a class="btn" href="/es/?scene=/scenes/hillside-house.scene.json&amp;validate=0" data-cta="sample_open_map" aria-label="Abrir en el mapa: Casa en una ladera empinada">Abrir en el mapa</a></div>
+            <details class="more"><summary>Archivos para descargar</summary><ul><li><a href="/models/hillside-house/hillside-house.ifc" download="hillside-house.ifc" data-cta="sample_download" aria-label="Descargar: hillside-house.ifc">hillside-house.ifc</a></li><li><a href="/models/hillside-house/hillside-excavation.ifc" download="hillside-excavation.ifc" data-cta="sample_download" aria-label="Descargar: hillside-excavation.ifc">hillside-excavation.ifc</a></li></ul></details></div>
+          </li>
+          <li><img src="/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="Casa de vecinos en Barcelona, IFC" />
+            <div class="in"><h3>Casa de vecinos en Barcelona</h3><p>Pisos, escalera, ascensor, trasteros y patios entre dos medianeras. <a href="/es/blog/ifc-housing-stairs-common-areas/">Leer el artículo</a></p>
+            <dl><dt>Esquema</dt><dd>IFC4X3_ADD2</dd><dt>Tamaño</dt><dd>4,1 MB</dd><dt>Objetos con geometría</dt><dd>557</dd></dl>
+            <div class="acts"><a class="btn" href="/es/?scene=/scenes/barcelona-eixample-house.scene.json&amp;validate=0" data-cta="sample_open_map" aria-label="Abrir en el mapa: Casa de vecinos en Barcelona">Abrir en el mapa</a><a href="/models/housing/eixample-house-party-walls.ifc" download="eixample-house-party-walls.ifc" data-cta="sample_download" aria-label="Descargar: eixample-house-party-walls.ifc">Descargar</a></div></div>
+          </li>
+          <li><img src="/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="Centro comercial con doce tiendas, IFC" />
+            <div class="in"><h3>Centro comercial con doce tiendas</h3><p>Una galería y un archivo por tienda. Para probar muchos archivos pequeños en un mismo sitio. <a href="/es/blog/ifc-shop-units-shopping-centre/">Leer el artículo</a></p>
+            <dl><dt>Esquema</dt><dd>IFC4X3_ADD2</dd><dt>Tamaño</dt><dd>14,1 MB · 13 archivos</dd><dt>Objetos con geometría</dt><dd>2413</dd></dl>
+            <div class="acts"><a class="btn" href="/es/?scene=/scenes/shopping-centre-shops.scene.json&amp;validate=0" data-cta="sample_open_map" aria-label="Abrir en el mapa: Centro comercial con doce tiendas">Abrir en el mapa</a></div>
+            <details class="more"><summary>Archivos para descargar</summary><ul><li><a href="/models/mall-shops/mall-gallery.ifc" download="mall-gallery.ifc" data-cta="sample_download" aria-label="Descargar: mall-gallery.ifc">mall-gallery.ifc</a></li><li><a href="/models/mall-shops/unit-a-01-restaurant.ifc" download="unit-a-01-restaurant.ifc" data-cta="sample_download" aria-label="Descargar: unit-a-01-restaurant.ifc">unit-a-01-restaurant.ifc</a></li><li><a href="/models/mall-shops/unit-a-02-bookshop.ifc" download="unit-a-02-bookshop.ifc" data-cta="sample_download" aria-label="Descargar: unit-a-02-bookshop.ifc">unit-a-02-bookshop.ifc</a></li><li><a href="/models/mall-shops/unit-a-03-shoes.ifc" download="unit-a-03-shoes.ifc" data-cta="sample_download" aria-label="Descargar: unit-a-03-shoes.ifc">unit-a-03-shoes.ifc</a></li><li><a href="/models/mall-shops/unit-a-04-clothes.ifc" download="unit-a-04-clothes.ifc" data-cta="sample_download" aria-label="Descargar: unit-a-04-clothes.ifc">unit-a-04-clothes.ifc</a></li><li><a href="/models/mall-shops/unit-b-01-supermarket.ifc" download="unit-b-01-supermarket.ifc" data-cta="sample_download" aria-label="Descargar: unit-b-01-supermarket.ifc">unit-b-01-supermarket.ifc</a></li><li><a href="/models/mall-shops/unit-b-02-pharmacy.ifc" download="unit-b-02-pharmacy.ifc" data-cta="sample_download" aria-label="Descargar: unit-b-02-pharmacy.ifc">unit-b-02-pharmacy.ifc</a></li><li><a href="/models/mall-shops/unit-b-03-electronics.ifc" download="unit-b-03-electronics.ifc" data-cta="sample_download" aria-label="Descargar: unit-b-03-electronics.ifc">unit-b-03-electronics.ifc</a></li><li><a href="/models/mall-shops/unit-b-04-cafe.ifc" download="unit-b-04-cafe.ifc" data-cta="sample_download" aria-label="Descargar: unit-b-04-cafe.ifc">unit-b-04-cafe.ifc</a></li><li><a href="/models/mall-shops/unit-b-05-sport.ifc" download="unit-b-05-sport.ifc" data-cta="sample_download" aria-label="Descargar: unit-b-05-sport.ifc">unit-b-05-sport.ifc</a></li><li><a href="/models/mall-shops/unit-b-06-clothes.ifc" download="unit-b-06-clothes.ifc" data-cta="sample_download" aria-label="Descargar: unit-b-06-clothes.ifc">unit-b-06-clothes.ifc</a></li><li><a href="/models/mall-shops/unit-b-07-hairdresser.ifc" download="unit-b-07-hairdresser.ifc" data-cta="sample_download" aria-label="Descargar: unit-b-07-hairdresser.ifc">unit-b-07-hairdresser.ifc</a></li><li><a href="/models/mall-shops/unit-b-08-optician.ifc" download="unit-b-08-optician.ifc" data-cta="sample_download" aria-label="Descargar: unit-b-08-optician.ifc">unit-b-08-optician.ifc</a></li></ul></details></div>
+          </li>
+          <li><img src="/images/gis/road-tunnel-toll-plaza-ifc-model-mountain-pass-3d-map-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="Boca de túnel y peaje, IFC" />
+            <div class="in"><h3>Boca de túnel y peaje</h3><p>Dos archivos en un puerto de montaña, por encima y por debajo del suelo del mapa. <a href="/es/blog/ifc-road-tunnel-model-3d-map/">Leer el artículo</a></p>
+            <dl><dt>Esquema</dt><dd>IFC4X3_ADD2</dd><dt>Tamaño</dt><dd>2,2 MB · 2 archivos</dd><dt>Objetos con geometría</dt><dd>838</dd></dl>
+            <div class="acts"><a class="btn" href="/es/?scene=/scenes/envalira-tunnel-toll.scene.json&amp;validate=0" data-cta="sample_open_map" aria-label="Abrir en el mapa: Boca de túnel y peaje">Abrir en el mapa</a></div>
+            <details class="more"><summary>Archivos para descargar</summary><ul><li><a href="/models/envalira/envalira-tunnel-demo.ifc" download="envalira-tunnel-demo.ifc" data-cta="sample_download" aria-label="Descargar: envalira-tunnel-demo.ifc">envalira-tunnel-demo.ifc</a></li><li><a href="/models/envalira/envalira-toll-demo.ifc" download="envalira-toll-demo.ifc" data-cta="sample_download" aria-label="Descargar: envalira-toll-demo.ifc">envalira-toll-demo.ifc</a></li></ul></details></div>
+          </li>
+        </ul>
+        <p class="note">Los lugares son reales; las construcciones son nuestras e inventadas. Ninguna es un proyecto para construir. Datos leídos de los propios archivos.</p>
       </div>
     </section>
     <section class="section">

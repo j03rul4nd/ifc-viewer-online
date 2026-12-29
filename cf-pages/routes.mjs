@@ -96,6 +96,8 @@ export function buildRedirects({ vercel, files, models }) {
     if (/\(\?|\(\.\*\)|\[/.test(r.source)) throw new Error(`Cannot convert redirect ${r.source}`)
     for (const { path, params } of expand(r.source)) {
       fixed.push(`${path} ${fill(r.destination, params)} ${r.permanent ? 301 : 302}`)
+      // A retired article had a Markdown copy too; search engines still ask for it.
+      if (/^(\/[a-z]{2})?\/blog\/[^/]+\/$/.test(path)) fixed.push(`${path.slice(0, -1)}.md ${fill(r.destination, params)} ${r.permanent ? 301 : 302}`)
     }
   }
   for (const { name, dir } of models) {
@@ -109,7 +111,7 @@ export function buildRedirects({ vercel, files, models }) {
   open.push(...app.open)
   if (fixed.length > 2000) throw new Error(`${fixed.length} static redirects, Pages allows 2000`)
   if (open.length > 100) throw new Error(`${open.length} dynamic redirects, Pages allows 100`)
-  return [...fixed, ...open]
+  return [...new Set([...fixed, ...open])] // vercel.json names some addresses twice
 }
 
 /**

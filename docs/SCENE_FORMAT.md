@@ -83,6 +83,7 @@ In the app, **Share → Digital-twin scene** does three things:
 | `view.camera` | `?camera=px,py,pz,tx,ty,tz` (new) | applied after the map's own fly-in, so it is the last word |
 | `view.section` | `?section=px,py,pz,nx,ny,nz` | one section cut, `{ point, normal }`: a point on the plane and the direction of the side that stays. It cuts the models and the map. A vertical cut shows the ground under the street as a drawn face, open where a model lies in it; its layers are tones, not geology |
 | `view.finish` | `?finish=file` | `file` shows the colours written in the IFC; without it a model has the palette by class. On the map, a model that lies under the ground (6 m or more, most of its height) also gets light inside, from its own lamps where it has them (`view.interior`); no other scene is touched |
+| `view.anchor` | `?anchor=first` | the map stands on the first model of the list. Without it, it stands on the model that attached last, whose place in the scene can differ from one opening to the next: use it in a scene with several located models and cameras of its own |
 | `view.interior` | `?interior=on,1,4200` | the light inside a model under the ground, `{ on, level, kelvin }`: worked out once in the browser from the model's own lamps (`IfcLightFixture`) and what stands in their way. A demo of light, not a lighting calculation: no lux value is given. Without lamps in the model there is only an even light and no control |
 | `view.rails` | `?rails=y,carM,w1,w2;…` | mapped tracks whose height the models know: `{ ways: ["w123"], y, carM? }`, `y` is the top of the rails in scene metres. Moving trains run there and are drawn in every view of the ground; without it an underground track has a typical depth and shows only in the see-through view. `carM` (default 20) is the length of one car, and the whole car is scaled by it |
 
@@ -153,6 +154,8 @@ articles and kiosks, wherever the scene explorer runs.
   - The viewer picks the reader's language, then its base language, then English.
 - **`binding`:** the step frames that binding's elements and shows its live value and state. `{value}` in the text quotes the value, or an ellipsis until it arrives.
 - **`camera`:** scene coordinates, as in `view.camera`. When present, it wins over `binding` for where the camera goes.
+- **`show`:** ids of the bindings in force during the step. A binding that another step shows and this one does not rests until its turn; a binding no step names always holds. One file with what was, the works and what will be can show each in turn: see `public/scenes/barcelona-flat-renovation.scene.json`.
+- **`section`:** one cut during the step, `{ "point": [x, y, z], "normal": [x, y, z] }`, where `normal` points to the side that stays, as in `view.section`. It cuts the models and the ground of the map, so a step can look inside a tower or at a footing under the grass. In a tour with any cut, the steps without one show the scene whole: see `public/scenes/wind-turbine-navarre.scene.json`.
 
 **Behaviour:**
 - The tour never takes over:

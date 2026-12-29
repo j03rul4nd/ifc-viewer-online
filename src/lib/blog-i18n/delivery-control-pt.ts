@@ -79,7 +79,7 @@ const T: DeliveryControlText = {
     honest1: 'Tudo o que foi descrito é grátis e roda no seu navegador. É limitado de propósito:',
     honestList: [
       'As decisões ficam neste navegador. Outro coordenador em outra máquina não as vê, a menos que você envie a exportação.',
-      'Um relatório prova que não foi editado e qual arquivo descreve. Não prova quem executou a verificação.',
+      'Um relatório mostra as alterações feitas à mão e diz qual arquivo descreve. Não prova quem executou a verificação, e alguém com conhecimentos técnicos poderia criar outro: quando for importante, solte você mesmo o IFC e o resultado é calculado de novo.',
       'Não há caixa de entrada: os arquivos continuam chegando a você por e-mail ou por pasta compartilhada.',
     ],
     demoTitle: 'Teste com dados de exemplo',
@@ -269,7 +269,7 @@ const T: DeliveryControlText = {
     faqs: [
       { q: 'O que é a impressão digital do relatório?', a: 'O SHA-256 do conteúdo do relatório. Se alguém mudar um resultado, uma nota ou uma data no relatório, a impressão digital deixa de coincidir e a página avisa que o relatório foi editado depois da verificação.' },
       { q: 'Como o cliente sabe que o relatório é sobre o arquivo dele?', a: 'O relatório traz o SHA-256 do IFC. Quando o cliente solta o relatório e o IFC juntos, a página confirma se são o mesmo arquivo.' },
-      { q: 'O relatório prova quem executou a verificação?', a: 'Não. Prova que o relatório não foi editado e qual arquivo descreve. Um certificado hospedado e assinado pelo nosso servidor, que também provaria quando e onde foi executada, está em acesso antecipado.' },
+      { q: 'O relatório prova quem executou a verificação?', a: 'Não. Mostra se o relatório foi alterado à mão e qual arquivo descreve. Um certificado hospedado e assinado pelo nosso servidor, que também provaria quando e onde foi executada, está em acesso antecipado.' },
       { q: 'O relatório é uma certificação oficial?', a: 'Não. É uma verificação automática contra os requisitos que você definiu. O próprio relatório diz isso.' },
     ],
     intro1: 'Todo consultor BIM já mandou ao cliente a captura de tela de um painel verde. Todo cliente já aprendeu que uma captura de tela prova muito pouco: pode ser outro arquivo, uma revisão antiga ou um número mais bonito digitado à mão.',
@@ -312,7 +312,7 @@ const T: DeliveryControlText = {
     verifySteps: [
       { title: 'Abra a página de controle de entregas', body: 'Com o mesmo pacote de requisitos: você envia o arquivo do pacote ou eles já o têm porque o escreveram.' },
       { title: 'Solte o relatório e o IFC juntos', body: 'Na aba de verificação. Os dois ficam no computador deles.' },
-      { title: 'Leia as duas linhas', body: '“Relatório não editado” significa que a impressão digital coincide. “Mesmo ficheiro do relatório” significa que o hash do IFC coincide. Se o relatório foi feito para outro pacote, a página também avisa.' },
+      { title: 'Leia as duas linhas', body: '“Nenhuma alteração encontrada no relatório” significa que a impressão digital coincide. “Mesmo ficheiro do relatório” significa que o hash do IFC coincide. Se o relatório foi feito para outro pacote, a página também avisa.' },
     ],
     shotVerified: {
       alt: 'Tela de quem recebe mostrando um relatório solto marcado como não editado e como o mesmo arquivo do IFC',
@@ -321,7 +321,7 @@ const T: DeliveryControlText = {
     limitsH: 'O que prova e o que não prova',
     limits1: 'Seja preciso com o cliente sobre isso; exagerar é a forma mais rápida de perder a confiança que você está construindo.',
     limitsList: [
-      'Prova que o relatório não foi alterado depois da verificação e qual arquivo descreve.',
+      'Mostra se o relatório foi alterado à mão depois da verificação e qual arquivo descreve. Alguém com conhecimentos técnicos poderia criar outro: quando for importante, faça você mesmo a verificação do IFC.',
       'Prova quais requisitos foram aplicados, porque estão dentro do relatório.',
       'Não prova quem executou a verificação nem em qual computador. Um remetente determinado poderia rodá-la, não gostar do resultado, alterar o modelo e rodá-la de novo; o relatório final continuaria sendo honesto sobre o arquivo final.',
       'Não é uma certificação oficial, e o relatório diz isso.',

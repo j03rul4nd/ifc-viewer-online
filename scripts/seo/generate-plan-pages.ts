@@ -121,6 +121,8 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
   const alternates = [...PRICING_LANGS.map((l) => `  <link rel="alternate" hreflang="${l}" href="${SITE}${planPath(l, plan)}" />`),
     `  <link rel="alternate" hreflang="x-default" href="${SITE}${planPath('en', plan)}" />`].join('\n')
   const price = plan === 'report' ? PRICES.report.single : PRICES[plan].monthly
+  const hero = HERO[plan]
+  const image = `${SITE}${'still' in hero ? hero.still : `${hero.clip}-poster.jpg`}`
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -128,12 +130,11 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: c.meta.title.split(' — ')[0], item: SITE + pricingPath(lang) },
         { '@type': 'ListItem', position: 2, name: c.names[plan], item: url }] },
-      { '@type': 'Product', name: `IFC Viewer Online ${c.names[plan]}`, url, brand: { '@type': 'Brand', name: 'IFC Viewer Online' },
+      { '@type': 'Product', name: `IFC Viewer Online ${c.names[plan]}`, url, description, image, brand: { '@type': 'Brand', name: 'IFC Viewer Online' },
         offers: { '@type': 'Offer', price: String(price), priceCurrency: 'EUR', availability: 'https://schema.org/PreOrder', url } },
       { '@type': 'FAQPage', mainEntity: t.faq.map(({ q, a }) => ({ '@type': 'Question', name: fill(q, v), acceptedAnswer: { '@type': 'Answer', text: fill(a, v) } })) },
     ],
   }
-  const hero = HERO[plan]
   // Pro's report section shows the delivery report picture: use the report page's caption for it.
   const altOf = (i: number) => (plan === 'pro' && i === 2 ? d.plans.report.features[2].alt : t.features[i].alt)
   const features = t.features.map((x, i) => `
@@ -168,7 +169,7 @@ ${alternates}
   <meta property="og:title" content="${esc(title)}" />
   <meta property="og:description" content="${esc(description)}" />
   <meta property="og:site_name" content="IFC Viewer Online" />
-  <meta property="og:image" content="${SITE}${'still' in hero ? hero.still : `${hero.clip}-poster.jpg`}" />
+  <meta property="og:image" content="${image}" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/fonts.css" />

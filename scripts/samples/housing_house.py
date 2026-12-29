@@ -84,12 +84,14 @@ class House:
         self.m = Model(key, title, NOTE, place, yaw, ground, {**MATERIALS, **extra}, site, title, zone=zone)
         if crs: c = self.m.f.by_type('IfcProjectedCRS')[0]; c.Name, c.Description, c.GeodeticDatum = crs
         self.W, self.D, self.r, self.n = W, D, random.Random(seed), {}
+        self.works, self.state = None, 'EXISTING'       # a house with works in it says of each piece what becomes of it (renovation_kit)
 
     def put(self, cls, name, lv, shape, build=None, **k):
         if build is not None: self.m.shared(shape, lambda: snap(build()))
         elif not isinstance(shape, str): shape = snap(shape)
         q = self.n[(lv.id(), name)] = self.n.get((lv.id(), name), 0) + 1
-        return self.m.add(cls, f'{name}, {lv.Name.lower()}' + (f', {q}' if q > 1 else ''), lv, shape, **k)
+        e = self.m.add(cls, f'{name}, {lv.Name.lower()}' + (f', {q}' if q > 1 else ''), lv, shape, **k)
+        return self.works.mark(e, self.state) if self.works else e
 
     # ── Openings ──
     def win(self, lv, x, z, w, h, y=0.0, yaw=0.0, sort='window', **k):

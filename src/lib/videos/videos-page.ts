@@ -24,9 +24,19 @@ export function videosPath(lang: string): string {
 }
 
 /** The clip shown big: on the home and at the top of the page. */
-export const FEATURED = 'launch'
+export const FEATURED: string = ['ws-week', 'film-door', 'launch'].find((id) => (manifest as unknown as { videos: { id: string }[] }).videos.some((v) => v.id === id)) ?? 'launch'
+/** Beside films whose screens are not public yet. */
+export const SOON: Record<VideoLang, string> = {
+  en: 'The screens are from the new version, coming soon.', es: 'Las pantallas son de la versión nueva, que llega pronto.', ca: 'Les pantalles són de la versió nova, que arriba aviat.', de: 'Die Bildschirme zeigen die neue Version, die bald kommt.', fr: 'Les écrans sont ceux de la nouvelle version, qui arrive bientôt.',
+  it: 'Le schermate sono della nuova versione, in arrivo a breve.', pt: 'Os ecrãs são da nova versão, que chega em breve.', ja: '画面は近日公開の新しいバージョンのものです。', zh: '画面来自即将推出的新版本。', th: 'หน้าจอในวิดีโอเป็นเวอร์ชันใหม่ที่จะเปิดเร็ว ๆ นี้',
+}
+/** Films of the workspace as it was: each one leaves the page when one that takes its place is in. Their files stay, for the articles that use them. */
+export const REPLACED: Record<string, readonly string[]> = {
+  launch: ['ws-week', 'film-door'], 'cde-client-updates': ['ws-client'], 'cde-supplier-reception': ['ws-arrive'], gate: ['ws-arrive'],
+  ...Object.fromEntries(['cde-how-it-works', 'files', 'ad-files', 'workflow', 'roles', 'ad-roles', 'search', 'ad-search', 'tender', 'ad-tender', 'brand', 'ad-brand', 'persona-studio-owner'].map((id) => [id, ['ws-week']])),
+}
 /** Known clips first, in this order; any other manifest id follows in manifest order. */
-export const ORDER = ['launch', 'launch-wow', 'film-shanghai', 'film-wukang', 'film-report', 'film-pro', 'film-project', 'film-tour', 'film-repair', 'film-compare', 'film-scan', 'film-trades', 'wow-federation', 'wow-city', 'wow-terrain', 'cde-how-it-works', 'cde-supplier-reception', 'cde-client-updates', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
+export const ORDER = ['ws-week', 'film-door', 'ws-behind', 'ws-changed', 'ws-client', 'ws-who', 'ws-paper', 'ws-arrive', 'ws-choose', 'launch', 'launch-wow', 'film-shanghai', 'film-wukang', 'film-report', 'film-pro', 'film-project', 'film-tour', 'film-repair', 'film-compare', 'film-scan', 'film-trades', 'wow-federation', 'wow-city', 'wow-terrain', 'cde-how-it-works', 'cde-supplier-reception', 'cde-client-updates', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
   'persona-bim-coordinator', 'persona-contractor', 'persona-mep-engineer', 'persona-studio-owner', 'persona-asset-owner',
   'ad-health', 'ad-clash', 'ad-bcf', 'ad-ids', 'ad-mep', 'ad-bridge', 'ad-files', 'ad-search', 'ad-roles', 'ad-tender', 'ad-brand']
 
@@ -53,6 +63,11 @@ const TITLES: Partial<Record<VideoLang, Record<string, string>>> = {
   th: { 'launch-wow': 'จากโฟลเดอร์ไฟล์สู่ฉาก 3 มิติแบบสด', 'wow-federation': 'สามสาขางานและงานสแกนพื้นที่ รวมกัน', 'wow-city': 'ฝาแฝดเมืองแบบสดจากข้อมูลเปิด', 'wow-terrain': 'อาคารของคุณบนภูมิประเทศจริง' },
 }
 
+/** The first of these that is recorded; the last one if none is. */
+export const firstClip = (...ids: string[]): string => ids.find((id) => M.videos.some((v) => v.id === id)) ?? ids[ids.length - 1]
+/** Its screens are of the version that is not public yet. */
+export const isNewScreen = (id: string): boolean => id === 'film-door' || id.startsWith('ws-')
+
 /** One clip in the page's language when recorded, else English; null when it has no landscape cut. */
 export function videoClip(id: string, lang: string): VideoClip | null {
   const l = asVideoLang(lang)
@@ -65,7 +80,7 @@ export function videoClip(id: string, lang: string): VideoClip | null {
 
 /** Every clip id in page order. */
 export function clipIds(): string[] {
-  const seen = [...new Set(M.videos.map((v) => v.id))]
+  const every = new Set(M.videos.map((v) => v.id)), seen = [...every].filter((id) => !REPLACED[id]?.some((x) => every.has(x)))
   return [...ORDER.filter((id) => seen.includes(id)), ...seen.filter((id) => !ORDER.includes(id))]
 }
 
@@ -101,6 +116,7 @@ export function clipHref(id: string, lang: string): string {
   if (id === 'ifc-bcf-issue-back-to-view') return `${l === 'en' ? '' : `/${l}`}/blog/shared-bcf-issues-small-teams/`
   if (id === 'ifc-steel-profile-row-to-pieces') return `${l === 'en' ? '' : `/${l}`}/blog/steel-tonnage-from-ifc-model/`
   if (id === 'film-wukang') return `${l === 'en' ? '' : `/${l}`}/blog/ifc-quantity-takeoff-online/`
+  if (id === 'film-door' || id.startsWith('ws-')) return pricingPath(l as PricingLang)
   if (id === 'film-pro') return `${pricingPath(l as PricingLang)}pro/`
   if (id === 'film-report') return `${pricingPath(l as PricingLang)}report/`
   if (id === 'film-project') return `${pricingPath(l as PricingLang)}project/`
@@ -134,7 +150,7 @@ export interface VideosCopy {
   allSub: string
   /** Link under each clip to its landing or guide. */
   more: string
-  /** Link to the 9:16 file. `{mb}` = size in MB. */
+  /** Link to the upright file. `{shape}` = 9:16 or 4:5, `{mb}` = size in MB. */
   vertical: string
   /** Length after each title. `{s}` = seconds. */
   secs: string
@@ -160,7 +176,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: 'Every clip',
     allSub: 'Each one has a vertical cut for social media.',
     more: 'Read more',
-    vertical: 'Vertical cut, 9:16 ({mb} MB)',
+    vertical: 'Vertical cut, {shape} ({mb} MB)',
     secs: '{s} s',
     bottomH: 'The viewer stays free',
     bottomP: 'Open an IFC file in the browser, with no account. The workspace is in early access, and billing opens in January 2027.',
@@ -216,7 +232,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: 'Todos los vídeos',
     allSub: 'Cada uno tiene una versión vertical para redes sociales.',
     more: 'Más información',
-    vertical: 'Versión vertical, 9:16 ({mb} MB)',
+    vertical: 'Versión vertical, {shape} ({mb} MB)',
     secs: '{s} s',
     bottomH: 'El visor sigue gratis',
     bottomP: 'Abre un IFC en el navegador, sin cuenta. El espacio de trabajo está en acceso anticipado y el cobro empieza en enero de 2027.',
@@ -272,7 +288,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: 'Alle Clips',
     allSub: 'Jeder hat eine Hochformat-Fassung für soziale Medien.',
     more: 'Mehr dazu',
-    vertical: 'Hochformat, 9:16 ({mb} MB)',
+    vertical: 'Hochformat, {shape} ({mb} MB)',
     secs: '{s} s',
     bottomH: 'Der Viewer bleibt kostenlos',
     bottomP: 'IFC-Dateien im Browser öffnen, ohne Konto. Der Arbeitsbereich ist im Early Access, abgerechnet wird ab Januar 2027.',
@@ -328,7 +344,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: 'Toutes les vidéos',
     allSub: 'Chacune a une version verticale pour les réseaux sociaux.',
     more: 'En savoir plus',
-    vertical: 'Version verticale, 9:16 ({mb} Mo)',
+    vertical: 'Version verticale, {shape} ({mb} Mo)',
     secs: '{s} s',
     bottomH: 'La visionneuse reste gratuite',
     bottomP: 'Ouvrez un IFC dans le navigateur, sans compte. L’espace de travail est en accès anticipé, la facturation ouvre en janvier 2027.',
@@ -384,7 +400,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: 'Todos os vídeos',
     allSub: 'Cada um tem uma versão vertical para redes sociais.',
     more: 'Saber mais',
-    vertical: 'Versão vertical, 9:16 ({mb} MB)',
+    vertical: 'Versão vertical, {shape} ({mb} MB)',
     secs: '{s} s',
     bottomH: 'O visualizador continua grátis',
     bottomP: 'Abra um IFC no navegador, sem conta. O espaço de trabalho está em acesso antecipado e a faturação abre em janeiro de 2027.',
@@ -440,7 +456,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: 'Tutti i video',
     allSub: 'Ognuno ha una versione verticale per i social.',
     more: 'Scopri di più',
-    vertical: 'Versione verticale, 9:16 ({mb} MB)',
+    vertical: 'Versione verticale, {shape} ({mb} MB)',
     secs: '{s} s',
     bottomH: 'Il visualizzatore resta gratuito',
     bottomP: 'Apri un IFC nel browser, senza account. Lo spazio di lavoro è in accesso anticipato e la fatturazione parte a gennaio 2027.',
@@ -496,7 +512,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: 'Tots els vídeos',
     allSub: 'Cadascun té una versió vertical per a xarxes socials.',
     more: 'Més informació',
-    vertical: 'Versió vertical, 9:16 ({mb} MB)',
+    vertical: 'Versió vertical, {shape} ({mb} MB)',
     secs: '{s} s',
     bottomH: 'El visor continua gratuït',
     bottomP: 'Obre un IFC al navegador, sense compte. L’espai de treball és en accés anticipat i el cobrament comença el gener del 2027.',
@@ -552,7 +568,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: '全部视频',
     allSub: '每段都有用于社交媒体的竖版。',
     more: '了解更多',
-    vertical: '竖版 9:16({mb} MB)',
+    vertical: '竖版 {shape}({mb} MB)',
     secs: '{s} 秒',
     bottomH: '查看器依旧免费',
     bottomP: '在浏览器中打开 IFC 文件,无需账户。工作区处于抢先体验阶段,2027 年 1 月开始收费。',
@@ -608,7 +624,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: 'すべての動画',
     allSub: 'どの動画にも SNS 用の縦型版があります。',
     more: '詳しく見る',
-    vertical: '縦型 9:16({mb} MB)',
+    vertical: '縦型 {shape}({mb} MB)',
     secs: '{s} 秒',
     bottomH: 'ビューアーは無料のまま',
     bottomP: 'アカウントなしでブラウザーで IFC を開けます。ワークスペースはアーリーアクセス中で、課金は2027年1月に始まります。',
@@ -664,7 +680,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     allH: 'ทุกคลิป',
     allSub: 'ทุกคลิปมีเวอร์ชันแนวตั้งสำหรับโซเชียลมีเดีย',
     more: 'อ่านเพิ่มเติม',
-    vertical: 'แนวตั้ง 9:16 ({mb} MB)',
+    vertical: 'แนวตั้ง {shape} ({mb} MB)',
     secs: '{s} วินาที',
     bottomH: 'ตัวดูยังฟรี',
     bottomP: 'เปิดไฟล์ IFC ในเบราว์เซอร์ ไม่ต้องมีบัญชี พื้นที่ทำงานอยู่ในช่วงทดลองใช้ก่อน และจะเริ่มเรียกเก็บเงินในเดือนมกราคม 2027',
@@ -717,4 +733,6 @@ export const clipLine = (id: string, lang: string): string => {
   return c.lines[id] ?? c.fallback
 }
 export const secsLabel = (s: number, lang: string): string => VIDEOS_COPY[asVideoLang(lang)].secs.replace('{s}', String(Math.round(s)))
+/** What the upright file is, by its own size. */
+export const shapeOf = (v: Pick<Cut, 'width' | 'height'>): string => (v.height / v.width < 1.3 ? '4:5' : '9:16')
 export const mbLabel = (bytes: number): string => (bytes / 1e6).toFixed(1)

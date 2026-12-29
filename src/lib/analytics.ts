@@ -663,7 +663,7 @@ export function trackGuidFixed(props: { guid_count: number }): void {
  *                           before the field existed (all from the export dialog).
  */
 export function trackExportClicked(props: {
-  format:      'ifc' | 'glb'
+  format:      'ifc' | 'glb' | 'earth_kmz' | 'earth_glb'
   model_count: number
   source?:     'export_modal' | 'toolbar' | 'batch_fix'
 }): void {

@@ -426,6 +426,9 @@
     "off": "Não",
     "live": "Toei (ao vivo)",
     "simulated": "Simulados",
+    "recorded": "Manhã gravada",
+    "sourceRecorded": "Trens da Toei (manhã gravada)",
+    "playRecorded": "Ver uma manhã gravada",
     "sourceLive": "Trens da Toei (ODPT, ao vivo)",
     "sourceSimulated": "Trens (simulados)",
     "chipSimulated": "Trens simulados",
@@ -986,6 +989,12 @@
         "scheduled": "Abre mais tarde",
         "unknown": "Desconhecido"
       }
+    },
+    "snow": {
+      "chip": "Altura da neve: medida",
+      "range": "{{range}} cm em {{n}} pontos · {{when}}",
+      "drawn": "Solo nevado: desenhado a partir de {{n}} pontos",
+      "old": "Sem medição recente · última: {{when}}"
     }
   },
   "object": {
@@ -1277,5 +1286,13 @@
     "neutral": "neutra",
     "cool": "fria",
     "reset": "Repor"
+  },
+  "tunnelDay": {
+    "chip": "Dia simulado no túnel",
+    "night": "Noite",
+    "normal": "Trânsito normal",
+    "jam": "Congestionamento",
+    "smoke": "Fumo: túnel fechado",
+    "fans": "{{n}} de {{all}} ventiladores a funcionar"
   }
 }

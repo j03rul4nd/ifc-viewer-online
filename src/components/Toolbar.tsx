@@ -978,6 +978,10 @@ export default function Toolbar({
                 label={t('exportGlb')}
                 onClick={() => void handleExportGlb()} />
               <MenuItem
+                icon={<span className="font-mono text-[var(--text-dim)] text-[9px] font-semibold">KMZ</span>}
+                label="Google Earth"
+                onClick={() => { setOpenMenu(null); onOpenExportModal() }} />
+              <MenuItem
                 icon={<span className="font-mono text-[var(--text-faint)] text-[10px]">···</span>}
                 label={t('exportSettings')}
                 onClick={() => { setOpenMenu(null); onOpenExportModal() }} />

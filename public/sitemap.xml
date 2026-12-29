@@ -6,7 +6,7 @@
   <!-- Main app — English (canonical) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://www.ifcvieweronline.eu/" />
@@ -25,7 +25,7 @@
   <!-- Main app — Spanish -->
   <url>
     <loc>https://www.ifcvieweronline.eu/es/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en"        href="https://www.ifcvieweronline.eu/" />
@@ -76,7 +76,7 @@
   <!-- pricing:start (scripts/seo/generate-pricing-pages.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/pricing/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -93,7 +93,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/precios/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -110,7 +110,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/preise/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -127,7 +127,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/tarifs/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -144,7 +144,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/precos/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -161,7 +161,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/prezzi/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -178,7 +178,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/preus/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -195,7 +195,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/pricing/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -212,7 +212,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/pricing/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -229,7 +229,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/pricing/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -4374,6 +4374,7 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/footbridge-ifc-model-kamo-river-kyoto-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
@@ -4406,6 +4407,7 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/footbridge-ifc-model-kamo-river-kyoto-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
@@ -4438,6 +4440,7 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/footbridge-ifc-model-kamo-river-kyoto-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
@@ -4470,6 +4473,7 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/footbridge-ifc-model-kamo-river-kyoto-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
@@ -4502,6 +4506,7 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/footbridge-ifc-model-kamo-river-kyoto-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
@@ -4534,6 +4539,7 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/footbridge-ifc-model-kamo-river-kyoto-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
@@ -4566,6 +4572,7 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/footbridge-ifc-model-kamo-river-kyoto-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
@@ -4598,6 +4605,7 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/footbridge-ifc-model-kamo-river-kyoto-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
@@ -4630,6 +4638,7 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/footbridge-ifc-model-kamo-river-kyoto-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
@@ -4662,6 +4671,7 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/shopping-centre-shops-ifc-models-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/apartment-building-ifc-model-eixample-barcelona-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/kyoto-fushimi-torii-gates-path-3d-map.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/footbridge-ifc-model-kamo-river-kyoto-3d-map.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
@@ -4669,10 +4679,12 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
   </url>
   <!-- terrain-landing:end -->
+  <!-- offer-landings:start (scripts/seo/generate-offer-landings.ts) -->
+  <!-- offer-landings:end -->
   <!-- organic-pages:start (scripts/seo/generate-organic-pages.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/ifc-sample-files/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
@@ -4683,7 +4695,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/archivos-ifc-de-ejemplo/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
@@ -4694,7 +4706,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/ifc-beispieldateien/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
@@ -4705,7 +4717,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/fichiers-ifc-exemples/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
@@ -4716,7 +4728,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/iso-19650-file-name-checker/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/iso-19650-file-name-checker/" />
@@ -4725,7 +4737,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/comprobador-nombres-iso-19650/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/iso-19650-file-name-checker/" />
@@ -5762,7 +5774,7 @@
   <!-- videos-page:start (scripts/seo/generate-videos-page.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/videos/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -5779,7 +5791,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/videos/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -5796,7 +5808,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/videos/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -5813,7 +5825,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/videos/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -5830,7 +5842,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/videos/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -5847,7 +5859,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/video/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -5864,7 +5876,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/videos/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -5881,7 +5893,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/videos/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -5898,7 +5910,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/videos/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -5915,7 +5927,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/videos/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />

@@ -543,6 +543,39 @@
               "binding": {
                 "type": "string",
                 "description": "Id of a twin binding: the step frames its elements and {value} quotes its live value."
+              },
+              "show": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Ids of the twin bindings in force during this step. Bindings that another step shows and this one does not rest; bindings that no step names always hold."
+              },
+              "section": {
+                "type": "object",
+                "description": "One section cut during this step, as view.section: a point on the plane and the direction of the side that stays. In a tour that has any, the steps without one show the scene whole.",
+                "required": [
+                  "point",
+                  "normal"
+                ],
+                "properties": {
+                  "point": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "normal": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                }
               }
             }
           }

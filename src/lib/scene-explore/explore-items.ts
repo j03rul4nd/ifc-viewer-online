@@ -6,7 +6,8 @@
 // Pure: bindings and readings in, rows out. The camera move and the element
 // lookup happen in the component, on click.
 
-import { bindingState, deviceKey, metricOf, type Binding, type Reading } from '../twin/devices'
+import { bindingState, deviceKey, type Binding, type Reading } from '../twin/devices'
+import { formatMetric, labelText, type MeasuredWords } from '../twin/label-text'
 
 export interface BindingItem {
   kind: 'binding'
@@ -20,6 +21,10 @@ export interface BindingItem {
   state: 'live' | 'stale' | 'nodata'
   /** Name of the rule matched, e.g. "Doors open — boarding". */
   ruleName: string | null
+  /** Taken by somebody at a time its value tells: current, but not "live". */
+  measured?: boolean
+  /** Painted by a rule that asks nothing and shows no value: a key of the scene's colours, never counted as live. */
+  fixed?: boolean
 }
 
 export interface ModelItem {
@@ -28,24 +33,20 @@ export interface ModelItem {
   name: string
 }
 
-/** A metric as a label shows it: one decimal under 100, none above. */
-export function formatMetric(v: unknown): string {
-  if (typeof v === 'number') return Math.abs(v) >= 100 ? v.toFixed(0) : String(Math.round(v * 10) / 10)
-  if (v === null || v === undefined || v === '') return '—'
-  return String(v)
-}
+export { formatMetric }
 
 const ORDER: Record<BindingItem['state'], number> = { live: 0, stale: 1, nodata: 2 }
 
 /** The twin's bindings as rows: live ones first, then stale, then waiting; by name within each. */
-export function bindingItems(bindings: readonly Binding[], readings: ReadonlyMap<string, Reading>, now: number): BindingItem[] {
-  const rows = bindings.map((b): BindingItem => {
+export function bindingItems(bindings: readonly Binding[], readings: ReadonlyMap<string, Reading>, now: number, words?: MeasuredWords): BindingItem[] {
+  const rows = bindings.filter((b) => !b.part).map((b): BindingItem => {
     const reading = readings.get(deviceKey(b.sourceId, b.deviceId))
     const st = bindingState(b, reading, now)
-    const value = reading && b.label?.field ? formatMetric(metricOf(reading, b.label.field)) : null
-    if (st.kind === 'rule') return { kind: 'binding', id: b.id, name: b.name, value, color: st.rule.effect.color, state: 'live', ruleName: st.rule.name }
-    if (st.kind === 'none') return { kind: 'binding', id: b.id, name: b.name, value, color: null, state: 'live', ruleName: null }
-    return { kind: 'binding', id: b.id, name: b.name, value: st.kind === 'stale' ? value : null, color: b.staleColor, state: st.kind, ruleName: null }
+    const value = reading && b.label?.field ? labelText(b, reading, now, words) : null
+    const own = b.label?.measured ? { measured: true } : {}
+    if (st.kind === 'rule') return { kind: 'binding', id: b.id, name: b.name, value, color: st.rule.effect.color, state: 'live', ruleName: st.rule.name, ...own, ...(b.rules.length === 1 && !st.rule.filters.length && !b.label?.field && !b.staleAfterS ? { fixed: true } : {}) }
+    if (st.kind === 'none') return { kind: 'binding', id: b.id, name: b.name, value, color: null, state: 'live', ruleName: null, ...own }
+    return { kind: 'binding', id: b.id, name: b.name, value: st.kind === 'stale' ? value : null, color: b.staleColor, state: st.kind, ruleName: null, ...own }
   })
   return rows.sort((a, b) => ORDER[a.state] - ORDER[b.state] || a.name.localeCompare(b.name))
 }

@@ -10,7 +10,7 @@ import { ShotFigure } from './HomeShowcase'
 import { SECTION_ATTR } from './section-views'
 import { FILM_COPY, clip } from './home-film'
 import { Loop, isPhone } from './HomeFilm'
-import { WORKSPACE_COPY, clipFor, filmLabel, seeAll, type Clip } from './home-workspace'
+import { SOON, WORKSPACE_COPY, bigFilm, filmLabel, seeAll, shorts, type Clip } from './home-workspace'
 import { TERRAIN_LINK, terrainPath, type TerrainLang } from '../../lib/terrain-landing-paths'
 import { useState, type FormEvent } from 'react'
 import { FOUNDER_COPY, HOME_SOURCE, fillFounder, founderLang, founderPath } from '../../lib/founder/founder-list'
@@ -276,12 +276,12 @@ export function TrustSection({ lang, githubUrl, onNavigateToPrivacy }: { lang: s
 // ── 5b. The workspace: the launch film on demand + a button to /videos/ ──────
 // The film shows a lazy poster; the <video preload="none"> exists only after a
 // click, so nothing here competes with the hero image for LCP.
-function ClipPlayer({ clip, label, short, big }: { clip: Clip; label: string; short?: string; big?: boolean }) {
+function ClipPlayer({ clip, label, short, big, sound }: { clip: Clip; label: string; short?: string; big?: boolean; sound?: boolean }) {
   const [on, setOn] = useState(false)
   const box = 'block w-full aspect-video rounded-xl border border-[var(--border)] overflow-hidden bg-[var(--surface)]'
   if (on) {
     return (
-      <video className={box} controls autoPlay muted playsInline preload="none" poster={clip.poster} width={clip.width} height={clip.height} aria-label={label}>
+      <video className={box} controls autoPlay muted={!sound} playsInline preload="none" poster={clip.poster} width={clip.width} height={clip.height} aria-label={label}>
         <source src={clip.src} type="video/mp4" />
       </video>
     )
@@ -301,7 +301,7 @@ function ClipPlayer({ clip, label, short, big }: { clip: Clip; label: string; sh
 export function WorkspaceSection({ lang }: { lang: string }) {
   const l = homeLang(lang)
   const c = WORKSPACE_COPY[l]
-  const film = clipFor('launch', l)
+  const film = bigFilm(l), old = !!film?.src.endsWith('/launch.mp4'), few = shorts(l)
   const all = seeAll(l)
   return (
     <section id="workspace" {...{ [SECTION_ATTR]: 'workspace' }} className={SECTION} aria-labelledby="workspace-heading" data-testid="home-workspace">
@@ -315,10 +315,25 @@ export function WorkspaceSection({ lang }: { lang: string }) {
           </a>
         </div>
         <div className="lg:col-span-7">
-          {film && <ClipPlayer clip={film} label={filmLabel(l)} short={c.play} big />}
+          {film && <ClipPlayer clip={film} label={filmLabel(l)} short={c.play} big sound={!old} />}
           {film && film.lang !== l && <p className="text-[13px] text-[var(--text-dim)] mt-2 mb-0">{c.inEnglish}</p>}
         </div>
       </div>
+      {/* One alone goes beside its words, under the large film; two or three, in columns. */}
+      {few.length > 0 && (
+        <ul className={`max-w-[1200px] mx-auto list-none p-0 mt-10 mb-0 grid gap-8 ${few.length === 3 ? 'md:grid-cols-3 md:gap-6' : few.length === 2 ? 'md:grid-cols-2 md:gap-6' : ''}`}>
+          {few.map((x) => (
+            <li key={x.id} className={few.length === 1 ? 'grid gap-4 items-center lg:grid-cols-12 lg:gap-12' : undefined}>
+              <div className={few.length === 1 ? 'lg:col-span-7 lg:order-2' : undefined}><Loop source={x.wide} tall={x.tall} alt={`${x.title} ${x.line}`} lang={lang} /></div>
+              <div className={few.length === 1 ? 'lg:col-span-5' : undefined}>
+                <h3 className={few.length === 1 ? 'text-[20px] sm:text-[22px] font-semibold leading-[1.25] m-0 mb-2' : 'text-[17px] font-semibold leading-[1.3] mt-4 mb-1'}>{x.title}</h3>
+                <p className="text-[15px] text-[var(--text-dim)] leading-[1.55] m-0">{x.line}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {(!old || few.length > 0) && <p className="max-w-[1200px] mx-auto text-[13px] text-[var(--text-dim)] mt-6 mb-0">{SOON[l]}</p>}
     </section>
   )
 }

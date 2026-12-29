@@ -22,6 +22,10 @@ import { productFilm } from '../blog-films'
 import { REALITY_POSTS_DE } from './reality-capture-de'
 import { PERFORMANCE_POSTS_DE } from './performance-de'
 import { REAL_PLACE_POSTS_DE } from './real-places-de'
+import { LIVING_MODEL_POSTS_DE } from './living-models-de'
+import { BUILT_MODEL_POSTS_DE } from './built-models-de'
+import { SNOW_GONDOLA_POST_DE } from './snow-gondola-de'
+import { WIND_TURBINE_POST_DE } from './wind-turbine-de'
 import { EXPORT_SYMPTOM_POSTS_DE } from './export-symptoms-de'
 
 export const BLOG_POSTS_DE_PACK: BlogPost[] = [
@@ -26499,5 +26503,9 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
   ...REALITY_POSTS_DE,
   ...PERFORMANCE_POSTS_DE,
   ...REAL_PLACE_POSTS_DE,
+  ...LIVING_MODEL_POSTS_DE,
+  ...BUILT_MODEL_POSTS_DE,
+  SNOW_GONDOLA_POST_DE,
+  WIND_TURBINE_POST_DE,
   ...EXPORT_SYMPTOM_POSTS_DE,
 ]

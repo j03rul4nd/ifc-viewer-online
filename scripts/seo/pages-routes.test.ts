@@ -164,6 +164,10 @@ describe('addresses with a file of their own', () => {
     expect(answer('/en/')).toEqual({ status: 301, to: '/' })
   })
 
+  it('sends the Markdown copy of a retired article where the article went', () => {
+    expect(answer('/pt/blog/solibri-alternative.md')).toEqual({ status: 301, to: '/pt/alternativa-ao-solibri/' })
+  })
+
   it('keeps the redirects and the demo models', () => {
     expect(answer('/control-entregas-ifc')).toEqual({ status: 301, to: '/es/control-entregas-ifc/' })
     expect(answer('/es/blog/solibri-alternative/')).toEqual({ status: 301, to: '/es/alternativa-a-solibri/' })

@@ -83,7 +83,7 @@ function blockMarkdown(b: ContentBlock, lang: string): string {
     case 'explainer':
     case 'feature-demo': return ''
     case 'video': return `**${b.title}**\n\n${b.description}${b.src ? `\n\n[${b.title}](${abs(localizedMediaSrc(b.src, b.localized, lang))})` : ''}`
-    case 'image': return `![${b.alt}](${abs(localizedSrc(b.src, b.localized, lang))})${b.caption || b.credit ? `\n\n*${[b.caption, b.credit].filter(Boolean).join(' · ')}*` : ''}`
+    case 'image': return `${b.before ? `![${b.before.alt}](${abs(b.before.src)})\n\n` : ''}![${b.alt}](${abs(localizedSrc(b.src, b.localized, lang))})${b.caption || b.credit ? `\n\n*${[b.caption, b.credit].filter(Boolean).join(' · ')}*` : ''}`
     case 'table': return `| ${b.headers.map(cell).join(' | ')} |\n| ${b.headers.map(() => '---').join(' | ')} |\n${b.rows.map((x) => `| ${x.map(cell).join(' | ')} |`).join('\n')}${b.caption ? `\n\n*${b.caption}*` : ''}`
     case 'health-score': return list(b.items.map((i) => `**${i.score}/100** ${i.label}`))
     case 'pull-quote': return quote(`${b.text}${b.cite ? `\n\n${b.cite}` : ''}`)

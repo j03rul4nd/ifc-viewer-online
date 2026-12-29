@@ -571,7 +571,9 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       geo.onHiddenByModels((list) => useGeoStore.getState().setHiddenByModels(list))
       geo.onModelGrounds((list) => {
         useGeoStore.getState().setModelDepths(Object.fromEntries(list.flatMap((m) =>
-          m.ids.map((id) => [id, { topM: m.ground.topM, bottomM: m.ground.bottomM, mouths: m.ground.mouths }]))))
+          m.ids.map((id) => [id, { topM: m.ground.topM, bottomM: m.ground.bottomM + m.foundationM, mouths: m.ground.mouths }]))))
+        // Piles and footings are told apart only now: until then the whole box counted.
+        useGeoStore.getState().setBurial(geo.assessSubsurface())
         // Only the fans of a tunnel, or its cables: the hill opens round them. After this measuring, not in it.
         const hidden = outOfSight(list.map((m) => m.ground))
         setTimeout(() => {

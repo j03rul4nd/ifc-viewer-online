@@ -13,6 +13,9 @@
 // Text is per language (a plain string serves every language). `{value}` is
 // replaced by the binding's current value, or an ellipsis until it arrives.
 // A step with a binding and no camera frames the binding's elements.
+// `show` lists the bindings in force during a step: one file with what was, the
+// works and what will be shows each of them in turn. `section` cuts the scene
+// for that step alone, to look inside a thing or under the ground.
 
 export type LocalizedText = string | Record<string, string>
 
@@ -23,6 +26,10 @@ export interface SceneStoryStep {
   camera?: { position: [number, number, number]; target: [number, number, number] }
   /** Id of a twin binding: its elements are framed and its value fills `{value}`. */
   binding?: string
+  /** Bindings in force during this step. Those another step names and this one does not rest; the rest always hold. */
+  show?: string[]
+  /** One cut during this step: a point on the plane and the side that stays, as `view.section`. The steps without one show the scene whole. */
+  section?: { point: [number, number, number]; normal: [number, number, number] }
 }
 
 export interface SceneStory { steps: SceneStoryStep[] }
@@ -61,10 +68,33 @@ export function parseStory(input: unknown, bindingIds: ReadonlySet<string>, warn
       if (typeof s.binding === 'string' && bindingIds.has(s.binding)) step.binding = s.binding
       else warnings.push(`story.steps[${i}].binding: no binding with that id in twin.bindings; ignored.`)
     }
+    if (s.show !== undefined) {
+      const ids = Array.isArray(s.show) ? s.show.filter((x): x is string => typeof x === 'string' && bindingIds.has(x)) : []
+      if (!Array.isArray(s.show) || ids.length < s.show.length) warnings.push(`story.steps[${i}].show: needs a list of ids of twin.bindings; the others are ignored.`)
+      if (Array.isArray(s.show)) step.show = ids
+    }
+    if (s.section !== undefined) {
+      if (isObj(s.section) && vec3(s.section.point) && vec3(s.section.normal) && Math.hypot(...s.section.normal) > 1e-6) step.section = { point: s.section.point, normal: s.section.normal }
+      else warnings.push(`story.steps[${i}].section: needs point and normal as [x, y, z]; ignored.`)
+    }
     steps.push(step)
   })
   if (input.steps.length > MAX_STEPS) warnings.push(`story.steps: only the first ${MAX_STEPS} steps are used.`)
   return steps.length ? { steps } : undefined
+}
+
+/** The bindings that rest during step `i`: another step shows them and this one does not. */
+export function restingBindings(steps: readonly SceneStoryStep[], i: number): string[] {
+  const now = steps[i]?.show
+  if (!now) return []
+  return [...new Set(steps.flatMap((s) => s.show ?? []))].filter((id) => !now.includes(id))
+}
+
+/** The cuts of step `i`; null when no step of the tour cuts, and a cut of the reader's own is left alone. */
+export function stepCuts(steps: readonly SceneStoryStep[], i: number): Array<{ point: { x: number; y: number; z: number }; normal: { x: number; y: number; z: number } }> | null {
+  if (!steps.some((s) => s.section)) return null
+  const cut = steps[i]?.section, at = ([x, y, z]: [number, number, number]): { x: number; y: number; z: number } => ({ x, y, z })
+  return cut ? [{ point: at(cut.point), normal: at(cut.normal) }] : []
 }
 
 /** The text in `lang`: exact, then its base language, then English, then whatever there is. */

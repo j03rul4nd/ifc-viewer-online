@@ -265,6 +265,7 @@ const MeshPanel = React.lazy(() => import('./components/MeshPanel'))
 // once used, and kept mounted while layers exist (it owns their sync).
 const VectorLayersPanel = React.lazy(() => import('./components/VectorLayersPanel'))
 const SceneExplorer = React.lazy(() => import('./components/SceneExplorer'))
+const SceneStory = React.lazy(() => import('./components/SceneStory'))
 const TwinDevicesPanel = React.lazy(() => import('./components/TwinDevicesPanel'))
 // The data legend overlay: lazy for the same reason, mounted only with data layers.
 const DataLegend = React.lazy(() => import('./components/DataLegend'))
@@ -319,6 +320,7 @@ import { isShortTouch, useFoldWhenShort } from './hooks/useShortTouch'
 import { useValidationStore } from './stores/validationStore'
 import { useUIStore } from './stores/uiStore'
 import { canonicalIfcType } from './lib/url-params'
+import { holdLinkedCamera } from './lib/linked-camera'
 import { boundsAsFiled, isShifted, isUntouched, placementBeside, poseOf } from './lib/coordination-datum'
 import { useModelStore } from './stores/modelStore'
 import { useEditorStore } from './stores/editorStore'
@@ -1326,12 +1328,18 @@ export default function App() {
   // rule; see lib/ui/bottom-slot). Idempotent, so StrictMode's double mount is fine.
   useEffect(() => installBottomSlotRule(), [])
 
+  // A scene that tells a story is there to be looked at: an empty properties
+  // panel over a third of it helps nobody until something is picked.
+  const storyScene = !embedChrome.embed && !!bootedScene()?.doc.story
+  useEffect(() => { if (storyScene) useUIStore.setState({ sidebarExpanded: false }) }, [storyScene])
+
   // …and the properties open themselves on a pick (not saved as a preference:
   // the iframe shares storage with the visitor's own viewer).
+  const openOnPick = embedChrome.propertiesOnSelect || storyScene
   useEffect(() => {
-    if (!embedChrome.propertiesOnSelect || !selected) return
+    if (!openOnPick || !selected) return
     if (!useUIStore.getState().sidebarExpanded) useUIStore.setState({ sidebarExpanded: true })
-  }, [embedChrome.propertiesOnSelect, selected])
+  }, [openOnPick, selected])
 
   // …without covering what was picked: the panel floats over the right of
   // the canvas, so the view's centre moves into the rest (a lens shift, see
@@ -1797,6 +1805,8 @@ export default function App() {
         if (twin) {
           setTwinPersistence(false)
           useTwinDeviceStore.getState().replaceAll(twin.sources, twin.bindings)
+          // A tour whose steps show their own bindings starts at its first, also when nobody opens it.
+          if (doc.story?.steps[0]?.show) useTwinDeviceStore.getState().setResting((await import('./lib/scene-doc/scene-story')).restingBindings(doc.story.steps, 0))
         }
       })()
     }
@@ -1990,7 +2000,10 @@ export default function App() {
       const noIfc = lacksIfc(modelId)
       // Come from the workspace to see the models together: they were checked there.
       const together = !!togetherIn(window.location.search) || isQuiet()
-      if (embedChrome.openPanel && !isPhone && firstInScene && !comparing && !noIfc && !together) {
+      // A scene is there to be looked at, and `?validate=0` asked for no checks: the
+      // drawer would cover half of the view with an empty list.
+      const onlyLooking = !urlParams.autoValidate || !!bootedScene()
+      if (embedChrome.openPanel && !isPhone && firstInScene && !comparing && !noIfc && !together && !onlyLooking) {
         useIdsStore.getState().setPanelOpen(false) // bottom slot is exclusive with the IDS panel
         setValidationPanelOpen(true)
         trackValidationPanelOpened({ trigger: 'auto' })
@@ -5483,6 +5496,17 @@ export default function App() {
     if (urlParams.map) {
       const wanted = urlParams.map
       const bring = (): void => void (async () => {
+        // The last file to attach is the active one, and the map stands on the active one. The first is the one
+        // no other step moves, so a scene's own cameras land in the same place every time.
+        const first = urlParams.anchor === 'first' ? useSceneStore.getState().models[0]?.id : undefined
+        if (first) handleSetActiveModel(first)
+        const cam = urlParams.camera
+        const linked = cam ? holdLinkedCamera({
+          apply: () => { if (!cancelled) viewerApiRef.current?.setCameraLookAt(vec3(cam.position), vec3(cam.target), false) },
+          mapIsOn: () => useGeoStore.getState().mapMode === 'on',
+          onMapChange: (cb) => useGeoStore.subscribe(cb),
+          input: window,
+        }) : null
         try {
           await dispatchPanelCommand('sdk:site', {
             enabled:   wanted.enabled,
@@ -5507,11 +5531,9 @@ export default function App() {
             // is not a map that failed: a slow computer needs minutes for a city.
             working: () => { const g = useGeoStore.getState(); return g.mapMode === 'on' || g.mapMode === 'starting' || !g.consentGiven },
           })
-          // Enabling the map flies to an aerial view; an exact camera from the
-          // link or scene is what the sharer chose, so it lands after that.
-          const cam = urlParams.camera
-          if (cam && !cancelled) viewerApiRef.current?.setCameraLookAt(vec3(cam.position), vec3(cam.target), false)
+          linked?.settled()
         } catch (err: unknown) {
+          linked?.stop()
           const message = err instanceof Error ? err.message : String(err)
           if (message === MAP_CONSENT_DECLINED) {
             if (!cancelled) toast(tToasts('model.mapDeclined'), 'info')
@@ -6305,6 +6327,13 @@ export default function App() {
                   {exploreOn && sceneModels.length > 0 && tourMode !== 'playing' && (
                     <React.Suspense fallback={null}>
                       <SceneExplorer viewerApiRef={viewerApiRef} selected={selected} homePose={exploreHome} />
+                    </React.Suspense>
+                  )}
+                  {/* The whole app has its own panels, but a scene with steps still tells its story:
+                      whoever comes from an article sees what the place is about. */}
+                  {!exploreOn && !embedChrome.embed && !clientMode && sceneModels.length > 0 && tourMode !== 'playing' && bootedScene()?.doc.story && (
+                    <React.Suspense fallback={null}>
+                      <SceneStory viewerApiRef={viewerApiRef} story={bootedScene()!.doc.story!} cardOpen={false} inApp />
                     </React.Suspense>
                   )}
                   {(vectorLayersInUse || twinInUse) && (

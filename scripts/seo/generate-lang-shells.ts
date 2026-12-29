@@ -334,7 +334,6 @@ export function generateLangShells(distDir: string): LangShellsResult {
     return result
   }
   const template = readFileSync(indexPath, 'utf-8')
-  const today = new Date().toISOString().slice(0, 10)
 
   for (const lang of GENERATED) {
     try {
@@ -379,10 +378,14 @@ export function generateLangShells(distDir: string): LangShellsResult {
   const sitemapPath = path.join(distDir, 'sitemap.xml')
   if (existsSync(sitemapPath)) {
     const xml = readFileSync(sitemapPath, 'utf-8')
+    // The homes change together: they carry the English home's date, not the
+    // build's. A date that moves on every build teaches Google to ignore it.
+    const lastmod = xml.split(`<loc>${SITE}/</loc>`)[1]?.match(/<lastmod>([^<]+)/)?.[1]
+    if (!lastmod) throw new Error('[lang-shells] the English home has no <lastmod> in sitemap.xml')
     const missing = ALL_LANGS
       .filter((l) => l !== 'en')
       .filter((l) => !xml.includes(`<loc>${SITE}${homePath(l)}</loc>`))
-      .map((l) => sitemapEntry(l, today))
+      .map((l) => sitemapEntry(l, lastmod))
 
     if (missing.length > 0) {
       writeFileSync(

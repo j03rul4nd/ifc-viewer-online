@@ -16,7 +16,7 @@ import { packageFromHash, packageId } from '../../lib/delivery/package'
 import { readDeliveryPrefill } from '../../lib/delivery/prefill'
 import { runSubmissionCheck, type CheckPhase } from '../../lib/delivery/run-check'
 import {
-  buildReportHtml, buildSummaryHtml, parseReportText, shortHash, summaryToCsv, verifyReport,
+  buildReportHtml, buildSummaryHtml, parseReportText, sealReportHtml, shortHash, summaryToCsv, verifyReport,
   submissionId, type Decision, type ReportIntegrity, type ReportStrings, type SubmissionReport,
 } from '../../lib/delivery/submission'
 import { getRuleLabel, type ValidationIssue } from '../../types'
@@ -206,7 +206,7 @@ export default function DeliveryControlView() {
         const r = parseReportText(text)
         if (!r) { toast(t('check.notIfc', { name: f.name }), 'error'); continue }
         // Keyed by the file's own bytes: an edited copy keeps the original's fingerprint field.
-        reports.push({ key: `report:${await sha256Hex(text)}`, name: r.file.name, status: 'done', report: r, fromReport: true, integrity: await verifyReport(r) })
+        reports.push({ key: `report:${await sha256Hex(text)}`, name: r.file.name, status: 'done', report: r, fromReport: true, integrity: await verifyReport(r, text) })
       } else {
         toast(t('check.notIfc', { name: f.name }), 'error')
       }
@@ -328,7 +328,7 @@ export default function DeliveryControlView() {
 
   const downloadReport = (r: Row, format: 'html' | 'json'): void => {
     const rep = r.report!
-    if (format === 'html') downloadText(buildReportHtml(rep, reportStrings(rep), lang), `${stemOf(rep.file.name)}.delivery-report.html`, 'text/html')
+    if (format === 'html') void sealReportHtml(buildReportHtml(rep, reportStrings(rep), lang)).then((h) => downloadText(h, `${stemOf(rep.file.name)}.delivery-report.html`, 'text/html'))
     else downloadText(JSON.stringify(rep, null, 2), `${stemOf(rep.file.name)}.delivery-report.json`, 'application/json')
     trackSubmissionReportDownloaded({ format, scope: 'single', pass: rep.verdict === 'pass' })
   }
@@ -348,13 +348,13 @@ export default function DeliveryControlView() {
     downloadBcfBlob(all, `${stemOf(payload?.t ?? 'delivery')}.bcfzip`)
     trackSubmissionReportDownloaded({ format: 'bcf', scope: 'summary' })
   }
-  const passCount = done.filter((r) => r.report!.verdict === 'pass').length
+  const passCount = done.filter((r) => r.report!.verdict === 'pass' && r.integrity !== 'edited').length
   const summaryHtml = (): string => buildSummaryHtml(summaryRows, {
     title: t('report.summaryTitle'),
     packageLine: `${payload?.t ?? ''}${payload?.i ? ` · ${payload.i}` : ''}`,
     counts: t('check.summary', { pass: passCount, total: done.length }),
     cols: [t('check.col.file'), t('check.col.verdict'), t('check.col.score'), t('check.col.ids'), t('check.col.naming'), t('check.col.decision')],
-    pass: t('check.pass'), fail: t('check.fail'),
+    pass: t('check.pass'), fail: t('check.fail'), edited: t('check.noResult'),
     decisions: { accepted: t('check.accepted'), rejected: t('check.rejected'), open: '—' },
     disclaimer: t('report.disclaimer'),
   }, lang)
@@ -543,6 +543,8 @@ export default function DeliveryControlView() {
                       const rep = r.report
                       const sub = submissionId(r)
                       const decision = rep ? decisions[sub] ?? 'open' : 'open'
+                      // Data changed by hand say nothing: that result is never shown as one.
+                      const forged = r.integrity === 'edited', meets = rep?.verdict === 'pass' && !forged
                       const otherPkg = rep && r.fromReport && pkgId && rep.package.id !== pkgId
                       const pct = r.status === 'running' ? (r.phase === 'report' ? 100 : r.pct ?? 0) : 0
                       return (
@@ -554,7 +556,7 @@ export default function DeliveryControlView() {
                               {rep && (
                                 <p className={`m-0 text-[11.5px] text-[var(--text-faint)] tabular-nums ${r.fromReport || otherPkg ? 'break-words' : 'truncate'}`}>
                                   {shortHash(rep.file.sha256)}
-                                  {r.fromReport && <> · {t('check.fromReport')} · <span className={r.integrity === 'intact' ? 'text-[var(--ok)]' : 'text-[var(--danger)]'}>{t(r.integrity === 'intact' ? 'check.intact' : 'check.edited')}</span></>}
+                                  {r.fromReport && <> · {t('check.fromReport')} · <span className={r.integrity === 'intact' ? 'text-[var(--ok)]' : r.integrity === 'page-unknown' ? 'text-[var(--warn)]' : 'text-[var(--danger)]'}>{t(r.integrity === 'intact' ? 'check.intact' : r.integrity === 'page-unknown' ? 'check.pageOld' : r.integrity === 'page-edited' ? 'check.pageEdited' : 'check.edited')}</span></>}
                                   {r.fromReport && ifcHashes.has(rep.file.sha256) && <> · {t('check.hashMatch')}</>}
                                   {otherPkg && <> · <span className="text-[var(--warn)]">{t('check.otherPackage', { title: rep.package.title })}</span></>}
                                 </p>
@@ -588,7 +590,7 @@ export default function DeliveryControlView() {
                                 </div>
                               )}
                               {r.status === 'error' && <span className="text-[var(--danger)]">{t('check.failedFile', { name: r.name })} <button type="button" className={`${link} underline`} onClick={() => retry(r.key)}>{t('check.retry')}</button></span>}
-                              {rep && <span className="inline-flex flex-wrap items-center gap-1.5">{pill(rep.verdict === 'pass', rep.verdict === 'pass' ? t('check.pass') : t('check.fail'))}{pkgId && <GateBadge report={rep} pkgId={pkgId} />}</span>}
+                              {rep && <span className="inline-flex flex-wrap items-center gap-1.5">{pill(meets, forged ? t('check.noResult') : meets ? t('check.pass') : t('check.fail'))}{pkgId && !forged && <GateBadge report={rep} pkgId={pkgId} />}</span>}
                             </div>
                             <div role="cell" className="col-span-3 sm:col-span-1 flex flex-wrap items-center gap-x-3 gap-y-1 sm:justify-end">
                               {rep && role === 'receiver' && (decision !== 'open' ? (
@@ -605,8 +607,8 @@ export default function DeliveryControlView() {
                               ) : (
                                 <>
                                   {/* The likely decision is the primary one: accept what meets, reject what does not. */}
-                                  <button type="button" className={rep.verdict === 'pass' ? btnPrimary : btnSecondary} onClick={() => (rep.verdict === 'pass' ? decide(sub, 'accepted') : setConfirming(sub))}>{t('check.accept')}</button>
-                                  <button type="button" className={rep.verdict === 'pass' ? btnSecondary : btnPrimary} onClick={() => decide(sub, 'rejected')}>{t('check.reject')}</button>
+                                  <button type="button" className={meets ? btnPrimary : btnSecondary} onClick={() => (meets ? decide(sub, 'accepted') : setConfirming(sub))}>{t('check.accept')}</button>
+                                  <button type="button" className={meets ? btnSecondary : btnPrimary} onClick={() => decide(sub, 'rejected')}>{t('check.reject')}</button>
                                 </>
                               ))}
                               {rep && <button type="button" className={link} onClick={() => setOpen(open === r.key ? null : r.key)} aria-expanded={open === r.key}>{t(open === r.key ? 'check.hide' : 'check.details')}</button>}

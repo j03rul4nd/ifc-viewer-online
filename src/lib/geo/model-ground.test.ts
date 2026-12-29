@@ -71,6 +71,10 @@ describe('how a model meets the street', () => {
     expect(squared(jogged)).toHaveLength(4)
     const ell = [[0, 0], [40, 0], [40, 10], [15, 10], [15, 20], [0, 20]].map(([x, y]) => ({ x, y }))
     expect(squared(ell)).toEqual(ell)
+    // The outline of a garden with a slit a cell wide in its upper side: one side of it came out slanted, from the slit to the far corner.
+    const slit = [[7, 3], [66, 3], [66, 4], [65, 4], [65, 8], [66, 8], [66, 10], [67, 10], [67, 3], [114, 3], [114, 149], [7, 149]].map(([x, y]) => ({ x, y })), sides = squared(slit)
+    for (const [i, q] of sides.entries()) { const o = sides[(i + 1) % sides.length]; expect(o.x === q.x || o.y === q.y, JSON.stringify(sides)).toBe(true) }
+    expect(Math.abs(area(sides))).toBeGreaterThan(107 * 146 * 0.99)
   })
   it('does not open a second flight that stays inside', () => {
     const g = look([...station, ['IFCSTAIR', stairs(-15, -8, -4, -2, -3, -6)]])
@@ -93,6 +97,15 @@ describe('how a model meets the street', () => {
     expect(has(g, 5, 4)).not.toBeNull()
     expect(has(g, 5, 10)).toBe('well')
     expect(g.above.length).toBeGreaterThan(0)
+  })
+  it('leaves no pillar of ground where a table stands, and keeps a yard', () => {
+    const terrace = (...more: Array<[string, T]>): ModelGround => look([['IFCSLAB', box(0, 0, 14, 10, -0.3, 0)], ['IFCWALL', box(0, 0, 0.3, 10, 0, 1)], ...more])
+    const g = terrace(['IFCFURNITURE', box(4, 3, 6, 4, 0, 0.7)])
+    expect(g.rings.flatMap((r) => r.holes)).toHaveLength(0)
+    expect(has(g, 5, 3.5)).toBe('floor')
+    const yard = look([['IFCSLAB', box(0, 0, 14, 3, -0.3, 0)], ['IFCSLAB', box(0, 7, 14, 10, -0.3, 0)], ['IFCSLAB', box(0, 3, 4, 7, -0.3, 0)], ['IFCSLAB', box(9, 3, 14, 7, -0.3, 0)]])
+    expect(has(yard, 6.5, 5)).toBeNull()
+    expect(has(yard, 2, 5)).toBe('floor')
   })
   it('leaves the paving over the roof of a hall just under it: the stairs say where the street is', () => {
     const g = look([...station.slice(0, 1), ...roof(-0.3), ['IFCSTAIR', stairs(18.6, 10.4, 1.2, 3.8, 0.35, -6)]])

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { fillStoryText, parseStory, pickText } from './scene-story'
+import { fillStoryText, parseStory, pickText, restingBindings, stepCuts } from './scene-story'
 import { validateSceneDoc } from './scene-doc'
 
 const SCENES = join(dirname(fileURLToPath(import.meta.url)), '../../../public/scenes')
@@ -82,5 +82,30 @@ describe('scene story', () => {
         for (const lang of LANGS.filter((l) => l !== 'en')) expect(item.names?.[lang], `${item.name} → ${lang}`).toBeTruthy()
       }
     }
+  })
+})
+
+describe('a step that shows some bindings', () => {
+  it('lets rest what other steps show, and never what no step names', () => {
+    const warnings: string[] = []
+    const { steps } = parseStory({ steps: [{ title: 'Before', text: 'x', show: ['a', 'b'] }, { title: 'After', text: 'x', show: ['b', 'c', 'lost'] }, { title: 'All', text: 'x' }] }, new Set(['a', 'b', 'c', 'always']), warnings)!
+    expect(steps[1].show).toEqual(['b', 'c'])
+    expect(warnings).toHaveLength(1)
+    expect(restingBindings(steps, 0)).toEqual(['c'])
+    expect(restingBindings(steps, 1)).toEqual(['a'])
+    expect(restingBindings(steps, 2)).toEqual([])
+  })
+})
+
+describe('a step that cuts the scene', () => {
+  it('cuts in its own step, shows the rest whole, and leaves a tour without cuts alone', () => {
+    const warnings: string[] = [], cut = { point: [0, 1, 0], normal: [0, 0, -1] }
+    const { steps } = parseStory({ steps: [{ title: 'Whole', text: 'x' }, { title: 'Inside', text: 'x', section: cut }, { title: 'Bad', text: 'x', section: { point: [0, 0, 0], normal: [0, 0, 0] } }] }, new Set(), warnings)!
+    expect(steps[1].section).toEqual(cut)
+    expect(steps[2].section).toBeUndefined()
+    expect(warnings).toHaveLength(1)
+    expect(stepCuts(steps, 0)).toEqual([])
+    expect(stepCuts(steps, 1)).toEqual([{ point: { x: 0, y: 1, z: 0 }, normal: { x: 0, y: 0, z: -1 } }])
+    expect(stepCuts([steps[0]], 0)).toBeNull()
   })
 })

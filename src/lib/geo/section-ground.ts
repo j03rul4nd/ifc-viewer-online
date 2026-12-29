@@ -14,6 +14,7 @@
 // Vertical planes only. Nothing is built, kept or asked of a model without one.
 
 import * as THREE from 'three'
+import { lidMesh } from './road-structures'
 
 export interface Cut { point: THREE.Vector3; normal: THREE.Vector3 }
 
@@ -21,7 +22,8 @@ export interface Cut { point: THREE.Vector3; normal: THREE.Vector3 }
 export interface CutFrame { origin: THREE.Vector3; along: THREE.Vector3; normal: THREE.Vector3 }
 
 /** A model's section on that sheet: outline segments and the triangles of what is solid, (s, y) pairs. */
-export interface SheetSection { edges: Float32Array; fills: Float32Array }
+/** `colour`: a part of a section already there, drawn over it in its own colour. */
+export interface SheetSection { edges: Float32Array; fills: Float32Array; colour?: THREE.Color }
 
 /** Earth under the deepest part of the model, metres: past the foot of the view, also from the air. */
 export const DEPTH_M = 5000
@@ -68,6 +70,61 @@ export function crossings(position: THREE.BufferAttribute | THREE.InterleavedBuf
       const t = d[k] / (d[k] - d[j]), x = v[k].x + (v[j].x - v[k].x) * t, z = v[k].z + (v[j].z - v[k].z) * t
       out.push((x - o.x) * f.along.x + (z - o.z) * f.along.z, v[k].y + (v[j].y - v[k].y) * t)
     }
+  }
+  return out
+}
+
+/** Layers of ground a file brings with it: they are the earth, not something standing in it. */
+const STRATA = /^IFC(GEOTECHNICALSTRATUM|SOLIDSTRATUM|VOIDSTRATUM|WATERSTRATUM|GEOMODEL|GEOSLICE)$/
+
+export interface SectionedModel {
+  getItemsByVisibility(visible: boolean): Promise<number[]>
+  getItemsOfCategories(categories: RegExp[]): Promise<Record<string, number[]>>
+  getGlobalTranformsIdsOfItems?(ids: number[]): Promise<number[]>
+  getGlobalTransforms?(ids: number[]): Promise<Map<number, { itemId?: number | null }>>
+  getSamples?(): Promise<Map<number, { item: number; material: number }>>
+  getMaterials?(ids: number[]): Promise<Map<number, { r: number; g: number; b: number }>>
+}
+
+/**
+ * What of a model is asked for its section; undefined for all of it. A stratum has a
+ * floor and a top like a room: taken for one, the earth under the house was left out,
+ * whole or in strips where the plane ran along the edges of its triangles.
+ */
+export async function standingInGround(model: SectionedModel): Promise<number[] | undefined> {
+  const [hidden, found] = await Promise.all([model.getItemsByVisibility(false), model.getItemsOfCategories([STRATA])])
+  const strata = new Set(Object.values(found).flat())
+  if (hidden.length === 0 && strata.size === 0) return undefined
+  const shown = await model.getItemsByVisibility(true)
+  return strata.size > 0 ? shown.filter((id) => !strata.has(id)) : shown
+}
+
+/** What is put back in the ground, from the back to the front: earth and gravel, then the pipes in them. */
+const PUT_IN = [/^IFC(EARTHWORKSFILL|REINFORCEDSOIL)$/, /^IFCPIPE(SEGMENT|FITTING)$/]
+
+/**
+ * Things in the ground that touch each other, by colour. Cut in the one tone of the walls, a
+ * wall with its gravel, its drain and the earth behind it was one dark patch, like a hole.
+ */
+export async function putInGround(model: SectionedModel): Promise<Array<{ colour: THREE.Color; ids: number[] }>> {
+  if (!model.getSamples || !model.getMaterials || !model.getGlobalTransforms || !model.getGlobalTranformsIdsOfItems) return []
+  const found = await Promise.all(PUT_IN.map((re) => model.getItemsOfCategories([re]).then((r) => Object.values(r).flat())))
+  // A pipe on its own hangs in a room: only beside earth of the file does it need telling apart.
+  if (found[0].length === 0) return []
+  const shown = new Set(await model.getItemsByVisibility(true)), wanted = found.map((l) => l.filter((id) => shown.has(id)))
+  // The engine's own way from an item to its colour (getItemsMaterialDefinition) answers with that of another one.
+  const places = await model.getGlobalTransforms(await model.getGlobalTranformsIdsOfItems(wanted.flat()))
+  const materialOf = new Map<number, number>()
+  for (const { item, material } of (await model.getSamples()).values()) {
+    const id = places.get(item)?.itemId
+    // A thing of two colours is drawn once, in its first.
+    if (typeof id === 'number' && !materialOf.has(id)) materialOf.set(id, material)
+  }
+  const materials = await model.getMaterials([...new Set(materialOf.values())]), out: Array<{ colour: THREE.Color; ids: number[] }> = []
+  for (const list of wanted) {
+    const by = new Map<number, number[]>()
+    for (const id of list) { const m = materialOf.get(id); if (m !== undefined) by.set(m, [...(by.get(m) ?? []), id]) }
+    for (const [m, ids] of by) { const c = materials.get(m); if (c) out.push({ colour: new THREE.Color().setRGB(c.r / 255, c.g / 255, c.b / 255, THREE.SRGBColorSpace), ids }) }
   }
   return out
 }
@@ -349,12 +406,39 @@ function earthMaterial(): THREE.MeshBasicMaterial {
   return m
 }
 
+/** Past the earth, towards the side that stays. */
+const FRINGE_IN = 0.02
+
+/**
+ * The lid over an opening hides the ground from above. Cut open, one looks in under it, and the
+ * ground showed as a band across the rooms: this closes the slit, from the lid down to the ground,
+ * as unseen as the lid itself.
+ */
+export function lidFringe(f: CutFrame, lids: readonly number[], topAt: (s: number) => number): THREE.Mesh | null {
+  const pos: number[] = []
+  const at = (s: number, y: number): [number, number, number] => [f.origin.x + f.along.x * s + f.normal.x * FRINGE_IN, y, f.origin.z + f.along.z * s + f.normal.z * FRINGE_IN]
+  for (let i = 0; i + 3 < lids.length; i += 4) {
+    const [a, ya, b, yb] = lids.slice(i, i + 4)
+    if (Math.abs(b - a) < 1e-4) continue
+    const A = at(a, ya + 0.01), B = at(b, yb + 0.01), C = at(b, Math.min(topAt(b), yb) - 0.12), D = at(a, Math.min(topAt(a), ya) - 0.12)
+    pos.push(...A, ...B, ...C, ...A, ...C, ...D)
+  }
+  if (pos.length === 0) return null
+  // As the lid, with its bias: or the edge of the ground, which has one too, comes out before it.
+  const m = lidMesh(new Float32Array(pos), { x: 0, y: 0 })!
+  ;(m.material as THREE.Material).side = THREE.DoubleSide
+  m.name = 'section-lid'
+  return m
+}
+
 export interface SectionGroundDeps {
   scene: THREE.Scene
   /** Drawn height of the street along the plane, world metres. */
   streetProfile(f: CutFrame): (s: number) => number
   /** Sections of the models that lie in the ground, on that sheet. */
   sections(f: CutFrame): Promise<SheetSection[]>
+  /** Where the lids over the openings of the ground cross the plane (crossings). */
+  lids?(f: CutFrame): number[]
   /** Where to centre the sheet, and the lowest point of the models. */
   focus(): { x: number; z: number; low: number }
 }
@@ -393,9 +477,12 @@ export function createSectionGround(deps: SectionGroundDeps): SectionGround {
       const sections = await deps.sections(f)
       if (mine !== run) { drop(next); return }
       const top = deps.streetProfile(f)
-      const earth = new THREE.Mesh(earthFace(f, earthGrid(sections, top), top, at.low - DEPTH_M), earthMaterial())
+      const earth = new THREE.Mesh(earthFace(f, earthGrid(sections.filter((c) => !c.colour), top), top, at.low - DEPTH_M), earthMaterial())
       next.add(earth)
-      if (cap) for (const c of sections) next.add(...capOf(f, c, cap))
+      const fringe = lidFringe(f, deps.lids?.(f) ?? [], top)
+      if (fringe) next.add(fringe)
+      // In this order: what lies in the gravel is drawn after it, at the same depth.
+      if (cap) for (const c of sections) next.add(...capOf(f, c, cap).map((o) => { o.renderOrder = c.colour ? 1 + sections.indexOf(c) * 0.001 : 0; return o }))
     }
     next.traverse((o) => {
       const m = (o as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined
@@ -426,7 +513,7 @@ export function createSectionGround(deps: SectionGroundDeps): SectionGround {
   }
 }
 
-/** The model's own cut: one tone, and its outline darker. */
+/** The model's own cut: one tone, or the colour of the part, and its outline darker. */
 function capOf(f: CutFrame, c: SheetSection, colour: string): THREE.Object3D[] {
   const lay = (sheet: Float32Array, inward: number): THREE.BufferGeometry => {
     const p = new Float32Array(sheet.length / 2 * 3)
@@ -437,7 +524,9 @@ function capOf(f: CutFrame, c: SheetSection, colour: string): THREE.Object3D[] {
     }
     return new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(p, 3))
   }
-  const fill = new THREE.Mesh(lay(c.fills, CAP_IN), new THREE.MeshBasicMaterial({ color: colour, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }))
-  const line = new THREE.LineSegments(lay(c.edges, EDGE_IN), new THREE.LineBasicMaterial({ color: new THREE.Color(colour).multiplyScalar(0.3) }))
+  const tone = c.colour ?? new THREE.Color(colour), over = c.colour ? 2 : 1
+  const fill = new THREE.Mesh(lay(c.fills, CAP_IN), new THREE.MeshBasicMaterial({ color: tone, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -over, polygonOffsetUnits: -4 * over }))
+  fill.name = c.colour ? 'section-part' : 'section-cap'
+  const line = new THREE.LineSegments(lay(c.edges, EDGE_IN), new THREE.LineBasicMaterial({ color: tone.clone().multiplyScalar(0.3) }))
   return [fill, line]
 }

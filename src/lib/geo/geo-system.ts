@@ -62,7 +62,7 @@ import type { InteriorSetting } from '../scene-doc/scene-interior'
 import type { RoomSource } from './room-light'
 import { tunnelGround } from './tunnel-ground'
 import { railCutGround } from './rail-cutting'
-import { buildInfraLayerSliced, damGround, infraGround, wallGround } from './infra-layer'
+import { buildInfraLayerSliced, damGround, infraGround, isLargeWork, wallGround } from './infra-layer'
 import { buildWallLayerSliced } from './wall-mesh'
 import { moatBanks } from './moat-level'
 import { buildCityWallsSliced } from './city-wall-mesh'
@@ -119,6 +119,7 @@ import { floorOf, INSIDE_CUT_M, openHosts, type FlatHost, type HostCut, type Hos
 import { openBlocks } from './model-in-block'
 import { planBox, shopFront } from './host-section'
 import { hiddenByModels, modelFootprintsFor, type HiddenByModel } from './model-context'
+import { roomForModels } from './model-room'
 import { endWaysAtModels } from './model-way-ends'
 import { drawnGroundM } from './ground-conform'
 import { pickAnchorModel, satelliteOffset, satelliteYaw, shouldPlaceSatellite, sameOriginOffset } from './multi-placement'
@@ -201,6 +202,7 @@ import type { Hydrology, OsmContext } from './osm-hydro'
 import type { SkiContext } from './ski-context'
 import { aimMountains, mountainsShown, placeMountains, showMountains } from './mountain-relief'
 import { createSkiMapLayer, isWood, type SkiSceneStats } from './ski-context-layer'
+import { showSnowDepth } from '../ski/ski-ground-shader'
 import { findWaterCrossings, type WaterCrossing } from './water-crossings'
 import { waterExposureAt, type WaterExposure } from './water-exposure'
 import { buildCurrentParticles, setLiveCurrent } from './current-particles'
@@ -215,8 +217,10 @@ import {
   cutAround, inCut, levelPlane, type CutPlan,
 } from './subsurface'
 import { createInteriorLight } from './interior-light'
+import { createOpenLamps } from './open-lamps'
+import { FoundationDepth, foundationItems, type WorksSource } from './foundations'
 import type { UnderView } from './underworld/under-view'
-import { createSectionGround, crossings, heightAt, sheetOf, type CutFrame, type SheetSection } from './section-ground'
+import { createSectionGround, crossings, heightAt, putInGround, sheetOf, standingInGround, type CutFrame, type SectionedModel, type SheetSection } from './section-ground'
 import { nearestScreenPoint } from './point-pick'
 import { buildBasementFloors } from './basement-floors'
 import { buildUndergroundLayerSliced, buildUndergroundTraces, disposeUndergroundLayer, levelKeys, type UndergroundCounts, type UndergroundLayer } from './underground-layer'
@@ -673,7 +677,7 @@ export interface GeoSystemAPI {
   /** What the models took off the map and why, after every build. */
   onHiddenByModels(cb: ((list: HiddenByModel[]) => void) | null): void
   /** How each model meets the street, whenever it has been measured again. */
-  onModelGrounds(cb: ((list: ReadonlyArray<{ id: string; ids: string[]; ground: ModelGround }>) => void) | null): void
+  onModelGrounds(cb: ((list: ReadonlyArray<{ id: string; ids: string[]; ground: ModelGround; foundationM: number }>) => void) | null): void
   /** Switch the surrounding facades between plain extrusions and storey bands. */
   setContextDetail(level: BuildingDetail): void
   /**
@@ -855,6 +859,8 @@ export interface GeoSystemAPI {
   getSkiThings(): { lifts: SimLift[]; pistes: SkiThing[] }
   /** What each of them is doing: seen in the motion, on signs over them and on the runs. Null = as mapped. */
   setSkiStates(states: SkiStates | null): void
+  /** Snow depth by height as somebody measured it (measured-snow `snowByHeight`): the white of the ground follows it. Null = the rule of height, slope and side. */
+  setMeasuredSnow(knots: ReadonlyArray<{ altM: number; cm: number }> | null): void
   /** Drive wheels found in the user's models, scene points: the rope of the lift that ends there goes onto them. */
   setLiftWheels(wheels: ReadonlyArray<{ x: number; y: number; z: number }>): void
   /** Scene build progress and results, for the panel. Null to clear. */
@@ -1049,9 +1055,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let cityOut = false, namesOut = false
   /** Stations under the street have light of their own where the scene asks for it (interior-light). */
   const interiorLight = createInteriorLight(isLowMemoryDevice())
+  const openLamps = createOpenLamps()
+  /** Highest thing any model has over a point. */
+  const modelPeakAt = (x: number, z: number): number | null | undefined => {
+    if (modelGrounds.length === 0) return undefined
+    let top: number | null = null
+    for (const { ground } of modelGrounds) { const y = ground.peakAt?.(x, z) ?? null; if (y !== null && (top === null || y > top)) top = y }
+    return top
+  }
   let interiorFrames = 0
   /** A section plane shows the ground cut, not the sky under a sheet (section-ground). */
-  const sectionGround = createSectionGround({ scene: ctx.scene, streetProfile, sections: sectionsInGround, focus: sectionFocus })
+  const sectionGround = createSectionGround({ scene: ctx.scene, streetProfile, sections: sectionsInGround, lids: lidsAcross, focus: sectionFocus })
   let pitMesh: THREE.Mesh | null = null
   // OSM tunnels and metro at estimated depth (underground-layer.ts), built for
   // the feature set it was made from and rebuilt when that changes.
@@ -1275,6 +1289,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let buildingsMesh: THREE.Object3D | null = null
   /** The district's own layers are on screen; until then the far city's cells draw it. */
   let districtShown = false
+  /** The scene brings snow depths measured here. */
+  let snowMeasured = false
   /** A built scene about to take the cells' place. */
   let handover: ScenePrelude | null = null
   /** The relief being fetched, settled either way when it is here or has failed. */
@@ -1546,10 +1562,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     drawModelGround(laidAt)
     // The line over a buried model waits for this: it may turn out to be a road that needs none.
     if (markerObjs.length > 0) buildMarkers()
-    modelGroundsCb?.(out)
+    tellGrounds()
     return true
   }
-  let modelGroundsCb: ((list: ReadonlyArray<{ id: string; ids: string[]; ground: ModelGround }>) => void) | null = null
+  /** `foundationM`: how much of its depth is only foundations. */
+  let modelGroundsCb: ((list: ReadonlyArray<{ id: string; ids: string[]; ground: ModelGround; foundationM: number }>) => void) | null = null
+  const tellGrounds = (): void => modelGroundsCb?.(modelGrounds.map((g) => ({ ...g, foundationM: Math.min(...g.ids.map((id) => foundationM.get(id) ?? 0)) })))
 
   /** IfcAlignment of a model, read once; null while it is being read. The axes are asked for again every little while. */
   const alignmentsRead = new WeakMap<object, ReadAlignment[] | null>()
@@ -1636,6 +1654,19 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let standingAsked: ReadonlyArray<OsmFeature> = []
   let hiddenLast = ''
   let footprintRun = 0
+  /** How far the foundations of each model go under the rest of it (foundations), and whether models are being read now. */
+  const foundationM = new Map<string, number>()
+  let readingModels = false
+  /** The box of a model from its lowest part that is not foundation: what says whether it is under the ground. */
+  function bodyBox(f: { id?: string; model: unknown }): THREE.Box3 {
+    const box = boxOf(f.model), lift = foundationM.get(f.id ?? '') ?? 0
+    return lift > 0 ? new THREE.Box3(box.min.clone().setY(Math.min(box.min.y + lift, box.max.y)), box.max) : box
+  }
+  /** The same for the active model, as the assessment asks for it. */
+  function bodyBounds(): ReturnType<GeoSystemContext['getActiveModelBounds']> {
+    const b = ctx.getActiveModelBounds(), lift = Math.min(foundationM.get(ctx.getActiveModelId?.() ?? '') ?? 0, b?.size.y ?? 0)
+    return b && lift > 0 ? { center: { x: b.center.x, y: b.center.y + lift / 2, z: b.center.z }, size: { x: b.size.x, y: b.size.y - lift, z: b.size.z } } : b
+  }
   /** The read of the models' plans that began with the map. */
   let footprintPass: Promise<void> = Promise.resolve()
   /** Why the projected footprint is missing (AABB fallback), for the report. */
@@ -1645,6 +1676,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const roots = ctx.getModelObjects?.()
     if ((!frags || frags.length === 0) && (!roots || roots.length === 0)) { projectedFootprints = null; modelParts = []; readAt = []; modelGrounds = []; clearModelGround(); return }
     const run = ++footprintRun
+    readingModels = true
+    try { await readFootprints(run, frags, roots) } finally { if (run === footprintRun) readingModels = false }
+  }
+  async function readFootprints(run: number, frags: ReturnType<NonNullable<typeof ctx.getModelFragments>>, roots: ReturnType<NonNullable<typeof ctx.getModelObjects>> | undefined): Promise<void> {
     const t0 = performance.now()
     const out: SceneFootprint[] = []
     footprintReason = null
@@ -1655,9 +1690,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         if (!f.object.visible) continue
         f.object.updateMatrixWorld(true)
         stood.push({ object: f.object, at: f.object.matrixWorld.clone() })
-        const parts = new ModelParts()
-        const fp = await footprintFromFragments(f.model, f.object.matrixWorld, { onPart: (cls, p, i, m) => parts.add(cls, p, i, m.elements) })
+        const parts = new ModelParts(), depth = new FoundationDepth(await foundationItems(f.model as WorksSource))
+        const fp = await footprintFromFragments(f.model, f.object.matrixWorld, {
+          onPart: (cls, p, i, m, id) => { parts.add(cls, p, i, m.elements); depth.add(cls, id, p, m.elements) }, onCut: () => depth.incomplete(),
+        })
         if (run !== footprintRun) return
+        foundationM.set(f.id ?? '', depth.liftM)
         read.push({ id: f.id ?? '', parts })
         if (fp.footprint) { out.push(fp); if (fp.reason) footprintReason = fp.reason }
         else footprintReason = fp.reason ?? 'no footprint'
@@ -2209,8 +2247,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         if (++interiorFrames >= SUBSURFACE_SWEEP_FRAMES) {
           interiorFrames = 0
           const glow = currentLight()?.windowGlow ?? 0
-          if (ctx.wantsInteriorLight?.()) interiorLight.sweep((ctx.getModelFragments?.() ?? []).filter((f) => f.object.visible).map((f) => ({ object: f.object, box: boxOf(f.model), source: f.model as RoomSource, bore: modelGrounds.find((g) => g.kind === 'tunnel' && g.ids.includes(f.id ?? ''))?.id })), (x, z) => api.groundHeightAt(x, z), glow, subsurfaceMode === 'cut' || subsurfaceMode === 'xray')
-          else interiorLight.clear()
+          if (ctx.wantsInteriorLight?.()) {
+            const shown = (ctx.getModelFragments?.() ?? []).filter((f) => f.object.visible)
+            // Not before it is known what of a model is only its piles: a light once laid stays on its materials.
+            interiorLight.sweep(shown.filter((f) => !readingModels || foundationM.has(f.id ?? '')).map((f) => ({ object: f.object, box: bodyBox(f), source: f.model as RoomSource, bore: modelGrounds.find((g) => g.kind === 'tunnel' && g.ids.includes(f.id ?? ''))?.id })), (x, z) => api.groundHeightAt(x, z), glow, subsurfaceMode === 'cut' || subsurfaceMode === 'xray')
+            openLamps.sweep(shown.map((f) => ({ object: f.object, source: f.model as RoomSource })), glow, modelPeakAt, modelGrounds)
+          } else { interiorLight.clear(); openLamps.clear() }
           updateSectionGround(glow)
         }
         if (trains) runTrains()
@@ -2276,6 +2318,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       teardownTerrain({ reseat: false })
       clearSubsurface()
       interiorLight.clear()
+      openLamps.clear()
       sectionGround.clear()
       clearMarkers()
       subsurfaceMode = 'surface'
@@ -2440,6 +2483,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       engine.setHole(computeHolePlanes())
       // The ground under the model just changed: the pit walls follow it.
       applySubsurface()
+      void whitenEarly()
       // The ground buildings stand on just changed — re-extrude from cache.
       await reseatBuildings()
     },
@@ -2489,7 +2533,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     assessSubsurface() {
-      const b = ctx.getActiveModelBounds()
+      const b = bodyBounds()
       if (!b || !geoRoot) return null
       return assessBurial(b, (x, z) => api.groundHeightAt(x, z))
     },
@@ -2600,7 +2644,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
     onHiddenByModels(cb) { hiddenByModelCb = cb },
     onFlatHosts(cb) { flatHostsCb = cb },
-    onModelGrounds(cb) { modelGroundsCb = cb; if (cb && modelGrounds.length) cb(modelGrounds) },
+    onModelGrounds(cb) { modelGroundsCb = cb; if (modelGrounds.length) tellGrounds() },
 
     setContextSuppression(next) {
       const only = next.hostView !== undefined && next.hostView !== hostView && facilityKindsAs(next.kinds) && next.enabled === undefined && next.overrides === undefined
@@ -2955,6 +2999,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       skiStated = states !== null
       skiLayer.setStates(states)
     },
+    setMeasuredSnow(knots) { snowMeasured = !!knots && knots.length > 0; showSnowDepth(knots); void whitenEarly() },
     setLiftWheels(wheels) {
       if (!geoRoot || !osmFeatures) return
       geoRoot.updateWorldMatrix(true, false)
@@ -3191,6 +3236,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       trainsWanted = false
       dropTrains()
       interiorLight.dispose()
+      openLamps.dispose()
       setNetOffline(false)
       api.disable()
       both.dispose()
@@ -3374,8 +3420,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (!layerVisibility[key]) continue
       // Mapped benches, lamps, fountains, bins and bollards: detail levels only,
       // like the fences and hedges of the barrier layer, which keeps its town walls.
-      // At 'simple' the surroundings are orientation, not a street to stand in.
-      if (key === 'furniture' && surfaceQuality() !== 'detailed') continue
+      // At 'simple' the surroundings are orientation, not a street to stand in:
+      // of this layer only what is seen from kilometres away stays.
+      if (key === 'furniture' && surfaceQuality() !== 'detailed' && !osmFeatures?.some(isLargeWork)) continue
       out.add(key)
     }
     return out
@@ -3529,6 +3576,16 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * next begins. Returns the estimated building heights, or null when a newer
    * request superseded it.
    */
+  /** A mountain under snow is white from its first relief on, and not green until its district is built. */
+  async function whitenEarly(opts?: LayerMeshOptions): Promise<void> {
+    const ground = terrain, p = placement, root = geoRoot
+    if (districtShown || !ground || !p || !root || ctx.scene.getObjectByName('ski-ground')) return
+    const o = opts ?? { anchorLat: p.lat, anchorLon: p.lon, anchorElevationM: ground.anchorElevation, exaggeration: terrainExaggeration, sampleGroundM: (nx: number, ny: number) => ground.sampleGroundM(nx, ny) } as LayerMeshOptions
+    await runSliced(skiLayer.whitenSteps(o, p, root, snowMeasured), { alive: () => !districtShown && terrain === ground && geoRoot === root })
+      .catch((err: unknown) => log.warn('early snow failed:', errorMessage(err)))
+    if (!districtShown && skiLayer.mountain && cityLod) skiLayer.snowOn(cityLod.group)
+  }
+
   async function buildScene(gen: number, only: ReadonlyArray<LayerKey> | null): Promise<number | null> {
     const started = performance.now()
     if (!geoRoot || !placement || !osmFeatures) {
@@ -3580,6 +3637,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     } else {
       prelude = lastPrelude
     }
+    if (full && !districtShown) { await whitenEarly(prelude.opts); if (!alive()) return null }
     emitReport('building', 0)
 
     // The detailed materials' shared maps, in slices, before any layer asks for
@@ -4238,6 +4296,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         return { objects: built ? [built.object] : [] }
       }
       case 'furniture': {
+        if (surfaceQuality() !== 'detailed') {
+          const large = await buildInfraLayerSliced(features, { ...opts, excludeAt: s.exclusion }, { alive })
+          return large && { objects: large }
+        }
         const built = await buildFurnitureLayerSliced(features, streetOpts, { alive })
         if (built === undefined) return undefined
         // Metro entrances, underpass stairs and street lifts (metro-entrance).
@@ -4908,6 +4970,23 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * what budget (city-cells). It is part of the Buildings layer — off with it —
    * and it leaves the district's own box to the district.
    */
+  /** Before the district is there, the quick city leaves the models their place (model-room). Asked again once a second. */
+  let quickRoom: { at: number; boxes: ReturnType<typeof roomForModels> } = { at: -Infinity, boxes: [] }
+  function roomInQuickCity(): ReturnType<typeof roomForModels> {
+    const now = performance.now()
+    if (now - quickRoom.at < 1000) return quickRoom.boxes
+    let boxes: ReturnType<typeof roomForModels> = []
+    if (suppressContext && geoRoot && placement) {
+      const v = new THREE.Vector3()
+      // What rises over the ground: a station under the street takes no house away.
+      const plans = modelGrounds.length > 0
+        ? modelGrounds.flatMap(({ ground }) => ground.above.map((r) => r.map((c) => { const l = geoRoot!.worldToLocal(v.set(c.x, 0, c.y)); return { x: l.x, y: l.y } })))
+        : readingModels ? null : modelPlanPolygons()
+      boxes = plans ? roomForModels(plans, metresToNormalized(placement.lat), quickRoom.boxes) : quickRoom.boxes
+    }
+    quickRoom = { at: now, boxes }
+    return boxes
+  }
   let ownedFrom: { prelude: ScenePrelude | null; boxes: string } = { prelude: null, boxes: '' }
   function updateCity(focusNx: number, focusNy: number, distanceM: number): void {
     if (!cityLod || !geoRoot || !placement) return
@@ -4932,7 +5011,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const boxes = districtHere ? drawnBoxes().map((b) => {
       const sw = latLonToNormalized(b.south, b.west), ne = latLonToNormalized(b.north, b.east)
       return { minNx: Math.min(sw.nx, ne.nx), maxNx: Math.max(sw.nx, ne.nx), minNy: Math.min(sw.ny, ne.ny), maxNy: Math.max(sw.ny, ne.ny) }
-    }) : []
+    }) : roomInQuickCity()
     if (districtHere && autoDetail) {
       // Only blocks already drawn (no hole while their rebuild runs), in a
       // stable order (setExclude compares by value and resets on change).
@@ -4957,9 +5036,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       ownedFrom = { prelude: drawn, boxes: boxesKey }
       cityLod.setOwnedStreets(drawn && districtHere ? ownedStreets(drawn.features, drawn.opts.vertical ?? null, boxes) : [])
     }
+    // Its first cells wait for the plans of the models: built before, they would stand over them.
+    const early = readingModels && !districtHere && modelGrounds.length === 0
+    if (early) quickRoom.at = -Infinity
     const frame = bareGroundFrame()
     cityLod.update(
-      on ? { focusNx, focusNy, distanceM, metresPerUnit: geoRoot.scale.x } : null,
+      on && !early ? { focusNx, focusNy, distanceM, metresPerUnit: geoRoot.scale.x } : null,
       frame ? {
         key: frame,
         samples: () => terrain && {
@@ -5625,7 +5707,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function buriedModel(): { name?: string; box: THREE.Box3; groundY: number } | null {
     for (const f of ctx.getModelFragments?.() ?? []) {
       if (!f.object.visible || f.object.parent?.visible === false) continue
-      const box = boxOf(f.model), g = api.groundHeightAt((box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2)
+      const box = bodyBox(f), g = api.groundHeightAt((box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2)
       if (g !== null && !box.isEmpty() && (g - box.min.y) / Math.max(box.max.y - box.min.y, 1e-3) > 0.6 && g - box.min.y > 3) return { box, groundY: g }
     }
     return null
@@ -5703,7 +5785,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const plain = modelGrounds.length > 0 && modelGrounds.every(({ ground: g }) => g.rings.some((r) => (r.by === 'ramp' || r.by === 'floor') && r.areaM2 > 200))
     // Nor does a tunnel with the ground open round it, and the bores of the map beside it wait to be asked for.
     const bare = plain || (subsurfaceMode !== 'surface' && modelGrounds.length > 0 && modelGrounds.every(({ kind }) => kind === 'tunnel'))
-    const burial = b && !bare ? assessBurial(b, (x, z) => api.groundHeightAt(x, z)) : null
+    const body = bodyBounds(), burial = body && !bare ? assessBurial(body, (x, z) => api.groundHeightAt(x, z)) : null
     if (b && burial?.buried) {
       const rings = footprints && footprints.length > 0 ? footprints : [[
         { x: b.center.x - b.size.x / 2, z: b.center.z - b.size.z / 2 },
@@ -5758,7 +5840,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     let meshes = 0
     for (const o of geoRoot.children) if (o.visible) { meshes += o.id; for (const c of o.children) meshes += c.id }
     const p = geoRoot.position
-    const key = [terrain ? 1 : 0, terrainExaggeration, p.x.toFixed(2), p.y.toFixed(2), p.z.toFixed(2), geoRoot.rotation.y.toFixed(4), meshes, ...models.map((f) => `${f.id}:${round(boxOf(f.model))}`)].join()
+    const key = [terrain ? 1 : 0, terrainExaggeration, p.x.toFixed(2), p.y.toFixed(2), p.z.toFixed(2), geoRoot.rotation.y.toFixed(4), meshes, modelGroundMesh?.id ?? 0, ...models.map((f) => `${f.id}:${round(boxOf(f.model))}`)].join()
     const v = (q: { x: number; y: number; z: number }): THREE.Vector3 => new THREE.Vector3(q.x, q.y, q.z)
     const cuts = asked.cuts.map((c) => ({ point: v(c.point), normal: v(c.normal).normalize() }))
     sectionGround.update(cuts, key, { glow, cap: asked.cap })
@@ -5769,7 +5851,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function holdBehind(cuts: ReadonlyArray<{ point: THREE.Vector3; normal: THREE.Vector3 }>): void {
     modelGroundMesh?.traverse((o) => {
       const m = (o as THREE.Mesh).material as THREE.Material | undefined
-      if (!m || o.name !== 'model-ground-earth' || (cuts.length === 0 && !m.clippingPlanes)) return
+      if (!m || (o.name !== 'model-ground-earth' && o.name !== 'model-ground-hill') || (cuts.length === 0 && !m.clippingPlanes)) return
       if ((m.clippingPlanes?.length ?? 0) !== cuts.length) m.needsUpdate = true
       m.clippingPlanes = cuts.length === 0 ? null : cuts.map((c) => new THREE.Plane().setFromNormalAndCoplanarPoint(c.normal, c.point.clone().addScaledVector(c.normal, 0.06)))
     })
@@ -5823,6 +5905,18 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }
   }
 
+  /** The lids over the models' openings, where they cross a plane. */
+  function lidsAcross(f: CutFrame): number[] {
+    const out: number[] = []
+    modelGroundMesh?.traverse((o) => {
+      const mesh = o as THREE.Mesh
+      if (!mesh.isMesh || mesh.name !== `${GROUND_LID}-model`) return
+      mesh.updateWorldMatrix(true, false)
+      for (const v of crossings(mesh.geometry.attributes.position, mesh.geometry.index, mesh.matrixWorld, f)) out.push(v)
+    })
+    return out
+  }
+
   /** Only the models that go under the street: the others need no hole and are not asked. */
   async function sectionsInGround(f: CutFrame): Promise<SheetSection[]> {
     const out: SheetSection[] = [], plane = new THREE.Plane().setFromNormalAndCoplanarPoint(f.normal, f.origin)
@@ -5833,11 +5927,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (g === null || box.min.y > g - 0.5) continue
       m.object.updateWorldMatrix(true, false)
       const matrix = m.object.matrixWorld.clone()
-      const model = m.model as unknown as { getSection(p: THREE.Plane, ids?: number[]): Promise<{ buffer: Float32Array; index: number; fillsIndices: number[] }>; getItemsByVisibility(v: boolean): Promise<number[]> }
+      const model = m.model as unknown as SectionedModel & { getSection(p: THREE.Plane, ids?: number[]): Promise<{ buffer: Float32Array; index: number; fillsIndices: number[] }> }
       try {
-        const hidden = await model.getItemsByVisibility(false)
-        const ids = hidden.length > 0 ? await model.getItemsByVisibility(true) : undefined
-        out.push(sheetOf(await model.getSection(plane.clone().applyMatrix4(matrix.clone().invert()), ids), matrix, f))
+        const ids = await standingInGround(model), local = plane.clone().applyMatrix4(matrix.clone().invert())
+        out.push(sheetOf(await model.getSection(local, ids), matrix, f))
+        for (const part of await putInGround(model)) out.push({ ...sheetOf(await model.getSection(local, part.ids), matrix, f), colour: part.colour })
       } catch (err) { log.warn('section of a model for the ground:', err) }
     }
     return out

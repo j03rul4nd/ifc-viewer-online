@@ -426,6 +426,9 @@
     "off": "No",
     "live": "Toei (en directe)",
     "simulated": "Simulats",
+    "recorded": "Matí gravat",
+    "sourceRecorded": "Trens de Toei (matí gravat)",
+    "playRecorded": "Veure un matí gravat",
     "sourceLive": "Trens de Toei (ODPT, en directe)",
     "sourceSimulated": "Trens (simulats)",
     "chipSimulated": "Trens simulats",
@@ -986,6 +989,12 @@
         "scheduled": "Obre més tard",
         "unknown": "Es desconeix"
       }
+    },
+    "snow": {
+      "chip": "Gruix de neu: mesurat",
+      "range": "{{range}} cm en {{n}} punts · {{when}}",
+      "drawn": "Terra nevat: dibuixat a partir de {{n}} punts",
+      "old": "Sense mesura recent · última: {{when}}"
     }
   },
   "object": {
@@ -1277,5 +1286,13 @@
     "neutral": "neutra",
     "cool": "freda",
     "reset": "Torna als valors inicials"
+  },
+  "tunnelDay": {
+    "chip": "Dia simulat al túnel",
+    "night": "Nit",
+    "normal": "Trànsit normal",
+    "jam": "Embús",
+    "smoke": "Fum: túnel tancat",
+    "fans": "{{n}} de {{all}} ventiladors en marxa"
   }
 }

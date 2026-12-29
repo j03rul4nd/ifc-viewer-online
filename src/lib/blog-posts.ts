@@ -35,6 +35,10 @@ import { GIS_SEARCH_POSTS_EN } from './blog-gis-search-en.ts'
 import { REALITY_POSTS_EN } from './blog-reality-capture-en.ts'
 import { PERFORMANCE_POSTS_EN } from './blog-performance-en.ts'
 import { REAL_PLACE_POSTS_EN } from './blog-real-places-en.ts'
+import { LIVING_MODEL_POSTS_EN } from './blog-living-models-en.ts'
+import { BUILT_MODEL_POSTS_EN } from './blog-built-models-en.ts'
+import { SNOW_GONDOLA_POST_EN } from './blog-snow-gondola-en.ts'
+import { WIND_TURBINE_POST_EN } from './blog-wind-turbine-en.ts'
 import { EXPORT_SYMPTOM_POSTS_EN } from './blog-export-symptoms-en.ts'
 
 // ─── Blog posts ───────────────────────────────────────────────────────────────
@@ -202,6 +206,12 @@ export type ContentBlock =
        * at the part of a screenshot or diagram the paragraph is talking about.
        */
       annotations?: Array<{ x: number; y: number; label: string; text?: string }>
+      /**
+       * The same view before: the reader drags the edge between the two. Same
+       * camera, same light, same size, or the comparison says something false.
+       * `labels` are the words for each side, before first.
+       */
+      before?: { src: string; alt: string; srcSet?: Array<{ src: string; width: number }>; labels: [string, string] }
     }
   | {
       type: 'spatial-demo'
@@ -449,6 +459,10 @@ const EN_POSTS_SOURCE: BlogPost[] = [
   ...REALITY_POSTS_EN,
   ...PERFORMANCE_POSTS_EN,
   ...REAL_PLACE_POSTS_EN,
+  ...LIVING_MODEL_POSTS_EN,
+  ...BUILT_MODEL_POSTS_EN,
+  SNOW_GONDOLA_POST_EN,
+  WIND_TURBINE_POST_EN,
   ...FALSE_POSITIVES_POSTS_EN,
   ...MCP_TOOLS_POSTS_EN,
   ...LEAD_POSTS_EN,
