@@ -129,6 +129,8 @@ describe.each(KINDS)('a %s that somebody else is writing in goes to another proj
     on(nil, (m) => m.draft.keepDraft(box, half)); await during(move(dolors, kind, id, at[to])); await settle()
     const said = on(nil, (m) => m.taken.takenNow()).filter((x) => x.key === key); expect(said).toMatchObject([{ by: 'Dolors', to: at[to], text: 'half a sentence' }]); expect(on(dolors, (m) => m.taken.takenNow())).toEqual([])
     on(nil, (m) => m.taken.leaveTaken(said[0])); expect(on(nil, (m) => m.taken.takenNow())).toEqual([]); expect(on(nil, (m) => m.draft.draft(box))).toEqual(half)
+    // Said once: the next times that it comes, or that the page is opened, it waits in the bell.
+    await settle(); expect(on(nil, (m) => m.taken.takenNow())).toEqual([])
     expect(line(nil, kind, id)).toMatchObject({ what: 'out', by: 'Dolors', to: at[to] }); expect(line(dolors, kind, id)?.by ?? '').toBe(''); on(nil, (m) => m.draft.keepDraft(box, null))
   }, 60_000)
 })

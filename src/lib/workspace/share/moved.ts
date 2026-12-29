@@ -45,6 +45,8 @@ export const movedLines = (): readonly MovedLine[] => (list ??= parsed())
 export const useMovedLines = (): readonly MovedLine[] => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f) } }, movedLines, movedLines)
 const isLine = (a: MovedLine, b: MovedLine): boolean => a.key === b.key && a.what === b.what && a.at === b.at
 export const readMoved = (x: MovedLine): void => write(movedLines().map((y) => (isLine(x, y) ? { ...y, read: true as const } : y)))
+/** That move was told in this browser, on this page or on one of before, or there is a later one: its card does not come out each time the program is opened. */
+const told = (x: MovedLine): boolean => movedLines().some((y) => y.key === x.key && y.at >= x.at)
 /** What is true of it now: the last line of each. */
 function say(l: readonly MovedLine[]): void {
   const fresh = l.filter((x) => !movedLines().some((y) => y.key === x.key && (y.at > x.at || (y.what === x.what && y.project === x.project && y.to === x.to)))); if (!fresh.length) return
@@ -61,7 +63,7 @@ export function sayMoved(project: string, name: string, m: readonly Moved[], iss
     if (!one || (one.projectId !== project && (one.projectId !== x.to || x.at < since)) || same(x.by, me)) return []
     return [{ key: x.k.replace('|', '-'), what: 'out' as const, title: one.title, by: x.by, project, name, at: x.at, ...(x.to ? { to: x.to } : {}), ...(isMine(i, w, me) ? { mine: true as const } : {}) }]
   })
-  for (const x of l) if (x.to) tellWent(x)
+  for (const x of l) if (x.to && !told(x)) tellWent(x)
   say(l)
 }
 /** It went to another project, from wherever it was heard first: the thing may be open here (./taken). */
@@ -78,7 +80,7 @@ export async function putBackHere(project: string, name: string, keys: readonly 
   const line = (key: string, x: Issue | WorkItem, was: string | undefined, mine: boolean): void => {
     const who = homeBy(x), one = !who ? by : who === ME || same(who, me) ? '' : who, at = homeAt(x) || now; if (!one) return
     const l: MovedLine = { key, title: x.title, by: one, at, ...(mine ? { mine: true as const } : {}), ...(was && inCompany(was) ? { what: 'out', project: was, name: loadProjects().find((p) => p.id === was)?.name ?? '', to: project } : { what: 'back', project, name, mine: true as const }) }
-    found.push(l); if (l.what === 'out') tellWent(l)
+    found.push(l); if (l.what === 'out' && !told(l)) tellWent(l)
   }
   // One that says since when it is where it is has its place already (./home). Of the ones of before, the project that has it is the one that counts.
   const here = <T extends Issue | WorkItem>(x: T): T => (x.projectId === project || homeAt(x) ? x : { ...putIn(x, project, homeOf(x, now, by)), updated: after(now, x.updated) })

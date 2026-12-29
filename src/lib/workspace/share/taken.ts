@@ -30,12 +30,15 @@ const wordsIn = (key: string): string => boxes(key).flatMap((k) => { const d = d
 const whoDid = (project: string, type: 'issue_deleted' | 'task_deleted', title: string): string => loadLog().find((e) => e.type === type && e.projectId === project && (e.label === title || (type === 'issue_deleted' && e.label?.replace(/^#\d+ /, '') === title)))?.by ?? ''
 
 /** It is open here, or somebody is about to change it. */
-const inUse = (key: string): boolean => { const one = openHere(); return inHand(key) || (!!one && (key === one || key === `i-${one}`)) }
+export const isOpen = (key: string): boolean => { const one = openHere(); return !!one && (key === one || key === `i-${one}`) }
+const inUse = (key: string): boolean => inHand(key) || isOpen(key)
+/** Of longer ago, whoever comes back reads it in the bell: a card for each move of a morning would cover the page. */
+const JUST_NOW = 36e5
 const wentAt = new Map<string, string>()
 // Said once for each move: the old project and the new one both tell of it.
 onWent((x) => {
   if ((wentAt.get(x.key) ?? '') >= x.at) return
-  wentAt.set(x.key, x.at); const text = wordsIn(x.key), left = list.filter((y) => y.key !== x.key); if (!text && !inUse(x.key)) { if (left.length < list.length) set(left); return }
+  wentAt.set(x.key, x.at); const text = wordsIn(x.key), left = list.filter((y) => y.key !== x.key), old = !!x.mine && Date.now() - Date.parse(x.at) > JUST_NOW; if (!inUse(x.key) && (!text || old)) { if (left.length < list.length) set(left); return }
   set([...left, { key: x.key, title: x.title, by: x.by, project: x.to!, to: x.to!, text }].slice(-3))
 })
 

@@ -24,6 +24,12 @@ it('moved to another project of the company: who, to which, and only "Open"', as
   expect(box.textContent).toContain('Dolors moved “Doors” to Casa de los huecos.'); expect(box.textContent).toContain('What you were writing is in it.'); expect(box.textContent).not.toMatch(/took|deleted/); expect(buttons()).toEqual(['Close', 'Open'])
   await press('Open'); expect(on.opened).toEqual([{ kind: 'task', project: 'q', id: 't-1' }]); expect(on.left).toEqual([x])
 })
+it('moved while it is open here: it is only told, and it goes away by itself', async () => {
+  vi.useFakeTimers(); const { isOpenHere } = await import('../../../lib/workspace/keep/place'); isOpenHere('t-1')
+  const x: Taken = { key: 't-1', title: 'Doors', by: 'Dolors Pi', project: 'q', to: 'q', text: 'half a sentence' }; on.l = [x]; await show(createElement(TakenAway))
+  expect(buttons()).toEqual(['Close']); expect(box.textContent).not.toContain('What you were writing'); await act(async () => { vi.advanceTimersByTime(9000) }); expect(on.left).toEqual([x])
+  isOpenHere(''); vi.useRealTimers()
+})
 it('deleted while it was being written: the words can be copied', async () => {
   let copied = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => { copied = t } } })
   on.l = [{ key: 't-1', title: 'Doors', by: 'Dolors Pi', project: 'q', text: 'half a sentence', gone: { id: 't-1-1', at: '', by: 'Dolors Pi', title: 'Doors', projectId: 'q', project: '' } }]; await show(createElement(TakenAway))

@@ -1,11 +1,11 @@
 // Somebody deleted what was open here, or half written: it is said on the page
 // where one is, with the words, and it does not go away by itself.
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 import { loadProjects } from '../../../lib/workspace/projects/store'
 import { sharingNow } from '../../../lib/workspace/share/live'
-import { leaveTaken, untake, useTaken, type Taken } from '../../../lib/workspace/share/taken'
+import { isOpen, leaveTaken, untake, useTaken, type Taken } from '../../../lib/workspace/share/taken'
 import type { Thing } from '../../../lib/workspace/links/link'
 import { Quiet } from '../ui'
 import { firstName } from './Face'
@@ -33,15 +33,18 @@ function One({ x }: { x: Taken }) {
     </li>
   )
 }
+const HERE = 8_000
 /** It is alive, in another project of the company: there is nothing to decide, and what was half written waits in it. */
 function Went({ x }: { x: Taken }) {
+  // Open in front of this person it goes on there, with its words in their box: it is told, and it goes away without being pressed.
+  const [here] = useState(() => isOpen(x.key)); useEffect(() => { if (!here) return; const t = setTimeout(() => leaveTaken(x), HERE); return () => clearTimeout(t) }, [here, x])
   const g = useG(), name = loadProjects().find((p) => p.id === x.to)?.name ?? sharingNow().list?.find((p) => p.id === x.to)?.name ?? '?'
   return (
     <li role="status" data-went={x.to} className="rounded-[12px] border border-[var(--border-control)] bg-[var(--surface)] px-4 py-3 text-[13px] shadow-lg">
       <div className="flex items-start gap-2"><p className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">{g('{{who}} moved “{{what}}” to {{project}}.', { who: firstName(x.by) || g('Somebody'), what: x.title, project: name })}</p>
         <button type="button" aria-label={g('Close')} title={g('Close')} onClick={() => leaveTaken(x)} className="-mr-2 -mt-2 grid h-[44px] w-[44px] shrink-0 place-items-center rounded-[8px] text-[var(--text-dim)] hover:text-[var(--text)] md:h-[34px] md:w-[34px]"><X aria-hidden size={16} /></button></div>
-      {x.text && <p className="mt-1 text-[var(--text-dim)]">{g('What you were writing is in it.')}</p>}
-      <div className="mt-2.5"><Quiet onClick={() => { leaveTaken(x); openThing(thingOf(x)) }}>{g('Open')}</Quiet></div>
+      {!here && x.text && <p className="mt-1 text-[var(--text-dim)]">{g('What you were writing is in it.')}</p>}
+      {!here && <div className="mt-2.5"><Quiet onClick={() => { leaveTaken(x); openThing(thingOf(x)) }}>{g('Open')}</Quiet></div>}
     </li>)
 }
 /** What was half written, for another place. */
