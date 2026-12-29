@@ -28,7 +28,7 @@ export async function copyToGive(picture: Blob, covers: readonly Cover[], points
       // theme-allow-color: it is painted in the photo
       x.drawImage(b, 0, 0, c.width, c.height); x.fillStyle = '#1b1b1b'
       for (const o of covers) x.fillRect(...boxOf(o, c.width, c.height))
-      const thick = Math.max(3, Math.max(c.width, c.height) / 260)
+      const thick = Math.max(3, Math.max(c.width, c.height) / 150)
       for (const o of points) for (const [colour, wide] of [['#ffffff', thick * 2.2], ['#ff5a1f', thick]] as const) { // theme-allow-color: drawn in the photo
         x.strokeStyle = colour; x.lineWidth = wide; x.beginPath()
         x.ellipse(((o.x0 + o.x1) / 2) * c.width, ((o.y0 + o.y1) / 2) * c.height, ((o.x1 - o.x0) / 2) * c.width, ((o.y1 - o.y0) / 2) * c.height, 0, 0, Math.PI * 2); x.stroke()

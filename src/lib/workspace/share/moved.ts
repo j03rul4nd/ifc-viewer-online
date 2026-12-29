@@ -90,6 +90,13 @@ export async function putBackHere(project: string, name: string, keys: readonly 
   if (had.size) { /* Where it was moved to: it has arrived, and that is still told. */ for (const x of had) if (!movedLines().some((y) => y.key === x && y.to === project)) notMoved(x); await dropGone(((await readGone()) ?? []).filter((g) => g.moved && had.has(goneKey(g))).map((g) => g.id)) }
   if (found.length) say(found)
 }
+/** What this person deleted and somebody brought back is told to them: it is in the lists again, and it was not them. */
+export function sayBack(project: string, name: string, l: readonly Gone[], issues: readonly Issue[], work: readonly WorkItem[]): void {
+  const me = loadPerson(); say(l.filter((g) => same(g.by, me)).flatMap((g): MovedLine[] => {
+    const x = g.issue ? issues.find((i) => i.guid === g.issue!.guid) : work.find((w) => w.created === g.task!.created), who = x ? homeBy(x) : ''
+    return x && who && who !== ME && !same(who, me) && homeAt(x) > g.at ? [{ key: goneKey(g), what: 'back', title: x.title, by: who, project, name, at: homeAt(x), mine: true }] : []
+  }))
+}
 export const goneKey = (g: Gone): string => (g.issue ? `i-${g.issue.guid}` : g.task ? `t-${g.task.created}` : '')
 /** What is kept here of one that somebody took out. */
 export const goneOne = async (key: string): Promise<Gone | null> => (await readGone())?.find((g) => goneKey(g) === key) ?? null

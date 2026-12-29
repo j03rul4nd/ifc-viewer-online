@@ -206,6 +206,8 @@ To write here, say who you are.|Para escribir aquí, di quién eres.|Per escriur
 wrote it|lo apuntó|ho va apuntar|l’a noté|hat es notiert|l’ha scritto|anotou-o|が書きました|写下了它|จดไว้
 brought it from a BCF|lo trajo de un BCF|ho va portar d’un BCF|l’a apporté d’un BCF|hat es aus einer BCF geholt|l’ha portato da un BCF|trouxe-o de um BCF|が BCF から取り込みました|从 BCF 导入|นำมาจาก BCF
 put it in {{where}}|lo pasó a: {{where}}|ho va passar a: {{where}}|l’a mis dans : {{where}}|hat es verschoben nach: {{where}}|l’ha messo in: {{where}}|passou-o para: {{where}}|が移しました：{{where}}|移到：{{where}}|ย้ายไปที่: {{where}}
+deleted it|la borró|ho va esborrar|l’a supprimé|hat es gelöscht|l’ha eliminato|apagou-o|が削除しました|将其删除|ลบแล้ว
+brought it back|la recuperó|ho va recuperar|l’a rétabli|hat es wiederhergestellt|l’ha ripristinato|recuperou-o|が元に戻しました|将其恢复|นำกลับมา
 gave it to {{who}}|se lo dio a {{who}}|ho va donar a {{who}}|l’a confié à {{who}}|hat es an {{who}} gegeben|l’ha dato a {{who}}|deu-o a {{who}}|が {{who}} に渡しました|交给了 {{who}}|มอบให้ {{who}}
 left it to nobody|lo dejó sin nadie|ho va deixar sense ningú|ne l’a laissé à personne|hat es niemandem gelassen|l’ha lasciato senza nessuno|deixou-o sem ninguém|が担当を外しました|设为无人负责|ปล่อยไว้โดยไม่มีคนดูแล
 set the day: {{day}}|puso fecha: {{day}}|hi va posar data: {{day}}|a fixé le jour : {{day}}|hat den Tag gesetzt: {{day}}|ha messo la data: {{day}}|pôs data: {{day}}|が日を決めました：{{day}}|定了日期：{{day}}|กำหนดวัน: {{day}}

@@ -47,7 +47,7 @@ export async function undoImport(t: Trace): Promise<Undone> {
   if (!ok) return { ok: false }
   const rows = (await rowsOf(Object.keys(t.knew)).catch(() => null))?.rows, mine = t.wrote.filter((g) => !later.has(g) && (now.has(g) || (!!rows && knownOf(rows.get(g)) === t.knew[g]))), had = new Map(t.rows.map((r) => [r.guid, r])), gone = t.gone.filter((g) => g.issue && !later.has(g.issue.guid))
   await dropRows(mine.filter((g) => !had.has(g))); await putRows(mine.flatMap((g) => had.get(g) ?? []), t.wholes)
-  if (gone.length) { await putGone(gone); joinEvents(gone.map((g) => ({ type: 'issue_deleted', at: g.at, by: g.by, ...(g.projectId ? { projectId: g.projectId } : {}), ...(g.project ? { project: g.project } : {}), label: `${tagOf(g.issue!)}${g.issue!.title}` }))) }
+  if (gone.length) { await putGone(gone); joinEvents(gone.map((g) => ({ type: 'issue_deleted', thing: `i-${g.issue!.guid}`, at: g.at, by: g.by, ...(g.projectId ? { projectId: g.projectId } : {}), ...(g.project ? { project: g.project } : {}), label: `${tagOf(g.issue!)}${g.issue!.title}` }))) }
   await dropGone([t.id])
   return { ok: true, n: [...now.keys()].filter((g) => !later.has(g)).length, stay: t.now.flatMap((i) => (later.has(i.guid) && at.get(i.guid)) || []) }
 }

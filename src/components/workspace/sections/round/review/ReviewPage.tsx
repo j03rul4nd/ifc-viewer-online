@@ -366,7 +366,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
         {item && !list && <div aria-hidden className="order-4 h-[calc(var(--bar,190px)+30px)] md:hidden" />}
       </div>
       {lot && toDraw && toDraw.length >= lot.of.length && <Suspense fallback={null}><Pictures key={lot.id} project={project} run={input.clashes} issues={toDraw} onAt={(n, of) => setDrawAt({ n, of })} onEnd={() => { setDrawAt(null); setDrawing((b) => b.slice(1)) }} /></Suspense>}
-      {help && <KeyHelp w={w} actions={(ask?.slots ?? PLACES.decide).map((a) => actionText(a, w))} onClose={() => setHelp(false)} />}
+      {help && <KeyHelp w={w} actions={(ask?.slots ?? PLACES.decide).map((a) => actionText(a, w, ask?.can))} onClose={() => setHelp(false)} />}
     </div>
   )
 }

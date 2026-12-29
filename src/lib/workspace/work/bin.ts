@@ -45,7 +45,7 @@ export async function notGone(keys: ReadonlySet<string>): Promise<void> {
   const l = keys.size ? (await kept()).filter((g) => keys.has(g.issue ? `i|${g.issue.guid}` : `t|${g.task!.created}`)) : []; if (!l.length) return
   const issues = await storedIssues() ?? [], work = loadWork() ?? [], back = l.filter((g) => isAlive(g, issues, work)); if (back.length) await dropGone(back.map((g) => g.id))
 }
-const isAlive = (g: Gone, issues: readonly Issue[], work: readonly WorkItem[]): boolean => (g.issue ? issues.some((i) => i.guid === g.issue!.guid) : work.some((w) => isIt(w, g.task!)))
+export const isAlive = (g: Gone, issues: readonly Issue[], work: readonly WorkItem[]): boolean => (g.issue ? issues.some((i) => i.guid === g.issue!.guid) : work.some((w) => isIt(w, g.task!)))
 /** Of the ones that are kept, what is not alive in any place of this browser. */
 export const onlyGone = (l: readonly Gone[], issues: readonly Issue[], work: readonly WorkItem[]): Gone[] => l.filter((g) => !g.to && !isAlive(g, issues, work))
 /** False: there is no room for it. What was deleted stays deleted, and "Undo" is the only way back. */

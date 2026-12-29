@@ -3,7 +3,8 @@
 // the screen in a phone, without covering its bar.
 
 import { EveryPick } from './Every'
-import { loadPerson } from '../../../../lib/workspace/projects/gate'
+import { loadLog, loadPerson } from '../../../../lib/workspace/projects/gate'
+import { homeAt, homeBy } from '../../../../lib/workspace/share/home'
 import { Fragment, Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ArrowUpRight, CalendarDays, ChevronRight, Hourglass, Link2, Trash2, UserRound, X } from 'lucide-react'
 import { putBackWork, type WorkEvent } from '../../../../lib/workspace/work/model'
@@ -297,14 +298,23 @@ const person = (who: string): readonly [string, { kind: 'person'; who: string }]
 /** After the name of who did it. */
 const low = (s: string): string => s.charAt(0).toLocaleLowerCase(wsLocale()) + s.slice(1)
 interface Step { at: string; who: string; text: string; /** Of an issue: it may have come in a file, or have the words that were before. */ e?: Event; /** Of a task. */ t?: WorkEvent }
+/** What the thing does not say by itself: deleted and brought back, from the history of its project, and who put it in the project where it is. */
+function went(e: Entry, a: At, name: All['nameAt']): Step[] {
+  const x = issueIn(e) ?? workIn(e); if (!x) return []
+  const key = 'guid' in x ? `i-${x.guid}` : `t-${x.created}`, l = loadLog().flatMap((g): Step[] => (g.thing !== key ? [] : /_deleted$/.test(g.type) ? [{ at: g.at, who: g.by, text: a('deleted it') }] : /_back$/.test(g.type) ? [{ at: g.at, who: g.by, text: a('brought it back') }] : []))
+  // Brought back is written in the thing as a move too, at the same moment.
+  const at = homeAt(x), by = homeBy(x), told = at && !l.some((s) => Math.abs(Date.parse(s.at) - Date.parse(at)) < 5000)
+  return told && by ? [...l, { at, who: name(by, at), text: a('put it in {{where}}', { where: e.project || a('No project') }) }] : l
+}
 function steps(e: Entry, a: At, name: All['nameAt'], s: ReturnType<typeof useS>['s'], b: Say): Step[] {
   const i = issueIn(e), w = workIn(e), d = deliveryIn(e)
   if (d) return (d.handover?.history ?? []).map((x) => ({ at: x.at, who: x.by, text: (x.what === 'ok' ? a('says it is right') : x.what === 'back' ? a('sent it back') : a('put it in {{where}}', { where: standText(a, x.what) })) + (x.why ? `: ${x.why}` : '') }))
   if (i) return [...(i.said ?? []).map((x) => ({ at: x.at, who: x.by, text: low(whatText(s, x)) + (x.note ? `: “${x.note}”` : '') })), ...once(i.events).map((x) => ({ at: x.at, who: x.by, e: x, text: x.what === 'created' ? a('wrote it') : x.what === 'imported' ? `${a('brought it from a BCF')}${x.to ? `: ${x.to}` : ''}` : x.what === 'status' ? a('put it in {{where}}', { where: x.to === 'open' ? colText(a, 'todo') : x.to === 'in_progress' ? colText(a, 'doing') : colText(a, 'done') }) : x.what === 'assignee' ? (x.to ? a('gave it to {{who}}', { who: x.to }) : a('left it to nobody')) : x.what === 'due' ? (x.to ? a('set the day: {{day}}', { day: dayText(x.to) }) : a('took the day away')) : textChange(b, x) ?? a('changed how urgent it is') }))].sort((x, y) => x.at.localeCompare(y.at))
   return once(w?.events ?? []).filter((x) => x.what !== 'comment').map((x) => ({ at: x.at, who: name(x.who, x.at), t: x, text: (x.what === 'title' || x.what === 'text' ? textChange(b, { at: x.at, /* By the same name that `of` has: the words of one person in two windows are not of two people. */ by: name(x.who, x.at), what: x.what === 'title' ? 'title' : 'description', was: x.was, of: x.of }) ?? '' : x.what === 'created' ? a('wrote it') : x.what === 'assigned' ? a('gave it to {{who}}', { who: name(x.to ?? '', x.at) }) : x.what === 'unassigned' ? a('took it from {{who}}', { who: name(x.to ?? '', x.at) }) : x.what === 'state' ? a('put it in {{where}}', { where: colText(a, x.to === 'open' ? 'todo' : x.to as 'doing') }) : x.what === 'due' ? (x.to ? a('set the day: {{day}}', { day: dayText(x.to) }) : a('took the day away')) : x.what === 'requested' ? a('asked {{who}} to look at it', { who: name(x.to ?? '', x.at) }) : x.what === 'approved' ? a('says it is right') : x.what === 'changes' ? a('sent it back') : a('published it')) + (x.body ? `: ${x.body}` : '') }))
 }
+const allSteps = (...x: Parameters<typeof steps>): Step[] => { const l = went(x[0], x[1], x[2]); return l.length ? [...steps(...x), ...l].sort((p, q) => p.at.localeCompare(q.at)) : steps(...x) }
 function History({ e, all }: { e: Entry; all: All }) {
-  const a = useA(), b = useE(), i = issueIn(e), w = workIn(e), { s } = useS(), [open, setOpen] = useState(false), l = useMemo(() => (open ? steps(e, a, all.nameAt, s, b).reverse() : []), [open, e, a, all.nameAt, s, b]), n = deliveryIn(e)?.handover?.history.length ?? issueIn(e)?.events.length ?? workIn(e)?.events.filter((x) => x.what !== 'comment').length ?? 0
+  const a = useA(), b = useE(), i = issueIn(e), w = workIn(e), { s } = useS(), [open, setOpen] = useState(false), l = useMemo(() => (open ? allSteps(e, a, all.nameAt, s, b).reverse() : []), [open, e, a, all.nameAt, s, b]), n = deliveryIn(e)?.handover?.history.length ?? issueIn(e)?.events.length ?? workIn(e)?.events.filter((x) => x.what !== 'comment').length ?? 0
   if (!n) return null
   return (
     <div className="mt-5">

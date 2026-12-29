@@ -134,3 +134,21 @@ describe.each(KINDS)('a %s that somebody else is writing in goes to another proj
     expect(line(nil, kind, id)).toMatchObject({ what: 'out', by: 'Dolors', to: at[to] }); expect(line(dolors, kind, id)?.by ?? '').toBe(''); on(nil, (m) => m.draft.keepDraft(box, null))
   }, 60_000)
 })
+describe.each(KINDS)('a %s deleted by one while the other changes its title', (kind) => {
+  const erase = (c: Computer, id: string): Promise<unknown> => during(on(c, async (m) => {
+    if (kind === 'issue') { const i = (await m.issues.storedIssues())!.find((x) => x.guid === id)!; await m.issues.changeIssues((l) => ({ issues: l.filter((x) => x.guid !== id) })); m.gate.issueDeleted(i, 'A', c.name); await m.bin.putGone([{ id: `i-${id}`, at: new Date().toISOString(), by: c.name, title: i.title, projectId: A, project: 'A', issue: i }]); return }
+    const w = m.work.loadWork()!.find((x) => x.created === id)!; m.work.saveWork(m.work.loadWork()!.filter((x) => x.created !== id)); m.gate.taskDeleted(w, 'A', c.name); await m.bin.putGone([{ id: `t-${id}-${w.n}`, at: new Date().toISOString(), by: c.name, title: w.title, projectId: A, project: 'A', task: w }])
+  }))
+  it('it says who it was; brought back by the other, no notice says that it is out, and whoever deleted it is told', async () => {
+    const id = await make(kind), key = keyOf(kind, id), box = `text:${key}`; on(nil, (m) => m.draft.keepDraft(box, 'half a sentence'))
+    await during(on(nil, async (m) => (kind === 'issue' ? m.issues.changeIssue(id, (i) => m.issue.patchIssue(i, { title: 'Another name' }, 'Nil')) : m.work.saveWork(m.model.patchWork(m.work.loadWork()!, m.work.loadWork()!.find((w) => w.created === id)!.n, { title: 'Another name' })))))
+    await erase(dolors, id); await settle()
+    const card = on(nil, (m) => m.taken.takenNow()).find((x) => x.key === key); expect(card).toMatchObject({ by: 'Dolors', title: 'Another name' })
+    // Dolors has the notice up too, and it is brought back by Nil.
+    await during(on(dolors, (m) => m.taken.sayTaken(key))); expect(on(dolors, (m) => m.taken.takenNow()).some((x) => x.key === key)).toBe(true)
+    await during(on(nil, (m) => m.taken.untake(card!))); await settle()
+    expect(await where(dolors, kind, id)).toBe(A); expect(on(dolors, (m) => m.taken.takenNow())).toEqual([]); expect(on(nil, (m) => m.taken.takenNow())).toEqual([])
+    expect(line(dolors, kind, id)).toMatchObject({ what: 'back', by: 'Nil', project: A, mine: true }); expect(await inBin(dolors, kind, id)).toEqual([])
+    on(nil, (m) => m.draft.keepDraft(box, null))
+  }, 60_000)
+})

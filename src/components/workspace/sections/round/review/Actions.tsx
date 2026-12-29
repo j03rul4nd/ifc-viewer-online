@@ -34,14 +34,15 @@ const keepDue = (d: string): void => { try { if (d) sessionStorage.setItem(DUE, 
 const tall = '!h-[46px] md:!h-[38px] [@media(max-height:520px)]:!h-[40px]', field = `${inputClass} !h-[46px] md:!h-[36px] [@media(max-height:520px)]:!h-[40px] !text-[16px] md:!text-[13.5px]`, ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
 const chip = `inline-flex items-center min-h-[44px] md:min-h-[32px] max-w-full px-3 rounded-[8px] border border-[var(--border-control)] text-[13px] text-left text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-50 ${ring}`
 
-export function actionText(a: ReviewAction, w: Words): string {
+/** `can`: what can be done with this one. One that can be opened again is closed. */
+export function actionText(a: ReviewAction, w: Words, can: readonly ReviewAction[] = []): string {
   switch (a) {
     case 'assign': return w.t('Assign')
     case 'accept': return w.t('It is fine like this')
     case 'later': return w.t('Later')
-    case 'close': return w.t('Close it')
+    case 'close': return w.t('Close the issue')
     case 'reopen': return w.t('Open it again')
-    case 'keep': return w.t('Leave it as it is')
+    case 'keep': return can.includes('reopen') ? w.t('Leave it closed') : w.t('Leave it open')
   }
 }
 
@@ -84,7 +85,7 @@ const Actions = forwardRef<ActionsHandle, { ask: Asking; w: Words; busy: boolean
           <div className="flex gap-2">
             {slots.map((a) => {
               const main = a === ask.propose, Button = main ? Primary : Quiet, look = main ? '' : '!text-[var(--text)] !border-[var(--border-control)]'
-              return <span key={a} data-action={a} data-proposed={main || undefined} className="contents"><Button onClick={() => (a === 'assign' && quick ? onDo('assign', { who: suggest.who, ...(due ? { day: due } : {}) }) : open(a))} disabled={busy || !can.includes(a)} className={`${tall} !px-2.5 md:!px-3.5 md:flex-none !text-[14px] !whitespace-normal !leading-[1.15] ${a === 'assign' && quick ? 'flex-[2] min-w-0' : 'flex-1 min-w-min'} ${look}`}><span className="line-clamp-2 [overflow-wrap:anywhere]">{a === 'assign' && quick ? w.t('Assign to {{who}}', { who: suggest.who }) : many(actionText(a, w))}</span></Button></span>
+              return <span key={a} data-action={a} data-proposed={main || undefined} className="contents"><Button onClick={() => (a === 'assign' && quick ? onDo('assign', { who: suggest.who, ...(due ? { day: due } : {}) }) : open(a))} disabled={busy || !can.includes(a)} className={`${tall} !px-2.5 md:!px-3.5 md:flex-none !text-[14px] !whitespace-normal !leading-[1.15] ${a === 'assign' && quick ? 'flex-[2] min-w-0' : 'flex-1 min-w-min'} ${look}`}><span className="line-clamp-2 [overflow-wrap:anywhere]">{a === 'assign' && quick ? w.t('Assign to {{who}}', { who: suggest.who }) : many(actionText(a, w, can))}</span></Button></span>
             })}
           </div>
           {quick && <p className="mt-1.5 hidden md:block text-[12.5px] leading-relaxed text-[var(--text-dim)]">{suggest.because}</p>}

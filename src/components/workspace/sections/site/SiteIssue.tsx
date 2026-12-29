@@ -95,12 +95,13 @@ export default function SiteIssue({ project, seen, onClose }: { project: Project
     return (
       <div data-testid="site-issue-made" className="mb-5 max-w-[720px]">
         <p role="status" className="text-[17px] font-medium">{i.assignee ? bare(t('Issue #{{n}} is for {{who}}', { n: numOf(i), who: i.assignee })) : bare(t('Issue #{{n}} is created', { n: numOf(i) }))}</p>
-        <p className="mt-1 text-[14px] leading-relaxed text-[var(--text-dim)]">{path && blob && !prefersShareSheet() ? t('The message for {{who}} takes the words and not the photo: send them the photo as well.', { who: i.assignee }) : blob && i.description ? t('It keeps the photo, and says: {{where}}.', { where: i.description }) : blob ? t('It keeps the photo.') : i.description ? t('It says: {{where}}.', { where: i.description }) : ''}</p>
+        <p className="mt-1 text-[14px] leading-relaxed text-[var(--text-dim)]">{path && blob && !prefersShareSheet() ? t('The message for {{who}} takes the words and not the photo: send them the photo as well.', { who: i.assignee }) : blob && i.description ? t('It goes with the photo and this: {{where}}.', { where: i.description }) : blob ? t('It keeps the photo.') : i.description ? t('It says: {{where}}.', { where: i.description }) : ''}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {blob && prefersShareSheet() ? <Primary className={tap} onClick={() => void send(blob, name, i.title, words)}>{t('Send the photo and the words')}</Primary> : path && <Primary className={tap} onClick={() => openWorkspace(path)}>{t('Open the message for {{who}}', { who: i.assignee })}</Primary>}
           {blob && !prefersShareSheet() && <Quiet className={tap} onClick={() => downloadFile(blob, name)}>{t('Save the photo')}</Quiet>}
           <Quiet className={tap} onClick={() => goToIssue(i.guid)}>{t('See the issue')}</Quiet><Quiet className={tap} onClick={onClose}>{t('Go on with the photos')}</Quiet>
         </div>
+        {blob && prefersShareSheet() && <p className="mt-2 text-[13px] text-[var(--text-dim)]">{t('You choose where to send it from: your messages, your mail… Whoever gets it installs nothing.')}</p>}
         <p role="status" className="empty:hidden mt-2 text-[14px]">{gave === 'copied' ? t('The photo is saved and the words are copied: paste them in your message.') : gave === 'photo' ? t('Only the photo is saved: this browser cannot send the words with it.') : ''}</p>
       </div>
     )

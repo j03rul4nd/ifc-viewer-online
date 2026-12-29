@@ -11,6 +11,7 @@ import type { Issue } from '../../../lib/workspace/issues/model'
 import type { WorkItem } from '../../../lib/workspace/work/model'
 import { issueMessages, workMessages } from '../../../lib/workspace/work/work-all'
 import type { Gone } from '../../../lib/workspace/work/bin'
+import { wordsIn } from '../../../lib/workspace/share/taken'
 import { shortDay } from '../dates'
 import { wsLocale } from '../i18n'
 import { ago } from '../sections/company/ago'
@@ -47,7 +48,7 @@ function Reading({ id, onClose }: { id: string; onClose: () => void }) {
   const g = useG(), line = useMovedLines().find((x) => x.key === id), [it, setIt] = useState<Gone | null>(), [bad, setBad] = useState(false), me = loadPerson(), named = (x: string): string => (x === 'm1' ? me : x)
   useEffect(() => { let on = true; void goneOne(id).then((x) => { if (on) setIt(x) }); return () => { on = false } }, [id])
   const back = async (): Promise<void> => { if (!it) return; const ok = await backInProject(it); setBad(!ok); if (ok) { onClose(); openThing(linkOf(it)) } }
-  const i = it?.issue, w = it?.task, says = i ? issueMessages(i) : w ? workMessages(w, named) : [], text = i?.description ?? w?.body, who = i ? [i.assignee] : w?.assignees.map(named) ?? [], due = i?.due ?? w?.due, by = i?.author ?? named(w?.author ?? '')
+  const mine = wordsIn(id), i = it?.issue, w = it?.task, says = i ? issueMessages(i) : w ? workMessages(w, named) : [], text = i?.description ?? w?.body, who = i ? [i.assignee] : w?.assignees.map(named) ?? [], due = i?.due ?? w?.due, by = i?.author ?? named(w?.author ?? '')
   return (
     <Dialog title={it?.title ?? line?.title ?? ''} onClose={onClose} footer={it ? <><Quiet onClick={onClose}>{g('Close')}</Quiet><Primary onClick={() => void back()}>{g('Put it back in the project')}</Primary></> : <Primary onClick={onClose}>{g('Close')}</Primary>}>
       <div data-testid="moved-reading" className="space-y-3 text-[13px]">
@@ -56,6 +57,7 @@ function Reading({ id, onClose }: { id: string; onClose: () => void }) {
           {text && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{text}</p>}
           <p className="text-[13px] text-[var(--text-dim)]">{[by, who.filter(Boolean).join(', ') && `→ ${who.filter(Boolean).join(', ')}`, due && shortDay(due), it.project].filter(Boolean).join(' · ')}</p>
           {says.length > 0 && <ul className="space-y-2 border-t border-[var(--border)] pt-3">{says.map((m) => <li key={m.id} className="flex gap-2"><Face name={m.by} size={24} /><div className="min-w-0"><p className="text-[12px] text-[var(--text-dim)]">{m.by} · {ago(m.at, wsLocale())}</p><p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{m.text}</p></div></li>)}</ul>}
+          {mine && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{g('You had written: “{{text}}”', { text: mine })}</p>}
           {bad && <p role="alert" className="text-[var(--danger)]">{g('It could not be brought back.')}</p>}
         </>}
       </div>
@@ -88,13 +90,13 @@ function Several({ l, name, onClose }: { l: readonly MovedLine[] } & Rows) {
     <li data-notice="moved" data-many={l.length} className="flex gap-3 px-4 py-3 text-[13px]"><Face name={l[0].by} size={32} />
       <div className="min-w-0 flex-1">
         <p className="leading-snug [overflow-wrap:anywhere]">{to.size === 1 ? g('{{who}} moved {{n}} things to {{project}}.', { who, n: l.length, project: name(l[0].to!) || '?' }) : g('{{who}} moved {{n}} things to other projects.', { who, n: l.length })}</p>
-        <p className="mt-0.5 text-[12px] text-[var(--text-dim)]">{ago(last, wsLocale())}</p>
+        <p className="mt-0.5 text-[12px] text-[var(--text-dim)]">{g('The last one, {{when}}', { when: ago(last, wsLocale()) })}</p>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
           <Quiet aria-expanded={open} onClick={() => setOpen(!open)}>{open ? g('Close') : g('See them')}</Quiet>
           <button type="button" className={small} onClick={() => { for (const x of l) readMoved(x) }}>{g('Take it out of the list')}</button>
         </div>
         {open && <ul className="mt-2 border-t border-[var(--border)]">{l.map((x) => (
-          <li key={`${x.key}${x.at}`} className="flex items-center gap-3 py-1.5"><span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{x.title}{to.size > 1 && <span className="block text-[12px] text-[var(--text-dim)]">{name(x.to!) || '?'}</span>}</span><button type="button" className={small} onClick={() => openOne(x, onClose)}>{g('Open')}</button></li>))}</ul>}
+          <li key={`${x.key}${x.at}`} className="flex items-center gap-3 py-1.5"><span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{x.title}<span className="block text-[12px] text-[var(--text-dim)]">{[to.size > 1 && (name(x.to!) || '?'), ago(x.at, wsLocale())].filter(Boolean).join(' · ')}</span></span><button type="button" className={small} onClick={() => openOne(x, onClose)}>{g('Open')}</button></li>))}</ul>}
       </div>
     </li>)
 }

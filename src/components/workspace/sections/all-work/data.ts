@@ -34,6 +34,7 @@ import { many, useR } from '../round/strings'
 import { chainText } from '../round/words'
 import { happenedText } from '../../together/Happened'
 import { isOver, lately } from '../../../../lib/workspace/share/happened'
+import { homeAt, homeBy } from '../../../../lib/workspace/share/home'
 import { sayTaken } from '../../../../lib/workspace/share/taken'
 import { useA, type At } from './strings'
 
@@ -119,7 +120,7 @@ export function exampleAway(projects: readonly Project[], asked: Asked, issues: 
 }
 const NOBODY: ReadonlySet<string> = new Set()
 
-interface Did { list: ReadonlyArray<readonly [Entry, Change]>; text?: string }
+interface Did { list: ReadonlyArray<readonly [Entry, Change]>; text?: string; /** Just before it was written. */ at: string }
 /** What was done since this was opened. It is not of one page: whoever goes to a project and comes back can still undo. */
 const kept: { past: Undo[]; next: Did[]; did: WeakMap<Undo, Did>; /** The notice that is up: it goes with the person to the next page. */ up?: { said: Said; until: number } } = { past: [], next: [], did: new WeakMap() }
 const UP_MS = 12_000
@@ -171,6 +172,11 @@ export function useAll(asked: Asked = {}): All {
   const say = useCallback((text: string, undo?: Undo | null, bad?: boolean, next?: Said['next']): void => { if (undo) kept.past = [...kept.past, undo].slice(-30); const x: Said = { text, ...(undo ? { undo } : {}), ...(bad ? { bad } : {}), ...(next ? { next } : {}), n: ++n.current }; if (undo) kept.up = { said: x, until: Date.now() + UP_MS }; setSaid(x) }, []), quiet = useCallback(() => setSaid(null), [])
   const undo = useCallback((): boolean => { const u = kept.past.pop(); if (!u) return false; quiet(); const what = kept.did.get(u); void u().then((ok) => { if (ok && what) kept.next.push(what); say(ok ? [a('Undone.'), what && namesOf(a, what.list)].filter(Boolean).join(' ') : a('It was not saved: this browser has no room left.'), null, !ok) }); return true }, [quiet, say, a])
   useEffect(() => { const hear = (): void => { const t = takeTold(); if (t) say(a('“{{name}}” is deleted.', { name: t.name }), t.undo) }; hear(); return onTold(hear) }, [say, a])
+  // Two people moved the same thing at once, and the other one was the last: what the notice says is not so any more, and there is nothing to undo.
+  useEffect(() => {
+    const u = said?.undo, d = u && kept.did.get(u); if (!u || !d?.list.length) return
+    if (d.list.every(([e, c]) => { const x = by.get(e.key), own = x && (issueIn(x) ?? workIn(x)), who = own ? homeBy(own) : ''; return !!own && c.projectId !== undefined && Object.keys(c).length === 1 && (own.projectId ?? '') !== c.projectId && homeAt(own) > d.at && !!who && who !== ME && who.trim().toLowerCase() !== me.trim().toLowerCase() })) { wasUndone(u); quiet() }
+  }, [said, by, me, quiet])
   /** How each thing that was done is done again, once it was undone. */
   const doing = useRef<((list: Did['list'], text?: string, second?: boolean) => Promise<boolean>) | null>(null), again = useCallback((): boolean => { const d = doing.current && kept.next.pop(); if (!d) return false; void doing.current!(d.list, d.text, true); return true }, [])
   const now = useRef<All | null>(null), commit = work.commit, seen = useRef<{ issues: readonly Issue[]; projects: Project[] }>({ issues: NONE, projects }); seen.current = { issues: issues ?? NONE, projects }
@@ -191,12 +197,12 @@ export function useAll(asked: Asked = {}): All {
     const it = given.length === 1 && !given[0][1].col ? lately(thingOf(given[0][0]), 'state') : undefined, ended = it && isOver(it.to) ? it : undefined
     // What waits for something that moves, moves too, and it is said by its name.
     const list = withBehind(now.current?.entries ?? [], given), behind = list.slice(given.length), early = soon(now.current?.by, given); let text = [words, behind.length > 0 && a('What waits for it moved too: {{names}}.', { names: `${behind.slice(0, 2).map(([e, c]) => `${a('“{{name}}”', { name: e.title })} (${dayText(c.due ?? e.due)})`).join(' · ')}${behind.length > 2 ? ` +${behind.length - 2}` : ''}` }), ended && happenedText(g, ended), early && a('Careful: it waits for “{{name}}”, which is for {{day}}.', { name: early.title, day: namedDay(early.due) })].filter(Boolean).join(' ') || undefined
-    const wrote = await settle(now.current?.entries ?? [], given, { me, commit, work: () => loadWork() ?? [] }, day)
+    const at = new Date().toISOString(), wrote = await settle(now.current?.entries ?? [], given, { me, commit, work: () => loadWork() ?? [] }, day)
     if (!wrote) { say(a('It was not saved: this browser has no room left.'), null, true); return false }
     // What comes back every week: the next one is written now, and it goes with the same Undo. The notice does not wait for it.
     const { coming, undo } = wrote
     if (!second) kept.next = []
-    kept.did.set(undo, { list, text })
+    kept.did.set(undo, { list, text, at })
     const took = !second && list.length === 1 && list[0][1].col === 'done' && isOpen(list[0][0]) ? { took: list[0][0].key } : {}
     // Given to somebody who cannot see it: said at once, with the way.
     const far = given.map(([e, c]) => (c.who?.length ? farOf(g, c.projectId ?? e.projectId, c.who.filter((x) => x !== ME).map((x) => now.current?.name(x) ?? x)) : null)).find(Boolean), more = far?.next ? { next: far.next } : {}; if (far && text) text += ` ${far.text}`

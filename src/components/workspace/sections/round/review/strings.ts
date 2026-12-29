@@ -53,9 +53,10 @@ Cancel|Cancelar|Cancel·lar|Annuler|Abbrechen|Annulla|Cancelar|キャンセル|�
 Review|Revisar|Revisar|Examiner|Durchsehen|Rivedi|Revisar|確認する|审阅|ตรวจทาน
 Back to the version|Volver a la versión|Tornar a la versió|Retour à la version|Zurück zur Version|Torna alla versione|Voltar à versão|版に戻る|返回该版本|กลับไปที่เวอร์ชัน
 Prepare to send|Preparar el envío|Preparar l’enviament|Préparer l’envoi|Versand vorbereiten|Prepara l’invio|Preparar o envio|送付の準備|准备发送|เตรียมส่ง
-Close it|Cerrarla|Tancar-la|Le fermer|Schließen|Chiudilo|Fechar|閉じる|关闭|ปิด
+Close the issue|Cerrar la incidencia|Tancar la incidència|Fermer le problème|Problem schließen|Chiudi il problema|Fechar o problema|指摘を閉じる|关闭问题|ปิดปัญหา
 Open it again|Volver a abrirla|Tornar-la a obrir|Le rouvrir|Wieder öffnen|Riaprilo|Reabrir|再び開く|重新打开|เปิดอีกครั้ง
-Leave it as it is|Dejarla como está|Deixar-la com està|Le laisser tel quel|So lassen|Lascialo com’è|Deixar como está|そのままにする|保持原样|ปล่อยไว้ตามเดิม
+Leave it closed|Dejarla cerrada|Deixar-la tancada|Le laisser fermé|Geschlossen lassen|Lascialo chiuso|Deixar fechado|閉じたままにする|保持关闭|ปิดไว้ตามเดิม
+Leave it open|Dejarla abierta|Deixar-la oberta|Le laisser ouvert|Offen lassen|Lascialo aperto|Deixar aberto|開いたままにする|保持打开|เปิดไว้ตามเดิม
 Write your name here: it says who decided it.|Escribe aquí tu nombre: así queda quién lo decidió.|Escriu aquí el teu nom: així queda qui ho va decidir.|Écrivez votre nom ici : on saura qui l’a décidé.|Schreiben Sie hier Ihren Namen: So ist klar, wer es entschieden hat.|Scrivi qui il tuo nome: così resta chi lo ha deciso.|Escreva aqui o seu nome: assim fica quem decidiu.|ここに名前を入力してください。誰が決めたかが残ります。|请在此填写您的姓名，以记录是谁决定的。|เขียนชื่อของคุณที่นี่ เพื่อบอกว่าใครเป็นคนตัดสินใจ
 Your name, to sign it|Tu nombre, para firmarlo|El teu nom, per signar-ho|Votre nom, pour signer|Ihr Name als Unterschrift|Il tuo nome, per firmare|O seu nome, para assinar|記録に残すお名前|您的姓名，用于署名|ชื่อของคุณ เพื่อลงชื่อ
 Assign to {{who}}|Asignar a {{who}}|Assignar a {{who}}|Attribuer à {{who}}|{{who}} zuweisen|Assegna a {{who}}|Atribuir a {{who}}|{{who}} に割り当てる|分配给 {{who}}|มอบหมายให้ {{who}}

@@ -71,6 +71,8 @@ export interface GateEvent {
   project?: string
   deliveryId?: string
   label?: string
+  /** The task (`t-` and when it was written) or the issue (`i-` and its guid): its title may be another one by then. */
+  thing?: string
   /** Its chain, since there are several disciplines in a project: known also once the version is deleted. */
   stream?: string
   file?: string
@@ -107,14 +109,15 @@ function append(e: Omit<GateEvent, 'at'>, at = new Date().toISOString()): boolea
   return true
 }
 
+const ofIssue = (i: { guid?: string }): { thing?: string } => (i.guid ? { thing: `i-${i.guid}` } : {}), ofTask = (i: { created?: string }): { thing?: string } => (i.created ? { thing: `t-${i.created}` } : {})
 /** To be called when it is already deleted. That it cannot be written does not bring it back. */
 export const versionDeleted = (p: Project, d: Delivery, by = loadPerson()): boolean => append({ type: 'version_deleted', by, projectId: p.id, project: p.name, deliveryId: d.id, label: d.label, stream: streamOf(d), file: d.fileName })
-export const issueDeleted = (i: { n: number; title: string; projectId?: string }, project: string | undefined, by = loadPerson()): boolean => append({ type: 'issue_deleted', by, ...(i.projectId ? { projectId: i.projectId } : {}), ...(project ? { project } : {}), label: `${tagOf(i)}${i.title}` })
-export const taskDeleted = (i: { n: number; title: string; projectId?: string }, project: string | undefined, by = loadPerson()): boolean => append({ type: 'task_deleted', by, ...(i.projectId ? { projectId: i.projectId } : {}), ...(project ? { project } : {}), label: i.title })
+export const issueDeleted = (i: { n: number; title: string; projectId?: string; guid?: string }, project: string | undefined, by = loadPerson()): boolean => append({ type: 'issue_deleted', by, ...ofIssue(i), ...(i.projectId ? { projectId: i.projectId } : {}), ...(project ? { project } : {}), label: `${tagOf(i)}${i.title}` })
+export const taskDeleted = (i: { n: number; title: string; projectId?: string; created?: string }, project: string | undefined, by = loadPerson()): boolean => append({ type: 'task_deleted', by, ...ofTask(i), ...(i.projectId ? { projectId: i.projectId } : {}), ...(project ? { project } : {}), label: i.title })
 
 /** It came back: the last line that says it was deleted would not be true any more. In a project of the company others have read it already, and it is said that it came back. */
-export function issueBack(i: { n: number; title: string; projectId?: string }, project?: string, by = loadPerson()): void { const label = `${tagOf(i)}${i.title}`; if (inCompany(i.projectId)) append({ type: 'issue_back', by, projectId: i.projectId, ...(project ? { project } : {}), label }); else unsay('issue_deleted', label, i.projectId) }
-export function taskBack(i: { title: string; projectId?: string }, project?: string, by = loadPerson()): void { if (inCompany(i.projectId)) append({ type: 'task_back', by, projectId: i.projectId, ...(project ? { project } : {}), label: i.title }); else unsay('task_deleted', i.title, i.projectId) }
+export function issueBack(i: { n: number; title: string; projectId?: string; guid?: string }, project?: string, by = loadPerson()): void { const label = `${tagOf(i)}${i.title}`; if (inCompany(i.projectId)) append({ type: 'issue_back', by, ...ofIssue(i), projectId: i.projectId, ...(project ? { project } : {}), label }); else unsay('issue_deleted', label, i.projectId) }
+export function taskBack(i: { title: string; projectId?: string; created?: string }, project?: string, by = loadPerson()): void { if (inCompany(i.projectId)) append({ type: 'task_back', by, ...ofTask(i), projectId: i.projectId, ...(project ? { project } : {}), label: i.title }); else unsay('task_deleted', i.title, i.projectId) }
 function unsay(type: GateEventType, label: string, projectId: string | undefined): void {
   const l = loadLog(), k = l.findIndex((e) => e.type === type && e.label === label && e.projectId === (projectId || undefined))
   if (k < 0) return

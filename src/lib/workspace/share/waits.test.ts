@@ -23,4 +23,10 @@ describe('what waits to go to the company', () => {
     expect(waitingOf({ id: P, was, words }, [i], [said], 'Ana', talk)).toEqual([{ thing: `t|${t.created}`, title: 'Pedir muestras' }, { thing: `p|${P}`, title: 'Casa' }])
     expect(waitingOf({ id: P, was }, [i], [said], 'Ana', talk)).toEqual([])
   })
+  it('one deleted here that the company still has, by its name; not when it came back, nor when the company does not have it', () => {
+    const ids = { d: [], p: [], i: [i.guid], t: [t.created] }, gone = (type: string, label = '#1 Losa A4') => ({ type, at: '', by: 'Ana', projectId: P, thing: `i-${i.guid}`, label }) as never
+    const waits = (log: never[], of: object = { ids }) => waitingOf({ id: P, was, ...of }, [], [t], 'Ana', undefined, log)
+    expect(waits([gone('issue_deleted')])).toEqual([{ thing: `i|${i.guid}`, title: 'Losa A4', gone: true }])
+    expect(waits([gone('issue_back'), gone('issue_deleted')])).toEqual([]); expect(waits([gone('issue_deleted')], { ids: { ...ids, i: [] } })).toEqual([]); expect(waits([])).toEqual([])
+  })
 })

@@ -33,7 +33,7 @@ it('moved while it is open here: it is only told, and it goes away by itself', a
 it('deleted while it was being written: the words can be copied', async () => {
   let copied = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => { copied = t } } })
   on.l = [{ key: 't-1', title: 'Doors', by: 'Dolors Pi', project: 'q', text: 'half a sentence', gone: { id: 't-1-1', at: '', by: 'Dolors Pi', title: 'Doors', projectId: 'q', project: '' } }]; await show(createElement(TakenAway))
-  expect(buttons()).toEqual(['Bring it back', 'Leave it deleted', 'Copy what you wrote']); await press('Copy what you wrote'); expect(copied).toBe('half a sentence'); expect(box.textContent).toContain('Copied')
+  expect(buttons()).toEqual(['Bring it back', 'Understood', 'Copy what you wrote']); await press('Copy what you wrote'); expect(copied).toBe('half a sentence'); expect(box.textContent).toContain('Copied')
 })
 it('beside "Mine": what somebody gave in a project that is not here, each thing once, and it comes with a press', async () => {
   const n = (kind: string, project: string, id: string): ApiNotice => ({ id: `${kind}${project}${id}${on.waits.length}`, kind, project, thing: { kind: 'task', project, id }, from: 'd', title: '', body: '', key: '', times: 1, at: '' }) as ApiNotice

@@ -17,6 +17,7 @@ import { sayHappened } from './happened'
 import { hearSaid, saidHere, type Has } from './said'
 import { butOnItsWay, goneFrom, keepIds, lessThe, strayed, without } from './out-of'
 import { putBackHere } from './moved'
+import { hereAgain } from './taken'
 import { notGone } from '../work/bin'
 import { backIn, homesOf, sayBack } from './places'
 import { wordsOf } from './waits'
@@ -260,6 +261,7 @@ async function round(id: string, org: string, told: Telling, look: boolean | 'ow
       const fresh = [...cameNow].filter((k) => !had?.ids[k[0] as 'i' | 't']?.includes(k.slice(2)) && !all[k[0] as 'i' | 't'].includes(k.slice(2)))
       // Out of the project in this browser, and there again: somebody has put it back, and it is of everybody once more.
       if (had && may === 'all') await putBackHere(id, h?.name ?? '', fresh, now.by_me ? '' : now.updated_by ?? '', before)
+      await hereAgain(id, h?.name ?? '', cameNow).catch((e: unknown) => { console.error('back', e) })
       await notGone(cameNow)
       let heard = false
       for (const x of says) if (had?.said?.[x.user] !== x.h) heard = await hearSaid(id, await gunzipSaid(await read({ n: 'said', h: x.h, s: x.s })), x, all) || heard

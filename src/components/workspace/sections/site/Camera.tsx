@@ -78,7 +78,7 @@ export default function Camera({ ghost, onShot, onWrong, onClose }: { ghost: str
         {/* theme-allow-color: the camera is a black screen */}
         <button type="button" disabled={!ready || busy} onClick={() => void shoot()} aria-label={t('Take a photo')} className={`w-[72px] h-[72px] rounded-full border-4 border-white p-1 disabled:opacity-40 ${ring}`}><span className="block w-full h-full rounded-full bg-white" /></button>
         {/* theme-allow-color: the camera is a black screen */}
-        <p className="text-[13.5px] text-white/80">{place ? t('With the place, give or take {{m}}', { m: metres(place.errorM, lang) }) : t('Without the place: only the hour')}</p>
+        <p className="text-[13.5px] text-white/80">{place ? t('With the place, give or take {{m}}', { m: metres(place.errorM, lang) }) : t('It keeps the hour, but not the place')}</p>
       </div>}
     </div>
   )
