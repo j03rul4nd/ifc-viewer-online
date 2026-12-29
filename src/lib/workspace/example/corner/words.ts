@@ -48,7 +48,7 @@ const T: Readonly<Record<string, string>> = {
   'minutes.2': 'Jonas looks at column C-0.02 before the door of the café comes.|Jonas mira el pilar C-0.02 antes de que llegue la puerta de la cafetería.|En Jonas mira el pilar C-0.02 abans que arribi la porta de la cafeteria.|Jonas regarde le poteau C-0.02 avant l’arrivée de la porte du café.|Jonas prüft die Stütze C-0.02, bevor die Tür des Cafés kommt.|Jonas guarda il pilastro C-0.02 prima che arrivi la porta del bar.|O Jonas vê o pilar C-0.02 antes de chegar a porta do café.|カフェのドアが届く前に、Jonas が柱 C-0.02 を確認します。|在咖啡馆的门送到之前，Jonas 先查看柱 C-0.02。|Jonas จะดูเสา C-0.02 ก่อนที่ประตูร้านกาแฟจะมาถึง',
   'minutes.3': 'The job ends nine days later than the first dates said.|La obra acaba nueve días después de lo que decían las primeras fechas.|L’obra acaba nou dies després del que deien les primeres dates.|Le chantier se termine neuf jours après les premières dates.|Der Bau endet neun Tage später als zuerst geplant.|Il cantiere finisce nove giorni dopo le prime date.|A obra acaba nove dias depois das primeiras datas.|工事は最初の日程より九日遅く終わります。|工程比最初的日期晚九天结束。|งานเสร็จช้ากว่ากำหนดแรกเก้าวัน',
   // The storeys, as the files name them (./storeys): the number goes after.
-  floor: 'Level|Planta|Planta|Niveau|Ebene|Piano|Pavimento|レベル|楼层|ชั้น',
+  floor: 'Level|Planta|Planta|Niveau|Ebene|Piano|Piso|レベル|楼层|ชั้น',
   roof: 'Roof|Cubierta|Coberta|Toiture|Dach|Copertura|Cobertura|屋根|屋顶|หลังคา',
 }
 export const MARKS = Object.keys(T)
