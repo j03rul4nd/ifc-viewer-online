@@ -366,7 +366,7 @@ footer{margin-top:20px;font-size:11.5px;color:${P.faint};border-top:1px solid ${
 <div class="muted">${escapeHtml(s.docTitle)}${r.package.issuer ? ` · ${escapeHtml(fill(s.from, { issuer: r.package.issuer }))}` : ''}</div>
 <div class="verdict ${r.verdict}">${escapeHtml(r.verdict === 'pass' ? s.verdictPass : s.verdictFail)}</div>
 <table><tbody>${rows.join('')}</tbody></table>
-<h2>${escapeHtml(r.verdict === 'pass' && r.fixes.length ? s.improveHeading : s.fixHeading)}</h2>${fixes}
+${r.fixes.length || r.verdict === 'pass' ? `<h2>${escapeHtml(r.verdict === 'pass' && r.fixes.length ? s.improveHeading : s.fixHeading)}</h2>${fixes}` : ''}
 <dl><dt>${escapeHtml(s.file)}</dt><dd>${escapeHtml(r.file.name)}</dd><dt>${escapeHtml(s.fileHash)}</dt><dd>${r.file.sha256}</dd>
 <dt>${escapeHtml(s.checked)}</dt><dd>${escapeHtml(r.checkedAt)} · ${escapeHtml(r.app)}</dd><dt>${escapeHtml(s.fingerprint)}</dt><dd>${r.fingerprint}</dd></dl>
 <footer><p>${escapeHtml(s.verifyNote)}</p><p>${escapeHtml(s.disclaimer)}</p></footer>
