@@ -35,8 +35,8 @@ describe('VAT', () => {
     for (const s of ['With a valid ID you pay no VAT (reverse charge).', 'Prices exclude VAT.', 'Precios sin IVA.', 'Preise zzgl. MwSt.', 'Prix HT.', 'Prezzi IVA esclusa.', '価格は税抜です。', '价格不含增值税。']) expect(s).toMatch(NO_VAT)
   })
   it('no text of ours says that somebody pays less, or that the prices leave it out', () => {
-    // The vendors' own prices in the comparison of the team section and the shop of Shopify are other people's.
-    const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '--', 'src', 'scripts/seo', 'cf-jobs', 'cf-worker', 'index.html', 'public/*.html', ':!*.test.*', ':!src/lib/blog*', ':!public/blog', ':!src/components/workspace/sections/team'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1e8 })
+    // The vendors' own prices in the comparison of the team section and the shop of Shopify are other people's, and so are the delivery notes of the exam.
+    const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '--', 'src', 'scripts/seo', 'cf-jobs', 'cf-worker', 'index.html', 'public/*.html', ':!*.test.*', ':!src/lib/blog*', ':!public/blog', ':!src/components/workspace/sections/team', ':!src/lib/workspace/papers/exam'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1e8 })
       .split('\n').filter((f) => /\.(tsx?|js|json|html)$/.test(f))
     expect(files.length).toBeGreaterThan(1000)
     expect(files.filter((f) => NO_VAT.test(read(f)))).toEqual([])

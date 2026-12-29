@@ -178,7 +178,7 @@
 [data-kit] .sm\:text-\[46px\]{font-size:20px}
 [data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:w-\[24px\]:is(.sm\:h-\[24px\]){width:28px}
 [data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:w-\[30px\]:is(.sm\:h-\[30px\],.sm\:\!h-\[30px\]){width:28px}
-[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:w-\[32px\]:is(.sm\:h-\[32px\],.sm\:\!h-\[32px\]){width:34px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:w-\[32px\]:is(.sm\:\!h-\[32px\],.sm\:h-\[32px\]){width:34px}
 [data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:w-\[36px\]:is(.sm\:\!h-\[36px\],.sm\:h-\[36px\]){width:34px}
 [data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:w-\[38px\]:is(.sm\:\!h-\[38px\],.sm\:h-\[38px\]){width:34px}
 }

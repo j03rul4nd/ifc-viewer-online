@@ -69,7 +69,7 @@ let result: BlogPagesResult
 // With the zh/ja/th packs a run writes ~250 pages; the tests that run the
 // generator again, or read every translated page, need more than the default
 // 5 s when the suite shares the machine with the rest of the tests.
-vi.setConfig({ testTimeout: 30_000, hookTimeout: 60_000 })
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 240_000 })
 
 beforeAll(() => {
   rmSync(OUT, { recursive: true, force: true })

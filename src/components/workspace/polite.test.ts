@@ -6,7 +6,7 @@ import { expect, it } from 'vitest'
 // German says Sie and French says vous, in every sheet of words. The talk of the
 // example's colleagues (example/corner) is theirs, and they know each other.
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : /\.ts$/.test(e.name) && !/\.test\./.test(e.name) ? [join(dir, e.name)] : []))
-const rows = ['src/components', 'src/lib'].flatMap(files).filter((f) => !f.includes('example/corner')).flatMap((f) => readFileSync(f, 'utf8').split('\n').map((l) => l.split('|')).filter((c) => c.length === 10).map((c) => ({ f, fr: c[3], de: c[4] })))
+const rows = ['src/components', 'src/lib'].flatMap(files).filter((f) => !f.replace(/\\/g, '/').includes('example/corner')).flatMap((f) => readFileSync(f, 'utf8').split('\n').map((l) => l.split('|')).filter((c) => c.length === 10).map((c) => ({ f, fr: c[3], de: c[4] })))
 const DU = /(?<![\p{L}])(du|dein(?:e[mnrs]?)?|dich|dir|euch|euer|eure[mnrs]?)(?![\p{L}])/iu
 const TU = /(?<![\p{L}])(tu|toi|tes|réponds|envoie-|réessaie|peux-tu|colle-l|ouvre-l|vérifie-l)(?![\p{L}]*\p{Lu})/iu
 

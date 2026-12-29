@@ -57,10 +57,10 @@ export default function ContactDialog({ kind: initialKind = 'question', section,
   if (written) {
     return (
       <Dialog title={tx("Send it from your email")} onClose={onClose} footer={<><Quiet onClick={() => { setWritten(false); setCopied(null) }}>{tx("Back")}</Quiet><Primary onClick={onClose}>{tx("Done")}</Primary></>}>
-        <p className="text-[14px]">{tx("Your email program should have opened with the message written. It reaches us when you send it there.")}</p>
-        {mail.cut && <p className="mt-2 text-[14px]">{tx("The message is long and did not fit whole: copy it from here and paste it.")}</p>}
-        <p className="mt-4 text-[14px]">{tx("Did nothing open? Copy the message and send it to this address:")}</p>
-        <p className="mt-1 text-[14px] font-medium [overflow-wrap:anywhere] select-all">{SUPPORT_EMAIL}</p>
+        <p className="text-[15px]">{tx("Your email program should have opened with the message written. It reaches us when you send it there.")}</p>
+        {mail.cut && <p className="mt-2 text-[15px]">{tx("The message is long and did not fit whole: copy it from here and paste it.")}</p>}
+        <p className="mt-4 text-[15px]">{tx("Did nothing open? Copy the message and send it to this address:")}</p>
+        <p className="mt-1 text-[15px] font-medium [overflow-wrap:anywhere] select-all">{SUPPORT_EMAIL}</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <Quiet onClick={() => void copy()}>{tx("Copy the message")}</Quiet>
           <span role="status" className="text-[13px] text-[var(--text-dim)]">{copied === 'yes' ? tx("Copied") : copied === 'no' ? tx("This browser did not let us copy it. Select it here:") : ''}</span>
@@ -76,7 +76,7 @@ export default function ContactDialog({ kind: initialKind = 'question', section,
       <div role="radiogroup" aria-label={tx("Topic")} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {(Object.keys(KIND_LABEL) as TicketKind[]).map((k) => (
           <button key={k} role="radio" aria-checked={kind === k} onClick={() => setKind(k)}
-            className={`text-left min-h-[var(--tap,0px)] sm:min-h-0 rounded-[9px] border px-3 py-2.5 text-[12.5px] ${kind === k ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border)]'}`}>
+            className={`text-left min-h-[var(--tap,0px)] sm:min-h-0 rounded-[9px] border px-3 py-2.5 text-[13px] ${kind === k ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border)]'}`}>
             {tx(KIND_LABEL[k])}
           </button>
         ))}
@@ -87,15 +87,15 @@ export default function ContactDialog({ kind: initialKind = 'question', section,
         <Field label={tx("Details")} hint={kind === 'bug' ? tx("Steps to reproduce help most.") : undefined}>
           <textarea className={`${inputClass} !h-[120px] py-2 resize-y`} value={body} placeholder={tx(PLACEHOLDER[kind])} onChange={(e) => setBody(e.target.value)} />
         </Field>
-        <p className="text-[12.5px] text-[var(--text-dim)]">{tx("You can add screenshots or a BCF in the email. Don't attach models.")}</p>
+        <p className="text-[13px] text-[var(--text-dim)]">{tx("You can add screenshots or a BCF in the email. Don't attach models.")}</p>
         {kind === 'bug' && (
           <>
-            <label className="flex items-start gap-2.5 text-[12.5px]">
+            <label className="flex items-start gap-2.5 text-[13px]">
               <input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" />
               <span>{tx("It blocks a delivery due in the next 48 h")}</span>
             </label>
             <div className="rounded-[10px] bg-[var(--surface-2)] p-3">
-              <label className="flex items-center gap-2.5 text-[12.5px]">
+              <label className="flex items-center gap-2.5 text-[13px]">
                 <input type="checkbox" className="w-4 h-4 shrink-0 accent-[var(--accent)]" checked={attach} onChange={(e) => setAttach(e.target.checked)} />
                 <span>{tx("Include technical details")}</span>
               </label>

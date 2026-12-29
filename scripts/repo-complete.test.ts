@@ -184,6 +184,8 @@ describe('repository completeness', () => {
       if (!spec) continue
       // Relative and absolute paths belong to the check above.
       if (spec.startsWith('.') || spec.startsWith('/')) continue
+      // A pattern that looks for an import is not one; on Windows '\.\' is also a folder that exists.
+      if (spec.includes('\\')) continue
       // Node builtins, virtual modules and vite's own query suffixes.
       if (spec.startsWith('node:') || spec.includes(':')) continue
 

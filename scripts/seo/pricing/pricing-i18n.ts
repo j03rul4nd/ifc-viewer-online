@@ -242,7 +242,7 @@ const en: PricingCopy = {
       },
       {
         "q": "Does the price include VAT?",
-        "a": "Yes. The price you see is the price you pay. The invoice shows the VAT apart, and a company in another EU country with a valid VAT number pays the price without VAT."
+        "a": "Yes. The price you see is the price you pay."
       },
       {
         "q": "Can I get my money back?",
@@ -461,7 +461,7 @@ const es: PricingCopy = {
       },
       {
         "q": "¿El precio lleva IVA?",
-        "a": "Sí. El precio que ves es el que pagas. La factura muestra el IVA aparte, y una empresa de otro país de la UE con número de IVA válido paga el precio sin IVA."
+        "a": "Sí. El precio que ves es el que pagas."
       },
       {
         "q": "¿Puedo recuperar mi dinero?",
@@ -680,7 +680,7 @@ const de: PricingCopy = {
       },
       {
         "q": "Ist die Mehrwertsteuer im Preis enthalten?",
-        "a": "Ja. Sie zahlen den Preis, den Sie sehen. Die Rechnung weist die MwSt. getrennt aus; ein Unternehmen aus einem anderen EU-Land mit gültiger USt-IdNr. zahlt den Preis ohne MwSt."
+        "a": "Ja. Sie zahlen den Preis, den Sie sehen."
       },
       {
         "q": "Bekomme ich mein Geld zurück?",
@@ -899,7 +899,7 @@ const fr: PricingCopy = {
       },
       {
         "q": "Le prix comprend-il la TVA ?",
-        "a": "Oui. Le prix affiché est le prix que vous payez. La facture indique la TVA à part, et une entreprise d’un autre pays de l’UE avec un numéro de TVA valide paie le prix sans TVA."
+        "a": "Oui. Le prix affiché est le prix que vous payez."
       },
       {
         "q": "Puis-je être remboursé ?",
@@ -1118,7 +1118,7 @@ const pt: PricingCopy = {
       },
       {
         "q": "O preço inclui IVA?",
-        "a": "Sim. O preço que vê é o que paga. A fatura mostra o IVA à parte, e uma empresa de outro país da UE com número de IVA válido paga o preço sem IVA."
+        "a": "Sim. O preço que vê é o que paga."
       },
       {
         "q": "Posso recuperar o meu dinheiro?",
@@ -1337,7 +1337,7 @@ const it: PricingCopy = {
       },
       {
         "q": "Il prezzo comprende l’IVA?",
-        "a": "Sì. Il prezzo che vedi è quello che paghi. La fattura riporta l’IVA a parte, e un’azienda di un altro Paese UE con partita IVA valida paga il prezzo senza IVA."
+        "a": "Sì. Il prezzo che vedi è quello che paghi."
       },
       {
         "q": "Posso riavere i miei soldi?",
@@ -1556,7 +1556,7 @@ const ca: PricingCopy = {
       },
       {
         "q": "El preu porta IVA?",
-        "a": "Sí. El preu que veus és el que pagues. La factura mostra l’IVA a part, i una empresa d’un altre país de la UE amb número d’IVA vàlid paga el preu sense IVA."
+        "a": "Sí. El preu que veus és el que pagues."
       },
       {
         "q": "Puc recuperar els diners?",
@@ -1775,7 +1775,7 @@ const zh: PricingCopy = {
       },
       {
         "q": "价格含增值税吗？",
-        "a": "含。您看到的价格就是您支付的价格。发票会单独列出增值税；欧盟其他国家持有有效增值税号的企业，支付不含税价格。"
+        "a": "含。您看到的价格就是您支付的价格。"
       },
       {
         "q": "可以退款吗？",
@@ -1994,7 +1994,7 @@ const ja: PricingCopy = {
       },
       {
         "q": "価格に税は含まれますか？",
-        "a": "はい。表示価格がお支払い額です。請求書には付加価値税を分けて記載します。有効な VAT 番号をお持ちの他の EU 加盟国の企業は、税抜価格になります。"
+        "a": "はい。表示価格がお支払い額です。"
       },
       {
         "q": "返金してもらえますか？",
@@ -2213,7 +2213,7 @@ const th: PricingCopy = {
       },
       {
         "q": "ราคารวมภาษีมูลค่าเพิ่มหรือไม่?",
-        "a": "รวมแล้ว ราคาที่เห็นคือราคาที่คุณจ่าย ใบแจ้งหนี้จะแสดงภาษีมูลค่าเพิ่มแยกไว้ และบริษัทในประเทศ EU อื่นที่มีเลข VAT ที่ใช้ได้จะจ่ายราคาไม่รวมภาษี"
+        "a": "รวมแล้ว ราคาที่เห็นคือราคาที่คุณจ่าย"
       },
       {
         "q": "ขอเงินคืนได้หรือไม่?",
@@ -2221,7 +2221,7 @@ const th: PricingCopy = {
       },
       {
         "q": "ถ้ายกเลิก งานของฉันจะเป็นอย่างไร?",
-        "a": "คุณใช้แผนได้จนสิ้นสุดระยะเวลาที่ชำระไว้ หลังจากนั้นมีเวลา 90 วันในการดูและดาวน์โหลดสิ่งที่เก็บไว้ออนไลน์ แล้วเราจะลบออกโดยแจ้งให้ทราบก่อน ส่วนที่อยู่ในเบราว์เซอร์ของคุณจะยังคงอยู่"
+        "a": "คุณใช้แผนได้จนสิ้นสุดระยะเวลาที่ชำระไว้ หลังจากนั้นมีเวลา 90 วันในการดูและดาวน์โหลดสิ่งที่เก็บไว้ออนไลน์ แล้วเราจะลบออกโดยจะแจ้งล่วงหน้า ส่วนที่อยู่ในเบราว์เซอร์ของคุณจะยังคงอยู่"
       }
     ]
   },

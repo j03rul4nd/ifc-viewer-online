@@ -33,3 +33,6 @@ public/samples/ifc/fault-*.ifc text eol=lf
 integrations/shopify/app/extensions/** text eol=lf
 # E57 fixtures: every page carries a checksum, never line-converted
 src/lib/pointcloud/__fixtures__/e57/*.e57 binary
+# Their sizes are printed on the page of sample files, and the table of the exam is compared byte for byte
+public/samples/ifc/*.ifc text eol=lf
+src/lib/workspace/papers/exam/** text=auto eol=lf

@@ -9,7 +9,7 @@ import { FUNCTIONS, functionOf, mineOf } from './functions'
 import { altOf, whyOf } from './say'
 import { coverT, DICT } from './strings'
 
-const here = fileURLToPath(new URL('./', import.meta.url)), raw = readFileSync(`${here}strings.ts`, 'utf8')
+const here = fileURLToPath(new URL('./', import.meta.url)), raw = readFileSync(`${here}strings.ts`, 'utf8').replace(/\r\n/g, '\n')
 
 describe('the words of the covers', () => {
   it('each row has its ten languages, and the same gaps in all of them', () => {

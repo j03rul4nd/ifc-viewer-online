@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { DICT } from './strings'
 
-const root = join(__dirname, '..'), raw = readFileSync(join(__dirname, 'strings.ts'), 'utf8')
+const root = join(__dirname, '..'), raw = readFileSync(join(__dirname, 'strings.ts'), 'utf8').replace(/\r\n/g, '\n')
 const files = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(d, e.name)) : /\.tsx?$/.test(e.name) && !/test|strings/.test(e.name) ? [join(d, e.name)] : []))
 
 it('each row has its ten languages, once, with the same gaps', () => {

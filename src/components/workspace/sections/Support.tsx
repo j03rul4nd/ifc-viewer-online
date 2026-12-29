@@ -32,13 +32,13 @@ export function TicketThread({ t, onBack }: { t: SampleTicket; onBack: () => voi
   const [st, label] = [STATUS[t.status][1], STATUS[t.status][0]]
   return (
     <>
-      <button onClick={onBack} className="text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)] mb-3 min-h-[32px]">{tx("← Help & support")}</button>
+      <button onClick={onBack} className="text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] mb-3 min-h-[32px]">{tx("← Help & support")}</button>
       <Head title={t.subject} sub={<span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">{t.id} · {tx(KIND_LABEL[t.kind])}{t.ref && <> · {tx('about {{ref}}', { ref: t.ref })}</>} · <span className="inline-flex items-center gap-1.5" style={{ color: st }}><Dot color={st} />{tx(label)}</span></span>} />
       <ol className="space-y-3 max-w-[720px]">
         {t.messages.map((m, i) => (
           <li key={i} className={`rounded-[10px] border border-[var(--border)] p-4 ${m.from === 'support' ? 'bg-[var(--surface)]' : 'bg-[var(--surface-2)] sm:ml-10'}`}>
             <p className="text-[12px] text-[var(--text-faint)]">{m.from === 'support' ? tx("Support") : tx("You")} · {m.at}</p>
-            <p className="mt-1 text-[13.5px] whitespace-pre-wrap">{m.body}</p>
+            <p className="mt-1 text-[13px] whitespace-pre-wrap">{m.body}</p>
           </li>
         ))}
       </ol>
@@ -51,7 +51,7 @@ export function TicketThread({ t, onBack }: { t: SampleTicket; onBack: () => voi
           </div>
         </div>
       ) : (
-        <p className="mt-5 text-[12.5px] text-[var(--text-dim)]">{rich(tx('Solved. Still a problem? <0>Reopen</0> within 30 days.'), [(c) => <button className="text-[var(--accent-text)] hover:underline">{c}</button>])}</p>
+        <p className="mt-5 text-[13px] text-[var(--text-dim)]">{rich(tx('Solved. Still a problem? <0>Reopen</0> within 30 days.'), [(c) => <button className="text-[var(--accent-text)] hover:underline">{c}</button>])}</p>
       )}
     </>
   )
@@ -117,22 +117,22 @@ export default function Support({ data, actions }: SectionProps) {
             {answers.map((x) => (
               <li key={x.q} className="py-2.5">
                 <details>
-                  <summary className="cursor-pointer text-[13.5px] font-medium list-none flex justify-between gap-3"><span>{tx(x.q)}</span><span aria-hidden className="text-[var(--text-faint)]">+</span></summary>
-                  <p className="mt-1.5 text-[12.5px] text-[var(--text-dim)]">{tx(x.a)}</p>
+                  <summary className="cursor-pointer text-[13px] font-medium list-none flex justify-between gap-3"><span>{tx(x.q)}</span><span aria-hidden className="text-[var(--text-faint)]">+</span></summary>
+                  <p className="mt-1.5 text-[13px] text-[var(--text-dim)]">{tx(x.a)}</p>
                 </details>
               </li>
             ))}
-            {answers.length === 0 && <li className="py-3 text-[12.5px] text-[var(--text-dim)]">{rich(tx('Nothing matches. <0>Ask us</0> instead.'), [(c) => <button className="text-[var(--accent-text)] hover:underline" onClick={() => actions.contact('question')}>{c}</button>])}</li>}
+            {answers.length === 0 && <li className="py-3 text-[13px] text-[var(--text-dim)]">{rich(tx('Nothing matches. <0>Ask us</0> instead.'), [(c) => <button className="text-[var(--accent-text)] hover:underline" onClick={() => actions.contact('question')}>{c}</button>])}</li>}
           </ul>
           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-            <a href={helpPath(null, (i18n?.language || 'en').split('-')[0])} target="_blank" rel="noopener" className="text-[12.5px] text-[var(--accent-text)] hover:underline">{tx('Workspace guides: files, workflows, team, search, brand →')}</a>
-            <a href="/blog/" className="text-[12.5px] text-[var(--accent-text)] hover:underline">{tx("All guides →")}</a>
+            <a href={helpPath(null, (i18n?.language || 'en').split('-')[0])} target="_blank" rel="noopener" className="text-[13px] text-[var(--accent-text)] hover:underline">{tx('Workspace guides: files, workflows, team, search, brand →')}</a>
+            <a href="/blog/" className="text-[13px] text-[var(--accent-text)] hover:underline">{tx("All guides →")}</a>
           </p>
         </Panel>
         <Panel tour="status" className="p-4 sm:p-5">
           <p className="text-[12px] text-[var(--text-dim)]">{tx("Our email")}</p>
-          <p className="mt-2 text-[14px] font-medium [overflow-wrap:anywhere]"><a href={`mailto:${SUPPORT_EMAIL}`} className="text-[var(--accent-text)] hover:underline">{SUPPORT_EMAIL}</a></p>
-          <p className="mt-3 text-[12.5px] text-[var(--text-dim)]">{tx("The free viewer runs in your browser and works even when our server does not.")}</p>
+          <p className="mt-2 text-[15px] font-medium [overflow-wrap:anywhere]"><a href={`mailto:${SUPPORT_EMAIL}`} className="text-[var(--accent-text)] hover:underline">{SUPPORT_EMAIL}</a></p>
+          <p className="mt-3 text-[13px] text-[var(--text-dim)]">{tx("The free viewer runs in your browser and works even when our server does not.")}</p>
         </Panel>
       </div>
 
