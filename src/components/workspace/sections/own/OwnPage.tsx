@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { drawLand } from '../../../../lib/evidence/land'
 import { kindOf, lookOf } from '../../../../lib/evidence/own/drawing'
-import { daysHere } from '../../../../lib/evidence/own/days'
+import { asOf, daysHere } from '../../../../lib/evidence/own/days'
 import { broughtId, type Drawing } from '../../../../lib/evidence/own/said'
 import type { Project } from '../../../../lib/workspace/projects/model'
 import { Banner, Head, inputClass, Quiet, Skeleton } from '../../ui'
@@ -23,6 +23,7 @@ import Kept from './Kept'
 import Put, { type Putting } from './Put'
 import { useO } from './strings'
 import type { Trial } from './trial'
+import TwoDays, { type Two } from './TwoDays'
 import { sheetOf } from './useBrought'
 import { useOwn } from './useOwn'
 import Where from './Where'
@@ -31,6 +32,7 @@ const NOBODY: ReadonlySet<string> = new Set(), nothing = (): void => undefined, 
 /** Where a sheet is, and how much of the screen it wants. */
 const aim = (s: Sheet): { x: number; y: number; wide: number } => { const p = s.placement, c = Math.cos(p.rotation) * p.scale, n = Math.sin(p.rotation) * p.scale, q = s.seat; return q ? { x: q.o.x + (q.a.x + q.d.x) / 2, y: q.o.y + (q.a.y + q.d.y) / 2, wide: Math.hypot(q.a.x, q.a.y) * 1.6 } : { x: p.x + c / 2 + (n * s.tall) / 2, y: p.y + n / 2 - (c * s.tall) / 2, wide: p.scale * 1.6 } }
 
+const NO_SHEETS: Sheet[] = []
 export default function OwnPage({ project }: { project: Project }) {
   const [day, setDay] = useState(() => { const d = new URLSearchParams(location.search).get('day') ?? ''; return /^\d{4}-\d\d-\d\d$/.test(d) ? d : '' }), o = useOwn(project, day), { t, lang } = useO(), [here, setHere] = useState<{ x: number; y: number; id: string | null } | null>(null), [trial, setTrial] = useState<Trial | null>(null), [put, setPut] = useState<(Putting & { id: string | null }) | null>(null), [dropped, setDropped] = useState<Dropped | null>(null), [over, setOver] = useState(false), [moving, setMoving] = useState(false), [go, setGo] = useState<{ x: number; y: number; wide?: number } | null>(null), depth = useRef(0), { frame, plan, box } = o
   useEffect(() => { const on = (e: ClipboardEvent): void => { const f = [...(e.clipboardData?.files ?? [])]; if (f.length && !e.defaultPrevented && !document.querySelector('[role=dialog]')) { e.preventDefault(); setDropped({ files: f }) } }; addEventListener('paste', on); return () => removeEventListener('paste', on) }, [])
@@ -44,6 +46,9 @@ export default function OwnPage({ project }: { project: Project }) {
 
   // Photos of the ground, one over another: of which day, and which one is seen where it is pressed.
   const days = useMemo(() => daysHere(o.drawings), [o.drawings]), photos = o.sheets.some((s) => s.url && !s.ink), asked = useRef(0), under = here?.id ? o.drawings.find((d) => d.id === here.id) : null
+  const [two, setTwo] = useState<Two | null>(null), facing = two && days.includes(two.a) && days.includes(two.b) && !trial ? two : null
+  // Each side is the ground whole as it was that day, and not only what was flown on it.
+  const split = useMemo(() => { if (!facing) return null; const on = o.drawings.filter((d) => d.on), side = (d: string): Sheet[] => asOf(on, d).flatMap((x) => o.sheets.find((s) => s.id === x.id) ?? []); return { left: side(facing.a), right: side(facing.b), at: facing.at } }, [facing, o.drawings, o.sheets])
   useEffect(() => { if (o.ready && day && !days.includes(day)) setDay('') }, [o.ready, day, days]); useEffect(() => { asked.current++; setHere(null) }, [o.sheets])
   const which = (p: { x: number; y: number }): void => { const n = ++asked.current; void whichAt(o.sheets, p).then((id) => { if (n === asked.current) setHere({ ...p, id }) }) }
   const keep = (x: Trial, name: string, rest: boolean): Promise<boolean> => {
@@ -70,10 +75,11 @@ export default function OwnPage({ project }: { project: Project }) {
           <div className="min-w-0 grid gap-7"><Door at={o.heart} epsg={o.epsg} trial={trial} dropped={dropped} onTaken={() => setDropped(null)} onTrial={setTrial} onKeep={keep} onLoose={(l) => setPut({ id: null, proof: '', page: 1, pins: [], ...l })} onPress={() => { if (trial?.as === 'drawing') setPut({ id: null, name: trial.name, file: trial.file, proof: '', page: 1, look: trial.look, lost: false, pins: [] }) }} />
             <div className="max-lg:hidden"><Kept o={o} onAgain={(d) => void again(d)} onSee={(d) => { const s = o.sheets.find((x) => x.id === d.id); if (s) setGo(aim(s)) }} /></div></div>
           <section aria-label={t('The map')} className="min-w-0 lg:sticky lg:top-4">
-            <PlanView plan={plan} frame={frame} base={o.base} onBase={(b) => void o.setBase(b)} own={o.own} sheets={sheets} lands={lands} maps={maps} roam={3000} pin={here ?? (o.spoken ? HERE : null)} onPress={photos ? which : undefined} go={go} marks={[]} chosen={null} wall={null} lit={NOBODY} onPhoto={nothing} onSpot={nothing} onWall={nothing} placing={false} onPlace={nothing} className="h-[46dvh] lg:h-[calc(100dvh-232px)] lg:min-h-[420px]" />
+            <PlanView plan={plan} frame={frame} base={o.base} onBase={(b) => void o.setBase(b)} own={o.own} sheets={split ? NO_SHEETS : sheets} split={split} lands={lands} maps={maps} roam={3000} pin={here ?? (o.spoken ? HERE : null)} onPress={photos && !split ? which : undefined} go={go} marks={[]} chosen={null} wall={null} lit={NOBODY} onPhoto={nothing} onSpot={nothing} onWall={nothing} placing={false} onPlace={nothing} className="h-[46dvh] lg:h-[calc(100dvh-232px)] lg:min-h-[420px]" />
             {(days.length > 0 || photos) && <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
-              {days.length > 0 && <label className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">{t('Day of the ground')}<select data-testid="own-day" value={day} onChange={(e) => setDay(e.target.value)} className={`${inputClass} !w-auto max-w-full`}><option value="">{t('All of them, as in the list')}</option>{days.map((d) => <option key={d} value={d}>{shortText(d, lang)}</option>)}</select></label>}
-              {photos && <p role="status" data-testid="own-here" className="min-w-0 text-[var(--text-dim)] [overflow-wrap:anywhere]">{!here ? t('Press the map to know which photo is seen there.') : !under ? t('None of the photos has anything here.') : under.day ? t('Here it is {{name}}, of {{day}}.', { name: under.name, day: shortText(under.day, lang) }) : t('Here it is {{name}}. Nobody has said its day.', { name: under.name })}</p>}
+              {facing ? <TwoDays days={days} two={facing} lang={lang} onChange={setTwo} /> : <>{days.length > 0 && <label className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">{t('Day of the ground')}<select data-testid="own-day" value={day} onChange={(e) => setDay(e.target.value)} className={`${inputClass} !w-auto max-w-full`}><option value="">{t('All of them, as in the list')}</option>{days.map((d) => <option key={d} value={d}>{shortText(d, lang)}</option>)}</select></label>}
+              {days.length > 0 && !trial && <Quiet onClick={() => { setDay(''); setHere(null); setTwo({ a: days[0], b: days[days.length - 1], at: 0.5 }) }}>{t('Compare two days')}</Quiet>}
+              {photos && <p role="status" data-testid="own-here" className="min-w-0 text-[var(--text-dim)] [overflow-wrap:anywhere]">{!here ? t('Press the map to know which photo is seen there.') : !under ? t('None of the photos has anything here.') : under.day ? t('Here it is {{name}}, of {{day}}.', { name: under.name, day: shortText(under.day, lang) }) : t('Here it is {{name}}. Nobody has said its day.', { name: under.name })}</p>}</>}
             </div>}
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-[var(--text-dim)]">{!o.base && <Quiet onClick={() => { allowStreets(); void o.setBase({ id: 'vt-standard', opacity: 1 }) }}>{t('Draw the streets')}</Quiet>}{o.spoken && <Quiet onClick={() => setMoving(true)}>{t('The project is somewhere else')}</Quiet>}{o.adrift && <p>{t('The model is not drawn: nobody has put it on the map.')}</p>}</div>
           </section>

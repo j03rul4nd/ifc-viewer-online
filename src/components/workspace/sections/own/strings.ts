@@ -100,6 +100,7 @@ Drawings and photos of the ground|Dibujos y fotos del terreno|Dibuixos i fotos d
 Its file is not in this browser.|Su archivo no está en este navegador.|El seu fitxer no és en aquest navegador.|Son fichier n’est pas dans ce navigateur.|Ihre Datei ist nicht in diesem Browser.|Il suo file non è in questo browser.|O seu ficheiro não está neste navegador.|ファイルがこのブラウザーにありません。|其文件不在此浏览器中。|ไฟล์ไม่อยู่ในเบราว์เซอร์นี้
 Of {{day}}.|Del {{day}}.|Del {{day}}.|Du {{day}}.|Vom {{day}}.|Del {{day}}.|De {{day}}.|{{day}} のものです。|{{day}}。|ของวันที่ {{day}}
 Strength|Intensidad|Intensitat|Intensité|Deckkraft|Intensità|Intensidade|濃さ|浓度|ความเข้ม
+Compare two days|Comparar dos días|Comparar dos dies|Comparer deux jours|Zwei Tage vergleichen|Confronta due giorni|Comparar dois dias|2つの日を比べる|比较两天|เทียบสองวัน
 Cut its sides|Recortar sus lados|Retallar els costats|Rogner ses côtés|Ränder abschneiden|Ritaglia i lati|Cortar os lados|端を切り取る|裁剪边缘|ตัดขอบ
 Left|Izquierda|Esquerra|Gauche|Links|Sinistra|Esquerda|左|左|ซ้าย
 Right|Derecha|Dreta|Droite|Rechts|Destra|Direita|右|右|ขวา
