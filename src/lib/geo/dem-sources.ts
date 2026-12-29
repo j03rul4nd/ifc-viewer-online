@@ -19,7 +19,7 @@
 //
 // Pure.
 
-export type DemSourceId = 'terrarium' | 'icgc-met5' | 'gsi-dem10b' | 'mapterhorn'
+export type DemSourceId = 'terrarium' | 'icgc-met5' | 'gsi-dem10b' | 'mapterhorn' | 'mapterhorn-nl'
 
 export interface DemSource {
   id: DemSourceId
@@ -105,6 +105,9 @@ export const ICGC_MET5_SOURCE: DemSource = {
  *
  * Encoding: v = R·2¹⁶ + G·2⁸ + B, hundredths of a metre, two's complement over
  * 24 bits; 2²³ (0x800000) = no data, which is the sea here.
+ *
+ * Round the site its 5 m laser tiles (DEM5A, same office, encoding and terms) take
+ * the place of these where they exist: gsi-laser.
  */
 export const GSI_DEM10B_SOURCE: DemSource = {
   id: 'gsi-dem10b',
@@ -126,7 +129,7 @@ export const GSI_DEM10B_SOURCE: DemSource = {
     return (v < 0x800000 ? v : v - 0x1000000) * 0.01
   },
   bareEarth: true,
-  attribution: 'Terrain: 標高タイル DEM10B — 国土地理院 (Geospatial Information Authority of Japan)',
+  attribution: 'Terrain: 標高タイル DEM5A, DEM10B — 国土地理院 (Geospatial Information Authority of Japan)',
 }
 
 /**
@@ -152,7 +155,34 @@ export const MAPTERHORN_SOURCE: DemSource = {
   attribution: 'Terrain: Mapterhorn (mapterhorn.com/attribution), MDT © Instituto Geográfico Nacional, scne.es (CC BY 4.0), RGE ALTI © IGN France (Licence Ouverte 2.0)',
 }
 
-const REGIONAL: DemSource[] = [ICGC_MET5_SOURCE, GSI_DEM10B_SOURCE, MAPTERHORN_SOURCE]
+/**
+ * The same tiles where they hold the Dutch national survey (AHN, laser, bare earth, NAP).
+ *
+ * Why (28 December 2026): the global mosaic stands 2.9 m over the streets of Delft (the
+ * stated level of 346 manholes, 0.6 to 5.6 m); these tiles stand 0.06 m over them. A
+ * buried network drawn at its own levels needs that.
+ *
+ * NOT the whole country. Compared with AHN itself every 6 km inside these boxes, 383
+ * places, all but one are within 0.25 m (a river bank, 2 m). East of them the tiles hold
+ * roofs and tree tops, up to 12 m high, and by the Belgian border heights in the Belgian
+ * datum, 2.3 m off. There the global mosaic stays.
+ */
+export const MAPTERHORN_NL_SOURCE: DemSource = {
+  id: 'mapterhorn-nl',
+  halvesToParent: true,
+  url: MAPTERHORN_SOURCE.url,
+  maxZoom: 15,
+  boxes: [
+    [4.05, 51.56, 5.32, 53.1],  // Randstad, Utrecht, Breda, North Holland
+    [5.25, 51.42, 5.9, 51.9],   // Eindhoven, Den Bosch, Nijmegen
+    [5.5, 52.9, 6.1, 53.3],     // Leeuwarden, Drachten
+  ],
+  decode: TERRARIUM_SOURCE.decode,
+  bareEarth: true,
+  attribution: 'Terrain: Mapterhorn (mapterhorn.com/attribution), AHN, Rijkswaterstaat (CC0)',
+}
+
+const REGIONAL: DemSource[] = [ICGC_MET5_SOURCE, GSI_DEM10B_SOURCE, MAPTERHORN_SOURCE, MAPTERHORN_NL_SOURCE]
 
 export function demSourceById(id: DemSourceId | undefined | null): DemSource {
   return REGIONAL.find((s) => s.id === id) ?? TERRARIUM_SOURCE

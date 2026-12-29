@@ -68,6 +68,8 @@ export interface ModelGround {
 
 /** At most this far over the ground a surface still is the ground. */
 const LEVEL_M = 0.6
+/** And so much more where the ground under it rises, at most. */
+const SLOPE_LEVEL_M = 0.9
 /** A step or a ramp this close to the street comes up to it. */
 const REACHES_M = 0.8
 /** The same where its parapets come out of the pavement: the street slopes and the model does not. */
@@ -467,7 +469,12 @@ export class ModelGroundRaster {
         if (seen[k] || top[k] === -Infinity) continue
         const plot = flood([k], (_, b) => top[b] > -Infinity, seen)
         // Its top is the ground here, and not a layer far under a street: the rest of it may be dug.
-        if (plot.length * m2 < 4 || plot.filter((q) => Math.abs(top[q] - ground[q]) <= LEVEL_M).length < plot.length * 0.35) continue
+        // On a slope a metre aside is half a metre up: the hillside of a file lay 0.7 m under the map's
+        // and was its own ground in one load and not in the next.
+        let least = Infinity, most = -Infinity
+        for (const q of plot) { least = Math.min(least, ground[q]); most = Math.max(most, ground[q]) }
+        const near = LEVEL_M + Math.min(SLOPE_LEVEL_M, (most - least) * 0.15)
+        if (plot.length * m2 < 4 || plot.filter((q) => Math.abs(top[q] - ground[q]) <= near).length < plot.length * 0.35) continue
         brings = true
         // In from its edge, while it lies under the map, the map stays.
         const under = new Uint8Array(n), low = (q: number): boolean => top[q] - ground[q] < -RIM_UNDER_M

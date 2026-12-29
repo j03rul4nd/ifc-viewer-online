@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { parseOsmFeatures } from '../geo/osm-features'
 import type { LayerMeshOptions } from '../geo/osm-scene'
 import { buildTrainScene } from './train-scene'
+import { isTrainTunnel } from '../geo/station-levels'
 import { platformStops } from './rail-tracks'
 import { feedServices } from './train-service'
 
@@ -43,6 +44,14 @@ describe('rails whose height a scene gives', () => {
     const [a] = feedServices(s.tracks, s.platforms, [{ id: `${id}A`, railway: 'r', name: 'A', x: 0, y: 0 }, { id: `${id}B`, railway: 'r', name: 'B', x: 900, y: 0 }], { r: /Line 1/ })
     expect(s.tracks[0].carM).toBe(16.6)
     expect(a.cars).toBe(5)
+  })
+
+  it('has its tracks whole before the city is built, from the tunnels alone', () => {
+    const street = parseOsmFeatures({ elements: [way(9, [[-300, 40], [300, 40]], { railway: 'rail', name: 'Line 9' })] })
+    const whole = buildTrainScene([...features, ...street], opts, false, given), early = buildTrainScene([...features, ...street].filter(isTrainTunnel), opts, false, given)
+    expect(whole.tracks).toHaveLength(2)
+    expect(early.tracks).toEqual(whole.tracks.filter((t) => t.line === 'Line 1'))
+    expect(early.platforms).toEqual(whole.platforms)
   })
 
   it('changes nothing when no scene gives any', () => {

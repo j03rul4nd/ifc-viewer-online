@@ -24,6 +24,7 @@ import { LIVING_MODEL_POSTS_CA } from './living-models-ca'
 import { BUILT_MODEL_POSTS_CA } from './built-models-ca'
 import { SNOW_GONDOLA_POST_CA } from './snow-gondola-ca'
 import { WIND_TURBINE_POST_CA } from './wind-turbine-ca'
+import { CANAL_HOUSE_POST_CA } from './canal-house-ca'
 import { EXPORT_SYMPTOM_POSTS_CA } from './export-symptoms-ca'
 
 export const BLOG_POSTS_CA: BlogPost[] = [
@@ -11454,7 +11455,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         id: "gsi",
-        title: "Llista de tessel·les (tessel·les d'elevació DEM10B)",
+        title: "Llista de tessel·les (tessel·les d'elevació DEM5A, DEM10B)",
         source: "Geospatial Information Authority of Japan",
         url: "https://maps.gsi.go.jp/development/ichiran.html",
         note: "El terreny sobre el qual se situen els models al Japó.",
@@ -11568,7 +11569,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Tots dos models estan georeferenciats en JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) i se situen sobre les tessel·les d'elevació de 10 m del GSI",
+          "Tots dos models estan georeferenciats en JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) i se situen sobre les tessel·les d'elevació del GSI (làser de 5 m al voltant del model, 10 m més lluny)",
           { cite: "gsi" },
           ". El nord de la quadrícula del sistema de coordenades pla difereix del nord veritable en uns 0,08° aquí. És poc, i el visor ho treu igualment, de manera que els models miren cap al mateix lloc que el mapa.",
         ],
@@ -11607,7 +11608,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           "Un tren és a una estació o entre dues. Per això el rètol s'il·lumina per a un tren a Tochōmae o per a un que n'acaba de sortir.",
           "Els autobusos de Toei no es segueixen per GPS. Cadascun se situa a l'última parada que ha passat, de manera que el pal s'il·lumina durant 10 minuts després que hi hagi passat un autobús.",
           "L'estat de la línia només informa de retards de 15 minuts o més, i el seu text és en japonès.",
-          "El terreny de 10 m es llegeix uns 3 m per sobre de l'altura topogràfica a Tochōmae, i uns 2 m per sobre a Waseda. Els models se situen sobre la superfície del terreny i no a les seves altures topogràfiques.",
+          "Al costat dels models, el terreny surt de l'aixecament làser de 5 m i queda a menys de 0,2 m de l'altura que declara cada fitxer. Més lluny és el model de 10 m, que en aquests dos punts marcava entre 2 i 3 m de més.",
           "Els models són reconstruccions il·lustratives, no els registres dels operadors.",
         ],
       },
@@ -26640,5 +26641,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   ...BUILT_MODEL_POSTS_CA,
   SNOW_GONDOLA_POST_CA,
   WIND_TURBINE_POST_CA,
+  CANAL_HOUSE_POST_CA,
   ...EXPORT_SYMPTOM_POSTS_CA,
 ]

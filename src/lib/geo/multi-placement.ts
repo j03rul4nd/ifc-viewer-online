@@ -195,6 +195,53 @@ export function sameOriginOffset(
   return { x: anchorPivot.x - pivot.x, y: anchorPivot.y - pivot.y, z: anchorPivot.z - pivot.z }
 }
 
+/** A model about to be set down: where it lands in plan, the height its file states and the floor the ground under it gives. */
+export interface SeatedModel {
+  modelId: string
+  minX: number; maxX: number; minZ: number; maxZ: number
+  /** Metres over the datum, as its file says; null when it says nothing, or a person placed it. */
+  statedM: number | null
+  floorY: number
+}
+
+/** Files closer than this in plan are parts of one work. */
+const PARTS_GAP_M = 1
+/** How far under its own ground a file may be held by one that states another height. */
+const SINK_M = 1
+
+/**
+ * The floors of files that are parts of one work: a station and its entrance, a
+ * mall and its shops, two lengths of a tunnel. Each has an origin of its own, and
+ * the ground under one is not the ground under the next: set down one by one they
+ * come apart by whatever the relief does between the two (0.57 m at Tochomae with
+ * the laser relief). What their files say of each other is exact, so files that
+ * touch in plan keep the difference in height they state. The first of `models` is
+ * the one that stays (the anchor); a group without it follows its largest file.
+ *
+ * Beyond `mostM` the files do not speak of the same datum and each keeps its own
+ * ground. So do two that state different heights where it would sink one of them
+ * by more than SINK_M: buildings side by side whose files were never coordinated
+ * (a station and the bus terminal next to it, 1.76 m). Only the floors that change
+ * are returned.
+ */
+export function heldFloors(models: ReadonlyArray<SeatedModel>, mostM: number): Map<string, number> {
+  const out = new Map<string, number>(), left = models.filter((m) => m.statedM !== null)
+  const touch = (a: SeatedModel, b: SeatedModel): boolean =>
+    a.minX - PARTS_GAP_M < b.maxX && b.minX - PARTS_GAP_M < a.maxX && a.minZ - PARTS_GAP_M < b.maxZ && b.minZ - PARTS_GAP_M < a.maxZ
+  const area = (m: SeatedModel): number => (m.maxX - m.minX) * (m.maxZ - m.minZ)
+  while (left.length > 0) {
+    const group = left.splice(0, 1)
+    for (let i = 0; i < group.length; i++) for (let k = left.length - 1; k >= 0; k--) if (touch(group[i], left[k])) group.push(...left.splice(k, 1))
+    const ref = group[0] === models[0] ? group[0] : group.reduce((a, b) => (area(b) > area(a) ? b : a))
+    for (const m of group) {
+      const y = ref.floorY + (m.statedM! - ref.statedM!)
+      const same = Math.abs(m.statedM! - ref.statedM!) < 0.01, up = y - m.floorY
+      if (Math.abs(up) > 1e-3 && up <= mostM && up >= -(same ? mostM : SINK_M)) out.set(m.modelId, y)
+    }
+  }
+  return out
+}
+
 /**
  * Whether a model should be moved at all.
  *

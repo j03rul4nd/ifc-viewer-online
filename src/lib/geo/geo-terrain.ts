@@ -19,6 +19,7 @@
 // normalized z through 1/(WORLD × cosφ₀).
 
 import { demSourceFor, markDemSourceFailed } from './dem-sources'
+import { missingLaser, rememberMissingLaser } from './gsi-laser'
 import * as THREE from 'three'
 import { WEB_MERCATOR_WORLD_M, cosLatScale, latLonToNormalized, normalizedToLatLon } from './geo-math'
 import {
@@ -372,8 +373,10 @@ async function buildTerrainPatchFrom(
     imageryZoom,
     vector,
     ...(opts.elevation ? { provider: opts.elevation } : {}),
+    ...(dem.id === 'gsi-dem10b' ? { noLaser: missingLaser() } : {}),
   }, BUILD_TIMEOUT_MS)
   if (result.type !== 'done') throw new Error('unexpected terrain worker reply')
+  rememberMissingLaser(result.noLaser ?? [])
 
   lastProvenance = result.provenance ?? null
   const patch = assemblePatch(

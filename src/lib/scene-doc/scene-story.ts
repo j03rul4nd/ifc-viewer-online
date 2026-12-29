@@ -17,6 +17,8 @@
 // works and what will be shows each of them in turn. `section` cuts the scene
 // for that step alone, to look inside a thing or under the ground.
 
+import type { SubsurfaceMode } from '../geo/subsurface'
+
 export type LocalizedText = string | Record<string, string>
 
 export interface SceneStoryStep {
@@ -30,11 +32,14 @@ export interface SceneStoryStep {
   show?: string[]
   /** One cut during this step: a point on the plane and the side that stays, as `view.section`. The steps without one show the scene whole. */
   section?: { point: [number, number, number]; normal: [number, number, number] }
+  /** How the ground of the map is drawn during this step: seen through (`xray`), dug open (`cut`), from below (`under`). The steps without one show it whole. */
+  ground?: SubsurfaceMode
 }
 
 export interface SceneStory { steps: SceneStoryStep[] }
 
 const MAX_STEPS = 12
+const GROUNDS: readonly SubsurfaceMode[] = ['surface', 'under', 'xray', 'cut']
 const MAX_TEXT = 600
 
 type Obj = Record<string, unknown>
@@ -77,6 +82,10 @@ export function parseStory(input: unknown, bindingIds: ReadonlySet<string>, warn
       if (isObj(s.section) && vec3(s.section.point) && vec3(s.section.normal) && Math.hypot(...s.section.normal) > 1e-6) step.section = { point: s.section.point, normal: s.section.normal }
       else warnings.push(`story.steps[${i}].section: needs point and normal as [x, y, z]; ignored.`)
     }
+    if (s.ground !== undefined) {
+      if (GROUNDS.includes(s.ground as SubsurfaceMode)) step.ground = s.ground as SubsurfaceMode
+      else warnings.push(`story.steps[${i}].ground: one of ${GROUNDS.join(', ')}; ignored.`)
+    }
     steps.push(step)
   })
   if (input.steps.length > MAX_STEPS) warnings.push(`story.steps: only the first ${MAX_STEPS} steps are used.`)
@@ -95,6 +104,11 @@ export function stepCuts(steps: readonly SceneStoryStep[], i: number): Array<{ p
   if (!steps.some((s) => s.section)) return null
   const cut = steps[i]?.section, at = ([x, y, z]: [number, number, number]): { x: number; y: number; z: number } => ({ x, y, z })
   return cut ? [{ point: at(cut.point), normal: at(cut.normal) }] : []
+}
+
+/** How the ground is drawn in step `i`; null when no step of the tour says, and the reader's own choice is left alone. */
+export function stepGround(steps: readonly SceneStoryStep[], i: number): SubsurfaceMode | null {
+  return steps.some((s) => s.ground) ? steps[i]?.ground ?? 'surface' : null
 }
 
 /** The text in `lang`: exact, then its base language, then English, then whatever there is. */

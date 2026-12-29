@@ -24,6 +24,7 @@ import { LIVING_MODEL_POSTS_ZH } from './living-models-zh'
 import { BUILT_MODEL_POSTS_ZH } from './built-models-zh'
 import { SNOW_GONDOLA_POST_ZH } from './snow-gondola-zh'
 import { WIND_TURBINE_POST_ZH } from './wind-turbine-zh'
+import { CANAL_HOUSE_POST_ZH } from './canal-house-zh'
 import { EXPORT_SYMPTOM_POSTS_ZH } from './export-symptoms-zh'
 
 export const BLOG_POSTS_ZH: BlogPost[] = [
@@ -9864,7 +9865,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         id: "gsi",
-        title: "瓦片列表（DEM10B 高程瓦片）",
+        title: "瓦片列表（DEM5A, DEM10B 高程瓦片）",
         source: "Geospatial Information Authority of Japan",
         url: "https://maps.gsi.go.jp/development/ichiran.html",
         note: "模型在日本所依托的地形。",
@@ -9963,7 +9964,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: [
-          "两个模型都在 JGD2011 / Japan Plane Rectangular CS IX（EPSG:6677，日本平面直角坐标系第 IX 系）中完成地理配准，并立在 GSI 的 10 m 高程瓦片上",
+          "两个模型都在 JGD2011 / Japan Plane Rectangular CS IX（EPSG:6677，日本平面直角坐标系第 IX 系）中完成地理配准，并立在 GSI 的高程瓦片（模型周围为 5 m 激光测量，更远处为 10 m）上",
           { cite: "gsi" },
           "。在这里，平面坐标系的格网北与真北相差约 0.08°。这个差值很小，但查看器仍会将其消除，使模型与地图朝向一致。",
         ],
@@ -9991,7 +9992,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           "列车要么在某一站，要么在两站之间。因此，列车停在都厅前站或刚刚驶离时，标牌都会亮起。",
           "都营公交不通过 GPS 追踪。每辆车都被定位在它最后经过的站点，因此公交车经过后，站牌杆会持续亮起 10 分钟。",
           "线路状态只报告 15 分钟及以上的延误，而且文字是日语。",
-          "在都厅前站，10 m 地形比实测高程高出约 3 m；在早稻田高出约 2 m。模型立在地形表面上，而不是位于实测高程。",
+          "模型周围的地形来自 5 m 激光测量，与各文件声明的高程相差不到 0.2 m。更远处使用 10 m 模型，它在这两处高出 2 至 3 m。",
           "这些模型是示意性的重建，不是运营方的档案。",
         ],
       },
@@ -22861,5 +22862,6 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
   ...BUILT_MODEL_POSTS_ZH,
   SNOW_GONDOLA_POST_ZH,
   WIND_TURBINE_POST_ZH,
+  CANAL_HOUSE_POST_ZH,
   ...EXPORT_SYMPTOM_POSTS_ZH,
 ]

@@ -13,7 +13,7 @@ import { appBus } from './event-bus'
 import { cameraRangeForBounds, widenCameraRange } from './camera-range'
 import { bindNavigation, PINCH_DOLLY_MARK, type NavBinding } from './camera-nav'
 import { createTraveller, rayToGround, type Vec } from './camera-travel'
-import { AT_YOUR_FEET_M, azimuthOfNorth, clearPolar, createMapDrag, FLOOR_M, headingOf, LOOK_AROUND_M, NEAR_PIVOT_M, outwards, tether } from './camera-map'
+import { AT_YOUR_FEET_M, azimuthOfNorth, clearPolar, createMapDrag, FLOOR_M, headingOf, LOOK_AROUND_M, NEAR_PIVOT_M, openGround, outwards, tether } from './camera-map'
 import { createLookAround, type LookAround } from './camera-look'
 import { getNavStyle } from './nav-style'
 import { aimPoint } from './aim-point'
@@ -943,6 +943,8 @@ export interface ViewerAPI {
    * the geo system.
    */
   mapGroundAt(x: number, z: number): number | null
+  /** Scene height of a level over the datum on the map's relief as drawn. Null without relief. */
+  mapLevelY(elevationM: number): number | null
   /**
    * The map's own lat/lon ↔ scene pairing (geo-system getAnchor): what data
    * layers project through while the map is on. Null when the map is off.
@@ -1431,8 +1433,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     if (!governorReady) return
     cameraMoving = false
     gesture.pause()
-    wakeRenderer()
-    // Resting changes nothing in the picture: it may start to sharpen.
+    // Resting changes nothing in the picture: it may start to sharpen. A tile that
+    // came with the last move keeps its own news.
+    frameGate.wake(performance.now(), ACTIVE_MS, false)
     wokenAt = -Infinity
   }
   {
@@ -1516,7 +1519,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (moved) remade = false
       const settled = !remade && now - lastMoveFrame > REMAKE_MS
       if (settled) remade = true
-      const announced = renderer.needsUpdate || now - wokenAt < ACTIVE_MS || (busy && every > 0) || settled
+      const announced = renderer.needsUpdate || frameGate.news || now - wokenAt < ACTIVE_MS || (busy && every > 0) || settled
       busy = every <= 0
       if (import.meta.env.DEV) drawn++
       if (moved && !shotSession) {
@@ -2283,12 +2286,18 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // drawn: drags, keys, inertia and flights over a hill. Only the inside of a
   // model may be under the ground, and not by dragging the camera down into it.
   let underground = false
+  const standingGroundAt = (x: number, z: number): number | null => {
+    const g = travelGroundAt(x, z)
+    if (g === null || sectionSystem.getSnapshot().active === 0) return g
+    const b = combinedModelsBox()
+    return b.isEmpty() ? g : openGround(g, x, z, sectionSystem.getActivePlanes(), b.min.y)
+  }
   const keepAboveGround = (): void => {
     const cam = world.camera.three
     if ((cam as THREE.PerspectiveCamera).isPerspectiveCamera !== true) return
     // In a model's own tunnel the floor is its road, not the mountain over it.
     const road = geoSystemInstance?.isActive() ? geoSystemInstance.tunnelRoadUnder(cam.position) : null
-    const ground = road ?? travelGroundAt(cam.position.x, cam.position.z)
+    const ground = road ?? standingGroundAt(cam.position.x, cam.position.z)
     if (ground === null) return
     const short = ground + FLOOR_M - cam.position.y
     if (short < 0.005) { underground = false; return }
@@ -2302,7 +2311,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       // An orbit stops at the ground, or rides up over the hill, and comes
       // back the way it went.
       const from = ctrls.getPosition(new THREE.Vector3(), false)
-      const polar = clearPolar(target, from.distanceTo(target), ctrls.azimuthAngle, ctrls.polarAngle, travelGroundAt)
+      const polar = clearPolar(target, from.distanceTo(target), ctrls.azimuthAngle, ctrls.polarAngle, standingGroundAt)
       if (polar !== null) {
         const radius = from.distanceTo(target)
         if (radius < AT_YOUR_FEET_M && ctrls.polarAngle > polar) {
@@ -2326,7 +2335,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     // as that needs: a flight over a hill still lands where it was sent.
     const end = ctrls.getTarget(new THREE.Vector3(), true)
     const landing = ctrls.getPosition(new THREE.Vector3(), true)
-    const under = travelGroundAt(landing.x, landing.z)
+    const under = standingGroundAt(landing.x, landing.z)
     if (under !== null && !inModelFootprint(landing)) end.y += Math.max(0, under + FLOOR_M - landing.y)
     void ctrls.moveTo(target.x, target.y + short, target.z, false)
     void ctrls.moveTo(end.x, end.y, end.z, true)
@@ -6998,6 +7007,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
     mapGroundAt(x, z) {
       return geoSystemInstance?.groundAtWorld(x, z) ?? null
+    },
+
+    mapLevelY(elevationM) {
+      return geoSystemInstance?.reliefYOfElevation(elevationM) ?? null
     },
 
     mapAnchor() {

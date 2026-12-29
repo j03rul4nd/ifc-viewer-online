@@ -29,5 +29,5 @@ describe('the Compare window', () => {
       process.stdout.write((await require('postcss')(plugins).process('@tailwind utilities', { from: undefined })).css)`
     const css = execFileSync(process.execPath, ['--input-type=module', '-e', script], { cwd: tmpdir(), encoding: 'utf8', maxBuffer: 1 << 26 })
     expect(css).toContain('[data-theme=light] .\\[\\[data-theme\\=light\\]_\\&\\]\\:bg-\\[var\\(--bg-surface\\)\\]')
-  }, 180_000)
+  }, 180_000) // the whole style sheet: 50 s on a busy machine
 })

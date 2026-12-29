@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { azimuthOfNorth, clearPolar, createMapDrag, eyeForGrab, eyeForPinch, fingersAt, flickVelocity, glideReach, grabAt, groundReach, headingOf, orbitDistance, tether, turnDistance, turned, twoFingerMode, wrapAngle, type MapDrag } from './camera-map'
+import { azimuthOfNorth, clearPolar, createMapDrag, eyeForGrab, eyeForPinch, fingersAt, flickVelocity, glideReach, grabAt, groundReach, headingOf, openGround, orbitDistance, tether, turnDistance, turned, twoFingerMode, wrapAngle, type MapDrag } from './camera-map'
 import { rayToGround } from './camera-travel'
 import { bindWalkNavigation } from './camera-walk'
 import { bindNavigation, classifyWheel, PINCH_DELTA_SCALE, type NavigableControls, type NavKeyTarget } from './camera-nav'
@@ -1176,5 +1176,21 @@ describe('the wheel as travel', () => {
   })
   it('stands down while a gizmo or a grip has the controls off', () => {
     expect(wheelWith(false, true)).toEqual({ asked: 0, stopped: false })
+  })
+})
+
+describe('the ground in front of a section', () => {
+  // The ground is kept north of z = -48.8 and cut away south of it.
+  const cuts = [{ point: { x: 0, y: 0, z: -48.8 }, normal: { x: 0, y: 0, z: 1 } }]
+
+  it('is not there: the camera goes down as far as the models do', () => {
+    expect(openGround(1.2, -14, -64, cuts, -17.5)).toBe(-17.5)
+    expect(openGround(1.2, -14, -30, cuts, -17.5)).toBe(1.2)
+    expect(openGround(1.2, -14, -64, [], -17.5)).toBe(1.2)
+  })
+
+  it('stays where the models stand on it, and under a level cut above it', () => {
+    expect(openGround(1.2, -14, -64, cuts, 3)).toBe(1.2)
+    expect(openGround(1.2, 0, 0, [{ point: { x: 0, y: 4, z: 0 }, normal: { x: 0, y: -1, z: 0 } }], -17.5)).toBe(1.2)
   })
 })

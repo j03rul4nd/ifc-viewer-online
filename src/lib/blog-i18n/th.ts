@@ -24,6 +24,7 @@ import { LIVING_MODEL_POSTS_TH } from './living-models-th'
 import { BUILT_MODEL_POSTS_TH } from './built-models-th'
 import { SNOW_GONDOLA_POST_TH } from './snow-gondola-th'
 import { WIND_TURBINE_POST_TH } from './wind-turbine-th'
+import { CANAL_HOUSE_POST_TH } from './canal-house-th'
 import { EXPORT_SYMPTOM_POSTS_TH } from './export-symptoms-th'
 
 export const BLOG_POSTS_TH: BlogPost[] = [
@@ -11180,7 +11181,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       },
       {
         id: "gsi",
-        title: "รายการไทล์ (ไทล์ความสูง DEM10B)",
+        title: "รายการไทล์ (ไทล์ความสูง DEM5A, DEM10B)",
         source: "Geospatial Information Authority of Japan",
         url: "https://maps.gsi.go.jp/development/ichiran.html",
         note: "ข้อมูลภูมิประเทศที่โมเดลวางอยู่ในญี่ปุ่น",
@@ -11293,7 +11294,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "p",
         text: [
-          "โมเดลทั้งสองอ้างอิงพิกัดทางภูมิศาสตร์ (georeferencing) ในระบบ JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) และวางอยู่บนไทล์ความสูงความละเอียด 10 m ของ GSI",
+          "โมเดลทั้งสองอ้างอิงพิกัดทางภูมิศาสตร์ (georeferencing) ในระบบ JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) และวางอยู่บนไทล์ความสูงของ GSI (สำรวจด้วยเลเซอร์ 5 m รอบโมเดล และ 10 m ในบริเวณที่ไกลออกไป)",
           { cite: "gsi" },
           " ในบริเวณนี้ ทิศเหนือกริด (grid north) ของระบบพิกัดระนาบต่างจากทิศเหนือจริง (true north) ประมาณ 0.08° ซึ่งถือว่าน้อย แต่โปรแกรมดูก็ชดเชยให้อยู่ดี โมเดลจึงหันไปทางเดียวกับแผนที่",
         ],
@@ -11327,7 +11328,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
           "ขบวนรถจะอยู่ที่สถานีหรือไม่ก็อยู่ระหว่างสองสถานี ป้ายจึงสว่างขึ้นทั้งเมื่อมีขบวนรถอยู่ที่โทโจมาเอะ และเมื่อขบวนรถเพิ่งออกจากสถานีไป",
           "รถบัสของโทเอไม่ได้ติดตามด้วย GPS แต่ละคันถูกระบุตำแหน่งที่ป้ายล่าสุดที่ผ่าน เสาป้ายจึงสว่างอยู่ 10 นาทีหลังจากรถบัสผ่านไป",
           "สถานะการเดินรถรายงานเฉพาะความล่าช้าตั้งแต่ 15 นาทีขึ้นไป และข้อความเป็นภาษาญี่ปุ่น",
-          "ข้อมูลภูมิประเทศความละเอียด 10 m มีค่าสูงกว่าความสูงจากการสำรวจประมาณ 3 m ที่โทโจมาเอะ และประมาณ 2 m ที่วาเซดะ โมเดลวางอยู่บนพื้นผิวภูมิประเทศ ไม่ได้อยู่ที่ความสูงจากการสำรวจ",
+          "ภูมิประเทศรอบโมเดลมาจากการสำรวจด้วยเลเซอร์ความละเอียด 5 m และต่างจากความสูงที่แต่ละไฟล์ระบุไม่ถึง 0.2 m บริเวณที่ไกลออกไปใช้ข้อมูลความละเอียด 10 m ซึ่งที่สองจุดนี้เคยสูงเกินไป 2 ถึง 3 m",
           "โมเดลเหล่านี้เป็นการสร้างขึ้นใหม่เพื่อใช้อธิบาย ไม่ใช่ข้อมูลทางการของผู้ให้บริการเดินรถ",
         ],
       },
@@ -26046,5 +26047,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
   ...BUILT_MODEL_POSTS_TH,
   SNOW_GONDOLA_POST_TH,
   WIND_TURBINE_POST_TH,
+  CANAL_HOUSE_POST_TH,
   ...EXPORT_SYMPTOM_POSTS_TH,
 ]

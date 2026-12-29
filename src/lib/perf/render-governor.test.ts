@@ -18,6 +18,25 @@ function drive(g: ResolutionGovernor, cost: (scale: number) => number, windows: 
 }
 
 describe('FrameGate', () => {
+  it('draws a change even when the frame before it outlasted the whole wake, and says it is news once', () => {
+    const g = new FrameGate(0)
+    let t = 0
+    while (g.shouldRender(t, false)) t += 16
+    g.wake(t)
+    const late = t + ACTIVE_MS + 50
+    expect(g.shouldRender(late, false)).toBe(true)
+    expect(g.news).toBe(true)
+    expect(g.shouldRender(late + 16, false)).toBe(false)
+  })
+  it('a camera that comes to rest is drawn, without passing for a change', () => {
+    const g = new FrameGate(0)
+    g.wake(5000, ACTIVE_MS, false)
+    expect(g.shouldRender(5000 + ACTIVE_MS + 50, false)).toBe(true)
+    expect(g.news).toBe(false)
+    g.wake(9000); g.wake(9001, ACTIVE_MS, false)
+    expect(g.shouldRender(9002, false)).toBe(true)
+    expect(g.news).toBe(true)
+  })
   it('draws every tick while something changes', () => {
     expect(draws(new FrameGate(0), 0, 1000, true)).toBeGreaterThanOrEqual(60)
   })

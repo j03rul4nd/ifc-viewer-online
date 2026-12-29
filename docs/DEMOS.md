@@ -325,7 +325,7 @@ the station-name sign (with its train number), and a Toei bus passing the
 | Trains (`odpt:Train`), line status (`odpt:TrainInformation`) | Toei via ODPT, key-less | JSON-LD | 30 s / 60 s | CC BY 4.0 |
 | Buses (`toei-bus`, and the stop binding) | Toei via ODPT | GTFS-Realtime protobuf | 30 s | CC BY 4.0 |
 | Stations (`tokyo-toei-stations`) | Toei via ODPT | JSON-LD | static | CC BY 4.0 |
-| Terrain | 国土地理院 (GSI) DEM10B | elevation tiles | static | GSI terms |
+| Terrain | 国土地理院 (GSI) DEM5A and DEM10B | elevation tiles | static | GSI terms |
 
 ### Limitations
 
@@ -334,8 +334,8 @@ the station-name sign (with its train number), and a Toei bus passing the
 - Toei buses are not GPS: each is placed at the stop it last passed. The stop lights for
   10 minutes after a bus passed.
 - Line status only reports delays of 15 minutes or more; its text is Japanese.
-- DEM10B reads ~3 m above the 5 m laser survey here: the model stands on the terrain's
-  surface (37.6 m) rather than at its surveyed 34.6 m.
+- The two files state the same height (34.58 m) and touch in plan, so they keep it between
+  them (`heldFloors`); the ground of the 5 m laser survey agrees with that within 2 cm.
 
 ### Verification (2026-10-10 16:48 JST)
 
@@ -424,7 +424,7 @@ the line's status.
 - ODPT does not say which platform a tram uses: both edges light up.
 - One OpenStreetMap building (way 260395476, the stop's own concourse) is hidden by the
   scene (`view.hide`): a railway model does not suppress buildings automatically.
-- DEM10B reads ~2 m above the laser survey here (9.8 m vs 7.9 m).
+- The ground is the 5 m laser survey (DEM5A); the older 10 m model read ~2 m above it here.
 
 ### Verification (2026-10-10 09:56 JST)
 

@@ -77,6 +77,8 @@ async function sampleFrom(
   const url = demTileUrl(dem, z, x, y)
 
   const res = await gatedFetch(url, { method: 'GET' })
+  // The deepest zoom is not everywhere: the one above has the same samples.
+  if (res.status === 404 && dem.halvesToParent && z === dem.maxZoom) return sampleFrom(dem, lat, lon, z - 1)
   if (!res.ok) throw new Error(`terrain tile HTTP ${res.status}`)
   const blob = await res.blob()
 

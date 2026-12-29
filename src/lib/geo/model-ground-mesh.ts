@@ -38,6 +38,10 @@ const SOIL: Tone = [0.36, 0.27, 0.18]
  * out to the other side of a valley in large ones, deeper, or they would come out through it.
  */
 const HILL_AGAIN = [{ reach: 45, step: 2, under: 0.25 }, { reach: 450, step: 14, under: 4 }] as const
+/** Corners, middles of the sides and the middle: a small triangle is wider than the wall of a tube, not than the tube. */
+const SAMPLES = [[0, 0], [1, 0], [0, 1], [0.5, 0], [0, 0.5], [0.5, 0.5], [1 / 3, 1 / 3]] as const
+/** No tube of a road is lower than this over its carriageway. */
+const BORE_M = 5
 /** Only where the ground falls by more than this under the model. */
 const HILL_FALL_M = 2
 
@@ -159,7 +163,7 @@ export function buildModelGround(
       for (const ring of [r.outer, ...r.holes]) edges(g, ring, (p) => insideRing(p, r.outer) && !r.holes.some((h) => insideRing(p, h)), g.earth ? groundAt : topAt, edge, r.by === 'ramp')
     }
     if (opens) surround(g, groundAt, earth)
-    if (opens || g.earth) beyond(g, groundAt, hill)
+    if (opens || g.earth) beyond(g, with_, groundAt, hill)
   }
   const group = new THREE.Group()
   group.name = 'model-ground'
@@ -261,17 +265,30 @@ function edges(
  * The hillside round an opening, once more. Where the model takes the top off a brow, one looks
  * through under the lid and out behind it: there the lid hides the ground as well, and the sky
  * showed. This is drawn before the lid, a little under the ground, so elsewhere it is not seen.
+ * Not in what another file opens, nor within any tube: behind its front the hill climbs from the
+ * cutting to over the vault, and drawn again it stood in the mouth of a tunnel as a heap of earth.
  */
-function beyond(g: ModelGround, groundAt: (x: number, z: number) => number, out: Soup): void {
+function beyond(g: ModelGround, all: ReadonlyArray<ModelGround>, groundAt: (x: number, z: number) => number, out: Soup): void {
   const c = { x: (g.box[0].x + g.box[2].x) / 2, y: (g.box[0].y + g.box[2].y) / 2 }
   const near = g.box.map((p) => groundAt(p.x, p.y))
   if (!g.earth && Math.max(...near) - Math.min(...near) < HILL_FALL_M) return
   let holes = g.rings.map((r) => r.outer)
+  const tubes = all.filter((o) => o.boreRoadAt)
+  /** What the other files open, and draw the hill round themselves. */
+  const others = all.filter((o) => o !== g).flatMap((o) => o.rings.filter((r) => r.zone === 'open')).map(({ outer }) => ({
+    outer, x0: Math.min(...outer.map((p) => p.x)), x1: Math.max(...outer.map((p) => p.x)), z0: Math.min(...outer.map((p) => p.y)), z1: Math.max(...outer.map((p) => p.y)),
+  }))
+  const taken = (x: number, y: number, z: number): boolean => {
+    for (const o of others) if (x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1 && insideRing({ x, y: z }, o.outer)) return true
+    for (const o of tubes) { const road = o.boreRoadAt!(x, z); if (road !== null && y < Math.max(road + BORE_M, o.peakAt?.(x, z) ?? -Infinity)) return true }
+    return false
+  }
   for (const { reach, step, under } of HILL_AGAIN) {
     const wide = g.box.map((p) => { const l = Math.hypot(p.x - c.x, p.y - c.y) || 1, k = 1 + reach / l; return { x: c.x + (p.x - c.x) * k, y: c.y + (p.y - c.y) * k } })
     for (const t of lidTriangles(wide, holes, step)) {
       const up = (t[1].x - t[0].x) * (t[2].y - t[0].y) - (t[1].y - t[0].y) * (t[2].x - t[0].x) < 0
       const [a, b, d] = (up ? t : [t[0], t[2], t[1]]).map((p): V3 => [p.x, groundAt(p.x, p.y) - under, p.y])
+      if (SAMPLES.some(([s, q]) => taken(a[0] + (b[0] - a[0]) * s + (d[0] - a[0]) * q, a[1] + (b[1] - a[1]) * s + (d[1] - a[1]) * q, a[2] + (b[2] - a[2]) * s + (d[2] - a[2]) * q))) continue
       out.triangle(a, b, d, HILL)
     }
     holes = [wide]
