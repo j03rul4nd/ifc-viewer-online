@@ -74,6 +74,8 @@ export function dropPair(group: THREE.Object3D): void {
 /** Puts a pair in the scene in place of the one there is; null takes it away. Returns the one that goes. */
 export function setPair(v: Host, group: THREE.Object3D | null): THREE.Object3D | null {
   const { scene, requestRender } = v.drawingHost(), old = scene.getObjectByName(NAME) ?? null
+  // With two on the screen, the pointer lights nothing of the faded rest (viewer.ts, onPointerMove).
+  scene.userData.onlyPair = !!group
   if (old === group) return null
   if (old) scene.remove(old)
   if (group) scene.add(group)

@@ -11,6 +11,7 @@ import { detectDiscipline } from '../../federation'
 import { normalizeFileName } from '../../compare/pairing'
 import { fileStem, isRevision, isStatusLike, ISO_TYPE_CODES } from '../../requirements/iso-naming'
 import { beforeNext, inStream, latest, latestIn, nextLabel, sameFile, streamOf, type Delivery, type Project } from '../projects/model'
+import { shortTrades } from '../projects/discipline-words'
 import { lineOf, lineParts, nameHint, newOption, newPart, officialOf, officialStreams, openOptions, optionsOf, tradeOf } from '../projects/lines'
 import { codesOf, codeTrade, otherModel, related, SERVICES } from './model-name'
 import type { FileFacts, IntakeCandidate, IntakeProposal, IntakeReason, Shared } from './types'
@@ -66,7 +67,7 @@ function otherNumber(fileName: string, p: Project, stream: string): boolean {
 
 /** The words of a name, and apart the numbers that may tell two models apart. */
 function nameParts(fileName: string): { words: string; numbers: string } {
-  const bare = fileStem(fileName).replace(DATES, ' ').split(/[-_\s.()[\]]+/).filter((t) => t && !SUFFIX(t)).join(' ')
+  const bare = shortTrades(fileStem(fileName)).replace(DATES, ' ').split(/[-_\s.()[\]]+/).filter((t) => t && !SUFFIX(t)).join(' ')
   return { words: normalizeFileName(bare), numbers: (bare.replace(/\b(?:v|ver|version|rev|r|revision) ?\d+\b/gi, ' ').match(/\d+/g) ?? []).map(Number).join(',') }
 }
 /** Whole words only, and none that starts the name of a place: Sant Pau, Fontana, Instituto. */
@@ -90,11 +91,11 @@ export function nameLikeness(a: string, b: string): number {
 }
 
 /** The name that came out of a file is only its discipline ("plumb", "ARQ v3"): it names no building. */
-export const onlyTrade = (name: string): boolean => { const l = name.split(/[_\-.\s]+/).filter(Boolean); return l.length > 0 && TRADE_WORD.test(l[0]) && l.every((t) => TRADE_WORD.test(t) || SUFFIX(t) || /^\d+$/.test(t)) }
+export const onlyTrade = (name: string): boolean => { const l = shortTrades(name).split(/[_\-.\s]+/).filter(Boolean); return l.length > 0 && TRADE_WORD.test(l[0]) && l.every((t) => TRADE_WORD.test(t) || SUFFIX(t) || /^\d+$/.test(t)) }
 
 /** What a building is called, when its name ends or begins with a discipline: "Obra Sur est" and "Obra Sur arq" → "Obra Sur". Only to put side by side files of different disciplines: "Torre Est" may be the east one. */
 export function buildingName(f: Pick<FileFacts, 'fileName' | 'projectName'>): { name: string; trade: string } {
-  const l = suggestName(f).split(/[_\-–—|:·,.\s()]+/).filter(Boolean), off: string[] = []
+  const l = shortTrades(suggestName(f)).split(/[_\-–—|:·,.\s()]+/).filter(Boolean), off: string[] = []
   while (l.length > 1 && TRADE_WORD.test(l[l.length - 1])) off.push(l.pop()!)
   while (l.length > 1 && TRADE_WORD.test(l[0])) off.push(l.shift()!)
   const left = l.join(' '); return { name: left.length > 2 && !onlyTrade(left) ? left : '', trade: off.join(' ').toLowerCase() }
@@ -109,7 +110,7 @@ export function suggestName(f: Pick<FileFacts, 'fileName' | 'projectName'>): str
   }
   const stem = fileStem(f.fileName), code = containerCode(f.fileName)
   if (code) return stem.split(/[-_\s]+/)[0].length > 1 ? stem.split(/[-_\s]+/)[0] : code
-  const words = stem.replace(DATES, ' ').replace(/\((?:copy|copia|\d+)\)/gi, ' ').split(/[_\-.\s()[\]]+/).filter((t) => t && !SUFFIX(t) && !TRADE_WORD.test(t) && !/^ifc(?:\d(?:x\d)?)?$/i.test(t) && !/^(?:rev|version|ver|copy|copia)$/i.test(t))
+  const words = shortTrades(stem).replace(DATES, ' ').replace(/\((?:copy|copia|\d+)\)/gi, ' ').split(/[_\-.\s()[\]]+/).filter((t) => t && !SUFFIX(t) && !TRADE_WORD.test(t) && !/^ifc(?:\d(?:x\d)?)?$/i.test(t) && !/^(?:rev|version|ver|copy|copia)$/i.test(t))
   const name = words.join(' ').trim()
   // Only the trade is left ('plumb_ifc4'): it is said without the format, that names nothing.
   const bare = stem.split(/[_\s]+/).filter((t) => t && !/^ifc(?:\d(?:x\d)?)?$/i.test(t)).join(' ')
@@ -128,12 +129,13 @@ function withoutLetter(fileName: string): string {
   return fileName.normalize('NFC').replace(new RegExp(h.text.split(' ').map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s._-]+') + '(?![a-z0-9])', 'i'), ' ')
 }
 function declared(name: string): string {
-  const fileName = withoutLetter(name), d = detectDiscipline(fileName)
+  const fileName = shortTrades(withoutLetter(name)), d = detectDiscipline(fileName)
   if (d !== 'X') return d
   const all = fileStem(fileName).replace(/l·l/gi, 'll').split(/[-_.\s]+/).filter(Boolean), dumb = (w: string): boolean => SUFFIX(w) || /^(?:ifc\w{0,4}|\d+)$/i.test(w)
   // Not the first word: that one is the building. Unless the rest names none: arc_ifc4.
   for (const w of all.length > 1 && all.slice(1).every(dumb) ? all : all.slice(1)) { for (const [re, x] of SHORT) if (re.test(w)) return x; const c = codeTrade(w); if (c) return c }
-  return 'X'
+  // One word and nothing else, written whole: Lüftung.ifc.
+  return all.length === 1 && all[0].length > 4 ? codeTrade(all[0]) || 'X' : 'X'
 }
 
 /** 'S', 'M'… from the name; from what it is made of when the name is silent; 'X' when neither tells. */

@@ -5,6 +5,7 @@
 // that changes between names that are otherwise the same.
 
 import { fileStem, isRevision, isStatusLike } from '../../requirements/iso-naming'
+import { shortTrades } from '../projects/discipline-words'
 
 const DATE = /\d{4}[-_.]?\d{2}[-_.]?\d{2}(?!\d)|(?<!\d)\d{2}[-_.]\d{2}[-_.]\d{4}/g
 /** A delivery with its number, stuck or apart: "PHASE3", "Entrega 2", "rev_03". */
@@ -27,6 +28,8 @@ const TRADES: ReadonlyArray<[RegExp, string]> = [
 /** Codes offices use for a model, and the discipline it is of. */
 const CODES: Readonly<Record<string, string>> = {
   FAC: 'A', FAS: 'A', INT: 'A', ARC: 'A', ARK: 'A', EST: 'S', ESTR: 'S', STR: 'S', TWP: 'S', HZG: 'M', HEI: 'M', LFT: 'M', RLT: 'M', KLT: 'M', MEC: 'M', TGA: 'M',
+  // Written whole: of that discipline, and each one its own model.
+  HEIZUNG: 'M', LÜFTUNG: 'M', KLIMA: 'M', KÄLTE: 'M', CHAUFFAGE: 'M', VENTILATION: 'M', CLIMATISATION: 'M', HLK: 'M', HKLS: 'M', CVCA: 'M',
   SAN: 'P', FON: 'P', PLB: 'P', ELE: 'E', ELC: 'E', ELT: 'E', LAN: 'L', LND: 'L', PAI: 'L', PCI: 'F', SPR: 'F',
 }
 /** Discipline of a word that is a code; '' when it is not one we know. */
@@ -34,7 +37,7 @@ export const codeTrade = (word: string): string => CODES[word.toUpperCase()] ?? 
 
 /** The words that name the model: without its delivery, status, date, program, or what a download adds. */
 export function modelWords(fileName: string): string[] {
-  const bare = fileStem(fileName).normalize('NFC').replace(/l·l/gi, 'll').replace(/\(\d+\)/g, ' ').replace(DATE, ' ').replace(DELIVERY, ' ')
+  const bare = shortTrades(fileStem(fileName)).replace(/l·l/gi, 'll').replace(/\(\d+\)/g, ' ').replace(DATE, ' ').replace(DELIVERY, ' ')
   const out = bare.split(/[^\p{L}\p{M}\p{N}]+/u).filter((t) => t && !isRevision(t.toUpperCase()) && !isStatusLike(t.toUpperCase()) && !TOOL.test(t) && !NOISE.test(t))
   return [...new Set(out.map((t) => TRADES.find(([re]) => re.test(t))?.[1] ?? t.toUpperCase()))]
 }

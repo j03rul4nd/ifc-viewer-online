@@ -15,3 +15,9 @@ const WORDS: Readonly<Record<string, string>> = {
 const BY = new Map(Object.entries(WORDS).flatMap(([code, l]) => l.split('|').map((w) => [w.toLowerCase(), code] as const)))
 /** Its code ('A', 'S'…), or '' when it is not one of ours. */
 export const disciplineCode = (word: string | undefined): string => BY.get((word ?? '').trim().toLowerCase()) ?? ''
+
+/** One short word for each, of those that a file name is read with (../round/model-name, ../round/intake). */
+const SHORT: Readonly<Record<string, string>> = { A: 'ARCH', S: 'STRUCT', M: 'HVAC', E: 'ELEC', P: 'PLUMB', F: 'PCI', C: 'CIVIL', L: 'LANDSCAPE' }
+const EDGE = '[\\p{L}\\p{M}\\p{N}]', NAMES = new RegExp(`(?<!${EDGE})(?:${[...BY.keys()].sort((a, b) => b.length - a.length).map((w) => w.replace(/ /g, '[\\s._-]+')).join('|')})(?!${EDGE})`, 'giu')
+/** A file called as this app calls a discipline ("Air conditioning.ifc", "構造_v2.ifc"), with the short word in its place. Only the whole name: "Lüftung" alone is not "Heizung und Lüftung", those can be two models. */
+export const shortTrades = (name: string): string => name.normalize('NFC').replace(NAMES, (w) => SHORT[disciplineCode(w.replace(/[\s._-]+/g, ' '))] ?? w)

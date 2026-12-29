@@ -13,3 +13,9 @@ it('what a crossing puts in the scene does not keep the viewer drawing', () => {
   // Each change asks for its own drawing.
   expect(requestRender).toHaveBeenCalledTimes(2)
 })
+it('while two are on the screen the pointer lights nothing else, and after them it does again', () => {
+  const scene = new THREE.Scene(), v = { drawingHost: () => ({ scene, requestRender: () => undefined }) } as unknown as Parameters<typeof setPair>[0], one = new THREE.Group()
+  one.name = 'crossing-pair'
+  setPair(v, one); expect(scene.userData.onlyPair).toBe(true)
+  setPair(v, null); expect(scene.userData.onlyPair).toBe(false)
+})

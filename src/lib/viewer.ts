@@ -3545,6 +3545,12 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     if (modelObjects.size === 0) return
     // Orbiting or panning: the engine is busy enough without a pick per move.
     if (e.buttons !== 0) return
+    // Two that cross are being looked at (crossing/layer): the rest is faded on
+    // purpose, and a slab lit under the pointer would cover them.
+    if (world.scene.three.userData.onlyPair) {
+      if (hoveredLocalId !== null) { hoveredLocalId = null; hoveredModelId = null; selectionPaint.hover(null); canvas.style.cursor = 'default' }
+      return
+    }
 
     const now = performance.now()
     if (now - lastRaycastTime < RAYCAST_THROTTLE_MS) return
