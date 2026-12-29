@@ -99,7 +99,7 @@ export default function AskTab({ model, bar, onModelFile, addSet, author, onLibr
   const [rest, setRest] = useState(false)
   // Without a document, the list of what is usually asked is there for who wants to tick: it does not go before the question.
   const [listed, setListed] = useState(false), w = useW(), round = useRoundOn()
-  const projects = useOwnProjects().filter((p) => !p.archived), [into, setInto] = useState(() => { const id = new URLSearchParams(location.search).get('project'); return projects.some((p) => p.id === id) ? id! : '' })
+  const projects = useOwnProjects().filter((p) => !p.archived), [into, setInto] = useState(() => { const id = new URLSearchParams(location.search).get('project'); if (projects.some((p) => p.id === id)) return id!; /* With one project, it is of that one; not over the rules that somebody gave it already. */ const [one] = projects; return projects.length === 1 && one.check.kind === 'profile' ? one.id : '' })
   const [note, setNote] = useState<string | null>(null)
   const opened = useRef(taken), input = useRef<HTMLInputElement>(null), top = useRef<HTMLDivElement>(null)
 
