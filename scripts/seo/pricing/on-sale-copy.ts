@@ -34,7 +34,7 @@ export function before(text: string, cut: string): string {
 
 export const ON_SALE_COPY: Record<PricingLang, OnSaleCopy> = {
   en: {
-    description: "Free in your browser: IFC viewer, Health Score, IDS, BCF. Pro and one-off reports bought online; Project and Organization with a call.",
+    description: 'Check an IFC for free, send a verifiable report or manage revisions and team submissions.',
     status: "Features marked as coming are being built and are not available yet.",
     nextH: "In the paid plans, and on the roadmap",
     payToday: "Yes. Pro and the one-off report are bought online, on Stripe's secure page. Project, Organization, API and Enterprise start with a call. Features marked as coming are not available yet.",
@@ -45,7 +45,7 @@ export const ON_SALE_COPY: Record<PricingLang, OnSaleCopy> = {
     packCut: " On sale from",
   },
   es: {
-    description: "Gratis en tu navegador: visor IFC, Health Score, IDS y BCF. Pro e informes puntuales se compran en línea; Proyecto y Organización, con una llamada.",
+    description: 'Revisa un IFC gratis, entrega un informe verificable o gestiona tus versiones y las entregas del equipo.',
     status: "Lo marcado como «próximamente» se está construyendo y todavía no está disponible.",
     nextH: "En los planes de pago y en la hoja de ruta",
     payToday: "Sí. Pro y el informe puntual se compran en línea, en la página segura de Stripe. Proyecto, Organización, API y Enterprise empiezan con una llamada. Lo marcado como próximamente aún no está disponible.",
@@ -56,7 +56,7 @@ export const ON_SALE_COPY: Record<PricingLang, OnSaleCopy> = {
     packCut: " A la venta",
   },
   de: {
-    description: "Kostenlos im Browser: IFC-Viewer, Health Score, IDS, BCF. Pro und Einzelberichte online kaufen; Projekt und Organisation nach einem Gespräch.",
+    description: 'IFC kostenlos prüfen, Berichte liefern oder Versionen und Abgaben im Team verwalten.',
     status: "Als „demnächst“ markierte Funktionen sind in Entwicklung und noch nicht verfügbar.",
     nextH: "In den bezahlten Plänen und auf der Roadmap",
     payToday: "Ja. Pro und den Einzelbericht kaufen Sie online auf der sicheren Seite von Stripe. Projekt, Organisation, API und Enterprise beginnen mit einem Gespräch. Als demnächst markierte Funktionen sind noch nicht verfügbar.",
@@ -67,7 +67,7 @@ export const ON_SALE_COPY: Record<PricingLang, OnSaleCopy> = {
     packCut: " Erhältlich ab",
   },
   fr: {
-    description: "Gratuit dans votre navigateur : visionneuse IFC, Health Score, IDS, BCF. Pro et rapports à acheter en ligne ; Projet et Organisation après un appel.",
+    description: 'Vérifiez un IFC gratuitement, livrez un rapport vérifiable ou gérez les versions et les livraisons en équipe.',
     status: "Les fonctions marquées « bientôt » sont en cours de développement et ne sont pas encore disponibles.",
     nextH: "Dans les offres payantes et sur la feuille de route",
     payToday: "Oui. Pro et le rapport ponctuel s’achètent en ligne, sur la page sécurisée de Stripe. Projet, Organisation, API et Enterprise commencent par un appel. Les fonctions marquées « bientôt » ne sont pas encore disponibles.",
@@ -78,7 +78,7 @@ export const ON_SALE_COPY: Record<PricingLang, OnSaleCopy> = {
     packCut: " En vente",
   },
   pt: {
-    description: "Grátis no seu navegador: visualizador IFC, Health Score, IDS, BCF. Pro e relatórios compram-se online; Projeto e Organização, com uma chamada.",
+    description: 'Verifique um IFC grátis, entregue um relatório verificável ou faça a gestão de versões e entregas em equipa.',
     status: "O que está marcado como “em breve” está em desenvolvimento e ainda não está disponível.",
     nextH: "Nos planos pagos e no roteiro",
     payToday: "Sim. O Pro e o relatório avulso compram-se online, na página segura da Stripe. Projeto, Organização, API e Enterprise começam com uma chamada. O que está marcado como em breve ainda não está disponível.",
@@ -89,7 +89,7 @@ export const ON_SALE_COPY: Record<PricingLang, OnSaleCopy> = {
     packCut: " À venda",
   },
   it: {
-    description: "Gratis nel browser: visualizzatore IFC, Health Score, IDS, BCF. Pro e report singoli si acquistano online; Progetto e Organizzazione con una chiamata.",
+    description: 'Verifica un IFC gratis, invia un report verificabile o gestisci le versioni e le consegne del gruppo.',
     status: "Le funzioni segnate come «in arrivo» sono in sviluppo e non sono ancora disponibili.",
     nextH: "Nei piani a pagamento e nella roadmap",
     payToday: "Sì. Pro e il report singolo si acquistano online, sulla pagina sicura di Stripe. Progetto, Organizzazione, API ed Enterprise iniziano con una chiamata. Le funzioni segnate come in arrivo non sono ancora disponibili.",
@@ -100,7 +100,7 @@ export const ON_SALE_COPY: Record<PricingLang, OnSaleCopy> = {
     packCut: " In vendita",
   },
   ca: {
-    description: "Gratis al navegador: visor IFC, Health Score, IDS i BCF. Pro i informes puntuals es compren en línia; Projecte i Organització, amb una trucada.",
+    description: 'Revisa un IFC de franc, lliura un informe verificable o gestiona les versions i els lliuraments de l’equip.',
     status: "El que està marcat com a «aviat» s’està construint i encara no està disponible.",
     nextH: "Als plans de pagament i al full de ruta",
     payToday: "Sí. Pro i l’informe puntual es compren en línia, a la pàgina segura de Stripe. Projecte, Organització, API i Enterprise comencen amb una trucada. El que està marcat com a aviat encara no està disponible.",
@@ -111,7 +111,7 @@ export const ON_SALE_COPY: Record<PricingLang, OnSaleCopy> = {
     packCut: " A la venda",
   },
   zh: {
-    description: "浏览器中免费使用：IFC 查看器、Health Score、IDS、BCF。Pro 和单次报告可在线购买；项目和组织方案先通一次电话。",
+    description: '免费检查 IFC，提交可验证的报告，管理模型版本与团队交付。',
     status: "标注“即将推出”的功能正在开发中，目前尚不可用。",
     nextH: "付费方案内容与路线图",
     payToday: "可以。Pro 和单次报告可在 Stripe 的安全页面在线购买。项目、组织、API 和 Enterprise 从一次通话开始。标注“即将推出”的功能目前尚不可用。",
@@ -122,7 +122,7 @@ export const ON_SALE_COPY: Record<PricingLang, OnSaleCopy> = {
     packCut: "2027",
   },
   ja: {
-    description: "ブラウザで無料：IFC ビューア、Health Score、IDS、BCF。Pro と単発レポートはオンラインで購入、プロジェクトと組織は通話から始めます。",
+    description: 'IFC の無料チェック、検証可能なレポートの提出、版の管理とチームの納品に対応します。',
     status: "「近日公開」と表示した機能は開発中で、まだ利用できません。",
     nextH: "有料プランの内容とロードマップ",
     payToday: "はい。Pro と単発レポートは Stripe の安全なページでオンライン購入できます。プロジェクト、組織、API、Enterprise は通話から始めます。「近日公開」と表示した機能はまだ利用できません。",
@@ -133,7 +133,7 @@ export const ON_SALE_COPY: Record<PricingLang, OnSaleCopy> = {
     packCut: "2027",
   },
   th: {
-    description: "ใช้ฟรีในเบราว์เซอร์: โปรแกรมดู IFC, Health Score, IDS, BCF ซื้อ Pro และรายงานออนไลน์ได้ ส่วนโครงการและองค์กรเริ่มด้วยการโทรคุย",
+    description: 'ตรวจ IFC ฟรี ส่งรายงานที่ตรวจสอบได้ หรือจัดการรุ่นและการส่งมอบของทีม',
     status: "ฟีเจอร์ที่ระบุว่า “เร็ว ๆ นี้” กำลังพัฒนาอยู่และยังใช้งานไม่ได้",
     nextH: "ในแผนแบบชำระเงินและแผนงาน",
     payToday: "ได้ Pro และรายงานแบบครั้งเดียวซื้อออนไลน์ได้บนหน้าที่ปลอดภัยของ Stripe ส่วนโครงการ องค์กร API และ Enterprise เริ่มด้วยการโทรคุย ฟีเจอร์ที่ระบุว่าเร็ว ๆ นี้ยังใช้งานไม่ได้",

@@ -1,5 +1,5 @@
 // ─── Pricing page story ×10 (T-436): hero → 3 scenes → plans → comparison → objections → close ──
-// Placeholders: {n} rules of the free check (RULE_COUNT), {s} Solibri Essential a year (name the plan),
+// Placeholders: {n} rules of the free check (RULE_COUNT, in validationStat), {s} Solibri Essential a year (name the plan),
 // {r} certified pack once, {p} Pro a month. All filled with numbers formatted for the language.
 
 import type { PricingLang } from '../../../src/lib/pricing/pricing-paths'
@@ -11,6 +11,8 @@ export interface StoryCopy {
   cta: string
   toPlans: string
   scenesH2: string
+  /** Under that heading: how many rules the free check has. */
+  validationStat: string
   scenes: [StoryScene, StoryScene, StoryScene]
   cmpH2: string
   cmpCols: [string, string, string]
@@ -23,15 +25,16 @@ export interface StoryCopy {
 }
 
 const en: StoryCopy = {
-  h1: 'Deliver models that do not come back',
-  lead: 'The free check has {n} rules and runs in your browser, before your client sees the model.',
+  h1: 'From your first IFC to the final handover',
+  lead: 'Check a model for free, send your client a report or keep track of every version on your own or with your team.',
   cta: 'Check your model for free',
   toPlans: 'See the plans',
-  scenesH2: 'From a rejected model to a certified delivery',
+  scenesH2: 'How to prepare a delivery',
+  validationStat: 'The free check has {n} rules and runs in your browser, before your client sees the model.',
   scenes: [
-    { name: '1 · Check', title: 'What they would send it back for', body: 'Open the IFC and see the Health Score and the issues that would get the model rejected, in plain words.', alt: 'Real capture: Health Score and validation issues of an IFC model in the viewer' },
-    { name: '2 · Fix', title: 'Fix them all at once', body: 'Fix issues one by one for free in the browser, or all at once with the certified pack.', alt: 'Real capture: validation panel of an IFC model with errors, the offer to fix everything with a certificate and the list of issues' },
-    { name: '3 · Send certified', title: 'Corrected IFC + report with your logo + verifiable link', body: 'Hand over the corrected file with a report your client can check from a link.', alt: 'Real capture: delivery report verdict “Meets the delivery requirements” with its first checks passed' },
+    { name: '1 · Check', title: 'Find missing data', body: 'Open the IFC and see which elements need attention.', alt: 'Real capture: Health Score and validation issues of an IFC model in the viewer' },
+    { name: '2 · Fix', title: 'Apply the available fixes', body: 'Fill in any information that requires your judgement in your design software, then check the file again.', alt: 'Real capture: validation panel of an IFC model with errors, the offer to fix everything with a certificate and the list of issues' },
+    { name: '3 · Deliver', title: 'Send the file and its report', body: 'Share the corrected IFC and a link to verify the results for that version.', alt: 'Real capture: delivery report verdict “Meets the delivery requirements” with its first checks passed' },
   ],
   cmpH2: 'Compared with the usual options',
   cmpCols: ['By hand in Revit', 'Solibri', 'IFC Viewer Online'],
@@ -54,15 +57,16 @@ const en: StoryCopy = {
 }
 
 const es: StoryCopy = {
-  h1: 'Entrega modelos que no te devuelvan',
-  lead: 'La revisión gratuita tiene {n} reglas y funciona en tu navegador, antes de que tu cliente vea el modelo.',
+  h1: 'Tus proyectos BIM, de la primera versión a la entrega final',
+  lead: 'Revisa un modelo gratis, entrega un informe al cliente o lleva el historial de tus proyectos por tu cuenta o en equipo.',
   cta: 'Revisa tu modelo gratis',
   toPlans: 'Ver los planes',
-  scenesH2: 'De un modelo devuelto a una entrega certificada',
+  scenesH2: 'Cómo preparar una entrega',
+  validationStat: 'La revisión gratuita tiene {n} reglas y funciona en tu navegador, antes de que tu cliente vea el modelo.',
   scenes: [
-    { name: '1 · Validar', title: 'Lo que haría que te lo devolvieran', body: 'Abre el IFC y ve el Health Score y los problemas que harían que te rechazaran el modelo, en lenguaje claro.', alt: 'Captura real: Health Score e incidencias de validación de un modelo IFC en el visor' },
-    { name: '2 · Arreglar', title: 'Arréglalos todos de golpe', body: 'Corrige uno a uno gratis en el navegador, o todos de golpe con el pack certificado.', alt: 'Captura real: panel de validación de un modelo IFC con errores, la oferta de arreglarlo todo con certificado y la lista de problemas' },
-    { name: '3 · Enviar certificado', title: 'IFC corregido + informe con tu logo + enlace verificable', body: 'Entrega el archivo corregido con un informe que tu cliente puede comprobar desde un enlace.', alt: 'Captura real: veredicto del informe de entrega «Cumple los requisitos de entrega» con sus primeras comprobaciones superadas' },
+    { name: '1 · Revisar', title: 'Encuentra los datos que faltan', body: 'Abre el IFC y revisa qué elementos necesitan atención.', alt: 'Captura real: Health Score e incidencias de validación de un modelo IFC en el visor' },
+    { name: '2 · Corregir', title: 'Aplica las correcciones disponibles', body: 'Completa en tu programa de diseño los datos que requieren tu criterio y vuelve a comprobar el archivo.', alt: 'Captura real: panel de validación de un modelo IFC con errores, la oferta de arreglarlo todo con certificado y la lista de problemas' },
+    { name: '3 · Entregar', title: 'Envía el archivo y su informe', body: 'Comparte el IFC corregido y un enlace para verificar los resultados de esa versión.', alt: 'Captura real: veredicto del informe de entrega «Cumple los requisitos de entrega» con sus primeras comprobaciones superadas' },
   ],
   cmpH2: 'Frente a las opciones de siempre',
   cmpCols: ['A mano en Revit', 'Solibri', 'IFC Viewer Online'],
@@ -85,11 +89,12 @@ const es: StoryCopy = {
 }
 
 const de: StoryCopy = {
-  h1: 'Liefern Sie Modelle, die nicht zurückkommen',
-  lead: 'Die kostenlose Prüfung umfasst {n} Regeln und läuft in Ihrem Browser, bevor Ihr Auftraggeber das Modell sieht.',
+  h1: 'Vom ersten IFC-Modell bis zur Übergabe',
+  lead: 'Prüfen Sie ein Modell kostenlos, versenden Sie einen Bericht oder verfolgen Sie alle Versionen allein oder im Team.',
   cta: 'Modell kostenlos prüfen',
   toPlans: 'Pläne ansehen',
   scenesH2: 'Vom zurückgewiesenen Modell zur zertifizierten Lieferung',
+  validationStat: 'Die kostenlose Prüfung umfasst {n} Regeln und läuft in Ihrem Browser, bevor Ihr Auftraggeber das Modell sieht.',
   scenes: [
     { name: '1 · Prüfen', title: 'Woran es zurückgeschickt würde', body: 'Öffnen Sie die IFC und sehen Sie den Health Score und die Probleme, die zur Ablehnung führen würden, in klaren Worten.', alt: 'Echter Screenshot: Health Score und Prüfergebnisse eines IFC-Modells im Viewer' },
     { name: '2 · Beheben', title: 'Alle auf einmal beheben', body: 'Beheben Sie Probleme kostenlos einzeln im Browser oder alle auf einmal mit dem Zertifikatspaket.', alt: 'Echter Screenshot: Prüfbereich eines IFC-Modells mit Fehlern, das Angebot, alles mit Zertifikat zu beheben, und die Liste der Probleme' },
@@ -116,11 +121,12 @@ const de: StoryCopy = {
 }
 
 const fr: StoryCopy = {
-  h1: 'Livrez des modèles qu’on ne vous renvoie pas',
-  lead: 'La vérification gratuite compte {n} règles et s’exécute dans votre navigateur, avant que votre client ne voie le modèle.',
+  h1: 'Vos projets BIM, de la première version à la livraison',
+  lead: 'Vérifiez une maquette gratuitement, envoyez un rapport au client ou suivez les versions en solo ou en équipe.',
   cta: 'Vérifier mon modèle gratuitement',
   toPlans: 'Voir les offres',
   scenesH2: 'D’un modèle renvoyé à une livraison certifiée',
+  validationStat: 'La vérification gratuite compte {n} règles et s’exécute dans votre navigateur, avant que votre client ne voie le modèle.',
   scenes: [
     { name: '1 · Vérifier', title: 'Ce qui le ferait revenir', body: 'Ouvrez l’IFC et voyez le Health Score et les problèmes qui feraient rejeter le modèle, en termes clairs.', alt: 'Capture réelle : Health Score et anomalies de validation d’un modèle IFC dans la visionneuse' },
     { name: '2 · Corriger', title: 'Tout corriger d’un coup', body: 'Corrigez un par un gratuitement dans le navigateur, ou tout d’un coup avec le pack certifié.', alt: 'Capture réelle : panneau de validation d’un modèle IFC avec erreurs, l’offre de tout corriger avec certificat et la liste des problèmes' },
@@ -147,11 +153,12 @@ const fr: StoryCopy = {
 }
 
 const pt: StoryCopy = {
-  h1: 'Entregue modelos que não lhe devolvem',
-  lead: 'A verificação gratuita tem {n} regras e corre no seu navegador, antes de o seu cliente ver o modelo.',
+  h1: 'Os seus projetos BIM, da primeira versão à entrega final',
+  lead: 'Verifique um modelo grátis, envie um relatório ao cliente ou acompanhe as versões a título individual ou em equipa.',
   cta: 'Verifique o seu modelo grátis',
   toPlans: 'Ver os planos',
   scenesH2: 'De um modelo devolvido a uma entrega certificada',
+  validationStat: 'A verificação gratuita tem {n} regras e corre no seu navegador, antes de o seu cliente ver o modelo.',
   scenes: [
     { name: '1 · Validar', title: 'O que faria com que o devolvessem', body: 'Abra o IFC e veja o Health Score e os problemas que fariam rejeitar o modelo, em linguagem clara.', alt: 'Captura real: Health Score e problemas de validação de um modelo IFC no visualizador' },
     { name: '2 · Corrigir', title: 'Corrija todos de uma vez', body: 'Corrija um a um grátis no navegador, ou todos de uma vez com o pacote certificado.', alt: 'Captura real: painel de validação de um modelo IFC com erros, a oferta de corrigir tudo com certificado e a lista de problemas' },
@@ -178,11 +185,12 @@ const pt: StoryCopy = {
 }
 
 const it: StoryCopy = {
-  h1: 'Consegna modelli che non ti tornano indietro',
-  lead: 'La verifica gratuita ha {n} regole e funziona nel tuo browser, prima che il tuo cliente veda il modello.',
+  h1: 'I tuoi progetti BIM, dalla prima versione alla consegna finale',
+  lead: 'Verifica un modello gratis, invia un report al cliente o segui le versioni da solo o in gruppo.',
   cta: 'Verifica il tuo modello gratis',
   toPlans: 'Vedi i piani',
   scenesH2: 'Da un modello respinto a una consegna certificata',
+  validationStat: 'La verifica gratuita ha {n} regole e funziona nel tuo browser, prima che il tuo cliente veda il modello.',
   scenes: [
     { name: '1 · Verificare', title: 'Cosa te lo farebbe rimandare', body: 'Apri l’IFC e vedi l’Health Score e i problemi che farebbero respingere il modello, in parole semplici.', alt: 'Cattura reale: Health Score e problemi di validazione di un modello IFC nel visualizzatore' },
     { name: '2 · Correggere', title: 'Correggili tutti in una volta', body: 'Correggi uno per uno gratis nel browser, o tutti in una volta con il pacchetto certificato.', alt: 'Cattura reale: pannello di validazione di un modello IFC con errori, l’offerta di correggere tutto con certificato e l’elenco dei problemi' },
@@ -209,11 +217,12 @@ const it: StoryCopy = {
 }
 
 const ca: StoryCopy = {
-  h1: 'Lliura models que no et tornin',
-  lead: 'La revisió gratuïta té {n} regles i funciona al teu navegador, abans que el teu client vegi el model.',
+  h1: 'Els teus projectes BIM, de la primera versió al lliurament final',
+  lead: 'Revisa un model de franc, lliura un informe al client o segueix l’historial dels projectes pel teu compte o en equip.',
   cta: 'Revisa el teu model de franc',
   toPlans: 'Veure els plans',
   scenesH2: 'D’un model retornat a un lliurament certificat',
+  validationStat: 'La revisió gratuïta té {n} regles i funciona al teu navegador, abans que el teu client vegi el model.',
   scenes: [
     { name: '1 · Validar', title: 'El que faria que te’l tornessin', body: 'Obre l’IFC i veu el Health Score i els problemes que farien que et rebutgessin el model, en llenguatge clar.', alt: 'Captura real: Health Score i incidències de validació d’un model IFC al visor' },
     { name: '2 · Arreglar', title: 'Arregla’ls tots de cop', body: 'Corregeix-los un a un de franc al navegador, o tots de cop amb el paquet certificat.', alt: 'Captura real: panell de validació d’un model IFC amb errors, l’oferta d’arreglar-ho tot amb certificat i la llista de problemes' },
@@ -240,11 +249,12 @@ const ca: StoryCopy = {
 }
 
 const zh: StoryCopy = {
-  h1: '交付不会被退回的模型',
-  lead: '免费检查包含 {n} 条规则，在您的浏览器中运行，赶在客户看到模型之前。',
+  h1: '从第一个版本到最终交付，管理你的 BIM 项目',
+  lead: '免费检查模型，向客户提交报告，或独自及与团队一起跟踪项目的每个版本。',
   cta: '免费检查您的模型',
   toPlans: '查看方案',
   scenesH2: '从被退回的模型到经认证的交付',
+  validationStat: '免费检查包含 {n} 条规则，在您的浏览器中运行，赶在客户看到模型之前。',
   scenes: [
     { name: '1 · 检查', title: '会导致模型被退回的问题', body: '打开 IFC，即可看到健康评分以及会导致模型被拒收的问题，用通俗的语言说明。', alt: '真实截图：查看器中 IFC 模型的健康评分和校验问题' },
     { name: '2 · 修复', title: '一次性全部修复', body: '在浏览器中免费逐个修复，或使用认证包一次性全部修复。', alt: '真实截图：含错误的 IFC 模型的校验面板，带证书一次性全部修复的选项以及问题列表' },
@@ -271,11 +281,12 @@ const zh: StoryCopy = {
 }
 
 const ja: StoryCopy = {
-  h1: '差し戻されないモデルを納品する',
-  lead: '無料チェックには {n} のルールがあり、クライアントがモデルを見る前にブラウザ内で実行できます。',
+  h1: 'BIM プロジェクトの初版から最終納品まで',
+  lead: 'モデルの無料チェック、顧客への報告書の提出、個人やチームでのバージョン管理ができます。',
   cta: '無料でモデルをチェック',
   toPlans: 'プランを見る',
   scenesH2: '差し戻されたモデルから、認証付きの納品へ',
+  validationStat: '無料チェックには {n} のルールがあり、クライアントがモデルを見る前にブラウザ内で実行できます。',
   scenes: [
     { name: '1 · チェック', title: '差し戻しの原因になる問題', body: 'IFC を開くと、ヘルススコアと、モデルが却下される原因になる問題がわかりやすく表示されます。', alt: '実際の画面：ビューアーでの IFC モデルのヘルススコアと検証結果' },
     { name: '2 · 修正', title: 'まとめて一度に修正', body: 'ブラウザーで 1 つずつ無料で修正するか、認証パックでまとめて修正できます。', alt: '実際の画面：エラーのある IFC モデルの検証パネル、証明書付きで一括修正する提案と問題の一覧' },
@@ -302,11 +313,12 @@ const ja: StoryCopy = {
 }
 
 const th: StoryCopy = {
-  h1: 'ส่งมอบโมเดลที่ไม่ถูกตีกลับ',
-  lead: 'การตรวจฟรีมีกฎ {n} ข้อและทำงานในเบราว์เซอร์ของคุณ ก่อนที่ลูกค้าจะเห็นโมเดล',
+  h1: 'ดูแลโครงการ BIM ตั้งแต่รุ่นแรกจนถึงส่งมอบงาน',
+  lead: 'ตรวจโมเดลฟรี ส่งรายงานให้ลูกค้า หรือติดตามประวัติแต่ละรุ่นด้วยตัวเองหรือร่วมกับทีม',
   cta: 'ตรวจโมเดลของคุณฟรี',
   toPlans: 'ดูแผน',
   scenesH2: 'จากโมเดลที่ถูกตีกลับ สู่การส่งมอบที่ได้รับการรับรอง',
+  validationStat: 'การตรวจฟรีมีกฎ {n} ข้อและทำงานในเบราว์เซอร์ของคุณ ก่อนที่ลูกค้าจะเห็นโมเดล',
   scenes: [
     { name: '1 · ตรวจสอบ', title: 'ปัญหาที่ทำให้โมเดลถูกตีกลับ', body: 'เปิดไฟล์ IFC แล้วดู Health Score และปัญหาที่จะทำให้โมเดลถูกปฏิเสธ ด้วยภาษาที่เข้าใจง่าย', alt: 'ภาพหน้าจอจริง: Health Score และปัญหาการตรวจสอบของโมเดล IFC ในโปรแกรมดู' },
     { name: '2 · แก้ไข', title: 'แก้ทั้งหมดในครั้งเดียว', body: 'แก้ทีละรายการฟรีในเบราว์เซอร์ หรือแก้ทั้งหมดในครั้งเดียวด้วยแพ็กรับรอง', alt: 'ภาพหน้าจอจริง: แผงตรวจสอบของโมเดล IFC ที่มีข้อผิดพลาด ข้อเสนอแก้ไขทั้งหมดพร้อมใบรับรอง และรายการปัญหา' },

@@ -7,6 +7,7 @@ import { updateSitemap as founderSitemap } from './generate-founder-pages'
 import { updateSitemap as planSitemap } from './generate-plan-pages'
 import { updateSitemap as pricingSitemap } from './generate-pricing-pages'
 import { requireSalePages, SALE_PAGES } from './sale-pages'
+import { WORKSPACE_FLAGS } from './workspace-ready'
 
 const ROOT = resolve(__dirname, '../..')
 const dir = mkdtempSync(join(tmpdir(), 'sale-pages-'))
@@ -37,6 +38,17 @@ describe('the pages in the tree and the build', () => {
     expect(build('true')).toThrow(/\/ja\/founder\//)
     rmSync(join(dir, 'ja/founder'), { recursive: true })
     expect(build('true')).toThrow(/\/ja\/founder\//)
+  })
+  it('pages of an open workspace need a build that opens it; the reverse is fine', () => {
+    all('on')
+    const open = Object.fromEntries(WORKSPACE_FLAGS.map((f) => [f, 'true']))
+    const withFlags = (flags: Record<string, string>) => () => requireSalePages({ VITE_BILLING_ENABLED: 'true', ...flags }, dir)
+    expect(withFlags(open)).not.toThrow()
+    writeFileSync(join(dir, SALE_PAGES[0], 'index.html'), '<meta name="x-billing" content="on" /><meta name="x-workspace" content="on" />')
+    expect(withFlags(open)).not.toThrow()
+    for (const f of WORKSPACE_FLAGS) expect(withFlags({ ...open, [f]: 'false' }), f).toThrow(/1 of the pricing[\s\S]*open workspace[\s\S]*npx tsx scripts\/seo\/sale-pages\.ts on\n/)
+    all('off')
+    expect(withFlags(open)).toThrow(/npx tsx scripts\/seo\/sale-pages\.ts on --workspace\n/)
   })
   it('the committed pages are the ones for billing off', () => {
     expect(() => requireSalePages({}, join(ROOT, 'public'))).not.toThrow()

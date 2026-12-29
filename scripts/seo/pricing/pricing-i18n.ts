@@ -9,6 +9,7 @@
 import type { PricingLang } from '../../../src/lib/pricing/pricing-paths'
 import { fillConversionDeep } from '../../../src/lib/plans/conversion-limits'
 import { BUY_ONLINE } from '../buy-online'
+import { whenReady } from '../workspace-ready'
 import type { GroupId, Plan, Role, RowId, TablePlan } from './pricing-data'
 
 export interface PricingCopy {
@@ -65,7 +66,7 @@ const en: PricingCopy = {
   "htmlLang": "en",
   "meta": {
     "title": "Pricing — IFC Viewer Online",
-    "description": "Free in your browser: IFC viewer, Health Score, IDS, BCF. One-off report and Pro on sale from January 2027; Project, Organization and API as guided pilots."
+    "description": 'Check an IFC for free, send a verifiable report or manage revisions and team submissions.'
   },
   "nav": {
     "validator": "Validator",
@@ -222,7 +223,7 @@ const en: PricingCopy = {
     "items": [
       {
         "q": "Which plan is right for me?",
-        "a": "If you open and check models, Free. If you need to prove one model to a client, a one-off report. If you send models to clients regularly, Pro. If you receive models from subcontractors, Project: one price for your company, with all its projects. For more than five people, Organization."
+        "a": 'Check a model for free. Choose a one-off report to document one delivery, Pro to track your own projects and revisions, or Project to assign work and approve deliveries as a team.'
       },
       {
         "q": "Will the free viewer stay free?",
@@ -284,7 +285,7 @@ const es: PricingCopy = {
   "htmlLang": "es",
   "meta": {
     "title": "Precios — IFC Viewer Online",
-    "description": "Gratis en tu navegador: visor IFC, Health Score, IDS y BCF. Informe y Pro desde enero de 2027; Proyecto, Organización y API como pilotos guiados."
+    "description": 'Revisa un IFC gratis, entrega un informe verificable o gestiona tus versiones y las entregas del equipo.'
   },
   "nav": {
     "validator": "Validador",
@@ -441,7 +442,7 @@ const es: PricingCopy = {
     "items": [
       {
         "q": "¿Qué plan me conviene?",
-        "a": "Si abres y revisas modelos, Gratis. Si necesitas demostrar un modelo a un cliente, un informe puntual. Si entregas modelos a clientes con frecuencia, Pro. Si recibes modelos de subcontratas, Proyecto: un precio para tu empresa, con todas sus obras. Si sois más de cinco personas, Organización."
+        "a": 'Revisa un modelo gratis. Elige el informe puntual para documentar una entrega, Pro para organizar tus proyectos y versiones o Proyecto para repartir tareas y aprobar entregas en equipo.'
       },
       {
         "q": "¿El visor gratuito seguirá siendo gratis?",
@@ -503,7 +504,7 @@ const de: PricingCopy = {
   "htmlLang": "de",
   "meta": {
     "title": "Preise — IFC Viewer Online",
-    "description": "Kostenlos im Browser: IFC-Viewer, Health Score, IDS, BCF. Einzelbericht und Pro ab Januar 2027; Projekt, Organisation und API als Pilotprojekt."
+    "description": 'IFC kostenlos prüfen, Berichte liefern oder Versionen und Abgaben im Team verwalten.'
   },
   "nav": {
     "validator": "Validator",
@@ -660,7 +661,7 @@ const de: PricingCopy = {
     "items": [
       {
         "q": "Welcher Plan passt zu mir?",
-        "a": "Wenn Sie Modelle öffnen und prüfen: Kostenlos. Wenn Sie einem Auftraggeber ein Modell belegen müssen: ein Einzelbericht. Wenn Sie regelmäßig Modelle liefern: Pro. Wenn Sie Modelle von Nachunternehmern erhalten: Projekt, ein Preis für Ihr Unternehmen mit allen Projekten. Bei mehr als fünf Personen: Organisation."
+        "a": 'Prüfen Sie kostenlos. Wählen Sie den Einzelbericht für eine Abgabe, Pro für Ihre Projekte und Versionen oder Project für Aufgaben und Freigaben im Team.'
       },
       {
         "q": "Bleibt der kostenlose Viewer kostenlos?",
@@ -722,7 +723,7 @@ const fr: PricingCopy = {
   "htmlLang": "fr",
   "meta": {
     "title": "Tarifs — IFC Viewer Online",
-    "description": "Gratuit dans votre navigateur : visionneuse IFC, Health Score, IDS, BCF. Rapport et Pro dès janvier 2027 ; Projet, Organisation et API en pilote."
+    "description": 'Vérifiez un IFC gratuitement, livrez un rapport vérifiable ou gérez les versions et les livraisons en équipe.'
   },
   "nav": {
     "validator": "Validateur",
@@ -879,7 +880,7 @@ const fr: PricingCopy = {
     "items": [
       {
         "q": "Quelle offre me convient ?",
-        "a": "Si vous ouvrez et vérifiez des modèles : Gratuit. Si vous devez prouver un modèle à un client : un rapport ponctuel. Si vous livrez régulièrement des modèles : Pro. Si vous recevez des modèles de sous-traitants : Projet, un prix pour votre entreprise avec tous ses projets. Au-delà de cinq personnes : Organisation."
+        "a": 'Vérifiez gratuitement. Choisissez un rapport ponctuel pour une livraison, Pro pour suivre vos versions ou Projet pour répartir les tâches et valider les livraisons en équipe.'
       },
       {
         "q": "La visionneuse gratuite restera-t-elle gratuite ?",
@@ -941,7 +942,7 @@ const pt: PricingCopy = {
   "htmlLang": "pt",
   "meta": {
     "title": "Preços — IFC Viewer Online",
-    "description": "Grátis no seu navegador: visualizador IFC, Health Score, IDS, BCF. Relatório e Pro a partir de janeiro de 2027; Projeto, Organização e API em piloto."
+    "description": 'Verifique um IFC grátis, entregue um relatório verificável ou faça a gestão de versões e entregas em equipa.'
   },
   "nav": {
     "validator": "Validador",
@@ -1098,7 +1099,7 @@ const pt: PricingCopy = {
     "items": [
       {
         "q": "Qual plano é o certo para mim?",
-        "a": "Se você abre e verifica modelos, Gratuito. Se precisa comprovar um modelo para um cliente, um relatório avulso. Se entrega modelos a clientes com frequência, Pro. Se recebe modelos de subempreiteiros, Projeto: um preço para a sua empresa, com todas as obras. Para mais de cinco pessoas, Organização."
+        "a": 'Verifique grátis. Escolha um relatório pontual para uma entrega, Pro para gerir as suas versões ou Projeto para distribuir tarefas e aprovar entregas em equipa.'
       },
       {
         "q": "O visualizador gratuito vai continuar gratuito?",
@@ -1160,7 +1161,7 @@ const it: PricingCopy = {
   "htmlLang": "it",
   "meta": {
     "title": "Prezzi — IFC Viewer Online",
-    "description": "Gratis nel browser: visualizzatore IFC, Health Score, IDS, BCF. Report e Pro da gennaio 2027; Progetto, Organizzazione e API come pilota guidato."
+    "description": 'Verifica un IFC gratis, invia un report verificabile o gestisci le versioni e le consegne del gruppo.'
   },
   "nav": {
     "validator": "Validatore",
@@ -1317,7 +1318,7 @@ const it: PricingCopy = {
     "items": [
       {
         "q": "Quale piano fa per me?",
-        "a": "Se apri e controlli modelli, Gratis. Se devi dimostrare un modello a un cliente, un report singolo. Se consegni modelli ai clienti con regolarità, Pro. Se ricevi modelli dai subappaltatori, Progetto: un prezzo per la tua azienda, con tutti i progetti. Oltre le cinque persone, Organizzazione."
+        "a": 'Verifica gratis. Scegli un report singolo per una consegna, Pro per organizzare le versioni o Progetto per assegnare attività e approvare le consegne in gruppo.'
       },
       {
         "q": "Il visualizzatore gratuito resterà gratuito?",
@@ -1379,7 +1380,7 @@ const ca: PricingCopy = {
   "htmlLang": "ca",
   "meta": {
     "title": "Preus — IFC Viewer Online",
-    "description": "Gratis al navegador: visor IFC, Health Score, IDS i BCF. Informe i Pro des del gener de 2027; Projecte, Organització i API com a pilots guiats."
+    "description": 'Revisa un IFC de franc, lliura un informe verificable o gestiona les versions i els lliuraments de l’equip.'
   },
   "nav": {
     "validator": "Validador",
@@ -1536,7 +1537,7 @@ const ca: PricingCopy = {
     "items": [
       {
         "q": "Quin pla em convé?",
-        "a": "Si obres i revises models, Gratuït. Si has de demostrar un model a un client, un informe puntual. Si lliures models a clients sovint, Pro. Si reps models de subcontractes, Projecte: un preu per a la teva empresa, amb totes les obres. Si sou més de cinc persones, Organització."
+        "a": 'Revisa el model de franc. Tria l’informe puntual per documentar un lliurament, Pro per organitzar les versions o Projecte per repartir tasques i aprovar lliuraments en equip.'
       },
       {
         "q": "El visor gratuït continuarà sent gratuït?",
@@ -1598,7 +1599,7 @@ const zh: PricingCopy = {
   "htmlLang": "zh",
   "meta": {
     "title": "价格 — IFC Viewer Online",
-    "description": "浏览器中的一切都免费：IFC 查看器、Health Score、IDS、BCF。单次报告和 Pro 于 2027 年 1 月开售；项目、组织和 API 以有人陪同的试点开始。"
+    "description": '免费检查 IFC，提交可验证的报告，管理模型版本与团队交付。'
   },
   "nav": {
     "validator": "验证器",
@@ -1755,7 +1756,7 @@ const zh: PricingCopy = {
     "items": [
       {
         "q": "哪个方案适合我？",
-        "a": "如果你打开并检查模型，选免费版。如果需要向业主证明一个模型，选单次报告。如果经常向业主交付模型，选 Pro。如果接收分包商的模型，选项目：一家公司一个价格，含所有项目。超过五人，选组织。"
+        "a": '免费检查模型。单次报告适合一次交付，Pro 适合个人管理项目和版本，Project 适合团队分配任务和审批交付。'
       },
       {
         "q": "免费查看器会一直免费吗？",
@@ -1817,7 +1818,7 @@ const ja: PricingCopy = {
   "htmlLang": "ja",
   "meta": {
     "title": "料金 — IFC Viewer Online",
-    "description": "ブラウザで動くものはすべて無料：IFC ビューア、Health Score、IDS、BCF。単発レポートと Pro は 2027 年 1 月に販売開始。プロジェクト、組織、API はガイド付きパイロットから始めます。"
+    "description": 'IFC の無料チェック、検証可能なレポートの提出、版の管理とチームの納品に対応します。'
   },
   "nav": {
     "validator": "バリデータ",
@@ -1974,7 +1975,7 @@ const ja: PricingCopy = {
     "items": [
       {
         "q": "どのプランが合っていますか？",
-        "a": "モデルを開いて確認するなら無料。発注者に 1 つのモデルを証明するなら単発レポート。定期的にモデルを納品するなら Pro。協力会社からモデルを受け取るならプロジェクト（1 社ひとつの料金で全プロジェクト込み）、5 人を超えるなら組織です。"
+        "a": 'モデルの確認は無料です。1 回の納品には単発レポート、個人の履歴管理には Pro、チームでの作業分担と承認には Project を選べます。'
       },
       {
         "q": "無料のビューアはずっと無料ですか？",
@@ -2036,7 +2037,7 @@ const th: PricingCopy = {
   "htmlLang": "th",
   "meta": {
     "title": "ราคา — IFC Viewer Online",
-    "description": "ใช้ฟรีในเบราว์เซอร์: โปรแกรมดู IFC, Health Score, IDS, BCF รายงานและ Pro เริ่มขายมกราคม 2027 ส่วนโครงการ องค์กร และ API เริ่มแบบนำร่อง"
+    "description": 'ตรวจ IFC ฟรี ส่งรายงานที่ตรวจสอบได้ หรือจัดการรุ่นและการส่งมอบของทีม'
   },
   "nav": {
     "validator": "ตัวตรวจสอบ",
@@ -2193,7 +2194,7 @@ const th: PricingCopy = {
     "items": [
       {
         "q": "แผนไหนเหมาะกับฉัน?",
-        "a": "ถ้าคุณเปิดและตรวจโมเดล ใช้แผนฟรี ถ้าต้องพิสูจน์โมเดลหนึ่งไฟล์ให้ลูกค้า ใช้รายงานครั้งเดียว ถ้าส่งมอบโมเดลให้ลูกค้าเป็นประจำ ใช้ Pro ถ้ารับโมเดลจากผู้รับเหมาช่วง ใช้แผนโครงการ: ราคาเดียวต่อบริษัท รวมทุกโครงการ หากมีมากกว่าห้าคน ใช้แผนองค์กร"
+        "a": 'ตรวจโมเดลได้ฟรี เลือกรายงานครั้งเดียวสำหรับส่งงานหนึ่งครั้ง ใช้ Pro เพื่อจัดการรุ่นของไฟล์ส่วนตัว หรือ Project เพื่อมอบหมายงานและอนุมัติร่วมกัน'
       },
       {
         "q": "โปรแกรมดูฟรีจะฟรีต่อไปไหม?",
@@ -2252,4 +2253,16 @@ const th: PricingCopy = {
 }
 
 // {convMax}, {convMonth} and {soon|…}: src/lib/plans/conversion-limits.ts.
-export const COPY: Record<PricingLang, PricingCopy> = fillConversionDeep({ en, es, de, fr, pt, it, ca, zh, ja, th }, BUY_ONLINE)
+export const COPY: Record<PricingLang, PricingCopy> = fillConversionDeep(whenReady({ en, es, de, fr, pt, it, ca, zh, ja, th }, 'pricing'), BUY_ONLINE)
+
+/** Last general question, in the languages that have it. */
+export const IDS_FAQ: Partial<Record<PricingLang, { q: string; a: string }>> = {
+  en: {
+    q: 'What can I check with an IDS file?',
+    a: 'An IDS file contains rules you can check automatically. A tender document or EIR may also include requirements that need evidence or manual review.',
+  },
+  es: {
+    q: '¿Qué puedo comprobar con un IDS?',
+    a: 'Un archivo IDS contiene reglas que puedes comprobar automáticamente. Si recibes un pliego o EIR, identifica también qué requisitos necesitan documentación o revisión manual.',
+  },
+}

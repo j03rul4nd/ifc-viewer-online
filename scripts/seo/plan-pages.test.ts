@@ -3,8 +3,10 @@ import { existsSync } from 'fs'
 import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import { PRICING_LANGS, pricingPath } from '../../src/lib/pricing/pricing-paths'
+import { JSDOM } from 'jsdom'
+import { PAGE_COPY } from './pricing/pricing-page-copy'
 import { DETAIL_COPY, DETAIL_EN, DETAIL_PLANS } from './pricing/plan-detail-copy'
-import { FEATURE_MEDIA, HERO, planMeta, planPath, planSitemapBlock, renderPlanPage, type Media } from './generate-plan-pages'
+import { FEATURE_MEDIA, HERO, PLAN_CLIPS, planMeta, planPath, planSitemapBlock, renderPlanPage, type Media } from './generate-plan-pages'
 import { renderPricingPage } from './generate-pricing-pages'
 
 // The founder offer is on these pages until its closing day: a fixed day before it.
@@ -54,6 +56,20 @@ describe('plan detail pages', () => {
       expect(html).toMatch(/<video[^>]*muted[^>]*loop[^>]*playsinline|<picture>/)
     })
   }
+
+  it.each(PRICING_LANGS)('%s: the example of the pricing page, and the work before the figures', (l) => {
+    const { example } = PAGE_COPY[l]
+    for (const p of DETAIL_PLANS) {
+      const doc = new JSDOM(renderPlanPage(l, p)).window.document
+      const box = doc.querySelector('.d-hero .d-example')!
+      expect(box.querySelector('strong')!.textContent, p).toBe(example.scenario)
+      expect(box.querySelector('p')!.textContent, p).toBe(example.steps[p])
+      expect(doc.querySelectorAll('.d-example, #clips'), p).toHaveLength(p === 'report' ? 1 : 2)
+      const order = [...doc.querySelectorAll('main > section')].map((s) => (s.id === 'clips' ? 'clips' : s.classList.contains('proof') ? 'proof' : '')).filter(Boolean)
+      expect(order, p).toEqual(p === 'report' ? ['proof'] : ['clips', 'proof'])
+      expect(doc.querySelector('#clips .lclip-grid')?.children.length ?? 0, p).toBe(PLAN_CLIPS[p].length)
+    }
+  })
 
   it('pricing cards link to each detail page', () => {
     for (const l of PRICING_LANGS) {

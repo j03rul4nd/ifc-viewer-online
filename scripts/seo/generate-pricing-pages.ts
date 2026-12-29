@@ -20,6 +20,7 @@
 
 import { trackerJs } from './static-analytics'
 import { BUY_ONLINE, SALE_STAMP, buyTerms, outDir, sharedCopy, withdrawalLink } from './buy-online'
+import { WORKSPACE_READY, WORKSPACE_STAMP, isComing } from './workspace-ready'
 import { JANUARY_FAQ, ON_SALE_COPY, PAY_TODAY_FAQ, before } from './pricing/on-sale-copy'
 import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { billingBuyUrl, parseBuyParams } from '../../src/lib/billing/buy'
@@ -32,8 +33,8 @@ import { PRICES } from './pricing/pricing-data'
 import { founderOfferOpen } from '../../src/lib/pricing/founder-offer'
 import { offerText, withFounderHide, withoutOffer } from './founder-offer'
 import { FOUNDER_BUY, FOUNDER_COPY, founderPath } from '../../src/lib/founder/founder-list'
-import { COPY } from './pricing/pricing-i18n'
-import { PAGE_COPY, type CardPlan } from './pricing/pricing-page-copy'
+import { COPY, IDS_FAQ } from './pricing/pricing-i18n'
+import { PAGE_COPY, SHORT_TITLE, type CardPlan } from './pricing/pricing-page-copy'
 import { DETAIL_COPY } from './pricing/plan-detail-copy'
 import { formatEur } from '../../src/lib/pricing/plans'
 import { RULE_COUNT } from '../../src/types'
@@ -114,6 +115,8 @@ export function inclusions(lang: PricingLang, plan: CardPlan): string[] {
   const withValue = (id: 'storage' | 'checks', v: 'pro' | 'project') => `${stripComing(r[id].label)}: ${r[id][v]}`
   if (plan === 'free') return p.freeInc
   if (plan === 'report') return p.reportInc.map((s) => fill(s, { n: PRICES.report.keptMonths }))
+  if (plan === 'pro' && p.proInc) return p.proInc
+  if (plan === 'project' && p.projectInc) return [...p.projectInc, fill(c.price.seats, { n: PRICES.project.seats })]
   if (plan === 'pro') return [p.proClash, r.link.pro!, withValue('storage', 'pro'), withValue('checks', 'pro')]
   return [p.projClash, r.link.project!, r.ids.label, fill(c.price.seats, { n: PRICES.project.seats }), withValue('storage', 'project')]
 }
@@ -172,6 +175,8 @@ function notifyLink(lang: PricingLang, plan: NotifyPlan, label: string, cls = 'b
 
 function card(lang: PricingLang, plan: CardPlan): string {
   const c = COPY[lang], p = PAGE_COPY[lang], img = inLang(CAPTURES[plan], lang), free = plan === 'free'
+  // Languages without their own line use the heading of the plan's page; the free card's button already says it.
+  const short = SHORT_TITLE[lang]?.[plan] ?? (free ? '' : DETAIL_COPY[lang].plans[plan].h1)
   const badge = free ? `<p class="badge now">${CHECK}${esc(p.now)}</p>` : BUY_ONLINE ? '' : `<p class="badge early">${CLOCK}${esc(c.price.soon)}</p>`
   const cta = free
     ? `<a class="btn btn-main" href="${lang === 'en' ? '/' : `/${lang}/`}" data-cta="card_free" hreflang="${lang}">${esc(c.cta.free)}</a>`
@@ -179,14 +184,38 @@ function card(lang: PricingLang, plan: CardPlan): string {
   return `
         <article class="card c-${plan}" id="plan-${plan}" aria-labelledby="n-${plan}">
           ${badge}
-          <h3 id="n-${plan}">${esc(c.names[plan])}</h3>
+          <h3 id="n-${plan}">${esc(c.names[plan])}</h3>${short ? `
+          <p class="purpose">${esc(short)}</p>` : ''}
           ${price(lang, plan)}
-          <p class="outcome">${esc(p.outcome[plan])}</p>
-          <ul class="inc${free ? '' : ' later'}">${inclusions(lang, plan).map((s) => `<li>${free ? CHECK : CLOCK}<span>${esc(s)}</span></li>`).join('')}</ul>
+          <p class="outcome">${esc(free ? p.freeOutcome : DETAIL_COPY[lang].plans[plan].lead)}</p>
+          <ul class="inc${free || BUY_ONLINE ? '' : ' later'}">${inclusions(lang, plan).map((s) => `<li>${free || (BUY_ONLINE && !isComing(lang, s)) ? CHECK : CLOCK}<span>${esc(s)}</span></li>`).join('')}</ul>
           ${cta}${plan === 'pro' || plan === 'report' ? buyTerms(lang, plan === 'report') : ''}
           ${free ? '' : `<a class="more-link" href="${pricingPath(lang)}${plan}/" hreflang="${lang}">${esc(DETAIL_COPY[lang].seeAll.replace('{name}', c.names[plan]))} →</a>`}
           <figure class="shot"><picture><source srcset="${img.src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${img.src}" width="${img.w}" height="${img.h}" alt="${esc(captureAlt(lang, plan))}" loading="lazy" decoding="async" /></picture><figcaption>${esc(captureAlt(lang, plan))}</figcaption></figure>
         </article>`
+}
+
+/** One case through the four plans, and Pro against Project. The same step opens each plan's page. */
+function planExample(lang: PricingLang): string {
+  const { example: { heading, scenario, steps }, comparison } = PAGE_COPY[lang]
+  const { names } = COPY[lang]
+  return `
+    <section class="sec wrap plan-example" id="example" aria-labelledby="example-h">
+      <h2 id="example-h">${esc(heading)}</h2>
+      <p class="sub">${esc(scenario)}</p>
+      <dl>${CARD_PLANS.map((plan) => `
+        <div><dt>${esc(names[plan])}</dt><dd>${esc(steps[plan])}</dd></div>`).join('')}
+      </dl>
+      <details class="fold plan-diff">
+        <summary><span class="fold-h">${esc(comparison.heading)}</span></summary>
+        <table role="table">
+          <thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">${esc(names.pro)}</th><th scope="col" role="columnheader">${esc(names.project)}</th></tr></thead>
+          <tbody role="rowgroup">${comparison.rows.map(([task, pro, project]) => `
+            <tr role="row"><th scope="row" role="rowheader">${esc(task)}</th><td role="cell"><b aria-hidden="true">${esc(names.pro)}</b>${esc(pro)}</td><td role="cell"><b aria-hidden="true">${esc(names.project)}</b>${esc(project)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </details>
+    </section>`
 }
 
 function plans(lang: PricingLang): string {
@@ -326,7 +355,7 @@ function hero(lang: PricingLang): string {
   return `
     <section class="hero wrap" id="story-hero" data-block="hero">
       <h1>${esc(s.h1)}</h1>
-      <p class="lead">${esc(fill(s.lead, storyVars(lang)))}</p>
+      <p class="lead">${esc(s.lead)}</p>
       <p class="hero-acts"><a class="btn btn-main" href="${home}" data-cta="hero_check" hreflang="${lang}">${esc(s.cta)}</a>
         <a class="btn btn-quiet" href="#plans" data-cta="hero_plans">${esc(s.toPlans)}</a></p>
     </section>${doorFigure(ROOT, lang)}`
@@ -364,7 +393,8 @@ function scenes(lang: PricingLang): string {
   }).join('')
   return `
     <section class="sec wrap" id="story" aria-labelledby="story-h">
-      <h2 id="story-h">${esc(s.scenesH2)}</h2>${storyClip(lang)}
+      <h2 id="story-h">${esc(s.scenesH2)}</h2>
+      <p class="sub validation-stat">${esc(fill(s.validationStat, storyVars(lang)))}</p>${storyClip(lang)}
       <ol class="scenes">${li}</ol>
     </section>`
 }
@@ -380,7 +410,7 @@ function workspace(lang: PricingLang): string {
   return `
     <section class="sec wrap" id="workspace" aria-labelledby="ws-h">
       <h2 id="ws-h">${esc(w.h2)}</h2>
-      <p class="sub">${esc(BUY_ONLINE ? ON_SALE_COPY[lang].workspaceSub : w.sub)}</p>
+      <p class="sub">${esc(BUY_ONLINE && !WORKSPACE_READY ? ON_SALE_COPY[lang].workspaceSub : w.sub)}</p>
       <figure class="shot clip">
         <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/${dir}/files.jpg" aria-label="${esc(w.clip)}">
           <source src="/media/launch/${dir}/files.mp4" type="video/mp4" />
@@ -415,8 +445,9 @@ interface FaqItem { q: string; a: string; founder?: boolean }
 export function faqItems(lang: PricingLang): FaqItem[] {
   const v = storyVars(lang)
   const story = STORY[lang].faq.map(({ q, a }, i): FaqItem => ({ q, a: fill(a, v), founder: i === FOUNDER_FAQ })), items: FaqItem[] = COPY[lang].faq.items
-  if (!BUY_ONLINE) return [...story, ...items]
-  return [...story.filter((_, i) => i !== JANUARY_FAQ), ...items.map((x, i) => (i === PAY_TODAY_FAQ ? { q: x.q, a: ON_SALE_COPY[lang].payToday } : x))]
+  const ids = IDS_FAQ[lang] ? [IDS_FAQ[lang]] : []
+  if (!BUY_ONLINE) return [...story, ...items, ...ids]
+  return [...story.filter((_, i) => i !== JANUARY_FAQ), ...items.map((x, i) => (i === PAY_TODAY_FAQ ? { q: x.q, a: ON_SALE_COPY[lang].payToday } : x)), ...ids]
 }
 
 function faq(lang: PricingLang): string {
@@ -487,6 +518,7 @@ export function renderPricingPage(lang: PricingLang): string {
   <meta name="description" content="${esc(description)}" />
   <meta name="robots" content="index, follow" />
   ${SALE_STAMP}
+  ${WORKSPACE_STAMP}
   <meta name="color-scheme" content="dark light" />
   <link rel="canonical" href="${url}" />
 ${alternates}
@@ -510,7 +542,9 @@ ${alternates}
   <main>
 ${hero(lang)}
 <div data-block="plans">
-${plans(lang)}${films(lang)}
+${plans(lang)}
+${planExample(lang)}
+${films(lang)}
 ${ladder(lang)}
 </div>
 <div data-block="scenes">
@@ -792,6 +826,25 @@ h3{font-size:var(--t-l)}
 .amt{display:block;font-size:44px;font-weight:650;letter-spacing:-.03em;line-height:1;color:var(--text);font-variant-numeric:tabular-nums}
 .unit,.bill-note{font-size:var(--t-s);color:var(--text-2)}
 .bill-note{margin-top:-6px}
+.plan-example dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px;margin-top:24px}
+.plan-example dl>div,.d-example{border-inline-start:3px solid var(--accent);padding-inline-start:16px}
+.plan-example dt,.d-example strong{color:var(--accent-text);font-weight:650}
+.plan-example dd,.d-example p{margin:6px 0 0;color:var(--text-2)}
+.d-example{margin:24px 0;max-width:68ch;text-align:start}
+.plan-diff table{width:100%;border-collapse:collapse;line-height:1.55;text-align:start}
+.plan-diff th,.plan-diff td{padding:14px 20px;vertical-align:top;text-align:start;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.plan-diff thead th{width:42%;color:var(--accent-text)}
+.plan-diff td{color:var(--text-2)}
+.plan-diff td b{display:none}
+@media (max-width:679px){
+  .plan-example dl{grid-template-columns:minmax(0,1fr)}
+  .plan-diff table,.plan-diff tbody,.plan-diff tr,.plan-diff tbody th,.plan-diff tbody td{display:block}
+  .plan-diff thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .plan-diff th,.plan-diff td{border:0;padding:6px 0}
+  .plan-diff tr{padding:12px 18px;border-top:1px solid var(--line)}
+  .plan-diff td b{display:block;color:var(--accent-text)}
+}
+.purpose{font-weight:600;color:var(--accent-text);text-wrap:balance}
 .outcome{font-weight:500;color:var(--text)}
 .inc{list-style:none;display:grid;align-content:start;gap:8px;font-size:14px;color:var(--text);flex:1}
 .inc li{display:grid;grid-template-columns:16px 1fr;gap:8px;align-items:start}
@@ -899,7 +952,7 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
 .card .btn{margin-top:4px}
 .card .shot{margin-top:auto}
 /* Four cards side by side share their rows: prices, buttons and pictures stand in line. */
-@media (min-width:1080px){.card{display:grid;grid-row:span 9;grid-template-rows:subgrid;row-gap:12px}.card>.btn{align-self:start}.card>.badge{grid-row:1}.card>h3{grid-row:2}.card>.price{grid-row:3}.card>.bill-note{grid-row:4}.card>.outcome{grid-row:5}.card>.inc{grid-row:6}.card>.btn{grid-row:7}.card>.more-link{grid-row:8}.card>.shot{grid-row:9;margin-top:0}}
+@media (min-width:1080px){.card{display:grid;grid-row:span 11;grid-template-rows:subgrid;row-gap:12px}.card>.btn{align-self:start}.card>.badge{grid-row:1}.card>h3{grid-row:2}.card>.purpose{grid-row:3}.card>.price{grid-row:4}.card>.bill-note{grid-row:5}.card>.outcome{grid-row:6}.card>.inc{grid-row:7}.card>.btn{grid-row:8}.card>.buy-terms{grid-row:9}.card>.more-link{grid-row:10}.card>.shot{grid-row:11;margin-top:0}}
 @media (max-width:679px){.card .shot{display:none}.card{gap:10px;padding:20px 18px}.amt{font-size:38px}}
 .vat-note,.soft-ask{margin-top:8px;font-size:var(--t-s);color:var(--text-3)}
 .fold{margin-top:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}

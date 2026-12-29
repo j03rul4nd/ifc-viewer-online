@@ -20,9 +20,11 @@ import { PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pric
 import { PRICES } from './pricing/pricing-data'
 import { COPY } from './pricing/pricing-i18n'
 import { isoCss, isoFigure, PLAN_EXPLAINERS } from './pricing/iso-explainers'
+import { PAGE_COPY } from './pricing/pricing-page-copy'
 import { DETAIL_COPY, DETAIL_PLANS, type DetailPlan } from './pricing/plan-detail-copy'
 import { BUY_COPY, PAGE_CSS, buyHref, callLink, esc, eur, CLOCK, LOGO, SUN, MOON } from './generate-pricing-pages'
 import { BUY_ONLINE, SALE_STAMP, conversionLimits, outDir, sharedCopy, buyTerms, withdrawalLink } from './buy-online'
+import { WORKSPACE_READY, WORKSPACE_STAMP } from './workspace-ready'
 import { trackerJs } from './static-analytics'
 import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { withSiteHeader } from './landing-chrome'
@@ -80,7 +82,7 @@ function launchClips(lang: PricingLang, plan: DetailPlan): string {
     const pick = (l: string) => LAUNCH.find((v) => v.id === id && v.lang === l && v.orientation === 'horizontal')
     const v = pick(lang) ?? pick('en')
     if (!v) return ''
-    return `<figure class="frame lclip"><video controls muted playsinline preload="none" width="1920" height="1080" poster="${v.poster}" aria-label="${esc(v.title)}"><source src="${v.src}" type="video/mp4" /></video><figcaption>${esc(v.title)}${isNewScreen(id) ? ` ${esc(SOON[lang])}` : ''}</figcaption></figure>`
+    return `<figure class="frame lclip"><video controls muted playsinline preload="none" width="1920" height="1080" poster="${v.poster}" aria-label="${esc(v.title)}"><source src="${v.src}" type="video/mp4" /></video><figcaption>${esc(v.title)}${isNewScreen(id) && !WORKSPACE_READY ? ` ${esc(SOON[lang])}` : ''}</figcaption></figure>`
   }).join('')
   if (!items) return ''
   return `
@@ -161,6 +163,7 @@ export const FOUNDER_FAQ = 3
 
 export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
   const c = COPY[lang], d = DETAIL_COPY[lang], t = d.plans[plan], v = vars(lang, plan), f = (s: string) => esc(fill(s, v))
+  const { scenario, steps } = PAGE_COPY[lang].example
   const url = SITE + planPath(lang, plan)
   const { title, description } = planMeta(lang, plan)
   const home = lang === 'en' ? '/' : `/${lang}/`
@@ -172,6 +175,8 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
     `  <link rel="alternate" hreflang="x-default" href="${SITE}${planPath('en', plan)}" />`].join('\n')
   const price = plan === 'report' ? PRICES.report.single : PRICES[plan].monthly
   const hero = HERO[plan]
+  // Project opens with the delivery table, not with the building.
+  const heroAlt = plan === 'project' ? t.features[0].alt : d.realCapture
   const image = `${SITE}${'still' in hero ? hero.still : `${hero.clip}-poster.jpg`}`
   const ld = {
     '@context': 'https://schema.org',
@@ -215,6 +220,7 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
   <meta name="description" content="${esc(description)}" />
   <meta name="robots" content="index, follow" />
   ${SALE_STAMP}
+  ${WORKSPACE_STAMP}
   <meta name="color-scheme" content="dark light" />
   <link rel="canonical" href="${url}" />
 ${alternates}
@@ -243,9 +249,11 @@ ${alternates}
       <p class="lead">${f(t.lead)}</p>
       <p class="d-price">${f(t.priceLine)}</p>
       <div class="d-ctas">${ctas}</div>${sell.onSale ? buyTerms(lang, plan === 'report') : ''}
-      <figure class="frame hero-frame">${media(hero, lang, d.realCapture, d.clipNote, true)}<figcaption>${esc(d.realCapture)}</figcaption></figure>
+      <aside class="d-example"><strong>${esc(scenario)}</strong><p>${esc(steps[plan])}</p></aside>
+      <figure class="frame hero-frame">${media(hero, lang, heroAlt, d.clipNote, true)}<figcaption>${esc(heroAlt)}</figcaption></figure>
     </section>
 
+${launchClips(lang, plan)}
     <section class="wrap proof" aria-labelledby="proof-h">
       <h2 id="proof-h">${esc(d.proofH)}</h2>
       <ul>${t.proof.map((p) => `<li><strong>${esc(p.n)}</strong><span>${esc(p.label)}</span></li>`).join('')}</ul>
@@ -256,7 +264,6 @@ ${filmFigure(ROOT, lang, plan) ? `
 ` : ''}
     <div class="wrap feats">${features}
     </div>
-${launchClips(lang, plan)}
     <section class="sec wrap" aria-labelledby="cmp-h">
       <h2 id="cmp-h">${esc(d.compareH)}</h2>
       <div class="tbl"><table class="d-cmp">

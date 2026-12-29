@@ -50,6 +50,9 @@ const said = (html: string) => html.replace(/<style[\s\S]*?<\/style>/g, '').repl
 /** "Book a call" is said with the same verb as reserving a plan in most languages. */
 const notYet = (lang: string, html: string) => { const text = said(html).split(sharedCopy(lang as (typeof PRICING_LANGS)[number]).talk).join(''); const m = NOT_YET[lang].exec(text); return m ? text.slice(Math.max(0, m.index - 60), m.index + 60) : null }
 
+/** Lets the pages parsed so far be freed: jsdom keeps them until the running job ends. */
+const breathe = () => new Promise<void>((r) => setImmediate(r))
+
 const files = PRICING_LANGS.flatMap((l) => [pricingPath(l), founderPath(l), ...DETAIL_PLANS.map((p) => `${pricingPath(l)}${p}/`)])
 
 describe('the switch', () => {
@@ -66,8 +69,9 @@ describe('the switch', () => {
 })
 
 describe('off: the committed pages', () => {
-  it('no page links to the buy page, and Project is a call', () => {
+  it('no page links to the buy page, and Project is a call', async () => {
     for (const f of files) {
+      await breathe()
       const html = readFileSync(join(ROOT, 'public', f, 'index.html'), 'utf8')
       expect(html, f).not.toContain('/billing/buy')
       expect(html, f).not.toContain(`href="${withdrawalPath(new JSDOM(html).window.document.documentElement.lang)}"`)
@@ -96,9 +100,10 @@ describe('on: written to a folder', () => {
   }, 120_000)
   afterAll(() => rmSync(dir, { recursive: true, force: true }))
 
-  it('Pro opens payment, Project is a call, every language', () => {
+  it('Pro opens payment, Project is a call, every language', async () => {
     for (const f of files) expect(existsSync(join(dir, f, 'index.html')), f).toBe(true)
     for (const l of PRICING_LANGS) {
+      await breathe()
       const page = read(pricingPath(l))
       expect(hrefs(page, '#plan-pro a.btn'), l).toEqual([MONTH(l)])
       expect(hrefs(page, '#plan-project a.btn'), l).toEqual(['/call'])
@@ -118,11 +123,12 @@ describe('on: written to a folder', () => {
 
   // Every buy link of every page: the order it opens is written in it whole (nothing left to
   // a default), and its price is the one read beside the button.
-  it('what each buy link opens is what is announced beside it', () => {
+  it('what each buy link opens is what is announced beside it', async () => {
     const digits = (s: string) => s.replace(/[^\d]/g, '')
     const euros = (s: string) => [...s.matchAll(/€\s?\d[\d.,\s]*|\d[\d.,\u00a0\u202f]*\s?€/g)].map((m) => digits(m[0]))
     let seen = 0
     for (const f of files) {
+      await breathe()
       const doc = new JSDOM(read(f)).window.document
       const lang = PRICING_LANGS.find((l) => l !== 'en' && f.startsWith(`/${l}/`)) ?? 'en'
       for (const a of doc.querySelectorAll<HTMLAnchorElement>('a[href^="/billing/buy"]')) {
@@ -144,8 +150,9 @@ describe('on: written to a folder', () => {
     expect(seen).toBeGreaterThan(PRICING_LANGS.length * 10)
   }, 90_000)
 
-  it('the conditions are beside the buttons that pay, and every footer has the way to withdraw', () => {
+  it('the conditions are beside the buttons that pay, and every footer has the way to withdraw', async () => {
     for (const l of PRICING_LANGS) {
+      await breathe()
       const c = sharedCopy(l), to = withdrawalPath(l)
       const terms = (f: string, sel: string) => new JSDOM(read(f)).window.document.querySelector(sel)?.textContent ?? ''
       for (const [f, sel] of [[pricingPath(l), '#plan-pro .buy-terms'], [`${pricingPath(l)}pro/`, '.d-hero .buy-terms'], [founderPath(l), '.hero .buy-terms']]) {
@@ -157,8 +164,9 @@ describe('on: written to a folder', () => {
     }
   }, 90_000)
 
-  it('the founder pages sell yearly and have no email form', () => {
+  it('the founder pages sell yearly and have no email form', async () => {
     for (const l of PRICING_LANGS) {
+      await breathe()
       const html = read(founderPath(l))
       const doc = new JSDOM(html).window.document
       expect(hrefs(html).filter((h) => h.startsWith('/billing/buy')), l).toEqual([YEAR(l), YEAR(l)])
@@ -169,22 +177,25 @@ describe('on: written to a folder', () => {
     }
   }, 60_000)
 
-  it('no page says that Pro is not on sale yet, in any language', () => {
+  it('no page says that Pro is not on sale yet, in any language', async () => {
     for (const l of PRICING_LANGS) for (const f of [pricingPath(l), founderPath(l), ...DETAIL_PLANS.map((p) => `${pricingPath(l)}${p}/`)]) {
+      await breathe()
       expect(notYet(l, read(f)), f).toBeNull()
     }
   }, 60_000)
 
-  it('and the search for those sentences finds them in the pages from before', () => {
+  it('and the search for those sentences finds them in the pages from before', async () => {
     for (const l of PRICING_LANGS) for (const f of [pricingPath(l), founderPath(l), `${pricingPath(l)}pro/`, `${pricingPath(l)}report/`]) {
       expect(notYet(l, readFileSync(join(ROOT, 'public', f, 'index.html'), 'utf8')), f).not.toBeNull()
     }
   }, 60_000)
 
-  it('each sentence the switch replaces is gone, whole', () => {
+  it('each sentence the switch replaces is gone, whole', async () => {
     for (const l of PRICING_LANGS) {
+      await breathe()
       const page = new JSDOM(read(pricingPath(l))).window.document.documentElement.outerHTML
-      const gone = [COPY[l].status, COPY[l].price.soon, COPY[l].meta.description, COPY[l].dialog.desc, PAGE_COPY[l].nextH, PAGE_COPY[l].notifyH2, PAGE_COPY[l].ladder.packBody,
+      // The description is the same before and after: it says nothing about when.
+      const gone = [COPY[l].status, COPY[l].price.soon, COPY[l].dialog.desc, PAGE_COPY[l].nextH, PAGE_COPY[l].notifyH2, PAGE_COPY[l].ladder.packBody,
         PAGE_COPY[l].ladder.reserved, FUNNEL_COPY[l].softAsk, FUNNEL_COPY[l].closeAsk, WORKSPACE_COPY[l].sub, STORY[l].faq[JANUARY_FAQ].q, COPY[l].faq.items[PAY_TODAY_FAQ].a]
       for (const g of gone) expect(page.includes(g), `${l}: ${g}`).toBe(false)
       expect(ON_SALE_COPY[l].description.length, l).toBeLessThanOrEqual(160)

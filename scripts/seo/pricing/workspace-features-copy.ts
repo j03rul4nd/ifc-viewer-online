@@ -4,10 +4,12 @@
 // sold as Project, see PUBLIC_PLAN_OF in src/lib/pricing/catalog.ts). The
 // workspace is a preview (App.tsx, isPricingPreview): it keeps everything in the
 // visitor's browser. What cannot be used even there carries the "coming" mark.
+// Once it is open for customers, workspace-ready-copy.ts changes those sentences.
 // `certs` is Project: the logo is free for everyone (lib/brand/brand-logo.ts),
 // the colours and the company name are W7, which Project opens.
 
 import type { PricingLang } from '../../../src/lib/pricing/pricing-paths'
+import { whenReady } from '../workspace-ready'
 
 export type FeatureId = 'files' | 'scenes' | 'workflows' | 'tender' | 'certs' | 'opencde' | 'search' | 'gate' | 'roles' | 'pages'
 export const FEATURE_PLAN: Record<FeatureId, 'pro' | 'project'> = {
@@ -23,7 +25,7 @@ export interface WorkspaceCopy {
   items: Record<FeatureId, [title: string, body: string]>
 }
 
-export const WORKSPACE_COPY: Record<PricingLang, WorkspaceCopy> = {
+export const WORKSPACE_COPY: Record<PricingLang, WorkspaceCopy> = whenReady({
   en: {
     h2: 'What we are building in the paid workspace',
     sub: 'Today it is a preview: what you do stays in your browser and is not shared with your team yet. Billing starts in January 2027, and we write to the waitlist then.',
@@ -194,4 +196,4 @@ export const WORKSPACE_COPY: Record<PricingLang, WorkspaceCopy> = {
       pages: ['หน้าลูกค้าที่มีแบรนด์ของคุณ', 'ออกแบบหน้าสำหรับลูกค้าแต่ละรายด้วยโลโก้และสีของคุณ การเผยแพร่ผ่านลิงก์ · เร็ว ๆ นี้'],
     },
   },
-}
+}, 'workspace')

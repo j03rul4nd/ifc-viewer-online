@@ -17,6 +17,8 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { applyChrome } from './landing-chrome'
 import { BUY_ONLINE, SALE_STAMP, buyTerms, outDir, withdrawalLink } from './buy-online'
+import { WORKSPACE_READY, WORKSPACE_STAMP } from './workspace-ready'
+import { COPY } from './pricing/pricing-i18n'
 import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { CSS as CORE_CSS } from './generate-core-landings'
 import { founderOfferOpen } from '../../src/lib/pricing/founder-offer'
@@ -147,6 +149,9 @@ export function renderRaw(l: FounderLang): string {
       ] },
     ],
   }
+  // Two lines of Project wait for the workspace: once it is open they read as on /pricing/.
+  const { link, ids } = COPY[l].rows
+  const project = WORKSPACE_READY ? { ...p.project, items: p.project.items.map((x, i) => (i === 0 ? link.project! : i === 2 ? ids.label : x)) } : p.project
   const plan = (x: { h: string; price: string; items: string[] }) => `          <div class="plan">
             <h3>${esc(x.h)}</h3>
             <p class="price">${f(x.price)}</p>
@@ -163,6 +168,7 @@ export function renderRaw(l: FounderLang): string {
   <meta name="description" content="${esc(desc)}" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   ${SALE_STAMP}
+  ${WORKSPACE_STAMP}
   <link rel="canonical" href="${canonical}" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="${canonical}" />
@@ -205,7 +211,7 @@ ${json(ld)}
         <h2>${esc(p.plansH)}</h2>
         <div class="plans">
 ${plan(p.pro)}
-${plan(p.project)}
+${plan(project)}
         </div>
         <p class="prose free">${esc(p.free)}</p>
       </div>
@@ -270,6 +276,7 @@ export function renderClosed(l: FounderLang): string {
   <title>${text} — IFC Viewer Online</title>
   <meta name="robots" content="noindex, follow" />
   ${SALE_STAMP}
+  ${WORKSPACE_STAMP}
   <link rel="canonical" href="${SITE}${to}" />
   <meta http-equiv="refresh" content="0; url=${to}" />
 </head>
