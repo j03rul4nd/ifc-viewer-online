@@ -17,9 +17,9 @@ export const PAGES = [
   { id: 'projects', icon: ProjectSign, said: 'Projects|Proyectos|Projectes|Projets|Projekte|Progetti|Projetos|プロジェクト|项目|โปรเจกต์' },
   { id: 'work', icon: ListChecks, said: 'Work|Trabajo|Feina|Travail|Arbeit|Lavoro|Trabalho|仕事|工作|งาน' },
   { id: 'rules', icon: RuleSign, said: 'Rules|Reglas|Regles|Règles|Regeln|Regole|Regras|ルール|规则|กฎ' },
-  { id: 'team', icon: Users, said: 'Team|Equipo|Equip|Équipe|Team|Team|Equipe|チーム|团队|ทีม' },
+  { id: 'team', icon: Users, said: 'Team|Equipo|Equip|Équipe|Team|Team|Equipa|チーム|团队|ทีม' },
   { id: 'tools', icon: Wrench, said: 'Tools|Herramientas|Eines|Outils|Werkzeuge|Strumenti|Ferramentas|ツール|工具|เครื่องมือ', low: true },
-  { id: 'settings', icon: Settings, said: 'Settings|Ajustes|Ajustos|Paramètres|Einstellungen|Impostazioni|Configurações|設定|设置|การตั้งค่า', low: true },
+  { id: 'settings', icon: Settings, said: 'Settings|Ajustes|Ajustos|Paramètres|Einstellungen|Impostazioni|Definições|設定|设置|การตั้งค่า', low: true },
 ] as const
 
 /** Which page of the menu an address is of, and nothing for the ones that are not of the menu (an invitation, a meeting). */
