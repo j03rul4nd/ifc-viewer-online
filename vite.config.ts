@@ -71,6 +71,7 @@ function announceViewerEngine(): import('vite').Plugin {
         const work = listOf(['/src/components/workspace/Door.tsx', '/src/components/workspace/WorkspacePreview.tsx'], 60_000)
         return html.replace('</head>', () => `${VIEWER_ENGINE_TAG}(function(){var work=(${opensWorkspace.toString()})(location),plain=work||(${opensWithoutViewer.toString()})(location),files=${list};
 function link(rel){files.forEach(function(f){var l=document.createElement('link');l.rel=rel;l.crossOrigin='';if(rel==='prefetch')l.as='script';l.href=f;document.head.appendChild(l)})}
+if(work||/[?&]together=/.test(location.search)){var hide=document.createElement('style');hide.textContent=${JSON.stringify(HIDE_HOME)};document.head.appendChild(hide)}
 if(work){var engine=files;files=${work};link('modulepreload');files=engine}
 if(!plain){link('modulepreload');return}
 var c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;
@@ -80,6 +81,10 @@ addEventListener('load',function(){setTimeout(function(){link(document.createEle
     },
   }
 }
+
+// The home is written in the page for who comes to it: who opens the workspace, or the
+// models of a project, would see it first, and in English. React draws neither of these.
+const HIDE_HOME = '#root>.static-home,#root>header[data-landing-chrome]{display:none}'
 
 // ── Static landing content injection ─────────────────────────────────────────
 // Reads src/locales/en/landing.json after the build and injects the FAQ and

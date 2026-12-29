@@ -60,6 +60,8 @@ import Amounts from './cost/Amounts'
 import { reviewFromPath } from './review/place'
 import SendBar, { isSendPath } from './send/SendBar'
 import { useS } from './send/strings'
+import { versionName } from '../../../../lib/workspace/round-send/name'
+import { trFor } from '../../../../lib/workspace/round-send/strings'
 import CopyLink from '../../links/CopyLink'
 import { NOT_WRITTEN } from '../../../../lib/workspace/round-send/rule-words'
 
@@ -70,6 +72,7 @@ const ReviewEntry = page(() => import('./review/Entry'))
 const ReviewPage = page(() => import('./review/ReviewPage'))
 const SendPage = page(() => import('./send/SendPage'))
 const OptionBar = page(() => import('./options/OptionBar'), true)
+const Attached = page(() => import('../../attach/Attached'))
 const HandoverLine = page(() => import('../all-work/Line')), DaysLine = page(() => import('../build/DaysLine'))
 
 type View = 'problems' | 'model' | 'amounts' | 'clashes' | 'affected'
@@ -385,6 +388,7 @@ function RoundOf({ project, deliveryId }: { project: Project | undefined; delive
   return (
     <Frame project={project} d={d} title={project.name} compared={!!round && (round === 'loading' || round.model.failure !== 'other-model')}>
       {newer}{round === 'loading' ? <Skeleton rows={4} /> : round ? <Ready key={`${project.id}|${round.fromId}`} round={round} project={project} d={d} /> : <Missing project={project} d={d} />}
+      {isSiteOn() && <div className="mt-8 max-w-[640px]"><Suspense fallback={null}><Attached projectId={project.id} level={2} quiet spot={{ to: 'version', id: d.id, name: versionName(trFor(wsLocale()), project, d) }} onAll={(path) => openWorkspace(path)} /></Suspense></div>}
     </Frame>
   )
 }
