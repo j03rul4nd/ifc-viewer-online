@@ -16,6 +16,8 @@ export interface Facts {
   open: number
   /** Serious, and its day has gone by. */
   seriousLate: number
+  /** Anything with its day gone by, serious or not. Absent: nobody counted, and "nothing is late" is not said. */
+  late?: number
   /** What is asked of the client, and is not answered. */
   asked: number
   /** Decisions of the last versions that nobody has taken. */
@@ -25,14 +27,14 @@ export interface Facts {
   /** No model ever came: a small job is followed by its work, and nobody has left anything without looking at it. `work`: there is some, open or finished. */
   bare?: { work: boolean }
 }
-export type Reason = { is: 'serious-late'; n: number } | { is: 'past-goal'; goal: string; open: number } | { is: 'asked'; n: number } | { is: 'undecided'; n: number } | { is: 'unread' } | { is: 'nothing-against' } | { is: 'only-work' } | { is: 'nothing-yet' }
+export type Reason = { is: 'serious-late'; n: number } | { is: 'past-goal'; goal: string; open: number } | { is: 'asked'; n: number } | { is: 'undecided'; n: number } | { is: 'unread' } | { is: 'nothing-against'; /** Nothing at all is late. */ clean?: true } | { is: 'only-work'; clean?: true } | { is: 'nothing-yet' }
 export interface HowItGoes { is: 'problem' | 'decide' | 'unknown' | 'well'; /** All the reasons there are, the ones of the sentence first. */ because: Reason[] }
 export function howItGoes(f: Facts): HowItGoes {
   const problem: Reason[] = [...(f.seriousLate ? [{ is: 'serious-late' as const, n: f.seriousLate }] : []), ...(f.goal && f.goal < f.today && f.open ? [{ is: 'past-goal' as const, goal: f.goal, open: f.open }] : [])]
   const decide: Reason[] = f.asked ? [{ is: 'asked', n: f.asked }] : [], unknown: Reason[] = [...(f.undecided ? [{ is: 'undecided' as const, n: f.undecided }] : []), ...(f.unread ? [{ is: 'unread' as const }] : []), ...(f.bare && !f.bare.work ? [{ is: 'nothing-yet' as const }] : [])]
   // A problem that is known is one whatever else is not.
   const is = problem.length ? 'problem' : decide.length ? 'decide' : unknown.length ? 'unknown' : 'well'
-  return { is, because: [...problem, ...decide, ...unknown, ...(is === 'well' ? [{ is: f.bare ? 'only-work' as const : 'nothing-against' as const }] : [])] }
+  return { is, because: [...problem, ...decide, ...unknown, ...(is === 'well' ? [{ is: f.bare ? 'only-work' as const : 'nothing-against' as const, ...(f.late === 0 ? { clean: true as const } : {}) }] : [])] }
 }
 
 // ── What she would notice ────────────────────────────────────────────────────

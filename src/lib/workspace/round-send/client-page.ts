@@ -40,8 +40,8 @@ export function seenTitle(x: Notice, tr: Tr, lang: string, word: Word): string {
 }
 export function seenText(x: Notice, tr: Tr, lang: string): string {
   const one = x.els.length === 1
-  if (x.what === 'added') return one ? tr('It was not there before.') : tr('They were not there before.')
-  if (x.what === 'removed') return one ? tr('It is not there any more.') : tr('They are not there any more.')
+  if (x.what === 'added') return one ? tr('It has been added to the plans.') : tr('They have been added to the plans.')
+  if (x.what === 'removed') return one ? tr('It has been taken out of the plans.') : tr('They have been taken out of the plans.')
   if (x.what === 'reshaped') return one ? tr('It has another shape or size.') : tr('They have another shape or size.')
   const far = x.far !== undefined && x.far >= NOTICED_M ? new Intl.NumberFormat(lang, { style: 'unit', unit: x.far < 1 ? 'centimeter' : 'meter', maximumFractionDigits: x.far < 1 ? 0 : 1 }).format(x.far < 1 ? x.far * 100 : x.far) : ''
   if (!far) return one ? tr('It is in another place.') : tr('They are in another place.')
@@ -57,9 +57,9 @@ export function reasonText(r: Reason, tr: Tr, lang: string): string {
     case 'asked': return many(tr, 'We need 1 answer from you.', 'We need {{n}} answers from you.', r.n, lang)
     case 'undecided': return many(tr, 'We are still looking at 1 thing of what came last.', 'We are still looking at {{n}} things of what came last.', r.n, lang)
     case 'unread': return tr('Part of what came last has not been looked at yet.')
-    case 'only-work': return tr('Nothing important is late.')
+    case 'only-work': return r.clean ? tr('Nothing is late.') : tr('Nothing important is late.')
     case 'nothing-yet': return tr('There is nothing written of this project yet.')
-    default: return tr('Nothing important is late, and the last plans are checked.')
+    default: return r.clean ? tr('Nothing is late, and the last plans are checked.') : tr('Nothing important is late, and the last plans are checked.')
   }
 }
 const OF: Record<HowItGoes['is'], ReadonlyArray<Reason['is']>> = { problem: ['serious-late', 'past-goal'], decide: ['asked'], unknown: ['undecided', 'unread', 'nothing-yet'], well: ['nothing-against', 'only-work'] }
@@ -80,6 +80,12 @@ export interface ClientPage {
   asks: readonly Ask[]
   /** Titles of what was closed and the person has ticked: a problem of the team never goes out by itself. */
   solved?: readonly string[]
+  /** Photos of the site that were ticked, covered and without what the camera wrote. `at`: on the clock of the camera. */
+  photos?: ReadonlyArray<{ src: string; at: string }>
+  /** Written by the person: what comes, with its day. */
+  next?: readonly Ask[]
+  /** The day the job ends, when they want it said. */
+  goal?: string
   /** Null: it is not in it. */
   cost: CostSaid | null
 }
@@ -95,6 +101,18 @@ export function solvedOf(issues: ReadonlyArray<Pick<Issue, 'guid' | 'title' | 's
   }).sort((a, b) => (a.at < b.at ? 1 : -1))
 }
 
+/** What the page does not say and the person who sends it has to know: how much more changed, what had nothing before, what could not be compared. */
+export function untold(p: Pick<ClientPage, 'parts' | 'seen' | 'chosen'>, tr: Tr, lang: string): string[] {
+  const many_ = (l: readonly Seen[]): number => l.reduce((k, x) => k + x.els.length, 0), rest = many_(p.seen) - many_(p.chosen), inside = p.parts.reduce((k, x) => k + (x.noticed ? x.noticed.inside + (x.noticed.unlisted ?? 0) : 0), 0)
+  const first = p.parts.filter((x) => !x.noticed && x.first), not = p.parts.filter((x) => !x.noticed && !x.first), names = (l: readonly PartChanges[]): string => and(l.map((x) => x.name).filter(Boolean), lang), out: string[] = []
+  // "More" is only said after some has been told.
+  if (rest > 0) out.push(p.chosen.length ? many(tr, 'There is 1 more change in sight.', 'There are {{n}} more changes in sight.', rest, lang) : many(tr, 'There is 1 change in sight.', 'There are {{n}} changes in sight.', rest, lang))
+  if (inside > 0) out.push(many(tr, 'There is 1 change that is not seen at a glance.', 'There are {{n}} changes that are not seen at a glance.', inside, lang))
+  if (first.length) out.push(names(first) ? tr('{{names}}: it is the first version, so there is nothing to compare it with.', { names: names(first) }) : tr('It is the first version, so there is nothing to compare it with.'))
+  if (not.length) out.push(names(not) ? tr('{{names}}: it could not be compared with the version before.', { names: names(not) }) : tr('It could not be compared with the version before.'))
+  return out
+}
+
 export function clientBlocks(p: ClientPage, tr: Tr, lang: string, word: Word): Block[] {
   const out: Block[] = [{ is: 'title', text: p.project, sub: [tr('How the project goes'), p.client, day(p.today, lang)].filter(Boolean).join(' · ') }]
   if (p.own.trim()) out.push({ is: 'strong', text: p.own.trim() })
@@ -102,25 +120,26 @@ export function clientBlocks(p: ClientPage, tr: Tr, lang: string, word: Word): B
 
   if (p.asks.length) out.push({ is: 'head', text: tr('What we need from you') }, { is: 'list', items: p.asks.map((a) => (a.due ? tr('{{what}} Before {{day}}.', { what: /[.!?。！？]$/.test(a.text.trim()) ? a.text.trim() : `${a.text.trim()}.`, day: day(a.due, lang) }) : a.text.trim())) })
 
-  const compared = p.parts.filter((x) => x.noticed), said = p.chosen.map((x) => ({ x, text: `${seenTitle(x, tr, lang, word)}. ${seenText(x, tr, lang)}`, src: p.pictures[x.key] }))
-  if (p.parts.length) out.push({ is: 'head', text: tr('What has changed') })
-  if (compared.length) {
-    const shown = said.filter((s) => s.src), bare = said.filter((s) => !s.src), rest = p.seen.reduce((k, x) => k + x.els.length, 0) - p.chosen.reduce((k, x) => k + x.els.length, 0), inside = compared.reduce((k, x) => k + x.noticed!.inside + (x.noticed!.unlisted ?? 0), 0)
-    if (shown.length) out.push({ is: 'photos', whole: true, items: shown.map((s) => ({ text: s.text, pictures: [{ src: s.src, under: s.x.els.length > 1 ? tr('One of them.') : '' }] })) })
-    if (bare.length) out.push({ is: 'list', items: bare.map((s) => s.text) })
-    if (!p.seen.length) out.push({ is: 'line', text: tr('Nothing that you would notice.') })
-    const more = [...(rest > 0 ? [many(tr, 'There is 1 more change in sight.', 'There are {{n}} more changes in sight.', rest, lang)] : []), ...(inside > 0 ? [many(tr, 'And 1 more that is not seen at a glance.', 'And {{n}} more that are not seen at a glance.', inside, lang)] : [])]
-    if (more.length) out.push({ is: 'line', text: more.join(' ') })
+  if (p.photos?.length) out.push({ is: 'head', text: tr('Photos of the site') }, { is: 'photos', items: p.photos.map((x) => ({ text: x.at ? day(x.at.slice(0, 10), lang) : '', pictures: [{ src: x.src, under: '' }] })) })
+
+  // Only what the person chose to show: how many more there are is told to them (`untold`), and the title does not say "all".
+  const said = p.chosen.map((x) => ({ x, text: `${seenTitle(x, tr, lang, word)}. ${seenText(x, tr, lang)}`, src: p.pictures[x.key] })), changes: Block[] = []
+  if (said.length) {
+    const shown = said.filter((s) => s.src), bare = said.filter((s) => !s.src), of = new Set(p.chosen.map((x) => x.part))
+    if (shown.length) changes.push({ is: 'photos', whole: true, items: shown.map((s) => ({ text: s.text, pictures: [{ src: s.src, under: s.x.els.length > 1 ? tr('One of them.') : '' }] })) })
+    if (bare.length) changes.push({ is: 'list', items: bare.map((s) => s.text) })
     // With what it is compared: one line for all, and none when it came today, for that says nothing to a client.
     const from = new Map<string, string[]>()
-    for (const x of compared) { const a = day(x.from, lang); if (a !== day(x.to, lang)) from.set(a, [...(from.get(a) ?? []), x.name]) }
-    if (from.size) out.push({ is: 'note', text: [...from].map(([d, l]) => { const who = and(l.filter(Boolean), lang); return from.size > 1 && who ? tr('{{names}}: compared with the plans of {{day}}.', { names: who, day: d }) : tr('Compared with the plans of {{day}}.', { day: d }) }).join(' ') })
-  }
-  const first = p.parts.filter((x) => !x.noticed && x.first), not = p.parts.filter((x) => !x.noticed && !x.first), names = (l: readonly PartChanges[]): string => and(l.map((x) => x.name).filter(Boolean), lang)
-  if (first.length) out.push({ is: 'note', text: names(first) ? tr('{{names}}: it is the first version, so there is nothing to compare it with.', { names: names(first) }) : tr('It is the first version, so there is nothing to compare it with.') })
-  if (not.length) out.push({ is: 'note', text: names(not) ? tr('{{names}}: it could not be compared with the version before.', { names: names(not) }) : tr('It could not be compared with the version before.') })
+    for (const x of p.parts) if (of.has(x.id)) { const a = day(x.from, lang); if (a !== day(x.to, lang)) from.set(a, [...(from.get(a) ?? []), x.name]) }
+    if (from.size) changes.push({ is: 'note', text: [...from].map(([d, l]) => { const who = and(l.filter(Boolean), lang); return from.size > 1 && who ? tr('{{names}}: compared with the plans of {{day}}.', { names: who, day: d }) : tr('Compared with the plans of {{day}}.', { day: d }) }).join(' ') })
+  } else if (p.parts.length && p.parts.every((x) => x.first && !x.noticed)) changes.push({ is: 'line', text: tr('These are the first plans, so nothing has changed yet.') })
+  // Of one that is new or could not be read, "nothing" would be false.
+  else if (!p.seen.length && p.parts.length && p.parts.every((x) => x.noticed)) changes.push({ is: 'line', text: tr('Nothing that you would notice.') })
+  if (changes.length) out.push({ is: 'head', text: tr('Changes in the plans') }, ...changes)
 
   if (p.solved?.length) out.push({ is: 'head', text: tr('Found and solved') }, { is: 'list', items: [...p.solved] })
+
+  if (p.next?.length || p.goal) out.push({ is: 'head', text: tr('What comes next') }, { is: 'list', items: [...(p.next ?? []).map((a) => (a.due ? `${day(a.due, lang)}: ${a.text.trim()}` : a.text.trim())), ...(p.goal ? [tr('We expect to finish on {{day}}.', { day: day(p.goal, lang) })] : [])] })
 
   if (p.cost) {
     out.push({ is: 'head', text: tr('What the change costs') })
