@@ -119,7 +119,6 @@ A beam {{x}} in front of a window {{y}}|Una viga {{x}} delante de una ventana {{
 A column {{x}} in front of a window {{y}}|Un pilar {{x}} delante de una ventana {{y}}|Un pilar {{x}} davant d’una finestra {{y}}|Un poteau {{x}} devant une fenêtre {{y}}|Eine Stütze {{x}} vor einem Fenster {{y}}|Un pilastro {{x}} davanti a una finestra {{y}}|Um pilar {{x}} em frente a uma janela {{y}}|柱 {{x}} が窓 {{y}} の前にあります|柱子 {{x}} 挡在窗 {{y}} 前|เสา {{x}} ขวางหน้าต่าง {{y}}
 A pipe {{x}} across a stair {{y}}|Una tubería {{x}} cruza una escalera {{y}}|Una canonada {{x}} travessa una escala {{y}}|Un tuyau {{x}} en travers d’un escalier {{y}}|Ein Rohr {{x}} quer durch eine Treppe {{y}}|Un tubo {{x}} attraversa una scala {{y}}|Um tubo {{x}} atravessa uma escada {{y}}|配管 {{x}} が階段 {{y}} を横切っています|管道 {{x}} 横穿楼梯 {{y}}|ท่อ {{x}} พาดผ่านบันได {{y}}
 A duct {{x}} across a stair {{y}}|Un conducto {{x}} cruza una escalera {{y}}|Un conducte {{x}} travessa una escala {{y}}|Une gaine {{x}} en travers d’un escalier {{y}}|Ein Lüftungskanal {{x}} quer durch eine Treppe {{y}}|Un canale {{x}} attraversa una scala {{y}}|Uma conduta {{x}} atravessa uma escada {{y}}|ダクト {{x}} が階段 {{y}} を横切っています|风管 {{x}} 横穿楼梯 {{y}}|ท่อลม {{x}} พาดผ่านบันได {{y}}
-No other clash is like this one.|Ningún otro choque se parece a este.|Cap altre xoc s’assembla a aquest.|Aucun autre conflit ne ressemble à celui-ci.|Keine andere Kollision ist wie diese.|Nessun’altra interferenza somiglia a questa.|Nenhum outro conflito se parece com este.|似た干渉はほかにありません。|没有其他碰撞与此类似。|ไม่มีการชนอื่นที่คล้ายกัน
 `
 export const CLASH_DICT: Record<string, string[]> = Object.fromEntries(SHEET.trim().split('\n').map((l) => { const [en, ...rest] = l.split('|'); return [en, rest] }))
 
@@ -166,13 +165,13 @@ export const tidy = (s: string): string => s.replace(/ {2,}/g, ' ').trim()
 const several = (c: string, tr: ClashT): string => classText(tr.lang, c, 2)
 const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 
-/** What the cause is, and why those crossings are together. */
+/** What the cause is, and why those crossings are together. A clash that is like no other has nothing to say there. */
 export function causeText(cause: ClashCause, run: ClashRun, tr: ClashT, at: readonly string[] = placesOf(cause, run)): { title: string; why: string } {
   const p = cause.params, side = (x: unknown): string => sideText(run, Number(x), tr), num = (x: unknown, digits = 0): string => Number(x).toLocaleString(tr.lang, { minimumFractionDigits: digits, maximumFractionDigits: digits })
   // "Columns and columns": then whose they are.
   const alike = several(cause.classes[0], tr) === several(cause.classes[1], tr), pair = { As: several(cause.classes[0], tr) + (alike ? ` (${side(p.sideA)})` : ''), bs: several(cause.classes[1], tr) + (alike ? ` (${side(p.sideB)})` : '') }
   const one = (c: string): string => classText(tr.lang, c, 1)
-  const say = (title: string, vars: Record<string, unknown>, why: string, more: Record<string, unknown> = {}): { title: string; why: string } => ({ title: capital(tidy(tr(title, vars))), why: tr(why, more) })
+  const say = (title: string, vars: Record<string, unknown>, why = '', more: Record<string, unknown> = {}): { title: string; why: string } => ({ title: capital(tidy(tr(title, vars))), why: why && tr(why, more) })
   switch (cause.kind) {
     case 'moved-model': return say('The {{b}} model is {{m}} m away from {{a}}', { a: side(p.sideA), b: side(p.sideB), m: num(p.by, 2) }, '{{twins}} elements that both models have are all apart by the same distance. Without it, these clashes disappear.', { twins: num(p.twins) })
     case 'duplicates': return say(Number(p.n) === 1 ? 'An element is drawn twice in {{a}}' : '{{n}} elements are drawn twice in {{a}}', { a: side(p.sideA), n: num(p.n) }, 'The same class and the same size in the same place: one is on top of the other.')
@@ -189,12 +188,12 @@ export function causeText(cause: ClashCause, run: ClashRun, tr: ClashT, at: read
       const c = run.clashes[cause.show], twins = one(c.a.c) === one(c.b.c) && c.a.d !== c.b.d, name = (e: ClashElement): string => `${elementText(e)}${twins ? ` (${side(e.d)})` : ''}`.trim()
       const plain = plainOf(c.a.c, c.b.c), is = (e: ClashElement): boolean => (plain === 'door' ? /^IFCDOOR/i : plain === 'stair' ? /^IFCSTAIR/i : /^IFCWINDOW/i).test(e.c), [x, y] = is(c.a) ? [c.b, c.a] : [c.a, c.b]
       if (plain && c.kind === 'hard') {
-        const vars = { x: name(x), y: name(y) }, no = 'No other clash is like this one.'
-        if (plain === 'door') return say('A column {{x}} in front of a door {{y}}', vars, no)
-        if (plain === 'stair') return say(/^IFCPIPE/i.test(x.c) ? 'A pipe {{x}} across a stair {{y}}' : 'A duct {{x}} across a stair {{y}}', vars, no)
-        return say(/^IFCBEAM/i.test(x.c) ? 'A beam {{x}} in front of a window {{y}}' : 'A column {{x}} in front of a window {{y}}', vars, no)
+        const vars = { x: name(x), y: name(y) }
+        if (plain === 'door') return say('A column {{x}} in front of a door {{y}}', vars)
+        if (plain === 'stair') return say(/^IFCPIPE/i.test(x.c) ? 'A pipe {{x}} across a stair {{y}}' : 'A duct {{x}} across a stair {{y}}', vars)
+        return say(/^IFCBEAM/i.test(x.c) ? 'A beam {{x}} in front of a window {{y}}' : 'A column {{x}} in front of a window {{y}}', vars)
       }
-      return say('{{one}} {{name}} crosses {{other}} {{second}}', { one: theOne(tr.lang, c.a.c, name(c.a)), name: name(c.a), other: theOne(tr.lang, c.b.c, name(c.b)), second: name(c.b) }, 'No other clash is like this one.')
+      return say('{{one}} {{name}} crosses {{other}} {{second}}', { one: theOne(tr.lang, c.a.c, name(c.a)), name: name(c.a), other: theOne(tr.lang, c.b.c, name(c.b)), second: name(c.b) })
     }
   }
 }

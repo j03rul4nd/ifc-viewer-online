@@ -46,6 +46,7 @@ export function StatePick({ e, all, onOpen, wide }: { e: Entry; all: All; onOpen
   const a = useA(), { change: may } = useMay(e.projectId), lanes = useLanes(e.projectId), at = laneOf(e, lanes), said = laneText(a, at), label = `${a('Status')}: ${said}`
   // Nobody finishes a note.
   if (e.as === 'note') return wide ? null : <button type="button" onClick={onOpen} aria-label={kindText(a, e.kind, e.as)} title={kindText(a, e.kind, e.as)} className={`${small} shrink-0`}><KindIcon kind={e.kind} as={e.as} /></button>
+  if (!may && !wide) return <span role="img" aria-label={label} title={said} data-only-seen className="min-w-[var(--tap,40px)] h-[var(--tap,40px)] sm:min-w-[34px] sm:h-[34px] shrink-0 inline-flex items-center justify-center opacity-60"><ColIcon col={e.col} /></span>
   if (!movable(e) || !may) return <button type="button" onClick={onOpen} aria-label={label} title={said} className={wide ? field : `${small} shrink-0`}><ColIcon col={e.col} />{wide && said}</button>
   return (
     <Pop label={a('Status')} width={200} button={({ toggle, ref, open }) => <button ref={ref} type="button" onClick={toggle} aria-expanded={open} aria-label={label} title={said} className={wide ? field : `${small} shrink-0`}><ColIcon col={e.col} />{wide && <span className="truncate">{said}</span>}</button>}>

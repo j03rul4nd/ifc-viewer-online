@@ -96,6 +96,7 @@ List|Lista|Llista|Liste|Liste|Elenco|Lista|リスト|列表|รายการ
 Board|Tablero|Tauler|Tableau|Tafel|Bacheca|Quadro|ボード|看板|บอร์ด
 Project|Proyecto|Projecte|Projet|Projekt|Progetto|Projeto|プロジェクト|项目|โครงการ
 No project|Sin proyecto|Sense projecte|Sans projet|Ohne Projekt|Senza progetto|Sem projeto|プロジェクトなし|无项目|ไม่มีโครงการ
+It stays with the model it came from.|Se queda con el modelo del que salió.|Es queda amb el model d’on va sortir.|Il reste avec la maquette d’où il vient.|Es bleibt bei dem Modell, aus dem es stammt.|Resta con il modello da cui proviene.|Fica com o modelo de onde saiu.|元のモデルと同じプロジェクトに残ります。|它随所属的模型保留在原项目中。|จะอยู่กับโมเดลที่เป็นต้นทาง
 Person|Persona|Persona|Personne|Person|Persona|Pessoa|担当者|人员|คน
 This week|Esta semana|Aquesta setmana|Cette semaine|Diese Woche|Questa settimana|Esta semana|今週|本周|สัปดาห์นี้
 See the open thing/See the {{n}} open things|Ver la que está abierta/Ver las {{n}} abiertas|Veure la que és oberta/Veure les {{n}} obertes|Voir la tâche ouverte/Voir les {{n}} ouvertes|Die offene ansehen/Die {{n}} offenen ansehen|Vedi quella aperta/Vedi le {{n}} aperte|Ver a que está aberta/Ver as {{n}} abertas|未完了の {{n}} 件を見る|查看未完成的 {{n}} 项|ดูงานที่ยังเปิดอยู่ {{n}} รายการ

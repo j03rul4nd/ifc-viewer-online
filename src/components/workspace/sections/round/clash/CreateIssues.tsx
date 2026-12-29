@@ -7,6 +7,7 @@ import type { ClashCause, ClashRun } from '../../../../../lib/workspace/round-cl
 import { AssigneeField, Lacks, PersonField, useLacks, usePerson } from '../../issues/shared'
 import { useJ } from '../../projects/strings'
 import { useTeamTx } from '../../team/i18n'
+import { useTogether } from '../../../../../lib/workspace/live/together'
 import { everybody } from '../../all-work/names'
 import { useR } from '../strings'
 import { addPicture, createClashIssues, type Created, type ToCreate } from './create'
@@ -26,7 +27,7 @@ export default function CreateIssues({ run, causes, texts, sides, issues, onScre
   const [title, setTitle] = useState(single ? texts.get(single.id)!.title : ''), [assignee, setAssignee] = useState('')
   const j = useJ(), [me, setMe] = usePerson(), [asked] = useState(!me), [busy, setBusy] = useState(''), [failed, setFailed] = useState(false)
   const [picture, setPicture] = useState<string | null | undefined>(undefined), live = useRef(true), saved = useRef<Created | null>(null)
-  const known = useMemo(() => everybody(issues, me), [issues, me])
+  const { people: company } = useTogether(), known = useMemo(() => everybody(issues, me), [issues, me, company])
   // Once they are saved, to close is not to cancel: only the pictures that are missing are left out.
   const close = (): void => { if (saved.current) onDone(saved.current); else onClose() }
   useEffect(() => { live.current = true; return () => { live.current = false } }, [])

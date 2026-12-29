@@ -14,6 +14,7 @@ import { atOnce } from '../../../../../lib/workspace/decide/review'
 import { PLACES, type Decision, type ReviewAction, type ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { useProjects } from '../../../../../lib/workspace/projects/store'
 import { people, type Issue } from '../../../../../lib/workspace/issues/model'
+import { useTogether } from '../../../../../lib/workspace/live/together'
 import { everybody } from '../../all-work/names'
 import { personKey } from '../../../../../lib/workspace/round-send/person'
 import { useIssues } from '../../../../../lib/workspace/issues/store'
@@ -269,7 +270,8 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   const said2 = has ? w.t('Right after, in another tab, it was given to {{who}}, and that is what counts.', { who: has.assignee }) : !twice.list.length ? '' : twice.later ? w.t('It was decided again right after, here or in another tab, and that one is the one that counts: {{list}}', { list: sayAll(twice.list) }) : w.t('It was decided twice at the same time, here or in another tab. This one, the last, is the one that counts. The other: {{list}}', { list: sayAll(twice.list) })
 
   // ── What is proposed ──────────────────────────────────────────────────────
-  const place = (stream: string): string => chainText(r, project, { stream }), names = useMemo(() => { const here = people(live.filter((x) => x.projectId === project.id && x.assignee), loadPerson()), has = new Set(here.map(personKey)); return [...here, ...everybody(live).filter((n) => !has.has(personKey(n)))] }, [live, project.id])
+  const { people: company } = useTogether()
+  const place = (stream: string): string => chainText(r, project, { stream }), names = useMemo(() => { const here = people(live.filter((x) => x.projectId === project.id && x.assignee), loadPerson()), has = new Set(here.map(personKey)); return [...here, ...everybody(live).filter((n) => !has.has(personKey(n)))] }, [live, project.id, company])
   const suggest = (i: ReviewItem): Asking['suggest'] => { const x = i.actions.includes('assign') ? act.suggestFor(i, input, live) : null; return x && { who: x.who, because: becauseText(x, w, place) } }
   const reasons = (l: readonly ReviewItem[]): string[] => [...new Set(l.flatMap((i) => act.reasonsOf(input.decisions, act.sameThing(i, input), i.was?.by.what === 'accept' ? i.was.by.why : i.about === 'built' ? onlyBefore(i, input) ? w.t('It has been taken down on the site too') : w.t('The model now says what was built') : undefined)))].slice(0, 3)
   const ask: Asking | null = item ? { slots: item.about === 'issue' ? PLACES.issue.filter((a) => item.actions.includes(a)) : PLACES.decide, can: item.actions, propose: item.propose ?? 'assign', suggest: suggest(item), names, reasons: reasons([item]) } : null

@@ -1,8 +1,9 @@
-// Everybody this browser knows of, by name: whoever has a problem or a task, or
-// was asked to look at something. A form that only knew the ones with a problem
+// Everybody this browser knows of, by name: whoever has a problem or a task, was
+// asked to look at something, or is in the company and has nothing yet. A form that only knew the ones with a problem
 // made people write a name that was already in the list next to it.
 
 import { isOpen, people, type Issue } from '../../../../lib/workspace/issues/model'
+import { togetherNow } from '../../../../lib/workspace/live/together'
 import { personKey } from '../../../../lib/workspace/round-send/person'
 import { loadWork } from '../../../../lib/workspace/work/store'
 import { ME } from '../../../../lib/workspace/work/work-all'
@@ -11,6 +12,8 @@ import { personOf } from '../../work/roster'
 export function everybody(issues: readonly Issue[], me = ''): string[] {
   const out = new Map(people(issues, me).map((n) => [personKey(n), n]))
   for (const i of loadWork() ?? []) for (const id of [...i.assignees, i.author, ...i.reviewers.map((v) => v.who)]) { const n = id === ME ? '' : personOf(id).name.trim(); if (n && !out.has(personKey(n))) out.set(personKey(n), n) }
+  const { on, people: company } = togetherNow()
+  if (on) for (const p of company) { const n = p.name?.trim(); if (n && !out.has(personKey(n))) out.set(personKey(n), n) }
   return [...out.values()].sort((a, b) => a.localeCompare(b))
 }
 /** The same people, each with how many things they have open. */

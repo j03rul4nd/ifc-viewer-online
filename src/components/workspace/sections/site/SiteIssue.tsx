@@ -10,6 +10,7 @@ import { useEvidence } from '../../../../lib/evidence/store'
 import { copyToGive, type Cover } from '../../../../lib/evidence/share'
 import type { Camera } from '../../../../lib/evidence/beside'
 import { downloadFile, prefersShareSheet, shareOrDownload } from '../../../../lib/share-file'
+import { useTogether } from '../../../../lib/workspace/live/together'
 import { everybody } from '../all-work/names'
 import { useA } from '../all-work/strings'
 import { putTold } from '../../../../lib/workspace/first-steps'
@@ -41,7 +42,7 @@ export const halfWritten = (projectId: string, proof: string): boolean => draft<
 export interface Seen { /** The photo as it is seen now. */ picture: () => Promise<Blob | null>; /** It is the photo itself, and not a look of a panorama: what is covered in it is in its place here too. */ flat?: boolean; spot: SiteSpot; /** "Vestíbulo · Vestíbulo de pago · 12 nov, 00:26". */ where: string; /** What was already written of it: nobody writes it twice. */ title?: string; /** The piece it shows. */ element?: { g: string; n?: string }; /** Where it was taken from, when the model is where the photo thinks. */ camera: Camera | null }
 
 export default function SiteIssue({ project, seen, onClose }: { project: Project; seen: Seen; onClose: () => void }) {
-  const { t } = useS(), a = useA(), tt = useTeamTx(), j = useJ(), all = useIssues() ?? [], [me, setMe] = usePerson(), [asked] = useState(!me), known = useMemo(() => everybody(all, me), [all, me])
+  const { t } = useS(), a = useA(), tt = useTeamTx(), j = useJ(), all = useIssues() ?? [], [me, setMe] = usePerson(), [asked] = useState(!me), { people: company } = useTogether(), known = useMemo(() => everybody(all, me), [all, me, company])
   // What is half written is there after a reload, or after looking at another photo.
   const at = draftOf(project.id, seen.spot.proof), [left] = useState(() => draft<Left>(at))
   const [got] = useState(seen), [raw, setRaw] = useState<{ blob: Blob; url: string; shape: number } | null | 'none'>(null), [boxes, setBoxes] = useState<Box[]>(left?.boxes ?? []), [pointing, setPointing] = useState(true)
@@ -94,7 +95,7 @@ export default function SiteIssue({ project, seen, onClose }: { project: Project
     return (
       <div data-testid="site-issue-made" className="mb-5 max-w-[720px]">
         <p role="status" className="text-[17px] font-medium">{i.assignee ? bare(t('Issue #{{n}} is for {{who}}', { n: numOf(i), who: i.assignee })) : bare(t('Issue #{{n}} is created', { n: numOf(i) }))}</p>
-        <p className="mt-1 text-[14px] leading-relaxed text-[var(--text-dim)]">{path && blob ? t('The message for {{who}} takes the words and not the photo: send them the photo as well.', { who: i.assignee }) : blob && i.description ? t('It keeps the photo, and says: {{where}}.', { where: i.description }) : blob ? t('It keeps the photo.') : i.description ? t('It says: {{where}}.', { where: i.description }) : ''}</p>
+        <p className="mt-1 text-[14px] leading-relaxed text-[var(--text-dim)]">{path && blob && !prefersShareSheet() ? t('The message for {{who}} takes the words and not the photo: send them the photo as well.', { who: i.assignee }) : blob && i.description ? t('It keeps the photo, and says: {{where}}.', { where: i.description }) : blob ? t('It keeps the photo.') : i.description ? t('It says: {{where}}.', { where: i.description }) : ''}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {blob && prefersShareSheet() ? <Primary className={tap} onClick={() => void send(blob, name, i.title, words)}>{t('Send the photo and the words')}</Primary> : path && <Primary className={tap} onClick={() => openWorkspace(path)}>{t('Open the message for {{who}}', { who: i.assignee })}</Primary>}
           {blob && !prefersShareSheet() && <Quiet className={tap} onClick={() => downloadFile(blob, name)}>{t('Save the photo')}</Quiet>}

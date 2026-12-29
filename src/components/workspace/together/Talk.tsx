@@ -9,6 +9,7 @@ import { markDone, nameOf, togetherNow, useTogether } from '../../../lib/workspa
 import { showable } from '../../../lib/workspace/pass/arrive'
 import { leaveIt, pass, takeBackSoon, useOutbox } from '../../../lib/workspace/pass/outbox'
 import { hourOf, shortDay } from '../dates'
+import { Linked } from './Linked'
 import { wsLocale } from '../i18n'
 import { ago } from '../sections/company/ago'
 import PassedFiles from './PassedFiles'
@@ -65,7 +66,7 @@ function Item({ p, other, onChange, onClose }: { p: ApiPassed; other: string; on
       <p className="text-[12px] text-[var(--text-dim)]"><span className="font-medium text-[var(--text)]">{mine ? g('You') : firstName(nameOf(p.from, people))}</span> · {ago(p.at, lang)} · {hourOf(p.at)}{p.edited && !p.taken_back ? ` · ${g('edited')}` : ''}{at && place(at) ? ` · ${place(at)}` : ''}</p>
       {p.taken_back ? <p className="mt-0.5 text-[13px] text-[var(--text-dim)]">{g('Taken back')}{mine && kept ? ` · ${g('{{who}} kept a copy, and it stays', { who: firstName(nameOf(other, people)) || g('Somebody') })}` : mine && opened ? ` · ${g('it had been opened')}` : ''}</p> : <>
         {edit !== null ? <div className="mt-1 space-y-1.5"><textarea data-autofocus autoFocus aria-label={g('Edit')} value={edit} maxLength={2000} onChange={(e) => setEdit(e.target.value)} className={`${inputClass} [field-sizing:content] py-2`} /><div className="flex gap-2"><Primary disabled={!edit.trim()} onClick={() => void save()}>{g('Save')}</Primary><Quiet onClick={() => setEdit(null)}>{g('Cancel')}</Quiet></div></div>
-          : p.note && <p className="mt-0.5 whitespace-pre-wrap text-[15px] [overflow-wrap:anywhere]">{p.note}</p>}
+          : p.note && <p className="mt-0.5 whitespace-pre-wrap text-[15px] [overflow-wrap:anywhere]"><Linked text={p.note} /></p>}
         {things.map((t, k) => <button key={k} type="button" onClick={() => void openPassed(p, t.thing).then((ok) => { if (ok) onClose() })} className={`mt-0.5 block max-w-full truncate min-h-[44px] sm:min-h-[28px] text-left text-[13px] text-[var(--accent-text)] hover:underline underline-offset-2 rounded-[6px] ${ring}`}>{t.title}</button>)}
         {things.map((t, k) => <NewerOne key={k} thing={t.thing} onGo={onClose} />)}
         {p.files.length > 0 && <PassedFiles p={p} onSee={(h) => void x.open?.(h)} onSeen={x.seen} />}

@@ -17,7 +17,7 @@ const two = (n: number): string => String(n).padStart(2, '0')
 /** Only where there is a camera to carry around. */
 export const hasCamera = (): boolean => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && matchMedia('(pointer: coarse)').matches
 
-export default function Camera({ ghost, onShot, onClose }: { ghost: string | null; onShot: (f: File) => void; onClose: () => void }) {
+export default function Camera({ ghost, onShot, onWrong, onClose }: { ghost: string | null; onShot: (f: File) => void; /** What is wrong in the photo just taken is said without looking for it. */ onWrong?: () => void; onClose: () => void }) {
   const { t, many } = useS(), lang = wsLocale(), video = useRef<HTMLVideoElement>(null), box = useRef<HTMLDivElement>(null), [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [through, setThrough] = useState(45), [taken, setTaken] = useState(0), [busy, setBusy] = useState(false)
   const [place, setPlace] = useState<Shot['place']>(null), seen = useRef(0), look = useRef<number | null>(null), close = useRef(onClose); close.current = onClose
 
@@ -73,6 +73,8 @@ export default function Camera({ ghost, onShot, onClose }: { ghost: string | nul
       {!failed && <div className="px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-3">
         {/* theme-allow-color: the camera is a black screen */}
         {ghost && <label className="w-full max-w-[320px] flex items-center gap-3 text-[14px]"><span className="shrink-0">{t('The one of before')}</span><input type="range" min={0} max={100} value={through} onChange={(e) => setThrough(Number(e.target.value))} className="flex-1 h-11 accent-white" /></label>}
+        {/* theme-allow-color: the camera is a black screen */}
+        {taken > 0 && !ghost && onWrong && <button type="button" data-testid="camera-wrong" onClick={onWrong} className={`min-h-[44px] px-5 rounded-full bg-white text-black text-[15px] font-medium ${ring}`}>{t('What is wrong here?')}</button>}
         {/* theme-allow-color: the camera is a black screen */}
         <button type="button" disabled={!ready || busy} onClick={() => void shoot()} aria-label={t('Take a photo')} className={`w-[72px] h-[72px] rounded-full border-4 border-white p-1 disabled:opacity-40 ${ring}`}><span className="block w-full h-full rounded-full bg-white" /></button>
         {/* theme-allow-color: the camera is a black screen */}

@@ -246,8 +246,8 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
                 <div className="flex-1 min-w-0">
                   <button type="button" data-do="cause" data-cause={x.id} aria-pressed={sel} onClick={() => choose(x.id)} className={`block w-full min-h-[44px] py-2.5 pr-2 text-left rounded-[6px] ${ring} focus-visible:-outline-offset-2`}>
                     <span className="block text-[15px] font-medium [overflow-wrap:anywhere]">{t.title}</span>
-                    {sel && <span className="block mt-0.5 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{t.why}</span>}
-                    <span className="block mt-0.5 text-[13px] tabular-nums text-[var(--text-dim)] [overflow-wrap:anywhere]">{[form(c('{{n}} crossing/{{n}} crossings', { n: fmtInt(x.clashes.length) }), x.clashes.length, tr.lang), storeys(x)].filter(Boolean).join(' · ')}</span>
+                    {sel && t.why && <span className="block mt-0.5 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{t.why}</span>}
+                    <span className="block mt-0.5 text-[13px] tabular-nums text-[var(--text-dim)] [overflow-wrap:anywhere] empty:hidden">{[x.clashes.length > 1 && form(c('{{n}} crossing/{{n}} crossings', { n: fmtInt(x.clashes.length) }), x.clashes.length, tr.lang), storeys(x)].filter(Boolean).join(' · ')}</span>
                   </button>
                   {h.by.length > 0 && <div className="-mt-1.5 pb-1 flex flex-wrap gap-x-4">{h.by.map((y) => link(y.issue, y.n, h.of))}</div>}
                 </div>

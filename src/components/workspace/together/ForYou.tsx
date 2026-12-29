@@ -33,7 +33,7 @@ import Hear from './Hear'
 import PassedFiles from './PassedFiles'
 import { NewerOne, useVersionName } from './Newer'
 import { said } from './NotHere'
-import { MovedRows, useMovedMine } from './Moved'
+import { movedGroups, MovedRows, useMovedMine } from './Moved'
 import { BackRows, useBackLines } from './TookBack'
 import Measured from './Measured'
 import { useProjects } from '../../../lib/workspace/projects/store'
@@ -62,7 +62,7 @@ function useRings(waits: readonly ApiNotice[] | null, press: MutableRefObject<HT
   }, [waits, press])
 }
 export default function ForYou() {
-  const g = useG(), { on, waits, how, people } = useTogether(), quiet = isQuiet(how), both = useBoth(), moved = useMovedMine(), backs = useBackLines(), n = quiet ? 0 : groupsOf(waits).length + both.length + moved.length + backs.length, press = useRef<HTMLButtonElement | null>(null)
+  const g = useG(), { on, waits, how, people } = useTogether(), quiet = isQuiet(how), both = useBoth(), moved = useMovedMine(), backs = useBackLines(), n = quiet ? 0 : groupsOf(waits).length + both.length + movedGroups(moved).length + backs.length, press = useRef<HTMLButtonElement | null>(null)
   useRings(on && !quiet ? waits : null, press)
   useEffect(() => startNotifying((x) => ({ title: sayOf(g, x, firstName(nameOf(x.from, people)) || g('Somebody')), body: bodyOf(g, x, shortDay, num) }), () => { if (press.current?.getAttribute('aria-expanded') !== 'true') press.current?.click() }), [g, people])
   if (!on) return null

@@ -15,7 +15,7 @@ const says = (o: Partial<ClientPage> = {}, parts: PartChanges[] = [], lang = 'en
 
 describe('the page for the client', () => {
   it('says how it goes and why, and never "well" when something was not read', () => {
-    expect(says()).toContain('It goes well.\nNothing important is late, and what came last has been looked at.')
+    expect(says()).toContain('It goes well.\nNothing important is late, and the last plans are checked.')
     const t = says({ how: howItGoes({ ...FACTS, unread: true, undecided: 2 }) }); expect(t).toContain('It is not known yet how it goes.'); expect(t).toContain('We are still looking at 2 things'); expect(t).not.toContain('goes well')
     expect(says({ how: howItGoes({ ...FACTS, seriousLate: 1, undecided: 4 }) })).toMatch(/There is a problem\.\n1 important thing is late\.\n/)
   })
@@ -23,16 +23,18 @@ describe('the page for the client', () => {
   it('three changes at the most, by what is noticed, and the rest is counted and not hidden', () => {
     const parts = [part('a', 'Architecture', change('added', el('d1', 'IfcDoor')), change('added', el('d2', 'IfcDoor')), change('removed', el('w', 'IfcWallStandardCase', 'Ground floor')), change('moved', el('s', 'IfcStair', ''), 1.24)), part('m', 'Services', change('added', el('r', 'IfcSpace', 'First floor', 'Bathroom')), change('added', el('p', 'IfcPipeSegment')))]
     const t = says({}, parts); expect(t).toContain('- Bathroom · First floor. It was not there before.'); expect(t).toContain('- 2 doors · First floor. They were not there before.'); expect(t).toMatch(/It has moved 1\.2 m\./); expect(t).not.toContain('Wall')
-    expect(t).toContain('There is 1 more change that you would notice. And 1 more inside the models'); expect(t).toContain('Architecture: From the model of December 1, 2026 to the one of December 20, 2026. Services:')
+    expect(t).toContain('There is 1 more change in sight. And 1 more that is not seen at a glance.'); expect(t.match(/Compared with the plans of December 1, 2026\./g)).toHaveLength(1)
   })
   it('what was chosen before is of its versions: with others it starts again, and nothing chosen is nothing', () => {
     const seen = seenOf([part('a', '', change('added', el('d', 'IfcDoor')), change('added', el('w', 'IfcWall')))]); expect(chosenOf(seen, [seen[1].key]).map((x) => x.cls)).toEqual(['IFCWALL']); expect(chosenOf(seen, ['old|key'])).toHaveLength(2); expect(chosenOf(seen, [])).toEqual([])
-    expect(says({ chosen: [] }, [part('a', '', change('added', el('d', 'IfcDoor')))])).toContain('There is 1 more change that you would notice.')
+    expect(says({ chosen: [] }, [part('a', '', change('added', el('d', 'IfcDoor')))])).toContain('There is 1 more change in sight.')
   })
   it('a first version, one that could not be compared and one that is the same are three different things', () => {
     const none = (o: Partial<PartChanges>): PartChanges => ({ id: 'x', name: '', from: '', to: '2026-12-20', noticed: null, ...o })
     expect(says({}, [none({ first: true })])).toContain('It is the first version'); expect(says({}, [none({ name: 'Structure' })])).toContain('Structure: it could not be compared'); expect(says({}, [part('a', '')])).toContain('Nothing that you would notice.')
-    expect(says({}, [{ ...part('a', ''), from: '2026-12-20T08:00:00Z' }])).toContain('Between two models of December 20, 2026.')
+    expect(says({}, [{ ...part('a', ''), from: '2026-12-20T08:00:00Z' }])).not.toMatch(/ompared with the plans/)
+    // Each with its own day, when they are not of the same one.
+    expect(says({}, [part('a', 'Architecture'), { ...part('b', 'Structure'), from: '2026-11-10T08:00:00Z' }])).toContain('Architecture: compared with the plans of December 1, 2026. Structure: compared with the plans of November 10, 2026.')
     expect(says({}, [none({})])).not.toContain('Nothing that you would notice')
   })
   it('what is needed goes with its day, and the cost only when it was asked for, as an estimate', () => {

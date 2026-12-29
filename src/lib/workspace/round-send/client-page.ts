@@ -58,7 +58,7 @@ export function reasonText(r: Reason, tr: Tr, lang: string): string {
     case 'unread': return tr('Part of what came last has not been looked at yet.')
     case 'only-work': return tr('Nothing important is late.')
     case 'nothing-yet': return tr('There is nothing written of this project yet.')
-    default: return tr('Nothing important is late, and what came last has been looked at.')
+    default: return tr('Nothing important is late, and the last plans are checked.')
   }
 }
 const OF: Record<HowItGoes['is'], ReadonlyArray<Reason['is']>> = { problem: ['serious-late', 'past-goal'], decide: ['asked'], unknown: ['undecided', 'unread', 'nothing-yet'], well: ['nothing-against', 'only-work'] }
@@ -97,9 +97,12 @@ export function clientBlocks(p: ClientPage, tr: Tr, lang: string, word: Word): B
     if (shown.length) out.push({ is: 'photos', whole: true, items: shown.map((s) => ({ text: s.text, pictures: [{ src: s.src, under: s.x.els.length > 1 ? tr('One of them.') : '' }] })) })
     if (bare.length) out.push({ is: 'list', items: bare.map((s) => s.text) })
     if (!p.seen.length) out.push({ is: 'line', text: tr('Nothing that you would notice.') })
-    const more = [...(rest > 0 ? [many(tr, 'There is 1 more change that you would notice.', 'There are {{n}} more changes that you would notice.', rest, lang)] : []), ...(inside > 0 ? [many(tr, 'And 1 more inside the models, that is not seen walking through it.', 'And {{n}} more inside the models, that are not seen walking through it.', inside, lang)] : [])]
+    const more = [...(rest > 0 ? [many(tr, 'There is 1 more change in sight.', 'There are {{n}} more changes in sight.', rest, lang)] : []), ...(inside > 0 ? [many(tr, 'And 1 more that is not seen at a glance.', 'And {{n}} more that are not seen at a glance.', inside, lang)] : [])]
     if (more.length) out.push({ is: 'line', text: more.join(' ') })
-    out.push({ is: 'note', text: compared.map((x) => { const a = day(x.from, lang), b = day(x.to, lang), t = a === b ? tr('Between two models of {{day}}.', { day: a }) : tr('From the model of {{from}} to the one of {{to}}.', { from: a, to: b }); return x.name ? `${x.name}: ${t}` : t }).join(' ') })
+    // With what it is compared: one line for all, and none when it came today, for that says nothing to a client.
+    const from = new Map<string, string[]>()
+    for (const x of compared) { const a = day(x.from, lang); if (a !== day(x.to, lang)) from.set(a, [...(from.get(a) ?? []), x.name]) }
+    if (from.size) out.push({ is: 'note', text: [...from].map(([d, l]) => { const who = and(l.filter(Boolean), lang); return from.size > 1 && who ? tr('{{names}}: compared with the plans of {{day}}.', { names: who, day: d }) : tr('Compared with the plans of {{day}}.', { day: d }) }).join(' ') })
   }
   const first = p.parts.filter((x) => !x.noticed && x.first), not = p.parts.filter((x) => !x.noticed && !x.first), names = (l: readonly PartChanges[]): string => and(l.map((x) => x.name).filter(Boolean), lang)
   if (first.length) out.push({ is: 'note', text: names(first) ? tr('{{names}}: it is the first version, so there is nothing to compare it with.', { names: names(first) }) : tr('It is the first version, so there is nothing to compare it with.') })
