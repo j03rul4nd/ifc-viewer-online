@@ -46,6 +46,7 @@ import { AssigneeField, dueLabel, CheckLine, PersonField, PrioritySelect, dayTex
 
 const SHOWN = 30
 // Only with the round on.
+const Measured = page(() => import('../../together/Measured'))
 const UsualLine = page(() => import('../all-work/UsualLine'))
 const Attached = page(() => import('../../attach/Attached')), LeftFiles = page(() => import('../../attach/LeftFiles')), Talk = page(() => import('../round/send/Talk')), ChangedBy = page(() => import('./ChangedBy')), Notes = page(() => import('../round/send/Talk').then((m) => ({ default: m.Notes })))
 
@@ -89,6 +90,7 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
   const alert = failed && <p role="alert" className="text-[13px] text-[var(--danger)]">{j('Not saved: this browser has no storage left. Delete an old project or free some space.')}</p>
   const aside = asideOfIssue(r, project, i)
   const newest = <>
+    {round && <Suspense fallback={null}><Measured i={i} p={project} /></Suspense>}
     {aside && <p data-testid="issue-aside" className="text-[13px]">{aside}</p>}
     {check?.state === 'fixed' && isOpen(i) && <Banner tone="ok" title={j('Fixed in {{label}}', { label: check.label })} action={<Quiet onClick={() => void save((x) => addComment(patchIssue(x, { status: 'resolved' }, me), j('Checked in {{label}}: none of its elements fails this rule any more.', { label: check.label }), me))}>{j('Mark as resolved')}</Quiet>}>{j('None of its elements fails this rule any more.')}</Banner>}
     {check?.state === 'still' && !isOpen(i) && <Banner tone="warn" title={j('Still failing in {{label}}: {{left}} of {{of}}', { label: check.label, left: check.left, of: check.of })} action={<Quiet onClick={() => patch({ status: 'open' })}>{j('Open again')}</Quiet>} />}
@@ -157,7 +159,7 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
           through the walls: the drawn one goes first, and that one under it, or in its place when it cannot be drawn. */}
       {project && !i.site && (!i.viewpoints.length || fromCrossing) && <div data-cover-card data-plays className="empty:hidden"><Cover of={{ kind: 'issue', project, issue: i }} className="sm:!aspect-[2/1]" otherwise={fromCrossing ? savedViews : null} below={fromCrossing ? () => <div className="mt-2"><Fold label={j('Saved views')} testid="issue-views">{savedViews}</Fold></div> : undefined} /></div>}
       {!(project && !i.site && fromCrossing) && savedViews}
-      <Only may={may}><div><p className="mb-1 text-[12px] text-[var(--text-dim)]">{tt('Description')}</p><Body key={i.guid} id={`issue:${i.guid}`} label={tt('Description')} text={i.description} className={`${inputClass} !h-auto py-2 min-h-[58px] max-h-[240px] [field-sizing:content]`} other={other} onSave={(t, over) => save((x) => patchIssue(x, { description: t, ...(over ? { over } : {}) }, me))} /></div></Only>
+      <Only may={may}><div><p className="mb-1 text-[12px] text-[var(--text-dim)]">{tt('Description')}</p><Body key={i.guid} id={`issue:${i.guid}`} label={tt('Description')} text={i.description} className={`${inputClass} !h-auto py-2 min-h-[58px] max-h-[240px] [field-sizing:content]`} other={other} thing={`i|${i.guid}`} onSave={(t, over) => save((x) => patchIssue(x, { description: t, ...(over ? { over } : {}) }, me))} /></div></Only>
       {origin}
       {files}
       <Suspense fallback={null}><Notes issue={i} me={me} onSay={(t) => save((x) => addComment(x, t, me))} /></Suspense>

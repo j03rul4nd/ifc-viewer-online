@@ -4,6 +4,7 @@
 
 import { paidApi } from '../../cloud/paid-client'
 import type { ApiPassed } from '../../cloud/together-api'
+import { mayChange } from '../live/together'
 import type { Project } from '../projects/model'
 import { chainFor, disciplineOf } from '../round/intake'
 
@@ -39,8 +40,10 @@ export type Next = { do: 'version'; project: Project; /** The discipline that it
 /** The one thing that is usually done with it. The project is the one that whoever passed it was in. */
 export function nextOf(p: ApiPassed, projects: readonly Project[]): Next {
   if (!p.files.length) return { do: 'open' }
-  const id = p.things.find((t) => t.thing.kind === 'project')?.thing.project ?? p.things.find((t) => t.thing.project)?.thing.project, project = projects.find((x) => x.id === id && !x.example && !x.archived), names = p.files.map((f) => f.n)
+  const id = p.things.find((t) => t.thing.kind === 'project')?.thing.project ?? p.things.find((t) => t.thing.project)?.thing.project, project = projects.find((x) => x.id === id && !x.example && !x.archived), can = !project || mayChange(project.id), names = p.files.map((f) => f.n)
   if (!project) return { do: 'place' }
+  // Nothing can be added where they only look: it is seen, or downloaded.
+  if (!can) return { do: 'open' }
   if (!names.every(isIfc)) return names.some(isIfc) ? { do: 'place' } : { do: 'keep', project }
   const c = names.length === 1 ? chainFor(project, disciplineOf({ fileName: names[0] }), names[0]) : null
   return { do: 'version', project, stream: c && !c.isNew && project.deliveries.length ? c.stream : null }

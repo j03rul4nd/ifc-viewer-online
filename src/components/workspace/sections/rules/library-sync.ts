@@ -8,6 +8,7 @@
 
 import { paidApi, type PaidError } from '../../../../lib/cloud/paid-client'
 import { readRuleSets } from '../../../../lib/workspace/rules/store'
+import { companyRulesNow } from '../../../../lib/workspace/rules/company'
 import type { RuleSet } from './rules-lib'
 
 export interface Synced { serverId: string; updatedAt: string }
@@ -39,6 +40,7 @@ export async function loadLibrary(): Promise<{ ok: true; sets: RuleSet[]; sync: 
     sets.push(set)
     sync[set.id] = { serverId: row.id, updatedAt: full.value.updated_at }
   }
+  companyRulesNow(sets)
   return { ok: true, sets, sync }
 }
 

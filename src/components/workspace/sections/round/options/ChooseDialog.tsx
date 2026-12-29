@@ -18,6 +18,8 @@ import { wsLocale } from '../../../i18n'
 import { useClashRun } from '../clash/session'
 import { asSide, staleOf } from '../clash/view'
 import { chainText } from '../words'
+import { mayText, useMay } from '../../../together/may'
+import { useG } from '../../../together/strings'
 import { choose } from '../choosing'
 import { loadPlainRule } from '../plain-rule'
 import { useLines } from '../session'
@@ -33,7 +35,12 @@ import { touchText } from './touch-words'
 import { laneOf } from './lanes'
 import { endText, nameText } from './words'
 
-export default function ChooseDialog({ project, stream, then, onClose }: { project: Project; stream: string; /** What is compared now: it is kept with the decision. */ then?: () => Then; onClose: () => void }) {
+/** It makes a version: not for whoever only looks in this project. */
+export default function ChooseDialog(props: Parameters<typeof Choose>[0]) {
+  const tx = useTx(), r = useR(), g = useG(), { change } = useMay(props.project.id)
+  return change ? <Choose {...props} /> : <Dialog title={nameText(r, props.project, props.stream)} onClose={props.onClose} footer={<Quiet className={big} onClick={props.onClose}>{tx('Close')}</Quiet>}><p className="text-[15px]">{mayText(g, props.project.id)}</p></Dialog>
+}
+function Choose({ project, stream, then, onClose }: { project: Project; stream: string; /** What is compared now: it is kept with the decision. */ then?: () => Then; onClose: () => void }) {
   const tx = useTx(), r = useR(), o = useO(), live = choiceOf(project, stream), base = officialOf(stream), { by, why, press, done, fields } = useDecision(project.id, stream), gates = useGateLog()
   const [picked, setPicked] = useState<ReadonlySet<string>>(() => new Set(live?.others.filter((x) => x.same).map((x) => x.stream)))
   const [step, setStep] = useState<Step | null>(null), [no, setNo] = useState<Exclude<NoChoice, 'stopped'> | 'failed' | null>(null), [here, setHere] = useState<boolean | null>(null)

@@ -25,7 +25,7 @@ import { isSiteOn } from '../../../../lib/evidence/flag'
 import { isOpen, type Issue } from '../../../../lib/workspace/issues/model'
 import { usePaidLive } from '../../../../hooks/usePaidQuery'
 import { backupDue, FIRST_COPY_DAYS, useLastBackup } from '../../../../lib/workspace/projects/last-backup'
-import { hasIt } from '../../../../lib/workspace/live/together'
+import { hasIt, mayChange, mayRules, useTogether } from '../../../../lib/workspace/live/together'
 import NotHere from '../../together/NotHere'
 import { useProjects } from '../../../../lib/workspace/projects/store'
 import { previous, streamOf, type Project } from '../../../../lib/workspace/projects/model'
@@ -63,7 +63,7 @@ import { useExtras, usePersonName, withoutSamples } from '../all-work/data'
 import { workPath } from '../all-work/address'
 import { isLate, isOpen as openTask } from '../../../../lib/workspace/work/model'
 import { deliveryKey, NONE, workKeys } from '../../../../lib/workspace/work/work-all'
-import { useRuleSets } from '../../../../lib/workspace/rules/store'
+import { useAllRules } from '../../../../lib/workspace/rules/company'
 import { many, useR, type Rt } from './strings'
 import { asideOfIssue, chainText } from './words'
 import Cover from '../../../covers/Cover'
@@ -240,11 +240,13 @@ export default function TodayPage({ data, actions }: SectionProps) {
   const checks = useMemo(() => (seeded ? [] : myItems(lists, ME, day)).filter((i) => i.overdue && i.due).map((i) => ({ id: `${i.list}${i.id}`, text: i.text, due: i.due! })), [lists, seeded, day])
   const work = useWork({ sample: false }), keys = useMemo(() => workKeys(work.items), [work.items])
   const late = useMemo(() => withoutSamples(work.items, all).filter((i) => i.kind === 'task' && openTask(i) && isLate(i, day) && i.assignees.length > 0 && !i.assignees.includes(work.me)).map((i) => { const id = i.projectId ?? i.links.find((l) => l.type === 'project')?.id; return { key: keys.get(i.n) ?? '', title: i.title, who: i.assignees, due: i.due!, ...(id ? { projectId: id } : {}) } }), [work.items, work.me, all, day, keys])
-  const [me] = usePersonName(), sets = useRuleSets(), extras = useExtras(projects.map((p) => p.id).join('|')), looks = useMemo(() => looksOf({ me, projects, handover: extras?.handover ?? new Map(), sets }), [me, projects, extras, sets])
+  // The rules of the company that wait for a yes, only for whoever can say it.
+  const signs = (useTogether(), mayRules()), library = useAllRules(usePaidLive()), sets = useMemo(() => (signs ? library : []), [signs, library])
+  const [me] = usePersonName(), extras = useExtras(projects.map((p) => p.id).join('|')), looks = useMemo(() => looksOf({ me, projects, handover: extras?.handover ?? new Map(), sets }), [me, projects, extras, sets])
   useCopies()
   const live = usePaidLive(), watched = [...useFolders().values()], queue = useLines()
   const input = {
-    projects, folders: watched.map((w) => ({ id: w.id, folder: w.folder, files: can('version.upload') ? pendingOf(w, all, queue) : [] })), versions: reads.versions, issues: issues ?? [], steps, checks, tasks: late, looks, tells: untoldOf({ me, projects, handover: extras?.handover ?? new Map(), told: (key, who) => lastTaken([key], who) }), gone: away, day, me, copied: (p: Project, who: string) => lastTaken(p.deliveries.map((d) => d.id), who),
+    projects, folders: watched.map((w) => ({ id: w.id, folder: w.folder, files: can('version.upload') && mayChange(w.id) ? pendingOf(w, all, queue) : [] })), versions: reads.versions, issues: issues ?? [], steps, checks, tasks: late, looks, tells: untoldOf({ me, projects, handover: extras?.handover ?? new Map(), told: (key, who) => lastTaken([key], who) }), gone: away, day, me, copied: (p: Project, who: string) => lastTaken(p.deliveries.map((d) => d.id), who),
     backup: { due: !alone && backupDue(last, ownOnly([...own, ...(issues ?? []).filter((i) => i.projectId !== example?.id)]), Date.now(), FIRST_COPY_DAYS), last },
   }
   const list = waiting(input).filter((x) => !((x.about === 'replies' || x.about === 'unsent') && (x.about === 'unsent' ? x.projects : [x.project]).every((p) => !!p && hasIt(p.id, x.who)))), checked = checkedOf(input, reads.clashes), now = projects.filter((p) => looking.has(p.id)), unsearched = checked.unsearched.filter((p) => !looking.has(p.id)), moved = unsearched.filter((p) => reads.clashes.get(p.id)?.elsewhere), never = unsearched.filter((p) => !moved.includes(p)), reading = !issues || reads.left > 0 || watched.some((w) => w.state === 'starting'), blocked = !!issues && (issuesBlocked() || reads.versions.some((v) => v.state === 'unread'))

@@ -14,7 +14,7 @@ import { dayText, sentenceOf, wordsOf, type Words } from './say'
 const issueOf = (line: Decision | undefined, input: ReviewInput): Issue | undefined => (line?.issue ? input.issues.find((x) => x.guid === line.issue) : undefined)
 const lineOf = (i: ReviewItem, input: ReviewInput): Decision | undefined => input.decisions.find((d) => d.id === i.done?.decision)
 /** To whom, when it is known: beside "assigned", the name of who decided it reads as who has it. */
-const givenTo = (i: ReviewItem, input: ReviewInput): string => issueOf(lineOf(i, input), input)?.assignee || ''
+export const givenTo = (i: ReviewItem, input: ReviewInput): string => issueOf(lineOf(i, input), input)?.assignee || ''
 /** Who signed it. An action without a name is kept with a dash, which is nobody. */
 const signed = (by = ''): string => (/[\p{L}\p{N}]/u.test(by) ? by : '')
 /** A name written from right to left, kept apart, or the number that follows it goes before it. */

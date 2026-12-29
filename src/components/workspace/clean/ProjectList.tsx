@@ -15,6 +15,7 @@ import Cover from '../../covers/Cover'
 import { shortDay } from '../dates'
 import { useSeen } from '../kit/seen/strings'
 import Trend from '../kit/seen/Trend'
+import { OnlyMine } from '../together/ShareAsk'
 import { openWorkspace } from '../sections/MyChecklist'
 import type { VersionRead } from '../sections/round/reads'
 import { useR } from '../sections/round/strings'
@@ -56,13 +57,14 @@ export default function ProjectList({ list, versions }: { list: readonly One[]; 
       return <li key={p.id} data-cover-card className="relative grid gap-x-6 gap-y-3 py-5 grid-cols-[112px_minmax(0,1fr)] sm:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[200px_minmax(0,1fr)_280px] items-center">
         <Cover of={{ kind: 'project', project: p }} />
         <span className="min-w-0"><a href={href(p)} onClick={go(p)} className="text-[15px] font-semibold no-underline hover:underline underline-offset-4 text-[var(--text)] [overflow-wrap:anywhere] after:absolute after:inset-0 after:content-[''] after:rounded-[8px] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-[var(--focus-ring)]">{p.name}</a>
+          <OnlyMine project={p} />
           <span className="mt-1 flex items-start gap-2"><Shape s={s} /><StandingText s={s} /></span>
           {since && <span className="block mt-0.5 text-[13px] text-[var(--text-dim)]">{t('Waiting since {{date}}', { date: shortDay(since) })}</span>}</span>
         <Goes p={p} className="relative z-[1] col-span-2 lg:col-span-1" />
       </li> })}</ul>}
     {calm.length > 0 && <section className={busy.length ? 'mt-8' : ''}>
       {busy.length > 0 && <h2 className="mb-3 text-[13px] text-[var(--text-dim)]">{t('With nothing pending')}</h2>}
-      <ul data-testid="quiet-projects" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-5">{calm.map(({ p, s }) => <li key={p.id}><a href={href(p)} onClick={go(p)} data-cover-card className="block rounded-[8px] no-underline text-[var(--text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]"><Cover of={{ kind: 'project', project: p }} /><span className="block mt-1.5 text-[13px] [overflow-wrap:anywhere]">{p.name}</span>{/* That there is nothing to do is said once, over them all. */ (s?.empty || !busy.length) && <StandingText s={s} />}</a></li>)}</ul>
+      <ul data-testid="quiet-projects" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-5">{calm.map(({ p, s }) => <li key={p.id}><a href={href(p)} onClick={go(p)} data-cover-card className="block rounded-[8px] no-underline text-[var(--text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]"><Cover of={{ kind: 'project', project: p }} /><span className="block mt-1.5 text-[13px] [overflow-wrap:anywhere]">{p.name}</span><OnlyMine project={p} />{/* That there is nothing to do is said once, over them all. */ (s?.empty || !busy.length) && <StandingText s={s} />}</a></li>)}</ul>
     </section>}
   </>
 }

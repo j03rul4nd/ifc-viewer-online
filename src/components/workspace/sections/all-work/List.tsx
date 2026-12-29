@@ -2,11 +2,12 @@
 // changed without opening it.
 
 import { memo, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { byWhen, issueIn, isLate, workIn, type Entry, type When } from '../../../../lib/workspace/work/work-all'
+import { byWhen, issueIn, isLate, ME, workIn, type Entry, type When } from '../../../../lib/workspace/work/work-all'
 import { useCame } from '../../../../lib/workspace/share/came'
 import { dueText as dayText } from '../../dates'
 import { fmtInt, Quiet } from '../../ui'
 import { RowHere, RowWaits, Waits } from '../../together/Here'
+import { RowFar } from '../../together/ShareAsk'
 import { useWaiting } from '../../together/Away'
 import { Avatars } from '../../work/People'
 import type { All } from './data'
@@ -79,7 +80,7 @@ const Row = memo(function Row({ e, all, on, onOpen, project, picked, onPick, lea
         <span className={`block text-[15px] leading-[20px] [overflow-wrap:anywhere] transition-colors duration-150 ${done || leaving ? 'text-[var(--text-dim)]' : ''}`}>{e.title}</span>
         <Meta e={e} all={all} project={project} />
       </button>
-      <RowWaits id={thingOf(e) ?? ''} />
+      <RowWaits id={thingOf(e) ?? ''} />{!done && e.projectId && <RowFar project={e.projectId} who={e.who.filter((x) => x !== ME).map(all.name)} />}
       <RowHere id={issueIn(e)?.guid ?? e.key} />
       <Thumb e={e} all={all} />
       {done || onPick || !may ? <span className="px-2 text-[13px] tabular-nums text-[var(--text-dim)] whitespace-nowrap">{done ? dayText(e.ended) : e.due ? dayText(e.due) : ''}</span>

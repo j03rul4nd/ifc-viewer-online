@@ -8,6 +8,8 @@ import { useSyncExternalStore } from 'react'
 import { paidApi, type PaidErrorCode } from '../../cloud/paid-client'
 import type { ApiPassFile } from '../../cloud/together-api'
 import type { Thing } from '../links/link'
+import { outOf } from '../share/confirmed'
+import { sharingNow } from '../share/live'
 import { readTogether, togetherNow } from '../live/together'
 
 export interface Passed { thing: Thing; title: string }
@@ -44,8 +46,8 @@ export const useOutbox = (): readonly Going[] => useSyncExternalStore(sub, () =>
 const say = (id: string, state: State): void => put(list.map((g) => (g.id === id ? { ...g, state } : g)))
 export const close = (id: string): void => put(list.filter((g) => g.id !== id))
 const show = (p: Pass, state: State, isKept = true): void => { const g: Going = { ...p, files: p.files.map((f) => f.n), state, kept: isKept }; put(list.some((x) => x.id === p.id) ? list.map((x) => (x.id === p.id ? { ...g, kept: x.kept } : x)) : [...list, g]) }
-/** Said for a while and out of the way. */
-const leave = (id: string): void => { setTimeout(() => { const g = list.find((x) => x.id === id); if (g && (g.state.is === 'gone' || g.state.is === 'taken')) close(id) }, STAY_MS) }
+/** Said for a while and out of the way; while what was passed has not gone out from here, it stays. */
+const leave = (id: string): void => { setTimeout(() => { const g = list.find((x) => x.id === id); if (!g || (g.state.is !== 'gone' && g.state.is !== 'taken')) return; if (g.state.is === 'gone' && g.things.some((t) => outOf(t.thing, sharingNow().mine) !== 'yes')) leave(id); else close(id) }, STAY_MS) }
 
 const hex = (b: ArrayBuffer): string => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('')
 export async function pass(v: { to: string[]; note?: string; things?: readonly Passed[]; files?: readonly File[] }): Promise<string> {

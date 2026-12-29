@@ -9,7 +9,9 @@ import type { Clues } from '../../lib/requirements/suggest/clues'
 import { propose, type Proposal } from '../../lib/requirements/suggest/suggest'
 import { ready } from '../../lib/requirements/asks/sources'
 import { countryOf } from '../../lib/requirements/asks/find-sources'
-import { ruleSetCheck, useRuleSets } from '../../lib/workspace/rules/store'
+import { ruleSetCheck, usable } from '../../lib/workspace/rules/store'
+import { useAllRules, useCompanyRules } from '../../lib/workspace/rules/company'
+import { usePaidLive } from '../../hooks/usePaidQuery'
 import { useOwnProjects } from '../../lib/workspace/projects/store'
 import type { Project, ProjectCheck } from '../../lib/workspace/projects/model'
 import { notifyNav, Quiet } from './ui'
@@ -29,7 +31,9 @@ export function Suggestions({ project, clues, onUse, place = true }: {
   onUse: (c: ProjectCheck) => void
   /** Also what is published where they are. Not while they still write the name of the project. */ place?: boolean
 }) {
-  const w = useSuggestWords(), country = useCountryName(), sets = useRuleSets(), projects = useOwnProjects()
+  const w = useSuggestWords(), country = useCountryName(), live = usePaidLive(), theirs = useCompanyRules(live), all = useAllRules(live), projects = useOwnProjects()
+  // Of a company, only what somebody has approved there.
+  const sets = useMemo(() => all.filter((s) => !live || usable(s, theirs?.find((x) => x.id === s.id) ?? null, true)), [all, live, theirs])
   const [not, setNot] = useState(() => told(project.id)), [done, setDone] = useState<{ name: string; was: ProjectCheck } | null>(null)
   const list = useMemo(() => propose({ project, clues, sets, projects, not, ...(place ? { home: countryOf(typeof navigator === 'undefined' ? [] : navigator.languages) } : {}) }), [project, clues, sets, projects, not, place])
   const go = (q: string): void => { history.pushState(null, '', `${import.meta.env.BASE_URL}workspace/rules?${q}${project.id ? `&project=${encodeURIComponent(project.id)}` : ''}`); notifyNav() }

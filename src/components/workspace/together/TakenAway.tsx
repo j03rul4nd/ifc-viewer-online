@@ -6,13 +6,15 @@ import { leaveTaken, untake, useTaken, type Taken } from '../../../lib/workspace
 import type { Thing } from '../../../lib/workspace/links/link'
 import { Quiet } from '../ui'
 import { firstName } from './Face'
+import OverOne, { useOver } from './Over'
+import { ShareAsked } from './ShareAsk'
 import { useG } from './strings'
 import { openThing } from './usePassed'
 
 const thingOf = (x: Taken): Thing => (x.gone.issue ? { kind: 'issue', project: x.project, id: x.gone.issue.guid } : { kind: x.gone.task?.ask ? 'question' : 'task', project: x.project, id: x.key })
 export default function TakenAway() {
-  const l = useTaken()
-  return l.length ? <ul data-testid="taken" className="fixed z-[47] inset-x-4 bottom-[calc(72px+var(--dock,0px)+env(safe-area-inset-bottom))] md:inset-x-auto md:right-5 md:bottom-[calc(20px+var(--dock,0px))] md:w-[400px] space-y-2">{l.map((x) => <One key={x.key} x={x} />)}</ul> : null
+  const l = useTaken(), over = useOver()
+  return <><ShareAsked />{l.length || over.length ? <ul data-testid="taken" className="fixed z-[47] inset-x-4 bottom-[calc(72px+var(--dock,0px)+env(safe-area-inset-bottom))] md:inset-x-auto md:right-5 md:bottom-[calc(20px+var(--dock,0px))] md:w-[400px] space-y-2">{over.slice(0, 3).map(({ project, x }) => <li key={x.thing}><OverOne project={project} x={x} /></li>)}{l.map((x) => <One key={x.key} x={x} />)}</ul> : null}</>
 }
 function One({ x }: { x: Taken }) {
   const g = useG(), [busy, setBusy] = useState(false), [bad, setBad] = useState(false), v = { who: firstName(x.by) || g('Somebody'), what: x.title }

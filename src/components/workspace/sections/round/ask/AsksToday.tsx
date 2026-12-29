@@ -1,6 +1,9 @@
 // In Today: what somebody of the company asked this person for, with the button
 // to drop it, and what this person asked for that has already come.
 
+import { mayChange } from '../../../../../lib/workspace/live/together'
+import { mayText, useMay } from '../../../together/may'
+import { useG } from '../../../together/strings'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { usePaidLive, usePaidQuery } from '../../../../../hooks/usePaidQuery'
 import { paidApi, type ApiTeam } from '../../../../../lib/cloud/paid-client'
@@ -66,18 +69,19 @@ function Line({ testid, head, title, why, children, over, ...rest }: { testid: s
 }
 
 function ForMe({ x }: { x: Row }) {
+  const g = useG(), no = (useMay(x.ask.projectId), mayText(g, x.ask.projectId))
   const a = useA(), input = useRef<HTMLInputElement>(null), [over, setOver] = useState(false), [state, setState] = useState<'' | 'busy' | 'failed'>('')
   const give = async (files: File[]): Promise<void> => {
     const l = files.filter((f) => /\.ifc$/i.test(f.name)).slice(0, 1)
     if (!l.length) return
     // The project first: without it there is nowhere to put the version.
     if (!x.project) { setState('busy'); const r = await bringNow(x.ask.projectId); if (r !== 'fine') { setState('failed'); return } setState('') }
-    comesFor(x.ask, l); session.take(l, { into: x.ask.projectId })
+    if (mayChange(x.ask.projectId)) comesFor(x.ask, l); session.take(l, { into: x.ask.projectId })
   }
   return (
     <Line testid="ask-for-me" head={a('Asked of you')} title={x.ask.what} why={[x.name, x.ask.from.name && a('for {{who}}', { who: x.ask.from.name }), a.day(x.ask.at), state === 'failed' ? a('The project could not be brought. Try again.') : '']} over={over}
       onDragOver={(e) => { if (!hasFiles(e.dataTransfer)) return; e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={(e) => { if (!hasFiles(e.dataTransfer)) return; e.preventDefault(); setOver(false); void filesFrom(e.dataTransfer).then(give) }}>
-      <Primary className={tall} disabled={state === 'busy'} onClick={() => input.current?.click()}>{state === 'busy' ? a('Bringing the project…') : a('Drop or choose the file')}</Primary>
+      {x.project && no ? <p role="status" className="max-w-[320px] text-[13px] text-[var(--text-dim)]">{no}</p> : <Primary className={tall} disabled={state === 'busy'} onClick={() => input.current?.click()}>{state === 'busy' ? a('Bringing the project…') : a('Drop or choose the file')}</Primary>}
       <input ref={input} type="file" accept=".ifc" hidden data-testid="ask-file" onChange={(e) => { const l = [...(e.target.files ?? [])]; e.target.value = ''; void give(l) }} />
     </Line>
   )

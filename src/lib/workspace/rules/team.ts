@@ -38,6 +38,12 @@ export const openOf = (s: RuleSet): number => {
   return openThreads(s.talk ?? []).filter((t) => !t.on || has.has(t.on)).length
 }
 
+/** Something written in it, and not only a state that was changed: what would be lost by going back to `base`. */
+export const wroteIn = (base: RuleSet, s: RuleSet): boolean => {
+  const of = (x: RuleSet): unknown => [x.name, x.discipline, x.tags ?? [], (x.talk ?? []).filter((m) => !m.does), x.comments, x.versions.map((v) => [v.version, v.rules])]
+  return !eq(of(base), of(s))
+}
+
 // ── Tags and filters ─────────────────────────────────────────────────────────
 
 export const MAX_TAGS = 12

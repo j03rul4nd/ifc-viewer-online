@@ -41,9 +41,10 @@ import { chainText } from '../words'
 import * as act from './act'
 import Failed from '../Failed'
 import { LookOnly, useMay } from '../../../together/may'
+import { Far } from '../../../together/ShareAsk'
 import { NewerLine } from '../../../together/Newer'
 import Actions, { actionText, type ActionsHandle, type Answer, type Asking } from './Actions'
-import { byText, doneText, untilText, whatText } from './decided'
+import { byText, doneText, givenTo, untilText, whatText } from './decided'
 import Detail from './Detail'
 import End, { Gaps } from './End'
 import KeyHelp from './KeyHelp'
@@ -302,7 +303,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
       {/* On a phone the picture goes right after the sentence it proves; the data does when it is the data that proves it. */}
       <div className={show3d ? `flex flex-col lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10 ${LOW.grid}` : ''}>
         <div className={show3d ? `contents lg:block lg:min-w-0 ${LOW.words}` : 'min-w-0'}>
-          {list ? <>{drawing[0] && drawAt && <p role="status" data-testid="drawing-pictures" className="mb-3 text-[13px] text-[var(--text-dim)]">{w.t('Making the pictures of what you gave: {{n}} of {{of}}. You can go on.', { n: drawAt.n, of: drawAt.of })}</p>}<Queue start={together} bar={actions} saved={last && <Saved twice={said2} last={last} w={w} busy={busy} onUndo={undoLast} />} items={items} at={at} input={input} held={review.held} w={w} busy={busy} failed={failed} tab={tab} onTab={setTab} names={names} suggest={suggest} reasons={reasons} onGo={(k) => go(k)} onDo={(a, l, x) => save(a, l, x).then((y) => { if (y && a === 'assign' && 'lines' in y.back) { const of = y.back.lines.flatMap((g) => (g.issue ? [g.issue.guid] : [])); setDrawing((b) => [...b, { id: of[0] ?? '', of }]) } return !!y })}
+          {list ? <>{drawing[0] && drawAt && <p role="status" data-testid="drawing-pictures" className="mb-3 text-[13px] text-[var(--text-dim)]">{w.t('Making the pictures of what you gave: {{n}} of {{of}}. You can go on.', { n: drawAt.n, of: drawAt.of })}</p>}<Queue start={together} bar={actions} saved={last && <Saved project={project.id} twice={said2} last={last} w={w} busy={busy} onUndo={undoLast} />} items={items} at={at} input={input} held={review.held} w={w} busy={busy} failed={failed} tab={tab} onTab={setTab} names={names} suggest={suggest} reasons={reasons} onGo={(k) => go(k)} onDo={(a, l, x) => save(a, l, x).then((y) => { if (y && a === 'assign' && 'lines' in y.back) { const of = y.back.lines.flatMap((g) => (g.issue ? [g.issue.guid] : [])); setDrawing((b) => [...b, { id: of[0] ?? '', of }]) } return !!y })}
             onUndo={(x) => void (x.item ? act.backOf(x.item, input) : act.backOfLine(x.line!)).then((b) => undo(b, new Map(x.item ? [[x.item.id, undefined]] : []), ''))} />{gaps.length > 0 && <section className="mt-8"><h2 className="mb-1 text-[15px] font-semibold">{w.t('What was not checked')}</h2><Gaps gaps={gaps} w={w} onDo={fix} searching={searching} /></section>}</>
             : !item ? <End aside={lost && <AffectedLine run={input.clashes!} a={lost} than={input.round.fromId} onSee={() => openWorkspace(`${roundPath(project.id, d.id)}?view=affected`)} />} label={d.label} tally={tally} any={tally.decided > 0 || review.held.length > 0} checked={checked} gaps={gaps} w={w} searching={searching} next={following} onNext={() => following && openWorkspace(reviewPath(project.id, following.id))} onGap={fix} onBack={() => go(Math.max(0, nextLeft(items, -1)))} onLater={() => (tally.later === 1 ? go(items.findIndex(isLater)) : see('later'))} onList={() => see('decided')} onSend={() => openWorkspace(sendPath(project.id, d.id))} />
               : (
@@ -327,6 +328,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
                     <p className="text-[15px]">{[doneText(item, input, w), untilText(line, w), byText(item, input), line?.why && `“${line.why}”`].filter(Boolean).join(' · ')}</p>
                     <Quiet className="!h-[44px] md:!h-[34px]" disabled={busy} onClick={() => void act.backOf(item, input).then((b) => undo(b, new Map([[item.id, undefined]]), item.id))}>{w.t('Undo')}</Quiet>
                     {!isLater(item) && at < items.length && <Quiet className="!h-[44px] md:!h-[34px]" onClick={() => go(at + 1)}>{w.t('Next')}</Quiet>}
+                    {!isLater(item) && item.done.what === 'assign' && <Far className="basis-full" project={project.id} who={[givenTo(item, input)]} />}
                     {draftOf(d.id, item.id) && <p className="basis-full text-[13px] leading-relaxed text-[var(--text-dim)]" data-testid="review-draft">{w.t('It was decided somewhere else while you were writing “{{why}}”. Undo it to go on with yours.', { why: draftOf(d.id, item.id) })}</p>}
                     {both.length > 0 && <p className="basis-full text-[13px] leading-relaxed text-[var(--text-dim)]" data-testid="review-both">{w.t('It was decided twice at the same time, here or in another tab. This one, the last, is the one that counts. The other: {{list}}', { list: sayAll(both) })}</p>}
                     {failed && !isLater(item) && <Failed className="basis-full text-[13px]">{failed}</Failed>}
@@ -334,13 +336,13 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
                 )}
                 <LookOnly project={project.id} className="mt-4" />
                 {/* Put off is not decided: it can be now, without undoing anything first. */}
-                {may && ask && (!item.done || isLater(item)) ? <Actions key={`${item.id}|${back}`} ref={actions} projectId={project.id} ask={ask} w={w} busy={busy} failed={failed} draft={item.actions.includes('accept') ? draftOf(d.id, item.id) : ''} onDraft={(why) => keepDraft(d.id, item.id, why)} onDo={(a, x) => void doIt(a, x)}><Saved twice={said2} className="md:basis-full md:mt-3" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} /></Actions>
-                  : <Saved twice={said2} className="md:mt-4" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} />}
+                {may && ask && (!item.done || isLater(item)) ? <Actions key={`${item.id}|${back}`} ref={actions} projectId={project.id} ask={ask} w={w} busy={busy} failed={failed} draft={item.actions.includes('accept') ? draftOf(d.id, item.id) : ''} onDraft={(why) => keepDraft(d.id, item.id, why)} onDo={(a, x) => void doIt(a, x)}><Saved project={project.id} twice={said2} className="md:basis-full md:mt-3" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} /></Actions>
+                  : <Saved project={project.id} twice={said2} className="md:mt-4" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} />}
               </div>
               <div className="order-3 mt-6"><Detail key={item.id} i={item} input={input} w={w} open={open} onOpen={setOpen} /></div>
             </>
           )}
-          {!item && !list && <div className="mt-6"><Saved twice={said2} last={last} w={w} busy={busy} onUndo={undoLast} />{failed && <Failed className="mt-2 text-[13px]">{failed}</Failed>}</div>}
+          {!item && !list && <div className="mt-6"><Saved project={project.id} twice={said2} last={last} w={w} busy={busy} onUndo={undoLast} />{failed && <Failed className="mt-2 text-[13px]">{failed}</Failed>}</div>}
         </div>
         <div className={show3d ? `order-1 min-w-0 mt-5 lg:mt-0 ${LOW.picture}` : 'hidden'}>
           <div className={`flex flex-col h-[28dvh] min-h-[200px] ${LOW.tall} lg:sticky lg:top-[72px] lg:h-[min(680px,calc(100dvh-150px))] ${pictured ? '!h-auto !min-h-0' : ''}`} data-testid="review-3d">
@@ -365,10 +367,11 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
 
 interface Last extends act.Done { said: string; /** As each one was before. */ was: ReadonlyMap<string, ReviewItem['done']> }
 /** What was just decided, and the way back, until something else is. On a phone the sentence stays out: the title of the next one is what has to be read. */
-function Saved({ last, twice, w, busy, className = '', onUndo }: { className?: string; /** What another tab decided of the same. */ twice: string; last: Last | null; w: Words; busy: boolean; onUndo: () => void }) {
+function Saved({ project, last, twice, w, busy, className = '', onUndo }: { project: string; className?: string; /** What another tab decided of the same. */ twice: string; last: Last | null; w: Words; busy: boolean; onUndo: () => void }) {
   return (
     <div role="status" data-testid="review-saved" className={`empty:hidden min-w-0 text-[13px] leading-relaxed text-[var(--text-dim)] ${className}`}>
       {last && <p className="[overflow-wrap:anywhere]">{whatText(last.what, last.who ?? '', w)}{last.ids.length > 1 ? `: ${last.said}` : <span className="max-md:sr-only">: {last.said}</span>}{' '}<button type="button" disabled={busy} onClick={onUndo} className={`min-h-[36px] md:min-h-[28px] px-1.5 text-[13px] text-[var(--accent-text)] hover:underline rounded-[6px] disabled:opacity-50 ${ring}`}>{w.t('Undo')}</button></p>}
+      {last?.who && last.what === 'assign' && <Far className="mt-1" project={project} who={[last.who]} />}
       {last && twice && <p data-testid="review-twice" className="[overflow-wrap:anywhere]">{twice}</p>}
     </div>
   )

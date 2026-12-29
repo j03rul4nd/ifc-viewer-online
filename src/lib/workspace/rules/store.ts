@@ -91,6 +91,25 @@ export function mergeRuleSets(here: readonly RuleSet[], there: readonly RuleSet[
 /** The version people check against: the last approved one, never a draft. */
 export const inForce = (s: RuleSet): RuleSetVersion | null => [...s.versions].reverse().find((v) => v.status === 'approved') ?? null
 
+/**
+ * What of a set can be put on a project. In a company, only what its server has: an approval that is on its way, or
+ * that was refused, is none. One that the company does not have was signed by nobody that counts; what a client asks
+ * is of whoever keeps it, and is used as such.
+ */
+export function usable(s: RuleSet, /** As the company has it, or null. */ there: RuleSet | null, company: boolean): RuleSet | null {
+  if (!company) return inForce(s) ? s : null
+  if (there) return inForce(there) ? there : null
+  const v = inForce(s)
+  return v && !v.approvedBy ? s : null
+}
+
+/** What a project checks against, looked for in the rules of its company: null when there is nothing to say. */
+export function unapproved(c: ProjectCheck, company: readonly RuleSet[] | null): { set: RuleSet; version: number; /** The one that it could use. */ good: number | null } | null {
+  if (c.kind !== 'ids' || !c.set || !company) return null
+  const { id, version } = c.set, set = company.find((s) => s.id === id)
+  return !set || set.versions.some((v) => v.version === version && v.status === 'approved') ? null : { set, version, good: inForce(set)?.version ?? null }
+}
+
 /** The approved version as a project's check. The project keeps its own copy, so a later change never alters a past result. */
 export async function ruleSetCheck(s: RuleSet): Promise<ProjectCheck | null> {
   const v = inForce(s)

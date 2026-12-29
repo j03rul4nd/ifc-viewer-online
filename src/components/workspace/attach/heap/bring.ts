@@ -3,6 +3,7 @@
 
 import { isSiteOn } from '../../../../lib/evidence/flag'
 import { isHeap } from '../../../../lib/workspace/heap/is-heap'
+import { mayChange } from '../../../../lib/workspace/live/together'
 import { alsoAhead } from '../../page'
 import { openWorkspace } from '../../sections/MyChecklist'
 import { filesOf } from '../../sections/round/drop'
@@ -17,6 +18,8 @@ if (isSiteOn()) alsoAhead(run)
 /** `asAlways`: with the files, as they went in before there were heaps. */
 export function bring(got: Grabbed, projectId: string, asAlways: (files: File[]) => void): void {
   const always = (): void => { void filesOf(got, isSiteOn()).then(asAlways) }, folder = got.entries.some((e) => e.isDirectory)
+  // Said at once, and nothing is read: this person only looks there (sections/round/session).
+  if (!mayChange(projectId)) { always(); return }
   if (!isSiteOn() || (!folder && !isHeap(got.plain))) { always(); return }
   void (async () => {
     if (await tookCopy(got)) return

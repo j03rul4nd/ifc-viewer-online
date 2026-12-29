@@ -28,7 +28,8 @@ import { dropProofs, dropSiteModels, useEvidence, useProofCount } from '../../..
 import { dropFolders } from '../../../../lib/workspace/round/folder-store'
 import { dropBuilds } from '../../../../lib/workspace/build/store'
 import { dropRounds } from '../../../../lib/workspace/round/store'
-import { newerRules, ruleSetCheck, useRuleSets } from '../../../../lib/workspace/rules/store'
+import { newerRules, ruleSetCheck } from '../../../../lib/workspace/rules/store'
+import { useAllRules } from '../../../../lib/workspace/rules/company'
 import { isLate, isOpen as openTask } from '../../../../lib/workspace/work/model'
 import { useWork } from '../../work/useWork'
 import { FullViewer } from '../FilePreview'
@@ -121,6 +122,7 @@ import { projectThing } from '../../../../lib/workspace/theirs/fields'
 /** `minutes`: one paper for the client, of all its models. */
 const SUB = ['tasks', 'activity', 'settings', 'minutes', 'received', 'documents'] as const
 const HowItGoes = page(() => import('./history/HowItGoes'), true)
+const NotApproved = page(() => import('../rules/NotApproved'))
 const PinnedFigures = page(() => import('../../figures/Pinned'))
 const ProjectMinutes = page(() => import('./send/ProjectMinutes'))
 const InboxPage = page(() => import('../inbox/InboxPage')), OwnBlock = page(() => import('../../theirs/OwnBlock')), Documents = page(() => import('../../papers/Papers')), HandOver = page(() => import('../../end/HandOver'))
@@ -215,7 +217,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
   useCameBack(!reading)
   const { ours: issues, aside } = countedIn((useIssues() ?? []).filter((i) => i.projectId === project.id && isOpen(i)), [project]), late = issues.filter((i) => isOverdue(i, work.today)).length, settled = settledLate({ issues, projects: [project], versions: reads.versions, copied: (p, who) => lastTaken(p.deliveries.map((d) => d.id), who), day: work.today }).size
   const tasks = tasksOf(work.items, project.id).filter(openTask), lateTasks = tasks.filter((i) => isLate(i, work.today)).length, anyTask = tasksOf(work.items, project.id).length > 0
-  const { change: may } = useMay(project.id), out = useOut(), newer = newerRules(project.check, useRuleSets()), takes = !project.archived && !project.example && can('version.upload') && may
+  const { change: may } = useMay(project.id), out = useOut(), newer = newerRules(project.check, useAllRules(shared && !project.example && project.check.kind === 'ids' && !!project.check.set)), takes = !project.archived && !project.example && can('version.upload') && may
   const clues = useClues(project, takes && project.deliveries.length > 0)
   const versions = [...reads.versions].filter((v) => v.project.id === project.id).sort((a, b) => rank(a) - rank(b) || Number(!!b.fresh) - Number(!!a.fresh) || b.d.at.localeCompare(a.d.at)), asks = !project.archived && versions.some((v) => whyOf(v) && whyOf(v) !== 'compare')
   const { t: seen } = useSeen(), asked = useMemo(() => askedOf(project.archived ? [] : versions), [reads, project]), [lit, setLit] = useState<string | null>(null), [placed, setPlaced] = useState<Placed>(undefined) // eslint-disable-line react-hooks/exhaustive-deps -- `versions` is made of the two
@@ -334,6 +336,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
       {takes && <ShareFirst project={project} className="mb-5" />}
       <ProjectTips project={project} />
       {project.archived && <Banner tone="info" title={j('Archived. It stays here, out of the list.')} action={<Quiet onClick={() => changeProjects((l) => setArchived(l, project.id, false))}>{j('Bring back')}</Quiet>} />}
+      {shared && !project.example && !project.archived && project.check.kind === 'ids' && project.check.set && <Suspense fallback={null}><NotApproved project={project} /></Suspense>}
       {newer && may && !project.archived && (
         <Banner tone="info" title={j('Your rules have a newer version: v{{a}}. This project checks against v{{b}}.', { a: newer.version, b: newer.from })}
           action={<Quiet onClick={() => void ruleSetCheck(newer.set).then((check) => { if (check) changeProjects((l) => updateProject(l, project.id, { check })) })}>{j('Use v{{n}} from now on', { n: newer.version })}</Quiet>}>

@@ -1,6 +1,7 @@
 // What this browser remembers of each shared project: the last one it joined and
 // what was in it. In its own database: losing it costs reading the project again.
 import type { Ids } from './parts'
+import type { Over } from './over'
 import type { Short, Twice } from './twice'
 
 export interface Shared {
@@ -28,6 +29,8 @@ export interface Shared {
   said?: Record<string, string>
   /** What two changed at once and this person has not answered yet. */
   twice?: Twice[]
+  /** What this person had done over something that somebody had finished: it has not gone out, and waits for an answer (./over). */
+  over?: Over[]
 }
 const DB = 'ifc-workspace-shared', OS = 'projects'
 async function run<T>(mode: IDBTransactionMode, f: (os: IDBObjectStore) => IDBRequest): Promise<{ ok: boolean; value: T | null }> {

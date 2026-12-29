@@ -23,6 +23,8 @@ import {
   exportSetIds, IdsFileError, importIdsFile, newId, outcomeFor,
 } from './rules-lib'
 import { useWhy } from '../../Connected'
+import { useAccess } from '../../roles'
+import { mayRules, useTogether } from '../../../../lib/workspace/live/together'
 import { useTranslation } from 'react-i18next'
 import { useR } from './rules-i18n'
 import { useB } from './models/strings'
@@ -89,11 +91,12 @@ export default function RulesStudio(_: SectionProps) {
   const [off, setOff] = useState(false)
   const live = usePaidDataSource() !== 'sample' && !off, why = useWhy()
   const [syncMsg, setSyncMsg] = useState<string | null>(null)
+  const { can } = useAccess(); useTogether(); const mayWrite = !live || (mayRules() && can('standard.edit'))
   const team = useTeamLibrary({
-    live,
+    live, may: mayWrite, copyName: (name) => r('{{name}} (yours)', { name }),
     onOff: (early) => { if (early.length) changeRuleSets((l) => [...l, ...early.filter((x) => !l.some((y) => y.id === x.id))]); setOff(true) },
     onLoadError: (e) => { if (!isRoundOn()) setSyncMsg(r('Could not load the library ({{error}}). Nothing was changed.', { error: why(e.code) })) },
-    tell: (t) => setSyncMsg(t.kind === 'saved' ? r('Saved in the workspace.') : t.kind === 'joined' ? r('Saved, together with what somebody else changed in “{{name}}”.', { name: t.name }) : r('Not saved ({{error}}). Your change is still on screen; try again.', { error: why(t.code) })),
+    tell: (t) => setSyncMsg(t.kind === 'refused' ? [t.copy === t.name ? r('The company did not take “{{name}}” ({{error}}). It stays on this computer.', { name: t.name, error: why(t.code) }) : t.code === 'forbidden' ? r('Not saved: your role cannot change the rules of the company. “{{name}}” is as it was.', { name: t.name }) : r('Not saved ({{error}}). “{{name}}” is as it was.', { name: t.name, error: why(t.code) }), t.copy && t.copy !== t.name && r('What you wrote is in “{{name}}”, on this computer.', { name: t.copy })].filter(Boolean).join(' ') : t.kind === 'saved' ? r('Saved in the workspace.') : t.kind === 'joined' ? r('Saved, together with what somebody else changed in “{{name}}”.', { name: t.name }) : r('Not saved ({{error}}). Your change is still on screen; try again.', { error: why(t.code) })),
   })
   // Preview: the sample library. With their own projects open, what is theirs, even if it is nothing yet.
   const [sample, setSample] = useState<RuleSet[]>(SAMPLE_LIBRARY)
@@ -186,7 +189,7 @@ export default function RulesStudio(_: SectionProps) {
       {tab === 'coverage' && (!round || model) && <CoverageTab key={library[0]?.id} library={library} elements={elements} modelName={modelName} />}
       {tab === 'templates' && <TemplatesTab onUse={useInEditor} onAdopt={(t) => { if (addSet(newSet(t.profile.name, t.discipline, author(), today(), r('From the template {{name}}.', { name: t.standard }), t.profile.rules))) setTab('library') }} />}
       {tab === 'library' && round && half && <Quiet className="mb-3 !h-auto min-h-[44px] sm:min-h-[34px] py-1.5 max-w-full text-left [overflow-wrap:anywhere]" onClick={() => void keepReading({ ...half, left: false }).then(() => setTab('ask'))}>{r('Go on with {{name}}', { name: half.doc?.name ?? w('What they usually ask') })}</Quiet>}
-      {tab === 'library' && isRoundOn() && <Suspense fallback={<Skeleton rows={5} />}><SetsTab library={library} setLibrary={setLibrary} addSet={addSet} open={openSet} setOpen={setOpenSet} describe={describe} person={person} setPerson={setPerson} model={model} bar={bar} unknown={live && team.failed} shared={live && !team.failed} onAsk={() => setTab('ask')} /></Suspense>}
+      {tab === 'library' && isRoundOn() && <Suspense fallback={<Skeleton rows={5} />}><SetsTab library={library} setLibrary={setLibrary} addSet={addSet} open={openSet} setOpen={setOpenSet} describe={describe} person={person} setPerson={setPerson} model={model} bar={bar} unknown={live && team.failed} shared={live && !team.failed} {...(live ? { there: team.there, may: mayWrite } : {})} onAsk={() => setTab('ask')} /></Suspense>}
       {tab === 'library' && !isRoundOn() && <LibraryTab library={library} setLibrary={setLibrary} addSet={addSet} open={openSet} setOpen={setOpenSet} onEdit={editInPlace}
         me={me} day={day} author={author} person={person} setPerson={setPerson} mine={mine} real={real} model={model} />}
     </div>

@@ -7,10 +7,9 @@ import { paidApi } from '../../../lib/cloud/paid-client'
 import { seenBy } from '../../../lib/workspace/live/seen'
 import type { Place } from '../../../lib/workspace/live/socket'
 import { LINK_KINDS, type LinkKind, type Thing } from '../../../lib/workspace/links/link'
-import { awayNow, useAway } from '../../../lib/workspace/live/reach'
+import { awayNow } from '../../../lib/workspace/live/reach'
 import { sharingNow, useSharing } from '../../../lib/workspace/share/live'
 import Face, { firstName } from './Face'
-import { useWaiting } from './Away'
 import { useG, type Gt } from './strings'
 import { openThing } from './usePassed'
 import { openWorkspace } from '../sections/MyChecklist'
@@ -61,17 +60,12 @@ export function RowHere({ id }: { id: string }) {
   return l.length ? <span data-testid="row-here" className="inline-flex shrink-0 -space-x-1.5 pl-1">{l.slice(0, 2).map((w) => { const t = g('{{who}} has it open', { who: firstName(nameOf(w.u, people)) || g('Somebody') }); return <span key={w.u} role="img" aria-label={t} title={t}><Face name={nameOf(w.u, people)} size={24} on /></span> })}</span> : null
 }
 /** Given to somebody of the company who cannot have it: why, in words. Null: they have it, or it is on its way. */
-export function reachText(g: Gt, project: string, who: readonly string[], waits = false): { text: string; /** Choosing a project is what is missing. */ choose: boolean } | null {
+export function reachText(g: Gt, project: string, who: readonly string[], waits = false): { text: string; /** Choosing a project is what is missing. */ choose: boolean; /** Sharing it is. */ share?: boolean } | null {
   const { on, people } = togetherNow(), { mine, list } = sharingNow(), away = awayNow(), w = who.find((x) => memberOf(x, people)), v = { who: firstName(w ?? '') }
   if (!on || !w || !list) return null
   if (!project) return { text: g('Only on this computer: {{who}} does not see it.', v), choose: true }
-  if (!mine[project] && !list.some((p) => p.id === project)) return { text: g('{{who}} does not see it yet: this project is not shared with your company.', v), choose: false }
+  if (!mine[project] && !list.some((p) => p.id === project)) return { text: g('{{who}} does not see it yet: this project is not shared with your company.', v), choose: false, share: true }
   return away && waits ? { text: away.why === 'net' ? g('{{who}} will get it when there is connection.', v) : g('{{who}} will get it when our server answers.', v), choose: false } : null
-}
-export function NotThere({ project, who, thing }: { project: string; who: readonly string[]; thing?: string | null }) {
-  const g = useG(), waits = useWaiting(); useTogether(); useSharing(); useAway()
-  const r = reachText(g, project, who, waits.some((x) => x.thing === thing))
-  return r ? <p data-testid="not-there" className="mt-3 text-[13px] text-[var(--text-dim)]">{r.text}</p> : null
 }
 /** On its row, while it has not gone. */
 export function RowWaits({ id }: { id: string }) {

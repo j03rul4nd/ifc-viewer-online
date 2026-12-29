@@ -12,7 +12,9 @@ import What from '../../what/What'
 import { wsLocale } from '../../i18n'
 import type { EirRule } from '../../../../lib/eir/eir-types'
 import { useFits } from '../../useFits'
-import { projectsUsing, ruleSetCheck } from '../../../../lib/workspace/rules/store'
+import { inForce, projectsUsing, ruleSetCheck, usable } from '../../../../lib/workspace/rules/store'
+import { mayChange } from '../../../../lib/workspace/live/together'
+import { useSigners, Whose } from './Whose'
 import { beforeOf, partsChanged, backToDraft, cleanTags, copySet, filterSets, newsFor, oldComments, openOf, setWithdrawn, stateOf, tagsOf, takeNews, type SetState } from '../../../../lib/workspace/rules/team'
 import { openThreads, start, type Message } from '../../../../lib/workspace/threads/model'
 import { useW } from '../../clean/strings'
@@ -36,15 +38,17 @@ import { useOutcomes } from './ask-results'
 import { useRoundOn } from '../round/on'
 import Result from './Result'
 import { specOf } from './whole-rule'
-import { approved, approveLatest, diffRules, editRules, exportSetIds, IdsFileError, importIdsFile, latest, newSet, putRule, submitForReview, type RuleSet, type RuleSetVersion } from './rules-lib'
+import { approveLatest, diffRules, editRules, exportSetIds, IdsFileError, importIdsFile, latest, newSet, putRule, submitForReview, type RuleSet, type RuleSetVersion } from './rules-lib'
 import type { ModelElements } from './model-elements'
 import CopyLink from '../../links/CopyLink'
+import { Only } from '../../together/may'
 
 type R = ReturnType<typeof useR>
 const STATE: Record<SetState, string> = { draft: 'Draft', review: 'To review', approved: 'Approved', withdrawn: 'Out of use' }
 const COLOR: Record<SetState, string> = { draft: 'var(--text-faint)', review: 'var(--warn)', approved: 'var(--ok)', withdrawn: 'var(--text-faint)' }
 /** Asked by a client and kept by one person: they can be used, and nobody has approved them. */
 const READY = 'Ready to use'
+const stamp = (s: RuleSet): string => `${latest(s).version}|${latest(s).status}`
 const versionText = (st: SetState, v: RuleSetVersion): string => (st === 'approved' && !v.approvedBy ? READY : STATE[st])
 export const SETS_TEXTS: string[] = [...Object.values(STATE), READY]
 /** Until there are more, a search is one more thing to look at. */
@@ -55,6 +59,7 @@ export interface SetsProps {
   open: string | undefined; setOpen: (id: string | undefined) => void; describe: (r: EirRule) => string
   person: string; setPerson: (s: string) => void; model: ModelElements | null; bar: ReactNode; onAsk: () => void
   /** The company has more, and it could not be read. */ unknown?: boolean; /** They are the ones of the company, on its server. */ shared?: boolean
+  /** Of a company, with its answer or without it: how it has each one, or null. Absent: there is no company. */ there?: (id: string) => RuleSet | null; /** This person may write them and approve them. */ may?: boolean
 }
 
 export function SetsTab(p: SetsProps) {
@@ -70,7 +75,7 @@ function save(name: string, xml: string): void {
 
 // ── All of them ──────────────────────────────────────────────────────────────
 
-function AllSets({ library, addSet, setOpen, describe, person, onAsk, unknown }: SetsProps) {
+function AllSets({ library, there, may = true, addSet, setOpen, describe, person, onAsk, unknown }: SetsProps) {
   const r = useR(), w = useW(), projects = useOwnProjects().filter((x) => !x.archived)
   const [q, setQ] = useState(''), [state, setState] = useState<SetState | ''>(''), [tag, setTag] = useState(''), [project, setProject] = useState(''), [problem, setProblem] = useState<string | null>(null)
   const file = useRef<HTMLInputElement>(null), j = useJ()
@@ -108,13 +113,14 @@ function AllSets({ library, addSet, setOpen, describe, person, onAsk, unknown }:
         </div>
         {!shown.length ? <p role="status" className="py-8 text-center text-[13px] text-[var(--text-dim)]">{r('None is like that.')} <button type="button" className="underline underline-offset-2" onClick={() => { setQ(''); setState(''); setTag(''); setProject('') }}>{r('See them all')}</button></p> : (
           <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--surface)]">
-            {shown.map((s) => { const v = latest(s), st = stateOf(s), n = openOf(s); return (
+            {shown.map((s) => { const v = latest(s), has = there?.(s.id), st = has && stateOf(s) === 'approved' ? stateOf(has) : stateOf(s), n = openOf(s); return (
               <li key={s.id}><button type="button" onClick={() => setOpen(s.id)} className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-left hover:bg-[var(--surface-2)]">
                 <span className="min-w-0 flex-1 basis-[220px]">
                   <span className="block text-[14px] font-medium [overflow-wrap:anywhere]">{s.name}</span>
                   <TagList tags={s.tags} />
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-[12.5px]"><Dot color={COLOR[st]} />{r(versionText(st, v))}{st === 'draft' && v.author && <span className="text-[var(--text-dim)]">· {v.author}</span>}</span>
+                {there && !has && !may && <span className="text-[12px] text-[var(--text-dim)]">{r('Only on this computer')}</span>}
                 <span className="text-[12.5px] tabular-nums text-[var(--text-dim)]">{r('{{n}} rules', { n: v.rules.length })}</span>
                 {n > 0 && <span className="inline-flex items-center gap-1 text-[12.5px] tabular-nums text-[var(--text-dim)]" title={r('Open conversations')}><MessageSquare size={13} aria-hidden />{n}<span className="sr-only">{r('Open conversations')}</span></span>}
               </button></li>
@@ -136,18 +142,22 @@ export function Find({ value, onChange, label }: { value: string; onChange: (s: 
 type View = 'rules' | 'talk' | 'history' | 'projects'
 type Asking = 'review' | 'approve' | 'changes' | 'copy' | 'delete' | 'tags' | 'use' | 'give' | 'news' | 'ids'
 
-function OneSet({ s, shared, library, setLibrary, addSet, setOpen, describe, person, setPerson, model, bar }: SetsProps & { s: RuleSet }) {
+function OneSet({ s, shared, there, may = true, library, setLibrary, addSet, setOpen, describe, person, setPerson, model, bar }: SetsProps & { s: RuleSet }) {
   const r = useR(), { i18n } = useTranslation()
   const projects = useOwnProjects().filter((x) => !x.archived), used = projectsUsing(s.id, projects)
   const [view, setView] = useState<View>('rules'), [asking, setAsking] = useState<Asking | null>(null), [editing, setEditing] = useState<EirRule | 'new' | null>(null), [msg, setMsg] = useState<string | null>(null), [removed, setRemoved] = useState<RuleSet | null>(null), [given, setGiven] = useState<string[]>([])
-  const cur = latest(s), ok = approved(s), st = stateOf(s), me = person.trim(), today = localDate(), talk = useMemo(() => [...oldComments(s), ...(s.talk ?? [])], [s]), n = openOf(s)
-  const put = (next: RuleSet): void => { setLibrary((l) => l.map((x) => (x.id === next.id ? next : x))); setMsg(null); setRemoved(null) }
+  // Of a company, what its server has is what counts: an approval that is on its way is not one yet, and it is not read as one.
+  const theirs = there?.(s.id) ?? null, good = usable(s, theirs, !!there), ok = good && inForce(good), fixed = !may && !!theirs, only = !!there && !theirs && !may, onWay = !!theirs && stateOf(s) === 'approved' && stateOf(theirs) !== 'approved', signers = useSigners(), alone = !!there && may && signers.known && !signers.names.length
+  const cur = latest(s), st = onWay ? stateOf(theirs) : stateOf(s), by = onWay ? undefined : cur.approvedBy, me = person.trim(), today = localDate(), talk = useMemo(() => [...oldComments(s), ...(s.talk ?? [])], [s]), n = openOf(s)
+  /** What was said of a state goes away with it: refused by the server, it is not approved any more. */
+  const [as, setAs] = useState('')
+  const put = (next: RuleSet): void => { setLibrary((l) => l.map((x) => (x.id === next.id ? next : x))); setMsg(null); setAs(''); setRemoved(null) }
   const say = (l: Message[]): void => put({ ...s, talk: l.filter((m) => !m.id.startsWith('old-')) })
   const people = useMemo(() => [...new Set(library.flatMap((x) => [...x.versions.flatMap((v) => v.author.split(', ')), ...(x.talk ?? []).map((m) => m.by)]).map((x) => x.trim()).filter((x) => x && x !== me))], [library, me])
   const news = useMemo(() => newsFor(s, library), [s, library]), close = (): void => setAsking(null)
   const keep = (rule: EirRule): void => { put(putRule(s, me, today, rule, '')); setEditing(null) }
   const drop = (id: string): void => { const was = s; put(editRules(s, me, today, (l) => l.filter((x) => x.id !== id), '')); setEditing(null); setRemoved(was) }
-  const state = [r('Version {{v}}', { v: cur.version }), cur.author, dayText(cur.date), cur.approvedBy && r('approved by {{name}}', { name: cur.approvedBy })].filter(Boolean).join(' · ')
+  const state = [r('Version {{v}}', { v: cur.version }), cur.author, dayText(cur.date), by && r('approved by {{name}}', { name: by })].filter(Boolean).join(' · ')
   const file = (v: RuleSetVersion): void => { if (v.rules.some((x) => x.except?.length)) setAsking('ids'); else save(s.name, exportSetIds(s, v)) }
 
   return (
@@ -155,55 +165,59 @@ function OneSet({ s, shared, library, setLibrary, addSet, setOpen, describe, per
       <button type="button" onClick={() => setOpen(undefined)} className="ws-press mb-2 flex min-h-[32px] items-center gap-1 text-[13px] text-[var(--text-dim)] hover:text-[var(--text)]"><ChevronLeft size={15} aria-hidden />{r('My rules')}</button>
       <div className="mb-4 flex flex-wrap items-start gap-x-4 gap-y-3">
         <div className="min-w-0 flex-1 basis-[260px]">
-          <SetName name={s.name} label={r('Name of the set')} onChange={(name) => put({ ...s, name })} />
+          {fixed ? <h2 className="text-[20px] font-semibold leading-[1.35] [overflow-wrap:anywhere]">{s.name}</h2> : <SetName name={s.name} label={r('Name of the set')} onChange={(name) => put({ ...s, name })} />}
           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-[var(--text-dim)]"><Dot color={COLOR[st]} /><span className="font-medium text-[var(--text)]">{r(versionText(st, cur))}</span>· {state}</p>
           {s.from && <p className="mt-0.5 text-[12.5px] text-[var(--text-faint)]">{r('Copy of “{{name}}”, version {{v}}', { name: s.from.name, v: s.from.version })}</p>}
           <TagList tags={s.tags} />
+          <Whose is={fixed ? 'read' : only ? 'only' : onWay ? 'on-way' : null} signers={signers} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <CopyLink of={{ kind: 'rules', project: '', id: s.id }} name={s.name} facts={[r(versionText(st, cur))]} here={!shared} />
-          {st === 'withdrawn' ? <Primary onClick={() => put(setWithdrawn(s, null, ''))}>{r('Use it again')}</Primary>
+          <CopyLink of={{ kind: 'rules', project: '', id: s.id }} name={s.name} facts={[r(versionText(st, cur))]} here={!shared || only} />
+          {fixed || only ? ok && st !== 'withdrawn' && projects.some((p) => mayChange(p.id)) && <Primary onClick={() => setAsking('use')}>{r('Use in a project')}</Primary>
+            : onWay ? null : st === 'withdrawn' ? <Primary onClick={() => put(setWithdrawn(s, null, ''))}>{r('Use it again')}</Primary>
             : st === 'draft' ? <Primary disabled={!cur.rules.length} onClick={() => setAsking('review')}>{r('Finish it')}</Primary>
               : st === 'review' ? <><Quiet onClick={() => setAsking('changes')}>{r('Ask for changes')}</Quiet><Primary onClick={() => setAsking('approve')}>{r('Approve')}</Primary></>
                 : <Primary onClick={() => setAsking('use')}>{r('Use in a project')}</Primary>}
           <Pop label={r('More')} align="end" button={({ toggle, ref, open }) => <button ref={ref} type="button" aria-label={r('More')} aria-expanded={open} onClick={toggle} className="ws-press grid h-[var(--tap,38px)] w-[var(--tap,38px)] place-items-center rounded-[8px] border border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)] sm:h-[34px] sm:w-[34px]"><MoreHorizontal size={16} aria-hidden /></button>}>
             {(shut) => { const go = (a: Asking): void => { shut(); setAsking(a) }; return <>
               <MenuItem onClick={() => go('copy')}>{r('Make a copy')}</MenuItem>
-              <MenuItem onClick={() => go('tags')}>{r('Tags')}</MenuItem>
+              {!fixed && <MenuItem onClick={() => go('tags')}>{r('Tags')}</MenuItem>}
               <MenuItem onClick={() => { shut(); file(ok ?? cur) }}>{r('Save as IDS file')}</MenuItem>
               <MenuItem disabled={!ok} onClick={() => go('give')}>{r('Give it to your subcontractors')}</MenuItem>
-              {st !== 'withdrawn' && <MenuItem onClick={() => { shut(); put(setWithdrawn(s, me, today)) }}>{r('Take it out of use')}</MenuItem>}
-              <MenuItem danger onClick={() => go('delete')}>{r('Delete set')}</MenuItem>
+              {!fixed && st !== 'withdrawn' && <MenuItem onClick={() => { shut(); put(setWithdrawn(s, me, today)) }}>{r('Take it out of use')}</MenuItem>}
+              {!fixed && <MenuItem danger onClick={() => go('delete')}>{r('Delete set')}</MenuItem>}
             </> }}
           </Pop>
         </div>
       </div>
 
-      {news && news.list.length > 0 && st !== 'withdrawn' && <Banner tone="info" title={r('“{{name}}” has a new version', { name: s.from!.name })} action={<Quiet onClick={() => setAsking('news')}>{r('See what changes')}</Quiet>} />}
-      {msg && <p role="status" className="mb-3 text-[12.5px] text-[var(--text-dim)]">{msg}</p>}
+      {news && news.list.length > 0 && st !== 'withdrawn' && !fixed && <Banner tone="info" title={r('“{{name}}” has a new version', { name: s.from!.name })} action={<Quiet onClick={() => setAsking('news')}>{r('See what changes')}</Quiet>} />}
+      {msg && (!as || as === stamp(s)) && <p role="status" className="mb-3 text-[12.5px] text-[var(--text-dim)]">{msg}</p>}
       <OtherRulesOf ids={given} />
       {removed && <p role="status" className="mb-3 flex items-center gap-3 text-[13px]">{r('Rule removed.')}<Quiet onClick={() => put(removed)}>{r('Undo')}</Quiet></p>}
 
       <Tabs label={s.name} value={view} onChange={setView} tabs={[{ id: 'rules', label: r('Rules'), count: cur.rules.length }, { id: 'talk', label: r('Conversations'), count: n }, { id: 'history', label: r('What has changed') }, { id: 'projects', label: r('Projects'), count: used.length }]} />
 
-      {view === 'rules' && <Rules cur={cur} talk={s.talk ?? []} describe={describe} onOpen={setEditing} onAdd={() => setEditing('new')} me={me} people={people} say={say} gate={<Who person={person} setPerson={setPerson} r={r} />} bar={bar} model={model} draftOf={`rules:${s.id}`} r={r} />}
-      {view === 'talk' && <Threads draftOf={`rules:${s.id}`} messages={talk} me={me} people={people} onChange={say} before={me ? undefined : <Who person={person} setPerson={setPerson} r={r} />}
-        about={(id) => { const x = cur.rules.find((y) => y.id === id); return x ? describe(x) : r('About a rule that is no longer here') }} />}
-      {view === 'history' && <History s={s} sets={library} describe={describe} model={model} onBack={(v) => { put(editRules(s, me, today, () => v.rules, r('Back to version {{v}}.', { v: v.version }))); setView('rules'); setMsg(r('The rules are those of version {{v}} again, in a draft.', { v: v.version })) }} onFile={file} r={r} />}
-      {view === 'projects' && <Fits s={s} onUse={async (id) => { const check = await ruleSetCheck(s); if (check && changeProjects((l) => updateProject(l, id, { check }))) setGiven((l) => [...l.filter((x) => x !== id), id]) }} r={r} />}
+      {view === 'rules' && <Rules fixed={fixed} cur={cur} talk={s.talk ?? []} describe={describe} onOpen={setEditing} onAdd={() => setEditing('new')} me={me} people={people} say={say} gate={<Who person={person} setPerson={setPerson} r={r} />} bar={bar} model={model} draftOf={`rules:${s.id}`} r={r} />}
+      {view === 'talk' && <Only may={!fixed}><Threads draftOf={`rules:${s.id}`} messages={talk} me={me} people={people} onChange={say} before={me ? undefined : <Who person={person} setPerson={setPerson} r={r} />}
+        about={(id) => { const x = cur.rules.find((y) => y.id === id); return x ? describe(x) : r('About a rule that is no longer here') }} /></Only>}
+      {view === 'history' && <History s={s} sets={library} describe={describe} model={model} fixed={fixed} onBack={(v) => { put(editRules(s, me, today, () => v.rules, r('Back to version {{v}}.', { v: v.version }))); setView('rules'); setMsg(r('The rules are those of version {{v}} again, in a draft.', { v: v.version })) }} onFile={file} r={r} />}
+      {view === 'projects' && good && <Fits s={good} onUse={async (id) => { const check = mayChange(id) && await ruleSetCheck(good); if (check && changeProjects((l) => updateProject(l, id, { check }))) setGiven((l) => [...l.filter((x) => x !== id), id]) }} r={r} />}
       {view === 'projects' && (used.length ? <ul className="divide-y divide-[var(--border)] rounded-[10px] border border-[var(--border)] bg-[var(--surface)]">{used.map((u) => <li key={u.project.id}><button type="button" onClick={() => { history.pushState(null, '', `${import.meta.env.BASE_URL}workspace/projects/${u.project.id}`); notifyNav() }} className="flex w-full items-center gap-3 px-4 py-3 text-left text-[13.5px] hover:bg-[var(--surface-2)]"><span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{u.project.name}</span><span className="text-[12.5px] text-[var(--text-dim)]">{ok && u.version < ok.version ? r('It has version {{a}}; the last one is {{b}}', { a: u.version, b: ok.version }) : r('Version {{v}}', { v: u.version })}</span></button></li>)}</ul>
         : <p className="py-6 text-[13px] text-[var(--text-dim)]">{ok ? r('No project uses it yet.') : r('A project can use it once it is approved.')}</p>)}
 
       {editing && <RuleForm key={editing === 'new' ? 'new' : editing.id} rule={editing === 'new' ? undefined : editing} elements={model?.elements ?? null} model={model?.name} known={tagsOf(library)} onSave={keep} onDelete={editing === 'new' ? undefined : () => drop(editing.id)} onClose={() => setEditing(null)} />}
 
-      {asking === 'review' && <Say title={r('Finish “{{name}}”', { name: s.name })} me={me} person={person} setPerson={setPerson} note={cur.note} label={r('What have you changed, and why?')} go={r('Send it to review')} onClose={close} r={r}
-        onGo={(note) => { const x = submitForReview(s); put({ ...x, versions: x.versions.map((v, i) => (i === x.versions.length - 1 ? { ...v, note, author: v.author || me } : v)) }); close(); setMsg(r('It waits for somebody to approve it.')) }}>{r('Somebody else reads it before projects use it.')}</Say>}
+      {asking === 'review' && alone && <Say title={r('Finish “{{name}}”', { name: s.name })} me={me} person={person} setPerson={setPerson} note={cur.note} label={r('What have you changed, and why?')} go={r('Approve it myself')} onClose={close} r={r}
+        onGo={(note) => { const x = submitForReview(s), y = approveLatest({ ...x, versions: x.versions.map((v, i) => (i === x.versions.length - 1 ? { ...v, note, author: v.author || me } : v)) }, me, true); if ('error' in y) return; put(y); close(); setMsg(r('Approved. Projects can use it.')); setAs(stamp(y)) }}>{r('You are the only one who can approve rules here, so nobody else has to look at them. The history will say that you approved your own.')}</Say>}
+      {asking === 'review' && !alone && <Say title={r('Finish “{{name}}”', { name: s.name })} me={me} person={person} setPerson={setPerson} note={cur.note} label={r('What have you changed, and why?')} go={r('Send it to review')} onClose={close} r={r}
+        onGo={(note) => { const x = submitForReview(s); put({ ...x, versions: x.versions.map((v, i) => (i === x.versions.length - 1 ? { ...v, note, author: v.author || me } : v)) }); close(); setMsg(signers.names.length ? r('It waits for {{who}} to approve it.', { who: signers.said }) : r('It waits for somebody to approve it.')); setAs(stamp(submitForReview(s))) }}>{r('Somebody else reads it before projects use it.')}</Say>}
       {asking === 'changes' && <Say title={r('Ask for changes')} me={me} person={person} setPerson={setPerson} label={r('What has to change?')} go={r('Send')} need onClose={close} r={r}
         onGo={(text) => { put({ ...backToDraft(s), talk: start(s.talk ?? [], me, text) }); close() }} />}
-      {asking === 'approve' && <Approve s={s} sets={library} describe={describe} person={person} setPerson={setPerson} open={n} onClose={close} r={r} onGo={(alone) => { const x = approveLatest(s, me, alone); if ('error' in x) return; put(x); close(); setMsg(r('Approved. Projects can use it.')) }} />}
+      {asking === 'approve' && <Approve s={s} sets={library} describe={describe} person={person} setPerson={setPerson} open={n} onClose={close} r={r} onGo={(alone) => { const x = approveLatest(s, me, alone); if ('error' in x) return; put(x); close(); setMsg(r('Approved. Projects can use it.')); setAs(stamp(x)) }} />}
       {asking === 'copy' && <Copy s={s} onClose={close} r={r} onGo={(v, name) => { close(); addSet(copySet(s, v, name, me, today, '')) }} />}
       {asking === 'tags' && <Tags s={s} known={tagsOf(library)} onClose={close} r={r} onGo={(tags) => { const { tags: _, ...rest } = s; put(tags.length ? { ...rest, tags } : rest); close() }} />}
-      {asking === 'use' && ok && <Use projects={projects} onClose={close} r={r} onGo={async (ids) => { const check = await ruleSetCheck(s); const done = !!check && changeProjects((l) => ids.reduce((a, id) => updateProject(a, id, { check }), l)); close(); if (done) setGiven(ids); setMsg(done ? r('Done. Their next check uses these rules.') : r('Not saved: this browser has no storage left.')) }} already={new Set(used.filter((u) => u.version === ok.version).map((u) => u.project.id))} />}
+      {asking === 'use' && ok && good && <Use old={good !== s || inForce(s) !== latest(s) ? inForce(good)?.version : undefined} projects={projects.filter((p) => mayChange(p.id))} onClose={close} r={r} onGo={async (ids) => { const check = await ruleSetCheck(good); const done = !!check && changeProjects((l) => ids.reduce((a, id) => updateProject(a, id, { check }), l)); close(); if (done) setGiven(ids); setMsg(done ? r('Done. Their next check uses these rules.') : r('Not saved: this browser has no storage left.')) }} already={new Set(used.filter((u) => u.version === ok.version).map((u) => u.project.id))} />}
       {asking === 'give' && <Dialog title={r('Give it to your subcontractors')} onClose={close}><GiveLink set={s} issuer={me} own bare /></Dialog>}
       {asking === 'ids' && <Dialog title={r('Save as IDS file')} onClose={close} footer={<><Quiet onClick={close}>{r('Cancel')}</Quiet><Primary onClick={() => { save(s.name, exportSetIds(s, ok ?? cur)); close() }}>{r('Save')}</Primary></>}><p className="text-[13px]">{r('This set has exceptions, and the IDS format has no way to say them. Here they work. Another program ignores them and will show more errors.')}</p></Dialog>}
       {asking === 'delete' && <Dialog title={r('Delete “{{name}}”?', { name: s.name })} onClose={close} footer={<><Quiet onClick={close}>{r('Cancel')}</Quiet><Danger onClick={() => { setOpen(undefined); setLibrary((l) => l.filter((x) => x.id !== s.id)) }}>{r('Delete set')}</Danger></>}><p className="text-[13px]">{r('Its versions and comments are deleted. Projects that use it keep the version they have.')}</p></Dialog>}
@@ -212,8 +226,8 @@ function OneSet({ s, shared, library, setLibrary, addSet, setOpen, describe, per
   )
 }
 
-function Rules({ cur, talk, describe, onOpen, onAdd, me, people, say, gate, bar, model, draftOf, r }: {
-  /** Tried on it, each rule says what it finds. */ model: ModelElements | null; draftOf: string
+function Rules({ fixed, cur, talk, describe, onOpen, onAdd, me, people, say, gate, bar, model, draftOf, r }: {
+  /** They are read, and nothing else. */ fixed?: boolean; /** Tried on it, each rule says what it finds. */ model: ModelElements | null; draftOf: string
   cur: RuleSetVersion; talk: Message[]; describe: (x: EirRule) => string; onOpen: (x: EirRule) => void; onAdd: () => void; me: string; people: string[]; say: (l: Message[]) => void; gate: ReactNode; bar: ReactNode; r: R
 }) {
   const [q, setQ] = useState(''), [on, setOn] = useState<string | null>(null), [n, setN] = useState(60)
@@ -225,27 +239,27 @@ function Rules({ cur, talk, describe, onOpen, onAdd, me, people, say, gate, bar,
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {cur.rules.length > 8 ? <Find value={q} onChange={setQ} label={r('Search a rule')} /> : <span className="flex-1" />}
-        {bar}<Quiet onClick={onAdd}><Plus size={14} aria-hidden />{r('Add a rule')}</Quiet>
+        {bar}{!fixed && <Quiet onClick={onAdd}><Plus size={14} aria-hidden />{r('Add a rule')}</Quiet>}
       </div>
       {model && specs.size > 0 && <p role="status" data-testid="set-tried" className="mb-3 text-[14px] [overflow-wrap:anywhere]"><span className="font-medium">{model.name}</span>: {busy || outcomes.length < specs.size ? r('Looking at the model…') : [bad ? r('{{a}} of {{b}} rules are not met', { a: bad, b: specs.size }) : !dark && r('no rule fails'), dark > 0 && r('{{n}} could not be checked', { n: dark }), none > 0 && r('{{n}} find nothing to look at in it', { n: none })].filter(Boolean).join(' · ')}</p>}
-      {!cur.rules.length && <p className="py-6 text-[13px] text-[var(--text-dim)]">{r('No rules yet. Add the first one.')}</p>}
+      {!cur.rules.length && !fixed && <p className="py-6 text-[13px] text-[var(--text-dim)]">{r('No rules yet. Add the first one.')}</p>}
       {cur.rules.length > 0 && !list.length && <p role="status" className="py-6 text-[13px] text-[var(--text-dim)]">{r('None is like that.')}</p>}
       {list.length > 0 && <ul className="divide-y divide-[var(--border)] rounded-[10px] border border-[var(--border)] bg-[var(--surface)]">
         {list.slice(0, n).map(({ x, text }) => { const open = openThreads(talk, x.id).length; return (
           <li key={x.id} className="px-1">
             <div className="flex items-start gap-1">
-              <div className="min-w-0 flex-1"><button type="button" onClick={() => onOpen(x)} className="w-full rounded-[8px] px-3 py-2.5 text-left hover:bg-[var(--surface-2)]">
+              <div className="min-w-0 flex-1"><button type="button" disabled={fixed} onClick={() => onOpen(x)} className="w-full rounded-[8px] px-3 py-2.5 text-left enabled:hover:bg-[var(--surface-2)]">
                 {x.message && !text.startsWith(x.message) && !x.message.includes('→') && <span className="block text-[13.5px] font-medium [overflow-wrap:anywhere]">{x.message}</span>}
-                <span className={`line-clamp-2 text-[13px] [overflow-wrap:anywhere] ${x.message && !x.message.includes('→') ? 'text-[var(--text-dim)]' : ''} ${x.severity === 'ignored' ? 'text-[var(--text-faint)] line-through' : ''}`}>{text}</span>
+                <span className={`${fixed ? '' : 'line-clamp-2'} text-[13px] [overflow-wrap:anywhere] ${x.message && !x.message.includes('→') ? 'text-[var(--text-dim)]' : ''} ${x.severity === 'ignored' ? 'text-[var(--text-faint)] line-through' : ''}`}>{text}</span>
                 <TagList tags={[...(x.severity === 'warning' ? [r('Only a warning')] : x.severity === 'info' ? [r('Only a note')] : x.severity === 'ignored' ? [r('Not checked')] : []), ...(x.tags ?? [])]} />
               </button>
               {/* Apart: the rule opens the rule, and what it found opens the pieces. */}
               {model && ((y) => { const o = y && of(y); return o && <div className="px-3 pb-2 -mt-1"><Result o={o} r={r} specs={[y]} model={model} title={text} /></div> })(specs.get(x.id))}
               </div>
               {((d) => d && dataSentence(wsLocale(), d.name) && <What of={d} mark={d.name} className="mt-[10px]" />)(dataOfRule(x))}
-              <button type="button" aria-expanded={on === x.id} aria-label={r('Talk about this rule')} onClick={() => setOn(on === x.id ? null : x.id)} className={`ws-press mt-1.5 inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-[8px] px-1.5 text-[12px] tabular-nums hover:bg-[var(--surface-2)] ${open ? 'text-[var(--text)]' : 'text-[var(--text-faint)]'}`}><MessageSquare size={14} aria-hidden />{open || ''}</button>
+              {(!fixed || open > 0) && <button type="button" aria-expanded={on === x.id} aria-label={r('Talk about this rule')} onClick={() => setOn(on === x.id ? null : x.id)} className={`ws-press mt-1.5 inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-[8px] px-1.5 text-[12px] tabular-nums hover:bg-[var(--surface-2)] ${open ? 'text-[var(--text)]' : 'text-[var(--text-faint)]'}`}><MessageSquare size={14} aria-hidden />{open || ''}</button>}
             </div>
-            {on === x.id && <div className="px-3 pb-3 pt-1"><Threads draftOf={draftOf} messages={talk} me={me} people={people} on={x.id} onChange={say} before={me ? undefined : gate} /></div>}
+            {on === x.id && <div className="px-3 pb-3 pt-1"><Only may={!fixed}><Threads draftOf={draftOf} messages={talk} me={me} people={people} on={x.id} onChange={say} before={me || fixed ? undefined : gate} /></Only></div>}
           </li>
         ) })}
       </ul>}
@@ -256,7 +270,7 @@ function Rules({ cur, talk, describe, onOpen, onAdd, me, people, say, gate, bar,
 
 /** The name, written where it is read. As many lines as it needs: on a phone a long one does not fit in one. */
 function SetName({ name, label, onChange }: { name: string; label: string; onChange: (name: string) => void }) {
-  const [t, setT] = useState(name), type = 'px-1.5 text-[18px] font-semibold leading-[1.35] [overflow-wrap:anywhere]'
+  const [t, setT] = useState(name), type = 'px-1.5 text-[20px] font-semibold leading-[1.35] [overflow-wrap:anywhere]'
   useEffect(() => setT(name), [name])
   return (
     <div className="-ml-1.5 grid">
@@ -281,7 +295,7 @@ function Changes({ before, after, describe, r }: { before: EirRule[]; after: Eir
   )
 }
 
-function History({ s, sets, describe, model, onBack, onFile, r }: { s: RuleSet; sets: readonly RuleSet[]; describe: (x: EirRule) => string; model: ModelElements | null; onBack: (v: RuleSetVersion) => void; onFile: (v: RuleSetVersion) => void; r: R }) {
+function History({ s, sets, describe, model, fixed, onBack, onFile, r }: { fixed?: boolean; s: RuleSet; sets: readonly RuleSet[]; describe: (x: EirRule) => string; model: ModelElements | null; onBack: (v: RuleSetVersion) => void; onFile: (v: RuleSetVersion) => void; r: R }) {
   const l = [...s.versions].reverse(), [open, setOpen] = useState<number | null>(l[0]?.version ?? null)
   return (
     <div className="space-y-4">
@@ -296,7 +310,7 @@ function History({ s, sets, describe, model, onBack, onFile, r }: { s: RuleSet; 
             {see && <div className="mt-2.5 space-y-2.5">
               {v.note && <p className="whitespace-pre-line text-[13px]">{r(v.note)}</p>}
               {prev ? <>{prev.original && <p className="text-[12.5px] text-[var(--text-dim)]">{r('What is different from “{{name}}”, version {{v}}:', { name: prev.original, v: prev.version })}</p>}<Changes before={prev.rules} after={v.rules} describe={describe} r={r} /></> : <p className="text-[12.5px] text-[var(--text-dim)]">{r('{{n}} rules', { n: v.rules.length })}</p>}
-              <div className="flex flex-wrap gap-2">{i > 0 && <Quiet onClick={() => onBack(v)}>{r('Go back to this one')}</Quiet>}<Quiet onClick={() => onFile(v)}>{r('Save as IDS file')}</Quiet></div>
+              <div className="flex flex-wrap gap-2">{i > 0 && !fixed && <Quiet onClick={() => onBack(v)}>{r('Go back to this one')}</Quiet>}<Quiet onClick={() => onFile(v)}>{r('Save as IDS file')}</Quiet></div>
             </div>}
           </li>
         ) })}
@@ -357,7 +371,7 @@ function Approve({ s, sets, describe, person, setPerson, open, onGo, onClose, r 
 }
 
 function Copy({ s, onGo, onClose, r }: { s: RuleSet; onGo: (v: RuleSetVersion, name: string) => void; onClose: () => void; r: R }) {
-  const [name, setName] = useState(r('{{name}} (copy)', { name: s.name })), [v, setV] = useState((approved(s) ?? latest(s)).version)
+  const [name, setName] = useState(r('{{name}} (copy)', { name: s.name })), [v, setV] = useState((inForce(s) ?? latest(s)).version)
   return (
     <Dialog title={r('Make a copy')} onClose={onClose} footer={<><Quiet onClick={onClose}>{r('Cancel')}</Quiet><Primary disabled={!name.trim()} onClick={() => onGo(s.versions.find((x) => x.version === v)!, name.trim())}>{r('Make a copy')}</Primary></>}>
       <div className="space-y-4">
@@ -378,11 +392,11 @@ function Tags({ s, known, onGo, onClose, r }: { s: RuleSet; known: string[]; onG
   )
 }
 
-function Use({ projects, already, onGo, onClose, r }: { projects: Array<{ id: string; name: string; check: { kind: string } }>; already: Set<string>; onGo: (ids: string[]) => void; onClose: () => void; r: R }) {
+function Use({ projects, old, already, onGo, onClose, r }: { projects: Array<{ id: string; name: string; check: { kind: string } }>; /** A newer one waits for a yes: the one that is used is this. */ old?: number; already: Set<string>; onGo: (ids: string[]) => void; onClose: () => void; r: R }) {
   const [on, setOn] = useState<string[]>([])
   if (!projects.length) return <Dialog title={r('Use in a project')} onClose={onClose} footer={<><Quiet onClick={onClose}>{r('Cancel')}</Quiet><Primary onClick={() => { history.pushState(null, '', `${import.meta.env.BASE_URL}workspace/projects`); notifyNav() }}>{r('Go to projects')}</Primary></>}><p className="text-[13px]">{r('You have no projects yet. When you make one, choose these rules in “Checked against”.')}</p></Dialog>
   return (
-    <Dialog title={r('Use in a project')} onClose={onClose} footer={<><Quiet onClick={onClose}>{r('Cancel')}</Quiet><Primary disabled={!on.length} onClick={() => onGo(on)}>{r('Use')}</Primary></>}>
+    <Dialog title={r('Use in a project')} onClose={onClose} footer={<><Quiet onClick={onClose}>{r('Cancel')}</Quiet><Primary disabled={!on.length} onClick={() => onGo(on)}>{old ? r('Use v{{n}}, the approved one', { n: old }) : r('Use')}</Primary></>}>
       <ul className="divide-y divide-[var(--border)]">
         {projects.map((p) => <li key={p.id}><label className="flex min-h-[var(--tap,40px)] sm:min-h-[40px] cursor-pointer items-center gap-3 py-1.5 text-[13.5px]"><input type="checkbox" className="accent-[var(--accent)]" disabled={already.has(p.id)} checked={already.has(p.id) || on.includes(p.id)} onChange={(e) => setOn(e.target.checked ? [...on, p.id] : on.filter((x) => x !== p.id))} /><span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{p.name}</span>{p.check.kind === 'ids' && !already.has(p.id) && <span className="text-[12px] text-[var(--text-faint)]">{r('Its rules are replaced')}</span>}</label></li>)}
       </ul>

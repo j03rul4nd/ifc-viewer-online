@@ -10,6 +10,8 @@ import type { Reach } from '../../../lib/workspace/links/reach'
 import { lastOnes, likely, passedTo, type Why } from '../../../lib/workspace/pass/likely'
 import { pass } from '../../../lib/workspace/pass/outbox'
 import { shareNow, useSharing } from '../../../lib/workspace/share/live'
+import { outOf } from '../../../lib/workspace/share/confirmed'
+import { mayText } from './may'
 import { useLinker } from '../links/useLink'
 import { Pop } from '../Pop'
 import { ShareWindow } from '../sections/company/ShareLine'
@@ -35,15 +37,16 @@ async function fileFor(x: Passable): Promise<File | null> {
 }
 
 export function PassButton({ list: asked, row, text }: { list: readonly Passable[]; /** One of many in a list. */ row?: boolean; /** Its word is always seen. */ text?: boolean }) {
-  const g = useG(), { on, people } = useTogether(), { linkOf } = useLinker(), named = useVersionName(), [last, setLast] = useState<Readonly<Record<string, Newer>>>({})
+  const g = useG(), { on, people } = useTogether(), { linkOf } = useLinker(), named = useVersionName(), { mine } = useSharing(), [last, setLast] = useState<Readonly<Record<string, Newer>>>({})
   const list = asked.map((x): Passable => { const n = last[x.of.id ?? '']; return n ? { ...x, of: n.thing, name: named(n.thing) || x.name.replace(n.label, n.last.label) } : x }), ways = list.map((x) => wayOf(x.of, linkOf(x.of).reach))
   if (!on || people.length < 2 || !list.length || ways.some((w) => !w)) return null
+  const stays = list.filter((x, k) => ways[k] === 'link' && outOf(x.of, mine) === 'held')
   return (
     <Pop label={g('Pass on')} width={300} align="end" button={({ toggle, ref, open }) => (
       <button ref={ref} type="button" data-testid="pass" aria-expanded={open} aria-label={g('Pass on')} title={g('Pass it to somebody of your company')} onClick={toggle}
         className={`shrink-0 inline-flex items-center justify-center gap-1.5 h-[44px] min-w-[44px] sm:h-[34px] sm:min-w-[34px] rounded-[8px] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] ${row ? '' : 'sm:px-2.5'} ${ring}`}>
         <Send aria-hidden size={16} />{!row && <span className={text ? '' : 'max-sm:hidden'}>{g('Pass on')}</span>}</button>)}>
-      {(close) => <Whom list={list} old={<BeforeOld list={list} onLast={(was, x) => setLast({ ...last, [was.id!]: x })} />} share={ways.includes('share') ? list.find((_, k) => ways[k] === 'share')!.of.project : ''} onDone={close} onPass={async (to, note) => {
+      {(close) => stays.length ? <p role="status" data-testid="pass-held" className="p-3.5 text-[13px] [overflow-wrap:anywhere]">{g('“{{what}}” is only on this computer: nobody else could open it.', { what: stays[0].name })} {mayText(g, stays[0].of.project)}</p> : <Whom list={list} old={<BeforeOld list={list} onLast={(was, x) => setLast({ ...last, [was.id!]: x })} />} share={ways.includes('share') ? list.find((_, k) => ways[k] === 'share')!.of.project : ''} onDone={close} onPass={async (to, note) => {
         const files = (await Promise.all(list.map((x, k) => (ways[k] === 'file' ? fileFor(x) : null)))).flatMap((f) => f ?? []), things = list.filter((_, k) => ways[k] !== 'file').map((x) => ({ thing: x.of, title: x.name.slice(0, 200) })), project = list[0].of.project
         if (files.length && project) things.push({ thing: { kind: 'project', project }, title: '' })
         await pass({ to, note, things, files })

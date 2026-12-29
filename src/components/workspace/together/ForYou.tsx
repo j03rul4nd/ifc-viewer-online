@@ -33,6 +33,8 @@ import Hear from './Hear'
 import PassedFiles from './PassedFiles'
 import { NewerOne, useVersionName } from './Newer'
 import { said } from './NotHere'
+import Measured from './Measured'
+import { useProjects } from '../../../lib/workspace/projects/store'
 import { bodyOf, groupsOf, manyOf, sayOf } from './says'
 import { useG } from './strings'
 import { bringFor, openPassed, openThing, usePassed, type Busy } from './usePassed'
@@ -141,6 +143,7 @@ function One({ n: got, onDone, onTalk, onClose }: { n: ApiNotice; onDone: (more?
       {several && titled.length > 0 && <ul className="w-full">{titled.map((t, k) => <li key={k}><button type="button" onClick={() => void openPassed(n.passed!, t.thing).then((ok) => { if (ok) onClose() })} className={`w-full min-h-[44px] sm:min-h-[34px] truncate text-left text-[13px] text-[var(--accent-text)] hover:underline underline-offset-2 rounded-[6px] ${ring}`}>{t.title}</button></li>)}</ul>}
       {text && !(several && go.do === 'open') && <Quiet disabled={x.busy?.is === 'down'} onClick={run} className="!text-[var(--text)] !h-auto min-h-[44px] sm:min-h-[34px] max-w-full !whitespace-normal text-left">{text}</Quiet>}
       {go.do === 'keep' && x.there && <p className="w-full text-[13px] text-[var(--text-dim)]">{g('It is kept in {{project}}', { project: go.project.name })}</p>}
+      {thing?.kind === 'issue' && <OfOld id={thing.id} project={thing.project} />}
       <NewerOne thing={thing} onGo={() => { onDone(); onClose() }} />
       {n.passed?.files.length === 1 && x.open && <button type="button" className={small} onClick={() => void x.open!()}>{g('See it')}</button>}
       {!!n.passed?.files.length && <button type="button" className={small} onClick={() => void x.save()}>{g('Download')}</button>}
@@ -148,6 +151,8 @@ function One({ n: got, onDone, onTalk, onClose }: { n: ApiNotice; onDone: (more?
     </Line>
   )
 }
+/** What was given was measured in a version that is not the last one any more. */
+function OfOld({ id, project }: { id?: string; project: string }) { const i = useIssues()?.find((x) => x.guid === id), p = useProjects().find((x) => x.id === project); return i ? <Measured i={i} p={p} className="w-full" /> : null }
 /** Said there, as if it was open. */
 function Reply({ n, who, onDone }: { n: ApiNotice; who: string; onDone: () => void }) {
   const g = useG(), [text, setText] = useState(''), [bad, setBad] = useState(false), [busy, setBusy] = useState(false), label = g('Answer {{who}}', { who })

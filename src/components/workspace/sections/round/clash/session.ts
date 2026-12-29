@@ -2,6 +2,7 @@
 // section never stops one. One at a time, and never while a version is being
 // taken in: two engines at once is how a tab dies.
 
+import { CLASH_CAME } from '../../../../../lib/workspace/round-clash/store'
 import { ofPresent } from '../../../../../lib/workspace/round-affected/present'
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import type { Signs } from '../../../../../lib/evidence/seats'
@@ -84,6 +85,7 @@ export function createClashes(engine: () => Promise<ClashEngine>) {
 
 export const clashes = createClashes(() => import('./engine').then((m) => m.engine))
 holdCovers(() => !!clashes.looking())
+if (typeof addEventListener === 'function') addEventListener(CLASH_CAME, (e) => clashes.again([(e as CustomEvent<string>).detail]))
 
 export const useClashesFound = (): number => useSyncExternalStore(clashes.subscribe, clashes.found, () => 0)
 /** The projects whose clashes are being looked for now. */

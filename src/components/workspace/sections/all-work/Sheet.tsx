@@ -22,7 +22,8 @@ import { dueText as dayText } from '../../dates'
 import { wsLocale } from '../../i18n'
 import { Pop } from '../../Pop'
 import { Threads } from '../../Threads'
-import { NotThere, Writing } from '../../together/Here'
+import { Writing } from '../../together/Here'
+import { NotThere } from '../../together/ShareAsk'
 import What, { Told } from '../../what/What'
 import CopyLink from '../../links/CopyLink'
 import { linkedEntry } from '../../links/entry'
@@ -71,6 +72,7 @@ const link = `inline-flex items-center gap-1.5 min-h-[var(--tap,36px)] sm:min-h-
 const box = 'block w-full rounded-[8px] bg-transparent hover:bg-[var(--surface-2)] focus:bg-[var(--surface-2)] focus:outline focus:outline-2 focus:outline-[var(--accent)] resize-none [field-sizing:content]'
 
 /** What its person answered, and what comes next: the same box as on its own page. */
+const Measured = page(() => import('../../together/Measured'))
 const Answered = page(() => import('../round/send/Talk')), Given = page(() => import('../../acts/Given'))
 
 export default function Sheet({ e, all, onClose, onOpen }: { e: Entry; all: All; onClose: () => void; onOpen: (key: string) => void }) {
@@ -102,7 +104,7 @@ export default function Sheet({ e, all, onClose, onOpen }: { e: Entry; all: All;
       {!d && <OnlyYours project={e.projectId} className="mb-2" />}
       <Happened thing={thing} className="mb-2" />
       {d ? <p className="text-[20px] leading-[26px] font-semibold tracking-[-0.015em] [overflow-wrap:anywhere]"><What of={{ kind: 'version', project: d.project, delivery: d.delivery }}>{e.title}</What></p>
-        : <Only may={may}><Lit thing={thing} field="title"><Body key={`t${e.key}`} line id={e.key} other={other} label={a('Title')} text={e.title} onSave={(title, over) => save({ title, ...(over ? { over } : {}) })}
+        : <Only may={may}><Lit thing={thing} field="title"><Body key={`t${e.key}`} line id={e.key} other={other} thing={thing} label={a('Title')} text={e.title} onSave={(title, over) => save({ title, ...(over ? { over } : {}) })}
           className={`${box} -mx-2 w-[calc(100%+16px)] px-2 py-1 text-[20px] leading-[26px] font-semibold tracking-[-0.015em]`} /></Lit></Only>}
       {thing && <TwiceLines project={e.projectId} thing={thing} />}
       {i?.site?.view && isSiteOn() ? <div className="mt-3 empty:hidden"><Suspense fallback={null}><IssuePhoto issue={i} /></Suspense></div> : picture && <div data-cover-card className="mt-3 max-w-[360px]"><Cover of={d && d.project.deliveries.length > 1 ? { kind: 'changes', project: d.project, delivery: d.delivery } : picture} size="md" says={!!d && d.project.deliveries.length > 1} otherwise={null} /></div>}
@@ -121,6 +123,7 @@ export default function Sheet({ e, all, onClose, onOpen }: { e: Entry; all: All;
         {w && w.kind === 'task' && !e.as && isOpen(e) && <Line label={a('It comes back')}><EveryPick e={e} all={all} /></Line>}
         {e.as !== 'note' && fields.length > 0 && <Suspense fallback={null}><OwnFields key={e.key} fields={fields} said={e.own} people={all.people.map((p) => p.id === ME ? all.me || p.name : p.name)} onSay={(own, name, says) => void all.act([[e, { own }]], says ? th('“{{name}}”: {{field}}, {{value}}.', { name: e.title, field: name, value: says }) : th('“{{name}}”: {{field}} is empty now.', { name: e.title, field: name }))} line={(label, value, id) => <Line key={id} label={label}>{value}</Line>} /></Suspense>}
       </dl></Only>}
+      {i && <Suspense fallback={null}><Measured i={i} p={all.projects.find((x) => x.id === i.projectId)} className="mt-3" /></Suspense>}
       {i && <Theirs i={i} />}
       {!d && may && isOpen(e) && <Usual e={e} all={all} />}
 
@@ -129,7 +132,7 @@ export default function Sheet({ e, all, onClose, onOpen }: { e: Entry; all: All;
       {/* Its photos are below: what the message leaves out matters once there is a message. */ tellable(e) && w && told === e.key && <TellFiles e={e} all={all} />}
       {i && isOpen(e) && e.who[0] !== ME && message && <div className="mt-3"><Quiet onClick={() => openWorkspace(message)}>{a('Write to {{who}}', { who: all.name(e.who[0]) })}</Quiet></div>}
 
-      {!d && <Only may={may}><Lit thing={thing} field="text"><Body key={`b${e.key}`} id={e.key} other={other} text={text} onSave={(v, over) => save({ text: v, ...(over ? { over } : {}) })} className={`${box} -mx-2 mt-3 w-[calc(100%+16px)] px-2 py-1.5 text-[13px] leading-[20px] placeholder:text-[var(--hint,var(--text-faint))]`} /></Lit></Only>}
+      {!d && <Only may={may}><Lit thing={thing} field="text"><Body key={`b${e.key}`} id={e.key} other={other} thing={thing} text={text} onSave={(v, over) => save({ text: v, ...(over ? { over } : {}) })} className={`${box} -mx-2 mt-3 w-[calc(100%+16px)] px-2 py-1.5 text-[13px] leading-[20px] placeholder:text-[var(--hint,var(--text-faint))]`} /></Lit></Only>}
       {!d && <Only may={may}><div className="mt-2"><Labels key={e.key} e={e} all={all} /></div></Only>}
       {i && <About i={i} all={all} />}
       {!d && <Suspense fallback={null}><Given e={e} all={all} /></Suspense>}

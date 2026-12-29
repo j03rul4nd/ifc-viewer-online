@@ -240,7 +240,7 @@ function dueOf(i: ReviewItem, input: ReviewInput): Decision | undefined {
 
 /** Why this person and not another: what is true of them. `place`: the name of a discipline. */
 export const becauseText = (x: Who, w: Words, place: (stream: string) => string): string =>
-  x.why === 'pair' ? w.t('{{who}} already has clashes between {{a}} and {{b}}.', { who: x.who, a: place(x.of[0]), b: place(x.of[1]) }) : x.why === 'same' ? w.t('{{who}} took another one like this.', { who: x.who }) : w.t('{{who}} already has problems of this discipline.', { who: x.who })
+  x.why === 'pair' && x.of.every(place) ? w.t('{{who}} already has clashes between {{a}} and {{b}}.', { who: x.who, a: place(x.of[0]), b: place(x.of[1]) }) : x.why === 'same' ? w.t('{{who}} took another one like this.', { who: x.who }) : w.t('{{who}} already has problems of this discipline.', { who: x.who })
 
 /** It fails in this version, and what nobody can tell is if it did before (lib/workspace/decide/review). What failed before and cannot be looked for now has no one to be given to. */
 const failsNow = (i: ReviewItem): boolean => i.about === 'problems' && i.actions.includes('assign')

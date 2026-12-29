@@ -62,6 +62,8 @@ export function agreedOn(was: Short | undefined, onBoth?: (thing: string, field:
     }
   }
 }
+/** What of a thing is not as the last time that both agreed. */
+export const changedSince = (was: Short, thing: string, v: Partial<Record<Kept, string>>): Set<Kept> => { const b = was[thing]?.split('.'); return new Set(b ? order(thing).filter((f, k) => v[f] !== undefined && !!b[k] && short(v[f]!) !== b[k]) : []) }
 /** Something here is not as in the other copy: it has to be sent. */
 export const differs = (mine: Values, theirs: Values): boolean => [...mine].some(([k, v]) => { const t = theirs.get(k); return !t || order(k).some((f) => v[f] !== undefined && v[f] !== t[f]) })
 

@@ -15,6 +15,7 @@ import { wsLocale } from '../../i18n'
 import { roundT, type Rt } from './strings'
 import { disciplineText, rowText } from './words'
 import { goalsOf } from './goals'
+import { mayChange } from '../../../../lib/workspace/live/together'
 import type { Engine } from './session'
 
 /** Its code says it is that very model: a person has to say which of the two is wrong. */
@@ -25,11 +26,19 @@ const sameContainer = (projectId: string, d: Delivery): boolean => {
 
 const said: Rt = (t, v) => roundT(wsLocale(), t, v)
 const find = (id: string) => loadProjects().find((p) => p.id === id)
+/** Where this person can add a version. */
+const theirs = () => loadProjects().filter((p) => mayChange(p.id))
 
 export const engine: Engine = {
-  open: (file, signal) => openFile(file, signal),
+  // The very same file is said wherever it is; as a version it is only offered where it can be added.
+  open: async (file, signal) => { const o = await openFile(file, signal); return o.proposal.kind === 'twin' ? o : { ...o, proposal: proposeIntake(theirs(), o.facts) } },
+  barred: (facts) => {
+    if (theirs().length === loadProjects().length) return null
+    const p = proposeIntake(loadProjects(), facts), c = p.kind === 'sure' ? [p.pick] : p.kind === 'ask' ? p.candidates.filter((x) => points(x)) : []
+    return c.length && c.every((x) => !mayChange(x.projectId)) ? c[0].projectId : null
+  },
   look: (file, signal) => lookAt(file, signal),
-  plan: async (files, into, one) => { const projects = loadProjects().filter((p) => !p.example); return { projects, guess: one ? guessSet(projects, files, await knownIds(projects)) : guessPlan(projects, files, await knownIds(projects), into) } },
+  plan: async (files, into, one) => { const projects = theirs().filter((p) => !p.example); return { projects, guess: one ? guessSet(projects, files, await knownIds(projects)) : guessPlan(projects, files, await knownIds(projects), into) } },
   goals: (p) => goalsOf(p, p.guess.choice, { row: (x, y) => rowText(said, x, y), discipline: (c) => disciplineText(said, c) }),
   unsaid: (projectId, p) => { const x = find(projectId); return !!x?.deliveries.length && (p.kind === 'new' || (p.kind === 'ask' && !p.candidates[0].as && !points(p.candidates[0]))) && p.discipline === 'X' && chainDiscipline(x) !== 'X' },
   chain: (projectId, discipline, fileName) => { const p = find(projectId); return p ? chainFor(p, discipline, fileName).stream : '' },

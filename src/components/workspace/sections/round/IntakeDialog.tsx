@@ -14,6 +14,7 @@ import type { IntakeCandidate, IntakeProposal } from '../../../../lib/workspace/
 import { blankForm } from '../projects/ProjectForm'
 import { useJ } from '../projects/strings'
 import { openWorkspace } from '../MyChecklist'
+import { mayChange } from '../../../../lib/workspace/live/together'
 import type { Answer, Line } from './session'
 import { preselect, roundPath, screenFor, type Screen } from './view'
 import { DISCIPLINES, disciplineText, linesText, reasonText, rowText } from './words'
@@ -50,7 +51,7 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
   const tx = useTx(), r = useR(), projects = useProjects()
   const p = line.opened!.proposal
   // Dropped with a project open, that one is offered too: the file may just not know its name.
-  const home = here ? projects.find((x) => x.id === here && !x.example && !x.archived) : undefined
+  const home = here ? projects.find((x) => x.id === here && !x.example && !x.archived && mayChange(x.id)) : undefined
   const [screen, setScreen] = useState<Screen>(() => (p.kind === 'new' && home ? 'choose' : screenFor(p)))
   const candidates = p.kind === 'ask' ? p.candidates : p.kind === 'sure' ? [p.pick, ...p.others] : []
   const [first] = useState(() => preselect(p, here))
@@ -63,7 +64,7 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
   const find = (id: string): Project | undefined => projects.find((x) => x.id === id)
   // Every other project of theirs, for a file that says nothing about itself.
   const own = home && !candidates.some((c) => c.projectId === home.id) ? home : undefined
-  const rest = projects.filter((x) => !x.archived && !x.example && x.id !== own?.id && !candidates.some((c) => c.projectId === x.id))
+  const rest = projects.filter((x) => !x.archived && !x.example && mayChange(x.id) && x.id !== own?.id && !candidates.some((c) => c.projectId === x.id))
   /** Where it goes in a project that says nothing of this file. `asks`: neither says its discipline, and the project has models already. */
   const into = (x: Project): { at: ReturnType<typeof join> | null; code: string; label: string; after: string } => {
     const said = trade || (discipline === 'X' ? '' : discipline), known = !x.deliveries.length || chainDiscipline(x) === 'X'

@@ -23,6 +23,8 @@ import { session } from '../sections/round/session'
 /** By its address, as a link in a mail: what is not in this browser yet is brought. */
 export function openThing(t: Thing): boolean {
   if (t.kind === 'project' && t.id === TALK && loadProjects().some((p) => p.id === t.project)) { openWorkspace(`projects/${encodeURIComponent(t.project)}?tab=activity`); return true }
+  // The rules are of the company, and of no project.
+  if (t.kind === 'rules' && t.id && !t.project) { openWorkspace(`rules/library?set=${encodeURIComponent(t.id)}`); return true }
   const path = linkTo(t, togetherNow().company, switchesNow()) ?? linkTo(t, '', switchesNow()); if (!path) return false
   openWorkspace(path.replace(/^\/?workspace\//, '')); return true
 }

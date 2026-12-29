@@ -32,6 +32,8 @@ import { startSharing } from '../../../../lib/workspace/share/live'
 import { startTogether } from '../../../../lib/workspace/live/together'
 import { startTelling } from '../../../../lib/workspace/live/tell'
 import Faces from '../../together/Faces'
+import { mayText } from '../../together/may'
+import { useG } from '../../together/strings'
 import PassDock from '../../together/PassDock'
 import TakenAway from '../../together/TakenAway'
 import { useViewerSet, type ViewerSet } from './viewer-set'
@@ -172,7 +174,7 @@ export default function RoundShell() {
   useHost()
   const account = usePaidLive()
   useEffect(() => { if (!account) return; const a = startTogether(), b = startSharing(), c = startTelling(); return () => { a(); b(); c() } }, [account])
-  const r = useR(), lines = useLines(), set = useViewerSet(lines), [stray, setStray] = useState<File[]>([]), over = useDropAnywhere(set.drop, setStray), loose = useLoose(), asks = stray.length + (loose ? 1 : 0), ended = useRef(set)
+  const g = useG(), r = useR(), lines = useLines(), set = useViewerSet(lines), [stray, setStray] = useState<File[]>([]), over = useDropAnywhere(set.drop, setStray), loose = useLoose(), asks = stray.length + (loose ? 1 : 0), ended = useRef(set)
   useEffect(() => onStrays(setStray), [])
   ended.current = set
   const asking = lines.find((l) => l.state === 'asking')
@@ -224,7 +226,7 @@ export default function RoundShell() {
   return (
     <>
       <Lacks />
-      {over && <DropSign over={over} />}
+      {over && <DropSign over={over} no={mayText(g, projectOpen() ?? '')} />}
       {set.asked && !asking && <Suspense fallback={null}><SetDialog asked={set.asked} onFiles={set.more} onGo={set.go} onClose={set.close} /></Suspense>}
       {/* The name comes with the question: one at a time. */}
       {plan && <PlanDialog key={`plan${plan.batch}`} plan={plan} lines={lines.filter((l) => l.batch === plan.batch)} onAnswer={(g) => { for (const id of g?.keys() ?? []) note(id); session.agree(g) }} />}

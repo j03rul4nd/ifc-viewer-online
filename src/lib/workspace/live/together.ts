@@ -112,11 +112,17 @@ export const isQuiet = (h: ApiHow, now = serverNow()): boolean => !!h.quiet_unti
 
 /** The same that the server asks to save a project (shared-projects.ts, WHOLE). */
 const WHOLE = ['version.upload', 'issue.edit']
-const may = (project: string, needs: readonly string[]): boolean => !state.on || !state.can || !inCompany(project) || needs.every((x) => state.can!.includes(x))
+/** Before the server has answered, what it said the last time: a page that has just opened does not offer for a second what it will take away. */
+const canNow = (): readonly string[] | null => (state.on ? state.can : companyThen().together?.can ?? null)
+const may = (project: string, needs: readonly string[]): boolean => { if (!inCompany(project)) return true; const can = canNow(); return !can || needs.every((x) => can.includes(x)) }
 /** To change what is in a project. In one that is only on this computer, always. */
 export const mayChange = (project: string): boolean => may(project, WHOLE)
 export const mayRaise = (project: string): boolean => mayChange(project) || may(project, ['issue.create'])
 export const maySay = (project: string): boolean => mayChange(project) || may(project, ['comment'])
+/** To write and to approve the rules of the company, that are of no project. */
+export const mayRules = (): boolean => { const can = canNow(); return !can || can.includes('standard.edit') }
+/** Who else may approve them. Null: it is not known. */
+export const othersSign = (): ApiColleague[] | null => (state.on && state.people.length ? state.people.filter((p) => p.id !== state.me && (p.signs ?? (p.role === 'owner' || p.role === 'admin'))) : null)
 
 const at: { place: Place | null; w: boolean } = { place: null, w: false }
 /** Null when the page is put away, or is of nothing of the company. */

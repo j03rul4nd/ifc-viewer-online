@@ -3,6 +3,7 @@
 // its files there. A result already worked out is reused only when it was
 // checked against what this project asks.
 
+import { mayChange } from '../live/together'
 import { versionBrought } from '../live/brought'
 import { addDelivery, checkKey, diffIssues, latestIn, newId, sameFile, type Delivery, type IssueDiff, type Project } from './model'
 import { kept } from '../keep/keep'
@@ -16,7 +17,7 @@ import { checkFile, hashFile, type CheckResult, type Phase } from './check'
 export type Delivered =
   | { ok: true; delivery: Delivery; kept: boolean; issues?: Done }
   | { ok: false; why: 'twin'; label: string }
-  | { ok: false; why: 'gone' | 'no-room' | 'stopped' }
+  | { ok: false; why: 'gone' | 'no-room' | 'stopped' | 'looks' }
 
 /** A delivery's counts as anonymous issues: enough to tell how many are new or fixed per rule. */
 const expand = (d: { byRule: Record<string, number> }) =>
@@ -32,6 +33,7 @@ export async function deliver(
   const { bytes, sha256 } = await hashFile(file)
   const now = find()
   if (!now) return { ok: false, why: 'gone' }
+  if (!mayChange(projectId)) return { ok: false, why: 'looks' }
   if (signal?.aborted) return { ok: false, why: 'stopped' }
   const twin = sameFile(now, sha256)
   if (twin) return { ok: false, why: 'twin', label: twin.label }

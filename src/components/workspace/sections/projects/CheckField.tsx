@@ -5,7 +5,9 @@ import { useRef, useState } from 'react'
 import { Field, inputClass } from '../../ui'
 import { VALIDATION_PROFILES } from '../../../../types'
 import type { ProjectCheck } from '../../../../lib/workspace/projects/model'
-import { inForce, ruleSetCheck, useRuleSets } from '../../../../lib/workspace/rules/store'
+import { inForce, ruleSetCheck, usable } from '../../../../lib/workspace/rules/store'
+import { useAllRules, useCompanyRules } from '../../../../lib/workspace/rules/company'
+import { usePaidLive } from '../../../../hooks/usePaidQuery'
 import type { IdsWrong } from '../../../../lib/ids/ids-open'
 import { idsWrongText } from './ids-words'
 import { useJ } from './strings'
@@ -15,7 +17,8 @@ export default function CheckField({ label, hint, value, onChange, disabled }: {
   const file = useRef<HTMLInputElement>(null)
   const [specs, setSpecs] = useState<number | null>(null)
   const [bad, setBad] = useState<IdsWrong | null>(null), [unread, setUnread] = useState<string[]>([])
-  const rules = useRuleSets().flatMap((s) => { const v = inForce(s); return v ? [{ s, v: v.version }] : [] })
+  const live = usePaidLive(), theirs = useCompanyRules(live)
+  const rules = useAllRules(live).flatMap((s) => { const v = !s.withdrawn && usable(s, theirs?.find((x) => x.id === s.id) ?? null, live) && inForce(s); return v ? [{ s, v: v.version }] : [] })
   const used = value.kind === 'ids' ? value.set : undefined
   const current = used && rules.some((x) => x.s.id === used.id && x.v === used.version) ? `set:${used.id}` : 'ids'
 

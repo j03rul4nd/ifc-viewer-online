@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePaidLive } from '../../../../hooks/usePaidQuery'
 import { mayChange } from '../../../../lib/workspace/live/together'
 import { mayText } from '../../together/may'
+import { farOf } from '../../together/ShareAsk'
 import { useG } from '../../together/strings'
 import { paidApi } from '../../../../lib/cloud/paid-client'
 import { checksNow } from '../issues/shared'
@@ -188,7 +189,7 @@ export function useAll(asked: Asked = {}): All {
     // Finished by somebody else a moment ago, and this is another thing: it says so.
     const it = given.length === 1 && !given[0][1].col ? lately(thingOf(given[0][0]), 'state') : undefined, ended = it && isOver(it.to) ? it : undefined
     // What waits for something that moves, moves too, and it is said by its name.
-    const list = withBehind(now.current?.entries ?? [], given), behind = list.slice(given.length), early = soon(now.current?.by, given), text = [words, behind.length > 0 && a('What waits for it moved too: {{names}}.', { names: `${behind.slice(0, 2).map(([e, c]) => `${a('“{{name}}”', { name: e.title })} (${dayText(c.due ?? e.due)})`).join(' · ')}${behind.length > 2 ? ` +${behind.length - 2}` : ''}` }), ended && happenedText(g, ended), early && a('Careful: it waits for “{{name}}”, which is for {{day}}.', { name: early.title, day: namedDay(early.due) })].filter(Boolean).join(' ') || undefined
+    const list = withBehind(now.current?.entries ?? [], given), behind = list.slice(given.length), early = soon(now.current?.by, given); let text = [words, behind.length > 0 && a('What waits for it moved too: {{names}}.', { names: `${behind.slice(0, 2).map(([e, c]) => `${a('“{{name}}”', { name: e.title })} (${dayText(c.due ?? e.due)})`).join(' · ')}${behind.length > 2 ? ` +${behind.length - 2}` : ''}` }), ended && happenedText(g, ended), early && a('Careful: it waits for “{{name}}”, which is for {{day}}.', { name: early.title, day: namedDay(early.due) })].filter(Boolean).join(' ') || undefined
     const wrote = await settle(now.current?.entries ?? [], given, { me, commit, work: () => loadWork() ?? [] }, day)
     if (!wrote) { say(a('It was not saved: this browser has no room left.'), null, true); return false }
     // What comes back every week: the next one is written now, and it goes with the same Undo. The notice does not wait for it.
@@ -196,11 +197,13 @@ export function useAll(asked: Asked = {}): All {
     if (!second) kept.next = []
     kept.did.set(undo, { list, text })
     const took = !second && list.length === 1 && list[0][1].col === 'done' && isOpen(list[0][0]) ? { took: list[0][0].key } : {}
-    if (text) { kept.past = [...kept.past, undo].slice(-30); setSaid({ text, undo, ...took, n: ++n.current }) } else kept.past = [...kept.past, undo].slice(-30)
+    // Given to somebody who cannot see it: said at once, with the way.
+    const far = given.map(([e, c]) => (c.who?.length ? farOf(g, c.projectId ?? e.projectId, c.who.filter((x) => x !== ME).map((x) => now.current?.name(x) ?? x)) : null)).find(Boolean), more = far?.next ? { next: far.next } : {}; if (far && text) text += ` ${far.text}`
+    if (text) { kept.past = [...kept.past, undo].slice(-30); setSaid({ text, undo, ...took, ...more, n: ++n.current }) } else kept.past = [...kept.past, undo].slice(-30)
     // It reads what each version was found to have: the notice does not wait for it.
     const n0 = n.current; void Promise.all([coming, doubt(list)]).then(([next, still]) => {
       const d = [next.length === 1 ? a('The next one is for {{day}}.', { day: dayText(next[0].due) }) : next.length ? a('{{n}} come back: the next ones are written.', { n: next.length }) : '', still].filter(Boolean).join(' ')
-      if (d && n.current === n0) setSaid({ text: [text, d].filter(Boolean).join(' '), undo, ...took, n: ++n.current })
+      if (d && n.current === n0) setSaid({ text: [text, d].filter(Boolean).join(' '), undo, ...took, ...more, n: ++n.current })
     })
     return true
   }, [me, commit, say, a, g, doubt, day]); doing.current = act

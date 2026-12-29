@@ -7,6 +7,7 @@
 // A model too big to compare still becomes a delivery: the check is worth having
 // without the comparison, and the round says why there is none.
 
+import { mayChange } from '../live/together'
 import { versionBrought } from '../live/brought'
 import { snapshotIfc } from '../../compare/snapshot-runner'
 import type { ModelSnapshot } from '../../compare/types'
@@ -60,7 +61,7 @@ export interface Opened { file: File; bytes: Uint8Array; sha256: string; facts: 
 
 export type PrepareResult =
   | { ok: true; projectId: string; delivery: Delivery; round: Round; kept: boolean; /** The version is there, but this browser had no room for its round. */ unsaved?: true }
-  | { ok: false; why: 'twin' | 'gone' | 'no-room' | 'stopped'; label?: string; projectId?: string; deliveryId?: string }
+  | { ok: false; why: 'twin' | 'gone' | 'no-room' | 'stopped' | /** Who may only look there. */ 'looks'; label?: string; projectId?: string; deliveryId?: string }
 
 /** Over this size the check and the snapshot go one after the other: each one opens the model whole, several times the size of the file. */
 export const ONE_AT_A_TIME = 40 * 1024 * 1024
@@ -365,6 +366,7 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
   if (!project) return { ok: false, why: isNew ? 'no-room' : 'gone' }
   const twin = twinIn(loadProjects())
   if (twin) return twin
+  if (!isNew && !mayChange(project.id)) return { ok: false, why: 'looks' }
 
   // 1. The check and the elements of this version, and of the one before when they are not kept.
   const both = new AbortController(), pass = (): void => both.abort()
@@ -449,6 +451,8 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
       if (input) { const [next, made] = createProject(l, input); if (!made) return l; list = next; id = made.id }
       const now = list.find((x) => x.id === id)
       if (!now) { answer = { ok: false, why: 'gone' }; return l }
+      // Taken from them while it was read.
+      if (!isNew && !mayChange(id)) { answer = { ok: false, why: 'looks' }; return l }
       if (placeIn(now) !== stream || comesAfter(now)?.id !== before?.delivery.id) { answer = 'again'; return l }
       const [next, d] = addDelivery(begun(list, id, at, now), id, { ...checked, id: plan.id, fileId }, countsAhead(c, before), at)
       if (!d) return l

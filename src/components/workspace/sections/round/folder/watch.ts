@@ -2,6 +2,7 @@
 // Kept in the module: Today and the page of a project see the same. A file that
 // arrives never goes in by itself: it is a line, and somebody says yes.
 
+import { mayChange } from '../../../../../lib/workspace/live/together'
 import { useEffect, useSyncExternalStore } from 'react'
 import { sha256Hex } from '../../../../../lib/certify/canonical'
 import { dropFolders, loadFolders, saveFolder, type FolderRow } from '../../../../../lib/workspace/round/folder-store'
@@ -132,7 +133,7 @@ export async function notThese(id: string, files: readonly Entry[]): Promise<voi
 /** As if they had been dropped on the project. One that changed since it was seen is looked at again. */
 export async function add(id: string, files: readonly Entry[]): Promise<void> {
   const row = (await loadFolders()).find((r) => r.id === id), out: File[] = []
-  for (const e of files) try { const f = await (await row!.handle.getFileHandle(e.name)).getFile(); if (f.size === e.size && f.lastModified === e.date) { out.push(f); taken.add(`${id}|${keyOf(e)}`) } } catch { /* it is not there any more */ }
+  for (const e of files) try { const f = await (await row!.handle.getFileHandle(e.name)).getFile(); if (f.size === e.size && f.lastModified === e.date) { out.push(f); if (mayChange(id)) taken.add(`${id}|${keyOf(e)}`) } } catch { /* it is not there any more */ }
   if (out.length) session.take(out, { into: id })
   if (out.length < files.length) void round()
 }

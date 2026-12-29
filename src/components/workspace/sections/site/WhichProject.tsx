@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { requestPersistence } from '../../../../lib/opfs-cache'
 import { createProject } from '../../../../lib/workspace/projects/model'
 import { changeProjects, useProjects } from '../../../../lib/workspace/projects/store'
+import { mayChange } from '../../../../lib/workspace/live/together'
 import { inputClass, Primary, Quiet } from '../../ui'
 import { blankForm } from '../projects/ProjectForm'
 import { useS } from './strings'
@@ -12,7 +13,7 @@ import { useS } from './strings'
 const FEW = 4, tap = '!h-[44px] sm:!h-[34px]'
 
 export default function WhichProject({ title, start = '', testid, onGive, onEnd }: { title: string; /** A name for a new one, if what came has one: with no project yet, it is only to be accepted. */ start?: string; testid: string; onGive: (projectId: string) => void; onEnd: () => void }) {
-  const { t } = useS(), [name, setName] = useState(start), [failed, setFailed] = useState(false), own = [...useProjects()].filter((p) => !p.example && !p.archived).sort((a, b) => b.updated.localeCompare(a.updated)), few = own.length > FEW ? own.slice(0, FEW - 1) : own, [making, setMaking] = useState(!own.length && !!start)
+  const { t } = useS(), [name, setName] = useState(start), [failed, setFailed] = useState(false), own = [...useProjects()].filter((p) => !p.example && !p.archived && mayChange(p.id)).sort((a, b) => b.updated.localeCompare(a.updated)), few = own.length > FEW ? own.slice(0, FEW - 1) : own, [making, setMaking] = useState(!own.length && !!start)
   const give = (id: string): void => { onEnd(); onGive(id) }
   // Only its name: who comes from the site has no more to say yet, and all the rest can be said later.
   const make = (): void => {

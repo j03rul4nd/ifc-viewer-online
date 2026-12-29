@@ -10,6 +10,7 @@ import { bring, GONE_PART, goneBlob, goneIn, isGone, joinGone, keepTheirs, NONE,
 import { forgetShared, keepShared, sharedOf, type Shared } from './state'
 import { agreedOn, differs, joinTwice, shortOf, stillTwice, twiceIn, valuesOf, type Agreed, type FieldName, type Twice, type Values } from './twice'
 import type { Issue } from '../issues/model'
+import { asLeft, joinOver, oversIn, takeBackOver, type Over } from './over'
 import { sayCame } from './came'
 import { sayHappened } from './happened'
 import { hearSaid, saidHere, type Has } from './said'
@@ -105,8 +106,8 @@ async function save(id: string, unsaid: readonly string[], v: Parameters<typeof 
 
 /** `more.was`: what the company has, when it is not what is here. */
 const remember = async (id: string, org: string, rev: number, withFiles: boolean, parts: readonly ApiPart[], h: Hashed, from: { at: string; by: string | null; byMe: boolean }, more: Pick<Shared, 'said' | 'held'> & { was?: Values } = {}): Promise<boolean> => {
-  const twice = more.held ? [] : stillTwice((await sharedOf(id))?.twice ?? [], h.values)
-  return keepShared({ id, org, rev, withFiles, parts: Object.fromEntries(parts.map((p) => [p.n, p.h])), mine: h.mine, ids: h.ids, was: shortOf(more.was ?? h.values), ...(twice.length ? { twice } : {}), ...(more.held ? { held: more.held } : {}), ...(more.said && Object.keys(more.said).length ? { said: more.said } : {}), ...from })
+  const last = await sharedOf(id), twice = more.held ? [] : stillTwice(last?.twice ?? [], h.values), over = last?.over?.filter((x) => h.values.has(x.thing)) ?? []
+  return keepShared({ id, org, rev, withFiles, parts: Object.fromEntries(parts.map((p) => [p.n, p.h])), mine: h.mine, ids: h.ids, was: shortOf(more.was ?? h.values), ...(twice.length ? { twice } : {}), ...(over.length ? { over } : {}), ...(more.held ? { held: more.held } : {}), ...(more.said && Object.keys(more.said).length ? { said: more.said } : {}), ...from })
 }
 /** Said before anything is joined: a tab closed in the middle still knows what to ask. */
 async function keepTwice(id: string, l: readonly Twice[]): Promise<void> {
@@ -124,6 +125,12 @@ async function keepWas(id: string, theirs: Values, mine?: Values): Promise<void>
   const { sent: _, ...rest } = s
   await keepShared({ ...rest, was: now, ...(mine && s.sent ? { sent: s.sent } : {}) })
 }
+async function keepOver(id: string, l: readonly Over[]): Promise<void> { const s = await sharedOf(id); if (s) await keepShared({ ...s, over: joinOver(s.over ?? [], l) }) }
+export const settleOver = (id: string, thing: string): Promise<void> => alone(id, async () => {
+  const s = await sharedOf(id); if (!s?.over) return
+  const { over, ...rest } = s, left = over.filter((x) => x.thing !== thing)
+  await keepShared({ ...rest, ...(left.length ? { over: left } : {}) })
+})
 /** Answered, here or in the thing itself. */
 export const settleTwice = (id: string, x: Pick<Twice, 'thing' | 'field'>): Promise<void> => alone(id, async () => {
   const s = await sharedOf(id); if (!s?.twice) return
@@ -200,6 +207,8 @@ async function round(id: string, org: string, told: Telling, look: boolean | 'ow
     // The same one that is joined here already has nothing to bring; of whoever cannot save it, what is here is put again beside what the company has.
     if (!same || may !== 'all') {
       const { by_me, rev, updated_by } = now
+      let over: Over[] = [], there = { issues: [] as readonly Issue[], work: [] as readonly WorkItem[], me: '' }
+      const before = had?.was && may === 'all' ? { issues: await storedIssues() ?? [], work: loadWork() ?? [], me: loadPerson() } : null
       let both: Twice[] = [], came: ReadonlySet<string> = new Set(), who = (_: string, __: FieldName): string => ''
       // Asked with what is written at that very moment, and not when this began: somebody may be writing now.
       const known = agreedOn(had?.was, (thing, field, mine, theirs) => { both = joinTwice(both, [{ thing, field, mine, theirs, by: who(thing, field), at: since }]) }, had?.sent)
@@ -209,9 +218,13 @@ async function round(id: string, org: string, told: Telling, look: boolean | 'ow
       const r = await bring(theirs, had?.parts ?? {}, read, (issues, work, person, stamps, projects) => {
         came = stamps; brought = valuesOf(issues, work, person, projects)
         who = changedBy(issues, work, person, had && !by_me && rev === had.rev + 1 ? updated_by ?? '' : '')
+        there = { issues, work, me: person }; if (before && h) over = oversIn(had!.was, before, there, since)
         if (h && had) both = twiceIn(had.was, h.values, brought, who, since, had.sent)
       }, agreed, (n) => !!had && !!mine?.get(n) && mine.get(n) === had.parts[n]).catch(async (e: unknown) => { const m = brought.size ? await partsOf(id, withFiles) : null; if (m) await keepWas(id, brought, m.values); throw e })
-      if (may === 'all') await keepTwice(id, both)
+      const finished = new Set(over.map((x) => x.thing))
+      if (may === 'all') await keepTwice(id, both.filter((x) => !finished.has(x.thing) || x.field === 'title' || x.field === 'text'))
+      // Before it is sent, and before what they left counts as agreed: a tab closed here finds it again.
+      if (r.ok && over.length) { await keepOver(id, over); if (!await takeBackOver(over, there)) return 'no-room' }
       if (r.ok) await keepWas(id, brought)
       if (!r.ok) return r.why === 'no-room' ? 'no-room' : 'unread'
       if (isGone(all)) {
@@ -223,7 +236,7 @@ async function round(id: string, org: string, told: Telling, look: boolean | 'ow
       for (const x of says) if (had?.said?.[x.user] !== x.h) heard = await hearSaid(id, await gunzipSaid(await read({ n: 'said', h: x.h, s: x.s })), x, all) || heard
       const after = await partsOf(id, withFiles)
       if (!after) return 'unread'
-      if (h && had) { sayCame(h.values, after.values); sayHappened(h.values, after.values, who, loadPerson()) }
+      if (h && had) { const seen = asLeft(h.values, after.values, over); sayCame(seen, after.values); sayHappened(seen, after.values, who, loadPerson()) }
       h = await hashed(id, after, had?.parts)
       if (may !== 'all') return await onlySays(id, org, may, now, theirs, says, read, h, brought, withFiles, meta, told)
       // Written while the rest came in: it is sent now, or nobody would know it is pending.

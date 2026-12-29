@@ -1,5 +1,7 @@
 // Words that come from data: disciplines, reasons, steps, dates.
 
+import { mayText } from '../../together/may'
+import { togetherT } from '../../together/strings'
 import { latestIn, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { lineOf, lineParts, partName, tradeOf } from '../../../../lib/workspace/projects/lines'
 import { disciplineCode } from '../../../../lib/workspace/projects/discipline-words'
@@ -128,6 +130,7 @@ export function troubleText(r: Rt, l: Line): string {
     case 'no-file': return r('Its file is not in this browser. Drop the same file again and it will be compared.')
     case 'closed': return r('The browser closed while it was being read. Nothing was saved: drop it again.')
     case 'other-file': return r('It is not the file of that version.')
+    case 'looks': return mayText((t, v) => togetherT(wsLocale(), t, v), l.into ?? '')
     default: return r('It could not be checked. Nothing was saved.')
   }
 }

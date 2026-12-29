@@ -120,6 +120,25 @@ describe('the same field at once', () => {
     }
   }, 110_000)
 })
+describe('something done without net over what the other had finished', () => {
+  const over = (c: Computer, thing: string) => (on(c, (m) => m.live.sharingNow().mine[P]?.over) ?? []).filter((x) => x.thing === thing)
+  for (const kind of ['task', 'issue'] as const) for (const send of [false, true]) it(`a ${kind} given and put a day: it does not go out until they say so, and ${send ? 'then it goes, open again' : 'left finished nothing goes'}`, async () => {
+    await make(kind, 1); const key = made[kind].pop()!, thing = key.replace(/^(.)-/, '$1|'), seen = async (c: Computer) => { const e = await during(find(c, key)); return [e.col, e.who, e.due] }
+    connect(bruno, false); await during(act(bruno, key, { who: ['Marta'], due: '2027-03-05' })); await pass(60_000)
+    await during(act(ana, key, { col: 'done' })); await settle(); connect(bruno, true); await settle(40_000)
+    // Nothing of it is in the other computer, and here it is as it was left there.
+    for (const c of [ana, bruno]) expect(await seen(c)).toEqual(['done', [], '']); expect(over(ana, thing)).toEqual([])
+    expect(over(bruno, thing)).toMatchObject([{ by: 'Ana', mine: { due: '2027-03-05' } }]); /* Ana only finished it. */ expect(on(bruno, (m) => m.happened.lately(thing, 'state'))?.to).toMatch(/done|resolved|closed/); for (const f of ['due', 'who'] as const) expect(on(bruno, (m) => m.happened.lately(thing, f))).toBeUndefined(); expect(on(bruno, (m) => m.live.sharingNow().mine[P]?.twice)).toBeUndefined()
+    await settle(60_000); expect(over(bruno, thing)).toHaveLength(1)
+    await during(on(bruno, (m) => m.live.answerOver(P, over(bruno, thing)[0], send))); await settle()
+    for (const c of [ana, bruno]) { expect(over(c, thing)).toEqual([]); expect(await seen(c)).toEqual(send ? ['todo', ['Marta'], '2027-03-05'] : ['done', [], '']) }
+  }, 60_000)
+  it('what both can have, or what was done before it was finished, is not asked', async () => {
+    await make('task', 1); const key = made.task.pop()!, thing = key.replace(/^(.)-/, '$1|')
+    connect(bruno, false); await during(act(bruno, key, { text: 'Bring the long screws' })); await during(act(ana, key, { col: 'done' })); await settle(); connect(bruno, true); await settle(40_000)
+    expect(over(bruno, thing)).toEqual([]); for (const c of [ana, bruno]) { const e = await during(find(c, key)); expect([e.col, FIELDS.text.of(e)]).toEqual(['done', 'Bring the long screws']) }
+  }, 60_000)
+})
 describe('the text that does not stay', () => {
   const lost = (e: Entry): Array<{ was?: string; of?: string }> => ('issue' in e.of ? e.of.issue.events : 'work' in e.of ? e.of.work.events : []).flatMap((x) => (x.what === 'title' || x.what === 'text' || x.what === 'description' ? [{ ...(x.was ? { was: x.was } : {}), ...(x.of ? { of: x.of } : {}) }] : []))
   const asks = (c: Computer, thing: string) => (on(c, (m) => m.live.sharingNow().mine[P]?.twice) ?? []).filter((x) => x.thing === thing)

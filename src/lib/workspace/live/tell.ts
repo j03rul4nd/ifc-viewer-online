@@ -24,6 +24,10 @@ import { markDone, memberOf, onTogether, togetherNow } from './together'
 
 type People = readonly ApiColleague[]
 const called = (people: People): string[] => people.flatMap((p) => p.name?.trim() || [])
+/** Written longer ago than this and told now: it was done without net. */
+const LATE_MS = 60_000
+/** Whoever had written the title that this one took away. */
+const hadTitle = <E extends { at: string; what: string }>(l: readonly E[], e: E, by: (x: E) => string, author: string): string => { const b = l.filter((x) => x.what === 'title' && x.at < e.at).pop(); return b ? by(b) : author }
 const cut = (s: string): string => (s.length > 300 ? `${s.slice(0, 299)}…` : s)
 export const issueThing = (i: Issue): Thing => ({ kind: 'issue', project: i.projectId ?? '', id: i.guid })
 export const workThing = (w: WorkItem): Thing => ({ kind: w.ask ? 'question' : 'task', project: w.projectId ?? '', id: `t-${w.created}` })
@@ -73,6 +77,7 @@ export function tellOf(issues: readonly Issue[], work: readonly WorkItem[], sinc
     if (end && end.at > since && !end.file && own(end.by) && (i.status === 'resolved' || i.status === 'closed')) for (const p of new Set([given?.by ?? '', i.author])) say(p, { kind: 'done', key: `done|${i.guid}|${end.at}`, thing, title })
     // Two wrote at once and one text stayed: whoever wrote the other knows where theirs is.
     for (const e of i.events) if (e.of && e.at > since && own(e.by)) say(e.of, { kind: 'kept', key: `kept|${i.guid}|${e.at}`, thing, title, body: cut(e.was ?? '') })
+      else if (e.what === 'title' && !e.of && e.was && e.at > since && own(e.by) && Date.now() - Date.parse(e.at) > LATE_MS) say(hadTitle(i.events, e, (x) => x.by, i.author), { kind: 'kept', key: `kept|${i.guid}|${e.at}`, thing, title, body: cut(e.was) })
     talk(thing, title, i.comments.map((c) => ({ id: c.guid, by: c.by, at: c.at, text: c.text, re: c.in, does: c.does })), [i.assignee, i.author].filter(Boolean), own)
   }
   for (const w of work) {
@@ -80,6 +85,7 @@ export function tellOf(issues: readonly Issue[], work: readonly WorkItem[], sinc
     for (const e of w.events) {
       if (e.at <= since || e.who !== ME) continue
       if (e.of) say(e.of, { kind: 'kept', key: `kept|${w.created}|${e.at}`, thing, title, body: cut(e.was ?? '') })
+      else if (e.what === 'title' && e.was && Date.now() - Date.parse(e.at) > LATE_MS) say(hadTitle(w.events, e, (x) => x.who, w.author), { kind: 'kept', key: `kept|${w.created}|${e.at}`, thing, title, body: cut(e.was) })
       else if (e.what === 'requested' && e.to) say(e.to, { kind: 'look', key: `look|${w.created}|${e.at}`, thing, title })
       else if (e.what === 'state' && e.to === 'review' && w.state === 'review') say(w.author, { kind: 'look', key: `look|${w.created}|${e.at}`, thing, title })
     }

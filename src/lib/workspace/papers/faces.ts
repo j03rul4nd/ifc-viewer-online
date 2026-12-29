@@ -34,7 +34,7 @@ async function one(a: Asked): Promise<void> {
   const k = faceKey(a.id, a.name), had = (await facesKept([k])).get(k); if (had) { known.set(k, had); tell(); return }
   const blob = await fileOf(a.id, 'original') ?? await fileOf(a.id, 'work')
   // One that is not here may come later: nothing is kept of it.
-  if (!blob) { known.set(k, nothing('gone')); tell(); return }
+  if (!blob) { known.set(k, nothing('gone')); absent.set(k, a); look(); tell(); return }
   let made = await apart(blob, a.name)
   if (made === 'no' || made === null) made = await makeFace(blob, a.name)
   const got = made === 'slow' ? nothing('slow') : made ?? nothing('broken')
@@ -42,6 +42,13 @@ async function one(a: Asked): Promise<void> {
   // What opens it did not come: it is asked for again in a while, and nothing is kept.
   if (got.face.why === 'net') { late.set(k, a); wait(); return }
   if (!(await keepFace(k, got))) full = true
+}
+/** Shared by somebody, its line comes before its file: looked for while there is a page that shows it. */
+const absent = new Map<string, Asked>(), LOOK_MS = 4000
+let looks: ReturnType<typeof setTimeout> | undefined
+function look(): void {
+  if (looks !== undefined || !absent.size) return
+  looks = setTimeout(() => { looks = undefined; void (async () => { if (subs.size) for (const [k, a] of [...absent]) if (await fileOf(a.id, 'original') ?? await fileOf(a.id, 'work')) { absent.delete(k); again(a) } })().finally(look) }, LOOK_MS)
 }
 const late = new Map<string, Asked>()
 let tries = 0, waits: ReturnType<typeof setTimeout> | undefined
@@ -76,4 +83,4 @@ export function useFaces(list: readonly Asked[]): Faces {
 const urls = new Map<Blob, string>()
 /** One address for each picture, as long as the page is open: they are small, and the same one is seen in several places. */
 export function urlOf(b: Blob): string { let u = urls.get(b); if (!u) urls.set(b, u = URL.createObjectURL(b)); return u }
-export const forgetFaces = (): void => { known.clear(); waiting.clear() }
+export const forgetFaces = (): void => { known.clear(); waiting.clear(); absent.clear() }

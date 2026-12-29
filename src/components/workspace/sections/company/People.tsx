@@ -11,6 +11,7 @@ import { page } from '../../page'
 import { MoreHorizontal } from 'lucide-react'
 import { usePaidQuery } from '../../../../hooks/usePaidQuery'
 import { paidApi, type ApiMember, type ApiRole, type ApiTeam, type PaidErrorCode, type PaidResult } from '../../../../lib/cloud/paid-client'
+import { useOut } from '../../../../lib/workspace/live/out'
 import { loadPerson, savePerson } from '../../../../lib/workspace/projects/gate'
 import { MenuItem, Pop } from '../../Pop'
 import { Banner, Dialog, Field, inputClass, Primary, Quiet, Skeleton } from '../../ui'
@@ -28,7 +29,9 @@ export default function People({ calm }: { /** Something of the page is more urg
   // Colleagues see the name this person already uses here.
   const me = team.members.find((m) => m.user_id === team.me), nameless = q.source === 'live' && !!me && !me.name, told = useRef(false)
   useEffect(() => { const name = loadPerson().trim(); if (nameless && name && !told.current) { told.current = true; void paidApi.setMyName(name.slice(0, 80)).then((r) => { if (r.ok) reload() }) } }, [nameless, reload])
-  const { left } = useTogether()
+  const { left } = useTogether(), out = useOut()
+  // Taken out: that is said at the top, and it is not a matter of the connection.
+  if (out && q.source !== 'live') return null
   if (q.source === 'loading') return <Skeleton rows={3} />
   if (q.source === 'error') return <Banner tone="warn" title={t('The server could not be reached. Check your connection.')} action={<Quiet onClick={reload}>{t('Try again')}</Quiet>} />
   const day = (iso: string): string => new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long' }).format(new Date(iso))

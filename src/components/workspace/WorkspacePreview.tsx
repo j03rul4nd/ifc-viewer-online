@@ -213,9 +213,10 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     top.current?.scrollIntoView?.({ block: 'start' })
   }, [])
   useEffect(() => {
+    // Also what a page writes in the address by itself: a link to another section changed the address, and not the page.
     const onPop = () => setSection(sectionFromPath(location.pathname))
-    addEventListener('popstate', onPop); onPop()
-    return () => removeEventListener('popstate', onPop)
+    addEventListener('popstate', onPop); addEventListener(NAV_EVENT, onPop); onPop()
+    return () => { removeEventListener('popstate', onPop); removeEventListener(NAV_EVENT, onPop) }
   }, [])
 
   // Nothing runs on a server yet: next to somebody's own projects, the window of the design would be a button that does nothing.

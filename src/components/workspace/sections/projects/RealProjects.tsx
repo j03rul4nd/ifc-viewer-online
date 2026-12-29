@@ -1,6 +1,7 @@
 // The user's own projects: the list, and one project with its deliveries and
 // settings. Everything here is saved on this device (lib/workspace/projects).
 
+import { OnlyMine } from '../../together/ShareAsk'
 import { Only, useMay } from '../../together/may'
 import { useAccess } from '../../roles'
 import { Suspense, useMemo, useRef, useState } from 'react'
@@ -26,7 +27,9 @@ import { requestPersistence } from '../../../../lib/opfs-cache'
 import AddDelivery from './AddDelivery'
 import Comparison, { signed } from './Comparison'
 import DeliveryDetail, { VerdictLine } from './DeliveryDetail'
-import { newerRules, ruleSetCheck, useRuleSets } from '../../../../lib/workspace/rules/store'
+import { newerRules, ruleSetCheck } from '../../../../lib/workspace/rules/store'
+import { useAllRules } from '../../../../lib/workspace/rules/company'
+import { usePaidLive } from '../../../../hooks/usePaidQuery'
 import FollowUpSettings from './FollowUpSettings'
 import ProjectForm, { blankForm, checkName, minOf, type FormState } from './ProjectForm'
 import { useIssues } from '../../../../lib/workspace/issues/store'
@@ -138,7 +141,7 @@ function ListTable({ projects, onOpen, onNew, onCards, ...note }: Note & { proje
         <div data-tour="project-list" data-testid="real-projects">
           <DataList rows={rows} rowKey={(p) => p.id} primaryHeader={tx('Project')}
             primary={(p) => <Seen project={round && p}><button onClick={() => onOpen(p.id)} className="min-h-[var(--tap,0px)] min-w-[var(--tap,0px)] sm:min-h-0 sm:min-w-0 font-medium text-left hover:underline [overflow-wrap:anywhere]">{p.name}</button>
-              <span className="block text-[12px] text-[var(--text-faint)]">{[(!round || officialStreams(p).length < 2) && p.discipline, tx('{{count}} deliveries', { count: official(p).length })].filter(Boolean).join(' · ')}</span></Seen>}
+              <span className="block text-[12px] text-[var(--text-faint)]">{[(!round || officialStreams(p).length < 2) && p.discipline, tx('{{count}} deliveries', { count: official(p).length })].filter(Boolean).join(' · ')}</span><OnlyMine project={p} /></Seen>}
             columns={[
               { key: 'client', header: tx('Client'), desktopOnly: true, cell: (p) => <span className="text-[var(--text-dim)]">{p.client || '—'}</span> },
               { key: 'latest', header: tx('Latest'), cell: (p) => { const l = latest(p); return l ? <><span className="font-semibold tabular-nums" style={{ color: scoreColor(l.score) }}>{l.score}</span> <span className="text-[12px] text-[var(--text-faint)]">{[round && officialStreams(p).length > 1 && chainName(j, p, streamOf(l)), l.label].filter(Boolean).join(' · ')}</span>{verdict(p, l) === 'below' && <span className="block text-[12px] text-[var(--danger)]">{j('Does not meet the requirements')}</span>}</> : <span className="text-[var(--text-faint)]">—</span> } },
@@ -273,7 +276,7 @@ function PlainDetail({ project, onBack }: { project: Project; onBack: () => void
     {lateTasks > 0 && <p className="mt-1 text-[13px]"><button type="button" onClick={() => openTab('tasks')} className="text-[var(--danger)] hover:underline">{j('Overdue tasks: {{n}}', { n: lateTasks })}</button></p>}
   </>
   const [marks, setMarks] = useState<Marks>(NO_MARKS)
-  const newer = newerRules(project.check, useRuleSets())
+  const newer = newerRules(project.check, useAllRules(usePaidLive() && project.check.kind === 'ids' && !!project.check.set))
   const shown = project.deliveries.find((d) => d.id === look), photos = useProofCount(project.id)
 
   const remove = (): void => {

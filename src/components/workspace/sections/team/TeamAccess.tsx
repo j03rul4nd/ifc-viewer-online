@@ -70,7 +70,7 @@ export default function TeamAccess({ data }: SectionProps) {
       if (!was) continue
       if (seatOf(was, roles) !== seatOf(p, roles)) void paidApi.setRole(p.id, seatOf(p, roles) as ApiRole).then((r) => { report(r); q.reload() })
       const vis = visibleProjects(p, projects), wasVis = visibleProjects(was, projects)
-      if (JSON.stringify(vis) !== JSON.stringify(wasVis)) void paidApi.setMemberProjects(p.id, vis ?? []).then(report)
+      if (JSON.stringify(vis) !== JSON.stringify(wasVis)) void paidApi.setMemberProjects(p.id, vis ?? []).then((r) => { report(r); if (!r.ok) q.reload() })
     }
   }
   const apply = (r: { people: Person[]; refused?: Refusal }) => {

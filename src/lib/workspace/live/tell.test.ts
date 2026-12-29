@@ -20,6 +20,12 @@ describe('what one person did that is for another', () => {
     // Ana gave it to Carla: that is told by the browser of Ana.
     expect(tell([patchIssue(issue(), { assignee: 'Carla Puig' }, 'Ana Ferrer')])).toEqual([])
   })
+  it('a title changed without net rings to whoever had written it; one changed now does not, nor their own', () => {
+    const at = new Date(Date.now() - 600_000).toISOString(), i = patchIssue(issue({ author: 'Ana Ferrer' }), { title: 'Losa A5' }, 'Bruno Costa'), late = { ...i, events: i.events.map((e) => (e.what === 'title' ? { ...e, at } : e)) }
+    expect(tell([late])).toEqual(['kept ana']); expect(tell([i])).toEqual([]); expect(tell([{ ...late, author: 'Bruno Costa' }])).toEqual([])
+    const w = work({ author: 'Ana Ferrer', events: [{ at, who: 'm1', what: 'title', was: 'Pedir' }] })
+    expect(tell([], [w])).toEqual(['kept ana']); expect(tell([], [{ ...w, events: [{ at: new Date(Date.now() - 900_000).toISOString(), who: 'Carla Puig', what: 'title', was: 'x' }, ...w.events] }])).toEqual(['kept carla'])
+  })
   it('named, and whoever already talked in it; one line for each of them', () => {
     const i = addComment(addComment(issue({ author: 'Carla Puig' }), '¿Cuándo llega?', 'Ana Ferrer'), '@Ana mañana', 'Bruno Costa')
     const l = tellOf([{ ...i, comments: i.comments.map((c, k) => ({ ...c, at: `2026-12-27T10:0${k}:00.000Z` })) }], [], OLD, people, 'user_bruno', 'Bruno Costa')

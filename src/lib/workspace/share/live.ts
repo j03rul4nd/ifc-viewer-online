@@ -11,7 +11,8 @@ import { PLACES_DB } from '../../evidence/rows'
 import { WORK_EVENT } from '../work/store'
 import { loadProjects, onProjects } from '../projects/store'
 import { allShared, type Shared } from './state'
-import { settleTwice, share, stopSharing, sync, type Ended } from './sync'
+import { openAgain, type Over } from './over'
+import { settleOver, settleTwice, share, stopSharing, sync, type Ended } from './sync'
 import { isOpen, onHeard } from '../live/socket'
 import { answered as heardBack, awayNow, isAway, netGone } from '../live/reach'
 import { goneOut, outNow } from '../live/out'
@@ -117,4 +118,6 @@ export const stopNow = (id: string): Promise<Ended> => inTurn(async () => {
 })
 export const againNow = (): void => again(true)
 /** What this person said about something that two changed at once. */
+/** Of what somebody had finished: it is left so, or opened again with what this person had put. */
+export async function answerOver(id: string, x: Over, mine: boolean): Promise<boolean> { if (mine && !await openAgain(id, x)) return false; await settleOver(id, x.thing); await remembered(); return true }
 export async function answered(id: string, x: Pick<Twice, 'thing' | 'field'>): Promise<void> { await settleTwice(id, x); await remembered() }

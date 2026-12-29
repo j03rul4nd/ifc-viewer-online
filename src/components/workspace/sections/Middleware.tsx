@@ -218,7 +218,7 @@ export default function Middleware({ actions }: SectionProps) {
         <Quiet onClick={() => setSigning('terms')}>{signed ? tx('Read the terms') : tx('Read and sign')}</Quiet>
       </Panel>
 
-      {signing && <SignTerms signed={signed} onClose={() => setSigning(null)} onSign={(s) => { if (live && consent.data) void paidApi.mwSign(s.name, s.company, consent.data.version).then(done); setSigned(s); const next = signing; setSigning(null); if (next !== 'terms') setUsing(next) }} />}
+      {signing && <SignTerms signed={signed} onClose={() => setSigning(null)} onSign={(s) => { if (live && consent.data) void paidApi.mwSign(s.name, s.company, consent.data.version).then((r) => { done(r); if (!r.ok) setSigned(null) }); setSigned(s); const next = signing; setSigning(null); if (next !== 'terms') setUsing(next) }} />}
       {asking && <AskSupport left={included - usedMin} onClose={() => setAsking(false)} onSent={(b) => { if (live) void paidApi.mwTicket(b).then(done); else setUsedMin((m) => m + 15); setAsking(false) }} />}
       {requesting && <RequestAccess onClose={() => setRequesting(false)} onTalk={() => { setRequesting(false); actions.contact('question', 'middleware') }} />}
       {using && <UseTemplate template={using} onClose={() => setUsing(null)} onAdd={(s, b) => { if (live) void paidApi.mwCreate(b).then(done); else setServices((all) => [...all, s]); setUsing(null) }} />}

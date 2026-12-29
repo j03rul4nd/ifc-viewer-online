@@ -24,14 +24,10 @@ export function standText(r: Rt, p: IssueProposal): string {
 export const commentText = (r: Rt, p: IssueProposal, label: string, stand = standText(r, p)): string =>
   (p.suggest === 'reopen' ? `${r('Opened again in {{label}}', { label })}: ${stand}.` : p.suggest === 'resolve' ? `${r('Fixed in {{label}}', { label })}: ${stand}.` : `${r('Taken as fixed in {{label}}', { label })}: ${stand}.`)
 
-export default function IssuesBlock({ round, label, newer }: { round: Round; label: string; /** The version that came after: its round decides, not this one. */ newer?: { label: string; open: () => void } }) {
+export default function IssuesBlock({ round, label, old }: { round: Round; label: string; /** One came after: its round decides, not this one. */ old?: boolean }) {
   const r = useR(), [busy, setBusy] = useState(false), [failed, setFailed] = useState(false), { done } = sortProposals(round.proposals)
-  if (newer) return round.proposals.every((p) => p.done) ? null : (
-    <section data-testid="round-issues" className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2">
-      <p className="text-[14px]">{r('There is a newer version. The issues are decided in {{label}}.', { label: newer.label })}</p>
-      <Quiet className="!h-[44px] sm:!h-[34px]" onClick={newer.open}>{r('Open {{label}}', { label: newer.label })}</Quiet>
-    </section>
-  )
+  // That there is a newer one is said once, over the whole page (../../together/Newer).
+  if (old) return null
   const auto = done.filter((p) => p.suggest === 'reopen' && p.done!.what === 'reopened' && byItself(p, label))
   if (!auto.length) return null
   const back = async (p: IssueProposal): Promise<void> => { setBusy(true); setFailed(false); const ok = await undo(round, label, p); setBusy(false); setFailed(!ok) }

@@ -15,6 +15,7 @@ export function sayOf(g: Gt, n: ApiNotice, who: string): string {
     case 'look': return g('{{who}} asks you to look at “{{what}}”', v)
     case 'done': return g('{{who}} finished “{{what}}”', v)
     case 'version': return g('{{who}} has brought {{what}}', v)
+    case 'rules': return g('{{who}} sent the rules “{{what}}” to review: they wait for your yes', v)
     case 'taken': return g('{{who}} has taken back “{{what}}”. The copy that you kept is not deleted.', v)
     case 'kept': return g('{{who}} and you wrote in “{{what}}” at once and their text stayed. Yours is in What has happened:', v)
     case 'role': return n.body === 'viewer' ? g('{{who}} changed what you can do: now you only look', v) : n.body === 'guest' || n.body === 'reviewer' ? g('{{who}} changed what you can do: now you look and comment', v) : g('{{who}} changed what you can do: now you can edit', v)
@@ -24,7 +25,8 @@ export function sayOf(g: Gt, n: ApiNotice, who: string): string {
 }
 /** What goes under it, in the words of who reads. */
 export function bodyOf(g: Gt, n: ApiNotice, day: (d: string) => string, num: (n: number) => string): string {
-  const h = n.kind === 'hours' ? hoursOf(n.body) : null
+  const h = n.kind === 'hours' ? hoursOf(n.body) : null, [ver, many] = n.kind === 'rules' ? n.body.split('|') : []
+  if (ver && many) return g('v{{v}}, with {{n}} rules', { v: ver, n: many })
   return h ? g('{{day}}: it was {{was}} h and now it is {{now}} h.', { day: day(h.day), was: num(h.was), now: num(h.now) }) : n.kind === 'hours' || n.kind === 'role' ? '' : n.body
 }
 /**

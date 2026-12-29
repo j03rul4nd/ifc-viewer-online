@@ -28,6 +28,7 @@ import { useA, type At } from './strings'
 import { and } from '../../../../lib/workspace/round-send/strings'
 import { useSharing } from '../../../../lib/workspace/share/live'
 import { reachText } from '../../together/Here'
+import { askShare } from '../../together/ShareAsk'
 import { useG } from '../../together/strings'
 import { LookOnly, useMay } from '../../together/may'
 import { outText } from '../../together/OutLine'
@@ -99,7 +100,7 @@ const Quick = forwardRef<QuickHandle, { all: All; seed?: Seed; small?: boolean; 
     if (!made) { setBad(true); return false }
     // Somebody was named who cannot see it: said now, with the way.
     const far = outText(g, d.projectId) || reachText(g, d.projectId, d.who.filter((x) => x !== ME).map(all.name), true)
-    all.say([a('“{{name}}” is written down.', { name: d.title }), full([d.who.map(all.name).join(', '), d.due && partDays({ day: d.due, start: d.start }), d.every && everyText(a, d.every), d.hours && hoursText(ht, d.hours), !seed.projectId && all.projects.length > 1 && name(d.projectId)].filter(Boolean).join(' · '), !!far), !d.who.length && d.maybe && a('Nobody has it yet.'), far?.text].filter(Boolean).join(' '), made.undo, false, far?.choose ? { text: g('Choose project'), run: () => chooseFor(made.key) } : !d.who.length && d.maybe?.name ? { text: a('Give it to {{name}}', { name: d.maybe.name }), run: () => { const { id, name: n } = d.maybe!, e = id ? all.now.current?.by.get(made.key) : undefined
+    all.say([a('“{{name}}” is written down.', { name: d.title }), full([d.who.map(all.name).join(', '), d.due && partDays({ day: d.due, start: d.start }), d.every && everyText(a, d.every), d.hours && hoursText(ht, d.hours), !seed.projectId && all.projects.length > 1 && name(d.projectId)].filter(Boolean).join(' · '), !!far), !d.who.length && d.maybe && a('Nobody has it yet.'), far?.text].filter(Boolean).join(' '), made.undo, false, far?.choose ? { text: g('Choose project'), run: () => chooseFor(made.key) } : far && 'share' in far && far.share ? { text: g('Share it'), run: () => askShare(d.projectId) } : !d.who.length && d.maybe?.name ? { text: a('Give it to {{name}}', { name: d.maybe.name }), run: () => { const { id, name: n } = d.maybe!, e = id ? all.now.current?.by.get(made.key) : undefined
       if (e) void all.act([[e, { who: [id!] }]], a('{{who}} has “{{name}}” now.', { who: n, name: d.title })); else void made.undo().then((ok) => { if (ok) void keep({ ...d, title: id ? d.title : bare(d.title, n), who: [id ?? n], maybe: undefined }) }) } } : undefined)
     onMade?.(made.key); onPlaced?.()
     return true

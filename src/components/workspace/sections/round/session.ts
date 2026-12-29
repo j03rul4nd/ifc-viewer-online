@@ -11,6 +11,7 @@ import type { CompleteResult, Opened, OtherModel, PrepareResult, Step } from '..
 import { photosOut } from '../site/intake'
 import type { Project, ProjectInput } from '../../../../lib/workspace/projects/model'
 import type { Guess, PlanFile } from '../../../../lib/workspace/round/plan'
+import { mayChange } from '../../../../lib/workspace/live/together'
 import { holdCovers } from '../../../../lib/covers/queue'
 
 export type Target = { projectId: string; stream: string; discipline?: string } | { newProject: ProjectInput; discipline?: string }
@@ -24,7 +25,7 @@ export interface Goal extends Answer { shared?: string; stream: string; discipli
 export interface Plan { batch: number; files: PlanFile[]; projects: readonly Project[]; guess: Guess }
 
 export type LineState = 'waiting' | 'opening' | 'asking' | 'working' | 'done' | 'failed'
-export type Trouble = 'not-ifc' | 'cut' | 'twin' | 'gone' | 'no-room' | 'no-round' | 'no-file' | 'other-file' | 'closed' | 'failed'
+export type Trouble = 'not-ifc' | 'cut' | 'twin' | 'gone' | 'no-room' | 'no-round' | 'no-file' | 'other-file' | 'closed' | /** This person only looks in that project. */ 'looks' | 'failed'
 
 export interface Line {
   id: number
@@ -72,6 +73,8 @@ export interface Engine {
   unsaid?(projectId: string, p: IntakeProposal): boolean
   /** The version it is older than, by their names. */
   older(projectId: string, stream: string, fileName: string): string | null
+  /** It is of a project where this person only looks: its id. */
+  barred?(facts: PlanFile['facts']): string | null
   /** The same file, looking only at one project. */
   within(o: Opened, projectId: string): IntakeProposal
   prepare(o: { opened: Opened; to: Target; auto?: boolean; droppedAt: number; signal: AbortSignal; onStep: (s: Step, pct: number) => void; onBack?: (x: GoesBack) => Promise<'next' | 'option' | null>; onOther?: (x: OtherModel) => Promise<OnBack | null> }): Promise<PrepareResult>
@@ -91,7 +94,7 @@ const STEPS: ReadonlyArray<[Step, number]> = [['read', 2], ['rules', 40], ['ids'
 
 interface Job { file?: File; make?: { projectId: string; deliveryId: string }; /** The file was chosen for this version, and it goes nowhere else. */ fill?: { projectId: string; deliveryId: string } }
 
-export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, idle: boolean) => void = () => undefined) {
+export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, idle: boolean) => void = () => undefined, /** Whether this person can add a version to a project. */ may: (projectId: string) => boolean = () => true) {
   let lines: readonly Line[] = []
   let seq = 0, batches = 0, busy = false, plan: Plan | null = null, planned: ((g: ReadonlyMap<number, Goal> | null) => void) | null = null
   /** The new projects of a plan that exist already, and the plans where one could not be made as said. */
@@ -143,9 +146,11 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
       }
       // Somebody was told that nothing of it is in there, and said yes.
       let known = false
+      const bar = !line.goal && !line.into && e.barred?.(opened.facts); if (bar) { fail(id, 'looks', { into: bar }); return }
       const goal = line.goal, answer = goal ? { ...goal, to: resolve(e, line.batch!, goal, line.name) } : await place(e, line, opened)
       if (signal.aborted) return
       if (!answer) { remove(id); return }
+      if ('projectId' in answer.to && !may(answer.to.projectId)) { fail(id, 'looks', { into: answer.to.projectId }); return }
       const seen = find(id)?.opened?.proposal; known = seen?.kind === 'ask' && seen.candidates[0].reasons.includes('nothing-shared')
       change(id, { state: 'working', where: answer.where, opened: undefined, step: 'rules', pct: 0 })
       // Its name said it already, and somebody answered: it is not asked twice.
@@ -186,6 +191,7 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
       stops.set(id, ctl); change(id, { state: 'opening' })
       try {
         const seen = await e.look(job.file!, ctl.signal), hole = await e.hole(seen.facts, find(id)?.into)
+        const bar = !hole && !find(id)?.into && e.barred?.(seen.facts); if (bar) { fail(id, 'looks', { into: bar }); continue }
         // It completes a version there is: nothing to place, and it is done in its turn.
         if (hole && find(id)) change(id, { state: 'waiting', batch: undefined })
         else if (find(id)) { files.push({ key: id, ...seen }); change(id, { state: 'waiting' }) }
@@ -249,6 +255,8 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
     subscribe: (cb: () => void) => { subs.add(cb); return () => { subs.delete(cb) } },
     /** Names in order (P01 before P02), whatever order the browser gives them in. */
     take(all: readonly File[], o: { into?: string; one?: true } = {}): void {
+      // Said at once and before anything is read, in one line however many they are.
+      if (o.into && !may(o.into)) { if (all.length) set([...lines.filter((l) => l.trouble !== 'looks' || l.into !== o.into), { id: ++seq, name: all.length > 1 ? `${all[0].name} +${all.length - 1}` : all[0].name, at: Date.now(), pct: 0, into: o.into, state: 'failed', trouble: 'looks' }]); return }
       const files = o.into ? photosOut(all, o.into) : all
       if (!files.length) return
       const at = Date.now(), batch = files.filter((f) => isIfcName(f.name)).length > 1 ? ++batches : undefined
@@ -296,6 +304,6 @@ export type Session = ReturnType<typeof createSession>
 let listener: (l: Line, idle: boolean) => void = () => undefined
 /** The shell decides where to go when one ends. */
 export const onLineDone = (f: typeof listener): (() => void) => { listener = f; return () => { if (listener === f) listener = () => undefined } }
-export const session = createSession(() => import('./engine').then((m) => m.engine), (l, idle) => listener(l, idle))
+export const session = createSession(() => import('./engine').then((m) => m.engine), (l, idle) => listener(l, idle), mayChange)
 holdCovers(() => session.get().some((l) => l.state === 'opening' || l.state === 'working'))
 export const useLines = (): readonly Line[] => useSyncExternalStore(session.subscribe, session.get, session.get)
