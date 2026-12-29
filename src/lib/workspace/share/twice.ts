@@ -5,16 +5,17 @@
 // that arrives second is asked, with both values, and nothing goes away in silence.
 
 import type { Issue } from '../issues/model'
+import { deliveryValues } from '../projects/check-join'
 import type { Project } from '../projects/model'
 import type { WorkItem } from '../work/model'
 
 export type FieldName = 'title' | 'text' | 'due' | 'state' | 'who' | 'priority'
 const FIELDS: readonly FieldName[] = ['title', 'text', 'due', 'state', 'who', 'priority']
 /** What else is of one value: it is not asked about, and what only one changed is not lost either. New ones go at the end: they are kept by their place. */
-const MORE = { i: ['labels', 'project', 'type', 'models'], t: ['whom', 'labels', 'project', 'list', 'links', 'job'], p: ['name', 'client', 'discipline', 'check', 'minScore', 'archived', 'onDelivery', 'prices'] } as const
-export type Kept = FieldName | (typeof MORE)['i' | 't' | 'p'][number]
-const order = (thing: string): readonly Kept[] => (thing[0] === 'p' ? MORE.p : [...FIELDS, ...MORE[thing[0] as 'i' | 't'] ?? []])
-/** By thing (`i|guid`, `t|when it was written`, `p|id`), its values. */
+const MORE = { i: ['labels', 'project', 'type', 'models'], t: ['whom', 'labels', 'project', 'list', 'links', 'job'], p: ['name', 'client', 'discipline', 'check', 'minScore', 'archived', 'onDelivery', 'prices'], d: ['check', 'note'] } as const
+export type Kept = FieldName | (typeof MORE)['i' | 't' | 'p' | 'd'][number]
+const order = (thing: string): readonly Kept[] => (thing[0] === 'p' || thing[0] === 'd' ? MORE[thing[0]] : [...FIELDS, ...MORE[thing[0] as 'i' | 't'] ?? []])
+/** By thing (`i|guid`, `t|when it was written`, `p|id`, `d|id` of a version), its values. */
 export type Values = Map<string, Partial<Record<Kept, string>>>
 /** The same in short: a hash by field, in their order. */
 export type Short = Record<string, string>
@@ -35,7 +36,7 @@ export function valuesOf(issues: readonly Issue[], work: readonly WorkItem[], me
   const out: Values = new Map()
   for (const i of issues) out.set(`i|${i.guid}`, issueValues(i))
   for (const w of work) out.set(`t|${w.created}`, workValues(w, me))
-  for (const p of projects) out.set(`p|${p.id}`, projectValues(p))
+  for (const p of projects) { out.set(`p|${p.id}`, projectValues(p)); for (const d of p.deliveries ?? []) out.set(`d|${d.id}`, deliveryValues(d)) }
   return out
 }
 const short = (s: string): string => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0; return h.toString(36) }
@@ -68,10 +69,17 @@ export const differs = (mine: Values, theirs: Values): boolean => [...mine].some
 export function twiceIn(was: Short | undefined, mine: Values, theirs: Values, who: (thing: string, field: FieldName) => string, at: string, sent?: Short): Twice[] {
   const out: Twice[] = []
   const agreed = agreedOn(was, (thing, field, x, y) => { out.push({ thing, field, mine: x, theirs: y, by: who(thing, field), at }) }, sent)
-  if (agreed) for (const [thing, t] of theirs) { const m = thing[0] === 'p' ? undefined : mine.get(thing); if (m) { const of = agreed(thing, m, t); FIELDS.forEach(of) } }
+  if (agreed) for (const [thing, t] of theirs) { const m = thing[0] === 'p' || thing[0] === 'd' ? undefined : mine.get(thing); if (m) { const of = agreed(thing, m, t); FIELDS.forEach(of) } }
   return out
 }
-/** The ones that still have to be answered: with a third value somebody has decided already. */
-export const stillTwice = (l: readonly Twice[], now: Values): Twice[] => l.filter((x) => { const v = now.get(x.thing)?.[x.field]; return v !== undefined && (v === x.mine || v === x.theirs) })
+/**
+ * The ones that still have to be answered. Somebody who goes on writing has not answered: with a third value the
+ * question stays, about what is written now. `whose`: who can have put it there.
+ */
+export const stillTwice = (l: readonly Twice[], now: Values, whose: 'mine' | 'theirs' = 'theirs'): Twice[] => l.flatMap((x) => {
+  const v = now.get(x.thing)?.[x.field]; if (v === undefined) return []
+  if (v === x.mine || v === x.theirs) return [x]
+  const next = { ...x, [whose]: v }; return next.mine === next.theirs ? [] : [next]
+})
 /** One for each field: `mine` is what was written here first, and `theirs` the last that came. */
 export const joinTwice = (had: readonly Twice[], more: readonly Twice[]): Twice[] => { const m = new Map(had.map((x) => [`${x.thing}|${x.field}`, x])); for (const x of more) m.set(`${x.thing}|${x.field}`, x); return [...m.values()].slice(-100) }

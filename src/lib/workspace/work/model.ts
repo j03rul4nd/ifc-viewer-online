@@ -34,10 +34,12 @@ export interface CheckItem { text: string; done: boolean }
 export interface WorkEvent {
   at: string
   who: string
-  what: 'created' | 'assigned' | 'unassigned' | 'state' | 'comment' | 'approved' | 'changes' | 'requested' | 'due' | 'published'
+  what: 'created' | 'assigned' | 'unassigned' | 'state' | 'comment' | 'approved' | 'changes' | 'requested' | 'due' | 'published' | 'title' | 'text'
   /** A member id, a state or a date, depending on `what`. */
   to?: string
   body?: string
+  /** Of a title or a text: the words that were before, and of whom when two wrote at once. */
+  was?: string; of?: string
   /** Of a comment in a conversation (../threads/model). */
   id?: string; re?: string; does?: 'resolve' | 'reopen' | 'edit' | 'withdraw'
 }
@@ -67,6 +69,8 @@ export interface WorkItem {
   wrote?: Partial<Record<Wrote, string>>
 }
 export type Wrote = 'title' | 'body' | 'priority' | 'labels' | 'checklist' | 'projectId' | 'links' | 'job'
+/** Who goes on writing the same text does not leave a line each time that they stop. */
+const SAME_TEXT_MS = 6e5
 export const WROTE: readonly Wrote[] = ['title', 'body', 'priority', 'labels', 'checklist', 'projectId', 'links', 'job']
 
 export interface Person { id: string; name: string; initials: string; title?: string; guest?: boolean }
@@ -130,10 +134,14 @@ export function setReviewers(items: WorkItem[], n: number, ids: string[], who: s
   })
 }
 
-export function patchWork(items: WorkItem[], n: number, p: Partial<Pick<WorkItem, 'title' | 'body' | 'priority' | 'labels' | 'checklist' | 'projectId' | 'links' | 'job'>>, now = stamp()): WorkItem[] {
+export function patchWork(items: WorkItem[], n: number, p: Partial<Pick<WorkItem, 'title' | 'body' | 'priority' | 'labels' | 'checklist' | 'projectId' | 'links' | 'job'>>, now = stamp(), who = 'm1', over = ''): WorkItem[] {
   return edit(items, n, now, (i, now) => {
     const next = { ...i, ...p, ...(p.labels ? { labels: [...new Set(p.labels.map(cleanLabel).filter(Boolean))] } : {}) }, changed = WROTE.filter((k) => k in p && JSON.stringify(next[k] ?? null) !== JSON.stringify(i[k] ?? null))
-    return changed.length ? { ...next, wrote: { ...i.wrote, ...Object.fromEntries(changed.map((k) => [k, now])) } } : i
+    const events = (['title', 'body'] as const).flatMap((k): WorkEvent[] => {
+      const what = k === 'body' ? 'text' as const : k, last = i.events.filter((e) => e.what === what).pop()
+      return !changed.includes(k) || (!over && last && last.who === who && Date.parse(now) - Date.parse(last.at) <= SAME_TEXT_MS) ? [] : [{ at: now, who, what, ...(i[k] ? { was: i[k] } : {}), ...(over.trim() && i[k] ? { of: over } : {}) }]
+    })
+    return changed.length ? { ...next, ...(events.length ? { events: [...i.events, ...events] } : {}), wrote: { ...i.wrote, ...Object.fromEntries(changed.map((k) => [k, now])) } } : i
   })
 }
 
@@ -360,3 +368,8 @@ export function suggestAssignees(items: WorkItem[], people: Person[], about: { t
   })
   return out.filter((s) => s.reason !== 'free' || s.open === least).sort((a, b) => b.score - a.score || a.open - b.open).slice(0, limit)
 }
+
+/** The words that somebody wrote over, back in their place; the ones that go stay in the history in their turn. */
+export const putBackWork = (items: WorkItem[], n: number, e: Pick<WorkEvent, 'what' | 'was'>): WorkItem[] => (e.was === undefined || (e.what !== 'title' && e.what !== 'text') ? items : patchWork(items, n, e.what === 'title' ? { title: e.was } : { body: e.was }))
+/** Of two that wrote at once one stayed: the words of the other go to the history, whichever of the two is here now. */
+export const lostWords = (i: WorkItem, what: 'title' | 'text', was: string, of: string, now = new Date().toISOString()): WorkItem => ({ ...i, updated: now > i.updated ? now : i.updated, events: [...i.events, { at: now, who: 'm1', what, was, ...(of ? { of } : {}) }] })

@@ -15,6 +15,7 @@ import { useR } from '../strings'
 import type { ReviewViewerHandle } from '../viewer/ReviewViewer'
 import { chainText } from '../words'
 import * as act from './act'
+import { LookOnly, useMay } from '../../../together/may'
 import Actions, { type Answer } from './Actions'
 import { byText, doneText, untilText } from './decided'
 import { useFiles } from './files'
@@ -45,7 +46,7 @@ function Shown({ project, review, item, onDone }: { project: Project; review: Re
   const line = item.done?.decision ? input.decisions.find((x) => x.id === item.done!.decision) : undefined, said = item.done ? [doneText(item, input, w), untilText(line, w), line?.why && `“${line.why}”`].filter(Boolean).join(' · ') : '', tell = useRef(onDone); tell.current = onDone
   // Read from what was kept: decided in another tab, it is told the same.
   useEffect(() => { tell.current(said) }, [said])
-  const suggest = item.actions.includes('assign') ? act.suggestFor(item, input, live) : null, names = useMemo(() => people(live.filter((x) => x.projectId === project.id && x.assignee), loadPerson()), [live, project.id])
+  const { change: may } = useMay(project.id), suggest = item.actions.includes('assign') ? act.suggestFor(item, input, live) : null, names = useMemo(() => people(live.filter((x) => x.projectId === project.id && x.assignee), loadPerson()), [live, project.id])
   const save = async (a: ReviewAction, x: Answer): Promise<void> => {
     if (busy) return
     setBusy(true); setFailed('')
@@ -72,7 +73,8 @@ function Shown({ project, review, item, onDone }: { project: Project; review: Re
         <div className="mt-6 empty:hidden"><Proof i={item} input={input} w={w} /></div>
         <div className="mt-8">
           {item.done && <div data-testid="one-done" role="status" className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2"><p className="text-[18px] font-medium [overflow-wrap:anywhere]">{[said, byText(item, input)].filter(Boolean).join(' · ')}</p><Quiet className="!h-[44px]" disabled={busy} onClick={() => void undo()}>{w.t('Undo')}</Quiet></div>}
-          {(!item.done || isLater(item)) && <Actions projectId={project.id} ask={{ slots: ['assign', 'accept', 'later'], can: item.actions, propose: item.propose ?? 'assign', suggest: suggest && { who: suggest.who, because: becauseText(suggest, w, (stream) => chainText(r, project, { stream })) }, names, reasons: act.reasonsOf(input.decisions, act.sameThing(item, input), undefined).slice(0, 3) }}
+          <LookOnly project={project.id} />
+          {may && (!item.done || isLater(item)) && <Actions projectId={project.id} ask={{ slots: ['assign', 'accept', 'later'], can: item.actions, propose: item.propose ?? 'assign', suggest: suggest && { who: suggest.who, because: becauseText(suggest, w, (stream) => chainText(r, project, { stream })) }, names, reasons: act.reasonsOf(input.decisions, act.sameThing(item, input), undefined).slice(0, 3) }}
             w={w} busy={busy} failed={failed} draft={draftOf(d.id, item.id)} onDraft={(t) => keepDraft(d.id, item.id, t)} onDo={(a, x) => void save(a, x)} />}
           {item.done && failed && <p role="alert" className="mt-2 text-[14px] text-[var(--danger)]">{failed}</p>}
         </div>

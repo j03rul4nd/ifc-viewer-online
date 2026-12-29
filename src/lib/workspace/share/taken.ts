@@ -8,13 +8,13 @@ import { rowsOf } from '../bcf/store'
 import type { Issue } from '../issues/model'
 import { getPictures } from '../issues/store'
 import { draft, draftsOf, keepDraft } from '../keep/draft'
-import { openHere } from '../keep/place'
+import { inHand, openHere } from '../keep/place'
 import { loadLog } from '../projects/gate'
-import { bringBack, putGone, type Gone } from '../work/bin'
+import { bringBack, putGone, readGone, type Gone } from '../work/bin'
 import type { WorkItem } from '../work/model'
 import { loadWork, saveWork } from '../work/store'
 
-export interface Taken { key: string; title: string; by: string; project: string; /** What was half written in it. */ text: string; gone: Gone }
+export interface Taken { key: string; title: string; by: string; project: string; /** What was half written in it. */ text: string; /** Changed here and not sent yet. */ mine?: true; gone: Gone }
 let list: readonly Taken[] = []
 const subs = new Set<() => void>(), set = (l: readonly Taken[]): void => { list = l; subs.forEach((f) => f()) }
 export const takenNow = (): readonly Taken[] => list
@@ -27,16 +27,22 @@ const wordsIn = (key: string): string => boxes(key).flatMap((k) => { const d = d
 const whoDid = (project: string, type: 'issue_deleted' | 'task_deleted', title: string): string => loadLog().find((e) => e.type === type && e.projectId === project && (e.label === title || (type === 'issue_deleted' && e.label?.replace(/^#\d+ /, '') === title)))?.by ?? ''
 
 /** Before they are taken out. What cannot be kept does not stop it: they are deleted. */
-export async function keepTaken(project: string, name: string, issues: readonly Issue[], tasks: readonly WorkItem[]): Promise<void> {
+export async function keepTaken(project: string, name: string, issues: readonly Issue[], tasks: readonly WorkItem[], touched?: ReadonlySet<string>): Promise<void> {
   const at = new Date().toISOString(), one = openHere(), l: Taken[] = []
   for (const i of issues) {
     const by = whoDid(project, 'issue_deleted', i.title), pictures = await getPictures(i.viewpoints.map((v) => v.guid)).catch(() => undefined), bcf = await rowsOf([i.guid]).catch(() => null), key = `i-${i.guid}`
-    l.push({ key, title: i.title, by, project, text: wordsIn(key), gone: { id: key, at, by, title: i.title, projectId: project, project: name, issue: i, ...(pictures ? { pictures } : {}), ...(bcf?.rows.size ? { bcf: { rows: [...bcf.rows.values()], wholes: bcf.wholes } } : {}) } })
+    l.push({ key, title: i.title, by, project, text: wordsIn(key), ...(touched?.has(`i|${i.guid}`) ? { mine: true as const } : {}), gone: { id: key, at, by, title: i.title, projectId: project, project: name, issue: i, ...(pictures ? { pictures } : {}), ...(bcf?.rows.size ? { bcf: { rows: [...bcf.rows.values()], wholes: bcf.wholes } } : {}) } })
   }
-  for (const w of tasks) { const by = whoDid(project, 'task_deleted', w.title), key = `t-${w.created}`; l.push({ key, title: w.title, by, project, text: wordsIn(key), gone: { id: `${key}-${w.n}`, at, by, title: w.title, projectId: project, project: name, task: w } }) }
+  for (const w of tasks) { const by = whoDid(project, 'task_deleted', w.title), key = `t-${w.created}`; l.push({ key, title: w.title, by, project, text: wordsIn(key), ...(touched?.has(`t|${w.created}`) ? { mine: true as const } : {}), gone: { id: `${key}-${w.n}`, at, by, title: w.title, projectId: project, project: name, task: w } }) }
   if (l.length) await putGone(l.map((x) => x.gone))
-  const seen = l.filter((x) => x.text || (one && (x.key === one || x.key === `i-${one}`)))
+  const seen = l.filter((x) => x.text || x.mine || inHand(x.key) || (one && (x.key === one || x.key === `i-${one}`)))
   if (seen.length) set([...list.filter((x) => !seen.some((y) => y.key === x.key)), ...seen].slice(-3))
+}
+/** Somebody pressed something in one that is not there any more: it is said, with the way back. False: it is not known where it went. */
+export async function sayTaken(key: string): Promise<boolean> {
+  if (list.some((x) => x.key === key)) return true
+  const g = (await readGone())?.find((x) => (x.issue ? `i-${x.issue.guid}` : x.task ? `t-${x.task.created}` : '') === key); if (!g) return false
+  set([...list, { key, title: g.title, by: g.by, project: g.projectId ?? '', text: wordsIn(key), gone: g }].slice(-3)); return true
 }
 /** Back for everybody, with its half sentence in its box. False: it could not be saved. */
 export async function untake(x: Taken): Promise<boolean> {

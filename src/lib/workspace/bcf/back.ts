@@ -96,7 +96,7 @@ export function joinBack(i: Issue, theirs: BcfTopic, b: Back, chosen: ReadonlySe
   const f = fromTopic(theirs, i.n, by, i.projectId, at), fields = [...b.take, ...b.ask.flatMap((a) => (chosen.has(a.field) ? [a.field] : []))]
   if (!fields.length && !isNews(b) && !b.words.length && !b.pictures.some((p) => chosen.has(pictureKey(p.guid)))) return i
   // What the file changed is of who the file names, or of the file: never of who opened it here.
-  const { type: _, labels: __, ...rest } = Object.fromEntries(fields.map((k) => [k, f[k]])) as Partial<Issue>, next = patchIssue(i, rest as Parameters<typeof patchIssue>[1], b.who, at), texts = new Map(b.edited.map((e) => [e.guid, e])), words = new Map(b.words.map((w) => [w.guid, w]))
+  const { type: _, labels: __, ...rest } = Object.fromEntries(fields.map((k) => [k, f[k]])) as Partial<Issue>, wrote = patchIssue(i, rest as Parameters<typeof patchIssue>[1], b.who, at), /* The words that were before are said below, with the name of the file. */ next = wrote === i ? i : { ...wrote, events: wrote.events.filter((e, k) => k < i.events.length || (e.what !== 'title' && e.what !== 'description')) }, texts = new Map(b.edited.map((e) => [e.guid, e])), words = new Map(b.words.map((w) => [w.guid, w]))
   const said = (c: Comment): Comment => {
     const e = texts.get(c.guid), w = words.get(c.guid); if (e) { const { changed: _c, stays: _s, ...own } = c; return { ...own, text: e.text, edited: e.at || at, editedBy: e.by } } if (!w) return c
     // The words of each one stay with their name, whatever is chosen. Left as it was here, that is said to the others too.

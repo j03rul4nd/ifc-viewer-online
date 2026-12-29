@@ -63,6 +63,15 @@ describe('the files of one place', () => {
     await attachFiles(P, [file('Plan rev B.pdf')], issue, 'M'); await rest(); expect(box.querySelectorAll('[data-testid="attached-same"]')).toHaveLength(1)
     await press('Yes, it is'); expect(box.querySelector('[data-testid="attached-same"]')).toBeNull(); expect(box.querySelector('[data-testid="attached-newer"]')).toBeNull()
   })
+  it('two of the same name: nothing is supposed, what tells them apart is said, and whoever knows says which one is newer', async () => {
+    localStorage.clear(); const a = await attachFiles(P, [file('albaran.pdf', 'sent in the morning, and corrected')], issue, 'M'), b = await attachFiles(P, [file('albaran.pdf', 'sent before')], issue, 'M'), { noteCame } = await import('../../../lib/workspace/pass/came'), { olderSaid } = await import('../../../lib/evidence/spots')
+    // Kept the other way round of how they came.
+    noteCame(a.ids, { at: '2026-12-27T11:20:00.000Z', from: 'u2' }); noteCame(b.ids, { at: '2026-12-27T08:05:00.000Z', from: 'u2' }); await show()
+    const asked = box.querySelector('[data-testid="attached-same"]')!, rows = [...asked.querySelectorAll('li')].map((x) => x.textContent ?? '')
+    expect(asked.textContent).toContain('Two have the same name'); expect(rows.map((x) => /It came on/.test(x))).toEqual([true, true]); expect(rows[0]).toContain('11 B'); expect(rows[1]).toContain('34 B')
+    await act(async () => { asked.querySelectorAll<HTMLButtonElement>('li button')[1].click() }); await rest(); await press('Yes, it is')
+    const l = (await evidenceOf(P)).papers; expect(olderSaid(l.find((p) => p.id === a.ids[0])!)).toBe(b.ids[0]); expect(olderSaid(l.find((p) => p.id === b.ids[0])!)).toBeNull(); expect(box.querySelector('[data-testid="attached-same"]')).toBeNull()
+  })
   it('the old one can give its place to the new one, and come back', async () => {
     const a = await attachFiles(P, [file('Plan rev A.pdf')], issue, 'M'), b = await attachFiles(P, [file('Plan rev B.pdf')], null, 'M'); const { joinVersions } = await import('../../../lib/evidence/attach'); await joinVersions(P, 'M', { id: a.ids[0], name: 'Plan rev A.pdf' }, { id: b.ids[0] }); await show()
     expect(box.querySelector('[data-testid="attached-newer"]')?.textContent).toContain('Plan rev B.pdf')

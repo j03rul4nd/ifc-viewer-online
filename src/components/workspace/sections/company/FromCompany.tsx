@@ -6,13 +6,15 @@ import { bringNow, useSharing } from '../../../../lib/workspace/share/live'
 import { openWorkspace } from '../MyChecklist'
 import { Quiet } from '../../ui'
 import { ago } from './ago'
+import { AskedToShare, AskToShare } from './AskToShare'
 import { useC } from './strings'
 
 export default function FromCompany() {
   const live = usePaidLive(), { t, lang } = useC(), { list, how } = useSharing(), here = new Set(useProjects().map((p) => p.id)), away = (list ?? []).filter((p) => !here.has(p.id) || (how[p.id]?.now === 'working' && how[p.id].pct > 0 && !here.has(p.id)))
-  if (!live || !away.length) return null
+  if (!live || !away.length) return <><AskedToShare /><AskToShare /></>
   const open = async (id: string): Promise<void> => { if (await bringNow(id) === 'fine') openWorkspace(`projects/${id}`) }
-  return (
+  return <>
+    <AskedToShare />
     <section data-testid="from-company" className="mb-8">
       <h2 className="text-[15px] font-semibold">{t('Projects of your company')}</h2>
       <p className="mt-0.5 text-[13.5px] text-[var(--text-dim)]">{t('They are not on this computer yet.')}</p>
@@ -25,5 +27,5 @@ export default function FromCompany() {
         </li>
       })}</ul>
     </section>
-  )
+  </>
 }

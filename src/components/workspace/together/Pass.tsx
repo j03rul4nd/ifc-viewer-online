@@ -15,6 +15,7 @@ import { Pop } from '../Pop'
 import { ShareWindow } from '../sections/company/ShareLine'
 import { inputClass, Primary, Quiet } from '../ui'
 import Face from './Face'
+import { BeforeOld, useVersionName, type Newer } from './Newer'
 import { useG, type Gt } from './strings'
 
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]'
@@ -33,15 +34,16 @@ async function fileFor(x: Passable): Promise<File | null> {
   return b && new File([b], /\.[a-z0-9]{2,5}$/i.test(x.name) ? x.name : `${x.name || 'photo'}.jpg`, { type: b.type })
 }
 
-export function PassButton({ list, row, text }: { list: readonly Passable[]; /** One of many in a list. */ row?: boolean; /** Its word is always seen. */ text?: boolean }) {
-  const g = useG(), { on, people } = useTogether(), { linkOf } = useLinker(), ways = list.map((x) => wayOf(x.of, linkOf(x.of).reach))
+export function PassButton({ list: asked, row, text }: { list: readonly Passable[]; /** One of many in a list. */ row?: boolean; /** Its word is always seen. */ text?: boolean }) {
+  const g = useG(), { on, people } = useTogether(), { linkOf } = useLinker(), named = useVersionName(), [last, setLast] = useState<Readonly<Record<string, Newer>>>({})
+  const list = asked.map((x): Passable => { const n = last[x.of.id ?? '']; return n ? { ...x, of: n.thing, name: named(n.thing) || x.name.replace(n.label, n.last.label) } : x }), ways = list.map((x) => wayOf(x.of, linkOf(x.of).reach))
   if (!on || people.length < 2 || !list.length || ways.some((w) => !w)) return null
   return (
     <Pop label={g('Pass on')} width={300} align="end" button={({ toggle, ref, open }) => (
       <button ref={ref} type="button" data-testid="pass" aria-expanded={open} aria-label={g('Pass on')} title={g('Pass it to somebody of your company')} onClick={toggle}
         className={`shrink-0 inline-flex items-center justify-center gap-1.5 h-[44px] min-w-[44px] sm:h-[34px] sm:min-w-[34px] rounded-[8px] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] ${row ? '' : 'sm:px-2.5'} ${ring}`}>
         <Send aria-hidden size={16} />{!row && <span className={text ? '' : 'max-sm:hidden'}>{g('Pass on')}</span>}</button>)}>
-      {(close) => <Whom list={list} share={ways.includes('share') ? list.find((_, k) => ways[k] === 'share')!.of.project : ''} onDone={close} onPass={async (to, note) => {
+      {(close) => <Whom list={list} old={<BeforeOld list={list} onLast={(was, x) => setLast({ ...last, [was.id!]: x })} />} share={ways.includes('share') ? list.find((_, k) => ways[k] === 'share')!.of.project : ''} onDone={close} onPass={async (to, note) => {
         const files = (await Promise.all(list.map((x, k) => (ways[k] === 'file' ? fileFor(x) : null)))).flatMap((f) => f ?? []), things = list.filter((_, k) => ways[k] !== 'file').map((x) => ({ thing: x.of, title: x.name.slice(0, 200) })), project = list[0].of.project
         if (files.length && project) things.push({ thing: { kind: 'project', project }, title: '' })
         await pass({ to, note, things, files })
@@ -51,7 +53,7 @@ export function PassButton({ list, row, text }: { list: readonly Passable[]; /**
 }
 
 /** The window: a line if one wants, and the faces. Pressing one passes it. */
-export function Whom({ list, share, onPass, onDone, children }: { list: readonly Passable[]; /** A project that has to be shared first. */ share?: string; onPass: (to: string[], note: string) => Promise<void> | void; onDone: () => void; /** What goes, when it is not said by the page. */ children?: React.ReactNode }) {
+export function Whom({ list, share, onPass, onDone, old, children }: { /** What goes is not the last one of its line. */ old?: React.ReactNode; list: readonly Passable[]; /** A project that has to be shared first. */ share?: string; onPass: (to: string[], note: string) => Promise<void> | void; onDone: () => void; /** What goes, when it is not said by the page. */ children?: React.ReactNode }) {
   const g = useG(), { people, me, who } = useTogether(), [note, setNote] = useState(''), [many, setMany] = useState<string[] | null>(null), [find, setFind] = useState(''), [asking, setAsking] = useState(false), [first, setFirst] = useState(share ?? '')
   const all = useMemo(() => likely(people, me, { has: list.flatMap((x) => x.has ?? []), wrote: list[0]?.wrote, project: list[0]?.of.project, who, last: lastOnes() }), [people, me, who, list]), shown = all.filter((p) => p.name.toLocaleLowerCase().includes(find.trim().toLocaleLowerCase())), here = new Set(who.map((w) => w.u))
   // On the face, and not on the line: on a phone the line would bring up the letters over the faces.
@@ -68,7 +70,7 @@ export function Whom({ list, share, onPass, onDone, children }: { list: readonly
     </div>)
   return (
     <div ref={box} data-testid="whom">
-      <div className="p-3 border-b border-[var(--border)] space-y-2">{children}
+      <div className="p-3 border-b border-[var(--border)] space-y-2 empty:hidden">{children}{old}
         <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000} aria-label={g('A line, if you want')} placeholder={g('A line, if you want')} className={inputClass} />
         {all.length > 8 && <input value={find} onChange={(e) => setFind(e.target.value)} aria-label={g('Search for a person')} placeholder={g('Search for a person')} className={inputClass} />}</div>
       <ul className="py-1 max-h-[330px] overflow-y-auto">{shown.map((p) => {

@@ -19,7 +19,7 @@ function One({ x }: { x: Taken }) {
   const back = async (): Promise<void> => { setBusy(true); const ok = await untake(x); setBusy(false); setBad(!ok); if (ok) openThing(thingOf(x)) }
   return (
     <li role="alert" className="rounded-[12px] border border-[var(--border-control)] bg-[var(--surface)] px-4 py-3 text-[13px] shadow-lg">
-      <p className="font-medium [overflow-wrap:anywhere]">{x.text ? g('{{who}} deleted “{{what}}” while you were writing in it.', v) : g('{{who}} deleted “{{what}}”.', v)}</p>
+      <p className="font-medium [overflow-wrap:anywhere]">{x.text ? g('{{who}} deleted “{{what}}” while you were writing in it.', v) : x.mine ? g('{{who}} deleted “{{what}}”, that you had changed.', v) : g('{{who}} deleted “{{what}}”.', v)}</p>
       {x.text && <p className="mt-1 max-h-[30dvh] overflow-y-auto whitespace-pre-wrap text-[var(--text-dim)] [overflow-wrap:anywhere]">{g('You had written: “{{text}}”', { text: x.text })}</p>}
       <div className="mt-2.5 flex flex-wrap gap-2"><Quiet disabled={busy} onClick={() => void back()}>{g('Bring it back')}</Quiet><Quiet disabled={busy} onClick={() => leaveTaken(x)}>{g('Leave it deleted')}</Quiet></div>
       {bad && <p className="mt-2 text-[var(--danger)]">{g('It could not be brought back.')}</p>}

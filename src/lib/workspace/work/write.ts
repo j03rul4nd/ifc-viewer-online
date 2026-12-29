@@ -18,6 +18,8 @@ export interface Change {
   start?: string; hours?: number; after?: string[]; rank?: number; every?: Every | ''
   /** Their step, by its id (../theirs/steps). '' = the first of its column. */
   step?: string
+  /** The text that goes away is of this person, who wrote at the same time (../issues/model, Patch). */
+  over?: string
   /** What was written in the fields of the company, by field. `null` empties one. */
   own?: OwnSaid
   /** What makes it a task that can be given, and who takes it (./given). */
@@ -61,7 +63,7 @@ export function issuePatch(i: Issue, c: Change, me: string): Patch {
   return {
     // Closed is also finished: saying it again does not change how.
     ...(c.col && !(c.col === 'done' && i.status === 'closed') ? { status: COL_STATUS[c.col] } : {}), ...(c.who ? { assignee: c.who[0] ? named(c.who[0], me) : '' } : {}), ...(c.due !== undefined ? { due: c.due || null } : {}),
-    ...(c.title !== undefined ? { title: c.title } : {}), ...(c.text !== undefined ? { description: c.text } : {}), ...(c.high !== undefined ? { priority: c.high ? 'high' : 'normal' } : {}), ...(c.projectId !== undefined ? { projectId: c.projectId } : {}),
+    ...(c.title !== undefined ? { title: c.title } : {}), ...(c.text !== undefined ? { description: c.text } : {}), ...(c.high !== undefined ? { priority: c.high ? 'high' : 'normal' } : {}), ...(c.projectId !== undefined ? { projectId: c.projectId } : {}), ...(c.over ? { over: c.over } : {}),
   }
 }
 export function workChange(l: WorkItem[], n: number, c: Change): WorkItem[] {
@@ -69,7 +71,7 @@ export function workChange(l: WorkItem[], n: number, c: Change): WorkItem[] {
   if (c.col) out = setState(out, n, c.col === 'todo' ? 'open' : c.col, ME)
   if (c.who) out = setAssignees(out, n, c.who, ME)
   if (c.due !== undefined) out = setDue(out, n, c.due || undefined, ME)
-  if (c.title?.trim() || c.text !== undefined || c.high !== undefined || c.projectId !== undefined || c.labels) out = patchWork(out, n, { ...(c.title?.trim() ? { title: c.title.trim().slice(0, 200) } : {}), ...(c.text !== undefined ? { body: c.text } : {}), ...(c.high !== undefined ? { priority: c.high ? 'high' as const : 'normal' as const } : {}), ...(c.projectId !== undefined ? { projectId: c.projectId || undefined } : {}), ...(c.labels ? { labels: c.labels } : {}) })
+  if (c.title?.trim() || c.text !== undefined || c.high !== undefined || c.projectId !== undefined || c.labels) out = patchWork(out, n, { ...(c.title?.trim() ? { title: c.title.trim().slice(0, 200) } : {}), ...(c.text !== undefined ? { body: c.text } : {}), ...(c.high !== undefined ? { priority: c.high ? 'high' as const : 'normal' as const } : {}), ...(c.projectId !== undefined ? { projectId: c.projectId || undefined } : {}), ...(c.labels ? { labels: c.labels } : {}) }, undefined, ME, c.over)
   return out
 }
 /** One label is one label however it is written; what came with an issue from another program keeps its letters. */

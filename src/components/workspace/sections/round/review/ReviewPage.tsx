@@ -40,6 +40,8 @@ import type { ReviewViewerHandle } from '../viewer/ReviewViewer'
 import { chainText } from '../words'
 import * as act from './act'
 import Failed from '../Failed'
+import { LookOnly, useMay } from '../../../together/may'
+import { NewerLine } from '../../../together/Newer'
 import Actions, { actionText, type ActionsHandle, type Answer, type Asking } from './Actions'
 import { byText, doneText, untilText, whatText } from './decided'
 import Detail from './Detail'
@@ -167,9 +169,10 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   useLayoutEffect(() => { if (!empty.current || !items.length) return; empty.current = false; if (id === '') setId(items[startAt(items, undefined)]?.id ?? '') }, [items, id])
   useEffect(() => { title() }, [])
 
+  const { change: may } = useMay(project.id)
   // ── What it does ──────────────────────────────────────────────────────────
   const save = async (a: ReviewAction, l: readonly ReviewItem[], x: Answer): Promise<act.Done | null> => {
-    if (!l.length || busy) return null
+    if (!l.length || busy || !may) return null
     setBusy(true); setFailed('')
     const by = loadPerson(), at_ = new Date().toISOString()
     let done: act.Result | 'taken' = null
@@ -286,6 +289,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
       )}
       {old && <Banner tone="info" title={w.t('{{label}} has arrived', { label: old.label })} action={<Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace(reviewPath(project.id, old.id))}>{w.t('Review {{label}}', { label: old.label })}</Quiet>}>{w.t('What you decided here is kept, and it counts there too.')}</Banner>}
       {(came > 0 || went > 0) && <p role="status" className="mb-4 text-[13px] text-[var(--text-dim)]">{[came > 0 && w.n('{{n}} more decision has come./{{n}} more decisions have come.', came), went > 0 && w.n('{{n}} is not needed any more./{{n}} are not needed any more.', went)].filter(Boolean).join(' ')}</p>}
+      <NewerLine thing={{ kind: 'review', project: project.id, id: d.id }} className="mb-4" />
       {gaps.filter((g) => g.do === 'seats' && (item ? !g.clash || item.about === 'cause' : false)).map((g) => <div key={g.text} data-testid="review-seats" className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[8px] border border-[var(--border)] px-3 py-2 text-[15px] leading-relaxed"><p className="flex-1 min-w-[240px] [overflow-wrap:anywhere]">{g.text}</p><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => fix('seats')}>{w.t('See how they fit')}</Quiet></div>)}
       {checked.scale !== undefined && <p role="status" data-testid="review-scale" className="mb-4 rounded-[8px] border border-[var(--border)] px-3 py-2 text-[15px] leading-relaxed">{scaleSentence(checked.scale, w)}</p>}
       {checked.turned !== undefined && <p className="mb-4 text-[13px] text-[var(--text-dim)]">{w.t('The whole building has turned {{n}}° since some of this was accepted. Nothing changed inside it, so it is still accepted.', { n: Math.abs(checked.turned).toLocaleString(w.lang) })}</p>}
@@ -323,8 +327,9 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
                     {failed && !isLater(item) && <Failed className="basis-full text-[13px]">{failed}</Failed>}
                   </div>
                 )}
+                <LookOnly project={project.id} className="mt-4" />
                 {/* Put off is not decided: it can be now, without undoing anything first. */}
-                {ask && (!item.done || isLater(item)) ? <Actions key={`${item.id}|${back}`} ref={actions} projectId={project.id} ask={ask} w={w} busy={busy} failed={failed} draft={item.actions.includes('accept') ? draftOf(d.id, item.id) : ''} onDraft={(why) => keepDraft(d.id, item.id, why)} onDo={(a, x) => void doIt(a, x)}><Saved twice={said2} className="md:basis-full md:mt-3" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} /></Actions>
+                {may && ask && (!item.done || isLater(item)) ? <Actions key={`${item.id}|${back}`} ref={actions} projectId={project.id} ask={ask} w={w} busy={busy} failed={failed} draft={item.actions.includes('accept') ? draftOf(d.id, item.id) : ''} onDraft={(why) => keepDraft(d.id, item.id, why)} onDo={(a, x) => void doIt(a, x)}><Saved twice={said2} className="md:basis-full md:mt-3" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} /></Actions>
                   : <Saved twice={said2} className="md:mt-4" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} />}
               </div>
               <div className="order-3 mt-6"><Detail key={item.id} i={item} input={input} w={w} open={open} onOpen={setOpen} /></div>

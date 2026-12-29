@@ -5,6 +5,7 @@
 // ./prepare, all of it is worked out first and the version is born in one step,
 // so another tab can never leave half a decision.
 
+import { versionBrought } from '../live/brought'
 import type { ModelSnapshot } from '../../compare/types'
 import type { Issue } from '../issues/model'
 import { originStream } from '../issues/model'
@@ -180,6 +181,7 @@ async function choose(projectId: string, stream: string, o: ChooseInput): Promis
     }
 
     // From here on it exists, and stopping is too late.
+    versionBrought(h.id, d)
     const { round, unsaved } = await landed(h, d, { c: comparison, found: w.found, model: w.model, before, ruleTitle: o.ruleTitle, timings: () => ({ ...timings, total: Math.round(performance.now() - from) }) })
     // What the project opens by itself goes away with the version, if somebody goes back before touching it.
     const opened = await openedBy(d.id)

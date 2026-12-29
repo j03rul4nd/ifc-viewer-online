@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getPaidToken, paidApi, type PaidError } from '../../../../lib/cloud/paid-client'
+import { onHeard } from '../../../../lib/workspace/live/socket'
 import { joinSets, type Clash } from '../../../../lib/workspace/rules/team'
 import { loadLibrary, saveSet, type Synced } from './library-sync'
 import type { RuleSet } from './rules-lib'
@@ -115,7 +116,10 @@ export function useTeamLibrary({ live, onOff, tell, onLoadError }: {
     // Back on this page: what the others did meanwhile.
     const back = (): void => { if (document.visibilityState === 'visible') void load(false) }
     document.addEventListener('visibilitychange', back); addEventListener('online', back)
-    return () => { on = false; document.removeEventListener('visibilitychange', back); removeEventListener('online', back) }
+    // Somebody of the company saved one: it is read now, with the page open. And what was missed while nothing was heard.
+    let soon: ReturnType<typeof setTimeout> | undefined
+    const off = onHeard((m) => { if ((m.t === 'rev' && m.project === 'rules') || (m.t === 'open' && m.open && ready.current)) { clearTimeout(soon); soon = setTimeout(() => { if (on) void load(false) }, 150) } })
+    return () => { on = false; off(); clearTimeout(soon); document.removeEventListener('visibilitychange', back); removeEventListener('online', back) }
   }, [live, load, show])
 
   return { sets, change, doubt: doubts[0] ?? null, failed, again: useCallback(() => void load(true), [load]), settle }

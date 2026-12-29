@@ -270,7 +270,7 @@ describe('the 404 page', () => {
       'kind', // /twin-builder, /billing
       'open', 'utm_source', // /msp-global
       'prefill', 'score', // /delivery
-      'present', 'project', 'q', 'step', 'tab', // /workspace, /dashboard
+      'present', 'project', 'q', 'share', 'step', 'tab', // /workspace, /dashboard
       'r', // /call
       'redirect_url', // /sign-in, /sign-up
       'service', // a word of the command search

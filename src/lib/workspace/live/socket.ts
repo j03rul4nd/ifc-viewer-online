@@ -82,6 +82,8 @@ async function lead(): Promise<void> {
   leads = false
 }
 
+/** The server answers again: it is tried now, and not when its turn comes. */
+export const hurrySocket = (): void => hurry?.()
 export function startSocket(): () => void {
   if (!stopped || typeof WebSocket === 'undefined') return () => undefined
   stopped = false

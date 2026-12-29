@@ -18,6 +18,7 @@ import { loadPerson, savePerson } from '../../../../lib/workspace/projects/gate'
 import { inputClass, Primary, Quiet } from '../../ui'
 import { Avatars, PeopleList } from '../../work/People'
 import Sign from '../../signs/Sign'
+import { useMay } from '../../together/may'
 import { ofWork } from '../../signs/signs'
 import { StateIcon } from '../../work/parts'
 import type { All } from './data'
@@ -42,10 +43,10 @@ export const ColIcon = ({ col, size, whose }: { col: Col; size?: number; /** sig
 export const movable = (e: Entry): boolean => !deliveryIn(e)
 
 export function StatePick({ e, all, onOpen, wide }: { e: Entry; all: All; onOpen: () => void; wide?: boolean }) {
-  const a = useA(), lanes = useLanes(e.projectId), at = laneOf(e, lanes), said = laneText(a, at), label = `${a('Status')}: ${said}`
+  const a = useA(), { change: may } = useMay(e.projectId), lanes = useLanes(e.projectId), at = laneOf(e, lanes), said = laneText(a, at), label = `${a('Status')}: ${said}`
   // Nobody finishes a note.
   if (e.as === 'note') return wide ? null : <button type="button" onClick={onOpen} aria-label={kindText(a, e.kind, e.as)} title={kindText(a, e.kind, e.as)} className={`${small} shrink-0`}><KindIcon kind={e.kind} as={e.as} /></button>
-  if (!movable(e)) return <button type="button" onClick={onOpen} aria-label={label} title={said} className={wide ? field : `${small} shrink-0`}><ColIcon col={e.col} />{wide && said}</button>
+  if (!movable(e) || !may) return <button type="button" onClick={onOpen} aria-label={label} title={said} className={wide ? field : `${small} shrink-0`}><ColIcon col={e.col} />{wide && said}</button>
   return (
     <Pop label={a('Status')} width={200} button={({ toggle, ref, open }) => <button ref={ref} type="button" onClick={toggle} aria-expanded={open} aria-label={label} title={said} className={wide ? field : `${small} shrink-0`}><ColIcon col={e.col} />{wide && <span className="truncate">{said}</span>}</button>}>
       {(close) => <div className="py-1">{lanes.map((l) => <MenuItem key={l.id} icon={<ColIcon col={l.col} />} checked={l.id === at.id} onClick={() => { close(); const c = toLane(e, l, lanes); if (c) void all.act([[e, c]], a('“{{name}}” is now in {{where}}.', { name: e.title, where: laneText(a, l) })) }}>{laneText(a, l)}</MenuItem>)}</div>}
@@ -55,8 +56,8 @@ export function StatePick({ e, all, onOpen, wide }: { e: Entry; all: All; onOpen
 
 /** Finishing is one tap, and opening again is another. The other states are in its sheet and on the board. */
 export function Finish({ e, all, onOpen, done: is = e.col === 'done', size = 18 }: { e: Entry; all: All; onOpen: () => void; done?: boolean; size?: number }) {
-  const a = useA(), { done, col, press } = useFinish(e, all, is)
-  if (!movable(e) || e.as === 'note') return <StatePick e={e} all={all} onOpen={onOpen} />
+  const a = useA(), { change: may } = useMay(e.projectId), { done, col, press } = useFinish(e, all, is)
+  if (!movable(e) || !may || e.as === 'note') return <StatePick e={e} all={all} onOpen={onOpen} />
   const label = done ? a('Open “{{name}}” again', { name: e.title }) : a('Finish “{{name}}”', { name: e.title })
   return (
     <button type="button" data-finish onClick={press} aria-label={label} title={`${colText(a, col)}. ${done ? a('Open again') : a('Finish')}`} className={`${small} shrink-0 group/f relative`}>

@@ -12,7 +12,7 @@ import { readTogether, togetherNow } from '../live/together'
 
 export interface Passed { thing: Thing; title: string }
 export interface Pass { id: string; /** Company. */ org: string; to: string[]; note: string; things: Passed[]; files: Array<{ n: string; h: string; blob: Blob }>; at: number }
-export type State = { is: 'going'; pct: number } | /** No network. */ { is: 'waits' } | { is: 'gone' } | { is: 'failed'; why: 'no-room' | 'too-big' | 'away' | 'refused' } | { is: 'taken'; opened: boolean } | { is: 'not-taken' }
+export type State = { is: 'going'; pct: number } | /** No network. */ { is: 'waits' } | { is: 'gone' } | { is: 'failed'; why: 'no-room' | 'too-big' | 'away' | 'refused' } | { is: 'taken'; opened: boolean; /** Who has a copy that stays. */ kept?: string[] } | { is: 'not-taken' }
 export interface Going extends Omit<Pass, 'files'> { files: string[]; state: State; /** False: this browser has no room for it, and it goes only while this tab is open. */ kept: boolean }
 
 const DB = 'ifc-workspace-outbox', OS = 'passes', EVERY_MS = 20_000, STAY_MS = 9000
@@ -114,7 +114,7 @@ export async function takeBack(id: string): Promise<State> {
   await forget(id)
   const r = await paidApi.passBack(id)
   // One that never got there has nothing to be taken back.
-  const s: State = r.ok ? { is: 'taken', opened: r.value.opened } : waiting && (r.error.code === 'not_found' || r.error.code === 'network') ? { is: 'taken', opened: false } : { is: 'not-taken' }
+  const s: State = r.ok ? { is: 'taken', opened: r.value.opened, ...(r.value.kept?.length ? { kept: r.value.kept } : {}) } : waiting && (r.error.code === 'not_found' || r.error.code === 'network') ? { is: 'taken', opened: false } : { is: 'not-taken' }
   say(id, s); leave(id); void readTogether()
   return s
 }

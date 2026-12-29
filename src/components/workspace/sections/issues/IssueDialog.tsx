@@ -21,7 +21,11 @@ import { useR } from '../round/strings'
 import { asideOfIssue } from '../round/words'
 import type { Project } from '../../../../lib/workspace/projects/model'
 import { addComment, isOpen, isOverdue, localDay, patchIssue, putBack, removeView, wordOf, type Check, type Issue, type Patch, type Status } from '../../../../lib/workspace/issues/model'
+import { useSharing } from '../../../../lib/workspace/share/live'
 import TwiceLines from '../../together/TwiceLines'
+import Happened from '../../together/Happened'
+import { LookOnly, Only, useMay } from '../../together/may'
+import { OnlyYours } from '../../together/OutLine'
 import Body from '../all-work/Body'
 import { everybody } from '../all-work/names'
 import { picturesToSee } from '../../../../lib/workspace/issues/given'
@@ -59,6 +63,7 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
   const kept = i.viewpoints.map((v) => v.guid).join()
   useEffect(() => { let live = true; void picturesToSee([i]).then((x) => { if (live) setPictures(x) }); return () => { live = false } }, [kept]) // eslint-disable-line react-hooks/exhaustive-deps -- only its views
 
+  const { change: may } = useMay(i.projectId), shared = useSharing().mine[i.projectId ?? ''], other = shared && !shared.byMe ? shared.by?.trim().split(/\s+/)[0] : undefined
   const save = (f: (x: Issue) => Issue): Promise<boolean> => changeIssue(i.guid, f).then((ok) => { setFailed(!ok); return ok })
   const patch = (p: Patch): void => void save((x) => patchIssue(x, p, me))
   // Typed text is saved on leaving the field, and again on closing: a dialog can close with the cursor inside.
@@ -118,7 +123,7 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
       {pictures[v.guid] ? <img src={pictures[v.guid]} alt={j('View {{n}}', { n: k + 1 })} className={`w-full h-full ${fit}`} /> : <span className="text-[13px] text-[var(--text-dim)]">{j('View {{n}}', { n: k + 1 })}</span>}
     </button>
   )
-  const takeOff = (v: Issue['viewpoints'][number], k: number) => <button type="button" onClick={() => void save((x) => removeView(x, v.guid))} className={`mt-1 ${round ? 'min-h-[44px] sm:min-h-[28px]' : 'min-h-[34px] sm:min-h-0'} text-[12px] text-[var(--text-dim)] hover:text-[var(--text)]`}>{j('Remove view {{n}}', { n: k + 1 })}</button>
+  const takeOff = (v: Issue['viewpoints'][number], k: number) => may && <button type="button" onClick={() => void save((x) => removeView(x, v.guid))} className={`mt-1 ${round ? 'min-h-[44px] sm:min-h-[28px]' : 'min-h-[34px] sm:min-h-0'} text-[12px] text-[var(--text-dim)] hover:text-[var(--text)]`}>{j('Remove view {{n}}', { n: k + 1 })}</button>
   const files = round && isSiteOn() && <Suspense fallback={null}>{i.projectId && <Attached projectId={i.projectId} spot={{ to: 'issue', id: i.guid, name: i.title }} onAll={(path) => { patch(typed()); openWorkspace(path) }} />}<LeftFiles to="issue" id={i.guid} name={i.title} projectId={i.projectId ?? ''} projects={projects} /></Suspense>
   const origin = i.origin && <>
     <p className="text-[13px] text-[var(--text-dim)]">{j('From {{label}}: {{rule}}', { label: i.origin.label, rule: ruleTitle(i.origin.rule) })}{project && <What of={round ? aboutCheck(i.origin.rule, project, project.deliveries.find((x) => x.id === i.origin!.deliveryId)) : null} mark={ruleTitle(i.origin.rule)} className="ml-1.5" />}</p>
@@ -135,13 +140,16 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
   const roundBody = () => (
     <div className="flex flex-col gap-4" data-testid="issue">
       {alert}
+      {i.projectId && <LookOnly project={i.projectId} thing={`i|${i.guid}`} />}
+      {i.projectId && <OnlyYours project={i.projectId} />}
+      <Happened thing={`i|${i.guid}`} />
       {i.projectId && <div className="empty:hidden [&>*]:mt-0"><TwiceLines project={i.projectId} thing={`i|${i.guid}`} /></div>}
-      {check && <div className="[&>*]:mb-0">{newest}</div>}
+      {check && <Only may={may}><div className="[&>*]:mb-0">{newest}</div></Only>}
       {astray && <div className="[&>*]:mb-0" data-testid="issue-astray"><Banner tone="warn" title={b('None of its elements is in the models of this project')}>{b('It may be of another project, or of a file that was not brought here. Opened in 3D, you see the building without them.')}</Banner></div>}
       {asked && <PersonField me={me} setMe={setMe} />}
       <div className="flex flex-col gap-2">
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">{status}{who}{due}</div>
-        {isOpen(i) && <Suspense fallback={null}><UsualLine not={i.guid} like={{ projectId: i.projectId, title: i.title, labels: i.labels }} who={assignee ?? i.assignee} day={i.due ?? ''} me={me} onWho={(w) => left({ assignee: w }, () => setAssignee(null))} onDay={(d) => patch({ due: d })} /></Suspense>}
+        <Only may={may}><div className="grid grid-cols-2 sm:grid-cols-3 gap-4">{status}{who}{due}</div></Only>
+        {may && isOpen(i) && <Suspense fallback={null}><UsualLine not={i.guid} like={{ projectId: i.projectId, title: i.title, labels: i.labels }} who={assignee ?? i.assignee} day={i.due ?? ''} me={me} onWho={(w) => left({ assignee: w }, () => setAssignee(null))} onDay={(d) => patch({ due: d })} /></Suspense>}
       </div>
       {!!i.said?.length && <Suspense fallback={null}><Talk issue={i} issues={issues} project={project} me={me} onReply={(t, re) => save((x) => addComment(x, t, me, undefined, undefined, re))} onGive={(w) => left({ assignee: w }, () => setAssignee(null))} /></Suspense>}
       {photo}
@@ -149,7 +157,7 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
           through the walls: the drawn one goes first, and that one under it, or in its place when it cannot be drawn. */}
       {project && !i.site && (!i.viewpoints.length || fromCrossing) && <div data-cover-card data-plays className="empty:hidden"><Cover of={{ kind: 'issue', project, issue: i }} className="sm:!aspect-[2/1]" otherwise={fromCrossing ? savedViews : null} below={fromCrossing ? () => <div className="mt-2"><Fold label={j('Saved views')} testid="issue-views">{savedViews}</Fold></div> : undefined} /></div>}
       {!(project && !i.site && fromCrossing) && savedViews}
-      <div><p className="mb-1 text-[12px] text-[var(--text-dim)]">{tt('Description')}</p><Body key={i.guid} id={`issue:${i.guid}`} label={tt('Description')} text={i.description} className={`${inputClass} !h-auto py-2 min-h-[58px] max-h-[240px] [field-sizing:content]`} onSave={(t) => save((x) => patchIssue(x, { description: t }, me))} /></div>
+      <Only may={may}><div><p className="mb-1 text-[12px] text-[var(--text-dim)]">{tt('Description')}</p><Body key={i.guid} id={`issue:${i.guid}`} label={tt('Description')} text={i.description} className={`${inputClass} !h-auto py-2 min-h-[58px] max-h-[240px] [field-sizing:content]`} other={other} onSave={(t, over) => save((x) => patchIssue(x, { description: t, ...(over ? { over } : {}) }, me))} /></div></Only>
       {origin}
       {files}
       <Suspense fallback={null}><Notes issue={i} me={me} onSay={(t) => save((x) => addComment(x, t, me))} /></Suspense>
@@ -164,7 +172,7 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
           </ul>
         </Fold>}
         {/* It opens by itself when something in it is not as usual, or is missing. */}
-        <Fold label={j('More options')} open={i.priority !== 'normal' || !!wordOf(i, 'priority') || (projects.length > 0 && !project)} testid="issue-more"><div className="flex flex-col gap-4 pb-2">{name}<div className="grid gap-4 sm:grid-cols-2">{priority}{place}</div></div></Fold>
+        <Fold label={j('More options')} open={i.priority !== 'normal' || !!wordOf(i, 'priority') || (projects.length > 0 && !project)} testid="issue-more"><Only may={may}><div className="flex flex-col gap-4 pb-2">{name}<div className="grid gap-4 sm:grid-cols-2">{priority}{place}</div></div></Only></Fold>
         <Fold label={`${tt('History')} (${i.events.length})`}>{history}</Fold>
       </div>
     </div>
@@ -215,7 +223,7 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
   return (
     <Dialog title={`${tagOf(i, ' · ')}${i.title}`} size="lg" onClose={close}
       footer={<>
-        <Danger onClick={remove}>{sure ? j('Press again to delete') : j('Delete')}</Danger>
+        {may && <Danger onClick={remove}>{sure ? j('Press again to delete') : j('Delete')}</Danger>}
         <CopyLink wide {...linkedIssue(tt, i)} />
         <Quiet onClick={close}>{tt('Close')}</Quiet>
         {can3d && <View onClick={() => { patch(typed()); onView() }}>{j('Open in 3D')}</View>}

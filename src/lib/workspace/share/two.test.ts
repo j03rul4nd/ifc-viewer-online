@@ -120,6 +120,31 @@ describe('the same field at once', () => {
     }
   }, 110_000)
 })
+describe('the text that does not stay', () => {
+  const lost = (e: Entry): Array<{ was?: string; of?: string }> => ('issue' in e.of ? e.of.issue.events : 'work' in e.of ? e.of.work.events : []).flatMap((x) => (x.what === 'title' || x.what === 'text' || x.what === 'description' ? [{ ...(x.was ? { was: x.was } : {}), ...(x.of ? { of: x.of } : {}) }] : []))
+  const asks = (c: Computer, thing: string) => (on(c, (m) => m.live.sharingNow().mine[P]?.twice) ?? []).filter((x) => x.thing === thing)
+  for (const kind of ['task', 'issue'] as const) for (const pick of ['mine', 'theirs', 'both'] as const) it(`${kind}, ${pick}: the words of the other are in what has happened, for both, with whose they were`, async () => {
+    await make(kind, 1); const key = made[kind].pop()!, thing = key.replace(/^(.)-/, '$1|')
+    await during(act(ana, key, { text: 'As it was' })); await settle()
+    await during(Promise.all([act(ana, key, { text: 'What Ana says' }), act(bruno, key, { text: 'What Bruno says' })])); await settle()
+    const c = asks(ana, thing).length ? ana : bruno, x = asks(c, thing)[0], other = c === ana ? 'Bruno' : 'Ana'; expect(x.by).toBe(other)
+    await during(on(c, (m) => m.answer.answerTwice(P, x, pick === 'both' ? m.answer.bothTexts(x) : x[pick]))); await settle()
+    for (const who of [ana, bruno]) {
+      const e = await during(find(who, key)), text = FIELDS.text.of(e); expect(asks(who, thing)).toEqual([])
+      if (pick === 'both') expect(text).toBe(`${x.theirs}\n\n${x.mine}`)
+      else { expect(text).toBe(x[pick]); expect(lost(e)).toContainEqual(pick === 'mine' ? { was: x.theirs, of: other } : { was: x.mine }) }
+    }
+  }, 60_000)
+  it('a question that nobody answered is still there after writing again, by either of them', async () => {
+    await make('task', 1); const key = made.task.pop()!, thing = key.replace(/^(.)-/, '$1|')
+    await during(Promise.all([act(ana, key, { title: 'From Ana' }), act(bruno, key, { title: 'From Bruno' })])); await settle()
+    const c = asks(ana, thing).length ? ana : bruno, other = c === ana ? bruno : ana
+    await during(act(c, key, { title: 'I write again' })); await settle(); expect(asks(c, thing)).toMatchObject([{ mine: 'I write again', theirs: `From ${other.name}` }])
+    await during(act(other, key, { title: 'And so do I' })); await settle(); expect(asks(c, thing)).toMatchObject([{ theirs: 'And so do I' }])
+    await during(on(c, (m) => m.answer.answerTwice(P, asks(c, thing)[0], 'I write again'))); await settle()
+    for (const who of [ana, bruno]) { expect((await during(find(who, key))).title).toBe('I write again'); expect(asks(who, thing)).toEqual([]) }
+  }, 60_000)
+})
 describe('deleted by one while the other writes in it', () => {
   it('the half sentence is kept, it says who, and it comes back for both with its words still there', async () => {
     for (const kind of ['task', 'issue'] as const) {
@@ -143,3 +168,22 @@ describe('deleted by one while the other writes in it', () => {
   }, 110_000)
 })
 void server
+describe('what a colleague does to a thing that is in use here', () => {
+  for (const kind of ['task', 'issue'] as const) it(`${kind}: changed here without a net and deleted there, it is said when the net comes, and it comes back as it was changed`, async () => {
+    await make(kind, 1); const key = made[kind].pop()!; connect(bruno, false)
+    await during(act(bruno, key, { title: 'Written with no net' })); const e = await during(find(ana, key))
+    await during(on(ana, (m) => m.erase.erase([e], { me: 'Ana', work: () => m.work.loadWork() ?? [], commit: (f) => m.work.saveWork(f(m.work.loadWork() ?? [])) }))); await settle()
+    connect(bruno, true); await settle(20_000)
+    const said = on(bruno, (m) => m.taken.takenNow()); expect(said).toMatchObject([{ key, mine: true, title: 'Written with no net' }])
+    expect(await during(on(bruno, (m) => m.taken.untake(said[0])))).toBe(true); await settle()
+    for (const c of [ana, bruno]) expect((await during(find(c, key))).title).toBe('Written with no net')
+  }, 60_000)
+  for (const kind of ['task', 'issue'] as const) it(`${kind}: finished or given another day there, it is told here with who it was, and to nobody else`, async () => {
+    await make(kind, 1); const key = made[kind].pop()!, thing = key.replace(/^(.)-/, '$1|')
+    await during(act(ana, key, { due: '2027-01-15' })); await settle(); await during(act(ana, key, { col: 'done' })); await settle()
+    const done = on(bruno, (m) => m.happened.lately(thing, 'state')); expect(done).toMatchObject({ by: 'Ana' }); expect(on(bruno, (m) => m.happened.isOver(done!.to))).toBe(true)
+    expect(on(bruno, (m) => m.happened.lately(thing, 'due'))).toMatchObject({ by: 'Ana', to: '2027-01-15' })
+    for (const f of ['state', 'due'] as const) expect(on(ana, (m) => m.happened.lately(thing, f))).toBeUndefined()
+    on(bruno, (m) => m.happened.seenIt(thing)); expect(on(bruno, (m) => m.happened.lately(thing, 'state'))).toBeUndefined()
+  }, 60_000)
+})

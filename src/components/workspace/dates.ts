@@ -46,6 +46,9 @@ export const shortMoment = (d: string): string => {
   return d.length === 10 || Number.isNaN(date.getTime()) ? shortDay(d) : `${shortDay(d)}, ${keep(`hour ${wsLocale()}`, () => new Intl.DateTimeFormat(wsLocale(), { hour: '2-digit', minute: '2-digit' })).format(date)}`
 }
 
+/** "10:42". Two things of the same name on the same day are told apart by it. */
+export const hourOf = (d: string): string => { const date = asDate(d); return Number.isNaN(date.getTime()) ? '' : keep(`hour ${wsLocale()}`, () => new Intl.DateTimeFormat(wsLocale(), { hour: '2-digit', minute: '2-digit' })).format(date) }
+
 /** A day in something that is pasted and read another day, where "tomorrow" would be wrong: "Thursday, 31 December". */
 export const fullDay = (d: string): string => { const date = asDate(d); return Number.isNaN(date.getTime()) ? d : new Intl.DateTimeFormat(wsLocale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(date) }
 

@@ -8,16 +8,22 @@ import { Quiet } from '../../ui'
 import { useG } from '../../together/strings'
 import { useA } from './strings'
 
+const WHILE_MS = 1500
 interface Half { text: string; /** What was there when it began to be written. */ base: string }
 /** A draft of before had only its text. */
 const halfOf = (k: string, now: string): Half | null => { const d = draft<Half | string>(k); return typeof d === 'string' ? { text: d, base: now } : d && typeof d.text === 'string' ? d : null }
 
-export default function Body({ id, text, label, line, className, onSave, hint, other: by }: { /** What is seen while it is empty. */ hint?: string; /** Who saved last, when it was not this person. */ other?: string; /** One line that is never empty: a title. */ line?: boolean; /** What the box is called on its page. */ label?: string; /** Of the thing: its draft is kept with it. */ id: string; text: string; className: string; onSave: (text: string) => Promise<boolean> }) {
-  const a = useA(), g = useG(), key = `${line ? 'title' : 'text'}:${id}`, tidy = (v: string): string => (line ? v.replace(/\s+/g, ' ').trim() : v.trim()), [half, setHalf] = useState<Half | null>(() => halfOf(key, text)), other = !!half && half.base.trim() !== text.trim() && half.text.trim() !== text.trim(), put = async (v: string): Promise<boolean> => (line && !tidy(v)) || onSave(tidy(v)), now = useRef({ half, other, put }); now.current = { half, other, put }
+export default function Body({ id, text, label, line, className, onSave, hint, other: by }: { /** What is seen while it is empty. */ hint?: string; /** Who saved last, when it was not this person. */ other?: string; /** One line that is never empty: a title. */ line?: boolean; /** What the box is called on its page. */ label?: string; /** Of the thing: its draft is kept with it. */ id: string; text: string; className: string; onSave: (text: string, /** Of whom is the text that goes away, when both wrote at once. */ over?: string) => Promise<boolean> }) {
+  const a = useA(), g = useG(), key = `${line ? 'title' : 'text'}:${id}`, sent = useRef<string | null>(null), tidy = (v: string): string => (line ? v.replace(/\s+/g, ' ').trim() : v.trim()), [half, setHalf] = useState<Half | null>(() => halfOf(key, text)), other = !!half && half.base.trim() !== text.trim() && half.text.trim() !== text.trim() && text.trim() !== sent.current, put = async (v: string, over?: string): Promise<boolean> => (line && !tidy(v)) || onSave(tidy(v), over), now = useRef({ half, other, put }); now.current = { half, other, put }
   // The draft is one for all the tabs: one of them takes away only what it wrote itself.
   const drop = (): void => { const mine = now.current.half?.text; setHalf(null); if (halfOf(key, text)?.text === mine) keepDraft(key, null) }
   useEffect(() => { if (other && now.current.half) keepDraft(key, now.current.half) }, [other, key])
-  const save = async (v: string): Promise<void> => { if (tidy(v) === text.trim() || (await put(v))) drop() }
+  const save = async (v: string, over?: string): Promise<void> => { if (tidy(v) === text.trim() || (await put(v, over))) drop() }
+  // A text goes while it is written, a moment after the last key: whoever reads it does not wait for the box to be left.
+  useEffect(() => {
+    const v = half ? tidy(half.text) : ''; if (line || !v || other || v === text.trim()) return
+    const t = setTimeout(() => { sent.current = v; void put(v).then((ok) => { if (ok) setHalf((h) => h && { ...h, base: v }) }) }, WHILE_MS); return () => clearTimeout(t)
+  }, [half?.text, other, text, line]) // eslint-disable-line react-hooks/exhaustive-deps -- the rest is of the same moment
   // Typed and never left: a reload took the box before it could be kept.
   useEffect(() => { if (now.current.half && !now.current.other) void save(now.current.half.text) }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
   // Closed with the cursor inside: the box goes away without being left. In two at once it stays as a draft, and asks when it opens again.
@@ -28,7 +34,7 @@ export default function Body({ id, text, label, line, className, onSave, hint, o
     {other && <div role="alert" data-testid="text-twice" className="mt-2 rounded-[8px] border border-[var(--warn)] px-3 py-2.5 text-[13px]">
       <p>{by ? g('{{who}} changed this text while you were writing. Now it says:', { who: by }) : a('Somebody changed this text while you were writing. Now it says:')}</p>
       <p className="mt-1 whitespace-pre-wrap text-[var(--text-dim)] [overflow-wrap:anywhere]">{text.trim() || a('Nothing')}</p>
-      <div className="mt-2 flex flex-wrap gap-2">{!line && <Quiet onClick={() => void save([text.trim(), half!.text.trim()].filter(Boolean).join('\n\n'))}>{a('Keep both')}</Quiet>}<Quiet onClick={() => void save(half!.text)}>{a('Keep mine')}</Quiet><Quiet onClick={drop}>{a('Keep the other')}</Quiet></div>
+      <div className="mt-2 flex flex-wrap gap-2">{!line && <Quiet onClick={() => void save([text.trim(), half!.text.trim()].filter(Boolean).join('\n\n'))}>{a('Keep both')}</Quiet>}<Quiet onClick={() => void save(half!.text, by || ' ')}>{a('Keep mine')}</Quiet><Quiet onClick={drop}>{a('Keep the other')}</Quiet></div>
     </div>}
   </>
 }

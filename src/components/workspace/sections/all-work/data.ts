@@ -6,6 +6,9 @@ import { dueText as dayText, namedDay } from '../../dates'
 import { settle } from './make'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePaidLive } from '../../../../hooks/usePaidQuery'
+import { mayChange } from '../../../../lib/workspace/live/together'
+import { mayText } from '../../together/may'
+import { useG } from '../../together/strings'
 import { paidApi } from '../../../../lib/cloud/paid-client'
 import { checksNow } from '../issues/shared'
 import { onTold, takeTold } from './tell-work'
@@ -19,7 +22,7 @@ import { personKey } from '../../../../lib/workspace/round-send/person'
 import { extrasOf, noExtras, NO_PROJECT, type Extras } from '../../../../lib/workspace/work/extra'
 import type { Person, WorkItem } from '../../../../lib/workspace/work/model'
 import { loadWork } from '../../../../lib/workspace/work/store'
-import { counts, deliveryKey, entriesOf, isOpen, issueIn, issueKeyOf, ME, today, tooSoon, workKeys, type Entry } from '../../../../lib/workspace/work/work-all'
+import { counts, deliveryKey, entriesOf, isOpen, issueIn, issueKeyOf, ME, today, tooSoon, workIn, workKeys, type Entry } from '../../../../lib/workspace/work/work-all'
 import { erase as eraseAll, erasable } from '../../../../lib/workspace/work/erase'
 import { withBehind, type Change, type Undo } from '../../../../lib/workspace/work/write'
 import { initials, personOf } from '../../work/roster'
@@ -27,8 +30,12 @@ import { wsLocale } from '../../i18n'
 import { useWork, type Work } from '../../work/useWork'
 import { many, useR } from '../round/strings'
 import { chainText } from '../round/words'
+import { happenedText } from '../../together/Happened'
+import { isOver, lately } from '../../../../lib/workspace/share/happened'
+import { sayTaken } from '../../../../lib/workspace/share/taken'
 import { useA, type At } from './strings'
 
+const thingOf = (e: Entry): string => { const i = issueIn(e), w = workIn(e); return i ? `i|${i.guid}` : w ? `t|${w.created}` : '' }
 export interface Said { text: string; undo?: Undo; /** One more thing that can be done with what was just written. */ next?: { text: string; run: () => void }; bad?: boolean; /** The key of the one thing that was just finished: how long it took is asked beside it. */ took?: string; n: number }
 export interface All {
   entries: Entry[]
@@ -140,7 +147,7 @@ function soon(by: ReadonlyMap<string, Entry> | undefined, given: Did['list']): E
 }
 
 export function useAll(asked: Asked = {}): All {
-  const a = useA(), r = useR(), work = useWork({ sample: false }), every = useIssues(), stored = useProjects(), [me, setMe] = usePersonName(), members = useMembers()
+  const a = useA(), g = useG(), r = useR(), work = useWork({ sample: false }), every = useIssues(), stored = useProjects(), [me, setMe] = usePersonName(), members = useMembers()
   const away = exampleAway(stored, asked, every ?? NONE, work.items), hidden = [...away].join('|')
   const projects = useMemo(() => (hidden ? stored.filter((p) => !away.has(p.id)) : stored), [stored, hidden]), issues = useMemo(() => (hidden && every ? every.filter((i) => !away.has(i.projectId ?? '')) : every), [every, hidden]) // eslint-disable-line react-hooks/exhaustive-deps
   const extras = useExtras([NO_PROJECT, ...projects.map((p) => p.id)].join('|')), day = today(), [said, setSaid] = useState<Said | null>(() => (kept.up && kept.up.until > Date.now() ? kept.up.said : null)), n = useRef(kept.up?.said.n ?? 0)
@@ -173,9 +180,15 @@ export function useAll(asked: Asked = {}): All {
     return !still.length ? '' : l.length === 1 ? a('Careful: {{label}} still has it, {{left}} of {{of}}.', { label: still[0].label, left: still[0].left, of: still[0].of }) : a('Careful: the last version still has {{n}} of them.', { n: still.length })
   }, [a])
   const act = useCallback(async (given: ReadonlyArray<readonly [Entry, Change]>, asSaid?: string, second = false): Promise<boolean> => {
+    const free = given.filter(([e]) => mayChange(e.projectId))
+    if (free.length < given.length) { if (!free.length) { say(mayText(g, given[0][0].projectId), null, true); return false } given = free; asSaid = undefined }
+    // Somebody deleted it while its menu was open here: nothing was changed, and that is what is said.
+    const lost = given.filter(([e]) => !now.current?.by.has(e.key) && Date.now() - Date.parse(e.created) > 5000 && !(workIn(e) ? (loadWork() ?? []).some((w) => w.created === workIn(e)!.created) : seen.current.issues.some((i) => i.guid === issueIn(e)?.guid))); if (lost.length === given.length && lost.length) { quiet(); if (!(await sayTaken(lost[0][0].key))) say(a('“{{name}}” is deleted.', { name: lost[0][0].title }), null, true); return false }
     const words = asSaid ?? (given.length === 1 ? changeText(a, given[0], (id) => (seen.current.projects.find((p) => p.id === id) ?? /* made a moment ago */ loadProjects().find((p) => p.id === id))?.name ?? '') : undefined)
+    // Finished by somebody else a moment ago, and this is another thing: it says so.
+    const it = given.length === 1 && !given[0][1].col ? lately(thingOf(given[0][0]), 'state') : undefined, ended = it && isOver(it.to) ? it : undefined
     // What waits for something that moves, moves too, and it is said by its name.
-    const list = withBehind(now.current?.entries ?? [], given), behind = list.slice(given.length), early = soon(now.current?.by, given), text = [words, behind.length > 0 && a('What waits for it moved too: {{names}}.', { names: `${behind.slice(0, 2).map(([e, c]) => `${a('“{{name}}”', { name: e.title })} (${dayText(c.due ?? e.due)})`).join(' · ')}${behind.length > 2 ? ` +${behind.length - 2}` : ''}` }), early && a('Careful: it waits for “{{name}}”, which is for {{day}}.', { name: early.title, day: namedDay(early.due) })].filter(Boolean).join(' ') || undefined
+    const list = withBehind(now.current?.entries ?? [], given), behind = list.slice(given.length), early = soon(now.current?.by, given), text = [words, behind.length > 0 && a('What waits for it moved too: {{names}}.', { names: `${behind.slice(0, 2).map(([e, c]) => `${a('“{{name}}”', { name: e.title })} (${dayText(c.due ?? e.due)})`).join(' · ')}${behind.length > 2 ? ` +${behind.length - 2}` : ''}` }), ended && happenedText(g, ended), early && a('Careful: it waits for “{{name}}”, which is for {{day}}.', { name: early.title, day: namedDay(early.due) })].filter(Boolean).join(' ') || undefined
     const wrote = await settle(now.current?.entries ?? [], given, { me, commit, work: () => loadWork() ?? [] }, day)
     if (!wrote) { say(a('It was not saved: this browser has no room left.'), null, true); return false }
     // What comes back every week: the next one is written now, and it goes with the same Undo. The notice does not wait for it.
@@ -190,14 +203,15 @@ export function useAll(asked: Asked = {}): All {
       if (d && n.current === n0) setSaid({ text: [text, d].filter(Boolean).join(' '), undo, ...took, n: ++n.current })
     })
     return true
-  }, [me, commit, say, a, doubt, day]); doing.current = act
+  }, [me, commit, say, a, g, doubt, day]); doing.current = act
   const erase = useCallback(async (list: readonly Entry[]): Promise<boolean> => {
+    const locked = list.find((e) => !mayChange(e.projectId)); if (locked) { say(mayText(g, locked.projectId), null, true); return false }
     const l = list.filter(erasable), stay = list.length - l.length, rest = stay ? ` ${many(a('{{n}} stays as it is: a version is deleted in its project./{{n}} stay as they are: a version is deleted in its project.'), stay, wsLocale())}` : ''
     if (!l.length) { say(rest.trim()); return false }
     const undo = await eraseAll(l, { me, commit, work: () => loadWork() ?? [] })
     if (!undo) { say(a('It was not saved: this browser has no room left.'), null, true); return false }
     kept.next = []; say((l.length === 1 ? a('“{{name}}” is deleted.', { name: l[0].title }) : many(a('{{n}} is deleted./{{n}} are deleted.'), l.length, wsLocale())) + rest, undo); return true
-  }, [me, commit, say, a])
+  }, [me, commit, say, a, g])
   const all: All = { entries, ready: issues !== null && extras !== null, by, issues: issues ?? NONE, projects, extras: extras ?? NO_EXTRAS, work, me, setMe, today: day, name, nameAt, people, open, act, erase, said, say, quiet, undo, again, now }
   now.current = all
   return all

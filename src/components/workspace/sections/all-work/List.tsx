@@ -11,6 +11,7 @@ import { useWaiting } from '../../together/Away'
 import { Avatars } from '../../work/People'
 import type { All } from './data'
 import { calm, fold, useArrived, useGlide } from './glide'
+import { useMay } from '../../together/may'
 import { DayPick, Finish, Meta, movable, ring, small, still, Thumb, WhoPick, type About } from './pick'
 import { useA, type At } from './strings'
 
@@ -69,7 +70,7 @@ export default function List({ list, all, openKey, onOpen, oneProject, choice, b
 
 const thingOf = (e: Entry): string | null => { const i = issueIn(e), w = workIn(e); return i ? `i|${i.guid}` : w ? `t|${w.created}` : null }
 const Row = memo(function Row({ e, all, on, onOpen, project, picked, onPick, leaving }: { leaving?: boolean; e: Entry; all: All; on: boolean; onOpen: (key: string) => void; project: boolean; picked?: boolean; onPick?: (key: string, range: boolean) => void }) {
-  const a = useA(), done = e.col === 'done', li = useRef<HTMLLIElement>(null), came = useCame(thingOf(e))
+  const a = useA(), { change: may } = useMay(e.projectId), done = e.col === 'done', li = useRef<HTMLLIElement>(null), came = useCame(thingOf(e))
   useArrived(li, (issueIn(e) ?? workIn(e))?.created, came)
   return (
     <li ref={li} data-cover-card data-glide={e.key} data-leaving={leaving || undefined} className={`${leaving ? '[&>*]:pointer-events-none [&>[data-finish]]:pointer-events-auto ' : ''}flex items-center gap-1 sm:gap-2 -mx-2 px-2 sm:-ml-2 sm:pl-2 rounded-[8px] transition-colors duration-500 ${came ? 'bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]' : on || picked ? 'bg-[var(--chosen)]' : 'hover:bg-[var(--point)]'}`}>
@@ -81,9 +82,9 @@ const Row = memo(function Row({ e, all, on, onOpen, project, picked, onPick, lea
       <RowWaits id={thingOf(e) ?? ''} />
       <RowHere id={issueIn(e)?.guid ?? e.key} />
       <Thumb e={e} all={all} />
-      {done || onPick ? <span className="px-2 text-[13px] tabular-nums text-[var(--text-dim)] whitespace-nowrap">{done ? dayText(e.ended) : e.due ? dayText(e.due) : ''}</span>
+      {done || onPick || !may ? <span className="px-2 text-[13px] tabular-nums text-[var(--text-dim)] whitespace-nowrap">{done ? dayText(e.ended) : e.due ? dayText(e.due) : ''}</span>
         : <DayPick value={e.due} all={all} late={isLate(e, all.today)} label={a('Day of “{{name}}”', { name: e.title })} onChange={(due) => void all.act([[e, { due }]], due ? a('“{{name}}” is for {{day}}.', { name: e.title, day: dayText(due) }) : a('“{{name}}” has no day now.', { name: e.title }))} />}
-      {givable(e) && !onPick ? <WhoPick value={e.who} all={all} about={about(e)} single={oneOnly(e)} hand label={a('Who has “{{name}}”', { name: e.title })} onChange={(who) => void all.act([[e, { who }]], who.length ? a('{{who}} has “{{name}}” now.', { who: who.map(all.name).join(', '), name: e.title }) : a('Nobody has “{{name}}” now.', { name: e.title }))} />
+      {givable(e) && !onPick && may ? <WhoPick value={e.who} all={all} about={about(e)} single={oneOnly(e)} hand label={a('Who has “{{name}}”', { name: e.title })} onChange={(who) => void all.act([[e, { who }]], who.length ? a('{{who}} has “{{name}}” now.', { who: who.map(all.name).join(', '), name: e.title }) : a('Nobody has “{{name}}” now.', { name: e.title }))} />
         : <button type="button" tabIndex={-1} aria-hidden onClick={() => (onPick ? onPick(e.key, false) : onOpen(e.key))} className="shrink-0"><Faces e={e} /></button>}
     </li>
   )

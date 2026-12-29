@@ -10,6 +10,7 @@ import { addDays, dayNumber, isLate, isOpen, issueIn, workIn, type Entry } from 
 import { ReviewBox } from '../../../work/parts'
 import { page } from '../../../page'
 import { MenuItem, Pop } from '../../../Pop'
+import { useMay } from '../../../together/may'
 import { Quiet } from '../../../ui'
 import type { All } from '../../all-work/data'
 import { workPath } from '../../all-work/address'
@@ -27,7 +28,7 @@ const Attached = page(() => import('../../../attach/Attached'))
 
 export interface ThingProps { e: Entry; all: All; here: Here; begins: Begins; stages: readonly Entry[]; names: ReadonlyMap<string, string>; looks: boolean; onOpen: (key: string) => void; onStage: (e: Entry, stage: string) => void }
 export default function Thing(props: ThingProps) {
-  const { e, all, here, begins, looks, names } = props
+  const { e, all, here, begins, names } = props, { change: may } = useMay(e.projectId), looks = props.looks || !may
   const p = useP(), { t, many, lang } = p, a = useA(), i = issueIn(e), w = workIn(e), stage = isStage(e), moved = movedOf(e, begins), at = whereOf(e, moved), pieces = piecesOf(e), told = i && toldOf(i), [all2, setAll2] = useState(false)
   const how = told ? onDay(told, here.day) : null, spot: Spot | null = i ? { to: 'issue', id: i.guid, name: i.title } : w ? { to: 'task', id: w.created, name: w.title } : null, shown = all2 ? pieces : pieces.slice(0, 6)
   const text = i?.description ?? w?.body ?? ''

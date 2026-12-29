@@ -3,6 +3,7 @@
 // its files there. A result already worked out is reused only when it was
 // checked against what this project asks.
 
+import { versionBrought } from '../live/brought'
 import { addDelivery, checkKey, diffIssues, latestIn, newId, sameFile, type Delivery, type IssueDiff, type Project } from './model'
 import { kept } from '../keep/keep'
 import { changeProjects, dropIssues, getIssues, keepFile, loadProjects, putIssues } from './store'
@@ -55,6 +56,7 @@ export async function deliver(
   const ok = changeProjects((l) => { const [next, d] = addDelivery(l, projectId, { ...res.file, id, fileId, ...(gid ? { gid } : {}) }, diff); added = d; return next })
   const delivery = added as Delivery | null
   if (!ok || !delivery) { await dropIssues([id]); return { ok: false, why: 'no-room' } }
+  versionBrought(projectId, delivery)
   const after = find()
   await kept()
   return { ok: true, delivery, kept: !!fileId, ...(after?.onDelivery ? { issues: await follow(after, delivery, all, opts.ruleTitle ?? ((r) => r)) } : {}) }

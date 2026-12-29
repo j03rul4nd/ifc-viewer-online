@@ -88,7 +88,11 @@ import GiveCopy from './GiveCopy'
 import { useS } from '../site/strings'
 import TogetherLine from '../site/TogetherLine'
 import InboxLine, { InboxItem } from '../inbox/InboxLine'
+import ShareFirst from '../company/ShareFirst'
 import ShareLine from '../company/ShareLine'
+import { LookOnly, useMay } from '../../together/may'
+import { OnlyYours } from '../../together/OutLine'
+import { useOut } from '../../../../lib/workspace/live/out'
 import { useI } from '../inbox/strings'
 import SetsLine from '../site/SetsLine'
 import { chainText } from './words'
@@ -211,7 +215,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
   useCameBack(!reading)
   const { ours: issues, aside } = countedIn((useIssues() ?? []).filter((i) => i.projectId === project.id && isOpen(i)), [project]), late = issues.filter((i) => isOverdue(i, work.today)).length, settled = settledLate({ issues, projects: [project], versions: reads.versions, copied: (p, who) => lastTaken(p.deliveries.map((d) => d.id), who), day: work.today }).size
   const tasks = tasksOf(work.items, project.id).filter(openTask), lateTasks = tasks.filter((i) => isLate(i, work.today)).length, anyTask = tasksOf(work.items, project.id).length > 0
-  const newer = newerRules(project.check, useRuleSets()), takes = !project.archived && !project.example && can('version.upload')
+  const { change: may } = useMay(project.id), out = useOut(), newer = newerRules(project.check, useRuleSets()), takes = !project.archived && !project.example && can('version.upload') && may
   const clues = useClues(project, takes && project.deliveries.length > 0)
   const versions = [...reads.versions].filter((v) => v.project.id === project.id).sort((a, b) => rank(a) - rank(b) || Number(!!b.fresh) - Number(!!a.fresh) || b.d.at.localeCompare(a.d.at)), asks = !project.archived && versions.some((v) => whyOf(v) && whyOf(v) !== 'compare')
   const { t: seen } = useSeen(), asked = useMemo(() => askedOf(project.archived ? [] : versions), [reads, project]), [lit, setLit] = useState<string | null>(null), [placed, setPlaced] = useState<Placed>(undefined) // eslint-disable-line react-hooks/exhaustive-deps -- `versions` is made of the two
@@ -285,6 +289,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
       {sub === 'minutes' && <Suspense fallback={<Skeleton rows={6} />}><ProjectMinutes project={project} /></Suspense>}
       {sub === 'received' && <Suspense fallback={<Skeleton rows={6} />}><InboxPage project={project} /></Suspense>}
       {sub === 'documents' && siteOn && <Suspense fallback={<Skeleton rows={6} />}><Documents project={project} /></Suspense>}
+      {sub === 'settings' && !may && <LookOnly project={project.id} className="mb-4" />}
       {sub === 'settings' && <Settings project={project} onDelete={() => setGone(true)}>
         {takes && <SettingGroup title={w('How files come in')}><FolderItem project={project} /><RulesLink project={project} /></SettingGroup>}
         {(!project.example || project.deliveries.length > 0) && <SettingGroup title={r('Take it elsewhere')}>
@@ -318,16 +323,18 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
           {takes && <HeapItem projectId={project.id} onPick={close} />}
           {takes && <InboxItem project={project} onOpen={at(() => open('received'))} />}
           {siteOn && officialStreams(project).length > 1 && <MenuItem onClick={at(() => setOffer('sets'))}>{site('Save the set of today')}</MenuItem>}
-          {takes && shared && <MenuItem onClick={at(() => setOffer('share'))}>{w('Share with your company')}</MenuItem>}
+          {takes && shared && !out && <MenuItem onClick={at(() => setOffer('share'))}>{w('Share with your company')}</MenuItem>}
           {hands && <MenuItem onClick={at(() => setEnding(true))}>{end('Hand over the job')}</MenuItem>}
           <MenuItem onClick={at(() => open('settings'))}>{tx('Settings')}</MenuItem>
         </> }}</More>
       </>} />
+      <LookOnly project={project.id} className="mb-4" /><OnlyYours project={project.id} className="mb-4" />
       <HeapHere project={project} />
       {project.example && <ExampleBar project={project} />}
+      {takes && <ShareFirst project={project} className="mb-5" />}
       <ProjectTips project={project} />
       {project.archived && <Banner tone="info" title={j('Archived. It stays here, out of the list.')} action={<Quiet onClick={() => changeProjects((l) => setArchived(l, project.id, false))}>{j('Bring back')}</Quiet>} />}
-      {newer && !project.archived && (
+      {newer && may && !project.archived && (
         <Banner tone="info" title={j('Your rules have a newer version: v{{a}}. This project checks against v{{b}}.', { a: newer.version, b: newer.from })}
           action={<Quiet onClick={() => void ruleSetCheck(newer.set).then((check) => { if (check) changeProjects((l) => updateProject(l, project.id, { check })) })}>{j('Use v{{n}} from now on', { n: newer.version })}</Quiet>}>
           {j('Deliveries already checked keep their result.')}

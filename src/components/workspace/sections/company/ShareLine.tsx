@@ -11,12 +11,14 @@ import { useAway } from '../../../../lib/workspace/live/reach'
 import { MenuItem, Pop } from '../../Pop'
 import { Dialog, Primary, Quiet } from '../../ui'
 import { ago } from './ago'
+import { LookOnly } from '../../together/may'
+import { useOffered } from './ShareFirst'
 import { useC } from './strings'
 
 const tall = '!h-[44px] sm:!h-[36px]'
 
 export default function ShareLine({ project, brief }: { project: Project; /** What is not shared, and never was, says nothing: it is in "More". */ brief?: boolean }) {
-  const live = usePaidLive(), { t, lang } = useC(), { list, mine, how } = useSharing(), away = useAway(), [ask, setAsk] = useState<'share' | 'stop' | null>(null), [wrong, setWrong] = useState('')
+  const live = usePaidLive(), { t, lang } = useC(), { list, mine, how } = useSharing(), away = useAway(), offered = useOffered(project), [ask, setAsk] = useState<'share' | 'stop' | null>(null), [wrong, setWrong] = useState('')
   if (!live || project.example || (list === null && !mine[project.id])) return null
   const s = mine[project.id], p = list?.find((x) => x.id === project.id), h = how[project.id], working = h?.now === 'working'
   const said = (x: How | undefined): string => {
@@ -24,7 +26,7 @@ export default function ShareLine({ project, brief }: { project: Project; /** Wh
       case 'working': return x.pct ? t('Saving… {{pct}} %', { pct: x.pct }) : up()
       case 'no-net': return away?.why === 'server' ? t('Our server does not answer. Your work is on this computer, and is shared when it answers.') : t('No connection. Your work is on this computer, and is shared when the connection comes back.')
       case 'no-room': return t('There is no room left on the server. Your last work is only on this computer.')
-      case 'looks': return t('You see what the others do. What you change here stays only on this computer.')
+      case 'looks': return up()
       case 'unread': return t('This browser could not read the whole project, so nothing was sent. Reload the page.')
       case 'failed': return t('It could not be shared. Your work is on this computer.')
       default: return up()
@@ -34,6 +36,8 @@ export default function ShareLine({ project, brief }: { project: Project; /** Wh
   const on = !!s || !!p, over = !on && h?.now === 'over', bad = h && h.now !== 'fine' && h.now !== 'working' && h.now !== 'looks' && h.now !== 'over'
   // Just made: it is said that nobody else has it, and with one press they do.
   const fresh = !on && Date.now() - Date.parse(project.created) < 864e5
+  // At the top it is said already.
+  if (brief && offered && !ask) return null
   if (brief && !fresh && !on && !bad && !working && !over && !ask && !wrong) return null
   const start = async (withFiles: boolean): Promise<void> => { setAsk(null); setWrong(''); await shareNow(project.id, withFiles) }
   const end = async (): Promise<void> => { const r = await stopNow(project.id); if (r === 'fine') { setAsk(null); setWrong('') } else setWrong(r === 'no-net' ? t('The server could not be reached. Check your connection.') : r === 'looks' ? t('Only whoever shared it, or whoever manages the team, can stop sharing it.') : t('This could not be saved. Try again.')) }
@@ -42,6 +46,7 @@ export default function ShareLine({ project, brief }: { project: Project; /** Wh
       <div className="min-w-0">
         <h3 className="text-[15px] font-medium">{on ? t('Shared with your company') : t('Work on this project with your company')}</h3>
         <p role="status" className={`mt-1 text-[13.5px] max-w-[64ch] ${bad ? '' : 'text-[var(--text-dim)]'}`}>{on || bad || working ? said(h) : over ? t('Nobody shares it any more. It is still on this computer.') : fresh ? t('Only you have it. Share it, and your colleagues open it on their computer.') : t('Your colleagues open it on their computer, and the work of all of you is joined.')}</p>
+        <LookOnly project={project.id} className="mt-1" />
       </div>
       <div className="flex items-center gap-2 justify-self-start">
         {!on && <Quiet className={tall} disabled={working} onClick={() => setAsk('share')}>{t('Share')}</Quiet>}

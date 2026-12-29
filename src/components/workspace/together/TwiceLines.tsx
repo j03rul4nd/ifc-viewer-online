@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import { useSharing } from '../../../lib/workspace/share/live'
 import type { Twice } from '../../../lib/workspace/share/twice'
-import { answerTwice } from '../../../lib/workspace/share/twice-answer'
+import { answerTwice, bothTexts } from '../../../lib/workspace/share/twice-answer'
 import { dueText } from '../dates'
 import { Quiet } from '../ui'
 import { priorityText, statusText } from '../sections/issues/shared'
@@ -27,6 +27,7 @@ function One({ project, x }: { project: string; x: Twice }) {
     <div role="alert" data-testid="twice" data-field={x.field} className="mt-3 rounded-[8px] border border-[var(--warn)] px-3 py-2.5 text-[13px]">
       <p className="[overflow-wrap:anywhere]">{g('{{what}}: you both changed it at once. {{who}} put “{{theirs}}” and you put “{{mine}}”.', { what: name, who: by, theirs: show(x.theirs), mine: show(x.mine) })}</p>
       <div className="mt-2 flex flex-wrap gap-2">
+        {/* Two texts fit one under the other; two days do not. */ x.field === 'text' && x.mine.trim() && x.theirs.trim() && <Quiet disabled={busy} onClick={() => pick(bothTexts(x))}>{a('Keep both')}</Quiet>}
         <Quiet disabled={busy} onClick={() => pick(x.theirs)}>{x.by ? g('Use the one of {{who}}', { who: by }) : g('Use the other one')}</Quiet>
         <Quiet disabled={busy} onClick={() => pick(x.mine)}>{g('Keep mine')}</Quiet>
       </div>

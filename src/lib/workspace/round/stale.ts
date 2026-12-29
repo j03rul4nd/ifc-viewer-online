@@ -14,6 +14,17 @@ export function ofOldCheck(p: Project, r: Pick<Round, 'id' | 'checkKey'>): boole
 /** It was made against another version than the one before it now, or with another check of this one. */
 export const isStale = (p: Project, r: Pick<Round, 'id' | 'fromId' | 'checkKey'>): boolean => (previous(p, r.id)?.id ?? null) !== r.fromId || ofOldCheck(p, r)
 
+/**
+ * Two rounds of the same version, one of each copy: does the other one take the place of ours? The one that speaks of
+ * the version as it is now, before the one that does not. In a project that several share, the one that somebody made
+ * after; in a copy of a file, ours. `still`: ours is the one that both had.
+ */
+export const laterRound = (p: Project, still?: () => boolean) => (mine: Round, theirs: Round): boolean | 'whole' => {
+  if (isStale(p, mine) !== isStale(p, theirs)) return isStale(p, mine)
+  if (!still) return false
+  return still() ? 'whole' : theirs.at > mine.at
+}
+
 /** It says that it is another building, and nobody has said it is not. */
 export const isOtherModel = (r: Pick<Round, 'model' | 'sameProject'> | null): boolean => r?.model.failure === 'other-model' && !r.sameProject
 

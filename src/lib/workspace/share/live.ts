@@ -14,6 +14,7 @@ import { allShared, type Shared } from './state'
 import { settleTwice, share, stopSharing, sync, type Ended } from './sync'
 import { isOpen, onHeard } from '../live/socket'
 import { answered as heardBack, awayNow, isAway, netGone } from '../live/reach'
+import { goneOut, outNow } from '../live/out'
 import { companyThen, forgetCompany, keepCompany } from '../live/remembered'
 import type { Twice } from './twice'
 
@@ -36,7 +37,7 @@ export const sharingNow = (): Sharing => state
 export const onSharing = (f: () => void): (() => void) => { subs.add(f); return () => { subs.delete(f) } }
 export const useSharing = (): Sharing => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f) } }, () => state, () => state)
 
-const EVERY_MS = 30_000, /** With no answer: it is looked for a little more. */ AWAY_MS = 10_000, QUIET_MS = 4000, /** With the room open. */ LIVE_QUIET_MS = 350, LIVE_EVERY = 10
+const EVERY_MS = 30_000, /** With no answer: it is looked for a little more. */ AWAY_MS = 10_000, /** Our server has just gone: when it is back, everybody is equal in a moment. */ SOON_MS = 2500, SOON_FOR_MS = 3 * 60_000, BACK_MS = 12_000, QUIET_MS = 4000, /** With the room open. */ LIVE_QUIET_MS = 350, LIVE_EVERY = 10
 let line: Promise<unknown> = Promise.resolve()
 /** One after another, whoever asks. */
 const inTurn = <T>(f: () => Promise<T>): Promise<T> => { const r = line.then(f, f); line = r.catch(() => undefined); return r }
@@ -44,15 +45,20 @@ const inTurn = <T>(f: () => Promise<T>): Promise<T> => { const r = line.then(f, 
 async function one(id: string, f: (told: (pct: number) => void) => Promise<Ended>, seen = true): Promise<Ended> {
   if (seen) how(id, { now: 'working', pct: 0 })
   const r = await f((pct) => { if (seen || pct > 0) how(id, { now: 'working', pct }) })
-  how(id, { now: r, pct: 100 })
+  // First what is known of it: whoever hears that it is up to date looks at what the company has now.
   await remembered()
+  how(id, { now: r, pct: 100 })
   return r
 }
 /** What the company shares, now. Null: nobody answered, and what there was stays with its reason. */
 async function ask(): Promise<ApiShared[] | null> {
   const r = await paidApi.shared(); heardBack('shared', r.ok ? null : r.error.code)
   if (r.ok) { set({ company: r.value.company, list: r.value.projects }); keepCompany({ shared: r.value }); await remembered(); return r.value.projects }
-  if (!isAway(r.error.code)) { forgetCompany(); return null }
+  if (!isAway(r.error.code)) {
+    // Not of the company any more: nothing of it is asked for or said to be up to date.
+    if (r.error.code === 'not_a_member') { const had = companyThen(); if (had.shared || state.list) { const here = new Set(loadProjects().map((p) => p.id)); goneOut(had.together?.company_name ?? '', [...new Set([...(had.shared?.projects ?? []).map((p) => p.id), ...Object.keys(state.mine)])].filter((id) => here.has(id))) } set({ company: '', list: null, mine: {}, how: {} }); sharedNow([]) }
+    forgetCompany(); return null
+  }
   const then = state.list ? undefined : companyThen().shared
   if (then) { set({ company: then.company, list: then.projects }); await remembered() }
   if (r.error.code !== 'rate_limited') for (const id of Object.keys(state.mine)) how(id, { now: 'no-net', pct: 0 })
@@ -81,10 +87,10 @@ export function startSharing(): () => void {
     const changed = (): void => { clearTimeout(soon); soon = setTimeout(() => { if (Object.keys(state.mine).length) own() }, isOpen() ? LIVE_QUIET_MS : QUIET_MS) }
     const back = (): void => { if (document.visibilityState === 'visible') again(false) }
     // With the room open what is new is heard; asking is only in case something was not.
-    let turns = 0, last = Date.now(); const every = setInterval(() => { if (!awayNow() && Date.now() - last < EVERY_MS) return; last = Date.now(); if (awayNow() || !isOpen() || ++turns % LIVE_EVERY === 0) back() }, AWAY_MS)
+    let turns = 0, away = 0, last = Date.now(); const every = setInterval(() => { const a = awayNow(); if (a) away = Date.now(); const /* Back: whoever looks first finds nothing yet of the ones who are sending. */ fresh = !a && Date.now() - away < BACK_MS, gap = fresh ? 0 : !a ? EVERY_MS : a.why === 'server' && Date.now() - a.since < SOON_FOR_MS ? 0 : AWAY_MS; if (outNow() || Date.now() - last < gap) return; last = Date.now(); if (a || fresh || !isOpen() || ++turns % LIVE_EVERY === 0) back() }, SOON_MS)
     const heardNow = onHeard((m, lead) => {
       if (m.t === 'open' && m.open && lead) again(true)
-      if (m.t !== 'rev') return
+      if (m.t !== 'rev' || m.project === 'rules') return
       // One tab brings it; the others look at what it left.
       if (!lead) { setTimeout(() => void remembered(), 1500); return }
       void inTurn(async () => {

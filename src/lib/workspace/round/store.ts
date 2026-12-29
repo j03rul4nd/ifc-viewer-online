@@ -158,14 +158,14 @@ export async function roundRows(): Promise<{ rounds: string[]; shots: string[] }
   })
   return out
 }
-/** Puts a round from a copy under its key (the id of its delivery, or the one put aside), when there is none; joins what it remembers when there is. False = no room. */
-export async function restoreRound(key: string, r: Round): Promise<boolean> {
+/** Puts a round from a copy under its key (the id of its delivery, or the one put aside), when there is none; when there is, one of the two stays and what the other remembers is joined. False = no room. */
+export async function restoreRound(key: string, r: Round, /** Whether it takes the place of the one of here; 'whole' is that nothing was answered here since. */ takes?: (mine: Round, theirs: Round) => boolean | 'whole'): Promise<boolean> {
   let now: Round | null = null
   const { ok } = await run([ROUNDS], 'readwrite', (os) => {
     const have = os(ROUNDS).get(key)
     have.onsuccess = () => {
       if (!isRound(have.result)) { now = r; os(ROUNDS).put(r, key); if (key === r.id) os(ROUNDS).delete(memoryKey(key)) }
-      else { const next = withMemory(have.result, recalled(r)); if (next !== have.result) { now = next; os(ROUNDS).put(next, key) } }
+      else { const how = takes?.(have.result, r), next = how === 'whole' ? r : how ? withMemory(r, recalled(have.result), true) : withMemory(have.result, recalled(r)); if (next !== have.result) { now = next; os(ROUNDS).put(next, key) } }
     }
   })
   if (ok && now && key === r.id) changed(key, now)

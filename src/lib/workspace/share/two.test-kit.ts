@@ -86,30 +86,39 @@ function install(): void {
 
 // ── The server ────────────────────────────────────────────────────────────────
 
-interface Kept { rev: number; name: string; parts: ApiPart[]; by: string; at: string; files: boolean }
-export const server = { projects: new Map<string, Kept>(), store: new Map<string, Blob>(), saves: 0, conflicts: 0, /** Milliseconds of each half of a call: the least and the most. */ lag: [15, 180] as [number, number], down: false }
+interface Kept { said: Record<string, { h: string; s: number; may: string[] }>; rev: number; name: string; parts: ApiPart[]; by: string; at: string; files: boolean }
+export const server = { projects: new Map<string, Kept>(), store: new Map<string, Blob>(), saves: 0, conflicts: 0, /** Milliseconds of each half of a call: the least and the most. */ lag: [15, 180] as [number, number], down: false, /** What each person may do. */ may: new Map<string, 'all' | 'say' | 'look'>(), /** Who has been taken out of the company. */ out: new Set<string>() }
+const may = (): 'all' | 'say' | 'look' => server.may.get(me().name) ?? 'all'
 class Away extends Error {}
 async function net(): Promise<void> { const c = me(), [a, b] = server.lag; if (!c.online) throw new Away('no network'); await sleep(a + random() * (b - a)); if (!c.online) throw new Away('no network') }
 const ok = <T,>(value: T) => ({ ok: true as const, value }), no = (code: string) => ({ ok: false as const, error: { code, message: '' } })
-const call = async <T,>(f: () => ReturnType<typeof ok<T>> | ReturnType<typeof no>): Promise<ReturnType<typeof ok<T>> | ReturnType<typeof no>> => { try { await net(); if (server.down) { await net(); return no('internal') } const r = f(); await net(); return r } catch (e) { if (e instanceof Away) return no('network'); throw e } }
+const call = async <T,>(f: () => ReturnType<typeof ok<T>> | ReturnType<typeof no>): Promise<ReturnType<typeof ok<T>> | ReturnType<typeof no>> => { try { await net(); if (server.down) { await net(); return no('internal') } if (server.out.has(me().name)) { await net(); return no('not_a_member') } const r = f(); await net(); return r } catch (e) { if (e instanceof Away) return no('network'); throw e } }
 const computers: Computer[] = []
 const say = (m: unknown): void => { for (const c of computers) here.run(c, () => { later(() => { if (c.online && c.room) for (const f of c.heard) f(m, true) }, server.lag[0] + random() * (server.lag[1] - server.lag[0])) }) }
 export const paidApi = {
-  shared: () => call(() => ok({ company: 'org', projects: [...server.projects].map(([id, p]) => ({ id, name: p.name, rev: p.rev, with_files: p.files, mine: false, updated_by: p.by, by_me: p.by === me().name, updated_at: p.at })) })),
-  sharedNow: (id: string, have = 0) => call(() => { const p = server.projects.get(id); return !p ? no('not_found') : have === p.rev ? ok({ rev: have, same: true }) : ok({ rev: p.rev, same: false, name: p.name, with_files: p.files, parts: p.parts.map((x) => ({ ...x, url: `get:${x.h}` })), updated_by: p.by, by_me: p.by === me().name, updated_at: p.at }) }),
-  sendParts: (_: string, l: ApiPart[]) => call(() => ok({ parts: l.filter((p) => !server.store.has(p.h)).map((p) => ({ h: p.h, url: `put:${p.h}` })) })),
+  shared: () => call(() => ok({ company: 'org', may: may(), projects: [...server.projects].map(([id, p]) => ({ id, name: p.name, rev: p.rev, with_files: p.files, mine: false, updated_by: p.by, by_me: p.by === me().name, updated_at: p.at })) })),
+  sharedNow: (id: string, have = 0) => call(() => { const p = server.projects.get(id); return !p ? no('not_found') : have === p.rev ? ok({ rev: have, same: true, may: may() }) : ok({ rev: p.rev, same: false, may: may(), said: Object.entries(p.said).map(([name, x]) => ({ ...x, user: `user_${name}`, name, by_me: name === me().name, url: `get:${x.h}` })), name: p.name, with_files: p.files, parts: p.parts.map((x) => ({ ...x, url: `get:${x.h}` })), updated_by: p.by, by_me: p.by === me().name, updated_at: p.at }) }),
+  sendParts: (_: string, l: ApiPart[]) => call(() => may() === 'look' || (may() === 'say' && l.length > 1) ? no('forbidden') : ok({ parts: l.filter((p) => !server.store.has(p.h)).map((p) => ({ h: p.h, url: `put:${p.h}` })) })),
   sentParts: (_: string, l: string[]) => call(() => ok({ there: l.filter((h) => server.store.has(h)) })),
   readParts: (_: string, l: string[]) => call(() => ok({ parts: l.map((h) => ({ h, url: `get:${h}` })) })),
   putShared: (id: string, b: { base: number; name: string; with_files?: boolean; parts: ApiPart[] }) => call(() => {
+    if (may() !== 'all') return no('forbidden')
     const p = server.projects.get(id); if (b.base !== (p?.rev ?? 0)) { server.conflicts++; return no('conflict') }
     if (b.parts.some((x) => !server.store.has(x.h))) return no('parts_missing')
     const rev = b.base + 1; server.saves++
-    server.projects.set(id, { rev, name: b.name, parts: b.parts, by: me().name, at: new RealDate(clock.now).toISOString(), files: b.with_files ?? p?.files ?? false }); say({ t: 'rev', project: id, rev })
+    server.projects.set(id, { said: p?.said ?? {}, rev, name: b.name, parts: b.parts, by: me().name, at: new RealDate(clock.now).toISOString(), files: b.with_files ?? p?.files ?? false }); say({ t: 'rev', project: id, rev })
     return ok({ rev })
+  }),
+  putSaid: (id: string, b: { h: string; s: number } | { none: true }) => call(() => {
+    const p = server.projects.get(id); if (may() === 'look') return no('forbidden'); if (!p) return no('not_found')
+    if ('h' in b ? p.said[me().name]?.h === b.h : !p.said[me().name]) return ok({ rev: p.rev })
+    if ('h' in b && !server.store.has(b.h)) return no('parts_missing')
+    const said = { ...p.said }; delete said[me().name]; if ('h' in b) said[me().name] = { ...b, may: ['comment', 'issue.create'] }
+    const rev = p.rev + 1; server.projects.set(id, { ...p, said, rev, by: me().name, at: new RealDate(clock.now).toISOString() }); say({ t: 'rev', project: id, rev }); return ok({ rev })
   }),
   unshare: (id: string) => call(() => { server.projects.delete(id); return ok({}) }),
 }
-export const socket = { isOpen: () => me().room && me().online, onHeard: (f: (m: unknown, lead: boolean) => void) => { const c = me(); c.heard.add(f); return () => { c.heard.delete(f) } } }
+export const socket = { startSocket: () => () => undefined, hurrySocket: () => undefined, sayPlace: () => undefined, isOpen: () => me().room && me().online, onHeard: (f: (m: unknown, lead: boolean) => void) => { const c = me(); c.heard.add(f); return () => { c.heard.delete(f) } } }
 
 /** What the program is given instead of the net, whichever copy of it asks. */
 ;(globalThis as unknown as Record<string, unknown>).twoComputers = { paidApi, socket }
@@ -117,8 +126,8 @@ export const socket = { isOpen: () => me().room && me().online, onHeard: (f: (m:
 // ── The computers ─────────────────────────────────────────────────────────────
 
 const program = async () => {
-  const [live, state, work, model, write, all, extra, issues, issue, projects, project, gate, rows, answer, taken, erase, draft] = await Promise.all([import('./live'), import('./state'), import('../work/store'), import('../work/model'), import('../work/write'), import('../work/work-all'), import('../work/extra'), import('../issues/store'), import('../issues/model'), import('../projects/store'), import('../projects/model'), import('../projects/gate'), import('../../evidence/rows'), import('./twice-answer'), import('./taken'), import('../work/erase'), import('../keep/draft')])
-  return { live, state, work, model, write, all, extra, issues, issue, projects, project, gate, rows, answer, taken, erase, draft }
+  const [live, state, work, model, write, all, extra, issues, issue, projects, project, gate, rows, answer, taken, erase, draft, rounds, clashes, decide, hours, together, tell, brought, out, happened] = await Promise.all([import('./live'), import('./state'), import('../work/store'), import('../work/model'), import('../work/write'), import('../work/work-all'), import('../work/extra'), import('../issues/store'), import('../issues/model'), import('../projects/store'), import('../projects/model'), import('../projects/gate'), import('../../evidence/rows'), import('./twice-answer'), import('./taken'), import('../work/erase'), import('../keep/draft'), import('../round/store'), import('../round-clash/store'), import('../decide/log'), import('../hours/book'), import('../live/together'), import('../live/tell'), import('../live/brought'), import('../live/out'), import('./happened')])
+  return { live, state, work, model, write, all, extra, issues, issue, projects, project, gate, rows, answer, taken, erase, draft, rounds, clashes, decide, hours, together, tell, brought, out, happened }
 }
 type Program = Awaited<ReturnType<typeof program>>
 /** One more, with nothing in it but the name of its person. */
@@ -131,6 +140,8 @@ export async function computer(name: string): Promise<Computer> {
   here.run(c, () => c.m.gate.savePerson(name))
   return c
 }
+/** It is closed: nothing of it goes on, and what it shared is forgotten. */
+export function retire(c: Computer): void { computers.splice(computers.indexOf(c), 1); for (const [k, t] of timers) if (t.c === c) timers.delete(k); server.projects.clear(); server.store.clear() }
 /** Something that this person does, now. */
 export const on = <T,>(c: Computer, f: (m: Program) => T): T => here.run(c, () => f(c.m))
 export const connect = (c: Computer, online: boolean): void => { c.online = online; here.run(c, () => { for (const f of c.heard) f({ t: 'open', open: online }, true); if (online) globalThis.dispatchEvent(new Event('online')) }) }

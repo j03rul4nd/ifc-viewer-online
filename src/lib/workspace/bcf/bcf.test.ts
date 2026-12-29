@@ -51,7 +51,7 @@ describe('a BCF goes out as it came', () => {
   it('one field: that one, and who and when; their status and their dates stay theirs', async () => {
     const c = await F.bring(F.FILE21), { files } = go(c, (i) => patchIssue(i, { title: 'Otro' }, 'Iván', AT)), m = files[`${F.T1}/markup.bcf`], t = kid(readXml(m), 'Topic')!
     expect(textOf(m, kid(t, 'Title'))).toBe('Otro'); expect(m).toContain('TopicStatus="In review"'); expect(m).toContain('<Priority>Medium</Priority>'); expect(m).toContain('<CreationDate>2026-12-01T10:00:00+02:00</CreationDate>'); expect(m).toContain('<![CDATA[a < b]]>'); expect(m).toContain('<!-- made by another program -->')
-    expect(t.kids.map((k) => k.tag)).toEqual(['ReferenceLink', 'Title', 'Priority', 'Index', 'Labels', 'Labels', 'CreationDate', 'CreationAuthor', 'ModifiedDate', 'Stage', 'Description', 'BimSnippet', 'DocumentReference', 'RelatedTopic'])
+    expect(t.kids.map((k) => k.tag)).toEqual(['ReferenceLink', 'Title', 'Priority', 'Index', 'Labels', 'Labels', 'CreationDate', 'CreationAuthor', 'ModifiedDate', 'ModifiedAuthor', 'Stage', 'Description', 'BimSnippet', 'DocumentReference', 'RelatedTopic'])
   })
   it('who is told by what they did, and an empty field is taken out', async () => {
     const c = await F.bring(F.FILE21), m = go(c, (i) => patchIssue(i, { status: 'closed', assignee: 'Marta', due: '2027-01-15', description: '' }, 'Iván', AT)).files[`${F.T1}/markup.bcf`], t = kid(readXml(m), 'Topic')!

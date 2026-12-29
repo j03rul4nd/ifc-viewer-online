@@ -8,10 +8,11 @@ import type { ApiPassed } from '../../../lib/cloud/together-api'
 import { markDone, nameOf, togetherNow, useTogether } from '../../../lib/workspace/live/together'
 import { showable } from '../../../lib/workspace/pass/arrive'
 import { pass, takeBack, useOutbox } from '../../../lib/workspace/pass/outbox'
-import { shortDay } from '../dates'
+import { hourOf, shortDay } from '../dates'
 import { wsLocale } from '../i18n'
 import { ago } from '../sections/company/ago'
 import PassedFiles from './PassedFiles'
+import { NewerOne } from './Newer'
 import { inputClass, Primary, Quiet } from '../ui'
 import Face, { firstName } from './Face'
 import { small, usePlace, whereOpen } from './bits'
@@ -54,23 +55,24 @@ export default function Talk({ id, onBack, onClose }: { id: string; onBack: () =
 }
 
 function Item({ p, other, onChange, onClose }: { p: ApiPassed; other: string; onChange: () => void; onClose: () => void }) {
-  const g = useG(), { people, me } = useTogether(), x = usePassed(p), place = usePlace(), mine = p.from === me, opened = p.to.find((t) => t.id === other)?.opened_at, things = p.things.filter((t) => t.title), at = p.things.find((t) => !t.title)?.thing.project, [edit, setEdit] = useState<string | null>(null), [bad, setBad] = useState(false), lang = wsLocale()
+  const g = useG(), { people, me } = useTogether(), x = usePassed(p), place = usePlace(), mine = p.from === me, its = p.to.find((t) => t.id === other), opened = its?.opened_at, kept = its?.kept_at, things = p.things.filter((t) => t.title), at = p.things.find((t) => !t.title)?.thing.project, [edit, setEdit] = useState<string | null>(null), [bad, setBad] = useState(false), lang = wsLocale()
   const save = async (): Promise<void> => { const r = await paidApi.passEdit(p.id, (edit ?? '').trim()); setBad(!r.ok); if (r.ok) { setEdit(null); onChange() } }
   const back = async (): Promise<void> => { const s = await takeBack(p.id); setBad(s.is === 'not-taken'); onChange() }
   return (
     <li className="py-2.5" data-passed={p.id}>
-      <p className="text-[12px] text-[var(--text-dim)]"><span className="font-medium text-[var(--text)]">{mine ? g('You') : firstName(nameOf(p.from, people))}</span> · {ago(p.at, lang)}{p.edited && !p.taken_back ? ` · ${g('edited')}` : ''}{at && place(at) ? ` · ${place(at)}` : ''}</p>
-      {p.taken_back ? <p className="mt-0.5 text-[13px] text-[var(--text-dim)]">{g('Taken back')}{mine && opened ? ` · ${g('it had been opened')}` : ''}</p> : <>
+      <p className="text-[12px] text-[var(--text-dim)]"><span className="font-medium text-[var(--text)]">{mine ? g('You') : firstName(nameOf(p.from, people))}</span> · {ago(p.at, lang)} · {hourOf(p.at)}{p.edited && !p.taken_back ? ` · ${g('edited')}` : ''}{at && place(at) ? ` · ${place(at)}` : ''}</p>
+      {p.taken_back ? <p className="mt-0.5 text-[13px] text-[var(--text-dim)]">{g('Taken back')}{mine && kept ? ` · ${g('{{who}} kept a copy, and it stays', { who: firstName(nameOf(other, people)) || g('Somebody') })}` : mine && opened ? ` · ${g('it had been opened')}` : ''}</p> : <>
         {edit !== null ? <div className="mt-1 space-y-1.5"><textarea data-autofocus autoFocus aria-label={g('Edit')} value={edit} maxLength={2000} onChange={(e) => setEdit(e.target.value)} className={`${inputClass} [field-sizing:content] py-2`} /><div className="flex gap-2"><Primary disabled={!edit.trim()} onClick={() => void save()}>{g('Save')}</Primary><Quiet onClick={() => setEdit(null)}>{g('Cancel')}</Quiet></div></div>
           : p.note && <p className="mt-0.5 whitespace-pre-wrap text-[15px] [overflow-wrap:anywhere]">{p.note}</p>}
         {things.map((t, k) => <button key={k} type="button" onClick={() => void openPassed(p, t.thing).then((ok) => { if (ok) onClose() })} className={`mt-0.5 block max-w-full truncate min-h-[44px] sm:min-h-[28px] text-left text-[13px] text-[var(--accent-text)] hover:underline underline-offset-2 rounded-[6px] ${ring}`}>{t.title}</button>)}
-        {p.files.length > 0 && <PassedFiles p={p} onSee={(h) => void x.open?.(h)} />}
+        {things.map((t, k) => <NewerOne key={k} thing={t.thing} onGo={onClose} />)}
+        {p.files.length > 0 && <PassedFiles p={p} onSee={(h) => void x.open?.(h)} onSeen={x.seen} />}
         {p.over && !!p.files.length && <p className="text-[13px] text-[var(--text-dim)]">{g('Its 30 days are over')}</p>}
         <div className="flex flex-wrap items-center gap-x-3">
           {!p.over && !!p.files.length && <>{p.files.length === 1 && x.open && <button type="button" className={small} onClick={() => void x.open!()}>{g('See it')}</button>}<button type="button" className={small} disabled={x.busy?.is === 'down'} onClick={() => void x.save()}>{x.busy?.is === 'down' ? `${x.busy.pct} %` : g('Download')}</button></>}
           {mine && p.note && edit === null && <button type="button" className={small} onClick={() => setEdit(p.note)}>{g('Edit')}</button>}
           {mine && <button type="button" className={small} onClick={() => void back()}>{p.files.length || things.length ? g('Take back') : g('Delete')}</button>}
-          {(!!p.files.length || things.length > 0) && <span className="text-[12px] text-[var(--text-dim)]">{[mine && (opened ? g('Opened {{when}}', { when: ago(opened, lang) }) : g('Not opened yet')), !!p.files.length && !p.over && g('until {{day}}', { day: shortDay(p.until.slice(0, 10)) })].filter(Boolean).join(' · ')}</span>}
+          {(!!p.files.length || things.length > 0) && <span className="text-[12px] text-[var(--text-dim)]">{[mine && (kept ? g('{{who}} kept a copy', { who: firstName(nameOf(other, people)) || g('Somebody') }) : opened ? g('Opened {{when}}', { when: ago(opened, lang) }) : g('Not opened yet')), !!p.files.length && !p.over && g('until {{day}}', { day: shortDay(p.until.slice(0, 10)) })].filter(Boolean).join(' · ')}</span>}
         </div>
         {(bad || x.busy?.is === 'bad') && <p role="alert" className="text-[13px] text-[var(--danger)]">{x.busy?.is === 'bad' && x.busy.why === 'gone' ? g('It is not there any more: it was taken back, or its thirty days are over.') : g('No connection. Try again when there is.')}</p>}
       </>}

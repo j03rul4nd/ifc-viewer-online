@@ -222,7 +222,11 @@ export interface ApiShared { id: string; name: string; rev: number; with_files: 
 export interface ApiClientPage { id: string; name: string; token: string; password: boolean; /** Closed after too many wrong passwords. */ locked: boolean; content_hash: string; views: number; viewed_at: string | null; published_at: string }
 /** Name, SHA-256 and bytes of a part. */
 export interface ApiPart { n: string; h: string; s: number }
-export type ApiSharedNow = { rev: number; same: true } | { rev: number; same: false; name: string; with_files: boolean; /** Of the ones that every change touches, where to read them. */ parts: Array<ApiPart & { url?: string }>; updated_by: string | null; by_me: boolean; updated_at: string }
+/** What this person may do with the shared projects, as the server says it each time: save all of them, only say something, or only look. A server of before does not say it. */
+export type ApiMay = 'all' | 'say' | 'look'
+/** What somebody who cannot save the project says of it (../workspace/share/said). `may`: what they could do then. */
+export interface ApiSaid { user: string; name: string | null; by_me: boolean; h: string; s: number; url: string; may: string[] }
+export type ApiSharedNow = { rev: number; same: true; may?: ApiMay } | { rev: number; same: false; may?: ApiMay; said?: ApiSaid[]; name: string; with_files: boolean; /** Of the ones that every change touches, where to read them. */ parts: Array<ApiPart & { url?: string }>; updated_by: string | null; by_me: boolean; updated_at: string }
 export interface ApiIssue { number: number; title: string; status: 'open' | 'in_progress' | 'resolved' | 'closed'; priority: 'low' | 'normal' | 'high' | 'critical'; assignee_id: string | null; element_guids: string[]; due_at: string | null; rule_id: string | null; delivery_id: string | null; created_at: string; updated_at: string }
 export interface ApiVersion { id: string; container: string; revision: number; file_name: string; state: 'wip' | 'shared' | 'published' | 'archived'; suitability: string; score: number | null; failed_specs: number | null; uploaded_by: string | null; created_at: string; validated_at: string | null }
 export interface ApiStandard { min_score: number; require_review: boolean; auto_issues: boolean; requirement_set_id: string | null }
@@ -295,12 +299,13 @@ export const paidApi = {
   answerTrial: (a: TrialAnswers) => send<{ trial: TrialInfo | null }>('POST', '/trial/answers', a),
   joinTeam: (token: string, name?: string) => send<{ org_id: string; company: string; already: boolean }>('POST', '/team/join', { token, ...(name ? { name } : {}) }),
 
-  shared: () => get<{ company: string; projects: ApiShared[] }>('/shared'),
+  shared: () => get<{ company: string; may?: ApiMay; projects: ApiShared[] }>('/shared'),
   sharedNow: (id: string, have = 0) => get<ApiSharedNow>(`/shared/${encodeURIComponent(id)}?have=${have}`),
   sendParts: (id: string, parts: readonly Omit<ApiPart, 'n'>[]) => send<{ parts: { h: string; url: string }[] }>('POST', `/shared/${encodeURIComponent(id)}/parts`, { send: parts.map(({ h, s }) => ({ h, s })) }),
   sentParts: (id: string, hashes: readonly string[]) => send<{ there: string[] }>('POST', `/shared/${encodeURIComponent(id)}/parts`, { sent: hashes }),
   readParts: (id: string, hashes: readonly string[]) => send<{ parts: { h: string; url: string }[] }>('POST', `/shared/${encodeURIComponent(id)}/parts`, { read: hashes }),
   putShared: (id: string, v: { base: number; name: string; with_files?: boolean; parts: readonly ApiPart[] }) => send<{ rev: number }>('PUT', `/shared/${encodeURIComponent(id)}`, v),
+  putSaid: (id: string, v: Omit<ApiPart, 'n'> | { none: true }) => send<{ rev: number }>('PUT', `/shared/${encodeURIComponent(id)}/said`, v),
   unshare: (id: string) => send<unknown>('DELETE', `/shared/${encodeURIComponent(id)}`),
   // Working at the same time (../workspace/{live,pass}).
   liveTicket: () => send<{ ticket: string }>('POST', '/live/ticket', {}),
@@ -313,7 +318,8 @@ export const paidApi = {
   /** Its pictures, small in the line of who got it: it is not told that it was opened. */
   passLook: (id: string) => send<{ files: Array<{ h: string; n: string; s: number; url: string }> }>('POST', `/passed/${id}/open?look=1`),
   passOpen: (id: string) => send<{ files: Array<{ h: string; n: string; s: number; url: string }> }>('POST', `/passed/${id}/open`),
-  passBack: (id: string) => send<{ taken_back: true; opened: boolean; left: number }>('POST', `/passed/${id}/back`),
+  passBack: (id: string) => send<{ taken_back: true; opened: boolean; kept?: string[]; left: number }>('POST', `/passed/${id}/back`),
+  passKept: (id: string, no = false) => send<{ kept: boolean }>('POST', `/passed/${id}/kept${no ? '?no=1' : ''}`),
   passEdit: (id: string, note: string) => send<{ passed: ApiPassed }>('PATCH', `/passed/${id}`, { note }),
   passedWith: (user: string) => get<{ passed: ApiPassed[] }>(`/passed?with=${encodeURIComponent(user)}`),
   setRole: (userId: string, role: ApiRole) => send<{ member: ApiMember }>('PATCH', `/team/members/${encodeURIComponent(userId)}`, { role }),

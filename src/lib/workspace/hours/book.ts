@@ -5,7 +5,7 @@
 // is said is a cell (a day and a thing): said twice, in two computers, it is one
 // booking and not double. Nothing is written over: each line can be taken back.
 
-import { placesOf, tellRows, untellRows, type Row, type Telling } from '../../evidence/rows'
+import { inOrder, placesOf, tellRows, untellRows, type Row, type Telling } from '../../evidence/rows'
 import { personKey } from '../round-send/person'
 import { NO_PROJECT } from '../work/extra'
 import { addDays, dayNumber } from '../work/work-all'
@@ -45,14 +45,13 @@ export const firmRow = (who: string): string => `f:${slug(who)}`
 /** In front of a project that was deleted, in what was booked in it without a task (./orphans). */
 export const OF_PROJECT = 'p:'
 
-const inOrder = <T extends { at: string }>(l: readonly T[]): T[] => [...l].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
 
 export function bookingsOf(rows: readonly Row[]): Booking[] {
   const out: Booking[] = [], from = new Map<Booking, Set<string>>()
   for (const r of rows) {
     if (r.kind !== 'hours') continue
     const cells = new Map<string, Booking>()
-    for (const l of inOrder((r as Row<'hours'>).said.filter((s) => !s.undone))) {
+    for (const l of (r as Row<'hours'>).said.filter((s) => !s.undone).sort(inOrder)) {
       const who = l.set.who; if (typeof who !== 'string' || !who.trim() || !l.set.cells || typeof l.set.cells !== 'object') continue
       for (const [k, c] of Object.entries(l.set.cells)) {
         const day = k.slice(0, 10); if (!isDay(day) || k[10] !== '|' || !c || typeof c !== 'object') continue
@@ -84,7 +83,7 @@ export function firmsOf(rows: readonly Row[]): Firms {
   const out = new Map<string, FirmSaid>(), when = new Map<string, string>()
   for (const r of rows) {
     if (r.kind !== 'firm') continue
-    const l = inOrder((r as Row<'firm'>).said.filter((s) => !s.undone)).pop(); if (!l || typeof l.set.who !== 'string' || typeof l.set.firm !== 'string') continue
+    const l = (r as Row<'firm'>).said.filter((s) => !s.undone).sort(inOrder).pop(); if (!l || typeof l.set.who !== 'string' || typeof l.set.firm !== 'string') continue
     const k = personKey(l.set.who); if (l.at < (when.get(k) ?? '')) continue
     when.set(k, l.at); if (l.set.firm.trim()) out.set(k, { who: l.set.who, firm: l.set.firm.trim() }); else out.delete(k)
   }

@@ -29,6 +29,9 @@ import { and } from '../../../../lib/workspace/round-send/strings'
 import { useSharing } from '../../../../lib/workspace/share/live'
 import { reachText } from '../../together/Here'
 import { useG } from '../../together/strings'
+import { LookOnly, useMay } from '../../together/may'
+import { outText } from '../../together/OutLine'
+import { mayChange, mayRaise } from '../../../../lib/workspace/live/together'
 import { openWorkspace } from '../MyChecklist'
 import { workPath } from './address'
 
@@ -88,20 +91,25 @@ const Quick = forwardRef<QuickHandle, { all: All; seed?: Seed; small?: boolean; 
   /** What is usual is not offered over what was written, understood or not. */
   const open = (k: Part['kind']): boolean => !u.wrote.has(k), whoOpen = !who.length && open('who'), dayOpen = !day && open('day') && open('every'), projectOpen = !projectId && open('project')
 
-  const keep = async (d: { title: string; who: readonly string[]; due: string; projectId: string; labels: readonly string[]; high?: boolean; hours?: number; start?: string; every?: Every; kind?: Kind; /** The line named somebody, and it was not said that it is given to them. */ maybe?: string }): Promise<boolean> => {
+  const keep = async (d: { title: string; who: readonly string[]; due: string; projectId: string; labels: readonly string[]; high?: boolean; hours?: number; start?: string; every?: Every; kind?: Kind; /** The line named somebody, and it was not said that it is given to them. */ maybe?: { name: string; /** Somebody of here: their name stays in the sentence. */ id?: string } }): Promise<boolean> => {
     if (busy.current) return false
     busy.current = true; setBad(false)
     const made = await (own?.make ?? make)(all, { kind, col: seed.col, step: seed.step, ...d, who: d.who }).catch(() => null)
     busy.current = false
     if (!made) { setBad(true); return false }
     // Somebody was named who cannot see it: said now, with the way.
-    const far = reachText(g, d.projectId, d.who.filter((x) => x !== ME).map(all.name), true)
-    all.say([a('“{{name}}” is written down.', { name: d.title }), full([d.who.map(all.name).join(', '), d.due && partDays({ day: d.due, start: d.start }), d.every && everyText(a, d.every), d.hours && hoursText(ht, d.hours), !seed.projectId && all.projects.length > 1 && name(d.projectId)].filter(Boolean).join(' · '), !!far), !d.who.length && d.maybe && a('Nobody has it yet.'), far?.text].filter(Boolean).join(' '), made.undo, false, far?.choose ? { text: g('Choose project'), run: () => chooseFor(made.key) } : !d.who.length && d.maybe ? { text: a('Give it to {{name}}', { name: d.maybe }), run: () => { void made.undo().then((ok) => { if (ok) void keep({ ...d, title: bare(d.title, d.maybe!), who: [d.maybe!], maybe: undefined }) }) } } : undefined)
+    const far = outText(g, d.projectId) || reachText(g, d.projectId, d.who.filter((x) => x !== ME).map(all.name), true)
+    all.say([a('“{{name}}” is written down.', { name: d.title }), full([d.who.map(all.name).join(', '), d.due && partDays({ day: d.due, start: d.start }), d.every && everyText(a, d.every), d.hours && hoursText(ht, d.hours), !seed.projectId && all.projects.length > 1 && name(d.projectId)].filter(Boolean).join(' · '), !!far), !d.who.length && d.maybe && a('Nobody has it yet.'), far?.text].filter(Boolean).join(' '), made.undo, false, far?.choose ? { text: g('Choose project'), run: () => chooseFor(made.key) } : !d.who.length && d.maybe?.name ? { text: a('Give it to {{name}}', { name: d.maybe.name }), run: () => { const { id, name: n } = d.maybe!, e = id ? all.now.current?.by.get(made.key) : undefined
+      if (e) void all.act([[e, { who: [id!] }]], a('{{who}} has “{{name}}” now.', { who: n, name: d.title })); else void made.undo().then((ok) => { if (ok) void keep({ ...d, title: id ? d.title : bare(d.title, n), who: [id ?? n], maybe: undefined }) }) } } : undefined)
     onMade?.(made.key); onPlaced?.()
     return true
   }
-  const enter = async (): Promise<void> => { if (!title) return; if (await keep({ title, who: kind === 'problem' ? who.slice(0, 1) : who, due: day, projectId, labels, high, maybe: u.newcomer ?? (u.asks.some((p) => p.kind === 'who') ? 'asked' : undefined), ...(hours ? { hours: hours.hours } : {}), ...(start ? { start } : {}), ...(every ? { every: every.every } : {}) })) { keepDraft(at, null); clear(); field.current?.focus() } }
+  /** Named, and not said that it is theirs: "Guille sends the plan". It is offered again once it is written. */
+  const maybes = u.asks.flatMap((p) => (p.kind === 'who' ? [p.who] : []))
+  const enter = async (): Promise<void> => { if (!title || !(kind === 'problem' ? mayRaise(projectId) : mayChange(projectId))) return; if (await keep({ title, who: kind === 'problem' ? who.slice(0, 1) : who, due: day, projectId, labels, high, maybe: u.newcomer ? { name: u.newcomer } : maybes.length ? { name: maybes.length === 1 ? all.name(maybes[0]) : '', id: maybes[0] } : undefined, ...(hours ? { hours: hours.hours } : {}), ...(start ? { start } : {}), ...(every ? { every: every.every } : {}) })) { keepDraft(at, null); clear(); field.current?.focus() } }
   const more = (): void => { openHalf({ kind, line: [title, hours && `${hours.hours} h`, every?.said].filter(Boolean).join(' '), ...(hours ? { takes: hours.hours } : {}), who: [...who], due: day, ...(start ? { start } : {}), off: [...off], text: '', projectId, job: null, now: true }); clear(); keepDraft('line', null); onMore?.() }
+  // What this person may not add there is not kept as if it went: a problem, maybe.
+  const may = useMay(projectId), shut = !(kind === 'problem' ? may.raise : may.change)
   const others = who.filter((w) => w !== ME).map(all.name), alone = live && !projectId && others.length > 0, seenIn = alone ? ours : NONE
   return (
     <div ref={box} data-testid="quick-line" onBlur={(e) => { if (small && !line.trim() && !box.current?.contains(e.relatedTarget as Node | null)) onLeave?.() }}
@@ -113,7 +121,7 @@ const Quick = forwardRef<QuickHandle, { all: All; seed?: Seed; small?: boolean; 
         <input ref={field} value={line} maxLength={200} onPaste={(e) => { if (kind !== 'task' || line.trim()) return; const l = e.clipboardData.getData('text').split(/\r\n?|\n/).filter((x) => x.trim()); if (l.length > 1) { e.preventDefault(); void import('./Pasted').then((m) => { const its = m.linesOf(l.join('\n')); if (its.length > 1) setPasted(its); else setLine(its[0] ?? '') }) } }} onChange={(e) => { setLine(e.target.value); setBad(false); if (e.target.value.trim().length < 2) forget() }} aria-label={own ? own.label : small ? a('New here') : a('Write something to do')} placeholder={own ? own.hint : small ? a('What has to be done') : a('Write something to do: “Check the slab tomorrow {{name}}”', { name: (all.people.find((p) => p.id !== ME)?.name ?? 'Ana').split(' ')[0] })} enterKeyHint="done" autoComplete="off"
           onKeyDown={(e) => { if (e.key === 'ArrowDown') { const b = box.current?.querySelector<HTMLElement>('[data-hints] button'); if (b) { e.preventDefault(); b.focus() } } }}
           className={`flex-1 min-w-0 bg-transparent outline-none ${small ? 'h-[44px] sm:h-[34px] text-[13px]' : 'h-[44px] text-[15px]'} max-sm:text-[15px] placeholder:text-[var(--text-faint)] text-ellipsis`} />
-        {writing && <button type="submit" disabled={!title} aria-label={a('Keep it')} title={a('Keep it (Enter)')} className={`shrink-0 grid place-items-center w-[var(--tap,36px)] h-[var(--tap,36px)] sm:w-[34px] sm:h-[34px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-contrast)] disabled:opacity-40 ${ring}`}><CornerDownLeft aria-hidden size={15} /></button>}
+        {writing && <button type="submit" disabled={!title || shut} aria-label={a('Keep it')} title={a('Keep it (Enter)')} className={`shrink-0 grid place-items-center w-[var(--tap,36px)] h-[var(--tap,36px)] sm:w-[34px] sm:h-[34px] rounded-[6px] bg-[var(--accent)] text-[var(--accent-contrast)] disabled:opacity-40 ${ring}`}><CornerDownLeft aria-hidden size={15} /></button>}
       </form>
       {writing && <div data-hints className="mt-2 flex flex-wrap items-center gap-1.5" aria-label={a('What was understood')} role="group">
         {who.map((w) => <Chip key={w} icon={UserRound} text={all.name(w)} onOff={() => { if (whoAll.includes(w)) take(`who:${w}`); else if (took.who) setTook({ ...took, who: undefined }); else take('place:who') }} />)}
@@ -132,6 +140,7 @@ const Quick = forwardRef<QuickHandle, { all: All; seed?: Seed; small?: boolean; 
         {usual?.titles.map((t) => <Hint key={t} icon={Repeat2} text={t} onClick={() => { setLine(t); field.current?.focus() }} />)}
         {onMore && <button type="button" onClick={more} className={`${pill} px-2 text-[var(--text-dim)] hover:text-[var(--text)] hover:underline underline-offset-4`}>{a('With more detail')}</button>}
       </div>}
+      {shut && writing && <div className="mt-1.5 flex flex-wrap items-center gap-1.5"><LookOnly project={projectId} />{may.raise && kind !== 'problem' && <Hint icon={Flag} text={g('Write it as a problem')} onClick={() => { setKind('problem'); setChose(true); field.current?.focus() }} />}</div>}
       {alone && writing && (seenIn.length ? <div role="status" data-testid="seen-in" className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[13px] text-[var(--warn)]"><span>{g('{{who}} sees it in:', { who: and(others, locale) })}</span>{seenIn.slice(0, 3).map((p) => <Hint key={p.id} icon={FolderClosed} text={p.name} onClick={() => { setTook({ ...took, project: p.id }); field.current?.focus() }} />)}</div>
         : <p role="status" className="mt-1.5 text-[12px] text-[var(--warn)]">{a('Without a project it stays in this browser: choose one and the others see it.')}</p>)}
       {pasted && <Suspense fallback={null}><Pasted lines={pasted} all={all} seed={{ ...seed, projectId: projectId || undefined }} onClose={() => { setPasted(null); setTimeout(() => field.current?.focus(), 0) }} /></Suspense>}

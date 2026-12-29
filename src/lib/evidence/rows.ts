@@ -41,18 +41,19 @@ export interface Row<K extends Kind = Kind> { v: 1; id: string; projectId: strin
 
 const isRow = (v: unknown): v is Row => { const r = v as Row; return !!r && typeof r === 'object' && r.v === 1 && typeof r.id === 'string' && typeof r.projectId === 'string' && typeof r.kind === 'string' && Array.isArray(r.said) }
 
+/** In the order it was said. Two at the same moment go by their name, that is the same in every computer: without it each one would say its own. */
+export const inOrder = (a: { at: string; id: string }, b: { at: string; id: string }): number => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
 /** What counts of it: a person before a deduction, and of each the last. Null: all of it was undone. */
 export function valueOf<K extends Kind>(r: Row<K>): Partial<Kinds[K]> | null {
   const l = r.said.filter((s) => !s.undone)
   if (!l.length) return null
-  const by = (a: { at: string }, b: { at: string }): number => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)
-  return Object.assign({}, ...l.filter((s) => s.from !== 'person').sort(by).map((s) => s.set), ...l.filter((s) => s.from === 'person').sort(by).map((s) => s.set)) as Partial<Kinds[K]>
+  return Object.assign({}, ...l.filter((s) => s.from !== 'person').sort(inOrder).map((s) => s.set), ...l.filter((s) => s.from === 'person').sort(inOrder).map((s) => s.set)) as Partial<Kinds[K]>
 }
 
 /** Two copies of one row: what was said in either counts, and what was undone in either stays undone. */
 export function joinRows<R extends Pick<Row, 'said'>>(a: R, b: R): R {
   const undone = new Map([...b.said, ...a.said].flatMap((s) => (s.undone ? [[s.id, s.undone] as const] : []))), have = new Set(a.said.map((s) => s.id))
-  return { ...a, said: [...a.said, ...b.said.filter((s) => !have.has(s.id))].map((s) => (undone.has(s.id) && !s.undone ? { ...s, undone: undone.get(s.id)! } : s)).sort((x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : 0)) }
+  return { ...a, said: [...a.said, ...b.said.filter((s) => !have.has(s.id))].map((s) => (undone.has(s.id) && !s.undone ? { ...s, undone: undone.get(s.id)! } : s)).sort(inOrder) }
 }
 
 function open(): Promise<IDBDatabase | null> {

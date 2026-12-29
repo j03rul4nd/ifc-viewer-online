@@ -10,17 +10,23 @@ import { paidApi } from '../../cloud/paid-client'
 import type { ApiColleague, ApiHow, ApiNotice, ApiTogether, Hears } from '../../cloud/together-api'
 import { loadPerson, savePerson } from '../projects/gate'
 import { answered, isAway, onAway, awayNow } from './reach'
+import { goneOut, inAgain, outNow } from './out'
 import { companyThen, forgetCompany, keepCompany } from './remembered'
-import { isOpen, onHeard, sayPlace, startSocket, type Here, type Place } from './socket'
+import { loadProjects } from '../projects/store'
+import { isOpen, onHeard, sayPlace, hurrySocket, startSocket, type Here, type Place } from './socket'
 
 export interface Together {
   on: boolean; company: string; me: string; people: readonly ApiColleague[]; waits: readonly ApiNotice[]; how: ApiHow
+  /** What this person may do, said by the server each time. Null: one of before, that does not say it. */
+  can: readonly string[] | null
+  /** Who has left it, the last one first. */
+  left: readonly ApiColleague[]
   /** What changes is heard at once. */
   open: boolean; who: readonly Here[]
   /** Turns up when what was passed may have changed. */
   turn: number
 }
-const OFF: Together = { on: false, company: '', me: '', people: [], waits: [], how: { projects: {}, quiet_until: null, hidden: false }, open: false, who: [], turn: 0 }
+const OFF: Together = { on: false, company: '', me: '', people: [], waits: [], how: { projects: {}, quiet_until: null, hidden: false }, can: null, left: [], open: false, who: [], turn: 0 }
 let state = OFF, uses = 0, stop: (() => void) | null = null, ahead = 0
 const subs = new Set<() => void>()
 const set = (p: Partial<Together>): void => { state = { ...state, ...p }; subs.forEach((f) => f()) }
@@ -35,11 +41,12 @@ const EVERY_MS = 60_000, AWAY_MS = 10_000, CHANNEL = 'ifc-together'
 let channel: BroadcastChannel | null = null
 function take(v: ApiTogether, /** Kept from before: its hour is not the one of now. */ then = false): void {
   if (!then) ahead = Date.parse(v.now) - Date.now()
-  set({ on: true, company: v.company, me: v.me, people: v.people, waits: v.waits, how: v.settings, turn: state.turn + 1 })
+  set({ on: true, company: v.company, me: v.me, people: v.people, waits: v.waits, how: v.settings, can: v.can ?? null, left: v.left ?? [], turn: state.turn + 1 })
   // Whoever has a name in the company does not have to say it again here.
   const name = v.people.find((p) => p.id === v.me)?.name?.trim()
   if (name && !loadPerson()) savePerson(name)
 }
+const isHere = (id: string): boolean => loadProjects().some((p) => p.id === id)
 let asking: Promise<boolean> | null = null, twice = false
 /** False: there is none of this here. */
 export function readTogether(): Promise<boolean> {
@@ -50,7 +57,7 @@ export function readTogether(): Promise<boolean> {
       twice = false
       const r = await paidApi.together()
       answered('together', r.ok ? null : r.error.code)
-      if (r.ok) { take(r.value); keepCompany({ together: r.value }); channel?.postMessage(r.value); on = true } else if (isAway(r.error.code)) { const t = on ? undefined : companyThen().together; if (t) { take(t, true); on = true } } else { forgetCompany(); set({ ...OFF, turn: state.turn + 1 }); on = false }
+      if (r.ok) { inAgain(); take(r.value); keepCompany({ together: r.value }); channel?.postMessage(r.value); on = true } else if (isAway(r.error.code)) { const t = on ? undefined : companyThen().together; if (t) { take(t, true); on = true } } else { const had = companyThen(); if (r.error.code === 'not_a_member' && (state.on || had.together)) goneOut(had.together?.company_name ?? '', (had.shared?.projects ?? []).map((p) => p.id).filter(isHere)); forgetCompany(); set({ ...OFF, turn: state.turn + 1 }); on = false }
     } while (twice)
     return on
   })().finally(() => { asking = null })
@@ -69,10 +76,10 @@ export function startTogether(): () => void {
     })
     const read = (): void => { void readTogether().then((on) => { if (on && !over && !socket) socket = startSocket() }) }
     // Without the room it asks from time to time, and only while somebody looks.
-    let last = Date.now(); const every = setInterval(() => { if (document.visibilityState !== 'visible' || (awayNow() ? false : !state.on || isOpen() || Date.now() - last < EVERY_MS)) return; last = Date.now(); read() }, AWAY_MS)
+    let last = Date.now(); const every = setInterval(() => { if (outNow() || document.visibilityState !== 'visible' || (awayNow() ? false : !state.on || isOpen() || Date.now() - last < EVERY_MS)) return; last = Date.now(); read() }, AWAY_MS)
     const back = (): void => { if (document.visibilityState === 'visible' && (!isOpen() || !state.on)) read() }
     // It answers again: what waited is read at once.
-    const reached = onAway(() => { if (!awayNow()) read() })
+    const reached = onAway(() => { if (!awayNow()) { hurrySocket(); read() } })
     read(); addEventListener('online', back); document.addEventListener('visibilitychange', back)
     stop = () => { over = true; clearTimeout(soon); clearInterval(every); off(); reached(); removeEventListener('online', back); document.removeEventListener('visibilitychange', back); socket?.(); channel?.close(); channel = null; set(OFF) }
   }
@@ -100,6 +107,16 @@ export async function setHidden(hidden: boolean): Promise<boolean> { const ok = 
 export const isQuiet = (h: ApiHow, now = serverNow()): boolean => !!h.quiet_until && Date.parse(h.quiet_until) > now
 
 // ── Where this person is ─────────────────────────────────────────────────────
+
+// ── What this person may do ──────────────────────────────────────────────────
+
+/** The same that the server asks to save a project (shared-projects.ts, WHOLE). */
+const WHOLE = ['version.upload', 'issue.edit']
+const may = (project: string, needs: readonly string[]): boolean => !state.on || !state.can || !inCompany(project) || needs.every((x) => state.can!.includes(x))
+/** To change what is in a project. In one that is only on this computer, always. */
+export const mayChange = (project: string): boolean => may(project, WHOLE)
+export const mayRaise = (project: string): boolean => mayChange(project) || may(project, ['issue.create'])
+export const maySay = (project: string): boolean => mayChange(project) || may(project, ['comment'])
 
 const at: { place: Place | null; w: boolean } = { place: null, w: false }
 /** Null when the page is put away, or is of nothing of the company. */

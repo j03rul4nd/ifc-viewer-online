@@ -14,6 +14,7 @@ import { comes } from '../keep/coming'
 import { cleanItem, WORK_CAME } from '../work/store'
 import type { WorkItem } from '../work/model'
 import { restoreClashRow } from '../round-clash/store'
+import { laterRound } from '../round/stale'
 import { getShots, putShot, readRound, restoreKnownIds, restoreRound, restoreRules, restoreSnapshot } from '../round/store'
 import { hash, MOST_PRINT, proofsIn, sortOf } from '../../evidence/copy'
 import { evidenceRows, keepSiteModel, siteModelKept, type SiteModel } from '../../evidence/store'
@@ -99,7 +100,7 @@ async function namesOf(damaged: ReadonlySet<string>): Promise<Short[]> {
   return [...out.values()]
 }
 /** The same from things that are not in a file: each one is asked for only when it is needed here. `o.damaged` is filled with the names of what is not as it was put in; `o.awaited`: what comes later. */
-export async function bringEntries(whole: ReadonlyMap<string, () => Promise<Blob>> | null, store: CdeStore = localCdeStore, c: { on: ReturnType<typeof comes> | null } = { on: null }, ours: () => void = () => undefined, { damaged = new Set(), awaited = new Set(), agreed }: { damaged?: Set<string>; awaited?: ReadonlySet<string>; /** What both had the last time (../share/twice). */ agreed?: Agreed } = {}): Promise<FullResult> {
+export async function bringEntries(whole: ReadonlyMap<string, () => Promise<Blob>> | null, store: CdeStore = localCdeStore, c: { on: ReturnType<typeof comes> | null } = { on: null }, ours: () => void = () => undefined, { damaged = new Set(), awaited = new Set(), agreed, still }: { damaged?: Set<string>; awaited?: ReadonlySet<string>; /** What both had the last time (../share/twice). */ agreed?: Agreed; /** In a project that several share: nobody has changed that thing here since then. */ still?: (name: string) => boolean } = {}): Promise<FullResult> {
   const bad = { ok: false, why: 'not-a-backup' } as const, full = { ok: false, why: 'no-room' } as const, gone = new Set<string>()
   /** What has been read of it, or did not have to be. */
   const past = (which: (name: string) => boolean): void => { for (const n of whole?.keys() ?? []) if (which(n)) gone.add(n); c.on?.at(gone.size / (whole?.size || 1)) }
@@ -167,7 +168,7 @@ export async function bringEntries(whole: ReadonlyMap<string, () => Promise<Blob
   const grounds = rows(rest.grounds), had = rows(json(GROUNDS)); if (grounds.length && addMissing(had, grounds).length > had.length) try { localStorage.setItem(GROUNDS, JSON.stringify(addMissing(had, grounds))) } catch { /* each project has its own */ }
   if (came && typeof dispatchEvent === 'function') dispatchEvent(new Event(WORK_CAME))
   const open = async (b: Blob): Promise<unknown> => unzipped(new Uint8Array(await b.arrayBuffer()))
-  const missing = await restoreRounds(entries!) + await siteIn(entries!, open) + await bcfIn(entries!, new Set((await storedIssues())?.map((i) => i.guid))); past((n) => /^(rounds|clashes|shots|rules|ids|snapshots|plans)\//.test(n))
+  const missing = await restoreRounds(entries!, still) + await siteIn(entries!, open) + await bcfIn(entries!, new Set((await storedIssues())?.map((i) => i.guid))); past((n) => /^(rounds|clashes|shots|rules|ids|snapshots|plans)\//.test(n))
   const site = await proofsIn(entries!, [...loadProjects().map((p) => p.id), NO_PROJECT], open, awaited, damaged)
   tellRestored()
   const theirs = new Set(Object.values((rest.tree as CdeState | null)?.nodes ?? {}).map((n) => n?.id)), empty: string[] = []
@@ -175,8 +176,8 @@ export async function bringEntries(whole: ReadonlyMap<string, () => Promise<Blob
   return { ...r, files: put.filter((id) => !id.startsWith('view:')).length, ...(empty.length ? { hollow: empty } : {}), ...(missing ? { missing } : {}), ...(site.photos ? { photos: site.photos } : {}), ...(site.mended ? { photosMended: site.mended } : {}), ...(site.lost ? { photosLost: site.lost } : {}), ...(site.bare ? { photosBare: site.bare } : {}), ...(site.documents ? { documents: site.documents } : {}), ...(site.heavy ? { heavy: site.heavy } : {}), ...(site.short ? { short: site.short.map(({ bare, ...x }): Short => ({ ...x, why: bare ? 'not-in-copy' : 'not-kept' })) } : {}), ...(moved ? { signs: other } : {}) }
 }
 
-/** After the projects: each one goes with its delivery, and only when there is none here. How many could not be. */
-async function restoreRounds(entries: ReadonlyMap<string, () => Promise<Blob>>): Promise<number> {
+/** After the projects: each one goes with its delivery, when there is none here or the one of here is of before (../round/store, `later`). How many could not be. */
+async function restoreRounds(entries: ReadonlyMap<string, () => Promise<Blob>>, still?: (name: string) => boolean): Promise<number> {
   const home = new Map(loadProjects().flatMap((p) => p.deliveries.map((d) => [d.id, p.id] as const)))
   const moved = movedOptions(loadProjects())
   let missing = 0
@@ -197,11 +198,12 @@ async function restoreRounds(entries: ReadonlyMap<string, () => Promise<Blob>>):
       const v = unzipped(await bytesOf(await get()))
       if (m[1] === 'ids') { if (!(await restoreKnownIds(key, v))) missing++; continue }
       if (m[1] === 'plans') { if (!(await siteModelKept(key)) && !(await keepSiteModel(key, unflat(v) as SiteModel))) missing++; continue }
-      if (m[1] === 'clashes') { if (!(await restoreClashRow(key, key === id && v && typeof v === 'object' ? { ...v, projectId: at, ...(Array.isArray((v as { sides?: unknown }).sides) ? { sides: (v as { sides: Array<{ deliveryId: string }> }).sides.map((x) => (x ? inItsPlace(x, moved) : x)) } : {}) } : v))) missing++; continue }
+      if (m[1] === 'clashes') { if (!(await restoreClashRow(key, key === id && v && typeof v === 'object' ? { ...v, projectId: at, ...(Array.isArray((v as { sides?: unknown }).sides) ? { sides: (v as { sides: Array<{ deliveryId: string }> }).sides.map((x) => (x ? inItsPlace(x, moved) : x)) } : {}) } : v, still && ((at) => still(name) || at.theirs > at.mine)))) missing++; continue }
       const r = readRound(v)
       // The one put aside is of the project it came from (../round/separate).
       if (!r || r.id !== id || (key !== id && key !== `${id}#was`)) { missing++; continue }
-      if (!(await restoreRound(key, key === id ? { ...r, projectId: at, stream: inItsPlace({ deliveryId: id, stream: r.stream }, moved).stream } : r))) missing++
+      const p = loadProjects().find((x) => x.id === at)
+      if (!(await restoreRound(key, key === id ? { ...r, projectId: at, stream: inItsPlace({ deliveryId: id, stream: r.stream }, moved).stream } : r, key === id && p ? laterRound(p, still && (() => still(name))) : undefined))) missing++
     } catch { missing++ }
   }
   return missing

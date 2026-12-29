@@ -45,6 +45,7 @@ import SelectLists from './kit/SelectList'
 import { Banner, Dialog, Head, Primary, Quiet, Skeleton, fmtInt, NAV_EVENT, notifyNav } from './ui'
 import { isCloudEnabled } from '../../lib/cloud/api-client'
 import { useIssued } from '../../lib/certify/issued'
+import { useTogether } from '../../lib/workspace/live/together'
 import { AccessContext, PERSONAS, READS, SAMPLE_POLICIES, accessFor, canSee, type Action, type PersonaId } from './roles'
 import type { CheckoutItem, CheckoutOutcome } from '../../lib/pricing/checkout'
 import { workspaceCheckoutProvider } from '../../lib/pricing/checkout-provider'
@@ -86,7 +87,7 @@ import { startWords } from './theirs/start'
 export const recover = async (): Promise<void> => { await Promise.all([takenBack(), startWords()]) }
 
 /** La Ronda (docs/VERSION_ROUND.md): behind its switch, and not even loaded with it off. */
-const RoundShell = page(() => import('./sections/round/Shell')), ForYou = page(() => import('./together/ForYou')), Away = page(() => import('./together/Away'))
+const RoundShell = page(() => import('./sections/round/Shell')), ForYou = page(() => import('./together/ForYou')), Away = page(() => import('./together/Away')), OutLine = page(() => import('./together/OutLine'))
 /** In its place until it is loaded: what is dropped meanwhile waits for it. */
 function RoundComing() { useEffect(holdDrops, []); return null }
 
@@ -189,13 +190,13 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   setOwnPeople(showsSamples(data) ? null : tx('Me'), jp('The user'))
   // Live, what this person may do comes from the API; the screen only follows it.
   const me = usePaidQuery<ApiMe | null>(() => paidApi.me(), null)
-  const reading = useCloudAccountStore((s) => real && !!s.company?.readUntil)
+  const reading = useCloudAccountStore((s) => real && !!s.company?.readUntil), together = useTogether().can
   const access = useMemo(() => {
     const preview = accessFor(persona, policies, setPolicies)
-    const allowed = me.source === 'live' && me.data ? new Set(me.data.can) : null, base = allowed ? { ...preview, role: me.data!.role, can: (a: Action) => allowed.has(a) } : preview
+    const allowed = me.source === 'live' && me.data ? new Set<string>(/* Changed by somebody a moment ago: known without a reload. */ together ?? me.data.can) : null, base = allowed ? { ...preview, role: me.data!.role, can: (a: Action) => allowed.has(a) } : preview
     // The plan ended, or a trial waits for its answers: everything is seen, nothing is added.
     return reading ? { ...base, can: (a: Action) => READS.includes(a) && base.can(a) } : base
-  }, [persona, policies, me.source, me.data, reading])
+  }, [persona, policies, me.source, me.data, reading, together])
   const top = useRef<HTMLDivElement>(null)
   // VITE_BILLING_ENABLED off → the preview stub; on → Stripe through ifc-cloud-api (docs/GO_LIVE_CHECKLIST.md).
   const provider = useMemo(() => workspaceCheckoutProvider(checkoutOutcome, {
@@ -391,7 +392,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
           </div>
         </details>
       </header>
-      {rounds && live && <Suspense fallback={null}><Away /></Suspense>}
+      {rounds && live && <Suspense fallback={null}><Away /><OutLine /></Suspense>}
 
       <div className="flex max-w-[1280px] mx-auto">
         <nav aria-label={tx("Workspace")} className={`${off} hidden md:flex md:flex-col md:shrink-0 md:sticky md:top-[48px] md:self-start md:h-[calc(100dvh-48px)] md:overflow-y-auto md:overscroll-contain md:py-5 md:px-2 lg:px-3 md:gap-0.5 md:items-center lg:items-stretch lg:w-[228px]`}>

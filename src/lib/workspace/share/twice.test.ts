@@ -16,9 +16,9 @@ describe('the same field changed by two at once', () => {
     for (const [mine, theirs] of [[v('Crack'), v('X')], [v('X'), v('Crack')], [v('X'), v('X')], [v('X'), v('Crack', '2027-01-04')]] as const) expect(twiceIn(was, mine, theirs, who, at)).toEqual([])
   })
   it('asks nothing the first time, or of a thing that was not there', () => { expect(twiceIn(undefined, v('A'), v('B'), who, at)).toEqual([]); expect(twiceIn({}, v('A'), v('B'), who, at)).toEqual([]) })
-  it('stops asking when a third value was put', () => {
+  it('goes on asking when somebody writes again, about what is written now', () => {
     const l = twiceIn(was, v('A'), v('B'), who, at)
-    expect(stillTwice(l, v('B'))).toHaveLength(1); expect(stillTwice(l, v('A'))).toHaveLength(1); expect(stillTwice(l, v('C'))).toEqual([]); expect(stillTwice(l, new Map())).toEqual([])
+    expect(stillTwice(l, v('B'))).toHaveLength(1); expect(stillTwice(l, v('A'))).toHaveLength(1); expect(stillTwice(l, v('C'))).toMatchObject([{ mine: 'A', theirs: 'C' }]); expect(stillTwice(l, v('C'), 'mine')).toMatchObject([{ mine: 'C', theirs: 'B' }]); expect(stillTwice(l, new Map())).toEqual([])
     expect(joinTwice(l, twiceIn(was, v('A'), v('D'), who, at)).map((x) => x.theirs)).toEqual(['D'])
   })
   it('knows what came', () => { expect(changedIn(v('A'), v('B', '2027-01-04'))).toEqual(['i|a|title', 'i|a|due']); expect(changedIn(v('A'), v('A'))).toEqual([]); expect(changedIn(new Map(), v('A'))).toEqual(['i|a|title']) })

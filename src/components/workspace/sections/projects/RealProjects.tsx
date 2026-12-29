@@ -1,6 +1,7 @@
 // The user's own projects: the list, and one project with its deliveries and
 // settings. Everything here is saved on this device (lib/workspace/projects).
 
+import { Only, useMay } from '../../together/may'
 import { useAccess } from '../../roles'
 import { Suspense, useMemo, useRef, useState } from 'react'
 import { page } from '../../page'
@@ -348,18 +349,18 @@ function PlainDetail({ project, onBack }: { project: Project; onBack: () => void
 }
 
 export function Settings({ project, onDelete, children }: { project: Project; onDelete: () => void; children?: React.ReactNode }) {
-  const tx = useTx(), j = useJ()
+  const tx = useTx(), j = useJ(), { change: may } = useMay(project.id)
   const [f, setF] = useState<FormState>({ name: project.name, client: project.client, discipline: project.discipline, check: project.check, min: project.minScore === null ? '' : String(project.minScore) })
   const [msg, setMsg] = useState<string | null>(null)
   const save = (): void => setMsg(changeProjects((l) => updateProject(l, project.id, { ...f, minScore: minOf(f.min) })) ? j('Saved.') : j('Not saved: this browser has no storage left. Delete an old project or free some space.'))
   return (
     <>
-      <SettingGroup title={tx('Project')}>
+      <Only may={may}><SettingGroup title={tx('Project')}>
         <div className="p-4 sm:p-5"><ProjectForm value={f} onChange={(x) => { setF(x); setMsg(null) }} hint={j('Deliveries from now on use this. Earlier ones keep the score they had.')} /></div>
         <div className="px-4 sm:px-5 py-3 flex items-center justify-end gap-3"><span role="status" className="text-[12.5px] text-[var(--text-dim)]">{msg}</span><Primary disabled={f.name.trim().length < 2} onClick={save}>{tx('Save')}</Primary></div>
-      </SettingGroup>
+      </SettingGroup></Only>
       <SectionLinks className="-mt-2 mb-4" label={tx('Rules')} links={[{ id: 'rules', label: tx('Rules') }, { id: 'quality', label: tx('Quality gate') }]} />
-      {!project.archived && <FollowUpSettings project={project} />}
+      {!project.archived && may && <FollowUpSettings project={project} />}
       {children}
       <SettingGroup title={tx('Archive or delete')} tone="danger">
         {!project.archived && <SettingRow title={tx('Archive')} detail={tx('Hidden from lists and alerts; nothing is deleted. Unarchive any time.')}><Quiet onClick={() => changeProjects((l) => setArchived(l, project.id, true))}>{tx('Archive project')}</Quiet></SettingRow>}

@@ -125,9 +125,9 @@ export async function dropClashRuns(deliveryIds: readonly string[]): Promise<voi
 /** The ids of everything kept, for a full copy: a run, one put aside, or what one saw. */
 export const clashRows = async (): Promise<string[]> => ((await tx<IDBValidKey[]>('readonly', (os) => os.getAllKeys())).value ?? []).map(String)
 export const clashRow = async (id: string): Promise<unknown> => (await tx<unknown>('readonly', (os) => os.get(id))).value
-/** A row from a copy, checked, when there is none here. False = no room. */
-export async function restoreClashRow(id: string, v: unknown): Promise<boolean> {
+/** A row from a copy, checked, when there is none here or `takes` says that it is a later one. False = no room. */
+export async function restoreClashRow(id: string, v: unknown, takes?: (at: { mine: string; theirs: string }) => boolean): Promise<boolean> {
   const row = isSeenId(id) ? (readSeen(v) ? (v as { id: string }) : null) : checkedRun(v)
   if (!row || row.id !== id) return true
-  return (await tx('readwrite', (os) => { const r = os.get(id); r.onsuccess = () => { if (!r.result) os.put(row) } })).ok
+  return (await tx('readwrite', (os) => { const r = os.get(id); r.onsuccess = () => { const at = (x: unknown): string => String((x as { at?: unknown } | null)?.at ?? ''); if (!r.result || takes?.({ mine: at(r.result), theirs: at(row) })) os.put(row) } })).ok
 }

@@ -7,6 +7,7 @@
 // A model too big to compare still becomes a delivery: the check is worth having
 // without the comparison, and the round says why there is none.
 
+import { versionBrought } from '../live/brought'
 import { snapshotIfc } from '../../compare/snapshot-runner'
 import type { ModelSnapshot } from '../../compare/types'
 import { children, remove } from '../cde/model'
@@ -461,6 +462,7 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
       if (saved && (answer as PrepareResult | 'again') === 'again') continue
       return undo(saved ? (answer as PrepareResult) : { ok: false, why: 'no-room' })
     }
+    versionBrought(h.id, d)
     // What had been asked about it waits for an answer again.
     const ended = lineOf(p, stream)?.end; if (ended?.what === 'kept') changeWork((l) => unsettled(l, h, stream, { by: ME, at: ended.at }))
     const { round, unsaved } = await landed(h, d, { c, found, model, before, ruleTitle: o.ruleTitle, timings: () => ({ ...timings, total: Math.max(0, Math.round((o.droppedAt > 1e12 ? Date.now() : performance.now()) - o.droppedAt)) }) })

@@ -7,6 +7,8 @@ import { withCounts } from '../round/stale'
 import { ofItsOption, withoutVersion } from '../round/issues'
 import { dropClashRuns } from '../round-clash/store'
 import { decidedApart } from './decided'
+import { joinDelivery } from './check-join'
+import { swapFindings } from './check-swap'
 import { asCalledHere, backToOption, goneWith, inItsPlace, mergeLines, movedOptions, withoutGone } from './lines-join'
 import { findingsKeys, latestIn, MAX_PROJECTS, MAX_STORED_ISSUES, readProjects, streamOf, type Delivery, type Project, type StoredIssue } from './model'
 import { hasOwns, loadOwns, readOwns, saveOwns, type Owns } from '../../brand/own'
@@ -149,8 +151,9 @@ export function mergeProjects(here: readonly Project[], there: readonly Project[
     const i = out.findIndex((x) => x.id === theirs.id)
     if (i < 0) { if (out.length < MAX_PROJECTS) out.push(theirsNow); continue }
     const mine = out[i], p = asCalledHere(mine, theirsNow), have = new Set(mine.deliveries.map((d) => d.id))
-    const all = joinChains(mine.deliveries, p.deliveries, have), lines = mergeLines(mine.lines, p.lines, p.updated === mine.updated ? undefined : p.updated > mine.updated, new Map(all.map((d) => [d.id, d.label])))
-    const deliveries = withoutGone(all, lines), next = { ...knownOf(mine, p, p.updated > mine.updated ? p : mine, agreed), deliveries, ...(lines ? { lines } : {}) }
+    const set = knownOf(mine, p, p.updated > mine.updated ? p : mine, agreed), same = new Map(p.deliveries.map((d) => [d.id, d]))
+    const all = joinChains(mine.deliveries.map((d) => { const t = same.get(d.id); return t ? joinDelivery(d, t, set.check, agreed) : d }), p.deliveries, have), lines = mergeLines(mine.lines, p.lines, p.updated === mine.updated ? undefined : p.updated > mine.updated, new Map(all.map((d) => [d.id, d.label])))
+    const deliveries = withoutGone(all, lines), next = { ...set, deliveries, ...(lines ? { lines } : {}) }
     // Where one went, or came in between, the one after it is compared with another one now.
     out[i] = lines ? withCounts([mine, p], next) : next
   }
@@ -175,7 +178,10 @@ export async function restoreBackup(text: string, agreed?: Agreed): Promise<Rest
   // Half a copy put back would look like a whole one: nothing goes in while something cannot be read.
   const held = await storedIssues(), before = loadProjects(), empty = !before.length && !held?.length
   if (!held || !(await canOpen('ifc-workspace-projects')) || !(await canOpen('ifc-workspace-rounds')) || !(await canOpen('ifc-workspace-decisions'))) return { ok: false, why: 'unread' }
-  if (!changeProjects((l) => mergeProjects(l, b.projects, agreed))) return { ok: false, why: 'no-room' }
+  const swap = await swapFindings(before, mergeProjects(before, b.projects, agreed), b.issues)
+  if (!swap) return { ok: false, why: 'no-room' }
+  if (!changeProjects((l) => mergeProjects(l, b.projects, agreed))) { await swap.back(); return { ok: false, why: 'no-room' } }
+  await swap.end()
   if (b.rules.length && !changeRuleSets((l) => mergeRuleSets(l, b.rules))) return { ok: false, why: 'no-room' }
   const now = loadProjects(), moved = movedOptions(now), back = backToOption(now, new Map([...b.projects, ...before].flatMap((p) => p.deliveries.map((d) => [d.id, d] as const))))
   const gone = before.flatMap((p) => { const out = goneWith(now.find((x) => x.id === p.id)?.lines); return p.deliveries.filter((d) => out.has(d.id)).map((d) => ({ before: p, d })) }), apart2 = decidedApart(before, now)

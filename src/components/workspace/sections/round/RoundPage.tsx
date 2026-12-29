@@ -10,6 +10,7 @@ import { Banner, Primary, Quiet, Skeleton, Tabs, fmtInt } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
 import { isSiteOn } from '../../../../lib/evidence/flag'
 import { SiteLink } from '../site/SiteLine'
+import ShareFirst from '../company/ShareFirst'
 import { isOption, officialStreams } from '../../../../lib/workspace/projects/lines'
 import { wasOption } from './options/lanes'
 import { useO } from './options/strings'
@@ -32,6 +33,7 @@ import HelpButton from '../../help/HelpButton'
 import { useCompareVersion } from './ask/CompareWith'
 import { useA as useAny } from '../../../compare/any/strings'
 import { MenuItem } from '../../Pop'
+import { NewerLine } from '../../together/Newer'
 import More from '../../clean/More'
 import { attach, shotKey } from './decisions'
 import StoryLink from './history/StoryLink'
@@ -114,6 +116,7 @@ function Frame({ project, d, title, children, compared = true }: { project?: Pro
         {project && d && <div className="mt-1 flex flex-wrap items-center gap-x-5">{!isOption(streamOf(d)) && !wasOption(project, d) && compared && <Suspense fallback={null}><HandoverLine projectId={project.id} id={d.id} /></Suspense>}{isSiteOn() && <SiteLink project={project} first={project.deliveries.length === 1} />}{isSiteOn() && <Suspense fallback={null}><DaysLine projectId={project.id} d={d} /></Suspense>}</div>}
       </div>
       {project && d && (isOption(streamOf(d)) || d.from || previous(project, d.id)) && <Suspense fallback={null}><OptionBar project={project} d={d} onOffer={offer} /></Suspense>}
+      {project && !project.archived && <ShareFirst project={project} className="mb-5" />}
       {children}
     </div>
   )
@@ -372,15 +375,16 @@ function RoundOf({ project, deliveryId }: { project: Project | undefined; delive
   if (to) return <Skeleton rows={4} />
   if (!project) return <Frame title={r('This version is not in this browser')}><p className="max-w-[60ch] text-[15px] text-[var(--text-dim)]">{r('Rounds are kept in the browser where they were made. Open it there, or drop the version here.')}</p></Frame>
   if (!d) return <Frame project={project} title={r('This version is not here')}><p className="max-w-[60ch] text-[15px] text-[var(--text-dim)]">{r('It was deleted, or it was added in another browser.')}</p></Frame>
+  const newer = <NewerLine thing={{ kind: 'version', project: project.id, id: d.id }} className="mb-4" />
   // The numbers of another comparison are not shown, and not sent.
-  if (round && round !== 'loading' && isStale(project, round)) return <Frame project={project} d={d} title={project.name} compared={false}><StaleRound project={project} d={d} /></Frame>
+  if (round && round !== 'loading' && isStale(project, round)) return <Frame project={project} d={d} title={project.name} compared={false}>{newer}<StaleRound project={project} d={d} /></Frame>
   // Its own page, so it can be reloaded and the way back is the browser's.
   if (round && round !== 'loading' && isSendPath(location.pathname)) return <Suspense fallback={<Skeleton rows={4} />}><SendPage round={round} project={project} d={d} /></Suspense>
   // Left without a round halfway: it is made by itself too.
-  if (!round && d.recount) return <Frame project={project} d={d} title={project.name} compared={false}><StaleRound project={project} d={d} /></Frame>
+  if (!round && d.recount) return <Frame project={project} d={d} title={project.name} compared={false}>{newer}<StaleRound project={project} d={d} /></Frame>
   return (
     <Frame project={project} d={d} title={project.name} compared={!!round && (round === 'loading' || round.model.failure !== 'other-model')}>
-      {round === 'loading' ? <Skeleton rows={4} /> : round ? <Ready key={`${project.id}|${round.fromId}`} round={round} project={project} d={d} /> : <Missing project={project} d={d} />}
+      {newer}{round === 'loading' ? <Skeleton rows={4} /> : round ? <Ready key={`${project.id}|${round.fromId}`} round={round} project={project} d={d} /> : <Missing project={project} d={d} />}
     </Frame>
   )
 }

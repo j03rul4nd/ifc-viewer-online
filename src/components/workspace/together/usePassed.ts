@@ -1,8 +1,9 @@
 // What is done with something that was passed to me: its files come down, and
 // go to the place where that kind of thing goes in this app.
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { attachFiles, undoBrought, type Brought } from '../../../lib/evidence/attach'
+import { evidenceOf, onEvidence } from '../../../lib/evidence/store'
 import { paidApi } from '../../../lib/cloud/paid-client'
 import type { ApiPassed } from '../../../lib/cloud/together-api'
 import { linkTo, type Thing } from '../../../lib/workspace/links/link'
@@ -10,6 +11,7 @@ import { switchesNow } from '../../../lib/workspace/links/now'
 import { TALK } from '../../../lib/workspace/live/talk'
 import { bringNow, onSharing, sharingNow } from '../../../lib/workspace/share/live'
 import { togetherNow } from '../../../lib/workspace/live/together'
+import { noteCame } from '../../../lib/workspace/pass/came'
 import { download, filesOf, isIfc, nextOf, showable, type Next, type Trouble } from '../../../lib/workspace/pass/arrive'
 import { loadPerson } from '../../../lib/workspace/projects/gate'
 import { loadProjects } from '../../../lib/workspace/projects/store'
@@ -36,10 +38,23 @@ export async function openPassed(p: ApiPassed, t: Thing, told?: (pct: number) =>
   if (p.from !== togetherNow().me) void paidApi.passOpen(p.id)
   return true
 }
+/** All of it is in that project already: its files are known by what they hold, not by their name. */
+function useThere(p: ApiPassed | undefined, project: string | undefined): boolean {
+  const [there, setThere] = useState(false), all = p?.files.map((f) => f.h).join() ?? ''
+  useEffect(() => {
+    setThere(false); if (!project || !all) return
+    let on = true
+    const look = (): void => { void evidenceOf(project).then((e) => { const have = new Set([...e.papers, ...e.proofs].map((x) => x.id)); if (on) setThere(all.split(',').every((h) => have.has(h))) }).catch(() => undefined) }, off = onEvidence(project, look)
+    look(); return () => { on = false; off() }
+  }, [project, all])
+  return there
+}
 export type Busy = { is: 'down'; pct: number } | { is: 'bad'; why: Trouble | 'no-room' } | null
 
-export function usePassed(p: ApiPassed | undefined, of?: Thing): { next: Next; busy: Busy; run: () => Promise<{ undo?: () => Promise<void> } | null>; open: ((hash?: string) => Promise<void>) | null; save: () => Promise<boolean> } {
-  const [busy, setBusy] = useState<Busy>(null), next: Next = p ? nextOf(p, loadProjects()) : { do: 'open' }
+export function usePassed(p: ApiPassed | undefined, of?: Thing): { next: Next; /** Kept already in the project where it would be kept. */ there: boolean; busy: Busy; run: () => Promise<{ undo?: () => Promise<void> } | null>; open: ((hash?: string) => Promise<void>) | null; /** Absent: there is nothing to tell. */ seen?: () => void; save: () => Promise<boolean> } {
+  const [busy, setBusy] = useState<Busy>(null), next: Next = p ? nextOf(p, loadProjects()) : { do: 'open' }, there = useThere(p, next.do === 'keep' ? next.project.id : undefined)
+  /** They have a copy now: taken back, it stays, and whoever passed it is told so. */
+  const copied = (): void => { if (p && p.from !== togetherNow().me) { noteCame(p.files.map((f) => f.h), { at: p.at, from: p.from }); void paidApi.passKept(p.id) } }
   const down = useCallback(async (only?: string): Promise<File[] | null> => {
     if (!p) return null
     setBusy({ is: 'down', pct: 0 }); const r = await filesOf(p.id, (pct) => setBusy({ is: 'down', pct }), only)
@@ -53,7 +68,8 @@ export function usePassed(p: ApiPassed | undefined, of?: Thing): { next: Next; b
     if (next.do === 'keep') {
       setBusy({ is: 'down', pct: 100 }); const id = next.project.id, b: Brought = await attachFiles(id, files, null, loadPerson())
       const bad = b.noRoom.length > 0 || b.broken.length > 0; setBusy(bad ? { is: 'bad', why: b.noRoom.length ? 'no-room' : 'failed' } : null)
-      return bad ? null : { undo: async () => { await undoBrought(id, b) } }
+      if (!bad) copied()
+      return bad ? null : { undo: async () => { if (await undoBrought(id, b) && p) void paidApi.passKept(p.id, true) } }
     }
     const ifc = files.filter((f) => isIfc(f.name)), its = siteFiles(files)
     if (ifc.length === files.length) session.take(files, {}); else if (its.length === files.length) giveStrays(files); else bringLoose({ plain: files, entries: [] }, (l) => session.take(l, {}))
@@ -64,5 +80,7 @@ export function usePassed(p: ApiPassed | undefined, of?: Thing): { next: Next; b
     const w = window.open('about:blank', '_blank'), files = await down(hash)
     if (files?.[0] && w) { const u = URL.createObjectURL(files[0]); w.location.href = u; setTimeout(() => URL.revokeObjectURL(u), 10 * 60_000) } else w?.close()
   } : null
-  return { next, busy, run, open, save: async () => { const f = await down(); if (f) download(f); return !!f } }
+  // Told once: whoever passed it reads that it was opened.
+  const seen = !p || p.from === togetherNow().me || p.to.some((t) => t.id === togetherNow().me && t.opened_at) ? undefined : (): void => { void paidApi.passOpen(p.id) }
+  return { next, there, busy, run, open, seen, save: async () => { const f = await down(); if (f) { download(f); copied() } return !!f } }
 }

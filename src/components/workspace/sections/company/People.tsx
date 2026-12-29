@@ -5,7 +5,9 @@
 import { useStoredCompanyBrand } from '../../../../hooks/useCompanyBrand'
 import type { LinkLook } from '../../../../lib/brand/link-look'
 import { lookOf } from '../../../../lib/brand/link-look-make'
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
+import { readTogether, useTogether } from '../../../../lib/workspace/live/together'
+import { page } from '../../page'
 import { MoreHorizontal } from 'lucide-react'
 import { usePaidQuery } from '../../../../hooks/usePaidQuery'
 import { paidApi, type ApiMember, type ApiRole, type ApiTeam, type PaidErrorCode, type PaidResult } from '../../../../lib/cloud/paid-client'
@@ -14,6 +16,7 @@ import { MenuItem, Pop } from '../../Pop'
 import { Banner, Dialog, Field, inputClass, Primary, Quiet, Skeleton } from '../../ui'
 import { useC } from './strings'
 
+const LeftOpen = page(() => import('../../together/LeftOpen'))
 const NONE: ApiTeam = { members: [], seats: { paid: 0, used: 0 } }, tall = '!h-[44px] sm:!h-[36px]'
 /** With the look of the company, so that its page has its face before anybody has an account. */
 export const joinUrl = (origin: string, token: string, look?: LinkLook): string => `${origin}/workspace/join#t=${token}${look ? `&${new URLSearchParams({ ...look })}` : ''}`
@@ -25,6 +28,7 @@ export default function People({ calm }: { /** Something of the page is more urg
   // Colleagues see the name this person already uses here.
   const me = team.members.find((m) => m.user_id === team.me), nameless = q.source === 'live' && !!me && !me.name, told = useRef(false)
   useEffect(() => { const name = loadPerson().trim(); if (nameless && name && !told.current) { told.current = true; void paidApi.setMyName(name.slice(0, 80)).then((r) => { if (r.ok) reload() }) } }, [nameless, reload])
+  const { left } = useTogether()
   if (q.source === 'loading') return <Skeleton rows={3} />
   if (q.source === 'error') return <Banner tone="warn" title={t('The server could not be reached. Check your connection.')} action={<Quiet onClick={reload}>{t('Try again')}</Quiet>} />
   const day = (iso: string): string => new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long' }).format(new Date(iso))
@@ -32,7 +36,7 @@ export default function People({ calm }: { /** Something of the page is more urg
   const why = (c: PaidErrorCode): string => (c === 'no_seat' ? t('All the places to work are taken. Take somebody out, or invite them to look and comment.') : c === 'network' ? t('The server could not be reached. Check your connection.') : t('This could not be saved. Try again.'))
   // Whoever is invited to work has their place kept.
   const taken = team.seats.used + (team.invites ?? []).filter((i) => !i.expired && (i.role === 'editor' || i.role === 'admin')).length
-  const run = async <T,>(f: () => Promise<PaidResult<T>>): Promise<T | null> => { setBusy(true); setWrong(''); const r = await f(); setBusy(false); if (r.ok) { reload(); return r.value } setWrong(why(r.error.code)); return null }
+  const run = async <T,>(f: () => Promise<PaidResult<T>>): Promise<T | null> => { setBusy(true); setWrong(''); const r = await f(); setBusy(false); if (r.ok) { reload(); void readTogether(); return r.value } setWrong(why(r.error.code)); return null }
   const linked = (r: { invite: { name: string; expires_at: string }; token: string } | null): void => { if (r) void lookOf(brand).catch(() => undefined).then((look) => setAsk({ is: 'link', name: r.invite.name, url: joinUrl(location.origin, r.token, look), until: day(r.invite.expires_at) })) }
   const row = 'flex items-start justify-between gap-4 py-2.5'
   const more = (name: string, items: (close: () => void) => React.ReactNode) => <Pop label={t('More about {{name}}', { name })} align="end" button={({ open, toggle, ref }) => <button ref={ref} type="button" aria-haspopup="dialog" aria-expanded={open} aria-label={t('More about {{name}}', { name })} onClick={toggle} className="grid place-items-center w-[44px] h-[44px] sm:w-[34px] sm:h-[34px] rounded-[8px] hover:bg-[var(--surface-2)]"><MoreHorizontal size={18} aria-hidden /></button>}>{items}</Pop>
@@ -63,11 +67,13 @@ export default function People({ calm }: { /** Something of the page is more urg
             </>)}
           </li>))}
       </ul>
+      {left.length > 0 && <Suspense fallback={null}><LeftOpen list={left} /></Suspense>}
       {ask?.is === 'new' && <NewInvite seats={team.seats.paid} busy={busy} wrong={wrong} onClose={() => setAsk(null)} onMake={(name, role) => void run(() => paidApi.invite(name, role)).then(linked)} />}
       {ask?.is === 'link' && <TheLink {...ask} onClose={() => setAsk(null)} />}
       {ask?.is === 'name' && <MyName busy={busy} wrong={wrong} onClose={() => setAsk(null)} onSave={(name) => void run(() => paidApi.setMyName(name)).then((r) => { if (r) { savePerson(name); setAsk(null) } })} />}
       {ask?.is === 'out' && <Dialog title={t('Take {{name}} out?', { name: ask.m.name || t('No name yet') })} onClose={() => setAsk(null)} footer={<><Quiet onClick={() => setAsk(null)}>{t('Cancel')}</Quiet><Primary disabled={busy} onClick={() => void run(() => paidApi.removeMember(ask.m.user_id)).then((r) => { if (r) setAsk(null) })}>{t('Take out')}</Primary></>}>
         <p className="text-[15px] leading-relaxed">{t('They stop seeing the shared projects at once. What they had already brought to their computer stays there.')}</p>
+        <Suspense fallback={null}><LeftOpen before list={[{ id: ask.m.user_id, name: ask.m.name ?? null }]} /></Suspense>
         {wrong && <p role="alert" className="mt-3 text-[15px] text-[var(--danger)]">{wrong}</p>}
       </Dialog>}
     </section>

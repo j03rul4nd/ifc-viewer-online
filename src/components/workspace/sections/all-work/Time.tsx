@@ -8,6 +8,7 @@ import { addDays, barOf, dayNumber, isOpen, pushed, type Bar, type Entry, type F
 import { daysOf } from '../../../../lib/workspace/work/write'
 import { dueText as dayText, namedDay, shortDay } from '../../dates'
 import { wsLocale } from '../../i18n'
+import { OnlyOf } from '../../together/may'
 import { fmtInt, Quiet } from '../../ui'
 import type { All } from './data'
 import { calm } from './glide'
@@ -135,7 +136,7 @@ function Loose({ list, all, onOpen }: { list: readonly Entry[]; all: All; onOpen
       <h2 className="pb-1.5 text-[13px] font-medium text-[var(--text-dim)]">{a('No day')} <span className="tabular-nums font-normal">{fmtInt(list.length)}</span></h2>
       <ul className="k-rows [--from:22px]">{list.slice(0, n).map((e) => (
         <li key={e.key} className="flex items-center gap-2"><button type="button" data-row={e.key} onClick={() => onOpen(e.key)} className={`flex-1 min-w-0 min-h-[var(--tap,40px)] sm:min-h-[44px] flex items-center gap-2 text-left text-[13px] rounded-[6px] ${ring}`}><KindIcon kind={e.kind} as={e.as} /><span className="min-w-0 truncate">{e.title}</span></button>
-          <DayPick value="" all={all} label={a('Day of “{{name}}”', { name: e.title })} onChange={(due) => void all.act([[e, { due }]], a('“{{name}}” is for {{day}}.', { name: e.title, day: dayText(due) }))} /></li>))}</ul>
+          <OnlyOf project={e.projectId}><DayPick value="" all={all} label={a('Day of “{{name}}”', { name: e.title })} onChange={(due) => void all.act([[e, { due }]], a('“{{name}}” is for {{day}}.', { name: e.title, day: dayText(due) }))} /></OnlyOf></li>))}</ul>
       {list.length > n && <div className="mt-2"><Quiet onClick={() => setN(n + 100)}>{a('Show more ({{n}})', { n: fmtInt(list.length - n) })}</Quiet></div>}
     </section>
   )

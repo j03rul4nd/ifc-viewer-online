@@ -8,6 +8,8 @@ import type { Synced } from './library-sync'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 const srv = vi.hoisted(() => ({ rows: new Map<string, { set: unknown; at: number }>(), fail: '', slow: 0, saves: 0, dropped: [] as string[] }))
+const heard = vi.hoisted(() => ({ f: new Set<(m: object, lead: boolean) => void>() }))
+vi.mock('../../../../lib/workspace/live/socket', async (o) => ({ ...(await o<object>()), onHeard: (f: (m: object, lead: boolean) => void) => { heard.f.add(f); return () => { heard.f.delete(f) } } }))
 vi.mock('../../../../lib/cloud/paid-client', async (o) => ({ ...(await o<object>()), paidApi: { deleteRuleset: async (id: string) => { if (srv.fail) return { ok: false, error: { code: srv.fail } }; srv.rows.delete(id); srv.dropped.push(id); return { ok: true, value: { deleted: true } } } } }))
 vi.mock('./library-sync', () => ({
   loadLibrary: async () => (srv.fail ? { ok: false, error: { code: srv.fail } } : { ok: true, sets: [...srv.rows.values()].map((x) => structuredClone(x.set)), sync: Object.fromEntries([...srv.rows].map(([id, x]) => [id, { serverId: id, updatedAt: String(x.at) }])) }),
@@ -71,6 +73,11 @@ it('back on the page brings what others did, and not over what is not saved', as
   act(() => { document.dispatchEvent(new Event('visibilitychange')) }); await wait(); expect(titles(lib.sets[0])).toEqual(['one', 'of Leo'])
   srv.fail = 'network'; edit(s.id, rule('a', 'ONE')); await wait(); srv.fail = ''
   act(() => { document.dispatchEvent(new Event('visibilitychange')) }); await wait(); expect(titles(lib.sets[0])[0]).toBe('ONE')
+})
+it('with the page open, what somebody saves is heard and read, and not over what is not saved here', async () => {
+  const s = base(); await open(s)
+  srv.rows.set(s.id, { set: { ...structuredClone(s), name: 'Renamed by Leo' }, at: 9 }); act(() => heard.f.forEach((f) => f({ t: 'rev', project: 'p_other', rev: 3 }, true))); await wait(400); expect(lib.sets[0].name).toBe(s.name)
+  act(() => heard.f.forEach((f) => f({ t: 'rev', project: 'rules', rev: 0 }, true))); await wait(400); expect(lib.sets[0].name).toBe('Renamed by Leo')
 })
 it('deleting one deletes it for all; if it could not, it comes back and is said', async () => {
   const s = base(); await open(s); srv.fail = 'network'; act(() => lib.change(() => [])); await wait(); expect(lib.sets).toHaveLength(1); expect(told).toEqual(['network'])

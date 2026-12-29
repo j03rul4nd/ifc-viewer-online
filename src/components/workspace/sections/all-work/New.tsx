@@ -32,6 +32,8 @@ import { Hint, Usually } from './Hint'
 import { withNew } from './Quick'
 import { Asks, partDays } from './Read'
 import Track, { part as choice } from '../../kit/Track'
+import { LookOnly, useMay } from '../../together/may'
+import { OnlyYours } from '../../together/OutLine'
 import { useA, type At } from './strings'
 
 const ask = (a: At, k: Kind): string => (k === 'problem' ? a('What is wrong') : k === 'question' ? a('What you want to know') : a('What has to be done'))
@@ -62,8 +64,9 @@ export default function New({ all, project, kind: first = 'task', onClose, onMad
   const usual = useMemo(() => ({ who: whoUsually(list, like, all.today), day: dayUsually(list, like, all.today), project: projectUsually(list, title, all.today) }), [list, key, all.today]) // eslint-disable-line react-hooks/exhaustive-deps
   // A problem keeps a name that others read: given to me with no name, it would be of nobody.
   const [tried, setTried] = useState(false), nameless = kind === 'problem' && whose.includes(ME) && !all.me
+  const may = useMay(at), shut = !(kind === 'problem' ? may.raise : may.change)
   const make = async (): Promise<void> => {
-    if (!title || busy) return
+    if (!title || busy || shut) return
     if (files.length && !at) { setHomeless(true); return }
     if (nameless) { setTried(true); return }
     setBusy(true); setBad(false)
@@ -72,12 +75,13 @@ export default function New({ all, project, kind: first = 'task', onClose, onMad
     if (done) { if (files.length && done.spot) bring(at, done.spot, files); made(done.key) } else setBad(true)
   }
   return (
-    <Dialog title={a('New')} onClose={onClose} footer={<><Quiet onClick={drop}>{a('Cancel')}</Quiet>{kind !== 'delivery' && <Primary disabled={!title || busy} onClick={() => void make()}>{a('Save')}</Primary>}</>}>
+    <Dialog title={a('New')} onClose={onClose} footer={<><Quiet onClick={drop}>{a('Cancel')}</Quiet>{kind !== 'delivery' && <Primary disabled={!title || busy || shut} onClick={() => void make()}>{a('Save')}</Primary>}</>}>
       <form onSubmit={(e) => { e.preventDefault(); void make() }} className="space-y-4">
         {back && <p role="status" className="flex flex-wrap items-center gap-x-2 text-[13px] text-[var(--text-dim)]">{a('This is what you were writing.')}<button type="button" onClick={again} className={`min-h-[var(--tap,36px)] sm:min-h-[28px] underline underline-offset-4 rounded-[6px] ${ring}`}>{a('Start again')}</button></p>}
         <Track wide role="radiogroup" aria-label={a('Kind')}>
           {KINDS.map((k) => <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} data-on={kind === k} className={choice(kind === k)}>{kindText(a, k)}</button>)}
         </Track>
+        {shut && <LookOnly project={at} thing="" />}<OnlyYours project={at} />
         {kind === 'delivery' ? <Versions all={all} project={at} onPick={onMade} onClose={onClose} /> : <>
         <Field help="quick-line" label={ask(a, kind)}><input ref={field1} autoFocus value={line} maxLength={200} onChange={(e) => setLine(e.target.value)} className={inputClass} /></Field>
         {u.newcomer && !set.who && <p className="!mt-2"><Hint icon={UserPlus} text={a('Give it to {{name}}', { name: u.newcomer })} onClick={() => { setMet([...met, u.newcomer!]); setPicks(new Set([...picks, `who:${u.newcomer!}`])); field1.current?.focus() }} /></p>}

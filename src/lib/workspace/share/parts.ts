@@ -6,7 +6,9 @@
 
 import { bringEntries, gather, unzipped, zipped, type FullResult } from '../projects/full-backup'
 import type { Backup } from '../projects/backup'
-import { findingsKeys, type Project } from '../projects/model'
+import { mergeProjects } from '../projects/backup'
+import { otherCheck } from '../projects/check-join'
+import { findingsKeys, readProjects, type Project } from '../projects/model'
 import { getFindings, loadProjects } from '../projects/store'
 import { dropRows } from '../bcf/store'
 import { getPictures } from '../issues/store'
@@ -92,12 +94,14 @@ export async function goneIn(theirs: readonly ApiPart[], read: Read): Promise<Go
 }
 
 /** Joined with what is here, as the file of a colleague is. `had`: what was brought before, that has not changed since. */
-export async function bring(theirs: readonly ApiPart[], had: Readonly<Record<string, string>>, read: Read, onRead?: (issues: readonly Issue[], work: readonly WorkItem[], person: string, stamps: ReadonlySet<string>, projects: readonly Project[]) => void, /** What each field was the last time that both had the same. */ agreed?: Agreed): Promise<FullResult> {
+export async function bring(theirs: readonly ApiPart[], had: Readonly<Record<string, string>>, read: Read, onRead?: (issues: readonly Issue[], work: readonly WorkItem[], person: string, stamps: ReadonlySet<string>, projects: readonly Project[]) => void, /** What each field was the last time that both had the same. */ agreed?: Agreed, /** What is here is what there was the last time: only the others changed it. */ still?: (name: string) => boolean): Promise<FullResult> {
   const of = new Map(theirs.map((p) => [p.n, p])), open = async (n: string): Promise<unknown> => { const p = of.get(n); if (!p) throw new Error(`without ${n}`); return unzipped(new Uint8Array(await (await read(p)).arrayBuffer())) }
   const [backup, rest] = await Promise.all([open(PROJECT) as Promise<Backup>, open(REST) as Promise<{ work?: unknown; person?: unknown }>]), at = new Date().toISOString()
   onRead?.(backup.tracked ?? [], Array.isArray(rest.work) ? rest.work as WorkItem[] : [], typeof rest.person === 'string' ? rest.person : '', new Set([...JSON.stringify([backup, rest]).matchAll(STAMP)].map((m) => m[0])), backup.projects ?? [])
+  // The versions that say another thing now: their problems are here, and they are the ones of the answer of before.
+  const here = loadProjects(), other = new Set(otherCheck(here, mergeProjects(here, readProjects(backup), agreed)).map((x) => x.now.id))
   const issues: Backup['issues'] = {}, pictures: Record<string, string> = {}
-  for (const k of (backup.projects ?? []).flatMap((p) => p.deliveries).flatMap(findingsKeys)) if (of.has(findings(k)) && !(await getFindings(k))) issues[k] = await open(findings(k)) as never
+  for (const k of (backup.projects ?? []).flatMap((p) => p.deliveries).flatMap(findingsKeys)) if (of.has(findings(k)) && (other.has(k) || !(await getFindings(k)))) issues[k] = await open(findings(k)) as never
   const guids = (backup.tracked ?? []).flatMap((i) => i.viewpoints.map((v) => v.guid)), seen = await getPictures(guids)
   for (const g of guids) { const p = seen[g] ? undefined : of.get(picture(g)); if (p) pictures[g] = await (await read(p)).text() }
   const entries = new Map<string, () => Promise<Blob>>([
@@ -107,13 +111,13 @@ export async function bring(theirs: readonly ApiPart[], had: Readonly<Record<str
   for (const p of theirs) {
     // Asked for only if it is needed: the files that are here are not brought again.
     if (/^(files|photos|views)\//.test(p.n)) entries.set(p.n, () => read(p))
-    else if (/^(rounds|clashes|shots|rules|site|bcf|bcf-lists)\//.test(p.n) && had[p.n] !== p.h) entries.set(p.n, () => read(p))
+    else if (/^(rounds|clashes|shots|rules|site|bcf|bcf-lists)\//.test(p.n) && (had[p.n] !== p.h || other.has(ownerOf(p.n)?.id ?? ''))) entries.set(p.n, () => read(p))
   }
-  return bringEntries(entries, undefined, undefined, undefined, { agreed })
+  return bringEntries(entries, undefined, undefined, undefined, { agreed, still })
 }
 
 /** Out of here too. Only what is here: the rest is already nowhere. */
-export async function takeOut(id: string, gone: Gone): Promise<void> {
+export async function takeOut(id: string, gone: Gone, /** What this browser changed since it last agreed with the company. */ touched?: ReadonlySet<string>): Promise<void> {
   const p = loadProjects().find((x) => x.id === id), d = new Set(gone.d)
   for (const x of p?.deliveries.filter((y) => d.has(y.id)) ?? []) {
     const [{ versionGone }, { dropVersion }] = await Promise.all([import('../../../components/workspace/sections/round/again'), import('./drop')])
@@ -122,7 +126,7 @@ export async function takeOut(id: string, gone: Gone): Promise<void> {
   }
   if (gone.i.length || gone.t.length) {
     const [{ keepTaken }, { storedIssues }, { loadWork }] = await Promise.all([import('./taken'), import('../issues/store'), import('../work/store')]), i = new Set(gone.i), t = new Set(gone.t)
-    await keepTaken(id, p?.name ?? '', ((await storedIssues()) ?? []).filter((x) => x.projectId === id && i.has(x.guid)), (loadWork() ?? []).filter((x) => x.projectId === id && t.has(x.created))).catch((e: unknown) => { console.error('taken', e) })
+    await keepTaken(id, p?.name ?? '', ((await storedIssues()) ?? []).filter((x) => x.projectId === id && i.has(x.guid)), (loadWork() ?? []).filter((x) => x.projectId === id && t.has(x.created)), touched).catch((e: unknown) => { console.error('taken', e) })
   }
   if (gone.i.length) {
     const { storedIssues, changeIssues } = await import('../issues/store'), out = new Set(gone.i)

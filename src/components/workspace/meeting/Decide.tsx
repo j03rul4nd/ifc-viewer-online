@@ -33,6 +33,7 @@ import { useS } from '../sections/round/send/strings'
 import { officialOf } from '../../../lib/workspace/projects/lines'
 import { latestIn, streamOf, type Project } from '../../../lib/workspace/projects/model'
 import { changeWork } from '../../../lib/workspace/round/questions'
+import { OnlyOf } from '../together/may'
 import { Primary, Quiet, Skeleton, inputClass } from '../ui'
 import Agreed from './Agreed'
 import OptionTurn, { endedIn, studiedIn } from './Options'
@@ -208,10 +209,10 @@ function Turn({ point, seen, entry, all, project, onOpen, onDid }: { point: Poin
         {wait && <p>{waitText(m, wait, all.name)}</p>}
         <p className={late ? 'text-[var(--danger)]' : 'text-[var(--text-dim)]'}>{[entry.who.map(all.name).join(', ') || m('Nobody has this yet'), entry.due && dueText(entry.due)].filter(Boolean).join(' · ')}</p>
         <div className="flex flex-wrap items-center gap-2 pt-3">
-          {back ? <Primary className="!h-[48px] !text-[16px]" onClick={() => void all.act([[entry, { col: 'todo' }]], a('“{{name}}” is open again.', { name: entry.title }))}>{a('Open again')}</Primary> : isOpen(entry) && <>
+          {back ? <Primary className="!h-[48px] !text-[16px]" onClick={() => void all.act([[entry, { col: 'todo' }]], a('“{{name}}” is open again.', { name: entry.title }))}>{a('Open again')}</Primary> : isOpen(entry) && <OnlyOf project={entry.projectId}>
             {movable(entry) && <Finish e={entry} all={all} size={26} onOpen={() => onOpen(entry.key)} />}
             {givable(entry) && <WhoPick wide value={entry.who} all={all} about={about(entry)} single={oneOnly(entry)} label={a('Who')} onChange={(who) => void all.act([[entry, { who }]], who.length ? a('{{who}} has “{{name}}” now.', { who: who.map(all.name).join(', '), name: entry.title }) : a('Nobody has “{{name}}” now.', { name: entry.title }))} />}
-            <DayPick wide value={entry.due} all={all} late={late} label={a('Day')} onChange={(due) => void all.act([[entry, { due }]], due ? `“${entry.title}”: ${dueText(due)}.` : `“${entry.title}”: ${a('No day')}.`)} /></>}
+            <DayPick wide value={entry.due} all={all} late={late} label={a('Day')} onChange={(due) => void all.act([[entry, { due }]], due ? `“${entry.title}”: ${dueText(due)}.` : `“${entry.title}”: ${a('No day')}.`)} /></OnlyOf>}
           <Quiet className="!h-[48px] !text-[16px]" onClick={() => onOpen(entry.key)}>{point?.why === 'asks' ? m('Answer') : m('Open it')}</Quiet>
         </div>
       </div>

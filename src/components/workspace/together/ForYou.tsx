@@ -31,6 +31,8 @@ import { small, usePlace, whereOpen } from './bits'
 import Talk from './Talk'
 import Hear from './Hear'
 import PassedFiles from './PassedFiles'
+import { NewerOne, useVersionName } from './Newer'
+import { said } from './NotHere'
 import { bodyOf, groupsOf, manyOf, sayOf } from './says'
 import { useG } from './strings'
 import { bringFor, openPassed, openThing, usePassed, type Busy } from './usePassed'
@@ -122,10 +124,11 @@ function Line({ n, says, where, children, onDone, busy }: { n: ApiNotice; says: 
 }
 
 /** Of several, each has its own way in and the line stays until it is taken out: opening one is not having seen the rest. */
-function One({ n, onDone, onTalk, onClose }: { n: ApiNotice; onDone: (more?: () => Promise<void>) => void; onTalk: (id: string) => void; onClose: () => void }) {
+function One({ n: got, onDone, onTalk, onClose }: { n: ApiNotice; onDone: (more?: () => Promise<void>) => void; onTalk: (id: string) => void; onClose: () => void }) {
+  const named = useVersionName(), n = got.kind === 'version' ? { ...got, title: named(got.thing) || got.title } : got
   const g = useG(), r = useR(), { people } = useTogether(), where = usePlace()(n.project), x = usePassed(n.passed, n.thing ?? undefined), who = firstName(nameOf(n.from, people)) || g('Somebody'), go = n.passed ? x.next : { do: 'open' as const }, thing = n.thing ?? n.passed?.things.find((t) => t.title)?.thing
   const text = go.do === 'version' ? (go.stream === null ? g('Add to {{project}}', { project: go.project.name }) : chainText(r, go.project, { stream: go.stream }) ? g('Add as version of {{what}} in {{project}}', { what: chainText(r, go.project, { stream: go.stream }), project: go.project.name }) : g('Add as version in {{project}}', { project: go.project.name }))
-    : go.do === 'keep' ? g('Keep it in {{project}}', { project: go.project.name }) : go.do === 'place' ? g('Put it in a project') : thing ? g('Open') : ''
+    : go.do === 'keep' ? (x.there ? '' : g('Keep it in {{project}}', { project: go.project.name })) : go.do === 'place' ? g('Put it in a project') : thing ? g('Open') : ''
   const several = manyOf(n) > 1, titled = n.passed?.things.filter((t) => t.title) ?? []
   const run = (): void => {
     void x.run().then((ok) => { if (!ok) return; /* Asked where, it can still be left: its line stays until it is somewhere. */ if (go.do !== 'place') onDone(ok.undo); if (go.do !== 'keep') onClose() })
@@ -133,10 +136,12 @@ function One({ n, onDone, onTalk, onClose }: { n: ApiNotice; onDone: (more?: () 
   return (
     <Line n={n} says={sayOf(g, n, who)} where={where} onDone={() => onDone()} busy={x.busy}>
       {(n.kind === 'named' || n.kind === 'answer') && n.body && <Reply n={n} who={who} onDone={() => onDone()} />}
-      {n.kind === 'passed' && !text && <Quiet onClick={() => onTalk(n.from)}>{g('Answer')}</Quiet>}
-      {n.passed && n.passed.files.length > 0 && <PassedFiles p={n.passed} onSee={(h) => void x.open?.(h)} />}
+      {n.kind === 'passed' && !text && !x.there && <Quiet onClick={() => onTalk(n.from)}>{g('Answer')}</Quiet>}
+      {n.passed && n.passed.files.length > 0 && <PassedFiles p={n.passed} onSee={(h) => void x.open?.(h)} onSeen={x.seen} />}
       {several && titled.length > 0 && <ul className="w-full">{titled.map((t, k) => <li key={k}><button type="button" onClick={() => void openPassed(n.passed!, t.thing).then((ok) => { if (ok) onClose() })} className={`w-full min-h-[44px] sm:min-h-[34px] truncate text-left text-[13px] text-[var(--accent-text)] hover:underline underline-offset-2 rounded-[6px] ${ring}`}>{t.title}</button></li>)}</ul>}
       {text && !(several && go.do === 'open') && <Quiet disabled={x.busy?.is === 'down'} onClick={run} className="!text-[var(--text)] !h-auto min-h-[44px] sm:min-h-[34px] max-w-full !whitespace-normal text-left">{text}</Quiet>}
+      {go.do === 'keep' && x.there && <p className="w-full text-[13px] text-[var(--text-dim)]">{g('It is kept in {{project}}', { project: go.project.name })}</p>}
+      <NewerOne thing={thing} onGo={() => { onDone(); onClose() }} />
       {n.passed?.files.length === 1 && x.open && <button type="button" className={small} onClick={() => void x.open!()}>{g('See it')}</button>}
       {!!n.passed?.files.length && <button type="button" className={small} onClick={() => void x.save()}>{g('Download')}</button>}
       {!!n.passed?.files.length && <span className="text-[12px] text-[var(--text-dim)]">{g('until {{day}}', { day: shortDay(n.passed.until.slice(0, 10)) })}</span>}
@@ -155,11 +160,11 @@ function Reply({ n, who, onDone }: { n: ApiNotice; who: string; onDone: () => vo
   )
 }
 function Group({ l, onDone, onClose }: { l: ApiNotice[]; onDone: () => void; onClose: () => void }) {
-  const g = useG(), { people } = useTogether(), n = l[0], where = usePlace()(n.project), who = firstName(nameOf(n.from, people)) || g('Somebody'), v = { who, n: l.length }, [open, setOpen] = useState(false)
-  const says = n.kind === 'given' ? g('{{who}} gave you {{n}} things', v) : n.kind === 'named' ? g('{{who}} named you {{n}} times', v) : n.kind === 'answer' ? g('{{who}} wrote {{n}} times in what is yours', v) : n.kind === 'done' ? g('{{who}} finished {{n}} things that you gave', v) : n.kind === 'hours' ? g('{{who}} changed your hours {{n}} times', v) : g('{{who}} asks you to look at {{n}} things', v)
+  const named = useVersionName(), g = useG(), { people } = useTogether(), n = l[0], where = usePlace()(n.project), who = firstName(nameOf(n.from, people)) || g('Somebody'), v = { who, n: l.length }, [open, setOpen] = useState(false)
+  const says = n.kind === 'given' ? g('{{who}} gave you {{n}} things', v) : n.kind === 'named' ? g('{{who}} named you {{n}} times', v) : n.kind === 'answer' ? g('{{who}} wrote {{n}} times in what is yours', v) : n.kind === 'done' ? g('{{who}} finished {{n}} things that you gave', v) : n.kind === 'version' ? g('{{who}} has brought {{n}} versions: {{names}}', { ...v, names: said(l.map((x) => named(x.thing) || x.title)) }) : n.kind === 'hours' ? g('{{who}} changed your hours {{n}} times', v) : g('{{who}} asks you to look at {{n}} things', v)
   return (
     <Line n={{ ...n, body: '' }} says={says} where={where} onDone={onDone}>
-      {open ? <ul className="w-full">{l.map((x) => <li key={x.id}><button type="button" onClick={() => { const t = x.thing; if (t) void bringFor(t).then(() => { if (openThing(t)) { void markDone([x.id], true); onClose() } }) }} className={`w-full min-h-[44px] sm:min-h-[34px] truncate text-left text-[13px] text-[var(--accent-text)] hover:underline underline-offset-2 rounded-[6px] ${ring}`}>{[x.title, n.kind === 'hours' && bodyOf(g, x, shortDay, num)].filter(Boolean).join(' · ')}</button></li>)}</ul> : <Quiet onClick={() => setOpen(true)}>{g('See them')}</Quiet>}
+      {open ? <ul className="w-full">{l.map((x) => <li key={x.id}><button type="button" onClick={() => { const t = x.thing; if (t) void bringFor(t).then(() => { if (openThing(t)) { void markDone([x.id], true); onClose() } }) }} className={`w-full min-h-[44px] sm:min-h-[34px] truncate text-left text-[13px] text-[var(--accent-text)] hover:underline underline-offset-2 rounded-[6px] ${ring}`}>{[named(x.thing) || x.title, n.kind === 'hours' && bodyOf(g, x, shortDay, num)].filter(Boolean).join(' · ')}</button></li>)}</ul> : <Quiet onClick={() => setOpen(true)}>{g('See them')}</Quiet>}
     </Line>
   )
 }

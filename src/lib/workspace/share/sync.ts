@@ -4,14 +4,20 @@
 // once the server takes the first (409) and the second reads again, so nothing is
 // lost in silence. What is sent is only what is not there yet.
 
-import { paidApi, type ApiPart, type PaidErrorCode, type PaidResult } from '../../cloud/paid-client'
+import { paidApi, type ApiMay, type ApiPart, type ApiSaid, type PaidErrorCode, type PaidResult } from '../../cloud/paid-client'
 import { loadProjects } from '../projects/store'
 import { bring, GONE_PART, goneBlob, goneIn, isGone, joinGone, keepTheirs, NONE, partsOf, takeOut, writtenSince, type Gone, type Ids, type Mine } from './parts'
 import { forgetShared, keepShared, sharedOf, type Shared } from './state'
-import { agreedOn, differs, joinTwice, shortOf, stillTwice, twiceIn, valuesOf, type FieldName, type Twice, type Values } from './twice'
+import { agreedOn, differs, joinTwice, shortOf, stillTwice, twiceIn, valuesOf, type Agreed, type FieldName, type Twice, type Values } from './twice'
 import type { Issue } from '../issues/model'
 import { sayCame } from './came'
+import { sayHappened } from './happened'
+import { hearSaid, saidHere, type Has } from './said'
+import { gunzipSaid, heldIn, saidBlob, whatTheyHave } from './said-part'
+import { storedIssues } from '../issues/store'
+import { loadPerson } from '../projects/gate'
 import type { WorkItem } from '../work/model'
+import { loadWork } from '../work/store'
 
 export type Ended = 'fine' | /** Nobody shares it any more. */ 'over' | /** May look and not write. */ 'looks' | /** This browser cannot read all of its own. */ 'unread' | 'no-room' | 'no-net' | 'failed'
 export type Telling = (pct: number) => void
@@ -50,8 +56,11 @@ const few = async <T>(l: readonly T[], n: number, f: (x: T) => Promise<void>): P
 function reader(id: string, all: ReadonlyArray<ApiPart & { url?: string }>, told: Telling): (p: ApiPart) => Promise<Blob> {
   const urls = new Map<string, { url: string; at: number }>(), order = all.map((p) => p.h), total = all.reduce((n, p) => n + p.s, 0) || 1
   let got = 0
+  /** The texts that every change touches are looked at more than once. */
+  const texts = new Map<string, Blob>()
   for (const p of all) if (p.url) urls.set(p.h, { url: p.url, at: Date.now() })
   return async (p) => {
+    const kept = texts.get(p.h); if (kept) return kept
     const u = urls.get(p.h)
     if (!u || Date.now() - u.at > 10 * 60_000) {
       const at = Date.now(), ask = [p.h, ...order.filter((h) => h !== p.h && !urls.has(h)).slice(0, 99)]
@@ -66,6 +75,7 @@ function reader(id: string, all: ReadonlyArray<ApiPart & { url?: string }>, told
     // What came down is what was sent, or it does not go in.
     if (b.size !== p.s || (await sha(b)) !== p.h) throw new Stop('failed')
     got += p.s; told(Math.min(99, Math.floor((got / total) * 100)))
+    if (/^(projects|workspace|site\/.*)\.gz$|^gone\.json$/.test(p.n)) texts.set(p.h, b)
     return b
   }
 }
@@ -93,9 +103,10 @@ async function save(id: string, unsaid: readonly string[], v: Parameters<typeof 
   await said(id, unsaid); return paidApi.putShared(id, v)
 }
 
-const remember = async (id: string, org: string, rev: number, withFiles: boolean, parts: readonly ApiPart[], h: Hashed, from: { at: string; by: string | null; byMe: boolean }): Promise<boolean> => {
-  const twice = stillTwice((await sharedOf(id))?.twice ?? [], h.values)
-  return keepShared({ id, org, rev, withFiles, parts: Object.fromEntries(parts.map((p) => [p.n, p.h])), mine: h.mine, ids: h.ids, was: shortOf(h.values), ...(twice.length ? { twice } : {}), ...from })
+/** `more.was`: what the company has, when it is not what is here. */
+const remember = async (id: string, org: string, rev: number, withFiles: boolean, parts: readonly ApiPart[], h: Hashed, from: { at: string; by: string | null; byMe: boolean }, more: Pick<Shared, 'said' | 'held'> & { was?: Values } = {}): Promise<boolean> => {
+  const twice = more.held ? [] : stillTwice((await sharedOf(id))?.twice ?? [], h.values)
+  return keepShared({ id, org, rev, withFiles, parts: Object.fromEntries(parts.map((p) => [p.n, p.h])), mine: h.mine, ids: h.ids, was: shortOf(more.was ?? h.values), ...(twice.length ? { twice } : {}), ...(more.held ? { held: more.held } : {}), ...(more.said && Object.keys(more.said).length ? { said: more.said } : {}), ...from })
 }
 /** Said before anything is joined: a tab closed in the middle still knows what to ask. */
 async function keepTwice(id: string, l: readonly Twice[]): Promise<void> {
@@ -123,7 +134,7 @@ export const settleTwice = (id: string, x: Pick<Twice, 'thing' | 'field'>): Prom
 function changedBy(issues: readonly Issue[], work: readonly WorkItem[], person: string, saved: string) {
   const i = new Map(issues.map((x) => [`i|${x.guid}`, x])), t = new Map(work.map((x) => [`t|${x.created}`, x]))
   return (thing: string, field: FieldName): string => {
-    const e = i.get(thing)?.events.filter((x) => x.what === (field === 'state' ? 'status' : field === 'who' ? 'assignee' : field)).pop()?.by ?? t.get(thing)?.events.filter((x) => x.what === field).pop()?.who
+    const e = i.get(thing)?.events.filter((x) => x.what === (field === 'state' ? 'status' : field === 'who' ? 'assignee' : field === 'text' ? 'description' : field)).pop()?.by ?? t.get(thing)?.events.filter((x) => x.what === field).pop()?.who
     return e === 'm1' ? person : e ?? saved
   }
 }
@@ -160,7 +171,7 @@ async function round(id: string, org: string, told: Telling, look: boolean | 'ow
   for (let turn = 0; turn < 8; turn++) {
     // Several who save at once and try again at once would meet for ever.
     if (turn) await new Promise((r) => setTimeout(r, Math.random() * 150 * 2 ** Math.min(turn, 4)))
-    const last = await sharedOf(id), had = last?.org === org ? last : null, here = loadProjects().some((p) => p.id === id)
+    const last = await sharedOf(id), had = last?.org === org ? last : null, here = loadProjects().some((p) => p.id === id), calm: Ended = had?.held?.length ? 'looks' : 'fine'
     // It was here and is not: it was deleted in this browser, and that does not bring it back.
     if (had && !here) { await forgetShared(id); return 'fine' }
     const since = new Date().toISOString()
@@ -168,62 +179,90 @@ async function round(id: string, org: string, told: Telling, look: boolean | 'ow
     let first = had && here && look ? await partsOf(id, had.withFiles) : null, h = first ? await hashed(id, first, had?.parts) : null
     if (had && here && look && !first) return 'unread'
     const own = !!h && h.mine !== had?.mine
-    if (look === 'own' && had && !own) return 'fine'
-    const now = need(await paidApi.sharedNow(id, own ? 0 : had?.rev ?? 0)), same = !!had && now.rev === had.rev
-    if (same && !look) return 'fine'
+    // Written here again before answering: the question goes on, with these words.
+    if (own && had?.twice) { const now = await sharedOf(id), l = now?.twice && stillTwice(now.twice, h!.values, 'mine'); if (now && l && JSON.stringify(l) !== JSON.stringify(now.twice)) await keepShared({ ...now, twice: l }) }
+    if (look === 'own' && had && !own) return calm
+    let now = need(await paidApi.sharedNow(id, own ? 0 : had?.rev ?? 0))
+    /** The server says it each time: they may have changed it a moment ago. */
+    const may: ApiMay = now.may ?? 'all', same = !!had && now.rev === had.rev, raised = may === 'all' && !!had?.held
+    if (same && !look && !raised) return calm
     const withFiles = now.same ? had!.withFiles : now.with_files
     if (here && (!first || withFiles !== had?.withFiles)) { first = await partsOf(id, withFiles); if (!first) return 'unread'; h = await hashed(id, first, had?.parts) }
-    let dirty = !!h && h.mine !== had?.mine
-    const gone = h ? goneSince(had?.ids, h.ids) : NONE
-    if (same && !dirty) return 'fine'
-    let theirs: ApiPart[] = now.same ? [] : now.parts, all = gone
-    if (same) {
-      // Sent by this browser or joined here already: their list is what is remembered, and their sizes are not needed to keep them.
-      const full = now.same ? need(await paidApi.sharedNow(id, 0)) : now
-      if (full.same || full.rev !== now.rev) continue
-      theirs = full.parts; all = joinGone(gone, without(await goneIn(theirs, reader(id, theirs, () => undefined)), had?.ids, h!.ids))
-    } else if (!now.same) {
-      const read = reader(id, theirs, told)
-      all = joinGone(gone, without(await goneIn(theirs, read), had?.ids, h?.ids))
-      let both: Twice[] = [], came: ReadonlySet<string> = new Set(), brought: Values = new Map(), who = (_: string, __: FieldName): string => ''
+    // May save it all again: what waited here goes.
+    let dirty = raised || (!!h && h.mine !== had?.mine)
+    if (same && !dirty) return calm
+    if (now.same) { const rev = now.rev; now = need(await paidApi.sharedNow(id, 0)); if (now.same || now.rev !== rev) continue }
+    const theirs: ApiPart[] = now.parts, says = now.said ?? [], read = reader(id, [...theirs, ...says.map((x) => ({ n: 'said', h: x.h, s: x.s, url: x.url }))], same ? () => undefined : told)
+    // Whoever cannot delete does not say that something was deleted.
+    const gone = h && may === 'all' ? goneSince(had?.ids, h.ids) : NONE, all = joinGone(gone, without(await goneIn(theirs, read), had?.ids, h?.ids))
+    let brought: Values = new Map()
+    const meta = same ? { at: had!.at, by: had!.by, byMe: had!.byMe } : { at: now.updated_at, by: now.updated_by, byMe: now.by_me }
+    // The same one that is joined here already has nothing to bring; of whoever cannot save it, what is here is put again beside what the company has.
+    if (!same || may !== 'all') {
+      const { by_me, rev, updated_by } = now
+      let both: Twice[] = [], came: ReadonlySet<string> = new Set(), who = (_: string, __: FieldName): string => ''
       // Asked with what is written at that very moment, and not when this began: somebody may be writing now.
-      const agreed = agreedOn(had?.was, (thing, field, mine, theirs) => { both = joinTwice(both, [{ thing, field, mine, theirs, by: who(thing, field), at: since }]) }, had?.sent)
+      const known = agreedOn(had?.was, (thing, field, mine, theirs) => { both = joinTwice(both, [{ thing, field, mine, theirs, by: who(thing, field), at: since }]) }, had?.sent)
+      // Nobody is asked which one stays when only one of the two can.
+      const agreed: Agreed | undefined = known && may !== 'all' ? (...x) => { const of = known(...x); return (f) => { const r = of(f); return r === 'both' ? 'theirs' : r } } : known
+      const mine = h && new Map(h.list.map((p) => [p.n, p.h]))
       const r = await bring(theirs, had?.parts ?? {}, read, (issues, work, person, stamps, projects) => {
         came = stamps; brought = valuesOf(issues, work, person, projects)
-        who = changedBy(issues, work, person, had && !now.by_me && now.rev === had.rev + 1 ? now.updated_by ?? '' : '')
+        who = changedBy(issues, work, person, had && !by_me && rev === had.rev + 1 ? updated_by ?? '' : '')
         if (h && had) both = twiceIn(had.was, h.values, brought, who, since, had.sent)
-      }, agreed).catch(async (e: unknown) => { const m = brought.size ? await partsOf(id, withFiles) : null; if (m) await keepWas(id, brought, m.values); throw e })
-      await keepTwice(id, both)
+      }, agreed, (n) => !!had && !!mine?.get(n) && mine.get(n) === had.parts[n]).catch(async (e: unknown) => { const m = brought.size ? await partsOf(id, withFiles) : null; if (m) await keepWas(id, brought, m.values); throw e })
+      if (may === 'all') await keepTwice(id, both)
       if (r.ok) await keepWas(id, brought)
       if (!r.ok) return r.why === 'no-room' ? 'no-room' : 'unread'
       if (isGone(all)) {
-        await takeOut(id, all)
+        const mine = shortOf(h?.values ?? new Map()); await takeOut(id, all, had?.was && new Set(Object.keys(mine).filter((k) => had.was![k] !== undefined && had.was![k] !== mine[k])))
         // It is out, and known from now on: somebody who brings it back before this ends does not see it go again.
         const s = await sharedOf(id); if (s?.ids) await keepShared({ ...s, ids: lessThe(s.ids, all) })
       }
+      let heard = false
+      for (const x of says) if (had?.said?.[x.user] !== x.h) heard = await hearSaid(id, await gunzipSaid(await read({ n: 'said', h: x.h, s: x.s })), x, all) || heard
       const after = await partsOf(id, withFiles)
       if (!after) return 'unread'
-      if (h && had) sayCame(h.values, after.values)
+      if (h && had) { sayCame(h.values, after.values); sayHappened(h.values, after.values, who, loadPerson()) }
       h = await hashed(id, after, had?.parts)
+      if (may !== 'all') return await onlySays(id, org, may, now, theirs, says, read, h, brought, withFiles, meta, told)
       // Written while the rest came in: it is sent now, or nobody would know it is pending.
-      if (here && !dirty) dirty = differs(after.values, brought) || await writtenSince(after, theirs, since, came, read)
+      if (heard || (here && !dirty)) dirty = dirty || heard || differs(after.values, brought) || await writtenSince(after, theirs, since, came, read)
     }
-    const meta = now.same || same ? { at: had!.at, by: had!.by, byMe: had!.byMe } : { at: now.updated_at, by: now.updated_by, byMe: now.by_me }
-    if (!dirty) { await remember(id, org, now.rev, withFiles, theirs, h!, meta); return 'fine' }
-    const mine = isGone(all) ? { h: await sha(goneBlob(all)), b: goneBlob(all) } : null
-    const list = [...h!.list, ...keepTheirs(new Map(h!.list.map((p) => [p.n, p])), theirs, all, h!.named), ...(mine ? [{ n: GONE_PART, h: mine.h, s: mine.b.size }] : [])]
+    const said = Object.fromEntries(says.map((x) => [x.user, x.h]))
+    if (!dirty) { await remember(id, org, now.rev, withFiles, theirs, h!, meta, { said }); return 'fine' }
+    const out = isGone(all) ? { h: await sha(goneBlob(all)), b: goneBlob(all) } : null
+    const list = [...h!.list, ...keepTheirs(new Map(h!.list.map((p) => [p.n, p])), theirs, all, h!.named), ...(out ? [{ n: GONE_PART, h: out.h, s: out.b.size }] : [])]
     let unsaid: string[]
-    try { unsaid = await send(id, list, new Map([...h!.blobs, ...(mine ? [[mine.h, mine.b] as const] : [])]), told) } catch (e) {
-      // What the others left is in: only what is of here waits.
-      if (e instanceof Stop && e.why === 'looks') { await remember(id, org, now.rev, withFiles, theirs, h!, meta); return 'looks' }
-      throw e
-    }
+    // They changed what this person may do just now: it is looked at again, as what they are.
+    try { unsaid = await send(id, list, new Map([...h!.blobs, ...(out ? [[out.h, out.b] as const] : [])]), told) } catch (e) { if (e instanceof Stop && e.why === 'looks') continue; throw e }
     const before = await sharedOf(id); if (before) await keepShared({ ...before, sent: shortOf(h!.values) })
     const r = await save(id, unsaid, { base: now.rev, name: h!.name, parts: list })
-    if (r.ok) { await remember(id, org, r.value.rev, withFiles, list, h!, { at: new Date().toISOString(), by: null, byMe: true }); return 'fine' }
-    if (r.error.code !== 'conflict' && r.error.code !== 'parts_missing') throw new Stop(why(r.error.code))
+    if (r.ok) { await remember(id, org, r.value.rev, withFiles, list, h!, { at: new Date().toISOString(), by: null, byMe: true }, { said }); return 'fine' }
+    if (!['conflict', 'parts_missing', 'forbidden'].includes(r.error.code)) throw new Stop(why(r.error.code))
   }
   return 'failed'
+}
+
+/** The end of ./round for whoever cannot save the project: their words go in their own part, and what cannot go is remembered by its name, to say it. */
+async function onlySays(id: string, org: string, may: ApiMay, now: { rev: number }, theirs: readonly ApiPart[], says: readonly ApiSaid[], read: (p: ApiPart) => Promise<Blob>, h: Hashed, brought: Values, withFiles: boolean, meta: { at: string; by: string | null; byMe: boolean }, told: Telling): Promise<Ended> {
+  const has: Has = await whatTheyHave(id, theirs, read), words = await saidHere(id, has), mine = may === 'say' ? words : null, was = says.find((x) => x.by_me)
+  let rev = now.rev
+  if (mine) {
+    const b = saidBlob(mine), p = { n: 'said', h: await sha(b), s: b.size }
+    if (p.h !== was?.h) {
+      const unsaid = await send(id, [p], new Map([[p.h, b]]), told), put = await paidApi.putSaid(id, { h: p.h, s: p.s })
+      rev = need(put.ok || put.error.code !== 'parts_missing' ? put : (await said(id, unsaid), await paidApi.putSaid(id, { h: p.h, s: p.s }))).rev
+    }
+  } else if (was && may === 'say') rev = need(await paidApi.putSaid(id, { none: true })).rev
+  const issues = new Map(((await storedIssues()) ?? []).map((i) => [i.guid, i])), work = new Map((loadWork() ?? []).map((w) => [w.created, w])), project = loadProjects().find((x) => x.id === id), me = loadPerson().trim().toLowerCase()
+  const goes = new Set(h.values.size ? [...h.values.keys()].filter((k) => k[0] === 'i' && !brought.has(k) && (mine?.issues.some((i) => `i|${i.guid}` === k) || issues.get(k.slice(2))?.author.trim().toLowerCase() !== me)) : [])
+  const title = (k: string): string | null => { const x = k.slice(2); return k[0] === 'i' ? issues.get(x)?.title ?? null : k[0] === 't' ? work.get(x)?.title ?? null : k[0] === 'd' ? project?.deliveries.find((d) => d.id === x)?.label ?? null : project?.name ?? null }, held = heldIn(h.values, brought, goes, title)
+  // Words of whoever may only look now: they were written when they still could.
+  if (words && !mine) for (const k of [...words.issues.map((i) => `i|${i.guid}`), ...Object.keys(words.onIssues).map((g) => `i|${g}`), ...Object.keys(words.onTasks).map((c) => `t|${c}`), ...(words.talk.length ? [`p|${id}`] : [])]) if (!held.some((x) => x.thing === k)) held.push({ thing: k, title: title(k) ?? '' })
+  // Somebody saved between the two: that one is still to be read.
+  await remember(id, org, rev === now.rev + 1 ? rev : now.rev, withFiles, theirs, h, meta, { was: brought, held, said: Object.fromEntries(says.map((x) => [x.user, x.h])) })
+  return held.length ? 'looks' : 'fine'
 }
 
 /** Nobody shares it any more; what is in this browser stays. */

@@ -22,6 +22,10 @@ export interface Shared {
   was?: Short
   /** The same of what is being sent, until the answer comes: the net may go after the server has kept it, and then what is there is of this person. */
   sent?: Short
+  /** Of whoever cannot save the project (../../cloud/paid-client, ApiMay): what is here and stays only here, by thing with its title. Absent for who saves it all. */
+  held?: Array<{ thing: string; title: string }>
+  /** What others say of it, by account: the part that is joined here already (./said). */
+  said?: Record<string, string>
   /** What two changed at once and this person has not answered yet. */
   twice?: Twice[]
 }

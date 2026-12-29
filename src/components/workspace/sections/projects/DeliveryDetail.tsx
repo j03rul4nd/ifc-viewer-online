@@ -7,11 +7,13 @@ import { page } from '../../page'
 import { useTranslation } from 'react-i18next'
 import { issueMessage } from '../../../../lib/issue-message'
 import { Danger, Dialog, Field, Fold, Primary, Quiet, inputClass, fmtInt, scoreColor } from '../../ui'
+import { NewerLine } from '../../together/Newer'
 import { useTx, wsLocale } from '../../i18n'
 import { fmtBytes, type CdeFile } from '../../../../lib/workspace/cde/model'
 import { localCdeStore } from '../../../../lib/workspace/cde/store'
 import { decidedOn, isOption } from '../../../../lib/workspace/projects/lines'
 import { longDay } from '../../dates'
+import { Only, useMay } from '../../together/may'
 import { failing, isRequirement, latestIn, removeDelivery, setDeliveryNote, streamOf, verdict, withRulesOfNow, type Delivery, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
 import { loadLog, publishedIn, versionDeleted } from '../../../../lib/workspace/projects/gate'
 import { changeProjects, dropIssues, getFindings, keptFile } from '../../../../lib/workspace/projects/store'
@@ -80,6 +82,7 @@ export default function DeliveryDetail({ project, d, onClose, onView, onCompare 
     a.href = url; a.download = f.name; a.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
+  const { change: may } = useMay(project.id)
   const saveNote = (): void => { if (note.trim() !== (d.note ?? '')) setFailed(!changeProjects((l) => setDeliveryNote(l, project.id, d.id, note))) }
   const photos = useProofCount(project.id)
   const [going, setGoing] = useState(false)
@@ -126,6 +129,7 @@ export default function DeliveryDetail({ project, d, onClose, onView, onCompare 
         {file && file !== 'loading' && <><Quiet onClick={() => void download(file)}>{tx('Download')}</Quiet><Primary onClick={() => onView(file)}>{j('Open in 3D')}</Primary></>}
       </>}>
       {failed && <p role="alert" className="mb-3 text-[12.5px] text-[var(--danger)]">{j('Not saved: this browser has no storage left. Delete an old project or free some space.')}</p>}
+      <NewerLine thing={{ kind: 'version', project: project.id, id: d.id }} className="mb-4" />
       {round && <div data-cover-card className="mb-4"><Cover of={{ kind: 'version', project, delivery: d }} className="sm:!aspect-[2/1]" turns lines={[streamOf(d) || project.discipline || 'IFC', d.label]} /></div>}
       {answer?.title && <div className="mb-3" data-testid="answer">
         <p className="text-[20px] font-semibold leading-tight [overflow-wrap:anywhere]" style={{ color: answer.other || answer.blind ? 'var(--text)' : answer.bad ? 'var(--danger)' : 'var(--ok)' }}>{answer.title}</p>
@@ -145,7 +149,7 @@ export default function DeliveryDetail({ project, d, onClose, onView, onCompare 
       <h3 className="mt-5 mb-1 text-[13px] font-medium">{j('Issues by rule')}</h3>
       {d.total === 0 ? <p className="text-[13px] text-[var(--text-dim)]">{j('No issues found.')}</p> : fails.filter(([r]) => !isRequirement(r)).map(row)}
 
-      <Field label={j('Note')} className="mt-5"><textarea className={`${inputClass} !h-auto py-2`} rows={2} maxLength={500} value={note} placeholder={j('What changed in this version, who sent it…')} onChange={(e) => setNote(e.target.value)} onBlur={saveNote} /></Field>
+      <Only may={may}><Field label={j('Note')} className="mt-5"><textarea className={`${inputClass} !h-auto py-2`} rows={2} maxLength={500} value={note} placeholder={j('What changed in this version, who sent it…')} onChange={(e) => setNote(e.target.value)} onBlur={saveNote} /></Field></Only>
       {round && isSiteOn() && <div className="mt-5"><Suspense fallback={null}><Attached projectId={project.id} spot={{ to: 'version', id: d.id, name: [streamOf(d), d.label].filter(Boolean).join(' · ') }} onAll={(path) => { saveNote(); onClose(); openWorkspace(path) }} /></Suspense></div>}
       {round ? <div className="mt-4"><Fold label={j('File fingerprint (SHA-256)')}><p className="font-mono text-[12px] text-[var(--text-dim)] break-all select-all">{d.sha256}</p></Fold></div>
         : <p className="mt-4 text-[12px] text-[var(--text-dim)]">{j('File fingerprint (SHA-256)')}<span className="block font-mono text-[12px] text-[var(--text-faint)] break-all select-all">{d.sha256}</span></p>}
@@ -153,7 +157,7 @@ export default function DeliveryDetail({ project, d, onClose, onView, onCompare 
       <div ref={foot} className="mt-5 pt-4 border-t border-[var(--border)] flex flex-wrap items-center gap-x-3 gap-y-2">
         {sure && photos > 0 && <span role="status" className="text-[13px] text-[var(--text-dim)]">{j('The photos and plans of the site stay in the project.')}</span>}
         {round && !project.archived && <Suspense fallback={null}><MoveTo project={project} d={d} /></Suspense>}
-        <Danger onClick={() => void remove()}>{sure ? j('Press again to delete') : j('Delete this delivery')}</Danger>
+        {may && <Danger onClick={() => void remove()}>{sure ? j('Press again to delete') : j('Delete this delivery')}</Danger>}
         {sure && round && isSiteOn() && <Suspense fallback={null}><InSets project={project} d={d} /></Suspense>}
         {sure && spoken && <p role="status" data-testid="decided-on" className="basis-full text-[13px] [overflow-wrap:anywhere]">{undoes ? j('It was chosen on {{date}}. If you delete it, that choice is taken back and its options are studied again.', { date: longDay(spoken.end!.at) }) : j('What was decided on {{date}} speaks of this version. It will go on saying {{label}}.', { date: longDay(spoken.end!.at), label: d.label })}</p>}
         {sure && <p role="status" className="flex-1 basis-[220px] text-[12.5px] text-[var(--text-dim)]">{j('This delivery and its score are removed. The IFC file stays in Files.')}</p>}

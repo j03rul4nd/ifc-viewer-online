@@ -11,6 +11,7 @@ import Count from '../../kit/Count'
 import { carry, type Carrying } from '../../kit/carry'
 import { moves } from '../../kit/hand'
 import Track, { part } from '../../kit/Track'
+import { useMay } from '../../together/may'
 import { fmtInt, inputClass, Quiet } from '../../ui'
 import type { All } from './data'
 import { useArrived, useGlide } from './glide'
@@ -92,10 +93,10 @@ export default function Board({ list, all, openKey, onOpen, oneProject, seed }: 
 }
 
 const Card = memo(function Card({ e, all, on, held, mark, project, lanes, onOpen, onHold, onLift, onStep, onPut }: { e: Entry; all: All; on: boolean; held: boolean; /** What is dragged would fall before it. */ mark: boolean; project: boolean; lanes: readonly Lane[]; onOpen: (key: string) => void; onHold: (key: string | null) => void; /** Pressed with the mouse: it may be carried. */ onLift: (x: PointerEvent, li: HTMLElement) => void; onStep: (e: Entry, dx: number, dy: number) => void; onPut: (e: Entry, c: string, at: number | null) => unknown }) {
-  const a = useA(), done = e.col === 'done', li = useRef<HTMLLIElement>(null), hand = useRef('')
+  const a = useA(), { change: may } = useMay(e.projectId), done = e.col === 'done', li = useRef<HTMLLIElement>(null), hand = useRef('')
   useArrived(li, (issueIn(e) ?? workIn(e))?.created)
   return (
-    <li ref={li} data-card={e.key} data-glide={e.key} data-cover-card draggable onPointerDown={(x) => { hand.current = x.pointerType; if (x.currentTarget.contains(x.target as Node) && !(x.target as Element).closest('[data-finish]')) onLift(x.nativeEvent, x.currentTarget) }} onDragStart={(x) => { if (hand.current !== 'touch' && moves()) { x.preventDefault(); return } x.dataTransfer.effectAllowed = 'move'; x.dataTransfer.setData('text/plain', e.title); onHold(e.key) }} onDragEnd={() => onHold(null)}
+    <li ref={li} data-card={e.key} data-glide={e.key} data-cover-card draggable={may} onPointerDown={(x) => { hand.current = x.pointerType; if (x.currentTarget.contains(x.target as Node) && !(x.target as Element).closest('[data-finish]') && may) onLift(x.nativeEvent, x.currentTarget) }} onDragStart={(x) => { if (hand.current !== 'touch' && moves()) { x.preventDefault(); return } x.dataTransfer.effectAllowed = 'move'; x.dataTransfer.setData('text/plain', e.title); onHold(e.key) }} onDragEnd={() => onHold(null)}
       className={`relative pb-2 ${held ? 'opacity-40' : ''} ${mark ? 'before:absolute before:inset-x-0 before:-top-[5px] before:h-[2px] before:bg-[var(--accent)]' : ''}`}>
       <div className={`group relative rounded-[8px] bg-[var(--surface)] ring-1 ${on ? 'ring-[var(--accent)]' : 'ring-[var(--hair)] hover:ring-[var(--border-control)]'} flex items-start`}>
         <span className="pt-0.5"><Finish e={e} all={all} onOpen={() => onOpen(e.key)} size={17} /></span>

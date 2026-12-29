@@ -13,6 +13,7 @@ import Quick from '../sections/all-work/Quick'
 import { useA } from '../sections/all-work/strings'
 import { useR, type Rt } from '../sections/round/strings'
 import { asideText } from '../sections/round/words'
+import { OnlyOf, useMay } from '../together/may'
 import { Quiet } from '../ui'
 import { useM, type Mt } from './strings'
 
@@ -60,7 +61,7 @@ function Part<T>({ title, list, row, bad }: { title: string; list: readonly T[];
 }
 
 function Row({ e, wait, back, all, many, onOpen }: { e: Entry; wait?: string; /** Called done, and still there. */ back?: boolean; all: All; many: 'people' | 'projects' | 'none' | 'both'; onOpen: (key: string) => void }) {
-  const a = useA(), r = useR(), late = isLate(e, all.today), open = isOpen(e)
+  const a = useA(), r = useR(), { change: may } = useMay(e.projectId), late = isLate(e, all.today), open = isOpen(e)
   const small = [(many === 'people' || many === 'both') && e.who.map(all.name).join(', '), (many === 'projects' || many === 'both') && all.projects.length > 1 && e.project, optionText(r, all, e), wait].filter(Boolean).join(' · ')
   return (
     <li data-row={e.key} className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 py-2 sm:-ml-1.5">
@@ -69,11 +70,11 @@ function Row({ e, wait, back, all, many, onOpen }: { e: Entry; wait?: string; /*
         <span className="block text-[19px] sm:text-[23px] leading-snug tracking-[-0.01em] [overflow-wrap:anywhere]">{e.title}</span>
         {small && <span className="block text-[15px] sm:text-[16px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{small}</span>}
       </button>
-      {open && <span className="shrink-0 flex items-center gap-1">
+      {open && <span className="shrink-0 flex items-center gap-1"><OnlyOf project={e.projectId}>
         {givable(e) && <WhoPick value={e.who} all={all} about={about(e)} single={oneOnly(e)} hand label={a('Who')} onChange={(who) => void all.act([[e, { who }]], who.length ? a('{{who}} has “{{name}}” now.', { who: who.map(all.name).join(', '), name: e.title }) : a('Nobody has “{{name}}” now.', { name: e.title }))} />}
         <DayPick value={e.due} all={all} late={late} label={a('Day')} onChange={(due) => void all.act([[e, { due }]], due ? `“${e.title}”: ${dueText(due).replace(/\.$/, '')}.` : `“${e.title}”: ${a('No day')}.`)} />
-      </span>}
-      {back && <Quiet className="!h-[var(--tap,36px)] shrink-0" aria-label={a('Open “{{name}}” again', { name: e.title })} onClick={() => void all.act([[e, { col: 'todo' }]], a('“{{name}}” is open again.', { name: e.title }))}>{a('Open again')}</Quiet>}
+      </OnlyOf></span>}
+      {back && may && <Quiet className="!h-[var(--tap,36px)] shrink-0" aria-label={a('Open “{{name}}” again', { name: e.title })} onClick={() => void all.act([[e, { col: 'todo' }]], a('“{{name}}” is open again.', { name: e.title }))}>{a('Open again')}</Quiet>}
     </li>
   )
 }

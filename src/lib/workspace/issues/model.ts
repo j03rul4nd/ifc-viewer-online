@@ -26,8 +26,10 @@ export interface Element { g: string; n?: string; c?: string; /** The model it i
 export interface Comment { guid: string; at: string; by: string; text: string; viewpointGuid?: string; /** Its text was changed in another program: when, and by whom if the file said it. */ edited?: string; editedBy?: string; /** Somebody else changed it there. `text` is still what `by` wrote. */ changed?: { at: string; by: string; text: string }; /** Somebody else changed it there (`of`: when), and `by` left it here as it was. */ stays?: { of: string; at: string; by: string }; /** The answer (Said.id) it replies to: it goes in the next message to who said it. The others stay here. */ re?: string; /** In a conversation (../threads/model): the first comment of it, and what it does to it. */ in?: string; does?: 'resolve' | 'reopen' | 'edit' | 'withdraw' }
 export interface Event {
   at: string; by: string; what: 'created' | 'imported' | 'status' | 'assignee' | 'due' | 'priority' | 'title' | 'description'; to?: string
-  /** Of a title or a description that a file wrote over: the words that were here. */
+  /** Of a title or a description that a file or a person wrote over: the words that were here. */
   was?: string
+  /** Two wrote it at once and one stayed: of whom are the words that did not. */
+  of?: string
   /** The file that brought it. `by` is who the file names, or '' when it names nobody: never who opened it here. */
   file?: string
   /** Of a file that came with other fields: who changed them there, or '' when it does not say it. */
@@ -118,7 +120,9 @@ export function newIssue(d: Draft, n: number, by: string, at = new Date().toISOS
   }
 }
 
-export interface Patch { title?: string; description?: string; status?: Status; priority?: Priority; assignee?: string; due?: string | null; projectId?: string }
+export interface Patch { title?: string; description?: string; status?: Status; priority?: Priority; assignee?: string; due?: string | null; projectId?: string; /** The text that goes away is of this person, who wrote at the same time: it is always kept, and they are told. */ over?: string }
+/** Who goes on writing the same text does not leave a line each time that they stop. */
+export const SAME_TEXT_MS = 6e5
 
 /** Applies what really changes, and writes it in the history. The same issue back when nothing does. */
 export function patchIssue(i: Issue, p: Patch, by: string, at = new Date().toISOString(), via?: Event['via']): Issue {
@@ -131,8 +135,11 @@ export function patchIssue(i: Issue, p: Patch, by: string, at = new Date().toISO
   if (p.priority && p.priority !== i.priority) { next.priority = p.priority; events.push({ at, by, what: 'priority', to: p.priority }) }
   if (p.assignee !== undefined && clean(p.assignee, 120) !== i.assignee) { next.assignee = clean(p.assignee, 120); events.push({ at, by, what: 'assignee', to: next.assignee }) }
   if (p.due !== undefined && (p.due || null) !== i.due) { next.due = p.due || null; events.push({ at, by, what: 'due', to: next.due ?? '' }) }
-  if (next.title !== i.title) next.wrote = { ...next.wrote, title: at }
-  if (next.description !== i.description) next.wrote = { ...next.wrote, description: at }
+  for (const k of ['title', 'description'] as const) if (next[k] !== i[k]) {
+    next.wrote = { ...next.wrote, [k]: at }
+    const last = i.events.filter((e) => e.what === k).pop()
+    if (p.over || !last || last.file || last.by !== by || Date.parse(at) - Date.parse(last.at) > SAME_TEXT_MS) events.push({ at, by, what: k, ...(i[k] ? { was: i[k] } : {}), ...(p.over?.trim() && i[k] ? { of: p.over } : {}) })
+  }
   if (!events.length && next.title === i.title && next.description === i.description && next.projectId === i.projectId) return i
   return { ...next, updated: at, events: [...i.events, ...events] }
 }
@@ -141,7 +148,7 @@ export function patchIssue(i: Issue, p: Patch, by: string, at = new Date().toISO
 export function putBack(i: Issue, e: Event, by: string, at = new Date().toISOString()): Issue {
   if ((e.what !== 'title' && e.what !== 'description') || e.was === undefined) return i
   const next = patchIssue(i, { [e.what]: e.was }, by, at)
-  return next === i ? i : { ...next, events: [...next.events, { at, by, what: e.what, was: i[e.what] }] }
+  return next === i || next.events.length > i.events.length ? next : { ...next, events: [...next.events, { at, by, what: e.what, was: i[e.what] }] }
 }
 
 export function addComment(i: Issue, body: string, by: string, at = new Date().toISOString(), viewpointGuid?: string, re?: string): Issue {
