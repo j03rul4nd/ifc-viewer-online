@@ -2,7 +2,7 @@
 // its rules must run on the first instead of vanishing from the report.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 
-interface Posted { type: string; id: string; rules: Record<string, unknown>; skipTree?: boolean }
+interface Posted { type: string; id: string; buffer?: ArrayBuffer; disk?: { file: Blob }; rules: Record<string, unknown>; skipTree?: boolean }
 
 class FakeWorker extends EventTarget {
   static instances: FakeWorker[] = []
@@ -75,6 +75,26 @@ describe('runValidation when the second worker fails', () => {
     expect(coverage().notRunCount).toBe(0)
     await tick()
     expect(w0.terminated).toBe(true)
+  })
+
+  it('sends a heavy model as its file, and its bytes only when the worker asks for them', async () => {
+    heavy.on = true
+    const ifcBuffer = new Uint8Array(101 * 1024 * 1024).buffer
+    // The file on the disk, by its size alone: nothing on this side reads it.
+    const ifcFile = Object.defineProperty(new Blob([]), 'size', { value: ifcBuffer.byteLength })
+    modelRegistry.register({ ...modelRegistry.get('m')!, ifcBuffer, ifcFile })
+    const { run, w0 } = start()
+    expect(w0.posted[0].disk?.file).toBe(ifcFile)
+    expect(w0.posted[0].buffer).toBeUndefined()
+    w0.say({ type: 'need-bytes', id: w0.posted[0].id })
+    expect(w0.posted).toHaveLength(2)
+    expect(w0.posted[1].disk).toBeUndefined()
+    expect(w0.posted[1].buffer?.byteLength).toBe(ifcBuffer.byteLength)
+    expect(w0.posted[1]).toMatchObject({ type: 'validate', id: w0.posted[0].id, skipTree: false })
+    expect(w0.rules(1)).toEqual(w0.rules(0))
+    w0.finish(1)
+    await run
+    expect(coverage().notRunCount).toBe(0)
   })
 
   it('keeps the workers warm after a normal model', async () => {

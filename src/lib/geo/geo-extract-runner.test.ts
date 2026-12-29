@@ -11,6 +11,7 @@ import {
 } from './geo-extract-runner'
 import { useGeoStore } from '../../stores/geoStore'
 import { modelRegistry } from '../model-registry'
+import { checkEnded, checkStarted, SETTLE_MS } from '../perf/check-jobs'
 import type { GeorefExtraction } from './geo-types'
 
 // ── Helpers ─────────────────────────────────────────────────────────────────────
@@ -71,6 +72,39 @@ beforeEach(() => {
   vi.stubGlobal('Worker', FakeWorker)
   useGeoStore.getState().resetForScene()
   modelRegistry.clear()
+})
+
+describe('a heavy model', () => {
+  it('waits for the checks, then is read from the disk, and its bytes sent if asked for', async () => {
+    vi.useFakeTimers()
+    const ifcBuffer = new Uint8Array(151 * 1024 * 1024).buffer
+    const ifcFile = Object.defineProperty(new Blob([]), 'size', { value: ifcBuffer.byteLength })
+    registerModel('big', ifcBuffer)
+    modelRegistry.register({ ...modelRegistry.get('big')!, ifcFile })
+    checkStarted()
+    const p = ensureGeorefExtracted('big')
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(FakeWorker.instances).toHaveLength(0)
+    checkEnded()
+    await vi.advanceTimersByTimeAsync(SETTLE_MS)
+    const [w] = FakeWorker.instances
+    expect(w.lastMessage).toMatchObject({ type: 'extract', disk: { file: ifcFile } })
+    expect(w.lastMessage!.buffer).toBeUndefined()
+    w.onmessage?.({ data: { type: 'need-bytes', id: w.lastMessage!.id } } as MessageEvent)
+    expect(w.lastMessage!.buffer.byteLength).toBe(ifcBuffer.byteLength)
+    w.respondDone(foundExtraction())
+    expect((await p).status).toBe('found')
+  })
+
+  it('is not looked up once it has left the scene', async () => {
+    vi.useFakeTimers()
+    registerModel('gone', new Uint8Array(151 * 1024 * 1024).buffer)
+    const p = ensureGeorefExtracted('gone')
+    modelRegistry.unregister('gone')
+    await vi.advanceTimersByTimeAsync(SETTLE_MS)
+    await p
+    expect(FakeWorker.instances).toHaveLength(0)
+  })
 })
 
 afterEach(() => {

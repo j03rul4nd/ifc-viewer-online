@@ -354,6 +354,7 @@ function commitIfcModel(c: IfcCommit): void {
     modelId:         c.modelId,
     fileName:        c.fileName,
     ifcBuffer:       c.ifcBuffer,
+    ifcFile:         c.ifcFile ?? null,
     opfsCacheKey:    c.cacheKey,
     // Owned by viewer.ts; the validator reads buffers from here and resolves
     // types through the viewer.

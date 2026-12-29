@@ -223,6 +223,8 @@ export interface IfcCommit {
   cacheKey: string
   /** The IFC bytes for the registry (validator / IDS / export); empty for a model that came already converted. */
   ifcBuffer: ArrayBuffer
+  /** The file on the person's disk those bytes come from; null for a download or bytes from a host. */
+  ifcFile?: File | null
   modelInfo: ModelInfo
   modelObject: unknown
   fromCache: boolean
@@ -1040,6 +1042,7 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
     try {
       deps.commit({
         jobId: ctx.id, modelId, fileName, fileSize: size, cacheKey, ifcBuffer,
+        ifcFile: ctx.source.type === 'file' ? m.file : null,
         modelInfo: loaded.modelInfo, modelObject: loaded.modelObject, fromCache, fingerprint, opts: ctx.opts,
       })
     } catch (err) {
