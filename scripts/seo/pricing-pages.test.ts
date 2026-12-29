@@ -4,7 +4,9 @@ import path from 'path'
 import { PRICING_LANGS, pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { GROUPS, PLAN_FOR_ROLE, PRICES, ROLES, waitlistRoleFor } from './pricing/pricing-data'
 import { COPY, type PricingCopy } from './pricing/pricing-i18n'
-import { CAPTURES, CSS, captureAlt, inLang, NOTIFY_PLANS, PAGE_CSS, SCENE_SHOTS, SOLIBRI_FROM_YEARLY, TRIPWIRE_SOURCE, eur, eurCents, inclusions, renderPricingPage, stripComing } from './generate-pricing-pages'
+import { CAPTURES, CSS, captureAlt, inLang, NOTIFY_PLANS, PAGE_CSS, esc, SCENE_SHOTS, SOLIBRI_FROM_YEARLY, TRIPWIRE_SOURCE, eur, eurCents, inclusions, renderPricingPage, stripComing } from './generate-pricing-pages'
+import { DETAIL_COPY, DETAIL_PLANS } from './pricing/plan-detail-copy'
+import { renderPlanPage } from './generate-plan-pages'
 import { PAGE_COPY } from './pricing/pricing-page-copy'
 import { MODELS_CHECKED, MODELS_WITH_ERRORS, STORY } from './pricing/pricing-story-copy'
 import { chromeLinks } from './landing-chrome'
@@ -318,12 +320,30 @@ describe('pricing page as a story (T-436)', () => {
     expect(doc.querySelector('[data-block="plans"] #plans')).not.toBeNull()
   })
 
+  it.each(PRICING_LANGS)('%s: one scenario covers all four choices and follows each paid plan to its detail page', (lang) => {
+    const doc = new JSDOM(renderPricingPage(lang)).window.document
+    const { scenario, steps } = PAGE_COPY[lang].example
+    const examples = [...doc.querySelectorAll('.plan-example dd')].map((el) => el.textContent)
+    expect(examples).toEqual([steps.free, ...DETAIL_PLANS.map((plan) => steps[plan])])
+    expect(new Set(examples).size).toBe(4)
+    const rows = [...doc.querySelectorAll('.plan-diff tbody tr')]
+    expect(rows.length).toBeGreaterThanOrEqual(4)
+    expect(rows.map((row) => row.querySelector('th')?.textContent)).toEqual(PAGE_COPY[lang].comparison.rows.map(([task]) => task))
+    for (const plan of DETAIL_PLANS) {
+      const { lead } = DETAIL_COPY[lang].plans[plan]
+      expect(doc.querySelector(`#plan-${plan} .outcome`)?.textContent).toBe(lead)
+      const html = renderPlanPage(lang, plan)
+      expect(html).toContain(`<strong>${esc(scenario)}</strong><p>${esc(steps[plan])}</p>`)
+    }
+  })
+
   it.each(PRICING_LANGS)('%s: hero outcome, real 40% figure, CTA to the viewer and to #plans', (lang) => {
     const doc = new JSDOM(renderPricingPage(lang)).window.document
     const s = STORY[lang]
     const hero = doc.querySelector('[data-block="hero"]')!
     expect(hero.querySelector('h1')!.textContent).toBe(s.h1)
-    const lead = hero.querySelector('.lead')!.textContent!
+    expect(hero.querySelector('.lead')!.textContent).toBe(s.lead)
+    const lead = doc.querySelector('#story .validation-stat')!.textContent!
     expect(lead).toContain(new Intl.NumberFormat(lang, { useGrouping: 'always' } as Intl.NumberFormatOptions).format(2759))
     expect(lead).toContain(new Intl.NumberFormat(lang, { useGrouping: 'always' } as Intl.NumberFormatOptions).format(6985))
     expect(lead).toMatch(/4|四/)

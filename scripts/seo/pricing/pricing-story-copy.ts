@@ -12,6 +12,7 @@ export interface StoryScene { name: string; title: string; body: string; alt?: s
 export interface StoryCopy {
   h1: string
   lead: string
+  validationStat: string
   cta: string
   toPlans: string
   scenesH2: string
@@ -27,14 +28,15 @@ export interface StoryCopy {
 }
 
 const en: StoryCopy = {
-  h1: 'Deliver models that do not come back',
-  lead: 'About 4 in 10 models checked on this site had errors ({e} of {t}, November 2026). Find yours before your client does.',
+  h1: 'From your first IFC to the final handover',
+  lead: 'Check a model for free, send your client a report or keep track of every version on your own or with your team.',
+  validationStat: 'About 4 in 10 models checked on this site had errors ({e} of {t}, November 2026). Find yours before your client does.',
   cta: 'Check your model for free',
   toPlans: 'See the plans',
   scenesH2: 'From a rejected model to a certified delivery',
   scenes: [
     { name: '1 · Check', title: 'What they would send it back for', body: 'Open the IFC and see the Health Score and the issues that would get the model rejected, in plain words.', alt: 'Real capture: Health Score and validation issues of an IFC model in the viewer' },
-    { name: '2 · Fix', title: 'Fix them all at once', body: 'Fix issues one by one for free in the browser, or all at once with the certified pack.', alt: 'Real capture: validation panel of an IFC model with errors, the offer to fix everything with a certificate and the list of issues' },
+    { name: '2 · Fix', title: 'Fix them all at once', body: 'Fix issues one by one for free in the browser, or all at once with the one-off report.', alt: 'Real capture: validation panel of an IFC model with errors, the offer to fix everything with a certificate and the list of issues' },
     { name: '3 · Send certified', title: 'Corrected IFC + report with your logo + verifiable link', body: 'Hand over the corrected file with a report your client can check from a link.', alt: 'Real capture: delivery report verdict “Meets the delivery requirements” with its first checks passed' },
   ],
   cmpH2: 'Compared with the usual options',
@@ -48,24 +50,25 @@ const en: StoryCopy = {
   faqH2: 'Before you pay',
   faq: [
     { q: 'Is my file uploaded?', a: 'No. The free check and the report run in your browser: the IFC does not leave your device to be checked. A paid report keeps only what you hand over (the report, the fixed file and the link) for 12 months; the original IFC is never stored.' },
-    { q: 'What happens in January?', a: 'Paid plans go on sale in January 2027. Until then everything free keeps working, and you can reserve the certified pack without paying anything.' },
+    { q: 'What happens in January?', a: 'Paid plans go on sale in January 2027. Until then everything free keeps working, and you can reserve the one-off report without paying anything.' },
     { q: 'Is there a founding discount?', a: 'Yes: {d}% off the first year, on yearly billing only, for Pro and Project. {f} places, and the offer closes on 31 January 2027. After the first year the normal price applies.' },
     { q: 'Can I cancel?', a: 'Yes, any time, from your account. There is no minimum term on the monthly plan.' },
-    { q: 'What if I do not need it every month?', a: 'Buy one certified pack for {r}, once, with no subscription.' },
+    { q: 'What if I do not need it every month?', a: 'Buy one report for {r}, once, with no subscription.' },
   ],
   closeH2: 'Find out today if your model would come back',
   closeNote: 'Founding customers: {d}% off the first year on yearly billing, {f} places · on sale from January 2027.',
 }
 
 const es: StoryCopy = {
-  h1: 'Entrega modelos que no te devuelvan',
-  lead: 'Cerca de 4 de cada 10 modelos revisados en esta web tenían errores ({e} de {t}, noviembre de 2026). Encuentra los tuyos antes que tu cliente.',
+  h1: 'Tus proyectos BIM, de la primera versión a la entrega final',
+  lead: 'Revisa un modelo gratis, entrega un informe al cliente o lleva el historial de tus proyectos por tu cuenta o en equipo.',
+  validationStat: 'Cerca de 4 de cada 10 modelos revisados en esta web tenían errores ({e} de {t}, noviembre de 2026). Encuentra los tuyos antes que tu cliente.',
   cta: 'Revisa tu modelo gratis',
   toPlans: 'Ver los planes',
   scenesH2: 'De un modelo devuelto a una entrega certificada',
   scenes: [
     { name: '1 · Validar', title: 'Lo que haría que te lo devolvieran', body: 'Abre el IFC y ve el Health Score y los problemas que harían que te rechazaran el modelo, en lenguaje claro.', alt: 'Captura real: Health Score e incidencias de validación de un modelo IFC en el visor' },
-    { name: '2 · Arreglar', title: 'Arréglalos todos de golpe', body: 'Corrige uno a uno gratis en el navegador, o todos de golpe con el pack certificado.', alt: 'Captura real: panel de validación de un modelo IFC con errores, la oferta de arreglarlo todo con certificado y la lista de problemas' },
+    { name: '2 · Arreglar', title: 'Arréglalos todos de golpe', body: 'Corrige uno a uno gratis en el navegador, o todos de golpe con el informe puntual.', alt: 'Captura real: panel de validación de un modelo IFC con errores, la oferta de arreglarlo todo con certificado y la lista de problemas' },
     { name: '3 · Enviar certificado', title: 'IFC corregido + informe con tu logo + enlace verificable', body: 'Entrega el archivo corregido con un informe que tu cliente puede comprobar desde un enlace.', alt: 'Captura real: veredicto del informe de entrega «Cumple los requisitos de entrega» con sus primeras comprobaciones superadas' },
   ],
   cmpH2: 'Frente a las opciones de siempre',
@@ -79,18 +82,19 @@ const es: StoryCopy = {
   faqH2: 'Antes de pagar',
   faq: [
     { q: '¿Se sube mi archivo?', a: 'No. La revisión gratuita y el informe se hacen en tu navegador: el IFC no sale de tu equipo para revisarse. Un informe de pago guarda solo lo que entregas (el informe, el archivo corregido y el enlace) durante 12 meses; el IFC original nunca se guarda.' },
-    { q: '¿Qué pasa en enero?', a: 'Los planes de pago salen a la venta en enero de 2027. Hasta entonces todo lo gratuito sigue funcionando y puedes reservar el pack certificado sin pagar nada.' },
+    { q: '¿Qué pasa en enero?', a: 'Los planes de pago salen a la venta en enero de 2027. Hasta entonces todo lo gratuito sigue funcionando y puedes reservar el informe puntual sin pagar nada.' },
     { q: '¿Hay descuento de fundador?', a: 'Sí: un {d} % de descuento el primer año, solo con pago anual, en Pro y Proyecto. {f} plazas, y la oferta se cierra el 31 de enero de 2027. Después del primer año se aplica el precio normal.' },
     { q: '¿Puedo cancelar?', a: 'Sí, cuando quieras, desde tu cuenta. El plan mensual no tiene permanencia.' },
-    { q: '¿Y si no lo necesito cada mes?', a: 'Compra un pack certificado por {r}, una sola vez, sin suscripción.' },
+    { q: '¿Y si no lo necesito cada mes?', a: 'Compra un informe puntual por {r}, una sola vez, sin suscripción.' },
   ],
   closeH2: 'Descubre hoy si te devolverían el modelo',
   closeNote: 'Clientes fundadores: {d} % de descuento el primer año con pago anual, {f} plazas · a la venta desde enero de 2027.',
 }
 
 const de: StoryCopy = {
-  h1: 'Liefern Sie Modelle, die nicht zurückkommen',
-  lead: 'Rund 4 von 10 auf dieser Website geprüften Modellen hatten Fehler ({e} von {t}, November 2026). Finden Sie Ihre, bevor es Ihr Auftraggeber tut.',
+  h1: 'Vom ersten IFC-Modell bis zur Übergabe',
+  lead: 'Prüfen Sie ein Modell kostenlos, versenden Sie einen Bericht oder verfolgen Sie alle Versionen allein oder im Team.',
+  validationStat: 'Rund 4 von 10 auf dieser Website geprüften Modellen hatten Fehler ({e} von {t}, November 2026). Finden Sie Ihre, bevor es Ihr Auftraggeber tut.',
   cta: 'Modell kostenlos prüfen',
   toPlans: 'Pläne ansehen',
   scenesH2: 'Vom zurückgewiesenen Modell zur zertifizierten Lieferung',
@@ -120,8 +124,9 @@ const de: StoryCopy = {
 }
 
 const fr: StoryCopy = {
-  h1: 'Livrez des modèles qu’on ne vous renvoie pas',
-  lead: 'Environ 4 modèles sur 10 vérifiés sur ce site avaient des erreurs ({e} sur {t}, novembre 2026). Trouvez les vôtres avant votre client.',
+  h1: 'Vos projets BIM, de la première version à la livraison',
+  lead: 'Vérifiez une maquette gratuitement, envoyez un rapport au client ou suivez les versions en solo ou en équipe.',
+  validationStat: 'Environ 4 modèles sur 10 vérifiés sur ce site avaient des erreurs ({e} sur {t}, novembre 2026). Trouvez les vôtres avant votre client.',
   cta: 'Vérifier mon modèle gratuitement',
   toPlans: 'Voir les offres',
   scenesH2: 'D’un modèle renvoyé à une livraison certifiée',
@@ -151,8 +156,9 @@ const fr: StoryCopy = {
 }
 
 const pt: StoryCopy = {
-  h1: 'Entregue modelos que não lhe devolvem',
-  lead: 'Cerca de 4 em cada 10 modelos verificados neste site tinham erros ({e} de {t}, novembro de 2026). Encontre os seus antes do seu cliente.',
+  h1: 'Os seus projetos BIM, da primeira versão à entrega final',
+  lead: 'Verifique um modelo grátis, envie um relatório ao cliente ou acompanhe as versões a título individual ou em equipa.',
+  validationStat: 'Cerca de 4 em cada 10 modelos verificados neste site tinham erros ({e} de {t}, novembro de 2026). Encontre os seus antes do seu cliente.',
   cta: 'Verifique o seu modelo grátis',
   toPlans: 'Ver os planos',
   scenesH2: 'De um modelo devolvido a uma entrega certificada',
@@ -182,8 +188,9 @@ const pt: StoryCopy = {
 }
 
 const it: StoryCopy = {
-  h1: 'Consegna modelli che non ti tornano indietro',
-  lead: 'Circa 4 modelli su 10 verificati su questo sito avevano errori ({e} su {t}, novembre 2026). Trova i tuoi prima del tuo cliente.',
+  h1: 'I tuoi progetti BIM, dalla prima versione alla consegna finale',
+  lead: 'Verifica un modello gratis, invia un report al cliente o segui le versioni da solo o in gruppo.',
+  validationStat: 'Circa 4 modelli su 10 verificati su questo sito avevano errori ({e} su {t}, novembre 2026). Trova i tuoi prima del tuo cliente.',
   cta: 'Verifica il tuo modello gratis',
   toPlans: 'Vedi i piani',
   scenesH2: 'Da un modello respinto a una consegna certificata',
@@ -213,8 +220,9 @@ const it: StoryCopy = {
 }
 
 const ca: StoryCopy = {
-  h1: 'Lliura models que no et tornin',
-  lead: 'Prop de 4 de cada 10 models revisats en aquest web tenien errors ({e} de {t}, novembre de 2026). Troba els teus abans que el teu client.',
+  h1: 'Els teus projectes BIM, de la primera versió al lliurament final',
+  lead: 'Revisa un model de franc, lliura un informe al client o segueix l’historial dels projectes pel teu compte o en equip.',
+  validationStat: 'Prop de 4 de cada 10 models revisats en aquest web tenien errors ({e} de {t}, novembre de 2026). Troba els teus abans que el teu client.',
   cta: 'Revisa el teu model de franc',
   toPlans: 'Veure els plans',
   scenesH2: 'D’un model retornat a un lliurament certificat',
@@ -244,8 +252,9 @@ const ca: StoryCopy = {
 }
 
 const zh: StoryCopy = {
-  h1: '交付不会被退回的模型',
-  lead: '本站检查过的模型中约有十分之四存在错误（2026 年 11 月，{t} 个中有 {e} 个）。在客户发现之前先找到问题。',
+  h1: '从第一个版本到最终交付，管理你的 BIM 项目',
+  lead: '免费检查模型，向客户提交报告，或独自及与团队一起跟踪项目的每个版本。',
+  validationStat: '本站检查过的模型中约有十分之四存在错误（2026 年 11 月，{t} 个中有 {e} 个）。在客户发现之前先找到问题。',
   cta: '免费检查您的模型',
   toPlans: '查看方案',
   scenesH2: '从被退回的模型到经认证的交付',
@@ -275,8 +284,9 @@ const zh: StoryCopy = {
 }
 
 const ja: StoryCopy = {
-  h1: '差し戻されないモデルを納品する',
-  lead: 'このサイトでチェックされたモデルの約 10 件に 4 件にエラーがありました（2026 年 11 月、{t} 件中 {e} 件）。クライアントより先に見つけましょう。',
+  h1: 'BIM プロジェクトの初版から最終納品まで',
+  lead: 'モデルの無料チェック、顧客への報告書の提出、個人やチームでのバージョン管理ができます。',
+  validationStat: 'このサイトでチェックされたモデルの約 10 件に 4 件にエラーがありました（2026 年 11 月、{t} 件中 {e} 件）。クライアントより先に見つけましょう。',
   cta: '無料でモデルをチェック',
   toPlans: 'プランを見る',
   scenesH2: '差し戻されたモデルから、認証付きの納品へ',
@@ -306,8 +316,9 @@ const ja: StoryCopy = {
 }
 
 const th: StoryCopy = {
-  h1: 'ส่งมอบโมเดลที่ไม่ถูกตีกลับ',
-  lead: 'ประมาณ 4 ใน 10 ของโมเดลที่ตรวจบนเว็บไซต์นี้มีข้อผิดพลาด ({e} จาก {t}, พฤศจิกายน 2026) หาข้อผิดพลาดของคุณก่อนลูกค้าจะเจอ',
+  h1: 'ดูแลโครงการ BIM ตั้งแต่รุ่นแรกจนถึงส่งมอบงาน',
+  lead: 'ตรวจโมเดลฟรี ส่งรายงานให้ลูกค้า หรือติดตามประวัติแต่ละรุ่นด้วยตัวเองหรือร่วมกับทีม',
+  validationStat: 'ประมาณ 4 ใน 10 ของโมเดลที่ตรวจบนเว็บไซต์นี้มีข้อผิดพลาด ({e} จาก {t}, พฤศจิกายน 2026) หาข้อผิดพลาดของคุณก่อนลูกค้าจะเจอ',
   cta: 'ตรวจโมเดลของคุณฟรี',
   toPlans: 'ดูแผน',
   scenesH2: 'จากโมเดลที่ถูกตีกลับ สู่การส่งมอบที่ได้รับการรับรอง',
