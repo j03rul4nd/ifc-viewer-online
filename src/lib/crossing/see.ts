@@ -24,7 +24,7 @@ export interface Look {
   clear: boolean
   /** Dots where one ends and the other starts. */
   line: number
-  /** With `gap`: how much of the way from one to the other has nothing drawn over it or behind it, and is long enough to be seen. 0 to 1. */
+  /** With `gap`: how much of the way from one to the other has nothing drawn over it or behind it, is long enough to be seen and has room around. 0 to 1. */
   open: number
 }
 export interface Choice extends Stand { how: How; look: Look; /** Share of the picture that each one has, 0 to 1. */ share: [number, number] }
@@ -99,7 +99,15 @@ export function lookFrom(a: Tris, b: Tris, s: Stand, at: V3, o: Lens): Look {
     const { from, to } = o.gap, ends = [dotOf(from), dotOf(to)]
     // Not its two ends, that are on the pieces.
     for (let i = 1; i <= STEPS; i++) { const m = i / (STEPS + 1), q = dotOf(from.map((c, k) => c + (to[k] - c) * m) as unknown as V3); if (q.in && !za[q.y * e.w + q.x] && !zb[q.y * e.w + q.x]) open += 1 / STEPS }
-    open *= Math.min(1, Math.hypot(ends[0].x - ends[1].x, ends[0].y - ends[1].y) / (0.07 * e.w))
+    const long = Math.hypot(ends[0].x - ends[1].x, ends[0].y - ends[1].y)
+    open *= Math.min(1, long / (0.07 * e.w))
+    // Room around it too: seen level, a duct that goes round a post still looks as if it went across it, and the way is a slit over its edge.
+    if (open) {
+      const mx = Math.round((ends[0].x + ends[1].x) / 2), my = Math.round((ends[0].y + ends[1].y) / 2), want = Math.max(1, Math.min(0.3 * long, 0.12 * e.w)), r = Math.ceil(want)
+      let room = want
+      for (let y = Math.max(0, my - r); y <= Math.min(e.h - 1, my + r); y++) for (let x = Math.max(0, mx - r); x <= Math.min(e.w - 1, mx + r); x++) if (za[y * e.w + x] || zb[y * e.w + x]) room = Math.min(room, Math.hypot(x - mx, y - my))
+      open *= 0.3 + 0.7 * (room / want)
+    }
   }
   const { x, y, z, in: inside } = dotOf(at), front = inside ? Math.max(za[y * e.w + x], zb[y * e.w + x]) : 0
   return { of: n, seen, whole, alone, clear: inside && (!front || 1 / front >= z - (o.slack ?? 0.15)), line, open }

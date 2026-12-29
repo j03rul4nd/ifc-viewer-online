@@ -70,7 +70,9 @@ it('mended by going round: from the chosen place the empty way between the post 
   expect(gap.d).toBeCloseTo(0.5, 4)
   for (const aspect of [0.86, 1.5]) for (const from of [90, -90, 45, 0, 180, -135]) {
     const c = choose(post, was, at, { ...lens, aspect, from, free: { a: post, b: now, gap } })!, l = lookFrom(post, now, c, at, { ...lens, aspect, w: 160, gap })
-    expect(l.open, `${aspect} ${from}`).toBeGreaterThan(0.6)
+    expect(l.open, `${aspect} ${from}`).toBeGreaterThan(0.75)
+    // From above enough: level, it looks as if it still went across.
+    expect(c.p[1] - c.t[1], `${aspect} ${from}`).toBeGreaterThan(0.45 * Math.hypot(c.p[0] - c.t[0], c.p[1] - c.t[1], c.p[2] - c.t[2]))
     // And the crossing of before is still seen from there.
     expect(Math.min(...c.share)).toBeGreaterThan(0.01)
   }
@@ -81,4 +83,12 @@ it('mended: a thin pipe that nothing hides is not taken for a hidden one, and wh
   expect(howFrom(l)).toBe('solid')
   const behind = lookFrom(stairs, box([-1.6, 0.9, -1.6], [-0.4, 0.94, -1.56]), from, at, { ...lens, w: 160 })
   expect(howFrom(behind)).toBe(0)
+})
+it('mended by going round, with the side as the nearest: from high enough to see the way round, not level with it', () => {
+  const join = (...l: Tris[]): Tris => new Float32Array(l.flatMap((x) => [...x]))
+  const post = box([-0.15, 0, -0.15], [0.15, 3, 0.15]), was = box([-4, 2.2, -0.2], [4, 2.6, 0.2]), at: V3 = [0, 2.4, 0]
+  const now = join(box([-4, 2.2, -0.2], [-0.65, 2.6, 0.2]), box([-1.05, 2.2, -0.2], [-0.65, 2.6, 1.3]), box([-1.05, 2.2, 0.9], [1.35, 2.6, 1.3]), box([0.95, 2.2, -0.2], [1.35, 2.6, 1.3]), box([0.95, 2.2, -0.2], [4, 2.6, 0.2])), gap = gapOf(post, now)!
+  expect(gap.d).toBeCloseTo(0.5, 4)
+  const high = [0.7, 0.86, 1.5].flatMap((aspect) => [90, -90, 45, 0, 180, -135].map((from) => { const c = choose(post, was, at, { ...lens, aspect, from, free: { a: post, b: now, gap } })!, d = [0, 1, 2].map((k) => c.p[k] - c.t[k]); return Math.round((Math.asin(d[1] / Math.hypot(...d)) * 180) / Math.PI) }))
+  expect(Math.min(...high), high.join(' ')).toBeGreaterThanOrEqual(28)
 })
