@@ -151,6 +151,7 @@ const ClashScene = forwardRef<ClashViewerHandle, ClashViewerProps>(function Clas
   const wait = busy ? v('Taking the pictures…') : reading ? v('Opening {{name}}…', { name: fileName(reading) }) : c && !here ? v('Looking for the element…') : ''
   const nothing = !!here && !here.ok, through = here?.ok && (here.how === 0 || here.how === 1) ? both[here.how] : undefined
   const cover = busy || (reading && wait) || (c && !shown) || (old && stale) ? wait : nothing ? [...new Set(trouble)].join(' ') || v('It is in this version, but it has no 3D shape to show.') : ''
+  const said = [...new Set(trouble)].join(' ') || wait || (here?.ok && here.apart ? v('As they are drawn here, the two do not touch at this point: look at it before you decide.') : through ? v('The one of {{name}} is see-through here: it would hide the other.', { name: sideText(p.run, through.d, tr) }) : '')
 
   return (
     <section className={`flex flex-col min-h-0 min-w-0 text-[var(--text)] ${p.className ?? ''}`} data-testid="clash-viewer" data-clash={here?.at ?? ''} data-how={here?.how} data-share={here?.share?.map((x) => x.toFixed(4)).join()} data-state={!c ? 'empty' : wait ? 'busy' : nothing ? 'nothing' : 'ready'}>
@@ -166,7 +167,8 @@ const ClashScene = forwardRef<ClashViewerHandle, ClashViewerProps>(function Clas
           </li>
         ))}
       </ul>
-      <p role="status" className="m-0 pb-1 min-h-[18px] text-[12.5px] leading-[18px] text-[var(--text-dim)] empty:hidden">{[...new Set(trouble)].join(' ') || wait || (here?.ok && here.apart ? v('As they are drawn here, the two do not touch at this point: look at it before you decide.') : through ? v('The one of {{name}} is see-through here: it would hide the other.', { name: sideText(p.run, through.d, tr) }) : '')}</p>
+      {/* What the picture already says in its place is said once: here only to who does not see it. */}
+      <p role="status" className={said === cover ? 'sr-only' : 'm-0 pb-1 min-h-[18px] text-[12.5px] leading-[18px] text-[var(--text-dim)] empty:hidden'}>{said}</p>
       <div className="relative flex-1 min-h-[260px] scroll-my-[80px] overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]">
         <iframe ref={frame} title={v('The clash')} src={src} className="absolute inset-0 w-full h-full border-0" />
         {ring && <span aria-hidden className={`${FOCUS_RING} z-[1]`} />}
