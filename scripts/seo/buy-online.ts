@@ -5,7 +5,10 @@
 //
 //   npx tsx scripts/seo/sale-pages.ts on      (off: back)
 //
-// That runs generate-pricing-pages.ts, generate-plan-pages.ts and generate-founder-pages.ts
+// Or by itself, with the moment in the variable (src/lib/cloud/opens-at.ts): the pages
+// stay off in the tree and the build adds the ones for sale (sale-pages.ts, stageOpening).
+//
+// `on` runs generate-pricing-pages.ts, generate-plan-pages.ts and generate-founder-pages.ts
 // with it; the build stops when they were written for the other state.
 //
 // PRICING_BUY_ONLINE does it for the static pages alone. Read from the shell
@@ -15,11 +18,12 @@
 import path from 'path'
 import { readFileSync } from 'fs'
 import type { PricingLang } from '../../src/lib/pricing/pricing-paths'
+import { openNow } from '../../src/lib/cloud/opens-at'
 import { conversionLimitValues } from '../../src/lib/plans/conversion-limits'
 import { withdrawalLabel, withdrawalPath } from '../../src/lib/withdrawal/withdrawal-paths'
 
 export function buyOnline(env: Record<string, string | undefined> = process.env): boolean {
-  return [env.VITE_BILLING_ENABLED, env.PRICING_BUY_ONLINE].some((v) => /^(1|true)$/i.test(String(v ?? '').trim()))
+  return [env.VITE_BILLING_ENABLED, env.PRICING_BUY_ONLINE].some((v) => openNow(v))
 }
 
 export const BUY_ONLINE = buyOnline()

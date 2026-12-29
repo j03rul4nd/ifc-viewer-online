@@ -17,6 +17,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { opensLater } from '../../src/lib/cloud/opens-at'
 import { PRICING_LANGS, type PricingLang } from '../../src/lib/pricing/pricing-paths'
 import { LEGAL_CONTACT, withdrawalLabel, withdrawalPath } from '../../src/lib/withdrawal/withdrawal-paths'
 import { buyOnline } from './buy-online'
@@ -226,8 +227,8 @@ export function stampWithdrawalApi(dist: string, api: string | undefined): numbe
 /** Selling without a working withdrawal function is not allowed: such a build stops here. */
 export function requireWithdrawalApi(env: Record<string, unknown>): void {
   const on = buyOnline({ VITE_BILLING_ENABLED: String(env.VITE_BILLING_ENABLED ?? '') })
-  if (on && !apiBase(env.VITE_API_URL as string | undefined)) {
-    throw new Error('VITE_BILLING_ENABLED is on and VITE_API_URL is missing or is not an http(s) address: /withdrawal/ could not send anything. Set VITE_API_URL, or build with billing off.')
+  if ((on || opensLater(env.VITE_BILLING_ENABLED)) && !apiBase(env.VITE_API_URL as string | undefined)) {
+    throw new Error('VITE_BILLING_ENABLED is on, or opens by itself, and VITE_API_URL is missing or is not an http(s) address: /withdrawal/ could not send anything. Set VITE_API_URL, or build with billing off.')
   }
 }
 

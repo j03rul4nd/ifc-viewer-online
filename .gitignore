@@ -102,4 +102,6 @@ public/models/wukang/
 
 # written by cf-pages/prepare.mjs
 cf-pages/lib/media-sizes.json
+cf-pages/lib/opening.json
+cf-pages/functions/**/*opening*.js
 scripts/og/foldable-raw/*-??.jpg

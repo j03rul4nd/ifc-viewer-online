@@ -4,13 +4,13 @@
 // /subscribe list with source `checkout_disabled:<surface>`. Pure helpers —
 // storage is injectable so the logic is unit-tested without a DOM.
 
+import { openNow } from './opens-at'
 import { subscribeEmail, type SubscribeResult } from '../subscribe'
 import { trackEmailCaptured, trackProReserveClicked, trackWaitlistJoined, type ProReserveSurface } from '../analytics'
 
-/** Billing is on only when VITE_BILLING_ENABLED is exactly "true" or "1". */
+/** Billing is on when VITE_BILLING_ENABLED is "true" or "1", or a moment already past (opens-at.ts). */
 export function isBillingEnabled(env: Record<string, unknown> = import.meta.env): boolean {
-  const v = String(env.VITE_BILLING_ENABLED ?? '').trim().toLowerCase()
-  return v === 'true' || v === '1'
+  return openNow(env.VITE_BILLING_ENABLED)
 }
 
 /** Checkout error codes that mean "payments are not open", never a real failure. */

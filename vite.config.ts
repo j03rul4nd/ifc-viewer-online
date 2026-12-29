@@ -9,7 +9,7 @@ import { generateBlogPages } from './scripts/seo/generate-blog-pages'
 import { READER_LOCALES, READER_VENDOR, workspaceIcons } from './scripts/seo/reader-vendor'
 import { generateLegalPages } from './scripts/seo/generate-legal-pages'
 import { requireWithdrawalApi, stampWithdrawalApi } from './scripts/seo/generate-withdrawal-pages'
-import { requireSalePages } from './scripts/seo/sale-pages'
+import { requireSalePages, stageOpening } from './scripts/seo/sale-pages'
 import { generateEbookPage } from './scripts/seo/generate-ebook-page'
 import { generateMspPage } from './scripts/seo/generate-msp-page'
 import { generateTwinBuilderPage } from './scripts/seo/generate-twin-builder-page'
@@ -178,11 +178,11 @@ function generateRuleFixPages(): import('vite').Plugin {
 // Generates dist/privacy/index.html + dist/terms/index.html for GH Pages SPA
 // routing and crawlable <head> metadata without SSR.
 function generateLegalPageShells(): import('vite').Plugin {
-  let api: string | undefined
+  let api: string | undefined, env: Record<string, unknown> = {}
   return {
     name: 'generate-legal-page-shells',
     apply: 'build',
-    configResolved(c) { requireWithdrawalApi(c.env); requireSalePages(c.env, path.resolve(__dirname, 'public')); api = c.env.VITE_API_URL as string | undefined },
+    configResolved(c) { requireWithdrawalApi(c.env); requireSalePages(c.env, path.resolve(__dirname, 'public')); api = c.env.VITE_API_URL as string | undefined; env = c.env },
     closeBundle() {
       const distDir = path.resolve(__dirname, 'dist')
       if (!existsSync(distDir)) return
@@ -192,6 +192,9 @@ function generateLegalPageShells(): import('vite').Plugin {
       console.log(`\n  ✓ Legal pages: ${r.pages} shells (privacy + terms) · ${status}\n`)
       // /withdrawal/ is a static page: only the build knows where the API is.
       const w = stampWithdrawalApi(distDir, api)
+      const opening = stageOpening(distDir, env)
+      // eslint-disable-next-line no-console
+      if (opening) console.log(`  ✓ Billing opens by itself at ${String(env.VITE_BILLING_ENABLED)}: ${opening} pages for sale in _open/\n`)
       // eslint-disable-next-line no-console
       console.log(w ? `  ✓ Withdrawal pages: API set in ${w}\n` : '  ⚠ Withdrawal pages: no VITE_API_URL, they only offer the mail address\n')
     },

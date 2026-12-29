@@ -7,6 +7,8 @@
 // Checking files on our servers is another service and does not exist yet: no
 // plan offers it, and the test fails if one does without "(coming)".
 
+import { openNow } from '../cloud/opens-at'
+
 /** Largest IFC a free account can have converted. */
 export const FREE_CONVERT_MAX_MB = 150
 /** Largest IFC Pro converts. */
@@ -43,7 +45,7 @@ const viteEnv = (): Record<string, unknown> => import.meta.env ?? {}
  * switch (BUY_ONLINE), which follows the same variable.
  */
 export function proConversionLive(env: Record<string, unknown> = viteEnv()): boolean {
-  return /^(1|true)$/i.test(String(env.VITE_BILLING_ENABLED ?? '').trim())
+  return openNow(env.VITE_BILLING_ENABLED)
 }
 
 /**

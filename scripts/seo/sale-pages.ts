@@ -11,11 +11,12 @@
 // The build may open more than the pages say, never less.
 
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PRICING_LANGS, pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { founderPath } from '../../src/lib/founder/founder-list'
+import { opensAt, opensLater } from '../../src/lib/cloud/opens-at'
 import { buyOnline } from './buy-online'
 import { WORKSPACE_FLAGS, workspaceReady } from './workspace-ready'
 import { DETAIL_PLANS } from './pricing/plan-detail-copy'
@@ -54,6 +55,23 @@ export function requireSalePages(env: Record<string, unknown>, publicDir: string
     '  npm run build',
     `Or build with billing ${want === 'on' ? 'off' : 'on'}.`,
   ].join('\n'))
+}
+
+/**
+ * Billing that opens by itself: the pages for sale go to dist/_open/, beside today's,
+ * with the moment in opens-at.json. cf-pages/prepare.mjs turns that into the functions
+ * that change one for the other. Returns how many pages, 0 when nothing opens later.
+ */
+export function stageOpening(dist: string, env: Record<string, unknown>): number {
+  const out = join(dist, '_open'), at = env.VITE_BILLING_ENABLED
+  rmSync(out, { recursive: true, force: true })
+  if (!opensLater(at)) return 0
+  // In a process of its own: the generators read the switch when they load. One line for the shell (npx is a .cmd on Windows).
+  const r = spawnSync(`npx --yes tsx scripts/seo/sale-pages.ts on${workspaceReady(env) ? ' --workspace' : ''} --out "${out}"`, { cwd: join(HERE, '../..'), stdio: 'inherit', shell: true })
+  const missing = SALE_PAGES.filter((p) => stateOf(join(out, p, 'index.html')) !== 'on')
+  if (r.status !== 0 || missing.length) throw new Error(`The pages for the day billing opens were not written: ${missing.length} of ${SALE_PAGES.length} missing`)
+  writeFileSync(join(out, 'opens-at.json'), JSON.stringify({ at: new Date(opensAt(at)!).toISOString(), pages: SALE_PAGES }) + '\n')
+  return SALE_PAGES.length
 }
 
 function main(): void {

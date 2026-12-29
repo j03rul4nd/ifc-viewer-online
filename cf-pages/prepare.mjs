@@ -5,6 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { openingFunctions } from './lib/opening.js'
 import { indexEntry, notFoundPage } from './not-found.mjs'
 import { LANGS, buildRedirects, expand, lostAddresses } from './routes.mjs'
 
@@ -47,6 +48,21 @@ for (const f of ['_redirects', '_headers', 'search-index', '404.html', ...LANGS.
 const models = join(dist, 'models')
 const modelDirs = existsSync(models) ? readdirSync(models).filter((d) => d !== 'video-demo') : []
 for (const d of modelDirs) rmSync(join(models, d), { recursive: true, force: true })
+
+// 1c. Billing that opens by itself (scripts/seo/sale-pages.ts, stageOpening): one
+// function for each address with a page for sale, and one that hides their folder.
+// Without a date there are none, and those pages stay plain files.
+const staged = join(dist, '_open/opens-at.json')
+const opening = existsSync(staged) ? JSON.parse(readFileSync(staged, 'utf8')) : { at: null, pages: [] }
+rmSync(staged, { force: true })
+const functions = join(root, 'cf-pages/functions')
+for (const f of readdirSync(functions, { recursive: true })) if (f.endsWith('[[opening]].js')) rmSync(join(functions, f))
+writeFileSync(join(root, 'cf-pages/lib/opening.json'), JSON.stringify(opening) + '\n')
+for (const [dir, code] of openingFunctions(opening)) {
+  mkdirSync(join(functions, dir), { recursive: true })
+  writeFileSync(join(functions, dir, '[[opening]].js'), code)
+}
+if (opening.at) console.log(`billing opens by itself at ${opening.at}: ${opening.pages.length} pages change then`)
 
 // 1b. The size of every film, for the function that answers byte ranges (lib/range.js).
 const sizes = {}
@@ -102,7 +118,7 @@ for (const e of readdirSync(dist, { recursive: true, withFileTypes: true })) {
 // and a search over the titles of the site's pages.
 const lists = Object.fromEntries(['en', ...LANGS].map((l) => [l, []]))
 for (const file of uploadFiles()) {
-  if (!file.endsWith('.html')) continue
+  if (!file.endsWith('.html') || file.startsWith('/_open/')) continue
   const found = indexEntry(file, readFileSync(join(dist, file), 'utf8'))
   if (found) lists[found.lang].push(found.entry)
 }
