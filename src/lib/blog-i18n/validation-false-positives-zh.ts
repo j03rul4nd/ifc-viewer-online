@@ -38,7 +38,7 @@ const T: FalsePositivesText = {
   why2: '每一种都会把导出程序的一个设计选择变成数百条相同的消息。下面是我们在 Civil 3D、Revit 和 Tekla 的真实导出中发现的情况，以及验证器现在的处理方式。',
   siteH: '1. 直接包含在 IfcSite 中的构件',
   site1: '在所有 IFC 版本中，IfcSite 都是有效的空间容器。排水模型通常是这样的：',
-  site2: '在 IFC 4.3 中，以及在任何没有 IfcBuilding 的模型（排水、道路、景观）中，这些构件不会被标记。在 IFC2x3 和 IFC4 建筑模型中，只有散放在场地上的建筑专用类会收到警告：墙、楼板、门、窗、屋顶、楼梯、柱、梁、饰面和家具。场地上的管道、栏杆、基础和室外工程是正常的，不会被报告。',
+  site2: '在 IFC 4.3 中，以及在任何没有 IfcBuilding 的模型（排水、道路、景观）中，这些构件不会被标记。在 IFC2x3 和 IFC4 建筑模型中，只有散放在场地上的建筑专用类会收到提示信息，因为花园围墙放在那里可能是正确的：墙、楼板、门、窗、屋顶、楼梯、柱、梁、饰面和家具。场地上的管道、栏杆、基础和室外工程是正常的，不会被报告。',
   facilityH: '2. 作为空间结构的 IFC 4.3 设施',
   facility1: 'IFC 4.3 新增了 IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility 和通用的 IfcFacility，每种都有各自的部分（IfcRoadPart、IfcBridgePart 等）。验证器把它们当作空间结构处理，就像建筑和它的楼层一样：',
   facility2: '层级规则检查设施位于场地或项目之下，部分位于其设施之下。例如，如果模型中有 IfcRoad，但一些构件仍散放在场地上，你会收到一条注明该设施名称的提示信息，从而知道它们大概应该放在哪里。这是提示，不是错误。',
@@ -62,7 +62,7 @@ const T: FalsePositivesText = {
     headers: ['情况', '典型误报', '我们的验证器报告'],
     rows: [
       ['IfcSite 中的构件（IFC 4.3 或无建筑）', '每个构件一个错误', '无'],
-      ['IfcSite 中的建筑类（IFC2x3/IFC4 建筑）', '错误', '警告'],
+      ['IfcSite 中的建筑类（IFC2x3/IFC4 建筑）', '错误', '提示信息'],
       ['IfcRoad / IfcBridge / IfcRailway 及其部分', '未知容器', '空间结构；注明设施名称的提示'],
       ['IFC4X3_ADD2、IFC2X3_TC1', '未知模式', '规范化后的模式'],
       ['无 IfcBuilding（IFC 4.3 / 基础设施）', '错误', '无'],

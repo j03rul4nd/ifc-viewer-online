@@ -16161,7 +16161,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       { type: "h2", text: "3. Contêiner errado" },
       {
         type: "p",
-        text: "O elemento tem um contêiner, mas é o errado — colocado diretamente dentro de IfcSite em vez de dentro de um pavimento. O posicionamento no nível de Site só é válido para elementos de infraestrutura. Paredes ou pilares dentro de IfcSite confundem toda ferramenta a jusante, do Navisworks ao Solibri.",
+        text: "O elemento tem um contêiner, mas é o errado — colocado diretamente dentro de IfcSite em vez de dentro de um pavimento. O esquema permite isso, e é correto para tubulações, áreas externas ou um muro de jardim. Paredes ou pilares do edifício dentro de IfcSite confundem toda ferramenta a jusante, do Navisworks ao Solibri.",
       },
       { type: "h2", text: "4. Agregados quebrados" },
       {
@@ -20594,7 +20594,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         items: [
           "Unicidade do GlobalId: toda entidade IfcRoot precisa ter um GlobalId único de 22 caracteres, usando o alfabeto base-64 do IFC. GlobalIds duplicados são uma violação de schema que os parsers aceitam, mas que corrompem silenciosamente os workflows de BCF, o versionamento no CDE e os registros de ativos de FM.",
           "Conformidade de formato do GlobalId: o primeiro caractere de um GlobalId IFC válido codifica apenas os valores de 0 a 3 (dois bits significativos de um UUID de 128 bits). Scripts que truncam UUIDs de forma ingênua produzem caracteres iniciais fora do intervalo válido — inválido segundo a especificação, tolerado pela maioria dos parsers, rejeitado por validadores rígidos. A nossa verificação testa o comprimento e os caracteres, não este primeiro.",
-          "Completude da hierarquia espacial: o schema IFC exige IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey. Nós ausentes (um Building diretamente sob o Project, elementos físicos posicionados no IfcSite) são violações de schema com consequências reais mais adiante no processo.",
+          "Completude da hierarquia espacial: o schema IFC exige IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey. Nós ausentes (um Building diretamente sob o Project, um pavimento fora de qualquer edifício) são violações de schema com consequências reais mais adiante no processo.",
           "Integridade da cadeia de IfcRelAggregates: as entidades de relacionamento que constroem a árvore espacial precisam referenciar entidades existentes. Referências soltas — quando um relacionamento aponta para uma entidade excluída ou ausente — quebram a navegação na árvore em todas as ferramentas seguintes.",
           "IfcRelContainedInSpatialStructure: elementos físicos precisam estar contidos em um elemento espacial (normalmente um IfcBuildingStorey). Elementos sem relação de contenção são órfãos — invisíveis na navegação espacial da maioria das ferramentas.",
           "Exatamente um IfcProject: todo arquivo IFC válido precisa conter exatamente um IfcProject como raiz da hierarquia. Submodelos que o omitem são processados sem erro, mas não têm âncora espacial.",

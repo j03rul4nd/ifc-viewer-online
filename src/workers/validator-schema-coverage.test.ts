@@ -8,9 +8,10 @@
 // written here. A class that starts (or stops) being reported fails the test,
 // and the lists below are where that decision is taken.
 
+import { readFileSync } from 'node:fs'
 import { describe, it, expect, beforeAll, vi } from 'vitest'
 import * as WebIFC from 'web-ifc'
-import { DEFAULT_RULES } from '../types'
+import { DEFAULT_RULES, RULE_METADATA } from '../types'
 import type { ValidationIssue, ValidationResult } from '../types'
 import { BUILDING_LEVEL_TYPES, FACILITY_PART_TYPES, FACILITY_TYPES, NETWORK_TYPES, NEVER_CONTAINED_TYPES } from './validator-classes'
 
@@ -457,5 +458,20 @@ describe('auto-fix does not move what is in the right place', () => {
     ].join('\n')
     const { report } = autoFixIfc(src, { fixMissingType: false, fixDuplicateName: false })
     expect(report.containment).toEqual({ contained: 2, moved: 0, leftAmbiguous: 0 }) // 903 and 904
+  })
+})
+
+// ── The severity shown for a rule ─────────────────────────────────────────────
+
+describe('the severity listed for a rule', () => {
+  it('is one the worker really gives it', () => {
+    const source = readFileSync(new URL('./validator.worker.ts', import.meta.url), 'utf8')
+    const given = new Map<string, Set<string>>()
+    for (const [, rule, severity] of source.matchAll(/ruleId: '(RULE_\w+)',\s*severity: '(\w+)',/g)) {
+      given.set(rule, (given.get(rule) ?? new Set()).add(severity))
+    }
+    expect(given.size).toBeGreaterThan(30)
+    const wrong = [...given].filter(([rule, severities]) => RULE_METADATA[rule] && !severities.has(RULE_METADATA[rule].defaultSeverity))
+    expect(wrong.map(([rule]) => rule)).toEqual([])
   })
 })

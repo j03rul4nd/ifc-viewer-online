@@ -38,7 +38,7 @@ const T: FalsePositivesText = {
   why2: 'Cadascuna converteix una decisió de disseny de l\'exportador en centenars de missatges idèntics. Els casos següents són els que vam trobar en exportacions reals de Civil 3D, Revit i Tekla, i com els tracta ara el validador.',
   siteH: '1. Elements continguts directament a IfcSite',
   site1: 'IfcSite és un contenidor espacial vàlid en totes les versions d\'IFC. Un model de sanejament sol tenir aquest aspecte:',
-  site2: 'En IFC 4.3, i en qualsevol model sense IfcBuilding (sanejament, carreteres, paisatgisme), aquests elements no es marquen. En models d\'edificació IFC2x3 i IFC4, només les classes pròpies d\'edifici soltes a l\'emplaçament reben un avís: murs, forjats, portes, finestres, cobertes, escales, pilars, bigues, revestiments i mobiliari. Canonades, baranes, fonaments i urbanització a l\'emplaçament són correctes i no s\'assenyalen.',
+  site2: 'En IFC 4.3, i en qualsevol model sense IfcBuilding (sanejament, carreteres, paisatgisme), aquests elements no es marquen. En models d\'edificació IFC2x3 i IFC4, només les classes pròpies d\'edifici soltes a l\'emplaçament reben una nota informativa, perquè un mur de jardí hi pot ser correcte: murs, forjats, portes, finestres, cobertes, escales, pilars, bigues, revestiments i mobiliari. Canonades, baranes, fonaments i urbanització a l\'emplaçament són correctes i no s\'assenyalen.',
   facilityH: '2. Instal·lacions IFC 4.3 com a estructura espacial',
   facility1: 'IFC 4.3 afegeix IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility i el genèric IfcFacility, cadascun amb les seves parts (IfcRoadPart, IfcBridgePart, etc.). El validador els tracta com a estructura espacial, igual que un edifici i les seves plantes:',
   facility2: 'La regla de jerarquia comprova que les instal·lacions pengen d\'un emplaçament o del projecte, i que les parts pengen de la seva instal·lació. Si un model té, per exemple, un IfcRoad i alguns elements continuen solts a l\'emplaçament, reps una indicació informativa que anomena la instal·lació, perquè sàpigues on haurien d\'anar probablement. És una indicació, no un error.',
@@ -62,7 +62,7 @@ const T: FalsePositivesText = {
     headers: ['Cas', 'Fals positiu típic', 'Què informa el nostre validador'],
     rows: [
       ['Elements a IfcSite (IFC 4.3 o sense edifici)', 'Error a cada element', 'Res'],
-      ['Classes d\'edifici a IfcSite (edifici IFC2x3/IFC4)', 'Error', 'Avís'],
+      ['Classes d\'edifici a IfcSite (edifici IFC2x3/IFC4)', 'Error', 'Nota informativa'],
       ['IfcRoad / IfcBridge / IfcRailway i parts', 'Contenidor desconegut', 'Estructura espacial; indicació amb el nom de la instal·lació'],
       ['IFC4X3_ADD2, IFC2X3_TC1', 'Esquema desconegut', 'Esquema normalitzat'],
       ['Sense IfcBuilding (IFC 4.3 / infraestructura)', 'Error', 'Res'],

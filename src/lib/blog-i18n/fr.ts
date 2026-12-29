@@ -16145,7 +16145,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "3. Mauvais conteneur" },
       {
         type: "p",
-        text: "L'élément a un conteneur, mais ce n'est pas le bon — placé directement dans IfcSite au lieu d'un niveau. Le placement au niveau du site n'est valide que pour les éléments d'infrastructure. Des murs ou des poteaux dans IfcSite perturberont tout outil en aval, de Navisworks à Solibri.",
+        text: "L'élément a un conteneur, mais ce n'est pas le bon — placé directement dans IfcSite au lieu d'un niveau. Le schéma l'autorise, et c'est correct pour des canalisations, des aménagements extérieurs ou un mur de jardin. Des murs ou des poteaux du bâtiment dans IfcSite perturberont tout outil en aval, de Navisworks à Solibri.",
       },
       { type: "h2", text: "4. Agrégats brisés" },
       {
@@ -20602,7 +20602,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         items: [
           "Unicité du GlobalId : chaque entité IfcRoot doit avoir un GlobalId unique de 22 caractères utilisant l'alphabet base 64 de l'IFC. Les GUID en double constituent une violation du schéma que les analyseurs acceptent mais qui corrompt silencieusement les workflows BCF, le versionnage en CDE et les registres d'actifs FM (gestion de patrimoine).",
           "Conformité du format du GlobalId : le premier caractère d'un GlobalId IFC valide n'encode que les valeurs 0 à 3 (deux bits significatifs d'un UUID 128 bits). Les scripts qui tronquent naïvement des UUID produisent des premiers caractères hors plage — invalides selon la spécification, tolérés par la plupart des analyseurs, rejetés par les validateurs stricts. Notre propre contrôle vérifie la longueur et les caractères, pas ce premier caractère.",
-          "Complétude de la hiérarchie spatiale : le schéma IFC impose IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey. Des nœuds manquants (un Building directement sous Project, des éléments physiques placés dans IfcSite) sont des violations du schéma aux conséquences réelles en aval.",
+          "Complétude de la hiérarchie spatiale : le schéma IFC impose IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey. Des nœuds manquants (un Building directement sous Project, un étage hors de tout bâtiment) sont des violations du schéma aux conséquences réelles en aval.",
           "Intégrité de la chaîne IfcRelAggregates : les entités de relation qui construisent l'arbre spatial doivent référencer des entités existantes. Les références orphelines — lorsqu'une relation pointe vers une entité supprimée ou manquante — cassent la navigation dans l'arbre pour tous les outils en aval.",
           "IfcRelContainedInSpatialStructure : les éléments physiques doivent être contenus dans un élément spatial (généralement IfcBuildingStorey). Les éléments sans relation de contenance sont orphelins — invisibles dans la navigation spatiale de la plupart des outils.",
           "Exactement un IfcProject : tout fichier IFC valide doit contenir exactement un IfcProject comme racine de la hiérarchie. Les sous-maquettes qui l'omettent s'analysent sans erreur mais n'ont aucune ancre spatiale.",

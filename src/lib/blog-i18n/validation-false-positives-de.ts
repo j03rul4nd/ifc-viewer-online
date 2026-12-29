@@ -38,7 +38,7 @@ const T: FalsePositivesText = {
   why2: 'Jede davon macht aus einer Designentscheidung des Exporters Hunderte identische Meldungen. Die folgenden Fälle haben wir in echten Exporten aus Civil 3D, Revit und Tekla gefunden, und so behandelt der Validator sie jetzt.',
   siteH: '1. Elemente direkt in IfcSite',
   site1: 'IfcSite ist in jeder IFC-Version ein gültiger räumlicher Container. Ein Entwässerungsmodell sieht typischerweise so aus:',
-  site2: 'In IFC 4.3 und in jedem Modell ohne IfcBuilding (Entwässerung, Straßen, Landschaft) werden diese Elemente nicht markiert. In IFC2x3- und IFC4-Gebäudemodellen erhalten nur gebäudetypische Klassen lose auf dem Grundstück eine Warnung: Wände, Decken, Türen, Fenster, Dächer, Treppen, Stützen, Träger, Bekleidungen und Möbel. Rohre, Geländer, Fundamente und Außenanlagen auf dem Grundstück sind in Ordnung und werden nicht gemeldet.',
+  site2: 'In IFC 4.3 und in jedem Modell ohne IfcBuilding (Entwässerung, Straßen, Landschaft) werden diese Elemente nicht markiert. In IFC2x3- und IFC4-Gebäudemodellen erhalten nur gebäudetypische Klassen lose auf dem Grundstück einen Hinweis, denn eine Gartenmauer kann dort richtig sein: Wände, Decken, Türen, Fenster, Dächer, Treppen, Stützen, Träger, Bekleidungen und Möbel. Rohre, Geländer, Fundamente und Außenanlagen auf dem Grundstück sind in Ordnung und werden nicht gemeldet.',
   facilityH: '2. IFC-4.3-Anlagen als räumliche Struktur',
   facility1: 'IFC 4.3 ergänzt IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility und das generische IfcFacility, jeweils mit ihren Teilen (IfcRoadPart, IfcBridgePart usw.). Der Validator behandelt sie als räumliche Struktur, genau wie ein Gebäude und seine Geschosse:',
   facility2: 'Die Hierarchieregel prüft, dass Anlagen unter einem Grundstück oder dem Projekt liegen und Teile unter ihrer Anlage. Hat ein Modell zum Beispiel ein IfcRoad und liegen einige Elemente noch lose auf dem Grundstück, erhalten Sie einen Info-Hinweis, der die Anlage nennt, damit Sie wissen, wohin sie vermutlich gehören. Es ist ein Hinweis, kein Fehler.',
@@ -62,7 +62,7 @@ const T: FalsePositivesText = {
     headers: ['Fall', 'Typisches Falsch-Positiv', 'Was unser Validator meldet'],
     rows: [
       ['Elemente in IfcSite (IFC 4.3 oder ohne Gebäude)', 'Fehler an jedem Element', 'Nichts'],
-      ['Gebäudeklassen in IfcSite (Gebäude IFC2x3/IFC4)', 'Fehler', 'Warnung'],
+      ['Gebäudeklassen in IfcSite (Gebäude IFC2x3/IFC4)', 'Fehler', 'Hinweis'],
       ['IfcRoad / IfcBridge / IfcRailway und Teile', 'Unbekannter Container', 'Räumliche Struktur; Info-Hinweis mit Anlagenname'],
       ['IFC4X3_ADD2, IFC2X3_TC1', 'Unbekanntes Schema', 'Normalisiertes Schema'],
       ['Kein IfcBuilding (IFC 4.3 / Infrastruktur)', 'Fehler', 'Nichts'],

@@ -1280,7 +1280,9 @@ async function ruleWrongContainer(
   //    site probably belong to it → info. Not for what is at home on the site
   //    anyway (SITE_LEVEL_TYPES: networks, terrain, trees; issue 1087);
   //  - a building, in IFC2x3/IFC4: building-only classes (walls, doors…) loose
-  //    on the site → warning. Pipes, railings, foundations, landscape stay quiet;
+  //    on the site → info: a garden wall belongs there, a forgotten storey does
+  //    not, and the file cannot tell them apart. Pipes, railings, foundations,
+  //    landscape stay quiet;
   //  - neither (civil, drainage-only, landscape models): nothing to say.
   const facilities: number[] = []
   for (const t of FACILITY_TYPES) {
@@ -1312,13 +1314,10 @@ async function ruleWrongContainer(
       const containerId = idx.contained.get(id)
       if (containerId === undefined || idx.entityTypes.get(containerId) !== IFCSITE) continue
 
-      let severity: 'warning' | 'info'
       let message: string
       if (checkBuildingOnly && BUILDING_ONLY_TYPES.has(typeId)) {
-        severity = 'warning'
         message = 'Element is directly contained in IfcSite while the model has a building — consider placing it in a Building or Storey'
       } else if (facilities.length > 0 && !atHomeOnSite(id, typeId)) {
-        severity = 'info'
         message = `Element is directly contained in IfcSite while the model has ${facilityLabel} — consider placing it in that facility or one of its parts`
       } else continue
 
@@ -1327,7 +1326,7 @@ async function ruleWrongContainer(
         issues.push({
           id: newIssueId(),
           ruleId: 'RULE_WRONG_CONTAINER',
-          severity,
+          severity: 'info',
           expressId: id,
           globalId: getStr(ent.GlobalId),
           ifcClass: TYPE_NAME[typeId] ?? ifcClassNameFromCode(typeId) ?? 'IfcElement',

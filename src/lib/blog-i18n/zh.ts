@@ -13802,7 +13802,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "3. 容器错误" },
       {
         type: "p",
-        text: "构件有容器，但容器不对：它被直接放在 IfcSite 下，而不是某个楼层中。只有基础设施构件放在场地层级才是合理的。放在 IfcSite 下的墙或柱，会让从 Navisworks 到 Solibri 的每一个下游工具都无所适从。",
+        text: "构件有容器，但容器不对：它被直接放在 IfcSite 下，而不是某个楼层中。模式允许这样做，对管道、室外工程或花园围墙来说也是正确的。但放在 IfcSite 下的建筑墙体或柱，会让从 Navisworks 到 Solibri 的每一个下游工具都无所适从。",
       },
       { type: "h2", text: "4. 聚合关系断裂" },
       {
@@ -17577,7 +17577,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         items: [
           "GlobalId 唯一性：每个 IfcRoot 实体都必须有一个唯一的、22 个字符的 GlobalId，并使用 IFC 的 base-64 字母表。重复的 GlobalId 属于模式违规，解析器虽然接受，却会悄无声息地破坏 BCF 工作流程、CDE 版本管理和设施管理（FM）资产台账。",
           "GlobalId 格式合规：有效 IFC GlobalId 的首字符只能编码 0–3 的值（对应 128 位 UUID 中的两个有效位）。简单粗暴地截断 UUID 的脚本会生成超出范围的首字符：按规范属于无效，大多数解析器可以容忍，严格的验证工具则会拒收。我们的检查只验证长度和字符集，不检查首字符的范围。",
-          "空间层级完整性：IFC 模式规定了 IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey 的层级。缺失节点（例如 Building 直接位于 Project 之下，或实体构件直接放在 IfcSite 中）属于模式违规，会在下游造成实实在在的后果。",
+          "空间层级完整性：IFC 模式规定了 IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey 的层级。缺失节点（例如 Building 直接位于 Project 之下，或楼层不属于任何建筑）属于模式违规，会在下游造成实实在在的后果。",
           "IfcRelAggregates 关系链的完整性：构建空间树的关系实体必须引用实际存在的实体。悬空引用（关系指向已删除或缺失的实体）会让所有下游工具都无法正常浏览这棵树。",
           "IfcRelContainedInSpatialStructure：实体构件必须包含在某个空间结构元素中（通常是 IfcBuildingStorey）。没有包含关系的构件就是孤立构件，在大多数工具的空间导航中都看不到。",
           "有且仅有一个 IfcProject：每个有效的 IFC 文件都必须恰好包含一个 IfcProject 作为层级的根节点。省略了它的子模型解析时不会报错，但没有空间锚点。",
