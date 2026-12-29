@@ -18,6 +18,7 @@ import { PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pric
 import { PRICES } from './pricing/pricing-data'
 import { COPY } from './pricing/pricing-i18n'
 import { isoCss, isoFigure, PLAN_EXPLAINERS } from './pricing/iso-explainers'
+import { PAGE_COPY } from './pricing/pricing-page-copy'
 import { DETAIL_COPY, DETAIL_PLANS, type DetailPlan } from './pricing/plan-detail-copy'
 import { PAGE_CSS, esc, eur, CLOCK, LOGO, SUN, MOON } from './generate-pricing-pages'
 import { withSiteHeader } from './landing-chrome'
@@ -115,6 +116,7 @@ export function planMeta(lang: PricingLang, plan: DetailPlan): { title: string; 
 
 export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
   const c = COPY[lang], d = DETAIL_COPY[lang], t = d.plans[plan], v = vars(lang, plan), f = (s: string) => esc(fill(s, v))
+  const { scenario, steps } = PAGE_COPY[lang].example
   const url = SITE + planPath(lang, plan)
   const { title, description } = planMeta(lang, plan)
   const notify = `${pricingPath(lang)}?plan=${plan}#notify`
@@ -190,9 +192,11 @@ ${alternates}
       <p class="lead">${f(t.lead)}</p>
       <p class="d-price">${f(t.priceLine)}</p>
       <div class="d-ctas"><a class="btn btn-main" href="${notify}" hreflang="${lang}">${f(d.ctaBtn)}</a><a class="btn btn-quiet" href="${home}" hreflang="${lang}">${esc(d.ctaFree)}</a></div>
+      <aside class="d-example"><strong>${esc(scenario)}</strong><p>${esc(steps[plan])}</p></aside>
       <figure class="frame hero-frame">${media(hero, lang, d.realCapture, d.clipNote, true)}<figcaption>${esc(d.realCapture)}</figcaption></figure>
     </section>
 
+${launchClips(lang, plan)}
     <section class="wrap proof" aria-labelledby="proof-h">
       <h2 id="proof-h">${esc(d.proofH)}</h2>
       <ul>${t.proof.map((p) => `<li><strong>${esc(p.n)}</strong><span>${esc(p.label)}</span></li>`).join('')}</ul>
@@ -203,7 +207,6 @@ ${filmFigure(ROOT, lang, plan) ? `
 ` : ''}
     <div class="wrap feats">${features}
     </div>
-${launchClips(lang, plan)}
     <section class="sec wrap" aria-labelledby="cmp-h">
       <h2 id="cmp-h">${esc(d.compareH)}</h2>
       <div class="tbl"><table class="d-cmp">

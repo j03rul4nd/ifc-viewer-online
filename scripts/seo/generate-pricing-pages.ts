@@ -98,12 +98,11 @@ export const stripComing = (s: string): string => s.replace(/\s*[(（][^()（）
 
 /** The 3–5 concrete things each plan card lists. */
 export function inclusions(lang: PricingLang, plan: CardPlan): string[] {
-  const c = COPY[lang], p = PAGE_COPY[lang], r = c.rows
-  const withValue = (id: 'storage' | 'checks' | 'guests', v: 'pro' | 'project') => `${stripComing(r[id].label)}: ${r[id][v]}`
+  const p = PAGE_COPY[lang]
   if (plan === 'free') return p.freeInc
   if (plan === 'report') return p.reportInc.map((s) => fill(s, { n: PRICES.report.keptMonths }))
-  if (plan === 'pro') return [p.proClash, r.link.pro!, withValue('storage', 'pro'), withValue('checks', 'pro')]
-  return [r.link.project!, stripComing(r.ids.label), withValue('guests', 'project'), fill(c.price.seats, { n: PRICES.project.seats }), withValue('storage', 'project')]
+  if (plan === 'pro') return p.proInc
+  return [...p.projectInc, fill(COPY[lang].price.seats, { n: PRICES.project.seats })]
 }
 
 export const CHECK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -167,12 +166,36 @@ function card(lang: PricingLang, plan: CardPlan): string {
           ${badge}
           <h3 id="n-${plan}">${esc(c.names[plan])}</h3>
           ${price(lang, plan)}
-          <p class="outcome">${esc(p.outcome[plan])}</p>
-          <ul class="inc${free ? '' : ' later'}">${inclusions(lang, plan).map((s) => `<li>${free ? CHECK : CLOCK}<span>${esc(s)}</span></li>`).join('')}</ul>
+          <p class="outcome">${esc(plan === 'free' ? p.freeOutcome : DETAIL_COPY[lang].plans[plan].lead)}</p>
+          <ul class="inc${free || BUY_ONLINE ? '' : ' later'}">${inclusions(lang, plan).map((s) => `<li>${free || BUY_ONLINE ? CHECK : CLOCK}<span>${esc(s)}</span></li>`).join('')}</ul>
           ${cta}
           ${free ? '' : `<a class="more-link" href="${pricingPath(lang)}${plan}/" hreflang="${lang}">${esc(DETAIL_COPY[lang].seeAll.replace('{name}', c.names[plan]))} →</a>`}
           <figure class="shot"><picture><source srcset="${img.src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${img.src}" width="${img.w}" height="${img.h}" alt="${esc(captureAlt(lang, plan))}" loading="lazy" decoding="async" /></picture><figcaption>${esc(captureAlt(lang, plan))}</figcaption></figure>
         </article>`
+}
+
+/** One example across plans, also used on the matching detail page. */
+function planExample(lang: PricingLang): string {
+  const { example, comparison } = PAGE_COPY[lang]
+  const { heading, scenario, steps } = example
+  const { names } = COPY[lang]
+  return `
+    <section class="sec wrap plan-example" aria-labelledby="example-h">
+      <h2 id="example-h">${esc(heading)}</h2>
+      <p class="sub">${esc(scenario)}</p>
+      <dl>${CARD_PLANS.map((plan) => `
+        <div><dt>${esc(COPY[lang].names[plan])}</dt><dd>${esc(steps[plan])}</dd></div>`).join('')}
+      </dl>
+      <details class="fold plan-diff">
+        <summary>${esc(comparison.heading)}</summary>
+        <table>
+          <thead><tr><td></td><th scope="col">${esc(names.pro)}</th><th scope="col">${esc(names.project)}</th></tr></thead>
+          <tbody>${comparison.rows.map(([task, pro, project]) => `
+            <tr><th scope="row">${esc(task)}</th><td><b aria-hidden="true">${esc(names.pro)}</b>${esc(pro)}</td><td><b aria-hidden="true">${esc(names.project)}</b>${esc(project)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </details>
+    </section>`
 }
 
 function plans(lang: PricingLang): string {
@@ -306,7 +329,7 @@ function hero(lang: PricingLang): string {
   return `
     <section class="hero wrap" id="story-hero" data-block="hero">
       <h1>${esc(s.h1)}</h1>
-      <p class="lead">${esc(fill(s.lead, storyVars(lang)))}</p>
+      <p class="lead">${esc(s.lead)}</p>
       <p class="hero-acts"><a class="btn btn-main" href="${home}" data-cta="hero_check" hreflang="${lang}">${esc(s.cta)}</a>
         <a class="btn btn-quiet" href="#plans" data-cta="hero_plans">${esc(s.toPlans)}</a></p>
     </section>${doorFigure(ROOT, lang)}`
@@ -344,7 +367,8 @@ function scenes(lang: PricingLang): string {
   }).join('')
   return `
     <section class="sec wrap" id="story" aria-labelledby="story-h">
-      <h2 id="story-h">${esc(s.scenesH2)}</h2>${storyClip(lang)}
+      <h2 id="story-h">${esc(s.scenesH2)}</h2>
+      <p class="sub validation-stat">${esc(fill(s.validationStat, storyVars(lang)))}</p>${storyClip(lang)}
       <ol class="scenes">${li}</ol>
     </section>`
 }
@@ -479,7 +503,9 @@ ${alternates}
   <main>
 ${hero(lang)}
 <div data-block="plans">
-${plans(lang)}${films(lang)}
+${plans(lang)}
+${planExample(lang)}
+${films(lang)}
 ${ladder(lang)}
 </div>
 <div data-block="scenes">
@@ -761,6 +787,23 @@ h3{font-size:var(--t-l)}
 .amt{display:block;font-size:44px;font-weight:650;letter-spacing:-.03em;line-height:1;color:var(--text);font-variant-numeric:tabular-nums}
 .unit,.bill-note{font-size:var(--t-s);color:var(--text-2)}
 .bill-note{margin-top:-6px}
+.plan-example dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px;margin-top:24px}
+.plan-example dl>div,.d-example{border-inline-start:3px solid var(--accent);padding-inline-start:16px}
+.plan-example dt,.d-example strong{color:var(--accent-text);font-weight:650}
+.plan-example dd,.d-example p{margin:6px 0 0;color:var(--text-2)}
+.d-example{margin:24px 0;max-width:68ch;text-align:start}
+.plan-diff table{width:100%;border-collapse:collapse;line-height:1.55;text-align:start}
+.plan-diff th,.plan-diff td{padding:14px;vertical-align:top;text-align:start;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.plan-diff thead th{width:40%;color:var(--accent-text)}
+.plan-diff td b{display:none}
+@media(max-width:679px){
+  .plan-example dl{grid-template-columns:1fr}
+  .plan-diff table,.plan-diff tbody,.plan-diff tr,.plan-diff th,.plan-diff td{display:block}
+  .plan-diff thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .plan-diff th,.plan-diff td{border:0;padding:6px 0}
+  .plan-diff tr{padding:12px 16px;border-bottom:1px solid var(--line)}
+  .plan-diff td b{display:block;color:var(--accent-text)}
+}
 .outcome{font-weight:500;color:var(--text)}
 .inc{list-style:none;display:grid;align-content:start;gap:8px;font-size:14px;color:var(--text);flex:1}
 .inc li{display:grid;grid-template-columns:16px 1fr;gap:8px;align-items:start}
