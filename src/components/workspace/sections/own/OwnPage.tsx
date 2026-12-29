@@ -5,16 +5,19 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { drawLand } from '../../../../lib/evidence/land'
 import { kindOf, lookOf } from '../../../../lib/evidence/own/drawing'
+import { daysHere } from '../../../../lib/evidence/own/days'
 import { broughtId, type Drawing } from '../../../../lib/evidence/own/said'
 import type { Project } from '../../../../lib/workspace/projects/model'
-import { Banner, Head, Quiet, Skeleton } from '../../ui'
+import { Banner, Head, inputClass, Quiet, Skeleton } from '../../ui'
 import { LookOnly } from '../../together/may'
 import { openWorkspace } from '../MyChecklist'
 import { photosFrom } from '../site/drop'
 import type { LandOn } from '../site/Lands'
+import { shortText } from '../site/words'
 import { sitePath } from '../site/path'
 import PlanView, { type OverMap, type Sheet } from '../site/PlanView'
 import { allowStreets } from '../site/streets-ok'
+import { whichAt } from './which'
 import Door, { type Dropped } from './Door'
 import Kept from './Kept'
 import Put, { type Putting } from './Put'
@@ -29,7 +32,7 @@ const NOBODY: ReadonlySet<string> = new Set(), nothing = (): void => undefined, 
 const aim = (s: Sheet): { x: number; y: number; wide: number } => { const p = s.placement, c = Math.cos(p.rotation) * p.scale, n = Math.sin(p.rotation) * p.scale, q = s.seat; return q ? { x: q.o.x + (q.a.x + q.d.x) / 2, y: q.o.y + (q.a.y + q.d.y) / 2, wide: Math.hypot(q.a.x, q.a.y) * 1.6 } : { x: p.x + c / 2 + (n * s.tall) / 2, y: p.y + n / 2 - (c * s.tall) / 2, wide: p.scale * 1.6 } }
 
 export default function OwnPage({ project }: { project: Project }) {
-  const o = useOwn(project), { t } = useO(), [trial, setTrial] = useState<Trial | null>(null), [put, setPut] = useState<(Putting & { id: string | null }) | null>(null), [dropped, setDropped] = useState<Dropped | null>(null), [over, setOver] = useState(false), [moving, setMoving] = useState(false), [go, setGo] = useState<{ x: number; y: number; wide?: number } | null>(null), depth = useRef(0), { frame, plan, box } = o
+  const [day, setDay] = useState(''), o = useOwn(project, day), { t, lang } = useO(), [here, setHere] = useState<{ x: number; y: number; id: string | null } | null>(null), [trial, setTrial] = useState<Trial | null>(null), [put, setPut] = useState<(Putting & { id: string | null }) | null>(null), [dropped, setDropped] = useState<Dropped | null>(null), [over, setOver] = useState(false), [moving, setMoving] = useState(false), [go, setGo] = useState<{ x: number; y: number; wide?: number } | null>(null), depth = useRef(0), { frame, plan, box } = o
   useEffect(() => { const on = (e: ClipboardEvent): void => { const f = [...(e.clipboardData?.files ?? [])]; if (f.length && !e.defaultPrevented && !document.querySelector('[role=dialog]')) { e.preventDefault(); setDropped({ files: f }) } }; addEventListener('paste', on); return () => removeEventListener('paste', on) }, [])
 
   const tryingSheet = useMemo((): Sheet | null => (trial?.as === 'drawing' && frame ? sheetOf({ id: 'trial', corners: trial.seat.guesses[trial.at].corners, pins: [], opacity: trial.look.ink ? 1 : 0.85, cut: null }, trial.look, frame) : null), [trial, frame])
@@ -38,6 +41,10 @@ export default function OwnPage({ project }: { project: Project }) {
   useEffect(() => { if (tryingSheet) setGo(aim(tryingSheet)) }, [tryingSheet])
   const sheets = useMemo(() => [...o.sheets.filter((s) => s.id !== put?.id), ...(tryingSheet ? [tryingSheet] : [])], [o.sheets, tryingSheet, put]), lands = useMemo(() => [...o.lands, ...(tryingLand ? [tryingLand] : [])], [o.lands, tryingLand]), maps = useMemo(() => [...o.maps, ...(tryingMap ? [tryingMap] : [])], [o.maps, tryingMap])
 
+  // Photos of the ground, one over another: of which day, and which one is seen where it is pressed.
+  const days = useMemo(() => daysHere(o.drawings), [o.drawings]), photos = o.sheets.some((s) => s.url && !s.ink), asked = useRef(0), under = here?.id ? o.drawings.find((d) => d.id === here.id) : null
+  useEffect(() => { if (day && !days.includes(day)) setDay('') }, [day, days]); useEffect(() => { asked.current++; setHere(null) }, [o.sheets])
+  const which = (p: { x: number; y: number }): void => { const n = ++asked.current; void whichAt(o.sheets, p).then((id) => { if (n === asked.current) setHere({ ...p, id }) }) }
   const keep = (x: Trial, name: string, rest: boolean): Promise<boolean> => {
     const text = t('{{name}} is on the map', { name })
     return x.as === 'map' ? o.keepMap({ ...x.ground, name }, x.clear, rest, x.s, text) : x.as === 'land' ? o.keepLand(x.file, name, x.host ? { host: x.host, ...(x.more ? { more: true } : {}) } : undefined, x.s, text)
@@ -62,7 +69,11 @@ export default function OwnPage({ project }: { project: Project }) {
           <div className="min-w-0 grid gap-7"><Door at={o.heart} epsg={o.epsg} trial={trial} dropped={dropped} onTaken={() => setDropped(null)} onTrial={setTrial} onKeep={keep} onLoose={(l) => setPut({ id: null, proof: '', page: 1, pins: [], ...l })} onPress={() => { if (trial?.as === 'drawing') setPut({ id: null, name: trial.name, file: trial.file, proof: '', page: 1, look: trial.look, lost: false, pins: [] }) }} />
             <div className="max-lg:hidden"><Kept o={o} onAgain={(d) => void again(d)} onSee={(d) => { const s = o.sheets.find((x) => x.id === d.id); if (s) setGo(aim(s)) }} /></div></div>
           <section aria-label={t('The map')} className="min-w-0 lg:sticky lg:top-4">
-            <PlanView plan={plan} frame={frame} base={o.base} onBase={(b) => void o.setBase(b)} own={o.own} sheets={sheets} lands={lands} maps={maps} roam={3000} pin={o.spoken ? HERE : null} go={go} marks={[]} chosen={null} wall={null} lit={NOBODY} onPhoto={nothing} onSpot={nothing} onWall={nothing} placing={false} onPlace={nothing} className="h-[46dvh] lg:h-[calc(100dvh-232px)] lg:min-h-[420px]" />
+            <PlanView plan={plan} frame={frame} base={o.base} onBase={(b) => void o.setBase(b)} own={o.own} sheets={sheets} lands={lands} maps={maps} roam={3000} pin={here ?? (o.spoken ? HERE : null)} onPress={photos ? which : undefined} go={go} marks={[]} chosen={null} wall={null} lit={NOBODY} onPhoto={nothing} onSpot={nothing} onWall={nothing} placing={false} onPlace={nothing} className="h-[46dvh] lg:h-[calc(100dvh-232px)] lg:min-h-[420px]" />
+            {(days.length > 0 || photos) && <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
+              {days.length > 0 && <label className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">{t('Day of the ground')}<select data-testid="own-day" value={day} onChange={(e) => setDay(e.target.value)} className={`${inputClass} !w-auto max-w-full`}><option value="">{t('All of them, as in the list')}</option>{days.map((d) => <option key={d} value={d}>{shortText(d, lang)}</option>)}</select></label>}
+              {photos && <p role="status" data-testid="own-here" className="min-w-0 text-[var(--text-dim)] [overflow-wrap:anywhere]">{!here ? t('Press the map to know which photo is seen there.') : !under ? t('None of the photos has anything here.') : under.day ? t('Here it is {{name}}, of {{day}}.', { name: under.name, day: shortText(under.day, lang) }) : t('Here it is {{name}}. Nobody has said its day.', { name: under.name })}</p>}
+            </div>}
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-[var(--text-dim)]">{!o.base && <Quiet onClick={() => { allowStreets(); void o.setBase({ id: 'vt-standard', opacity: 1 }) }}>{t('Draw the streets')}</Quiet>}{o.spoken && <Quiet onClick={() => setMoving(true)}>{t('The project is somewhere else')}</Quiet>}{o.adrift && <p>{t('The model is not drawn: nobody has put it on the map.')}</p>}</div>
           </section>
           <div className="lg:hidden min-w-0"><Kept o={o} onAgain={(d) => void again(d)} onSee={(d) => { const s = o.sheets.find((x) => x.id === d.id); if (s) setGo(aim(s)) }} /></div>

@@ -26,7 +26,7 @@ type Said = Partial<BroughtSaid>
 /** What a source says of itself, to go beside what is kept of it. */
 export interface Source { source: string; licence: string }
 
-export function useOwn(project: Project) {
+export function useOwn(project: Project, day = '') {
   const said = usePlaces(project.id), map = useMap(project.id), rows = said === 'loading' ? null : said.rows, site = useSite(project, rows, NO_TEXTS), put = map === 'loading' ? null : map?.place ?? null
   const spoken = useMemo(() => (rows ? placeSaid(rows) : null), [rows]), known = useMemo(() => (put && settledFrame(put.pairs)) ?? site.frame, [put, site.frame])
   // A model that is on the map wins over what somebody wrote when there was none.
@@ -34,7 +34,7 @@ export function useOwn(project: Project) {
   const frame: Frame | null = useMemo(() => known ?? (spoken && frameAt(spoken.lat, spoken.lon, 0, { x: 0, y: 0 }, null)), [known, spoken])
   const plan = useMemo((): Plan => { if (!known) return blank(NEAR); const l = site.floors.map((f) => site.planOf(f)).filter((p) => p.lines.length); return l.length ? l.reduce((a, b) => (b.of.length > a.of.length ? b : a)) : blank(NEAR) }, [known, site])
   const box = useMemo(() => buildingOf(plan), [plan]), heart: World | null = useMemo(() => (frame && box ? frame.toWorld({ x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2 }) : null), [frame, box])
-  const own = useMemo(() => allGrounds(map === 'loading' ? [] : map?.own), [map]), land = useMemo(() => (map === 'loading' ? [] : map?.land ?? []), [map]), brought = useBrought(rows ?? undefined, own, frame), lands = useLands(land, frame, plan.origin, box)
+  const own = useMemo(() => allGrounds(map === 'loading' ? [] : map?.own), [map]), land = useMemo(() => (map === 'loading' ? [] : map?.land ?? []), [map]), brought = useBrought(rows ?? undefined, own, frame, day), lands = useLands(land, frame, plan.origin, box)
   const [last, setLast] = useState<{ text: string; undo: Undo | null } | null>(null), [failed, setFailed] = useState(false)
   const done = useCallback((ok: boolean, text: string, undo: Undo | null): boolean => { setFailed(!ok); if (ok && text) setLast({ text, undo }); return ok }, [])
   const remap = (what: (m: SiteMap) => Partial<SiteMap>): Promise<boolean> => setMap(project.id, what), by = loadPerson(), next = Date.now()

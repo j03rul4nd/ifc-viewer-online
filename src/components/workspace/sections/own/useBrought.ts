@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { Frame } from '../../../../lib/evidence/frame'
 import { ownProvider, type OwnGround } from '../../../../lib/evidence/own-ground'
 import { lookOf, type Look } from '../../../../lib/evidence/own/drawing'
+import { asOf } from '../../../../lib/evidence/own/days'
 import { besideOf, drawingsOf, laidOn, type BroughtSaid, type Drawing } from '../../../../lib/evidence/own/said'
 import { seatOn } from '../../../../lib/evidence/own/seat'
 import type { Row } from '../../../../lib/evidence/rows'
@@ -22,8 +23,8 @@ export interface Brought {
   beside: ReadonlyMap<string, Partial<BroughtSaid>>
 }
 const NO_ROWS: readonly Row[] = []
-export function useBrought(rows: readonly Row[] = NO_ROWS, own: readonly OwnGround[], frame: Frame | null): Brought {
-  const [looks, set] = useState<ReadonlyMap<string, Look | null>>(new Map()), drawings = useMemo(() => drawingsOf(rows), [rows]), beside = useMemo(() => besideOf(rows), [rows]), on = useMemo(() => drawings.filter((d) => d.on), [drawings]), key = on.map((d) => `${d.proof}|${d.page}`).join()
+export function useBrought(rows: readonly Row[] = NO_ROWS, own: readonly OwnGround[], frame: Frame | null, /** As the ground was that day; '' is all, as they are in the list. */ day = ''): Brought {
+  const [looks, set] = useState<ReadonlyMap<string, Look | null>>(new Map()), drawings = useMemo(() => drawingsOf(rows), [rows]), beside = useMemo(() => besideOf(rows), [rows]), on = useMemo(() => { const l = drawings.filter((d) => d.on); return day ? asOf(l, day) : l }, [drawings, day]), key = on.map((d) => `${d.proof}|${d.page}`).join()
   useEffect(() => { let live = true; for (const d of on) void lookOf(d.proof, d.name, d.page).then((l) => { if (live) set((m) => new Map(m).set(`${d.proof}|${d.page}`, typeof l === 'string' ? null : l)) }); return () => { live = false } }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
   return useMemo(() => ({
     drawings, beside, sheets: frame ? on.flatMap((d) => { const l = looks.get(`${d.proof}|${d.page}`); return (l && sheetOf(d, l, frame)) || [] }) : [], gone: new Set(on.flatMap((d) => (looks.get(`${d.proof}|${d.page}`) === null ? [d.id] : []))),
