@@ -97,6 +97,7 @@ import { useLaneStore, selectDrawerReservePx } from '../stores/laneStore'
 import { DrawerResizeGrip } from './DrawerResizeGrip'
 import { AutoFixOffer } from './honey/AutoFixOffer'
 import CertifiedSendOffer from './honey/CertifiedSendOffer'
+import { isRoundOn } from '../lib/workspace/round/flag'
 import type { SendSurface } from '../lib/honey/events'
 
 // ── Profile i18n ────────────────────────────────────────────────────────────
@@ -1828,6 +1829,8 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
   const bcfTopicCount = useBcfStore((s) => s.topics.length)
 
   const { t, i18n } = useTranslation('validation')
+  /** Who comes from the workspace reads words: "142W 6I" says nothing to somebody new. */
+  const tally = (count: number, key: 'errors' | 'warnings' | 'info', letter: string): string => (isRoundOn() ? t(`results.${key}`, { count }) : `${count}${letter}`)
   const isMobile = useIsMobile()
   const [search, setSearch]             = useState('')
   const [modelFilter, setModelFilter]   = useState<string | null>(null)
@@ -2794,13 +2797,13 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
           <div className="flex items-center gap-2">
             <MiniBarChart errors={stats.errors} warnings={stats.warnings} info={stats.info} />
             {stats.errors > 0 && (
-              <span className="text-[11px] text-[var(--danger)] font-mono">{stats.errors}E</span>
+              <span className="text-[11px] text-[var(--danger)] font-mono">{tally(stats.errors, 'errors', 'E')}</span>
             )}
             {stats.warnings > 0 && (
-              <span className="text-[11px] font-mono" style={{ color: 'var(--warning)' }}>{stats.warnings}W</span>
+              <span className="text-[11px] font-mono" style={{ color: 'var(--warning)' }}>{tally(stats.warnings, 'warnings', 'W')}</span>
             )}
             {stats.info > 0 && (
-              <span className="text-[11px] font-mono" style={{ color: 'var(--info)' }}>{stats.info}I</span>
+              <span className="text-[11px] font-mono" style={{ color: 'var(--info)' }}>{tally(stats.info, 'info', 'I')}</span>
             )}
             {stats.errors === 0 && stats.warnings === 0 && stats.info === 0 && (
               <span className="text-[11px] text-[var(--ok)] font-mono">✓ {t('results.noIssues')}</span>
@@ -2854,13 +2857,13 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
         {stats && (
           <div className="flex items-center gap-1.5 text-[11px] font-mono min-w-0">
             {stats.errors > 0 && (
-              <span className="text-[var(--danger)] shrink-0">{stats.errors}E</span>
+              <span className="text-[var(--danger)] shrink-0">{tally(stats.errors, 'errors', 'E')}</span>
             )}
             {stats.warnings > 0 && (
-              <span style={{ color: 'var(--warning)' }} className="shrink-0">{stats.warnings}W</span>
+              <span style={{ color: 'var(--warning)' }} className="shrink-0">{tally(stats.warnings, 'warnings', 'W')}</span>
             )}
             {stats.info > 0 && (
-              <span style={{ color: 'var(--info)' }} className="shrink-0">{stats.info}I</span>
+              <span style={{ color: 'var(--info)' }} className="shrink-0">{tally(stats.info, 'info', 'I')}</span>
             )}
             {stats.total === 0 && (
               <span className="text-[var(--ok)] shrink-0">✓</span>

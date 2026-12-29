@@ -376,6 +376,7 @@ import type { Ask as PhotoAsk } from './lib/photo-stand/scene'
 import type { Second } from './lib/build/second'
 import type { Route, ViewerStyle, SelectedInfo, ViewerHandle, ModelInfo, Category, CameraPreset, BcfViewpoint } from './types'
 import * as Icons from './components/Icons'
+import { isRoundOn } from './lib/workspace/round/flag'
 import { useSeo } from './seo'
 import i18n from './i18n/config'
 import {
@@ -1371,13 +1372,14 @@ export default function App() {
   // The rail's vocabulary. Icons live here rather than in the hook so the hook
   // imports no JSX and stays testable as plain logic.
   const railIcons = useMemo(() => ({
-    properties:  <Icons.Sliders size={15} />,
+    // Two pictures said something else to who came from the workspace: settings, and AI.
+    properties:  isRoundOn() ? <Icons.Info size={15} /> : <Icons.Sliders size={15} />,
     scene:       <Icons.Layers size={15} />,
     measurement: <Icons.Ruler size={15} />,
     section:     <Icons.Isolate size={15} />,
     plans:       <Icons.FileIfc size={15} />,
     map:         <Icons.Globe size={15} />,
-    solar:       <Icons.Sparkles size={15} />,
+    solar:       isRoundOn() ? <Icons.Sun size={15} /> : <Icons.Sparkles size={15} />,
     flood:       <Icons.CloudRain size={15} />,
     pointcloud:  <Icons.PointCloud size={15} />,
     mesh:        <Icons.Mesh size={15} />,

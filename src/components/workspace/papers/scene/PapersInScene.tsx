@@ -32,9 +32,23 @@ const api = (): ReturnType<NonNullable<ReturnType<typeof handsNow>>['api']> => h
 /** What the 3D does not open by itself: the rest go where they always went. */
 const isMine = (f: File): boolean => { const s = shapeOf(f.name); return s === 'pdf' || s === 'word' || s === 'svg' || s === 'picture' || (s === 'table' && !/\.csv$/i.test(f.name)) || /\.(heic|heif|dxf)$/i.test(f.name) }
 
+/** In one row with the button of the scenes, whose name is as long as the scene's: under it, it covered the tabs of the panel. */
+function useBeside(box: React.RefObject<HTMLElement>): number {
+  const [n, setN] = useState(12)
+  useEffect(() => {
+    let of: Element | null = null; const size = new ResizeObserver(() => read())
+    const read = (): void => { const e = document.querySelector<HTMLElement>('[data-testid="scenes-pill"]'); if (e !== of) { if (of) size.unobserve(of); of = e; if (e) size.observe(e) } setN(e ? e.offsetWidth + 20 : 12) }
+    const seen = new MutationObserver(read), host = box.current?.parentElement; if (host) seen.observe(host, { childList: true })
+    read()
+    return () => { size.disconnect(); seen.disconnect() }
+  }, [box])
+  return n
+}
+
 export default function PapersInScene() { const main = useMain(); return main && isSiteOn() ? <Its key={main.project.id} main={main} /> : null }
 
 function Its({ main }: { main: Main }) {
+  const row = useRef<HTMLDivElement>(null), beside = useBeside(row)
   const y = useY(), { project, modelId, own } = main, me = loadPerson(), open = useIn3d((s) => s.open), placing = useIn3d((s) => s.placing), set = useIn3d((s) => s.set), rows = usePlaces(project.id), ev = useEvidence(project.id), map = useMap(project.id), [seen, setSeen] = useState<Pinned | null>(null), [still, setStill] = useState(0)
   // Moving the model by hand moves what is on it.
   useEffect(() => { const t = setInterval(() => { const v = api(), s = v && shiftOf(v, modelId); setStill(s ? s.x + s.y * 7 + s.z * 13 : NaN) }, 1000); return () => clearInterval(t) }, [modelId])
@@ -88,9 +102,9 @@ function Its({ main }: { main: Main }) {
     const list = placing.ids.flatMap((id) => [...ev.papers, ...ev.proofs].find((p) => p.id === id) ?? []), name = placing.names; set({ placing: null }); await put(list, at.at, at.flat, name); return true
   }
   return (
-    <div data-ground="" className="contents text-[var(--text)]">
+    <div ref={row} data-ground="" className="contents text-[var(--text)]">
       <Pins api={api} list={pinned} onOpen={setSeen} />
-      {!open && !placing && <button type="button" data-testid="papers-pill" onClick={() => set({ open: true })} className="absolute right-[64px] top-[52px] max-md:right-3 max-md:top-[calc(env(safe-area-inset-top)+120px)] z-10 inline-flex h-[34px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[13px] font-medium shadow hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] [@media(pointer:coarse)]:min-h-11"><FolderOpen size={14} aria-hidden />{y('Papers')}{pinned.length > 0 && <span className="tabular-nums text-[var(--text-dim)]">{fmtInt(pinned.length)}</span>}</button>}
+      {!open && !placing && <button type="button" data-testid="papers-pill" onClick={() => set({ open: true })} style={{ '--beside': `${beside}px` } as React.CSSProperties} className="absolute right-[var(--beside)] top-3 max-md:right-3 max-md:top-[calc(env(safe-area-inset-top)+120px)] z-10 inline-flex h-[34px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-[13px] font-medium shadow hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] [@media(pointer:coarse)]:min-h-11"><FolderOpen size={14} aria-hidden />{y('Papers')}{pinned.length > 0 && <span className="tabular-nums text-[var(--text-dim)]">{fmtInt(pinned.length)}</span>}</button>}
       <ViewportPanel id="papers" open={open && !placing} onClose={() => set({ open: false })} label={y('Papers')} mobile="sheet" peek widthPx={340} anchor="top">{open && <Suspense fallback={null}><Panel main={main} pinned={pinned} turned={!key} say={say} onSee={setSeen} onClose={() => set({ open: false })} /></Suspense>}</ViewportPanel>
       {placing && <Placing name={placing.names} pick={pick} middle={middle} onPlace={place} canvas={() => api()?.splatHost()?.canvas ?? null} onCancel={() => set({ placing: null })} />}
       {seen && <Suspense fallback={null}><Opened main={main} x={pinned.find((p) => p.s.id === seen.s.id) ?? seen} list={pinned} onOpen={setSeen} onClose={() => setSeen(null)} /></Suspense>}
