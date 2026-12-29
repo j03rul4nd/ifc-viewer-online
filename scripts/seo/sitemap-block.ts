@@ -21,6 +21,7 @@ export function replaceSitemapBlock(xml: string, name: string, block: string, op
     const inner = xml.slice(start.index + start[0].length, end.index)
     const stray = /<!-- ([\w-]+):start\b/.exec(inner)
     if (stray) throw new Error(`sitemap.xml: block "${stray[1]}" starts inside "${name}"; a marker is missing`)
+    if (startRe.test(xml.slice(end.index + end[0].length))) throw new Error(`sitemap.xml: "${name}" has two blocks; remove one before regenerating`)
     return xml.slice(0, start.index) + block + xml.slice(end.index + end[0].length)
   }
   if (opts.after) {

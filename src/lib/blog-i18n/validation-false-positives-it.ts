@@ -38,7 +38,7 @@ const T: FalsePositivesText = {
   why2: 'Ognuna trasforma una scelta progettuale dell\'esportatore in centinaia di messaggi identici. I casi seguenti sono quelli trovati in export reali di Civil 3D, Revit e Tekla, e come il validatore li gestisce ora.',
   siteH: '1. Elementi contenuti direttamente in IfcSite',
   site1: 'IfcSite è un contenitore spaziale valido in tutte le versioni IFC. Un modello fognario ha tipicamente questo aspetto:',
-  site2: 'In IFC 4.3, e in qualsiasi modello senza IfcBuilding (fognature, strade, paesaggio), questi elementi non vengono segnalati. Nei modelli edilizi IFC2x3 e IFC4, solo le classi tipiche dell\'edificio lasciate libere sul sito ricevono un avviso: muri, solai, porte, finestre, coperture, scale, pilastri, travi, rivestimenti e arredi. Tubazioni, parapetti, fondazioni e sistemazioni esterne sul sito vanno bene e non vengono segnalati.',
+  site2: 'In IFC 4.3, e in qualsiasi modello senza IfcBuilding (fognature, strade, paesaggio), questi elementi non vengono segnalati. Nei modelli edilizi IFC2x3 e IFC4, solo le classi tipiche dell\'edificio lasciate libere sul sito ricevono una nota informativa, perché un muro di giardino può stare lì: muri, solai, porte, finestre, coperture, scale, pilastri, travi, rivestimenti e arredi. Tubazioni, parapetti, fondazioni e sistemazioni esterne sul sito vanno bene e non vengono segnalati.',
   facilityH: '2. Le opere IFC 4.3 come struttura spaziale',
   facility1: 'IFC 4.3 aggiunge IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility e il generico IfcFacility, ciascuno con le sue parti (IfcRoadPart, IfcBridgePart e così via). Il validatore li tratta come struttura spaziale, proprio come un edificio e i suoi piani:',
   facility2: 'La regola di gerarchia verifica che le opere stiano sotto un sito o il progetto e che le parti stiano sotto la loro opera. Se un modello ha, per esempio, un IfcRoad e alcuni elementi sono ancora liberi sul sito, ricevi un suggerimento informativo che nomina l\'opera, così sai dove probabilmente andrebbero. È un suggerimento, non un errore.',
@@ -62,7 +62,7 @@ const T: FalsePositivesText = {
     headers: ['Caso', 'Falso positivo tipico', 'Cosa segnala il nostro validatore'],
     rows: [
       ['Elementi in IfcSite (IFC 4.3 o senza edificio)', 'Errore su ogni elemento', 'Niente'],
-      ['Classi edilizie in IfcSite (edificio IFC2x3/IFC4)', 'Errore', 'Avviso'],
+      ['Classi edilizie in IfcSite (edificio IFC2x3/IFC4)', 'Errore', 'Nota informativa'],
       ['IfcRoad / IfcBridge / IfcRailway e parti', 'Contenitore sconosciuto', 'Struttura spaziale; suggerimento con il nome dell\'opera'],
       ['IFC4X3_ADD2, IFC2X3_TC1', 'Schema sconosciuto', 'Schema normalizzato'],
       ['Nessun IfcBuilding (IFC 4.3 / infrastrutture)', 'Errore', 'Niente'],

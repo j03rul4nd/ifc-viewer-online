@@ -59,20 +59,25 @@ export class StillSampler {
   private clamp = false
   private stale = false
   private held = false
+  /** The drawing under way may show what the mean has not. */
+  private news = false
 
   constructor(private readonly samples = STILL_SAMPLES) {}
 
   /** The next drawing starts a new picture. */
-  reset(): void { this.taken = 0; this.index = 0; this.clamp = false; this.stale = false; this.held = false }
+  reset(): void { this.taken = 0; this.index = 0; this.clamp = false; this.stale = false; this.held = false; this.news = false }
 
   /** Before a drawing: where to move the picture, or null to draw it plainly. */
   begin(input: StillInput): { x: number; y: number } | null {
     if (!input.still || this.samples < 2) { this.reset(); return null }
+    this.news = input.changed
     if (input.changed) this.stale = true
     else if (this.stale) {
       this.stale = false
       // From the picture on screen, not from nothing: starting over would blink.
-      if (this.taken > CARRY) { this.taken = CARRY; this.held = false }
+      // With a giant model the whole picture is only CARRY samples: half of it is kept.
+      const carry = Math.min(CARRY, this.samples >> 1)
+      if (this.taken > carry) { this.taken = carry; this.held = false }
       this.clamp = true
     }
     if (input.changed || input.lively) this.clamp = true
@@ -83,6 +88,9 @@ export class StillSampler {
   end(): StillStep {
     if (this.taken >= this.samples) {
       if (this.held) return { kind: 'hold' }
+      // While a scene loads, parts arrive for minutes without a pause. A reference with a part the
+      // mean lacks would put the mean, without it, on screen in its shape: into the mean first.
+      if (this.news) return { kind: 'sample', weight: 1 / this.samples, clamp: true, show: true }
       this.held = true
       this.clamp = false
       return { kind: 'reference' }
@@ -246,6 +254,13 @@ export class StillImage {
 const clip = new THREE.Matrix4()
 
 /**
+ * How far the lens is moved right now, in clip units. Text painted pixel for pixel
+ * (the names of the map) takes it back out: averaged over the still picture, the
+ * same half pixel that smooths an edge smears a letter.
+ */
+export const LENS_SHIFT: { value: THREE.Vector2 } = { value: new THREE.Vector2() }
+
+/**
  * Move the picture by a fraction of a pixel, and hand back how to undo it bit for
  * bit: the viewer tells a moving camera by comparing this very matrix. Done on the
  * matrix and not with setViewOffset, which a floating panel already uses and which
@@ -257,7 +272,9 @@ export function jitterLens(camera: THREE.Camera, by: { x: number; y: number }, w
   clip.makeTranslation((2 * by.x) / width, (2 * by.y) / height, 0)
   camera.projectionMatrix.premultiply(clip)
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  LENS_SHIFT.value.set((2 * by.x) / width, (2 * by.y) / height)
   return () => {
+    LENS_SHIFT.value.set(0, 0)
     camera.projectionMatrix.copy(projection)
     camera.projectionMatrixInverse.copy(inverse)
   }

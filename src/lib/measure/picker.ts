@@ -79,6 +79,8 @@ export interface ScenePickerDeps {
   mapFeatureTriangles?(id: string): Float32Array | null
   /** The map's ground under the cursor when nothing else is (flat map). */
   mapGroundAt?(clientX: number, clientY: number): THREE.Vector3 | null
+  /** Corners, middles and lines of the map near a point of it: a kerb or the axis of a street, which no mesh edge says. */
+  mapSnapsNear?(point: THREE.Vector3, reachM: number): Array<{ point: THREE.Vector3; kind: 'vertex' | 'midpoint' | 'edge'; edge: [THREE.Vector3, THREE.Vector3] | null }>
 }
 
 export interface ScenePicker {
@@ -281,6 +283,27 @@ export function createScenePicker(deps: ScenePickerDeps): ScenePicker {
     return null
   }
 
+  function ofTheMap(o: THREE.Object3D | null): boolean {
+    for (; o; o = o.parent) if (o.name === 'geo-root') return true
+    return false
+  }
+
+  /** The best of the map's own corners and lines around a hit on it, by what the cursor is near on screen. */
+  function snapMap(at: THREE.Vector3, clientX: number, clientY: number, snaps: SnapSettings): Pick<PickResult, 'point' | 'kind' | 'edge'> | null {
+    const found = deps.mapSnapsNear?.(at, worldPerPixel(at) * SNAP_PX.vertex * 2) ?? []
+    for (const kind of ['vertex', 'midpoint', 'edge'] as const) {
+      if (!snaps[kind]) continue
+      let best: (typeof found)[number] | null = null, px: number = SNAP_PX[kind]
+      for (const c of found) {
+        if (c.kind !== kind) continue
+        const d = screenDistance(c.point, clientX, clientY)
+        if (d <= px) { px = d; best = c }
+      }
+      if (best) return { point: best.point, kind, edge: best.edge }
+    }
+    return null
+  }
+
   /**
    * A point feature of a data layer (GeoJSON marker, a dot): its own position,
    * not where the ray grazed the marker's sphere.
@@ -320,6 +343,7 @@ export function createScenePicker(deps: ScenePickerDeps): ScenePicker {
         point: g.clone(), surfacePoint: g.clone(), normal: new THREE.Vector3(0, 1, 0),
         kind: 'surface', edge: null, face: null, modelId: null, localId: null,
         depth: camera.position.distanceTo(g), map: { kind: 'terrain' },
+        ...(options.snaps ? snapMap(g, clientX, clientY, options.snaps) : null),
       }
     }
 
@@ -350,6 +374,12 @@ export function createScenePicker(deps: ScenePickerDeps): ScenePicker {
           const e = snapMeshEdge(hit, clientX, clientY, options.snaps)
           if (e) { result.point = e.point; result.kind = e.kind; result.edge = e.edge }
         }
+      }
+      // A street is one surface with its neighbours: its kerb and its axis come from the map, not from the mesh.
+      // They win over the mesh's own corners, which on the ground are where it was cut into triangles.
+      if (options.snaps && result.map?.kind !== 'building' && hit.intersection && ofTheMap(hit.intersection.object)) {
+        const m = snapMap(hit.point, clientX, clientY, options.snaps)
+        if (m) Object.assign(result, m)
       }
       result.normal = faceCamera(result.normal, result.surfacePoint)
       return result

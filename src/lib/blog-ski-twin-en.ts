@@ -56,6 +56,9 @@ const RELATED: Record<SkiKey, SkiKey[]> = {
   b2b: ['ops', 'georef'],
 }
 
+/** These also point to the later article on a station at work beside measured snow. */
+const NEXT_TO_READ: readonly SkiKey[] = ['pistes', 'ops', 'b2b']
+
 type Faq = { q: string; a: string }
 type Section = { h: string; p: string[]; li?: string[] }
 type Shot = { title: string; caption: string }
@@ -134,6 +137,7 @@ export function buildSkiPosts(T: SkiText): BlogPost[] {
       { type: 'callout', variant: 'tip', title: T.creditsTitle, text: T.credits },
       { type: 'p', text: [T.cta[0], { text: T.cta[1], href: pricing }, T.cta[2]] },
       ...RELATED[key].map((to): ContentBlock => ({ type: 'related', to: SLUGS[to] })),
+      ...(NEXT_TO_READ.includes(key) ? [{ type: 'related' as const, to: '3d-ski-map-measured-snow-gondola' }] : []),
     )
     return {
       slug: SLUGS[key],

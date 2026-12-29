@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  applicablePanels, parsePanelAllowlist, isHostPanel, overflowEdges, overflowMask, ALL_PANEL_IDS, type PanelId,
+  applicablePanels, parsePanelAllowlist, isHostPanel, railSlots, ALL_PANEL_IDS, type PanelId,
 } from './panel-rail'
 
 /** Everything mounted — the plain desktop app with a scan and a mesh loaded. */
@@ -150,16 +150,17 @@ describe('app-only rail entries (Data layers, 3D video)', () => {
   })
 })
 
-describe('rail overflow cue', () => {
-  it('fades the bottom when an 11-icon rail is clipped at the top of its scroll', () => {
-    expect(overflowEdges({ scrollTop: 0, scrollHeight: 402, clientHeight: 390 })).toEqual({ top: false, bottom: true })
+describe('what fits on the rail', () => {
+  // 11 icons: 11 x 32 + 10 gaps of 4 + 10 of frame.
+  it('draws every tool when there is room, to the pixel', () => {
+    expect(railSlots(402, 11)).toBe(11)
   })
-  it('fades the top once scrolled to the end', () => {
-    expect(overflowEdges({ scrollTop: 12, scrollHeight: 402, clientHeight: 390 })).toEqual({ top: true, bottom: false })
+  it('gives a place to the "More tools" button when one is missing', () => {
+    expect(railSlots(401, 11)).toBe(9)
+    expect(railSlots(150, 11)).toBe(3)
   })
-  it('shows nothing when everything fits', () => {
-    expect(overflowEdges({ scrollTop: 0, scrollHeight: 294, clientHeight: 294 })).toEqual({ top: false, bottom: false })
-    expect(overflowMask({ top: false, bottom: false })).toBeNull()
-    expect(overflowMask({ top: false, bottom: true })).toMatch(/transparent 100%/)
+  it('keeps only the button when there is no room for more', () => {
+    expect(railSlots(42, 11)).toBe(0)
+    expect(railSlots(-20, 11)).toBe(0)
   })
 })

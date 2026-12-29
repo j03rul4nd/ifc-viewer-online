@@ -31,11 +31,12 @@ import { offerText, withFounderHide, withoutOffer } from './founder-offer'
 import { founderClosingDay } from '../../src/lib/pricing/founder-terms'
 import { replaceSitemapBlock } from './sitemap-block'
 import { FILM_CSS, FILM_SCRIPT, filmFigure } from './pricing/plan-films'
+import { SOON, isNewScreen } from '../../src/lib/videos/videos-page'
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..')
 const SITE = 'https://www.ifcvieweronline.eu'
 /** Day the content last changed, for the sitemap: change it with the content. A fixed day, so writing the same pages again changes nothing. */
-const LASTMOD = '2026-12-25'
+const LASTMOD = '2026-12-29'
 const LANG_NAME: Record<PricingLang, string> = {
   en: 'English', es: 'Español', de: 'Deutsch', fr: 'Français', pt: 'Português', it: 'Italiano', ca: 'Català', zh: '中文', ja: '日本語', th: 'ไทย',
 }
@@ -66,7 +67,7 @@ const HEAVY_FILES = 3
 export const PLAN_CLIPS: Record<DetailPlan, string[]> = {
   report: [],
   pro: ['files', 'workflow', 'tender', 'brand', 'search'],
-  project: ['gate', 'roles', 'workflow', 'tender'],
+  project: ['ws-who', 'gate', 'workflow', 'tender'],
 }
 const CLIPS_H: Record<PricingLang, string> = {
   en: 'See it in the app', es: 'Míralo en la aplicación', de: 'So sieht es in der App aus', fr: 'Voir dans l’application', pt: 'Veja na aplicação',
@@ -79,7 +80,7 @@ function launchClips(lang: PricingLang, plan: DetailPlan): string {
     const pick = (l: string) => LAUNCH.find((v) => v.id === id && v.lang === l && v.orientation === 'horizontal')
     const v = pick(lang) ?? pick('en')
     if (!v) return ''
-    return `<figure class="frame lclip"><video controls muted playsinline preload="none" width="1920" height="1080" poster="${v.poster}" aria-label="${esc(v.title)}"><source src="${v.src}" type="video/mp4" /></video><figcaption>${esc(v.title)}</figcaption></figure>`
+    return `<figure class="frame lclip"><video controls muted playsinline preload="none" width="1920" height="1080" poster="${v.poster}" aria-label="${esc(v.title)}"><source src="${v.src}" type="video/mp4" /></video><figcaption>${esc(v.title)}${isNewScreen(id) ? ` ${esc(SOON[lang])}` : ''}</figcaption></figure>`
   }).join('')
   if (!items) return ''
   return `
@@ -170,6 +171,8 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
   const alternates = [...PRICING_LANGS.map((l) => `  <link rel="alternate" hreflang="${l}" href="${SITE}${planPath(l, plan)}" />`),
     `  <link rel="alternate" hreflang="x-default" href="${SITE}${planPath('en', plan)}" />`].join('\n')
   const price = plan === 'report' ? PRICES.report.single : PRICES[plan].monthly
+  const hero = HERO[plan]
+  const image = `${SITE}${'still' in hero ? hero.still : `${hero.clip}-poster.jpg`}`
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -177,12 +180,11 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: c.meta.title.split(' — ')[0], item: SITE + pricingPath(lang) },
         { '@type': 'ListItem', position: 2, name: c.names[plan], item: url }] },
-      { '@type': 'Product', name: `IFC Viewer Online ${c.names[plan]}`, url, brand: { '@type': 'Brand', name: 'IFC Viewer Online' },
+      { '@type': 'Product', name: `IFC Viewer Online ${c.names[plan]}`, url, description, image, brand: { '@type': 'Brand', name: 'IFC Viewer Online' },
         offers: { '@type': 'Offer', price: String(price), priceCurrency: 'EUR', availability: `https://schema.org/${sell.onSale ? 'InStock' : 'PreOrder'}`, url } },
       { '@type': 'FAQPage', mainEntity: faq.filter((x) => !x.founder).map(({ q, a }) => ({ '@type': 'Question', name: fill(q, v), acceptedAnswer: { '@type': 'Answer', text: withoutOffer(lang, fill(a, v)) } })) },
     ],
   }
-  const hero = HERO[plan]
   // Pro's report section shows the delivery report picture: use the report page's caption for it.
   const altOf = (i: number) => (plan === 'pro' && i === 2 ? d.plans.report.features[2].alt : t.features[i].alt)
   // Pro explains the conversion in its heavy files section; Project has none, so it goes under its table.
@@ -221,7 +223,7 @@ ${alternates}
   <meta property="og:title" content="${esc(title)}" />
   <meta property="og:description" content="${esc(description)}" />
   <meta property="og:site_name" content="IFC Viewer Online" />
-  <meta property="og:image" content="${SITE}${'still' in hero ? hero.still : `${hero.clip}-poster.jpg`}" />
+  <meta property="og:image" content="${image}" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/fonts.css" />
@@ -305,7 +307,7 @@ export const DETAIL_CSS = `
 .d-price{margin-top:16px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
 .d-ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
-.frame img,.frame video{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top left;background:var(--canvas)}
+.frame img,.frame video{display:block;width:100%;height:auto;background:var(--canvas)}
 .frame figcaption{padding:10px 14px;font-size:var(--t-s);color:var(--text-2);border-top:1px solid var(--line)}
 .hero-frame{margin-top:36px}
 .proof{padding-top:56px}

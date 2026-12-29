@@ -4,7 +4,9 @@ import type { NumberSink } from './growable-array'
 type Tone = [number, number, number] // reflectance: rust on the web, bright steel on the head
 /** Batched engineering-scale detail; all inputs and output are in the map frame. */
 export function appendRailDetail(positions: NumberSink, colors: NumberSink, line: Vector2[], unit: number,
-  height: (x: number, y: number) => number, gauge = 1.435, detailed = true, focus?: Vector2, overhead: boolean | ((x: number, y: number) => boolean | number) = false, inStreet=false): void {
+  height: (x: number, y: number) => number, gauge = 1.435, detailed = true, focus?: Vector2, overhead: boolean | ((x: number, y: number) => boolean | number) = false, inStreet=false,
+  /** Whoever dresses the sleepers near the eye (track-detail) is told where each lies. */
+  lay?: (x: number, y: number, z: number, yaw: number) => void): void {
   const near=(p:Vector2)=>!focus || p.distanceTo(focus)<450*unit
   // Faces nobody can see are not made: a length of rail ends against the next one, its
   // web is under its head, and what lies in the ballast has no underside. They were more
@@ -22,6 +24,20 @@ export function appendRailDetail(positions: NumberSink, colors: NumberSink, line
         positions.push(...vertices[i]); colors.push(...tone)
       }
     }
+  }
+  // What the carrier wire holds the contact wire by, every five metres near the eye's own station.
+  let sinceDropper=0
+  const droppers=(a:Vector2,b:Vector2,low:number,high:number)=>{
+    const d=b.clone().sub(a),length=d.length(),step=5*unit
+    if(length<unit*.001) return
+    const n=new Vector2(-d.y,d.x).multiplyScalar(.009*unit/length),u=d.clone().multiplyScalar(.009*unit/length)
+    let s=step-sinceDropper
+    for(;s<length;s+=step) {
+      const p=a.clone().addScaledVector(d,s/length); if(!near(p)) continue
+      const z=height(p.x,p.y)
+      for(const w of [n,u]) for(const [k,h] of [[-1,low],[1,low],[1,high],[-1,low],[1,high],[-1,high]]) { positions.push(p.x+w.x*k,p.y+w.y*k,z+h*unit); colors.push(.04,.042,.045) }
+    }
+    sinceDropper=length-(s-step)
   }
   // Mitred offsets preserve both running rails through mapped curves.
   const offsets = [-1,1].map(side => line.map((p,i) => {
@@ -55,8 +71,9 @@ export function appendRailDetail(positions: NumberSink, colors: NumberSink, line
     if(room===false) continue
     const top=room===true?Infinity:room, low=Math.min(5.6,top-.5), high=Math.min(6.15,top-.25)
     if(low<4.3) continue
-    box(line[i-1],line[i],.035,low,low+.035,[.035,.04,.045],lengthOf(i,line.length,TOP,UNDER))
-    box(line[i-1],line[i],.035,high,high+.035,[.045,.05,.055],lengthOf(i,line.length,TOP,UNDER))
+    droppers(line[i-1],line[i],low,high)
+    box(line[i-1],line[i],.022,low,low+.022,[.035,.04,.045],lengthOf(i,line.length,TOP,UNDER))
+    box(line[i-1],line[i],.022,high,high+.022,[.045,.05,.055],lengthOf(i,line.length,TOP,UNDER))
   }
   if(inStreet) return
   let carried=.3*unit, count=0
@@ -69,6 +86,7 @@ export function appendRailDetail(positions: NumberSink, colors: NumberSink, line
       const p=a.clone().addScaledVector(d,s/length)
       if(!near(p)) continue
       count++
+      lay?.(p.x, p.y, height(p.x, p.y), Math.atan2(d.y, d.x))
       box(p.clone().sub(n),p.clone().add(n),.24,.015,.15,[.25,.235,.205],[...SIDES,TOP,START,END])
     }
     carried=s-length

@@ -149,6 +149,8 @@ export interface OverlapPartition extends PartitionResult {
    * of one floor. See `outlineRemainder`.
    */
   restOutlines: Map<string, SizedPart[]>
+  /** The parts of every outline that has any. */
+  partsOf: Map<string, SizedPart[]>
 }
 
 /** A part this near the stated height IS what that height was counted on. */
@@ -160,7 +162,7 @@ const REST_MIN_M2 = 20
 type Ringed = { ring: P[]; holes: P[][] }
 
 /** An outline less the parts inside it, in metres. */
-export function outlineRemainder(ring: ReadonlyArray<P>, holes: ReadonlyArray<ReadonlyArray<P>>, parts: ReadonlyArray<ReadonlyArray<P>>): Ringed[] {
+export function outlineRemainder(ring: ReadonlyArray<P>, holes: ReadonlyArray<ReadonlyArray<P>>, parts: ReadonlyArray<ReadonlyArray<P>>, slackM = REST_SLACK_M): Ringed[] {
   const C = ClipperLib, K = 1000, fill = C.PolyFillType.pftNonZero
   const path = (r: ReadonlyArray<P>): Array<{ X: number; Y: number }> => {
     const p = r.map((q) => ({ X: Math.round(q.x * K), Y: Math.round(q.y * K) }))
@@ -173,10 +175,10 @@ export function outlineRemainder(ring: ReadonlyArray<P>, holes: ReadonlyArray<Re
   // In and out again: what is thinner than the slack does not come back.
   const inner: Paths = [], a = new C.ClipperOffset(2, 50), b = new C.ClipperOffset(2, 50), tree = new C.PolyTree()
   a.AddPaths(left, C.JoinType.jtMiter, C.EndType.etClosedPolygon)
-  a.Execute(inner, -REST_SLACK_M * K)
+  a.Execute(inner, -slackM * K)
   b.AddPaths(inner, C.JoinType.jtMiter, C.EndType.etClosedPolygon)
   const grown: Paths = [], nest = new C.Clipper()
-  b.Execute(grown, REST_SLACK_M * K)
+  b.Execute(grown, slackM * K)
   nest.AddPaths(grown, C.PolyType.ptSubject, true)
   nest.Execute(C.ClipType.ctUnion, tree, C.PolyFillType.pftEvenOdd, C.PolyFillType.pftEvenOdd)
   const back = (p: ReadonlyArray<{ X: number; Y: number }>): P[] => p.map((q) => ({ x: q.X / K, y: q.Y / K }))
@@ -289,5 +291,5 @@ export function partitionBuildingPartsByOverlap(
     }
   }
 
-  return { supersededOutlines, cappedOutlines, restOutlines, matched, orphans }
+  return { supersededOutlines, cappedOutlines, restOutlines, partsOf: new Map([...partsOf].map(([i, list]) => [outlines[i].id, list])), matched, orphans }
 }

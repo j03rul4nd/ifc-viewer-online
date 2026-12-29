@@ -90,3 +90,18 @@ describe('RULE_EMPTY_PROPERTY_VALUE — the grouped issue does not depend on lin
       .toEqual(a.map((i) => [i.expressId, i.globalId, i.message]))
   }, 60000)
 })
+
+describe('RULE_EMPTY_PROPERTY_VALUE — how many elements', () => {
+  it('an element with two psets of the same name, both with it empty, is one element', async () => {
+    // W10 also carries pset A: two of its psets are "Pset_WallCommon" (Revit writes pipes this way).
+    const { project, walls, prop, psetA, psetB, relA, relB } = LINES
+    const twice = `#32=IFCRELDEFINESBYPROPERTIES('3ccccccccccccccccccccc',$,$,$,(#10),#21);`
+    const buffer = new TextEncoder().encode([HEAD, project, ...walls, prop, psetA, psetB, relA, relB, twice, TAIL].join('\n')).buffer as ArrayBuffer
+    const [issue, ...rest] = await emptyPropertyIssues('twice', buffer)
+
+    expect(rest).toEqual([])
+    expect(issue.elementName).toBe('(3 elements)')
+    expect(issue.message).toContain('(3 elements)')
+    expect(issue.expressId).toBe(10)
+  }, 60000)
+})

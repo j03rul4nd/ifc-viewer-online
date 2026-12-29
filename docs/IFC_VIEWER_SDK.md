@@ -85,7 +85,7 @@ const viewer = await IfcViewer.create("#viewer", { model: url })
 | `height` / `width` | number \| string              | `'100%'`    | iframe size (number → px). |
 | `model`    | string                                | —           | Auto-load this public IFC URL once ready. |
 | `background` | preset \| `#rrggbb` \| `#top,#bottom` \| `{ top, bottom? }` | — | Scene background from the first frame (v1.11). Not saved as the visitor's preference. |
-| `map`      | `true` \| `('terrain'\|'buildings'\|'showcase'\|'xray'\|'cut')[]` | — | Put the model on the map once it loads (v1.11). `'xray'` / `'cut'` open the underground view (v1.19). Your page declares tile consent — see [Presentation](#presentation-look-sun-map-v111). |
+| `map`      | `true` \| `('terrain'\|'buildings'\|'showcase'\|'under'\|'xray'\|'cut')[]` | — | Put the model on the map once it loads (v1.11). `'xray'` / `'cut'` open the underground view (v1.19). Your page declares tile consent — see [Presentation](#presentation-look-sun-map-v111). |
 | `solar` / `moon` | `'MM-DDTHH:MM'` / boolean         | —           | Open the sun study at this site-local time once loaded (v1.11). |
 | `scans`    | string[]                              | —           | Point cloud URLs to load alongside the model (v1.11). |
 | `layers`   | string                                | —           | Data-layer setup to open: URL of a JSON exported from the Data layers panel — live sources, styles, groups, alerts; never keys. Mirrors `?layers=` (v1.16). Also `<ifc-viewer layers="…">`. |
@@ -153,7 +153,7 @@ Inside the iframe, every load is a job in the viewer's loading queue ([`MODEL_LO
 | `model-error` | `{ message, url?, name? }`. Sent for download failures, invalid or unparseable files, scene failures and cancelled loads (`message: 'Load cancelled'`). `url` for URL loads, `name` for byte/file loads |
 | `element-selected` | `{ expressId, modelId, ifcType, name, globalId }` (`globalId`: v1.18) |
 | `pointcloud-picked` | `{ cloudId, position, sourcePosition, classification, intensity, distance }` — armed with `inspectPointCloud()`. `sourcePosition` is the file's own coordinates, which is the number a survey record already holds |
-| `map-feature-picked` | `{ id, name?, label?, featureKind, heightM?, heightEstimated }` — a building in the OpenStreetMap surroundings. Context, not model: never validated, never exported, and `heightEstimated` is true far more often than not |
+| `map-feature-picked` | `{ id, name?, label?, featureKind, heightM?, heightEstimated }` — a building, street, bridge, tree or other thing of the OpenStreetMap surroundings; `featureKind` says which. Context, not model: never validated, never exported, and `heightEstimated` is true far more often than not |
 | `walk-changed` | `{ active, speed }` — walk mode turned on or off, by the visitor (G / Esc) or the host (v1.11) |
 | `measurements-changed` | `{ tool, units, items }` — a measurement was added, removed or renamed; carries the whole list (v1.11) |
 | `layer-feature-picked` | `{ layerId, layer, featureIndex, featureId, geometry, lonLat, properties }` — a feature of a data layer was clicked (v1.17) |
@@ -175,7 +175,7 @@ model yet, feature not in this build, a model with no location…).
 | `getCamera()` / `lookAt(position, target, animate?)` | The camera as data (`{ position, target, direction, up, fovDeg }`, scene metres, Y up) — build "saved views" in your own UI. |
 | `setWalkMode(on, { speed? })` / `getWalkState()` | First-person walk (WASD, drag to look, Esc). Emits `walk-changed`. |
 | `setSolar({ date?, time?, moon?, sky?, quality?, location?, active? })` / `getSolar()` | Real shadows at a **site-local** date/time (`date: 'MM-DD'` or `'YYYY-MM-DD'`, `time: 'HH:MM'`). The site comes from the IFC georeference, then the map placement; pass `location: { lat, lon }` for a model without one — the SDK never falls back to a default city. `active: false` stops the study. |
-| `setSiteContext({ enabled?, terrain?, buildings?, layers?, detail?, terrainStyle?, exaggeration?, vehicles?, subsurface?, subsurfaceMarkers? })` / `getSiteContext()` | Map mode with terrain and OpenStreetMap surroundings. `subsurface: "xray" | "cut"` shows underground models (tunnels, metro stations) and OSM tunnels/metro at estimated depth; `subsurfaceMarkers` marks them on the ground. Resolves once they are up (the first OSM query for a place can take tens of seconds). `getSiteContext().attributions` must be shown wherever the map is. |
+| `setSiteContext({ enabled?, terrain?, buildings?, layers?, detail?, terrainStyle?, exaggeration?, vehicles?, subsurface?, subsurfaceMarkers? })` / `getSiteContext()` | Map mode with terrain and OpenStreetMap surroundings. `subsurface: "under" | "xray" | "cut"` shows underground models (tunnels, metro stations) and OSM tunnels/metro at estimated depth; `subsurfaceMarkers` marks them on the ground. Resolves once they are up (the first OSM query for a place can take tens of seconds). `getSiteContext().attributions` must be shown wherever the map is. |
 
 **Consent.** Map tiles, elevation and OpenStreetMap data come from third
 parties, so the visitor's browser talks to them. `setSiteContext()` and the
@@ -567,6 +567,8 @@ viewer.on("element-selected", (e) => {
 
 ### Changelog
 
+- **1.23.0** — `map: ['under']` and `setSiteContext({ subsurface: 'under' })`
+  open the map below the street, where only what lies under the ground is drawn.
 - **1.22.0** — `addFiles(files)` loads whatever the user picked (IFC, scans, 3D
   models, GeoJSON, IDS), one result per file. `analytics: false`: no usage
   events and no anonymous Health Score. `IfcCloud`: sign customers in and use

@@ -330,7 +330,7 @@ const $ = [
   { code: "zh", label: "中文" },
   { code: "ja", label: "日本語" },
   { code: "th", label: "ไทย" }
-], J = "1.22.0", Q = 12e4, K = 3e4, A = $.map((o) => o.code);
+], J = "1.23.0", Q = 12e4, K = 3e4, A = $.map((o) => o.code);
 function L(o) {
   const { source: e, type: t, requestId: r, ...s } = o;
   return s;

@@ -15,6 +15,7 @@
 // Scene convention (repo-wide): x = east, y = up, z = −north, metres.
 
 import * as THREE from 'three'
+import { crispScale, crispTexture } from '../geo/crisp-text'
 import type { LayerStyle, StyleGroup } from '../layers/style-groups'
 import { defaultGroupStyle, defaultLayerStyle } from '../layers/style-groups'
 import type { ProvenanceSource } from '../geo/provenance'
@@ -379,15 +380,16 @@ function labelSprite(text: string, color: string): THREE.Sprite | null {
   const font = '600 28px system-ui, sans-serif'
   ctx.font = font
   const w = Math.ceil(ctx.measureText(text).width) + 20
-  canvas.width = w; canvas.height = 40
+  const k = crispScale(LABEL_SCREEN_H, 40)
+  canvas.width = Math.round(w * k); canvas.height = Math.round(40 * k)
+  ctx.scale(k, k)
   ctx.font = font
   ctx.fillStyle = 'rgba(255,255,255,0.88)' // theme-allow-color: 3D scene material
   ctx.fillRect(0, 0, w, 40)
   ctx.fillStyle = color
   ctx.textBaseline = 'middle'
   ctx.fillText(text, 10, 21)
-  const tex = new THREE.CanvasTexture(canvas)
-  tex.colorSpace = THREE.SRGBColorSpace
+  const tex = crispTexture(canvas)
   // Constant on-screen size (a 64 m label vanishes in the resort overview).
   const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, sizeAttenuation: false, fog: false })
   const s = new THREE.Sprite(mat)

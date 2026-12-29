@@ -4,38 +4,102 @@
 // and the status bar: graphic scale + cursor coordinates, the two readouts
 // every GIS tool keeps on screen.
 
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatLatLon, scaleBar, type ScaleBar } from '../../lib/geo/basemap/map-readout'
 import { useGeoStore } from '../../stores/geoStore'
 import type { ContextHover, GeoSystemAPI } from '../../lib/geo/geo-system'
 import { useGeoCtl } from './useGeoController'
 import { MapAttribution } from './MapAttribution'
+import { useMapObjectStore } from '../../stores/mapObjectStore'
+import type { ViewerAPI } from '../../lib/viewer'
+import { useSceneStore } from '../../stores/sceneStore'
+import { useTwinDeviceStore } from '../../stores/twinDeviceStore'
+import { GoUnder } from './GoUnder'
+import { trainModeOf } from '../../lib/trains/train-feed'
+import { SNOW_SOURCE_ID } from '../../lib/ski/measured-snow'
 
-export function MapOverlays() {
+const InteriorLight = lazy(() => import('./InteriorLight'))
+const MovingTrains = lazy(() => import('./MovingTrains'))
+const UndergroundView = lazy(() => import('./UndergroundView'))
+const TunnelTour = lazy(() => import('./TunnelTour'))
+
+const SkiOnMap = lazy(() => import('./SkiOnMap'))
+const TunnelDayNote = lazy(() => import('./TunnelDayNote'))
+
+export function MapOverlays({ viewerApiRef }: { viewerApiRef: React.RefObject<ViewerAPI | null> }) {
   const mapMode = useGeoStore((s) => s.mapMode)
   const attributions = useGeoStore((s) => s.attributions)
   const hover = useContextHover(mapMode === 'on')
+  // What is selected has its card: naming it again beside the pointer covers what is being looked at.
+  const pressed = useMapObjectStore((s) => (s.selection ?? s.hidden)?.info.name)
+
+  // Snow depths measured whiten the first relief, before the map has said that people ski here.
+  const snowSource = useTwinDeviceStore((s) => s.sources.some((x) => x.id === SNOW_SOURCE_ID && x.enabled))
+  const ski = useGeoStore((s) => !!s.sceneReport?.ski) || snowSource
+  const trains = useTwinDeviceStore((s) => trainModeOf(s.sources) !== 'off')
+
+  const tunnelDay = useTwinDeviceStore((s) => s.sources.some((x) => x.enabled && x.url === 'sim:tunnel-day'))
+
+  const under = useGeoStore((s) => s.subsurfaceMode === 'under')
+  const tunnel = useHasTunnel(mapMode === 'on')
+  const lamps = useGeoStore((s) => s.interiorLamps > 0)
 
   if (mapMode !== 'on') return null
   return (
     <>
+      {ski && <Suspense fallback={null}><SkiOnMap viewerApiRef={viewerApiRef} /></Suspense>}
+      {trains && <Suspense fallback={null}><MovingTrains /></Suspense>}
+      {tunnelDay && <Suspense fallback={null}><TunnelDayNote /></Suspense>}
+      <GoUnder />
+      {tunnel && !under && <Suspense fallback={null}><TunnelTour viewerApiRef={viewerApiRef} /></Suspense>}
+      {under && <Suspense fallback={null}><UndergroundView /></Suspense>}
+      {lamps && <Suspense fallback={null}><InteriorLight /></Suspense>}
       <MapStatusBar />
       <MapAttribution attributions={attributions} />
 
       {/* What am I looking at? Follows the pointer, says only what OSM knows. */}
-      {hover && (
-        <div
-          className="absolute z-30 pointer-events-none px-2 py-1.5 rounded-[7px] max-w-[220px] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border-strong)] shadow-lg"
-          style={{ left: hover.x + 14, top: hover.y + 14 }}
-        >
-          {hover.name && (
-            <div className="text-[11.5px] font-medium text-[var(--text)] leading-snug truncate">{hover.name}</div>
-          )}
-          {hover.label && <div className="text-[10px] text-[var(--text-faint)] leading-snug">{hover.label}</div>}
-        </div>
-      )}
+      {hover && hover.name !== pressed && <HoverTip hover={hover} />}
     </>
+  )
+}
+
+/** Whether an open model has a tunnel: known once its ground has been worked out, a while after it is on the map. */
+function useHasTunnel(on: boolean): boolean {
+  const { getGeo } = useGeoCtl()
+  const models = useSceneStore((s) => s.models.length)
+  const [has, setHas] = useState(false)
+  useEffect(() => {
+    if (!on || models === 0) { setHas(false); return }
+    let over = false
+    const look = (): void => { void getGeo()?.then((geo) => { if (!over) setHas(geo.getTunnelAxes().length > 0) }) }
+    look()
+    const timer = window.setInterval(look, 2500)
+    return () => { over = true; window.clearInterval(timer) }
+  }, [on, models, getGeo])
+  return has
+}
+
+/** Beside the pointer. The pointer is told in window pixels, and the view starts after the model tree and under the bar. */
+function HoverTip({ hover }: { hover: ContextHover }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current, over = el?.offsetParent?.getBoundingClientRect()
+    if (!el || !over) return
+    const x = hover.x - over.left + 14, y = hover.y - over.top + 14
+    el.style.left = `${Math.max(4, Math.min(x, over.width - el.offsetWidth - 4))}px`
+    el.style.top = `${y + el.offsetHeight > over.height ? y - el.offsetHeight - 28 : y}px`
+  }, [hover])
+  return (
+    <div
+      ref={ref}
+      className="absolute z-30 pointer-events-none px-2 py-1.5 rounded-[7px] max-w-[220px] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border-strong)] shadow-lg"
+    >
+      {hover.name && (
+        <div className="text-[11.5px] font-medium text-[var(--text)] leading-snug truncate">{hover.name}</div>
+      )}
+      {hover.label && <div className="text-[10px] text-[var(--text-faint)] leading-snug">{hover.label}</div>}
+    </div>
   )
 }
 
@@ -138,7 +202,7 @@ function MapStatusBar() {
   return (
     <div
       ref={anchor}
-      className="absolute bottom-2 left-2 z-20 flex items-center gap-2 px-2 py-1 rounded-[6px] text-[10px] leading-none tabular-nums text-[var(--text-dim)] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border)]"
+      className="absolute bottom-[var(--corner-scale)] left-2 z-20 flex items-center gap-2 px-2 py-1 rounded-[6px] text-[10px] leading-none tabular-nums text-[var(--text-dim)] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border)]"
       data-testid="geo-status-bar"
     >
       {bar && (

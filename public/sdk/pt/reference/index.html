@@ -341,12 +341,12 @@ table.stack thead{position:absolute;clip-path:inset(50%)}table.stack :is(tbody,t
       </div>
     </div>
   </header>
-<div class="docs"><aside class="side"><p class="ver">IFC Viewer SDK<a href="/sdk/pt/versions/">1.22.0</a></p>
+<div class="docs"><aside class="side"><p class="ver">IFC Viewer SDK<a href="/sdk/pt/versions/">1.23.0</a></p>
 <div class="find"><input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-list" aria-label="Pesquisar na documentação" placeholder="Pesquisar na documentação" data-index="/sdk/search/pt.json" data-none="Nada com esse nome"><kbd aria-hidden="true">/</kbd><ul id="q-list" role="listbox" aria-label="Pesquisar na documentação" hidden></ul></div>
 <details open><summary>Conteúdo</summary><script>if(!matchMedia('(min-width:1000px)').matches)document.currentScript.parentNode.open=false</script><nav aria-label="IFC Viewer SDK"><ul><li><a href="/sdk/pt/">Visão geral</a></li><li><a href="/sdk/pt/accounts/">Clientes e os seus modelos</a></li><li><a href="/sdk/pt/guides/">Guias</a></li><li><a href="/sdk/pt/reference/" aria-current="page">Referência</a><ul><li><a href="#grp-construct">Construtor</a></li><li><a href="#grp-loading">Carregamento de modelos</a></li><li><a href="#grp-camera">Câmara e seleção</a></li><li><a href="#grp-visibility">Visibilidade</a></li><li><a href="#grp-look">Aspeto e apresentação</a></li><li><a href="#grp-sun">Estudo solar</a></li><li><a href="#grp-map">Modo mapa</a></li><li><a href="#grp-scenes">Cenas</a></li><li><a href="#grp-data">Camadas de dados e gémeo</a></li><li><a href="#grp-sections">Cortes</a></li><li><a href="#grp-tours">Tours</a></li><li><a href="#grp-director">Realizador de apresentações</a></li><li><a href="#grp-cover">Estúdio de capas</a></li><li><a href="#grp-article">Kit de artigo</a></li><li><a href="#grp-groups">Grupos de cena</a></li><li><a href="#grp-measure">Medições</a></li><li><a href="#grp-queries">Consultas</a></li><li><a href="#grp-panels">Painéis</a></li><li><a href="#grp-pointclouds">Nuvens de pontos</a></li><li><a href="#grp-meshes">Modelos 3D importados</a></li><li><a href="#grp-ids">Conformidade IDS e EIR</a></li><li><a href="#grp-lang">Idiomas</a></li><li><a href="#grp-lifecycle">Ciclo de vida e eventos</a></li><li><a href="#grp-options">Opções do construtor</a></li><li><a href="#grp-events">Eventos</a></li><li><a href="#grp-wc">Web component</a></li><li><a href="#failures">Quando uma chamada falha</a></li></ul></li><li><a href="/sdk/pt/versions/">Versões</a></li></ul></nav>
 <ul class="side-end"><li><a href="/sdk/sdk.md">Tudo num único ficheiro Markdown, para assistentes de IA</a></li><li><a href="https://github.com/j03rul4nd/ifc-viewer-online">Código-fonte (MIT)</a></li></ul></details></aside>
 <main id="main" tabindex="-1">
-<h1>Referência da API</h1><p class="lede">Assinaturas, tipos e tempos limite vêm do próprio SDK, e cada exemplo é compilado com a versão 1.22.0. Os comentários dos tipos estão em inglês, como nas definições publicadas.</p>
+<h1>Referência da API</h1><p class="lede">Assinaturas, tipos e tempos limite vêm do próprio SDK, e cada exemplo é compilado com a versão 1.23.0. Os comentários dos tipos estão em inglês, como nas definições publicadas.</p>
 <h2 id="grp-construct"><a href="#grp-construct">Construtor</a></h2><section class="m" id="m-ifcviewer"><div><h3><a class="hash" href="#m-ifcviewer">IfcViewer</a></h3>
 <pre class="sig"><code><span class="t-kw">new</span> IfcViewer(
   target: string | HTMLElement,
@@ -438,7 +438,7 @@ table.stack thead{position:absolute;clip-path:inset(50%)}table.stack :is(tbody,t
    * Since v1.11.0. `'xray'` / `'cut'` open the underground view (tunnels,
    * metro stations) since v1.19.0.
    */</span>
-  map?: boolean | Array&lt;<span class="t-str">'terrain'</span> | <span class="t-str">'buildings'</span> | <span class="t-str">'showcase'</span> | <span class="t-str">'xray'</span> | <span class="t-str">'cut'</span>&gt;;
+  map?: boolean | Array&lt;<span class="t-str">'terrain'</span> | <span class="t-str">'buildings'</span> | <span class="t-str">'showcase'</span> | <span class="t-str">'under'</span> | <span class="t-str">'xray'</span> | <span class="t-str">'cut'</span>&gt;;
   <span class="t-com">/**
    * Open the sun study at this SITE-LOCAL time once the model loads:
    * `'06-21T18:00'` (every year) or `'2026-12-21T09:30'`. Only honoured when
@@ -958,10 +958,11 @@ interface SiteContextOptions {
   exaggeration?: number;
   <span class="t-com">/**
    * Underground view, for tunnels, metro stations and buried utilities:
+   * `under` goes below the street, where only what lies under it is drawn,
    * `xray` makes the ground see-through, `cut` opens a pit over the model.
    * Either lets the camera orbit below the surface. Default `surface`.
    */</span>
-  subsurface?: <span class="t-str">'surface'</span> | <span class="t-str">'xray'</span> | <span class="t-str">'cut'</span>;
+  subsurface?: <span class="t-str">'surface'</span> | <span class="t-str">'under'</span> | <span class="t-str">'xray'</span> | <span class="t-str">'cut'</span>;
   <span class="t-com">/**
    * Mark what is under the ground ON the ground, in every mode: a buried
    * model's outline and OpenStreetMap metro lines and tunnels. Default true.
@@ -978,7 +979,7 @@ interface SiteContextOptions {
   detail: <span class="t-str">'simple'</span> | <span class="t-str">'detailed'</span> | <span class="t-str">'showcase'</span>;
   terrainStyle: string;
   exaggeration: number;
-  subsurface: <span class="t-str">'surface'</span> | <span class="t-str">'xray'</span> | <span class="t-str">'cut'</span>;
+  subsurface: <span class="t-str">'surface'</span> | <span class="t-str">'under'</span> | <span class="t-str">'xray'</span> | <span class="t-str">'cut'</span>;
   subsurfaceMarkers: boolean;
   <span class="t-com">/**
    * What the underground view draws from OpenStreetMap, at ESTIMATED depth

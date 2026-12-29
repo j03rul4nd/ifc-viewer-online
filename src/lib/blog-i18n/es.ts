@@ -21,6 +21,12 @@ import './scenes-es'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_ES } from './reality-capture-es'
 import { PERFORMANCE_POSTS_ES } from './performance-es'
+import { REAL_PLACE_POSTS_ES } from './real-places-es'
+import { LIVING_MODEL_POSTS_ES } from './living-models-es'
+import { BUILT_MODEL_POSTS_ES } from './built-models-es'
+import { SNOW_GONDOLA_POST_ES } from './snow-gondola-es'
+import { WIND_TURBINE_POST_ES } from './wind-turbine-es'
+import { CANAL_HOUSE_POST_ES } from './canal-house-es'
 import { EXPORT_SYMPTOM_POSTS_ES } from './export-symptoms-es'
 
 export const BLOG_POSTS_ES_PACK: BlogPost[] = [
@@ -11485,7 +11491,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         id: "gsi",
-        title: "Lista de teselas (teselas de elevación DEM10B)",
+        title: "Lista de teselas (teselas de elevación DEM5A, DEM10B)",
         source: "Geospatial Information Authority of Japan",
         url: "https://maps.gsi.go.jp/development/ichiran.html",
         note: "El terreno sobre el que se apoyan los modelos en Japón.",
@@ -11599,7 +11605,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Ambos modelos están georreferenciados en JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) y se apoyan en las teselas de elevación de 10 m del GSI",
+          "Ambos modelos están georreferenciados en JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) y se apoyan en las teselas de elevación del GSI (láser de 5 m alrededor del modelo, 10 m más lejos)",
           { cite: "gsi" },
           ". El norte de cuadrícula del sistema de coordenadas planas difiere aquí del norte verdadero en unos 0,08°. Es poco, y aun así el visor lo compensa, de modo que los modelos miran en la misma dirección que el mapa.",
         ],
@@ -11634,7 +11640,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           "Un tren está en una estación o entre dos. Por eso el letrero se ilumina cuando hay un tren en Tochōmae o acaba de salir de ella.",
           "Los autobuses de Toei no se rastrean por GPS. Cada uno se sitúa en la última parada que ha pasado, de modo que el poste se ilumina durante 10 minutos después de que haya pasado un autobús.",
           "El estado de la línea solo informa de retrasos de 15 minutos o más, y su texto está en japonés.",
-          "El terreno de 10 m marca unos 3 m por encima de la altura topografiada en Tochōmae y unos 2 m por encima en Waseda. Los modelos se apoyan en la superficie del terreno y no a sus alturas topografiadas.",
+          "Junto a los modelos, el terreno sale del levantamiento láser de 5 m y queda a menos de 0,2 m de la altura que declara cada archivo. Más lejos es el modelo de 10 m, que en estos dos puntos marcaba entre 2 y 3 m de más.",
           "Los modelos son reconstrucciones ilustrativas, no registros de los operadores.",
         ],
       },
@@ -19484,7 +19490,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         items: [
           "Unicidad del GlobalId: toda entidad IfcRoot debe tener un GlobalId único de 22 caracteres con el alfabeto base-64 propio del IFC. Los GlobalId duplicados son una infracción del esquema que los analizadores aceptan, pero que corrompe silenciosamente los flujos de BCF, el versionado en el CDE y los registros de activos de FM.",
           "Cumplimiento de formato del GlobalId: el primer carácter de un GlobalId IFC válido solo puede codificar los valores 0–3 (los dos bits significativos de un UUID de 128 bits). Los scripts que truncan UUID de forma ingenua producen caracteres iniciales fuera de rango: inválidos según la especificación, tolerados por la mayoría de los analizadores y rechazados por validadores estrictos. Nuestra comprobación mira la longitud y los caracteres, no este primero.",
-          "Integridad de la jerarquía espacial: el esquema IFC exige IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey. Los nodos ausentes (un Building directamente bajo Project, elementos físicos alojados en IfcSite) son infracciones del esquema con consecuencias reales más adelante.",
+          "Integridad de la jerarquía espacial: el esquema IFC exige IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey. Los nodos ausentes (un Building directamente bajo Project, una planta fuera de cualquier edificio) son infracciones del esquema con consecuencias reales más adelante.",
           "Integridad de la cadena IfcRelAggregates: las entidades de relación que construyen el árbol espacial deben referenciar entidades existentes. Las referencias colgantes (cuando una relación apunta a una entidad eliminada o inexistente) rompen la navegación del árbol en todas las herramientas posteriores.",
           "IfcRelContainedInSpatialStructure: los elementos físicos deben estar contenidos en un elemento espacial (normalmente IfcBuildingStorey). Los elementos sin relación de contención son huérfanos, invisibles en la navegación espacial de la mayoría de las herramientas.",
           "Exactamente un IfcProject: todo archivo IFC válido debe contener exactamente un IfcProject como raíz de la jerarquía. Los submodelos que lo omiten se analizan sin error, pero no tienen ancla espacial.",
@@ -24209,5 +24215,11 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
   ...GIS_SEARCH_POSTS_ES,
   ...REALITY_POSTS_ES,
   ...PERFORMANCE_POSTS_ES,
+  ...REAL_PLACE_POSTS_ES,
+  ...LIVING_MODEL_POSTS_ES,
+  ...BUILT_MODEL_POSTS_ES,
+  SNOW_GONDOLA_POST_ES,
+  WIND_TURBINE_POST_ES,
+  CANAL_HOUSE_POST_ES,
   ...EXPORT_SYMPTOM_POSTS_ES,
 ]

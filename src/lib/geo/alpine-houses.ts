@@ -13,6 +13,7 @@ import type { OsmFeature } from './osm-features'
 import { buildingRegion, hashId } from './feature-variation'
 import { treelineM } from './terrain-sampling'
 import { Soup, type P2, type RGB } from './building-soup'
+import { snowLodgeTypology } from './snow-lodges'
 
 /** From this share of the tree line up a village is a mountain village: ~1000 m in the Pyrenees. */
 const VILLAGE_TREELINE_SHARE = 0.42
@@ -51,6 +52,7 @@ const CHURCH: FacadeTypology = { ...WALLS[2], balconyProbability: 0, groundFloor
 const HALL: FacadeTypology = { ...WALLS[0], palette: [[0.180, 0.128, 0.094], [0.205, 0.150, 0.112]], curtain: true, balconyProbability: 0, groundFloorM: 3.6, storeyM: 3.6, bayM: 3.6, windowWidthM: 2.6 }
 
 export function alpineTypology(id: string, look: OsmFeature['style']['alpine'] = true): FacadeTypology {
+  if (look === 'snow') return snowLodgeTypology(id)
   if (look === 'hall') return HALL
   if (look === 'church') return CHURCH
   const k = hashId(`${id}#alp`) % 100

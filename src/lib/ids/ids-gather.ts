@@ -22,6 +22,7 @@ import {
   IFCRELVOIDSELEMENT, IFCRELFILLSELEMENT, IFCRELASSIGNSTOGROUP, IFCBUILDINGSTOREY,
 } from 'web-ifc'
 import type { IfcAPI } from 'web-ifc'
+import { definitionsOf } from '../ifc-property-assignments'
 import type { IdsDocument, IdsElement, IdsFacet } from './ids-types'
 
 type PropValue = string | number | boolean | null
@@ -206,20 +207,21 @@ async function buildPsetMap(
     }
     try {
       const rel = api.GetLine(modelId, relIds.get(i), false) as {
-        RelatingPropertyDefinition?: { value: number }
+        RelatingPropertyDefinition?: unknown
         RelatedObjects?: Array<{ value: number } | null>
       }
-      const defId = rel.RelatingPropertyDefinition?.value
-      if (defId == null || !rel.RelatedObjects) continue
-      const def = readPsetDefinition(api, modelId, defId, skip)
-      if (!def) continue
-      for (const ref of rel.RelatedObjects) {
-        if (ref?.value == null) continue
-        const existing = map.get(ref.value) ?? { values: {}, types: {}, lists: {} }
-        existing.values[def.name] = { ...(existing.values[def.name] ?? {}), ...def.props }
-        existing.types[def.name] = { ...(existing.types[def.name] ?? {}), ...def.types }
-        existing.lists[def.name] = { ...(existing.lists[def.name] ?? {}), ...def.lists }
-        map.set(ref.value, existing)
+      if (!rel.RelatedObjects) continue
+      for (const defId of definitionsOf(api, modelId, relIds.get(i), rel)) {
+        const def = readPsetDefinition(api, modelId, defId, skip)
+        if (!def) continue
+        for (const ref of rel.RelatedObjects) {
+          if (ref?.value == null) continue
+          const existing = map.get(ref.value) ?? { values: {}, types: {}, lists: {} }
+          existing.values[def.name] = { ...(existing.values[def.name] ?? {}), ...def.props }
+          existing.types[def.name] = { ...(existing.types[def.name] ?? {}), ...def.types }
+          existing.lists[def.name] = { ...(existing.lists[def.name] ?? {}), ...def.lists }
+          map.set(ref.value, existing)
+        }
       }
     } catch { skip() /* unreadable IfcRelDefinesByProperties */ }
   }

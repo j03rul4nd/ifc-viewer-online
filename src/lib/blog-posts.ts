@@ -34,6 +34,12 @@ import { WORKSPACE_POSTS_EN } from './blog-workspace-en.ts'
 import { GIS_SEARCH_POSTS_EN } from './blog-gis-search-en.ts'
 import { REALITY_POSTS_EN } from './blog-reality-capture-en.ts'
 import { PERFORMANCE_POSTS_EN } from './blog-performance-en.ts'
+import { REAL_PLACE_POSTS_EN } from './blog-real-places-en.ts'
+import { LIVING_MODEL_POSTS_EN } from './blog-living-models-en.ts'
+import { BUILT_MODEL_POSTS_EN } from './blog-built-models-en.ts'
+import { SNOW_GONDOLA_POST_EN } from './blog-snow-gondola-en.ts'
+import { WIND_TURBINE_POST_EN } from './blog-wind-turbine-en.ts'
+import { CANAL_HOUSE_POST_EN } from './blog-canal-house-en.ts'
 import { EXPORT_SYMPTOM_POSTS_EN } from './blog-export-symptoms-en.ts'
 
 // ─── Blog posts ───────────────────────────────────────────────────────────────
@@ -96,7 +102,8 @@ export type ContentBlock =
    * `section` = the target h2's exact text (deep-links to it and quotes its
    * opening line); `why` = one sentence on why it's worth the detour.
    */
-  | { type: 'related'; to: string; section?: string; why?: string }
+  /** `target` is written by the build (blog-card.ts): the section's words, for a page that does not have the other article. */
+  | { type: 'related'; to: string; section?: string; why?: string; target?: { id: string; title: string; lead: string } }
   /** A tool on this site that does what the paragraph describes (see lib/blog-tools.ts). */
   | { type: 'tool'; id: 'viewer' | 'validator' | 'guid-fixer' | 'fix-guides' | 'embed' | 'sdk' | 'handbook' | 'bim-handbook' | 'sketch'; why?: string }
   /**
@@ -201,6 +208,12 @@ export type ContentBlock =
        * at the part of a screenshot or diagram the paragraph is talking about.
        */
       annotations?: Array<{ x: number; y: number; label: string; text?: string }>
+      /**
+       * The same view before: the reader drags the edge between the two. Same
+       * camera, same light, same size, or the comparison says something false.
+       * `labels` are the words for each side, before first.
+       */
+      before?: { src: string; alt: string; srcSet?: Array<{ src: string; width: number }>; labels: [string, string] }
     }
   | {
       type: 'spatial-demo'
@@ -447,6 +460,12 @@ const EN_POSTS_SOURCE: BlogPost[] = [
   ...WORKSPACE_POSTS_EN,
   ...REALITY_POSTS_EN,
   ...PERFORMANCE_POSTS_EN,
+  ...REAL_PLACE_POSTS_EN,
+  ...LIVING_MODEL_POSTS_EN,
+  ...BUILT_MODEL_POSTS_EN,
+  SNOW_GONDOLA_POST_EN,
+  WIND_TURBINE_POST_EN,
+  CANAL_HOUSE_POST_EN,
   ...FALSE_POSITIVES_POSTS_EN,
   ...MCP_TOOLS_POSTS_EN,
   ...LEAD_POSTS_EN,
@@ -2648,7 +2667,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       { type: 'h2', text: '2. Orphan Elements' },
       { type: 'p', text: "An orphan is a physical element with no spatial container in the IFC hierarchy — it exists in the file but doesn't appear in Project → Site → Building → Storey. Most viewers skip orphans entirely. The cause is usually elements placed on a level without being associated with a floor plan, or linked-file elements that lost their host storey on export." },
       { type: 'h2', text: '3. Wrong Container' },
-      { type: 'p', text: "The element has a container, but it's the wrong one — placed directly inside IfcSite instead of inside a storey. Site-level placement is valid only for infrastructure elements. Walls or columns inside IfcSite will confuse every downstream tool from Navisworks to Solibri." },
+      { type: 'p', text: "The element has a container, but it's the wrong one — placed directly inside IfcSite instead of inside a storey. The schema allows it, and it is right for pipes, external works or a garden wall. Building walls or columns inside IfcSite will confuse every downstream tool from Navisworks to Solibri." },
       { type: 'h2', text: '4. Broken Aggregates' },
       { type: 'p', text: "IfcRelAggregates is the relationship that builds the spatial tree. A broken aggregate means one of these relationships points to a non-existent entity — typically because the entity was deleted after the relationship was written, or during a model merge that didn't propagate deletions correctly." },
       { type: 'h2', text: '5. Spatial Hierarchy Violations' },
@@ -5605,7 +5624,7 @@ fragments.load(cached);            // fast`,
         items: [
           "GlobalId uniqueness: every IfcRoot entity must have a unique 22-character GlobalId using IFC's base-64 alphabet. Duplicate GlobalIds are a schema violation that parsers accept but that silently corrupt BCF workflows, CDE versioning, and FM asset registers.",
           "GlobalId format compliance: the first character of a valid IFC GlobalId encodes values 0–3 only (two significant bits from a 128-bit UUID). Scripts that naively truncate UUIDs produce out-of-range leading characters — invalid by spec, tolerated by most parsers, rejected by strict validators. Our own check tests the length and the characters, not this first one.",
-          "Spatial hierarchy completeness: the IFC schema mandates IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey. Missing nodes (a Building directly under Project, physical elements sitting in IfcSite) are schema violations with real downstream consequences.",
+          "Spatial hierarchy completeness: the IFC schema mandates IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey. Missing nodes (a Building directly under Project, a storey outside any building) are schema violations with real downstream consequences.",
           "IfcRelAggregates chain integrity: the relationship entities that build the spatial tree must reference existing entities. Dangling references — where a relationship points to a deleted or missing entity — break tree navigation in every downstream tool.",
           "IfcRelContainedInSpatialStructure: physical elements must be contained in a spatial element (typically IfcBuildingStorey). Elements with no containment relationship are orphans — invisible in most tools' spatial navigation.",
           "Exactly one IfcProject: every valid IFC file must contain exactly one IfcProject as the hierarchy root. Sub-models that omit it parse without error but have no spatial anchor.",
@@ -9683,7 +9702,7 @@ export const BLOG_POSTS_ES: BlogPost[] = [
       { type: 'h2', text: '2. Elementos huérfanos' },
       { type: 'p', text: 'Un elemento huérfano es un elemento físico sin contenedor espacial en la jerarquía IFC: existe en el archivo pero no aparece en Proyecto → Emplazamiento → Edificio → Planta. La mayoría de los visualizadores ignoran los huérfanos por completo — son invisibles en el modelo de coordinación.' },
       { type: 'h2', text: '3. Contenedor incorrecto' },
-      { type: 'p', text: 'El elemento tiene contenedor, pero es el incorrecto: está situado directamente dentro de IfcSite en lugar de una planta. La ubicación a nivel de emplazamiento solo es válida para elementos de infraestructura. Muros o pilares dentro de IfcSite confundirán a todas las herramientas de aguas abajo.' },
+      { type: 'p', text: 'El elemento tiene contenedor, pero es el incorrecto: está situado directamente dentro de IfcSite en lugar de una planta. El esquema lo permite, y es correcto para tuberías, urbanización o un muro de jardín. Los muros o pilares del edificio dentro de IfcSite confundirán a todas las herramientas de aguas abajo.' },
       { type: 'h2', text: '4. Agregaciones rotas' },
       { type: 'p', text: 'IfcRelAggregates es la relación que construye el árbol espacial. Una agregación rota significa que una de estas relaciones apunta a una entidad inexistente — normalmente porque la entidad fue eliminada después de que se escribiera la relación, o durante una fusión de modelos mal ejecutada.' },
       { type: 'h2', text: '5. Violaciones de jerarquía espacial' },
@@ -10306,7 +10325,7 @@ export const BLOG_POSTS_DE: BlogPost[] = [
       { type: 'h2', text: '2. Verwaiste Elemente' },
       { type: 'p', text: 'Ein verwaistes Element ist ein physisches Element ohne räumlichen Container in der IFC-Hierarchie. Es existiert in der Datei, erscheint aber nicht im Baum Projekt → Gelände → Gebäude → Geschoss. Die meisten Viewer überspringen verwaiste Elemente vollständig.' },
       { type: 'h2', text: '3. Falscher Container' },
-      { type: 'p', text: 'Das Element hat einen Container, aber den falschen — es befindet sich direkt in IfcSite statt in einem Geschoss. Die Platzierung auf Geländeebene ist nur für Infrastrukturelemente gültig. Wände oder Stützen in IfcSite werden jedes nachgelagerte Werkzeug verwirren.' },
+      { type: 'p', text: 'Das Element hat einen Container, aber den falschen — es befindet sich direkt in IfcSite statt in einem Geschoss. Das Schema erlaubt das, und für Rohre, Außenanlagen oder eine Gartenmauer ist es richtig. Wände oder Stützen des Gebäudes in IfcSite werden jedes nachgelagerte Werkzeug verwirren.' },
       { type: 'h2', text: '4. Fehlendes IfcProject' },
       { type: 'p', text: 'Jede gültige IFC-Datei muss genau ein IfcProject enthalten — den Wurzelknoten der gesamten Modellhierarchie. Einige Export-Workflows, die Teilmodelle generieren, lassen es weg.' },
       { type: 'h2', text: '5. Fehler in der räumlichen Hierarchie' },

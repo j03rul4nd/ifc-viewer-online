@@ -29,6 +29,7 @@ configures (their own, optional), or recorded here as unavailable in the browser
 | `toei-bus` | Toei buses, via ODPT (key-less endpoint) | GTFS-Realtime **protobuf** → `gtfs-rt-pb.ts` | `no-store`; polled every 30 s. ~520 vehicles. **Not GPS**: each bus is placed at the stop it last passed, at the time it passed it | CC BY 4.0 (ODPT notice) |
 | `fmi-air-quality` | Finnish Meteorological Institute open data (HSY stations) | WFS stored query, `::simple` XML → `bswfs.ts` | hourly means, up to ~40 min late; 3 h window; polled every 15 min. 11 stations in the Helsinki box | CC BY 4.0 (FMI) |
 | `fmi-weather` | Finnish Meteorological Institute open data | WFS stored query, `::simple` XML → `bswfs.ts` | 10-min observations; polled every 10 min. 7 stations in the Helsinki box | CC BY 4.0 (FMI) |
+| `rioned-pipes`, `rioned-manholes` | Stedelijk Water, Stichting RIONED / PDOK (Netherlands) | WFS 2.0, GeoJSON, pages of 1000 | static. Pipes with size and invert level, pits with depth and cover level, in metres NAP. Not every municipality fills the levels in: checked on 28 Dec 2026, Delft, Groningen and Breda nearly all, Almere half, Utrecht and Leiden none, Rotterdam and Dordrecht empty in the boxes tried | CC0 |
 
 FMI publishes a limit of **600 requests per 5 minutes per IP**, shared by everyone
 behind that IP; two layers polled every 10–15 min are far from it.

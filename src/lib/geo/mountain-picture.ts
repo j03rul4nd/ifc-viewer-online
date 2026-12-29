@@ -7,6 +7,16 @@
 /** Radii of the two scales a ridge and a gully are told apart at, metres. */
 const FORM_NEAR_M = 70, FORM_FAR_M = 420
 
+/** Climb inside the fine patch, a few kilometres wide, from which a site stands among mountains, metres. */
+export const MONTANE_CLIMB_M = 280
+
+/** Does the land round a site climb like a mountain's? A tower block's roof in a sample does not make one. */
+export function isMontane(heights: ArrayLike<number>): boolean {
+  let lo = Infinity, hi = -Infinity
+  for (let i = 0; i < heights.length; i += 3) { const h = heights[i]; if (h < lo) lo = h; if (h > hi) hi = h }
+  return hi - lo >= MONTANE_CLIMB_M
+}
+
 /** Mean over a square of ±r cells, by running sums: the cost does not grow with r. */
 function boxMean(src: Float32Array, size: number, r: number): Float32Array {
   const mid = new Float32Array(src.length), out = new Float32Array(src.length)

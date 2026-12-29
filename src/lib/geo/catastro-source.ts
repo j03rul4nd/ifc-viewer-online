@@ -1,14 +1,15 @@
 // ─── Catastro BU fetcher (worker side) ───────────────────────────────────────
-// Downloads the INSPIRE Buildings of a site from the Catastro WFS, tile by
-// tile IN SERIES (≤ 9 tiles of 300 m, T-353 §4 F2), with an abort signal and a
-// hard deadline, and caches each parsed tile in IndexedDB. Every failure —
-// offline, timeout, malformed — ends the download and returns what arrived:
-// Catastro is an enrichment, never a reason to show no city.
+// Downloads the INSPIRE Buildings of a site from the Catastro WFS, two tiles
+// at a time and the nearest first (≤ 9 tiles of 300 m, T-353 §4 F2), with an
+// abort signal and a hard deadline, and caches each parsed tile in IndexedDB.
+// It began at a corner and stopped at the first silence: an estate the map
+// hardly knows was left without its houses. A tile that fails is left out and
+// the rest goes on. Catastro is an enrichment, never a reason to show no city.
 
 import {
   attachParts, catastroGetFeatureUrl, catastroTiles, dedupeById,
-  parseCatastroBuildings, parseCatastroParts,
-  type Bbox, type CatastroBuilding, type CatastroPart,
+  parseCatastroBuildings, parseCatastroParcels, parseCatastroParts, parseCatastroPools,
+  type Bbox, type CatastroBuilding, type CatastroParcel, type CatastroPart, type CatastroPool,
 } from './catastro-buildings'
 
 const DB_NAME = 'ifc-catastro-cache'
@@ -27,13 +28,13 @@ function openDb(): Promise<IDBDatabase> {
   })
 }
 
-async function readTile(key: string): Promise<TileData | null> {
+async function readTile<T = TileData>(key: string): Promise<T | null> {
   try {
     const db = await openDb()
     return await new Promise((resolve) => {
       const req = db.transaction(STORE).objectStore(STORE).get(key)
       req.onsuccess = () => {
-        const hit = req.result as { at: number; data: TileData } | undefined
+        const hit = req.result as { at: number; data: T } | undefined
         resolve(hit && Date.now() - hit.at < CACHE_TTL_MS ? hit.data : null)
       }
       req.onerror = () => resolve(null)
@@ -43,7 +44,7 @@ async function readTile(key: string): Promise<TileData | null> {
   }
 }
 
-async function writeTile(key: string, data: TileData): Promise<void> {
+async function writeTile(key: string, data: unknown): Promise<void> {
   try {
     const db = await openDb()
     db.transaction(STORE, 'readwrite').objectStore(STORE).put({ at: Date.now(), data }, key)
@@ -64,6 +65,10 @@ export interface CatastroFetchOptions {
   fetchImpl?: typeof fetch
   /** Offline profile (T-359a): read cached tiles only, never request a missing one. */
   cacheOnly?: boolean
+  /** Called after each tile that brought buildings; the argument gives all of them so far. */
+  onProgress?: (soFar: () => CatastroBuilding[]) => void
+  /** These tiles instead of the ones of the box. */
+  tiles?: Bbox[]
 }
 
 async function getText(url: string, signal: AbortSignal, f: typeof fetch): Promise<string> {
@@ -98,51 +103,147 @@ export function catastroOutcome(r: { buildings: number; answered: number; failur
   return r.answered > 0 ? 'empty' : 'timeout'
 }
 
+/** Tiles asked for at once. The service takes about ten seconds each, whatever their size. */
+const LANES = 2
+/** One tile that answers nothing for this long is left; the others go on. */
+const TILE_TIMEOUT_MS = 25_000
+/** After this many tiles in a row without an answer the service is down. */
+const GIVE_UP_AFTER = 2
+
+interface TileRun<T> { cached(tile: Bbox): Promise<T | null>; ask(tile: Bbox, signal: AbortSignal): Promise<T>; keep(tile: Bbox, data: T): void; got(data: T): void }
+
+/** Every tile, nearest first, until the deadline: what fails is left out, never the end of the rest. */
+async function eachTile<T>(tiles: Bbox[], opts: CatastroFetchOptions, run: TileRun<T>): Promise<{ answered: number; missed: number; failure: 'timeout' | 'error' | null }> {
+  const queue = [...tiles]
+  let answered = 0, missed = 0, bad = 0
+  let failure: 'timeout' | 'error' | null = null
+  const lane = async (): Promise<void> => {
+    for (let tile = queue.shift(); tile; tile = queue.shift()) {
+      if (opts.signal?.aborted || Date.now() >= opts.deadline) { failure = 'timeout'; return }
+      if (bad >= GIVE_UP_AFTER) return
+      let data = await run.cached(tile)
+      if (!data && opts.cacheOnly) { missed++; continue }
+      if (!data) {
+        const ctrl = new AbortController()
+        let timedOut = false
+        const onAbort = (): void => ctrl.abort()
+        opts.signal?.addEventListener('abort', onAbort)
+        const timer = setTimeout(() => { timedOut = true; ctrl.abort() }, Math.max(0, Math.min(TILE_TIMEOUT_MS, opts.deadline - Date.now())))
+        try {
+          data = await run.ask(tile, ctrl.signal)
+          run.keep(tile, data)
+          bad = 0
+        } catch {
+          failure = timedOut || Date.now() >= opts.deadline ? 'timeout' : 'error'
+          bad++
+          continue
+        } finally {
+          clearTimeout(timer)
+          opts.signal?.removeEventListener('abort', onAbort)
+        }
+      }
+      answered++
+      run.got(data)
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(LANES, tiles.length) }, lane))
+  return { answered, missed, failure }
+}
+
 /**
  * Catastro buildings (with their parts' floors attached) over `bbox`, west,
  * south, east, north, and how the download ended. Never throws; returns what
- * arrived before the deadline.
+ * arrived before the deadline, and says it tile by tile to `onProgress`.
  */
 export async function fetchCatastroWithOutcome(bbox: Bbox, opts: CatastroFetchOptions): Promise<CatastroFetchResult> {
   const f = opts.fetchImpl ?? fetch
   const buildings: CatastroBuilding[][] = []
   const parts: CatastroPart[][] = []
-  let answered = 0
-  let missed = 0
-  let failure: 'timeout' | 'error' | null = null
-  for (const tile of catastroTiles(bbox)) {
-    if (opts.signal?.aborted || Date.now() >= opts.deadline) { if (answered === 0) failure = 'timeout'; break }
-    const key = catastroTileKey(tile)
-    let data = await readTile(key)
-    if (!data && opts.cacheOnly) { missed++; continue }
-    if (!data) {
-      const ctrl = new AbortController()
-      let timedOut = false
-      const onAbort = () => ctrl.abort()
-      opts.signal?.addEventListener('abort', onAbort)
-      const timer = setTimeout(() => { timedOut = true; ctrl.abort() }, Math.max(0, opts.deadline - Date.now()))
-      try {
-        // Building and BuildingPart of ONE tile together; tiles stay in series.
-        const [b, p] = await Promise.all([
-          getText(catastroGetFeatureUrl(tile, 'BU:Building'), ctrl.signal, f),
-          getText(catastroGetFeatureUrl(tile, 'BU:BuildingPart'), ctrl.signal, f),
-        ])
-        data = { buildings: parseCatastroBuildings(b), parts: parseCatastroParts(p) }
-        void writeTile(key, data)
-      } catch {
-        failure = timedOut || Date.now() >= opts.deadline ? 'timeout' : 'error'
-        break
-      } finally {
-        clearTimeout(timer)
-        opts.signal?.removeEventListener('abort', onAbort)
-      }
+  const all = (): CatastroBuilding[] => attachParts(dedupeById(buildings), dedupeById(parts))
+  const r = await eachTile<TileData>(opts.tiles ?? catastroTiles(bbox), opts, {
+    cached: (tile) => readTile(catastroTileKey(tile)),
+    ask: async (tile, signal) => {
+      // Building and BuildingPart of one tile together.
+      const [b, p] = await Promise.all([
+        getText(catastroGetFeatureUrl(tile, 'BU:Building'), signal, f),
+        getText(catastroGetFeatureUrl(tile, 'BU:BuildingPart'), signal, f),
+      ])
+      return { buildings: parseCatastroBuildings(b), parts: parseCatastroParts(p) }
+    },
+    keep: (tile, data) => { void writeTile(catastroTileKey(tile), data) },
+    got: (data) => {
+      buildings.push(data.buildings)
+      parts.push(data.parts)
+      if (data.buildings.length > 0) opts.onProgress?.(all)
+    },
+  })
+  const out = all()
+  return { buildings: out, outcome: catastroOutcome({ buildings: out.length, ...r }) }
+}
+
+/** Plots and pools round the houses of an estate. */
+export interface CatastroPlots { parcels: CatastroParcel[]; pools: CatastroPool[] }
+
+/**
+ * The tiles where houses stand in gardens: several small, low buildings on ground
+ * that is mostly free. A city block has no garden to draw, and is not asked for.
+ */
+export function estateTiles(tiles: Bbox[], buildings: ReadonlyArray<CatastroBuilding>): Bbox[] {
+  return tiles.filter((t) => {
+    const kx = 111_320 * Math.cos(((t[1] + t[3]) / 2) * Math.PI / 180), ky = 111_132
+    let houses = 0, built = 0
+    for (const b of buildings) {
+      const lat = b.ring.reduce((s, p) => s + p.lat, 0) / b.ring.length, lon = b.ring.reduce((s, p) => s + p.lon, 0) / b.ring.length
+      if (lon < t[0] || lon > t[2] || lat < t[1] || lat > t[3]) continue
+      let a = 0
+      b.ring.forEach((p, i) => { const q = b.ring[(i + 1) % b.ring.length]; a += (p.lon - lon) * (q.lat - lat) - (q.lon - lon) * (p.lat - lat) })
+      const m2 = Math.abs(a / 2) * kx * ky
+      built += m2
+      if (m2 > 45 && m2 < 500 && (b.floorsAboveGround ?? 1) <= 3) houses++
     }
-    answered++
-    buildings.push(data.buildings)
-    parts.push(data.parts)
+    return houses >= 6 && built < 0.35 * (t[2] - t[0]) * kx * (t[3] - t[1]) * ky
+  })
+}
+
+/**
+ * The ring of tiles round the ones of `bbox`, on the same grid. An estate goes on
+ * for a kilometre and OpenStreetMap often has none of its houses; asked for last.
+ */
+export function ringTiles(bbox: Bbox, halfM: number): Bbox[] {
+  const inner = catastroTiles(bbox), [t] = inner
+  if (!t) return []
+  const dx = t[2] - t[0], dy = t[3] - t[1], cx = (bbox[0] + bbox[2]) / 2, cy = (bbox[1] + bbox[3]) / 2
+  const kx = 111_320 * Math.cos(cy * Math.PI / 180), ky = 111_132, out: Bbox[] = []
+  const nx = Math.ceil(halfM / (dx * kx)) + 1, ny = Math.ceil(halfM / (dy * ky)) + 1
+  for (let j = -ny; j <= ny; j++) for (let i = -nx; i <= nx; i++) {
+    const w = t[0] + i * dx, s = t[1] + j * dy, mx = w + dx / 2, my = s + dy / 2
+    if (Math.abs(mx - cx) * kx > halfM || Math.abs(my - cy) * ky > halfM) continue
+    if (inner.some((v) => mx > v[0] && mx < v[2] && my > v[1] && my < v[3])) continue
+    out.push([w, s, w + dx, s + dy])
   }
-  const out = attachParts(dedupeById(buildings), dedupeById(parts))
-  return { buildings: out, outcome: catastroOutcome({ buildings: out.length, answered, failure, missed }) }
+  const far = (v: Bbox): number => Math.hypot(((v[0] + v[2]) / 2 - cx) * kx, ((v[1] + v[3]) / 2 - cy) * ky)
+  return out.sort((a, b) => far(a) - far(b)).slice(0, RING_MAX_TILES)
+}
+const RING_MAX_TILES = 16
+
+/** Plots and pools of the given tiles. Never throws: what does not come is not drawn. */
+export async function fetchCatastroPlots(tiles: Bbox[], opts: CatastroFetchOptions): Promise<CatastroPlots> {
+  const f = opts.fetchImpl ?? fetch
+  const parcels: CatastroParcel[][] = [], pools: CatastroPool[][] = []
+  const key = (tile: Bbox): string => `plots:${catastroTileKey(tile)}`
+  await eachTile<CatastroPlots>(tiles, opts, {
+    cached: (tile) => readTile<CatastroPlots>(key(tile)),
+    ask: async (tile, signal) => {
+      const [p, o] = await Promise.all([
+        getText(catastroGetFeatureUrl(tile, 'CP:CadastralParcel'), signal, f),
+        getText(catastroGetFeatureUrl(tile, 'BU:OtherConstruction'), signal, f),
+      ])
+      return { parcels: parseCatastroParcels(p), pools: parseCatastroPools(o) }
+    },
+    keep: (tile, data) => { void writeTile(key(tile), data) },
+    got: (data) => { parcels.push(data.parcels); pools.push(data.pools) },
+  })
+  return { parcels: dedupeById(parcels), pools: dedupeById(pools) }
 }
 
 /** {@link fetchCatastroWithOutcome} without the outcome. */

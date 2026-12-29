@@ -16,10 +16,62 @@ import { PROP_ASSETS_KB } from '../../../lib/geo/props-assets'
 import type { FeatureKind } from '../../../lib/geo/osm-features'
 import type { SceneLayerStat } from '../../../lib/geo/scene-budget'
 import { useGeoCtl } from '../useGeoController'
+import { useTwinDeviceStore } from '../../../stores/twinDeviceStore'
+import { SIM_SKI_DAY, SKI_LIFTS_SOURCE, SKI_RUNS_SOURCE, skiModeOf, skiSources } from '../../../lib/ski/ski-source'
+import { inTokyo, trainModeOf, trainSource, TRAIN_SOURCE_ID, type TrainMode } from '../../../lib/trains/train-feed'
 import { DETAIL_ONLY_KINDS, LAYER_GROUPS } from '../labels'
 import { WaterCrossings } from './WaterCrossings'
 import { WaterExposure } from './WaterExposure'
 import { Caption, Choices, Group, Hint, MoreInfo, Notice, SwitchRow } from '../ui'
+
+/** What lifts and pistes are doing: as mapped, or a simulated day. The sources are the twin's: this only adds and removes them. */
+function SkiStatesChoice() {
+  const { t } = useTranslation('geo')
+  const mode = useTwinDeviceStore((s) => skiModeOf(s.sources)), feed = useTwinDeviceStore((s) => s.sources.find((x) => x.id === SKI_LIFTS_SOURCE)?.name ?? '')
+  const pick = (id: string): void => {
+    if (id === mode || id === 'feed') return
+    const twin = useTwinDeviceStore.getState()
+    twin.removeSource(SKI_LIFTS_SOURCE); twin.removeSource(SKI_RUNS_SOURCE)
+    if (id === 'off') return
+    for (const src of skiSources(SIM_SKI_DAY, t('ski.states.chip'))) twin.upsertSource(src)
+    if (!twin.active) twin.setActive(true)
+  }
+  return (
+    <>
+      <Choices
+        label={t('ski.states.choice')}
+        options={[{ id: 'off', label: t('ski.states.off'), active: mode === 'off' }, ...(mode === 'feed' ? [{ id: 'feed', label: feed, active: true }] : []), { id: 'simulated', label: t('ski.states.simulated'), active: mode === 'simulated' }]}
+        onSelect={pick}
+      />
+      <MoreInfo label={t('ski.states.choice')}>{t('ski.states.hint')}</MoreInfo>
+    </>
+  )
+}
+
+/** Off, the real feed where there is one, or simulated. The source is the twin's: this only adds and removes it. */
+function TrainChoice({ live }: { live: boolean }) {
+  const { t } = useTranslation('geo')
+  const mode = useTwinDeviceStore((s) => trainModeOf(s.sources))
+  const pick = (next: TrainMode): void => {
+    const twin = useTwinDeviceStore.getState()
+    twin.removeSource(TRAIN_SOURCE_ID)
+    if (next === 'off') return
+    twin.upsertSource(trainSource(next, t(next === 'live' ? 'trains.sourceLive' : next === 'recorded' ? 'trains.sourceRecorded' : 'trains.sourceSimulated')))
+    if (!twin.active) twin.setActive(true)
+  }
+  const modes: TrainMode[] = live || mode === 'live' || mode === 'recorded' ? ['off', 'live', 'recorded', 'simulated'] : ['off', 'simulated']
+  return (
+    <>
+      <Caption>{t('trains.title')}</Caption>
+      <Choices
+        label={t('trains.title')}
+        options={modes.map((id) => ({ id, label: t(`trains.${id}`), active: mode === id }))}
+        onSelect={(id) => pick(id as TrainMode)}
+      />
+      <MoreInfo label={t('context.whatIsIt')}>{t('trains.hint')}</MoreInfo>
+    </>
+  )
+}
 
 /** Shanghai's extra park kit is only fetched inside this box. */
 function inShanghai(lat: number, lon: number): boolean {
@@ -42,6 +94,8 @@ export function ContextSection() {
     contextDetail: st.contextDetail,
     contextTone: st.contextTone,
     vehicles: st.vehicles,
+    buildingReachM: st.buildingReachM,
+    setBuildingReach: st.setBuildingReach,
     pisteOverlay: st.pisteOverlay,
     suppressContext: st.suppressContext,
     hiddenFeatures: st.hiddenFeatures,
@@ -137,6 +191,12 @@ export function ContextSection() {
               onToggleAll={ctl.setFeatureLayers}
             />
           ))}
+          <Choices
+            label={t('layers.reach')}
+            options={([null, 250, 100, 50] as const).map((m) => ({ id: String(m ?? 'all'), label: m === null ? t('layers.reachAll') : `${m} m`, active: s.buildingReachM === m }))}
+            onSelect={(id) => s.setBuildingReach(id === 'all' ? null : Number(id))}
+          />
+          {s.buildingReachM !== null && <Hint>{t('layers.reachHint', { m: s.buildingReachM })}</Hint>}
         </>
       )}
 
@@ -154,8 +214,12 @@ export function ContextSection() {
           />
           <SwitchRow label={t('ski.overlay')} checked={s.pisteOverlay} onChange={ctl.setPisteOverlay} />
           <MoreInfo label={t('context.whatIsIt')}>{t('ski.hint')}</MoreInfo>
+          <SkiStatesChoice />
         </>
       )}
+
+      {/* ── Moving trains: a source of the twin, real or simulated ────────── */}
+      {ready && s.buildingsCounts.rail > 0 && <TrainChoice live={!!s.placement && inTokyo(s.placement.lat, s.placement.lon)} />}
 
       {/* ── Scenery: kept apart from the mapped layers — the distinction is
           the point, not a detail. ─────────────────────────────────────────── */}

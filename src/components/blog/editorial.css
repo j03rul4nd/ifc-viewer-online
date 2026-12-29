@@ -281,16 +281,16 @@ button.ed-cite[aria-expanded='true'] { background: var(--accent); color: #fff; }
 .ed-grid { display: grid; gap: 6px; }
 /* Phone: small picture beside the title, so a screen holds several. */
 .ed-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; padding: 8px 0; }
-.ed-card-thumb { aspect-ratio: 4 / 3; border-radius: 12px; }
+.ed-card-thumb { aspect-ratio: 16 / 9; border-radius: 12px; }
 .ed-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; padding: 8px 0; }
-.ed-row-thumb { aspect-ratio: 4 / 3; border-radius: 12px; }
+.ed-row-thumb { aspect-ratio: 16 / 9; border-radius: 12px; }
 .ed-row-thumb.ed-tile svg { width: 26px; height: 26px; }
 .ed-row-thumb .ed-tile-term { font-size: 18px; }
 @media (max-width: 639px) { .ed-card-thumb .ed-tile-term { font-size: 18px; } }
 @media (min-width: 640px) {
   .ed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
   .ed-card { display: block; padding: 0; }
-  .ed-card-thumb { aspect-ratio: 16 / 10; border-radius: 14px; margin-bottom: 12px; }
+  .ed-card-thumb { aspect-ratio: 16 / 9; border-radius: 14px; margin-bottom: 12px; }
   .ed-row { margin: 0 -10px; padding: 10px; border-radius: 16px; transition: background-color 140ms ease; }
   .ed-row:hover { background: var(--surface-2); }
 }

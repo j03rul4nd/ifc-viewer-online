@@ -325,7 +325,7 @@ the station-name sign (with its train number), and a Toei bus passing the
 | Trains (`odpt:Train`), line status (`odpt:TrainInformation`) | Toei via ODPT, key-less | JSON-LD | 30 s / 60 s | CC BY 4.0 |
 | Buses (`toei-bus`, and the stop binding) | Toei via ODPT | GTFS-Realtime protobuf | 30 s | CC BY 4.0 |
 | Stations (`tokyo-toei-stations`) | Toei via ODPT | JSON-LD | static | CC BY 4.0 |
-| Terrain | 国土地理院 (GSI) DEM10B | elevation tiles | static | GSI terms |
+| Terrain | 国土地理院 (GSI) DEM5A and DEM10B | elevation tiles | static | GSI terms |
 
 ### Limitations
 
@@ -334,14 +334,76 @@ the station-name sign (with its train number), and a Toei bus passing the
 - Toei buses are not GPS: each is placed at the stop it last passed. The stop lights for
   10 minutes after a bus passed.
 - Line status only reports delays of 15 minutes or more; its text is Japanese.
-- DEM10B reads ~3 m above the 5 m laser survey here: the model stands on the terrain's
-  surface (37.6 m) rather than at its surveyed 34.6 m.
+- The two files state the same height (34.58 m) and touch in plan, so they keep it between
+  them (`heldFloors`); the ground of the 5 m laser survey agrees with that within 2 cm.
 
 ### Verification (2026-10-10 16:48 JST)
 
 All three sources `ok` (93 trains, 6 lines, 541 buses). Ōedo normal → both Toei marks
 green; train 1523A at the platform → station sign green with "1523A"; no bus had passed
 2248-01 in the last 10 minutes → stop grey. Terrain source `gsi-dem10b`, credited.
+
+---
+
+## Tokyo · Tochōmae — the station under the street (demo)
+
+**Scene file:** [`public/scenes/tokyo-tochomae-station.scene.json`](../public/scenes/tokyo-tochomae-station.scene.json) (local, not in any list yet)
+**Model:** `public/models/tokyo/tochomae-station.ifc`, IFC4X3, under 8 MB, written by
+[`scripts/samples/build-tochomae-station.py`](../scripts/samples/build-tochomae-station.py)
+(`python scripts/samples/build-tochomae-station.py`, needs IfcOpenShell; the same input gives the same bytes),
+with its parts in `station_kit.py` and their meshes in `mesh_kit.py`. The letters are outlines of Noto Sans CJK JP
+(SIL Open Font License), kept in `station-glyphs.json` so the font is not needed to build.
+
+### What it shows
+
+Street, way down, passages, concourse with ticket gates, two island platforms, four
+tracks and the mouths of the tunnels, cut open along the avenue in the 3D city. It opens
+together with the model of exit A4, whose lower landing it continues.
+
+### What is mapped and what is not
+
+| From OpenStreetMap (ODbL) | Typical values, nobody mapped them |
+|---|---|
+| The four track centre lines | **Every depth**: passages −4.78 m (the landing of the A4 model), concourse −9.4 m, platforms −14.8 m, top of rail −15.8 m |
+| Where the platforms start and end (99 m) and their direction | Width of the platforms: OSM draws 2 m strips, here they fill the room between the tracks |
+| Order of the levels: passages −1, concourse −2, platforms −3 | The box, columns, roof step, tunnels and their rings, stairs, escalators, lifts between levels |
+| Exits A3, A4, A6 and the lift to the south | Gates, machines, signs, lights, furniture, cables, screen doors and all asset values |
+| The station each track leads to next | The standing train: six cars, what fits the mapped 99 m (trains of the line have eight); drawn for this file, no maker's design |
+
+The signs name the next station of each mapped track. The names further on (Roppongi, Iidabashi, Hikarigaoka) follow
+the order of stops in recorded answers of the Toei train feed (Public Transportation Open Data Center, CC BY 4.0). No times are shown.
+
+The light inside comes from the model's 243 `IfcLightFixture` elements, worked out in the browser
+(`src/lib/geo/room-light-bake.ts`). It is for looking, not a lighting calculation. The visitor can switch it
+off, dim it and make it warmer; a scene keeps that in `view.interior`.
+
+The train stands on track 2. With moving trains on, one bound for that track runs through it.
+
+The map takes its origin from the last model of the scene, and the section and the camera are
+measured from it: keep the A4 entrance last. The night scene is `tokyo-tochomae-station-night.scene.json`.
+
+The brown face under the street is not in the model: the viewer draws it where the section cuts the
+ground (`src/lib/geo/section-ground.ts`). Its top follows the mapped street; its layers are tones, not geology.
+
+Every element says so in `IFCVO_Provenance`; the levels are in `IFCVO_StationLevels` on the
+building. No drawing of the operator was used and the model carries no operator mark.
+The mapped exits A1 and A2, the passages to the west and the third stair at the east end of
+each platform are left out.
+
+### Track lines, for anything that runs on them
+
+Origin: the OSM station node, EPSG:6677 E −12717.777, N −34316.576, height 34.58 (pavement of
+exit A4). `u` runs along the platforms, grid direction (0.981221, 0.192888); `v` is to its left.
+Top of rail is −15.80 m on all four, level, gauge 1.435 m. Points are `(u, v)` in metres, straight between them:
+
+| Track | OSM ways | Points | Modelled |
+|---|---|---|---|
+| 1 | 662712692 | (−168.7, 6.9) (−68.6, 11.8) (−1.1, 13.5) (47.8, 13.1) (100.0, 6.9) | u −84 to 73 |
+| 2 | 834672577, 831290450 | (−143.7, 1.6) (−1.7, 2.3) (73.8, 2.4) | u −84 to 73 |
+| 3 | 834672578, 831290452 | (−142.1, −2.2) (−0.3, −2.0) (74.6, −1.5) | u −84 to 73 |
+| 4 | 831290454 | (−167.4, −6.3) (−68.2, −11.1) (0.2, −12.7) (41.4, −12.5) (79.7, −8.7) | u −84 to 73 |
+
+Platform edges are 1.36 m from the track line and 1.00 m over the rail, from u −51 to 48.
 
 ---
 
@@ -362,7 +424,7 @@ the line's status.
 - ODPT does not say which platform a tram uses: both edges light up.
 - One OpenStreetMap building (way 260395476, the stop's own concourse) is hidden by the
   scene (`view.hide`): a railway model does not suppress buildings automatically.
-- DEM10B reads ~2 m above the laser survey here (9.8 m vs 7.9 m).
+- The ground is the 5 m laser survey (DEM5A); the older 10 m model read ~2 m above it here.
 
 ### Verification (2026-10-10 09:56 JST)
 

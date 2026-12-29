@@ -39,7 +39,7 @@ import { formatEur } from '../../src/lib/pricing/plans'
 import { RULE_COUNT } from '../../src/types'
 import { STORY } from './pricing/pricing-story-copy'
 import { FUNNEL_COPY } from './pricing/funnel-copy'
-import { FILM_CSS, FILM_H, FILM_SCRIPT, filmFigure, type FilmPlan } from './pricing/plan-films'
+import { DOOR_SCRIPT, doorFigure, FILM_CSS, FILM_H, FILM_SCRIPT, filmFigure, type FilmPlan } from './pricing/plan-films'
 import { FEATURE_ORDER, FEATURE_PLAN, WORKSPACE_COPY } from './pricing/workspace-features-copy'
 import { withSiteHeader } from './landing-chrome'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
@@ -50,7 +50,7 @@ import { replaceSitemapBlock } from './sitemap-block'
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..')
 const SITE = 'https://www.ifcvieweronline.eu'
 /** Day the content last changed, for the sitemap: change it with the content. A fixed day, so writing the same pages again changes nothing. */
-const LASTMOD = '2026-12-25'
+const LASTMOD = '2026-12-29'
 
 // The validator landing in each language (its own hreflang set, public/<lang>/…).
 const VALIDATOR: Record<PricingLang, string> = {
@@ -329,7 +329,7 @@ function hero(lang: PricingLang): string {
       <p class="lead">${esc(fill(s.lead, storyVars(lang)))}</p>
       <p class="hero-acts"><a class="btn btn-main" href="${home}" data-cta="hero_check" hreflang="${lang}">${esc(s.cta)}</a>
         <a class="btn btn-quiet" href="#plans" data-cta="hero_plans">${esc(s.toPlans)}</a></p>
-    </section>`
+    </section>${doorFigure(ROOT, lang)}`
 }
 
 /**
@@ -471,7 +471,7 @@ export function renderPricingPage(lang: PricingLang): string {
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'WebPage', '@id': url, url, name: c.meta.title, description, isPartOf: { '@id': `${SITE}/` }, inLanguage: lang },
-      { '@type': 'Product', name: 'IFC Viewer Online', url, brand: { '@type': 'Brand', name: 'IFC Viewer Online' }, offers: offers(lang) },
+      { '@type': 'Product', name: 'IFC Viewer Online', url, description, image: `${SITE}/og-image${lang === 'en' ? '' : `-${lang}`}.png`, brand: { '@type': 'Brand', name: 'IFC Viewer Online' }, offers: offers(lang) },
       { '@type': 'FAQPage', mainEntity: faqItems(lang).filter((f) => !f.founder).map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: withoutOffer(lang, a) } })) },
     ],
   }
@@ -543,7 +543,7 @@ ${notify(lang)}
   </footer>
 
   <script type="application/json" id="pricing-i18n">${jsonEsc(JSON.stringify(i18n))}</script>
-  <script>${FILM_SCRIPT}${(BUY_ONLINE ? withoutReservation(SCRIPT) : SCRIPT).replace('__LANG__', lang)}${BUY_ONLINE ? BUY_SCRIPT : ''}</script>
+  <script>${FILM_SCRIPT}${DOOR_SCRIPT}${(BUY_ONLINE ? withoutReservation(SCRIPT) : SCRIPT).replace('__LANG__', lang)}${BUY_ONLINE ? BUY_SCRIPT : ''}</script>
 </body>
 </html>
 `)).replace('data-sn-open', 'data-sn-open data-cta="header_open"')
@@ -802,7 +802,7 @@ h3{font-size:var(--t-l)}
 .more-link{font-size:14px;font-weight:600;text-decoration:none;text-align:center}
 .more-link:hover{text-decoration:underline}
 .shot{margin-top:6px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--canvas)}
-.shot img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+.shot img{width:100%;aspect-ratio:16/10;object-fit:contain;object-position:center;background:var(--panel)}
 .shot figcaption{padding:8px 10px;font-size:var(--t-s);color:var(--text-2);border-top:1px solid var(--line)}
 .founder{margin-top:16px;font-size:var(--t-s);color:var(--text-2);max-width:80ch}
 
@@ -898,6 +898,8 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
 .step-price,.mini-price,.glance strong,.cmp3 td{font-variant-numeric:tabular-nums}
 .card .btn{margin-top:4px}
 .card .shot{margin-top:auto}
+/* Four cards side by side share their rows: prices, buttons and pictures stand in line. */
+@media (min-width:1080px){.card{display:grid;grid-row:span 9;grid-template-rows:subgrid;row-gap:12px}.card>.btn{align-self:start}.card>.badge{grid-row:1}.card>h3{grid-row:2}.card>.price{grid-row:3}.card>.bill-note{grid-row:4}.card>.outcome{grid-row:5}.card>.inc{grid-row:6}.card>.btn{grid-row:7}.card>.more-link{grid-row:8}.card>.shot{grid-row:9;margin-top:0}}
 @media (max-width:679px){.card .shot{display:none}.card{gap:10px;padding:20px 18px}.amt{font-size:38px}}
 .vat-note,.soft-ask{margin-top:8px;font-size:var(--t-s);color:var(--text-3)}
 .fold{margin-top:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
@@ -995,12 +997,12 @@ var LANG='__LANG__';
 var T=JSON.parse(document.getElementById('pricing-i18n').textContent);
 // Story clip: 4:5 cut on phones, plays only while on screen; poster only when
 // the visitor prefers reduced motion or the browser lacks IntersectionObserver.
-(function(){var v=document.querySelector('video[data-clip]');if(!v)return;
+[].forEach.call(document.querySelectorAll('video[data-clip]'),function(v){
   var tall=window.matchMedia('(max-width:600px)').matches;if(tall)v.poster=v.getAttribute('data-tall-poster');
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
   var src=v.getAttribute(tall?'data-tall':'data-wide');
-  new IntersectionObserver(function(es){es.forEach(function(e){
-    if(e.isIntersecting){if(!v.getAttribute('src'))v.src=src;var p=v.play();if(p&&p.catch)p.catch(function(){})}else if(v.getAttribute('src'))v.pause()})},{threshold:.35}).observe(v)})();
+  new IntersectionObserver(function(es){es.forEach(function(e){if(v.dataset.done){if(!e.isIntersecting)v.pause();return}
+    if(e.isIntersecting){if(!v.getAttribute('src'))v.src=src;var p=v.play();if(p&&p.catch)p.catch(function(){})}else if(v.getAttribute('src'))v.pause()})},{threshold:.35}).observe(v)});
 ${trackerJs('pricing_page')}
 var params=new URLSearchParams(location.search);
 track('$pageview');track('pricing_viewed',{role:params.get('role')||null});

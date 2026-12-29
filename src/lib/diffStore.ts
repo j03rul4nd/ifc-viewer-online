@@ -329,6 +329,7 @@ async function meshesFromFragments(
       positions?: Float32Array | Float64Array
       normals?: Int16Array
       indices?: Uint8Array | Uint16Array | Uint32Array
+      sampleId?: number
     }>>>
   },
 ): Promise<import('three').Group> {
@@ -342,7 +343,23 @@ async function meshesFromFragments(
   // In batches: a large model is tens of thousands of items, and asking for all
   // of them in one call builds every array before any of them can be released.
   const BATCH = 500
-  const material = new THREE.MeshStandardMaterial({ vertexColors: false })
+  const plain = new THREE.MeshStandardMaterial({ vertexColors: false })
+  // Each piece in its own colour: without this the whole model came out grey.
+  const { partColours } = await import('./part-colours')
+  const colourOf = await partColours(model), made = new Map<string, import('three').MeshStandardMaterial>()
+  const materialOf = (part: { sampleId?: number }): import('three').MeshStandardMaterial => {
+    const c = colourOf?.(part)
+    if (!c) return plain
+    const key = `${c.r},${c.g},${c.b},${c.a}`
+    let m = made.get(key)
+    if (!m) {
+      made.set(key, m = new THREE.MeshStandardMaterial({
+        color: new THREE.Color().setRGB(c.r / 255, c.g / 255, c.b / 255, THREE.SRGBColorSpace),
+        opacity: c.a / 255, transparent: c.a < 255, roughness: 0.8, metalness: 0, side: THREE.DoubleSide,
+      }))
+    }
+    return m
+  }
 
   for (let i = 0; i < localIds.length; i += BATCH) {
     const batch = await model.getItemsGeometry(localIds.slice(i, i + BATCH))
@@ -363,7 +380,7 @@ async function meshesFromFragments(
         }
         if (part.indices) geometry.setIndex(new THREE.BufferAttribute(part.indices, 1))
 
-        const mesh = new THREE.Mesh(geometry, material)
+        const mesh = new THREE.Mesh(geometry, materialOf(part))
         // The transform is per PART, not per item: one item can appear many
         // times through instancing, and baking it here is what keeps those
         // copies in their own places.

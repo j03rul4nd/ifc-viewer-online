@@ -25,10 +25,11 @@ import { applyChrome } from './landing-chrome'
 import { withRights } from './image-metadata'
 import { CSS as CORE_CSS } from './generate-core-landings'
 import {
-  COMPARE, GALLERY, HERO, IMAGE_COPYRIGHT, IMAGE_CREDIT, IMAGE_DIR, LANGS, LASTMOD, LIVE_QUERY, OG, SITE, SLUGS, type Shot,
+  COMPARE, GALLERY, HERO, IMAGE_COPYRIGHT, IMAGE_CREDIT, IMAGE_DIR, LANGS, LASTMOD, LIVE_QUERY, OG, OSM, SITE, SLUGS, type Shot,
 } from './terrain-landing/pages'
 import type { Lang, TerrainCopy } from './terrain-landing/types'
 import { COPY } from './terrain-landing/copy'
+import { CITIES, CITY_SHOTS, type CityShot } from './terrain-landing/cities'
 
 export { COPY }
 
@@ -192,6 +193,24 @@ ${GALLERY.map((s, i) => `        ${picture(s, p.gallery.shots[i].alt, p.gallery.
     </section>`
 }
 
+/** The same map in towns: one picture across the page, the others in pairs. */
+function cities(l: Lang): string {
+  const c = CITIES[l]
+  return `    <section class="section" id="cities">
+      <div class="container">
+        ${head2(c.label, c.h2, c.sub)}
+        <div class="gallery cities">
+${CITY_SHOTS.map((s, i) => {
+    const pic = picture(s, c.shots[i].alt, c.shots[i].cap, { sizes: i === 0 ? SIZES : '(max-width: 760px) 100vw, 528px' })
+    const link = s.live ? ` <a href="${esc(`${appPath(l)}${s.live}&utm_source=terrain_page&utm_medium=city`)}" data-cta="terrain_city_${i + 1}">${esc(c.open)}</a>` : ''
+    return `        ${pic.replace('</figcaption>', `${link}</figcaption>`)}`
+  }).join('\n')}
+        </div>
+        <p class="note">${esc(c.note)}</p>
+      </div>
+    </section>`
+}
+
 function live(p: TerrainCopy, l: Lang): string {
   const poster = COMPARE[1]
   return `    <section class="section" id="live">
@@ -232,6 +251,8 @@ const CSS = `${CORE_CSS}
     .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
     .gallery .shot { margin-top: 20px; }
     .gallery .shot:first-child { grid-column: 1 / -1; margin-top: 0; }
+    .gallery .shot:not(:first-child) img { aspect-ratio: 16 / 9; object-fit: cover; }
+    .cities figcaption a { white-space: nowrap; }
     .live { position: relative; border-radius: var(--r-media); overflow: hidden; border: 1px solid var(--lc-line); background: var(--lc-panel); aspect-ratio: 16 / 9; }
     .live img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.9) brightness(0.8); }
     .live-btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
@@ -245,13 +266,16 @@ function hreflang(): string {
     `  <link rel="alternate" hreflang="x-default" href="${pageUrl('en')}" />`].join('\n')
 }
 
-function imageObject(s: Shot, alt: string, cap: string, l: Lang, primary: boolean): Record<string, unknown> {
+/** Whose data is in a city picture. */
+const cityCredit = (s: CityShot) => `IFC Viewer Online · ${OSM} (ODbL) · ${s.relief}`
+
+function imageObject(s: Shot, alt: string, cap: string, l: Lang, primary: boolean, credit = IMAGE_CREDIT, notice = IMAGE_COPYRIGHT): Record<string, unknown> {
   return {
     '@type': 'ImageObject', '@id': `${imgUrl(s)}#image`, contentUrl: imgUrl(s), url: imgUrl(s),
     width: s.width, height: s.height, name: alt, caption: cap, inLanguage: l,
     ...(primary ? { representativeOfPage: true } : {}),
     creator: { '@type': 'Organization', name: 'IFC Viewer Online', url: `${SITE}/` },
-    creditText: IMAGE_CREDIT, copyrightNotice: IMAGE_COPYRIGHT,
+    creditText: credit, copyrightNotice: notice,
     license: `${SITE}/terms/`, acquireLicensePage: `${SITE}/terms/`,
   }
 }
@@ -267,6 +291,7 @@ export function renderRaw(l: Lang): string {
       { '@type': 'WebPage', '@id': canonical, url: canonical, name: p.title, description: p.desc, inLanguage: l,
         isPartOf: { '@id': `${SITE}/` }, primaryImageOfPage: { '@id': `${imgUrl(HERO)}#image` }, dateModified: LASTMOD },
       imageObject(HERO, p.hero.alt, p.hero.cap, l, true),
+      ...CITY_SHOTS.map((s, i) => imageObject(s, CITIES[l].shots[i].alt, CITIES[l].shots[i].cap, l, false, cityCredit(s), `© 2026 ${cityCredit(s)}`)),
       ...GALLERY.map((s, i) => imageObject(s, p.gallery.shots[i].alt, p.gallery.shots[i].cap, l, false)),
       { '@type': 'FAQPage', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) },
       { '@type': 'BreadcrumbList', itemListElement: [
@@ -328,6 +353,8 @@ ${json(ld)}
       </div>
     </section>
 
+${cities(l)}
+
 ${compare(p)}
 
 ${features(p, l)}
@@ -359,7 +386,7 @@ ${p.steps.items.map((s) => `          <li><h3>${esc(s.h)}</h3><p>${rich(s.p, l)}
         <div class="faq">
 ${p.faq.map(([q, a]) => `          <div><h3>${esc(q)}</h3><p>${rich(a, l)}</p></div>`).join('\n')}
         </div>
-        <p class="credits" data-credits>${esc(p.credits.label)}: ${esc(p.credits.p)}</p>
+        <p class="credits" data-credits>${esc(p.credits.label)}: ${esc(p.credits.p)} ${esc([...new Set(CITY_SHOTS.map((s) => s.relief))].join(' · '))}.</p>
       </div>
     </section>
 
@@ -413,18 +440,19 @@ export function sitemapBlock(): string {
     <priority>${l === 'en' ? '0.8' : '0.7'}</priority>
 ${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${pageUrl(x)}" />`).join('\n')}
     <xhtml:link rel="alternate" hreflang="x-default" href="${pageUrl('en')}" />
-${[HERO, ...COMPARE, ...GALLERY].map((i) => `    <image:image><image:loc>${imgUrl(i)}</image:loc></image:image>`).join('\n')}
+${[HERO, ...CITY_SHOTS, ...COMPARE, ...GALLERY].map((i) => `    <image:image><image:loc>${imgUrl(i)}</image:loc></image:image>`).join('\n')}
   </url>`).join('\n')
 }
 
 export function updateSitemap(xml: string): string {
   const x = xml.replace(/\r\n/g, '\n')
   const a = x.indexOf(SITEMAP_START), b = x.indexOf(SITEMAP_END)
-  const out = a >= 0 && b > a ? x.slice(0, a).replace(/[ \t]*$/, '') + x.slice(b + SITEMAP_END.length).replace(/^\n/, '') : x
+  // Where it already is: moving it would put the other generators' blocks out of order.
+  if (a >= 0 && b > a) return x.slice(0, a) + `${SITEMAP_START}\n${sitemapBlock()}\n${SITEMAP_END}` + x.slice(b + SITEMAP_END.length)
   // Before the core landings' block, which that generator always moves to the end.
   const block = `${SITEMAP_START}\n${sitemapBlock()}\n${SITEMAP_END}\n`
-  const core = out.indexOf('  <!-- core-landings:start')
-  return core >= 0 ? out.slice(0, core) + block + out.slice(core) : out.replace('</urlset>', `${block}</urlset>`)
+  const core = x.indexOf('  <!-- core-landings:start')
+  return core >= 0 ? x.slice(0, core) + block + x.slice(core) : x.replace('</urlset>', `${block}</urlset>`)
 }
 
 const LLMS_START = '<!-- terrain-landing:start -->', LLMS_END = '<!-- terrain-landing:end -->'
@@ -454,6 +482,14 @@ function writeRights(): number {
     }))
     n++
   }
+  CITY_SHOTS.forEach((s, i) => {
+    const p = join(PUBLIC, IMAGE_DIR, `${s.file}.jpg`)
+    writeFileSync(p, withRights(readFileSync(p), {
+      creator: 'IFC Viewer Online', credit: cityCredit(s), copyright: `© 2026 ${cityCredit(s)}`,
+      webStatement: `${SITE}/terms/`, licensorUrl: `${SITE}/terms/`, description: CITIES.en.shots[i].alt, sourceType: 'screenCapture',
+    }))
+    n++
+  })
   return n
 }
 

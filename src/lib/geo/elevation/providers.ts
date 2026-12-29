@@ -12,7 +12,7 @@
 
 import proj4 from 'proj4'
 import { parseAsc, sampleDem, type DemRaster } from '../../../features/flood/raster/dem-import'
-import { TERRARIUM_SOURCE, ICGC_MET5_SOURCE, GSI_DEM10B_SOURCE, MAPTERHORN_SOURCE, demTileUrl, pickTilePixels, type DemSource } from '../dem-sources'
+import { TERRARIUM_SOURCE, ICGC_MET5_SOURCE, GSI_DEM10B_SOURCE, MAPTERHORN_SOURCE, MAPTERHORN_NL_SOURCE, demTileUrl, pickTilePixels, type DemSource } from '../dem-sources'
 import { latLonToTileFloat } from '../geo-math'
 import { resolveCrs } from '../crs'
 import { openTiff, readWindow, bufferSource, blobSource, httpSource, type CrsBbox } from './tiff-reader'
@@ -156,6 +156,7 @@ const RGB_META: Record<string, Omit<ElevationMeta, 'id' | 'label' | 'attribution
   'icgc-met5': { resolutionM: 5, licence: 'CC BY 4.0', verticalDatum: 'unknown', crs: 3857, date: 'ICGC MET 5 m', surface: 'DTM', tier: 'free', kind: 'official' },
   'gsi-dem10b': { resolutionM: 10, licence: 'GSI terms of use (attribution)', verticalDatum: 'unknown', crs: 3857, date: 'DEM10B', surface: 'DTM', tier: 'free', kind: 'official' },
   mapterhorn: { resolutionM: 5, licence: 'CC BY 4.0 (scne.es), Licence Ouverte 2.0 (IGN France)', verticalDatum: 'unknown', crs: 3857, date: 'Mapterhorn, MDT05 and RGE ALTI', surface: 'DTM', tier: 'free', kind: 'official' },
+  'mapterhorn-nl': { resolutionM: 5, licence: 'CC0 (AHN)', verticalDatum: 'NAP', crs: 3857, date: 'Mapterhorn, AHN', surface: 'DTM', tier: 'free', kind: 'official' },
 }
 
 export class RgbTileProvider implements ElevationProvider {
@@ -252,6 +253,9 @@ export class IgnWcsProvider implements ElevationProvider {
     const buf = await res.arrayBuffer()
     const tiff = await openTiff(bufferSource(buf), req.signal)
     const raster = await readWindow(tiff, q.bbox, q.resolutionM, req.signal)
+    // Outside Spain it answers 200 and a sheet of exact zeros, with no no-data tag: Carcassonne
+    // and Porto stood flat at sea level in a hole in their own relief.
+    if (raster.data.every((v) => v === 0 || Number.isNaN(v))) throw new Error('elevation: IGN MDT has no data for this area (outside Spain?)')
     const { nx, ny, cellM } = gridSize(req.bbox4326, Math.max(req.targetCellM, q.resolutionM))
     const heights = resampleToGrid(raster, req.bbox4326, nx, ny, projectorFor(raster.epsg ?? q.epsg))
     // Partial coverage (coast, border) is merged by the caller; only an empty answer is an error.
@@ -379,6 +383,7 @@ export function buildRegistry(opts: RegistryOptions = {}): ElevationProvider[] {
     new RgbTileProvider(ICGC_MET5_SOURCE),
     new RgbTileProvider(GSI_DEM10B_SOURCE),
     new RgbTileProvider(MAPTERHORN_SOURCE),
+    new RgbTileProvider(MAPTERHORN_NL_SOURCE),
     new RgbTileProvider(TERRARIUM_SOURCE),
   )
   const proxy = opts.paidProxyUrl === undefined ? envProxy() : opts.paidProxyUrl
@@ -415,12 +420,12 @@ export function coverageIntersects(meta: ElevationMeta, b: Bbox4326): boolean {
 }
 
 /** Native-resolution rank of the free regional sources, finest first. */
-const MOSAIC_ORDER = [ICGC_MET5_SOURCE.id, MAPTERHORN_SOURCE.id, 'ign-mdt', GSI_DEM10B_SOURCE.id, 'copernicus-glo30', TERRARIUM_SOURCE.id]
+const MOSAIC_ORDER = [ICGC_MET5_SOURCE.id, MAPTERHORN_SOURCE.id, MAPTERHORN_NL_SOURCE.id, 'ign-mdt', GSI_DEM10B_SOURCE.id, 'copernicus-glo30', TERRARIUM_SOURCE.id]
 
 /**
  * The ranked chain of sources for one terrain patch (T-356): each later one
  * only fills the cells the earlier ones left empty. Explicit choice > user
- * file > ICGC MET 5 m > Mapterhorn (Pyrenees) > IGN MDT > GSI DEM10B > Copernicus (paid flag only) >
+ * file > ICGC MET 5 m > Mapterhorn (Pyrenees, west of the Netherlands) > IGN MDT > GSI DEM10B > Copernicus (paid flag only) >
  * Terrarium, keeping those whose coverage touches the patch. Terrarium (global)
  * is always last, so the chain always ends in full coverage.
  * `selectProvider` keeps answering the single-source question.

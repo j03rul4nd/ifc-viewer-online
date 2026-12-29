@@ -5,7 +5,7 @@
 // injectLandingContent() in vite.config.ts (English).
 
 import { STORY } from '../../src/components/landing/home-story'
-import { WORKSPACE_COPY, clipFor, filmLabel, seeAll } from '../../src/components/landing/home-workspace'
+import { WORKSPACE_COPY, bigFilm, filmLabel, seeAll, shorts } from '../../src/components/landing/home-workspace'
 import { FILM_COPY, SHOW_ORDER, film, watchLabel } from '../../src/components/landing/home-film'
 import { homeLang } from '../../src/components/landing/home-copy'
 import { openSectionsHtml } from './home-open-html'
@@ -86,10 +86,10 @@ export function compareHtml(lang: string): string {
 export function workspaceHtml(lang: string): string {
   const l = homeLang(lang)
   const w = WORKSPACE_COPY[l]
-  const v = clipFor('launch', l)
+  const v = bigFilm(l)
   const all = seeAll(l)
   const film = v ? `<p><a href="${SITE}${v.src}"><img src="${v.poster}" alt="${esc(filmLabel(l))}" width="${v.width}" height="${v.height}" loading="lazy" decoding="async" style="width:100%;height:auto"></a></p>` : ''
-  return `<section id="workspace"><h2>${esc(w.title)}</h2><p>${esc(w.body)}</p>${film}<p><a href="${SITE}${all.href}">${esc(all.label)}</a></p></section>`
+  return `<section id="workspace"><h2>${esc(w.title)}</h2><p>${esc(w.body)}</p>${film}${shorts(l).map((x) => `<h3>${esc(x.title)}</h3><p>${esc(x.line)}</p>`).join('')}<p><a href="${SITE}${all.href}">${esc(all.label)}</a></p></section>`
 }
 
 /** The captures over the city, with the words about each. */

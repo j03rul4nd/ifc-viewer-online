@@ -4,7 +4,8 @@
 // the app with the Wukang Mansion IFC (scripts/seo/plan-captures/capture.cjs).
 // Prices are never written here: the generator fills {p} {y} {t} {s} {n} {k}
 // from pricing-data.ts. Figures quoted from captures (score 83, 2,621 issues,
-// 64 clashes in 12 s, ≈ 98,250 € rework) are what the app printed in that run.
+// 64 clashes in 57 groups, 12 s) are what the app printed in that run. Its
+// estimate of rework in euros is not quoted: nobody measured it.
 // Nothing here may promise a feature that is not on the plan's card (D-370).
 
 import type { PricingLang } from '../../../src/lib/pricing/pricing-paths'
@@ -121,13 +122,13 @@ const en: DetailCopy = {
       proof: [
         { n: '64', label: 'clashes found in one model' },
         { n: '12 s', label: 'to test 2,505 elements in the browser' },
-        { n: '≈ 98,250 €', label: 'rework estimated before it reaches site' },
+        { n: '57', label: 'groups to decide on, not 64 loose clashes' },
       ],
       features: [
         { h: 'Clash detection across models',
           problem: 'Clashes discovered by the client, or on site, after the model has been accepted.',
           body: 'Test a model against itself or against the other disciplines. Results are grouped into issues, with the overlap in millimetres, the storey and an estimated rework cost per clash. Ignore rules and a test matrix keep the noise out.',
-          saved: 'On this model: 64 clashes in 57 groups, 543 false positives filtered, in 12 seconds.',
+          saved: 'On this model: 64 clashes in 57 groups, in 12 seconds.',
           alt: 'Real capture: clash detection on the Wukang Mansion IFC, 64 clashes in 57 groups, 2,505 elements in 12 s, estimated rework 98,250 €, one clash expanded with a 298 mm overlap' },
         { h: 'Walk the clashes, decide, export',
           problem: 'Copying clashes one by one into a spreadsheet and screenshots for the meeting.',

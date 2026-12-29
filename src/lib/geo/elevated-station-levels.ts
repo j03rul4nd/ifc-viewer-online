@@ -66,7 +66,7 @@ export function* levelRaisedStations(
   let levelled = 0
   for (const g of groups) {
     yield
-    const ring = g.building?.ring?.map(toLocal) ?? null, slabs = g.platforms.map((f) => f.ring!.map(toLocal))
+    const ring = g.building?.ring?.map(toLocal) ?? null, slabs = g.platforms.map((f) => (f.style.clearRing ?? f.ring!).map(toLocal))
     const reach = (p: V): boolean => (ring ? inRing(p, ring) : slabs.some((s) => {
       let d = Infinity
       for (let i = 0; i < s.length; i++) {

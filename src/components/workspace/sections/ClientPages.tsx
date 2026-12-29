@@ -106,14 +106,14 @@ function Fitted({ width, height, children, testId, label }: { width: number; hei
   )
 }
 
-/** The page a template starts as, with this company's brand and its real projects. */
-function fromTemplate(tx: Tx, t: TemplateId, pages: ClientPage[], projectId: string, projectName: string | undefined): ClientPage {
+/** The page a template starts as, with this company's brand and its real projects. `example`: with dates and sentences to see what they look like. Nobody has said them, so the page that is made starts without them: a client would believe them. */
+export function fromTemplate(tx: Tx, t: TemplateId, pages: ClientPage[], projectId: string, projectName: string | undefined, example = false): ClientPage {
   const brand = loadCompanyBrand()
   const day = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return localDay(d) }
   return {
     ...newPage(projectName ?? templateText(tx, t).name, pages), template: t, projectId, blocks: [...TEMPLATE_BLOCKS[t]], pattern: t === 'dossier' ? 'grid' : 'none',
     ...(brand?.accent && normalizeHex(brand.accent) ? { brand: normalizeHex(brand.accent)! } : {}), ...(brand?.logo && isLogoDataUrl(brand.logo) ? { logo: brand.logo } : {}), ...(brand?.type ? { type: brand.type } : {}), ...(brand?.palette ? { palette: brand.palette, surface: surfaceFor(brand.palette) } : {}),
-    ...(t === 'progress' ? {
+    ...(example && t === 'progress' ? {
       milestones: [{ name: tx('Design agreed'), date: day(-40), done: true }, { name: tx('Models coordinated'), date: day(-12), done: true }, { name: tx('Client review'), date: day(5), done: false }, { name: tx('Final delivery'), date: day(30), done: false }],
       asks: [{ text: tx('Approve the plans of the ground floor'), due: day(5) }],
       status: 'on-track' as const, statusNote: tx('We are on schedule. The coordinated models are ready and the ground floor plans wait for your approval.'),
@@ -132,7 +132,7 @@ const templateText = (tx: Tx, t: TemplateId): { name: string; when: string } => 
 function Gallery({ pages, data, scenes, project, onPick, onClose }: { project?: string; pages: ClientPage[]; data: SectionProps['data']; scenes: FileScene[]; onPick: (p: ClientPage) => void; onClose?: () => void }) {
   const tx = useTx()
   const [projectId, setProjectId] = useState(data.projects.some((p) => p.id === project) ? project! : data.projects[0]?.id ?? '')
-  const drafts = useMemo(() => TEMPLATE_IDS.map((t) => fromTemplate(tx, t, pages, projectId, data.projects.find((p) => p.id === projectId)?.name)), [tx, pages, projectId, data.projects])
+  const drafts = useMemo(() => TEMPLATE_IDS.map((t) => fromTemplate(tx, t, pages, projectId, data.projects.find((p) => p.id === projectId)?.name, true)), [tx, pages, projectId, data.projects])
   return (
     <div data-testid="cp-gallery">
       <div className="mb-5 flex flex-wrap items-end gap-3">
@@ -142,14 +142,14 @@ function Gallery({ pages, data, scenes, project, onPick, onClose }: { project?: 
             <option value="">{tx('All projects')}</option>
           </select>
         </Field>
-        <p className="flex-1 min-w-[220px] pb-1.5 text-[13px] text-[var(--text-dim)]">{tx('These are your own data and your brand. Pick one; everything can be changed afterwards.')}</p>
+        <p className="flex-1 min-w-[220px] pb-1.5 text-[13px] text-[var(--text-dim)]">{tx('These are your own data and your brand. The dates and sentences of “Progress” are an example: yours starts without them.')}</p>
         {onClose && <Quiet onClick={onClose}>{tx('Cancel')}</Quiet>}
       </div>
       <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-6">
         {drafts.map((p, i) => (
           <li key={p.template} className={`group relative min-w-0 ${i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'}`}>
             <div {...STILL} className="overflow-hidden rounded-[8px] ring-1 ring-[var(--border)] group-hover:ring-2 group-hover:ring-[var(--accent)] pointer-events-none"><Fitted width={1200} height={i < 2 ? 760 : 900}><ClientPageView page={p} data={data} scenes={scenes} owner={data.account.org} /></Fitted></div>
-            <button type="button" onClick={() => onPick(p)} className="block w-full text-left after:absolute after:inset-0 after:rounded-[10px] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-[var(--accent)]">
+            <button type="button" onClick={() => onPick(fromTemplate(tx, p.template, pages, projectId, data.projects.find((x) => x.id === projectId)?.name))} className="block w-full text-left after:absolute after:inset-0 after:rounded-[10px] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-[var(--accent)]">
               <span className="mt-2.5 block text-[14.5px] font-medium">{templateText(tx, p.template).name}</span>
               <span className="block text-[13px] text-[var(--text-dim)]">{templateText(tx, p.template).when}</span>
             </button>
@@ -208,10 +208,7 @@ function Editor({ page, pages, data, scenes, onChange, onDelete, onOpenScene }: 
     r.readAsDataURL(f)
   }
   /** Changing the layout keeps the words and brings the blocks that layout is made for. */
-  const setTemplate = (t: TemplateId) => {
-    const fresh = fromTemplate(tx, t, pages, page.projectId, undefined)
-    onChange({ ...page, template: t, blocks: [...TEMPLATE_BLOCKS[t]], milestones: page.milestones.length ? page.milestones : fresh.milestones, asks: page.asks.length ? page.asks : fresh.asks })
-  }
+  const setTemplate = (t: TemplateId) => onChange({ ...page, template: t, blocks: [...TEMPLATE_BLOCKS[t]] })
 
   return (
     <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">

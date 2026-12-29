@@ -4,8 +4,8 @@
  *
  *   node scripts/geo/city-shots.mjs --url http://localhost:3397 --osm <dir> --out <dir> --tag before
  *     [--sites glories,espanya] [--views bird,mid,street] [--detail simple|detailed|showcase]
- *     [--ifc file.ifc [--own-place | --ifc-at lat,lon[,degrees[,lift]]]] [--subsurface xray|cut]
- *     [--query "pack=0" (added to the address)]
+ *     [--scene name-in-public/scenes] [--ifc file.ifc[,second.ifc] [--own-place | --ifc-at lat,lon[,degrees[,lift]]]] [--subsurface xray|cut]
+ *     [--query "pack=0" (added to the address)] [--without dem5a_png (requests that fail on purpose)] [--catastro <dir>] [--places more-sites.json]
  *     [--look daylight | --looks daylight,night] [--theme light|dark] [--model] [--terrain on|off] [--headed]
  *
  * Every Overpass request is answered from `<osm>/<box>.json` (one download per
@@ -29,16 +29,19 @@ const OSM = String(args.osm ?? '.')
 const TAG = String(args.tag ?? 'shot')
 const DETAIL = String(args.detail ?? 'detailed')
 const { boxes, sites } = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'city-sites.json'), 'utf8'))
+// --places: more sites of the same shape, for a place that does not belong in the repository.
+if (args.places) { const more = JSON.parse(readFileSync(String(args.places), 'utf8')); Object.assign(boxes, more.boxes); Object.assign(sites, more.sites) }
 const wanted = args.sites ? String(args.sites).split(',') : Object.keys(sites)
 const views = args.views ? String(args.views).split(',') : ['bird', 'mid', 'street']
-const W = 1280, H = 720
+// --size 1600x900: the picture; --labels off: no names on it (pages and articles).
+const [W, H] = String(args.size ?? '1280x720').split('x').map(Number)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const bodies = new Map()
 function answerFor(lat, lon) {
   for (const [name, b] of Object.entries(boxes)) {
     // --slack 3: a model of its own place stands a street away from the box's middle; --ifc-at the same.
-    const slack = Number(args.slack ?? (args['ifc-at'] ? 6 : 1))
+    const slack = Number(args.slack ?? (args['ifc-at'] ? 6 : args.scene ? 3 : 1))
     if (Math.abs(b.lat - lat) > 0.0004 * slack || Math.abs(b.lon - lon) > 0.0006 * slack) continue
     const f = join(OSM, `${name}.json`)
     if (!existsSync(f)) return null
@@ -48,6 +51,21 @@ function answerFor(lat, lon) {
   return null
 }
 async function serveSaved(ctx) {
+  // --without: requests that fail on purpose, to compare with and without a source (part of its address).
+  if (args.without) await ctx.route(new RegExp(String(args.without)), (route) => route.abort())
+  // --catastro: Spain's cadastre from disk; what is not there yet is asked for once, one at a time, and kept.
+  if (args.catastro) {
+    const dir = String(args.catastro); mkdirSync(dir, { recursive: true })
+    let turn = Promise.resolve()
+    await ctx.route(/ovc\.catastro\.meh\.es/, async (route) => {
+      const u = new URL(route.request().url()), f = join(dir, `${u.searchParams.get('typeNames')}_${u.searchParams.get('bbox')}`.replace(/[^\w.,-]/g, '-') + '.xml')
+      if (!existsSync(f)) await (turn = turn.then(async () => {
+        const r = await fetch(u, { signal: AbortSignal.timeout(60_000) }), body = Buffer.from(await r.arrayBuffer())
+        if (r.ok && body.length > 200) writeFileSync(f, body)
+      }).catch(() => {}))
+      await route.fulfill(existsSync(f) ? { status: 200, contentType: 'application/x-unknown', headers: { 'access-control-allow-origin': '*' }, body: readFileSync(f) } : { status: 503, headers: { 'access-control-allow-origin': '*' }, body: '' }).catch(() => {})
+    })
+  }
   await ctx.route(/overpass|api\.openstreetmap\.org\/api\/0\.6\/map/, async (route) => {
     const q = decodeURIComponent(route.request().postData() ?? route.request().url()).replace(/\+/g, ' ')
     const m = q.match(/\((-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)\)/)
@@ -110,12 +128,15 @@ try {
   // --ifc: a file from disk instead of the usual model, and shown. It lands on the box's own
   // point; with --own-place it stays where its own georeference says (the box must be there).
   const ifc = args.ifc ? String(args.ifc) : null
-  if (ifc) await ctx.route('**/models/shot/model.ifc', (route) => route.fulfill({ status: 200, contentType: 'application/octet-stream', body: readFileSync(ifc) }))
-  await page.goto(`${BASE}/?model=${ifc ? '/models/shot/model.ifc' : '/models/barcelona-catalunya/fonts-bessones.ifc'}&map=${map}&validate=0&ui=client${args.query ? `&${args.query}` : ""}`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
-  await page.getByRole('button', { name: /^(enable map|activar mapa|activar el mapa)$/i }).first().click({ timeout: 120_000 })
-  await page.waitForFunction(() => !!globalThis.__geoRelocate && !!globalThis.__geoSystem && !!globalThis.__geoStore.getState().placement, null, { timeout: 90_000 })
+  // Several files, comma between them: each stays where it says it is (--own-place).
+  const files = ifc ? ifc.split(',') : []
+  for (const [i, f] of files.entries()) await ctx.route(`**/models/shot/model${i || ''}.ifc`, (route) => route.fulfill({ status: 200, contentType: 'application/octet-stream', body: readFileSync(f) }))
+  // --scene name: a scene of public/scenes with all its models, where they say they are.
+  await page.goto(args.scene ? `${BASE}/?scene=/scenes/${args.scene}.scene.json&validate=0&ui=client` : `${BASE}/?model=${ifc ? files.map((_, i) => `/models/shot/model${i || ''}.ifc`).join(',') : '/models/barcelona-catalunya/fonts-bessones.ifc'}&map=${map}&validate=0&ui=client${args.query ? `&${args.query}` : ""}`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
+  await page.getByRole('button', { name: /^(enable map|activar mapa|activar el mapa)$/i }).first().click({ timeout: args.scene ? 240_000 : 120_000 })
+  await page.waitForFunction(() => !!globalThis.__geoRelocate && !!globalThis.__geoSystem && !!globalThis.__geoStore.getState().placement, null, { timeout: args.scene ? 240_000 : 90_000 })
   console.log('gpu', await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'); const e = g?.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'none' }))
-  await page.evaluate((show) => { document.body.classList.add('shots'); if (show) return; const v = globalThis.__ifcViewer; for (const id of Object.keys(globalThis.__geoStore.getState().georefByModel)) v.setModelVisible(id, false); globalThis.__geoSystem.setContextSuppression({ enabled: false }) }, !!args.model || !!ifc)
+  await page.evaluate((show) => { document.body.classList.add('shots'); if (show) return; const v = globalThis.__ifcViewer; for (const id of Object.keys(globalThis.__geoStore.getState().georefByModel)) v.setModelVisible(id, false); globalThis.__geoSystem.setContextSuppression({ enabled: false }) }, !!args.model || !!ifc || !!args.scene)
   if (args.look) await page.evaluate((l) => globalThis.__geoLook(l), String(args.look))
   // --looks a,b: every view once per look, without building the city again.
   // --js file: page code run before each picture, given the look; an array of names in `variants` shoots each.
@@ -127,7 +148,7 @@ try {
     const site = sites[name]
     try {
       if (site.box !== box) {
-        if (!args['own-place']) {
+        if (!args['own-place'] && !args.scene) {
           const [lat, lon, rotationDeg, heightOffsetM] = args['ifc-at'] ? String(args['ifc-at']).split(',').map(Number) : [boxes[site.box].lat, boxes[site.box].lon]
           await page.evaluate(([lat, lon, more]) => {
             const st = globalThis.__geoStore
@@ -136,7 +157,7 @@ try {
           }, [lat, lon, { ...(rotationDeg ? { rotationDeg } : {}), ...(heightOffsetM ? { heightOffsetM } : {}) }])
         }
         // A move switches it on again, and the hidden model took a whole shopping centre with it.
-        if (!args.model && !ifc) await page.evaluate(() => globalThis.__geoSystem.setContextSuppression({ enabled: false }))
+        if (!args.model && !ifc && !args.scene) await page.evaluate(() => globalThis.__geoSystem.setContextSuppression({ enabled: false }))
         await ready(page); box = site.box
         if (args.subsurface) await page.evaluate((m) => globalThis.__geoSystem.setSubsurfaceMode(m), String(args.subsurface))
         console.log(site.box, await stable(page), await page.evaluate(() => globalThis.__geoStore.getState().contextDetail))
@@ -149,19 +170,22 @@ try {
           return { x: p.x, z: p.z, g: (geo.walkHeightAt ?? geo.groundHeightAt)(p.x, p.z) ?? p.y }
         }, at)
         const c = { bird: { d: 330, up: 0.95 }, mid: { d: 95, up: 0.5 }, street: { d: 26, up: 0 } }[v]
+        // `over`: what the views from the air look at is so many metres over the ground.
         // `eye`, `aim`: a street camera higher than a person, and what it looks at, metres over the ground.
-        // `heading`: compass degrees the camera looks towards. Scene +x east, −z north.
+        // `heading`: compass degrees the camera looks towards.
         const h = ((at.heading ?? 30) * Math.PI) / 180
         const dist = site.dist?.[v] ?? c.d, up = site.up?.[v] ?? c.up
-        const px = s.x - Math.sin(h) * dist, pz = s.z + Math.cos(h) * dist
-        await page.evaluate(({ px, pz, s, up, dist, street, eye, aim }) => {
+        // By coordinates, not by the axes of the scene: a model with a bearing of its own turns the map under it.
+        const { px, pz } = await page.evaluate(({ lat, lon }) => { const p = globalThis.__geoSystem.sceneOfLatLon(lat, lon); return { px: p.x, pz: p.z } },
+          { lat: at.lat - (Math.cos(h) * dist) / 111_320, lon: at.lon - (Math.sin(h) * dist) / (111_320 * Math.cos((at.lat * Math.PI) / 180)) })
+        await page.evaluate(({ px, pz, s, up, dist, street, eye, aim, over }) => {
           const geo = globalThis.__geoSystem
           const g = (geo.walkHeightAt ?? geo.groundHeightAt)(px, pz) ?? s.g
           // Never inside a hillside behind the camera.
-          const y = street ? g + eye : Math.max(s.g + dist * up, g + 3)
-          globalThis.__shotCamera = [{ x: px, y, z: pz }, { x: s.x, y: street ? s.g + aim : s.g, z: s.z }]
+          const y = street ? g + eye : Math.max(s.g + over + dist * up, g + 3)
+          globalThis.__shotCamera = [{ x: px, y, z: pz }, { x: s.x, y: s.g + (street ? aim : over), z: s.z }]
           globalThis.__ifcViewer.setCameraLookAt(...globalThis.__shotCamera, false)
-        }, { px, pz, s, up, dist, street: v === 'street', eye: site.eye ?? 1.75, aim: site.aim ?? 1.2 })
+        }, { px, pz, s, up, dist, street: v === 'street', eye: site.eye ?? 1.75, aim: site.aim ?? 1.2, over: site.over ?? 0 })
         await sleep(1500); await stable(page, 12_000); await sleep(700)
         if (args.debug) console.log(JSON.stringify(await page.evaluate(() => { const t = globalThis.__geoTerrain?.(); const d = t?.detailDebug?.(); return { zoom: t?.zoom, slots: d?.slots, painted: d?.painted, wanted: d?.wanted, err: d?.lastError, vis: document.visibilityState, city: globalThis.__geoSystem.getCityStats?.() } })))
         if (args.wait) await sleep(+args.wait)
@@ -179,9 +203,11 @@ try {
           if (said) console.log(variant ?? '', JSON.stringify(said))
           if (look) await page.evaluate((l) => globalThis.__geoLook(l), look)
           if (look || js) { await sleep(1300); await stable(page, 12_000); await sleep(500) }
+          if (args.labels === 'off') await page.evaluate(() => { let top = globalThis.__geoSystem.getContextRoot(); while (top.parent) top = top.parent; top.traverse((o) => { if (/^(screen-labels|label-spots)$/.test(o.name)) { o.visible = false; Object.defineProperty(o, 'visible', { get: () => false, set: () => {} }) } }) })
+          if (args.labels === 'off') await sleep(300)
           const file = join(OUT, `${[TAG, name, v, look, variant].filter(Boolean).join('-')}.jpg`)
           for (let go = 0; go < 3; go++) {
-            const picture = await page.screenshot({ path: file, type: 'jpeg', quality: 88 })
+            const picture = await page.screenshot({ path: file, type: 'jpeg', quality: args.size ? 95 : 88 })
             const glError = () => page.evaluate(() => [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0]?.getContext('webgl2')?.getError())
             if (picture.length > 9000) { if (args.verbose) console.log('gl error', await glError()); break }
             writeFileSync(file.replace('.jpg', '-blank.jpg'), picture)
@@ -191,11 +217,15 @@ try {
               const gl = c?.getContext('webgl2'), cam = globalThis.__ifcViewer?.getCameraState?.()
               return { size: c && [c.width, c.height], lost: gl?.isContextLost(), error: gl?.isContextLost() ? null : gl?.getError(), seen: document.visibilityState, cam }
             })))
-            // Is it the app's picture or only the browser's capture of it? Ask each again.
-            console.log('  own snapshot', await page.evaluate(async () => {
+            // Is it the app's picture or only the browser's capture of it? If only that, the app's own is good.
+            const own = Buffer.from(await page.evaluate(async () => {
               const im = new Image(); im.src = globalThis.__ifcViewer.takeSnapshot(1, { annotations: false }); await im.decode()
-              return im.src.length
-            }), 'next capture', (await page.screenshot({ type: 'jpeg', quality: 88 })).length)
+              const c = Object.assign(document.createElement('canvas'), { width: im.width, height: im.height })
+              c.getContext('2d').drawImage(im, 0, 0)
+              return c.toDataURL('image/jpeg', 0.9).split(',')[1]
+            }), 'base64')
+            console.log('  own snapshot', own.length)
+            if (own.length > 20000) { writeFileSync(file, own); break }
             await sleep(4000); await stable(page, 12_000)
           }
           console.log(file)

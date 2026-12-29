@@ -29,10 +29,12 @@ import { latLonToNormalized } from '../lib/geo/geo-math'
 import {
   createProvenanceTable, osmSource, overtureSource, type FeatureProvenance, type OsmBranch, type ProvenanceSource,
 } from '../lib/geo/provenance'
-import { catastroCovers, catastroSource, type CatastroBuilding } from '../lib/geo/catastro-buildings'
-import { fetchCatastroWithOutcome, type CatastroFetchResult, type CatastroStatus } from '../lib/geo/catastro-source'
+import { catastroCovers, catastroSource, catastroTiles, dedupeById, type CatastroBuilding } from '../lib/geo/catastro-buildings'
+import { estateTiles, fetchCatastroPlots, fetchCatastroWithOutcome, ringTiles, type CatastroFetchResult, type CatastroPlots, type CatastroStatus } from '../lib/geo/catastro-source'
+import { gardenPlots, type PlotElement } from '../lib/geo/garden-plots'
 import { applyFusionProvenance, fuseCatastro, type PseudoWay } from '../lib/geo/catastro-fusion'
-import { diffBuildingFeatures, type CatastroUpdate } from '../lib/geo/catastro-late'
+import { diffBuildingFeatures, LATE_KINDS, PLOT_KINDS, type CatastroUpdate } from '../lib/geo/catastro-late'
+import { buildingRings, fetchGsiBuildings, gsiElements, newGsiBuildings, type GsiBuilding } from '../lib/geo/gsi-buildings'
 import { BCN_MAX_TREES, bcnCovers, mergeBcnTrees, nearestTrees } from '../lib/geo/bcn-trees'
 import { fetchBcnTrees, type BcnTreesResult } from '../lib/geo/bcn-trees-source'
 import type { SourceIndex } from '../lib/geo/building-conflation'
@@ -60,12 +62,26 @@ const MAX_ELEMENTS = 6000
  * Catastro's own budget. The download starts with Overpass and runs beside it
  * for up to CATASTRO_BUDGET_MS (tiles that finish are cached for next time),
  * but once OSM is ready the scene waits at most CATASTRO_GRACE_MS more: a slow
- * cadastre never delays the first scene, it just arrives on the next visit.
+ * cadastre never delays the first scene, its houses join it as they come.
  */
-const CATASTRO_BUDGET_MS = 20_000
+const CATASTRO_BUDGET_MS = 75_000
+/** Houses that arrived go out at most this often: each time the layer is built again. */
+const CATASTRO_STEP_MS = 7_000
+/** Plots and pools of an estate, asked for once its houses are there. */
+const PLOTS_BUDGET_MS = 60_000
 const CATASTRO_GRACE_MS = 1_500
 /** Past the budget, the download is abandoned outright and reported as a timeout. */
 const CATASTRO_HARD_STOP_MS = 1_000
+
+/**
+ * Japan's own outlines (gsi-buildings): asked for beside Overpass, waited for
+ * this much after it, and sent in the late pass when they come later still.
+ */
+const GSI_BUDGET_MS = 15_000
+const GSI_GRACE_MS = 1_200
+/** How far round the site they fill the gaps, and how many at most. */
+const GSI_HALF_M = 600
+const GSI_MAX = 4_000
 /**
  * Barcelona street-tree inventory (F5). The 43 MB CSV streams beside Overpass
  * for up to BCN_TREES_BUDGET_MS; the scene waits at most BCN_TREES_GRACE_MS
@@ -187,16 +203,23 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
     const cb = fid.catastroHalfM >= req.halfSizeM ? square : bboxAround(req.lat, req.lon, fid.catastroHalfM)
     const catBox: [number, number, number, number] = [cb.west, cb.south, cb.east, cb.north]
     const catastroWanted = fid.catastroHalfM > 0 && catastroCovers(catBox)
+    let soFarCatastro: (() => CatastroBuilding[]) | null = null
+    let onCatastro: (() => void) | null = null
     const catastroPromise: Promise<CatastroFetchResult> = catastroWanted
       // A hard stop past the budget: a cache read or a body that never ends
       // must not leave the late pass hanging until the host gives up (T-361).
-      ? within(fetchCatastroWithOutcome(catBox, { deadline: Date.now() + CATASTRO_BUDGET_MS, cacheOnly: fid.offline }),
+      ? within(fetchCatastroWithOutcome(catBox, { deadline: Date.now() + CATASTRO_BUDGET_MS, cacheOnly: fid.offline, onProgress: (soFar) => { soFarCatastro = soFar; onCatastro?.() } }),
         CATASTRO_BUDGET_MS + CATASTRO_HARD_STOP_MS)
         .then((r) => r ?? { buildings: [], outcome: 'timeout' as const })
       : Promise.resolve({ buildings: [], outcome: 'empty' as const })
     const bcnPromise: Promise<BcnTreesResult> = fid.bcnTrees && bcnCovers(bbox)
       ? fetchBcnTrees(bbox, { allowDownload: !fid.offline && req.allowBcnDownload === true, deadline: Date.now() + BCN_TREES_BUDGET_MS })
       : Promise.resolve({ trees: [], fromCache: false })
+    const small = isMemoryConstrained(), site = { lat: req.lat, lon: req.lon }
+    const gsiHalfM = Math.min(req.halfSizeM, small ? GSI_HALF_M / 2 : GSI_HALF_M)
+    const gsiStop = new AbortController()
+    const gsiPromise: Promise<GsiBuilding[] | null> = within(fetchGsiBuildings(site, gsiHalfM, { signal: gsiStop.signal, cacheOnly: fid.offline }), GSI_BUDGET_MS)
+      .then((v) => { if (v === null) gsiStop.abort(); return v })
     const query = buildFeaturesQuery(bbox, QUERY_TIMEOUT_S, maxElements, req.strip?.polygon)
 
     const cacheKey = osmCacheKey(req.lat, req.lon, req.halfSizeM) + (req.strip ? `~${req.strip.polygon}` : '')
@@ -270,12 +293,25 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
       (v) => { catastroSettled = true; if (catastroWanted) catastroStatus = v.outcome; return v.buildings },
       () => { catastroSettled = true; if (catastroWanted) catastroStatus = 'error'; return [] as CatastroBuilding[] },
     )
-    const catastro = await within(catastroDone, CATASTRO_GRACE_MS) ?? []
+    const catastro = await within(catastroDone, CATASTRO_GRACE_MS) ?? (soFarCatastro as (() => CatastroBuilding[]) | null)?.() ?? []
     const bcn = await within(bcnPromise, BCN_TREES_GRACE_MS)
     // The BCN inventory missed the grace (a cold 43 MB download): its trees
     // follow in the late pass, like Catastro's buildings (T-359c).
     const treesPending = bcn === null
-    const pending = !catastroSettled || treesPending
+    const plan = req.modelPlan ?? []
+    // Only where OSM has nothing, and never through the model.
+    const gsiFill = (list: GsiBuilding[] | null): unknown[] => {
+      if (!list?.length || !Array.isArray(elements)) return []
+      const taken = [...buildingRings(elements), ...ovt.ways.map((w) => w.geometry)]
+      return gsiElements(newGsiBuildings(list, taken, site, gsiHalfM, small ? GSI_MAX / 4 : GSI_MAX)
+        .filter((b) => clearsModelPlan({ id: '', ring: b.ring }, plan, toPlanar)))
+    }
+    const outlines = await within(gsiPromise.then((v) => v ?? []), GSI_GRACE_MS)
+    const outlinesPending = outlines === null
+    let gsi = gsiFill(outlines)
+    const siteTiles = catastroWanted ? catastroTiles(catBox) : []
+    const estate = (cat: CatastroBuilding[]): boolean => estateTiles(siteTiles, cat).length > 0
+    const pending = !catastroSettled || treesPending || outlinesPending || estate(catastro)
     const pickTrees = (r: BcnTreesResult | null) => (r ? nearestTrees(r.trees, { lat: req.lat, lon: req.lon }, BCN_MAX_TREES) : [])
     let bcnTrees = pickTrees(bcn)
     let bcnDate = bcn?.sourceDate
@@ -285,9 +321,8 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
     // late pass only appends Catastro.
     const table = createProvenanceTable()
     const overtureBase = ovt.ways
-    const plan = req.modelPlan ?? []
 
-    const assemble = (cat: CatastroBuilding[]): {
+    const assemble = (cat: CatastroBuilding[], gardens: PlotElement[] = []): {
       features: OsmFeature[]; extra: PseudoWay[]; stats?: { added: number; fused: number }
     } => {
       let extra: PseudoWay[] = overtureBase
@@ -310,8 +345,8 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
         fusionProv = fused.prov
         stats = { added: fused.catastroOnly, fused: fused.catastroFused }
       }
-      const merged = extra.length > 0 && Array.isArray(elements)
-        ? { ...(json as object), elements: [...elements, ...extra] }
+      const merged = extra.length + gsi.length + gardens.length > 0 && Array.isArray(elements)
+        ? { ...(json as object), elements: [...elements, ...extra, ...gsi, ...gardens] }
         : json
       const features = parseOsmFeatures(merged, { bbox, table, base: branch })
       if (fusionProv) applyFusionProvenance(features, fusionProv)
@@ -351,6 +386,44 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
     })
     if (!pending) return
 
+    // What the page holds so far; each update carries only what changed since. One with
+    // nothing in it still says that more is on the way: the page keeps waiting.
+    let sent = first
+    const update = (now: typeof first, more: boolean, kinds = LATE_KINDS, extra: Partial<CatastroUpdate> = {}): void => {
+      const patch = now === sent ? { upsert: [], removed: [] } : diffBuildingFeatures(sent.features, now.features, kinds)
+      sent = now
+      post({
+        type: 'catastro-update',
+        id: req.id,
+        upsert: patch.upsert,
+        removed: patch.removed,
+        sources: table.sources,
+        counts: countByKind(now.features),
+        overture: now.extra.filter((w) => w.id.startsWith('ovt-')).length,
+        catastro: now.stats ?? { added: 0, fused: 0 },
+        catastroStatus,
+        more: more || undefined,
+        ...extra,
+      })
+    }
+
+    // The houses join as their tiles arrive: a first visit to a slow cadastre
+    // is a minute long, and the ones round the site come first.
+    if (!catastroSettled) {
+      let lastAt = Date.now()
+      let timer: ReturnType<typeof setTimeout> | null = null
+      const step = (): void => {
+        timer = null
+        if (catastroSettled || !soFarCatastro) return
+        lastAt = Date.now()
+        update(assemble(soFarCatastro()), true)
+      }
+      onCatastro = () => { timer ??= setTimeout(step, sent === first ? 0 : Math.max(0, lastAt + CATASTRO_STEP_MS - Date.now())) }
+      if (soFarCatastro) onCatastro()
+      await catastroDone
+      onCatastro = null
+      if (timer) clearTimeout(timer)
+    }
     const late = await catastroDone
     let lateTrees = false
     if (treesPending) {
@@ -361,21 +434,32 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
         lateTrees = true
       }
     }
-    const second = late.length > 0 || lateTrees ? assemble(late.length > 0 ? late : catastro) : null
-    const patch = second ? diffBuildingFeatures(first.features, second.features) : { upsert: [], removed: [] }
-    const final = second ?? first
-    post({
-      type: 'catastro-update',
-      id: req.id,
-      upsert: patch.upsert,
-      removed: patch.removed,
-      sources: table.sources,
-      counts: countByKind(final.features),
-      overture: final.extra.filter((w) => w.id.startsWith('ovt-')).length,
-      catastro: second?.stats ?? { added: 0, fused: 0 },
-      bcnTrees: lateTrees ? bcnStats : undefined,
-      catastroStatus,
-    })
+    const lateOutlines = outlinesPending ? gsiFill(await gsiPromise) : []
+    if (lateOutlines.length > 0) gsi = lateOutlines
+    const houses = late.length > 0 ? late : catastro
+    const second = late.length > 0 || lateTrees || lateOutlines.length > 0 ? assemble(houses) : sent
+    const plotTiles = estateTiles(siteTiles, houses)
+    // Half of it houses in gardens: the estate goes on beyond, and OSM seldom has it.
+    const further = plotTiles.length * 2 >= siteTiles.length && plotTiles.length > 0 && !small && !fid.offline ? ringTiles(catBox, req.halfSizeM) : []
+    update(second, plotTiles.length > 0, LATE_KINDS, { bcnTrees: lateTrees ? bcnStats : undefined })
+    if (plotTiles.length === 0) return
+
+    // An estate: its plots and pools, and what stands round such houses. Then
+    // the houses round those, and at last their plots.
+    const cadastre = { cacheOnly: fid.offline }
+    const plots = await fetchCatastroPlots(plotTiles, { ...cadastre, deadline: Date.now() + PLOTS_BUDGET_MS })
+    const laid = (p: CatastroPlots, cat: CatastroBuilding[]): PlotElement[] => gardenPlots({ ...p, elements: elements ?? [], buildings: cat, centre: { lat: req.lat, lon: req.lon } })
+    const near = laid(plots, houses)
+    update(near.length > 0 ? assemble(houses, near) : second, further.length > 0, PLOT_KINDS)
+    if (further.length === 0) return
+    const outer = (await fetchCatastroWithOutcome(catBox, { tiles: further, deadline: Date.now() + CATASTRO_BUDGET_MS })).buildings
+    const every = dedupeById([houses, outer]), outerTiles = estateTiles(further, outer)
+    if (every.length === houses.length) { update(sent, false); return }
+    update(assemble(every, near), outerTiles.length > 0, PLOT_KINDS)
+    if (outerTiles.length === 0) return
+    const rest = await fetchCatastroPlots(outerTiles, { deadline: Date.now() + PLOTS_BUDGET_MS })
+    const whole = laid({ parcels: dedupeById([plots.parcels, rest.parcels]), pools: dedupeById([plots.pools, rest.pools]) }, every)
+    update(assemble(every, whole), false, PLOT_KINDS)
   } catch (err) {
     post({
       type: 'error',

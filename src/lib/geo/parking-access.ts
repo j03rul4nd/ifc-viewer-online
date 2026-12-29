@@ -7,8 +7,8 @@
 //     mapped `indoor=yes`, which the parser leaves out);
 //   • a DOOR in a facade: the way, or the entrance itself, meets the outline of a
 //     building. The descent is inside, so the street stays whole;
-//   • an entrance with no way at all: drawn as a door if a facade is at hand,
-//     else not drawn. A sign with nothing under it would be invented.
+//   • an entrance with no way at all, or on a way that passes by: a door if a
+//     facade is at hand, else the sign alone. Where the ramp lies nobody said.
 //
 // A car park is not a road tunnel. Its headroom is what a car needs, so its ramp
 // goes down half as far, steeper, in a third of the length. That headroom is
@@ -40,9 +40,15 @@ export interface CarParkWay {
   door?: [boolean, boolean]
   /** The open way that leads down to it from the street. */
   ramp?: boolean
+  /** Of a bore: metres of drive before each end where a ramp may lie (parking-seat). */
+  runM?: [number | null, number | null]
+  /** Anybody may drive in, as far as the map says: a private one has its door down. */
+  open?: boolean
+  /** Of a ramp: one way, and that way is out. */
+  leaves?: boolean
 }
 
-export interface ParkingBore { id: string; points: LL[]; headroomM: number; oneway: boolean }
+export interface ParkingBore { id: string; points: LL[]; headroomM: number; oneway: boolean; open: boolean }
 
 export interface ParkingDoor {
   id: string
@@ -55,6 +61,8 @@ export interface ParkingDoor {
   driveM: number
   /** Anybody may drive in, as far as the map says. */
   open: boolean
+  /** Only the sign: the way passes by and nobody mapped the ramp. */
+  sign?: boolean
 }
 
 export interface ParkingAccess {
@@ -73,6 +81,8 @@ const RAMP_MIN_M = 13
 const STUB_M = 20
 /** This near a facade an entrance is a door in it, metres. */
 const AT_FACADE_M = 2.5
+/** A drive that stops this short of the wall it points at goes on to a door in it, metres. */
+const WALL_AHEAD_M = 7
 /** How far back up its drive the facade of an entrance inside a building may be, metres. */
 const DRIVE_BACK_M = 45
 
@@ -106,15 +116,19 @@ interface Ring { pts: P2[]; x0: number; y0: number; x1: number; y1: number }
 export function resolveParkingAccess(elements: ReadonlyArray<unknown>): ParkingAccess {
   const out: ParkingAccess = { ways: new Map(), bores: [], doors: [] }
   const ways: Way[] = [], entrances: Array<{ el: RawElement; at: LL; t: Record<string, string> }> = []
-  const seen = new Set<string>()
-  const buildings: RawElement[] = []
+  const seen = new Set<string>(), walked: LL[] = []
+  const buildings: RawElement[] = [], yards: RawElement[] = []
   for (const raw of elements) {
     const el = raw as RawElement, t = el?.tags
     if (!t || seen.has(`${el.type}${el.id}`)) continue
     if (t['building'] && t['building'] !== 'no' && el.type !== 'node') buildings.push(el)
+    if (el.type === 'way' && t['amenity'] === 'parking' && /^(|surface|street_side|lane)$/.test(t['parking'] ?? '') && !t['building'] && Number.parseInt(t['layer'] ?? '0', 10) >= 0) yards.push(el)
     if (el.type === 'node' && t['amenity'] === 'parking_entrance' && good(el as LL)) {
       seen.add(`node${el.id}`)
       if (!onFoot(t)) entrances.push({ el, at: { lat: el.lat!, lon: el.lon! }, t })
+    } else if (el.type === 'way' && /^(steps|footway|corridor|path|elevator)$/.test(t['highway'] ?? '') && el.geometry) {
+      seen.add(`way${el.id}`)
+      for (const p of el.geometry) if (good(p)) walked.push(p)
     } else if (el.type === 'way' && t['highway'] === 'service' && el.geometry) {
       seen.add(`way${el.id}`)
       const pts = el.geometry.filter(good)
@@ -132,6 +146,8 @@ export function resolveParkingAccess(elements: ReadonlyArray<unknown>): ParkingA
     const k = key(p), l = at.get(k)
     if (l) l.push({ w, i }); else at.set(k, [{ w, i }])
   })
+  // An entrance that only stairs and footways reach is one for people.
+  const pathOnly = new Set(walked.map(key).filter((k) => !at.has(k)))
   const entranceAt = new Map(entrances.map((e) => [key(e.at), e]))
 
   // ── Which tunnels are a car park's ─────────────────────────────────────────
@@ -203,60 +219,88 @@ export function resolveParkingAccess(elements: ReadonlyArray<unknown>): ParkingA
     })
   }
 
-  // ── Every end of a surface way that goes down ──────────────────────────────
+  // ── Every node where a drive goes down ─────────────────────────────────────
   const oneway = (w: Way): boolean => yes(w.t['oneway'])
+  /** An entrance that opens a car park in the open air: its barrier, not a way down. */
+  const lots = yards.map((y) => (y.geometry ?? []).filter(good).map(m)).filter((r) => r.length > 3)
+  const ofYard = (e: { t: Record<string, string> }, p: P2): boolean =>
+    e.t['parking'] === 'surface' || (e.t['parking'] !== 'underground' && (yes(e.t['barrier']) || lots.some((r) => inside(p, r) || toRing(p, r) < 3)))
   const done = new Set<string>()
-  const drive = (w: Way, fromEnd: boolean): P2[] => (fromEnd ? [...w.pts].reverse() : w.pts).map(m)
-  for (const w of ways) {
-    if (w.sunk || w.dropped) continue
-    for (const last of [false, true]) {
-      const node = last ? w.pts[w.pts.length - 1] : w.pts[0], k = key(node)
-      const joins = (at.get(k) ?? []).filter((j) => j.w !== w), entrance = entranceAt.get(k)
-      const down = joins.filter((j) => j.w.sunk && out.ways.has(j.w.el.id))
-      if (!down.length && !entrance) continue
-      if (joins.some((j) => !j.w.sunk && !j.w.dropped) || done.has(k)) continue
-      done.add(k)
-      const id = entrance ? `n${entrance.el.id}` : `w${w.el.id}${last ? 'b' : 'a'}`
-      const line = drive(w, last), here = line[0], next = line.find((p) => Math.hypot(p.x - here.x, p.y - here.y) > 0.5)
-      if (!next) continue
-      const l = Math.hypot(here.x - next.x, here.y - next.y), dir = { x: (here.x - next.x) / l, y: (here.y - next.y) / l }
-      let length = 0
-      for (let i = 1; i < line.length; i++) length += Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y)
+  const nodes = new Set<string>(entranceAt.keys())
+  for (const w of ways) if (w.sunk && out.ways.has(w.el.id)) for (const p of [w.pts[0], w.pts[w.pts.length - 1]]) nodes.add(key(p))
+  for (const k of nodes) {
+    const all = at.get(k) ?? [], entrance = entranceAt.get(k)
+    const down = all.filter((j) => j.w.sunk && out.ways.has(j.w.el.id))
+    /** The drives that come to the node on the surface, each run away from it. */
+    const arms = all.filter((j) => !j.w.sunk && !j.w.dropped).flatMap((j) => [
+      ...(j.i > 0 ? [{ w: j.w, line: j.w.pts.slice(0, j.i + 1).reverse().map(m), last: true }] : []),
+      ...(j.i < j.w.pts.length - 1 ? [{ w: j.w, line: j.w.pts.slice(j.i).map(m), last: false }] : [])])
+      .filter((a) => along(a.line) > 0.5)
+    // A surface way that passes by the entrance is seen to below, with the lone ones.
+    if (!arms.length) continue
+    const node = all[0].w.pts[all[0].i], here = m(node)
+    const dirOf = (line: P2[]): P2 => {
+      const next = line.find((p) => Math.hypot(p.x - here.x, p.y - here.y) > 0.5)!, l = Math.hypot(here.x - next.x, here.y - next.y)
+      return { x: (here.x - next.x) / l, y: (here.y - next.y) / l }
+    }
+    // The lanes in and out that meet at it come from the same side; one that goes by does not.
+    const into = arms.map((a) => dirOf(a.line)), sum = into.reduce((s, d) => ({ x: s.x + d.x, y: s.y + d.y }), { x: 0, y: 0 }), len = Math.hypot(sum.x, sum.y)
+    if (!down.length && arms.length > 1 && into.some((d) => d.x * sum.x + d.y * sum.y < 0.6 * len || len < 0.5)) continue
+    // The way under it is a few metres long and comes up again: a passage.
+    const passage = down.length > 0 && down.every((j) => along(j.w.pts.map(m)) < 12 && upAgain(j, k))
+    done.add(k)
+    const id = entrance ? `n${entrance.el.id}` : `w${arms[0].w.el.id}${arms[0].last ? 'b' : 'a'}`
+    const held = holder(here)
+    const found = arms.map((a) => {
+      const line = a.line, length = along(line), dir = dirOf(line)
       // In a building, or at the wall of one: the descent is behind a door.
       let wall = facade(here, AT_FACADE_M, dir), back = 0
-      if (!wall && holder(here)) {
+      if (!wall && held) {
         for (let i = 1; i < line.length && !wall && back < DRIVE_BACK_M; i++) {
-          const a = line[i - 1], b = line[i], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y))), step = Math.hypot(b.x - a.x, b.y - a.y) / n
+          const p0 = line[i - 1], p1 = line[i], n = Math.max(1, Math.ceil(Math.hypot(p1.x - p0.x, p1.y - p0.y))), step = Math.hypot(p1.x - p0.x, p1.y - p0.y) / n
           for (let q = 1; q <= n && !wall; q++) {
-            const p = { x: a.x + (b.x - a.x) * q / n, y: a.y + (b.y - a.y) * q / n }
+            const p = { x: p0.x + (p1.x - p0.x) * q / n, y: p0.y + (p1.y - p0.y) * q / n }
             back += step
-            if (!holder(p)) wall = facade(p, 1.6, { x: (a.x - b.x) / (step * n), y: (a.y - b.y) / (step * n) })
+            if (!holder(p)) wall = facade(p, 1.6, { x: (p0.x - p1.x) / (step * n), y: (p0.y - p1.y) / (step * n) })
           }
         }
       }
-      if (wall || holder(here)) {
-        if (wall) door(id, wall, entrance?.t ?? w.t, oneway(w), Math.max(0, length - back))
-        for (const j of down) {
-          const c = out.ways.get(j.w.el.id)!
-          c.door = [(c.door?.[0] ?? false) || j.i === 0, (c.door?.[1] ?? false) || j.i === j.w.pts.length - 1]
-        }
-        continue
-      }
-      const headroomM = (down[0] && out.ways.get(down[0].w.el.id)?.headroomM) ?? Math.max(2.1, (maxHeightM(entrance?.t ?? {}) ?? CAR_HEADROOM_M - 0.1) + 0.1)
-      if (down.some((j) => !j.w.dropped)) { out.ways.set(w.el.id, { headroomM, ramp: true }); continue }
-      // Nothing goes on that will be drawn: a stub of bore to end the ramp in.
-      const kind = entrance?.t['parking']
-      if (kind && kind !== 'underground') continue
-      if (!kind && !down.length) continue
-      if (length < RAMP_MIN_M) continue
-      const j = down[0], path = j ? clip((j.i === 0 ? j.w.pts : [...j.w.pts].reverse()).map(m), STUB_M) : []
-      const pts = path.length >= 2 ? path : [here, { x: here.x + dir.x * STUB_M, y: here.y + dir.y * STUB_M }]
-      out.bores.push({
-        id: `${id}#ramp`, points: [node, ...pts.slice(1).map(ll)], oneway: oneway(w),
-        headroomM,
-      })
-      out.ways.set(w.el.id, { headroomM, ramp: true })
+      return { ...a, wall, length, dir, back }
+    })
+    // Untagged in the open, with nothing under it: what the tag stands for is a
+    // car park under the ground or in decks, unless it is the gate of a yard.
+    const kind = entrance?.t['parking']
+    const goesDown = down.length > 0 || kind === 'underground' || (!kind && !!entrance && !ofYard(entrance, here))
+    const one = found[0]
+    // The drive stops short of the wall it points at: the door is there.
+    if (!held && !down.length && !one.wall && entrance && !ofYard(entrance, here)) {
+      const reach = goesDown && one.length >= RAMP_MIN_M ? AT_FACADE_M + 1 : WALL_AHEAD_M
+      for (let s = 1; s <= reach && !one.wall; s += 0.5) one.wall = facade({ x: here.x + one.dir.x * s, y: here.y + one.dir.y * s }, 0.6, one.dir)
     }
+    if (held || passage || found.some((a) => a.wall)) {
+      let n = 0
+      for (const a of found) if (a.wall) door(n++ ? `${id}-${n}` : id, a.wall, entrance?.t ?? a.w.t, oneway(a.w), Math.max(0, a.length - a.back))
+      for (const j of down) {
+        const c = out.ways.get(j.w.el.id)!
+        c.door = [(c.door?.[0] ?? false) || j.i === 0, (c.door?.[1] ?? false) || j.i === j.w.pts.length - 1]
+      }
+      continue
+    }
+    if (!goesDown) continue
+    const headroomM = (down[0] && out.ways.get(down[0].w.el.id)?.headroomM) ?? Math.max(2.1, (maxHeightM(entrance?.t ?? {}) ?? CAR_HEADROOM_M - 0.1) + 0.1)
+    const open = isOpen(entrance?.t ?? one.w.t)
+    for (const a of found) out.ways.set(a.w.el.id, { headroomM, ramp: true, ...(oneway(a.w) && !a.last ? { leaves: true } : {}) })
+    if (open) for (const j of down) out.ways.get(j.w.el.id)!.open = true
+    if (down.some((j) => !j.w.dropped)) continue
+    // Nothing goes on that will be drawn: a stub of bore to end the ramp in.
+    const j = down[0], path = j ? clip((j.i === 0 ? j.w.pts : [...j.w.pts].reverse()).map(m), STUB_M) : []
+    const pts = path.length >= 2 ? path : [here, { x: here.x + (sum.x / len) * STUB_M, y: here.y + (sum.y / len) * STUB_M }]
+    out.bores.push({ id: `${id}#ramp`, points: [node, ...pts.slice(1).map(ll)], oneway: oneway(one.w), headroomM, open })
+  }
+  /** Does the other end of a covered piece come out on the surface as well? */
+  function upAgain(j: { w: Way; i: number }, from: string): boolean {
+    const other = [j.w.pts[0], j.w.pts[j.w.pts.length - 1]].map(key).find((k) => k !== from)
+    return !!other && (at.get(other) ?? []).some((o) => !o.w.sunk && !o.w.dropped)
   }
   // ── Tunnels that surface at a door with no drive mapped, and lone entrances ─
   for (const e of entrances) {
@@ -270,8 +314,13 @@ export function resolveParkingAccess(elements: ReadonlyArray<unknown>): ParkingA
       const q = m(seg.w.pts[Math.max(0, seg.i - 1)]), r = m(seg.w.pts[Math.min(seg.w.pts.length - 1, seg.i + 1)]), l = Math.hypot(r.x - q.x, r.y - q.y) || 1
       dir = { x: (r.x - q.x) / l, y: (r.y - q.y) / l }
     }
-    const wall = facade(p, seg ? AT_FACADE_M : 4, dir)
-    if (wall) door(`n${e.el.id}`, wall, e.t, seg ? oneway(seg.w) : false, 0)
+    // A way that only passes under a building there is not a way in.
+    const wall = facade(p, seg ? AT_FACADE_M : 6, dir) ?? (seg && !dir ? null : facade(p, 1, undefined))
+    if (wall) { door(`n${e.el.id}`, wall, e.t, seg ? oneway(seg.w) : false, 0); continue }
+    // The way passes by, or there is none: the ramp is not on the map. Only its sign.
+    if (e.t['parking'] !== 'underground' || holder(p) || on.some((j) => j.w.sunk || j.w.dropped) || pathOnly.has(k)) continue
+    const n = seg ? { x: dir!.y, y: -dir!.x } : { x: 0, y: -1 }
+    out.doors.push({ id: `n${e.el.id}`, at: ll(p), outDeg: ((Math.atan2(seg ? -dir!.x : n.x, seg ? -dir!.y : n.y) * 180) / Math.PI + 360) % 360, widthM: 3.4, heightM: 2.4, driveM: 0, open: isOpen(e.t), sign: true })
   }
   return out
 }
@@ -286,13 +335,25 @@ export function parkingAccessFeatures(p: ParkingAccess): OsmFeature[] {
     ...p.bores.map((b): OsmFeature => ({
       id: b.id, kind: 'road', ring: b.points, height, widthM: 4, functional: 'road',
       style: { ...plain, roadClass: 'vehicular', highway: 'service', oneway: b.oneway || undefined },
-      vertical: { structure: 'tunnel', layer: -1, eleM: null, minHeightM: null, heightM: null, overWater: false, carPark: { headroomM: b.headroomM } },
+      vertical: { structure: 'tunnel', layer: -1, eleM: null, minHeightM: null, heightM: null, overWater: false, carPark: { headroomM: b.headroomM, ...(b.open ? { open: true } : {}) } },
     })),
     ...p.doors.map((d): OsmFeature => ({
       id: `${d.id}#door`, kind: 'furniture', point: d.at, height,
-      style: { ...plain, furniture: 'garage_door', garageDoor: { outDeg: d.outDeg, widthM: d.widthM, heightM: d.heightM, open: d.open } },
+      style: { ...plain, furniture: 'garage_door', garageDoor: { outDeg: d.outDeg, widthM: d.widthM, heightM: d.heightM, open: d.open, ...(d.sign ? { form: 'sign' as const } : {}) } },
     })),
   ]
+}
+
+const along = (line: ReadonlyArray<P2>): number => line.reduce((s, p, i) => s + (i ? Math.hypot(p.x - line[i - 1].x, p.y - line[i - 1].y) : 0), 0)
+
+function toRing(p: P2, ring: ReadonlyArray<P2>): number {
+  let d = Infinity
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length], dx = b.x - a.x, dy = b.y - a.y
+    const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)))
+    d = Math.min(d, Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t))
+  }
+  return d
 }
 
 /** The first `len` metres of a line. */

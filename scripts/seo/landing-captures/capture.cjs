@@ -205,6 +205,9 @@ async function sceneShot(page) {
   const survey = page.getByText('What would help you most?')
   if (await survey.count()) { await survey.locator('xpath=ancestor::div[.//button][1]').locator('button').first().click().catch(() => {}); await sleep(page, 600) }
   await sleep(page, 8000)
+  // The offer of the official point cloud opens by itself where there is one, over a corner of the map.
+  const lidar = page.getByText('Official LiDAR of this area')
+  if (await lidar.count()) { await lidar.locator('xpath=ancestor::div[.//button][1]').locator('button').first().click().catch(() => {}); await sleep(page, 1500) }
 }
 
 /** Scenes on the map: accept the map notice, then give tiles, buildings and feeds time to arrive. */
@@ -244,7 +247,7 @@ async function main() {
 
   const browser = CDP ? await chromium.connectOverCDP(CDP) : await chromium.launch({
     executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'],
+    headless: true, args: [...(process.platform === 'linux' ? ['--use-angle=vulkan', '--enable-features=Vulkan', '--disable-vulkan-surface'] : ['--use-angle=d3d11']), '--enable-gpu', '--ignore-gpu-blocklist'],
   })
   const ctx = CDP ? browser.contexts()[0] : await browser.newContext()
   const page = await ctx.newPage()

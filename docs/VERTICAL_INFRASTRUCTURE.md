@@ -387,6 +387,8 @@ Rules worth keeping:
 
 * **The tags win; without them the form is an estimate and says so** (`estimated`). Almost no
   viaduct in OSM has `bridge:structure`: the guess goes by span, height, class and width.
+* **An old truss with less than 7 m under it stands over the road** (`through`): two bent
+  trusses with the traffic between them, not a girder that would be in the water.
 * **A great span needs a tag.** No arch, truss, tower or cable is ever guessed for a viaduct.
 * **Two decks on one mapped bridge are told apart by the layer of the outline.** If one runs
   under the other it hangs from the arch of the upper one, and has no arch or pier there.
@@ -506,6 +508,54 @@ from one picture, built once a scene, and what is drawn over it has its own modu
   hulls (`port-shapes.ts`), Showcase the authored ones.
 - **Reeds** (`lake-banks.ts`) along the natural banks of lakes and rivers and over wetlands, by
   what the map has behind the shore. Presentation, like the shrubs under the trees.
+
+## Power, industry, dams, walls (2026-12)
+
+What a project stands beside and is neither a building nor street furniture. `infra-tags` reads
+the tags, `infra-features` makes one feature of kind `furniture` with `style.infra`, and
+`infra-layer` builds each kind in slices, under the same switch as the furniture.
+
+| Module | Draws | From the map | Usual for its type, never measured |
+|---|---|---|---|
+| `power-lines`, `power-towers`, `power-wire` | Supports at the line's own points, conductors hung as catenaries from arm to arm, strain strings at corners | place, joins, voltage, cables, design, height when tagged | untagged height, spacing of the wires, sag |
+| `power-yard` | Substations: double busbar, bays, gantries, transformers | outline, voltage, transformers when mapped | the bays and every height |
+| `wind-turbine` | Tower, nacelle, twisted blades | place, hub, rotor, power | untagged size, the way it faces |
+| `solar-field` | Rows of tables on the slope | outline | rows, tilt |
+| `industrial-tanks`, `industrial-works`, `bund-mesh` | Tanks with floating roof, cone or dome; chimneys, masts, pipelines; the dykes round the tanks | outline or point | roof type, how full, untagged height |
+| `dam-plan`, `dam-mesh` | Crest, downstream face, toe | outline; crest, foot and lake from the relief and the water | the profile between them |
+| `wall-plan`, `wall-mesh`, `wall-material` | Walls, fences, hedges by material; retaining walls | line, material, height when tagged | untagged height |
+
+**Nobody may read a clearance off a guess.** Each group carries `userData.estimated` in words and
+a list by OSM id (`supports`, `turbines`, `works`, `walls`, `dams`) with `estimated: true|false`.
+Conductors always hang an estimated amount, even between towers of a tagged height.
+
+A pole whose line nobody mapped stands without wires: which poles are joined is not in the data.
+
+An untagged tower is raised, up to 1.6 times its class, until its wires clear the ground and the
+roofs under them, as the real one had to.
+
+**The ground.** A raster smears a dam and a retaining wall over tens of metres. `underDams` holds
+the ground inside the body of the dam. `heldGround` gives a retaining wall its step back, only
+where the relief already shows one of half a metre or more, and before the streets are graded: a
+wall never tilts the asphalt at its foot. On the flat map there is no dam and a retaining wall is
+a low one.
+
+Not drawn: conveyors, locks, weirs, the powerhouse and spillways of a dam, trackers of solar
+farms, cooling towers mapped as a point.
+
+## The rides of a park (2026-12)
+
+`ride-tags.ts` reads what is mapped, `ride-line.ts` joins the pieces of a track and samples it every metre, `ride-circuit.ts` works out how high it goes, `ride-track-mesh.ts`, `ride-slides.ts` and `ride-models.ts` build it, `ride-layer.ts` puts them together inside the infrastructure layer.
+
+A mapped coaster is a line with a layer and next to nothing else. From the map: the line, which pass is on top, tunnels, covers, colours, the building it runs through. **Worked out, and called an estimate in the panel**: the height (from the longest straight and the length, unless `height` or `maxheight` says it), the hills, the supports, the train. Wood is taken from `material`; without it, two circuits that run side by side all the way are drawn in wood, and so is one woven through them. That is a guess.
+
+- A loop is drawn only where the line doubles back on itself within a few metres. More than sixteen such places is a wild mouse, not sixteen loops.
+- Two passes that cross are 4.4 m apart. The layers decide which is on top.
+- The supports keep off roads, paths, buildings and other passes. Where nothing fits, there is none.
+- A slide starts in the building its line starts in, if that is small enough to be a stair tower, and only goes down.
+- `amusement_ride`, `maze` and halls stay the buildings they are: nobody said what is in them. Only a round outline gets a deck and a canopy.
+
+What is seen from afar is two meshes, steel and timber. Ties, rails to hold on to, gates and stairs are cells of 90 m that disappear beyond 260 m.
 
 ## Landmarks are allowed to be specific. The engine is not.
 
@@ -644,11 +694,12 @@ metro platform — is placed at its **true depth** by `ground-frame` and is neve
 snapped to the DEM. That is correct, and it is also why it was invisible: the
 terrain is opaque and depth-writing, and the surface camera stops at 88°.
 
-`subsurface.ts` + `geo-system.setSubsurfaceMode()` add three views:
+`subsurface.ts` + `geo-system.setSubsurfaceMode()` add four views:
 
 | Mode | What happens | For |
 |---|---|---|
 | `surface` | The normal map. The camera stays above the horizon. | Buildings |
+| `under` | The city is put out and what is under the street is drawn by itself ([below](#under-the-street-underworld)). | Stations, metro lines and their trains; a buried model |
 | `xray` | Every map surface under `geoRoot` drops to 28 % opacity and stops writing depth. | A long tunnel read through the hill |
 | `cut` | Clipping planes (`clipIntersection`) remove the map over the model's footprint plus a margin, and earth-coloured walls follow the ground line down to the model's underside. | A station box, a portal |
 
@@ -714,6 +765,53 @@ one of four things:
 three-level station, car park with a ramp, house with a basement), marked as
 invented in name and header. `city-shots.mjs --ifc <file> --ifc-at lat,lon,degrees`
 photographs one where a hard place is.
+
+### Under the street (`underworld/`)
+
+The x-ray fades the map and lays everything over it. This view answers another
+question, *what is down there and how deep*, and draws only that.
+
+| File | What it does |
+|---|---|
+| `under-plan.ts` | Pure geometry: tunnels, platforms and their rooms, passages, stairs, exits, the sheet of the city above, the list of stations with their floors |
+| `under-mesh.ts` | Its materials: solid, glass, edges, a grid under the deepest rails, the lights of the trains. Five draw calls. The dark, and the curtain between the two worlds |
+| `meet-platforms.ts` | Brings the rails to the height of the platform they run along. Pure |
+| `names.ts` | Mapped names in the reader's language (`name:es`, `name:en`) with the local one beside it. Pure |
+| `under-pose.ts` | Where to look from, the move there, which names have room. Pure |
+| `under-view.ts` | Going down and back, floors, lines, following a train, what is under the pointer |
+| `components/geo/UndergroundView.tsx`, `GoUnder.tsx` | The depth rule, the names, the card; the button |
+
+- **The city is not faded, it is not drawn.** `geoRoot.visible` is false while
+  somebody is below, and the view hangs from a root of its own with the same
+  matrix. No material of the map changes, so nothing has to be put back, and a
+  frame costs less than one of the street. Tiles, shadows and city detail rest.
+- **The curtain.** Going down, a dark sheet drawn after the city dims it and
+  clears its depth, so the glass and the lines below show through while the
+  street goes. Then it lifts on what is solid. With reduced motion there is
+  neither curtain nor camera move.
+- **Order of reading:** trains and platforms solid and lit; passages, stairs and
+  exits as thin glass with edges; tunnels as glass in the colour the map gives
+  the line; road tunnels and the city above barely there.
+- **Trains run in the tunnels that are drawn:** both come from `buildTrainScene`,
+  with the same `SolvedDepths`. A scene's given rails count too.
+- **Rails meet their platform.** `layer` only orders what crosses, and the depth
+  worked out from it left Tochomae's trains 14 m under its platforms. A tunnel
+  that runs along a platform's edge for 40 m is brought to it, and goes back to
+  its own depth at a grade a metro climbs. Only in this view; still an estimate.
+- **A station is a name.** Passages join a whole district into one solved
+  station (Shinjuku). Here platforms go to the nearest station name of the company
+  that runs the track beside them (`operator`), or the nearest of all, and
+  a station lists only the floors near its own platforms and the lines whose
+  tunnels run along them. The map's route relations are not asked for, so a
+  track without a name lists no line rather than a guessed one.
+- **Depths say what they are.** Those of the map carry `≈` and the sentence that
+  they are estimated. With a model of the user's own under the street, its
+  storeys take the rule's place, measured, and `setSubsurfaceMode('under', { y, nextY })`
+  cuts it above one of them.
+- **The model is the truth where it stands** (`skip`), as in the other views.
+- Loaded and built the first time somebody goes down. Off, it costs nothing.
+
+`scripts/geo/under-shots.mjs` takes pictures and films of it from saved data.
 
 ### OSM underground context (`underground-layer.ts`)
 

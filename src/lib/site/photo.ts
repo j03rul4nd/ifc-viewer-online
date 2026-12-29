@@ -1,6 +1,11 @@
 // ─── Site photos, shrunk in the browser ───────────────────────────────────────
 // A phone photo is 4-12 MB; a snag needs ~200 kB. Decode, scale the long side to
-// 1600 px and re-encode as JPEG before it ever reaches IndexedDB.
+// 1600 px and re-encode as JPEG before it ever reaches IndexedDB. That drops
+// what the camera wrote (when, where, which way), so it is read first and kept
+// next to the picture, never inside it: a PDF or a shared copy carries neither.
+
+import { readPhotoFile, saysNothing } from '../evidence/meta'
+import { newPhotoId, savePhoto } from './snag-store'
 
 export const PHOTO_MAX_SIDE = 1600
 export const PHOTO_QUALITY = 0.75
@@ -35,6 +40,13 @@ export async function compressPhoto(file: Blob, max = PHOTO_MAX_SIDE, quality = 
   } finally {
     bitmap.close()
   }
+}
+
+/** Shrinks a photo and keeps it, with what the file said, for a snag, a daily report or an inspection. Its id. */
+export async function keepPhoto(project: string, file: Blob): Promise<string> {
+  const read = await readPhotoFile(file), { blob, width, height } = await compressPhoto(file), id = newPhotoId()
+  await savePhoto({ project, id, blob, width, height, createdAt: new Date().toISOString(), ...(saysNothing(read) ? {} : { read }) })
+  return id
 }
 
 /** Pixel size of a JPEG from its SOF marker, without decoding. */

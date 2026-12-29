@@ -373,6 +373,89 @@
           "type": "string",
           "description": "Camera preset (iso, top…) when no exact camera is given."
         },
+        "finish": {
+          "type": "string",
+          "description": "Same grammar as ?finish=: file (the colours written in the IFC; a model under the map's ground also gets light of its own), daylight, clay."
+        },
+        "interior": {
+          "type": "object",
+          "description": "The light inside the scene's models under the ground, from their own lamps (IfcLightFixture).",
+          "properties": {
+            "on": {
+              "type": "boolean",
+              "description": "Lamps on. Default true."
+            },
+            "level": {
+              "type": "number",
+              "minimum": 0.3,
+              "maximum": 1.8,
+              "description": "Brightness, 1 as worked out."
+            },
+            "kelvin": {
+              "type": "number",
+              "minimum": 2700,
+              "maximum": 6500,
+              "description": "Colour of the light in kelvin: low is warm, high is cool. Default 4200."
+            }
+          }
+        },
+        "rails": {
+          "type": "array",
+          "description": "Mapped tracks whose height the models of the scene know (an underground station). Moving trains run there and not at the map's typical depth.",
+          "items": {
+            "type": "object",
+            "required": [
+              "ways",
+              "y"
+            ],
+            "properties": {
+              "ways": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^w[0-9]{1,15}$"
+                },
+                "description": "OpenStreetMap way ids of the tracks."
+              },
+              "y": {
+                "type": "number",
+                "description": "Top of the rails, scene coordinates (Y up)."
+              },
+              "carM": {
+                "type": "number",
+                "minimum": 8,
+                "maximum": 30,
+                "description": "Length of one car in metres; the whole car is scaled by it. Default 20."
+              }
+            }
+          }
+        },
+        "section": {
+          "type": "object",
+          "description": "One section cut: a point on the plane and the direction of the side that stays, in scene coordinates.",
+          "required": [
+            "point",
+            "normal"
+          ],
+          "properties": {
+            "point": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "normal": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          }
+        },
         "camera": {
           "type": "object",
           "required": [
@@ -473,6 +556,49 @@
               "binding": {
                 "type": "string",
                 "description": "Id of a twin binding: the step frames its elements and {value} quotes its live value."
+              },
+              "show": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Ids of the twin bindings in force during this step. Bindings that another step shows and this one does not rest; bindings that no step names always hold."
+              },
+              "section": {
+                "type": "object",
+                "description": "One section cut during this step, as view.section: a point on the plane and the direction of the side that stays. In a tour that has any, the steps without one show the scene whole.",
+                "required": [
+                  "point",
+                  "normal"
+                ],
+                "properties": {
+                  "point": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "normal": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                }
+              },
+              "ground": {
+                "type": "string",
+                "enum": [
+                  "surface",
+                  "under",
+                  "xray",
+                  "cut"
+                ],
+                "description": "How the ground of the map is drawn during this step: seen through, dug open round the model, or from below. In a tour that has any, the steps without one show it whole."
               }
             }
           }

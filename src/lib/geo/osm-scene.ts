@@ -24,13 +24,17 @@
 // — without interior vertices a park on a slope is a flat lid over the hill and
 // a river has no idea where its own bank is.
 
+import { endInset } from './road-end-clear'
 import * as THREE from 'three'
 import { GrowableArray } from './growable-array'
 import { isBarcelona } from './barcelona-barris'
 import { appendRailDetail, carriagewayTest, trackRuns } from './rail-detail'
+import { gantryForm, planDeckMasts, type Gantry } from './deck-masts'
+import { mastForm, mastSignal } from './mast-form'
+import { createTrackDetail, stonyBed, type SleeperAt } from './track-detail'
 import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './geo-math'
 import {
-  jitter, foliageColor, variate, altitudeShape, clumpTone, lushAccent, vegetationRegion, isMontane, coverSpeciesMix, speciesFor,
+  jitter, foliageColor, variate, altitudeShape, clumpTone, lushAccent, vegetationRegion, isMontane, coverSpeciesMix, speciesFor, regionalShape, regionalGreenTone,
   broadleafVariant,
   type TreeShape, type VegetationRegion, type BroadleafVariant,
 } from './feature-variation'
@@ -41,6 +45,8 @@ import {
   groundNoise, mappedGreenColor, naturalGroundColor, natureLines, softShade, type NatureLines,
 } from './natural-ground'
 import { plantingClearanceSteps } from './planting-clearance'
+import { moatLevelM } from './moat-level'
+import { WATER_TINT } from './water-kind'
 import { leafAtlas, leafCardGeometry, createLeafCardMaterial, contactShadowGeometry, contactShadowMaterial, type CardSpecies } from './leaf-cards'
 import { seedUndergrowth, type UndergrowthPlant } from './undergrowth'
 import { isShanghai } from './shanghai-region'
@@ -72,6 +78,7 @@ import {
   mitredBorders, roadNetworkSteps, trimPolyline,
   type NetworkWay, type RoadNetwork, type RoadRibbon, type RoadSpan,
 } from './road-network'
+import { bankGround } from './bank-paving'
 import { buildFootprintIndex, clearCentreline, type FootprintIndex, reachTo } from './road-clearance'
 import { pavementRings, type PavementSide } from './street-pavement'
 import {
@@ -93,17 +100,24 @@ import { dropWhere, findGores, laneDropTapers, type FoundGore, type GoreRoad, ty
 import { appendSheet, sceneDeckMergeSteps, type SceneDecks, type SheetDraw } from './deck-merge-scene'
 import type { DeckLevel, DeckSheet } from './deck-merge'
 import { runToEnd, type Steps } from './steps'
+import { mouthLid } from './tunnel-portal'
 import { sceneEarthworksSteps, sceneStreetBridges, sceneStreetBridgeSteps, type SceneEarthworks } from './street-earthworks'
 import { appendStreetBridge } from './bridge-body'
+import { isChineseBuilt } from './chinese-kinds'
 import { appendSceneDecks, appendSceneMotorways, deckEdgeOf, sceneDeckSteps } from './bridge-scene'
 import { NO_BRIDGES } from './street-bridges'
 import { CUT_FROM_M, CUT_WORTH_M, outsideCutsSteps } from './earthworks'
 import { groundForSolver, roadContextOf, sceneRoadContextSteps } from './scene-road-context'
 import {
   appendEarthworks, CAST_DEPTH, deckBay, isRampTop, lidMesh, LID_TOP_LIFT_M, platformBase, SLAB_M, structureMesh,
-  INTERIOR_ORDER, LID_LIFT_M, StructureSink, type DeckEdge,
+  INTERIOR_ORDER, LID_LIFT_M, StructureSink, timberRail, vaultsBeside, type DeckEdge,
 } from './road-structures'
 import { isSeaCut } from './coastline'
+import { busPlanOptions, busPlansFor } from './bus-stop-mesh'
+import { kerbShares, stopPaint } from './bus-paint'
+import { terminalAprons } from './bus-island-mesh'
+import { settleOnKerb, stopPavement } from './bus-stop-plan'
+import { segmentM } from './bus-stops'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import { deckProfile, PARAPET_T_M } from './deck-profile'
 import { appendBridgeRailing } from './bridge-railing'
@@ -121,7 +135,7 @@ import { parkingLotSteps } from './parking-lots'
 import { courtLines } from './court-lines'
 import { conformSteps, drawnGroundM } from './ground-conform'
 import { drapeSteps } from './ground-drape'
-import type { PatchSamples } from './ground-samples'
+import { samplePatchM, type PatchSamples } from './ground-samples'
 import { buildHydroNetwork, solveWaterLevels, nodeKey, type HydroStructure, type LL } from './hydro-network'
 import { levelAlongFn } from './level-along'
 import {
@@ -265,6 +279,12 @@ const LIFT_M: Record<SurfaceLayerKind, number> =
  */
 const SURFACE_RENDER_ORDER: Record<SurfaceLayerKind, number> =
   { green: 2, sand: 2.1, rock: 2.2, water: 3 }
+
+/** A layer's tone, with greenery as dry as its part of the world. */
+function greenOf(f: OsmFeature, layer: SurfaceLayerKind, opts: LayerMeshOptions, tone: readonly [number, number, number]): readonly [number, number, number] {
+  if (layer !== 'green' || opts.anchorLon === undefined || opts.quality !== 'detailed') return tone
+  return regionalGreenTone(tone, f.style.cover, f.style.roughness ?? 0.4, vegetationRegion(opts.anchorLat, opts.anchorLon, opts.anchorElevationM))
+}
 
 /**
  * Target edge length per layer, metres — how fine the subdivision goes in
@@ -536,7 +556,7 @@ function* buildSimpleSurface(
     // Ground cover is coloured by WHAT IT IS: a forest is much darker than a
     // lawn, shingle is not dune sand, and OSM already tells us. Painting them
     // all one colour per layer throws that away.
-    const tone = layer === 'water' ? null : (f.style.tone ?? FALLBACK_TONE[layer])
+    const tone = layer === 'water' ? null : greenOf(f, layer, opts, f.style.tone ?? FALLBACK_TONE[layer])
     // On a mountain site a mapped meadow or wood takes the open-ground colour
     // of where it lies, shifted by what it is, shaded and mottled (T-363).
     const montaneCover = montane && layer === 'green' ? (f.style.cover ?? 'bare') : null
@@ -679,15 +699,20 @@ const waterSurfaceCache = new WeakMap<ReadonlyArray<OsmFeature>, { frame: Ground
 
 const riverCache = new WeakMap<object, { probe: number; at: ((nx: number, ny: number) => number) | null }>()
 
-/** The rivers mapped as areas that have a fall of their own (river-surface), by feature id. */
+/** The rivers mapped as areas that have a fall of their own (river-surface) and the moats that lie under their banks, by feature id. */
 export function riverSurfacesFor(
   features: ReadonlyArray<OsmFeature>, frame: GroundFrame,
 ): Map<string, (nx: number, ny: number) => number> {
   const map = new Map<string, (nx: number, ny: number) => number>()
   if (!frame.hasTerrain) return map
   for (const f of features) {
-    if (f.kind !== 'water' || f.isSea || f.waterCourse || f.waterJoin || f.style.waterRegime !== 'flowing' || !f.ring || f.ring.length < 3) continue
+    if (f.kind !== 'water' || f.isSea || f.waterCourse || f.waterJoin || (f.style.waterRegime !== 'flowing' && !f.style.moat) || !f.ring || f.ring.length < 3) continue
     const ring = f.ring.map((p) => latLonToNormalized(p.lat, p.lon)), o = ring[0], k = frame.mToN
+    if (f.style.moat) {
+      const level = moatLevelM(ring.map((p) => ({ x: (p.nx - o.nx) / k, y: (p.ny - o.ny) / k })), (x, y) => frame.surveyM(o.nx + x * k, o.ny + y * k))
+      if (level !== null) map.set(f.id, () => level)
+      continue
+    }
     // The same river on the same elevation is asked for several times a build.
     let probe = 0
     for (let i = 0; i < 16; i++) { const p = ring[Math.floor((i * ring.length) / 16)]; probe = probe * 1.7 + frame.surveyM(p.nx, p.ny) }
@@ -1017,13 +1042,15 @@ function* buildDetailedSurface(
   const originX = first.nx
   const originY = first.ny
 
-  const positions: number[] = []
-  const normals: number[] = []
-  const colors: number[] = []
-  const surf: number[] = []
-  const rough: number[] = []
-  const shore: number[] = []
-  const indices: number[] = []
+  // Typed sinks, like the simple path's: copying six plain arrays into attributes at
+  // the end was four tenths of the layer, in one piece and with all of its garbage.
+  const positions = new GrowableArray('f32')
+  const normals = new GrowableArray('f32')
+  const colors = new GrowableArray('f32')
+  const surf = new GrowableArray('f32')
+  const rough = new GrowableArray('f32')
+  const shore = new GrowableArray('f32')
+  const indices: Uint32Array[] = []
   let vertexBase = 0
   let count = 0
   let dropped = 0
@@ -1031,7 +1058,9 @@ function* buildDetailedSurface(
 
   /** Ground height in metres at a point given in layer-local metres. */
   const groundAt = (mx: number, my: number): number =>
-    frame.groundM(originX + mx * mToN, originY + my * mToN)
+    // What lies on the drawn ground takes its slope from it: the exact levels of
+    // the streets and pools beside it are a hundred times the work.
+    grid ? samplePatchM(grid, originX + mx * mToN, originY + my * mToN) : frame.groundM(originX + mx * mToN, originY + my * mToN)
 
   // PASS 1 — triangulate EVERY feature before a single vertex of budget is spent.
   //
@@ -1099,7 +1128,8 @@ function* buildDetailedSurface(
 
     const parkWater = isWater && isShanghai(opts.anchorLat, opts.anchorLon) &&
       !f.isSea && f.style.waterKind !== 'river' && areaM2 < 150000
-    const tone = parkWater ? [0.12, 0.29, 0.25] : f.style.tone ?? FALLBACK_TONE[layer]
+    const tint = isWater && f.style.waterBody ? WATER_TINT[f.style.waterBody] : null, base = greenOf(f, layer, opts, f.style.tone ?? FALLBACK_TONE[layer])
+    const tone = parkWater ? [0.12, 0.29, 0.25] : tint ? base.map((c, i) => c * tint[i]) : base
     // Water uses the otherwise-unused roughness channel for shelter from wind.
     // STANDING WATER is calm: a pond or a small lake has no fetch for the wind
     // to raise a chop on, and no current to drift it. A big lake still does.
@@ -1157,9 +1187,10 @@ function* buildDetailedSurface(
       if (shoreDist) shore.push(shoreDist[i])
     }
 
-    for (const [a, b, c] of mesh.faces) {
-      indices.push(vertexBase + a, vertexBase + b, vertexBase + c)
-    }
+    const corners = new Uint32Array(mesh.faces.length * 3)
+    let at = 0
+    for (const [a, b, c] of mesh.faces) { corners[at++] = vertexBase + a; corners[at++] = vertexBase + b; corners[at++] = vertexBase + c }
+    indices.push(corners)
     vertexBase += mesh.points.length
     count++
   }
@@ -1168,13 +1199,18 @@ function* buildDetailedSurface(
   yield
 
   const geometry = new THREE.BufferGeometry()
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
-  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3))
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
-  geometry.setAttribute('aSurf', new THREE.Float32BufferAttribute(surf, 2))
-  geometry.setAttribute('aRough', new THREE.Float32BufferAttribute(rough, 1))
-  if (isWater) geometry.setAttribute('aShore', new THREE.Float32BufferAttribute(shore, 1))
-  geometry.setIndex(indices)
+  geometry.setAttribute('position', new THREE.BufferAttribute(yield* positions.toFloat32Steps(), 3))
+  geometry.setAttribute('normal', new THREE.BufferAttribute(yield* normals.toFloat32Steps(), 3))
+  geometry.setAttribute('color', new THREE.BufferAttribute(yield* colors.toFloat32Steps(), 3))
+  geometry.setAttribute('aSurf', new THREE.BufferAttribute(yield* surf.toFloat32Steps(), 2))
+  geometry.setAttribute('aRough', new THREE.BufferAttribute(yield* rough.toFloat32Steps(), 1))
+  if (isWater) geometry.setAttribute('aShore', new THREE.BufferAttribute(yield* shore.toFloat32Steps(), 1))
+  const length = indices.reduce((n, part) => n + part.length, 0)
+  const index = vertexBase > 65_535 ? new Uint32Array(length) : new Uint16Array(length)
+  let filled = 0
+  for (const part of indices) { index.set(part, filled); filled += part.length }
+  geometry.setIndex(new THREE.BufferAttribute(index, 1))
+  yield
   geometry.computeBoundingSphere()
 
   // Nudged toward the eye so the terrain it is draped on never wins the depth
@@ -1332,8 +1368,22 @@ function outlineDeckM(
       n++
     }
   }
-  if (n < OUTLINE_MIN_STATIONS) return null
-  return { elevationM: elevSum / n, groundM: groundSum / n }
+  if (n >= OUTLINE_MIN_STATIONS) return { elevationM: elevSum / n, groundM: groundSum / n }
+  // A short bridge over a moat has no level stretch at all: its way runs from bank to bank, and
+  // the outline is the deck of it. Without this the deck hung five metres over its own path.
+  let best: { elevationM: number; groundM: number } | null = null, most = 1
+  for (const profile of vertical.values()) {
+    if (profile.structure !== 'bridge') continue
+    let e = 0, g = 0, k = 0
+    for (let i = 0; i < profile.points.length; i++) {
+      const q = profile.points[i]
+      if (q.x < minX || q.x > maxX || q.y < minY || q.y > maxY || !pointInRing(q.x, q.y, poly)) continue
+      e += profile.elevationM[i]; g += profile.groundM[i]; k++
+    }
+    // Most of the way is on it: one that only brushes the edge is another bridge.
+    if (k > most && k * 2 > profile.points.length) { most = k; best = { elevationM: e / k, groundM: g / k } }
+  }
+  return best
 }
 
 /** How far under the ways it carries a bridge outline is drawn, metres. */
@@ -1771,6 +1821,8 @@ const CROSSING_NODE_M = 4
 const CROSSING_NODE_TONE: [number, number, number] = [0.82, 0.80, 0.72]
 /** The tint of a cycle lane painted on a carriageway. */
 const CYCLE_LANE_TONE: [number, number, number] = [0.32, 0.2, 0.18]
+/** The yellow of a bus stop's box, worn. */
+const BUS_YELLOW_TONE: [number, number, number] = [0.66, 0.43, 0.05]
 /** Stripe and gap of a zebra, metres. */
 const ZEBRA_STRIPE_M = 0.55
 const ZEBRA_GAP_M = 0.45
@@ -1797,7 +1849,9 @@ const CENTRE_LINE_TONE: [number, number, number] = [0.80, 0.78, 0.68]
 /** The carriageway over the ground, metres. The kerb and the pavement stand on it. */
 const ROAD_LIFT_M = 0.16
 /** Rails in a street, a hair over its asphalt. */
-const STREET_RAIL_LIFT_M = 0.2
+export const STREET_RAIL_LIFT_M = 0.2
+/** Top of the rails over the level of their track: the bed, and the rail on it (rail-detail). */
+export const RAIL_TOP_M = LINEAR_LIFT_M.rail + 0.33
 /** Tracks at grade no further apart than this lie in the same ballast; a platform needs more. */
 const BALLAST_JOIN_M = 6.4
 /** Granite or concrete kerb stone, lighter than what lies either side of it. */
@@ -1835,12 +1889,13 @@ const PLATFORM_EDGE_M = 0.4
 const PLATFORM_COPING: [number, number, number] = [0.502, 0.487, 0.459]
 const PLATFORM_COPING_M = 0.55
 /** Where an overhead line mast stands, and which way its cantilever reaches. */
-interface Mast { at: THREE.Vector2; yaw: number; z?: number }
+interface Mast { at: THREE.Vector2; yaw: number; z?: number; /** To its track, metres. */ reach?: number }
 
 /** Spacing and size of overhead line masts along an electrified track. */
 const MAST_SPACING_M = 45
 /** How far off the centreline a mast stands, metres. */
 const MAST_OFFSET_M = 3.4
+const SIGNAL_EVERY = 7, MAST_NEAR_M = 450
 /** Hard cap per layer — a safety valve, never reached by a real neighbourhood. */
 const MAX_MASTS = 4000
 const MAST_HEIGHT_M = 6.5
@@ -2515,7 +2570,11 @@ export function* linearLayerSteps(
         for (const [q0, q1] of railingOutsideElevators(
           new THREE.Vector3(a.x, a.y, structuralZ(a.x, a.y) + lift),
           new THREE.Vector3(b.x, b.y, structuralZ(b.x, b.y) + lift), liftCentres, 1.9 * mToN)) {
-          structures.handrail(toLocal(q0), toLocal(q1), q0.z, q1.z, HANDRAIL_H_M)
+          const a0 = toLocal(q0), b0 = toLocal(q1)
+          if (deckEdgeOf(featureById.get(id)) === 'timber') {
+            const l = Math.hypot(b0.x - a0.x, b0.y - a0.y) || 1, k = (mid.x - a0.x) * -(b0.y - a0.y) + (mid.y - a0.y) * (b0.x - a0.x) > 0 ? -1 : 1
+            timberRail(structures, a0, b0, q0.z, q1.z, { x: (-(b0.y - a0.y) / l) * k, y: ((b0.x - a0.x) / l) * k })
+          } else structures.handrail(a0, b0, q0.z, q1.z, HANDRAIL_H_M)
         }
       }
       return
@@ -2760,7 +2819,9 @@ export function* linearLayerSteps(
   const halls = kind === 'rail' ? hallTester(features) : null
   const roomOver = kind === 'rail' && opts.vertical ? roomUnderDecks(features, opts.vertical, mToN) : null
   const platformRings = kind !== 'rail' ? [] : features.filter((f) => f.kind === 'rail' && f.style.railKind === 'platform' && f.ring && f.ring.length >= 3)
-    .map((f) => ({ id: f.id, structure: f.vertical?.structure ?? 'ground', test: ringTester(projectRing(f.ring!)) }))
+    .map((f) => ({ id: f.id, structure: f.vertical?.structure ?? 'ground', test: ringTester(projectRing(f.style.clearRing ?? f.ring!)) }))
+  /** Where each sleeper lies, for those that are dressed near the eye. */
+  const sleepers: SleeperAt[] = []
   const railSegments = kind==='rail' ? wanted.filter(f=>f.style.railKind!=='platform' && f.vertical?.structure!=='tunnel').flatMap(f=>{
     const line=projectRing(f.ring!)
     return line.slice(1).map((b,i)=>({a:line[i],b,id:f.id}))
@@ -2790,6 +2851,8 @@ export function* linearLayerSteps(
     && f.style.roadClass === 'vehicular' && !f.style.crossing && (onBridge(f.id) || !f.vertical || f.vertical.structure === 'ground' || f.vertical.structure === 'covered'))
     .map((f) => ({ line: projectRing(f.ring!), half: f.widthM! / 2 * mToN })), 40 * mToN) : null
   // Tracks side by side share one bed: which ones is known when all have been seen (rail-viaduct).
+  /** Tracks with a wire over them, and beams that hold it where tracks lie side by side (deck-masts). */
+  const wired = new Set<string>(), gantries: Gantry[] = []
   const raisedTracks: ViaductTrack[] = [], gradeTracks: Array<{ id: string; pts: ViaductPoint[]; half: number; tone: [number, number, number] }> = []
   const bedPoints = (line: ReadonlyArray<THREE.Vector2>): ViaductPoint[] => line.map((p) => {
     const at = toLocal(p), l = activeProfile?.sample(p.x, p.y), ground = (l ? frame.zAtElevationM(l.groundM) : frame.groundZ(p.x, p.y)) / mToN
@@ -2801,7 +2864,7 @@ export function* linearLayerSteps(
     // else, which is for the profile to say. Without one there is no telling.
     if (kind === 'rail' && (f.vertical?.structure === 'tunnel' || (f.vertical?.layer ?? 0) < 0)
       && opts.vertical?.get(f.id)?.structure !== 'covered' && !(works && works.openOn.get(f.id)?.length)) continue
-    const line = projectRing(f.ring!)
+    const line = projectRing(f.style.clearRing ?? f.ring!)
     // SAULÓ. Barcelona's park paths are compacted granite sand — the warm,
     // pale ground of the Ciutadella, Montjuïc and every Eixample square — and
     // the generic compacted/gravel tones read as grey dirt beside it.
@@ -2919,7 +2982,7 @@ export function* linearLayerSteps(
       if (!faces) { dropped++; continue }
       // A platform belongs to its track: beside a line on an embankment it is
       // up there with it.
-      const rise = (platformRiseM(f.style.platformTracks, line, opts.vertical) ?? trackRiseN(line) / mToN) * mToN
+      const rise = (f.style.platformTracks?.length === 0 ? 0 : platformRiseM(f.style.platformTracks, line, opts.vertical) ?? trackRiseN(line) / mToN) * mToN
       const platformLift = (f.style.platformHeightM ?? .55) * mToN + rise
       const raisedM = rise / mToN
       if (structures && works && raisedM > 1) {
@@ -2928,6 +2991,8 @@ export function* linearLayerSteps(
         platformBase(structures, works, ring, faces, (p) => z(p.x, p.y) + lift + platformLift, mean + platformLift / mToN,
           ring.some((p) => works.bridgedBeside(p.x, p.y, 4)) && ring.every((p) => works.bridgedBeside(p.x, p.y, 4) || works.riseBesideM(p.x, p.y, 4) === 0))
       }
+      // Drawn whole with the other platforms (platforms/), by the layer that has the raised ones.
+      if (f.style.platformStrip && opts.quality === 'detailed' && opts.vertical) { count++; continue }
       const platformStart = positions.length / 3
       for (const [i0, i1, i2] of faces) {
         for (const idx of [i0, i1, i2]) {
@@ -3021,6 +3086,7 @@ export function* linearLayerSteps(
       continue
     }
     const shared = railBridge && !!structures && !!works
+    if (kind === 'rail' && (f.style.overheadWire ?? f.style.electrified)) wired.add(f.id)
     if (shared) raisedTracks.push({ id: f.id, pts: bedPoints(draped), ballast: f.style.railSystem === 'rail' })
     else if (kind === 'rail') gradeTracks.push({ id: f.id, pts: bedPoints(draped), half: f.widthM / 2, tone })
     if (!shared) for (const quad of bufferCentreline(draped, half)) pushSurfaceQuad(quad, tone, drop,
@@ -3042,7 +3108,8 @@ export function* linearLayerSteps(
         if (run.zone === 'hidden') continue
         const railStart = positions.length / 3
         appendRailDetail(positions,colors,run.line,mToN,(x,y)=>structuralZ(x,y)+lift,
-          f.style.railGaugeM ?? 1.435,opts.quality==='detailed',opts.anchorLon===undefined?undefined:railFocus,wire)
+          f.style.railGaugeM ?? 1.435,opts.quality==='detailed',opts.anchorLon===undefined?undefined:railFocus,wire,false,
+          run.zone === 'open' ? undefined : (x, y, z, yaw) => { sleepers.push({ x: x - linearOrigin.nx, y: y - linearOrigin.ny, z, yaw, gauge: f.style.railGaugeM ?? 1.435, stone: f.style.railSystem === 'rail' }) })
         ;(run.zone === 'open' ? openRanges : run.zone === 'raised' ? raisedRanges : solidRanges).push([railStart, positions.length / 3])
       }
     }
@@ -3072,8 +3139,15 @@ export function* linearLayerSteps(
 
   if (kind === 'rail' && structures && works) {
     yield
-    appendRailViaducts(structures, raisedTracks, (p, z, id) => !works.under(p.x, p.y, frame.anchorElevationM + z, 1.2, id),
-      stationTester(features, (p) => { const n = latLonToNormalized(p.lat, p.lon); return toLocal({ x: n.nx, y: n.ny }) }))
+    const inStation = stationTester(features, (p) => { const n = latLonToNormalized(p.lat, p.lon); return toLocal({ x: n.nx, y: n.ny }) })
+    appendRailViaducts(structures, raisedTracks, (p, z, id) => !works.under(p.x, p.y, frame.anchorElevationM + z, 1.2, id), inStation)
+    if (opts.quality === 'detailed') {
+      yield
+      const up = planDeckMasts(raisedTracks, wired, inStation), down = planDeckMasts(gradeTracks, wired, inStation, false)
+      const open = (p: { x: number; y: number }): boolean => { const X = linearOrigin.nx + p.x * mToN, Y = linearOrigin.ny + p.y * mToN; return !halls?.(X, Y) }
+      gantries.push(...up.gantries.filter(open), ...down.gantries.filter(open))
+      for (const m of up.masts) if (masts.length < MAX_MASTS && open(m)) masts.push({ at: new THREE.Vector2(linearOrigin.nx + m.x * mToN, linearOrigin.ny + m.y * mToN), yaw: m.yaw, z: m.z * mToN, reach: m.reach })
+    }
   }
   // The ballast of a throat runs on from track to track.
   if (gradeTracks.length > 1) {
@@ -3176,7 +3250,7 @@ export function* linearLayerSteps(
       if (!tri) { dropped++; continue }
       const deck = bridges.list.length > 0 && nearBridge(polygon.outer)
       const draped = frame.hasTerrain || deck
-        ? yield* drapeSteps(tri.points, tri.faces, { heightM: deck ? streetM : localGroundM, toleranceM: DRAPE_TOLERANCE_M, sample: groundSampleM })
+        ? yield* drapeSteps(tri.points, tri.faces, { heightM: deck ? streetM : bankGround(localGroundM, waterEdge, polygon.outer), toleranceM: DRAPE_TOLERANCE_M, sample: groundSampleM })
         : null
       const faces = draped?.faces ?? tri.faces
       const at = (draped?.points ?? tri.points).map((p, i) => {
@@ -3295,6 +3369,7 @@ export function* linearLayerSteps(
         const list = met.get(nodeKey(p)) ?? []
         return list.length > 1 && list.filter((k) => k === key).length < 2
       }
+      const plain = met.size ? net.spans.filter((s) => keyOf(s.sourceId) === '').map(toStrip) : []
       for (const span of net.spans) {
         yield
         const st = featureById.get(span.sourceId)?.style
@@ -3316,8 +3391,8 @@ export function* linearLayerSteps(
             const key = keyOf(span.sourceId), a = span.centre[0], b = span.centre[span.centre.length - 1]
             const at = (p: P2, q: P2): boolean => Math.abs(p.x - q.x) + Math.abs(p.y - q.y) < 1e-3 * mToN
             const inset: [number, number] | undefined = key ? [
-              at(run.centre[0], a) && endsAt(a, key) ? span.trimStart / mToN : 0,
-              at(run.centre[run.centre.length - 1], b) && endsAt(b, key) ? span.trimEnd / mToN : 0,
+              at(run.centre[0], a) && endsAt(a, key) ? Math.max(span.trimStart / mToN, endInset(strip, true, plain)) : 0,
+              at(run.centre[run.centre.length - 1], b) && endsAt(b, key) ? Math.max(span.trimEnd / mToN, endInset(strip, false, plain)) : 0,
             ] : undefined
             spans.push({ ...strip, ring: st?.roundabout, key, inset })
             if (side && !onBridge(span.sourceId) && (town || (side.stated && side.left + side.right > 0))) {
@@ -3406,6 +3481,7 @@ export function* linearLayerSteps(
       if (split) for (const ring of pavementRings(m.centre, asMapped(m.left), asMapped(m.right), walls, kerbs)) pavement.push({ ring, firm: true })
       for (const ring of pavementRings(m.centre, m.left, m.right, walls, kerbs)) pavement.push({ ring, firm: m.firm && !split })
     }
+    for (const stop of yield* busPlansFor(features, opts.anchorLat, opts.anchorLon ?? 0, mToN)) { const ring = stopPavement(stop); if (ring) pavement.push({ ring, firm: true }) }
     // On the ground or on a deck: a gore is found the same way, and laid below.
     const fast: GoreRoad[] = [], fastAt: number[] = []
     ;(nets.vehicular?.spans ?? []).forEach((span, i) => {
@@ -3433,8 +3509,9 @@ export function* linearLayerSteps(
     const tapers = [...drops.flatMap((d) => dropWhere(d, (p) => down(d.span, p))),
       ...gores.flatMap(({ lanes }) => lanes.flatMap((l) => dropWhere(l, (p, i) => down(l.roads[i], p))))].map((d) => d.ring)
     yield
-    const surfaces = yield* (opts.joinStreets ?? streetSurfaceSteps)({ spans, caps, patches: [...flat.map((g) => g.outline), ...tapers, ...missing, ...tracks], pavement, walks, walkCaps, overPavement, soft, floors })
+    const surfaces = yield* (opts.joinStreets ?? streetSurfaceSteps)({ spans, caps, patches: [...flat.map((g) => g.outline), ...tapers, ...missing, ...tracks, ...terminalAprons(features, (p) => toLocal(projectRing([p])[0]))], pavement, walks, walkCaps, overPavement, soft, floors })
     streetSoft = soft
+    if (frame.hasTerrain) waterEdge = metric(yield* localRings(features.filter((f) => f.ring && !f.isSea && f.kind === 'water')))
     streetLooks = looks
     for (const c of surfaces.carriageway) {
       const look = looks.get(c.key)
@@ -3447,6 +3524,8 @@ export function* linearLayerSteps(
     return surfaces
   }
   let streetSoft: P2[][] = []
+  /** The mapped water, to know which paving ends at it. */
+  let waterEdge = buildFootprintIndex([], 50)
   const floorLooks = new Map<string, FloorLook>()
   let gores: FoundGore[] = []
   let drops: LaneDrop[] = []
@@ -3607,6 +3686,7 @@ export function* linearLayerSteps(
 
   // ── Paint ──
   const drivesLeft = drivesOnLeft(opts.anchorLat, opts.anchorLon ?? 0)
+  const busWord = busPlanOptions(opts.anchorLat, opts.anchorLon ?? 0).style.laneWord
   const planSpans = new Map<string, PlanSpan>()
 
   /** What a road shares its asphalt by: its height where a deck carries it, its tags where none does. */
@@ -3765,17 +3845,32 @@ export function* linearLayerSteps(
       turns: st.turnLanes, turnsBack: st.turnLanesBackward,
       centreLine: !oneway && width >= CENTRE_LINE_MIN_WIDTH_M,
       edgeLines: EDGE_LINED.has(s.highway),
-      start: ends.start, end: ends.end, drivesLeft, busLanes: reserved?.bus, cycle,
+      start: ends.start, end: ends.end, drivesLeft, busLanes: reserved?.bus, busWord, cycle,
     }, owns)
   }
   /** Lay one painted quad, cut along its length where the ground or a deck bends. */
   const pushPaint = ({ quad, tone }: PaintQuad): void => {
     const [a, b, c, d] = quad.map(toMap)
-    const colour = tone === 'cycle' ? CYCLE_LANE_TONE : CENTRE_LINE_TONE
+    const colour = tone === 'cycle' ? CYCLE_LANE_TONE : tone === 'yellow' ? BUS_YELLOW_TONE : CENTRE_LINE_TONE
     const up = tone === 'cycle' ? 0.01 : PAINT_LIFT_M
     const ts = [0, ...cutsFor(a.clone().lerp(d, 0.5), b.clone().lerp(c, 0.5)), 1]
     for (let i = 0; i < ts.length - 1; i++) {
       pushQuad([a.clone().lerp(b, ts[i]), a.clone().lerp(b, ts[i + 1]), d.clone().lerp(c, ts[i + 1]), d.clone().lerp(c, ts[i])], colour, up * mToN)
+    }
+  }
+
+  /** Where the buses stop (bus-paint): on the asphalt and clear of the crossings. */
+  const paintBusStops = function* (on: StreetSurfaces): Steps<void> {
+    const { style } = busPlanOptions(opts.anchorLat, opts.anchorLon ?? 0)
+    const zebras = crossingGrid(crossingAxes())
+    const free = (x: number, y: number): boolean => on.onCarriageway(x, y) && !zebras({ x: x - 1, y: y - 1 }, { x: x + 1, y: y + 1 })
+      .some((c) => segmentM({ x, y }, c.a, c.b).d < c.half + 0.8)
+    const stops = yield* busPlansFor(features, opts.anchorLat, opts.anchorLon ?? 0, mToN), behind = kerbShares(stops)
+    // Now the asphalt is laid, and near a junction it can be wider than the survey says.
+    for (const stop of stops) settleOnKerb(stop, (x, y) => on.onCarriageway(x, y))
+    for (const stop of stops) {
+      yield
+      for (const quad of stopPaint(stop, style, free, behind.get(stop.id))) pushPaint(quad)
     }
   }
 
@@ -3811,6 +3906,7 @@ export function* linearLayerSteps(
       if (onSheet || g.roads.every((r) => tests.vehicular!.whole(nets.vehicular!.spans[r]))) for (const quad of g.chevrons) pushPaint({ quad, tone: 'white' })
       onSheet = null
     }
+    if (streets) yield* paintBusStops(streets)
     if (streets) yield* pushKerbsAndPavement(streets)
   }
   for (const cls of ROAD_CLASSES) {
@@ -4148,7 +4244,7 @@ export function* linearLayerSteps(
     // read: `simple` keeps to its budget with a plain slab (vertical-mesh.test).
     const decks = opts.quality === 'detailed' ? yield* sceneDeckSteps(features, opts, works, bridges) : null
     if (decks) yield* appendSceneDecks(structures, decks,
-      (id) => LINEAR_LIFT_M[kind] + (kind === 'road' ? CLASS_LIFT_M[featureById.get(id)?.style.roadClass ?? 'vehicular'] : 0), kind === 'rail')
+      (id) => LINEAR_LIFT_M[kind] + (kind === 'road' ? CLASS_LIFT_M[featureById.get(id)?.style.roadClass ?? 'vehicular'] : 0), kind === 'rail', isChineseBuilt(opts.anchorLat, opts.anchorLon ?? 0))
     if (decks && kind === 'road') yield* appendSceneMotorways(structures, features, opts, works, LINEAR_LIFT_M.road + CLASS_LIFT_M.vehicular)
     if (kind === 'road') for (const b of bridges.list) {
       yield
@@ -4240,6 +4336,10 @@ export function* linearLayerSteps(
     // OPAQUE, like the flat-map branch below. At 0.94 the raster tile under a
     // plaza printed its footpaths through the paving as a web of grey lines.
     const groundMaterial = applyGroundDepthNudge(createSurfaceMaterial('asphalt', { opacity: 1 }))
+    if (kind === 'rail') {
+      const beds = [...new Map(gradeTracks.map((t) => [t.tone.map((v) => v.toFixed(3)).join(), t.tone])).values()].slice(0, 4)
+      if (beds.length) stonyBed(groundMaterial, beds)
+    }
     // Drawn once, in the order it was laid: asphalt, paint, kerb, pavement. By
     // default three draws a transparent two-sided mesh as all its back faces and
     // then all its front ones, which put half the paint under the asphalt.
@@ -4264,10 +4364,18 @@ export function* linearLayerSteps(
     // Rails lie on whatever street they cross, whichever of the two was built first.
     paved.renderOrder = kind === 'rail' ? 4.05 : 4
     shareVertices()
+    const beams = gantryForm(gantries)
+    if (beams) {
+      const mesh = new THREE.Mesh(beams, new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.1, roughness: 0.6 }))
+      mesh.name = 'osm-rail-gantries'; mesh.position.set(linearOrigin.nx, linearOrigin.ny, 0); mesh.scale.setScalar(mToN); mesh.userData.approximate = true
+      extras.push(mesh)
+    }
+    const dressed = createTrackDetail(sleepers, mToN)
+    if (dressed) dressed.position.set(linearOrigin.nx, linearOrigin.ny, 0)
     return withExtras(withInlays(
-      finishLinear(paved, masts, kind, mToN, structuralZ, lift, count, opts.assets, dropped),
+      finishLinear(paved, masts, kind, mToN, structuralZ, lift, count, opts.assets, dropped, opts.anchorLon === undefined ? undefined : railFocus),
       buildInlayMesh(inlayPositions, inlayColors, linearOrigin, mToN, true),
-    ), stairs ? [...extras, stairs.object] : extras)
+    ), [...extras, ...(stairs ? [stairs.object] : []), ...(dressed ? [dressed] : [])])
   }
 
   const solidBasic = (): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })
@@ -4373,6 +4481,10 @@ function* lidSteps(
   works: SceneEarthworks, opts: LayerMeshOptions, frame: GroundFrame, origin: { nx: number; ny: number },
 ): Steps<Float32Array> {
   const mToN = frame.mToN, out: number[] = []
+  for (const p of works.portals) if (p.vault) {
+    const b = vaultsBeside(p, works.portals)
+    out.push(...mouthLid(p, works.ways.find((w) => w.id === p.wayId), Math.min(b.left ?? Infinity, b.right ?? Infinity) < 40, frame.zAtElevationM(p.groundM) + (p.bedM - p.groundM) * mToN, mToN))
+  }
   for (const r of works.cuts) {
     yield
     // At the top of a ramp the lid comes down to the street: standing over it, it
@@ -4647,13 +4759,19 @@ function finishLinear(
   assets: Map<string, THREE.BufferGeometry> | null | undefined,
   /** Rings the triangulator refused, carried through so the caller can say so. */
   dropped: number,
+  /** Where the railway is drawn in detail, for a detailed city. */
+  focus?: THREE.Vector2,
 ): LayerMesh<THREE.Object3D> {
   if (masts.length === 0) return { object: surface, count, dropped }
 
+  // Those one can come close to are built in full (mast-form); the rest are a shape against the sky.
+  const near = focus ? masts.filter((k) => k.at.distanceTo(focus) < MAST_NEAR_M * mToN) : [], rest = near.length ? masts.filter((k) => !near.includes(k)) : masts
   const group = new THREE.Group()
   group.name = `osm-${kind}`
   group.renderOrder = 4
   group.add(surface)
+  if (near.length) group.add(...dressedMasts(near, surface, mToN, (x, y) => groundZ(x, y) + lift))
+  if (rest.length === 0) return { object: group, count, dropped }
 
   const authored = assets?.get('catenary-mast') ?? null
 
@@ -4675,7 +4793,7 @@ function finishLinear(
     })
   }
 
-  const posts = new THREE.InstancedMesh(mastGeo, material, masts.length)
+  const posts = new THREE.InstancedMesh(mastGeo, material, rest.length)
   posts.position.copy(surface.position)
   posts.name = `osm-${kind}-masts`
   const m = new THREE.Matrix4()
@@ -4683,7 +4801,7 @@ function finishLinear(
   const q = new THREE.Quaternion()
   const sc = new THREE.Vector3()
   const zAxis = new THREE.Vector3(0, 0, 1)
-  masts.forEach((mast, i) => {
+  rest.forEach((mast, i) => {
     p.set(mast.at.x-surface.position.x, mast.at.y-surface.position.y, mast.z ?? groundZ(mast.at.x, mast.at.y) + lift)
     // The authored mast is modelled at true size, so it scales like every other
     // prop. The procedural post is a unit cylinder stretched to height.
@@ -4700,6 +4818,21 @@ function finishLinear(
   group.add(posts)
 
   return { object: group, count, dropped }
+}
+
+/** Masts with their brackets, and a signal on one in seven, always the same ones. */
+function dressedMasts(masts: ReadonlyArray<Mast>, surface: THREE.Object3D, mToN: number, foot: (x: number, y: number) => number): THREE.InstancedMesh[] {
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.1, roughness: 0.6 })
+  const at = masts.map((mast) => new THREE.Matrix4().compose(
+    new THREE.Vector3(mast.at.x - surface.position.x, mast.at.y - surface.position.y, mast.z ?? foot(mast.at.x, mast.at.y)),
+    new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), mast.yaw), new THREE.Vector3(mToN * (mast.reach ?? MAST_OFFSET_M) / MAST_OFFSET_M, mToN, mToN)))
+  return ([['masts-near', mastForm(MAST_OFFSET_M), at], ['signals', mastSignal(), at.filter((_, i) => i % SIGNAL_EVERY === 3)]] as const).flatMap(([name, form, where]) => {
+    if (where.length === 0) return []
+    const mesh = new THREE.InstancedMesh(form, material, where.length)
+    mesh.name = `osm-rail-${name}`; mesh.position.copy(surface.position); mesh.userData.approximate = true
+    where.forEach((m, i) => mesh.setMatrixAt(i, m))
+    return [mesh]
+  })
 }
 
 /**
@@ -4964,6 +5097,7 @@ function* seededTrees(
   mToN: number,
   excludeAt: ((nx: number, ny: number) => boolean) | null | undefined,
   regionName: VegetationRegion,
+  focus: { nx: number; ny: number },
 ): Steps<PlacedTree[]> {
   const green = features.filter(
     (f) => f.kind === 'green' && f.ring && f.ring.length >= 3
@@ -4991,7 +5125,11 @@ function* seededTrees(
   const realTrees = buildPointKeepOut(features
     .filter((f) => f.kind === 'tree' && f.point && !f.id.startsWith(SEEDED_TREE_PREFIX))
     .map((f) => toMetres(f.point!)))
-  const blocked = (x: number, y: number): boolean => clearance(x, y) || realTrees(x, y)
+  // Bamboo is stems, not crowns (japan-lanes-mesh), and rows of graves leave no room for a wood:
+  // neither for their own trees nor for those of a larger wood mapped over them.
+  const bare = (f: OsmFeature): boolean => !!f.style.bamboo || !!f.style.graves || f.style.garden?.kind === 'dry'
+  const kept = buildKeepOut(features.filter((f) => bare(f) && f.ring).map((f) => f.ring!.map(toMetres)))
+  const blocked = (x: number, y: number): boolean => clearance(x, y) || realTrees(x, y) || kept(x, y)
 
   /**
    * What each polygon grows, kept beside the seed regions rather than inside
@@ -5002,7 +5140,7 @@ function* seededTrees(
     green.map((f) => [f.id, { cover: f.style.cover!, tagged: f.style.coverShape !== undefined }]),
   )
 
-  const regions: Array<SeedRegion & { tagged: boolean }> = green.map((f) => ({
+  const regions: Array<SeedRegion & { tagged: boolean }> = green.filter((f) => !bare(f)).map((f) => ({
     id: f.id,
     ringM: f.ring!.map(toMetres),
     cover: f.style.cover!,
@@ -5027,7 +5165,8 @@ function* seededTrees(
     for (const pt of r.ringM) { cx += pt.x; cy += pt.y }
     cx /= r.ringM.length
     cy /= r.ringM.length
-    const distanceM = Math.hypot(cx, cy)
+    // From the model, not from the first park of the list, where the metres are counted from.
+    const distanceM = Math.hypot(cx - (focus.nx - originX) / mToN, cy - (focus.ny - originY) / mToN)
     return {
       id: r.id,
       areaM2: ringArea(r.ringM),
@@ -5071,7 +5210,7 @@ function* seededTrees(
         // Untagged: the wood is a mixture, drawn per tree from the region's
         // mix. Tagged: the mapper already answered, for every tree in it.
         shape: region.tagged || !species
-          ? t.shape
+          ? regionalShape(t.shape, regionName)
           : speciesFor(t.id, species.cover, regionName),
         totalM: t.heightM, radiusM: t.radiusM,
       })
@@ -5403,7 +5542,7 @@ function* treeLayerSteps(
   })) : null
   const excludePlanting = (x:number,y:number) => !!opts.excludeAt?.(x,y) || !!parkKeepOut?.(x/mToN,y/mToN)
   yield
-  const grown = yield* seededTrees(features, mToN, excludePlanting, regionName)
+  const grown = yield* seededTrees(features, mToN, excludePlanting, regionName, latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0))
   // Presentation, mountain sites (T-366): species by altitude and aspect, so
   // conifer bands climb the slopes and the shaded side, broadleaf the valley.
   const showcaseLook = opts.quality === 'detailed' && !!opts.assets && frame.hasTerrain

@@ -14,8 +14,9 @@ import type { HiddenByModel } from '../../../lib/geo/model-context'
 import { CHOOSABLE_KINDS, modelKind } from '../../../lib/geo/model-kind'
 import { proposeHeight, type HeightProposal } from '../../../lib/geo/model-fit'
 import type { GeoPlacement } from '../../../lib/geo/geo-types'
+import { storeyFloorM, UNDER_FLOOR_M } from '../../../lib/geo/host-building'
 import { useGeoCtl } from '../useGeoController'
-import { Caption, Expander, Hint, Notice } from '../ui'
+import { Caption, Expander, Hint, Notice, Segmented } from '../ui'
 
 const SHOWN_AT_ONCE = 40
 
@@ -26,7 +27,7 @@ export function ModelOnMapControl() {
   const spatialTrees = useValidationStore((s) => s.spatialTrees)
   const s = useGeoStore(useShallow((st) => ({
     mapMode: st.mapMode, placement: st.placement, editing: st.editing, suppress: st.suppressContext,
-    kinds: st.modelKinds, depths: st.modelDepths, hidden: st.hiddenByModels,
+    kinds: st.modelKinds, depths: st.modelDepths, hidden: st.hiddenByModels, hosts: st.flatHosts, hostView: st.hostView, setHostView: st.setHostView, colours: st.modelColours, setColours: st.setModelColours,
     setModelKind: st.setModelKind, keepFeature: st.keepFeature,
   })))
   const [open, setOpen] = useState(false)
@@ -48,11 +49,11 @@ export function ModelOnMapControl() {
     let gone = false
     void (async () => {
       const geo = await ctl.getGeo(), api = ctl.viewerApiRef.current, now = geo?.measureFit()
-      const levels = await api?.getStoreyLevels().catch(() => []) ?? []
+      const levels = await api?.getStoreyLevels(active?.id).catch(() => []) ?? []
       if (!gone) setHeight(now ? proposeHeight({ ...now, levels, kind }) : null)
     })()
     return () => { gone = true }
-  }, [mapOn, s.editing, depth, kind, s.placement, ctl])
+  }, [mapOn, s.editing, depth, kind, s.placement, active?.id, ctl])
 
   // One row for one thing: a track or a tunnel is mapped in many pieces.
   const rows = useMemo(() => {
@@ -64,8 +65,20 @@ export function ModelOnMapControl() {
     return [...by.values()]
   }, [s.hidden])
 
+  // In a narrow street the houses across hide a flat from everywhere but above it.
+  const lookInside = (): void => {
+    const api = ctl.viewerApiRef.current, b = api?.getModelBounds(active?.id), now = api?.getCameraViewpoint()
+    if (!api || !b || !now) return
+    const { center: c, size } = b, dx = now.position.x - c.x, dz = now.position.z - c.z, l = Math.hypot(dx, dz) || 1
+    const up = Math.max(size.x, size.z) * 1.35, back = up * 0.4
+    api.setCameraLookAt({ x: c.x + (dx / l) * back, y: c.y + up, z: c.z + (dz / l) * back }, { x: c.x, y: c.y, z: c.z }, true)
+  }
+
   if (!mapOn || !active) return null
   const reason = read?.reasons[0]
+  const host = s.hosts.find((h) => h.modelId === active.id), floorM = host ? host.footM + UNDER_FLOOR_M : 0
+  const storeys = Array.from({ length: host ? Math.max(6, Math.round(host.heightM / 3) + 1) : 0 }, (_, i) => i)
+  const storey = storeys.reduce((a, n) => (Math.abs(storeyFloorM(n, host ?? null) - floorM) < Math.abs(storeyFloorM(a, host ?? null) - floorM) ? n : a), 0)
   const gone = s.hidden.filter((h) => !h.kept).length
 
   return (
@@ -103,6 +116,36 @@ export function ModelOnMapControl() {
           : reason?.code === 'depth' ? t('modelOnMap.kindByDepth')
           : t('modelOnMap.kindByClass')}
       </Hint>
+
+      {kind === 'flat' && (host ? (
+        <>
+          <div className="flex items-center gap-1.5">
+            <select
+              value={storey}
+              onChange={(e) => { setBefore(s.placement); void ctl.raiseModel(storeyFloorM(Number(e.target.value), host) - floorM) }}
+              className="flex-1 min-w-0 bg-[var(--surface-2)] border border-[var(--border-strong)] rounded-[6px] px-1.5 h-[24px] text-[10.5px] max-md:h-[40px] max-md:px-2.5 max-md:text-[16px] outline-none focus:border-[var(--accent)]"
+              aria-label={t('modelOnMap.storey')}
+            >
+              {storeys.map((n) => <option key={n} value={n}>{n === 0 ? t('modelOnMap.storeyStreet') : t('modelOnMap.storeyN', { n, m: storeyFloorM(n, host).toFixed(1) })}</option>)}
+            </select>
+          </div>
+          <div className="flex">
+            <Segmented
+              label={t('modelOnMap.hostView')} value={s.hostView} onChange={(v) => { s.setHostView(v); if (v === 'inside') lookInside() }}
+              options={[{ id: 'inside', label: t('modelOnMap.hostInside') }, { id: 'open', label: t('modelOnMap.hostOpen') }, { id: 'whole', label: t('modelOnMap.hostWhole') }]}
+            />
+          </div>
+          <Hint>{t('modelOnMap.hostFound', { m: floorM.toFixed(1) })} {t('modelOnMap.storeyHint')}</Hint>
+        </>
+      ) : <Hint>{t('modelOnMap.hostMissing')}</Hint>)}
+
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[10.5px] max-md:text-[13px] text-[var(--text-dim)]">{t('modelOnMap.colours')}</span>
+        <Segmented
+          label={t('modelOnMap.colours')} value={s.colours} onChange={s.setColours}
+          options={[{ id: 'type', label: t('modelOnMap.coloursType') }, { id: 'file', label: t('modelOnMap.coloursFile') }]}
+        />
+      </div>
 
       {height && (
         <Notice

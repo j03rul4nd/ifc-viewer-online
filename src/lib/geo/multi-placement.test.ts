@@ -9,7 +9,7 @@
 // end up stacked, which is the bug this module was written for.
 
 import { describe, it, expect } from 'vitest'
-import { pickAnchorModel, sceneOfLatLon, satelliteOffset, shouldPlaceSatellite, sameOriginOffset } from './multi-placement'
+import { heldFloors, pickAnchorModel, sceneOfLatLon, satelliteOffset, shouldPlaceSatellite, sameOriginOffset, type SeatedModel } from './multi-placement'
 import { distanceM } from './model-sites'
 import { composeGeoRootTransform } from './geo-math'
 import type { GeoPlacement } from './geo-types'
@@ -217,5 +217,32 @@ describe('pickAnchorModel', () => {
   it('keeps the active id when that model is not in the list (placed by hand, no georeference)', () => {
     expect(pickAnchorModel(manual, [other], 'endolla', distanceM, 250)).toEqual({ model: null, modelId: 'endolla' })
     expect(pickAnchorModel(manual, [other], null, distanceM, 250)).toEqual({ model: null, modelId: null })
+  })
+})
+
+describe('files that are parts of one work', () => {
+  const box = (modelId: string, x: number, statedM: number | null, floorY: number, w = 20): SeatedModel => ({ modelId, minX: x, maxX: x + w, minZ: 0, maxZ: 20, statedM, floorY })
+
+  it('keep the heights their files give each other, whatever the ground does between them', () => {
+    const held = heldFloors([box('entrance', 0, 34.58, 0), box('station', 15, 34.58, -0.57, 200), box('shaft', 215, 32.58, -1.4)], 5)
+    expect(held.get('station')).toBe(0)
+    expect(held.get('shaft')).toBeCloseTo(-2, 9) // it touches the station, not the entrance
+    expect(held.has('entrance')).toBe(false)
+  })
+
+  it('stand each on its own ground when they are apart, say nothing or speak of another datum', () => {
+    expect(heldFloors([box('a', 0, 20, 0), box('b', 40, 20, 1)], 5).size).toBe(0)
+    expect(heldFloors([box('a', 0, null, 0), box('b', 10, 20, 1)], 5).size).toBe(0)
+    expect(heldFloors([box('a', 0, 20, 0), box('b', 10, 80, 1)], 5).size).toBe(0)
+  })
+
+  it('are not sunk by a neighbour that states another height, only by one that states the same', () => {
+    expect(heldFloors([box('terminal', 0, 3.3, 0), box('station', 15, 1.54, 0)], 5).size).toBe(0)
+    expect(heldFloors([box('gallery', 0, 17, 0), box('shop dug into the slope', 15, 17, 2)], 5).get('shop dug into the slope')).toBe(0)
+  })
+
+  it('follow the largest of them where the anchor is not one', () => {
+    const held = heldFloors([box('anchor', 500, 10, 3), box('shop', 0, 17, 0.4), box('mall', 5, 17, 0, 90)], 5)
+    expect([...held]).toEqual([['shop', 0]])
   })
 })

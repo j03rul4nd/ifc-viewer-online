@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { opennessAt, opennessSteps, opennessWanted, setOpenness, OPEN_UNIFORMS } from './city-openness'
+import { BUILT_TEXELS, builtShare, opennessAt, opennessSteps, opennessWanted, setOpenness, OPEN_UNIFORMS } from './city-openness'
 import { runToEnd } from './steps'
 import type { BuildingLike } from './building-mesh'
 
@@ -9,6 +9,35 @@ const box = (x0: number, y0: number, x1: number, y1: number, h: number, hole?: [
   const ring = (a: number, b: number, c: number, d: number) => [[a, b], [c, b], [c, d], [a, d]].map(([x, y]) => ({ lat: AT.lat + y * M_LAT, lon: AT.lon + x * M_LON }))
   return { ring: ring(x0, y0, x1, y1), holes: hole ? [ring(...hole)] : undefined, height: { heightM: h, minHeightM: 0, estimated: false, basis: 'tag' } as unknown as BuildingLike['height'] }
 }
+
+describe('how built up it is', () => {
+  const n = 192, side = 1520, m = BUILT_TEXELS
+  const at = (b: Uint8Array, x: number, y: number) => b[Math.floor((y / side + 0.5) * m) * m + Math.floor((x / side + 0.5) * m)] / 255
+  /** Houses `w` metres across every `every` metres, `floors` high, over the west half. */
+  const town = (w: number, every: number, floors: number) => {
+    const h = new Float32Array(n * n)
+    for (let j = 0; j < n; j++) for (let i = 0; i < n / 2; i++) if ((i * side) / n % every < w && (j * side) / n % every < w) h[j * n + i] = floors * 3
+    return builtShare(h, n, side)
+  }
+  it('is little among detached houses, full in a city and nothing past the last house', () => {
+    const estate = town(16, 40, 2), city = town(32, 40, 6)
+    expect(at(estate.built, -300, 0)).toBeGreaterThan(0.1)
+    expect(at(estate.built, -300, 0)).toBeLessThan(0.35)
+    expect(at(city.built, -300, 0)).toBeGreaterThan(0.95)
+    expect(at(city.built, 300, 0)).toBe(0)
+  })
+  it('goes over from one to the other without an edge', () => {
+    const { built } = town(32, 40, 6)
+    for (let x = -120; x < 120; x += 16) expect(Math.abs(at(built, x, 0) - at(built, x + 16, 0))).toBeLessThan(0.45)
+  })
+  it('knows how far out anything was loaded', () => {
+    const h = new Float32Array(n * n)
+    h[(n / 2) * n + n / 2 + 60] = 9
+    expect(builtShare(h, n, side).reachM).toBe(450)
+    h[(n / 2) * n + n / 2 + 85] = 9
+    expect(builtShare(h, n, side).reachM).toBeGreaterThan(600)
+  })
+})
 
 describe('openness of the city', () => {
   // An alley 6 m wide between two rows, a block with a courtyard, and a square.

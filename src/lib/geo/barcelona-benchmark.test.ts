@@ -62,11 +62,11 @@ describe('Barcelona benchmark · the Eixample block', () => {
     // Four more since parts are matched by area (building-parts): block
     // outlines whose parts cover under 60 % of them used to vanish with every
     // unmapped building in them; they are now kept, courtyards included, for
-    // the area no part describes. One of those has its courtyard against a part:
+    // the area no part describes. Three of those have their courtyard against a part:
     // cut out of the outline (outlineRemainder), the two are one notch in its ring.
     const withHoles = E.features.filter((f) => f.kind === 'building' && f.holes?.length)
-    expect(withHoles.length).toBe(20)
-    expect(withHoles.filter((f) => !f.isBuildingPart).length).toBe(4)
+    expect(withHoles.length).toBe(18)
+    expect(withHoles.filter((f) => !f.isBuildingPart).length).toBe(2)
   })
 
   it('recognises the perimeter blocks and hollows out their interiors', () => {
@@ -122,7 +122,16 @@ describe('Barcelona benchmark · the park', () => {
     // Benches, lanterns, fountains, bins, bollards — and the park's statues,
     // busts, play equipment and pergolas (7 more in this crop).
     // The last one is no object: the parts of the stations below, for the x-ray view.
-    expect(count('furniture')).toBe(132)
+    // And five bus stops on the streets around, and the park's one mapped chimney (infra-tags).
+    // And the stone rims of its seven basins, and a pool on a roof across the street (pool-kinds).
+    // And the sign of a car park whose way in was not mapped (parking-access).
+    // And the eleven gates mapped in the park's fence and round it (gates).
+    expect(count('furniture')).toBe(158)
+    expect(C.features.filter((f) => f.style.gate).length).toBe(11)
+    const infra = C.features.filter((f) => f.style.infra)
+    expect(infra.filter((f) => f.style.infra!.kind !== 'pool').map((f) => [f.id, f.style.infra!.kind])).toEqual([['n7258076346', 'chimney']])
+    expect(infra.filter((f) => f.style.infra!.kind === 'pool').map((f) => f.id).sort()).toEqual([
+      'r15752111#infra', 'r8158944#infra', 'w1076022165#infra', 'w1164567856#infra', 'w1164567858#infra', 'w1410642005#infra', 'w417401398', 'w450602071#infra'])
     const art = C.features.filter((f) => ['artwork', 'playground', 'shelter'].includes(f.style.furniture ?? ''))
     expect(art.length).toBe(7)
   })

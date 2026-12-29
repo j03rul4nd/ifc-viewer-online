@@ -708,7 +708,7 @@ export const RULE_METADATA: Record<string, RuleMetadata> = {
   RULE_WRONG_CONTAINER: {
     id: 'RULE_WRONG_CONTAINER', label: 'Contenedor incorrecto',
     description: 'Elemento físico contenido directamente en IfcSite',
-    category: 'spatial', standard: 'IFC schema', defaultSeverity: 'error', autoFixable: false,
+    category: 'spatial', standard: 'IFC schema', defaultSeverity: 'info', autoFixable: false,
   },
   RULE_BROKEN_AGGREGATE: {
     id: 'RULE_BROKEN_AGGREGATE', label: 'Agregación rota',
@@ -734,7 +734,7 @@ export const RULE_METADATA: Record<string, RuleMetadata> = {
   RULE_MISSING_TYPE: {
     id: 'RULE_MISSING_TYPE', label: 'Sin tipo IFC',
     description: 'El elemento no tiene IfcTypeObject asociado',
-    category: 'quality', standard: 'IFC schema', defaultSeverity: 'info', autoFixable: false,
+    category: 'quality', standard: 'IFC schema', defaultSeverity: 'warning', autoFixable: false,
   },
   RULE_MISSING_PROPERTY_SET: {
     id: 'RULE_MISSING_PROPERTY_SET', label: 'Pset requerido ausente',
@@ -898,7 +898,7 @@ export const RULE_METADATA: Record<string, RuleMetadata> = {
   RULE_STOREY_ELEVATION_ORDER: {
     id: 'RULE_STOREY_ELEVATION_ORDER', label: 'Storey elevation out of order',
     description: 'IfcBuildingStorey elevation values are not in ascending order within the building',
-    category: 'spatial', standard: 'IFC best practice', defaultSeverity: 'warning', autoFixable: false,
+    category: 'spatial', standard: 'IFC best practice', defaultSeverity: 'info', autoFixable: false,
   },
   RULE_NO_GEOMETRY: {
     id: 'RULE_NO_GEOMETRY', label: 'Element without 3D shape',

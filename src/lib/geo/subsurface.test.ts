@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import {
   applyMode, assessBurial, buildPitWalls, cutPlanes, cutRect, maxPolarFor,
-  restoreMaterial, saveMaterial, SURFACE_MAX_POLAR_RAD, XRAY_OPACITY,
+  restoreMaterial, saveMaterial, SURFACE_MAX_POLAR_RAD, XRAY_OPACITY, xrayDepthOf, xrayRole, XRAY_BODY_ORDER,
 } from './subsurface'
 
 const station = { center: { x: 0, y: -15, z: 0 }, size: { x: 120, y: 18, z: 24 } }
@@ -110,6 +110,53 @@ describe('materials', () => {
     expect(m.opacity).toBe(0.9)
     expect(m.transparent).toBe(false)
     expect(m.depthWrite).toBe(true)
+  })
+
+  it('x-ray holds a surface that paints its own alpha to its opacity, and lets go after', () => {
+    const m = new THREE.MeshStandardMaterial()
+    const saved = saveMaterial(m, 'xray')
+    applyMode(m, 'xray', null)
+    expect(m.defines).toMatchObject({ STANDARD: '', SEE_THROUGH: '' })
+    expect(THREE.ShaderChunk.opaque_fragment.match(/ifdef SEE_THROUGH/g)).toHaveLength(1)
+    restoreMaterial(m, saved)
+    expect(m.defines).toEqual({ STANDARD: '' })
+    // A hand-written shader has no `opacity` of its own.
+    const own = new THREE.ShaderMaterial()
+    applyMode(own, 'xray', null)
+    expect(own.defines).toEqual({})
+  })
+
+  it('x-ray puts away what only furnishes the street, and brings it back', () => {
+    expect(xrayRole(['osm-trees', 'osm-trunks-broadleaf', 'osm-trunks-broadleaf'])).toBe('furnishing')
+    expect(xrayRole(['osm-house-relief', 'osm-house-trim'])).toBe('furnishing')
+    expect(xrayRole(['osm-buildings', 'osm-buildings'])).toBe('body')
+    expect(xrayRole(['city-cells', 'city-cell 1/2 far'])).toBe('body')
+    // The streets of a far cell are ground, not a building; the group's own name says nothing.
+    expect(xrayRole(['city-cells', 'city-streets', 'city-streets 1/2 far'])).toBe('ground')
+    expect(xrayRole(['terrain-patch'])).toBe('ground')
+    const m = new THREE.MeshStandardMaterial(), saved = saveMaterial(m, 'xray')
+    expect(applyMode(m, 'xray', null, 'furnishing')).toBe(true)
+    expect(m.visible).toBe(false)
+    restoreMaterial(m, saved)
+    expect(m.visible).toBe(true)
+  })
+
+  it('a building seen through has a shape that writes depth only, just before its skin', () => {
+    const skin = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ side: THREE.DoubleSide }))
+    const saved = saveMaterial(skin.material, 'xray')
+    applyMode(skin.material, 'xray', null, 'body')
+    expect(skin.material.forceSinglePass).toBe(true)
+    restoreMaterial(skin.material, saved)
+    expect(skin.material.forceSinglePass).toBe(false)
+    const d = xrayDepthOf(skin), did: string[] = []
+    const mask = (n: string) => ({ setMask: (on: boolean) => did.push(`${n} ${on}`), setLocked: (on: boolean) => did.push(`${n} ${on ? 'held' : 'free'}`) })
+    const r = { state: { buffers: { color: mask('color'), depth: mask('depth') } } }
+    expect([d.geometry, d.material]).toEqual([skin.geometry, skin.material])
+    expect(d.renderOrder).toBeLessThan(XRAY_BODY_ORDER)
+    d.onBeforeRender(r as never, null as never, null as never, null as never, null as never, null as never)
+    expect(did).toEqual(['color false', 'depth true', 'color held', 'depth held'])
+    d.onAfterRender(r as never, null as never, null as never, null as never, null as never, null as never)
+    expect(did.slice(4)).toEqual(['color free', 'depth free'])
   })
 
   it('cut leaves a material that already clips alone', () => {

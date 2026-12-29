@@ -22,7 +22,7 @@ const CONTROL = 'inline-flex items-center justify-center h-11 rounded-[10px] bg-
 
 /** Below the same width as the cover's phone picture. */
 export const isPhone = (): boolean => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches
-const FRAME = { wide: 'aspect-video', tall: 'aspect-[9/16] sm:aspect-video', window: 'aspect-[3/4] sm:aspect-video' }
+const FRAME = { wide: 'aspect-video', tall: 'aspect-[9/16] sm:aspect-video', window: 'aspect-[3/4] sm:aspect-video', portrait: 'aspect-[4/5] sm:aspect-video' }
 
 export function Loop({ source: wide, tall, alt, lang, picture, children }: {
   source: FilmClip
@@ -61,11 +61,13 @@ export function Loop({ source: wide, tall, alt, lang, picture, children }: {
     else v.pause()
   }, [visible, wants, loaded])
 
-  // 9:16 is the upright film; 3:4 is the viewer recorded in a phone's window.
-  const upright = Boolean(tall && tall.height / tall.width > 1.5)
+  // 9:16 is the upright film; 3:4 is the viewer recorded in a phone's window; 4:5 are the films of the workspace,
+  // whole: what is cut at the sides takes the credit of the map with it.
+  const ratio = tall ? tall.height / tall.width : 0
+  const upright = ratio > 1.5, frame = !tall ? FRAME.wide : upright ? FRAME.tall : ratio < 1.3 ? FRAME.portrait : FRAME.window
   return (
     <div className="relative">
-    <div ref={box} data-loop={source.src} className={`relative ${tall ? (upright ? FRAME.tall : FRAME.window) : FRAME.wide} overflow-hidden rounded-xl sm:rounded-2xl bg-[var(--surface)] border border-[var(--border)]`}>
+    <div ref={box} data-loop={source.src} className={`relative ${frame} overflow-hidden rounded-xl sm:rounded-2xl bg-[var(--surface)] border border-[var(--border)]`}>
       {picture ?? (
         <picture>
           {tall && <source media="(max-width: 639px)" type="image/webp" srcSet={url(tall.poster)} width={tall.width} height={tall.height} />}

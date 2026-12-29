@@ -11,7 +11,11 @@
 // Every recommendation carries its strongest reason, so the UI can say WHY
 // ("Builds on this article", "Also about: GUIDs") instead of a bare list.
 
+import type { BlogCard } from './blog-card'
 import type { BlogPost, ContentBlock, RichText } from './blog-posts'
+
+/** An article, or the card that stands for it where its text is not at hand. */
+export type AnyPost = BlogPost | BlogCard
 
 export type RelatedReason =
   | { kind: 'linked' }
@@ -19,8 +23,8 @@ export type RelatedReason =
   | { kind: 'keywords'; shared: string[] }
   | { kind: 'category'; category: string }
 
-export interface RelatedPost {
-  post: BlogPost
+export interface RelatedPost<P extends AnyPost = AnyPost> {
+  post: P
   score: number
   reason: RelatedReason
 }
@@ -31,7 +35,8 @@ function slugsIn(text: RichText | undefined): string[] {
 }
 
 /** Every post slug an article links to, from its prose and its blocks. */
-export function linkedSlugs(post: BlogPost): Set<string> {
+export function linkedSlugs(post: AnyPost): Set<string> {
+  if ('links' in post) return new Set(post.links)
   const out = new Set<string>()
   const add = (xs: string[]) => xs.forEach((x) => out.add(x))
   for (const b of post.content as ContentBlock[]) {
@@ -55,13 +60,13 @@ const norm = (k: string) => k.toLowerCase().trim()
 /** Keywords too generic to say two posts are about the same thing. */
 const GENERIC = new Set(['ifc', 'bim', 'ifc file', 'ifc viewer', 'ifc model', 'ifc files', 'openbim'])
 
-export function relatedPosts(current: BlogPost, pool: BlogPost[], limit = 6, read: Set<string> = new Set()): RelatedPost[] {
+export function relatedPosts<P extends AnyPost>(current: AnyPost, pool: P[], limit = 6, read: Set<string> = new Set()): RelatedPost<P>[] {
   const links = linkedSlugs(current)
   const kw = new Set((current.keywords ?? []).map(norm).filter((k) => !GENERIC.has(k)))
 
   const scored = pool
     .filter((p) => p.slug !== current.slug && (p.lang ?? 'en') === (current.lang ?? 'en'))
-    .map((p): RelatedPost => {
+    .map((p): RelatedPost<P> => {
       const shared = (p.keywords ?? []).map(norm).filter((k) => kw.has(k))
       const linked = links.has(p.slug)
       const backlink = linkedSlugs(p).has(current.slug)

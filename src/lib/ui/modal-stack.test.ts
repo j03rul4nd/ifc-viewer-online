@@ -35,6 +35,17 @@ describe('the order is the order things were opened', () => {
     resetPanelClosers()
   })
 
+  it('leaves the panels when it shows something of the one it was opened from', () => {
+    const closePanels = vi.fn(), closeOther = vi.fn()
+    addPanelCloser(closePanels)
+    pushModal('export', closeOther)
+    closePanels.mockClear()
+    pushModal('photo', () => {}, true)
+    expect(closePanels).not.toHaveBeenCalled()
+    expect(closeOther).toHaveBeenCalledTimes(1)
+    resetPanelClosers()
+  })
+
   it('starts above the floating panels', () => {
     pushModal('a')
     expect(modalZIndex('a')).toBeGreaterThanOrEqual(MODAL_BASE_Z)

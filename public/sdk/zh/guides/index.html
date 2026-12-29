@@ -341,7 +341,7 @@ table.stack thead{position:absolute;clip-path:inset(50%)}table.stack :is(tbody,t
       </div>
     </div>
   </header>
-<div class="docs"><aside class="side"><p class="ver">IFC Viewer SDK<a href="/sdk/zh/versions/">1.22.0</a></p>
+<div class="docs"><aside class="side"><p class="ver">IFC Viewer SDK<a href="/sdk/zh/versions/">1.23.0</a></p>
 <div class="find"><input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-list" aria-label="搜索文档" placeholder="搜索文档" data-index="/sdk/search/zh.json" data-none="没有匹配的内容"><kbd aria-hidden="true">/</kbd><ul id="q-list" role="listbox" aria-label="搜索文档" hidden></ul></div>
 <details open><summary>目录</summary><script>if(!matchMedia('(min-width:1000px)').matches)document.currentScript.parentNode.open=false</script><nav aria-label="IFC Viewer SDK"><ul><li><a href="/sdk/zh/">概览</a></li><li><a href="/sdk/zh/accounts/">客户与他们的模型</a></li><li><a href="/sdk/zh/guides/" aria-current="page">指南</a><ul><li><a href="#files">加载多种数据</a></li><li><a href="#concepts">核心概念</a></li><li><a href="#recipes">范例</a></li><li><a href="#validation">校验生命周期</a></li><li><a href="#faq">疑难排查</a></li></ul></li><li><a href="/sdk/zh/reference/">参考</a></li><li><a href="/sdk/zh/versions/">版本</a></li></ul></nav>
 <ul class="side-end"><li><a href="/sdk/sdk.md">全部内容合为一个 Markdown 文件，供 AI 助手使用（英文）</a></li><li><a href="https://github.com/j03rul4nd/ifc-viewer-online">源代码（MIT）</a></li></ul></details></aside>
@@ -392,7 +392,7 @@ res.specs.forEach((spec) =&gt; {
 <span class="t-kw">const</span> res = <span class="t-kw">await</span> viewer.checkEir(profile);   <span class="t-com">// same IdsResult as checkIds</span>
 res.specs.forEach((spec) =&gt; {
   spec.failures.forEach((f) =&gt; row(spec.name, f.globalId, f.reasons.join(<span class="t-str">" · "</span>)));
-});</code></pre></figure></div><div class="recipe"><h3 id="rec15"><a class="hash" href="#rec15">你应用中的产品页</a></h3><p>固定版本，交出文件，展示厂商写在类型里的数据：传热系数、抗风压等级、制造商。</p><figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="已复制！">复制</button></figcaption><pre tabindex="0"><code><span class="t-kw">import</span> { IfcViewer } <span class="t-kw">from</span> <span class="t-str">"https://www.ifcvieweronline.eu/sdk/1.22.0/ifc-viewer.es.js"</span>;
+});</code></pre></figure></div><div class="recipe"><h3 id="rec15"><a class="hash" href="#rec15">你应用中的产品页</a></h3><p>固定版本，交出文件，展示厂商写在类型里的数据：传热系数、抗风压等级、制造商。</p><figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="已复制！">复制</button></figcaption><pre tabindex="0"><code><span class="t-kw">import</span> { IfcViewer } <span class="t-kw">from</span> <span class="t-str">"https://www.ifcvieweronline.eu/sdk/1.23.0/ifc-viewer.es.js"</span>;
 
 <span class="t-kw">const</span> viewer = <span class="t-kw">await</span> IfcViewer.create(<span class="t-str">"#product-3d"</span>, {
   ui: <span class="t-str">"embed"</span>,               <span class="t-com">// 3D + properties, Validate and Measure only</span>

@@ -1,7 +1,8 @@
 // ─── elevation tests (pure parts) ─────────────────────────────────────────────
 
-import { describe, it, expect } from 'vitest'
-import { decodeTerrarium, pixelOffset, terrariumTileUrl } from './elevation'
+import { afterEach, describe, it, expect, vi } from 'vitest'
+import { demSourceFor, resetDemSourceFailures } from './dem-sources'
+import { decodeTerrarium, pixelOffset, sampleElevation, terrariumTileUrl } from './elevation'
 
 describe('decodeTerrarium', () => {
   it('decodes sea level (0 m): R=128 G=0 B=0', () => {
@@ -43,5 +44,24 @@ describe('terrariumTileUrl', () => {
     expect(terrariumTileUrl(13, 4093, 3050)).toBe(
       'https://elevation-tiles-prod.s3.amazonaws.com/terrarium/13/4093/3050.png',
     )
+  })
+})
+
+describe('one height where the deepest zoom does not exist', () => {
+  afterEach(() => { vi.unstubAllGlobals(); resetDemSourceFailures() })
+
+  it('is read from the zoom above, and the survey stays in use', async () => {
+    const asked: string[] = []
+    vi.stubGlobal('fetch', async (url: string) => {
+      asked.push(url.replace('https://tiles.mapterhorn.com/', '').split('/')[0])
+      return asked.length === 1 ? new Response(null, { status: 404 }) : new Response(new Blob([new Uint8Array(4)]))
+    })
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 512, height: 512, close() {} }))
+    // Terrarium for -0.5 m: 32767.5 = 127, 255, 128.
+    const data = new Uint8ClampedArray(512 * 512 * 4).map((_, i) => [127, 255, 128, 255][i % 4])
+    vi.stubGlobal('OffscreenCanvas', class { getContext() { return { drawImage() {}, getImageData: () => ({ data }) } } })
+    expect(await sampleElevation(52.0115, 4.359)).toBe(-0.5)
+    expect(asked).toEqual(['15', '14'])
+    expect(demSourceFor(52.0115, 4.359).id).toBe('mapterhorn-nl')
   })
 })

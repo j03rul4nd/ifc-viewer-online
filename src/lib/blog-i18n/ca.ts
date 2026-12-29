@@ -19,6 +19,12 @@ import './scenes-ca'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_CA } from './reality-capture-ca'
 import { PERFORMANCE_POSTS_CA } from './performance-ca'
+import { REAL_PLACE_POSTS_CA } from './real-places-ca'
+import { LIVING_MODEL_POSTS_CA } from './living-models-ca'
+import { BUILT_MODEL_POSTS_CA } from './built-models-ca'
+import { SNOW_GONDOLA_POST_CA } from './snow-gondola-ca'
+import { WIND_TURBINE_POST_CA } from './wind-turbine-ca'
+import { CANAL_HOUSE_POST_CA } from './canal-house-ca'
 import { EXPORT_SYMPTOM_POSTS_CA } from './export-symptoms-ca'
 
 export const BLOG_POSTS_CA: BlogPost[] = [
@@ -11449,7 +11455,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         id: "gsi",
-        title: "Llista de tessel·les (tessel·les d'elevació DEM10B)",
+        title: "Llista de tessel·les (tessel·les d'elevació DEM5A, DEM10B)",
         source: "Geospatial Information Authority of Japan",
         url: "https://maps.gsi.go.jp/development/ichiran.html",
         note: "El terreny sobre el qual se situen els models al Japó.",
@@ -11563,7 +11569,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Tots dos models estan georeferenciats en JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) i se situen sobre les tessel·les d'elevació de 10 m del GSI",
+          "Tots dos models estan georeferenciats en JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) i se situen sobre les tessel·les d'elevació del GSI (làser de 5 m al voltant del model, 10 m més lluny)",
           { cite: "gsi" },
           ". El nord de la quadrícula del sistema de coordenades pla difereix del nord veritable en uns 0,08° aquí. És poc, i el visor ho treu igualment, de manera que els models miren cap al mateix lloc que el mapa.",
         ],
@@ -11602,7 +11608,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           "Un tren és a una estació o entre dues. Per això el rètol s'il·lumina per a un tren a Tochōmae o per a un que n'acaba de sortir.",
           "Els autobusos de Toei no es segueixen per GPS. Cadascun se situa a l'última parada que ha passat, de manera que el pal s'il·lumina durant 10 minuts després que hi hagi passat un autobús.",
           "L'estat de la línia només informa de retards de 15 minuts o més, i el seu text és en japonès.",
-          "El terreny de 10 m es llegeix uns 3 m per sobre de l'altura topogràfica a Tochōmae, i uns 2 m per sobre a Waseda. Els models se situen sobre la superfície del terreny i no a les seves altures topogràfiques.",
+          "Al costat dels models, el terreny surt de l'aixecament làser de 5 m i queda a menys de 0,2 m de l'altura que declara cada fitxer. Més lluny és el model de 10 m, que en aquests dos punts marcava entre 2 i 3 m de més.",
           "Els models són reconstruccions il·lustratives, no els registres dels operadors.",
         ],
       },
@@ -16124,7 +16130,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "3. Contenidor incorrecte" },
       {
         type: "p",
-        text: "L'element té un contenidor, però és l'incorrecte — col·locat directament dins d'IfcSite en lloc de dins d'una planta. La col·locació a nivell d'emplaçament només és vàlida per a elements d'infraestructura. Parets o pilars dins d'IfcSite confondran totes les eines posteriors, de Navisworks a Solibri.",
+        text: "L'element té un contenidor, però és l'incorrecte — col·locat directament dins d'IfcSite en lloc de dins d'una planta. L'esquema ho permet, i és correcte per a canonades, urbanització o un mur de jardí. Les parets o els pilars de l'edifici dins d'IfcSite confondran totes les eines posteriors, de Navisworks a Solibri.",
       },
       { type: "h2", text: "4. Agregats trencats" },
       {
@@ -20575,7 +20581,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         items: [
           "Unicitat del GlobalId: cada entitat IfcRoot ha de tenir un GlobalId únic de 22 caràcters amb l'alfabet base-64 de l'IFC. Els GlobalId duplicats són una infracció de l'esquema que els parsers accepten però que corromp en silenci els fluxos de treball de BCF, el versionat del CDE i els registres d'actius de FM.",
           "Compliment del format del GlobalId: el primer caràcter d'un GlobalId IFC vàlid només pot codificar valors de 0 a 3 (dos bits significatius d'un UUID de 128 bits). Els scripts que trunquen UUID de manera ingènua produeixen caràcters inicials fora de rang — invàlids segons l'especificació, però tolerats per la majoria de parsers i rebutjats pels validadors estrictes. La nostra comprovació mira la longitud i els caràcters, no aquest primer.",
-          "Completesa de la jerarquia espacial: l'esquema IFC exigeix IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey. Els nodes que falten (un Building directament sota Project, elements físics dins d'IfcSite) són infraccions de l'esquema amb conseqüències reals més avall en el procés.",
+          "Completesa de la jerarquia espacial: l'esquema IFC exigeix IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey. Els nodes que falten (un Building directament sota Project, una planta fora de qualsevol edifici) són infraccions de l'esquema amb conseqüències reals més avall en el procés.",
           "Integritat de la cadena IfcRelAggregates: les entitats de relació que construeixen l'arbre espacial han de referenciar entitats existents. Les referències penjants — quan una relació apunta a una entitat suprimida o inexistent — trenquen la navegació de l'arbre en totes les eines més avall en el procés.",
           "IfcRelContainedInSpatialStructure: els elements físics han d'estar continguts en un element espacial (normalment IfcBuildingStorey). Els elements sense relació de contenció són orfes — invisibles en la navegació espacial de la majoria d'eines.",
           "Exactament un IfcProject: tot fitxer IFC vàlid ha de contenir exactament un IfcProject com a arrel de la jerarquia. Els submodels que l'ometen es parsegen sense error però no tenen cap ancoratge espacial.",
@@ -26630,5 +26636,11 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   ...GIS_SEARCH_POSTS_CA,
   ...REALITY_POSTS_CA,
   ...PERFORMANCE_POSTS_CA,
+  ...REAL_PLACE_POSTS_CA,
+  ...LIVING_MODEL_POSTS_CA,
+  ...BUILT_MODEL_POSTS_CA,
+  SNOW_GONDOLA_POST_CA,
+  WIND_TURBINE_POST_CA,
+  CANAL_HOUSE_POST_CA,
   ...EXPORT_SYMPTOM_POSTS_CA,
 ]

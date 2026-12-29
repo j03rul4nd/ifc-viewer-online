@@ -40,6 +40,7 @@ import {
   type RichText,
 } from '../../src/lib/blog-posts'
 // Every language, the lazily-loaded zh/ja/th packs included: the build needs them all.
+import { articleData, articleTag, blogCard, cardsPath } from '../../src/lib/blog-card'
 import { EVERY_BLOG_POST } from '../../src/lib/blog-i18n'
 import { filterBlogPosts, getBlogHubCopy, sortBlogPosts } from '../../src/lib/blog-hub'
 import { editorialCopy } from '../../src/lib/blog-editorial-copy'
@@ -211,6 +212,8 @@ interface PageMeta {
   alternates?: Array<{ lang: string; href: string }>
   ogType?: 'website' | 'article'
   bodyFallback?: string
+  /** The article as data, for the blog's script (blog-card.ts). */
+  data?: string
   publishedTime?: string
   modifiedTime?: string
   /** Keep the page out of search results (unlisted posts). */
@@ -323,7 +326,11 @@ function tweakHtml(template: string, meta: PageMeta): string {
     ? `<link rel="preload" as="image" href="${esc(preferredImage)}"${meta.imageSrcSet ? ` imagesrcset="${esc(meta.imageSrcSet)}" imagesizes="${HERO_SIZES}"` : ''} fetchpriority="high" />`
     : ''
 
-  html = html.replace('</head>', `  ${hreflang}\n  ${ogAlt}\n  ${twitterAlt}\n  ${articleMeta}\n  ${imagePreload}\n  ${jsonLd}\n</head>`)
+  // The cards of the language, asked for before the script that wants them has loaded.
+  const cards = `<link rel="preload" as="fetch" crossorigin href="${process.env.BASE_PATH || '/'}${cardsPath(meta.lang)}" />`
+  if (meta.data) html = html.replace('</body>', () => `  ${meta.data}\n</body>`)
+
+  html = html.replace('</head>', `  ${cards}\n  ${hreflang}\n  ${ogAlt}\n  ${twitterAlt}\n  ${articleMeta}\n  ${imagePreload}\n  ${jsonLd}\n</head>`)
 
   if (meta.bodyFallback) {
     html = html.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>\s*/gi, '')
@@ -427,6 +434,7 @@ function postImages(post: BlogPost): SearchImage[] {
         width: block.width,
         height: block.height,
       })
+      if (block.before) add({ url: mediaUrl(block.before.src), caption: block.before.alt, credit: block.credit, license: block.license, width: block.width, height: block.height })
     } else if (block.type === 'tool-demo' || block.type === 'spatial-demo' || block.type === 'sketch-demo') {
       // A live demo shows its poster until the reader starts it — for a
       // crawler, the poster is the picture of the demo. The twin posts'
@@ -576,7 +584,8 @@ function renderFallbackBlock(block: ContentBlock, prefix: string): string {
     case 'image': {
       const width = block.width ? ` width="${block.width}"` : ''
       const height = block.height ? ` height="${block.height}"` : ''
-      return `<figure><img src="${esc(mediaUrl(localizedSrc(block.src, block.localized, langOf(prefix))))}" alt="${esc(block.alt)}"${width}${height} loading="lazy" decoding="async" />${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure>`
+      const before = block.before ? `<figure><img src="${esc(mediaUrl(block.before.src))}" alt="${esc(block.before.alt)}"${width}${height} loading="lazy" decoding="async" /><figcaption>${esc(block.before.labels[0])}</figcaption></figure>` : ''
+      return `${before}<figure><img src="${esc(mediaUrl(localizedSrc(block.src, block.localized, langOf(prefix))))}" alt="${esc(block.alt)}"${width}${height} loading="lazy" decoding="async" />${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure>`
     }
     case 'spatial-demo':
       return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(shotSrc(block.poster, langOf(prefix))))}" alt="${esc(block.posterAlt)}" width="800" height="450" loading="lazy" decoding="async" /><figcaption>${esc(block.readyLabel ?? block.title)}</figcaption></figure></section>`
@@ -617,7 +626,7 @@ function renderFallbackBlock(block: ContentBlock, prefix: string): string {
     case 'pull-quote':
       return `<blockquote><p>${esc(block.text)}</p>${block.cite ? `<cite>${esc(block.cite)}</cite>` : ''}</blockquote>`
     case 'ebook-cta':
-      return `<aside><h2>${esc(block.headline ?? 'Free IFC delivery handbook')}</h2>${block.body ? `<p>${esc(block.body)}</p>` : ''}<p><a href="/${prefix}ebook/${block.book ? `${encodeURIComponent(block.book)}/` : ''}">${esc(block.cta ?? 'Get the free handbook')}</a></p></aside>`
+      return `<aside><h2>${esc(block.headline ?? 'Free IFC delivery handbook')}</h2>${block.body ? `<p>${esc(block.body)}</p>` : ''}<p><a href="/ebook/${block.book === 'bim-information' ? 'bim-information-management/' : ''}">${esc(block.cta ?? 'Get the free handbook')}</a></p></aside>`
     case 'table':
       return `<figure><table><thead><tr>${block.headers.map((header) => `<th>${esc(header)}</th>`).join('')}</tr></thead><tbody>${block.rows.map((row) => `<tr>${row.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure>`
   }
@@ -966,6 +975,10 @@ export function generateBlogPages(distDir: string): BlogPagesResult {
     const posts = postsFor(lang)
     if (posts.length === 0) continue
 
+    const cardsFile = path.join(distDir, cardsPath(lang))
+    mkdirSync(path.dirname(cardsFile), { recursive: true })
+    writeFileSync(cardsFile, JSON.stringify(allPostsFor(lang).map(blogCard)))
+
     const urlBase = `${SITE}/${cfg.prefix}blog/`
     const hubCopy = getBlogHubCopy(lang)
     const sortedPosts = sortBlogPosts(posts, 'newest')
@@ -1114,6 +1127,7 @@ export function generateBlogPages(distDir: string): BlogPagesResult {
             preloadImage: Boolean(post.heroImage),
             ogType: 'article',
             noindex: post.unlisted,
+            data: articleTag(articleData(post, (slug) => allPostsFor(lang).find((p) => p.slug === slug))),
             bodyFallback: postBody(post, cfg.prefix, primaryImage, heroSrcSet(post, distDir)),
             markdown: `${SITE}${markdownPath(post.slug, lang)}`,
             section: post.category,

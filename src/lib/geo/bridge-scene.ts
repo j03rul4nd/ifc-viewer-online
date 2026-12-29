@@ -13,6 +13,8 @@ import { latLonToNormalized } from './geo-math'
 import { planDecksSteps, WayGrid, type BridgeDecks, type Deck, type DeckOutline, type DeckTags } from './bridge-decks'
 import { appendGreatSpan, spanLine } from './bridge-spans'
 import { appendMappedPier, appendViaduct, PALE } from './bridge-viaduct'
+import { busRoads } from './bus-stops'
+import { appendElevatedGardens } from './chinese-elevated'
 import { appendMotorway, motorwaySignColour, planMotorwaySteps, type MotorwayTags } from './road-furniture-motorway'
 import type { Steps } from './steps'
 
@@ -35,6 +37,7 @@ export function waterTest(features: ReadonlyArray<OsmFeature>, local: (ring: Rea
 
 /** What keeps traffic on a deck of this class. */
 export function deckEdgeOf(f: OsmFeature | undefined): DeckEdge {
+  if (f?.style.timberRail) return 'timber'
   if (f?.kind !== 'road') return 'railing'
   const cls = f.style.highway
   if (cls === 'motorway' || cls === 'trunk' || cls === 'motorway_junction') return 'jersey'
@@ -105,9 +108,10 @@ function outlineSlab(sink: StructureSink, rings: P2[][], decks: ReadonlyArray<De
 }
 
 /** Beams, piers and abutments of every deck this layer draws. */
-export function* appendSceneDecks(sink: StructureSink, plan: BridgeDecks, liftM: (id: string) => number, rail: boolean): Steps<void> {
+export function* appendSceneDecks(sink: StructureSink, plan: BridgeDecks, liftM: (id: string) => number, rail: boolean, gardens = false): Steps<void> {
   for (const d of plan.decks) if (d.drawn) { yield* appendViaduct(sink, d, liftM(d.ids[0])); yield }
   for (const o of plan.slabs) if (o.of.some((d) => d.drawn && d.functional !== 'railway') ? !rail : rail && o.of.some((d) => d.drawn)) { outlineSlab(sink, [[...o.ring], ...o.holes.map((h) => [...h])], o.of, liftM); yield }
+  if (gardens && !rail) yield* appendElevatedGardens(sink, plan.decks, liftM)
   const m = sink.frame.mToN
   if (!rail) for (const p of plan.piers) { appendMappedPier(sink, p.ring, sink.frame.roadZ(p.e, p.g, p.ring[0].x, p.ring[0].y) / m - p.underM); yield }
   for (const g of plan.spans) if (g.drawn === !rail) {
@@ -123,9 +127,10 @@ export function* appendSceneDecks(sink: StructureSink, plan: BridgeDecks, liftM:
 export function* appendSceneMotorways(sink: StructureSink, features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions, works: SceneEarthworks, liftM: number): Steps<void> {
   const fast = new Map(features.filter((f) => f.kind === 'road' && (f.style.highway === 'motorway' || f.style.highway === 'trunk')).map((f) => [f.id, f]))
   if (!fast.size) return
+  const stopped = busRoads(features, [...fast.values()])
   const none: MotorwayTags = {}, tags = (id: string): MotorwayTags => {
     const s = fast.get(id)?.style
-    return s ? { highway: s.highway, link: s.link, oneway: s.oneway, reverse: s.onewayReverse, lit: s.lit, signed: s.signed, lanes: s.lanes, turnLanes: s.turnLanes, sidewalk: !!s.sidewalk && s.sidewalk.left + s.sidewalk.right > 0 } : none
+    return s ? { highway: s.highway, link: s.link, oneway: s.oneway, reverse: s.onewayReverse, lit: s.lit, signed: s.signed, lanes: s.lanes, turnLanes: s.turnLanes, sidewalk: stopped.has(id) || (!!s.sidewalk && s.sidewalk.left + s.sidewalk.right > 0) } : none
   }
   const grid = new WayGrid(works.ways)
   yield

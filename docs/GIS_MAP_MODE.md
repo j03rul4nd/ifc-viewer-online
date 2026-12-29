@@ -108,6 +108,22 @@ byte-identical to a build without the feature. This is the kill switch.
    models get a fresh `lastModified` per download, so their cache key — and
    therefore the saved placement — does not survive a re-download. User files
    opened from disk persist correctly.
+14. **Using the things of the map** (2026-12). Click, tap, or hold a finger on
+   a street, bridge, building, platform, wall, tree or post: it is outlined and
+   a card says what it is, its mapped name and its measures. **No measure is
+   shown without where it comes from**: mapped in OSM, measured on the map or
+   on the relief, or an estimate (from the storeys, worked out, typical), which
+   carries a ≈. The card gives the horizontal distance to the nearest model and
+   the height of its base and top against the thing, drawn in the scene; lists
+   what else is at the same spot (the tunnel under the square); links to the
+   element on openstreetmap.org; copies the data; zooms to it; hides it, listed
+   with the other hidden things of the map panel; and saves what is around as
+   GeoJSON with OSM's credit inside. Keyboard: **O** takes what is in the middle
+   of the view, again for the next thing around, Shift+O back, Esc out. Guests
+   (`ui=client`) get the facts without hiding or export; an embed only tells its
+   host (`map-feature-picked`), and the scene explorer shows the card in its own
+   place. While measuring, the pointer snaps to kerbs, street axes, wall lines
+   and platform edges.
 
 ## Architecture (file map)
 
@@ -149,10 +165,12 @@ byte-identical to a build without the feature. This is the kill switch.
 | Squares of trees, lamps and signals: culled, and drawn plainer when the difference is under a pixel | `src/lib/geo/city-levels.ts` |
 | A layer over the budget cut short around the site instead of left out | `src/lib/geo/city-lod-budget.ts` |
 | Which building of the district is pressed, in one mesh or in cells | `src/lib/geo/district-pick.ts` |
+| Things of the map: plan index and ray (pure) · measures with their basis (pure) · distance to a model (pure) · GeoJSON (pure) | `src/lib/geo/map-object-index.ts`, `map-object-info.ts`, `map-object-distance.ts`, `map-object-export.ts` |
+| Pressing them: outline, distance line, snaps, selection | `src/lib/geo/map-object-system.ts`, `src/components/geo/useMapObjects.ts`, `MapObjectCard.tsx` |
 | Scene presets + "which preset is this" (pure) | `src/lib/geo/scene-presets.ts` |
 | UI entry (lazy; composes only) | `src/components/GeoPanel.tsx` |
 | Every panel action — the ONE route both faces and the SDK bridge take | `src/components/geo/useGeoController.ts` |
-| Long-lived subscriptions: `sdk:site`, scene health, adaptive quality, canvas pick/hide | `src/components/geo/useGeoEffects.ts` |
+| Long-lived subscriptions: `sdk:site`, scene health, adaptive quality | `src/components/geo/useGeoEffects.ts` |
 | Header, primary action, scene status strip | `src/components/geo/chrome.tsx` |
 | Basic face (presets) · Advanced face (tabs) | `src/components/geo/QuickSetup.tsx`, `src/components/geo/AdvancedTabs.tsx` |
 | Advanced tab bodies | `src/components/geo/sections/*.tsx` |
@@ -177,6 +195,22 @@ Key invariants:
   `manualChunks` explicitly keeps `3d-tiles-renderer`/`proj4`/`leaflet` out of
   the eager vendor chunks — verify with `grep -c leaflet dist/assets/index-*.js`
   (must be 0) after touching the geo import graph.
+
+### Pressing the map, not its triangles (2026-12)
+
+The city is a few merged meshes: a triangle of the road layer cannot name its
+street. So `map-object-index` writes every mapped thing once as boxes and
+outlines in metres, in a plan grid of 32 m, at the height the vertical network
+solved, and a ray looks only into the cells it crosses. It is written in slices
+the first time somebody presses, and again after a rebuild. Buildings are cast
+in their mesh (`district-pick`), because their form is there and not in a tag.
+
+The canvas is shared and the order is fixed: an active tool, then the model,
+then a data layer, then the map. `viewer.lastPress()` says who took a press; a
+new tool that returns early from `onPointerUp` is already "taken". A new kind of
+feature appears by itself as "Object on the map": give it a word in `typeOf`
+and in `object.type` of the ten languages, and its measures in `describeObject`,
+each with a `FactBasis`. The test fails when a word is missing.
 
 ## Scene build scheduling (2026-09)
 
@@ -1106,8 +1140,9 @@ nothing here has been looked at on a phone.
 `geo-system.applyPlacement`/`placeSatellites`.
 
 - **Elevation source by site.** `dem-sources.ts` picks the ICGC *Model d'Elevacions
-  del Terreny 5 m* inside Catalonia, GSI DEM10B inside Japan (six boxes that leave
-  out Korea and Vladivostok), and the global terrarium mosaic elsewhere. ICGC and
+  del Terreny 5 m* inside Catalonia, GSI inside Japan (DEM5A, the 5 m laser survey, round
+  the site and DEM10B further out, `gsi-laser.ts`; six boxes that leave out Korea and
+  Vladivostok), and the global terrarium mosaic elsewhere. ICGC and
   GSI are bare earth, so the lower-envelope opening (meant to strip buildings from a
   surface model) is skipped for them. Measured over Pl. Catalunya, the ICGC model
   agreed with the stated `OrthogonalHeight` of eight surveyed IFCs within

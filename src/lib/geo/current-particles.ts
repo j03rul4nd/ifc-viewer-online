@@ -169,8 +169,9 @@ export function buildCurrentParticles(
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
       for (const v of ring) { x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y) }
       const flat = levels.get(f.id)
-      return { ring, x0, x1, y0, y1, level: flat ?? (() => { const l = waterLevelM(ring, frame, f.isSea === true); return () => l })() }
+      return { ring, x0, x1, y0, y1, still: !f.isSea && (f.style.waterBody === 'reservoir' || f.style.waterBody === 'lake'), level: flat ?? (() => { const l = waterLevelM(ring, frame, f.isSea === true); return () => l })() }
     })
+  const still = (x: number, y: number): boolean => areas.some((a) => a.still && x >= a.x0 && x <= a.x1 && y >= a.y0 && y <= a.y1 && inRing(x, y, a.ring))
   const surfaceAt = (own: (nx: number, ny: number) => number, x: number, y: number): number => {
     // What is SEEN there may be the terrain, not the water: a coarse DEM reads
     // metres above the sea over open water, and draws its drape on top of the
@@ -204,6 +205,8 @@ export function buildCurrentParticles(
       const n = Math.max(1, Math.ceil(segM / REACH_M))
       for (let k = 0; k < n; k++) {
         const t0 = k / n, t1 = (k + 1) / n
+        // The line of a river goes on through its reservoir; the water there stands.
+        if (still(p.x + (q.x - p.x) * ((t0 + t1) / 2), p.y + (q.y - p.y) * ((t0 + t1) / 2))) continue
         reaches.push({
           a: { x: p.x + (q.x - p.x) * t0, y: p.y + (q.y - p.y) * t0 },
           b: { x: p.x + (q.x - p.x) * t1, y: p.y + (q.y - p.y) * t1 },

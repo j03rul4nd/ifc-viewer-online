@@ -4,7 +4,9 @@ import React from 'react'
 import { NAV_LANGS } from '../lib/site-nav/site-nav'
 import SiteHeader from './site-header/SiteHeader'
 import { motion } from 'framer-motion'
-import { getBlogPost, getBlogPostsByLang, listedPosts, isBlogLanguageReady, loadBlogLanguage, type BlogPost, type ContentBlock, type RichText } from '../lib/blog-posts'
+import type { BlogCard } from '../lib/blog-card'
+import { areCardsReady, getArticle, getBlogCard, getListedCards, loadArticle, loadCards } from '../lib/blog-library'
+import type { BlogPost, ContentBlock, RichText } from '../lib/blog-posts'
 import * as Icons from './Icons'
 import { EBOOKS, PRIMARY_EBOOK, ebookById } from '../lib/ebook'
 import SpotlightCard  from './reactbits/SpotlightCard'
@@ -14,6 +16,7 @@ import BimoMascot                  from './mascot/BimoMascot'
 import TableOfContents, { extractHeadings, slugify } from './blog/TableOfContents'
 import CodeBlock                   from './blog/CodeBlock'
 import { BlogVideo }               from './blog/BlogVideo'
+import { BeforeAfter } from './blog/BeforeAfter'
 import ArticleTools                 from './blog/ArticleTools'
 import SiteFooter from './site-header/SiteFooter'
 import { articleToolsCopy } from '../lib/article-tools-copy'
@@ -319,7 +322,7 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
       )
 
     case 'related':
-      return <RelatedPoint to={block.to} section={block.section} why={block.why} />
+      return <RelatedPoint to={block.to} target={block.target} why={block.why} />
 
     case 'tool':
       return <ToolCard id={block.id} why={block.why} />
@@ -346,6 +349,7 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
       const src = asset(localizedSrc(block.src, block.localized, lang))
       const srcSet = block.srcSet?.map((item) => `${asset(localizedSrc(item.src, block.localized, lang))} ${item.width}w`).join(', ')
       const ui = editorialCopy(lang)
+      if (block.before) return <BeforeAfter after={block} before={block.before} />
       return (
         <AnnotatedImage
           annotations={block.annotations}
@@ -596,7 +600,7 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
 
 /** The post's picture: a real capture when it has one, else its topic tile. */
 function PostThumb({ post, sizes, eager = false, className = '' }: {
-  post: BlogPost
+  post: BlogCard
   sizes: string
   eager?: boolean
   className?: string
@@ -638,7 +642,7 @@ const TOPIC_ICONS: Record<string, typeof Icons.Check> = {
 
 /** One quiet line under a title: new or read, how long, and when. */
 function PostMeta({ post, read, copy, lang, topic = false }: {
-  post: BlogPost
+  post: BlogCard
   read: Set<string>
   copy: BlogHubCopy
   lang: string
@@ -660,7 +664,7 @@ function PostMeta({ post, read, copy, lang, topic = false }: {
 }
 
 interface PostItemProps {
-  post: BlogPost
+  post: BlogCard
   from: BlogSurface
   position: number
   read: Set<string>
@@ -792,13 +796,9 @@ function BlogFaqSection({ title, description, faqs }: {
 
 const TODAY = new Date()
 
-function hasDemo(post: BlogPost): boolean {
-  return post.content.some((b) => b.type === 'spatial-demo' || b.type === 'tool-demo' || b.type === 'ifc-demo' || b.type === 'embed-configurator' || b.type === 'foldable-check' || b.type === 'sketch-demo')
-}
-
 /** SPA link to a post, with the surface it was opened from for analytics. */
 function PostLink({ post, from, position, onNavigate, className, children }: {
-  post: BlogPost
+  post: BlogCard
   from: BlogSurface
   position?: number
   onNavigate: (slug: string) => void
@@ -854,8 +854,8 @@ const JOURNEY_ICONS: Record<string, typeof Icons.Check> = {
  * have seen something worth opening.
  */
 function Finder({ posts, topics, lang, copy, read, onOpenTopic, onNavigate }: {
-  posts: BlogPost[]
-  topics: Topic[]
+  posts: BlogCard[]
+  topics: Topic<BlogCard>[]
   lang: string
   copy: BlogHubCopy
   read: Set<string>
@@ -924,7 +924,7 @@ function Finder({ posts, topics, lang, copy, read, onOpenTopic, onNavigate }: {
 
 /** "Explore topic: Validation" — the way on to a topic's own page. */
 function TopicLink({ topic, lang, copy, from, onOpenTopic }: {
-  topic: Topic
+  topic: Topic<BlogCard>
   lang: string
   copy: BlogHubCopy
   from: BlogSurface
@@ -1034,7 +1034,7 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
   landingTheme: 'dark' | 'light'
   onToggleLandingTheme: () => void
 }) {
-  const posts    = React.useMemo(() => listedPosts(getBlogPostsByLang(lang)), [lang])
+  const posts    = React.useMemo(() => getListedCards(lang), [lang])
   const copy     = React.useMemo(() => getBlogHubCopy(lang), [lang])
   const chrome   = editorialCopy(lang).post
   const topics   = React.useMemo(() => topicsFor(posts, lang), [posts, lang])
@@ -1116,7 +1116,7 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
     // Recommend from the most recently published posts the reader has read.
     const readPosts = posts.filter((p) => read.has(p.slug))
     const seen = new Set<string>()
-    const out: BlogPost[] = []
+    const out: BlogCard[] = []
     for (const p of readPosts.slice(0, 5)) {
       for (const r of relatedPosts(p, posts, 6, read)) {
         if (read.has(r.post.slug) || seen.has(r.post.slug)) continue
@@ -1132,7 +1132,7 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
     const seen = new Set<string>()
     return posts.filter((p) => {
       const src = cardImage(p)?.src
-      if (p.categorySlug !== 'digital-twins' || !hasDemo(p) || above.has(p.slug) || !src || seen.has(src)) return false
+      if (p.categorySlug !== 'digital-twins' || !p.demo || above.has(p.slug) || !src || seen.has(src)) return false
       seen.add(src)
       return true
     }).slice(0, 3)
@@ -1421,8 +1421,8 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
 const HUB_CARDS = 9
 
 function TopicHubView({ topic, topics, lang, copy, read, inbound, onOpenTopic, onNavigateToPost }: {
-  topic: Topic
-  topics: Topic[]
+  topic: Topic<BlogCard>
+  topics: Topic<BlogCard>[]
   lang: string
   copy: BlogHubCopy
   read: Set<string>
@@ -1582,7 +1582,7 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
 }) {
   const bodyRef = React.useRef<HTMLDivElement>(null)
   const postTopic = React.useMemo(
-    () => topicsFor(listedPosts(getBlogPostsByLang(post.lang ?? 'en')), post.lang ?? 'en').find((t) => t.slug === post.categorySlug),
+    () => topicsFor(getListedCards(post.lang ?? 'en'), post.lang ?? 'en').find((t) => t.slug === post.categorySlug),
     [post.lang, post.categorySlug],
   )
   const recsNav = React.useMemo<RecsNav>(() => ({
@@ -1643,7 +1643,7 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
   ]
   const chrome = editorialCopy(post.lang ?? 'en').post
   // Topic CTAs: after the first block, around the middle, and at the end.
-  const ctaInterest = useBlogInterest(post, (slug) => getBlogPost(slug, post.lang ?? 'en'))
+  const ctaInterest = useBlogInterest(post, (slug) => getBlogCard(slug, post.lang ?? 'en'))
   const ctaProps = { interest: ctaInterest, slug: post.slug, category: post.categorySlug, lang: post.lang ?? 'en' }
   const midCtaIndex = midOfferIndex(post.content)
 
@@ -1888,26 +1888,34 @@ interface BlogProps {
 }
 
 /**
- * Whether the posts of `lang` are in memory, loading their pack if not (the
- * zh/ja/th libraries are fetched on demand — see blog-posts.ts).
+ * What the page needs, asked for if it is not here: the cards of the language and,
+ * on an article, its text (see blog-library.ts). An article is shown without the
+ * cards when only they fail: it loses the recommendations, not the reading.
  */
-function useBlogLanguage(lang: string): { state: 'ready' | 'loading' | 'failed'; retry: () => void } {
+function useBlogLibrary(lang: string, slug: string | null): { state: 'ready' | 'loading' | 'failed'; retry: () => void } {
   const [, rerender] = React.useReducer((n: number) => n + 1, 0)
-  const [failed, setFailed] = React.useState<string | null>(null)
+  const [failed, setFailed] = React.useState<{ at: string; cards: boolean; article: boolean } | null>(null)
   const [attempt, setAttempt] = React.useState(0)
-  const ready = isBlogLanguageReady(lang)
+  const at = `${lang}/${slug ?? ''}`
+  const cards = areCardsReady(lang)
+  const article = !slug || !!getArticle(slug, lang)
   React.useEffect(() => {
-    if (ready) return
+    if (cards && article) return
     let alive = true
     setFailed(null)
-    loadBlogLanguage(lang).then(
-      () => { if (alive) rerender() },
-      () => { if (alive) setFailed(lang) },
-    )
+    void Promise.allSettled([loadCards(lang), slug ? loadArticle(slug, lang) : undefined]).then(([c, a]) => {
+      if (!alive) return
+      if (c.status === 'rejected' || a.status === 'rejected') setFailed({ at, cards: c.status === 'rejected', article: a.status === 'rejected' })
+      else rerender()
+    })
     return () => { alive = false }
-  }, [lang, ready, attempt])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [at, cards, article, attempt])
+  const gone = failed?.at === at ? failed : null
+  // No card and no page: there is no such article, and the page below says so.
+  const missing = !!slug && cards && !getBlogCard(slug, lang)
   return {
-    state: ready ? 'ready' : failed === lang ? 'failed' : 'loading',
+    state: (cards && article) || (gone?.cards && slug && article) || (gone && missing) ? 'ready' : gone ? 'failed' : 'loading',
     retry: () => setAttempt((n) => n + 1),
   }
 }
@@ -1921,7 +1929,7 @@ function BlogMessage({ lang, theme, children }: { lang: string; theme: 'dark' | 
 }
 
 export default function Blog({ slug, lang = 'en', onNavigateToPost, onNavigateToBlog, onNavigateToLanding, landingTheme, onToggleLandingTheme }: BlogProps) {
-  const pack = useBlogLanguage(lang)
+  const pack = useBlogLibrary(lang, slug)
   const chrome = editorialCopy(lang).post
   if (pack.state === 'loading') {
     return (
@@ -1942,7 +1950,7 @@ export default function Blog({ slug, lang = 'en', onNavigateToPost, onNavigateTo
     )
   }
   if (slug) {
-    const post = getBlogPost(slug, lang)
+    const post = getArticle(slug, lang)
     if (!post) {
       return (
         <BlogMessage lang={lang} theme={landingTheme}>

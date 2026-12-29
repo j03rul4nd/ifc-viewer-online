@@ -51,6 +51,8 @@ export interface StationPart {
   /** +1 climbs along its points, −1 goes down. */
   climbs?: 1 | -1
   name?: string
+  /** Of a station: who runs it. */
+  operator?: string
 }
 
 export interface SolvedPart {
@@ -193,7 +195,8 @@ export function readStationParts(elements: ReadonlyArray<unknown>): StationPart[
       ...(Number.isFinite(width) && width > 0.6 ? { widthM: Math.min(30, width) } : {}),
       ...(/^\d+$/.test(t['step_count'] ?? '') && Number(t['step_count']) > 1 ? { steps: Math.min(400, Number(t['step_count'])) } : {}),
       ...(/^up|^\d/.test(incline) ? { climbs: 1 as const } : /^down|^-\d/.test(incline) ? { climbs: -1 as const } : {}),
-      ...(t['name'] ?? t['ref'] ? { name: t['name'] ?? t['ref'] } : {}),
+      ...(t['name'] ?? (kind === 'station' ? undefined : t['ref']) ? { name: t['name'] ?? t['ref'] } : {}),
+      ...(kind === 'station' && t['operator'] ? { operator: t['operator'] } : {}),
     }
     if (el.type === 'node') {
       if (Number.isFinite(el.lat) && Number.isFinite(el.lon)) out.push({ id, ...base, points: [{ lat: el.lat!, lon: el.lon! }] })
@@ -253,6 +256,14 @@ export function stationPartsOf(features: ReadonlyArray<OsmFeature>): StationPart
   for (const f of features) for (const p of f.style?.stationParts ?? []) if (!out.has(p.id)) out.set(p.id, p)
   return [...out.values()]
 }
+
+/**
+ * What of a map the trains of a station need before the city is built. With its
+ * platforms the tunnels too, although they are not seen: they say which track
+ * goes to which station, and without them a train stands at the wrong platform.
+ */
+export const isTrainTunnel = (f: OsmFeature): boolean =>
+  f.style.railKind === 'platform' || !!f.style.stationParts || (f.kind === 'rail' && f.vertical?.structure === 'tunnel')
 
 // ── Solving ───────────────────────────────────────────────────────────────────
 

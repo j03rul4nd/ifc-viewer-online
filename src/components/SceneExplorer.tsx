@@ -25,7 +25,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ViewerAPI, IFCItemData } from '../lib/viewer'
 import type { SelectedInfo } from '../types'
-import { useTwinDeviceStore, selectShownReadings } from '../stores/twinDeviceStore'
+import { useTwinDeviceStore, selectBindings, selectShownReadings } from '../stores/twinDeviceStore'
 import { useValidationStore } from '../stores/validationStore'
 import { useSceneStore } from '../stores/sceneStore'
 import { useVectorLayerStore } from '../stores/vectorLayerStore'
@@ -35,6 +35,7 @@ import { buildCatalog, buildGuidIndex, resolveLocs } from '../lib/twin/devices'
 import { flattenProperties } from '../lib/twin/flatten-props'
 import { bindingItems, modelItems } from '../lib/scene-explore/explore-items'
 import { localizeBindings } from '../lib/twin/localize'
+import { measuredWords } from '../lib/twin/label-text'
 import { isTopPose, orbitPose, topPose, zoomPose, type Pose } from '../lib/scene-explore/camera-moves'
 import { currentPose, focusBox, focusElements, stepCamera } from '../lib/scene-explore/focus'
 import { TwinLiveSection } from './TwinLiveSection'
@@ -43,6 +44,11 @@ import ItOpsImpact, { ITOPS_CTA_HREF } from './ItOpsImpact'
 import { useItOpsStory } from '../lib/twin/itops-story'
 import { bootedScene } from '../lib/scene-doc/scene-boot'
 import { ifcClassLabel } from '../lib/scene-explore/ifc-class-label'
+import { useMapObjectStore } from '../stores/mapObjectStore'
+import { FieldValue } from './FieldValue'
+
+/** The card of a thing of the map. Lazy: it comes with the map's own code, which a scene without one never loads. */
+const MapObjectBody = React.lazy(() => import('./geo/MapObjectCard').then((m) => ({ default: m.MapObjectBody })))
 
 interface Props {
   viewerApiRef: React.MutableRefObject<ViewerAPI | null>
@@ -60,6 +66,12 @@ export default function SceneExplorer({ viewerApiRef, selected, homePose }: Prop
   const { t } = useTranslation('viewer')
   const featureSel = useVectorLayerStore((s) => s.selected)
   const mapTarget = useInspectorStore((s) => (s.target?.kind === 'map-feature' ? s.target : null))
+  const mapObject = useMapObjectStore((s) => s.selection)
+  // The card on the right shows what was pressed, the map's things too: the floating one stands down.
+  useEffect(() => {
+    useMapObjectStore.getState().setHosted(true)
+    return () => useMapObjectStore.getState().setHosted(false)
+  }, [])
   const [pick, setPick] = useState<{ kind: PickKind; at: number } | null>(null)
   const lastFeatureAt = useRef(0)
 
@@ -111,7 +123,13 @@ export default function SceneExplorer({ viewerApiRef, selected, homePose }: Prop
           aria-label={t('explorer.cardLabel')} data-testid="scene-explorer-card">
           {pick.kind === 'element' && selected && <ElementCard viewerApiRef={viewerApiRef} selected={selected} onClose={closeCard} />}
           {pick.kind === 'feature' && <FeatureCard onClose={closeCard} />}
-          {pick.kind === 'map' && mapTarget && <MapFeatureCard target={mapTarget} onClose={closeCard} />}
+          {pick.kind === 'map' && mapTarget && (
+            <React.Suspense fallback={null}>
+              {mapObject?.info.id === mapTarget.id
+                ? <MapObjectBody key={mapObject.info.id} selection={mapObject} viewerApiRef={viewerApiRef} canEdit={false} onClose={closeCard} />
+                : <MapFeatureCard target={mapTarget} onClose={closeCard} />}
+            </React.Suspense>
+          )}
         </aside>
       )}
     </>
@@ -220,12 +238,12 @@ function NavDock({ viewerApiRef, onHome }: { viewerApiRef: React.MutableRefObjec
 // ── Explore: the twin's live points and the scene's models ───────────────────
 
 function ExploreMenu({ viewerApiRef }: { viewerApiRef: React.MutableRefObject<ViewerAPI | null> }) {
-  const { t, i18n } = useTranslation('viewer')
+  const { t, i18n } = useTranslation(['viewer', 'layers'])
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const close = React.useCallback(() => setOpen(false), [])
   useDismiss(menuRef, open, close)
-  const bindings = useTwinDeviceStore((s) => s.bindings)
+  const bindings = useTwinDeviceStore(selectBindings)
   const readings = useTwinDeviceStore(selectShownReadings)
   const timeAt = useTwinDeviceStore((s) => s.timeAt)
   const models = useSceneStore((s) => s.models)
@@ -233,9 +251,13 @@ function ExploreMenu({ viewerApiRef }: { viewerApiRef: React.MutableRefObject<Vi
   const now = timeAt ?? Date.now()
   // Names in the reader's language: a scene's bindings and rules may carry `names`.
   const lang = i18n.language || 'en'
-  const live = useMemo(() => bindingItems(localizeBindings(bindings, lang), readings, now), [bindings, lang, readings, now])
+  // Two groups: what comes from data, and colours that only say what each piece is.
+  const [live, key] = useMemo(() => {
+    const rows = bindingItems(localizeBindings(bindings, lang), readings, now, measuredWords((k, o) => String(t(k as never, (o ?? {}) as never)), lang))
+    return [rows.filter((r) => !r.fixed), rows.filter((r) => r.fixed && r.color)]
+  }, [bindings, lang, readings, now, t])
   const modelRows = useMemo(() => modelItems(models), [models])
-  if (live.length === 0 && modelRows.length < 2) return null
+  if (live.length + key.length === 0 && modelRows.length < 2) return null
 
   const goToBinding = async (id: string): Promise<void> => {
     const v = viewerApiRef.current
@@ -257,7 +279,7 @@ function ExploreMenu({ viewerApiRef }: { viewerApiRef: React.MutableRefObject<Vi
     const h = { x: b.size.x / 2, y: b.size.y / 2, z: b.size.z / 2 }
     focusBox(v, { min: { x: b.center.x - h.x, y: b.center.y - h.y, z: b.center.z - h.z }, max: { x: b.center.x + h.x, y: b.center.y + h.y, z: b.center.z + h.z } })
   }
-  const liveCount = live.filter((r) => r.state === 'live').length
+  const liveCount = live.filter((r) => r.state === 'live' && !r.measured).length
 
   return (
     <div ref={menuRef} className="relative pointer-events-auto">
@@ -274,24 +296,24 @@ function ExploreMenu({ viewerApiRef }: { viewerApiRef: React.MutableRefObject<Vi
       {open && (
         <div className="absolute left-0 top-full mt-1.5 w-[300px] max-w-[calc(100vw-1rem)] max-h-[min(420px,calc(100vh-4rem))] overflow-y-auto overscroll-contain rounded-[11px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_97%,transparent)] shadow-2xl p-1.5 z-[24]"
           data-testid="scene-explore-list">
-          {live.length > 0 && (
-            <>
-              <div className="px-2 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)]">{t('explorer.live')}</div>
-              {live.map((r) => (
+          {[{ title: t('explorer.live'), rows: live }, { title: t('layers:legend.title'), rows: key }].map(({ title, rows }) => rows.length > 0 && (
+            <React.Fragment key={title}>
+              <div className="px-2 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)]">{title}</div>
+              {rows.map((r) => (
                 <button key={r.id} type="button" onClick={() => void goToBinding(r.id)}
                   className="w-full flex items-center gap-2 px-2 py-1.5 max-md:py-2.5 rounded-[8px] text-left hover:bg-[var(--bg-hover)]">
                   <span className="w-2.5 h-2.5 rounded-full shrink-0 border border-[var(--border-strong)]" style={{ background: r.color ?? 'transparent' }} aria-hidden />
                   <span className="flex-1 min-w-0">
                     <span className="block text-[12px] truncate">{r.name}</span>
                     <span className="block text-[10.5px] text-[var(--text-faint)] truncate">
-                      {r.state === 'live' ? (r.ruleName ?? t('explorer.state.live')) : t(`explorer.state.${r.state}`)}
+                      {r.fixed ? null : r.measured && r.value !== null ? r.value : r.state === 'live' ? (r.ruleName ?? t('explorer.state.live')) : t(`explorer.state.${r.state}`)}
                     </span>
                   </span>
-                  {r.value !== null && <span className="shrink-0 font-mono tabular-nums text-[12px]">{r.value}</span>}
+                  {r.value !== null && !r.measured && <span className="shrink-0 font-mono tabular-nums text-[12px]">{r.value}</span>}
                 </button>
               ))}
-            </>
-          )}
+            </React.Fragment>
+          ))}
           {modelRows.length > 0 && (
             <>
               <div className="px-2 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)]">{t('explorer.models')}</div>
@@ -495,7 +517,7 @@ function FeatureCard({ onClose }: { onClose: () => void }) {
         <h3 className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)] mb-0.5">{tv('explorer.attributes')}</h3>
         {rows.length === 0
           ? <p className="text-[12px] text-[var(--text-faint)] py-2">{t('selected.noProps')}</p>
-          : <dl>{rows.slice(0, 200).map((r) => <Row key={r.path} label={r.path}>{r.display}</Row>)}</dl>}
+          : <dl>{rows.slice(0, 200).map((r) => <Row key={r.path} label={r.path}><FieldValue text={r.display} /></Row>)}</dl>}
         {layer.attribution && <p className="mt-2 text-[10px] text-[var(--text-faint)]">{layer.attribution}</p>}
       </div>
     </>

@@ -133,7 +133,8 @@ export function SwitchRow({ label, checked, onChange, disabled = false, busy = f
   return (
     <label
       className={[
-        'flex items-center gap-2 rounded-[7px] -mx-1 px-1 transition-colors',
+        // The hidden box is placed in its row: placed in the page, the keyboard scrolled the whole viewer to reach it.
+        'relative flex items-center gap-2 rounded-[7px] -mx-1 px-1 transition-colors',
         compact ? 'py-1' : 'py-1.5',
         // A finger needs the whole row; 26x15 switches are a pointer size.
         'max-md:min-h-[44px]',

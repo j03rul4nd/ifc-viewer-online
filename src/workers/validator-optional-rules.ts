@@ -11,6 +11,7 @@ import {
   type IfcAPI,
 } from 'web-ifc'
 import type { ValidationIssue } from '../types'
+import { definitionsOf } from '../lib/ifc-property-assignments'
 import { ifcClassNameFromCode } from '../lib/ifc-type-names'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -29,16 +30,6 @@ function str(v: AnyLine): string | null {
   return v && typeof v === 'object' && typeof v.value === 'string' ? v.value : null
 }
 
-/**
- * RelatingPropertyDefinition as a list of ids, from the RAW line: IFC4 allows
- * a set of psets there, and web-ifc's typed GetLine drops such a set.
- */
-export function definitionIds(api: IfcAPI, modelId: number, relId: number): number[] {
-  const d = api.GetRawLineData(modelId, relId)?.arguments?.[5] as AnyLine
-  const list = Array.isArray(d) ? d : [d]
-  return list.map(refId).filter((x: number | null): x is number => x !== null)
-}
-
 interface PsetUse { rels: number[]; firstElem: number | null }
 
 /** psetId → rels defining it + lowest element id it is attached to. */
@@ -54,9 +45,7 @@ function psetUses(api: IfcAPI, modelId: number): Map<number, PsetUse> {
       const id = refId(r)
       if (id !== null && (first === null || id < first)) first = id
     }
-    let defs: number[]
-    try { defs = definitionIds(api, modelId, relId) } catch { continue }
-    for (const psetId of defs) {
+    for (const psetId of definitionsOf(api, modelId, relId, rel)) {
       const u = uses.get(psetId) ?? { rels: [], firstElem: null }
       u.rels.push(relId)
       if (first !== null && (u.firstElem === null || first < u.firstElem)) u.firstElem = first

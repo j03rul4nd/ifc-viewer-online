@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 /**
  * Buttons standing on the right edge under the tool rail (the eye, the map's
  * compass) say how far up from the viewer's bottom they reach, and the rail ends
- * above the highest: it scrolls, where they would just be covered. Without any,
+ * above the highest: what does not fit goes under its "More tools" button. Without any,
  * index.css reserves the camera button's own height.
  */
 const reserves = new Map<string, number>()

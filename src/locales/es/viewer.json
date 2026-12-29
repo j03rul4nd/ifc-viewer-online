@@ -441,7 +441,8 @@
       "close": "Cerrar el recorrido",
       "finish": "Explorar por tu cuenta",
       "resume": "Recorrido guiado",
-      "now": "En vivo ahora"
+      "now": "En vivo ahora",
+      "simulated": "Simulado"
     },
     "itops": {
       "label": "Tu oficina, en vivo",
@@ -515,6 +516,11 @@
           "text": "Sin esto, los problemas tardan horas en descubrirse y cuestan trabajo perdido y desplazamientos. Con esto: 10 segundos y la sala exacta. Unos 12.000 € al año por oficina. Funciona en el navegador sobre los planos de tus edificios, sin instalar nada."
         }
       }
+    },
+    "measured": {
+      "now": "{{value}} · medido el {{when}}",
+      "old": "Sin medición reciente · última: {{when}}",
+      "none": "Sin medición reciente"
     }
   },
   "overlayHud": {

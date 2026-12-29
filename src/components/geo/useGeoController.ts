@@ -13,6 +13,7 @@
 // both. Sections read the store and call these actions — nothing else.
 
 import type { SubsurfaceMode } from '../../lib/geo/subsurface'
+import { outOfSight, viewFor } from '../../lib/geo/tunnel-set'
 import { orthoOffsetPx } from '../../lib/geo/ortho-metadata'
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -28,6 +29,7 @@ import { createLogger } from '../../lib/logger'
 import { facilityKindFromTree, type FacilityKind } from '../../lib/geo/context-suppression'
 import { modelKind } from '../../lib/geo/model-kind'
 import { ensureGeorefExtracted } from '../../lib/geo/geo-extract-runner'
+import { filedBounds } from './filed-bounds'
 import { resolvePlacement, placementFromExtraction, savePlacement, clearPlacement, siteCoordinatesFor } from '../../lib/geo/placement'
 import { registerCustomProj4, resolveCrs } from '../../lib/geo/crs'
 import {
@@ -302,14 +304,17 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     withGeo((geo) => geo.setTerrainExaggeration(clamped))
   }, [withGeo])
 
+  /** Nobody has chosen a view of the ground on this map yet; `ours`: the one shown was opened for a file nobody could see. */
+  const groundView = useRef({ chosen: false, ours: false })
   const setSubsurfaceMode = useCallback((mode: SubsurfaceMode): void => {
+    groundView.current = { chosen: true, ours: false }
     useGeoStore.getState().setSubsurfaceMode(mode)
     withGeo((geo) => geo.setSubsurfaceMode(mode))
   }, [withGeo])
 
   const setSubsurfaceLevel = useCallback((l: { name: string; y: number; nextY: number | null } | null): void => {
     useGeoStore.getState().setSubsurfaceLevel(l)
-    withGeo((geo) => geo.setSubsurfaceMode('cut', l))
+    withGeo((geo) => geo.setSubsurfaceMode(useGeoStore.getState().subsurfaceMode === 'under' ? 'under' : 'cut', l))
   }, [withGeo])
 
   const setSubsurfaceMarkers = useCallback((on: boolean): void => {
@@ -393,6 +398,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
         ),
         kinds: modelKindsNow(),
         keep: prefs.keptFeatures,
+        hostView: prefs.hostView,
       })
       // The geo system starts with an empty set, while these were struck out in
       // a previous session and the panel already lists them as hidden.
@@ -547,6 +553,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
   // ── Enable / disable ─────────────────────────────────────────────────────────
   const enableWithPlacement = useCallback(async (placement: GeoPlacement, g: GeorefExtraction | null): Promise<void> => {
     const epoch = useGeoStore.getState().startEnable()
+    groundView.current = { chosen: useGeoStore.getState().subsurfaceMode !== 'surface', ours: false }
     try {
       const geoPromise = getGeo()
       if (!geoPromise) throw new Error('viewer not ready')
@@ -560,9 +567,22 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       geo.setSubsurfaceMarkers(useGeoStore.getState().subsurfaceMarkers)
       geo.setAlignmentCallback(() => useGeoStore.getState().mapAligned())
       geo.setUndergroundCallback((c) => useGeoStore.getState().setUndergroundCounts(c))
+      geo.onFlatHosts((list) => useGeoStore.getState().setFlatHosts(list))
       geo.onHiddenByModels((list) => useGeoStore.getState().setHiddenByModels(list))
-      geo.onModelGrounds((list) => useGeoStore.getState().setModelDepths(Object.fromEntries(list.map((m) =>
-        [m.id, { topM: m.ground.topM, bottomM: m.ground.bottomM, mouths: m.ground.mouths }]))))
+      geo.onModelGrounds((list) => {
+        useGeoStore.getState().setModelDepths(Object.fromEntries(list.flatMap((m) =>
+          m.ids.map((id) => [id, { topM: m.ground.topM, bottomM: m.ground.bottomM + m.foundationM, mouths: m.ground.mouths }]))))
+        // Piles and footings are told apart only now: until then the whole box counted.
+        useGeoStore.getState().setBurial(geo.assessSubsurface())
+        // Only the fans of a tunnel, or its cables: the hill opens round them. After this measuring, not in it.
+        const hidden = outOfSight(list.map((m) => m.ground))
+        setTimeout(() => {
+          const st = useGeoStore.getState(), next = viewFor(hidden, { mode: st.subsurfaceMode, ...groundView.current })
+          if (!next || st.mapMode !== 'on') return
+          groundView.current.ours = next === 'cut'
+          st.setSubsurfaceMode(next); geo.setSubsurfaceMode(next)
+        }, 0)
+      })
       // Crash-loop guard: if iOS kills the page under this, the reload starts
       // in safe map mode instead of restoring the same heavy layers.
       const guard = armForMapEnable()
@@ -609,7 +629,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     const viewer = viewerApiRef.current
     if (!viewer) return
     const cacheKey = modelRegistry.get(activeModelId)?.opfsCacheKey ?? null
-    const bounds = viewer.getModelBounds(activeModelId)
+    const bounds = filedBounds(viewer, activeModelId)
     const resolved = resolvePlacement(cacheKey, g, bounds)
     if (resolved.ok) {
       await enableWithPlacement(resolved.value, g)
@@ -670,7 +690,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     const g = useGeoStore.getState().georefByModel[activeModelId]
     if (!g) return false
     const patched: GeorefExtraction = { ...g, epsgCode: code || g.epsgCode }
-    const r = placementFromExtraction(patched, viewer.getModelBounds(activeModelId))
+    const r = placementFromExtraction(patched, filedBounds(viewer, activeModelId))
     if (!r.ok) return false
     setFlow(null)
     const cacheKey = modelRegistry.get(activeModelId)?.opfsCacheKey
@@ -860,7 +880,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     const g = activeModelId ? s.georefByModel[activeModelId] : null
     if (refuseWithoutIfc(activeModelId)) return
     if (!placement || !activeModelId || !g?.siteExpressId) return
-    const site = siteCoordinatesFor(placement, viewerApiRef.current?.getModelBounds(activeModelId) ?? null, g.rotationDeg)
+    const site = siteCoordinatesFor(placement, filedBounds(viewerApiRef.current, activeModelId), g.rotationDeg)
     useEditorStore.getState().addCommand({
       id: crypto.randomUUID(),
       timestamp: Date.now(),

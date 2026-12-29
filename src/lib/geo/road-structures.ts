@@ -16,20 +16,26 @@
 // Sizes are the ordinary ones for each thing. None is surveyed: the mesh says so
 // in `userData.approximate`.
 
+import { stonyBed } from './track-detail'
 import * as THREE from 'three'
 import { GrowableArray } from './growable-array'
 import type { EarthWay, Earthworks, P2, Portal, Region, RegionVertex } from './earthworks'
 import { BANK_SHOULDER_M, betweenWays, onMouth, TRENCH_SHOULDER_M } from './earthworks'
 import type { Steps } from './steps'
+import { vaultPortal, type Beside } from './tunnel-portal'
 
 export type RGB = readonly [number, number, number]
 
 const CONCRETE: RGB = [0.342, 0.33, 0.296]
 const COPING: RGB = [0.502, 0.487, 0.445]
 const RETAINING: RGB = [0.285, 0.274, 0.243]
+/** Broken stone on a railway deck. */
+export const BALLAST: RGB = [0.27, 0.235, 0.19]
 const ASPHALT: RGB = [0.24, 0.245, 0.26]
 const APRON_M = 14
 const APRON_PARTS = 5
+/** …and across, so that it can stop at the ramp next to it. */
+const APRON_ACROSS = 4
 const FLOOR: RGB = [0.16, 0.16, 0.16]
 const VERGE: RGB = [0.178, 0.178, 0.162]
 const STEEL: RGB = [0.42, 0.44, 0.46]
@@ -121,7 +127,7 @@ export class StructureSink {
     const order = cx * n[0] + cy * n[1] + cz * n[2] >= 0 ? [0, 1, 2] : [0, 2, 1]
     // An underside sees the ground, not the sun: the material lights it so.
     const under = lit === FROM_BELOW && this.frame.detailed
-    for (const i of order) this.put(p[i], z[i], under ? n : lit, c, shade[i], under ? -2 : panels?.[i])
+    for (const i of order) this.put(p[i], z[i], under ? n : lit, c, shade[i], under ? -2 : lit === LAMP_LIT && this.frame.detailed ? -3 : panels?.[i])
   }
 
   /** A vertical face from a to b. `n` is horizontal and points at the viewer. */
@@ -176,6 +182,8 @@ export class StructureSink {
 const UP: RGB = [0, 0, 1]
 /** The same, and known by identity: what is lit with THIS one looks down, and is lit by the ground. */
 export const FROM_BELOW: RGB = [0, 0, 1]
+/** Said instead of a direction: this face is lit by the lamps of its tunnel, at the shade it is given. */
+export const LAMP_LIT: RGB = [0, 0, -1]
 
 /** Road level beside a wall, scene z. */
 const roadZ = (f: StructureFrame, v: RegionVertex): number => f.roadZ(v.roadM, v.roadGroundM, v.x, v.y)
@@ -344,7 +352,19 @@ function* cuts(sink: StructureSink, works: Earthworks): Steps<void> {
     let last = row(-0.8)
     for (let k = 0; k <= APRON_PARTS; k++) {
       const next = row(APRON_M * k / APRON_PARTS)
-      sink.flat([last.l, next.l, next.r, last.r], [last.zl, next.zl, next.zr, last.zr], ASPHALT)
+      // Not over the ramp beside it: this sheet lay across that opening like a shelf.
+      const between = (a: P2, b: P2, t: number): P2 => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
+      const over = (t: number): boolean => [0.1, 0.5, 0.9].some((u) => {
+        const c = between(between(last.l, last.r, t), between(next.l, next.r, t), u), v = works.cutAt(c.x, c.y)
+        return !!v && v.roadGroundM - v.roadM > 0.5
+      })
+      const zt = (a: number, b: number, t: number): number => a + (b - a) * t
+      for (let q = 0; q < APRON_ACROSS; q++) {
+        const t0 = q / APRON_ACROSS, t1 = (q + 1) / APRON_ACROSS
+        if (over(t0 + 0.02) || over(t1 - 0.02)) continue
+        sink.flat([between(last.l, last.r, t0), between(next.l, next.r, t0), between(next.l, next.r, t1), between(last.l, last.r, t1)],
+          [zt(last.zl, last.zr, t0), zt(next.zl, next.zr, t0), zt(next.zl, next.zr, t1), zt(last.zl, last.zr, t1)], ASPHALT)
+      }
       last = next
     }
   }
@@ -462,7 +482,21 @@ export const boreShade = (d: number, length: number): number =>
  */
 const NO_SUN: readonly [number, number, number] = [0, 0, -1]
 
+/** Half the way to the vault at either side of this one, metres: the two bores of a motorway. */
+export function vaultsBeside(p: Portal, others: ReadonlyArray<Portal>): Beside {
+  const out: Beside = { left: null, right: null }
+  for (const o of others) {
+    if (o === p || !o.vault) continue
+    const dx = o.at.x - p.at.x, dy = o.at.y - p.at.y, lat = dy * p.into.x - dx * p.into.y, fwd = dx * p.into.x + dy * p.into.y
+    if (Math.abs(fwd) > 30 || Math.abs(lat) > 40 || Math.abs(lat) < 2 || o.into.x * p.into.x + o.into.y * p.into.y < 0.8) continue
+    const k = lat > 0 ? 'left' : 'right', half = Math.abs(lat) / 2
+    out[k] = Math.min(out[k] ?? Infinity, half)
+  }
+  return out
+}
+
 function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>, way: EarthWay | undefined): void {
+  if (p.vault) { vaultPortal(sink, p, way, vaultsBeside(p, others)); return }
   const f = sink.frame, m = f.mToN
   const side: P2 = { x: -p.into.y, y: p.into.x }
   const bed = f.z(p.bedM, p.groundM), top = bed + p.heightM * m
@@ -591,7 +625,7 @@ function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>, w
 export const SLAB_M = 0.42
 
 /** What stands at the edge of a deck: cast barrier, railing on a kerb, or a steel rail on posts. */
-export type DeckEdge = 'jersey' | 'railing' | 'guard'
+export type DeckEdge = 'jersey' | 'railing' | 'guard' | 'timber'
 
 /** The profile of a cast barrier, metres in from its outer face and up: a tyre climbs the foot of it and comes back. */
 const JERSEY: ReadonlyArray<readonly [number, number]> = [[0, 0.92], [0.17, 0.92], [0.24, 0.32], [0.42, 0.09], [0.42, 0]]
@@ -635,10 +669,29 @@ export function guardRail(sink: StructureSink, a: P2, b: P2, za: number, zb: num
   }
 }
 
+export const HINOKI: RGB = [0.40, 0.255, 0.145], HINOKI_DARK: RGB = [0.27, 0.165, 0.095]
+
+/** The balustrade of an old wooden bridge: square posts with their caps, a round-shouldered rail and two under it. */
+export function timberRail(sink: StructureSink, a: P2, b: P2, za: number, zb: number, n: P2): void {
+  const m = sink.frame.mToN, l = Math.hypot(b.x - a.x, b.y - a.y)
+  if (l < 0.05) return
+  const p = shift(a, n, -0.16), q = shift(b, n, -0.16), u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }
+  sink.beam(p, q, za - 0.02 * m, zb - 0.02 * m, 0.2, 0.34, HINOKI_DARK)
+  sink.beam(p, q, za + 0.92 * m, zb + 0.92 * m, 0.16, 0.2, HINOKI)
+  for (const h of [0.36, 0.64]) sink.beam(p, q, za + h * m, zb + h * m, 0.1, 0.09, HINOKI)
+  const k = Math.max(1, Math.round(l / 1.9))
+  for (let i = 0; i < k; i++) {
+    const t = (i + 0.5) / k, c = { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t }, z = za + (zb - za) * t
+    sink.beam({ x: c.x - u.x * 0.09, y: c.y - u.y * 0.09 }, { x: c.x + u.x * 0.09, y: c.y + u.y * 0.09 }, z, z, 1.24, 0.18, HINOKI)
+    sink.beam({ x: c.x - u.x * 0.12, y: c.y - u.y * 0.12 }, { x: c.x + u.x * 0.12, y: c.y + u.y * 0.12 }, z + 1.24 * m, z + 1.24 * m, 0.05, 0.24, HINOKI_DARK)
+  }
+}
+
 /** What stands at the edge of a deck, from its outer line inwards. */
 export function deckEdge(sink: StructureSink, kind: DeckEdge, a: P2, b: P2, za: number, zb: number, n: P2): void {
   const m = sink.frame.mToN
   if (kind === 'jersey') { jersey(sink, shift(a, n, 0.05), shift(b, n, 0.05), za - 0.02 * m, zb - 0.02 * m, n); return }
+  if (kind === 'timber') { timberRail(sink, a, b, za, zb, n); return }
   // The kerb both others stand on.
   const kerb = kind === 'railing' ? 0.24 : 0.16
   sink.beam(shift(a, n, -0.16), shift(b, n, -0.16), za - 0.02 * m, zb - 0.02 * m, kerb, 0.4, COPING)
@@ -797,6 +850,8 @@ export function* appendEarthworks(sink: StructureSink, works: Earthworks): Steps
 
 /** Drawn before everything else, so the lid can close over what is inside. */
 export const INTERIOR_ORDER = -20
+/** The far ground of the map, one plane the size of the world: its depth is not to be trusted, so everything is drawn over it. */
+export const FAR_GROUND_ORDER = INTERIOR_ORDER - 1
 export const LID_ORDER = -18
 /** The lid's name, for whoever has to close the ground again. */
 export const GROUND_LID = 'osm-ground-openings'
@@ -847,7 +902,10 @@ float castNoise( vec3 p ) {
     float w = max( 0.014, px );
     diffuseColor.rgb *= 1.0 - 0.42 * ( 0.014 / w ) * ( 1.0 - smoothstep( w * 0.6, w * 1.6, d ) );
   }
-}`)
+}
+vec3 lampLit = diffuseColor.rgb;`)
+      // Inside a tunnel its own lamps are the light, by day and by night, and not the sky.
+      .replace('#include <opaque_fragment>', 'if ( vPanel < -2.5 ) outgoingLight = lampLit * vec3( 0.62, 0.575, 0.5 );\n#include <opaque_fragment>')
       // What looks down gets back part of what falls on the ground beside it: of
       // the sky's light, and of the sun's where that is up. No shadow map there:
       // on the underside of a slab a metre thick it drew saw teeth.
@@ -867,7 +925,9 @@ if ( vPanel < -1.5 ) {
   reflectedLight.indirectDiffuse += back * BRDF_Lambert( material.diffuseColor );
 }`)
   }
-  m.customProgramCacheKey = () => 'cast-concrete-under-2'
+  m.customProgramCacheKey = () => 'cast-concrete-under-3'
+  // The bed of a raised railway is broken stone (rail-viaduct).
+  stonyBed(m, [BALLAST])
   return m
 }
 

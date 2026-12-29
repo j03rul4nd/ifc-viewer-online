@@ -2,8 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { flattenProperties } from '../twin/flatten-props'
 import {
   testFilter, groupCounts, resolveStyle, valueCounts, numericRange, defaultLayerStyle, defaultGroupStyle,
-  fromSymbology, rampColor, RAMPS, NO_AGGREGATION, type LayerStyle, type StyleGroup,
-} from './style-groups'
+  fromSymbology, rampColor, RAMPS, NO_AGGREGATION, type LayerStyle, type StyleGroup, completeStyle, drawsUnderground } from './style-groups'
 import { hexbin, hexOf, hexCenter, heatGrid, type PlanSample } from './aggregate'
 
 // 100 devices from one provider: 80 trains, 20 bikes (7 of them electric).
@@ -102,5 +101,28 @@ describe('aggregation', () => {
     }
     expect(at(0, 0)).toBeGreaterThan(at(500, 0))
     expect(at(250, 0)).toBe(0)
+  })
+})
+
+describe('a style written by hand', () => {
+  it('gets the defaults of what it leaves out, and keeps what it says', () => {
+    const s = completeStyle({ groups: [{ id: 'rain', filters: [{ field: 'type', op: 'contains', value: 'rain' }], style: { line: { color: '#2f7fe0' } } } as never] }, '#123456')
+    expect(s.aggregate.kind).toBe('none')
+    expect(s.zoom).toEqual(defaultLayerStyle('#123456').zoom)
+    expect(s.groups[0]).toMatchObject({ id: 'rain', match: 'all', visible: true, style: { line: { color: '#2f7fe0', widthM: 3, opacity: 1 } } })
+    expect(s.fallback).toMatchObject({ visible: true, line: { color: '#123456' } })
+    expect(completeStyle(null, '#123456')).toEqual(defaultLayerStyle('#123456'))
+  })
+
+  it('knows when a layer lies under the street', () => {
+    const tube = { widthField: 'dn', heightField: null, unitM: 0.001, startField: 'a', endField: 'b' }
+    expect(drawsUnderground(defaultLayerStyle('#123456'))).toBe(false)
+    expect(drawsUnderground(completeStyle({ fallback: { line: { tube } } }, '#123456'))).toBe(true)
+    expect(drawsUnderground(completeStyle({ groups: [{ visible: false, style: { line: { tube } } } as never] }, '#123456'))).toBe(false)
+  })
+
+  it('leaves a whole style as it was', () => {
+    const whole = defaultLayerStyle('#abcdef')
+    expect(completeStyle(whole, '#000000')).toEqual(whole)
   })
 })

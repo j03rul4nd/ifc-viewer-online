@@ -105,6 +105,8 @@ export interface VerticalTags {
   overWater: boolean
   /** `embankment=yes`: the ground itself is raised under the way. */
   embanked?: boolean
+  /** A bridge over the ditch before a gate (city-wall-tags) or over a moat (moat-level): level with its street. */
+  atGate?: boolean
   /** Part of a car park (parking-access): what drives there is low, and so is its roof. */
   carPark?: CarParkWay
 }
@@ -237,6 +239,8 @@ export const CROSSING_CLEARANCE_M: Record<FunctionalType, number> = {
  * ground" is the one answer guaranteed to be wrong.
  */
 export const DEFAULT_BRIDGE_CLEARANCE_M = 5.0
+/** The deck of a bridge to a gate over its street, metres: a hand. */
+export const GATE_DECK_M = 0.2
 
 /** How deep a tunnel bore sits below the surface when nothing says otherwise. */
 export const DEFAULT_TUNNEL_DEPTH_M = 7.0
@@ -318,6 +322,8 @@ export interface ProfileVertex {
   /** Where this vertex WANTS to be, metres. */
   targetM: number
   hard: boolean
+  /** Height it may change by since the vertex before where that is more than the grade allows, metres. */
+  climbM?: number
 }
 
 /**
@@ -361,14 +367,14 @@ export function lipschitzEnvelope(
       lower[i] = Math.max(lower[i], v.targetM)
     }
     if (i > 0) {
-      const d = Math.abs(v.stationM - vertices[i - 1].stationM) * g
+      const d = Math.max(v.climbM ?? 0, Math.abs(v.stationM - vertices[i - 1].stationM) * g)
       upper[i] = Math.min(upper[i], upper[i - 1] + d)
       lower[i] = Math.max(lower[i], lower[i - 1] - d)
     }
   }
   // Backward sweep: and upstream.
   for (let i = n - 2; i >= 0; i--) {
-    const d = Math.abs(vertices[i + 1].stationM - vertices[i].stationM) * g
+    const d = Math.max(vertices[i + 1].climbM ?? 0, Math.abs(vertices[i + 1].stationM - vertices[i].stationM) * g)
     upper[i] = Math.min(upper[i], upper[i + 1] + d)
     lower[i] = Math.max(lower[i], lower[i + 1] - d)
   }
@@ -455,6 +461,8 @@ export function resolveStructureElevationM(
     // sea datum by the resolver, so it wants no offset at all.
     return { offsetM: 0, confidence: 'tagged' }
   }
+
+  if (structure === 'bridge' && tags.atGate) return { offsetM: GATE_DECK_M, confidence: 'inferred' }
 
   const down = structure === 'tunnel' || structure === 'trench'
 

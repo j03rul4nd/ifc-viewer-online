@@ -20,6 +20,8 @@
 // Pure: no DOM, no stores.
 
 import { cleanTopics, portableSource, type DeviceSource, type Binding } from '../twin/devices'
+import { cleanInterior, interiorToParam, type InteriorSetting } from './scene-interior'
+import { cleanRails, railsToParam, type SceneRails } from './scene-rails'
 import { cleanNames } from '../twin/localize'
 import { parseStory, type SceneStory } from './scene-story'
 
@@ -53,12 +55,26 @@ export interface SceneView {
   /** `?view=` preset: iso, top, front… (ignored when `camera` is set). */
   view?: string
   camera?: SceneCamera
+  /** `?finish=` grammar: `file` shows the colours written in the IFC. */
+  finish?: string
+  /**
+   * `?anchor=first`: the map stands on the first model of the list. Without it, it stands on the one that
+   * attached last, which may or may not have been moved beside the first by then: a scene of several located
+   * models that keeps its own cameras needs this.
+   */
+  anchor?: 'first'
+  /** One section cut: a point on the plane and the direction of the side that stays. */
+  section?: { point: [number, number, number]; normal: [number, number, number] }
   /**
    * OpenStreetMap features the scene hides (`w123`, `r456`, `n789`): mapped
    * context the models replace but the automatic suppression keeps — a station
    * building inside a railway model, say. Session-only; `?hide=`.
    */
   hide?: string[]
+  /** Mapped tracks whose height the scene's models know: moving trains run there. `?rails=`. */
+  rails?: SceneRails[]
+  /** Light inside the scene's models under the ground. `?interior=`. */
+  interior?: InteriorSetting
 }
 
 export interface SceneMeta {
@@ -188,7 +204,7 @@ export function validateSceneDoc(input: unknown): SceneValidation {
 
   const viewIn = isObj(input.view) ? input.view : {}
   const view: SceneView = {}
-  for (const k of ['map', 'look', 'background', 'solar', 'view'] as const) {
+  for (const k of ['map', 'look', 'background', 'solar', 'view', 'finish'] as const) {
     const v = viewIn[k]
     if (v === undefined) continue
     if (typeof v === 'string' && v.trim() && v.length <= 200) view[k] = v.trim()
@@ -199,10 +215,30 @@ export function validateSceneDoc(input: unknown): SceneValidation {
     if (isObj(c) && vec3(c.position) && vec3(c.target)) view.camera = { position: c.position, target: c.target }
     else warnings.push('view.camera: needs position and target as [x, y, z]; ignored.')
   }
+  if (viewIn.section !== undefined) {
+    const s = viewIn.section
+    if (isObj(s) && vec3(s.point) && vec3(s.normal) && Math.hypot(...s.normal) > 1e-6) view.section = { point: s.point, normal: s.normal }
+    else warnings.push('view.section: needs point and normal as [x, y, z]; ignored.')
+  }
   if (viewIn.hide !== undefined) {
     const ids = Array.isArray(viewIn.hide) ? viewIn.hide.filter((x): x is string => typeof x === 'string' && OSM_ID.test(x)) : []
     if (ids.length) view.hide = ids.slice(0, MAX_HIDDEN)
     if (!Array.isArray(viewIn.hide) || ids.length < viewIn.hide.length) warnings.push('view.hide: expects OpenStreetMap ids like "w123"; invalid ones ignored.')
+  }
+
+  if (viewIn.rails !== undefined) {
+    const list = Array.isArray(viewIn.rails) ? viewIn.rails : [], rails = list.map(cleanRails).filter((r): r is SceneRails => r !== null)
+    if (rails.length) view.rails = rails
+    if (rails.length === 0 || rails.length < list.length) warnings.push('view.rails: each entry needs ways like "w123" and y, the top of the rails; invalid ones ignored.')
+  }
+
+  if (viewIn.anchor === 'first') view.anchor = 'first'
+  else if (viewIn.anchor !== undefined) warnings.push('view.anchor: only "first" is known; ignored.')
+
+  if (viewIn.interior !== undefined) {
+    const light = cleanInterior(viewIn.interior)
+    if (light) view.interior = light
+    else warnings.push('view.interior: needs on, level or kelvin; ignored.')
   }
 
   const story = parseStory(input.story, new Set(twin?.bindings.map((b) => b.id) ?? []), warnings)
@@ -240,7 +276,12 @@ export function sceneToQuery(doc: SceneDoc): URLSearchParams {
   if (v.solar) q.set('solar', v.solar)
   if (v.camera) q.set('camera', [...v.camera.position, ...v.camera.target].map((n) => +n.toFixed(3)).join(','))
   else if (v.view) q.set('view', v.view)
+  if (v.finish) q.set('finish', v.finish)
+  if (v.map && v.anchor) q.set('anchor', v.anchor)
+  if (v.section) q.set('section', [...v.section.point, ...v.section.normal].map((n) => +n.toFixed(4)).join(','))
   if (v.map && v.hide?.length) q.set('hide', v.hide.join(','))
+  if (v.map && v.interior) q.set('interior', interiorToParam(v.interior))
+  if (v.map && v.rails?.length) q.set('rails', railsToParam(v.rails))
   return q
 }
 

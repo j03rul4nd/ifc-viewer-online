@@ -341,12 +341,12 @@ table.stack thead{position:absolute;clip-path:inset(50%)}table.stack :is(tbody,t
       </div>
     </div>
   </header>
-<div class="docs"><aside class="side"><p class="ver">IFC Viewer SDK<a href="/sdk/ja/versions/">1.22.0</a></p>
+<div class="docs"><aside class="side"><p class="ver">IFC Viewer SDK<a href="/sdk/ja/versions/">1.23.0</a></p>
 <div class="find"><input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-list" aria-label="ドキュメントを検索" placeholder="ドキュメントを検索" data-index="/sdk/search/ja.json" data-none="該当する項目はありません"><kbd aria-hidden="true">/</kbd><ul id="q-list" role="listbox" aria-label="ドキュメントを検索" hidden></ul></div>
 <details open><summary>目次</summary><script>if(!matchMedia('(min-width:1000px)').matches)document.currentScript.parentNode.open=false</script><nav aria-label="IFC Viewer SDK"><ul><li><a href="/sdk/ja/">概要</a></li><li><a href="/sdk/ja/accounts/">顧客とそのモデル</a></li><li><a href="/sdk/ja/guides/">ガイド</a></li><li><a href="/sdk/ja/reference/" aria-current="page">リファレンス</a><ul><li><a href="#grp-construct">コンストラクタ</a></li><li><a href="#grp-loading">モデルの読み込み</a></li><li><a href="#grp-camera">カメラと選択</a></li><li><a href="#grp-visibility">表示・非表示</a></li><li><a href="#grp-look">外観と表示</a></li><li><a href="#grp-sun">日照スタディ</a></li><li><a href="#grp-map">マップモード</a></li><li><a href="#grp-scenes">シーン</a></li><li><a href="#grp-data">データレイヤーとツイン</a></li><li><a href="#grp-sections">断面</a></li><li><a href="#grp-tours">ツアー</a></li><li><a href="#grp-director">プレゼンテーション・ディレクター</a></li><li><a href="#grp-cover">カバースタジオ</a></li><li><a href="#grp-article">記事キット</a></li><li><a href="#grp-groups">シーングループ</a></li><li><a href="#grp-measure">計測</a></li><li><a href="#grp-queries">クエリ</a></li><li><a href="#grp-panels">パネル</a></li><li><a href="#grp-pointclouds">点群</a></li><li><a href="#grp-meshes">読み込んだ 3D モデル</a></li><li><a href="#grp-ids">IDS / EIR 適合性</a></li><li><a href="#grp-lang">言語</a></li><li><a href="#grp-lifecycle">ライフサイクルとイベント</a></li><li><a href="#grp-options">コンストラクタのオプション</a></li><li><a href="#grp-events">イベント</a></li><li><a href="#grp-wc">Web component</a></li><li><a href="#failures">呼び出しが失敗したとき</a></li></ul></li><li><a href="/sdk/ja/versions/">バージョン</a></li></ul></nav>
 <ul class="side-end"><li><a href="/sdk/sdk.md">すべてを 1 つの Markdown にまとめたもの（AI アシスタント用・英語）</a></li><li><a href="https://github.com/j03rul4nd/ifc-viewer-online">ソースコード（MIT）</a></li></ul></details></aside>
 <main id="main" tabindex="-1">
-<h1>API リファレンス</h1><p class="lede">シグネチャ、型、制限時間は SDK 本体から取得し、すべての例をバージョン 1.22.0 でコンパイルしています。型の中のコメントは、公開している定義と同じく英語です。</p>
+<h1>API リファレンス</h1><p class="lede">シグネチャ、型、制限時間は SDK 本体から取得し、すべての例をバージョン 1.23.0 でコンパイルしています。型の中のコメントは、公開している定義と同じく英語です。</p>
 <h2 id="grp-construct"><a href="#grp-construct">コンストラクタ</a></h2><section class="m" id="m-ifcviewer"><div><h3><a class="hash" href="#m-ifcviewer">IfcViewer</a></h3>
 <pre class="sig"><code><span class="t-kw">new</span> IfcViewer(
   target: string | HTMLElement,
@@ -438,7 +438,7 @@ table.stack thead{position:absolute;clip-path:inset(50%)}table.stack :is(tbody,t
    * Since v1.11.0. `'xray'` / `'cut'` open the underground view (tunnels,
    * metro stations) since v1.19.0.
    */</span>
-  map?: boolean | Array&lt;<span class="t-str">'terrain'</span> | <span class="t-str">'buildings'</span> | <span class="t-str">'showcase'</span> | <span class="t-str">'xray'</span> | <span class="t-str">'cut'</span>&gt;;
+  map?: boolean | Array&lt;<span class="t-str">'terrain'</span> | <span class="t-str">'buildings'</span> | <span class="t-str">'showcase'</span> | <span class="t-str">'under'</span> | <span class="t-str">'xray'</span> | <span class="t-str">'cut'</span>&gt;;
   <span class="t-com">/**
    * Open the sun study at this SITE-LOCAL time once the model loads:
    * `'06-21T18:00'` (every year) or `'2026-12-21T09:30'`. Only honoured when
@@ -958,10 +958,11 @@ interface SiteContextOptions {
   exaggeration?: number;
   <span class="t-com">/**
    * Underground view, for tunnels, metro stations and buried utilities:
+   * `under` goes below the street, where only what lies under it is drawn,
    * `xray` makes the ground see-through, `cut` opens a pit over the model.
    * Either lets the camera orbit below the surface. Default `surface`.
    */</span>
-  subsurface?: <span class="t-str">'surface'</span> | <span class="t-str">'xray'</span> | <span class="t-str">'cut'</span>;
+  subsurface?: <span class="t-str">'surface'</span> | <span class="t-str">'under'</span> | <span class="t-str">'xray'</span> | <span class="t-str">'cut'</span>;
   <span class="t-com">/**
    * Mark what is under the ground ON the ground, in every mode: a buried
    * model's outline and OpenStreetMap metro lines and tunnels. Default true.
@@ -978,7 +979,7 @@ interface SiteContextOptions {
   detail: <span class="t-str">'simple'</span> | <span class="t-str">'detailed'</span> | <span class="t-str">'showcase'</span>;
   terrainStyle: string;
   exaggeration: number;
-  subsurface: <span class="t-str">'surface'</span> | <span class="t-str">'xray'</span> | <span class="t-str">'cut'</span>;
+  subsurface: <span class="t-str">'surface'</span> | <span class="t-str">'under'</span> | <span class="t-str">'xray'</span> | <span class="t-str">'cut'</span>;
   subsurfaceMarkers: boolean;
   <span class="t-com">/**
    * What the underground view draws from OpenStreetMap, at ESTIMATED depth

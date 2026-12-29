@@ -209,6 +209,65 @@ A mountain site is won or lost on its light, not on its triangles.
   windows, and no source is claimed for them. From 450 to 800 m only the stair head
   is left: a coping costs a quad per edge.
 
+## Houses (2026-12)
+
+A house is more than a prism with a printed front. Near the site (450 m for roofs, 330 m for
+what stands out of the walls), at Detailed and Showcase:
+
+- **Roofs over any outline** (`roof-form`): a straight skeleton. Every wall sweeps the slope that
+  stands on it; a wall that stays still while the others move is a gable. One method gives hips,
+  half hips, the crossed gables of an L or a T, and with the height bent on its way up mansards,
+  gambrels and barrels. It covers the whole outline once or returns null, and then the old hipped
+  distance field stands in: never a hole or a spike. `roof-build` adds eaves, boards, ridge caps,
+  party walls through the roof, dormers, skylights and chimneys. Past 450 m only slopes and gables.
+- **Whose height is it.** `height` is to the ridge, so the roof is taken out of it.
+  `building:levels` counts storeys, so a tagged roof stands on top of them.
+- **Families** (`house-families`): London terrace, Dutch canal house (`dutch-gable`: spout, step,
+  neck, bell), Japanese house, North American house and hillside row, northern and Mediterranean
+  house, Haussmann block. Chosen by use, size, neighbours and country, seeded by the id. A tagged
+  shape, height, angle, direction, colour or material always wins.
+- **What stands out of a wall** (`house-relief`): balconies, glazed galleries, bay windows, sills,
+  cornices, doors with steps, porches, garages, air conditioners. Every one is a copy of ONE box or
+  ONE balcony (`house-relief-layer`), shared out in 110 m squares that disappear when their parts
+  are smaller than a pixel. The windows stay in the shader, on the same grid (`openingOf`): change
+  one and the other must follow. Where a balcony is a body the wall says so (kind 6 and 7), and
+  where the door is one the window width goes negative, so neither is drawn twice.
+- **Flat roofs that are lived on** (`roof-terrace`): a top floor set back in Mediterranean blocks
+  whose storeys were counted, pergolas, planters, flues, aerials.
+- **Which wall is the front** (`house-streets`): the one with a street before it, service roads and
+  tunnels aside.
+- `lowHouses`: a small Japanese plot nobody measured is two floors, not the district's median.
+
+All of it is an ESTIMATE unless tagged. On a low device the walls keep their drawn balconies.
+
+## Blocks of flats (2026-12)
+
+`housing-estates` decides at parse time which family a block of flats is of; `housing-front` draws it;
+`housing-yards` lays out what lies between the blocks. Nothing is chosen by the name of a place.
+
+| Family | Read from |
+|---|---|
+| `bloc-es` | Mediterranean region; a slab (≥ 26 m, up to 17 m deep) or a tower of 9 storeys with nobody against its long sides |
+| `danchi` | Japan; `building=apartments`, ≥ 36 m long, 5.5 to 17 m deep, not hemmed in |
+| `zeile`, `platte` | Germany and its neighbours; a free slab of up to 5 storeys, or of 6 and more without a pitched roof |
+| `siedlung` | the same region; `start_date` 1919-1939, `building:architecture` of the modern movement, or a low chain of stairs |
+| `blockrand` | the same region; flats that share walls and have 4 storeys or more, or a closed court |
+| `reihe` | `building=terrace`, or four and more `building=house` that share walls in a line |
+
+- **Which side is which**: mapped entrances first, then the nearest way (for a danchi the north, where
+  its galleries are). Stairs one side, balconies the other, blank ends. A door stands where it is
+  mapped, else one to every stair (`STAIR_M`). A shop mapped at a door makes a ground floor of shops.
+- **One wall, one front**: `straightSpans` joins the edges an entrance or a neighbour splits. A garage or a
+  mapped shop (`wall-openings`) takes its bay; the way in moves to the next free one.
+- **Between the blocks**: mapped bicycle stands, containers and playgrounds go where they are mapped
+  (`observed`). Paths to the doors, hedges, bins, racks, washing lines and the trees of a lawn or a rear court are the viewer's own
+  (`visual-only`), and are left out where the mapped thing is near.
+- **Cost**: no draw call of their own. Bodies are copies in the kit of `house-relief`, within 330 m; from
+  further away the pattern in the facade shader (4: concrete panels, 5: plain render) is what is left.
+- A ground floor over 3.3 m is a shop front to the shader: that of a block of flats stays clear of it.
+- Guessed: heights of danchi without storeys (31 m if longer than 58 m, else 14.6 m, basis kept as a guess),
+  the trades, the blinds, the washing, which balconies were glazed in.
+
 ## Monuments
 
 `monumentShape(tags)` reads `man_made`, `historic` and `building`, never a name.
@@ -222,6 +281,95 @@ An outline with more than 18 m of clear width is a building, whatever
 `historic=monument` says: the tag is also put on listed palaces.
 
 They keep the tagged height. Without one, it is estimated from the footprint.
+
+## Shrines and temples (Japan)
+
+`japanese-precincts` decides which buildings of a district belong to one, what
+each is and where it looks; `japanese-halls` builds it from the parts in
+`japanese-kit`; `japanese-court` lays the gravel and the trees of the grounds.
+It works from tags (`religion`, `building=shrine|temple|pagoda`,
+`man_made=torii|ceremonial_gate`, a mapped roof), then the place (inside the
+grounds, crossed by the path, over a tap), then the size. No names and no
+coordinates, except that it is only for Japan.
+
+- An outline is the EDGE OF THE ROOF: that is what an aerial photo shows. The
+  walls stand back from it. A gateway drawn as an outline is the outline of its
+  lintel; one drawn as a line runs from post to post.
+- A hall opens towards its gates, torii and paths; to the south when nothing says.
+- Paint and roof are one choice for a whole precinct: what a mapper said of any
+  of its buildings, or typical from the id of the grounds.
+- `style.sacred.estimated` is always true, and what nobody mapped (lanterns,
+  gravel, trees) has `#est` in its id and the `visual-only` provenance.
+
+An outline in several wings, or one drawn round its courts, has no single roof: `japanese-wings.ts` makes the roof climb
+from every eave at one pitch until it meets the slope from the other side, and leaves the courts open. Roof tiles, copper
+sheets and bark are drawn per pixel (`SKIN.roof` in `store-skin-shader.ts`, metres along the eave and up the slope), so
+they cost no triangles and fade with distance.
+
+## Department stores and shop signs
+
+`mall-kinds` tells three things apart, by levels, height, footprint and
+neighbours: the hall with a car park (`mall-form`, as before), the tall store in
+a street (`mall-block`), and, in the sign cities of East Asia, the narrow
+building with a business on every floor (`shop-signs`). Both new kinds know which
+of their walls look at a street and how big a street it is.
+
+What a store is clad in (display windows, panels, fins, louvres, bands of light,
+signs, screens) is drawn per pixel in the facades' one material by
+`store-skin-shader`: a quad says which with a negative `aFacB.x`. No textures and
+no draw calls of their own. Signs and screens carry flat shapes and colours only:
+never a letter, never the mark of a firm.
+
+The walls of a store no shop window looks out of are `store-flank`: stairs with a slit of
+windows, goods doors, grilles of the plant floors, ducts, a blank sign high up.
+
+## Ordinary buildings of an East Asian street (2026-12)
+
+In the sign cities (Japan, Korea, Taiwan, Hong Kong) `mall-kinds` (`streetForm`) says what each
+building without a front of its own is. Never by the name of a place: by use, footprint, height and
+by how much trade is mapped within about 125 m (shop buildings, and mapped shops at half each).
+
+| Form | Read from | Drawn by |
+|---|---|---|
+| `zakkyo`, a business a floor | generic or shop building of up to 520 m2 and 11 to 46 m where the street trades | `street-forms` |
+| `office` | `building=office` and its like; generic or shops of 46 m and more, or bigger than a zakkyo where the street trades | `street-forms` |
+| `flats` | `building=apartments` that is no danchi; generic of 10 to 46 m where nobody trades (Japan) | `housing-front`, family `mansion` |
+| house | small plot, height a guess, away from shops; and half of those among shops where the quarter is low | `house-relief`, with the door, frames and poles of `house-jp` |
+
+- **Which wall is which**: the best street gets the front and the way in, a wall with a neighbour
+  within 2.2 m that is tall enough is blank, the rest is a back with its machines and steel stair.
+- **The way in** of a zakkyo is cut out of the wall in an end bay no mapped shop has: a lobby 1.45 m
+  deep, or on about one in three an open stair up to the roof.
+- **Heights nobody gave** differ from plot to plot where the street trades. They stay guesses: the
+  panel says so, and says `drawn as` what, as an estimate.
+- **Light**: a box brighter than 1 in the kit is a fitting (`LAMP`), opal by day and lit after dark. The
+  warm wash of a street is measured from the foot of each wall, not from one level for the whole map.
+- **Cost**: bodies are copies of the kit within 330 m (a tower: up to 700 m), the smallest ones within 170 m. The band
+  pattern (6) and the window pattern (7) of the facade shader draw tiles, close up only.
+
+## Chinese cities (2026-12)
+
+Four things tell a Chinese city from any other, and each has its rule. None asks for a name.
+They apply where `isChineseBuilt` says so (China east of the plateau, Taiwan, Hong Kong, Macau).
+
+| What | How it is recognised | Drawn by |
+|---|---|---|
+| Temples, listed gardens and the old market beside them | an area with a Buddhist, Taoist, Confucian or folk `religion`; a garden with a listing, a date or `garden:style=chinese`; `building=pagoda` alone | `chinese-kinds.ts` says which building is the main hall, the gate, a tower, a gallery, a pavilion; `chinese-forms.ts` and `chinese-roof.ts` build it |
+| Stone offices of the treaty ports | listed, or dated 1880 to 1942, with 4 to 20 counted floors. A small building against one, a floor higher, is its turret | `chinese-fabric.ts`, `masonry-front.ts` |
+| Lane neighbourhoods | three or more long narrow rows side by side, less than 6.4 m apart: blocks of flats stand further from each other | `chinese-fabric.ts`, `lane-houses.ts` |
+| The old town between them | small plots packed together, without a height | the same, one house at a time |
+
+- **The outline is the map's, and it is the eaves'.** A mapper draws a temple from the air.
+- **Everything else is an estimate**: storeys nobody counted, columns, cornices, dormers, the
+  wall round a temple and the archway where its axis leaves the plot. `height.estimated` stays
+  true and the tone of tiles is dark grey unless `roof:colour` says otherwise.
+- **The roof is the building.** The slope hangs as a curve, the corners sweep up, and ridges,
+  hips and the boards under the eaves all read the same surface, so they meet.
+- **Near and far.** Columns, brackets, railings and stairs to 320 m; the relief of stone fronts
+  and lanes to 450 m. Past that only the shape is left. `simple` keeps plain volumes.
+- **It is part of the one mesh of the district**: same draw call, same pick.
+- Elevated city roads get troughs with a hedge outside their barriers (`chinese-elevated.ts`).
+  The plants are scenery.
 
 ## Pictures
 

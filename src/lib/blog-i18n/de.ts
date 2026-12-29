@@ -21,6 +21,12 @@ import './scenes-de'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_DE } from './reality-capture-de'
 import { PERFORMANCE_POSTS_DE } from './performance-de'
+import { REAL_PLACE_POSTS_DE } from './real-places-de'
+import { LIVING_MODEL_POSTS_DE } from './living-models-de'
+import { BUILT_MODEL_POSTS_DE } from './built-models-de'
+import { SNOW_GONDOLA_POST_DE } from './snow-gondola-de'
+import { WIND_TURBINE_POST_DE } from './wind-turbine-de'
+import { CANAL_HOUSE_POST_DE } from './canal-house-de'
 import { EXPORT_SYMPTOM_POSTS_DE } from './export-symptoms-de'
 
 export const BLOG_POSTS_DE_PACK: BlogPost[] = [
@@ -11500,7 +11506,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         id: "gsi",
-        title: "Kachelliste (DEM10B-Höhenkacheln)",
+        title: "Kachelliste (DEM5A, DEM10B-Höhenkacheln)",
         source: "Geospatial Information Authority of Japan",
         url: "https://maps.gsi.go.jp/development/ichiran.html",
         note: "Das Gelände, auf dem die Modelle in Japan stehen.",
@@ -11614,7 +11620,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Beide Modelle sind in JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) georeferenziert und stehen auf den 10-m-Höhenkacheln der GSI",
+          "Beide Modelle sind in JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) georeferenziert und stehen auf den Höhenkacheln der GSI (5-m-Laservermessung rund um das Modell, 10 m weiter draußen)",
           { cite: "gsi" },
           ". Gitternord des ebenen Koordinatensystems weicht hier um etwa 0,08° von geografisch Nord ab. Das ist wenig, und der Viewer rechnet es trotzdem heraus, damit die Modelle in dieselbe Richtung zeigen wie die Karte.",
         ],
@@ -11649,7 +11655,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           "Ein Zug ist entweder an einer Station oder zwischen zwei Stationen. Das Schild leuchtet daher für einen Zug in Tochōmae oder einen, der die Station gerade verlassen hat.",
           "Toei-Busse werden nicht per GPS verfolgt. Jeder wird an der Haltestelle platziert, die er zuletzt passiert hat, sodass der Mast 10 Minuten lang aufleuchtet, nachdem ein Bus vorbeigefahren ist.",
           "Der Linienstatus meldet nur Verspätungen ab 15 Minuten, und sein Text ist auf Japanisch.",
-          "Das 10-m-Geländemodell liegt bei Tochōmae etwa 3 m über der vermessenen Höhe und bei Waseda etwa 2 m darüber. Die Modelle stehen auf der Geländeoberfläche statt auf ihren vermessenen Höhen.",
+          "Rund um die Modelle stammt das Gelände aus der 5-m-Laservermessung und liegt weniger als 0,2 m neben der Höhe, die jede Datei angibt. Weiter draußen ist es das 10-m-Modell, das an diesen beiden Stellen 2 bis 3 m zu hoch lag.",
           "Die Modelle sind illustrative Rekonstruktionen, keine Datenbestände der Betreiber.",
         ],
       },
@@ -20427,7 +20433,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         items: [
           "Eindeutigkeit der GlobalId: Jede IfcRoot-Entität muss eine eindeutige, 22 Zeichen lange GlobalId nach dem Base-64-Alphabet von IFC besitzen. Doppelte GlobalIds sind ein Schemaverstoß, den Parser akzeptieren, der aber BCF-Workflows, die CDE-Versionierung und FM-Anlagenregister stillschweigend beschädigt.",
           "Formatkonformität der GlobalId: Das erste Zeichen einer gültigen IFC-GlobalId kodiert nur die Werte 0–3 (zwei signifikante Bits einer 128-Bit-UUID). Skripte, die UUIDs naiv abschneiden, erzeugen ein führendes Zeichen außerhalb dieses Bereichs – laut Spezifikation ungültig, von den meisten Parsern toleriert, von strengen Validatoren abgelehnt. Unsere eigene Prüfung testet Länge und Zeichenvorrat, nicht dieses erste Zeichen.",
-          "Vollständigkeit der räumlichen Hierarchie: Das IFC-Schema schreibt IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey vor. Fehlende Knoten (ein Building direkt unter Project, physische Elemente direkt in IfcSite) sind Schemaverstöße mit realen Folgen für die nachgelagerten Prozesse.",
+          "Vollständigkeit der räumlichen Hierarchie: Das IFC-Schema schreibt IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey vor. Fehlende Knoten (ein Building direkt unter Project, ein Geschoss außerhalb eines Gebäudes) sind Schemaverstöße mit realen Folgen für die nachgelagerten Prozesse.",
           "Integrität der IfcRelAggregates-Kette: Die Beziehungsentitäten, die den räumlichen Baum aufbauen, müssen auf existierende Entitäten verweisen. Verwaiste Referenzen – bei denen eine Beziehung auf eine gelöschte oder fehlende Entität zeigt – zerstören die Baumnavigation in jedem nachgelagerten Tool.",
           "IfcRelContainedInSpatialStructure: Physische Elemente müssen einem räumlichen Element zugeordnet sein (typischerweise IfcBuildingStorey). Elemente ohne Containment-Beziehung sind verwaist – in der räumlichen Navigation der meisten Tools unsichtbar.",
           "Genau ein IfcProject: Jede gültige IFC-Datei muss genau ein IfcProject als Wurzel der Hierarchie enthalten. Teilmodelle, die es weglassen, lassen sich fehlerfrei parsen, haben aber keinen räumlichen Anker.",
@@ -26497,5 +26503,11 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
   ...GIS_SEARCH_POSTS_DE,
   ...REALITY_POSTS_DE,
   ...PERFORMANCE_POSTS_DE,
+  ...REAL_PLACE_POSTS_DE,
+  ...LIVING_MODEL_POSTS_DE,
+  ...BUILT_MODEL_POSTS_DE,
+  SNOW_GONDOLA_POST_DE,
+  WIND_TURBINE_POST_DE,
+  CANAL_HOUSE_POST_DE,
   ...EXPORT_SYMPTOM_POSTS_DE,
 ]

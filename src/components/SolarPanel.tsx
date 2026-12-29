@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { useSolarAnalysisStore } from '../stores/solarAnalysisStore'
 import { useSolarStore, saveManualLocation, type SolarLocation, type SolarPreset } from '../stores/solarStore'
 import { useGeoStore } from '../stores/geoStore'
+import { useTwinDeviceStore } from '../stores/twinDeviceStore'
 import { useSceneStore } from '../stores/sceneStore'
 import { modelRegistry } from '../lib/model-registry'
 import { resolveSolarLocation, applySolarLocation } from '../lib/solar/resolve-location'
@@ -52,6 +53,8 @@ const MOON_GLYPHS = ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '�
 export default function SolarPanel({ viewerApiRef, variant = 'technical' }: SolarPanelProps) {
   const { t } = useTranslation('solar')
   const store = useSolarStore()
+  // A simulated day has a clock of its own on screen: two different hours would confuse.
+  const otherClock = useTwinDeviceStore((s) => s.sources.some((x) => x.enabled && x.url === 'sim:tunnel-day'))
   const activeModelId = useSceneStore((s) => s.activeModelId)
 
   const [showDefaultNotice, setShowDefaultNotice] = useState(false)
@@ -455,10 +458,10 @@ export default function SolarPanel({ viewerApiRef, variant = 'technical' }: Sola
   return (
     <>
       {/* Persistent time chip — requirement #3: always visible while active */}
-      {active && (
+      {active && !otherClock && (
         <button
           onClick={() => store.setPanelOpen(true)}
-          className="absolute top-14 max-md:top-[calc(var(--mobile-top-ui)+4px)] left-1/2 -translate-x-1/2 z-20 pointer-events-auto px-2.5 py-1 rounded-full text-[10.5px] font-mono tabular-nums bg-[color-mix(in_srgb,var(--bg-surface)_78%,transparent)] border border-[var(--border-strong)] text-[var(--text-dim)] hover:text-[var(--text)] transition-colors"
+          className="absolute top-[var(--top-clock)] left-1/2 -translate-x-1/2 z-20 pointer-events-auto px-2.5 py-1 rounded-full text-[10.5px] font-mono tabular-nums bg-[color-mix(in_srgb,var(--bg-surface)_78%,transparent)] border border-[var(--border-strong)] text-[var(--text-dim)] hover:text-[var(--text)] transition-colors"
           data-testid="solar-chip"
         >
           ☀ {String(wall.day).padStart(2, '0')}/{String(wall.month).padStart(2, '0')} · {String(wall.hour).padStart(2, '0')}:{String(wall.minute).padStart(2, '0')} ({tzLabel})

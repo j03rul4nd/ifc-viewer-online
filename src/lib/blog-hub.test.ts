@@ -66,8 +66,14 @@ describe('blog hub discovery', () => {
       'city-digital-twin-on-phone-safari',
       'drone-video-to-3d-next-to-ifc',
       'open-national-lidar-around-your-building',
+      'ifc-road-tunnel-model-3d-map',
+      'ifc-shop-units-shopping-centre',
+      'ifc-housing-stairs-common-areas',
+      'tunnel-bim-model-ventilation-systems',
+      'ifc-station-live-trains-tokyo',
+      '3d-ski-map-measured-snow-gondola',
     ]))
-    expect(results).toHaveLength(37)
+    expect(results).toHaveLength(43)
   })
 
   it('filters by category and sorts short reads first', () => {

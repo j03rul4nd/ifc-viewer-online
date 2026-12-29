@@ -94,7 +94,7 @@ export function* sceneEarthworksSteps(
       id: f.id,
       points: p.points.map((q) => ({ x: (q.x - o.nx) / mToN, y: (q.y - o.ny) / mToN })),
       stationM: p.stationM, elevationM: p.elevationM, groundM: p.groundM,
-      halfWidthM: f.widthM / 2, functional: p.functional, structure: p.structure,
+      halfWidthM: f.widthM / 2, name: f.name, functional: p.functional, structure: p.structure,
       sunk: p.sunk, drawn: f.kind === kind, carPark: f.vertical?.carPark,
       decked: kind === 'road' && f.kind === 'road' && f.style.roadClass === 'vehicular',
     })

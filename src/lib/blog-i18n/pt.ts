@@ -19,6 +19,12 @@ import './scenes-pt'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_PT } from './reality-capture-pt'
 import { PERFORMANCE_POSTS_PT } from './performance-pt'
+import { REAL_PLACE_POSTS_PT } from './real-places-pt'
+import { LIVING_MODEL_POSTS_PT } from './living-models-pt'
+import { BUILT_MODEL_POSTS_PT } from './built-models-pt'
+import { SNOW_GONDOLA_POST_PT } from './snow-gondola-pt'
+import { WIND_TURBINE_POST_PT } from './wind-turbine-pt'
+import { CANAL_HOUSE_POST_PT } from './canal-house-pt'
 import { EXPORT_SYMPTOM_POSTS_PT } from './export-symptoms-pt'
 
 export const BLOG_POSTS_PT: BlogPost[] = [
@@ -11478,7 +11484,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       },
       {
         id: "gsi",
-        title: "Lista de tiles (tiles de elevação DEM10B)",
+        title: "Lista de tiles (tiles de elevação DEM5A, DEM10B)",
         source: "Geospatial Information Authority of Japan",
         url: "https://maps.gsi.go.jp/development/ichiran.html",
         note: "O terreno sobre o qual os modelos ficam no Japão.",
@@ -11592,7 +11598,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Os dois modelos estão georreferenciados em JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) e ficam sobre os tiles de elevação de 10 m do GSI",
+          "Os dois modelos estão georreferenciados em JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) e ficam sobre os tiles de elevação do GSI (laser de 5 m ao redor do modelo, 10 m mais longe)",
           { cite: "gsi" },
           ". O norte da quadrícula do sistema de coordenadas planas difere do norte verdadeiro em cerca de 0,08° aqui. É pouco, e o visualizador o elimina mesmo assim, para que os modelos fiquem voltados para o mesmo lado que o mapa.",
         ],
@@ -11631,7 +11637,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
           "Um trem está em uma estação ou entre duas. Por isso a placa acende para um trem em Tochōmae ou que acabou de sair dela.",
           "Os ônibus da Toei não são rastreados por GPS. Cada um é posicionado na parada pela qual passou por último, então o poste acende por 10 minutos depois que um ônibus passou.",
           "O estado da linha só informa atrasos de 15 minutos ou mais, e o texto vem em japonês.",
-          "O terreno de 10 m fica cerca de 3 m acima da altura levantada em campo em Tochōmae e cerca de 2 m acima dela em Waseda. Os modelos ficam sobre a superfície do terreno, e não nas alturas levantadas em campo.",
+          "Ao redor dos modelos, o terreno vem do levantamento a laser de 5 m e fica a menos de 0,2 m da altura declarada em cada arquivo. Mais longe é o modelo de 10 m, que nesses dois pontos marcava de 2 a 3 m a mais.",
           "Os modelos são reconstruções ilustrativas, não registros das operadoras.",
         ],
       },
@@ -16155,7 +16161,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       { type: "h2", text: "3. Contêiner errado" },
       {
         type: "p",
-        text: "O elemento tem um contêiner, mas é o errado — colocado diretamente dentro de IfcSite em vez de dentro de um pavimento. O posicionamento no nível de Site só é válido para elementos de infraestrutura. Paredes ou pilares dentro de IfcSite confundem toda ferramenta a jusante, do Navisworks ao Solibri.",
+        text: "O elemento tem um contêiner, mas é o errado — colocado diretamente dentro de IfcSite em vez de dentro de um pavimento. O esquema permite isso, e é correto para tubulações, áreas externas ou um muro de jardim. Paredes ou pilares do edifício dentro de IfcSite confundem toda ferramenta a jusante, do Navisworks ao Solibri.",
       },
       { type: "h2", text: "4. Agregados quebrados" },
       {
@@ -20588,7 +20594,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         items: [
           "Unicidade do GlobalId: toda entidade IfcRoot precisa ter um GlobalId único de 22 caracteres, usando o alfabeto base-64 do IFC. GlobalIds duplicados são uma violação de schema que os parsers aceitam, mas que corrompem silenciosamente os workflows de BCF, o versionamento no CDE e os registros de ativos de FM.",
           "Conformidade de formato do GlobalId: o primeiro caractere de um GlobalId IFC válido codifica apenas os valores de 0 a 3 (dois bits significativos de um UUID de 128 bits). Scripts que truncam UUIDs de forma ingênua produzem caracteres iniciais fora do intervalo válido — inválido segundo a especificação, tolerado pela maioria dos parsers, rejeitado por validadores rígidos. A nossa verificação testa o comprimento e os caracteres, não este primeiro.",
-          "Completude da hierarquia espacial: o schema IFC exige IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey. Nós ausentes (um Building diretamente sob o Project, elementos físicos posicionados no IfcSite) são violações de schema com consequências reais mais adiante no processo.",
+          "Completude da hierarquia espacial: o schema IFC exige IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey. Nós ausentes (um Building diretamente sob o Project, um pavimento fora de qualquer edifício) são violações de schema com consequências reais mais adiante no processo.",
           "Integridade da cadeia de IfcRelAggregates: as entidades de relacionamento que constroem a árvore espacial precisam referenciar entidades existentes. Referências soltas — quando um relacionamento aponta para uma entidade excluída ou ausente — quebram a navegação na árvore em todas as ferramentas seguintes.",
           "IfcRelContainedInSpatialStructure: elementos físicos precisam estar contidos em um elemento espacial (normalmente um IfcBuildingStorey). Elementos sem relação de contenção são órfãos — invisíveis na navegação espacial da maioria das ferramentas.",
           "Exatamente um IfcProject: todo arquivo IFC válido precisa conter exatamente um IfcProject como raiz da hierarquia. Submodelos que o omitem são processados sem erro, mas não têm âncora espacial.",
@@ -26635,5 +26641,11 @@ export const BLOG_POSTS_PT: BlogPost[] = [
   ...GIS_SEARCH_POSTS_PT,
   ...REALITY_POSTS_PT,
   ...PERFORMANCE_POSTS_PT,
+  ...REAL_PLACE_POSTS_PT,
+  ...LIVING_MODEL_POSTS_PT,
+  ...BUILT_MODEL_POSTS_PT,
+  SNOW_GONDOLA_POST_PT,
+  WIND_TURBINE_POST_PT,
+  CANAL_HOUSE_POST_PT,
   ...EXPORT_SYMPTOM_POSTS_PT,
 ]

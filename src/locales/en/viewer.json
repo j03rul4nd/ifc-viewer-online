@@ -453,7 +453,8 @@
       "close": "Close the tour",
       "finish": "Explore on your own",
       "resume": "Guided tour",
-      "now": "Live now"
+      "now": "Live now",
+      "simulated": "Simulated"
     },
     "itops": {
       "label": "Your office, live",
@@ -527,6 +528,11 @@
           "text": "Without it, problems take hours to discover and cost lost work and call-outs. With it: 10 seconds and the exact room. About €12,000 a year per office. It runs in a browser on your existing building plans, with nothing to install."
         }
       }
+    },
+    "measured": {
+      "now": "{{value}} · measured {{when}}",
+      "old": "No recent measurement · last {{when}}",
+      "none": "No recent measurement"
     }
   },
   "dualScreen": {

@@ -29,6 +29,7 @@ import { hashId, variate } from './feature-variation'
 import { toLinear } from './city-palette'
 import { createGroundFrame } from './ground-frame'
 import { propCapScale } from './scene-budget'
+import { pointInRing } from './road-clearance'
 
 /** The vertical frame these options describe — see ground-frame. */
 function groundFrameFor(opts: PropsOptions): ReturnType<typeof createGroundFrame> {
@@ -55,6 +56,8 @@ export interface PropsOptions {
    * so a missing asset degrades to the box rather than to nothing.
    */
   assets?: Map<string, THREE.BufferGeometry> | null
+  /** The buses standing at the stops (bus-standing): how many, off the cars' cap, and where no car goes. */
+  buses?: { count: number; taken: (nx: number, ny: number) => boolean }
 }
 
 export interface PropsLayer {
@@ -442,7 +445,7 @@ export function buildVehicleLayer(
       && f.widthM >= MIN_ROAD_WIDTH_M && !f.style.crossing
     const isTrack = f.kind === 'rail' && f.widthM !== undefined && f.style.railKind !== 'platform'
     if ((!isRoad && !isTrack) || !f.ring || f.ring.length < 2) continue
-    if (isRoad && cars.length >= MAX_CARS) continue
+    if (isRoad && cars.length >= MAX_CARS - (opts.buses?.count ?? 0)) continue
     if (isTrack && carriages.length >= MAX_TRAINS * TRAIN_CARRIAGES) continue
 
     // Only some ways carry anything — every street occupied looks staged.
@@ -487,7 +490,7 @@ export function buildVehicleLayer(
           x: px, y: py, z: groundZ(px, py), yaw, seed,
           wide: isRoad && f.widthM! >= MIN_BUS_ROAD_WIDTH_M,
         }
-        if (isRoad) cars.push(spot)
+        if (isRoad) { if (!opts.buses?.taken(px, py)) cars.push(spot) }
         else carriages.push(spot)
         t += isTrack ? (20 * mToN) : spacing
       }
@@ -537,6 +540,9 @@ export function buildVehicleLayer(
   // own spacing, their own minimum road, and they stand on the kerb rather than
   // in a lane. Folding them in would make both harder to reason about.
   const lampSpacing = LAMP_SPACING_M * mToN
+  // A bus platform has its own lights, under its own roof.
+  const busPlatforms = features.filter((f) => f.style.furniture === 'bus_island' && f.ring && f.ring.length >= 3)
+    .map((f) => f.ring!.map((pt) => { const n = latLonToNormalized(pt.lat, pt.lon); return { x: n.nx, y: n.ny } }))
   for (const f of features) {
     if (lamps.length >= MAX_LAMPS) break
     if (f.kind !== 'road' || f.widthM === undefined || f.style.crossing) continue
@@ -564,6 +570,8 @@ export function buildVehicleLayer(
       while (t <= len && lamps.length < MAX_LAMPS) {
         const x = a.nx + (dx * t) / len - (dy / len) * off * side
         const y = a.ny + (dy * t) / len + (dx / len) * off * side
+        t += lampSpacing
+        if (busPlatforms.some((r) => pointInRing({ x, y }, r))) continue
         lamps.push({
           x, y, z: groundZ(x, y),
           // The arm has to reach OVER the carriageway, so the column faces back
@@ -571,7 +579,6 @@ export function buildVehicleLayer(
           yaw: yaw - (side * Math.PI) / 2,
           seed: `${f.id}#lamp${lamps.length}`,
         })
-        t += lampSpacing
       }
       carried = Math.max(0, t - len)
     }
@@ -630,7 +637,8 @@ export function buildVehicleLayer(
   const authoredBench = opts.assets?.get('bench') ?? null
   const authoredBin = opts.assets?.get('litter-bin') ?? null
   const authoredBollard = opts.assets?.get('bollard') ?? null
-  const authoredShelter = opts.assets?.get('bus-shelter') ?? null
+  // Where the stops were surveyed (bus-stop-mesh), none are made up beside them.
+  const authoredShelter = features.some((f) => f.style.busStop) ? null : opts.assets?.get('bus-shelter') ?? null
 
   if (authoredBench || authoredBin || authoredBollard || authoredShelter) {
     const restSpacing = FURNITURE_SPACING_M * mToN

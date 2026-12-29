@@ -13,7 +13,7 @@ import { appBus } from './event-bus'
 import { cameraRangeForBounds, widenCameraRange } from './camera-range'
 import { bindNavigation, PINCH_DOLLY_MARK, type NavBinding } from './camera-nav'
 import { createTraveller, rayToGround, type Vec } from './camera-travel'
-import { AT_YOUR_FEET_M, azimuthOfNorth, clearPolar, createMapDrag, FLOOR_M, headingOf, LOOK_AROUND_M, NEAR_PIVOT_M, outwards, tether } from './camera-map'
+import { AT_YOUR_FEET_M, azimuthOfNorth, clearPolar, createMapDrag, FLOOR_M, headingOf, LOOK_AROUND_M, NEAR_PIVOT_M, openGround, outwards, tether } from './camera-map'
 import { createLookAround, type LookAround } from './camera-look'
 import { getNavStyle } from './nav-style'
 import { aimPoint } from './aim-point'
@@ -71,7 +71,7 @@ const log = createLogger('Viewer')
 
 /** Scene dressing for one Cover Studio capture (see lib/cover/looks.ts). */
 export interface PresentationLook {
-  base: 'original' | 'clay' | 'ghost'
+  base: 'original' | 'clay' | 'ghost' | 'file'
   baseColor: string
   baseOpacity: number
   /** IFC types (e.g. 'IFCWALL') kept solid and painted focusColor. */
@@ -407,6 +407,8 @@ export interface ViewerAPI {
   setSelectionSet(groups: ReadonlyMap<string, readonly number[]> | null): void
   /** Drop the selection: its highlight, its box, and the `onSelect(null)` that tells the app. */
   clearSelection(): void
+  /** Who took the last press on the canvas: a tool, the model, or nobody. The model always wins over the map. */
+  lastPress(): Promise<'taken' | 'model' | 'empty'>
   /**
    * Apply category/element visibility.
    * `isolatedElement` (a localId) takes precedence over category/hidden-element rules
@@ -441,6 +443,14 @@ export interface ViewerAPI {
    * does. null puts the category palette back. Resolves once it is drawn.
    */
   setSpotlight(groups: ReadonlyArray<{ modelId: string; ids: number[] }> | null): Promise<void>
+  /**
+   * Paint by model and class: a colour for what `paint` answers one for, its own colours for
+   * null. One system of a tunnel or of a building stands out and the others step back.
+   * null puts back the colours that were there.
+   */
+  setFocus(paint: ((modelId: string, ifcClass: string) => { color: string; opacity: number } | null) | null): Promise<void>
+  /** How many elements of each class every open model has. */
+  countClasses(): Map<string, Map<string, number>>
   /**
    * Cut the scene with one plane for a capture, and paint the cut solids in
    * `poche` (the architectural section fill). Keeps the side the normal points
@@ -930,6 +940,8 @@ export interface ViewerAPI {
    * the geo system.
    */
   mapGroundAt(x: number, z: number): number | null
+  /** Scene height of a level over the datum on the map's relief as drawn. Null without relief. */
+  mapLevelY(elevationM: number): number | null
   /**
    * The map's own lat/lon ↔ scene pairing (geo-system getAnchor): what data
    * layers project through while the map is on. Null when the map is off.
@@ -979,7 +991,8 @@ export interface ViewerAPI {
    * millimetre and offset models come out right; merged across federated
    * models. Empty when no model has IfcBuildingStorey entities.
    */
-  getStoreyLevels(): Promise<Array<{ name: string; y: number }>>
+  /** Of every model shown, or of one of them. */
+  getStoreyLevels(modelId?: string): Promise<Array<{ name: string; y: number }>>
   /** Remove all section planes and the box, and close any open storey view. */
   cleanupSectionAndPlans(): void
 
@@ -1415,8 +1428,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     if (!governorReady) return
     cameraMoving = false
     gesture.pause()
-    wakeRenderer()
-    // Resting changes nothing in the picture: it may start to sharpen.
+    // Resting changes nothing in the picture: it may start to sharpen. A tile that
+    // came with the last move keeps its own news.
+    frameGate.wake(performance.now(), ACTIVE_MS, false)
     wokenAt = -Infinity
   }
   {
@@ -1500,7 +1514,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (moved) remade = false
       const settled = !remade && now - lastMoveFrame > REMAKE_MS
       if (settled) remade = true
-      const announced = renderer.needsUpdate || now - wokenAt < ACTIVE_MS || (busy && every > 0) || settled
+      const announced = renderer.needsUpdate || frameGate.news || now - wokenAt < ACTIVE_MS || (busy && every > 0) || settled
       busy = every <= 0
       if (import.meta.env.DEV) drawn++
       if (moved && !shotSession) {
@@ -2264,10 +2278,18 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // drawn: drags, keys, inertia and flights over a hill. Only the inside of a
   // model may be under the ground, and not by dragging the camera down into it.
   let underground = false
+  const standingGroundAt = (x: number, z: number): number | null => {
+    const g = travelGroundAt(x, z)
+    if (g === null || sectionSystem.getSnapshot().active === 0) return g
+    const b = combinedModelsBox()
+    return b.isEmpty() ? g : openGround(g, x, z, sectionSystem.getActivePlanes(), b.min.y)
+  }
   const keepAboveGround = (): void => {
     const cam = world.camera.three
     if ((cam as THREE.PerspectiveCamera).isPerspectiveCamera !== true) return
-    const ground = travelGroundAt(cam.position.x, cam.position.z)
+    // In a model's own tunnel the floor is its road, not the mountain over it.
+    const road = geoSystemInstance?.isActive() ? geoSystemInstance.tunnelRoadUnder(cam.position) : null
+    const ground = road ?? standingGroundAt(cam.position.x, cam.position.z)
     if (ground === null) return
     const short = ground + FLOOR_M - cam.position.y
     if (short < 0.005) { underground = false; return }
@@ -2281,7 +2303,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       // An orbit stops at the ground, or rides up over the hill, and comes
       // back the way it went.
       const from = ctrls.getPosition(new THREE.Vector3(), false)
-      const polar = clearPolar(target, from.distanceTo(target), ctrls.azimuthAngle, ctrls.polarAngle, travelGroundAt)
+      const polar = clearPolar(target, from.distanceTo(target), ctrls.azimuthAngle, ctrls.polarAngle, standingGroundAt)
       if (polar !== null) {
         const radius = from.distanceTo(target)
         if (radius < AT_YOUR_FEET_M && ctrls.polarAngle > polar) {
@@ -2305,14 +2327,18 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     // as that needs: a flight over a hill still lands where it was sent.
     const end = ctrls.getTarget(new THREE.Vector3(), true)
     const landing = ctrls.getPosition(new THREE.Vector3(), true)
-    const under = travelGroundAt(landing.x, landing.z)
+    const under = standingGroundAt(landing.x, landing.z)
     if (under !== null && !inModelFootprint(landing)) end.y += Math.max(0, under + FLOOR_M - landing.y)
     void ctrls.moveTo(target.x, target.y + short, target.z, false)
     void ctrls.moveTo(end.x, end.y, end.z, true)
     cam.position.y += short
   }
-  const inModelFootprint = (p: THREE.Vector3): boolean =>
-    p.x > sceneExtent.min.x && p.x < sceneExtent.max.x && p.z > sceneExtent.min.z && p.z < sceneExtent.max.z
+  // Asked only under the ground. Of the models where they stand now: in a scene
+  // of several files they are moved to their places after they were framed.
+  const inModelFootprint = (p: THREE.Vector3): boolean => {
+    const b = combinedModelsBox()
+    return !b.isEmpty() && p.x > b.min.x && p.x < b.max.x && p.z > b.min.z && p.z < b.max.z
+  }
   world.camera.controls.addEventListener('update', keepAboveGround)
 
   const mapDrag = createMapDragging()
@@ -2940,33 +2966,49 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     return !(typeof mem === 'number' && mem < 4)
   }
   let photoFovWas: number | null = null
+  /** The photo look's material of each class. */
+  const paintPresets = async (model: FRAGS.FragmentsModel, types: ReadonlyMap<number, string>): Promise<void> => {
+    for (const [key, ids] of groupByPreset(types)) {
+      const p = PBR_PRESETS[key]
+      if (ids.length) await model.highlight(ids, lookMaterial(p.color, p.opacity))
+    }
+  }
   const photoLook = createPhotoLook({
     renderer: world.renderer!.three,
     scene: world.scene.three,
     sun: dir,
     getBounds: () => { const b = combinedModelsBox(); return b.isEmpty() ? null : b },
     getModelRoots: () => [...modelObjects.values()].map((m) => m.object),
+    hasGround: () => sceneTuneLocked,   // the map is on
+    ownColours: () => fileColours,
     loadEnvironment: () => loadDefaultHdri(),
     loadTexture: loadTextureDefault,
     async paint() {
       hidePresentationGrid(true)
       for (const [modelId, model] of modelObjects) {
         await model.resetHighlight(undefined)
-        const groups = groupByPreset(typeMapByModel.get(modelId) ?? new Map<number, string>())
-        for (const [key, ids] of groups) {
-          const p = PBR_PRESETS[key]
-          if (ids.length) await model.highlight(ids, lookMaterial(p.color, p.opacity))
-        }
+        // The page asked for the colours of the file: the look brings its light and leaves them.
+        if (!fileColours) await paintPresets(model, typeMapByModel.get(modelId) ?? new Map<number, string>())
       }
-      twinSuppressed = true
+      // Live data says something about the piece: its colour stays over the look's.
+      twinSuppressed = false
+      scheduleTwin(true)
+      await twinQueue
       await fragmentsManager.core.update(true)
       photoLook.refresh()
     },
     unpaint: () => paintLook(null),
   })
 
+  /** `?finish=file`: the models show the colours of the file, not the palette by class. */
+  let fileColours = false, fileIsBase = false
+
   async function paintLook(look: PresentationLook | null): Promise<void> {
     spotlight = null
+    // Asked for by the page: it is what every other look goes back to.
+    if (look?.base === 'file') fileIsBase = true
+    if (!look && fileIsBase) look = { base: 'file', baseColor: '', baseOpacity: 1, focusTypes: [], focusColor: null, hideGrid: false }
+    fileColours = look?.base === 'file'
     if (!sectionPrevPlanes) hidePresentationGrid(!!look?.hideGrid)
     if (modelObjects.size === 0) return
     for (const [modelId, model] of modelObjects) {
@@ -2975,6 +3017,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       // would append one per item — see lookMaterial()).
       await model.resetHighlight(undefined)
       if (!look) { await paintPalette(model, typeMap); continue }
+      // The file's own colours are what is left when nothing is painted.
+      if (fileColours) continue
 
       const focus = new Set(look.focusTypes.map((t) => t.toUpperCase()))
       const focusIds: number[] = []
@@ -2999,11 +3043,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       }
     }
     // Every highlight was reset: a look owns the colours; without one the twin comes back.
-    twinSuppressed = !!look
+    twinSuppressed = !!look && !fileColours
     scheduleTwin(true)
     // A look is for a picture: the selection stays out of it until it is over.
     // Colour by discipline is not one: people keep working in it.
-    if (!look || look.modelColors) reassertSelection()
+    if (!look || look.modelColors || fileColours) reassertSelection()
     await fragmentsManager.core.update(true)
   }
 
@@ -3075,6 +3119,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       try {
         const cleared = [...before.keys()].filter((id) => !after.has(id))
         if (cleared.length && !overlayActive && !twinSuppressed) await model.resetHighlight(cleared)
+        if (cleared.length && photoLook.active && !fileColours && !overlayActive && !twinSuppressed) {
+          const types = typeMapByModel.get(modelId)
+          if (types) await paintPresets(model, new Map(cleared.filter((id) => types.has(id)).map((id) => [id, types.get(id)!])))
+        }
         const byKey = new Map<string, number[]>()
         for (const [id, key] of after) {
           if (before.get(id) === key) continue
@@ -3545,7 +3593,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const onPointerDown = (e: PointerEvent): void => {
     pressOnGizmo = sceneGizmo?.isHot() ?? false
     if (e.pointerType === 'touch') touchGesture.down(e)
-    pdTime = Date.now()
+    pdTime = e.timeStamp
     pdX    = e.clientX
     pdY    = e.clientY
     // Pressing on the scene hands the keyboard back to it: a toolbar button
@@ -3554,19 +3602,30 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     if (focused && focused !== document.body && !canvas.contains(focused)) focused.blur?.()
   }
 
+  /** What the last press became, for whoever shares the canvas (the map): a tool's, the model's, or nobody's. */
+  let lastPress: Promise<'taken' | 'model' | 'empty'> = Promise.resolve('taken')
   const onPointerUp = (e: PointerEvent): void => {
+    lastPress = Promise.resolve('taken')
     // Always told, so a finger is never left "down" by one of the returns below.
     const touched = e.pointerType === 'touch' ? touchGesture.up(e) : null
     if (geoPointerSuppressed || floodPointerSuppressed) return   // the map placement editor / the flood probe owns the pointer
     // A short click on a gizmo axis would otherwise select the element behind
     // it — and swap the active model out from under the handle being used.
     if (pressOnGizmo) { pressOnGizmo = false; return }
-    const dt   = Date.now() - pdTime
+    // Of the events, not of their handlers: a busy page would call a quick tap a long press.
+    const dt   = e.timeStamp - pdTime
     const dist = Math.hypot(e.clientX - pdX, e.clientY - pdY)
     if (e.pointerType === 'touch') {
       // Past 500 ms with no tool armed it was the long-press menu (camera-nav).
       if (!touched || (touched === 'tap' && !measureSystem.isActive() && dt > 500)) return
-    } else if (dt > 300 || dist > 5) return   // ignore drags / long-press
+    } else if (dt > 300 || dist > 5) {   // ignore drags / long-press
+      // Too slow to select an element, but still a press for the map, when there is no element there.
+      if (dist <= 5 && !measureSystem.isActive()) {
+        aimAt(e)
+        lastPress = getBestHit().then((hit) => (hit ? 'model' : 'empty'), () => 'taken')
+      }
+      return
+    }
 
     // ── Measurement tools / face section placement ────────────────────────────
     if (measureSystem.isActive()) {
@@ -3578,7 +3637,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     aimAt(e)
 
     // ── Element selection ─────────────────────────────────────────────────────
-    void commitSelection()
+    lastPress = commitSelection().then((info) => (info ? 'model' : 'empty'), () => 'empty')
   }
 
   // Double-click: while measuring it finishes a path or an area.
@@ -3651,6 +3710,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // an area when there is enough to finish, and otherwise drops the
   // measurement being drawn. Never the browser's own menu over the canvas.
   const onContextMenu = (e: MouseEvent): void => {
+    lastPress = Promise.resolve('taken')
     if (measureSystem.isActive()) {
       e.preventDefault()
       // A finger held down is aiming. The long press also raises this event,
@@ -3670,7 +3730,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     aimAt(e)
     void (async () => {
       try {
-        const info = await commitSelection(true)
+        const run = commitSelection(true)
+        lastPress = run.then((got) => (got ? 'model' : 'empty'), () => 'empty')
+        const info = await run
         if (info) contextMenuCallback?.({ x: e.clientX, y: e.clientY, info })
         else      contextMenuCallback?.(null)
       } catch (err) {
@@ -3716,6 +3778,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     describeMapHit: (object, faceIndex) => (geoSystemInstance?.isActive() ? geoSystemInstance.describeMapHit(object, faceIndex) : null),
     mapFeatureTriangles: (id) => (geoSystemInstance?.isActive() ? geoSystemInstance.featureTriangles(id) : null),
     mapGroundAt: (x, y) => (geoSystemInstance?.isActive() ? geoSystemInstance.groundHitAt(x, y) : null),
+    mapSnapsNear: (p, reach) => (geoSystemInstance?.isActive() ? geoSystemInstance.objects().snapsNear(p, reach) : []),
   }
   const picker = createScenePicker(pickerDeps)
   // The wheel's picker asks many times a second, so of the map it takes the
@@ -3840,25 +3903,31 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // Shared by the section tool and Cover Studio, which must not stack patches:
   // the presentation cut wins while it is up, and the section tool's fill comes
   // back when it is lifted.
+  // theme-allow-color: the cut face of a wall in the 3D scene, as poché on a plan
+  const FLAT_CUT_FILL = '#3a3f47'
   let sectionPoche: string | null = null
   let presentationPoche: string | null = null
+  /** Models the map has cut to look into (geo/host-building). */
+  let mapPoche: string | null = null
   let appliedPoche: string | null = null
 
-  function patchPocheMaterial(mat: unknown, color: string, skipTransparent: boolean): void {
+  function patchPocheMaterial(mat: unknown, color: string, section: boolean): void {
     if (!(mat instanceof THREE.MeshLambertMaterial) || pochePatched.has(mat)) return
     // Glass seen through glass would show its own back faces filled.
-    if (skipTransparent && (mat.transparent || mat.opacity < 1)) return
+    if (section && (mat.transparent || mat.opacity < 1)) return
     const c = new THREE.Color(color)
     const fill = `vec4(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)}, 1.0)`
-    pochePatched.set(mat, { side: mat.side, onBeforeCompile: mat.onBeforeCompile, cacheKey: mat.customProgramCacheKey })
+    const { onBeforeCompile: before, customProgramCacheKey: beforeKey } = mat
+    pochePatched.set(mat, { side: mat.side, onBeforeCompile: before, cacheKey: beforeKey })
     mat.side = THREE.DoubleSide
-    mat.onBeforeCompile = (shader) => {
-      shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <dithering_fragment>',
-        `#include <dithering_fragment>\n  if (!gl_FrontFacing) gl_FragColor = ${fill};`,
-      )
+    // The section tool's tone goes in before the output is encoded, or it came
+    // out near black whatever was chosen. Cover Studio keeps the look it had.
+    const after = section ? '#include <opaque_fragment>' : '#include <dithering_fragment>'
+    mat.onBeforeCompile = (shader, renderer) => {
+      before.call(mat, shader, renderer)
+      shader.fragmentShader = shader.fragmentShader.replace(after, `${after}\n  if (!gl_FrontFacing) gl_FragColor = ${fill};`)
     }
-    const key = `poche-${color}`
+    const key = `${beforeKey.call(mat)}|poche-${color}-${section}`
     mat.customProgramCacheKey = () => key
     mat.needsUpdate = true
   }
@@ -3887,7 +3956,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   }
 
   function syncPoche(): void {
-    const want = presentationPoche ?? sectionPoche
+    const want = presentationPoche ?? sectionPoche ?? mapPoche
     if (want === appliedPoche) return
     clearPoche()
     if (want) applyPoche(want, presentationPoche === null)
@@ -4212,7 +4281,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       // Batched by palette entry (≤25 calls instead of one per element); shared
       // with setPresentationLook(null), which has to put exactly this back.
       setupStep = 'paint'
-      await paintPalette(model, modelTypeMap)
+      // `?finish=file` may have been asked for while this model was still loading.
+      if (!fileColours) await paintPalette(model, modelTypeMap)
       checkpoint()
       setupStep = 'frame'
 
@@ -4887,6 +4957,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       paintSelection()
     },
 
+    lastPress: () => lastPress,
+
     clearSelection() {
       selectRunSeq++
       selectionSet = null
@@ -5074,6 +5146,32 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       reassertSelection()
     },
 
+    setFocus(paint) {
+      spotQueue = spotQueue.catch(() => undefined).then(async () => {
+        if (!paint) { await paintLook(null); return }
+        await paintLook(fileIsBase ? null : { base: 'original', baseColor: '', baseOpacity: 1, focusTypes: [], focusColor: null })
+        for (const [modelId, model] of modelObjects) {
+          const groups = new Map<string, { ids: number[]; color: string; opacity: number }>(), answers = new Map<string, { color: string; opacity: number } | null>()
+          for (const [id, type] of typeMapByModel.get(modelId) ?? []) {
+            let a = answers.get(type)
+            if (a === undefined) answers.set(type, a = paint(modelId, type))
+            if (!a) continue
+            const key = `${a.color}:${a.opacity}`, g = groups.get(key)
+            if (g) g.ids.push(id); else groups.set(key, { ids: [id], ...a })
+          }
+          for (const g of groups.values()) await model.highlight(g.ids, lookMaterial(g.color, g.opacity))
+        }
+        await fragmentsManager.core.update(true)
+      })
+      return spotQueue
+    },
+    countClasses() {
+      return new Map([...typeMapByModel].filter(([id]) => modelObjects.has(id)).map(([id, types]) => {
+        const n = new Map<string, number>()
+        for (const type of types.values()) n.set(type, (n.get(type) ?? 0) + 1)
+        return [id, n]
+      }))
+    },
     setSpotlight(groups) {
       // One at a time: two quick steps must not mix their colours.
       spotQueue = spotQueue.catch(() => undefined).then(async () => {
@@ -5872,7 +5970,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (!typeMap) return
       const sub = new Map<number, string>()
       for (const id of ids) { const t = typeMap.get(id); if (t !== undefined) sub.set(id, t) }
-      await paintPalette(model, sub)
+      if (!fileColours) await paintPalette(model, sub)
       reassertSelection()
     },
 
@@ -6260,12 +6358,12 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       return sectionSystem
     },
 
-    async getStoreyLevels() {
-      const key = [...modelObjects.keys()].filter((id) => !modelHidden.has(id)).join('|')
+    async getStoreyLevels(only) {
+      const key = [...modelObjects.keys()].filter((id) => !modelHidden.has(id) && (!only || id === only)).join('|')
       if (storeyLevelsCache?.key === key) return storeyLevelsCache.levels
       const all: Level[] = []
       for (const [modelId, model] of modelObjects) {
-        if (modelHidden.has(modelId)) continue
+        if (modelHidden.has(modelId) || (only && modelId !== only)) continue
         try {
           const ids = Object.values(await model.getItemsOfCategories([/BUILDINGSTOREY/])).flat()
           if (ids.length === 0) continue
@@ -6522,12 +6620,13 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           },
           getGridVisible: () => grid.visible,
           setGridVisible: (v) => { grid.visible = v },
-          setSceneTuneLock: (locked) => { sceneTuneLocked = locked; if (locked) lastFrame = null },
+          setSceneTuneLock: (locked) => { sceneTuneLocked = locked; if (locked) lastFrame = null; photoLook.syncGround() },
           setPointerSuppressed: (s) => { geoPointerSuppressed = s },
           keyLight: dir,
           // Read through the lazy instance rather than importing the solar
           // module: map mode must not drag the sun-study chunk in with it.
           isSolarActive: () => solarSystemInstance?.isActive() ?? false,
+          onSkyDrawn: () => solarSystemInstance?.syncSky(),
           // Not `recording`: the replay buffer holds that one all the time, and
           // the person at the page would see names cut by every panel.
           isCapturing: () => shotSession !== null,
@@ -6538,6 +6637,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           // Real plan footprints are projected from these (footprint/scene-adapter).
           getModelObjects: () => [...modelObjects.values()].map((m) => m.object),
           getModelFragments: () => [...modelObjects].map(([id, m]) => ({ id, model: m as unknown as import('./geo/footprint/scene-adapter').FragmentsGeometrySource, object: m.object })),
+          getSectionCuts: () => { const s = sectionSystem.getSnapshot(); return { cuts: s.active > 0 ? sectionSystem.getActivePlanes() : [], cap: s.poche ? s.pocheColor : null } },
+          wantsInteriorLight: () => fileColours,
+          fillCuts: (ids) => { mapPoche = ids ? FLAT_CUT_FILL : null; syncPoche() },
           // One budget for the model and the map (geo/map-with-model).
           getModelLoads: () => [...modelObjects].map(([id, m]) => ({ id, ...tileLoad(m.object) })),
           getEngineBytes: () => budget.gpuBytes,
@@ -6549,6 +6651,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           // Map mode decides what mapped context to stand down from these, and
           // one discipline's footprint is not the building's.
           // Only the ones on screen: a file switched off replaces nothing.
+          getModelVolumes: () => self.getLoadedModelIds().filter((id) => !modelHidden.has(id)).flatMap((id) => {
+            const ring = self.getModelFootprint(id), b = self.getModelBounds(id)
+            return ring && ring.length >= 3 && b ? [{ id, ring, low: b.center.y - b.size.y / 2, high: b.center.y + b.size.y / 2 }] : []
+          }),
           getModelFootprints: () => self.getLoadedModelIds().filter((id) => !modelHidden.has(id))
             .map((id) => self.getModelFootprint(id))
             .filter((f): f is Array<{ x: number; z: number }> => f !== null && f.length >= 3),
@@ -6727,6 +6833,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           getLoadedModelIds: () => self.getLoadedModelIds(),
           getModelObject: (id) => self.getModelObject(id),
           onModelLoaded: (cb) => appBus.on('model:loaded', ({ modelId }) => cb(modelId)),
+          groundAt: (x, z) => (geoSystemInstance?.isActive() ? geoSystemInstance.groundHeightAt(x, z) : null),
         })
         return solarSystemInstance
       })
@@ -6863,6 +6970,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
     mapGroundAt(x, z) {
       return geoSystemInstance?.groundAtWorld(x, z) ?? null
+    },
+
+    mapLevelY(elevationM) {
+      return geoSystemInstance?.reliefYOfElevation(elevationM) ?? null
     },
 
     mapAnchor() {

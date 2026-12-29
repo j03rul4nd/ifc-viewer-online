@@ -6,7 +6,7 @@
 
 import { describe, it, expect } from 'vitest'
 import * as THREE from 'three'
-import { buildBuildingsGeometry, canopyPosts, fitStoreys, orientedFootprint } from './building-mesh'
+import { buildBuildingsGeometry, canopyPosts, fitStoreys, orientedFootprint, standingFloorM } from './building-mesh'
 import type { BuildingFootprint } from './buildings'
 
 /** Square footprint of `sizeM` metres, anchored near Barcelona. */
@@ -930,5 +930,59 @@ describe('posts of an open roof', () => {
   it('hold up a round roof too', () => {
     const ring = Array.from({ length: 36 }, (_, i) => ({ x: Math.cos(i * Math.PI / 18), y: Math.sin(i * Math.PI / 18) }))
     expect(canopyPosts(ring).size).toBe(6)
+  })
+})
+
+describe('blank walls', () => {
+  // Two houses against each other, 10 m deep: the second begins where the first ends.
+  const D = 1 / 111_320, K = 1 / (111_320 * Math.cos((41.3874 * Math.PI) / 180))
+  const house = (id: string, x0: number, x1: number, y1 = 10): BuildingFootprint => ({
+    ...squareFootprint(id, 10, 15),
+    ring: [[x0, 0], [x1, 0], [x1, y1], [x0, y1]].map(([x, y]) => ({ lat: 41.3874 + y * D, lon: 2.17 + x * K })),
+  })
+  const windowed = (list: BuildingFootprint[]) => {
+    const g = buildBuildingsGeometry(list, { ...OPTS, detail: 'detailed', lit: true, genericFacades: true })!.geometry
+    const n = g.getAttribute('normal'), a = g.getAttribute('aFacA'), b = g.getAttribute('aFacB')
+    const at = (x: number, y: number) => {
+      let walls = 0, open = 0
+      for (let i = 0; i < n.count; i += 6) if (n.getX(i) * x + n.getY(i) * y > 0.9 && a.getZ(i) > 0) { walls++; if (b.getZ(i) > 0) open++ }
+      return { walls, open }
+    }
+    return at
+  }
+  it('are those two houses share', () => {
+    const at = windowed([house('a', 0, 10), house('b', 10, 20)])
+    expect(at(1, 0)).toEqual({ walls: 2, open: 1 })
+    expect(at(0, -1)).toEqual({ walls: 2, open: 2 })
+  })
+  it('are not those of a building mapped as an outline and as a part of it', () => {
+    const at = windowed([house('a', 0, 20), house('part', 0, 10)])
+    expect(at(0, -1)).toEqual({ walls: 2, open: 2 })
+    expect(at(-1, 0)).toEqual({ walls: 2, open: 2 })
+  })
+  it('do not depend on which way round a neighbour was drawn', () => {
+    const b = house('b', 10, 20)
+    expect(windowed([house('a', 0, 10), { ...b, ring: [...b.ring].reverse() }])(1, 0)).toEqual({ walls: 2, open: 1 })
+  })
+})
+
+describe('a building across a slope', () => {
+  it('stands on its lowest corner while the hill leaves a storey of it to see', () => {
+    expect(standingFloorM(100, 103, 8, false)).toBe(100)
+    expect(standingFloorM(100, 104, 3, false)).toBeCloseTo(103.6)
+    // What was measured is kept as far as it can be seen at all.
+    expect(standingFloorM(100, 104, 6, true)).toBe(100)
+    expect(standingFloorM(100, 104, 4, true)).toBeCloseTo(101)
+  })
+  it('is never closed over by the hill', async () => {
+    const { latLonToNormalized, metresToNormalized } = await import('./geo-math')
+    const low = { ...squareFootprint('low', 50, 3), height: { heightM: 3, minHeightM: 0, estimated: true, basis: 'guess' as const } }
+    const k = metresToNormalized(OPTS.anchorLat), o = latLonToNormalized(low.ring[0].lat, low.ring[0].lon)
+    // Four metres in fifty, climbing north.
+    const sampleGroundM = (_nx: number, ny: number): number => 100 + ((ny - o.ny) / k) * 0.08
+    const pos = buildBuildingsGeometry([low], { ...OPTS, anchorElevationM: 100, sampleGroundM, detail: 'detailed' })!.geometry.getAttribute('position')
+    let top = -Infinity
+    for (let i = 0; i < pos.count; i++) top = Math.max(top, pos.getZ(i) / k)
+    expect(top).toBeGreaterThan(4 + 2.4)
   })
 })

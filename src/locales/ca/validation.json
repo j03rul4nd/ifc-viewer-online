@@ -729,7 +729,7 @@
     "noSystem": "{{cls}} no està assignat a cap IfcSystem.",
     "proxy": "Element proxy sense convertir a un tipus IFC propi (el {{pct}} % dels elements del model són proxies). Torna a exportar des de l’aplicació d’origen o converteix les famílies en elements IFC amb tipus.",
     "oldSchema": "El fitxer fa servir l’esquema {{schema}}. Convé passar a IFC4 o IFC4X3 per aprofitar totes les funcions.",
-    "orphanOpening": "IfcOpeningElement no està unit a cap element amfitrió amb IfcRelVoidsElement: els forats orfes causen errors de geometria en visors i exportadors.",
+    "orphanOpening": "{{cls}} no està unit a cap element amfitrió amb IfcRelVoidsElement: els forats orfes causen errors de geometria en visors i exportadors.",
     "spaceArea": "IfcSpace no té la quantitat NetFloorArea, necessària per a anàlisi energètica, quadres de superfícies i amidaments.",
     "noPort": "{{cls}} no té connexió IfcDistributionPort: els trams aïllats queden fora dels càlculs de cabal i energia.",
     "sameElevation": "IfcBuildingStorey comparteix la cota {{elev}} m amb una altra planta del mateix edifici: les cotes repetides indiquen un nivell mal configurat.",

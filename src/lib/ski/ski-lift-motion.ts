@@ -6,6 +6,10 @@
 //
 // The clock only runs while frames are being drawn for something else, and not at
 // all for people who ask their system for less motion.
+//
+// Where a source says which lifts run (ski-states), each has a clock of its own that
+// slows down and stops, and what nobody reported is drawn as a sieve: neither moving
+// nor plainly there. That path is compiled in the first time it is asked for.
 
 import * as THREE from 'three'
 import { createLodSwitch, type LodSide } from './lift-lod'
@@ -66,7 +70,16 @@ export function sampleLoop(points: readonly P3[], samples = LOOP_SAMPLES, slowAt
 /** One vehicle: its row of the loop texture, its place in it, and the colour of its body. */
 export interface Ride { loop: number; phase: number; tint?: THREE.ColorRepresentation }
 
+/** What one lift's vehicles do: move, stand, or be drawn as something nobody knows about. */
+export type RideState = 'run' | 'stop' | 'unknown'
+/** Seconds a lift takes to come to a stand, and to be up to speed again. */
+export const RAMP_S = 2.2
+
 export interface LiftMotion {
+  /** One state per loop, or null: all run on the one clock, as without a source. */
+  setRunning(states: ReadonlyArray<RideState> | null): void
+  /** True while a lift with a state of its own moves. */
+  moving(): boolean
   /** Vehicles of one shape: `geometry` in the vehicle's own frame, +z ahead, the grip at 0. */
   vehicles(geometry: THREE.BufferGeometry, material: THREE.MeshLambertMaterial, on: ReadonlyArray<Ride>, name: string): THREE.Mesh
   /** The same with a plainer shape past `nearM`. */
@@ -124,11 +137,18 @@ export function createLiftMotion(loops: readonly LiftLoop[]): LiftMotion {
     if (l?.shuttleDockM !== undefined) return [v.phase < 0.5 ? 0 : 0.5, v.loop, -(l.speedMps / len) * 0.4, Math.min(0.2, (l.shuttleDockM / len) * 0.5)]
     return [v.phase, v.loop, (l?.speedMps ?? 0) / len, 0]
   }
+  // Per loop: its own seconds, and whether nobody knows. Only once states are given.
+  let clocks: THREE.DataTexture | null = null, clock = new Float32Array(0)
+  let states: ReadonlyArray<RideState> | null = null
+  const pace = new Float32Array(rows)
+  const wired = new Set<THREE.MeshLambertMaterial>()
+  const rideS = (row: number): number => (states ? clock[row * 4] : uniforms.uRide.value)
   /** The shader's own sum, for whoever sorts vehicles by distance. */
   const whereNow = (r: ArrayLike<number>, o: number, out: THREE.Vector3): void => {
-    let s = r[o] + uniforms.uRide.value * r[o + 2]
+    const t = rideS(r[o + 1])
+    let s = r[o] + t * r[o + 2]
     if (r[o + 2] < 0) {
-      const u = 1 - Math.abs(2 * frac(-uniforms.uRide.value * r[o + 2]) - 1), q = Math.min(1, Math.max(0, (u - 0.07) / 0.86))
+      const u = 1 - Math.abs(2 * frac(-t * r[o + 2]) - 1), q = Math.min(1, Math.max(0, (u - 0.07) / 0.86))
       s = r[o] + r[o + 3] + (0.5 - 2 * r[o + 3]) * q * q * (3 - 2 * q)
     }
     const i = (Math.floor(frac(s) * LOOP_SAMPLES) + r[o + 1] * LOOP_SAMPLES) * 4
@@ -137,7 +157,7 @@ export function createLiftMotion(loops: readonly LiftLoop[]): LiftMotion {
   const path = new THREE.DataTexture(data, LOOP_SAMPLES, rows, THREE.RGBAFormat, THREE.FloatType)
   path.minFilter = path.magFilter = THREE.NearestFilter
   path.needsUpdate = true
-  const uniforms = { uLoops: { value: path }, uRide: { value: 0 } }
+  const uniforms = { uLoops: { value: path }, uRide: { value: 0 }, uClocks: { value: null as THREE.DataTexture | null } }
   const still = reducedMotion()
   let last = 0
   // Drawn four times a second, a map would make them jump: time stands still between far frames.
@@ -146,12 +166,24 @@ export function createLiftMotion(loops: readonly LiftLoop[]): LiftMotion {
     // The page's own frame time, the same for every pass of a frame: a cabin that moved
     // between the depth pass and the colour one kept only its rim.
     const now = frameTime()
-    if (now !== last) { uniforms.uRide.value = (uniforms.uRide.value + Math.min(50, now - last) / 1000) % 36_000; last = now }
+    if (now === last) return
+    const dt = Math.min(50, now - last) / 1000
+    last = now
+    uniforms.uRide.value = (uniforms.uRide.value + dt) % 36_000
+    if (!states) return
+    for (let row = 0; row < rows; row++) {
+      const want = states[row] === 'run' ? 1 : 0
+      pace[row] += Math.max(-dt / RAMP_S, Math.min(dt / RAMP_S, want - pace[row]))
+      clock[row * 4] = (clock[row * 4] + dt * pace[row]) % 36_000
+    }
+    clocks!.needsUpdate = true
   }
   const made: THREE.Mesh[] = []
   const wire = (m: THREE.MeshLambertMaterial): void => {
     if (m.userData.liftMotion) return
     m.userData.liftMotion = true
+    wired.add(m)
+    if (states) m.defines = { ...m.defines, LIFT_CLOCKS: '' }
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms)
       shader.vertexShader = shader.vertexShader
@@ -159,6 +191,10 @@ export function createLiftMotion(loops: readonly LiftLoop[]): LiftMotion {
           attribute vec4 aRide; // place in the loop, row, loops per second (< 0: to and fro), dock
           uniform highp sampler2D uLoops;
           uniform float uRide;
+          #ifdef LIFT_CLOCKS
+          uniform highp sampler2D uClocks;
+          varying float vNobodyKnows;
+          #endif
           vec3 onLoop( float s ) {
             float x = fract( s ) * ${LOOP_SAMPLES}.0;
             int i = int( x ), row = int( aRide.y + 0.5 );
@@ -177,9 +213,14 @@ export function createLiftMotion(loops: readonly LiftLoop[]): LiftMotion {
           #endif`)
         .replace('#include <beginnormal_vertex>', /* glsl */ `#include <beginnormal_vertex>
           {
-            float s = aRide.x + uRide * aRide.z;
+            float ride = uRide;
+            #ifdef LIFT_CLOCKS
+            vec4 own = texelFetch( uClocks, ivec2( 0, int( aRide.y + 0.5 ) ), 0 );
+            ride = own.x; vNobodyKnows = own.y;
+            #endif
+            float s = aRide.x + ride * aRide.z;
             if ( aRide.z < 0.0 ) {
-              float u = 1.0 - abs( 2.0 * fract( - uRide * aRide.z ) - 1.0 );
+              float u = 1.0 - abs( 2.0 * fract( - ride * aRide.z ) - 1.0 );
               s = aRide.x + aRide.w + ( 0.5 - 2.0 * aRide.w ) * smoothstep( 0.07, 0.93, u );
             }
             ridePlace = fract( s );
@@ -197,6 +238,15 @@ export function createLiftMotion(loops: readonly LiftLoop[]): LiftMotion {
           own.y = min( own.y, 0.0 ) * mix( 0.42, 1.0, hauling ) + max( own.y, 0.0 );
           #endif
           vec3 transformed = vec3( own.x * rideTo.y + own.z * rideTo.x, own.y, own.z * rideTo.y - own.x * rideTo.x ) + rideAt;`)
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', `#include <common>
+          #ifdef LIFT_CLOCKS
+          varying float vNobodyKnows;
+          #endif`)
+        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+          #ifdef LIFT_CLOCKS
+          if ( vNobodyKnows > 0.5 && mod( floor( gl_FragCoord.x ) + floor( gl_FragCoord.y ), 2.0 ) < 0.5 ) discard;
+          #endif`)
     }
     m.customProgramCacheKey = () => 'ski-lift-motion'
   }
@@ -230,6 +280,30 @@ export function createLiftMotion(loops: readonly LiftLoop[]): LiftMotion {
     return { mesh, g, aRide, aTint }
   }
   return {
+    setRunning(next) {
+      if (next && !clocks) {
+        clock = new Float32Array(rows * 4)
+        clocks = new THREE.DataTexture(clock, 1, rows, THREE.RGBAFormat, THREE.FloatType)
+        clocks.minFilter = clocks.magFilter = THREE.NearestFilter
+        uniforms.uClocks.value = clocks
+      }
+      const first = !!next && !states
+      if (first) for (let i = 0; i < rows; i++) clock[i * 4] = uniforms.uRide.value
+      if (!!next !== !!states) for (const m of wired) {
+        const { LIFT_CLOCKS: _, ...defines } = m.defines ?? {}
+        m.defines = next ? { ...defines, LIFT_CLOCKS: '' } : defines
+        m.needsUpdate = true
+      }
+      states = next
+      if (!next || !clocks) return
+      for (let i = 0; i < rows; i++) {
+        // Known from the first moment: it stands or it runs, and does not come to a stop for show.
+        if (first) pace[i] = next[i] === 'run' ? 1 : 0
+        clock[i * 4 + 1] = next[i] === 'unknown' ? 1 : 0
+      }
+      clocks.needsUpdate = true
+    },
+    moving: () => !still && !!states && pace.some((p, i) => p > 0 || states![i] === 'run'),
     vehicles: (geometry, material, on, name) => instanced(geometry, material, on, name).mesh,
     nearFar(near, far, material, on, nearM, name) {
       const two = [instanced(near, material, on, name), instanced(far, material, on, `${name}-far`)]
@@ -248,7 +322,7 @@ export function createLiftMotion(loops: readonly LiftLoop[]): LiftMotion {
     },
     dispose() {
       for (const m of made) m.geometry.dispose()
-      path.dispose()
+      path.dispose(); clocks?.dispose()
     },
   }
 }

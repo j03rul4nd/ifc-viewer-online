@@ -56,8 +56,8 @@ export type LoadingIndicatorVariant = 'toolbar' | 'floating' | 'mobile'
 /** How long the calm "all loaded" state stays before the chip goes away. */
 const DONE_MS = 2500
 
-/** Same clearance as the OPFS cache badge in App: above the mobile nav, 16 px on desktop. */
-const FLOATING_BOTTOM = 'max(calc(var(--mobile-nav-h) + var(--mobile-nav-margin) + env(safe-area-inset-bottom, 0px) + 8px), 16px)'
+/** Its step in the bottom-left corner: `--corner-chip` in index.css. */
+const FLOATING_PLACE = 'fixed left-4 z-[24] bottom-[calc(var(--corner-chip)+env(safe-area-inset-bottom,0px))]'
 
 export function LoadingIndicator({ variant }: { variant: LoadingIndicatorVariant }) {
   const { t } = useLoadingT()
@@ -127,6 +127,10 @@ export function LoadingIndicator({ variant }: { variant: LoadingIndicatorVariant
       next = failureAnnouncement(newFailures, failedModels - prevFailedModels.current, t)
     } else if (model.kind !== prevKind.current && (model.kind === 'active' || model.kind === 'queued' || model.kind === 'done')) {
       next = model.label
+    } else if (model.kind === 'hidden' && model.kind !== prevKind.current) {
+      // A burst with no model of yours in it (the map alone) ends without a word: "Loading 2
+      // files" may not stay behind for whoever reads the page with a screen reader.
+      setAnnouncement('')
     }
     // The same sentence twice in a row is not a DOM change, so the live
     // region would stay silent: a trailing no-break space makes it one.
@@ -159,8 +163,7 @@ export function LoadingIndicator({ variant }: { variant: LoadingIndicatorVariant
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: reduce ? 1 : 0.96 }}
             transition={fade}
-            className={variant === 'floating' ? 'fixed left-4 z-[24]' : 'inline-flex min-w-0 max-w-full'}
-            style={variant === 'floating' ? { bottom: FLOATING_BOTTOM } : undefined}
+            className={variant === 'floating' ? FLOATING_PLACE : 'inline-flex min-w-0 max-w-full'}
           >
             <IndicatorButton variant={variant} model={model} failedRows={s.failed} open={open} onClick={toggleCenter} />
           </motion.div>

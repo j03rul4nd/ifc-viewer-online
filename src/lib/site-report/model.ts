@@ -327,7 +327,7 @@ const PROV_SCHEMA = {
   properties: {
     sourceId: { type: 'string' }, sourceLabel: { type: 'string' }, licence: { type: 'string' }, attribution: { type: 'string' },
     retrievedAt: { type: 'string' }, sourceDate: { type: 'string' }, resolutionM: { type: 'number' }, crs: { type: 'number' },
-    verticalDatum: { enum: ['EGM2008', 'EGM96', 'REDNAP', 'unknown'] }, surface: { enum: ['DSM', 'DTM', 'mixed'] },
+    verticalDatum: { enum: ['EGM2008', 'EGM96', 'REDNAP', 'NAP', 'unknown'] }, surface: { enum: ['DSM', 'DTM', 'mixed'] },
     method: { type: 'string' }, limitations: { type: 'array', items: { type: 'string' } },
     label: { enum: PROVENANCE_LABELS }, requestUrl: { type: 'string' },
   },

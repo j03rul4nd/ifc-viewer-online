@@ -756,6 +756,85 @@ describe('geo-system · OSM feature cache', () => {
     geo.dispose()
   })
 
+  it('a cadastre that answers half way does not start the district again', async () => {
+    const f = makeFixture()
+    const house = (id: string, north: number) => ({
+      id, kind: 'building', height: { heightM: 12, minHeightM: 0, estimated: false }, style: { roofShape: 'flat', roofHeightM: 0 },
+      ring: [[0, 0], [1, 0], [1, 1], [0, 1]].map(([a, b]) => ({ lat: 41.3871 + north + a * 1e-4, lon: 2.1734 + b * 1e-4 })),
+    })
+    let late: (() => void) | null = null
+    ;(globalThis as { Worker: unknown }).Worker = class {
+      onmessage: ((e: MessageEvent<unknown>) => void) | null = null
+      onerror = null
+      terminate(): void { /* no-op */ }
+      postMessage(msg: { id: string }): void {
+        const say = (data: object): void => this.onmessage?.({ data: { id: msg.id, truncated: false, sources: [], ...data } } as MessageEvent<unknown>)
+        late = () => say({ type: 'catastro-update', upsert: [house('w2', 0.001)], removed: [], counts: { building: 2 }, overture: 0, catastro: { added: 1, fused: 0 } })
+        queueMicrotask(() => say({ type: 'done', features: [house('w1', 0), ...['green', 'rock', 'pier'].map((kind, k) => ({ ...house(`w${k + 5}`, 0.002 + k * 0.001), kind }))], counts: { building: 1 }, catastroPending: true, catastroStatus: 'pending' }))
+      }
+    }
+    const geo = createGeoSystem(f.ctx)
+    const seen: number[] = []
+    geo.setSceneReportCallback((r) => {
+      if (r.phase !== 'building') return
+      seen.push(r.progress)
+      if (r.progress > 0 && late) { const go = late; late = null; go() }
+    })
+    await geo.enable(PLACEMENT, PROVIDER)
+    geo.setContextSuppression({ enabled: false })
+    await geo.setBuildings(true)
+    await geo.settled()
+    // The district ran to its end before anything began again.
+    const again = seen.findIndex((p, i) => i > 0 && p < seen[i - 1])
+    expect(again).toBeGreaterThan(1)
+    expect(seen[again - 1]).toBe(1)
+    expect((await geo.getOsmContext())?.features.map((x) => x.id)).toEqual(expect.arrayContaining(['w1', 'w2']))
+    geo.dispose()
+  })
+
+  it('houses, gardens and more houses all at once leave the first district to end, and then draw one more', async () => {
+    const f = makeFixture()
+    const house = (id: string, north: number) => ({
+      id, kind: 'building', height: { heightM: 12, minHeightM: 0, estimated: false }, style: { roofShape: 'flat', roofHeightM: 0 },
+      ring: [[0, 0], [1, 0], [1, 1], [0, 1]].map(([a, b]) => ({ lat: 41.3871 + north + a * 1e-4, lon: 2.1734 + b * 1e-4 })),
+    })
+    let late: (() => void) | null = null
+    ;(globalThis as { Worker: unknown }).Worker = class {
+      onmessage: ((e: MessageEvent<unknown>) => void) | null = null
+      onerror = null
+      terminate(): void { /* no-op */ }
+      postMessage(msg: { id: string }): void {
+        const say = (data: object): void => this.onmessage?.({ data: { id: msg.id, truncated: false, sources: [], ...data } } as MessageEvent<unknown>)
+        const part = (upsert: object[], more: boolean): void => say({ type: 'catastro-update', upsert, removed: [], counts: { building: 2 }, overture: 0, catastro: { added: 1, fused: 0 }, more })
+        late = () => {
+          part([house('w2', 0.001)], true)
+          part([{ ...house('g1', 0.005), kind: 'green' }], true)
+          part([house('w3', 0.006)], true)
+          part([{ ...house('g2', 0.007), kind: 'green' }], false)
+        }
+        queueMicrotask(() => say({ type: 'done', features: [house('w1', 0), ...['green', 'rock', 'pier'].map((kind, k) => ({ ...house(`w${k + 5}`, 0.002 + k * 0.001), kind }))], counts: { building: 1 }, catastroPending: true, catastroStatus: 'pending' }))
+      }
+    }
+    const geo = createGeoSystem(f.ctx)
+    const seen: number[] = []
+    geo.setSceneReportCallback((r) => {
+      if (r.phase !== 'building') return
+      seen.push(r.progress)
+      if (r.progress > 0 && late) { const go = late; late = null; go() }
+    })
+    await geo.enable(PLACEMENT, PROVIDER)
+    geo.setContextSuppression({ enabled: false })
+    await geo.setBuildings(true)
+    await geo.settled()
+    // The district ran to its end before anything began again.
+    const again = seen.findIndex((p, i) => i > 0 && p < seen[i - 1])
+    expect(again).toBeGreaterThan(1)
+    expect(seen[again - 1]).toBe(1)
+    expect(seen.filter((p, k) => k > 0 && p < seen[k - 1])).toHaveLength(1)
+    expect((await geo.getOsmContext())?.features.map((x) => x.id)).toEqual(expect.arrayContaining(['w1', 'w2', 'g1', 'w3', 'g2']))
+    geo.dispose()
+  })
+
   // On a busy evening the full answer takes 40 s and more: the scene is drawn
   // from what answers at once, and completed when the rest arrives.
   it('draws the first city at once and completes it with the full answer', async () => {
@@ -1171,6 +1250,52 @@ describe('geo-system · scene build pipeline', () => {
       await geo.settled()
       expect(fakeCells.log).toHaveLength(3)
       expect(buildingsIn(f.scene)).toBeDefined()
+    } finally { fakeCells.cells = 0; geo.dispose() }
+  })
+
+  it('draws the district with the programs that were compiled ahead', async () => {
+    fakeCells.cells = 4
+    ;(globalThis as { Worker: unknown }).Worker = class {
+      onmessage: ((e: MessageEvent<unknown>) => void) | null = null
+      postMessage(msg: { id: string }): void {
+        const features = [{
+          id: 'w2', kind: 'road', widthM: 6, height: { heightM: 0, minHeightM: 0, estimated: false },
+          ring: [{ lat: 41.3868, lon: 2.1730 }, { lat: 41.3868, lon: 2.1740 }],
+          style: { roofShape: 'flat', roofHeightM: 0, roadClass: 'vehicular' },
+        }]
+        queueMicrotask(() => this.onmessage?.({ data: { type: 'buildings', id: msg.id, features, counts: { building: 0, water: 0, green: 0, tree: 0, bridge: 0 }, truncated: false } } as MessageEvent<unknown>))
+      }
+      terminate(): void { /* no-op */ }
+    }
+    const f = makeFixture()
+    const program = (m: THREE.Material): string => `${m.version}|${m.customProgramCacheKey()}`
+    const compiled = new Map<THREE.Material, string>()
+    Object.assign(f.ctx.renderer, {
+      properties: { get: () => ({}) },
+      compile: (root: THREE.Object3D) => {
+        const all = new Set<THREE.Material>()
+        root.traverse((o) => { for (const m of [(o as THREE.Mesh).material ?? []].flat()) all.add(m) })
+        for (const m of all) compiled.set(m, program(m))
+        return all
+      },
+    })
+    const geo = createGeoSystem(f.ctx)
+    await geo.enable(PLACEMENT, PROVIDER)
+    // Streets as the simple look draws them: their glow is one of the patches.
+    geo.setContextDetail('simple')
+    try {
+      expect((await geo.setBuildings(true)).status).toBe('ready')
+      const changed: string[] = []
+      let drawn = 0
+      f.scene.traverse((o) => {
+        for (const m of [(o as THREE.Mesh).material ?? []].flat()) {
+          if (!compiled.has(m)) continue
+          drawn++
+          if (compiled.get(m) !== program(m)) changed.push(o.name)
+        }
+      })
+      expect(drawn).toBeGreaterThan(0)
+      expect(changed).toEqual([])
     } finally { fakeCells.cells = 0; geo.dispose() }
   })
 

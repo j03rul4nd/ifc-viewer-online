@@ -632,6 +632,14 @@ describe('BCF import: selected components', () => {
     ])
   })
 
+  it('reads the elements of BCF 1.0 and 2.0, which have no <Selection>', () => {
+    const old = (list: string) => parseViewpoint(`<VisualizationInfo><Components>${list}</Components></VisualizationInfo>`, 'g').componentGuids
+    expect(old('<Component IfcGuid="a"/><Component IfcGuid="b"><OriginatingSystem>x</OriginatingSystem></Component>')).toEqual(['a', 'b'])
+    expect(old('<Component IfcGuid="a" Selected="true" Visible="true"/><Component IfcGuid="b" Selected="false" Visible="true"/><Component IfcGuid="c" Visible="false"/>')).toEqual(['a'])
+    // From 2.1 on, what is only hidden or coloured is not what it is about.
+    expect(old('<Visibility DefaultVisibility="true"><Exceptions><Component IfcGuid="a"/></Exceptions></Visibility>')).toBeUndefined()
+  })
+
   it('leaves componentGuids unset when nothing is selected', () => {
     const hidden = solibriBcfv.replace(/<Selection>[\s\S]*?<\/Selection>/, '<Selection />')
     expect(parseViewpoint(hidden, 'g').componentGuids).toBeUndefined()

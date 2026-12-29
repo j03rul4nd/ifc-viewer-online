@@ -36,6 +36,12 @@ describe('explore items', () => {
     expect(rows[2].value).toBeNull()
   })
 
+  it('does not take a colour that asks nothing for live data', () => {
+    const wall: Binding = { ...charger, id: 'new', sourceId: 'bicing', deviceId: '65', staleAfterS: 0, rules: [charger.rules[1]] }
+    expect(bindingItems([wall], readings, now)[0].fixed).toBe(true)
+    expect(bindingItems([{ ...wall, rules: charger.rules }, bicing], readings, now).some((r) => r.fixed)).toBe(false)
+  })
+
   it('formats metrics like the labels', () => {
     expect(formatMetric(21.44)).toBe('21.4')
     expect(formatMetric(1234.5)).toBe('1235')

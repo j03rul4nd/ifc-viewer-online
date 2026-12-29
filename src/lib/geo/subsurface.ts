@@ -7,8 +7,10 @@
 // way to look at it. The terrain is opaque, front-face only and depth-writing,
 // and the camera stops at 88° — so a buried model was simply invisible.
 //
-// Three modes, one per question a user asks of an underground asset:
+// Four modes, one per question a user asks of an underground asset:
 //   surface — the normal map. The ground hides what is under it.
+//   under   — down there: the city is put out, and what is under the street is
+//             drawn by itself in a view of its own (underworld/).
 //   xray    — every map surface turns translucent and stops writing depth: the
 //             tunnel reads THROUGH the hill, along its whole length.
 //   cut     — a pit is cut out of the map over the model's footprint, with
@@ -19,7 +21,7 @@
 
 import * as THREE from 'three'
 
-export const SUBSURFACE_MODES = ['surface', 'xray', 'cut'] as const
+export const SUBSURFACE_MODES = ['surface', 'under', 'xray', 'cut'] as const
 export type SubsurfaceMode = (typeof SUBSURFACE_MODES)[number]
 
 export function isSubsurfaceMode(v: unknown): v is SubsurfaceMode {
@@ -37,6 +39,48 @@ export function maxPolarFor(mode: SubsurfaceMode): number {
 
 /** Opacity a map surface keeps in x-ray: enough to stay legible as context. */
 export const XRAY_OPACITY = 0.28
+
+/**
+ * What a map object is to somebody looking THROUGH the map. Every face of every
+ * layer at a quarter of its strength is a grey fog, not glass: so what only
+ * furnishes the street is put away, and a building shows one skin, the near one.
+ */
+export type XrayRole = 'ground' | 'body' | 'furnishing'
+
+const FURNISHING = /^(osm-(trees|house-relief|furniture|bus-stops|shop-fronts|parking-entrances|court-gear|barriers|lake-banks|rail-gantries|vehicles|pigeons|roof-props|graves|industrial)|building-contact|tree-contact|contact-shadow|current-particles|surface-foliage|trail-objects|snow-banks)/
+const BODY = /^(osm-buildings|osm-landmark|city-cell(?!s))/
+
+/** By the names from the map's root down to the object, outermost first. */
+export function xrayRole(names: readonly string[]): XrayRole {
+  if (names.some((n) => FURNISHING.test(n))) return 'furnishing'
+  return names.some((n) => BODY.test(n)) ? 'body' : 'ground'
+}
+
+/** The skins go last, over everything else that is seen through them. */
+export const XRAY_BODY_ORDER = 901
+
+/**
+ * The same shape writing depth and no colour, drawn just before the skin: of all
+ * its walls only the nearest passes. It is drawn with the skin's OWN material and
+ * the two masks held, because some buildings move or drop their vertices in the
+ * shader, and a copy of it would be one more program to build and keep in step.
+ */
+export function xrayDepthOf(mesh: THREE.Mesh): THREE.Mesh {
+  const d = new THREE.Mesh(mesh.geometry, mesh.material)
+  d.name = 'xray-depth'
+  d.userData.subsurfaceOwned = true
+  d.renderOrder = XRAY_BODY_ORDER - 1
+  d.frustumCulled = mesh.frustumCulled
+  d.raycast = () => { /* the skin itself is picked */ }
+  const hold = (r: THREE.WebGLRenderer, on: boolean): void => {
+    const { color, depth } = r.state.buffers
+    if (on) { color.setMask(false); depth.setMask(true) }
+    color.setLocked(on); depth.setLocked(on)
+  }
+  d.onBeforeRender = (r) => hold(r as THREE.WebGLRenderer, true)
+  d.onAfterRender = (r) => hold(r as THREE.WebGLRenderer, false)
+  return d
+}
 
 export interface BoundsLike {
   center: { x: number; y: number; z: number }
@@ -294,19 +338,39 @@ export function pitMaterial(): THREE.MeshBasicMaterial[] {
  */
 export interface MaterialState {
   mode: SubsurfaceMode
+  visible: boolean
   transparent: boolean
   opacity: number
   depthWrite: boolean
+  forceSinglePass: boolean
   clippingPlanes: THREE.Plane[] | null
   clipIntersection: boolean
+}
+
+/**
+ * The ground, the streets and the water paint their own alpha in their shaders, so
+ * their opacity alone did nothing: a tunnel stayed behind solid snow. The last step
+ * of every built-in material holds them to it, in x-ray only.
+ */
+const SEE_THROUGH = '#ifdef SEE_THROUGH\ndiffuseColor.a = min( diffuseColor.a, opacity );\n#endif\n'
+type Defined = THREE.Material & { defines?: Record<string, unknown> }
+
+function holdOpacity(m: THREE.Material): void {
+  // A hand-written shader has no such step, nor a uniform by that name.
+  if ((m as THREE.ShaderMaterial).isShaderMaterial) return
+  const chunks = THREE.ShaderChunk as Record<string, string>
+  if (!chunks.opaque_fragment.includes('SEE_THROUGH')) chunks.opaque_fragment = SEE_THROUGH + chunks.opaque_fragment
+  ;(m as Defined).defines = { ...(m as Defined).defines, SEE_THROUGH: '' }
 }
 
 export function saveMaterial(m: THREE.Material, mode: SubsurfaceMode): MaterialState {
   return {
     mode,
+    visible: m.visible,
     transparent: m.transparent,
     opacity: m.opacity,
     depthWrite: m.depthWrite,
+    forceSinglePass: m.forceSinglePass,
     clippingPlanes: m.clippingPlanes,
     clipIntersection: m.clipIntersection,
   }
@@ -314,9 +378,13 @@ export function saveMaterial(m: THREE.Material, mode: SubsurfaceMode): MaterialS
 
 export function restoreMaterial(m: THREE.Material, s: MaterialState): void {
   if (s.mode === 'xray') {
+    m.visible = s.visible
     m.transparent = s.transparent
     m.opacity = s.opacity
     m.depthWrite = s.depthWrite
+    m.forceSinglePass = s.forceSinglePass
+    const defines = (m as Defined).defines
+    if (defines) delete defines.SEE_THROUGH
   } else if (s.mode === 'cut') {
     m.clippingPlanes = s.clippingPlanes
     m.clipIntersection = s.clipIntersection
@@ -333,11 +401,15 @@ export function restoreMaterial(m: THREE.Material, s: MaterialState): void {
  * tiles back under the relief. Where it matters it is already under the
  * terrain, and the terrain is cut.
  */
-export function applyMode(m: THREE.Material, mode: SubsurfaceMode, planes: THREE.Plane[] | null): boolean {
+export function applyMode(m: THREE.Material, mode: SubsurfaceMode, planes: THREE.Plane[] | null, role: XrayRole = 'ground'): boolean {
   if (mode === 'xray') {
+    if (role === 'furnishing') { m.visible = false; return true }
     m.transparent = true
     m.opacity = m.opacity * XRAY_OPACITY
+    holdOpacity(m)
     m.depthWrite = false
+    // A two-sided glass is drawn back, then front, and its program looked up again each time.
+    m.forceSinglePass = true
     m.needsUpdate = true
     return true
   }

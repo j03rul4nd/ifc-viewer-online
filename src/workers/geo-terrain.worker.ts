@@ -27,7 +27,7 @@ import { latLonToTileFloat, normalizedToLatLon } from '../lib/geo/geo-math'
 import { applyShanghaiGround, inShanghaiGround, loadShanghaiGround } from '../lib/geo/shanghai-ground'
 import { demSourceById, demTileUrl, pickTilePixels, tileQuarter, type DemSource, type DemSourceId } from '../lib/geo/dem-sources'
 import { clampHeightGrid, despeckleHeightGrid } from '../lib/geo/height-grid-clamp'
-import { reliefPicture } from '../lib/geo/mountain-picture'
+import { isMontane, reliefPicture } from '../lib/geo/mountain-picture'
 import { lowerEnvelope, isFlatGround, capFlatGround } from '../lib/geo/lower-envelope'
 import { WEB_MERCATOR_WORLD_M } from '../lib/geo/geo-math'
 import {
@@ -52,6 +52,7 @@ import { blendWithFill, cleanFill, coverageInDisc, restoreKept } from '../lib/ge
 import type { Bbox4326, ElevationProvider, ElevIO, HeightGrid, Provenance, ProviderRef, SurfaceKind } from '../lib/geo/elevation/types'
 import { gatedFetch, isNetOffline, setNetOffline } from '../lib/geo/net-gate'
 import { expandTileTemplate } from '../lib/geo/tile-template'
+import { GSI_DEM5A_URL, joinLaser, LASER_PATCH_ZOOM, LASER_ZOOM, laserKey, laserTiles, layLaser, layWide, wideTiles, worthLaying } from '../lib/geo/gsi-laser'
 import { buildMosaic, MOSAIC_REF_ID } from '../lib/geo/elevation/mosaic'
 import { isMemoryConstrained } from '../lib/loading/device-profile'
 import { fetchWithTimeout, timeoutSignal, FETCH_TIMEOUT_MS } from '../lib/geo/fetch-timeout'
@@ -88,6 +89,8 @@ export interface TerrainBuildRequest {
    * for 'user-raster'), `meta` (overrides for it), `paidEnabled`, `paidProxyUrl`.
    */
   provider?: ProviderRef | null
+  /** Laser tiles of Japan known not to exist (gsi-laser): not asked for again. */
+  noLaser?: string[]
 }
 
 export interface TerrainDrapeRequest {
@@ -148,6 +151,8 @@ export type TerrainWorkerOut =
       mountain?: Uint8Array | null
       /** Where the heights came from. Set only when the request named a `provider`. */
       provenance?: Provenance
+      /** Laser tiles that turned out not to exist (gsi-laser). */
+      noLaser?: string[]
     }
   | { type: 'drape-done'; id: string; imagery: ImageBitmap | null }
   | { type: 'error'; id: string; message: string }
@@ -179,8 +184,9 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
     let keep: Float32Array | null = null
     // Set when the patch is a multi-source mosaic (T-356): already final.
     let mosaicFinal = false
+    const laser: LaserSite = { fx, fy, known: new Set(req.noLaser), missing: [] }
     const mosaic = req.provider?.id === MOSAIC_REF_ID && !isNetOffline()
-      ? await fillMosaic(unified, req.provider, req.lat, req.lon, cx, cy, req.zoom).catch((err: unknown) => {
+      ? await fillMosaic(unified, req.provider, req.lat, req.lon, cx, cy, req.zoom, laser).catch((err: unknown) => {
         console.warn('[GeoTerrain] mosaic failed, using the default source:', err instanceof Error ? err.message : err)
         return null
       })
@@ -194,7 +200,7 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
       keep = filled.keep
       // With a Terrarium fill around it, the fill still needs the clean-up.
       bareEarth = filled.surface === 'DTM' && !filled.mixedFill
-    } else {
+    } else if (!(req.dem === 'gsi-dem10b' && await fillLaser(unified, cx, cy, req.zoom, req.lat, laser))) {
       await Promise.all(
         Array.from({ length: 9 }, (_, k) => {
           const col = k % 3
@@ -249,9 +255,11 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
       (fy - (cy - 1)) * TERRAIN_TILE_DIM - 0.5,
     )
 
+    // Among mountains the land around is read as finely as its survey allows, and lit by it.
+    const montane = isMontane(heights)
     const [imagery, coarse] = await Promise.all([
       compositeImagery(cx, cy, req.zoom, req.imageryTemplate, req.imageryZoom, req.vector),
-      buildCoarseDem(req.lat, req.lon, req.dem).catch((err) => {
+      buildCoarseDem(req.lat, req.lon, req.dem, montane).catch((err) => {
         console.warn('[GeoTerrain] coarse city relief unavailable, the flat map stays flat:', err instanceof Error ? err.message : err)
         return null
       }),
@@ -261,7 +269,7 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
     if (imagery) transfers.push(imagery)
     if (coarse) transfers.push(coarse.heights.buffer)
     if (coarse?.outer) transfers.push(coarse.outer.heights.buffer)
-    const mountain = coarse && req.dem === 'mapterhorn'
+    const mountain = coarse && (req.dem === 'mapterhorn' || (montane && coarse.outer))
       ? reliefPicture(coarse.heights, coarse.size, WEB_MERCATOR_WORLD_M * Math.cos((req.lat * Math.PI) / 180) / (2 ** coarse.zoom * TERRAIN_TILE_DIM)) : null
     if (mountain) transfers.push(mountain.buffer)
     const done: Extract<TerrainWorkerOut, { type: 'done' }> = {
@@ -269,6 +277,7 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
       centerTx: cx, centerTy: cy, anchorElevation, heights, normals, detail, sky, imagery, coarse, mountain,
     }
     if (provenance) done.provenance = provenance
+    if (laser.missing.length) done.noLaser = laser.missing
     ;(self.postMessage as (msg: TerrainWorkerOut, transfer: Transferable[]) => void)(
       done,
       transfers,
@@ -436,7 +445,7 @@ async function fillFromProvider(
  * global mosaic (the default path builds that exactly as before).
  */
 async function fillMosaic(
-  unified: Float32Array, ref: ProviderRef, lat: number, lon: number, cx: number, cy: number, zoom: number,
+  unified: Float32Array, ref: ProviderRef, lat: number, lon: number, cx: number, cy: number, zoom: number, laser: LaserSite,
 ): Promise<{ provenance: Provenance } | null> {
   const params = ref.params ?? {}
   const n = 2 ** zoom
@@ -449,7 +458,7 @@ async function fillMosaic(
   if (chain.length <= 1) return null
   const res = await buildMosaic(unified, chain, {
     W: PATCH_PX, band: Math.max(4, Math.round(BLEND_M / pxM)), pxM,
-    fetchLayer: (p, target) => mosaicLayer(p, target, cx, cy, zoom, pxM, bbox),
+    fetchLayer: (p, target) => mosaicLayer(p, target, cx, cy, zoom, pxM, bbox, laser),
   })
   console.info(`[GeoTerrain] mosaic: ${res.shares.map((s) => `${s.sourceId} ${(s.share * 100).toFixed(1)}%`).join(', ')}`)
   return { provenance: res.provenance }
@@ -457,11 +466,12 @@ async function fillMosaic(
 
 /** One mosaic layer into `target` (NaN where the source has nothing). */
 async function mosaicLayer(
-  p: ElevationProvider, target: Float32Array, cx: number, cy: number, zoom: number, pxM: number, bbox: Bbox4326,
+  p: ElevationProvider, target: Float32Array, cx: number, cy: number, zoom: number, pxM: number, bbox: Bbox4326, laser: LaserSite,
 ): Promise<Provenance> {
   if (p instanceof RgbTileProvider && zoom <= p.source.maxZoom) {
     // Same tiles, same pixels as the default path: no resample.
-    const results = await Promise.allSettled(Array.from({ length: 9 }, (_, k) => {
+    const fine = p.source.id === 'gsi-dem10b' && await fillLaser(target, cx, cy, zoom, tileLat(laser.fy, 2 ** zoom), laser)
+    const results = fine ? [] : await Promise.allSettled(Array.from({ length: 9 }, (_, k) => {
       const col = k % 3
       const row = Math.floor(k / 3)
       return blitHeights(target, p.source, cx - 1 + col, cy - 1 + row, zoom, col, row)
@@ -487,8 +497,8 @@ async function mosaicLayer(
     const m = p.meta
     return {
       sourceId: m.id, sourceLabel: m.label, licence: m.licence, attribution: m.attribution,
-      retrievedAt: new Date().toISOString(), sourceDate: m.date, resolutionM: m.resolutionM, crs: m.crs,
-      verticalDatum: m.verticalDatum, surface: m.surface, method: `XYZ terrain-RGB tiles z${zoom}`,
+      retrievedAt: new Date().toISOString(), sourceDate: m.date, resolutionM: fine ? 5 : m.resolutionM, crs: m.crs,
+      verticalDatum: m.verticalDatum, surface: m.surface, method: fine ? 'XYZ terrain-RGB tiles: DEM5A z15 round the site, DEM10B elsewhere' : `XYZ terrain-RGB tiles z${zoom}`,
       limitations: failed.length ? [`${failed.length} of 9 tiles failed`] : [], label: m.kind, requestUrl: p.source.url,
     }
   }
@@ -514,11 +524,11 @@ const BLEND_M = 250
  * lower envelope (at ≈38 m a pixel the erosion would shave the ridges, and the
  * fine patch eases onto this surface anyway).
  */
-async function buildCoarseDem(lat: number, lon: number, source?: DemSourceId): Promise<CoarseDem> {
+async function buildCoarseDem(lat: number, lon: number, source: DemSourceId | undefined, montane: boolean): Promise<CoarseDem> {
   const plain = (): Promise<CoarseDem> => coarseMosaic(demSourceById('terrarium'), lat, lon, COARSE_DEM_ZOOM, TERRAIN_TILE_DIM)
   // Where the fine patch comes from Mapterhorn, so does the land around it: one survey, no
   // step between the two, and every sample of the same nine tiles instead of one in four.
-  if (source !== 'mapterhorn') return plain()
+  if (source !== 'mapterhorn' && !(source === 'gsi-dem10b' && montane)) return plain()
   const dem = demSourceById(source), px = isMemoryConstrained() ? TERRAIN_TILE_DIM : 512
   try {
     const [near, outer] = await Promise.all([
@@ -533,6 +543,24 @@ async function buildCoarseDem(lat: number, lon: number, source?: DemSourceId): P
   }
 }
 
+/** A tile of a national survey that lies wholly in the sea is not published: that is height 0 there, not a failure. */
+async function landPixels(dem: DemSource, z: number, x: number, y: number, px: number): Promise<Uint8ClampedArray> {
+  try { return await fetchTilePixels(demTileUrl(dem, z, x, y), px) } catch (err) {
+    if (dem.id !== 'gsi-dem10b' || !/HTTP 404/.test(String(err))) throw err
+    return new Uint8ClampedArray(px * px * 4)
+  }
+}
+
+/** The four tiles one zoom deeper as one of 512 px, for a survey published in small tiles. */
+async function fetchFourPixels(dem: DemSource, z: number, x: number, y: number): Promise<Uint8ClampedArray> {
+  const d = TERRAIN_TILE_DIM, out = new Uint8ClampedArray(4 * d * d * 4)
+  await Promise.all([0, 1, 2, 3].map(async (q) => {
+    const qx = q & 1, qy = q >> 1, part = await landPixels(dem, z + 1, x * 2 + qx, y * 2 + qy, d)
+    for (let row = 0; row < d; row++) out.set(part.subarray(row * d * 4, (row + 1) * d * 4), ((qy * d + row) * 2 * d + qx * d) * 4)
+  }))
+  return out
+}
+
 /** Nine tiles read at `px` samples a side: 512 is one zoom deeper than the tile's own. */
 async function coarseMosaic(dem: DemSource, lat: number, lon: number, tileZoom: number, px: number): Promise<CoarseDem> {
   const { fx, fy } = latLonToTileFloat(lat, lon, tileZoom)
@@ -543,7 +571,8 @@ async function coarseMosaic(dem: DemSource, lat: number, lon: number, tileZoom: 
     Array.from({ length: COARSE_DEM_TILES * COARSE_DEM_TILES }, async (_, i) => {
       const col = i % COARSE_DEM_TILES
       const row = Math.floor(i / COARSE_DEM_TILES)
-      const data = await fetchTilePixels(demTileUrl(dem, tileZoom, tileX0 + col, tileY0 + row), px)
+      const data = k > 1 && !dem.halvesToParent ? await fetchFourPixels(dem, tileZoom, tileX0 + col, tileY0 + row)
+        : await landPixels(dem, tileZoom, tileX0 + col, tileY0 + row, px)
       for (let y = 0; y < px; y++) {
         const src = y * px * 4
         const dst = (row * px + y) * size + col * px
@@ -691,6 +720,48 @@ async function blitHeights(
       const o = src + x * 4
       unified[dst + x] = dem.decode(data[o], data[o + 1], data[o + 2], data[o + 3])
     }
+  }
+}
+
+/** Where the laser survey of Japan is asked for, and what is known of its tiles. */
+interface LaserSite { fx: number; fy: number; known: ReadonlySet<string>; missing: string[] }
+
+/** The patch from the 5 m laser round the site and the 10 m model elsewhere (gsi-laser). False, with nothing written: nine tiles of the 10 m model, as before. */
+async function fillLaser(target: Float32Array, cx: number, cy: number, zoom: number, lat: number, site: LaserSite): Promise<boolean> {
+  if (zoom !== LASER_PATCH_ZOOM) return false
+  try {
+    const had = await Promise.all(laserTiles(site.fx, site.fy).map(async (t) => {
+      if (site.known.has(laserKey(t))) return { t, data: null }
+      const data = await fetchTilePixels(GSI_DEM5A_URL.replace('{z}', String(LASER_ZOOM)).replace('{x}', String(t.x)).replace('{y}', String(t.y))).catch((err: unknown) => {
+        if (!/HTTP 404/.test(String(err))) throw err
+        site.missing.push(laserKey(t))
+        return null
+      })
+      if (data && !worthLaying(data)) { site.missing.push(laserKey(t)); return { t, data: null } }
+      return { t, data }
+    }))
+    if (had.every((q) => !q.data)) return false
+    const dem = demSourceById('gsi-dem10b'), wide = new Float32Array(target.length)
+    const metres = (px: Uint8ClampedArray): Float32Array => Float32Array.from({ length: px.length / 4 }, (_, i) => dem.decode(px[i * 4], px[i * 4 + 1], px[i * 4 + 2], px[i * 4 + 3]))
+    const parents = new Map(had.filter((q) => !q.data).map(({ t }) => [`${t.x >> 1}/${t.y >> 1}`, { x: t.x >> 1, y: t.y >> 1 }]))
+    const [far, near] = await Promise.all([
+      Promise.all(wideTiles(cx, cy).map(async (t) => metres(await landPixels(dem, zoom - 1, t.x, t.y, TERRAIN_TILE_DIM)))),
+      Promise.all([...parents.values()].map(async (t) => ({ t, h: metres(await landPixels(dem, zoom, t.x, t.y, TERRAIN_TILE_DIM)) }))),
+    ])
+    layWide(wide, far, cx, cy)
+    for (const { t, h } of near) {
+      const ox = (t.x - cx + 1) * TERRAIN_TILE_DIM, oy = (t.y - cy + 1) * TERRAIN_TILE_DIM
+      if (ox < 0 || oy < 0 || ox >= PATCH_PX || oy >= PATCH_PX) continue
+      for (let y = 0; y < TERRAIN_TILE_DIM; y++) wide.set(h.subarray(y * TERRAIN_TILE_DIM, (y + 1) * TERRAIN_TILE_DIM), (oy + y) * PATCH_PX + ox)
+    }
+    const fine = new Float32Array(target.length).fill(NaN)
+    for (const { t, data } of had) if (data) layLaser(fine, data, t, cx, cy)
+    joinLaser(fine, wide, (WEB_MERCATOR_WORLD_M * Math.cos((lat * Math.PI) / 180)) / (2 ** zoom * TERRAIN_TILE_DIM), had.filter((q) => q.data).map((q) => q.t), cx, cy)
+    target.set(fine)
+    return true
+  } catch (err) {
+    console.warn('[GeoTerrain] laser relief unavailable, using the 10 m model:', err instanceof Error ? err.message : err)
+    return false
   }
 }
 

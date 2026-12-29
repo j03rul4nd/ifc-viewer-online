@@ -48,6 +48,17 @@ describe('scene document · validation', () => {
     expect(parseSceneDoc('{not json').ok).toBe(false)
   })
 
+  it('says on which model the map stands, and refuses what it does not know', () => {
+    const v = validateSceneDoc({ ...SCENE, view: { ...SCENE.view, anchor: 'first' } })
+    if (!v.ok) throw new Error('not a scene')
+    expect(sceneToQuery(v.doc).get('anchor')).toBe('first')
+    const bad = validateSceneDoc({ ...SCENE, view: { ...SCENE.view, anchor: 'biggest' } })
+    if (!bad.ok) throw new Error('not a scene')
+    expect(bad.doc.view.anchor).toBeUndefined()
+    expect(bad.warnings.join(' ')).toMatch(/view\.anchor/)
+    expect(sceneToQuery(bad.doc).has('anchor')).toBe(false)
+  })
+
   it('drops a broken part with a warning that names its path, and keeps the rest', () => {
     const v = validateSceneDoc({
       ...SCENE,
@@ -100,6 +111,18 @@ describe('scene document · the deep-link half', () => {
     expect(p.camera).toEqual({ position: [10, 20, 30], target: [0, 0, 0] })
     // An explicit string is parsed as given, never merged.
     expect(parseAppUrlParams('?bg=white').background?.preset).toBe('white')
+  })
+
+  it('carries the tracks whose height its models know, as ?rails= (only with the map)', () => {
+    const view = { map: '1', rails: [{ ways: ['w12', 'w34'], y: -15.8, carM: 16.6 }, { ways: ['w5'], y: 3 }, { ways: ['n1'], y: 2 }, { ways: ['w9'] }] }
+    const v = validateSceneDoc({ format: 'ifc-viewer-scene', v: 1, meta: { title: 'x' }, models: [{ url: '/a.ifc' }], view })
+    if (!v.ok) throw new Error('not a scene')
+    expect(v.warnings.some((w) => w.startsWith('view.rails'))).toBe(true)
+    const q = sceneToQuery(v.doc)
+    expect(q.get('rails')).toBe('-15.8,16.6,w12,w34;3,0,w5')
+    expect(parseAppUrlParams(`?${q}`).rails).toEqual([{ ways: ['w12', 'w34'], y: -15.8, carM: 16.6 }, { ways: ['w5'], y: 3 }])
+    expect(parseAppUrlParams('?rails=,,;x,0,w1;4').rails).toEqual([])
+    expect(sceneToQuery({ ...v.doc, view: { rails: v.doc.view.rails } }).get('rails')).toBeNull()
   })
 
   it('carries the mapped features a scene hides, as ?hide= (only with the map)', () => {

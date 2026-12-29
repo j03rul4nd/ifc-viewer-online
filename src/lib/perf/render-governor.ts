@@ -60,14 +60,21 @@ export class FrameGate {
   private activeUntil: number
   private lastRender = -Infinity
   private lastChange: number
+  /** Woken, and not one drawing since: a slow frame may outlast the whole wake. */
+  private owed = false
+  private untold = false
+  /** The drawing now let through is the first since something changed. */
+  news = false
 
   constructor(now = 0) {
     this.activeUntil = now + ACTIVE_MS
     this.lastChange = now
   }
 
-  /** Something may have changed (input, a load, a repaint, a resize). */
-  wake(now: number, forMs = ACTIVE_MS): void {
+  /** Something may have changed (input, a load, a repaint, a resize). `news` false: draw, but the picture is the same. */
+  wake(now: number, forMs = ACTIVE_MS, news = true): void {
+    this.owed = true
+    if (news) this.untold = true
     this.activeUntil = Math.max(this.activeUntil, now + forMs)
     this.lastChange = Math.max(this.lastChange, now)
   }
@@ -85,8 +92,11 @@ export class FrameGate {
   shouldRender(now: number, changed: boolean, everyMs = Infinity): boolean {
     if (changed) this.lastChange = now
     const beat = Math.min(now - this.lastChange > LONG_IDLE_MS ? LONG_HEARTBEAT_MS : HEARTBEAT_MS, everyMs - TICK_SLACK_MS)
-    if (!changed && now >= this.activeUntil && now - this.lastRender < beat) return false
+    if (!changed && !this.owed && now >= this.activeUntil && now - this.lastRender < beat) return false
     this.lastRender = now
+    this.news = this.untold
+    this.owed = false
+    this.untold = false
     return true
   }
 }

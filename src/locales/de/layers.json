@@ -272,7 +272,15 @@
       "name": "Helsinki · Wetterstationen (FMI)",
       "hint": "Temperatur, Wind, Feuchte und Regen alle 10 min · ohne Schlüssel"
     },
-    "privacy": "Jede Quelle wird direkt von ihrem Server gelesen (auf der Karte angegeben), der Ihre IP-Adresse und meist den Bereich um den Standort sieht. Vom Modell wird nichts gesendet."
+    "privacy": "Jede Quelle wird direkt von ihrem Server gelesen (auf der Karte angegeben), der Ihre IP-Adresse und meist den Bereich um den Standort sieht. Vom Modell wird nichts gesendet.",
+    "rioned-pipes": {
+      "name": "Kanäle der Niederlande",
+      "hint": "Rohre mit Durchmesser und Höhe aus dem nationalen Register · 400 m um den Ort · feste Daten"
+    },
+    "rioned-manholes": {
+      "name": "Schächte der Niederlande",
+      "hint": "Breite, Tiefe und Deckelhöhe · 400 m um den Ort · feste Daten"
+    }
   },
   "live": {
     "toggle": "Live-Aktualisierung",
@@ -358,7 +366,19 @@
     "offset": "Trennen",
     "offsetHint": "Verschiebt jede Linie nach rechts in Fahrtrichtung, damit beide Richtungen sichtbar sind.",
     "flow": "Fluss animieren",
-    "flowSpeed": "Flussgeschwindigkeit"
+    "flowSpeed": "Flussgeschwindigkeit",
+    "asPipe": "Als Rohre zeichnen",
+    "asPipeHint": "Braucht die Sohlhöhe des Rohrs in Metern über dem Höhennull des Landes. Linien ohne Höhe bleiben flach.",
+    "diameter": "Durchmesser",
+    "levelStart": "Sohle, Anfang",
+    "levelEnd": "Sohle, Ende",
+    "unit": "Einheit",
+    "noField": "Nicht in den Daten",
+    "asPit": "Als Schächte zeichnen",
+    "asPitHint": "Braucht die Deckelhöhe in Metern über dem Höhennull des Landes. Punkte ohne Höhe behalten ihr Symbol.",
+    "pitWidth": "Breite",
+    "pitDepth": "Tiefe",
+    "pitTop": "Deckelhöhe"
   },
   "zoom": {
     "detail": "Volles Symbol + Text bis",
@@ -953,5 +973,12 @@
     "crsHint": "Die Datei nennt ihr Koordinatensystem nicht. Geben Sie den EPSG-Code ein, zum Beispiel 25832 für den Großteil Deutschlands.",
     "crsApply": "Platzieren",
     "truncated": "{{name}}: {{shown}} von {{total}} Objekten werden angezeigt, damit der Browser mithält."
+  },
+  "sewer": {
+    "mixed": "Mischwasser",
+    "foul": "Schmutzwasser",
+    "rain": "Regenwasser",
+    "pressure": "Druckleitung",
+    "ground": "Grundwasser"
   }
 }

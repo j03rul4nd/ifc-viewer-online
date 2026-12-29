@@ -234,6 +234,7 @@ export function barcelonaFacadeAt(lat: number, lon: number): FacadeTypology | nu
       shutterTone: p.shutterTone,
       balconyProbability: p.balcony.probability,
       rhythms: [0, 0, 0, 1],
+      ...(t === 'ciutat-vella-medieval' || t === 'barceloneta' || t === 'vila-antiga' ? { relief: 'old-town' as const } : {}),
     }
     facadeCache.set(t, f)
   }

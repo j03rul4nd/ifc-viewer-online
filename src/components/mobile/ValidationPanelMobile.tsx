@@ -601,10 +601,11 @@ function IssueGroup({
   const { t } = useTranslation('validation')
   const label = groupBy === 'rule' ? getRuleLabel(groupKey, language) : groupKey
   const meta = groupBy === 'rule' ? RULE_METADATA[groupKey] : undefined
-  const headColor = meta?.defaultSeverity === 'error' ? 'var(--danger)' : meta?.defaultSeverity === 'warning' ? 'var(--warn)' : 'var(--text-dim)'
 
   let e = 0, w = 0, inf = 0
   for (const i of groupIssues) { if (i.severity === 'error') e++; else if (i.severity === 'warning') w++; else inf++ }
+  // The colour of the worst issue in the group, not the rule's default.
+  const headColor = meta && e > 0 ? 'var(--danger)' : meta && w > 0 ? 'var(--warn)' : 'var(--text-dim)'
 
   const remediation = groupBy === 'rule' ? getRuleRemediation(groupKey, language) : null
   const visible = showAll ? groupIssues : groupIssues.slice(0, PREVIEW)
@@ -682,9 +683,8 @@ function IssueCard({
   const [editValue, setEditValue] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
   const isNameEditable = isNameEditableRule(issue.ruleId)
-  const ruleMeta = RULE_METADATA[issue.ruleId]
   const ruleLabel = getRuleLabel(issue.ruleId, i18n.language)
-  const ruleColor = ruleMeta?.defaultSeverity === 'error' ? 'var(--danger)' : ruleMeta?.defaultSeverity === 'warning' ? 'var(--warn)' : 'var(--info)'
+  const ruleColor = sevColor(issue.severity)
 
   useLayoutEffect(() => { if (editing) inputRef.current?.focus() }, [editing])
 

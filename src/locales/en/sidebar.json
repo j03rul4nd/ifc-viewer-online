@@ -180,6 +180,8 @@
       "contextNoteOverture": "Surroundings from Overture Maps — context, not part of your model. Nothing here is validated or exported.",
       "catastroId": "Catastro ref",
       "contextNoteCatastro": "Surroundings from the Spanish Catastro — context, not part of your model. Nothing here is validated or exported.",
+      "gsiId": "GSI id",
+      "contextNoteGsi": "Surroundings from Japan’s mapping authority (GSI) — context, not part of your model. The height is an estimate. Nothing here is validated or exported.",
       "bcnId": "Barcelona City Council ref.",
       "contextNoteBcn": "Surroundings from the Barcelona City Council tree inventory — context, not part of your model. Nothing here is validated or exported.",
       "seededId": "Id",

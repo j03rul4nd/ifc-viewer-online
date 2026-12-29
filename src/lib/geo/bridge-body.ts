@@ -10,7 +10,7 @@
 // of bridge (bridge-form), and the mesh it goes into says so.
 
 import type { P2 } from './earthworks'
-import { FROM_BELOW, type RGB, type StructureSink } from './road-structures'
+import { FROM_BELOW, HINOKI, HINOKI_DARK, timberRail, type RGB, type StructureSink } from './road-structures'
 import type { StreetBridge } from './street-bridges'
 import { appendGreatSpan, spanLine } from './bridge-spans'
 
@@ -38,7 +38,7 @@ export function appendStreetBridge(sink: StructureSink, bridge: StreetBridge, st
   const m = sink.frame.mToN, { lengthM: L, slices } = bridge, great = bridge.form.kind !== 'arch' && bridge.form.kind !== 'girder'
   // Under an arch, a truss or cables there is only a thin deck, and no pier.
   const held = great || hangs, form = held ? { ...bridge.form, kind: 'girder' as const, spans: 1 } : bridge.form
-  const body = form.stone ? STONE : CONCRETE, pale = form.stone ? STONE_PALE : PALE
+  const body = form.stone ? STONE : CONCRETE, pale = form.stone ? STONE_PALE : bridge.form.timber ? HINOKI_DARK : PALE
   const cut = (s: number): { a: P2; b: P2 } => {
     const at = Math.max(0, Math.min(1, s)) * (slices.length - 1), i = Math.min(slices.length - 2, Math.floor(at))
     return { a: lerp(slices[i].a, slices[i + 1].a, at - i), b: lerp(slices[i].b, slices[i + 1].b, at - i) }
@@ -53,7 +53,7 @@ export function appendStreetBridge(sink: StructureSink, bridge: StreetBridge, st
 
   // ── Where its piers stand ───────────────────────────────────────────────────
   const abut = Math.min(ABUTMENT_M, L * 0.08) / L, n = form.spans
-  const pierM = form.kind === 'arch' ? Math.min(3.4, 0.12 * (L / n)) : 1.5
+  const pierM = form.kind === 'arch' ? Math.min(3.4, 0.12 * (L / n)) : form.timber ? 0.85 : 1.5
   const t = pierM / L, clear = (1 - 2 * abut - (n - 1) * t) / n
   const spanM = clear * L
 
@@ -160,7 +160,7 @@ export function appendStreetBridge(sink: StructureSink, bridge: StreetBridge, st
       const s = mix(from, 1 - from, i / all)
       return { s, ...cut(s), e: 0, g: 0 }
     })
-    appendGreatSpan(sink, { kind: bridge.form.kind as Exclude<typeof bridge.form.kind, 'arch' | 'girder'>, metal: bridge.form.metal || bridge.form.kind === 'truss' },
+    appendGreatSpan(sink, { kind: bridge.form.kind as Exclude<typeof bridge.form.kind, 'arch' | 'girder'>, metal: bridge.form.metal || bridge.form.kind === 'truss', through: bridge.form.through },
       spanLine({ slices: cuts, lengthM: L * (1 - 2 * from) }, (c) => ({ z: streetZ(lerp(c.a, c.b, 0.5)) / m + PAVEMENT_M, low: lowZ / m })))
   }
 
@@ -170,7 +170,9 @@ export function appendStreetBridge(sink: StructureSink, bridge: StreetBridge, st
     const p = edges(k / parts, 0.16), r = edges((k + 1) / parts, 0.16)
     for (const [a, b] of [[p.a, r.a], [p.b, r.b]] as const) {
       const za = streetZ(a) + PAVEMENT_M * m, zb = streetZ(b) + PAVEMENT_M * m
-      if (form.stone || form.kind === 'arch') {
+      // Its posts stand inside the line `timberRail` is given.
+      if (bridge.form.timber) { const c = edges((k + 0.5) / parts), w = a === p.a ? c.out : { x: -c.out.x, y: -c.out.y }, o = (q: P2): P2 => ({ x: q.x + w.x * 0.16, y: q.y + w.y * 0.16 }); timberRail(sink, o(a), o(b), za, zb, w) }
+      else if (form.stone || form.kind === 'arch') {
         sink.beam(a, b, za, zb, PARAPET_M - 0.12, 0.3, body)
         sink.beam(a, b, za + (PARAPET_M - 0.12) * m, zb + (PARAPET_M - 0.12) * m, 0.12, 0.42, pale)
       } else {
@@ -185,7 +187,7 @@ export function appendStreetBridge(sink: StructureSink, bridge: StreetBridge, st
     for (const p of [e.a, e.b]) {
       const z = streetZ(p) - 0.2 * m, h = PARAPET_M + PAVEMENT_M + 0.4
       const a = { x: p.x - d.x, y: p.y - d.y }, b = { x: p.x + d.x, y: p.y + d.y }, l = Math.hypot(b.x - a.x, b.y - a.y), u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }
-      sink.beam(a, b, z, z, h, 0.62, body)
+      sink.beam(a, b, z, z, h, 0.62, bridge.form.timber ? HINOKI : body)
       sink.beam({ x: a.x - u.x * 0.06, y: a.y - u.y * 0.06 }, { x: b.x + u.x * 0.06, y: b.y + u.y * 0.06 }, z + h * m, z + h * m, 0.14, 0.76, pale)
       for (const [q, k] of [[a, -1], [b, 1]] as const) {
         const w = { x: e.out.x * 0.31, y: e.out.y * 0.31 }

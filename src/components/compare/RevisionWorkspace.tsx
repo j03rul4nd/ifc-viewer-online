@@ -20,7 +20,7 @@ import { clearRevisionPaint, paintRevision } from '../../lib/compare/view-paint'
 import { clearArrows, drawArrows } from '../../lib/compare/view-arrows'
 import { startCurtain, type CurtainHandle } from '../../lib/compare/view-split'
 import { MobileSheet } from '../mobile/MobileSheet'
-import { recomputeDiff, useRevisionStore, type ViewMode } from './revisionStore'
+import { fileToName, recomputeDiff, useRevisionStore, type ViewMode } from './revisionStore'
 import RevisionList, { KindBadge } from './RevisionList'
 import { useRevisionText } from './useRevisionText'
 import { changedQuantities } from '../../lib/compare/quantity-deltas'
@@ -93,10 +93,10 @@ function QuantityDeltas({ diff }: { diff: RevisionDiff }) {
 }
 
 function ChangeTable({ c }: { c: RevisionChange }) {
-  const { t } = useRevisionText()
+  const { t } = useRevisionText(), after = useRevisionStore((s) => s.b.files)
   const rows = tableRows(c)
   if (c.kind === 'added' || c.kind === 'removed') {
-    return <p className="m-0 text-[11.5px] text-[var(--text-dim)]">{t(`rc.table.${c.kind}`, { file: c.headFile ?? c.baseFile ?? '' })}</p>
+    return <p className="m-0 text-[11.5px] text-[var(--text-dim)]">{t(`rc.table.${c.kind}`, { file: fileToName(c, after) })}</p>
   }
   if (!rows.length) return <p className="m-0 text-[11.5px] text-[var(--text-faint)]">{t('rc.table.empty')}</p>
   return (

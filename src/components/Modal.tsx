@@ -44,6 +44,8 @@ export interface ModalProps {
   dismissible?: boolean
   /** Hide the header — for media that supplies its own chrome. */
   bare?: boolean
+  /** Leave the panels open: it shows something of the panel it was opened from. */
+  keepPanels?: boolean
   /** Extra classes on the card, for the rare dialog with real layout needs. */
   className?: string
   children: React.ReactNode
@@ -65,12 +67,12 @@ const SIZE_CLASS: Record<ModalSize, string> = {
 
 export function Modal({
   open, onClose, title, description, size = 'md',
-  footer, dismissible = true, bare = false, className, children,
+  footer, dismissible = true, bare = false, keepPanels = false, className, children,
 }: ModalProps) {
   const [id] = useState(() => `modal-${Math.random().toString(36).slice(2)}`)
   // Membership in the stack, and the layer that follows from it. The ordering
   // rules are pure and live in lib/ui/modal-stack.
-  const { z, isTop } = useModalLayer(id, open, onClose)
+  const { z, isTop } = useModalLayer(id, open, onClose, keepPanels)
   // Radix hands focus back only when `open` flips to false. Most callers
   // unmount the Modal instead, and then focus fell to <body>: a keyboard user
   // closing "Add data" with Escape lost their place in the toolbar. Remember

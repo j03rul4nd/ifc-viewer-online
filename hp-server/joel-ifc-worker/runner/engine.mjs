@@ -250,11 +250,10 @@ function misreadPlacementCheck(api, modelId) {
 
 // src/workers/validator-no-geometry.ts
 import {
-  IFCEARTHWORKSCUT,
+  IFCEARTHWORKSCUT as IFCEARTHWORKSCUT2,
   IFCEDGEFEATURE,
   IFCCHAMFEREDGEFEATURE,
   IFCROUNDEDEDGEFEATURE,
-  IFCELEMENT,
   IFCELEMENTASSEMBLY,
   IFCFASTENER,
   IFCMECHANICALFASTENER,
@@ -271,8 +270,7 @@ import {
   IFCMAPPEDITEM,
   IFCGEOMETRICSET,
   IFCGEOMETRICCURVESET,
-  IFCSHAPEREPRESENTATION,
-  InheritanceDef
+  IFCSHAPEREPRESENTATION
 } from "web-ifc";
 
 // src/lib/ifc-type-names.ts
@@ -477,6 +475,60 @@ var OPTIONAL_RULE_METADATA = {
 };
 var OPTIONAL_RULE_IDS = Object.keys(OPTIONAL_RULE_METADATA);
 
+// src/workers/validator-classes.ts
+import {
+  InheritanceDef,
+  IFCBUILDING,
+  IFCCOORDINATEOPERATION,
+  IFCDISTRIBUTIONELEMENT,
+  IFCEARTHWORKSCUT,
+  IFCELEMENT,
+  IFCELEMENTCOMPONENT,
+  IFCFACILITY,
+  IFCFACILITYPART,
+  IFCFOOTING,
+  IFCFURNISHINGELEMENT,
+  IFCGEOGRAPHICELEMENT,
+  IFCPILE,
+  IFCRELASSIGNSTOGROUP,
+  IFCSIGNAL,
+  IFCSTRUCTURALANALYSISMODEL,
+  IFCSYSTEM,
+  IFCTYPEOBJECT,
+  IFCZONE
+} from "web-ifc";
+function subtypesOf(root) {
+  const out = /* @__PURE__ */ new Set([root]);
+  for (const schema of Object.values(InheritanceDef)) {
+    for (const t of schema[root] ?? []) out.add(t);
+  }
+  return out;
+}
+function without(set, ...drop) {
+  const out = new Set(set);
+  for (const t of drop) out.delete(t);
+  return out;
+}
+var ALL_ELEMENT_TYPES = subtypesOf(IFCELEMENT);
+var COMPONENT_TYPES = subtypesOf(IFCELEMENTCOMPONENT);
+var NETWORK_TYPES = without(subtypesOf(IFCDISTRIBUTIONELEMENT), IFCSIGNAL);
+var SITE_LEVEL_TYPES = /* @__PURE__ */ new Set([
+  ...NETWORK_TYPES,
+  ...subtypesOf(IFCGEOGRAPHICELEMENT),
+  ...subtypesOf(IFCFURNISHINGELEMENT)
+]);
+var BUILDING_LEVEL_TYPES = /* @__PURE__ */ new Set([
+  ...NETWORK_TYPES,
+  ...subtypesOf(IFCFOOTING),
+  ...subtypesOf(IFCPILE)
+]);
+var FACILITY_TYPES = [...without(subtypesOf(IFCFACILITY), IFCBUILDING)];
+var FACILITY_PART_TYPES = [...subtypesOf(IFCFACILITYPART)];
+var FACILITY_OR_PART_TYPES = [...FACILITY_TYPES, ...FACILITY_PART_TYPES, IFCBUILDING];
+var SYSTEM_GROUP_TYPES = without(subtypesOf(IFCSYSTEM), IFCZONE, IFCSTRUCTURALANALYSISMODEL);
+var GROUP_ASSIGNMENT_TYPES = subtypesOf(IFCRELASSIGNSTOGROUP);
+var COORDINATE_OPERATION_TYPES = subtypesOf(IFCCOORDINATEOPERATION);
+
 // src/workers/validator-no-geometry.ts
 var NOT_EXPECTED = /* @__PURE__ */ new Set([
   IFCELEMENTASSEMBLY,
@@ -489,7 +541,7 @@ var NOT_EXPECTED = /* @__PURE__ */ new Set([
   IFCVOIDINGFEATURE,
   IFCPROJECTIONELEMENT,
   IFCSURFACEFEATURE,
-  IFCEARTHWORKSCUT,
+  IFCEARTHWORKSCUT2,
   IFCEDGEFEATURE,
   IFCCHAMFEREDGEFEATURE,
   IFCROUNDEDEDGEFEATURE
@@ -501,14 +553,6 @@ var FLAT_ITEM = /^Ifc(.*(Curve|Curve2D|Curve3D|Polyline|Line|Circle|Ellipse|Clot
 var ref2 = (a) => a && !Array.isArray(a) && a.type === 5 && typeof a.value === "number" ? a.value : null;
 var refs2 = (a) => Array.isArray(a) ? a.map(ref2).filter((n) => n !== null) : [];
 var text2 = (a) => a && !Array.isArray(a) && typeof a.value === "string" ? a.value.trim().toLowerCase() : "";
-var elementTypes = null;
-function allElementTypes() {
-  if (!elementTypes) {
-    elementTypes = /* @__PURE__ */ new Set([IFCELEMENT]);
-    for (const schema of Object.values(InheritanceDef)) for (const t of schema[IFCELEMENT] ?? []) elementTypes.add(t);
-  }
-  return elementTypes;
-}
 function shapeReader(api, modelId) {
   const args = (id) => api.GetRawLineData(modelId, id)?.arguments ?? [];
   const itemIs3d = (id, depth) => {
@@ -543,7 +587,7 @@ function shapeReader(api, modelId) {
   };
 }
 function drawableElementTypes({ fasteners = false } = {}) {
-  return [...allElementTypes()].filter((t) => !NOT_EXPECTED.has(t) && (fasteners || !FASTENERS.has(t)));
+  return [...ALL_ELEMENT_TYPES].filter((t) => !NOT_EXPECTED.has(t) && (fasteners || !FASTENERS.has(t)));
 }
 
 // src/lib/ifc-far-coordinates.ts
@@ -782,6 +826,85 @@ function validateIfcBuffer(buffer, fileName = "the file") {
     };
   }
   return { ok: true };
+}
+
+// src/lib/ifc-placement-axes.ts
+var HASH = 35;
+var EQUALS = 61;
+var DOLLAR = 36;
+var SPACE = 32;
+var COMMA = 44;
+var OPEN = 40;
+var ENTITY = Array.from("IFCAXIS2PLACEMENT3D", (c) => c.charCodeAt(0));
+var PAGE = 65536;
+function mark(ids, id) {
+  const page = Math.floor(id / PAGE);
+  let bits = ids.get(page);
+  if (!bits) ids.set(page, bits = new Uint32Array(PAGE / 32));
+  const bit = id % PAGE;
+  bits[bit >> 5] |= 1 << (bit & 31);
+}
+function has(ids, id) {
+  const bits = ids.get(Math.floor(id / PAGE));
+  const bit = id % PAGE;
+  return bits !== void 0 && (bits[bit >> 5] & 1 << (bit & 31)) !== 0;
+}
+var isDigit = (b) => b >= 48 && b <= 57;
+var isBlank = (b) => b === SPACE || b >= 9 && b <= 13;
+function defaultUnresolvedAxes(bytes) {
+  const n = bytes.length;
+  const defined = /* @__PURE__ */ new Map();
+  const pending = /* @__PURE__ */ new Map();
+  let i = bytes.indexOf(HASH);
+  while (i >= 0) {
+    let j = i + 1;
+    let id = 0;
+    while (j < n && isDigit(bytes[j])) id = id * 10 + (bytes[j++] - 48);
+    const digits = j > i + 1;
+    while (j < n && isBlank(bytes[j])) j++;
+    if (digits && bytes[j] === EQUALS) {
+      mark(defined, id);
+      j++;
+      while (j < n && isBlank(bytes[j])) j++;
+      j = readAxes(bytes, j, defined, pending);
+    }
+    i = bytes.indexOf(HASH, j);
+  }
+  let rewritten = 0;
+  for (const [id, offsets] of pending) {
+    if (has(defined, id)) continue;
+    for (const at of offsets) {
+      bytes[at] = DOLLAR;
+      for (let k = at + 1; k < n && isDigit(bytes[k]); k++) bytes[k] = SPACE;
+      rewritten++;
+    }
+  }
+  return rewritten;
+}
+function readAxes(bytes, start, defined, pending) {
+  for (let k = 0; k < ENTITY.length; k++) if (bytes[start + k] !== ENTITY[k]) return start;
+  let j = start + ENTITY.length;
+  while (isBlank(bytes[j])) j++;
+  if (bytes[j] !== OPEN) return j;
+  for (let arg = 0; arg < 3; arg++) {
+    j++;
+    while (isBlank(bytes[j])) j++;
+    if (bytes[j] === HASH) {
+      const at = j;
+      let id = 0;
+      while (isDigit(bytes[++j])) id = id * 10 + (bytes[j] - 48);
+      if (arg > 0 && j > at + 1 && !has(defined, id)) {
+        const seen = pending.get(id);
+        if (seen) seen.push(at);
+        else pending.set(id, [at]);
+      }
+    } else if (bytes[j] === DOLLAR) {
+      j++;
+    }
+    while (isBlank(bytes[j])) j++;
+    if (bytes[j] !== COMMA) return j;
+  }
+  return j;
 }
 
 // scripts/runner-engine/deflate.mjs
@@ -1402,6 +1525,8 @@ async function handleParse(msg) {
   try {
     const input = reader ?? new Uint8Array(buffer);
     const far = input instanceof Uint8Array ? hasFarCoordinates(input) : hasFarCoordinatesInChunks(reader?.scan ?? input);
+    const axes = input instanceof Uint8Array ? defaultUnresolvedAxes(input) : 0;
+    if (axes > 0) console.warn(`[ifc-parser] ${axes} placement axis reference(s) point at nothing in "${fileName}"; using the default axis`);
     post({ type: "stage", id, stage: "converting" });
     const first = await convert(id, input, far, false);
     let { binary: fragmentsBinary, undrawn } = first;

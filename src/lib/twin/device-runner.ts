@@ -8,7 +8,7 @@
 // the last word, a hidden tab does not ask, failures back off ×2 up to 5 min,
 // and a source without CORS can go through the USER's proxy (never ours).
 
-import { useTwinDeviceStore, loadSecrets } from '../../stores/twinDeviceStore'
+import { useTwinDeviceStore, loadSecrets, selectBindings } from '../../stores/twinDeviceStore'
 import { useValidationStore } from '../../stores/validationStore'
 import { httpFreshness, plannedDelayMs, type Freshness } from '../layers/feeds'
 import { nextDelayMs } from '../layers/live-feed'
@@ -25,6 +25,8 @@ import { getNotifySettings, notifyAlert } from '../layers/alert-notify'
 import { toast } from '../../stores/toastStore'
 import i18n from '../../i18n/config'
 import { SIM_PRESETS } from './device-sim'
+import { isRecording, playRecording } from './device-record'
+import { isSnowUrl, keepAnswer, keptAnswer, SNOW_ASK_EVERY_S } from '../ski/measured-snow'
 import { twinElements } from './element-index'
 import { decodeGtfsRt } from '../layers/gtfs-rt-pb'
 import { isBsWfs, parseBsWfs } from '../layers/bswfs'
@@ -45,7 +47,13 @@ export async function fetchDeviceSource(
 ): Promise<FetchResult> {
   const sim = SIM_PRESETS[src.url]
   if (sim) return { ok: true, body: sim(Date.now()), freshness: null }
+  if (isRecording(src.url)) {
+    const body = await playRecording(src.url, Date.now())
+    return body === undefined ? { ok: false, errorKey: 'error.json' } : { ok: true, body, freshness: null }
+  }
   if (!/^https?:\/\//i.test(src.url)) return { ok: false, errorKey: 'error.url' }
+  const snow = isSnowUrl(src.url), kept = snow ? keptAnswer(src.url, Date.now()) : undefined
+  if (kept !== undefined) return { ok: true, body: kept, freshness: null }
   const headers: Record<string, string> = { Accept: 'application/json, application/x-protobuf;q=0.9, */*;q=0.5', ...(src.ngsi ? ngsiHeaders(src.ngsi) : {}), ...(secretHeaders ?? loadSecrets()[src.id] ?? {}) }
   const attempt = async (target: string): Promise<FetchResult> => {
     const res = await fetch(target, { signal, headers })
@@ -55,6 +63,7 @@ export async function fetchDeviceSource(
   }
   try {
     const first = await attempt(src.url)
+    if (snow && first.ok) keepAnswer(src.url, first.body, Date.now())
     if (!src.ngsi || !first.ok || !Array.isArray(first.body)) return first
     // A broker answers a page at a time.
     const all: unknown[] = [...first.body]
@@ -275,6 +284,7 @@ export function startTwinRunner(getViewer: () => ViewerAPI | null): () => void {
         delay = nextDelayMs(src.intervalS, p.failures)
       }
       if (hidden) delay = Math.max(delay, 60_000)
+      if (isSnowUrl(src.url)) delay = Math.max(delay, SNOW_ASK_EVERY_S * 1000)
     }
     if (pollers.has(id)) p.timer = setTimeout(() => void poll(id), delay)
   }
@@ -401,7 +411,7 @@ export function startTwinRunner(getViewer: () => ViewerAPI | null): () => void {
       const s = store.getState()
       const shown = s.past ?? s.readings
       const now = s.timeAt ?? Date.now()
-      void viewer.setTwinPaint(s.active && s.bindings.length ? planPaint(s.bindings, shown, guidIndex, now, catalog) : null)
+      void viewer.setTwinPaint(s.active && s.bindings.length ? planPaint(selectBindings(s), shown, guidIndex, now, catalog) : null)
     }, 50)
   }
 

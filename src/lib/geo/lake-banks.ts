@@ -17,6 +17,7 @@ import { instanced, overWater, waterfrontFrame } from './port-waterfront'
 import { propCapScale } from './scene-budget'
 import { latLonToNormalized } from './geo-math'
 import { groundFrameFor, type LayerMeshOptions } from './osm-scene'
+import { bedDressing, dryCourses, type Loose } from './stream-bed'
 import type { GreenCover, OsmFeature } from './osm-features'
 
 type P = { x: number; y: number }
@@ -47,6 +48,17 @@ export function shoreReeds(a: P, b: P, share: number, key: string): Reed[] {
   return out
 }
 
+/** The stretch of a → b inside the square of side 2 · reach round the model, as fractions of it. */
+function withinReach(a: P, b: P, reach: number): [number, number] {
+  let from = 0, to = 1
+  for (const [p, d] of [[a.x, b.x - a.x], [a.y, b.y - a.y]]) {
+    if (d === 0) { if (Math.abs(p) > reach) return [1, 0]; continue }
+    const s = (-reach - p) / d, t = (reach - p) / d
+    from = Math.max(from, Math.min(s, t)); to = Math.min(to, Math.max(s, t))
+  }
+  return [from, to]
+}
+
 export function buildLakeBanks(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions): THREE.Group | null {
   if (!opts.shoreLine) return null
   const at = waterfrontFrame(opts)
@@ -58,16 +70,6 @@ export function buildLakeBanks(features: ReadonlyArray<OsmFeature>, opts: LayerM
   })
   if (greens.length === 0) return null
   const over = (x: number, y: number) => greens.filter((g) => x >= g.x0 && x <= g.x1 && y >= g.y0 && y <= g.y1 && g.on(x, y))
-  // Ways and decks, as points every two metres: nobody wades to a jetty.
-  const kept = new Set<number>(), cell = (x: number, y: number): number => (Math.floor(x / 3) + 4096) * 8192 + Math.floor(y / 3) + 4096
-  for (const f of features) {
-    if (!f.ring || (f.kind !== 'road' && f.kind !== 'pier' && f.kind !== 'bridge')) continue
-    const r = f.ring.map(at.toLocal), half = Math.max(1.5, (f.widthM ?? 2) / 2 + 1)
-    for (let i = 1; i < r.length; i++) {
-      const a = r[i - 1], b = r[i], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 2))
-      for (let k = 0; k <= n; k++) for (let u = -half; u <= half; u += 2) for (let v = -half; v <= half; v += 2) kept.add(cell(a.x + ((b.x - a.x) * k) / n + u, a.y + ((b.y - a.y) * k) / n + v))
-    }
-  }
   const reeds: Reed[] = []
   opts.shoreLine.edges.forEach((e, i) => {
     if (e.sea) return
@@ -86,6 +88,24 @@ export function buildLakeBanks(features: ReadonlyArray<OsmFeature>, opts: LayerM
       if (variate(key, 3) < 0.6 && Math.hypot(p.x, p.y) < REACH_M && g.on(p.x, p.y)) reeds.push({ ...p, size: 0.6 + 0.6 * variate(key, 4), turn: variate(key, 5) * 6.28 })
     }
   }
+  if (reeds.length === 0) return null
+  // Ways and decks, as points every two metres: nobody wades to a jetty. Only where a reed can
+  // be: a way with a corner on the far side of the world filled a set with its cells, and the
+  // error took every lawn of the scene with it.
+  const kept = new Set<number>(), cell = (x: number, y: number): number => (Math.floor(x / 3) + 4096) * 8192 + Math.floor(y / 3) + 4096
+  for (const f of features) {
+    if (!f.ring || (f.kind !== 'road' && f.kind !== 'pier' && f.kind !== 'bridge')) continue
+    const r = f.ring.map(at.toLocal), half = Math.min(60, Math.max(1.5, (f.widthM ?? 2) / 2 + 1)), reach = REACH_M + half + 6
+    for (let i = 1; i < r.length; i++) {
+      const [from, to] = withinReach(r[i - 1], r[i], reach)
+      if (!(from < to)) continue
+      const a = r[i - 1], b = r[i], n = Math.max(1, Math.ceil((Math.hypot(b.x - a.x, b.y - a.y) * (to - from)) / 2))
+      for (let k = 0; k <= n; k++) {
+        const t = from + ((to - from) * k) / n, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t
+        for (let u = -half; u <= half; u += 2) for (let v = -half; v <= half; v += 2) kept.add(cell(x + u, y + v))
+      }
+    }
+  }
   const free = reeds.filter((r) => !kept.has(cell(r.x, r.y))), keep = Math.min(1, MAX_REEDS / Math.max(1, free.length))
   const used = keep === 1 ? free : free.filter((_, i) => Math.floor(i * keep) !== Math.floor((i + 1) * keep))
   const material = overWater(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }))
@@ -97,6 +117,68 @@ export function buildLakeBanks(features: ReadonlyArray<OsmFeature>, opts: LayerM
   const group = at.group('osm-lake-banks')
   mesh.renderOrder = 5
   group.add(mesh)
+  group.userData.illustrative = true
+  return group
+}
+
+/** Most stones in the dry beds of a district. */
+export const MAX_BED_STONES = Math.round(2400 * propCapScale())
+
+/** Every how many-th of a list to keep so that it fits: thinned all over, never cut at an end. */
+const thinned = <T>(all: T[], most: number): T[] => all.length <= most ? all : all.filter((_, i) => Math.floor((i * most) / all.length) !== Math.floor(((i + 1) * most) / all.length))
+
+/** A tuft of cane or rush, a metre high: blades from one foot, green below and straw at the tips. */
+export function caneShape(): THREE.BufferGeometry {
+  const pos: number[] = [], col: number[] = [], nor: number[] = []
+  for (let i = 0; i < 13; i++) {
+    const a = i * 2.39996, c = Math.cos(a), s = Math.sin(a), foot = 0.05 + 0.11 * ((i * 7) % 5) / 4, lean = 0.16 + 0.26 * ((i * 3) % 7) / 6, h = 0.62 + 0.38 * ((i * 5) % 6) / 5, w = 0.022
+    const at = (t: number, side: number): void => {
+      const out = foot + lean * t * t, k = 0.75 + 0.35 * t
+      pos.push(c * out - s * side * w * (1 - t * 0.6), s * out + c * side * w * (1 - t * 0.6), h * t * (1 - 0.12 * t))
+      col.push((0.115 + 0.25 * t) * k, (0.150 + 0.17 * t) * k, (0.060 + 0.08 * t) * k)
+      nor.push(c * 0.4, s * 0.4, 0.82)
+    }
+    at(0, -1); at(0, 1); at(0.6, 1); at(0, -1); at(0.6, 1); at(0.6, -1); at(0.6, -1); at(0.6, 1); at(1, 0)
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3))
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
+  return g
+}
+
+/** The stones and the cane of the streams that are dry most days (stream-bed). */
+export function buildStreamBeds(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions): THREE.Group | null {
+  const beds = dryCourses(features)
+  if (!beds.length) return null
+  const at = waterfrontFrame(opts), stones: Loose[] = [], cane: Loose[] = []
+  const ways = features.filter((f) => (f.kind === 'road' || f.kind === 'rail') && f.ring && f.ring.length >= 2 && (f.vertical?.structure ?? 'ground') === 'ground')
+    .map((f) => ({ line: f.ring!.map(at.toLocal), half: (f.widthM ?? 0) / 2 + 0.8 }))
+  const cells = new Set<number>(), cell = (x: number, y: number): number => (Math.floor(x / 2) + 4096) * 8192 + Math.floor(y / 2) + 4096
+  for (const { line, half } of ways) for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 1.5))
+    if (Math.min(Math.hypot(a.x, a.y), Math.hypot(b.x, b.y)) > REACH_M + 200) continue
+    for (let k = 0; k <= n; k++) for (let u = -half; u <= half; u += 1.5) for (let v = -half; v <= half; v += 1.5) cells.add(cell(a.x + ((b.x - a.x) * k) / n + u, a.y + ((b.y - a.y) * k) / n + v))
+  }
+  const free = (p: Loose): boolean => Math.hypot(p.x, p.y) < REACH_M && !cells.has(cell(p.x, p.y))
+  for (const f of beds) {
+    const d = bedDressing(f.waterCourse!.line.map(at.toLocal), f.waterCourse!.widthM, f.id)
+    stones.push(...d.stones.filter(free))
+    cane.push(...d.cane.filter(free))
+  }
+  const shape = new THREE.IcosahedronGeometry(1, 0)
+  shape.scale(1, 0.72, 0.62)
+  const group = at.group('osm-stream-beds')
+  const add = (mesh: THREE.InstancedMesh | null, shadow: boolean): void => { if (mesh) { mesh.renderOrder = 5; mesh.castShadow = shadow; mesh.receiveShadow = true; group.add(mesh) } }
+  add(instanced('stream-stones', shape, thinned(stones, MAX_BED_STONES).map((r) => {
+    const t = 0.72 + 0.5 * variate(`${r.x}`, 6)
+    return { x: r.x, y: r.y, z: at.groundZ(r.x, r.y) + r.size * 0.3 + 0.12, yaw: r.turn, sx: r.size, sz: r.size, tone: [0.52 * t, 0.475 * t, 0.40 * t] }
+  }), overWater(new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0, flatShading: true }))), false)
+  add(instanced('stream-cane', caneShape(), thinned(cane, MAX_REEDS).map((r) => {
+    const t = 0.85 + 0.35 * variate(`${r.x}`, 6)
+    return { x: r.x, y: r.y, z: at.groundZ(r.x, r.y) - 0.05, yaw: r.turn, sx: r.size, sz: r.size * 1.3, tone: [t * 1.06, t, t * 0.9] }
+  }), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, side: THREE.DoubleSide })), false)
+  if (!group.children.length) return null
   group.userData.illustrative = true
   return group
 }

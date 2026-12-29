@@ -17,6 +17,7 @@
 //   TMB              GeoJSON + keys      yes   static / iBus 30 s           the user's keys
 //   Catastro         WFS 2.0 GML         yes   static (parcels)             no refresh
 //   ICGC             WFS 2.0             yes   static (boundaries)          no refresh
+//   RIONED sewers    WFS 2.0 GeoJSON     yes   static (pipes with levels)   no refresh
 //
 // A preset is only a starting point: every setting stays editable on the layer.
 // Each one carries the box it is useful in, so the panel offers the sources of
@@ -24,7 +25,7 @@
 
 import type { FeedKind } from './feeds'
 import type { Symbology, SymbolRule } from './symbology'
-import { defaultLayerStyle, defaultGroupStyle, newGroupId, type LayerStyle, type StyleGroup, type PointStyle } from './style-groups'
+import { defaultLayerStyle, defaultGroupStyle, newGroupId, type LayerStyle, type StyleGroup, type GroupStyle, type PointStyle } from './style-groups'
 import type { ParseOptions as TableOptions } from './csv'
 import type { JoinSpec } from './join'
 import { TMB_URLS, tmbLines } from './tmb'
@@ -35,7 +36,7 @@ import type { TableTransform } from './table-transforms'
 export interface FeedPreset {
   id: string
   /** i18n key suffix under layers:presets.<id>.{name,hint} */
-  region: 'barcelona' | 'catalunya' | 'spain' | 'madrid' | 'tokyo' | 'helsinki'
+  region: 'barcelona' | 'catalunya' | 'spain' | 'madrid' | 'tokyo' | 'helsinki' | 'netherlands'
   /** Where the source has data, [west, south, east, north] degrees. */
   bbox: [number, number, number, number]
   /** Needs the user's own keys for this provider (stored in their browser). */
@@ -246,6 +247,9 @@ const XEMA_VARIABLES: Record<string, string> = {
 
 const OPEN_DATA_BCN = 'Ajuntament de Barcelona · Open Data BCN (CC BY 4.0)'
 
+const NL_BBOX: [number, number, number, number] = [3.3, 50.7, 7.25, 53.6]
+const RIONED_WFS = 'https://service.pdok.nl/rioned/beheerstedelijkwater/wfs/v1_0'
+
 export const FEED_PRESETS: FeedPreset[] = [
   {
     id: 'tmb-metro-lines', region: 'barcelona', bbox: BCN_BBOX, kind: 'geojson', url: TMB_URLS.metroLines,
@@ -425,7 +429,50 @@ export const FEED_PRESETS: FeedPreset[] = [
     typeName: 'divisions_administratives_wfs:divisions_administratives_municipis_5000',
     radiusM: 5000, license: 'ICGC (CC BY 4.0)',
   },
+  {
+    id: 'rioned-pipes', region: 'netherlands', bbox: NL_BBOX, kind: 'wfs',
+    url: RIONED_WFS, typeName: 'beheerstedelijkwater:BeheerLeiding', radiusM: 400,
+    license: 'Stedelijk Water, Stichting RIONED / PDOK (CC0)', layerStyle: (t) => sewerStyle(t),
+  },
+  {
+    id: 'rioned-manholes', region: 'netherlands', bbox: NL_BBOX, kind: 'wfs',
+    url: RIONED_WFS, typeName: 'beheerstedelijkwater:BeheerPut', radiusM: 400,
+    license: 'Stedelijk Water, Stichting RIONED / PDOK (CC0)', layerStyle: () => manholeStyle(),
+  },
 ]
+
+/**
+ * The sewers of the Netherlands, one register for all municipalities. Each writes
+ * what it knows: Delft and Groningen the level of nearly every pipe, Utrecht and
+ * Leiden of none (28 Dec 2026). Without it a pipe is drawn flat on the street.
+ */
+const SEWERS: Array<{ key: string; types: string[]; color: string }> = [
+  { key: 'mixed', types: ['GemengdRiool'], color: '#b4562c' },
+  { key: 'foul', types: ['Vuilwaterriool'], color: '#7a4a9e' },
+  { key: 'rain', types: ['Hemelwaterriool'], color: '#2f7fe0' },
+  { key: 'pressure', types: ['Persleiding'], color: '#e08a1e' },
+  { key: 'ground', types: ['Drain', 'Infiltratieriool'], color: '#2aa06a' },
+]
+
+function sewerStyle(t: (k: string) => string): LayerStyle {
+  const tube = { widthField: 'breedteLeiding', heightField: 'hoogteLeiding', unitM: 0.001, startField: 'bobBeginpuntLeiding', endField: 'bobEindpuntLeiding' }
+  const look = (color: string): GroupStyle => { const g = defaultGroupStyle(color); return { ...g, line: { ...g.line, widthM: 0.6, tube } } }
+  const base = defaultLayerStyle('#8a8f98')
+  return {
+    ...base,
+    groups: SEWERS.map((s): StyleGroup => ({
+      id: newGroupId(), name: t(`sewer.${s.key}`), match: 'any', visible: true, style: look(s.color),
+      filters: s.types.map((value) => ({ field: 'type', op: 'contains', value })),
+    })),
+    fallback: { ...look('#8a8f98'), visible: true },
+  }
+}
+
+function manholeStyle(): LayerStyle {
+  const base = defaultLayerStyle('#59616b')
+  const shaft = { widthField: 'breedtePut', depthField: 'hoogtePut', unitM: 0.001, topField: 'maaiveldhoogte' }
+  return { ...base, fallback: { ...base.fallback, point: { ...base.fallback.point, symbol: { kind: 'primitive', shape: 'cylinder' }, size: 1, shaft } } }
+}
 
 /**
  * The presets worth showing first for a site: those whose box contains it,

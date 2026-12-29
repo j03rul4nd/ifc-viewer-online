@@ -65,6 +65,62 @@ Two kinds of ground are not the street but take its level (`GroundPad` in `terra
   Its descent does not change: `sunk-ways` lays it out from the mouth. Alone in open country
   a ramp keeps its slopes.
 
+### A model that is one house of a block (2026-12)
+
+Mappers draw a block, a campus or a row of houses as one building. A model of one house of it lies
+wholly inside, and an outline over six times the model's plan is never taken away for it
+(`context-suppression`), so the model was hidden. `model-in-block` cuts its plot out: the rest of
+the building stands, with blank party walls along the cut (`plots` of a building). Strips thinner
+than 3 m left between the model and the street go too. Not for a model on a roof (foot over 2.5 m
+above the ground), nor for a flat, a shop or a network. `setContextSuppression({ openBlocks: false })`
+turns it off, and a building in `keep` stays whole.
+
+### What the ground is asked (2026-12)
+
+Laying streets on a hillside asks the ground's height some millions of times. `untouched`
+(`ground-near`) answers at once where no correction reaches; `curveReader` keeps the sixteen samples
+of a cell; `drapeSteps` asks nothing about faces too small to split. The scene is the same, triangle
+for triangle; the road layer of a dense estate takes 11 s of work instead of 25, the greens 3 instead of 13.
+
+### Hillsides and low houses (2026-12)
+
+- **Houses from Spain's cadastre** (`catastro-source`). Asked for from the site outwards, two tiles
+  at a time, for up to 75 s; a tile that fails is left out and the rest goes on. The houses join
+  the scene as they come. Where they stand apart in gardens (`estateTiles`) the plots and the
+  open-air pools are asked for next, then the ring of houses round them, then theirs. A pass that
+  arrives while the district is being drawn waits for it to end.
+- **Plots** (`garden-plots`). Outlines and pools are the cadastre's. Walls, hedges, gates, drives,
+  beds and trees are typical ones, marked as estimated. Nothing in mapped parks, city blocks or fields.
+- **Houses in volumes** (`villas`). A lone house is drawn from its parts, each as high as its own
+  floors: tiles or a flat roof over the main one, a lower garage, a foot of stone on a slope. A
+  building the hill would cover is raised by what is missing to show it.
+- **Railway cuttings** (`rail-cutting`). A bridge whose street has a junction at its end cannot
+  climb, and a tunnel under a street has its mouth below it: there the track is down, 7.6 m under
+  the street, and comes up at 2 %. Where the elevation does not show it, the ground is dug to it
+  with a floor and earth banks. Never where streets or houses leave no room for banks, at level
+  crossings, or into a real hill (`tunnel-ground`).
+  Tracks side by side share one level. More than
+  three abreast are left to the elevation, which shows a cutting that wide. The shade of a
+  viaduct, mapped as a short tunnel, says nothing. Footbridges, motorways and viaducts in pieces
+  say nothing about the track under them.
+- **Out of a passage uphill** (`sunk-ways`). The ramp gains on the hill at 6 out of its 9 %, up to
+  17 % in all: at the grade of level ground it ran on up the slope between walls. Past the ramp
+  the road lies on its hillside, however steep that is (`vertical-network`).
+- **A bridge in line with its street** (`vertical-network`). Where it owes nothing to what is
+  below, the deck goes straight from bank to bank, and the street it comes down to keeps its level
+  (`road-alignment-levels`).
+- **Wings of a tunnel front** (`tunnel-portal`) end where the ground before them is as high as what
+  they hold, so none lies across the street beside the cutting.
+- **Dry streams** (`stream-bed`). A small stream with `intermittent=yes` is a bed of gravel that
+  swells and narrows, about a metre below the land, with stones and cane. A gully the elevation
+  already has is not dug again; streets and walls stay as they are.
+- **Open ground** (`natural-ground`, `city-openness`). How built up a place is (floors over the
+  ground, about 60 m round) decides what unmapped ground looks like: yards and worn earth in a
+  city, dry grass, earth and scrub in an estate and past the last house. By climate, and only
+  where that is known. Not on a photograph.
+- **Southern woods** (`feature-variation`). Conifers round the Mediterranean are pines; the ground
+  under them is needles and earth with scrub, and rough grass is straw. Lawns stay green.
+
 ## Every square metre once
 
 Squares, courts and car parks used to be sheets over the pavement, each with the tone
@@ -108,6 +164,28 @@ be capped at the median part, and a store of seven floors became one of one.
 **Ways through buildings** (`building-passages`): `tunnel=building_passage` opens
 both facades it meets.
 
+## Bus stops, terminals and what is painted for them (2026-12)
+
+One stop is mapped up to four times: pole, platform, shelter, and the place on the road where the bus halts.
+`bus-stops.ts` reads them as one, from the raw answer, and keeps what each adds. The rest builds from that:
+
+- `bus-stop-plan.ts` finds the road, the side the doors open to (either driving side), the kerb and the room behind it, and
+  slides the model along the kerb until it is clear of trees, posts, walls, metro mouths and crossings. A cycle track between
+  stop and road makes the strip outside it an island when a stop fits there. Where a shelter does not fit there is only a pole.
+- `bus-stop-models.ts` has the models: glass shelter, pole with a flag, Japanese shelter and pole, bay board, bench, bin.
+  Which form a country uses, and what it paints, is in `bus-stop-style.ts`. No operator's sign or colour; the words are the
+  mapped name and number.
+- `bus-paint.ts` paints the place: yellow box and BUS, or a zigzag at the kerb where the lane is already the buses' (Spain);
+  a white box and バス停 (Japan); the British cage; the German zigzag. Two stops in a row share the kerb (`kerbShares`).
+- `bus-island-mesh.ts` builds the platforms of a terminal: kerb, yellow line, columns, roof, numbered bays. Between the
+  platforms all is asphalt (`terminalAprons`), because the survey draws only the middle of those roads.
+- A stop brings its own pavement (`stopPavement`), joined to the street's. A trunk road with a stop on it gets no crash rails.
+- `bus-standing.ts` puts a bus at one stop in three. It is scenery: off by default, and it comes off the cars' budget.
+
+Estimated, and in `estimated` of each plan or `approximate` on the layer: the exact place along the kerb, a shelter nobody
+mentioned (never drawn), the height of a terminal's roof, and ALL the paint of the stops, which nobody maps. `bus_bay` is not
+read: none of the saved boxes has one.
+
 ## Off the main thread
 
 Joining the polygons is about half the road layer's work. `street-surface-runner.ts`
@@ -118,6 +196,9 @@ function runs here in slices. The synchronous `buildLinearLayer` never uses it.
 It works in 100 m tiles. Two neighbours read the same margin, so they cut the same
 shape and their kerbs join end to end.
 
+A ring of water or green with hundreds of points is cut to each work tile before it is joined: a
+lake a hundred kilometres long came whole to every tile, and the road beside it took minutes.
+
 ## What is estimated
 
 OSM does not say it, so it is a usual value: kerb height (14 cm) and stone (30 cm),
@@ -125,8 +206,8 @@ corner radius (6 m), the striped wedges, the taper where lanes end (3.5 m along 
 each one across, 18 m at most; 12 and 60 m on fast roads), the lane beside a slip road
 (11 for one, 120 m at most), the border course of a square, the colour of a court
 without a surveyed surface, the ground between buildings that nobody mapped, pavement width where nothing is mapped, the
-size and depth of a metro opening, the depth of tunnels and trenches, the riser of a
-stair. Meshes of estimated depth carry `userData.approximate`. A lift is drawn only
+size and depth of a metro opening, the depth of tunnels, trenches, railway
+cuttings and dry stream beds, what grows on open ground, the riser of a stair. Meshes of estimated depth carry `userData.approximate`. A lift is drawn only
 where one is mapped. The metro sign is generic: no operator's logo.
 
 ## Pictures of the hard places

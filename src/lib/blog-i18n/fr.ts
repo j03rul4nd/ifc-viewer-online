@@ -21,6 +21,12 @@ import './scenes-fr'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_FR } from './reality-capture-fr'
 import { PERFORMANCE_POSTS_FR } from './performance-fr'
+import { REAL_PLACE_POSTS_FR } from './real-places-fr'
+import { LIVING_MODEL_POSTS_FR } from './living-models-fr'
+import { BUILT_MODEL_POSTS_FR } from './built-models-fr'
+import { SNOW_GONDOLA_POST_FR } from './snow-gondola-fr'
+import { WIND_TURBINE_POST_FR } from './wind-turbine-fr'
+import { CANAL_HOUSE_POST_FR } from './canal-house-fr'
 import { EXPORT_SYMPTOM_POSTS_FR } from './export-symptoms-fr'
 
 export const BLOG_POSTS_FR_PACK: BlogPost[] = [
@@ -11532,7 +11538,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         id: "gsi",
-        title: "Liste des tuiles (tuiles d'altitude DEM10B)",
+        title: "Liste des tuiles (tuiles d'altitude DEM5A, DEM10B)",
         source: "Geospatial Information Authority of Japan",
         url: "https://maps.gsi.go.jp/development/ichiran.html",
         note: "Le terrain sur lequel reposent les maquettes au Japon.",
@@ -11646,7 +11652,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Les deux maquettes sont géoréférencées en JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) et reposent sur les tuiles d'altitude de 10 m de la GSI",
+          "Les deux maquettes sont géoréférencées en JGD2011 / Japan Plane Rectangular CS IX (EPSG:6677) et reposent sur les tuiles d'altitude de la GSI (laser à 5 m autour du modèle, 10 m plus loin)",
           { cite: "gsi" },
           ". Le nord de la grille du système de coordonnées planes diffère du nord géographique d'environ 0,08° ici. C'est peu, et la visionneuse le corrige quand même, de sorte que les maquettes sont orientées comme la carte.",
         ],
@@ -11681,7 +11687,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           "Un train est soit à une station, soit entre deux. L'enseigne s'allume donc pour un train à Tochōmae ou qui vient d'en partir.",
           "Les bus Toei ne sont pas suivis par GPS. Chacun est placé à l'arrêt qu'il a franchi en dernier ; le poteau s'allume donc pendant 10 minutes après le passage d'un bus.",
           "L'état des lignes ne signale que les retards de 15 minutes ou plus, et son texte est en japonais.",
-          "Le terrain de 10 m indique environ 3 m de plus que l'altitude relevée à Tochōmae, et environ 2 m de plus à Waseda. Les maquettes reposent sur la surface du terrain plutôt qu'à leurs altitudes relevées.",
+          "Autour des maquettes, le terrain vient du relevé laser à 5 m et se trouve à moins de 0,2 m de l'altitude déclarée par chaque fichier. Plus loin, c'est le modèle à 10 m, qui indiquait 2 à 3 m de trop à ces deux endroits.",
           "Les maquettes sont des reconstitutions illustratives, pas les documents des opérateurs.",
         ],
       },
@@ -16139,7 +16145,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "3. Mauvais conteneur" },
       {
         type: "p",
-        text: "L'élément a un conteneur, mais ce n'est pas le bon — placé directement dans IfcSite au lieu d'un niveau. Le placement au niveau du site n'est valide que pour les éléments d'infrastructure. Des murs ou des poteaux dans IfcSite perturberont tout outil en aval, de Navisworks à Solibri.",
+        text: "L'élément a un conteneur, mais ce n'est pas le bon — placé directement dans IfcSite au lieu d'un niveau. Le schéma l'autorise, et c'est correct pour des canalisations, des aménagements extérieurs ou un mur de jardin. Des murs ou des poteaux du bâtiment dans IfcSite perturberont tout outil en aval, de Navisworks à Solibri.",
       },
       { type: "h2", text: "4. Agrégats brisés" },
       {
@@ -20596,7 +20602,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         items: [
           "Unicité du GlobalId : chaque entité IfcRoot doit avoir un GlobalId unique de 22 caractères utilisant l'alphabet base 64 de l'IFC. Les GUID en double constituent une violation du schéma que les analyseurs acceptent mais qui corrompt silencieusement les workflows BCF, le versionnage en CDE et les registres d'actifs FM (gestion de patrimoine).",
           "Conformité du format du GlobalId : le premier caractère d'un GlobalId IFC valide n'encode que les valeurs 0 à 3 (deux bits significatifs d'un UUID 128 bits). Les scripts qui tronquent naïvement des UUID produisent des premiers caractères hors plage — invalides selon la spécification, tolérés par la plupart des analyseurs, rejetés par les validateurs stricts. Notre propre contrôle vérifie la longueur et les caractères, pas ce premier caractère.",
-          "Complétude de la hiérarchie spatiale : le schéma IFC impose IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey. Des nœuds manquants (un Building directement sous Project, des éléments physiques placés dans IfcSite) sont des violations du schéma aux conséquences réelles en aval.",
+          "Complétude de la hiérarchie spatiale : le schéma IFC impose IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey. Des nœuds manquants (un Building directement sous Project, un étage hors de tout bâtiment) sont des violations du schéma aux conséquences réelles en aval.",
           "Intégrité de la chaîne IfcRelAggregates : les entités de relation qui construisent l'arbre spatial doivent référencer des entités existantes. Les références orphelines — lorsqu'une relation pointe vers une entité supprimée ou manquante — cassent la navigation dans l'arbre pour tous les outils en aval.",
           "IfcRelContainedInSpatialStructure : les éléments physiques doivent être contenus dans un élément spatial (généralement IfcBuildingStorey). Les éléments sans relation de contenance sont orphelins — invisibles dans la navigation spatiale de la plupart des outils.",
           "Exactement un IfcProject : tout fichier IFC valide doit contenir exactement un IfcProject comme racine de la hiérarchie. Les sous-maquettes qui l'omettent s'analysent sans erreur mais n'ont aucune ancre spatiale.",
@@ -26692,5 +26698,11 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
   ...GIS_SEARCH_POSTS_FR,
   ...REALITY_POSTS_FR,
   ...PERFORMANCE_POSTS_FR,
+  ...REAL_PLACE_POSTS_FR,
+  ...LIVING_MODEL_POSTS_FR,
+  ...BUILT_MODEL_POSTS_FR,
+  SNOW_GONDOLA_POST_FR,
+  WIND_TURBINE_POST_FR,
+  CANAL_HOUSE_POST_FR,
   ...EXPORT_SYMPTOM_POSTS_FR,
 ]

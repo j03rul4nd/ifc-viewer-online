@@ -42,6 +42,10 @@ describe('the height a model should stand at', () => {
       expect(streetStorey([{ name: 'Sótano -1', y: -4 }, { name: s, y: 0 }, { name: 'Level 1', y: 4 }], 40)?.level.name).toBe(s)
     expect(streetStorey([{ name: 'Basement ground', y: -4 }], 40)).toBeNull()
   })
+  it('does not take a sky lobby for the way in', () => {
+    expect(streetStorey([{ name: '001 - Zone 1', y: 0 }, { name: '009 - Zone 2 - Office / sky lobby', y: 41 }], 0)).toMatchObject({ level: { name: '001 - Zone 1' }, named: false })
+    expect(streetStorey([{ name: 'Lobby', y: 0 }, { name: 'Sky lobby', y: 200 }], 0)?.level.name).toBe('Lobby')
+  })
   it('says nothing when the street storey is at the street', () => {
     expect(proposeHeight(at([['Hall -1', -5], ['Street', 0]]))).toBeNull()
   })
@@ -57,5 +61,14 @@ describe('the height a model should stand at', () => {
   })
   it('leaves a bridge and a tunnel where they are drawn', () => {
     expect(proposeHeight(at([['Street', 9]], { kind: 'bridge', bottomM: 5 }))).toBeNull()
+  })
+})
+
+describe('a unit whose file has not been read', () => {
+  it('is one unit when its name opens with its number, so the centre round it stays', () => {
+    for (const f of ['unit-b-03-electronics.ifc', 'Local 12.ifc', 'unit_4a_fit-out.ifc', 'lot 7.ifc']) expect(modelKind(null, null, f).kind, f).toBe('flat')
+  })
+  it('is not taken from a word that only looks like one', () => {
+    for (const f of ['unitary-school.ifc', 'air handling unit 3.ifc', 'local-road-plan.ifc', 'lottery-hall.ifc', 'unit.ifc']) expect(modelKind(null, null, f).kind, f).not.toBe('flat')
   })
 })
