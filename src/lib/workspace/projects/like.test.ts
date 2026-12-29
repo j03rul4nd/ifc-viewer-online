@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { createProject, setPrices, updateProject, type Project } from './model'
 import { createWork, setState, type WorkItem } from '../work/model'
-import { addAll, bringsOf, canBeLike, dayFrom, newTasks } from './like'
+import { addAll, bringsOf, canBeLike, changesFrom, dayFrom, newTasks, putSettings, settingsOf, stillPut } from './like'
 
 // Written before looking at what comes out. The old one began on Monday 7 September 2026; today is Monday 28 December 2026.
 const OLD = '2026-09-07T08:00:00.000Z', TODAY = '2026-12-28'
@@ -38,4 +38,21 @@ it('a day that falls on a weekend goes to the Monday, and the first day is today
 it('the last used goes first, and the example is not offered', () => {
   const { p } = world(), a = { ...p, id: 'a', updated: '2026-10-01' }, b = { ...p, id: 'b', updated: '2026-12-01' }, e = { ...p, id: 'e', example: true as const }
   expect(canBeLike([a, e, b]).map((x) => x.id)).toEqual(['b', 'a'])
+})
+
+it('the settings of one in another: only what was chosen, and undone it is the one that it was', () => {
+  const a = world().p, b: Project = { ...a, id: 'b', name: 'Nave', client: 'Other', discipline: 'EST', check: { kind: 'profile', id: 'basic' } as Project['check'], minScore: null, updated: 'x', onDelivery: undefined, prices: { currency: 'EUR', prices: { IFCDOOR: { unit: 'each', price: 5 } }, updated: 'x' } }
+  delete b.onDelivery
+  expect(changesFrom(settingsOf(a), settingsOf(b))).toEqual([{ what: 'check', takes: false }, { what: 'minScore', takes: false }, { what: 'onDelivery', takes: false }, { what: 'prices', takes: false }])
+  // The other way round, two of them would only take something away.
+  expect(changesFrom(settingsOf(b), settingsOf(a)).filter((c) => c.takes).map((c) => c.what)).toEqual(['minScore', 'onDelivery'])
+  const put = putSettings([a, b], 'b', settingsOf(a), ['check', 'onDelivery'], 'now')
+  expect(put[0]).toBe(a)
+  expect(put[1]).toEqual({ ...b, check: a.check, onDelivery: a.onDelivery, updated: 'now' })
+  const back = putSettings(put, 'b', settingsOf(b), ['check', 'onDelivery'], 'x')
+  expect(JSON.stringify(back[1])).toBe(JSON.stringify(b))
+  // The same prices written on another day are the same prices.
+  expect(changesFrom(settingsOf(a), settingsOf({ ...a, prices: { ...a.prices!, updated: 'later' } }))).toEqual([])
+  // What somebody changed since is not put back.
+  expect(stillPut(settingsOf({ ...put[1], onDelivery: { open: 'all', assignee: 'Nora', days: 1, sync: false } }), settingsOf(put[1]), ['check', 'onDelivery'])).toEqual(['check'])
 })

@@ -12,10 +12,18 @@ import { useTranslation } from 'react-i18next'
 export const LANGS = ['es', 'ca', 'fr', 'de', 'it', 'pt', 'ja', 'zh', 'th'] as const
 
 const SHEET = `
+Its rules, its lowest score, what is done with each delivery and its prices|Sus reglas, su puntuación mínima, lo que se hace con cada entrega y sus precios|Les seves regles, la puntuació mínima, el que es fa amb cada lliurament i els preus|Ses règles, son score minimal, ce qui se fait à chaque livraison et ses prix|Seine Regeln, die niedrigste Punktzahl, was bei jeder Lieferung geschieht, und seine Preise|Le sue regole, il punteggio minimo, che cosa si fa con ogni consegna e i prezzi|As suas regras, a pontuação mínima, o que se faz com cada entrega e os preços|ルール、最低スコア、納品ごとにすること、単価|它的规则、最低分数、每次交付时的处理和单价|กฎ คะแนนต่ำสุด สิ่งที่ทำกับการส่งแต่ละครั้ง และราคา
+Use the settings of another project|Usar los ajustes de otro proyecto|Fer servir els ajustos d’un altre projecte|Utiliser les réglages d’un autre projet|Einstellungen eines anderen Projekts verwenden|Usa le impostazioni di un altro progetto|Usar as definições de outro projeto|別のプロジェクトの設定を使う|使用另一个项目的设置|ใช้การตั้งค่าของโครงการอื่น
+Here are now the ones of “{{name}}”.|Aquí están ahora los de «{{name}}».|Ara aquí hi ha els de «{{name}}».|Ce sont maintenant ceux de « {{name}} ».|Hier gelten jetzt die von „{{name}}“.|Ora qui ci sono quelle di «{{name}}».|Aqui estão agora as de «{{name}}».|今は「{{name}}」の設定になっています。|这里现在用的是“{{name}}”的设置。|ตอนนี้ใช้การตั้งค่าของ “{{name}}” แล้ว
+Choose project|Elegir proyecto|Triar projecte|Choisir un projet|Projekt wählen|Scegli il progetto|Escolher projeto|プロジェクトを選ぶ|选择项目|เลือกโครงการ
+Use them here|Usarlos aquí|Fer-los servir aquí|Les utiliser ici|Hier verwenden|Usale qui|Usá-las aqui|ここで使う|在这里使用|ใช้ที่นี่
+Both have the same settings.|Los dos tienen los mismos ajustes.|Tots dos tenen els mateixos ajustos.|Les deux ont les mêmes réglages.|Beide haben dieselben Einstellungen.|Entrambi hanno le stesse impostazioni.|Os dois têm as mesmas definições.|どちらも同じ設定です。|两个项目的设置相同。|ทั้งสองโครงการมีการตั้งค่าเหมือนกัน
+Your prices|Tus precios|Els teus preus|Vos prix|Ihre Preise|I tuoi prezzi|Os seus preços|あなたの単価|你的单价|ราคาของคุณ
+None|Ninguno|Cap|Aucun|Keine|Nessuno|Nenhum|なし|无|ไม่มี
+Nothing|Nada|Res|Rien|Nichts|Niente|Nada|何もしない|不做任何事|ไม่ทำอะไร
 Which one is it like?|¿A cuál se parece?|A quin s’assembla?|Auquel ressemble-t-il ?|Welchem ähnelt es?|A quale somiglia?|A qual se parece?|どれに似ていますか？|它和哪个项目相似？|คล้ายกับโครงการไหน
 None: it starts empty|A ninguno: empieza vacío|A cap: comença buit|Aucun : il commence vide|Keinem: Es beginnt leer|A nessuno: inizia vuoto|A nenhum: começa vazio|なし：空の状態で始める|都不像：从空白开始|ไม่มี: เริ่มจากว่างเปล่า
 Rules: {{name}}|Reglas: {{name}}|Regles: {{name}}|Règles : {{name}}|Regeln: {{name}}|Regole: {{name}}|Regras: {{name}}|ルール：{{name}}|规则：{{name}}|กฎ: {{name}}
-What is done when a version arrives|Lo que se hace cuando llega una versión|El que es fa quan arriba una versió|Ce qui se fait quand une version arrive|Was passiert, wenn eine Version ankommt|Che cosa si fa quando arriva una versione|O que se faz quando chega uma versão|新しい版が届いたときにすること|新版本到来时要做的事|สิ่งที่ทำเมื่อมีเวอร์ชันมาถึง
 For {{who}}|Para {{who}}|Per a {{who}}|Pour {{who}}|Für {{who}}|Per {{who}}|Para {{who}}|{{who}}さん宛て|给 {{who}}|สำหรับ {{who}}
 Your prices: {{n}}|Tus precios: {{n}}|Els teus preus: {{n}}|Vos prix : {{n}}|Ihre Preise: {{n}}|I tuoi prezzi: {{n}}|Os seus preços: {{n}}|あなたの単価：{{n}}|你的单价：{{n}}|ราคาของคุณ: {{n}}
 Tasks, with their days from today: {{n}}|Tareas, con sus días desde hoy: {{n}}|Tasques, amb els seus dies des d’avui: {{n}}|Tâches, avec leurs jours à partir d’aujourd’hui : {{n}}|Aufgaben, mit ihren Tagen ab heute: {{n}}|Attività, con i giorni a partire da oggi: {{n}}|Tarefas, com os seus dias a partir de hoje: {{n}}|作業（日付は今日から数えます）：{{n}}|任务，日期从今天算起：{{n}}|งาน นับวันจากวันนี้: {{n}}

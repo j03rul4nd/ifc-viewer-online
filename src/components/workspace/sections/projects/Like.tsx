@@ -10,6 +10,7 @@ import type { WorkItem } from '../../../../lib/workspace/work/model'
 import type { Project } from '../../../../lib/workspace/projects/model'
 import { bringsOf, canBeLike, dayFrom, type Brings } from '../../../../lib/workspace/projects/like'
 import { blankForm, checkName, type FormState } from './ProjectForm'
+import { followText } from './FromAnother'
 import { useJ } from './strings'
 
 /** What was chosen of it: nothing of what is unticked. */
@@ -42,7 +43,7 @@ export default function Like({ value: f, onChange, projects, items, today }: { v
       {b && from && (
         <div className="mt-3" data-testid="like-brings">
           <p className="text-[13px] mb-1">{j('Rules: {{name}}', { name: checkName(b.check, j) })}{b.minScore !== null && <> · {j('Lowest score accepted')}: {b.minScore}</>}</p>
-          {b.follow && <Tick checked={!off.has('follow')} onChange={flip('follow')} why={b.follow.open !== 'none' && b.follow.assignee ? j('For {{who}}', { who: b.follow.assignee }) : undefined}>{j('What is done when a version arrives')}</Tick>}
+          {b.follow && <Tick checked={!off.has('follow')} onChange={flip('follow')} why={followText(j, b.follow)}>{j('When a delivery arrives')}</Tick>}
           {b.prices && <Tick checked={!off.has('prices')} onChange={flip('prices')}>{j('Your prices: {{n}}', { n: Object.keys(b.prices.prices).length })}</Tick>}
           {b.tasks.length > 0 && (
             <Fold open={b.tasks.length <= 6} label={j('Tasks, with their days from today: {{n}}', { n: b.tasks.filter((t) => !off.has(`t${t.n}`)).length })}>

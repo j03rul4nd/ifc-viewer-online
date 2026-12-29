@@ -2,14 +2,14 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { createProject, updateProject } from '../../../../lib/workspace/projects/model'
-import { changeProjects, loadProjects } from '../../../../lib/workspace/projects/store'
+import { createProject, updateProject, type Project } from '../../../../lib/workspace/projects/model'
+import { changeProjects, loadProjects, useProjects } from '../../../../lib/workspace/projects/store'
 import { createWork, type WorkItem } from '../../../../lib/workspace/work/model'
 import { loadWork, saveWork } from '../../../../lib/workspace/work/store'
 import * as keep from '../../../../lib/workspace/keep/keep'
 import { ThemeProvider } from '../../../../theme'
 import { RoundContext } from '../round/on'
-import { NewProject } from './RealProjects'
+import { NewProject, Settings } from './RealProjects'
 
 let at: HTMLElement, root: Root, from = ''
 beforeEach(() => {
@@ -48,3 +48,21 @@ it('the tasks do not fit: there is no project without them, and it says so', () 
   expect(loadProjects().map((x) => x.name)).toEqual(['Campus'])
 })
 it('with the switch off the question is not there', () => { show(vi.fn(), false); expect(q('[data-testid=like]')).toBeNull() })
+
+it('the settings of another project: what there is and what would come, only what is ticked, and undone', () => {
+  let b = ''
+  changeProjects((l) => { const [n, p] = createProject(l, { name: 'Nave', check: { kind: 'profile', id: 'quality' }, minScore: 60 }); b = p!.id; return n })
+  const now = (): Project => loadProjects().find((p) => p.id === b)!, before = now()
+  function Page(): JSX.Element { const p = useProjects().find((x) => x.id === b)!; return <Settings project={p} onDelete={() => undefined} /> }
+  act(() => root.render(<ThemeProvider><RoundContext.Provider value><Page /></RoundContext.Provider></ThemeProvider>))
+  const press = (t: string): void => act(() => { [...document.querySelectorAll<HTMLButtonElement>('button')].filter((x) => x.textContent === t).pop()!.click() })
+  press('Choose project'); put(q<HTMLSelectElement>('[role=dialog] select'), from)
+  const ticks = [...document.querySelectorAll<HTMLInputElement>('[data-testid=from-another] input')]
+  // The rules are the same in both: they are not in the list.
+  expect(ticks.map((t) => [t.closest('label')!.textContent, t.checked])).toEqual([['Lowest score accepted60 → 80', true], ['When a delivery arrivesNothing → Open an issue for each failing rule: Errors and warnings · For Leo · Days to fix it: 3', true]])
+  act(() => ticks[1].click()); press('Use them here')
+  expect([now().minScore, now().onDelivery]).toEqual([80, undefined])
+  // The form above says it too: saving it afterwards does not take it back.
+  expect([...document.querySelectorAll<HTMLInputElement>('input')].some((i) => i.value === '80')).toBe(true)
+  press('Undo'); expect({ ...now(), updated: '' }).toEqual({ ...before, updated: '' })
+})

@@ -34,6 +34,7 @@ import { usePaidLive } from '../../../../hooks/usePaidQuery'
 import FollowUpSettings from './FollowUpSettings'
 import Like, { wantedOf } from './Like'
 import { addAll, newTasks } from '../../../../lib/workspace/projects/like'
+import FromAnother from './FromAnother'
 import ProjectForm, { blankForm, checkName, minOf, type FormState } from './ProjectForm'
 import { useIssues } from '../../../../lib/workspace/issues/store'
 import { countedIn, isOpen, isOverdue } from '../../../../lib/workspace/issues/model'
@@ -363,7 +364,7 @@ function PlainDetail({ project, onBack }: { project: Project; onBack: () => void
 }
 
 export function Settings({ project, onDelete, children }: { project: Project; onDelete: () => void; children?: React.ReactNode }) {
-  const tx = useTx(), j = useJ(), { change: may } = useMay(project.id)
+  const tx = useTx(), j = useJ(), round = useRoundOn(), { change: may } = useMay(project.id)
   const [f, setF] = useState<FormState>({ name: project.name, client: project.client, discipline: project.discipline, check: project.check, min: project.minScore === null ? '' : String(project.minScore) })
   const [msg, setMsg] = useState<string | null>(null)
   const save = (): void => setMsg(changeProjects((l) => updateProject(l, project.id, { ...f, minScore: minOf(f.min) })) ? j('Saved.') : j('Not saved: this browser has no storage left. Delete an old project or free some space.'))
@@ -375,6 +376,7 @@ export function Settings({ project, onDelete, children }: { project: Project; on
       </SettingGroup></Only>
       <SectionLinks className="-mt-2 mb-4" label={tx('Rules')} links={[{ id: 'rules', label: tx('Rules') }, { id: 'quality', label: tx('Quality gate') }]} />
       {!project.archived && may && <FollowUpSettings project={project} />}
+      {round && !project.archived && may && <FromAnother project={project} onPut={(p) => { setF((x) => ({ ...x, check: p.check, min: p.minScore === null ? '' : String(p.minScore) })); setMsg(null) }} />}
       {children}
       <SettingGroup title={tx('Archive or delete')} tone="danger">
         {!project.archived && <SettingRow title={tx('Archive')} detail={tx('Hidden from lists and alerts; nothing is deleted. Unarchive any time.')}><Quiet onClick={() => changeProjects((l) => setArchived(l, project.id, true))}>{tx('Archive project')}</Quiet></SettingRow>}
