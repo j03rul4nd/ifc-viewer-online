@@ -16,6 +16,7 @@ import { Cell, Count, Dim, Link } from './Cell'
 import { clashesOf, touchOf } from './facts'
 import { touchText } from './touch-words'
 import { useO } from './strings'
+import { isSiteOn } from '../../../../../lib/evidence/flag'
 
 /** What the page wants to know of a solution: if somebody still has to look, and how many there are. */
 export interface Seen { need: boolean; n?: number; least?: boolean; /** It is not known if the models are in their place. */ loose?: boolean; /** What it changes for the others, in words, when somebody looked. */ touch?: string[] }
@@ -24,7 +25,7 @@ export default function ClashCell({ project: p, d, current, onSeen }: { project:
   const names = (l: readonly { stream: string; label: string }[]): string => and(l.map((s) => [chainText(r, p, s), s.label].filter(Boolean).join(' ')), wsLocale()), others = now.filter((s) => s.deliveryId !== d.id)
   const stale = run ? staleOf(run, now, signs) : [], old = placed || stale.length > 0, busy = !!job && job.state !== 'failed', good = !!run && !old && !busy, c = good ? clashesOf(run, d.id) : null
   const said = c && current && others.length ? touchOf(run!, d.id, current.id) : null, touching = said && touchText(o, said, wsLocale(), current!.label, (s) => chainText(r, p, s) || s.label)
-  const seen = JSON.stringify({ need: others.length > 0 && !busy && run !== undefined && !good, ...(c && (c.verdict === 'found' || c.verdict === 'none') ? { n: c.total, ...(c.cut ? { least: true } : {}), ...(c.verdict === 'found' && c.loose ? { loose: true } : {}) } : {}), ...(said?.known && touching ? { touch: touching.lines } : {}) } satisfies Seen)
+  const seen = JSON.stringify({ need: others.length > 0 && !busy && run !== undefined && !good, ...(c && (c.verdict === 'found' || c.verdict === 'none') ? { n: c.total, ...(c.cut ? { least: true } : {}), ...(c.verdict === 'found' && c.loose ? { loose: true } : {}) } : {}), ...(said?.known && touching ? { touch: [...touching.watch, ...touching.lines] } : {}) } satisfies Seen)
   useEffect(() => onSeen(d.id, JSON.parse(seen) as Seen), [d.id, seen]) // eslint-disable-line react-hooks/exhaustive-deps
   const touch = (x: React.ReactNode) => <Cell id="touch" level={!current} label={o('What changes for the others')}>{x}</Cell>
   const look = (text: string) => <Link onClick={() => clashes.start(p, d.id)}>{text}</Link>
@@ -42,5 +43,5 @@ export default function ClashCell({ project: p, d, current, onSeen }: { project:
     {c.withs.length > 0 && !c.unseen && <Dim>{o('With {{list}}', { list: names(c.withs) })}</Dim>}
     {c.verdict === 'found' && c.loose && <Dim>{c.loose === 'out' ? o('To be confirmed: one of the models is out of its place.') : o('To be confirmed: nobody has said if the models are well placed.')}</Dim>}
     {c.out.length > 0 && <Dim>{o('Not looked at: {{list}}', { list: names(c.out) })}</Dim>}
-  </>, t && <>{t.lines.map((x) => <p key={x}>{x}</p>)}{t.notes.map((x) => <Dim key={x}>{x}</Dim>)}{t.again && look(o('Look again'))}</>)
+  </>, t && <>{t.watch.map((x) => <p key={x} data-testid="rests" className="font-medium text-[var(--warn)]">{x}</p>)}{t.watch.length > 0 && isSiteOn() && <Link onClick={() => openWorkspace(`${roundPath(p.id, d.id)}?view=affected`)}>{o('See which')}</Link>}{t.lines.map((x) => <p key={x}>{x}</p>)}{t.notes.map((x) => <Dim key={x}>{x}</Dim>)}{t.again && look(o('Look again'))}</>)
 }

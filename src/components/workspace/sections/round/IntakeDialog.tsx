@@ -54,7 +54,8 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
   const home = here ? projects.find((x) => x.id === here && !x.example && !x.archived && mayChange(x.id)) : undefined
   const [screen, setScreen] = useState<Screen>(() => (p.kind === 'new' && home ? 'choose' : screenFor(p)))
   const candidates = p.kind === 'ask' ? p.candidates : p.kind === 'sure' ? [p.pick, ...p.others] : []
-  const [first] = useState(() => preselect(p, here))
+  // An older file is nearly always left out: nobody is led to put it on top.
+  const [first] = useState(() => (line.older ? null : preselect(p, here)))
   const [pick, setPick] = useState<string>(() => (first === null ? '' : String(first)))
   const [other, setOther] = useState(''), [trade, setTrade] = useState('')
   const [said] = useState(() => (p.kind === 'ask' || p.kind === 'new' ? p.newName : suggestName(line.opened!.facts))), nameless = onlyTrade(said), [typed, setName] = useState(nameless ? '' : said)
@@ -135,7 +136,7 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
   const row = 'flex items-start gap-3 min-h-[44px] py-2.5 cursor-pointer'
   const radio = (value: string) => <input type="radio" name="round-where" value={value} checked={pick === value} onChange={() => setPick(value)} className="mt-[3px] w-4 h-4 shrink-0 accent-[var(--accent)]" />
   return (
-    <Dialog title={asks} onClose={() => onAnswer(null)} footer={<><Quiet className={quiet} onClick={() => onAnswer(null)}>{tx('Cancel')}</Quiet>{ready(r('Add the version'))}</>}>
+    <Dialog title={asks} onClose={() => onAnswer(null)} footer={line.older && !pick ? <Primary className={quiet} onClick={() => onAnswer(null)}>{r('Do not add it')}</Primary> : <><Quiet className={quiet} onClick={() => onAnswer(null)}>{line.older ? r('Do not add it') : tx('Cancel')}</Quiet>{ready(r('Add the version'))}</>}>
       {file}
       {line.older && <p className="mb-4 text-[14px]">{r('It is older than {{label}}, which you already have.', { label: line.older })}</p>}
       {strange && <p className="mb-4 text-[14px]" data-testid="intake-strange">{inside ? r('Nothing in this file points to {{project}}: inside, its project is called “{{name}}”.', { project: find(strange.projectId)?.name ?? '', name: inside }) : r('Nothing in this file says that it belongs to this project.')}</p>}

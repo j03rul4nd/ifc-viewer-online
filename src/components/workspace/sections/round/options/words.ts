@@ -21,7 +21,7 @@ export function thenText(r: Rt, p: Project, end: End | undefined, stream: string
 export const cap = (s: string): string => s.charAt(0).toLocaleUpperCase() + s.slice(1)
 export const stateText = (o: Ot, l: Lane): string => (l.state === 'open' ? o('being studied') : l.state === 'kept' ? o('put away') : l.as ? o('chosen: it is {{label}}', { label: l.as.label }) : o('chosen'))
 /** Never silent: what it is measured against depends on it. */
-export const fromText = (o: Ot, l: Lane): string => (l.from ? (l.line?.told ? o('made from {{label}}', { label: l.from.label }) : o('it came when {{label}} was the current one', { label: l.from.label })) : l.gone && l.line?.told ? o('made from a version that is not here any more') : o('it is not known which version it was made from'))
+export const fromText = (o: Ot, l: Lane): string => (l.from && l.doubt ? o('compared with {{label}}; its file name says an older one', { label: l.from.label }) : l.from ? (l.line?.told ? o('made from {{label}}', { label: l.from.label }) : o('it came when {{label}} was the current one', { label: l.from.label })) : l.gone && l.line?.told ? o('made from a version that is not here any more') : o('it is not known which version it was made from'))
 /** "Put away by Ana on 6 Dec: «dear»". */
 export function endText(o: Ot, l: Lane, p: Pick<Project, 'lines'>, r: Rt): string {
   const e = l.line?.end; if (!e) return ''

@@ -10,12 +10,14 @@ import type { ModelThen } from './lines'
 /** The other discipline, with the version that was looked at. */
 export type SideThen = ModelThen & { v: string }
 export interface TouchThen { what: 'stops' | 'crosses' | 'unlike' | 'frees'; /** Its class. */ c: string; n: number; side: SideThen }
+/** What may have been resting on what is not there any more. Its class is all that is known: whether it did is for who made it. */
+export const mayRest = (c: string): boolean => /^IFC(BEAM|SLAB|MEMBER|STAIR|RAMP|ROOF|PLATE)/i.test(c)
 export interface PieceThen { n?: string; c: string; /** Its storey. */ z?: string; /** What the current version had done with it. */ did: 'changed' | 'added' | 'removed'; option: 'lacks' | 'differs' | 'gone' | 'unknown' }
 export interface Told {
   /** What it does to the others. */
   touch?: { known: false; why: string } | { known: true; rows: TouchThen[]; /** Clashes of the current one that it does not have. */ gone?: number; /** Finishes that only lose contact. */ finish?: number; more?: true; whole?: true; unsure?: 'part' | 'loose' }
   /** The version it was made from. `told`: by its elements; without it, it is only the one that counted when its file came. */
-  from?: { label: string; told?: true }
+  from?: { label: string; told?: true; /** Its file name said an older one: it was only compared with this. */ doubt?: true }
   /** What the versions after that one changed and it does not have. `back`: of what it lacks, what another version had taken out, and is there again. */
   lacks?: { known: false; why: string; of?: string } | { known: true; since: string[]; lacks: number; back: number; differs: number; gone: number; unknown: number; pieces: PieceThen[]; moved?: true; cut?: true }
 }
@@ -35,7 +37,7 @@ export function readTold(v: unknown): Told | undefined {
   const out: Told = {}, a = t.touch, l = t.lacks
   if (a && a.known === false && text(a.why)) out.touch = { known: false, why: a.why }
   else if (a && a.known === true && Array.isArray(a.rows)) out.touch = { known: true, rows: a.rows.flatMap((r) => { const side = readModel(r?.side); return side && text(r.side.v) && text(r.c) && count(r.n) && ['stops', 'crosses', 'unlike', 'frees'].includes(r.what) ? [{ what: r.what, c: r.c, n: r.n, side: { ...side, v: r.side.v } }] : [] }), ...(count(a.gone) ? { gone: count(a.gone) } : {}), ...(count(a.finish) ? { finish: count(a.finish) } : {}), ...(a.more ? { more: true as const } : {}), ...(a.whole ? { whole: true as const } : {}), ...(a.unsure === 'part' || a.unsure === 'loose' ? { unsure: a.unsure } : {}) }
-  if (t.from && text(t.from.label)) out.from = { label: t.from.label, ...(t.from.told ? { told: true as const } : {}) }
+  if (t.from && text(t.from.label)) out.from = { label: t.from.label, ...(t.from.doubt ? { doubt: true as const } : t.from.told ? { told: true as const } : {}) }
   if (l && l.known === false && text(l.why)) out.lacks = { known: false, why: l.why, ...(text(l.of) ? { of: l.of } : {}) }
   else if (l && l.known === true) out.lacks = {
     known: true, since: list(l.since).filter(text), lacks: count(l.lacks), back: count(l.back), differs: count(l.differs), gone: count(l.gone), unknown: count(l.unknown),

@@ -221,7 +221,7 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
     const seen = l.into ? e.within(opened, l.into) : opened.proposal, unsaid = !!l.into && !!e.unsaid?.(l.into, seen)
     const p: IntakeProposal = unsaid && seen.kind === 'ask' ? { kind: 'new', discipline: seen.discipline, newName: seen.newName } : seen
     if (p.kind !== 'twin') {
-      const doubt = p.kind === 'ask' && (!!p.candidates[0].as || p.candidates[0].reasons.some((x) => x === 'nothing-shared' || x === 'copied')), c = p.kind === 'sure' ? p.pick : l.into && p.kind === 'ask' && !doubt ? p.candidates[0] : null, older = c && e.older(c.projectId, c.stream, l.name)
+      const doubt = p.kind === 'ask' && (!!p.candidates[0].as || p.candidates[0].reasons.some((x) => x === 'nothing-shared' || x === 'copied')), c = p.kind === 'sure' ? p.pick : l.into && p.kind === 'ask' && !doubt ? p.candidates[0] : null, near = c ?? (p.kind === 'ask' ? p.candidates.find((x) => x.as === 'next') : undefined), older = near && e.older(near.projectId, near.stream, l.name)
       if (c && !older) return Promise.resolve({ to: { projectId: c.projectId, stream: c.stream, discipline: p.discipline }, where: e.place(c.projectId, c.label, c.stream, p.discipline), auto: !l.into })
       if (older) change(l.id, { older })
       // Dropped on a project whose files carry another code, or saying it is another option: worth the one question.

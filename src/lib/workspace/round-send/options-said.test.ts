@@ -105,7 +105,7 @@ describe('the minutes are of the day it was decided', () => {
   })
   it('what the window warned about is in them: what stops being touched, from which version it was made, and what comes back', () => {
     const t = said(p)
-    expect(t).toContain('Lo que se sabía aquel día de Arquitectura · Opción B «tuberías»'); expect(t).toContain('Deja de tocar: Vigas (1, Estructura · v1).'); expect(t).toContain('Se hizo desde la v1.')
+    expect(t).toContain('Lo que se sabía aquel día de Arquitectura · Opción B «tuberías»'); expect(t).toContain('Ya no toca: Vigas (1, Estructura · v1). Por comprobar: que no se apoyaba ahí.'); expect(t).toContain('Se hizo desde la v1.')
     expect(t).toContain('En v2 se quitó esto, y vuelve (1): Muro del almacén, Baja.'); expect(t).toContain('No tiene esto, que cambió en v2 (1): Puerta 3.')
   })
   it('each solution is counted with its own: 30 are 30, and not the 35 that had five of the other', () => {

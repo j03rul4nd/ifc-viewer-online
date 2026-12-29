@@ -27,9 +27,9 @@ export function lacksThen(got: LacksGot): Told['lacks'] {
 }
 /** `touch` null: there is nothing beside it to touch, and nothing was said. */
 export function toldNow(p: Project, stream: string, o: { touch: Touch | null; lacks: LacksGot }): Told {
-  const { from, line } = laneOf(p, stream), t = o.touch, lacks = lacksThen(o.lacks)
+  const { from, line, doubt } = laneOf(p, stream), t = o.touch, lacks = lacksThen(o.lacks)
   return {
     ...(!t ? {} : { touch: !t.known ? { known: false as const, why: t.why } : { known: true as const, rows: t.rows.map((r) => { const { t: code, own, lines } = refOf(p, p.deliveries.find((d) => d.id === r.side.deliveryId) ?? r.side); return { what: r.what, c: r.c, n: r.n, side: { t: code, own, lines, v: r.side.label } } }), ...(t.gone ? { gone: t.gone } : {}), ...(t.finish ? { finish: t.finish } : {}), ...(t.more ? { more: true as const } : {}), ...(t.whole ? { whole: true as const } : {}), ...(t.unsure ? { unsure: t.unsure } : {}) } }),
-    ...(from ? { from: { label: from.label, ...(line?.told ? { told: true as const } : {}) } } : {}), ...(lacks ? { lacks } : {}),
+    ...(from ? { from: { label: from.label, ...(doubt ? { doubt: true as const } : line?.told ? { told: true as const } : {}) } } : {}), ...(lacks ? { lacks } : {}),
   }
 }

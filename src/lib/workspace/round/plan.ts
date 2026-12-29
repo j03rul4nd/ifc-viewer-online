@@ -53,10 +53,9 @@ export function inOrder<T extends { facts: FileFacts }>(files: readonly T[]): T[
 
 /** The version it is older than, when both names say so: taken in as the newest, it would tell the changes backwards. */
 export function olderThan(p: Project, stream: string, fileName: string): Delivery | null {
-  const last = inStream(p, stream).slice(-1)[0], mine = revisionOf(fileName), its = last && revisionOf(last.fileName)
-  if (!mine || !its || mine[0] !== its[0] || mine[1] >= its[1]) return null
-  const a = containerCode(fileName), b = containerCode(last.fileName)
-  return a === b ? last : null
+  const mine = revisionOf(fileName), code = containerCode(fileName); if (!mine) return null
+  // Not only the last one: after a P02, somebody may have added a file with a name of its own, and a P01 is still older.
+  return [...inStream(p, stream)].reverse().find((d) => { const its = revisionOf(d.fileName); return !!its && its[0] === mine[0] && its[1] > mine[1] && containerCode(d.fileName) === code }) ?? null
 }
 
 // ── The plan ──────────────────────────────────────────────────────────────────
@@ -96,7 +95,9 @@ export function guessPlan(projects: readonly Project[], files: readonly PlanFile
     const m = made.find((x) => x.id === to), { name } = buildingName(f.facts)
     if (m && name && m.name !== name && !world.some((x) => x.id !== to && x.name.trim().toLowerCase() === name.toLowerCase())) { m.name = name; world = world.map((x) => (x.id === to ? { ...x, name } : x)) }
   }
-  for (const f of [...files].sort((a, b) => byName(a.facts.fileName, b.facts.fileName))) {
+  // The ones whose name says that they are another option go last: an option is one of something that is already there.
+  const extra = (f: PlanFile): number => Number(nameHint(f.facts.fileName)?.kind === 'option')
+  for (const f of [...files].sort((a, b) => extra(a) - extra(b) || byName(a.facts.fileName, b.facts.fileName))) {
     const same = seen.get(f.facts.sha256)
     if (same) { aside.push({ key: f.key, why: 'repeated', of: same.facts.fileName }); continue }
     seen.set(f.facts.sha256, f)

@@ -83,6 +83,12 @@ describe('what is already there', () => {
     expect([g.choice.get(fs[0].key), g.aside]).toEqual([null, [{ key: fs[0].key, why: 'older', of: 'v1', projectId: p.id }]])
     expect(arrange([p], g.projects, fs, new Map([[fs[0].key, p.id]]))[0]).toMatchObject({ label: 'v2', older: 'v1' })
     expect(olderThan(p, '', 'OTRO-IVO-ZZ-XX-M3-A-0001-P01.ifc')).toBeNull()
+    // Also when a file with a name of its own came after that one.
+    const q = make('Casa', [['CASA-IVO-ZZ-XX-M3-A-0001-P02.ifc'], ['casa pasillo Marta.ifc']]); expect([olderThan(q, '', 'CASA-IVO-ZZ-XX-M3-A-0001-P01.ifc')?.label, olderThan(q, '', 'CASA-IVO-ZZ-XX-M3-A-0001-P03.ifc')]).toEqual(['v1', null])
+  })
+  it('in one go: the one whose name says option B is another option, and not the first version', () => {
+    const fs = [file('CASA-IVO-ZZ-XX-M3-A-0001-P01-opcion-B.ifc', 'c'), file('CASA-IVO-ZZ-XX-M3-A-0001-P02.ifc', 'c')], g = guessPlan([], fs, none)
+    expect([g.clear, arrange([], g.projects, fs, g.choice, g.streams).map((r) => `${r.stream} ${r.label} ${fs.find((f) => f.key === r.key)!.facts.fileName.slice(25)}`)]).toEqual([false, [' v1 P02.ifc', '~oB B1 P01-opcion-B.ifc']])
   })
   it('the same bytes, here or twice in the folder, are left aside', () => {
     const p = make('Casa', [['casa.ifc', { sha256: 'same' }]]), fs = [file('casa.ifc', 'c', { sha256: 'same' }), file('x.ifc', 'x', { sha256: 'two' }), file('x (1).ifc', 'x', { sha256: 'two' })], g = guessPlan([p], fs, none)

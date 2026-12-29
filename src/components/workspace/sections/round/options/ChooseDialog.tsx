@@ -84,7 +84,7 @@ function Choose({ project, stream, then, onClose }: { project: Project; stream: 
       {never || !c ? <p className="text-[14px]" role="alert">{refused(o, never ?? 'gone')}{never === 'ended' && laneOf(project, stream).line?.end ? ` ${endText(o, laneOf(project, stream), project, r)}` : ''}</p> : <div ref={top} tabIndex={-1} data-testid="choose-top" className="space-y-4 outline-none">
         {(no || read !== ids) && <div role="alert" className="[&>div]:mb-0"><Banner tone="warn" title={refused(o, no ?? 'moved')} /></div>}
         {list(o('What will happen'), will)}
-        {touch && <section data-testid="touch"><h3 className="text-[14px] font-medium">{o('What changes for the others')}</h3>{touch.lines.map((x) => <p key={x} className="mt-1 text-[14px] leading-[1.5] [overflow-wrap:anywhere]">{x}</p>)}{[...touch.notes, ...(touch.loose ? [touch.loose] : [])].map((x) => <p key={x} className="text-[13px] text-[var(--text-dim)]">{x}</p>)}</section>}
+        {touch && <section data-testid="touch"><h3 className="text-[14px] font-medium">{o('What changes for the others')}</h3>{touch.watch.map((x) => <p key={x} className="mt-1 text-[15px] font-medium leading-[1.5] text-[var(--warn)] [overflow-wrap:anywhere]">{x}</p>)}{touch.lines.map((x) => <p key={x} className="mt-1 text-[14px] leading-[1.5] [overflow-wrap:anywhere]">{x}</p>)}{[...touch.notes, ...(touch.loose ? [touch.loose] : [])].map((x) => <p key={x} className="text-[13px] text-[var(--text-dim)]">{x}</p>)}</section>}
         {list(o('What will not happen'), wont)}
         {c.current && !step && <Lacking project={project} stream={stream} onGot={(g) => { lacks.current = g }} />}
         <Aside project={project} streams={c.others.map((x) => x.stream)} picked={picked} onPick={setPicked} disabled={!!step} />
