@@ -114,6 +114,7 @@ import { levelPicture, linesLaid, supportsOf } from './level-picture'
 import MapButton from './photo-map/MapButton'
 import ReportPage from './ReportPage'
 import { isNight, offOf, signedBy, visitRow, newAfter, wroteAfter, writtenOf, type ShownPhoto } from '../../../../lib/evidence/report'
+import { LookOnly } from '../../together/may'
 import Thumb, { usePicture } from './Thumb'
 import Here from './same-place/Here'
 import { usePlacesHere } from './same-place/usePlaces'
@@ -647,6 +648,7 @@ export default function SitePage({ project }: { project: Project }) {
       {choose.picker}{newPaperInput}
       {!open && !onHand && proofs.length > 0 && <button type="button" onClick={() => page.current?.querySelector<HTMLElement>('[data-testid=site-plan]')?.focus()} className={`sr-only focus:not-sr-only focus:absolute focus:z-10 focus:right-0 focus:top-0 focus:px-3 focus:h-[36px] focus:rounded-[8px] focus:bg-[var(--surface)] focus:border focus:border-[var(--border)] text-[14px] ${ring}`}>{t('Go to the plan')}</button>}
       {trip ? back(t('Photos of the site'), () => ask({ walk: null, photo: null, with: null })) : open && dayAsked(`?on=${q.get('day') ?? ''}`) ? back(t('Back to {{day}}', { day: dateText(q.get('day')!, lang) }), () => openWorkspace(dayPath(project.id, q.get('day')!), true)) : open && reported ? back(t('Back to the report'), () => ask({ photo: null })) : reported ? back(t('Photos of the site'), () => ask({ report: null })) : inPlace ? back(t('Photos of the site'), () => ask({ spot: null, at: null })) : open ? back(wall ? t('Photos of this element') : asked ? asked.name : spot ? t('From the same spot') : t('Photos of the site'), () => ask({ photo: null })) : back(project.name, () => openWorkspace(`projects/${project.id}`))}
+      {!onHand && <LookOnly adds project={project.id} className="mb-4" />}
       {!open && !trip && !reported && !inPlace && <header className={`mb-5 flex-wrap items-end justify-between gap-3 ${onHand ? 'hidden lg:flex' : 'flex'}`}>
         <div className="min-w-0"><div className="flex items-center gap-1.5"><h1 className="text-[24px] sm:text-[28px] leading-tight font-semibold tracking-[-0.015em]">{q.has('fits') && !onHand ? t('How the models fit') : t('Photos of the site')}</h1>{!q.has('fits') && <HelpButton id="photos" name={t('Photos of the site')} />}</div>
           {proofs.length > 0 && <p data-testid="site-count" className="mt-1.5 text-[14px] text-[var(--text-dim)]">{[many('{{n}} photo/{{n}} photos', proofs.length), ...(floors.length || !site.reading ? [t('{{n}} on the plan', { n: fmtInt(placed) })] : []), ...((floors.length || !site.reading) && proofs.length - placed ? [t('{{n}} still to be put', { n: fmtInt(proofs.length - placed) })] : []), ...(dateless ? [many('{{n}} without a date/{{n}} without a date', dateless)] : [])].join(' · ')}</p>}</div>

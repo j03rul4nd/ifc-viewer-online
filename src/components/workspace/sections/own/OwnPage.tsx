@@ -8,6 +8,7 @@ import { kindOf, lookOf } from '../../../../lib/evidence/own/drawing'
 import { broughtId, type Drawing } from '../../../../lib/evidence/own/said'
 import type { Project } from '../../../../lib/workspace/projects/model'
 import { Banner, Head, Quiet, Skeleton } from '../../ui'
+import { LookOnly } from '../../together/may'
 import { openWorkspace } from '../MyChecklist'
 import { photosFrom } from '../site/drop'
 import type { LandOn } from '../site/Lands'
@@ -51,6 +52,7 @@ export default function OwnPage({ project }: { project: Project }) {
   return (
     <div data-testid="own-page" onDragEnter={drag(1)} onDragLeave={drag(-1)} onDragOver={(e) => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault() }} onDrop={(e) => { depth.current = 0; setOver(false); if (!e.dataTransfer.files.length) return; e.preventDefault(); void photosFrom(e.dataTransfer).then(bring) }} className={`rounded-[12px] ${over && !put ? 'outline outline-2 outline-offset-4 outline-[var(--accent)]' : ''}`}>
       <Head title={t('Maps and drawings of the place')} sub={project.name} action={back} />
+      <LookOnly adds project={project.id} className="mb-4" />
       {o.failed && <div className="mb-4"><Banner tone="danger" title={t('It could not be saved, and nothing changed. Try again.')} action={<Quiet onClick={() => o.setFailed(false)}>{t('Close')}</Quiet>} /></div>}
       {!o.ready ? <Skeleton rows={6} />
         : !frame || !o.heart || !box || moving ? <Where was={o.spoken} onLeave={moving ? () => setMoving(false) : null} onSay={async (at) => { const ok = await o.sayPlace(at, ''); if (ok) { setMoving(false); setTrial(null) } return ok }} onModel={o.adrift ? () => openWorkspace(sitePath(project.id)) : null} />

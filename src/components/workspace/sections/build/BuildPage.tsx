@@ -17,6 +17,7 @@ import About from '../../groups/About'
 import { Banner, Empty, Head, inputClass, Primary, Quiet, Skeleton } from '../../ui'
 import { MenuItem } from '../../Pop'
 import { page } from '../../page'
+import { LookOnly } from '../../together/may'
 import { useFiles } from '../round/review/files'
 import { openWorkspace } from '../MyChecklist'
 import { useR } from '../round/strings'
@@ -68,6 +69,7 @@ export default function BuildPage({ project }: { project: Project }) {
     <div ref={top} data-testid="build-page">
       <button type="button" onClick={() => openWorkspace(`projects/${project.id}`)} className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[34px] mb-1 text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><ChevronLeft aria-hidden size={15} />{r('Back to the project')}</button>
       <Head title={t('How it gets built')} sub={project.name} icon />
+      <LookOnly project={project.id} className="mb-4" />
       {!j.rows.length && <Empty title={t('First the model: here you will see it going up day by day.')} />}
       {note && <div className="mb-4"><Banner tone="ok" title={note.text} action={note.undo ? <Quiet onClick={() => { const id = note.undo!; void untellRows(project.id, id).then((ok) => { if (ok) setNote({ text: t('Undone.') }) }) }}>{t('Undo')}</Quiet> : undefined} /></div>}
 
