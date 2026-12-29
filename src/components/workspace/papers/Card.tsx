@@ -30,7 +30,7 @@ function Card({ x, labels, twin, ticked, some, acts, row, asked, menu }: Props) 
     <li data-paper={p.id} data-row-of draggable onDragStart={(e) => acts.drag(p.id, e)} className={`flex items-center gap-2.5 rounded-[8px] py-1.5 sm:px-1.5 ${ticked || asked ? 'bg-[var(--chosen)]' : 'hover:bg-[var(--point)]'}`}>
       {tick}{face('h-[44px] w-[34px]')}
       <span className="min-w-0 flex-1 text-[13px]"><span className="flex items-center gap-1.5">{mark}<Name ref={name} name={i.name} onOpen={() => acts.open(p.id)} onName={(t, was) => acts.name(p.id, t, was)} className="font-medium" /></span>
-        <span className="flex min-w-0 items-center gap-1.5 text-[12px] text-[var(--text-dim)]">{d.number && <span className="hidden truncate lg:inline tabular-nums">{d.number.v}</span>}<span className="truncate lg:hidden">{[d.supplier?.v, d.number?.v, d.day && shortDay(d.day.v), amount].filter(Boolean).join(' · ') || kindName(p.name)}</span>{twin && <span className="truncate">{twin}</span>}{i.old && <span className="shrink-0">{y('There is a newer one')}</span>}{its.map((l) => <LabelMark key={l.id} l={l} />)}</span></span>
+        <span className="flex min-w-0 items-center gap-1.5 text-[12px] text-[var(--text-dim)]">{d.number && <span className="hidden truncate lg:inline tabular-nums">{d.number.v}</span>}<span className="truncate lg:hidden">{[d.supplier?.v, d.number?.v, d.day && shortDay(d.day.v), amount].filter(Boolean).join(' · ') || kindName(p.name)}</span>{twin && <span className="truncate">{twin}</span>}{i.old && <span className="shrink-0">{y('There is a newer one')}</span>}{x.under > 0 && <span className="shrink-0">{y('The valid one. Older: {{n}}', { n: x.under })}</span>}{its.map((l) => <LabelMark key={l.id} l={l} />)}</span></span>
       <span className="hidden lg:block w-[168px] truncate text-[13px]" title={d.supplier?.v}>{d.supplier?.v}</span><span className="hidden lg:block w-[96px] truncate text-[13px] tabular-nums">{d.day && shortDay(d.day.v)}</span><span className="hidden lg:flex w-[104px] items-center justify-end gap-1 text-[13px] tabular-nums">{warn}{amount}</span>
       <span className="flex shrink-0 items-center">{star}{menu(x)}</span>
     </li>)
@@ -43,6 +43,7 @@ function Card({ x, labels, twin, ticked, some, acts, row, asked, menu }: Props) 
         <span className="flex items-center gap-1 text-[12px] text-[var(--text-dim)] tabular-nums"><span className="truncate">{[d.day && shortDay(d.day.v), amount].filter(Boolean).join(' · ') || [kindName(p.name), sizeText(y, k)].filter(Boolean).join(' · ')}</span>{warn}</span>
         {twin && <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{twin}</span>}
         {i.old && <span className="block text-[12px]">{y('There is a newer one')}</span>}
+        {x.under > 0 && <span className="block text-[12px]">{y('The valid one. Older: {{n}}', { n: x.under })}</span>}
         {its.length > 0 && <span className="mt-1 flex flex-wrap gap-1">{its.slice(0, 3).map((l) => <LabelMark key={l.id} l={l} />)}{its.length > 3 && <span className="text-[12px] text-[var(--text-dim)]">+{its.length - 3}</span>}</span>}
       </div>
       <span className={`absolute right-1.5 top-1.5 z-[2] flex rounded-[6px] sm:right-2.5 sm:top-2.5 ${i.star ? 'bg-[var(--surface)]' : 'k-onrow bg-[var(--surface)]'}`}><span className="max-sm:hidden">{star}</span>{menu(x)}</span>

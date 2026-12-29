@@ -26,6 +26,7 @@ Put my star|Poner mi estrella|Posar la meva estrella|Mettre mon étoile|Meinen S
 Pinned for all|Fijados para todos|Fixats per a tothom|Épinglés pour tous|Für alle angeheftet|Fissati per tutti|Afixados para todos|全員向けに固定|为所有人置顶|ปักหมุดให้ทุกคน
 Open {{name}}|Abrir {{name}}|Obrir {{name}}|Ouvrir {{name}}|{{name}} öffnen|Apri {{name}}|Abrir {{name}}|{{name}} を開く|打开 {{name}}|เปิด {{name}}
 Something in it could be read in two ways|Algo de lo que dice se puede leer de dos maneras|Alguna cosa del que diu es pot llegir de dues maneres|Quelque chose peut s’y lire de deux façons|Etwas darin lässt sich auf zwei Arten lesen|Qualcosa si può leggere in due modi|Algo do que diz pode ler-se de duas maneiras|二通りに読める箇所があります|其中有内容可能有两种读法|มีบางอย่างอ่านได้สองแบบ
+The valid one. Older: {{n}}|El que vale. Anteriores: {{n}}|El que val. Anteriors: {{n}}|Celui qui compte. Plus anciens : {{n}}|Das gültige. Ältere: {{n}}|Quello valido. Precedenti: {{n}}|O que vale. Anteriores: {{n}}|有効なもの。以前の版: {{n}}|有效版本。更早的：{{n}}|ฉบับที่ใช้ ฉบับก่อนหน้า: {{n}}
 There is a newer one|Hay uno más nuevo|N’hi ha un de més nou|Il y en a un plus récent|Es gibt ein neueres|Ce n’è uno più recente|Há um mais recente|新しいものがあります|有更新的版本|มีฉบับใหม่กว่า
 Folder|Carpeta|Carpeta|Dossier|Ordner|Cartella|Pasta|フォルダー|文件夹|โฟลเดอร์
 Lorry|Camión|Camió|Camion|Lkw|Camion|Camião|トラック|卡车|รถบรรทุก

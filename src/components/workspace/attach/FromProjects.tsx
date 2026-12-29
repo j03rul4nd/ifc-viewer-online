@@ -3,6 +3,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { Paperclip } from 'lucide-react'
+import { newestOf } from '../../../lib/evidence/spots'
 import { evidenceOf } from '../../../lib/evidence/store'
 import { useProjects } from '../../../lib/workspace/projects/store'
 import { wsLocale } from '../i18n'
@@ -24,7 +25,7 @@ export default function FromProjects({ files, search }: { files: ReadonlySet<str
     let live = true
     void (async () => {
       const docs = new Map<string, number>(), photos = new Map<string, number>()
-      for (const p of of) { const e = await evidenceOf(p.id); docs.set(p.id, e.papers.length); photos.set(p.id, e.proofs.length) }
+      for (const p of of) { const e = await evidenceOf(p.id); docs.set(p.id, e.papers.filter((x) => !newestOf(e.papers, x.id)).length); photos.set(p.id, e.proofs.length) }
       const items = await paperItems(of, [], lang); if (live) setGot({ docs, photos, items })
     })().catch(() => undefined)
     return () => { live = false }

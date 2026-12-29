@@ -18,7 +18,7 @@ import { useF } from '../attach/strings'
 import { wheresOf, type Where } from '../attach/where'
 import { wsLocale } from '../i18n'
 
-export interface Paper { p: Proof; i: Item; k: KeptFace | null; at: Where[]; newest: Proof | null }
+export interface Paper { p: Proof; i: Item; k: KeptFace | null; at: Where[]; newest: Proof | null; /** How many older ones are under it. */ under: number }
 export interface Model { list: Paper[]; by: ReadonlyMap<string, Paper>; proofs: readonly Proof[]; papers: readonly Proof[]; order: Order; /** Faces that are still being made. */ left: number; full: boolean; ok: boolean; /** Rows of a newer version of the app. */ unread: number }
 const NONE: readonly Proof[] = []
 
@@ -26,7 +26,7 @@ export function useModel(project: Project): Model | null {
   const f = useF(), lang = wsLocale(), all = useEvidence(project.id), map = useMap(project.id), places = usePlaces(project.id), issues = useIssues(), me = loadPerson()
   const papers = all === 'loading' ? NONE : all.papers, faces = useFaces(papers), order = useMemo(() => (places === 'loading' ? null : readOrder(places.rows, me)), [places, me])
   // What a paper is on does not change when a face comes: it is worked out apart.
-  const at = useMemo(() => { if (map === 'loading') return null; const known = { project, issues: issues ?? [], map, f, lang }; return new Map(papers.map((p) => [p.id, { at: wheresOf(p, known), newest: newestOf(papers, p.id) }])) }, [papers, map, issues, project, f, lang])
+  const at = useMemo(() => { if (map === 'loading') return null; const known = { project, issues: issues ?? [], map, f, lang }; const last = new Map(papers.map((p) => [p.id, newestOf(papers, p.id)])), under = new Map<string, number>(); for (const n of last.values()) if (n) under.set(n.id, (under.get(n.id) ?? 0) + 1); return new Map(papers.map((p) => [p.id, { at: wheresOf(p, known), newest: last.get(p.id) ?? null, under: under.get(p.id) ?? 0 }])) }, [papers, map, issues, project, f, lang])
   // One that has not changed is the same one: a face that comes draws its card, and not the other hundred.
   const had = useRef(new Map<string, { of: readonly unknown[]; x: Paper }>())
   return useMemo(() => {
