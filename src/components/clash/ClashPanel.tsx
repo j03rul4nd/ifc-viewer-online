@@ -249,7 +249,7 @@ function ClashWorkspace({ viewerApiRef, pro, team, t, lang }: { viewerApiRef: Pr
     const viewer = viewerApiRef.current, plain = words ? await import('./words-report') : null
     if (withShots && viewer?.takeSnapshot) {
       const open = shown.filter((r) => { const s = records[r.key]?.status ?? 'new'; return s === 'new' || s === 'active' })
-      const top = (plain ? plain.deepestFirst(open) : sortByCost(open)).slice(0, SHOTS)
+      const top = (plain ? plain.deepestFirst(plain.onePerPair(shown, records).filter((r) => plain.isLeft(r, records))) : sortByCost(open)).slice(0, SHOTS)
       const cam = viewer.getCameraViewpoint?.() ?? null
       setShotProgress({ done: 0, total: top.length })
       for (const [i, r] of top.entries()) {

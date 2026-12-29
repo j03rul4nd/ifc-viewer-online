@@ -59,15 +59,22 @@ export function clashSentence(r: ClashResult, lang: string): string {
 export const deepestFirst = (l: readonly ClashResult[]): ClashResult[] => [...l].sort((a, b) => Number(b.kind === 'hard') - Number(a.kind === 'hard') || (a.kind === 'hard' ? b.depth - a.depth : a.distance - b.distance))
 export const isLeft = (r: ClashResult, records: Record<string, ClashRecord>): boolean => { const s = records[r.key]?.status ?? 'new'; return s === 'new' || s === 'active' }
 
+/** Two pieces that cross are also "too close": it is one problem, said once. What somebody wrote or gave on the other row is kept. */
+export function onePerPair(results: readonly ClashResult[], records: Record<string, ClashRecord>): ClashResult[] {
+  const pair = (r: ClashResult): string => [r.a, r.b].map((e) => `${e.modelId}#${e.localId}`).sort().join('|')
+  const cross = new Set(results.filter((r) => r.kind === 'hard' && r.test !== DUPLICATE_TEST && (isLeft(r, records) || records[r.key]?.status === 'approved')).map(pair))
+  return results.filter((r) => r.kind === 'hard' || !cross.has(pair(r)) || !!records[r.key]?.note || !!records[r.key]?.assignee)
+}
+
 /** It is a sheet to send or print, always light. */
 const INK = '#1b1d1f', SOFT = '#5c6166', LINE = '#e2e4e6' // theme-allow-color: paper
-export function clashReportHtml({ lang, files, results, records, shots = {}, logo, costs = false, now = new Date() }: {
+export function clashReportHtml({ lang, files, results: all, records, shots = {}, logo, costs = false, now = new Date() }: {
   lang: string; files: readonly string[]; results: readonly ClashResult[]; records: Record<string, ClashRecord>
   /** Clash key → picture (data URL). */ shots?: Record<string, string>
   logo?: string | null; /** Only when somebody asks for it. */ costs?: boolean; now?: Date
 }): string {
   const t = (text: string, vars?: Record<string, unknown>, n?: number): string => esc(reportText(lang, text, vars, n)), day = (d: Date): string => d.toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })
-  const left = deepestFirst(results.filter((r) => isLeft(r, records))), as = (s: string): number => Object.values(records).filter((r) => r.status === s).length, solved = as('resolved'), kept = results.filter((r) => records[r.key]?.status === 'approved').length
+  const results = onePerPair(all, records), left = deepestFirst(results.filter((r) => isLeft(r, records))), as = (s: string): number => Object.values(records).filter((r) => r.status === s).length, solved = as('resolved'), kept = results.filter((r) => records[r.key]?.status === 'approved').length
   const far = (r: ClashResult): string => (r.test === DUPLICATE_TEST ? '' : r.kind === 'hard' ? t('They share {{d}}', { d: lengthText(r.depth, lang) }) : t('There is {{d}} between them', { d: lengthText(r.distance, lang) }))
   const whose = (r: ClashResult): string => { const x = records[r.key]; return [x?.assignee && t('{{who}} has it', { who: x.assignee }), x?.due && t('For {{day}}', { day: day(new Date(x.due)) })].filter(Boolean).join(' · ') }
   const names = (r: ClashResult): string => [r.a, r.b].map((e, k) => `<span class="k" style="background:${PAIR[k]}"></span>${esc([capital(classText(lang, e.category, 'label')), e.name && bareName(e.name)].filter(Boolean).join(' '))}`).join('<br>')

@@ -17,6 +17,14 @@ describe('the report of the clashes in words', () => {
     const near = hit({ kind: 'clearance', depth: 0, distance: 0.03 }); expect(clashSentence(near, 'es')).toMatch(/demasiado cerca/); expect(html({ results: [near] })).toContain('Hay 3 cm entre los dos')
     const twice = hit({ test: DUPLICATE_TEST, b: el('IFCPIPESEGMENT', 'Q-0.03b', { localId: 9 }) }); expect(clashSentence(twice, 'es')).toMatch(/dos veces/); expect(html({ results: [twice] })).not.toContain('Se meten')
   })
+  it('two pieces that cross are one problem, not also "too close"; what somebody wrote on the other row stays', () => {
+    const near = hit({ key: 'n1', kind: 'clearance', depth: 0, a: stair, b: el('IFCPIPESEGMENT', 'Q-0.03') }), left = { status: 'approved' as const, firstSeen: '', lastSeen: '' }
+    const t = html({ results: [near, hit()] }); expect(t).toContain('1 por resolver'); expect(t).not.toContain('demasiado cerca')
+    const kept = html({ results: [near, hit()], records: { k1: left } }); expect(kept).toContain('0 por resolver'); expect(kept).toContain('1 se deja como está')
+    expect(html({ results: [near, hit()], records: { n1: { ...left, status: 'active', note: 'Mirar la abrazadera' } } })).toContain('Mirar la abrazadera')
+    expect(html({ results: [near, hit()], records: { k1: { ...left, status: 'resolved' } } })).toContain('demasiado cerca')
+    expect(html({ results: [near] })).toContain('demasiado cerca')
+  })
   it('money is there only when it is asked for, and nobody missing is not listed', () => {
     expect(html()).not.toMatch(/€|[Ss]in asignar/); expect(html({ costs: true })).toMatch(/≈ .*€.*una estimación/)
     expect(html({ records: { k1: { status: 'active', firstSeen: '', lastSeen: '', assignee: 'Leo', due: '2027-01-08' } } })).toContain('Lo lleva Leo · Para el 8 de enero de 2027')
