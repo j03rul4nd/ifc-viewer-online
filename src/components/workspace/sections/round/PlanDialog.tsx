@@ -72,7 +72,7 @@ export default function PlanDialog({ plan, lines, onAnswer }: { plan: Plan; /** 
 
   return (
     <Dialog size="lg" title={r('Where each file goes')} onClose={() => onAnswer(null)}
-      footer={<><Quiet className="!h-[44px] sm:!h-[36px]" onClick={() => onAnswer(null)}>{tx('Cancel')}</Quiet><Primary className="!h-[44px] sm:!h-[36px]" disabled={!rows.length || unnamed} onClick={go}>{rows.length === 1 ? r('Add the version') : r('Add {{n}} versions', { n: rows.length })}</Primary></>}>
+      footer={<><Quiet className="!h-[44px] sm:!h-[36px]" onClick={() => onAnswer(null)}>{tx('Cancel')}</Quiet><Primary className="!h-[44px] sm:!h-[36px]" disabled={!rows.length || unnamed} onClick={go}>{rows.length === 1 ? r('Add the version') : rows.every((x) => isNewId(x.to)) ? r('Add {{n}} files', { n: rows.length }) : r('Add {{n}} versions', { n: rows.length })}</Primary></>}>
       <div ref={body} className="space-y-6">
         {groups.map((id) => (
           <section key={id} aria-label={nameOf(id)}>
@@ -81,7 +81,7 @@ export default function PlanDialog({ plan, lines, onAnswer }: { plan: Plan; /** 
               : <h3 data-cover-card className="flex items-center gap-3 text-[15px] font-semibold [overflow-wrap:anywhere]"><Cover of={{ kind: 'project', project: projects.find((p) => p.id === id)! }} size="sm" /><span className="min-w-0"><What of={{ kind: 'project', project: projects.find((p) => p.id === id)! }}>{nameOf(id)}</What></span></h3>}
             <ul className="mt-2 divide-y divide-[var(--border)] border-y border-[var(--border)]">
               {rows.filter((x) => x.to === id).map((x) => {
-                const doubt = !moved.has(x.key) && guess.doubts.get(x.key), said = x.older ? r('It is older than {{label}}, which you already have.', { label: x.older }) : doubt ? reasonText(r, { projectId: id, stream: x.stream, newStream: false, label: x.label, afterId: null, score: 0, reasons: doubt, shared: guess.shared?.get(x.key) }, projects.find((p) => p.id === id), rows.slice(0, rows.indexOf(x)).reverse().find((y) => y.to === id && y.stream === officialOf(x.stream))?.label) : ''
+                const found = !moved.has(x.key) && guess.doubts.get(x.key), /* That names are alike says nothing where there was nothing before. */ doubt = found && !(isNewId(id) && found.every((w) => w === 'similar-name')) && found, said = x.older ? r('It is older than {{label}}, which you already have.', { label: x.older }) : doubt ? reasonText(r, { projectId: id, stream: x.stream, newStream: false, label: x.label, afterId: null, score: 0, reasons: doubt, shared: guess.shared?.get(x.key) }, projects.find((p) => p.id === id), rows.slice(0, rows.indexOf(x)).reverse().find((y) => y.to === id && y.stream === officialOf(x.stream))?.label) : ''
                 return (
                   <li key={x.key} className={`py-2 flex items-center gap-3${open === x.key ? ' max-sm:flex-col max-sm:items-stretch' : ''}`} data-testid="plan-row">
                     <div className="min-w-0 flex-1">

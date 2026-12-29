@@ -227,6 +227,7 @@ Where {{name}} goes|Dónde va {{name}}|On va {{name}}|Où va {{name}}|Wohin {{na
 A project of its own|Un proyecto aparte|Un projecte a part|Un projet à part|Ein eigenes Projekt|Un progetto a parte|Um projeto à parte|別のプロジェクトにする|单独一个项目|แยกเป็นโครงการของตัวเอง
 Do not add it|No añadirlo|No l’afegeixis|Ne pas l’ajouter|Nicht hinzufügen|Non aggiungerlo|Não adicionar|追加しない|不添加|ไม่ต้องเพิ่ม
 Not added|No se añaden|No s’afegeixen|Non ajoutés|Nicht hinzugefügt|Non aggiunti|Não adicionados|追加しないもの|未添加|ไม่ได้เพิ่ม
+Add {{n}} files|Añadir {{n}} archivos|Afegir {{n}} fitxers|Ajouter {{n}} fichiers|{{n}} Dateien hinzufügen|Aggiungi {{n}} file|Adicionar {{n}} ficheiros|{{n}} 件のファイルを追加|添加 {{n}} 个文件|เพิ่ม {{n}} ไฟล์
 Add {{n}} versions|Añadir {{n}} versiones|Afegir {{n}} versions|Ajouter {{n}} versions|{{n}} Versionen hinzufügen|Aggiungi {{n}} versioni|Adicionar {{n}} versões|{{n}} 件の版を追加|添加 {{n}} 个版本|เพิ่ม {{n}} เวอร์ชัน
 It is older than {{label}}, which you already have.|Es anterior a {{label}}, que ya tienes.|És anterior a {{label}}, que ja tens.|Il est antérieur à {{label}}, que vous avez déjà.|Sie ist älter als {{label}}, die Sie schon haben.|È precedente a {{label}}, che hai già.|É anterior a {{label}}, que você já tem.|すでにある {{label}} より古い版です。|它比你已有的 {{label}} 更早。|เก่ากว่า {{label}} ที่คุณมีอยู่แล้ว
 Change|Cambiar|Canvia|Modifier|Ändern|Cambia|Alterar|変更|更改|เปลี่ยน
