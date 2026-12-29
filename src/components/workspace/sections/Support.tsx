@@ -7,6 +7,7 @@ import type { SampleTicket, TicketStatus } from '../sample-data'
 import { SAMPLE_ONLY, type SectionId, type SectionProps } from '../registry'
 import { Head, Panel, Primary, Quiet, Empty, DataList, Dot, Field, inputClass, SectionLabel } from '../ui'
 import { KIND_LABEL } from '../ContactDialog'
+import { SUPPORT_EMAIL } from '../support-mail'
 import { TOURS } from '../../../lib/workspace-tours/tours'
 import { useTx, rich } from '../i18n'
 import { useTranslation } from 'react-i18next'
@@ -106,10 +107,10 @@ export default function Support({ data, actions }: SectionProps) {
 
   return (
     <>
-      <Head title={tx("Help & support")} sub={tx("Answers first; a person when you need one. We reply within one working day.")}
+      <Head title={tx("Help & support")} sub={tx("Answers first; a person when you need one.")}
         action={<><Quiet onClick={() => actions.contact('bug')}>{tx("Report a problem")}</Quiet><Primary onClick={() => actions.contact('question')}>{tx("Contact support")}</Primary></>} />
 
-      <div className={`grid gap-4 mb-6 ${data.local || data.server ? '' : 'lg:grid-cols-[2fr_1fr]'}`}>
+      <div className="grid gap-4 lg:grid-cols-[2fr_1fr] mb-6">
         <Panel tour="help-search" className="p-4 sm:p-5">
           <Field label={tx("Search help")}><input className={inputClass} type="search" value={query} placeholder={tx("certificate, credits, invoice…")} onChange={(e) => setQuery(e.target.value)} /></Field>
           <ul className="mt-3 divide-y divide-[var(--border)]">
@@ -128,16 +129,11 @@ export default function Support({ data, actions }: SectionProps) {
             <a href="/blog/" className="text-[12.5px] text-[var(--accent-text)] hover:underline">{tx("All guides →")}</a>
           </p>
         </Panel>
-        {!data.local && !data.server && <Panel tour="status" className="p-4 sm:p-5">
-          <p className="text-[12px] text-[var(--text-dim)]">{tx("Service status")}</p>
-          <p className="mt-2 inline-flex items-center gap-2 text-[13.5px] font-medium"><Dot color="var(--ok)" />{tx("All systems running")}</p>
-          <ul className="mt-3 space-y-1 text-[12px] text-[var(--text-dim)]">
-            <li className="flex justify-between"><span>{tx("Cloud jobs")}</span><span className="inline-flex items-center gap-1.5 text-[var(--text)]"><Dot color="var(--ok)" />{tx("Operational")}</span></li>
-            <li className="flex justify-between"><span>{tx("Certificates")}</span><span className="inline-flex items-center gap-1.5 text-[var(--text)]"><Dot color="var(--ok)" />{tx("Operational")}</span></li>
-            <li className="flex justify-between"><span>{tx("Payments")}</span><span className="inline-flex items-center gap-1.5 text-[var(--text)]"><Dot color="var(--ok)" />{tx("Operational")}</span></li>
-          </ul>
-          <p className="mt-3 text-[12px] text-[var(--text-faint)]">{tx("The free viewer runs in your browser and works even when these don't.")}</p>
-        </Panel>}
+        <Panel tour="status" className="p-4 sm:p-5">
+          <p className="text-[12px] text-[var(--text-dim)]">{tx("Our email")}</p>
+          <p className="mt-2 text-[14px] font-medium [overflow-wrap:anywhere]"><a href={`mailto:${SUPPORT_EMAIL}`} className="text-[var(--accent-text)] hover:underline">{SUPPORT_EMAIL}</a></p>
+          <p className="mt-3 text-[12.5px] text-[var(--text-dim)]">{tx("The free viewer runs in your browser and works even when our server does not.")}</p>
+        </Panel>
       </div>
 
       <section className="mb-6" data-tour="tours">

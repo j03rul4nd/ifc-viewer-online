@@ -134,7 +134,7 @@ function Account({ data, actions }: SectionProps) {
           <SettingRow title={tx("Invoice email")} detail={tx('{{email}} · add a second address for your accounts team', { email: a.email })}>
             <Quiet>{tx("Edit")}</Quiet>
           </SettingRow>
-          <SettingRow title={tx("Something wrong with a charge?")} detail={tx("Wrong amount, missing VAT ID, a double charge — we fix it within 1 working day.")}>
+          <SettingRow title={tx("Something wrong with a charge?")} detail={tx("Wrong amount, missing VAT ID, a double charge: tell us and we fix it.")}>
             <Quiet onClick={() => actions.contact('billing')}>{tx("Contact billing")}</Quiet>
           </SettingRow>
           {!canceled && (
