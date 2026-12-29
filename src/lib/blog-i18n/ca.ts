@@ -16130,7 +16130,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "3. Contenidor incorrecte" },
       {
         type: "p",
-        text: "L'element té un contenidor, però és l'incorrecte — col·locat directament dins d'IfcSite en lloc de dins d'una planta. La col·locació a nivell d'emplaçament només és vàlida per a elements d'infraestructura. Parets o pilars dins d'IfcSite confondran totes les eines posteriors, de Navisworks a Solibri.",
+        text: "L'element té un contenidor, però és l'incorrecte — col·locat directament dins d'IfcSite en lloc de dins d'una planta. L'esquema ho permet, i és correcte per a canonades, urbanització o un mur de jardí. Les parets o els pilars de l'edifici dins d'IfcSite confondran totes les eines posteriors, de Navisworks a Solibri.",
       },
       { type: "h2", text: "4. Agregats trencats" },
       {

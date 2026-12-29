@@ -16161,7 +16161,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       { type: "h2", text: "3. Contêiner errado" },
       {
         type: "p",
-        text: "O elemento tem um contêiner, mas é o errado — colocado diretamente dentro de IfcSite em vez de dentro de um pavimento. O posicionamento no nível de Site só é válido para elementos de infraestrutura. Paredes ou pilares dentro de IfcSite confundem toda ferramenta a jusante, do Navisworks ao Solibri.",
+        text: "O elemento tem um contêiner, mas é o errado — colocado diretamente dentro de IfcSite em vez de dentro de um pavimento. O esquema permite isso, e é correto para tubulações, áreas externas ou um muro de jardim. Paredes ou pilares do edifício dentro de IfcSite confundem toda ferramenta a jusante, do Navisworks ao Solibri.",
       },
       { type: "h2", text: "4. Agregados quebrados" },
       {

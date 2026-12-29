@@ -16155,7 +16155,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       { type: "h2", text: "3. Contenitore sbagliato" },
       {
         type: "p",
-        text: "L'elemento ha un contenitore, ma è quello sbagliato — posizionato direttamente dentro IfcSite invece che dentro un piano. Il posizionamento a livello di sito è valido solo per elementi infrastrutturali. Pareti o pilastri dentro IfcSite confonderanno ogni strumento a valle, da Navisworks a Solibri.",
+        text: "L'elemento ha un contenitore, ma è quello sbagliato — posizionato direttamente dentro IfcSite invece che dentro un piano. Lo schema lo consente, ed è corretto per tubazioni, sistemazioni esterne o un muro di giardino. Pareti o pilastri dell'edificio dentro IfcSite confonderanno ogni strumento a valle, da Navisworks a Solibri.",
       },
       { type: "h2", text: "4. Aggregati interrotti" },
       {

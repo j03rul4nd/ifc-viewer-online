@@ -265,11 +265,11 @@ function SeverityDot({ severity }: { severity: ValidationIssue['severity'] }) {
 
 // ── Rule badge ────────────────────────────────────────────────────────────────
 
-function RuleBadge({ ruleId }: { ruleId: string }) {
+/** Coloured by the issue itself: one rule can give errors, warnings and notes. */
+function RuleBadge({ ruleId, severity: sev }: { ruleId: string; severity: ValidationIssue['severity'] }) {
   const { i18n } = useTranslation('validation')
   const meta   = RULE_METADATA[ruleId]
   const label  = getRuleLabel(ruleId, i18n.language)
-  const sev    = meta?.defaultSeverity ?? 'info'
   const color  = sev === 'error' ? 'var(--danger)' : sev === 'warning' ? 'var(--warning)' : 'var(--info)'
   const std    = meta?.standard
 
@@ -361,7 +361,7 @@ function IssueRow({
         <div className="flex-1 min-w-0 flex flex-col gap-1">
           {/* Row 1: rule badge + edited badge */}
           <div className="flex items-center gap-2 flex-wrap min-w-0">
-            <RuleBadge ruleId={issue.ruleId} />
+            <RuleBadge ruleId={issue.ruleId} severity={issue.severity} />
             {(hasPendingFix || fixApplied) && (
               <span role="status" className="text-[9px] font-mono text-[var(--ok)] border border-[var(--ok)]33 px-1 rounded leading-none">
                 {t(fixApplied ? 'issue.fixApplied' : 'issue.edited')}
@@ -576,8 +576,6 @@ function GroupHeaderRow({
 }: GroupHeaderRowProps) {
   const label  = groupBy === 'rule' ? getRuleLabel(groupKey, language) : groupKey
   const meta   = groupBy === 'rule' ? RULE_METADATA[groupKey] : undefined
-  const sev    = meta?.defaultSeverity
-  const color  = sev === 'error' ? 'var(--danger)' : sev === 'warning' ? 'var(--warning)' : undefined
   const std    = meta?.standard
 
   // Severity distribution within this group
@@ -587,6 +585,8 @@ function GroupHeaderRow({
     else if (i.severity === 'warning') wCount++
     else iCount++
   }
+  // The colour of the worst issue in the group, not the rule's default.
+  const color = !meta ? undefined : eCount > 0 ? 'var(--danger)' : wCount > 0 ? 'var(--warning)' : undefined
 
   return (
     <button

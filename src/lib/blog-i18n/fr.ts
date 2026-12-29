@@ -16145,7 +16145,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "3. Mauvais conteneur" },
       {
         type: "p",
-        text: "L'élément a un conteneur, mais ce n'est pas le bon — placé directement dans IfcSite au lieu d'un niveau. Le placement au niveau du site n'est valide que pour les éléments d'infrastructure. Des murs ou des poteaux dans IfcSite perturberont tout outil en aval, de Navisworks à Solibri.",
+        text: "L'élément a un conteneur, mais ce n'est pas le bon — placé directement dans IfcSite au lieu d'un niveau. Le schéma l'autorise, et c'est correct pour des canalisations, des aménagements extérieurs ou un mur de jardin. Des murs ou des poteaux du bâtiment dans IfcSite perturberont tout outil en aval, de Navisworks à Solibri.",
       },
       { type: "h2", text: "4. Agrégats brisés" },
       {

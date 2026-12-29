@@ -13802,7 +13802,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "3. 容器错误" },
       {
         type: "p",
-        text: "构件有容器，但容器不对：它被直接放在 IfcSite 下，而不是某个楼层中。只有基础设施构件放在场地层级才是合理的。放在 IfcSite 下的墙或柱，会让从 Navisworks 到 Solibri 的每一个下游工具都无所适从。",
+        text: "构件有容器，但容器不对：它被直接放在 IfcSite 下，而不是某个楼层中。模式允许这样做，对管道、室外工程或花园围墙来说也是正确的。但放在 IfcSite 下的建筑墙体或柱，会让从 Navisworks 到 Solibri 的每一个下游工具都无所适从。",
       },
       { type: "h2", text: "4. 聚合关系断裂" },
       {

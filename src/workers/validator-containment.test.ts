@@ -111,14 +111,14 @@ describe('RULE_WRONG_CONTAINER on IFC4 building models', () => {
     `#5=IFCRELAGGREGATES('0YvctVUKr0kugbFTf53O9P',$,$,$,#2,(#4));`,
   ]
 
-  it('warns for a wall on the site but not for an external pipe', async () => {
+  it('gives a note for a wall on the site and nothing for an external pipe', async () => {
     const issues = await validate(ifc('IFC4', [
       ...BUILDING, PIPE,
       `#11=IFCWALL('1bbbbbbbbbbbbbbbbbbbbb',$,'W',$,$,$,$,$,$);`,
       `#20=IFCRELCONTAINEDINSPATIALSTRUCTURE('2aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#10,#11),#2);`,
     ]))
     const wc = of(issues, 'RULE_WRONG_CONTAINER')
-    expect(wc.map((i) => [i.expressId, i.severity])).toEqual([[11, 'warning']])
+    expect(wc.map((i) => [i.expressId, i.severity])).toEqual([[11, 'info']])
   }, 60000)
 })
 

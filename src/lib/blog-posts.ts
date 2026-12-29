@@ -2667,7 +2667,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       { type: 'h2', text: '2. Orphan Elements' },
       { type: 'p', text: "An orphan is a physical element with no spatial container in the IFC hierarchy — it exists in the file but doesn't appear in Project → Site → Building → Storey. Most viewers skip orphans entirely. The cause is usually elements placed on a level without being associated with a floor plan, or linked-file elements that lost their host storey on export." },
       { type: 'h2', text: '3. Wrong Container' },
-      { type: 'p', text: "The element has a container, but it's the wrong one — placed directly inside IfcSite instead of inside a storey. Site-level placement is valid only for infrastructure elements. Walls or columns inside IfcSite will confuse every downstream tool from Navisworks to Solibri." },
+      { type: 'p', text: "The element has a container, but it's the wrong one — placed directly inside IfcSite instead of inside a storey. The schema allows it, and it is right for pipes, external works or a garden wall. Building walls or columns inside IfcSite will confuse every downstream tool from Navisworks to Solibri." },
       { type: 'h2', text: '4. Broken Aggregates' },
       { type: 'p', text: "IfcRelAggregates is the relationship that builds the spatial tree. A broken aggregate means one of these relationships points to a non-existent entity — typically because the entity was deleted after the relationship was written, or during a model merge that didn't propagate deletions correctly." },
       { type: 'h2', text: '5. Spatial Hierarchy Violations' },
