@@ -2,6 +2,7 @@
 // traffic light per supplier and milestone. The first thing a BIM manager and
 // the site management read.
 
+import { isRoundOn } from '../../../../lib/workspace/round/flag'
 import { useState } from 'react'
 import { Panel, Primary, Quiet, SectionLabel, Sparkline, inputClass, scoreColor } from '../../ui'
 import { MILESTONES, DEFAULT_ASSUMPTIONS, milestoneStates, savings, supplierStats, type MilestoneState, type RxDelivery, type RxProject, type RxSupplier, type SavingsAssumptions } from './sample'
@@ -59,7 +60,8 @@ export default function OverviewTab({ project, suppliers, deliveries, rx, lang, 
       </Panel>
 
       <div className="grid lg:grid-cols-[1.3fr_1fr] gap-5">
-        <Panel className="p-4 sm:p-5">
+        {/* Nobody has measured these hours: the new workspace does not say them. */}
+        {!isRoundOn() && <Panel className="p-4 sm:p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <SectionLabel>{rx('Estimated saving on this project')}</SectionLabel>
@@ -85,7 +87,7 @@ export default function OverviewTab({ project, suppliers, deliveries, rx, lang, 
               ))}
             </div>
           )}
-        </Panel>
+        </Panel>}
 
         <Panel className="p-4 sm:p-5">
           <SectionLabel>{rx('Accepted first time, over the project')}</SectionLabel>
