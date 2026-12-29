@@ -65,6 +65,10 @@ export interface HelpEntry {
   section?: SectionId
   steps?: readonly string[]
   value?: HelpValue
+  /** What a file looks like inside: some of its own text, and what that says. */
+  inside?: { text: string; says: string }
+  /** What to write to whoever has it. We do not say where each program keeps it: only what we have tried could be said. */
+  ask?: string
   then?: string
   related?: readonly string[]
   /** The search takes the person there at once: a place says more than its explanation. */
@@ -74,6 +78,10 @@ export interface HelpEntry {
 }
 
 const E = EXAMPLES
+/** A line of our own example (scripts/example/building.mjs), as it is in the file. */
+// theme-allow-color: they are not colours, but the numbers of the lines of an IFC
+const IFC_LINE = "#251=IFCDOOR('1sGPfwL3lOC6HygsLzVykX',#17,'D-0.06',$,$,#247,#250,'D-0.06',2.5,1.1,.DOOR.,.SINGLE_SWING_LEFT.,$);"
+const IDS_LINES = '<applicability><entity><name><simpleValue>IFCDOOR</simpleValue></name></entity></applicability>\n<requirements><property><propertySet><simpleValue>Pset_DoorCommon</simpleValue></propertySet><baseName><simpleValue>FireRating</simpleValue></baseName></property></requirements>'
 const LIST: readonly HelpEntry[] = [
   // ── The five places of the menu
   { id: 'today', kind: 'page', goal: 'start', section: 'overview', to: 'overview', what: 'What is waiting for you in all your projects, in one list.', steps: ['Drop a model here, or press the first line of the list.', 'Give it to somebody, accept it or leave it for later.'], then: 'When nothing is left, it says so. What you take off the list stays in its project.', related: ['projects', 'review', 'work'] },
@@ -135,7 +143,7 @@ const LIST: readonly HelpEntry[] = [
   { id: 'except', kind: 'field', goal: 'check', title: 'Except', what: 'What the rule does not look at: a floor, a type or a code.', then: 'Other programs that read the IDS do not know the exceptions and check everything.', related: ['ids', 'severity'], to: 'rules' },
   { id: 'file-name', kind: 'field', goal: 'order', title: 'The name of a file', what: 'How files have to be called: parts, in order, with a sign between them.', value: { text: 'Project, company, zone, floor, type, trade, number, state and revision. M3 is a 3D model; A is architecture.', good: E.file, bad: E.fileBad, why: 'The parts are missing, and nobody knows which one is the good one.' }, related: ['discipline', 'pattern'] },
   { id: 'station', kind: 'field', goal: 'site', title: 'How far along the axis', what: 'How far it is from the beginning of the road or the line.', value: { text: 'Kilometres, a + and three digits for the metres. 3240 m also works.', good: E.station, bad: E.stationBad, why: 'Without the unit it could be metres or kilometres.' }, related: ['photos', 'place'] },
-  { id: 'place', kind: 'field', goal: 'site', title: 'Where the building is', what: 'A point on the map of the world, in two numbers.', value: { text: 'First the latitude, then the longitude. The link of a map also works.', good: E.place, bad: E.placeBad, why: 'One number is missing: both are needed.' }, related: ['photos', 'ground'] },
+  { id: 'place', kind: 'field', goal: 'site', title: 'Where the building is', what: 'A point on the map of the world, in two numbers.', value: { text: 'First the latitude, then the longitude. The link of a map also works.', good: E.place, bad: E.placeBad, why: 'One number is missing: both are needed.' }, ask: 'Hello. When you are on the site, can you send me your location from your phone, or the two numbers of the map?', related: ['photos', 'ground'] },
   { id: 'height', kind: 'field', goal: 'site', title: 'Height of a level', what: 'How high a floor is, measured from the zero of the model.', value: { text: 'Metres. With a minus sign if it is under the zero.', good: E.height, bad: E.heightBad, why: 'Only a number: the name of the floor goes in its own box.' }, related: ['photos'] },
   { id: 'ground', kind: 'field', goal: 'site', title: 'Your own map under the model', what: 'Photos or drawings of the ground that somebody publishes on the internet.', value: { text: 'The address that the publisher gives, with {z}, {x} and {y} left as they are.', good: E.ground, bad: E.groundBad, why: 'It has to begin with https.' }, related: ['place', 'land'] },
   { id: 'land', kind: 'field', goal: 'site', title: 'Data of the land', what: 'Plots, limits or roads that a public office publishes, drawn around the building.', value: { text: 'The address of the service, of the kind called WFS.', good: E.land, bad: E.landBad, why: 'It has to begin with https.' }, related: ['ground', 'place'] },
@@ -149,9 +157,9 @@ const LIST: readonly HelpEntry[] = [
   // ── The words. Those that everybody writes the same keep their letters.
   { id: 'work-keys', kind: 'word', goal: 'ask', title: 'The keyboard in Work', what: 'c goes to the line, j and k go through the list, and Ctrl + Z undoes.', related: ['work', 'say-it'] },
   { id: 'hours-numbers', kind: 'word', goal: 'ask', title: 'Planned, booked and effective hours', what: 'Planned is what a task needs; booked, what was worked; effective, what went into finished tasks.', then: 'If a finished task is opened again, what is booked from then on is done twice. Within ten minutes, by the same person, it was a slip.', related: ['hours', 'work'], to: 'team' },
-  { id: 'ifc', kind: 'word', goal: 'words', title: 'IFC', what: 'The file of a building in 3D, with what each piece is. Any BIM program can save it.', related: ['element', 'version'] },
+  { id: 'ifc', kind: 'word', goal: 'words', title: 'IFC', what: 'The file of a building in 3D, with what each piece is. Any BIM program can save it.', inside: { text: IFC_LINE, says: 'It is text: one line for each piece. This one is a door, with its name, its height and its width.' }, ask: 'Hello. Can you send me the building as an IFC file? If your program has “Export”, look for IFC in its list.', related: ['element', 'version'] },
   { id: 'rule', kind: 'word', goal: 'words', title: 'Rule', what: 'Something that every piece has to meet: that each door says how long it resists fire.', related: ['rules', 'ids'] },
-  { id: 'ids', kind: 'word', goal: 'words', title: 'IDS', what: 'A list of rules that a computer can check in a model.', related: ['rules', 'eir'] },
+  { id: 'ids', kind: 'word', goal: 'words', title: 'IDS', what: 'A list of rules that a computer can check in a model.', inside: { text: IDS_LINES, says: 'It is text too: this piece asks each door how long it resists fire.' }, ask: 'Hello. Which data do you ask for in the model? If you have it as an IDS file, that one; if not, the document where it is written.', related: ['rules', 'eir'] },
   { id: 'eir', kind: 'word', goal: 'words', title: 'EIR', what: 'The document where the client says which information they want in the model.', related: ['rules', 'ids'] },
   { id: 'bcf', kind: 'word', goal: 'words', title: 'BCF', what: 'A file with problems of a model, to pass them from one program to another.', related: ['issues'] },
   { id: 'clash', kind: 'word', goal: 'words', title: 'Clash', what: 'Two pieces in the same place: a pipe that goes through a beam.', related: ['clashes', 'element'] },

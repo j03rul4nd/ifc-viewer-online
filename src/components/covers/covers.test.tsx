@@ -45,7 +45,9 @@ describe('what each thing does', () => {
     expect(mineOf([p('a', '2026-01-01'), p('b', '2026-02-01'), p('c', '2026-03-01', { example: true }), p('d', '2026-04-01', { archived: true })])?.id).toBe('b')
     expect(mineOf([p('c', '2026-03-01', { example: true })])).toBeUndefined()
   })
-  it('its example is in both themes, and none weighs more than 300 KB', () => {
-    for (const e of new Set(Object.values(FUNCTIONS).map((f) => f.example))) for (const t of ['light', 'dark']) for (const x of ['webp', 'mp4']) { const n = statSync(`${here}examples/${e}-${t}.${x}`).size; expect(n, e).toBeGreaterThan(2000); expect(n, e).toBeLessThan(300 * 1024) }
+  it('each one has a picture of its own in both themes; all together weigh less than 6 MB, and none more than 300 KB', () => {
+    const own = Object.keys(FUNCTIONS).filter((id) => id !== 'work'), images = new Set<string>(); expect(own).toHaveLength(13); let all = 0
+    for (const e of own) for (const t of ['light', 'dark']) for (const x of ['webp', 'mp4']) { const f = `${here}examples/${e}-${t}.${x}`, n = statSync(f).size; all += n; expect(n, e).toBeGreaterThan(2000); expect(n, e).toBeLessThan(300 * 1024); images.add(readFileSync(f).toString('latin1')) }
+    expect(images.size).toBe(own.length * 4); expect(all).toBeLessThan(5.5 * 1024 * 1024)
   })
 })

@@ -172,7 +172,7 @@ function Lit({ thing, field, children }: { thing?: string | null; field?: FieldN
   const on = useCame(field ? thing ?? null : null, field)
   return <div data-came={on || undefined} className={`rounded-[8px] transition-[box-shadow,background-color] duration-500 ${on ? 'bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent)_12%,transparent)]' : ''}`}>{children}</div>
 }
-const Line = ({ label, children, thing, field }: { label: string; children: ReactNode; thing?: string | null; field?: FieldName }) => <div className="contents"><dt className="text-[13px] text-[var(--text-dim)]">{label}</dt><dd className="m-0 min-w-0 min-h-[44px] sm:min-h-[34px] grid items-center"><Lit thing={thing} field={field}>{children}</Lit></dd></div>
+const Line = ({ label, children, thing, field }: { label: string; children: ReactNode; thing?: string | null; field?: FieldName }) => <div className="contents"><dt className="text-[13px] text-[var(--text-dim)]">{label}</dt><dd className="m-0 min-w-0 min-h-[44px] sm:min-h-[34px] grid items-center" data-do={field === 'who' ? 'who' : undefined}><Lit thing={thing} field={field}>{children}</Lit></dd></div>
 export const Section = ({ title, children }: { title: string; children: ReactNode }) => <section className="mt-6"><h3 className="mb-2 text-[13px] font-medium">{title}</h3>{children}</section>
 
 /** What a problem is about: its elements, what the last version says of it, and its own page, with the model. */

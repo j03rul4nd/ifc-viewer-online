@@ -109,6 +109,8 @@ import ModelMap, { type Places as Placed } from '../../kit/seen/ModelMap'
 import Places, { GREY, type Place } from '../../kit/seen/Places'
 import { useSeen } from '../../kit/seen/strings'
 import ToDecide, { askedOf, goTo, PinsNote } from './ToDecide'
+import ProjectTips from '../../tips/ProjectTips'
+import { endTip } from '../../tips/Tip'
 import { useDaysPlace, useIssuesPlace, usePapersPlace, usePhotosPlace } from './ProjectPlaces'
 import { projectThing } from '../../../../lib/workspace/theirs/fields'
 
@@ -297,7 +299,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
     <div data-testid="real-project" className={over ? 'rounded-[12px] outline outline-2 outline-dashed outline-offset-8 outline-[var(--accent)]' : ''}
       // Dropped on its page, there is nothing to ask about the project.
       onDragOver={takes ? (e) => { if (hasFiles(e.dataTransfer)) { e.preventDefault(); setOver(true) } } : undefined} onDragLeave={takes ? (e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false) } : undefined}
-      onDrop={takes ? (e) => { setOver(false); if (hasFiles(e.dataTransfer)) { e.preventDefault(); bring(grab(e.dataTransfer), project.id, (f) => session.take(f, { into: project.id })) } } : undefined}>
+      onDrop={takes ? (e) => { setOver(false); if (hasFiles(e.dataTransfer)) { e.preventDefault(); endTip('drop-it'); bring(grab(e.dataTransfer), project.id, (f) => session.take(f, { into: project.id })) } } : undefined}>
       <button type="button" onClick={onBack} className={back}>{tx('← Projects')}</button>
       <Head title={project.name} help="projects" sub={project.client || undefined} action={<>
         <CopyLink of={{ kind: 'project', project: project.id }} name={project.name} />
@@ -322,6 +324,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
       </>} />
       <HeapHere project={project} />
       {project.example && <ExampleBar project={project} />}
+      <ProjectTips project={project} />
       {project.archived && <Banner tone="info" title={j('Archived. It stays here, out of the list.')} action={<Quiet onClick={() => changeProjects((l) => setArchived(l, project.id, false))}>{j('Bring back')}</Quiet>} />}
       {newer && !project.archived && (
         <Banner tone="info" title={j('Your rules have a newer version: v{{a}}. This project checks against v{{b}}.', { a: newer.version, b: newer.from })}

@@ -8,7 +8,7 @@ import { useIssues } from '../../lib/workspace/issues/store'
 import type { Project } from '../../lib/workspace/projects/model'
 import { useProjects } from '../../lib/workspace/projects/store'
 import { altOf } from './Cover'
-import { exampleOf, FUNCTIONS, mineOf, type FunctionId } from './functions'
+import { exampleOf, FUNCTIONS, mineOf, type Example, type FunctionId } from './functions'
 import { page } from '../workspace/page'
 import Moving from './Moving'
 import { useK } from './strings'
@@ -26,10 +26,10 @@ function ClipPicture({ className, under, small }: { className: string; under: st
 }
 /** Only its picture. `plays`: from the start, because it was opened to be seen. */
 export function FunctionPicture({ id, className = '', under = '', ...rest }: Pictured): JSX.Element { return id === 'work' ? <ClipPicture className={className} under={under} small={rest.small} /> : <ModelPicture id={id} className={className} under={under} {...rest} /> }
-function ModelPicture({ id, project, className = '', under = '', small }: Pictured) {
+function ModelPicture({ id, project, className = '', under = '', small }: Pictured & { id: Example }) {
   const k = useK(), resolvedTheme = useMood(), projects = useProjects(), issues = useIssues(), box = useRef<HTMLSpanElement>(null), near = useNear(box, '60px'), fn = FUNCTIONS[id]
   const mine = mineOf(projects, project), list: CoverOf[] = mine ? fn.real(mine, issues ?? []) : [], [n, setN] = useState(0), of = list[n] ?? null, { state, ask } = useCoverOf(of, near)
-  const own = state.is === 'here' && of ? state.picture : null, image = useUrl(own?.image, own ? `${own.key} ${own.at}` : undefined), clip = useUrl(own?.clip), sample = near ? exampleOf(fn.example, resolvedTheme) : null
+  const own = state.is === 'here' && of ? state.picture : null, image = useUrl(own?.image, own ? `${own.key} ${own.at}` : undefined), clip = useUrl(own?.clip), sample = near ? exampleOf(id, resolvedTheme) : null
   const who = `${mine?.id ?? ''}|${id}`
   useEffect(() => { setN(0) }, [who])
   useEffect(() => { if (of && state.is === 'none') setN((x) => x + 1) }, [of, state.is])

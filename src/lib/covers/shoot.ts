@@ -11,7 +11,7 @@ import { CORE, GROUND, RICH, SPACE, type Model } from './read'
 import type { Missing } from './refill'
 import { coloursOf, drawnFor, leftOut, rimOf, stageOf, standOf, whyNot, type Placing } from './stage'
 import { spotOf, type Spot } from './spots'
-import { rimOfTheme, Studio, type Marks, type Paint, type Theme } from './studio'
+import { HOURS, rimOfTheme, Studio, type Hour, type Marks, type Paint, type Theme } from './studio'
 
 export type { Placing } from './stage'
 /** How one thing is shown: from outside with nothing taken away, its floor open, or seen through the building. */
@@ -50,6 +50,10 @@ export interface Job {
   chosen?: Chosen
   /** Somebody is turning it: a smaller drawing, and the next one is of the same models. */
   quick?: boolean
+  /** The light of the project. */
+  hour?: Hour
+  /** One thing stands in front of another: which of `painted` is the one that cannot be used. It is seen whole, from the side of who wants to use it. */
+  front?: number
   /** Only the clip is missing. */
   noPhoto?: boolean
   /** Where these are in the picture (./spots). `model`: which one of the job. `at`: a point of its own, as the one above. */
@@ -192,6 +196,14 @@ export async function shoot(job: Job, t: Tools): Promise<Shot | null> {
     return uncovered(alone, studio.try(p, TRIAL.w, TRIAL.h, false).ids, asked).share < 0.35
   }
 
+  /** The height of the street, when the file says it and most of what is built is over it. */
+  function streetOf(): number | null {
+    const low = subject.box.min[1], zero = placed.flatMap((p, k) => p.model.storeys.filter((s) => Number.isFinite(s.z) && Math.abs(s.z) < 0.9).map((s) => s.z - origin[1] + (job.models[k]?.place?.dz ?? 0))).sort((a, b) => Math.abs(a + origin[1]) - Math.abs(b + origin[1]))[0]
+    // What was asked for is never cut away.
+    if (zero !== undefined && few && [...painted.keys()].some((i) => isBox(items[i].box) && items[i].box.min[1] < zero - 0.1)) return null
+    return zero !== undefined && zero - low > 1.5 && zero - low < (subject.box.max[1] - low) * 0.45 ? zero - 0.02 : null
+  }
+
   const own = coloursOf(g, shape === 'services'); let few = painted.size > 0 && !job.coloured && !job.pins
   /** Of versions of one thing, what is in all of them is in the way of what is not: from where to look is chosen with it once. */
   const twice = new Set<number>(); if (job.only !== undefined && few) { of.forEach(([k], i) => { if (k && !painted.has(i)) twice.add(i) }) }
@@ -207,18 +219,23 @@ export async function shoot(job: Job, t: Tools): Promise<Shot | null> {
   const ground = items.filter((x) => x.ground && isBox(x.box)), land = ground.length ? boxOf(ground.map((x) => x.box)) : null
   const wide = Math.max(1e-6, Math.hypot(...sizeOf(subject.box).filter((_, k) => k !== 1)) / 2), mid = centreOf(subject.box)
   const plot = !!land && [0, 2].every((k) => land.min[k] < mid[k] - wide * 1.3 && land.max[k] > mid[k] + wide * 1.3)
-  const floor = shape === 'ground' || (land && shape !== 'buried' && !plot) ? Math.min(land!.min[1], subject.box.min[1]) : plot ? null : subject.box.min[1]
+  const paper = shape === 'ground' || (land && shape !== 'buried' && !plot) ? Math.min(land!.min[1], subject.box.min[1]) : plot ? null : subject.box.min[1]
   const about: Box = { min: [...subject.box.min], max: [...subject.box.max] }
   if (shape === 'buried' && land) { about.max[1] = Math.max(about.max[1], Math.min(land.max[1], about.max[1] + sizeOf(about)[1])) }
+  // A basement hung over the paper is not how anybody sees a building: it stands on its street, and what is under it is under it.
+  // A tree of the plot is not land.
+  const lies = ground.some((x) => { const [a, h, b] = sizeOf(x.box); return a * b > wide * wide * 0.8 && h < Math.min(a, b) * 0.6 })
+  const street = storey === null && !lies && !job.pins && (!job.view || job.view.up > 0.03) && job.only === undefined && (shape === 'block' || shape === 'low' || shape === 'tower' || shape === 'line') ? streetOf() : null, floor = street ?? paper
   studio.thick = shape === 'services' ? 0.0032 : 0; studio.inside = shape === 'buried' || storey !== null ? 1 : 0
   const air = { air: shape === 'tower' ? 0.07 : shape === 'line' ? 0.05 : 0.085, floor: 0.012 }
-  const cutAt = (w: Way): { normal: V3; at: number } | null => (storey !== null ? { normal: [0, 1, 0], at: storeyCut(placed[0].model, storey, subject.box) } : shape === 'buried' ? cutFor(subject.box, plan, w) : null)
+  const cutAt = (w: Way): { normal: V3; at: number } | null => (street !== null ? { normal: [0, -1, 0], at: -street } : storey !== null ? { normal: [0, 1, 0], at: storeyCut(placed[0].model, storey, subject.box) } : shape === 'buried' ? cutFor(subject.box, plan, w) : null)
 
   const ways: Way[] = storey !== null ? [1, -1].flatMap((h) => [0, Math.PI].map((s) => ({ azimuth: plan.angle + Math.PI / 2 + s + h * 0.42, up: 0.98 }))) : waysOf(shape, plan)
   const framed = (w: Way): Float64Array => { const c = cutAt(w); return c ? cutPoints(points, c) : points }
   dress()
   let way = ways[0], hand: 1 | -1 = 1, sun: 1 | -1 = 1
-  const setFor = (w: Way) => ({ theme: job.theme, light: lightFor(w, shape, sun), about, floor, cut: cutAt(w), within: null })
+  const low = job.hour === undefined ? 0 : HOURS[job.theme][job.hour].low
+  const setFor = (w: Way) => ({ theme: job.theme, hour: job.hour, light: lightFor(w, shape, sun, low), about: street === null ? about : { ...about, min: [about.min[0], street, about.min[2]] as V3 }, floor, cut: cutAt(w), within: null })
   if (job.chosen) { way = job.chosen.way; hand = job.chosen.hand } else if (job.view) way = { azimuth: job.view.azimuth, up: job.view.up }
   else {
     const test = (w: Way): Look => { studio.trim(cutAt(w), null, about); return lookAt({ width: TRIAL.w, height: TRIAL.h, ...studio.try(fit(framed(w), w, aspect, air), TRIAL.w, TRIAL.h) }, (i) => (flags[i] & RICH) !== 0 || painted.has(i)) }
@@ -300,6 +317,8 @@ export async function shoot(job: Job, t: Tools): Promise<Shot | null> {
     if (note.fill < 0.002 || (alone && !share)) return empty(alone ? 'unseen' : 'empty')
     image = await t.photo(studio)
     if (few && !job.quick) { studio.shoot(pose, 216, 135, 3, marks(pose, 135, true)); row = await t.photo(studio) }
+    // At the size of a stamp what tells two buildings apart is their outline: nearer, and with a firmer line.
+    else if (!few && !job.quick && storey === null) { const ink = studio.ink; studio.ink = Math.min(1, ink * 1.7); studio.shoot(job.view ? pose : fit(framed(way), way, aspect, { air: 0.03, floor: 0.005 }), 216, 135, 3, null); studio.ink = ink; row = await t.photo(studio) }
   }
   const took = now()
   let clip: Blob | undefined

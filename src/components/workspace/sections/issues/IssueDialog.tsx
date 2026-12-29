@@ -127,6 +127,11 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
   const history = <ul className="mt-2 mb-0 p-0 list-none flex flex-col gap-1 text-[13px] text-[var(--text-dim)]">{i.events.map((e, k) => <li key={k}><Dot color="var(--border)" /> {momentText(e.at)} · {eventWho(said, e) || '—'} {what(e)} <PutBack issue={i} event={e} onPress={() => void save((x) => putBack(x, e, me))} /></li>)}</ul>
   const rest = i.elements.length > SHOWN && <li className="py-1.5 text-[12px] text-[var(--text-dim)]">{j('and {{n}} more', { n: i.elements.length - SHOWN })}</li>
 
+  const savedViews = views.length > 0 && <section aria-label={j('Saved views')}>
+      {views.length === 1 ? <>{shot(views[0], 0, 'aspect-[8/5] sm:aspect-[2/1]', 'object-contain')}{takeOff(views[0], 0)}</>
+        : <ul className="m-0 p-0 list-none grid grid-cols-2 sm:grid-cols-3 gap-3">{views.map((v, k) => <li key={v.guid} className="min-w-0">{shot(v, k, 'aspect-[16/10]', 'object-cover')}{takeOff(v, k)}</li>)}</ul>}
+    </section>
+  const fromCrossing = !!i.clash && views.length === 1
   const roundBody = () => (
     <div className="flex flex-col gap-4" data-testid="issue">
       {alert}
@@ -140,12 +145,10 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
       </div>
       {!!i.said?.length && <Suspense fallback={null}><Talk issue={i} issues={issues} project={project} me={me} onReply={(t, re) => save((x) => addComment(x, t, me, undefined, undefined, re))} onGive={(w) => left({ assignee: w }, () => setAssignee(null))} /></Suspense>}
       {photo}
-      {/* Drawn from its elements while nobody has kept a view of it. */}
-      {project && !i.viewpoints.length && !i.site && <div data-cover-card data-plays className="empty:hidden"><Cover of={{ kind: 'issue', project, issue: i }} className="sm:!aspect-[2/1]" otherwise={null} /></div>}
-      {views.length > 0 && <section aria-label={j('Saved views')}>
-        {views.length === 1 ? <>{shot(views[0], 0, 'aspect-[8/5] sm:aspect-[2/1]', 'object-contain')}{takeOff(views[0], 0)}</>
-          : <ul className="m-0 p-0 list-none grid grid-cols-2 sm:grid-cols-3 gap-3">{views.map((v, k) => <li key={v.guid} className="min-w-0">{shot(v, k, 'aspect-[16/10]', 'object-cover')}{takeOff(v, k)}</li>)}</ul>}
-      </section>}
+      {/* Drawn from its elements while no person has kept a view of it. The view that a crossing brings by itself is seen
+          through the walls: the drawn one goes first, and that one under it, or in its place when it cannot be drawn. */}
+      {project && !i.site && (!i.viewpoints.length || fromCrossing) && <div data-cover-card data-plays className="empty:hidden"><Cover of={{ kind: 'issue', project, issue: i }} className="sm:!aspect-[2/1]" otherwise={fromCrossing ? savedViews : null} below={fromCrossing ? () => <div className="mt-2"><Fold label={j('Saved views')} testid="issue-views">{savedViews}</Fold></div> : undefined} /></div>}
+      {!(project && !i.site && fromCrossing) && savedViews}
       <div><p className="mb-1 text-[12px] text-[var(--text-dim)]">{tt('Description')}</p><Body key={i.guid} id={`issue:${i.guid}`} label={tt('Description')} text={i.description} className={`${inputClass} !h-auto py-2 min-h-[58px] max-h-[240px] [field-sizing:content]`} onSave={(t) => save((x) => patchIssue(x, { description: t }, me))} /></div>
       {origin}
       {files}

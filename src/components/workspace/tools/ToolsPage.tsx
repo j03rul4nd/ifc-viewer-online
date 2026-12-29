@@ -50,7 +50,7 @@ export default function ToolsPage({ data, actions, visible = SECTIONS, account =
         {locked && <span className="block mt-0.5 text-[12.5px] text-[var(--text-dim)]">{w('{{plan}} plan', { plan: tx(t.def!.requires === 'team' ? 'Project' : 'Pro') })}</span>}</span>
     </>
     const box = `flex sm:block gap-3.5 w-full text-left rounded-[10px] no-underline text-[var(--text)] outline-offset-4 ${ring}`
-    return <li key={t.id} data-testid="tool" data-tool={t.id}>{t.inProject
+    return <li key={t.id} data-testid="tool" data-tool={t.id} data-do={`tool-${t.id}`}>{t.inProject
       ? <button type="button" data-cover-card aria-haspopup={projects.length > 1 ? 'dialog' : undefined} className={box} onClick={() => open(t)}>{inside}</button>
       : <a href={`${import.meta.env.BASE_URL ?? '/'}workspace/${t.section}`} data-cover-card className={box} onClick={(e) => { if (plain(e)) { e.preventDefault(); open(t) } }}>{inside}</a>}</li>
   }

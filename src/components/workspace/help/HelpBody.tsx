@@ -7,6 +7,7 @@ import { entryOf, type HelpEntry } from '../../../lib/workspace/help/entries'
 import { FunctionPicture } from '../../covers/WhatItDoes'
 import { useK } from '../../covers/strings'
 import { page } from '../page'
+import { AskForIt, Inside } from './Reference'
 import { useHelp } from './text'
 
 const HelpClip = page(() => import('./clip/HelpClip'), true)
@@ -25,6 +26,8 @@ export default function HelpBody({ entry, onMore, line = true, seen }: { entry: 
         {v.good && <p className="mt-2 flex gap-2"><Check size={16} aria-hidden className="mt-[3px] shrink-0 text-[var(--ok)]" /><span><span className="sr-only">{h('Right')}: </span><span className={code}>{h(v.good)}</span></span></p>}
         {v.bad && <p className="mt-1.5 flex gap-2"><X size={16} aria-hidden className="mt-[3px] shrink-0 text-[var(--danger)]" /><span><span className="sr-only">{h('Wrong')}: </span><span className={code}>{h(v.bad)}</span><span className="block text-[13px] text-[var(--text-dim)]">{h(v.why!)}</span></span></p>}
       </div>}
+      {entry.inside && <Inside {...entry.inside} />}
+      {entry.ask && <AskForIt text={entry.ask} />}
       {entry.then && <p className="mt-2.5 text-[var(--text-dim)]">{h(entry.then)}</p>}
       {more.length > 0 && <p className="mt-2.5 flex flex-wrap items-center gap-x-3 text-[13.5px]"><span className="text-[var(--text-dim)]">{h('See also')}</span>{more.map((id) => { const e = entryOf(id)!; return <button key={id} type="button" onClick={() => onMore(id)} className="min-h-[44px] sm:min-h-[28px] text-left text-[var(--accent-text)] hover:underline underline-offset-2 rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]">{titleOf(e)}</button> })}</p>}
     </div>

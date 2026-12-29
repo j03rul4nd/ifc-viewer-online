@@ -8,7 +8,7 @@ import { getPicture, onView, putPicture, tellView, viewOf } from './store'
 import type { V3, View } from './camera'
 import type { Spot } from './spots'
 import type { CdeFile } from '../workspace/cde/model'
-import { keyOf } from './keys'
+import { keyOf, type KeyParts } from './keys'
 import { CLIP } from './motion'
 import { allowed, type Machine } from './plan'
 import { ASKED, BIG, createQueue, held, LATER, SEEN, SOON, type Rank, type Turn } from './queue'
@@ -65,7 +65,8 @@ export function watch(of: CoverOf, theme: Theme, onState: (s: State) => void, bi
 }
 
 /** The same picture has the same name, whoever asks for it. */
-const nameIt = (r: Recipe, theme: Theme, view: View | null): string => keyOf({ kind: r.kind, prints: r.prints, focus: JSON.stringify([r.job, r.left]).replace(/"models":\[\{"key":"[^"]*"\}\],?/, ''), theme, ...(view ? { view: JSON.stringify(view) } : {}) })
+export const partsOf = (r: Recipe, theme: Theme, view: View | null): KeyParts => ({ kind: r.kind, prints: r.prints, focus: JSON.stringify([r.job, r.left]).replace(/"models":\[\{"key":"[^"]*"\}\],?/, ''), theme, ...(view ? { view: JSON.stringify(view) } : {}) })
+const nameIt = (r: Recipe, theme: Theme, view: View | null): string => keyOf(partsOf(r, theme, view))
 
 /** The names that its picture can have, as it is seen today: with light and with dark. */
 export async function keptKeys(of: CoverOf): Promise<string[]> { const r = await recipeOf(of); if ('none' in r) return []; const view = await viewOf(r.subject); return (['light', 'dark'] as const).map((t) => nameIt(r, t, view)) }

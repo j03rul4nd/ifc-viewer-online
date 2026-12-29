@@ -96,7 +96,7 @@ export default function CompareSheet({ asked }: { asked: Asked }) {
         {(ticked.length > 0 || (asked.classic && !keep && !projects)) && (
           <div className="px-5 sm:px-6 py-3.5 border-t border-[var(--border)] flex flex-wrap items-center gap-3 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
             {asked.classic && !keep && !projects && <button type="button" data-testid="compare-classic" onClick={() => { stopReading(); closeCompare(); asked.classic!() }} className={`min-h-[44px] sm:min-h-[34px] text-left text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] underline rounded ${ring}`}>{a('Report, tolerances, IDS and BCF')}</button>}
-            {ticked.length > 0 && <button type="button" data-testid="compare-go" onClick={() => go(ticked)} className={`ml-auto min-h-[44px] sm:min-h-[38px] px-5 rounded-[9px] bg-[var(--accent)] text-[var(--accent-contrast)] text-[14px] font-medium hover:brightness-90 ${ring}`}>{ticked.length > 1 || keep ? a('Compare {{n}} versions', { n: ticked.length + (keep?.length ?? 1) }) : a('Compare')}</button>}
+            {ticked.length > 0 && <button type="button" data-do="compare" data-testid="compare-go" onClick={() => go(ticked)} className={`ml-auto min-h-[44px] sm:min-h-[38px] px-5 rounded-[9px] bg-[var(--accent)] text-[var(--accent-contrast)] text-[14px] font-medium hover:brightness-90 ${ring}`}>{ticked.length > 1 || keep ? a('Compare {{n}} versions', { n: ticked.length + (keep?.length ?? 1) }) : a('Compare')}</button>}
           </div>
         )}
       </div>

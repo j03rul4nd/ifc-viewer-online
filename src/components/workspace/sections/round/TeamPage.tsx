@@ -20,6 +20,7 @@ import More from '../../clean/More'
 import { useW } from '../../clean/strings'
 import PickProject from '../../PickProject'
 import What from '../../what/What'
+import ExampleHere, { useNoExample } from '../../first/ExampleHere'
 import Nothing from './Nothing'
 import { openWorkspace, today } from '../MyChecklist'
 import GiveCopy from './GiveCopy'
@@ -90,6 +91,7 @@ function Who({ tabs }: { tabs: ReactNode }) {
   // Sent here from Today, with somebody to write to.
   useEffect(() => { const look = (): void => setAsks(askedToWrite()); addEventListener('workspace:navigate', look); return () => removeEventListener('workspace:navigate', look) }, [])
   useEffect(() => { if (!asks || !all.ready) return; const p = rows.find((x) => x.who !== ME && personKey(name(x.who)) === asks); setAsks(''); if (p) setWriting(p.who) }, [asks, all.ready, rows, name])
+  const full = useNoExample()
   if (!team || !all.ready || !hours.ready) return <><Head title={tx('Team')} help="team" /><Skeleton rows={4} /></>
   const count = (said: string, n: number): string => many(said, n, lang)
   // What a message knows, and the list does not.
@@ -124,7 +126,7 @@ function Who({ tabs }: { tabs: ReactNode }) {
       {live && rows.length === 0 && <People />}
       <NotHere className="mb-3" />
       {rows.length > 0 && <OnlyHere className="mb-3" projects={own.filter((p) => list.some((e) => e.projectId === p.id && counts(e)))} loose={list.some((e) => !e.projectId && counts(e))} />}
-      {rows.length === 0 ? live ? null : <Nothing title={r('Nobody has work yet')} line={w('When you give something to somebody, you will see here what they have.')} shows="work" action={<Primary className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace('work')}>{w('Go to Work')}</Primary>} />
+      {rows.length === 0 ? live ? null : <><Nothing title={r('Nobody has work yet')} line={w('When you give something to somebody, you will see here what they have.')} shows={full ? undefined : 'work'} action={<Primary className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace('work')}>{w('Go to Work')}</Primary>} />{full && <ExampleHere place="team" className="" />}</>
         : <ul data-testid="work-people" className="k-rows [--from:36px]">{rows.map((p) => { const x = partsOf(p.who), said = [...(x?.parts ?? [])].sort((q, k) => Number(!q.asked[0]) - Number(!k.asked[0])).map((q) => message(x!, q)).filter(Boolean), few = Math.max(FEW, x?.parts.filter((q) => q.asked[0]).length ?? 0), mine = p.who === ME; return (
           <PersonRow key={p.who} p={p} all={all} ask={rooms} onOpen={(key) => openWorkspace(workPath({ open: key, all: true }))} toList={(f) => openWorkspace(workPath({ filter: { ...NO_FILTER, ...f }, all: true }))}
             action={writable(p) ? <span className="k-onrow flex flex-wrap justify-end gap-2">{x?.parts.some((q) => q.copied && q.open.length > 0) && <Quiet className={tap} onClick={pasteAnswer}>{s('Paste an answer')}</Quiet>}<Write name={name(p.who)} onClick={() => setWriting(p.who)} /></span> : undefined}>

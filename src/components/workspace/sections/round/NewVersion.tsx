@@ -12,7 +12,7 @@ export default function NewVersion({ into, quiet, mine }: { into?: string; /** T
   return (
     <>
       {/* Where the buttons do not fit in a line, the main one goes first. */}
-      <Button className={`!h-[44px] sm:!h-[34px] ${quiet ? '' : 'order-first sm:order-none'}`} onClick={() => input.current?.click()}>{mine ? w('Bring your building') : r('New version')}</Button>
+      <Button className={`!h-[44px] sm:!h-[34px] ${quiet ? '' : 'order-first sm:order-none'}`} data-do="bring" onClick={() => input.current?.click()}>{mine ? w('Bring your building') : r('New version')}</Button>
       <input ref={input} type="file" accept={into ? ACCEPT : '.ifc'} multiple hidden data-testid="round-file" onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ''; const take = (l: File[]): void => session.take(l, { into }); if (files.length) { if (into) bring({ plain: files, entries: [] }, into, take); else take(files) } }} />
     </>
   )

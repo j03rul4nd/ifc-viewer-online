@@ -186,8 +186,8 @@ export const cornersOf = (boxes: readonly Box[]): Float64Array => extremes((take
  * Where the light comes from: over one shoulder of who looks, never from behind
  * it, so that one front is lit and the other keeps its shape. `hand`: which one.
  */
-export function lightFor(way: Way, shape: Shape, hand: 1 | -1 = 1): V3 {
-  const up = shape === 'tower' ? 38 : shape === 'low' || shape === 'line' || shape === 'ground' ? 40 : 44
+export function lightFor(way: Way, shape: Shape, hand: 1 | -1 = 1, /** Degrees nearer to the horizon. */ low = 0): V3 {
+  const up = (shape === 'tower' ? 38 : shape === 'low' || shape === 'line' || shape === 'ground' ? 40 : 44) - low
   return wayVector({ azimuth: way.azimuth + hand * 58 * RAD, up: up * RAD })
 }
 /** The shoulder from which the front that is seen most is lit. `faces`: how much is seen of what looks each way, in eight parts from x towards z. */

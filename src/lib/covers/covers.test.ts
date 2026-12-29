@@ -5,10 +5,10 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { clearDbs, installBrowser, rowsOf, shutDbs } from '../workspace/round/test-kit'
 import type { Issue } from '../workspace/issues/model'
 import type { Delivery, Project } from '../workspace/projects/model'
-import { COVER_LOOK, keyOf, short } from './keys'
+import { COVER_LOOK, hourOf, keyOf, short } from './keys'
 import { allowed, together } from './plan'
 import { ASKED, createQueue, LATER, SEEN, SOON } from './queue'
-import { CHANGED, INK, isService, nameOf, recipeOf, rulesOf } from './recipes'
+import { blockedOf, CHANGED, INK, isService, nameOf, recipeOf, rulesOf } from './recipes'
 import { GROUP_COLOUR } from '../compare/revision-view'
 import { COVERS_DB, dropCovers, dropOwners, getPicture, onView, printOf, putPicture, setView, viewOf, type Picture } from './store'
 
@@ -122,5 +122,9 @@ describe('a cover says only what there is', () => {
   })
   it('an element is another cover with the version before it', () => { const e = { kind: 'element', project: p, delivery: d, guid: 'g' } as const; expect(nameOf(e)).not.toBe(nameOf({ ...e, before: { ...d, id: 'd0' } })) })
   it('the same version beside the same ones is another picture when what stands out is other', () => { const e = { kind: 'side' as const, project: p, delivery: d, all: [d] }, m = (sign: string) => nameOf({ ...e, marks: { sign, of: [] } }); expect(new Set([nameOf(e), m('a'), m('b')]).size).toBe(3) })
+  it('of a door with a column in front it is the door that is looked at, whichever comes first; of a duct and a beam, neither', () => {
+    const door = { c: 'IFCDOOR', g: 'd' }, column = { c: 'IFCCOLUMN', g: 'c' }; expect([blockedOf(door, column), blockedOf(column, door), blockedOf({ c: 'IFCDUCTSEGMENT', g: 'k' }, { c: 'IFCBEAM', g: 'b' })]).toEqual(['d', 'd', undefined])
+  })
+  it('each project has one light, always the same, and there are four', () => { expect(hourOf('abc')).toBe(hourOf('abc')); expect(new Set(Array.from({ length: 60 }, (_, i) => hourOf(`p${i * 7}`))).size).toBe(4) })
   it('a new version is another cover', () => { expect(nameOf({ kind: 'project', project: p })).not.toBe(nameOf({ kind: 'project', project: { ...p, deliveries: [{ ...d, id: 'd2' }] } })) })
 })

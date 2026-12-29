@@ -1,7 +1,8 @@
 // ─── The example: a whole project to try the round with ──────────────────────
-// It goes the way every version goes: the file is opened, checked, kept in Files
-// and compared by the same code (round/prepare). Only the house is made up
-// (./house). One click takes it away with all that came from it.
+// The corner building comes with its work done (./corner/pack), and opens at once.
+// Without the network, or without the site, it is the small house (./house): it goes
+// the way every version goes, opened, checked, kept in Files and compared by the
+// same code (round/prepare). One click takes it away with all that came from it.
 
 import { children, remove as removeNodes } from '../cde/model'
 import { localCdeStore } from '../cde/store'
@@ -17,24 +18,34 @@ import { runRoundClash } from '../round-clash/run'
 import { dropClashRuns } from '../round-clash/store'
 import { openFile, prepareRound, type Step } from '../round/prepare'
 import { dropRounds } from '../round/store'
+import { isSiteOn } from '../../evidence/flag'
 import { positionId } from '../../evidence/positions'
 import { tellRows } from '../../evidence/rows'
 import { dropProofs, dropSiteModels } from '../../evidence/store'
 import { dropDecisions } from '../decide/log'
+import { dropAgendas } from '../meeting/kept'
+import { dropBuilds } from '../build/store'
+import { changeRuleSets, loadRuleSets, projectsUsing } from '../rules/store'
 import type { WorkItem } from '../work/model'
 import { loadWork, saveWork } from '../work/store'
+import { RULES_ID } from './corner/asks'
 import { AIR_NAME, airIfc, houseIfc, houseName } from './house'
 
 /** In the person's language. The name says that it is an example: it is what lists, folders and searches show. */
-export interface ExampleWords { name: string; material: string; unnamed: string; ruleTitle?: (rule: string) => string }
+export interface ExampleWords { name: string; material: string; unnamed: string; ruleTitle?: (rule: string) => string; /** For the building that comes made. */ locale?: string }
 
 export const examplesIn = (list: readonly Project[]): Project[] => list.filter((p) => p.example)
 
 /** The house, its air conditioning and the second version of the house, and between them what a person would have done. Null = it could not be made or was stopped, and nothing is left. */
-export async function addExample(w: ExampleWords, o: { signal?: AbortSignal; onStep?: (pct: number, step: Step) => void } = {}): Promise<{ projectId: string; deliveryId: string } | null> {
+export async function addExample(w: ExampleWords, o: { signal?: AbortSignal; onStep?: (pct: number, step: Step) => void } = {}): Promise<{ projectId: string; deliveryId: string; /** What comes behind, that nobody waits for. */ rest?: () => Promise<void> } | null> {
   const there = examplesIn(loadProjects())[0], last = there?.deliveries[there.deliveries.length - 1]
   if (there && there.deliveries.length > 1 && last) return { projectId: there.id, deliveryId: last.id }
   if (there) await removeExample()
+  if (isSiteOn() && w.locale && typeof indexedDB !== 'undefined') {
+    const made = await import('./corner/pack').then((m) => m.putCorner(w.locale!, { signal: o.signal })).catch(() => null)
+    if (made) return made
+    await removeExample(); if (o.signal?.aborted) return null
+  }
   const make = async (file: File, to: Parameters<typeof prepareRound>[0]['to'], from: number, till: number): Promise<{ projectId: string; delivery: Delivery } | null> => {
     const opened = await openFile(file, o.signal)
     const r = await prepareRound({ opened, to, by: '', droppedAt: Date.now(), signal: o.signal, ruleTitle: w.ruleTitle, onStep: (s, pct) => o.onStep?.(from + ((till - from) * pct) / 100, s) })
@@ -71,6 +82,10 @@ async function twoIssues(projectId: string, d: Delivery, w: ExampleWords): Promi
 const about = (i: WorkItem, projects: ReadonlySet<string>, files: ReadonlySet<string>): boolean =>
   projects.has(i.projectId ?? '') || (i.links ?? []).some((l) => (l.type === 'project' ? projects.has(l.id) : l.type === 'file' && files.has(l.id)))
 
+/** The people of the corner building. A person is never written by name in what they do here. */
+const CAST = new Set(['Marta', 'Jonas', 'Leila'])
+const cameWith = (i: WorkItem, projects: ReadonlySet<string>): boolean => projects.has(i.projectId ?? '') && CAST.has(i.author)
+
 /** A task without what is not here any more. */
 function alone(i: WorkItem, projects: ReadonlySet<string>, files: ReadonlySet<string>): WorkItem {
   const { projectId, ...rest } = i
@@ -92,9 +107,11 @@ export async function removeExample(): Promise<boolean> {
 
   const files = await dropFiles(mine)
   await dropCovers({ projects: [...projects], files: [...files] })
-  const work = loadWork()
-  // The example brings no tasks: the ones about it were written by a person, and they stay without it.
-  if (work?.some((i) => about(i, projects, files))) saveWork(work.map((i) => (about(i, projects, files) ? alone(i, projects, files) : i)))
+  dropAgendas([...projects]); await dropBuilds(mine.flatMap((p) => p.deliveries.map((d) => d.sha256)))
+  if (loadRuleSets().some((s) => s.id === RULES_ID) && !projectsUsing(RULES_ID, loadProjects()).length) changeRuleSets((l) => l.filter((s) => s.id !== RULES_ID))
+  const all = loadWork(), work = all?.filter((i) => !cameWith(i, projects))
+  // The ones about it that a person wrote stay, without it.
+  if (work && (work.length < all!.length || work.some((i) => about(i, projects, files)))) saveWork(work.map((i) => (about(i, projects, files) ? alone(i, projects, files) : i)))
   const scenes = loadFileScenes(), kept = scenes.filter((s) => !s.fileIds.length || !s.fileIds.every((id) => files.has(id)))
   if (kept.length !== scenes.length) saveFileScenes(kept)
   forgetProjects(projects)

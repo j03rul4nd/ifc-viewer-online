@@ -74,7 +74,7 @@ const Row = memo(function Row({ e, all, on, onOpen, project, picked, onPick, lea
   return (
     <li ref={li} data-cover-card data-glide={e.key} data-leaving={leaving || undefined} className={`${leaving ? '[&>*]:pointer-events-none [&>[data-finish]]:pointer-events-auto ' : ''}flex items-center gap-1 sm:gap-2 -mx-2 px-2 sm:-ml-2 sm:pl-2 rounded-[8px] transition-colors duration-500 ${came ? 'bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]' : on || picked ? 'bg-[var(--chosen)]' : 'hover:bg-[var(--point)]'}`}>
       {onPick ? <label className={`${small} shrink-0 cursor-pointer`}><input type="checkbox" checked={!!picked} aria-label={e.title} onChange={(x) => onPick(e.key, !!(x.nativeEvent as MouseEvent).shiftKey)} /></label> : <Finish e={e} all={all} done={done || leaving} onOpen={() => onOpen(e.key)} />}
-      <button type="button" data-row={leaving ? undefined : e.key} aria-current={on || undefined} tabIndex={onPick ? -1 : undefined} onClick={(x) => (onPick ? onPick(e.key, x.shiftKey) : onOpen(e.key))} className={`flex-1 min-w-0 min-h-[56px] py-2 text-left rounded-[6px] ${ring}`}>
+      <button type="button" data-do="row" data-row={leaving ? undefined : e.key} aria-current={on || undefined} tabIndex={onPick ? -1 : undefined} onClick={(x) => (onPick ? onPick(e.key, x.shiftKey) : onOpen(e.key))} className={`flex-1 min-w-0 min-h-[56px] py-2 text-left rounded-[6px] ${ring}`}>
         <span className={`block text-[15px] leading-[20px] [overflow-wrap:anywhere] transition-colors duration-150 ${done || leaving ? 'text-[var(--text-dim)]' : ''}`}>{e.title}</span>
         <Meta e={e} all={all} project={project} />
       </button>

@@ -22,6 +22,7 @@ import { changeProjects, useOwnProjects } from '../../../../lib/workspace/projec
 import { OtherRulesOf } from '../round/OtherRules'
 import { updateProject } from '../../../../lib/workspace/projects/model'
 import { localDate } from '../../../../lib/site/local-date'
+import ExampleHere from '../../first/ExampleHere'
 import { Banner, Danger, Dialog, Dot, Empty, Field, inputClass, notifyNav, Primary, Quiet, Tabs } from '../../ui'
 import { MenuItem, Pop } from '../../Pop'
 import { Chips } from '../../Chips'
@@ -95,7 +96,7 @@ function AllSets({ library, addSet, setOpen, describe, person, onAsk, unknown }:
     <div>
       <input ref={file} type="file" accept=".ids,.xml" className="sr-only" tabIndex={-1} aria-label={r('From an IDS file')} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void onFile(f) }} />
       {problem && <p role="alert" className="mb-3 text-[12.5px] text-[var(--danger)]">{problem}</p>}
-      {!library.length && unknown ? <div className="flex flex-wrap items-center justify-end gap-2">{add}</div> : !library.length ? <Empty title={r('You have no rules yet')} body={r('Start with the document your client sent, or tick what they usually ask.')} action={<><Primary onClick={onAsk}>{r('Start')}</Primary><Quiet onClick={() => file.current?.click()}>{w('Open a file of rules (IDS)')}</Quiet></>} /> : <>
+      {!library.length && unknown ? <div className="flex flex-wrap items-center justify-end gap-2">{add}</div> : !library.length ? <><Empty title={r('You have no rules yet')} body={r('Start with the document your client sent, or tick what they usually ask.')} action={<><Primary onClick={onAsk}>{r('Start')}</Primary><Quiet onClick={() => file.current?.click()}>{w('Open a file of rules (IDS)')}</Quiet></>} /><ExampleHere place="rules" /></> : <>
         <div className="mb-4 flex flex-wrap items-center gap-2">
           {many ? <>
             <Find value={q} onChange={setQ} label={r('Search by name, tag or what it checks')} />

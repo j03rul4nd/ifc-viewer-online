@@ -25,6 +25,7 @@ import { updateProject } from '../../../../lib/workspace/projects/model'
 import { ruleSetCheck } from '../../../../lib/workspace/rules/store'
 import { localDate } from '../../../../lib/site/local-date'
 import { Banner, Dialog, Field, inputClass, notifyNav, Panel, Primary, Quiet } from '../../ui'
+import ExampleHere, { useNoExample } from '../../first/ExampleHere'
 import { page } from '../../page'
 import { BEYOND, TITLES } from './topic-names'
 import { useR } from './rules-i18n'
@@ -262,6 +263,7 @@ export default function AskTab({ model, bar, onModelFile, addSet, author, onLibr
   const outcomes = picked.map((x) => outcomeOf(x.specs, of))
   const short = outcomes.filter((o) => o && (o.missing > 0 || o.absent)).length, known = outcomes.filter(Boolean).length
 
+  const full = useNoExample()
   if (!looked) return <div aria-busy="true" className="min-h-[240px]" />
 
   const drop = (
@@ -269,7 +271,7 @@ export default function AskTab({ model, bar, onModelFile, addSet, author, onLibr
       onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setOver(true) }} onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); e.stopPropagation(); setOver(false); void open(e.dataTransfer.files[0]) }}
       className={round ? `flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[8px] ${doc ? 'px-4 py-3 bg-[var(--soft)]' : ''} ${over ? 'outline outline-2 outline-dashed outline-offset-8 outline-[var(--accent)]' : ''}` : `rounded-[12px] border border-dashed px-4 ${doc ? 'py-3' : 'py-6'} flex flex-wrap items-center gap-x-4 gap-y-3 transition-colors ${over ? 'border-[var(--text)] bg-[var(--surface-2)]' : 'border-[var(--border-strong,var(--border))]'}`}>
-      {doc ? <FileUp size={18} aria-hidden className="shrink-0 text-[var(--text-dim)]" /> : <span aria-hidden data-cover-card className="contents"><FunctionPicture id="rules" small className="w-full sm:w-[240px] shrink-0 rounded-[10px] border border-[var(--border-subtle)]" /></span>}
+      {doc ? <FileUp size={18} aria-hidden className="shrink-0 text-[var(--text-dim)]" /> : full ? null : <span aria-hidden data-cover-card className="contents"><FunctionPicture id="rules" small className="w-full sm:w-[240px] shrink-0 rounded-[10px] border border-[var(--border-subtle)]" /></span>}
       <div className="min-w-0 flex-1 basis-[240px]">
         <p className={doc ? 'text-[14px] font-semibold' : 'text-[19px] sm:text-[21px] leading-[1.25] font-semibold tracking-[-0.01em]'}>{doc ? r('Another document?') : r('Drop here what your client sent')}</p>
         {!doc && <p className="mt-1.5 text-[14.5px] text-[var(--text-dim)]">{w('PDF, Word or Excel. We tick what it asks for, with its page.')}</p>}
@@ -293,6 +295,7 @@ export default function AskTab({ model, bar, onModelFile, addSet, author, onLibr
       {!doc && !listed && drop}
       <Shelf list={shelf} onGo={goTo} onOut={(x) => { setShelf((l) => l.filter((y) => y.id !== x.id)); void dropReading(x.id) }} onBack={(x) => { setShelf((l) => [x, ...l]); void keepReading(x) }} />
       {!doc && !listed && <Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => { const kept = shelf.find((x) => !x.doc); if (kept) { goTo(kept); return } setListed(true); setTimeout(() => top.current?.focus(), 0) }}>{w('Tick them from a list')}</Quiet>}
+      {!doc && !listed && full && <ExampleHere place="rules" />}
 
       {(doc || listed) && <><section aria-labelledby="ask-list">
         <div className="flex flex-wrap items-end gap-x-3 gap-y-2 mb-3">

@@ -13,6 +13,7 @@ import { page } from '../workspace/page'
 import { grows } from '../workspace/kit/grow'
 import type { Picture } from '../../lib/covers/store'
 import Moving from './Moving'
+import Sign from './Sign'
 import { altOf, whyOf } from './say'
 import { useK } from './strings'
 import { useCoverOf, useNear, useUrl } from './useCoverOf'
@@ -58,13 +59,14 @@ export default function Cover({ of, size = 'md', lines, turns, asked, says, over
   const here = shown?.picture ?? null, small = size === 'sm' ? here?.row : undefined, image = useUrl(small ?? here?.image, here ? `${here.key} ${here.at}` : undefined), clip = useUrl(small || over ? undefined : here?.clip), Icon = iconOf(of)
   if (state.is === 'none' && otherwise !== undefined) return <>{typeof otherwise === 'function' ? otherwise(state.why, whyOf(k, of, state.why)) : otherwise}</>
   const why = state.is === 'none' ? whyOf(k, of, state.why) : null
+  const sign = of.kind === 'project' && state.is === 'none' && state.why === 'nothing' && isSiteOn() ? of.project.name : ''
   return <>
     <span ref={box} {...grows(of.kind === 'project' ? `project|${of.project.id}` : of.kind === 'version' && `version|${of.delivery.id}`)} data-testid="cover" data-state={state.is} data-why={state.is === 'none' ? state.why : undefined} aria-busy={state.is === 'looking' || state.is === 'waiting' || undefined}
       className={`group/cover relative block shrink-0 overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-2)] ${BOX[size]} ${className}`}>
       {image && here ? <Moving image={image} clip={clip} alt={altOf(k, what, small ? { ...here.about, little: undefined } : here.about)} calm={size === 'sm'} onAsk={ask} /> : (
         <span className={`absolute inset-0 flex ${size === 'sm' ? 'items-center justify-center' : 'flex-col justify-end p-3 sm:p-3.5 [container-type:size]'} text-left`} data-testid="cover-tile" {...(size === 'sm' && why ? { role: 'img', 'aria-label': why, title: why } : {})}>
-          <Icon aria-hidden strokeWidth={size === 'sm' ? 1.4 : 1.1} className={size === 'sm' ? 'w-[19px] h-[19px] text-[var(--text-dim)]' : `[@container(max-height:90px)]:hidden absolute left-1/2 top-[42%] -translate-x-1/2 -translate-y-1/2 ${size === 'lg' ? 'w-[52px] h-[52px]' : 'w-[40px] h-[40px]'} text-[var(--text-faint)]`} />
-          {size !== 'sm' && [...(lines ?? []), ...(why ? [why] : [])].map((x, i) => <span key={x} className={`block [overflow-wrap:anywhere] ${i ? 'text-[12px] text-[var(--text-dim)]' : 'text-[13px] font-medium'}`}>{x}</span>)}
+          {sign ? <Sign name={sign} size={size} /> : <Icon aria-hidden strokeWidth={size === 'sm' ? 1.4 : 1.1} className={size === 'sm' ? 'w-[19px] h-[19px] text-[var(--text-dim)]' : `[@container(max-height:90px)]:hidden absolute left-1/2 top-[42%] -translate-x-1/2 -translate-y-1/2 ${size === 'lg' ? 'w-[52px] h-[52px]' : 'w-[40px] h-[40px]'} text-[var(--text-faint)]`} />}
+          {size !== 'sm' && [...(lines ?? []), ...(why ? [why] : [])].map((x, i) => <span key={x} className={`block relative [overflow-wrap:anywhere] ${i ? 'text-[12px] text-[var(--text-dim)]' : 'text-[13px] font-medium'}`}>{x}</span>)}
         </span>
       )}
       {near && of.kind === 'project' && state.is === 'none' && state.why === 'nothing' && isSiteOn() && <Suspense fallback={null}><ProjectPhoto projectId={of.project.id} /></Suspense>}

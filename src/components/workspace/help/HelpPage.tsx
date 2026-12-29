@@ -19,6 +19,7 @@ import { useRoundOn } from '../sections/round/on'
 import { useBuilding } from '../search/useBuilding'
 import { entriesFor, findHelp, findText, noAnswer } from './find'
 import HelpBody from './HelpBody'
+import WithButton from './with/WithButton'
 import { useHelp } from './text'
 
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]'
@@ -50,7 +51,7 @@ export default function HelpPage({ data, actions, visible }: SectionProps & { vi
         <ChevronDown size={17} aria-hidden className={`mt-1 shrink-0 text-[var(--text-dim)] transition-transform motion-reduce:transition-none ${on ? 'rotate-180' : ''}`} />
       </button>
       {on && <div className="pb-5 max-w-[62ch]"><HelpBody entry={e} line={false} seen={seen} onMore={show} />
-        {e.to && seen.has(e.id) && <div className="mt-3"><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace(e.to!)}>{h('Go there')}</Quiet></div>}</div>}
+        {e.to && seen.has(e.id) && <div className="mt-3 flex flex-wrap gap-2"><WithButton id={e.id} /><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace(e.to!)}>{h('Go there')}</Quiet></div>}</div>}
     </li>) }
   const what = entryOf(open)
   return (
@@ -64,7 +65,7 @@ export default function HelpPage({ data, actions, visible }: SectionProps & { vi
         {HELP_GOALS.map((g) => { const its = list.filter((e) => e.goal === g.id), pages = its.filter((e) => e.kind === 'page'), fields = its.filter((e) => e.kind === 'field'); return its.length > 0 && (
           <section key={g.id} aria-labelledby={`help-${g.id}`} className="mt-8">
             <h2 id={`help-${g.id}`} className="mb-1 text-[17px] font-semibold">{g.title ? h(g.title) : w(GOALS.find((x) => x.id === g.id)!.title)}</h2>
-            {g.id === 'words' ? <dl>{its.map((e) => <div key={e.id} data-entry={e.id} tabIndex={-1} className={`py-2.5 border-t border-[var(--border)] first:border-t-0 sm:grid sm:grid-cols-[150px_1fr] gap-x-5 text-[14.5px] leading-[1.45] rounded-[6px] scroll-mt-16 outline-offset-2 ${ring} ${open === e.id ? 'bg-[var(--chosen,var(--surface-2))]' : ''}`}><dt className="font-medium">{titleOf(e)}</dt><dd className="text-[var(--text-dim)]">{lineOf(e)}</dd></div>)}</dl>
+            {g.id === 'words' ? <dl>{its.map((e) => <div key={e.id} data-entry={e.id} tabIndex={-1} className={`py-2.5 border-t border-[var(--border)] first:border-t-0 sm:grid sm:grid-cols-[150px_1fr] gap-x-5 text-[14.5px] leading-[1.45] rounded-[6px] scroll-mt-16 outline-offset-2 ${ring} ${open === e.id ? 'bg-[var(--chosen,var(--surface-2))]' : ''}`}><dt className="font-medium">{titleOf(e)}</dt><dd className="text-[var(--text-dim)]">{lineOf(e)}{open === e.id && (e.inside || e.ask) && <div className="text-[var(--text)]"><HelpBody entry={e} line={false} seen={seen} onMore={show} /></div>}</dd></div>)}</dl>
               : <ul>{pages.map(row)}</ul>}
             {fields.length > 0 && <details key={what?.kind === 'field' && what.goal === g.id ? come : 'rest'} open={what?.kind === 'field' && what.goal === g.id} className={fold}><summary className={sum}>{h('What to write')}<ChevronDown size={17} aria-hidden className="shrink-0 text-[var(--text-dim)] group-open:rotate-180" /></summary><ul className="pl-3 sm:pl-5">{fields.map(row)}</ul></details>}
           </section>) })}

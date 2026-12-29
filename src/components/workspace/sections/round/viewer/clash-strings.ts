@@ -9,7 +9,7 @@ import { tradeOf } from '../../../../../lib/workspace/projects/lines'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { codesOf } from '../../../../../lib/workspace/round/model-name'
-import { inGround } from '../../../../../lib/workspace/round-clash/basics'
+import { inGround, plainOf } from '../../../../../lib/workspace/round-clash/basics'
 import { detectDiscipline } from '../../../../../lib/federation'
 import type { ClashCause, ClashElement, ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import { placesOf } from '../../../../../lib/workspace/round-clash/where'
@@ -114,6 +114,11 @@ The same two types meet at the same point of the plan, one storey above another:
 {{As}} and {{bs}} cross {{n}} times|{{As}} y {{bs}} se cruzan {{n}} veces|{{As}} i {{bs}} es creuen {{n}} vegades|{{As}} et {{bs}} se croisent {{n}} fois|{{As}} und {{bs}} kreuzen sich {{n}}-mal|{{As}} e {{bs}} si incrociano {{n}} volte|{{As}} e {{bs}} cruzam-se {{n}} vezes|{{As}}と{{bs}}が {{n}} か所で交差|{{As}}与{{bs}}相交 {{n}} 处|{{As}}กับ{{bs}}ตัดกัน {{n}} จุด
 The same kinds of element on the same storey. It may take more than one change.|Los mismos tipos de elemento en la misma planta. Puede hacer falta más de un cambio.|Els mateixos tipus d’element a la mateixa planta. Pot caldre més d’un canvi.|Les mêmes sortes d’éléments au même niveau. Il faudra peut-être plus d’une modification.|Die gleichen Arten von Bauteilen im selben Geschoss. Dafür kann mehr als eine Änderung nötig sein.|Gli stessi tipi di elemento sullo stesso piano. Potrebbe servire più di una modifica.|Os mesmos tipos de elemento no mesmo pavimento. Pode ser preciso mais de uma alteração.|同じ種類の要素が同じ階にあります。複数の変更が必要かもしれません。|同类构件在同一楼层。可能需要不止一处修改。|องค์ประกอบประเภทเดียวกันในชั้นเดียวกัน อาจต้องแก้มากกว่าหนึ่งจุด
 {{one}} {{name}} crosses {{other}} {{second}}|{{one}} {{name}} cruza {{other}} {{second}}|{{one}} {{name}} travessa {{other}} {{second}}|{{one}} {{name}} croise {{other}} {{second}}|{{one}} {{name}} kreuzt sich mit: {{other}} {{second}}|{{one}} {{name}} incrocia {{other}} {{second}}|{{one}} {{name}} cruza {{other}} {{second}}|{{one}} {{name}} と {{other}} {{second}} が交差|{{one}} {{name}} 与{{other}} {{second}} 相交|{{one}} {{name}} ตัดกับ{{other}} {{second}}
+A column {{x}} in front of a door {{y}}|Un pilar {{x}} delante de una puerta {{y}}|Un pilar {{x}} davant d’una porta {{y}}|Un poteau {{x}} devant une porte {{y}}|Eine Stütze {{x}} vor einer Tür {{y}}|Un pilastro {{x}} davanti a una porta {{y}}|Um pilar {{x}} em frente a uma porta {{y}}|柱 {{x}} がドア {{y}} の前にあります|柱子 {{x}} 挡在门 {{y}} 前|เสา {{x}} ขวางหน้าประตู {{y}}
+A beam {{x}} in front of a window {{y}}|Una viga {{x}} delante de una ventana {{y}}|Una biga {{x}} davant d’una finestra {{y}}|Une poutre {{x}} devant une fenêtre {{y}}|Ein Träger {{x}} vor einem Fenster {{y}}|Una trave {{x}} davanti a una finestra {{y}}|Uma viga {{x}} em frente a uma janela {{y}}|梁 {{x}} が窓 {{y}} の前にあります|梁 {{x}} 挡在窗 {{y}} 前|คาน {{x}} ขวางหน้าต่าง {{y}}
+A column {{x}} in front of a window {{y}}|Un pilar {{x}} delante de una ventana {{y}}|Un pilar {{x}} davant d’una finestra {{y}}|Un poteau {{x}} devant une fenêtre {{y}}|Eine Stütze {{x}} vor einem Fenster {{y}}|Un pilastro {{x}} davanti a una finestra {{y}}|Um pilar {{x}} em frente a uma janela {{y}}|柱 {{x}} が窓 {{y}} の前にあります|柱子 {{x}} 挡在窗 {{y}} 前|เสา {{x}} ขวางหน้าต่าง {{y}}
+A pipe {{x}} across a stair {{y}}|Una tubería {{x}} cruza una escalera {{y}}|Una canonada {{x}} travessa una escala {{y}}|Un tuyau {{x}} en travers d’un escalier {{y}}|Ein Rohr {{x}} quer durch eine Treppe {{y}}|Un tubo {{x}} attraversa una scala {{y}}|Um tubo {{x}} atravessa uma escada {{y}}|配管 {{x}} が階段 {{y}} を横切っています|管道 {{x}} 横穿楼梯 {{y}}|ท่อ {{x}} พาดผ่านบันได {{y}}
+A duct {{x}} across a stair {{y}}|Un conducto {{x}} cruza una escalera {{y}}|Un conducte {{x}} travessa una escala {{y}}|Une gaine {{x}} en travers d’un escalier {{y}}|Ein Lüftungskanal {{x}} quer durch eine Treppe {{y}}|Un canale {{x}} attraversa una scala {{y}}|Uma conduta {{x}} atravessa uma escada {{y}}|ダクト {{x}} が階段 {{y}} を横切っています|风管 {{x}} 横穿楼梯 {{y}}|ท่อลม {{x}} พาดผ่านบันได {{y}}
 No other clash is like this one.|Ningún otro choque se parece a este.|Cap altre xoc s’assembla a aquest.|Aucun autre conflit ne ressemble à celui-ci.|Keine andere Kollision ist wie diese.|Nessun’altra interferenza somiglia a questa.|Nenhum outro conflito se parece com este.|似た干渉はほかにありません。|没有其他碰撞与此类似。|ไม่มีการชนอื่นที่คล้ายกัน
 `
 export const CLASH_DICT: Record<string, string[]> = Object.fromEntries(SHEET.trim().split('\n').map((l) => { const [en, ...rest] = l.split('|'); return [en, rest] }))
@@ -182,6 +187,13 @@ export function causeText(cause: ClashCause, run: ClashRun, tr: ClashT, at: read
     case 'single': {
       // "The wall crosses the wall": then whose each one is.
       const c = run.clashes[cause.show], twins = one(c.a.c) === one(c.b.c) && c.a.d !== c.b.d, name = (e: ClashElement): string => `${elementText(e)}${twins ? ` (${side(e.d)})` : ''}`.trim()
+      const plain = plainOf(c.a.c, c.b.c), is = (e: ClashElement): boolean => (plain === 'door' ? /^IFCDOOR/i : plain === 'stair' ? /^IFCSTAIR/i : /^IFCWINDOW/i).test(e.c), [x, y] = is(c.a) ? [c.b, c.a] : [c.a, c.b]
+      if (plain && c.kind === 'hard') {
+        const vars = { x: name(x), y: name(y) }, no = 'No other clash is like this one.'
+        if (plain === 'door') return say('A column {{x}} in front of a door {{y}}', vars, no)
+        if (plain === 'stair') return say(/^IFCPIPE/i.test(x.c) ? 'A pipe {{x}} across a stair {{y}}' : 'A duct {{x}} across a stair {{y}}', vars, no)
+        return say(/^IFCBEAM/i.test(x.c) ? 'A beam {{x}} in front of a window {{y}}' : 'A column {{x}} in front of a window {{y}}', vars, no)
+      }
       return say('{{one}} {{name}} crosses {{other}} {{second}}', { one: theOne(tr.lang, c.a.c, name(c.a)), name: name(c.a), other: theOne(tr.lang, c.b.c, name(c.b)), second: name(c.b) }, 'No other clash is like this one.')
     }
   }

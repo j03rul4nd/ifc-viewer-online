@@ -74,6 +74,7 @@ import { markPlanWelcome } from './retention'
 import { isRoundOn } from '../../lib/workspace/round/flag'
 import { isOwnWorkspace, trust } from '../../lib/pricing/door'
 import { RoundContext, useRoundOn } from './sections/round/on'
+import { useDoing } from './help/with/run'
 import { holdDrops } from './sections/round/early'
 import { useR } from './sections/round/strings'
 import KeptNotices from './sections/projects/KeptNotices'
@@ -122,6 +123,7 @@ function NavLink({ s, active, locked, go, variant }: { s: SectionDef; active: bo
 /** Paid screens that already count the projects of this browser. */
 const ToolsPage = page(() => import('./tools/ToolsPage')), HelpPage = page(() => import('./help/HelpPage')), TeamPage = page(() => import('./sections/round/TeamPage')), ValuePage = page(() => import('./sections/round/ValuePage')), LinkDoor = page(() => import('./links/LinkDoor')), MeetingPage = page(() => import('./meeting/MeetingPage'))
 /** The pieces, all together (kit/Kit): not even in the build of what is published. */
+const WithMe = page(() => import('./help/with/WithMe'))
 const Kit = import.meta.env.DEV ? page(() => import('./kit/Kit'), true) : null
 // The "?" answers also in a basement.
 alsoAhead(loadCard)
@@ -242,7 +244,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   // locks nothing and each screen shows the API's own answer.
   const plan = live ? 'team' : data.account.plan
   const current = [...SECTIONS, TOOLS].find((s) => s.id === section)!
-  const rounds = roundOn && plan === 'team'
+  const rounds = roundOn && plan === 'team', doing = useDoing()
   // The daily is for the screen of a room: nothing of the menu is on it.
   const stage = rounds && isMeetingPath(path), off = stage ? '!hidden' : ''
   const r = useR()
@@ -480,6 +482,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
       {jobOpen && <CloudJobDialog balance={data.account.credits.balance} onClose={() => setJobOpen(false)} onTopUp={() => { setJobOpen(false); setCheckout(TOP_UP) }} />}
       <DemoGuide />
       {rounds && <SelectLists box={top} />}
+      {rounds && doing && <Suspense fallback={null}><WithMe /></Suspense>}
       {tour && <GuidedTour key={tour.id} title={tour.title} steps={tour.steps} onClose={() => { markSeen(tour.id); setSeen(seenTours()); setTour(null) }} />}
       {contact && <ContactDialog kind={contact.kind} refId={contact.ref} section={section} onClose={() => setContact(null)} />}
       {/* A pretended payment, with its receipt, would be believed next to their own projects. */}

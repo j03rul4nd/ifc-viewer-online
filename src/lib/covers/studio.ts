@@ -18,10 +18,20 @@ export const PAPERS: Record<Theme, { paper: V3; pool: V3; line: V3; fill: V3; ea
   dark: { paper: [0.11, 0.106, 0.094], pool: [0.235, 0.226, 0.205], line: [0.03, 0.03, 0.03], fill: [0.86, 0.84, 0.8], earth: [0.42, 0.38, 0.32] },
 }
 
+/** theme-allow-color: they go into the picture. The hour of a project, always the same one: it helps to tell two apart from afar. What is painted keeps the colour it says. */
+export type Hour = 0 | 1 | 2 | 3
+interface Light { paper: V3; pool: V3; sun: V3; sky: V3; /** Degrees over the horizon that are taken from the sun. */ low: number }
+export const HOURS: Record<Theme, readonly Light[]> = {
+  light: [{ paper: [0.94, 0.951, 0.956], pool: [0.975, 0.972, 0.958], sun: [1.01, 1, 0.985], sky: [1, 1, 1.01], low: 6 }, { paper: [0.957, 0.953, 0.941], pool: [0.975, 0.972, 0.962], sun: [1, 1, 1], sky: [1, 1, 1], low: -4 },
+    { paper: [0.96, 0.946, 0.918], pool: [0.982, 0.968, 0.94], sun: [1.02, 1, 0.965], sky: [1, 1, 1.005], low: 8 }, { paper: [0.944, 0.937, 0.949], pool: [0.98, 0.955, 0.932], sun: [1.035, 0.995, 0.945], sky: [0.985, 0.99, 1.015], low: 15 }],
+  dark: [{ paper: [0.094, 0.104, 0.112], pool: [0.212, 0.232, 0.242], sun: [1, 1, 0.99], sky: [0.995, 1, 1.01], low: 6 }, { paper: [0.11, 0.106, 0.094], pool: [0.235, 0.226, 0.205], sun: [1, 1, 1], sky: [1, 1, 1], low: -4 },
+    { paper: [0.116, 0.104, 0.086], pool: [0.258, 0.224, 0.18], sun: [1.02, 1, 0.965], sky: [1, 1, 1.005], low: 8 }, { paper: [0.108, 0.098, 0.112], pool: [0.252, 0.212, 0.206], sun: [1.035, 0.99, 0.945], sky: [0.985, 0.99, 1.015], low: 15 }],
+}
+
 /** The line around what was asked for. */
 export const rimOfTheme = (t: Theme): V3 => (t === 'dark' ? [0.97, 0.97, 0.97] : PAPERS.light.line)
 
-export interface Set { theme: Theme; light: V3; /** What the light has to cover. */ about: Box; /** Height of the paper. Null: there is ground of its own, or it floats. */ floor: number | null; /** What is over it goes, and the cut is filled. */ cut?: { normal: V3; at: number } | null; /** Only what is in here. */ within?: Box | null; /** Without shadows: for the little one. */ plain?: boolean }
+export interface Set { theme: Theme; hour?: Hour; light: V3; /** What the light has to cover. */ about: Box; /** Height of the paper. Null: there is ground of its own, or it floats. */ floor: number | null; /** What is over it goes, and the cut is filled. */ cut?: { normal: V3; at: number } | null; /** Only what is in here. */ within?: Box | null; /** Without shadows: for the little one. */ plain?: boolean }
 /** By element: a colour instead of its own, how much is seen of it (0 = nothing), and whether it goes pale. */
 export interface Paint { color?: V3; alpha?: number; pale?: boolean; /** It is what was asked for: the rest is around it. */ asked?: boolean }
 /** What is asked for, marked on the picture. */
@@ -112,7 +122,7 @@ float sun(vec3 p, vec3 n) {
 }`
 const LOOK_FRAGMENT = (sky: number): string => /* glsl */`${COMMON}
 in vec3 vP; in vec3 vN; flat in vec4 vC; flat in uvec2 vO; ${CUT} ${LIGHT(sky)} ${AWAY}
-uniform vec3 uEye, uFill, uEarth, uPaper; uniform float uNight, uInside, uThick; uniform int uPlain;
+uniform vec3 uEye, uFill, uEarth, uPaper, uSunC, uSkyC; uniform float uNight, uInside, uThick; uniform int uPlain;
 out vec4 o;
 void main() {
   if ((vO.y & 64u) == 0u && gone(vP)) discard;
@@ -130,7 +140,7 @@ void main() {
   // A pipe drawn as a line has no room for shadows on itself: they would cut it in dashes.
   if (uThick > 0. && (vO.y & 2u) != 0u) { a = mix(a, 1., .8); b = max(dot(n, uSunD), 0.) * .8 + .2; }
   // Open sky a little cold, sun a little warm, and the light that comes back from the paper.
-  vec3 light = a * mix(vec3(.60, .625, .66), vec3(.70, .72, .75), up) + b * vec3(.86, .82, .75) + (1. - up) * (.10 + .16 * a) * vec3(1., .97, .92) + .035 + uInside * (1. - a) * (.16 + .34 * max(dot(n, v), 0.));
+  vec3 light = a * uSkyC * mix(vec3(.60, .625, .66), vec3(.70, .72, .75), up) + b * uSunC * vec3(.86, .82, .75) + (1. - up) * (.10 + .16 * a) * vec3(1., .97, .92) + .035 + uInside * (1. - a) * (.16 + .34 * max(dot(n, v), 0.));
   vec3 c = vC.rgb * light;
   if (vC.a < .72 && !painted) {
     // Glass: dark when it is looked at straight, and the sky on its skin when it is not.
@@ -266,7 +276,7 @@ export class Studio {
       uCut: { value: new THREE.Vector4() }, uMin: { value: v3() }, uMax: { value: v3() }, uTrim: { value: 0 }, uThick: { value: 0 }, uFrom: { value: v3() }, uTrial: { value: 0 }, uOnly: { value: 0 }, uPlain: { value: 0 }, uMiddle: { value: v3() }, uReach: { value: 1 }, uNight: { value: 0 }, uInside: { value: 0 }, uEye: { value: v3() },
       uSkyM: { value: this.dirs.map(() => new THREE.Matrix4()) }, uSkyD: { value: this.dirs.map((d) => new THREE.Vector3(...d)) }, uSkyT: { value: this.skyMap.depthTexture }, uTexel: { value: 0 },
       uSunM: { value: new THREE.Matrix4() }, uSunD: { value: v3() }, uSunT: { value: this.sunMap.depthTexture }, uSunTexel: { value: 0 }, uSunSoft: { value: 0.002 }, uTaps: { value: 16 },
-      uPaper: { value: v3() }, uPool: { value: v3() }, uFill: { value: v3() }, uEarth: { value: v3() }, uLine: { value: v3() },
+      uPaper: { value: v3() }, uPool: { value: v3() }, uFill: { value: v3() }, uEarth: { value: v3() }, uLine: { value: v3() }, uSunC: { value: v3() }, uSkyC: { value: v3() },
       uPicture: { value: null }, uLines: { value: null }, uDepth: { value: null }, uRange: { value: new THREE.Vector2() }, uInk: { value: 0.5 }, uOver: { value: 2 },
       uTop: { value: null }, uInset: { value: null }, uMarks: { value: 0 }, uGrow: { value: 0 }, uRim: { value: 0 }, uVeil: { value: 0 }, uBehind: { value: 0.8 }, uRingN: { value: 0 }, uRings: { value: Array.from({ length: RINGS }, () => new THREE.Vector4()) }, uRingC: { value: Array.from({ length: RINGS }, () => new THREE.Vector4()) }, uInsetAt: { value: new THREE.Vector4() }, uSize: { value: new THREE.Vector2() },
     }
@@ -376,8 +386,8 @@ export class Studio {
 
   /** Light, paper and cut. The shadows are worked out here, once. */
   light(s: Set): void {
-    const u = this.uniforms, p = PAPERS[s.theme], set = (k: string, v: V3): void => { (u[k].value as THREE.Vector3).set(...v) }
-    set('uPaper', p.paper); set('uPool', p.pool); set('uFill', p.fill); set('uEarth', p.earth); set('uLine', p.line); u.uNight.value = s.theme === 'dark' ? 1 : 0
+    const u = this.uniforms, h = s.hour === undefined ? null : HOURS[s.theme][s.hour], p = { ...PAPERS[s.theme], ...h }, set = (k: string, v: V3): void => { (u[k].value as THREE.Vector3).set(...v) }
+    set('uPaper', p.paper); set('uPool', p.pool); set('uFill', p.fill); set('uEarth', p.earth); set('uLine', p.line); set('uSunC', h?.sun ?? [1, 1, 1]); set('uSkyC', h?.sky ?? [1, 1, 1]); u.uNight.value = s.theme === 'dark' ? 1 : 0
     this.trim(s.cut, s.within, s.about); this.sever(s)
     const c = new THREE.Vector3(...s.about.min).add(new THREE.Vector3(...s.about.max)).multiplyScalar(0.5), r = Math.max(1e-4, new THREE.Vector3(...s.about.max).sub(c).length()) * 1.02
     const wide = Math.hypot(s.about.max[0] - s.about.min[0], s.about.max[2] - s.about.min[2]) / 2 || r

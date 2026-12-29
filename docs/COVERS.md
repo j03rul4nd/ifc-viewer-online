@@ -64,10 +64,19 @@ IndexedDB `ifc-covers`, apart from everything else. Three stores:
 4. **How far.** 40 mm lens (33° of height), level horizon. The corners themselves, projected, are put in the middle with air around: not the sphere, which leaves half the picture empty.
 5. **Buried.** Ground or slab over the most of it: it is cut with an upright plane along its longest side, and the cut is filled.
 6. **One thing.** See below.
+7. **On its street.** When a storey says it is at the height of the street and there is a basement under it, the paper is the street, and what is under it is under it. Not when something that was asked for is down there, nor in a cut or a storey.
+8. **The light of its project.** Four hours of the day, one for each project by its id (`hourOf`), always the same: the paper and the height of the sun change, and the colours of the file hardly at all. What is painted never changes. Without a project (`kind: 'file'`), the light of always.
+9. **At the size of a stamp** the building is framed nearer and its lines are firmer.
+10. **A project without a model**: its last photo; without any, the first page of its last document; without anything, its letters on a quiet tone that comes from its name (`Sign.tsx`).
 
 ## The picture of one thing
 
 It answers three questions in one look: which piece it is, where it is, what is wrong with it. `detail.ts`.
+
+**One that stands in front of another** (`job.front`): a column and a door, a beam and a window, a pipe and a stair. What is looked at is the one that cannot be used, whole, from the side of who wants to use it and at the height of the eyes. Where the two solids touch says nothing to anybody. Two people who are not technical read the first ones, and three things were changed by what they said:
+- **Beside it now** (the version where it is solved): from its front, so that the room between them is seen.
+- **A stair**: from the foot of the flight that is left without headroom, which may be the one under the one that is crossed; that flight is painted with it, because it is the same stair to anybody.
+- **The little building** looks from the side of the street on which the thing is, and not from the side of the camera: through the building, what is at street level looked like the floor above. Its floor has a tone of its own.
 
 **Three ways to show it.** Each one is tried small, from many sides, and measured:
 
@@ -136,7 +145,7 @@ Without a cover there is a tile: type, discipline and what is known. Never an em
 
 ## The functions, and their clip
 
-Real = with your data. If not, the example, made with this same program by `scripts/covers/examples.mjs` from the house of the example (`example/house.ts`).
+Real = with your data. If not, the example, made with this same program by `scripts/covers/examples.mjs` from the corner building of the example (`scripts/example/building.mjs`): one of its own for each function.
 
 | Function | Real, when | What is seen |
 |---|---|---|

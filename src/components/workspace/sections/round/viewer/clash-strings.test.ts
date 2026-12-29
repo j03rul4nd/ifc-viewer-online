@@ -28,6 +28,7 @@ describe('words of the clashes', () => {
       const t = clashT(lang), tr = Object.assign((text: string, vars?: Record<string, unknown>) => { asked.add(text); return t(text, vars) }, { lang: t.lang })
       for (const o of [...all, { kind: 'duplicates' as const, params: { sideA: 0, n: 1 } }, { kind: 'one-element' as const, main: beam, classes: ['IFCSLAB', 'IFCDUCTSEGMENT'] as [string, string] }]) for (const text of Object.values(causeText(cause(o), run(), tr))) { expect(text, `${lang} ${o.kind}`).not.toMatch(/\{\{|undefined|NaN|null| {2}/); expect(text.length).toBeGreaterThan(4) }
       // Nobody says on which level they are.
+      for (const [x, y] of [['IFCDOOR', 'IFCCOLUMN'], ['IFCWINDOW', 'IFCBEAM'], ['IFCCOLUMN', 'IFCWINDOW'], ['IFCPIPESEGMENT', 'IFCSTAIRFLIGHT'], ['IFCSTAIR', 'IFCDUCTSEGMENT']]) { const r = run(), at = r.clashes[0]; r.clashes = [{ ...at, kind: 'hard', a: { ...at.a, c: x }, b: { ...at.b, c: y } }]; expect(causeText(cause({ kind: 'single', classes: [x, y], clashes: [0], show: 0 }), r, tr).title).not.toMatch(/undefined|\{\{/) }
       const bare = run(); bare.clashes = bare.clashes.map((c) => ({ ...c, a: { ...c.a, s: undefined }, b: { ...c.b, s: undefined } })); causeText(cause({ kind: 'same-pair', storeys: [] }), bare, tr)
       for (const s of 'ASMEPFCL') sideText(run([side(s)]), 0, tr)
     }
@@ -47,6 +48,10 @@ describe('words of the clashes', () => {
     expect(es({}, walls).title).toBe('El muro M1 (Estructura) cruza el muro M2 (Climatización)')
     // Both columns: then whose each one is.
     expect(es({ kind: 'same-pair', classes: ['IFCCOLUMN', 'IFCCOLUMN'] }).title).toBe('Pilares (Estructura) y pilares (Climatización) se cruzan 14 veces en P1')
+    // What anybody understands is said as anybody says it, and also when the names are taken out.
+    const door = run(), at = door.clashes[0]; door.clashes = [{ ...at, kind: 'hard', a: { ...at.a, c: 'IFCDOOR', n: 'D-1' }, b: { ...at.b, c: 'IFCCOLUMN', n: 'C-1' } }]
+    const said = (r: typeof door): string => causeText(cause({ kind: 'single', classes: ['IFCDOOR', 'IFCCOLUMN'], clashes: [0], show: 0 }), r, clashT('es')).title
+    expect(said(door)).toBe('Un pilar C-1 delante de una puerta D-1')
     expect(causeText(cause({ kind: 'one-element', main: beam }), run(), clashT('de')).title).toBe('Der Träger V-12 kreuzt 14 Luftkanäle')
     expect(causeText(cause({ kind: 'one-element', main: beam }), run(), clashT('en')).title).toBe('Beam V-12 crosses 14 ducts')
     // Its name says what it is: it is not said twice.

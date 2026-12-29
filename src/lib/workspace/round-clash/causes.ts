@@ -7,7 +7,7 @@
 // causes with the same ids, and every crossing is in exactly one cause.
 
 import { hash32 } from '../../clash/quality'
-import { elementKey, pairKey } from './basics'
+import { elementKey, pairKey, plainRank } from './basics'
 import type { MovedModel } from './moved'
 import type { CauseKind, ClashCause, ClashElement, ClashSide, RoundClash } from './types'
 
@@ -134,6 +134,6 @@ export function causesOf(clashes: readonly RoundClash[], sides: readonly ClashSi
   for (const [, items] of by(left('hard'), (x) => `${x.sides}|${x.c.a.c}|${x.c.b.c}|${x.level}`)) add(items.length > 1 ? 'same-pair' : 'single', items)
   for (const x of left()) add('single', [x])
 
-  // The one that settles the most, first.
-  return out.sort((p, q) => q.clashes.length - p.clashes.length || (p.id < q.id ? -1 : 1))
+  // The one that settles the most, first; among equals, the one that anybody sees.
+  return out.sort((p, q) => q.clashes.length - p.clashes.length || plainRank(p.classes) - plainRank(q.classes) || (p.id < q.id ? -1 : 1))
 }

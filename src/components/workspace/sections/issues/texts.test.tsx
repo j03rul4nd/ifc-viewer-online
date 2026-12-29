@@ -9,7 +9,8 @@ import { checkKey, verdict, type Delivery, type Project } from '../../../../lib/
 
 const kept = vi.hoisted(() => ({ issue: null as unknown }))
 vi.mock('../round/on', () => ({ useRoundOn: () => true }))
-vi.mock('../../../covers/Cover', () => ({ default: () => null }))
+const cover = vi.hoisted(() => ({ is: 'here' as 'here' | 'none' }))
+vi.mock('../../../covers/Cover', () => ({ default: (p: { below?: (a: unknown) => unknown; otherwise?: unknown }) => (cover.is === 'here' ? createElement('div', { 'data-testid': 'cover' }, p.below?.({}) as never) : p.otherwise ?? null) }))
 vi.mock('../../../../lib/workspace/issues/store', async (real) => ({ ...(await real<object>()), getPictures: async () => ({}), changeIssue: async (_: string, f: (x: unknown) => unknown) => { kept.issue = f(kept.issue); return true } }))
 const { default: IssueDialog } = await import('./IssueDialog')
 
@@ -45,6 +46,21 @@ describe('the texts of an issue', () => {
   it('a comment half written comes back, and goes when it is said', async () => {
     await draw(); await type(box(/^Write a comment$/), 'Ask the site'); await shut(); await draw(); expect(box(/^Write a comment$/).value).toBe('Ask the site')
     await act(async () => { box(/^Write a comment$/).closest('form')!.requestSubmit() }); await wait(); expect(now().comments.map((c) => c.text)).toEqual(['Ask the site']); await shut(); await draw(); expect(box(/^Write a comment$/).value).toBe('')
+  })
+})
+
+describe('the picture of an issue that comes from a crossing', () => {
+  const home = { id: 'p', name: 'Home', deliveries: [], check: { kind: 'none' } } as unknown as Project
+  const open = async (more: object): Promise<void> => {
+    kept.issue = { ...newIssue({ title: 'Column', projectId: 'p' }, 1, 'Marta')!, elements: [{ g: 'a' }, { g: 'b' }], viewpoints: [{ guid: 'v1' }], ...more }
+    const at = document.createElement('div'); document.body.append(at); root = createRoot(at); await act(async () => { root!.render(createElement(IssueDialog, { issue: now(), issues: [now()], projects: [home], can3d: true, onView: () => undefined, onClose: () => undefined } as never)) }); await wait()
+  }
+  it('is the drawn one, and the view through the walls waits in a fold; when it cannot be drawn, that view is seen', async () => {
+    await open({ clash: { pairs: ['a|b'] } }); expect(document.querySelectorAll('[data-testid=cover]')).toHaveLength(1); expect(document.querySelector('[data-testid=issue-views]')).toBeTruthy()
+    await shut(); cover.is = 'none'; await open({ clash: { pairs: ['a|b'] } }); expect(document.querySelector('[data-testid=issue-views]')).toBeNull(); expect(document.querySelectorAll('section[aria-label="Saved views"]')).toHaveLength(1); cover.is = 'here'
+  })
+  it('a view that a person kept in any other issue is where it was', async () => {
+    await open({}); expect(document.querySelector('[data-testid=cover]')).toBeNull(); expect(document.querySelectorAll('section[aria-label="Saved views"]')).toHaveLength(1)
   })
 })
 

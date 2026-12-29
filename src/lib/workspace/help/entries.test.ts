@@ -15,7 +15,10 @@ import { readGround } from '../../evidence/own-ground'
 import { readStation } from '../../evidence/axis'
 import { readWorld } from '../../evidence/world'
 import { readWfs } from '../../evidence/land'
+import { parseIds } from '../../ids/ids-parser'
 import { valueMatches } from '../../ids/ids-value'
+// @ts-expect-error plain .mjs, no types
+import { architecture } from '../../../../scripts/example/building.mjs'
 import { checkNaming, isoPreset } from '../../requirements/iso-naming'
 import { patternFromExamples } from '../../requirements/asks/asks'
 import { parsePrice } from '../round/cost'
@@ -51,7 +54,7 @@ describe('the entries', () => {
 })
 
 describe('the words', () => {
-  const texts = [...new Set([...ENTRIES.flatMap((e) => [e.title, ...(e.steps ?? []), e.value?.text, e.value?.why, e.then]).filter((t): t is string => !!t), X.quick])]
+  const texts = [...new Set([...ENTRIES.flatMap((e) => [e.title, ...(e.steps ?? []), e.value?.text, e.value?.why, e.then, e.inside?.says, e.ask]).filter((t): t is string => !!t), X.quick])]
   it('are in the ten languages, each one once, and none is left over', () => {
     for (const [en, rest] of Object.entries(DICT)) { expect(rest.length, en).toBe(9); expect(rest.every((t) => t.trim()), en).toBe(true) }
     const raw = readFileSync('src/lib/workspace/help/strings.ts', 'utf8').split('SHEET = `')[1].split('`')[0].trim().split('\n')
@@ -112,6 +115,11 @@ describe('the examples', () => {
     expect(valueMatches(X.set, { simpleValue: X.set })).toBe(true); expect(valueMatches(X.setBad, { simpleValue: X.set })).toBe(false); expect(valueMatches(X.dataBad, { simpleValue: X.data })).toBe(false)
     const rule = isoPreset(['a', 'b', 'c', 'd', 'e', 'f', 'g'])
     expect(checkNaming(rule, `${X.file}.ifc`).issues).toEqual([]); expect(checkNaming(rule, `${X.fileBad}.ifc`).ok).toBe(false); expect(checkNaming(rule, `${nameThatFits(rule)}.ifc`).issues).toEqual([])
+  })
+  it('of what is inside a file: the door is the one of our example, and the piece of an IDS is read by the reader of the app', () => {
+    expect(architecture(2)).toContain(entryOf('ifc')!.inside!.text)
+    const spec = `<ids xmlns="http://standards.buildingsmart.org/IDS"><info><title>x</title></info><specifications><specification name="x" ifcVersion="IFC4">${entryOf('ids')!.inside!.text}</specification></specifications></ids>`, read = parseIds(spec)
+    expect(read.specifications[0].requirements).toHaveLength(1); expect(JSON.stringify(read)).toMatch(/Pset_DoorCommon/); expect(JSON.stringify(read)).toMatch(/FireRating/)
   })
   it('of one line, in every language', () => {
     for (const l of LANGS) {

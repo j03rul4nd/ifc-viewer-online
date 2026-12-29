@@ -244,7 +244,7 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
                   {left(x).length > 0 && <label className="w-11 h-11 sm:w-9 sm:h-10 grid place-items-center cursor-pointer"><input type="checkbox" className="w-4 h-4 accent-[var(--accent)]" aria-label={c('Choose: {{title}}', { title: t.title })} checked={picked.has(x.id)} onChange={(e) => { const on = e.target.checked; setPicked((s) => { const n = new Set(s); if (on) n.add(x.id); else n.delete(x.id); return n }) }} /></label>}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <button type="button" data-cause={x.id} aria-pressed={sel} onClick={() => choose(x.id)} className={`block w-full min-h-[44px] py-2.5 pr-2 text-left rounded-[6px] ${ring} focus-visible:-outline-offset-2`}>
+                  <button type="button" data-do="cause" data-cause={x.id} aria-pressed={sel} onClick={() => choose(x.id)} className={`block w-full min-h-[44px] py-2.5 pr-2 text-left rounded-[6px] ${ring} focus-visible:-outline-offset-2`}>
                     <span className="block text-[15px] font-medium [overflow-wrap:anywhere]">{t.title}</span>
                     {sel && <span className="block mt-0.5 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{t.why}</span>}
                     <span className="block mt-0.5 text-[13px] tabular-nums text-[var(--text-dim)] [overflow-wrap:anywhere]">{[form(c('{{n}} crossing/{{n}} crossings', { n: fmtInt(x.clashes.length) }), x.clashes.length, tr.lang), storeys(x)].filter(Boolean).join(' · ')}</span>
