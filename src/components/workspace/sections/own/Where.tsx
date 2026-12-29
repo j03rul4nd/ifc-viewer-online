@@ -20,7 +20,7 @@ export default function Where({ was, onSay, onModel, onLeave }: { was: World | n
   return (
     <section data-testid="own-where" className="max-w-[640px]">
       <h2 className="text-[20px] font-semibold">{t('Where is the project?')}</h2>
-      <p className="mt-1 text-[15px] text-[var(--text-dim)]">{onModel ? t('Its model does not say it. What you bring goes around that place. With the model on the map, it is drawn too.') : t('What you bring goes around that place.')}</p>
+      <p className="mt-1 text-[15px] text-[var(--text-dim)]">{onModel ? t('The place could not be known from its model. What you bring goes around that place. With the model on the map, it is drawn too.') : t('What you bring goes around that place.')}</p>
       <form className="mt-4 grid gap-3" onSubmit={(e) => { e.preventDefault(); say() }}>
         <div data-help-host className="flex items-end gap-1.5"><TextField className="flex-1" label={t('Coordinates, or the link of a map')} value={text} onChange={(v) => { setText(v); setBad(false) }} placeholder="41.4036, 2.1744" /><span className="pb-2"><HelpButton id="place" name={t('Coordinates, or the link of a map')} /></span></div>
         {bad && <p role="alert" className="text-[13px] text-[var(--danger)]">{t('There is no place in that. Write it like this: 41.4036, 2.1744')}</p>}
